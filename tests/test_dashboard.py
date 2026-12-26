@@ -335,6 +335,28 @@ def test_house_layout_keeps_cameras_gates_and_shed_doors():
         clean_plan({**plan, "items": [{**plan["items"][-1], "kind": "round"}]})
 
 
+def test_house_layout_keeps_gates_and_what_is_hidden():
+    door = HOUSE_PLAN["openings"][0]
+    openings = [{**door, "gate": 1}, {**door, "id": "o1", "gate": 0},
+                {key: value for key, value in {**door, "id": "o2", "unwired": 1}.items() if key != "sensor"}]
+    plan = {**HOUSE_PLAN, "openings": openings, "hidden": ["switch.child_lock", "camera.yard"]}
+    assert clean_plan(plan) == plan
+    # only a door can be a gate, a sensor picked by hand wins over "none", and nothing hidden leaves no trace
+    window = {**door, "id": "o3", "door": 0, "gate": 1, "unwired": 1}
+    kept = clean_plan({**HOUSE_PLAN, "openings": [window], "hidden": []})
+    assert "gate" not in kept["openings"][0] and "unwired" not in kept["openings"][0] and "hidden" not in kept
+    assert clean_plan({**plan, "hidden": ["switch.a", "switch.a"]})["hidden"] == ["switch.a"]
+    for wrong in ("switch.a", ["<img>"], [1], [f"switch.s{n}" for n in range(401)]):
+        with pytest.raises(ValueError):
+            clean_plan({**plan, "hidden": wrong})
+
+
+def test_house_hidden_list_names_only_what_someone_can_see():
+    options = {CONF_DASHBOARD: True, CONF_DASHBOARD_HOUSE: True, CONF_DASHBOARD_HOUSE_PLAN: {**HOUSE_PLAN, "hidden": ["switch.mine", "switch.secret"]}}
+    shown = dashboard_settings(options, lambda entity_id: entity_id != "switch.secret")["settings"]["house"]["plan"]
+    assert shown["hidden"] == ["switch.mine"]
+
+
 def test_house_furniture_is_the_same_list_on_both_sides():
     source = (Path(__file__).parent.parent / "custom_components/sentient/frontend/sentient-dashboard-house-furniture.js").read_text(encoding="utf-8")
     drawn = re.findall(r'^  (\w+):\["[A-Z]', source.split("export const FURNITURE")[1].split("export const isFurniture")[0], re.M)

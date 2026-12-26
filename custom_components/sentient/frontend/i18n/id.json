@@ -1636,7 +1636,7 @@
  "Back to the first layout": "Kembali ke denah pertama",
  "Copy or paste a layout": "Salin atau tempel denah",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "Ini seluruh denah sebagai teks. Salin untuk cadangan, atau tempel yang lain di sini dan gunakan.",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "Seret titik di sepanjang dinding. Titik juga bisa pindah ke dinding lain, dan pintu bisa dipasang di gudang atau di pagar.",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "Seret titik di sepanjang dinding. Titik juga bisa pindah ke dinding lain, dan pintu atau gerbang bisa dipasang di gudang atau di pagar.",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "Seret lampu, colokan, kamera, tangga, atau apa pun di taman.",
  "Add a door": "Tambah pintu",
  "Add a window": "Tambah jendela",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "Metadata deteksi yang tersimpan",
  "truck": "truk",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Kamera ini hanya memberikan video langsung, dan saat ini gambar tidak dapat diambil darinya. Tunggu sebentar, lalu ketuk Gambar baru.",
- "Getting a picture from the live video…": "Mengambil gambar dari video langsung…"
+ "Getting a picture from the live video…": "Mengambil gambar dari video langsung…",
+ "Gate": "Gerbang",
+ "Choose what the house shows": "Pilih apa yang ditampilkan rumah",
+ "Hidden:": "Disembunyikan:",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "Hapus centang pada apa pun yang tidak Anda inginkan di rumah 3D. Itu dikeluarkan dari model, daftar, dan hitungannya, dan mengetuk ruangan tidak lagi menyalakan atau mematikannya. Tidak ada yang berubah di Home Assistant atau di dasbor.",
+ "Plugs and devices": "Colokan dan perangkat",
+ "Find it by itself": "Temukan sendiri",
+ "Found by itself:": "Ditemukan sendiri:",
+ "Hide it from the house": "Sembunyikan dari rumah"
 }

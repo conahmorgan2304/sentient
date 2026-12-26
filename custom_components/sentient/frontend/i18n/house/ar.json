@@ -2090,6 +2090,7 @@
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "لا يُسمح لي بالنظر عبر تلك الكاميرا. للسماح بذلك، أتح الكاميرا لـ Assist في إعدادات المساعدات الصوتية في Home Assistant.",
  "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "اسأل عمّا يوجد في إحدى مناطق الكاميرا، صوتيًا أو في مربع السؤال، وسينظر Sentient عبر تلك الكاميرا.",
  "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "لم يعد يُبلَّغ عن الفرن أو أي جهاز آخر على أنه يعمل وهو خامل أو بانتظار بدء مؤجَّل.",
+ "In the 3D house, open windows now swing open, doors can be gates, the furniture has detail, and you choose which devices it shows.": "في المنزل ثلاثي الأبعاد، تظهر النوافذ المفتوحة مفتوحة، ويمكن أن تكون الأبواب بوابات، وصار الأثاث أكثر تفصيلًا، وأنت تختار الأجهزة التي يعرضها.",
  "I can't see the real setting of {a}": "لا أستطيع رؤية الإعداد الحقيقي لـ {a}",
  "It was asked for {a} and has sent nothing back since, so what it shows may be old.": "طُلب منه {a} ولم يرسل أي شيء منذ ذلك الحين، لذا قد يكون ما يعرضه قديمًا.",
  "It still goes back at {a}.": "سيعود رغم ذلك إلى ما كان عليه عند {a}.",

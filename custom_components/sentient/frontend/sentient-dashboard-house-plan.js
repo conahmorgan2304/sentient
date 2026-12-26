@@ -116,7 +116,7 @@ export function inventory(hass, what = {}) {
         ...(gadgets.has(registry[id]?.device_id) && {setting:1})})),   // a speaker's "Do not disturb", a tablet's screensaver: only shown once put in a room by hand
     contacts:list(what.contacts).filter((id) => states[id]).map((id) => {
       const kind = cls(id), name = nameOf(hass, id);
-      return {...of(id), door:kind === "window" ? 0 : kind === "opening" && !/door|gate|tür|porte|puerta|porta|deur|dörr/i.test(name) ? 0 : 1};
+      return {...of(id), ...(kind === "window" && {window:1}), door:kind === "window" ? 0 : kind === "opening" && !/door|gate|tür|porte|puerta|porta|deur|dörr/i.test(name) ? 0 : 1};
     }),
     motion:usable.filter((id) => id.startsWith("binary_sensor.") && ["motion", "occupancy", "presence"].includes(cls(id))
       && !/_(person|face|cat|dog|car|bird|animal|package)_occupancy$/.test(id)).map(of),
@@ -292,6 +292,33 @@ function grounded(plan, outdoor) {
   return plan;
 }
 
+/* ---------- Which sensor belongs to which door or window ---------- */
+const HOUSEHOLD = /fridge|freezer|oven|cooker|washer|washing|dishwasher|dryer|cupboard|cabinet|drawer|wardrobe|letter|mail|post ?box|safe\b/;   // a sensor on one of these isn't on a window
+const wordsOf = (text) => [...new Set(plain(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean))];
+const alike = (a, b) => { const p = wordsOf(a), q = wordsOf(b); return 2 * p.filter((word) => q.includes(word)).length / Math.max(1, p.length + q.length); };
+
+/* A door or window nobody has given a sensor takes the one in its own room, so an open window is drawn open without being told
+   which is which. A window takes the room's only window sensor, or the one named most like it; a door only one named nearly the
+   same. Where two would do equally well nothing is guessed. `auto` marks these: they are worked out each time, never saved. */
+export function pairContacts(home, contacts) {
+  for (const opening of home.openings) if (opening.auto) { delete opening.auto; delete opening.sensor; }
+  const taken = new Set(home.openings.map((opening) => opening.sensor).filter(Boolean));
+  const free = home.openings.filter((opening) => !opening.sensor && !opening.unwired && !opening.inner && home.rooms.some((room) => room.id === opening.room));
+  const pairs = contacts.filter((contact) => !taken.has(contact.id) && contact.area && (contact.door || !HOUSEHOLD.test(plain(contact.name)))).flatMap((contact) => free
+    .filter((opening) => Boolean(opening.door) === Boolean(contact.door) && partOf(home, home.rooms.find((room) => room.id === opening.room)).area === contact.area)
+    .map((opening) => ({contact, opening, score:alike(contact.name, opening.name)})).filter((pair) => contact.door ? pair.score >= .8 : contact.window || pair.score > 0));
+  const open = (pair) => !pair.opening.sensor && !taken.has(pair.contact.id);
+  for (let again = true; again;) {   // the likeliest first; each one settled can leave the next with only one place to go
+    again = false;
+    for (const pair of [...pairs].sort((a, b) => b.score - a.score)) {
+      if (!open(pair) || pairs.some((other) => other !== pair && open(other) && other.score >= pair.score && (other.contact === pair.contact || other.opening === pair.opening))) continue;
+      Object.assign(pair.opening, {sensor:pair.contact.id, auto:1});
+      taken.add(pair.contact.id);
+      again = true;
+    }
+  }
+}
+
 /* ---------- Putting the house's things into the plan ---------- */
 const SPOTS = [[.12, .2], [.12, .5], [.12, .8], [.88, .28], [.88, .55], [.88, .82], [.4, .13], [.62, .13], [.4, .88], [.62, .88]];
 
@@ -299,6 +326,9 @@ const SPOTS = [[.12, .2], [.12, .5], [.12, .8], [.88, .28], [.88, .55], [.88, .8
 export const hostOf = (home, id) => home.rooms.find((room) => room.id === id) || home.items.find((item) => item.kind === "shed" && item.id === id);
 export const inFront = (home, yard) => home.rooms.every((room) => room.out || room.f !== yard.f || room.r[1] >= yard.r[3] - .05);   // its far fence is the front one
 export const isLow = (host) => Boolean(host?.out || host?.kind === "shed");
+
+/* A gate is a low, barred door. In a fence a door is one unless it is said to be a door; in a wall it is one only when picked. */
+export const isGate = (opening, host) => Boolean(opening.door && (opening.gate ?? host?.out));
 
 /* A camera: where it is, how high (h, metres), which way it looks (aim, degrees clockwise from the front of the house), how wide
    (degrees) and how far (metres). Nothing in Home Assistant says so, so only the cameras put on the house by hand are drawn. */
@@ -325,6 +355,8 @@ export function houseOf(hass, stock, saved) {
   const home = copy(saved || firstPlan(hass, stock));
   for (const key of PARTS) home[key] ??= [];
   home.places ??= {};
+  /* what was hidden in Settings isn't in this house at all: not on the model, in the lists or the counts, and not switched with its room */
+  const hidden = new Set(home.hidden ??= []), shown = (rows) => rows.filter((row) => !hidden.has(row.id));
   if (saved) grounded(home, stock.outdoor);
   const areas = Object.entries(hass.areas || {}).map(([key, area]) => ({id:area.area_id || key, name:plain(area.name)}));
   const mains = home.rooms.filter((room) => !room.of);
@@ -345,16 +377,17 @@ export function houseOf(hass, stock, saved) {
     for (const room of home.rooms) spread(placed.filter((row) => row.room === room.id && !row.p));
     return [placed, loose];
   };
-  [home.lamps, home.looseLamps] = put(stock.lamps, (rows) => rows.forEach((row, i) => { row.p = [(i + 1) / (rows.length + 1), .5]; }));
-  [home.things, home.looseThings] = put(stock.things.filter((row) => !row.setting || home.places[row.id]), (rows) => rows.forEach((row, i) => { row.p = SPOTS[i % SPOTS.length]; }));
-  home.cameras = stock.cameras.filter((row) => home.rooms.some((room) => room.id === home.places[row.id]?.room)).map((row) => ({...row, ...SIGHT, ...home.places[row.id], area:row.area, set:1}));
+  [home.lamps, home.looseLamps] = put(shown(stock.lamps), (rows) => rows.forEach((row, i) => { row.p = [(i + 1) / (rows.length + 1), .5]; }));
+  [home.things, home.looseThings] = put(shown(stock.things).filter((row) => !row.setting || home.places[row.id]), (rows) => rows.forEach((row, i) => { row.p = SPOTS[i % SPOTS.length]; }));
+  home.cameras = shown(stock.cameras).filter((row) => home.rooms.some((room) => room.id === home.places[row.id]?.room)).map((row) => ({...row, ...SIGHT, ...home.places[row.id], area:row.area, set:1}));
   for (const lamp of home.lamps) lamp.y = /table|bedside|floor|desk|lamp/i.test(lamp.name) && !/ceiling/i.test(lamp.name) ? 1.2 : 2.1;
   for (const room of mains) {
     const here = (rows) => rows.filter((row) => row.area && row.area === room.area);
     room.temps = room.area ? stock.temperature(room.area) : [];
     room.motion = here(stock.motion).map((row) => row.id);
-    room.cameras = here(stock.cameras).map((row) => row.id);
+    room.cameras = here(shown(stock.cameras)).map((row) => row.id);
   }
+  pairContacts(home, stock.contacts);
   const linked = new Set(home.openings.map((opening) => opening.sensor).filter(Boolean));
   home.contacts = stock.contacts.map((contact) => ({...contact, room:roomFor(contact)?.id || "", drawn:linked.has(contact.id)}));
   return home;

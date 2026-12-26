@@ -2090,6 +2090,7 @@
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "Jeg må ikke se gennem det kamera. Giv lov ved at eksponere kameraet for Assist i Home Assistants indstillinger for stemmeassistenter.",
  "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Spørg, hvad der er ved et kamerasted, med stemmen eller i spørgefeltet, så kigger Sentient gennem kameraet.",
  "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "En ovn eller et andet apparat, der er inaktivt eller venter på udskudt start, meldes ikke længere som kørende.",
+ "In the 3D house, open windows now swing open, doors can be gates, the furniture has detail, and you choose which devices it shows.": "I 3D-huset svinger åbne vinduer nu op, døre kan være låger, møblerne har detaljer, og du vælger, hvilke enheder det viser.",
  "I can't see the real setting of {a}": "Jeg kan ikke se den rigtige indstilling for {a}",
  "It was asked for {a} and has sent nothing back since, so what it shows may be old.": "Den blev bedt om {a} og har ikke svaret siden, så det, den viser, kan være gammelt.",
  "It still goes back at {a}.": "Den går stadig tilbage kl. {a}.",

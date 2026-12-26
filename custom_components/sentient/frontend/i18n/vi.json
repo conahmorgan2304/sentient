@@ -1636,7 +1636,7 @@
  "Back to the first layout": "Quay lại sơ đồ đầu tiên",
  "Copy or paste a layout": "Sao chép hoặc dán sơ đồ",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "Đây là toàn bộ sơ đồ ở dạng văn bản. Sao chép để dự phòng, hoặc dán sơ đồ khác vào đây và dùng nó.",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "Kéo một chấm dọc theo tường. Chấm cũng có thể sang tường khác, và cửa có thể đặt ở nhà kho hoặc trên hàng rào.",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "Kéo một chấm dọc theo tường. Chấm cũng có thể sang tường khác, và cửa hoặc cổng có thể đặt ở nhà kho hoặc trên hàng rào.",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "Kéo đèn, ổ cắm, camera, cầu thang hoặc bất cứ thứ gì trong vườn.",
  "Add a door": "Thêm cửa",
  "Add a window": "Thêm cửa sổ",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "Siêu dữ liệu phát hiện được giữ lại",
  "truck": "xe tải",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Camera này chỉ cung cấp video trực tiếp và hiện chưa lấy được ảnh từ video đó. Chờ một lát rồi nhấn Ảnh mới.",
- "Getting a picture from the live video…": "Đang lấy ảnh từ video trực tiếp…"
+ "Getting a picture from the live video…": "Đang lấy ảnh từ video trực tiếp…",
+ "Gate": "Cổng",
+ "Choose what the house shows": "Chọn những gì ngôi nhà hiển thị",
+ "Hidden:": "Đã ẩn:",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "Bỏ dấu tích những gì bạn không muốn có trong ngôi nhà 3D. Mục đó được đưa ra khỏi mô hình, các danh sách và số đếm, và chạm vào phòng sẽ không còn bật tắt nó. Không có gì thay đổi trong Home Assistant hay trên bảng điều khiển.",
+ "Plugs and devices": "Ổ cắm và thiết bị",
+ "Find it by itself": "Tự tìm",
+ "Found by itself:": "Tự tìm thấy:",
+ "Hide it from the house": "Ẩn khỏi ngôi nhà"
 }

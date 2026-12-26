@@ -1636,7 +1636,7 @@
  "Back to the first layout": "Takaisin ensimmäiseen pohjaan",
  "Copy or paste a layout": "Kopioi tai liitä pohja",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "Tämä on koko pohja tekstinä. Kopioi se varalle tai liitä tähän toinen ja käytä sitä.",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "Vedä pistettä seiniä pitkin. Se voi siirtyä myös toiselle seinälle, ja oven voi laittaa vajaan tai aitaan.",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "Vedä pistettä seiniä pitkin. Se voi siirtyä myös toiselle seinälle, ja oven tai portin voi laittaa vajaan tai aitaan.",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "Vedä valoa, pistorasiaa, kameraa, portaita tai mitä tahansa puutarhassa.",
  "Add a door": "Lisää ovi",
  "Add a window": "Lisää ikkuna",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "Säilytetyt havainnon metatiedot",
  "truck": "kuorma-auto",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Tämä kamera antaa vain livevideota, eikä siitä saatu juuri nyt kuvaa. Odota hetki ja napauta Uusi kuva.",
- "Getting a picture from the live video…": "Haetaan kuvaa livevideosta…"
+ "Getting a picture from the live video…": "Haetaan kuvaa livevideosta…",
+ "Gate": "Portti",
+ "Choose what the house shows": "Valitse, mitä talo näyttää",
+ "Hidden:": "Piilotettu:",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "Poista valinta kaikesta, mitä et halua 3D-taloon. Se poistetaan mallista, sen luetteloista ja lukumääristä, eikä huoneen napautus enää kytke sitä. Home Assistantissa tai kojelaudalla ei muutu mitään.",
+ "Plugs and devices": "Pistorasiat ja laitteet",
+ "Find it by itself": "Etsi automaattisesti",
+ "Found by itself:": "Löytyi automaattisesti:",
+ "Hide it from the house": "Piilota talosta"
 }

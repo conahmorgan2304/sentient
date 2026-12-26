@@ -2090,6 +2090,7 @@
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "O kameradan bakma iznim yok. İzin vermek için Home Assistant'ın Sesli asistanlar ayarlarında kamerayı Assist'e açın.",
  "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Bir kamera noktasında ne olduğunu sesle veya soru kutusunda sorun, Sentient o kameradan bakar.",
  "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "Boşta duran ya da gecikmeli başlatmayı bekleyen bir fırın veya başka bir cihaz artık çalışıyor olarak bildirilmez.",
+ "In the 3D house, open windows now swing open, doors can be gates, the furniture has detail, and you choose which devices it shows.": "3D evde açık pencereler artık açık görünüyor, kapılar bahçe kapısı olabiliyor, mobilyalar ayrıntılı ve hangi cihazların gösterileceğini siz seçiyorsunuz.",
  "I can't see the real setting of {a}": "Gerçek ayarı göremiyorum: {a}",
  "It was asked for {a} and has sent nothing back since, so what it shows may be old.": "{a} istendi ve o zamandan beri yanıt gelmedi, bu yüzden gösterilen değer eski olabilir.",
  "It still goes back at {a}.": "Yine de saat {a} olunca eski haline döner.",

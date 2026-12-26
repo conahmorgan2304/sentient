@@ -1636,7 +1636,7 @@
  "Back to the first layout": "Zpět k prvnímu plánu",
  "Copy or paste a layout": "Kopírovat nebo vložit plán",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "Tohle je celý plán jako text. Zkopírujte si ho do zásoby, nebo sem vložte jiný a použijte ho.",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "Táhněte bod podél zdí. Může přejít i na jinou zeď a dveře mohou být také na kůlně nebo v plotě.",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "Táhněte bod podél zdí. Může přejít i na jinou zeď a dveře nebo branka mohou být také na kůlně nebo v plotě.",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "Přetáhněte světlo, zásuvku, kameru, schody nebo cokoli na zahradě.",
  "Add a door": "Přidat dveře",
  "Add a window": "Přidat okno",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "Uchovaná metadata detekce",
  "truck": "nákladní vůz",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Tato kamera poskytuje jen živé video a teď se z něj nepodařilo pořídit snímek. Chvíli počkejte a klepněte na Nový snímek.",
- "Getting a picture from the live video…": "Pořizuje se snímek z živého videa…"
+ "Getting a picture from the live video…": "Pořizuje se snímek z živého videa…",
+ "Gate": "Branka",
+ "Choose what the house shows": "Vyberte, co dům ukazuje",
+ "Hidden:": "Skryto:",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "Zrušte zaškrtnutí u všeho, co ve 3D domě nechcete. Zmizí z modelu, jeho seznamů i počtů a klepnutí na místnost to už nepřepne. V Home Assistantu ani na panelu se nic nezmění.",
+ "Plugs and devices": "Zásuvky a zařízení",
+ "Find it by itself": "Najít automaticky",
+ "Found by itself:": "Nalezeno automaticky:",
+ "Hide it from the house": "Skrýt z domu"
 }

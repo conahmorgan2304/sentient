@@ -1636,7 +1636,7 @@
  "Back to the first layout": "처음 평면도로 되돌리기",
  "Copy or paste a layout": "평면도 복사 또는 붙여넣기",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "전체 평면도를 텍스트로 나타낸 것입니다. 복사해 예비로 보관하거나 다른 것을 붙여넣어 사용하세요.",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "점을 벽을 따라 끌어 보세요. 다른 벽으로도 옮길 수 있고, 문은 창고나 울타리에도 달 수 있습니다.",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "점을 벽을 따라 끌어 보세요. 다른 벽으로도 옮길 수 있고, 문이나 대문은 창고나 울타리에도 달 수 있습니다.",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "조명, 플러그, 카메라, 계단 또는 정원에 있는 것을 끌어 옮기세요.",
  "Add a door": "문 추가",
  "Add a window": "창문 추가",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "보존된 감지 메타데이터",
  "truck": "트럭",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "이 카메라는 실시간 영상만 제공하며, 지금은 영상에서 이미지를 가져올 수 없었습니다. 잠시 기다린 후 새 이미지를 누르세요.",
- "Getting a picture from the live video…": "실시간 영상에서 이미지를 가져오는 중…"
+ "Getting a picture from the live video…": "실시간 영상에서 이미지를 가져오는 중…",
+ "Gate": "대문",
+ "Choose what the house shows": "집에 표시할 항목 선택",
+ "Hidden:": "숨김:",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "3D 집에서 원하지 않는 항목의 체크를 해제하세요. 모형과 목록, 개수에서 빠지고, 방을 눌러도 더 이상 켜지거나 꺼지지 않습니다. Home Assistant나 대시보드에서는 아무것도 바뀌지 않습니다.",
+ "Plugs and devices": "플러그와 기기",
+ "Find it by itself": "스스로 찾기",
+ "Found by itself:": "스스로 찾음:",
+ "Hide it from the house": "집에서 숨기기"
 }

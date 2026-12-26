@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.7
+## 2.1.1
 
 - **Heating that doesn't answer.** After a thermostat is asked for a temperature, Sentient checks that it reported back. If nothing has come back it asks Home Assistant for a fresh reading, then says it can't see the real setting rather than that the request failed. If the thermostat did answer with another number, it says which. Either way a boost still goes back at its time; before, an unconfirmed boost lost its return.
 - **"Turn everything off"** no longer reaches Sentient's own switches, or the settings switches of other devices. Naming one still works.
@@ -11,6 +11,15 @@
 - **House health** no longer reports a media player that is only switched off as a lost device.
 - **Timeline.** It keeps up to 2,000 entries instead of 400, with everyday light changes limited to 400 of them, and the page shows the last three days in full.
 - One visit is no longer logged several times when a person sensor flickers. Turning off a group, or going round the house at bedtime, no longer counts as a complaint about each light.
+
+## 2.1.0
+
+The 3D house:
+
+- **Open windows swing open.** An open window was only drawn open when its contact sensor had been picked in the layout editor, so most layouts showed it shut while the house said it was open. A door or window with no sensor picked now takes the one in its own room: the room's window sensor, or the one whose name fits best. Two that would do equally well are left for you to pick. The editor shows what was found, and "None" keeps a window without one. An open window is now drawn with its sash standing out from the wall.
+- **Choose what the house shows.** In the layout editor, under Things, every light, device and camera has a tick. Untick one and it's taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard, and it comes back where it stood.
+- **Gates.** Type is now Door, Window or Gate, in a wall, a fence or on a shed. A gate has posts, bars and a brace, and swings open with its sensor. A door in a fence can be a plain door too.
+- **Furniture with detail.** All 27 pieces are redrawn: cushions and arms on sofas, pillows and a folded quilt on beds, ladders and rails on bunks, taps, hob rings, handles, books on shelves, a trampoline with its mat. The model takes no longer to prepare than before.
 
 ## 2.0.6
 

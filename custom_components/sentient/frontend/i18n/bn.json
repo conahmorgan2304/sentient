@@ -1636,7 +1636,7 @@
  "Back to the first layout": "প্রথম নকশায় ফিরুন",
  "Copy or paste a layout": "নকশা কপি বা পেস্ট করুন",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "এটি পুরো নকশা, লেখা হিসেবে। বাড়তি রাখতে কপি করুন, বা এখানে অন্যটি পেস্ট করে ব্যবহার করুন।",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "দেয়াল বরাবর একটি বিন্দু টানুন। এটি অন্য দেয়ালেও যেতে পারে, আর দরজা শেডে বা বেড়াতেও বসানো যায়।",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "দেয়াল বরাবর একটি বিন্দু টানুন। এটি অন্য দেয়ালেও যেতে পারে, আর দরজা বা গেট শেডে বা বেড়াতেও বসানো যায়।",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "একটি আলো, প্লাগ, ক্যামেরা, সিঁড়ি বা বাগানের যেকোনো কিছু টানুন।",
  "Add a door": "দরজা যোগ করুন",
  "Add a window": "জানালা যোগ করুন",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "সংরক্ষিত শনাক্তকরণের মেটাডেটা",
  "truck": "ট্রাক",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "এই ক্যামেরা শুধু লাইভ ভিডিও দেয়, আর এইমাত্র তা থেকে ছবি নেওয়া যায়নি। একটু অপেক্ষা করে নতুন ছবি-তে ট্যাপ করুন।",
- "Getting a picture from the live video…": "লাইভ ভিডিও থেকে ছবি নেওয়া হচ্ছে…"
+ "Getting a picture from the live video…": "লাইভ ভিডিও থেকে ছবি নেওয়া হচ্ছে…",
+ "Gate": "গেট",
+ "Choose what the house shows": "বাড়িতে কী দেখাবে তা বেছে নিন",
+ "Hidden:": "লুকানো:",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "3D বাড়িতে যা চান না তার টিক তুলে দিন। সেটি মডেল, তালিকা ও গণনা থেকে সরিয়ে নেওয়া হয়, আর ঘরে ট্যাপ করলে সেটি আর চালু বা বন্ধ হয় না। Home Assistant বা ড্যাশবোর্ডে কিছুই বদলায় না।",
+ "Plugs and devices": "প্লাগ ও ডিভাইস",
+ "Find it by itself": "নিজে থেকে খুঁজে নিক",
+ "Found by itself:": "নিজে থেকে পাওয়া গেছে:",
+ "Hide it from the house": "বাড়ি থেকে লুকান"
 }
