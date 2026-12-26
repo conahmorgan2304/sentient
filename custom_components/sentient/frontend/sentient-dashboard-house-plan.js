@@ -357,6 +357,24 @@ export function sightOf(home, camera, walls = wallsOf(home, home.rooms.find((roo
   return {x, z, edge};
 }
 
+/* Where a camera sees each point of the ground: how far along (0 to 1) and down its picture, or null when it can't. dx, dz: metres
+   from the camera on the plan. The model's own picture on the ground (pictures) works out the same in the graphics chip. */
+export function seenAt(camera, ratio) {
+  const half = camera.wide * Math.PI / 360, bent = camera.wide > FLAT, tall = bent ? half * ratio : Math.atan(Math.tan(half) * ratio);
+  const across = bent ? half : Math.tan(half), down = bent ? tall : Math.tan(tall), h = Math.max(.4, camera.h);
+  const tilt = (camera.tilt ?? lookDown(camera, ratio)) * Math.PI / 180, c = Math.cos(tilt), s = Math.sin(tilt), turn = camera.aim * Math.PI / 180;
+  const ax = Math.sin(turn), az = -Math.cos(turn);
+  return (dx, dz) => {
+    const ahead = dx * ax + dz * az, side = dz * ax - dx * az, f = ahead * c + h * s, up = ahead * s - h * c;
+    if (f < .001) return null;
+    const u = (bent ? Math.atan2(side, f) : side / f) / across, v = (bent ? Math.atan2(up, Math.hypot(f, side)) : up / f) / down;
+    return Math.abs(u) > 1 || Math.abs(v) > 1 ? null : [u / 2 + .5, .5 - v / 2];
+  };
+}
+
+/* A light, once for each room it lights: itself, then again where it hangs in the others. */
+export const spotsOf = (lamp) => lamp.also ? [lamp, ...lamp.also.map((spot) => ({...lamp, ...spot, also:undefined, again:1}))] : [lamp];
+
 /* The whole house, ready to draw: a copy of the plan with every lamp, switch and sensor in its room. */
 export function houseOf(hass, stock, saved) {
   const home = copy(saved || firstPlan(hass, stock));
@@ -370,6 +388,7 @@ export function houseOf(hass, stock, saved) {
   for (const room of mains) {   // a room drawn by hand follows the area it was given, else the one with its name
     if (!room.area || !areas.some((area) => area.id === room.area)) room.area = areas.find((area) => area.name === plain(room.name))?.id || "";
   }
+  const whole = (room) => partOf(home, room).id;
   const roomFor = (row) => row.area && mains.find((room) => room.area === row.area);
   const put = (rows, spread) => {
     const placed = [], loose = [];
@@ -377,7 +396,12 @@ export function houseOf(hass, stock, saved) {
       const place = home.places[row.id], room = place && home.rooms.find((r) => r.id === place.room);
       // where it was put by hand stands until Home Assistant moves it to another area
       const main = room && partOf(home, room).area, still = place?.area ? place.area === row.area : !row.area || !main || main === row.area || !roomFor(row);
-      if (room && still) placed.push({...row, room:room.id, p:place.p, set:1});
+      const also = [], lit = new Set([room && whole(room)]);   // the other rooms it lights, each once
+      for (const spot of place?.also || []) {
+        const other = home.rooms.find((r) => r.id === spot.room);
+        if (other && !lit.has(whole(other))) { lit.add(whole(other)); also.push({room:other.id, p:spot.p}); }
+      }
+      if (room && still) placed.push({...row, room:room.id, p:place.p, set:1, ...(also.length && {also})});
       else if (roomFor(row)) placed.push({...row, room:roomFor(row).id});
       else loose.push(row);
     }
@@ -409,7 +433,7 @@ export function squeeze(home) {
   const after = high.map((v, i) => Math.min(1, LONG / Math.max(.01, Math.max(v, ...outside.map((room) => room.r[i + 2])) - v)));
   const at = (v, i) => v < low[i] ? low[i] - (low[i] - v) * before[i] : v > high[i] ? high[i] + (v - high[i]) * after[i] : v;
   const scale = (v, i) => v < low[i] ? before[i] : v > high[i] ? after[i] : 1;
-  for (const row of [...home.lamps, ...home.things, ...home.cameras]) {
+  for (const row of [...home.lamps, ...home.lamps.flatMap((lamp) => lamp.also || []), ...home.things, ...home.cameras]) {
     const room = outside.find((r) => r.id === row.room);
     if (!room) continue;
     const [a, b, c, d] = room.r, to = room.r.map((v, i) => at(v, i % 2));

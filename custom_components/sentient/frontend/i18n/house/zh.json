@@ -2102,5 +2102,6 @@
  "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "“全部关掉”不会动到 Sentient 自己的开关和设备的设置。",
  "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "白天有人在家且警报关闭时，会先检查摄像头画面，再发送有人进入住宅范围的警报。",
  "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "时间线可以回溯得更久，提醒也不再互相重复，或建议打开已经开着的东西。",
- "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "3D 房屋现在真的能用了：点按电视、回放门口的来访、查看每个房间的花费、看阳光照进来。朝向在“编辑房屋布局”中设置。"
+ "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "3D 房屋现在真的能用了：点按电视、回放门口的来访、查看每个房间的花费、看阳光照进来。朝向在“编辑房屋布局”中设置。",
+ "The 3D house: a light can now belong to more than one room. In Settings, Edit house layout, Things, tap the light and tick every room it lights. A light with no room can be put in the house there too, and a camera’s picture lies on the plan while you line it up.": "3D 房子：一盏灯现在可以属于多个房间。在“设置”的“编辑房屋布局”的“物品”中点按灯，勾选它照亮的每个房间。没有房间的灯也可以在那里放进房子，对齐摄像头时，它的画面会叠在平面图上。"
 }

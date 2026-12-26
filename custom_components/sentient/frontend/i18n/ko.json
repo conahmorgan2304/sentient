@@ -1848,5 +1848,12 @@
  "The house shows when it’s on, and a tap turns it on or off. If Home Assistant can’t turn it on, choose what does, such as a plug or a script.": "켜져 있으면 집에 표시되고, 누르면 켜지거나 꺼집니다. Home Assistant가 켤 수 없으면 플러그나 스크립트처럼 켤 수 있는 것을 선택하세요.",
  "The house shows when it’s on. A tap turns it on or off, if Home Assistant can.": "켜져 있으면 집에 표시됩니다. Home Assistant가 할 수 있으면 눌러서 켜거나 끕니다.",
  "How far down it looks (°)": "아래로 보는 각도(°)",
- "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "카메라 영상을 비추는 땅 위에 깝니다. 평면도와 맞지 않으면 아래로 보는 각도를 바꾸세요."
+ "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "카메라 영상을 비추는 땅 위에 깝니다. 평면도와 맞지 않으면 아래로 보는 각도를 바꾸세요.",
+ "Put a light in the house:": "집에 조명 놓기:",
+ "Which way it looks (°)": "바라보는 방향 (°)",
+ "Its picture is on the plan now. Change these numbers until the things in the picture lie where they are on the plan.": "카메라 사진이 이제 평면도 위에 있습니다. 사진 속 물건이 평면도의 위치에 맞을 때까지 이 숫자를 바꾸세요.",
+ "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "달려 있는 곳으로 끌어다 놓으세요. 비추는 방을 모두 선택하면 그 방들에서 모두 빛나고, 어느 방을 눌러도 켜지거나 꺼집니다.",
+ "Rooms it lights": "비추는 방",
+ "Lights in this room": "이 방의 조명",
+ "A light can be in more than one room. Tick it in each room it lights.": "조명 하나가 여러 방에 있을 수 있습니다. 비추는 방마다 선택하세요."
 }

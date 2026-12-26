@@ -257,12 +257,25 @@ def clean_plan(plan: dict[str, Any]) -> dict[str, Any]:
     for entity_id, place in raw.items():
         if not isinstance(entity_id, str) or not _PLACE.match(entity_id) or not isinstance(place, dict):
             raise wrong
-        point = place.get("p")
-        if place.get("room") not in by_id:
-            continue  # its room has been taken away since; it goes back to where its area puts it
-        if not isinstance(point, list) or len(point) != 2:
+        # where it stands, then the other rooms a light also lights. One whose room has been taken away since is left out.
+        also = place.get("also") or []
+        if not isinstance(also, list) or len(also) > 60 or not all(isinstance(spot, dict) for spot in also):
             raise wrong
-        places[entity_id] = {"room": place["room"], "p": [number(v, 0, 1) for v in point]}
+        spots: list[dict[str, Any]] = []
+        lit: set[str] = set()
+        for spot in [place, *also]:
+            room, point = by_id.get(spot.get("room")), spot.get("p")
+            if room is None or (whole := room.get("of") or room["id"]) in lit:
+                continue
+            if not isinstance(point, list) or len(point) != 2:
+                raise wrong
+            lit.add(whole)
+            spots.append({"room": room["id"], "p": [number(v, 0, 1) for v in point]})
+        if not spots:
+            continue  # it goes back to where its area puts it
+        places[entity_id] = spots[0]
+        if len(spots) > 1 and not entity_id.startswith("camera."):
+            places[entity_id]["also"] = spots[1:]
         if place.get("area"):  # the area it had when it was put there
             places[entity_id]["area"] = text(place["area"], 255)
         if entity_id.startswith("camera."):  # what it sees: which way, how high it is fixed, how wide and how far

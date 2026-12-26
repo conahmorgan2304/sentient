@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.0
+
+The 3D house:
+
+- **A light can be in more than one room.** One light over an open kitchen and dining room only ever lit the kitchen. In the layout editor, tap a light under Things and tick every room it lights, or pick a room and tick its lights. It glows in each of them, has its own place in each, and tapping, sliding or opening any of those rooms works it. It's still one light in the counts and in "Lights off".
+- **Lights with no room.** A light that isn't in any Home Assistant area, or whose area isn't on the plan, can be put in the house: Things → "Put a light in the house".
+- **Lining up a camera.** Tap a camera in the layout editor and its latest picture lies on the plan, the way Watch lays it on the ground, and follows as you change the numbers. Which way it looks can now be typed too, and turning it by its dot is no longer held to steps of five degrees.
+
 ## 2.2.0
 
 The 3D house comes to life. Each part has its own switch in Settings → System → This page, on with the House view:

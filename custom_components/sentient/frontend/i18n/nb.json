@@ -1848,5 +1848,12 @@
  "The house shows when it’s on, and a tap turns it on or off. If Home Assistant can’t turn it on, choose what does, such as a plug or a script.": "Huset viser når det er på, og et trykk slår det av eller på. Hvis Home Assistant ikke kan slå det på, velger du hva som gjør det, for eksempel en stikkontakt eller et skript.",
  "The house shows when it’s on. A tap turns it on or off, if Home Assistant can.": "Huset viser når det er på. Et trykk slår det av eller på, hvis Home Assistant kan.",
  "How far down it looks (°)": "Hvor mye det ser ned (°)",
- "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "Bildet legges over bakken det dekker. Hvis det ikke stemmer med planen, endrer du hvor mye det ser ned."
+ "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "Bildet legges over bakken det dekker. Hvis det ikke stemmer med planen, endrer du hvor mye det ser ned.",
+ "Put a light in the house:": "Sett et lys i huset:",
+ "Which way it looks (°)": "Hvilken vei det ser (°)",
+ "Its picture is on the plan now. Change these numbers until the things in the picture lie where they are on the plan.": "Bildet ligger nå på planen. Endre tallene til tingene i bildet ligger der de er på planen.",
+ "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "Dra det dit det henger. Kryss av hvert rom det lyser opp: det lyser i alle, og et trykk på et av dem slår det av eller på.",
+ "Rooms it lights": "Rom det lyser opp",
+ "Lights in this room": "Lys i dette rommet",
+ "A light can be in more than one room. Tick it in each room it lights.": "Et lys kan være i mer enn ett rom. Kryss det av i hvert rom det lyser opp."
 }

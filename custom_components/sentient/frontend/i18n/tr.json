@@ -1848,5 +1848,12 @@
  "The house shows when it’s on, and a tap turns it on or off. If Home Assistant can’t turn it on, choose what does, such as a plug or a script.": "Açık olduğunda ev bunu gösterir, dokununca açılır veya kapanır. Home Assistant açamıyorsa neyin açacağını seçin, örneğin bir priz veya betik.",
  "The house shows when it’s on. A tap turns it on or off, if Home Assistant can.": "Açık olduğunda ev bunu gösterir. Home Assistant yapabiliyorsa dokununca açılır veya kapanır.",
  "How far down it looks (°)": "Ne kadar aşağı bakıyor (°)",
- "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "Görüntüsü, gördüğü zeminin üzerine serilir. Planla uyuşmuyorsa ne kadar aşağı baktığını değiştirin."
+ "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "Görüntüsü, gördüğü zeminin üzerine serilir. Planla uyuşmuyorsa ne kadar aşağı baktığını değiştirin.",
+ "Put a light in the house:": "Eve bir ışık koyun:",
+ "Which way it looks (°)": "Baktığı yön (°)",
+ "Its picture is on the plan now. Change these numbers until the things in the picture lie where they are on the plan.": "Görüntüsü artık planın üzerinde. Görüntüdeki şeyler plandaki yerlerine gelene kadar bu sayıları değiştirin.",
+ "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "Asılı olduğu yere sürükleyin. Aydınlattığı her odayı işaretleyin: hepsinde parlar ve herhangi birine dokunmak onu açar ya da kapatır.",
+ "Rooms it lights": "Aydınlattığı odalar",
+ "Lights in this room": "Bu odadaki ışıklar",
+ "A light can be in more than one room. Tick it in each room it lights.": "Bir ışık birden fazla odada olabilir. Aydınlattığı her odada işaretleyin."
 }

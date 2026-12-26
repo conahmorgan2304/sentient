@@ -1848,5 +1848,12 @@
  "The house shows when it’s on, and a tap turns it on or off. If Home Assistant can’t turn it on, choose what does, such as a plug or a script.": "開啟時房屋會顯示，點按可開關。如果 Home Assistant 無法開啟它，請選擇能開啟它的東西，例如插座或腳本。",
  "The house shows when it’s on. A tap turns it on or off, if Home Assistant can.": "開啟時房屋會顯示。如果 Home Assistant 支援，點按可開關。",
  "How far down it looks (°)": "向下看的角度（°）",
- "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "它的畫面會鋪在所涵蓋的地面上。如果與平面圖對不上，請更改向下看的角度。"
+ "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "它的畫面會鋪在所涵蓋的地面上。如果與平面圖對不上，請更改向下看的角度。",
+ "Put a light in the house:": "在房子裡放一盞燈：",
+ "Which way it looks (°)": "朝向 (°)",
+ "Its picture is on the plan now. Change these numbers until the things in the picture lie where they are on the plan.": "它的畫面現在疊在平面圖上。調整這些數字，直到畫面中的東西落在平面圖上的位置。",
+ "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "把它拖到懸掛的位置。勾選它照亮的每個房間：它會在所有這些房間發光，點選其中任何一間都能開關它。",
+ "Rooms it lights": "它照亮的房間",
+ "Lights in this room": "這個房間的燈",
+ "A light can be in more than one room. Tick it in each room it lights.": "一盞燈可以屬於多個房間。請在它照亮的每個房間勾選它。"
 }

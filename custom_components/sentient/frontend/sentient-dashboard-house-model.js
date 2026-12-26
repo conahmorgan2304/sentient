@@ -1,7 +1,7 @@
 /* The house view's model. Turns a plan into a lit scale model. Light is worked out once, when the plan loads: how much of each lamp reaches each
    point, with soft shadows, through doorways and windows. After that a lamp changing is one number, so it costs a tablet nothing. */
 import { T } from "./vendor/three-r170.js";
-import { FLAT, hostOf, inFront, isGate, isLow, lookDown, sightOf, wallsOf } from "./sentient-dashboard-house-plan.js";
+import { FLAT, hostOf, inFront, isGate, isLow, lookDown, sightOf, spotsOf, wallsOf } from "./sentient-dashboard-house-plan.js";
 import { EIGHTH, STUFF, blocksOf, isFurniture, standing, swing, usual } from "./sentient-dashboard-house-furniture.js";
 export const H = 2.4,
   CUT = 1.05,
@@ -26,9 +26,9 @@ const sph = Array.from({ length: 14 }, (_, i) => {
   return [Math.cos(a) * r, y, Math.sin(a) * r];
 });
 
-/* The points light comes from: one for each lamp, or one for each lit room when a floor has more lamps than can be told apart. */
+/* The points light comes from: one for each lamp in each room it lights, or one for each lit room when a floor has more lamps than can be told apart. */
 function sourcesOf(home, rooms) {
-  const here = home.lamps.filter((l) => rooms.some((q) => q.id === l.room)),
+  const here = home.lamps.flatMap(spotsOf).filter((l) => rooms.some((q) => q.id === l.room)),
     roomOf = (l) => rooms.find((q) => q.id === l.room),
     size = (q) => (q.r[2] - q.r[0]) * (q.r[3] - q.r[1]);
   const power = (q, n) => Math.max(0.6, Math.min(1.4, Math.sqrt(size(q)) / 3.4)) / Math.sqrt(n),

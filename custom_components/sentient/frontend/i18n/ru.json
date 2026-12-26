@@ -1848,5 +1848,12 @@
  "The house shows when it’s on, and a tap turns it on or off. If Home Assistant can’t turn it on, choose what does, such as a plug or a script.": "Дом показывает, когда это включено, а касание включает или выключает. Если Home Assistant не может это включить, выберите, что может, например розетку или скрипт.",
  "The house shows when it’s on. A tap turns it on or off, if Home Assistant can.": "Дом показывает, когда это включено. Касание включает или выключает, если Home Assistant это умеет.",
  "How far down it looks (°)": "Насколько она смотрит вниз (°)",
- "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "Её изображение ложится на землю, которую она видит. Если оно не совпадает с планом, измените, насколько она смотрит вниз."
+ "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "Её изображение ложится на землю, которую она видит. Если оно не совпадает с планом, измените, насколько она смотрит вниз.",
+ "Put a light in the house:": "Поместить свет в дом:",
+ "Which way it looks (°)": "Куда она смотрит (°)",
+ "Its picture is on the plan now. Change these numbers until the things in the picture lie where they are on the plan.": "Её изображение теперь на плане. Меняйте эти числа, пока предметы на изображении не окажутся там, где они на плане.",
+ "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "Перетащите его туда, где он висит. Отметьте каждую комнату, которую он освещает: он светится во всех, и касание любой из них его переключает.",
+ "Rooms it lights": "Комнаты, которые он освещает",
+ "Lights in this room": "Свет в этой комнате",
+ "A light can be in more than one room. Tick it in each room it lights.": "Один светильник может быть в нескольких комнатах. Отметьте его в каждой комнате, которую он освещает."
 }

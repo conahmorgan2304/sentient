@@ -4,7 +4,7 @@
  * along the walls, put the stairs, the lamps and the garden things where they are. Nothing is kept until Save, which sends the
  * layout to Sentient's own settings; every screen showing the house view then draws the new one.
  */
-import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lookDown, pairContacts, picture, pictureOf, sightOf, wallsOf } from "./sentient-dashboard-house-plan.js";
+import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lookDown, pairContacts, picture, pictureOf, seenAt, sightOf, wallsOf } from "./sentient-dashboard-house-plan.js";
 import { FURNITURE, blocksOf, isFurniture, swing, turned, usual } from "./sentient-dashboard-house-furniture.js";
 import { candidates, canWork, choices, linksOf, metersOf, starters, sunAt } from "./sentient-dashboard-house-live.js";
 import { EDITOR_CSS, useFont } from "./sentient-dashboard-house-style.js";
@@ -67,7 +67,7 @@ const planOf = (P) => ({
     ...Object.fromEntries(
       [...P.lamps, ...P.things, ...P.cameras]
         .filter((d) => d.set)
-        .map((d) => [d.id, { room: d.room, p: d.p, ...(d.area && { area: d.area }), ...(isCamera(d) && { aim: d.aim, h: d.h, wide: d.wide, far: d.far, ...(d.tilt != null && { tilt: d.tilt }) }) }]),
+        .map((d) => [d.id, { room: d.room, p: d.p, ...(d.area && { area: d.area }), ...(d.also?.length && { also: d.also }), ...(isCamera(d) && { aim: d.aim, h: d.h, wide: d.wide, far: d.far, ...(d.tilt != null && { tilt: d.tilt }) }) }]),
     ),
   },
 });
@@ -100,6 +100,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     busy = false,
     kept = "",
     listed = false,
+    litOpen = false,
     fit = true,
     s = 40,
     ox = 0,
@@ -287,6 +288,54 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     draw();
   };
 
+  /* ---------- The rooms a light lights ---------- */
+  const dotsOf = (l) => [l, ...(l.also || [])], // where it hangs in each of them
+    litBy = (l, r) => dotsOf(l).find((d) => base(byId(d.room)) === r),
+    freeSpot = (r) =>
+      [
+        [0.5, 0.5],
+        [0.3, 0.5],
+        [0.7, 0.5],
+        [0.5, 0.3],
+        [0.5, 0.7],
+      ].find((p) => ![...P.lamps.flatMap(dotsOf), ...P.things].some((d) => d.room === r.id && Math.hypot(d.p[0] - p[0], d.p[1] - p[1]) < 0.12)) || [0.5, 0.5];
+  /* each room once, the first being the light's own place */
+  function settleLight(l, dots) {
+    dots = dots.filter((d, i) => byId(d.room) && dots.findIndex((q) => byId(q.room) && base(byId(q.room)) === base(byId(d.room))) === i);
+    if (!dots.length) return delete l.set;
+    const [own, ...also] = dots.map(({ room, p }) => ({ room, p }));
+    Object.assign(l, own, { set: 1, also });
+    if (!also.length) delete l.also;
+  }
+  function light(id, r, yes) {
+    const l = P.lamps.find((q) => q.id === id);
+    if (!l) P.lamps.push({ ...stock.lamps.find((q) => q.id === id), room: r.id, p: freeSpot(r), set: 1 });
+    else settleLight(l, yes ? [...dotsOf(l), { room: r.id, p: freeSpot(r) }] : dotsOf(l).filter((d) => base(byId(d.room)) !== r));
+  }
+  const lightTick = (l, r, name, small) => {
+    const lit = P.lamps.find((q) => q.id === l.id),
+      yes = !!lit && !!litBy(lit, r);
+    return `<label class="tick"><input type="checkbox" data-light="${esc(l.id)}" data-in="${esc(r.id)}" ${yes ? "checked" : ""} ${yes && dotsOf(lit).length < 2 ? "disabled" : ""}><span data-no-i18n>${esc(name)}${small ? `<small>${esc(small)}</small>` : ""}</span></label>`;
+  };
+  const mainRooms = () => P.rooms.filter((r) => !r.of).sort((a, b) => a.f - b.f || (a.out || 0) - (b.out || 0) || a.name.localeCompare(b.name));
+  const roomsLit = (l) =>
+    `<h3>Rooms it lights</h3><div class="ticks">${mainRooms()
+      .map((r) => lightTick(l, r, r.name, r.f !== f ? P.floors[r.f].name : ""))
+      .join("")}</div>`;
+  const lightsHere = (r) => {
+    const all = stock.lamps.filter((l) => !P.hidden.includes(l.id)).sort((a, b) => a.name.localeCompare(b.name)),
+      n = P.lamps.filter((l) => litBy(l, r)).length;
+    return all.length
+      ? `<details class="lit" ${litOpen ? "open" : ""}><summary><span>Lights in this room</span><span> · <b id="e-lit" data-no-i18n>${n}</b></span></summary><p>A light can be in more than one room. Tick it in each room it lights.</p><div class="ticks">${all
+          .map((l) => {
+            const at = P.lamps.find((q) => q.id === l.id),
+              others = at ? dotsOf(at).map((d) => base(byId(d.room))).filter((q) => q !== r) : [];
+            return lightTick(l, r, l.name, others.map((q) => q.name).join(", "));
+          })
+          .join("")}</div></details>`
+      : "";
+  };
+
   /* ---------- What can be picked ---------- */
   const find = (x) =>
     x &&
@@ -299,6 +348,8 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       thing: () => P.things.find((o) => o.id === x.id),
       camera: () => P.cameras.find((o) => o.id === x.id),
     }[x.t]();
+  // the dot in hand: a light has one in each room it lights
+  const inHand = (o) => (sel.t === "lamp" && dotsOf(o)[sel.k || 0]) || o;
   const spot = (d) => {
     const [a, b, c, e] = byId(d.room).r;
     return [a + (c - a) * d.p[0], b + (e - b) * d.p[1]];
@@ -363,7 +414,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         .sort((a, b) => (a.kind === "rug") - (b.kind === "rug") || size(a.r) - size(b.r))[0];
       return o && { t: "item", id: o.id };
     }
-    const dots = [...P.lamps.map((l) => ({ t: "lamp", o: l })), ...P.things.map((l) => ({ t: "thing", o: l })), ...P.cameras.map((l) => ({ t: "camera", o: l }))].filter((d) => byId(d.o.room).f === f),
+    const dots = [...P.lamps.flatMap((l) => dotsOf(l).map((o, k) => ({ t: "lamp", o, id: l.id, k }))), ...P.things.map((l) => ({ t: "thing", o: l })), ...P.cameras.map((l) => ({ t: "camera", o: l }))].filter((d) => byId(d.o.room).f === f),
       d = near(
         dots,
         (q) => {
@@ -373,7 +424,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         e,
         24,
       );
-    if (d) return { t: d.t, id: d.o.id };
+    if (d) return { t: d.t, id: d.id || d.o.id, ...(d.k && { k: d.k }) };
     const big = [...P.stairs.map((o) => ({ t: "stairs", o })), ...P.items.filter((o) => !isFurniture(o)).map((o) => ({ t: "item", o }))]
       .filter((q) => q.o.f === f && inside(q.o.r, e))
       .sort((a, b) => size(a.o.r) - size(b.o.r))[0];
@@ -478,6 +529,17 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     ox = W / 2 - ((a + c) / 2) * s;
     oy = V / 2 - ((b + d) / 2) * s;
   }
+  /* a camera and the ground it covers, as large as they go, to line its picture up */
+  function closeUp(o) {
+    const { x, z, edge } = sightOf(P, o),
+      all = [[x, z], ...edge],
+      [a, b] = [0, 1].map((i) => Math.min(...all.map((q) => q[i])) - 0.6),
+      [c, d] = [0, 1].map((i) => Math.max(...all.map((q) => q[i])) + 0.6);
+    s = Math.min((W - 44) / (c - a), (V - 64) / (d - b), 110);
+    ox = W / 2 - ((a + c) / 2) * s;
+    oy = V / 2 - ((b + d) / 2) * s;
+    fit = false;
+  }
   function hold() {
     const all = P.rooms.filter((r) => r.f === f),
       keep = (o, lo, hi, room) => {
@@ -541,7 +603,10 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         `rm${r.out ? " out" : ""}${bad.has(r) ? " bad" : ""}${cur && base(cur) === base(r) && sel.t === "room" ? (r === cur ? " sel" : " kin") : ""}`,
       );
     const things1 = mode === "things",
-      dress = mode === "furniture";
+      dress = mode === "furniture",
+      pictured = things1 && isCamera(cur) ? groundPicture(cur) : ""; // under everything but the floors, so the plan can be read over it
+    h += pictured;
+    svg.classList.toggle("lining", !!pictured);
     for (const o of standing().sort((a, b) => (b.kind === "rug") - (a.kind === "rug"))) {
       let d = "";
       for (const q of blocksOf(o).sort((a, b) => a[4] - b[4])) {
@@ -639,17 +704,21 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         ["thing", P.things],
         ["camera", P.cameras],
       ])
-        for (const d of list) {
+        for (const [d, o, k] of list.flatMap((o) => (t === "lamp" ? dotsOf(o) : [o]).map((d, k) => [d, o, k]))) {
           if (byId(d.room).f !== f) continue;
           const p = spot(d),
-            c = cur === d ? " sel" : "";
-          g += `<g transform="translate(${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)})" class="dot ${t}${c}"><circle r="${c ? 17 : 13}"/><g transform="translate(-9 -9) scale(.75)">${picture(t === "lamp" ? "bulb" : t === "camera" ? "camera" : pictureOf(d)).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</g></g>`;
+            c = cur !== o ? "" : k === (sel.k || 0) ? " sel" : " kin";
+          if (k && byId(o.room).f === f) {
+            const q = spot(o);
+            h += `<path d="M${X(q[0]).toFixed(1)} ${Y(q[1]).toFixed(1)}L${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}" class="tie${c && " sel"}"/>`;
+          }
+          g += `<g transform="translate(${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)})" class="dot ${t}${c}"><circle r="${c ? 17 : 13}"/><g transform="translate(-9 -9) scale(.75)">${picture(t === "lamp" ? "bulb" : t === "camera" ? "camera" : pictureOf(o)).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</g></g>`;
         }
     if (things1)
       for (const d of P.cameras) {
         if (byId(d.room).f !== f) continue;
         const { x, z, edge } = sightOf(P, d);
-        h += `<path d="M${[[x, z], ...edge].map((q) => `${X(q[0]).toFixed(1)} ${Y(q[1]).toFixed(1)}`).join("L")}Z" class="sight${cur === d ? " sel" : ""}"/>`;
+        h += `<path d="M${[[x, z], ...edge].map((q) => `${X(q[0]).toFixed(1)} ${Y(q[1]).toFixed(1)}`).join("L")}Z" class="sight${cur !== d ? "" : pictured ? " sel bare" : " sel"}"/>`;
       }
     if (cur && (sel.t === "camera" || sel.t === "room" || sel.t === "item" || sel.t === "stairs"))
       for (const [x, y] of grips(cur)) g += `<circle cx="${x}" cy="${y}" r="10" class="grip"/>`;
@@ -657,6 +726,71 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if (Number.isFinite(P.north) && mode === "rooms" && wants("sun")) g += compass(W - 46, V - 58);
     q$("[data-e=fit]").hidden = fit;
     svg.innerHTML = `${h}${g}<text x="${W / 2}" y="17" class="way">Front of the house</text><text x="${W / 2}" y="${V - 8}" class="way">Back of the house</text>`;
+  }
+
+  /* The camera's own picture, laid on the plan where the 3D house will lay it on the ground, to line it up by eye. */
+  const views = new Map(),
+    sheet = document.createElement("canvas");
+  function look(id) {
+    if (views.has(id)) return views.get(id);
+    const view = { ready: false };
+    views.set(id, view);
+    const open = (url, next) => {
+      const image = new Image();
+      image.onload = () => {
+        const w = Math.min(640, image.naturalWidth),
+          h = Math.round((w * image.naturalHeight) / image.naturalWidth),
+          flat = Object.assign(document.createElement("canvas"), { width: w, height: h }).getContext("2d", { willReadFrequently: true });
+        flat.drawImage(image, 0, 0, w, h);
+        try {
+          Object.assign(view, { data: flat.getImageData(0, 0, w, h).data, w, h, ready: true });
+        } catch {
+          return; // from another address, which a page may show but not read
+        }
+        if (sel?.id !== id) return;
+        if (!drag) closeUp(find(sel));
+        panel();
+        draw();
+      };
+      image.onerror = () => next?.();
+      image.src = hass.hassUrl ? hass.hassUrl(url) : url;
+    };
+    // the picture's own address runs out after a few minutes; Home Assistant then signs a new one
+    const signed = () => hass.callWS({ type: "auth/sign_path", path: `/api/camera_proxy/${id}` }).then((r) => r?.path && open(r.path), () => {}),
+      url = hass.states[id]?.attributes?.entity_picture;
+    if (url?.startsWith("/api/")) open(url, signed);
+    return view;
+  }
+  function groundPicture(o) {
+    const view = wants("ground") && look(o.id);
+    if (!view?.ready) return "";
+    const { x, z, edge } = sightOf(P, o),
+      all = [[x, z], ...edge],
+      [a, b] = [0, 1].map((i) => Math.min(...all.map((q) => q[i]))),
+      [c, d] = [0, 1].map((i) => Math.max(...all.map((q) => q[i]))),
+      k = 260 / Math.max(c - a, d - b),
+      w = Math.max(1, Math.round((c - a) * k)),
+      n = Math.max(1, Math.round((d - b) * k)),
+      at = seenAt(o, view.h / view.w),
+      pen = sheet.getContext("2d");
+    Object.assign(sheet, { width: w, height: n });
+    const img = pen.createImageData(w, n);
+    for (let j = 0, i = 0; j < n; j++)
+      for (let m = 0; m < w; m++, i += 4) {
+        const q = at(a + (m + 0.5) / k - x, b + (j + 0.5) / k - z);
+        if (!q) continue;
+        const from = (Math.min(view.h - 1, (q[1] * view.h) | 0) * view.w + Math.min(view.w - 1, (q[0] * view.w) | 0)) * 4;
+        img.data[i] = view.data[from];
+        img.data[i + 1] = view.data[from + 1];
+        img.data[i + 2] = view.data[from + 2];
+        img.data[i + 3] = 235;
+      }
+    pen.putImageData(img, 0, 0);
+    pen.globalCompositeOperation = "destination-in"; // no further than the walls that stop it
+    pen.beginPath();
+    for (const q of all) pen.lineTo((q[0] - a) * k, (q[1] - b) * k);
+    pen.fill();
+    return `<image href="${sheet.toDataURL()}" x="${X(a).toFixed(1)}" y="${Y(b).toFixed(1)}" width="${((c - a) * s).toFixed(1)}" height="${((d - b) * s).toFixed(1)}" preserveAspectRatio="none" class="ground"/>`;
   }
 
   /* which way north is on this plan, and where the sun is now: if that isn't where it is outside, the house faces another way */
@@ -698,7 +832,10 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   function panel() {
     if (!on) return;
     const o = find(sel),
-      loose = stock.cameras.filter((c) => !P.hidden.includes(c.id) && !P.cameras.some((q) => q.id === c.id)),
+      [loose, unlit] = [
+        [stock.cameras, P.cameras],
+        [stock.lamps, P.lamps],
+      ].map(([all, put]) => all.filter((c) => !P.hidden.includes(c.id) && !put.some((q) => q.id === c.id))),
       bad = clashes();
     let h = "";
     if (swap && o) h = `<p>Tap the room to swap it with.</p><div class="row"><button data-e="noswap">Cancel</button></div>`;
@@ -714,12 +851,12 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
             .map(([k, [n]]) => `<button data-add="${k}">${picture("plus")}<span>${n}</span></button>`)
             .join("")}</div>`,
         things: () =>
-          `<p>Drag a light, a plug, a camera, the stairs or anything in the garden.</p><div class="row">${ADD.map(([k, n]) => `<button data-add="${k}">${picture("plus")}<span>${n}</span></button>`).join("")}</div>${loose.length ? `<p>Put a camera on the house:</p><div class="row">${loose.map((c) => `<button data-watch="${esc(c.id)}">${picture("camera")}${own(c.name)}</button>`).join("")}</div>` : ""}<details class="show" ${listed ? "open" : ""}><summary><span>Choose what the house shows</span><span id="e-hidden" ${P.hidden.length ? "" : "hidden"}> · <span>Hidden:</span> <b data-no-i18n>${P.hidden.length}</b></span></summary><p>Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.</p>${showable()}</details>`,
+          `<p>Drag a light, a plug, a camera, the stairs or anything in the garden.</p><div class="row">${ADD.map(([k, n]) => `<button data-add="${k}">${picture("plus")}<span>${n}</span></button>`).join("")}</div>${unlit.length ? `<p>Put a light in the house:</p><div class="row">${unlit.map((c) => `<button data-hang="${esc(c.id)}">${picture("bulb")}${own(c.name)}</button>`).join("")}</div>` : ""}${loose.length ? `<p>Put a camera on the house:</p><div class="row">${loose.map((c) => `<button data-watch="${esc(c.id)}">${picture("camera")}${own(c.name)}</button>`).join("")}</div>` : ""}<details class="show" ${listed ? "open" : ""}><summary><span>Choose what the house shows</span><span id="e-hidden" ${P.hidden.length ? "" : "hidden"}> · <span>Hidden:</span> <b data-no-i18n>${P.hidden.length}</b></span></summary><p>Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.</p>${showable()}</details>`,
       }[mode]();
     else if (sel.t === "room") {
       const [a, b, c, d] = o.r,
         mains = P.rooms.filter((r) => !r.of && r !== o && r.f === o.f && !r.out);
-      h = `${o.of ? `<p class="big">${own(label(o))}</p>` : named(o.name, "Name")}<div class="nums">${num("w", "Across", c - a)}${num("d", "Front to back", d - b)}${o.of ? "" : `<label>Home Assistant area<select data-s="area"><option value="">None</option>${areas.map(([id, n]) => `<option value="${esc(id)}" ${id === o.area ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label>`}<label>Furnished as<select data-s="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === o.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Part of<select data-s="of"><option value="">A room of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div><div class="row"><button data-e="swap">Swap with another room</button>${o.own ? '<button data-e="usual">Put the usual furniture back</button>' : o.kind === "none" || o.out ? "" : '<button data-e="turn">Turn the furniture</button>'}${bin("Remove")}</div><label class="tick"><input type="checkbox" data-s="follow" ${follow ? "checked" : ""}><span>The room on the other side of a wall moves with it</span></label>`;
+      h = `${o.of ? `<p class="big">${own(label(o))}</p>` : named(o.name, "Name")}<div class="nums">${num("w", "Across", c - a)}${num("d", "Front to back", d - b)}${o.of ? "" : `<label>Home Assistant area<select data-s="area"><option value="">None</option>${areas.map(([id, n]) => `<option value="${esc(id)}" ${id === o.area ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label>`}<label>Furnished as<select data-s="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === o.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Part of<select data-s="of"><option value="">A room of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div><div class="row"><button data-e="swap">Swap with another room</button>${o.own ? '<button data-e="usual">Put the usual furniture back</button>' : o.kind === "none" || o.out ? "" : '<button data-e="turn">Turn the furniture</button>'}${bin("Remove")}</div><label class="tick"><input type="checkbox" data-s="follow" ${follow ? "checked" : ""}><span>The room on the other side of a wall moves with it</span></label>${lightsHere(base(o))}`;
     } else if (sel.t === "door")
       h = `${named(o.name, "Name")}<div class="nums">${num("o", "Width", o.w)}<label>Type<select data-s="door">${[["door", "Door", o.door && !isGate(o, host(o.room))], ...(isLow(host(o.room)) ? [] : [["window", "Window", !o.door]]), ["gate", "Gate", isGate(o, host(o.room))]].map(([k, n, now]) => `<option value="${k}" ${now ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Contact sensor<select data-s="sensor">${o.inner ? '<option value="">None</option>' : `<option value="" ${(!o.sensor && !o.unwired) || o.auto ? "selected" : ""}>Find it by itself</option><option value="none" ${o.unwired ? "selected" : ""}>None</option>`}${stock.contacts.map((c) => `<option value="${esc(c.id)}" ${c.id === o.sensor && !o.auto ? "selected" : ""} data-no-i18n>${esc(c.name)}</option>`).join("")}</select></label></div>${o.auto ? `<p><span>Found by itself:</span> ${own(stock.contacts.find((c) => c.id === o.sensor)?.name)}</p>` : ""}<p>With a contact sensor, the house shows when it’s open.</p><div class="row">${bin("Remove")}</div>`;
     else if (sel.t === "item" && isFurniture(o)) {
@@ -730,7 +867,9 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     else if (sel.t === "stairs")
       h = `<p class="big">Stairs</p><p>The arrow points the way up.</p><div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${num("d", "Front to back", o.r[3] - o.r[1])}</div><div class="row"><button data-e="spin">Turn the stairs</button>${bin("Remove")}</div>`;
     else if (sel.t === "camera")
-      h = `<p class="big">${own(o.name)}</p><p>Drag the camera to where it is fixed. Drag the dot at the end of its view to turn it.</p><div class="nums">${num("h", "Height", o.h)}${num("far", "How far it sees", o.far)}${num("wide", "How wide it sees (°)", o.wide)}${wants("ground") ? num("tilt", "How far down it looks (°)", o.tilt ?? lookDown(o)) : ""}</div>${wants("ground") ? "<p>Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.</p>" : ""}<div class="row">${bin("Take it off the house")}</div>`;
+      h = `<p class="big">${own(o.name)}</p><p>Drag the camera to where it is fixed. Drag the dot at the end of its view to turn it.</p><div class="nums">${num("aim", "Which way it looks (°)", o.aim)}${num("h", "Height", o.h)}${num("far", "How far it sees", o.far)}${num("wide", "How wide it sees (°)", o.wide)}${wants("ground") ? num("tilt", "How far down it looks (°)", o.tilt ?? lookDown(o)) : ""}</div>${wants("ground") ? `<p>${look(o.id).ready ? "Its picture is on the plan now. Change these numbers until the things in the picture lie where they are on the plan." : "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks."}</p>` : ""}<div class="row">${bin("Take it off the house")}</div>`;
+    else if (sel.t === "lamp")
+      h = `<p class="big">${own(o.name)}</p><p>Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.</p>${roomsLit(o)}<div class="row"><button data-e="hide">Hide it from the house</button></div>`;
     else
       h = `<p class="big">${own(o.name)}</p><p>Drag it to where it really is, in any room on this floor.</p><div class="row"><button data-e="hide">Hide it from the house</button></div>`;
     if (bad.length && !swap)
@@ -805,6 +944,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       return;
     }
     if (sel.t === "camera") {
+      if (k === "aim") v = ((v % 360) + 360) % 360;
       const [lo, hi] = RANGE[k];
       o[k] = +clamp(v, lo, hi).toFixed(2);
       o.set = 1;
@@ -828,8 +968,9 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     act(() => {
       const own = P.openings.filter((q) => q.room === o.id).map((q) => ({ q, p: wallOf(o, q.side, q.at).p })),
         stuff = furnitureIn(o),
-        dots = [...P.lamps, ...P.things, ...P.cameras].filter((d) => d.room === o.id).map((d) => ({ d, p: spot(d) })),
         kids = rest.filter((r) => r.of === o.id);
+      if (!o.of && !kids.length) for (const l of P.lamps) if (l.also && litBy(l, o)) settleLight(l, dotsOf(l).filter((d) => d.room !== o.id)); // it still lights its other rooms
+      const dots = [...P.lamps.flatMap(dotsOf), ...P.things, ...P.cameras].filter((d) => d.room === o.id).map((d) => ({ d, p: spot(d) }));
       if (kids.length) {
         const { name, area, out, kind } = o;
         Object.assign(kids[0], { name, area }, out && { out }, kind === "none" ? {} : { kind });
@@ -851,14 +992,15 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
           .sort((a, b) => a[0] - b[0])[0][1];
         d.room = r.id;
         d.p = isCamera(d) ? fixed(r, p) : place(r, p);
-        d.set = 1;
+        if (d.id) d.set = 1;
       }
+      for (const l of P.lamps) if (l.also) settleLight(l, dotsOf(l));
       sel = null;
       rehome();
     });
   }
   /* a camera is fixed to a wall, a fence or a shed when it is brought near one, and stands free anywhere else */
-  const RANGE = { h: [0.2, 12], far: [1, 30], wide: [20, 180], tilt: [0, 90] };
+  const RANGE = { aim: [0, 360], h: [0.2, 12], far: [1, 30], wide: [20, 180], tilt: [0, 90] };
   const fixed = (r, [x, z]) => {
     const near = [...here(), ...P.items.filter((q) => q.f === f && q.kind === "shed")].map((q) => q.r),
       to = (v, ax, u) =>
@@ -984,7 +1126,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     const hit = kind === "edge" || ((sel?.t === "room" ? mode === "rooms" : sel?.t === "item") && !swap && inside(o.r, p)) ? sel : pick(p);
     if (kind !== "edge" && hit && !swap && (hit.t !== "room" || hit.id === sel?.id)) {
       kind = "move";
-      if (hit.id !== sel?.id) {
+      if (hit.id !== sel?.id || (hit.k || 0) !== (sel.k || 0)) {
         sel = hit;
         panel();
         draw();
@@ -1019,7 +1161,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
                 .map((q) => [q, [...q.r]])
             : [];
       } else {
-        const w = sel.t === "door" ? wallOf(host(c.room), c.side, c.at).p : spot(c);
+        const w = sel.t === "door" ? wallOf(host(c.room), c.side, c.at).p : spot(inHand(c));
         drag.w = w;
       }
     }
@@ -1063,10 +1205,11 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       const [x, z] = spot(o),
         to = [(p[0] - ox) / s - x, (p[1] - oy) / s - z],
         aim = (Math.atan2(to[0], -to[1]) * 180) / Math.PI;
-      o.aim = (Math.round(aim / 5) * 5 + 360) % 360;
+      o.aim = (Math.round(aim) + 360) % 360;
       o.far = +clamp(Math.round(Math.hypot(...to) * 4) / 4, ...RANGE.far).toFixed(2);
       o.set = 1;
       q$("[data-v=far]").value = m2(o.far);
+      q$("[data-v=aim]").value = m2(o.aim);
     } else if (d.kind === "edge") {
       const ax = d.i % 2,
         v = d.at + (ax ? dy : dx) / s;
@@ -1134,8 +1277,9 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         const r = here()
           .map((q) => [Math.hypot(Math.max(q.r[0] - w[0], 0, w[0] - q.r[2]), Math.max(q.r[1] - w[1], 0, w[1] - q.r[3])), q])
           .sort((a, c) => a[0] - c[0] || (a[1].out || 0) - (c[1].out || 0))[0][1];
-        o.room = r.id;
-        o.p = isCamera(o) ? fixed(r, w) : place(r, w);
+        const dot = inHand(o);
+        dot.room = r.id;
+        dot.p = isCamera(o) ? fixed(r, w) : place(r, w);
         o.set = 1;
       }
     }
@@ -1160,6 +1304,14 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     }
     if (d.moved) {
       if (d.kind !== "pan") {
+        const o = find(sel);
+        if (sel.t === "lamp" && o.also) {
+          // dropped in a room it already lights: the two become one
+          const dot = inHand(o),
+            room = base(byId(dot.room));
+          settleLight(o, dotsOf(o).filter((q) => q === dot || base(byId(q.room)) !== room));
+          sel = { t: "lamp", id: o.id, k: dotsOf(o).findIndex((q) => base(byId(q.room)) === room) };
+        }
         commit();
         panel();
       }
@@ -1185,6 +1337,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       return;
     }
     sel = d.hit || null;
+    if (sel?.t === "camera" && wants("ground") && look(sel.id).ready) closeUp(find(sel));
     panel();
     draw();
   }
@@ -1214,7 +1367,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       const [k, d] = x.n.split(":"),
         v = k === "north" ? P.north : k === "tilt" ? (o.tilt ?? lookDown(o)) : isCamera(o) ? o[k] : k === "o" ? o.w : k === "w" ? o.r[2] - o.r[0] : o.r[3] - o.r[1];
       mark();
-      setNum(k, k === "wide" || k === "north" || k === "tilt" ? v + d * 5 : Math.round((v + d * (k === "far" ? 0.5 : 0.1)) * 20) / 20);
+      setNum(k, k === "wide" || k === "north" ? v + d * 5 : k === "tilt" || k === "aim" ? v + d * 2 : Math.round((v + d * (k === "far" ? 0.5 : 0.1)) * 20) / 20);
       commit();
       const i = q$(`[data-v=${k}]`);
       if (k === "north") {
@@ -1225,6 +1378,13 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       else sizes();
       return draw();
     }
+    if (x.hang)
+      return act(() => {
+        const c = centre(),
+          r = here().sort((a, b) => Math.hypot(...middle(a.r).map((v, i) => v - c[i])) - Math.hypot(...middle(b.r).map((v, i) => v - c[i])))[0];
+        light(x.hang, r, true);
+        sel = { t: "lamp", id: x.hang };
+      });
     if (x.watch)
       return act(() => {
         // on the nearest wall of the part of the plan in view, looking out from it; from there it is dragged into place
@@ -1297,7 +1457,9 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
           P.openings = P.openings.filter((q) => host(q.room));
           P.floors.splice(f, 1);
           for (const q of [...P.rooms, ...P.stairs, ...P.items]) if (q.f > f) q.f--;
-          for (const d of [...P.lamps, ...P.things, ...P.cameras]) if (gone.has(d.room)) delete d.set;
+          for (const d of [...P.lamps, ...P.things, ...P.cameras])
+            if (d.also) settleLight(d, dotsOf(d).filter((q) => !gone.has(q.room)));
+            else if (gone.has(d.room)) delete d.set;
           f = Math.max(0, f - 1);
           fit = true;
           rehome();
@@ -1474,6 +1636,18 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       n.lastElementChild.textContent = P.hidden.length;
       return draw();
     }
+    if (x.dataset.light !== undefined) {
+      mark();
+      light(x.dataset.light, byId(x.dataset.in), x.checked);
+      if (sel?.k) sel = { t: "lamp", id: sel.id }; // back to its own place
+      commit();
+      const top = q$("#e-panel").scrollTop,
+        again = [x.dataset.light, x.dataset.in];
+      panel();
+      q$("#e-panel").scrollTop = top; // several can be ticked one after another
+      [...el.querySelectorAll("[data-light]")].find((q) => q.dataset.light === again[0] && q.dataset.in === again[1])?.focus({ preventScroll: true });
+      return draw();
+    }
     if (x.dataset.s === "follow") {
       follow = x.checked;
       return;
@@ -1568,7 +1742,15 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   el.onclick = press;
   el.oninput = typed;
   el.onchange = chosen;
-  el.addEventListener("toggle", (e) => e.target.matches?.("details.show") && e.target.isConnected && (listed = e.target.open), true);
+  el.addEventListener(
+    "toggle",
+    (e) => {
+      if (!e.target.isConnected) return;
+      if (e.target.matches?.("details.show")) listed = e.target.open;
+      if (e.target.matches?.("details.lit")) litOpen = e.target.open;
+    },
+    true,
+  );
   el.onkeydown = (e) => {
     e.stopPropagation();
     if (e.key === "Enter" && e.target.tagName === "INPUT") e.target.blur();

@@ -1848,5 +1848,12 @@
  "The house shows when it’s on, and a tap turns it on or off. If Home Assistant can’t turn it on, choose what does, such as a plug or a script.": "চালু থাকলে বাড়িতে দেখা যায়, আর টোকা দিলে চালু বা বন্ধ হয়। Home Assistant চালু করতে না পারলে, কী দিয়ে হবে তা বেছে নিন, যেমন একটি প্লাগ বা স্ক্রিপ্ট।",
  "The house shows when it’s on. A tap turns it on or off, if Home Assistant can.": "চালু থাকলে বাড়িতে দেখা যায়। Home Assistant পারলে টোকা দিলে চালু বা বন্ধ হয়।",
  "How far down it looks (°)": "কতটা নিচের দিকে দেখে (°)",
- "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "এর ছবি যে জমি ঢাকে তার উপর বিছানো হয়। নকশার সঙ্গে না মিললে, কতটা নিচের দিকে দেখে তা বদলান।"
+ "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "এর ছবি যে জমি ঢাকে তার উপর বিছানো হয়। নকশার সঙ্গে না মিললে, কতটা নিচের দিকে দেখে তা বদলান।",
+ "Put a light in the house:": "বাড়িতে একটি আলো রাখুন:",
+ "Which way it looks (°)": "কোন দিকে তাকিয়ে আছে (°)",
+ "Its picture is on the plan now. Change these numbers until the things in the picture lie where they are on the plan.": "এর ছবি এখন নকশার উপর। ছবির জিনিসগুলো নকশায় নিজেদের জায়গায় না আসা পর্যন্ত এই সংখ্যাগুলো বদলান।",
+ "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "যেখানে ঝোলে সেখানে টেনে নিন। যেসব ঘর আলোকিত করে সবগুলোতে টিক দিন: সবগুলোতেই জ্বলবে, আর যেকোনো একটিতে ট্যাপ করলে চালু বা বন্ধ হবে।",
+ "Rooms it lights": "যেসব ঘর আলোকিত করে",
+ "Lights in this room": "এই ঘরের আলো",
+ "A light can be in more than one room. Tick it in each room it lights.": "একটি আলো একাধিক ঘরে থাকতে পারে। যে যে ঘর আলোকিত করে সেখানে টিক দিন।"
 }

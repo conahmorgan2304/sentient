@@ -309,6 +309,32 @@ def test_house_layout_keeps_only_what_a_layout_holds():
     assert clean_plan({**HOUSE_PLAN, "places": {"light.a": {"room": "gone", "p": [0, 0]}}})["places"] == {}
 
 
+def test_a_light_can_be_in_more_than_one_room():
+    room = {"id": "r3", "name": "Den", "f": 0, "r": [6, 0, 8, 3], "kind": "plain"}
+    part = {**room, "id": "r3b", "r": [8, 0, 9, 3], "of": "r3"}
+    plan = {**HOUSE_PLAN, "rooms": [*HOUSE_PLAN["rooms"], room, part]}
+    place = {"room": "r3", "p": [0.5, 0.25]}
+    also = [{"room": "r0", "p": [0.5, 0.5]}, {"room": "r2", "p": [0.1, 0.9]}]
+
+    def kept(place, entity="light.island"):
+        return clean_plan({**plan, "places": {entity: place}})["places"].get(entity)
+
+    assert kept({**place, "also": also}) == {**place, "also": also}
+    assert clean_plan(clean_plan({**plan, "places": {"light.island": {**place, "also": also}}}))["places"]["light.island"]["also"] == also
+    # each room once, however it is written, and only its place is kept
+    again = [{"room": "r3", "p": [0, 0]}, {"room": "r3b", "p": [0, 0]}, {**also[0], "script": "x"}, also[0]]
+    assert kept({**place, "also": again}) == {**place, "also": also[:1]}
+    # a room taken away takes only its own place with it, even when it was the first
+    assert kept({**place, "also": [{"room": "gone", "p": [0, 0]}]}) == place
+    assert kept({"room": "gone", "p": [0, 0], "also": also}) == {**also[0], "also": also[1:]}
+    # a camera is in one place
+    view = {"aim": 90, "h": 2.4, "wide": 90, "far": 5}
+    assert "also" not in kept({**place, **view, "also": also}, "camera.yard")
+    for bad in ("r0", ["r0"], [{"room": "r0"}], [{"room": "r0", "p": [2, 0]}], [also[0]] * 61):
+        with pytest.raises(ValueError):
+            kept({**place, "also": bad})
+
+
 def test_house_layout_keeps_furniture_and_the_room_it_belongs_to():
     sofa = {"id": "s", "kind": "sofa", "f": 0, "r": [0, 0, 2, 1], "turn": 3}
     lamp = {"light.island": {"room": "r1", "p": [0.5, 0.25], "area": "kitchen"}}

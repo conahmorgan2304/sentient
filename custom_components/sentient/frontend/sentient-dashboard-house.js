@@ -10,7 +10,7 @@
  * Nothing runs unless the house view is on in Settings and this screen is showing it.
  */
 import {T} from "./vendor/three-r170.js";
-import {houseOf, inFront, inventory, partOf, picture, pictureOf, squeeze} from "./sentient-dashboard-house-plan.js";
+import {houseOf, inFront, inventory, partOf, picture, pictureOf, spotsOf, squeeze} from "./sentient-dashboard-house-plan.js";
 import {buildFloor, CY, figures, sights, glows, H as WALL_HEIGHT, HEED, ICE, Lines, perform, pictures, RIDGE, screens, shellOf, STOREY} from "./sentient-dashboard-house-model.js";
 import {costOf, linksOf, load, metersOf, personSensor, piecesOf, powerOf, reel, roomAt, sunAt, sunColour, sunshine, sunWay, tapOf, visitsOf, working} from "./sentient-dashboard-house-live.js";
 import {CSS, useFont} from "./sentient-dashboard-house-style.js";
@@ -71,7 +71,7 @@ export function createHouse(app) {
   let home, stock, mains = [], homeKey = "";
   const roomOf = (id) => home.rooms.find((room) => room.id === id), whole = (id) => partOf(home, roomOf(id));
   const parts = (room) => home.rooms.filter((q) => q === room || q.of === room.id);
-  const lampsIn = (room) => home.lamps.filter((lamp) => whole(lamp.room) === room), thingsIn = (room) => home.things.filter((thing) => whole(thing.room) === room);
+  const lampsIn = (room) => home.lamps.flatMap(spotsOf).filter((lamp) => whole(lamp.room) === room), thingsIn = (room) => home.things.filter((thing) => whole(thing.room) === room);
   let t = NOW, lens = "light", focus = null, shut = true, star = null, said = null, asking = false, conversation = null;
   let replay = null;   // a visit being played back: its own moment stands in for the strip's
   const live = () => t === NOW && !replay, stamp = (m) => replay ? replay.at : Date.now() - (NOW - m) * MINUTE;
@@ -536,7 +536,7 @@ export function createHouse(app) {
       if (node.style.maxWidth !== most) node.style.maxWidth = most;
     }
     for (const row of things) {
-      const on = stateOf(row.id) === "on", node = tag("d-" + row.id, pictured(row), "thing" + (on ? " on" : "") + (waiting.has(row.id) ? " wait" : ""), roomOf(row.room).f, spot(row), row.name, {flip:row.id});
+      const on = stateOf(row.id) === "on", node = tag("d-" + row.id + (row.again ? "@" + row.room : ""), pictured(row), "thing" + (on ? " on" : "") + (waiting.has(row.id) ? " wait" : ""), roomOf(row.room).f, spot(row), row.name, {flip:row.id});
       node.setAttribute("aria-pressed", knownState(row) ? on : "mixed");
       const [a, b, c, d] = roomOf(row.room).r, [x, , z] = node._p;
       node._room = [Math.min(0, (a + .35 - x) * px), Math.min(0, (b + .5 - z) * px * .78), Math.max(0, (c - .35 - x) * px), Math.max(0, (d - .2 - z) * px * .78)];

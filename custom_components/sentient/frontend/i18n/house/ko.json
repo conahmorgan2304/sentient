@@ -2102,5 +2102,6 @@
  "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "\"모두 꺼 줘\"라고 해도 Sentient 자체 스위치와 기기 설정은 그대로 유지됩니다.",
  "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "낮에 누군가 집에 있고 경보가 꺼져 있으면, 집 경계 알림을 보내기 전에 카메라 사진을 먼저 확인합니다.",
  "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "타임라인이 더 오래 보관되고, 같은 말을 되풀이하거나 이미 켜져 있는 것을 권하지 않습니다.",
- "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "이제 3D 집이 움직입니다. TV를 누르고, 대문 방문을 다시 보고, 방마다 드는 비용과 들어오는 햇빛을 보세요. 집이 향하는 방향은 집 평면도 편집에서 설정합니다."
+ "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "이제 3D 집이 움직입니다. TV를 누르고, 대문 방문을 다시 보고, 방마다 드는 비용과 들어오는 햇빛을 보세요. 집이 향하는 방향은 집 평면도 편집에서 설정합니다.",
+ "The 3D house: a light can now belong to more than one room. In Settings, Edit house layout, Things, tap the light and tick every room it lights. A light with no room can be put in the house there too, and a camera’s picture lies on the plan while you line it up.": "3D 집: 이제 조명 하나가 여러 방에 속할 수 있습니다. 설정, 집 평면도 편집, 물건에서 조명을 누르고 비추는 방을 모두 선택하세요. 방이 없는 조명도 거기서 집에 놓을 수 있고, 카메라를 맞추는 동안 사진이 평면도 위에 보입니다."
 }

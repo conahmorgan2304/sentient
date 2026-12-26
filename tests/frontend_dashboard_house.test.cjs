@@ -280,6 +280,21 @@ test("an open window finds its own sensor, and nothing is guessed", async () => 
   assert.deepEqual(home.openings, [{name:"Window", room:"k"}], "worked out again each time");
 });
 
+test("a light can be in more than one room, and is still one light", async () => {
+  const plans = await module$("plan"), hass = makeHome(), stock = plans.inventory(hass, {lights:["light.cucina", "light.salotto"]});
+  const rooms = [["cook", [0, 0, 3, 3], {area:"cucina"}], ["dine", [0, 3, 3, 6]], ["lounge", [3, 0, 7, 6], {area:"salotto"}], ["nook", [7, 0, 9, 6], {of:"lounge"}], ["lawn", [0, 6, 9, 60], {out:1}]]
+    .map(([id, r, more]) => ({id, name:id, f:0, r, kind:"plain", ...more}));
+  const place = {room:"cook", p:[.5, .5], area:"cucina"}, at = (also) => plans.houseOf(hass, stock, {...flat, items:[], rooms, places:{"light.cucina":{...place, also}}});
+  const lamp = (home) => home.lamps.find((row) => row.id === "light.cucina"), spots = (home) => plans.spotsOf(lamp(home)).map((row) => row.room);
+  const home = at([{room:"dine", p:[.2, .3]}, {room:"lawn", p:[.5, 1]}]);
+  assert.equal(home.lamps.length, 2, "it is counted once");
+  assert.deepEqual(spots(home), ["cook", "dine", "lawn"]);
+  assert.deepEqual(plans.spotsOf(home.lamps.find((row) => row.id === "light.salotto")).length, 1);
+  assert.deepEqual(spots(at([{room:"cook", p:[0, 0]}, {room:"nook", p:[0, 0]}, {room:"lounge", p:[0, 0]}, {room:"gone", p:[0, 0]}])), ["cook", "nook"], "each room once, a part being its room");
+  plans.squeeze(home);
+  assert(Math.abs(lamp(home).also[1].p[1] - 1) < 1e-6 && lamp(home).also[0].p[1] === .3, "a long garden is drawn shorter, with its light still at the end");
+});
+
 test("what is hidden isn't in the house, and a gate is a gate where it is picked", async () => {
   const plans = await import(pathToFileURL(join(root, "sentient-dashboard-house-plan.js")));
   const hass = makeHome(), stock = plans.inventory(hass, {lights:["light.cucina", "light.salotto"], devices:["switch.kettle"], contacts:["binary_sensor.back"]});
@@ -402,6 +417,18 @@ test("how far down a camera looks is worked out until somebody says", async () =
   const plans = await module$("plan"), down = (camera) => plans.lookDown({h:2.4, wide:90, far:5, ...camera});
   assert(down({}) > 30 && down({}) < 60);
   assert(down({far:20}) < down({}) && down({h:4}) > down({}) && down({h:20, far:1, wide:180}) <= 90);
+});
+
+test("each point of the ground is where the camera sees it", async () => {
+  const plans = await module$("plan"), near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-6), camera = {h:3, aim:180, wide:90, far:9, tilt:45};
+  const see = plans.seenAt(camera, 9 / 16);
+  assert(near(see(0, 3), [.5, .5]), "three metres up and looking half way down, the middle of its picture is three metres off");
+  assert(see(0, 5)[1] < .5 && see(0, 2)[1] > .5, "further away is higher up");
+  assert(see(-1, 3)[0] > .5, "looking back from the front of the house, its right is the plan's left");
+  assert.equal(see(0, -3), null, "nothing behind it");
+  assert(near(plans.seenAt({...camera, aim:90}, 9 / 16)(3, 0), [.5, .5]));
+  const wide = plans.seenAt({...camera, wide:160}, 9 / 16);
+  assert(near(wide(0, 3), [.5, .5]) && wide(-12, 3)?.[0] > .8, "a very wide one sees nearly sideways");
 });
 
 test("the opt-in room evidence follows focus and is cleared when access is withdrawn", async () => withPage(
@@ -808,6 +835,71 @@ test("the layout editor sets the way the house faces and what a piece works with
   await page.waitForFunction(() => window.saved);
   const kept = await page.evaluate(() => saved.plan), item = kept.items.find((row) => row.id === "telly");
   assert.deepEqual([kept.north, item.device, item.undevice, item.start], [225, "media_player.salotto", undefined, undefined]);
+}));
+
+test("a light is given its rooms in the layout editor, and lights every one of them", async () => withPage({width:1280, height:800}, async ({page, open}) => {
+  await open(true);
+  await page.evaluate(async () => {
+    const m = await import("/sentient_frontend/sentient-dashboard-house-plan.js"), plan = m.firstPlan(card._hass, m.inventory(card._hass, {lights:card._profile.lights}));
+    const cook = plan.rooms.find((room) => room.area === "cucina"), [a, b, c, d] = cook.r;
+    cook.r = [a, b, c, (b + d) / 2];
+    plan.rooms.push({id:"dine", name:"Dining", f:cook.f, r:[a, (b + d) / 2, c, d], kind:"dining"});
+    plan.rooms = plan.rooms.filter((room) => room.area !== "bagno");
+    plan.openings = plan.openings.filter((opening) => plan.rooms.some((room) => room.id === opening.room));
+    settings.house = {plan};
+    for (const notify of subscribers) notify();
+  });
+  await page.waitForFunction(() => card._settings.settings.house.plan);
+  await page.evaluate(() => {edit();});
+  await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
+  const editor = page.locator(".house-editor"), peek = () => page.evaluate(() => document.querySelector(".house-editor").editor.peek()), place = async (id) => (await peek()).plan.places[id];
+  const cook = (await peek()).P.rooms.find((room) => room.area === "cucina").id, tick = (id, room) => editor.locator(`[data-light="${id}"][data-in="${room}"]`);
+  const on = async ({room, p}) => { const {P, s, ox, oy} = await peek(), [a, b, c, d] = P.rooms.find((q) => q.id === room).r, board = await editor.locator("svg.board").boundingBox(); return [board.x + ox + (a + (c - a) * p[0]) * s, board.y + oy + (b + (d - b) * p[1]) * s]; };
+  await editor.locator("[data-mode=things]").click();
+  await page.mouse.click(...await on((await peek()).P.lamps.find((lamp) => lamp.id === "light.cucina")));
+  assert(await tick("light.cucina", cook).isDisabled(), "its only room can't be taken away");
+  await tick("light.cucina", "dine").check();
+  assert.deepEqual([(await place("light.cucina")).room, (await place("light.cucina")).also.map((spot) => spot.room)], [cook, ["dine"]]);
+  // each room has its own dot, dragged by itself
+  const from = await on((await place("light.cucina")).also[0]);
+  await page.mouse.move(...from); await page.mouse.down(); await page.mouse.move(from[0] + 20, from[1] + 12, {steps:4}); await page.mouse.up();
+  let now = await place("light.cucina");
+  assert(now.also[0].p[0] > .5 && now.also[0].p[1] > .5 && now.p[0] === .5, JSON.stringify(now));
+  await tick("light.cucina", cook).uncheck();
+  now = await place("light.cucina");
+  assert.deepEqual([now.room, now.also], ["dine", undefined]);
+  await editor.locator("[data-e=undo]").click();
+  // dropped on a room it already lights, the two become one
+  const back = await on((await place("light.cucina")).also[0]), to = await on({room:cook, p:[.3, .3]});
+  await page.mouse.move(...back); await page.mouse.down(); await page.mouse.move(...to, {steps:4}); await page.mouse.up();
+  now = await place("light.cucina");
+  assert.deepEqual([now.room, now.also], [cook, undefined]);
+  await editor.locator("[data-e=undo]").click();
+  // a light in no room yet
+  await editor.locator("[data-mode=things]").click();
+  await editor.locator('[data-hang="light.bagno"]').click();
+  assert((await place("light.bagno")).room);
+  assert.equal(await editor.locator('[data-hang="light.bagno"]').count(), 0);
+  // the same list from the room's own side; a room taken away leaves the light in its other ones
+  await editor.locator("[data-mode=rooms]").click();
+  await page.mouse.click(...await on({room:"dine", p:[.5, .5]}));
+  await editor.locator("details.lit summary").click();
+  await tick("light.salotto", "dine").check();
+  assert.equal(await editor.locator("#e-lit").innerText(), String((await peek()).P.lamps.filter((lamp) => lamp.room === "dine" || lamp.also?.some((spot) => spot.room === "dine")).length));
+  await editor.locator("[data-e=bin]").click();
+  assert.deepEqual([(await place("light.cucina")).room, (await place("light.cucina")).also], [cook, undefined]);
+  await editor.locator("[data-e=undo]").click();
+  await editor.locator("[data-e=save]").click();
+  await page.waitForFunction(() => window.saved);
+  assert.deepEqual(await page.evaluate(() => saved.plan.places["light.cucina"].also.map((spot) => spot.room)), ["dine"]);
+
+  await page.locator("[data-house]").click();
+  await page.waitForFunction(() => card._house?.showing && card._house.inspect().baked);
+  assert.equal(await page.evaluate(() => card._house.inspect().lamps), (await page.evaluate(() => card._profile.lights)).length, "still one light, however many rooms it is in");
+  await page.evaluate(() => {inHouse("[data-fold]").click();});
+  await page.waitForFunction(() => {const i = card._house.inspect(); return !i.shut && i.cut === 0 && i.settled;});
+  await page.evaluate(() => {inHouse('#tags [data-look="dine"]').click();});
+  await page.waitForFunction(() => inHouse('[data-dim="light.cucina"], [data-flip="light.cucina"]'));
 }));
 
 test("after a restart a quiet room isn't moving, and an open door keeps its time", async () => withPage({width:1334, height:801}, async ({page, open}) => {
