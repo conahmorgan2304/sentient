@@ -1636,7 +1636,7 @@
  "Back to the first layout": "Вернуться к первому плану",
  "Copy or paste a layout": "Скопировать или вставить план",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "Это весь план в виде текста. Скопируйте его про запас или вставьте сюда другой и используйте его.",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "Перетаскивайте точку вдоль стен. Её можно перенести и на другую стену, а дверь — поставить в сарай или в забор.",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "Перетаскивайте точку вдоль стен. Её можно перенести и на другую стену, а дверь или калитку — поставить в сарай или в забор.",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "Перетащите лампу, розетку, камеру, лестницу или что-нибудь в саду.",
  "Add a door": "Добавить дверь",
  "Add a window": "Добавить окно",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "Сохранённые метаданные обнаружения",
  "truck": "грузовик",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Эта камера даёт только видео в реальном времени, и сейчас не удалось получить из него снимок. Подождите немного и нажмите «Новый снимок».",
- "Getting a picture from the live video…": "Получение снимка из видео в реальном времени…"
+ "Getting a picture from the live video…": "Получение снимка из видео в реальном времени…",
+ "Gate": "Калитка",
+ "Choose what the house shows": "Выберите, что показывает дом",
+ "Hidden:": "Скрыто:",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "Снимите галочку с того, что не нужно в 3D-доме. Оно убирается из модели, её списков и счётчиков, и нажатие на комнату больше его не переключает. В Home Assistant и на панели ничего не меняется.",
+ "Plugs and devices": "Розетки и устройства",
+ "Find it by itself": "Найти автоматически",
+ "Found by itself:": "Найдено автоматически:",
+ "Hide it from the house": "Скрыть из дома"
 }

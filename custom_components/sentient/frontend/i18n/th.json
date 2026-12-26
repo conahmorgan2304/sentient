@@ -1636,7 +1636,7 @@
  "Back to the first layout": "กลับไปผังแรก",
  "Copy or paste a layout": "คัดลอกหรือวางผัง",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "นี่คือผังทั้งหมดในรูปข้อความ คัดลอกเก็บสำรองไว้ หรือวางผังอื่นที่นี่แล้วใช้งาน",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "ลากจุดไปตามผนัง ย้ายไปผนังอื่นได้ และประตูติดที่โรงเก็บของหรือรั้วก็ได้",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "ลากจุดไปตามผนัง ย้ายไปผนังอื่นได้ และประตูหรือประตูรั้วติดที่โรงเก็บของหรือรั้วก็ได้",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "ลากไฟ ปลั๊ก กล้อง บันได หรืออะไรก็ได้ในสวน",
  "Add a door": "เพิ่มประตู",
  "Add a window": "เพิ่มหน้าต่าง",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "ข้อมูลกำกับการตรวจจับที่เก็บไว้",
  "truck": "รถบรรทุก",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "กล้องนี้ให้เฉพาะวิดีโอสด และตอนนี้ยังดึงภาพจากวิดีโอไม่ได้ รอสักครู่แล้วแตะภาพใหม่",
- "Getting a picture from the live video…": "กำลังดึงภาพจากวิดีโอสด…"
+ "Getting a picture from the live video…": "กำลังดึงภาพจากวิดีโอสด…",
+ "Gate": "ประตูรั้ว",
+ "Choose what the house shows": "เลือกสิ่งที่บ้านแสดง",
+ "Hidden:": "ที่ซ่อนไว้:",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "เอาเครื่องหมายออกจากสิ่งที่ไม่ต้องการในบ้าน 3 มิติ สิ่งนั้นจะถูกนำออกจากโมเดล รายการ และจำนวนนับ และการแตะห้องจะไม่เปิดหรือปิดสิ่งนั้นอีก ไม่มีอะไรเปลี่ยนใน Home Assistant หรือบนแดชบอร์ด",
+ "Plugs and devices": "ปลั๊กและอุปกรณ์",
+ "Find it by itself": "ค้นหาเอง",
+ "Found by itself:": "พบเอง:",
+ "Hide it from the house": "ซ่อนจากบ้าน"
 }

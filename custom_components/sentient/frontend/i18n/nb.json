@@ -1636,7 +1636,7 @@
  "Back to the first layout": "Tilbake til den første planen",
  "Copy or paste a layout": "Kopier eller lim inn en plan",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "Dette er hele planen som tekst. Kopier den som reserve, eller lim inn en annen her og bruk den.",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "Dra en prikk langs veggene. Den kan også flyttes til en annen vegg, og en dør kan stå på en bod eller i gjerdet.",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "Dra en prikk langs veggene. Den kan også flyttes til en annen vegg, og en dør eller en port kan stå på en bod eller i gjerdet.",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "Dra en lampe, en stikkontakt, et kamera, trappen eller noe i hagen.",
  "Add a door": "Legg til en dør",
  "Add a window": "Legg til et vindu",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "Bevarte deteksjonsmetadata",
  "truck": "lastebil",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Dette kameraet gir bare direktevideo, og det gikk ikke å hente et bilde fra den akkurat nå. Vent litt, og trykk så på Nytt bilde.",
- "Getting a picture from the live video…": "Henter et bilde fra direktevideoen…"
+ "Getting a picture from the live video…": "Henter et bilde fra direktevideoen…",
+ "Gate": "Port",
+ "Choose what the house shows": "Velg hva huset viser",
+ "Hidden:": "Skjult:",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "Fjern haken ved det du ikke vil ha i 3D-huset. Det tas ut av modellen, listene og antallene, og et trykk på et rom slår det ikke lenger av eller på. Ingenting endres i Home Assistant eller på dashbordet.",
+ "Plugs and devices": "Stikkontakter og enheter",
+ "Find it by itself": "Finn den selv",
+ "Found by itself:": "Funnet automatisk:",
+ "Hide it from the house": "Skjul den i huset"
 }

@@ -1636,7 +1636,7 @@
  "Back to the first layout": "العودة إلى المخطط الأول",
  "Copy or paste a layout": "نسخ مخطط أو لصقه",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "هذا هو المخطط كله كنص. انسخه للاحتفاظ بنسخة، أو الصق مخططًا آخر هنا واستخدمه.",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "اسحب نقطة على طول الجدران. يمكن نقلها إلى جدار آخر أيضًا، ويمكن وضع باب في سقيفة أو في السياج.",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "اسحب نقطة على طول الجدران. يمكن نقلها إلى جدار آخر أيضًا، ويمكن وضع باب أو بوابة في سقيفة أو في السياج.",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "اسحب مصباحًا أو مقبسًا أو كاميرا أو الدرج أو أي شيء في الحديقة.",
  "Add a door": "إضافة باب",
  "Add a window": "إضافة نافذة",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "بيانات الكشف المحفوظة",
  "truck": "شاحنة",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "هذه الكاميرا تعطي فيديو مباشرًا فقط، ولم يمكن أخذ صورة منها الآن. انتظر لحظة ثم اضغط على «صورة جديدة».",
- "Getting a picture from the live video…": "جارٍ أخذ صورة من الفيديو المباشر…"
+ "Getting a picture from the live video…": "جارٍ أخذ صورة من الفيديو المباشر…",
+ "Gate": "بوابة",
+ "Choose what the house shows": "اختر ما يعرضه المنزل",
+ "Hidden:": "المخفي:",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "أزل العلامة عن أي شيء لا تريده في المنزل ثلاثي الأبعاد. سيُزال من المجسّم وقوائمه وأعداده، ولن يؤدي النقر على الغرفة إلى تشغيله أو إيقافه. لا يتغير شيء في Home Assistant أو على لوحة التحكم.",
+ "Plugs and devices": "المقابس والأجهزة",
+ "Find it by itself": "العثور عليه تلقائيًا",
+ "Found by itself:": "عُثر عليه تلقائيًا:",
+ "Hide it from the house": "إخفاؤه من المنزل"
 }

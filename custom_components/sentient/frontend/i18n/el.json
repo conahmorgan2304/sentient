@@ -1636,7 +1636,7 @@
  "Back to the first layout": "Πίσω στην πρώτη κάτοψη",
  "Copy or paste a layout": "Αντιγραφή ή επικόλληση κάτοψης",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "Αυτή είναι όλη η κάτοψη ως κείμενο. Αντιγράψτε την για εφεδρικό ή επικολλήστε εδώ μια άλλη και χρησιμοποιήστε την.",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "Σύρετε μια κουκκίδα κατά μήκος των τοίχων. Μπορεί να πάει και σε άλλον τοίχο, και μια πόρτα μπορεί να μπει σε αποθήκη ή στον φράχτη.",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "Σύρετε μια κουκκίδα κατά μήκος των τοίχων. Μπορεί να πάει και σε άλλον τοίχο, και μια πόρτα ή μια αυλόπορτα μπορεί να μπει σε αποθήκη ή στον φράχτη.",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "Σύρετε ένα φως, μια πρίζα, μια κάμερα, τη σκάλα ή οτιδήποτε στον κήπο.",
  "Add a door": "Προσθήκη πόρτας",
  "Add a window": "Προσθήκη παραθύρου",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "Διατηρημένα μεταδεδομένα ανίχνευσης",
  "truck": "φορτηγό",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Αυτή η κάμερα δίνει μόνο ζωντανό βίντεο και δεν ήταν δυνατή η λήψη εικόνας από αυτό τώρα. Περιμένετε λίγο και πατήστε Νέα εικόνα.",
- "Getting a picture from the live video…": "Λήψη εικόνας από το ζωντανό βίντεο…"
+ "Getting a picture from the live video…": "Λήψη εικόνας από το ζωντανό βίντεο…",
+ "Gate": "Αυλόπορτα",
+ "Choose what the house shows": "Επιλέξτε τι δείχνει το σπίτι",
+ "Hidden:": "Κρυμμένα:",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "Ξετσεκάρετε ό,τι δεν θέλετε στο τρισδιάστατο σπίτι. Αφαιρείται από το μοντέλο, τις λίστες και τα σύνολά του, και το πάτημα σε ένα δωμάτιο δεν το ανάβει ούτε το σβήνει πια. Τίποτα δεν αλλάζει στο Home Assistant ή στον πίνακα.",
+ "Plugs and devices": "Πρίζες και συσκευές",
+ "Find it by itself": "Να βρεθεί αυτόματα",
+ "Found by itself:": "Βρέθηκε αυτόματα:",
+ "Hide it from the house": "Απόκρυψη από το σπίτι"
 }

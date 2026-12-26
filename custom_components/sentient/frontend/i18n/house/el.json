@@ -2089,5 +2089,6 @@
  "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Τα σημεία κάμερας και οι ερωτήσεις για κάμερες λειτουργούν πλέον με κάμερες που δίνουν μόνο ζωντανό βίντεο, όπως νεότερα μοντέλα Nest.",
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "Δεν επιτρέπεται να κοιτάξω μέσα από αυτή την κάμερα. Για να το επιτρέψετε, εκθέστε την κάμερα στο Assist από τις ρυθμίσεις Φωνητικών βοηθών του Home Assistant.",
  "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Ρωτήστε τι υπάρχει σε ένα σημείο κάμερας, με τη φωνή ή στο πλαίσιο ερωτήσεων, και το Sentient κοιτάζει από αυτή την κάμερα.",
- "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "Ένας φούρνος ή άλλη συσκευή που είναι αδρανής ή περιμένει καθυστερημένη έναρξη δεν αναφέρεται πια ότι λειτουργεί."
+ "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "Ένας φούρνος ή άλλη συσκευή που είναι αδρανής ή περιμένει καθυστερημένη έναρξη δεν αναφέρεται πια ότι λειτουργεί.",
+ "In the 3D house, open windows now swing open, doors can be gates, the furniture has detail, and you choose which devices it shows.": "Στο τρισδιάστατο σπίτι τα ανοιχτά παράθυρα φαίνονται πλέον ανοιχτά, οι πόρτες μπορούν να είναι αυλόπορτες, τα έπιπλα έχουν λεπτομέρειες και επιλέγετε ποιες συσκευές δείχνει."
 }

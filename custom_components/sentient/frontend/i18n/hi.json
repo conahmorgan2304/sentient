@@ -1636,7 +1636,7 @@
  "Back to the first layout": "पहले नक्शे पर वापस",
  "Copy or paste a layout": "नक्शा कॉपी या पेस्ट करें",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "यह पूरा नक्शा टेक्स्ट के रूप में है। बचाकर रखने के लिए कॉपी करें, या यहाँ दूसरा पेस्ट करके इस्तेमाल करें।",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "बिंदु को दीवारों के साथ खींचें। वह दूसरी दीवार पर भी जा सकता है, और दरवाज़ा शेड या बाड़ में भी लग सकता है।",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "बिंदु को दीवारों के साथ खींचें। वह दूसरी दीवार पर भी जा सकता है, और दरवाज़ा या फाटक शेड या बाड़ में भी लग सकता है।",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "कोई लाइट, प्लग, कैमरा, सीढ़ियाँ या बगीचे की कोई भी चीज़ खींचें।",
  "Add a door": "दरवाज़ा जोड़ें",
  "Add a window": "खिड़की जोड़ें",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "सहेजा गया पहचान मेटाडेटा",
  "truck": "ट्रक",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "यह कैमरा केवल लाइव वीडियो देता है, और अभी उससे तस्वीर नहीं ली जा सकी। थोड़ा रुकें, फिर नई तस्वीर पर टैप करें।",
- "Getting a picture from the live video…": "लाइव वीडियो से तस्वीर ली जा रही है…"
+ "Getting a picture from the live video…": "लाइव वीडियो से तस्वीर ली जा रही है…",
+ "Gate": "फाटक",
+ "Choose what the house shows": "चुनें कि घर क्या दिखाए",
+ "Hidden:": "छिपे हुए:",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "3D घर में जो नहीं चाहिए, उसका निशान हटा दें। वह मॉडल, उसकी सूचियों और गिनती से हट जाता है, और कमरे पर टैप करने से अब चालू या बंद नहीं होता। Home Assistant या डैशबोर्ड पर कुछ नहीं बदलता।",
+ "Plugs and devices": "प्लग और डिवाइस",
+ "Find it by itself": "अपने आप खोजें",
+ "Found by itself:": "अपने आप मिला:",
+ "Hide it from the house": "घर से छिपाएँ"
 }

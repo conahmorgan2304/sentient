@@ -1636,7 +1636,7 @@
  "Back to the first layout": "Terug naar de eerste indeling",
  "Copy or paste a layout": "Indeling kopiëren of plakken",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "Dit is de hele indeling als tekst. Kopieer hem als reserve, of plak hier een andere en gebruik die.",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "Sleep een stip langs de muren. Hij kan ook naar een andere muur, en een deur kan in een schuur of in de schutting.",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "Sleep een stip langs de muren. Hij kan ook naar een andere muur, en een deur of een poort kan in een schuur of in de schutting.",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "Sleep een lamp, een stekker, een camera, de trap of iets in de tuin.",
  "Add a door": "Deur toevoegen",
  "Add a window": "Raam toevoegen",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "Bewaarde detectiemetadata",
  "truck": "vrachtwagen",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Deze camera geeft alleen livevideo, en er kon nu geen beeld uit worden gehaald. Wacht even en tik dan op Nieuw beeld.",
- "Getting a picture from the live video…": "Beeld uit de livevideo ophalen…"
+ "Getting a picture from the live video…": "Beeld uit de livevideo ophalen…",
+ "Gate": "Poort",
+ "Choose what the house shows": "Kies wat het huis laat zien",
+ "Hidden:": "Verborgen:",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "Haal het vinkje weg bij alles wat je niet in het 3D-huis wilt. Het verdwijnt uit het model, de lijsten en de aantallen, en tikken op een kamer schakelt het niet meer. In Home Assistant en op het dashboard verandert niets.",
+ "Plugs and devices": "Stekkers en apparaten",
+ "Find it by itself": "Zelf laten vinden",
+ "Found by itself:": "Zelf gevonden:",
+ "Hide it from the house": "Verbergen in het huis"
 }
