@@ -1481,7 +1481,7 @@ export function createHouse(app) {
     if (!lamp) return "";
     const state = states()[card];
     return dimmer(lamp) + (canTint(state) ? `<div class="tints">${TINTS.map(([c, k]) => `<button type="button" data-tint="${k}" style="--c:${c}" aria-label="${k} K" data-no-i18n></button>`).join("")}</div>` : "")
-      + (canColour(state) ? `<div class="tints">${HUES.map((h) => `<button type="button" data-hue="${h.join()}" style="--c:${css(hue(h), .06)}" aria-label="Colour" data-no-i18n></button>`).join("")}</div>` : "")
+      + (canColour(state) ? `<div class="tints">${HUES.map((h) => `<button type="button" data-hue="${h.join()}" style="--c:${css(hue(h), .06)}" aria-label="Colour"></button>`).join("")}</div>` : "")
       + `<div class="chips"><button type="button" class="pill" data-card-info>More details</button><button type="button" class="pill" data-card="">Close</button></div>`;
   }
   const openCard = (id) => { card = id; const lamp = lampOf(id); $("card").setAttribute("aria-label", lamp?.name || ""); paint(); };
@@ -1614,8 +1614,9 @@ export function createHouse(app) {
     paint();
   };
   const dim = (lamp, v) => v < .02 ? send(lamp.id, false) : send(lamp.id, true, lamp.id.startsWith("light.") && !lamp.onoff ? {brightness_pct:Math.max(1, Math.round(v * 100))} : {});
+  let lastTap = null;   // the room tapped last, and when
   let pendingTap = null;   // a room just tapped: a second tap steps inside instead, so its lights wait a moment for it
-  const settleTap = () => { const tapped = pendingTap; pendingTap = null; if (!tapped) return; clearTimeout(tapped.timer); for (const [id, on] of tapped.lamps) send(id, on); };
+  const settleTap = () => { const tapped = pendingTap; pendingTap = null; if (!tapped) return; clearTimeout(tapped.timer); for (const [id, on] of tapped.lamps) send(id, on); if (lastTap?.room === tapped.room) lastTap.sent = tapped.lamps; };
   const stepIn = (room) => { near = true; nearSpin = room.f === focus?.f ? 0 : .16; focus = room; star = null; hot = null; shut = false; fire(FIRES[lens]); layout(); paint(); };
   const tapRoom = (room) => {
     if (!live()) return backNow();
@@ -1903,7 +1904,7 @@ export function createHouse(app) {
     for (const row of grab.lamps) { row[2] = clamp(row[1] + dx / 260, 0, 1); hope(row[0].id, row[2] > .02 ? "on" : "off", row[2]); }
     paint();
   });
-  const letGo = (tapped) => {
+  const letGo = (tapped, at = 0) => {
     const g = grab;
     grab = null; turning = false; hot = null;
     wake();
@@ -1911,10 +1912,12 @@ export function createHouse(app) {
     if (g.turn) { if (!g.moved) fold(false); return; }
     if (g.inside && g.moved) return;
     if (g.moved) { for (const [lamp, , v] of g.lamps || []) if (v !== undefined) dim(lamp, v); return; }
-    if (pendingTap && g.room === pendingTap.room) {   // tapped twice: its lights stay as they were, and the house steps inside
-      clearTimeout(pendingTap.timer);
-      for (const [id] of pendingTap.lamps) waiting.delete(id);
-      pendingTap = null;
+    const before = lastTap;
+    lastTap = {room:g.room, at};
+    if (g.room && before?.room === g.room && at - before.at < 420 && wants("closer") && live() && !near && !g.room.out) {   // tapped twice: its lights stay as they were, and the house steps inside
+      if (pendingTap) { clearTimeout(pendingTap.timer); for (const [id] of pendingTap.lamps) waiting.delete(id); pendingTap = null; }
+      else for (const [id, on] of before.sent || []) send(id, !on);   // a slow screen had already switched them
+      lastTap = null;
       return stepIn(g.room);
     }
     if (g.piece) return press(g.piece);
@@ -1922,7 +1925,7 @@ export function createHouse(app) {
     else if (g.room) { if (lens === "light") tapRoom(g.room); else look(g.room); }
     else if (focus) look(null);
   };
-  canvas.addEventListener("pointerup", () => letGo(true));
+  canvas.addEventListener("pointerup", (event) => letGo(true, event.timeStamp));
   canvas.addEventListener("pointercancel", () => letGo(false));
 
   /* ---------- Running ---------- */

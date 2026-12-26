@@ -1099,3 +1099,228 @@ for (const rows of ["empty", "partial", "complete"]) {
     assert.deepEqual(view.calls, []);
   }));
 }
+
+/* ---------- What else the house shows, and what can be done from it ---------- */
+const twoRooms = {floors:[{id:"g", name:"Ground"}, {id:"u", name:"Up"}], hidden:[], cameras:[], places:{}, items:[], steady:[],
+  rooms:[{id:"kitchen", name:"Kitchen", f:0, r:[0, 0, 4, 4], kind:"kitchen", area:"k"}, {id:"hall", name:"Hallway", f:0, r:[4, 0, 6, 4], kind:"hall", area:"h"},
+    {id:"bed", name:"Bedroom", f:1, r:[0, 0, 4, 4], kind:"bedroom", area:"b"}, {id:"top", name:"Landing", f:1, r:[4, 0, 6, 4], kind:"hall", area:"t"}, {id:"yard", name:"Garden", f:0, r:[0, 4, 6, 9], kind:"garden", out:1}],
+  openings:[{id:"front", name:"Front door", room:"hall", side:"N", at:.5, w:1, door:1}, {id:"in", name:"Kitchen door", room:"kitchen", side:"E", at:.5, w:1, door:1, inner:1},
+    {id:"bd", name:"Bedroom door", room:"bed", side:"E", at:.5, w:1, door:1, inner:1}],
+  stairs:[{id:"s", f:0, r:[4.2, 1, 5.2, 3.5], up:"N"}]};
+
+test("music is where it plays, and is only moved between speakers that can hand it over", async () => {
+  const {playersOf, musicOf, handover} = await module$("more");
+  const player = (state, more = {}) => ({state, attributes:{friendly_name:"Speaker", ...more}});
+  const hass = {states:{"media_player.k":player("playing", {supported_features:524288}), "media_player.k2":player("playing", {media_title:"A song"}), "media_player.h":player("idle"), "media_player.b":player("idle", {supported_features:524288}),
+    "media_player.tv":player("playing", {device_class:"tv"}), "media_player.away":player("playing")}, services:{music_assistant:{transfer_queue:{}}},
+  entities:{"media_player.k":{area_id:"k", platform:"esphome"}, "media_player.k2":{area_id:"k", platform:"music_assistant"}, "media_player.h":{area_id:"h", platform:"music_assistant"}, "media_player.b":{area_id:"b", platform:"esphome"}, "media_player.tv":{area_id:"h"}}, devices:{}};
+  const players = playersOf(hass, twoRooms), playing = musicOf(hass, players);
+  assert.deepEqual(players.map((row) => row.id).sort(), ["media_player.b", "media_player.h", "media_player.k", "media_player.k2"], "a television, and a speaker in no room, aren't in it");
+  assert.deepEqual([...playing].map(([room, row]) => [room, row.id, row.title]), [["kitchen", "media_player.k2", "A song"]], "the one that knows the song speaks for the room");
+  assert.deepEqual(Object.values(handover(hass, playing.get("kitchen"), players, "hall")).map((v) => v.id || v), ["media_player.h", "queue"]);
+  assert.equal(handover(hass, playing.get("kitchen"), players, "bed"), null);
+  assert.equal(handover(hass, players.find((row) => row.id === "media_player.k"), players, "bed").how, "join");
+  assert.deepEqual(playersOf(hass, {...twoRooms, hidden:["media_player.k"]}).map((row) => row.id).includes("media_player.k"), false);
+});
+
+test("what is left on: the open door first, bedrooms left alone at night, and what may stay on never named", async () => {
+  const {leftOn} = await module$("more");
+  const now = {open:[{id:"d", name:"Back door", room:"kitchen", door:1, minutes:3}, {id:"w", name:"Bedroom window", room:"bed", minutes:9}], lamps:[{id:"light.k", name:"Kitchen", room:"kitchen"}, {id:"light.b", name:"Bed", room:"bed"}],
+    works:[{id:"switch.kettle", name:"Kettle", room:"kitchen", kind:"kettle", piece:"p1", can:true}], things:[{id:"switch.fridge", name:"Fridge", room:"kitchen"}], music:[{id:"media_player.k", name:"Radio", room:"kitchen"}]};
+  assert.deepEqual(leftOn({...twoRooms, steady:["switch.fridge"]}, now).map((row) => [row.id, row.kind]), [["d", "open"], ["w", "open"], ["switch.kettle", "hot"], ["light.k", "light"], ["light.b", "light"], ["media_player.k", "music"]]);
+  assert.deepEqual(leftOn(twoRooms, now, true).map((row) => row.id), ["d", "switch.kettle", "light.k", "switch.fridge", "media_player.k"]);
+  assert.deepEqual(leftOn(twoRooms, {}), []);
+});
+
+test("the way out follows the doors and the stairs that are drawn, and says when it had to guess", async () => {
+  const {waysOut, hazardsOf} = await module$("more");
+  const ways = Object.fromEntries(waysOut(twoRooms).map((way) => [way.room, way]));
+  assert.deepEqual(Object.keys(ways).sort(), ["bed", "hall", "kitchen", "top"]);
+  assert(Object.values(ways).every((way) => way.exit === "front" && !way.unsure));
+  assert.deepEqual([...new Set(ways.bed.steps.map((step) => step.f))], [1, 0], "down the stairs");
+  const guess = waysOut({...twoRooms, openings:twoRooms.openings.filter((o) => o.id !== "in")}).find((way) => way.room === "kitchen");
+  assert.equal(guess.unsure, true, "no door is drawn between the kitchen and the hall");
+  assert.deepEqual(waysOut({...twoRooms, openings:[]}), []);
+  const alarm = (device_class, state, friendly_name) => ({state, attributes:{device_class, friendly_name}});
+  const hass = {states:{"binary_sensor.a":alarm("smoke", "on", "Kitchen smoke"), "binary_sensor.b":alarm("smoke", "off", "Hall smoke"), "binary_sensor.c":alarm("moisture", "on", "Kitchen leak"), "binary_sensor.d":alarm("moisture", "on", "Plant soil"), "binary_sensor.e":alarm("door", "on", "Door")}, entities:{}, devices:{}};
+  assert.deepEqual(hazardsOf(hass, twoRooms).map((row) => [row.id, row.kind, row.room]), [["binary_sensor.a", "smoke", "kitchen"], ["binary_sensor.c", "water", "kitchen"]]);
+});
+
+test("the weather, the time of year and heat getting out are only what is really so", async () => {
+  const {skyOf, seasonOf, escaping} = await module$("more");
+  assert.deepEqual([skyOf("pouring").rain, skyOf("snowy").snow, skyOf("sunny").rain, skyOf(undefined).wind], [1, 1, 0, 0]);
+  assert(skyOf("sunny", {wind_speed:40, wind_speed_unit:"mph"}).wind === 1 && skyOf("sunny", {wind_speed:10, wind_speed_unit:"km/h"}).wind === 0);
+  assert.deepEqual([skyOf("sunny", {}, 30).night, skyOf("sunny", {}, -20).night], [0, 1]);
+  const on = (text, ...where) => seasonOf(new Date(text), ...where).is;
+  assert.deepEqual([on("2026-12-20T12:00"), on("2026-10-30T12:00"), on("2026-04-10T12:00"), on("2026-04-10T12:00", -35), on("2026-04-10T12:00", 5), on("2026-01-20T12:00")], ["christmas", "halloween", "blossom", "leaves", "", ""]);
+  const window$ = (room, minutes, inner) => ({opening:{room, inner}, minutes});
+  assert.equal(escaping(twoRooms, [window$("kitchen", 5), window$("kitchen", 1), window$("bed", 5), window$("kitchen", 9, 1)], new Set(["kitchen"])).length, 1);
+  assert.equal(escaping(twoRooms, [window$("kitchen", 5), window$("bed", 5)], true).length, 2);
+});
+
+/* the same home with music in the kitchen, a voice in the living room, a smoke alarm, and Sentient's own sensors */
+const busy = async (page, off = []) => {
+  await alive(page, off);
+  await page.evaluate(() => {
+    const stamp = new Date().toISOString(), states = {...card._hass.states}, entities = {...card._hass.entities};
+    const add = (id, state, attributes, entity = {}) => { states[id] = {entity_id:id, state, attributes, last_changed:stamp, last_updated:stamp}; entities[id] = {entity_id:id, ...entity}; };
+    add("media_player.kitchen", "playing", {friendly_name:"Kitchen speaker", media_title:"A song", volume_level:.3}, {area_id:"cucina", platform:"music_assistant"});
+    add("media_player.lounge", "idle", {friendly_name:"Lounge speaker"}, {area_id:"salotto", platform:"music_assistant"});
+    add("assist_satellite.lounge", "idle", {friendly_name:"Lounge satellite"}, {area_id:"salotto"});
+    add("binary_sensor.smoke", "off", {friendly_name:"Kitchen smoke alarm", device_class:"smoke"}, {area_id:"cucina"});
+    add("switch.guests", "off", {friendly_name:"Guest mode"}, {platform:"sentient", translation_key:"guest_mode"});
+    add("sensor.health", "1", {issues:[{kind:"battery", name:"Door battery", level:7, entity_id:"sensor.door_battery"}]}, {platform:"sentient", translation_key:"health"});
+    states["light.cucina"] = {...states["light.cucina"], attributes:{...states["light.cucina"].attributes, supported_color_modes:["hs"], color_mode:"hs", hs_color:[30, 80]}};
+    const kitchen = settings.house.plan.rooms.find((room) => room.name === "Kitchen");
+    settings.house.plan.places = {...settings.house.plan.places, "light.cucina":{room:kitchen.id, p:[.3, .6]}};
+    window.sent = []; window.asks = []; window.kept = {};
+    const base = card._hass.callWS;
+    window.more = {services:{music_assistant:{transfer_queue:{}}}, callService:async (domain, service, data) => { sent.push([domain, service, data]); },
+      callWS:async (msg) => {
+        asks.push(msg.type);
+        if (msg.type === "sentient/house/extras") return {jobs:[{name:"Clean the filter", why:"due", entity_id:"switch.kettle"}], routines:[{id:"Film night", kind:"routine", name:"Film night", unsure:1, changes:[{entity_id:"light.salotto", state:"on", brightness_pct:20}, {entity_id:"light.cucina", state:"off"}]}]};
+        if (msg.type === "sentient/house/note") { asks.push(msg); return {note:{id:"n1", text:msg.text, source:"house", links:["house:" + msg.room]}}; }
+        if (msg.type === "frontend/get_user_data") return {value:kept[msg.key] ?? null};
+        if (msg.type === "frontend/set_user_data") { kept[msg.key] = msg.value; return null; }
+        return base(msg);
+      }};
+    window.put = (id, state) => { card.hass = {...card._hass, states:{...card._hass.states, [id]:{...card._hass.states[id], state, last_changed:new Date().toISOString()}}}; };
+    card.hass = {...card._hass, ...more, states, entities};
+    for (const notify of subscribers) notify();
+  });
+  await page.waitForFunction(() => card._settings.settings.house.tariff);
+  await page.locator("[data-house]").click();
+  await page.waitForFunction(() => card._house?.showing && card._house.inspect().baked);
+};
+const PARTS = ["checks", "troubles", "points", "weather", "seasons", "music", "moods", "closer", "idle", "notes", "safety", "routines", "talk", "guests"];
+const middle = (page, selector) => page.evaluate((selector) => { const b = inHouse(selector).getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }, selector);
+
+test("music is slid to another room, a held lamp has colours, and two taps step inside without switching anything", async () => withPage({width:1280, height:800}, async ({page, open}) => {
+  await open(true);
+  await busy(page);
+  const look = () => page.evaluate(() => card._house.inspect()), sent = () => page.evaluate(() => window.sent.splice(0));
+  await page.evaluate(() => inHouse("[data-fold]").click());
+  await page.waitForFunction(() => inHouse('#tags [data-sound="media_player.kitchen"]')?.offsetWidth && card._house.inspect().settled);
+  const from = await middle(page, '#tags [data-sound="media_player.kitchen"]'), to = await middle(page, '#tags [data-look][aria-label="Living room"]');
+  await page.mouse.move(...from);
+  await page.mouse.down();
+  await page.mouse.move(from[0] + 30, from[1] + 20, {steps:3});
+  await page.mouse.move(to[0], to[1] + 14, {steps:4});
+  assert.equal(await page.evaluate(() => inHouse("#ghost").hidden), false);
+  await page.mouse.up();
+  assert.deepEqual(await sent(), [["music_assistant", "transfer_queue", {source_player:"media_player.kitchen", entity_id:"media_player.lounge"}]]);
+
+  const lamp = await middle(page, '[data-flip="light.cucina"]');
+  await page.mouse.move(...lamp);
+  await page.mouse.down();
+  await page.waitForFunction(() => card._house.inspect().card === "light.cucina");
+  await page.mouse.up();
+  await page.mouse.click(...await middle(page, "#card [data-hue], #card [data-tint]"));
+  const [[domain, service, data]] = await sent();
+  assert.deepEqual([domain, service, data.entity_id, Boolean(data.hs_color || data.color_temp_kelvin || data.rgb_color)], ["light", "turn_on", "light.cucina", true]);
+  await page.mouse.click(...await middle(page, '#card [data-card=""]'));
+
+  // the two taps are given their times here, so a slow machine can't make two single taps of them
+  const spot = await middle(page, '#tags [data-look][aria-label="Kitchen"]');
+  const tapped = await page.evaluate(([x, y]) => {
+    const canvas = inHouse("#house");
+    for (let i = 0; i < 2; i++) for (const type of ["pointerdown", "pointerup"]) canvas.dispatchEvent(new PointerEvent(type, {pointerId:1, isPrimary:true, clientX:x, clientY:y + 14, bubbles:true}));
+    const {near, focus} = card._house.inspect();
+    return {near, focus};
+  }, spot);
+  assert.deepEqual(tapped, {near:true, focus:"Kitchen"});
+  await page.waitForTimeout(400);
+  assert.deepEqual((await sent()).filter(([kind]) => kind === "light"), []);
+  assert.equal((await look()).near, true);
+}));
+
+test("More: what is left on, what needs seeing to, a routine tried first, views kept, and words for a room", async () => withPage({width:1280, height:800}, async ({page, open}) => {
+  await open(true);
+  await busy(page);
+  const look = () => page.evaluate(() => card._house.inspect()), button = (selector) => page.evaluate((selector) => inHouse(selector).click(), selector), sent = () => page.evaluate(() => window.sent.splice(0));
+  await button("[data-fold]");
+  await button("[data-lens-to=more]");
+  await page.waitForFunction(() => inHouse("[data-tool=try]"));
+  await button("[data-tool=leave]");
+  let rows = (await look()).rows.map((row) => row.id);
+  assert(["binary_sensor.back", "light.cucina", "media_player.kitchen"].every((id) => rows.includes(id)), rows.join());
+  assert.deepEqual(await sent(), [], "looking switches nothing");
+  await button(`[data-row="${rows.indexOf("light.cucina")}"]`);
+  assert.deepEqual((await sent()).map(([kind, does, data]) => [kind, does, data.entity_id]), [["light", "turn_off", "light.cucina"]]);
+  assert(!(await look()).rows.some((row) => row.id === "light.cucina"));
+  await button('[data-tool=""]');
+  await button("[data-tool=trouble]");
+  assert.deepEqual((await look()).rows.map((row) => row.name), ["Door"]);
+  await button('[data-tool=""]');
+  await button("[data-tool=jobs]");
+  await button('[data-row="0"]');
+  assert.deepEqual(await sent(), [], "a job is only done on the second tap");
+  await button('[data-row="0"]');
+  assert.deepEqual(await sent(), [["sentient", "maintenance_done", {job:"Clean the filter"}]]);
+
+  await button('[data-tool=""]');
+  await button("[data-tool=try]");
+  await button('[data-pretend="0"]');
+  assert.equal((await look()).pretend, "Film night");
+  assert.match(await page.evaluate(() => inHouse("#voice").textContent), /only a preview.*can’t be shown/);
+  await button("[data-carry]");
+  assert.deepEqual(await sent(), []);
+  await button("[data-carry]");
+  assert.deepEqual(await sent(), [["sentient", "run_routine", {name:"Film night"}]]);
+
+  await button("[data-lens-to=warmth]");
+  await button("[data-lens-to=more]");
+  await button("[data-tool=views]");
+  await button("[data-keep]");
+  assert.deepEqual(await page.evaluate(() => [card._house.inspect().views, kept.sentient_house_views[0].lens]), [["Warmth"], "warmth"]);
+  await button('[data-view="0"]');
+  assert.equal((await look()).lens, "warmth");
+
+  await button("[data-lens-to=light]");
+  await button('[data-look][aria-label="Living room"]');
+  await page.waitForFunction(() => inHouse("[name=say]") && inHouse("[name=pin]"));
+  const write = (name, text) => page.evaluate(([name, text]) => { const input = inHouse(`[name=${name}]`); input.value = text; input.form.requestSubmit(); }, [name, text]);
+  await write("say", "Tea is ready");
+  assert.deepEqual(await sent(), [["sentient", "say", {message:"Tea is ready", priority:"urgent", speaker:["assist_satellite.lounge"]}]]);
+  await write("pin", "The bulb is a GU10");
+  await page.waitForFunction(() => /The bulb is a GU10/.test(inHouse("#open").textContent));
+  assert.equal(await page.evaluate(() => asks.find((msg) => msg.type === "sentient/house/note").text), "The bulb is a GU10");
+}));
+
+test("smoke opens the house at once, somebody at the gate turns it only when it is let be, and guests see theirs", async () => withPage({width:1280, height:800}, async ({page, open}) => {
+  await open(true);
+  await busy(page);
+  const look = () => page.evaluate(() => card._house.inspect());
+  await page.evaluate(() => put("binary_sensor.gate", "on"));
+  await page.waitForTimeout(300);
+  assert.equal((await look()).alert, null, "somebody touched it a moment ago");
+  await page.evaluate(() => { put("binary_sensor.gate", "off"); const real = Date.now; Date.now = () => real() + 60000; put("binary_sensor.gate", "on"); });
+  await page.waitForFunction(() => card._house.inspect().alert?.name === "Side gate");
+  await page.evaluate(() => put("binary_sensor.smoke", "on"));
+  await page.waitForFunction(() => card._house.inspect().danger.length);
+  const now = await look();
+  assert.deepEqual([now.alert, now.tool, now.shut, now.routes > 0], [null, "exit", false, true]);
+  assert.match(await page.evaluate(() => inHouse("#voice").textContent), /Kitchen smoke alarm.*Get out/);
+  await page.evaluate(() => { put("binary_sensor.smoke", "off"); put("switch.guests", "on"); });
+  await page.waitForFunction(() => card._house.inspect().guests && !card._house.inspect().danger.length);
+  const guest = await look();
+  assert.deepEqual([guest.players, guest.works.filter((work) => work.id === "media_player.salotto")], [[], []]);
+  assert.deepEqual(await page.evaluate(() => [...card._house.el.shadowRoot.querySelectorAll("[data-lens-to]")].filter((one) => !one.hidden).map((one) => one.dataset.lensTo)), ["light", "warmth"], "no cameras, no visits, no memories");
+  assert(guest.lamps > 0);
+}));
+
+test("every one of the newer parts can be switched off, and then asks for nothing and shows nothing", async () => withPage({width:1280, height:800}, async ({page, open}) => {
+  await open(true);
+  await busy(page, PARTS);
+  const button = (selector) => page.evaluate((selector) => inHouse(selector).click(), selector);
+  await button("[data-fold]");
+  await page.evaluate(() => { put("binary_sensor.smoke", "on"); const real = Date.now; Date.now = () => real() + 60000; put("binary_sensor.gate", "on"); });
+  await page.waitForTimeout(400);
+  const now = await page.evaluate(() => card._house.inspect());
+  assert.deepEqual([now.alert, now.danger, now.routes, now.players, now.playing, now.season.is, now.sky.rain, now.leaks, now.idling, now.views], [null, [], 0, [], [], "", 0, [], false, []]);
+  assert.equal(await page.evaluate(() => inHouse("[data-lens-to=more]:not([hidden])")), null, "there is nothing left under More");
+  await button('[data-look][aria-label="Living room"]');
+  await page.waitForFunction(() => card._house.inspect().focus === "Living room");
+  assert.deepEqual(await page.evaluate(() => ["[name=say]", "[name=pin]", "[data-mood]", "[data-near]", "[data-sound]"].filter((selector) => inHouse("#open " + selector))), []);
+  assert.deepEqual(await page.evaluate(() => asks.filter((type) => typeof type !== "string" || /house\/extras|house\/note|user_data/.test(type))), []);
+}));
