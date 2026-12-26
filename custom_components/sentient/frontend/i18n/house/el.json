@@ -2197,5 +2197,10 @@
  "Speaker": "Ηχείο",
  "Table lamp": "Επιτραπέζιο φωτιστικό",
  "Toaster": "Φρυγανιέρα",
- "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "Το σπίτι 3D: προσθέστε βραστήρα, ανεμιστήρα ή ηχείο και πατήστε το, διαλέξτε δάπεδα και τοίχους, δείτε τον καιρό έξω και τι έμεινε ανοιχτό πριν φύγετε. Κάθε μέρος έχει δικό του διακόπτη στις Ρυθμίσεις."
+ "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "Το σπίτι 3D: προσθέστε βραστήρα, ανεμιστήρα ή ηχείο και πατήστε το, διαλέξτε δάπεδα και τοίχους, δείτε τον καιρό έξω και τι έμεινε ανοιχτό πριν φύγετε. Κάθε μέρος έχει δικό του διακόπτη στις Ρυθμίσεις.",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "Μαζεύονται αναθυμιάσεις στο {a}. Δέκα λεπτά με ανοιχτό παράθυρο θα τις έδιωχναν.",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "Υπάρχουν πολλές αναθυμιάσεις στο {a}. Άνοιξε ένα παράθυρο και δες από πού προέρχονται.",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "Χρειάζεται οπωσδήποτε φρέσκος αέρας στο {a}: το διοξείδιο του άνθρακα είναι πολύ υψηλό, στο {b}. Άνοιξε ένα παράθυρο τώρα.",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "Ο βραστήρας, η θέρμανση και ο αυριανός καιρός δεν χρειάζονται πια AI, και υπάρχουν λιγότερες προειδοποιήσεις βροχής, εικόνες του κατωφλιού και επαναλήψεις για το κουδούνι.",
+ "Some steps can’t be shown here.": "Κάποια βήματα δεν μπορούν να εμφανιστούν εδώ."
 }

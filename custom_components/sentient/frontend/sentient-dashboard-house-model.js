@@ -741,7 +741,7 @@ export function buildFloor(home, f, uni) {
   for (const [a, b, c, al, w, which] of line) still.seg(a, b, c, al, w, 0, which);
   still.end();
   group.add(still.mesh);
-  const live = new Lines(640, uni, u.uDim);
+  const live = new Lines(1400, uni, u.uDim);
   group.add(live.mesh);
   return {
     f,

@@ -4702,6 +4702,12 @@ class SentientAPI(llm.API):
         if not (private or camera or schedule) and getattr(rt, "tastes", None) is not None and (
                 usual_levels := rt.tastes.prompt_line(asked, room)):
             lines.append(usual_levels)
+        from .conversation_quality import TURN
+
+        if (TURN.get(None) or {}).get("overheard"):
+            from .mishear import OVERHEARD_LINE
+
+            lines.append(OVERHEARD_LINE)
         memories = [] if private else self._memories(rt, int(opts.get(CONF_PROMPT_MEMORIES, DEFAULT_PROMPT_MEMORIES)),
                                                      bool(opts.get(CONF_RELEVANT_MEMORIES, True)), count=not preview,
                                                      pinned_only=bool(camera or schedule),

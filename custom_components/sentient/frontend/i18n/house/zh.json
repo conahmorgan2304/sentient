@@ -2197,5 +2197,10 @@
  "Speaker": "音箱",
  "Table lamp": "台灯",
  "Toaster": "烤面包机",
- "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "3D 房屋：添加水壶、风扇或音箱并点按使用，选择地面和墙壁，查看室外天气以及出门前还开着什么。每个部分在设置中都有自己的开关。"
+ "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "3D 房屋：添加水壶、风扇或音箱并点按使用，选择地面和墙壁，查看室外天气以及出门前还开着什么。每个部分在设置中都有自己的开关。",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "{a}里的挥发气体正在积聚。开窗十分钟就能散去。",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "{a}里的挥发气体很多。请打开窗户，并查看是什么造成的。",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "{a}确实需要新鲜空气：二氧化碳非常高，为 {b}。请现在打开窗户。",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "水壶、暖气和明天的天气不再需要 AI，下雨提醒、门口照片和重复的门铃记录也减少了。",
+ "Some steps can’t be shown here.": "有些步骤无法在这里显示。"
 }

@@ -2197,5 +2197,10 @@
  "Speaker": "Reproduktor",
  "Table lamp": "Stolní lampa",
  "Toaster": "Toustovač",
- "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "3D dům: přidejte konvici, ventilátor nebo reproduktor a klepněte na ně, vyberte podlahy a stěny, podívejte se na počasí venku a co zůstalo před odchodem zapnuté. Každá část má v Nastavení vlastní přepínač."
+ "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "3D dům: přidejte konvici, ventilátor nebo reproduktor a klepněte na ně, vyberte podlahy a stěny, podívejte se na počasí venku a co zůstalo před odchodem zapnuté. Každá část má v Nastavení vlastní přepínač.",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "V místnosti {a} se hromadí výpary. Deset minut s otevřeným oknem je vyvětrá.",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "V místnosti {a} je hodně výparů. Otevřete okno a zkontrolujte, odkud jsou.",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "Místnost {a} opravdu potřebuje čerstvý vzduch: oxid uhličitý je velmi vysoko, na {b}. Otevřete prosím hned okno.",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "Konvice, topení a zítřejší počasí už nepotřebují AI a ubylo upozornění na déšť, snímků prahu i opakovaných řádků o zvonku.",
+ "Some steps can’t be shown here.": "Některé kroky tu ukázat nejde."
 }

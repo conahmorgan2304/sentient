@@ -2197,5 +2197,10 @@
  "Speaker": "Difuzor",
  "Table lamp": "Veioză",
  "Toaster": "Prăjitor de pâine",
- "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "Casa 3D: adaugă un fierbător, un ventilator sau un difuzor și atinge-l, alege podele și pereți, vezi vremea de afară și ce a rămas pornit înainte să pleci. Fiecare parte are propriul comutator în Setări."
+ "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "Casa 3D: adaugă un fierbător, un ventilator sau un difuzor și atinge-l, alege podele și pereți, vezi vremea de afară și ce a rămas pornit înainte să pleci. Fiecare parte are propriul comutator în Setări.",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "Se adună vapori în {a}. Zece minute cu o fereastră deschisă i-ar elimina.",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "Sunt mulți vapori în {a}. Deschide o fereastră și verifică de unde vin.",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "E mare nevoie de aer proaspăt în {a}: dioxidul de carbon e foarte ridicat, la {b}. Deschide o fereastră acum.",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "Fierbătorul, încălzirea și vremea de mâine nu mai au nevoie de AI, iar avertizările de ploaie, pozele cu pragul și rândurile repetate despre sonerie sunt mai puține.",
+ "Some steps can’t be shown here.": "Unii pași nu pot fi arătați aici."
 }

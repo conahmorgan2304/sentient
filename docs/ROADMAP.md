@@ -333,7 +333,7 @@ GitHub checks show the software works under tested conditions; they can't show i
 - [x] 1.91.0 — Life at home for years: one line a day for each device, "when did we last…?", month by month, and what was different in a period.
 - [x] 1.92.0 — House view (optional): a 3D model of the home beside the Sentient Dashboard, lit by its real lights, with temperatures, doors, cameras, memories and the last day; the layout is drawn in Settings.
 - [x] 1.94.0 — House view: furniture arranged by hand, cameras with their position and view (optional), garden gates and shed doors, front gardens, and gardens that open on their own.
-- [x] 2.3.0 — House view: a light can be in several rooms, lights with no room can be placed, and a camera's picture lies on the plan while it is lined up.
+- [x] 2.3.0 — House view: a light can be in several rooms, lights with no room can be placed, and a camera's picture lies on the plan while it is lined up. Appliances and speakers to place and tap, floors and walls, leaving and bedtime checks, trouble spots, live weather, music that moves between rooms, moods, close-ups, trying a routine first, a safety view, pinned notes and a guest view.
 - [x] 2.2.0 — House view: furniture that shows its device at work and switches it, door and gate visits played back, camera pictures on the ground they cover, power and cost by room, and sunlight at its true angle.
 - [x] 2.1.0 — House view: open windows find their own sensor and are drawn open, gates beside doors and windows, devices that can be hidden, and furniture with detail.
 - [x] 1.98.0 — Pages and wall tablets left open reload themselves after an update, once nobody is using them (optional).

@@ -2197,5 +2197,10 @@
  "Speaker": "स्पीकर",
  "Table lamp": "टेबल लैंप",
  "Toaster": "टोस्टर",
- "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "3D घर: केतली, पंखा या स्पीकर जोड़ें और टैप करें, फ़र्श और दीवारें चुनें, बाहर का मौसम और जाने से पहले क्या चालू है देखें। हर हिस्से का सेटिंग्स में अपना स्विच है।"
+ "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "3D घर: केतली, पंखा या स्पीकर जोड़ें और टैप करें, फ़र्श और दीवारें चुनें, बाहर का मौसम और जाने से पहले क्या चालू है देखें। हर हिस्से का सेटिंग्स में अपना स्विच है।",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "{a} में गैसें और भाप जमा हो रही हैं। दस मिनट खिड़की खोलने से साफ़ हो जाएँगी।",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "{a} में बहुत ज़्यादा गैसें और भाप हैं। एक खिड़की खोलें और देखें कि ये कहाँ से आ रही हैं।",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "{a} में ताज़ी हवा की सख़्त ज़रूरत है: कार्बन डाइऑक्साइड बहुत ज़्यादा है, {b}। कृपया अभी एक खिड़की खोलें।",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "केतली, हीटिंग और कल के मौसम के लिए अब AI की ज़रूरत नहीं, और बारिश की चेतावनियाँ, दरवाज़े की तस्वीरें और डोरबेल की दोहराई गई पंक्तियाँ कम हो गई हैं।",
+ "Some steps can’t be shown here.": "कुछ चरण यहाँ नहीं दिखाए जा सकते।"
 }

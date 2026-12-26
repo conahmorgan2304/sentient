@@ -2197,5 +2197,10 @@
  "Speaker": "Kaiutin",
  "Table lamp": "Pöytälamppu",
  "Toaster": "Leivänpaahdin",
- "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "3D-talo: lisää vedenkeitin, tuuletin tai kaiutin ja napauta sitä, valitse lattiat ja seinät, katso sää ulkona ja mitä on yhä päällä ennen lähtöä. Jokaisella osalla on oma kytkin asetuksissa."
+ "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "3D-talo: lisää vedenkeitin, tuuletin tai kaiutin ja napauta sitä, valitse lattiat ja seinät, katso sää ulkona ja mitä on yhä päällä ennen lähtöä. Jokaisella osalla on oma kytkin asetuksissa.",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "Tilaan {a} kertyy höyryjä. Kymmenen minuuttia ikkuna auki poistaisi ne.",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "Tilassa {a} on paljon höyryjä. Avaa ikkuna ja tarkista, mistä ne tulevat.",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "Tila {a} tarvitsee todella raitista ilmaa: hiilidioksidi on hyvin korkealla, {b}. Avaa ikkuna nyt.",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "Vedenkeitin, lämmitys ja huomisen sää eivät enää tarvitse tekoälyä, ja sadevaroituksia, kuvia ovenedustasta ja toistuvia ovikellorivejä on vähemmän.",
+ "Some steps can’t be shown here.": "Joitakin vaiheita ei voi näyttää tässä."
 }

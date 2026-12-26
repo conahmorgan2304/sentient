@@ -381,6 +381,17 @@ class Visitors:
             return True
         return self._door_opened is not None and now - self._door_opened < ZONE_DOOR_WINDOW
 
+    def _household_passing(self, visit: _DoorstepVisit | None) -> bool:
+        """Someone from the house was at the door around this visit, so nobody left a parcel unseen. 26 Dec, live:
+        all 19 pictures of an empty doorstep in two days were taken as people went in and out. While a parcel is
+        known to be waiting the picture is still taken: that is how it is seen to have been brought in."""
+        if self.parcel_waiting:
+            return False
+        if self.door_opened_first(dt_util.utcnow()):
+            return True
+        return (visit is not None and visit.entered is not None and self._door_opened is not None
+                and self._door_opened >= visit.entered - ZONE_DOOR_WINDOW)
+
     def _from_inside(self, now: datetime) -> bool:
         """The front door opened just after the camera saw someone, with no ring: someone from the house
         stepping out (20 Nov 07:53: the camera saw them 0.2 seconds before the door sensor did)."""
@@ -454,7 +465,7 @@ class Visitors:
         """Look once for an unrung parcel delivery; None means we have no fresh answer."""
         if (self._busy or not self.camera or not self._parcel_alerts() or (visit is not None and (
                 not self._current(visit) or visit.rang or visit.looked or visit.left is None or not self._zone_clear()))
-                or not self.watches.spend("doorbell")):
+                or self._household_passing(visit) or not self.watches.spend("doorbell")):
             return None
         if visit is not None:
             visit.looked = True

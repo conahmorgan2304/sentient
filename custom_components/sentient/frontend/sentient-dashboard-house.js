@@ -465,7 +465,7 @@ export function createHouse(app) {
       + (["leave", "bed"].includes(tool) && can > 1 ? `<button type="button" class="pill" data-sort-all>${asked("all") ? "Tap again to confirm" : "Turn them all off"}</button>` : "");
   }
   function toolSays() {
-    if (pretend) return `${own(pretend.row.name)}: ${line("only a preview. Nothing has changed.")}`;
+    if (pretend) return `${own(pretend.row.name)}: ${line("only a preview. Nothing has changed.")}${pretend.row.unsure ? ` ${line("Some steps can’t be shown here.")}` : ""}`;
     const n = rows.length;
     if (tool === "leave" || tool === "bed") return n ? `${own(String(n))} ${line("still on or open. Tap one to sort it out.")}` : line("Everything is off and shut.");
     if (tool === "trouble") return n ? line("These need seeing to.") : line("Every battery and device looks fine.");
@@ -1164,7 +1164,7 @@ export function createHouse(app) {
       for (const route of routes) for (let i = 1; i < route.steps.length; i++) {
         const from = route.steps[i - 1], to = route.steps[i];
         if (from.f !== F.f || to.f !== F.f) continue;
-        const a = [from.p[0], .1, from.p[1]], b = [to.p[0], .1, to.p[1]], colour = fire.has(route.room) ? HEED : [.2, 1, .5];
+        const a = [from.p[0], .85, from.p[1]], b = [to.p[0], .85, to.p[1]], colour = fire.has(route.room) ? HEED : [.2, 1, .5];
         L.seg(a, b, colour, .8, 5);
         L.seg(a, b, colour, 1.6, 6, .9);
       }

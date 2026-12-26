@@ -2197,5 +2197,10 @@
  "Speaker": "Колонка",
  "Table lamp": "Настольная лампа",
  "Toaster": "Тостер",
- "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "3D-дом: добавьте чайник, вентилятор или колонку и коснитесь их, выберите полы и стены, посмотрите погоду на улице и что ещё включено перед уходом. У каждой части свой переключатель в настройках."
+ "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "3D-дом: добавьте чайник, вентилятор или колонку и коснитесь их, выберите полы и стены, посмотрите погоду на улице и что ещё включено перед уходом. У каждой части свой переключатель в настройках.",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "В помещении {a} скапливаются испарения. Десять минут с открытым окном помогут их выветрить.",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "В помещении {a} много испарений. Откройте окно и проверьте, откуда они.",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "В помещении {a} очень нужен свежий воздух: углекислый газ очень высокий, {b}. Пожалуйста, откройте окно сейчас.",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "Чайнику, отоплению и погоде на завтра больше не нужен ИИ, а предупреждений о дожде, снимков порога и повторов про дверной звонок стало меньше.",
+ "Some steps can’t be shown here.": "Некоторые шаги здесь показать нельзя."
 }

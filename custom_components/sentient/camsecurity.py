@@ -11,8 +11,9 @@ you ask for a description:
 
 Those three are alerts: on the timeline, to phones, and — in quiet hours, if night watch says
 alerts out loud — on the night-watch speakers. Optionally one AI look describes who it is. By day, with someone home
-and up and the alarm off, that look comes first for a person reported inside the boundary: if nobody is in the
-picture it is noted on the timeline without an alert, and if the picture can't be checked the alert goes as usual.
+and up and the alarm off, that look comes first for a person reported inside the boundary, when Frigate has a recorded
+event for it: if nobody is in that event's own picture it is noted on the timeline without an alert. A picture taken
+later can't show who was there before, so it never holds an alert back, nor does one that can't be checked.
 """
 
 from __future__ import annotations
@@ -45,6 +46,7 @@ from .const import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+LATER_EMPTY = "No person was visible in the later snapshot; the earlier sensor detection is unverified."
 
 JOURNEY_GAP = timedelta(minutes=3)  # detections closer than this are one journey
 EMPTY_BEFORE = timedelta(minutes=10)  # the garden must have been empty this long…
@@ -345,16 +347,19 @@ class CameraSecurity:
             local = dt_util.as_local(when or dt_util.utcnow())
             camera = camera_for(self.hass, sensor)
             looked = None
-            if camera and self._calm(rt, reason) and rt.watches.spend("security"):
+            if camera and self._calm(rt, reason):
                 looked = await self._look_first(rt, camera, stamp, sensor, when)
                 if not self._valid(stamp, sensor):
                     return
-                if looked is not None and looked[0] is False and self._calm(rt, reason):
+                if (looked is not None and looked[0] is False and looked[2].get("_snapshot_used") is True
+                        and self._calm(rt, reason)):
                     # Not an alert, and not counted as one: the next person reported there is looked at again.
                     rt.timeline.add("noticed", f"{text} ({local:%H:%M}).",
                                     "Nobody was visible in the picture, so no alert was sent.",
                                     incident_id=incident_id, evidence="inferred", camera=camera)
                     return
+                if looked is not None and looked[0] is False:  # the event's own picture couldn't be had: a later one was used
+                    looked = (False, LATER_EMPTY, looked[2])
             weighed = self._weigh(rt, sensor, camera, reason, when or dt_util.utcnow())
             detail = "camera security" + (f" \u00b7 {weighed['verdict']} ({weighed['explanation']})" if weighed else "")
             item = rt.timeline.add("security", f"{text} ({local:%H:%M}).", detail,
@@ -406,8 +411,9 @@ class CameraSecurity:
                        for st in self.hass.states.async_all("alarm_control_panel"))
 
     async def _look_first(self, rt, camera: str, stamp: tuple, sensor: str,
-                          when: datetime | None) -> tuple[bool | None, str | None, dict | None] | None:
-        """(is anyone in the picture, what they look like, the recorded event it came from), or None when it couldn't be checked in time."""
+                          when: datetime | None) -> tuple[bool | None, str | None, dict] | None:
+        """(is anyone in the picture, what they look like, the recorded event it came from), or None when there is no
+        recorded event to go by or it couldn't be checked in time: the alert then goes at once."""
         from .security_events import CONF_EVENT_EVIDENCE
 
         try:
@@ -415,6 +421,8 @@ class CameraSecurity:
                 events = getattr(rt, "security_events", None)
                 event = await events.async_match(camera, when or dt_util.utcnow()) \
                     if events is not None and events.on(CONF_EVENT_EVIDENCE) else None
+                if event is None or not self._valid(stamp, sensor) or not rt.watches.spend("security"):
+                    return None
                 return *(await self._describe(camera, lambda: self._valid(stamp, sensor), event)), event
         except Exception as err:  # noqa: BLE001 - an unchecked picture never holds an alert back
             _LOGGER.debug("The picture couldn't be checked first: %s", err)
@@ -449,7 +457,7 @@ class CameraSecurity:
                      everyone_away=everyone_away, repeats=len(recent), frigate_labels=labels)
 
     async def _enrich_alert(self, rt, item, sensor, camera, text, reason, incident_id, stamp, when,
-                            looked: tuple[bool | None, str | None, dict | None] | None = None):
+                            looked: tuple[bool | None, str | None, dict] | None = None):
         from .security_events import CONF_EVENT_EVIDENCE
 
         if not camera or not self._valid(stamp, sensor):
@@ -481,7 +489,7 @@ class CameraSecurity:
             if seen is False:
                 detail = ("No person was visible in the matched event snapshot; the sensor detection is unverified."
                           if event and event.get("_snapshot_used") else
-                          "No person was visible in the later snapshot; the earlier sensor detection is unverified.")
+                          LATER_EMPTY)
             if detail and self._valid(stamp, sensor):
                 rt.timeline.mark(item, analysis=detail)
                 notifier = getattr(rt, "notifier", None)

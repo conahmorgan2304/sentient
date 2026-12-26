@@ -2197,5 +2197,10 @@
  "Speaker": "سماعة",
  "Table lamp": "مصباح طاولة",
  "Toaster": "محمصة خبز",
- "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "المنزل ثلاثي الأبعاد: أضف غلاية أو مروحة أو سماعة وانقرها، واختر الأرضيات والجدران، وشاهد الطقس في الخارج وما زال يعمل قبل أن تغادر. لكل جزء مفتاح خاص في الإعدادات."
+ "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "المنزل ثلاثي الأبعاد: أضف غلاية أو مروحة أو سماعة وانقرها، واختر الأرضيات والجدران، وشاهد الطقس في الخارج وما زال يعمل قبل أن تغادر. لكل جزء مفتاح خاص في الإعدادات.",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "تتراكم الأبخرة في {a}. عشر دقائق مع نافذة مفتوحة ستزيلها.",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "توجد أبخرة كثيرة في {a}. افتح نافذة وتحقق من مصدرها.",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "يحتاج {a} فعلًا إلى هواء نقي: ثاني أكسيد الكربون مرتفع جدًا عند {b}. يُرجى فتح نافذة الآن.",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "لم تعد الغلاية والتدفئة وطقس الغد بحاجة إلى الذكاء الاصطناعي، وقلّت تحذيرات المطر وصور عتبة الباب وأسطر جرس الباب المكررة.",
+ "Some steps can’t be shown here.": "لا يمكن عرض بعض الخطوات هنا."
 }

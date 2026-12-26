@@ -2197,5 +2197,10 @@
  "Speaker": "רמקול",
  "Table lamp": "מנורת שולחן",
  "Toaster": "טוסטר",
- "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "הבית התלת־ממדי: הוסיפו קומקום, מאוורר או רמקול והקישו עליהם, בחרו רצפות וקירות, וראו את מזג האוויר בחוץ ומה עדיין דולק לפני שיוצאים. לכל חלק מתג משלו בהגדרות."
+ "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "הבית התלת־ממדי: הוסיפו קומקום, מאוורר או רמקול והקישו עליהם, בחרו רצפות וקירות, וראו את מזג האוויר בחוץ ומה עדיין דולק לפני שיוצאים. לכל חלק מתג משלו בהגדרות.",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "מצטברים אדים ב{a}. עשר דקות עם חלון פתוח יפנו אותם.",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "יש הרבה אדים ב{a}. כדאי לפתוח חלון ולבדוק מה גורם להם.",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "ממש צריך אוויר צח ב{a}: הפחמן הדו־חמצני גבוה מאוד, {b}. נא לפתוח חלון עכשיו.",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "הקומקום, החימום ומזג האוויר של מחר כבר לא צריכים AI, ויש פחות אזהרות גשם, תמונות של מפתן הדלת ושורות חוזרות על הפעמון.",
+ "Some steps can’t be shown here.": "חלק מהשלבים אי אפשר להציג כאן."
 }

@@ -2197,5 +2197,10 @@
  "Speaker": "Колонка",
  "Table lamp": "Настільна лампа",
  "Toaster": "Тостер",
- "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "3D-дім: додайте чайник, вентилятор або колонку й торкніться їх, виберіть підлогу та стіни, подивіться погоду надворі й що ще ввімкнено перед виходом. Кожна частина має власний перемикач у налаштуваннях."
+ "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "3D-дім: додайте чайник, вентилятор або колонку й торкніться їх, виберіть підлогу та стіни, подивіться погоду надворі й що ще ввімкнено перед виходом. Кожна частина має власний перемикач у налаштуваннях.",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "У приміщенні {a} накопичуються випари. Десять хвилин із відчиненим вікном їх приберуть.",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "У приміщенні {a} багато випарів. Відчиніть вікно й перевірте, звідки вони.",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "У приміщенні {a} дуже потрібне свіже повітря: вуглекислий газ дуже високий, {b}. Будь ласка, відчиніть вікно зараз.",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "Чайнику, опаленню й погоді на завтра більше не потрібен ШІ, а попереджень про дощ, знімків порога й повторів про дзвінок стало менше.",
+ "Some steps can’t be shown here.": "Деякі кроки тут показати неможливо."
 }

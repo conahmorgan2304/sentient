@@ -2197,5 +2197,10 @@
  "Speaker": "Hangszóró",
  "Table lamp": "Asztali lámpa",
  "Toaster": "Kenyérpirító",
- "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "A 3D-ház: adj hozzá vízforralót, ventilátort vagy hangszórót, és koppints rá, válassz padlót és falakat, nézd meg a kinti időjárást és azt, mi maradt bekapcsolva indulás előtt. Minden résznek saját kapcsolója van a Beállításokban."
+ "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "A 3D-ház: adj hozzá vízforralót, ventilátort vagy hangszórót, és koppints rá, válassz padlót és falakat, nézd meg a kinti időjárást és azt, mi maradt bekapcsolva indulás előtt. Minden résznek saját kapcsolója van a Beállításokban.",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "Gőzök gyűlnek össze itt: {a}. Tíz perc nyitott ablak mellett kiszellőzne.",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "Sok gőz van a levegőben itt: {a}. Nyiss ablakot, és nézd meg, mi okozza.",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "Nagyon kell a friss levegő itt: {a}. A szén-dioxid nagyon magas, {b}. Kérlek, nyiss most ablakot.",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "A vízforralóhoz, a fűtéshez és a holnapi időjáráshoz már nem kell MI, és kevesebb az esőfigyelmeztetés, a küszöbről készült kép és az ismétlődő csengősor.",
+ "Some steps can’t be shown here.": "Néhány lépés itt nem mutatható meg."
 }

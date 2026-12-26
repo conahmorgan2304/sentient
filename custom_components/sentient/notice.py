@@ -48,6 +48,7 @@ from .const import (
     DEFAULT_PERSONA,
     EVENT_NOTICED,
 )
+from .air import worked_out
 from .presence import area_of
 
 if TYPE_CHECKING:
@@ -78,12 +79,13 @@ class Change:
     new: str
     unit: str
     when: datetime
+    note: str = ""  # something the reading alone doesn't say, for whoever words it
 
     def describe(self) -> str:
         where = f" ({self.area})" if self.area else ""
         unit = f" {self.unit}" if self.unit else ""
         was = f" from {self.old}{unit}" if self.old not in _IGNORED else ""
-        return f"{dt_util.as_local(self.when):%H:%M} {self.name}{where} changed{was} to {self.new}{unit}"
+        return f"{dt_util.as_local(self.when):%H:%M} {self.name}{where} changed{was} to {self.new}{unit}{self.note}"
 
 
 _FINISHED_WORDS = re.compile(r"\b(finished|done|ready|complete|completed|boiled|has stopped)\b", re.I)
@@ -112,8 +114,13 @@ def contradicts(message: str, changes: list[Change]) -> bool:
     return any(n in _STARTED_STATES for n in news) or not news
 
 
-_DID = re.compile(r"\bi(?:'ve| have)\s+(?:just\s+|now\s+|already\s+)?(?:switched|turned|put|set|started|opened|"
-                  r"closed|popped|got)\b|\bi\s+(?:just\s+)?(?:switched|turned|started|opened|closed)\b", re.I)
+_DID = re.compile(r"\bi(?:['’]ve| have)\s+(?:just\s+|now\s+|already\s+|also\s+)*(?:switched|turned|put|set|started|opened|"
+                  r"closed|shut|popped|got|adjusted|boosted|dimmed|locked|lowered|raised|paused|activated|"
+                  r"(?:kept|left)(?!\s+(?:an\s+eye|track|watch|a\s+(?:note|message|reminder))\b))\b|"
+                  r"\bi\s+(?:just\s+)?(?:switched|turned|started|opened|closed|kept)\b|"
+                  # "I'm keeping the purifier running": 26 Dec, live, it was running by itself
+                  r"\bi(?:['’]m| am|['’]ll| will)\s+(?:just\s+|now\s+|also\s+)*(?:(?:keep|leav)(?:ing|e)?|turn(?:ing)?|"
+                  r"switch(?:ing)?|run(?:ning)?)\s+(?!an\s+eye|track|watch|you\b|it\s+(?:to|with)\s+you|that\s+(?:to|with)\s+you|a\s+note)", re.I)
 
 
 def claims_it_acted(message: str) -> bool:
@@ -352,6 +359,8 @@ class Noticer:
                 new=new.state,
                 unit=new.attributes.get("unit_of_measurement") or "",
                 when=now,
+                note=(" (not a measurement: the device works this out from its fumes sensor, so speak of fumes in the "
+                      "air, never of carbon dioxide)" if worked_out(self.hass, new.entity_id) else ""),
             )
         )
         if self._flush_unsub is None:

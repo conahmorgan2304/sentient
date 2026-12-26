@@ -2197,5 +2197,10 @@
  "Speaker": "ลำโพง",
  "Table lamp": "โคมไฟตั้งโต๊ะ",
  "Toaster": "เครื่องปิ้งขนมปัง",
- "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "บ้าน 3D: เพิ่มกาต้มน้ำ พัดลม หรือลำโพงแล้วแตะเพื่อใช้ เลือกพื้นและผนัง ดูสภาพอากาศข้างนอกและสิ่งที่ยังเปิดอยู่ก่อนออกจากบ้าน แต่ละส่วนมีสวิตช์ของตัวเองในการตั้งค่า"
+ "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "บ้าน 3D: เพิ่มกาต้มน้ำ พัดลม หรือลำโพงแล้วแตะเพื่อใช้ เลือกพื้นและผนัง ดูสภาพอากาศข้างนอกและสิ่งที่ยังเปิดอยู่ก่อนออกจากบ้าน แต่ละส่วนมีสวิตช์ของตัวเองในการตั้งค่า",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "มีไอระเหยสะสมใน{a} เปิดหน้าต่างสักสิบนาทีจะช่วยระบายออก",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "มีไอระเหยใน{a}มาก เปิดหน้าต่างแล้วตรวจดูว่ามาจากอะไร",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "{a}ต้องการอากาศบริสุทธิ์จริง ๆ: คาร์บอนไดออกไซด์สูงมากที่ {b} กรุณาเปิดหน้าต่างตอนนี้",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "กาต้มน้ำ เครื่องทำความร้อน และอากาศพรุ่งนี้ไม่ต้องใช้ AI แล้ว และคำเตือนฝน ภาพหน้าประตู กับบันทึกกริ่งที่ซ้ำกันก็น้อยลง",
+ "Some steps can’t be shown here.": "บางขั้นตอนแสดงที่นี่ไม่ได้"
 }

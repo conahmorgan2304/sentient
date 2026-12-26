@@ -2197,5 +2197,10 @@
  "Speaker": "Højttaler",
  "Table lamp": "Bordlampe",
  "Toaster": "Brødrister",
- "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "3D-huset: tilføj en elkedel, ventilator eller højttaler og tryk på den, vælg gulve og vægge, se vejret udenfor og hvad der stadig er tændt, før du går. Hver del har sin egen kontakt i Indstillinger."
+ "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "3D-huset: tilføj en elkedel, ventilator eller højttaler og tryk på den, vælg gulve og vægge, se vejret udenfor og hvad der stadig er tændt, før du går. Hver del har sin egen kontakt i Indstillinger.",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "Der samler sig dampe i {a}. Ti minutter med et åbent vindue ville fjerne dem.",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "Der er mange dampe i {a}. Åbn et vindue, og find ud af, hvor de kommer fra.",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "Der er virkelig brug for frisk luft i {a}: kuldioxid er meget højt, på {b}. Åbn et vindue nu.",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "Kedlen, varmen og vejret i morgen kræver ikke længere AI, og der er færre regnadvarsler, billeder af dørtrinnet og gentagne linjer om dørklokken.",
+ "Some steps can’t be shown here.": "Nogle trin kan ikke vises her."
 }

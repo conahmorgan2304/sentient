@@ -2197,5 +2197,10 @@
  "Speaker": "スピーカー",
  "Table lamp": "テーブルランプ",
  "Toaster": "トースター",
- "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "3Dの家：ケトル、扇風機、スピーカーを置いてタップで操作し、床や壁を選び、外の天気や出かける前につけっぱなしのものを確認できます。それぞれ設定でオン・オフできます。"
+ "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "3Dの家：ケトル、扇風機、スピーカーを置いてタップで操作し、床や壁を選び、外の天気や出かける前につけっぱなしのものを確認できます。それぞれ設定でオン・オフできます。",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "{a}に揮発したガスがたまってきています。10分ほど窓を開けると抜けます。",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "{a}に揮発したガスがかなりたまっています。窓を開けて、原因を確認してください。",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "{a}は換気が必要です。二酸化炭素が{b}と非常に高くなっています。今すぐ窓を開けてください。",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "ケトル、暖房、明日の天気はAIなしで対応するようになり、雨の警告、玄関先の写真、ドアベルの重複した記録も減りました。",
+ "Some steps can’t be shown here.": "ここに表示できない手順があります。"
 }

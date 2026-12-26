@@ -2197,5 +2197,10 @@
  "Speaker": "스피커",
  "Table lamp": "탁상 램프",
  "Toaster": "토스터",
- "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "3D 집: 주전자, 선풍기, 스피커를 놓고 눌러서 켜고, 바닥과 벽을 고르고, 바깥 날씨와 외출 전에 켜져 있는 것을 확인하세요. 각 기능은 설정에서 따로 켜고 끌 수 있습니다."
+ "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "3D 집: 주전자, 선풍기, 스피커를 놓고 눌러서 켜고, 바닥과 벽을 고르고, 바깥 날씨와 외출 전에 켜져 있는 것을 확인하세요. 각 기능은 설정에서 따로 켜고 끌 수 있습니다.",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "{a}에 유해 증기가 쌓이고 있어요. 창문을 10분 정도 열면 빠집니다.",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "{a}에 유해 증기가 많아요. 창문을 열고 원인을 확인해 주세요.",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "{a}에 신선한 공기가 꼭 필요해요. 이산화탄소가 {b}로 매우 높습니다. 지금 창문을 열어 주세요.",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "주전자, 난방, 내일 날씨는 이제 AI가 필요 없고, 비 알림과 현관 앞 사진, 반복되는 초인종 기록도 줄었습니다.",
+ "Some steps can’t be shown here.": "일부 단계는 여기에 표시할 수 없습니다."
 }

@@ -473,7 +473,7 @@ export const PICTURES = {
   tv:"M3 5h18v11H3zM12 16v4M8 20h8",
   washer:"M5 3h14v18H5zM12 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8M8 6h1M12 6h4",
   cooker:"M5 3h14v18H5zM5 8h14M8 5.5h.5M12 5.5h.5M16 5.5h.5M8 12h8v5H8z",
-  play:"M7 4.5v15l12-7.5z",
+  pause:"M8 5v14M16 5v14", play:"M7 4.5v15l12-7.5z",
   mind:"M12 4v3M12 17v3M4 12h3M17 12h3M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6.3 6.3l2.2 2.2M15.5 15.5l2.2 2.2M17.7 6.3l-2.2 2.2M8.5 15.5l-2.2 2.2",
   hush:"M4 10v4h3l5 4V6l-5 4zM16 9.5l5 5M21 9.5l-5 5",
   guest:"M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M16 11a2.5 2.5 0 1 0 0-5M17.5 14.2c1.9.6 3 2.3 3 4.8",
@@ -513,4 +513,4 @@ const BY_THING = [
   [/humidifier|diffuser|vapori[sz]er|mist/i, "mist"], [/fountain|pump|sprinkler|irrigation/i, "water"],
 ];
 export const pictureOf = (thing) => BY_THING.find(([re]) => re.test(thing.name))?.[1] || (thing.id.startsWith("fan.") ? "fan" : "plug");
-export const picture = (key) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PICTURES[key]}"/></svg>`;
+export const picture = (key) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PICTURES[key] || PICTURES.plug}"/></svg>`;

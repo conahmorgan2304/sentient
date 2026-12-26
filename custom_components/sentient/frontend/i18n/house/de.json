@@ -2197,5 +2197,10 @@
  "Speaker": "Lautsprecher",
  "Table lamp": "Tischlampe",
  "Toaster": "Toaster",
- "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "Das 3D-Haus: Füge Wasserkocher, Ventilator oder Lautsprecher hinzu und tippe sie an, wähle Böden und Wände, sieh das Wetter draußen und was vor dem Weggehen noch an ist. Jeder Teil hat einen eigenen Schalter in den Einstellungen."
+ "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "Das 3D-Haus: Füge Wasserkocher, Ventilator oder Lautsprecher hinzu und tippe sie an, wähle Böden und Wände, sieh das Wetter draußen und was vor dem Weggehen noch an ist. Jeder Teil hat einen eigenen Schalter in den Einstellungen.",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "Im Raum {a} sammeln sich Dämpfe. Zehn Minuten bei offenem Fenster würden sie vertreiben.",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "Im Raum {a} sind viele Dämpfe in der Luft. Öffne ein Fenster und sieh nach, woher sie kommen.",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "Der Raum {a} braucht dringend frische Luft: Kohlendioxid ist sehr hoch, bei {b}. Bitte öffne jetzt ein Fenster.",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "Wasserkocher, Heizung und das Wetter von morgen brauchen keine KI mehr, und es gibt weniger Regenwarnungen, Bilder von der Türschwelle und doppelte Klingelzeilen.",
+ "Some steps can’t be shown here.": "Einige Schritte können hier nicht gezeigt werden."
 }

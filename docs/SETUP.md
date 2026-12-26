@@ -89,6 +89,25 @@ Five more parts of the House view have a switch of their own beside it. All are 
 - **Power and cost by room**: **Power** makes each room glow by what its power sensors read, with the cost an hour at the energy price in Sentient's settings. Only what has a sensor is counted, and each device once. Untick a reading under **Things** → **Choose what the house shows** if it counts something twice. Off: Power is hidden and nothing is read.
 - **Sunlight through the windows**: first set **The front of the house faces** under **Rooms**. The sun's place comes from the time and Home Assistant's home location, and the weather dims it. It's a drawing: trees, neighbours, curtains and closed blinds aren't known. Off: nothing is worked out, and the direction is kept.
 
+Fourteen more, also on by default, each stop their own work when switched off:
+
+- **Leaving and bedtime check**: **More** → **Leaving** or **Bedtime** lists windows, doors, lights, appliances and music that are still open or on. Bedtime leaves bedrooms alone, apart from doors to the outside. In the layout editor, open a device under **Things** and tick **Fine to leave on when everybody goes out** to leave it out. Off: the two lists go, and your ticks are kept.
+- **Trouble spots**: low batteries, devices that don't answer, sensors that haven't changed for days, and maintenance that is due. Off: nothing is looked up.
+- **Sentient points things out**: the house turns to the room or device being spoken about, and to a door, gate or doorbell when somebody is there. It only turns when nobody is using it. Off: it stays where you left it.
+- **Real weather**: from the weather entity in Sentient's settings. Also warns of rain at an open window, and of heat getting out of a room that is being heated. Off: always a clear day.
+- **Seasonal touches**: Christmas, Halloween, blossom, fireflies, autumn leaves and fireworks, by the date and which half of the world the house is in.
+- **Music on the house**: moving music needs two speakers that can hand it over, such as two from Music Assistant. Off: speakers are only furniture.
+- **Moods and lamp colours**: moods, a room's scenes, and the card that opens when a lamp is held.
+- **Close-ups and saved views**: double-tap to step inside. Saved views belong to each Home Assistant user. Off: they are hidden and kept.
+- **Idle mode**: the slow turn when nobody has touched it for a while.
+- **Pinned notes**: kept among Sentient's memories, so the voice knows them. Never shown to guests. Off: hidden and kept.
+- **Safety view**: opens the house at a smoke, gas, carbon monoxide or water sensor that goes off, with the nearest way out by the doors drawn on the plan. It is a drawing, not a safety device: keep real alarms.
+- **Try a routine first**: draws what Sentient's routines, Home Assistant's own scenes and scripts would change. If some steps can't be drawn, such as a delay or a message, it says so.
+- **Talk to a room**: types a message for a speaker in the room to say. Not while guests are here.
+- **Guest view**: while Guest mode is on, only lamps and heating, or whatever you tick with **Guests can use it while Guest mode is on**, can be used.
+
+**Floor and walls**, in the layout editor under **Rooms**, gives a room a pattern, a colour or a photo. A photo is uploaded to Home Assistant's own image store and stays there until you delete it.
+
 For a wall display that should open straight onto the dashboard, use a kiosk app such as Kiosk Satellite, or the kiosk-mode add-on from HACS, on the display device. Sentient does not serve a separate page outside Home Assistant, because that page would need its own sign-in.
 
 On a screen that is taller than it is wide (a tablet or fridge screen stood upright, or a phone held upright) the dashboard switches to an upright layout by itself: the orb and its tiles on top, the six panels in two columns underneath and the controls along the bottom. Turn the screen and it switches back. There is nothing to set.

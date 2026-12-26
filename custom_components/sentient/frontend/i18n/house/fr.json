@@ -2197,5 +2197,10 @@
  "Speaker": "Enceinte",
  "Table lamp": "Lampe de table",
  "Toaster": "Grille-pain",
- "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "La maison 3D : ajoutez une bouilloire, un ventilateur ou une enceinte et touchez-les, choisissez sols et murs, voyez la météo dehors et ce qui reste allumé avant de partir. Chaque partie a son interrupteur dans les Paramètres."
+ "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "La maison 3D : ajoutez une bouilloire, un ventilateur ou une enceinte et touchez-les, choisissez sols et murs, voyez la météo dehors et ce qui reste allumé avant de partir. Chaque partie a son interrupteur dans les Paramètres.",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "Des vapeurs s'accumulent dans la pièce {a}. Dix minutes fenêtre ouverte les dissiperaient.",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "Il y a beaucoup de vapeurs dans la pièce {a}. Ouvrez une fenêtre et vérifiez d'où elles viennent.",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "La pièce {a} a vraiment besoin d'air frais : le dioxyde de carbone est très élevé, à {b}. Ouvrez une fenêtre maintenant.",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "La bouilloire, le chauffage et la météo de demain n'ont plus besoin de l'IA, et il y a moins d'alertes de pluie, de photos du pas de la porte et de lignes répétées sur la sonnette.",
+ "Some steps can’t be shown here.": "Certaines étapes ne peuvent pas être montrées ici."
 }

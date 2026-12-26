@@ -2197,5 +2197,10 @@
  "Speaker": "Hoparlör",
  "Table lamp": "Masa lambası",
  "Toaster": "Ekmek kızartma makinesi",
- "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "3D ev: su ısıtıcısı, vantilatör veya hoparlör ekleyip dokunun, zemin ve duvar seçin, çıkmadan önce dışarıdaki havayı ve açık kalanları görün. Her bölümün Ayarlar’da kendi anahtarı var."
+ "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "3D ev: su ısıtıcısı, vantilatör veya hoparlör ekleyip dokunun, zemin ve duvar seçin, çıkmadan önce dışarıdaki havayı ve açık kalanları görün. Her bölümün Ayarlar’da kendi anahtarı var.",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "{a} içinde buhar ve gazlar birikiyor. On dakika açık bir pencere bunları dağıtır.",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "{a} içinde çok fazla buhar ve gaz var. Bir pencere açın ve kaynağına bakın.",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "{a} gerçekten temiz havaya ihtiyaç duyuyor: karbondioksit çok yüksek, {b}. Lütfen şimdi bir pencere açın.",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "Su ısıtıcısı, ısıtma ve yarının hava durumu artık yapay zekâ gerektirmiyor; yağmur uyarıları, kapı önü görüntüleri ve tekrarlanan zil satırları da azaldı.",
+ "Some steps can’t be shown here.": "Bazı adımlar burada gösterilemiyor."
 }

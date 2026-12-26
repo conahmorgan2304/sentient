@@ -2197,5 +2197,10 @@
  "Speaker": "Caixa de som",
  "Table lamp": "Abajur",
  "Toaster": "Torradeira",
- "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "A casa 3D: adicione uma chaleira, um ventilador ou uma caixa de som e toque nela, escolha pisos e paredes, veja o clima lá fora e o que ainda está ligado antes de sair. Cada parte tem seu próprio botão nas Configurações."
+ "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "A casa 3D: adicione uma chaleira, um ventilador ou uma caixa de som e toque nela, escolha pisos e paredes, veja o clima lá fora e o que ainda está ligado antes de sair. Cada parte tem seu próprio botão nas Configurações.",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "Há vapores se acumulando em {a}. Dez minutos com uma janela aberta resolveriam.",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "Há muitos vapores em {a}. Abra uma janela e veja de onde vêm.",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "É preciso ar fresco em {a}: o dióxido de carbono está muito alto, em {b}. Abra uma janela agora, por favor.",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "A chaleira, o aquecimento e o tempo de amanhã não precisam mais da IA, e há menos avisos de chuva, fotos da porta e linhas repetidas da campainha.",
+ "Some steps can’t be shown here.": "Alguns passos não podem ser mostrados aqui."
 }

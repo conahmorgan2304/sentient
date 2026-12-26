@@ -2197,5 +2197,10 @@
  "Speaker": "Loa",
  "Table lamp": "Đèn bàn",
  "Toaster": "Máy nướng bánh mì",
- "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "Ngôi nhà 3D: thêm ấm đun nước, quạt hoặc loa rồi chạm vào, chọn sàn và tường, xem thời tiết bên ngoài và những gì còn bật trước khi đi. Mỗi phần có công tắc riêng trong Cài đặt."
+ "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "Ngôi nhà 3D: thêm ấm đun nước, quạt hoặc loa rồi chạm vào, chọn sàn và tường, xem thời tiết bên ngoài và những gì còn bật trước khi đi. Mỗi phần có công tắc riêng trong Cài đặt.",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "Hơi hóa chất đang tích tụ ở {a}. Mở cửa sổ mười phút sẽ làm thoáng.",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "Có nhiều hơi hóa chất ở {a}. Hãy mở cửa sổ và kiểm tra xem do đâu.",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "{a} rất cần không khí trong lành: khí CO2 rất cao, ở mức {b}. Vui lòng mở cửa sổ ngay.",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "Ấm nước, sưởi và thời tiết ngày mai không còn cần AI, và cảnh báo mưa, ảnh trước cửa cùng các dòng chuông cửa lặp lại cũng ít hơn.",
+ "Some steps can’t be shown here.": "Một số bước không thể hiển thị ở đây."
 }

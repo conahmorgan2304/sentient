@@ -2197,5 +2197,10 @@
  "Speaker": "Högtalare",
  "Table lamp": "Bordslampa",
  "Toaster": "Brödrost",
- "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "3D-huset: lägg till en vattenkokare, fläkt eller högtalare och tryck på den, välj golv och väggar, se vädret ute och vad som fortfarande är på innan du går. Varje del har en egen brytare i Inställningar."
+ "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.": "3D-huset: lägg till en vattenkokare, fläkt eller högtalare och tryck på den, välj golv och väggar, se vädret ute och vad som fortfarande är på innan du går. Varje del har en egen brytare i Inställningar.",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "Det samlas ångor i {a}. Tio minuter med ett öppet fönster skulle vädra ut dem.",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "Det är mycket ångor i {a}. Öppna ett fönster och kolla var de kommer ifrån.",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "Det behövs verkligen frisk luft i {a}: koldioxiden är mycket hög, på {b}. Öppna ett fönster nu.",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "Vattenkokaren, värmen och morgondagens väder behöver inte längre AI, och det är färre regnvarningar, bilder på trappan och upprepade rader om dörrklockan.",
+ "Some steps can’t be shown here.": "Vissa steg kan inte visas här."
 }
