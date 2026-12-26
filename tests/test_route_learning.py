@@ -1,11 +1,15 @@
 """Route examples are reviewed via the actual admin websocket and local Recorder."""
+import asyncio
 from copy import deepcopy
 from datetime import timedelta
 from functools import partial
+import threading
 from unittest.mock import AsyncMock, patch
 
 import pytest
 from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+from homeassistant.components.recorder import get_instance
+from homeassistant.components.recorder.core import MAX_DB_EXECUTOR_WORKERS
 from homeassistant.core import EVENT_CALL_SERVICE
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
@@ -417,6 +421,15 @@ async def test_route_history_rechecks_unchanged_live_value_with_new_timestamp(re
     assert rt.incidents.routes.examples == []
 
 
+async def _abandoned_reads_finished(hass):
+    """A read that was given up on still runs in the recorder's own threads. The test database is one shared connection
+    in memory, and closing it under a running read crashes Python. Every one of those threads meeting at a barrier shows
+    that none of them is still reading."""
+    recorder = get_instance(hass)
+    together = threading.Barrier(MAX_DB_EXECUTOR_WORKERS, timeout=10)
+    await asyncio.gather(*(recorder.async_add_executor_job(together.wait) for _ in range(MAX_DB_EXECUTOR_WORKERS)))
+
+
 @pytest.mark.parametrize("failure", ["unreadable", "timeout"])
 async def test_route_recorder_read_failure_never_uses_live_state(recorder_mock, hass, hass_ws_client, freezer, monkeypatch, failure):
     rt, config, start = await home(hass, freezer)
@@ -436,3 +449,4 @@ async def test_route_recorder_read_failure_never_uses_live_state(recorder_mock, 
     result = (await request(ws, "scan"))["result"]
     assert result["candidate"] is None and result["reason"] == routes.GAPS, result
     assert rt.incidents.routes.examples == []
+    await _abandoned_reads_finished(hass)
