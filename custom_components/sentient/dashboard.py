@@ -20,6 +20,11 @@ from .const import (
     CONF_DASHBOARD_GROUPS,
     CONF_DASHBOARD_HOUSE,
     CONF_DASHBOARD_HOUSE_CAMERAS,
+    CONF_DASHBOARD_HOUSE_GROUND,
+    CONF_DASHBOARD_HOUSE_POWER,
+    CONF_DASHBOARD_HOUSE_REPLAY,
+    CONF_DASHBOARD_HOUSE_SUN,
+    CONF_DASHBOARD_HOUSE_WORKING,
     CONF_DASHBOARD_HOUSE_PLAN,
     CONF_DASHBOARD_TILES,
     CONF_OUTDOOR_AREAS,
@@ -127,6 +132,11 @@ FURNITURE = (  # as drawn by sentient-dashboard-house-furniture.js
     "washer", "bed", "bunk", "bedside", "wardrobe", "drawers", "desk", "bath", "shower", "basin", "toilet", "radiator", "rug", "plant")
 _PLAN_ID = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
 _PLACE = re.compile(r"^(?:light|switch|fan|camera)\.[a-z0-9_]+$")
+# what a piece of furniture works with (a television, the washing machine's sensor), what turns it on when it can't do so
+# itself, and what can be left out of the house: its lights, devices and cameras, and what it measures power with
+_DEVICE = re.compile(r"^(?:media_player|switch|fan|light|climate|water_heater|vacuum|sensor|binary_sensor|input_boolean|lawn_mower|valve)\.[a-z0-9_]+$")
+_START = re.compile(r"^(?:switch|fan|light|input_boolean|script|scene|button|input_button)\.[a-z0-9_]+$")
+_HIDE = re.compile(r"^(?:light|switch|fan|camera|sensor|media_player|climate|humidifier|vacuum|input_boolean)\.[a-z0-9_]+$")
 _SIGHT = {"aim": (0, 360), "h": (0, 20), "wide": (10, 360), "far": (0.5, 60)}
 _SENSOR = re.compile(r"^binary_sensor\.[a-z0-9_]+$")
 _PLAN_LIMITS = {"floors": 4, "rooms": 60, "openings": 120, "stairs": 8, "items": 400}
@@ -231,6 +241,13 @@ def clean_plan(plan: dict[str, Any]) -> dict[str, Any]:
             item["name"] = text(row.get("name"))
         elif row.get("turn"):
             item["turn"] = int(number(row["turn"], 0, 7))
+        if row.get("undevice") and not row.get("device"):  # told to work with nothing, so nothing is looked for
+            item["undevice"] = 1
+        for key, allowed in (("device", _DEVICE), ("start", _START)):
+            if row.get(key):
+                if not isinstance(row[key], str) or not allowed.match(row[key]):
+                    raise wrong
+                item[key] = row[key]
         items.append(item)
 
     places: dict[str, Any] = {}
@@ -251,12 +268,16 @@ def clean_plan(plan: dict[str, Any]) -> dict[str, Any]:
         if entity_id.startswith("camera."):  # what it sees: which way, how high it is fixed, how wide and how far
             for key, (low, high) in _SIGHT.items():
                 places[entity_id][key] = number(place.get(key), low, high)
+            if place.get("tilt") is not None:  # how far down it looks; without it, the view works it out from the height
+                places[entity_id]["tilt"] = number(place["tilt"], 0, 90)
     kept = {"floors": floors, "rooms": rooms, "openings": openings, "stairs": stairs, "items": items, "places": places}
     hidden = plan.get("hidden") or []  # lights, devices and cameras left out of the house
-    if not isinstance(hidden, list) or len(hidden) > 400 or not all(isinstance(i, str) and _PLACE.match(i) for i in hidden):
+    if not isinstance(hidden, list) or len(hidden) > 400 or not all(isinstance(i, str) and _HIDE.match(i) for i in hidden):
         raise wrong
     if hidden:
         kept["hidden"] = list(dict.fromkeys(hidden))
+    if plan.get("north") is not None:  # which way the front of the house looks, in degrees clockwise from north
+        kept["north"] = number(plan["north"], 0, 360) % 360
     return kept
 
 
@@ -271,6 +292,12 @@ def _shown_plan(plan: Any, can_read: Callable[[str], bool]) -> dict[str, Any] | 
     for opening in plan["openings"]:
         if "sensor" in opening and not can_read(opening["sensor"]):
             del opening["sensor"]
+    for item in plan["items"]:
+        for key in ("device", "start"):
+            if key in item and not can_read(item[key]):
+                del item[key]
+                if key == "device":
+                    item["undevice"] = 1
     plan["places"] = {entity: place for entity, place in plan["places"].items() if can_read(entity)}
     if "hidden" in plan:
         plan["hidden"] = [entity for entity in plan["hidden"] if can_read(entity)]
@@ -349,6 +376,11 @@ def dashboard_settings(
             "plan": _shown_plan(options.get(CONF_DASHBOARD_HOUSE_PLAN), can_read),
             # areas that stand outside the model, whatever floor Home Assistant has them on
             "cameras": options.get(CONF_DASHBOARD_HOUSE_CAMERAS, True) is not False,
+            "working": options.get(CONF_DASHBOARD_HOUSE_WORKING, True) is not False,
+            "replay": options.get(CONF_DASHBOARD_HOUSE_REPLAY, True) is not False,
+            "ground": options.get(CONF_DASHBOARD_HOUSE_GROUND, True) is not False,
+            "power": options.get(CONF_DASHBOARD_HOUSE_POWER, True) is not False,
+            "sun": options.get(CONF_DASHBOARD_HOUSE_SUN, True) is not False,
             "outdoor": [a for a in outdoor if isinstance(a, str)] if isinstance(outdoor, (list, tuple)) else [],
         }
         if can_edit:

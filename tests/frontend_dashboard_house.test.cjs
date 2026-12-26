@@ -38,6 +38,10 @@ window.connectHome = (home, on, config = {}, occupancy = false) => {
         return {rooms:[{confidence:"unknown", fresh_sources:0, permitted_sources:0, sources:[]}]};
       }
       if (msg.type === "history/history_during_period") return structuredClone(window.recorded || {});
+      if (msg.type === "recorder/statistics_during_period") {
+        (window.statistics ||= []).push(msg);
+        return Object.fromEntries(msg.statistic_ids.map((id) => [id, [{start:Date.now() - 3 * 3600000, mean:1000}]]));
+      }
       if (msg.type === "sentient/dashboard/save_house") {
         window.saved = msg;
         settings.house = {plan:msg.plan};
@@ -303,6 +307,101 @@ test("every piece of furniture has parts of its own, inside its own space", asyn
     assert(!looks.has(look), `${kind} looks like ${looks.get(look)}`);
     looks.set(look, kind);
   }
+});
+
+const module$ = (name) => import(pathToFileURL(join(root, `sentient-dashboard-house${name && "-" + name}.js`)));
+const reading = (name, state, unit, device_class = "power") => ({state:String(state), attributes:{friendly_name:name, device_class, unit_of_measurement:unit}});
+const flat = {floors:[{id:"f", name:"Ground"}], openings:[], stairs:[], hidden:[], cameras:[], places:{},
+  rooms:[{id:"den", name:"Den", f:0, r:[0, 0, 4, 4], kind:"living", own:1, area:"den"}, {id:"kit", name:"Kitchen", f:0, r:[4, 0, 8, 4], kind:"kitchen", own:1, area:"kit"}],
+  items:[{id:"tv", kind:"tv", f:0, r:[1, 0, 2, .3]}, {id:"wash", kind:"washer", f:0, r:[5, 0, 5.6, .6]}]};
+
+test("each piece of furniture is the device in its own room, and nothing is guessed", async () => {
+  const live = await module$("live"), stock = {things:[], lamps:[], climate:[]}, home = structuredClone(flat);
+  const hass = {areas:{}, states:{
+    "media_player.den": {state:"off", attributes:{friendly_name:"Den TV", device_class:"tv", supported_features:384}},
+    "media_player.loft": {state:"off", attributes:{friendly_name:"Loft TV", device_class:"tv"}},
+    "switch.den_heater_child_lock": {state:"on", attributes:{friendly_name:"TV child lock"}},
+    "sensor.washing_machine": reading("Washing machine power", 420, "W"),
+    "sensor.washing_machine_energy": reading("Washing machine energy", 3, "kWh", "energy"),
+    "script.tv_on": {state:"off", attributes:{friendly_name:"TV on"}}, "script.bins": {state:"off", attributes:{friendly_name:"Bins"}},
+  }, entities:{"media_player.den":{area_id:"den"}, "media_player.loft":{area_id:"loft"}, "sensor.washing_machine":{area_id:"kit"}}};
+  const links = () => live.linksOf(hass, stock, home).map((row) => [row.piece, row.id]);
+  assert.deepEqual(links(), [["tv", "media_player.den"], ["wash", "sensor.washing_machine"]]);
+  home.items[0].undevice = 1;
+  assert.deepEqual(links(), [["wash", "sensor.washing_machine"]], "told to work with nothing");
+  Object.assign(home.items[0], {device:"media_player.loft", start:"script.tv_on"}); delete home.items[0].undevice;
+  assert.deepEqual(links()[0], ["tv", "media_player.loft"], "what was picked wins");
+  home.hidden = ["sensor.washing_machine"];
+  assert.equal(links().length, 1, "what is hidden isn't used");
+  assert.equal(live.starters(hass, home.items[0])[0].id, "script.tv_on", "what is named after it comes first");
+  assert(!live.choices(hass, home.items[1]).some((row) => row.id === "sensor.washing_machine_energy"));
+
+  const tv = {id:"media_player.den", kind:"tv"}, wash = {id:"sensor.washing_machine", kind:"washer"}, on = (link, state, attributes, run) => live.working(link, state, attributes, run);
+  assert.deepEqual([on(tv, "playing"), on(tv, "off"), on(tv, "unavailable")], [true, false, false], "a television that has left the network is off");
+  assert.deepEqual([on(wash, "420", {unit_of_measurement:"W"}), on(wash, ".4", {unit_of_measurement:"kW"}), on(wash, "1", {unit_of_measurement:"W"}), on(wash, "unavailable")], [true, true, false, null]);
+  assert.equal(on(wash, "1", {unit_of_measurement:"W"}, {running:true}), true, "Sentient's own timing knows it is between cycles");
+  const can = {supported_features:384};
+  assert.deepEqual([live.tapOf(tv, "off", can, false), live.tapOf(tv, "on", can, true), live.tapOf(tv, "unavailable", can, false), live.tapOf({...tv, start:"script.tv_on"}, "unavailable", {}, false)], ["on", "off", "info", "start"]);
+  const oven = {id:"switch.oven", kind:"cooker"};
+  assert.deepEqual([live.tapOf(oven, "off", {}, false), live.tapOf(oven, "on", {}, true)], ["info", "off"], "a stray tap never sets a cooker going");
+  assert.equal(live.tapOf(wash, "420", {}, true), "info", "a reading can't be switched");
+});
+
+test("power is counted once, in the room it is in, and priced", async () => {
+  const live = await module$("live");
+  const hass = {areas:{}, states:{
+    "sensor.tv": reading("TV power", 90, "W"), "sensor.plug_a": reading("Kettle power", 2, "kW"), "sensor.plug_b": reading("Kettle instant power", 1990, "W"),
+    "sensor.grid": reading("Grid power", 5000, "W"), "sensor.lamp": reading("Lamp power", "unavailable", "W"), "sensor.server": reading("Server power", 30, "W"),
+    "sensor.sum": {...reading("Downstairs power", 2100, "W"), attributes:{...reading("Downstairs power", 0, "W").attributes, entity_id:["sensor.tv"]}},
+  }, entities:{"sensor.tv":{area_id:"den"}, "sensor.plug_a":{area_id:"kit", device_id:"p"}, "sensor.plug_b":{area_id:"kit", device_id:"p"}, "sensor.lamp":{area_id:"den"}}};
+  const read = (id) => [hass.states[id].state, hass.states[id].attributes.unit_of_measurement], use = live.powerOf(live.metersOf(hass, flat), read);
+  assert.deepEqual([...use.rooms], [["kit", 2000], ["den", 90], ["", 30]]);
+  assert.equal(use.total, 2120, "not the whole house's meter, nor a sum of others");
+  const number = (v, d) => v.toFixed(d), pounds = {price:.245, code:"GBP", symbol:"£"};
+  assert.deepEqual([2000, 40, 8000].map((w) => live.costOf(w, pounds, number)), ["49p", "1.0p", "£1.96"]);
+  assert.equal(live.costOf(2000, {price:0, code:"GBP", symbol:"£"}, number), "", "no price, no cost");
+  assert.equal(live.costOf(2000, {price:2, code:"SEK", symbol:"kr "}, number), "kr 4.00");
+  assert(live.load(5) === 0 && live.load(3000) === 1 && live.load(100) > live.load(20));
+});
+
+test("a visit is what the sensors recorded, in order, and only at an outside door or gate", async () => {
+  const live = await module$("live"), start = Date.parse("2026-12-20T10:00:00Z"), at = (s) => start + s * 1000;
+  const home = {...structuredClone(flat), rooms:[...flat.rooms, {id:"yard", name:"Yard", f:0, r:[0, 4, 8, 12], kind:"garden", out:1}], cameras:[{id:"camera.yard", name:"Yard camera", room:"yard"}],
+    openings:[{id:"g", name:"Side gate", room:"yard", side:"S", at:.5, w:1, door:1, gate:1, sensor:"binary_sensor.gate"}, {id:"in", name:"Den door", room:"den", side:"E", at:.5, w:.8, door:1, inner:1, sensor:"binary_sensor.den"}, {id:"w", name:"Window", room:"den", side:"N", at:.5, w:1, sensor:"binary_sensor.window"}]};
+  const past = {"binary_sensor.gate":[[at(-9999), "off"], [at(10), "on"], [at(20), "off"], [at(4000), "unavailable"], [at(4001), "on"]], "binary_sensor.den":[[at(-9999), "off"], [at(12), "on"]], "binary_sensor.window":[[at(-9999), "off"], [at(12), "on"]],
+    "binary_sensor.yard_person_occupancy":[[at(-9999), "off"], [at(0), "on"], [at(3), "off"], [at(5), "on"], [at(3000), "off"], [at(3100), "on"]]};
+  const visits = live.visitsOf(home, past, [{time:new Date(at(22)).toISOString(), said:"Someone is at the gate."}], at(9000));
+  assert.equal(visits.length, 1, "somebody walking by isn't a visit, and a sensor coming back isn't a gate opening");
+  assert.deepEqual(visits[0].steps.map((step) => [step.do, (step.at - start) / 1000]), [["person", 0], ["open", 10], ["shut", 20], ["said", 22]]);
+  const film = live.reel(visits[0]);
+  assert(film.end > 4 && film.end < 60, `watched in ${film.end} s`);
+  assert.deepEqual(live.visitsOf(home, null), []);
+});
+
+test("the sun is where it really is, and shines only where a window lets it", async () => {
+  const live = await module$("live"), {buildFloor} = await module$("model"), near = (got, want) => assert(Math.abs(got - want) < .4, `${got}, not ${want}`);
+  const noon = live.sunAt(Date.parse("2026-12-26T12:01:00Z"), 51.5, 0); near(noon.up, 15.1); near(noon.round, 180);
+  near(live.sunAt(Date.parse("2026-06-21T12:02:00Z"), 51.5, 0).up, 61.9);
+  assert(live.sunAt(Date.parse("2026-12-26T02:00:00Z"), -33.9, 151.2).round > 300 || live.sunAt(Date.parse("2026-12-26T02:00:00Z"), -33.9, 151.2).round < 60, "north of Sydney");
+  assert(live.sunAt(Date.parse("2026-12-26T00:00:00Z"), 51.5, 0).up < -50, "night");
+  assert.deepEqual([live.sunshine("sunny"), live.sunshine("rainy"), live.sunshine("cloudy")], [1, 0, 0]);
+  assert(live.sunshine("partlycloudy", 80) < live.sunshine("partlycloudy", 20));
+  const back = live.sunWay({up:20, round:180}, 0), front = live.sunWay({up:20, round:180}, 180);
+  assert(back[2] > .9 && front[2] < -.9, "a house facing north has the midday sun behind it");
+  // two rooms side by side, each with a window at the back; a door between them that may be shut
+  const home = {...structuredClone(flat), lamps:[], things:[], contacts:[], openings:[{id:"a", name:"Window", room:"den", side:"S", at:.5, w:2}, {id:"b", name:"Window", room:"kit", side:"N", at:.5, w:2}, {id:"c", name:"Door", room:"den", side:"E", at:.5, w:.8, door:1, inner:1}]};
+  const F = buildFloor(home, 0, {}), lit = () => ["den", "kit"].filter((id) => F.sunny(id)), sum = () => F.mesh.geometry.attributes.sun.array.reduce((a, v) => a + v, 0);
+  assert.equal(F.shine(back, Infinity), true);
+  assert.deepEqual(lit(), ["den"]); assert(sum() > 10);
+  F.shine(front, Infinity); assert.deepEqual(lit(), ["kit"]);
+  F.shine(null, Infinity); assert.deepEqual([lit(), sum()], [[], 0], "gone when the sun has set");
+  assert.equal(F.shine(live.sunWay({up:20, round:170}, 0), -1), false, "a slice at a time");
+});
+
+test("how far down a camera looks is worked out until somebody says", async () => {
+  const plans = await module$("plan"), down = (camera) => plans.lookDown({h:2.4, wide:90, far:5, ...camera});
+  assert(down({}) > 30 && down({}) < 60);
+  assert(down({far:20}) < down({}) && down({h:4}) > down({}) && down({h:20, far:1, wide:180}) <= 90);
 });
 
 test("the opt-in room evidence follows focus and is cleared when access is withdrawn", async () => withPage(
@@ -602,6 +701,114 @@ for (const size of [{width:1280, height:800}, {width:390, height:844}]) {
     await page.waitForFunction(() => !card._house.el.shadowRoot.querySelector("#tags .eye, #tags .yard svg"));
   }));
 }
+
+/* the test home with a television, a kettle on a meter, and a gate somebody came through two hours ago */
+const alive = (page, off = []) => page.evaluate(async (off) => {
+  const stamp = new Date().toISOString(), states = {...card._hass.states}, entities = {...card._hass.entities};
+  const add = (id, state, attributes, area_id) => { states[id] = {entity_id:id, state, attributes, last_changed:stamp, last_updated:stamp}; entities[id] = {entity_id:id, area_id}; };
+  add("media_player.salotto", "unavailable", {friendly_name:"Lounge TV", device_class:"tv"}, "salotto");
+  add("script.tv_on", "off", {friendly_name:"TV on"});
+  add("sensor.kettle", "2000", {friendly_name:"Kettle power", device_class:"power", unit_of_measurement:"W"}, "cucina");
+  add("binary_sensor.gate", "off", {friendly_name:"Side gate", device_class:"door"}, "salotto");
+  const m = await import("/sentient_frontend/sentient-dashboard-house-plan.js"), plan = m.firstPlan(card._hass, m.inventory(card._hass, {lights:card._profile.lights, contacts:["binary_sensor.back"]}));
+  const lounge = plan.rooms.find((room) => room.name === "Living room");
+  plan.openings = plan.openings.filter((o) => o.room !== lounge.id || o.inner);
+  plan.openings.push({id:"wide", name:"Window", room:lounge.id, side:"S", at:.5, w:1.6}, {id:"gate", name:"Side gate", room:lounge.id, side:"N", at:.5, w:1, door:1, gate:1, sensor:"binary_sensor.gate"});
+  lounge.own = 1;
+  plan.items = [...(plan.items || []), {id:"telly", kind:"tv", f:lounge.f, r:[lounge.r[0] + .2, lounge.r[1] + .2, lounge.r[0] + 1.3, lounge.r[1] + .5], start:"script.tv_on"}];
+  plan.north = 0;
+  const ago = (min) => (Date.now() - min * 60000) / 1000;
+  window.recorded = {"binary_sensor.gate":[{s:"off", lu:ago(1500)}, {s:"on", lu:ago(120)}, {s:"off", lu:ago(119)}]};
+  settings.house = {plan, tariff:{price:.25, code:"GBP", symbol:"£"}, ...Object.fromEntries(off.map((key) => [key, false]))};
+  card.hass = {...card._hass, states, entities, config:{...card._hass.config, latitude:51.5, longitude:0}};
+  for (const notify of subscribers) notify();
+}, off);
+
+test("furniture works, power is priced, the sun comes in and a visit plays back", async () => withPage({width:1280, height:800}, async ({page, open}) => {
+  await page.clock.setFixedTime(new Date("2026-06-21T12:00:00Z"));
+  await open(true);
+  await alive(page);
+  await page.waitForFunction(() => card._settings.settings.house.tariff);
+  await page.locator("[data-house]").click();
+  await page.waitForFunction(() => card._house?.showing && card._house.inspect().baked && card._house.inspect().sun.done);
+  const look = () => page.evaluate(() => card._house.inspect()), button = (selector) => page.evaluate((selector) => inHouse(selector).click(), selector);
+  let now = await look();
+  assert.deepEqual(now.works.map((work) => [work.piece, work.id, work.on]).filter((row) => row[0] === "telly"), [["telly", "media_player.salotto", false]]);
+  assert(now.sun.up > 50 && now.sun.rooms.includes("Kitchen"), JSON.stringify(now.sun));
+  await button("[data-fold]");
+  await button("[data-lens-to=power]");
+  now = await look();
+  assert.equal(now.power.total, 2000);
+  assert.match(await page.evaluate(() => inHouse("#voice").textContent), /2(\.0)? kW.*50p/);
+
+  // earlier hours come from Home Assistant's own statistics
+  const slide = (back) => page.evaluate((back) => { const strip = inHouse("#when"); strip.value = strip.max - back; if (strip.valueAsNumber > 1440 - back) strip.value = 1440 - back; strip.dispatchEvent(new Event("input", {bubbles:true})); }, back);
+  await slide(120);
+  await page.waitForFunction(() => /1(\.0)? kW on average that hour/.test(inHouse("#voice").textContent));
+  assert.deepEqual(await page.evaluate(() => [statistics.length, statistics[0].period, statistics[0].statistic_ids]), [1, "hour", ["sensor.kettle"]]);
+  await button("#now");
+
+  await button("[data-lens-to=light]");
+  await button('[data-look][aria-label="Living room"]');
+  await page.waitForFunction(() => inHouse("#open [data-press=telly]"));
+  await button("#open [data-press=telly]");
+  assert.deepEqual(await page.evaluate(() => calls.at(-1)), ["script", "turn_on", "script.tv_on"], "a television that can't be turned on is started by what was chosen");
+  assert.equal((await look()).works.find((work) => work.piece === "telly").on, true);
+
+  await button("[data-lens-to=watch]");
+  await page.waitForFunction(() => inHouse("[data-visits]"));
+  await button("[data-visits]");
+  await button("[data-replay]");
+  assert.deepEqual(await page.evaluate(() => { const {shut, live, replay} = card._house.inspect(); return [shut, live, Boolean(replay)]; }), [true, false, true]);
+}));
+
+test("each part of the house can be switched off, and then does nothing", async () => withPage({width:1280, height:800}, async ({page, open}) => {
+  await open(true);
+  await alive(page, ["working", "replay", "ground", "power", "sun"]);
+  await page.waitForFunction(() => card._settings.settings.house.tariff);
+  await page.locator("[data-house]").click();
+  await page.waitForFunction(() => card._house?.showing && card._house.inspect().baked);
+  const button = (selector) => page.evaluate((selector) => inHouse(selector).click(), selector);
+  await button("[data-fold]");
+  await button("[data-lens-to=watch]");
+  await page.waitForTimeout(500);
+  const now = await page.evaluate(() => card._house.inspect());
+  assert.deepEqual([now.works, now.power || null, now.laid, now.visits, now.sun.strong], [[], null, [], 0, 0]);
+  assert.deepEqual(await page.evaluate(() => [Boolean(inHouse("[data-lens-to=power]:not([hidden])")), Boolean(inHouse("[data-visits]")), window.statistics || []]), [false, false, []]);
+  // nor are their choices offered in the layout editor; what was chosen stays in the layout
+  await page.evaluate(() => {edit();});
+  await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
+  const editor = page.locator(".house-editor");
+  assert.equal(await editor.locator("[data-s=north]").count(), 0);
+  assert.deepEqual(await page.evaluate(() => { const {plan} = document.querySelector(".house-editor").editor.peek(); return [plan.north, plan.items.find((item) => item.id === "telly").start]; }), [0, "script.tv_on"]);
+}));
+
+test("the layout editor sets the way the house faces and what a piece works with", async () => withPage({width:1280, height:800}, async ({page, open}) => {
+  await open(true);
+  await alive(page);
+  await page.waitForFunction(() => card._settings.settings.house.tariff);
+  await page.evaluate(() => {edit();});
+  await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
+  const editor = page.locator(".house-editor"), peek = () => page.evaluate(() => document.querySelector(".house-editor").editor.peek());
+  assert.equal(await editor.locator("svg .compass").count(), 1);
+  await editor.locator("[data-s=north]").selectOption("225");
+  await editor.locator('[data-n="north:1"]').click();
+  assert.equal((await peek()).plan.north, 230);
+  await editor.locator("[data-e=undo]").click();
+  assert.equal((await peek()).plan.north, 225, "it can be undone");
+  await editor.locator("[data-mode=furniture]").click();
+  const {P, s, ox, oy} = await peek(), telly = P.items.find((item) => item.id === "telly"), board = await editor.locator("svg.board").boundingBox();
+  await page.mouse.click(board.x + ox + (telly.r[0] + telly.r[2]) / 2 * s, board.y + oy + (telly.r[1] + telly.r[3]) / 2 * s);
+  assert.match(await editor.locator("#e-panel").innerText(), /Found by itself: Lounge TV/);
+  await editor.locator("[data-s=device]").selectOption("none");
+  assert.equal((await peek()).plan.items.find((item) => item.id === "telly").undevice, 1);
+  await editor.locator("[data-s=device]").selectOption("media_player.salotto");
+  await editor.locator("[data-s=start]").selectOption("");
+  await editor.locator("[data-e=save]").click();
+  await page.waitForFunction(() => window.saved);
+  const kept = await page.evaluate(() => saved.plan), item = kept.items.find((row) => row.id === "telly");
+  assert.deepEqual([kept.north, item.device, item.undevice, item.start], [225, "media_player.salotto", undefined, undefined]);
+}));
 
 test("after a restart a quiet room isn't moving, and an open door keeps its time", async () => withPage({width:1334, height:801}, async ({page, open}) => {
   await open(false);

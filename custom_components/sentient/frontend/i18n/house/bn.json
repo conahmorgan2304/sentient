@@ -2101,5 +2101,6 @@
  "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.": "থার্মোস্ট্যাট সাড়া না দিলে Sentient জানায় যে আসল সেটিং দেখা যাচ্ছে না, আর বাড়তি গরম তবুও সময়মতো কমিয়ে দেয়।",
  "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "\"সব বন্ধ করো\" বললে Sentient-এর নিজের সুইচ আর আপনার ডিভাইসের সেটিং আগের মতোই থাকে।",
  "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "দিনের বেলা কেউ বাড়িতে থাকলে আর অ্যালার্ম বন্ধ থাকলে, সীমানার সতর্কতা পাঠানোর আগে ক্যামেরার ছবি দেখা হয়।",
- "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "টাইমলাইন এখন আরও পেছন পর্যন্ত যায়, আর মন্তব্যগুলো একে অন্যের পুনরাবৃত্তি করে না বা আগে থেকেই চালু কিছু চালাতে বলে না।"
+ "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "টাইমলাইন এখন আরও পেছন পর্যন্ত যায়, আর মন্তব্যগুলো একে অন্যের পুনরাবৃত্তি করে না বা আগে থেকেই চালু কিছু চালাতে বলে না।",
+ "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "3D বাড়ি এখন কাজ করে: টিভিতে টোকা দিন, গেটে কারও আসা আবার দেখুন, প্রতিটি ঘরের খরচ জানুন, আর রোদ আসতে দেখুন। বাড়ি কোন দিকে মুখ করে তা বাড়ির নকশা সম্পাদনায় ঠিক করুন।"
 }

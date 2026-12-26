@@ -351,6 +351,50 @@ def test_house_layout_keeps_gates_and_what_is_hidden():
             clean_plan({**plan, "hidden": wrong})
 
 
+def test_house_layout_keeps_what_each_piece_works_with_and_the_way_it_faces():
+    tv = {"id": "tv", "kind": "tv", "f": 0, "r": [0.0, 0.0, 1.0, 0.4]}
+    camera = {"room": "r0", "p": [0.5, 0.0], "aim": 180, "h": 2.4, "wide": 90, "far": 5}
+    plan = {**HOUSE_PLAN, "items": [{**tv, "device": "media_player.den", "start": "script.tv_on"}, {**tv, "id": "t2", "undevice": 1}],
+            "places": {"camera.yard": {**camera, "tilt": 35}}, "north": 185.0,
+            "hidden": ["sensor.tv_power", "media_player.den"]}
+    assert clean_plan(plan) == plan
+    kept = clean_plan({**plan, "north": 360, "items": [{**tv, "device": "media_player.den", "undevice": 1}], "places": {"camera.yard": camera}})
+    assert kept["north"] == 0 and "undevice" not in kept["items"][0] and "tilt" not in kept["places"]["camera.yard"]
+    assert "north" not in clean_plan({**plan, "north": None})
+    for wrong in ({"north": 361}, {"north": "S"}, {"north": True}, {"items": [{**tv, "device": "lock.front"}]}, {"items": [{**tv, "device": ["switch.a"]}]},
+                  {"items": [{**tv, "start": "media_player.den"}]}, {"items": [{**tv, "start": "<img>"}]}, {"places": {"camera.yard": {**camera, "tilt": 91}}}):
+        with pytest.raises(ValueError):
+            clean_plan({**plan, **wrong})
+    # an entity somebody may not read isn't named, and nothing else is looked for in its place
+    options = {CONF_DASHBOARD: True, CONF_DASHBOARD_HOUSE: True, CONF_DASHBOARD_HOUSE_PLAN: plan}
+    shown = dashboard_settings(options, lambda entity: entity not in ("media_player.den", "script.tv_on"))["settings"]["house"]["plan"]
+    assert shown["items"][0] == {**tv, "undevice": 1} and shown["hidden"] == ["sensor.tv_power"]
+
+
+@pytest.mark.parametrize("name", ["working", "replay", "ground", "power", "sun"])
+async def test_each_part_of_the_house_view_has_its_own_switch(hass: HomeAssistant, hass_ws_client, name: str) -> None:
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN, options={
+        CONF_DASHBOARD: True, CONF_DASHBOARD_HOUSE: True, CONF_DASHBOARD_HOUSE_PLAN: HOUSE_PLAN, "energy_price": 24.5, "energy_currency": "GBP"})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    client, runtime = await hass_ws_client(hass), entry.runtime_data
+
+    async def house(number: int) -> dict:
+        await client.send_json({"id": number, "type": "sentient/dashboard"})
+        return (await client.receive_json())["result"]["settings"]["house"]
+
+    before = await house(1)
+    assert before[name] is True and before["tariff"] == {"price": pytest.approx(0.245), "code": "GBP", "symbol": "£"}
+    hass.config_entries.async_update_entry(entry, options={**entry.options, f"sentient_dashboard_house_{name}": False})
+    await hass.async_block_till_done()
+    after = await house(2)
+    assert entry.runtime_data is runtime  # nothing else is restarted for it
+    assert after[name] is False and after["plan"] == HOUSE_PLAN  # the layout, with every choice in it, is kept
+    assert ("tariff" in after) is (name != "power")
+    assert [key for key in ("working", "replay", "ground", "power", "sun", "cameras") if after[key] is not before[key]] == [name]
+
+
 def test_house_hidden_list_names_only_what_someone_can_see():
     options = {CONF_DASHBOARD: True, CONF_DASHBOARD_HOUSE: True, CONF_DASHBOARD_HOUSE_PLAN: {**HOUSE_PLAN, "hidden": ["switch.mine", "switch.secret"]}}
     shown = dashboard_settings(options, lambda entity_id: entity_id != "switch.secret")["settings"]["house"]["plan"]
@@ -394,7 +438,8 @@ def test_house_view_is_sent_only_when_it_is_on():
 
     options[CONF_DASHBOARD_HOUSE] = True
     result = dashboard_settings(options, lambda _id: True, can_edit=True)
-    assert result["settings"]["house"] == {"plan": HOUSE_PLAN, "cameras": True, "outdoor": []}
+    assert result["settings"]["house"] == {
+        "plan": HOUSE_PLAN, "cameras": True, "outdoor": [], "working": True, "replay": True, "ground": True, "power": True, "sun": True}
     assert result["house_revision"] == group_revision(HOUSE_PLAN)
     assert "house_revision" not in dashboard_settings(options, lambda _id: True)
 

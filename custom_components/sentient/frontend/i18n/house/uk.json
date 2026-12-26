@@ -2101,5 +2101,6 @@
  "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.": "Якщо термостат не відповідає, Sentient каже, що не бачить справжнього налаштування, і все одно вчасно зменшує тимчасове опалення.",
  "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "«Вимкни все» не чіпає власні перемикачі Sentient і налаштування ваших пристроїв.",
  "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "Удень, коли хтось удома й сигналізацію вимкнено, знімок із камери перевіряється до надсилання сповіщення про людину на ділянці.",
- "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "Стрічка подій зберігається довше, а зауваження більше не повторюються й не пропонують увімкнути те, що вже ввімкнено."
+ "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "Стрічка подій зберігається довше, а зауваження більше не повторюються й не пропонують увімкнути те, що вже ввімкнено.",
+ "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "3D-дім тепер працює: торкніться телевізора, перегляньте візит біля хвіртки знову, дізнайтеся, скільки коштує кожна кімната, і як світить сонце. Куди він дивиться, задається в «Змінити план дому»."
 }

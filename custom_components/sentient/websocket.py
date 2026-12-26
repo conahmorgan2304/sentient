@@ -352,6 +352,11 @@ from .const import (
     CONF_DASHBOARD_TILES,
     CONF_DASHBOARD_HOUSE,
     CONF_DASHBOARD_HOUSE_CAMERAS,
+    CONF_DASHBOARD_HOUSE_GROUND,
+    CONF_DASHBOARD_HOUSE_POWER,
+    CONF_DASHBOARD_HOUSE_REPLAY,
+    CONF_DASHBOARD_HOUSE_SUN,
+    CONF_DASHBOARD_HOUSE_WORKING,
     CONF_DASHBOARD_HOUSE_PLAN,
     CONF_PAGE_ADMIN_ONLY,
     CONF_SIDEBAR,
@@ -532,7 +537,8 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
         "email_read", "calendar_clashes", "security_audit", "automation_builder", "automation_review", "voice_lists",
     ]),
     ("page", "This page", "mdi:monitor-dashboard", "The sidebar page and its Ask box.", [
-        CONF_SIDEBAR, CONF_PAGE_ADMIN_ONLY, CONF_DASHBOARD, CONF_DASHBOARD_ALARM, CONF_DASHBOARD_ROOM_TEMPERATURES, CONF_DASHBOARD_TALK, CONF_DASHBOARD_HOUSE, CONF_DASHBOARD_HOUSE_CAMERAS, CONF_SPATIAL_OCCUPANCY, CONF_SPATIAL_SENSORS, "custom_pages", CONF_SUGGESTIONS, CONF_WHATS_NEW, CONF_FRESH_PAGES, CONF_SIMPLE, CONF_CHAT_AGENT, CONF_PROMPT_MEMORIES, CONF_RELEVANT_MEMORIES,
+        CONF_SIDEBAR, CONF_PAGE_ADMIN_ONLY, CONF_DASHBOARD, CONF_DASHBOARD_ALARM, CONF_DASHBOARD_ROOM_TEMPERATURES, CONF_DASHBOARD_TALK, CONF_DASHBOARD_HOUSE, CONF_DASHBOARD_HOUSE_CAMERAS, CONF_DASHBOARD_HOUSE_WORKING, CONF_DASHBOARD_HOUSE_REPLAY, CONF_DASHBOARD_HOUSE_GROUND,
+        CONF_DASHBOARD_HOUSE_POWER, CONF_DASHBOARD_HOUSE_SUN, CONF_SPATIAL_OCCUPANCY, CONF_SPATIAL_SENSORS, "custom_pages", CONF_SUGGESTIONS, CONF_WHATS_NEW, CONF_FRESH_PAGES, CONF_SIMPLE, CONF_CHAT_AGENT, CONF_PROMPT_MEMORIES, CONF_RELEVANT_MEMORIES,
     ]),
 ]
 
@@ -1904,6 +1910,11 @@ def ws_dashboard(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
     if ((house := result.get("settings", {}).get("house")) is not None
             and entry.runtime_data.options.get(CONF_SPATIAL_OCCUPANCY) and not entry.runtime_data.speech.guest_mode):
         house["occupancy"] = True
+    if house and house["power"]:  # what electricity costs here, so the view can say what a room is costing
+        from . import energy
+
+        code, symbol = energy.currency(hass)
+        house["tariff"] = {"price": (energy._price(hass) or 0) / 100, "code": code, "symbol": symbol}
     connection.send_result(msg["id"], result)
 
 

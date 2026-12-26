@@ -2101,5 +2101,6 @@
  "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.": "온도 조절기가 응답하지 않으면 Sentient가 실제 설정을 볼 수 없다고 알려 주고, 임시 난방은 그래도 제시간에 낮춥니다.",
  "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "\"모두 꺼 줘\"라고 해도 Sentient 자체 스위치와 기기 설정은 그대로 유지됩니다.",
  "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "낮에 누군가 집에 있고 경보가 꺼져 있으면, 집 경계 알림을 보내기 전에 카메라 사진을 먼저 확인합니다.",
- "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "타임라인이 더 오래 보관되고, 같은 말을 되풀이하거나 이미 켜져 있는 것을 권하지 않습니다."
+ "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "타임라인이 더 오래 보관되고, 같은 말을 되풀이하거나 이미 켜져 있는 것을 권하지 않습니다.",
+ "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "이제 3D 집이 움직입니다. TV를 누르고, 대문 방문을 다시 보고, 방마다 드는 비용과 들어오는 햇빛을 보세요. 집이 향하는 방향은 집 평면도 편집에서 설정합니다."
 }

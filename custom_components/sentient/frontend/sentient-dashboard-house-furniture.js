@@ -163,6 +163,13 @@ export function blocksOf({kind, r:[a, b, c, d], turn = 0}) {
 export const EIGHTH = Math.SQRT1_2;
 export const swing = ([x, z], [cx, cz]) => [cx + (x - cx - z + cz) * EIGHTH, cz + (x - cx + z - cz) * EIGHTH];
 
+/* A piece as it was before it was turned: how wide and deep it is, and where a point of it stands on the floor. */
+export function standing({r:[a, b, c, d], turn = 0}) {
+  const k = (turn >> 1) % 4, w = k % 2 ? d - b : c - a, h = k % 2 ? c - a : d - b, middle = [(a + c) / 2, (b + d) / 2];
+  const at = (x, z) => { const q = k === 1 ? [h - z, x] : k === 2 ? [w - x, h - z] : k === 3 ? [z, w - x] : [x, z], spot = [a + q[0], b + q[1]]; return turn % 2 ? swing(spot, middle) : spot; };
+  return {w, d:h, at};
+}
+
 /* An eighth of a turn more. The floor a piece stands on turns with it at every quarter. */
 export function turned(item) {
   const turn = ((item.turn || 0) + 1) % 8, [a, b, c, d] = item.r;

@@ -2101,5 +2101,6 @@
  "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.": "如果恆溫器沒有回應，Sentient 會說明看不到實際設定，並仍會準時調回臨時暖氣。",
  "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "「全部關掉」不會動到 Sentient 自己的開關和裝置的設定。",
  "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "白天有人在家且警報關閉時，會先檢查攝影機畫面，再發送有人進入住家範圍的警示。",
- "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "時間軸可以回溯得更久，提醒也不再互相重複，或建議打開已經開著的東西。"
+ "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "時間軸可以回溯得更久，提醒也不再互相重複，或建議打開已經開著的東西。",
+ "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "3D 房屋現在真的能用了：點按電視、重播門口的來訪、查看每個房間的花費、看陽光照進來。朝向在「編輯房屋配置圖」中設定。"
 }

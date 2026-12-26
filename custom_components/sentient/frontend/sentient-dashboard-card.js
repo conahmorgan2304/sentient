@@ -807,6 +807,7 @@
         if (!this._house) {
           this._house = createHouse({
             hass:() => this._hass, profile:() => this._profile, plan:() => this._settings?.settings?.house?.plan, cameraViews:() => this._settings?.settings?.house?.cameras !== false,
+            wants:(what) => this._settings?.settings?.house?.[what] !== false, tariff:() => this._settings?.settings?.house?.tariff,
             occupancy:() => this._settings?.settings?.house?.occupancy === true
               && this._sensor("guest_mode")?.state !== "on" && !this._sensor("mind")?.attributes?.guest_mode,
             occupancyText:(text) => this._i18n?.t(this._hass, text) ?? text,

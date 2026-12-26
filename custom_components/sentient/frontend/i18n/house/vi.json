@@ -2101,5 +2101,6 @@
  "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.": "Nếu bộ điều nhiệt không trả lời, Sentient nói rằng không thấy được cài đặt thật và vẫn giảm sưởi tạm thời đúng giờ.",
  "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "\"Tắt hết mọi thứ\" giữ nguyên các công tắc của chính Sentient và cài đặt thiết bị của bạn.",
  "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "Ban ngày, khi có người ở nhà và báo động tắt, ảnh camera được kiểm tra trước khi gửi cảnh báo có người trong khuôn viên.",
- "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "Dòng thời gian lưu được lâu hơn, và các nhận xét không còn lặp lại nhau hay gợi ý thứ đã bật sẵn."
+ "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "Dòng thời gian lưu được lâu hơn, và các nhận xét không còn lặp lại nhau hay gợi ý thứ đã bật sẵn.",
+ "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "Ngôi nhà 3D giờ hoạt động thật: chạm vào TV, xem lại một lượt ghé cổng, xem mỗi phòng tốn bao nhiêu và nắng chiếu vào. Đặt hướng nhà trong Chỉnh sửa sơ đồ nhà."
 }
