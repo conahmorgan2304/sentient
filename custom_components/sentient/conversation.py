@@ -384,6 +384,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                 attempt.setdefault("tools_used", []).append(name)
             if (turn_meta := TURN.get(None)) is not None:
                 turn_meta["looked_up"] = True
+                if (checker := turn_meta.get("checker")) is not None:
+                    checker.told(tool_payload(content))
             if reflex is not None:
                 reflex.tool_result(name)
             if name == "sentient_house_check" and (status_flags := turn_flags.get()) is not None:
@@ -890,6 +892,10 @@ class BackedUpAgent(conversation.ConversationEntity):
                 and quiet_candidate(user_input.text, guarded=self._guarded_configuration())
             ),
         }
+        from .fact_check import CONF_FACT_CHECK, DEFAULT as FACT_CHECK, Checker
+
+        if not synthetic and self._options().get(CONF_FACT_CHECK, FACT_CHECK):
+            turn_meta["checker"] = Checker(user_input.text or "")
         turn_token = TURN.set(turn_meta)
         from . import members as profiles
 
@@ -1065,6 +1071,7 @@ class BackedUpAgent(conversation.ConversationEntity):
             finally:
                 if listener is not None:
                     log.delta_listener = listener
+            await self._check_figures(user_input, result)
             if offers:
                 self._drop_security_offers(result, security=security, extra=impossible)
             return result
@@ -1083,9 +1090,11 @@ class BackedUpAgent(conversation.ConversationEntity):
                                                or unsupported_self_explanation(text)
                                                or bool(SECURITY_OFFER.search(text))),
                          defer=lambda text: bool(explicit_completion(text) or (
-                             unchecked and not (TURN.get(None) or {}).get("looked_up"))),
+                             unchecked and not (TURN.get(None) or {}).get("looked_up"))
+                             or self._doubtful(user_input, text, log)),
                          suppress=lambda: bool((TURN.get(None) or {}).get("camera_checked"))) as watch:
             result = await self._async_process_impl(user_input)
+            await self._check_figures(user_input, result, watch.streamed_text() if watch.started else "")
             if offers:
                 self._drop_security_offers(result, log, security=security, extra=impossible)
             await watch.finish(spoken_text(result.response))
@@ -2783,6 +2792,79 @@ class BackedUpAgent(conversation.ConversationEntity):
             return
         self._replace_reply(result, plain, text)
         truth.note(self._entry.runtime_data, fixes, "voice", user_input.text)
+
+    def _doubtful(self, user_input, sentence: str, log=None) -> bool:
+        """A sentence of a reply being spoken as it's written that has to wait: a figure nothing looked up supports, or a
+        device state the house contradicts. Everything after it waits too, and is said once it's been checked."""
+        from . import truth
+        from .conversation_quality import TURN
+
+        try:
+            checker = (TURN.get(None) or {}).get("checker")
+            if checker is None:
+                return False
+            language = self._reply_language(user_input) or user_input.language
+            if not truth._english(language):
+                return False
+            if checker.doubtful(sentence) and not truth.confirmed(self.hass, sentence):
+                self._tell_checker(checker, log)
+                if checker.doubtful(sentence):
+                    return True
+            return bool(truth.check(self.hass, sentence, language)[1])
+        except Exception:  # noqa: BLE001 - checking must never stop a reply
+            _LOGGER.debug("Sentient: couldn't check a sentence", exc_info=True)
+            return False
+
+    @staticmethod
+    def _tell_checker(checker, log) -> None:
+        """Times and temperatures in the instructions or said earlier are fair ones to repeat. Read only when needed."""
+        contents = getattr(log, "content", None) or []
+        latest = next((i for i in range(len(contents) - 1, -1, -1) if getattr(contents[i], "role", "") == "user"), len(contents))
+        checker.knows(item.content for item in contents[:latest + 1]
+                      if getattr(item, "role", "") in ("system", "user", "assistant") and isinstance(item.content, str))
+
+    async def _check_figures(self, user_input, result, streamed: str = "") -> None:
+        """Compare the counts, times and temperatures in the AI's reply with what it looked up (fact_check.py), and put
+        right or own up to the ones that don't match. *streamed* has been heard already, so it's left alone."""
+        from homeassistant.components.conversation.chat_log import DATA_CHAT_LOGS, current_chat_log
+
+        from . import fact_check, truth
+        from .conversation_quality import TURN
+        from .household_facts import async_answer
+        from .security_offers import sentences
+
+        meta = TURN.get(None) or {}
+        checker, plain = meta.get("checker"), spoken_text(result.response)
+        if checker is None or not plain or meta.get("instant") or result.response.response_type == intent.IntentResponseType.ERROR:
+            return
+        language = self._reply_language(user_input) or user_input.language
+        if not truth._english(language) or not (checker.looked or streamed):
+            return
+        rt = self._entry.runtime_data
+        try:
+            self._tell_checker(checker, current_chat_log.get() or self.hass.data.get(DATA_CHAT_LOGS, {}).get(result.conversation_id))
+
+            async def ask(question):
+                return await async_answer(self.hass, rt, question, user_input.context, user_input.device_id, user_input.satellite_id)
+
+            heard = sentences(streamed)
+            text, fixes = plain, []
+            if streamed:  # the device states in what hasn't been heard yet: _truth_check leaves a started reply alone
+                known, parts = {" ".join(part.split()) for part in heard}, []
+                for part in fact_check.sentences(text):
+                    fixed, more = truth.check(self.hass, part, language) if " ".join(part.split()) not in known else (part, [])
+                    fixes += more
+                    parts.append(fixed + part[len(part.rstrip()):] if more else part)
+                text = "".join(parts).strip()
+            text, more = await fact_check.async_check(self.hass, checker, text, user_input.text or "", ask, heard)
+            fixes += more
+        except Exception:  # noqa: BLE001 - checking must never stop a reply
+            _LOGGER.debug("Sentient: couldn't check the figures in a reply", exc_info=True)
+            return
+        if not fixes or not text:
+            return
+        self._replace_reply(result, plain, text)
+        truth.note(rt, fixes, "voice", user_input.text)
 
     def _replace_reply(self, result, plain: str, text: str) -> None:
         """Say *text* instead of *plain*, and keep the chat log and the conversation record to what's said."""
