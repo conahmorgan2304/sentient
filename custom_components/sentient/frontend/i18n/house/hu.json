@@ -2090,5 +2090,16 @@
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "Azon a kamerán keresztül nem nézhetek be. Ha engedélyezni szeretnéd, tedd elérhetővé a kamerát az Assist számára a Home Assistant Hangasszisztensek beállításaiban.",
  "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Kérdezd meg hangban vagy a kérdésmezőben, mi van egy kamerahelyen, és a Sentient megnézi azon a kamerán.",
  "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "A tétlen vagy késleltetett indításra váró sütőt vagy más készüléket a Sentient már nem jelzi működőnek.",
- "In the 3D house, open windows now swing open, doors can be gates, the furniture has detail, and you choose which devices it shows.": "A 3D házban a nyitott ablakok most már nyitva látszanak, az ajtó lehet kapu is, a bútorok részletesebbek, és te választod ki, mely eszközöket mutassa."
+ "In the 3D house, open windows now swing open, doors can be gates, the furniture has detail, and you choose which devices it shows.": "A 3D házban a nyitott ablakok most már nyitva látszanak, az ajtó lehet kapu is, a bútorok részletesebbek, és te választod ki, mely eszközöket mutassa.",
+ "I can't see the real setting of {a}": "Nem látom a valódi beállítást: {a}",
+ "It was asked for {a} and has sent nothing back since, so what it shows may be old.": "{a} volt a kérés, és azóta nem érkezett válasz, így a kijelzett érték régi lehet.",
+ "It still goes back at {a}.": "Ettől még {a}-kor visszaáll.",
+ "{a} still shows {b} after being asked for {c}": "{a}: még mindig {b} látszik, pedig {c} volt a kérés",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. The purifier's already on, so an open window would help most.": "Sok por vagy füst van a levegőben itt: {a}. A finom részecskék szintje {b}. A légtisztító már megy, így egy nyitott ablak segítene a legtöbbet.",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. An open window would clear it.": "Sok por vagy füst van a levegőben itt: {a}. A finom részecskék szintje {b}. Egy nyitott ablak segítene.",
+ "Nobody was visible in the picture, so no alert was sent.": "Senki sem látszott a képen, ezért nem ment ki riasztás.",
+ "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.": "Ha a termosztát nem válaszol, a Sentient megmondja, hogy nem látja a valódi beállítást, és az ideiglenes fűtést így is időben visszaveszi.",
+ "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "A „kapcsolj ki mindent” nem nyúl a Sentient saját kapcsolóihoz és az eszközeid beállításaihoz.",
+ "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "Nappal, ha valaki otthon van és a riasztó ki van kapcsolva, a kamera képét ellenőrzi, mielőtt riasztást küld a telken látott személyről.",
+ "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "Az idővonal régebbre nyúlik vissza, a megjegyzések pedig nem ismétlik egymást, és nem javasolnak olyat, ami már be van kapcsolva."
 }

@@ -443,3 +443,69 @@ async def test_overlapping_manual_event_clip_requests_do_not_double_spend(hass):
         release.set()
         assert (await task)["what_happened"] == "A visitor arrived"
     assert rt.watches.spend.call_count == 1
+
+
+def _daytime(hass, home="home", **extra):
+    obj, rt = security(hass, **extra)
+    rt.speech.quiet_hours_now = Mock(return_value=False)
+    hass.states.async_set("person.one", home)
+    rt.away = SimpleNamespace(people=lambda: ["person.one"], everyone_away=lambda: home != "home")
+    rt.sleep = SimpleNamespace(asleep=False)
+    return obj, rt
+
+
+async def _fence(obj, look):
+    with patch("custom_components.sentient.camsecurity.camera_for", return_value="camera.garden"), patch.object(obj, "_describe", look):
+        obj._alert("binary_sensor.garden_person", "Person reported", "fence")
+        await asyncio.gather(*obj._tasks)
+        await obj.hass.async_block_till_done()
+
+
+async def test_daytime_picture_with_nobody_in_it_does_not_reach_the_phones(hass):
+    """Live, 123 times in a week: a phone alert about the shed ten seconds before the picture check found nobody."""
+    obj, rt = _daytime(hass)
+    look = AsyncMock(return_value=(False, None))
+    await _fence(obj, look)
+    (kind, text, detail), extra = rt.timeline.add.call_args.args, rt.timeline.add.call_args.kwargs
+    assert kind == "noticed" and "Person reported" in text and "alert" not in extra
+    assert detail == "Nobody was visible in the picture, so no alert was sent."
+    # it wasn't an alert, so a real person minutes later isn't kept quiet as a repeat
+    look.return_value = (True, "A man by the shed door.")
+    await _fence(obj, look)
+    assert rt.timeline.add.call_args.args[0] == "security" and rt.timeline.add.call_args.kwargs["alert"] is True
+    assert rt.timeline.add.call_args.kwargs["analysis"] == "A man by the shed door." and look.await_count == 2
+
+
+@pytest.mark.parametrize("why", ["couldn't look", "failed", "too slow", "limit"])
+async def test_unchecked_daytime_picture_still_alerts(hass, why):
+    obj, rt = _daytime(hass)
+
+    async def slow(*_):
+        await asyncio.sleep(0.2)
+        return None, None
+
+    look = AsyncMock(return_value=(None, None))
+    if why == "failed": look = AsyncMock(side_effect=[ValueError("bad answer"), (None, None)])
+    if why == "too slow": look = slow
+    if why == "limit": rt.watches.spend.return_value = False
+    with patch("custom_components.sentient.camsecurity.CHECK_FIRST", 0.01):
+        await _fence(obj, look)
+    assert rt.timeline.add.call_count == 1 and rt.timeline.add.call_args.kwargs["alert"] is True
+
+
+@pytest.mark.parametrize("why", ["night", "away", "unknown", "asleep", "armed", "alarm lost"])
+async def test_alert_goes_before_the_picture_when_it_could_matter(hass, why):
+    obj, rt = _daytime(hass, home={"away": "not_home", "unknown": "unknown"}.get(why, "home"))
+    if why == "night": rt.speech.quiet_hours_now.return_value = True
+    if why == "asleep": rt.sleep.asleep = True
+    if why == "armed": hass.states.async_set("alarm_control_panel.house", "armed_away")
+    if why == "alarm lost": hass.states.async_set("alarm_control_panel.house", "unavailable")
+    order = []
+    rt.timeline.add.side_effect = lambda *a, **k: order.append("alert") or {"time": "now"}
+
+    async def look(*_):
+        order.append("look")
+        return False, None
+
+    await _fence(obj, look)
+    assert order == ["alert", "look"] and rt.timeline.add.call_args.kwargs["alert"] is True

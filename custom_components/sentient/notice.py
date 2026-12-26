@@ -138,14 +138,19 @@ def wrong_room(message: str, changes: list[Change], areas: list[str]) -> str | N
     return None
 
 
+# An offer or a suggestion to switch something on: "shall I turn on the fan?", "it might be worth switching the fan on",
+# "running the purifier would help", "the purifier might clear it".
 _OFFER_ON = re.compile(
-    r"\b(?:shall i|should i|can i|would you like me to|do you want me to|want me to|i can|i could)\s+"
-    r"(?:(?:turn|switch|put|pop)\s+on\s+(?P<before>[^.!?,;]+)|"
-    r"(?:turn|switch|put|pop)\s+(?P<after>[^.!?,;]{1,60}?)\s+on|"
-    r"(?:start|fire up)\s+(?P<start>[^.!?,;]+))\b", re.I)
+    r"\b(?:(?:turn|switch|put|pop)(?:p?ing|t?ing)?\s+on\s+(?P<before>[^.!?,;]+)|"
+    r"(?:turn|switch|put|pop)(?:p?ing|t?ing)?\s+(?P<after>[^.!?,;]{1,60}?)\s+on|"
+    r"(?:start|run|use|fire up|starting|running|using|firing up)\s+(?P<start>(?:the|your|a|an)\s+[^.!?,;]+)|"
+    r"(?P<help>the\s+[^.!?,;]{2,40}?)\s+(?:might|could|would|may|should)\s+(?:help|clear|freshen|sort|warm|cool))\b", re.I)
+# where the device's name ends: "the purifier TO clear it", "the fan FOR a bit"
+_NAME_ENDS = re.compile(r"\b(?:to|for|while|until|till|if|and|or|so|before|when|again|now|might|could|would|may|should|"
+                        r"will|as well|too|this|tonight|at|by)\b", re.I)
 _SWITCHABLE = ("fan", "humidifier", "switch", "light", "climate")
 _ON_STATES = {"on", "heat", "cool", "heat_cool", "auto", "dry", "fan_only"}
-_FILLER = {"the", "a", "an", "and", "of", "my", "switch", "plug", "socket", "smart"}
+_FILLER = {"the", "a", "an", "and", "of", "my", "your", "in", "up", "switch", "plug", "socket", "smart"}
 
 
 def _words(text: str) -> list[str]:
@@ -177,13 +182,19 @@ def offers_what_is_already_on(hass: HomeAssistant, message: str, changes: list[C
     """An offer to switch on something that is already on. Live 11 Dec the noticer twice offered to turn on the
     kitchen air purifier while it had been running for hours: it was given the air quality, never the purifier."""
     rooms = {str(c.area).casefold() for c in changes if getattr(c, "area", None)}
+    registry = er.async_get(hass)
     for match in _OFFER_ON.finditer(message or ""):
-        text = set(_words(next(part for part in match.groups() if part is not None)))
+        devices: set[str | None] = set()
+        phrase = next(part for part in match.groups() if part is not None)
+        text = set(_words(_NAME_ENDS.split(phrase, maxsplit=1)[0]))
         found = []
         for domain in _SWITCHABLE:
             for state in hass.states.async_all(domain):
                 if state.state in _IGNORED:
                     continue
+                entry = registry.async_get(state.entity_id)
+                if entry is not None and entry.entity_category is not None:
+                    continue  # a purifier's child lock or display light isn't the purifier
                 area = _area_name(hass, state.entity_id) or ""
                 area_words = set(_words(area))
                 if area and area.casefold() not in rooms and not area_words <= text:
@@ -193,9 +204,34 @@ def offers_what_is_already_on(hass: HomeAssistant, message: str, changes: list[C
                 # An abbreviated name identifies a device only if no other
                 # device matches, including ones that are currently off.
                 if needed and target and (target <= set(needed) or (set(needed) <= target and target - set(needed) <= {"for", "you"})):
-                    found.append(state)
+                    device = entry.device_id if entry is not None else None
+                    if device is None or device not in devices:
+                        found.append(state)  # one device is one thing, however many switches it has
+                        devices.add(device)
         if len(found) == 1 and found[0].state.casefold() in _ON_STATES:
             return found[0].name
+    return None
+
+
+SAID_ELSEWHERE = timedelta(hours=2)
+_AIR_CLASSES = {"carbon_dioxide", "pm25", "pm10", "pm1", "aqi", "volatile_organic_compounds",
+                "volatile_organic_compounds_parts"}
+
+
+def subject_of(hass: HomeAssistant, change: Change) -> str | None:
+    """What a change is news of, in the words the rain warning and the air coach use for it (speech.note_subjects)."""
+    if isinstance(change, Told):
+        return None
+    domain = change.entity_id.split(".", 1)[0]
+    if domain == "weather":
+        return "rain" if change.new in _WET_WEATHER - {"fog", "exceptional"} else None
+    if domain == "binary_sensor" and change.new == "on":
+        return f"open:{change.entity_id}"
+    if domain == "sensor":
+        state = hass.states.get(change.entity_id)
+        device_class = state.attributes.get("device_class") if state is not None else None
+        if device_class in _AIR_CLASSES or "air quality" in change.name.casefold():
+            return f"air:{area_of(hass, change.entity_id)}"
     return None
 
 
@@ -414,6 +450,10 @@ class Noticer:
             record["selected_entities"] = []
             record["attributed_entities"] = []
         self.decisions.appendleft(record)
+        if changes and all((subject := subject_of(self.hass, c)) and self.speech.subject_said(subject, SAID_ELSEWHERE)
+                           for c in changes):
+            record["result"] = "skipped: another remark has already said this"
+            return record
         if reason := self._free_rules():
             record["result"] = f"skipped: {reason}"
             return record
@@ -523,6 +563,8 @@ class Noticer:
                 self._said_about = {k: t for k, t in self._said_about.items() if now - t < timedelta(hours=24)}
                 for c in selected:
                     self._said_about[(c.entity_id, str(c.new).lower())] = now
+                subjects = {s for c in selected if (s := subject_of(self.hass, c)) and s.startswith("air:")}
+                self.speech.note_subjects(*subjects)
         return record
 
     def _hold_while_down(self, changes: list[Change]) -> None:
@@ -635,7 +677,7 @@ class Noticer:
             "Only offer to do something the house can actually do by switching a device: lights, plugs, fans, "
             "the air purifier, heating, media. Never offer to open or close doors or windows, make or prepare "
             "drinks or food, or anything else that needs hands — just say what happened. Don't offer to do "
-            "something with a device that's offline, and never offer to switch on something that is already on. "
+            "something with a device that's offline, and never offer to switch on something that is already on, or suggest it. "
             "You can't switch anything from here: never say you have done something (\"I've switched on the "
             "purifier\") — if a device changed by itself or someone changed it, just say what happened. "
             f"If you speak, write one short, natural sentence in {write_in(self.hass, self.options, spoken=True)}, no IDs or entity names "

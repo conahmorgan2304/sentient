@@ -2090,5 +2090,16 @@
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "Não tenho autorização para ver por essa câmara. Para o permitir, exponha a câmara ao Assist nas definições de Assistentes de voz do Home Assistant.",
  "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Pergunte o que está numa zona da câmara, por voz ou na caixa de perguntas, e o Sentient vê por essa câmara.",
  "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "Um forno ou outro eletrodoméstico inativo, ou à espera de um início diferido, já não é indicado como em funcionamento.",
- "In the 3D house, open windows now swing open, doors can be gates, the furniture has detail, and you choose which devices it shows.": "Na casa 3D, as janelas abertas agora aparecem abertas, as portas podem ser portões, os móveis têm detalhe e escolhe que dispositivos mostra."
+ "In the 3D house, open windows now swing open, doors can be gates, the furniture has detail, and you choose which devices it shows.": "Na casa 3D, as janelas abertas agora aparecem abertas, as portas podem ser portões, os móveis têm detalhe e escolhe que dispositivos mostra.",
+ "I can't see the real setting of {a}": "Não consigo ver a definição real de {a}",
+ "It was asked for {a} and has sent nothing back since, so what it shows may be old.": "Foi pedido {a} e não houve resposta desde então, por isso o que mostra pode estar desatualizado.",
+ "It still goes back at {a}.": "Mesmo assim, volta ao que era às {a}.",
+ "{a} still shows {b} after being asked for {c}": "{a} ainda mostra {b} depois do pedido de {c}",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. The purifier's already on, so an open window would help most.": "Há muito pó ou fumo no ar em {a}: as partículas finas estão em {b}. O purificador já está ligado, por isso o que mais ajudaria é uma janela aberta.",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. An open window would clear it.": "Há muito pó ou fumo no ar em {a}: as partículas finas estão em {b}. Uma janela aberta resolveria.",
+ "Nobody was visible in the picture, so no alert was sent.": "Não se via ninguém na imagem, por isso não foi enviado nenhum alerta.",
+ "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.": "Se o termóstato não responder, o Sentient diz que não consegue ver a definição real e mesmo assim baixa o aquecimento temporário a horas.",
+ "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "«Desliga tudo» deixa os interruptores do próprio Sentient e as definições dos seus dispositivos como estavam.",
+ "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "De dia, com alguém em casa e o alarme desligado, a imagem da câmara é verificada antes de enviar um alerta de perímetro.",
+ "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "A cronologia recua mais no tempo, e os comentários já não se repetem nem sugerem algo que já está ligado."
 }

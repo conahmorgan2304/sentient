@@ -56,6 +56,7 @@ SHORT_SETTLE = timedelta(seconds=30)  # a short run (a kettle) is done when it's
 # run is finished after VACUUM_PAUSE, and only counts as not making it back if it's still off its dock after VACUUM_LOST.
 VACUUM_PAUSE = timedelta(minutes=10)
 VACUUM_LOST = timedelta(minutes=60)
+NEWS_HOURS, SHORT_NEWS_HOURS = 2, 0.25  # how long an unheard "finished" is worth passing on: a wash, a kettle
 LONG_RUN = timedelta(minutes=15)
 KEEP_RUNS = 20
 STUCK_FACTOR = 1.5
@@ -96,6 +97,7 @@ class Appliances:
         self.runs: dict[str, list[float]] = {}  # entity -> minutes of finished runs
         self.running: dict[str, str] = {}  # entity -> iso start
         self._low: dict[str, datetime] = {}  # power sensor -> since when it's been low mid-run
+        self._stale_after: dict[str, float] = {}  # "The kettle's finished." -> hours it stays news
         self._warned: set[str] = set()  # stuck already said for this run
         self.last: dict[str, dict[str, Any]] = {}  # entity -> last finished run
         self.errors: dict[str, list[str]] = {}  # entity -> when it got stuck or didn't make it back to its dock
@@ -363,7 +365,12 @@ class Appliances:
         if rt is not None:
             rt.timeline.add("appliance", f"{name} finished",
                             f"ran {_mins(ran)}" + (f" (usually {_mins(usual)})" if usual else ""))
+        # 26 Dec, live: a boiled kettle was announced most of an hour late
+        self._stale_after[f"{name}'s finished."] = NEWS_HOURS if ran > LONG_RUN else SHORT_NEWS_HOURS
         self.hass.async_create_task(self._async_say(f"{name}'s finished.", "finished", entity_id), eager_start=False)
+
+    def news_hours(self, text: str) -> float:
+        return self._stale_after.get(text, NEWS_HOURS)
 
     async def _async_say(self, text: str, what: str, entity_id: str) -> None:
         rt = self._rt()
@@ -374,7 +381,7 @@ class Appliances:
         try:
             said = await rt.speech.async_say(text, "normal", None, source=f"appliance:{what}")
             if not said.spoken and said.reason not in ("duplicate", "guest_mode") and hasattr(rt, "followyou"):
-                rt.followyou.keep(text, source="appliance", hours=2)
+                rt.followyou.keep(text, source="appliance", hours=self.news_hours(text))
         except Exception as err:  # noqa: BLE001
             _LOGGER.debug("Appliance remark not said: %s", err)
 

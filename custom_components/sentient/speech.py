@@ -284,6 +284,9 @@ class SpeechRouter:
         self._privacy_generation = 0
         self._settings_bumps: set[int] = set()  # generations moved on only because settings were saved
         self._said: deque[tuple[datetime, str]] = deque(maxlen=20)
+        # What a remark was about ("rain", "air:<room>", "open:<window>") -> when it was said. One record for every part
+        # that speaks up by itself, so the rain warning, the air coach and the noticer don't each tell the same news.
+        self._subjects: dict[str, datetime] = {}
         self.reading_fallbacks: deque[tuple[datetime, str, str]] = deque(maxlen=50)  # the reading voice failing
         self._questions: dict[str, dict[str, Any]] = {}  # satellite -> the house's open question and what to do with the answer
         # satellite -> every question the house has just asked there (with or without an answer handler), so a plain
@@ -584,6 +587,15 @@ class SpeechRouter:
 
     def recent_said(self, limit: int = 5) -> list[str]:
         return [text for _, text in list(self._said)[:limit]]
+
+    def note_subjects(self, *subjects: str) -> None:
+        now = dt_util.utcnow()
+        self._subjects = {k: t for k, t in self._subjects.items() if now - t < timedelta(hours=12)}
+        self._subjects.update(dict.fromkeys(subjects, now))
+
+    def subject_said(self, subject: str, within: timedelta) -> bool:
+        said = self._subjects.get(subject)
+        return said is not None and dt_util.utcnow() - said < within
 
     def said_within(self, hours: float) -> list[str]:
         """What was said out loud in the last *hours* (newest first; the last 20 remarks at most)."""

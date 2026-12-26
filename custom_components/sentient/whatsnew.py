@@ -15,6 +15,12 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.1.1": [
+        "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.",
+        "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.",
+        "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.",
+        "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.",
+    ],
     "2.1.0": [
         "In the 3D house, open windows now swing open, doors can be gates, the furniture has detail, and you choose which devices it shows.",
     ],

@@ -2090,5 +2090,16 @@
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "Tôi không được phép xem qua camera đó. Để cho phép, hãy mở camera cho Assist trong phần cài đặt Trợ lý giọng nói của Home Assistant.",
  "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Hỏi có gì tại một vùng camera, bằng giọng nói hoặc trong ô hỏi, và Sentient sẽ xem qua camera đó.",
  "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "Lò nướng hoặc thiết bị khác đang nghỉ hoặc chờ hẹn giờ bắt đầu không còn bị báo là đang chạy.",
- "In the 3D house, open windows now swing open, doors can be gates, the furniture has detail, and you choose which devices it shows.": "Trong ngôi nhà 3D, cửa sổ đang mở giờ hiện ra là mở, cửa có thể là cổng, đồ nội thất chi tiết hơn, và bạn chọn thiết bị nào được hiển thị."
+ "In the 3D house, open windows now swing open, doors can be gates, the furniture has detail, and you choose which devices it shows.": "Trong ngôi nhà 3D, cửa sổ đang mở giờ hiện ra là mở, cửa có thể là cổng, đồ nội thất chi tiết hơn, và bạn chọn thiết bị nào được hiển thị.",
+ "I can't see the real setting of {a}": "Tôi không thấy được cài đặt thật của {a}",
+ "It was asked for {a} and has sent nothing back since, so what it shows may be old.": "Đã yêu cầu {a} nhưng từ đó không có phản hồi, nên giá trị đang hiển thị có thể đã cũ.",
+ "It still goes back at {a}.": "Vẫn sẽ trở lại như cũ lúc {a}.",
+ "{a} still shows {b} after being asked for {c}": "{a} vẫn hiển thị {b} sau khi được yêu cầu {c}",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. The purifier's already on, so an open window would help most.": "Không khí ở {a} có nhiều bụi hoặc khói: hạt bụi mịn ở mức {b}. Máy lọc không khí đã bật rồi, nên mở cửa sổ sẽ giúp nhiều nhất.",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. An open window would clear it.": "Không khí ở {a} có nhiều bụi hoặc khói: hạt bụi mịn ở mức {b}. Mở cửa sổ sẽ giúp không khí sạch hơn.",
+ "Nobody was visible in the picture, so no alert was sent.": "Không thấy ai trong ảnh nên không gửi cảnh báo.",
+ "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.": "Nếu bộ điều nhiệt không trả lời, Sentient nói rằng không thấy được cài đặt thật và vẫn giảm sưởi tạm thời đúng giờ.",
+ "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "\"Tắt hết mọi thứ\" giữ nguyên các công tắc của chính Sentient và cài đặt thiết bị của bạn.",
+ "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "Ban ngày, khi có người ở nhà và báo động tắt, ảnh camera được kiểm tra trước khi gửi cảnh báo có người trong khuôn viên.",
+ "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "Dòng thời gian lưu được lâu hơn, và các nhận xét không còn lặp lại nhau hay gợi ý thứ đã bật sẵn."
 }

@@ -2090,5 +2090,16 @@
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "Jag får inte titta genom den kameran. Tillåt det genom att exponera kameran för Assist i Home Assistants inställningar för röstassistenter.",
  "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Fråga vad som finns vid en kameraplats, med rösten eller i frågerutan, så tittar Sentient genom kameran.",
  "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "En ugn eller annan apparat som är inaktiv eller väntar på fördröjd start rapporteras inte längre som igång.",
- "In the 3D house, open windows now swing open, doors can be gates, the furniture has detail, and you choose which devices it shows.": "I 3D-huset står öppna fönster nu öppna, dörrar kan vara grindar, möblerna har detaljer och du väljer vilka enheter det visar."
+ "In the 3D house, open windows now swing open, doors can be gates, the furniture has detail, and you choose which devices it shows.": "I 3D-huset står öppna fönster nu öppna, dörrar kan vara grindar, möblerna har detaljer och du väljer vilka enheter det visar.",
+ "I can't see the real setting of {a}": "Jag kan inte se den riktiga inställningen för {a}",
+ "It was asked for {a} and has sent nothing back since, so what it shows may be old.": "Den ombads om {a} och har inte svarat sedan dess, så det som visas kan vara gammalt.",
+ "It still goes back at {a}.": "Den går ändå tillbaka kl. {a}.",
+ "{a} still shows {b} after being asked for {c}": "{a} visar fortfarande {b} efter att ha ombetts om {c}",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. The purifier's already on, so an open window would help most.": "Det är mycket damm eller rök i luften i {a}: fina partiklar ligger på {b}. Luftrenaren är redan på, så ett öppet fönster skulle hjälpa mest.",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. An open window would clear it.": "Det är mycket damm eller rök i luften i {a}: fina partiklar ligger på {b}. Ett öppet fönster skulle hjälpa.",
+ "Nobody was visible in the picture, so no alert was sent.": "Ingen syntes på bilden, så ingen varning skickades.",
+ "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.": "Om termostaten inte svarar säger Sentient att den riktiga inställningen inte går att se, och sänker ändå tillfällig värme i tid.",
+ "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "\"Stäng av allt\" lämnar Sentients egna strömbrytare och dina enheters inställningar som de var.",
+ "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "På dagen, när någon är hemma och larmet är av, kontrolleras kamerabilden innan en varning om någon på tomten skickas.",
+ "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "Tidslinjen går längre tillbaka, och kommentarer upprepar inte längre varandra eller föreslår något som redan är på."
 }

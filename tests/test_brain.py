@@ -5,7 +5,8 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry, async_fire_time_changed, async_mock_service)
 
 from custom_components.sentient.beliefs import confidence, find_by_itself, held_on, status
 from custom_components.sentient.const import DOMAIN
@@ -264,6 +265,12 @@ async def test_unexplained_changes_switched_off_are_recorded_not_said(hass: Home
 
 
 # ----- reactions -------------------------------------------------------------------------------
+async def _settle(hass: HomeAssistant) -> None:
+    """A few seconds on: whatever was going to be switched with it has been."""
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=7))
+    await hass.async_block_till_done()
+
+
 async def test_sentients_change_put_straight_back_counts_against_it(hass: HomeAssistant):
     entry = await _setup(hass)
     rt = entry.runtime_data
@@ -273,8 +280,41 @@ async def test_sentients_change_put_straight_back_counts_against_it(hass: HomeAs
     await hass.async_block_till_done()
     hass.states.async_set("light.hall", "off", context=Context())
     await hass.async_block_till_done()
+    await _settle(hass)
     assert len(rt.brain.outcomes["bad"]) == 1
     assert rt.feedback.score("light.hall", "offers") > 0.49
+
+
+async def _on_then_off(hass: HomeAssistant, rt, lights: dict) -> None:
+    for state, context in (("off", None), ("on", rt.own.context("motion lights")), ("off", Context())):
+        for entity_id, attributes in lights.items():
+            hass.states.async_set(entity_id, state, attributes, context=context)
+        await hass.async_block_till_done()
+    await _settle(hass)
+
+
+async def test_a_light_group_put_back_is_one_reaction(hass: HomeAssistant):
+    """24 Dec, live: counted for the group and again for every light in it."""
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    await _on_then_off(hass, rt, {"light.one": {}, "light.two": {}, "light.hall": {"entity_id": ["light.one", "light.two"]}})
+    assert len(rt.brain.outcomes["bad"]) == 1
+    assert [i["entity_id"] for i in rt.timeline.items if "put back straight" in i["text"]] == ["light.hall"]
+
+
+async def test_switching_off_round_the_house_is_not_a_complaint(hass: HomeAssistant):
+    """24 Dec, live: lights out at bedtime was learnt as disliking each light."""
+    from homeassistant.helpers import area_registry as ar, entity_registry as er
+
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    names = []
+    for room in ("Hall", "Landing", "Kitchen"):
+        light = er.async_get(hass).async_get_or_create("light", "test", room, suggested_object_id=room.lower())
+        er.async_get(hass).async_update_entity(light.entity_id, area_id=ar.async_get(hass).async_get_or_create(room).id)
+        names.append(light.entity_id)
+    await _on_then_off(hass, rt, dict.fromkeys(names, {}))
+    assert rt.brain.outcomes["bad"] == [] and rt.feedback.score(names[0], "offers") == 0
 
 
 async def test_a_screen_that_puts_itself_back_again_and_again_is_noted_once(hass: HomeAssistant):
@@ -288,6 +328,7 @@ async def test_a_screen_that_puts_itself_back_again_and_again_is_noted_once(hass
         await hass.async_block_till_done()
         hass.states.async_set("light.hall_screen", "off", context=Context())
         await hass.async_block_till_done()
+    await _settle(hass)
     assert len(rt.brain.outcomes["bad"]) == 1
     assert len([i for i in rt.timeline.items if "put back straight" in i["text"]]) == 1
 
@@ -312,6 +353,7 @@ async def test_a_tablet_coming_back_online_is_not_put_straight_back(hass: HomeAs
     await hass.async_block_till_done()
     hass.states.async_set("light.hall_screen", "on", context=Context(parent_id="script-run"))
     await hass.async_block_till_done()
+    await _settle(hass)
     assert rt.brain.outcomes["bad"] == []
     assert not [i for i in rt.timeline.items if "put back straight" in i["text"]]
 
@@ -1146,6 +1188,7 @@ async def test_a_script_finishing_is_not_a_reaction(hass: HomeAssistant):
     await hass.async_block_till_done()
     hass.states.async_set("script.camera_alert", "off", context=Context())
     await hass.async_block_till_done()
+    await _settle(hass)
     assert rt.brain.outcomes["bad"] == []
 
 

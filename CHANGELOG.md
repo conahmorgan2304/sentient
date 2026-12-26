@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.1.1
+
+- **Heating that doesn't answer.** After a thermostat is asked for a temperature, Sentient checks that it reported back. If nothing has come back it asks Home Assistant for a fresh reading, then says it can't see the real setting rather than that the request failed. If the thermostat did answer with another number, it says which. Either way a boost still goes back at its time; before, an unconfirmed boost lost its return.
+- **"Turn everything off"** no longer reaches Sentient's own switches, or the settings switches of other devices. Naming one still works.
+- **Purifier.** Sentient no longer suggests a purifier that's already running, and offers one only where there is one.
+- **Repeats.** Rain with a window open, and poor air in a room, are mentioned once, whichever part of Sentient gets there first.
+- **Boundary alerts by day.** With someone home and awake and the alarm off, and with descriptions of who's there switched on, the camera's picture is checked before the alert goes out, for up to 25 seconds. If nobody is visible the sighting is kept in the timeline without an alert. At night, with nobody home, with the alarm on, or if the picture can't be checked, the alert goes out at once as before.
+- **Late news.** "Finished" for a quick appliance, such as a kettle, is dropped after 15 minutes if nobody could be told, instead of two hours.
+- **House health** no longer reports a media player that is only switched off as a lost device.
+- **Timeline.** It keeps up to 2,000 entries instead of 400, with everyday light changes limited to 400 of them, and the page shows the last three days in full.
+- One visit is no longer logged several times when a person sensor flickers. Turning off a group, or going round the house at bedtime, no longer counts as a complaint about each light.
+
 ## 2.1.0
 
 The 3D house:

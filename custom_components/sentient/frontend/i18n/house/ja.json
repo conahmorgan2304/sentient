@@ -2090,5 +2090,16 @@
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "そのカメラを見ることは許可されていません。許可するには、Home Assistantの音声アシスタント設定でカメラをAssistに公開してください。",
  "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "カメラスポットに何があるかを音声または質問欄で尋ねると、Sentientがそのカメラで確認します。",
  "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "停止中や予約開始待ちのオーブンなどの家電を、運転中と報告しなくなりました。",
- "In the 3D house, open windows now swing open, doors can be gates, the furniture has detail, and you choose which devices it shows.": "3Dの家で、開いた窓が開いて見えるようになりました。ドアを門にでき、家具は細かくなり、表示する機器を選べます。"
+ "In the 3D house, open windows now swing open, doors can be gates, the furniture has detail, and you choose which devices it shows.": "3Dの家で、開いた窓が開いて見えるようになりました。ドアを門にでき、家具は細かくなり、表示する機器を選べます。",
+ "I can't see the real setting of {a}": "{a}の実際の設定が確認できません",
+ "It was asked for {a} and has sent nothing back since, so what it shows may be old.": "{a}に設定するよう送りましたが、その後応答がないため、表示は古い可能性があります。",
+ "It still goes back at {a}.": "それでも{a}に元に戻ります。",
+ "{a} still shows {b} after being asked for {c}": "{a}は{c}に設定するよう送った後も{b}のままです",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. The purifier's already on, so an open window would help most.": "{a}の空気にほこりや煙が多くなっています。微粒子は{b}です。空気清浄機はすでに動いているので、窓を開けるのがいちばん効果的です。",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. An open window would clear it.": "{a}の空気にほこりや煙が多くなっています。微粒子は{b}です。窓を開けるときれいになります。",
+ "Nobody was visible in the picture, so no alert was sent.": "画像に誰も写っていなかったため、通知は送りませんでした。",
+ "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.": "サーモスタットが応答しないとき、Sentientは実際の設定が確認できないと伝え、一時的な暖房は予定どおり元に戻します。",
+ "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "「全部消して」と言っても、Sentient自身のスイッチや機器の設定はそのまま残ります。",
+ "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "日中、誰かが家にいて警報がオフのときは、敷地内の通知を送る前にカメラの画像を確認します。",
+ "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "タイムラインをより前までさかのぼれるようになり、同じ内容の繰り返しや、すでにオンのものの提案がなくなりました。"
 }

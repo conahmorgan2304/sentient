@@ -5,6 +5,10 @@ house. When a voice's on/off action reaches more than a few things, and the requ
 them, everything it switched outside that thing's room is put straight back the way it was —
 unless the request asked for all of them ("all", "every", "the whole house", "upstairs"…) or named
 those rooms. It's noted on the timeline. Plain rules, no AI.
+
+"Turn everything off" means lights and appliances, not how things are set up. Sentient's own switches (guest mode,
+speakers, chime) and devices' settings (a tablet's motion detection, a speaker's child mode) that went with it are put
+back too, unless they were named.
 """
 
 from __future__ import annotations
@@ -16,9 +20,10 @@ from typing import Any
 
 from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import Context, Event, HomeAssistant, callback
-from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers import area_registry as ar, entity_registry as er
 from homeassistant.util import dt as dt_util
 
+from .const import DOMAIN
 from .presence import area_of
 
 _LOGGER = logging.getLogger(__name__)
@@ -69,22 +74,31 @@ class Guard:
             cutoff = dt_util.utcnow() - RECENT
             self._before = {k: v for k, v in self._before.items() if v[1] > cutoff}
 
+    def _is_setting(self, entity_id: str) -> bool:
+        """How something is set up, rather than a thing in the house: Sentient's own switches and devices' settings."""
+        entry = er.async_get(self.hass).async_get(entity_id)
+        return entry is not None and (entry.platform == DOMAIN or entry.entity_category is not None)
+
     def mistakes(self, said: str, targets: list[dict[str, Any]]) -> list[str]:
         """Which of these targets the request didn't ask for."""
         entities = [t["id"] for t in targets if isinstance(t, dict) and t.get("type") == "entity"
                     and str(t.get("id", "")).split(".")[0] in DOMAINS]
-        if len(entities) < MIN_TARGETS or BROAD.search(said or ""):
-            return []
         words = _words(said)
         names = {e: (st.name if (st := self.hass.states.get(e)) else e) for e in entities}
         asked = [e for e in entities if _named(names[e], words)]
-        if not asked:
-            return []  # can't tell what was meant: leave it alone
+        # 24 Dec, live: "turn everything off" also switched the house's speaker mode and the tablets' settings.
+        # One switched on its own was meant, whatever it was called.
+        settings = [e for e in entities if e not in asked and self._is_setting(e)] if len(entities) > 1 else []
+        if len(entities) < MIN_TARGETS or BROAD.search(said or "") or not asked:
+            return settings  # everything was meant, or it can't be told what was: the rest is left alone
         areas = {area_of(self.hass, e) for e in asked}
         reg = ar.async_get(self.hass)
         out = []
         for e in entities:
             if e in asked:
+                continue
+            if e in settings:
+                out.append(e)
                 continue
             area = area_of(self.hass, e)
             if area in areas:

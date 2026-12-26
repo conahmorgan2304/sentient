@@ -10,7 +10,9 @@ you ask for a description:
 * away: a person reported inside the boundary while everyone is out, at any hour.
 
 Those three are alerts: on the timeline, to phones, and — in quiet hours, if night watch says
-alerts out loud — on the night-watch speakers. Optionally one AI look describes who it is.
+alerts out loud — on the night-watch speakers. Optionally one AI look describes who it is. By day, with someone home
+and up and the alarm off, that look comes first for a person reported inside the boundary: if nobody is in the
+picture it is noted on the timeline without an alert, and if the picture can't be checked the alert goes as usual.
 """
 
 from __future__ import annotations
@@ -50,6 +52,7 @@ ENTRY_WINDOW = timedelta(minutes=5)  # …and no way in used in this long, for "
 AWAY_SETTLE = timedelta(minutes=5)  # everyone has been out this long: not someone just leaving
 LOITER = timedelta(minutes=4)
 REPEAT = timedelta(minutes=10)
+CHECK_FIRST = 25  # seconds the picture check may hold a daytime alert back; no answer by then and the alert goes
 FRIGATE_ZONES = "sentient_frigate_camera_zones"
 
 
@@ -339,14 +342,26 @@ class CameraSecurity:
         try:
             if not self._valid(stamp, sensor):
                 return
-            local = dt_util.as_local(dt_util.utcnow())
+            local = dt_util.as_local(when or dt_util.utcnow())
             camera = camera_for(self.hass, sensor)
+            looked = None
+            if camera and self._calm(rt, reason) and rt.watches.spend("security"):
+                looked = await self._look_first(rt, camera, stamp, sensor, when)
+                if not self._valid(stamp, sensor):
+                    return
+                if looked is not None and looked[0] is False and self._calm(rt, reason):
+                    # Not an alert, and not counted as one: the next person reported there is looked at again.
+                    rt.timeline.add("noticed", f"{text} ({local:%H:%M}).",
+                                    "Nobody was visible in the picture, so no alert was sent.",
+                                    incident_id=incident_id, evidence="inferred", camera=camera)
+                    return
             weighed = self._weigh(rt, sensor, camera, reason, when or dt_util.utcnow())
             detail = "camera security" + (f" \u00b7 {weighed['verdict']} ({weighed['explanation']})" if weighed else "")
             item = rt.timeline.add("security", f"{text} ({local:%H:%M}).", detail,
                                    alert=True, incident_id=incident_id, evidence="inferred", camera=camera,
                                    reasoning=weighed, decision=(weighed or {}).get("decision"),
-                                   why=f"{weighed['verdict']} ({weighed['explanation']})" if weighed else None)
+                                   why=f"{weighed['verdict']} ({weighed['explanation']})" if weighed else None,
+                                   analysis=looked[1] if looked else None)
             accepted = True
             speech = None
             quiet = (incidents.quiet_heads_up(incident_id, reason) if incidents is not None and incident_id is not None
@@ -358,7 +373,7 @@ class CameraSecurity:
                 speakers = [s for s in self.options.get(CONF_NIGHT_WATCH_SPEAKERS) or [] if self.hass.states.get(s)] or None
                 speech = rt.speech.async_say(f"Heads up: {text[0].lower()}{text[1:]}.",
                                             "urgent", speakers, source="camera security")
-            review = self._enrich_alert(rt, item, sensor, camera, text, reason, incident_id, stamp, when)
+            review = self._enrich_alert(rt, item, sensor, camera, text, reason, incident_id, stamp, when, looked)
             if speech is not None:
                 await asyncio.gather(speech, review)
             else:
@@ -372,6 +387,38 @@ class CameraSecurity:
                     self._pending_alert_keys.pop(key, None)
                 if accepted and self._valid(stamp, sensor):
                     self._last_alert[key] = dt_util.utcnow()
+
+    def _calm(self, rt, reason: str) -> bool:
+        """May the picture be checked before anyone is alerted? Only for someone reported inside the boundary by day, with
+        somebody known to be home and up and the alarm off. At night, with everyone out, loitering or the alarm set,
+        the alert goes at once, as it does whenever any of this can't be told."""
+        from .security_reasoning import ARMED
+
+        if reason != "fence" or not self.options.get(CONF_CAMSEC_DESCRIBE) or rt.speech.quiet_hours_now():
+            return False
+        if getattr(getattr(rt, "sleep", None), "asleep", False):
+            return False
+        away = getattr(rt, "away", None)
+        people = away.people() if away is not None else []
+        if not any((st := self.hass.states.get(p)) is not None and st.state == "home" for p in people):
+            return False
+        return not any(st.state in ARMED or st.state in ("unknown", "unavailable")
+                       for st in self.hass.states.async_all("alarm_control_panel"))
+
+    async def _look_first(self, rt, camera: str, stamp: tuple, sensor: str,
+                          when: datetime | None) -> tuple[bool | None, str | None, dict | None] | None:
+        """(is anyone in the picture, what they look like, the recorded event it came from), or None when it couldn't be checked in time."""
+        from .security_events import CONF_EVENT_EVIDENCE
+
+        try:
+            async with asyncio.timeout(CHECK_FIRST):
+                events = getattr(rt, "security_events", None)
+                event = await events.async_match(camera, when or dt_util.utcnow()) \
+                    if events is not None and events.on(CONF_EVENT_EVIDENCE) else None
+                return *(await self._describe(camera, lambda: self._valid(stamp, sensor), event)), event
+        except Exception as err:  # noqa: BLE001 - an unchecked picture never holds an alert back
+            _LOGGER.debug("The picture couldn't be checked first: %s", err)
+            return None
 
     def _weigh(self, rt, sensor: str, camera: str | None, reason: str, when: datetime) -> dict[str, Any] | None:
         """The rest of the house's evidence for this alert (setting "security_reasoning"); None when off."""
@@ -401,7 +448,8 @@ class CameraSecurity:
         return weigh(reason=reason, alarm_state=alarm, entries_opened=entries, indoor_activity=indoor,
                      everyone_away=everyone_away, repeats=len(recent), frigate_labels=labels)
 
-    async def _enrich_alert(self, rt, item, sensor, camera, text, reason, incident_id, stamp, when):
+    async def _enrich_alert(self, rt, item, sensor, camera, text, reason, incident_id, stamp, when,
+                            looked: tuple[bool | None, str | None, dict | None] | None = None):
         from .security_events import CONF_EVENT_EVIDENCE
 
         if not camera or not self._valid(stamp, sensor):
@@ -420,6 +468,11 @@ class CameraSecurity:
                 clips.async_after_alert(camera, text, clips._stamp(), event["id"]) if event
                 else clips.async_after_alert(camera, text, clips._stamp()), "sentient_clip"
             )
+        if looked is not None:  # looked at before the alert went: what was seen is already on it
+            seen, detail, recorded = looked
+            if event is not None and detail and seen is True and recorded and recorded.get("_snapshot_used"):
+                events.analysis(event["id"], camera, {"summary": detail})
+            return
         if self.options.get(CONF_CAMSEC_DESCRIBE) and rt.watches.spend("security"):
             if event is not None:
                 seen, detail = await self._describe(camera, lambda: self._valid(stamp, sensor), event)

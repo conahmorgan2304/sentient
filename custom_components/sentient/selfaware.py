@@ -142,7 +142,7 @@ class SelfAware:
         rt = self._rt()
         if rt is None:
             return {"findings": [], "numbers": {}}
-        items = rt.timeline.since(hours=days * 24, limit=2000)
+        items = rt.timeline.since(hours=days * 24, limit=2400)
         said = [i for i in items if i["kind"] == "said"]
         held = [i for i in items if i["kind"] == "held"]
         findings: list[dict[str, Any]] = []

@@ -3,6 +3,7 @@ and the dashboard's room air following the switch."""
 
 from datetime import timedelta
 
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar, entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed, async_mock_service
@@ -121,7 +122,7 @@ async def test_dust_and_its_own_limit(hass: HomeAssistant, freezer) -> None:
     _co2(hass, dust, 80, "pm25")
     await _later(hass, freezer, 11)
     assert [c.data["message"] for c in said] == [
-        "There's a lot of dust or smoke in the kitchen: fine particles are at 80. An open window or the purifier would clear it."]
+        "There's a lot of dust or smoke in the kitchen: fine particles are at 80. An open window would clear it."]
 
 
 async def test_off_reads_nothing_and_hides_the_dashboard_air(hass: HomeAssistant, freezer) -> None:
@@ -147,3 +148,36 @@ async def test_off_reads_nothing_and_hides_the_dashboard_air(hass: HomeAssistant
     assert shown["air"] == {"co2": 1500, "pm25": 35} and shown["air_sensors"] == [co2]
     await _later(hass, freezer, 11)
     assert [c.data["message"] for c in said] == [STUFFY.format(2000)]
+
+
+async def test_dust_remark_knows_about_the_purifier(hass: HomeAssistant, freezer) -> None:
+    """25 Dec, live: "the purifier would clear it", with the purifier already running in that room."""
+    from custom_components.sentient.air import Reading
+
+    kitchen = ar.async_get(hass).async_get_or_create("Kitchen")
+    entry = await _setup(hass, air_coach=True)
+    air = entry.runtime_data.air
+    reading = Reading("sensor.dust", "pm25", kitchen.id, 60)
+    assert air.sentence(reading).endswith("An open window would clear it.")  # none there: not suggested
+    fan = _sensor(hass, "kitchen_purifier", kitchen.id, "fan")
+    lock = _sensor(hass, "kitchen_purifier_child_lock", kitchen.id, "switch")
+    er.async_get(hass).async_update_entity(lock, entity_category=EntityCategory.CONFIG)
+    hass.states.async_set(lock, "on")
+    hass.states.async_set(fan, "off", {"friendly_name": "Air purifier"})
+    assert air.sentence(reading).endswith("An open window or the purifier would clear it.")
+    hass.states.async_set(fan, "on", {"friendly_name": "Air purifier"})
+    assert air.sentence(reading).endswith("The purifier's already on, so an open window would help most.")
+
+
+async def test_air_already_mentioned_by_a_remark_is_left(hass: HomeAssistant, freezer) -> None:
+    living = ar.async_get(hass).async_get_or_create("Living Room")
+    co2 = _sensor(hass, "living_co2", living.id)
+    _co2(hass, co2, 600)
+    entry = await _setup(hass, air_coach=True)
+    rt = entry.runtime_data
+    rt.tracker.occupied_areas = lambda *a, **k: [living.id]
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    rt.speech.note_subjects(f"air:{living.id}")
+    _co2(hass, co2, 1400)
+    await _later(hass, freezer, 11)
+    assert not said and (await _check(hass))["sensors"][0]["why_not"] == "another remark has already mentioned the air there"

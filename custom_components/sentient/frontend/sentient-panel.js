@@ -3842,7 +3842,7 @@
           if (this._view === "timeline") this._drawTimeline();
         }, "sentient_timeline");
       }
-      try { this._tlItems = (await this._hass.callWS({ type: "sentient/timeline", hours: 72, limit: 400 })).items; }
+      try { this._tlItems = (await this._hass.callWS({ type: "sentient/timeline", hours: 72, limit: 1000 })).items; }
       catch (e) { this._tlItems = []; }
       this._drawTimeline();
     }

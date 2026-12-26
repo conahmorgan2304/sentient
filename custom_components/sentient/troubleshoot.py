@@ -40,7 +40,7 @@ def report(hass, rt, what, hours):
         evidence.append(dict(id=f'e{len(evidence) + 1}', source=source, time=time,
                              status=status, text=str(text)[:600], **extra))
 
-    for item in rt.timeline.since(hours, None, 400):
+    for item in rt.timeline.since(hours, None, 2400):
         if len(evidence) >= 20:
             break
         text = str(item.get('text', '')) + ' ' + str(item.get('detail', ''))

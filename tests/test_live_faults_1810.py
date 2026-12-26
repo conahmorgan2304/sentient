@@ -20,7 +20,8 @@ from tests.test_heating_ownership import BASE, EID, heating, owned  # noqa: F401
 def _rain(hass, entry_id="one"):
     say = AsyncMock(return_value=SimpleNamespace(spoken=True))
     obj = Rain(hass, {"rain_warnings": True, "briefing_weather": "weather.home"},
-               lambda: SimpleNamespace(speech=SimpleNamespace(async_say=say)), entry_id)
+               lambda: SimpleNamespace(speech=SimpleNamespace(async_say=say, subject_said=lambda *a: False,
+                                                              note_subjects=lambda *a: None)), entry_id)
     obj.async_rain_due = AsyncMock(return_value=True)
     return obj, say
 

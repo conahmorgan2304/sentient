@@ -30,7 +30,7 @@ _LAST_THING = re.compile(r"\b(that|this|it|just now)\b", re.I)
 def _said_because(rt: Any, what: str, words: set[str], hours: float) -> list[dict[str, Any]]:
     """What the house said or held back that matches, each with the reason it gave at the time."""
     out = []
-    spoken = [i for i in rt.timeline.since(hours, None, 400) if i["kind"] in ("said", "held")]
+    spoken = [i for i in rt.timeline.since(hours, ["said", "held"], 2000)]
     # A suppressed event cannot explain why an announcement was spoken (or vice versa).
     negative = bool(re.search(r"\b(?:didn't|didnt|did not|wasn't|was not)\b", what.replace('’', "'"), re.I))
     spoken = [i for i in spoken if i['kind'] == ('held' if negative else 'said')]
@@ -86,7 +86,7 @@ async def async_explain(hass: HomeAssistant, rt: Any, what: str, hours: float = 
             out["by"] = "unknown: no user or parent context was recorded; this does not identify what caused the change"
     words = {w for w in _WORD.findall(((st.name if st else "") + " " + what).lower()) if w not in _SKIP and len(w) > 2}
     notes = []
-    for item in rt.timeline.since(hours, None, 400):
+    for item in rt.timeline.since(hours, None, 2400):
         text = f"{item.get('text', '')} {item.get('detail', '')}".lower()
         if words and sum(1 for w in words if w in text) >= max(1, len(words) // 2):
             t = dt_util.as_local(dt_util.parse_datetime(item["time"]))
