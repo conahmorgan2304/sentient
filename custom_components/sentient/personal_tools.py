@@ -181,10 +181,16 @@ class EditAutomationTool(_Tool):
         request = {"edit": item_id, "original": before, "changes": args["changes"]}
         if not args["confirm"]:
             _propose_automation(rt, llm_context, request)
+            care = getattr(rt, "automation_care", None)
             return {"automation": state.name, "changes": args["changes"],
-                    "read_back": describe_automation(config), "next": "Ask for a clear yes in the next turn."}
+                    "read_back": describe_automation(config), "next": "Ask for a clear yes in the next turn.",
+                    **(await care.async_preview(config, item_id) if care is not None else {})}
         if why := _confirmed_automation(rt, llm_context, request):
             return {"error": why}
         rt.automation_pending.pop(_owner(llm_context), None)
         await async_replace(hass, item_id, before, config)
-        return {"saved": True, "id": item_id, **await async_activate(hass, item_id)}
+        care = getattr(rt, "automation_care", None)
+        if care is not None:
+            care.changed(item_id, state.name, old, config)
+        return {"saved": True, "id": item_id, **await async_activate(hass, item_id),
+                **({"undo": "It can be put back exactly as it was: say 'put that change back'."} if care is not None and care.enabled else {})}

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.0
+
+- **Counts, times and "how long" from the records.** "How many times did the back door open today?", "how long was the heating on yesterday?", "when was the kettle last on?", "how cold did the bedroom get last night?" and "more than yesterday?" are answered from Home Assistant's history with no AI call, and so is a follow-up such as "and the day before?". Follow-ups last two minutes, for the same person on the same speaker. Anything it can't be sure of goes to the AI, which has the same figures through one tool. A gap in the records makes it "at least". English for now. Settings → Voice: "Counts and times from the records".
+- **Figures are checked before they're spoken.** Counts, times, temperatures, the heating's setting and "all the lights are off" in an AI reply are compared with what was looked up, also when the reply starts early. A wrong figure is looked up once more, read-only, and put right, or that one sentence is left out. No second AI. Settings → Voice: "Check figures before speaking".
+- **Automation changes by voice can be put back.** Before your yes you hear which other automation it clashes with or repeats, and how an edit would have gone lately. "Put that change back" restores it exactly, or takes a new one away. A week later the timeline says how often it ran and whether anyone kept switching things back. Settings → Extra skills: "Look after automation changes".
+- **"Find out why the porch sensor keeps going offline."** Sentient sets each drop-out beside what else happened: others on the same hub, a plug switched off, a low battery, a weak signal, the time of day, Home Assistant restarting. It says once what it found, with the evidence, or after a week that it doesn't know. Restarting an integration waits for an administrator's yes, and the week after a repair is watched to see whether it held. It carries on through restarts. Settings → Mind: "Find out why devices drop off".
+
 ## 2.3.0
 
 The 3D house:

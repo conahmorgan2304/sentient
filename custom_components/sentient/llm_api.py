@@ -1596,12 +1596,16 @@ class HistoryTool(_Tool):
         "For how much something is used, give 'summary' and a longer 'hours' (a week is 168) and never count the list "
         "yourself: most_used ranks the devices in the house or room ('what's the most used device?', 'what's on the "
         "most?'), totals says how many times and how long ('how long was the TV on yesterday?', 'how often do we boil "
-        "the kettle?'), by_day splits it by day, compare sets it against the period before ('more than last week?')."
+        "the kettle?'), by_day splits it by day, compare sets it against the period before ('more than last week?'). "
+        "For a named time give 'period' as well as 'what', and use the counts and times it returns exactly as they are: "
+        "today, yesterday, this morning, yesterday evening, last night, this week, on Monday, since 15:00, between 09:00 "
+        "and 17:00, in the last 3 hours. With summary temperature, 'what' is a room and it gives the lowest and highest."
     )
     parameters = vol.Schema({vol.Optional("what"): cv.string, vol.Optional("hours", default=24): vol.Coerce(float),
                              vol.Optional("cause"): vol.In(["person", "voice", "automation", "script", "sentient", "device", "home_assistant"]),
                              vol.Optional("changed_to"): cv.string,
-                             vol.Optional("summary"): vol.In(["most_used", "totals", "by_day", "compare"])})
+                             vol.Optional("summary"): vol.In(["most_used", "totals", "by_day", "compare", "temperature"]),
+                             vol.Optional("period"): cv.string})
 
     async def async_call(self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext) -> JsonObjectType:
         brain = _brain(hass)
@@ -1610,7 +1614,20 @@ class HistoryTool(_Tool):
         if _household_private(hass, llm_context):
             return {"error": "Household history isn't shared with guests or in a private room."}
         readable = await _history_read_permission(hass, llm_context)
-        a = tool_input.tool_args
+        a = dict(tool_input.tool_args)
+        if a.get("period") or a.get("summary") == "temperature":
+            from .household_facts import async_measure
+
+            period = a.get("period") or "today"
+            if a.get("what") and a.get("summary") in (None, "totals", "temperature") and not a.get("cause"):
+                if (found := await async_measure(hass, _runtime(hass), a["what"], period, a.get("summary"), readable)) is not None:
+                    return found
+            if a.get("summary") == "temperature":
+                return {"error": f"No single room called '{a.get('what') or ''}' with a temperature sensor."}
+            from .household_facts import window
+
+            if (span := window(period.strip().casefold(), dt_util.utcnow())) is not None:
+                a["hours"] = (dt_util.utcnow() - span.start).total_seconds() / 3600
         return await brain.async_history(a.get("what"), min(float(a["hours"]), 24 * 90), a.get("cause"), a.get("changed_to"),
                                          allowed=readable, summary=a.get("summary"))
 
@@ -1846,8 +1863,11 @@ class CreateAutomationTool(_Tool):
             _propose_automation(rt, llm_context, config)
             from .rehearse import async_rehearse
 
+            read_back = {"read_back": describe_automation(config), "next": "Read this back and save it only after a yes in their next turn."}
+            if rt.automation_care is not None and rt.automation_care.enabled:
+                return {**read_back, **await rt.automation_care.async_preview(config)}
             tried = await async_rehearse(hass, getattr(rt.brain, "ledger", None), config)
-            return {"read_back": describe_automation(config), "next": "Read this back and save it only after a yes in their next turn.",
+            return {**read_back,
                     **({"rehearsal": tried["says"], "say_rehearsal": "Say this in one short sentence with the read-back."} if tried["ok"]
                        else {"not_rehearsed": tried["why"]})}
         if why := _confirmed_automation(rt, llm_context, config):
@@ -1856,11 +1876,14 @@ class CreateAutomationTool(_Tool):
         saved = await async_save_automation(hass, config)
         if saved.get("saved"):
             rt.timeline.add("mode", f"New automation: {a['alias']}", describe_automation(config))
+            if rt.automation_care is not None:
+                rt.automation_care.made(saved.get("id"), a["alias"], config)
         return saved
 
 
 def _has_ideas(rt: Any) -> bool:
-    return getattr(rt, "ideas", None) is not None and (rt.thinker.enabled or rt.self_repair.enabled or rt.skill_maker.enabled)
+    return getattr(rt, "ideas", None) is not None and (rt.thinker.enabled or rt.self_repair.enabled or rt.skill_maker.enabled
+                                                       or bool(rt.ideas.undoable()))
 
 
 class IdeasTool(_Tool):
@@ -1868,7 +1891,7 @@ class IdeasTool(_Tool):
     name = "sentient_ideas"
     description = (
         "What the house brain would change or repair, worked out by itself from the house's history: for 'any ideas?', "
-        "'what would you improve?', 'is there anything you can fix?', 'put that change back', 'what are you allowed to do by yourself?'. action list gives each one "
+        "'what would you improve?', 'is there anything you can fix?', 'put that change back', 'undo that automation', 'how is the new automation doing?', 'what are you allowed to do by yourself?'. action list gives each one "
         "with its evidence, and what came of earlier ones. To answer one, call with action yes, no or undo and its id: the "
         "first call gives words to read back, and only after the person says yes in their next turn call it again with "
         "confirm true. Nothing is changed until then. Never invent an idea that isn't listed."
@@ -4183,6 +4206,7 @@ class SentientAPI(llm.API):
         from .voice_api import SessionTool, IncidentsTool, ClarifyTool, DevicesTool
         from .security_voice import CameraActivityTool, SecurityEventTool, SecurityFeedbackTool
         from .music import backend
+        from .offline_cases import FindFaultTool
 
         rt0 = _runtime(self.hass)
         music_tools = []
@@ -4213,6 +4237,7 @@ class SentientAPI(llm.API):
                  *([SecurityAuditTool()] if rt0 is not None and rt0.options.get("security_audit", True) else []),
                  *([CreateAutomationTool()] if rt0 is not None and rt0.options.get("automation_builder") else []),
                  *([LearnSkillTool()] if rt0 is not None and rt0.skill_maker is not None and (rt0.skill_maker.enabled or rt0.skill_maker.skills()) else []),
+                 *([FindFaultTool()] if getattr(rt0, "offline_cases", None) is not None and rt0.offline_cases.enabled else []),
                  *([IdeasTool()] if rt0 is not None and _has_ideas(rt0) else [])]
         if rt0 is not None and getattr(rt0, "security_events", None) is not None and rt0.security_events.tracking:
             tools.append(SecurityEventTool())

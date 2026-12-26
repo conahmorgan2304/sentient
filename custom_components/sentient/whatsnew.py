@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.4.0": [
+        "Ask how often, how long or how warm, and the answer comes from the records. Figures are checked before they're spoken, automation changes can be put back, and Sentient can find out why a device keeps going offline.",
+    ],
     "2.3.0": [
         "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.",
         "The 3D house: a light can now belong to more than one room. In Settings, Edit house layout, Things, tap the light and tick every room it lights. A light with no room can be put in the house there too, and a camera’s picture lies on the plan while you line it up.",

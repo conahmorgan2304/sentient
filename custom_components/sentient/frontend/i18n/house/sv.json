@@ -2202,5 +2202,6 @@
  "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "Det är mycket ångor i {a}. Öppna ett fönster och kolla var de kommer ifrån.",
  "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "Det behövs verkligen frisk luft i {a}: koldioxiden är mycket hög, på {b}. Öppna ett fönster nu.",
  "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "Vattenkokaren, värmen och morgondagens väder behöver inte längre AI, och det är färre regnvarningar, bilder på trappan och upprepade rader om dörrklockan.",
- "Some steps can’t be shown here.": "Vissa steg kan inte visas här."
+ "Some steps can’t be shown here.": "Vissa steg kan inte visas här.",
+ "Ask how often, how long or how warm, and the answer comes from the records. Figures are checked before they're spoken, automation changes can be put back, and Sentient can find out why a device keeps going offline.": "Fråga hur ofta, hur länge eller hur varmt, och svaret kommer från historiken. Siffror kontrolleras innan de sägs, ändrade automationer kan återställas, och Sentient kan ta reda på varför en enhet hela tiden går offline."
 }

@@ -2202,5 +2202,6 @@
  "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "มีไอระเหยใน{a}มาก เปิดหน้าต่างแล้วตรวจดูว่ามาจากอะไร",
  "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "{a}ต้องการอากาศบริสุทธิ์จริง ๆ: คาร์บอนไดออกไซด์สูงมากที่ {b} กรุณาเปิดหน้าต่างตอนนี้",
  "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "กาต้มน้ำ เครื่องทำความร้อน และอากาศพรุ่งนี้ไม่ต้องใช้ AI แล้ว และคำเตือนฝน ภาพหน้าประตู กับบันทึกกริ่งที่ซ้ำกันก็น้อยลง",
- "Some steps can’t be shown here.": "บางขั้นตอนแสดงที่นี่ไม่ได้"
+ "Some steps can’t be shown here.": "บางขั้นตอนแสดงที่นี่ไม่ได้",
+ "Ask how often, how long or how warm, and the answer comes from the records. Figures are checked before they're spoken, automation changes can be put back, and Sentient can find out why a device keeps going offline.": "ถามว่าบ่อยแค่ไหน นานแค่ไหน หรืออุ่นแค่ไหน แล้วคำตอบจะมาจากบันทึก ตัวเลขถูกตรวจก่อนพูด การเปลี่ยนแปลงระบบอัตโนมัติย้อนกลับได้ และ Sentient หาสาเหตุที่อุปกรณ์ออฟไลน์บ่อยได้"
 }

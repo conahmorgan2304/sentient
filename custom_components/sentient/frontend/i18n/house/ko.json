@@ -2202,5 +2202,6 @@
  "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "{a}에 유해 증기가 많아요. 창문을 열고 원인을 확인해 주세요.",
  "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "{a}에 신선한 공기가 꼭 필요해요. 이산화탄소가 {b}로 매우 높습니다. 지금 창문을 열어 주세요.",
  "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "주전자, 난방, 내일 날씨는 이제 AI가 필요 없고, 비 알림과 현관 앞 사진, 반복되는 초인종 기록도 줄었습니다.",
- "Some steps can’t be shown here.": "일부 단계는 여기에 표시할 수 없습니다."
+ "Some steps can’t be shown here.": "일부 단계는 여기에 표시할 수 없습니다.",
+ "Ask how often, how long or how warm, and the answer comes from the records. Figures are checked before they're spoken, automation changes can be put back, and Sentient can find out why a device keeps going offline.": "몇 번, 얼마나 오래, 얼마나 따뜻했는지 물으면 기록에서 답합니다. 숫자는 말하기 전에 확인하고, 자동화 변경은 되돌릴 수 있으며, 기기가 왜 자꾸 오프라인이 되는지 Sentient가 알아낼 수 있습니다."
 }

@@ -129,3 +129,9 @@ async def test_native_comparison_explains_both_transitions(hass, assist, hass_ad
     assert expected in reply
     assert history.await_count == 2
     provider.assert_not_awaited()
+
+
+@pytest.fixture(autouse=True)
+def older_routes_alone(monkeypatch):
+    """These cover the older exact lookups with "Counts and times from the records" switched off."""
+    monkeypatch.setattr("custom_components.sentient.household_facts.DEFAULT", False)

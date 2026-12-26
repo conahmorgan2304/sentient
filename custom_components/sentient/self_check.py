@@ -33,6 +33,10 @@ _WORLD = re.compile(r"\b(?:who|what|when|where) (?:was|were|did|has|had)\b.*\b(?
                     r"prime minister|invented|discovered|born|died|world cup|olympics|film|movie|song|album|book)\b", re.I)
 
 
+# "why is the kitchen cold?" is about now, but the reason is in the records: guessed, it was an invented heating schedule
+_WHY_COLD = re.compile(r"^\s*why(?:'s|’s| is| was| does| has)\b.*\b(?:cold|chilly|freezing)\b", re.I)
+
+
 def is_action(domain: str, service: str) -> bool:
     """Whether a service call can have changed something (so the turn must not be tried again)."""
     return domain not in _NOT_ACTIONS and not _READ_ONLY.match(service or "")
@@ -42,7 +46,7 @@ def about_the_house(asked: str) -> bool:
     """A question about something that happened here, which has to be looked up."""
     from .reliability import needs_evidence
 
-    return needs_evidence(asked) and bool(_HOUSE.search(asked)) and not _WORLD.search(asked)
+    return (needs_evidence(asked) or bool(_WHY_COLD.search(asked))) and bool(_HOUSE.search(asked)) and not _WORLD.search(asked)
 
 
 def falls_short(asked: str, said: str, *, looked: bool, history_missing: bool = False) -> str | None:

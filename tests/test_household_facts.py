@@ -1,0 +1,194 @@
+"""Counts, times and temperatures from the record: the counting rules, the time words, and who may be told."""
+from datetime import timedelta
+from types import SimpleNamespace
+
+import pytest
+from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+from homeassistant.core import Context
+from homeassistant.helpers import llm
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
+
+from custom_components.sentient import household_facts as facts
+from custom_components.sentient.llm_api import HistoryTool
+from tests.household_day import BACK, HEATING, at, live_through, put
+from tests.test_guarded_command_reply import assist, power  # noqa: F401
+from tests.test_history_origin import registered_speaker  # noqa: F401
+from tests.test_household_questions import LIVE, ask
+
+START, END = at(18, "08:00"), at(18, "12:00")
+COUNT = "How many times did the back door open today?"
+
+
+def rows(*items):
+    return [SimpleNamespace(state=state, attributes={}, last_updated=START + timedelta(minutes=minute)) for minute, state in items]
+
+
+def folded(*items):
+    return facts.fold("binary_sensor", rows(*items), START, END)
+
+
+def test_a_drop_out_isnt_an_opening():
+    found = folded((-5, "off"), (60, "unavailable"), (62, "off"), (90, "on"), (95, "off"))
+    assert [state for _, state in found["changes"]] == [True, False]
+    assert found["seconds"] == 300 and not found["partial"]
+
+
+def test_a_change_nobody_saw_makes_it_at_least():
+    found = folded((-5, "off"), (60, "unavailable"), (61, "on"), (70, "off"))
+    assert [state for _, state in found["changes"]] == [False] and found["partial"]
+
+
+def test_a_long_hole_is_left_out_of_the_time_on():
+    found = folded((-5, "on"), (60, "unavailable"), (180, "on"))
+    assert found["seconds"] == (60 + 60) * 60 and found["partial"]
+
+
+def test_repeated_rows_arent_changes():
+    assert len(folded((-5, "off"), (10, "on"), (11, "on"), (12, "on"), (13, "off"))["changes"]) == 2
+
+
+def test_nothing_known_is_nothing_said():
+    assert folded((10, "unknown")) is None
+
+
+@pytest.mark.parametrize(("words", "start", "end"), [
+    ("today", (18, "00:00"), (18, "20:00")), ("yesterday", (17, "00:00"), (18, "00:00")),
+    ("last night", (17, "18:00"), (18, "07:00")), ("this morning", (18, "00:00"), (18, "12:00")),
+    ("yesterday evening", (17, "17:00"), (18, "00:00")), ("since 3", (18, "15:00"), (18, "20:00")),
+    ("since 9 30 am", (18, "09:30"), (18, "20:00")), ("since 11pm", (17, "23:00"), (18, "20:00")),
+    ("between 9 and 5", (18, "09:00"), (18, "17:00")), ("between 22 00 and 6 am yesterday", (17, "22:00"), (18, "06:00")),
+    ("in the last hour", (18, "19:00"), (18, "20:00")), ("on wednesday", (16, "00:00"), (17, "00:00")),
+])
+def test_time_words(words, start, end):
+    found = facts.window(words, at(18, "20:00"))
+    assert (found.start, found.end) == (at(*start), at(*end))
+
+
+@pytest.mark.parametrize("words", ["between 9 and 5", "tonight"])
+def test_a_time_that_hasnt_come_yet_isnt_answered(words):
+    assert facts.window(words, at(18, "06:00")) is None
+
+
+def test_the_day_the_clocks_change_is_the_right_length():
+    now = dt_util.as_utc(dt_util.parse_datetime("2026-11-02T12:00:00").replace(tzinfo=dt_util.get_default_time_zone()))
+    day = facts.window("yesterday", now)
+    assert day.end - day.start == timedelta(hours=25)
+
+
+@pytest.mark.parametrize("text", [
+    "Turn on the kitchen light", "Open the back door", "How many times should I open the window today?",
+    "How many times did the back door and front door open today?", "When did the back door open and who was there?",
+    "How long is the film?", "How many times did it open today and yesterday morning?",
+    "Did I leave the oven on?", "How long does it take to boil an egg?", "Is it warmer than yesterday?",
+    "When will the heating come on?", "How many lights do we have?", "Did you turn on the light today?" * 5,
+])
+def test_leaves_other_things_alone(text):
+    assert facts.requested(text) is None
+
+
+@pytest.fixture
+async def house(recorder_mock, hass, assist, registered_speaker, freezer):  # noqa: F811
+    turn, provider, _, _, _, rt = assist
+    rt.options.update(LIVE)
+    await live_through(hass, freezer)
+    device, satellite, area = registered_speaker
+    return SimpleNamespace(turn=turn, provider=provider, rt=rt, area=area, freezer=freezer,
+                           where=dict(context=Context(), device=device, satellite=satellite))
+
+
+async def said(house, text, cid=None, **where):
+    return await ask(house.turn, house.provider, text, {**house.where, **where}, cid)
+
+
+async def test_switched_off_does_nothing(house):
+    house.rt.options["household_facts"] = False
+    answer, how, _, _ = await said(house, "How long was the heating on today?")
+    assert how == "ai"
+    answer, how, _, _ = await said(house, COUNT)
+    assert "Home Assistant recorded 3 verified openings" in answer
+
+
+async def test_a_speaker_that_isnt_allowed_history_gets_none(house):
+    house.rt.options["history_from_speakers"] = False
+    answer, how, _, _ = await said(house, COUNT)
+    assert "three" not in answer and "sign in" in answer
+
+
+async def test_guests_and_private_rooms_get_none(hass, house):
+    house.rt.speech.guest_mode = True
+    answer, _, _, _ = await said(house, COUNT)
+    assert "three" not in answer and "16:40" not in answer
+
+
+async def test_a_hidden_second_device_with_the_name_is_never_chosen_between(hass, house):
+    hass.states.async_set("binary_sensor.other", "on", {"friendly_name": "Back Door", "device_class": "door"})
+    async_expose_entity(hass, "conversation", "binary_sensor.other", False)
+    _, how, _, _ = await said(house, COUNT)
+    assert how == "ai"
+
+
+async def test_a_device_kept_from_voice_isnt_told(hass, house):
+    async_expose_entity(hass, "conversation", BACK, False)
+    _, how, _, _ = await said(house, COUNT)
+    assert how == "ai"
+
+
+async def test_a_thermostat_that_doesnt_say_when_its_heating_is_left_to_the_ai(hass, house):
+    hass.states.async_set("climate.other", "heat", {"friendly_name": "Bathroom heating"})
+    async_expose_entity(hass, "conversation", "climate.other", True)
+    await async_wait_recording_done(hass)
+    _, how, _, _ = await said(house, "How long was the bathroom heating on today?")
+    assert how == "ai"
+
+
+async def test_a_follow_up_isnt_carried_to_another_speaker(house):
+    _, _, _, cid = await said(house, COUNT)
+    _, how, _, _ = await said(house, "And yesterday?", satellite=None, device="other_speaker")
+    answer, _, _, _ = await said(house, "And yesterday?", satellite=None, device="other_speaker")
+    assert "twice" not in answer
+
+
+async def test_a_follow_up_ends_after_two_minutes(house):
+    await said(house, COUNT)
+    house.freezer.tick(timedelta(minutes=3))
+    answer, _, _, _ = await said(house, "And yesterday?")
+    assert "twice" not in answer
+
+
+async def test_a_follow_up_ends_when_something_else_is_asked(house):
+    _, _, _, cid = await said(house, COUNT)
+    await said(house, "What time is it?", cid)
+    answer, _, _, _ = await said(house, "And yesterday?", cid)
+    assert "twice" not in answer
+
+
+async def test_a_new_typed_conversation_starts_afresh(house, hass_admin_user):
+    signed_in = dict(context=Context(user_id=hass_admin_user.id), satellite=None, device=None)
+    _, _, _, cid = await said(house, COUNT, **signed_in)
+    answer, _, _, _ = await said(house, "And yesterday?", **signed_in)
+    assert "twice" not in answer
+    _, _, _, cid = await said(house, COUNT, **signed_in)
+    answer, _, _, _ = await said(house, "And yesterday?", cid, **signed_in)
+    assert "twice" in answer
+
+
+async def test_time_switched_off_makes_a_count_at_least(house, monkeypatch):
+    """Home Assistant was down for an hour: a door could have opened without being seen."""
+    monkeypatch.setattr(facts, "_downtime", lambda *_: 3600)
+    answer, how, _, _ = await said(house, COUNT)
+    assert how == "local" and "at least three times" in answer
+
+
+async def test_the_ai_tool_gives_the_same_figures(hass, house):
+    async def tool(**args):
+        context = llm.LLMContext(platform="test", context=Context(), language="en", assistant="conversation", device_id=None)
+        return await HistoryTool().async_call(hass, llm.ToolInput("sentient_history", {"hours": 24, **args}), context)
+
+    found = await tool(what="back door", period="today")
+    assert found["times_it_opened"] == 3 and found["opened"][-1] == "at 16:40" and found["total_time_open"] == "12 minutes"
+    found = await tool(what="heating", period="yesterday")
+    assert found["times_it_came_on"] == 2 and found["total_time_on"] == "3 hours and 30 minutes"
+    found = await tool(what="bedroom", period="last night", summary="temperature")
+    assert found["lowest"] == "15.5°C at 03:00"
+    assert "error" in await tool(what="back door", period="a while back")

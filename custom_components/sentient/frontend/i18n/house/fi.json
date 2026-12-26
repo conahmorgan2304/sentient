@@ -2202,5 +2202,6 @@
  "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "Tilassa {a} on paljon höyryjä. Avaa ikkuna ja tarkista, mistä ne tulevat.",
  "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "Tila {a} tarvitsee todella raitista ilmaa: hiilidioksidi on hyvin korkealla, {b}. Avaa ikkuna nyt.",
  "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "Vedenkeitin, lämmitys ja huomisen sää eivät enää tarvitse tekoälyä, ja sadevaroituksia, kuvia ovenedustasta ja toistuvia ovikellorivejä on vähemmän.",
- "Some steps can’t be shown here.": "Joitakin vaiheita ei voi näyttää tässä."
+ "Some steps can’t be shown here.": "Joitakin vaiheita ei voi näyttää tässä.",
+ "Ask how often, how long or how warm, and the answer comes from the records. Figures are checked before they're spoken, automation changes can be put back, and Sentient can find out why a device keeps going offline.": "Kysy kuinka usein, kuinka kauan tai kuinka lämmintä, niin vastaus tulee historiasta. Luvut tarkistetaan ennen puhumista, automaatioiden muutokset voi perua, ja Sentient voi selvittää, miksi laite menee jatkuvasti offline-tilaan."
 }

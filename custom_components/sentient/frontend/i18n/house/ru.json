@@ -2202,5 +2202,6 @@
  "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "В помещении {a} много испарений. Откройте окно и проверьте, откуда они.",
  "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "В помещении {a} очень нужен свежий воздух: углекислый газ очень высокий, {b}. Пожалуйста, откройте окно сейчас.",
  "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "Чайнику, отоплению и погоде на завтра больше не нужен ИИ, а предупреждений о дожде, снимков порога и повторов про дверной звонок стало меньше.",
- "Some steps can’t be shown here.": "Некоторые шаги здесь показать нельзя."
+ "Some steps can’t be shown here.": "Некоторые шаги здесь показать нельзя.",
+ "Ask how often, how long or how warm, and the answer comes from the records. Figures are checked before they're spoken, automation changes can be put back, and Sentient can find out why a device keeps going offline.": "Спросите, сколько раз, как долго или насколько тепло, и ответ придёт из истории. Цифры проверяются перед тем, как прозвучать, изменения автоматизаций можно отменить, а Sentient может выяснить, почему устройство постоянно пропадает из сети."
 }

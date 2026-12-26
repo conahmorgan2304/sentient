@@ -323,3 +323,9 @@ def test_coverage_distinguishes_late_run_unavailable_and_stale_tail():
         "unverified_transition", "current_state_mismatch",
     }
     assert recorder["coverage"]["quiet_in_records"] is False
+
+
+@pytest.fixture(autouse=True)
+def older_routes_alone(monkeypatch):
+    """These cover the older exact lookups with "Counts and times from the records" switched off."""
+    monkeypatch.setattr("custom_components.sentient.household_facts.DEFAULT", False)

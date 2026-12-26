@@ -2202,5 +2202,6 @@
  "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "Sunt mulți vapori în {a}. Deschide o fereastră și verifică de unde vin.",
  "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "E mare nevoie de aer proaspăt în {a}: dioxidul de carbon e foarte ridicat, la {b}. Deschide o fereastră acum.",
  "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "Fierbătorul, încălzirea și vremea de mâine nu mai au nevoie de AI, iar avertizările de ploaie, pozele cu pragul și rândurile repetate despre sonerie sunt mai puține.",
- "Some steps can’t be shown here.": "Unii pași nu pot fi arătați aici."
+ "Some steps can’t be shown here.": "Unii pași nu pot fi arătați aici.",
+ "Ask how often, how long or how warm, and the answer comes from the records. Figures are checked before they're spoken, automation changes can be put back, and Sentient can find out why a device keeps going offline.": "Întreabă de câte ori, cât timp sau cât de cald, iar răspunsul vine din istoric. Cifrele sunt verificate înainte de a fi spuse, modificările automatizărilor pot fi anulate, iar Sentient poate afla de ce un dispozitiv este mereu offline."
 }

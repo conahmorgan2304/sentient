@@ -54,7 +54,7 @@ SPECIALISTS = {
     "sentient_adopt_routine", "sentient_motion_lights", "sentient_scene", "sentient_holiday", "sentient_manual",
     "sentient_goal", "sentient_meters", "sentient_telegram", "sentient_shush", "sentient_quiet", "sentient_settings",
     "sentient_briefing", "sentient_tidy", "sentient_maintenance", "sentient_calendar_clashes", "sentient_security_audit",
-    "sentient_night_watch", "sentient_ideas",
+    "sentient_night_watch", "sentient_ideas", "sentient_find_fault",
 }
 # Chat that needs nothing of the house: a greeting, thanks, a joke, the time, a word or a sum.
 CHAT = re.compile(
@@ -132,7 +132,11 @@ TOPICS: dict[str, tuple[re.Pattern, set[str]]] = {
                    r"\bover (?:the (?:next|course of) )?(?:a|an|\d+|[a-z]+(?:[- ][a-z]+)?) (?:seconds?|minutes?|hours?)\b|"
                    r"\b(?:learn|teach)\b|\bskills?\b|\b(?:work|figure) out how\b|\bstop (?:the|that|my|it)\b",
          ["sentient_learn_skill", "sentient_run_routine"]),
+        ("faults", r"\b(?:keeps?|kept) (?:on )?(?:going|dropping|disconnecting|losing|cutting)\b|\b(?:dropp(?:ing|ed)|goes|going|went) (?:off|offline|out)\b|"
+                   r"\boffline\b|\bdisconnect|\bunavailable\b|\bfind out why\b|\b(?:changed|replaced|swapped|fixed|moved|restarted)\b",
+         ["sentient_find_fault"]),
         ("ideas", r"\bideas?\b|\ballowed to do\b|\bdo (?:things )?(?:by|on) your ?(?:self|own)\b|\bsuggest|\brepair|\bfix(?:ed|ing)?\b|\bimprove|put (?:it|that|the \w+(?: \w+)?) back|"
+                  r"\bundo (?:it|that|the)\b|automation (?:doing|going|working|been)\b|"
                   r"what would you (?:change|do differently)|(?:worked out|learned|learnt) (?:anything|lately|about us)",
          ["sentient_ideas"]),
         ("quiet", r"quiet|shush|hush|stop (?:telling|saying|talking)|guests?|talk again|shut up",

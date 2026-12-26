@@ -2202,5 +2202,6 @@
  "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "{a}裡的揮發氣體很多。請打開窗戶，並查看是什麼造成的。",
  "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "{a}真的需要新鮮空氣：二氧化碳非常高，為 {b}。請現在打開窗戶。",
  "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "熱水壺、暖氣和明天的天氣不再需要 AI，下雨警告、門口照片和重複的門鈴紀錄也變少了。",
- "Some steps can’t be shown here.": "有些步驟無法在這裡顯示。"
+ "Some steps can’t be shown here.": "有些步驟無法在這裡顯示。",
+ "Ask how often, how long or how warm, and the answer comes from the records. Figures are checked before they're spoken, automation changes can be put back, and Sentient can find out why a device keeps going offline.": "問幾次、多久或多暖，答案都來自紀錄。數字在說出前會先核對，自動化的變更可以還原，Sentient 也能找出裝置為什麼一直離線。"
 }

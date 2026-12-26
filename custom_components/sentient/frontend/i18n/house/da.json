@@ -2202,5 +2202,6 @@
  "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "Der er mange dampe i {a}. Åbn et vindue, og find ud af, hvor de kommer fra.",
  "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "Der er virkelig brug for frisk luft i {a}: kuldioxid er meget højt, på {b}. Åbn et vindue nu.",
  "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "Kedlen, varmen og vejret i morgen kræver ikke længere AI, og der er færre regnadvarsler, billeder af dørtrinnet og gentagne linjer om dørklokken.",
- "Some steps can’t be shown here.": "Nogle trin kan ikke vises her."
+ "Some steps can’t be shown here.": "Nogle trin kan ikke vises her.",
+ "Ask how often, how long or how warm, and the answer comes from the records. Figures are checked before they're spoken, automation changes can be put back, and Sentient can find out why a device keeps going offline.": "Spørg hvor tit, hvor længe eller hvor varmt, og svaret kommer fra historikken. Tal tjekkes, før de siges, ændringer i automatiseringer kan føres tilbage, og Sentient kan finde ud af, hvorfor en enhed bliver ved med at gå offline."
 }

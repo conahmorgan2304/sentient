@@ -320,7 +320,8 @@ async def _stream(hass, text, passes, **options):
                 chat_log_module.async_get_chat_log(hass, session, req) as log:
             log.llm_api = llm.APIInstance(api=SimpleNamespace(id="assist", hass=hass), api_prompt="",
                                           llm_context=req.as_llm_context("openai_conversation"),
-                                          tools=[Tool(hass, "sentient_timeline", result={"events": []})])
+                                          tools=[Tool(hass, "sentient_timeline", result={"events": [
+                                              {"time": "09:10", "what": "A person in the garden", "minutes": 2}]})])
 
             async def deltas():
                 yield {"role": "assistant"}

@@ -580,3 +580,9 @@ async def test_unscoped_heating_questions_do_not_invent_schedule(hass, assist, t
     assert said == heating.INCOMPLETE
     provider.assert_not_awaited()
     assert not actions
+
+
+@pytest.fixture(autouse=True)
+def older_routes_alone(monkeypatch):
+    """These cover the older exact lookups with "Counts and times from the records" switched off."""
+    monkeypatch.setattr("custom_components.sentient.household_facts.DEFAULT", False)

@@ -666,6 +666,8 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Required("read_the_room", **d("read_the_room", True)): selector.BooleanSelector(),
             vol.Required("soft_night_replies", **d("soft_night_replies", True)): selector.BooleanSelector(),
             vol.Required("voice_self_check", **d("voice_self_check", True)): selector.BooleanSelector(),
+            vol.Required("fact_check", **d("fact_check", True)): selector.BooleanSelector(),
+            vol.Required("household_facts", **d("household_facts", True)): selector.BooleanSelector(),
             vol.Required("local_commands", **d("local_commands", True)): selector.BooleanSelector(),
             vol.Required("shadow_reflexes", **d("shadow_reflexes", True)): selector.BooleanSelector(),
             vol.Optional("instant_command_kinds", **d("instant_command_kinds", ["brightness", "heating", "several", "volume"])): selector.SelectSelector(
@@ -1246,6 +1248,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Required(CONF_HOUSE_SCENARIOS, **d(CONF_HOUSE_SCENARIOS, False)): selector.BooleanSelector(),
             vol.Required("life_memory", **d("life_memory", False)): selector.BooleanSelector(),
             vol.Required("goal_plans", **d("goal_plans", False)): selector.BooleanSelector(),
+            vol.Required("offline_cases", **d("offline_cases", True)): selector.BooleanSelector(),
             vol.Required("self_grading", **d("self_grading", False)): selector.BooleanSelector(),
             vol.Required("memory_semantic_enabled", **d("memory_semantic_enabled", False)): selector.BooleanSelector(),
             vol.Optional("memory_semantic_url", **d("memory_semantic_url", "")): selector.TextSelector(),
@@ -1273,6 +1276,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Required("security_audit", **d("security_audit", True)): selector.BooleanSelector(),
             vol.Required("automation_builder", **d("automation_builder", False)): selector.BooleanSelector(),
             vol.Required("automation_review", **d("automation_review", False)): selector.BooleanSelector(),
+            vol.Required("automation_care", **d("automation_care", True)): selector.BooleanSelector(),
             vol.Required("ground_control", **d("ground_control", False)): selector.BooleanSelector(),
             vol.Optional("ground_control_devices", **d("ground_control_devices", [])): selector.DeviceSelector(
                 selector.DeviceSelectorConfig(integration="esphome", multiple=True)

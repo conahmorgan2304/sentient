@@ -1,0 +1,174 @@
+"""Automation changes made by voice: tried against the past, checked for clashes, undone exactly, and looked at a week later."""
+from datetime import timedelta
+from pathlib import Path
+
+import pytest
+from homeassistant.core import Context
+from homeassistant.setup import async_setup_component
+from homeassistant.util.yaml import dump, load_yaml
+from pytest_homeassistant_custom_component.common import async_mock_service
+
+from custom_components.sentient.automation_care import clashes
+from custom_components.sentient.focus import current_request
+from custom_components.sentient.llm_api import CreateAutomationTool, IdeasTool
+from custom_components.sentient.personal_tools import EditAutomationTool
+from tests.test_personal_assistance import call, setup_entry
+
+PORCH, HALL = "light.porch", "light.hall"
+
+
+def light(alias, at, action, entity=PORCH, item=None, **extra):
+    return {"id": item or alias.lower().replace(" ", "_"), "alias": alias, "triggers": [{"trigger": "time", "at": at}],
+            "actions": [{"action": f"light.turn_{action}", "target": {"entity_id": entity}}], **extra}
+
+
+ON = light("Porch on", "18:00:00", "on")
+OFF = light("Porch off", "23:00:00", "off")
+
+
+@pytest.fixture
+async def house(hass, hass_admin_user, tmp_path):
+    """Real automations, loaded by Home Assistant from the editor's own file."""
+    hass.config.config_dir = str(tmp_path)
+    for entity in (PORCH, HALL):
+        hass.states.async_set(entity, "off", {"friendly_name": entity.split(".")[1].title()})
+    async_mock_service(hass, "light", "turn_on")
+    async_mock_service(hass, "light", "turn_off")
+    path = Path(hass.config.path("automations.yaml"))
+    await hass.async_add_executor_job(path.write_text, dump([ON, OFF]))
+
+    async def config(*_args, **_kwargs):
+        return {"automation": await hass.async_add_executor_job(load_yaml, str(path)) or []}
+
+    from unittest.mock import patch
+
+    with patch("homeassistant.config.load_yaml_config_file", side_effect=lambda *a, **k: {"automation": load_yaml(str(path)) or []}):
+        assert await async_setup_component(hass, "automation", await config())
+        entry = await setup_entry(hass, automation_review=True, automation_builder=True)
+
+        async def say(tool, yes=False, **args):
+            token = current_request.set("yes" if yes else "please")
+            try:
+                return await call(hass, tool, Context(user_id=hass_admin_user.id), **args)
+            finally:
+                current_request.reset(token)
+
+        async def saved():
+            return await hass.async_add_executor_job(load_yaml, str(path))
+
+        yield entry.runtime_data, say, saved
+
+
+EDIT = {"automation": "Porch off", "changes": {"triggers": [{"trigger": "time", "at": "18:05:00"}]}}
+
+
+async def test_an_edit_names_the_automation_it_clashes_with_before_the_yes(house):
+    _, say, saved = house
+    asked = await say(EditAutomationTool(), **EDIT)
+    assert "Porch on" in asked["clash"] and "18:00" in asked["clash"]
+    assert await saved() == [ON, OFF]
+
+
+async def test_an_edit_is_tried_against_the_past_or_says_why_not(house):
+    _, say, _ = house
+    asked = await say(EditAutomationTool(), **EDIT)
+    assert asked.get("rehearsal") or asked.get("not_rehearsed")
+
+
+async def test_every_edit_can_be_put_back_exactly(house):
+    rt, say, saved = house
+    await say(EditAutomationTool(), **EDIT)
+    assert (await say(EditAutomationTool(), yes=True, **EDIT, confirm=True))["saved"]
+    assert (await saved())[1]["triggers"] == EDIT["changes"]["triggers"]
+    asked = await say(IdeasTool(), action="undo")
+    assert "Porch off" in asked["read_back"]
+    assert (await say(IdeasTool(), yes=True, action="undo", confirm=True))["changed"]
+    assert await saved() == [ON, OFF]
+
+
+async def test_a_new_automation_can_be_taken_away_again(hass, house):
+    rt, say, saved = house
+    new = {k: v for k, v in light("Hall on", "19:00:00", "on", HALL).items() if k != "id"}
+    assert "clash" not in await say(CreateAutomationTool(), **new)
+    assert (await say(CreateAutomationTool(), yes=True, **new, confirm=True))["saved"]
+    assert len(await saved()) == 3 and hass.states.get("automation.hall_on")
+    await say(IdeasTool(), action="undo")
+    assert (await say(IdeasTool(), yes=True, action="undo", confirm=True))["changed"]
+    assert await saved() == [ON, OFF] and hass.states.get("automation.hall_on") is None
+
+
+async def test_one_changed_by_hand_since_is_left_alone(hass, house):
+    rt, say, saved = house
+    await say(EditAutomationTool(), **EDIT)
+    await say(EditAutomationTool(), yes=True, **EDIT, confirm=True)
+    rows = await saved()
+    rows[1]["alias"] = "Porch off, mine"
+    await hass.async_add_executor_job(Path(hass.config.path("automations.yaml")).write_text, dump(rows))
+    result = await rt.ideas.async_undo()
+    assert "error" in result and (await saved())[1]["alias"] == "Porch off, mine"
+
+
+async def test_a_week_later_it_says_how_often_it_ran_and_whether_anyone_undid_it(hass, house, freezer):
+    rt, say, _ = house
+    await say(EditAutomationTool(), **EDIT)
+    await say(EditAutomationTool(), yes=True, **EDIT, confirm=True)
+    entity = next(s.entity_id for s in hass.states.async_all("automation") if s.attributes.get("id") == "porch_off")
+    for _ in range(3):
+        hass.bus.async_fire("automation_triggered", {"name": "Porch off", "entity_id": entity})
+    hass.bus.async_fire("automation_triggered", {"name": "Porch on", "entity_id": "automation.porch_on"})
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(days=6))
+    await rt.automation_care.async_look_back()
+    assert rt.ideas.done[-1]["outcome"] is None
+    freezer.tick(timedelta(days=1, minutes=5))
+    await rt.automation_care.async_look_back()
+    done = rt.ideas.done[-1]
+    assert "ran 3 times" in done["outcome"]
+    assert any("ran 3 times" in str(row) for row in rt.timeline.items)
+    before = len(rt.timeline.items)
+    await rt.automation_care.async_look_back()
+    assert len(rt.timeline.items) == before  # said once
+
+
+async def test_a_later_edit_takes_over_the_look_back(house):
+    rt, say, saved = house
+    for at in ("18:05:00", "19:30:00"):
+        args = {"automation": "Porch off", "changes": {"triggers": [{"trigger": "time", "at": at}]}}
+        await say(EditAutomationTool(), **args)
+        assert (await say(EditAutomationTool(), yes=True, **args, confirm=True))["saved"]
+    assert [d["outcome"] for d in rt.ideas.done] == ["it was changed again", None]
+    await rt.ideas.async_undo()
+    assert (await saved())[1]["triggers"][0]["at"] == "18:05:00"
+    await rt.ideas.async_undo()  # and the one before it, exactly
+    assert await saved() == [ON, OFF]
+
+
+async def test_switched_off_edits_work_as_before(house):
+    rt, say, _ = house
+    rt.options["automation_care"] = False
+    asked = await say(EditAutomationTool(), **EDIT)
+    assert not {"clash", "rehearsal", "not_rehearsed"} & asked.keys()
+    await say(EditAutomationTool(), yes=True, **EDIT, confirm=True)
+    assert not rt.ideas.undoable()
+
+
+@pytest.mark.parametrize(("other", "expected"), [
+    (light("A", "18:10:00", "off"), True), (light("A", "20:00:00", "off"), False), (light("A", "18:10:00", "off", HALL), False),
+    (light("A", "18:00:00", "on"), True),  # already does the same thing
+    ({**light("A", "18:10:00", "off"), "conditions": [{"condition": "time", "weekday": ["sat", "sun"]}]}, False),
+    ({"id": "a", "alias": "A", "trigger": {"platform": "time", "at": "18:10:00"}, "action": {"service": "light.turn_off", "entity_id": PORCH}}, True),
+    ({"id": "a", "alias": "A", "triggers": [{"trigger": "time", "at": "18:10:00"}],
+      "actions": [{"if": [], "then": [{"action": "light.turn_off", "target": {"entity_id": [PORCH]}}]}]}, True),
+    ({"id": "a", "alias": "A", "use_blueprint": {"path": "x"}}, False), ({"id": "a", "alias": "A", "triggers": [], "actions": "{{ 1 }}"}, False),
+])
+async def test_what_counts_as_a_clash(hass, other, expected):
+    hass.states.async_set(PORCH, "off", {"friendly_name": "Porch"})
+    new = {**ON, "conditions": [{"condition": "time", "weekday": ["mon", "tue", "wed", "thu", "fri"]}]}
+    assert bool(clashes(hass, new, [other])) is expected
+
+
+async def test_the_same_trigger_doing_opposite_things_is_a_clash(hass):
+    hass.states.async_set(PORCH, "off", {"friendly_name": "Porch"})
+    door = {"trigger": "state", "entity_id": "binary_sensor.door", "to": "on"}
+    a, b = ({**light(name, "18:00:00", want), "triggers": [door]} for name, want in (("A", "on"), ("B", "off")))
+    assert "when binary_sensor.door" not in clashes(hass, a, [b])[0] and "same moment" in clashes(hass, a, [b])[0]

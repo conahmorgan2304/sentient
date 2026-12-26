@@ -367,3 +367,9 @@ async def test_signed_in_assist_uses_a_cross_boundary_detection_only_as_a_compet
     assert ("earlier camera detection may overlap" in spoken) is blocks
     assert ("That order could fit" in spoken) is not blocks
     provider.assert_not_awaited()
+
+
+@pytest.fixture(autouse=True)
+def older_routes_alone(monkeypatch):
+    """These cover the older exact lookups with "Counts and times from the records" switched off."""
+    monkeypatch.setattr("custom_components.sentient.household_facts.DEFAULT", False)

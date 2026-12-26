@@ -14,7 +14,7 @@ from homeassistant.util import dt as dt_util
 
 from . import energy, meter_stats, room_heating_history as heating, scoped_history
 from .const import CONF_EVIDENCE_INVESTIGATION
-from .door_history import SIGNED_OUT, WRAPPERS, active_recorder, contact_target
+from .door_history import SIGNED_OUT, WRAPPERS, active_recorder, contact_target, history_origin
 from .entity_names import text_aliases
 from .evidence import visible_for_monitoring
 from .llm_api import _entity_read_permission, _exposed, _runtime
@@ -104,8 +104,10 @@ def _permission(hass, rt, incoming, *, feature=CONF_EVIDENCE_INVESTIGATION):
         user = await hass.auth.async_get_user(user_id) if user_id else None
         if private():
             return None, PRIVATE
-        if not user or not user.is_active or context.user_id != user_id:
+        if context.user_id != user_id or user_id and not (user and user.is_active):
             return None, SIGNED_OUT
+        if not user_id and not history_origin(options, context, incoming.device_id, incoming.satellite_id, hass=hass):
+            return None, SIGNED_OUT  # a speaker the household hasn't allowed (history_from_speakers)
         readable = await _entity_read_permission(hass, context)
         return (None, PRIVATE) if private() or context.user_id != user_id else (readable, None)
 
