@@ -1848,5 +1848,12 @@
  "The house shows when it’s on, and a tap turns it on or off. If Home Assistant can’t turn it on, choose what does, such as a plug or a script.": "Дім показує, коли це увімкнено, а дотик вмикає або вимикає. Якщо Home Assistant не може це увімкнути, виберіть, що може, наприклад розетку або скрипт.",
  "The house shows when it’s on. A tap turns it on or off, if Home Assistant can.": "Дім показує, коли це увімкнено. Дотик вмикає або вимикає, якщо Home Assistant це вміє.",
  "How far down it looks (°)": "Наскільки вона дивиться вниз (°)",
- "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "Її зображення лягає на землю, яку вона бачить. Якщо воно не збігається з планом, змініть, наскільки вона дивиться вниз."
+ "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "Її зображення лягає на землю, яку вона бачить. Якщо воно не збігається з планом, змініть, наскільки вона дивиться вниз.",
+ "Put a light in the house:": "Помістити світло в дім:",
+ "Which way it looks (°)": "Куди вона дивиться (°)",
+ "Its picture is on the plan now. Change these numbers until the things in the picture lie where they are on the plan.": "Її зображення тепер на плані. Змінюйте ці числа, доки речі на зображенні не опиняться там, де вони на плані.",
+ "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "Перетягніть його туди, де воно висить. Позначте кожну кімнату, яку воно освітлює: воно світиться в усіх, а дотик до будь-якої з них його перемикає.",
+ "Rooms it lights": "Кімнати, які воно освітлює",
+ "Lights in this room": "Світло в цій кімнаті",
+ "A light can be in more than one room. Tick it in each room it lights.": "Один світильник може бути в кількох кімнатах. Позначте його в кожній кімнаті, яку він освітлює."
 }

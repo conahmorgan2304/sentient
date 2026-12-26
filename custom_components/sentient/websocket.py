@@ -358,6 +358,7 @@ from .const import (
     CONF_DASHBOARD_HOUSE_SUN,
     CONF_DASHBOARD_HOUSE_WORKING,
     CONF_DASHBOARD_HOUSE_PLAN,
+    HOUSE_PARTS,
     CONF_PAGE_ADMIN_ONLY,
     CONF_SIDEBAR,
     CONF_VOICE_SCRIPTS,
@@ -382,7 +383,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
         CONF_NIGHT_VOLUME, CONF_DUCK_MEDIA, CONF_ALEXA_TTS_ONLY, CONF_ROOM_VOLUME, CONF_FULL_VOLUME_SPEAKERS, CONF_MEDIA_SPEAKERS, CONF_MEDIA_IMPORTANT_ONLY, CONF_TTS_ENTITY, "house_language_text", CONF_SPEAK_HOUSE_LANGUAGE, CONF_STRICT_SPEECH_LANGUAGE, CONF_AUTOMATIC_LANGUAGE, CONF_REMEMBER_LANGUAGE_PHRASES, CONF_STREAM_VOICE, "prompt_cache_order", CONF_QUIET_POWER, CONF_VOICE_TIMING_DIAGNOSTICS, CONF_RELIABILITY_LOG, CONF_VOICE_CASE_REPLAY, CONF_UNIFIED_EVIDENCE, CONF_EVIDENCE_INVESTIGATION, CONF_NATIVE_HOUSEHOLD, CONF_SPECIFIC_CLARIFICATION, CONF_ACTION_RECOVERY, "recheck_unconfirmed", CONF_VOICE_LANGUAGE, CONF_FOLLOW_YOU, CONF_FOLLOW_MINUTES, CONF_ALL_OCCUPIED, "room_tracking", "room_trackers",
         CONF_ENTRY_INVESTIGATION_CONTACT, CONF_ENTRY_INVESTIGATION_CAMERA,
         CONF_PERSONALITY, CONF_PERSONALITY_NOTES, "pronounce_names", "pronunciations", "say_numbers_as_words", CONF_STYLE_FEEDBACK, CONF_STYLE_NOTES, CONF_CHATTINESS, CONF_TALK_STYLE, CONF_CARRY_ON_MINUTES, CONF_FOCUSED_TOOLS, CONF_ASK_LATER, CONF_PUT_RIGHT, CONF_MUSIC, CONF_MUSIC_TRANSFER, "music_alexa", "music_alexa_service", CONF_BANNED_WORDS, CONF_HOUSE_RULES, "no_security_offers", CONF_CONFIRM, "ask_first_by_label", "ask_first_label",
-        CONF_LIVE_VOICE_CHECK, CONF_SPEECH_DELIVERY_HISTORY, "speech_failure_notification", CONF_SESSIONS, CONF_ROOM_HANDOFF, CONF_CONTEXTUAL_FOLLOWUPS, "recent_followup_context", "conversation_cues", "vary_replies", "behaviour_explanations", "current_house_context", "moment_awareness", "room_memory", "know_people", "instant_answers", "carry_between_rooms", "read_the_room", "soft_night_replies", "voice_self_check", "local_commands", "instant_command_kinds", "shadow_reflexes", "voice_settings", "mishear_guard", "voice_run_health", "voice_slow_seconds", "history_from_speakers", "capability_awareness", "house_context_entities", "house_context_updates", CONF_RECOVERY, CONF_SESSION_SECONDS, CONF_GUARDED, CONF_LOCAL_COMPOSITION, "routine_verify", CONF_VOICE_UNLOCK, CONF_VOICE_SCRIPTS, CONF_UNDO, CONF_EVIDENCE,
+        CONF_LIVE_VOICE_CHECK, CONF_SPEECH_DELIVERY_HISTORY, "speech_failure_notification", CONF_SESSIONS, CONF_ROOM_HANDOFF, CONF_CONTEXTUAL_FOLLOWUPS, "recent_followup_context", "conversation_cues", "vary_replies", "behaviour_explanations", "current_house_context", "moment_awareness", "room_memory", "know_people", "instant_answers", "carry_between_rooms", "read_the_room", "soft_night_replies", "voice_self_check", "fact_check", "household_facts", "local_commands", "instant_command_kinds", "shadow_reflexes", "voice_settings", "mishear_guard", "voice_run_health", "voice_slow_seconds", "history_from_speakers", "capability_awareness", "house_context_entities", "house_context_updates", CONF_RECOVERY, CONF_SESSION_SECONDS, CONF_GUARDED, CONF_LOCAL_COMPOSITION, "routine_verify", CONF_VOICE_UNLOCK, CONF_VOICE_SCRIPTS, CONF_UNDO, CONF_EVIDENCE,
     ]),
     ("quiet", "Quiet & rooms", "mdi:weather-night", "When to keep it down, knowing when the house has gone to bed and woken up, and how rooms are worked out.", [
         CONF_QUIET_START, CONF_QUIET_END, CONF_BUSY_ENTITIES, CONF_SLEEP, CONF_SLEEP_MINUTES, CONF_SLEEP_IGNORE, CONF_BEDTIME_ROUTINES, CONF_SLEEP_ACTIONS,
@@ -440,7 +441,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ("mind", "Mind", "mdi:head-lightbulb-outline", "Remembering conversations, checking back on things, asking about what it can't explain, thinking over the day each night, a look at tomorrow each evening — and how many AI calls it may make a day.", [
         CONF_CONVERSATIONS, CONF_FOLLOW_UPS, CONF_CURIOSITY, CONF_REFLECTION, CONF_REFLECTION_TIME, CONF_FORESIGHT, CONF_FORESIGHT_TIME,
         CONF_SELF_TEST, CONF_SELF_TEST_HOUSEHOLD, CONF_DAILY_AI_LIMIT, CONF_BUDGET_DRIVE, CONF_BUDGET_NOTICING, CONF_BUDGET_CAMERAS, CONF_PROMPT_RECENT, CONF_RULES, CONF_RULE_OUTCOMES,
-        CONF_SELF_CHECK, CONF_SELF_ADJUST, CONF_LEARN_CORRECTIONS, CONF_NORMAL_DAY, CONF_THOUGHTS, CONF_SHARE_LEARNING, CONF_KNOWLEDGE, CONF_PROPOSALS, "background_thinker", "house_model", CONF_HOUSE_SCENARIOS, "life_memory", "goal_plans", "learn_skills", "keep_corrections", "learn_levels", "write_ups", "self_repair", CONF_PRIVACY_LOG, "feature_quiet_days", CONF_GOALS,
+        CONF_SELF_CHECK, CONF_SELF_ADJUST, CONF_LEARN_CORRECTIONS, CONF_NORMAL_DAY, CONF_THOUGHTS, CONF_SHARE_LEARNING, CONF_KNOWLEDGE, CONF_PROPOSALS, "background_thinker", "house_model", CONF_HOUSE_SCENARIOS, "life_memory", "goal_plans", "learn_skills", "keep_corrections", "learn_levels", "write_ups", "self_repair", "offline_cases", CONF_PRIVACY_LOG, "feature_quiet_days", CONF_GOALS,
     ]),
     ("updates", "Updates", "mdi:update", "Check for Sentient releases; installation stays under your control.", [CONF_UPDATE_CHECKER]),
     ("voicebackup", "Voice backup", "mdi:lifebuoy", "If the AI voice agent fails or times out, the same request goes to a backup agent so simple things still work. Point your Assist pipeline at the “with backup” agent to use it.", [
@@ -534,11 +535,11 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
         "telegram_enabled", "telegram_contacts",
     ]),
     ("skills", "Extra skills", "mdi:puzzle-outline", "Reading email through Home Assistant's IMAP integration, calendar clashes, a security check of your setup, making automations from plain English, and shopping and to-do lists by voice.", [
-        "email_read", "calendar_clashes", "security_audit", "automation_builder", "automation_review", "voice_lists",
+        "email_read", "calendar_clashes", "security_audit", "automation_builder", "automation_review", "automation_care", "voice_lists",
     ]),
     ("page", "This page", "mdi:monitor-dashboard", "The sidebar page and its Ask box.", [
         CONF_SIDEBAR, CONF_PAGE_ADMIN_ONLY, CONF_DASHBOARD, CONF_DASHBOARD_ALARM, CONF_DASHBOARD_ROOM_TEMPERATURES, CONF_DASHBOARD_TALK, CONF_DASHBOARD_HOUSE, CONF_DASHBOARD_HOUSE_CAMERAS, CONF_DASHBOARD_HOUSE_WORKING, CONF_DASHBOARD_HOUSE_REPLAY, CONF_DASHBOARD_HOUSE_GROUND,
-        CONF_DASHBOARD_HOUSE_POWER, CONF_DASHBOARD_HOUSE_SUN, CONF_SPATIAL_OCCUPANCY, CONF_SPATIAL_SENSORS, "custom_pages", CONF_SUGGESTIONS, CONF_WHATS_NEW, CONF_FRESH_PAGES, CONF_SIMPLE, CONF_CHAT_AGENT, CONF_PROMPT_MEMORIES, CONF_RELEVANT_MEMORIES,
+        CONF_DASHBOARD_HOUSE_POWER, CONF_DASHBOARD_HOUSE_SUN, *HOUSE_PARTS.values(), CONF_SPATIAL_OCCUPANCY, CONF_SPATIAL_SENSORS, "custom_pages", CONF_SUGGESTIONS, CONF_WHATS_NEW, CONF_FRESH_PAGES, CONF_SIMPLE, CONF_CHAT_AGENT, CONF_PROMPT_MEMORIES, CONF_RELEVANT_MEMORIES,
     ]),
 ]
 
@@ -1836,6 +1837,9 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_security)
     websocket_api.async_register_command(hass, ws_frigate_health)
     websocket_api.async_register_command(hass, ws_frigate_labels)
+    websocket_api.async_register_command(hass, ws_house_extras)
+    websocket_api.async_register_command(hass, ws_house_note)
+    websocket_api.async_register_command(hass, ws_house_note_remove)
     websocket_api.async_register_command(hass, ws_critical_test)
     websocket_api.async_register_command(hass, ws_reading_try)
     websocket_api.async_register_command(hass, ws_reading_stop)
@@ -1890,6 +1894,63 @@ def ws_house_occupancy(hass, connection, msg):
         hass, entry.runtime_data, lambda entity: user.permissions.check_entity(entity, POLICY_READ),
         area_id=msg.get("area"),
     ))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sentient/house/extras"})
+@page_access
+@callback
+def ws_house_extras(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """The jobs that are due, and what each routine would change, for the 3D house."""
+    from homeassistant.auth.permissions.const import POLICY_READ
+
+    from .house_extras import extras
+
+    entry = _entry(hass)
+    if entry is None or not _current(entry).get(CONF_DASHBOARD_HOUSE):
+        connection.send_result(msg["id"], {})
+        return
+    connection.send_result(msg["id"], extras(
+        hass, entry.runtime_data, lambda entity: connection.user.permissions.check_entity(entity, POLICY_READ)))
+
+
+def _house_notes(hass: HomeAssistant, connection, msg: dict[str, Any]):
+    from .house_extras import wanted
+
+    entry = _entry(hass)
+    if (entry is None or not _current(entry).get(CONF_DASHBOARD_HOUSE) or not wanted(_current(entry), "notes")
+            or entry.runtime_data.speech.guest_mode):
+        connection.send_error(msg["id"], "not_enabled", "Pinned notes are turned off.")
+        return None
+    return entry.runtime_data
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "sentient/house/note",
+    vol.Required("text"): vol.All(str, str.strip, vol.Length(min=1, max=200)),
+    vol.Required("room"): vol.All(str, vol.Length(min=1, max=40)),
+    vol.Optional("area"): vol.All(str, vol.Length(max=255)),
+})
+@page_access
+@callback
+def ws_house_note(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    from .house_extras import pin
+
+    if (rt := _house_notes(hass, connection, msg)) is None:
+        return
+    try:
+        connection.send_result(msg["id"], {"note": pin(rt, msg["text"], msg["room"], msg.get("area"))})
+    except ValueError as err:
+        connection.send_error(msg["id"], "not_kept", str(err))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sentient/house/note/remove", vol.Required("note"): vol.All(str, vol.Length(max=40))})
+@page_access
+@callback
+def ws_house_note_remove(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    from .house_extras import unpin
+
+    if (rt := _house_notes(hass, connection, msg)) is not None:
+        connection.send_result(msg["id"], {"removed": unpin(rt, msg["note"])})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "sentient/dashboard"})
@@ -2108,7 +2169,7 @@ SECTIONS: dict[str, list[dict[str, Any]]] = {
         {"title": "Conversations", "open": False, "names": [
             "conversation_sessions", CONF_QUIET_POWER, "session_seconds", "carry_on_minutes", "room_conversation_handoff",
             "contextual_followups", "recent_followup_context", "conversation_cues", "vary_replies",
-            "current_house_context", "moment_awareness", "room_memory", "know_people", "instant_answers", "carry_between_rooms", "read_the_room", "soft_night_replies", "voice_self_check", "local_commands", "instant_command_kinds", "shadow_reflexes", "voice_settings", "mishear_guard", "voice_run_health", "voice_slow_seconds", "history_from_speakers", "capability_awareness", "house_context_entities", "house_context_updates",
+            "current_house_context", "moment_awareness", "room_memory", "know_people", "instant_answers", "carry_between_rooms", "read_the_room", "soft_night_replies", "voice_self_check", "fact_check", "household_facts", "local_commands", "instant_command_kinds", "shadow_reflexes", "voice_settings", "mishear_guard", "voice_run_health", "voice_slow_seconds", "history_from_speakers", "capability_awareness", "house_context_entities", "house_context_updates",
             "ask_later", "put_right", "music", CONF_MUSIC_TRANSFER, "music_alexa", "music_alexa_service"]},
         {"title": "Guarded device control", "open": False, "names": [
             "guarded_control", CONF_LOCAL_COMPOSITION, "voice_unlock", "voice_scripts", "voice_undo", "recheck_unconfirmed"]},
@@ -2125,7 +2186,7 @@ SECTIONS: dict[str, list[dict[str, Any]]] = {
         {"title": "More thinking", "open": False, "names": [
             "curiosity", "thoughts", "normal_day", "knowledge_card", "goals", "goal_plans"]},
         {"title": "Learning & suggestions", "open": False, "names": [
-            "background_thinker", "house_model", CONF_HOUSE_SCENARIOS, "life_memory", "learn_skills", "keep_corrections", "learn_levels", "write_ups", "self_repair", "learn_corrections", "share_learning", "proposals", "self_adjust", "rules", CONF_RULE_OUTCOMES]},
+            "background_thinker", "house_model", CONF_HOUSE_SCENARIOS, "life_memory", "learn_skills", "keep_corrections", "learn_levels", "write_ups", "self_repair", "offline_cases", "learn_corrections", "share_learning", "proposals", "self_adjust", "rules", CONF_RULE_OUTCOMES]},
         {"title": "Advanced: AI budget & tuning", "open": False, "names": [
             "daily_ai_limit", "budget_drive", "budget_noticing", "budget_cameras", "prompt_recent"]},
         {"title": "Self-checks & privacy", "open": False, "names": ["self_check", "self_test", "self_test_household", "privacy_log", "feature_quiet_days"]},

@@ -4206,6 +4206,7 @@ class SentientAPI(llm.API):
         from .voice_api import SessionTool, IncidentsTool, ClarifyTool, DevicesTool
         from .security_voice import CameraActivityTool, SecurityEventTool, SecurityFeedbackTool
         from .music import backend
+        from .offline_cases import FindFaultTool
 
         rt0 = _runtime(self.hass)
         music_tools = []

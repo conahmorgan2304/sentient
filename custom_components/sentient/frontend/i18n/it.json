@@ -1848,5 +1848,12 @@
  "The house shows when it’s on, and a tap turns it on or off. If Home Assistant can’t turn it on, choose what does, such as a plug or a script.": "La casa mostra quando è acceso, e un tocco lo accende o lo spegne. Se Home Assistant non può accenderlo, scegli che cosa lo fa, come una presa o uno script.",
  "The house shows when it’s on. A tap turns it on or off, if Home Assistant can.": "La casa mostra quando è acceso. Un tocco lo accende o lo spegne, se Home Assistant può.",
  "How far down it looks (°)": "Quanto guarda in basso (°)",
- "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "La sua immagine è stesa sul terreno che copre. Se non combacia con la planimetria, cambia quanto guarda in basso."
+ "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "La sua immagine è stesa sul terreno che copre. Se non combacia con la planimetria, cambia quanto guarda in basso.",
+ "Put a light in the house:": "Metti una luce nella casa:",
+ "Which way it looks (°)": "Da che parte guarda (°)",
+ "Its picture is on the plan now. Change these numbers until the things in the picture lie where they are on the plan.": "La sua immagine ora è sulla pianta. Cambia questi numeri finché le cose nell’immagine non si trovano dove sono sulla pianta.",
+ "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "Trascinala dove è appesa. Spunta ogni stanza che illumina: brilla in tutte, e toccandone una qualsiasi si accende o si spegne.",
+ "Rooms it lights": "Stanze che illumina",
+ "Lights in this room": "Luci in questa stanza",
+ "A light can be in more than one room. Tick it in each room it lights.": "Una luce può stare in più di una stanza. Spuntala in ogni stanza che illumina."
 }

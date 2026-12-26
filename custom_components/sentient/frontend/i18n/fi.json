@@ -1848,5 +1848,12 @@
  "The house shows when it’s on, and a tap turns it on or off. If Home Assistant can’t turn it on, choose what does, such as a plug or a script.": "Talo näyttää, kun se on päällä, ja napautus kytkee sen päälle tai pois. Jos Home Assistant ei voi käynnistää sitä, valitse mikä voi, kuten pistorasia tai skripti.",
  "The house shows when it’s on. A tap turns it on or off, if Home Assistant can.": "Talo näyttää, kun se on päällä. Napautus kytkee sen päälle tai pois, jos Home Assistant voi.",
  "How far down it looks (°)": "Kuinka alas se katsoo (°)",
- "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "Sen kuva asetetaan sen kattaman maan päälle. Jos se ei osu pohjaan, muuta, kuinka alas se katsoo."
+ "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "Sen kuva asetetaan sen kattaman maan päälle. Jos se ei osu pohjaan, muuta, kuinka alas se katsoo.",
+ "Put a light in the house:": "Lisää valo taloon:",
+ "Which way it looks (°)": "Mihin suuntaan se katsoo (°)",
+ "Its picture is on the plan now. Change these numbers until the things in the picture lie where they are on the plan.": "Sen kuva on nyt pohjapiirroksen päällä. Muuta näitä lukuja, kunnes kuvan asiat ovat siellä, missä ne ovat piirroksessa.",
+ "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "Vedä se sinne, missä se roikkuu. Valitse jokainen huone, jonka se valaisee: se hehkuu niissä kaikissa, ja minkä tahansa napautus kytkee sen.",
+ "Rooms it lights": "Huoneet, jotka se valaisee",
+ "Lights in this room": "Tämän huoneen valot",
+ "A light can be in more than one room. Tick it in each room it lights.": "Valo voi olla useammassa huoneessa. Valitse se jokaisessa huoneessa, jonka se valaisee."
 }

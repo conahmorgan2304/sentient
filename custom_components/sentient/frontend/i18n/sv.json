@@ -1848,5 +1848,12 @@
  "The house shows when it’s on, and a tap turns it on or off. If Home Assistant can’t turn it on, choose what does, such as a plug or a script.": "Huset visar när det är på, och ett tryck slår på eller av det. Om Home Assistant inte kan slå på det väljer du vad som gör det, till exempel ett uttag eller ett skript.",
  "The house shows when it’s on. A tap turns it on or off, if Home Assistant can.": "Huset visar när det är på. Ett tryck slår på eller av det, om Home Assistant kan.",
  "How far down it looks (°)": "Hur mycket den tittar nedåt (°)",
- "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "Dess bild läggs över marken den täcker. Om den inte stämmer med planen ändrar du hur mycket den tittar nedåt."
+ "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "Dess bild läggs över marken den täcker. Om den inte stämmer med planen ändrar du hur mycket den tittar nedåt.",
+ "Put a light in the house:": "Sätt en lampa i huset:",
+ "Which way it looks (°)": "Åt vilket håll den tittar (°)",
+ "Its picture is on the plan now. Change these numbers until the things in the picture lie where they are on the plan.": "Bilden ligger nu på planen. Ändra siffrorna tills sakerna i bilden ligger där de är på planen.",
+ "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "Dra den dit den hänger. Kryssa för varje rum den lyser upp: den lyser i alla, och ett tryck på något av dem tänder eller släcker den.",
+ "Rooms it lights": "Rum den lyser upp",
+ "Lights in this room": "Lampor i det här rummet",
+ "A light can be in more than one room. Tick it in each room it lights.": "En lampa kan finnas i mer än ett rum. Kryssa för den i varje rum den lyser upp."
 }

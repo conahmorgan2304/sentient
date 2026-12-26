@@ -1848,5 +1848,12 @@
  "The house shows when it’s on, and a tap turns it on or off. If Home Assistant can’t turn it on, choose what does, such as a plug or a script.": "Το σπίτι δείχνει πότε είναι αναμμένο και ένα πάτημα το ανάβει ή το σβήνει. Αν το Home Assistant δεν μπορεί να το ανάψει, επιλέξτε τι το ανάβει, όπως μια πρίζα ή ένα σενάριο.",
  "The house shows when it’s on. A tap turns it on or off, if Home Assistant can.": "Το σπίτι δείχνει πότε είναι αναμμένο. Ένα πάτημα το ανάβει ή το σβήνει, αν μπορεί το Home Assistant.",
  "How far down it looks (°)": "Πόσο κοιτάζει προς τα κάτω (°)",
- "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "Η εικόνα της απλώνεται πάνω στο έδαφος που καλύπτει. Αν δεν ταιριάζει με την κάτοψη, αλλάξτε πόσο κοιτάζει προς τα κάτω."
+ "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "Η εικόνα της απλώνεται πάνω στο έδαφος που καλύπτει. Αν δεν ταιριάζει με την κάτοψη, αλλάξτε πόσο κοιτάζει προς τα κάτω.",
+ "Put a light in the house:": "Βάλε ένα φως στο σπίτι:",
+ "Which way it looks (°)": "Προς τα πού κοιτάζει (°)",
+ "Its picture is on the plan now. Change these numbers until the things in the picture lie where they are on the plan.": "Η εικόνα της είναι τώρα πάνω στο σχέδιο. Άλλαξε αυτούς τους αριθμούς μέχρι τα πράγματα στην εικόνα να βρεθούν εκεί που είναι στο σχέδιο.",
+ "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "Σύρε το εκεί που κρέμεται. Τσέκαρε κάθε δωμάτιο που φωτίζει: ανάβει σε όλα, και ένα άγγιγμα σε οποιοδήποτε το ανάβει ή το σβήνει.",
+ "Rooms it lights": "Δωμάτια που φωτίζει",
+ "Lights in this room": "Φώτα σε αυτό το δωμάτιο",
+ "A light can be in more than one room. Tick it in each room it lights.": "Ένα φως μπορεί να είναι σε περισσότερα από ένα δωμάτια. Τσέκαρέ το σε κάθε δωμάτιο που φωτίζει."
 }

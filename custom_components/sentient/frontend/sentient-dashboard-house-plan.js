@@ -6,6 +6,7 @@
  *
  * Metres. x runs left to right, z from the front of the house (-) to the back (+). Shared by the view and the editor.
  */
+import {settle} from "./sentient-dashboard-house-furniture.js";
 export const PARTS = ["floors", "rooms", "openings", "stairs", "items"];
 const copy = (value) => JSON.parse(JSON.stringify(value));
 const list = (value) => Array.isArray(value) ? value : [];
@@ -357,6 +358,24 @@ export function sightOf(home, camera, walls = wallsOf(home, home.rooms.find((roo
   return {x, z, edge};
 }
 
+/* Where a camera sees each point of the ground: how far along (0 to 1) and down its picture, or null when it can't. dx, dz: metres
+   from the camera on the plan. The model's own picture on the ground (pictures) works out the same in the graphics chip. */
+export function seenAt(camera, ratio) {
+  const half = camera.wide * Math.PI / 360, bent = camera.wide > FLAT, tall = bent ? half * ratio : Math.atan(Math.tan(half) * ratio);
+  const across = bent ? half : Math.tan(half), down = bent ? tall : Math.tan(tall), h = Math.max(.4, camera.h);
+  const tilt = (camera.tilt ?? lookDown(camera, ratio)) * Math.PI / 180, c = Math.cos(tilt), s = Math.sin(tilt), turn = camera.aim * Math.PI / 180;
+  const ax = Math.sin(turn), az = -Math.cos(turn);
+  return (dx, dz) => {
+    const ahead = dx * ax + dz * az, side = dz * ax - dx * az, f = ahead * c + h * s, up = ahead * s - h * c;
+    if (f < .001) return null;
+    const u = (bent ? Math.atan2(side, f) : side / f) / across, v = (bent ? Math.atan2(up, Math.hypot(f, side)) : up / f) / down;
+    return Math.abs(u) > 1 || Math.abs(v) > 1 ? null : [u / 2 + .5, .5 - v / 2];
+  };
+}
+
+/* A light, once for each room it lights: itself, then again where it hangs in the others. */
+export const spotsOf = (lamp) => lamp.also ? [lamp, ...lamp.also.map((spot) => ({...lamp, ...spot, also:undefined, again:1}))] : [lamp];
+
 /* The whole house, ready to draw: a copy of the plan with every lamp, switch and sensor in its room. */
 export function houseOf(hass, stock, saved) {
   const home = copy(saved || firstPlan(hass, stock));
@@ -370,6 +389,7 @@ export function houseOf(hass, stock, saved) {
   for (const room of mains) {   // a room drawn by hand follows the area it was given, else the one with its name
     if (!room.area || !areas.some((area) => area.id === room.area)) room.area = areas.find((area) => area.name === plain(room.name))?.id || "";
   }
+  const whole = (room) => partOf(home, room).id;
   const roomFor = (row) => row.area && mains.find((room) => room.area === row.area);
   const put = (rows, spread) => {
     const placed = [], loose = [];
@@ -377,7 +397,12 @@ export function houseOf(hass, stock, saved) {
       const place = home.places[row.id], room = place && home.rooms.find((r) => r.id === place.room);
       // where it was put by hand stands until Home Assistant moves it to another area
       const main = room && partOf(home, room).area, still = place?.area ? place.area === row.area : !row.area || !main || main === row.area || !roomFor(row);
-      if (room && still) placed.push({...row, room:room.id, p:place.p, set:1});
+      const also = [], lit = new Set([room && whole(room)]);   // the other rooms it lights, each once
+      for (const spot of place?.also || []) {
+        const other = home.rooms.find((r) => r.id === spot.room);
+        if (other && !lit.has(whole(other))) { lit.add(whole(other)); also.push({room:other.id, p:spot.p}); }
+      }
+      if (room && still) placed.push({...row, room:room.id, p:place.p, set:1, ...(also.length && {also})});
       else if (roomFor(row)) placed.push({...row, room:roomFor(row).id});
       else loose.push(row);
     }
@@ -397,6 +422,7 @@ export function houseOf(hass, stock, saved) {
   pairContacts(home, stock.contacts);
   const linked = new Set(home.openings.map((opening) => opening.sensor).filter(Boolean));
   home.contacts = stock.contacts.map((contact) => ({...contact, room:roomFor(contact)?.id || "", drawn:linked.has(contact.id)}));
+  settle(home);
   return home;
 }
 
@@ -409,7 +435,7 @@ export function squeeze(home) {
   const after = high.map((v, i) => Math.min(1, LONG / Math.max(.01, Math.max(v, ...outside.map((room) => room.r[i + 2])) - v)));
   const at = (v, i) => v < low[i] ? low[i] - (low[i] - v) * before[i] : v > high[i] ? high[i] + (v - high[i]) * after[i] : v;
   const scale = (v, i) => v < low[i] ? before[i] : v > high[i] ? after[i] : 1;
-  for (const row of [...home.lamps, ...home.things, ...home.cameras]) {
+  for (const row of [...home.lamps, ...home.lamps.flatMap((lamp) => lamp.also || []), ...home.things, ...home.cameras]) {
     const room = outside.find((r) => r.id === row.room);
     if (!room) continue;
     const [a, b, c, d] = room.r, to = room.r.map((v, i) => at(v, i % 2));
@@ -447,7 +473,7 @@ export const PICTURES = {
   tv:"M3 5h18v11H3zM12 16v4M8 20h8",
   washer:"M5 3h14v18H5zM12 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8M8 6h1M12 6h4",
   cooker:"M5 3h14v18H5zM5 8h14M8 5.5h.5M12 5.5h.5M16 5.5h.5M8 12h8v5H8z",
-  play:"M7 4.5v15l12-7.5z",
+  pause:"M8 5v14M16 5v14", play:"M7 4.5v15l12-7.5z",
   mind:"M12 4v3M12 17v3M4 12h3M17 12h3M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6.3 6.3l2.2 2.2M15.5 15.5l2.2 2.2M17.7 6.3l-2.2 2.2M8.5 15.5l-2.2 2.2",
   hush:"M4 10v4h3l5 4V6l-5 4zM16 9.5l5 5M21 9.5l-5 5",
   guest:"M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M16 11a2.5 2.5 0 1 0 0-5M17.5 14.2c1.9.6 3 2.3 3 4.8",
@@ -459,6 +485,27 @@ export const PICTURES = {
   alarm:"M12 3l7 2.5V11c0 4.5-3 8-7 10-4-2-7-5.5-7-10V5.5z",
   plus:"M12 5v14M5 12h14",
   send:"M4 12h15M13 6l6 6-6 6",
+  music:"M9 18V6l10-2v11.5M9 18a2.5 2.5 0 1 1-2.5-2.5A2.5 2.5 0 0 1 9 18zM19 15.5a2.5 2.5 0 1 1-2.5-2.5 2.5 2.5 0 0 1 2.5 2.5z",
+  speaker:"M7 3h10v18H7zM12 10.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M12 6.5h.01",
+  microwave:"M3 6h18v12H3zM15 6v12M18 9.5h.01M18 13h.01M5.5 8.5h7v7h-7z",
+  toaster:"M5 18v-7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v7zM8 8V4.5M12 8V4M16 8V4.5M19 13h2",
+  purifier:"M8 21V6a4 4 0 0 1 8 0v15zM8 13h8M8 16h8M12 7.5h.01M4 9c1.5-1 1.5-3 0-4M20 9c-1.5-1-1.5-3 0-4",
+  lamp:"M8 4h8l3 8H5zM12 12v8M8.5 20h7",
+  vacuum:"M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M5.5 8h13",
+  tree:"M12 3 7 10h3l-4 6h12l-4-6h3zM12 16v5",
+  more:"M5 12h.01M12 12h.01M19 12h.01M5 5h.01M12 5h.01M19 5h.01M5 19h.01M12 19h.01M19 19h.01",
+  leave:"M14 4H6v16h8M10 12h11M17.5 8.5 21 12l-3.5 3.5",
+  moon:"M19 14.5A7.5 7.5 0 0 1 9.5 5 7.5 7.5 0 1 0 19 14.5z",
+  battery:"M4 8h14v8H4zM18 10.5h2.5v3H18M7 10.5v3",
+  tools:"M14.5 6.5a4 4 0 0 1 5-1l-2.7 2.7 1.5 1.5L21 7a4 4 0 0 1-5.5 4.7L8 19.5 4.5 16l7.8-7.5a4 4 0 0 1 2.2-2z",
+  exit:"M4 21V4h9v17M4 21h16M10 12.5h.01M16 9l4 3-4 3M20 12h-5",
+  clock:"M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 8v4.5l3 2",
+  pin:"M9 3.5h6l-1 6 3 3.5H7l3-3.5zM12 13v7.5",
+  star:"M12 4l2.4 5.2 5.6.7-4.1 3.8 1.1 5.6-5-2.8-5 2.8 1.1-5.6L4 9.9l5.6-.7z",
+  scene:"M4 18h16M6 18a6 6 0 0 1 12 0M12 5v3M5 8.5l2 2M19 8.5l-2 2",
+  smoke:"M7 20c-2-2 0-4 2-5s3-3 1-5M13 20c-2-2 0-4 2-5s3-3 1-5M8 6c1-2 3-2 4-3",
+  drop:"M12 4c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9z",
+  check:"M5 12.5l4.5 4.5L19 7.5",
 };
 const BY_THING = [
   [/kettle|wasserkocher|bouilloire|hervidor/i, "kettle"], [/coffee|kaffee|café|caffè|koffie/i, "coffee"], [/fan\b|purifier|ventilator/i, "fan"],
@@ -466,4 +513,4 @@ const BY_THING = [
   [/humidifier|diffuser|vapori[sz]er|mist/i, "mist"], [/fountain|pump|sprinkler|irrigation/i, "water"],
 ];
 export const pictureOf = (thing) => BY_THING.find(([re]) => re.test(thing.name))?.[1] || (thing.id.startsWith("fan.") ? "fan" : "plug");
-export const picture = (key) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PICTURES[key]}"/></svg>`;
+export const picture = (key) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PICTURES[key] || PICTURES.plug}"/></svg>`;

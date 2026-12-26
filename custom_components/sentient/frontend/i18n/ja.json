@@ -1848,5 +1848,12 @@
  "The house shows when it’s on, and a tap turns it on or off. If Home Assistant can’t turn it on, choose what does, such as a plug or a script.": "オンのときは家に表示され、タップでオン・オフできます。Home Assistantがオンにできない場合は、プラグやスクリプトなど、オンにするものを選んでください。",
  "The house shows when it’s on. A tap turns it on or off, if Home Assistant can.": "オンのときは家に表示されます。Home Assistantが対応していれば、タップでオン・オフできます。",
  "How far down it looks (°)": "下向きの角度（°）",
- "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "映している地面の上に映像を重ねます。間取りと合わないときは、下向きの角度を変えてください。"
+ "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "映している地面の上に映像を重ねます。間取りと合わないときは、下向きの角度を変えてください。",
+ "Put a light in the house:": "家に照明を置く:",
+ "Which way it looks (°)": "向いている方向 (°)",
+ "Its picture is on the plan now. Change these numbers until the things in the picture lie where they are on the plan.": "映像を間取り図に重ねています。映像の中の物が間取り図の位置に合うまで、数値を変えてください。",
+ "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "吊られている場所までドラッグします。照らす部屋すべてにチェックを入れると、そのすべてで光り、どの部屋をタップしても切り替わります。",
+ "Rooms it lights": "照らす部屋",
+ "Lights in this room": "この部屋の照明",
+ "A light can be in more than one room. Tick it in each room it lights.": "1 つの照明を複数の部屋に置けます。照らす部屋ごとにチェックを入れてください。"
 }

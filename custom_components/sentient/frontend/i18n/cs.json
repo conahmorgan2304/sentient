@@ -1848,5 +1848,12 @@
  "The house shows when it’s on, and a tap turns it on or off. If Home Assistant can’t turn it on, choose what does, such as a plug or a script.": "Dům ukazuje, když je zapnutý, a klepnutí ho zapne nebo vypne. Pokud ho Home Assistant zapnout neumí, vyberte, co ho zapne, třeba zásuvku nebo skript.",
  "The house shows when it’s on. A tap turns it on or off, if Home Assistant can.": "Dům ukazuje, když je zapnuto. Klepnutí zapne nebo vypne, pokud to Home Assistant umí.",
  "How far down it looks (°)": "Jak moc míří dolů (°)",
- "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "Její obraz leží na ploše, kterou zabírá. Pokud nesedí s plánem, změňte, jak moc míří dolů."
+ "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "Její obraz leží na ploše, kterou zabírá. Pokud nesedí s plánem, změňte, jak moc míří dolů.",
+ "Put a light in the house:": "Umístit světlo do domu:",
+ "Which way it looks (°)": "Kterým směrem se dívá (°)",
+ "Its picture is on the plan now. Change these numbers until the things in the picture lie where they are on the plan.": "Její obraz je teď na plánu. Měňte tato čísla, dokud věci na obrazu neleží tam, kde jsou na plánu.",
+ "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "Přetáhněte ho tam, kde visí. Zaškrtněte každou místnost, kterou osvětluje: svítí ve všech a klepnutí na kteroukoli ho přepne.",
+ "Rooms it lights": "Místnosti, které osvětluje",
+ "Lights in this room": "Světla v této místnosti",
+ "A light can be in more than one room. Tick it in each room it lights.": "Světlo může být ve více místnostech. Zaškrtněte ho v každé, kterou osvětluje."
 }

@@ -278,3 +278,15 @@ async def test_switched_off_it_stops_and_forgets(house):
     house.rt.offline_cases.configure()
     assert not house.rt.offline_cases.cases
     assert "error" in await house.tool(action="start", device="porch")
+
+
+async def test_the_voice_is_given_the_tool_until_its_switched_off(hass, house):
+    from homeassistant.helpers import llm
+
+    async def names():
+        context = llm.LLMContext(platform="test", context=Context(), language="en", assistant="conversation", device_id=None)
+        return {t.name for t in (await llm.async_get_api(hass, "sentient", context)).tools}
+
+    assert "sentient_find_fault" in await names()
+    house.rt.options["offline_cases"] = False
+    assert "sentient_find_fault" not in await names()

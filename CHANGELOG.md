@@ -1,6 +1,36 @@
 # Changelog
 
+## 2.4.0
+
+- **Counts, times and "how long" from the records.** "How many times did the back door open today?", "how long was the heating on yesterday?", "when was the kettle last on?", "how cold did the bedroom get last night?" and "more than yesterday?" are answered from Home Assistant's history with no AI call, and so is a follow-up such as "and the day before?". Follow-ups last two minutes, for the same person on the same speaker. Anything it can't be sure of goes to the AI, which has the same figures through one tool. A gap in the records makes it "at least". English for now. Settings → Voice: "Counts and times from the records".
+- **Figures are checked before they're spoken.** Counts, times, temperatures, the heating's setting and "all the lights are off" in an AI reply are compared with what was looked up, also when the reply starts early. A wrong figure is looked up once more, read-only, and put right, or that one sentence is left out. No second AI. Settings → Voice: "Check figures before speaking".
+- **Automation changes by voice can be put back.** Before your yes you hear which other automation it clashes with or repeats, and how an edit would have gone lately. "Put that change back" restores it exactly, or takes a new one away. A week later the timeline says how often it ran and whether anyone kept switching things back. Settings → System → Extras: "Look after automation changes".
+- **"Find out why the porch sensor keeps going offline."** Sentient sets each drop-out beside what else happened: others on the same hub, a plug switched off, a low battery, a weak signal, the time of day, Home Assistant restarting. It says once what it found, with the evidence, or after a week that it doesn't know. Restarting an integration waits for an administrator's yes, and the week after a repair is watched to see whether it held. It carries on through restarts. Settings → Mind: "Find out why devices drop off".
+
 ## 2.3.0
+
+The 3D house:
+
+- **A light can be in more than one room.** One light over an open kitchen and dining room only ever lit the kitchen. In the layout editor, tap a light under Things and tick every room it lights, or pick a room and tick its lights. It glows in each of them, has its own place in each, and tapping, sliding or opening any of those rooms works it. It's still one light in the counts and in "Lights off".
+- **Lights with no room.** A light that isn't in any Home Assistant area, or whose area isn't on the plan, can be put in the house: Things → "Put a light in the house".
+- **Lining up a camera.** Tap a camera in the layout editor and its latest picture lies on the plan, the way Watch lays it on the ground, and follows as you change the numbers. Which way it looks can now be typed too, and turning it by its dot is no longer held to steps of five degrees.
+- **Things you can add and tap.** Kettle, coffee machine, microwave, toaster, air purifier, air diffuser, fan, portable heater, floor and table lamps, speakers, a robot vacuum and a Christmas tree join the furniture. Put them in a room in the layout editor, pick the device each works with, and tap it on the house. A heater needs a second tap.
+- **Floors and walls.** Each room can have a pattern, a colour or a photo of its own on the floor and on the walls. A photo is kept in Home Assistant's own image store.
+- **Leaving and bedtime.** More → Leaving, or Bedtime, lists what is still on or open and lights it up. Tap one to sort it out, or turn them all off. Tick what may stay on in the layout editor.
+- **Trouble spots and jobs.** Low batteries, devices that don't answer, sensors that haven't changed for days, and maintenance that is due, each where it is.
+- **Pointing.** The house turns to the room or device Sentient is talking about, and to the door or gate when somebody is there, with its camera.
+- **Weather and season.** Rain, snow, wind and night around the house, rain coming in at an open window, heat getting out of an open one, and small touches for the time of year.
+- **Music.** The house shows which speakers are playing. Drag the music to another room to move it, where the two speakers can hand it over.
+- **Moods, scenes and lamp colours.** Four moods for each room and its scenes. Hold a lamp for brightness and colour.
+- **Close-ups and your own views.** Double-tap a room to step inside. Views you keep are saved to your Home Assistant user.
+- **Try a routine first.** More → Try a routine shows what a routine, a scene or a script would change before you run it. Nothing is switched until you say so.
+- **The day in a minute** plays the last day back.
+- **Safety view.** When a smoke, gas or water sensor goes off, the house opens there and shows the nearest way out. It only knows the doors you have drawn, and it doesn't replace an alarm.
+- **Pinned notes and talking to a room.** Pin a note to a room, which Sentient remembers too, or type something for a speaker in that room to say.
+- **Idle and guests.** Left alone, the house turns slowly. While Guest mode is on it only shows what you let guests use.
+- All of these have their own switch in Settings → System → This page, on with the House view.
+
+The rest of Sentient:
 
 - **Everyday requests without the AI.** Simple commands are understood the way people say them: "Can we turn the kettle on, please? I'd love a brew." Switching something on is done straight away when one of your own offers does exactly that, and "turn the heating up" or "down" works for the one heating thermostat, to the temperature an offer uses or by a degree. "Ask first" labels, the never-touch list, what's shared with voice and guarded control still apply. Today's and tomorrow's weather, "will it rain?" and "what did you say?" are answered from the house too, and "Yeah, no." is a no.
 - **Air boxes that make up their carbon dioxide.** Many report their fumes (VOC) reading plus 400 as carbon dioxide. Sentient now spots that, speaks of fumes and quotes no number. Very bad air gets stronger words, once.
