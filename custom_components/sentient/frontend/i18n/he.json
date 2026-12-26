@@ -1848,5 +1848,12 @@
  "The house shows when it’s on, and a tap turns it on or off. If Home Assistant can’t turn it on, choose what does, such as a plug or a script.": "הבית מראה מתי זה דולק, ולחיצה מדליקה או מכבה. אם Home Assistant לא יכול להדליק, בחרו מה כן, למשל שקע או סקריפט.",
  "The house shows when it’s on. A tap turns it on or off, if Home Assistant can.": "הבית מראה מתי זה דולק. לחיצה מדליקה או מכבה, אם Home Assistant יכול.",
  "How far down it looks (°)": "כמה היא מביטה למטה (°)",
- "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "התמונה שלה נפרסת על השטח שהיא מכסה. אם היא לא מתאימה לתוכנית, שנו כמה היא מביטה למטה."
+ "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "התמונה שלה נפרסת על השטח שהיא מכסה. אם היא לא מתאימה לתוכנית, שנו כמה היא מביטה למטה.",
+ "Put a light in the house:": "הוספת אור לבית:",
+ "Which way it looks (°)": "לאן היא מסתכלת (°)",
+ "Its picture is on the plan now. Change these numbers until the things in the picture lie where they are on the plan.": "התמונה שלה מונחת עכשיו על התוכנית. שנו את המספרים עד שהדברים בתמונה יהיו במקומם על התוכנית.",
+ "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "גררו אותו למקום שבו הוא תלוי. סמנו כל חדר שהוא מאיר: הוא זוהר בכולם, והקשה על כל אחד מהם מדליקה או מכבה אותו.",
+ "Rooms it lights": "חדרים שהוא מאיר",
+ "Lights in this room": "אורות בחדר הזה",
+ "A light can be in more than one room. Tick it in each room it lights.": "אור יכול להיות ביותר מחדר אחד. סמנו אותו בכל חדר שהוא מאיר."
 }

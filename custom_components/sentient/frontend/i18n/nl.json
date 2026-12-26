@@ -1848,5 +1848,12 @@
  "The house shows when it’s on, and a tap turns it on or off. If Home Assistant can’t turn it on, choose what does, such as a plug or a script.": "Het huis laat zien wanneer het aan is, en een tik zet het aan of uit. Kan Home Assistant het niet aanzetten, kies dan wat dat wel doet, zoals een stekker of een script.",
  "The house shows when it’s on. A tap turns it on or off, if Home Assistant can.": "Het huis laat zien wanneer het aan is. Een tik zet het aan of uit, als Home Assistant dat kan.",
  "How far down it looks (°)": "Hoe ver hij omlaag kijkt (°)",
- "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "Zijn beeld ligt over de grond die hij ziet. Klopt dat niet met de plattegrond, verander dan hoe ver hij omlaag kijkt."
+ "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "Zijn beeld ligt over de grond die hij ziet. Klopt dat niet met de plattegrond, verander dan hoe ver hij omlaag kijkt.",
+ "Put a light in the house:": "Zet een lamp in het huis:",
+ "Which way it looks (°)": "Welke kant hij op kijkt (°)",
+ "Its picture is on the plan now. Change these numbers until the things in the picture lie where they are on the plan.": "Het beeld ligt nu op de plattegrond. Verander deze getallen tot de dingen in het beeld liggen waar ze op de plattegrond zijn.",
+ "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "Sleep hem naar waar hij hangt. Vink elke kamer aan die hij verlicht: hij brandt in allemaal, en een tik op een ervan schakelt hem.",
+ "Rooms it lights": "Kamers die hij verlicht",
+ "Lights in this room": "Lampen in deze kamer",
+ "A light can be in more than one room. Tick it in each room it lights.": "Een lamp kan in meer dan één kamer zijn. Vink hem aan in elke kamer die hij verlicht."
 }

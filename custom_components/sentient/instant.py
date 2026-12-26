@@ -4,6 +4,8 @@ A cheap model still takes two or three seconds a turn. Plenty of what's asked ne
 
 * "What time is it?" — the clock;
 * "What's the temperature outside?" / "How cold is it outside?" — the weather the house already uses;
+* "What's the weather like tomorrow?" / "Will it rain today?" — the same weather's daily forecast;
+* "What did you say?" — its own last words here;
 * "Is the kitchen light on?" / "Is the back door open?" — one device, named exactly, that voice may use;
 * "How warm is it in the bedroom?" — the room's own temperature sensor (or its thermostat's reading);
 * "When's my next alarm?", "Did anyone come round?", "Is the house locked up?" — Sentient's own records;
@@ -363,9 +365,93 @@ async def household_answer(hass: HomeAssistant, rt: Any, text: str, context: Con
     return None
 
 
+# ----- today's and tomorrow's weather, and "what did you say?" (26 Dec: asked every day, two seconds each from the AI) --
+_DAY = r"(?P<day>today|tomorrow)"
+_ASK = r"(?:(?:can|could) you tell me |tell me |do you know )?(?:about )?"
+_SKY = r"(?:weather(?: forecast)?|forecast|temperature)"
+FORECAST = tuple(re.compile(rf"^(?:hey,? )?{pattern}(?:,? please)?\s*[?.!]*$", re.I) for pattern in (
+    rf"{_ASK}(?:what(?:['’]s| is| will)? )?the {_SKY}(?: (?:is|be|will be))?(?: (?:going to|gonna) be)?(?: like)?(?: for)? {_DAY}",
+    rf"{_ASK}what(?:['’]s| is) {_DAY}['’]s {_SKY}(?: like)?",
+    rf"{_ASK}how (?:warm|cold|hot) (?:will it be|is it (?:going to|gonna) be) {_DAY}",
+    rf"what(?:['’]s| is) it (?:going to|gonna) be like (?:outside )?{_DAY}"))
+RAIN = re.compile(rf"^(?:(?:will it|is it (?:going to|gonna)) rain(?: at all)?|do (?:i|we) need (?:an umbrella|a coat for the rain)|"
+                  rf"is there (?:any )?rain(?: forecast| due| coming)?) {_DAY}\s*[?.!]*$", re.I)
+SKY = {"sunny": "sunny", "clear": "clear", "clear-night": "clear", "partlycloudy": "partly cloudy", "cloudy": "cloudy",
+       "rainy": "rainy", "pouring": "very wet", "lightning": "stormy", "lightning-rainy": "stormy and wet", "fog": "foggy",
+       "snowy": "snowy", "snowy-rainy": "sleety", "hail": "wet with hail", "windy": "windy", "windy-variant": "windy"}
+_WET_SKY = {"rainy", "pouring", "lightning-rainy", "snowy-rainy", "hail"}
+FORECAST_WITHIN = 5  # seconds
+SAID = re.compile(r"^(?:sorry,? )?(?:what did you (?:just )?say|(?P<did>did you (?:just )?say something)|what was that you said)\s*[?.!]*$", re.I)
+
+
+async def _forecast(hass: HomeAssistant, options: dict[str, Any], day: str, rain_only: bool,
+                    readable: Callable[[str], bool]) -> str | None:
+    """What the house's own weather forecast says of today or tomorrow; None when it has no entry for that day."""
+    import asyncio
+    from datetime import timedelta
+
+    from .numeric import finite_float
+
+    weather_id = options.get("briefing_weather") or next((w.entity_id for w in hass.states.async_all("weather")), None)
+    if not weather_id or not readable(weather_id) or not hass.services.has_service("weather", "get_forecasts"):
+        return None
+    async with asyncio.timeout(FORECAST_WITHIN):
+        reply = await hass.services.async_call("weather", "get_forecasts", {"entity_id": weather_id, "type": "daily"},
+                                               blocking=True, return_response=True)
+    wanted = (dt_util.now() + timedelta(days=1 if day == "tomorrow" else 0)).date()
+    entry = None
+    for row in ((reply or {}).get(weather_id) or {}).get("forecast") or []:
+        when = dt_util.parse_datetime(str(row.get("datetime") or ""))
+        if when is not None and dt_util.as_local(when).date() == wanted:
+            entry = row
+            break
+    if entry is None or (sky := SKY.get(entry.get("condition"))) is None:
+        return None
+    chance = finite_float(entry.get("precipitation_probability"))
+    chance = round(chance) if chance is not None and 0 <= chance <= 100 else None
+    wet = entry["condition"] in _WET_SKY
+    if rain_only:
+        odds = f", with {_a(chance)} {chance}% chance" if chance is not None else ""
+        if wet and (chance is None or chance >= 50):
+            return f"Yes, rain is forecast {day}{odds}."
+        if chance is None:
+            amount = finite_float(entry.get("precipitation"))
+            return None if amount is None or amount > 0 else f"No, it should stay dry {day}."
+        if chance < 25 and not wet:
+            return f"No, it should stay dry {day}."
+        return f"It might: there's {_a(chance)} {chance}% chance of rain {day}."
+    high, low = finite_float(entry.get("temperature")), finite_float(entry.get("templow"))
+    parts = [f"a high of {round(high)} degrees" if high is not None else "",
+             f"a low of {round(low)}" + ("" if high is not None else " degrees") if low is not None else ""]
+    parts = [p for p in parts if p]
+    text = f"{'Tomorrow will be' if day == 'tomorrow' else "Today's forecast is"} {sky}" + (f", with {' and '.join(parts)}" if parts else "") + "."
+    if chance is not None and chance >= 30:
+        text += f" There's {_a(chance)} {chance}% chance of rain."
+    return text
+
+
+def _a(number: int | None) -> str:
+    return "an" if number in (8, 11, 18) or 80 <= (number or 0) <= 89 else "a"
+
+
+def _said(hass: HomeAssistant, rt: Any, device_id: str | None, last_reply: str, did: bool) -> str | None:
+    """The last thing said here: this conversation's own reply, else the last announcement in the room in the last hour."""
+    from .llm_api import _last_said_in
+
+    if last_reply:
+        return None if did else f"I said: {last_reply}"
+    from homeassistant.helpers import device_registry as dr
+
+    device = dr.async_get(hass).async_get(device_id) if device_id else None
+    area = ar.async_get(hass).async_get_area(device.area_id) if device is not None and device.area_id else None
+    if area is None or (last := _last_said_in(rt, area.name)) is None:
+        return None
+    return f"{'Yes' if did else 'At ' + last[0]}, I said: {last[1]}"
+
+
 async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context | None,
                        device_id: str | None = None, *, public_only: bool = False,
-                       language: str | None = None) -> str | None:
+                       language: str | None = None, last_reply: str = "") -> str | None:
     """An instant answer, or None for the AI to answer as usual."""
     options = getattr(rt, "options", {}) or {}
     if not options.get(CONF_INSTANT) or not text:
@@ -376,7 +462,10 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
     text = " ".join(text.split())
     polish = (language or "").lower().split("-")[0] == "pl"
     lock = LOCK.match(text)
-    if not lock and not is_question(text) and not (
+    english = (language or "en").lower().replace("_", "-").split("-")[0] == "en"
+    rain = RAIN.match(text) if english else None
+    ahead = rain or (next((m for pattern in FORECAST if (m := pattern.match(text))), None) if english else None)
+    if not lock and not ahead and not is_question(text) and not (
         polish and any(pattern.fullmatch(text) for pattern in (POLISH_WEATHER, POLISH_TIME, POLISH_DATE))
     ):
         return None
@@ -410,8 +499,12 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
         readable = await _entity_read_permission(hass, context)
         if OUTSIDE.match(text) or WEATHER.match(text) or (polish and POLISH_WEATHER.fullmatch(text)):
             return _outside(hass, options, readable)
+        if ahead:
+            return await _forecast(hass, options, ahead["day"].casefold(), rain is not None, readable)
         if public_only:
             return None
+        if english and not guest and (m := SAID.match(text)):
+            return _said(hass, rt, device_id, last_reply, bool(m["did"]))
         if m := STATE.match(text):
             st = _one_entity(hass, m.group("name"))
             if st is None or not readable(st.entity_id):

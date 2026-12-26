@@ -28,9 +28,29 @@ export const WORKS = {
   pond:{words:/fountain|\bpond|water feature|springbrunnen|fontaine|fuente|fontana|fontein/i, domains:["switch"], idle:3},
 };
 WORKS.bunk = WORKS.bed;
+/* the ones that are only here to be switched. `not`: words that mean another of them */
+const AIR = /purif|air ?clean|luftreinig|purificat|depurat|luchtreinig|oczyszczacz|luftren/i, MIST = /diffus|aroma|vapori[sz]|humidif|wax ?melt|scent|luftbefeucht|umidific|luchtbevocht/i;
+Object.assign(WORKS, {
+  kettle:{words:/kettle|wasserkocher|bouilloire|hervidor|bollitore|waterkoker|czajnik|vattenkokare|vandkoger|chaleira/i, domains:["switch", "sensor", "binary_sensor"], idle:15},
+  coffee:{words:/coffee|espresso|nespresso|kaffee|\bcafé|caffè|koffie|\bkaffe|ekspres/i, domains:["switch", "sensor", "binary_sensor"], idle:15},
+  microwave:{words:/microwave|mikrowelle|micro-?ondes|microondas|microonde|magnetron|mikrofal/i, domains:["switch", "sensor", "binary_sensor"], idle:15},
+  toaster:{words:/toaster|grille-?pain|tostador|tostapane|broodrooster|toster|brødrister|brödrost/i, domains:["switch", "sensor", "binary_sensor"], idle:15},
+  purifier:{words:AIR, domains:["fan", "switch", "humidifier"], idle:3},
+  diffuser:{words:MIST, domains:["humidifier", "fan", "switch", "light"], idle:3},
+  fan:{words:/\bfan\b|cooler|ventilat|air ?con|wentylator|\bfläkt/i, not:(name) => AIR.test(name) || MIST.test(name), domains:["fan", "switch", "climate"], idle:3},
+  heater:{words:/heater|heizlüfter|heizgerät|chauffage|calefactor|stufetta|kachel|grzejnik/i, domains:["climate", "switch", "fan"], idle:15},
+  floorlamp:{words:/\b(lamp|light|lights)\b|leuchte|lampe|lámpara|lampada|lampa/i, domains:["light", "switch"], idle:1},
+  speaker:{words:/./, not:(name, state) => TV.test(name) || state?.attributes?.device_class === "tv", domains:["media_player"], idle:5},
+  vacuum:{words:/./, domains:["vacuum"], idle:0},
+  tree:{words:/christmas|xmas|\btree\b|fairy|weihnacht|noël|navidad|natale|kerst|święt/i, domains:["switch", "light"], idle:1},
+});
+WORKS.tablelamp = WORKS.floorlamp;
+const SWITCHED = ["kettle", "coffee", "microwave", "toaster"];   // what turns it on is worth more here than what only measures it
+export const LAMPS = ["floorlamp", "tablelamp"];
 const NOT_IT = /autoplay|crossfade|alarm|do not disturb|adaptive|child ?lock|volume|temperature|energy|voltage|current\b/i;
 export const canWork = (piece) => Object.hasOwn(WORKS, piece.kind);
 export const TURNS_ON = ["switch", "fan", "light", "input_boolean", "script", "scene", "button", "input_button"];   // what can be asked to start something that can't start itself
+const CLIMATE_OFF = 128, CLIMATE_ON = 256;
 const CAN_ON = 128, CAN_OFF = 256;   // a media player's own word for what it can do
 
 /* every piece on the house: the usual furniture of rooms nobody arranged, and what was put there by hand */
@@ -54,11 +74,11 @@ export function candidates(hass, stock, home, piece, runs = []) {
     if (domain === "binary_sensor" && !["running", "power", "plug", "connectivity"].includes(kind) && !timed.has(id)) continue;
     const said = work.words.test(name) || work.words.test(id.replaceAll("_", " ")) || domain === "media_player" && piece.kind === "tv" && kind === "tv";
     const own = piece.kind === "radiator" && domain === "climate";   // a room's thermostat is its radiators, whatever it is called
-    if (!said && !own || NOT_IT.test(name)) continue;
+    if (!said && !own || NOT_IT.test(name) || work.not?.(name, state)) continue;
     const here = room?.area && area === room.area ? 2 : area ? 0 : place.length > 3 && tight(name).includes(place) ? 1.5 : alone ? 1 : 0;
     if (!here) continue;
     const can = domain === "media_player" ? ((state.attributes?.supported_features || 0) & CAN_ON ? 1 : 0) + (kind === "tv" ? 1 : 0) : 0;
-    rows.push({id, name, score:here * 100 + (timed.has(id) ? 40 : 0) + (work.domains.length - Math.max(0, work.domains.indexOf(domain))) * 8 + (picked.has(id) ? 5 : 0) + can + (said ? .5 : 0)});
+    rows.push({id, name, score:here * 100 + (timed.has(id) ? 40 : 0) + (SWITCHED.includes(piece.kind) && domain === work.domains[0] ? 60 : 0) + (work.domains.length - Math.max(0, work.domains.indexOf(domain))) * 8 + (picked.has(id) ? 5 : 0) + can + (said ? .5 : 0)});
   }
   rows.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
   if (!rows.length && piece.kind === "radiator" && room && !room.out && stock.climate.length === 1 && !gone.has(stock.climate[0].id)) rows.push({...stock.climate[0], score:1});   // one thermostat for the whole house
@@ -74,7 +94,7 @@ const named = (hass, ids) => {
 export function choices(hass, piece) {
   return named(hass, Object.keys(hass.states || {}).filter((id) => {
     const domain = domainOf(id), kind = hass.states[id].attributes?.device_class;
-    return shown(hass, id) && WORKS[piece.kind].domains.includes(domain) && (domain !== "sensor" || ["power", "enum"].includes(kind)) && (domain !== "binary_sensor" || ["running", "power", "plug", "connectivity"].includes(kind));
+    return shown(hass, id) && WORKS[piece.kind].domains.includes(domain) && !(piece.kind === "speaker" && kind === "tv") && (domain !== "sensor" || ["power", "enum"].includes(kind)) && (domain !== "binary_sensor" || ["running", "power", "plug", "connectivity"].includes(kind));
   }));
 }
 export function starters(hass, piece) {
@@ -100,6 +120,8 @@ export function linksOf(hass, stock, home, runs = []) {
 export function working(link, state, attributes, run) {
   const domain = domainOf(link.id);
   if (run) return Boolean(run.running);
+  if (link.kind === "speaker") return state === "playing" || state === "buffering";
+  if (domain === "vacuum") return DOWN.includes(state) ? null : ["cleaning", "returning"].includes(state);
   if (domain === "media_player") return !["off", "standby", ...DOWN].includes(state);   // a television that is off is often simply gone from the network
   if (DOWN.includes(state)) return null;
   if (domain === "climate") return attributes?.hvac_action ? ["heating", "preheating"].includes(attributes.hvac_action) : attributes ? state === "heat" : null;
@@ -113,7 +135,9 @@ export function working(link, state, attributes, run) {
 export function tapOf(link, state, attributes, on) {
   const domain = domainOf(link.id), can = attributes?.supported_features || 0;
   if (link.kind === "cooker" && !on) return "info";   // nobody should set a cooker going with a stray tap
-  if (["switch", "fan", "light", "input_boolean"].includes(domain) && !DOWN.includes(state)) return on ? "off" : "on";
+  if (link.kind === "speaker" || domain === "vacuum") return DOWN.includes(state) ? "info" : link.kind === "speaker" ? ["playing", "paused", "buffering", "idle", "on"].includes(state) ? on ? "pause" : "play" : "info" : on ? "dock" : "clean";
+  if (domain === "climate" && ["heater", "fan"].includes(link.kind) && !DOWN.includes(state) && can & (on || state !== "off" ? CLIMATE_OFF : CLIMATE_ON)) return on || state !== "off" ? "off" : "on";
+  if (["switch", "fan", "light", "input_boolean", "humidifier"].includes(domain) && !DOWN.includes(state)) return on ? "off" : "on";
   if (domain === "media_player" && !DOWN.includes(state) && can & (on ? CAN_OFF : CAN_ON)) return on ? "off" : "on";
   if (!on && link.start) return "start";
   return "info";

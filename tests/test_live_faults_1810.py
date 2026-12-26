@@ -32,6 +32,7 @@ def _door(hass, name, state="on"):
 
 async def test_rain_is_said_once_for_an_open_door_even_over_a_restart(hass: HomeAssistant, hass_storage, freezer):
     _door(hass, "back")
+    freezer.tick(timedelta(minutes=11))
     first, say = _rain(hass)
     await first.async_start()
     assert (await first.async_check())["said"] and say.await_count == 1
@@ -50,6 +51,7 @@ async def test_rain_is_said_once_for_an_open_door_even_over_a_restart(hass: Home
 
 async def test_another_opening_or_the_same_one_opened_again_is_worth_a_word(hass: HomeAssistant, freezer):
     _door(hass, "back")
+    freezer.tick(timedelta(minutes=11))
     obj, say = _rain(hass)
     await obj.async_check()
     _door(hass, "front")
@@ -63,6 +65,7 @@ async def test_another_opening_or_the_same_one_opened_again_is_worth_a_word(hass
     _door(hass, "back", "off")
     obj.open_now()
     _door(hass, "back")
+    freezer.tick(timedelta(minutes=11))
     assert (await obj.async_check())["said"] and say.await_count == 3
     freezer.tick(timedelta(hours=13))
     assert (await obj.async_check())["said"]  # half a day on

@@ -1848,5 +1848,12 @@
  "The house shows when it’s on, and a tap turns it on or off. If Home Assistant can’t turn it on, choose what does, such as a plug or a script.": "A ház mutatja, ha be van kapcsolva, és egy koppintás be- vagy kikapcsolja. Ha a Home Assistant nem tudja bekapcsolni, válaszd ki, mi tudja, például egy konnektor vagy egy szkript.",
  "The house shows when it’s on. A tap turns it on or off, if Home Assistant can.": "A ház mutatja, ha be van kapcsolva. Egy koppintás be- vagy kikapcsolja, ha a Home Assistant tudja.",
  "How far down it looks (°)": "Mennyire néz lefelé (°)",
- "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "A képe arra a talajra kerül, amelyet lát. Ha nem illik az alaprajzra, változtasd meg, mennyire néz lefelé."
+ "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "A képe arra a talajra kerül, amelyet lát. Ha nem illik az alaprajzra, változtasd meg, mennyire néz lefelé.",
+ "Put a light in the house:": "Lámpa elhelyezése a házban:",
+ "Which way it looks (°)": "Merre néz (°)",
+ "Its picture is on the plan now. Change these numbers until the things in the picture lie where they are on the plan.": "A képe most az alaprajzon van. Módosítsd ezeket a számokat, amíg a képen látható dolgok oda nem kerülnek, ahol az alaprajzon vannak.",
+ "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "Húzd oda, ahol lóg. Pipálj ki minden szobát, amelyet megvilágít: mindegyikben világít, és bármelyikre koppintva kapcsolható.",
+ "Rooms it lights": "Szobák, amelyeket megvilágít",
+ "Lights in this room": "A szoba lámpái",
+ "A light can be in more than one room. Tick it in each room it lights.": "Egy lámpa több szobában is lehet. Pipáld ki minden szobában, amelyet megvilágít."
 }

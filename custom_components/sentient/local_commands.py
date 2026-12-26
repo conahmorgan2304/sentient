@@ -19,6 +19,14 @@ device's own report:
 1.81 adds the volume of the speaker being spoken to ("volume 3", "a bit louder"): see voice_volume.py.
 Settings → "Instant commands can also" chooses which of these (all by default).
 
+2.3.1 (26 Dec) hears a command said the way people say it: "Can we turn the kettle on, please? I'd love a brew." It also
+does two more, both from what the household has already set up:
+- switching something on that one of its offers would switch on ("Shall I put the kettle on?" set up as an offer means
+  "put the kettle on" is known and allowed), named as the offer names it or by its own name;
+- the heating up or down, for the one thermostat chosen in Settings: up goes to the temperature an offer would set, or
+  one degree; "a bit" is one degree; down is one degree.
+Neither is done here with guarded control on, which asks before switching anything on.
+
 Anything less plain goes to the AI exactly as before: a room or area, a colour, a time ("in five minutes"), a device
 that isn't on or off now, a thermostat that is off, or a name more than one device shares.
 
@@ -88,6 +96,152 @@ class Job:
     kind: str  # "power", "brightness" or "heating"
     action: dict[str, Any] = field(default_factory=dict)  # what guarded control's checks are given
     value: Any = None  # "on"/"off", a percentage or a temperature
+    agreed: bool = False  # an offer the household set up does exactly this, so being asked outright is enough
+    called: str = ""  # what they called it, when that isn't the device's own name ("kettle")
+
+
+# ----- said the way people say it ------------------------------------------------------------------------------------
+_LEAD = re.compile(r"^(?:(?:hey|hi|oh|okay|ok|right|so|um|uh|er|well|i said|no,? i said)[, ]+)*"
+                   r"(?:(?:can|could|would|will) (?:you|we) (?:please |just |quickly |possibly )*|please |just |let's )*", re.I)
+_TRAIL = re.compile(r"(?:,? (?:please|for me|for us|thanks|thank you|cheers|now|mate|will you|would you))+$", re.I)
+# A sentence beside the command that asks for nothing: "It's cold." "I'd love a brew." "I said."
+_ASIDE = re.compile(
+    r"(?:(?:no,? )?i said|please|thanks|thank you|cheers|hey|hi|oh|okay|ok|right|"
+    r"(?:it's|it is|i'm|i am|we're|we are)(?: (?:a bit|a little|really|so|too|very|getting|quite|absolutely))*"
+    r" (?:cold|chilly|freezing|warm|hot|boiling|dark|bright|gloomy|loud|thirsty|parched|tired|stuffy)"
+    r"(?: (?:in here|in there|out here|now|today|tonight))?|"
+    r"i(?:'d| would| could) (?:love|really love|kill for|murder|do with) (?:a|some) "
+    r"(?!timer|alarm|reminder|light|song)[a-z]+(?: of [a-z]+)?)", re.I)
+
+
+def plainly(text: str) -> str:
+    """The command inside a polite or chatty request, or the text as it was: "Can we turn the kettle on, please? I'd
+    love a brew." is "turn the kettle on". Anything beside it that might ask for something else keeps the whole text."""
+    said = " ".join((text or "").replace("\u2019", "'").split())
+    parts = [p.strip(" ,") for p in re.split(r"[.!?]+(?:\s+|$)", said) if p.strip(" ,")]
+    asked = [p for p in parts if not _ASIDE.fullmatch(p)]
+    if len(asked) != 1:
+        return text
+    return _TRAIL.sub("", _LEAD.sub("", asked[0])).strip(" ,") or text
+
+
+_PUT_ON = (re.compile(r"(?:turn|switch|put|stick|pop|get|whack|bang) (?P<what>(?:the |my |our )?[\w][\w '-]{1,40}?) on(?: for (?:you|us))?"),
+           re.compile(r"(?:turn|switch|put|stick|pop) on (?P<what>(?:the |my |our )?[\w][\w '-]{1,40}?)"))
+
+
+def _put_on(text: str) -> str | None:
+    """What a phrase would put on: "stick the kettle on" is "kettle"."""
+    said = " ".join((text or "").casefold().replace("\u2019", "'").strip(" .!?").split())
+    match = next((m for pattern in _PUT_ON if (m := pattern.fullmatch(said))), None)
+    if match is None:
+        return None
+    what = re.sub(r"^(?:the|my|our) ", "", match["what"])
+    return None if _NON_STANDALONE.search(what) else what
+
+
+def _single(offer: dict[str, Any]) -> tuple[str, str, dict[str, Any]] | None:
+    """(service, device, settings) for an offer in use whose yes does one plain thing to one device."""
+    from .offers import targets_of
+
+    actions = offer.get("actions")
+    if not offer.get("enabled", True) or not isinstance(actions, list) or len(actions) != 1:
+        return None
+    if len(ids := targets_of(actions)) != 1 or actions[0].get("enabled") is False:
+        return None
+    data = {k: v for k, v in (actions[0].get("data") or {}).items() if k != "entity_id"}
+    return str(actions[0].get("action") or actions[0].get("service") or ""), ids[0], data
+
+
+def _offered_on(hass: HomeAssistant, text: str, offers: list[dict[str, Any]]) -> Job | None:
+    """A switch turned on because an offer does just that, named as the offer or the device is."""
+    from .focus import future_device_request
+    from .offers import can_be_automatic, doing
+
+    if (what := _put_on(text)) is None or future_device_request(text):
+        return None
+    match = power_request(text)
+    named = _power_target(hass, match, allow_alias=True) if match is not None else None
+    found: dict[str, bool] = {}  # device -> it was asked for by the offer's name for it, not its own
+    for offer in offers:
+        if (one := _single(offer)) is None or one[2] or not can_be_automatic(hass, offer["actions"]):
+            continue
+        service, entity_id, _data = one
+        if not entity_id.startswith("switch.") or service not in ("switch.turn_on", "homeassistant.turn_on"):
+            continue
+        by_offer = _put_on(doing(offer)) == what
+        if by_offer or entity_id == named:
+            found[entity_id] = entity_id != named
+    if len(found) != 1 or (named is not None and named not in found):
+        return None  # two could be meant, or the name belongs to something else
+    [(entity_id, nickname)] = found.items()
+    state = hass.states.get(entity_id)
+    if state is None or state.state not in ("on", "off"):
+        return None
+    return Job(entity_id, "power", {"entity_id": entity_id, "action": "turn_on"}, "on", agreed=True,
+               called=f"the {what}" if nickname else "")
+
+
+_HEATING = r"(?:the |my |our )?(?P<house>house |home |whole house |central |main )?heating"
+_AMOUNT = r"(?: (?P<small>a bit|a little|a little bit|a touch|slightly)| by (?P<by>\d(?:\.5)?|a|one|two|three)(?: degrees?)?)?(?: more)?"
+_HEATING_MOVES = (
+    re.compile(rf"(?:turn|put|stick|whack|crank|nudge) {_HEATING} (?P<way>up|down|on){_AMOUNT}"),
+    re.compile(rf"(?:turn|crank) (?P<way>up|down|on) {_HEATING}{_AMOUNT}"),
+)
+_NUMBERS = {"a": 1.0, "one": 1.0, "two": 2.0, "three": 3.0}
+MOST_STEPS = 3
+
+
+def _heating_move(hass: HomeAssistant, text: str, options: dict[str, Any], offers: list[dict[str, Any]]) -> Job | None:
+    """"Turn the heating up" for the one thermostat chosen in Settings, as a temperature."""
+    from .focus import future_device_request
+    from .numeric import finite_float
+
+    asked = _asked(text)
+    match = next((m for pattern in _HEATING_MOVES if (m := pattern.fullmatch(asked))), None)
+    configured = options.get(CONF_HEATING_ENTITIES)
+    if (match is None or future_device_request(asked) or not isinstance(configured, (list, tuple)) or len(configured) != 1
+            or not str(configured[0]).startswith("climate.")):
+        return None
+    state = hass.states.get(configured[0])
+    now = finite_float(state.attributes.get("temperature")) if state is not None else None
+    if now is None or state.state not in ("heat", "heat_cool", "auto"):
+        return None
+    degree = 2.0 if hass.config.units.temperature_unit == "°F" else 1.0
+    exact = bool(match["small"] or match["by"])
+    step = degree if not match["by"] else _NUMBERS.get(match["by"]) or float(match["by"])
+    if not 0 < step <= MOST_STEPS * degree:
+        return None
+    way, agreed = match["way"], False
+    if way == "down":
+        temp = now - step
+    else:
+        if way == "on" and (exact or match["house"] or state.attributes.get("hvac_action") == "heating"):
+            return None  # it's on already: what they want is for the AI to work out
+        warmer = [t for offer in offers if (one := _single(offer)) is not None and one[:2] == ("climate.set_temperature", configured[0])
+                  and set(one[2]) == {"temperature"} and (t := finite_float(one[2]["temperature"])) is not None and t > now]
+        if warmer and not exact:
+            temp, agreed = min(warmer), True
+        elif way == "on":
+            return None
+        else:
+            temp = now + step
+    low, high = SANE.get(hass.config.units.temperature_unit, SANE["°C"])
+    if not low <= temp <= high:
+        return None
+    return Job(configured[0], "heating", {"entity_id": configured[0], "action": "set_temperature", "temperature": temp}, temp,
+               agreed=agreed)
+
+
+def _must_ask(control: Any, actions: list[dict[str, Any]], agreed: bool) -> bool:
+    """Whether this has to be confirmed first. What the household's own offer does needs no second question when it's
+    asked for outright, unless the device is labelled "ask first" or guarded control is on."""
+    from .ask_label import labelled
+    from .sessions import CONF_GUARDED
+
+    if not agreed:
+        return control.needs_confirmation(actions)
+    options = getattr(control, "options", None) or {}
+    return bool(options.get(CONF_GUARDED)) or any(a["entity_id"] in labelled(control.hass, options) for a in actions)
 
 
 def _kinds(options: dict[str, Any] | None) -> set[str]:
@@ -138,8 +292,23 @@ def _several(text: str):
     return match if match is not None and _SPLIT.search(match["target"]) else None
 
 
-def jobs(hass: HomeAssistant, text: str, options: dict[str, Any] | None = None) -> list[Job] | None:
+def jobs(hass: HomeAssistant, text: str, options: dict[str, Any] | None = None,
+         offers: list[dict[str, Any]] | None = None) -> list[Job] | None:
     """What one plain command asks of which named devices, or None when it isn't one this lane does."""
+    if (found := _jobs(hass, text, options)) is not None:
+        return found
+    plain = plainly(text)
+    if plain != text and (found := _jobs(hass, plain, options)) is not None:
+        return found
+    offers = list(offers or [])
+    if (job := _offered_on(hass, plain, offers)) is not None:
+        return [job]
+    if "heating" in _kinds(options) and (job := _heating_move(hass, plain, options or {}, offers)) is not None:
+        return [job]
+    return None
+
+
+def _jobs(hass: HomeAssistant, text: str, options: dict[str, Any] | None = None) -> list[Job] | None:
     kinds = _kinds(options)
     if (single := request(hass, text)) is not None:
         return [job] if (job := _power_job(hass, *single)) is not None else None
@@ -212,14 +381,15 @@ async def async_run_jobs(hass: HomeAssistant, control: Any, todo: list[Job], con
     from . import phrases
 
     if len(todo) == 1 and todo[0].kind == "power":
-        out = await async_run(hass, control, todo[0].entity_id, todo[0].value, context, language)
+        out = await async_run(hass, control, todo[0].entity_id, todo[0].value, context, language,
+                              agreed=todo[0].agreed, called=todo[0].called)
         return out if out is None else {**out, "entities": [todo[0].entity_id]}
     actions = [job.action for job in todo]
     try:
         await control.validate(actions, context)
     except (ValueError, TypeError):
         return None
-    if control.needs_confirmation(actions):
+    if _must_ask(control, actions, all(job.agreed for job in todo)):
         return None
     calls, raised = [], set()
     for job in todo:
@@ -271,7 +441,7 @@ async def async_run_jobs(hass: HomeAssistant, control: Any, todo: list[Job], con
 
 
 async def async_run(hass: HomeAssistant, control: Any, entity_id: str, power: str, context: Context,
-                    language: str | None) -> dict[str, Any] | None:
+                    language: str | None, *, agreed: bool = False, called: str = "") -> dict[str, Any] | None:
     """Check, send and confirm one command. None means "not for here", and nothing was sent.
 
     Returns {"text", "status", "already", "name"}: status True when the device reported the change, False when it
@@ -283,7 +453,7 @@ async def async_run(hass: HomeAssistant, control: Any, entity_id: str, power: st
         await control.validate(actions, context)
     except (ValueError, TypeError):
         return None  # not exposed, never-touch, no permission, unavailable: the normal route explains why
-    if control.needs_confirmation(actions):
+    if _must_ask(control, actions, agreed):
         return None
     state = hass.states.get(entity_id)
     if state is None or state.state not in ("on", "off"):
@@ -309,6 +479,8 @@ async def async_run(hass: HomeAssistant, control: Any, entity_id: str, power: st
     await phrases.async_load(hass, language)
     now = hass.states.get(entity_id)
     name = now.name if now is not None and isinstance(now.name, str) else entity_id
+    if called and (language or "en").lower().startswith("en"):
+        name = called[:1].upper() + called[1:]  # "The kettle is on.", not the "Kettle Start" its switch is called
     if status is True:
         template = (ALREADY_ON if power == "on" else ALREADY_OFF) if already else (ON if power == "on" else OFF)
         text = phrases.label(template, language).format(a=name)

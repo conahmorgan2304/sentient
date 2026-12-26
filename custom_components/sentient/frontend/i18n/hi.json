@@ -1848,5 +1848,12 @@
  "The house shows when it’s on, and a tap turns it on or off. If Home Assistant can’t turn it on, choose what does, such as a plug or a script.": "चालू होने पर घर में दिखता है, और टैप से चालू या बंद होता है। अगर Home Assistant इसे चालू न कर सके, तो चुनें कि क्या करे, जैसे प्लग या स्क्रिप्ट।",
  "The house shows when it’s on. A tap turns it on or off, if Home Assistant can.": "चालू होने पर घर में दिखता है। अगर Home Assistant कर सके, तो टैप से चालू या बंद होता है।",
  "How far down it looks (°)": "यह कितना नीचे देखता है (°)",
- "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "इसकी तस्वीर उस ज़मीन पर बिछाई जाती है जिसे यह देखता है। अगर वह नक्शे से मेल न खाए, तो बदलें कि यह कितना नीचे देखता है।"
+ "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "इसकी तस्वीर उस ज़मीन पर बिछाई जाती है जिसे यह देखता है। अगर वह नक्शे से मेल न खाए, तो बदलें कि यह कितना नीचे देखता है।",
+ "Put a light in the house:": "घर में एक लाइट रखें:",
+ "Which way it looks (°)": "किस ओर देखता है (°)",
+ "Its picture is on the plan now. Change these numbers until the things in the picture lie where they are on the plan.": "इसकी तस्वीर अब नक्शे पर है। ये संख्याएँ तब तक बदलें जब तक तस्वीर की चीज़ें नक्शे पर अपनी जगह न आ जाएँ।",
+ "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "इसे वहाँ खींचें जहाँ यह लटकती है। जिन कमरों को यह रोशन करती है उन सब पर टिक करें: यह सबमें चमकेगी, और किसी पर भी टैप करने से चालू या बंद होगी।",
+ "Rooms it lights": "जिन कमरों को रोशन करती है",
+ "Lights in this room": "इस कमरे की लाइटें",
+ "A light can be in more than one room. Tick it in each room it lights.": "एक लाइट एक से ज़्यादा कमरों में हो सकती है। जिस-जिस कमरे को रोशन करती है वहाँ टिक करें।"
 }

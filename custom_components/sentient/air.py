@@ -7,6 +7,11 @@ window open would freshen it." That is one word per stuffy spell: it isn't said 
 the reading has come back down well under the limit (the room has been aired), and never twice within three hours.
 It never opens anything or switches a purifier on by itself.
 
+Many cheap air boxes have no carbon dioxide sensor: they report their fumes (VOC) reading plus the 400 of fresh air as
+"carbon dioxide". That is worked out from the pairs of readings, and then the remark is about fumes and quotes no
+number. 26 Dec, live: "carbon dioxide is at 4607" while someone was cooking. Air that gets far worse in the same spell
+is worth one more, stronger word.
+
 Settings → Heating → Air coach: on or off (off by default), which sensors (every carbon dioxide and PM2.5 sensor
 in a room when none are chosen), and the two limits. The dashboard's Thermal page shows each room's carbon dioxide
 on its tile, amber when it is over the limit. ``check_now`` with ``air`` says what each room's air is doing and
@@ -15,7 +20,8 @@ why nothing was said.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections import deque
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 import logging
 import re
@@ -49,6 +55,11 @@ AGAIN_AFTER = timedelta(hours=3)
 _PURIFIER = re.compile(r"purif|luftreinig|luftrens|luftren|ilmanpuhdist|luchtreinig|oczyszczacz|čisti[čc]k|cisticka|"
                        r"légtiszt|legtiszt|очист|очищ|καθαριστ|hava temizle|lọc không khí|pembersih udara|空気清浄|"
                        r"공기청정|공기 청정|空气净化|空氣清淨|空氣淨化|净化器|ฟอกอากาศ|מטהר|منقي|تنقية|প্রশোধক|বিশোধক|शोधक|प्यूरीफायर", re.I)
+STRONG = 2.5  # this many times the limit: stronger words, even if the milder ones have been said
+STRONG_HOLD = timedelta(minutes=3)
+FUMES = ("volatile_organic_compounds", "volatile_organic_compounds_parts")
+FRESH = (350.0, 450.0)  # what such a device adds to its fumes reading: the carbon dioxide of outdoor air
+FUMES_COUNT = 300.0  # below this a real carbon dioxide sensor in fresh air could differ by the same amount
 CLEAR = 0.85  # back under this share of the limit: the room has been aired, so it may be said again
 
 
@@ -61,6 +72,33 @@ class Reading:
     high_since: datetime | None = None
     said_at: datetime | None = None
     spell_said: bool = False  # said during this spell; cleared once the room has been aired
+    strong_since: datetime | None = None
+    strong_said: bool = False  # the stronger words were used during this spell
+    pairs: deque = field(default_factory=lambda: deque(maxlen=20))  # did it match the fumes sensor plus fresh air?
+
+
+def _fumes_match(hass: HomeAssistant, entity_id: str, value: float) -> bool | None:
+    """Whether a carbon dioxide reading is just the same device's fumes reading plus fresh air; None if it can't be told."""
+    registry = er.async_get(hass)
+    entry = registry.async_get(entity_id)
+    if entry is None or not entry.device_id:
+        return None
+    for other in er.async_entries_for_device(registry, entry.device_id):
+        state = hass.states.get(other.entity_id)
+        if state is not None and state.attributes.get("device_class") in FUMES:
+            fumes = finite_float(state.state)
+            if fumes is not None and fumes >= FUMES_COUNT:
+                return FRESH[0] <= value - fumes <= FRESH[1]
+    return None
+
+
+def worked_out(hass: HomeAssistant, entity_id: str) -> bool:
+    """Whether this "carbon dioxide" is only worked out from a fumes sensor, going by what both say now."""
+    state = hass.states.get(entity_id)
+    if state is None or KINDS.get(state.attributes.get("device_class")) != "co2":
+        return False
+    value = finite_float(state.state)
+    return value is not None and bool(_fumes_match(hass, entity_id, value))
 
 
 class AirCoach:
@@ -143,8 +181,15 @@ class AirCoach:
         if reading is None:
             reading = self.readings[entity_id] = Reading(entity_id, kind, area_of(self.hass, entity_id), value)
         reading.value = value
+        self._pair(reading)
         limit = self.limit(kind)
         now = dt_util.utcnow()
+        if value < limit * STRONG:
+            reading.strong_since = None
+        elif reading.strong_since is None:
+            reading.strong_since = now
+            if reading.high_since is not None and now - reading.high_since >= HOLD:
+                self._later(entity_id, STRONG_HOLD)
         if value >= limit:
             if reading.high_since is None:
                 reading.high_since = now
@@ -154,7 +199,19 @@ class AirCoach:
         else:
             reading.high_since = None
             if value < limit * CLEAR:
-                reading.spell_said = False  # aired: the next spell may be mentioned
+                reading.spell_said = reading.strong_said = False  # aired: the next spell may be mentioned
+
+    @callback
+    def _pair(self, reading: Reading) -> None:
+        if reading.kind == "co2" and (match := _fumes_match(self.hass, reading.entity_id, reading.value)) is not None:
+            reading.pairs.append(match)
+
+    def fumes(self, reading: Reading) -> bool:
+        """Is this "carbon dioxide" really the fumes sensor? Most of the pairs decide: the two never report at once."""
+        return bool(reading.pairs) and sum(reading.pairs) * 2 >= len(reading.pairs)
+
+    def strong(self, reading: Reading, now: datetime) -> bool:
+        return reading.kind == "co2" and reading.strong_since is not None and now - reading.strong_since >= STRONG_HOLD
 
     def _later(self, entity_id: str, delay: timedelta) -> None:
         """Look again once the reading has been high for long enough, even if the sensor goes quiet."""
@@ -166,6 +223,9 @@ class AirCoach:
             self._timers.pop(entity_id, None)
             reading = self.readings.get(entity_id)
             if reading is not None and reading.high_since is not None:
+                self._pair(reading)  # both have settled by now
+                if reading.strong_since is not None and dt_util.utcnow() - reading.strong_since < STRONG_HOLD:
+                    self._later(entity_id, STRONG_HOLD)  # it has only just got this bad: look once more
                 self._consider(reading)
 
         self._timers[entity_id] = async_call_later(self.hass, delay.total_seconds() + 1, _again)
@@ -210,9 +270,12 @@ class AirCoach:
         if reading.high_since is None or now - reading.high_since < HOLD:
             return "not high for long enough"
         same_room = [other for other in self.readings.values() if other.area == reading.area]
-        if any(other.spell_said for other in same_room):
+        # far worse than when it was mentioned: one stronger word, whatever was said before
+        worse = (self.strong(reading, now) and any(other.spell_said for other in same_room)
+                 and not any(other.strong_said for other in same_room))
+        if any(other.spell_said for other in same_room) and not worse:
             return "already said, and the room hasn't been aired since"
-        if any(other.said_at is not None and now - other.said_at < AGAIN_AFTER for other in same_room):
+        if not worse and any(other.said_at is not None and now - other.said_at < AGAIN_AFTER for other in same_room):
             return "said in the last three hours"
         if not reading.area or not self._room_name(reading.area):
             return "the sensor isn't in a room"
@@ -221,7 +284,7 @@ class AirCoach:
         if not self._someone_in(reading.area):
             return "nobody is in that room"
         rt = self._rt()
-        if rt is not None and rt.speech.subject_said(f"air:{reading.area}", AGAIN_AFTER):
+        if not worse and rt is not None and rt.speech.subject_said(f"air:{reading.area}", AGAIN_AFTER):
             return "another remark has already mentioned the air there"
         if rt is not None and getattr(getattr(rt, "sleep", None), "asleep", False):
             return "the house is asleep"
@@ -233,6 +296,14 @@ class AirCoach:
     def sentence(self, reading: Reading) -> str:
         # Plain numbers (no thousands comma) and the room as a slot, so phrases.py can say it in the house's language.
         room = (self._room_name(reading.area) or "room").lower().removeprefix("the ")
+        strong = self.strong(reading, dt_util.utcnow())
+        if reading.kind == "co2" and self.fumes(reading):
+            if strong:
+                return f"There are a lot of fumes in the {room}. Open a window, and check what's causing them."
+            return f"There are fumes building up in the {room}. Ten minutes with a window open would clear them."
+        if reading.kind == "co2" and strong:
+            return (f"The {room} really needs fresh air: carbon dioxide is very high, at {round(reading.value)}. "
+                    "Please open a window now.")
         if reading.kind == "co2":
             return (f"The {room} is getting stuffy: carbon dioxide is at {round(reading.value)}. "
                     "Ten minutes with a window open would freshen it.")
@@ -249,6 +320,7 @@ class AirCoach:
         if self.why_not(reading) is None:
             reading.said_at = dt_util.utcnow()  # once, even if the speaker is busy
             reading.spell_said = True
+            reading.strong_said = self.strong(reading, reading.said_at)
             self.hass.async_create_task(self._async_say(reading), eager_start=False)
 
     async def _async_say(self, reading: Reading) -> None:
@@ -256,7 +328,7 @@ class AirCoach:
         if rt is None:
             return
         text = self.sentence(reading)
-        name = KIND_NAMES[reading.kind]
+        name = "fumes" if self.fumes(reading) else KIND_NAMES[reading.kind]
         with because(f"the {(self._room_name(reading.area) or 'room').lower()}'s {name} had been over "
                      f"{round(self.limit(reading.kind)):,} for ten minutes with someone in there"):
             result = await rt.speech.async_say(text, "normal", None, source="air")
@@ -276,6 +348,8 @@ class AirCoach:
             limit = self.limit(kind)
             row: dict[str, Any] = {"sensor": entity_id, "room": self._room_name(reading.area), "kind": kind,
                                    "value": None if value is None else round(value), "limit": round(limit)}
+            if self.fumes(reading):
+                row["worked_out_from_fumes"] = True  # no carbon dioxide sensor in it: see the top of this file
             if value is not None and value >= limit:
                 row["why_not"] = self.why_not(reading, now) or "about to say so"
             rows.append(row)

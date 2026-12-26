@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.3.0": [
+        "The 3D house: add a kettle, fan or speaker and tap it, choose floors and walls, see the weather outside and what is still on before you leave. Each part has its own switch in Settings.",
+        "The 3D house: a light can now belong to more than one room. In Settings, Edit house layout, Things, tap the light and tick every room it lights. A light with no room can be put in the house there too, and a camera’s picture lies on the plan while you line it up.",
+        "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.",
+    ],
     "2.2.0": [
         "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.",
     ],

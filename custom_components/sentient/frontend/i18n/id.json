@@ -1848,5 +1848,12 @@
  "The house shows when it’s on, and a tap turns it on or off. If Home Assistant can’t turn it on, choose what does, such as a plug or a script.": "Rumah menunjukkan saat ini menyala, dan ketukan menyalakan atau mematikannya. Jika Home Assistant tidak bisa menyalakannya, pilih yang bisa, seperti colokan atau skrip.",
  "The house shows when it’s on. A tap turns it on or off, if Home Assistant can.": "Rumah menunjukkan saat ini menyala. Ketukan menyalakan atau mematikannya, jika Home Assistant bisa.",
  "How far down it looks (°)": "Seberapa menunduk (°)",
- "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "Gambarnya dihamparkan di atas tanah yang dicakupnya. Jika tidak cocok dengan denah, ubah seberapa menunduk kameranya."
+ "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "Gambarnya dihamparkan di atas tanah yang dicakupnya. Jika tidak cocok dengan denah, ubah seberapa menunduk kameranya.",
+ "Put a light in the house:": "Letakkan lampu di rumah:",
+ "Which way it looks (°)": "Arah pandangnya (°)",
+ "Its picture is on the plan now. Change these numbers until the things in the picture lie where they are on the plan.": "Gambarnya sekarang ada di denah. Ubah angka-angka ini sampai benda di gambar berada di tempatnya pada denah.",
+ "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "Seret ke tempatnya tergantung. Centang setiap ruangan yang diteranginya: lampu menyala di semuanya, dan mengetuk salah satunya menyalakan atau mematikannya.",
+ "Rooms it lights": "Ruangan yang diterangi",
+ "Lights in this room": "Lampu di ruangan ini",
+ "A light can be in more than one room. Tick it in each room it lights.": "Satu lampu bisa berada di lebih dari satu ruangan. Centang di setiap ruangan yang diteranginya."
 }

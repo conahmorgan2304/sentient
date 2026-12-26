@@ -38,7 +38,7 @@ STOCK_CLOSING = re.compile(
 GENERAL_FOLLOWUP = re.compile(
     r"\b(?:anything|something) (?:else|more|further)\b|"
     r"\b(?:any more|further) (?:help|assistance|questions)\b", re.I)
-NEGATIVE_REPLY = {"no", "nope", "nah", "not now", "not right now"}
+NEGATIVE_REPLY = {"no", "nope", "nah", "not now", "not right now", "not yet", "not just yet", "nothing", "no nothing"}
 # Cheap routing for clear requests; the existing model can classify less obvious requests
 # through sentient_session. These expressions never resolve targets or authorise actions.
 COMMAND = re.compile(
@@ -112,7 +112,9 @@ def is_conversation_end(text, question='', persona='', language=None, cues=False
     # A real request after it still counts.
     if (stop := STOP_FIRST.match(normalise(text))) and not (COMMAND.search(rest := text.strip()[stop.end():].strip()) or INFORMATION.search(rest)):
         return True
-    text = clean(text)
+    from .answers import YEAH_NO
+
+    text = clean(YEAH_NO.sub("", text))  # "Yeah, no." is a no
     name = clean(persona)
     if name:
         if text.startswith(name + " "):
@@ -128,7 +130,7 @@ def is_conversation_end(text, question='', persona='', language=None, cues=False
             return True
     # "No" can answer a useful question (e.g. "Can you hear that speaker?").
     # Only treat it as a sign-off when declining the generic follow-up or when idle.
-    return text in NEGATIVE_REPLY and (not question or bool(GENERAL_FOLLOWUP.search(question)))
+    return (text in NEGATIVE_REPLY or text.removesuffix(" thank you").removesuffix(" thanks") in NEGATIVE_REPLY) and (not question or bool(GENERAL_FOLLOWUP.search(question)))
 
 
 def spoken_text(response):

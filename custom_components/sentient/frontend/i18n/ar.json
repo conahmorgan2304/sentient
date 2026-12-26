@@ -1848,5 +1848,12 @@
  "The house shows when it’s on, and a tap turns it on or off. If Home Assistant can’t turn it on, choose what does, such as a plug or a script.": "يُظهر المنزل متى يكون قيد التشغيل، والنقر يشغّله أو يوقفه. إن لم يستطع Home Assistant تشغيله، فاختر ما يشغّله، مثل مقبس أو نص برمجي.",
  "The house shows when it’s on. A tap turns it on or off, if Home Assistant can.": "يُظهر المنزل متى يكون قيد التشغيل. النقر يشغّله أو يوقفه إن كان Home Assistant يستطيع ذلك.",
  "How far down it looks (°)": "مقدار ميلها إلى الأسفل (°)",
- "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "تُفرش صورتها فوق الأرض التي تغطيها. إن لم تتطابق مع المخطط، فغيّر مقدار ميلها إلى الأسفل."
+ "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks.": "تُفرش صورتها فوق الأرض التي تغطيها. إن لم تتطابق مع المخطط، فغيّر مقدار ميلها إلى الأسفل.",
+ "Put a light in the house:": "ضع ضوءًا في المنزل:",
+ "Which way it looks (°)": "الاتجاه الذي تنظر إليه (°)",
+ "Its picture is on the plan now. Change these numbers until the things in the picture lie where they are on the plan.": "صورتها الآن على المخطط. غيّر هذه الأرقام حتى تقع الأشياء في الصورة في أماكنها على المخطط.",
+ "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "اسحبه إلى مكانه. حدّد كل غرفة يضيئها: سيتوهج فيها جميعًا، والنقر على أيٍّ منها يشغّله أو يطفئه.",
+ "Rooms it lights": "الغرف التي يضيئها",
+ "Lights in this room": "الأضواء في هذه الغرفة",
+ "A light can be in more than one room. Tick it in each room it lights.": "يمكن أن يكون الضوء في أكثر من غرفة. حدّده في كل غرفة يضيئها."
 }
