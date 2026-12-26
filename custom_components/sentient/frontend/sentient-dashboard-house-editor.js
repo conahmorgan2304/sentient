@@ -868,7 +868,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     ]
       .map(([part, name]) => {
         const now = r[part];
-        return `<div class="nums"><label>${name}<select data-cover="${part}"><option value="">As it was</option>${LOOKS[part].map(([k, n]) => `<option value="${k}" ${now?.is === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>${!now ? "" : now.is === "photo" ? (now.photo ? num(part, "How wide the photo is (m)", now.size || 1) : "") : `<label>Colour<input type="color" data-paint="${part}" value="${now.colour || COLOURS[part][now.is]}"></label>`}</div>${now?.is === "photo" ? `<div class="row"><button data-photo="${part}">${now.photo ? "Choose another photo" : "Choose a photo"}</button></div>` : ""}`;
+        return `<div class="nums"><label>${name}<select data-cover="${part}"><option value="">As it was</option>${LOOKS[part].map(([k, n]) => `<option value="${k}" ${now?.is === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>${!now ? "" : now.is === "photo" ? (now.photo ? num(part, "How wide the photo is (m)", now.size || 1) : "") : `<label>Colour<input type="color" data-paint="${part}" value="${now.colour || COLOURS[part][now.is]}"></label>`}</div>${now?.is === "photo" ? `<div class="row"><button data-photo="${part}">Choose a photo</button></div>` : ""}`;
       })
       .join("")}<p>For a photo, stand square to the wall or look straight down at the floor. It is kept in your own Home Assistant and repeats across the surface.</p></details>`;
   }

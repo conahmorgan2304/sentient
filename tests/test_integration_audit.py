@@ -11,6 +11,7 @@ import ast
 from pathlib import Path
 import re
 
+from custom_components.sentient.const import HOUSE_PARTS
 from custom_components.sentient.websocket import GROUPS
 
 ROOT = Path(__file__).parents[1] / "custom_components" / "sentient"
@@ -91,7 +92,11 @@ def test_every_setting_is_read_by_something() -> None:
                 return True
         return bool(re.search(r"\b%s\b" % re.escape(key), panel))  # a setting the page itself reads
 
-    unread = [key for group in GROUPS for key in group[4] if not read(key)]
+    # the parts of the 3D house go to the page by a short name, so the page asking for that name is what counts
+    parts = {key: part for part, key in HOUSE_PARTS.items()}
+
+    unread = [key for group in GROUPS for key in group[4]\
+              if not (f'wants("{parts[key]}")' in panel if key in parts else read(key))]
     assert unread == [], f"Settings nothing reads: {unread}"
 
 

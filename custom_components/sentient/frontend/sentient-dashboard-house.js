@@ -434,7 +434,7 @@ export function createHouse(app) {
   const KINDS = {light:"bulb", thing:"plug", open:"house", hot:"heat", music:"music", battery:"battery", offline:"plug", stuck:"plug", job:"tools", smoke:"smoke", water:"drop"};
   const rowPicture = (row) => { const work = works.find((one) => one.piece === row.piece); return work ? kindPicture(work) : row.kind === "thing" ? pictured([...home.things, ...home.looseThings].find((one) => one.id === row.id) || {id:row.id, name:row.name}) : picture(KINDS[row.kind] || "plug"); };
   function rowSays(row) {
-    if (asked(row.key)) return line("Tap again to say it’s done");
+    if (asked(row.key)) return line("Tap again to confirm");
     if (row.kind === "open") return `<span>open</span> ${own(span(row.minutes))}`;
     if (row.kind === "battery") return row.level == null ? line("Battery low") : own(row.level + "%");
     if (row.kind === "offline") return line("Not answering");
@@ -453,7 +453,7 @@ export function createHouse(app) {
     if (tool === "try") {
       if (pretend) {
         const {row} = pretend;
-        return `<button type="button" class="pill" data-pretend="">Back to how it is</button><button type="button" class="pill go" data-carry>${asked("carry") ? "Tap again to do it" : "Do it for real"}</button>`
+        return `<button type="button" class="pill" data-pretend="">Back</button><button type="button" class="pill go" data-carry>${asked("carry") ? "Tap again to confirm" : "Do it for real"}</button>`
           + row.changes.slice(0, 14).map((change) => `<p class="step on">${own(app.name(change.entity_id))}<b>${change.state === "on" ? change.brightness_pct ? own(change.brightness_pct + "%") : line("On") : change.state === "off" ? line("Off") : own(change.state)}</b></p>`).join("");
       }
       return back() + (list(extras.routines).length ? list(extras.routines).map((row, i) => `<button type="button" class="visit" data-pretend="${i}">${picture("play")}<span><b data-no-i18n>${esc(row.name)}</b>${line({routine:"Routine", scene:"Scene", script:"Script"}[row.kind])}</span></button>`).join("") : `<p class="quiet">There is nothing to try yet. Routines, scenes and scripts that switch something show here.</p>`);
@@ -462,7 +462,7 @@ export function createHouse(app) {
       + (views.length < 8 ? `<button type="button" class="pill" data-keep>Keep the view I just had</button>` : "");
     const can = rows.filter((row) => row.can && row.kind !== "open").length;
     return back() + rows.map((row, i) => `<button type="button" class="on-item row ${row.kind}${waiting.has(row.id) ? " wait" : ""}" data-row="${i}" style="--c:${["open", "hot", "battery", "offline", "smoke", "water"].includes(row.kind) ? "var(--heed)" : "var(--cy)"}"><u>${rowPicture(row)}</u>${own(row.name)}<small>${rowSays(row)}</small></button>`).join("")
-      + (["leave", "bed"].includes(tool) && can > 1 ? `<button type="button" class="pill" data-sort-all>${asked("all") ? "Tap again to turn them off" : "Turn them all off"}</button>` : "");
+      + (["leave", "bed"].includes(tool) && can > 1 ? `<button type="button" class="pill" data-sort-all>${asked("all") ? "Tap again to confirm" : "Turn them all off"}</button>` : "");
   }
   function toolSays() {
     if (pretend) return `${own(pretend.row.name)}: ${line("only a preview. Nothing has changed.")}`;
@@ -470,10 +470,10 @@ export function createHouse(app) {
     if (tool === "leave" || tool === "bed") return n ? `${own(String(n))} ${line("still on or open. Tap one to sort it out.")}` : line("Everything is off and shut.");
     if (tool === "trouble") return n ? line("These need seeing to.") : line("Every battery and device looks fine.");
     if (tool === "jobs") return n ? line("Jobs that are due. Tap one twice when it’s done.") : line("No jobs are due.");
-    if (tool === "exit") return danger.length ? `${own(danger.map((row) => row.name).join(", "))}. ${line("Get out if you’re in danger.")}` : line(routes.some((route) => route.unsure) ? "The nearest way out of each room. Draw the inside doors in Settings to make it exact." : "The nearest way out of each room.");
-    if (tool === "day") return line("The last day, in a minute.");
+    if (tool === "exit") return danger.length ? `${own(danger.map((row) => row.name).join(", "))}. ${line("Get out if you’re in danger.")}` : `${line("The nearest way out of each room.")}${routes.some((route) => route.unsure) ? ` ${line("Draw the inside doors in Settings to make it exact.")}` : ""}`;
+    if (tool === "day") return line("The day in a minute");
     if (tool === "try") return line("Pick one to see what it would do.");
-    if (tool === "views") return line("Your own ways of looking at the house.");
+    if (tool === "views") return line("My views");
     return line("What would you like to see?");
   }
   /* trying a routine: the house shows what it would do, and nothing is sent */
@@ -1315,7 +1315,7 @@ export function createHouse(app) {
       const elsewhere = usage.rooms.get("") || 0;
       return `${own(amount(usage.total))} ${line(live() ? "in use now, of what is measured." : "on average that hour, of what is measured.")} ${priced(usage.total)}${elsewhere >= 1 && !narrow ? ` · ${line("Not in a room")} ${own(amount(elsewhere))}` : ""}`;
     }
-    if (lens === "warmth") return coldest.length ? `${leaks.length ? `${line("Heat is getting out:")} ${own(leaks.map((row) => row.name).join(", "))}. ` : ""}${line("Coolest room")} ${own(`${coldest[0].name} ${number(degrees(coldest[0]))}°`)}` : line(mains.some((room) => room.temps.length) ? "unknown" : "No room has a temperature sensor.");
+    if (lens === "warmth") return coldest.length ? `${leaks.length ? `${line("Heat is getting out.")} ${own(leaks.map((row) => row.name).join(", "))}. ` : ""}${line("Coolest room")} ${own(`${coldest[0].name} ${number(degrees(coldest[0]))}°`)}` : line(mains.some((room) => room.temps.length) ? "unknown" : "No room has a temperature sensor.");
     const wet = sky.rain > .02 && open.filter((contact) => contact.opening && !contact.opening.door && !contact.opening.inner);
     if (lens === "light" && wet?.length) rows.push(line("It’s raining in."));
     else if (lens === "light" && raining()) rows.push(line("It’s raining."));
@@ -1468,9 +1468,9 @@ export function createHouse(app) {
       + (here ? `<div class="tune">${picture("music")}<p><b data-no-i18n>${esc(here.attributes?.media_title || row.name)}</b><small data-no-i18n>${esc(here.attributes?.media_artist || row.name)}</small></p><button type="button" class="round" data-sound="${esc(row.id)}" aria-label="${playing.has(focus.id) ? "Pause" : "Play"}">${picture(playing.has(focus.id) ? "pause" : "play")}</button>${Number.isFinite(here.attributes?.volume_level) ? `<input type="range" min="0" max="100" value="${Math.round(here.attributes.volume_level * 100)}" data-volume="${esc(row.id)}" aria-label="Volume">` : ""}</div>` : "")
       + (to.length ? `<div class="chips"><span>Move it to</span>${to.map((room) => `<button type="button" class="pill" data-sound-to="${esc(room.id)}">${own(room.name)}</button>`).join("")}</div>` : "")
       + (away.length && !playing.has(focus.id) ? `<div class="chips">${away.map((one) => `<button type="button" class="pill" data-bring="${esc(one.room)}">${picture("music")}<span>Bring the music here from</span> ${own(roomOf(one.room).name)}</button>`).join("")}</div>` : "")
-      + (notes.length ? `<ul class="pins">${notes.map((item) => `<li>${picture("pin")}${own(item.text)}<button type="button" data-unpin="${esc(item.id)}" aria-label="${asked("n-" + item.id) ? "Tap again to take it down" : "Take this note down"}" class="${asked("n-" + item.id) ? "sure" : ""}">×</button></li>`).join("")}</ul>` : "")
+      + (notes.length ? `<ul class="pins">${notes.map((item) => `<li>${picture("pin")}${own(item.text)}<button type="button" data-unpin="${esc(item.id)}" aria-label="${asked("n-" + item.id) ? "Tap again to confirm" : "Remove"}" class="${asked("n-" + item.id) ? "sure" : ""}">×</button></li>`).join("")}</ul>` : "")
       + (wants("talk") && !forGuests() && !focus.out && voicesIn(focus).length ? `<form class="word" data-say autocomplete="off"><input type="text" name="say" maxlength="300" enterkeyhint="send" aria-label="Say something in this room" placeholder="Say something in this room"><button aria-label="Send">${picture("speaker")}</button></form>` : "")
-      + (wants("notes") && !guests() ? `<form class="word" data-pin autocomplete="off"><input type="text" name="pin" maxlength="200" enterkeyhint="done" aria-label="Pin a note here" placeholder="Pin a note here"><button aria-label="Pin it">${picture("pin")}</button></form>` : "");
+      + (wants("notes") && !guests() ? `<form class="word" data-pin autocomplete="off"><input type="text" name="pin" maxlength="200" enterkeyhint="done" aria-label="Pin a note here" placeholder="Pin a note here"><button aria-label="Pin a note here">${picture("pin")}</button></form>` : "");
   }
   /* one lamp, held: how bright and what colour */
   let card = null;
@@ -1480,7 +1480,7 @@ export function createHouse(app) {
     const lamp = card && lampOf(card);
     if (!lamp) return "";
     const state = states()[card];
-    return dimmer(lamp) + (canTint(state) ? `<div class="tints">${TINTS.map(([c, k]) => `<button type="button" data-tint="${k}" style="--c:${c}" aria-label="${k < 2600 ? "Warm white" : k < 3500 ? "Soft white" : k < 5000 ? "White" : "Cool white"}"></button>`).join("")}</div>` : "")
+    return dimmer(lamp) + (canTint(state) ? `<div class="tints">${TINTS.map(([c, k]) => `<button type="button" data-tint="${k}" style="--c:${c}" aria-label="${k} K" data-no-i18n></button>`).join("")}</div>` : "")
       + (canColour(state) ? `<div class="tints">${HUES.map((h) => `<button type="button" data-hue="${h.join()}" style="--c:${css(hue(h), .06)}" aria-label="Colour" data-no-i18n></button>`).join("")}</div>` : "")
       + `<div class="chips"><button type="button" class="pill" data-card-info>More details</button><button type="button" class="pill" data-card="">Close</button></div>`;
   }

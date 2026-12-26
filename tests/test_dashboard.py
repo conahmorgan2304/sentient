@@ -22,6 +22,7 @@ from custom_components.sentient.const import (
     CONF_DASHBOARD_TILES,
     DEFAULT_DASHBOARD_CAMERAS,
     DOMAIN,
+    HOUSE_PARTS,
 )
 from custom_components.sentient.dashboard import (
     FURNITURE,
@@ -397,7 +398,31 @@ def test_house_layout_keeps_what_each_piece_works_with_and_the_way_it_faces():
     assert shown["items"][0] == {**tv, "undevice": 1} and shown["hidden"] == ["sensor.tv_power"]
 
 
-@pytest.mark.parametrize("name", ["working", "replay", "ground", "power", "sun"])
+def test_house_layout_keeps_floors_walls_and_who_may_use_what():
+    photo = {"is": "photo", "photo": "0123456789abcdef0123456789abcdef", "size": 2.5}
+    room = {**HOUSE_PLAN["rooms"][0], "floor": {"is": "herringbone", "colour": "#aa8866"}, "walls": photo}
+    kettle = {"id": "k", "kind": "kettle", "f": 0, "r": [0.0, 0.0, 0.3, 0.3], "device": "switch.kettle"}
+    plan = {**HOUSE_PLAN, "rooms": [room, *HOUSE_PLAN["rooms"][1:]], "items": [kettle], "steady": ["light.porch", "switch.fridge"], "guests": ["light.porch"]}
+    kept = clean_plan(plan)
+    assert kept["rooms"][0]["floor"] == room["floor"] and kept["rooms"][0]["walls"] == photo
+    assert kept["items"][0]["kind"] == "kettle" and kept["items"][0]["device"] == "switch.kettle"
+    assert kept["steady"] == plan["steady"] and kept["guests"] == ["light.porch"]
+    # nothing chosen leaves nothing behind, and a guest list that was emptied on purpose stays empty
+    bare = clean_plan({**plan, "rooms": [{**room, "floor": None, "walls": {}}, *HOUSE_PLAN["rooms"][1:]], "guests": []})
+    assert "floor" not in bare["rooms"][0] and "walls" not in bare["rooms"][0] and bare["guests"] == []
+    for wrong in ({"floor": "tiles"}, {"floor": {"is": "lava"}}, {"floor": {"is": "tiles", "colour": "red"}}, {"walls": {"is": "photo", "photo": "../secrets"}},
+                  {"walls": {"is": "photo", "photo": photo["photo"], "size": 0}}):
+        with pytest.raises(ValueError):
+            clean_plan({**plan, "rooms": [{**room, **wrong}, *HOUSE_PLAN["rooms"][1:]]})
+    for wrong in ({"steady": "light.porch"}, {"guests": ["<img>"]}, {"guests": [3]}):
+        with pytest.raises(ValueError):
+            clean_plan({**plan, **wrong})
+    options = {CONF_DASHBOARD: True, CONF_DASHBOARD_HOUSE: True, CONF_DASHBOARD_HOUSE_PLAN: plan}
+    shown = dashboard_settings(options, lambda entity: entity != "light.porch")["settings"]["house"]["plan"]
+    assert shown["steady"] == ["switch.fridge"] and shown["guests"] == []
+
+
+@pytest.mark.parametrize("name", ["working", "replay", "ground", "power", "sun", *HOUSE_PARTS])
 async def test_each_part_of_the_house_view_has_its_own_switch(hass: HomeAssistant, hass_ws_client, name: str) -> None:
     entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN, options={
         CONF_DASHBOARD: True, CONF_DASHBOARD_HOUSE: True, CONF_DASHBOARD_HOUSE_PLAN: HOUSE_PLAN, "energy_price": 24.5, "energy_currency": "GBP"})
@@ -418,7 +443,7 @@ async def test_each_part_of_the_house_view_has_its_own_switch(hass: HomeAssistan
     assert entry.runtime_data is runtime  # nothing else is restarted for it
     assert after[name] is False and after["plan"] == HOUSE_PLAN  # the layout, with every choice in it, is kept
     assert ("tariff" in after) is (name != "power")
-    assert [key for key in ("working", "replay", "ground", "power", "sun", "cameras") if after[key] is not before[key]] == [name]
+    assert [key for key in ("working", "replay", "ground", "power", "sun", "cameras", *HOUSE_PARTS) if after[key] is not before[key]] == [name]
 
 
 def test_house_hidden_list_names_only_what_someone_can_see():
@@ -465,7 +490,8 @@ def test_house_view_is_sent_only_when_it_is_on():
     options[CONF_DASHBOARD_HOUSE] = True
     result = dashboard_settings(options, lambda _id: True, can_edit=True)
     assert result["settings"]["house"] == {
-        "plan": HOUSE_PLAN, "cameras": True, "outdoor": [], "working": True, "replay": True, "ground": True, "power": True, "sun": True}
+        "plan": HOUSE_PLAN, "cameras": True, "outdoor": [], "working": True, "replay": True, "ground": True, "power": True, "sun": True,
+        **dict.fromkeys(HOUSE_PARTS, True)}
     assert result["house_revision"] == group_revision(HOUSE_PLAN)
     assert "house_revision" not in dashboard_settings(options, lambda _id: True)
 
@@ -476,6 +502,11 @@ def test_house_view_is_sent_only_when_it_is_on():
     # the cameras on it have a switch of their own, which leaves the layout as it is
     hidden = dashboard_settings({**options, CONF_DASHBOARD_HOUSE_CAMERAS: False}, lambda _id: True)["settings"]["house"]
     assert hidden["cameras"] is False and hidden["plan"] == HOUSE_PLAN
+
+    # and each of the parts drawn over it can be switched off without touching the rest
+    for part, key in HOUSE_PARTS.items():
+        house = dashboard_settings({**options, key: False}, lambda _id: True)["settings"]["house"]
+        assert [name for name in HOUSE_PARTS if not house[name]] == [part] and house["plan"] == HOUSE_PLAN
 
     # someone who may not read an entity isn't told of it by the layout either
     shown = dashboard_settings(options, lambda entity: entity != "binary_sensor.back_door" and entity != "light.island")
