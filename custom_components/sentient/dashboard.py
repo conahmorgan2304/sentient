@@ -24,6 +24,7 @@ from .const import (
     CONF_DASHBOARD_HOUSE_POWER,
     CONF_DASHBOARD_HOUSE_REPLAY,
     CONF_DASHBOARD_HOUSE_SUN,
+    HOUSE_PARTS,
     CONF_DASHBOARD_HOUSE_WORKING,
     CONF_DASHBOARD_HOUSE_PLAN,
     CONF_DASHBOARD_TILES,
@@ -129,12 +130,17 @@ ROOM_KINDS = ("kitchen", "dining", "living", "bedroom", "kids", "bath", "study",
 ITEM_KINDS = ("shed", "round", "pond", "box")
 FURNITURE = (  # as drawn by sentient-dashboard-house-furniture.js
     "sofa", "corner", "armchair", "low", "tv", "bookcase", "cabinet", "table", "chair", "worktop", "sink", "cooker", "fridge",
-    "washer", "bed", "bunk", "bedside", "wardrobe", "drawers", "desk", "bath", "shower", "basin", "toilet", "radiator", "rug", "plant")
+    "washer", "bed", "bunk", "bedside", "wardrobe", "drawers", "desk", "bath", "shower", "basin", "toilet", "radiator", "rug", "plant",
+    "kettle", "coffee", "microwave", "toaster", "purifier", "diffuser", "fan", "heater", "floorlamp", "tablelamp", "speaker", "vacuum", "tree")
+FLOORS = ("boards", "herringbone", "tiles", "checks", "hexagons", "carpet", "stripes", "marble", "plain", "photo")  # what a room's floor can be
+WALLS = ("plain", "stripes", "bricks", "panels", "tiles", "dots", "photo")
 _PLAN_ID = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
 _PLACE = re.compile(r"^(?:light|switch|fan|camera)\.[a-z0-9_]+$")
 # what a piece of furniture works with (a television, the washing machine's sensor), what turns it on when it can't do so
 # itself, and what can be left out of the house: its lights, devices and cameras, and what it measures power with
-_DEVICE = re.compile(r"^(?:media_player|switch|fan|light|climate|water_heater|vacuum|sensor|binary_sensor|input_boolean|lawn_mower|valve)\.[a-z0-9_]+$")
+_DEVICE = re.compile(r"^(?:media_player|switch|fan|light|climate|humidifier|water_heater|vacuum|sensor|binary_sensor|input_boolean|lawn_mower|valve)\.[a-z0-9_]+$")
+_COLOUR = re.compile(r"^#[0-9a-f]{6}$")
+_PHOTO = re.compile(r"^[0-9a-f]{32}$")  # a picture kept by Home Assistant's own image store
 _START = re.compile(r"^(?:switch|fan|light|input_boolean|script|scene|button|input_button)\.[a-z0-9_]+$")
 _HIDE = re.compile(r"^(?:light|switch|fan|camera|sensor|media_player|climate|humidifier|vacuum|input_boolean)\.[a-z0-9_]+$")
 _SIGHT = {"aim": (0, 360), "h": (0, 20), "wide": (10, 360), "far": (0.5, 60)}
@@ -203,6 +209,21 @@ def clean_plan(plan: dict[str, Any]) -> dict[str, Any]:
                 room[flag] = 1
         if row.get("of"):
             room["of"] = row["of"]
+        for part, kinds in (("floor", FLOORS), ("walls", WALLS)):  # what it is covered with: a pattern, a colour, or a photo
+            look = row.get(part)
+            if not look:
+                continue
+            if not isinstance(look, dict):
+                raise wrong
+            kept_look = {"is": one_of(look.get("is"), kinds)}
+            for key, allowed in (("colour", _COLOUR), ("photo", _PHOTO)):
+                if look.get(key):
+                    if not isinstance(look[key], str) or not allowed.match(look[key]):
+                        raise wrong
+                    kept_look[key] = look[key]
+            if look.get("size") is not None:  # how many metres one photo covers before it repeats
+                kept_look["size"] = number(look["size"], 0.2, 20)
+            room[part] = kept_look
         rooms.append(room)
     by_id = {room["id"]: room for room in rooms}
     for index in range(len(floors)):
@@ -289,6 +310,13 @@ def clean_plan(plan: dict[str, Any]) -> dict[str, Any]:
         raise wrong
     if hidden:
         kept["hidden"] = list(dict.fromkeys(hidden))
+    for key in ("steady", "guests"):  # what may stay on when everybody leaves, and what a guest may use
+        chosen = plan.get(key)
+        if chosen is None:
+            continue
+        if not isinstance(chosen, list) or len(chosen) > 400 or not all(isinstance(i, str) and _HIDE.match(i) for i in chosen):
+            raise wrong
+        kept[key] = list(dict.fromkeys(chosen))
     if plan.get("north") is not None:  # which way the front of the house looks, in degrees clockwise from north
         kept["north"] = number(plan["north"], 0, 360) % 360
     return kept
@@ -312,8 +340,9 @@ def _shown_plan(plan: Any, can_read: Callable[[str], bool]) -> dict[str, Any] | 
                 if key == "device":
                     item["undevice"] = 1
     plan["places"] = {entity: place for entity, place in plan["places"].items() if can_read(entity)}
-    if "hidden" in plan:
-        plan["hidden"] = [entity for entity in plan["hidden"] if can_read(entity)]
+    for key in ("hidden", "steady", "guests"):
+        if key in plan:
+            plan[key] = [entity for entity in plan[key] if can_read(entity)]
     return plan
 
 
@@ -394,6 +423,7 @@ def dashboard_settings(
             "ground": options.get(CONF_DASHBOARD_HOUSE_GROUND, True) is not False,
             "power": options.get(CONF_DASHBOARD_HOUSE_POWER, True) is not False,
             "sun": options.get(CONF_DASHBOARD_HOUSE_SUN, True) is not False,
+            **{part: options.get(key, True) is not False for part, key in HOUSE_PARTS.items()},
             "outdoor": [a for a in outdoor if isinstance(a, str)] if isinstance(outdoor, (list, tuple)) else [],
         }
         if can_edit:

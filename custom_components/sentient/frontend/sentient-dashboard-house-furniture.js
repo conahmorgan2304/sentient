@@ -141,7 +141,36 @@ export const FURNITURE = {
     return [tin(w / 2, d / 2, s * .24, 0, .3, 1.1, CLAY, 1.3), tin(w / 2, d / 2, s * .33, .27, .31, 1.25, CLAY), tin(w / 2, d / 2, s * .27, .31, .315, .8, DARK), tin(w / 2, d / 2, .018, .3, .6, .9, DARK),
       at(0, 0, .3, .42, .74, .9, .5), at(-.24, .06, .2, .5, .8, 1.1, .3), at(.23, .1, .21, .46, .76, 1.2, .3), at(.05, -.24, .2, .54, .86, 1, .3), at(-.02, .26, .17, .44, .68, 1.25, .3), at(.02, 0, .22, .7, 1.02, 1.3, .15)];
   }],
+  /* things that switch on: small ones stand on whatever is under them (settle) */
+  kettle:["Kettle", .2, .24, (w, d) => { const r = Math.min(w, d) * .42; return [tin(w / 2, d / 2, r * 1.05, 0, .025, .8, GLASS), tin(w / 2, d / 2, r, .025, .2, 1.3, STEEL, .78), tin(w / 2, d / 2, r * .74, .2, .215, 1, GLASS), tin(w / 2, d / 2, r * .16, .215, .235, 1, GLASS),
+    bit(w / 2 - .012, .05, d / 2 - r * 1.5, w / 2 + .012, .2, d / 2 - r * 1.28, .9, GLASS), bit(w / 2 - .012, .19, d / 2 - r * 1.5, w / 2 + .012, .21, d / 2 - r * .6, .9, GLASS), bit(w / 2 - .018, .15, d / 2 + r * .7, w / 2 + .018, .185, d / 2 + r * 1.2, 1.3, STEEL)]; }],
+  coffee:["Coffee machine", .28, .36, (w, d) => [bit(0, 0, 0, w, .04, d, .9, GLASS), bit(0, .04, 0, w, .34, d * .48, 1, GLASS), bit(0, .25, d * .48, w, .34, d * .92, 1.1, GLASS), bit(w * .1, .34, d * .1, w * .9, .355, d * .85, 1.3, STEEL), bit(w * .42, .2, d * .62, w * .58, .25, d * .74, 1.4, STEEL),
+    tin(w / 2, d * .68, .035, .045, .12, 1.2, WHITE), bit(w * .1, .04, d * .52, w * .9, .046, d * .95, 1.3, STEEL), bit(w * .2, .28, d * .92, w * .8, .315, d * .925, 1.2, BRIGHT)]],
+  microwave:["Microwave", .5, .36, (w, d) => [box(0, .01, 0, w, .29, d - .02, 1, STEEL), bit(.02, .03, d - .02, w * .74, .27, d - .008, 1, GLASS), bit(w * .76, .03, d - .02, w - .015, .27, d - .01, 1.1, GLASS), bit(w * .79, .21, d - .01, w - .04, .25, d - .006, 1.2, BRIGHT),
+    dial(w * .875, .12, .03, d - .01, d + .012, 1.3, STEEL), bit(w * .71, .05, d - .008, w * .73, .25, d + .015, 1.4, STEEL)]],
+  toaster:["Toaster", .3, .2, (w, d) => [bit(.01, 0, .01, w - .01, .02, d - .01, .7, GLASS), bit(0, .02, 0, w, .19, d, 1.2, STEEL), bit(w * .12, .19, d * .22, w * .88, .194, d * .4, .6, GLASS), bit(w * .12, .19, d * .6, w * .88, .194, d * .78, .6, GLASS), bit(w, .11, d * .42, w + .025, .135, d * .58, 1, GLASS)]],
+  purifier:["Air purifier", .28, .28, (w, d) => { const r = Math.min(w, d) / 2; return [tin(w / 2, d / 2, r * .94, 0, .03, .7, GLASS), tin(w / 2, d / 2, r, .03, .5, 1.1, WHITE, .94), ...[.08, .15, .22, .29].map((y) => tin(w / 2, d / 2, r * 1.012, y, y + .02, .75, STEEL)), tin(w / 2, d / 2, r * .94, .5, .53, 1.2, WHITE), tin(w / 2, d / 2, r * .72, .53, .535, .8, GLASS), tin(w / 2, d / 2, r * .2, .535, .545, 1.3, STEEL)]; }],
+  diffuser:["Air diffuser", .16, .16, (w, d) => { const r = Math.min(w, d) / 2; return [tin(w / 2, d / 2, r, 0, .035, 1, OAK), tin(w / 2, d / 2, r * .98, .035, .11, 1.1, WHITE, .8), tin(w / 2, d / 2, r * .78, .11, .18, 1.15, WHITE, .3), tin(w / 2, d / 2, r * .12, .18, .185, .7, GLASS)]; }],
+  fan:["Fan", .42, .42, (w, d) => { const s = Math.min(w, d), y = .92, r = s * .46; return [tin(w / 2, d / 2, s * .4, 0, .03, 1, WHITE), tin(w / 2, d / 2, .018, .03, .78, 1.2, STEEL), bit(w / 2 - .045, .76, d * .3, w / 2 + .045, .84, d * .6, 1, WHITE), dial(w / 2, y, .055, d * .28, d * .62, 1, WHITE), dial(w / 2, y, r, d * .5, d * .515, .35, STEEL), dial(w / 2, y, .035, d * .62, d * .7, 1.4, STEEL)]; }],
+  heater:["Portable heater", .55, .22, (w, d) => { const n = Math.max(5, Math.min(12, Math.round(w / .06))); return [box(.03, .1, d * .3, w - .03, .6, d * .7, .8, WHITE), ...Array.from({length:n}, (_, i) => bit(.03 + (w - .06) * (i + .15) / n, .08, d * .12, .03 + (w - .06) * (i + .85) / n, .62, d * .88, 1.1, WHITE)), bit(w - .05, .12, d * .1, w, .6, d * .9, 1, GLASS), bit(w - .04, .5, d * .9, w - .01, .55, d * .91, 1.3, BRIGHT),
+    ...[.06, w - .12].flatMap((x) => [bit(x, .03, 0, x + .05, .08, d, .9, GLASS), bit(x, 0, .01, x + .05, .04, .05, .7, GLASS), bit(x, 0, d - .05, x + .05, .04, d - .01, .7, GLASS)])]; }],
+  floorlamp:["Floor lamp", .36, .36, (w, d) => { const r = Math.min(w, d) / 2; return [tin(w / 2, d / 2, r * .72, 0, .025, 1, GLASS), tin(w / 2, d / 2, .013, .025, 1.05, 1.2, STEEL), tin(w / 2, d / 2, r, 1.02, 1.28, 1.35, LINEN, .66)]; }],
+  tablelamp:["Table lamp", .24, .24, (w, d) => lamp(w / 2, d / 2, 0, Math.min(w, d) / .22)],
+  speaker:["Speaker", .16, .16, (w, d) => { const r = Math.min(w, d) / 2; return [tin(w / 2, d / 2, r * .96, 0, .012, .7, GLASS), tin(w / 2, d / 2, r, .012, r * 2, 1.2, CLOTH), tin(w / 2, d / 2, r * .95, r * 2, r * 2 + .012, 1, GLASS), tin(w / 2, d / 2, r * .3, r * 2 + .012, r * 2 + .016, 1.4, STEEL)]; }],
+  vacuum:["Robot vacuum", .36, .46, (w, d) => { const r = Math.min(w / 2, d * .38); return [bit(w * .2, 0, 0, w * .8, .14, d * .14, 1, WHITE), bit(w * .2, 0, d * .14, w * .8, .012, d * .4, .8, GLASS), tin(w / 2, d - r, r, .012, .085, 1, GLASS), tin(w / 2, d - r, r * .92, .085, .09, 1.1, WHITE), tin(w / 2, d - r, r * .26, .09, .108, 1.2, STEEL)]; }],
+  tree:["Christmas tree", .9, .9, (w, d) => { const r = Math.min(w, d) / 2, at = (k, y0, y1, top, shade) => tin(w / 2, d / 2, r * k, y0, y1, shade, LEAF, top); return [tin(w / 2, d / 2, r * .3, 0, .16, 1, RED, 1.2), tin(w / 2, d / 2, .035, .14, .3, 1, DARK),
+    at(1, .26, .6, .42, .8), at(.8, .5, .84, .4, .95), at(.6, .74, 1.06, .34, 1.1), at(.38, .97, 1.3, .06, 1.25), tin(w / 2, d / 2, .035, 1.3, 1.36, 1.6, GOLD, .3)]; }],
 };
+/* What a small thing can stand on, and how high that is. Settling gives each one the height of whatever is under its middle. */
+const TOP = {worktop:.9, sink:.9, table:.75, low:.39, drawers:.83, cabinet:.84, desk:.735, bedside:.505, tv:.43, bookcase:1.3, washer:.875, fridge:1.41, wardrobe:1.42};
+export const SMALL = ["kettle", "coffee", "microwave", "toaster", "purifier", "diffuser", "tablelamp", "speaker"];
+export function settle(home) {
+  const under = [...home.rooms.flatMap((room) => usual(room)), ...home.items].filter((piece) => TOP[piece.kind]);
+  for (const piece of home.items) if (SMALL.includes(piece.kind)) {
+    const x = (piece.r[0] + piece.r[2]) / 2, z = (piece.r[1] + piece.r[3]) / 2;
+    piece.y = Math.max(0, ...under.filter(({f, r:[a, b, c, d]}) => f === piece.f && x > a && x < c && z > b && z < d).map((one) => TOP[one.kind]));
+  }
+}
 export const isFurniture = (item) => Object.hasOwn(FURNITURE, item.kind);
 
 /* A box turned k quarters inside a space w across and h deep (as it was before turning). */
@@ -150,10 +179,10 @@ const quarter = ([x0, z0, x1, z1], k, w, h) => k === 1 ? [h - z1, x0, h - z0, x1
 /* The blocks of a piece where it stands: [x0, y0, z0, x1, y1, z1, shade, stuff], with what a block says about itself (bit, round,
    top). One turned an odd eighth has `about`, the point its blocks are swung round by an eighth. `face` is the way a dial looks. */
 const FACES = [[0, 1], [-1, 0], [0, -1], [1, 0]];
-export function blocksOf({kind, r:[a, b, c, d], turn = 0}) {
+export function blocksOf({kind, r:[a, b, c, d], turn = 0, y = 0}) {
   const k = (turn >> 1) % 4, w = k % 2 ? d - b : c - a, h = k % 2 ? c - a : d - b;
   return FURNITURE[kind][3](w, h).map((from) => {
-    const [x0, y0, z0, x1, y1, z1, shade, stuff] = from, q = quarter([x0, z0, x1, z1], k, w, h), block = [a + q[0], y0, b + q[1], a + q[2], y1, b + q[3], shade, stuff];
+    const [x0, y0, z0, x1, y1, z1, shade, stuff] = from, q = quarter([x0, z0, x1, z1], k, w, h), block = [a + q[0], y0 + y, b + q[1], a + q[2], y1 + y, b + q[3], shade, stuff];
     if (from.bit) block.bit = 1;
     if (from.round) Object.assign(block, {round:from.round, top:from.top ?? 1, face:FACES[k]});
     if (turn % 2) block.about = [(a + c) / 2, (b + d) / 2];

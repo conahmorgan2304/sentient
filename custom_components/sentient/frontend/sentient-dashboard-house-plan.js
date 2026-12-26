@@ -6,6 +6,7 @@
  *
  * Metres. x runs left to right, z from the front of the house (-) to the back (+). Shared by the view and the editor.
  */
+import {settle} from "./sentient-dashboard-house-furniture.js";
 export const PARTS = ["floors", "rooms", "openings", "stairs", "items"];
 const copy = (value) => JSON.parse(JSON.stringify(value));
 const list = (value) => Array.isArray(value) ? value : [];
@@ -421,6 +422,7 @@ export function houseOf(hass, stock, saved) {
   pairContacts(home, stock.contacts);
   const linked = new Set(home.openings.map((opening) => opening.sensor).filter(Boolean));
   home.contacts = stock.contacts.map((contact) => ({...contact, room:roomFor(contact)?.id || "", drawn:linked.has(contact.id)}));
+  settle(home);
   return home;
 }
 
@@ -483,6 +485,27 @@ export const PICTURES = {
   alarm:"M12 3l7 2.5V11c0 4.5-3 8-7 10-4-2-7-5.5-7-10V5.5z",
   plus:"M12 5v14M5 12h14",
   send:"M4 12h15M13 6l6 6-6 6",
+  music:"M9 18V6l10-2v11.5M9 18a2.5 2.5 0 1 1-2.5-2.5A2.5 2.5 0 0 1 9 18zM19 15.5a2.5 2.5 0 1 1-2.5-2.5 2.5 2.5 0 0 1 2.5 2.5z",
+  speaker:"M7 3h10v18H7zM12 10.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M12 6.5h.01",
+  microwave:"M3 6h18v12H3zM15 6v12M18 9.5h.01M18 13h.01M5.5 8.5h7v7h-7z",
+  toaster:"M5 18v-7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v7zM8 8V4.5M12 8V4M16 8V4.5M19 13h2",
+  purifier:"M8 21V6a4 4 0 0 1 8 0v15zM8 13h8M8 16h8M12 7.5h.01M4 9c1.5-1 1.5-3 0-4M20 9c-1.5-1-1.5-3 0-4",
+  lamp:"M8 4h8l3 8H5zM12 12v8M8.5 20h7",
+  vacuum:"M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M5.5 8h13",
+  tree:"M12 3 7 10h3l-4 6h12l-4-6h3zM12 16v5",
+  more:"M5 12h.01M12 12h.01M19 12h.01M5 5h.01M12 5h.01M19 5h.01M5 19h.01M12 19h.01M19 19h.01",
+  leave:"M14 4H6v16h8M10 12h11M17.5 8.5 21 12l-3.5 3.5",
+  moon:"M19 14.5A7.5 7.5 0 0 1 9.5 5 7.5 7.5 0 1 0 19 14.5z",
+  battery:"M4 8h14v8H4zM18 10.5h2.5v3H18M7 10.5v3",
+  tools:"M14.5 6.5a4 4 0 0 1 5-1l-2.7 2.7 1.5 1.5L21 7a4 4 0 0 1-5.5 4.7L8 19.5 4.5 16l7.8-7.5a4 4 0 0 1 2.2-2z",
+  exit:"M4 21V4h9v17M4 21h16M10 12.5h.01M16 9l4 3-4 3M20 12h-5",
+  clock:"M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 8v4.5l3 2",
+  pin:"M9 3.5h6l-1 6 3 3.5H7l3-3.5zM12 13v7.5",
+  star:"M12 4l2.4 5.2 5.6.7-4.1 3.8 1.1 5.6-5-2.8-5 2.8 1.1-5.6L4 9.9l5.6-.7z",
+  scene:"M4 18h16M6 18a6 6 0 0 1 12 0M12 5v3M5 8.5l2 2M19 8.5l-2 2",
+  smoke:"M7 20c-2-2 0-4 2-5s3-3 1-5M13 20c-2-2 0-4 2-5s3-3 1-5M8 6c1-2 3-2 4-3",
+  drop:"M12 4c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9z",
+  check:"M5 12.5l4.5 4.5L19 7.5",
 };
 const BY_THING = [
   [/kettle|wasserkocher|bouilloire|hervidor/i, "kettle"], [/coffee|kaffee|café|caffè|koffie/i, "coffee"], [/fan\b|purifier|ventilator/i, "fan"],

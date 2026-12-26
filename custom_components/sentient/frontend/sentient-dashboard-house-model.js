@@ -53,6 +53,41 @@ function yardPiece({ kind, r: [a, b, c, d] }) {
   return [];
 }
 
+/* What a floor or a wall can be covered with, in the shader's own codes, and the colour each one has until another is chosen. */
+export const FLOORS = { boards: 10, herringbone: 11, tiles: 12, checks: 13, hexagons: 14, carpet: 15, stripes: 16, marble: 17, plain: 18, photo: 30 },
+  WALLS = { plain: 18, stripes: 20, bricks: 21, panels: 22, tiles: 23, dots: 24, photo: 30 };
+const FLOOR_COLOURS = { boards: "#8f6a48", herringbone: "#a07a52", tiles: "#8f9a9e", checks: "#a9b3b6", hexagons: "#7f949c", carpet: "#6f7f8c", stripes: "#6d7f8a", marble: "#b9bec0", plain: "#7c868b", photo: "#ffffff" },
+  WALL_COLOURS = { plain: "#7a8a90", stripes: "#6f8791", bricks: "#93523c", panels: "#7d8a8a", tiles: "#8fa3a8", dots: "#7b8794", photo: "#ffffff" };
+export const colourOf = (part, is) => (part === "floor" ? FLOOR_COLOURS : WALL_COLOURS)[is];
+export const CELLS = 4; // photos share one picture, this many across and down
+/* {is, colour, photo, size} as the shader takes it: a code, and a colour or a photo's place and size. */
+function coverOf(look, codes, colours) {
+  if (!look || !codes[look.is] || (look.is === "photo" && look.cell === undefined)) return null;
+  if (look.is === "photo") return { code: codes.photo, tint: [look.cell % CELLS, Math.floor(look.cell / CELLS), look.size || 1, look.tall || 1] };
+  const hex = parseInt((look.colour || colours[look.is]).slice(1), 16);
+  // the screen's own colours, as the light works with them, and never so bright that a lit room washes out
+  return { code: codes[look.is], tint: [hex >> 16, (hex >> 8) & 255, hex & 255].map((c) => 0.02 + 0.66 * Math.pow(c / 255, 1.9)).concat(1) };
+}
+const COVERS = `
+    vec3 cover(){ vec3 c=vC.rgb; vec2 p=vN.y>.5?vP.xz:vec2(abs(vN.x)>.5?vP.z:vP.x,vP.y);
+      if(vK>29.5){ vec2 q=fract(p/vec2(vC.z,vC.z*vC.w)); q.y=vN.y>.5?1.-q.y:q.y; vec3 t=texture2D(uPic,(vC.xy+.004+q*.992)/${CELLS}.).rgb; return .02+.66*pow(t,vec3(1.9)); }
+      if(vK<10.5){ float r=floor(p.x/.17),h=h1(vec2(r,3.)),j=p.y/1.3+h; return c*(.72+.42*h1(vec2(r,floor(j))))*(.5+.5*smoothstep(0.,.05,fract(p.x/.17))*smoothstep(0.,.012,fract(j))); }
+      if(vK<11.5){ vec2 q=p/.12; float s=floor(q.x/4.),x=mod(q.x,4.),up=mod(s,2.)<.5?1.:-1.; float y=q.y+up*x; float b=floor(y/1.4); return c*(.74+.4*h1(vec2(s,b)))*(.55+.45*smoothstep(0.,.1,fract(y/1.4))*smoothstep(0.,.12,min(x,4.-x))); }
+      if(vK<12.5){ vec2 g=abs(fract(p/.42)-.5); return c*(.92+.14*h1(floor(p/.42)))*(1.-.45*smoothstep(.47,.49,max(g.x,g.y))); }
+      if(vK<13.5){ vec2 g=floor(p/.36); return mod(g.x+g.y,2.)<.5?c:c*.16+.012; }
+      if(vK<14.5){ vec2 q=p/.3,s=vec2(1.,1.732),h=s*.5,a=mod(q,s)-h,b=mod(q-h,s)-h,g=dot(a,a)<dot(b,b)?a:b,i=q-g; vec2 m=abs(g); float e=max(m.x,dot(m,vec2(.5,.866))); return c*(.78+.36*h1(floor(i*2.+.5)))*(1.-.5*smoothstep(.455,.48,e)); }
+      if(vK<15.5) return c*(.82+.3*h1(floor(p*90.)))*(.94+.1*h1(floor(p*11.)));
+      if(vK<16.5) return c*(mod(floor(p.x/.26),2.)<.5?1.12:.55);
+      if(vK<17.5){ float n=sin(p.x*3.1+sin(p.y*2.3)*1.7+sin(p.x*7.+p.y*5.)*.5); return c*(1.05-.55*smoothstep(.12,0.,abs(n))-.12*h1(floor(p/.8)))*(1.-.3*smoothstep(.492,.498,max(abs(fract(p.x/.8)-.5),abs(fract(p.y/.8)-.5)))); }
+      if(vK<18.5) return c;
+      if(vK<20.5) return c*(mod(floor(p.x/.12),2.)<.5?1.12:.62);
+      if(vK<21.5){ float r=floor(p.y/.09); vec2 q=vec2(p.x/.24+mod(r,2.)*.5,p.y/.09); vec2 g=abs(fract(q)-.5); return c*(.74+.5*h1(floor(q)))*(1.-.55*max(smoothstep(.45,.485,g.x),smoothstep(.36,.45,g.y))); }
+      if(vK<22.5){ vec2 g=abs(vec2(fract(p.x/.6)-.5,p.y/1.05-.5)); float e=max(g.x-.4,g.y-.36); return c*(1.+.5*smoothstep(.035,.0,abs(e))*(p.y>.5?1.:-.6)); }
+      if(vK<23.5){ vec2 g=abs(fract(p/.15)-.5); return c*(.95+.12*h1(floor(p/.15)))*(1.-.45*smoothstep(.45,.48,max(g.x,g.y))); }
+      vec2 q=p/.2; q.x+=mod(floor(q.y),2.)*.5; return mix(c,min(vec3(.66),c*2.4+.05),smoothstep(.2,.15,length(fract(q)-.5))); }`;
+export const NO_PICTURE = new T.DataTexture(new Uint8Array([120, 120, 120, 255]), 1, 1);
+NO_PICTURE.needsUpdate = true;
+
 export function buildFloor(home, f, uni) {
   const rooms = home.rooms.filter((q) => q.f === f),
     inside = rooms.filter((q) => !q.out),
@@ -118,12 +153,21 @@ export function buildFloor(home, f, uni) {
     return [a + (c - a) * l.p[0], l.y, b + (d - b) * l.p[1]];
   });
 
+  /* a floor or a wall somebody chose: how it is drawn (a code the shader knows), and its colour */
+  const mainOf = (room) => home.rooms.find((q) => q.id === room.of) || room,
+    looks = {
+      floor: (room) => coverOf(mainOf(room).floor, FLOORS, FLOOR_COLOURS),
+      walls: (room) => coverOf(mainOf(room).walls, WALLS, WALL_COLOURS),
+    };
   /* surfaces, cut fine enough to carry their own light */
   const P = [],
     N = [],
     A = [],
+    C = [],
     I = [];
+  let tint = [0, 0, 0, 0];
   const v = (p, n, s, k, q) => {
+    C.push(...tint);
     P.push(...p);
     N.push(...n);
     A.push(s, k, slot.get(q.id), q.part ?? (q.out ? OUT : 0));
@@ -244,7 +288,10 @@ export function buildFloor(home, f, uni) {
   for (const q of rooms) {
     if (q.kind === "well") continue;
     const [a, b, c, d] = q.r;
-    face([a, q.out ? -0.007 : 0, b], [1, 0, 0], [0, 0, 1], c - a, d - b, q.out ? 0.16 : 0.1, [0, 1, 0], 1, q.out ? 3 : wood[q.kind] ? 1 : 2, q);
+    const look = q.out ? null : looks.floor(q);
+    if (look) tint = look.tint;
+    face([a, q.out ? -0.007 : 0, b], [1, 0, 0], [0, 0, 1], c - a, d - b, q.out ? 0.16 : 0.1, [0, 1, 0], 1, look ? look.code : q.out ? 3 : wood[q.kind] ? 1 : 2, q);
+    tint = [0, 0, 0, 0];
   }
   for (const b of boxes) b.round ? round(b, b.q) : block(b, b.bit ? 9 : 0.16, -(b[7] || 0), b.q, 1, b.about);
   for (const s of items) if (s.kind === "shed") roof(s.r, at(s.r));
@@ -265,7 +312,30 @@ export function buildFloor(home, f, uni) {
         t = WALL / 2,
         x = s.o === "x",
         bx = x ? [a, y0, s.c - t, b, y1, s.c + t, 1] : [s.c - t, y0, a, s.c + t, y1, b, 1];
-      block(bx, 0.15, 4, q, 0);
+      /* each side of a wall belongs to the room it faces, so two rooms can be papered differently */
+      const facing = (up) => {
+          const [low, high] = x ? [1, 3] : [0, 2];
+          return s.rooms.find((one) => (one.r[low] + one.r[high]) / 2 > s.c === up);
+        },
+        papers = [facing(false), facing(true)].map((one) => one && looks.walls(one));
+      if (!papers[0] && !papers[1]) block(bx, 0.15, 4, q, 0);
+      else {
+        for (const [up, look, room] of [
+          [0, papers[0], facing(false)],
+          [1, papers[1], facing(true)],
+        ]) {
+          if (look) tint = look.tint;
+          const o = s.c + (up ? t : -t),
+            n = up ? 1 : -1;
+          x ? face([a, y0, o], [1, 0, 0], [0, 1, 0], b - a, y1 - y0, 0.15, [0, 0, n], 1, look ? look.code : 4, room || q) : face([o, y0, a], [0, 0, 1], [0, 1, 0], b - a, y1 - y0, 0.15, [n, 0, 0], 1, look ? look.code : 4, room || q);
+          tint = [0, 0, 0, 0];
+        }
+        for (const [k, n] of [
+          [a, -1],
+          [b, 1],
+        ])
+          x ? face([k, y0, s.c - t], [0, 0, 1], [0, 1, 0], WALL, y1 - y0, 0.15, [n, 0, 0], 1, 4, q) : face([s.c - t, y0, k], [1, 0, 0], [0, 1, 0], WALL, y1 - y0, 0.15, [0, 0, n], 1, 4, q);
+      }
       face([bx[0], y1, bx[2]], [1, 0, 0], [0, 0, 1], bx[3] - bx[0], bx[5] - bx[2], 9, [0, 1, 0], 1, 5, q);
       const p = (k, y, o) => (x ? [k, y, s.c + o] : [s.c + o, y, k]),
         full = y1 === CUT;
@@ -482,7 +552,7 @@ export function buildFloor(home, f, uni) {
   };
   const bake = (i) => {
     const [k, px, py, pz, nx, ny, nz] = tuck(i);
-    if (k > 4.5) {
+    if (k > 4.5 && k < 9.5) {
       ao[i] = 1;
       return;
     }
@@ -585,7 +655,7 @@ export function buildFloor(home, f, uni) {
         if (!(S.at & 127) && performance.now() > end) return false;
         const i = S.at,
           out = A[i * 4 + 3] === OUT;
-        if (A[i * 4 + 1] > 4.5 || (!out && !faces)) continue;
+        if ((A[i * 4 + 1] > 4.5 && A[i * 4 + 1] < 9.5) || (!out && !faces)) continue;
         const [, x, y, z, nx, ny, nz] = tuck(i),
           c = nx * way[0] + ny * way[1] + nz * way[2];
         if (c <= 0.01) continue;
@@ -616,6 +686,7 @@ export function buildFloor(home, f, uni) {
   geo.setAttribute("position", new T.Float32BufferAttribute(P, 3));
   geo.setAttribute("normal", new T.Float32BufferAttribute(N, 3));
   geo.setAttribute("aA", new T.Float32BufferAttribute(A, 4));
+  geo.setAttribute("aC", new T.Float32BufferAttribute(C, 4));
   const g0 = new T.BufferAttribute(L0, 4),
     g1 = new T.BufferAttribute(L1, 4),
     g2 = new T.BufferAttribute(L2, 4),
@@ -635,6 +706,7 @@ export function buildFloor(home, f, uni) {
     uH: { value: new Float32Array(ROOMS) },
     uDim: { value: 1 },
     uAmb: { value: 1 },
+    uPic: uni.uPic || { value: NO_PICTURE },
     uSun: { value: new T.Vector3() },
   };
   // What isn't shown is put out of sight as a whole, never with a discard here: with one in it, a tablet's graphics chip
@@ -642,13 +714,14 @@ export function buildFloor(home, f, uni) {
   const mat = new T.ShaderMaterial({
     uniforms: u,
     vertexShader: `
-    attribute vec4 aA,l0,l1,l2; attribute float ao,sun; uniform vec3 uSun; uniform vec3 uL[${LAMPS}]; uniform vec4 uR[${ROOMS}]; uniform float uH[${ROOMS}];
-    varying vec3 vI,vP,vN,vM; varying float vS,vK,vO,vH,vQ; varying vec4 vR; uniform float uOut;
+    attribute vec4 aA,aC,l0,l1,l2; attribute float ao,sun; uniform vec3 uSun; uniform vec3 uL[${LAMPS}]; uniform vec4 uR[${ROOMS}]; uniform float uH[${ROOMS}];
+    varying vec3 vI,vP,vN,vM; varying float vS,vK,vO,vH,vQ; varying vec4 vR,vC; uniform float uOut;
     const vec3 STUFF[${STUFF.length}]=vec3[${STUFF.length}](${STUFF.map((c) => `vec3(${c.map((v) => v.toFixed(3)).join()})`).join()});
-    void main(){ vQ=aA.w<.5?1.:aA.w<1.5?uOut:1.-uOut; int i=int(aA.z+.5); vR=uR[i]; vH=uH[i]; vS=aA.x; vK=aA.y; vM=STUFF[int(max(0.,-aA.y)+.5)]; vO=ao; vP=position; vN=normal;
+    void main(){ vQ=aA.w<.5?1.:aA.w<1.5?uOut:1.-uOut; int i=int(aA.z+.5); vR=uR[i]; vH=uH[i]; vS=aA.x; vK=aA.y; vC=aC; vM=STUFF[int(max(0.,-aA.y)+.5)]; vO=ao; vP=position; vN=normal;
       vI=uL[0]*l0.x+uL[1]*l0.y+uL[2]*l0.z+uL[3]*l0.w+uL[4]*l1.x+uL[5]*l1.y+uL[6]*l1.z+uL[7]*l1.w+uL[8]*l2.x+uL[9]*l2.y+uL[10]*l2.z+uL[11]*l2.w+uSun*sun; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); if(vQ<.004) gl_Position=vec4(0.,0.,2.,1.); }`,
-    fragmentShader: `varying vec3 vI,vP,vN,vM; varying float vS,vK,vO,vH,vQ; varying vec4 vR; uniform float uDim,uAmb,uT,uRain;
+    fragmentShader: `varying vec3 vI,vP,vN,vM; varying float vS,vK,vO,vH,vQ; varying vec4 vR,vC; uniform float uDim,uAmb,uT,uRain; uniform sampler2D uPic;
     float h1(vec2 p){ return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5); }
+    ${COVERS}
     void main(){ vec3 alb=vM*vS; float amb=1.;
       if(vK>.5&&vK<1.5){ float r=floor(vP.x/.17); float j=fract(vP.z/1.3+h1(vec2(r,3.))); float gap=smoothstep(0.,.05,fract(vP.x/.17))*smoothstep(0.,.012,j); alb=mix(vec3(.30,.27,.25),vec3(.40,.35,.31),h1(vec2(r,floor(vP.z/1.3+h1(vec2(r,3.))))))*(.55+.45*gap); }
       else if(vK>1.5&&vK<2.5){ vec2 g=abs(fract(vP.xz/.42)-.5); alb=vec3(.36,.40,.42)*(1.-.4*smoothstep(.47,.49,max(g.x,g.y))); }
@@ -656,10 +729,11 @@ export function buildFloor(home, f, uni) {
         if(uRain>.01) for(int k=0;k<3;k++){ float fk=float(k); vec2 q=vP.xz*1.25+fk*vec2(3.7,9.1); vec2 c=floor(q); float ph=h1(c+fk); float t=fract(uT*.75+ph); vec2 o=vec2(h1(c+t-fract(t)+1.),h1(c+7.))*.6+.2; float d=length(fract(q)-o); alb+=vec3(.25,.6,.7)*uRain*smoothstep(.035,0.,abs(d-t*.34))*(1.-t)*.9; } }
       else if(vK>3.5&&vK<4.5) alb=vec3(.34,.39,.42);
       else if(vK>4.5&&vK<5.5) alb=vec3(0.);
+      else if(vK>9.5) alb=cover();
       vec3 c=alb*vI*4.6; c+=alb*vec3(.03,.18,.23)*uAmb*amb*(.25+.75*vO)*(vN.y>.5?1.:.75);
-      if(vK>4.5&&vK<5.5) c=vec3(0.,.42,.44); if(vK>5.5) c=vec3(.0,.035,.045)*(vN.y>.5?1.:1.8);
-      if(vN.y>.5&&vK>.5&&vK<3.5){ c=mix(c,vR.rgb*(.30+.35*vO)+c*.45,vR.a); }
-      if(vK<4.5) c+=vR.rgb*vR.a*.10*vO+vec3(0.,.10,.11)*vH*(.4+.6*vO);
+      if(vK>4.5&&vK<5.5) c=vec3(0.,.42,.44); if(vK>5.5&&vK<9.5) c=vec3(.0,.035,.045)*(vN.y>.5?1.:1.8);
+      if(vN.y>.5&&(vK>.5&&vK<3.5||vK>9.5)){ c=mix(c,vR.rgb*(.30+.35*vO)+c*.45,vR.a); }
+      if(vK<4.5||vK>9.5) c+=vR.rgb*vR.a*.10*vO+vec3(0.,.10,.11)*vH*(.4+.6*vO);
       c=1.-exp(-c*1.55); c=pow(c,vec3(.82)); gl_FragColor=vec4(c*uDim,1.)*vQ; }`,
   });
   const group = new T.Group(),
@@ -1203,7 +1277,7 @@ export function perform(piece, { lines: L, screen }, k, clock) {
   const { w, d, at } = standing(piece),
     p = (x, y, z) => {
       const [X, Z] = at(x, z);
-      return [X, y, Z];
+      return [X, y + (piece.y || 0), Z];
     },
     loop = (x, y, z, r, up, colour, al, wide = 2.4, n = 20, from = 0, to = 1) => {
       let last;
@@ -1295,5 +1369,220 @@ export function perform(piece, { lines: L, screen }, k, clock) {
     loop(w / 2, 0.235, d / 2, r * (0.3 + 0.5 * ((clock * 0.5) % 1)), 0, CY, (1 - ((clock * 0.5) % 1)) * 0.7 * k, 1.8, 20);
     return [p(w / 2, 0.5, d / 2), [0, 0.3 * k, 0.4 * k], 2];
   }
+  const cx = w / 2,
+    cz = d / 2,
+    size = Math.min(w, d);
+  /* wisps rising from a point: steam, mist or warm air */
+  const wisps = (n, from, high, spread, colour, al, speed = 0.4) => {
+    for (let i = 0; i < n; i++) {
+      const u = (clock * speed + i / n) % 1,
+        a = i * 2.4;
+      let last;
+      for (let j = 0; j <= 5; j++) {
+        const v = u * 0.7 + (j / 5) * 0.3,
+          q = p(cx + Math.sin(a) * spread * (0.3 + v) + Math.sin(v * 9 + clock * 1.4 + i) * 0.018, from + v * high, cz + Math.cos(a) * spread * (0.3 + v));
+        if (last) L.seg(last, q, colour, Math.sin(Math.min(1, v) * Math.PI) * al * k, 2.2);
+        last = q;
+      }
+    }
+  };
+  if (piece.kind === "kettle") {
+    loop(cx, 0.03, cz, size * 0.46, 0, HEED, (0.7 + 0.3 * Math.sin(clock * 5)) * k, 3, 18);
+    wisps(4, 0.24, 0.42, 0.05, ICE, 0.75, 0.55);
+    return [p(cx, 0.12, cz), [0.5 * k, 0.17 * k, 0.04 * k], 1.1];
+  }
+  if (piece.kind === "coffee") {
+    L.path([p(w * 0.2, 0.3, d * 0.93), p(w * 0.8, 0.3, d * 0.93)], CY, k, 3);
+    L.seg(p(cx, 0.2, d * 0.68), p(cx, 0.12, d * 0.68), [0.8, 0.45, 0.2], 0.9 * k, 2.6, 1.6);
+    wisps(3, 0.14, 0.4, 0.04, ICE, 0.6);
+    return [p(cx, 0.25, d), [0.05 * k, 0.32 * k, 0.36 * k], 1.1];
+  }
+  if (piece.kind === "microwave") {
+    const f = 0.8 + 0.2 * Math.sin(clock * 6);
+    L.path([p(0.03, 0.04, d), p(w * 0.73, 0.04, d), p(w * 0.73, 0.26, d), p(0.03, 0.26, d), p(0.03, 0.04, d)], [1, 0.75, 0.35], 0.9 * k, 2.6);
+    loop(w * 0.38, 0.05, d * 0.5, size * 0.3, 0, [1, 0.75, 0.35], 0.8 * k, 2, 6, clock * 0.4, clock * 0.4 + 0.5);
+    return [p(w * 0.38, 0.15, d + 0.08), [0.5 * k * f, 0.34 * k * f, 0.12 * k], 1.3];
+  }
+  if (piece.kind === "toaster") {
+    for (const z of [0.31, 0.69]) L.seg(p(w * 0.12, 0.2, d * z), p(w * 0.88, 0.2, d * z), HEED, (0.75 + 0.25 * Math.sin(clock * 3 + z * 9)) * k, 3.4);
+    wisps(3, 0.2, 0.3, 0.06, warm, 0.5);
+    return [p(cx, 0.24, cz), [0.45 * k, 0.14 * k, 0.03 * k], 1];
+  }
+  if (piece.kind === "purifier") {
+    for (let i = 0; i < 3; i++) {
+      const u = (clock * 0.35 + i / 3) % 1;
+      loop(cx, 0.56 + u * 0.5, cz, size * (0.3 + u * 0.55), 0, CY, (1 - u) * 0.95 * k, 2.4, 20, clock * 0.1 + i * 0.2, clock * 0.1 + i * 0.2 + 0.8);
+    }
+    for (let i = 0; i < 3; i++) {
+      const u = 1 - ((clock * 0.4 + i / 3) % 1);
+      loop(cx, 0.04 + 0.05 * i, cz, size * (0.55 + u * 0.5), 0, [0.3, 0.7, 1], (1 - u) * 0.55 * k, 1.8, 20);
+    }
+    return [p(cx, 0.5, cz), [0, 0.32 * k, 0.4 * k], 1.8];
+  }
+  if (piece.kind === "diffuser") {
+    wisps(7, 0.18, 0.62, 0.11, [0.62, 0.8, 1], 0.7, 0.28);
+    loop(cx, 0.036, cz, size * 0.56, 0, [0.75, 0.5, 1], (0.65 + 0.25 * Math.sin(clock * 1.1)) * k, 2.6, 18);
+    return [p(cx, 0.12, cz), [0.26 * k, 0.2 * k, 0.46 * k], 1.3];
+  }
+  if (piece.kind === "fan") {
+    const r = size * 0.44,
+      z = d * 0.56;
+    loop(cx, 0.92, z, r, 1, CY, 0.7 * k, 2.4, 24);
+    for (let i = 0; i < 3; i++) {
+      const a = clock * 1.9 + i / 3;
+      loop(cx, 0.92, z, r * 0.86, 1, ICE, 0.75 * k, 3, 6, a, a + 0.13);
+      L.seg(p(cx, 0.92, z), p(cx + Math.sin(a * 6.2832) * r * 0.86, 0.92 + Math.cos(a * 6.2832) * r * 0.86, z), CY, 0.85 * k, 3);
+      const u = (clock * 0.7 + i / 3) % 1;
+      loop(cx, 0.92, d * 0.7 + u * 0.95, r * (0.55 + u * 0.5), 1, [0.35, 0.8, 1], (1 - u) * 0.6 * k, 1.8, 18);
+    }
+    return [p(cx, 0.92, d), [0, 0.26 * k, 0.34 * k], 1.8];
+  }
+  if (piece.kind === "heater") {
+    for (let i = 0; i < 5; i++) L.seg(p(w * (0.1 + i * 0.2), 0.12, d * 0.9), p(w * (0.1 + i * 0.2), 0.58, d * 0.9), warm, (0.6 + 0.3 * Math.sin(clock * 2 + i)) * k, 3);
+    wisps(6, 0.62, 0.5, w * 0.4, warm, 0.85, 0.32);
+    return [p(cx, 0.4, d + 0.1), [0.55 * k, 0.17 * k, 0.03 * k], 1.9];
+  }
+  if (piece.kind === "speaker") {
+    // sound going out, and the notes of it going up: that something is playing, never how loud each beat really is
+    const beat = 0.6 + 0.4 * Math.abs(Math.sin(clock * 3.1));
+    loop(cx, size + 0.02, cz, size * 0.48, 0, ICE, beat * k, 3, 18);
+    for (let i = 0; i < 3; i++) {
+      const u = (clock * 0.45 + i / 3) % 1;
+      loop(cx, 0.03, cz, size * 0.6 + u * 0.75, 0, [0.55, 0.45, 1], (1 - u) * 0.9 * k, 2.6, 26);
+    }
+    for (let i = 0; i < 2; i++) {
+      const u = (clock * 0.3 + i / 2) % 1,
+        x = cx + (i ? 0.13 : -0.13) + Math.sin(u * 7 + i) * 0.05,
+        y = size + 0.12 + u * 0.55,
+        al = Math.sin(u * Math.PI) * k;
+      loop(x, y, cz, 0.026, 1, ICE, al, 3.4, 8);
+      L.path([p(x + 0.026, y, cz), p(x + 0.026, y + 0.12, cz), p(x + 0.075, y + 0.095, cz)], ICE, al, 2.6);
+    }
+    return [p(cx, 0.2, cz), [0.2 * k * beat, 0.18 * k * beat, 0.5 * k * beat], 1.7];
+  }
+  if (piece.kind === "vacuum") {
+    // it is out of its dock and at work. Where in the room, it doesn't say, so it only ever circles in front of its dock
+    const a = clock * 0.7,
+      R = 0.42,
+      x = cx + Math.sin(a) * R,
+      z = d + 0.35 + Math.cos(a) * R,
+      r = Math.min(w / 2, 0.17);
+    loop(x, 0.06, z, r, 0, CY, k, 3, 20);
+    loop(x, 0.1, z, r * 0.4, 0, ICE, 0.9 * k, 2.6, 12);
+    loop(cx, 0.02, d + 0.35, R, 0, CY, 0.7 * k, 5, 14, (a - 2.4) / 6.2832, a / 6.2832);
+    return [p(x, 0.1, z), [0, 0.32 * k, 0.36 * k], 1.3];
+  }
+  if (piece.kind === "tree") {
+    const r = size / 2;
+    for (let i = 0; i < 34; i++) {
+      const u = (i + 0.5) / 34,
+        a = u * 6.2832 * 5,
+        R = r * (1 - u) * 0.98 + 0.02,
+        q = p(cx + Math.sin(a) * R, 0.3 + u * 1.0, cz + Math.cos(a) * R),
+        c = FAIRY[i % FAIRY.length];
+      L.seg(q, [q[0], q[1] + 0.012, q[2]], c, (0.45 + 0.55 * Math.sin(clock * 2.2 + i * 1.7)) * 1.5 * k, 4.6);
+    }
+    L.seg(p(cx, 1.32, cz), p(cx, 1.42, cz), [1, 0.85, 0.4], 1.4 * k, 6);
+    return [p(cx, 0.8, cz), [0.4 * k, 0.26 * k, 0.1 * k], 2.4];
+  }
   return null;
+}
+
+/* The colours of fairy lights, along the eaves and on a tree. */
+export const FAIRY = [
+  [1, 0.24, 0.16],
+  [1, 0.72, 0.22],
+  [0.2, 1, 0.45],
+  [0.25, 0.6, 1],
+  [0.95, 0.35, 0.95],
+];
+
+/* The weather and the time of year, over and round the house: `box` is the house [x0, z0, x1, z1], `yard` the whole plot, `high` the
+   eaves. Each is drawn with a few dozen lines at most. open: the walls are off, so nothing falls inside them. */
+export function outdoors(L, { box, yard, high, top, sky, season, open, k = 1 }, clock) {
+  const [a, b, c, d] = box,
+    [ya, yb, yc, yd] = yard,
+    w = yc - ya,
+    h = yd - yb,
+    hold = (x, z) => x > a - 0.25 && x < c + 0.25 && z > b - 0.25 && z < d + 0.25,
+    tall = open ? 2.6 : top + 2.6,
+    slope = (z) => top - (Math.abs(z - (b + d) / 2) / ((d - b) / 2 + 0.28)) * (top - high),
+    fall = (n, speed, draw, seed = 0) => {
+      for (let i = 0; i < n; i++) {
+        const u = ((i * 7.31 + seed) % 1) * 0.999,
+          x = ya + ((i * 3.77 + seed) % 1) * w,
+          z = yb + ((i * 5.13 + seed) % 1) * h,
+          t = (clock * speed * (0.8 + u * 0.4) + u * 9.7) % 1,
+          floor = hold(x, z) ? (open ? -1 : slope(z)) : 0;
+        if (floor < 0) continue;
+        draw(x, floor + (tall - floor) * (1 - t), z, t, i, floor);
+      }
+    };
+  const lean = sky.wind * 0.55;
+  if (sky.rain > 0.02) fall(Math.round(40 + 70 * sky.rain), open ? 1.5 : 0.8, (x, y, z, t) => L.seg([x + lean * (1 - t), y, z], [x + lean * (1 - t) - lean * 0.16, y + 0.3, z], [0.4, 0.85, 1], 0.42 * k * (0.6 + 0.4 * sky.rain), 1.3));
+  if (sky.snow > 0.02) fall(Math.round(90 * sky.snow), 0.13, (x, y, z, t, i) => { const X = x + Math.sin(clock * 0.8 + i) * 0.16 + lean * (1 - t); L.seg([X, y, z], [X, y + 0.02, z], ICE, 0.85 * k, 3.6); });
+  if (sky.storm && clock % 7 < 0.22) {
+    let p = [ya + ((Math.floor(clock / 7) * 0.37) % 1) * w, tall + 1, yb + h * 0.1];
+    for (let i = 0; i < 7; i++) {
+      const q = [p[0] + (((i * 5.7 + Math.floor(clock / 7)) % 1) - 0.5) * 1.1, p[1] - (tall + 1) / 7, p[2]];
+      L.seg(p, q, [0.8, 0.9, 1], 1.5 * k, 5);
+      p = q;
+    }
+  }
+  if (sky.wind > 0.05) for (let i = 0; i < Math.round(5 + 9 * sky.wind); i++) {
+    const u = (clock * (0.16 + 0.22 * sky.wind) + i * 0.37) % 1.3,
+      z = yb + ((i * 0.61) % 1) * h,
+      y = 0.4 + ((i * 0.43) % 1) * (open ? 1.6 : top),
+      long = 1.4 + sky.wind;
+    let last;
+    if (open && z > b - 0.3 && z < d + 0.3) continue;
+    for (let j = 0; j <= 7; j++) {
+      const x = ya - 1 + u * (w + 2) - (j / 7) * long,
+        q = [x, y + Math.sin(x * 1.6 + i) * 0.09, z];
+      if (last && x > ya - 1 && x < yc + 1) L.seg(last, q, [0.55, 0.85, 1], 0.5 * k * Math.sin((j / 7) * Math.PI) * (0.5 + 0.5 * sky.wind), 1.8);
+      last = q;
+    }
+  }
+  const is = season.is;
+  if (is === "christmas" && !open) {
+    const m = (b + d) / 2, e = 0.28, runs = [
+      [[a - e, high - 0.1, b - e], [c + e, high - 0.1, b - e]],
+      [[a - e, high - 0.1, d + e], [c + e, high - 0.1, d + e]],
+      ...[a - e, c + e].flatMap((x) => [[[x, high - 0.1, b - e], [x, top - 0.04, m]], [[x, high - 0.1, d + e], [x, top - 0.04, m]]]),
+    ];
+    let i = 0;
+    for (const [p, q] of runs) {
+      const n = Math.min(26, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) / 0.42));
+      for (let j = 0; j <= n; j++, i++) {
+        const u = j / n,
+          at = [0, 1, 2].map((v) => p[v] + (q[v] - p[v]) * u);
+        at[1] -= 0.05 * Math.abs(Math.sin(u * n * 0.7));
+        L.seg(at, [at[0], at[1] - 0.05, at[2]], FAIRY[i % FAIRY.length], (0.55 + 0.45 * Math.sin(clock * 1.6 + i * 1.3)) * 1.35 * k, 5);
+      }
+    }
+  }
+  const petals = { blossom: [[1, 0.62, 0.78], [1, 0.85, 0.92]], leaves: [[1, 0.42, 0.1], [0.95, 0.66, 0.14], [0.75, 0.24, 0.08]], hearts: [[1, 0.2, 0.42], [1, 0.5, 0.62]] }[is];
+  if (petals && !sky.rain && !sky.snow) fall(24, 0.07, (x, y, z, t, i) => {
+    const X = x + Math.sin(clock * 0.9 + i * 2) * 0.3 + lean * (1 - t), r = 0.05, s = clock * 1.4 + i;
+    if (is === "hearts") return L.path([[X, y, z], [X - r, y + r, z], [X - r * 0.5, y + r * 1.6, z], [X, y + r, z], [X + r * 0.5, y + r * 1.6, z], [X + r, y + r, z], [X, y, z]], petals[i % 2], 0.85 * k, 2.2);
+    L.seg([X - Math.cos(s) * r, y - Math.sin(s) * r * 0.6, z], [X + Math.cos(s) * r, y + Math.sin(s) * r * 0.6, z], petals[i % petals.length], 0.9 * k, 3.6);
+  });
+  if (is === "fireflies" && sky.night > 0.3) for (let i = 0; i < 16; i++) {
+    const x = ya + ((i * 0.377) % 1) * w + Math.sin(clock * 0.31 + i) * 0.5, z = yb + ((i * 0.713) % 1) * h + Math.cos(clock * 0.27 + i * 2) * 0.5, y = 0.35 + 0.3 * Math.sin(clock * 0.5 + i * 1.4) + 0.3;
+    if (!hold(x, z)) L.seg([x, y, z], [x, y + 0.02, z], [0.85, 1, 0.35], Math.max(0, Math.sin(clock * 1.1 + i * 2.1)) * 1.3 * k, 4);
+  }
+  if (is === "halloween") for (const [x, z] of [[a + 0.5, d + 0.55], [a + 1.1, d + 0.7], [c - 0.6, b - 0.5]]) {   // pumpkins at the doors
+    const f = (0.75 + 0.25 * Math.sin(clock * 7 + x * 5)) * k;
+    L.ring(x, 0.13, z, 0.17, [1, 0.42, 0.06], f, 5, 12);
+    L.ring(x, 0.22, z, 0.11, [1, 0.42, 0.06], f, 4, 10);
+    L.seg([x, 0.27, z], [x + 0.02, 0.36, z], [0.3, 0.8, 0.3], 0.8 * k, 3);
+  }
+  if (season.fireworks) for (let n = 0; n < 3; n++) {
+    const round = Math.floor(clock / 2.4 + n * 0.37), u = (clock / 2.4 + n * 0.37) % 1, x = ya + ((round * 0.618 + n * 0.3) % 1) * w, z = yb + ((round * 0.35 + n * 0.4) % 1) * h, y = top + 1.4 + ((round * 0.27) % 1) * 1.2, col = FAIRY[(round + n) % FAIRY.length];
+    if (u < 0.3) L.seg([x, y * (u / 0.3) * 0.8, z], [x, y * (u / 0.3), z], [1, 0.85, 0.5], 0.9 * k, 2.6);
+    else for (let i = 0; i < 14; i++) {
+      const g = i * 2.39996, e = 1 - (2 * (i + 0.5)) / 14, r = Math.sqrt(1 - e * e), v = (u - 0.3) / 0.7, R = 1.3 * Math.sqrt(v), q = (s) => [x + Math.cos(g) * r * R * s, y + e * R * s - v * v * 0.6, z + Math.sin(g) * r * R * s];
+      L.seg(q(0.72), q(1), col, (1 - v) * 1.2 * k, 3);
+    }
+  }
 }
