@@ -6,6 +6,7 @@
 - **Air boxes that make up their carbon dioxide.** Many report their fumes (VOC) reading plus 400 as carbon dioxide. Sentient now spots that, speaks of fumes and quotes no number. Very bad air gets stronger words, once.
 - **Rain.** Nothing is said once it's already raining, about something open for less than ten minutes, or about a gate you haven't chosen. Going in and out of the same door is one warning.
 - **Remarks** no longer claim "I have kept the purifier running" for something Sentient didn't do.
+- **Boundary alerts by day.** Only the picture from the camera's own recorded event can hold an alert back. In 2.1.1 a picture taken a little later, after the person had gone, could too. With no recorded event the alert now goes at once.
 - **Doorstep pictures.** No look for a parcel when the front door was opened around the visit, unless a parcel is known to be waiting.
 - **Timeline.** One line for one person coming or going, instead of one each for the door, the gate and the doorbell.
 - **Film lines.** A statement that doesn't sound meant for the house gets one short answer with no question, and the speaker stops listening. It's part of "Ask again when a speaker half hears".
