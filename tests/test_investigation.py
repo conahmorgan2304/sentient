@@ -139,7 +139,7 @@ async def test_missing_recorder_reports_an_unknown_count_through_assist(hass, as
 async def test_private_contact_is_rejected_before_any_history_read(hass, assist, hass_admin_user):
     turn, provider, _, _, _, rt = assist
     _, bedroom = configure(hass, rt)
-    rt.options.update(unified_evidence=True, evidence_investigation=True)
+    rt.options.update(unified_evidence=True, evidence_investigation=True, household_facts=False)
     register(hass, bedroom, METER, "binary_sensor")
     rt.lists["rooms"].upsert({"name": "Private room", "areas": [bedroom.id], "private": True})
     contact(hass, "on")

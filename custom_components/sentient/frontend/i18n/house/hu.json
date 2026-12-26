@@ -2202,5 +2202,6 @@
  "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "Sok gőz van a levegőben itt: {a}. Nyiss ablakot, és nézd meg, mi okozza.",
  "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "Nagyon kell a friss levegő itt: {a}. A szén-dioxid nagyon magas, {b}. Kérlek, nyiss most ablakot.",
  "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "A vízforralóhoz, a fűtéshez és a holnapi időjáráshoz már nem kell MI, és kevesebb az esőfigyelmeztetés, a küszöbről készült kép és az ismétlődő csengősor.",
- "Some steps can’t be shown here.": "Néhány lépés itt nem mutatható meg."
+ "Some steps can’t be shown here.": "Néhány lépés itt nem mutatható meg.",
+ "Ask how often, how long or how warm, and the answer comes from the records. Figures are checked before they're spoken, automation changes can be put back, and Sentient can find out why a device keeps going offline.": "Kérdezd meg, hányszor, meddig vagy milyen meleg volt, és a válasz az előzményekből jön. A számokat kimondás előtt ellenőrzi, az automatizálások módosításai visszavonhatók, és a Sentient kiderítheti, miért lesz egy eszköz folyton offline."
 }

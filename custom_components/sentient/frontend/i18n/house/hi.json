@@ -2202,5 +2202,6 @@
  "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "{a} में बहुत ज़्यादा गैसें और भाप हैं। एक खिड़की खोलें और देखें कि ये कहाँ से आ रही हैं।",
  "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "{a} में ताज़ी हवा की सख़्त ज़रूरत है: कार्बन डाइऑक्साइड बहुत ज़्यादा है, {b}। कृपया अभी एक खिड़की खोलें।",
  "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "केतली, हीटिंग और कल के मौसम के लिए अब AI की ज़रूरत नहीं, और बारिश की चेतावनियाँ, दरवाज़े की तस्वीरें और डोरबेल की दोहराई गई पंक्तियाँ कम हो गई हैं।",
- "Some steps can’t be shown here.": "कुछ चरण यहाँ नहीं दिखाए जा सकते।"
+ "Some steps can’t be shown here.": "कुछ चरण यहाँ नहीं दिखाए जा सकते।",
+ "Ask how often, how long or how warm, and the answer comes from the records. Figures are checked before they're spoken, automation changes can be put back, and Sentient can find out why a device keeps going offline.": "पूछें कितनी बार, कितनी देर या कितना गर्म, और जवाब रिकॉर्ड से आता है। आंकड़े बोलने से पहले जांचे जाते हैं, ऑटोमेशन के बदलाव वापस लिए जा सकते हैं, और Sentient पता कर सकता है कि कोई डिवाइस बार-बार ऑफ़लाइन क्यों होता है।"
 }

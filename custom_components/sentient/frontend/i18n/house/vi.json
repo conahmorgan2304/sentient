@@ -2202,5 +2202,6 @@
  "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "Có nhiều hơi hóa chất ở {a}. Hãy mở cửa sổ và kiểm tra xem do đâu.",
  "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "{a} rất cần không khí trong lành: khí CO2 rất cao, ở mức {b}. Vui lòng mở cửa sổ ngay.",
  "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "Ấm nước, sưởi và thời tiết ngày mai không còn cần AI, và cảnh báo mưa, ảnh trước cửa cùng các dòng chuông cửa lặp lại cũng ít hơn.",
- "Some steps can’t be shown here.": "Một số bước không thể hiển thị ở đây."
+ "Some steps can’t be shown here.": "Một số bước không thể hiển thị ở đây.",
+ "Ask how often, how long or how warm, and the answer comes from the records. Figures are checked before they're spoken, automation changes can be put back, and Sentient can find out why a device keeps going offline.": "Hãy hỏi bao nhiêu lần, bao lâu hay ấm bao nhiêu, câu trả lời lấy từ lịch sử. Số liệu được kiểm tra trước khi nói, thay đổi tự động hóa có thể trả lại, và Sentient có thể tìm ra vì sao một thiết bị cứ ngoại tuyến."
 }

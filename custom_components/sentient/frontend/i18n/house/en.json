@@ -168,6 +168,7 @@
  "Ask about weeks and months of life at home: “when did we last have the heating on all night?” or “how much did we use the dryer each month?”. Answers come from real records and say how far back they go.",
  "Ask before doing anything with the {a} by myself",
  "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.",
+ "Ask how often, how long or how warm, and the answer comes from the records. Figures are checked before they're spoken, automation changes can be put back, and Sentient can find out why a device keeps going offline.",
  "Ask me if I need anything else.",
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.",
  "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.",

@@ -202,10 +202,10 @@ class AutomationCare:
                               {"automation": item_id, "config": deepcopy(before),
                                "fingerprint": automation_fingerprint({"id": item_id, **after})})
 
-    def made(self, item_id: str, alias: str, after: dict[str, Any]) -> None:
+    def made(self, item_id: str | None, alias: str, after: dict[str, Any]) -> None:
         from .skills import automation_fingerprint
 
-        if self.enabled:
+        if self.enabled and item_id:
             self.ideas.record("automation_new", f"Made the automation “{alias}”", {"automation": item_id, "ran": 0},
                               {"automation": item_id, "fingerprint": automation_fingerprint({"id": item_id, **after})})
 

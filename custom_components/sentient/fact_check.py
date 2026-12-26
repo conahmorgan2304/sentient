@@ -51,7 +51,8 @@ _TOTAL = re.compile(r"\b(?:total|altogether|in all|combined|between them|overall
 _SUBJECT_KEYS = ("device", "name", "friendly_name", "room", "camera", "area")
 _NOT_COUNTS = {"hours", "limit", "version", "id", "battery", "surprise", "confidence", "entity_id", "device_id", "port"}
 _COUNTED = re.compile(r"count|times|number|total|_used$|^all_")
-_BOUNDS = {"from", "to", "period", "record_starts", "hours"}  # what was asked for, not what happened
+_BOUNDS = {"from", "to", "period", "record_starts", "hours"}  # what was asked for, not what happened...
+_ITS_OWN = {"from", "to"}  # ...except in one row of a list, or as a figure: when a visit began, what a room warmed from
 _SENTENCE = re.compile(r".+?(?:[.!?]+(?=\s|$)|$)\s*", re.S)
 
 
@@ -131,7 +132,7 @@ class Evidence:
     def add(self, value: Any, key: str = "") -> None:
         self._walk(value, key, [self])
 
-    def _walk(self, value: Any, key: str, into: list[Evidence]) -> None:
+    def _walk(self, value: Any, key: str, into: list[Evidence], row: bool = False) -> None:
         self.leaves += 1
         if self.leaves > MAX_LEAVES:
             return
@@ -140,14 +141,14 @@ class Evidence:
             if name and len(into) < 3:
                 into = [*into, self.about.setdefault(_name(name), Evidence())]
             for k, v in value.items():
-                if k in _BOUNDS:
+                if k in _BOUNDS and not (k in _ITS_OWN and (row or not isinstance(v, str))):
                     continue
-                self._walk(v, str(k), into)
+                self._walk(v, str(k), into, row)
         elif isinstance(value, (list, tuple)):
             for each in into:
                 each.sizes.add(float(len(value)))
             for v in value:
-                self._walk(v, key, into)
+                self._walk(v, key, into, True)
         elif isinstance(value, bool) or value is None:
             return
         elif isinstance(value, (int, float)):
@@ -240,9 +241,11 @@ class Checker:
         self.background = Evidence()
         self._read: set[str] = set()
 
-    def told(self, payload: Any) -> None:
+    def told(self, payload: Any, *, looked: bool = True) -> None:
+        """What a tool gave back. One that only did something (*looked* False) adds its figures, but isn't a lookup: a
+        remark beside "I've turned it on" has nothing to be held against."""
         self.evidence.add(payload)
-        self.looked = True
+        self.looked = self.looked or looked
 
     def knows(self, texts: Iterable[str]) -> None:
         """The instructions and the conversation so far: a time or a temperature given there is a fair one to repeat."""

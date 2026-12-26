@@ -385,7 +385,9 @@ class BackedUpAgent(conversation.ConversationEntity):
             if (turn_meta := TURN.get(None)) is not None:
                 turn_meta["looked_up"] = True
                 if (checker := turn_meta.get("checker")) is not None:
-                    checker.told(tool_payload(content))
+                    payload = tool_payload(content)
+                    checker.told(payload, looked=payload.get("response_type") != "action_done" and not (
+                        name.startswith("Hass") and not name.startswith("HassGet")))
             if reflex is not None:
                 reflex.tool_result(name)
             if name == "sentient_house_check" and (status_flags := turn_flags.get()) is not None:

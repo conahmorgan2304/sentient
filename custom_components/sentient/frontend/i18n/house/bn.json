@@ -2202,5 +2202,6 @@
  "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "{a}-এ অনেক গ্যাসের ধোঁয়া জমেছে। একটা জানালা খুলুন, আর কোথা থেকে আসছে দেখুন।",
  "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "{a}-এ তাজা বাতাস সত্যিই দরকার: কার্বন ডাই অক্সাইড খুব বেশি, {b}। এখনই একটা জানালা খুলুন।",
  "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "কেটলি, হিটিং আর আগামীকালের আবহাওয়ার জন্য আর AI লাগে না, আর বৃষ্টির সতর্কতা, দরজার সামনের ছবি ও ডোরবেলের একই লাইন এখন কম।",
- "Some steps can’t be shown here.": "কিছু ধাপ এখানে দেখানো যায় না।"
+ "Some steps can’t be shown here.": "কিছু ধাপ এখানে দেখানো যায় না।",
+ "Ask how often, how long or how warm, and the answer comes from the records. Figures are checked before they're spoken, automation changes can be put back, and Sentient can find out why a device keeps going offline.": "কতবার, কতক্ষণ বা কত গরম জিজ্ঞাসা করুন, উত্তর আসবে রেকর্ড থেকে। বলার আগে সংখ্যা যাচাই হয়, অটোমেশনের পরিবর্তন ফিরিয়ে নেওয়া যায়, আর কোনো ডিভাইস কেন বারবার অফলাইন হয় তা Sentient খুঁজে বের করতে পারে।"
 }

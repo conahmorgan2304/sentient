@@ -2202,5 +2202,6 @@
  "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "V místnosti {a} je hodně výparů. Otevřete okno a zkontrolujte, odkud jsou.",
  "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "Místnost {a} opravdu potřebuje čerstvý vzduch: oxid uhličitý je velmi vysoko, na {b}. Otevřete prosím hned okno.",
  "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "Konvice, topení a zítřejší počasí už nepotřebují AI a ubylo upozornění na déšť, snímků prahu i opakovaných řádků o zvonku.",
- "Some steps can’t be shown here.": "Některé kroky tu ukázat nejde."
+ "Some steps can’t be shown here.": "Některé kroky tu ukázat nejde.",
+ "Ask how often, how long or how warm, and the answer comes from the records. Figures are checked before they're spoken, automation changes can be put back, and Sentient can find out why a device keeps going offline.": "Zeptejte se kolikrát, jak dlouho nebo jak teplo, a odpověď přijde ze záznamů. Údaje se před vyslovením ověří, změny automatizací lze vrátit a Sentient umí zjistit, proč je zařízení pořád offline."
 }

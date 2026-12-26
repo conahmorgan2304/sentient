@@ -125,3 +125,21 @@ async def test_right_replies_are_left_as_they_are(reply, early):
     changed = [(said, heard) for looked_up, said in RIGHT if said not in (heard := await reply(looked_up, said, early))]
     print("\nCHANGED", len(changed), "of", len(RIGHT), *changed, sep="\n")
     assert len(changed) <= 1
+
+
+from custom_components.sentient.fact_check import Checker  # noqa: E402
+
+
+def test_when_a_visit_began_counts_but_the_window_asked_about_doesnt():
+    checker = Checker("who was at the door?")
+    checker.told({"from": "06:00", "to": "12:00", "visits": [{"seen": ["person"], "from": "20:30", "to": "20:32"}]})
+    assert not checker.doubtful("The latest was at 8:30 pm.")
+    assert checker.doubtful("The latest was at 6 am.")
+
+
+def test_doing_something_isnt_looking_something_up():
+    checker = Checker("turn the light on")
+    checker.told({"response_type": "action_done", "data": {"success": [{"name": "Kitchen light"}]}}, looked=False)
+    assert not checker.doubtful("The heating is at 21 degrees.")
+    checker.told({"rooms": [{"room": "Lounge", "temperature": 19}]})
+    assert checker.doubtful("The heating is at 23 degrees.")
