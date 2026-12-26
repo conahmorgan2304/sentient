@@ -4236,6 +4236,7 @@ class SentientAPI(llm.API):
                  *([SecurityAuditTool()] if rt0 is not None and rt0.options.get("security_audit", True) else []),
                  *([CreateAutomationTool()] if rt0 is not None and rt0.options.get("automation_builder") else []),
                  *([LearnSkillTool()] if rt0 is not None and rt0.skill_maker is not None and (rt0.skill_maker.enabled or rt0.skill_maker.skills()) else []),
+                 *([FindFaultTool()] if getattr(rt0, "offline_cases", None) is not None and rt0.offline_cases.enabled else []),
                  *([IdeasTool()] if rt0 is not None and _has_ideas(rt0) else [])]
         if rt0 is not None and getattr(rt0, "security_events", None) is not None and rt0.security_events.tracking:
             tools.append(SecurityEventTool())

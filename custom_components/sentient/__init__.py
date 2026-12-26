@@ -276,6 +276,7 @@ class SentientRuntime:
     tastes: Any = None  # the brightness and temperature people usually choose (tastes.py)
     writeups: Any = None  # faults written up with a suggested change (writeups.py)
     automation_care: Any = None  # undo, clash check and a look back for automation changes asked for (automation_care.py)
+    offline_cases: Any = None  # why a device keeps going offline, looked into over days (offline_cases.py)
     ideas: Any = None  # what the thinker and self-repair would do, waiting for a yes (ideas.py)
     self_repair: Any = None  # faults with a safe remedy, checked afterwards (self_repair.py)
     thinker: Any = None  # what it does with a quiet house (thinker.py)
@@ -1001,6 +1002,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     entry.async_on_unload(people.async_stop)
     from .writeups import WriteUps
 
+    from .offline_cases import OfflineCases
+
+    offline_cases = entry.runtime_data.offline_cases = OfflineCases(hass, entry.entry_id, options, ideas, get_rt)
+    await offline_cases.async_start()
+    entry.async_on_unload(offline_cases.async_stop)
     entry.runtime_data.writeups = WriteUps(hass, entry.entry_id, options, get_rt)
     await entry.runtime_data.writeups.async_load()
     self_repair = entry.runtime_data.self_repair = SelfRepair(hass, entry.entry_id, options, ideas, get_rt)
@@ -1337,7 +1343,7 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
     await entry.runtime_data.goal_plans.async_configure()
     entry.runtime_data.freedom.options = options
     entry.runtime_data.members.configure(options)
-    for name in ("self_repair", "thinker", "skill_maker", "tastes", "writeups"):
+    for name in ("self_repair", "thinker", "skill_maker", "tastes", "writeups", "offline_cases"):
         part = getattr(entry.runtime_data, name)
         part.options = options
         part.configure()  # switched off: what it had waiting goes
