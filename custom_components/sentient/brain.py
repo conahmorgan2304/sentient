@@ -28,7 +28,7 @@ from typing import Any, Callable, Coroutine
 from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.event import async_track_time_change, async_track_time_interval
+from homeassistant.helpers.event import async_call_later, async_track_time_change, async_track_time_interval
 from homeassistant.util import dt as dt_util
 
 from .beliefs import CONF_BELIEFS, Beliefs, day_bounds, find_by_itself
@@ -60,6 +60,8 @@ UNEXPLAINED_GAP = 1800  # one mention per device per half hour
 REVERT_SECONDS = 60  # 'straight back': longer is more likely someone leaving the room
 REVERT_NOTE_SECONDS = 600  # the same thing put back again within this is one reaction, not several (a tablet resetting itself)
 ACTED_SECONDS = 600
+TOGETHER_SECONDS = 5  # things switched within this of each other are one act: a group and its lights, or a round of the house
+ROUND_THINGS, ROUND_ROOMS = 3, 2  # this many things in this many rooms switched off at once: going to bed or out, not a complaint
 # what a person does, for the prediction score (binary sensors count only as doors and windows)
 SCORED_DOMAINS = ("light", "switch", "fan", "cover", "climate", "lock", "input_boolean", "humidifier", "water_heater",
                   "valve", "vacuum", "alarm_control_panel", "lawn_mower", "person")
@@ -118,6 +120,7 @@ class Brain:
         self._said_unexplained: dict[str, float] = {}
         self._noted_day: dict[str, Any] = {}  # entity -> the day an unsaid repeat was last noted
         self._reverted: dict[str, float] = {}  # entity -> when a change of ours was last seen put straight back
+        self._maybe: list[dict[str, Any]] = []  # changes of ours put straight back, waiting to see what went with them
         self._remarks: list[tuple[float, list[str]]] = []
         self._unsubs: list[Callable[[], None]] = []
         self.started = False
@@ -494,12 +497,16 @@ class Brain:
                 if now - self._reverted.get(row["entity"], -REVERT_NOTE_SECONDS) < REVERT_NOTE_SECONDS:
                     break  # it keeps putting itself back (a tablet's own screen settings): learnt from once, not every time
                 self._reverted[row["entity"]] = now
-                self.outcomes["bad"].append(now)
-                rt = self._rt()
-                if rt is not None and getattr(rt, "feedback", None) is not None:
-                    rt.feedback.record(row["entity"], 0.5, "switched straight back after Sentient changed it", kind="offers")
-                    rt.timeline.add("mind", f"Noted: {row.get('name') or row['entity']} was put back straight after I changed it.",
-                                    "learning from reactions", entity_id=row["entity"])
+                self._maybe = [m for m in self._maybe if now - m["ts"] < REVERT_SECONDS] + [row]
+
+                @callback
+                def _settled(_now: datetime, row: dict[str, Any] = row) -> None:
+                    if cancel in self._unsubs:
+                        self._unsubs.remove(cancel)
+                    self._put_back(row)
+
+                cancel = async_call_later(self.hass, TOGETHER_SECONDS + 1, _settled)
+                self._unsubs.append(cancel)
                 break
         if row["cause"] in ("person", "voice", "device"):
             for when, entities in self._remarks:
@@ -507,6 +514,43 @@ class Brain:
                     self.outcomes["good"].append(now)
                     self._remarks.remove((when, entities))
                     break
+        self._trim_outcomes()
+
+    def _members(self, entity_id: str) -> list[str]:
+        st = self.hass.states.get(entity_id)
+        members = st.attributes.get("entity_id") if st is not None else None
+        return list(members) if isinstance(members, (list, tuple, set)) else []
+
+    def _put_back(self, row: dict[str, Any]) -> None:
+        """A few seconds on: was it about this one thing, or part of something bigger? 24 Dec, live: one light group counted
+        once for itself and again for each bulb, and switching off at bedtime counted as disliking every light."""
+        from .presence import area_of
+
+        def near(other: dict[str, Any]) -> bool:
+            return abs(other["ts"] - row["ts"]) <= TOGETHER_SECONDS
+
+        if self.ledger is None:
+            return
+        if row["new"] == "off":
+            off = {r["entity"] for r in self.ledger.recent_rows(row["ts"] - TOGETHER_SECONDS)
+                   if near(r) and r["new"] == "off" and r["domain"] in TOGGLES and r["cause"] != "sentient"}
+            things = {e for e in off if not self._members(e)}
+            if len(things) >= ROUND_THINGS and len({a for e in things if (a := area_of(self.hass, e))}) >= ROUND_ROOMS:
+                return
+        # a light group and its lights, or the lights of one room, are one reaction: the group's, else the first one's
+        area = area_of(self.hass, row["entity"])
+        same = [m for m in self._maybe if near(m) and m["new"] == row["new"] and (
+            m["entity"] == row["entity"] or row["entity"] in self._members(m["entity"])
+            or m["entity"] in self._members(row["entity"])
+            or (area is not None and row["domain"] == m["domain"] == "light" and area_of(self.hass, m["entity"]) == area))]
+        if same and min(same, key=lambda m: (not self._members(m["entity"]), m["ts"], m["entity"]))["entity"] != row["entity"]:
+            return
+        self.outcomes["bad"].append(row["ts"])
+        rt = self._rt()
+        if rt is not None and getattr(rt, "feedback", None) is not None:
+            rt.feedback.record(row["entity"], 0.5, "switched straight back after Sentient changed it", kind="offers")
+            rt.timeline.add("mind", f"Noted: {row.get('name') or row['entity']} was put back straight after I changed it.",
+                            "learning from reactions", entity_id=row["entity"])
         self._trim_outcomes()
 
     def went_well(self) -> None:

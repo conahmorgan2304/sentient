@@ -2089,5 +2089,16 @@
  "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "攝影機區域和攝影機提問現在支援只提供即時影像的攝影機,例如較新的 Nest 型號。",
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "我沒有權限查看該攝影機。如要允許,請在 Home Assistant 的語音助理設定中將該攝影機公開給 Assist。",
  "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "用語音或在提問框中詢問某個攝影機區域有什麼,Sentient 會透過該攝影機查看。",
- "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "閒置中或等待延後啟動的烤箱及其他電器，不再被回報為運轉中。"
+ "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "閒置中或等待延後啟動的烤箱及其他電器，不再被回報為運轉中。",
+ "I can't see the real setting of {a}": "我看不到{a}的實際設定",
+ "It was asked for {a} and has sent nothing back since, so what it shows may be old.": "已要求設為{a}，之後一直沒有回應，因此顯示的可能是舊資料。",
+ "It still goes back at {a}.": "仍會在{a}恢復原狀。",
+ "{a} still shows {b} after being asked for {c}": "要求設為{c}後，{a}仍顯示{b}",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. The purifier's already on, so an open window would help most.": "{a}的空氣裡灰塵或煙霧很多：細懸浮微粒為 {b}。空氣清淨機已經開著，所以打開窗戶最有幫助。",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. An open window would clear it.": "{a}的空氣裡灰塵或煙霧很多：細懸浮微粒為 {b}。打開窗戶就會好一些。",
+ "Nobody was visible in the picture, so no alert was sent.": "畫面中沒有看到任何人，因此沒有發送警示。",
+ "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.": "如果恆溫器沒有回應，Sentient 會說明看不到實際設定，並仍會準時調回臨時暖氣。",
+ "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "「全部關掉」不會動到 Sentient 自己的開關和裝置的設定。",
+ "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "白天有人在家且警報關閉時，會先檢查攝影機畫面，再發送有人進入住家範圍的警示。",
+ "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "時間軸可以回溯得更久，提醒也不再互相重複，或建議打開已經開著的東西。"
 }

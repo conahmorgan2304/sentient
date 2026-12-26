@@ -137,7 +137,10 @@ class FollowYou:
             return
         if held and not src.startswith(_KEEP_SOURCES):
             return  # a passing remark held back at night isn't worth repeating in the morning
-        self.keep(text, after_quiet=bool(held), source=source, announcement_id=announcement_id,
+        hours = None
+        if src == "appliance:finished" and (appliances := getattr(self._rt(), "appliances", None)) is not None:
+            hours = appliances.news_hours(text)  # a boiled kettle is old news in a quarter of an hour
+        self.keep(text, after_quiet=bool(held), source=source, hours=hours, announcement_id=announcement_id,
                   announcement_urgent=priority == "urgent" and bool(source and source.startswith("announce:")))
 
     @callback

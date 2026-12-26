@@ -2089,5 +2089,16 @@
  "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Zonele camerei și întrebările despre camere funcționează acum și cu camerele care oferă doar video în direct, cum ar fi modelele Nest mai noi.",
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "Nu am voie să privesc prin acea cameră. Pentru a permite, expune camera către Assist în setările Asistenți vocali din Home Assistant.",
  "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Întreabă ce se află într-o zonă a camerei, prin voce sau în caseta de întrebări, iar Sentient privește prin acea cameră.",
- "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "Un cuptor sau alt aparat inactiv ori care așteaptă o pornire întârziată nu mai este raportat ca fiind în funcțiune."
+ "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "Un cuptor sau alt aparat inactiv ori care așteaptă o pornire întârziată nu mai este raportat ca fiind în funcțiune.",
+ "I can't see the real setting of {a}": "Nu pot vedea setarea reală pentru {a}",
+ "It was asked for {a} and has sent nothing back since, so what it shows may be old.": "S-a cerut {a} și de atunci nu a mai trimis nimic, așa că ce afișează poate fi vechi.",
+ "It still goes back at {a}.": "Revine totuși la {a}.",
+ "{a} still shows {b} after being asked for {c}": "{a} afișează încă {b} după ce s-a cerut {c}",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. The purifier's already on, so an open window would help most.": "E mult praf sau fum în aerul din {a}: particulele fine sunt la {b}. Purificatorul este deja pornit, așa că cel mai mult ar ajuta o fereastră deschisă.",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. An open window would clear it.": "E mult praf sau fum în aerul din {a}: particulele fine sunt la {b}. O fereastră deschisă ar ajuta.",
+ "Nobody was visible in the picture, so no alert was sent.": "Nu se vedea nimeni în imagine, așa că nu s-a trimis nicio alertă.",
+ "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.": "Dacă termostatul nu răspunde, Sentient spune că nu poate vedea setarea reală și tot reduce la timp încălzirea temporară.",
+ "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "„Oprește tot” lasă comutatoarele proprii ale Sentient și setările dispozitivelor tale așa cum erau.",
+ "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "Ziua, când cineva e acasă și alarma e oprită, imaginea camerei este verificată înainte de a trimite o alertă de perimetru.",
+ "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "Cronologia merge mai mult în urmă, iar remarcile nu se mai repetă și nu mai sugerează ceva deja pornit."
 }

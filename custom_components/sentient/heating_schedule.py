@@ -494,7 +494,7 @@ class HeatingProgrammes:
         if (goals := getattr(rt, "goal_plans", None)) is not None and goals.holding(heater):
             return True  # a goal has it, and hands it back
         boost = getattr(getattr(rt, "heating", None), "_boosted", {}).get(heater)
-        if boost and boost.get("status") in ("active", "pending"):
+        if boost and boost.get("status") in ("active", "pending", "unseen"):
             until = dt_util.parse_datetime(boost.get("until") or "")
             if until is not None and dt_util.as_utc(now) < until:
                 return True
@@ -743,6 +743,7 @@ class HeatingProgrammes:
                     )
             except Exception as err:  # noqa: BLE001 - one heater failing shouldn't stop the others
                 self._pending.pop(heater, None)
+                getattr(getattr(rt, "heating", None), "_asked", {}).pop(heater, None)  # reported below, once
                 msg = "the thermostat didn't answer within 30 seconds" if isinstance(err, TimeoutError) else str(err)[:120]
                 zone.update(ok=False, why=msg)
                 _LOGGER.warning("Sentient heating schedule %s couldn't change %s: %s", name, heater, msg)

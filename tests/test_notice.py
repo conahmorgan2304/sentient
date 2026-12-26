@@ -808,3 +808,67 @@ async def test_the_offer_to_switch_on_something_already_on_never_reaches_the_spe
     assert "- Kitchen air purifier: on" in instructions
     assert "Living room cooler" not in instructions  # another room
     assert "never offer to switch on something that is already on" in instructions
+
+
+async def test_a_suggestion_to_switch_on_what_is_already_on_is_held_too(hass: HomeAssistant) -> None:
+    """25 Dec, live: "it might be worth turning on the purifier", three times, with the purifier running."""
+    from homeassistant.const import EntityCategory
+    from homeassistant.helpers import device_registry as dr, entity_registry as er
+
+    from custom_components.sentient.notice import offers_what_is_already_on
+
+    change = _kitchen_purifier(hass, "on")
+    said = (
+        "The air in the kitchen is poor, so it might be worth turning on the purifier.",
+        "You could switch the air purifier on for a bit.",
+        "Dust is up in the kitchen; try running the purifier to clear it.",
+        "Opening a window or using the air purifier would help.",
+        "Air quality has dropped. The purifier might help.",
+        "It may be time to pop the purifier on while you cook.",
+    )
+    for message in said:
+        assert offers_what_is_already_on(hass, message, [change]) == "Kitchen air purifier", message
+    for message in ("The purifier has cleared the air.", "The kitchen air is poor even with the purifier on.",
+                    "The kettle might be worth turning on.", "Opening a window would help."):
+        assert offers_what_is_already_on(hass, message, [change]) is None, message
+
+    # its own child lock and timer switches don't make the purifier ambiguous
+    entry = MockConfigEntry(domain="test")
+    entry.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, identifiers={("test", "purifier")})
+    reg = er.async_get(hass)
+    lock = reg.async_get_or_create("switch", "test", "lock", suggested_object_id="purifier_lock", device_id=device.id,
+                                   entity_category=EntityCategory.CONFIG)
+    reg.async_update_entity(lock.entity_id, area_id=reg.async_get("fan.air_purifier").area_id)
+    hass.states.async_set(lock.entity_id, "off", {"friendly_name": "Kitchen air purifier child lock"})
+    assert offers_what_is_already_on(hass, said[0], [change])
+    hass.states.async_set("fan.air_purifier", "off", {"friendly_name": "Kitchen air purifier"})
+    assert all(offers_what_is_already_on(hass, message, [change]) is None for message in said)
+
+
+async def test_news_another_part_has_told_is_not_told_again(hass: HomeAssistant, freezer) -> None:
+    """25 Dec, live: the rain warning and the air coach each spoke, then the noticer said the same in other words."""
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+
+    from custom_components.sentient.notice import Change
+
+    entry = await _setup(hass, rain_warnings=True)
+    rt = entry.runtime_data
+    calls = _ai(hass, {"speak": True, "message": "It's started raining and the bedroom window's open."})
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    hass.states.async_set("weather.home", "rainy", {"friendly_name": "Home"})
+    hass.states.async_set("binary_sensor.bedroom", "on", {"friendly_name": "Bedroom window", "device_class": "window"})
+    rain = Change("weather.home", "Home", None, "cloudy", "rainy", "", dt_util.utcnow())
+    rt.speech.note_subjects("rain", "open:binary_sensor.bedroom")
+    record = await rt.noticer.async_consider([rain])
+    assert record["result"] == "skipped: another remark has already said this" and not calls and not said
+    shut = Change("binary_sensor.bedroom", "Bedroom window", None, "on", "off", "", dt_util.utcnow())
+    await rt.noticer.async_consider([shut])
+    assert len(calls) == 1  # it being shut is new
+
+    freezer.tick(timedelta(hours=3))
+    await rt.noticer.async_consider([rain])
+    await hass.async_block_till_done()
+    assert len(calls) == 2 and "binary_sensor.bedroom" in rt.rain.said  # and now the rain warning leaves it

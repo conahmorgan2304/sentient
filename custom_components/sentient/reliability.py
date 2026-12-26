@@ -183,6 +183,17 @@ _FORECAST = re.compile(r"\b(?:weather|forecast|temperature outside|(?:going to|g
 _CLAUSE = re.compile(r"[^.!?…]+[.!?…]*")
 
 
+# Films, books, sport and history: what happened there isn't in the house's records (24 Dec: a question about a film was
+# marked as answering about the past without looking). "We", "our" or "here" brings it back to the house.
+_WORLD = re.compile(r"\b(?:films?|movies?|tv (?:show|series)|sitcom|actors?|actress|directed|starred|novel|author|albums?|"
+                    r"singer|band|invented|discovered|president|prime minister|century|world (?:cup|war)|premier league|"
+                    r"olympics|born|founded|came out|historical|history of)\b", re.I)
+_HOUSEHOLD = re.compile(r"\b(?:we|us|our|i|my|me|you|your|here|house|home|kids?|children|visitors?|door|room|camera|"
+                        r"garden|gate|tv on|playing)\b", re.I)
+# "can you guess who was speaking?" is about this conversation
+_WHO_SPOKE = re.compile(r"\bwho(?:'s|\s+(?:is|was|am i|i was))\b[^?]*\b(?:speaking|talking)\b(?:\s+to you|\s+just now|\s+then)?\s*\??$", re.I)
+
+
 def _asks_about_past(asked: str) -> bool:
     """The past has to be in the question itself. 20 Dec: "I was morphing, uh, upgrades for you… What?" isn't one."""
     for clause in _CLAUSE.findall(asked):
@@ -198,7 +209,8 @@ def needs_evidence(asked: str) -> bool:
 
     asked = (asked or "").strip()
     return bool(asked and _asks_about_past(asked)
-                and not (_KNOWN.search(asked) or COMING.fullmatch(asked) or CURRENT_LIST.fullmatch(asked) or ABOUT_ITSELF.search(asked)))
+                and not (_KNOWN.search(asked) or COMING.fullmatch(asked) or CURRENT_LIST.fullmatch(asked) or ABOUT_ITSELF.search(asked)
+                         or _WHO_SPOKE.search(asked) or (_WORLD.search(asked) and not _HOUSEHOLD.search(asked))))
 
 
 def is_evidence(name: str) -> bool:

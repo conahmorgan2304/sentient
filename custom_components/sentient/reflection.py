@@ -51,6 +51,10 @@ MAX_THOUGHTS = 2
 # 24 Dec, live: "The living room heater turned itself on around nine…", about a heater people switch on by its button.
 # Nothing in the log can show that nobody did, so a thought that says so isn't kept.
 BY_ITSELF = re.compile(r"\b(?:by itself|on its own|of its own accord|(?:turned|switched|started|came) itself (?:on|off|up))\b", re.I)
+# "'Turn everything off' was requested last night": telling people what they asked for isn't a thought
+REQUESTED = re.compile(r"\b(?:was|were|been|got)\s+(?:requested|asked for|instructed)\b|"
+                       r"\b(?:you|someone|somebody|they|people)\s+(?:also\s+|just\s+)?(?:requested|asked (?:me|us|for|to))\b|"
+                       r"\b(?:a|the)\s+(?:request|command|instruction)\s+(?:was|to|came)\b", re.I)
 MAX_FIXES = 3
 CONF_MEMORY_UPKEEP = "memory_upkeep"
 CONF_MEMORY_TIME = "memory_time"
@@ -226,7 +230,7 @@ class Reflection:
             "something useful they'd want to know, a pattern worth pointing out, or something you learned or changed "
             "your mind about (the [learning] and [memory] lines) — say 'yesterday' or 'last night' for things before "
             "this morning. Most days there is one worth saying; leave it empty only when nothing is worth it. "
-            "Never repeat routine noise (a light going on and off with movement). No greetings, no names, no forms of address.\n"
+            "Never repeat routine noise (a light going on and off with movement), and never tell them what they asked you or told you to do: they know. No greetings, no names, no forms of address.\n"
             "3. question: at most one specific thing you're genuinely curious about that a person in the house could "
             "answer in a few words and that would help you look after the house — about one pattern, time or "
             "device you saw (e.g. 'what's the garage light for at 7pm?', 'is the fan meant to run all night?'). Never a general or security worry, never about who people are, who visited or where people went "
@@ -351,7 +355,7 @@ class Reflection:
                 result["checking_old"] = question
         thoughts = _list(out.get("thoughts"))
         result["thoughts"] = [text for text in thoughts if not any(word in text.lower() for word in PRIVATE)
-                              and not BY_ITSELF.search(text)][:MAX_THOUGHTS]
+                              and not BY_ITSELF.search(text) and not REQUESTED.search(text)][:MAX_THOUGHTS]
         if display_copy and result["thoughts"]:
             display = _list(out.get("thoughts_display"))
             if len(display) == len(result["thoughts"]) == len(thoughts) and not any(

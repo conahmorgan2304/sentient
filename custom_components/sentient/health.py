@@ -41,6 +41,10 @@ STUCK_QUIET = timedelta(days=3)  # ...or one that's seen nothing this long while
 
 # a device is judged by these when it has any: they are what it does, not what it reports about itself
 PRIMARY_DOMAINS = frozenset({"fan", "light", "switch", "climate", "cover", "lock", "media_player", "vacuum", "humidifier", "water_heater"})
+# players that simply go away when they're switched off: a TV, a player Music Assistant or DLNA found on the network
+OFF_IS_GONE = frozenset({"music_assistant", "dlna_dmr", "dlna_dms", "cast", "samsungtv", "webostv", "braviatv", "androidtv",
+                         "androidtv_remote", "apple_tv", "roku", "philips_js", "vizio", "panasonic_viera", "kodi", "plex",
+                         "jellyfin", "emby", "heos", "yamaha_musiccast"})
 _PERSONAL = re.compile(r"\b(phone|iphone|smartphone|mobile|pixel|galaxy|ipad|watch)\b", re.I)
 
 
@@ -116,6 +120,14 @@ class HouseHealth:
     def all_issues(self) -> list[dict[str, Any]]:
         """Every problem, including ones cleared by hand: a cleared offline device is still offline."""
         return self._raw or self.issues
+
+    def _only_a_player(self, registry: er.EntityRegistry, entity_ids: list[str]) -> bool:
+        """A TV or network player that is just switched off. One Sentient speaks through still counts."""
+        rt = self._rt() if self._rt else None
+        speakers = set(getattr(getattr(rt, "speech", None), "speakers", None) or [])
+        return bool(entity_ids) and all(
+            (entry := registry.async_get(e)) is not None and entry.domain == "media_player"
+            and entry.platform in OFF_IS_GONE and e not in speakers for e in entity_ids)
 
     @staticmethod
     def key(issue: dict[str, Any]) -> str:
@@ -200,6 +212,8 @@ class HouseHealth:
                 entity_ids = [s.entity_id for s in main_states]
             else:
                 judged = states
+            if not link and self._only_a_player(ent_reg, [s.entity_id for s in judged]):
+                continue
             if link:  # the device says it has lost its connection
                 since = max(s.last_changed for s in link)
             elif any(s.state != STATE_UNAVAILABLE for s in judged):

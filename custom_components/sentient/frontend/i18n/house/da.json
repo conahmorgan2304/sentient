@@ -2089,5 +2089,16 @@
  "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Kamerasteder og kameraspørgsmål virker nu med kameraer, der kun giver livevideo, f.eks. nyere Nest-modeller.",
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "Jeg må ikke se gennem det kamera. Giv lov ved at eksponere kameraet for Assist i Home Assistants indstillinger for stemmeassistenter.",
  "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Spørg, hvad der er ved et kamerasted, med stemmen eller i spørgefeltet, så kigger Sentient gennem kameraet.",
- "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "En ovn eller et andet apparat, der er inaktivt eller venter på udskudt start, meldes ikke længere som kørende."
+ "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "En ovn eller et andet apparat, der er inaktivt eller venter på udskudt start, meldes ikke længere som kørende.",
+ "I can't see the real setting of {a}": "Jeg kan ikke se den rigtige indstilling for {a}",
+ "It was asked for {a} and has sent nothing back since, so what it shows may be old.": "Den blev bedt om {a} og har ikke svaret siden, så det, den viser, kan være gammelt.",
+ "It still goes back at {a}.": "Den går stadig tilbage kl. {a}.",
+ "{a} still shows {b} after being asked for {c}": "{a} viser stadig {b} efter at være blevet bedt om {c}",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. The purifier's already on, so an open window would help most.": "Der er meget støv eller røg i luften i {a}: fine partikler er på {b}. Luftrenseren er allerede tændt, så et åbent vindue ville hjælpe mest.",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. An open window would clear it.": "Der er meget støv eller røg i luften i {a}: fine partikler er på {b}. Et åbent vindue ville fjerne det.",
+ "Nobody was visible in the picture, so no alert was sent.": "Der var ingen at se på billedet, så der blev ikke sendt en advarsel.",
+ "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.": "Hvis termostaten ikke svarer, siger Sentient, at den ikke kan se den rigtige indstilling, og skruer stadig ned igen til tiden.",
+ "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "\"Sluk alt\" lader Sentients egne kontakter og dine enheders indstillinger være, som de var.",
+ "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "Om dagen, når nogen er hjemme og alarmen er slået fra, tjekkes kamerabilledet, før der sendes en advarsel om nogen på grunden.",
+ "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "Tidslinjen går længere tilbage, og bemærkninger gentager ikke længere hinanden eller foreslår noget, der allerede er tændt."
 }

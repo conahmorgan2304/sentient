@@ -27,7 +27,7 @@ READS: list[dict[str, Any]] = [
     {"type": "sentient/settings", "language": "en"},
     {"type": "sentient/layout"},
     {"type": "sentient/timeline", "hours": 1, "limit": 30},
-    {"type": "sentient/timeline", "hours": 72, "limit": 400},
+    {"type": "sentient/timeline", "hours": 72, "limit": 1000},
     {"type": "sentient/wizard", "language": "en"},
     {"type": "sentient/whats_new"},
     {"type": "sentient/weekly"},

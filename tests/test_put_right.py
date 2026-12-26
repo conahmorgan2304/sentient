@@ -50,3 +50,28 @@ async def test_not_after_a_few_minutes(hass: HomeAssistant, freezer) -> None:
     guard.note(["sat1"], [{"type": "entity", "id": "light.ceiling"}])
     freezer.tick(timedelta(minutes=4))
     assert await guard.async_undo(["sat1"]) == []
+
+
+async def test_everything_off_leaves_settings_as_they_were(hass: HomeAssistant) -> None:
+    """24 Dec, live: "turn everything off" also changed the house's speaker mode and the tablets' own settings."""
+    from homeassistant.const import EntityCategory
+    from homeassistant.helpers import entity_registry as er
+
+    entry = await _setup(hass)
+    guard = entry.runtime_data.conversations.guard
+    registry = er.async_get(hass)
+    ours = next(e.entity_id for e in registry.entities.values() if e.platform == DOMAIN and e.domain == "switch")
+    setting = registry.async_get_or_create("switch", "tablet", "motion", suggested_object_id="tablet_motion",
+                                           entity_category=EntityCategory.CONFIG).entity_id
+    names = {"light.ceiling": "Ceiling light", "switch.lamp": "Lamp", setting: "Tablet motion detection", ours: "Guest mode"}
+    for state in ("on", "off"):
+        for entity_id, name in names.items():
+            hass.states.async_set(entity_id, state, {"friendly_name": name})
+    await hass.async_block_till_done()
+    targets = [{"type": "entity", "id": e, "name": n} for e, n in names.items()]
+    back = async_mock_service(hass, "homeassistant", "turn_on")
+    assert sorted(await guard.async_put_back("turn everything off", targets)) == ["Guest mode", "Tablet motion detection"]
+    assert {c.data["entity_id"] for c in back} == {ours, setting}
+    # named, or the only thing switched: it was meant
+    assert guard.mistakes("turn off the lights and guest mode", [targets[0], targets[3]]) == []
+    assert guard.mistakes("stop talking on the echoes", [targets[3]]) == []

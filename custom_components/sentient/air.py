@@ -18,11 +18,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 import logging
+import re
 from typing import Any, Callable
 
 from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import Event, HomeAssistant, callback
-from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers import area_registry as ar, entity_registry as er
 from homeassistant.helpers.event import async_call_later
 
 from homeassistant.util import dt as dt_util
@@ -44,6 +45,10 @@ KINDS = {"carbon_dioxide": "co2", "pm25": "pm25"}
 KIND_NAMES = {"co2": "carbon dioxide", "pm25": "fine dust"}
 HOLD = timedelta(minutes=10)  # over the limit this long before it counts (a breath on the sensor doesn't)
 AGAIN_AFTER = timedelta(hours=3)
+# "air purifier" in the languages Sentient speaks, as it turns up in device names and entity ids
+_PURIFIER = re.compile(r"purif|luftreinig|luftrens|luftren|ilmanpuhdist|luchtreinig|oczyszczacz|čisti[čc]k|cisticka|"
+                       r"légtiszt|legtiszt|очист|очищ|καθαριστ|hava temizle|lọc không khí|pembersih udara|空気清浄|"
+                       r"공기청정|공기 청정|空气净化|空氣清淨|空氣淨化|净化器|ฟอกอากาศ|מטהר|منقي|تنقية|প্রশোধক|বিশোধক|शोधक|प्यूरीफायर", re.I)
 CLEAR = 0.85  # back under this share of the limit: the room has been aired, so it may be said again
 
 
@@ -176,6 +181,22 @@ class AirCoach:
                 return True
         return False
 
+    def _purifier(self, area: str | None) -> str | None:
+        """"on" or "off" for an air purifier in that room, None when there isn't one."""
+        found = None
+        registry = er.async_get(self.hass)
+        for domain in ("fan", "switch", "humidifier", "climate"):
+            for state in self.hass.states.async_all(domain):
+                if state.state in ("unavailable", "unknown") or not _PURIFIER.search(f"{state.name} {state.entity_id}"):
+                    continue
+                entry = registry.async_get(state.entity_id)
+                if (entry is not None and entry.entity_category is not None) or area_of(self.hass, state.entity_id) != area:
+                    continue  # its display light or child lock isn't it running
+                if state.state != "off":
+                    return "on"
+                found = "off"
+        return found
+
     def _someone_in(self, area: str) -> bool:
         rt = self._rt()
         tracker = getattr(rt, "tracker", None)
@@ -200,6 +221,8 @@ class AirCoach:
         if not self._someone_in(reading.area):
             return "nobody is in that room"
         rt = self._rt()
+        if rt is not None and rt.speech.subject_said(f"air:{reading.area}", AGAIN_AFTER):
+            return "another remark has already mentioned the air there"
         if rt is not None and getattr(getattr(rt, "sleep", None), "asleep", False):
             return "the house is asleep"
         speech = getattr(rt, "speech", None)
@@ -213,8 +236,13 @@ class AirCoach:
         if reading.kind == "co2":
             return (f"The {room} is getting stuffy: carbon dioxide is at {round(reading.value)}. "
                     "Ten minutes with a window open would freshen it.")
-        return (f"There's a lot of dust or smoke in the {room}: fine particles are at {round(reading.value)}. "
-                "An open window or the purifier would clear it.")
+        dust = f"There's a lot of dust or smoke in the {room}: fine particles are at {round(reading.value)}. "
+        purifier = self._purifier(reading.area)
+        if purifier == "on":  # 25 Dec, live: suggested three times in an afternoon while it was already running
+            return dust + "The purifier's already on, so an open window would help most."
+        if purifier is None:
+            return dust + "An open window would clear it."
+        return dust + "An open window or the purifier would clear it."
 
     @callback
     def _consider(self, reading: Reading) -> None:
@@ -232,6 +260,8 @@ class AirCoach:
         with because(f"the {(self._room_name(reading.area) or 'room').lower()}'s {name} had been over "
                      f"{round(self.limit(reading.kind)):,} for ten minutes with someone in there"):
             result = await rt.speech.async_say(text, "normal", None, source="air")
+        if result.spoken:
+            rt.speech.note_subjects(f"air:{reading.area}")
         self.said = ([{"time": dt_util.utcnow().isoformat(), "area": reading.area, "kind": reading.kind,
                        "value": round(reading.value), "spoken": bool(result.spoken)}] + self.said)[:10]
 

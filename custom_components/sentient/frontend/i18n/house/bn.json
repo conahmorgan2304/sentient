@@ -2089,5 +2089,16 @@
  "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "ক্যামেরা স্পট ও ক্যামেরা নিয়ে প্রশ্ন এখন শুধু লাইভ ভিডিও দেওয়া ক্যামেরাতেও কাজ করে, যেমন নতুন Nest মডেল।",
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "ওই ক্যামেরা দিয়ে দেখার অনুমতি আমার নেই। অনুমতি দিতে Home Assistant-এর ভয়েস অ্যাসিস্ট্যান্ট সেটিংসে ক্যামেরাটি Assist-এর জন্য উন্মুক্ত করুন।",
  "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "ক্যামেরা স্পটে কী আছে তা কণ্ঠে বা প্রশ্নের বাক্সে জিজ্ঞাসা করুন, Sentient সেই ক্যামেরা দিয়ে দেখবে।",
- "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "ওভেন বা অন্য কোনো যন্ত্র নিষ্ক্রিয় থাকলে বা বিলম্বিত শুরুর অপেক্ষায় থাকলে সেটিকে আর চলছে বলে জানানো হয় না।"
+ "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "ওভেন বা অন্য কোনো যন্ত্র নিষ্ক্রিয় থাকলে বা বিলম্বিত শুরুর অপেক্ষায় থাকলে সেটিকে আর চলছে বলে জানানো হয় না।",
+ "I can't see the real setting of {a}": "আমি {a}-এর আসল সেটিং দেখতে পাচ্ছি না",
+ "It was asked for {a} and has sent nothing back since, so what it shows may be old.": "এটিকে {a} করতে বলা হয়েছিল এবং তারপর থেকে কিছু জানায়নি, তাই যা দেখাচ্ছে তা পুরোনো হতে পারে।",
+ "It still goes back at {a}.": "তবুও এটি {a}-এ আগের অবস্থায় ফিরবে।",
+ "{a} still shows {b} after being asked for {c}": "{c} করতে বলার পরেও {a} এখনও {b} দেখাচ্ছে",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. The purifier's already on, so an open window would help most.": "{a}-এর বাতাসে অনেক ধুলো বা ধোঁয়া: সূক্ষ্ম কণা {b}-এ। এয়ার পিউরিফায়ার আগে থেকেই চালু, তাই একটা জানালা খুললে সবচেয়ে বেশি কাজ হবে।",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. An open window would clear it.": "{a}-এর বাতাসে অনেক ধুলো বা ধোঁয়া: সূক্ষ্ম কণা {b}-এ। একটা জানালা খুললে বাতাস পরিষ্কার হবে।",
+ "Nobody was visible in the picture, so no alert was sent.": "ছবিতে কাউকে দেখা যায়নি, তাই কোনো সতর্কতা পাঠানো হয়নি।",
+ "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.": "থার্মোস্ট্যাট সাড়া না দিলে Sentient জানায় যে আসল সেটিং দেখা যাচ্ছে না, আর বাড়তি গরম তবুও সময়মতো কমিয়ে দেয়।",
+ "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "\"সব বন্ধ করো\" বললে Sentient-এর নিজের সুইচ আর আপনার ডিভাইসের সেটিং আগের মতোই থাকে।",
+ "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "দিনের বেলা কেউ বাড়িতে থাকলে আর অ্যালার্ম বন্ধ থাকলে, সীমানার সতর্কতা পাঠানোর আগে ক্যামেরার ছবি দেখা হয়।",
+ "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "টাইমলাইন এখন আরও পেছন পর্যন্ত যায়, আর মন্তব্যগুলো একে অন্যের পুনরাবৃত্তি করে না বা আগে থেকেই চালু কিছু চালাতে বলে না।"
 }

@@ -2089,5 +2089,16 @@
  "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Kamerabereiche und Kamerafragen funktionieren jetzt auch mit Kameras, die nur Live-Video liefern, etwa neueren Nest-Modellen.",
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "Ich darf nicht durch diese Kamera schauen. Um es zu erlauben, gib die Kamera in den Einstellungen für Sprachassistenten von Home Assistant für Assist frei.",
  "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Frag per Stimme oder im Fragefeld, was in einem Kamerabereich ist, und Sentient schaut durch diese Kamera.",
- "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "Ein Backofen oder anderes Gerät, das ruht oder auf einen verzögerten Start wartet, wird nicht mehr als laufend gemeldet."
+ "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "Ein Backofen oder anderes Gerät, das ruht oder auf einen verzögerten Start wartet, wird nicht mehr als laufend gemeldet.",
+ "I can't see the real setting of {a}": "Ich kann die tatsächliche Einstellung von {a} nicht sehen",
+ "It was asked for {a} and has sent nothing back since, so what it shows may be old.": "Es wurden {a} angefordert, seitdem kam keine Rückmeldung, die Anzeige kann also veraltet sein.",
+ "It still goes back at {a}.": "Es wird trotzdem um {a} zurückgestellt.",
+ "{a} still shows {b} after being asked for {c}": "{a} zeigt immer noch {b}, obwohl {c} angefordert wurden",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. The purifier's already on, so an open window would help most.": "Im Raum {a} ist viel Staub oder Rauch in der Luft: Feinstaub liegt bei {b}. Der Luftreiniger läuft schon, am meisten würde also ein offenes Fenster helfen.",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. An open window would clear it.": "Im Raum {a} ist viel Staub oder Rauch in der Luft: Feinstaub liegt bei {b}. Ein offenes Fenster würde helfen.",
+ "Nobody was visible in the picture, so no alert was sent.": "Auf dem Bild war niemand zu sehen, deshalb wurde keine Warnung gesendet.",
+ "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.": "Wenn das Thermostat nicht antwortet, sagt Sentient, dass die tatsächliche Einstellung nicht zu sehen ist, und stellt vorübergehendes Heizen trotzdem pünktlich zurück.",
+ "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "„Schalte alles aus“ lässt Sentients eigene Schalter und die Einstellungen deiner Geräte unverändert.",
+ "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "Tagsüber, wenn jemand zu Hause und der Alarm aus ist, wird das Kamerabild geprüft, bevor eine Grundstückswarnung gesendet wird.",
+ "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "Die Zeitleiste reicht weiter zurück, und Bemerkungen wiederholen sich nicht mehr und schlagen nichts vor, was schon läuft."
 }

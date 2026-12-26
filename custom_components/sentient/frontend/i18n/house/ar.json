@@ -2089,5 +2089,16 @@
  "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "تعمل مناطق الكاميرا وأسئلة الكاميرا الآن مع الكاميرات التي تعطي فيديو مباشرًا فقط، مثل طرازات Nest الأحدث.",
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "لا يُسمح لي بالنظر عبر تلك الكاميرا. للسماح بذلك، أتح الكاميرا لـ Assist في إعدادات المساعدات الصوتية في Home Assistant.",
  "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "اسأل عمّا يوجد في إحدى مناطق الكاميرا، صوتيًا أو في مربع السؤال، وسينظر Sentient عبر تلك الكاميرا.",
- "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "لم يعد يُبلَّغ عن الفرن أو أي جهاز آخر على أنه يعمل وهو خامل أو بانتظار بدء مؤجَّل."
+ "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "لم يعد يُبلَّغ عن الفرن أو أي جهاز آخر على أنه يعمل وهو خامل أو بانتظار بدء مؤجَّل.",
+ "I can't see the real setting of {a}": "لا أستطيع رؤية الإعداد الحقيقي لـ {a}",
+ "It was asked for {a} and has sent nothing back since, so what it shows may be old.": "طُلب منه {a} ولم يرسل أي شيء منذ ذلك الحين، لذا قد يكون ما يعرضه قديمًا.",
+ "It still goes back at {a}.": "سيعود رغم ذلك إلى ما كان عليه عند {a}.",
+ "{a} still shows {b} after being asked for {c}": "{a}: ما زال يعرض {b} بعد أن طُلب منه {c}",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. The purifier's already on, so an open window would help most.": "في هواء {a} كثير من الغبار أو الدخان: الجسيمات الدقيقة عند {b}. منقّي الهواء يعمل بالفعل، لذا ستفيد نافذة مفتوحة أكثر من غيرها.",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. An open window would clear it.": "في هواء {a} كثير من الغبار أو الدخان: الجسيمات الدقيقة عند {b}. نافذة مفتوحة ستنقّي الهواء.",
+ "Nobody was visible in the picture, so no alert was sent.": "لم يظهر أحد في الصورة، لذلك لم يُرسل أي تنبيه.",
+ "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.": "إذا لم يستجب منظم الحرارة، يخبرك Sentient بأنه لا يرى الإعداد الحقيقي، ومع ذلك يخفض التدفئة المؤقتة في موعدها.",
+ "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "عبارة «أطفئ كل شيء» تترك مفاتيح Sentient نفسه وإعدادات أجهزتك كما كانت.",
+ "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "نهارًا، عندما يكون أحد في المنزل والإنذار مطفأ، تُفحص صورة الكاميرا قبل إرسال تنبيه عن حدود المنزل.",
+ "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "يعود السجل الزمني إلى فترة أبعد، ولم تعد الملاحظات تكرر بعضها أو تقترح شيئًا يعمل بالفعل."
 }

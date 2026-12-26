@@ -2089,5 +2089,16 @@
  "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Kamerasteder og kameraspørsmål virker nå med kameraer som bare gir direktevideo, som nyere Nest-modeller.",
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "Jeg har ikke lov til å se gjennom det kameraet. Gi tilgang ved å eksponere kameraet for Assist i Home Assistants innstillinger for taleassistenter.",
  "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Spør hva som er ved et kamerasted, med stemmen eller i spørrefeltet, så ser Sentient gjennom kameraet.",
- "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "En ovn eller et annet apparat som er inaktivt eller venter på utsatt start, meldes ikke lenger som i gang."
+ "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "En ovn eller et annet apparat som er inaktivt eller venter på utsatt start, meldes ikke lenger som i gang.",
+ "I can't see the real setting of {a}": "Jeg kan ikke se den egentlige innstillingen for {a}",
+ "It was asked for {a} and has sent nothing back since, so what it shows may be old.": "Den ble bedt om {a} og har ikke svart siden, så det den viser kan være gammelt.",
+ "It still goes back at {a}.": "Den går fortsatt tilbake kl. {a}.",
+ "{a} still shows {b} after being asked for {c}": "{a} viser fortsatt {b} etter å ha blitt bedt om {c}",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. The purifier's already on, so an open window would help most.": "Det er mye støv eller røyk i lufta i {a}: svevestøvet er på {b}. Luftrenseren er allerede på, så et åpent vindu ville hjelpe mest.",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. An open window would clear it.": "Det er mye støv eller røyk i lufta i {a}: svevestøvet er på {b}. Et åpent vindu ville hjelpe.",
+ "Nobody was visible in the picture, so no alert was sent.": "Ingen var synlig på bildet, så det ble ikke sendt noe varsel.",
+ "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.": "Hvis termostaten ikke svarer, sier Sentient at den ikke kan se den egentlige innstillingen, og skrur likevel ned igjen i tide.",
+ "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "«Slå av alt» lar Sentients egne brytere og innstillingene på enhetene dine være som de var.",
+ "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "På dagtid, når noen er hjemme og alarmen er av, sjekkes kamerabildet før det sendes varsel om noen på eiendommen.",
+ "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "Tidslinjen går lenger tilbake, og bemerkninger gjentar ikke lenger hverandre eller foreslår noe som allerede er på."
 }

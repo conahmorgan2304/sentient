@@ -186,25 +186,74 @@ async def test_concurrent_restore_submits_once(heating):
     assert count == 1
 
 
-async def test_unconfirmed_preheat_expires_without_rollback(heating, freezer):
+async def test_unseen_preheat_keeps_its_timed_return(heating, freezer):
     async_mock_service(heating.hass, 'climate', 'set_temperature')
     await start(heating)
+    fresh = async_mock_service(heating.hass, 'homeassistant', 'update_entity')
     boost = heating._boosted[EID]
-    freezer.tick(timedelta(minutes=11))
+    freezer.tick(timedelta(minutes=3))
     heating._tick(dt_util.utcnow())
     await heating.hass.async_block_till_done()
-    assert EID not in heating._boosted
-    assert boost['status'] == 'pending'
-    assert any('not confirmed' in call.args[1] for call in heating.timeline.add.call_args_list)
+    assert len(fresh) == 1  # a new reading is asked for before anything is said
+    freezer.tick(timedelta(minutes=8))
+    heating._tick(dt_util.utcnow())
+    await heating.hass.async_block_till_done()
+    assert heating._boosted[EID] is boost and boost['status'] == 'unseen' and len(fresh) == 1
+    notes = [call for call in heating.timeline.add.call_args_list if call.args[0] == 'health']
+    assert [call.args[1] for call in notes] == ["I can't see the real setting of Heating"]
+    assert 'It still goes back at 07:45.' in notes[0].args[2]
 
 
-async def test_manual_limit_requires_observed_target(heating, freezer):
+async def test_unseen_manual_change_is_still_turned_back_down(heating, freezer):
+    """26 Dec, live: turned up twice, warmed up, never reported, and was then never turned back down."""
+    restores = async_mock_service(heating.hass, 'climate', 'set_preset_mode')
     manual(heating)
-    boost = heating._boosted[EID]
-    assert boost['status'] == 'pending'
     freezer.tick(timedelta(minutes=11))
     heating._tick(dt_util.utcnow())
-    assert not heating._boosted
+    assert heating._boosted[EID]['status'] == 'unseen'
+    manual(heating)  # pressed again: the same adjustment, the same place to go back to
+    assert heating._boosted[EID]['temperature'] == 16
+    freezer.tick(timedelta(minutes=11))
+    heating._tick(dt_util.utcnow())
+    freezer.tick(timedelta(hours=2))
+    heating._tick(dt_util.utcnow())
+    await heating.hass.async_block_till_done()
+    assert len(restores) == 1 and restores[0].data['preset_mode'] == 'auto' and not heating._boosted
+
+
+@pytest.mark.parametrize('target,kept', [(20, True), (16, True), (18, False)])
+async def test_late_reading_of_an_unseen_change(heating, freezer, target, kept):
+    manual(heating, data={'temperature': 20})
+    freezer.tick(timedelta(minutes=11))
+    heating._tick(dt_util.utcnow())
+    freezer.tick(timedelta(minutes=5))
+    heating.hass.states.async_set(EID, 'auto', {**BASE, 'temperature': target, 'current_temperature': 15.5})
+    await heating.hass.async_block_till_done()
+    assert (EID in heating._boosted) is kept  # 18 is somebody's newer change: theirs stays
+    if kept:
+        assert heating._boosted[EID]['status'] == ('active' if target == 20 else 'unseen')
+
+
+async def test_thermostat_that_reports_but_did_not_change_is_said_differently(heating, freezer):
+    manual(heating, data={'temperature': 20})
+    freezer.tick(timedelta(minutes=5))
+    heating.hass.states.async_set(EID, 'auto', {**BASE, 'current_temperature': 15.2})
+    await heating.hass.async_block_till_done()
+    freezer.tick(timedelta(minutes=6))
+    heating._tick(dt_util.utcnow())
+    assert any(c.args[1] == 'Heating still shows 16° after being asked for 20°' for c in heating.timeline.add.call_args_list)
+
+
+async def test_the_schedules_own_request_is_watched_too_and_an_answer_ends_it(heating, freezer):
+    context = Context()
+    heating.own_contexts.add(context.id)
+    manual(heating, data={'temperature': 18}, context=context)
+    assert not heating._boosted and heating._asked[EID]['want'] == 18
+    heating.hass.states.async_set(EID, 'auto', {**BASE, 'temperature': 18.2})  # rounded by the thermostat
+    freezer.tick(timedelta(minutes=11))
+    heating._tick(dt_util.utcnow())
+    assert not heating._asked
+    assert not [c for c in heating.timeline.add.call_args_list if c.args[0] == 'health']
 
 
 async def test_repeated_raise_preserves_original_baseline(heating):

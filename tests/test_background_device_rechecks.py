@@ -111,7 +111,8 @@ async def test_autooff_only_learns_from_real_off_to_on_transition(hass, old_stat
 
 
 def rain(hass):
-    rt = SimpleNamespace(speech=SimpleNamespace(async_say=AsyncMock(return_value=SimpleNamespace(spoken=True))))
+    rt = SimpleNamespace(speech=SimpleNamespace(async_say=AsyncMock(return_value=SimpleNamespace(spoken=True)),
+                                                subject_said=lambda *a: False, note_subjects=lambda *a: None))
     obj = Rain(hass, {'rain_warnings': True, 'briefing_weather': 'weather.home'}, lambda: rt)
     hass.states.async_set('weather.home', 'sunny')
     hass.states.async_set('binary_sensor.window', 'on', {'device_class': 'window'})

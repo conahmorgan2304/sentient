@@ -15,14 +15,15 @@ from __future__ import annotations
 import asyncio
 from datetime import datetime, timedelta
 import logging
+import re
 from typing import Any, Callable
 
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_BRIEFING_WEATHER, CONF_RAIN, CONF_RAIN_ENTITIES, DOMAIN
+from .const import CONF_BRIEFING_WEATHER, CONF_RAIN, CONF_RAIN_ENTITIES, DOMAIN, EVENT_SPOKE
 from .security import OPEN_CLASSES
 from .numeric import finite_float
 
@@ -35,6 +36,9 @@ AGAIN_AFTER = timedelta(hours=12)  # the same opening, still open
 SETTLE = timedelta(hours=1)  # another opening soon after: the household has just heard that rain is coming
 
 
+_RAIN_AND_OPEN = re.compile(r"(?=.*\b(?:rain|snow|wet|storm|shower|hail|pour)\w*)(?=.*\b(?:open|window|door)\w*)", re.I | re.S)
+
+
 class Rain:
     def __init__(self, hass: HomeAssistant, options: dict[str, Any], rt_getter: Callable[[], Any],
                  entry_id: str | None = None) -> None:
@@ -43,7 +47,7 @@ class Rain:
         self._rt = rt_getter
         self.said: dict[str, str] = {}  # open window or door -> when it was last mentioned
         self._store: Store[dict[str, Any]] | None = Store(hass, 1, f"{DOMAIN}.{entry_id}.rain") if entry_id else None
-        self._unsub = None
+        self._unsub = self._unsub_spoke = None
         self._generation = 0
         self._stopped = False
         self._lock = asyncio.Lock()
@@ -54,6 +58,7 @@ class Rain:
         if isinstance(saved, dict):
             self.said = {k: v for k, v in saved.items() if isinstance(v, str) and dt_util.parse_datetime(v)}
         self._unsub = async_track_time_interval(self.hass, self._tick, timedelta(minutes=10))
+        self._unsub_spoke = self.hass.bus.async_listen(EVENT_SPOKE, self._spoke)
 
     @callback
     def async_stop(self) -> None:
@@ -62,6 +67,9 @@ class Rain:
         if self._unsub:
             self._unsub()
             self._unsub = None
+        if self._unsub_spoke:
+            self._unsub_spoke()
+            self._unsub_spoke = None
 
     @property
     def enabled(self) -> bool:
@@ -95,6 +103,22 @@ class Rain:
         if any(timedelta(0) <= now - t < SETTLE for t in times):
             return False
         return bool(self._unsaid(opened, now))
+
+    @callback
+    def _spoke(self, event: Event) -> None:
+        """The briefing or a remark has already put rain and an open window together: that counts as said here too.
+        26 Dec, live: the same window in the rain was mentioned three times in a morning, first in the briefing."""
+        text = str(event.data.get("message") or "")
+        rt = self._rt()
+        if event.data.get("source") == "rain" or rt is None or not _RAIN_AND_OPEN.search(text):
+            return
+        from .guard import _named, _words
+
+        words = _words(text)
+        named = [e for e, name in self._open().items() if _named(name, words)]
+        if named:
+            self._keep({**self.said, **dict.fromkeys(named, dt_util.utcnow().isoformat())})
+            rt.speech.note_subjects("rain", *(f"open:{e}" for e in named))
 
     def open_now(self) -> list[str]:
         return list(self._open().values())
@@ -180,4 +204,5 @@ class Rain:
             f"Rain's on the way in the next hour, and the {things.lower()} {verb} open.", "normal", None, source="rain")
         if result.spoken:
             self._keep({**self.said, **dict.fromkeys(saying, dt_util.utcnow().isoformat())})
+            rt.speech.note_subjects("rain", *(f"open:{e}" for e in saying))
         return {"rain": True, "open": opened, "said": result.spoken}

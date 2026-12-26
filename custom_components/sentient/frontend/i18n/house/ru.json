@@ -2089,5 +2089,16 @@
  "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Зоны камеры и вопросы о камерах теперь работают и с камерами, которые дают только видео в реальном времени, например с новыми моделями Nest.",
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "Мне не разрешено смотреть через эту камеру. Чтобы разрешить, откройте камеру для Assist в настройках голосовых ассистентов Home Assistant.",
  "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Спросите голосом или в поле вопроса, что находится в зоне камеры, и Sentient посмотрит через эту камеру.",
- "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "Духовка или другой прибор, который простаивает или ждёт отложенного старта, больше не считается работающим."
+ "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "Духовка или другой прибор, который простаивает или ждёт отложенного старта, больше не считается работающим.",
+ "I can't see the real setting of {a}": "Не вижу настоящую настройку: {a}",
+ "It was asked for {a} and has sent nothing back since, so what it shows may be old.": "Было запрошено {a}, и с тех пор ответа нет, поэтому показания могут быть старыми.",
+ "It still goes back at {a}.": "Прежняя настройка всё равно вернётся в {a}.",
+ "{a} still shows {b} after being asked for {c}": "{a}: по-прежнему {b}, хотя было запрошено {c}",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. The purifier's already on, so an open window would help most.": "В воздухе в помещении {a} много пыли или дыма: мелкие частицы на уровне {b}. Очиститель воздуха уже работает, поэтому лучше всего помогло бы открытое окно.",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. An open window would clear it.": "В воздухе в помещении {a} много пыли или дыма: мелкие частицы на уровне {b}. Открытое окно поможет.",
+ "Nobody was visible in the picture, so no alert was sent.": "На снимке никого не было видно, поэтому оповещение не отправлено.",
+ "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.": "Если термостат не отвечает, Sentient говорит, что не видит настоящую настройку, и всё равно вовремя убавляет временный нагрев.",
+ "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "«Выключи всё» не трогает собственные переключатели Sentient и настройки ваших устройств.",
+ "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "Днём, когда кто-то дома и сигнализация выключена, снимок с камеры проверяется до отправки оповещения о человеке на участке.",
+ "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "Лента событий хранится дольше, а замечания больше не повторяют друг друга и не предлагают включить то, что уже включено."
 }

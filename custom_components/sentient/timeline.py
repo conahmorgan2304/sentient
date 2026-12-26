@@ -2,7 +2,7 @@
 
 Fed from Sentient's own events — what was said or held back and why, remarks it
 decided against, doorbell visits, watches and reminders going off, motion lights,
-and house health changes. Kept across restarts (the last few hundred entries) for
+and house health changes. Kept across restarts (about the last 2,000 entries, so a week or more) for
 the sidebar page and for "what happened while I was out?".
 """
 
@@ -33,7 +33,10 @@ from .presence import area_of
 from .rule_outcomes import KEEP_ROWS as KEEP_RULE_OUTCOMES, retained as retained_rule_outcomes
 
 STORAGE_VERSION = 1
-KEEP = 400
+KEEP = 2000
+KEEP_LIGHTS = 400  # motion lights were over half of the old 400, and pushed the rest out after a day and a half
+FULL_DETAIL = timedelta(days=3)  # after this an entry keeps what happened and why, not each speaker's receipts
+BULKY = ("evidence_detail", "deliveries")
 TOGETHER = 3  # devices of one integration dropping or coming back at once: one line, not one each
 EVENT_TIMELINE = f"{DOMAIN}_timeline"
 KINDS = ["said", "held", "noticed", "visitor", "watch", "light", "health", "mode", "digest", "critical", "energy", "meter", "security", "mind", "loop", "drive", "drive_check", "appliance", "animal", "voice", "clip"]
@@ -120,6 +123,8 @@ class Timeline:
             item["detail"] = detail
         item.update({k: v for k, v in extra.items() if v is not None})
         self.items.appendleft(item)
+        if kind == "light":
+            self._drop_old_lights()
         self._save()
         self.hass.bus.async_fire(EVENT_TIMELINE, dict(item))
         return item
@@ -133,10 +138,20 @@ class Timeline:
                 self._save()
                 return
 
+    def _drop_old_lights(self) -> None:
+        lights = [n for n, item in enumerate(self.items) if item.get("kind") == "light"]
+        for n in reversed(lights[KEEP_LIGHTS:]):
+            del self.items[n]
+
     def _prune_announcement_routes(self) -> bool:
         cutoff = (dt_util.utcnow() - timedelta(days=ANNOUNCEMENT_HISTORY_DAYS)).isoformat()
         removed = False
+        slim = (dt_util.utcnow() - FULL_DETAIL).isoformat()
         for item in self.items:
+            if item["time"] < slim and any(key in item for key in BULKY):
+                for key in BULKY:
+                    item.pop(key, None)
+                removed = True
             if item["time"] < cutoff and "announcement_route" in item:
                 item.pop("announcement_route")
                 removed = True

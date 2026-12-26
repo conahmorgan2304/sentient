@@ -67,6 +67,7 @@ DOORSTEP_SETTLE = 10  # seconds after a doorstep visit ends, so the visitor has 
 DOORSTEP_COOLDOWN = timedelta(minutes=2)
 DOOR_AFTER_ZONE = timedelta(seconds=6)  # the door opened this soon after the camera saw someone: from inside
 SAME_SIGHTING = timedelta(seconds=15)  # a logged visit and a sighting this close together are the same one
+FLICKER = timedelta(seconds=5)  # gone and back this quickly: the person sensor blinked, nobody left
 ZONE_DOOR_WINDOW = timedelta(seconds=90)  # the front door opened this recently: the zone is someone coming or going
 GRAB_WITHIN = 5  # seconds to get the door camera's picture the moment the visit starts
 RANG_RECENTLY = timedelta(minutes=5)  # a doorbell visit already does its own parcel check
@@ -323,6 +324,13 @@ class Visitors:
         now = dt_util.utcnow()
         visit = self._visit
         if present:
+            if (visit is not None and self._current(visit) and visit.entered is not None and visit.left is not None
+                    and now - visit.left <= FLICKER):
+                # 24 Dec, live: a flickering person sensor logged one caller three times in two seconds
+                visit.left = None
+                if not visit.looked or visit.late:
+                    self._cancel_visit_timer()  # looked at again once they've really gone
+                return
             if (visit is None or not self._current(visit) or not visit.rang or visit.entered is not None
                     or visit.left is not None or now - visit.started > timedelta(seconds=DOORSTEP_SETTLE)):
                 visit = self._new_visit(now)

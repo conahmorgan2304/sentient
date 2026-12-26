@@ -270,6 +270,8 @@ class Notifier:
         if text.lower() in self._sent:
             return
         self._sent[text.lower()] = now
+        if event.data.get("kind") == "security" and (seen := event.data.get("analysis")):
+            text += f"\nChecked the picture: {seen}"  # looked at before the alert went (camsecurity.py)
         kind = "door" if event.data.get("kind") == "visitor" else "reminders" if event.data.get("reminder") else None
         link = tap_link(event.data)
         tap = {"url": link, "clickAction": link, "group": "sentient"}  # iOS opens url, Android clickAction
@@ -313,13 +315,13 @@ class Notifier:
             if sent and self.on_sent is not None:
                 self.on_sent(stamp, title)
             elif not sent:
-                self._sent.pop(text.lower(), None)
+                self._sent.pop(text.split("\nChecked the picture: ", 1)[0].lower(), None)
 
     @callback
     def follow_up(self, item: dict[str, Any] | None, line: str) -> None:
         """Add what the picture showed to a security alert already on the phones, in place (same tag, no new buzz).
 
-        The alert itself always goes first and is never withdrawn: a snapshot can miss someone."""
+        An alert that has gone is never withdrawn: a snapshot can miss someone."""
         if not item or not item.get("phoned") or not line:
             return
         apps = phone_apps(self.hass, self.options)

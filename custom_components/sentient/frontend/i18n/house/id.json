@@ -2089,5 +2089,16 @@
  "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Titik kamera dan pertanyaan kamera kini berfungsi dengan kamera yang hanya memberikan video langsung, seperti model Nest yang lebih baru.",
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "Saya tidak diizinkan melihat lewat kamera itu. Untuk mengizinkannya, buka akses kamera ke Assist di pengaturan Asisten suara Home Assistant.",
  "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Tanyakan apa yang ada di titik kamera, lewat suara atau kotak tanya, dan Sentient melihat lewat kamera itu.",
- "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "Oven atau peralatan lain yang sedang diam, atau menunggu mulai tertunda, tidak lagi dilaporkan sedang berjalan."
+ "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "Oven atau peralatan lain yang sedang diam, atau menunggu mulai tertunda, tidak lagi dilaporkan sedang berjalan.",
+ "I can't see the real setting of {a}": "Saya tidak bisa melihat setelan sebenarnya dari {a}",
+ "It was asked for {a} and has sent nothing back since, so what it shows may be old.": "Perangkat diminta ke {a} dan belum mengirim apa pun sejak itu, jadi yang ditampilkan mungkin sudah lama.",
+ "It still goes back at {a}.": "Tetap akan kembali pada {a}.",
+ "{a} still shows {b} after being asked for {c}": "{a} masih menampilkan {b} setelah diminta ke {c}",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. The purifier's already on, so an open window would help most.": "Ada banyak debu atau asap di udara {a}: partikel halus di angka {b}. Pembersih udara sudah menyala, jadi membuka jendela paling membantu.",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. An open window would clear it.": "Ada banyak debu atau asap di udara {a}: partikel halus di angka {b}. Membuka jendela akan membantu.",
+ "Nobody was visible in the picture, so no alert was sent.": "Tidak ada orang yang terlihat di gambar, jadi tidak ada peringatan yang dikirim.",
+ "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.": "Jika termostat tidak menjawab, Sentient mengatakan bahwa setelan sebenarnya tidak terlihat, dan tetap menurunkan pemanasan sementara tepat waktu.",
+ "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "\"Matikan semuanya\" membiarkan sakelar milik Sentient dan setelan perangkat Anda seperti semula.",
+ "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "Pada siang hari, saat ada orang di rumah dan alarm mati, gambar kamera diperiksa sebelum peringatan batas rumah dikirim.",
+ "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "Linimasa kini lebih panjang ke belakang, dan komentar tidak lagi saling mengulang atau menyarankan sesuatu yang sudah menyala."
 }

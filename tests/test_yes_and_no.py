@@ -11,7 +11,7 @@ import pytest
 
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import async_mock_service
+from pytest_homeassistant_custom_component.common import async_fire_time_changed, async_mock_service
 
 from custom_components.sentient import adapt
 from custom_components.sentient.offers import can_be_automatic
@@ -214,6 +214,8 @@ async def test_a_switch_changing_itself_back_is_not_a_bad_mark(house) -> None:
     assert brain.outcomes["bad"] == []
     _reaction(house.rt, "light.boys", "device")
     _reaction(house.rt, "switch.fan", "person")
+    async_fire_time_changed(house.rt.brain.hass, dt_util.utcnow() + timedelta(seconds=7))
+    await house.rt.brain.hass.async_block_till_done()
     assert len(brain.outcomes["bad"]) == 2
 
 

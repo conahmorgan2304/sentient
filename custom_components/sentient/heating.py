@@ -16,6 +16,7 @@ afterwards, and a zone someone has switched off is never switched on.
 
 from __future__ import annotations
 
+import asyncio
 from copy import deepcopy
 from datetime import datetime, time, timedelta
 import logging
@@ -58,6 +59,7 @@ WAKE_FROM, WAKE_UNTIL = time(4, 30), time(11, 0)
 LOOKAHEAD = timedelta(hours=4)
 RESTORE_AFTER = timedelta(minutes=45)
 CONFIRM_WITHIN = timedelta(minutes=10)
+ASK_FRESH = timedelta(minutes=2)  # still showing the old setting this long after a change: ask for a new reading
 OFF_BLIP = timedelta(minutes=2)  # a thermostat restarting says "off" for a moment: it isn't someone switching it off
 RESTORE_GRACE = timedelta(hours=1)
 
@@ -280,6 +282,9 @@ class Heating:
         self.wake: dict[str, int | None] = {}
         self.last_run: str | None = None
         self._boosted: dict[str, dict[str, Any]] = {}
+        # a temperature someone or something asked for that the thermostat hasn't shown yet: what was asked, what it
+        # showed before, when, and whether a fresh reading was requested
+        self._asked: dict[str, dict[str, Any]] = {}
         self._gone_off: dict[str, datetime] = {}  # a turned-up thermostat reporting "off", and since when
         self._done_day: dict[str, str] = {}
         self._unsubs: list = []
@@ -529,7 +534,7 @@ class Heating:
             },
             "zones": [self.plan(e) for e in self.entities],
             "warming_now": [self.zones_name(e) for e, b in self._boosted.items() if b.get('status') == 'active'],
-            "pending_requests": [self.zones_name(e) for e, b in self._boosted.items() if b.get('status') == 'pending'],
+            "pending_requests": [self.zones_name(e) for e, b in self._boosted.items() if b.get('status') in ('pending', 'unseen')],
             "last_learned": self.last_run,
         }
 
@@ -557,6 +562,7 @@ class Heating:
         if self._stopped:
             return
         local = dt_util.as_local(now)
+        self._check_asked(now)
         for entity_id, boost in list(self._boosted.items()):
             until = dt_util.parse_datetime(boost.get('until') or '')
             if until is None or not self._allowed(entity_id, boost) or now > until + RESTORE_GRACE:
@@ -616,10 +622,76 @@ class Heating:
             self._save()
 
     def _unconfirmed(self, entity_id, boost):
+        """No answer in time. 26 Dec, live: the thermostat did warm up, but its integration had stopped passing readings
+        on, and giving up here meant it was never turned back down. Not seeing a change isn't it not happening, so
+        the timed return stays; it is only dropped when the thermostat plainly shows something else."""
         if self._boosted.get(entity_id) is boost:
-            self._drop(entity_id, boost)
-            self.timeline.add('health', f'Temporary heating not confirmed for {self.zones_name(entity_id)}',
-                'No matching thermostat update arrived. Automatic restoration was cancelled; check the thermostat.')
+            boost['status'] = 'unseen'
+            self._save()
+
+    # ----- a temperature that was asked for and never shown ---------------------------------
+    def _note_asked(self, entity_id: str, data: dict[str, Any]) -> None:
+        """Whoever asked (a voice, a tablet, the schedule): remember it until the thermostat shows it."""
+        self._asked.pop(entity_id, None)
+        state = self.hass.states.get(entity_id)
+        want = _num(data.get('temperature'))
+        shown = _num(state.attributes.get('temperature')) if state is not None else None
+        if (want is None or shown is None or state.state in ('off', 'unknown', 'unavailable')
+                or data.get('hvac_mode') == 'off' or self._same(want, shown)):
+            return
+        self._asked[entity_id] = {'want': want, 'shown': shown, 'at': dt_util.utcnow(), 'fresh': False}
+
+    def _same(self, a: float | None, b: float | None) -> bool:
+        return a is not None and b is not None and abs(a - b) <= delta_ha(self.hass, 0.3)
+
+    @callback
+    def _check_asked(self, now: datetime) -> None:
+        for entity_id, ask in list(self._asked.items()):
+            state = self.hass.states.get(entity_id)
+            if state is None or state.state in ('unknown', 'unavailable'):
+                self._asked.pop(entity_id)  # offline is reported by House health
+                continue
+            if state.state == 'off' or not self._same(_num(state.attributes.get('temperature')), ask['shown']):
+                self._asked.pop(entity_id)  # it shows what was asked for, or a newer change
+                continue
+            if not ask['fresh'] and now - ask['at'] >= ASK_FRESH:
+                ask['fresh'] = True
+                self.hass.async_create_task(self._async_fresh(entity_id), eager_start=False)
+            if now - ask['at'] < CONFIRM_WITHIN:
+                continue
+            self._asked.pop(entity_id)
+            if state.last_updated > ask['at']:
+                text = f"{state.name} still shows {ask['shown']:g}° after being asked for {ask['want']:g}°"
+                detail = 'Check the thermostat.'
+            else:
+                text = f"I can't see the real setting of {state.name}"
+                detail = f"It was asked for {ask['want']:g}° and has sent nothing back since, so what it shows may be old."
+            boost = self._boosted.get(entity_id)
+            until = dt_util.parse_datetime((boost or {}).get('until') or '')
+            if until is not None and until > now:
+                detail += f" It still goes back at {dt_util.as_local(until):%H:%M}."
+            self.timeline.add('health', text, detail, entity_id=entity_id)
+
+    async def _async_fresh(self, entity_id: str) -> None:
+        """Ask the integration for a new reading. It only reads: nothing on the thermostat is changed."""
+        try:
+            async with asyncio.timeout(30):
+                await self.hass.services.async_call('homeassistant', 'update_entity', {'entity_id': [entity_id]}, blocking=True)
+        except Exception as err:  # noqa: BLE001 - no fresh reading: said plainly once the time is up
+            _LOGGER.debug('No fresh reading from %s: %s', entity_id, err)
+
+    def _shows(self, boost, controls) -> bool:
+        target, mode = boost.get('set_to'), boost.get('requested_mode')
+        return (controls['state'] != 'off' and (target is None or self._same(controls['temperature'], target))
+                and (mode is None or controls['state'] == mode))
+
+    def _elsewhere(self, boost, controls) -> bool:
+        """Neither what was asked for nor what it showed before: it was changed since."""
+        if self._shows(boost, controls):
+            return False
+        shown = boost.get('shown') or {}
+        before, now = _num(shown.get('temperature')), controls['temperature']
+        return controls['state'] != shown.get('state') or not (before == now or self._same(before, now))
 
     def _observe(self, entity_id, boost, state, now):
         if self._boosted.get(entity_id) is not boost:
@@ -633,15 +705,21 @@ class Heating:
         if boost.get('status') == 'pending':
             deadline = dt_util.parse_datetime(boost.get('pending_until') or '')
             when = state.last_updated
-            target = boost.get('set_to')
-            mode = boost.get('requested_mode')
-            matches = (state.state != 'off' and (target is None or controls['temperature'] == target)
-                       and (mode is None or state.state == mode))
-            if matches and deadline is not None and deadline - CONFIRM_WITHIN <= when <= deadline:
+            if self._shows(boost, controls) and deadline is not None and deadline - CONFIRM_WITHIN <= when <= deadline:
                 boost['status'], boost['owned'] = 'active', controls
                 self._save()
             elif deadline is None or now > deadline:
-                self._unconfirmed(entity_id, boost)
+                if self._elsewhere(boost, controls):
+                    self._drop(entity_id, boost)  # it answered with something else: someone's newer change
+                else:
+                    self._unconfirmed(entity_id, boost)
+                return False
+        elif boost.get('status') == 'unseen':
+            if self._shows(boost, controls):
+                boost['status'], boost['owned'] = 'active', controls  # it got through after all
+                self._save()
+            elif self._elsewhere(boost, controls):
+                self._drop(entity_id, boost)
                 return False
         elif (boost.get('status') == 'active' and state.state == 'off' and (boost.get('owned') or {}).get('state') != 'off'):
             # 21 Dec, live: a battery change made the thermostat report "off" for 3.6 seconds, which was taken for
@@ -654,7 +732,7 @@ class Heating:
             self._drop(entity_id, boost)
             return False
         self._gone_off.pop(entity_id, None)
-        return boost.get('status') == 'active'
+        return boost.get('status') in ('active', 'unseen')
 
     @callback
     def _state_changed(self, event: Event) -> None:
@@ -690,7 +768,7 @@ class Heating:
             if not valid():
                 return False
             boost = {'origin': 'preheat', 'status': 'pending', 'preset': st.attributes.get('preset_mode'),
-                'temperature': _num(st.attributes.get('temperature')), 'set_to': comfort,
+                'temperature': _num(st.attributes.get('temperature')), 'set_to': comfort, 'shown': self._controls(st),
                 'until': dt_util.as_utc(until).isoformat(), 'pending_until': (dt_util.utcnow() + CONFIRM_WITHIN).isoformat()}
             self._boosted[entity_id] = boost  # only a dispatched request may acquire an observed restore record
             self._save()
@@ -701,6 +779,7 @@ class Heating:
                     {'entity_id': entity_id, 'temperature': comfort}, blocking=True, context=context)
             except BaseException as err:
                 self._drop(entity_id, boost)
+                self._asked.pop(entity_id, None)  # said below: no second note about the same request
                 if isinstance(err, Exception) and not self._stopped and self.options is options and self._stamp() == stamp:
                     self.timeline.add('health', f'Preheat request unconfirmed for {st.name}', 'Check the thermostat. The request has not been retried.')
                 raise  # the caller must report an uncertain request, never a successful "Done"
@@ -771,6 +850,17 @@ class Heating:
     # ----- time limit on heating turned up by hand or by voice ----------------------------
     @callback
     def _on_call(self, event: Event) -> None:
+        chosen = set(self.options.get(CONF_HEATING_ENTITIES) or [])
+        if not self._stopped and event.data.get("domain") == "climate":
+            asked = event.data.get("service_data") or {}
+            heaters = asked.get("entity_id") or []
+            for entity_id in [heaters] if isinstance(heaters, str) else heaters:
+                if entity_id not in chosen:
+                    continue
+                if event.data.get("service") == "set_temperature":
+                    self._note_asked(entity_id, asked)
+                else:
+                    self._asked.pop(entity_id, None)  # switched off, or another mode: the last temperature is history
         if (self._stopped or event.data.get("domain") != "climate" or event.context.id in self.own_contexts
                 or is_own(self.hass, event.context)):
             return  # the house's own changes, automations and scripts aren't limited
@@ -779,13 +869,12 @@ class Heating:
         data = event.data.get("service_data") or {}
         ids = data.get("entity_id") or []
         ids = [ids] if isinstance(ids, str) else list(ids)
-        chosen = set(self.options.get(CONF_HEATING_ENTITIES) or [])
         for entity_id in ids:
             previous = self._boosted.get(entity_id)
             state_before = self.hass.states.get(entity_id)
             old = previous if (previous and previous.get('status') == 'active' and state_before is not None
                                and previous.get('owned') == self._controls(state_before)) else None
-            if previous and previous.get('origin') == 'limit' and previous.get('status') == 'pending':
+            if previous and previous.get('origin') == 'limit' and previous.get('status') in ('pending', 'unseen'):
                 old = previous  # tapped up again before the thermostat answered: the same adjustment, the same baseline
             if service in ('set_temperature', 'set_preset_mode', 'set_hvac_mode', 'turn_off', 'turn_on', 'toggle') and previous is not None:
                 self._drop(entity_id, previous)
@@ -810,7 +899,7 @@ class Heating:
                 continue
             until = dt_util.utcnow() + timedelta(hours=hours)
             self._boosted[entity_id] = {
-                "origin": "limit", "status": "pending",
+                "origin": "limit", "status": "pending", "shown": self._controls(st),
                 "pending_until": (dt_util.utcnow() + CONFIRM_WITHIN).isoformat(),
                 "requested_mode": data.get('hvac_mode'),
                 "preset": old["preset"] if old else st.attributes.get("preset_mode"),

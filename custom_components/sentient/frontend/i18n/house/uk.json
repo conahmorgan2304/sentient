@@ -2089,5 +2089,16 @@
  "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Зони камери та запитання про камери тепер працюють і з камерами, що дають лише відео наживо, наприклад із новішими моделями Nest.",
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "Мені не дозволено дивитися через цю камеру. Щоб дозволити, відкрийте камеру для Assist у налаштуваннях голосових помічників Home Assistant.",
  "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Запитайте голосом або в полі запитання, що є в зоні камери, і Sentient подивиться через цю камеру.",
- "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "Духовка чи інший прилад, що простоює або чекає на відкладений старт, більше не вважається таким, що працює."
+ "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "Духовка чи інший прилад, що простоює або чекає на відкладений старт, більше не вважається таким, що працює.",
+ "I can't see the real setting of {a}": "Не бачу справжнього налаштування: {a}",
+ "It was asked for {a} and has sent nothing back since, so what it shows may be old.": "Було запитано {a}, і відтоді відповіді немає, тому показане може бути застарілим.",
+ "It still goes back at {a}.": "Попереднє налаштування все одно повернеться о {a}.",
+ "{a} still shows {b} after being asked for {c}": "{a}: досі {b}, хоча було запитано {c}",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. The purifier's already on, so an open window would help most.": "У повітрі в приміщенні {a} багато пилу чи диму: дрібні частинки на рівні {b}. Очищувач повітря вже працює, тож найбільше допомогло б відчинене вікно.",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. An open window would clear it.": "У повітрі в приміщенні {a} багато пилу чи диму: дрібні частинки на рівні {b}. Відчинене вікно допоможе.",
+ "Nobody was visible in the picture, so no alert was sent.": "На знімку нікого не було видно, тому сповіщення не надіслано.",
+ "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.": "Якщо термостат не відповідає, Sentient каже, що не бачить справжнього налаштування, і все одно вчасно зменшує тимчасове опалення.",
+ "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "«Вимкни все» не чіпає власні перемикачі Sentient і налаштування ваших пристроїв.",
+ "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "Удень, коли хтось удома й сигналізацію вимкнено, знімок із камери перевіряється до надсилання сповіщення про людину на ділянці.",
+ "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "Стрічка подій зберігається довше, а зауваження більше не повторюються й не пропонують увімкнути те, що вже ввімкнено."
 }

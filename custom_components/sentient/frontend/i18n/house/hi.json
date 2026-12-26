@@ -2089,5 +2089,16 @@
  "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "कैमरा स्पॉट और कैमरे से जुड़े सवाल अब केवल लाइव वीडियो देने वाले कैमरों के साथ भी काम करते हैं, जैसे नए Nest मॉडल।",
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "मुझे उस कैमरे से देखने की अनुमति नहीं है। अनुमति देने के लिए Home Assistant की वॉइस असिस्टेंट सेटिंग में कैमरे को Assist के लिए उपलब्ध करें।",
  "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "आवाज़ से या सवाल वाले बॉक्स में पूछें कि कैमरा स्पॉट पर क्या है, और Sentient उस कैमरे से देखेगा।",
- "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "ओवन या कोई दूसरा उपकरण खाली पड़ा हो या देरी से शुरू होने का इंतज़ार कर रहा हो, तो अब उसे चलता हुआ नहीं बताया जाता।"
+ "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "ओवन या कोई दूसरा उपकरण खाली पड़ा हो या देरी से शुरू होने का इंतज़ार कर रहा हो, तो अब उसे चलता हुआ नहीं बताया जाता।",
+ "I can't see the real setting of {a}": "मुझे {a} की असली सेटिंग नहीं दिख रही",
+ "It was asked for {a} and has sent nothing back since, so what it shows may be old.": "इसे {a} करने को कहा गया था और तब से कोई जवाब नहीं आया, इसलिए जो दिख रहा है वह पुराना हो सकता है।",
+ "It still goes back at {a}.": "फिर भी यह {a} बजे पहले जैसा हो जाएगा।",
+ "{a} still shows {b} after being asked for {c}": "{c} करने को कहने के बाद भी {a} अब तक {b} दिखा रहा है",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. The purifier's already on, so an open window would help most.": "{a} की हवा में बहुत धूल या धुआँ है: महीन कण {b} पर हैं। एयर प्यूरीफायर पहले से चालू है, इसलिए खिड़की खोलने से सबसे ज़्यादा फायदा होगा।",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. An open window would clear it.": "{a} की हवा में बहुत धूल या धुआँ है: महीन कण {b} पर हैं। खिड़की खोलने से हवा साफ हो जाएगी।",
+ "Nobody was visible in the picture, so no alert was sent.": "तस्वीर में कोई नहीं दिखा, इसलिए कोई अलर्ट नहीं भेजा गया।",
+ "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.": "थर्मोस्टैट जवाब न दे तो Sentient बताता है कि असली सेटिंग नहीं दिख रही, और अस्थायी हीटिंग फिर भी समय पर कम कर देता है।",
+ "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "\"सब कुछ बंद करो\" कहने पर Sentient के अपने स्विच और आपके डिवाइस की सेटिंग वैसी ही रहती हैं।",
+ "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "दिन में, जब कोई घर पर हो और अलार्म बंद हो, तो घर की सीमा का अलर्ट भेजने से पहले कैमरे की तस्वीर देखी जाती है।",
+ "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "टाइमलाइन अब और पीछे तक जाती है, और टिप्पणियाँ एक-दूसरे को नहीं दोहरातीं या पहले से चालू चीज़ का सुझाव नहीं देतीं।"
 }
