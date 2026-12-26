@@ -451,6 +451,9 @@ def _daytime(hass, home="home", **extra):
     hass.states.async_set("person.one", home)
     rt.away = SimpleNamespace(people=lambda: ["person.one"], everyone_away=lambda: home != "home")
     rt.sleep = SimpleNamespace(asleep=False)
+    rt.recorded = {"id": "123.event", "_snapshot_used": True}  # Frigate's own event for it, and its picture
+    rt.security_events = SimpleNamespace(on=lambda _: True, async_match=AsyncMock(side_effect=lambda *_: rt.recorded),
+                                         alert=Mock(), analysis=Mock(), async_snapshot=AsyncMock(return_value=None))
     return obj, rt
 
 
@@ -474,6 +477,43 @@ async def test_daytime_picture_with_nobody_in_it_does_not_reach_the_phones(hass)
     await _fence(obj, look)
     assert rt.timeline.add.call_args.args[0] == "security" and rt.timeline.add.call_args.kwargs["alert"] is True
     assert rt.timeline.add.call_args.kwargs["analysis"] == "A man by the shed door." and look.await_count == 2
+
+
+@pytest.mark.parametrize("source", ["its own", "later", "no event"])
+async def test_only_the_events_own_picture_holds_an_alert_back(hass, source, tmp_path):
+    """Found by review, 26 Dec: with no recorded event to go by, a picture taken seconds later, once the person had gone,
+    held the alert back. Goes through the real picture check."""
+    obj, rt = _daytime(hass)
+    order = []
+    rt.timeline.add.side_effect = lambda *a, **k: order.append(a[0]) or {"time": "now"}
+    if source == "its own":
+        picture = tmp_path / "event.jpg"
+        picture.write_bytes(b"jpeg")
+        rt.security_events.async_snapshot.return_value = ("media-source://event.jpg", picture)
+    if source == "no event":
+        rt.recorded = None
+
+    async def empty(*_):
+        order.append("look")
+        return {"data": {"person": False}}
+
+    with patch("custom_components.sentient.camsecurity.camera_for", return_value="camera.garden"), \
+            patch("custom_components.sentient.camsecurity.async_generate", empty), \
+            patch("custom_components.sentient.camwake.async_wake", AsyncMock()):
+        obj._alert("binary_sensor.garden_person", "Person reported", "fence")
+        await asyncio.gather(*obj._tasks)
+        await hass.async_block_till_done()
+    said = rt.timeline.add.call_args
+    if source == "its own":
+        assert order == ["look", "noticed"] and "alert" not in said.kwargs
+        return
+    assert said.args[0] == "security" and said.kwargs["alert"] is True
+    if source == "later":
+        assert order == ["look", "security"] and "later snapshot" in said.kwargs["analysis"]
+    else:
+        assert order == ["security", "look"]  # nothing to wait for: the alert goes at once
+        assert "later snapshot" in rt.timeline.mark.call_args.kwargs["analysis"]
+    assert rt.watches.spend.call_count == 1
 
 
 @pytest.mark.parametrize("why", ["couldn't look", "failed", "too slow", "limit"])
