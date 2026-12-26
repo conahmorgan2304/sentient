@@ -2102,5 +2102,9 @@
  "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "\"ปิดทุกอย่าง\" จะไม่แตะสวิตช์ของ Sentient เองและการตั้งค่าของอุปกรณ์",
  "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "ตอนกลางวัน เมื่อมีคนอยู่บ้านและสัญญาณกันขโมยปิดอยู่ จะตรวจภาพจากกล้องก่อนส่งการแจ้งเตือนเรื่องคนในเขตบ้าน",
  "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "ไทม์ไลน์ย้อนหลังได้ไกลขึ้น และข้อความไม่พูดซ้ำกันหรือแนะนำสิ่งที่เปิดอยู่แล้ว",
- "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "บ้าน 3 มิติใช้งานได้จริงแล้ว: แตะทีวี ดูการมาเยือนที่ประตูรั้วอีกครั้ง ดูค่าไฟของแต่ละห้อง และดูแดดส่องเข้ามา ตั้งทิศที่บ้านหันได้ในแก้ไขผังบ้าน"
+ "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "บ้าน 3 มิติใช้งานได้จริงแล้ว: แตะทีวี ดูการมาเยือนที่ประตูรั้วอีกครั้ง ดูค่าไฟของแต่ละห้อง และดูแดดส่องเข้ามา ตั้งทิศที่บ้านหันได้ในแก้ไขผังบ้าน",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "มีไอระเหยสะสมใน{a} เปิดหน้าต่างสักสิบนาทีจะช่วยระบายออก",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "มีไอระเหยใน{a}มาก เปิดหน้าต่างแล้วตรวจดูว่ามาจากอะไร",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "{a}ต้องการอากาศบริสุทธิ์จริง ๆ: คาร์บอนไดออกไซด์สูงมากที่ {b} กรุณาเปิดหน้าต่างตอนนี้",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "กาต้มน้ำ เครื่องทำความร้อน และอากาศพรุ่งนี้ไม่ต้องใช้ AI แล้ว และคำเตือนฝน ภาพหน้าประตู กับบันทึกกริ่งที่ซ้ำกันก็น้อยลง"
 }

@@ -34,6 +34,7 @@ from .rule_outcomes import KEEP_ROWS as KEEP_RULE_OUTCOMES, retained as retained
 
 STORAGE_VERSION = 1
 KEEP = 2000
+SAME_PASSING = timedelta(minutes=2)  # the door, the gate and the doorbell within this: one person coming or going
 KEEP_LIGHTS = 400  # motion lights were over half of the old 400, and pushed the rest out after a day and a half
 FULL_DETAIL = timedelta(days=3)  # after this an entry keeps what happened and why, not each speaker's receipts
 BULKY = ("evidence_detail", "deliveries")
@@ -128,6 +129,22 @@ class Timeline:
         self._save()
         self.hass.bus.async_fire(EVENT_TIMELINE, dict(item))
         return item
+
+    @callback
+    def passing(self, text: str, detail: str, *, household: bool = False) -> None:
+        """Someone coming or going, told once: the door, the gate and the doorbell all see the same person.
+        26 Dec, live: 17 "not announced" lines in a day, some beside the line that already said who it was."""
+        now = dt_util.utcnow()
+        for item in list(self.items)[:30]:
+            when = dt_util.parse_datetime(item.get("time") or "")
+            if when is None or now - when > SAME_PASSING:
+                break
+            if item.get("passing"):
+                if household and item["passing"] != "household":  # says more than "not announced"
+                    item.update(text=text, detail=detail, passing="household")
+                    self._save()
+                return
+        self.add("noticed", text, detail, passing="household" if household else "unsaid")
 
     @callback
     def mark(self, time: str | dict | None, **fields: Any) -> None:
@@ -243,8 +260,8 @@ class Timeline:
         visit = log[0]
         self._seen_visit = visit.get("time")
         if visit.get("household"):
-            self.add("noticed", "Someone from the house came or went by the front door",
-                     "not a visitor: the front door opened as the camera saw them")
+            self.passing("Someone from the house came or went by the front door",
+                         "not a visitor: the front door opened as the camera saw them", household=True)
             return
         who = f"{visit['name']} — " if visit.get("name") else ""
         self.add(
@@ -261,7 +278,12 @@ class Timeline:
         else:
             text = "Someone from the house came or went by the front door"
             detail = "not a visitor: the front door opened as the camera saw them"
-        item.update(kind="noticed", text=text, detail=detail)
+        item.update(kind="noticed", text=text, detail=detail, passing="household")
+        when = dt_util.parse_datetime(item.get("time") or "")
+        for other in list(self.items)[:30]:  # the same person, seen by the gate or the doorbell's own sensor
+            seen = dt_util.parse_datetime(other.get("time") or "")
+            if other.get("passing") == "unsaid" and when is not None and seen is not None and abs(seen - when) <= SAME_PASSING:
+                self.items.remove(other)
         item.pop("phoned", None)
         self._save()
         return True

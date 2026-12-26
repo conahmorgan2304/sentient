@@ -2102,5 +2102,9 @@
  "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "\"כבה הכול\" משאיר את המתגים של Sentient עצמו ואת הגדרות המכשירים שלך כפי שהיו.",
  "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "ביום, כשמישהו בבית והאזעקה כבויה, תמונת המצלמה נבדקת לפני שליחת התראה על מישהו בשטח הבית.",
  "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "ציר הזמן מגיע רחוק יותר לאחור, וההערות כבר לא חוזרות זו על זו ולא מציעות משהו שכבר פועל.",
- "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "הבית התלת־ממדי עובד עכשיו: לחצו על הטלוויזיה, הציגו מחדש ביקור בשער, ראו כמה עולה כל חדר ואיך השמש נכנסת. קבעו לאן הוא פונה בעריכת תוכנית הבית."
+ "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "הבית התלת־ממדי עובד עכשיו: לחצו על הטלוויזיה, הציגו מחדש ביקור בשער, ראו כמה עולה כל חדר ואיך השמש נכנסת. קבעו לאן הוא פונה בעריכת תוכנית הבית.",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "מצטברים אדים ב{a}. עשר דקות עם חלון פתוח יפנו אותם.",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "יש הרבה אדים ב{a}. כדאי לפתוח חלון ולבדוק מה גורם להם.",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "ממש צריך אוויר צח ב{a}: הפחמן הדו־חמצני גבוה מאוד, {b}. נא לפתוח חלון עכשיו.",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "הקומקום, החימום ומזג האוויר של מחר כבר לא צריכים AI, ויש פחות אזהרות גשם, תמונות של מפתן הדלת ושורות חוזרות על הפעמון."
 }

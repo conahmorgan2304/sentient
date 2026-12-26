@@ -87,10 +87,11 @@ def _forecast(hass: HomeAssistant, condition: str):
     hass.services.async_register("weather", "get_forecasts", get, supports_response=SupportsResponse.ONLY)
 
 
-async def test_rain_on_the_way_with_a_window_open(hass: HomeAssistant) -> None:
+async def test_rain_on_the_way_with_a_window_open(hass: HomeAssistant, freezer) -> None:
     hass.states.async_set("weather.home", "cloudy", {"temperature": 12})
     hass.states.async_set("binary_sensor.bedroom_window", "on", {"device_class": "window", "friendly_name": "Bedroom window"})
     entry = await _setup(hass, rain_warnings=True)
+    freezer.tick(timedelta(minutes=11))
     said = async_mock_service(hass, "assist_satellite", "announce")
     _forecast(hass, "rainy")
     out = await entry.runtime_data.rain.async_check()

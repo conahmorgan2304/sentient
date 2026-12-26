@@ -116,6 +116,8 @@ def rain(hass):
     obj = Rain(hass, {'rain_warnings': True, 'briefing_weather': 'weather.home'}, lambda: rt)
     hass.states.async_set('weather.home', 'sunny')
     hass.states.async_set('binary_sensor.window', 'on', {'device_class': 'window'})
+    seen = obj._open
+    obj._open = lambda least=None: seen(timedelta(0))  # open long enough: these tests run on the real clock
     return obj, rt
 
 

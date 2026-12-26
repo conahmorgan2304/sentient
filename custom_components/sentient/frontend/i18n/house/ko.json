@@ -2102,5 +2102,9 @@
  "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "\"모두 꺼 줘\"라고 해도 Sentient 자체 스위치와 기기 설정은 그대로 유지됩니다.",
  "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "낮에 누군가 집에 있고 경보가 꺼져 있으면, 집 경계 알림을 보내기 전에 카메라 사진을 먼저 확인합니다.",
  "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "타임라인이 더 오래 보관되고, 같은 말을 되풀이하거나 이미 켜져 있는 것을 권하지 않습니다.",
- "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "이제 3D 집이 움직입니다. TV를 누르고, 대문 방문을 다시 보고, 방마다 드는 비용과 들어오는 햇빛을 보세요. 집이 향하는 방향은 집 평면도 편집에서 설정합니다."
+ "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "이제 3D 집이 움직입니다. TV를 누르고, 대문 방문을 다시 보고, 방마다 드는 비용과 들어오는 햇빛을 보세요. 집이 향하는 방향은 집 평면도 편집에서 설정합니다.",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "{a}에 유해 증기가 쌓이고 있어요. 창문을 10분 정도 열면 빠집니다.",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "{a}에 유해 증기가 많아요. 창문을 열고 원인을 확인해 주세요.",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "{a}에 신선한 공기가 꼭 필요해요. 이산화탄소가 {b}로 매우 높습니다. 지금 창문을 열어 주세요.",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "주전자, 난방, 내일 날씨는 이제 AI가 필요 없고, 비 알림과 현관 앞 사진, 반복되는 초인종 기록도 줄었습니다."
 }
