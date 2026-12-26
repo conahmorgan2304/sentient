@@ -45,6 +45,7 @@ Object.assign(WORKS, {
   tree:{words:/christmas|xmas|\btree\b|fairy|weihnacht|noël|navidad|natale|kerst|święt/i, domains:["switch", "light"], idle:1},
 });
 WORKS.tablelamp = WORKS.floorlamp;
+const SWITCHED = ["kettle", "coffee", "microwave", "toaster"];   // what turns it on is worth more here than what only measures it
 export const LAMPS = ["floorlamp", "tablelamp"];
 const NOT_IT = /autoplay|crossfade|alarm|do not disturb|adaptive|child ?lock|volume|temperature|energy|voltage|current\b/i;
 export const canWork = (piece) => Object.hasOwn(WORKS, piece.kind);
@@ -77,7 +78,7 @@ export function candidates(hass, stock, home, piece, runs = []) {
     const here = room?.area && area === room.area ? 2 : area ? 0 : place.length > 3 && tight(name).includes(place) ? 1.5 : alone ? 1 : 0;
     if (!here) continue;
     const can = domain === "media_player" ? ((state.attributes?.supported_features || 0) & CAN_ON ? 1 : 0) + (kind === "tv" ? 1 : 0) : 0;
-    rows.push({id, name, score:here * 100 + (timed.has(id) ? 40 : 0) + (work.domains.length - Math.max(0, work.domains.indexOf(domain))) * 8 + (picked.has(id) ? 5 : 0) + can + (said ? .5 : 0)});
+    rows.push({id, name, score:here * 100 + (timed.has(id) ? 40 : 0) + (SWITCHED.includes(piece.kind) && domain === work.domains[0] ? 60 : 0) + (work.domains.length - Math.max(0, work.domains.indexOf(domain))) * 8 + (picked.has(id) ? 5 : 0) + can + (said ? .5 : 0)});
   }
   rows.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
   if (!rows.length && piece.kind === "radiator" && room && !room.out && stock.climate.length === 1 && !gone.has(stock.climate[0].id)) rows.push({...stock.climate[0], score:1});   // one thermostat for the whole house

@@ -2,7 +2,7 @@
    point, with soft shadows, through doorways and windows. After that a lamp changing is one number, so it costs a tablet nothing. */
 import { T } from "./vendor/three-r170.js";
 import { FLAT, hostOf, inFront, isGate, isLow, lookDown, sightOf, spotsOf, wallsOf } from "./sentient-dashboard-house-plan.js";
-import { EIGHTH, STUFF, blocksOf, isFurniture, standing, swing, usual } from "./sentient-dashboard-house-furniture.js";
+import { COLOURS, EIGHTH, STUFF, blocksOf, isFurniture, standing, swing, usual } from "./sentient-dashboard-house-furniture.js";
 export const H = 2.4,
   CUT = 1.05,
   SILL = 0.72,
@@ -56,9 +56,6 @@ function yardPiece({ kind, r: [a, b, c, d] }) {
 /* What a floor or a wall can be covered with, in the shader's own codes, and the colour each one has until another is chosen. */
 export const FLOORS = { boards: 10, herringbone: 11, tiles: 12, checks: 13, hexagons: 14, carpet: 15, stripes: 16, marble: 17, plain: 18, photo: 30 },
   WALLS = { plain: 18, stripes: 20, bricks: 21, panels: 22, tiles: 23, dots: 24, photo: 30 };
-const FLOOR_COLOURS = { boards: "#8f6a48", herringbone: "#a07a52", tiles: "#8f9a9e", checks: "#a9b3b6", hexagons: "#7f949c", carpet: "#6f7f8c", stripes: "#6d7f8a", marble: "#b9bec0", plain: "#7c868b", photo: "#ffffff" },
-  WALL_COLOURS = { plain: "#7a8a90", stripes: "#6f8791", bricks: "#93523c", panels: "#7d8a8a", tiles: "#8fa3a8", dots: "#7b8794", photo: "#ffffff" };
-export const colourOf = (part, is) => (part === "floor" ? FLOOR_COLOURS : WALL_COLOURS)[is];
 export const CELLS = 4; // photos share one picture, this many across and down
 /* {is, colour, photo, size} as the shader takes it: a code, and a colour or a photo's place and size. */
 function coverOf(look, codes, colours) {
@@ -156,8 +153,8 @@ export function buildFloor(home, f, uni) {
   /* a floor or a wall somebody chose: how it is drawn (a code the shader knows), and its colour */
   const mainOf = (room) => home.rooms.find((q) => q.id === room.of) || room,
     looks = {
-      floor: (room) => coverOf(mainOf(room).floor, FLOORS, FLOOR_COLOURS),
-      walls: (room) => coverOf(mainOf(room).walls, WALLS, WALL_COLOURS),
+      floor: (room) => coverOf(mainOf(room).floor, FLOORS, COLOURS.floor),
+      walls: (room) => coverOf(mainOf(room).walls, WALLS, COLOURS.walls),
     };
   /* surfaces, cut fine enough to carry their own light */
   const P = [],

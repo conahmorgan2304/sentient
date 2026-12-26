@@ -246,3 +246,9 @@ export function usual(room) {
       return {id:`${room.id}-${i}`, kind, f:room.f, r:[a + q[0], b + q[1], a + q[2], b + q[3]].map((v) => +v.toFixed(3)), turn:(BACK[back] + k * 2) % 8};
     });
 }
+
+/* The colour each floor and wall covering has until another is chosen. */
+export const COLOURS = {
+  floor:{boards:"#8f6a48", herringbone:"#a07a52", tiles:"#8f9a9e", checks:"#a9b3b6", hexagons:"#7f949c", carpet:"#6f7f8c", stripes:"#6d7f8a", marble:"#b9bec0", plain:"#7c868b", photo:"#ffffff"},
+  walls:{plain:"#7a8a90", stripes:"#6f8791", bricks:"#93523c", panels:"#7d8a8a", tiles:"#8fa3a8", dots:"#7b8794", photo:"#ffffff"},
+};
