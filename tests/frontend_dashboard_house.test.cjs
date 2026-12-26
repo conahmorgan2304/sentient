@@ -1324,3 +1324,22 @@ test("every one of the newer parts can be switched off, and then asks for nothin
   assert.deepEqual(await page.evaluate(() => ["[name=say]", "[name=pin]", "[data-mood]", "[data-near]", "[data-sound]"].filter((selector) => inHouse("#open " + selector))), []);
   assert.deepEqual(await page.evaluate(() => asks.filter((type) => typeof type !== "string" || /house\/extras|house\/note|user_data/.test(type))), []);
 }));
+
+test("a tree whose lights are in no room is drawn, and lights the room it stands in", async () => withPage({width:1280, height:800}, async ({page, open}) => {
+  await open(true);
+  const said = [];
+  page.on("console", (line) => { if (line.type() === "error" && /NaN/.test(line.text())) said.push(line.text()); });
+  await busy(page);
+  await page.evaluate(() => {
+    const plan = settings.house.plan, [a, b] = plan.rooms.find((room) => room.name === "Living room").r;
+    settings.house.plan = {...plan, items:[...plan.items, {id:"xmas", kind:"tree", f:plan.rooms.find((room) => room.name === "Living room").f, r:[a + .2, b + .2, a + .9, b + .9], device:"light.tree"}]};
+    const stamp = new Date().toISOString();
+    card.hass = {...card._hass, states:{...card._hass.states, "light.tree":{entity_id:"light.tree", state:"on", attributes:{friendly_name:"Christmas tree", supported_color_modes:["onoff"]}, last_changed:stamp, last_updated:stamp}},
+      entities:{...card._hass.entities, "light.tree":{entity_id:"light.tree"}}};
+    for (const notify of subscribers) notify();
+  });
+  await page.waitForFunction(() => {const i = card._house.inspect(); return i.baked && i.settled && i.works.some((work) => work.piece === "xmas" && work.on);});
+  await page.evaluate(() => {inHouse("[data-fold]").click();});
+  await page.waitForFunction(() => {const i = card._house.inspect(); return !i.shut && i.cut === 0 && i.settled;});
+  assert.deepEqual(said, []);
+}));

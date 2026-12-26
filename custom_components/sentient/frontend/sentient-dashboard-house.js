@@ -218,7 +218,7 @@ export function createHouse(app) {
       const room = piece && home.rooms.find(({f, r:[a, b, c, d]}) => f === piece.f && x > a && x < c && z > b && z < d);
       if (!room) continue;
       const loose = home.looseLamps.findIndex((lamp) => lamp.id === link.id);
-      if (loose >= 0) home.lamps.push(...home.looseLamps.splice(loose, 1));
+      if (loose >= 0) home.lamps.push({...home.looseLamps.splice(loose, 1)[0], y:(piece.y || 0) + .8});   // one in no room has no height yet, and a light at no height at all can't be drawn
       const lamp = home.lamps.find((row) => row.id === link.id), [a, b, c, d] = room.r;
       if (lamp) Object.assign(lamp, {room:room.id, p:[(x - a) / (c - a), (z - b) / (d - b)], ...(LAMP_KINDS.includes(piece.kind) && {y:(piece.y || 0) + (piece.kind === "floorlamp" ? 1.34 : .36)})});
       home.things = home.things.filter((row) => row.id !== link.id);
