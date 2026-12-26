@@ -182,6 +182,7 @@ class BackedUpAgent(conversation.ConversationEntity):
         self.last_backup: str | None = None
         self._public_topic: dict[tuple, tuple[str, Any, dict, tuple]] = {}
         self._carry: dict[tuple, tuple[str, Any, dict, tuple, str | None]] = {}  # owner -> id, time, options, privacy, speaker
+        self._facts_asked: dict[tuple, Any] = {}  # owner -> the last count or time asked about (household_facts.Followup)
         self._ours: dict[tuple, str | None] = {}  # conversation id and owner -> matched speaker
 
     async def async_added_to_hass(self) -> None:
@@ -764,6 +765,60 @@ class BackedUpAgent(conversation.ConversationEntity):
         return conversation.ConversationResult(response=response, conversation_id=conversation_id,
                                                continue_conversation=False)
 
+    def _not_ours(self, said: str) -> bool:
+        """A local history route that found nothing to say ("choose one device…") lets the AI try instead of refusing.
+
+        Only what it couldn't do. A refusal for privacy or a signed-out speaker stands."""
+        from . import door_history, household_facts, native_evidence, room_heating_history, scoped_history
+
+        if not self._options().get(household_facts.CONF_HOUSEHOLD_FACTS, household_facts.DEFAULT):
+            return False
+        phrases = [native_evidence._PHRASES[code][key] for code in native_evidence._PHRASES for key in ("access", "date", "fresh")]
+        return said in (door_history.NO_ACCESS, door_history.NO_SOURCE, scoped_history.ACCESS, scoped_history.UNVERIFIED,
+                        room_heating_history.ACCESS, room_heating_history.INCOMPLETE, *phrases) or said.startswith("I couldn't verify a")
+
+    async def _household_fact(self, user_input, options, privacy, owner, speaker_id, *, blocked: bool):
+        """A count, a time, a length of time or a temperature from the house's own records (household_facts.py), or None.
+
+        The last one asked is kept for two minutes so "and yesterday?" can lean on it: only for the same speaker or
+        signed-in person, never a different recognised voice, and only until anything else is asked."""
+        from homeassistant.util import dt as dt_util
+
+        from .conversation_quality import TURN
+        from .household_facts import CONF_HOUSEHOLD_FACTS, DEFAULT, FOLLOW_TIME, Followup, async_answer, follow_up, requested
+
+        prior = self._facts_asked.pop(owner, None)
+        if blocked or not options.get(CONF_HOUSEHOLD_FACTS, DEFAULT):
+            return None
+        languages = (user_input.language or "en", self._reply_language(user_input) or user_input.language or "en")
+        if any(code.lower().replace("_", "-").split("-")[0] != "en" for code in languages):
+            return None
+        now, speaker = dt_util.utcnow(), user_input.satellite_id or user_input.device_id
+        question = requested(user_input.text)
+        if (prior is not None and prior.options is options and prior.stamp == privacy and prior.speaker == speaker_id
+                and now - prior.at <= FOLLOW_TIME and (speaker or user_input.conversation_id == prior.conversation)
+                and (leaning := follow_up(user_input.text, prior.question)) is not None):
+            question = leaning
+        if question is None:
+            return None
+        try:
+            said = await async_answer(self.hass, self._entry.runtime_data, question, user_input.context,
+                                      user_input.device_id, user_input.satellite_id)
+        except Exception:  # noqa: BLE001 - the AI can still answer
+            _LOGGER.debug("Sentient: couldn't work that out from the records", exc_info=True)
+            return None
+        if said is None or self._history_generation() != privacy or self._options() is not options:
+            return None
+        if (brain := getattr(self._entry.runtime_data, "brain", None)) is not None:
+            brain.count("local")
+        if (meta := TURN.get(None)) is not None:
+            meta["instant"] = True
+        reply = self._instant_reply(user_input, said)
+        self._facts_asked[owner] = Followup(question, now, privacy, options, speaker_id, reply.conversation_id)
+        if len(self._facts_asked) > 100:
+            self._facts_asked.pop(next(iter(self._facts_asked)))
+        return reply
+
     def _note_instant_subject(self, user_input, conversation_id) -> None:
         """Give a short follow-up ("And the kitchen?") the question an instant answer replied to.
 
@@ -1275,6 +1330,11 @@ class BackedUpAgent(conversation.ConversationEntity):
         history_fresh = "Start a fresh conversation, then ask again."
         from .conversation_quality import TURN
 
+        if (found := await self._household_fact(
+                user_input, options, privacy, owner, speaker_id,
+                blocked=bool(explicit or synthetic or cautious or changed_speaker or foreign_session or history_busy
+                             or pending_alarm in getattr(rt, "alarm_confirmations", {})))) is not None:
+            return found
         if (options.get("native_household_questions") and options.get("unified_evidence")
                 and not (explicit or synthetic) and (TURN.get(None) or {}).get("assist_pipeline")):
             from .native_evidence import FOLLOW_TIME, Followup, _PHRASES, async_answer, requested
@@ -1314,9 +1374,12 @@ class BackedUpAgent(conversation.ConversationEntity):
                             if track_speaker:
                                 self._remember_speaker((native_session.id, *owner), speaker_id)
                             user_input = replace(user_input, conversation_id=native_session.id)
+                    if not self._not_ours(said):
                         return self._plain_reply(user_input, said)
-                said, _binding = await async_answer(self.hass, rt, user_input, query)
-                return self._plain_reply(user_input, said)
+                    query = None
+                said, _binding = await async_answer(self.hass, rt, user_input, query) if query else ("", None)
+                if said and not self._not_ours(said):
+                    return self._plain_reply(user_input, said)
         if (options.get("evidence_investigation") and options.get("unified_evidence") and not (explicit or synthetic)
                 and (TURN.get(None) or {}).get("assist_pipeline")):
             from .investigation import PRIVATE, Finding, async_investigate, requested
@@ -1331,7 +1394,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                 if cautious:
                     return self._plain_reply(user_input, PRIVATE)
                 result = await async_investigate(self.hass, rt, user_input, investigation)
-                return self._plain_reply(user_input, result.spoken() if isinstance(result, Finding) else result)
+                if isinstance(result, Finding) or not self._not_ours(result):
+                    return self._plain_reply(user_input, result.spoken() if isinstance(result, Finding) else result)
         if options.get("instant_answers") and not (explicit or synthetic) and (TURN.get(None) or {}).get("assist_pipeline"):
             from .door_history import lookup as door_lookup, requested as door_requested
 
@@ -1344,7 +1408,9 @@ class BackedUpAgent(conversation.ConversationEntity):
                     return self._plain_reply(user_input, history_wait)
                 if cautious:
                     return self._plain_reply(user_input, "Door history is private for this request.")
-                return self._plain_reply(user_input, await door_lookup(self.hass, rt, user_input, door_query))
+                said = await door_lookup(self.hass, rt, user_input, door_query)
+                if not self._not_ours(said):
+                    return self._plain_reply(user_input, said)
         if (options.get("instant_answers") and not (explicit or synthetic)
                 and ((TURN.get(None) or {}).get("assist_pipeline") or user_input.context.user_id)):
             from .security_voice import HISTORY_UNVERIFIED, rabbit_history_reply, yesterday_person_reply, yesterday_person_request
@@ -1414,7 +1480,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                     self.hass, rt, user_input.context, user_input.device_id, history_query,
                     satellite_id=user_input.satellite_id,
                 )
-                return self._plain_reply(user_input, spoken(receipt))
+                if not self._not_ours(said := spoken(receipt)):
+                    return self._plain_reply(user_input, said)
         if options.get(CONF_ROOM_HEATING_HISTORY) and not (explicit or synthetic) and (TURN.get(None) or {}).get("assist_pipeline"):
             from .room_heating_history import (INCOMPLETE as HEATING_INCOMPLETE, PRIVATE as HEATING_PRIVATE, incomplete as heating_incomplete,
                                                lookup as heating_lookup, requested as heating_requested)
@@ -1428,10 +1495,12 @@ class BackedUpAgent(conversation.ConversationEntity):
                     return self._plain_reply(user_input, history_wait)
                 if cautious:
                     return self._plain_reply(user_input, HEATING_PRIVATE)
-                return self._plain_reply(user_input, await heating_lookup(self.hass, rt, user_input, query))
+                said = await heating_lookup(self.hass, rt, user_input, query)
+                if not self._not_ours(said):
+                    return self._plain_reply(user_input, said)
             if (english and not (cautious or changed_speaker or foreign_session or history_busy
                                  or pending_alarm in getattr(rt, "alarm_confirmations", {}))
-                    and heating_incomplete(self.hass, user_input.text)):
+                    and heating_incomplete(self.hass, user_input.text) and not self._not_ours(HEATING_INCOMPLETE)):
                 return self._plain_reply(user_input, HEATING_INCOMPLETE)
         if not (explicit or synthetic or cautious or changed_speaker or foreign_session or history_busy
                 or pending_alarm in getattr(rt, "alarm_confirmations", {})

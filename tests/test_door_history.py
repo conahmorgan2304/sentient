@@ -348,3 +348,9 @@ async def test_first_open_after_entity_reappears_is_not_an_opening(
     said, _, _ = await turn(COUNT, context=Context(user_id=hass_admin_user.id))
     assert "couldn't verify any" in said and door_history.GAPS in said
     provider.assert_not_awaited()
+
+
+@pytest.fixture(autouse=True)
+def older_routes_alone(monkeypatch):
+    """These cover the older exact lookups with "Counts and times from the records" switched off."""
+    monkeypatch.setattr("custom_components.sentient.household_facts.DEFAULT", False)

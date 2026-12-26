@@ -349,3 +349,9 @@ async def test_unified_tool_accepts_an_opted_in_speaker_only(hass, assist, regis
             recorder.assert_not_awaited()
     finally:
         current_request.reset(token)
+
+
+@pytest.fixture(autouse=True)
+def older_routes_alone(monkeypatch):
+    """These cover the older exact lookups with "Counts and times from the records" switched off."""
+    monkeypatch.setattr("custom_components.sentient.household_facts.DEFAULT", False)

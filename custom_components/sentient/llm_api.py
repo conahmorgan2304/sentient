@@ -1596,12 +1596,16 @@ class HistoryTool(_Tool):
         "For how much something is used, give 'summary' and a longer 'hours' (a week is 168) and never count the list "
         "yourself: most_used ranks the devices in the house or room ('what's the most used device?', 'what's on the "
         "most?'), totals says how many times and how long ('how long was the TV on yesterday?', 'how often do we boil "
-        "the kettle?'), by_day splits it by day, compare sets it against the period before ('more than last week?')."
+        "the kettle?'), by_day splits it by day, compare sets it against the period before ('more than last week?'). "
+        "For a named time give 'period' as well as 'what', and use the counts and times it returns exactly as they are: "
+        "today, yesterday, this morning, yesterday evening, last night, this week, on Monday, since 15:00, between 09:00 "
+        "and 17:00, in the last 3 hours. With summary temperature, 'what' is a room and it gives the lowest and highest."
     )
     parameters = vol.Schema({vol.Optional("what"): cv.string, vol.Optional("hours", default=24): vol.Coerce(float),
                              vol.Optional("cause"): vol.In(["person", "voice", "automation", "script", "sentient", "device", "home_assistant"]),
                              vol.Optional("changed_to"): cv.string,
-                             vol.Optional("summary"): vol.In(["most_used", "totals", "by_day", "compare"])})
+                             vol.Optional("summary"): vol.In(["most_used", "totals", "by_day", "compare", "temperature"]),
+                             vol.Optional("period"): cv.string})
 
     async def async_call(self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext) -> JsonObjectType:
         brain = _brain(hass)
@@ -1610,7 +1614,20 @@ class HistoryTool(_Tool):
         if _household_private(hass, llm_context):
             return {"error": "Household history isn't shared with guests or in a private room."}
         readable = await _history_read_permission(hass, llm_context)
-        a = tool_input.tool_args
+        a = dict(tool_input.tool_args)
+        if a.get("period") or a.get("summary") == "temperature":
+            from .household_facts import async_measure
+
+            period = a.get("period") or "today"
+            if a.get("what") and a.get("summary") in (None, "totals", "temperature") and not a.get("cause"):
+                if (found := await async_measure(hass, _runtime(hass), a["what"], period, a.get("summary"), readable)) is not None:
+                    return found
+            if a.get("summary") == "temperature":
+                return {"error": f"No single room called '{a.get('what') or ''}' with a temperature sensor."}
+            from .household_facts import window
+
+            if (span := window(period.strip().casefold(), dt_util.utcnow())) is not None:
+                a["hours"] = (dt_util.utcnow() - span.start).total_seconds() / 3600
         return await brain.async_history(a.get("what"), min(float(a["hours"]), 24 * 90), a.get("cause"), a.get("changed_to"),
                                          allowed=readable, summary=a.get("summary"))
 
