@@ -1526,6 +1526,9 @@ test("somebody comes home and one tap plays what happened: the house as it was, 
   await page.mouse.click(...await middle(page, "#voice .hello"));
   await page.waitForFunction(() => /1 ?Visitors/.test(inHouse("#tale").textContent));
   assert.deepEqual(await page.evaluate(() => [getComputedStyle(inHouse("footer")).display, asked.filter((msg) => msg.words).length]), ["none", 1]);
+  await page.setViewportSize({width:390, height:844});
+  await page.waitForFunction(() => { const over = inHouse("[data-tell=close]").getBoundingClientRect(); return innerWidth === 390 && over.left > 0 && over.right <= 390; });   // Close is always in reach, however many days there are
+  await page.setViewportSize({width:1280, height:800});
   await button("[data-tell-of=today]");
   await page.waitForFunction(() => card._house.inspect().story.period === "today" && inHouse("[data-tell-of=today].on"));
   await page.waitForFunction(() => card._house.inspect().story.i === 0, null, {timeout:15000});
@@ -1536,6 +1539,10 @@ test("somebody comes home and one tap plays what happened: the house as it was, 
   await page.waitForFunction(() => card._house.inspect().settled || true);
   const apart = await page.evaluate(() => { const film = inHouse("#film").getBoundingClientRect(), tale = inHouse("#tale").getBoundingClientRect(); return film.bottom <= tale.top && film.left >= 0 && tale.bottom <= innerHeight; });
   assert(apart, "nothing over anything else");
+  await page.setViewportSize({width:844, height:390});
+  await page.waitForFunction(() => { const film = inHouse("#film").getBoundingClientRect(), tale = inHouse("#tale").getBoundingClientRect(); return film.width && film.bottom <= tale.top; });
+  assert(await page.evaluate(() => inHouse("#film").getBoundingClientRect().top >= inHouse("#clock").getBoundingClientRect().bottom), "nor on a phone on its side");
+  await page.setViewportSize({width:1280, height:800});
 
   await button("[data-tell=why]");
   await page.waitForFunction(() => /the gate opened/.test(inHouse("#why").textContent));

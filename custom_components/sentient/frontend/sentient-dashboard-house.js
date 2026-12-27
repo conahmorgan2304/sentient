@@ -920,7 +920,7 @@ export function createHouse(app) {
   }
   /* while a story is told: the house in the middle, the words along the bottom beside the orb, and the clip on a screen of its own */
   function layTale() {
-    const filmed = Boolean(playingFilm), words = narrow ? 252 : squat ? 164 : 226, edge = narrow ? 14 : 30, top = narrow ? 118 : squat ? 60 : 112, low = V - words - 14, gap = 24;
+    const filmed = Boolean(playingFilm), words = narrow ? 252 : squat ? 164 : 226, edge = narrow ? 14 : 30, top = narrow ? 118 : squat ? 80 : 112, low = V - words - 14, gap = 24;
     const wide = Math.min(narrow ? W - edge * 2 : W * .4, (narrow ? Math.min(V * .27, 260) : low - top) * 16 / 9), high = wide * 9 / 16;
     place("film", narrow ? `left:${(W - wide) / 2}px;top:${top}px;width:${wide}px;height:${high}px` : `left:${edge}px;top:${top + (low - top - high) / 2}px;width:${wide}px;height:${high}px`);
     place("tale", `left:${narrow ? edge : 178}px;right:${edge}px;height:${words - 14}px;bottom:14px`);
