@@ -1369,7 +1369,9 @@ for (const width of [1520, 1779, 1920]) test(`every view's name fits on its own 
   const wrong = await page.evaluate(() => {
     const buttons = [...card._house.el.shadowRoot.querySelectorAll("#lens button")].filter((one) => !one.hidden), boxes = buttons.map((one) => one.getBoundingClientRect());
     const foot = [...card._house.el.shadowRoot.querySelectorAll("#lens,#ask,#modes")].map((one) => one.getBoundingClientRect());
-    return [...buttons.flatMap((one, i) => one.lastElementChild.getBoundingClientRect().right > boxes[i].right ? [one.textContent] : []), ...foot.flatMap((one, i) => i && one.left < foot[i - 1].right ? ["row " + i] : [])];
+    if (buttons.length !== 6) return ["not every view is showing", buttons.length];
+    const words = (one) => { const range = document.createRange(); range.selectNodeContents(one.lastElementChild); return range.getBoundingClientRect(); };   // the words themselves: their box can be squeezed smaller
+    return [...buttons.flatMap((one, i) => words(one).right > boxes[i].right - 8 ? [one.textContent] : []), ...foot.flatMap((one, i) => i && one.left < foot[i - 1].right ? ["row " + i] : [])];
   });
   assert.deepEqual(wrong, []);
 }));

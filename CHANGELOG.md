@@ -13,6 +13,8 @@ The 3D house:
 The rest of Sentient:
 
 - **Saying what it did.** When Sentient starts finding out why a device drops off, or an automation was changed or put back, it says so instead of "I couldn't confirm that an action was completed".
+- **Changing an automation by asking works with Google's AI.** It was always refused before. Every read-back now ends with a question, so a speaker keeps listening for your yes.
+- **"Are all the lights off?"** counts lights in rooms marked private too, and a door or window that can't be read is named instead of being called shut. What happened in a private room earlier still isn't told.
 - Two ways of reading the device list that Home Assistant is retiring in 2027 are no longer used.
 
 ## 2.4.0
