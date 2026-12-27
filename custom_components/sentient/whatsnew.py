@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.7.0": [
+        "Teach a routine by doing it. Say \"watch this\", do it once by hand, say \"that's it\", and Sentient saves it under the name you give it.",
+    ],
     "2.6.0": [
         "The 3D house tells the story of your day: what happened while you were out, with the camera clips. \"Why?\" on an alert shows what Sentient saw and why it spoke or kept quiet, and its cameras now know which gate or door they cover.",
     ],

@@ -2159,8 +2159,43 @@
     // ---------- named routines ----------
     async _loadShortcuts() {
       try { this._sc = (await this._hass.callWS({ type: "sentient/shortcuts" })).items || []; } catch (e) { this._sc = []; }
-      if (this._editorOpen()) { this._drawSide(); if (this._group === "shortcuts" && !this._scEdit) this._drawShortcuts(); }
+      if (this._editorOpen()) { this._drawSide(); if (this._group === "shortcuts" && !this._scEdit) { this._drawShortcuts(); this._teach(); } }
       else this._render();  // routine buttons on the overview
+    }
+
+    // a routine learned by watching: the same lesson as "watch this" by voice, so either can start or finish it
+    async _teach(action, more) {
+      const say = (text) => { const m = this._$("tchmsg"); if (m) m.textContent = text; };
+      try {
+        const r = await this._hass.callWS({ type: "sentient/teach", ...(action ? { action } : {}), ...(more || {}) });
+        this._tch = r; this._sc = r.items;
+        if (action === "save") { this._drawSide(); this._drawShortcuts(); } else this._drawTeach();
+        if (action === "finish" && r.stage === "watching") say(T("Nothing it can learn has changed yet."));
+      } catch (e) { if (action) say(e.message || String(e)); }
+      clearTimeout(this._tchT);
+      if (this._tch && this._tch.stage && this.isConnected && this._$("teach") && document.visibilityState !== "hidden")
+        this._tchT = setTimeout(() => { if (this._$("teach")) this._teach(); }, 2000);
+    }
+
+    _drawTeach() {
+      const box = this._$("teach"), t = this._tch;
+      if (!box) return;
+      if (!t || !t.enabled) { box.innerHTML = ""; this._tchShown = null; return; }
+      const list = JSON.stringify([t.stage, t.steps, t.remind, t.left_out]);
+      if (box.firstChild && list === this._tchShown) return;  // the same as before: leave the name being typed alone
+      const typed = (this._$("tchname") || {}).value;
+      this._tchShown = list;
+      const row = (icon, name, said, id) => `<div class="r"><ha-icon icon="${icon}"></ha-icon><b>${esc(name)}</b><s>${esc(said)}</s>
+          ${id && t.stage === "naming" ? `<a class="x" data-act="tchdrop" data-id="${esc(id)}" title="Leave this out">✕</a>` : ""}</div>`;
+      const seen = (t.steps || []).map((s) => row("mdi:check", s.name, s.said, s.entity)).join("")
+        + (t.remind || []).map((s) => row("mdi:bell-outline", s.name, T("tells you if it's still open"), s.entity)).join("")
+        + (t.left_out || []).map((s) => `<div class="hint">${esc(s.name)}: ${esc(s.why)}</div>`).join("");
+      box.innerHTML = `<div class="card ml"><div class="h"><span class="t">SHOW IT A ROUTINE</span><i></i></div>
+        ${!t.stage ? '<div class="hint">Do it once by hand and it becomes a routine. Press Watch me, or say “watch this” to any voice assistant.</div>'
+    : t.stage === "watching" ? '<div class="hint">Watching. Do what you want it to learn, then press Done.</div>' : '<div class="hint">This is what it will do when you ask for it. Give it a name to keep it.</div>'}
+        ${seen}${t.stage === "naming" ? `<input id="tchname" class="tchname" maxlength="60" placeholder="Name of the routine" aria-label="Name of the routine" value="${esc(typed || t.name || "")}">` : ""}
+        <div class="row end"><span class="spmsg" id="tchmsg"></span>${!t.stage ? '<button class="btn sm" data-act="tchstart">WATCH ME</button>'
+    : `<button class="btn ghost sm" data-act="tchcancel">CANCEL</button>${t.stage === "watching" ? '<button class="btn sm" data-act="tchdone">DONE</button>' : '<button class="btn sm" data-act="tchsave">SAVE</button>'}`}</div></div>`;
     }
 
     _drawShortcuts() {
@@ -2169,12 +2204,14 @@
             <button class="btn sm" data-act="scrun" data-id="${esc(r.id)}">RUN</button>
             <a class="x" data-act="scedit" data-id="${esc(r.id)}" title="Edit">✎</a><a class="x" data-act="scdel" data-id="${esc(r.id)}" data-text="${esc(r.name)}" title="Delete">✕</a></div>
           <div class="mlsub">${r.aliases ? `<ha-icon icon="mdi:microphone"></ha-icon>“${esc(r.name)}”, ${esc(r.aliases)}` : `<ha-icon icon="mdi:microphone"></ha-icon>“${esc(r.name)}”`}</div>
-          <div class="chips left">${r.check_open ? "<span>CHECKS DOORS &amp; WINDOWS</span>" : ""}${r.check_lights ? "<span>CHECKS LIGHTS</span>" : ""}${r.check_locks ? "<span>CHECKS LOCKS</span>" : ""}${r.inputs ? `<span>TAKES ${esc(r.inputs.split("\n").map((l) => l.split(":")[0].trim()).filter(Boolean).join(", ")).toUpperCase()}</span>` : ""}${r.say ? `<span>SAYS “${esc(r.say).toUpperCase()}”</span>` : ""}</div>
+          <div class="chips left">${r.taught ? "<span>LEARNED BY WATCHING</span>" : ""}${r.check_open ? "<span>CHECKS DOORS &amp; WINDOWS</span>" : ""}${r.check_lights ? "<span>CHECKS LIGHTS</span>" : ""}${r.check_locks ? "<span>CHECKS LOCKS</span>" : ""}${r.inputs ? `<span>TAKES ${esc(r.inputs.split("\n").map((l) => l.split(":")[0].trim()).filter(Boolean).join(", ")).toUpperCase()}</span>` : ""}${r.say ? `<span>SAYS “${esc(r.say).toUpperCase()}”</span>` : ""}</div>
           ${r.last_run ? `<div class="hint">LAST RUN ${hm(r.last_run)}</div>` : ""}</div>`).join("");
       this._$("body").innerHTML = `<div class="bh"><ha-icon icon="mdi:playlist-play"></ha-icon><div><div class="bt">VOICE ROUTINES</div>
           <div class="bs">Routines you start — “goodnight”, “good morning”, “leaving”. Say the name to any voice assistant, tap RUN, or call sentient.run_routine. They can check for anything left open or on first. Things that should happen by themselves at a set time are Automated routines.</div></div></div>
+        <div id="teach"></div>
         <div class="mllist">${rows || '<div class="e">NO ROUTINES YET</div>'}</div><div id="scedit"></div>
         <div class="bar"><span id="status"></span><button class="btn" data-act="scadd">+ NEW ROUTINE</button></div>`;
+      this._drawTeach();
     }
 
     _openShortcutForm(item) {
@@ -4556,6 +4593,11 @@
       }
       else if (act === "scadd") { this._scDraft = { name: "", aliases: "", say: "", check_open: false, check_lights: false, check_locks: false, inputs: "", actions: [] }; this._openShortcutForm({}); }
       else if (act === "scedit") { const r = (this._sc || []).find((x) => x.id === id); if (r) { this._scDraft = { ...r }; this._openShortcutForm(r); } }
+      else if (act === "tchstart") this._teach("start");
+      else if (act === "tchdone") this._teach("finish");
+      else if (act === "tchcancel") this._teach("cancel");
+      else if (act === "tchdrop") this._teach("leave_out", { entity: id });
+      else if (act === "tchsave") this._teach("save", { name: (this._$("tchname") || {}).value || "" });
       else if (act === "sccancel") { this._scEdit = null; this._form = null; this._drawShortcuts(); }
       else if (act === "scsave") {
         const item = {};
@@ -5173,7 +5215,8 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
 .list .r{padding:9px 10px}
 .r.mem b{cursor:text} .r.mem b:hover{color:#fff}
 .r.edit{border-color:rgba(0,255,247,.5);background:rgba(0,255,247,.08)}
-.r.edit input{flex:1;min-width:0;background:rgba(0,0,0,.25);border:1px solid rgba(0,255,247,.3);border-radius:8px;padding:6px 8px;outline:none}
+.tchname{display:block;width:100%;box-sizing:border-box;margin-top:10px;color:#e6f5fa;font:inherit}
+.tchname,.r.edit input{flex:1;min-width:0;background:rgba(0,0,0,.25);border:1px solid rgba(0,255,247,.3);border-radius:8px;padding:6px 8px;outline:none}
 .btn{flex:none;font-size:10px;font-weight:700;letter-spacing:.16em;padding:8px 16px;border-radius:10px;color:#041016;background:linear-gradient(90deg,#00c8ff,#00fff7);box-shadow:0 0 12px rgba(0,255,247,.35)}
 .r.pmem{flex-wrap:wrap} .r.pmem b{flex:1 1 220px} .pmc{display:flex;align-items:center;gap:6px;flex:none;margin-left:auto} button.x{background:none;border:none;padding:0;font-family:inherit}
 .pmc select,.pform select,.pform input:not([type=checkbox]){background:#0b1322;color:#e6f5fa;border:1px solid rgba(0,255,247,.25);border-radius:8px;padding:6px 8px;font:inherit;font-size:12px;min-height:32px}

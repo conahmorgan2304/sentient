@@ -1005,7 +1005,7 @@ class BackedUpAgent(conversation.ConversationEntity):
             return None  # typed, so nothing was misheard
         if not unclear(user_input.text or "", user_input.language):
             return None
-        if self._last_said(user_input) or self._house_question(user_input):
+        if self._last_said(user_input) or self._house_question(user_input) or self._naming(user_input):
             return None  # an answer to something just asked: that conversation knows what it's waiting for
         from . import phrases
 
@@ -1018,7 +1018,36 @@ class BackedUpAgent(conversation.ConversationEntity):
         return bool(not synthetic and self._options().get(CONF_MISHEAR_GUARD, DEFAULT)
                     and (user_input.satellite_id or user_input.device_id or from_assist)
                     and overheard(user_input.text or "", user_input.language)
-                    and not self._last_said(user_input) and not self._house_question(user_input))
+                    and not self._last_said(user_input) and not self._house_question(user_input)
+                    and not self._naming(user_input))
+
+    def _naming(self, user_input) -> bool:
+        """Whether this answers "What shall I call it?" for a routine learned by watching (see teach)."""
+        teacher = getattr(self._entry.runtime_data, "teacher", None)
+        return teacher is not None and teacher.waiting(
+            (user_input.device_id, user_input.satellite_id, user_input.context.user_id))
+
+    async def _teach(self, user_input, owner, *, blocked: bool, busy: bool):
+        """"Watch this", "that's it", a name and a yes: a routine learned by watching (see teach), or None."""
+        from .conversation_quality import TURN
+        from .voice_id import private_history
+
+        rt = self._entry.runtime_data
+        teacher = getattr(rt, "teacher", None)
+        languages = (user_input.language or "en", self._reply_language(user_input) or user_input.language or "en")
+        if (teacher is None or not teacher.enabled or blocked or private_history(rt, user_input.device_id)
+                or any(code.lower().replace("_", "-").split("-")[0] != "en" for code in languages)):
+            return None
+        user = await self.hass.auth.async_get_user(user_input.context.user_id) if user_input.context.user_id else None
+        may = user_input.context.user_id is None or bool(user and user.is_active and user.is_admin)
+        found = teacher.turn(user_input.text, owner, getattr(user_input.context, "id", None), may=may, busy=busy)
+        if found is None:
+            return None
+        if (meta := TURN.get(None)) is not None:
+            meta["instant"] = True
+        reply = self._instant_reply(user_input, found[0])
+        reply.continue_conversation = found[1]
+        return reply
 
     def _can_mute_power(self, result, meta):
         return (meta.get("quiet_power") and self._options().get(CONF_QUIET_POWER)
@@ -1335,6 +1364,12 @@ class BackedUpAgent(conversation.ConversationEntity):
             return self._plain_reply(user_input, identity_reply)
 
         synthetic = self._is_selftest(user_input)
+        if (taught := await self._teach(
+                user_input, owner, blocked=bool(explicit or synthetic or cautious or changed_speaker or foreign_session),
+                busy=bool(scoped_session is not None and not scoped_session.closed and not retired_session
+                          and (scoped_session.running or scoped_session.pending or scoped_session.clarification)))) is not None:
+            self._carry.pop(owner, None)
+            return taught
         speech = getattr(getattr(self._entry, "runtime_data", None), "speech", None)
         take = getattr(speech, "async_take_answer", None)
         pending_composition = (scoped_session is not None and not (foreign_session or retired_session)

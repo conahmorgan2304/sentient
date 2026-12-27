@@ -4228,6 +4228,7 @@ class SentientAPI(llm.API):
         from .security_voice import CameraActivityTool, SecurityEventTool, SecurityFeedbackTool
         from .music import backend
         from .offline_cases import FindFaultTool
+        from .teach import ShowMeTool
 
         rt0 = _runtime(self.hass)
         music_tools = []
@@ -4259,6 +4260,7 @@ class SentientAPI(llm.API):
                  *([CreateAutomationTool()] if rt0 is not None and rt0.options.get("automation_builder") else []),
                  *([LearnSkillTool()] if rt0 is not None and rt0.skill_maker is not None and (rt0.skill_maker.enabled or rt0.skill_maker.skills()) else []),
                  *([FindFaultTool()] if getattr(rt0, "offline_cases", None) is not None and rt0.offline_cases.enabled else []),
+                 *([ShowMeTool()] if getattr(rt0, "teacher", None) is not None and rt0.teacher.enabled else []),
                  *([IdeasTool()] if rt0 is not None and _has_ideas(rt0) else [])]
         if rt0 is not None and getattr(rt0, "security_events", None) is not None and rt0.security_events.tracking:
             tools.append(SecurityEventTool())
@@ -4295,6 +4297,10 @@ class SentientAPI(llm.API):
                     # 22 Dec, live: a skill had been learned and agreed to, but asking for it matched another topic, so
                     # the voice was neither told of it nor able to run it. Routines have any name: always offer them.
                     wanted = wanted | {"sentient_run_routine"}
+                if (teacher := getattr(rt, "teacher", None)) is not None and (
+                        teacher.lesson is not None or not (llm_context.language or "en").lower().startswith("en")):
+                    # a lesson is on, and its name can be any words; the words that start one are only known in English
+                    wanted = wanted | {"sentient_show_me"}
                 from .spot_questions import named as named_spot
 
                 if named_spot(current_request.get(), rt.spots):

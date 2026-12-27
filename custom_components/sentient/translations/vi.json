@@ -543,6 +543,7 @@
           "earned_freedom": "Tự giành quyền tự chủ",
           "offers_from_now_on": "Ngừng hỏi khi bạn luôn đồng ý",
           "learn_skills": "Học điều mới khi được yêu cầu",
+          "teach_by_showing": "Học thói quen bằng cách quan sát",
           "keep_corrections": "Giữ đúng những gì bạn đã sửa",
           "learn_levels": "Học cách bạn thích",
           "write_ups": "Ghi lại những gì nó không sửa được"
@@ -1054,6 +1055,7 @@
           "earned_freedom": "Chỉ một quyết định sai, như ai đó bật tắt đèn trở lại ngay, và loại việc đó lập tức lùi một bậc: từ tự làm, sang báo trước, sang hỏi. Một chuỗi tốt sẽ giành lại, không bao giờ vượt mức đặt ở trên. Giờ yên tĩnh cho đèn chuyển động của chính nó bắt đầu là gợi ý và cũng có thể giành được. Thay đổi tự động hóa của bạn luôn chờ bạn đồng ý. Khi tắt, các mức ở trên được áp dụng và những gì đã giành được vẫn lưu.",
           "offers_from_now_on": "Sau năm lần đồng ý liên tiếp với cùng một đề nghị, trong ba ngày trở lên, nó hỏi một lần xem từ nay có làm luôn không cần hỏi không. Sau đó nó nói đang làm gì rồi làm; đổi lại ngay thì nó sẽ hỏi lại. Chỉ đèn, công tắc, rèm, sưởi và trình phát, không bao giờ là khóa, báo động, cổng hay cửa gara. Tắt: mọi đề nghị đều hỏi, và lựa chọn của bạn được giữ lại.",
           "learn_skills": "Hãy yêu cầu điều nó chưa làm được và nó tìm ra cách, chỉ với thiết bị mà giọng nói được dùng. Nó thử mà không chạm vào gì, rồi cho xem trên trang Suy nghĩ nó sẽ làm gì; chỉ được giữ khi quản trị viên đồng ý. Kỹ năng sai hai lần sẽ được sửa và cho xem lại. Chỉ dùng AI khi học, tối đa sáu lần mỗi ngày. Tắt đi sẽ dừng kỹ năng mới và xóa những cái đang chờ; những gì đã học vẫn nằm trong quy trình của bạn.",
+          "teach_by_showing": "Nói “xem này”, tự tay làm một lần, rồi nói “xong rồi”. Sentient kể lại những gì đã thấy, hỏi tên và lưu thành thói quen giọng nói sau khi bạn đồng ý. Khóa, báo động, cổng và cửa ga-ra không bao giờ nằm trong đó. Tắt: không thể dạy theo cách này, những gì đã lưu vẫn còn. Bật sẵn.",
           "keep_corrections": "Khi bạn đã nói không dùng thiết bị nào (“hệ thống sưởi là nồi hơi, không phải máy sưởi”) mà AI vẫn dùng, thiết bị đó được trả lại ngay và thiết bị đúng được dùng. Thiết bị do chính bạn gọi tên không bao giờ bị trả lại. Tắt: AI vẫn nhận các chỉnh sửa nhưng không bị bắt buộc.",
           "learn_levels": "Học độ sáng và nhiệt độ mọi người tự chọn vào từng thời điểm trong ngày, và dựa vào đó khi bạn không nói mức. Không có gì tự thay đổi, và không học khi có khách. Tắt sẽ xóa những gì đã học.",
           "write_ups": "Khi bật suy nghĩ nền và nhật ký độ tin cậy, trợ lý giọng nói có thể hỏi lại một câu đơn giản. Tối đa một lần mỗi đêm, AI Task nhận bản tóm tắt lỗi và mã Sentient, không kèm bản chép lời hay tập lệnh của nhà. Xem đề xuất sửa lỗi trên trang Tâm trí. Tắt tùy chọn này sẽ xóa báo cáo."

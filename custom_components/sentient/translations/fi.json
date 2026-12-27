@@ -543,6 +543,7 @@
           "earned_freedom": "Ansaitsee vapautensa",
           "offers_from_now_on": "Lakkaa kysymästä, kun vastaat aina kyllä",
           "learn_skills": "Opettele uutta pyydettäessä",
+          "teach_by_showing": "Opi rutiini katsomalla",
           "keep_corrections": "Pidä kiinni korjauksistani",
           "learn_levels": "Opi, mistä pidän",
           "write_ups": "Kirjaa, mitä se ei osaa korjata"
@@ -1054,6 +1055,7 @@
           "earned_freedom": "Yksi huono päätös, kuten valon palauttaminen heti, ja sen tyyppinen tehtävä putoaa heti askeleen: pelkästä tekemisestä ensin kertomiseen ja siitä kysymiseen. Hyvä putki ansaitsee sen takaisin, ei koskaan yli edellä asetetun. Sen omien liikevalojen hiljaiset ajat alkavat ehdotuksina ja ovat myös ansaittavissa. Automaatioidesi muutokset odottavat aina kyllääsi. Pois päältä käytetään edellä olevia tasoja, ja ansaittu säilyy.",
           "offers_from_now_on": "Kun samaan ehdotukseen on vastattu viisi kertaa peräkkäin kyllä vähintään kolmena päivänä, se kysyy kerran, tekeekö se sen jatkossa kysymättä. Sitten se kertoo, mitä tekee, ja tekee sen; jos perut sen heti, se kysyy taas. Vain valot, kytkimet, kaihtimet, lämmitys ja soittimet, ei koskaan lukkoja, hälyttimiä, portteja tai autotallin ovia. Pois: jokainen ehdotus kysyy, ja valintasi säilyy.",
           "learn_skills": "Pyydä jotain, mitä se ei vielä osaa, niin se selvittää miten, vain laitteilla, joita ääni saa käyttää. Se kokeilee koskematta mihinkään ja näyttää Ajatukset-sivulla, mitä tapahtuisi; taito säilyy vasta ylläpitäjän hyväksynnällä. Kahdesti epäonnistunut taito korjataan ja näytetään uudelleen. Käyttää tekoälyä vain oppiessaan, enintään kuusi kertaa päivässä. Pois kytkeminen lopettaa uudet ja tyhjentää odottavat; opitut jäävät rutiineihisi.",
+          "teach_by_showing": "Sano ”katso tätä”, tee se kerran itse ja sano sitten ”valmis”. Sentient kertoo, mitä näki, kysyy nimeä ja tallentaa sen äänirutiiniksi, kun vastaat kyllä. Lukot, hälyttimet, portit ja autotallin ovet eivät koskaan kuulu siihen. Pois: näin ei voi opettaa mitään, tallennetut säilyvät. Oletuksena päällä.",
           "keep_corrections": "Kun olet kertonut, mitä laitetta ei saa käyttää (”lämmitys tarkoittaa kattilaa, ei lämmitintä”), ja tekoäly käyttää sitä silti, se palautetaan heti ja käytetään oikeaa. Itse nimeämääsi laitetta ei koskaan palauteta. Pois: tekoäly saa korjaukset yhä, mutta niitä ei valvota.",
           "learn_levels": "Oppii kirkkauden ja lämpötilan, jotka ihmiset itse valitsevat eri vuorokaudenaikoina, ja käyttää niitä, kun et sano tasoa. Mikään ei muutu itsestään, eikä vieraiden aikana opita mitään. Poistaminen käytöstä poistaa opitun.",
           "write_ups": "Kun taustapohdinta ja luotettavuusloki ovat käytössä, puheavustaja voi toistaa yksinkertaisen kysymyksen. AI Task saa enintään kerran yössä vikayhteenvedon ja Sentientin koodia ilman keskustelujen tekstejä tai kodin komentosarjoja. Katso korjausehdotukset Mieli-sivulta. Poistaminen käytöstä poistaa raportit."

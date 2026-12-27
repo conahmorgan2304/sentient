@@ -279,6 +279,7 @@ class SentientRuntime:
     writeups: Any = None  # faults written up with a suggested change (writeups.py)
     automation_care: Any = None  # undo, clash check and a look back for automation changes asked for (automation_care.py)
     offline_cases: Any = None  # why a device keeps going offline, looked into over days (offline_cases.py)
+    teacher: Any = None  # a routine learned by watching somebody do it (teach.py)
     ideas: Any = None  # what the thinker and self-repair would do, waiting for a yes (ideas.py)
     self_repair: Any = None  # faults with a safe remedy, checked afterwards (self_repair.py)
     story: Any = None  # what happened, moment by moment: "Why?" and the story of the day (story.py)
@@ -998,6 +999,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     skill_maker = entry.runtime_data.skill_maker = SkillMaker(hass, entry.entry_id, options, ideas, shortcuts, get_rt)
     await skill_maker.async_load()
     entry.async_on_unload(skill_maker.async_stop)
+    from .teach import Teacher
+
+    entry.runtime_data.teacher = Teacher(hass, options, shortcuts, get_rt)
+    entry.async_on_unload(entry.runtime_data.teacher.async_stop)
     from .tastes import Tastes
 
     tastes = entry.runtime_data.tastes = Tastes(hass, entry.entry_id, options, get_rt)
@@ -1354,7 +1359,7 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
     await entry.runtime_data.goal_plans.async_configure()
     entry.runtime_data.freedom.options = options
     entry.runtime_data.members.configure(options)
-    for name in ("self_repair", "thinker", "skill_maker", "tastes", "writeups", "offline_cases"):
+    for name in ("self_repair", "thinker", "skill_maker", "tastes", "writeups", "offline_cases", "teacher"):
         part = getattr(entry.runtime_data, name)
         part.options = options
         part.configure()  # switched off: what it had waiting goes
