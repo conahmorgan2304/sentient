@@ -772,7 +772,8 @@ def _room(name: str) -> str:
     return name if name.lower().startswith("the ") or "'" in name else f"the {name.lower()}"
 
 
-async def _temperature_at(hass, area, entity: str, q: Question, unit: str, now: datetime) -> str | None:
+def moment(q: Question, now: datetime) -> datetime | None:
+    """The time a temp_at question is about, or None when it could be morning or afternoon."""
     clock = _clock(q.other)
     if clock is None:
         return None
@@ -788,7 +789,12 @@ async def _temperature_at(hass, area, entity: str, q: Question, unit: str, now: 
     when = _at(day, time(hour, minute), here.tzinfo)
     if when > now:
         when = _at(day - timedelta(days=1), time(hour, minute), here.tzinfo)
-    return await _temperature_when(hass, area, entity, when, unit, now)
+    return when
+
+
+async def _temperature_at(hass, area, entity: str, q: Question, unit: str, now: datetime) -> str | None:
+    when = moment(q, now)
+    return await _temperature_when(hass, area, entity, when, unit, now) if when else None
 
 
 async def _temperature_when(hass, area, entity, when, unit, now) -> str | None:

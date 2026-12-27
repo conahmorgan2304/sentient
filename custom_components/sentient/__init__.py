@@ -224,6 +224,7 @@ class SentientRuntime:
     threads: Any = None  # things to ask about later
     popups: Any = None  # camera pop-ups on the wall tablets
     alert_screens: Any = None  # tablets a restart left on a door alert
+    show_answers: Any = None  # clips and charts on the nearest screen beside an answer
     selfaware: Any = None  # what it can do now, and how its behaviour is going down
     heat_prog: Any = None  # the heating schedule: programmes of on/off periods for chosen heaters
     inner: Any = None  # corrections it learns from, an unusual day, next-room guesses and its thoughts
@@ -404,7 +405,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
         version = (await async_get_integration(hass, DOMAIN)).version
         # each card's address only changes when that card's file does, so a browser's saved copy of
         # the page keeps working across updates that don't touch the cards
-        tags = await hass.async_add_executor_job(_card_tags)
+        tags = await hass.async_add_executor_job(_card_tags, (*CARDS, SHOW))
         base = FRONTEND_URL
         # 0.80.1–0.83.0 also copied the cards into config/www/sentient: that folder is the user's, so take
         # back only the copies Sentient put there (and the folder, if that leaves it empty)
@@ -413,6 +414,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
         # can tell that there has been an update and load itself again
         pages = hass.data[DOMAIN]["pages"] = await hass.async_add_executor_job(fingerprint)
         add_extra_js_url(hass, f"{base}/{FRESH}.js?v={pages}")
+        add_extra_js_url(hass, f"{base}/{SHOW}.js?v={tags.get(SHOW, version)}")
         for card in CARDS:
             add_extra_js_url(hass, f"{base}/{card}.js?v={tags.get(card, version)}")
 
@@ -456,6 +458,7 @@ def scheduled_by_alarm(alarms: list[dict[str, Any]], entity_id: str, state: str,
 
 CARDS = ("sentient-shows-card", "sentient-hub-card", "sentient-screen-card")
 FRESH = "sentient-fresh"
+SHOW = "sentient-show"  # what's being said, on the nearest screen (show_answers.py)
 LOCAL_CARDS_URL = "/local/sentient"  # where 0.80.1–0.83.0 put copies of the cards; resources there move back
 
 
@@ -877,6 +880,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     entry.runtime_data.alert_screens = alert_screens = AlertScreens(hass, entry.entry_id, options, get_rt)
     entry.async_on_unload(alert_screens.async_stop)
     await alert_screens.async_start()
+    from .show_answers import ShowAnswers
+
+    entry.runtime_data.show_answers = ShowAnswers(hass, options, get_rt)
     from .account_memory import AccountMemory
     from .ground_control import KEY as GROUND_CONTROL_KEY, GroundControl
     from .personal import PersonalAssistance
@@ -1315,6 +1321,7 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
     entry.runtime_data.visitors.configure(options)
     entry.runtime_data.popups.options = options
     await entry.runtime_data.alert_screens.async_configure(options)
+    entry.runtime_data.show_answers.configure(options)
     entry.runtime_data.spots.options = options
     entry.runtime_data.health.options = options
     entry.runtime_data.watchdog.options = options
@@ -1618,6 +1625,7 @@ def _register_services(hass: HomeAssistant) -> None:
 
     async def reserve_tablet_camera(call: ServiceCall) -> None:
         rt = _runtime(hass)
+        rt.show_answers.close(hold=call.data["seconds"])
         await rt.alert_screens.async_reserved(call.data["tablets"], call.data["seconds"])  # before the page changes
         await rt.popups.async_reserve(call.data["tablets"], call.data["seconds"])
 

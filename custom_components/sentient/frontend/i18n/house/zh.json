@@ -2206,5 +2206,6 @@
  "Some steps can’t be shown here.": "有些步骤无法在这里显示。",
  "Ask how often, how long or how warm, and the answer comes from the records. Figures are checked before they're spoken, automation changes can be put back, and Sentient can find out why a device keeps going offline.": "问几次、多久或多暖，答案都来自记录。数字在说出前会先核对，自动化的更改可以还原，Sentient 也能找出设备为什么一直离线。",
  "Sentient now puts an automation back when you ask, and no longer says it has when nothing was changed.": "Sentient 现在会按您的要求把自动化恢复原样，而且在没有任何更改时不再说已经恢复。",
- "The 3D house only says somebody rang when the bell itself was pressed, not for noise near the doorbell camera, and its buttons no longer run into each other.": "3D 房屋只有在门铃真的被按下时才会说有人按铃，不会因为门铃摄像头旁的声响，而且按钮不再互相重叠。"
+ "The 3D house only says somebody rang when the bell itself was pressed, not for noise near the doorbell camera, and its buttons no longer run into each other.": "3D 房屋只有在门铃真的被按下时才会说有人按铃，不会因为门铃摄像头旁的声响，而且按钮不再互相重叠。",
+ "Ask who came to the door, how long the heating was on or why the bedroom was cold, and the nearest tablet plays the clips or draws the chart while Sentient tells you.": "问问谁来过门口、暖气开了多久，或卧室为什么冷，最近的平板会在 Sentient 说明时播放片段或画出图表。"
 }
