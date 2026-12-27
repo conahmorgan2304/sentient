@@ -1,9 +1,11 @@
 """Automation changes made by voice: tried against the past, checked for clashes, undone exactly, and looked at a week later."""
 from datetime import timedelta
+import json
 from pathlib import Path
 
 import pytest
 from homeassistant.core import Context
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.setup import async_setup_component
 from homeassistant.util.yaml import dump, load_yaml
 from pytest_homeassistant_custom_component.common import async_mock_service
@@ -84,6 +86,34 @@ async def test_every_edit_can_be_put_back_exactly(house):
     assert "Porch off" in asked["read_back"]
     assert (await say(IdeasTool(), yes=True, action="undo", confirm=True))["changed"]
     assert await saved() == [ON, OFF]
+
+
+async def test_an_edit_sent_as_json_text_works_the_same(house):
+    """Home Assistant gives Google's AI no way to send free-form fields except as {"json": "..."}."""
+    _, say, saved = house
+    wrapped = {"automation": "Porch off", "changes": {"json": json.dumps(EDIT["changes"])}}
+    asked = await say(EditAutomationTool(), **wrapped)
+    assert "Porch on" in asked["clash"] and asked["changes"] == EDIT["changes"]
+    assert (await say(EditAutomationTool(), yes=True, **wrapped, confirm=True))["saved"]
+    assert (await saved())[1]["triggers"] == EDIT["changes"]["triggers"]
+
+
+@pytest.mark.parametrize("text", ["not json", "[1]", '"on"'])
+async def test_json_text_that_isnt_fields_changes_nothing(house, text):
+    _, say, saved = house
+    with pytest.raises(HomeAssistantError):
+        await say(EditAutomationTool(), automation="Porch off", changes={"json": text})
+    assert await saved() == [ON, OFF]
+
+
+async def test_every_read_back_asks_so_a_speaker_keeps_listening(house):
+    _, say, _ = house
+    new = {k: v for k, v in light("Hall on", "19:00:00", "on", HALL).items() if k != "id"}
+    made = await say(CreateAutomationTool(), **new)
+    edited = await say(EditAutomationTool(), **EDIT)
+    await say(EditAutomationTool(), yes=True, **EDIT, confirm=True)
+    undone = await say(IdeasTool(), action="undo")
+    assert all("?" in asked["next"] for asked in (made, edited, undone))
 
 
 async def test_a_new_automation_can_be_taken_away_again(hass, house):

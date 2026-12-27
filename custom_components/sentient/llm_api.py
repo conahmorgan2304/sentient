@@ -175,6 +175,17 @@ def _result(data: Any) -> Any:
     return tool_result(data=data, error=bool(data.get("error")))
 
 
+def _plain_fields(value: Any) -> Any:
+    """Free-form fields as fields. Home Assistant gives Google's AI no way to send them but as {"json": "<text>"}."""
+    if isinstance(value, dict) and value.keys() == {"json"} and isinstance(value["json"], str):
+        try:
+            fields = json.loads(value["json"])
+        except ValueError:
+            return value
+        return fields if isinstance(fields, dict) else value
+    return value
+
+
 class _Tool(llm.Tool):
     """Every Sentient tool says which integration provides it."""
 
@@ -204,7 +215,7 @@ class _Tool(llm.Tool):
                     return _result({"error": "The self-test is read-only."})
                 if self.acts and (clarifying := current_session.get()) is not None and clarifying.clarification:
                     return _result({'error': 'Wait for the user to choose a device or value. A choice is not action approval.'})
-                tool_input.tool_args = self.parameters(dict(tool_input.tool_args or {}))
+                tool_input.tool_args = self.parameters({k: _plain_fields(v) for k, v in (tool_input.tool_args or {}).items()})
             except vol.Invalid as err:
                 return _result({"error": f"wrong arguments: {err}"})
             if self.acts and outside.blocked(hass):
@@ -1863,7 +1874,7 @@ class CreateAutomationTool(_Tool):
             _propose_automation(rt, llm_context, config)
             from .rehearse import async_rehearse
 
-            read_back = {"read_back": describe_automation(config), "next": "Read this back and save it only after a yes in their next turn."}
+            read_back = {"read_back": describe_automation(config), "next": "Read this back and end by asking 'Shall I save it?'. Save it only after a yes in their next turn."}
             if rt.automation_care is not None and rt.automation_care.enabled:
                 return {**read_back, **await rt.automation_care.async_preview(config)}
             tried = await async_rehearse(hass, getattr(rt.brain, "ledger", None), config)
@@ -1927,7 +1938,7 @@ class IdeasTool(_Tool):
             _propose_automation(rt, llm_context, asked)
             return {"read_back": ("Put back: " if a["action"] == "undo" else "") + item["change"],
                     **({"because": item["because"]} if a["action"] == "yes" else {}),
-                    "next": "Read this back and do it only after a yes in their next turn."}
+                    "next": "Read this back and end by asking 'Shall I?'. Do it only after a yes in their next turn."}
         if why := _confirmed_automation(rt, llm_context, asked):
             return {"error": why}
         rt.automation_pending.pop(_owner(llm_context), None)
@@ -2786,7 +2797,7 @@ async def _routine_as_automation(hass: HomeAssistant, rt: Any, words: str, llm_c
         return {"error": "Not saved: " + " ".join(checked["problems"])}
     if not confirm:
         _propose_automation(rt, llm_context, config)
-        return {"read_back": describe_automation(config), "next": "Read this back; save only after a yes in their next turn (confirm true)."}
+        return {"read_back": describe_automation(config), "next": "Read this back and end by asking 'Shall I save it?'. Save only after a yes in their next turn (confirm true)."}
     if why := _confirmed_automation(rt, llm_context, config):
         return {"error": why}
     rt.automation_pending.pop(_owner(llm_context), None)

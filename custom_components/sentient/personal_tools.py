@@ -183,7 +183,7 @@ class EditAutomationTool(_Tool):
             _propose_automation(rt, llm_context, request)
             care = getattr(rt, "automation_care", None)
             return {"automation": state.name, "changes": args["changes"],
-                    "read_back": describe_automation(config), "next": "Ask for a clear yes in the next turn.",
+                    "read_back": describe_automation(config), "next": "Read this back and end by asking 'Shall I save it?'. Save it only after a yes in their next turn.",
                     **(await care.async_preview(config, item_id) if care is not None else {})}
         if why := _confirmed_automation(rt, llm_context, request):
             return {"error": why}
