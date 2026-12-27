@@ -2206,5 +2206,7 @@
  "Ask how often, how long or how warm, and the answer comes from the records. Figures are checked before they're spoken, automation changes can be put back, and Sentient can find out why a device keeps going offline.": "问几次、多久或多暖，答案都来自记录。数字在说出前会先核对，自动化的更改可以还原，Sentient 也能找出设备为什么一直离线。",
  "Sentient now puts an automation back when you ask, and no longer says it has when nothing was changed.": "Sentient 现在会按您的要求把自动化恢复原样，而且在没有任何更改时不再说已经恢复。",
  "The 3D house only says somebody rang when the bell itself was pressed, not for noise near the doorbell camera, and its buttons no longer run into each other.": "3D 房屋只有在门铃真的被按下时才会说有人按铃，不会因为门铃摄像头旁的声响，而且按钮不再互相重叠。",
- "The 3D house tells the story of your day: what happened while you were out, with the camera clips. \"Why?\" on an alert shows what Sentient saw and why it spoke or kept quiet, and its cameras now know which gate or door they cover.": "3D 房屋讲述您这一天的故事：您外出期间发生的事，配有摄像头片段。提醒上的“为什么？”显示 Sentient 看到了什么以及为何说话或保持安静，摄像头现在也知道自己看到的是哪扇院门或门。"
+ "The 3D house tells the story of your day: what happened while you were out, with the camera clips. \"Why?\" on an alert shows what Sentient saw and why it spoke or kept quiet, and its cameras now know which gate or door they cover.": "3D 房屋讲述您这一天的故事：您外出期间发生的事，配有摄像头片段。提醒上的“为什么？”显示 Sentient 看到了什么以及为何说话或保持安静，摄像头现在也知道自己看到的是哪扇院门或门。",
+ "Camera alerts stay active when the alarm is set or cannot be checked. Sentient also checks device counts separately and reports lights it cannot read.": "警报已布防或无法确认警报状态时，摄像头警示仍然有效。Sentient 还会分别核对各设备的次数，并报告无法读取状态的灯具。",
+ "Ask who came to the door, how long the heating was on or why the bedroom was cold, and the nearest tablet plays the clips or draws the chart while Sentient tells you.": "问问谁来过门口、暖气开了多久，或卧室为什么冷，最近的平板会在 Sentient 说明时播放片段或画出图表。"
 }

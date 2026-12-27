@@ -22,7 +22,7 @@ CONF_SECURITY_REASONING = "security_reasoning"
 EXIT_WINDOW = 180  # seconds: an entry opened this soon before the sighting suggests someone going out
 REPEAT_WINDOW = 1800
 REPEAT_QUIET_AFTER = 2  # alerts already said for this camera in the window before the rest are kept quiet
-ARMED = {"armed_away", "armed_night", "armed_vacation", "armed_custom_bypass", "triggered", "pending", "arming"}
+ARMED = {"armed_home", "disarming", "armed_away", "armed_night", "armed_vacation", "armed_custom_bypass", "triggered", "pending", "arming"}
 
 
 def weigh(*, reason: str, alarm_state: str | None, entries_opened: list[tuple[str, float]], indoor_activity: bool,

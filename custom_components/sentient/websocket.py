@@ -40,6 +40,7 @@ from .frigate_labels import CONF_FRIGATE_LABELS
 from .topics import CONF_ROOM_HANDOFF
 from .alert_screens import CONF_CLEAR_ALERTS
 from .popups import CONF_POPUPS, CONF_POPUP_SECONDS
+from .show_answers import CONF_SHOW_ANSWERS
 from .sessions import CONF_SESSIONS, CONF_SESSION_SECONDS, CONF_GUARDED, CONF_UNDO, CONF_EVIDENCE, CONF_INCIDENTS
 from .security_events import (CONF_EVENT_EVIDENCE, CONF_EVENT_CONTEXT, CONF_EVENT_FEEDBACK, CONF_EVENT_ZONES,
                               CONF_HIDDEN_ZONES, FEEDBACK)
@@ -450,7 +451,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
         "home_speech", "speech_hears", "speech_hears_backup", "speech_speaks", "speech_speaks_backup", "speech_speaks_backup_voice",
     ]),
     ("screen", "Tablet screen", "mdi:tablet-dashboard", "What the Sentient screen card shows: alerts with the camera, notices, a morning card and the house at a glance. Actions can wake a tablet and switch it to that page.", [
-        CONF_SCREEN, CONF_POPUPS, CONF_POPUP_SECONDS, CONF_CLEAR_ALERTS, CONF_SCREEN_ACTIONS, CONF_SCREEN_CLEAR_ACTIONS,
+        CONF_SCREEN, CONF_SHOW_ANSWERS, CONF_POPUPS, CONF_POPUP_SECONDS, CONF_CLEAR_ALERTS, CONF_SCREEN_ACTIONS, CONF_SCREEN_CLEAR_ACTIONS,
     ]),
     ("animals", "Animals", "mdi:rabbit", "Animals that live outside: a word when their hutch, kennel or coop gets too cold or too hot, frost warnings the evening before, a look at the hutch at dusk, and a watch for cats by it at night.", [
         CONF_ANIMAL_SENSORS, CONF_ANIMAL_LOW, CONF_ANIMAL_HIGH, CONF_TEMPERATURE_UNIT, CONF_HUTCH_CHECK, CONF_HUTCH_SPOT, CONF_CAT_WATCH, CONF_CAT_SENSORS, CONF_CAT_LOUD,
@@ -1681,6 +1682,30 @@ def ws_pages(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
         connection.send_result(msg["id"], {"on": bool(_current(entry).get(CONF_FRESH_PAGES, True)), "pages": pages})
 
 
+_SCREEN_NAMES = vol.All([vol.All(str, vol.Length(max=100))], vol.Length(max=5))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sentient/show/subscribe", vol.Required("names"): _SCREEN_NAMES,
+                                  vol.Required("ids"): _SCREEN_NAMES, vol.Required("wall"): bool, vol.Required("visible"): bool})
+@callback
+def ws_show_subscribe(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """A page that can show what Sentient is saying (sentient-show.js), and which device it's open on."""
+    from .show_answers import connect
+
+    connect(hass, connection, msg)
+    connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sentient/show/seen", vol.Required("visible"): bool,
+                                  vol.Required("touch"): bool})
+@callback
+def ws_show_seen(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    from .show_answers import seen
+
+    seen(hass, connection, msg["visible"], msg["touch"])
+    connection.send_result(msg["id"])
+
+
 @websocket_api.websocket_command({vol.Required("type"): "sentient/whats_new"})
 @page_access
 @callback
@@ -1757,6 +1782,8 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_usage)
     websocket_api.async_register_command(hass, ws_export_readable)
     websocket_api.async_register_command(hass, ws_pages)
+    websocket_api.async_register_command(hass, ws_show_subscribe)
+    websocket_api.async_register_command(hass, ws_show_seen)
     websocket_api.async_register_command(hass, ws_whats_new)
     websocket_api.async_register_command(hass, ws_whats_new_seen)
     websocket_api.async_register_command(hass, ws_privacy)

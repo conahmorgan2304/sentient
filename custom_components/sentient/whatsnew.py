@@ -18,6 +18,12 @@ NOTES: dict[str, list[str]] = {
     "2.6.0": [
         "The 3D house tells the story of your day: what happened while you were out, with the camera clips. \"Why?\" on an alert shows what Sentient saw and why it spoke or kept quiet, and its cameras now know which gate or door they cover.",
     ],
+    "2.5.0": [
+        "Ask who came to the door, how long the heating was on or why the bedroom was cold, and the nearest tablet plays the clips or draws the chart while Sentient tells you.",
+    ],
+    "2.4.3": [
+        "Camera alerts stay active when the alarm is set or cannot be checked. Sentient also checks device counts separately and reports lights it cannot read.",
+    ],
     "2.4.2": [
         "Sentient now puts an automation back when you ask, and no longer says it has when nothing was changed.",
     ],
