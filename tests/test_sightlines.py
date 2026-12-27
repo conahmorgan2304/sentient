@@ -1,0 +1,86 @@
+"""What each camera covers, from the layout: the ways into its view, and who could have walked from one to the next."""
+
+import pytest
+
+from custom_components.sentient.const import CONF_DASHBOARD_HOUSE, CONF_DASHBOARD_HOUSE_PLAN, HOUSE_PARTS
+from custom_components.sentient.dashboard import clean_plan
+from custom_components.sentient.sightlines import Sightlines, sightlines
+
+
+def layout(**more):
+    """A house 6 m deep: a front yard open to the street, a long back garden with a gate at its far end and a shed."""
+    plan = {
+        "floors": [{"id": "g", "name": "Ground"}],
+        "rooms": [
+            {"id": "hall", "name": "Hall", "f": 0, "r": [0, 0, 6, 3], "kind": "plain"},
+            {"id": "cook", "name": "Kitchen", "f": 0, "r": [0, 3, 6, 6], "kind": "kitchen"},
+            {"id": "front", "name": "Front yard", "f": 0, "r": [0, -4, 6, 0], "kind": "garden", "out": 1},
+            {"id": "back", "name": "Garden", "f": 0, "r": [0, 6, 6, 26], "kind": "garden", "out": 1},
+        ],
+        "openings": [
+            {"id": "o1", "name": "Front door", "room": "hall", "side": "N", "at": .5, "w": 1, "door": 1, "sensor": "binary_sensor.front"},
+            {"id": "o2", "name": "Back door", "room": "cook", "side": "S", "at": .5, "w": 1, "door": 1, "sensor": "binary_sensor.back"},
+            {"id": "o3", "name": "Gate", "room": "back", "side": "S", "at": .5, "w": 1, "door": 1, "sensor": "binary_sensor.gate"},
+            {"id": "o4", "name": "Kitchen door", "room": "cook", "side": "N", "at": .5, "w": 1, "door": 1, "inner": 1, "sensor": "binary_sensor.inner"},
+        ],
+        "stairs": [], "items": [{"id": "s", "name": "Shed", "kind": "shed", "f": 0, "r": [0, 20, 2, 22]}],
+        "places": {
+            "camera.front": {"room": "front", "p": [.5, .98], "aim": 0, "h": 2, "wide": 100, "far": 3.5},
+            "camera.patio": {"room": "back", "p": [.5, .01], "aim": 180, "h": 2, "wide": 80, "far": 6},
+            "camera.gate": {"room": "back", "p": [.5, .5], "aim": 180, "h": 2, "wide": 60, "far": 11},
+        },
+    }
+    plan.update(more)
+    return clean_plan(plan)
+
+
+def test_each_camera_knows_its_yard_doors_and_things() -> None:
+    lines = Sightlines(layout())
+    front, patio, gate = (lines.views[f"camera.{name}"] for name in ("front", "patio", "gate"))
+    assert (front.yards, front.ways) == (["Front yard"], ["Front door"]), "a doorbell beside its door"
+    assert (patio.yards, patio.ways, patio.things) == (["Garden"], ["Back door"], [])
+    assert (gate.ways, gate.sensors, gate.things) == (["Gate"], ["binary_sensor.gate"], ["Shed"])
+    assert lines.covers("camera.gate") == "Garden, Gate and Shed"
+    assert lines.covers("camera.unplaced") == ""
+    assert [way.name for way in lines.ways] == ["Front door", "Back door", "Gate"], "a door between two rooms leads nowhere outside"
+
+
+def test_a_door_explains_only_somebody_it_could_have_let_in() -> None:
+    lines = Sightlines(layout())
+    assert lines.explains("binary_sensor.back", "camera.patio")
+    assert lines.explains("binary_sensor.gate", "camera.patio")
+    assert not lines.explains("binary_sensor.front", "camera.patio"), "the gate was shut, so nobody went round"
+    assert lines.explains("binary_sensor.front", "camera.patio", {"binary_sensor.gate"}), "out at the front and round by the gate"
+    assert lines.explains("binary_sensor.front", "camera.front")
+    assert lines.explains("binary_sensor.front", "camera.unplaced") and lines.explains("binary_sensor.unknown", "camera.patio")
+
+
+def test_a_gate_without_a_sensor_or_a_yard_without_a_gate_may_be_open() -> None:
+    openings = layout()["openings"]
+    bare = [{key: value for key, value in row.items() if key != "sensor"} if row["name"] == "Gate" else row for row in openings]
+    assert Sightlines(layout(openings=bare)).explains("binary_sensor.front", "camera.patio")
+    assert Sightlines(layout(openings=[row for row in openings if row["name"] != "Gate"])).explains("binary_sensor.front", "camera.patio")
+
+
+def test_nobody_is_followed_through_a_house_or_faster_than_they_can_run() -> None:
+    lines = Sightlines(layout())
+    assert lines.could_walk("camera.patio", "camera.gate", 5)
+    assert not lines.could_walk("camera.front", "camera.patio", 60), "the house and a shut gate are in between"
+    assert lines.could_walk("camera.front", "camera.patio", 60, {"binary_sensor.gate"})
+    assert lines.could_walk("camera.front", "camera.unplaced", 0)
+    longer = layout()
+    longer["rooms"][3]["r"] = [0, 6, 6, 90]
+    longer["places"]["camera.gate"]["p"] = [.5, .95]
+    assert not Sightlines(longer).could_walk("camera.patio", "camera.gate", 4)
+    assert Sightlines(longer).could_walk("camera.patio", "camera.gate", 60)
+
+
+@pytest.mark.parametrize("change", [
+    {CONF_DASHBOARD_HOUSE: False}, {HOUSE_PARTS["paths"]: False}, {CONF_DASHBOARD_HOUSE_PLAN: None},
+    {CONF_DASHBOARD_HOUSE_PLAN: layout(places={})}, {CONF_DASHBOARD_HOUSE_PLAN: {"rooms": "broken"}},
+])
+def test_it_is_used_only_when_switched_on_with_a_camera_placed(change) -> None:
+    options = {CONF_DASHBOARD_HOUSE: True, CONF_DASHBOARD_HOUSE_PLAN: layout()}
+    assert sightlines(options) is not None
+    assert sightlines(options) is sightlines(dict(options)), "worked out once"
+    assert sightlines({**options, **change}) is None

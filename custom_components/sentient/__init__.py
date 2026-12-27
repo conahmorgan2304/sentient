@@ -281,6 +281,7 @@ class SentientRuntime:
     offline_cases: Any = None  # why a device keeps going offline, looked into over days (offline_cases.py)
     ideas: Any = None  # what the thinker and self-repair would do, waiting for a yes (ideas.py)
     self_repair: Any = None  # faults with a safe remedy, checked afterwards (self_repair.py)
+    story: Any = None  # what happened, moment by moment: "Why?" and the story of the day (story.py)
     thinker: Any = None  # what it does with a quiet house (thinker.py)
 
 
@@ -1010,7 +1011,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     from .writeups import WriteUps
 
     from .offline_cases import OfflineCases
+    from .story import Story
 
+    entry.runtime_data.story = Story(hass, options, get_rt)
     offline_cases = entry.runtime_data.offline_cases = OfflineCases(hass, entry.entry_id, options, ideas, get_rt)
     await offline_cases.async_start()
     entry.async_on_unload(offline_cases.async_stop)
@@ -1334,7 +1337,7 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
     entry.runtime_data.camsec.options = options
     entry.runtime_data.party.options = options
     entry.runtime_data.reliability.update_options(options)
-    for name in ("sessions", "control", "evidence", "followyou", "loops", "conversations", "curiosity", "reflection", "drive", "foresight", "sleep", "ai", "appliances", "animals", "watchdog", "screen", "away", "selftest", "rain", "air", "mornings", "pets", "autobackup", "bins", "faces", "clips", "clipwatch", "selfaware", "inner", "goals", "books", "games", "recipes", "holiday", "trust", "parcels", "cheap_power", "whats_new", "usage", "window_heat", "tonight", "tidy", "meters", "house_model", "goal_plans", "life"):
+    for name in ("sessions", "control", "evidence", "followyou", "loops", "conversations", "curiosity", "reflection", "drive", "foresight", "sleep", "ai", "appliances", "animals", "watchdog", "screen", "away", "selftest", "rain", "air", "mornings", "pets", "autobackup", "bins", "faces", "clips", "clipwatch", "selfaware", "inner", "goals", "books", "games", "recipes", "holiday", "trust", "parcels", "cheap_power", "whats_new", "usage", "window_heat", "tonight", "tidy", "meters", "house_model", "goal_plans", "life", "story"):
         getattr(entry.runtime_data, name).options = options
     if not options.get("house_scenarios") or not entry.runtime_data.house_model.enabled:
         entry.runtime_data.house_model.clear_predictions()

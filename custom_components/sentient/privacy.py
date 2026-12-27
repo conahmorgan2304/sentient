@@ -218,6 +218,8 @@ def forget_recent(rt: Any, hours: float = 48, *, _registered: bool = False,
         gone["clip_descriptions"] = len(cw.items) - len(keep_c)
         cw.items = keep_c
         cw._save()
+    if (story := getattr(rt, "story", None)) is not None:
+        story.forget()
     if (camsec := getattr(rt, "camsec", None)) is not None:
         gone["camera_journeys"] = len(camsec.journeys)
         camsec.clear()

@@ -44,6 +44,7 @@ from .const import (
     CONF_NIGHT_WATCH_ANNOUNCE,
     CONF_NIGHT_WATCH_SPEAKERS,
 )
+from .sightlines import sightlines
 
 _LOGGER = logging.getLogger(__name__)
 LATER_EMPTY = "No person was visible in the later snapshot; the earlier sensor detection is unverified."
@@ -245,11 +246,16 @@ class CameraSecurity:
             self._loiter_timers[sensor] = async_call_later(self.hass, LOITER.total_seconds(), _still)
         # over the fence
         if sensor in inside:
-            entries = [self.hass.states.get(e) for e in self.options.get(CONF_CAMSEC_ENTRIES) or []]
-            no_entry = bool(entries) and all(st is not None and st.state == "off"
-                and when - st.last_changed > ENTRY_WINDOW for st in entries)
-            if was_empty and no_entry:
+            entries = {e: self.hass.states.get(e) for e in self.options.get(CONF_CAMSEC_ENTRIES) or []}
+            used = {e for e, st in entries.items() if st is None or st.state != "off" or when - st.last_changed <= ENTRY_WINDOW}
+            lines, camera = sightlines(self.options), camera_for(self.hass, sensor)
+            # a door that can't lead there explains nothing (the front door, for somebody in a back garden with its gate shut)
+            elsewhere = {e for e in used if entries[e] is not None and entries[e].state in ("on", "off") and lines is not None
+                         and camera is not None and not lines.explains(e, camera, self._opened(when) - {e})}
+            if was_empty and entries and used == elsewhere:
                 message = f"A person was reported in the {place(self.hass, sensor).lower()}, with no recent entry opening recorded"
+                if used:
+                    message = f"A person was reported in the {place(self.hass, sensor).lower()}, and no door or gate that leads there had opened"
                 self._alert(sensor, message, "fence")
                 return
         # inside the boundary while everyone is out, at any hour
@@ -270,10 +276,33 @@ class CameraSecurity:
         journey, self._journey = self._journey, []
         if not self._valid(self._stamp()):
             return
-        stops: list[str] = []  # each place once, in the order first reached
-        for _, s in journey:
-            if s not in stops:
-                stops.append(s)
+        for leg in self._legs(journey):
+            self._route(leg)
+
+    def _legs(self, journey: list[tuple[datetime, str]]) -> list[list[tuple[datetime, str]]]:
+        """One list for each person it could be: the layout says whether somebody could have walked from one camera to the
+        next in that time. Without it, everything seen close together is one trip, as before."""
+        lines = sightlines(self.options)
+        if lines is None:
+            return [journey]
+        legs: list[list[tuple[datetime, str]]] = []
+        for when, sensor in journey:
+            camera, opened = camera_for(self.hass, sensor), self._opened(when)
+            for leg in sorted(legs, key=lambda leg: leg[-1][0], reverse=True):
+                before = camera_for(self.hass, leg[-1][1])
+                if not camera or not before or lines.could_walk(before, camera, (when - leg[-1][0]).total_seconds(), opened):
+                    leg.append((when, sensor))
+                    break
+            else:
+                legs.append([(when, sensor)])
+        return legs
+
+    @callback
+    def _route(self, journey: list[tuple[datetime, str]]) -> None:
+        first: dict[str, datetime] = {}  # each place once, in the order first reached
+        for when, s in journey:
+            first.setdefault(s, when)
+        stops = list(first)
         if len(stops) < 2:
             return
         inside = set(self.options.get(CONF_CAMSEC_INSIDE) or [])
@@ -290,7 +319,8 @@ class CameraSecurity:
             return  # the same trip again: once is enough
         self._last_route = (route, now)
         self.journeys = [{"time": journey[0][0].isoformat(), "route": route}, *self.journeys][:30]
-        rt.timeline.add("noticed", f"Possible route: {route}", "Detections close in time, not proof of one person", evidence="inferred")
+        rt.timeline.add("noticed", f"Possible route: {route}", "Detections close in time, not proof of one person", evidence="inferred",
+                        stops=[{"camera": camera, "time": when.isoformat()} for s, when in first.items() if (camera := camera_for(self.hass, s))])
 
     # ----- alerting ------------------------------------------------------------------------
     @callback
@@ -434,11 +464,13 @@ class CameraSecurity:
             return None
         alarms = [st.state for st in self.hass.states.async_all("alarm_control_panel")]
         alarm = next((state for state in alarms if state in ARMED), next(iter(alarms), None))
-        entries = []
+        entries, elsewhere = [], []
+        lines, opened = sightlines(self.options), self._opened(when)
         for entity_id in self.options.get(CONF_CAMSEC_ENTRIES) or []:
             st = self.hass.states.get(entity_id)
             if st is not None and st.state not in ("unknown", "unavailable"):
-                entries.append((st.name, (when - st.last_changed).total_seconds()))
+                fits = lines is None or camera is None or lines.explains(entity_id, camera, opened - {entity_id})
+                (entries if fits else elsewhere).append((st.name, (when - st.last_changed).total_seconds()))
         night_watch = getattr(rt, "night_watch", None)
         indoor = bool(night_watch is not None and night_watch.someone_inside(when) is not None)
         away = getattr(rt, "away", None)
@@ -453,7 +485,22 @@ class CameraSecurity:
             if event.get("camera") == name and isinstance(start, (int, float)) and abs(when.timestamp() - start) <= 120:
                 labels.append(str(event.get("label")))
         return weigh(reason=reason, alarm_state=alarm, entries_opened=entries, indoor_activity=indoor,
-                     everyone_away=everyone_away, repeats=len(recent), frigate_labels=labels)
+                     everyone_away=everyone_away, repeats=len(recent), frigate_labels=labels, elsewhere=elsewhere)
+
+    def _opened(self, when: datetime) -> set[str]:
+        """The doors and gates that were open about then: a shut one can't be walked through."""
+        found = set()
+        lines = sightlines(self.options)
+        for way in lines.ways if lines else ():
+            st = self.hass.states.get(way.sensor) if way.sensor else None
+            if st is not None and (st.state not in ("off", "closed") or when - st.last_changed <= ENTRY_WINDOW):
+                found.add(way.sensor)  # one that can't be read may be open too
+        return found
+
+    def _covers(self, camera: str) -> str:
+        lines = sightlines(self.options)
+        what = lines.covers(camera) if lines else ""
+        return f" The household's plan says this camera covers: {what}. Use those names for places you can see." if what else ""
 
     async def _enrich_alert(self, rt, item, sensor, camera, text, reason, incident_id, stamp, when,
                             looked: tuple[bool | None, str | None, dict] | None = None):
@@ -526,7 +573,7 @@ class CameraSecurity:
                              "A home security sensor reported a person earlier. This is a later snapshot, which cannot disprove that detection. ") + "If any people are visible, "
                             "describe their number if clear, their location, and any clear clothing, carried objects "
                             "or activity, in up to two short sentences. Never infer identity or intent. "
-                            "Mention poor visibility if it limits your description.",
+                            "Mention poor visibility if it limits your description." + self._covers(camera),
             "structure": {
                 "person": {"description": "Is a person actually visible?", "required": True,
                            "selector": {"boolean": {}}},

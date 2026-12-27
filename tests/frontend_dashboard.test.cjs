@@ -423,6 +423,37 @@ test("Italian Mind empty states and Recent Visits captions render on the dashboa
   }
 });
 
+test("a link to one page of the dashboard still opens it after Home Assistant moves on to the first view", async () => {
+  const server = await dashboardServer();
+  let browser;
+  try {
+    browser = await launchDashboardBrowser();
+    const page = await browser.newPage({viewport:{width:1280,height:820}});
+    const url = `http://127.0.0.1:${server.address().port}`;
+    const move = (to) => page.evaluate((to) => { history.replaceState(null, "", to); window.dispatchEvent(new CustomEvent("location-changed")); }, to);
+    const showing = () => page.evaluate(() => [location.pathname, location.hash, card._page]);
+    await page.goto(`${url}/sentient-dashboard#cameras`);
+    await page.waitForFunction(() => customElements.get("sentient-dashboard-card"));
+    await move("/sentient-dashboard/home");   // what Home Assistant does with a dashboard's bare address
+    await page.evaluate((home) => connectHome(home), flat);
+    await page.waitForFunction(() => card._profile);
+    assert.deepEqual(await showing(), ["/sentient-dashboard/home", "#cameras", "cameras"]);
+    await page.evaluate(() => { location.hash = ""; });
+    await page.waitForFunction(() => card._page === "home");
+    await move("/sentient-dashboard/home");
+    assert.deepEqual(await showing(), ["/sentient-dashboard/home", "", "home"], "a link is followed once");
+    await move("/sentient-dashboard#climate");   // from an automation, with the dashboard already open
+    await move("/sentient-dashboard/home");
+    assert.deepEqual(await showing(), ["/sentient-dashboard/home", "#climate", "climate"]);
+    await move("/sentient-dashboard#mind");
+    await move("/lovelace/home");
+    assert.equal((await showing())[1], "", "another dashboard has nothing to do with it");
+  } finally {
+    await browser?.close();
+    server.close();
+  }
+});
+
 test("dashboard clears retired timers and ignores a subscription resolving after reconnect", async () => {
   const server = await dashboardServer();
   let browser;
