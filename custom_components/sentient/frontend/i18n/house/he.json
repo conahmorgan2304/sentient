@@ -2204,6 +2204,7 @@
  "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "הקומקום, החימום ומזג האוויר של מחר כבר לא צריכים AI, ויש פחות אזהרות גשם, תמונות של מפתן הדלת ושורות חוזרות על הפעמון.",
  "Some steps can’t be shown here.": "חלק מהשלבים אי אפשר להציג כאן.",
  "Ask how often, how long or how warm, and the answer comes from the records. Figures are checked before they're spoken, automation changes can be put back, and Sentient can find out why a device keeps going offline.": "אפשר לשאול כמה פעמים, כמה זמן או כמה חם, והתשובה מגיעה מההיסטוריה. מספרים נבדקים לפני שהם נאמרים, אפשר לבטל שינויים באוטומציות, ו-Sentient יכול לברר למה מכשיר מתנתק שוב ושוב.",
+ "Sentient now puts an automation back when you ask, and no longer says it has when nothing was changed.": "Sentient מחזיר עכשיו אוטומציה לקדמותה כשמבקשים, וכבר לא אומר שעשה זאת כששום דבר לא השתנה.",
  "The 3D house only says somebody rang when the bell itself was pressed, not for noise near the doorbell camera, and its buttons no longer run into each other.": "הבית התלת־ממדי אומר שמישהו צלצל רק כשלחצו על הפעמון עצמו, לא בגלל רעש ליד מצלמת הדלת, והכפתורים שלו כבר לא עולים זה על זה.",
  "Ask who came to the door, how long the heating was on or why the bedroom was cold, and the nearest tablet plays the clips or draws the chart while Sentient tells you.": "שאלו מי הגיע לדלת, כמה זמן פעל החימום או למה היה קר בחדר השינה, והטאבלט הקרוב ביותר ינגן את הקליפים או יצייר את הגרף בזמן ש-Sentient מספר."
 }

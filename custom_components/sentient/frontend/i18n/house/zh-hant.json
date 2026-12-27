@@ -2204,6 +2204,7 @@
  "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "熱水壺、暖氣和明天的天氣不再需要 AI，下雨警告、門口照片和重複的門鈴紀錄也變少了。",
  "Some steps can’t be shown here.": "有些步驟無法在這裡顯示。",
  "Ask how often, how long or how warm, and the answer comes from the records. Figures are checked before they're spoken, automation changes can be put back, and Sentient can find out why a device keeps going offline.": "問幾次、多久或多暖，答案都來自紀錄。數字在說出前會先核對，自動化的變更可以還原，Sentient 也能找出裝置為什麼一直離線。",
+ "Sentient now puts an automation back when you ask, and no longer says it has when nothing was changed.": "Sentient 現在會依您的要求把自動化還原，而且沒有任何變更時不再說已經還原。",
  "The 3D house only says somebody rang when the bell itself was pressed, not for noise near the doorbell camera, and its buttons no longer run into each other.": "3D 房屋只有在門鈴真的被按下時才會說有人按鈴，不會因為門鈴攝影機旁的聲響，而且按鈕不再互相重疊。",
  "Ask who came to the door, how long the heating was on or why the bedroom was cold, and the nearest tablet plays the clips or draws the chart while Sentient tells you.": "問問誰來過門口、暖氣開了多久，或臥室為什麼冷，最近的平板會在 Sentient 說明時播放片段或畫出圖表。"
 }
