@@ -1855,5 +1855,15 @@
  "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "Přetáhněte ho tam, kde visí. Zaškrtněte každou místnost, kterou osvětluje: svítí ve všech a klepnutí na kteroukoli ho přepne.",
  "Rooms it lights": "Místnosti, které osvětluje",
  "Lights in this room": "Světla v této místnosti",
- "A light can be in more than one room. Tick it in each room it lights.": "Světlo může být ve více místnostech. Zaškrtněte ho v každé, kterou osvětluje."
+ "A light can be in more than one room. Tick it in each room it lights.": "Světlo může být ve více místnostech. Zaškrtněte ho v každé, kterou osvětluje.",
+ "Show it a routine": "Ukažte mu rutinu",
+ "Watch me": "Sleduj mě",
+ "Learned by watching": "Naučeno sledováním",
+ "Leave this out": "Vynechat",
+ "Name of the routine": "Název rutiny",
+ "tells you if it's still open": "upozorní vás, pokud je stále otevřeno",
+ "Do it once by hand and it becomes a routine. Press Watch me, or say “watch this” to any voice assistant.": "Udělejte to jednou ručně a stane se z toho rutina. Stiskněte Sleduj mě nebo řekněte „sleduj tohle“ kterémukoli hlasovému asistentovi.",
+ "Watching. Do what you want it to learn, then press Done.": "Sleduje. Udělejte, co se má naučit, a stiskněte Hotovo.",
+ "This is what it will do when you ask for it. Give it a name to keep it.": "Tohle udělá, když o to požádáte. Pojmenujte to, aby se to uložilo.",
+ "Nothing it can learn has changed yet.": "Zatím se nezměnilo nic, co by se mohl naučit."
 }

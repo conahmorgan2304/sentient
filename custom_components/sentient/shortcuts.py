@@ -45,6 +45,8 @@ class Shortcut:
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:6])
     last_run: str | None = None
     answer: str = ""  # a skill's answer: a template worked out after the steps (learned_skills.py)
+    remind: list[str] = field(default_factory=list)  # doors, windows and locks it mentions when they're still open
+    taught: dict[str, Any] | None = None  # set on one learned by watching (teach.py), until its steps are edited
     learned: dict[str, Any] | None = None  # set on a skill Sentient built: what was asked, and how its runs have gone
 
     @classmethod
@@ -67,6 +69,7 @@ class Shortcut:
 class Shortcuts:
     verify = None  # () -> bool: check the routine worked (setting "Check routines worked")
     learned: Any = None  # the skill maker: checks a learned skill before each run and keeps count
+    taught: Any = None  # the teacher: checks a routine learned by watching before each run
     intents = None  # the action-intent monitor, so motion lights and auto-off give a routine's changes time
 
     def __init__(self, hass: HomeAssistant, entry_id: str) -> None:
@@ -144,6 +147,14 @@ class Shortcuts:
             if unlocked:
                 names = [u["name"] for u in unlocked]
                 notes.append(_join(names) + (" is" if len(names) == 1 else " are") + " unlocked")
+        if item.remind:
+            left = {"binary_sensor": ("on", "still open"), "lock": ("unlocked", "unlocked"), "cover": ("open", "still open")}
+            for word in ("still open", "unlocked"):
+                names = [st.name for e in item.remind if (st := self.hass.states.get(e)) is not None
+                         and left.get(st.domain) == (st.state, word)
+                         and not (item.check_locks if st.domain == "lock" else item.check_open and st.domain == "binary_sensor")]
+                if names:
+                    notes.append(_join(names) + (" is " if len(names) == 1 else " are ") + word)
         if item.check_lights:
             # lights the routine itself switches are reported by its check afterwards, not here
             lit = [st.name for st in self.hass.states.async_all("light") if st.state == "on"
@@ -171,6 +182,8 @@ class Shortcuts:
         if missing:
             return {"routine": item.name, "error": "It needs to know: " + "; ".join(f"{k} ({wanted[k]})" for k in missing),
                     "needs": {k: wanted[k] for k in missing}}
+        if item.taught and self.taught is not None and (why := self.taught.problems(item.actions)):
+            return {"routine": item.name, "error": f"Not run: {why}"}  # the house may have changed since it was learned
         if item.learned and self.learned is not None:
             if self.learned.running(item):
                 return {"routine": item.name, "error": f"{item.name} is already going"}

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.7.0
+
+- **Teach a routine by doing it.** Say "watch this", then dim the lights, put the TV on and shut the door. Say "that's it" and Sentient reads back what it saw, asks what to call it, and saves it as a voice routine after your yes. "Leave out the hallway light" takes something out first. **Watch me** on the Voice routines page does the same with buttons, and the two share one lesson.
+  - It counts what people did by voice, in the app, on a dashboard or at the wall switch. What Sentient or an automation did meanwhile is left out. Each device is set to how it was left.
+  - Locks, alarms, gates and garage doors are never part of one, nor is anything on the never-touch or ask-first lists or not shared with the voice. It says what it left out and why. This is checked again on every run.
+  - A door or window you shut, or a lock you locked, becomes a reminder: the routine tells you if it's still open.
+  - It works from any speaker, because the routine only runs when somebody asks for it. Automations, which run by themselves, still need a signed-in administrator. Guests can't teach one.
+  - It stops watching after ten minutes, and a restart ends a lesson. It can't replay the music that was on, and it doesn't copy the pauses between steps.
+  - No AI in English; other languages go through the AI. Settings → Mind: "Learn a routine by watching", on by default. Off: a lesson in progress is dropped, and routines already saved stay.
+
 ## 2.4.1
 
 The 3D house:

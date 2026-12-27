@@ -1855,5 +1855,15 @@
  "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "Asılı olduğu yere sürükleyin. Aydınlattığı her odayı işaretleyin: hepsinde parlar ve herhangi birine dokunmak onu açar ya da kapatır.",
  "Rooms it lights": "Aydınlattığı odalar",
  "Lights in this room": "Bu odadaki ışıklar",
- "A light can be in more than one room. Tick it in each room it lights.": "Bir ışık birden fazla odada olabilir. Aydınlattığı her odada işaretleyin."
+ "A light can be in more than one room. Tick it in each room it lights.": "Bir ışık birden fazla odada olabilir. Aydınlattığı her odada işaretleyin.",
+ "Show it a routine": "Ona bir rutin göster",
+ "Watch me": "Beni izle",
+ "Learned by watching": "İzleyerek öğrenildi",
+ "Leave this out": "Bunu dışarıda bırak",
+ "Name of the routine": "Rutinin adı",
+ "tells you if it's still open": "hâlâ açıksa size söyler",
+ "Do it once by hand and it becomes a routine. Press Watch me, or say “watch this” to any voice assistant.": "Bir kez elle yapın, rutin olsun. Beni izle'ye basın ya da herhangi bir sesli asistana “şunu izle” deyin.",
+ "Watching. Do what you want it to learn, then press Done.": "İzliyor. Öğrenmesini istediğiniz şeyi yapın, sonra Bitti'ye basın.",
+ "This is what it will do when you ask for it. Give it a name to keep it.": "İstediğinizde bunu yapacak. Saklamak için bir ad verin.",
+ "Nothing it can learn has changed yet.": "Öğrenebileceği hiçbir şey henüz değişmedi."
 }

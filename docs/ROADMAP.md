@@ -353,6 +353,7 @@ With Unified household evidence lookup enabled, signed-in English Assist also an
 - [x] A wall tablet left on a door alert by a restart goes back to its own page (1.99.0)
 - [x] People profiles, step 1: memories owned by a lasting id, three levels of certainty, private notes and the People page (1.100.0, off by default)
 - [x] Counts, times, how long and temperatures from the records with follow-ups, figures checked before they're spoken, automation changes that can be put back, and finding out why a device keeps going offline (2.4.0)
+- [x] Teach a routine by doing it once: "watch this", a read-back, a name and a yes, by voice or on the page (2.7.0)
 - [ ] Judge those on a week of real questions: how many were answered without the AI, and any figure wrongly held back
 - [ ] People profiles: judge the 0.75 "strong" level on a week of real scores, and test long and short requests on every speaker
 - [ ] People profiles, next: better hearing, then faces and vehicles, then learning per person that's saved only after a yes

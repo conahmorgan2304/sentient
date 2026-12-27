@@ -539,6 +539,7 @@
           "earned_freedom": "Conquistar liberdade",
           "offers_from_now_on": "Parar de perguntar quando você sempre diz sim",
           "learn_skills": "Aprender coisas novas quando pedir",
+          "teach_by_showing": "Aprender uma rotina observando",
           "keep_corrections": "Respeitar suas correções",
           "learn_levels": "Aprender como você gosta",
           "write_ups": "Descrever o que não consegue resolver"
@@ -1046,6 +1047,7 @@
           "earned_freedom": "Uma decisão ruim, como alguém desfazer uma luz na hora, e esse tipo de tarefa desce um nível imediatamente: de fazer, para avisar antes, para perguntar. Uma boa sequência recupera, nunca além do definido acima. Os horários de silêncio das luzes de movimento dele começam como sugestões e também podem ser conquistados. Mudanças nas suas automações sempre esperam o seu sim. Desligado, valem os níveis acima e o que ele conquistou fica guardado.",
           "offers_from_now_on": "Depois de cinco sins seguidos à mesma oferta, em três dias ou mais, pergunta uma vez se deve fazer isso de agora em diante sem perguntar. Então diz o que está fazendo e faz; desfaça na hora e volta a perguntar. Só luzes, interruptores, persianas, aquecimento e players, nunca fechaduras, alarmes, portões ou portas de garagem. Desligado: toda oferta pergunta, e sua escolha fica guardada.",
           "learn_skills": "Peça algo que ele ainda não sabe fazer e ele descobre como, usando só os dispositivos liberados para a voz. Ele testa sem tocar em nada e mostra na página Pensamentos o que faria; só é guardado depois do sim de um administrador. Se falhar duas vezes, é consertado e mostrado de novo. Usa a IA só para aprender, até seis vezes por dia. Desligar para as novas e apaga as pendentes; as aprendidas ficam nas suas rotinas.",
+          "teach_by_showing": "Diga “veja isto”, faça uma vez à mão e depois diga “pronto”. O Sentient diz o que viu, pede um nome e salva como rotina de voz depois do seu sim. Fechaduras, alarmes, portões e portas de garagem nunca fazem parte. Desligado: nada é aprendido assim e as salvas permanecem. Ligado por padrão.",
           "keep_corrections": "Se você disse qual dispositivo não usar (“o aquecimento é a caldeira, não o aquecedor”) e a IA usar mesmo assim, ele volta na hora a como estava e o certo é usado. Um dispositivo que você mesmo cita nunca é revertido. Desligado: a IA continua recebendo as correções, mas elas não são impostas.",
           "learn_levels": "Aprende o brilho e a temperatura que cada um escolhe em cada hora do dia e se guia por isso quando você não diz um nível. Nada muda sozinho e nada é aprendido com visitas em casa. Desligar apaga o que foi aprendido.",
           "write_ups": "Com a reflexão em segundo plano e o registro de confiabilidade ativos, o assistente de voz pode repetir uma pergunta simples. No máximo uma vez por noite, o AI Task recebe um resumo da falha e código do Sentient, sem transcrições nem scripts da casa. Veja as sugestões na página Mente. A desativação apaga os relatórios."

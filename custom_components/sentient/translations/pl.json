@@ -539,6 +539,7 @@
           "earned_freedom": "Zasłużona swoboda",
           "offers_from_now_on": "Przestań pytać, gdy zawsze mówisz tak",
           "learn_skills": "Uczenie się nowych rzeczy na prośbę",
+          "teach_by_showing": "Uczenie się rutyny przez patrzenie",
           "keep_corrections": "Trzymaj się moich poprawek",
           "learn_levels": "Ucz się, jak lubię",
           "write_ups": "Opisuj to, czego nie umie naprawić"
@@ -1046,6 +1047,7 @@
           "earned_freedom": "Jedna zła decyzja, na przykład gdy ktoś od razu przywróci światło, i ten rodzaj zadań natychmiast cofa się o krok: od samego działania, przez uprzedzanie, do pytania. Dobra seria pozwala to odzyskać, nigdy ponad to, co ustawiono wyżej. Ciche godziny jego własnych świateł na ruch zaczynają jako propozycje i też można na nie zasłużyć. Zmiany w automatyzacjach zawsze czekają na twoją zgodę. Po wyłączeniu obowiązują poziomy powyżej, a to, co zdobył, zostaje zapisane.",
           "offers_from_now_on": "Po pięciu kolejnych „tak” dla tej samej propozycji, w co najmniej trzech dniach, pyta raz, czy odtąd robić to bez pytania. Potem mówi, co robi, i robi to; cofnij od razu, a znów zacznie pytać. Tylko światła, przełączniki, rolety, ogrzewanie i odtwarzacze, nigdy zamki, alarmy, bramy ani drzwi garażowe. Wyłączone: każda propozycja pyta, a Twój wybór zostaje zapisany.",
           "learn_skills": "Poproś o coś, czego jeszcze nie potrafi, a znajdzie sposób, używając tylko urządzeń dostępnych dla głosu. Próbuje niczego nie dotykając, a potem pokazuje na stronie Umysł, co by zrobiło; zachowuje to dopiero po zgodzie administratora. Umiejętność, która dwa razy zawiedzie, jest naprawiana i pokazywana ponownie. Używa AI tylko podczas nauki, do sześciu razy dziennie. Wyłączenie wstrzymuje nowe i usuwa oczekujące; poznane zostają wśród twoich rutyn.",
+          "teach_by_showing": "Powiedz „popatrz na to”, zrób to raz ręcznie i powiedz „gotowe”. Sentient powie, co widział, zapyta o nazwę i po Twoim „tak” zapisze to jako rutynę głosową. Zamki, alarmy, bramy i bramy garażowe nigdy do niej nie trafiają. Wyłączone: niczego nie można tak nauczyć, zapisane rutyny zostają. Domyślnie włączone.",
           "keep_corrections": "Gdy powiesz, którego urządzenia nie używać („ogrzewanie to piec, nie grzejnik”), a AI i tak go użyje, zostanie ono od razu przywrócone i użyte będzie właściwe. Urządzenie, które sam nazwiesz, nigdy nie jest przywracane. Wyłączone: AI nadal dostaje poprawki, ale nie są egzekwowane.",
           "learn_levels": "Uczy się jasności i temperatury, które domownicy sami wybierają o różnych porach dnia, i kieruje się nimi, gdy nie podasz poziomu. Nic nie zmienia się samo, a przy gościach niczego się nie uczy. Wyłączenie usuwa to, czego się nauczył.",
           "write_ups": "Gdy włączone są myślenie w tle i dziennik niezawodności, asystent głosowy może powtórzyć proste pytanie. Najwyżej raz na noc AI Task otrzymuje opis usterki i kod Sentient bez transkrypcji ani domowych skryptów. Propozycje poprawek znajdziesz na stronie Umysł. Wyłączenie usuwa raporty."

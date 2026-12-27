@@ -1855,5 +1855,15 @@
  "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "Перетащите его туда, где он висит. Отметьте каждую комнату, которую он освещает: он светится во всех, и касание любой из них его переключает.",
  "Rooms it lights": "Комнаты, которые он освещает",
  "Lights in this room": "Свет в этой комнате",
- "A light can be in more than one room. Tick it in each room it lights.": "Один светильник может быть в нескольких комнатах. Отметьте его в каждой комнате, которую он освещает."
+ "A light can be in more than one room. Tick it in each room it lights.": "Один светильник может быть в нескольких комнатах. Отметьте его в каждой комнате, которую он освещает.",
+ "Show it a routine": "Покажите сценарий",
+ "Watch me": "Смотри на меня",
+ "Learned by watching": "Выучено наблюдением",
+ "Leave this out": "Не включать",
+ "Name of the routine": "Название сценария",
+ "tells you if it's still open": "скажет, если всё ещё открыто",
+ "Do it once by hand and it becomes a routine. Press Watch me, or say “watch this” to any voice assistant.": "Сделайте это один раз вручную, и это станет сценарием. Нажмите «Смотри на меня» или скажите «смотри» любому голосовому помощнику.",
+ "Watching. Do what you want it to learn, then press Done.": "Смотрит. Сделайте то, что нужно выучить, и нажмите «Готово».",
+ "This is what it will do when you ask for it. Give it a name to keep it.": "Вот что он сделает по вашей просьбе. Дайте название, чтобы сохранить.",
+ "Nothing it can learn has changed yet.": "Пока не изменилось ничего, что можно выучить."
 }

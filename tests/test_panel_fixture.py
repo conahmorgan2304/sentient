@@ -40,6 +40,7 @@ READS: list[dict[str, Any]] = [
     {"type": "sentient/suggestions"},
     {"type": "sentient/spots"},
     {"type": "sentient/shortcuts"},
+    {"type": "sentient/teach"},
     {"type": "sentient/security/frigate_health"},
     {"type": "sentient/privacy"},
     {"type": "sentient/mutes"},

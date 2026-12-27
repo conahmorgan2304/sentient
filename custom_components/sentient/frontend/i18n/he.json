@@ -1855,5 +1855,15 @@
  "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "גררו אותו למקום שבו הוא תלוי. סמנו כל חדר שהוא מאיר: הוא זוהר בכולם, והקשה על כל אחד מהם מדליקה או מכבה אותו.",
  "Rooms it lights": "חדרים שהוא מאיר",
  "Lights in this room": "אורות בחדר הזה",
- "A light can be in more than one room. Tick it in each room it lights.": "אור יכול להיות ביותר מחדר אחד. סמנו אותו בכל חדר שהוא מאיר."
+ "A light can be in more than one room. Tick it in each room it lights.": "אור יכול להיות ביותר מחדר אחד. סמנו אותו בכל חדר שהוא מאיר.",
+ "Show it a routine": "להראות לו שגרה",
+ "Watch me": "תראה אותי",
+ "Learned by watching": "נלמד מתוך צפייה",
+ "Leave this out": "להשמיט",
+ "Name of the routine": "שם השגרה",
+ "tells you if it's still open": "אומר לך אם זה עדיין פתוח",
+ "Do it once by hand and it becomes a routine. Press Watch me, or say “watch this” to any voice assistant.": "עושים את זה פעם אחת ביד וזה הופך לשגרה. לוחצים על \"תראה אותי\", או אומרים \"תראה את זה\" לכל עוזר קולי.",
+ "Watching. Do what you want it to learn, then press Done.": "צופה. עושים את מה שהוא צריך ללמוד ואז לוחצים על \"סיום\".",
+ "This is what it will do when you ask for it. Give it a name to keep it.": "זה מה שהוא יעשה כשמבקשים. נותנים לזה שם כדי לשמור.",
+ "Nothing it can learn has changed yet.": "עדיין לא השתנה דבר שהוא יכול ללמוד."
 }

@@ -1855,5 +1855,15 @@
  "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "吊られている場所までドラッグします。照らす部屋すべてにチェックを入れると、そのすべてで光り、どの部屋をタップしても切り替わります。",
  "Rooms it lights": "照らす部屋",
  "Lights in this room": "この部屋の照明",
- "A light can be in more than one room. Tick it in each room it lights.": "1 つの照明を複数の部屋に置けます。照らす部屋ごとにチェックを入れてください。"
+ "A light can be in more than one room. Tick it in each room it lights.": "1 つの照明を複数の部屋に置けます。照らす部屋ごとにチェックを入れてください。",
+ "Show it a routine": "ルーティンを見せる",
+ "Watch me": "見ていて",
+ "Learned by watching": "見て覚えたもの",
+ "Leave this out": "これを除く",
+ "Name of the routine": "ルーティンの名前",
+ "tells you if it's still open": "まだ開いていれば知らせます",
+ "Do it once by hand and it becomes a routine. Press Watch me, or say “watch this” to any voice assistant.": "一度手で行うとルーティンになります。「見ていて」を押すか、音声アシスタントに「これを見て」と言ってください。",
+ "Watching. Do what you want it to learn, then press Done.": "見ています。覚えさせたいことをしてから「完了」を押してください。",
+ "This is what it will do when you ask for it. Give it a name to keep it.": "頼まれたときに行う内容です。残すには名前を付けてください。",
+ "Nothing it can learn has changed yet.": "覚えられる変化はまだありません。"
 }

@@ -1855,5 +1855,15 @@
  "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "Trascinala dove è appesa. Spunta ogni stanza che illumina: brilla in tutte, e toccandone una qualsiasi si accende o si spegne.",
  "Rooms it lights": "Stanze che illumina",
  "Lights in this room": "Luci in questa stanza",
- "A light can be in more than one room. Tick it in each room it lights.": "Una luce può stare in più di una stanza. Spuntala in ogni stanza che illumina."
+ "A light can be in more than one room. Tick it in each room it lights.": "Una luce può stare in più di una stanza. Spuntala in ogni stanza che illumina.",
+ "Show it a routine": "Mostragli una routine",
+ "Watch me": "Guardami",
+ "Learned by watching": "Imparata guardando",
+ "Leave this out": "Escludi questo",
+ "Name of the routine": "Nome della routine",
+ "tells you if it's still open": "ti avvisa se è ancora aperto",
+ "Do it once by hand and it becomes a routine. Press Watch me, or say “watch this” to any voice assistant.": "Fallo una volta a mano e diventa una routine. Premi Guardami, o di' «guarda qui» a un assistente vocale.",
+ "Watching. Do what you want it to learn, then press Done.": "Sta guardando. Fai quello che deve imparare, poi premi Fatto.",
+ "This is what it will do when you ask for it. Give it a name to keep it.": "Ecco cosa farà quando glielo chiedi. Dagli un nome per conservarlo.",
+ "Nothing it can learn has changed yet.": "Non è ancora cambiato nulla che possa imparare."
 }

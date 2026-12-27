@@ -1855,5 +1855,15 @@
  "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "Dra den dit den hänger. Kryssa för varje rum den lyser upp: den lyser i alla, och ett tryck på något av dem tänder eller släcker den.",
  "Rooms it lights": "Rum den lyser upp",
  "Lights in this room": "Lampor i det här rummet",
- "A light can be in more than one room. Tick it in each room it lights.": "En lampa kan finnas i mer än ett rum. Kryssa för den i varje rum den lyser upp."
+ "A light can be in more than one room. Tick it in each room it lights.": "En lampa kan finnas i mer än ett rum. Kryssa för den i varje rum den lyser upp.",
+ "Show it a routine": "Visa den en rutin",
+ "Watch me": "Titta på mig",
+ "Learned by watching": "Lärd genom att titta",
+ "Leave this out": "Utelämna",
+ "Name of the routine": "Rutinens namn",
+ "tells you if it's still open": "säger till om det fortfarande är öppet",
+ "Do it once by hand and it becomes a routine. Press Watch me, or say “watch this” to any voice assistant.": "Gör det en gång för hand så blir det en rutin. Tryck på Titta på mig, eller säg ”titta på det här” till en röstassistent.",
+ "Watching. Do what you want it to learn, then press Done.": "Tittar. Gör det den ska lära sig och tryck sedan på Klart.",
+ "This is what it will do when you ask for it. Give it a name to keep it.": "Det här gör den när du ber om det. Ge det ett namn för att behålla det.",
+ "Nothing it can learn has changed yet.": "Inget som den kan lära sig har ändrats än."
 }

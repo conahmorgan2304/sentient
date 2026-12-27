@@ -1855,5 +1855,15 @@
  "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "Vedä se sinne, missä se roikkuu. Valitse jokainen huone, jonka se valaisee: se hehkuu niissä kaikissa, ja minkä tahansa napautus kytkee sen.",
  "Rooms it lights": "Huoneet, jotka se valaisee",
  "Lights in this room": "Tämän huoneen valot",
- "A light can be in more than one room. Tick it in each room it lights.": "Valo voi olla useammassa huoneessa. Valitse se jokaisessa huoneessa, jonka se valaisee."
+ "A light can be in more than one room. Tick it in each room it lights.": "Valo voi olla useammassa huoneessa. Valitse se jokaisessa huoneessa, jonka se valaisee.",
+ "Show it a routine": "Näytä sille rutiini",
+ "Watch me": "Katso minua",
+ "Learned by watching": "Opittu katsomalla",
+ "Leave this out": "Jätä pois",
+ "Name of the routine": "Rutiinin nimi",
+ "tells you if it's still open": "kertoo, jos se on vielä auki",
+ "Do it once by hand and it becomes a routine. Press Watch me, or say “watch this” to any voice assistant.": "Tee se kerran itse, niin siitä tulee rutiini. Paina Katso minua tai sano ”katso tätä” mille tahansa ääniavustajalle.",
+ "Watching. Do what you want it to learn, then press Done.": "Katsoo. Tee se, mitä haluat sen oppivan, ja paina sitten Valmis.",
+ "This is what it will do when you ask for it. Give it a name to keep it.": "Tämän se tekee, kun pyydät. Anna sille nimi, niin se säilyy.",
+ "Nothing it can learn has changed yet.": "Mikään, minkä se voi oppia, ei ole vielä muuttunut."
 }

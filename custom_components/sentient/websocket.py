@@ -441,7 +441,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ("mind", "Mind", "mdi:head-lightbulb-outline", "Remembering conversations, checking back on things, asking about what it can't explain, thinking over the day each night, a look at tomorrow each evening — and how many AI calls it may make a day.", [
         CONF_CONVERSATIONS, CONF_FOLLOW_UPS, CONF_CURIOSITY, CONF_REFLECTION, CONF_REFLECTION_TIME, CONF_FORESIGHT, CONF_FORESIGHT_TIME,
         CONF_SELF_TEST, CONF_SELF_TEST_HOUSEHOLD, CONF_DAILY_AI_LIMIT, CONF_BUDGET_DRIVE, CONF_BUDGET_NOTICING, CONF_BUDGET_CAMERAS, CONF_PROMPT_RECENT, CONF_RULES, CONF_RULE_OUTCOMES,
-        CONF_SELF_CHECK, CONF_SELF_ADJUST, CONF_LEARN_CORRECTIONS, CONF_NORMAL_DAY, CONF_THOUGHTS, CONF_SHARE_LEARNING, CONF_KNOWLEDGE, CONF_PROPOSALS, "background_thinker", "house_model", CONF_HOUSE_SCENARIOS, "life_memory", "goal_plans", "learn_skills", "keep_corrections", "learn_levels", "write_ups", "self_repair", "offline_cases", CONF_PRIVACY_LOG, "feature_quiet_days", CONF_GOALS,
+        CONF_SELF_CHECK, CONF_SELF_ADJUST, CONF_LEARN_CORRECTIONS, CONF_NORMAL_DAY, CONF_THOUGHTS, CONF_SHARE_LEARNING, CONF_KNOWLEDGE, CONF_PROPOSALS, "background_thinker", "house_model", CONF_HOUSE_SCENARIOS, "life_memory", "goal_plans", "learn_skills", "teach_by_showing", "keep_corrections", "learn_levels", "write_ups", "self_repair", "offline_cases", CONF_PRIVACY_LOG, "feature_quiet_days", CONF_GOALS,
     ]),
     ("updates", "Updates", "mdi:update", "Check for Sentient releases; installation stays under your control.", [CONF_UPDATE_CHECKER]),
     ("voicebackup", "Voice backup", "mdi:lifebuoy", "If the AI voice agent fails or times out, the same request goes to a backup agent so simple things still work. Point your Assist pipeline at the “with backup” agent to use it.", [
@@ -1831,6 +1831,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_shortcuts)
     websocket_api.async_register_command(hass, ws_shortcut_save)
     websocket_api.async_register_command(hass, ws_shortcut_delete)
+    websocket_api.async_register_command(hass, ws_teach)
     websocket_api.async_register_command(hass, ws_export)
     websocket_api.async_register_command(hass, ws_energy)
     websocket_api.async_register_command(hass, ws_meters)
@@ -2186,7 +2187,7 @@ SECTIONS: dict[str, list[dict[str, Any]]] = {
         {"title": "More thinking", "open": False, "names": [
             "curiosity", "thoughts", "normal_day", "knowledge_card", "goals", "goal_plans"]},
         {"title": "Learning & suggestions", "open": False, "names": [
-            "background_thinker", "house_model", CONF_HOUSE_SCENARIOS, "life_memory", "learn_skills", "keep_corrections", "learn_levels", "write_ups", "self_repair", "offline_cases", "learn_corrections", "share_learning", "proposals", "self_adjust", "rules", CONF_RULE_OUTCOMES]},
+            "background_thinker", "house_model", CONF_HOUSE_SCENARIOS, "life_memory", "learn_skills", "teach_by_showing", "keep_corrections", "learn_levels", "write_ups", "self_repair", "offline_cases", "learn_corrections", "share_learning", "proposals", "self_adjust", "rules", CONF_RULE_OUTCOMES]},
         {"title": "Advanced: AI budget & tuning", "open": False, "names": [
             "daily_ai_limit", "budget_drive", "budget_noticing", "budget_cameras", "prompt_recent"]},
         {"title": "Self-checks & privacy", "open": False, "names": ["self_check", "self_test", "self_test_household", "privacy_log", "feature_quiet_days"]},
@@ -3351,6 +3352,9 @@ async def ws_shortcut_save(hass: HomeAssistant, connection, msg: dict[str, Any])
             from homeassistant.helpers.script import async_validate_actions_config
 
             await async_validate_actions_config(hass, cv.SCRIPT_SCHEMA(item["actions"]))
+        before = entry.runtime_data.shortcuts.items.get(item.get("id") or "")
+        if before is not None and before.taught and item.get("actions", before.actions) != before.actions:
+            item["taught"] = None  # an administrator's own steps now, like any other routine
         entry.runtime_data.shortcuts.upsert(item)
     except (vol.Invalid, ValueError, HomeAssistantError) as err:
         connection.send_error(msg["id"], "invalid", str(err))
@@ -3368,6 +3372,39 @@ def ws_shortcut_delete(hass: HomeAssistant, connection, msg: dict[str, Any]) -> 
         return
     entry.runtime_data.shortcuts.remove(msg["item_id"])
     connection.send_result(msg["id"], {"items": entry.runtime_data.shortcuts.listing()})
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "sentient/teach", vol.Optional("action"): vol.In(["start", "finish", "leave_out", "save", "cancel"]),
+    vol.Optional("name"): str, vol.Optional("entity"): str,
+})
+@websocket_api.require_admin
+@callback
+def ws_teach(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """A routine learned by watching (teach.py): the same lesson as "watch this" by voice."""
+    entry = _entry(hass)
+    if entry is None:
+        connection.send_error(msg["id"], "not_loaded", "Sentient is not set up")
+        return
+    teacher, action, error = entry.runtime_data.teacher, msg.get("action"), None
+    if action and not teacher.enabled:
+        error = "Learning by watching is switched off"
+    elif action == "start":
+        error = "Guest mode is on" if entry.runtime_data.speech.guest_mode else teacher.start()
+    elif action == "cancel":
+        teacher.cancel()
+    elif action and teacher.lesson is None:
+        error = "It isn't watching any more"
+    elif action == "finish":
+        teacher.finish()
+    elif action == "leave_out":
+        teacher.leave_out(msg.get("entity") or "")
+    elif action == "save":
+        error = teacher.propose(msg.get("name") or "") or teacher.save().get("error")
+    if error:
+        connection.send_error(msg["id"], "invalid", error)
+        return
+    connection.send_result(msg["id"], {**teacher.summary(), "items": entry.runtime_data.shortcuts.listing()})
 
 
 # ----- backup ------------------------------------------------------------------------

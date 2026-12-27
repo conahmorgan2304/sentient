@@ -1855,5 +1855,15 @@
  "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "ลากไปยังจุดที่แขวนอยู่ ติ๊กทุกห้องที่ไฟนี้ส่องสว่าง ไฟจะสว่างในทุกห้องนั้น และแตะห้องใดก็เปิดหรือปิดได้",
  "Rooms it lights": "ห้องที่ส่องสว่าง",
  "Lights in this room": "ไฟในห้องนี้",
- "A light can be in more than one room. Tick it in each room it lights.": "ไฟหนึ่งดวงอยู่ได้มากกว่าหนึ่งห้อง ติ๊กในทุกห้องที่ไฟนั้นส่องสว่าง"
+ "A light can be in more than one room. Tick it in each room it lights.": "ไฟหนึ่งดวงอยู่ได้มากกว่าหนึ่งห้อง ติ๊กในทุกห้องที่ไฟนั้นส่องสว่าง",
+ "Show it a routine": "แสดงกิจวัตรให้ดู",
+ "Watch me": "ดูฉันนะ",
+ "Learned by watching": "เรียนรู้จากการดู",
+ "Leave this out": "ไม่รวมรายการนี้",
+ "Name of the routine": "ชื่อกิจวัตร",
+ "tells you if it's still open": "จะบอกคุณถ้ายังเปิดอยู่",
+ "Do it once by hand and it becomes a routine. Press Watch me, or say “watch this” to any voice assistant.": "ทำด้วยมือหนึ่งครั้งแล้วจะกลายเป็นกิจวัตร กด “ดูฉันนะ” หรือพูดว่า “ดูนี่” กับผู้ช่วยเสียงใดก็ได้",
+ "Watching. Do what you want it to learn, then press Done.": "กำลังดูอยู่ ทำสิ่งที่อยากให้เรียนรู้ แล้วกด “เสร็จสิ้น”",
+ "This is what it will do when you ask for it. Give it a name to keep it.": "นี่คือสิ่งที่จะทำเมื่อคุณขอ ตั้งชื่อเพื่อเก็บไว้",
+ "Nothing it can learn has changed yet.": "ยังไม่มีอะไรที่เรียนรู้ได้เปลี่ยนไป"
 }

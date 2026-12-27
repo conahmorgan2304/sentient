@@ -539,6 +539,7 @@
           "earned_freedom": "Özgürlüğünü kazansın",
           "offers_from_now_on": "Hep evet dediğinizde sormayı bırak",
           "learn_skills": "İstenince yeni şeyler öğren",
+          "teach_by_showing": "İzleyerek rutin öğrenme",
           "keep_corrections": "Düzeltmelerine uy",
           "learn_levels": "Nasıl sevdiğini öğren",
           "write_ups": "Düzeltemediğini yazıya dök"
@@ -1046,6 +1047,7 @@
           "earned_freedom": "Birinin ışığı hemen geri alması gibi tek bir kötü karar, o iş türünü hemen bir basamak indirir: doğrudan yapmaktan önce söylemeye, oradan sormaya. İyi bir seri bunu geri kazandırır, ama yukarıda ayarlananı asla aşmaz. Kendi hareket ışıklarının sessiz saatleri öneri olarak başlar ve o da kazanılabilir. Otomasyonlarınızdaki değişiklikler her zaman onayınızı bekler. Kapalıyken yukarıdaki düzeyler geçerlidir ve kazandıkları saklanır.",
           "offers_from_now_on": "Aynı öneriye en az üç günde art arda beş kez evet denince, bundan sonra sormadan yapıp yapmayacağını bir kez sorar. Sonra ne yaptığını söyler ve yapar; hemen geri alırsanız yeniden sorar. Yalnızca ışıklar, anahtarlar, panjurlar, ısıtma ve oynatıcılar; kilitler, alarmlar, bahçe kapıları veya garaj kapıları asla. Kapalı: her öneri sorar, seçiminiz saklanır.",
           "learn_skills": "Henüz yapamadığı bir şey isteyin; yalnızca sesin kullanabildiği cihazlarla nasıl yapılacağını bulur. Hiçbir şeye dokunmadan dener ve Düşünceler sayfasında ne yapacağını gösterir; ancak bir yönetici evet deyince saklanır. İki kez ters giden beceri onarılır ve yeniden gösterilir. Yapay zekayı yalnızca öğrenirken, günde en çok altı kez kullanır. Kapatmak yenileri durdurur ve bekleyenleri siler; öğrenilenler rutinlerinizde kalır.",
+          "teach_by_showing": "“Şunu izle” deyin, bir kez elle yapın, sonra “bitti” deyin. Sentient ne gördüğünü söyler, bir ad sorar ve evet demenizin ardından sesli rutin olarak kaydeder. Kilitler, alarmlar, bahçe kapıları ve garaj kapıları asla dahil edilmez. Kapalı: bu yolla bir şey öğretilemez, kaydedilenler kalır. Varsayılan olarak açık.",
           "keep_corrections": "Hangi cihazın kullanılmayacağını söylediysen (“ısıtma kombi demek, elektrikli ısıtıcı değil”) ve yapay zekâ yine de kullanırsa, cihaz hemen eski hâline alınır ve doğrusu kullanılır. Adını kendin söylediğin cihaz asla geri alınmaz. Kapalı: düzeltmeler yapay zekâya verilmeye devam eder ama zorunlu tutulmaz.",
           "learn_levels": "İnsanların günün her saatinde kendileri seçtiği parlaklığı ve sıcaklığı öğrenir, seviye söylemediğinde bunlara göre davranır. Kendiliğinden hiçbir şey değişmez, misafir varken öğrenmez. Kapatınca öğrendikleri silinir.",
           "write_ups": "Arka planda düşünme ve güvenilirlik kaydı açıkken sesli asistan basit bir soruyu tekrarlayabilir. AI Task, gecede en fazla bir kez, konuşma dökümleri ve ev betikleri olmadan hata özeti ve Sentient kodu alır. Önerileri Zihin sayfasında görebilirsiniz. Bu seçeneği kapatmak raporları siler."

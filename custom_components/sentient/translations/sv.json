@@ -539,6 +539,7 @@
           "earned_freedom": "Förtjäna sin frihet",
           "offers_from_now_on": "Sluta fråga när du alltid säger ja",
           "learn_skills": "Lära sig nytt på begäran",
+          "teach_by_showing": "Lär dig en rutin genom att titta",
           "keep_corrections": "Hålla sig till dina rättelser",
           "learn_levels": "Lära sig hur du vill ha det",
           "write_ups": "Skriva upp det den inte kan laga"
@@ -1046,6 +1047,7 @@
           "earned_freedom": "Ett dåligt beslut, som att någon genast återställer en lampa, och den sortens uppgift går direkt ner ett steg: från att bara göra, till att säga till först, till att fråga. En bra svit förtjänar det tillbaka, aldrig förbi det som är inställt ovan. Tysta tider för dess egna rörelselampor börjar som förslag och kan också förtjänas. Ändringar i dina automationer väntar alltid på ditt ja. Avstängt gäller nivåerna ovan och det förtjänade sparas.",
           "offers_from_now_on": "Efter fem ja i rad på samma erbjudande, under minst tre dagar, frågar den en gång om den ska göra det från och med nu utan att fråga. Sedan säger den vad den gör och gör det; ändra tillbaka direkt så frågar den igen. Bara lampor, strömbrytare, persienner, värme och spelare, aldrig lås, larm, grindar eller garageportar. Av: varje erbjudande frågar, och ditt val sparas.",
           "learn_skills": "Be om något den inte kan än så räknar den ut hur, med bara de enheter som rösten får använda. Den provar utan att röra något och visar på sidan Tankar vad som skulle hända; det sparas först när en administratör säger ja. Går den fel två gånger lagas den och visas igen. Använder AI bara när den lär sig, högst sex gånger om dagen. Avstängning stoppar nya och rensar väntande; inlärda blir kvar bland dina rutiner.",
+          "teach_by_showing": "Säg ”titta på det här”, gör det en gång för hand och säg sedan ”klart”. Sentient säger vad den såg, frågar efter ett namn och sparar det som en röstrutin när du säger ja. Lås, larm, grindar och garageportar är aldrig med. Av: inget kan läras så här, sparade rutiner finns kvar. På som standard.",
           "keep_corrections": "När du har sagt vilken enhet som inte ska användas (”värmen är pannan, inte elementet”) och AI:n ändå använder den, ställs den genast tillbaka och rätt enhet används. En enhet du själv nämner ställs aldrig tillbaka. Av: AI:n får fortfarande rättelserna, men de upprätthålls inte.",
           "learn_levels": "Lär sig vilken ljusstyrka och temperatur ni själva väljer vid olika tider på dygnet och går efter det när du inte anger någon nivå. Inget ändras av sig självt och inget lärs in med gäster hemma. Stänger du av raderas det inlärda.",
           "write_ups": "När bakgrundstänkande och tillförlitlighetsloggen är aktiva kan röstassistenten upprepa en enkel fråga. Högst en gång per natt får AI Task en felsammanfattning och Sentient-kod utan samtalsutskrifter eller hemmets skript. Se förslagen på sidan Sinne. Om du stänger av funktionen raderas rapporterna."

@@ -1855,5 +1855,15 @@
  "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "달려 있는 곳으로 끌어다 놓으세요. 비추는 방을 모두 선택하면 그 방들에서 모두 빛나고, 어느 방을 눌러도 켜지거나 꺼집니다.",
  "Rooms it lights": "비추는 방",
  "Lights in this room": "이 방의 조명",
- "A light can be in more than one room. Tick it in each room it lights.": "조명 하나가 여러 방에 있을 수 있습니다. 비추는 방마다 선택하세요."
+ "A light can be in more than one room. Tick it in each room it lights.": "조명 하나가 여러 방에 있을 수 있습니다. 비추는 방마다 선택하세요.",
+ "Show it a routine": "루틴 보여 주기",
+ "Watch me": "나를 봐",
+ "Learned by watching": "보고 배움",
+ "Leave this out": "제외하기",
+ "Name of the routine": "루틴 이름",
+ "tells you if it's still open": "아직 열려 있으면 알려 줍니다",
+ "Do it once by hand and it becomes a routine. Press Watch me, or say “watch this” to any voice assistant.": "직접 한 번 하면 루틴이 됩니다. “나를 봐”를 누르거나 음성 비서에게 “이거 봐”라고 말하세요.",
+ "Watching. Do what you want it to learn, then press Done.": "보고 있습니다. 가르칠 일을 한 다음 “완료”를 누르세요.",
+ "This is what it will do when you ask for it. Give it a name to keep it.": "요청하면 이렇게 합니다. 보관하려면 이름을 지어 주세요.",
+ "Nothing it can learn has changed yet.": "배울 수 있는 변화가 아직 없습니다."
 }

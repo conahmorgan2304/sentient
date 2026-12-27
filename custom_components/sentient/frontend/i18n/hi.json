@@ -1855,5 +1855,15 @@
  "Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.": "इसे वहाँ खींचें जहाँ यह लटकती है। जिन कमरों को यह रोशन करती है उन सब पर टिक करें: यह सबमें चमकेगी, और किसी पर भी टैप करने से चालू या बंद होगी।",
  "Rooms it lights": "जिन कमरों को रोशन करती है",
  "Lights in this room": "इस कमरे की लाइटें",
- "A light can be in more than one room. Tick it in each room it lights.": "एक लाइट एक से ज़्यादा कमरों में हो सकती है। जिस-जिस कमरे को रोशन करती है वहाँ टिक करें।"
+ "A light can be in more than one room. Tick it in each room it lights.": "एक लाइट एक से ज़्यादा कमरों में हो सकती है। जिस-जिस कमरे को रोशन करती है वहाँ टिक करें।",
+ "Show it a routine": "इसे एक रूटीन दिखाएँ",
+ "Watch me": "मुझे देखो",
+ "Learned by watching": "देखकर सीखा",
+ "Leave this out": "इसे छोड़ दें",
+ "Name of the routine": "रूटीन का नाम",
+ "tells you if it's still open": "अब भी खुला हो तो बताता है",
+ "Do it once by hand and it becomes a routine. Press Watch me, or say “watch this” to any voice assistant.": "एक बार हाथ से करें और यह रूटीन बन जाएगा। “मुझे देखो” दबाएँ, या किसी भी वॉइस असिस्टेंट से “यह देखो” कहें।",
+ "Watching. Do what you want it to learn, then press Done.": "देख रहा है। जो सिखाना है वह करें, फिर “हो गया” दबाएँ।",
+ "This is what it will do when you ask for it. Give it a name to keep it.": "आपके कहने पर यह यही करेगा। रखने के लिए इसे एक नाम दें।",
+ "Nothing it can learn has changed yet.": "अभी तक ऐसा कुछ नहीं बदला जो यह सीख सके।"
 }
