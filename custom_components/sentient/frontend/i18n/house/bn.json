@@ -2204,5 +2204,6 @@
  "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "কেটলি, হিটিং আর আগামীকালের আবহাওয়ার জন্য আর AI লাগে না, আর বৃষ্টির সতর্কতা, দরজার সামনের ছবি ও ডোরবেলের একই লাইন এখন কম।",
  "Some steps can’t be shown here.": "কিছু ধাপ এখানে দেখানো যায় না।",
  "Ask how often, how long or how warm, and the answer comes from the records. Figures are checked before they're spoken, automation changes can be put back, and Sentient can find out why a device keeps going offline.": "কতবার, কতক্ষণ বা কত গরম জিজ্ঞাসা করুন, উত্তর আসবে রেকর্ড থেকে। বলার আগে সংখ্যা যাচাই হয়, অটোমেশনের পরিবর্তন ফিরিয়ে নেওয়া যায়, আর কোনো ডিভাইস কেন বারবার অফলাইন হয় তা Sentient খুঁজে বের করতে পারে।",
+ "Sentient now puts an automation back when you ask, and no longer says it has when nothing was changed.": "আপনি বললে Sentient এখন অটোমেশন আগের অবস্থায় ফিরিয়ে দেয়, আর কিছু না বদলালে ফিরিয়ে দিয়েছে বলে আর জানায় না।",
  "The 3D house only says somebody rang when the bell itself was pressed, not for noise near the doorbell camera, and its buttons no longer run into each other.": "থ্রিডি বাড়িটি এখন শুধু বেল চাপলেই বলে কেউ বেল বাজিয়েছে, ডোরবেল ক্যামেরার কাছের শব্দে নয়, আর এর বোতামগুলো আর একটির ওপর আরেকটি উঠে যায় না।"
 }

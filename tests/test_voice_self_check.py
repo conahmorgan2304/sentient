@@ -408,6 +408,30 @@ async def test_what_an_investigation_or_a_changed_automation_did_can_be_said(has
     assert len(sent) == 1  # and the AI wasn't asked twice
 
 
+@pytest.mark.parametrize("words", [
+    "I've put the porch automation back to run at 3:33 in the morning.",
+    "I've put that change back so the porch automation runs at 3:33 in the morning again.",
+    "I've removed the porch automation.", "I've undone the change to the porch automation.",
+    "Done, I've saved that automation for you.", "The porch automation has been put back.",
+])
+@pytest.mark.parametrize("called", [None, {"error": "There's no such idea waiting: list them first."},
+                                    {"ideas": [], "can_put_back": [{"id": "1", "change": "Changed the automation"}]}])
+async def test_an_automation_nobody_put_back_cant_be_claimed(hass: HomeAssistant, words, called):
+    """27 Dec, on the house: it said the automation was back to 3:33 and it was still set to 4:44."""
+    _, agent_id = await _house(hass)
+    tools = [Tool(hass, "sentient_ideas", result=called)] if called else []
+    said, _, _ = await _say(hass, agent_id, "Put that change back", [(tools, words)] * 2)
+    assert "porch" not in said and "saved" not in said
+
+
+@pytest.mark.parametrize("words", ["I've put the porch automation back.", "I've removed the porch automation."])
+async def test_an_automation_that_was_put_back_can_be_said(hass: HomeAssistant, words):
+    _, agent_id = await _house(hass)
+    result = {"changed": True, "response_type": "action_done"}
+    said, _, _ = await _say(hass, agent_id, "Put that change back", [([Tool(hass, "sentient_ideas", result=result)], words)] * 2)
+    assert said == words
+
+
 @pytest.mark.parametrize("result", [{"error": "No single device has that name."}, {"looking_into": [], "found": []},
                                     {"device": "Bedroom fan", "report": "The bedroom fan dropped off 4 times."}])
 async def test_an_investigation_that_isnt_running_cant_be_claimed(hass: HomeAssistant, result):

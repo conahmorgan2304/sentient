@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.2
+
+- **"Put that change back" reaches the right tool.** These are the words Sentient suggests after changing an automation, but they weren't recognised.
+- **It can't say an automation was put back, saved or removed when nothing was changed.** On a real house it did, twice. That claim is now checked like the others: the AI is asked once more, and if nothing was done, Sentient says so.
+
 ## 2.4.1
 
 The 3D house:

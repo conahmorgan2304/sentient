@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.4.2": [
+        "Sentient now puts an automation back when you ask, and no longer says it has when nothing was changed.",
+    ],
     "2.4.1": [
         "The 3D house only says somebody rang when the bell itself was pressed, not for noise near the doorbell camera, and its buttons no longer run into each other.",
     ],

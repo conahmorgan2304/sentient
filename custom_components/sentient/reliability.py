@@ -79,6 +79,8 @@ EXPLICIT_COMPLETION = re.compile(
 
 # Specific voice commitments require a matching kind of successful tool, even
 # when a different tool completed in the same turn.
+_AUTOMATION_TOOLS = {"sentient_create_automation", "sentient_make_rule", "sentient_edit_automation", "sentient_ideas",
+                     "sentient_adopt_routine", "sentient_forget_routine"}
 _ACTION_CLAIMS = (
     (re.compile(r"\b(?:i(?:'ve|’ve| have| am|'m|’m)|i (?:will|shall)|i['’]ll)\s+(?:now |already )?"
                 r"(?:watch(?:ing)?|monitor(?:ing)?|keep(?:ing)? (?:an eye|watching)|let you know)\b"
@@ -93,7 +95,12 @@ _ACTION_CLAIMS = (
      {"sentient_shush", "sentient_quiet"}),
     (re.compile(r"\b(?:i(?:'ve|’ve| have)|i) (?:now |just )?(?:created|changed|updated|enabled|disabled|deleted)\b"
                 r"[^.!?]*\b(?:automation|rule)\b", re.I),
-     {"sentient_create_automation", "sentient_make_rule", "sentient_edit_automation", "sentient_ideas"}),
+     _AUTOMATION_TOOLS),
+    # 27 Dec, on the house: "I've put the automation back to run at 3:33" with nothing done
+    (re.compile(r"\bi(?:'ve|’ve| have) (?:now |just |also )?(?:put|removed|taken|took|undone|undid|restored|reverted|reversed|saved|made|edited)\b"
+                r"[^.!?]*\bautomation\b"
+                r"|\bautomation (?:has been|is now) (?:put back|removed|undone|restored|reverted|saved|created|changed|updated|deleted)\b", re.I),
+     _AUTOMATION_TOOLS),
     (re.compile(r"\b(?:i(?:'ve|’ve| have)|i) (?:now |just )?(?:created|set|scheduled)\b[^.!?]*\breminder\b"
                 r"|\byour reminder (?:has been|is now) (?:set|scheduled|created)\b", re.I),
      {"sentient_remind"}),
@@ -322,6 +329,8 @@ def action_succeeded(content: dict[str, Any], *, acting: bool = False) -> bool:
     if name in ("sentient_watch", "sentient_remind"):
         recorded = result.get("watching" if name == "sentient_watch" else "reminder")
         return bool(isinstance(recorded, dict) and recorded.get("id"))
+    if name == "sentient_ideas":  # the list, or a no, changes nothing
+        return bool(result.get("changed"))
     if name == "sentient_find_fault":  # a report given at once starts nothing
         return any(result.get(key) for key in ("watching", "checking", "stopped"))
     return (acting or response_type == "action_done") and not error and result.get("success") is not False
