@@ -284,6 +284,8 @@ Tap a room to light it, slide across it to dim, or drag along the bottom to look
 
 Any room opens up close with its own controls. Tap a garden's name to open that too.
 
+Come home and it can play back what happened while you were out: the house turns to each place, with the camera's clip beside it and Sentient telling the story. Tap **Why?** on an alert to see what Sentient saw, what it did, and why it spoke or kept quiet.
+
 ![Six pictures: rooms coloured by temperature, movement and cameras, memories as points of light, a living room and a child's room with a bunk bed up close, and the garden with the area its camera covers](docs/images/sentient-house-view-lenses.webp)
 
 The first layout comes from your Home Assistant floors and areas, with rooms furnished to suit what they are. In the editor you can make it match your home:
