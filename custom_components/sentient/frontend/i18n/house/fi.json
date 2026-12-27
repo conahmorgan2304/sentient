@@ -1,4 +1,5 @@
 {
+ "Camera alerts stay active when the alarm is set or cannot be checked. Sentient also checks device counts separately and reports lights it cannot read.": "Kamerahälytykset pysyvät käytössä, kun hälytin on kytkettynä tai sen tilaa ei voida tarkistaa. Sentient tarkistaa myös laitekohtaiset lukumäärät erikseen ja ilmoittaa valot, joiden tilaa ei voi lukea.",
  "The house heating is already enabled.": "Kodin lämmitys on jo käytössä.",
  "Sentient now says when the house heating is already enabled.": "Sentient kertoo nyt, jos kodin lämmitys on jo käytössä.",
  "Timed switch commands now check the exact device before asking for confirmation.": "Ajastetut kytkentäkomennot tarkistavat nyt tarkan laitteen ennen vahvistuksen pyytämistä.",

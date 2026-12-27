@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.4.3
+
+- Daytime camera filtering requires every known alarm panel to report disarmed. Armed home, disarming, missing and unreadable panels cannot hold a boundary alert back.
+- Check explicit history counts against each named device, not a shared pool of numbers. Combined counts require distinct devices with the same complete recorded window and count type.
+- Never call unreadable lights off; report which lights could not be read.
+
 ## 2.4.2
 
 - **"Put that change back" reaches the right tool.** These are the words Sentient suggests after changing an automation, but they weren't recognised.

@@ -812,19 +812,20 @@ def _answer_list(hass, rt, q: Question, readable) -> str | None:
             continue
         name = re.sub(r"\s+(sensor|contact)$", "", state.name, flags=re.I)
         if (on := _is_on(state.domain, state.state, state.attributes)) is None:
-            if classes is not None:  # a door or window nobody can read isn't shut
-                unread.append(name)
+            unread.append(name)  # an unreadable device is not known to be off or shut
             continue
         seen += 1
         if on:
             found.append(name)
     if not seen:
-        return None
+        return f"I can't read {_listed(unread)}." if unread else None
     if not unread:
         return _list_words(q, seen, found)
     missing = f"I can't read {_listed(unread)}."
     if q.other == "all" and len(found) == (seen if _wanted(q.change) else 0):
         return f"The {q.subject}s I can read are all {q.change}, but {missing}"
+    if not found and q.other != "all" and _wanted(q.change):
+        return f"None of the {q.subject}s I can read are {q.change}. {missing}"
     return f"{_list_words(q, seen, found)} {missing}"
 
 

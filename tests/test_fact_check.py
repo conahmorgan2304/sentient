@@ -143,3 +143,35 @@ def test_doing_something_isnt_looking_something_up():
     assert not checker.doubtful("The heating is at 21 degrees.")
     checker.told({"rooms": [{"room": "Lounge", "temperature": 19}]})
     assert checker.doubtful("The heating is at 23 degrees.")
+
+
+@pytest.mark.parametrize("sentence,wrong", [
+    ("The kitchen light came on 11 times and the hallway light came on 32 times.", []),
+    ("The kitchen light came on 32 times and the hallway light came on 11 times.", [32, 11]),
+    ("The kitchen light and hallway light came on 43 times combined.", []),
+    ("The kitchen light and hallway light came on 64 times combined.", [64]),
+    ("The kitchen light came on 22 times in total.", [22]),
+    ("The kitchen light and hallway light came on 32 times.", [32]),
+    ("The kitchen light and hallway light came on 32 times each.", [32]),
+])
+def test_counts_stay_with_the_device_and_combined_totals_use_distinct_devices(sentence, wrong):
+    checker = Checker("How often were the lights on yesterday?")
+    for name, count in (("Kitchen light", 11), ("Hallway light", 32)):
+        checker.told({"device": name, "times_it_came_on": count, "from": "yesterday 00:00", "to": "today 00:00"})
+    assert [f.values[0] for f in checker.doubtful(sentence)] == wrong
+
+
+def test_equal_counts_can_belong_to_two_distinct_devices():
+    checker = Checker("How often were the lights on yesterday?")
+    for name in ("Kitchen light", "Hallway light"):
+        checker.told({"device": name, "times_it_came_on": 11, "from": "yesterday 00:00", "to": "today 00:00"})
+    assert not checker.doubtful("The kitchen light and hallway light came on 22 times combined.")
+
+
+@pytest.mark.parametrize("other", [{"from": "today 00:00", "to": "now"}, {"incomplete": "Part missing"}])
+def test_combined_counts_need_the_same_complete_window(other):
+    checker = Checker("How often were the lights on yesterday?")
+    base = {"from": "yesterday 00:00", "to": "today 00:00"}
+    checker.told({"device": "Kitchen light", "times_it_came_on": 11, **base})
+    checker.told({"device": "Hallway light", "times_it_came_on": 32, **base, **other})
+    assert checker.doubtful("The kitchen light and hallway light came on 43 times combined.")

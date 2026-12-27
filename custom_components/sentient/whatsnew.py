@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.4.3": [
+        "Camera alerts stay active when the alarm is set or cannot be checked. Sentient also checks device counts separately and reports lights it cannot read.",
+    ],
     "2.4.2": [
         "Sentient now puts an automation back when you ask, and no longer says it has when nothing was changed.",
     ],
