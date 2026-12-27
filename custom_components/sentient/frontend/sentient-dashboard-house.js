@@ -45,7 +45,9 @@ const css = (c, white = 0) => `rgb(${c.map((v) => Math.round(255 * (Math.pow(v, 
 
 /* ---------- How sharply to draw: as sharp as the screen, unless that makes this one slow ---------- */
 const SHARPEST = 1.5, SOFTEST = .85, SMOOTH = 21;   // pixels drawn per layout pixel, and a frame in milliseconds
-let sharp = SHARPEST, tried = null, enough = false;   // kept while the page is open, so the view doesn't start slow twice
+const CALM = 10_000, PATIENT = 1_800_000;   // smooth for this long before it is worth trying a sharper picture again, and the longest it waits
+let sharp = SHARPEST, tried = null, resting = 0, smoothly = 0, wait = CALM;   // kept while the page is open, so the view doesn't start slow twice
+const sharper = () => Math.min(SHARPEST, window.devicePixelRatio || 1);
 const density = () => Math.min(window.devicePixelRatio || 1, sharp);
 
 export function createHouse(app) {
@@ -1935,19 +1937,25 @@ export function createHouse(app) {
   let showing = false, gone = false, raf = 0, houseAt = 0, orbAt = 0, stale = 0, paintedAt = 0, minuteNow = 0, broken = false;
   const lively = () => replay || idling || dayAt !== null || pointing || alert || playing.size || leaks.length || danger.length || lens === "more" && tool === "exit" || (shut || gardens()) && outside() || (lens === "power" && usage?.total >= 5) || works.some((work) => work.k || isOn(work)) || raining() || openNow().length || said || lens === "mind" || mains.some((room) => (moved(room) ?? 99) < 12);
   let idle = false, idleAt = 0, frameAt = 0, frames = 0, spent = 0;
-  /* Too slow: draw fewer pixels. If that brings nothing, the pixels weren't what was slow, so put them back and leave it. */
+  /* Too slow: draw fewer pixels. If that brings nothing, the pixels weren't what was slow, so put them back and leave it a while.
+     A slow spell passes, though (a tablet showing its screensaver gives a page a few frames a second): once it has been smooth
+     for some time, try sharper again. Each time that turns out too much for this screen, wait three times as long. */
   function ease(now) {
     const took = now - frameAt;
     frameAt = now;
-    if (enough || took <= 0 || took > 1000) return;
+    if (now < resting || took <= 0 || took > 1000) return;
     if (++frames <= 10) return;   // the first few after a change are spent on the change
     spent += took;
     if (frames < 50) return;
-    const each = spent / (frames - 10);
+    const each = spent / (frames - 10), was = tried;
+    smoothly = each > SMOOTH ? 0 : smoothly + spent;
     frames = spent = 0;
-    if (tried && each > tried.each * .93) { sharp = tried.sharp; enough = true; }
+    tried = null;
+    if (was?.up && each > SMOOTH) { sharp = was.sharp; wait = Math.min(PATIENT, wait * 3); smoothly = 0; }
+    else if (was && !was.up && each > was.each * .93) { sharp = was.sharp; resting = now + wait; wait = Math.min(PATIENT, wait * 3); }
     else if (each > SMOOTH && density() > SOFTEST) { tried = {each, sharp}; sharp = Math.max(SOFTEST, density() * .8); }
-    else { tried = null; return; }
+    else if (density() < sharper() && smoothly >= wait) { tried = {each, sharp, up:true}; sharp = Math.min(sharper(), density() / .8); smoothly = 0; }
+    else { if (density() >= sharper() && smoothly >= PATIENT / 3) wait = CALM; return; }
     size();
   }
   function loop(now) {

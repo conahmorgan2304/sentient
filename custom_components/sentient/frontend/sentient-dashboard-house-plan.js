@@ -105,6 +105,7 @@ export function inventory(hass, what = {}) {
     .filter((id) => !SCREENS.includes(registry[id]?.platform) && !gadgets.has(registry[id]?.device_id))
     // "All lights" isn't a lamp in any one room: a group over several rooms leaves its place to its members
     .filter((id, _, all) => new Set(list(states[id]?.attributes?.entity_id).filter((one) => all.includes(one)).map((one) => areaIdOf(hass, one))).size < 2);
+  const across = (id) => new Set(list(states[id]?.attributes?.entity_id).filter((one) => states[one]).map((one) => areaIdOf(hass, one))).size > 1;
   const chip = (id) => `${id} ${nameOf(hass, id)}`.toLowerCase().split(/[\s._]+/).some((word) => CHIPS.has(word));
   return {
     outdoor:list(what.outdoor),
@@ -114,7 +115,7 @@ export function inventory(hass, what = {}) {
     ],
     things:switches.filter((id) => !(id.startsWith("switch.") && LAMP_NAME.test(nameOf(hass, id))))
       .map((id) => ({...of(id), icon:states[id]?.attributes?.icon || registry[id]?.icon || "",
-        ...(gadgets.has(registry[id]?.device_id) && {setting:1})})),   // a speaker's "Do not disturb", a tablet's screensaver: only shown once put in a room by hand
+        ...((gadgets.has(registry[id]?.device_id) || across(id)) && {setting:1})})),   // a speaker's "Do not disturb", a tablet's screensaver, "All plugs": only shown once put in a room by hand
     contacts:list(what.contacts).filter((id) => states[id]).map((id) => {
       const kind = cls(id), name = nameOf(hass, id);
       return {...of(id), ...(kind === "window" && {window:1}), door:kind === "window" ? 0 : kind === "opening" && !/door|gate|tür|porte|puerta|porta|deur|dörr/i.test(name) ? 0 : 1};

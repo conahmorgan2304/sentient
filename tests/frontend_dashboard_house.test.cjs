@@ -191,7 +191,9 @@ test("things stay where they were put, in a room next door too, until they chang
     hass.states[id] = {entity_id:id, state:"on", attributes:{friendly_name:"Do not disturb"}};
     hass.entities[id] = {entity_id:id, area_id:"cucina", device_id:"speaker"};
   }
-  const stock = plans.inventory(hass, {lights:Object.keys(hass.states).filter((id) => id.startsWith("light.")), devices:["switch.kettle", "switch.hush"]});
+  hass.states["switch.all"] = {entity_id:"switch.all", state:"on", attributes:{friendly_name:"All plugs", entity_id:["switch.kettle", "light.letto"]}};
+  hass.states["switch.two"] = {entity_id:"switch.two", state:"on", attributes:{friendly_name:"Both", entity_id:["switch.kettle", "light.cucina"]}};
+  const stock = plans.inventory(hass, {lights:Object.keys(hass.states).filter((id) => id.startsWith("light.")), devices:["switch.kettle", "switch.hush", "switch.all", "switch.two"]});
   assert.deepEqual(stock.lamps.map((row) => row.id).sort(), ["light.bagno", "light.cucina", "light.letto", "light.pair", "light.salotto"], "a group over several rooms isn't a lamp in one of them");
   const plan = plans.firstPlan(hass, stock), kitchen = plan.rooms.find((room) => room.name === "Kitchen");
   plan.rooms.push({id:"dining", name:"Dining room", f:0, r:[20, 0, 23, 3], kind:"dining"});
@@ -202,6 +204,8 @@ test("things stay where they were put, in a room next door too, until they chang
   assert.equal(where({"switch.kettle":{room:living.id, p:[.5, .5], area:"letto"}}, "switch.kettle"), kitchen.id, "it has moved to another area since");
   assert.equal(where({"switch.kettle":{room:living.id, p:[.5, .5]}}, "switch.kettle"), kitchen.id, "a place saved before areas were kept");
   assert.equal(where({}, "switch.hush"), undefined, "a speaker's own setting isn't a thing in the room");
+  const loose = plans.houseOf(hass, stock, plan).looseThings.map((row) => row.id);
+  assert.deepEqual([loose.includes("switch.all"), loose.includes("switch.two")], [false, true], "every plug in the house isn't one thing");
   assert.equal(where({"switch.hush":{room:kitchen.id, p:[.5, .5]}}, "switch.hush"), kitchen.id);
 });
 
@@ -1045,6 +1049,23 @@ test("a slow screen gets fewer pixels only when that makes it smoother, and the 
   await run(0);
   await page.waitForFunction(() => widths.length >= 3);
   assert.deepEqual(await page.evaluate(() => widths.filter((w) => w !== 300).slice(-3)), [1280, 1088, 1280]);
+}));
+
+test("a slow spell that passes gives the sharp picture back", async () => withPage({width:1280, height:800}, async ({page, open}) => {
+  await open(true);
+  await page.evaluate(() => {
+    const next = window.requestAnimationFrame.bind(window);
+    let at = 0, seen = 0;
+    window.slow = true;   // as while a tablet shows its screensaver, then coming round
+    window.requestAnimationFrame = (draw) => next((now) => {
+      if (now !== seen) { seen = now; at += !slow ? 17 : card._house?.inspect?.().density < 1 ? 30 : 160; }
+      draw(at);
+    });
+  });
+  await page.locator("[data-house]").click();
+  await page.waitForFunction(() => card._house?.showing && card._house.inspect().density < 1);
+  await page.evaluate(() => {window.slow = false;});
+  await page.waitForFunction(() => card._house.inspect().density === 1);
 }));
 
 test("a mixed upstairs floor keeps its balcony but sends a garden to the ground", async () => {

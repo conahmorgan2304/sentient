@@ -26,8 +26,10 @@ ARMED = {"armed_away", "armed_night", "armed_vacation", "armed_custom_bypass", "
 
 
 def weigh(*, reason: str, alarm_state: str | None, entries_opened: list[tuple[str, float]], indoor_activity: bool,
-          everyone_away: bool, repeats: int, frigate_labels: list[str]) -> dict[str, Any]:
-    """Return whether to say the alert, the reasons, and a short plain explanation."""
+          everyone_away: bool, repeats: int, frigate_labels: list[str],
+          elsewhere: list[tuple[str, float]] | None = None) -> dict[str, Any]:
+    """Return whether to say the alert, the reasons, and a short plain explanation. *elsewhere*: entries that opened too, but
+    that the house's layout says don't lead to where the person was seen (sightlines.py)."""
     reasons: list[str] = []
     notes: list[str] = []
     if alarm_state in ARMED:
@@ -41,6 +43,10 @@ def weigh(*, reason: str, alarm_state: str | None, entries_opened: list[tuple[st
         reasons.append("entry_opened_just_before")
         name, age = min(exits, key=lambda row: row[1])
         notes.append(f"{name} opened {max(1, round(age / 60))} minute{'s' if round(age / 60) > 1 else ''} before")
+    for name, age in elsewhere or ():
+        if 0 <= age <= EXIT_WINDOW:
+            reasons.append("entry_elsewhere")
+            notes.append(f"{name} opened too, but doesn't lead there")
     if indoor_activity:
         reasons.append("indoor_activity")
         notes.append("there was movement inside")
