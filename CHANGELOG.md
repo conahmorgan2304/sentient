@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.6.0
+
+The 3D house:
+
+- **The story of your day.** Come home and "While you were out" waits at the top of the house, one tap away; it is also under More, with today, last night and yesterday. The house turns to where each thing happened, as it was then, with the camera's clip beside it, the way somebody walked from one camera to the next, and Sentient telling it aloud on that screen only. At night or while it was told to hush, the sound starts off. It uses at most one AI call each time, only when you play it, and any figure that isn't in the record is left out. Settings: "The story of your day".
+- **"Why?" on alerts.** On an alert, an open door or gate under Watch, a line it said, a step of a replayed visit, or a held lamp: what Sentient saw, what it did, and why it spoke or kept quiet. If no reason was written down, it says so. Settings: "Why?" on alerts.
+- **Its cameras know the layout.** From where each camera stands and faces, Sentient works out which doors, gates and ground it covers. The front door opening no longer explains somebody in the back garden, a journey between two cameras is only joined up where there was a way through, and an alert shows the camera that really looks at that door. Settings: "Cameras use the layout".
+
+Fixed in the 3D house:
+
+- It stayed blurred after a slow spell, such as a tablet waking from its screensaver. It gets its sharpness back once the screen is quick again.
+- A link straight to the house (or to one page of the dashboard) opened the dashboard's first page instead.
+- A group such as "all plugs" was shown beside the plugs in it.
+
 ## 2.4.2
 
 - **"Put that change back" reaches the right tool.** These are the words Sentient suggests after changing an automation, but they weren't recognised.

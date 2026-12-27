@@ -2205,5 +2205,6 @@
  "Some steps can’t be shown here.": "ここに表示できない手順があります。",
  "Ask how often, how long or how warm, and the answer comes from the records. Figures are checked before they're spoken, automation changes can be put back, and Sentient can find out why a device keeps going offline.": "何回、どのくらい、何度だったかを尋ねると、記録から答えます。数字は話す前に確認され、オートメーションの変更は元に戻せます。機器が何度もオフラインになる理由もSentientが調べられます。",
  "Sentient now puts an automation back when you ask, and no longer says it has when nothing was changed.": "Sentientは、頼まれるとオートメーションを元に戻すようになり、何も変わっていないのに「戻した」と言うことはなくなりました。",
- "The 3D house only says somebody rang when the bell itself was pressed, not for noise near the doorbell camera, and its buttons no longer run into each other.": "3Dの家は、ドアベルカメラ付近の物音ではなく、実際にベルが押されたときだけ「誰かが鳴らした」と伝えます。ボタン同士も重ならなくなりました。"
+ "The 3D house only says somebody rang when the bell itself was pressed, not for noise near the doorbell camera, and its buttons no longer run into each other.": "3Dの家は、ドアベルカメラ付近の物音ではなく、実際にベルが押されたときだけ「誰かが鳴らした」と伝えます。ボタン同士も重ならなくなりました。",
+ "The 3D house tells the story of your day: what happened while you were out, with the camera clips. \"Why?\" on an alert shows what Sentient saw and why it spoke or kept quiet, and its cameras now know which gate or door they cover.": "3Dの家が一日の物語を伝えます。お留守の間の出来事をカメラの映像とともに再生します。通知の「なぜ？」でSentientが見たものと、話した理由や黙っていた理由がわかり、カメラはどの門やドアを映しているかを把握します。"
 }

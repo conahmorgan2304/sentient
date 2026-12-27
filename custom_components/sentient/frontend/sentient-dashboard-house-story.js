@@ -74,12 +74,12 @@ export function whySays({title, loading, failed, row, live}, clockAt) {
   if (loading) body = `<p class="none">Looking at the records</p>`;
   else if (failed) body = `<p class="none">${esc(failed)}</p>`;
   else {
-    const did = list(row.did).map((one) => `<p>${line(DID[one.kind] || DID.quiet)}${one.text ? ` ${own(`“${one.text}”`)}` : ""}${one.note || one.where ? `<small data-no-i18n>${esc(one.note || one.where)}</small>` : ""}</p>`).join("");
+    const did = list(row.did).map((one) => `<p>${line(DID[one.kind] || DID.quiet)}${one.text ? ` ${own(`“${one.text}”`)}` : ""}${one.note || one.where ? `<small>${esc(one.note || one.where)}</small>` : ""}</p>`).join("");
     const saw = row.saw ? `<p data-no-i18n>${esc(row.saw)}</p>` : "", opened = list(row.opened).map((name) => `<p>${own(name)} <span>opened</span></p>`).join("");
     const about = saw || opened || did || row.why;
     body = (row.event ? `<div class="slot" data-film="${esc(row.event)}"></div>` : "") + `<div class="facts">` + part("What it saw", saw + opened) + part("What it did", did)
-      + part("Why", row.why ? `<p data-no-i18n>${esc(row.why)}</p>` : about ? `<p class="none">No reason was written down.</p>` : "")
-      + part("What changed it", row.by ? `<p data-no-i18n>${esc(row.by)}${row.changed ? ` (${esc(row.changed)})` : ""}</p>` : "")
+      + part("Why", row.why ? `<p>${esc(row.why)}</p>` : about ? `<p class="none">No reason was written down.</p>` : "")
+      + part("What changed it", row.by ? `<p>${line(row.by)}${row.changed ? ` ${own(`(${row.changed})`)}` : ""}</p>` : "")
       + (about || row.by ? "" : `<p class="none">Nothing is on record about this in the last while.</p>`)
       + (list(row.uses).length ? part("What uses it", `<p data-no-i18n>${esc(row.uses.join(", "))}</p>`) : about || row.by ? "" : `<p class="none">Nothing in Sentient listens to it, so it never speaks about it.</p>`) + "</div>";
   }

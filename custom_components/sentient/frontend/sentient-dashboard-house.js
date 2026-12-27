@@ -309,7 +309,6 @@ export function createHouse(app) {
     const mine = why = {title, loading:true, live:live()};
     if (replay?.tale) story.pause(true);
     card = null; layout(); paint();
-    $("why").querySelector("[data-why-over]")?.focus({preventScroll:true});
     try {
       const row = await hass().callWS({type:"sentient/house/why", ...(entity && {entity}), ...(at && {at}), ...(said && {said})});
       if (why !== mine) return;
@@ -339,14 +338,14 @@ export function createHouse(app) {
   /* ---------- The story of your day ---------- */
   /* What happened while somebody was out, today or last night, one moment at a time: the house turns to where it was, as it was
      then, with the camera's clip beside it and Sentient telling it. */
-  let shown = null, playingFilm = null, welcome = null, homeAt = 0;
+  let shown = null, playingFilm = null, welcome = null, homeAt = 0, people = [], arriving = 0;
   const TOLD = "sentient-house-story", FRESH = 180 * MINUTE;
   const story = createStory({ask:(message) => hass().callWS(message), address:(path) => hass().hassUrl ? hass().hassUrl(path) : path, show:(m) => showMoment(m), changed:() => { if (!gone && home) paint(); }});
   function tell(period) {
     if (!wants("story") || guests()) return;
     if (replay && !replay.tale) stopReplay();
     stopPretend(); dayAt = null; why = null; card = null; alert = null; said = null; star = null; near = false; choosing = false; tool = "";
-    replay ??= {tale:true, was:{shut, spin, lens:lens === "more" ? "light" : lens, focus}, at:Date.now()};
+    replay ??= {tale:true, was:{shut, spin, lens, focus}, at:Date.now()};
     focus = null; lens = "watch";
     if (welcome) { try { localStorage.setItem(TOLD, welcome.end); } catch { /* it is offered again, which does no harm */ } welcome = null; }
     fire("ai"); story.open(period);
@@ -392,7 +391,7 @@ export function createHouse(app) {
   /* somebody has just come home: what happened while they were out is one tap away. Asked once for each time somebody comes in. */
   async function cameHome() {
     if (!wants("story") || guests()) { welcome = null; return; }
-    const since = Math.max(0, ...Object.values(states()).filter((state) => state?.entity_id?.startsWith("person.") && state.state === "home").map((state) => Date.parse(state.last_changed) || 0));
+    const since = Math.max(0, ...people.map((id) => states()[id]).filter((state) => state?.state === "home").map((state) => Date.parse(state.last_changed) || 0));
     if (welcome && Date.now() - Date.parse(welcome.end) > FRESH) { welcome = null; stale = 1; }
     if (since <= homeAt || Date.now() - since > FRESH) return;
     homeAt = since;
@@ -1692,6 +1691,7 @@ export function createHouse(app) {
     if (put("tale", taleSays())) $("tale").hidden = !drawn.tale;
     if (put("why", why ? whySays(why, clockAt) : "")) {
       $("why").hidden = !why;
+      $("why").querySelector("[data-why-over]")?.focus({preventScroll:true});   // so Escape closes it, and a keyboard starts there
       const slot = $("why").querySelector("[data-film]");
       whyFilm?.stop(); whyFilm = null;
       if (slot) slot.replaceChildren(whyFilm = film(slot.dataset.film, (path) => hass().hassUrl ? hass().hassUrl(path) : path, () => slot.remove()));
@@ -2219,6 +2219,7 @@ export function createHouse(app) {
     const p = profile(), cameras = list(p.cameras);
     minded = new Set([...watched(), ...home.looseLamps.map((row) => row.id), ...home.looseThings.map((row) => row.id), ...mains.flatMap((room) => room.temps),
       ...list(p.climate), ...works.map((work) => work.id), ...cameras, ...cameras.map(personSensor), ...list(p.alarm), ...list(p.speakers), ...Object.values(p.sensors || {}).filter(Boolean), ...players.map((player) => player.id), ...bells]);
+    people = Object.keys(states()).filter((id) => id.startsWith("person."));
     alarms = Object.keys(states()).filter((id) => id.startsWith("binary_sensor.") && ["smoke", "gas", "carbon_monoxide", "moisture"].includes(states()[id].attributes?.device_class));
   }
   let alarms = [], asGuests = false;
@@ -2248,6 +2249,7 @@ export function createHouse(app) {
       clearTimeout(rest);
       settleTap();
       if (replay?.tale) stopReplay();   // nothing is told to a page nobody sees
+      clearTimeout(arriving);
       whyFilm?.stop(); whyFilm = null; why = walk = null;
       idling = false; alert = null; card = null;
       resize.disconnect();
@@ -2296,6 +2298,7 @@ export function createHouse(app) {
       if (asGuests !== forGuests()) return api.refresh();
       if (alarms.some((id) => before[id]?.state !== after[id]?.state)) mindDanger();
       watchDoors(before, after); heard();
+      if (people.some((id) => after[id]?.state === "home" && before[id] && before[id].state !== "home")) { clearTimeout(arriving); arriving = setTimeout(() => { if (showing) cameHome(); }, 8000); }   // once Home Assistant has written it down
       if ( ![...minded, ...alarms].some((id) => before[id] !== after[id]) && !((lens === "power" || focus) && meters.some(({id}) => before[id] !== after[id]))) return;
       for (const id of waiting.keys()) if (before[id] !== after[id]) waiting.delete(id);
       if (past) for (const id of Object.keys(past)) if (before[id]?.state !== after[id]?.state && after[id]) past[id].push([Date.now(), after[id].state]);
