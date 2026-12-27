@@ -11,6 +11,7 @@ import logging
 import re
 import functools
 import inspect
+from collections.abc import Callable
 from typing import Any
 
 import voluptuous as vol
@@ -39,6 +40,7 @@ from .frigate_labels import CONF_FRIGATE_LABELS
 from .topics import CONF_ROOM_HANDOFF
 from .alert_screens import CONF_CLEAR_ALERTS
 from .popups import CONF_POPUPS, CONF_POPUP_SECONDS
+from .show_answers import CONF_SHOW_ANSWERS
 from .sessions import CONF_SESSIONS, CONF_SESSION_SECONDS, CONF_GUARDED, CONF_UNDO, CONF_EVIDENCE, CONF_INCIDENTS
 from .security_events import (CONF_EVENT_EVIDENCE, CONF_EVENT_CONTEXT, CONF_EVENT_FEEDBACK, CONF_EVENT_ZONES,
                               CONF_HIDDEN_ZONES, FEEDBACK)
@@ -449,7 +451,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
         "home_speech", "speech_hears", "speech_hears_backup", "speech_speaks", "speech_speaks_backup", "speech_speaks_backup_voice",
     ]),
     ("screen", "Tablet screen", "mdi:tablet-dashboard", "What the Sentient screen card shows: alerts with the camera, notices, a morning card and the house at a glance. Actions can wake a tablet and switch it to that page.", [
-        CONF_SCREEN, CONF_POPUPS, CONF_POPUP_SECONDS, CONF_CLEAR_ALERTS, CONF_SCREEN_ACTIONS, CONF_SCREEN_CLEAR_ACTIONS,
+        CONF_SCREEN, CONF_SHOW_ANSWERS, CONF_POPUPS, CONF_POPUP_SECONDS, CONF_CLEAR_ALERTS, CONF_SCREEN_ACTIONS, CONF_SCREEN_CLEAR_ACTIONS,
     ]),
     ("animals", "Animals", "mdi:rabbit", "Animals that live outside: a word when their hutch, kennel or coop gets too cold or too hot, frost warnings the evening before, a look at the hutch at dusk, and a watch for cats by it at night.", [
         CONF_ANIMAL_SENSORS, CONF_ANIMAL_LOW, CONF_ANIMAL_HIGH, CONF_TEMPERATURE_UNIT, CONF_HUTCH_CHECK, CONF_HUTCH_SPOT, CONF_CAT_WATCH, CONF_CAT_SENSORS, CONF_CAT_LOUD,
@@ -1680,6 +1682,30 @@ def ws_pages(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
         connection.send_result(msg["id"], {"on": bool(_current(entry).get(CONF_FRESH_PAGES, True)), "pages": pages})
 
 
+_SCREEN_NAMES = vol.All([vol.All(str, vol.Length(max=100))], vol.Length(max=5))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sentient/show/subscribe", vol.Required("names"): _SCREEN_NAMES,
+                                  vol.Required("ids"): _SCREEN_NAMES, vol.Required("wall"): bool, vol.Required("visible"): bool})
+@callback
+def ws_show_subscribe(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """A page that can show what Sentient is saying (sentient-show.js), and which device it's open on."""
+    from .show_answers import connect
+
+    connect(hass, connection, msg)
+    connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sentient/show/seen", vol.Required("visible"): bool,
+                                  vol.Required("touch"): bool})
+@callback
+def ws_show_seen(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    from .show_answers import seen
+
+    seen(hass, connection, msg["visible"], msg["touch"])
+    connection.send_result(msg["id"])
+
+
 @websocket_api.websocket_command({vol.Required("type"): "sentient/whats_new"})
 @page_access
 @callback
@@ -1756,6 +1782,8 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_usage)
     websocket_api.async_register_command(hass, ws_export_readable)
     websocket_api.async_register_command(hass, ws_pages)
+    websocket_api.async_register_command(hass, ws_show_subscribe)
+    websocket_api.async_register_command(hass, ws_show_seen)
     websocket_api.async_register_command(hass, ws_whats_new)
     websocket_api.async_register_command(hass, ws_whats_new_seen)
     websocket_api.async_register_command(hass, ws_privacy)
@@ -1841,6 +1869,9 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_house_extras)
     websocket_api.async_register_command(hass, ws_house_note)
     websocket_api.async_register_command(hass, ws_house_note_remove)
+    websocket_api.async_register_command(hass, ws_house_why)
+    websocket_api.async_register_command(hass, ws_house_story)
+    websocket_api.async_register_command(hass, ws_house_voice)
     websocket_api.async_register_command(hass, ws_critical_test)
     websocket_api.async_register_command(hass, ws_reading_try)
     websocket_api.async_register_command(hass, ws_reading_stop)
@@ -1952,6 +1983,65 @@ def ws_house_note_remove(hass: HomeAssistant, connection, msg: dict[str, Any]) -
 
     if (rt := _house_notes(hass, connection, msg)) is not None:
         connection.send_result(msg["id"], {"removed": unpin(rt, msg["note"])})
+
+
+def _house_story(hass: HomeAssistant, connection, msg: dict[str, Any], part: str):
+    """The records behind one part of the 3D house, or None once it has been said why not."""
+    from .house_extras import wanted
+
+    entry = _entry(hass)
+    if entry is None or not _current(entry).get(CONF_DASHBOARD_HOUSE) or not wanted(_current(entry), part):
+        connection.send_error(msg["id"], "not_enabled", "That part of the 3D house is turned off.")
+        return None
+    if entry.runtime_data.speech.guest_mode:
+        connection.send_error(msg["id"], "guests", "Not shown while guests are here.")
+        return None
+    return entry.runtime_data.story
+
+
+def _readable(connection) -> Callable[[str], bool]:
+    from homeassistant.auth.permissions.const import POLICY_READ
+
+    return lambda entity: connection.user.permissions.check_entity(entity, POLICY_READ)
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "sentient/house/why", vol.Optional("entity"): vol.All(str, vol.Length(max=255)),
+    vol.Optional("at"): vol.All(str, vol.Length(max=40)), vol.Optional("said"): vol.All(str, vol.Length(max=40)),
+})
+@page_access
+@websocket_api.async_response
+async def ws_house_why(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """What was seen, what was done about it and why, for one line that was said or one sensor or camera."""
+    if (story := _house_story(hass, connection, msg, "why")) is None:
+        return
+    can_read, entity = _readable(connection), msg.get("entity")
+    if entity and not can_read(entity):
+        connection.send_error(msg["id"], "unauthorized", "You can't see that device.")
+        return
+    at = dt_util.parse_datetime(msg.get("at") or "")
+    connection.send_result(msg["id"], await story.why(
+        can_read, entity=entity, at=dt_util.as_utc(at) if at else None, said=msg.get("said")))
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "sentient/house/story", vol.Optional("period"): vol.All(str, vol.Length(max=20)), vol.Optional("words", default=False): bool,
+})
+@page_access
+@websocket_api.async_response
+async def ws_house_story(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """What happened, for the 3D house to play back. words: told by the AI, where it can be."""
+    if (story := _house_story(hass, connection, msg, "story")) is not None:
+        connection.send_result(msg["id"], {**await story.story(_readable(connection), msg.get("period"), msg["words"]), "quiet": story.quiet()})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sentient/house/voice", vol.Required("text"): vol.All(str, str.strip, vol.Length(min=1, max=600))})
+@page_access
+@websocket_api.async_response
+async def ws_house_voice(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """One line of the story as sound, for the screen that shows it to play itself."""
+    if (story := _house_story(hass, connection, msg, "story")) is not None:
+        connection.send_result(msg["id"], {"url": await story.voice(msg["text"])})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "sentient/dashboard"})

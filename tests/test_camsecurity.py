@@ -164,3 +164,76 @@ async def test_someone_who_has_just_left_is_not_an_away_alert(hass: HomeAssistan
     freezer.tick(timedelta(minutes=1))
     await _see(hass, "garden_person")
     assert not [i for i in entry.runtime_data.timeline.items if i.get("alert")]
+
+
+# --- the 3D house layout says what each camera covers (sightlines.py) -------------------------------------------------
+
+def _plan() -> dict:
+    """A house with a front yard, and a back garden behind a gate: one camera at the front, two at the back."""
+    return {
+        "floors": [{"id": "g", "name": "Ground"}],
+        "rooms": [{"id": "in", "name": "House", "f": 0, "r": [0, 0, 6, 6], "kind": "plain"},
+                  {"id": "front", "name": "Front yard", "f": 0, "r": [0, -4, 6, 0], "kind": "garden", "out": 1},
+                  {"id": "back", "name": "Garden", "f": 0, "r": [0, 6, 6, 26], "kind": "garden", "out": 1}],
+        "openings": [
+            {"id": "o1", "name": "Front door", "room": "in", "side": "N", "at": .5, "w": 1, "door": 1, "sensor": "binary_sensor.front_door"},
+            {"id": "o3", "name": "Back gate", "room": "back", "side": "S", "at": .5, "w": 1, "door": 1, "sensor": "binary_sensor.back_gate"}],
+        "stairs": [], "items": [],
+        "places": {"camera.gate": {"room": "front", "p": [.5, .98], "aim": 0, "h": 2, "wide": 100, "far": 3.5},
+                   "camera.garden": {"room": "back", "p": [.5, .01], "aim": 180, "h": 2, "wide": 80, "far": 6},
+                   "camera.shed": {"room": "back", "p": [.5, .5], "aim": 180, "h": 2, "wide": 24, "far": 11}},
+    }
+
+
+async def _with_layout(hass: HomeAssistant, **options) -> MockConfigEntry:
+    for name in ("gate", "garden", "shed"):
+        hass.states.async_set(f"camera.{name}", "idle", {"friendly_name": name.title()})
+    hass.states.async_set("binary_sensor.front_door", "off", {"device_class": "door", "friendly_name": "Front door"})
+    entry = await _setup(hass)
+    hass.config_entries.async_update_entry(entry, data={
+        **entry.data, "camera_security_entries": ["binary_sensor.back_gate", "binary_sensor.front_door"], "security_reasoning": True,
+        "sentient_dashboard": True, "sentient_dashboard_house": True, "sentient_dashboard_house_plan": _plan(), **options})
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry
+
+
+async def test_two_people_on_two_sides_of_the_house_are_not_one_route(hass: HomeAssistant, freezer) -> None:
+    freezer.move_to(dt_util.as_utc(_t(21, 22, 30)))
+    entry = await _with_layout(hass)
+    async_mock_service(hass, "assist_satellite", "announce")
+    freezer.tick(timedelta(minutes=20))
+    for sensor in ("garden_person", "gate_person", "shed_person"):  # "gate" is the camera at the front in this layout
+        await _see(hass, sensor)
+        await _see(hass, sensor, False)
+        freezer.tick(timedelta(seconds=20))
+    freezer.tick(timedelta(minutes=4))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    routes = [i for i in entry.runtime_data.timeline.items if i["text"].startswith("Possible route:")]
+    assert [i["text"] for i in routes] == ["Possible route: Garden → Shed"]
+    assert [stop["camera"] for stop in routes[0]["stops"]] == ["camera.garden", "camera.shed"]
+
+
+async def test_the_front_door_does_not_explain_somebody_in_a_shut_garden(hass: HomeAssistant, freezer) -> None:
+    freezer.move_to(dt_util.as_utc(_t(21, 22, 30)))
+    entry = await _with_layout(hass)
+    security = entry.runtime_data.camsec
+    freezer.tick(timedelta(minutes=20))
+    hass.states.async_set("binary_sensor.front_door", "on", {"device_class": "door", "friendly_name": "Front door"})
+    freezer.tick(timedelta(seconds=30))
+    weighed = security._weigh(entry.runtime_data, "binary_sensor.shed_person", "camera.shed", "night", dt_util.utcnow())
+    assert weighed["announce"] and "entry_elsewhere" in weighed["reasons"]
+    assert "Front door opened too, but doesn't lead there" in weighed["explanation"]
+    assert not security._weigh(entry.runtime_data, "binary_sensor.gate_person", "camera.gate", "night", dt_util.utcnow())["announce"]
+    await _see(hass, "garden_person")
+    texts = [i["text"] for i in entry.runtime_data.timeline.items]
+    assert any("no door or gate that leads there had opened" in text for text in texts), texts
+    assert "covers: Garden and Back gate" in security._covers("camera.shed")
+
+    hass.config_entries.async_update_entry(entry, data={**entry.data, "sentient_dashboard_house_paths": False})
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    security = entry.runtime_data.camsec
+    assert not security._weigh(entry.runtime_data, "binary_sensor.shed_person", "camera.shed", "night", dt_util.utcnow())["announce"]
+    assert security._covers("camera.shed") == ""

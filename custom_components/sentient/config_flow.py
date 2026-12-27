@@ -24,6 +24,7 @@ from .ground_control import MIN_SCORE as GROUND_CONTROL_MIN_SCORE
 from .ground_control import CONF_MEMORY_MIN_SCORE, default_memory_min_score
 from .topics import CONF_ROOM_HANDOFF
 from .alert_screens import CONF_CLEAR_ALERTS
+from .show_answers import CONF_SHOW_ANSWERS
 from .popups import CONF_POPUPS, CONF_POPUP_SECONDS, DEFAULT_POPUP_SECONDS, MAX_POPUP_SECONDS, MIN_POPUP_SECONDS
 from .sessions import CONF_SESSIONS, CONF_SESSION_SECONDS, CONF_GUARDED, CONF_UNDO, CONF_EVIDENCE, CONF_INCIDENTS
 from .security_events import (CONF_EVENT_EVIDENCE, CONF_EVENT_CONTEXT, CONF_EVENT_FEEDBACK, CONF_EVENT_ZONES,
@@ -538,6 +539,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Optional("speech_speaks_backup", **d("speech_speaks_backup")): selector.EntitySelector(selector.EntitySelectorConfig(domain="tts")),
             vol.Optional("speech_speaks_backup_voice", **d("speech_speaks_backup_voice")): selector.TextSelector(),
             vol.Required(CONF_SCREEN, **d(CONF_SCREEN, True)): selector.BooleanSelector(),
+            vol.Required(CONF_SHOW_ANSWERS, **d(CONF_SHOW_ANSWERS, True)): selector.BooleanSelector(),
             vol.Required(CONF_POPUPS, **d(CONF_POPUPS, False)): selector.BooleanSelector(),
             vol.Required(CONF_POPUP_SECONDS, **d(CONF_POPUP_SECONDS, DEFAULT_POPUP_SECONDS)): selector.NumberSelector(
                 selector.NumberSelectorConfig(min=MIN_POPUP_SECONDS, max=MAX_POPUP_SECONDS, step=1,

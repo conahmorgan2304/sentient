@@ -29,6 +29,24 @@
     [["perimeter","Perimeter"],["attention","Attention"],["stream","Sentient Stream"]],
     [["situation","Situation"],["quick","Lights"],["vitals","Core Vitals"],["voices","Voice Nodes"]],
   ];
+  /* A link to one part of the dashboard, "/sentient-dashboard#house". Home Assistant moves an address with no view in it on to
+     the first view and drops what follows the #, so it is kept here until the dashboard is there to follow it. */
+  let linked = null;
+  const keepLink = (url) => {
+    const {pathname, hash} = new URL(url, location.href);
+    if (hash && /^\/[^/]+\/?$/.test(pathname)) linked = {board:pathname.split("/")[1], hash, at:Date.now()};
+  };
+  if (performance.now() < 60_000) keepLink(performance.getEntriesByType("navigation")[0]?.name || location.href);
+  window.addEventListener("location-changed", () => keepLink(location.href));
+  const followLink = () => {
+    const [board, view] = location.pathname.split("/").filter(Boolean);
+    if (!linked || !view) return false;   // not moved on yet
+    const {hash, ...link} = linked;
+    linked = null;
+    if (location.hash || link.board !== board || Date.now() - link.at > 60_000) return false;
+    history.replaceState(history.state, "", hash);
+    return true;
+  };
   const panel = (title, contents) => `<section class="pane"><h2><span class="ttl">${esc(title)}</span><span class="tag"></span></h2><div class="pane-body">${contents}</div></section>`;
   const dash = "—";
   const unavailable = new Set(["unknown", "unavailable"]);
@@ -478,6 +496,8 @@
       document.addEventListener("visibilitychange", this._visibility);
       window.addEventListener("sentient-dashboard-holo-ready", this._holoReady);
       window.addEventListener("hashchange", this._readPage);
+      window.addEventListener("location-changed", this._arrived);
+      if (!this._config?.preview_settings) followLink();
       this._readPage();
       this._fit();
       if (this._hass) { this._language(this._hass); this._loadSettings(); }
@@ -488,6 +508,7 @@
       document.removeEventListener("visibilitychange", this._visibility);
       window.removeEventListener("sentient-dashboard-holo-ready", this._holoReady);
       window.removeEventListener("hashchange", this._readPage);
+      window.removeEventListener("location-changed", this._arrived);
       this._loadCycle++;
       this._settingsLoading = false;
       this._cameraCycle++;
@@ -926,6 +947,7 @@
       }
     }
 
+    _arrived = () => { if (!this._config?.preview_settings && followLink()) this._readPage(); };
     _readPage = () => {
       const page = location.hash.slice(1);
       this._page = !this._houseOnly && PAGES.some(([key]) => key === page) ? page : "home";

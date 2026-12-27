@@ -1445,6 +1445,12 @@ class RuleTool(_Tool):
         return {"made": text}
 
 
+def _beside(rt, kind: str, args: dict[str, Any], found: Any, llm_context: llm.LLMContext) -> None:
+    """Put what was just looked up on the nearest screen (show_answers.py). It never holds up or changes the result."""
+    if (shows := getattr(rt, "show_answers", None)) is not None:
+        shows.beside_lookup(kind, args, found, llm_context)
+
+
 class WhatHappenedTool(_Tool):
     reads_outside = True
     name = "sentient_what_happened"
@@ -1503,6 +1509,7 @@ class WhatHappenedTool(_Tool):
                     item["household_correction"] = correction
             if len(watched) == 1 and watched[0].get("event_id") in events.items:
                 events.focus(owner(llm_context), watched[0]["event_id"])
+        _beside(rt, "clip", {"camera": camera}, out, llm_context)
         return out
 
 
@@ -1632,6 +1639,7 @@ class HistoryTool(_Tool):
             period = a.get("period") or "today"
             if a.get("what") and a.get("summary") in (None, "totals", "temperature") and not a.get("cause"):
                 if (found := await async_measure(hass, _runtime(hass), a["what"], period, a.get("summary"), readable)) is not None:
+                    _beside(_runtime(hass), "history", {**a, "period": period}, found, llm_context)
                     return found
             if a.get("summary") == "temperature":
                 return {"error": f"No single room called '{a.get('what') or ''}' with a temperature sensor."}
@@ -3389,7 +3397,9 @@ class VisitorsTool(_Tool):
         rt = _runtime(hass)
         if rt is None:
             return {"error": "Sentient is not loaded"}
-        return {"logged_today": len(rt.visitors.today()), "visitors": rt.visitors.summary(10)}
+        found = {"logged_today": len(rt.visitors.today()), "visitors": rt.visitors.summary(10)}
+        _beside(rt, "visitors", {}, found, llm_context)
+        return found
 
 
 class TidyTool(_Tool):

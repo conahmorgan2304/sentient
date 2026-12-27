@@ -333,6 +333,7 @@ GitHub checks show the software works under tested conditions; they can't show i
 - [x] 1.91.0 — Life at home for years: one line a day for each device, "when did we last…?", month by month, and what was different in a period.
 - [x] 1.92.0 — House view (optional): a 3D model of the home beside the Sentient Dashboard, lit by its real lights, with temperatures, doors, cameras, memories and the last day; the layout is drawn in Settings.
 - [x] 1.94.0 — House view: furniture arranged by hand, cameras with their position and view (optional), garden gates and shed doors, front gardens, and gardens that open on their own.
+- [x] 2.6.0 — House view: the story of your day with clips and narration, "Why?" on alerts, doors, lines and lamps, and camera security that knows from the layout what each camera covers.
 - [x] 2.3.0 — House view: a light can be in several rooms, lights with no room can be placed, and a camera's picture lies on the plan while it is lined up. Appliances and speakers to place and tap, floors and walls, leaving and bedtime checks, trouble spots, live weather, music that moves between rooms, moods, close-ups, trying a routine first, a safety view, pinned notes and a guest view.
 - [x] 2.2.0 — House view: furniture that shows its device at work and switches it, door and gate visits played back, camera pictures on the ground they cover, power and cost by room, and sunlight at its true angle.
 - [x] 2.1.0 — House view: open windows find their own sensor and are drawn open, gates beside doors and windows, devices that can be hidden, and furniture with detail.
@@ -354,6 +355,7 @@ With Unified household evidence lookup enabled, signed-in English Assist also an
 - [x] People profiles, step 1: memories owned by a lasting id, three levels of certainty, private notes and the People page (1.100.0, off by default)
 - [x] Counts, times, how long and temperatures from the records with follow-ups, figures checked before they're spoken, automation changes that can be put back, and finding out why a device keeps going offline (2.4.0)
 - [x] Teach a routine by doing it once: "watch this", a read-back, a name and a yes, by voice or on the page (2.7.0)
+- [x] Answers shown on the nearest tablet while they are spoken: visit clips, temperatures with open windows and heating, and charts beside answers from the records (2.5.0)
 - [ ] Judge those on a week of real questions: how many were answered without the AI, and any figure wrongly held back
 - [ ] People profiles: judge the 0.75 "strong" level on a week of real scores, and test long and short requests on every speaker
 - [ ] People profiles, next: better hearing, then faces and vehicles, then learning per person that's saved only after a yes

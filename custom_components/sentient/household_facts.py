@@ -772,7 +772,8 @@ def _room(name: str) -> str:
     return name if name.lower().startswith("the ") or "'" in name else f"the {name.lower()}"
 
 
-async def _temperature_at(hass, area, entity: str, q: Question, unit: str, now: datetime) -> str | None:
+def moment(q: Question, now: datetime) -> datetime | None:
+    """The time a temp_at question is about, or None when it could be morning or afternoon."""
     clock = _clock(q.other)
     if clock is None:
         return None
@@ -788,7 +789,12 @@ async def _temperature_at(hass, area, entity: str, q: Question, unit: str, now: 
     when = _at(day, time(hour, minute), here.tzinfo)
     if when > now:
         when = _at(day - timedelta(days=1), time(hour, minute), here.tzinfo)
-    return await _temperature_when(hass, area, entity, when, unit, now)
+    return when
+
+
+async def _temperature_at(hass, area, entity: str, q: Question, unit: str, now: datetime) -> str | None:
+    when = moment(q, now)
+    return await _temperature_when(hass, area, entity, when, unit, now) if when else None
 
 
 async def _temperature_when(hass, area, entity, when, unit, now) -> str | None:
@@ -812,19 +818,20 @@ def _answer_list(hass, rt, q: Question, readable) -> str | None:
             continue
         name = re.sub(r"\s+(sensor|contact)$", "", state.name, flags=re.I)
         if (on := _is_on(state.domain, state.state, state.attributes)) is None:
-            if classes is not None:  # a door or window nobody can read isn't shut
-                unread.append(name)
+            unread.append(name)  # an unreadable device is not known to be off or shut
             continue
         seen += 1
         if on:
             found.append(name)
     if not seen:
-        return None
+        return f"I can't read {_listed(unread)}." if unread else None
     if not unread:
         return _list_words(q, seen, found)
     missing = f"I can't read {_listed(unread)}."
     if q.other == "all" and len(found) == (seen if _wanted(q.change) else 0):
         return f"The {q.subject}s I can read are all {q.change}, but {missing}"
+    if not found and q.other != "all" and _wanted(q.change):
+        return f"None of the {q.subject}s I can read are {q.change}. {missing}"
     return f"{_list_words(q, seen, found)} {missing}"
 
 

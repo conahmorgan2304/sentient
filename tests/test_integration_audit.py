@@ -92,11 +92,16 @@ def test_every_setting_is_read_by_something() -> None:
                 return True
         return bool(re.search(r"\b%s\b" % re.escape(key), panel))  # a setting the page itself reads
 
-    # the parts of the 3D house go to the page by a short name, so the page asking for that name is what counts
+    # the parts of the 3D house go by a short name: the page asking for that name, or the integration itself, counts
     parts = {key: part for part, key in HOUSE_PARTS.items()}
 
+    server = "\n".join(src for mod, src in modules.items() if mod not in ("config_flow", "const"))
+
+    def part_read(part: str) -> bool:
+        return f'wants("{part}")' in panel or f'HOUSE_PARTS["{part}"]' in server
+
     unread = [key for group in GROUPS for key in group[4]\
-              if not (f'wants("{parts[key]}")' in panel if key in parts else read(key))]
+              if not (part_read(parts[key]) if key in parts else read(key))]
     assert unread == [], f"Settings nothing reads: {unread}"
 
 

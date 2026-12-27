@@ -70,6 +70,7 @@ from .const import (
 from .faces import frigate_url
 from .notifier import app_platform, phone_apps
 from .numeric import finite_float
+from .sightlines import sightlines
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -723,6 +724,8 @@ class ClipWatch:
                                   "required": False, "selector": {"text": {}}}
             structure["known_by"] = {"description": "How you know it's them, if you named someone", "required": False,
                                      "selector": {"select": {"options": ["face", "look"]}}}
+        if (lines := sightlines(self.options)) and (covers := lines.covers(f"camera.{camera.removeprefix('camera.')}")):
+            instructions += f" The household's plan says this camera covers: {covers}. Use those names for places you can see."
         instructions += write_in_line(self.hass, self.options, spoken=False)
         data: dict[str, Any] = {"task_name": "Sentient: clip watch", "instructions": instructions,
                                 "structure": structure, "attachments": attachments}

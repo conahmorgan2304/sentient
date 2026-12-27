@@ -781,6 +781,46 @@ class BackedUpAgent(conversation.ConversationEntity):
         return said in (door_history.NO_ACCESS, door_history.NO_SOURCE, scoped_history.ACCESS, scoped_history.UNVERIFIED,
                         room_heating_history.ACCESS, room_heating_history.INCOMPLETE, *phrases) or said.startswith("I couldn't verify a")
 
+    def _to_show(self, user_input):
+        """(the question without a leading "show me", who asked and whether they asked to be shown)."""
+        from .conversation_quality import TURN
+        from .show_answers import Origin, without_show
+
+        shows, text, asked = getattr(self._entry.runtime_data, "show_answers", None), user_input.text, False
+        if shows is not None and shows.enabled:
+            plain, asked = without_show(text)
+            if asked:
+                text = plain
+                if (meta := TURN.get(None)) is not None:
+                    meta["show_me"] = True
+        return text, Origin(user_input.context, user_input.device_id, user_input.satellite_id, asked)
+
+    async def _shown_answer(self, user_input, options, privacy, *, blocked: bool):
+        """Who came, or why it was cold, told together with its pictures on the nearest screen (show_answers.py), or None."""
+        from .conversation_quality import TURN
+        from .show_answers import requested
+
+        shows = getattr(self._entry.runtime_data, "show_answers", None)
+        languages = (user_input.language or "en", self._reply_language(user_input) or user_input.language or "en")
+        if (blocked or shows is None or not shows.enabled
+                or any(code.lower().replace("_", "-").split("-")[0] != "en" for code in languages)):
+            return None
+        text, origin = self._to_show(user_input)
+        if (ask := requested(text, origin.asked)) is None:
+            return None
+        try:
+            said = await shows.async_answer(ask, origin)
+        except Exception:  # noqa: BLE001 - the usual answers are still there
+            _LOGGER.debug("Sentient: couldn't show that", exc_info=True)
+            return None
+        if said is None or self._history_generation() != privacy or self._options() is not options:
+            return None
+        if (brain := getattr(self._entry.runtime_data, "brain", None)) is not None:
+            brain.count("local")
+        if (meta := TURN.get(None)) is not None:
+            meta["instant"] = True
+        return self._instant_reply(user_input, said)
+
     async def _household_fact(self, user_input, options, privacy, owner, speaker_id, *, blocked: bool):
         """A count, a time, a length of time or a temperature from the house's own records (household_facts.py), or None.
 
@@ -794,14 +834,15 @@ class BackedUpAgent(conversation.ConversationEntity):
         prior = self._facts_asked.pop(owner, None)
         if blocked or not options.get(CONF_HOUSEHOLD_FACTS, DEFAULT):
             return None
+        text, origin = self._to_show(user_input)
         languages = (user_input.language or "en", self._reply_language(user_input) or user_input.language or "en")
         if any(code.lower().replace("_", "-").split("-")[0] != "en" for code in languages):
             return None
         now, speaker = dt_util.utcnow(), user_input.satellite_id or user_input.device_id
-        question = requested(user_input.text)
+        question = requested(text)
         if (prior is not None and prior.options is options and prior.stamp == privacy and prior.speaker == speaker_id
                 and now - prior.at <= FOLLOW_TIME and (speaker or user_input.conversation_id == prior.conversation)
-                and (leaning := follow_up(user_input.text, prior.question)) is not None):
+                and (leaning := follow_up(text, prior.question)) is not None):
             question = leaning
         if question is None:
             return None
@@ -813,6 +854,8 @@ class BackedUpAgent(conversation.ConversationEntity):
             return None
         if said is None or self._history_generation() != privacy or self._options() is not options:
             return None
+        if (shows := getattr(self._entry.runtime_data, "show_answers", None)) is not None:
+            shows.beside_fact(question, said, origin)
         if (brain := getattr(self._entry.runtime_data, "brain", None)) is not None:
             brain.count("local")
         if (meta := TURN.get(None)) is not None:
@@ -1376,10 +1419,11 @@ class BackedUpAgent(conversation.ConversationEntity):
         history_fresh = "Start a fresh conversation, then ask again."
         from .conversation_quality import TURN
 
-        if (found := await self._household_fact(
-                user_input, options, privacy, owner, speaker_id,
-                blocked=bool(explicit or synthetic or cautious or changed_speaker or foreign_session or history_busy
-                             or pending_alarm in getattr(rt, "alarm_confirmations", {})))) is not None:
+        not_now = bool(explicit or synthetic or cautious or changed_speaker or foreign_session or history_busy
+                       or pending_alarm in getattr(rt, "alarm_confirmations", {}))
+        if (found := await self._shown_answer(user_input, options, privacy, blocked=not_now)) is not None:
+            return found
+        if (found := await self._household_fact(user_input, options, privacy, owner, speaker_id, blocked=not_now)) is not None:
             return found
         if (options.get("native_household_questions") and options.get("unified_evidence")
                 and not (explicit or synthetic) and (TURN.get(None) or {}).get("assist_pipeline")):

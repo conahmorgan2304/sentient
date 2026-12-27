@@ -71,6 +71,7 @@ class Figure:
     kind: str  # time, ago, temp, percent, length, count
     values: tuple[float, ...]  # minutes of the day (both halves when am or pm isn't said), degrees, percent, minutes, number
     said: str
+    start: int = 0  # offset in the digit-normalised sentence
 
 
 @lru_cache(maxsize=2048)  # a list of changes repeats the same few names and times over and over
@@ -87,7 +88,7 @@ def figures(text: str) -> tuple[Figure, ...]:
             made = make(m)
             if made is None:
                 return m[0]
-            out.append(Figure(*made, m[0].strip()))
+            out.append(Figure(*made, m[0].strip(), m.start()))
             return " " * len(m[0])
         text = pattern.sub(seen, text)
 
@@ -130,6 +131,9 @@ class Evidence:
     lengths: set[float] = field(default_factory=set)
     numbers: set[float] = field(default_factory=set)
     counts: set[float] = field(default_factory=set)  # numbers the tool calls a count
+    counts_by_key: dict[str, set[float]] = field(default_factory=dict)
+    count_windows: set[tuple[str | None, str | None]] = field(default_factory=set)
+    incomplete: bool = False
     sizes: set[float] = field(default_factory=set)  # how long its lists are: only a guide when it gives no count
     about: dict[str, Evidence] = field(default_factory=dict)
     leaves: int = 0
@@ -144,7 +148,10 @@ class Evidence:
         if isinstance(value, dict):
             name = next((str(value[k]) for k in _SUBJECT_KEYS if isinstance(value.get(k), str) and value[k].strip()), None)
             if name and len(into) < 3:
-                into = [*into, self.about.setdefault(_name(name), Evidence())]
+                subject = self.about.setdefault(_name(name), Evidence())
+                subject.count_windows.add(tuple(str(value[k]) if value.get(k) is not None else None for k in ("from", "to")))
+                subject.incomplete |= bool(value.get("incomplete"))
+                into = [*into, subject]
             for k, v in value.items():
                 if k in _BOUNDS and not (k in _ITS_OWN and (row or not isinstance(v, str))):
                     continue
@@ -178,6 +185,7 @@ class Evidence:
             self.numbers.add(value)
             if _COUNTED.search(key):
                 self.counts.add(value)
+                self.counts_by_key.setdefault(key, set()).add(value)
         elif key == "battery":
             self.percents.add(value)
 
@@ -205,7 +213,7 @@ class Evidence:
     def _one(self, kind: str, value: float, rough: bool, now: datetime, total: bool) -> bool:
         if kind == "count":
             pool = self.counts or self.numbers | self.sizes
-            return value in pool or total and any(a + b == value for a in self.numbers for b in self.numbers) or rough and any(
+            return value in pool or rough and any(
                 abs(value - n) <= max(1, 0.1 * n) for n in pool)
         if kind == "temp":
             return any(abs(value - n) <= (1.5 if rough else 0.55) for n in self.temps | self.numbers) or any(
@@ -269,11 +277,48 @@ class Checker:
         named = [name for name in named if not any(name != other and name in other for other in named)]
         rough, total = bool(_ROUGH.search(sentence)), bool(_TOTAL.search(sentence))
         out = []
-        for figure in figures(sentence):
+        stated = figures(sentence)
+        # Explicit history counts describe individual devices. Do not borrow a different
+        # device's number just because both names occur in the same sentence.
+        scoped = {name: self.evidence.about[name] for name in named}
+        count_scoped = len(scoped) > 1 and any(item.counts for item in scoped.values())
+        spoken = _digits(sentence).casefold()
+        positions = sorted((m.start(), m.end(), name) for name in scoped
+                           for m in re.finditer(rf"\b{re.escape(_digits(name))}\b", spoken))
+        count_figures = [figure for figure in stated if figure.kind == "count"]
+        totals = set()
+        windows = set.union(*(item.count_windows for item in scoped.values())) if scoped else set()
+        if (total and count_scoped and len(count_figures) == 1 and len(windows) == 1
+                and all(start is not None and end is not None for start, end in windows)
+                and all(item.counts and not item.incomplete for item in scoped.values())):
+            # Sum only one explicit, same-kind count per distinct named device.
+            common = set.intersection(*(set(item.counts_by_key) for item in scoped.values()))
+            for key in common:
+                values = [item.counts_by_key[key] for item in scoped.values()]
+                if all(len(value) == 1 for value in values):
+                    totals.add(sum(next(iter(value)) for value in values))
+        for figure in stated:
+            if figure.kind == "count" and count_scoped:
+                if total and len(count_figures) == 1:
+                    if not any(value in totals for value in figure.values):
+                        out.append(figure)
+                    continue
+                if len(count_figures) == 1:
+                    # A single number describing more than one device is ambiguous
+                    # unless it explicitly applies to each of them.
+                    if not re.search(r"\beach\b", sentence, re.I) or not all(
+                        item.counts and item.supports(figure, rough=rough, now=now) for item in scoped.values()
+                    ):
+                        out.append(figure)
+                    continue
+                previous = [name for _, end, name in positions if end <= figure.start]
+                if not previous or not scoped[previous[-1]].counts or not scoped[previous[-1]].supports(figure, rough=rough, now=now):
+                    out.append(figure)
+                continue
             if figure.kind == "count" and _AT_LEAST.search(sentence):
                 continue
             own = self.evidence.about[named[0]] if len(named) == 1 else None
-            if own is not None and own.has(figure.kind) and not total:
+            if own is not None and own.has(figure.kind) and (not total or figure.kind == "count"):
                 if not own.supports(figure, rough=rough, now=now):
                     out.append(figure)
                 continue
@@ -304,6 +349,9 @@ def as_question(sentence: str, asked: str, figure: Figure, about: Iterable[str] 
     *about* are the things that were looked up: with just one, "it" is that."""
     from . import household_facts as facts
 
+    if figure.kind == "count" and sum(bool(re.search(rf"\b{re.escape(name)}\b", _name(sentence)))
+                                     for name in about) > 1:
+        return None  # no single-device recheck can establish a compound count
     before = facts.requested(asked)
     kinds = {"count": ("count", "did", "more"), "time": ("last",), "ago": ("last",), "length": ("long", "longer"),
              "temp": ("temp_at", "temp_low", "temp_high", "warmer", "room")}

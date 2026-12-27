@@ -10,6 +10,39 @@
   - It stops watching after ten minutes, and a restart ends a lesson. It can't replay the music that was on, and it doesn't copy the pauses between steps.
   - No AI in English; other languages go through the AI. Settings → Mind: "Learn a routine by watching", on by default. Off: a lesson in progress is dropped, and routines already saved stay.
 
+## 2.6.0
+
+The 3D house:
+
+- **The story of your day.** Come home and "While you were out" waits at the top of the house, one tap away; it is also under More, with today, last night and yesterday. The house turns to where each thing happened, as it was then, with the camera's clip beside it, the way somebody walked from one camera to the next, and Sentient telling it aloud on that screen only. At night or while it was told to hush, the sound starts off. It uses at most one AI call each time, only when you play it, and any figure that isn't in the record is left out. Settings: "The story of your day".
+- **"Why?" on alerts.** On an alert, an open door or gate under Watch, a line it said, a step of a replayed visit, or a held lamp: what Sentient saw, what it did, and why it spoke or kept quiet. If no reason was written down, it says so. Settings: "Why?" on alerts.
+- **Its cameras know the layout.** From where each camera stands and faces, Sentient works out which doors, gates and ground it covers. The front door opening no longer explains somebody in the back garden, a journey between two cameras is only joined up where there was a way through, and an alert shows the camera that really looks at that door. Settings: "Cameras use the layout".
+
+Fixed in the 3D house:
+
+- It stayed blurred after a slow spell, such as a tablet waking from its screensaver. It gets its sharpness back once the screen is quick again.
+- A link straight to the house (or to one page of the dashboard) opened the dashboard's first page instead.
+- A group such as "all plugs" was shown beside the plugs in it.
+
+## 2.5.0
+
+**Show me, don't just tell me.** When an answer has something to see, the nearest wall tablet shows it while Sentient says it. There's no extra AI call.
+
+- **Who came.** "Who came to the door today?" plays each visit's clip as it's described, in order. "Who was at the gate last night?" does the same for any camera whose clips Sentient watches. If a tablet can't play a clip, it gets Frigate's moving preview, then the still picture.
+- **Why it was cold.** "Why was it cold last night?" draws the room's temperature with its open windows, the heating and the air outside. Sentient works the answer out from Home Assistant's history. It only names a likely reason when a window was open, or the heating was off, while the room cooled. Otherwise it says that it can't see one. "Why was the kitchen so hot yesterday?" works too.
+- **Charts beside answers.** "How long was the heating on yesterday?", "how cold did the bedroom get last night?" and "more than yesterday?" come with a chart, and so do the AI's own lookups. Single times and counts are only drawn when you ask with "show me".
+- **Which screen.** A tablet you speak to, then one in the same room, then one on the same floor. A tablet somebody else has just touched is left alone. A phone or computer only shows it when you start with "show me". Touch a clip or chart to go through it yourself.
+- **What stays private.** Nothing is shown to guests, in private rooms, or to a user who may not see that camera or sensor. A live door alert closes it straight away. Nothing is stored.
+- Works over any dashboard, on tablets with Kiosk Satellite, Fully Kiosk or browser_mod. Questions in English for now. Settings → Tablet screen: "Show answers on the nearest screen", on by default.
+
+- Charts are withheld when the underlying state history is incomplete. Heating in another room is not used to explain a room temperature change.
+
+## 2.4.3
+
+- Daytime camera filtering requires every known alarm panel to report disarmed. Armed home, disarming, missing and unreadable panels cannot hold a boundary alert back.
+- Check explicit history counts against each named device, not a shared pool of numbers. Combined counts require distinct devices with the same complete recorded window and count type.
+- Never call unreadable lights off; report which lights could not be read.
+
 ## 2.4.2
 
 - **"Put that change back" reaches the right tool.** These are the words Sentient suggests after changing an automation, but they weren't recognised.

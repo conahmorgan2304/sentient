@@ -1,0 +1,195 @@
+"""What was seen, said and why, put together: for "Why?" on the 3D house and the story it plays back. The timeline entries
+have the shape of ones from a real house."""
+from datetime import timedelta
+from types import SimpleNamespace
+
+import pytest
+from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
+
+from custom_components.sentient import story as stories
+from custom_components.sentient.const import DOMAIN, HOUSE_PARTS
+from custom_components.sentient.dashboard import clean_plan
+from tests.household_day import at
+
+BELL, PORCH, FRONT, BACK, GATE = "binary_sensor.bell", "binary_sensor.porch_person", "binary_sensor.front_door", "binary_sensor.back_door", "binary_sensor.back_gate"
+NAMES = {BELL: "Doorbell press", PORCH: "Porch person", FRONT: "Front door", BACK: "Back door", GATE: "Back gate"}
+PLAN = clean_plan({
+    "floors": [{"id": "g", "name": "Ground"}],
+    "rooms": [{"id": "in", "name": "House", "f": 0, "r": [0, 0, 6, 6], "kind": "plain"},
+              {"id": "back", "name": "Garden", "f": 0, "r": [0, 6, 6, 26], "kind": "garden", "out": 1}],
+    "openings": [{"id": "o1", "name": "Front door", "room": "in", "side": "N", "at": .5, "w": 1, "door": 1, "sensor": FRONT},
+                 {"id": "o2", "name": "Back door", "room": "in", "side": "S", "at": .5, "w": 1, "door": 1, "sensor": BACK},
+                 {"id": "o3", "name": "Back gate", "room": "back", "side": "S", "at": .5, "w": 1, "door": 1, "sensor": GATE}],
+    "stairs": [], "items": [],
+    "places": {"camera.yard": {"room": "back", "p": [.5, .4], "aim": 180, "h": 2, "wide": 70, "far": 13}},
+})
+
+
+@pytest.fixture
+async def home(recorder_mock, hass: HomeAssistant, hass_ws_client, hass_admin_user, freezer):
+    """Friday the 18th: Sam goes out at 10:00 and is back at 12:30, and the day happens meanwhile."""
+    freezer.move_to(at(18, "06:00"))
+    for entity, name in NAMES.items():
+        hass.states.async_set(entity, "off", {"friendly_name": name, "device_class": "door" if "door" in entity or "gate" in entity else "occupancy"})
+    for camera in ("porch", "yard"):
+        hass.states.async_set(f"camera.{camera}", "idle", {"friendly_name": camera.title()})
+    hass.states.async_set("person.sam", "home", {"friendly_name": "Sam"})
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN, options={
+        "persona": "Nova", "sentient_dashboard": True, "sentient_dashboard_house": True, "sentient_dashboard_house_plan": PLAN,
+        "door_camera": "camera.porch", "door_triggers": [BELL], "doorstep_sensors": [PORCH], "ai_task_entity": "ai_task.any"})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    rt = entry.runtime_data
+    rt.announcements.items.upsert({"name": "Doorbell", "entity": BELL, "also_entities": [PORCH], "skip_entity": FRONT, "messages": "Someone is at the front door."})
+    rt.announcements.items.upsert({"name": "Gate", "entity": GATE, "skip_entity": BACK, "messages": "Someone has opened the gate."})
+
+    def then(clock: str, *does) -> None:
+        freezer.move_to(at(18, clock))
+        for do in does:
+            do()
+
+    def flip(entity: str, state: str):
+        return lambda: hass.states.async_set(entity, state, hass.states.get(entity).attributes)
+
+    def row(kind: str, text: str, detail: str | None = None, **more):
+        return lambda: rt.timeline.add(kind, text, detail, **more)
+
+    began = at(18, "11:02").timestamp() + 0.25
+    then("10:00", flip("person.sam", "not_home"))
+    then("10:20", row("appliance", "Kettle finished", "ran 3 min (usually 3 min)"), row("said", "Kettle's finished.", "Kitchen", source="appliance:finished"))
+    then("11:02", flip(PORCH, "on"), row("said", "Someone is at the front door.", "Hall", source="announce:Doorbell", priority="urgent",
+                                         why="the 'Doorbell' announcement was due", phoned="Announcement"))
+    then("11:03", flip(PORCH, "off"), row("visitor", "a courier waits by the door", "delivery"))
+    then("11:05", row("clip", "Porch 11:02 — a courier in a red coat leaves a parcel by the door.", "clip watched", camera="porch", event=f"{began}-abc123"))
+    then("11:40", flip(BACK, "on"))
+    then("11:41", flip(BACK, "off"), flip(GATE, "on"), row("noticed", "Gate: not announced", "Back door had just opened — someone coming or going"))
+    then("11:42", flip(GATE, "off"))
+    then("12:00", flip(BACK, "on"), row("held", "Rain's on the way in the next hour, and the back door is open.", "held back: quiet hours · 3 times, last at 12:20",
+                                        source="rain", why="rain was on the way"))
+    then("12:01", flip(BACK, "off"))
+    then("12:30", flip("person.sam", "home"))
+    then("13:00")
+    await async_wait_recording_done(hass)
+    sign_in = await hass.auth.async_create_refresh_token(hass_admin_user, "https://test/")  # on the clock of the made-up day
+    client, count = await hass_ws_client(hass, hass.auth.async_create_access_token(sign_in)), 0
+
+    async def ask(kind: str, **more):
+        nonlocal count
+        count += 1
+        await client.send_json({"id": count, "type": f"sentient/house/{kind}", **more})
+        return await client.receive_json()
+
+    return SimpleNamespace(ask=ask, rt=rt, entry=entry, hass=hass, freezer=freezer, client=client)
+
+
+async def test_the_story_of_an_outing_joins_up_what_belongs_together(home) -> None:
+    told = (await home.ask("story"))["result"]
+    assert [(row["id"], row.get("name")) for row in told["periods"]][0] == ("out0", "Sam")
+    assert told["period"] == "out0" and told["periods"][0]["start"].startswith("2026-12-18") and not told["worded"]
+    courier, gate, rain = told["moments"]
+    assert (courier["kind"], courier["camera"], courier["event"].endswith("-abc123")) == ("visitor", "camera.porch", True)
+    assert courier["at"] == at(18, "11:02").isoformat() and courier["saw"] == "A courier in a red coat leaves a parcel by the door."
+    assert courier["did"] == [{"kind": "said", "text": "Someone is at the front door.", "where": "Hall"}, {"kind": "phoned"}]
+    assert courier["say"] == "A courier in a red coat leaves a parcel by the door. I said: “Someone is at the front door.”"
+    assert courier["why"] == "Doorbell press or Porch person set off the 'Doorbell' announcement, and Front door hadn't just opened, which would have meant somebody from the house"
+    assert gate["opened"] == ["Back door", "Back gate"] and "kept quiet: back door had just opened" in gate["say"]
+    assert gate["camera"] == "camera.yard", "the camera placed to look at the gate"
+    assert rain["did"][0]["kind"] == "held" and "quiet hours" in rain["say"] and rain["opened"] == ["Back door"]
+    assert told["counts"] == {"visitors": 1, "spoken": 2, "quiet": 2, "openings": 3}
+    assert not any("ettle" in row["say"] for row in told["moments"]), "the kettle isn't news"
+
+
+async def test_the_ai_words_it_once_and_only_from_the_record(home, monkeypatch) -> None:
+    asked = []
+
+    async def answer(_hass, data, *_args, **_more):
+        asked.append(data)
+        return {"data": {"moment_1": "A courier left you a parcel, and I let everyone know", "moment_2": "Somebody popped out at 9:15.", "moment_3": ""}}
+
+    monkeypatch.setattr(stories, "async_generate", answer)
+    first = (await home.ask("story", words=True))["result"]
+    again = (await home.ask("story", words=True))["result"]
+    assert len(asked) == 1 and first["moments"] == again["moments"] and first["worded"]
+    says = [row["say"] for row in first["moments"]]
+    assert says[0] == "A courier left you a parcel, and I let everyone know."
+    assert "9:15" not in says[1] and "kept quiet" in says[1], "a figure that isn't in the record is never said"
+    assert says[2].startswith("I kept this to myself, quiet hours: “Rain")
+    assert "11:02 | A courier in a red coat" in asked[0]["instructions"]
+
+    async def broken(*_args, **_more):
+        raise RuntimeError("no AI today")
+
+    home.rt.story.forget()
+    monkeypatch.setattr(stories, "async_generate", broken)
+    plain = (await home.ask("story", words=True))["result"]
+    assert not plain["worded"] and len(plain["moments"]) == 3
+
+
+async def test_other_periods_and_a_quiet_one(home) -> None:
+    ids = [row["id"] for row in (await home.ask("story"))["result"]["periods"]]
+    assert ids == ["out0", "today", "night", "yesterday"]
+    assert (await home.ask("story", period="yesterday"))["result"]["moments"] == []
+    outing, today = [[row["say"] for row in (await home.ask("story", period=period))["result"]["moments"]] for period in ("out0", "today")]
+    assert today[:3] == outing
+
+
+async def test_a_short_trip_or_a_lost_phone_is_not_an_outing(home) -> None:
+    for clock, state in (("13:10", "not_home"), ("13:25", "home"), ("13:30", "unavailable"), ("14:40", "home")):
+        home.freezer.move_to(at(18, clock))
+        home.hass.states.async_set("person.sam", state, {"friendly_name": "Sam"})
+    await async_wait_recording_done(home.hass)
+    first = (await home.ask("story"))["result"]["periods"][0]
+    assert first["end"] == at(18, "12:30").isoformat()
+
+
+async def test_why_for_a_line_that_was_said_and_for_a_sensor(home) -> None:
+    line = next(row for row in home.rt.timeline.items if row["kind"] == "said" and "front door" in row["text"])
+    why = (await home.ask("why", said=line["time"]))["result"]
+    assert why["event"].endswith("-abc123") and why["saw"].startswith("A courier") and "Porch person" in why["why"]
+    gate = (await home.ask("why", entity=GATE, at=at(18, "11:41").isoformat()))["result"]
+    assert gate["name"] == "Back gate" and gate["did"][-1]["note"].startswith("Back door had just opened")
+    assert "the 'Gate' announcement" in gate["uses"]
+    nothing = (await home.ask("why", entity=GATE, at=at(18, "08:00").isoformat()))["result"]
+    assert "saw" not in nothing and nothing["uses"], "nothing on record then, but it says what listens to it"
+
+
+async def test_guests_and_switches(home) -> None:
+    async def off(**options):
+        home.hass.config_entries.async_update_entry(home.entry, options={**home.entry.options, **options})
+        await home.hass.async_block_till_done()
+
+    home.rt.speech.guest_mode = True
+    assert (await home.ask("story"))["error"]["code"] == "guests"
+    assert (await home.ask("why", entity=GATE))["error"]["code"] == "guests"
+    home.rt.speech.guest_mode = False
+    await off(**{HOUSE_PARTS["story"]: False})
+    assert (await home.ask("story"))["error"]["code"] == "not_enabled"
+    assert (await home.ask("voice", text="Hello"))["error"]["code"] == "not_enabled"
+    assert (await home.ask("why", entity=GATE))["success"]
+    await off(**{HOUSE_PARTS["why"]: False})
+    assert (await home.ask("why", entity=GATE))["error"]["code"] == "not_enabled"
+
+
+async def test_somebody_who_may_not_see_a_camera_is_not_told_about_it(home) -> None:
+    start, end = at(18, "10:00"), at(18, "12:30")
+    seen = home.rt.story.moments(start, end, lambda entity: entity not in ("camera.porch", BELL, PORCH))
+    assert not any("courier" in m.saw[1] for m in seen)
+
+
+async def test_a_night_alert_and_its_heads_up_are_one_moment(home) -> None:
+    home.freezer.move_to(at(18, "23:10"))
+    home.rt.timeline.add("security", "A person was reported by the yard, with no recent indoor activity detected (23:10).", "camera security · said (nothing else)",
+                         alert=True, camera="camera.yard", why="said (nothing else in the house to go on)", analysis="Somebody in a dark coat by the gate")
+    home.freezer.tick(timedelta(seconds=4))
+    home.rt.timeline.add("said", "Heads up: a person was reported by the yard, with no recent indoor activity detected.", "Bedroom", source="camera security", priority="urgent")
+    found = [m for m in home.rt.story.moments(at(18, "23:00"), dt_util.utcnow(), lambda _entity: True)]
+    assert len(found) == 1 and found[0].score == 95
+    assert found[0].saw[1] == "Somebody in a dark coat by the gate." and found[0].did[0]["kind"] == "said"
+
+
+async def test_without_a_voice_the_words_are_enough(home) -> None:
+    assert (await home.ask("voice", text="Hello"))["result"] == {"url": None}

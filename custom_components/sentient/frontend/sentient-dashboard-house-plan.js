@@ -105,6 +105,7 @@ export function inventory(hass, what = {}) {
     .filter((id) => !SCREENS.includes(registry[id]?.platform) && !gadgets.has(registry[id]?.device_id))
     // "All lights" isn't a lamp in any one room: a group over several rooms leaves its place to its members
     .filter((id, _, all) => new Set(list(states[id]?.attributes?.entity_id).filter((one) => all.includes(one)).map((one) => areaIdOf(hass, one))).size < 2);
+  const across = (id) => new Set(list(states[id]?.attributes?.entity_id).filter((one) => states[one]).map((one) => areaIdOf(hass, one))).size > 1;
   const chip = (id) => `${id} ${nameOf(hass, id)}`.toLowerCase().split(/[\s._]+/).some((word) => CHIPS.has(word));
   return {
     outdoor:list(what.outdoor),
@@ -114,7 +115,7 @@ export function inventory(hass, what = {}) {
     ],
     things:switches.filter((id) => !(id.startsWith("switch.") && LAMP_NAME.test(nameOf(hass, id))))
       .map((id) => ({...of(id), icon:states[id]?.attributes?.icon || registry[id]?.icon || "",
-        ...(gadgets.has(registry[id]?.device_id) && {setting:1})})),   // a speaker's "Do not disturb", a tablet's screensaver: only shown once put in a room by hand
+        ...((gadgets.has(registry[id]?.device_id) || across(id)) && {setting:1})})),   // a speaker's "Do not disturb", a tablet's screensaver, "All plugs": only shown once put in a room by hand
     contacts:list(what.contacts).filter((id) => states[id]).map((id) => {
       const kind = cls(id), name = nameOf(hass, id);
       return {...of(id), ...(kind === "window" && {window:1}), door:kind === "window" ? 0 : kind === "opening" && !/door|gate|tür|porte|puerta|porta|deur|dörr/i.test(name) ? 0 : 1};
@@ -473,7 +474,8 @@ export const PICTURES = {
   tv:"M3 5h18v11H3zM12 16v4M8 20h8",
   washer:"M5 3h14v18H5zM12 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8M8 6h1M12 6h4",
   cooker:"M5 3h14v18H5zM5 8h14M8 5.5h.5M12 5.5h.5M16 5.5h.5M8 12h8v5H8z",
-  pause:"M8 5v14M16 5v14", play:"M7 4.5v15l12-7.5z",
+  pause:"M8 5v14M16 5v14", play:"M7 4.5v15l12-7.5z", previous:"M18 5v14L8 12zM6 5v14", following:"M6 5v14l10-7zM18 5v14",
+  speaking:"M4 10v4h3l5 4V6l-5 4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11", story:"M4 5h16v14H4zM4 9h16M8 5v4M12 5v4M16 5v4M10.5 11.5v5l4-2.5z",
   mind:"M12 4v3M12 17v3M4 12h3M17 12h3M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6.3 6.3l2.2 2.2M15.5 15.5l2.2 2.2M17.7 6.3l-2.2 2.2M8.5 15.5l-2.2 2.2",
   hush:"M4 10v4h3l5 4V6l-5 4zM16 9.5l5 5M21 9.5l-5 5",
   guest:"M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M16 11a2.5 2.5 0 1 0 0-5M17.5 14.2c1.9.6 3 2.3 3 4.8",
