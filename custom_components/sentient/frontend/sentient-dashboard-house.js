@@ -27,6 +27,7 @@ const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 const mix = (a, b, k) => a + (b - a) * k;
 const plain = (text) => String(text || "").toLocaleLowerCase().replace(/[’']/g, "");
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+const upper = (text) => { const [first = "", ...rest] = String(text); return first.toLocaleUpperCase() + rest.join(""); };   // a name at the start of a sentence
 const own = (text) => `<span data-no-i18n>${esc(text)}</span>`;   // the house's own names and words: never translated
 
 /* ---------- Colour ---------- */
@@ -144,8 +145,8 @@ export function createHouse(app) {
   }
   const knownState = (row) => ["on", "off"].includes(stateOf(row.id));
   const missing = (label, items) => {
-    const n = items.filter((item) => !knownState(item)).length;
-    return n ? `${line(label)} · ${n} ${line("unknown")}` : "";
+    const lost = items.filter((item) => !knownState(item));
+    return lost.length ? `${lost.length === 1 && lost[0].name ? own(upper(lost[0].name)) : `${line(label)} · ${lost.length}`} ${line("unknown")}` : "";
   };
   const lit = (lamp) => stateOf(lamp.id) === "on";
   const fahrenheit = () => hass().config?.unit_system?.temperature === "°F", celsius = (v) => fahrenheit() ? (v - 32) / 1.8 : v;
@@ -554,7 +555,9 @@ export function createHouse(app) {
     }
   }
   let bells = [];
-  const findBells = () => Object.keys(states()).filter((id) => id.startsWith("event.") && states()[id].attributes?.device_class === "doorbell" || id.startsWith("binary_sensor.") && /door ?bell|klingel|sonnette|timbre|campanello/i.test(id.replaceAll("_", " ")) && !/person|motion|occupancy|battery|sound|update|connect/i.test(id)).slice(0, 6);
+  // a doorbell camera has a dozen sensors with "doorbell" in the name (noise, tamper, cat): only one that ends in the bell itself, or in it being pressed, is somebody ringing
+  const RINGS = /(door ?bell|klingel|sonnette|timbre|campanello)( (press|pressed|push|pushed|button|ring|ringing|rang|ding|chime|visitor|call))?( \d+)?$/i;
+  const findBells = () => Object.keys(states()).filter((id) => id.startsWith("event.") ? states()[id].attributes?.device_class === "doorbell" : id.startsWith("binary_sensor.") && RINGS.test(id.replaceAll("_", " "))).slice(0, 6);
   function mindDanger() {
     const now = wants("safety") ? hazardsOf(hass(), home) : [], had = new Set(danger.map((row) => row.id)), fresh = now.some((row) => !had.has(row.id)), over = danger.length && !now.length;
     danger = now;
@@ -813,7 +816,7 @@ export function createHouse(app) {
     return node;
   }
   const spot = (row) => { const [a, b, c, d] = roomOf(row.room).r; return [a + (c - a) * row.p[0], row.y ? Math.min(row.y, 1.2) : .95, b + (d - b) * row.p[1]]; };
-  const pictured = (row) => row.y ? picture("bulb") : /^mdi:[a-z0-9-]+$/.test(row.icon || "") ? `<ha-icon icon="${row.icon}"></ha-icon>` : picture(pictureOf(row));
+  const pictured = (row) => row.y ? picture("bulb") : /^mdi:(?!help)[a-z0-9-]+$/.test(row.icon || "") ? `<ha-icon icon="${row.icon}"></ha-icon>` : picture(pictureOf(row));
   // on the model itself: everything in a room with a few things, only what is on in a crowded one or on a small screen
   function pinned() {
     const rows = [];
@@ -918,7 +921,7 @@ export function createHouse(app) {
       const point = room.out && !gardens() ? beside(room, q ? q.ns ? q.m : q.k : (room.r[0] + room.r[2]) / 2, inFront(home, room) ? AHEAD - .4 : .75) : q?.low ? (q.ns ? [q.m, .3, q.k - q.out[1] * 1.2] : [q.k - q.out[0] * 1.2, .3, q.m]) : q ? shut ? q.ns ? [q.m, 2.6, q.k + q.out[1] * .3] : [q.k + q.out[0] * .3, 2.6, q.m]
         : q.ns ? [q.m, .1, q.k + q.out[1] * (q.door ? .75 : 1)] : [q.k + q.out[0] * (q.door ? .5 : 1), q.door ? 1.3 : .4, q.m]
         : [(room.r[0] + room.r[2]) / 2, .6, room.r[3]];
-      tag("o-" + contact.id, `${leaks.some((row) => row.id === contact.id) ? picture("heat") : sky.rain > .02 && q && !q.door && !q.low ? picture("drop") : ""}${own(contact.name)} <i>${(lens === "watch" || focus) && !replay ? span(contact.minutes) : "open"}</i>`, "warn", room.f, point, contact.name, shut ? {fold:""} : {look:room.id});
+      tag("o-" + contact.id, `${leaks.some((row) => row.id === contact.id) ? picture("heat") : sky.rain > .02 && q && !q.door && !q.low ? picture("drop") : ""}${own(upper(contact.name))} <i>${(lens === "watch" || focus) && !replay ? span(contact.minutes) : "open"}</i>`, "warn", room.f, point, contact.name, shut ? {fold:""} : {look:room.id});
       tags.get("o-" + contact.id).toggleAttribute("data-fold", shut);
       if (!shut) tags.get("o-" + contact.id).dataset.look = room.id;
     }
@@ -1295,11 +1298,11 @@ export function createHouse(app) {
     }
     if (said) return said.ours ? line(said.text) : own(said.text);
     if (asking) return line("Thinking");
-    if (alert) return `${own(alert.name)}: ${line({open:"opened", person:"saw a person", bell:"somebody rang the bell"}[alert.does])}`;
+    if (alert) return `${own(upper(alert.name))}: ${line({open:"opened", person:"saw a person", bell:"somebody rang the bell"}[alert.does])}`;
     if (lens === "more") return toolSays();
     const open = openNow(), rows = [], coldest = mains.filter((room) => !room.out && degrees(room) != null).sort((a, b) => degrees(a) - degrees(b));
     const opened = () => {
-      if (open.length && open.length < 4) rows.push(...open.map((contact) => `<button type="button" ${contact.room ? `data-look="${whole(contact.room).id}"` : `data-info="${esc(contact.id)}"`}>${esc(contact.name)} is open.</button>`));
+      if (open.length && open.length < 4) rows.push(...open.map((contact) => `<button type="button" ${contact.room ? `data-look="${whole(contact.room).id}"` : `data-info="${esc(contact.id)}"`}>${esc(upper(contact.name))} is open.</button>`));
       else if (open.length) rows.push(`<button type="button" data-lens-to="watch">${open.length} doors and windows are open.</button>`);
       const gaps = missing("Doors and windows", home.contacts);
       if (gaps) rows.push(gaps);
