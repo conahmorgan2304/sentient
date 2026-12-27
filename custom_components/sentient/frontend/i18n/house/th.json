@@ -1,4 +1,5 @@
 {
+ "Camera alerts stay active when the alarm is set or cannot be checked. Sentient also checks device counts separately and reports lights it cannot read.": "การแจ้งเตือนจากกล้องยังคงทำงานเมื่อเปิดระบบเตือนภัยหรือไม่สามารถตรวจสอบสถานะได้ Sentient ยังตรวจสอบจำนวนครั้งแยกตามอุปกรณ์และรายงานไฟที่ไม่สามารถอ่านสถานะได้",
  "The house heating is already enabled.": "เปิดใช้ระบบทำความร้อนของบ้านอยู่แล้ว",
  "Sentient now says when the house heating is already enabled.": "ตอนนี้ Sentient จะบอกเมื่อระบบทำความร้อนของบ้านเปิดใช้อยู่แล้ว",
  "Timed switch commands now check the exact device before asking for confirmation.": "ตอนนี้คำสั่งตั้งเวลาเปิดหรือปิดจะตรวจสอบอุปกรณ์ที่ต้องการให้แน่ชัดก่อนขอคำยืนยัน",
