@@ -14,6 +14,7 @@ import {houseOf, inFront, inventory, partOf, picture, pictureOf, spotsOf, squeez
 import {buildFloor, CELLS, CY, figures, sights, glows, H as WALL_HEIGHT, HEED, ICE, Lines, NO_PICTURE, outdoors, perform, pictures, RIDGE, screens, shellOf, STOREY} from "./sentient-dashboard-house-model.js";
 import {costOf, LAMPS as LAMP_KINDS, linksOf, load, metersOf, outsideDoors, personSensor, piecesOf, powerOf, reel, roomAt, sunAt, sunColour, sunshine, sunWay, tapOf, visitsOf, working} from "./sentient-dashboard-house-live.js";
 import {canColour, canDim, canTint, escaping, facing, handover, hazardsOf, HUES, leftOn, moodFor, MOODS, musicOf, playersOf, roomFor, roomsSaid, scenesOf, seasonOf, sideOf, skyOf, TINTS, troublesOf, waysOut} from "./sentient-dashboard-house-more.js";
+import {createStory, film, partWay, periodName, storySays, wayRound, whySays, within} from "./sentient-dashboard-house-story.js";
 import {CSS, useFont} from "./sentient-dashboard-house-style.js";
 
 const NOW = 1440, AHEAD = 600, SPAN = NOW + AHEAD, MINUTE = 60000;   // the strip, in minutes: a day back, ten hours on
@@ -67,6 +68,7 @@ export function createHouse(app) {
     <div id="day" hidden><svg id="trace" preserveAspectRatio="none" aria-hidden="true"></svg><div id="hours" aria-hidden="true"></div><input id="when" type="range" min="0" max="${SPAN}" step="1" value="${NOW}" aria-label="Go back through the day"></div>
     <button id="flipn" type="button" data-leave hidden>${picture("grid")}<span>Dashboard</span></button><button id="fold" type="button" data-fold hidden>${picture("house")}<span>Close</span></button>
     <p id="hint" hidden>Tap the house to open it, or drag to turn it</p><button id="now" type="button" hidden>Back to now</button>
+    <div id="film" aria-hidden="true" hidden></div><section id="tale" aria-label="The story of your day" hidden></section><div id="why" role="dialog" aria-label="Why?" hidden></div>
     <div id="card" role="dialog" aria-label="Light" hidden></div><div id="ghost" aria-hidden="true" hidden></div><button id="out-of" type="button" class="pill" data-step-back hidden>Step back</button>
     <div id="broken" role="status" hidden><p>This screen can’t draw the 3D house.</p><button type="button" class="go" data-leave>Dashboard</button></div></main>`;
   useFont();
@@ -198,6 +200,8 @@ export function createHouse(app) {
     return (live() || replay) && stateOf(personSensor(camera)) === "on";
   };
 
+  const lookedAt = (camera) => seen(camera) || shown?.camera === camera;   // the one a moment of the story is about, too
+
   /* ---------- Furniture that works ---------- */
   let works = [], pieces = new Map();   // the device each piece of furniture is, and the pieces by their ids
   const runs = () => list(app.sensor("mind")?.attributes?.appliances);
@@ -274,6 +278,8 @@ export function createHouse(app) {
     fire("security"); layout(); paint();
   }
   function roll(dt) {
+    if (why) return;   // what happened stands still while somebody reads about it
+    if (replay.tale) return rollTale(dt);
     replay.u += dt;
     replay.at = replay.reel.at(replay.u);
     t = clamp(Math.round(NOW - (Date.now() - replay.at) / MINUTE), 0, NOW - 1);
@@ -285,11 +291,124 @@ export function createHouse(app) {
   }
   function stopReplay() {
     const {was} = replay;
+    if (replay.tale) { story.close(); showFilm(null); shown = walk = null; pointing = null; }
     replay = null; t = NOW;
     ({shut, lens} = was);
     focus = mains.find((room) => room.id === was.focus?.id) || null;
     spin = was.spin + Math.round((spin - was.spin) / (Math.PI * 2)) * Math.PI * 2;
     layout(); paint();
+  }
+
+  /* ---------- "Why?" ---------- */
+  /* What Sentient saw, what it did about it and the reason, from its own records: for an alert, an open door, a line it said, or a lamp */
+  let why = null, walk = null;
+  const canAsk = () => wants("why") && !guests();
+  const whyButton = (data, name = "Why?") => canAsk() ? `<button type="button" class="ask-why" ${Object.entries(data).map(([key, value]) => `data-${key}="${esc(value)}"`).join(" ")}>${name}</button>` : "";
+  const REFUSED = {not_enabled:"That part of the 3D house is turned off.", guests:"Not shown while guests are here.", unauthorized:"You can’t see that device."};
+  async function askWhy({entity, at, said, title = ""}) {
+    const mine = why = {title, loading:true, live:live()};
+    if (replay?.tale) story.pause(true);
+    card = null; layout(); paint();
+    $("why").querySelector("[data-why-over]")?.focus({preventScroll:true});
+    try {
+      const row = await hass().callWS({type:"sentient/house/why", ...(entity && {entity}), ...(at && {at}), ...(said && {said})});
+      if (why !== mine) return;
+      Object.assign(mine, {loading:false, row:row || {}, title:title || row?.name || ""});
+      if (list(row?.walk).length > 1 && !replay?.tale) walk = walkOf(row.walk);
+    } catch (error) {
+      if (why !== mine) return;
+      Object.assign(mine, {loading:false, failed:REFUSED[error?.code] || "That didn’t work."});
+    }
+    if (!gone) { fire("security"); paint(); }
+  }
+  function whyOver() {
+    const was = why;
+    why = null;
+    if (!replay?.tale) walk = null;
+    layout(); paint();
+    if (was && replay?.tale) story.pause(false);
+  }
+  /* the ground from one camera's view to the next, round the house and never through it */
+  function walkOf(cameras) {
+    const spots = cameras.map((id) => { for (const F of FL) for (const view of F.sight.views) if (view.camera.id === id) return {f:F.f, p:groundOf(view)}; return null; }).filter(Boolean);
+    const all = spots.filter((spot) => spot.f === spots[0].f), house = all.length ? FL[all[0].f].house : null;
+    return all.length > 1 ? {f:all[0].f, way:all.slice(1).flatMap((spot, i) => wayRound(all[i].p, spot.p, house).slice(i ? 1 : 0)), at:clock} : null;
+  }
+  const groundOf = ({x, z, edge}) => { const [a, b] = edge[edge.length >> 1], l = Math.hypot(a - x, b - z), k = Math.min(.5, 2.6 / Math.max(l, .1)); return [x + (a - x) * k, z + (b - z) * k]; };
+
+  /* ---------- The story of your day ---------- */
+  /* What happened while somebody was out, today or last night, one moment at a time: the house turns to where it was, as it was
+     then, with the camera's clip beside it and Sentient telling it. */
+  let shown = null, playingFilm = null, welcome = null, homeAt = 0;
+  const TOLD = "sentient-house-story", FRESH = 180 * MINUTE;
+  const story = createStory({ask:(message) => hass().callWS(message), address:(path) => hass().hassUrl ? hass().hassUrl(path) : path, show:(m) => showMoment(m), changed:() => { if (!gone && home) paint(); }});
+  function tell(period) {
+    if (!wants("story") || guests()) return;
+    if (replay && !replay.tale) stopReplay();
+    stopPretend(); dayAt = null; why = null; card = null; alert = null; said = null; star = null; near = false; choosing = false; tool = "";
+    replay ??= {tale:true, was:{shut, spin, lens:lens === "more" ? "light" : lens, focus}, at:Date.now()};
+    focus = null; lens = "watch";
+    if (welcome) { try { localStorage.setItem(TOLD, welcome.end); } catch { /* it is offered again, which does no harm */ } welcome = null; }
+    fire("ai"); story.open(period);
+  }
+  function showFilm(event) {
+    if (playingFilm?.dataset.event === (event || undefined)) return;
+    playingFilm?.stop(); playingFilm = null;
+    if (event) { const mine = playingFilm = film(event, (path) => hass().hassUrl ? hass().hassUrl(path) : path, () => { if (playingFilm === mine) { mine.stop(); playingFilm = null; layout(); } }); $("film").replaceChildren(mine); }
+  }
+  /* where a moment is on the model: its camera, its door, or the room of whatever it is about */
+  function placeOf(m) {
+    const camera = home.cameras.find((row) => row.id === m.camera), doors = home.openings.filter((opening) => opening.sensor && list(m.entities).includes(opening.sensor));
+    const door = doors.find((opening) => !opening.inner) || doors[0], room = camera ? whole(camera.room) : door ? whole(door.room) : list(m.entities).map((id) => roomFor(hass(), home, {entity_id:id})).find(Boolean) || null;
+    return {camera, room, side:camera ? sideOf(home, room) : door && !door.inner ? roomOf(door.room)?.out ? sideOf(home, whole(door.room)) : door.side : "",
+      name:camera ? app.name(camera.id) : upper(list(m.opened).join(", ")) || upper(door?.name || "") || room?.name || (list(m.entities)[0] ? app.name(m.entities[0]) : "")};
+  }
+  function showMoment(m) {
+    const place = m && placeOf(m);
+    shown = m ? {camera:place.camera?.id || "", name:place.name} : null;
+    walk = m && list(m.walk).length > 1 ? walkOf(m.walk) : null;
+    pointing = null;
+    if (m) {
+      replay.at = Date.parse(m.at) - 3000;
+      t = clamp(Math.round(NOW - (Date.now() - replay.at) / MINUTE), 0, NOW - 1);
+      shut = Boolean(place.side || !place.room);   // something inside the house opens it: the rest is seen from outside
+      if (place.side) spin = facing(place.side, spin);
+      if (place.room && !place.camera) pointing = {rooms:[place.room], until:Infinity};
+      fire(m.kind === "alert" || m.kind === "visitor" ? "security" : "ai");
+    } else { shut = true; replay.at = Date.now(); t = NOW - 1; }
+    showFilm(m?.event);
+    layout();
+  }
+  function rollTale(dt) {
+    story.tick(dt);
+    const {now} = story;
+    if (shown && now && !now.paused) {
+      replay.at += dt * 4000;   // a little quicker than it was, so a door is seen to open
+      t = clamp(Math.round(NOW - (Date.now() - replay.at) / MINUTE), 0, NOW - 1);
+      if (Math.floor(replay.at / 2000) !== replay.tick) { replay.tick = Math.floor(replay.at / 2000); paint(); }
+    }
+    wake();
+  }
+  /* somebody has just come home: what happened while they were out is one tap away. Asked once for each time somebody comes in. */
+  async function cameHome() {
+    if (!wants("story") || guests()) { welcome = null; return; }
+    const since = Math.max(0, ...Object.values(states()).filter((state) => state?.entity_id?.startsWith("person.") && state.state === "home").map((state) => Date.parse(state.last_changed) || 0));
+    if (welcome && Date.now() - Date.parse(welcome.end) > FRESH) { welcome = null; stale = 1; }
+    if (since <= homeAt || Date.now() - since > FRESH) return;
+    homeAt = since;
+    try {
+      const row = await hass().callWS({type:"sentient/house/story"}), out = list(row?.periods)[0];
+      let had = "";
+      try { had = localStorage.getItem(TOLD) || ""; } catch { /* storage switched off */ }
+      if (gone || out?.kind !== "out" || !list(row.moments).length || out.end === had || Date.now() - Date.parse(out.end) > FRESH) return;
+      welcome = {end:out.end, name:out.name || "", id:out.id};
+      stale = 1;
+    } catch { /* switched off, or not for this person */ }
+  }
+  const hello = () => welcome && live() && !replay ? `<button type="button" class="pill hello" data-tell="${esc(welcome.id)}">${picture("play")}${welcome.name ? `${own(welcome.name)}: ` : ""}${line("While you were out")}</button>` : "";
+  function taleSays() {
+    const told = story.now;
+    return told ? storySays(told, {clockAt, picture, where:shown?.name, why:canAsk()}) : "";
   }
 
   /* ---------- The sun ---------- */
@@ -371,7 +490,7 @@ export function createHouse(app) {
   }
 
   /* ---------- Under More: what each of its views lists ---------- */
-  const TOOLS = [["leave", "leave", "Leaving", "checks"], ["bed", "moon", "Bedtime", "checks"], ["trouble", "battery", "Trouble spots", "troubles"], ["jobs", "tools", "Jobs due", "troubles"],
+  const TOOLS = [["story", "story", "The story of your day", "story"], ["leave", "leave", "Leaving", "checks"], ["bed", "moon", "Bedtime", "checks"], ["trouble", "battery", "Trouble spots", "troubles"], ["jobs", "tools", "Jobs due", "troubles"],
     ["exit", "exit", "Way out", "safety"], ["day", "clock", "The day in a minute", "closer"], ["try", "scene", "Try a routine", "routines"], ["views", "star", "My views", "closer"]];
   const tools = () => forGuests() ? [] : TOOLS.filter(([key, , , part]) => wants(part) && (key !== "day" || past) && (key !== "exit" || routes.length));
   let extras = {}, extrasAt = 0, rows = [], sure = null, routes = [], views = [], danger = [], dayAt = null;
@@ -426,6 +545,7 @@ export function createHouse(app) {
     if (row.id) app.info(row.id);
   }
   function openTool(key) {
+    if (key === "story") return tell();
     stopPretend(); dayAt = null; t = NOW; sure = null; focus = null; near = false;
     tool = key; choosing = false;
     if (key === "day") { dayAt = 0; t = 0; shut = false; }
@@ -512,7 +632,7 @@ export function createHouse(app) {
   }
 
   /* ---------- Turning to what matters ---------- */
-  let pointing = null, alert = null, saidAt = "";
+  let pointing = null, alert = null, saidAt = "", justSaid = null;   // justSaid: the last line spoken aloud, for as long as "Why?" is worth offering
   const handsOff = () => Date.now() - touchedAt > HANDS_OFF && !replay && !pretend && !turning && !holding && dayAt === null;
   function pointTo(rooms, seconds = 12) {
     if (!wants("points") || !rooms.length) return;
@@ -526,17 +646,27 @@ export function createHouse(app) {
     const log = app.sensor("last_spoken"), last = list(log?.attributes?.log).filter((row) => row.said).reduce((a, b) => !a || Date.parse(b.time) > Date.parse(a.time) ? b : a, null);
     const was = saidAt;
     saidAt = last?.time || "";
-    if (was && saidAt && saidAt !== was && Date.now() - Date.parse(saidAt) < 30000 && !guests() && handsOff()) pointTo(roomsSaid(home, last.said));
+    if (!was || !saidAt || saidAt === was || Date.now() - Date.parse(saidAt) > 30000 || guests()) return;
+    if (canAsk()) { justSaid = {text:last.said, time:saidAt, until:Date.now() + clamp(last.said.length * 90, 15000, 40000)}; stale = 1; }
+    if (handsOff()) pointTo(roomsSaid(home, last.said));
   }
   /* somebody at a door, a gate or the bell: turn to it and show the camera that sees it, then go back to how it was */
   function alertTo(step) {
     if (!wants("points") || forGuests() || !step || danger.length || !handsOff() && !alert) return;
     const side = step.side || sideOf(home, step.camera && whole(home.cameras.find((camera) => camera.id === step.camera)?.room));
-    const nearest = step.camera || home.cameras.filter((camera) => sideOf(home, whole(camera.room)) === side || whole(camera.room) === step.room)[0]?.id || "";
+    const nearest = step.camera || cameraAt(step.id) || home.cameras.filter((camera) => sideOf(home, whole(camera.room)) === side || whole(camera.room) === step.room)[0]?.id || "";
     alert = {...step, camera:nearest, until:Date.now() + ALERT, was:alert?.was || {lens, shut, spin, focus, tool, near}};
     idling = false; lens = "watch"; focus = null; near = false; shut = true; choosing = false; tool = "";
     if (side) spin = facing(side, spin);
     fire("security"); layout(); paint();
+  }
+  /* the camera placed to look at a door or a gate, the closest of them: from where it stands and which way it faces, not from its name */
+  function cameraAt(sensor) {
+    const seeing = FL.flatMap((F) => F.openings.filter((one) => one.sensor === sensor).flatMap((one) => {
+      const x = one.ns ? one.m : one.k + one.out[0] * .5, z = one.ns ? one.k + one.out[1] * .5 : one.m;
+      return F.sight.views.filter((view) => within([x, z], [[view.x, view.z], ...view.edge])).map((view) => [Math.hypot(view.x - x, view.z - z), view.camera.id]);
+    }));
+    return seeing.sort((a, b) => a[0] - b[0])[0]?.[1] || "";
   }
   function alertOver() {
     const {was} = alert;
@@ -549,11 +679,11 @@ export function createHouse(app) {
   function watchDoors(from, to) {
     if (!wants("points")) return;
     const came = (id) => from[id]?.state === "off" && to[id]?.state === "on";
-    for (const door of outsideDoors(home)) if (came(door.sensor)) return alertTo({name:door.name, does:"open", side:roomOf(door.room)?.out ? sideOf(home, whole(door.room)) : door.side, room:door.room});
-    for (const camera of home.cameras) if (came(personSensor(camera.id))) return alertTo({name:camera.name, does:"person", camera:camera.id});
+    for (const door of outsideDoors(home)) if (came(door.sensor)) return alertTo({id:door.sensor, name:door.name, does:"open", side:roomOf(door.room)?.out ? sideOf(home, whole(door.room)) : door.side, room:door.room});
+    for (const camera of home.cameras) if (came(personSensor(camera.id))) return alertTo({id:personSensor(camera.id), name:camera.name, does:"person", camera:camera.id});
     for (const id of bells) {
       const rang = id.startsWith("event.") ? from[id] && to[id]?.state !== from[id].state && !DOWN.includes(to[id]?.state) && !DOWN.includes(from[id].state) : came(id);
-      if (rang) return alertTo({name:app.name(id), does:"bell", side:sideOf(home, roomFor(hass(), home, {entity_id:id, name:app.name(id)})) || "N"});
+      if (rang) return alertTo({id, name:app.name(id), does:"bell", side:sideOf(home, roomFor(hass(), home, {entity_id:id, name:app.name(id)})) || "N"});
     }
   }
   let bells = [];
@@ -718,7 +848,9 @@ export function createHouse(app) {
     const bare = lens === "light" || idling, day = $("day").hidden ? 0 : 1;
     const foot = idling ? 90 : (narrow ? bare ? 178 : 268 : squat && (bare || watching()) ? 150 : 274) - (day ? 0 : 50), top = squat ? 92 : W > 1500 ? 140 : 118;
     stage.classList.toggle("no-day", !day);
-    if (focus && near) {   // stood inside it: the room fills the screen, and a finger turns it
+    stage.classList.toggle("tale", Boolean(replay?.tale));
+    if (replay?.tale) layTale();
+    else if (focus && near) {   // stood inside it: the room fills the screen, and a finger turns it
       const box = [narrow ? 14 : 30, narrow ? 130 : top - 10, W - (narrow ? 14 : 30), V - (narrow ? 150 : squat ? 90 : 140)], tall = [0, 1.15];
       const g = fit(parts(focus).flatMap(({r:[a, b, c, d]}) => tall.flatMap((y) => [[a, y, b], [c, y, b], [a, y, d], [c, y, d]])), .62, nearSpin, box);
       for (const G of FL) Object.assign(G.g, G === FL[focus.f] ? {...g, a:.62, b:nearSpin, d:1} : {d:0});
@@ -734,7 +866,7 @@ export function createHouse(app) {
       orb = narrow ? {x:W - 62, y:V * .52 + 46, r:44} : {x:W * .885, y:V * .25, r:Math.min(V * .1, 105)};
       uni.uM.value = s;
     } else if (shut) {
-      const low = idling ? V - foot : V - (bare && !narrow ? 158 - (day ? 0 : 50) : foot) - 30, tilt = narrow ? .5 : .44;
+      const sheet = why && !narrow ? Math.min(V * .52, 460) + 6 : 0, low = Math.min(V - sheet, idling ? V - foot : V - (bare && !narrow ? 158 - (day ? 0 : 50) : foot) - 30), tilt = narrow ? .5 : .44;
       if (narrow) { const r = Math.min(V * .066, 62); orb = {x:W / 2, y:152 + r, r}; }
       else { const r = Math.min((low - top) * .4, W * .135); orb = {x:Math.max(W * .2, r * 1.15 + 18), y:(top + low) / 2, r}; }
       shutBox = narrow ? [14, orb.y + orb.r + 18, W - 14, low] : [orb.x + orb.r * 1.13 + 24, top, W - 26, low];
@@ -768,7 +900,7 @@ export function createHouse(app) {
       uni.uM.value = s;
     }
     if (!shut) for (const F of FL) F.g.z = 0;
-    const floorOf = focus ? narrow ? V * .52 : V - 140 + (day ? 0 : 50) : V - foot;   // where the pictures or the buttons begin: no camera's view goes past it
+    const floorOf = replay?.tale ? shutBox[3] : focus ? narrow ? V * .52 : V - 140 + (day ? 0 : 50) : V - foot;   // where the pictures or the buttons begin: no camera's view goes past it
     uni.uLow.value.set(1 - 2 * floorOf / V, 80 / V);
     const D0 = V / 2 / Math.tan(Math.PI / 18);
     cam.aspect = W / V; cam.position.set(0, 0, D0); cam.near = D0 * .3; cam.far = D0 * 2.4;
@@ -778,13 +910,34 @@ export function createHouse(app) {
     $("out-of").hidden = !near; stage.classList.toggle("inside", near); stage.classList.toggle("shut", shut); stage.classList.toggle("idle", idling);
     $("flipn").hidden = !narrow || !!focus; $("fold").hidden = !narrow || !!focus || shut; $("hint").hidden = !shut || Boolean(replay) || idling || Boolean(alert);
     place("state", `top:${orb.y + orb.r + (narrow ? 4 : 30)}px;left:${orb.x}px`);
-    $("state").hidden = !!focus || narrow || orb.y + orb.r + 58 > V - (shut ? 158 : 262);
+    $("film").hidden = !playingFilm;
+    $("state").hidden = !!focus || Boolean(replay?.tale) || narrow || orb.y + orb.r + 58 > V - (shut ? 158 : 262);
     place("now", `left:${orb.x}px;top:${orb.y + orb.r + (narrow ? -20 : 14)}px`);
     const drop = day ? 0 : 50;
     place("shelf", narrow ? `bottom:${176 - drop}px;height:84px` : `bottom:${152 - drop}px;height:116px`);
     place("open", narrow ? `left:16px;right:16px;top:${V * .52}px;bottom:${180 - drop}px;overflow:auto`
       : `left:${W * .57}px;width:${Math.min(W * .36, 600)}px;top:${V * .36}px;max-height:${V * .64 - 146}px;overflow:hidden auto`);
     wake();
+  }
+  /* while a story is told: the house in the middle, the words along the bottom beside the orb, and the clip on a screen of its own */
+  function layTale() {
+    const filmed = Boolean(playingFilm), words = narrow ? 252 : squat ? 164 : 226, edge = narrow ? 14 : 30, top = narrow ? 118 : squat ? 60 : 112, low = V - words - 14, gap = 24;
+    const wide = Math.min(narrow ? W - edge * 2 : W * .4, (narrow ? Math.min(V * .27, 260) : low - top) * 16 / 9), high = wide * 9 / 16;
+    place("film", narrow ? `left:${(W - wide) / 2}px;top:${top}px;width:${wide}px;height:${high}px` : `left:${edge}px;top:${top + (low - top - high) / 2}px;width:${wide}px;height:${high}px`);
+    place("tale", `left:${narrow ? edge : 178}px;right:${edge}px;height:${words - 14}px;bottom:14px`);
+    orb = narrow ? {x:edge + 26, y:V - words + 26, r:26} : {x:94, y:V - words / 2 - (squat ? 0 : 16), r:squat ? 40 : 60};
+    const box = shutBox = narrow ? [edge, top + (filmed ? high + 14 : 0), W - edge, low] : [filmed ? edge + wide + gap : edge, top, W - edge, low];
+    if (shut) {
+      const tilt = narrow ? .5 : .44, g = fit(outline, tilt, spin, box);
+      for (const F of FL) { const up = F.f * STOREY * g.s; Object.assign(F.g, {x:g.x, y:g.y + up * Math.cos(tilt), z:up * Math.sin(tilt), s:g.s, a:tilt, b:spin, d:1}); }
+      uni.uM.value = g.s;
+    } else {   // the floors side by side where there is the width for it, else one above the other
+      const n = FL.length, across = (box[2] - box[0]) / (box[3] - box[1]) > 1.6, one = across ? (box[2] - box[0] - gap * (n - 1)) / n : (box[3] - box[1] - gap * (n - 1)) / n;
+      const boxes = FL.map((F, i) => across ? [box[0] + i * (one + gap), box[1], box[0] + i * (one + gap) + one, box[3]] : [box[0], box[1] + (n - 1 - i) * (one + gap), box[2], box[1] + (n - 1 - i) * (one + gap) + one]);
+      const s = Math.min(...FL.map((F, i) => fit(F.pts, .9, 0, boxes[i]).s));
+      FL.forEach((F, i) => Object.assign(F.g, fit(F.pts, .9, 0, boxes[i], s), {a:.9, b:0, d:1}));
+      uni.uM.value = s;
+    }
   }
   function size() {
     W = stage.clientWidth; V = stage.clientHeight;
@@ -796,6 +949,17 @@ export function createHouse(app) {
     for (const node of tags.values()) node._w = undefined;
     layout();
     if (home) paint();
+  }
+
+  /* the clip's screen is thrown by its own camera: two faint edges of light from the one to the other */
+  function beamFilm() {
+    const F = FL.find((one) => one.sight.views.some((view) => view.camera.id === shown?.camera)), view = F?.sight.views.find((one) => one.camera.id === shown.camera), box = $("film");
+    if (!view) return;
+    F.group.updateMatrixWorld();
+    v3.set(view.x, eyeHeight(view.camera), view.z).applyMatrix4(F.group.matrixWorld);
+    const from = [v3.x, v3.y, 0], {offsetLeft:x, offsetTop:y, offsetWidth:w, offsetHeight:h} = box, ends = narrow ? [[x, y + h], [x + w, y + h]] : [[x + w, y], [x + w, y + h]];
+    for (const [px, py] of ends) beam.seg(from, world({x:px, y:py}), CY, .3 + .08 * Math.sin(clock * 5), 1.8);
+    beam.seg(from, world({x:(ends[0][0] + ends[1][0]) / 2, y:(ends[0][1] + ends[1][1]) / 2}), CY, .12, 14);
   }
 
   /* ---------- Names, things and warnings pinned to the model ---------- */
@@ -923,9 +1087,10 @@ export function createHouse(app) {
       const point = room.out && !gardens() ? beside(room, q ? q.ns ? q.m : q.k : (room.r[0] + room.r[2]) / 2, inFront(home, room) ? AHEAD - .4 : .75) : q?.low ? (q.ns ? [q.m, .3, q.k - q.out[1] * 1.2] : [q.k - q.out[0] * 1.2, .3, q.m]) : q ? shut ? q.ns ? [q.m, 2.6, q.k + q.out[1] * .3] : [q.k + q.out[0] * .3, 2.6, q.m]
         : q.ns ? [q.m, .1, q.k + q.out[1] * (q.door ? .75 : 1)] : [q.k + q.out[0] * (q.door ? .5 : 1), q.door ? 1.3 : .4, q.m]
         : [(room.r[0] + room.r[2]) / 2, .6, room.r[3]];
-      tag("o-" + contact.id, `${leaks.some((row) => row.id === contact.id) ? picture("heat") : sky.rain > .02 && q && !q.door && !q.low ? picture("drop") : ""}${own(upper(contact.name))} <i>${(lens === "watch" || focus) && !replay ? span(contact.minutes) : "open"}</i>`, "warn", room.f, point, contact.name, shut ? {fold:""} : {look:room.id});
-      tags.get("o-" + contact.id).toggleAttribute("data-fold", shut);
-      if (!shut) tags.get("o-" + contact.id).dataset.look = room.id;
+      tag("o-" + contact.id, `${leaks.some((row) => row.id === contact.id) ? picture("heat") : sky.rain > .02 && q && !q.door && !q.low ? picture("drop") : ""}${own(upper(contact.name))} <i>${(lens === "watch" || focus) && !replay ? span(contact.minutes) : "open"}</i>`, "warn", room.f, point, contact.name, {});
+      const node = tags.get("o-" + contact.id), asks = canAsk() && live() && (lens === "watch" || Boolean(focus));   // under Watch, and in its own room, a tap says what Sentient made of it
+      node.toggleAttribute("data-fold", shut && !asks);
+      for (const [key, value] of [["look", !shut && !asks && room.id], ["why", asks && contact.id], ["name", asks && upper(contact.name)]]) if (value) node.dataset[key] = value; else delete node.dataset[key];
     }
     for (const [id, node] of tags) if (!node._on) { node.remove(); tags.delete(id); }
   }
@@ -1189,14 +1354,21 @@ export function createHouse(app) {
     }
     if (F.sight && lens === "watch") for (const [G, {camera, x, z, edge}] of eyes()) {
       if (G !== F) continue;
-      const colour = seen(camera.id) ? HEED : CY, from = [x, eyeHeight(camera), z], ground = ([a, b]) => [a, .06, b];
+      const colour = lookedAt(camera.id) ? HEED : CY, from = [x, eyeHeight(camera), z], ground = ([a, b]) => [a, .06, b];
       L.seg(from, ground(edge[0]), colour, .55, 1.6, 0, 3); L.seg(from, ground(edge.at(-1)), colour, .55, 1.6, 0, 3);
       L.path(edge.map(ground), colour, .5, 1.6, 0, 3);
       if (seen(camera.id)) {   // somebody is somewhere in this picture: where in it, nobody can say
-        const [a, b] = edge[edge.length >> 1], l = Math.hypot(a - x, b - z), k = Math.min(.5, 2.6 / Math.max(l, .1));
-        F.fig.put(x + (a - x) * k, 0, z + (b - z) * k, [1, .5, .2], 1.3);
-        L.ring(x + (a - x) * k, .03, z + (b - z) * k, .3 + .3 * ((clock * .6) % 1), HEED, 1 - (clock * .6) % 1, 2.4);
+        const [a, b] = groundOf({x, z, edge});
+        F.fig.put(a, 0, b, [1, .5, .2], 1.3);
+        L.ring(a, .03, b, .3 + .3 * ((clock * .6) % 1), HEED, 1 - (clock * .6) % 1, 2.4);
       }
+    }
+    if (walk?.f === F.f && (gardens() || replay?.tale)) {   // from one camera to the next: the way that was open to them, and somebody walking it
+      const u = calm.matches ? 1 : ((clock - walk.at) % 6) / 5, way = walk.way.map(([x, z]) => [x, .07, z]), [x, z] = partWay(walk.way, u);
+      L.path(way, HEED, .35 + .2 * pulse, 5, 0, 3);
+      for (const [px, , pz] of way) L.ring(px, .04, pz, .16, HEED, .8, 2.4);
+      F.fig.put(x, 0, z, [1, .5, .2], 1.5);
+      L.ring(x, .05, z, .3 + .25 * ((clock * .8) % 1), HEED, 1.2 * (1 - (clock * .8) % 1), 3);
     }
     L.end(); F.fig.end();
   }
@@ -1206,7 +1378,7 @@ export function createHouse(app) {
     for (const F of FL) {
       F.sight.mesh.visible = F.sight.views.some((view) => now.has(view));
       F.sight.views.forEach((view, i) => {
-        const person = seen(view.camera.id), colour = person ? HEED : CY;
+        const person = lookedAt(view.camera.id), colour = person ? HEED : CY;
         F.sight.colours[i].set(...colour, now.has(view) ? (person ? 1.5 : 1) * (1 - .6 * F.pictures[i].on.value) : 0);
       });
     }
@@ -1248,7 +1420,8 @@ export function createHouse(app) {
   }
   function drawBeams(open) {
     beam.start();
-    if (!shut && !focus && cut < .4) {
+    if (replay?.tale && playingFilm) beamFilm();
+    else if (!shut && !focus && cut < .4) {
       const from = world(orbNow);
       for (const [room, colour, strong, contact] of beams(open)) {
         const F = FL[room.f], pin = contact && tags.get("o-" + contact);
@@ -1290,17 +1463,19 @@ export function createHouse(app) {
     if (holo?.cam && holo._fov) { holo.cam.fov = holo._fov; holo.cam.updateProjectionMatrix(); }
     holo = null;
   }
-  const mode = () => asking ? "think" : app.mode() || (said ? "speak" : "");
+  const mode = () => asking ? "think" : replay?.tale ? story.speaking ? "speak" : story.now?.loading ? "think" : "" : app.mode() || (said ? "speak" : "");
 
   /* ---------- What it says along the top, and the shelf under the house ---------- */
   function headline() {
+    if (replay?.tale) { const told = story.now, row = list(told?.periods).find((one) => one.id === told.period); return row ? `${row.name ? `${own(row.name)}: ` : ""}${line(periodName(row))}` : line("The story of your day"); }
     if (replay) {
       const step = replay.visit.steps[replay.step], at = new Date(replay.at).toLocaleTimeString(locale(), {hour:"2-digit", minute:"2-digit", second:"2-digit", ...(twelve() !== undefined && {hour12:twelve()})});
       return `<b class="clock" data-no-i18n>${at}</b> ${step ? telling(step) : ""}`;
     }
     if (said) return said.ours ? line(said.text) : own(said.text);
     if (asking) return line("Thinking");
-    if (alert) return `${own(upper(alert.name))}: ${line({open:"opened", person:"saw a person", bell:"somebody rang the bell"}[alert.does])}`;
+    if (alert) return `${own(upper(alert.name))}: ${line({open:"opened", person:"saw a person", bell:"somebody rang the bell"}[alert.does])} ${whyButton({why:alert.id, name:upper(alert.name)})}`;
+    if (justSaid && live() && (lens === "light" || lens === "watch")) return `${own(`“${justSaid.text}”`)} ${whyButton({why:"", said:justSaid.time})}`;
     if (lens === "more") return toolSays();
     const open = openNow(), rows = [], coldest = mains.filter((room) => !room.out && degrees(room) != null).sort((a, b) => degrees(a) - degrees(b));
     const opened = () => {
@@ -1326,6 +1501,7 @@ export function createHouse(app) {
     else if (lens === "light" && raining()) rows.push(line("It’s raining."));
     if (leaks.length && (lens === "light" || lens === "warmth")) rows.push(line("Heat is getting out."));
     opened();
+    if (hello()) return `${rows.slice(0, 2).join(" ")}<br>${hello()}`;
     if (lens === "light") {
       const lamps = [...home.lamps, ...home.looseLamps], n = lamps.filter(lit).length, gaps = missing("Lights", lamps);
       if (n && !(narrow && open.length > 2)) rows.push(line(n === 1 ? "1 light is on." : `${n} lights are on.`));
@@ -1347,7 +1523,7 @@ export function createHouse(app) {
   const canvasHeat = (lo) => Array.from({length:11}, (_, i) => `<stop offset="${i * 10}%" stop-color="${css(heat(lo + i))}"/>`).join("");
   function shelf() {
     const node = $("shelf");
-    node.hidden = idling || !!focus || (narrow || shut || squat) && lens === "light" || squat && watching();
+    node.hidden = idling || !!focus || Boolean(replay?.tale) || (narrow || shut || squat) && lens === "light" || squat && watching();
     if (node.hidden) return "";
     if (lens === "light") {
       const on = [...home.lamps, ...home.looseLamps].filter(lit).map((lamp) => [lamp, lampNow(lamp)]).map(([lamp, l]) => [lamp, l.v, css(l.c, .45)])
@@ -1377,7 +1553,7 @@ export function createHouse(app) {
       return rows.slice(0, fit).map((row) => `<button type="button" class="meter" data-info="${esc(row.id)}" style="--v:${(row.watts / most * 100).toFixed(1)}%;--c:${css(effort(load(row.watts)), .15)}">${own(row.name)}<b data-no-i18n>${amount(row.watts)}</b><small>${priced(row.watts)}</small></button>`).join("");
     }
     if (lens === "more") return toolShelf();
-    if (replay) return replay.visit.steps.map((step, i, all) => narrow && Math.abs(i - clamp(replay.step, 1, Math.max(1, all.length - 2))) > 1 ? "" : `<p class="step${i === replay.step ? " on" : i < replay.step ? " was" : ""}"><b data-no-i18n>${clockAt(step.at)}</b>${telling(step)}</p>`).join("");
+    if (replay) return replay.visit.steps.map((step, i, all) => narrow && Math.abs(i - clamp(replay.step, 1, Math.max(1, all.length - 2))) > 1 ? "" : `<p class="step${i === replay.step ? " on" : i < replay.step ? " was" : ""}"><b data-no-i18n>${clockAt(step.at)}</b>${telling(step)} ${i === replay.step ? whyButton({why:step.do === "said" ? "" : step.camera || step.id, at:new Date(step.at).toISOString(), name:step.do === "said" ? "" : upper(step.name)}) : ""}</p>`).join("");
     if (lens === "watch") {
       loadVisits();
       if (choosing && visits.length) return `<button type="button" class="pill" data-visits>Cameras</button>${visits.map(visitButton).join("")}`;
@@ -1386,7 +1562,7 @@ export function createHouse(app) {
       return again + cameras.map(cameraTile).join("");
     }
     const lines = guests() ? [] : list(app.sensor("last_spoken")?.attributes?.log).filter((row) => row.said && Date.parse(row.time) <= stamp(t)).sort((a, b) => Date.parse(b.time) - Date.parse(a.time)).slice(0, 4);
-    return lines.map((row) => `<p class="line">${own(`“${row.said}”`)}<small data-no-i18n>${clockAt(row.time)}</small></p>`).join("");
+    return lines.map((row) => `<p class="line">${own(`“${row.said}”`)}<small><span data-no-i18n>${clockAt(row.time)}</span> ${whyButton({why:"", said:row.time})}</small></p>`).join("");
   }
   const cameraTile = (id) => {
     const url = live() ? states()[id]?.attributes?.entity_picture : "", still = url?.startsWith("/api/") ? (hass().hassUrl ? hass().hassUrl(url) : url) : "";
@@ -1487,11 +1663,11 @@ export function createHouse(app) {
     const state = states()[card];
     return dimmer(lamp) + (canTint(state) ? `<div class="tints">${TINTS.map(([c, k]) => `<button type="button" data-tint="${k}" style="--c:${c}" aria-label="${k} K" data-no-i18n></button>`).join("")}</div>` : "")
       + (canColour(state) ? `<div class="tints">${HUES.map((h) => `<button type="button" data-hue="${h.join()}" style="--c:${css(hue(h), .06)}" aria-label="Colour"></button>`).join("")}</div>` : "")
-      + `<div class="chips"><button type="button" class="pill" data-card-info>More details</button><button type="button" class="pill" data-card="">Close</button></div>`;
+      + `<div class="chips"><button type="button" class="pill" data-card-info>More details</button>${canAsk() ? `<button type="button" class="pill" data-why="${esc(card)}" data-name="${esc(lamp.name)}">Why?</button>` : ""}<button type="button" class="pill" data-card="">Close</button></div>`;
   }
   const openCard = (id) => { card = id; const lamp = lampOf(id); $("card").setAttribute("aria-label", lamp?.name || ""); paint(); };
   const typing = () => root.activeElement?.closest?.("#open form") && root.activeElement.value;
-  let panelOf = null;
+  let panelOf = null, whyFilm = null;
   const drawn = {}, put = (id, html) => { if (drawn[id] === html) return false; $(id).innerHTML = drawn[id] = html; return true; };
   let holding = false;   // a slider under a finger isn't redrawn: it would be let go
   function paint() {
@@ -1513,6 +1689,13 @@ export function createHouse(app) {
     put("voice", headline());
     $("voice").classList.toggle("long", (said?.text || (star != null && lens === "mind" && remembered()[star]?.text) || "").length > 150);
     $("voice").hidden = !!focus && !said && !asking;
+    if (put("tale", taleSays())) $("tale").hidden = !drawn.tale;
+    if (put("why", why ? whySays(why, clockAt) : "")) {
+      $("why").hidden = !why;
+      const slot = $("why").querySelector("[data-film]");
+      whyFilm?.stop(); whyFilm = null;
+      if (slot) slot.replaceChildren(whyFilm = film(slot.dataset.film, (path) => hass().hassUrl ? hass().hassUrl(path) : path, () => slot.remove()));
+    }
     if (!holding) {
       if (put("shelf", shelf())) stills(true);
       $("open").hidden = !focus || near;
@@ -1687,6 +1870,7 @@ export function createHouse(app) {
     closing = app.closeDrawer();
     if (idling) { idling = false; closing = true; layout(); paint(); }   // nobody was here: the first touch only wakes it
     if (card && !event.target.closest?.("#card")) { card = null; closing = true; paint(); }
+    if (why && !event.target.closest?.("#why")) { closing = true; whyOver(); }
     if (alert) alert = null;   // somebody is here now, so it stays where it is
     if (closing) event.stopPropagation();
   }, true);
@@ -1697,6 +1881,11 @@ export function createHouse(app) {
     if (heldFired) { heldFired = false; return; }
     const x = button.dataset;
     if ("leave" in x) app.leave();
+    else if ("why" in x) askWhy({entity:x.why, at:x.at, said:x.said, title:x.name});
+    else if ("whyOver" in x) whyOver();
+    else if (x.tellOf) tell(x.tellOf);
+    else if (x.tellTo) story.go(+x.tellTo);
+    else if ("tell" in x) tellKey(x.tell);
     else if (button.id === "talk") app.talk();
     else if ("fold" in x) fold();
     else if (button.id === "clock") fold();
@@ -1730,9 +1919,24 @@ export function createHouse(app) {
     else if (x.look) look(roomOf(x.look));
     else if ("back" in x) look(null);
     else if (x.star) { star = star === +x.star ? null : +x.star; if (star != null) fire("ai"); paint(); }
-    else if (x.camera) app.cameras(x.camera);
+    else if (x.camera) { if (why) whyOver(); app.cameras(x.camera); }
     else if (x.info) app.info(x.info);
     else if ("allOff" in x) { for (const lamp of [...home.lamps, ...home.looseLamps].filter(lit)) send(lamp.id, false); fire("lights"); paint(); }
+  });
+  function tellKey(key) {
+    const told = story.now;
+    if (!told) return tell(key);
+    if (key === "close") stopReplay();
+    else if (key === "again") story.go(0);
+    else if (key === "back" || key === "next") story.step(key === "back" ? -1 : 1);
+    else if (key === "pause") story.pause();
+    else if (key === "sound") story.sound();
+    else if (key === "why" && told.moments[told.i]) { const m = told.moments[told.i]; story.pause(true); why = {title:shown?.name || "", row:m, live:false}; paint(); }   // the whole of it is already here
+  }
+  root.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !why && !replay?.tale) return;
+    event.stopPropagation();
+    if (why) whyOver(); else stopReplay();
   });
   function setMood(room, key) {
     const mood = MOODS.find((row) => row[0] === key);
@@ -1877,9 +2081,10 @@ export function createHouse(app) {
   }
   canvas.addEventListener("pointerdown", (event) => {
     const p = at(event);
-    if (replay) { stopReplay(); return; }
+    if (replay && !replay.tale) { stopReplay(); return; }
     if (shut && !inBox(p)) return;
     canvas.setPointerCapture(event.pointerId);
+    if (replay?.tale && !shut) return story.pause();
     grab = shut ? {turn:true, x:p[0], from:spin} : near ? {inside:true, x:p[0], from:nearSpin, room:under(p), piece:pieceUnder(p)} : {room:under(p), piece:pieceUnder(p), x:p[0]};
     if (grab.room) { hot = grab.room; wake(); }
   });
@@ -1914,7 +2119,7 @@ export function createHouse(app) {
     grab = null; turning = false; hot = null;
     wake();
     if (!g || !tapped) return;
-    if (g.turn) { if (!g.moved) fold(false); return; }
+    if (g.turn) { if (!g.moved) { if (replay?.tale) story.pause(); else fold(false); } return; }
     if (g.inside && g.moved) return;
     if (g.moved) { for (const [lamp, , v] of g.lamps || []) if (v !== undefined) dim(lamp, v); return; }
     const before = lastTap;
@@ -1935,7 +2140,7 @@ export function createHouse(app) {
 
   /* ---------- Running ---------- */
   let showing = false, gone = false, raf = 0, houseAt = 0, orbAt = 0, stale = 0, paintedAt = 0, minuteNow = 0, broken = false;
-  const lively = () => replay || idling || dayAt !== null || pointing || alert || playing.size || leaks.length || danger.length || lens === "more" && tool === "exit" || (shut || gardens()) && outside() || (lens === "power" && usage?.total >= 5) || works.some((work) => work.k || isOn(work)) || raining() || openNow().length || said || lens === "mind" || mains.some((room) => (moved(room) ?? 99) < 12);
+  const lively = () => replay || walk || idling || dayAt !== null || pointing || alert || playing.size || leaks.length || danger.length || lens === "more" && tool === "exit" || (shut || gardens()) && outside() || (lens === "power" && usage?.total >= 5) || works.some((work) => work.k || isOn(work)) || raining() || openNow().length || said || lens === "mind" || mains.some((room) => (moved(room) ?? 99) < 12);
   let idle = false, idleAt = 0, frameAt = 0, frames = 0, spent = 0;
   /* Too slow: draw fewer pixels. If that brings nothing, the pixels weren't what was slow, so put them back and leave it a while.
      A slow spell passes, though (a tablet showing its screensaver gives a page a few frames a second): once it has been smooth
@@ -1969,12 +2174,13 @@ export function createHouse(app) {
       idle = !lively();
       if (alert && Date.now() > alert.until) alertOver();
       if (pointing && Date.now() > pointing.until) { pointing = null; wake(); }
+      if (justSaid && Date.now() > justSaid.until) { justSaid = null; stale = 1; }
       for (const [id, ask] of waiting) if (Date.now() > ask.until) { waiting.delete(id); stale = 1; }
       if (lens === "watch" || focus?.cameras.length) stills();
       if (home) { followSun(); loadPictures(); }
       const minute = Math.floor(Date.now() / MINUTE);
       if (minute !== minuteNow) {
-        if (minuteNow) { if (minute % 5 === 0) trace(); loadPast(); }
+        if (minuteNow) { if (minute % 5 === 0) trace(); loadPast(); cameHome(); }
         minuteNow = minute; stale = 1;
       }
     }
@@ -1996,9 +2202,9 @@ export function createHouse(app) {
     touchedAt = Date.now();
     clearTimeout(rest);
     if (showing) rest = setTimeout(() => {
-      if (danger.length || root.activeElement?.closest?.("form")) return poke();
+      if (danger.length || root.activeElement?.closest?.("form") || replay?.tale && !story.now.paused && story.now.i < story.now.moments.length) return poke();
       if (replay) stopReplay();
-      stopPretend(); dayAt = null; t = NOW; said = null; choosing = false; tool = "";
+      stopPretend(); dayAt = null; t = NOW; said = null; why = walk = null; choosing = false; tool = "";
       if (lens === "more") lens = "light";
       idling = wants("idle");
       fold(true);
@@ -2029,6 +2235,7 @@ export function createHouse(app) {
       api.refresh();
       raf = requestAnimationFrame(loop);
       setTimeout(loadPast, 900);
+      setTimeout(() => { if (showing) cameHome(); }, 1500);
       if (lens === "mind" || wants("notes")) loadKnown();
       if (wants("closer")) loadViews();
       poke();
@@ -2040,6 +2247,8 @@ export function createHouse(app) {
       cancelAnimationFrame(raf);
       clearTimeout(rest);
       settleTap();
+      if (replay?.tale) stopReplay();   // nothing is told to a page nobody sees
+      whyFilm?.stop(); whyFilm = null; why = walk = null;
       idling = false; alert = null; card = null;
       resize.disconnect();
       returnOrb();
@@ -2059,6 +2268,8 @@ export function createHouse(app) {
       if (key === homeKey) { meters = measured; settleWorks(); settlePlayers(); mindDanger(); if (lens === "power" && !meters.length) lens = "light"; note(); return paint(); }
       const was = focus?.id, first = !homeKey;
       homeKey = key;
+      if (replay?.tale) stopReplay();
+      why = walk = null; welcome = null;
       replay = null; meters = measured; visitsAt = hourlyAt = 0;
       home = squeeze(made);
       for (const room of home.rooms) for (const side of ["floor", "walls"]) if (room[side]) room[side] = {...room[side]};
@@ -2113,7 +2324,9 @@ export function createHouse(app) {
         players:players.map((player) => [player.id, player.room]), playing:[...playing].map(([room, row]) => [room, row.id]), sky, season, leaks:leaks.map((row) => row.id), danger:danger.map((row) => row.id), routes:routes.length, views:views.map((view) => view.name), guests:asGuests,
         photos:[...photos.values()].filter((one) => one.ready).length, shut, lens, focus:focus?.name || null, gardens:uni.uOut.value > .5, live:live(), cut, baked, broken, day:!$("day").hidden, asking, rooms:mains.map((room) => room.name),
         works:works.map((work) => ({piece:work.piece, kind:work.kind, id:work.id, on:isOn(work), k:work.k})), power:usage && {total:usage.total, rooms:Object.fromEntries(usage.rooms)}, meters:meters.length,
-        laid:FL.flatMap((F) => F.pictures).filter((one) => one.on.value > .5).map((one) => one.camera.id), visits:visits.length, replay:replay && {at:replay.at, step:replay.step, end:replay.reel.end},
+        laid:FL.flatMap((F) => F.pictures).filter((one) => one.on.value > .5).map((one) => one.camera.id), visits:visits.length, replay:replay && !replay.tale && {at:replay.at, step:replay.step, end:replay.reel.end},
+        why:why && {title:why.title, loading:Boolean(why.loading), film:whyFilm?.dataset.event || null}, walk:walk && walk.way, welcome:Boolean(welcome), film:playingFilm?.dataset.event || null,
+        story:story.now && {i:story.now.i, n:story.now.moments.length, period:story.now.period, paused:story.now.paused, sound:story.now.sound, speaking:story.now.speaking, camera:shown?.camera || null},
         sun:{...sunNow, done:Boolean(sunDir?.done), rooms:sunlit().map((room) => room.name)}, swing:FL.flatMap((F) => F.openings).filter((o) => o.sensor).map((o) => [o.sensor, o.swing ?? null]), lamps:home.lamps.length, things:home.things.length,
         drawnOpen:FL.flatMap((F) => F.openings).filter((o) => o.sensor && stateOf(o.sensor) === "on").map((o) => `${o.gate ? "gate" : o.door ? "door" : "window"} ${o.sensor}`),
         calls:gl.info.render.calls, triangles:gl.info.render.triangles, settled:!dirty, density:gl.getPixelRatio(), orbDensity:holo?.r?.getPixelRatio(),

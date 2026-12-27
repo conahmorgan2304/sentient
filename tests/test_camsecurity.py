@@ -181,7 +181,7 @@ def _plan() -> dict:
         "stairs": [], "items": [],
         "places": {"camera.gate": {"room": "front", "p": [.5, .98], "aim": 0, "h": 2, "wide": 100, "far": 3.5},
                    "camera.garden": {"room": "back", "p": [.5, .01], "aim": 180, "h": 2, "wide": 80, "far": 6},
-                   "camera.shed": {"room": "back", "p": [.5, .5], "aim": 180, "h": 2, "wide": 60, "far": 11}},
+                   "camera.shed": {"room": "back", "p": [.5, .5], "aim": 180, "h": 2, "wide": 24, "far": 11}},
     }
 
 
