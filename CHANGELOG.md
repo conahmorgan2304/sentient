@@ -11,6 +11,14 @@
 - **What stays private.** Nothing is shown to guests, in private rooms, or to a user who may not see that camera or sensor. A live door alert closes it straight away. Nothing is stored.
 - Works over any dashboard, on tablets with Kiosk Satellite, Fully Kiosk or browser_mod. Questions in English for now. Settings → Tablet screen: "Show answers on the nearest screen", on by default.
 
+- Charts are withheld when the underlying state history is incomplete. Heating in another room is not used to explain a room temperature change.
+
+## 2.4.3
+
+- Daytime camera filtering requires every known alarm panel to report disarmed. Armed home, disarming, missing and unreadable panels cannot hold a boundary alert back.
+- Check explicit history counts against each named device, not a shared pool of numbers. Combined counts require distinct devices with the same complete recorded window and count type.
+- Never call unreadable lights off; report which lights could not be read.
+
 ## 2.4.2
 
 - **"Put that change back" reaches the right tool.** These are the words Sentient suggests after changing an automation, but they weren't recognised.

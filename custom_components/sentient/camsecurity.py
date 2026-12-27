@@ -397,8 +397,6 @@ class CameraSecurity:
         """May the picture be checked before anyone is alerted? Only for someone reported inside the boundary by day, with
         somebody known to be home and up and the alarm off. At night, with everyone out, loitering or the alarm set,
         the alert goes at once, as it does whenever any of this can't be told."""
-        from .security_reasoning import ARMED
-
         if reason != "fence" or not self.options.get(CONF_CAMSEC_DESCRIBE) or rt.speech.quiet_hours_now():
             return False
         if getattr(getattr(rt, "sleep", None), "asleep", False):
@@ -407,8 +405,8 @@ class CameraSecurity:
         people = away.people() if away is not None else []
         if not any((st := self.hass.states.get(p)) is not None and st.state == "home" for p in people):
             return False
-        return not any(st.state in ARMED or st.state in ("unknown", "unavailable")
-                       for st in self.hass.states.async_all("alarm_control_panel"))
+        alarms = self.hass.states.async_all("alarm_control_panel")
+        return bool(alarms) and all(st.state == "disarmed" for st in alarms)
 
     async def _look_first(self, rt, camera: str, stamp: tuple, sensor: str,
                           when: datetime | None) -> tuple[bool | None, str | None, dict] | None:
@@ -430,11 +428,12 @@ class CameraSecurity:
 
     def _weigh(self, rt, sensor: str, camera: str | None, reason: str, when: datetime) -> dict[str, Any] | None:
         """The rest of the house's evidence for this alert (setting "security_reasoning"); None when off."""
-        from .security_reasoning import CONF_SECURITY_REASONING, REPEAT_WINDOW, weigh
+        from .security_reasoning import ARMED, CONF_SECURITY_REASONING, REPEAT_WINDOW, weigh
 
         if not self.options.get(CONF_SECURITY_REASONING):
             return None
-        alarm = next((st.state for st in self.hass.states.async_all("alarm_control_panel")), None)
+        alarms = [st.state for st in self.hass.states.async_all("alarm_control_panel")]
+        alarm = next((state for state in alarms if state in ARMED), next(iter(alarms), None))
         entries = []
         for entity_id in self.options.get(CONF_CAMSEC_ENTRIES) or []:
             st = self.hass.states.get(entity_id)

@@ -1,4 +1,5 @@
 {
+ "Camera alerts stay active when the alarm is set or cannot be checked. Sentient also checks device counts separately and reports lights it cannot read.": "Kameravarningar förblir aktiva när larmet är aktiverat eller inte kan kontrolleras. Sentient kontrollerar också antalet händelser per enhet och rapporterar lampor vars tillstånd inte går att läsa.",
  "The house heating is already enabled.": "Husets värme är redan aktiverad.",
  "Sentient now says when the house heating is already enabled.": "Sentient säger nu till om husets värme redan är aktiverad.",
  "Timed switch commands now check the exact device before asking for confirmation.": "Vid tidsinställda kommandon för att slå på eller av kontrolleras nu exakt vilken enhet du menar innan du ombeds bekräfta.",

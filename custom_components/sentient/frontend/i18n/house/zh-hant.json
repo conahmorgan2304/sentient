@@ -1,4 +1,5 @@
 {
+ "Camera alerts stay active when the alarm is set or cannot be checked. Sentient also checks device counts separately and reports lights it cannot read.": "警報已啟用或無法確認警報狀態時，攝影機警示仍會生效。Sentient 也會分別核對各裝置的次數，並回報無法讀取狀態的燈具。",
  "The house heating is already enabled.": "全屋暖氣已經啟用。",
  "Sentient now says when the house heating is already enabled.": "如果全屋暖氣已經啟用，Sentient 現在會直接告知。",
  "Timed switch commands now check the exact device before asking for confirmation.": "定時開關指令現在會先核對指定的裝置，再要求確認。",

@@ -211,8 +211,15 @@ def _thin(points: list[tuple[datetime, float]]) -> list[list[Any]]:
     return [[_iso(when), value] for when, value in out]
 
 
+def _complete(rec: facts.Record) -> bool:
+    """Only draw state intervals where the entire requested history is known."""
+    return not rec.partial and rec.known >= (rec.end - rec.start).total_seconds() - 0.001
+
+
 def spans(rec: facts.Record) -> list[tuple[datetime, datetime]]:
     """When it was on or open."""
+    if not _complete(rec):
+        return []
     begin = rec.began or rec.start
     if not rec.changes:
         return [(begin, rec.end)] if rec.seconds else []
@@ -546,6 +553,10 @@ class ShowAnswers:
         moved = change >= A_CHANGE
         blamed = False
         for state, rec in openings:
+            if not _complete(rec):
+                made_from.add(state.entity_id)
+                steps.append({"text": f"I cannot tell exactly when {facts._the(state.name).lower()} was open; part of the record is missing."})
+                continue
             during = _overlap(spans(rec), begin[0], end[0]) if moved else rec.seconds
             if during < A_WHILE:
                 continue
@@ -565,7 +576,8 @@ class ShowAnswers:
             if len(lanes) == 2:
                 break
         if (heater := facts.device(self.hass, rt, "heating", "on", readable)) is not None and (
-                rec := await facts.record(self.hass, heater, win.start, win.end)) is not None:
+                heater_area := area_of(self.hass, heater.entity_id)) in (None, area.id) and (
+                rec := await facts.record(self.hass, heater, win.start, win.end)) is not None and _complete(rec):
             made_from.add(heater.entity_id)
             start, finish = (begin[0], end[0]) if moved else (win.start, win.end)
             on = _overlap(spans(rec), start, finish)
@@ -577,7 +589,7 @@ class ShowAnswers:
                 text = f"The heating was on for {facts.spell(on)}{' of that time' if moved else ''}"
             lanes.append(_lane(heater, rec, note="off" if not rec.seconds else f"on for {facts.spell(rec.seconds)}"))
             if text:
-                if not blamed and moved and (cold and not on or not cold and on >= A_WHILE):
+                if not blamed and moved and heater_area == area.id and (cold and not on or not cold and on >= A_WHILE):
                     text += ", which is the likeliest reason"
                     blamed = True
                 steps.append({"text": f"{text}.", "lane": len(lanes) - 1})
@@ -589,7 +601,7 @@ class ShowAnswers:
                 extreme = (min if cold else max)(value for _, value in weather)
                 steps.append({"text": f"Outside it got {'down' if cold else 'up'} to {facts._figure(extreme, unit)}."})
         if moved and not blamed:
-            steps.append({"text": f"I can't see a reason in the records{': nothing I can read in there was open' if cold else ''}."})
+            steps.append({"text": "I can't see a reason in the records." if cold and any(not _complete(r) for _, r in openings) else f"I can't see a reason in the records{': nothing I can read in there was open' if cold else ''}."})
         return Show(f"{area.name}, {win.said}", steps, made_from, _chart(win, unit, lines, lanes))
 
     async def _openings(self, area, win: facts.Window, readable):
@@ -599,7 +611,7 @@ class ShowAnswers:
                  and area_of(self.hass, s.entity_id) == area.id
                  and facts._allowed(self.hass, rt, s, registry.async_get(s.entity_id), readable)]
         recs = await asyncio.gather(*(facts.record(self.hass, s, win.start, win.end) for s in found[:8]))
-        out = [(s, r) for s, r in zip(found, recs) if r is not None and r.seconds >= A_WHILE]
+        out = [(s, r) for s, r in zip(found, recs) if r is not None and (not _complete(r) or r.seconds >= A_WHILE)]
         return sorted(out, key=lambda o: (o[0].attributes.get("device_class") != "window", -o[1].seconds))
 
     # ----- beside an answer from somewhere else --------------------------------------------------------------------------
@@ -713,7 +725,7 @@ class ShowAnswers:
                 return None
             back = now - times[-1]
             win = facts.Window(max(now - facts.LOOKBACK, times[-1] - max(back / 5, timedelta(minutes=30))), now, "")
-        if win is None or (rec := await facts.record(self.hass, state, win.start, win.end)) is None:
+        if win is None or (rec := await facts.record(self.hass, state, win.start, win.end)) is None or not _complete(rec):
             return None
         title = f"{state.name}, {win.said}".removesuffix(", ")
         return Show(title, [{"text": said, "lane": 0}], {state.entity_id}, _chart(win, "", [], [_lane(state, rec, note="part of the record is missing" if rec.partial else "")]))
@@ -723,7 +735,7 @@ class ShowAnswers:
         if today is None or before is None:
             return None
         a, b = await asyncio.gather(*(facts.record(self.hass, state, w.start, w.end) for w in (today, before)))
-        if a is None or b is None:
+        if a is None or b is None or not _complete(a) or not _complete(b):
             return None
         day = facts.Window(today.start, today.start + timedelta(days=1), "")
         lanes = [_lane(state, a, "Today"), _lane(state, b, "Yesterday", shift=today.start - before.start)]

@@ -449,6 +449,7 @@ def _daytime(hass, home="home", **extra):
     obj, rt = security(hass, **extra)
     rt.speech.quiet_hours_now = Mock(return_value=False)
     hass.states.async_set("person.one", home)
+    hass.states.async_set("alarm_control_panel.house", "disarmed")
     rt.away = SimpleNamespace(people=lambda: ["person.one"], everyone_away=lambda: home != "home")
     rt.sleep = SimpleNamespace(asleep=False)
     rt.recorded = {"id": "123.event", "_snapshot_used": True}  # Frigate's own event for it, and its picture
@@ -549,3 +550,30 @@ async def test_alert_goes_before_the_picture_when_it_could_matter(hass, why):
 
     await _fence(obj, look)
     assert order == ["alert", "look"] and rt.timeline.add.call_args.kwargs["alert"] is True
+
+
+@pytest.mark.parametrize("alarms", [(), ("armed_home",), ("disarming",), ("unknown",), ("unexpected",),
+                                    ("disarmed", "armed_home"), ("disarmed", "unavailable")])
+async def test_unconfirmed_disarmed_alarm_never_holds_back_boundary_alert(hass, alarms):
+    obj, rt = _daytime(hass)
+    hass.states.async_remove("alarm_control_panel.house")
+    for index, state in enumerate(alarms):
+        hass.states.async_set(f"alarm_control_panel.panel_{index}", state)
+    order = []
+    rt.timeline.add.side_effect = lambda *a, **k: order.append("alert") or {"time": "now"}
+
+    async def look(*_):
+        order.append("look")
+        return False, None
+
+    await _fence(obj, look)
+    assert order == ["alert", "look"]
+    assert rt.timeline.add.call_args.kwargs["alert"] is True
+
+
+async def test_weighing_alert_considers_all_alarm_panels(hass):
+    obj, rt = _daytime(hass, security_reasoning=True)
+    hass.states.async_set("alarm_control_panel.other", "armed_home")
+    when = dt_util.utcnow()
+    obj._said["binary_sensor.garden_person"] = [when - timedelta(minutes=1)] * 2
+    assert obj._weigh(rt, "binary_sensor.garden_person", "camera.garden", "fence", when)["announce"]

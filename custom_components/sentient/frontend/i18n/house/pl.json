@@ -1,4 +1,5 @@
 {
+ "Camera alerts stay active when the alarm is set or cannot be checked. Sentient also checks device counts separately and reports lights it cannot read.": "Alerty z kamer pozostają aktywne, gdy alarm jest uzbrojony lub nie można go sprawdzić. Sentient sprawdza także liczbę zdarzeń dla każdego urządzenia osobno i zgłasza światła, których stanu nie może odczytać.",
  "The house heating is already enabled.": "Ogrzewanie domu jest już włączone.",
  "Sentient now says when the house heating is already enabled.": "Sentient informuje teraz, gdy ogrzewanie domu jest już włączone.",
  "Timed switch commands now check the exact device before asking for confirmation.": "Zaplanowane polecenia włączenia lub wyłączenia sprawdzają teraz, o które dokładnie urządzenie chodzi, zanim poproszą o potwierdzenie.",

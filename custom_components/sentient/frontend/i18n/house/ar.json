@@ -1,4 +1,5 @@
 {
+ "Camera alerts stay active when the alarm is set or cannot be checked. Sentient also checks device counts separately and reports lights it cannot read.": "تبقى تنبيهات الكاميرا نشطة عندما يكون الإنذار مفعّلاً أو يتعذر التحقق منه. ويتحقق Sentient أيضاً من أعداد كل جهاز على حدة ويذكر المصابيح التي يتعذر قراءتها.",
  "The house heating is already enabled.": "تدفئة المنزل مفعّلة بالفعل.",
  "Sentient now says when the house heating is already enabled.": "يخبرك Sentient الآن إذا كانت تدفئة المنزل مفعّلة بالفعل.",
  "Timed switch commands now check the exact device before asking for confirmation.": "تتحقق أوامر التشغيل والإيقاف المجدولة الآن من الجهاز المقصود بدقة قبل طلب التأكيد.",

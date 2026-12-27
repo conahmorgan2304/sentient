@@ -214,3 +214,15 @@ async def test_the_ai_tool_gives_the_same_figures(hass, house):
     found = await tool(what="bedroom", period="last night", summary="temperature")
     assert found["lowest"] == "15.5°C at 03:00"
     assert "error" in await tool(what="back door", period="a while back")
+
+
+async def test_unavailable_light_is_not_counted_as_off(hass, house):
+    for entity, name, state in (("light.hallway_light", "Hallway light", "off"),
+                                ("light.kitchen_light", "Kitchen light", "unavailable")):
+        hass.states.async_set(entity, state, {"friendly_name": name})
+        async_expose_entity(hass, "conversation", entity, True)
+    answer, how, _, _ = await said(house, "Are all the lights off?")
+    assert how == "local" and not answer.startswith("Yes") and "Kitchen light" in answer and "can't read" in answer
+    hass.states.async_set("light.hallway_light", "unknown", {"friendly_name": "Hallway light"})
+    answer, how, _, _ = await said(house, "Are all the lights off?")
+    assert how == "local" and "can't read" in answer and "Hallway light" in answer

@@ -195,7 +195,7 @@ async def cold_night(hass, freezer, *, window=True):
     def contact(state):
         hass.states.async_set(entry.entity_id, state, {"friendly_name": "Bedroom window", "device_class": "window"})
 
-    for day, clock, what in ((18, "20:05", lambda: contact("off")), (18, "20:06", lambda: put(hass, HEATING, "idle")),
+    for day, clock, what in ((18, "17:55", lambda: contact("off")), (18, "20:06", lambda: put(hass, HEATING, "idle")),
                              (18, "22:55", lambda: contact("on" if window else "off")), (19, "01:00", lambda: put(hass, BED_TEMP, 17)),
                              (19, "04:00", lambda: put(hass, BED_TEMP, 15.2)), (19, "05:30", lambda: contact("off")),
                              (19, "06:30", lambda: put(hass, BED_TEMP, 16))):
@@ -383,3 +383,28 @@ def test_a_long_line_keeps_its_shape():
     points = [(start + timedelta(minutes=i), 20 + (i % 7) / 10 - (5 if i == 777 else 0)) for i in range(3000)]
     kept = sa._thin(points)
     assert len(kept) <= sa.MOST_POINTS + 2 and min(p[1] for p in kept) == 15 and kept == sorted(kept)
+
+
+def test_unavailable_history_does_not_draw_a_false_open_span():
+    from custom_components.sentient import household_facts as facts
+
+    start = at(18, "08:00")
+    end = start + timedelta(hours=8)
+    rows = [SimpleNamespace(last_updated=start + timedelta(hours=h), state=value, attributes={})
+            for h, value in ((0, "on"), (1, "unavailable"), (7, "off"))]
+    result = facts.fold("binary_sensor", rows, start, end)
+    rec = facts.Record("binary_sensor.window", "Window", start, end, now_on=False, since=None, **result)
+    assert rec.seconds == 3600 and rec.partial
+    assert not sa._complete(rec)
+    assert sa.spans(rec) == []
+
+
+async def test_a_heater_in_another_room_is_not_the_cause(hass, house, freezer, hass_admin_user, monkeypatch):
+    await cold_night(hass, freezer, window=False)
+    from tests.household_day import HEATING
+    living = ar.async_get(hass).async_get_area_by_name("Living room").id
+    actual_area = sa.area_of
+    monkeypatch.setattr(sa, "area_of", lambda hass, entity: living if entity == HEATING else actual_area(hass, entity))
+    Page(hass, hass_admin_user, names=["hallway"])
+    said, _ = await house.ask("Why was the bedroom cold last night?")
+    assert "The heating was" not in said and "likeliest reason" not in said

@@ -210,6 +210,7 @@
  "Built from recorded changes only; a cause outside Home Assistant can't be seen.",
  "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.",
  "Calendar searches respect their limits and report the end of the search window.",
+ "Camera alerts stay active when the alarm is set or cannot be checked. Sentient also checks device counts separately and reports lights it cannot read.",
  "Camera answers read naturally, say what time they cover, and can say what someone was wearing.",
  "Camera answers use the requested area, time and recorded evidence.",
  "Camera checks and questions about cars now know the household's saved cars.",

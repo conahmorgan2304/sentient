@@ -19,7 +19,8 @@ def test_someone_going_out_is_kept_quiet_but_the_alarm_always_wins():
     quiet = _w(entries_opened=[("Back door", 40)])
     assert quiet["announce"] is False and "entry_opened_just_before" in quiet["reasons"]
     assert "Back door opened 1 minute before" in quiet["explanation"]
-    assert _w(entries_opened=[("Back door", 40)], alarm_state="armed_night")["announce"] is True
+    for mode in ("armed_night", "armed_home", "disarming"):
+        assert _w(entries_opened=[("Back door", 40)], alarm_state=mode)["announce"] is True
     assert _w(entries_opened=[("Back door", 40)], everyone_away=True)["announce"] is True
 
 
