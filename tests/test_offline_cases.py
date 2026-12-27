@@ -290,3 +290,21 @@ async def test_the_voice_is_given_the_tool_until_its_switched_off(hass, house):
     assert "sentient_find_fault" in await names()
     house.rt.options["offline_cases"] = False
     assert "sentient_find_fault" not in await names()
+
+
+async def test_the_tool_uses_nothing_home_assistant_is_dropping(hass, house):
+    """27 Dec: Home Assistant 2026.12 warned about how the device list was read."""
+    from custom_components.sentient.offline_cases import Reader, entry_ids
+
+    class Device:
+        config_entry_id = "one"
+
+        @property
+        def config_entries(self):
+            raise AssertionError("deprecated")
+
+    assert entry_ids(Device()) == {"one"}
+    assert FindFaultTool.acts  # it starts something, so the self-test and outside pages can't
+    await house.tool(action="start", device="porch")
+    siblings, others, *_ = Reader(hass, house.rt.offline_cases.cases[0]).around()
+    assert len(siblings) == 3 and others == ["light.lamp"]
