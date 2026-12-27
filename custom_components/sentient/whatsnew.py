@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.5.0": [
+        "Ask who came to the door, how long the heating was on or why the bedroom was cold, and the nearest tablet plays the clips or draws the chart while Sentient tells you.",
+    ],
     "2.4.1": [
         "The 3D house only says somebody rang when the bell itself was pressed, not for noise near the doorbell camera, and its buttons no longer run into each other.",
     ],

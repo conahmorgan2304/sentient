@@ -1,19 +1,17 @@
 /* "Show me": puts what Sentient is telling you on this screen. Ships with Sentient and loads with every Home
    Assistant page, so it works over any dashboard.
 
-   A show is {title, steps, chart?, satellite?, corner?, say?}. Each step is a piece of the answer with something to see:
+   A show is {title, steps, chart?, satellite?, wait?}. Each step is a piece of the answer with something to see:
      text     what is being said            at      when it happened (ISO)
      event    a Frigate event id: its clip, else its moving preview, else its still picture
      clip / picture                         a ready-made address instead
      chart    {start, end, unit, lines, lanes}; without one, the show's own chart. mark {t, v} and lane pick a part out
-     camera, room                           for a page that wants to turn to the place
+     camera                                 which camera it's from
      seconds  how long it stays; otherwise as long as the words take to say
 
-   Sentient sends shows to the nearest screen (showme.py). Another page can open its own:
-     window.sentientShow.open(show), .close(), .next(), .prev(), .go(index)
-   With show.say, a function (step, index) that returns a promise, it moves on when the promise settles; with a
-   satellite, when that speaker starts talking. Every move fires "sentient-show-step" on window with {show, index, step},
-   and the end fires it with {show, done: true, finished}. corner: true keeps it small over the page.
+   Sentient sends shows to the nearest screen (show_answers.py). With a satellite, it starts moving on when that speaker
+   starts talking. window.sentientShow has open(show), close(), next(), prev() and go(index). Every move fires
+   "sentient-show-step" on window with {show, index, step}, and the end fires it with {show, done: true, finished}.
    A touch hands the show over: it no longer moves on by itself. */
 (() => {
   if (window.sentientShow) return;
@@ -206,7 +204,7 @@
     host = document.createElement("sentient-show");
     host.setAttribute("popover", "manual");
     root = host.attachShadow({mode:"open"});
-    root.innerHTML = `<style>${CSS}</style><section class="${show.corner ? "corner" : "full"}" role="dialog" aria-label="${esc(show.title)}">
+    root.innerHTML = `<style>${CSS}</style><section class="full" role="dialog" aria-label="${esc(show.title)}">
       <header><i class="live"></i><b>${esc(show.title)}</b><button id="close" aria-label="Close" title="Close">✕</button></header>
       <div class="stage" id="stage"></div>
       <div class="words"><u id="at"></u><p id="text" aria-live="polite"></p></div><nav id="rail"></nav></section>`;
@@ -252,9 +250,7 @@
     for (let i = 0; mine === show && !own && i < show.steps.length; i++) {
       const step = show.steps[i], seconds = step.seconds || Math.max(step.event || step.clip ? 5 : 3, spoken(step.text));
       if (index !== i) put(i, seconds);
-      const waits = [pause(seconds * SECOND)];
-      if (mine.say) waits.push(Promise.resolve().then(() => mine.say(step, i)).catch(() => {}));
-      await Promise.all(waits);
+      await pause(seconds * SECOND);
     }
     if (mine !== show || own) return;
     const speaking = Date.now() + 60 * SECOND;
@@ -290,7 +286,7 @@
     prev:() => show && host && take(Math.max(0, index - 1)), go:(i) => show && host && take(i), get showing() { return show; }};
 
   // an alert or a person opening another page always wins; an update waits until it's over
-  window.addEventListener("location-changed", () => { if (show && !show.corner) close(); });
+  window.addEventListener("location-changed", () => { close(); });
   window.addEventListener("keydown", (event) => { if (event.key === "Escape") close(); });
   window.addEventListener("sentient-refresh", (event) => { if (show) event.preventDefault(); });
   window.addEventListener("resize", () => { if (host && drawn) stage(show.steps[index]); });
@@ -302,12 +298,12 @@
     const conn = (await window.hassConnection)?.conn;
     if (!conn?.subscribeMessage) return;
     const screen = await who();
-    const seen = () => conn.sendMessagePromise({type:"sentient/show/seen", visible:!document.hidden}).catch(() => {});
+    const seen = (touch) => conn.sendMessagePromise({type:"sentient/show/seen", visible:!document.hidden, touch}).catch(() => {});
     // subscribes again by itself after a restart; an older Sentient, or none, just refuses
     await conn.subscribeMessage((message) => { if (message.show) open(message.show); else if (message.close) close(); },
       {type:"sentient/show/subscribe", ...screen, visible:!document.hidden});
-    document.addEventListener("visibilitychange", seen);
-    window.addEventListener("pointerdown", () => { if (Date.now() - touched > 20 * SECOND) { touched = Date.now(); seen(); } }, {capture:true, passive:true});
+    document.addEventListener("visibilitychange", () => seen(false));
+    window.addEventListener("pointerdown", () => { if (Date.now() - touched > 20 * SECOND) { touched = Date.now(); seen(true); } }, {capture:true, passive:true});
   })().catch(() => {});
 
   const CSS = `
@@ -315,7 +311,6 @@
   font-family:var(--ha-font-family-body,Roboto,system-ui,sans-serif);color:#e6f7fb;pointer-events:none}
 section{pointer-events:auto;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;background:radial-gradient(ellipse at 50% 0,rgba(0,229,255,.09),transparent 60%),#070d17;animation:in .28s ease-out}
 .full{position:absolute;inset:0;padding:max(18px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
-.corner{position:absolute;right:20px;bottom:20px;width:min(44vw,640px);height:min(56vh,520px);padding:14px;border:1px solid rgba(0,229,255,.4);border-radius:18px;box-shadow:0 0 34px rgba(0,0,0,.6),0 0 20px rgba(0,229,255,.16)}
 header{display:flex;align-items:center;gap:12px;flex:none}
 header b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:21px;font-weight:500}
 .live{width:9px;height:9px;flex:none;border-radius:50%;background:#00e5ff;box-shadow:0 0 10px #00e5ff;animation:beat 1.8s ease-in-out infinite}
@@ -335,7 +330,6 @@ nav button{position:relative;flex:none;min-width:72px;height:62px;display:grid;p
 nav button.on{opacity:1;border-color:#00e5ff;box-shadow:0 0 12px rgba(0,229,255,.3)}
 nav img{height:60px;min-width:72px;max-width:120px;object-fit:cover;grid-area:1/1} nav span{grid-area:1/1;z-index:1;padding:3px 7px;font-size:13px;color:#fff;background:rgba(2,8,14,.72);border-radius:0 8px 0 0}
 .pips{justify-content:center;gap:4px} .pips button,.pips button.on{min-width:44px;height:36px;border:0;background:none;box-shadow:none;place-items:center;opacity:1} .pips span{padding:0;width:30px;height:4px;border-radius:2px;font-size:0;background:rgba(0,229,255,.25)} .pips .on span{background:#00e5ff}
-.corner header b{font-size:16px} .corner #close{width:40px;height:40px} .corner .words{min-height:44px;gap:12px} .corner .words u,.corner .words p{font-size:16px} .corner nav{display:none}
 svg{display:block;max-width:100%;max-height:100%} svg text{font:13px var(--ha-font-family-body,Roboto,system-ui,sans-serif);fill:#8fb0bb} svg .ink{fill:#e0f1f5;font-size:14px} svg .note{fill:#9fc0ca} svg .value{font-weight:700}
 .grid{stroke:rgba(143,190,205,.14);stroke-width:1}
 .line,.key{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke:#1a9fc0} .line.outside,.key.outside{stroke:#7f93a0;stroke-width:2;stroke-dasharray:none;opacity:.9}
@@ -345,7 +339,7 @@ svg{display:block;max-width:100%;max-height:100%} svg text{font:13px var(--ha-fo
 .mark line,#probe line{stroke:rgba(224,241,245,.5);stroke-width:1} .mark line{stroke-dasharray:3 4} .mark circle{fill:#5fe6f7;stroke:#0a121e;stroke-width:2} .mark .ink{font-size:17px;paint-order:stroke;stroke:#0a121e;stroke-width:4px}
 #probe rect{fill:#122033;stroke:rgba(0,229,255,.3)}
 @keyframes in{from{opacity:0}} @keyframes beat{50%{opacity:.35}} @keyframes turn{to{transform:rotate(1turn)}} @keyframes draw{from{stroke-dashoffset:1}}
-@media (max-width:640px){.words{flex-direction:column;gap:2px}.words p{font-size:19px}.words u{font-size:17px}.corner{left:10px;right:10px;bottom:10px;width:auto}}
+@media (max-width:640px){.words{flex-direction:column;gap:2px}.words p{font-size:19px}.words u{font-size:17px}}
 @media (max-height:480px){.full{gap:8px;padding-top:8px;padding-bottom:8px}nav button,nav img{height:44px}.words{min-height:0}.words p{font-size:18px}.words u{font-size:18px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
 })();

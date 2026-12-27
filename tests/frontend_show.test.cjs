@@ -120,19 +120,19 @@ test("wakes a kiosk first and lets its screensaver back afterwards", async () =>
   assert.equal(await page.evaluate(() => woken.at(-1)), false);
 });
 
-test("another page's own narration sets the pace, and a new show replaces the old one", async () => {
+test("a new show replaces the old one", async () => {
   await load();
-  await page.evaluate((show) => { window.said = []; sentientShow.open({...show, corner:true, say:(step, i) => new Promise((done) => { said.push(i); if (i === 0) window.finish = done; else done(); })}); }, visits);
-  await page.waitForFunction(() => window.finish);
-  await page.waitForTimeout(1000);
-  assert.deepEqual(await page.evaluate(() => said), [0], "it waits for the words to finish");
-  await page.evaluate(() => finish());
-  await page.waitForFunction(() => said.length === 2);
-  await page.evaluate(() => window.dispatchEvent(new Event("location-changed")));
-  assert.equal(await page.locator("sentient-show .corner").count(), 1, "a small one belongs to its page");
+  await page.evaluate((show) => push({show}), visits);
+  await page.waitForFunction(() => document.querySelector("sentient-show"));
   await page.evaluate((show) => push({show:{...show, title:"Newer"}}), visits);
   await page.waitForFunction(() => document.querySelector("sentient-show")?.shadowRoot.querySelector("header b").textContent === "Newer");
   assert.equal(await page.locator("sentient-show").count(), 1);
+});
+
+test("a touch anywhere tells Sentient that the screen is in use", async () => {
+  await load();
+  await page.mouse.click(400, 400); await page.mouse.click(400, 400);
+  assert.deepEqual(await page.evaluate(() => asked.filter((m) => m.type.endsWith("seen"))), [{type:"sentient/show/seen", visible:true, touch:true}]);
 });
 
 const cold = {title:"Bedroom, last night", steps:[{text:"It fell from 19.4° to 15.2°.", mark:{t:"2026-12-27T05:40:00Z", v:15.2}, seconds:9}, {text:"The window was open.", lane:0, seconds:9}],

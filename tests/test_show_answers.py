@@ -1,0 +1,385 @@
+"""What's being said, on the nearest screen: asked through Assist, against the recorded test house (household_day.py)."""
+from dataclasses import replace
+from datetime import timedelta
+from types import SimpleNamespace
+
+import pytest
+from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+from homeassistant.core import Context
+from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er, floor_registry as fr, llm
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
+
+from custom_components.sentient import show_answers as sa
+from custom_components.sentient.const import DOMAIN
+from custom_components.sentient.switch import set_guest_mode
+from tests.household_day import WINDOW, at, live_through
+from tests.test_guarded_command_reply import assist  # noqa: F401
+from tests.test_history_origin import registered_speaker  # noqa: F401
+
+LIVE = dict(instant_answers=True, unified_evidence=True, room_heating_history=True, history_from_speakers=True,
+            camera_for_visitors="camera.door")
+AI = "The model was asked."
+DOOR, GATE = "camera.front_door", "camera.gate"
+
+
+class Page:
+    """An open page's side of the websocket."""
+
+    def __init__(self, hass, user, *, names=(), ids=(), wall=True, visible=True):
+        self.sent, self.user, self.subscriptions = [], user, {}
+        sa.connect(hass, self, {"id": 1, "names": list(names), "ids": list(ids), "wall": wall, "visible": visible})
+        self.screen = hass.data[sa.SCREENS][-1]
+
+    def send_message(self, message):
+        self.sent.append(message["event"])
+
+    @property
+    def shows(self):
+        return [m["show"] for m in self.sent if "show" in m]
+
+
+@pytest.fixture
+def rooms(hass, registered_speaker):  # noqa: F811
+    """The speaker's in the study, downstairs, with a tablet in the hallway; another tablet is upstairs."""
+    device, satellite, study = registered_speaker
+    floors, areas, devices = fr.async_get(hass), ar.async_get(hass), dr.async_get(hass)
+    down, up = floors.async_create("Downstairs"), floors.async_create("Upstairs")
+    areas.async_update(study, floor_id=down.floor_id)
+    hall, landing = areas.async_create("Hallway", floor_id=down.floor_id), areas.async_create("Landing", floor_id=up.floor_id)
+    kiosk = MockConfigEntry(domain="esphome", title="Tablets")
+    kiosk.add_to_hass(hass)
+    made = {}
+    for name, area in (("hallway", hall), ("upstairs", landing)):
+        tablet = devices.async_get_or_create(config_entry_id=kiosk.entry_id, connections={("mac", f"00:00:00:00:00:{len(made):02}")}, name=name)
+        devices.async_update_device(tablet.id, area_id=area.id)
+        made[name] = tablet.id
+    return SimpleNamespace(speaker=dict(context=Context(), device=device, satellite=satellite), device=device, satellite=satellite,
+                           study=study, hall=hall.id, landing=landing.id, tablets=made)
+
+
+@pytest.fixture
+async def house(recorder_mock, hass, assist, rooms, freezer):  # noqa: F811
+    turn, provider, _, _, _, rt = assist
+    rt.options.update(LIVE)
+    await live_through(hass, freezer)
+    for camera, name in ((DOOR, "Front door camera"), (GATE, "Gate")):
+        hass.states.async_set(camera, "idle", {"friendly_name": name})
+        async_expose_entity(hass, "conversation", camera, True)
+    rt.options.update(door_camera=DOOR, clip_cameras=[DOOR, GATE])
+    rt.visitors.log.clear()
+
+    def visit(day, clock, words, event=None, camera="front_door", kind="visitor", **more):
+        when = at(day, clock).isoformat()
+        if camera == "front_door":
+            rt.visitors.log.appendleft({"name": None, "time": when, "kind": kind, "description": words, "parcel_left": False, **more})
+        if event:
+            rt.clipwatch.items.insert(0, {"time": (at(day, clock) + timedelta(seconds=20)).isoformat(), "camera": camera, "summary": f"{words}.",
+                                          "kind": kind, "worth": True, "event": event, "event_bound": True})
+
+    async def ask(text, **where):
+        said, listening, _ = await turn(text, AI, AI, AI, **(where or rooms.speaker))
+        await hass.async_block_till_done(wait_background_tasks=True)
+        return said, "ai" if provider.await_count else "local"
+
+    return SimpleNamespace(rt=rt, visit=visit, ask=ask, shows=rt.show_answers, rooms=rooms)
+
+
+# --- reading the question ---------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("text,ask", [
+    ("Who came to the door today?", sa.Ask("visits", "today", "door")),
+    ("who's been to the front door yesterday", sa.Ask("visits", "yesterday", "front door")),
+    ("Show me who came today", sa.Ask("visits", "today")),
+    ("Can you show me yesterday's visitors on the hallway tablet?", sa.Ask("visits", "yesterday")),
+    ("who was at the gate last night", sa.Ask("visits", "last night", "gate")),
+    ("Who was at the door?", sa.Ask("visits", "today", "door", last=True)),
+    ("who rang the doorbell today", sa.Ask("visits", "today")),
+    ("What happened at the gate last night?", sa.Ask("happened", "last night", "gate")),
+    ("Why was it cold last night?", sa.Ask("why", "last night", None, "cold")),
+    ("why was it so cold in the bedroom last night", sa.Ask("why", "last night", "bedroom", "cold")),
+    ("Why did the bedroom get so cold last night?", sa.Ask("why", "last night", "bedroom", "cold")),
+    ("why was the kitchen too hot yesterday", sa.Ask("why", "yesterday", "kitchen", "warm")),
+    ("Show me the temperature in the bedroom last night", sa.Ask("temps", "last night", "bedroom")),
+    ("show me the bedroom temperatures today", sa.Ask("temps", "today", "bedroom")),
+])
+def test_what_is_asked(text, ask):
+    assert sa.requested(*sa.without_show(text)) == ask
+
+
+@pytest.mark.parametrize("text", [
+    "Show me the front door", "show me how to do it", "Who was that?", "who came first in the race", "Why was he cold last night?",
+    "why is it cold", "What happened yesterday?", "what's the temperature in the bedroom today", "who called me an idiot yesterday",
+    "let me show you", "why was it cold last night and who came to the door", "any visitors today", "who was in the kitchen",
+])
+def test_what_is_left_to_the_usual_answers(text):
+    found = sa.requested(*sa.without_show(text))
+    assert found is None or found.kind == "visits" and found.place == "kitchen"  # that one needs a camera called Kitchen
+
+
+# --- visits ------------------------------------------------------------------------------------------------------------
+
+async def test_visits_are_told_in_the_order_they_are_shown(hass, house, hass_admin_user):
+    house.visit(17, "10:00", "A neighbour returned a ladder", "old")
+    house.visit(18, "09:12", "A driver in a yellow vest left a parcel", "one", parcel_left=True)
+    house.visit(18, "11:40", "Two children rang the bell", "two")
+    house.visit(18, "12:00", "someone from the house", household=True)
+    page = Page(hass, hass_admin_user, names=["Hallway"])
+    said, how = await house.ask("Who came to the door today?")
+    assert how == "local"
+    assert said == "Two visits today. At 09:12, a driver in a yellow vest left a parcel. At 11:40, two children rang the bell."
+    show, = page.shows
+    assert show["title"] == "At the door, today" and show["satellite"] == house.rooms.satellite
+    assert [(s["event"], s["camera"]) for s in show["steps"]] == [("one", DOOR), ("two", DOOR)]
+    assert " ".join(s["text"] for s in show["steps"]) == said
+
+
+async def test_only_the_last_few_of_many_are_told(hass, house, hass_admin_user):
+    for i in range(7):
+        house.visit(18, f"{10 + i}:00", f"A caller, number {i}", f"e{i}")
+    page = Page(hass, hass_admin_user, names=["hallway"])
+    said, _ = await house.ask("Who came to the door today?")
+    assert said.startswith("Seven visits today. Here are the last five. At 12:00,")
+    assert [s["event"] for s in page.shows[0]["steps"]] == ["e2", "e3", "e4", "e5", "e6"]
+    said, _ = await house.ask("Who was at the door?")
+    assert said == "At 16:00, a caller, number 6."
+
+
+async def test_another_camera(hass, house, hass_admin_user):
+    house.visit(17, "21:15", "Two people stood by the gate", "g1", camera="gate")
+    house.visit(17, "22:15", "A fox walked past", "g2", camera="gate", kind="animal")
+    page = Page(hass, hass_admin_user, names=["hallway"])
+    said, _ = await house.ask("Who was at the gate last night?")
+    assert said == "One visit last night. At 21:15, two people stood by the gate."
+    said, _ = await house.ask("What happened at the gate last night?")
+    assert said == "Two things last night. At 21:15, two people stood by the gate. At 22:15, a fox walked past."
+    assert [len(s["steps"]) for s in page.shows] == [1, 2]
+
+
+async def test_without_a_clip_or_a_screen_the_usual_answer_stands(hass, house, hass_admin_user):
+    house.visit(18, "09:12", "A driver left a parcel")
+    before, how = await house.ask("Who came to the door today?")
+    page = Page(hass, hass_admin_user, names=["hallway"])
+    assert (await house.ask("Who came to the door today?"))[0] == before and not page.shows  # nothing to see
+    house.visit(18, "11:40", "Two children rang the bell", "two")
+    assert "Two visits" in (await house.ask("Who came to the door today?"))[0]
+    house.shows.configure({**house.rt.options, "show_answers": False})
+    assert page.sent[-1] == {"close": True}
+    count = len(page.sent)
+    assert "Two visits" not in (await house.ask("Who came to the door today?"))[0] and len(page.sent) == count
+
+
+async def test_a_camera_the_voice_or_the_screen_may_not_see(hass, house, hass_admin_user, hass_read_only_user):
+    house.visit(18, "09:12", "A driver left a parcel", "one")
+    hass_read_only_user.mock_policy({"entities": {"entity_ids": {"light.kitchen_light": True}}})
+    page = Page(hass, hass_read_only_user, names=["hallway"])
+    await house.ask("Who came to the door today?")
+    assert not page.shows
+    page = Page(hass, hass_admin_user, names=["hallway"])
+    async_expose_entity(hass, "conversation", DOOR, False)
+    await house.ask("Who came to the door today?")
+    assert not page.shows
+
+
+# --- why it was cold ----------------------------------------------------------------------------------------------------
+
+async def cold_night(hass, freezer, *, window=True):
+    """The bedroom's window is opened at 22:55 on the second night, and shut at 05:30."""
+    registry = er.async_get(hass)
+    entry = registry.async_get_or_create("binary_sensor", "test", "bed_window", suggested_object_id="bedroom_window", original_name="Bedroom window")
+    registry.async_update_entity(entry.entity_id, area_id=ar.async_get(hass).async_get_area_by_name("Bedroom").id)
+    async_expose_entity(hass, "conversation", entry.entity_id, True)
+    from tests.household_day import BED_TEMP, HEATING, put
+
+    def contact(state):
+        hass.states.async_set(entry.entity_id, state, {"friendly_name": "Bedroom window", "device_class": "window"})
+
+    for day, clock, what in ((18, "20:05", lambda: contact("off")), (18, "20:06", lambda: put(hass, HEATING, "idle")),
+                             (18, "22:55", lambda: contact("on" if window else "off")), (19, "01:00", lambda: put(hass, BED_TEMP, 17)),
+                             (19, "04:00", lambda: put(hass, BED_TEMP, 15.2)), (19, "05:30", lambda: contact("off")),
+                             (19, "06:30", lambda: put(hass, BED_TEMP, 16))):
+        freezer.move_to(at(day, clock))
+        what()
+    freezer.move_to(at(19, "08:00"))
+    await async_wait_recording_done(hass)
+
+
+async def test_why_it_was_cold_with_the_window_marked(hass, house, freezer, hass_admin_user):
+    await cold_night(hass, freezer)
+    page = Page(hass, hass_admin_user, names=["hallway"])
+    for question in ("Why was it cold last night?", "Why was the bedroom so cold last night?"):
+        said, how = await house.ask(question)
+        assert how == "local"
+        assert said == ("The bedroom fell from 19.5°C at 20:00 to 15.2°C by 04:00. The bedroom window was open from 22:55 to 05:30, "
+                        "which is the likeliest reason. The heating was on for 6 minutes of that time.")
+    show = page.shows[-1]
+    assert show["title"] == "Bedroom, last night"
+    assert show["steps"][0]["mark"]["v"] == 15.2 and [s.get("lane") for s in show["steps"]] == [None, 0, 1]
+    assert [(lane["name"], lane["kind"], len(lane["spans"])) for lane in show["chart"]["lanes"]] == [("Bedroom window", "open", 1), ("Heating", "heat", 1)]
+    points = show["chart"]["lines"][0]["points"]
+    assert min(p[1] for p in points) == 15.2 and points == sorted(points)
+
+
+async def test_no_reason_is_made_up(hass, house, freezer, hass_admin_user):
+    await cold_night(hass, freezer, window=False)
+    Page(hass, hass_admin_user, names=["hallway"])
+    said, _ = await house.ask("Why was the bedroom cold last night?")
+    assert "likeliest" not in said and said.endswith("I can't see a reason in the records: nothing I can read in there was open.")
+    said, _ = await house.ask("Why was the living room cold last night?")
+    assert "hardly changed" in said and "likeliest" not in said and "reason" not in said
+
+
+async def test_the_temperature_itself(hass, house, hass_admin_user):
+    page = Page(hass, hass_admin_user, names=["hallway"])
+    said, how = await house.ask("Show me the temperature in the bedroom last night")
+    assert (said, how) == ("The bedroom was between 15.5°C and 19°C last night. It was lowest at 03:00.", "local")
+    assert page.shows[0]["chart"]["lines"][0]["name"] == "Bedroom"
+
+
+# --- beside the other answers -----------------------------------------------------------------------------------------------
+
+async def test_a_chart_beside_an_answer_from_the_records(hass, house, hass_admin_user):
+    alone, _ = await house.ask("How long was the heating on yesterday?")
+    page = Page(hass, hass_admin_user, names=["hallway"])
+    said, _ = await house.ask("How long was the heating on yesterday?")
+    assert said == alone  # the words don't change
+    show, = page.shows
+    assert show["title"] == "Heating, yesterday" and show["steps"] == [{"text": said, "lane": 0}]
+    assert len(show["chart"]["lanes"][0]["spans"]) == 2
+    await house.ask("Was the heating on longer today than yesterday?")
+    lanes = page.shows[-1]["chart"]["lanes"]
+    assert [(lane["name"], len(lane["spans"])) for lane in lanes] == [("Today", 2), ("Yesterday", 2)]
+    await house.ask("How cold did the bedroom get last night?")
+    assert page.shows[-1]["steps"][0]["mark"]["v"] == 15.5
+    await house.ask("What was the temperature in the bedroom at midnight?")
+    assert page.shows[-1]["steps"][0]["mark"]["v"] == 17
+    await house.ask("How long has the kitchen window been open?")
+    assert page.shows[-1]["title"] == "Kitchen Window" and len(page.shows) == 5
+
+
+async def test_a_single_time_or_number_is_only_shown_when_asked_for(hass, house, hass_admin_user):
+    page = Page(hass, hass_admin_user, names=["hallway"])
+    said, _ = await house.ask("How many times did the back door open today?")
+    assert not page.shows
+    assert (await house.ask("Show me how many times the back door opened today"))[1] == "ai"  # not a question it knows
+    shown, how = await house.ask("Show me how often the back door was opened today")
+    assert how == "ai" or shown == said
+    await house.ask("Show me how long the back door was open today")
+    shown, _ = await house.ask("Show me when did the back door last open today")
+    assert "16:40" in shown and page.shows
+
+
+async def test_beside_what_the_ai_looked_up(hass, house, hass_admin_user):
+    from custom_components.sentient.llm_api import HistoryTool, VisitorsTool
+
+    house.visit(18, "09:12", "A driver left a parcel", "one")
+    page = Page(hass, hass_admin_user, names=["hallway"])
+    context = llm.LLMContext("test", Context(), "en", "conversation", house.rooms.device)
+    if house.rt.brain is not None:
+        await HistoryTool().async_call(hass, llm.ToolInput("sentient_history", {"what": "Heating", "period": "yesterday", "summary": "totals"}), context)
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert page.shows.pop()["wait"] == sa.WAIT_AI
+        assert page.sent.pop()["show"]["title"] == "Heating, yesterday"
+    found = await VisitorsTool().async_call(hass, llm.ToolInput("sentient_visitors", {}), context)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert found["logged_today"] == 1 and page.shows[-1]["steps"][0]["event"] == "one"
+    house.shows.beside_lookup("clip", {"camera": DOOR}, {"what_happened": "A driver left a parcel.", "event_id": "one"}, context)
+    house.shows.beside_lookup("clip", {"camera": DOOR}, {"error": "no clip"}, context)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert [s["title"] for s in page.shows] == ["At the door, today", "Front door camera"]
+
+
+# --- which screen ------------------------------------------------------------------------------------------------------
+
+async def test_the_nearest_screen(hass, house, rooms, hass_admin_user, freezer):
+    origin = sa.Origin(Context(), rooms.device, rooms.satellite)
+    pick = lambda **more: house.shows.screen(replace(origin, **more) if more else origin)  # noqa: E731
+    assert pick() is None
+    upstairs = Page(hass, hass_admin_user, ids=["00:00:00:00:00:01"], names=["Some tablet"])
+    assert pick() is None  # on another floor, nobody would see it
+    hall = Page(hass, hass_admin_user, names=["Hallway"])
+    assert pick() is hall.screen
+    by_room = Page(hass, hass_admin_user, names=["Study tablet"])  # not a device here, but named after its room
+    assert pick() is by_room.screen
+    sa.seen(hass, by_room, True, True)
+    assert pick() is hall.screen  # somebody's using that one
+    assert pick(asked=True) is by_room.screen
+    dr.async_get(hass).async_update_device(rooms.device, name_by_user="Speaking tablet")
+    spoken_to = Page(hass, hass_admin_user, names=["Speaking Tablet"])
+    sa.seen(hass, spoken_to, True, True)
+    assert pick() is spoken_to.screen  # they're using it to ask
+    for page in (hall, by_room, spoken_to, upstairs):
+        page.subscriptions[1]()
+    assert not hass.data[sa.SCREENS]
+
+
+async def test_the_only_screen_when_the_house_has_no_floors(hass, house, rooms, hass_admin_user):
+    for area in (rooms.study, rooms.hall):
+        ar.async_get(hass).async_update(area, floor_id=None)
+    page = Page(hass, hass_admin_user, names=["hallway"])
+    assert house.shows.screen(sa.Origin(Context(), rooms.device, rooms.satellite)) is page.screen
+    Page(hass, hass_admin_user, names=["upstairs"])
+    assert house.shows.screen(sa.Origin(Context(), rooms.device, rooms.satellite)) is None
+
+
+async def test_private_rooms_and_guests(hass, house, rooms, hass_admin_user):
+    house.visit(18, "09:12", "A driver left a parcel", "one")
+    page = Page(hass, hass_admin_user, names=["hallway"])
+    origin = sa.Origin(Context(), rooms.device, rooms.satellite)
+    profiles = house.rt.profiles
+    private = {rooms.hall}
+    keep = profiles.for_area
+    profiles.for_area = lambda area: {"private": True} if area in private else keep(area)
+    assert house.shows.screen(origin) is None  # a tablet in someone's private room isn't for the rest of the house
+    private.clear()
+    assert house.shows.screen(origin) is page.screen
+    entry, = hass.config_entries.async_loaded_entries(DOMAIN)
+    set_guest_mode(hass, entry, True)
+    assert page.sent[-1] == {"close": True} and house.shows.screen(origin) is None
+
+
+async def test_a_door_alert_takes_the_screen_back(hass, house, rooms, hass_admin_user, monkeypatch):
+    page = Page(hass, hass_admin_user, names=["hallway"])
+    origin = sa.Origin(Context(), rooms.device, rooms.satellite)
+    await hass.services.async_call(DOMAIN, "reserve_tablet_camera", {"tablets": ["esphome.ks_hallway_notification"], "seconds": 40},
+                                   blocking=True, context=Context(user_id=hass_admin_user.id))
+    assert page.sent == [{"close": True}] and house.shows.screen(origin) is None
+    clock = sa.monotonic()
+    monkeypatch.setattr(sa, "monotonic", lambda: clock + 41)
+    assert house.shows.screen(origin) is page.screen
+
+
+async def test_a_phone_only_when_its_own_user_asks_to_be_shown(hass, house, hass_admin_user, hass_read_only_user):
+    phone = Page(hass, hass_admin_user, wall=False)
+    typed = dict(context=Context(user_id=hass_admin_user.id))
+    await house.ask("How long was the heating on yesterday?", **typed)
+    assert not phone.shows
+    other = Page(hass, hass_read_only_user, wall=False)
+    said, how = await house.ask("Show me the temperature in the bedroom last night", **typed)
+    assert how == "local" and len(phone.shows) == 1 and not other.shows and "satellite" not in phone.shows[0]
+    phone.screen.visible = False
+    await house.ask("Show me the temperature in the bedroom last night", **typed)
+    assert len(phone.shows) == 1
+
+
+async def test_a_page_says_where_it_is(hass, house, hass_ws_client, hass_read_only_access_token):
+    client = await hass_ws_client(hass, hass_read_only_access_token)
+    await client.send_json_auto_id({"type": "sentient/show/subscribe", "names": ["Hallway"], "ids": [], "wall": True, "visible": True})
+    assert (await client.receive_json())["success"]
+    screen, = hass.data[sa.SCREENS]
+    await client.send_json_auto_id({"type": "sentient/show/seen", "visible": False, "touch": True})
+    assert (await client.receive_json())["success"] and screen.used and not screen.visible
+    house.shows.close()
+    assert (await client.receive_json())["event"] == {"close": True}
+    assert house.shows.diagnostics() == {"enabled": True, "shown": 0, "wall_screens": 1, "placed": 1}
+    await client.close()
+    await hass.async_block_till_done()
+    assert not hass.data[sa.SCREENS]
+
+
+def test_a_long_line_keeps_its_shape():
+    start = dt_util.utcnow()
+    points = [(start + timedelta(minutes=i), 20 + (i % 7) / 10 - (5 if i == 777 else 0)) for i in range(3000)]
+    kept = sa._thin(points)
+    assert len(kept) <= sa.MOST_POINTS + 2 and min(p[1] for p in kept) == 15 and kept == sorted(kept)

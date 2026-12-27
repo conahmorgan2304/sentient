@@ -328,6 +328,8 @@ def set_guest_mode(hass: HomeAssistant, entry, on: bool) -> None:
         if (tasks := getattr(entry.runtime_data, "household_tasks", None)) is not None:
             tasks.clear()
     speech.guest_mode = on
+    if on and (shows := getattr(entry.runtime_data, "show_answers", None)) is not None:
+        shows.close()
     if on and (house_context := getattr(entry.runtime_data, "house_context", None)):
         house_context.clear()
     hass.bus.async_fire(EVENT_MODE_CHANGED, {"guest_mode": on})
