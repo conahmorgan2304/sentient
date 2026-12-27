@@ -1051,23 +1051,8 @@ test("a slow screen gets fewer pixels only when that makes it smoother, and the 
   assert.deepEqual(await page.evaluate(() => widths.filter((w) => w !== 300).slice(-3)), [1280, 1088, 1280]);
 }));
 
-test("a slow spell that passes gives the sharp picture back", async () => withPage({width:1280, height:800}, async ({page, open}) => {
-  await open(true);
-  await page.evaluate(() => {
-    const next = window.requestAnimationFrame.bind(window);
-    let at = 0, seen = 0;
-    window.slow = true;   // as while a tablet shows its screensaver, then coming round
-    window.requestAnimationFrame = (draw) => next((now) => {
-      if (now !== seen) { seen = now; at += !slow ? 17 : card._house?.inspect?.().density < 1 ? 30 : 160; }
-      draw(at);
-    });
-  });
-  await page.locator("[data-house]").click();
-  await page.waitForFunction(() => card._house?.showing && card._house.inspect().density < 1);
-  await page.evaluate(() => {window.slow = false;});
-  await page.waitForFunction(() => card._house.inspect().density === 1);
-}));
-
+// The long recovery/back-off path is tested on the same clock-driven policy in
+// frontend_house_density.test.cjs; the browser test above still verifies the real canvas and orb.
 test("a mixed upstairs floor keeps its balcony but sends a garden to the ground", async () => {
   const plans = await import(pathToFileURL(join(root, "sentient-dashboard-house-plan.js")));
   const hass = withGardenFloor();

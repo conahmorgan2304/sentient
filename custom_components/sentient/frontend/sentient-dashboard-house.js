@@ -16,6 +16,7 @@ import {costOf, LAMPS as LAMP_KINDS, linksOf, load, metersOf, outsideDoors, pers
 import {canColour, canDim, canTint, escaping, facing, handover, hazardsOf, HUES, leftOn, moodFor, MOODS, musicOf, playersOf, roomFor, roomsSaid, scenesOf, seasonOf, sideOf, skyOf, TINTS, troublesOf, waysOut} from "./sentient-dashboard-house-more.js";
 import {createStory, film, partWay, periodName, storySays, wayRound, whySays, within} from "./sentient-dashboard-house-story.js";
 import {CSS, useFont} from "./sentient-dashboard-house-style.js";
+import {createHouseDensity} from "./sentient-dashboard-house-density.js";
 
 const NOW = 1440, AHEAD = 600, SPAN = NOW + AHEAD, MINUTE = 60000;   // the strip, in minutes: a day back, ten hours on
 const LENSES = [["light", "Light"], ["warmth", "Warmth"], ["watch", "Watch"], ["power", "Power"], ["mind", "Mind"], ["more", "More"]];
@@ -45,11 +46,8 @@ const hue = ([h, sat]) => [0, 8, 4].map((n) => { const k = (n + h / 30) % 12; re
 const css = (c, white = 0) => `rgb(${c.map((v) => Math.round(255 * (Math.pow(v, .6) * (1 - white) + white))).join()})`;
 
 /* ---------- How sharply to draw: as sharp as the screen, unless that makes this one slow ---------- */
-const SHARPEST = 1.5, SOFTEST = .85, SMOOTH = 21;   // pixels drawn per layout pixel, and a frame in milliseconds
-const CALM = 10_000, PATIENT = 1_800_000;   // smooth for this long before it is worth trying a sharper picture again, and the longest it waits
-let sharp = SHARPEST, tried = null, resting = 0, smoothly = 0, wait = CALM;   // kept while the page is open, so the view doesn't start slow twice
-const sharper = () => Math.min(SHARPEST, window.devicePixelRatio || 1);
-const density = () => Math.min(window.devicePixelRatio || 1, sharp);
+const sharpness = createHouseDensity(() => window.devicePixelRatio || 1);
+const density = sharpness.density;
 
 export function createHouse(app) {
   const el = document.createElement("div");
@@ -2141,32 +2139,12 @@ export function createHouse(app) {
   /* ---------- Running ---------- */
   let showing = false, gone = false, raf = 0, houseAt = 0, orbAt = 0, stale = 0, paintedAt = 0, minuteNow = 0, broken = false;
   const lively = () => replay || walk || idling || dayAt !== null || pointing || alert || playing.size || leaks.length || danger.length || lens === "more" && tool === "exit" || (shut || gardens()) && outside() || (lens === "power" && usage?.total >= 5) || works.some((work) => work.k || isOn(work)) || raining() || openNow().length || said || lens === "mind" || mains.some((room) => (moved(room) ?? 99) < 12);
-  let idle = false, idleAt = 0, frameAt = 0, frames = 0, spent = 0;
-  /* Too slow: draw fewer pixels. If that brings nothing, the pixels weren't what was slow, so put them back and leave it a while.
-     A slow spell passes, though (a tablet showing its screensaver gives a page a few frames a second): once it has been smooth
-     for some time, try sharper again. Each time that turns out too much for this screen, wait three times as long. */
-  function ease(now) {
-    const took = now - frameAt;
-    frameAt = now;
-    if (now < resting || took <= 0 || took > 1000) return;
-    if (++frames <= 10) return;   // the first few after a change are spent on the change
-    spent += took;
-    if (frames < 50) return;
-    const each = spent / (frames - 10), was = tried;
-    smoothly = each > SMOOTH ? 0 : smoothly + spent;
-    frames = spent = 0;
-    tried = null;
-    if (was?.up && each > SMOOTH) { sharp = was.sharp; wait = Math.min(PATIENT, wait * 3); smoothly = 0; }
-    else if (was && !was.up && each > was.each * .93) { sharp = was.sharp; resting = now + wait; wait = Math.min(PATIENT, wait * 3); }
-    else if (each > SMOOTH && density() > SOFTEST) { tried = {each, sharp}; sharp = Math.max(SOFTEST, density() * .8); }
-    else if (density() < sharper() && smoothly >= wait) { tried = {each, sharp, up:true}; sharp = Math.min(sharper(), density() / .8); smoothly = 0; }
-    else { if (density() >= sharper() && smoothly >= PATIENT / 3) wait = CALM; return; }
-    size();
-  }
+  let idle = false, idleAt = 0;
+  const sampleDensity = sharpness.probe();
   function loop(now) {
     raf = requestAnimationFrame(loop);
     if (document.hidden || !W) return;
-    ease(now);
+    if (sampleDensity.observe(now)) size();
     if (!baked) { baked = bake(9); wake(); } else castSun(9);
     if (stale && now - paintedAt > 200) { stale = 0; paintedAt = now; paint(); }
     if (now - idleAt > 500) {
@@ -2230,7 +2208,7 @@ export function createHouse(app) {
     show() {
       if (showing || gone) return;
       showing = true;
-      frames = spent = 0;
+      sampleDensity.reset();
       resize.observe(stage);
       size();
       api.refresh();
