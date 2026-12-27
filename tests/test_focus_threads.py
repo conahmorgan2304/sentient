@@ -1,5 +1,6 @@
 """Focused voice tools and asking later how something went — both optional, both off by default."""
 
+import pytest
 from datetime import timedelta
 
 from homeassistant.core import HomeAssistant
@@ -82,6 +83,15 @@ def test_focus_keeps_location_and_schedule_edit_tools_available() -> None:
     assert "sentient_zone_reminder" in focus.tools_for("Let me know when Emma leaves the house")
     assert "sentient_zone_reminder" not in focus.tools_for("Remind me at 3 pm to leave for work")
     assert "sentient_edit_automation" in focus.tools_for("Change the trigger time to 2 pm")
+
+
+@pytest.mark.parametrize("text", [
+    "Put that change back", "Put the last change back", "Put that automation back", "Undo my last automation change",
+    "Put back that change", "Put it back how it was", "Change the porch automation back",
+])
+def test_putting_an_automation_back_keeps_its_tool(text) -> None:
+    """27 Dec, on the house: "put that change back" are the words Sentient suggests, and they didn't reach the tool."""
+    assert "sentient_ideas" in Focus().tools_for(text)
 
 
 def test_focus_keeps_asked_sequence_watch_available() -> None:

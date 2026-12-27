@@ -10,6 +10,11 @@
   - It stops watching after ten minutes, and a restart ends a lesson. It can't replay the music that was on, and it doesn't copy the pauses between steps.
   - No AI in English; other languages go through the AI. Settings → Mind: "Learn a routine by watching", on by default. Off: a lesson in progress is dropped, and routines already saved stay.
 
+## 2.4.2
+
+- **"Put that change back" reaches the right tool.** These are the words Sentient suggests after changing an automation, but they weren't recognised.
+- **It can't say an automation was put back, saved or removed when nothing was changed.** On a real house it did, twice. That claim is now checked like the others: the AI is asked once more, and if nothing was done, Sentient says so.
+
 ## 2.4.1
 
 The 3D house:

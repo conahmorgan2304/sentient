@@ -137,8 +137,8 @@ TOPICS: dict[str, tuple[re.Pattern, set[str]]] = {
         ("faults", r"\b(?:keeps?|kept) (?:on )?(?:going|dropping|disconnecting|losing|cutting)\b|\b(?:dropp(?:ing|ed)|goes|going|went) (?:off|offline|out)\b|"
                    r"\boffline\b|\bdisconnect|\bunavailable\b|\bfind out why\b|\b(?:changed|replaced|swapped|fixed|moved|restarted)\b",
          ["sentient_find_fault"]),
-        ("ideas", r"\bideas?\b|\ballowed to do\b|\bdo (?:things )?(?:by|on) your ?(?:self|own)\b|\bsuggest|\brepair|\bfix(?:ed|ing)?\b|\bimprove|put (?:it|that|the \w+(?: \w+)?) back|"
-                  r"\bundo (?:it|that|the)\b|automation (?:doing|going|working|been)\b|"
+        ("ideas", r"\bideas?\b|\ballowed to do\b|\bdo (?:things )?(?:by|on) your ?(?:self|own)\b|\bsuggest|\brepair|\bfix(?:ed|ing)?\b|\bimprove|\bput (?:it|this|(?:that|the|my)(?: \w+){0,4}) back\b|\bput back\b|\bback (?:how|the way|as) it was\b|\bautomations? back\b|"
+                  r"\bundo (?:it|this|that|the|my)\b|automation (?:doing|going|working|been)\b|"
                   r"what would you (?:change|do differently)|(?:worked out|learned|learnt) (?:anything|lately|about us)",
          ["sentient_ideas"]),
         ("quiet", r"quiet|shush|hush|stop (?:telling|saying|talking)|guests?|talk again|shut up",
