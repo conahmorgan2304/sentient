@@ -10,6 +10,11 @@ The 3D house:
 - **Wording.** One light or window that can't be read is named ("Bathroom light unknown" in place of "Lights · 1 unknown"), and a name that starts a line starts with a capital.
 - A device whose own icon is only a question mark gets a picture from its name.
 
+The rest of Sentient:
+
+- **Saying what it did.** When Sentient starts finding out why a device drops off, or an automation was changed or put back, it says so instead of "I couldn't confirm that an action was completed".
+- Two ways of reading the device list that Home Assistant is retiring in 2027 are no longer used.
+
 ## 2.4.0
 
 - **Counts, times and "how long" from the records.** "How many times did the back door open today?", "how long was the heating on yesterday?", "when was the kettle last on?", "how cold did the bedroom get last night?" and "more than yesterday?" are answered from Home Assistant's history with no AI call, and so is a follow-up such as "and the day before?". Follow-ups last two minutes, for the same person on the same speaker. Anything it can't be sure of goes to the AI, which has the same figures through one tool. A gap in the records makes it "at least". English for now. Settings → Voice: "Counts and times from the records".
