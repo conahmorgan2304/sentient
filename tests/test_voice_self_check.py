@@ -385,3 +385,33 @@ async def test_recovery_needs_positive_evidence_for_every_change(hass: HomeAssis
         said, _, _ = await _say(hass, agent_id, "Turn the heating up to 20", [
             ([_heat(hass, HEATER)], "I've turned the heating up to 20.")])
     assert "Please check" in said and "as it was" not in said
+
+
+WATCHING = {"device": "Bedroom fan", "times_offline_in_the_last_ten_days": 2, "watching": "for up to a week",
+            "say": "No cause can be given yet."}
+
+
+@pytest.mark.parametrize(("name", "result", "words"), [
+    ("sentient_find_fault", WATCHING, "I'll keep an eye on the bedroom fan and let you know what I find."),
+    ("sentient_find_fault", WATCHING, "I've started looking into it. I'm watching the bedroom fan for up to a week."),
+    ("sentient_find_fault", {"stopped": True, "device": "Bedroom fan"}, "I've stopped looking into the bedroom fan."),
+    ("sentient_find_fault", {"device": "Bedroom fan", "checking": "for a week"}, "I'll keep an eye on it for a week."),
+    ("sentient_edit_automation", {"saved": True, "id": "1", "active": True, "loaded": True, "response_type": "action_done"},
+     "I've updated the porch automation."),
+    ("sentient_ideas", {"changed": True, "response_type": "action_done"}, "I've changed the automation back."),
+])
+async def test_what_an_investigation_or_a_changed_automation_did_can_be_said(hass: HomeAssistant, name, result, words):
+    """27 Dec, on the house: the fan was being watched, and all that was said was that nothing could be confirmed."""
+    _, agent_id = await _house(hass)
+    said, sent, _ = await _say(hass, agent_id, "Sort that out", [([Tool(hass, name, result=result)], words)] * 2)
+    assert said == words
+    assert len(sent) == 1  # and the AI wasn't asked twice
+
+
+@pytest.mark.parametrize("result", [{"error": "No single device has that name."}, {"looking_into": [], "found": []},
+                                    {"device": "Bedroom fan", "report": "The bedroom fan dropped off 4 times."}])
+async def test_an_investigation_that_isnt_running_cant_be_claimed(hass: HomeAssistant, result):
+    _, agent_id = await _house(hass)
+    said, _, _ = await _say(hass, agent_id, "Find out why the fan drops off", [
+        ([Tool(hass, "sentient_find_fault", result=result)], "I'll keep an eye on the bedroom fan.")] * 2)
+    assert "keep an eye" not in said

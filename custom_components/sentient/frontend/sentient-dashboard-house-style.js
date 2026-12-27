@@ -73,7 +73,7 @@ p,ul{margin:0;padding:0;list-style:none}b{font-weight:500}[hidden]{display:none!
 .line{flex:0 1 330px;display:grid;gap:4px;font-size:16px;line-height:1.3}.line small{font-size:14px;color:var(--dim)}
 .go{min-height:48px;padding:0 24px;border-radius:99px;background:var(--cy);color:#001a1c;font-weight:500}
 
-footer{position:absolute;left:36px;right:36px;bottom:74px;display:grid;grid-template-columns:1fr minmax(260px,560px) 1fr;gap:28px;align-items:center}
+footer{position:absolute;left:36px;right:36px;bottom:74px;display:grid;grid-template-columns:minmax(max-content,1fr) minmax(200px,560px) minmax(max-content,1fr);gap:28px;align-items:center}
 #lens,#modes{display:flex;gap:2px}#modes{justify-content:flex-end}
 #lens button,#modes button{min-height:52px;padding:0 15px;display:flex;align-items:center;gap:9px;font-size:17px;color:var(--dim);border-radius:99px}
 #lens svg,#modes svg,#send svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}

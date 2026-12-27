@@ -436,7 +436,8 @@ def device(hass, rt, name: str, change: str, readable: Callable[[str], bool]):
     return state if _allowed(hass, rt, state, entry, readable) else None
 
 
-def _allowed(hass, rt, state, entry, readable) -> bool:
+def _allowed(hass, rt, state, entry, readable, *, right_now: bool = False) -> bool:
+    """Whether it may be told. A private room keeps its past to itself, but not whether its light is on right now."""
     from .llm_api import _exposed
 
     if entry is not None and (entry.disabled_by or entry.platform in WRAPPERS):
@@ -444,7 +445,7 @@ def _allowed(hass, rt, state, entry, readable) -> bool:
     if any(state.attributes.get(key) for key in ("entity_id", "group_members", "is_group", "assumed_state")):
         return False
     return (_exposed(hass, state.entity_id) and readable(state.entity_id) and visible_for_monitoring(state, True)
-            and not heating._private_area(rt, area_of(hass, state.entity_id)))
+            and (right_now or not heating._private_area(rt, area_of(hass, state.entity_id))))
 
 
 # --- what the record says -------------------------------------------------------------------------------------------
@@ -802,20 +803,37 @@ async def _temperature_when(hass, area, entity, when, unit, now) -> str | None:
 def _answer_list(hass, rt, q: Question, readable) -> str | None:
     registry = entity_registry.async_get(hass)
     classes = {"door": DOORS, "window": {"window"}}.get(q.subject)
-    seen, found = 0, []
+    seen, found, unread = 0, [], []
     for state in hass.states.async_all("light" if classes is None else "binary_sensor"):
         if classes is not None and state.attributes.get("device_class") not in classes:
             continue
         entry = registry.async_get(state.entity_id)
-        if not _allowed(hass, rt, state, entry, readable) or entry is not None and (entry.hidden_by or entry.entity_category):
+        if not _allowed(hass, rt, state, entry, readable, right_now=True) or entry is not None and (entry.hidden_by or entry.entity_category):
             continue
+        name = re.sub(r"\s+(sensor|contact)$", "", state.name, flags=re.I)
         if (on := _is_on(state.domain, state.state, state.attributes)) is None:
+            if classes is not None:  # a door or window nobody can read isn't shut
+                unread.append(name)
             continue
         seen += 1
         if on:
-            found.append(re.sub(r"\s+(sensor|contact)$", "", state.name, flags=re.I))
+            found.append(name)
     if not seen:
         return None
+    if not unread:
+        return _list_words(q, seen, found)
+    missing = f"I can't read {_listed(unread)}."
+    if q.other == "all" and len(found) == (seen if _wanted(q.change) else 0):
+        return f"The {q.subject}s I can read are all {q.change}, but {missing}"
+    return f"{_list_words(q, seen, found)} {missing}"
+
+
+def _listed(names: list[str]) -> str:
+    names = sorted(names, key=str.casefold)
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + f" and {names[-1]}"
+
+
+def _list_words(q: Question, seen: int, found: list[str]) -> str:
     kind, verb = q.subject, q.change
     if q.other == "all" and _wanted(verb):
         if len(found) == seen:
@@ -827,11 +845,9 @@ def _answer_list(hass, rt, q: Question, readable) -> str | None:
         verb = {"off": "on", "closed": "open"}[verb]
     if not found:
         return f"{'No, none' if q.other == 'any' else 'None'} of the {kind}s {'is' if kind == 'light' else 'are'} {verb}."
-    found.sort(key=str.casefold)
-    listed = found[0] if len(found) == 1 else ", ".join(found[:-1]) + f" and {found[-1]}"
     count = _TIMES[len(found)].capitalize() if len(found) < 11 else str(len(found))
     lead = {"any": "Yes. ", "all": "No. "}.get(q.other, "")
-    return f"{lead}{count} {kind}{'s' * (len(found) != 1)} {'is' if len(found) == 1 else 'are'} {verb}: {listed}."
+    return f"{lead}{count} {kind}{'s' * (len(found) != 1)} {'is' if len(found) == 1 else 'are'} {verb}: {_listed(found)}."
 
 
 # --- the way in -----------------------------------------------------------------------------------------------------

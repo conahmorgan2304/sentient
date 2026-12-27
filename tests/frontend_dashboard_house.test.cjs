@@ -1324,3 +1324,54 @@ test("every one of the newer parts can be switched off, and then asks for nothin
   assert.deepEqual(await page.evaluate(() => ["[name=say]", "[name=pin]", "[data-mood]", "[data-near]", "[data-sound]"].filter((selector) => inHouse("#open " + selector))), []);
   assert.deepEqual(await page.evaluate(() => asks.filter((type) => typeof type !== "string" || /house\/extras|house\/note|user_data/.test(type))), []);
 }));
+
+test("a tree whose lights are in no room is drawn, and lights the room it stands in", async () => withPage({width:1280, height:800}, async ({page, open}) => {
+  await open(true);
+  const said = [];
+  page.on("console", (line) => { if (line.type() === "error" && /NaN/.test(line.text())) said.push(line.text()); });
+  await busy(page);
+  await page.evaluate(() => {
+    const plan = settings.house.plan, [a, b] = plan.rooms.find((room) => room.name === "Living room").r;
+    settings.house.plan = {...plan, items:[...plan.items, {id:"xmas", kind:"tree", f:plan.rooms.find((room) => room.name === "Living room").f, r:[a + .2, b + .2, a + .9, b + .9], device:"light.tree"}]};
+    const stamp = new Date().toISOString();
+    card.hass = {...card._hass, states:{...card._hass.states, "light.tree":{entity_id:"light.tree", state:"on", attributes:{friendly_name:"Christmas tree", supported_color_modes:["onoff"]}, last_changed:stamp, last_updated:stamp}},
+      entities:{...card._hass.entities, "light.tree":{entity_id:"light.tree"}}};
+    for (const notify of subscribers) notify();
+  });
+  await page.waitForFunction(() => {const i = card._house.inspect(); return i.baked && i.settled && i.works.some((work) => work.piece === "xmas" && work.on);});
+  await page.evaluate(() => {inHouse("[data-fold]").click();});
+  await page.waitForFunction(() => {const i = card._house.inspect(); return !i.shut && i.cut === 0 && i.settled;});
+  assert.deepEqual(said, []);
+}));
+
+test("a doorbell camera's noise isn't somebody ringing, but its bell is", async () => withPage({width:1280, height:800}, async ({page, open}) => {
+  await open(true);
+  await busy(page);
+  await page.evaluate(() => {
+    const stamp = new Date().toISOString(), ids = ["binary_sensor.front_door_doorbell_noise", "binary_sensor.front_door_doorbell_tamper_detection", "binary_sensor.cameras_front_door_doorbell_doorbell", "binary_sensor.porch_doorbell_pressed"];
+    card.hass = {...card._hass, states:{...card._hass.states, ...Object.fromEntries(ids.map((id) => [id, {entity_id:id, state:"off", attributes:{friendly_name:id.slice(14)}, last_changed:stamp, last_updated:stamp}]))},
+      entities:{...card._hass.entities, ...Object.fromEntries(ids.map((id) => [id, {entity_id:id}]))}};
+    for (const notify of subscribers) notify();
+    const real = Date.now; Date.now = () => real() + 60000;
+  });
+  await page.waitForTimeout(500);
+  for (const id of ["binary_sensor.front_door_doorbell_noise", "binary_sensor.front_door_doorbell_tamper_detection"]) await page.evaluate((id) => put(id, "on"), id);
+  await page.waitForTimeout(400);
+  assert.equal(await page.evaluate(() => card._house.inspect().alert), null);
+  await page.evaluate(() => put("binary_sensor.cameras_front_door_doorbell_doorbell", "on"));
+  await page.waitForFunction(() => /somebody rang the bell/.test(inHouse("#voice").textContent));
+  assert.match(await page.evaluate(() => inHouse("#voice").textContent), /^[A-Z]/, "a name that starts the line starts with a capital");
+}));
+
+for (const width of [1520, 1779, 1920]) test(`every view's name fits on its own button at ${width} wide`, async () => withPage({width, height:1068}, async ({page, open}) => {
+  await open(true);
+  await busy(page);
+  const wrong = await page.evaluate(() => {
+    const buttons = [...card._house.el.shadowRoot.querySelectorAll("#lens button")].filter((one) => !one.hidden), boxes = buttons.map((one) => one.getBoundingClientRect());
+    const foot = [...card._house.el.shadowRoot.querySelectorAll("#lens,#ask,#modes")].map((one) => one.getBoundingClientRect());
+    if (buttons.length !== 6) return ["not every view is showing", buttons.length];
+    const words = (one) => { const range = document.createRange(); range.selectNodeContents(one.lastElementChild); return range.getBoundingClientRect(); };   // the words themselves: their box can be squeezed smaller
+    return [...buttons.flatMap((one, i) => words(one).right > boxes[i].right - 8 ? [one.textContent] : []), ...foot.flatMap((one, i) => i && one.left < foot[i - 1].right ? ["row " + i] : [])];
+  });
+  assert.deepEqual(wrong, []);
+}));

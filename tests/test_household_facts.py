@@ -5,13 +5,13 @@ from types import SimpleNamespace
 import pytest
 from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
 from homeassistant.core import Context
-from homeassistant.helpers import llm
+from homeassistant.helpers import area_registry, entity_registry, llm
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
 
 from custom_components.sentient import household_facts as facts
 from custom_components.sentient.llm_api import HistoryTool
-from tests.household_day import BACK, HEATING, at, live_through, put
+from tests.household_day import BACK, HEATING, WINDOW, at, live_through, put
 from tests.test_guarded_command_reply import assist, power  # noqa: F401
 from tests.test_history_origin import registered_speaker  # noqa: F401
 from tests.test_household_questions import LIVE, ask
@@ -119,6 +119,28 @@ async def test_guests_and_private_rooms_get_none(hass, house):
     house.rt.speech.guest_mode = True
     answer, _, _, _ = await said(house, COUNT)
     assert "three" not in answer and "16:40" not in answer
+
+
+async def test_a_light_in_a_private_room_still_counts_when_its_on_now(hass, house):
+    """27 Dec: "are all the lights off?" left out the boys' light, which was on. What was on earlier stays private."""
+    area = area_registry.async_get(hass).async_get_or_create("Boys room")
+    entry = entity_registry.async_get(hass).async_get_or_create("light", "test", "boys", suggested_object_id="boys_light")
+    entity_registry.async_get(hass).async_update_entity(entry.entity_id, area_id=area.id)
+    hass.states.async_set("light.boys_light", "on", {"friendly_name": "Boys light"})
+    async_expose_entity(hass, "conversation", "light.boys_light", True)
+    house.rt.profiles.for_area = lambda found: {"private": True} if found == area.id else None
+    answer, how, _, _ = await said(house, "Are all the lights off?")
+    assert how == "local" and answer.startswith("No") and "Boys light" in answer
+    _, how, _, _ = await said(house, "How long was the boys light on today?")
+    assert how == "ai"
+
+
+async def test_a_window_that_cant_be_read_is_never_called_shut(hass, house):
+    hass.states.async_set(WINDOW, "unavailable", {"friendly_name": "Kitchen Window", "device_class": "window"})
+    hass.states.async_set("binary_sensor.loft", "off", {"friendly_name": "Loft Window", "device_class": "window"})
+    async_expose_entity(hass, "conversation", "binary_sensor.loft", True)
+    answer, how, _, _ = await said(house, "Are all the windows closed?")
+    assert how == "local" and not answer.startswith("Yes") and "Kitchen Window" in answer
 
 
 async def test_a_hidden_second_device_with_the_name_is_never_chosen_between(hass, house):

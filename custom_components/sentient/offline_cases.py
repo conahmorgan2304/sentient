@@ -135,6 +135,11 @@ def _times(count: int) -> str:
 
 
 # ----- reading the house ------------------------------------------------------------------------
+def entry_ids(device: Any) -> set[str]:
+    """What a device belongs to: one entry since Home Assistant 2026.11, which warns about the older list."""
+    return {device.config_entry_id} if hasattr(device, "config_entry_id") else set(device.config_entries)
+
+
 class Reader:
     """One look at the records for one device and what surrounds it."""
 
@@ -151,12 +156,13 @@ class Reader:
         return rows[0].entity_id if rows else None
 
     def around(self) -> tuple[list[str], list[str], list[str], str | None, tuple[str, str] | None]:
-        entries = set(self.device.config_entries)
+        entries = entry_ids(self.device)
         siblings, others = [], []
-        for device in self.devices.devices.values():
-            if device.id == self.device.id or device.disabled_by or device.entry_type is dr.DeviceEntryType.SERVICE:
+        for item in list(self.devices.devices):  # newer Home Assistant iterates the devices themselves, older ones their ids
+            device = self.devices.async_get(item) if isinstance(item, str) else item
+            if device is None or device.id == self.device.id or device.disabled_by or device.entry_type is dr.DeviceEntryType.SERVICE:
                 continue
-            group, most = (siblings, MOST_SIBLINGS) if entries & set(device.config_entries) else (others, MOST_OTHERS)
+            group, most = (siblings, MOST_SIBLINGS) if entries & entry_ids(device) else (others, MOST_OTHERS)
             if len(group) < most and (entity := self.main(device.id)):
                 group.append(entity)
         own = er.async_entries_for_device(self.entities, self.device.id)
@@ -432,7 +438,7 @@ class OfflineCases:
 
     # ----- the one repair it can offer ----------------------------------------------------------
     def _entry(self, reader: Reader) -> Any:
-        return next((e for i in reader.device.config_entries if (e := self.hass.config_entries.async_get_entry(i))), None)
+        return next((e for i in entry_ids(reader.device) if (e := self.hass.config_entries.async_get_entry(i))), None)
 
     def _offer(self, case: dict[str, Any], entry: Any, every: str) -> None:
         repair = getattr(self._rt(), "self_repair", None)
@@ -458,6 +464,7 @@ class OfflineCases:
 
 
 class FindFaultTool(_Tool):
+    acts = True  # starting or ending an investigation is a real result; "I'll keep an eye on it" isn't an empty promise
     name = "sentient_find_fault"
     description = (
         "Find out over the coming days why a device keeps going offline, dropping off or disconnecting: 'find out why the "
