@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.9.0
+
+- Optional local pose evidence in Security for administrator-selected Frigate person recordings. An independently managed provider supplies sampled landmarks, confidence and coverage. The overlay follows the original recording’s presentation timestamps and is off by default.
+- Pose replay checks camera access, guest mode, private zones and Frigate headroom. Evidence expires from the open player and is kept out of alerts, voice replies and stored recordings.
+
 ## 2.8.2
 
 Three small fixes to how the 3D house looks, seen on a real wall tablet:

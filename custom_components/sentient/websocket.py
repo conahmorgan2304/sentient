@@ -36,6 +36,7 @@ from .const import CONF_RECOVERY
 from .household_tasks import CONF_BEDTIME, CONF_BEDTIME_LIGHTS, CONF_BEDTIME_CONTACTS
 from .incidents import CONF_COVERAGE
 from .frigate_health import CONF_FRIGATE_HEALTH
+from . import pose_protocol
 from .frigate_labels import CONF_FRIGATE_LABELS
 from .topics import CONF_ROOM_HANDOFF
 from .alert_screens import CONF_CLEAR_ALERTS
@@ -410,7 +411,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ("camsec", "Camera security", "mdi:cctv", "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.", [
         CONF_CAMSEC, CONF_LOCAL_VISUAL_STATES, CONF_LOCAL_VISUAL_SOURCES, CONF_VISUAL_EVIDENCE_SEARCH, CONF_CAMSEC_SENSORS, CONF_CAMSEC_INSIDE, CONF_CAMSEC_ENTRIES, CONF_CAMSEC_DESCRIBE, "security_reasoning",
         CONF_EVENT_EVIDENCE, CONF_EVENT_ZONES, CONF_HIDDEN_ZONES, CONF_EVENT_CONTEXT, CONF_EVENT_FEEDBACK, CONF_COVERAGE,
-        CONF_FRIGATE_HEALTH, CONF_FRIGATE_LABELS,
+        CONF_FRIGATE_HEALTH, CONF_FRIGATE_LABELS, pose_protocol.ENABLED, *pose_protocol.FIELDS,
     ]),
     ("heating", "Heating", "mdi:radiator", "Switches for the heating features. The thermostats, night temperature, comfort temperature, time limits and warm-by times, and the heating schedule, are on the House tab.", [
         CONF_ROOM_HEATING_HISTORY, CONF_PREHEAT, CONF_HEATING_SCHEDULE, CONF_HEATING_GRAPH, CONF_HEATING_REVERT, "warming_check", "window_heating", "window_heating_minutes",
@@ -1274,6 +1275,10 @@ def ws_cameras(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
         from .visual_search import cameras
 
         result["visual_search"] = cameras(hass, entry.runtime_data, connection.user)
+        if options.get(pose_protocol.ENABLED) is True:
+            from .pose_replay import cameras as pose_cameras
+
+            result["pose_cameras"] = pose_cameras(hass, entry.runtime_data, connection.user, result["visual_search"])
     connection.send_result(msg["id"], result)
 
 
@@ -1304,7 +1309,7 @@ def ws_visual_review(hass, connection, msg):
 @websocket_api.websocket_command({
     vol.Required("type"): "sentient/visual_evidence/search",
     vol.Required("camera"): cv.entity_id,
-    vol.Required("object"): vol.In(("package", "bicycle", "car", "cat", "dog", "truck")),
+    vol.Required("object"): vol.In(("package", "bicycle", "car", "cat", "dog", "truck", "person")),
     vol.Optional("scene"): vol.All(str, vol.Length(min=1, max=160)),
     vol.Optional("hours", default=24): vol.All(vol.Coerce(int), vol.Range(min=1, max=72)),
     vol.Optional("event"): vol.All(str, vol.Length(max=160)),
@@ -1324,6 +1329,39 @@ async def ws_visual_search(hass, connection, msg):
     rt = entry.runtime_data
     result = await async_read(hass, rt, connection.user, msg, lambda: _entry(hass) is entry and entry.runtime_data is rt)
     connection.send_result(msg["id"], result)
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "sentient/pose_replay",
+    vol.Required("camera"): cv.entity_id,
+    vol.Required("event"): vol.All(str, vol.Length(min=1, max=160)),
+    vol.Required("observed_at"): vol.All(str, vol.Length(min=1, max=48)),
+    vol.Required("confirmed"): vol.All(bool, vol.In((True,))),
+})
+@websocket_api.require_admin
+@callback
+def ws_pose_replay(hass, connection, msg):
+    from .pose_replay import binding
+
+    entry = _entry(hass)
+    rt = entry.runtime_data if entry else None
+    if not rt or not binding(hass, rt, connection.user, msg["camera"]):
+        connection.send_error(msg["id"], "unavailable", "Pose evidence is unavailable")
+        return
+
+    def send(evidence):
+        connection.send_message(websocket_api.event_message(msg["id"], evidence))
+        if evidence["status"] != "working" and "sha256" not in evidence:
+            connection.subscriptions.pop(msg["id"], None)
+
+    cancel = rt.pose_replay.subscribe(
+        rt, connection.user, msg, lambda: _entry(hass) is entry and entry.runtime_data is rt, send,
+    )
+    if cancel is None:
+        connection.send_error(msg["id"], "unavailable", "Pose evidence is unavailable")
+        return
+    connection.subscriptions[msg["id"]] = cancel
+    connection.send_result(msg["id"])
 
 
 @websocket_api.websocket_command({vol.Required("type"): "sentient/heating"})
@@ -1801,6 +1839,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_cameras)
     websocket_api.async_register_command(hass, ws_visual_review)
     websocket_api.async_register_command(hass, ws_visual_search)
+    websocket_api.async_register_command(hass, ws_pose_replay)
     websocket_api.async_register_command(hass, ws_inner)
     websocket_api.async_register_command(hass, ws_notice_unwatch)
     websocket_api.async_register_command(hass, ws_memory_review)
@@ -2322,6 +2361,8 @@ DEPENDS: dict[str, str] = {
     CONF_SPATIAL_SENSORS: CONF_SPATIAL_OCCUPANCY,
     CONF_LOCAL_VISUAL_SOURCES: CONF_LOCAL_VISUAL_STATES,
     CONF_VISUAL_EVIDENCE_SEARCH: "security_event_evidence",
+    pose_protocol.ENABLED: CONF_VISUAL_EVIDENCE_SEARCH,
+    **dict.fromkeys(pose_protocol.FIELDS, pose_protocol.ENABLED),
     CONF_BACKGROUND_INVESTIGATIONS: CONF_TASK_INBOX,
     **{k: "air_coach" for k in ("air_sensors", "air_co2_limit", "air_pm25_limit")},
     "alarm_sensors": "morning_alarms",

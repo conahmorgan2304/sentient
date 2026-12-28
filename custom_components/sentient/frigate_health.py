@@ -12,6 +12,7 @@ from homeassistant.util import dt as dt_util
 from .clipwatch import frigate_prefix
 from .incidents import configured_cameras
 from .numeric import finite_float
+from .pose_protocol import ENABLED as POSE_ENABLED, healthy as pose_healthy
 from .security_events import normal_event
 
 CONF_FRIGATE_HEALTH = "frigate_pipeline_health"
@@ -29,6 +30,7 @@ class FrigateHealth:
         self.availability = None
         self.stats_at = None
         self.stats = {}
+        self._pose_stats = {}
         self.events = {}
 
     @callback
@@ -42,12 +44,15 @@ class FrigateHealth:
         self._subscriptions.clear()
         self.availability = self.stats_at = None
         self.stats.clear()
+        self._pose_stats.clear()
         self.events.clear()
 
     @callback
     def configure(self, options):
         enabled = options.get(CONF_FRIGATE_HEALTH)
         if enabled and (self._subscriptions or self._subscribing):
+            if not options.get(POSE_ENABLED):
+                self._pose_stats.clear()
             self.options = options
             return
         self.async_stop()
@@ -96,9 +101,12 @@ class FrigateHealth:
                 if self.availability != "online":
                     self.stats_at = None
                     self.stats.clear()
+                    self._pose_stats.clear()
             return
         if message.retain:
             return
+        if topic == "stats":
+            self._pose_stats = {}
         try:
             data = json.loads(message.payload)
         except (TypeError, ValueError):
@@ -109,6 +117,8 @@ class FrigateHealth:
         now = dt_util.utcnow()
         if topic == "stats" and isinstance(data.get("cameras"), dict):
             self.stats = {}
+            if self.options.get(POSE_ENABLED) and len(message.payload) <= 524288:
+                self._pose_stats = {key: data.get(key) for key in ("cameras", "service", "cpu_usages", "gpu_usages")}
             for eid in cameras:
                 values = data["cameras"].get(eid.removeprefix("camera."))
                 if isinstance(values, dict):
@@ -118,6 +128,11 @@ class FrigateHealth:
         elif topic == "events" and data.get("type") in ("new", "update", "end"):
             if (event := normal_event(data.get("after"))) and (eid := f"camera.{event['camera']}") in cameras:
                 self.events[eid] = now
+
+    def pose_headroom(self, upstream, guard):
+        now = dt_util.utcnow()
+        return (self.availability == "online" and self.stats_fresh(now)
+                and pose_healthy(self._pose_stats, now.timestamp(), guard, upstream, max_age=75))
 
     def stats_fresh(self, now=None):
         now = now or dt_util.utcnow()
