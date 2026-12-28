@@ -5,8 +5,8 @@
    its saved copies first, so even a page opened after the update can be the old one. The address of this file carries
    the fingerprint of the page files the page was made for; when a page opens, and when Home Assistant is back after a
    restart, Sentient is asked for the fingerprint of the files there are now. If the two differ, the page loads itself
-   again without the saved copies, once, but only a page that shows something of Sentient's, and only when nobody is
-   using it:
+   again without the saved copies, once, but only a page that shows something of Sentient's or is on a wall screen (it
+   shows answers there: sentient-show.js), and only when nobody is using it:
    - nothing touched, typed or scrolled for two minutes, or ten with a pop-up open, and no speaker in a conversation;
    - on Sentient's own pages or a dashboard that isn't being edited, never in Home Assistant's settings;
    - never over something typed or changed and not saved: an open editor is marked data-editing, and a page with
