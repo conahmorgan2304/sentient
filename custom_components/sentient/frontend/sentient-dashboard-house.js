@@ -148,7 +148,7 @@ export function createHouse(app) {
       ? more.rgb_color.map((x) => Math.pow(x / 255, 1.7)) : kelvin(more.color_temp_kelvin || 2700);
     return {on, v:on ? Math.max(.02, v) : 0, c:colour};
   }
-  const knownState = (row) => ["on", "off"].includes(stateOf(row.id));
+  const knownState = (row) => row.cover ? !DOWN.includes(stateOf(row.id)) : ["on", "off"].includes(stateOf(row.id));   // a garage door with no sensor goes by the door itself
   const missing = (label, items) => {
     const lost = items.filter((item) => !knownState(item));
     return lost.length ? `${lost.length === 1 && lost[0].name ? own(upper(lost[0].name)) : `${line(label)} · ${lost.length}`} ${line("unknown")}` : "";
@@ -225,12 +225,13 @@ export function createHouse(app) {
     paint();
   }
   const blindPicture = (opening) => picture(isGarage(opening) ? "garage" : opening.blind === "curtains" || opening.blind === "vertical" ? "curtains" : "blind");
-  /* what a finger can do with one: open, stop, shut, and how far where its motor can stop partway */
+  /* what a finger can do with one: open, stop, shut, and how far where its motor can stop partway. Open and shut are always there:
+     one moved by hand or by its own remote can stand otherwise than Home Assistant last heard */
   function blindTools(opening) {
     const id = opening.cover, state = states()[id], {open, tilt} = blindNow(id), on = live() && !DOWN.includes(state?.state), can = (what) => canMove(state, what), p = Math.round((open ?? 0) * 100);
     const slide = (what, v, label) => `<div class="dimmer blind" style="--v:${v}%;--c:var(--cy)"><span></span><label>${line(label)}<b data-no-i18n>${v}%</b></label><input type="range" min="0" max="100" value="${v}" data-cover-${what}="${esc(id)}" aria-label="${label}"></div>`;
-    const known = Number.isFinite(state?.attributes?.current_position), key = (what, name, off) => can(what) ? `<button type="button" class="pill" data-move="${what}" data-cover="${esc(id)}" ${off ? "disabled" : ""}>${asked("g-" + id) && what === "open" ? "Tap again to confirm" : name}</button>` : "";
-    return !on ? "" : `<div class="chips">${key("open", "Open", known && open > .99)}${key("stop", "Stop")}${key("close", "Close", open < .01 && !isMoving(state.state))}</div>${can("set") ? slide("set", p, "How far open") : ""}${can("tilt") && tilt != null ? slide("tilt", Math.round(tilt * 100), "Slats open") : ""}`;
+    const key = (what, name) => can(what) ? `<button type="button" class="pill" data-move="${what}" data-cover="${esc(id)}">${asked("g-" + id) && what === "open" ? "Tap again to confirm" : name}</button>` : "";
+    return !on ? "" : `<div class="chips">${key("open", "Open it")}${key("stop", "Stop")}${key("close", "Close it")}</div>${can("set") ? slide("set", p, "How far open") : ""}${can("tilt") && tilt != null ? slide("tilt", Math.round(tilt * 100), "Slats open") : ""}`;
   }
   const weather = () => states()[list(profile().weather)[0]];
   const raining = () => WET.includes(live() ? weather()?.state : changeAt(list(profile().weather)[0], t)?.[1]);
