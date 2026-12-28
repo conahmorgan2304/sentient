@@ -1,4 +1,6 @@
 {
+ "This recording is too long to check for poses. The limit is 16 seconds.": "Bu kayıt duruş denetimi için çok uzun. Sınır 16 saniye.",
+ "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate meşgul veya durumunu yakın zamanda bildirmedi. Birazdan yeniden deneyin.",
  "Next pose frame": "Sonraki duruş karesi",
  "Pose confidence {a}%": "Duruş güveni %{a}",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "Yerel bir sağlayıcıyla Güvenlik bölümünde seçtiğiniz kişi kaydında duruşu gösterebilirsiniz.",

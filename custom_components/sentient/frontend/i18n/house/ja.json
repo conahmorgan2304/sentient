@@ -1,4 +1,6 @@
 {
+ "This recording is too long to check for poses. The limit is 16 seconds.": "この録画は長すぎるため姿勢を確認できません。上限は 16 秒です。",
+ "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate が混雑しているか、最近状態を報告していません。少し待ってからもう一度お試しください。",
  "Next pose frame": "次の姿勢フレーム",
  "Pose confidence {a}%": "姿勢の信頼度 {a}%",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "ローカルプロバイダーを使うと、セキュリティ画面で選択した人物の録画に姿勢を重ねて表示できます。",

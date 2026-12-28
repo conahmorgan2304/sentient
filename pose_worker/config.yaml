@@ -20,10 +20,12 @@ map:
     path: /models
     read_only: true
 options:
+  engine: mediapipe
   frigate_host: ccab4aaf-frigate
   cameras: []
   token: ""
 schema:
+  engine: list(mediapipe|yolo26)
   frigate_host: str
   cameras:
     - str

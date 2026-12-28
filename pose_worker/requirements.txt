@@ -1,4 +1,5 @@
 aiohttp==3.14.5
 av==19.1.0
 mediapipe==0.10.35
+onnxruntime==1.32.0
 Pillow==12.3.0

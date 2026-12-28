@@ -3,24 +3,17 @@ from __future__ import annotations
 
 import os
 
+if __package__:
+    from .crops import MAX_CROPS, MAX_DETECTIONS, SIDE, letterbox, resize, window
+else:
+    from crops import MAX_CROPS, MAX_DETECTIONS, SIDE, letterbox, resize, window
+
 COCO_FROM_MEDIAPIPE = (0, 2, 5, 7, 8, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28)
-SIDE = 640
-MAX_CROPS = 4
-MAX_DETECTIONS = 12
-
-
-def _window(box, width, height):
-    left, top, right, bottom = box
-    side = max(256, round(2 * max(right - left, bottom - top)))
-    x = (left + right - side) // 2
-    y = (top + bottom - side) // 2
-    return max(x, 0), max(y, 0), min(x + side, width), min(y + side, height)
 
 
 def create():
     import mediapipe as mp
     import numpy as np
-    from PIL import Image
 
     tasks = mp.tasks.vision
     base = mp.tasks.BaseOptions
@@ -37,28 +30,17 @@ def create():
     def image(data):
         return mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(data))
 
-    def resize(rgb, width, height):
-        return np.asarray(Image.fromarray(rgb).resize((width, height), Image.Resampling.BILINEAR))
-
     def poses(rgb, crop):
         height, width = rgb.shape[:2]
-        left, top, right, bottom = crop
-        w, h = right - left, bottom - top
-        scale = SIDE / max(w, h)
-        scaled_w, scaled_h = max(1, round(w * scale)), max(1, round(h * scale))
-        pad_x, pad_y = (SIDE - scaled_w) // 2, (SIDE - scaled_h) // 2
-        padded = np.full((SIDE, SIDE, 3), 114, dtype=np.uint8)
-        padded[pad_y:pad_y + scaled_h, pad_x:pad_x + scaled_w] = resize(rgb[top:bottom, left:right], scaled_w, scaled_h)
+        padded, back = letterbox(rgb, crop)
         candidates = []
         for landmarks in landmarker.detect(image(padded)).pose_landmarks:
             points = []
             for index in COCO_FROM_MEDIAPIPE:
                 point = landmarks[index]
-                x = (point.x * SIDE - pad_x) * w / scaled_w
-                y = (point.y * SIDE - pad_y) * h / scaled_h
+                spot = back(point.x * SIDE, point.y * SIDE)
                 score = min(point.visibility or 0, point.presence or 0)
-                points.append([(left + x) / width, (top + y) / height, score]
-                              if 0 <= x < w and 0 <= y < h and 0.5 <= score <= 1 else None)
+                points.append([spot[0] / width, spot[1] / height, score] if spot and 0.5 <= score <= 1 else None)
             visible = [point for point in points if point is not None]
             if len(visible) < 8:
                 continue
@@ -88,7 +70,7 @@ def create():
             return [], []
         candidates = poses(rgb, (0, 0, width, height))
         for box in detections[:MAX_CROPS]:
-            candidates.extend(poses(rgb, _window(box, width, height)))
+            candidates.extend(poses(rgb, window(box, width, height)))
         boxes = [[left / width, top / height, right / width, bottom / height]
                  for left, top, right, bottom in detections]
         return boxes, candidates

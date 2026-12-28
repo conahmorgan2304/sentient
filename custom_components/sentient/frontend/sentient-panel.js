@@ -63,6 +63,8 @@
   const POSE_STATUS = {
     missing: "Set up a local pose provider in Settings.",
     unavailable: "Pose evidence is unavailable for this recording.",
+    too_long: "This recording is too long to check for poses. The limit is 16 seconds.",
+    busy: "Frigate is busy or hasn’t reported its health recently. Try again shortly.",
     working: "Checking this recording for pose evidence…",
     insufficient: "Insufficient pose evidence.",
     partial: "Partial pose evidence.",

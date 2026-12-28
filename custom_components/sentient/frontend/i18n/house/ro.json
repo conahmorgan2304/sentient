@@ -1,4 +1,6 @@
 {
+ "This recording is too long to check for poses. The limit is 16 seconds.": "Această înregistrare este prea lungă pentru verificarea posturii. Limita este de 16 secunde.",
+ "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate este ocupat sau nu și-a raportat recent starea. Încercați din nou în scurt timp.",
  "Next pose frame": "Următorul cadru cu postură",
  "Pose confidence {a}%": "Încredere în postură {a}%",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "Cu un furnizor local poți afișa postura pe o înregistrare selectată cu o persoană, în Securitate.",

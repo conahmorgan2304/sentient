@@ -18,9 +18,12 @@ PORT = 8765
 RUNTIME_UID = 10001
 SERVER_MEMORY = 512 * 1024**2
 MAX_MODEL_BYTES = 64 * 1024**2
-MODEL_FILES = {
-    "SENTIENT_PERSON_MODEL": "efficientdet_lite0.tflite",
-    "SENTIENT_POSE_MODEL": "pose_landmarker_lite.task",
+ENGINES = {
+    "mediapipe": ("mediapipe_engine:create", {
+        "SENTIENT_PERSON_MODEL": "efficientdet_lite0.tflite",
+        "SENTIENT_POSE_MODEL": "pose_landmarker_lite.task",
+    }),
+    "yolo26": ("yolo26_engine:create", {"SENTIENT_YOLO26_MODEL": "yolo26n-pose.onnx"}),
 }
 
 
@@ -32,7 +35,10 @@ def settings(values):
     cameras = values.get("cameras")
     if not origin or not protocol.valid_token(token) or not isinstance(cameras, list) or not 1 <= len(cameras) <= 32:
         raise ValueError("Set the Frigate app hostname, a private token and at least one approved camera")
-    return origin, token, frozenset(protocol.id_value(camera) for camera in cameras)
+    engine = values.get("engine", "mediapipe")
+    if engine not in ENGINES:
+        raise ValueError("Choose a pose engine")
+    return origin, token, frozenset(protocol.id_value(camera) for camera in cameras), engine
 
 
 def models_ready(paths):
@@ -47,11 +53,12 @@ def models_ready(paths):
 
 
 def create(values, directory):
-    origin, token, cameras = settings(values)
-    for key, name in MODEL_FILES.items():
+    origin, token, cameras, engine = settings(values)
+    factory, files = ENGINES[engine]
+    for key, name in files.items():
         os.environ[key] = str(directory / name)
-    model_paths = tuple(directory / name for name in MODEL_FILES.values())
-    return provider.app(origin, token, "mediapipe_engine:create", client=CORE_BRIDGE, cameras=cameras,
+    model_paths = tuple(directory / name for name in files.values())
+    return provider.app(origin, token, factory, client=CORE_BRIDGE, cameras=cameras,
                         models_ready=lambda: models_ready(model_paths))
 
 
@@ -66,9 +73,10 @@ def main():
         if len(raw) > 16 * 1024:
             raise ValueError("Oversized app options")
         values = json.loads(raw)
-        settings(values)
+        engine = settings(values)[-1]
     except (OSError, ValueError) as err:
-        raise SystemExit("Configure Sentient Pose Worker before starting it.") from err
+        raise SystemExit(f"Configure Sentient Pose Worker before starting it: "
+                         f"{err if type(err) is ValueError else 'its options could not be read'}.") from None
     for key in ("SUPERVISOR_TOKEN", "HASSIO_TOKEN"):
         os.environ.pop(key, None)
     os.environ["MPLCONFIGDIR"] = "/tmp/sentient-pose-matplotlib"
@@ -80,10 +88,11 @@ def main():
         os.setgid(RUNTIME_UID)
         os.setuid(RUNTIME_UID)
     directory = Path("/models")
-    if models_ready(directory / name for name in MODEL_FILES.values()):
-        print("Sentient Pose Worker is listening on the Supervisor network.")
+    files = ENGINES[engine][1].values()
+    if models_ready(directory / name for name in files):
+        print(f"Sentient Pose Worker is listening on the Supervisor network with the {engine} engine.", flush=True)
     else:
-        print("Sentient Pose Worker is waiting for its two approved model files.")
+        print(f"Sentient Pose Worker is waiting for {' and '.join(files)} in its configuration folder.", flush=True)
     web.run_app(create(values, directory), host="0.0.0.0", port=PORT, print=None,
                 access_log=None, handler_cancellation=True, shutdown_timeout=2)
 

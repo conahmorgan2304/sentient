@@ -22,6 +22,9 @@ MAX_RESULT_BYTES = 512 * 1024
 MAX_AXIS = 3840
 MAX_PIXELS = 3840 * 2160
 MAX_SECONDS = 16
+# Frigate cuts a clip at the key frame before the event, so its file can start several seconds early.
+MAX_LEAD_IN = 8
+MAX_MEDIA_SECONDS = MAX_SECONDS + MAX_LEAD_IN
 MAX_EVENT_AGE = 72 * 3600
 DEADLINE = 22
 MAX_PEOPLE = 12
@@ -47,6 +50,13 @@ def frame_size(width, height):
     """Allow either orientation inside the original per-frame pixel budget."""
     return (type(width) is int and type(height) is int and 1 <= width <= MAX_AXIS
             and 1 <= height <= MAX_AXIS and width * height <= MAX_PIXELS)
+
+
+def sample_slots(duration, fps):
+    """The sampling slots checked in a clip: all of them, or the last MAX_SECONDS when a lead-in makes it longer."""
+    step = 1000000 // fps
+    total = (duration + step - 1) // step
+    return step, max(0, total - MAX_SECONDS * fps), total
 
 
 def local_origin(value):
@@ -237,12 +247,12 @@ def checked_result(raw, job):
     width, height, duration = (raw[key] for key in ("width", "height", "duration_us"))
     if not frame_size(width, height) or type(duration) is not int:
         raise ValueError("Invalid media dimensions or duration")
-    number(duration, 50000, MAX_SECONDS * 1000000)
-    step = 1000000 // job["fps"]
-    expected = (duration + step - 1) // step
+    number(duration, 50000, MAX_MEDIA_SECONDS * 1000000)
+    step, first, total = sample_slots(duration, job["fps"])
+    expected = total - first
     frames = []
     detected = matched = 0
-    previous_slot = -1
+    previous_slot = first - 1
     samples = _array(raw["frames"], expected)
     for frame in samples:
         if not isinstance(frame, dict) or set(frame) != {"pts_us", "detections", "candidates"}:

@@ -175,10 +175,12 @@ class PoseReplay:
                     and rt.frigate_health.pose_headroom(upstream, guard))
 
         if not headroom():
-            return {"status": "unavailable"}
+            return {"status": "busy"}
         raw = await visual_search._get(self.hass, url, f"/api/events/{event}")
-        if not await allowed() or not headroom():
+        if not await allowed():
             return {"status": "unavailable"}
+        if not headroom():
+            return {"status": "busy"}
         row = normal_event(raw)
         if (not row or row["id"] != event or row["camera"] != upstream or dt_util.utc_from_timestamp(row["start"]) != expected
                 or row["label"] != "person" or not row["has_clip"] or row["end"] is None
@@ -187,6 +189,8 @@ class PoseReplay:
         row["camera"] = entity.removeprefix("camera.")
         if not rt.security_events.in_scope(row):
             return {"status": "unavailable"}
+        if row["end"] - row["start"] > protocol.MAX_SECONDS:
+            return {"status": "too_long"}
         now = time.time()
         job = {"protocol": protocol.PROTOCOL, "id": uuid4().hex, "event": event, "camera": upstream,
                "start": row["start"], "end": row["end"], "issued": now, "deadline": now + protocol.DEADLINE,

@@ -1,4 +1,6 @@
 {
+ "This recording is too long to check for poses. The limit is 16 seconds.": "이 녹화는 너무 길어 자세를 확인할 수 없습니다. 최대 16초입니다.",
+ "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate가 바쁘거나 최근에 상태를 보고하지 않았습니다. 잠시 후 다시 시도하세요.",
  "Next pose frame": "다음 자세 프레임",
  "Pose confidence {a}%": "자세 신뢰도 {a}%",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "로컬 제공자를 사용하면 보안에서 선택한 사람 녹화 위에 자세를 표시할 수 있습니다.",

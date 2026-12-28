@@ -1,4 +1,6 @@
 {
+ "This recording is too long to check for poses. The limit is 16 seconds.": "Dette opptaket er for langt til å sjekkes for positurer. Grensen er 16 sekunder.",
+ "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate er opptatt eller har ikke meldt tilstanden sin nylig. Prøv igjen om litt.",
  "Next pose frame": "Neste bilde med kroppsstilling",
  "Pose confidence {a}%": "Sikkerhet for kroppsstilling {a} %",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "Med en lokal leverandør kan du vise kroppsstilling i et valgt personopptak under Sikkerhet.",

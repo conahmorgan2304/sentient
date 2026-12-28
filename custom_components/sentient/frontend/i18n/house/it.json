@@ -1,4 +1,6 @@
 {
+ "This recording is too long to check for poses. The limit is 16 seconds.": "Questa registrazione è troppo lunga per il controllo delle pose. Il limite è di 16 secondi.",
+ "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate è occupato o non ha comunicato di recente il suo stato. Riprova tra poco.",
  "Next pose frame": "Fotogramma successivo con posa",
  "Pose confidence {a}%": "Confidenza della posa {a}%",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "Con un fornitore locale puoi mostrare la posa in una registrazione selezionata di una persona nella schermata Sicurezza.",

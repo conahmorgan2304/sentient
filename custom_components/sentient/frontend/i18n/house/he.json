@@ -1,4 +1,6 @@
 {
+ "This recording is too long to check for poses. The limit is 16 seconds.": "ההקלטה ארוכה מדי לבדיקת תנוחות. המגבלה היא 16 שניות.",
+ "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate עמוס או לא דיווח לאחרונה על מצבו. נסו שוב בעוד רגע.",
  "Next pose frame": "תמונה הבאה עם תנוחת גוף",
  "Pose confidence {a}%": "ודאות תנוחת הגוף {a}%",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "עם ספק מקומי אפשר להציג תנוחת גוף על הקלטה נבחרת של אדם במסך האבטחה.",

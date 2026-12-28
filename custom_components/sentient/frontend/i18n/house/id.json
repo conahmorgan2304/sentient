@@ -1,4 +1,6 @@
 {
+ "This recording is too long to check for poses. The limit is 16 seconds.": "Rekaman ini terlalu panjang untuk pemeriksaan pose. Batasnya 16 detik.",
+ "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate sedang sibuk atau belum melaporkan kondisinya baru-baru ini. Coba lagi sebentar lagi.",
  "Next pose frame": "Bingkai pose berikutnya",
  "Pose confidence {a}%": "Tingkat keyakinan pose {a}%",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "Dengan penyedia lokal, Anda dapat menampilkan pose pada rekaman orang yang dipilih di Keamanan.",

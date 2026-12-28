@@ -23,6 +23,14 @@ else:
     import pose_protocol as protocol
 
 INFERENCE_MEMORY = 2 * 1024**3
+# What the inference process tells the app log when it stops, without any detail of the recording.
+UNSUPPORTED_CLIP, ENGINE_FAILED = 3, 4
+CHILD_REASONS = {UNSUPPORTED_CLIP: "The recording's format or timing isn't supported",
+                 ENGINE_FAILED: "The pose engine could not load its model or check a frame"}
+
+
+class EngineError(Exception):
+    """The adapter or its model failed, as opposed to the recording."""
 
 
 def decode(clip, job, make_engine):
@@ -38,20 +46,23 @@ def decode(clip, job, make_engine):
         if (context.name not in ("h264", "hevc") or media.start_time is None or not 0 <= media.start_time <= 250000
                 or stream.start_time is None or stream.sample_aspect_ratio not in (None, Fraction(1))
                 or not protocol.frame_size(width, height)
-                or not duration or duration > protocol.MAX_SECONDS * 1000000
+                or not duration or duration > protocol.MAX_MEDIA_SECONDS * 1000000
                 or not stream.average_rate or stream.average_rate > 60 or stream.metadata.get("rotate")):
             raise ValueError("Unsupported replay timing or dimensions")
         context.thread_count = 2
         # Limit allocations even if a later packet changes the coded size. FFmpeg
         # counts aligned decoder surfaces, so allow padding above the visible limit.
         context.options = {**context.options, "max_pixels": str(protocol.MAX_PIXELS + protocol.MAX_AXIS * 256)}
-        step = 1000000 // job["fps"]
-        previous = slot_done = -1
+        step, first, _total = protocol.sample_slots(duration, job["fps"])
+        previous, slot_done = -1, first - 1
         frames = []
-        engine = make_engine()  # Only constructed for an admitted, decodable replay.
+        try:
+            engine = make_engine()  # Only constructed for an admitted, decodable replay.
+        except Exception as err:
+            raise EngineError from err
         # Demux/decode the video stream only. An adapter never receives audio or a URL.
         for index, frame in enumerate(media.decode(stream)):
-            if (index >= protocol.MAX_SECONDS * 60 + 5 or frame.pts is None
+            if (index >= protocol.MAX_MEDIA_SECONDS * 60 + 5 or frame.pts is None
                     or frame.width != width or frame.height != height or frame.rotation):
                 raise ValueError("Unexpected video frame")
             pts = round(frame.pts * frame.time_base * 1000000)
@@ -67,7 +78,11 @@ def decode(clip, job, make_engine):
             slot, offset = divmod(pts, step)
             if slot <= slot_done or offset > 250000:
                 continue
-            detections, candidates = engine(frame.to_ndarray(format="rgb24"))
+            rgb = frame.to_ndarray(format="rgb24")
+            try:
+                detections, candidates = engine(rgb)
+            except Exception as err:
+                raise EngineError from err
             # Check the adapter output before retaining it in the working process.
             protocol.match_frame(detections, candidates)
             frames.append({"pts_us": pts, "detections": detections, "candidates": candidates})
@@ -92,8 +107,13 @@ def child(engine_spec):
     clip = sys.stdin.buffer.read(protocol.MAX_CLIP_BYTES + 1)
     if not 0 < len(clip) <= protocol.MAX_CLIP_BYTES:
         raise ValueError("Invalid source size")
-    output = decode(clip, job, lambda: getattr(importlib.import_module(module), factory)())
-    protocol.checked_result(output, job)
+    try:
+        output = decode(clip, job, lambda: getattr(importlib.import_module(module), factory)())
+        protocol.checked_result(output, job)
+    except EngineError:
+        sys.exit(ENGINE_FAILED)
+    except (ValueError, OSError):
+        sys.exit(UNSUPPORTED_CLIP)
     response = json.dumps(output, allow_nan=False, separators=(",", ":")).encode()
     if len(response) <= protocol.MAX_RESULT_BYTES:
         sys.stdout.buffer.write(response)
@@ -138,13 +158,15 @@ def app(frigate, token, engine, *, client=None, cameras=None, models_ready=None)
             if cameras is not None and job["camera"] not in cameras:
                 raise web.HTTPForbidden()
             if models_ready is not None and not models_ready():
-                raise web.HTTPServiceUnavailable()
+                raise ValueError("The model files are missing or unreadable")
             async with asyncio.timeout(job["deadline"] - time.time()):
                 origin = (await protocol.resolve_supervisor_app(frigate, "frigate")
                           if protocol.supervisor_origin(frigate, "frigate") else frigate)
                 async with ClientSession(timeout=ClientTimeout(total=5), trust_env=False, auto_decompress=False) as session:
                     return await run_job(session, origin, job)
-        except (TimeoutError, ValueError, OSError, ClientError):
+        except (TimeoutError, ValueError, OSError, ClientError) as err:
+            # Our own fixed wording, or only the type: other messages can quote an address or an event.
+            print(f"Pose check stopped: {err if type(err) is ValueError else type(err).__name__}", flush=True)
             raise web.HTTPServiceUnavailable() from None
         finally:
             working = False
@@ -159,13 +181,13 @@ def app(frigate, token, engine, *, client=None, cameras=None, models_ready=None)
             return protocol.healthy(stats, time.time(), job["guard"], job["camera"], max_age=35)
 
         if not await headroom():
-            raise ValueError("Insufficient resources")
+            raise ValueError("Frigate is busy or its stats are out of date")
         resource_path = "/api/events/" + job["event"]
         if not _event_matches(json.loads(await get(resource_path, 262144)), job):
             raise ValueError("Event binding failed")
         clip = await get(resource_path + "/clip.mp4", protocol.MAX_CLIP_BYTES)
         if not await headroom():
-            raise ValueError("Insufficient resources")
+            raise ValueError("Frigate is busy or its stats are out of date")
         result = await infer(clip, job, engine, headroom)
         if not _event_matches(json.loads(await get(resource_path, 262144)), job):
             raise ValueError("Event changed")
@@ -196,8 +218,8 @@ async def infer(clip, job, engine, headroom):
             result.extend(chunk)
             if len(result) > protocol.MAX_RESULT_BYTES:
                 raise ValueError("Provider exceeded result limit")
-        if await process.wait() != 0 or not result:
-            raise ValueError("Provider failed")
+        if (code := await process.wait()) != 0 or not result:
+            raise ValueError(CHILD_REASONS.get(code, "The inference process stopped early"))
         return bytes(result)
 
     task = asyncio.create_task(exchange())
@@ -205,7 +227,7 @@ async def infer(clip, job, engine, headroom):
         while not task.done():
             await asyncio.wait({task}, timeout=1)
             if not await headroom():
-                raise ValueError("Insufficient resources")
+                raise ValueError("Frigate became busy, or its stats went out of date")
         return task.result()
     finally:
         if process.returncode is None:

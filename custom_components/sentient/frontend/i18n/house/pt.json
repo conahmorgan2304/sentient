@@ -1,4 +1,6 @@
 {
+ "This recording is too long to check for poses. The limit is 16 seconds.": "Esta gravação é demasiado longa para verificar poses. O limite é de 16 segundos.",
+ "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "O Frigate está ocupado ou não comunicou o seu estado recentemente. Tente novamente daqui a pouco.",
  "Next pose frame": "Fotograma seguinte com postura",
  "Pose confidence {a}%": "Confiança da postura {a}%",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "Com um fornecedor local, pode mostrar a postura numa gravação selecionada de uma pessoa na área de Segurança.",

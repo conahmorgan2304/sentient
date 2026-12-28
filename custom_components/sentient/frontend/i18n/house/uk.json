@@ -1,4 +1,6 @@
 {
+ "This recording is too long to check for poses. The limit is 16 seconds.": "Цей запис задовгий для перевірки поз. Обмеження — 16 секунд.",
+ "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate зайнятий або давно не повідомляв про свій стан. Спробуйте трохи згодом.",
  "Next pose frame": "Наступний кадр із позою",
  "Pose confidence {a}%": "Впевненість в оцінці пози {a}%",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "З локальним провайдером у розділі «Безпека» можна показати позу людини на вибраному записі.",

@@ -1,4 +1,6 @@
 {
+ "This recording is too long to check for poses. The limit is 16 seconds.": "ভঙ্গি পরীক্ষার জন্য এই রেকর্ডিংটি খুব দীর্ঘ। সীমা 16 সেকেন্ড।",
+ "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate ব্যস্ত অথবা সম্প্রতি নিজের অবস্থা জানায়নি। একটু পরে আবার চেষ্টা করুন।",
  "Next pose frame": "দেহভঙ্গির পরের ফ্রেম",
  "Pose confidence {a}%": "দেহভঙ্গির নির্ভরযোগ্যতা {a}%",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "স্থানীয় প্রদানকারী থাকলে নিরাপত্তা বিভাগে বাছাই করা ব্যক্তির রেকর্ডিংয়ে দেহভঙ্গি দেখাতে পারবেন।",

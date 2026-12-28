@@ -1,4 +1,6 @@
 {
+ "This recording is too long to check for poses. The limit is 16 seconds.": "Bản ghi này quá dài để kiểm tra tư thế. Giới hạn là 16 giây.",
+ "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate đang bận hoặc gần đây chưa báo cáo tình trạng. Hãy thử lại sau giây lát.",
  "Next pose frame": "Khung hình tư thế tiếp theo",
  "Pose confidence {a}%": "Độ tin cậy của tư thế {a}%",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "Với nhà cung cấp cục bộ, bạn có thể hiển thị tư thế trên bản ghi có người đã chọn trong phần Bảo mật.",

@@ -1,4 +1,6 @@
 {
+ "This recording is too long to check for poses. The limit is 16 seconds.": "هذا التسجيل أطول من أن تُفحص فيه الوضعيات. الحد هو 16 ثانية.",
+ "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "‏Frigate مشغول أو لم يُبلغ عن حالته مؤخرًا. أعد المحاولة بعد قليل.",
  "Next pose frame": "الإطار التالي للوضعية",
  "Pose confidence {a}%": "ثقة الوضعية {a}%",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "مع مزوّد محلي، يمكنك إظهار وضعية الجسم على تسجيل شخص تختاره في الأمان.",

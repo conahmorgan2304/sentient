@@ -1,4 +1,6 @@
 {
+ "This recording is too long to check for poses. The limit is 16 seconds.": "Αυτή η εγγραφή είναι πολύ μεγάλη για έλεγχο στάσης. Το όριο είναι 16 δευτερόλεπτα.",
+ "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Το Frigate είναι απασχολημένο ή δεν έχει αναφέρει πρόσφατα την κατάστασή του. Δοκιμάστε ξανά σε λίγο.",
  "Next pose frame": "Επόμενο καρέ με στάση",
  "Pose confidence {a}%": "Βεβαιότητα στάσης {a}%",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "Με τοπικό πάροχο μπορείτε να εμφανίσετε τη στάση σώματος σε επιλεγμένη εγγραφή ατόμου στην Ασφάλεια.",

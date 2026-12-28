@@ -1,4 +1,6 @@
 {
+ "This recording is too long to check for poses. The limit is 16 seconds.": "यह रिकॉर्डिंग मुद्रा की जाँच के लिए बहुत लंबी है। सीमा 16 सेकंड है।",
+ "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate व्यस्त है या उसने हाल में अपनी स्थिति नहीं बताई है। थोड़ी देर में फिर कोशिश करें।",
  "Next pose frame": "मुद्रा वाला अगला फ़्रेम",
  "Pose confidence {a}%": "मुद्रा का विश्वास स्तर {a}%",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "स्थानीय प्रदाता के साथ सुरक्षा अनुभाग में चुनी हुई व्यक्ति रिकॉर्डिंग पर मुद्रा दिखाई जा सकती है।",

@@ -1,4 +1,6 @@
 {
+ "This recording is too long to check for poses. The limit is 16 seconds.": "Ez a felvétel túl hosszú a testtartás ellenőrzéséhez. A korlát 16 másodperc.",
+ "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "A Frigate elfoglalt, vagy nemrég nem jelentette az állapotát. Próbálja újra hamarosan.",
  "Next pose frame": "Következő képkocka testtartással",
  "Pose confidence {a}%": "A testtartás megbízhatósága {a}%",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "Helyi szolgáltatóval a Biztonság nézetben megjelenítheted egy személy testtartását a kiválasztott felvételen.",

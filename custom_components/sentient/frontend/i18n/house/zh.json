@@ -1,4 +1,6 @@
 {
+ "This recording is too long to check for poses. The limit is 16 seconds.": "此录像太长，无法检查姿态。上限为 16 秒。",
+ "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate 正忙或最近没有报告运行状态。请稍后重试。",
  "Next pose frame": "下一个姿态帧",
  "Pose confidence {a}%": "姿态置信度 {a}%",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "使用本地提供方后，可以在“安全”页面为选定的人物录像叠加姿态。",

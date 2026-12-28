@@ -234,7 +234,7 @@ async def test_no_provider_or_stale_stats_and_cancellation_on_disable(hass, hass
     with patch.object(pose_replay.visual_search, "_get", AsyncMock()) as get:
         await ws.send_json(subscription(camera, at, 11))
         assert (await ws.receive_json())["success"]
-        assert (await ws.receive_json())["event"] == {"status": "unavailable"}
+        assert (await ws.receive_json())["event"] == {"status": "busy"}
         get.assert_not_awaited()
     publish(rt)
     entered, cancelled = asyncio.Event(), asyncio.Event()
@@ -310,6 +310,157 @@ def test_portrait_worker_decodes_presented_frames_without_raising_the_pixel_cap(
         protocol.checked_result({**raw, "height": 3800}, request)
 
 
+def test_a_frigate_clip_that_starts_early_still_covers_the_whole_event(monkeypatch):
+    """Frigate copies from the key frame before the event, so a 16 s event can sit in a file of over 20 s."""
+    from importlib import import_module
+
+    clip = (FIXTURE / "frigate-lead-in.mp4").read_bytes()
+    monkeypatch.syspath_prepend(str(FIXTURE))
+    request = job()
+    raw = provider.decode(clip, request, import_module("marker_engine").create)
+    result = protocol.checked_result(raw, request)
+    assert protocol.MAX_SECONDS * 1000000 < result["duration_us"] <= protocol.MAX_MEDIA_SECONDS * 1000000
+    # Never more samples than before, and they're the last ones: the lead-in is what goes unchecked.
+    # (The sound runs on past the last picture here, so the final slot has no frame to check.)
+    assert result["coverage"]["expected"] == protocol.MAX_SECONDS and result["coverage"]["sampled"] == 15
+    first = protocol.sample_slots(result["duration_us"], 1)[1]
+    assert [frame["pts_us"] // 1000000 for frame in raw["frames"]] == list(range(first, first + 15))
+    with pytest.raises(ValueError):  # a sample from the unchecked lead-in
+        protocol.checked_result({**raw, "frames": [{**raw["frames"][0], "pts_us": 0}]}, request)
+    with pytest.raises(ValueError):
+        protocol.checked_result({**raw, "duration_us": protocol.MAX_MEDIA_SECONDS * 1000000 + 1}, request)
+    assert protocol.sample_slots(15000000, 1)[1:] == (0, 15)
+    assert protocol.sample_slots(24000000, 2)[1:] == (16, 48)
+
+
+async def test_an_event_over_the_limit_says_so_without_reaching_the_provider(hass, hass_ws_client):
+    entry, _, camera = await setup_camera(hass, "http://127.0.0.1", **{
+        protocol.ENABLED: True, protocol.ORIGIN: "http://127.0.0.1:8765", protocol.TOKEN: TOKEN,
+    })
+    publish(entry.runtime_data)
+    start = time.time() - 60
+    row = {"id": "test-event", "camera": "sample", "start_time": start, "end_time": start + 16.5,
+           "label": "person", "has_clip": True}
+    ws = await hass_ws_client(hass)
+    with patch.object(pose_replay.visual_search, "_get", AsyncMock(return_value=row)), \
+            patch.object(pose_replay, "_request", AsyncMock()) as worker:
+        await ws.send_json(subscription(camera, dt_util.utc_from_timestamp(start).isoformat()))
+        assert (await ws.receive_json())["success"]
+        assert (await ws.receive_json())["event"] == {"status": "too_long"}
+        worker.assert_not_awaited()
+
+
+class FakeSession:
+    """Stands in for ONNX Runtime with a chosen model layout and rows."""
+
+    def __init__(self, rows=(), shape=(1, 3, 640, 640), columns=57):
+        self.rows, self.shape, self.columns, self.runs = rows, list(shape), columns, 0
+
+    def get_inputs(self):
+        return [SimpleNamespace(name="images", shape=self.shape, type="tensor(float)")]
+
+    def get_outputs(self):
+        return [SimpleNamespace(name="output0", shape=[1, 300, self.columns])]
+
+    def run(self, _names, feeds):
+        import numpy as np
+
+        assert feeds["images"].shape == (1, 3, 640, 640) and feeds["images"].max() <= 1
+        self.runs += 1
+        return [np.array([self.rows], dtype=np.float32)]
+
+
+def yolo(monkeypatch, session):
+    import sys
+
+    from pose_worker import yolo26_engine
+
+    calls = []
+    runtime = SimpleNamespace(
+        SessionOptions=lambda: SimpleNamespace(add_session_config_entry=lambda *_: None),
+        InferenceSession=lambda path, options, providers: calls.append((path, options.intra_op_num_threads, providers)) or session)
+    monkeypatch.setitem(sys.modules, "onnxruntime", runtime)
+    monkeypatch.setenv("SENTIENT_YOLO26_MODEL", "/models/yolo26n-pose.onnx")
+    infer = yolo26_engine.create()
+    assert calls == [("/models/yolo26n-pose.onnx", 2, ["CPUExecutionProvider"])]
+    return infer
+
+
+def test_yolo26_rows_return_to_the_frame_they_came_from(monkeypatch):
+    import numpy as np
+
+    # A 1000 x 2000 frame is scaled by 0.32 and padded by 160 pixels at each side of the square.
+    def row(left, top, right, bottom, score, kind=0, points=None):
+        return [left, top, right, bottom, score, kind, *(points or [300, 320, 0.9] * 16 + [100, 320, 0.9])]
+
+    session = FakeSession([row(140, 64, 320, 576, 0.9), row(200, 64, 320, 576, 0.4), row(200, 64, 320, 576, 0.8, kind=1),
+                           row(0, 0, 0, 0, 0)])
+    boxes, candidates = yolo(monkeypatch, session)(np.zeros((2000, 1000, 3), dtype=np.uint8))
+    assert boxes == [pytest.approx([0, 0.1, 0.5, 0.9])]  # clamped to the picture, only the confident person
+    assert len(candidates) == 1 and session.runs == 1  # close enough already, so no second look
+    assert candidates[0]["points"][0] == pytest.approx([0.4375, 0.5, 0.9])
+    assert candidates[0]["points"][16] is None  # it was in the padding
+    poses, count = protocol.match_frame(boxes, candidates)
+    assert len(poses) == count == 1
+
+
+def test_yolo26_looks_closer_at_distant_people_within_the_result_limits(monkeypatch):
+    import numpy as np
+
+    rows = [[20 + i * 40, 100, 50 + i * 40, 200, 0.9 - i / 100, 0, *[30 + i * 40, 150, 0.8] * 17] for i in range(15)]
+    session = FakeSession(rows)
+    boxes, candidates = yolo(monkeypatch, session)(np.zeros((640, 640, 3), dtype=np.uint8))
+    assert session.runs == 5
+    assert len(boxes) == protocol.MAX_PEOPLE < len(candidates) <= protocol.MAX_PEOPLE * 2
+    protocol.match_frame(boxes, candidates)
+
+
+@pytest.mark.parametrize("session", [
+    FakeSession(columns=8400),  # the export that still needs its overlaps removed
+    FakeSession(shape=("batch_size", 3, 640, 640)),  # a conversion with normalised coordinates
+    FakeSession(shape=(1, 3, 320, 320)),
+])
+def test_yolo26_refuses_a_file_it_would_misread(session, monkeypatch):
+    with pytest.raises(ValueError):
+        yolo(monkeypatch, session)
+
+
+async def test_the_app_log_says_why_a_check_stopped_and_nothing_about_the_recording(socket_enabled, monkeypatch, capsys):
+    from aiohttp import ClientSession
+
+    request = job()
+    clip = (FIXTURE / "marker.mp4").read_bytes()
+
+    async def source(req):
+        if req.path.endswith("/stats"):
+            return web.json_response(stats())
+        if req.path.endswith("/clip.mp4"):
+            return web.Response(body=clip)
+        return web.json_response({"camera": request["camera"], "id": request["event"], "has_clip": True,
+                                  "label": "person", "start_time": request["start"], "end_time": request["end"]})
+
+    source_app = web.Application()
+    source_app.router.add_get("/api/{rest:.*}", source)
+    monkeypatch.setenv("PYTHONPATH", str(FIXTURE))
+    async with TestServer(source_app) as source_server, ClientSession() as session:
+        origin = str(source_server.make_url("/")).rstrip("/")
+
+        async def ask(engine):
+            async with TestServer(provider.app(origin, TOKEN, engine)) as server:
+                async with session.post(server.make_url("/v1/pose"), json=request,
+                                        headers={"Authorization": f"Bearer {TOKEN}"}) as res:
+                    assert res.status == 503
+            return capsys.readouterr().out
+
+        out = await ask("no_such_engine:create")
+        assert provider.CHILD_REASONS[provider.ENGINE_FAILED] in out
+        clip = b"not a recording"
+        out += await ask("marker_engine:create")
+        assert provider.CHILD_REASONS[provider.UNSUPPORTED_CLIP] in out
+        for private in (TOKEN, request["event"], request["camera"], origin):
+            assert private not in out
+
+
 async def test_supervisor_origin_resolves_only_to_one_internal_address(monkeypatch):
     import socket
 
@@ -350,12 +501,22 @@ def test_supervisor_app_package_has_no_exposed_ports_and_uses_the_same_contract(
         assert not config.get(opt)
     assert config["map"] == [{"type": "app_config", "path": "/models", "read_only": True}]
     assert supervisor_app.settings({"frigate_host": config["options"]["frigate_host"], "token": TOKEN,
-                                    "cameras": ["sample"]}) == ("http://ccab4aaf-frigate:5000", TOKEN, {"sample"})
+                                    "cameras": ["sample"]}) == ("http://ccab4aaf-frigate:5000", TOKEN, {"sample"}, "mediapipe")
     with pytest.raises(ValueError):
         supervisor_app.settings(config["options"])
     with pytest.raises(ValueError):
         supervisor_app.settings({"frigate_host": "ccab4aaf-frigate:5000/path", "token": TOKEN, "cameras": ["sample"]})
-    paths = [tmp_path / model for model in supervisor_app.MODEL_FILES.values()]
+    with pytest.raises(ValueError):
+        supervisor_app.settings({"engine": "other", "frigate_host": "ccab4aaf-frigate", "token": TOKEN, "cameras": ["sample"]})
+    # Every engine on the Configuration tab exists, and its code and native libraries are in the image.
+    assert config["schema"]["engine"] == f"list({'|'.join(supervisor_app.ENGINES)})"
+    assert config["options"]["engine"] in supervisor_app.ENGINES
+    dockerfile, included = ((app_path / name).read_text() for name in ("Dockerfile", ".dockerignore"))
+    for module in app_path.glob("*.py"):
+        assert module.name in dockerfile and f"!{module.name}" in included, module.name
+    for library in ("libegl1", "libgles2", "libgl1"):  # MediaPipe can't start without all three
+        assert f" {library} " in dockerfile
+    paths = [tmp_path / model for model in supervisor_app.ENGINES["mediapipe"][1].values()]
     assert not supervisor_app.models_ready(paths)
     for path in paths:
         path.write_bytes(b"synthetic file presence only")

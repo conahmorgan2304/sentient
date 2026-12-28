@@ -1,4 +1,7 @@
 configuration:
+  engine:
+    name: Pose engine
+    description: MediaPipe needs two model files and YOLO26 needs one. You supply them; see the Documentation tab.
   frigate_host:
     name: Frigate app hostname
     description: Use the existing Frigate app's internal hostname, without a scheme or port.
