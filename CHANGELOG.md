@@ -2,11 +2,15 @@
 
 ## 2.8.1
 
-Three faults that came in with 2.4.3, 2.5.0 and Voice Recognition 0.5.1:
+Fixes three faults that came in with 2.4.3, 2.5.0 and Voice Recognition 0.5.1:
 
 - **Right totals are said again.** "The kitchen light came on 11 times and the hallway light 32 times, so 43 times in total" was replaced with "I can't confirm the exact number", and so were most sentences comparing two devices. Totals are now worked out from what was looked up, and each count is held to the device it's said of. Swapped counts and wrong totals are still caught.
 - **A short "yes" to "Is that you?" counts again.** Voice Recognition 0.5.1 stopped sharing the name of a voice carried over to a "yes", so the answer was never accepted. It is now, but only for the person who was asked about.
 - **"Why was the bedroom cold?" mentions heating controlled from another room.** It's given as the likeliest reason only when it's the heating chosen in Settings or it's in that room.
+
+Fixed as well:
+
+- A wall tablet kept its old page after an update until somebody reloaded it. It now loads itself again once nobody is using it.
 
 ## 2.8.0
 
