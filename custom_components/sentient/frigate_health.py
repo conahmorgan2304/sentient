@@ -134,6 +134,16 @@ class FrigateHealth:
         return (self.availability == "online" and self.stats_fresh(now)
                 and pose_healthy(self._pose_stats, now.timestamp(), guard, upstream, max_age=75))
 
+    def pose_reading(self):
+        """The slowest camera and the highest load in Frigate's last figures, for the pose speed test."""
+        try:
+            stats = self._pose_stats
+            loads = [stats["cpu_usages"]["frigate.full_system"]["cpu"], *(row["gpu"] for row in stats["gpu_usages"].values())]
+            return {"at": self.stats_at, "process": min(float(row["process_fps"]) for row in stats["cameras"].values()),
+                    "load": max(float(str(value).removesuffix("%")) for value in loads)}
+        except (KeyError, TypeError, ValueError, AttributeError):
+            return None
+
     def stats_fresh(self, now=None):
         now = now or dt_util.utcnow()
         return bool(self.availability not in ("offline", "stopped") and self.stats_at

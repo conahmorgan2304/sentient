@@ -245,6 +245,8 @@
           "pose_max_skipped_fps": "Massimo di fotogrammi saltati al secondo",
           "pose_max_host_load": "Carico massimo dell’host",
           "pose_hidden_zone_cameras": "Telecamere consentite nonostante le zone nascoste",
+          "pose_body_checks": "Controlli automatici del corpo",
+          "pose_body_cameras": "Telecamere per il controllo del corpo",
           "visual_evidence_search": "Cerca prove visive conservate",
           "local_visual_states": "Stati visivi locali",
           "local_visual_sources": "Fonti di stato visivo",
@@ -753,11 +755,13 @@
           "pose_replay": "Disattivato per impostazione predefinita. Esamina registrazioni selezionate di persone con un fornitore locale separato. Richiede la ricerca delle prove conservate e lo stato di Frigate.",
           "pose_provider_origin": "L’app Sentient Pose Worker, come http://APP_HOSTNAME:8765, o l’indirizzo IP privato di un altro fornitore.",
           "pose_provider_token": "Almeno 32 lettere, cifre, trattini o trattini bassi. Usa lo stesso token nel fornitore.",
-          "pose_sample_fps": "Consigliato 1. Con 2 serve più capacità libera e valgono limiti più severi.",
+          "pose_sample_fps": "Consigliato 1. Valori più alti, fino a 10, colgono i movimenti rapidi, ma richiedono più capacità libera e applicano limiti più severi.",
           "pose_min_process_fps": "Il controllo avviene solo se ogni telecamera di Frigate elabora almeno questi fotogrammi al secondo.",
           "pose_max_skipped_fps": "Il controllo si ferma se una telecamera di Frigate salta più fotogrammi al secondo di così.",
           "pose_max_host_load": "Il controllo si ferma se la CPU o la GPU dell’host supera questo valore.",
           "pose_hidden_zone_cameras": "Vuoto per impostazione predefinita. La sovrapposizione della postura rifiuta le telecamere collegate a una zona nascosta, perché mostra l’intera immagine. Le telecamere scelte qui possono usarla, aree nascoste incluse. Altrove le zone restano nascoste.",
+          "pose_body_checks": "Disattivato per impostazione predefinita. Per una settimana controlla ogni clip di persona terminata delle telecamere qui sotto e mostra i risultati in Sicurezza. Non ti avvisa mai. Disattivandolo si cancellano i risultati.",
+          "pose_body_cameras": "Ogni telecamera deve essere esposta ad Assist. Se è legata a una zona nascosta, deve essere anche tra le telecamere consentite nonostante le zone nascoste.",
           "visual_evidence_search": "Disattivato per impostazione predefinita. Cerca tipi di oggetto nei dati delle videocamere Frigate autorizzate. Conferma il filmato prima di aprirlo.",
           "local_visual_states": "Mostra i rapporti Frigate esistenti in Sicurezza senza leggere immagini.",
           "local_visual_sources": "Scegli sensori e videocamere Frigate, tipi di stato e zone con nome facoltative.",
@@ -1979,6 +1983,10 @@
     "ai_unreachable": {
       "title": "Sentient non riesce a raggiungere la sua IA",
       "description": "Le ultime richieste all'IA usata da Sentient non sono riuscite. Sentient risponde ancora a ciò che può dalla casa, e le osservazioni restano in silenzio finché l'IA non risponde di nuovo. Controlla l'entità attività IA e l'agente di conversazione scelti nelle impostazioni di Sentient, e l'integrazione del fornitore. Questo avviso si cancella da solo alla prossima richiesta riuscita."
+    },
+    "body_checks_finished": {
+      "title": "La prova del controllo del corpo è finita",
+      "description": "I controlli si sono fermati. Apri Sicurezza nella pagina di Sentient, guarda il risultato, poi avvia un'altra settimana o ferma tutto."
     }
   }
 }

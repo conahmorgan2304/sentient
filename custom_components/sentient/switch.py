@@ -330,6 +330,11 @@ def set_guest_mode(hass: HomeAssistant, entry, on: bool) -> None:
     speech.guest_mode = on
     if on and (pose := getattr(rt, "pose_replay", None)) is not None:
         pose.stop()
+    if (checks := getattr(rt, "body_checks", None)) is not None:
+        checks.pause()
+        checks.kick()  # nothing is left to do in guest mode, so this only starts again after it
+    if on and (speed := getattr(rt, "pose_speed", None)) is not None:
+        speed.stop()
     if on and (shows := getattr(entry.runtime_data, "show_answers", None)) is not None:
         shows.close()
     if on and (house_context := getattr(entry.runtime_data, "house_context", None)):

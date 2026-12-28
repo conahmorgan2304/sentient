@@ -245,6 +245,8 @@
           "pose_max_skipped_fps": "Högsta antal överhoppade bilder per sekund",
           "pose_max_host_load": "Högsta värdbelastning",
           "pose_hidden_zone_cameras": "Kameror som tillåts trots dolda zoner",
+          "pose_body_checks": "Automatiska kroppskontroller",
+          "pose_body_cameras": "Kameror för kroppskontroll",
           "visual_evidence_search": "Sök i sparade visuella belägg",
           "local_visual_states": "Lokala visuella tillstånd",
           "local_visual_sources": "Källor för visuella tillstånd",
@@ -753,11 +755,13 @@
           "pose_replay": "Av som standard. Undersök valda personinspelningar med en separat lokal leverantör. Kräver sökning i sparade belägg och Frigate-status.",
           "pose_provider_origin": "Appen Sentient Pose Worker som http://APP_HOSTNAME:8765, eller en annan leverantörs privata IP-adress.",
           "pose_provider_token": "Minst 32 bokstäver, siffror, bindestreck eller understreck. Använd samma token hos leverantören.",
-          "pose_sample_fps": "1 rekommenderas. 2 kräver mer ledig kapacitet och ger strängare gränser.",
+          "pose_sample_fps": "1 rekommenderas. Högre värden, upp till 10, fångar snabba rörelser men kräver mer ledig kapacitet och ger strängare gränser.",
           "pose_min_process_fps": "En kontroll körs bara medan varje Frigate-kamera behandlar minst så här många bilder i sekunden.",
           "pose_max_skipped_fps": "En kontroll avbryts om någon Frigate-kamera hoppar över fler bilder i sekunden än så här.",
           "pose_max_host_load": "En kontroll avbryts om värdens CPU eller GPU går över detta.",
           "pose_hidden_zone_cameras": "Tomt som standard. Visningen av kroppsställning nekar kameror med en dold zon, eftersom hela bilden visas. Kameror som väljs här får använda den, även med dolda områden. Zonerna förblir dolda överallt annars.",
+          "pose_body_checks": "Av som standard. Kontrollerar under en vecka varje färdigt personklipp från kamerorna nedan och visar resultaten under Säkerhet. Varnar dig aldrig. När det stängs av rensas resultaten.",
+          "pose_body_cameras": "Varje kamera måste vara exponerad för Assist. En kamera med en dold zon måste också finnas bland kamerorna som tillåts trots dolda zoner.",
           "visual_evidence_search": "Av som standard. Sök efter objekttyp i godkända Frigate-kamerors data. Bekräfta det exakta klippet före öppning.",
           "local_visual_states": "Visa befintliga Frigate-rapporter i Säkerhet utan att läsa bilder.",
           "local_visual_sources": "Välj Frigate-sensorer och kameror, tillståndstyper och valfria namngivna områden.",
@@ -1979,6 +1983,10 @@
     "ai_unreachable": {
       "title": "Sentient når inte sin AI",
       "description": "De senaste förfrågningarna till den AI som Sentient använder har misslyckats. Sentient svarar fortfarande på det den kan utifrån huset, och uppmärksamheten är tyst tills AI:n svarar igen. Kontrollera AI-uppgiftsentiteten och samtalsagenten som valts i Sentients inställningar samt leverantörens integration. Meddelandet försvinner av sig självt vid nästa lyckade förfrågan."
+    },
+    "body_checks_finished": {
+      "title": "Testet av kroppskontroll är klart",
+      "description": "Kontrollerna har stoppats. Öppna Säkerhet på Sentient-sidan, titta på resultatet och välj sedan en vecka till eller stoppa."
     }
   }
 }

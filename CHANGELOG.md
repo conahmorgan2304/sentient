@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.11.0
+
+- **Automatic body checks**, in Camera security, looks at each finished person clip from the cameras you choose, using the local pose provider. Security shows whether it found a body, how the person was standing or crouching, and whether they were moving. It is off by default, and it never alerts you or changes an alert.
+- It runs as a week's trial with a score by day and by night. You mark checks right or wrong. After the week it stops, and a repair in Home Assistant asks you to choose.
+- Visits longer than 16 seconds are checked in up to six parts spread across the visit.
+- **Samples per second** goes up to 10, for the checks and for the pose overlay, so quick movements are less likely to be missed. Above 1, every camera must report at least 4.5 processed FPS, where 2 used to need 5.
+- **Pose speed test**, in the Camera security settings, checks one of your recordings at rising rates while watching Frigate, and suggests the highest rate this machine can keep up with. You choose whether to use it.
+- Longer visits and more than 1 sample a second need Pose Worker app 0.3.0. Update both together.
+
 ## 2.9.1
 
 - **Cameras allowed despite hidden zones**, in Camera security, lets an administrator use the pose overlay on chosen cameras that it otherwise refuses. A camera is refused when it has a hidden zone, or a zone with the same name as another camera's hidden one, because the overlay shows the whole picture. The list is empty by default, and the zones stay hidden everywhere else.

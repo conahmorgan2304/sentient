@@ -245,6 +245,8 @@
           "pose_max_skipped_fps": "Số khung hình bỏ qua tối đa mỗi giây",
           "pose_max_host_load": "Tải máy chủ tối đa",
           "pose_hidden_zone_cameras": "Camera được phép dù có vùng ẩn",
+          "pose_body_checks": "Tự động kiểm tra cơ thể",
+          "pose_body_cameras": "Camera để kiểm tra cơ thể",
           "visual_evidence_search": "Tìm bằng chứng hình ảnh được lưu",
           "local_visual_states": "Trạng thái hình ảnh cục bộ",
           "local_visual_sources": "Nguồn trạng thái hình ảnh",
@@ -753,11 +755,13 @@
           "pose_replay": "Mặc định tắt. Kiểm tra bản ghi có người đã chọn bằng nhà cung cấp cục bộ riêng. Cần tìm kiếm bằng chứng lưu giữ và trạng thái Frigate.",
           "pose_provider_origin": "Ứng dụng Sentient Pose Worker, dạng http://APP_HOSTNAME:8765, hoặc địa chỉ IP riêng của nhà cung cấp khác.",
           "pose_provider_token": "Ít nhất 32 chữ cái, chữ số, dấu gạch nối hoặc gạch dưới. Dùng cùng mã này ở nhà cung cấp.",
-          "pose_sample_fps": "Nên dùng 1. Mức 2 cần nhiều công suất trống hơn và áp dụng giới hạn chặt hơn.",
+          "pose_sample_fps": "Nên dùng 1. Giá trị cao hơn, tối đa 10, bắt được chuyển động nhanh nhưng cần nhiều công suất trống hơn và áp dụng giới hạn chặt hơn.",
           "pose_min_process_fps": "Chỉ kiểm tra khi mọi camera Frigate xử lý ít nhất chừng này khung hình mỗi giây.",
           "pose_max_skipped_fps": "Dừng kiểm tra nếu bất kỳ camera Frigate nào bỏ qua nhiều khung hình mỗi giây hơn mức này.",
           "pose_max_host_load": "Dừng kiểm tra nếu CPU hoặc GPU của máy chủ vượt mức này.",
           "pose_hidden_zone_cameras": "Mặc định để trống. Lớp phủ tư thế từ chối camera liên kết với vùng ẩn vì nó hiển thị toàn bộ hình ảnh. Các camera chọn ở đây có thể dùng lớp phủ, kể cả khu vực ẩn. Các vùng vẫn được ẩn ở mọi nơi khác.",
+          "pose_body_checks": "Mặc định tắt. Trong một tuần, kiểm tra mỗi đoạn có người đã kết thúc từ các camera bên dưới và hiển thị kết quả ở mục An ninh. Không bao giờ cảnh báo bạn. Tắt đi sẽ xóa kết quả.",
+          "pose_body_cameras": "Mỗi camera phải được chia sẻ với Assist. Camera gắn với vùng ẩn cũng phải nằm trong danh sách camera được phép dù có vùng ẩn.",
           "visual_evidence_search": "Mặc định tắt. Tìm loại vật thể trong bản ghi từ camera Frigate được phép. Xác nhận đúng clip trước khi mở.",
           "local_visual_states": "Hiển thị báo cáo trạng thái Frigate hiện có trong Bảo mật mà không đọc ảnh.",
           "local_visual_sources": "Chọn cảm biến và camera Frigate, loại trạng thái và vùng đặt tên tuỳ chọn.",
@@ -1979,6 +1983,10 @@
     "ai_unreachable": {
       "title": "Sentient không kết nối được AI",
       "description": "Các yêu cầu gần đây tới AI mà Sentient dùng đã thất bại. Sentient vẫn trả lời những gì có thể từ dữ liệu trong nhà, và phần nhận xét sẽ im lặng cho đến khi AI trả lời lại. Hãy kiểm tra thực thể tác vụ AI và tác tử hội thoại đã chọn trong cài đặt Sentient, cùng tích hợp của nhà cung cấp. Thông báo này tự biến mất ở lần yêu cầu thành công tiếp theo."
+    },
+    "body_checks_finished": {
+      "title": "Thử nghiệm kiểm tra cơ thể đã kết thúc",
+      "description": "Việc kiểm tra đã dừng. Mở mục An ninh trên trang Sentient, xem kết quả, rồi chạy thêm một tuần hoặc dừng lại."
     }
   }
 }

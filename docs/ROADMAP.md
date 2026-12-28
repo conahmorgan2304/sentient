@@ -356,6 +356,8 @@ With Unified household evidence lookup enabled, signed-in English Assist also an
 - [x] Counts, times, how long and temperatures from the records with follow-ups, figures checked before they're spoken, automation changes that can be put back, and finding out why a device keeps going offline (2.4.0)
 - [x] Teach a routine by doing it once: "watch this", a read-back, a name and a yes, by voice or on the page (2.7.0)
 - [x] Answers shown on the nearest tablet while they are spoken: visit clips, temperatures with open windows and heating, and charts beside answers from the records (2.5.0)
+- [x] A week's trial of automatic body checks on finished person clips, scored by day and night on Security, alerting nothing (2.11.0)
+- [ ] Judge that trial on the house's own cameras before body checks take part in any alert, then lingering, returning and trying a handle
 - [ ] Judge those on a week of real questions: how many were answered without the AI, and any figure wrongly held back
 - [ ] People profiles: judge the 0.75 "strong" level on a week of real scores, and test long and short requests on every speaker
 - [ ] People profiles, next: better hearing, then faces and vehicles, then learning per person that's saved only after a yes
