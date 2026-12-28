@@ -15,6 +15,9 @@ The 3D house. Everything here is set in Settings → Edit house layout, and a la
 Fixed in the 3D house:
 
 - The nearest way out treats a turning staircase as one, so its line no longer starts in the middle of the stairs.
+- The story of your day, and "Why?", no longer stop with "Unknown error" when an alert in it only went to the phones.
+- In the story, the house turns to the door it is about. With a gate that stays quiet after the back door opens, it used to turn to the back door.
+- "Why?" in the middle of a story shows the clip once instead of twice.
 
 ## 2.7.2
 

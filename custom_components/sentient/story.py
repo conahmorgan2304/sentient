@@ -289,7 +289,7 @@ class Story:
         alerts = [m for m in read if m.words]
         for m in read:  # "Heads up: ..." has nothing but its words to say which alert it belongs to
             if m.score >= 85 and m.did and not m.entities:
-                words = m.did[0]["text"].casefold()
+                words = next((row["text"] for row in m.did if row.get("text")), "").casefold()  # one that only went to the phones has none
                 for alert in alerts:
                     if alert is not m and abs(m.at - alert.at) <= NEAR and alert.words in words:
                         m.links |= alert.links or {alert.rows[0]}

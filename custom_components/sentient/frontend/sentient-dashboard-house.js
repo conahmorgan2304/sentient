@@ -324,7 +324,7 @@ export function createHouse(app) {
     why = null;
     if (!replay?.tale) walk = null;
     layout(); paint();
-    if (was && replay?.tale) story.pause(false);
+    if (was && replay?.tale) { playingFilm?.rest(false); story.pause(false); }
   }
   /* the ground from one camera's view to the next, round the house and never through it */
   function walkOf(cameras) {
@@ -356,7 +356,7 @@ export function createHouse(app) {
   }
   /* where a moment is on the model: its camera, its door, or the room of whatever it is about */
   function placeOf(m) {
-    const camera = home.cameras.find((row) => row.id === m.camera), doors = home.openings.filter((opening) => opening.sensor && list(m.entities).includes(opening.sensor));
+    const camera = home.cameras.find((row) => row.id === m.camera), doors = list(m.entities).flatMap((id) => home.openings.filter((opening) => opening.sensor === id));   // the one it is about comes first
     const door = doors.find((opening) => !opening.inner) || doors[0], room = camera ? whole(camera.room) : door ? whole(door.room) : list(m.entities).map((id) => roomFor(hass(), home, {entity_id:id})).find(Boolean) || null;
     return {camera, room, side:camera ? sideOf(home, room) : door && !door.inner ? roomOf(door.room)?.out ? sideOf(home, whole(door.room)) : door.side : "",
       name:camera ? app.name(camera.id) : upper(list(m.opened).join(", ")) || upper(door?.name || "") || room?.name || (list(m.entities)[0] ? app.name(m.entities[0]) : "")};
@@ -958,7 +958,7 @@ export function createHouse(app) {
     $("out-of").hidden = !near; stage.classList.toggle("inside", near); stage.classList.toggle("shut", shut); stage.classList.toggle("idle", idling);
     $("flipn").hidden = !narrow || !!focus; $("fold").hidden = !narrow || !!focus || shut; $("hint").hidden = !shut || Boolean(replay) || idling || Boolean(alert);
     place("state", `top:${orb.y + orb.r + (narrow ? 4 : 30)}px;left:${orb.x}px`);
-    $("film").hidden = !playingFilm;
+    $("film").hidden = !playingFilm || Boolean(why);   // "Why?" shows the clip itself
     $("state").hidden = !!focus || Boolean(replay?.tale) || narrow || orb.y + orb.r + 58 > V - (shut ? 158 : 262);
     place("now", `left:${orb.x}px;top:${orb.y + orb.r + (narrow ? -20 : 14)}px`);
     const drop = day ? 0 : 50;
@@ -1473,7 +1473,7 @@ export function createHouse(app) {
   }
   function drawBeams(open) {
     beam.start();
-    if (replay?.tale && playingFilm) beamFilm();
+    if (replay?.tale && playingFilm && !why) beamFilm();
     else if (!shut && !focus && cut < .4) {
       const from = world(orbNow);
       for (const [room, colour, strong, contact] of beams(open)) {
@@ -1985,7 +1985,7 @@ export function createHouse(app) {
     else if (key === "back" || key === "next") story.step(key === "back" ? -1 : 1);
     else if (key === "pause") story.pause();
     else if (key === "sound") story.sound();
-    else if (key === "why" && told.moments[told.i]) { const m = told.moments[told.i]; story.pause(true); why = {title:shown?.name || "", row:m, live:false}; paint(); }   // the whole of it is already here
+    else if (key === "why" && told.moments[told.i]) { const m = told.moments[told.i]; story.pause(true); why = {title:shown?.name || "", row:m, live:false}; playingFilm?.rest(true); layout(); paint(); }   // the whole of it is already here
   }
   root.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !why && !replay?.tale) return;

@@ -62,6 +62,7 @@ export function film(event, address, gone) {
   video.onplaying = () => { moving = true; box.classList.add("moving"); };
   video.onerror = () => { video.remove(); if (!still.isConnected) gone?.(); else { kinds.unshift("snapshot.jpg"); still.src = base + "event_preview.gif"; } };
   box.append(still, video);
+  box.rest = (still) => still ? video.pause() : void video.play().catch(() => {});   // the same clip is up somewhere else
   box.stop = () => { video.onerror = still.onerror = null; video.pause(); video.removeAttribute("src"); video.load(); box.remove(); };
   return box;
 }

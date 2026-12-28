@@ -1476,7 +1476,7 @@ const lived = async (page, more = {}) => {
       if (msg.type.endsWith("why")) return msg.entity === "light.cucina" ? {name:"Cucina", by:"the house itself", changed:"10:02", uses:[]}
         : {at:ago(1), saw:"A person by the gate.", did:[{kind:"quiet", note:"Back door had just opened"}], why:"Back door had just opened", event:"17.5-a", uses:["the 'Gate' announcement"]};
       return {periods:[{id:"out0", kind:"out", name:"Sam", start:ago(300), end:ago(10)}, {id:"today", kind:"today", start:ago(600), end:ago(0)}], period:msg.period || "out0", counts:{visitors:1, openings:2}, worded:false, quiet:false, moments:[
-        {at:ago(120), kind:"visitor", say:"Somebody came to the side gate.", saw:"A person.", did:[{kind:"said", text:"There's somebody at the gate"}], why:"the gate opened", event:"17.5-a", entities:["binary_sensor.gate"]},
+        {at:ago(120), kind:"visitor", say:"Somebody came to the side gate.", saw:"A person.", did:[{kind:"said", text:"There's somebody at the gate"}], why:"the gate opened", event:"17.5-a", entities:["binary_sensor.gate", "binary_sensor.back"]},
         {at:ago(60), kind:"house", say:"The kettle was left on.", did:[], entities:["switch.kettle"]}]};
     }};
     const sam = (state, at) => { card.hass = {...card._hass, ...records, states:{...card._hass.states, "person.sam":{entity_id:"person.sam", state, attributes:{friendly_name:"Sam"}, last_changed:at, last_updated:at}}}; };
@@ -1538,6 +1538,11 @@ test("somebody comes home and one tap plays what happened: the house as it was, 
   let now = await look();
   assert.deepEqual([now.live, now.shut, now.lens, now.film, now.story.sound], [false, true, "watch", "17.5-a", true]);
   assert.match(await said(), /Side gate ?Somebody came to the side gate\./);
+  const turned = await page.evaluate(async () => {
+    const m = await import("/sentient_frontend/sentient-dashboard-house-more.js"), {spin} = card._house.inspect(), at = (side) => Math.abs(m.facing(side, spin) - spin) < .01;
+    return ["N", "E", "S", "W"].filter(at).map((side) => side + " " + settings.house.plan.openings.filter((o) => o.side === side && /gate|back/.test(o.sensor || "")).map((o) => o.sensor));
+  });
+  assert.match(turned.join(), /gate/, "it turns to the gate, not to the back door that kept the last one quiet: " + turned);
   await page.waitForFunction(() => heardAudio.at(-1)?.playing);
   await page.waitForFunction(() => card._house.inspect().settled || true);
   const apart = await page.evaluate(() => { const film = inHouse("#film").getBoundingClientRect(), tale = inHouse("#tale").getBoundingClientRect(); return film.bottom <= tale.top && film.left >= 0 && tale.bottom <= innerHeight; });
@@ -1549,8 +1554,9 @@ test("somebody comes home and one tap plays what happened: the house as it was, 
 
   await button("[data-tell=why]");
   await page.waitForFunction(() => /the gate opened/.test(inHouse("#why").textContent));
-  assert.equal((await look()).story.paused, true);
+  assert.deepEqual([(await look()).story.paused, (await look()).why.film, await page.evaluate(() => inHouse("#film").hidden)], [true, "17.5-a", true], "the clip is up once, not twice");
   await button("[data-why-over]");
+  assert.equal(await page.evaluate(() => inHouse("#film").hidden), false);
   assert.equal((await look()).story.paused, false);
   await button("[data-tell=sound]");
   assert.deepEqual([(await look()).story.sound, await page.evaluate(() => heardAudio.some((one) => one.playing))], [false, false]);
