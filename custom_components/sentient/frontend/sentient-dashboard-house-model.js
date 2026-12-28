@@ -3,6 +3,7 @@
 import { T } from "./vendor/three-r170.js";
 import { FLAT, hostOf, inFront, isGate, isLow, lookDown, sightOf, spotsOf, wallsOf } from "./sentient-dashboard-house-plan.js";
 import { flightsOf, groundOf, sideAt } from "./sentient-dashboard-house-ground.js";
+import { isGlass, letsThrough } from "./sentient-dashboard-house-blinds.js";
 import { COLOURS, EIGHTH, STUFF, blocksOf, isFurniture, standing, swing, usual } from "./sentient-dashboard-house-furniture.js";
 export const H = 2.4,
   CUT = 1.05,
@@ -756,7 +757,7 @@ export function buildFloor(home, f, uni) {
 
   /* the sun: which points it reaches through a window, past the furniture, or in a garden past the house itself. Worked out again
      when it has moved, a slice at a time like the lamps, and shown once every point is done. */
-  const panes = openings.filter((o) => !o.door && !o.inner && !o.low),
+  const panes = openings.filter((o) => isGlass(o) && !o.inner && !o.low),
     whole = home.rooms.filter((q) => !q.out).map((q) => [q.r, (q.f - f) * (H + 0.2), (q.f - f) * (H + 0.2) + H + (q.f === home.floors.length - 1 ? 0.9 : 0.2)]),
     covers = [...whole, ...items.filter((s) => s.kind === "shed").map((s) => [s.r, s.y || 0, (s.y || 0) + 1.1])],
     // is there a house (or a shed) between this point and the sun?
@@ -789,7 +790,9 @@ export function buildFloor(home, f, uni) {
         if (t < 0.01) continue;
         const m = (o.ns ? x : z) + way[2 - k] * t,
           h = y + way[1] * t;
-        if (m < o.a || m > o.b || h < SILL || h > 2) continue;
+        const foot = o.door ? 0.04 : SILL;
+        if (m < o.a || m > o.b || h < foot || h > 2) continue;
+        if (o.cast && !letsThrough(o.blind, o.cast.shut, o.cast.tilt, (m - o.a) / (o.b - o.a), (2 - h) / (2 - foot))) return 0;
         // nobody knows which inside doors stand open, so the sun goes no further than the room, or through a wide way without a door
         if (block1(x, y, z, x + way[0] * t * 0.97, h - way[1] * t * 0.03, z + way[2] * t * 0.97, solid, true)) continue;
         return shaded(x + way[0] * (t + 0.15), h, z + way[2] * (t + 0.15), way) ? 0 : 1;

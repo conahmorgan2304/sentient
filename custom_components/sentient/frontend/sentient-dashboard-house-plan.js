@@ -121,6 +121,8 @@ export function inventory(hass, what = {}) {
       const kind = cls(id), name = nameOf(hass, id);
       return {...of(id), ...(kind === "window" && {window:1}), door:kind === "window" ? 0 : kind === "opening" && !/door|gate|tür|porte|puerta|porta|deur|dörr/i.test(name) ? 0 : 1};
     }),
+    covers:usable.filter((id) => id.startsWith("cover.") && registry[id]?.platform !== "sentient" && !["awning", "damper"].includes(cls(id)))
+      .map((id) => ({...of(id), kind:cls(id) || "", ready:!["unavailable", "unknown"].includes(states[id].state), placed:Number.isFinite(states[id].attributes?.current_position)})),
     motion:usable.filter((id) => id.startsWith("binary_sensor.") && ["motion", "occupancy", "presence"].includes(cls(id))
       && !/_(person|face|cat|dog|car|bird|animal|package)_occupancy$/.test(id)).map(of),
     climate:list(what.climate).filter((id) => states[id]).map(of),
@@ -250,6 +252,11 @@ function openingsFor(plan, stock) {
     const room = plan.rooms.find((row) => row.f === 0 && row.hub) || plan.rooms.find((row) => row.f === 0 && !row.out);
     if (room) place(room, "Front door", .9, {door:1}, "NWES");
   }
+  for (const cover of stock.covers || []) {   // a blind that is already there, on a window of its own room
+    const kind = {curtain:"curtains", shutter:"shutters", shade:"roller", blind:"roller"}[cover.kind], rooms = plan.rooms.filter((row) => row.area && row.area === cover.area && !row.out).map((row) => row.id);
+    const bare = kind && cover.ready && plan.openings.find((opening) => !opening.door && !opening.blind && rooms.includes(opening.room));
+    if (bare) Object.assign(bare, {blind:kind, cover:cover.id});
+  }
   plan.floors.forEach((_, f) => {
     const joined = new Set();
     for (const wall of wallsOf(plan, f)) {
@@ -310,16 +317,33 @@ export function pairContacts(home, contacts) {
   const pairs = contacts.filter((contact) => !taken.has(contact.id) && contact.area && (contact.door || !HOUSEHOLD.test(plain(contact.name)))).flatMap((contact) => free
     .filter((opening) => Boolean(opening.door) === Boolean(contact.door) && partOf(home, home.rooms.find((room) => room.id === opening.room)).area === contact.area)
     .map((opening) => ({contact, opening, score:alike(contact.name, opening.name)})).filter((pair) => contact.door ? pair.score >= .8 : contact.window || pair.score > 0));
-  const open = (pair) => !pair.opening.sensor && !taken.has(pair.contact.id);
-  for (let again = true; again;) {   // the likeliest first; each one settled can leave the next with only one place to go
+  match(pairs, taken, (opening) => !opening.sensor, (opening, id) => Object.assign(opening, {sensor:id, auto:1}));
+}
+/* the likeliest first; each one settled can leave the next with only one place to go */
+function match(pairs, taken, bare, give) {
+  const open = (pair) => bare(pair.opening) && !taken.has(pair.contact.id);
+  for (let again = true; again;) {
     again = false;
     for (const pair of [...pairs].sort((a, b) => b.score - a.score)) {
       if (!open(pair) || pairs.some((other) => other !== pair && open(other) && other.score >= pair.score && (other.contact === pair.contact || other.opening === pair.opening))) continue;
-      Object.assign(pair.opening, {sensor:pair.contact.id, auto:1});
+      give(pair.opening, pair.contact.id);
       taken.add(pair.contact.id);
       again = true;
     }
   }
+}
+
+/* What moves each blind and garage door nobody has picked a cover for: the one in its own room, the best of them when a blind is in
+   Home Assistant twice (one that says where it is before one that doesn't). Where two would do equally well nothing is guessed. */
+const SHUTS = ["garage", "gate", "door"];
+export function pairCovers(home, covers) {
+  for (const opening of home.openings) if (opening.coverAuto) { delete opening.coverAuto; delete opening.cover; }
+  const taken = new Set(home.openings.map((opening) => opening.cover).filter(Boolean));
+  const free = home.openings.filter((opening) => !opening.cover && !opening.uncover && (opening.blind || opening.style === "garage"));
+  const pairs = covers.filter((cover) => !taken.has(cover.id) && cover.area).flatMap((cover) => free
+    .filter((opening) => (opening.style === "garage") === SHUTS.includes(cover.kind) && partOf(home, home.rooms.find((room) => room.id === opening.room))?.area === cover.area)
+    .map((opening) => ({contact:cover, opening, score:alike(cover.name, opening.name) + (cover.ready ? 4 : 0) + (cover.placed ? 2 : 0)})));
+  match(pairs, taken, (opening) => !opening.cover, (opening, id) => Object.assign(opening, {cover:id, coverAuto:1}));
 }
 
 /* ---------- Putting the house's things into the plan ---------- */
@@ -422,8 +446,13 @@ export function houseOf(hass, stock, saved) {
     room.cameras = here(shown(stock.cameras)).map((row) => row.id);
   }
   pairContacts(home, stock.contacts);
+  for (const opening of home.openings) if (hidden.has(opening.cover)) { delete opening.cover; opening.uncover = 1; }
+  pairCovers(home, shown(stock.covers || []));
   const linked = new Set(home.openings.map((opening) => opening.sensor).filter(Boolean));
   home.contacts = stock.contacts.map((contact) => ({...contact, room:roomFor(contact)?.id || "", drawn:linked.has(contact.id)}));
+  for (const opening of home.openings) if (opening.style === "garage" && opening.cover && !opening.sensor) {   // a garage door says itself whether it is open
+    home.contacts.push({id:opening.cover, name:opening.name, area:"", door:1, room:opening.room, drawn:true, cover:1});
+  }
   settle(home);
   return home;
 }
@@ -517,6 +546,9 @@ export const PICTURES = {
   star:"M12 4l2.4 5.2 5.6.7-4.1 3.8 1.1 5.6-5-2.8-5 2.8 1.1-5.6L4 9.9l5.6-.7z",
   scene:"M4 18h16M6 18a6 6 0 0 1 12 0M12 5v3M5 8.5l2 2M19 8.5l-2 2",
   smoke:"M7 20c-2-2 0-4 2-5s3-3 1-5M13 20c-2-2 0-4 2-5s3-3 1-5M8 6c1-2 3-2 4-3",
+  blind:"M4 4h16M6 4v10h12V4M6 14h12M12 14v4M12 18h.01M6 7.5h12M6 11h12",
+  curtains:"M3 4h18M5 4v16c3-2 4-9 5-16M19 4v16c-3-2-4-9-5-16",
+  garage:"M4 20V9l8-5 8 5v11M7 20v-8h10v8M7 15h10M7 17.5h10",
   drop:"M12 4c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9z",
   check:"M5 12.5l4.5 4.5L19 7.5",
 };

@@ -136,6 +136,8 @@ FLOORS = ("boards", "herringbone", "tiles", "checks", "hexagons", "carpet", "str
 WALLS = ("plain", "stripes", "bricks", "panels", "tiles", "dots", "photo")
 GROUND = ("grass", "paving", "blocks", "decking", "gravel", "soil", "photo")  # what a garden's ground can be
 OUTSIDE = ("plain", "bricks", "stone", "boards")  # what the outside walls can be made of
+BLINDS = ("roller", "venetian", "vertical", "roman", "curtains", "shutters")  # what can hang at a window or a glass door
+DOORS = ("french", "sliding", "garage")  # an outside door that isn't a plain one
 _PLAN_ID = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
 _PLACE = re.compile(r"^(?:light|switch|fan|camera)\.[a-z0-9_]+$")
 # what a piece of furniture works with (a television, the washing machine's sensor), what turns it on when it can't do so
@@ -144,9 +146,10 @@ _DEVICE = re.compile(r"^(?:media_player|switch|fan|light|climate|humidifier|wate
 _COLOUR = re.compile(r"^#[0-9a-f]{6}$")
 _PHOTO = re.compile(r"^[0-9a-f]{32}$")  # a picture kept by Home Assistant's own image store
 _START = re.compile(r"^(?:switch|fan|light|input_boolean|script|scene|button|input_button)\.[a-z0-9_]+$")
-_HIDE = re.compile(r"^(?:light|switch|fan|camera|sensor|media_player|climate|humidifier|vacuum|input_boolean)\.[a-z0-9_]+$")
+_HIDE = re.compile(r"^(?:light|switch|fan|cover|lawn_mower|water_heater|camera|sensor|media_player|climate|humidifier|vacuum|input_boolean)\.[a-z0-9_]+$")
 _SIGHT = {"aim": (0, 360), "h": (0, 20), "wide": (10, 360), "far": (0.5, 60)}
 _SENSOR = re.compile(r"^binary_sensor\.[a-z0-9_]+$")
+_COVER = re.compile(r"^cover\.[a-z0-9_]+$")
 _PLAN_LIMITS = {"floors": 4, "rooms": 60, "openings": 120, "stairs": 8, "items": 400}
 _PLAN_METRES = 200  # nothing in a home is drawn further out than this
 
@@ -262,6 +265,22 @@ def clean_plan(plan: dict[str, Any]) -> dict[str, Any]:
             if not isinstance(row["sensor"], str) or not _SENSOR.match(row["sensor"]):
                 raise wrong
             opening["sensor"] = row["sensor"]
+        if opening.get("door") and row.get("style"):
+            opening["style"] = one_of(row["style"], DOORS)
+        garage = opening.get("style") == "garage"
+        if row.get("blind") and not garage:
+            opening["blind"] = one_of(row["blind"], BLINDS)
+            if row.get("shade"):  # its colour
+                if not isinstance(row["shade"], str) or not _COLOUR.match(row["shade"]):
+                    raise wrong
+                opening["shade"] = row["shade"]
+        if garage or "blind" in opening:  # what moves it, or that nothing does
+            if row.get("cover"):
+                if not isinstance(row["cover"], str) or not _COVER.match(row["cover"]):
+                    raise wrong
+                opening["cover"] = row["cover"]
+            elif row.get("uncover"):
+                opening["uncover"] = 1
         openings.append(opening)
     stairs = [{"id": row["id"], "f": floor(row.get("f")), "r": box(row.get("r")),
                "up": one_of(row.get("up"), ("N", "E", "S", "W")),
@@ -358,6 +377,9 @@ def _shown_plan(plan: Any, can_read: Callable[[str], bool]) -> dict[str, Any] | 
     for opening in plan["openings"]:
         if "sensor" in opening and not can_read(opening["sensor"]):
             del opening["sensor"]
+        if "cover" in opening and not can_read(opening["cover"]):
+            del opening["cover"]
+            opening["uncover"] = 1
     for item in plan["items"]:
         for key in ("device", "start"):
             if key in item and not can_read(item[key]):

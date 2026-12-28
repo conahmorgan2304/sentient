@@ -17,6 +17,7 @@ import {costOf, LAMPS as LAMP_KINDS, linksOf, load, metersOf, moonAt, outsideDoo
 import {canColour, canDim, canTint, cloudPlaces, escaping, facing, handover, hazardsOf, HUES, inSky, leftOn, moodFor, MOODS, moonShape, musicOf, playersOf, roomFor, roomsSaid, scenesOf, seasonOf, sideOf, skyOf, TINTS, troublesOf, waysOut} from "./sentient-dashboard-house-more.js";
 import {createStory, film, partWay, periodName, storySays, wayRound, whySays, within} from "./sentient-dashboard-house-story.js";
 import {CSS, useFont} from "./sentient-dashboard-house-style.js";
+import {BLINDS, canMove, drawBlind, isGarage, isGlass, isMoving, openness, slats, standsOpen} from "./sentient-dashboard-house-blinds.js";
 import {createHouseDensity} from "./sentient-dashboard-house-density.js";
 
 const NOW = 1440, AHEAD = 600, SPAN = NOW + AHEAD, MINUTE = 60000;   // the strip, in minutes: a day back, ten hours on
@@ -90,7 +91,7 @@ export function createHouse(app) {
   /* ---------- The last day, from Home Assistant's history ---------- */
   let past = null, pastAt = 0, pastLoading = false;
   let minded = new Set();   // every entity this view shows: anything else changing draws nothing
-  const watched = () => [...stock.lamps, ...stock.things, ...stock.contacts, ...stock.motion].map((row) => row.id)
+  const watched = () => [...stock.lamps, ...stock.things, ...stock.contacts, ...stock.motion].map((row) => row.id).concat(home.openings.map((opening) => opening.cover).filter(Boolean))
     .concat(mains.flatMap((room) => room.temps).filter((id) => id.startsWith("sensor.")), list(profile().weather).slice(0, 1), works.map((work) => work.id), wants("replay") ? home.cameras.map((camera) => personSensor(camera.id)) : []);
   async function loadPast() {
     if (pastLoading || !showing || Date.now() - pastAt < 30 * MINUTE) return;
@@ -121,13 +122,14 @@ export function createHouse(app) {
   };
   // the last time something was on: [from, to], with no end while it still is. Home Assistant's own "last changed" starts again
   // at every restart, so a quiet room looked as if it had just moved and a door as if it had just been opened
+  const onOf = (id, state) => id.startsWith("cover.") ? standsOpen(state) : state === "on";   // a garage door says "open"
   const lastOn = (id) => {
     const rows = past?.[id] || [], at = stamp(t), gone = ["unavailable", "unknown"];
     let i = rows.length - 1;
-    while (i >= 0 && (rows[i][0] > at || rows[i][1] !== "on")) i--;
+    while (i >= 0 && (rows[i][0] > at || !onOf(id, rows[i][1]))) i--;
     if (i < 0) return null;
     let first = i;
-    for (let k = i - 1; k >= 0 && (rows[k][1] === "on" || gone.includes(rows[k][1])); k--) if (rows[k][1] === "on") first = k;
+    for (let k = i - 1; k >= 0 && (onOf(id, rows[k][1]) || gone.includes(rows[k][1])); k--) if (onOf(id, rows[k][1])) first = k;
     return {from:rows[first][0], to:rows[i + 1]?.[0] ?? null};
   };
   const stateOf = (id) => pretend?.states.has(id) && live() ? pretend.states.get(id).state : live() ? waiting.get(id)?.state ?? states()[id]?.state : changeAt(id, t)?.[1];
@@ -186,12 +188,50 @@ export function createHouse(app) {
     return ages.length ? Math.min(...ages) : null;
   }
   const standsIn = (opening, contact) => roomOf(opening.room) ? opening.room : contact.room || home.rooms.find((room) => room.out)?.id || "";   // a shed's door is out in the garden
-  const openNow = () => home.contacts.filter((contact) => stateOf(contact.id) === "on").map((contact) => {
+  const openNow = () => home.contacts.filter((contact) => onOf(contact.id, stateOf(contact.id))).map((contact) => {
     const run = lastOn(contact.id), changed = live() ? Date.parse(states()[contact.id]?.last_changed) : changeAt(contact.id, t)?.[0];
     const since = run && run.to == null ? Math.min(run.from, changed) : changed;
-    const drawn = home.openings.find((opening) => opening.sensor === contact.id);
+    const drawn = home.openings.find((opening) => opening.sensor === contact.id || contact.cover && opening.cover === contact.id);
     return {...contact, room:drawn ? standsIn(drawn, contact) : contact.room, opening:drawn, minutes:Number.isFinite(since) ? minutesSince(since) : 0};
   });
+  /* ---------- Blinds, curtains, shutters and garage doors ---------- */
+  const withCover = () => home.openings.filter((opening) => opening.cover && (opening.blind || isGarage(opening)));
+  const blindOf = (cover) => cover?.startsWith("cover.") ? withCover().find((opening) => opening.cover === cover) : null;
+  /* how open one really is, 0 to 1, or null when nothing can tell. Its position is only known for now: before that, open or shut. */
+  function blindNow(id) {
+    const state = states()[id], tried = live() && pretend?.states.get(id), last = !live() && changeAt(id, t);
+    if (tried) return {open:openness(tried.state, tried.position), tilt:null};
+    const now = live() || last && last === past?.[id]?.at(-1);   // nothing has moved it since
+    return {open:openness(live() ? state?.state : last?.[1], now ? state?.attributes?.current_position : undefined), tilt:now && Number.isFinite(state?.attributes?.current_tilt_position) ? state.attributes.current_tilt_position / 100 : null};
+  }
+  const blindSays = (id) => {
+    const state = stateOf(id), {open} = blindNow(id);
+    return live() && isMoving(state) ? line(state === "opening" ? "Opening" : "Closing") : open == null ? line("unknown") : open < .01 ? line("Closed") : open > .99 ? line("Open") : `${own(Math.round(open * 100) + "%")} ${line("open")}`;
+  };
+  function moveBlind(id, what, position) {
+    if (!live()) return backNow();
+    const opening = blindOf(id), garage = opening && isGarage(opening);
+    if (DOWN.includes(states()[id]?.state)) return app.info(id);
+    if (garage && (what === "open" || position > 0) && !asked("g-" + id)) {   // a garage is opened by asking twice: a sleeve can brush a screen
+      surely("g-" + id, () => {});
+      return say("Tap it again to open the garage door.", true);
+    }
+    sure = null; said = said?.ours ? null : said;
+    if (what !== "stop" && what !== "tilt") { const now = blindNow(id).open ?? 0; hope(id, what === "open" || what === "set" && position / 100 > now ? "opening" : "closing"); }
+    call("cover", {open:"open_cover", close:"close_cover", stop:"stop_cover", set:"set_cover_position", tilt:"set_cover_tilt_position"}[what], {entity_id:id, ...(what === "set" && {position}), ...(what === "tilt" && {tilt_position:position})})
+      .catch(() => { waiting.delete(id); failed(); paint(); });
+    fire("devices");
+    if (navigator.vibrate) navigator.vibrate(15);
+    paint();
+  }
+  const blindPicture = (opening) => picture(isGarage(opening) ? "garage" : opening.blind === "curtains" || opening.blind === "vertical" ? "curtains" : "blind");
+  /* what a finger can do with one: open, stop, shut, and how far where its motor can stop partway */
+  function blindTools(opening) {
+    const id = opening.cover, state = states()[id], {open, tilt} = blindNow(id), on = live() && !DOWN.includes(state?.state), can = (what) => canMove(state, what), p = Math.round((open ?? 0) * 100);
+    const slide = (what, v, label) => `<div class="dimmer blind" style="--v:${v}%;--c:var(--cy)"><span></span><label>${line(label)}<b data-no-i18n>${v}%</b></label><input type="range" min="0" max="100" value="${v}" data-cover-${what}="${esc(id)}" aria-label="${label}"></div>`;
+    const known = Number.isFinite(state?.attributes?.current_position), key = (what, name, off) => can(what) ? `<button type="button" class="pill" data-move="${what}" data-cover="${esc(id)}" ${off ? "disabled" : ""}>${asked("g-" + id) && what === "open" ? "Tap again to confirm" : name}</button>` : "";
+    return !on ? "" : `<div class="chips">${key("open", "Open", known && open > .99)}${key("stop", "Stop")}${key("close", "Close", open < .01 && !isMoving(state.state))}</div>${can("set") ? slide("set", p, "How far open") : ""}${can("tilt") && tilt != null ? slide("tilt", Math.round(tilt * 100), "Slats open") : ""}`;
+  }
   const weather = () => states()[list(profile().weather)[0]];
   const raining = () => WET.includes(live() ? weather()?.state : changeAt(list(profile().weather)[0], t)?.[1]);
   const guests = () => app.sensor("guest_mode")?.state === "on";
@@ -417,7 +457,12 @@ export function createHouse(app) {
     const at = sunAt(stamp(t), latitude, longitude), sky = weather();
     const state = live() ? sky?.state : changeAt(list(profile().weather)[0], t)?.[1];
     sunNow = {...at, strong:at.up > .5 ? sunshine(state, live() ? sky?.attributes?.cloud_coverage : undefined) : 0};
-    if (sunNow.strong > 0 && (!sunDir || Math.abs(sunDir.up - at.up) > .6 || Math.abs(sunDir.round - at.round) > .8) && (!sunDir || sunDir.done)) { sunDir = {...at, way:sunWay(at, home.north)}; wake(); }
+    // a blind that has come to rest somewhere else lets another patch of it in
+    const panes = FL.flatMap((F) => F.openings.filter((o) => o.blind && isGlass(o))), rest = panes.some((o) => o.moving) ? sunDir?.rest : panes.map((o) => `${Math.round((o.shut || 0) * 25)}/${Math.round((o.tilt ?? 0) * 4)}`).join();
+    if (sunNow.strong > 0 && (!sunDir || Math.abs(sunDir.up - at.up) > .6 || Math.abs(sunDir.round - at.round) > .8 || sunDir.rest !== rest) && (!sunDir || sunDir.done)) {
+      for (const o of panes) o.cast = {shut:o.shut || 0, tilt:o.tilt ?? null};
+      sunDir = {...at, way:sunWay(at, home.north), rest}; wake();
+    }
   }
   function castSun(budget) {   // where it falls, a slice at a time
     if (!sunDir || sunDir.done) return;
@@ -464,7 +509,7 @@ export function createHouse(app) {
   function onlyForGuests(plan) {
     const may = plan.guests && new Set(plan.guests), keep = (rows, always) => rows.filter((row) => may ? may.has(row.id) : always);
     Object.assign(plan, {lamps:keep(plan.lamps, true), looseLamps:keep(plan.looseLamps, true), things:keep(plan.things, false), looseThings:keep(plan.looseThings, false), cameras:[], contacts:[],
-      openings:plan.openings.map(({sensor, ...row}) => row), items:plan.items.map((row) => may?.has(row.device) ? row : {...row, device:undefined, undevice:1})});
+      openings:plan.openings.map(({sensor, cover, ...row}) => may?.has(cover) ? {...row, cover} : row), items:plan.items.map((row) => may?.has(row.device) ? row : {...row, device:undefined, undevice:1})});
     for (const room of plan.rooms) Object.assign(room, {motion:[], cameras:[]});
     return plan;
   }
@@ -814,7 +859,8 @@ export function createHouse(app) {
       F.sight = sights(home, F.f, uni, F.u.uDim);
       F.screen = screens(12, uni, F.u.uDim);
       F.pictures = pictures(home, F, uni);
-      F.group.add(F.glow.mesh, F.fig.mesh, F.shell.mesh, F.shell.lines, F.sight.mesh, F.screen.mesh, ...F.pictures.map((one) => one.mesh));
+      F.slats = slats(Math.max(1, F.openings.filter((o) => o.blind || isGarage(o)).length) * 40, uni, F.u.uDim);
+      F.group.add(F.glow.mesh, F.fig.mesh, F.shell.mesh, F.shell.lines, F.sight.mesh, F.screen.mesh, F.slats.mesh, ...F.pictures.map((one) => one.mesh));
       F.levels = F.lamps.map(() => 0);
       F.group.rotation.order = "XYZ";
       F.c = {x:0, y:0, z:0, s:50, a:.4, b:0, d:0};
@@ -1049,7 +1095,7 @@ export function createHouse(app) {
   function drawTags() {
     for (const node of tags.values()) node._on = false;
     const open = openNow(), px = uni.uM.value, things = !shut && !focus && lens === "light" ? pinned() : [];
-    const doorAt = (contact) => FL[whole(contact.room)?.f]?.openings.find((opening) => opening.sensor === contact.id);
+    const doorAt = (contact) => FL[whole(contact.room)?.f]?.openings.find((opening) => opening.sensor === contact.id || contact.cover && opening.cover === contact.id);
     /* beside the open house, in the place of each garden: its name, to tap */
     const beside = (room, x, by) => { const h = FL[room.f].house; return [clamp(x, h[0] + .8, h[2] - .8), 0, inFront(home, room) ? h[1] - by : h[3] + by]; };
     if (!shut && !focus) for (const room of mains) {
@@ -1095,6 +1141,13 @@ export function createHouse(app) {
       node.setAttribute("aria-pressed", on);
       node._room = [-40, -24, 40, 24];
     }
+    /* blinds, curtains and garage doors, over the window they are at: a tap opens what moves them */
+    if (!shut && (!focus && (lens === "light" || pretend) && !narrow && !squat || near)) for (const opening of withCover()) {
+      const F = FL[(roomOf(opening.room) || {}).f], o = F?.openings.find((one) => one.id === opening.id), room = o && whole(opening.room), open = blindNow(opening.cover).open;
+      if (!o || !room || room.out || near && room !== focus) continue;
+      const node = tag("b-" + opening.id, blindPicture(opening), "thing" + (open != null && open < .99 ? " on" : "") + (waiting.has(opening.cover) ? " wait" : ""), F.f, o.ns ? [o.m, .95, o.k - o.out[1] * .3] : [o.k - o.out[0] * .3, .95, o.m], opening.name, {card:opening.cover});
+      node._room = [-40, -24, 40, 24];
+    }
     if (near) for (const row of [...lampsIn(focus), ...thingsIn(focus)]) {
       const on = stateOf(row.id) === "on", node = tag("d-" + row.id + (row.again ? "@" + row.room : ""), pictured(row), "thing" + (on ? " on" : "") + (waiting.has(row.id) ? " wait" : ""), focus.f, spot(row), row.name, {flip:row.id});
       node.setAttribute("aria-pressed", on);
@@ -1136,7 +1189,7 @@ export function createHouse(app) {
         : q.ns ? [q.m, .1, q.k + q.out[1] * (q.door ? .75 : 1)] : [q.k + q.out[0] * (q.door ? .5 : 1), q.door ? 1.3 : .4, q.m]
         : [(room.r[0] + room.r[2]) / 2, .6, room.r[3]];
       tag("o-" + contact.id, `${leaks.some((row) => row.id === contact.id) ? picture("heat") : sky.rain > .02 && q && !q.door && !q.low ? picture("drop") : ""}${own(upper(contact.name))} <i>${(lens === "watch" || focus) && !replay ? span(contact.minutes) : "open"}</i>`, "warn", room.f, point, contact.name, {});
-      const node = tags.get("o-" + contact.id), asks = canAsk() && live() && (lens === "watch" || Boolean(focus));   // under Watch, and in its own room, a tap says what Sentient made of it
+      const node = tags.get("o-" + contact.id), asks = canAsk() && live() && !contact.cover && (lens === "watch" || Boolean(focus));   // under Watch, and in its own room, a tap says what Sentient made of it
       node.toggleAttribute("data-fold", shut && !asks);
       for (const [key, value] of [["look", !shut && !asks && room.id], ["why", asks && contact.id], ["name", asks && upper(contact.name)]]) if (value) node.dataset[key] = value; else delete node.dataset[key];
     }
@@ -1203,8 +1256,9 @@ export function createHouse(app) {
   let clock = 0, dirty = 2, hot = null;
   const wake = () => { dirty = 2; };
   const world = (p) => [p.x - W / 2, V / 2 - p.y, 0];
+  let passed = 0;   // seconds since the last picture
   function frame(dt) {
-    clock += dt;
+    clock += dt; passed = dt;
     if (replay) roll(dt);
     if (dayAt !== null) {
       dayAt = Math.min(1, dayAt + dt / 60);
@@ -1320,6 +1374,41 @@ export function createHouse(app) {
       for (const [u, v] of [[.2, .55], [.4, .75]]) L.seg(at(u, y0 + (y1 - y0) * .15), at(v, y1 - (y1 - y0) * .15), HEED, pulse * .35, 1.8);   // light on the glass
     }
   }
+  /* French doors: two leaves with bars across the glass, each swinging out from its own side. Sliding ones: one pane going behind the other. */
+  function drawGlass(L, o, q, y0, y1, pulse) {
+    const wide = o.b - o.a, ajar = o.swing > 0, colour = ajar ? HEED : CY, k = ajar ? pulse : .9, m = (o.a + o.b) / 2;
+    L.path([q(o.a, y0), q(o.a, y1), q(o.b, y1), q(o.b, y0), ...(ajar ? [q(o.a, y0)] : [])], colour, k * .9, ajar ? 3 : 2);
+    if (o.style === "sliding") {
+      const slid = wide * .46 * o.swing;
+      for (const [from, to, e] of [[o.a, m + .03, .02], [m - .03 - slid, o.b - slid, -.02]]) {
+        L.path([q(from, y0, e), q(from, y1, e), q(to, y1, e), q(to, y0, e), q(from, y0, e)], colour, k * .8, 2.2);
+        for (const u of [.25, .4]) L.seg(q(from + (to - from) * u, y0 + (y1 - y0) * .2, e), q(from + (to - from) * (u + .3), y1 - (y1 - y0) * .2, e), colour, k * .22, 1.6);   // light on the glass
+      }
+      L.seg(q(m - slid + .06, (y0 + y1) / 2 - .09, -.02), q(m - slid + .06, (y0 + y1) / 2 + .09, -.02), colour, k, 3);
+      return;
+    }
+    const leaf = wide / 2, x = Math.cos(1.3 * o.swing) * leaf, out = Math.sin(1.3 * o.swing) * leaf;
+    for (const [hinge, way] of [[o.a, 1], [o.b, -1]]) {
+      const at = (u, y) => q(hinge + way * x * u, y, out * u);
+      L.path([at(0, y0), at(0, y1), at(1, y1), at(1, y0), at(0, y0)], colour, k, 2.6);
+      for (const v of [.33, .66]) L.seg(at(.08, y0 + (y1 - y0) * v), at(.92, y0 + (y1 - y0) * v), colour, k * .5, 1.7);
+      L.seg(at(.5, y0 + .04), at(.5, y1 - .03), colour, k * .5, 1.7);
+      L.seg(at(.9, (y0 + y1) / 2 - .06), at(.9, (y0 + y1) / 2 + .06), colour, k, 3);
+    }
+  }
+  /* what hangs at a window, or shuts a garage, as far across it as it really is. It moves there at a blind's own pace. */
+  function hang(F, o, q, y0, y1, walls, pulse) {
+    const says = o.cover ? blindNow(o.cover) : {open:null, tilt:null}, garage = isGarage(o);
+    const to = says.open != null ? 1 - says.open : garage ? 1 - o.swing : o.shut ?? 0, was = o.shut ?? to;
+    o.shut = Math.abs(was - to) < .004 || calm.matches ? to : was + clamp(to - was, -passed * .4, passed * .4);
+    o.tilt = says.tilt;
+    o.moving = o.shut !== to;
+    if (o.moving) wake();
+    const light = [0, 0, 0], room = whole(o.room);
+    F.lamps.forEach((source, i) => { if (whole(source.room) === room) { const v = F.u.uL.value[i]; light[0] = Math.min(1.4, light[0] + v.x); light[1] = Math.min(1.4, light[1] + v.y); light[2] = Math.min(1.4, light[2] + v.z); } });
+    const open = garage && o.shut < .98;
+    drawBlind(o, {L:F.live, S:F.slats, q, a:o.a, b:o.b, y0, y1:walls ? y1 : o.door && !garage ? 1.25 : garage ? 1.05 : 1.27, shut:o.shut, tilt:o.tilt, light, outside:walls, glow:open ? HEED.map((c) => c * (.6 + .4 * pulse)) : CY});
+  }
   /* a gate: posts, two rails, bars and a brace, swung out when its sensor says it is open */
   function drawGate(L, o, q, ajar, pulse) {
     const wide = o.b - o.a, turn = 1.15 * o.swing, c = Math.cos(turn), s = Math.sin(turn), colour = ajar ? HEED : CY, k = ajar ? pulse : .9;
@@ -1333,17 +1422,20 @@ export function createHouse(app) {
   /* what changes by itself: doors and windows, where something moved, the rain */
   function drawMoving(F, open, quick) {
     const standing = cut - F.f * STOREY > 1.6, L = F.live, pulse = .75 + .25 * Math.sin(clock * 3);
-    F.fig.start();
+    F.fig.start(); F.slats.start();
     for (const o of F.openings) {
       if (o.low && !gardens()) continue;
       const walls = standing && !o.low, off = o.low ? .02 : walls ? .1 : 0;
       if (o.inner && walls) continue;   // a gate between two rooms, behind the walls of the shut house
-      const to = o.sensor && open.some((contact) => contact.id === o.sensor) ? 1 : 0;   // it swings: it isn't open one moment and shut the next
+      const to = o.sensor && open.some((contact) => contact.id === o.sensor) ? 1 : 0, garage = isGarage(o);   // it swings: it isn't open one moment and shut the next
       o.swing = o.swing == null || Math.abs(o.swing - to) < .01 ? to : (wake(), mix(o.swing, to, quick * .45));
       const ajar = o.swing > 0;
       const q = (m, y, e = 0) => o.ns ? [m, y + o.lift, o.k + o.out[1] * (e + off)] : [o.k + o.out[0] * (e + off), y + o.lift, m];
       const y0 = o.door ? .01 : walls ? .9 : .72, y1 = walls ? 2.05 : o.low ? 1 : o.door ? 1.05 : 1.2;
       if (o.gate) { drawGate(L, o, q, ajar, pulse); continue; }
+      if (o.blind || garage) hang(F, o, q, y0, y1, walls, pulse);
+      if (garage) continue;
+      if (o.style) { drawGlass(L, o, q, y0, y1, pulse); if (!ajar) continue; }
       if (!ajar) {
         if (o.door) L.path([q(o.a, y0), q(o.a, y1), q(o.b, y1), q(o.b, y0)], CY, .9, 2);
         else L.path(walls ? [q(o.a, y0), q(o.a, y1), q(o.b, y1), q(o.b, y0), q(o.a, y0)] : [q(o.a, y0), q(o.a, y1 - .3), q(o.b, y1 - .3), q(o.b, y0)], CY, .7, 2);
@@ -1358,6 +1450,7 @@ export function createHouse(app) {
         L.seg(q(m, y1 + .1 - u * (y1 - .05), e), q(m, y1 - .02 - u * (y1 - .05), e - .06), [.4, .85, 1], 1.1, 2.6);
       }
       if (!o.door) { drawSash(L, o, q, y0, y1, pulse); continue; }
+      if (o.style) continue;
       const wide = o.b - o.a, end = [o.a + Math.cos(1.15 * o.swing) * wide, Math.sin(1.15 * o.swing) * wide];
       L.path([q(o.a, y0), q(o.a, y1), q(end[0], y1, end[1]), q(end[0], y0, end[1]), q(o.a, y0)], HEED, pulse * 1.1, 3.4);
       L.path([q(o.a, y0), q(o.b, y0), q(o.b, y1)], HEED, pulse * .77, 3.4);
@@ -1421,7 +1514,7 @@ export function createHouse(app) {
       F.fig.put(x, up, z, [1, .5, .2], 1.5);
       L.ring(x, up + .05, z, .3 + .25 * ((clock * .8) % 1), HEED, 1.2 * (1 - (clock * .8) % 1), 3);
     }
-    L.end(); F.fig.end();
+    L.end(); F.fig.end(); F.slats.end();
   }
   /* what the cameras see: cyan, and the warning colour while one sees a person */
   function drawSights() {
@@ -1679,6 +1772,7 @@ export function createHouse(app) {
     return `<div class="chips"><button type="button" class="pill back" data-back>Back to the house</button>${wants("closer") && !focus.out ? `<button type="button" class="pill back" data-step>Step inside</button>` : ""}</div><div><h2 data-no-i18n>${esc(focus.name)}</h2><p class="temp">${v != null ? `<b data-no-i18n>${number(v)}°</b> ` : ""}${age == null ? "" : age < 1.5 ? "<span>Moving</span>" : age < NOW ? `<span>Last movement</span> <span>${span(age)} ago</span>` : ""}</p>${using >= .5 ? `<p class="using" style="--c:${css(effort(load(using)), .25)}">${picture("power")}<b data-no-i18n>${amount(using)}</b> ${priced(using)}</p>` : ""}${sunlit().includes(focus) ? `<p class="using sun">${picture("sun")}<span>The sun is shining in</span></p>` : ""}<small id="room-occupancy" data-no-i18n hidden></small></div>
       ${mine.length ? `<div class="things">${mine.map((work) => { const on = isOn(work), run = runOf(work), more = on && run?.done_about ? `<small>${line("done about")} ${own(run.done_about)}</small>` : on && work.kind === "tv" && live() && states()[work.id]?.attributes?.media_title ? `<small>${own(states()[work.id].attributes.media_title)}</small>` : ""; return `<button type="button" class="${on ? "on" : ""}" data-press="${esc(work.piece)}" aria-pressed="${on}">${kindPicture(work)}<span>${own(work.name)}${more}</span></button>`; }).join("")}</div>` : ""}
       ${lamps.map((lamp) => dimmer(lamp, wants("moods"))).join("")}
+      ${withCover().filter((opening) => whole(opening.room) === focus).map((opening) => `<div class="blinds"><p>${blindPicture(opening)}${own(opening.name)}<small>${blindSays(opening.cover)}</small></p>${blindTools(opening)}</div>`).join("")}
       ${things.length ? `<div class="things">${things.map((row) => { const on = stateOf(row.id) === "on"; return `<button type="button" class="${on ? "on" : ""}" data-flip="${esc(row.id)}" aria-pressed="${knownState(row) ? on : "mixed"}">${pictured(row)}${own(row.name)}${knownState(row) ? "" : line("unknown")}</button>`; }).join("")}</div>` : ""}
       ${focus.cameras.length ? `<div class="cams">${focus.cameras.map(cameraTile).join("")}</div>` : ""}
       ${seenHere.length ? `<div class="visits">${seenHere.map(visitButton).join("")}</div>` : ""}
@@ -1709,14 +1803,15 @@ export function createHouse(app) {
   const lampOf = (id) => [...home.lamps, ...home.looseLamps].find((lamp) => lamp.id === id);
   const dimmer = (lamp, pick) => { const l = lampNow(lamp), p = l.on ? Math.round(l.v * 100) : 0, state = states()[lamp.id]; return `<div class="dimmer" style="--v:${p}%;--c:${css(l.c, .1)}"><span></span><label>${own(lamp.name)}<b>${!knownState(lamp) ? "unknown" : l.on ? lamp.onoff || !live() ? "On" : p + "%" : "Off"}</b></label><input type="range" min="0" max="100" value="${p}" data-dim="${esc(lamp.id)}" ${lamp.onoff ? "step=\"100\"" : ""} aria-label="${esc(lamp.name)}" ${live() ? "" : "disabled"}>${pick && live() && (canTint(state) || canColour(state)) ? `<button type="button" class="swatch" data-card="${esc(lamp.id)}" aria-label="Colour" style="--c:${css(l.c, l.on ? .25 : 0)}"></button>` : ""}</div>`; };
   function cardSays() {
-    const lamp = card && lampOf(card);
+    const lamp = card && lampOf(card), blind = card && blindOf(card);
+    if (blind) return `<div class="blinds"><p>${blindPicture(blind)}${own(blind.name)}<small>${blindSays(card)}</small></p>${blindTools(blind)}</div><div class="chips"><button type="button" class="pill" data-card-info>More details</button><button type="button" class="pill" data-card="">Done</button></div>`;
     if (!lamp) return "";
     const state = states()[card];
     return dimmer(lamp) + (canTint(state) ? `<div class="tints">${TINTS.map(([c, k]) => `<button type="button" data-tint="${k}" style="--c:${c}" aria-label="${k} K" data-no-i18n></button>`).join("")}</div>` : "")
       + (canColour(state) ? `<div class="tints">${HUES.map((h) => `<button type="button" data-hue="${h.join()}" style="--c:${css(hue(h), .06)}" aria-label="Colour"></button>`).join("")}</div>` : "")
       + `<div class="chips"><button type="button" class="pill" data-card-info>More details</button>${canAsk() ? `<button type="button" class="pill" data-why="${esc(card)}" data-name="${esc(lamp.name)}">Why?</button>` : ""}<button type="button" class="pill" data-card="">Close</button></div>`;
   }
-  const openCard = (id) => { card = id; const lamp = lampOf(id); $("card").setAttribute("aria-label", lamp?.name || ""); paint(); };
+  const openCard = (id) => { card = id; const lamp = lampOf(id) || blindOf(id); $("card").setAttribute("aria-label", lamp?.name || ""); paint(); };
   const typing = () => root.activeElement?.closest?.("#open form") && root.activeElement.value;
   let panelOf = null, whyFilm = null;
   const drawn = {}, put = (id, html) => { if (drawn[id] === html) return false; $(id).innerHTML = drawn[id] = html; return true; };
@@ -1926,6 +2021,11 @@ export function createHouse(app) {
     if (alert) alert = null;   // somebody is here now, so it stays where it is
     if (closing) event.stopPropagation();
   }, true);
+  // a finger that passed over something on its way isn't a tap on it
+  let from = null, slid = false;
+  root.addEventListener("pointerdown", (event) => { from = [event.clientX, event.clientY]; slid = false; }, true);
+  root.addEventListener("pointermove", (event) => { if (from && !slid && Math.hypot(event.clientX - from[0], event.clientY - from[1]) > 14) { slid = true; clearTimeout(held); } }, true);
+  root.addEventListener("click", (event) => { if (slid && event.target.closest?.(".tag") && event.detail) { event.stopPropagation(); event.preventDefault(); } slid = false; from = null; }, true);
   root.addEventListener("click", (event) => { if (closing) { closing = false; event.stopPropagation(); event.preventDefault(); } }, true);
   root.addEventListener("click", (event) => {
     const button = event.target.closest("button");
@@ -1962,6 +2062,7 @@ export function createHouse(app) {
     else if (x.unpin) surely("n-" + x.unpin, () => hass().callWS({type:"sentient/house/note/remove", note:x.unpin}).then(() => { known = known.filter((item) => item.id !== x.unpin); settleKnown(); paint(); }, failed));
     else if ("step" in x) { if (focus) stepIn(focus); }
     else if ("stepBack" in x) { near = false; layout(); paint(); }
+    else if (x.move) moveBlind(x.cover, x.move);
     else if ("card" in x) { if (x.card) openCard(x.card); else { card = null; paint(); } }
     else if ("cardInfo" in x) { const id = card; card = null; paint(); app.info(id); }
     else if (x.tint) { const more = states()[card]?.attributes || {}; send(card, true, {color_temp_kelvin:clamp(+x.tint, more.min_color_temp_kelvin || 2000, more.max_color_temp_kelvin || 6500)}); fire("lights"); paint(); }
@@ -2051,6 +2152,11 @@ export function createHouse(app) {
       box.querySelector("b").textContent = v > .01 ? lamp.onoff ? "On" : input.value + "%" : "Off";
       wake();
     } else if (input.dataset.volume) holding = true;
+    else if (input.dataset.coverSet || input.dataset.coverTilt) {
+      holding = true;
+      input.parentNode.style.setProperty("--v", input.value + "%");
+      input.parentNode.querySelector("b").textContent = input.value + "%";
+    }
     else if (input.id === "target") {
       holding = true;
       aim = +input.value;
@@ -2072,7 +2178,9 @@ export function createHouse(app) {
   root.addEventListener("change", (event) => {
     const input = event.target;
     holding = false;
-    if (input.dataset.dim) { dim(lampOf(input.dataset.dim), input.value / 100); fire("lights"); }
+    if (input.dataset.coverSet) moveBlind(input.dataset.coverSet, "set", +input.value);
+    else if (input.dataset.coverTilt) moveBlind(input.dataset.coverTilt, "tilt", +input.value);
+    else if (input.dataset.dim) { dim(lampOf(input.dataset.dim), input.value / 100); fire("lights"); }
     else if (input.dataset.volume) call("media_player", "volume_set", {entity_id:input.dataset.volume, volume_level:input.value / 100}).catch(failed);
     else if (input.id === "target") {
       const heating = thermostat();
@@ -2132,13 +2240,27 @@ export function createHouse(app) {
     }
     return null;
   }
+  /* the blind or the garage door under a finger, in the room that is open */
+  function blindUnder(p) {
+    if (!focus) return "";
+    const F = FL[focus.f], on = F.openings.filter((o) => o.cover && whole(o.room) === focus);
+    if (!on.length) return "";
+    ray.setFromCamera(new T.Vector2(p[0] / W * 2 - 1, 1 - p[1] / V * 2), cam);
+    F.group.updateMatrixWorld();
+    line3.copy(ray.ray).applyMatrix4(inverse.copy(F.group.matrixWorld).invert());
+    return on.find((o) => {
+      const [x, z] = [o.k - o.out[0] * .085, o.k - o.out[1] * .085];
+      wallBox.min.set(o.ns ? o.a : x - .06, o.door ? 0 : .66, o.ns ? z - .06 : o.a); wallBox.max.set(o.ns ? o.b : x + .06, 1.32, o.ns ? z + .06 : o.b);
+      return line3.intersectBox(wallBox, v3) !== null;
+    })?.cover || "";
+  }
   canvas.addEventListener("pointerdown", (event) => {
     const p = at(event);
     if (replay && !replay.tale) { stopReplay(); return; }
     if (shut && !inBox(p)) return;
     canvas.setPointerCapture(event.pointerId);
     if (replay?.tale && !shut) return story.pause();
-    grab = shut ? {turn:true, x:p[0], from:spin} : near ? {inside:true, x:p[0], from:nearSpin, room:under(p), piece:pieceUnder(p)} : {room:under(p), piece:pieceUnder(p), x:p[0]};
+    grab = shut ? {turn:true, x:p[0], from:spin} : near ? {inside:true, x:p[0], y:p[1], from:nearSpin, room:under(p), piece:pieceUnder(p), blind:blindUnder(p)} : {room:under(p), piece:pieceUnder(p), blind:blindUnder(p), x:p[0], y:p[1], since:event.timeStamp, touch:event.pointerType !== "mouse"};
     if (grab.room) { hot = grab.room; wake(); }
   });
   canvas.addEventListener("pointermove", (event) => {
@@ -2152,7 +2274,7 @@ export function createHouse(app) {
     }
     const dx = p[0] - grab.x;
     if (grab.inside) {
-      if (Math.abs(dx) > 8) grab.moved = turning = true;
+      if (Math.hypot(dx, p[1] - grab.y) > 10) grab.moved = turning = true;
       if (grab.moved) { nearSpin = grab.from + dx / 200; layout(); }
       return;
     }
@@ -2161,12 +2283,14 @@ export function createHouse(app) {
       if (grab.moved) { spin = grab.from + dx / 160; layout(); }
       return;
     }
-    if (Math.abs(dx) > 14) grab.moved = true;
-    if (!grab.moved || !grab.room || !live()) return;
+    /* a finger passing over isn't a tap, whichever way it goes: only one that rested on the room first, then slid sideways, dims its lights */
+    if (!grab.moved && Math.hypot(dx, p[1] - grab.y) > 10) { grab.moved = true; grab.passing = grab.touch && event.timeStamp - grab.since < REST || Math.abs(dx) < Math.abs(p[1] - grab.y); if (grab.passing) { hot = null; wake(); } }
+    if (!grab.moved || grab.passing || !grab.room || !live()) return;
     grab.lamps ??= lampsIn(grab.room).filter((lamp) => !lamp.onoff && !DOWN.includes(states()[lamp.id]?.state)).map((lamp) => [lamp, lampNow(lamp).v]);
     for (const row of grab.lamps) { row[2] = clamp(row[1] + dx / 260, 0, 1); hope(row[0].id, row[2] > .02 ? "on" : "off", row[2]); }
     paint();
   });
+  const REST = 220;   // milliseconds
   const letGo = (tapped, at = 0) => {
     const g = grab;
     grab = null; turning = false; hot = null;
@@ -2183,6 +2307,7 @@ export function createHouse(app) {
       lastTap = null;
       return stepIn(g.room);
     }
+    if (g.blind) return openCard(g.blind);
     if (g.piece) return press(g.piece);
     if (g.room && focus) { if (g.room === focus) tapRoom(focus); else look(null); }
     else if (g.room) { if (lens === "light") tapRoom(g.room); else look(g.room); }
@@ -2294,6 +2419,10 @@ export function createHouse(app) {
       const next = inventory(hass(), profile()), made = houseOf(hass(), next, app.plan());
       asGuests = forGuests();
       if (asGuests) onlyForGuests(made);
+      if (!wants("blinds")) {   // switched off: none is drawn, read or moved, and a garage door is a plain one
+        made.openings = made.openings.map(({blind, cover, shade, ...row}) => row);
+        made.contacts = made.contacts.filter((contact) => !contact.cover);
+      }
       stock = next;
       links = wants("working") ? linksOf(hass(), next, made, runs()) : [];
       const measured = wants("power") && !asGuests ? metersOf(hass(), made) : [];
@@ -2364,6 +2493,7 @@ export function createHouse(app) {
         why:why && {title:why.title, loading:Boolean(why.loading), film:whyFilm?.dataset.event || null}, walk:walk && walk.way, welcome:Boolean(welcome), film:playingFilm?.dataset.event || null,
         story:story.now && {i:story.now.i, n:story.now.moments.length, period:story.now.period, paused:story.now.paused, sound:story.now.sound, speaking:story.now.speaking, camera:shown?.camera || null},
         sun:{...sunNow, done:Boolean(sunDir?.done), rooms:sunlit().map((room) => room.name)}, swing:FL.flatMap((F) => F.openings).filter((o) => o.sensor).map((o) => [o.sensor, o.swing ?? null]), lamps:home.lamps.length, things:home.things.length,
+        blinds:FL.flatMap((F) => F.openings).filter((o) => o.blind || isGarage(o)).map((o) => ({id:o.id, kind:o.blind || "garage", cover:o.cover || null, shut:o.shut ?? null, tilt:o.tilt ?? null})), slats:FL.reduce((n, F) => n + F.slats.count, 0),
         drawnOpen:FL.flatMap((F) => F.openings).filter((o) => o.sensor && stateOf(o.sensor) === "on").map((o) => `${o.gate ? "gate" : o.door ? "door" : "window"} ${o.sensor}`),
         painted:["uWalls", "uRoof", "uDoors"].map((part) => FL[0].shell?.u[part].value.w || 0), heights:FL[0].ground.yards.map((yard) => yard.up),
         calls:gl.info.render.calls, triangles:gl.info.render.triangles, settled:!dirty, density:gl.getPixelRatio(), orbDensity:holo?.r?.getPixelRatio(),
