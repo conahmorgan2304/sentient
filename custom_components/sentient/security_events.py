@@ -34,6 +34,7 @@ ZONE_MODES = ("zones", "all")
 VISIT_GAP = 60  # seconds between events on one camera that still count as the same visit
 HIDE_ZONE_AFTER = 3  # "not a person" corrections in one zone before suggesting it's hidden
 NOT_PERSON = ("false_positive", "cat")
+MOST_VISITS_READ = 20
 # a week of every camera: a busy house logs 300-400 detections a day (live 14 Nov: 57 by 11am), and the voice
 # answers "has anyone been in the garden on Monday?" from these. 200 covered only two or three days.
 MAX_EVENTS = 3000
@@ -565,7 +566,7 @@ class SecurityEvents:
         groups.sort(key=lambda g: g[0]["start"], reverse=True)
         return [self._visit(g) for g in groups[:limit]]
 
-    def activity(self, camera, since, limit=20, label=None, *, before=None):
+    def activity(self, camera, since, limit=MOST_VISITS_READ, label=None, *, before=None):
         """Retained detections on one camera since a time, most recent visits first."""
         cutoff = (dt_util.utcnow() - timedelta(days=7)).timestamp()
         rows = (r for r in self.items.values() if r["camera"] == camera and not r.get("parked")
@@ -575,7 +576,7 @@ class SecurityEvents:
                 and (not r.get("zones") or set(r["zones"]) - self.hidden_zones(camera)))
         return self._activity_visits(rows, limit)
 
-    def _activity_visits(self, rows, limit=20):
+    def _activity_visits(self, rows, limit=MOST_VISITS_READ):
         groups = self._visit_groups(sorted(rows, key=lambda r: r["start"]))
         return [self._visit(g) for g in reversed(groups[-limit:])] if limit else []
 

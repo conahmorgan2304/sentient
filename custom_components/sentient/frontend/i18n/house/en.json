@@ -1364,6 +1364,7 @@
  "Volume",
  "Volume is at {b}%.",
  "Waiting for a current device report",
+ "Wall tablets show answers again by themselves after Home Assistant restarts, and asking who was at the gate, or at any other camera, shows what it recorded.",
  "Walls",
  "Want to know anything else?",
  "Warming the {a} to {b} degrees",

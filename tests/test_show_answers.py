@@ -157,6 +157,62 @@ async def test_another_camera(hass, house, hass_admin_user):
     assert [len(s["steps"]) for s in page.shows] == [1, 2]
 
 
+def sightings(house, monkeypatch, *rows, source="Frigate event history", camera="gate"):
+    """Frigate's own record of people on a camera nothing writes notes about."""
+    asked = []
+    found = [{"id": f"{event}-first", "ids": [f"{event}-first", event], "start": at(day, clock).timestamp(), "snapshot_event_id": event,
+              "analysis": None, "feedback": None, **more} for day, clock, event, more in reversed(rows)]
+
+    async def activity(name, since, label, *, before=None):
+        asked.append((name, label))
+        return ([v for v in found if since <= v["start"] < before], source) if found else (None, None)
+
+    events = house.rt.security_events
+    monkeypatch.setattr(events, "async_activity", activity)
+    monkeypatch.setattr(type(events), "tracking", property(lambda self: True))
+    monkeypatch.setattr(events, "cameras", lambda: {camera})
+    return asked
+
+
+async def test_a_camera_without_written_notes_shows_what_frigate_kept(hass, house, hass_admin_user, monkeypatch):
+    asked = sightings(house, monkeypatch, (17, "21:15", "g1", {}), (17, "22:40", "g2", {}),
+                      (17, "22:50", "cat", {"feedback": {"value": "cat"}}), (17, "23:30", "g3", {}))
+    page = Page(hass, hass_admin_user, names=["hallway"])
+    said, how = await house.ask("Who was at the gate last night?")
+    assert how == "local"
+    assert said == "The camera saw a person three times last night. At 21:15. At 22:40. At 23:30."
+    show, = page.shows
+    assert show["title"] == "Gate, last night"
+    assert [(s["event"], s["camera"]) for s in show["steps"]] == [("g1", GATE), ("g2", GATE), ("g3", GATE)]
+    assert asked == [(GATE, "person")]
+    said, _ = await house.ask("What happened at the gate last night?")
+    assert said.startswith("The camera saw a person three times last night.") and len(page.shows) == 2
+
+
+async def test_many_sightings_are_not_counted_past_what_was_read(hass, house, hass_admin_user, monkeypatch):
+    sightings(house, monkeypatch, *((18, f"{10 + i // 6}:{i % 6}5", f"g{i}", {}) for i in range(20)))
+    page = Page(hass, hass_admin_user, names=["hallway"])
+    said, _ = await house.ask("Who was at the gate today?")
+    assert said.startswith("The camera saw a person at least 20 times today. Here are the last five. At ")
+    assert [s["event"] for s in page.shows[0]["steps"]] == [f"g{i}" for i in range(15, 20)]
+
+
+async def test_sightings_keep_to_the_cameras_and_notes_they_may_use(hass, house, hass_admin_user, monkeypatch):
+    asked = sightings(house, monkeypatch, (17, "21:15", "g1", {}))
+    page = Page(hass, hass_admin_user, names=["hallway"])
+    house.rt.security_events.options = {**house.rt.security_events.options, "ignore_cameras": [GATE]}
+    await house.ask("Who was at the gate last night?")
+    assert not page.shows and not asked  # a camera left out in Settings
+    house.rt.security_events.options = {**house.rt.security_events.options, "ignore_cameras": []}
+    monkeypatch.setattr(type(house.rt.security_events), "tracking", property(lambda self: False))
+    await house.ask("Who was at the gate last night?")
+    assert not page.shows and not asked  # camera events switched off
+    monkeypatch.setattr(type(house.rt.security_events), "tracking", property(lambda self: True))
+    house.visit(17, "21:16", "Two people stood by the gate", "note", camera="gate")
+    said, _ = await house.ask("Who was at the gate last night?")
+    assert said == "One visit last night. At 21:16, two people stood by the gate." and not asked  # written notes say more
+
+
 async def test_without_a_clip_or_a_screen_the_usual_answer_stands(hass, house, hass_admin_user):
     house.visit(18, "09:12", "A driver left a parcel")
     before, how = await house.ask("Who came to the door today?")
@@ -180,6 +236,24 @@ async def test_a_camera_the_voice_or_the_screen_may_not_see(hass, house, hass_ad
     async_expose_entity(hass, "conversation", DOOR, False)
     await house.ask("Who came to the door today?")
     assert not page.shows
+
+
+async def test_the_last_person_at_a_camera_without_notes(hass, house, hass_admin_user, monkeypatch):
+    sightings(house, monkeypatch, (18, "09:15", "g1", {}), (18, "10:40", "g2", {"analysis": "A driver carrying a box."}))
+    page = Page(hass, hass_admin_user, names=["hallway"])
+    said, _ = await house.ask("Who was at the gate?")
+    assert said == "The last person the camera saw was at 10:40, a driver carrying a box."
+    assert [s["event"] for s in page.shows[0]["steps"]] == ["g2"]
+
+
+@pytest.mark.parametrize("asked,plain", [
+    ("Show me how cold the bedroom got last night", "how cold did the bedroom get last night"),
+    ("can you show me how warm the kitchen was yesterday?", "how warm did the kitchen get yesterday"),
+])
+def test_show_me_how_cold_it_got(asked, plain):
+    from custom_components.sentient.household_facts import requested
+    assert sa.without_show(asked) == (plain, True)
+    assert requested(plain) is not None
 
 
 # --- why it was cold ----------------------------------------------------------------------------------------------------

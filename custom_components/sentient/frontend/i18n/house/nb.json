@@ -1,4 +1,5 @@
 {
+ "Wall tablets show answers again by themselves after Home Assistant restarts, and asking who was at the gate, or at any other camera, shows what it recorded.": "Veggnettbrett viser svar igjen av seg selv etter at Home Assistant har startet på nytt, og spør du hvem som var ved porten eller ved et annet kamera, vises det kameraet tok opp.",
  "Voice identification uses the current match and never guesses from a previous speaker.": "Stemmeidentifikasjon bruker det gjeldende treffet og gjetter aldri ut fra en tidligere taler.",
  "The house heating is already enabled.": "Oppvarmingen i huset er allerede slått på.",
  "Sentient now says when the house heating is already enabled.": "Sentient sier nå fra hvis oppvarmingen i huset allerede er slått på.",
