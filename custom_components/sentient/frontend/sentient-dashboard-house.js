@@ -14,7 +14,7 @@ import {houseOf, inFront, inventory, partOf, picture, pictureOf, spotsOf, squeez
 import {cornersOf, finely, holds} from "./sentient-dashboard-house-ground.js";
 import {buildFloor, CELLS, CY, figures, sights, glows, H as WALL_HEIGHT, HEED, ICE, Lines, NO_PICTURE, outdoors, perform, pictures, RIDGE, screens, shellOf, STOREY} from "./sentient-dashboard-house-model.js";
 import {costOf, LAMPS as LAMP_KINDS, linksOf, load, metersOf, moonAt, outsideDoors, personSensor, piecesOf, powerOf, reel, roomAt, sunAt, sunColour, sunshine, sunWay, tapOf, visitsOf, working} from "./sentient-dashboard-house-live.js";
-import {canColour, canDim, canTint, cloudsOf, escaping, facing, handover, hazardsOf, HUES, inSky, leftOn, moodFor, MOODS, moonShape, musicOf, playersOf, roomFor, roomsSaid, scenesOf, seasonOf, sideOf, skyOf, TINTS, troublesOf, waysOut} from "./sentient-dashboard-house-more.js";
+import {canColour, canDim, canTint, cloudPlaces, escaping, facing, handover, hazardsOf, HUES, inSky, leftOn, moodFor, MOODS, moonShape, musicOf, playersOf, roomFor, roomsSaid, scenesOf, seasonOf, sideOf, skyOf, TINTS, troublesOf, waysOut} from "./sentient-dashboard-house-more.js";
 import {createStory, film, partWay, periodName, storySays, wayRound, whySays, within} from "./sentient-dashboard-house-story.js";
 import {CSS, useFont} from "./sentient-dashboard-house-style.js";
 import {createHouseDensity} from "./sentient-dashboard-house-density.js";
@@ -713,7 +713,7 @@ export function createHouse(app) {
     const air = $("air"), look = `--night:${sky.night.toFixed(2)};--fog:${sky.fog};--cloud:${sky.cloud.toFixed(2)}`;
     if (air._look !== look) air.style.cssText = air._look = look;
     bodies = wants("weather") && Number.isFinite(latitude) && Number.isFinite(longitude) ? {sun:sunAt(+at, latitude, longitude), moon:moonAt(+at, latitude, longitude), south:latitude < 0} : null;
-    drawSky();
+    if (shut && Boolean(bodies) !== skyKept) layout(); else drawSky();
   }
   /* the sun and the moon where they really are, on their own side of the house, with as much cloud as there is */
   const CLOUD = `<svg viewBox="-60 -34 120 52"><path d="M-40 14A15 15 0 0 1-38-15A21 21 0 0 1-1-25A17 17 0 0 1 28-15A15 15 0 0 1 42 14Z"/><path class="in" d="M-27 5A11 11 0 0 1-15-6M4-13A12 12 0 0 1 22-5"/></svg>`;
@@ -736,15 +736,9 @@ export function createHouse(app) {
     if (drawn && bodies.sun.up > -.8) { first = at(bodies.sun); draw(sun, SUN); }
     place(sun, ...(first || [0, 0]), r * 4.8, drawn && bodies.sun.up > -.8 ? up(bodies.sun) : 0);
     // the first cloud half covers whichever is out, and all of it when there is nothing but cloud
-    const [x0, y0, x1, y1] = shutBox, size = narrow ? 92 : squat ? 88 : 150, all = drawn ? cloudsOf(sky.cloud) : [], set = [];
+    const all = drawn ? cloudPlaces(sky.cloud, shutBox, skyTop, roofline, narrow ? 92 : squat ? 88 : 150, first, r) : [];
     draw(clouds, all.map(() => `<i>${CLOUD}</i>`).join(""));
-    all.forEach(([u, v, big], i) => {
-      const over = !i && first, wide = size * big, x = clamp(over ? first[0] - r * 1.5 * (1 - sky.cloud) : x0 + wide / 2 + (x1 - x0 - wide) * u, x0 + wide / 2, x1 - wide / 2);
-      const y = Math.max(y0 + wide * .12, over ? first[1] + r * .5 : Math.min(y0 + (y1 - y0) * v, roofline(x) - wide * .04));
-      const clear = set.every(([a, b, c]) => Math.abs(a - x) > (c + wide) * .42 || Math.abs(b - y) > (c + wide) * .26);   // never one across another
-      if (clear) set.push([x, y, wide]);
-      place(clouds.children[i], x, y, wide, clear ? 1 : 0);
-    });
+    all.forEach(({x, y, wide, clear}, i) => place(clouds.children[i], x, y, wide, clear ? 1 : 0));
   }
   /* rooms with the heating on now: by their own thermostat or heater, or all of them when one thermostat does the lot */
   function followHeat() {
@@ -858,7 +852,7 @@ export function createHouse(app) {
   }
 
   /* ---------- Where everything sits ---------- */
-  let W = 0, V = 0, orb = {x:0, y:0, r:0}, orbNow = null, narrow = false, squat = false, spin = .62, turning = false, shutBox = [0, 0, 0, 0];
+  let W = 0, V = 0, orb = {x:0, y:0, r:0}, orbNow = null, narrow = false, squat = false, spin = .62, turning = false, shutBox = [0, 0, 0, 0], skyTop = 0, skyKept = false;   // skyTop: as high as a cloud goes; skyKept: the shut house leaves room over it for them
   /* the biggest and best-centred way to get these points inside a box on the screen */
   function fit(points, a, b, [x0, y0, x1, y1], max = 1e9) {
     const D = V / 2 / Math.tan(Math.PI / 18), ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
@@ -917,6 +911,8 @@ export function createHouse(app) {
       if (narrow) { const r = Math.min(V * .066, 62); orb = {x:W / 2, y:152 + r, r}; }
       else { const r = Math.min((low - top) * .4, W * .135); orb = {x:Math.max(W * .2, r * 1.15 + 18), y:(top + low) / 2, r}; }
       shutBox = narrow ? [14, orb.y + orb.r + 18, W - 14, low] : [orb.x + orb.r * 1.13 + 24, top, W - 26, low];
+      skyKept = Boolean(bodies); skyTop = narrow ? shutBox[1] : top - (squat ? 24 : 40);
+      if (skyKept) shutBox[1] = skyTop + (narrow ? 44 : squat ? 42 : 74);   // room for a cloud above the ridge
       const g = fit(outline, tilt, spin, shutBox);
       for (const F of FL) { const up = F.f * STOREY * g.s; Object.assign(F.g, {x:g.x, y:g.y + up * Math.cos(tilt), z:up * Math.sin(tilt), s:g.s, a:tilt, b:spin, d:1}); }
       uni.uM.value = g.s;
@@ -976,6 +972,8 @@ export function createHouse(app) {
     place("tale", `left:${narrow ? edge : 178}px;right:${edge}px;height:${words - 14}px;bottom:14px`);
     orb = narrow ? {x:edge + 26, y:V - words + 26, r:26} : {x:94, y:V - words / 2 - (squat ? 0 : 16), r:squat ? 40 : 60};
     const box = shutBox = narrow ? [edge, top + (filmed ? high + 14 : 0), W - edge, low] : [filmed ? edge + wide + gap : edge, top, W - edge, low];
+    skyTop = box[1];
+    if (shut && bodies) box[1] += narrow ? 44 : squat ? 38 : 66;
     if (shut) {
       const tilt = narrow ? .5 : .44, g = fit(outline, tilt, spin, box);
       for (const F of FL) { const up = F.f * STOREY * g.s; Object.assign(F.g, {x:g.x, y:g.y + up * Math.cos(tilt), z:up * Math.sin(tilt), s:g.s, a:tilt, b:spin, d:1}); }
