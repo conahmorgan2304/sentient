@@ -3,6 +3,7 @@
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate jest zajęty albo nie podał ostatnio swojego stanu. Spróbuj ponownie za chwilę.",
  "Next pose frame": "Następna klatka z pozą",
  "Pose confidence {a}%": "Pewność pozy {a}%",
+ "In Camera security you can allow the pose overlay on cameras you choose, even if they have hidden zones.": "W ustawieniach bezpieczeństwa kamer możesz zezwolić na nakładkę pozy dla wybranych kamer, nawet jeśli mają ukryte strefy.",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "Z lokalnym dostawcą możesz wyświetlić pozę osoby na wybranym nagraniu w zakładce Bezpieczeństwo.",
  "Show pose overlay": "Pokaż pozę",
  "Set up a local pose provider in Settings.": "Skonfiguruj lokalnego dostawcę rozpoznawania pozy w ustawieniach.",

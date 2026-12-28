@@ -3,6 +3,7 @@
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate ist ausgelastet oder hat seinen Zustand zuletzt nicht gemeldet. Bitte gleich noch einmal versuchen.",
  "Next pose frame": "Nächstes Bild mit Körperpose",
  "Pose confidence {a}%": "Konfidenz der Körperpose {a} %",
+ "In Camera security you can allow the pose overlay on cameras you choose, even if they have hidden zones.": "Unter Kamerasicherheit kannst du die Körperpose für ausgewählte Kameras erlauben, auch wenn sie ausgeblendete Zonen haben.",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "Mit einem lokalen Anbieter kannst du in Sicherheit die Körperpose in einer ausgewählten Personenaufzeichnung einblenden.",
  "Show pose overlay": "Körperpose einblenden",
  "Set up a local pose provider in Settings.": "Richte in den Einstellungen einen lokalen Anbieter für Körperposen ein.",

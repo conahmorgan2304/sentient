@@ -3,6 +3,7 @@
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate est occupé ou n’a pas donné de nouvelles récemment. Réessayez dans un instant.",
  "Next pose frame": "Image suivante avec posture",
  "Pose confidence {a}%": "Confiance de la posture {a} %",
+ "In Camera security you can allow the pose overlay on cameras you choose, even if they have hidden zones.": "Dans la sécurité des caméras, vous pouvez autoriser l’affichage de la posture sur les caméras de votre choix, même si elles ont des zones masquées.",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "Avec un fournisseur local, vous pouvez afficher la posture d’une personne dans un enregistrement choisi sous Sécurité.",
  "Show pose overlay": "Afficher la posture",
  "Set up a local pose provider in Settings.": "Configurez un fournisseur local de posture dans les paramètres.",

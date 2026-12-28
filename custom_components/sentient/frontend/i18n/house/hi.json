@@ -3,6 +3,7 @@
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate व्यस्त है या उसने हाल में अपनी स्थिति नहीं बताई है। थोड़ी देर में फिर कोशिश करें।",
  "Next pose frame": "मुद्रा वाला अगला फ़्रेम",
  "Pose confidence {a}%": "मुद्रा का विश्वास स्तर {a}%",
+ "In Camera security you can allow the pose overlay on cameras you choose, even if they have hidden zones.": "कैमरा सुरक्षा में आप अपने चुने कैमरों पर मुद्रा ओवरले की अनुमति दे सकते हैं, भले ही उनमें छिपे क्षेत्र हों।",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "स्थानीय प्रदाता के साथ सुरक्षा अनुभाग में चुनी हुई व्यक्ति रिकॉर्डिंग पर मुद्रा दिखाई जा सकती है।",
  "Show pose overlay": "शारीरिक मुद्रा दिखाएँ",
  "Set up a local pose provider in Settings.": "सेटिंग में स्थानीय मुद्रा प्रदाता जोड़ें।",

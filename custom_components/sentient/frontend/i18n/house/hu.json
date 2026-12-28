@@ -3,6 +3,7 @@
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "A Frigate elfoglalt, vagy nemrég nem jelentette az állapotát. Próbálja újra hamarosan.",
  "Next pose frame": "Következő képkocka testtartással",
  "Pose confidence {a}%": "A testtartás megbízhatósága {a}%",
+ "In Camera security you can allow the pose overlay on cameras you choose, even if they have hidden zones.": "A kamerabiztonság beállításaiban engedélyezheted a testtartás megjelenítését a kiválasztott kameráknál, akkor is, ha rejtett zónáik vannak.",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "Helyi szolgáltatóval a Biztonság nézetben megjelenítheted egy személy testtartását a kiválasztott felvételen.",
  "Show pose overlay": "Testtartás megjelenítése",
  "Set up a local pose provider in Settings.": "Állíts be helyi testtartás-szolgáltatót a beállításokban.",

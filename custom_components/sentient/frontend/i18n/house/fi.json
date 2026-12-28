@@ -3,6 +3,7 @@
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate on kiireinen tai ei ole hiljattain ilmoittanut tilaansa. Yritä pian uudelleen.",
  "Next pose frame": "Seuraava asentokuva",
  "Pose confidence {a}%": "Asennon varmuus {a} %",
+ "In Camera security you can allow the pose overlay on cameras you choose, even if they have hidden zones.": "Kameroiden turvallisuusasetuksissa voit sallia asentonäkymän valitsemillesi kameroille, vaikka niissä olisi piilotettuja alueita.",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "Paikallinen palveluntarjoaja voi näyttää henkilön asennon valitussa tallenteessa Turvallisuus-näkymässä.",
  "Show pose overlay": "Näytä asento",
  "Set up a local pose provider in Settings.": "Määritä paikallinen asennontunnistuspalvelu asetuksissa.",

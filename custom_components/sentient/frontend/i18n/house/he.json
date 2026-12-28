@@ -3,6 +3,7 @@
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate עמוס או לא דיווח לאחרונה על מצבו. נסו שוב בעוד רגע.",
  "Next pose frame": "תמונה הבאה עם תנוחת גוף",
  "Pose confidence {a}%": "ודאות תנוחת הגוף {a}%",
+ "In Camera security you can allow the pose overlay on cameras you choose, even if they have hidden zones.": "באבטחת המצלמות אפשר להתיר את שכבת התנוחה במצלמות שתבחרו, גם אם יש בהן אזורים מוסתרים.",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "עם ספק מקומי אפשר להציג תנוחת גוף על הקלטה נבחרת של אדם במסך האבטחה.",
  "Show pose overlay": "הצגת תנוחת גוף",
  "Set up a local pose provider in Settings.": "יש להגדיר ספק מקומי בהגדרות.",

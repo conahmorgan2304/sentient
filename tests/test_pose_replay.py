@@ -213,8 +213,24 @@ async def test_disabled_private_and_non_admin_never_dispatch(hass, hass_ws_clien
         hass.data[FRIGATE_ZONES] = {frigate.entry_id: {"Quiet": {"sample"}}}
         await ws.send_json(subscription(camera, ts, 11))
         assert not (await ws.receive_json())["success"]
+        rt.options["security_event_hidden_zones"] = ["elsewhere/Quiet"]  # another camera's zone, by the same name
+        owner = next(u for u in await hass.auth.async_get_users() if u.is_admin and not u.system_generated)
+        assert not pose_replay.binding(hass, rt, owner, camera)
+        rt.options["pose_hidden_zone_cameras"] = ["camera.elsewhere"]
+        assert not pose_replay.binding(hass, rt, owner, camera)
+        # Chosen by name in Settings, this camera's whole picture may be shown. Every other check still applies.
+        rt.options["pose_hidden_zone_cameras"] = [camera]
+        assert pose_replay.binding(hass, rt, owner, camera)
+        rt.options["security_event_hidden_zones"] = [f"{rng}/Quiet"]
+        assert pose_replay.binding(hass, rt, owner, camera)
+        in_quiet = {"camera": rng, "zones": ["Quiet"]}
+        assert not rt.security_events.in_scope(in_quiet)  # an event only in the hidden zone stays hidden
+        set_guest_mode(hass, entry, True)
+        assert not pose_replay.binding(hass, rt, owner, camera)
+        set_guest_mode(hass, entry, False)
         rt.options.pop("security_event_hidden_zones")
         async_expose_entity(hass, "conversation", camera, False)
+        assert not pose_replay.binding(hass, rt, owner, camera)
         await ws.send_json(subscription(camera, ts, 12))
         assert not (await ws.receive_json())["success"]
         worker.assert_not_awaited()
@@ -558,6 +574,51 @@ def test_supervisor_app_package_has_no_exposed_ports_and_uses_the_same_contract(
     paths[0].unlink()
     paths[0].symlink_to(paths[1])
     assert not supervisor_app.models_ready(paths)
+
+
+def test_mediapipe_files_are_fetched_only_when_missing_and_kept_only_when_they_match(tmp_path, monkeypatch, capsys):
+    import io
+
+    from pose_worker import model_files, supervisor_app
+
+    own, saved = tmp_path / "models", tmp_path / "data"
+    own.mkdir()
+    saved.mkdir()
+    names = list(supervisor_app.ENGINES["mediapipe"][1].values())
+    assert set(names) == set(model_files.SOURCES)  # and never the YOLO26 file
+    for address, size, digest in model_files.SOURCES.values():
+        assert address.startswith("https://storage.googleapis.com/mediapipe-models/") and "/latest/" not in address
+        assert 0 < size <= supervisor_app.MAX_MODEL_BYTES and len(digest) == 64
+    bodies = {f"https://example.invalid/{name}": name.encode() * 9 for name in names}
+    monkeypatch.setattr(model_files, "SOURCES", {
+        name: (address, len(body), hashlib.sha256(body).hexdigest())
+        for name, (address, body) in zip(names, bodies.items(), strict=True)})
+    asked = []
+
+    class Reply(io.BytesIO):
+        def geturl(self):
+            return asked[-1]
+
+    def urlopen(request, timeout):
+        asked.append(request.full_url)
+        return Reply(bodies[request.full_url])
+
+    monkeypatch.setattr(model_files, "urlopen", urlopen)
+    (own / names[0]).write_bytes(b"my own copy")
+    supervisor_app.download("yolo26", own, saved)
+    assert not asked
+    good = bodies[f"https://example.invalid/{names[1]}"]
+    bodies[f"https://example.invalid/{names[1]}"] = good[:-1] + b"?"
+    supervisor_app.download("mediapipe", own, saved)
+    assert not list(saved.iterdir()) and "isn't the expected one" in capsys.readouterr().out
+    bodies[f"https://example.invalid/{names[1]}"] = good
+    supervisor_app.download("mediapipe", own, saved)
+    supervisor_app.download("mediapipe", own, saved)
+    assert asked == [f"https://example.invalid/{names[1]}"] * 2 and [f.name for f in saved.iterdir()] == [names[1]]
+    assert supervisor_app.locate(names[0], own, saved) == own / names[0]
+    assert supervisor_app.locate(names[1], own, saved) == saved / names[1]
+    (own / names[1]).write_bytes(b"my own copy")
+    assert supervisor_app.locate(names[1], own, saved) == own / names[1]
 
 
 async def test_app_rejects_untrusted_calls_and_does_not_fetch_clips_without_models(socket_enabled, monkeypatch):

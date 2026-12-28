@@ -3,6 +3,7 @@
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate กำลังทำงานหนักหรือไม่ได้รายงานสถานะเมื่อเร็ว ๆ นี้ โปรดลองอีกครั้งในอีกสักครู่",
  "Next pose frame": "เฟรมถัดไปที่มีท่าทาง",
  "Pose confidence {a}%": "ความมั่นใจของท่าทาง {a}%",
+ "In Camera security you can allow the pose overlay on cameras you choose, even if they have hidden zones.": "ในส่วนความปลอดภัยของกล้อง คุณอนุญาตให้ใช้ภาพซ้อนท่าทางกับกล้องที่เลือกได้ แม้กล้องนั้นจะมีโซนที่ซ่อนไว้",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "เมื่อมีผู้ให้บริการภายในเครื่อง คุณสามารถแสดงท่าทางบนคลิปบุคคลที่เลือกในหน้าความปลอดภัย",
  "Show pose overlay": "แสดงท่าทาง",
  "Set up a local pose provider in Settings.": "ตั้งค่าผู้ให้บริการท่าทางภายในเครื่องในการตั้งค่า",
