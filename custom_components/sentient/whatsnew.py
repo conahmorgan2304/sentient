@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.7.2": [
+        "Wall tablets show answers again by themselves after Home Assistant restarts, and asking who was at the gate, or at any other camera, shows what it recorded.",
+    ],
     "2.7.1": [
         "Voice identification uses the current match and never guesses from a previous speaker.",
     ],

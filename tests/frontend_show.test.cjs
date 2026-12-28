@@ -11,7 +11,9 @@ const PICTURE = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUl
 const fixture = `<!doctype html><meta charset="utf-8"><body><script>
 window.asked = []; window.moves = []; window.push = null;
 window.addEventListener("sentient-show-step", (e) => moves.push(e.detail.done ? {done:true, finished:e.detail.finished} : {index:e.detail.index, camera:e.detail.step.camera}));
-const conn = {sendMessagePromise:async (m) => { asked.push(m); }, subscribeMessage:async (fn, m) => { asked.push(m); push = fn; return () => {}; }};
+const conn = {sendMessagePromise:async (m) => { asked.push(m); }, heard:{}, refuse:0,
+  addEventListener:(kind, fn) => { conn.heard[kind] = fn; },
+  subscribeMessage:async (fn, m, how) => { asked.push(m); window.how = how; if (conn.refuse-- > 0) throw {code:"unknown_command"}; push = fn; return () => {}; }};
 window.hassConnection = Promise.resolve({conn});
 document.body.append(Object.assign(document.createElement("home-assistant"), {hass:{language:"en", states:{"assist_satellite.hall":{state:"idle"}}}}));
 KIOSK
@@ -62,6 +64,29 @@ test("a page on an ordinary browser isn't a wall screen", async () => {
   await load();
   const first = await page.evaluate(() => asked[0]);
   assert.equal(first.wall, false); assert.deepEqual(first.names, []);
+});
+
+test("asks again after a restart until Sentient is back, and only once it's there", async () => {
+  await page.clock.install();
+  await load();
+  const asks = () => page.evaluate(() => asked.filter((m) => m.type === "sentient/show/subscribe").length);
+  assert.equal(await page.evaluate(() => how?.resubscribe), false, "the connection's own second try gives up when it's refused");
+  await page.evaluate(async () => { const {conn} = await hassConnection; push = null; conn.refuse = 3; conn.heard.ready(); });
+  assert.equal(await asks(), 2);
+  assert.equal(await page.evaluate(() => push), null);
+  for (let i = 0; i < 6; i++) await page.clock.runFor(10000);
+  assert.equal(await asks(), 5, "refused three times, then taken, then left alone");
+  await page.evaluate((show) => push({show}), visits);
+  await page.clock.runFor(1000);
+  assert.equal((await showing()).title, "At the door today");
+});
+
+test("a second reconnection replaces the asking of the first", async () => {
+  await page.clock.install();
+  await load();
+  await page.evaluate(async () => { const {conn} = await hassConnection; asked.length = 0; conn.refuse = 2; conn.heard.ready(); await null; conn.heard.ready(); });
+  for (let i = 0; i < 6; i++) await page.clock.runFor(10000);
+  assert.equal(await page.evaluate(() => asked.length), 3);
 });
 
 test("goes through the visits by itself, tells the page each move, and falls back from a clip to a picture", async () => {

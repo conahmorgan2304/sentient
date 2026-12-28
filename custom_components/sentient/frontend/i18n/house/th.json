@@ -1,4 +1,5 @@
 {
+ "Wall tablets show answers again by themselves after Home Assistant restarts, and asking who was at the gate, or at any other camera, shows what it recorded.": "แท็บเล็ตติดผนังกลับมาแสดงคำตอบเองหลังจาก Home Assistant รีสตาร์ต และเมื่อถามว่าใครอยู่ที่ประตูรั้วหรือที่กล้องตัวอื่น จะแสดงสิ่งที่กล้องบันทึกไว้",
  "Voice identification uses the current match and never guesses from a previous speaker.": "การระบุตัวผู้พูดใช้ผลการจับคู่ปัจจุบันและไม่คาดเดาจากผู้พูดคนก่อน",
  "The house heating is already enabled.": "เปิดใช้ระบบทำความร้อนของบ้านอยู่แล้ว",
  "Sentient now says when the house heating is already enabled.": "ตอนนี้ Sentient จะบอกเมื่อระบบทำความร้อนของบ้านเปิดใช้อยู่แล้ว",

@@ -1,4 +1,5 @@
 {
+ "Wall tablets show answers again by themselves after Home Assistant restarts, and asking who was at the gate, or at any other camera, shows what it recorded.": "Os tablets de parede voltam a mostrar as respostas sozinhos depois que o Home Assistant reinicia, e perguntar quem estava no portão ou em outra câmera mostra o que ela gravou.",
  "Voice identification uses the current match and never guesses from a previous speaker.": "A identificação por voz usa a correspondência atual e nunca adivinha com base em quem falou antes.",
  "The house heating is already enabled.": "O aquecimento da casa já está ativado.",
  "Sentient now says when the house heating is already enabled.": "Agora o Sentient avisa se o aquecimento da casa já está ativado.",

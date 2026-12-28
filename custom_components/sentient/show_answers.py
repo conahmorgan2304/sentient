@@ -3,7 +3,8 @@
 Every open Home Assistant page tells Sentient which device it's on (sentient-show.js). When an answer has something to
 see, the screen nearest to whoever asked gets it, and goes through it as the words are said:
 
-* **Visits** ("who came to the door today?"): each visit's clip, in the order they're told.
+* **Visits** ("who came to the door today?"): each visit's clip, in the order they're told. A camera with no written
+  notes still shows when it saw somebody, from its own record.
 * **Why it was cold or warm**: the room's temperature, with the open windows and the heating under it. Worked out from
   Home Assistant's own history, and said here too, so that the words and the picture can't disagree.
 * **How long, how warm, more than yesterday**: a chart beside the answers from household_facts.py.
@@ -35,6 +36,7 @@ from . import household_facts as facts, room_heating_history as heating
 from .const import CONF_OUTDOOR_AREAS, DOMAIN
 from .door_history import history_origin
 from .numeric import finite_float
+from .offline_cases import entry_ids
 from .presence import area_of
 from .request_evidence import privacy_stamp
 from .temperature import CELSIUS, display_unit, from_celsius, to_celsius
@@ -112,11 +114,14 @@ def _where(hass: HomeAssistant, screen: Screen) -> tuple[set[str], str | None]:
     """(the Home Assistant devices this screen is, its area). Names are only trusted when they fit one device."""
     devices, entities = dr.async_get(hass), er.async_get(hass)
     known, named = [], []
-    for device in devices.devices.values():
+    for item in list(devices.devices):  # newer Home Assistant iterates the devices themselves, older ones their ids
+        device = devices.async_get(item) if isinstance(item, str) else item
+        if device is None:
+            continue
         if screen.ids & {str(part).casefold() for pair in (*device.identifiers, *device.connections) for part in pair[1:]}:
             known.append(device)
         elif screen.names & {_plain(n) for n in (device.name, device.name_by_user) if n}:
-            entries = (hass.config_entries.async_get_entry(e) for e in device.config_entries)
+            entries = (hass.config_entries.async_get_entry(e) for e in entry_ids(device))
             if any(entry is not None and entry.domain in _KIOSKS for entry in entries) or any(
                     e.domain == "assist_satellite" for e in er.async_entries_for_device(entities, device.id)):
                 named.append(device)
@@ -132,6 +137,7 @@ def _where(hass: HomeAssistant, screen: Screen) -> tuple[set[str], str | None]:
 # --- what was asked -------------------------------------------------------------------------------------------------
 
 _SHOW = re.compile(r"^(?:(?:can|could|will|would) you |please )*show (?:me|us) |^(?:please )?(?:put|bring) up ")
+_HOW_IT_GOT = re.compile(r"^how (cold|cool|warm|hot) ((?:the |my |our )?[\w' ]{1,40}?) (?:got|went|was)(?= |$)")
 _ON_SCREEN = re.compile(r" (?:up )?on (?:the|this|my) (?:[\w']+ )?(?:tablet|screen)$")
 _PLACE = r"(?: (?:to|at|by|in|on|outside|near) (?:the |my |our )?(?P<place>[\w' ]{1,30}?))?"
 _WHO = re.compile(r"(?:who|everyone who|everybody who|anyone who|the people who|the person who) "
@@ -161,7 +167,8 @@ def without_show(text: str) -> tuple[str, bool]:
     """(the question, whether they asked to be shown it): "show me who came today" is "who came today"."""
     asked = clean(text)
     plain = _ON_SCREEN.sub("", _SHOW.sub("", asked, count=1))
-    return (plain, True) if plain != asked and _SHOW.match(asked) else (asked, False)
+    # "show me how cold the bedroom got last night" is "how cold did the bedroom get last night"
+    return (_HOW_IT_GOT.sub(r"how \1 did \2 get", plain), True) if plain != asked and _SHOW.match(asked) else (asked, False)
 
 
 def requested(text: str, shown: bool = False) -> Ask | None:
@@ -457,6 +464,8 @@ class ShowAnswers:
         found = self.visits(camera, win.start, win.end) if ask.kind == "visits" and camera == self._rt().visitors.camera else [
             {"at": i["at"], "words": i["summary"].rstrip("."), "event": i["event"]} for i in self._seen(camera)
             if win.start <= i["at"] <= win.end and (i["kind"] in PEOPLE if ask.kind == "visits" else i["kind"] != "nothing" and i.get("worth"))]
+        if not found:
+            return await self._sightings(ask, win, now, origin, camera)
         if not any(v["event"] for v in found):
             return None
         total, shown = len(found), found[-1:] if ask.last else found[-MOST_VISITS:]
@@ -469,9 +478,40 @@ class ShowAnswers:
             if total > len(shown):
                 lead += f" Here are the last {facts._TIMES[len(shown)]}."
             steps[0]["text"] = f"{lead} {steps[0]['text']}"
+        return Show(f"{self._title(camera)}, {win.said}", steps, {camera})
+
+    def _title(self, camera: str) -> str:
         state = self.hass.states.get(camera)
-        title = "At the door" if camera == self._rt().visitors.camera else state.name if state else "Camera"
-        return Show(f"{title}, {win.said}", steps, {camera})
+        return "At the door" if camera == self._rt().visitors.camera else state.name if state else "Camera"
+
+    async def _sightings(self, ask: Ask, win: facts.Window, now: datetime, origin: Origin, camera: str) -> Show | None:
+        """People on a camera nobody writes notes about, from the camera's own record: when, and the clip, but no more."""
+        from .security_events import MOST_VISITS_READ, NOT_PERSON
+        from .security_voice import _camera_readable, _history_camera_source
+
+        events = getattr(self._rt(), "security_events", None)
+        if events is None or not events.tracking or not _history_camera_source(self.hass, events, camera, ask.place):
+            return None
+        read, _ = await events.async_activity(camera, win.start.timestamp(), "person", before=win.end.timestamp())
+        if not await _camera_readable(self.hass, origin.context, camera):
+            return None
+        found = [v for v in reversed(read or []) if (v.get("feedback") or {}).get("value") not in NOT_PERSON]
+        if not found:
+            return None
+        shown, steps = found[-1:] if ask.last else found[-MOST_VISITS:], []
+        for visit in shown:
+            when = _when(dt_util.utc_from_timestamp(visit["start"]), now, win)
+            seen_as = str(visit.get("analysis") or "").strip().rstrip(".")
+            text = f"The last person the camera saw was {when}" if ask.last else _first(when)
+            steps.append({"at": _iso(dt_util.utc_from_timestamp(visit["start"])), "text": f"{text}{', ' + _lower(seen_as) if seen_as else ''}.",
+                          "event": visit.get("snapshot_event_id") or visit["id"], "camera": camera})
+        if not ask.last:
+            total = len(found)
+            lead = f"The camera saw a person {'at least ' if len(read) >= MOST_VISITS_READ else ''}{facts.times(total)} {win.said}."
+            if total > len(shown):
+                lead += f" Here are the last {facts._TIMES[len(shown)]}."
+            steps[0]["text"] = f"{lead} {steps[0]['text']}"
+        return Show(f"{self._title(camera)}, {win.said}", steps, {camera})
 
     # ----- temperatures ------------------------------------------------------------------------------------------------
     async def _readings(self, entity: str, win: facts.Window, unit: str) -> list[tuple[datetime, float]]:

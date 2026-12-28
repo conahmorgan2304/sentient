@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.7.2
+
+Fixed in "answers on the nearest screen", found on a real wall tablet:
+
+- A tablet stopped showing answers after every Home Assistant restart until its page was reloaded. The page was back before Sentient was, got refused once and never asked again. It now keeps asking until Sentient answers.
+- "Who was at the gate yesterday?" showed nothing for a camera without written clip notes. It now says when the camera saw a person and shows those recordings, from the camera's own record. Left-out cameras and hidden zones stay out, and people marked as a mistake or a cat aren't counted.
+- "Show me how cold the bedroom got last night" now draws the chart instead of going to the AI.
+- Two uses of Home Assistant's device list that stop working in 2027 are replaced.
+
 ## 2.7.1
 
 - Voice identity questions are answered from the current recognition result, including natural phrases about the sound of a voice. An unknown, ambiguous or carried-over result cannot name a previous speaker. Short follow-up hints are not used to identify or attribute personal facts.

@@ -1,4 +1,5 @@
 {
+ "Wall tablets show answers again by themselves after Home Assistant restarts, and asking who was at the gate, or at any other camera, shows what it recorded.": "A fali tabletek a Home Assistant újraindítása után maguktól újra megjelenítik a válaszokat, és ha megkérdezed, ki volt a kapunál vagy egy másik kameránál, látod, mit rögzített.",
  "Voice identification uses the current match and never guesses from a previous speaker.": "A hangazonosítás az aktuális egyezést használja, és soha nem találgat egy korábbi beszélő alapján.",
  "The house heating is already enabled.": "A ház fűtése már be van kapcsolva.",
  "Sentient now says when the house heating is already enabled.": "A Sentient most már jelzi, ha a ház fűtése be van kapcsolva.",

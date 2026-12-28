@@ -1,4 +1,5 @@
 {
+ "Wall tablets show answers again by themselves after Home Assistant restarts, and asking who was at the gate, or at any other camera, shows what it recorded.": "Home Assistantの再起動後も、壁のタブレットが自動で再び回答を表示します。門やほかのカメラに誰がいたかを尋ねると、記録された映像が表示されます。",
  "Voice identification uses the current match and never guesses from a previous speaker.": "話者識別は現在の照合結果を使い、以前の話者から推測することはありません。",
  "The house heating is already enabled.": "家の暖房はすでに有効です。",
  "Sentient now says when the house heating is already enabled.": "家の暖房がすでに有効な場合、Sentient がお知らせするようになりました。",

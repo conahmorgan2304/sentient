@@ -299,9 +299,20 @@
     if (!conn?.subscribeMessage) return;
     const screen = await who();
     const seen = (touch) => conn.sendMessagePromise({type:"sentient/show/seen", visible:!document.hidden, touch}).catch(() => {});
-    // subscribes again by itself after a restart; an older Sentient, or none, just refuses
-    await conn.subscribeMessage((message) => { if (message.show) open(message.show); else if (message.close) close(); },
-      {type:"sentient/show/subscribe", ...screen, visible:!document.hidden});
+    // After a restart the page is back before Sentient is, and the connection's own second try gives up once it's refused.
+    let linking = 0;
+    const link = async () => {
+      const mine = ++linking;
+      for (let tries = 0; mine === linking; tries++) {
+        try {
+          await conn.subscribeMessage((message) => { if (message.show) open(message.show); else if (message.close) close(); },
+            {type:"sentient/show/subscribe", ...screen, visible:!document.hidden}, {resubscribe:false});
+          return;
+        } catch { await pause((tries < 30 ? 10 : 60) * SECOND); }
+      }
+    };
+    conn.addEventListener?.("ready", link);
+    link();
     document.addEventListener("visibilitychange", () => seen(false));
     window.addEventListener("pointerdown", () => { if (Date.now() - touched > 20 * SECOND) { touched = Date.now(); seen(true); } }, {capture:true, passive:true});
   })().catch(() => {});
