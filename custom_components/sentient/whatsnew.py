@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.8.2": [
+        "On the 3D house, “Why?” gives the reason for a camera alert in plain words and is easier to read, and the buttons under More are no longer cut off at the top.",
+    ],
     "2.8.1": [
         "Sentient says totals for several devices again, a short yes to “Is that you?” counts again, and asking why a room was cold also mentions heating controlled from another room.",
     ],

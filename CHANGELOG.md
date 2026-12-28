@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.8.2
+
+Three small fixes to how the 3D house looks, seen on a real wall tablet:
+
+- "Why?" gives the reason for a camera alert in plain words. It said "said (Frigate reported person)"; it now says "The camera saw a person."
+- The "Why?" panel is no longer see-through, so the words behind it don't show through the reason.
+- The buttons under More are no longer cut off at the top: their glow and their counts show in full.
+
 ## 2.8.1
 
 Fixes three faults that came in with 2.4.3, 2.5.0 and Voice Recognition 0.5.1:

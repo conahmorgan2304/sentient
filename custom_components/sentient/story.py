@@ -40,6 +40,9 @@ DAY = timedelta(hours=24)
 LINE = 260
 _CLOCK = re.compile(r"\s*\((?:[01]\d|2[0-3]):[0-5]\d\)\.?$")
 _FIGURE = re.compile(r"\d+")
+# how a camera alert's reason is logged (security_reasoning.py): "said: the alarm is set (the alarm is armed away; ...)"
+_WEIGHED = re.compile(r"(?:said(?:: [^(]+)?|kept quiet: (?P<quiet>[^(]+?)) \((?P<notes>.+)\)", re.S)
+_REPORTED = re.compile(r"Frigate reported ([^;]+)")
 _OPENED = re.compile(r"^(.+?) opened at (?:[01]\d|2[0-3]):[0-5]\d")
 
 # what a spoken or held line is worth in the story, by the part of Sentient it came from; the rest is talk, not news
@@ -99,6 +102,20 @@ def _sentence(text: str) -> str:
         return ""
     text = text[0].upper() + text[1:]
     return text if text[-1] in ".!?…" else text + "."
+
+
+def _why_alerted(why: str) -> str:
+    """A camera alert's reason in plain words, in place of the log's "said (Frigate reported person)"."""
+    if (weighed := _WEIGHED.fullmatch(why)) is None:
+        return why
+
+    def seen(match: re.Match[str]) -> str:
+        *rest, last = [f"{'an' if name[0] in 'aeiou' else 'a'} {name.replace('_', ' ')}" for name in match[1].split(", ")]
+        return f"the camera saw {', '.join(rest)} and {last}" if rest else f"the camera saw {last}"
+
+    notes = _REPORTED.sub(seen, weighed["notes"])
+    quiet = _sentence(weighed["quiet"]) if weighed["quiet"] else ""
+    return " ".join(filter(None, [quiet, *(_sentence(note) for note in notes.split("; "))]))
 
 
 class Story:
@@ -180,7 +197,7 @@ class Story:
         if isinstance(camera, str) and camera:
             m.camera = camera if camera.startswith("camera.") else f"camera.{camera}"
             m.links.add(m.camera)
-        m.why = str(row.get("why") or "")
+        m.why = _why_alerted(str(row.get("why") or ""))
         if kind in ("said", "held"):
             source = str(row.get("source") or "")
             part, _, name = source.partition(":")

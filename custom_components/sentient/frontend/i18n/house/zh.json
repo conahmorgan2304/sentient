@@ -1,4 +1,5 @@
 {
+ "On the 3D house, “Why?” gives the reason for a camera alert in plain words and is easier to read, and the buttons under More are no longer cut off at the top.": "在 3D 房屋中，“为什么？”会用通俗的文字说明摄像头警报的原因，也更容易阅读，“更多”下的按钮顶部也不再被截断。",
  "Sentient says totals for several devices again, a short yes to “Is that you?” counts again, and asking why a room was cold also mentions heating controlled from another room.": "Sentient 会再次说出多个设备的总数，对“是你吗？”简短回答“是”也再次有效；询问房间为什么冷时，也会提到由其他房间控制的供暖。",
  "Wall tablets show answers again by themselves after Home Assistant restarts, and asking who was at the gate, or at any other camera, shows what it recorded.": "Home Assistant 重启后，壁挂平板会自动恢复显示回答；询问谁到过大门或其他摄像头前，就会显示摄像头录到的内容。",
  "Voice identification uses the current match and never guesses from a previous speaker.": "语音身份识别使用当前匹配结果，绝不会根据上一位说话者猜测。",
