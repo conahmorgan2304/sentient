@@ -110,3 +110,12 @@ def test_it_is_used_only_when_switched_on_with_a_camera_placed(change) -> None:
     assert sightlines(options) is not None
     assert sightlines(options) is sightlines(dict(options)), "worked out once"
     assert sightlines({**options, **change}) is None
+
+
+def test_what_a_door_is_to_somebody_a_camera_sees() -> None:
+    lines = Sightlines(layout())
+    assert [lines.doorway(f"binary_sensor.{name}", "camera.patio") for name in ("back", "gate", "front", "inner", "unknown")] == ["door", "gate", None, None, None]
+    assert lines.doorway("binary_sensor.front", "camera.front") == "door" and lines.doorway("binary_sensor.back", "camera.nowhere") is None
+    assert lines.nearest("binary_sensor.back", ["camera.gate", "camera.patio"]) == "camera.patio"
+    assert lines.nearest("binary_sensor.gate", ["camera.patio", "camera.gate"]) == "camera.gate"
+    assert lines.nearest("binary_sensor.unknown", ["camera.gate"]) is None

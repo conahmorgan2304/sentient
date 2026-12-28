@@ -10,27 +10,7 @@ const own = (text) => `<span data-no-i18n>${esc(text)}</span>`;   // the house's
 const line = (text) => `<span>${esc(text)}</span>`;
 
 /* ---------- Where somebody walked ---------- */
-/* From one point on the ground to another without going through the house: straight where it is clear, else round its corners. */
-export function wayRound(from, to, [a, b, c, d], gap = .7) {
-  const through = ([x0, z0], [x1, z1]) => {   // does this line cross the house?
-    let low = 0, high = 1;
-    for (const [p, q, least, most] of [[x0, x1 - x0, a, c], [z0, z1 - z0, b, d]]) {
-      if (Math.abs(q) < 1e-9) { if (p <= least || p >= most) return false; continue; }
-      const u = (least - p) / q, v = (most - p) / q;
-      low = Math.max(low, Math.min(u, v)); high = Math.min(high, Math.max(u, v));
-    }
-    return high - low > 1e-6;
-  };
-  if (!through(from, to)) return [from, to];
-  const corners = [[a - gap, b - gap], [c + gap, b - gap], [c + gap, d + gap], [a - gap, d + gap]], ways = [];
-  for (let i = 0; i < 4; i++) for (const step of [0, 1, 3]) {
-    const way = [from, corners[i], ...(step ? [corners[(i + step) % 4]] : []), to];
-    if (way.every((p, k) => !k || !through(way[k - 1], p))) ways.push(way);
-  }
-  const long = (way) => way.reduce((sum, p, k) => k ? sum + Math.hypot(p[0] - way[k - 1][0], p[1] - way[k - 1][1]) : 0, 0);
-  return ways.sort((p, q) => long(p) - long(q))[0] || [from, to];   // one of them stands against the wall: straight is the best there is
-}
-/* A point so far along it (0 to 1). */
+/* A point so far along the way (0 to 1). */
 export function partWay(way, u) {
   const legs = way.slice(1).map((p, i) => Math.hypot(p[0] - way[i][0], p[1] - way[i][1])), all = legs.reduce((sum, leg) => sum + leg, 0);
   let left = Math.max(0, Math.min(1, u)) * all;

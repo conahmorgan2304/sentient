@@ -2,7 +2,9 @@
    point, with soft shadows, through doorways and windows. After that a lamp changing is one number, so it costs a tablet nothing. */
 import { T } from "./vendor/three-r170.js";
 import { FLAT, hostOf, inFront, isGate, isLow, lookDown, sightOf, spotsOf, wallsOf } from "./sentient-dashboard-house-plan.js";
-import { flightsOf, groundOf, sideAt } from "./sentient-dashboard-house-ground.js";
+import { flightsOf, groundOf, outlineOf, railsOf, sideAt } from "./sentient-dashboard-house-ground.js";
+import { isGlass, letsThrough } from "./sentient-dashboard-house-blinds.js";
+import { OUTDOORS, sketch, work } from "./sentient-dashboard-house-machines.js";
 import { COLOURS, EIGHTH, STUFF, blocksOf, isFurniture, standing, swing, usual } from "./sentient-dashboard-house-furniture.js";
 export const H = 2.4,
   CUT = 1.05,
@@ -57,6 +59,8 @@ function sourcesOf(home, rooms) {
     .map((q) => ({ room: q.id, p: [0.5, 0.5], y: 2.1, table: false, pow: power(q, 1), ids: here.filter((l) => l.room === q.id).map((l) => l.id) }));
 }
 
+const RAIL = 0.8; // how high a handrail is over the steps
+
 /* What a trampoline and a pond are made of, under their glowing rings. */
 function yardPiece({ kind, r: [a, b, c, d] }) {
   const x = (a + c) / 2,
@@ -70,7 +74,7 @@ function yardPiece({ kind, r: [a, b, c, d] }) {
 
 /* What a floor or a wall can be covered with, in the shader's own codes, and the colour each one has until another is chosen. */
 export const FLOORS = { boards: 10, herringbone: 11, tiles: 12, checks: 13, hexagons: 14, carpet: 15, stripes: 16, marble: 17, plain: 18, photo: 30 },
-  GROUND = { grass: 3, paving: 12, blocks: 21, decking: 10, gravel: 15, soil: 18, photo: 30 },
+  GROUND = { grass: 3, paving: 12, blocks: 21, decking: 10, gravel: 15, asphalt: 15, soil: 18, photo: 30 },
   WALLS = { plain: 18, stripes: 20, bricks: 21, panels: 22, tiles: 23, dots: 24, photo: 30 };
 export const CELLS = 4; // photos share one picture, this many across and down
 /* {is, colour, photo, size} as the shader takes it: a code, and a colour or a photo's place and size. */
@@ -158,7 +162,7 @@ export function buildFloor(home, f, uni) {
   };
   const boxes = [
     ...rooms.flatMap((q) => usual(q).flatMap((piece) => blocksOf(piece).map((b) => Object.assign(b, { q })))),
-    ...items.filter(isFurniture).flatMap((piece) => blocksOf(piece).map((b) => Object.assign(b, { q: at(piece.r) }))),
+    ...items.filter(isFurniture).flatMap((piece) => blocksOf(piece).map((b) => Object.assign(b, { q: at(piece.r), bright: OUTDOORS.includes(piece.kind) }))),
   ];
   for (const s of stairs) {
     for (let i = 0; i < STEPS; i++) {
@@ -201,7 +205,7 @@ export function buildFloor(home, f, uni) {
       piece[4] += s.y || 0;
       boxes.push(Object.assign(piece, { q: at(s.r) }));
     }
-  for (const s of ground.flights)
+  for (const s of ground.flights.filter((q) => q.way))
     for (let i = 0; i < s.count; i++) {
       // each step a block as deep as what is left of the flight, so its side is one piece
       const [a, b, c, d] = s.r,
@@ -324,6 +328,35 @@ export function buildFloor(home, f, uni) {
     face([a, y0, b], [0, 0, 1], [0, 1, 0], l, h, step, [-1, 0, 0], s, k, q);
     face([c, y0, b], [0, 0, 1], [0, 1, 0], l, h, step, [1, 0, 0], s, k, q);
   };
+  /* a solid that stands on an outline: `points` go round it clockwise as seen from above, low and high give each corner's height */
+  const prism = (points, low, high, s, k, q) => {
+    const n = points.length,
+      top = points.map((p, i) => [p[0], high[i], p[1]]),
+      [a, b, c] = [top[0], top[1], top[2]],
+      u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
+      w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]],
+      up = [u[2] * w[1] - u[1] * w[2], u[0] * w[2] - u[2] * w[0], u[1] * w[0] - u[0] * w[1]],
+      l = Math.hypot(...up) * (up[1] < 0 ? -1 : 1) || 1,
+      lid = top.map((p) => v(p, up.map((e) => e / l), s, k, q));
+    for (let i = 1; i < n - 1; i++) up[1] > 0 ? I.push(lid[0], lid[i + 1], lid[i]) : I.push(lid[0], lid[i], lid[i + 1]);
+    const turn = Math.sign(points.reduce((sum, p, i) => sum + p[0] * points[(i + 1) % n][1] - points[(i + 1) % n][0] * p[1], 0));
+    points.forEach((p, i) => {
+      const j = (i + 1) % n,
+        e = points[j],
+        long = Math.hypot(e[0] - p[0], e[1] - p[1]) || 1,
+        m = [((e[1] - p[1]) / long) * turn, 0, (-(e[0] - p[0]) / long) * turn],
+        [t, r, o, z] = [[p[0], low[i], p[1]], [e[0], low[j], e[1]], [e[0], high[j], e[1]], [p[0], high[i], p[1]]].map((x) => v(x, m, s, k, q));
+      turn > 0 ? I.push(t, o, r, t, z, o) : I.push(t, r, o, t, o, z);
+    });
+  };
+  /* a block whose top slopes down to its front */
+  const sloping = (b) => {
+    const [x0, y0, z0, x1, y1, z1, s = 1, stuff = 0] = b,
+      [fx, fz] = b.face,
+      corners = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]],
+      down = corners.map(([x, z]) => -b.drop * (fx ? (fx > 0 ? x - x0 : x1 - x) / (x1 - x0) : (fz > 0 ? z - z0 : z1 - z) / (z1 - z0)));
+    prism(b.about ? corners.map((p) => swing(p, b.about)) : corners, down.map((y) => y0 + (b.flat ? 0 : y)), down.map((y) => y1 + y), s, -stuff, b.q);
+  };
   /* a shed's pitched roof, and the boards that close its two ends */
   const roof = ([a, b, c, d], q, y = 0) => {
     const x = (a + c) / 2,
@@ -356,7 +389,13 @@ export function buildFloor(home, f, uni) {
     face([a, q.out ? -0.007 : 0, b], [1, 0, 0], [0, 0, 1], c - a, d - b, q.out ? 0.16 : 0.1, [0, 1, 0], 1, look ? look.code : q.out ? 3 : wood[q.kind] ? 1 : 2, q);
     tint = [0, 0, 0, 0];
   }
-  for (const b of boxes) b.round ? round(b, b.q) : block(b, b.bit ? 9 : 0.16, -(b[7] || 0), b.q, 1, b.about);
+  for (const b of boxes) b.round ? round(b, b.q) : b.drop ? sloping(b) : block(b, b.bit ? 9 : 0.16, -(b[7] || 0), b.q, 1, b.about);
+  for (const s of ground.flights.filter((q) => !q.way))
+    for (let i = 0; i < s.count; i++) {
+      const rise = Math.max(0.04, (s.high - s.up) / s.count),
+        points = outlineOf(s, i / s.count);
+      prism(points, points.map(() => s.up + rise * i), points.map(() => s.up + rise * (i + 1)), 1.25, -13, s.room);
+    }
   for (const s of items) if (s.kind === "shed") roof(s.r, at(s.r), s.y);
   /* the inside of the hollow the stairs come up in, and its underside */
   for (const q of hollows) {
@@ -420,6 +459,35 @@ export function buildFloor(home, f, uni) {
       if (full) for (const k of [a, b]) for (const o of [-t, t]) L(p(k, 0, o), p(k, y1, o), CY, 0.22, 1.6);
     }
   }
+  /* the front edge of every step that isn't straight, and the rails beside any of them */
+  part = OUT;
+  for (const s of ground.flights) {
+    const rise = (s.high - s.up) / s.count;
+    if (!s.way) for (let i = 0; i < s.count; i++) {
+      const [p, q] = [0, 1].map((side) => s.spot(i / s.count, side));
+      L([p[0], s.up + rise * (i + 1), p[1]], [q[0], s.up + rise * (i + 1), q[1]], CY, 0.4, 1.5);
+    }
+    for (const way of railsOf(s)) {
+      const high = way.map(([x, y, z]) => [x, y + RAIL, z]);
+      for (let i = 1; i < way.length; i++) (L(high[i - 1], high[i], CY, 1, 2.8), L(way[i - 1].map((v, k) => v + (k === 1 ? RAIL / 2 : 0)), way[i].map((v, k) => v + (k === 1 ? RAIL / 2 : 0)), CY, 0.35, 1.5));
+      const posts = Math.max(1, Math.ceil(s.count / 2));
+      for (let i = 0; i <= posts; i++) {
+        const u = (i / posts) * (way.length - 1),
+          k = Math.min(way.length - 2, Math.floor(u)),
+          p = way[k].map((v, j) => v + (way[k + 1][j] - v) * (u - k));
+        L(p, [p[0], p[1] + RAIL, p[2]], CY, i % posts ? 0.45 : 0.9, i % posts ? 1.6 : 2.4);
+      }
+    }
+  }
+  for (const s of items.filter(isFurniture)) {
+    const { w, d, at: spot } = standing(s),
+      p = ([x, y, z]) => {
+        const [X, Z] = spot(x, z);
+        return [X, y + (s.y || 0), Z];
+      };
+    part = at(s.r).out ? OUT : 0;
+    sketch(s, { w, d }, (a, b, al, wide) => L(p(a), p(b), CY, al, wide));
+  }
   for (const b of boxes) {
     if (b.bit) continue;
     const [x0, y0, z0, x1, y1, z1] = b,
@@ -433,8 +501,8 @@ export function buildFloor(home, f, uni) {
     part = b.q.out ? OUT : 0;
     c.forEach(([x, z], i) => {
       const [X, Z] = c[(i + 1) % 4];
-      L([x, y1, z], [X, y1, Z], CY, 0.3, 1.5);
-      if (y1 - y0 > 0.2) L([x, y0, z], [x, y1, z], CY, 0.13, 1.4);
+      L([x, y1, z], [X, y1, Z], CY, b.bright ? 0.7 : 0.3, 1.5);
+      if (y1 - y0 > 0.2) L([x, y0, z], [x, y1, z], CY, b.bright ? 0.4 : 0.13, 1.4);
     });
   }
   /* the plate it stands on: the whole plot, and the smaller one that takes its place while the gardens are left out */
@@ -756,7 +824,7 @@ export function buildFloor(home, f, uni) {
 
   /* the sun: which points it reaches through a window, past the furniture, or in a garden past the house itself. Worked out again
      when it has moved, a slice at a time like the lamps, and shown once every point is done. */
-  const panes = openings.filter((o) => !o.door && !o.inner && !o.low),
+  const panes = openings.filter((o) => isGlass(o) && !o.inner && !o.low),
     whole = home.rooms.filter((q) => !q.out).map((q) => [q.r, (q.f - f) * (H + 0.2), (q.f - f) * (H + 0.2) + H + (q.f === home.floors.length - 1 ? 0.9 : 0.2)]),
     covers = [...whole, ...items.filter((s) => s.kind === "shed").map((s) => [s.r, s.y || 0, (s.y || 0) + 1.1])],
     // is there a house (or a shed) between this point and the sun?
@@ -789,7 +857,9 @@ export function buildFloor(home, f, uni) {
         if (t < 0.01) continue;
         const m = (o.ns ? x : z) + way[2 - k] * t,
           h = y + way[1] * t;
-        if (m < o.a || m > o.b || h < SILL || h > 2) continue;
+        const foot = o.door ? 0.04 : SILL;
+        if (m < o.a || m > o.b || h < foot || h > 2) continue;
+        if (o.cast && !letsThrough(o.blind, o.cast.shut, o.cast.tilt, (m - o.a) / (o.b - o.a), (2 - h) / (2 - foot))) return 0;
         // nobody knows which inside doors stand open, so the sun goes no further than the room, or through a wide way without a door
         if (block1(x, y, z, x + way[0] * t * 0.97, h - way[1] * t * 0.03, z + way[2] * t * 0.97, solid, true)) continue;
         return shaded(x + way[0] * (t + 0.15), h, z + way[2] * (t + 0.15), way) ? 0 : 1;
@@ -982,7 +1052,8 @@ export function shellOf(home, f, uni, F) {
       wall(u, a, foot, H);
       if (y0 > foot) wall(a, b, foot, y0);
       wall(a, b, y1, H);
-      quad([p(a, y0, -0.05), p(b, y0, -0.05), p(b, y1, -0.05), p(a, y1, -0.05)], n, h.o.door ? 3 : 1, slot);
+      const glass = !h.o.door || h.o.style === "french" || h.o.style === "sliding";
+      quad([p(a, y0, -0.05), p(b, y0, -0.05), p(b, y1, -0.05), p(a, y1, -0.05)], n, glass ? 1 : 3, slot);
       if (!h.o.door) {
         const q = (a + b) / 2;
         L(p(q, y0, 0.01), p(q, y1, 0.01), 0.5, 1.6);
@@ -1066,6 +1137,27 @@ export function shellOf(home, f, uni, F) {
         0,
       );
     for (const x of [a, c]) (L([x, y, b], [x, h, m], 0.95, 2.6), L([x, y, d], [x, h, m], 0.95, 2.6));
+    /* solar panels on the roof, in as many columns and rows as fit on that side of it */
+    const panels = home.outside?.solar?.side,
+      cols = Math.floor((c - a - 0.7) / 1.05),
+      rows = Math.min(2, Math.floor((l - 0.35) / 1.2));
+    for (const [side, eave, way] of panels && cols > 0 && rows > 0 ? [["front", b, -1], ["back", d, 1]] : []) {
+      if (panels !== "both" && panels !== side) continue;
+      const tall = Math.min(1.6, (l - 0.35) / rows),
+        from = (l - tall * rows) / 2,
+        left = (a + c) / 2 - (cols * 1.05) / 2,
+        // a point on this slope: so far along the ridge and so far up from the eaves, lying just over the tiles
+        on = (x, up, lift = 0.05) => [x, y + ((h - y) * up) / l + n[0] * lift, eave + ((m - eave) * up) / l + n[1] * way * lift];
+      for (let i = 0; i < cols; i++)
+        for (let j = 0; j < rows; j++) {
+          const [p, q, s, t] = [left + i * 1.05 + 0.03, left + (i + 1) * 1.05 - 0.03, from + j * tall + 0.03, from + (j + 1) * tall - 0.03],
+            edge = [on(p, s), on(q, s), on(q, t), on(p, t)];
+          quad(edge, [0, n[0], n[1] * way], 5, 0);
+          edge.forEach((w, k) => L(w, edge[(k + 1) % 4], 0.6, 1.5));
+          for (const u of [1 / 3, 2 / 3]) L(on(p + (q - p) * u, s), on(p + (q - p) * u, t), 0.18, 1.1);
+          for (const u of [0.25, 0.5, 0.75]) L(on(p, s + (t - s) * u), on(q, s + (t - s) * u), 0.18, 1.1);
+        }
+    }
     L([a, h, m], [c, h, m], 1, 2.8);
     L([a, y, b], [c, y, b], 0.9, 2.4);
     L([a, y, d], [c, y, d], 0.9, 2.4);
@@ -1098,14 +1190,15 @@ export function shellOf(home, f, uni, F) {
         if(uWalls.w<3.5){ float r=floor(p.y/.24); vec2 q=vec2(p.x/(.34+.2*h1(vec2(r,1.)))+h1(vec2(r,5.)),p.y/.24),g=abs(fract(q)-.5); return c*(.68+.55*h1(floor(q)))*(1.-.5*max(smoothstep(.46,.49,g.x),smoothstep(.44,.48,g.y))); }
         return c*(.55+.45*smoothstep(0.,.18,fract(p.y/.16)))*(.9+.16*h1(vec2(floor(p.y/.16),2.))); }
       void main(){ if(vP.y>uCut) discard; float lit=.62+.38*abs(vN.x)+.25*max(0.,vN.z); vec3 c=vec3(.004,.030,.040)*lit*(1.-.35*smoothstep(0.,2.4,vP.y))*2.1;
-      if(vK>.5&&vK<1.5){ float y=(vP.y-.9)/1.15; c=vec3(.004,.05,.062)*(.6+.8*y)+vW*(.62+.5*(1.-y)); }
+      if(vK>.5&&vK<1.5){ float y=max(0.,(vP.y-.9)/1.15); c=vec3(.004,.05,.062)*(.6+.8*y)+vW*(.62+.5*(1.-y)); }
       else if(vK>1.5&&vK<2.5){ float r=abs(fract(vP.y/.17)-.5); c=vec3(.004,.034,.044)*(vN.z>0.?1.35:.8)*(.72+.5*smoothstep(.5,.4,r)); }
       else if(vK>2.5&&vK<3.5) c=vec3(.006,.058,.070);
+      else if(vK>4.5) c=vec3(.004,.020,.062)*(vN.z>0.?1.6:1.);
       else if(vK>3.5) c=vec3(.003,.024,.032);
       if(vK<.5&&uWalls.w>.5) c=made()*lit*.62*(1.-.25*smoothstep(0.,2.4,vP.y));
       else if(vK>1.5&&vK<2.5&&uRoof.w>.5) c=uRoof.rgb*(vN.z>0.?.7:.5)*(.72+.5*smoothstep(.5,.4,abs(fract(vP.y/.17)-.5)));
       else if(vK>2.5&&vK<3.5&&uDoors.w>.5) c=uDoors.rgb*.8;
-      if(vK<.5||vK>1.5) c+=vec3(.05,.075,.08)*uSun*max(0.,dot(vN,uWay))*(vK>1.5&&vK<2.5?.55+.45*smoothstep(.5,.4,abs(fract(vP.y/.17)-.5)):1.);
+      if(vK<.5||vK>1.5) c+=vec3(.05,.075,.08)*uSun*max(0.,dot(vN,uWay))*(vK>4.5?1.5:vK>1.5&&vK<2.5?.55+.45*smoothstep(.5,.4,abs(fract(vP.y/.17)-.5)):1.);
       float d=uCut-vP.y; c+=vec3(.35,1.,1.)*(smoothstep(.05,.0,d)+.35*exp(-d*9.)); c=pow(1.-exp(-c*1.5),vec3(.82)); gl_FragColor=vec4(c,1.); }`,
     }),
   );
@@ -1681,7 +1774,7 @@ export function perform(piece, { lines: L, screen }, k, clock) {
     L.seg(p(cx, 1.32, cz), p(cx, 1.42, cz), [1, 0.85, 0.4], 1.4 * k, 6);
     return [p(cx, 0.8, cz), [0.4 * k, 0.26 * k, 0.1 * k], 2.4];
   }
-  return null;
+  return work(piece, { L, p, loop, wisps, screen, w, d, seed }, { CY, ICE, HEED }, k, clock);
 }
 
 /* The colours of fairy lights, along the eaves and on a tree. */

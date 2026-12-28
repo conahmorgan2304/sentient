@@ -130,6 +130,77 @@ async def test_the_ai_words_it_once_and_only_from_the_record(home, monkeypatch) 
     assert not plain["worded"] and len(plain["moments"]) == 3
 
 
+async def test_a_route_ends_at_the_door_that_opened_after_it(home) -> None:
+    """Seen at the gate, by the shed and in the garden, and then the back door opens: that is where they went in."""
+    def stops(*rows):
+        return [(at(18, "14:00") + timedelta(seconds=seconds), camera) for seconds, camera in rows]
+
+    def walked(openings, *rows):
+        moment = stories.Moment(at(18, "14:00"), at(18, "14:00"), stops=stops(*rows))
+        home.rt.story._route(moment, {entity: [at(18, "14:00") + timedelta(seconds=one) for one in seconds] for entity, seconds in openings.items()})
+        return moment.walk
+
+    yard = (0, "camera.yard")
+    assert walked({}, yard, (4, "camera.yard")) == ["camera.yard"]
+    assert walked({GATE: [1], BACK: [14]}, yard, (4, "camera.yard")) == ["camera.yard", GATE, BACK], "in by the gate, then the back door"
+    assert walked({BACK: [-20], GATE: [2]}, yard, (4, "camera.yard")) == [BACK, "camera.yard", GATE], "out by the back door, then the gate"
+    assert walked({BACK: [200, -400]}, yard, (4, "camera.yard")) == ["camera.yard"], "a door much later or earlier is something else"
+    assert walked({FRONT: [6]}, yard, (4, "camera.yard")) == ["camera.yard"], "the front door doesn't open onto the back garden"
+    assert walked({BACK: [30, 10]}, yard) == ["camera.yard", BACK]
+
+
+async def test_the_route_reaches_the_3d_house_with_its_doors(home) -> None:
+    begun = at(18, "14:00")
+    for seconds, entity, state in ((2, GATE, "on"), (4, GATE, "off"), (14, BACK, "on"), (20, BACK, "off")):
+        home.freezer.move_to(begun + timedelta(seconds=seconds))
+        home.hass.states.async_set(entity, state, home.hass.states.get(entity).attributes)
+    home.freezer.move_to(begun + timedelta(minutes=3))
+    home.rt.timeline.add("noticed", "Possible route: Yard → Porch", "Detections close in time, not proof of one person", evidence="inferred",
+                         stops=[{"camera": "camera.yard", "time": begun.isoformat()}, {"camera": "camera.yard", "time": (begun + timedelta(seconds=5)).isoformat()}])
+    await async_wait_recording_done(home.hass)
+    moments = (await home.ask("story", period="today"))["result"]["moments"]
+    assert [row["walk"] for row in moments if row.get("walk")] == [["camera.yard", GATE, BACK]]
+    why = (await home.ask("why", entity="camera.yard", at=begun.isoformat()))["result"]
+    assert why["walk"] == ["camera.yard", GATE, BACK]
+
+
+async def test_the_story_never_says_the_house_opened_a_door(home, monkeypatch) -> None:
+    """Seen in a real house: "I spoke to the phones and opened the front door", for a door somebody had opened by hand."""
+    for entity, clock in ((FRONT, "13:10"), (BACK, "13:20")):
+        home.freezer.move_to(at(18, clock))
+        home.hass.states.async_set(entity, "on", home.hass.states.get(entity).attributes)
+    home.rt.timeline.add("said", "Someone is at the front door.", "Hall", source="announce:Doorbell", phoned="Announcement")
+    home.freezer.move_to(at(18, "13:21"))
+    await async_wait_recording_done(home.hass)
+    asked = []
+
+    async def answer(_hass, data, *_args, **_more):
+        asked.append(data["instructions"])
+        return {"data": {name: "A person stood at the door, so I spoke to the phones and opened the front door." for name in data["structure"]}}
+
+    monkeypatch.setattr(stories, "async_generate", answer)
+    told = (await home.ask("story", period="today", words=True))["result"]
+    assert told["worded"] and any(row.get("opened") for row in told["moments"])
+    assert not any("I spoke to the phones" in row["say"] for row in told["moments"]), "the recorded words are used instead"
+    assert "| opened:" not in asked[0] and "it isn't recorded who opened it, and it wasn't you" in asked[0]
+    gate = next(line for line in asked[0].splitlines() if "I kept quiet: back door had just opened" in line)
+    assert "opened around then" not in gate, "said once is enough"
+
+
+@pytest.mark.parametrize(("line", "claimed"), [
+    ("A person loitered near the front door, so I spoke to the phones and opened the front door.", True),
+    ("Someone walked onto the property, so I opened the back gate and told the phones.", True),
+    ("I unlocked the door for them.", True),
+    ("I told the phones while the back gate opened.", False),
+    ("I told the phones that someone had opened it.", False),
+    ("Somebody opened the gate, and I let everyone know.", False),
+    ("The front door opened. I kept quiet.", False),
+    ("I kept quiet because the back door had just opened.", False),
+])
+def test_which_lines_take_credit_for_a_door(line: str, claimed: bool) -> None:
+    assert bool(stories._CLAIMED.search(line)) is claimed
+
+
 async def test_other_periods_and_a_quiet_one(home) -> None:
     ids = [row["id"] for row in (await home.ask("story"))["result"]["periods"]]
     assert ids == ["out0", "today", "night", "yesterday"]
@@ -203,11 +274,11 @@ async def test_a_camera_alerts_reason_is_in_plain_words(home) -> None:
         return home.rt.story.moments(dt_util.utcnow() - timedelta(minutes=1), dt_util.utcnow(), lambda _entity: True)[-1].why
 
     home.freezer.move_to(at(18, "02:00"))
-    assert why(frigate_labels=["person"]) == "The camera saw a person."
-    assert why(frigate_labels=["person", "umbrella", "license_plate"]) == "The camera saw a license plate, a person and an umbrella."
+    assert why(frigate_labels=["person"]) == "The camera reported a person."
+    assert why(frigate_labels=["person", "umbrella", "license_plate"]) == "The camera reported a license plate, a person and an umbrella."
     assert why(alarm_state="armed_away", everyone_away=True) == "The alarm is armed away. Everyone is out."
     assert why(entries_opened=[("Back door (patio)", 50)], frigate_labels=["person"]) == (
-        "Probably someone from the house going out. Back door (patio) opened 1 minute before. The camera saw a person.")
+        "Probably someone from the house going out. Back door (patio) opened 1 minute before. The camera reported a person.")
     assert why() == "Nothing else in the house to go on."
 
 

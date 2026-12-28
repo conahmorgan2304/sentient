@@ -278,6 +278,27 @@ class Sightlines:
             return False
         return self.apart(a, b) <= RUN * (max(0.0, seconds) + SLACK)
 
+    def doorway(self, sensor: str, camera: str) -> str | None:
+        """What this contact is to somebody this camera sees: a "door" into the house or a "gate", when it opens straight onto the
+        ground in view. None when it doesn't, or when it isn't known."""
+        view = self.views.get(camera)
+        way = next((way for way in self.ways if way.sensor == sensor and view is not None  # the street is all round the house: it joins nothing
+                    and (sensor in view.sensors or view.spaces & set(way.joins) - {OUTSIDE})), None)
+        return None if way is None else "door" if "indoors" in way.joins else "gate"
+
+    def nearest(self, sensor: str, cameras: Iterable[str]) -> str | None:
+        """Of these cameras, the one whose view comes closest to this door."""
+        way = next((way for way in self.ways if way.sensor == sensor), None)
+        if way is None:
+            return None
+
+        def away(name: str) -> float:
+            view = self.views[name]
+            shape = [(view.x, view.z), *view.edge]
+            return 0.0 if _in_shape((way.x, way.z), shape) else min(_to_line((way.x, way.z), p, q) for p, q in zip(shape, [*shape[1:], shape[0]], strict=True))
+
+        return min((name for name in dict.fromkeys(cameras) if name in self.views), key=away, default=None)
+
     @staticmethod
     def apart(a: View, b: View) -> float:
         """Metres between the nearest parts of two views, at least."""
@@ -293,6 +314,14 @@ class Sightlines:
             return ""
         names = list(dict.fromkeys(name.strip() for name in [*view.yards, *view.ways, *view.things] if name.strip()))[:8]
         return " and ".join(filter(None, [", ".join(names[:-1]), names[-1]])) if names else ""
+
+
+def _to_line(point: tuple[float, float], p: tuple[float, float], q: tuple[float, float]) -> float:
+    """Metres from a point to the nearest part of the line from p to q."""
+    dx, dz = q[0] - p[0], q[1] - p[1]
+    long = dx * dx + dz * dz
+    along = max(0.0, min(1.0, ((point[0] - p[0]) * dx + (point[1] - p[1]) * dz) / long)) if long else 0.0
+    return math.dist(point, (p[0] + dx * along, p[1] + dz * along))
 
 
 def _in_shape(point: tuple[float, float], shape: list[tuple[float, float]]) -> bool:

@@ -4,6 +4,8 @@
  * front of the house; each quarter takes its back round clockwise, seen from above. An odd eighth leaves r alone and swings the
  * piece about its middle, so a television can stand across a corner.
  */
+import {machines} from "./sentient-dashboard-house-machines.js";
+
 /* What a block is made of: a colour, before the room's own light falls on it. 0 is the plain grey of the house itself. */
 export const STUFF = [[.30, .34, .36], [.40, .29, .19], [.22, .16, .11], [.17, .27, .33], [.62, .62, .59], [.20, .31, .46], [.66, .70, .72], [.42, .47, .50],
   [.035, .05, .06], [.13, .34, .15], [.46, .22, .13], [.05, .36, .46], [.10, .28, .36], [.36, .38, .39], [.50, .20, .22], [.52, .40, .16]];
@@ -161,9 +163,10 @@ export const FURNITURE = {
   tree:["Christmas tree", .9, .9, (w, d) => { const r = Math.min(w, d) / 2, at = (k, y0, y1, top, shade) => tin(w / 2, d / 2, r * k, y0, y1, shade, LEAF, top); return [tin(w / 2, d / 2, r * .3, 0, .16, 1, RED, 1.2), tin(w / 2, d / 2, .035, .14, .3, 1, DARK),
     at(1, .26, .6, .42, .8), at(.8, .5, .84, .4, .95), at(.6, .74, 1.06, .34, 1.1), at(.38, .97, 1.3, .06, 1.25), tin(w / 2, d / 2, .035, 1.3, 1.36, 1.6, GOLD, .3)]; }],
 };
+Object.assign(FURNITURE, machines({box, bit, tin, dial, split, legs, STUFF:{OAK, DARK, CLOTH, LINEN, QUILT, WHITE, STEEL, GLASS, LEAF, CLAY, BRIGHT, WATER, STONE, RED, GOLD}}));
 /* What a small thing can stand on, and how high that is. Settling gives each one the height of whatever is under its middle. */
-const TOP = {worktop:.9, sink:.9, table:.75, low:.39, drawers:.83, cabinet:.84, desk:.735, bedside:.505, tv:.43, bookcase:1.3, washer:.875, fridge:1.41, wardrobe:1.42};
-export const SMALL = ["kettle", "coffee", "microwave", "toaster", "purifier", "diffuser", "tablelamp", "speaker"];
+const TOP = {worktop:.9, sink:.9, table:.75, low:.39, drawers:.83, cabinet:.84, desk:.735, bedside:.505, tv:.43, bookcase:1.3, washer:.875, fridge:1.41, wardrobe:1.42, dishwasher:.875, winecooler:.875, fireplace:.99};
+export const SMALL = ["kettle", "coffee", "microwave", "toaster", "purifier", "diffuser", "tablelamp", "speaker", "mixer", "console"];
 export function settle(home) {
   const under = [...home.rooms.flatMap((room) => usual(room)), ...home.items].filter((piece) => TOP[piece.kind]);
   for (const piece of home.items) if (SMALL.includes(piece.kind)) {
@@ -177,14 +180,15 @@ export const isFurniture = (item) => Object.hasOwn(FURNITURE, item.kind);
 const quarter = ([x0, z0, x1, z1], k, w, h) => k === 1 ? [h - z1, x0, h - z0, x1] : k === 2 ? [w - x1, h - z1, w - x0, h - z0] : k === 3 ? [z0, w - x1, z1, w - x0] : [x0, z0, x1, z1];
 
 /* The blocks of a piece where it stands: [x0, y0, z0, x1, y1, z1, shade, stuff], with what a block says about itself (bit, round,
-   top). One turned an odd eighth has `about`, the point its blocks are swung round by an eighth. `face` is the way a dial looks. */
+   top, drop). One turned an odd eighth has `about`, the point its blocks are swung round by an eighth. `face` is the way a dial looks. */
 const FACES = [[0, 1], [-1, 0], [0, -1], [1, 0]];
 export function blocksOf({kind, r:[a, b, c, d], turn = 0, y = 0}) {
   const k = (turn >> 1) % 4, w = k % 2 ? d - b : c - a, h = k % 2 ? c - a : d - b;
   return FURNITURE[kind][3](w, h).map((from) => {
     const [x0, y0, z0, x1, y1, z1, shade, stuff] = from, q = quarter([x0, z0, x1, z1], k, w, h), block = [a + q[0], y0 + y, b + q[1], a + q[2], y1 + y, b + q[3], shade, stuff];
     if (from.bit) block.bit = 1;
-    if (from.round) Object.assign(block, {round:from.round, top:from.top ?? 1, face:FACES[k]});
+    if (from.round) Object.assign(block, {round:from.round, top:from.top ?? 1, face:FACES[(k + (from.side || 0)) % 4]});
+    if (from.drop) Object.assign(block, {drop:from.drop, flat:from.flat, face:FACES[k]});
     if (turn % 2) block.about = [(a + c) / 2, (b + d) / 2];
     return block;
   });
@@ -250,7 +254,7 @@ export function usual(room) {
 /* The colour each floor and wall covering has until another is chosen. */
 export const COLOURS = {
   floor:{boards:"#8f6a48", herringbone:"#a07a52", tiles:"#8f9a9e", checks:"#a9b3b6", hexagons:"#7f949c", carpet:"#6f7f8c", stripes:"#6d7f8a", marble:"#b9bec0", plain:"#7c868b", photo:"#ffffff"},
-  ground:{grass:"#3f7a4c", paving:"#8d9599", blocks:"#8b6a58", decking:"#7d5c40", gravel:"#9a958a", soil:"#5a4636", photo:"#ffffff"},
+  ground:{grass:"#3f7a4c", paving:"#8d9599", blocks:"#8b6a58", decking:"#7d5c40", gravel:"#9a958a", asphalt:"#6b747c", soil:"#5a4636", photo:"#ffffff"},
   outside:{plain:"#c9c2b2", bricks:"#a8553c", stone:"#8f8a80", boards:"#8a6b4a", roof:"#4a4f5c", doors:"#2f6fb0"},
   walls:{plain:"#7a8a90", stripes:"#6f8791", bricks:"#93523c", panels:"#7d8a8a", tiles:"#8fa3a8", dots:"#7b8794", photo:"#ffffff"},
 };

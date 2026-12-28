@@ -31,6 +31,8 @@ from .sightlines import sightlines
 
 _LOGGER = logging.getLogger(__name__)
 
+LATE = timedelta(seconds=5)  # how far behind a camera can be
+ARRIVED = timedelta(seconds=90)  # a door that opens this soon after the last camera saw somebody is where they went
 NEAR = timedelta(seconds=150)  # pieces this close together, about the same door or camera, are one moment
 LONGEST = timedelta(minutes=10)
 MOST = 10  # moments in a story
@@ -40,6 +42,10 @@ DAY = timedelta(hours=24)
 LINE = 260
 _CLOCK = re.compile(r"\s*\((?:[01]\d|2[0-3]):[0-5]\d\)\.?$")
 _FIGURE = re.compile(r"\d+")
+# "I told the phones and opened the front door": the house taking the credit for a door somebody opened by hand
+_CLAIMED = re.compile(
+    r"\bI\b(?:(?!\b(?:some(?:one|body)|who|they|he|she|person|people|individuals?)\b)[^.!?])*?"
+    r"\b(?:open(?:ed)?|clos(?:e|ed)|shut|(?:un)?lock(?:ed)?)\s+(?:up\s+)?(?:the|your|a|my|it|both)\b", re.I)
 # how a camera alert's reason is logged (security_reasoning.py): "said: the alarm is set (the alarm is armed away; ...)"
 _WEIGHED = re.compile(r"(?:said(?:: [^(]+)?|kept quiet: (?P<quiet>[^(]+?)) \((?P<notes>.+)\)", re.S)
 _REPORTED = re.compile(r"Frigate reported ([^;]+)")
@@ -67,7 +73,8 @@ class Moment:
     camera: str | None = None
     event: str | None = None
     entities: list[str] = field(default_factory=list)
-    walk: list[str] = field(default_factory=list)
+    stops: list[tuple[datetime, str]] = field(default_factory=list)  # the cameras that saw a possible route, with when
+    walk: list[str] = field(default_factory=list)  # the same, and the doors that opened on the way: what the 3D house draws
     opened: list[str] = field(default_factory=list)
     words: str = ""  # an alert as it was worded, which "Heads up: ..." repeats
     rows: list[str] = field(default_factory=list)  # the times of its timeline entries
@@ -84,7 +91,7 @@ class Moment:
         if other.event or not self.camera:
             self.camera = other.camera or self.camera
         self.event = other.event or self.event
-        for name in ("entities", "walk", "opened", "rows"):
+        for name in ("entities", "stops", "opened", "rows"):
             mine = getattr(self, name)
             mine += [one for one in getattr(other, name) if one not in mine]
 
@@ -111,7 +118,7 @@ def _why_alerted(why: str) -> str:
 
     def seen(match: re.Match[str]) -> str:
         *rest, last = [f"{'an' if name[0] in 'aeiou' else 'a'} {name.replace('_', ' ')}" for name in match[1].split(", ")]
-        return f"the camera saw {', '.join(rest)} and {last}" if rest else f"the camera saw {last}"
+        return f"the camera reported {', '.join(rest)} and {last}" if rest else f"the camera reported {last}"
 
     notes = _REPORTED.sub(seen, weighed["notes"])
     quiet = _sentence(weighed["quiet"]) if weighed["quiet"] else ""
@@ -245,10 +252,11 @@ class Story:
             m.kind, m.score, m.saw, m.why = "coming", 28, (20, _sentence(text)), detail
         elif kind == "noticed" and text.startswith("Possible route: "):
             m.kind, m.score, m.saw = "visitor", 45, (15, _sentence(text))
-            m.walk = [stop["camera"] for stop in row.get("stops") or [] if isinstance(stop, dict) and stop.get("camera")]
-            m.links |= set(m.walk)
-            first = dt_util.parse_datetime(str((row.get("stops") or [{}])[0].get("time") or ""))
-            m.at = m.until = first or when
+            seen = [(dt_util.parse_datetime(str(stop.get("time") or "")) or when, stop["camera"])
+                    for stop in row.get("stops") or [] if isinstance(stop, dict) and stop.get("camera")]
+            m.stops = seen
+            m.links |= {camera for _, camera in seen}
+            m.at = m.until = seen[0][0] if seen else when
             m.why = detail
         elif kind == "noticed" and (named := _OPENED.match(text)):
             entities += self._named(named[1], self.ways())
@@ -318,7 +326,37 @@ class Story:
                 home.take(m)
             else:
                 joined.append(m)
+        for m in joined:
+            self._route(m, {})
         return joined
+
+    def _route(self, m: Moment, openings: dict[str, list[datetime]]) -> None:
+        """The way they may have come: the cameras in the order they saw somebody, a gate where it opened, and the door they left by
+        or went in at. A door counts only when it opened as they set off or after the last camera saw them, opens onto the ground
+        that camera looks at, and is nearer to it than to the others; one that was already open says nothing."""
+        stops: list[tuple[datetime, str]] = []
+        for when, camera in sorted(m.stops):  # two zones of one camera are one place
+            if all(camera != seen for _, seen in stops):
+                stops.append((when, camera))
+        lines = sightlines(self.options)
+        if stops and lines is not None:
+            first, last, ends, through = stops[0], stops[-1], {}, []
+            for entity, times in openings.items():
+                gates, closest = [], lines.nearest(entity, [camera for _, camera in stops])
+                for when in times:
+                    before = max((stop for stop in stops if stop[0] <= when), default=first)
+                    after = min((stop for stop in stops if stop[0] > when), default=last)
+                    kind = lines.doorway(entity, before[1]) or lines.doorway(entity, after[1])
+                    if kind == "gate" and first[0] - LATE <= when <= last[0] + LATE:
+                        gates.append((when, entity))
+                    elif kind == "door" and last[0] - LATE < when <= last[0] + ARRIVED and closest == last[1] and lines.doorway(entity, last[1]):
+                        ends["in"] = min(ends.get("in", (when, entity)), (when, entity))
+                    elif kind == "door" and first[0] - ARRIVED <= when < first[0] + LATE and closest == first[1] and lines.doorway(entity, first[1]):
+                        ends["out"] = max(ends.get("out", (when, entity)), (when, entity))
+                through += gates[:1]
+            stops = sorted([*stops, *through])
+            stops = [*filter(None, [ends.get("out")]), *stops, *filter(None, [ends.get("in")])]
+        m.walk = [name for _, name in stops]
 
     # ----- why ---------------------------------------------------------------------------------------------------------
     def uses(self, entity: str) -> list[str]:
@@ -354,6 +392,8 @@ class Story:
             mine = {entity} | self._cameras_of([entity])
             about = [m for m in near if m.links & mine]
             found = min(about, key=lambda m: (entity not in m.links, abs(m.at - at)), default=None)
+        if found is not None and found.stops:
+            self._route(found, await self._openings(found.at - NEAR, min(now, found.until + LONGEST), can_read))
         out: dict[str, Any] = found.shown() if found is not None else {}
         if entity and (state := self.hass.states.get(entity)) is not None:
             out["name"] = state.name
@@ -418,6 +458,9 @@ class Story:
                   "spoken": sum(1 for m in found for row in m.did if row["kind"] == "said"),
                   "quiet": sum(1 for m in found for row in m.did if row["kind"] in ("held", "quiet")),
                   "openings": sum(len(times) for times in openings.values())}
+        for m in found:
+            if m.stops:
+                self._route(m, openings)
         for entity, times in openings.items():
             name, alone = self.hass.states.get(entity).name, []
             for when in times:
@@ -470,10 +513,20 @@ class Story:
             parts.append(_sentence(m.why))
         return " ".join(parts)[:600]
 
+    def _record(self, m: Moment) -> str:
+        """The moment as the AI is given it. A door that opened says so in a sentence of its own, so it can't be read as something
+        the house did, and only once: "I kept quiet: front door had just opened" has said it already."""
+        told = self.plain(m)
+        parts = [f"{dt_util.as_local(m.at):%H:%M}", told]
+        if doors := [name for name in m.opened if not re.search(rf"\b{re.escape(name)}\b[^.!?“]*\bopened\b", told, re.I)]:
+            parts.append(f"{' and '.join(doors)} opened around then; it isn't recorded who opened {'it' if len(doors) == 1 else 'them'}, and it wasn't you")
+        if any(row["kind"] == "phoned" for row in m.did):
+            parts.append("You also sent a notification to the phones")
+        return " | ".join(parts)
+
     async def _words(self, period: dict[str, Any], shown: list[Moment]) -> list[str] | None:
         """The same moments told as a story, one line each. None when the AI can't: the recorded words are used."""
-        plain = [f"{dt_util.as_local(m.at):%H:%M} | {self.plain(m)}" + (f" | opened: {', '.join(m.opened)}" if m.opened else "")
-                 + (" | told the phones" if any(row["kind"] == "phoned" for row in m.did) else "") for m in shown]
+        plain = [self._record(m) for m in shown]
         key = (period["id"], *plain)
         rt = self._rt()
         async with self._lock:
@@ -487,7 +540,9 @@ class Story:
                     "You are the house, telling somebody who lives here what happened, one moment at a time, while the screen shows it. "
                     "Below is the record: the time, what was seen, and what you said or why you kept quiet. For each numbered moment write "
                     "one or two short spoken sentences, at most 30 words, warm and plain, in the past tense and the first person for what "
-                    "you did. Use only what the record says. Don't guess who anybody was, don't add a time or a number that isn't there, "
+                    "you did. Use only what the record says. You never opened or closed a door or a gate. The record doesn't say "
+                    "who did, so say that the door opened, and only where it matters. "
+                    "Don't guess who anybody was, don't add a time or a number that isn't there, "
                     "don't repeat the time, and don't greet or sum up. "
                     f"Write in {write_in(self.hass, self.options, spoken=True)}.\n\n"
                     + "\n".join(f"{i}. {line}" for i, line in enumerate(plain, 1))),
@@ -511,7 +566,7 @@ class Story:
 
     def _checked(self, line: Any, source: str, m: Moment) -> str:
         line = " ".join(line.split()) if isinstance(line, str) else ""
-        if not line or len(line) > LINE or not set(_FIGURE.findall(line)) <= set(_FIGURE.findall(source)):
+        if not line or len(line) > LINE or _CLAIMED.search(line) or not set(_FIGURE.findall(line)) <= set(_FIGURE.findall(source)):
             return self.plain(m)
         return _sentence(line)
 
