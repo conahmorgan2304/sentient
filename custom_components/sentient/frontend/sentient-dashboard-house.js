@@ -14,6 +14,7 @@ import {houseOf, inFront, inventory, partOf, picture, pictureOf, spotsOf, squeez
 import {cornersOf, finely, holds} from "./sentient-dashboard-house-ground.js";
 import {buildFloor, CELLS, CY, figures, sights, glows, H as WALL_HEIGHT, HEED, ICE, Lines, NO_PICTURE, outdoors, perform, pictures, RIDGE, screens, shellOf, STOREY} from "./sentient-dashboard-house-model.js";
 import {costOf, LAMPS as LAMP_KINDS, linksOf, load, metersOf, moonAt, outsideDoors, personSensor, piecesOf, powerOf, reel, roomAt, sunAt, sunColour, sunshine, sunWay, tapOf, visitsOf, working} from "./sentient-dashboard-house-live.js";
+import {STEADY} from "./sentient-dashboard-house-machines.js";
 import {canColour, canDim, canTint, cloudPlaces, escaping, facing, handover, hazardsOf, HUES, inSky, leftOn, moodFor, MOODS, moonShape, musicOf, playersOf, roomFor, roomsSaid, scenesOf, seasonOf, sideOf, skyOf, TINTS, troublesOf, waysOut} from "./sentient-dashboard-house-more.js";
 import {createStory, film, partWay, periodName, storySays, wayRound, whySays, within} from "./sentient-dashboard-house-story.js";
 import {CSS, useFont} from "./sentient-dashboard-house-style.js";
@@ -267,7 +268,7 @@ export function createHouse(app) {
       const loose = home.looseLamps.findIndex((lamp) => lamp.id === link.id);
       if (loose >= 0) home.lamps.push({...home.looseLamps.splice(loose, 1)[0], y:(piece.y || 0) + .8});   // one in no room has no height yet, and a light at no height at all can't be drawn
       const lamp = home.lamps.find((row) => row.id === link.id), [a, b, c, d] = room.r;
-      if (lamp) Object.assign(lamp, {room:room.id, p:[(x - a) / (c - a), (z - b) / (d - b)], ...(LAMP_KINDS.includes(piece.kind) && {y:(piece.y || 0) + (piece.kind === "floorlamp" ? 1.34 : .36)})});
+      if (lamp) Object.assign(lamp, {room:room.id, p:[(x - a) / (c - a), (z - b) / (d - b)], ...(LAMP_KINDS.includes(piece.kind) && {y:(piece.y || 0) + (({floorlamp:1.34, gardenlight:.6})[piece.kind] || .36)})});
       home.things = home.things.filter((row) => row.id !== link.id);
       home.looseThings = home.looseThings.filter((row) => row.id !== link.id);
     }
@@ -544,11 +545,11 @@ export function createHouse(app) {
     try { extras = await hass().callWS({type:"sentient/house/extras"}) || {}; if (!gone) paint(); } catch { extras = {}; }
   }
   const troubles = () => troublesOf(hass(), home, app.sensor("health")?.attributes?.issues);
-  const STILL = ["off", "pause", "dock"];
+  const STILL = ["off", "pause", "dock", "park"];
   const leftBehind = (night) => leftOn(home, {
     open:openNow().map((contact) => ({...contact, door:contact.opening ? contact.opening.door : contact.door})),
     lamps:[...home.lamps, ...home.looseLamps].filter(lit), things:[...home.things, ...home.looseThings].filter((row) => stateOf(row.id) === "on"),
-    works:works.filter((work) => !work.twice && isOn(work)).map((work) => ({...work, can:STILL.includes(tapOf(work, states()[work.id]?.state, states()[work.id]?.attributes, true))})),
+    works:works.filter((work) => !work.twice && !STEADY.includes(work.kind) && isOn(work)).map((work) => ({...work, can:STILL.includes(tapOf(work, states()[work.id]?.state, states()[work.id]?.attributes, true))})),
     music:[...playing.values()].filter((row) => !works.some((work) => work.id === row.id)),
   }, night);
   const jobRows = () => list(extras.jobs).map((job) => ({key:"j-" + job.name, id:job.entity_id || "", name:job.name, kind:"job", why:job.why, room:(works.find((work) => work.id === job.entity_id)?.room || roomFor(hass(), home, job)?.id) || ""}));
@@ -1088,10 +1089,10 @@ export function createHouse(app) {
     }
     return rows;
   }
-  const kindPicture = (work) => picture({desk:"tv", radiator:"heat", bunk:"bed", pond:"water", heater:"heat", diffuser:"mist", floorlamp:"lamp", tablelamp:"lamp"}[work.kind] || work.kind);
+  const kindPicture = (work) => picture({desk:"tv", radiator:"heat", bunk:"bed", pond:"water", heater:"heat", diffuser:"mist", floorlamp:"lamp", tablelamp:"lamp", gardenlight:"lamp", cinema:"tv", stove:"fireplace", dehumidifier:"drop", leak:"drop", smoke:"alarm", hoover:"purifier"}[work.kind] || work.kind);
   function overPiece(work) {
     const piece = pieces.get(work.piece), [a, b, c, d] = piece.r;
-    return [(a + c) / 2, (piece.y || 0) + ({tv:1.1, desk:1, washer:1, cooker:1, floorlamp:1.3, fan:1.2, kettle:.3, coffee:.4, microwave:.35, toaster:.3, purifier:.6, diffuser:.3, speaker:.3, tablelamp:.4, vacuum:.25, tree:1.3}[work.kind] || .7), (b + d) / 2];
+    return [(a + c) / 2, (piece.y || 0) + ({tv:1.1, desk:1, washer:1, cooker:1, floorlamp:1.3, fan:1.2, kettle:.3, coffee:.4, microwave:.35, toaster:.3, purifier:.6, diffuser:.3, speaker:.3, tablelamp:.4, vacuum:.25, tree:1.3, oven:1.45, hood:1.5, mixer:.45, fireplace:1.1, stove:1.15, boiler:1.4, aircon:1.25, cinema:1.5, panel:1.1, rack:1.35, battery:1.15, smoke:1.05, leak:.15, console:.25, gardenlight:.75, mower:.4, solar:1, car:1.4, motorbike:1, bicycle:1}[work.kind] || .7), (b + d) / 2];
   }
   function drawTags() {
     for (const node of tags.values()) node._on = false;
@@ -1936,9 +1937,14 @@ export function createHouse(app) {
       surely("heat-" + piece, () => {});
       return say("Tap it again to turn the heater on.", true);
     }
+    if (what === "mow" && !asked("mow-" + piece)) {   // and so are blades
+      surely("mow-" + piece, () => {});
+      return say("Tap it again to start the mower.", true);
+    }
     if (what === "on" || what === "off") { sure = null; said = said?.ours ? null : said; send(work.id, what === "on"); }
     else if (what === "play" || what === "pause") { hope(work.id, what === "play" ? "on" : "off"); call("media_player", "media_" + what, {entity_id:work.id}).catch(failed); }
     else if (what === "clean" || what === "dock") { hope(work.id, what === "clean" ? "on" : "off"); call("vacuum", what === "clean" ? "start" : "return_to_base", {entity_id:work.id}).catch(failed); }
+    else if (what === "mow" || what === "park") { hope(work.id, what === "mow" ? "on" : "off"); call("lawn_mower", what === "mow" ? "start_mowing" : "dock", {entity_id:work.id}).catch(failed); }
     else if (what === "start") {
       const domain = work.start.split(".", 1)[0];
       waiting.set(work.id, {state:"on", until:Date.now() + 20000});   // a television takes its time
@@ -2319,7 +2325,7 @@ export function createHouse(app) {
 
   /* ---------- Running ---------- */
   let showing = false, gone = false, raf = 0, houseAt = 0, orbAt = 0, stale = 0, paintedAt = 0, minuteNow = 0, broken = false;
-  const lively = () => replay || walk || idling || dayAt !== null || pointing || alert || playing.size || leaks.length || danger.length || lens === "more" && tool === "exit" || (shut || gardens()) && outside() || (lens === "power" && usage?.total >= 5) || works.some((work) => work.k || isOn(work)) || raining() || openNow().length || said || lens === "mind" || mains.some((room) => (moved(room) ?? 99) < 12);
+  const lively = () => replay || walk || idling || dayAt !== null || pointing || alert || playing.size || leaks.length || danger.length || lens === "more" && tool === "exit" || (shut || gardens()) && outside() || (lens === "power" && usage?.total >= 5) || works.some((work) => (work.k || isOn(work)) && !STEADY.includes(work.kind)) || raining() || openNow().length || said || lens === "mind" || mains.some((room) => (moved(room) ?? 99) < 12);
   let idle = false, idleAt = 0;
   const sampleDensity = sharpness.probe();
   function loop(now) {

@@ -40,6 +40,47 @@ export function groundOf(home, f = 0) {
   return floors.get(f);
 }
 
+/* ---------- Steps ---------- */
+/* Every way a flight could go up: straight along its box, straight but turned an eighth (diagonal), or round a corner of its box
+   (curved). way: the side it goes up to, for a straight one. line: the same for a way and its reverse. spot(u, side, off): a point of
+   it, u of the way up, `side` across it (0 is on the left going up, 1 on the right), `off` metres before its foot or past its top.
+   along(x, z): how far up a point is. */
+const EIGHTH = Math.SQRT1_2;
+export function waysOf({r:[a, b, c, d], shape}) {
+  const w = c - a, h = d - b, mx = (a + c) / 2, mz = (b + d) / 2;
+  if (shape === "curved") {
+    // the corner it turns round, where its foot runs to from there, and where its top does
+    return [[a, d, c, b], [c, d, a, b], [a, b, c, d], [c, b, a, d]].flatMap(([x, z, fx, fz]) => [0, 1].map((upright) => {
+      const right = Math.sign((fx - x) * (z - fz)) * (upright ? -1 : 1) > 0;   // the corner is on its left, so it bends that way
+      const at = (angle, k) => upright ? [x + (fx - x) * Math.sin(angle) * k, z + (fz - z) * Math.cos(angle) * k] : [x + (fx - x) * Math.cos(angle) * k, z + (fz - z) * Math.sin(angle) * k];
+      return {shape, line:`${x},${z}`, bend:right ? 0 : 1, spot:(u, side, off = 0) => {
+        const [px, pz] = at(u * Math.PI / 2, right ? side : 1 - side), [qx, qz] = off ? [fx > x ? 1 : -1, fz > z ? 1 : -1] : [0, 0], out = Math.abs(off);
+        return !off ? [px, pz] : (off < 0) !== Boolean(upright) ? [px, pz - qz * out] : [px - qx * out, pz];
+      }, along:(px, pz) => { const i = Math.abs(px - x) / w, j = Math.abs(pz - z) / h; return (upright ? Math.atan2(i, j) : Math.atan2(j, i)) / (Math.PI / 2); }};
+    }));
+  }
+  if (shape === "diagonal") return [1, -1].flatMap((turn) => [1, -1].map((up) => {
+    const out = (x, z) => [mx + (x - turn * z) * EIGHTH, mz + (turn * x + z) * EIGHTH];
+    return {shape, line:`${turn}`, spot:(u, side, off = 0) => out((side - .5) * w * up, (.5 - u) * h * up - off * up), along:(px, pz) => .5 - ((pz - mz) - turn * (px - mx)) * EIGHTH * up / h};
+  }));
+  return ["N", "S", "E", "W"].map((way) => {
+    const flat = way === "N" || way === "S", up = way === "N" || way === "E" ? 1 : -1;
+    return {shape:"straight", way, line:flat ? "z" : "x", spot:(u, side, off = 0) => flat ? [mx + (side - .5) * w * up, mz + ((.5 - u) * h - off) * up] : [mx + ((u - .5) * w + off) * up, mz + (side - .5) * h * up],
+      along:(x, z) => flat ? .5 - (z - mz) * up / h : .5 + (x - mx) * up / w};
+  });
+}
+/* the outline of a flight, or of what is left of it from u up */
+export function outlineOf(way, from = 0) {
+  const n = way.shape === "curved" ? Math.max(2, Math.ceil((1 - from) * 10)) : 1, edge = (side) => Array.from({length:n + 1}, (_, i) => way.spot(from + (1 - from) * i / n, side));
+  if (way.shape !== "curved") return [...edge(0), ...edge(1).reverse()];
+  return [way.spot(0, way.bend), ...edge(1 - way.bend)];   // it comes to a point at the corner it goes round
+}
+/* The rails of a flight, as lines to follow: what was asked for, going up it. Each point is on the ground beside the steps, with the height there. */
+export function railsOf(flight) {
+  const {rail} = flight.step, sides = rail === "both" ? [0, 1] : rail === "left" ? [0] : rail === "right" ? [1] : [], n = Math.max(flight.shape === "curved" ? 8 : 1, 1);
+  return sides.map((side) => Array.from({length:n + 1}, (_, i) => { const u = i / n, [x, z] = flight.spot(u, side ? .97 : .03); return [x, flight.up + (flight.high - flight.up) * u, z]; }));
+}
+
 function survey(home, f) {
   const inside = home.rooms.filter((room) => !room.out && room.f === f), main = (room) => home.rooms.find((one) => one.id === room.of) || room;
   const yards = home.rooms.filter((room) => room.out && room.f === f).sort((a, b) => (a.of ? 1 : 0) - (b.of ? 1 : 0))
@@ -49,24 +90,22 @@ function survey(home, f) {
   const yardAt = (x, z) => yards.findLast((yard) => inShape(yard.points, x, z));
   const plain = (x, z) => indoor(x, z) ? indoors : yardAt(x, z) || null;
   /* A flight of steps joins the ground on two of its sides: the two that differ most. It goes up from the lower one. */
+  const level = (points) => { const met = points.map(([x, z]) => plain(x, z)).filter(Boolean); return met.length ? met.reduce((sum, one) => sum + one.up, 0) / met.length : null; };
   const flights = steps.map((item) => {
-    const [a, b, c, d] = item.r, spots = [.2, .5, .8], beyond = (side) => {
-      const met = spots.map((u) => plain(...{N:[a + (c - a) * u, b - .12], S:[a + (c - a) * u, d + .12], W:[a - .12, b + (d - b) * u], E:[c + .12, b + (d - b) * u]}[side])).filter(Boolean);
-      return met.length ? met.reduce((sum, one) => sum + one.up, 0) / met.length : null;
-    };
-    const [n, s, w, e] = ["N", "S", "W", "E"].map(beyond), here = yardAt((a + c) / 2, (b + d) / 2)?.up ?? 0, rise = (p, q) => (q ?? here) - (p ?? here);
-    const across = rise(s, n), along = rise(w, e), ways = Math.abs(across) >= Math.abs(along) ? [across, across >= 0 ? "N" : "S", s, n] : [along, along >= 0 ? "E" : "W", w, e];
-    const ends = [ways[2] ?? here, ways[3] ?? here];
-    return {id:item.id, step:item, r:item.r, points:cornersOf({r:item.r}), up:Math.min(...ends), high:Math.max(...ends), way:ways[1], room:yardAt((a + c) / 2, (b + d) / 2)?.room};
+    const middle = [(item.r[0] + item.r[2]) / 2, (item.r[1] + item.r[3]) / 2], here = yardAt(...middle)?.up ?? 0;
+    const ways = waysOf(item).map((way) => {
+      const [low, high] = [-.12, .12].map((off) => level([.2, .5, .8].map((side) => way.spot(off < 0 ? 0 : 1, side, off))) ?? here);
+      return {way, low, high};
+    }).sort((a, b) => b.high - b.low - a.high + a.low);
+    // the way that climbs most; "turn them round" takes the next best that isn't just the same one backwards
+    const best = ways[0], {way, low, high} = item.turned ? ways.find((one) => one.way.line !== best.way.line) || best : best;
+    return {id:item.id, step:item, r:item.r, ...way, points:outlineOf(way), up:Math.min(low, high), high:Math.max(low, high), room:yardAt(...middle)?.room};
   }).filter((flight) => flight.room);
   for (const flight of flights) flight.count = Math.max(1, Math.round((flight.high - flight.up) / .17));
-  const stepAt = (x, z) => flights.find(({r:[a, b, c, d]}) => x > a && x < c && z > b && z < d);
+  const stepAt = (x, z) => flights.find((flight) => inShape(flight.points, x, z));
   const owner = (x, z) => { const one = plain(x, z); return one && !one.house && stepAt(x, z) || one; };
   const uneven = yards.some(({room}) => room.shape || room.of || room.up) || flights.length > 0;
-  const tread = ({r:[a, b, c, d], way, count, up, high}, x, z) => {
-    const u = {N:(d - z) / (d - b), S:(z - b) / (d - b), E:(x - a) / (c - a), W:(c - x) / (c - a)}[way];
-    return up + (high - up) * Math.min(count, Math.floor(u * count) + 1) / count;
-  };
+  const tread = ({along, count, up, high}, x, z) => up + (high - up) * Math.min(count, Math.floor(Math.max(0, along(x, z)) * count) + 1) / count;
   /* how high the ground is here: 0 in the house and where nothing is drawn */
   const at = (x, z) => { if (!uneven) return 0; const one = owner(x, z); return one ? one.step ? tread(one, x, z) : one.up : 0; };
   /* how far down the edge of the ground goes: each garden as far as its own lowest part */

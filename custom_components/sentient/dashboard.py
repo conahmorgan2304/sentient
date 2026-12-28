@@ -127,14 +127,19 @@ def validate_tiles(tiles: list[dict[str, Any]]) -> None:
 
 # ----- the house view's layout ---------------------------------------------------------
 ROOM_KINDS = ("kitchen", "dining", "living", "bedroom", "kids", "bath", "study", "none", "well", "plain", "garden")
+STEPS = ("curved", "diagonal")  # a flight of garden steps that isn't straight
+RAILS = ("left", "right", "both")  # on which side of it, going up, there is a handrail
 ITEM_KINDS = ("shed", "round", "pond", "box", "steps")
 FURNITURE = (  # as drawn by sentient-dashboard-house-furniture.js
     "sofa", "corner", "armchair", "low", "tv", "bookcase", "cabinet", "table", "chair", "worktop", "sink", "cooker", "fridge",
     "washer", "bed", "bunk", "bedside", "wardrobe", "drawers", "desk", "bath", "shower", "basin", "toilet", "radiator", "rug", "plant",
-    "kettle", "coffee", "microwave", "toaster", "purifier", "diffuser", "fan", "heater", "floorlamp", "tablelamp", "speaker", "vacuum", "tree")
+    "kettle", "coffee", "microwave", "toaster", "purifier", "diffuser", "fan", "heater", "floorlamp", "tablelamp", "speaker", "vacuum", "tree",
+    # the machines and the garden's own, in sentient-dashboard-house-machines.js
+    "dishwasher", "oven", "hood", "mixer", "winecooler", "fireplace", "stove", "boiler", "aircon", "dehumidifier", "hoover", "console", "cinema",
+    "panel", "rack", "battery", "softener", "smoke", "leak", "gardenlight", "mower", "solar", "car", "motorbike", "bicycle", "pergola", "veg")
 FLOORS = ("boards", "herringbone", "tiles", "checks", "hexagons", "carpet", "stripes", "marble", "plain", "photo")  # what a room's floor can be
 WALLS = ("plain", "stripes", "bricks", "panels", "tiles", "dots", "photo")
-GROUND = ("grass", "paving", "blocks", "decking", "gravel", "soil", "photo")  # what a garden's ground can be
+GROUND = ("grass", "paving", "blocks", "decking", "gravel", "asphalt", "soil", "photo")  # what a garden's ground can be
 OUTSIDE = ("plain", "bricks", "stone", "boards")  # what the outside walls can be made of
 BLINDS = ("roller", "venetian", "vertical", "roman", "curtains", "shutters")  # what can hang at a window or a glass door
 DOORS = ("french", "sliding", "garage")  # an outside door that isn't a plain one
@@ -291,6 +296,13 @@ def clean_plan(plan: dict[str, Any]) -> dict[str, Any]:
         item = {"id": row["id"], "kind": one_of(row.get("kind"), ITEM_KINDS + FURNITURE), "f": floor(row.get("f")), "r": box(row.get("r"))}
         if item["kind"] in ITEM_KINDS:
             item["name"] = text(row.get("name"))
+            if item["kind"] == "steps":
+                if row.get("shape"):
+                    item["shape"] = one_of(row["shape"], STEPS)
+                    if row.get("turned"):  # up the other way than the one it takes by itself
+                        item["turned"] = 1
+                if row.get("rail"):
+                    item["rail"] = one_of(row["rail"], RAILS)
         elif row.get("turn"):
             item["turn"] = int(number(row["turn"], 0, 7))
         if row.get("undevice") and not row.get("device"):  # told to work with nothing, so nothing is looked for
@@ -359,6 +371,10 @@ def clean_plan(plan: dict[str, Any]) -> dict[str, Any]:
             if not isinstance(look, dict) or not isinstance(look.get("colour"), str) or not _COLOUR.match(look["colour"]):
                 raise wrong
             painted[part] = {"colour": look["colour"], **({"is": one_of(look.get("is", "plain"), OUTSIDE)} if part == "walls" else {})}
+        if solar := outside.get("solar"):  # which side of the roof has solar panels on it
+            if not isinstance(solar, dict):
+                raise wrong
+            painted["solar"] = {"side": one_of(solar.get("side"), ("front", "back", "both"))}
         if painted:
             kept["outside"] = painted
     if plan.get("north") is not None:  # which way the front of the house looks, in degrees clockwise from north

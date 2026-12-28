@@ -6,9 +6,10 @@
  */
 import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lookDown, pairContacts, pairCovers, picture, pictureOf, seenAt, sightOf, wallsOf } from "./sentient-dashboard-house-plan.js";
 import { BLINDS, DOORS, isGarage, swatch } from "./sentient-dashboard-house-blinds.js";
+import { INDOORS, OUTDOORS } from "./sentient-dashboard-house-machines.js";
 import { COLOURS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual } from "./sentient-dashboard-house-furniture.js";
 import { candidates, canWork, choices, linksOf, metersOf, starters, sunAt } from "./sentient-dashboard-house-live.js";
-import { cornersOf, flightsOf, forgetGround, groundOf, holds, sideAt, split } from "./sentient-dashboard-house-ground.js";
+import { cornersOf, flightsOf, forgetGround, groundOf, holds, outlineOf, railsOf, sideAt, split, waysOf } from "./sentient-dashboard-house-ground.js";
 import { EDITOR_CSS, useFont } from "./sentient-dashboard-house-style.js";
 const KINDS = [
   ["kitchen", "Kitchen"],
@@ -52,6 +53,7 @@ const LOOKS = {
     ["blocks", "Block paving"],
     ["decking", "Decking"],
     ["gravel", "Gravel"],
+    ["asphalt", "Asphalt"],
     ["soil", "Soil"],
     ["photo", "Your own photo"],
   ],
@@ -70,9 +72,26 @@ const LOOKS = {
     ["dots", "Dots"],
     ["photo", "Your own photo"],
   ],
+  steps: [
+    ["", "Straight"],
+    ["curved", "Curved"],
+    ["diagonal", "Diagonal"],
+  ],
+  rail: [
+    ["", "None"],
+    ["left", "On the left going up"],
+    ["right", "On the right going up"],
+    ["both", "On both sides"],
+  ],
+  solar: [
+    ["", "None"],
+    ["front", "On the front"],
+    ["back", "On the back"],
+    ["both", "Front and back"],
+  ],
 };
 /* furniture that is only there to be switched, in a list of its own */
-const APPLIANCES = ["kettle", "coffee", "microwave", "toaster", "purifier", "diffuser", "fan", "heater", "floorlamp", "tablelamp", "speaker", "vacuum", "tree"];
+const APPLIANCES = ["kettle", "coffee", "microwave", "toaster", "purifier", "diffuser", "fan", "heater", "floorlamp", "tablelamp", "speaker", "vacuum", "tree", ...INDOORS];
 const MODES = [
     ["rooms", "Rooms"],
     ["doors", "Doors and windows"],
@@ -94,9 +113,9 @@ const KEEP = {
   rooms: ["id", "name", "f", "r", "kind", "area", "of", "turn", "hub", "out", "own", "floor", "walls", "shape", "up"],
   openings: ["id", "name", "room", "side", "at", "w", "door", "gate", "inner", "sensor", "unwired", "style", "blind", "shade", "cover", "uncover"],
   stairs: ["id", "f", "r", "up", "leg"],
-  items: ["id", "name", "kind", "f", "r", "turn", "device", "undevice", "start"],
+  items: ["id", "name", "kind", "f", "r", "turn", "device", "undevice", "start", "shape", "turned", "rail"],
 };
-const layer = (o) => (o.kind === "rug" ? 0 : SMALL.includes(o.kind) ? 2 : 1); // a rug lies under the rest, a kettle stands on them
+const layer = (o) => (o.kind === "rug" ? 0 : SMALL.includes(o.kind) || ["hood", "aircon", "panel", "smoke"].includes(o.kind) ? 2 : 1); // a rug lies under the rest, a kettle stands on them
 const isCamera = (o) => o?.wide !== undefined;
 const planOf = (P) => ({
   ...Object.fromEntries(
@@ -785,11 +804,13 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
             ? `<circle cx="${X((a + c) / 2)}" cy="${Y((b + d) / 2)}" r="${(Math.min(c - a, d - b) / 2) * s}" class="${k}"/>`
             : box(o.r, k);
         if (o.kind === "steps") {
-          const way = ground().flights.find((q) => q.id === o.id)?.way || "N",
-            v = "NS".includes(way);
-          let p = "";
-          for (let i = 1; i < 4; i++) p += v ? `M${X(a)} ${Y(b + ((d - b) * i) / 4)}H${X(c)}` : `M${X(a + ((c - a) * i) / 4)} ${Y(b)}V${Y(d)}`;
+          const flight = ground().flights.find((q) => q.id === o.id) || waysOf(o)[0],
+            at = ([x, z]) => `${X(x)} ${Y(z)}`,
+            line = (points) => `M${points.map(at).join("L")}`;
+          let p = o.shape ? `${line(outlineOf(flight))}Z` : "";
+          for (let i = 1; i < 4; i++) p += line([flight.spot(i / 4, 0), flight.spot(i / 4, 1)]);
           h += `<path d="${p}" class="tread"/>`;
+          if (o.rail && flight.step) h += `<path d="${railsOf(flight).map((way) => line(way.map(([x, , z]) => [x, z]))).join("")}" class="rail"/>`;
         }
         if (things1 && o.kind !== "steps") {
           const [w, n] = words(o.name, (c - a) * s, 12);
@@ -1020,7 +1041,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     const now = P.outside || {},
       tick = (part, name) =>
         `<label class="tick"><input type="checkbox" data-coat="${part}" ${now[part] ? "checked" : ""}><span>${name}</span></label>${now[part] ? `<label>Colour<input type="color" data-brush="${part}" value="${now[part].colour}"></label>` : ""}`;
-    return `<details class="paint" ${paintOpen ? "open" : ""}><summary>Outside of the house</summary><p>What the house looks like while it is shut.</p><div class="nums"><label>Walls<select data-coat="walls"><option value="">As it was</option>${LOOKS.outside.map(([k, n]) => `<option value="${k}" ${now.walls?.is === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>${now.walls ? `<label>Colour<input type="color" data-brush="walls" value="${now.walls.colour}"></label>` : ""}</div>${tick("roof", "Colour the roof")}${tick("doors", "Colour the outside doors")}</details>`;
+    return `<details class="paint" ${paintOpen ? "open" : ""}><summary>Outside of the house</summary><p>What the house looks like while it is shut.</p><div class="nums"><label>Walls<select data-coat="walls"><option value="">As it was</option>${LOOKS.outside.map(([k, n]) => `<option value="${k}" ${now.walls?.is === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>${now.walls ? `<label>Colour<input type="color" data-brush="walls" value="${now.walls.colour}"></label>` : ""}</div>${tick("roof", "Colour the roof")}${tick("doors", "Colour the outside doors")}<div class="nums"><label>Solar panels on the roof<select data-solar>${LOOKS.solar.map(([k, n]) => `<option value="${k}" ${(now.solar?.side || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label></div></details>`;
   }
   /* a photo is made square and small here first, then kept in Home Assistant's own picture store */
   async function photo(r, part) {
@@ -1111,7 +1132,8 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         furniture: () =>
           `<p>Tap a piece, then drag it where it goes, or add another.</p>${[
             ["Appliances, lamps and speakers", APPLIANCES],
-            ["Furniture", Object.keys(FURNITURE).filter((k) => !APPLIANCES.includes(k))],
+            ["Furniture", Object.keys(FURNITURE).filter((k) => !APPLIANCES.includes(k) && !OUTDOORS.includes(k))],
+            ["For the garden", OUTDOORS],
           ]
             .map(([t, all]) => `<h3>${t}</h3><div class="row add">${all.map((k) => `<button data-add="${k}">${picture("plus")}<span>${FURNITURE[k][0]}</span></button>`).join("")}</div>`)
             .join("")}`,
@@ -1139,7 +1161,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       const flat = (o.turn >> 1) % 2;
       h = `<p class="big">${FURNITURE[o.kind][0]}</p><div class="nums">${num(flat ? "d" : "w", "Wide", flat ? o.r[3] - o.r[1] : o.r[2] - o.r[0])}${num(flat ? "w" : "d", "Deep", flat ? o.r[2] - o.r[0] : o.r[3] - o.r[1])}</div>${worksWith(o)}${rules(deviceOf(o))}<div class="row"><button data-e="twist">Turn it</button><button data-e="twin">Add another</button>${bin("Remove")}</div>`;
     } else if (sel.t === "item" && o.kind === "steps")
-      h = `<p class="big">Steps</p><p>Put them where higher and lower ground meet. They go up to the higher side by themselves.</p><div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${num("d", "Front to back", o.r[3] - o.r[1])}</div><div class="row">${bin("Remove")}</div>`;
+      h = `<p class="big">Steps</p><p>Put them where higher and lower ground meet. They go up to the higher side by themselves.</p><div class="nums"><label>Shape<select data-s="shape">${LOOKS.steps.map(([k, n]) => `<option value="${k}" ${(o.shape || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Handrail<select data-s="rail">${LOOKS.rail.map(([k, n]) => `<option value="${k}" ${(o.rail || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label></div><div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${num("d", "Front to back", o.r[3] - o.r[1])}</div><div class="row">${o.shape ? `<button data-e="bend">Turn them the other way</button>` : ""}${bin("Remove")}</div>`;
     else if (sel.t === "item")
       h = `${named(o.name, "Name")}<div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${o.kind === "round" || o.kind === "pond" ? "" : num("d", "Front to back", o.r[3] - o.r[1])}</div>${worksWith(o)}${rules(deviceOf(o))}<div class="row">${bin("Remove")}</div>`;
     else if (sel.t === "stairs")
@@ -1373,9 +1395,26 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     const m = centre();
     return nearest(c, m) || boxAt(m[0] - w / 2, m[1] - d / 2, w, d);
   }
+  /* what hangs on a wall goes on the nearest one, its back to it, and a hood goes over the cooker */
+  function onWall(kind, w, d) {
+    const cooker = kind === "hood" && nearest(standing().filter((q) => q.kind === "cooker").map((q) => q.r), centre());
+    if (cooker) {
+      const { turn = 0 } = standing().find((q) => q.r === cooker),
+        m = middle(cooker),
+        across = (turn >> 1) % 2;
+      return { r: boxAt(m[0] - (across ? d : w) / 2, m[1] - (across ? w : d) / 2, across ? d : w, across ? w : d), turn };
+    }
+    if (!["hood", "aircon", "panel", "smoke", "battery"].includes(kind)) return null;
+    const n = nearestWall(centre(), w + 0.2);
+    if (!n) return null;
+    const { x, k, m } = wallOf(byId(n.room), n.side, n.at),
+      off = 0.07 + d / 2,
+      c = x ? [m, k + (n.side === "N" ? off : -off)] : [k + (n.side === "W" ? off : -off), m];
+    return { r: x ? boxAt(c[0] - w / 2, c[1] - d / 2, w, d) : boxAt(c[0] - d / 2, c[1] - w / 2, d, w), turn: { N: 0, E: 2, S: 4, W: 6 }[n.side] };
+  }
   /* a kettle or a lamp goes on something: a kettle on a worktop if there is one, anything else on the nearest cabinet or table */
   function onTop(kind, w, d) {
-    const cooks = ["kettle", "coffee", "microwave", "toaster"].includes(kind) && standing().some((q) => q.kind === "worktop"),
+    const cooks = ["kettle", "coffee", "microwave", "toaster", "mixer"].includes(kind) && standing().some((q) => q.kind === "worktop"),
       small = standing().filter((q) => SMALL.includes(q.kind)),
       spots = standing()
         .filter((q) => (cooks ? q.kind === "worktop" : ["cabinet", "table", "desk", "bedside", "drawers", "low", "bookcase", "worktop"].includes(q.kind)))
@@ -1871,6 +1910,11 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
           o.up = { N: "E", E: "S", S: "W", W: "N" }[o.up];
           reshape(o, o.r[3] - o.r[1], o.r[2] - o.r[0]);
         }),
+      bend: () =>
+        act(() => {
+          if (o.turned) delete o.turned;
+          else o.turned = 1;
+        }),
       room: () => {
         act(() => {
           const id = "n" + uid();
@@ -1915,7 +1959,9 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   }
   /* another piece of furniture, in the first clear spot near the middle of the view. The room it lands in keeps what it has. */
   const another = (kind, w, d, turn) => {
-    const r = (SMALL.includes(kind) && onTop(kind, w, d)) || thingSpot(w, d, false),
+    const hung = turn === undefined && onWall(kind, w, d);
+    if (hung) turn = hung.turn;
+    const r = hung?.r || (SMALL.includes(kind) && onTop(kind, w, d)) || thingSpot(w, d, OUTDOORS.includes(kind) && here().some((q) => q.out)),
       room = here().find((q) => !q.out && within(q.r, middle(r))),
       first = room && usual(room)[0];
     if (first) claim(first);
@@ -2031,6 +2077,12 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         if (x.value) o[x.dataset.cover] = { is: x.value, ...(x.value === o[x.dataset.cover]?.is && o[x.dataset.cover]) };
         else delete o[x.dataset.cover];
       });
+    if (x.dataset.solar !== undefined)
+      return act(() => {
+        P.outside = { ...P.outside, solar: { side: x.value } };
+        if (!x.value) delete P.outside.solar;
+        if (!Object.keys(P.outside).length) delete P.outside;
+      });
     if (x.dataset.coat)
       return act(() => {
         const part = x.dataset.coat,
@@ -2088,6 +2140,12 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         if (x.value === "none") o.unwired = 1;
         else if (x.value) o.sensor = x.value;
         settleDoor(o);
+        return;
+      }
+      if (x.dataset.s === "shape" || x.dataset.s === "rail") {
+        if (x.value) o[x.dataset.s] = x.value;
+        else delete o[x.dataset.s];
+        if (x.dataset.s === "shape") delete o.turned;
         return;
       }
       if (x.dataset.s === "blind") {
