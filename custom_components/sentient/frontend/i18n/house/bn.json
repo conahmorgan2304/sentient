@@ -2373,5 +2373,6 @@
  "This recording doesn't have that many frames.": "এই রেকর্ডিংয়ে এত ফ্রেম নেই।",
  "There's no person recording from the last few days to test with.": "পরীক্ষার জন্য গত কয়েক দিনের কোনো ব্যক্তির রেকর্ডিং নেই।",
  "The test was stopped.": "পরীক্ষা থামানো হয়েছে।",
- "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "ক্যামেরা নিরাপত্তায় একটি ভঙ্গি গতি পরীক্ষা আছে, যা জানায় আপনার যন্ত্র প্রতি সেকেন্ডে কতগুলো নমুনা সামলাতে পারে।"
+ "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "ক্যামেরা নিরাপত্তায় একটি ভঙ্গি গতি পরীক্ষা আছে, যা জানায় আপনার যন্ত্র প্রতি সেকেন্ডে কতগুলো নমুনা সামলাতে পারে।",
+ "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "যে বাড়িতে Frigate ব্যবহার হয় না, সেখানে সেটআপ ডাক্তার আর Frigate অফলাইন বলে না, এবং দেখানো প্রতিটি সমস্যায় আবার চেক করার বোতাম আছে।"
 }

@@ -2373,5 +2373,6 @@
  "This recording doesn't have that many frames.": "У цьому записі немає стільки кадрів.",
  "There's no person recording from the last few days to test with.": "Немає запису з людиною за останні дні для тесту.",
  "The test was stopped.": "Тест зупинено.",
- "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "У безпеці камер є тест швидкості визначення пози: він підказує, скільки вибірок за секунду витримає ваш пристрій."
+ "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "У безпеці камер є тест швидкості визначення пози: він підказує, скільки вибірок за секунду витримає ваш пристрій.",
+ "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "Перевірка налаштувань більше не повідомляє, що Frigate офлайн, у будинку, де Frigate не використовується, а кожна показана проблема має кнопку повторної перевірки."
 }

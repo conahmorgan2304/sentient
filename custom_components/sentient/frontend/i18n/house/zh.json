@@ -2373,5 +2373,6 @@
  "This recording doesn't have that many frames.": "这段录像没有那么多帧。",
  "There's no person recording from the last few days to test with.": "最近几天没有可用于测试的人物录像。",
  "The test was stopped.": "测试已停止。",
- "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "摄像头安全新增姿态速度测试，会建议您的机器每秒能处理多少个样本。"
+ "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "摄像头安全新增姿态速度测试，会建议您的机器每秒能处理多少个样本。",
+ "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "在没有使用 Frigate 的家中，设置医生不会再说 Frigate 离线，而且每个显示的问题都有重新检查的按钮。"
 }

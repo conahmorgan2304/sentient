@@ -2373,5 +2373,6 @@
  "This recording doesn't have that many frames.": "To nagranie nie ma tylu klatek.",
  "There's no person recording from the last few days to test with.": "Nie ma nagrania osoby z ostatnich dni, na którym można przeprowadzić test.",
  "The test was stopped.": "Test został zatrzymany.",
- "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "Bezpieczeństwo kamer ma test szybkości pozy, który podpowiada, ile próbek na sekundę wytrzyma twój komputer."
+ "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "Bezpieczeństwo kamer ma test szybkości pozy, który podpowiada, ile próbek na sekundę wytrzyma twój komputer.",
+ "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "Doktor konfiguracji nie zgłasza już, że Frigate jest offline w domu, w którym Frigate nie jest używany, a każdy pokazany problem ma przycisk ponownego sprawdzenia."
 }

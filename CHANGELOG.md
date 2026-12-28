@@ -9,6 +9,11 @@
 - **Pose speed test**, in the Camera security settings, checks one of your recordings at rising rates while watching Frigate, and suggests the highest rate this machine can keep up with. You choose whether to use it.
 - Longer visits and more than 1 sample a second need Pose Worker app 0.3.0. Update both together.
 
+Fixed:
+
+- The setup doctor said Frigate was offline in a house without Frigate, and the warning never went away (#542). An MQTT broker can keep an old "offline" message for Frigate, so the two Frigate warnings now appear only where the Frigate integration is set up.
+- Each problem in the setup doctor has a **Check again** button. The words "CHECK" and "FIX" looked like buttons but did nothing.
+
 ## 2.10.0
 
 The 3D house gets blinds, and the requests from discussion #538.

@@ -2373,5 +2373,6 @@
  "This recording doesn't have that many frames.": "Această înregistrare nu are atâtea cadre.",
  "There's no person recording from the last few days to test with.": "Nu există nicio înregistrare cu o persoană din ultimele zile pentru test.",
  "The test was stopped.": "Testul a fost oprit.",
- "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "Securitatea camerelor are un test de viteză pentru postură, care sugerează câte eșantioane pe secundă poate duce dispozitivul tău."
+ "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "Securitatea camerelor are un test de viteză pentru postură, care sugerează câte eșantioane pe secundă poate duce dispozitivul tău.",
+ "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "Doctorul de configurare nu mai spune că Frigate este offline într-o casă care nu folosește Frigate, iar fiecare problemă afișată are un buton pentru o nouă verificare."
 }

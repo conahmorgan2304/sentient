@@ -2373,5 +2373,6 @@
  "This recording doesn't have that many frames.": "이 녹화에는 그만큼의 프레임이 없습니다.",
  "There's no person recording from the last few days to test with.": "테스트할 최근 며칠간의 사람 녹화가 없습니다.",
  "The test was stopped.": "테스트를 중지했습니다.",
- "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "카메라 보안에 자세 속도 테스트가 있어 기기가 초당 몇 개의 샘플을 감당할 수 있는지 제안합니다."
+ "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "카메라 보안에 자세 속도 테스트가 있어 기기가 초당 몇 개의 샘플을 감당할 수 있는지 제안합니다.",
+ "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "Frigate를 사용하지 않는 집에서 설정 닥터가 더 이상 Frigate가 오프라인이라고 하지 않으며, 표시된 문제마다 다시 확인하는 버튼이 있습니다."
 }

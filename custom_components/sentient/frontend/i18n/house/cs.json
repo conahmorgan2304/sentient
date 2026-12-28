@@ -2373,5 +2373,6 @@
  "This recording doesn't have that many frames.": "Tento záznam nemá tolik snímků.",
  "There's no person recording from the last few days to test with.": "Z posledních dnů není žádný záznam osoby, na kterém by šlo testovat.",
  "The test was stopped.": "Test byl zastaven.",
- "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "Zabezpečení kamer má test rychlosti pózy, který navrhne, kolik vzorků za sekundu váš stroj zvládne."
+ "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "Zabezpečení kamer má test rychlosti pózy, který navrhne, kolik vzorků za sekundu váš stroj zvládne.",
+ "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "Kontrola nastavení už nehlásí, že je Frigate offline, v domě, kde se Frigate nepoužívá, a každý zobrazený problém má tlačítko pro novou kontrolu."
 }

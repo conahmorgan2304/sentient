@@ -2373,5 +2373,6 @@
  "This recording doesn't have that many frames.": "Dette opptaket har ikke så mange bilder.",
  "There's no person recording from the last few days to test with.": "Det finnes ikke noe personopptak fra de siste dagene å teste med.",
  "The test was stopped.": "Testen ble stoppet.",
- "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "Kamerasikkerhet har en hastighetstest for kroppsstilling, som foreslår hvor mange prøver i sekundet maskinen din klarer."
+ "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "Kamerasikkerhet har en hastighetstest for kroppsstilling, som foreslår hvor mange prøver i sekundet maskinen din klarer.",
+ "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "Oppsettsdoktoren sier ikke lenger at Frigate er frakoblet i et hus som ikke bruker Frigate, og hvert problem har en knapp for å sjekke på nytt."
 }

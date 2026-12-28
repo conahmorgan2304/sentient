@@ -2373,5 +2373,6 @@
  "This recording doesn't have that many frames.": "Αυτή η εγγραφή δεν έχει τόσα καρέ.",
  "There's no person recording from the last few days to test with.": "Δεν υπάρχει εγγραφή ατόμου από τις τελευταίες ημέρες για δοκιμή.",
  "The test was stopped.": "Η δοκιμή διακόπηκε.",
- "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "Η ασφάλεια καμερών έχει δοκιμή ταχύτητας στάσης, που προτείνει πόσα δείγματα ανά δευτερόλεπτο αντέχει το μηχάνημά σας."
+ "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "Η ασφάλεια καμερών έχει δοκιμή ταχύτητας στάσης, που προτείνει πόσα δείγματα ανά δευτερόλεπτο αντέχει το μηχάνημά σας.",
+ "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "Ο γιατρός ρύθμισης δεν λέει πλέον ότι το Frigate είναι εκτός σύνδεσης σε σπίτι που δεν χρησιμοποιεί Frigate, και κάθε πρόβλημα έχει κουμπί για νέο έλεγχο."
 }

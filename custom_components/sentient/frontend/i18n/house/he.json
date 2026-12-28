@@ -2373,5 +2373,6 @@
  "This recording doesn't have that many frames.": "בהקלטה הזו אין כל כך הרבה פריימים.",
  "There's no person recording from the last few days to test with.": "אין הקלטה של אדם מהימים האחרונים לבדיקה.",
  "The test was stopped.": "הבדיקה נעצרה.",
- "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "באבטחת המצלמות יש בדיקת מהירות תנוחה, שמציעה כמה דגימות בשנייה המכשיר שלך יכול לעמוד בהן."
+ "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "באבטחת המצלמות יש בדיקת מהירות תנוחה, שמציעה כמה דגימות בשנייה המכשיר שלך יכול לעמוד בהן.",
+ "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "רופא ההגדרות כבר לא אומר ש-Frigate לא מקוון בבית שלא משתמש ב-Frigate, ולכל בעיה שהוא מציג יש כפתור לבדיקה חוזרת."
 }
