@@ -297,8 +297,8 @@ def clean_plan(plan: dict[str, Any]) -> dict[str, Any]:
         if item["kind"] in ITEM_KINDS:
             item["name"] = text(row.get("name"))
             if item["kind"] == "steps":
-                if row.get("shape"):
-                    item["shape"] = one_of(row["shape"], STEPS)
+                if row.get("bend"):
+                    item["bend"] = one_of(row["bend"], STEPS)
                     if row.get("turned"):  # up the other way than the one it takes by itself
                         item["turned"] = 1
                 if row.get("rail"):

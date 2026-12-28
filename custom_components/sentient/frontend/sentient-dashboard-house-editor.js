@@ -113,7 +113,7 @@ const KEEP = {
   rooms: ["id", "name", "f", "r", "kind", "area", "of", "turn", "hub", "out", "own", "floor", "walls", "shape", "up"],
   openings: ["id", "name", "room", "side", "at", "w", "door", "gate", "inner", "sensor", "unwired", "style", "blind", "shade", "cover", "uncover"],
   stairs: ["id", "f", "r", "up", "leg"],
-  items: ["id", "name", "kind", "f", "r", "turn", "device", "undevice", "start", "shape", "turned", "rail"],
+  items: ["id", "name", "kind", "f", "r", "turn", "device", "undevice", "start", "bend", "turned", "rail"],
 };
 const layer = (o) => (o.kind === "rug" ? 0 : SMALL.includes(o.kind) || ["hood", "aircon", "panel", "smoke"].includes(o.kind) ? 2 : 1); // a rug lies under the rest, a kettle stands on them
 const isCamera = (o) => o?.wide !== undefined;
@@ -807,7 +807,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
           const flight = ground().flights.find((q) => q.id === o.id) || waysOf(o)[0],
             at = ([x, z]) => `${X(x)} ${Y(z)}`,
             line = (points) => `M${points.map(at).join("L")}`;
-          let p = o.shape ? `${line(outlineOf(flight))}Z` : "";
+          let p = o.bend ? `${line(outlineOf(flight))}Z` : "";
           for (let i = 1; i < 4; i++) p += line([flight.spot(i / 4, 0), flight.spot(i / 4, 1)]);
           h += `<path d="${p}" class="tread"/>`;
           if (o.rail && flight.step) h += `<path d="${railsOf(flight).map((way) => line(way.map(([x, , z]) => [x, z]))).join("")}" class="rail"/>`;
@@ -1161,7 +1161,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       const flat = (o.turn >> 1) % 2;
       h = `<p class="big">${FURNITURE[o.kind][0]}</p><div class="nums">${num(flat ? "d" : "w", "Wide", flat ? o.r[3] - o.r[1] : o.r[2] - o.r[0])}${num(flat ? "w" : "d", "Deep", flat ? o.r[2] - o.r[0] : o.r[3] - o.r[1])}</div>${worksWith(o)}${rules(deviceOf(o))}<div class="row"><button data-e="twist">Turn it</button><button data-e="twin">Add another</button>${bin("Remove")}</div>`;
     } else if (sel.t === "item" && o.kind === "steps")
-      h = `<p class="big">Steps</p><p>Put them where higher and lower ground meet. They go up to the higher side by themselves.</p><div class="nums"><label>Shape<select data-s="shape">${LOOKS.steps.map(([k, n]) => `<option value="${k}" ${(o.shape || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Handrail<select data-s="rail">${LOOKS.rail.map(([k, n]) => `<option value="${k}" ${(o.rail || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label></div><div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${num("d", "Front to back", o.r[3] - o.r[1])}</div><div class="row">${o.shape ? `<button data-e="bend">Turn them the other way</button>` : ""}${bin("Remove")}</div>`;
+      h = `<p class="big">Steps</p><p>Put them where higher and lower ground meet. They go up to the higher side by themselves.</p><div class="nums"><label>Shape<select data-s="bend">${LOOKS.steps.map(([k, n]) => `<option value="${k}" ${(o.bend || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Handrail<select data-s="rail">${LOOKS.rail.map(([k, n]) => `<option value="${k}" ${(o.rail || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label></div><div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${num("d", "Front to back", o.r[3] - o.r[1])}</div><div class="row">${o.bend ? `<button data-e="turnround">Turn them the other way</button>` : ""}${bin("Remove")}</div>`;
     else if (sel.t === "item")
       h = `${named(o.name, "Name")}<div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${o.kind === "round" || o.kind === "pond" ? "" : num("d", "Front to back", o.r[3] - o.r[1])}</div>${worksWith(o)}${rules(deviceOf(o))}<div class="row">${bin("Remove")}</div>`;
     else if (sel.t === "stairs")
@@ -1910,7 +1910,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
           o.up = { N: "E", E: "S", S: "W", W: "N" }[o.up];
           reshape(o, o.r[3] - o.r[1], o.r[2] - o.r[0]);
         }),
-      bend: () =>
+      turnround: () =>
         act(() => {
           if (o.turned) delete o.turned;
           else o.turned = 1;
@@ -2142,10 +2142,10 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         settleDoor(o);
         return;
       }
-      if (x.dataset.s === "shape" || x.dataset.s === "rail") {
+      if (x.dataset.s === "bend" || x.dataset.s === "rail") {
         if (x.value) o[x.dataset.s] = x.value;
         else delete o[x.dataset.s];
-        if (x.dataset.s === "shape") delete o.turned;
+        if (x.dataset.s === "bend") delete o.turned;
         return;
       }
       if (x.dataset.s === "blind") {

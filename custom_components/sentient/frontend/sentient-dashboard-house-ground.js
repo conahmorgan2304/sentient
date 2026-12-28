@@ -46,22 +46,22 @@ export function groundOf(home, f = 0) {
    it, u of the way up, `side` across it (0 is on the left going up, 1 on the right), `off` metres before its foot or past its top.
    along(x, z): how far up a point is. */
 const EIGHTH = Math.SQRT1_2;
-export function waysOf({r:[a, b, c, d], shape}) {
+export function waysOf({r:[a, b, c, d], bend}) {
   const w = c - a, h = d - b, mx = (a + c) / 2, mz = (b + d) / 2;
-  if (shape === "curved") {
+  if (bend === "curved") {
     // the corner it turns round, where its foot runs to from there, and where its top does
     return [[a, d, c, b], [c, d, a, b], [a, b, c, d], [c, b, a, d]].flatMap(([x, z, fx, fz]) => [0, 1].map((upright) => {
       const right = Math.sign((fx - x) * (z - fz)) * (upright ? -1 : 1) > 0;   // the corner is on its left, so it bends that way
       const at = (angle, k) => upright ? [x + (fx - x) * Math.sin(angle) * k, z + (fz - z) * Math.cos(angle) * k] : [x + (fx - x) * Math.cos(angle) * k, z + (fz - z) * Math.sin(angle) * k];
-      return {shape, line:`${x},${z}`, bend:right ? 0 : 1, spot:(u, side, off = 0) => {
+      return {shape:bend, line:`${x},${z}`, turns:right ? 0 : 1, spot:(u, side, off = 0) => {
         const [px, pz] = at(u * Math.PI / 2, right ? side : 1 - side), [qx, qz] = off ? [fx > x ? 1 : -1, fz > z ? 1 : -1] : [0, 0], out = Math.abs(off);
         return !off ? [px, pz] : (off < 0) !== Boolean(upright) ? [px, pz - qz * out] : [px - qx * out, pz];
       }, along:(px, pz) => { const i = Math.abs(px - x) / w, j = Math.abs(pz - z) / h; return (upright ? Math.atan2(i, j) : Math.atan2(j, i)) / (Math.PI / 2); }};
     }));
   }
-  if (shape === "diagonal") return [1, -1].flatMap((turn) => [1, -1].map((up) => {
+  if (bend === "diagonal") return [1, -1].flatMap((turn) => [1, -1].map((up) => {
     const out = (x, z) => [mx + (x - turn * z) * EIGHTH, mz + (turn * x + z) * EIGHTH];
-    return {shape, line:`${turn}`, spot:(u, side, off = 0) => out((side - .5) * w * up, (.5 - u) * h * up - off * up), along:(px, pz) => .5 - ((pz - mz) - turn * (px - mx)) * EIGHTH * up / h};
+    return {shape:bend, line:`${turn}`, spot:(u, side, off = 0) => out((side - .5) * w * up, (.5 - u) * h * up - off * up), along:(px, pz) => .5 - ((pz - mz) - turn * (px - mx)) * EIGHTH * up / h};
   }));
   return ["N", "S", "E", "W"].map((way) => {
     const flat = way === "N" || way === "S", up = way === "N" || way === "E" ? 1 : -1;
@@ -73,7 +73,7 @@ export function waysOf({r:[a, b, c, d], shape}) {
 export function outlineOf(way, from = 0) {
   const n = way.shape === "curved" ? Math.max(2, Math.ceil((1 - from) * 10)) : 1, edge = (side) => Array.from({length:n + 1}, (_, i) => way.spot(from + (1 - from) * i / n, side));
   if (way.shape !== "curved") return [...edge(0), ...edge(1).reverse()];
-  return [way.spot(0, way.bend), ...edge(1 - way.bend)];   // it comes to a point at the corner it goes round
+  return [way.spot(0, way.turns), ...edge(1 - way.turns)];   // it comes to a point at the corner it goes round
 }
 /* The rails of a flight, as lines to follow: what was asked for, going up it. Each point is on the ground beside the steps, with the height there. */
 export function railsOf(flight) {

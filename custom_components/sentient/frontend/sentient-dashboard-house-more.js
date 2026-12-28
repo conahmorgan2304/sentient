@@ -55,7 +55,7 @@ export function leftOn(home, {open = [], lamps = [], things = [], works = [], mu
   const sleeps = (id) => night && ["bedroom", "kids"].includes(rooms.get(id)?.kind);
   const add = (row, kind, more) => { if (steady.has(row.id) || had.has(row.id)) return; had.add(row.id); rows.push({id:row.id, name:row.name, room:rooms.get(row.room)?.id || "", kind, ...more}); };
   for (const row of open) if (!sleeps(row.room) || row.door) add(row, "open", {minutes:row.minutes, door:row.door});
-  for (const row of works) if (["cooker", "heater", "kettle", "toaster"].includes(row.kind)) add(row, "hot", {piece:row.piece, can:row.can});
+  for (const row of works) if (["cooker", "oven", "stove", "fireplace", "heater", "kettle", "toaster"].includes(row.kind)) add(row, "hot", {piece:row.piece, can:row.can});
   for (const row of lamps) if (!sleeps(row.room)) add(row, "light", {can:true});
   for (const row of works) if (!sleeps(row.room)) add(row, row.kind === "speaker" ? "music" : "thing", {piece:row.piece, can:row.can});
   for (const row of things) if (!sleeps(row.room)) add(row, "thing", {can:true});
