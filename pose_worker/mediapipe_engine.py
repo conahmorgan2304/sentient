@@ -4,9 +4,9 @@ from __future__ import annotations
 import os
 
 if __package__:
-    from .crops import MAX_CROPS, MAX_DETECTIONS, SIDE, letterbox, resize, window
+    from .crops import MAX_CROPS, MAX_DETECTIONS, SIDE, add_new, letterbox, missed, resize, search_area, window
 else:
-    from crops import MAX_CROPS, MAX_DETECTIONS, SIDE, letterbox, resize, window
+    from crops import MAX_CROPS, MAX_DETECTIONS, SIDE, add_new, letterbox, missed, resize, search_area, window
 
 COCO_FROM_MEDIAPIPE = (0, 2, 5, 7, 8, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28)
 
@@ -53,26 +53,41 @@ def create():
                                "score": sum(p[2] for p in visible) / len(visible), "points": points})
         return candidates
 
-    def infer(rgb):
-        height, width = rgb.shape[:2]
-        scale = min(1, SIDE / max(width, height))
+    def people(rgb, crop):
+        """Person boxes in one part of the frame, in whole frame pixels."""
+        x, y, x1, y1 = crop
+        width, height = x1 - x, y1 - y
+        scale = SIDE / max(width, height)
+        if crop == (0, 0, rgb.shape[1], rgb.shape[0]):
+            scale = min(1, scale)
         scan_w, scan_h = max(1, round(width * scale)), max(1, round(height * scale))
-        detections = []
-        for result in detector.detect(image(resize(rgb, scan_w, scan_h))).detections:
+        found = []
+        for result in detector.detect(image(resize(rgb[y:y1, x:x1], scan_w, scan_h))).detections:
             b = result.bounding_box
             left = max(0, round(b.origin_x * width / scan_w))
             top = max(0, round(b.origin_y * height / scan_h))
             right = min(width, round((b.origin_x + b.width) * width / scan_w))
             bottom = min(height, round((b.origin_y + b.height) * height / scan_h))
             if right > left and bottom > top:
-                detections.append((left, top, right, bottom))
+                found.append((x + left, y + top, x + right, y + bottom))
+        return found
+
+    def infer(rgb, near=None):
+        height, width = rgb.shape[:2]
+        frame = 0, 0, width, height
+        detections = people(rgb, frame)
+        area = near and [near[0] * width, near[1] * height, near[2] * width, near[3] * height]
+        whole = bool(detections)
+        if missed(area, detections):
+            add_new(detections, people(rgb, search_area(near, width, height)))
         if not detections:
             return [], []
-        candidates = poses(rgb, (0, 0, width, height))
+        candidates = poses(rgb, frame) if whole else []
         for box in detections[:MAX_CROPS]:
             candidates.extend(poses(rgb, window(box, width, height)))
         boxes = [[left / width, top / height, right / width, bottom / height]
                  for left, top, right, bottom in detections]
         return boxes, candidates
 
+    infer.uses_near = True
     return infer

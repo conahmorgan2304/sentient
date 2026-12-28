@@ -28,11 +28,52 @@ CHILD_REASONS = {UNSUPPORTED_CLIP: "The recording's format or timing isn't suppo
                  ENGINE_FAILED: "The pose engine could not load its model or check a frame"}
 
 
+SIGHTINGS = 60
+NEAR_SECONDS = 2
+
+
 class EngineError(Exception):
     """The adapter or its model failed, as opposed to the recording."""
 
 
-def decode(clip, job, make_engine):
+def tracked(event):
+    """Where Frigate followed the person, from the event it already returned: one box size and a timed path.
+
+    Only a hint for where to look. Anything odd in it means no hint, never a failed check.
+    """
+    try:
+        data = event["data"]
+        _x, _y, width, height = (protocol.number(v, 0, 1) for v in data["box"])
+        path = [[float(protocol.number(at, 1, 1e11)), float(protocol.number(x, 0, 1)), float(protocol.number(y, 0, 1))]
+                for (x, y), at in data["path_data"]]
+    except (KeyError, TypeError, ValueError):
+        return None
+    if not path or width <= 0 or height <= 0:
+        return None
+    path.sort()
+    if len(path) > SIGHTINGS:
+        path = [path[round(i * (len(path) - 1) / (SIGHTINGS - 1))] for i in range(SIGHTINGS)]
+    return {"size": [width, height], "path": path}
+
+
+def near(track, at):
+    """The box Frigate would have drawn at one moment. Its path marks the middle of the feet."""
+    if not track:
+        return None
+    path = track["path"]
+    if at < path[0][0] - NEAR_SECONDS:
+        return None  # the clip starts before the person came into view
+    before = [point for point in path if point[0] <= at] or path[:1]
+    after = [point for point in path if point[0] > at] or path[-1:]
+    (t0, x0, y0), (t1, x1, y1) = before[-1], after[0]
+    share = min(max((at - t0) / (t1 - t0), 0), 1) if t1 > t0 else 0
+    x, y = x0 + (x1 - x0) * share, y0 + (y1 - y0) * share
+    width, height = track["size"]
+    box = max(x - width / 2, 0), max(y - height, 0), min(x + width / 2, 1), y
+    return box if box[2] > box[0] and box[3] > box[1] else None
+
+
+def decode(clip, job, make_engine, track=None):
     import av
 
     with av.open(io.BytesIO(clip), format="mp4", options={"protocol_whitelist": "file,pipe"}) as media:
@@ -59,6 +100,10 @@ def decode(clip, job, make_engine):
             engine = make_engine()  # Only constructed for an admitted, decodable replay.
         except Exception as err:
             raise EngineError from err
+        # A clip ends with its event, or its part of one. Its start is less certain: Frigate cuts at a key frame.
+        begins = (job["window"][1] if job.get("window") else job["end"]) - duration / 1000000
+        if not getattr(engine, "uses_near", False):
+            track = None  # an adapter that only takes a picture
         # Demux/decode the video stream only. An adapter never receives audio or a URL.
         for index, frame in enumerate(media.decode(stream)):
             if (index >= protocol.MAX_MEDIA_SECONDS * 60 + 5 or frame.pts is None
@@ -79,7 +124,8 @@ def decode(clip, job, make_engine):
                 continue
             rgb = frame.to_ndarray(format="rgb24")
             try:
-                detections, candidates = engine(rgb)
+                spot = near(track, begins + pts / 1000000)
+                detections, candidates = engine(rgb, spot) if spot else engine(rgb)
             except Exception as err:
                 raise EngineError from err
             # Check the adapter output before retaining it in the working process.
@@ -102,13 +148,14 @@ def child(engine_spec):
     os.sched_setaffinity(0, cpus[:2])
     module, factory = engine_spec.split(":", 1)
     job = json.loads(sys.stdin.buffer.readline(2048))
+    track = json.loads(sys.stdin.buffer.readline(16384))
     cpu = 2 * protocol.deadline(job["fps"])  # processor time on both cores
     resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu))
     clip = sys.stdin.buffer.read(protocol.MAX_CLIP_BYTES + 1)
     if not 0 < len(clip) <= protocol.MAX_CLIP_BYTES:
         raise ValueError("Invalid source size")
     try:
-        output = decode(clip, job, lambda: getattr(importlib.import_module(module), factory)())
+        output = decode(clip, job, lambda: getattr(importlib.import_module(module), factory)(), track)
         protocol.checked_result(output, job)
     except EngineError:
         sys.exit(ENGINE_FAILED)
@@ -183,7 +230,8 @@ def app(frigate, token, engine, *, client=None, cameras=None, models_ready=None)
         if not await headroom():
             raise ValueError("Frigate is busy or its stats are out of date")
         resource_path = "/api/events/" + job["event"]
-        if not _event_matches(json.loads(await get(resource_path, 262144)), job):
+        event = json.loads(await get(resource_path, 262144))
+        if not _event_matches(event, job):
             raise ValueError("Event binding failed")
         clip_path = resource_path + "/clip.mp4"
         if window := job.get("window"):
@@ -192,7 +240,7 @@ def app(frigate, token, engine, *, client=None, cameras=None, models_ready=None)
         if not await headroom():
             raise ValueError("Frigate is busy or its stats are out of date")
         begun = time.monotonic()
-        result = await infer(clip, job, engine, headroom)
+        result = await infer(clip, job, engine, headroom, tracked(event))
         frames = len(json.loads(result).get("frames", ()))
         print(f"Checked {frames} frames at {job['fps']} a second in {time.monotonic() - begun:.1f} s", flush=True)
         if not _event_matches(json.loads(await get(resource_path, 262144)), job):
@@ -204,7 +252,7 @@ def app(frigate, token, engine, *, client=None, cameras=None, models_ready=None)
     return app
 
 
-async def infer(clip, job, engine, headroom):
+async def infer(clip, job, engine, headroom, track=None):
     variables = {**os.environ, "OMP_NUM_THREADS": "2", "OPENBLAS_NUM_THREADS": "2", "MKL_NUM_THREADS": "2",
                  "CUDA_VISIBLE_DEVICES": "", "HIP_VISIBLE_DEVICES": ""}
     # The engine never inherits the HTTP authorisation secret.
@@ -215,7 +263,7 @@ async def infer(clip, job, engine, headroom):
     )
 
     async def exchange():
-        process.stdin.write(json.dumps(job).encode() + b"\n")
+        process.stdin.write(json.dumps(job).encode() + b"\n" + json.dumps(track).encode() + b"\n")
         process.stdin.write(clip)
         await process.stdin.drain()
         process.stdin.close()
