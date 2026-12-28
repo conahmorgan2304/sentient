@@ -130,6 +130,43 @@ async def test_the_ai_words_it_once_and_only_from_the_record(home, monkeypatch) 
     assert not plain["worded"] and len(plain["moments"]) == 3
 
 
+async def test_the_story_never_says_the_house_opened_a_door(home, monkeypatch) -> None:
+    """Seen in a real house: "I spoke to the phones and opened the front door", for a door somebody had opened by hand."""
+    for entity, clock in ((FRONT, "13:10"), (BACK, "13:20")):
+        home.freezer.move_to(at(18, clock))
+        home.hass.states.async_set(entity, "on", home.hass.states.get(entity).attributes)
+    home.rt.timeline.add("said", "Someone is at the front door.", "Hall", source="announce:Doorbell", phoned="Announcement")
+    home.freezer.move_to(at(18, "13:21"))
+    await async_wait_recording_done(home.hass)
+    asked = []
+
+    async def answer(_hass, data, *_args, **_more):
+        asked.append(data["instructions"])
+        return {"data": {name: "A person stood at the door, so I spoke to the phones and opened the front door." for name in data["structure"]}}
+
+    monkeypatch.setattr(stories, "async_generate", answer)
+    told = (await home.ask("story", period="today", words=True))["result"]
+    assert told["worded"] and any(row.get("opened") for row in told["moments"])
+    assert not any("I spoke to the phones" in row["say"] for row in told["moments"]), "the recorded words are used instead"
+    assert "| opened:" not in asked[0] and "it isn't recorded who opened it, and it wasn't you" in asked[0]
+    gate = next(line for line in asked[0].splitlines() if "I kept quiet: back door had just opened" in line)
+    assert "opened around then" not in gate, "said once is enough"
+
+
+@pytest.mark.parametrize(("line", "claimed"), [
+    ("A person loitered near the front door, so I spoke to the phones and opened the front door.", True),
+    ("Someone walked onto the property, so I opened the back gate and told the phones.", True),
+    ("I unlocked the door for them.", True),
+    ("I told the phones while the back gate opened.", False),
+    ("I told the phones that someone had opened it.", False),
+    ("Somebody opened the gate, and I let everyone know.", False),
+    ("The front door opened. I kept quiet.", False),
+    ("I kept quiet because the back door had just opened.", False),
+])
+def test_which_lines_take_credit_for_a_door(line: str, claimed: bool) -> None:
+    assert bool(stories._CLAIMED.search(line)) is claimed
+
+
 async def test_other_periods_and_a_quiet_one(home) -> None:
     ids = [row["id"] for row in (await home.ask("story"))["result"]["periods"]]
     assert ids == ["out0", "today", "night", "yesterday"]

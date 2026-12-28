@@ -12,6 +12,7 @@ The 3D house gets blinds, and the requests from discussion #538.
 
 Fixed:
 
+- The story of your day said Sentient had opened a door or a gate ("I spoke to the phones and opened the front door") when somebody had opened it by hand. It now says the door opened, and a line that claims otherwise is dropped for the recorded words.
 - Scrolling the page with a finger on the house switched lights and changed their brightness. Now only a tap switches a light, and only a finger that rests first and then slides sideways dims it.
 - The sun was at the wrong height when the garden is on a lower floor than the rest of the house.
 - "Why?" said "The camera saw a person" even when the picture showed nobody. It now says the camera reported one.

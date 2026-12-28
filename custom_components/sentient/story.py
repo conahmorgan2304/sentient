@@ -40,6 +40,10 @@ DAY = timedelta(hours=24)
 LINE = 260
 _CLOCK = re.compile(r"\s*\((?:[01]\d|2[0-3]):[0-5]\d\)\.?$")
 _FIGURE = re.compile(r"\d+")
+# "I told the phones and opened the front door": the house taking the credit for a door somebody opened by hand
+_CLAIMED = re.compile(
+    r"\bI\b(?:(?!\b(?:some(?:one|body)|who|they|he|she|person|people|individuals?)\b)[^.!?])*?"
+    r"\b(?:open(?:ed)?|clos(?:e|ed)|shut|(?:un)?lock(?:ed)?)\s+(?:up\s+)?(?:the|your|a|my|it|both)\b", re.I)
 # how a camera alert's reason is logged (security_reasoning.py): "said: the alarm is set (the alarm is armed away; ...)"
 _WEIGHED = re.compile(r"(?:said(?:: [^(]+)?|kept quiet: (?P<quiet>[^(]+?)) \((?P<notes>.+)\)", re.S)
 _REPORTED = re.compile(r"Frigate reported ([^;]+)")
@@ -470,10 +474,20 @@ class Story:
             parts.append(_sentence(m.why))
         return " ".join(parts)[:600]
 
+    def _record(self, m: Moment) -> str:
+        """The moment as the AI is given it. A door that opened says so in a sentence of its own, so it can't be read as something
+        the house did, and only once: "I kept quiet: front door had just opened" has said it already."""
+        told = self.plain(m)
+        parts = [f"{dt_util.as_local(m.at):%H:%M}", told]
+        if doors := [name for name in m.opened if not re.search(rf"\b{re.escape(name)}\b[^.!?“]*\bopened\b", told, re.I)]:
+            parts.append(f"{' and '.join(doors)} opened around then; it isn't recorded who opened {'it' if len(doors) == 1 else 'them'}, and it wasn't you")
+        if any(row["kind"] == "phoned" for row in m.did):
+            parts.append("You also sent a notification to the phones")
+        return " | ".join(parts)
+
     async def _words(self, period: dict[str, Any], shown: list[Moment]) -> list[str] | None:
         """The same moments told as a story, one line each. None when the AI can't: the recorded words are used."""
-        plain = [f"{dt_util.as_local(m.at):%H:%M} | {self.plain(m)}" + (f" | opened: {', '.join(m.opened)}" if m.opened else "")
-                 + (" | told the phones" if any(row["kind"] == "phoned" for row in m.did) else "") for m in shown]
+        plain = [self._record(m) for m in shown]
         key = (period["id"], *plain)
         rt = self._rt()
         async with self._lock:
@@ -487,7 +501,9 @@ class Story:
                     "You are the house, telling somebody who lives here what happened, one moment at a time, while the screen shows it. "
                     "Below is the record: the time, what was seen, and what you said or why you kept quiet. For each numbered moment write "
                     "one or two short spoken sentences, at most 30 words, warm and plain, in the past tense and the first person for what "
-                    "you did. Use only what the record says. Don't guess who anybody was, don't add a time or a number that isn't there, "
+                    "you did. Use only what the record says. You never opened or closed a door or a gate. The record doesn't say "
+                    "who did, so say that the door opened, and only where it matters. "
+                    "Don't guess who anybody was, don't add a time or a number that isn't there, "
                     "don't repeat the time, and don't greet or sum up. "
                     f"Write in {write_in(self.hass, self.options, spoken=True)}.\n\n"
                     + "\n".join(f"{i}. {line}" for i, line in enumerate(plain, 1))),
@@ -511,7 +527,7 @@ class Story:
 
     def _checked(self, line: Any, source: str, m: Moment) -> str:
         line = " ".join(line.split()) if isinstance(line, str) else ""
-        if not line or len(line) > LINE or not set(_FIGURE.findall(line)) <= set(_FIGURE.findall(source)):
+        if not line or len(line) > LINE or _CLAIMED.search(line) or not set(_FIGURE.findall(line)) <= set(_FIGURE.findall(source)):
             return self.plain(m)
         return _sentence(line)
 
