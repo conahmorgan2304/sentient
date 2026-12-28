@@ -2426,7 +2426,7 @@ export function createHouse(app) {
       const next = inventory(hass(), profile()), made = houseOf(hass(), next, app.plan());
       asGuests = forGuests();
       if (asGuests) onlyForGuests(made);
-      if (!wants("blinds")) {   // switched off: none is drawn, read or moved, and a garage door is a plain one
+      if (!wants("blinds")) {   // switched off: none is drawn, read or moved, and a garage door goes by its contact sensor alone
         made.openings = made.openings.map(({blind, cover, shade, ...row}) => row);
         made.contacts = made.contacts.filter((contact) => !contact.cover);
       }

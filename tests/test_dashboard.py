@@ -27,6 +27,7 @@ from custom_components.sentient.const import (
 from custom_components.sentient.dashboard import (
     FURNITURE,
     URL_PATH,
+    _shown_plan,
     async_register_dashboard,
     clean_plan,
     dashboard_settings,
@@ -369,6 +370,39 @@ def test_house_layout_keeps_a_gardens_shape_heights_steps_and_the_colours_outsid
         clean_plan({**plan, "stairs": [{**flights[0], "leg": 3}]})
 
 
+def test_house_layout_keeps_blinds_kinds_of_door_steps_and_roof_panels():
+    window = {"id": "bw", "name": "Window", "room": "r1", "side": "N", "at": 0.5, "w": 1.2, "blind": "roller", "shade": "#d9508a", "cover": "cover.den"}
+    garage = {**window, "id": "gd", "name": "Garage", "side": "W", "w": 2.4, "door": 1, "style": "garage", "cover": "cover.garage"}
+    for key in ("blind", "shade"):
+        del garage[key]
+    low = {"id": "low", "name": "Garden", "f": 0, "r": [0, 6, 6, 9], "kind": "garden", "of": "r2", "out": 1, "up": -0.6, "floor": {"is": "asphalt", "colour": "#6b747c"}}
+    steps = {"id": "st", "name": "Steps", "kind": "steps", "f": 0, "r": [4, 6, 5, 7], "bend": "curved", "turned": 1, "rail": "both"}
+    pieces = [{"id": f"p{i}", "kind": kind, "f": 0, "r": [0, 0, 1, 1]} for i, kind in enumerate(("dishwasher", "fireplace", "mower", "solar", "pergola", "car"))]
+    plan = {**HOUSE_PLAN, "rooms": [*HOUSE_PLAN["rooms"], low], "openings": [window, garage], "items": [*HOUSE_PLAN["items"], steps, *pieces],
+            "outside": {"solar": {"side": "both"}}}
+    kept = clean_plan(plan)
+    assert kept == plan
+    assert clean_plan(kept) == kept
+    # a garage door has no blind at it, a plain window nothing that moves it, and straight steps nothing to turn round
+    assert "blind" not in clean_plan({**plan, "openings": [{**garage, "blind": "roller"}]})["openings"][0]
+    assert not {"shade", "cover"} & set(clean_plan({**plan, "openings": [{**window, "blind": ""}]})["openings"][0])
+    straight = clean_plan({**plan, "items": [{**steps, "bend": ""}]})["items"][0]
+    assert "turned" not in straight and straight["rail"] == "both"
+    for wrong in ({"blind": "tinfoil"}, {"shade": "red"}, {"cover": "light.den"}, {"door": 1, "style": "trap"}):
+        with pytest.raises(ValueError):
+            clean_plan({**plan, "openings": [{**window, **wrong}]})
+    for wrong in ({"bend": "spiral"}, {"rail": "gold"}):
+        with pytest.raises(ValueError):
+            clean_plan({**plan, "items": [{**steps, **wrong}]})
+    for solar in ("both", {"side": "left"}, {"side": None}):
+        with pytest.raises(ValueError):
+            clean_plan({**plan, "outside": {"solar": solar}})
+    # what moves it is not told to somebody who may not see it
+    seen = _shown_plan(plan, lambda entity: entity != "cover.den")
+    assert "cover" not in seen["openings"][0] and seen["openings"][0]["uncover"] == 1
+    assert seen["openings"][1]["cover"] == "cover.garage"
+
+
 def test_house_layout_keeps_cameras_gates_and_shed_doors():
     view = {"aim": 200, "h": 2.4, "wide": 90, "far": 6.5}
     yard = next(room["id"] for room in HOUSE_PLAN["rooms"] if room.get("out"))
@@ -477,6 +511,8 @@ def test_house_hidden_list_names_only_what_someone_can_see():
 def test_house_furniture_is_the_same_list_on_both_sides():
     source = (Path(__file__).parent.parent / "custom_components/sentient/frontend/sentient-dashboard-house-furniture.js").read_text(encoding="utf-8")
     drawn = re.findall(r'^  (\w+):\["[A-Z]', source.split("export const FURNITURE")[1].split("export const isFurniture")[0], re.M)
+    machines = (Path(__file__).parent.parent / "custom_components/sentient/frontend/sentient-dashboard-house-machines.js").read_text(encoding="utf-8")
+    drawn += re.findall(r'^    (\w+):\["[A-Z]', machines, re.M)
     assert sorted(drawn) == sorted(FURNITURE)
 
 

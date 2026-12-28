@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.10.0
+
+The 3D house gets blinds, and the requests from discussion #538.
+
+- **Blinds, curtains and shutters.** Add one to any window or glass door in **Edit house layout**, or take it off: roller, Venetian, vertical and Roman blinds, curtains and outside shutters, in any colour. It stands on the house as the real one does and moves when that moves. Tap it to open, stop or close it, and to set how far when its motor can stop partway. A blind that is down keeps the sun out of the room on the model too. It finds its own cover in Home Assistant, or you choose one. New switch: **Blinds, curtains and garage doors** in Settings, on by default.
+- **New doors.** French doors, sliding glass doors, and garage doors that open and close with the real one. A garage door asks for a second tap before it opens.
+- **19 pieces for indoors:** dishwasher, oven, cooker hood, food processor, wine cooler, fireplace, pellet stove, water heater, air conditioner, dehumidifier, vacuum cleaner, games console, home cinema, control panel, server rack, home battery, water softener, smoke or CO alarm, and leak sensor. Each one shows when it's working. A tap never lights an oven, a stove or a fire.
+- **For the garden:** pergola, vegetable patch, solar panels, robot mower, garden light, car, motorbike and bicycle; asphalt; steps that curve or run diagonally; and handrails. The roof can have solar panels at the front, the back or both.
+- **Clouds stay above the house** instead of going behind it.
+
+Fixed:
+
+- Scrolling the page with a finger on the house switched lights and changed their brightness. Now only a tap switches a light, and only a finger that rests first and then slides sideways dims it.
+- The sun was at the wrong height when the garden is on a lower floor than the rest of the house.
+- "Why?" said "The camera saw a person" even when the picture showed nobody. It now says the camera reported one.
+
 ## 2.9.0
 
 - Optional local pose evidence in Security for administrator-selected Frigate person recordings. An independently managed provider supplies sampled landmarks, confidence and coverage. The overlay follows the original recording’s presentation timestamps and is off by default.

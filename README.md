@@ -271,6 +271,8 @@ Core also lists what needs attention, such as a low battery or a device that has
 
 An optional **House view** beside the dashboard shows your home as a 3D model, lit by its real lights, with its gardens around it and its cameras and open doors, windows and gates marked. The sun and the moon stand where they really are, behind the day's cloud. Tap the house and it opens into its floors.
 
+Blinds, curtains, shutters and garage doors stand on it as they really are, and a tap moves them. Add one to a window in **Edit house layout**, where you'll also find appliances, garden pieces, cars, steps and solar panels to place.
+
 ![The house as a closed 3D model in the rain, with two open windows and a camera marked, a fenced garden with a shed, pond and trampoline, and the orb beside it](docs/images/sentient-house-view.webp)
 
 ![The house opened into two floors either side of the orb, with furnished, lit rooms, a button for each light and the day's activity along the bottom](docs/images/sentient-house-view-open.webp)

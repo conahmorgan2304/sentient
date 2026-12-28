@@ -90,11 +90,14 @@ function survey(home, f) {
   const yardAt = (x, z) => yards.findLast((yard) => inShape(yard.points, x, z));
   const plain = (x, z) => indoor(x, z) ? indoors : yardAt(x, z) || null;
   /* A flight of steps joins the ground on two of its sides: the two that differ most. It goes up from the lower one. */
-  const level = (points) => { const met = points.map(([x, z]) => plain(x, z)).filter(Boolean); return met.length ? met.reduce((sum, one) => sum + one.up, 0) / met.length : null; };
+  const level = (points, bent) => {
+    const met = points.map(([x, z]) => plain(x, z)).filter(Boolean).map((one) => one.up);
+    return !met.length ? null : bent ? Math[bent](...met) : +(met.reduce((sum, up) => sum + up, 0) / met.length).toFixed(4);   // an end that isn't square to an edge can stand on both sides of it
+  };
   const flights = steps.map((item) => {
     const middle = [(item.r[0] + item.r[2]) / 2, (item.r[1] + item.r[3]) / 2], here = yardAt(...middle)?.up ?? 0;
     const ways = waysOf(item).map((way) => {
-      const [low, high] = [-.12, .12].map((off) => level([.2, .5, .8].map((side) => way.spot(off < 0 ? 0 : 1, side, off))) ?? here);
+      const [low, high] = [["min", -.12], ["max", .12]].map(([end, off]) => level([.2, .5, .8].map((side) => way.spot(off < 0 ? 0 : 1, side, off)), way.shape !== "straight" && end) ?? here);
       return {way, low, high};
     }).sort((a, b) => b.high - b.low - a.high + a.low);
     // the way that climbs most; "turn them round" takes the next best that isn't just the same one backwards
