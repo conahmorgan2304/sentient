@@ -111,7 +111,7 @@ def _why_alerted(why: str) -> str:
 
     def seen(match: re.Match[str]) -> str:
         *rest, last = [f"{'an' if name[0] in 'aeiou' else 'a'} {name.replace('_', ' ')}" for name in match[1].split(", ")]
-        return f"the camera saw {', '.join(rest)} and {last}" if rest else f"the camera saw {last}"
+        return f"the camera reported {', '.join(rest)} and {last}" if rest else f"the camera reported {last}"
 
     notes = _REPORTED.sub(seen, weighed["notes"])
     quiet = _sentence(weighed["quiet"]) if weighed["quiet"] else ""

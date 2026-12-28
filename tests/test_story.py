@@ -203,11 +203,11 @@ async def test_a_camera_alerts_reason_is_in_plain_words(home) -> None:
         return home.rt.story.moments(dt_util.utcnow() - timedelta(minutes=1), dt_util.utcnow(), lambda _entity: True)[-1].why
 
     home.freezer.move_to(at(18, "02:00"))
-    assert why(frigate_labels=["person"]) == "The camera saw a person."
-    assert why(frigate_labels=["person", "umbrella", "license_plate"]) == "The camera saw a license plate, a person and an umbrella."
+    assert why(frigate_labels=["person"]) == "The camera reported a person."
+    assert why(frigate_labels=["person", "umbrella", "license_plate"]) == "The camera reported a license plate, a person and an umbrella."
     assert why(alarm_state="armed_away", everyone_away=True) == "The alarm is armed away. Everyone is out."
     assert why(entries_opened=[("Back door (patio)", 50)], frigate_labels=["person"]) == (
-        "Probably someone from the house going out. Back door (patio) opened 1 minute before. The camera saw a person.")
+        "Probably someone from the house going out. Back door (patio) opened 1 minute before. The camera reported a person.")
     assert why() == "Nothing else in the house to go on."
 
 
