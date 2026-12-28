@@ -1,4 +1,5 @@
 {
+ "Voice identification uses the current match and never guesses from a previous speaker.": "Röstidentifiering använder den aktuella matchningen och gissar aldrig utifrån en tidigare talare.",
  "The house heating is already enabled.": "Husets värme är redan aktiverad.",
  "Sentient now says when the house heating is already enabled.": "Sentient säger nu till om husets värme redan är aktiverad.",
  "Timed switch commands now check the exact device before asking for confirmation.": "Vid tidsinställda kommandon för att slå på eller av kontrolleras nu exakt vilken enhet du menar innan du ombeds bekräfta.",

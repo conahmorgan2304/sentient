@@ -1,4 +1,5 @@
 {
+ "Voice identification uses the current match and never guesses from a previous speaker.": "आवाज़ की पहचान मौजूदा मिलान पर आधारित है और पिछले वक्ता के आधार पर कभी अनुमान नहीं लगाती।",
  "The house heating is already enabled.": "घर की हीटिंग पहले से चालू है।",
  "Sentient now says when the house heating is already enabled.": "Sentient अब बताता है कि घर की हीटिंग पहले से चालू है।",
  "Timed switch commands now check the exact device before asking for confirmation.": "तय समय पर चालू या बंद करने के आदेशों के लिए अब पुष्टि माँगने से पहले सही डिवाइस की जाँच की जाती है।",

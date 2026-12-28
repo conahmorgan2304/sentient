@@ -27,7 +27,8 @@ async def test_local_identity_answer(hass, phrase, speaker_id, name, guest, expe
     obj, runtime = agent(hass, {"conversation_sessions": True})
     runtime.speech = SimpleNamespace(guest_mode=guest)
     turn = request(phrase)
-    lookup = Mock(return_value=SimpleNamespace(speaker_id=speaker_id, display_name=name))
+    lookup = Mock(return_value=SimpleNamespace(speaker_id=speaker_id, display_name=name,
+                                              reason="matched" if speaker_id else "below_threshold"))
     hass.data[SPEAKER_FOR_TURN] = lookup
 
     with patch.object(obj, "_process_turn", new_callable=AsyncMock) as process:
@@ -129,7 +130,7 @@ async def test_identity_question_invalidates_pending_confirmations(hass):
     session.pending = {"summary": "turn on a device"}
     session.question = "Shall I turn it on?"
     runtime.alarm_confirmations = {(turn.conversation_id, turn.device_id, turn.context.user_id): object()}
-    hass.data[SPEAKER_FOR_TURN] = Mock(return_value=SimpleNamespace(speaker_id="one", display_name="Alex"))
+    hass.data[SPEAKER_FOR_TURN] = Mock(return_value=SimpleNamespace(speaker_id="one", display_name="Alex", reason="matched"))
 
     await obj.async_process(turn)
 
@@ -144,3 +145,37 @@ def test_voice_adapter_is_not_a_downstream_ai_or_backup(hass):
 
     assert obj.main_agent is None
     assert obj.backup_agent == DEFAULT_BACKUP_AGENT
+
+
+@pytest.mark.parametrize("phrase", [
+    "Uh, do you know who's speaking about the sound of my voice?",
+    "Can you tell who I am by the way I'm speaking?",
+    "Tell who I am by the way I'm speaking.",
+    "Can you tell who's speaking right now by my voice?",
+    "Can you identify me from my voice?",
+    "Do you know who I am?",
+    "Can you recognise my voice?",
+    "Whose voice is this?",
+])
+@pytest.mark.parametrize("reason", ["below_threshold", "carried_over", "insufficient_speech", "ambiguous", "engine_unavailable"])
+async def test_natural_identity_question_never_inherits_a_previous_match(hass, phrase, reason):
+    obj, runtime = agent(hass, {"conversation_sessions": True, "voice_id": True})
+    runtime.speech = SimpleNamespace(guest_mode=False)
+    turn = request(phrase)
+    # A carried name (or malformed result) must never become fresh evidence.
+    hass.data[SPEAKER_FOR_TURN] = Mock(return_value=SimpleNamespace(
+        speaker_id="old-profile", display_name="Alex", reason=reason))
+    with patch.object(obj, "_process_turn", new_callable=AsyncMock) as process:
+        result = await obj.async_process(turn)
+    process.assert_not_awaited()
+    assert result.response.speech["plain"]["speech"] == "I couldn't match your voice to a profile this time."
+
+
+@pytest.mark.parametrize("phrase", [
+    "Who is speaking on the radio?", "Who's speaking at the front door?",
+    "Can you tell who's speaking in this recording?",
+    "Who was speaking earlier?", "Who is speaking about the garden?",
+])
+def test_unrelated_speaker_questions_are_not_intercepted(phrase):
+    from custom_components.sentient.speaker_identity import identity_question
+    assert not identity_question(request(phrase))

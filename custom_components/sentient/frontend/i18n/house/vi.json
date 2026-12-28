@@ -1,4 +1,5 @@
 {
+ "Voice identification uses the current match and never guesses from a previous speaker.": "Nhận dạng giọng nói dùng kết quả khớp hiện tại và không bao giờ suy đoán từ người nói trước.",
  "The house heating is already enabled.": "Hệ thống sưởi trong nhà đã được bật.",
  "Sentient now says when the house heating is already enabled.": "Giờ đây Sentient sẽ báo nếu hệ thống sưởi trong nhà đã được bật.",
  "Timed switch commands now check the exact device before asking for confirmation.": "Các lệnh bật hoặc tắt theo giờ hiện kiểm tra chính xác thiết bị cần điều khiển trước khi yêu cầu xác nhận.",

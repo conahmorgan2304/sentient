@@ -1,4 +1,5 @@
 {
+ "Voice identification uses the current match and never guesses from a previous speaker.": "L’identificazione vocale usa la corrispondenza attuale e non indovina mai in base a chi parlava prima.",
  "The house heating is already enabled.": "Il riscaldamento di casa è già attivo.",
  "Sentient now says when the house heating is already enabled.": "Ora Sentient avvisa quando il riscaldamento di casa è già attivo.",
  "Timed switch commands now check the exact device before asking for confirmation.": "I comandi programmati di accensione e spegnimento ora verificano il dispositivo esatto prima di chiedere conferma.",

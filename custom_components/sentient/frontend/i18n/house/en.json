@@ -1352,6 +1352,7 @@
  "Voice checks are unavailable in guest mode",
  "Voice engine",
  "Voice identification is unavailable in guest mode.",
+ "Voice identification uses the current match and never guesses from a previous speaker.",
  "Voice pipeline",
  "Voice profiles",
  "Voice recognition isn't running or isn't switched on.",
