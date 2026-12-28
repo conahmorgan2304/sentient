@@ -55,7 +55,7 @@ export function leftOn(home, {open = [], lamps = [], things = [], works = [], mu
   const sleeps = (id) => night && ["bedroom", "kids"].includes(rooms.get(id)?.kind);
   const add = (row, kind, more) => { if (steady.has(row.id) || had.has(row.id)) return; had.add(row.id); rows.push({id:row.id, name:row.name, room:rooms.get(row.room)?.id || "", kind, ...more}); };
   for (const row of open) if (!sleeps(row.room) || row.door) add(row, "open", {minutes:row.minutes, door:row.door});
-  for (const row of works) if (["cooker", "heater", "kettle", "toaster"].includes(row.kind)) add(row, "hot", {piece:row.piece, can:row.can});
+  for (const row of works) if (["cooker", "oven", "stove", "fireplace", "heater", "kettle", "toaster"].includes(row.kind)) add(row, "hot", {piece:row.piece, can:row.can});
   for (const row of lamps) if (!sleeps(row.room)) add(row, "light", {can:true});
   for (const row of works) if (!sleeps(row.room)) add(row, row.kind === "speaker" ? "music" : "thing", {piece:row.piece, can:row.can});
   for (const row of things) if (!sleeps(row.room)) add(row, "thing", {can:true});
@@ -167,7 +167,7 @@ export function skyOf(state, more = {}, up = 90) {
    It keeps to its own side of the house, and is never lost behind it. */
 export function inSky({up, round}, front, turned, [x0, y0, x1, y1], roof, r) {
   const across = Math.sin((round - front) * Math.PI / 180) * Math.cos(turned) - Math.cos((round - front) * Math.PI / 180) * Math.sin(turned);
-  const x = (x0 + x1) / 2 + across * Math.max(0, (x1 - x0) / 2 - r * 1.6), ground = y0 + (y1 - y0) * .5;
+  const x = (x0 + x1) / 2 + across * Math.max(0, (x1 - x0) / 2 - r * 1.6), ground = y0 + (y1 - y0) * .3;
   const y = ground - Math.sqrt(Math.max(0, Math.sin(up * Math.PI / 180))) * (ground - y0 - r);
   return [x, Math.max(y0 - r * .35, Math.min(y, roof(x) - r * .8))];
 }
@@ -176,9 +176,27 @@ export function moonShape(phase, r, south) {
   const k = Math.cos(phase * 2 * Math.PI), first = phase < .5;   // k: how far the edge of the dark is across it
   return `M0 ${-r}A${r} ${r} 0 0 ${first !== south ? 1 : 0} 0 ${r}A${(Math.abs(k) * r).toFixed(2)} ${r} 0 0 ${(k > 0) === (first !== south) ? 0 : 1} 0 ${-r}Z`;
 }
-/* Clouds: where each is across the sky and down it, and how big. The first goes over the sun or the moon. */
-const CLOUDS = [[.5, .3, 1], [.1, .2, 1.15], [.93, .34, .95], [.3, .06, .8], [.74, .1, .75]];
+/* Clouds: how far across the sky each is, how far down its own space over the house, and how big. The first goes over the sun or the moon. */
+const CLOUDS = [[.5, .5, 1], [.1, .8, 1.15], [.93, .7, .95], [.3, .2, .8], [.74, .1, .75]];
 export const cloudsOf = (cover) => cover < .1 ? [] : CLOUDS.slice(0, Math.max(1, Math.round(cover * CLOUDS.length)));
+const CLOUD_UP = .2, CLOUD_DOWN = .19, CLEAR = 8;   // how far a cloud is drawn above and below its middle, for its width, and what is left between it and the roof
+/* Every cloud over the house, never behind it: it stays between the top of the sky and the highest roof under it, gets smaller where
+   there is less room, and isn't drawn where there is none. first: the sun or the moon, for the first cloud to go over. */
+export function cloudPlaces(cover, [x0, y0, x1, y1], ceiling, roof, size, first, r) {
+  const set = [], low = y0 + (y1 - y0) * .3;
+  return cloudsOf(cover).map(([u, v, big], i) => {
+    let wide = size * big;
+    const inside = (x) => Math.max(x0 + wide / 2, Math.min(x1 - wide / 2, x));
+    let x = inside(!i && first ? first[0] - r * 1.5 * (1 - cover) : x0 + wide / 2 + (x1 - x0 - wide) * u);
+    for (const [a, , c] of set) { const gap = (c + wide) * .43; if (Math.abs(a - x) < gap) x = inside(a + (x < a ? -gap : gap)); }   // it moves along for one that is there already
+    const under = Math.min(low, ...[-.44, -.22, 0, .22, .44].map((k) => roof(x + wide * k))) - CLEAR;
+    wide = Math.min(wide, (under - ceiling) / (CLOUD_UP + CLOUD_DOWN));
+    const top = ceiling + wide * CLOUD_UP, bottom = under - wide * CLOUD_DOWN, y = !i && first ? Math.max(top, Math.min(bottom, first[1] + r * .5)) : top + Math.min(bottom - top, 46) * v;
+    const clear = wide > size * .45 && set.every(([a, b, c]) => Math.abs(a - x) > (c + wide) * .42 || Math.abs(b - y) > (c + wide) * .26);   // never one across another
+    if (clear) set.push([x, y, wide]);
+    return {x, y, wide, clear};
+  });
+}
 /* What time of year it is outside. date: the house's own local time. */
 export function seasonOf(date, latitude = 50, country = "") {
   const m = date.getMonth() + 1, d = date.getDate(), h = date.getHours(), day = m * 100 + d;

@@ -5,6 +5,7 @@
  * elsewhere, and the sun is worked out from the house's own place on the map.
  */
 import {areaIdOf, hostOf, isGate, partOf} from "./sentient-dashboard-house-plan.js";
+import {BURNS} from "./sentient-dashboard-house-machines.js";
 import {usual} from "./sentient-dashboard-house-furniture.js";
 
 const list = (value) => Array.isArray(value) ? value : [];
@@ -44,9 +45,39 @@ Object.assign(WORKS, {
   vacuum:{words:/./, domains:["vacuum"], idle:0},
   tree:{words:/christmas|xmas|\btree\b|fairy|weihnacht|noël|navidad|natale|kerst|święt/i, domains:["switch", "light"], idle:1},
 });
+/* the machines, and what stands in the garden. `classes`: the kinds of sensor that say what this one does, where they aren't the usual ones */
+const TELLS = ["sensor", "binary_sensor"];
+Object.assign(WORKS, {
+  dishwasher:{words:/dish ?washer|geschirrsp|lave-?vaisselle|lavavajillas|lavastoviglie|vaatwas|zmywarka|diskmaskin|opvaskemaskin|oppvaskmaskin/i, domains:[...TELLS, "switch"], idle:5},
+  oven:{words:/\boven\b|backofen|\bfour\b|horno|\bforno|piekarnik|\bugn\b|\bovn\b/i, not:(name) => /micro/i.test(name), domains:[...TELLS, "climate", "switch"], idle:15},
+  hood:{words:/hood|extractor|dunstabzug|hotte|campana|cappa|afzuigkap|okap/i, domains:["fan", "switch", "light"], idle:3},
+  mixer:{words:/food processor|blender|\bmixer|thermomix|kitchen ?aid|küchenmaschine|robot cuis|robot de cocina|\bmixeur/i, domains:["switch", ...TELLS], idle:5},
+  winecooler:{words:/wine|weinkühl|cave à vin|vinoteca|cantinetta|wijn/i, domains:["switch", "climate", ...TELLS], idle:2},
+  fireplace:{words:/fire ?place|\bfire\b|\bkamin|cheminée|chimenea|caminetto|open haard|kominek/i, domains:["climate", "switch", "light", "fan", ...TELLS], idle:5},
+  stove:{words:/\bstove\b|pellet|wood ?burner|\bofen\b|poêle|estufa|\bstufa|kachel|piecyk/i, domains:["climate", "switch", ...TELLS], idle:15},
+  boiler:{words:/water ?heater|boiler|hot ?water|immersion|warmwasser|chauffe-?eau|ballon d.eau|calentador|scaldabagno|scaldacqua|podgrzewacz|varmvatten/i, domains:["water_heater", "climate", "switch", ...TELLS], idle:15},
+  aircon:{words:/air ?con|\bac\b|\ba\/c\b|cooling|split unit|heat ?pump|klima|clim\b|climatis|aire acond|condizionat|wärmepumpe/i, domains:["climate", "fan", "switch"], idle:10},
+  dehumidifier:{words:/dehumid|entfeucht|déshumid|deshumid|deumidif|ontvochtig|osuszacz|avfukt/i, domains:["humidifier", "switch", "fan"], idle:5},
+  hoover:{words:/vacuum|hoover|dyson|staubsauger|aspirateur|aspirador|aspirapolvere|stofzuiger|odkurzacz/i, domains:["switch", ...TELLS], idle:5},
+  console:{words:/play ?station|\bps ?[345]\b|xbox|nintendo|steam ?deck|games? console|konsole/i, domains:["media_player", "switch", ...TELLS], idle:15},
+  cinema:{words:/cinema|projector|projektor|beamer|projecteur|proyector|proiettore|home ?theat|heimkino/i, domains:["media_player", "switch", ...TELLS], idle:15},
+  panel:{words:/tablet|wall ?panel|control panel|kiosk|nspanel|tablette/i, domains:["light", "switch", "media_player", "binary_sensor"], idle:1},
+  rack:{words:/server|\brack\b|\bnas\b|\bnuc\b|synology|router|network|proxmox|serveur|servidor/i, domains:[...TELLS, "switch"], idle:3},
+  battery:{words:/powerwall|home battery|house battery|battery (power|store|storage)|batteriespeicher|hausspeicher|batterie domestique|\baccu|solarbank/i, domains:["sensor", "binary_sensor"], idle:10},
+  softener:{words:/soften|enthärt|adoucisseur|descalcificador|addolcitore|ontharder|zmiękczacz/i, domains:["switch", ...TELLS], idle:2},
+  smoke:{words:/smoke|\bco\b|carbon monoxide|\bgas\b|rauch|fumée|humo|fumo|rook|dymu|\brök/i, domains:["binary_sensor"], classes:["smoke", "gas", "carbon_monoxide"], idle:0},
+  leak:{words:/leak|flood|water|moist|wasser|fuite|\beau\b|fuga|agua|acqua|lek|zalani/i, domains:["binary_sensor"], classes:["moisture"], idle:0},
+  gardenlight:{words:/\b(lamp|light|lights)\b|leuchte|lampe|lámpara|lampada|lampa/i, domains:["light", "switch"], idle:1},
+  mower:{words:/./, domains:["lawn_mower"], idle:0},
+  solar:{words:/solar|\bpv\b|photovolt|panneau|panels?\b|fotovolt|zonne/i, domains:["sensor"], idle:5},
+  car:{words:/\bcar\b|\bev\b|charger|wall ?box|tesla|zappi|\bauto\b|voiture|coche|laadpaal/i, domains:["binary_sensor", "sensor", "switch"], classes:["battery_charging", "plug", "running", "power"], idle:100},
+});
 WORKS.tablelamp = WORKS.floorlamp;
-const SWITCHED = ["kettle", "coffee", "microwave", "toaster"];   // what turns it on is worth more here than what only measures it
-export const LAMPS = ["floorlamp", "tablelamp"];
+const SWITCHED = ["kettle", "coffee", "microwave", "toaster", "mixer"];   // what turns it on is worth more here than what only measures it
+export const LAMPS = ["floorlamp", "tablelamp", "gardenlight"];
+const SAYS = ["running", "power", "plug", "connectivity"];   // the kinds of binary sensor that say whether something is on
+/* a device whose name says one of these is that one's, when the house has one: a dishwasher isn't a washing machine */
+const RIVALS = {washer:["dishwasher"], cooker:["oven", "hood", "stove"], stove:["fireplace"], heater:["stove", "fireplace", "boiler"], radiator:["aircon", "boiler", "stove", "fireplace"], diffuser:["dehumidifier"], fan:["aircon", "hood"], speaker:["cinema", "console"], tv:["cinema", "console"], vacuum:["hoover"]};
 const NOT_IT = /autoplay|crossfade|alarm|do not disturb|adaptive|child ?lock|volume|temperature|energy|voltage|current\b/i;
 export const canWork = (piece) => Object.hasOwn(WORKS, piece.kind);
 export const TURNS_ON = ["switch", "fan", "light", "input_boolean", "script", "scene", "button", "input_button"];   // what can be asked to start something that can't start itself
@@ -65,16 +96,17 @@ export function candidates(hass, stock, home, piece, runs = []) {
   const work = WORKS[piece.kind], room = roomAt(home, piece), states = hass.states || {}, gone = new Set(home.hidden);
   const picked = new Set([...stock.things, ...stock.lamps, ...stock.climate].map((row) => row.id)), timed = new Set(runs.map((row) => row.entity_id));
   const alone = piecesOf(home).filter((other) => other.kind === piece.kind).length === 1, place = tight(room?.name);
+  const kinds = new Set(piecesOf(home).map((other) => other.kind)), rivals = (RIVALS[piece.kind] || []).filter((kind) => kinds.has(kind));
   const rows = [];
   for (const id of Object.keys(states)) {
     const domain = domainOf(id), state = states[id];
     if (!work.domains.includes(domain) && !timed.has(id) || !shown(hass, id) || gone.has(id)) continue;
     const name = nameOf(hass, id), kind = state.attributes?.device_class, area = areaIdOf(hass, id);
     if (domain === "sensor" && kind !== "power" && !timed.has(id)) continue;
-    if (domain === "binary_sensor" && !["running", "power", "plug", "connectivity"].includes(kind) && !timed.has(id)) continue;
-    const said = work.words.test(name) || work.words.test(id.replaceAll("_", " ")) || domain === "media_player" && piece.kind === "tv" && kind === "tv";
+    if (domain === "binary_sensor" && !(work.classes || SAYS).includes(kind) && !timed.has(id)) continue;
+    const said = work.classes && domain === "binary_sensor" && kind !== "plug" && ["smoke", "leak"].includes(piece.kind) || work.words.test(name) || work.words.test(id.replaceAll("_", " ")) || domain === "media_player" && piece.kind === "tv" && kind === "tv";
     const own = piece.kind === "radiator" && domain === "climate";   // a room's thermostat is its radiators, whatever it is called
-    if (!said && !own || NOT_IT.test(name) || work.not?.(name, state)) continue;
+    if (!said && !own || NOT_IT.test(name) || work.not?.(name, state) || rivals.some((kind) => WORKS[kind].words.test(name))) continue;
     const here = room?.area && area === room.area ? 2 : area ? 0 : place.length > 3 && tight(name).includes(place) ? 1.5 : alone ? 1 : 0;
     if (!here) continue;
     const can = domain === "media_player" ? ((state.attributes?.supported_features || 0) & CAN_ON ? 1 : 0) + (kind === "tv" ? 1 : 0) : 0;
@@ -94,7 +126,7 @@ const named = (hass, ids) => {
 export function choices(hass, piece) {
   return named(hass, Object.keys(hass.states || {}).filter((id) => {
     const domain = domainOf(id), kind = hass.states[id].attributes?.device_class;
-    return shown(hass, id) && WORKS[piece.kind].domains.includes(domain) && !(piece.kind === "speaker" && kind === "tv") && (domain !== "sensor" || ["power", "enum"].includes(kind)) && (domain !== "binary_sensor" || ["running", "power", "plug", "connectivity"].includes(kind));
+    return shown(hass, id) && WORKS[piece.kind].domains.includes(domain) && !(piece.kind === "speaker" && kind === "tv") && (domain !== "sensor" || ["power", "enum"].includes(kind)) && (domain !== "binary_sensor" || (WORKS[piece.kind].classes || SAYS).includes(kind));
   }));
 }
 export function starters(hass, piece) {
@@ -116,6 +148,7 @@ export function linksOf(hass, stock, home, runs = []) {
   return rows;
 }
 
+const AIRS = ["aircon", "fan", "dehumidifier", "winecooler"];
 /* Is it running? state: what it says, attributes: only known for now, run: Sentient's own timing of it. null: nothing can tell. */
 export function working(link, state, attributes, run) {
   const domain = domainOf(link.id);
@@ -124,19 +157,24 @@ export function working(link, state, attributes, run) {
   if (domain === "vacuum") return DOWN.includes(state) ? null : ["cleaning", "returning"].includes(state);
   if (domain === "media_player") return !["off", "standby", ...DOWN].includes(state);   // a television that is off is often simply gone from the network
   if (DOWN.includes(state)) return null;
+  if (domain === "lawn_mower") return state === "mowing" || state === "returning";
+  if (domain === "climate" && AIRS.includes(link.kind)) return attributes?.hvac_action ? !["idle", "off"].includes(attributes.hvac_action) : attributes ? state !== "off" : null;   // cooling, drying and blowing count as well
   if (domain === "climate") return attributes?.hvac_action ? ["heating", "preheating"].includes(attributes.hvac_action) : attributes ? state === "heat" : null;
+  if (domain === "water_heater") return attributes ? !["off", "idle"].includes(state) : null;
   if (domain === "sensor") {
     const v = parseFloat(state);
-    return Number.isFinite(v) ? watts(v, attributes?.unit_of_measurement) > WORKS[link.kind].idle : /run|wash|dry|spin|rins|heat|cook|bak/i.test(state);
+    return Number.isFinite(v) ? Math.abs(watts(v, attributes?.unit_of_measurement)) > WORKS[link.kind].idle : /run|wash|dry|spin|rins|heat|cook|bak/i.test(state);
   }
   return state === "on";
 }
 /* What a tap on it does: "off", "on", "start" (something else turns it on), or "info" when nothing here can switch it. */
 export function tapOf(link, state, attributes, on) {
   const domain = domainOf(link.id), can = attributes?.supported_features || 0;
-  if (link.kind === "cooker" && !on) return "info";   // nobody should set a cooker going with a stray tap
+  if (BURNS.includes(link.kind) && !on) return "info";   // nobody should set a cooker or a fire going with a stray tap
+  if (["rack", "softener", "battery", "car"].includes(link.kind)) return "info";   // nor stop the server
+  if (domain === "lawn_mower") return DOWN.includes(state) ? "info" : on ? "park" : "mow";
   if (link.kind === "speaker" || domain === "vacuum") return DOWN.includes(state) ? "info" : link.kind === "speaker" ? ["playing", "paused", "buffering", "idle", "on"].includes(state) ? on ? "pause" : "play" : "info" : on ? "dock" : "clean";
-  if (domain === "climate" && ["heater", "fan"].includes(link.kind) && !DOWN.includes(state) && can & (on || state !== "off" ? CLIMATE_OFF : CLIMATE_ON)) return on || state !== "off" ? "off" : "on";
+  if (domain === "climate" && ["heater", ...AIRS, ...BURNS].includes(link.kind) && !DOWN.includes(state) && can & (on || state !== "off" ? CLIMATE_OFF : CLIMATE_ON)) return on || state !== "off" ? "off" : "on";
   if (["switch", "fan", "light", "input_boolean", "humidifier"].includes(domain) && !DOWN.includes(state)) return on ? "off" : "on";
   if (domain === "media_player" && !DOWN.includes(state) && can & (on ? CAN_OFF : CAN_ON)) return on ? "off" : "on";
   if (!on && link.start) return "start";

@@ -40,6 +40,47 @@ export function groundOf(home, f = 0) {
   return floors.get(f);
 }
 
+/* ---------- Steps ---------- */
+/* Every way a flight could go up: straight along its box, straight but turned an eighth (diagonal), or round a corner of its box
+   (curved). way: the side it goes up to, for a straight one. line: the same for a way and its reverse. spot(u, side, off): a point of
+   it, u of the way up, `side` across it (0 is on the left going up, 1 on the right), `off` metres before its foot or past its top.
+   along(x, z): how far up a point is. */
+const EIGHTH = Math.SQRT1_2;
+export function waysOf({r:[a, b, c, d], bend}) {
+  const w = c - a, h = d - b, mx = (a + c) / 2, mz = (b + d) / 2;
+  if (bend === "curved") {
+    // the corner it turns round, where its foot runs to from there, and where its top does
+    return [[a, d, c, b], [c, d, a, b], [a, b, c, d], [c, b, a, d]].flatMap(([x, z, fx, fz]) => [0, 1].map((upright) => {
+      const right = Math.sign((fx - x) * (z - fz)) * (upright ? -1 : 1) > 0;   // the corner is on its left, so it bends that way
+      const at = (angle, k) => upright ? [x + (fx - x) * Math.sin(angle) * k, z + (fz - z) * Math.cos(angle) * k] : [x + (fx - x) * Math.cos(angle) * k, z + (fz - z) * Math.sin(angle) * k];
+      return {shape:bend, line:`${x},${z}`, turns:right ? 0 : 1, spot:(u, side, off = 0) => {
+        const [px, pz] = at(u * Math.PI / 2, right ? side : 1 - side), [qx, qz] = off ? [fx > x ? 1 : -1, fz > z ? 1 : -1] : [0, 0], out = Math.abs(off);
+        return !off ? [px, pz] : (off < 0) !== Boolean(upright) ? [px, pz - qz * out] : [px - qx * out, pz];
+      }, along:(px, pz) => { const i = Math.abs(px - x) / w, j = Math.abs(pz - z) / h; return (upright ? Math.atan2(i, j) : Math.atan2(j, i)) / (Math.PI / 2); }};
+    }));
+  }
+  if (bend === "diagonal") return [1, -1].flatMap((turn) => [1, -1].map((up) => {
+    const out = (x, z) => [mx + (x - turn * z) * EIGHTH, mz + (turn * x + z) * EIGHTH];
+    return {shape:bend, line:`${turn}`, spot:(u, side, off = 0) => out((side - .5) * w * up, (.5 - u) * h * up - off * up), along:(px, pz) => .5 - ((pz - mz) - turn * (px - mx)) * EIGHTH * up / h};
+  }));
+  return ["N", "S", "E", "W"].map((way) => {
+    const flat = way === "N" || way === "S", up = way === "N" || way === "E" ? 1 : -1;
+    return {shape:"straight", way, line:flat ? "z" : "x", spot:(u, side, off = 0) => flat ? [mx + (side - .5) * w * up, mz + ((.5 - u) * h - off) * up] : [mx + ((u - .5) * w + off) * up, mz + (side - .5) * h * up],
+      along:(x, z) => flat ? .5 - (z - mz) * up / h : .5 + (x - mx) * up / w};
+  });
+}
+/* the outline of a flight, or of what is left of it from u up */
+export function outlineOf(way, from = 0) {
+  const n = way.shape === "curved" ? Math.max(2, Math.ceil((1 - from) * 10)) : 1, edge = (side) => Array.from({length:n + 1}, (_, i) => way.spot(from + (1 - from) * i / n, side));
+  if (way.shape !== "curved") return [...edge(0), ...edge(1).reverse()];
+  return [way.spot(0, way.turns), ...edge(1 - way.turns)];   // it comes to a point at the corner it goes round
+}
+/* The rails of a flight, as lines to follow: what was asked for, going up it. Each point is on the ground beside the steps, with the height there. */
+export function railsOf(flight) {
+  const {rail} = flight.step, sides = rail === "both" ? [0, 1] : rail === "left" ? [0] : rail === "right" ? [1] : [], n = Math.max(flight.shape === "curved" ? 8 : 1, 1);
+  return sides.map((side) => Array.from({length:n + 1}, (_, i) => { const u = i / n, [x, z] = flight.spot(u, side ? .97 : .03); return [x, flight.up + (flight.high - flight.up) * u, z]; }));
+}
+
 function survey(home, f) {
   const inside = home.rooms.filter((room) => !room.out && room.f === f), main = (room) => home.rooms.find((one) => one.id === room.of) || room;
   const yards = home.rooms.filter((room) => room.out && room.f === f).sort((a, b) => (a.of ? 1 : 0) - (b.of ? 1 : 0))
@@ -49,24 +90,25 @@ function survey(home, f) {
   const yardAt = (x, z) => yards.findLast((yard) => inShape(yard.points, x, z));
   const plain = (x, z) => indoor(x, z) ? indoors : yardAt(x, z) || null;
   /* A flight of steps joins the ground on two of its sides: the two that differ most. It goes up from the lower one. */
+  const level = (points, bent) => {
+    const met = points.map(([x, z]) => plain(x, z)).filter(Boolean).map((one) => one.up);
+    return !met.length ? null : bent ? Math[bent](...met) : +(met.reduce((sum, up) => sum + up, 0) / met.length).toFixed(4);   // an end that isn't square to an edge can stand on both sides of it
+  };
   const flights = steps.map((item) => {
-    const [a, b, c, d] = item.r, spots = [.2, .5, .8], beyond = (side) => {
-      const met = spots.map((u) => plain(...{N:[a + (c - a) * u, b - .12], S:[a + (c - a) * u, d + .12], W:[a - .12, b + (d - b) * u], E:[c + .12, b + (d - b) * u]}[side])).filter(Boolean);
-      return met.length ? met.reduce((sum, one) => sum + one.up, 0) / met.length : null;
-    };
-    const [n, s, w, e] = ["N", "S", "W", "E"].map(beyond), here = yardAt((a + c) / 2, (b + d) / 2)?.up ?? 0, rise = (p, q) => (q ?? here) - (p ?? here);
-    const across = rise(s, n), along = rise(w, e), ways = Math.abs(across) >= Math.abs(along) ? [across, across >= 0 ? "N" : "S", s, n] : [along, along >= 0 ? "E" : "W", w, e];
-    const ends = [ways[2] ?? here, ways[3] ?? here];
-    return {id:item.id, step:item, r:item.r, points:cornersOf({r:item.r}), up:Math.min(...ends), high:Math.max(...ends), way:ways[1], room:yardAt((a + c) / 2, (b + d) / 2)?.room};
+    const middle = [(item.r[0] + item.r[2]) / 2, (item.r[1] + item.r[3]) / 2], here = yardAt(...middle)?.up ?? 0;
+    const ways = waysOf(item).map((way) => {
+      const [low, high] = [["min", -.12], ["max", .12]].map(([end, off]) => level([.2, .5, .8].map((side) => way.spot(off < 0 ? 0 : 1, side, off)), way.shape !== "straight" && end) ?? here);
+      return {way, low, high};
+    }).sort((a, b) => b.high - b.low - a.high + a.low);
+    // the way that climbs most; "turn them round" takes the next best that isn't just the same one backwards
+    const best = ways[0], {way, low, high} = item.turned ? ways.find((one) => one.way.line !== best.way.line) || best : best;
+    return {id:item.id, step:item, r:item.r, ...way, points:outlineOf(way), up:Math.min(low, high), high:Math.max(low, high), room:yardAt(...middle)?.room};
   }).filter((flight) => flight.room);
   for (const flight of flights) flight.count = Math.max(1, Math.round((flight.high - flight.up) / .17));
-  const stepAt = (x, z) => flights.find(({r:[a, b, c, d]}) => x > a && x < c && z > b && z < d);
+  const stepAt = (x, z) => flights.find((flight) => inShape(flight.points, x, z));
   const owner = (x, z) => { const one = plain(x, z); return one && !one.house && stepAt(x, z) || one; };
   const uneven = yards.some(({room}) => room.shape || room.of || room.up) || flights.length > 0;
-  const tread = ({r:[a, b, c, d], way, count, up, high}, x, z) => {
-    const u = {N:(d - z) / (d - b), S:(z - b) / (d - b), E:(x - a) / (c - a), W:(c - x) / (c - a)}[way];
-    return up + (high - up) * Math.min(count, Math.floor(u * count) + 1) / count;
-  };
+  const tread = ({along, count, up, high}, x, z) => up + (high - up) * Math.min(count, Math.floor(Math.max(0, along(x, z)) * count) + 1) / count;
   /* how high the ground is here: 0 in the house and where nothing is drawn */
   const at = (x, z) => { if (!uneven) return 0; const one = owner(x, z); return one ? one.step ? tread(one, x, z) : one.up : 0; };
   /* how far down the edge of the ground goes: each garden as far as its own lowest part */
@@ -186,4 +228,83 @@ export function flightsOf(stairs) {
     done.push({...first, r:short(first), leg:1, landing, whole:first}, {...second, r:short(second), leg:2, landing, whole:second, first});
   }
   return done;
+}
+
+/* ---------- Walking ---------- */
+/* Where somebody on foot could go from one point outside to another: round the house, the sheds and whatever stands in the garden,
+   through a gate where the garden has one, and up or down by the steps. Looked for on squares of SQ metres. A drop or a fence is only
+   crossed when there is no other way. gates: where they are, [x, z, width]. Returns a function: way(from, to) gives the points. */
+const SQ = .25, BODY = .2, CLIMB = 9, FENCE = 40, UNDER = ["steps", "pergola", "gardenlight", "mower", "rug", "leak"];
+export function footpaths(home, f = 0, gates = []) {
+  const ground = groundOf(home, f), rooms = home.rooms.filter((room) => !room.out && room.f === f).map((room) => room.r);
+  const things = home.items.filter((item) => item.f === f && !UNDER.includes(item.kind)).map((item) => item.r);
+  const blocked = (x, z) => [...rooms, ...things].some(([a, b, c, d]) => x > a - BODY && x < c + BODY && z > b - BODY && z < d + BODY);
+  const yardAt = (x, z) => ground.yards.findLast((yard) => inShape(yard.points, x, z));
+  const fenced = new Set(gates.map(([x, z]) => ground.yards.find((yard) => [[.3, 0], [-.3, 0], [0, .3], [0, -.3]].some(([dx, dz]) => inShape(yard.points, x + dx, z + dz)))?.main).filter(Boolean));
+  /* what it costs to step from one point to the next, over the distance itself */
+  const extra = ([ax, az], [bx, bz]) => {
+    const one = yardAt(ax, az), two = yardAt(bx, bz), a = ground.owner(ax, az), b = ground.owner(bx, bz);
+    if (!one !== !two) return fenced.has((one || two).main) && !gates.some(([x, z, w]) => Math.hypot((ax + bx) / 2 - x, (az + bz) / 2 - z) < w / 2 + SQ) ? FENCE : 0;   // the ground beyond isn't drawn: how high it is isn't known
+    return !(a?.step && a === b) && Math.abs(ground.at(ax, az) - ground.at(bx, bz)) > .2 ? CLIMB : 0;
+  };
+  const clear = (p, q) => {   // straight from one to the other, with nothing in the way
+    const n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / .1));
+    let was = p;
+    for (let i = 1; i <= n; i++) {
+      const at = [0, 1].map((k) => p[k] + (q[k] - p[k]) * i / n);
+      if (blocked(...at) || extra(was, at)) return false;
+      was = at;
+    }
+    return true;
+  };
+  return (from, to) => {
+    if (clear(from, to)) return [from, to];
+    const boxes = [...rooms, ...ground.yards.map((yard) => yard.room.r), [...from, ...from], [...to, ...to]];
+    const [x0, z0, x1, z1] = [0, 1, 2, 3].map((k) => (k < 2 ? Math.min(...boxes.map((r) => r[k])) - 1.5 : Math.max(...boxes.map((r) => r[k])) + 1.5));
+    const W = Math.ceil((x1 - x0) / SQ), H = Math.ceil((z1 - z0) / SQ), spot = (i) => [x0 + (i % W + .5) * SQ, z0 + (Math.floor(i / W) + .5) * SQ];
+    const free = new Uint8Array(W * H).map((_, i) => blocked(...spot(i)) ? 0 : 1), far = (i, [x, z]) => { const p = spot(i); return Math.hypot(p[0] - x, p[1] - z); };
+    const nearest = (p) => { let best = -1; for (let i = 0; i < free.length; i++) if (free[i] && (best < 0 || far(i, p) < far(best, p))) best = i; return best; };
+    const start = nearest(from), end = nearest(to), cost = new Float64Array(W * H).fill(Infinity), back = new Int32Array(W * H).fill(-1), done = new Uint8Array(W * H);
+    if (start < 0) return [from, to];
+    const queue = [[0, start]];   // the cheapest first
+    const push = (row) => { let i = queue.push(row) - 1; while (i) { const up = (i - 1) >> 1; if (queue[up][0] <= row[0]) break; queue[i] = queue[up]; i = up; } queue[i] = row; };
+    const pop = () => {
+      const top = queue[0], row = queue.pop();
+      if (queue.length) { let i = 0; for (;;) { let k = 2 * i + 1; if (k >= queue.length) break; if (k + 1 < queue.length && queue[k + 1][0] < queue[k][0]) k++; if (queue[k][0] >= row[0]) break; queue[i] = queue[k]; i = k; } queue[i] = row; }
+      return top;
+    };
+    cost[start] = 0;
+    while (queue.length) {
+      const [, i] = pop();
+      if (done[i]) continue;
+      done[i] = 1;
+      if (i === end) break;
+      const x = i % W, z = Math.floor(i / W), here = spot(i);
+      for (let dz = -1; dz < 2; dz++) for (let dx = -1; dx < 2; dx++) {
+        const k = i + dx + dz * W;
+        if (!dx && !dz || x + dx < 0 || x + dx >= W || z + dz < 0 || z + dz >= H || !free[k] || done[k] || dx && dz && !(free[i + dx] && free[i + dz * W])) continue;
+        const sum = cost[i] + SQ * Math.hypot(dx, dz) + extra(here, spot(k));
+        if (sum < cost[k]) { cost[k] = sum; back[k] = i; push([sum + far(k, to), k]); }
+      }
+    }
+    if (!done[end]) return [from, to];
+    const way = [to];
+    for (let i = end; i >= 0; i = back[i]) way.unshift(spot(i));
+    way.unshift(from);
+    const short = [from];   // the corners alone, in place of every square
+    for (let i = 0; i < way.length - 1;) { let k = way.length - 1; while (k > i + 1 && !clear(way[i], way[k])) k--; short.push(way[k]); i = k; }
+    return short;
+  };
+}
+/* The way past a row of places, each {p, seen}. seen(point): a camera's view, which is passed as soon as the way crosses it; without
+   one the place itself is on the way. Returns the points and where each place was passed. */
+export function walkPast(places, path) {
+  const near = (way, place) => { let best = null; for (const p of finely(way, .2)) if (!place.seen || place.seen(p)) { const far = Math.hypot(p[0] - place.p[0], p[1] - place.p[1]); if (!best || far < best.far) best = {far, p}; } return best?.p; };
+  const go = (row) => {   // straight from the first to the last, and by way of whatever that doesn't pass
+    const way = path(row[0].p, row.at(-1).p), missed = row.findIndex((place, i) => i && i < row.length - 1 && !(place.seen && near(way, place)));
+    if (missed < 0) return {way, marks:row.map((place, i) => i && i < row.length - 1 ? near(way, place) : place.p)};
+    const one = go(row.slice(0, missed + 1)), two = go(row.slice(missed));
+    return {way:[...one.way, ...two.way.slice(1)], marks:[...one.marks, ...two.marks.slice(1)]};
+  };
+  return go(places);
 }
