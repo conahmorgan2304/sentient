@@ -484,3 +484,9 @@ async def test_scoped_recall_ranks_only_memories_the_speaker_can_read(hass, tmp_
         voice_id.current_speaker.reset(token)
     assert [memory["id"] for memory in result["memories"]] == [own.id]
     assert own.hits == 1 and all(m.hits == 0 for m in other)
+
+def test_carried_voice_is_a_continuity_hint_never_a_fresh_personal_identity():
+    carried = SimpleNamespace(speaker_id="a", display_name="Alex", reason="carried_over", share_name=True)
+    assert "Alex" not in " ".join(voice_id.prompt_lines({"voice_id": True}, carried))
+    assert "no fresh voice match" in voice_id.prompt_lines({"voice_id": True}, carried)[0]
+    assert voice_id.attribute({"voice_id": True}, carried, "remember that I like tea", "likes tea") == "likes tea"

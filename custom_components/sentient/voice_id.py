@@ -150,7 +150,8 @@ def speaker_scope(hass: HomeAssistant, options: dict[str, Any], memories: list[A
     if not native and not ground:
         speaker = UNKNOWN_SPEAKER
     people = known_people(hass)
-    me = (name_of(speaker) or "").casefold() if speaker is not UNKNOWN_SPEAKER else ""
+    me = ((name_of(speaker) or "").casefold()
+          if speaker is not UNKNOWN_SPEAKER and getattr(speaker, "reason", None) != "carried_over" else "")
     if me:
         people.add(me)
     own, shared = [], []
@@ -180,6 +181,9 @@ def standing_lines(hass: HomeAssistant, options: dict[str, Any]) -> list[str]:
 def prompt_lines(options: dict[str, Any], speaker: Any) -> list[str]:
     if speaker is None:
         return []
+    if getattr(speaker, "reason", None) == "carried_over":
+        return ["There is no fresh voice match for this short reply. Never use a previous speaker's name "
+                "to identify the current speaker or attribute personal facts."]
     if (name := name_of(speaker)) is not None:
         if not getattr(speaker, "share_name", False):
             return []
@@ -235,7 +239,9 @@ def attribute(options: dict[str, Any], speaker: Any, request: str, text: str) ->
 
     Only applies to something the speaker said about themselves; household facts are left alone."""
     name = name_of(speaker)
-    if not name or not getattr(speaker, "share_name", False) or not (options.get(CONF_VOICE_ID) or options.get("ground_control")) or not _FIRST_PERSON.search(request or ""):
+    if (not name or getattr(speaker, "reason", None) == "carried_over"
+            or not getattr(speaker, "share_name", False)
+            or not (options.get(CONF_VOICE_ID) or options.get("ground_control")) or not _FIRST_PERSON.search(request or "")):
         return text
     if name.casefold() in text.casefold():
         return text

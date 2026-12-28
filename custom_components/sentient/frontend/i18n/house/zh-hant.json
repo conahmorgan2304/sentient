@@ -1,4 +1,5 @@
 {
+ "Voice identification uses the current match and never guesses from a previous speaker.": "聲音辨識會使用目前的比對結果，絕不根據上一位說話者猜測。",
  "The house heating is already enabled.": "全屋暖氣已經啟用。",
  "Sentient now says when the house heating is already enabled.": "如果全屋暖氣已經啟用，Sentient 現在會直接告知。",
  "Timed switch commands now check the exact device before asking for confirmation.": "定時開關指令現在會先核對指定的裝置，再要求確認。",

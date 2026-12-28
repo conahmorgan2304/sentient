@@ -1,4 +1,5 @@
 {
+ "Voice identification uses the current match and never guesses from a previous speaker.": "Identifikasi suara menggunakan kecocokan saat ini dan tidak pernah menebak berdasarkan pembicara sebelumnya.",
  "The house heating is already enabled.": "Pemanas rumah sudah diaktifkan.",
  "Sentient now says when the house heating is already enabled.": "Sentient sekarang memberi tahu jika pemanas rumah sudah diaktifkan.",
  "Timed switch commands now check the exact device before asking for confirmation.": "Perintah terjadwal untuk menyalakan atau mematikan perangkat kini memeriksa perangkat yang dimaksud sebelum meminta konfirmasi.",

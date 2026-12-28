@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.1
+
+- Voice identity questions are answered from the current recognition result, including natural phrases about the sound of a voice. An unknown, ambiguous or carried-over result cannot name a previous speaker. Short follow-up hints are not used to identify or attribute personal facts.
+
 ## 2.7.0
 
 - **Teach a routine by doing it.** Say "watch this", then dim the lights, put the TV on and shut the door. Say "that's it" and Sentient reads back what it saw, asks what to call it, and saves it as a voice routine after your yes. "Leave out the hallway light" takes something out first. **Watch me** on the Voice routines page does the same with buttons, and the two share one lesson.

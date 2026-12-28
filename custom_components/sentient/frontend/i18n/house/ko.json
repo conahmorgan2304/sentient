@@ -1,4 +1,5 @@
 {
+ "Voice identification uses the current match and never guesses from a previous speaker.": "화자 식별은 현재의 일치 결과를 사용하며 이전 화자를 바탕으로 추측하지 않습니다.",
  "The house heating is already enabled.": "집 난방이 이미 켜져 있어요.",
  "Sentient now says when the house heating is already enabled.": "이제 집 난방이 이미 켜져 있으면 Sentient가 알려줘요.",
  "Timed switch commands now check the exact device before asking for confirmation.": "예약된 켜기 및 끄기 명령은 이제 확인을 요청하기 전에 정확한 대상 기기를 확인합니다.",
