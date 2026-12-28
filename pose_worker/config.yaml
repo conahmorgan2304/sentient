@@ -1,0 +1,30 @@
+name: Sentient Pose Worker
+version: "0.1.0"
+slug: sentient_pose
+description: Local CPU pose evidence for selected Frigate recordings
+url: https://github.com/conahmorgan2304/sentient/blob/main/docs/SENTIENT_VISION.md
+arch:
+  - amd64
+startup: application
+boot: manual
+init: false
+host_network: false
+ingress: false
+hassio_api: false
+homeassistant_api: false
+docker_api: false
+video: false
+apparmor: true
+map:
+  - type: app_config
+    path: /models
+    read_only: true
+options:
+  frigate_host: ccab4aaf-frigate
+  cameras: []
+  token: ""
+schema:
+  frigate_host: str
+  cameras:
+    - str
+  token: password

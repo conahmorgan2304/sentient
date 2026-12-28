@@ -1,9 +1,11 @@
 """Bounded, model-independent contract for pose evidence on a single MP4 replay."""
 from __future__ import annotations
 
+import asyncio
 import ipaddress
 import math
 import re
+import socket
 from urllib.parse import urlsplit
 
 ENABLED = "pose_replay"
@@ -17,6 +19,8 @@ FIELDS = (ORIGIN, TOKEN, FPS, MIN_PROCESS, MAX_SKIP, MAX_LOAD)
 PROTOCOL = 1
 MAX_CLIP_BYTES = 16 * 1024 * 1024
 MAX_RESULT_BYTES = 512 * 1024
+MAX_AXIS = 3840
+MAX_PIXELS = 3840 * 2160
 MAX_SECONDS = 16
 MAX_EVENT_AGE = 72 * 3600
 DEADLINE = 22
@@ -32,6 +36,17 @@ _LOCAL_NETWORKS = tuple(map(ipaddress.ip_network, (
 _ID = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9_.-]{0,159}\Z")
 _HEX = re.compile(r"[0-9a-f]{64}\Z")
 _SECRET = re.compile(r"[A-Za-z0-9_-]{32,128}\Z")
+_APP_NETWORK = ipaddress.ip_network("172.30.33.0/24")
+_APP_ORIGIN = {
+    "pose": re.compile(r"http://(?:local|[0-9a-f]{8})-sentient-pose:8765/?\Z"),
+    "frigate": re.compile(r"http://(?:ccab4aaf|local)-frigate(?:-[a-z]{1,8}){0,2}:5000/?\Z"),
+}
+
+
+def frame_size(width, height):
+    """Allow either orientation inside the original per-frame pixel budget."""
+    return (type(width) is int and type(height) is int and 1 <= width <= MAX_AXIS
+            and 1 <= height <= MAX_AXIS and width * height <= MAX_PIXELS)
 
 
 def local_origin(value):
@@ -54,6 +69,27 @@ def local_origin(value):
 
 def valid_token(value):
     return isinstance(value, str) and bool(_SECRET.fullmatch(value))
+
+
+def supervisor_origin(value, service):
+    if isinstance(value, str) and _APP_ORIGIN[service].fullmatch(value):
+        return value.rstrip("/")
+    return None
+
+
+async def resolve_supervisor_app(origin, service):
+    """Pin one Supervisor bridge address before sending a request or credentials."""
+    if not supervisor_origin(origin, service):
+        raise ValueError("Expected a Supervisor app origin")
+    parts = urlsplit(origin)
+    async with asyncio.timeout(2):
+        answers = await asyncio.get_running_loop().getaddrinfo(
+            parts.hostname, parts.port, family=socket.AF_INET, type=socket.SOCK_STREAM,
+        )
+    addresses = {ipaddress.IPv4Address(answer[4][0]) for answer in answers}
+    if len(addresses) != 1 or not addresses.issubset(_APP_NETWORK):
+        raise ValueError("Supervisor app address is unavailable")
+    return f"http://{addresses.pop()}:{parts.port}"
 
 
 def number(value, low, high):
@@ -199,10 +235,9 @@ def checked_result(raw, job):
     if raw["job"] != job or not isinstance(raw["sha256"], str) or not _HEX.fullmatch(raw["sha256"]):
         raise ValueError("Pose result has a different source")
     width, height, duration = (raw[key] for key in ("width", "height", "duration_us"))
-    for value, minimum, maximum in ((width, 1, 3840), (height, 1, 2160), (duration, 50000, MAX_SECONDS * 1000000)):
-        if type(value) is not int:
-            raise ValueError("Expected integer media metadata")
-        number(value, minimum, maximum)
+    if not frame_size(width, height) or type(duration) is not int:
+        raise ValueError("Invalid media dimensions or duration")
+    number(duration, 50000, MAX_SECONDS * 1000000)
     step = 1000000 // job["fps"]
     expected = (duration + step - 1) // step
     frames = []

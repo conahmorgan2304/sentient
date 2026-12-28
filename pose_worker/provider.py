@@ -11,7 +11,6 @@ import ipaddress
 import io
 import json
 import os
-from pathlib import Path
 import resource
 import signal
 import ssl
@@ -19,11 +18,11 @@ import sys
 import time
 
 if __package__:
-    from custom_components.sentient import pose_protocol as protocol
+    from . import pose_protocol as protocol
 else:
-    # Standalone use has no Home Assistant installation.
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "custom_components" / "sentient"))
     import pose_protocol as protocol
+
+INFERENCE_MEMORY = 2 * 1024**3
 
 
 def decode(clip, job, make_engine):
@@ -38,11 +37,14 @@ def decode(clip, job, make_engine):
         duration = media.duration
         if (context.name not in ("h264", "hevc") or media.start_time is None or not 0 <= media.start_time <= 250000
                 or stream.start_time is None or stream.sample_aspect_ratio not in (None, Fraction(1))
-                or not 0 < width <= 3840 or not 0 < height <= 2160
+                or not protocol.frame_size(width, height)
                 or not duration or duration > protocol.MAX_SECONDS * 1000000
                 or not stream.average_rate or stream.average_rate > 60 or stream.metadata.get("rotate")):
             raise ValueError("Unsupported replay timing or dimensions")
         context.thread_count = 2
+        # Limit allocations even if a later packet changes the coded size. FFmpeg
+        # counts aligned decoder surfaces, so allow padding above the visible limit.
+        context.options = {**context.options, "max_pixels": str(protocol.MAX_PIXELS + protocol.MAX_AXIS * 256)}
         step = 1000000 // job["fps"]
         previous = slot_done = -1
         frames = []
@@ -80,7 +82,7 @@ def child(engine_spec):
     """The disposable inference process receives only bounded bytes and one job."""
     os.nice(10)
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
-    resource.setrlimit(resource.RLIMIT_AS, (2 * 1024**3, 2 * 1024**3))
+    resource.setrlimit(resource.RLIMIT_AS, (INFERENCE_MEMORY, INFERENCE_MEMORY))
     resource.setrlimit(resource.RLIMIT_CPU, (protocol.DEADLINE, protocol.DEADLINE))
     # Restrict the actual CPU affinity, including native library threads.
     cpus = sorted(os.sched_getaffinity(0))
@@ -114,7 +116,7 @@ def _event_matches(raw, job):
             and raw.get("has_clip") is True and raw.get("label") == "person" and raw.get("false_positive") is not True)
 
 
-def app(frigate, token, engine, *, client=None, cameras=None):
+def app(frigate, token, engine, *, client=None, cameras=None, models_ready=None):
     from aiohttp import ClientError, ClientSession, ClientTimeout, web
     from secrets import compare_digest
 
@@ -135,17 +137,21 @@ def app(frigate, token, engine, *, client=None, cameras=None):
                 job = protocol.checked_job(await request.json(), time.time())
             if cameras is not None and job["camera"] not in cameras:
                 raise web.HTTPForbidden()
+            if models_ready is not None and not models_ready():
+                raise web.HTTPServiceUnavailable()
             async with asyncio.timeout(job["deadline"] - time.time()):
+                origin = (await protocol.resolve_supervisor_app(frigate, "frigate")
+                          if protocol.supervisor_origin(frigate, "frigate") else frigate)
                 async with ClientSession(timeout=ClientTimeout(total=5), trust_env=False, auto_decompress=False) as session:
-                    return await run_job(session, job)
+                    return await run_job(session, origin, job)
         except (TimeoutError, ValueError, OSError, ClientError):
             raise web.HTTPServiceUnavailable() from None
         finally:
             working = False
 
-    async def run_job(session, job):
+    async def run_job(session, origin, job):
         async def get(path, limit):
-            async with session.get(frigate + path, allow_redirects=False) as response:
+            async with session.get(origin + path, allow_redirects=False) as response:
                 return await bounded(response, limit)
 
         async def headroom():
@@ -165,7 +171,7 @@ def app(frigate, token, engine, *, client=None, cameras=None):
             raise ValueError("Event changed")
         return web.Response(body=result, content_type="application/json")
 
-    app = web.Application(client_max_size=2048)
+    app = web.Application(client_max_size=2048, handler_args={"auto_decompress": False})
     app.router.add_post("/v1/pose", pose)
     return app
 

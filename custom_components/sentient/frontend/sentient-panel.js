@@ -73,6 +73,8 @@
 
   async function replayBytes(path, signal) {
     // Play the exact bytes we hash, even if the recorder regenerates its clip later.
+    const subtle = globalThis.crypto?.subtle;
+    const localHash = subtle ? null : (await import("./sentient-pose-sha256.js")).sha256.create();
     const response = await fetch(path, { signal, redirect: "error", cache: "no-store" });
     if (!response.ok || !response.body || Number(response.headers.get("Content-Length")) > POSE_MAX_BYTES) throw new Error();
     const reader = response.body.getReader(), chunks = [];
@@ -83,6 +85,7 @@
         if (done) break;
         size += value.byteLength;
         if (size > POSE_MAX_BYTES) throw new Error();
+        localHash?.update(value);
         chunks.push(value);
       }
     } finally {
@@ -90,8 +93,8 @@
     }
     if (!size) throw new Error();
     const clip = new Blob(chunks, { type: "video/mp4" });
-    const hash = await crypto.subtle.digest("SHA-256", await clip.arrayBuffer());
-    return { blob: URL.createObjectURL(clip), sha256: Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, "0")).join("") };
+    const hash = localHash ? localHash.digest() : new Uint8Array(await subtle.digest("SHA-256", await clip.arrayBuffer()));
+    return { blob: URL.createObjectURL(clip), sha256: Array.from(hash, byte => byte.toString(16).padStart(2, "0")).join("") };
   }
   // option labels inside a form schema written in English (the item editors)
   const trSchema = (x) => (Array.isArray(x) ? x.map(trSchema) : x && typeof x === "object"
@@ -279,7 +282,7 @@
       this.attachShadow({ mode: "open" });
       this.shadowRoot.innerHTML = `<style>${CSS}
         .pose-replay{min-width:0;width:100%}.pose-video{position:relative;width:fit-content;max-width:100%}
-        .pose-video video{display:block;max-width:100%;max-height:48vh}
+        .pose-video video{display:block;max-width:100%;max-height:48vh;object-fit:contain;object-position:center}
         .pose-replay input[type=checkbox]{appearance:auto;accent-color:#00fff7;vertical-align:middle}
         .pose-video canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
         </style>
@@ -3764,6 +3767,7 @@
       this._visualPlayback = null;
       replay.abort.abort();
       this._stopPose(replay);
+      replay.resize?.disconnect();
       if (replay.callback) replay.video.cancelVideoFrameCallback(replay.callback);
       replay.video.pause();
       replay.video.removeAttribute("src");
@@ -3804,7 +3808,7 @@
           this._$("posestatus").textContent = T("Pose overlay is unavailable for this player.");
         }
       });
-      if (!eligible || result.path !== path || !crypto.subtle || !video.requestVideoFrameCallback) {
+      if (!eligible || result.path !== path || !video.requestVideoFrameCallback) {
         video.src = result.path;
         if (overlay) this._$("posestatus").textContent = T("Pose overlay is unavailable for this player.");
         return;
@@ -3858,6 +3862,12 @@
       video.addEventListener("seeked", () => this._paintPose(replay));
       video.addEventListener("play", () => { replay.step = null; });
       video.addEventListener("emptied", discard);
+      if (window.ResizeObserver) {
+        replay.resize = new ResizeObserver(() => {
+          if (this._visualPlayback === replay) this._paintPose(replay);
+        });
+        replay.resize.observe(video);
+      }
       replay.callback = video.requestVideoFrameCallback(frame);
     }
 
@@ -3931,6 +3941,9 @@
       if (!frame) return;
       canvas.width = video.clientWidth;
       canvas.height = video.clientHeight;
+      const scale = Math.min(canvas.width / video.videoWidth, canvas.height / video.videoHeight);
+      const width = video.videoWidth * scale, height = video.videoHeight * scale;
+      const left = (canvas.width - width) / 2, top = (canvas.height - height) / 2;
       const context = canvas.getContext("2d");
       context.strokeStyle = context.fillStyle = "#00fff7";
       context.lineWidth = 2;
@@ -3939,14 +3952,14 @@
           const from = points[a], to = points[b];
           if (!from || !to) continue;
           context.beginPath();
-          context.moveTo(from[0] * canvas.width, from[1] * canvas.height);
-          context.lineTo(to[0] * canvas.width, to[1] * canvas.height);
+          context.moveTo(left + from[0] * width, top + from[1] * height);
+          context.lineTo(left + to[0] * width, top + to[1] * height);
           context.stroke();
         }
         for (const point of points) {
           if (!point) continue;
           context.beginPath();
-          context.arc(point[0] * canvas.width, point[1] * canvas.height, 2.5, 0, 2 * Math.PI);
+          context.arc(left + point[0] * width, top + point[1] * height, 2.5, 0, 2 * Math.PI);
           context.fill();
         }
       }

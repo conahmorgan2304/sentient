@@ -59,8 +59,9 @@ def cameras(hass, rt, user, rows):
     return [row["id"] for row in rows if binding(hass, rt, user, row["id"])]
 
 
-def _settings(options):
-    origin = protocol.local_origin(options.get(protocol.ORIGIN))
+def _settings(options, *, supervised=False):
+    address = options.get(protocol.ORIGIN)
+    origin = protocol.local_origin(address) or (supervised and protocol.supervisor_origin(address, "pose"))
     token = options.get(protocol.TOKEN)
     if not origin or not protocol.valid_token(token):
         return None
@@ -79,8 +80,9 @@ def _settings(options):
 
 
 async def _request(hass, origin, token, job):
-    # Only the pinned private address receives event metadata. The provider
-    # independently resolves the MP4 from its fixed Frigate server.
+    # Resolve Supervisor aliases to one allowed IP before sending the token.
+    if protocol.supervisor_origin(origin, "pose"):
+        origin = await protocol.resolve_supervisor_app(origin, "pose")
     async with async_get_clientsession(hass).post(
         origin + "/v1/pose", json=job, headers={"Authorization": f"Bearer {token}"},
         allow_redirects=False, auto_decompress=False,
@@ -159,7 +161,7 @@ class PoseReplay:
         send({"status": "unavailable", "revoked": True})
 
     async def _analyse(self, rt, entity, event, expected, source, allowed, send):
-        settings = _settings(rt.options)
+        settings = _settings(rt.options, supervised="hassio" in self.hass.config.components)
         if not settings:
             return {"status": "missing"}
         url, upstream, _entry, _registry = source

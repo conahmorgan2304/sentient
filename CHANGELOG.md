@@ -4,6 +4,7 @@
 
 - Optional local pose evidence in Security for administrator-selected Frigate person recordings. An independently managed provider supplies sampled landmarks, confidence and coverage. The overlay follows the original recording’s presentation timestamps and is off by default.
 - Pose replay checks camera access, guest mode, private zones and Frigate headroom. Evidence expires from the open player and is kept out of alerts, voice replies and stored recordings.
+- An optional CPU worker can run as a Supervisor app on the same amd64 Home Assistant OS machine. The replay overlay supports portrait recordings within the existing pixel budget and verifies the clip hash on ordinary LAN HTTP.
 
 ## 2.8.2
 

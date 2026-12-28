@@ -1,0 +1,7 @@
+*
+!Dockerfile
+!requirements.txt
+!supervisor_app.py
+!provider.py
+!pose_protocol.py
+!mediapipe_engine.py

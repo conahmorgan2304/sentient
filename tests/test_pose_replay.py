@@ -22,7 +22,7 @@ from custom_components.sentient import pose_protocol as protocol, pose_replay
 from custom_components.sentient.camsecurity import FRIGATE_ZONES
 from custom_components.sentient.security_events import SecurityEvents
 from custom_components.sentient.switch import set_guest_mode
-from scripts.pose import provider
+from pose_worker import provider
 from tests.test_reliability import _setup
 
 FIXTURE = Path(__file__).parent / "fixtures" / "pose"
@@ -288,3 +288,149 @@ async def test_provider_checks_resource_pressure_independently(socket_enabled):
             async with session.post(server.make_url("/v1/pose"), json=request, headers={"Authorization": f"Bearer {TOKEN}"}) as res:
                 assert res.status == 503
     assert entered == ["stats"]
+
+
+@pytest.mark.parametrize("codec", ["h264", "hevc"])
+def test_portrait_worker_decodes_presented_frames_without_raising_the_pixel_cap(codec, monkeypatch):
+    from importlib import import_module
+
+    clip = (FIXTURE / f"portrait-{codec}.mp4").read_bytes()
+    monkeypatch.syspath_prepend(str(FIXTURE))
+    request = job()
+    raw = provider.decode(clip, request, import_module("marker_engine").create)
+    result = protocol.checked_result(raw, request)
+    assert (result["width"], result["height"]) == (2304, 2592)
+    assert result["sha256"] == hashlib.sha256(clip).hexdigest()
+    assert [frame["pts_us"] for frame in raw["frames"]] == [0, 1000000, 2000000]
+    assert [frame["pts_us"] for frame in result["frames"]] == [0, 1000000]
+    assert result["frames"][0]["poses"][0]["points"][0][0] < result["frames"][1]["poses"][0]["points"][0][0]
+    assert protocol.frame_size(2160, 3840)
+    assert not protocol.frame_size(3840, 2161)
+    with pytest.raises(ValueError):
+        protocol.checked_result({**raw, "height": 3800}, request)
+
+
+async def test_supervisor_origin_resolves_only_to_one_internal_address(monkeypatch):
+    import socket
+
+    origin = "http://00000000-sentient-pose:8765"
+    options = {protocol.ORIGIN: origin, protocol.TOKEN: TOKEN}
+    assert pose_replay._settings(options) is None
+    assert pose_replay._settings(options, supervised=True)[0] == origin
+    assert protocol.supervisor_origin("http://00000000-sentient-pose.attacker.invalid:8765", "pose") is None
+    assert protocol.supervisor_origin("http://00000000-sentient-pose:8765/v1/pose", "pose") is None
+    assert protocol.supervisor_origin("http://ccab4aaf-frigate:8971", "frigate") is None
+    resolver = AsyncMock()
+    monkeypatch.setattr(asyncio.get_running_loop(), "getaddrinfo", resolver)
+
+    def records(*addresses):
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (address, 8765)) for address in addresses]
+
+    resolver.return_value = records("172.30.33.50", "172.30.33.50")
+    assert await protocol.resolve_supervisor_app(origin, "pose") == "http://172.30.33.50:8765"
+    for answers in (records(), records("192.168.0.5"), records("172.30.32.1"),
+                    records("172.30.33.50", "172.30.33.51"), records("172.30.33.50", "203.0.113.5")):
+        resolver.return_value = answers
+        with pytest.raises(ValueError):
+            await protocol.resolve_supervisor_app(origin, "pose")
+
+
+def test_supervisor_app_package_has_no_exposed_ports_and_uses_the_same_contract(tmp_path):
+    import yaml
+
+    from pose_worker import supervisor_app
+
+    root = FIXTURE.parents[2]
+    app_path = root / "pose_worker"
+    assert (app_path / "pose_protocol.py").read_bytes() == Path(protocol.__file__).read_bytes()
+    config = yaml.safe_load((app_path / "config.yaml").read_text())
+    assert config["slug"] == "sentient_pose" and config["boot"] == "manual" and config["arch"] == ["amd64"]
+    for opt in ("ports", "host_network", "ingress", "docker_api", "video", "devices", "privileged", "hassio_api",
+                "homeassistant_api"):
+        assert not config.get(opt)
+    assert config["map"] == [{"type": "app_config", "path": "/models", "read_only": True}]
+    assert supervisor_app.settings({"frigate_host": config["options"]["frigate_host"], "token": TOKEN,
+                                    "cameras": ["sample"]}) == ("http://ccab4aaf-frigate:5000", TOKEN, {"sample"})
+    with pytest.raises(ValueError):
+        supervisor_app.settings(config["options"])
+    with pytest.raises(ValueError):
+        supervisor_app.settings({"frigate_host": "ccab4aaf-frigate:5000/path", "token": TOKEN, "cameras": ["sample"]})
+    paths = [tmp_path / model for model in supervisor_app.MODEL_FILES.values()]
+    assert not supervisor_app.models_ready(paths)
+    for path in paths:
+        path.write_bytes(b"synthetic file presence only")
+    assert supervisor_app.models_ready(paths)
+    paths[0].unlink()
+    paths[0].symlink_to(paths[1])
+    assert not supervisor_app.models_ready(paths)
+
+
+async def test_app_rejects_untrusted_calls_and_does_not_fetch_clips_without_models(socket_enabled, monkeypatch):
+    from aiohttp import ClientSession
+
+    base = "http://ccab4aaf-frigate:5000"
+    resolve = AsyncMock()
+    monkeypatch.setattr(provider.protocol, "resolve_supervisor_app", resolve)
+    test_app = provider.app(base, TOKEN, "dummy:engine", client="127.0.0.1", cameras={"sample"}, models_ready=lambda: False)
+    async with TestServer(test_app) as server, ClientSession() as session:
+        endpoint = server.make_url("/v1/pose")
+        bearer = {"Authorization": f"Bearer {TOKEN}"}
+        async with session.post(endpoint, json=job()) as response:
+            assert response.status == 401
+        async with session.post(endpoint, json={**job(), "camera": "another"}, headers=bearer) as response:
+            assert response.status == 403
+        async with session.post(endpoint, json=job(), headers=bearer) as response:
+            assert response.status == 503
+    resolve.assert_not_awaited()
+
+
+async def test_cancelled_client_interrupts_worker_and_releases_its_slot(socket_enabled, monkeypatch):
+    from aiohttp import ClientSession
+
+    active, cancelled = asyncio.Event(), asyncio.Event()
+    request = job()
+
+    async def source(req):
+        if req.path.endswith("/stats"):
+            return web.json_response(stats())
+        if req.path.endswith("/clip.mp4"):
+            return web.Response(body=b"synthetic clip")
+        return web.json_response({"camera": request["camera"], "id": request["event"], "has_clip": True,
+                                  "label": "person", "start_time": request["start"], "end_time": request["end"]})
+
+    async def inference(*_args):
+        active.set()
+        try:
+            await asyncio.Future()
+        finally:
+            cancelled.set()
+
+    monkeypatch.setattr(provider, "infer", inference)
+    source_app = web.Application()
+    source_app.router.add_get("/api/{rest:.*}", source)
+    async with TestServer(source_app) as source_server, ClientSession() as session:
+        origin = str(source_server.make_url("/")).rstrip("/")
+        async with TestServer(provider.app(origin, TOKEN, "dummy:engine"), handler_cancellation=True) as server:
+            endpoint = server.make_url("/v1/pose")
+            bearer = {"Authorization": f"Bearer {TOKEN}"}
+            running = asyncio.create_task(session.post(endpoint, json=request, headers=bearer))
+            try:
+                await asyncio.wait_for(active.wait(), 3)
+                async with session.post(endpoint, json=request, headers=bearer) as response:
+                    assert response.status == 503
+            finally:
+                running.cancel()
+                await asyncio.gather(running, return_exceptions=True)
+            await asyncio.wait_for(cancelled.wait(), 3)
+            replacement = AsyncMock(return_value=b"{}")
+            monkeypatch.setattr(provider, "infer", replacement)
+            # The slot stays occupied until the disconnected handler has closed
+            # its Frigate session as well as its inference process.
+            async with asyncio.timeout(3):
+                while True:
+                    async with session.post(endpoint, json=request, headers=bearer) as response:
+                        if response.status != 503:
+                            assert response.status == 200
+                            break
+                    await asyncio.sleep(0.02)
+            replacement.assert_awaited_once()
