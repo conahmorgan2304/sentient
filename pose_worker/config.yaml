@@ -1,5 +1,5 @@
 name: Sentient Pose Worker
-version: "0.1.1"
+version: "0.2.0"
 slug: sentient_pose
 description: Local CPU pose evidence for selected Frigate recordings
 url: https://github.com/conahmorgan2304/sentient/blob/main/docs/SENTIENT_VISION.md
@@ -21,11 +21,13 @@ map:
     read_only: true
 options:
   engine: mediapipe
+  download_models: false
   frigate_host: ccab4aaf-frigate
   cameras: []
   token: ""
 schema:
   engine: list(mediapipe|yolo26)
+  download_models: bool
   frigate_host: str
   cameras:
     - str

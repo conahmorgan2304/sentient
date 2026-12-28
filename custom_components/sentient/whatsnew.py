@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.9.1": [
+        "In Camera security you can allow the pose overlay on cameras you choose, even if they have hidden zones.",
+    ],
     "2.9.0": [
         "With a local provider, you can show a pose overlay on a selected person recording in Security.",
     ],

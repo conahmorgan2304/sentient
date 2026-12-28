@@ -3,6 +3,7 @@
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate が混雑しているか、最近状態を報告していません。少し待ってからもう一度お試しください。",
  "Next pose frame": "次の姿勢フレーム",
  "Pose confidence {a}%": "姿勢の信頼度 {a}%",
+ "In Camera security you can allow the pose overlay on cameras you choose, even if they have hidden zones.": "カメラのセキュリティで、非表示ゾーンがあるカメラでも、選んだカメラに姿勢オーバーレイを許可できます。",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "ローカルプロバイダーを使うと、セキュリティ画面で選択した人物の録画に姿勢を重ねて表示できます。",
  "Show pose overlay": "姿勢を表示",
  "Set up a local pose provider in Settings.": "設定でローカル姿勢プロバイダーを設定してください。",

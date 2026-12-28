@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.1
+
+- **Cameras allowed despite hidden zones**, in Camera security, lets an administrator use the pose overlay on chosen cameras that it otherwise refuses. A camera is refused when it has a hidden zone, or a zone with the same name as another camera's hidden one, because the overlay shows the whole picture. The list is empty by default, and the zones stay hidden everywhere else.
+- Pose Worker app 0.2.0: **Download MediaPipe's model files** fetches both files from Google when you turn it on. The Documentation tab has a full Windows guide for making the YOLO26 file.
+- Pose Worker app 0.1.1: recordings from cameras that don't state a pixel shape are checked. They were refused as unsupported.
+
 ## 2.9.0
 
 - Optional local pose evidence in Security for administrator-selected Frigate person recordings. An independently managed provider supplies sampled landmarks, confidence and coverage. The overlay follows the original recording’s presentation timestamps and is off by default.

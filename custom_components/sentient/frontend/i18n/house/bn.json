@@ -3,6 +3,7 @@
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate ব্যস্ত অথবা সম্প্রতি নিজের অবস্থা জানায়নি। একটু পরে আবার চেষ্টা করুন।",
  "Next pose frame": "দেহভঙ্গির পরের ফ্রেম",
  "Pose confidence {a}%": "দেহভঙ্গির নির্ভরযোগ্যতা {a}%",
+ "In Camera security you can allow the pose overlay on cameras you choose, even if they have hidden zones.": "ক্যামেরা নিরাপত্তায় আপনি বেছে নেওয়া ক্যামেরায় ভঙ্গির ওভারলে চালুর অনুমতি দিতে পারেন, সেগুলোতে লুকানো অঞ্চল থাকলেও।",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "স্থানীয় প্রদানকারী থাকলে নিরাপত্তা বিভাগে বাছাই করা ব্যক্তির রেকর্ডিংয়ে দেহভঙ্গি দেখাতে পারবেন।",
  "Show pose overlay": "দেহভঙ্গি দেখান",
  "Set up a local pose provider in Settings.": "সেটিংসে স্থানীয় দেহভঙ্গি প্রদানকারী সেট করুন।",

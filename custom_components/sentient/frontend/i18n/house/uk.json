@@ -3,6 +3,7 @@
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate зайнятий або давно не повідомляв про свій стан. Спробуйте трохи згодом.",
  "Next pose frame": "Наступний кадр із позою",
  "Pose confidence {a}%": "Впевненість в оцінці пози {a}%",
+ "In Camera security you can allow the pose overlay on cameras you choose, even if they have hidden zones.": "У розділі безпеки камер можна дозволити накладання пози для вибраних камер, навіть якщо вони мають приховані зони.",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "З локальним провайдером у розділі «Безпека» можна показати позу людини на вибраному записі.",
  "Show pose overlay": "Показати позу",
  "Set up a local pose provider in Settings.": "Налаштуйте локального провайдера оцінки пози в налаштуваннях.",

@@ -3,6 +3,7 @@
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate je zaneprázdněný nebo v poslední době nenahlásil svůj stav. Zkuste to za chvíli znovu.",
  "Next pose frame": "Další snímek postoje",
  "Pose confidence {a}%": "Spolehlivost postoje {a} %",
+ "In Camera security you can allow the pose overlay on cameras you choose, even if they have hidden zones.": "V zabezpečení kamer můžete povolit zobrazení postoje u vybraných kamer, i když mají skryté zóny.",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "S místním poskytovatelem můžete v Zabezpečení zobrazit postoj osoby ve vybraném záznamu.",
  "Show pose overlay": "Zobrazit postoj",
  "Set up a local pose provider in Settings.": "V nastavení přidejte místního poskytovatele.",

@@ -3,6 +3,7 @@
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate is druk of heeft zijn status niet recent gemeld. Probeer het zo opnieuw.",
  "Next pose frame": "Volgend beeld met lichaamshouding",
  "Pose confidence {a}%": "Betrouwbaarheid lichaamshouding {a}%",
+ "In Camera security you can allow the pose overlay on cameras you choose, even if they have hidden zones.": "Bij Camerabeveiliging kun je de houdingsweergave toestaan voor camera’s die je kiest, ook als ze verborgen zones hebben.",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "Met een lokale aanbieder kun je bij Beveiliging de lichaamshouding over een gekozen persoonsopname leggen.",
  "Show pose overlay": "Lichaamshouding tonen",
  "Set up a local pose provider in Settings.": "Stel in Instellingen een lokale aanbieder voor lichaamshouding in.",

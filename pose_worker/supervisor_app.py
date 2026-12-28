@@ -8,8 +8,9 @@ import resource
 import stat
 
 if __package__:
-    from . import pose_protocol as protocol, provider
+    from . import model_files, pose_protocol as protocol, provider
 else:
+    import model_files
     import pose_protocol as protocol
     import provider
 
@@ -18,6 +19,7 @@ PORT = 8765
 RUNTIME_UID = 10001
 SERVER_MEMORY = 512 * 1024**2
 MAX_MODEL_BYTES = 64 * 1024**2
+DOWNLOADS = Path("/data/models")  # the app's own storage, removed with it
 ENGINES = {
     "mediapipe": ("mediapipe_engine:create", {
         "SENTIENT_PERSON_MODEL": "efficientdet_lite0.tflite",
@@ -52,12 +54,31 @@ def models_ready(paths):
     return True
 
 
-def create(values, directory):
+def locate(name, directory, downloads):
+    """Your own copy in the configuration folder comes before a downloaded one."""
+    saved = downloads / name
+    return saved if not models_ready([directory / name]) and models_ready([saved]) else directory / name
+
+
+def download(engine, directory, downloads):
+    """Fetch what the engine still needs, once. Files you supplied and earlier downloads are left alone."""
+    for name in ENGINES[engine][1].values():
+        if name not in model_files.SOURCES or models_ready([locate(name, directory, downloads)]):
+            continue
+        try:
+            model_files.fetch(name, downloads)
+            print(f"Downloaded {name} from Google.", flush=True)
+        except (OSError, ValueError) as err:
+            print(f"Could not download {name}: {err if type(err) is ValueError else type(err).__name__}. "
+                  "Restart the app to try again.", flush=True)
+
+
+def create(values, directory, downloads=DOWNLOADS):
     origin, token, cameras, engine = settings(values)
     factory, files = ENGINES[engine]
-    for key, name in files.items():
-        os.environ[key] = str(directory / name)
-    model_paths = tuple(directory / name for name in files.values())
+    model_paths = tuple(locate(name, directory, downloads) for name in files.values())
+    for key, path in zip(files, model_paths, strict=True):
+        os.environ[key] = str(path)
     return provider.app(origin, token, factory, client=CORE_BRIDGE, cameras=cameras,
                         models_ready=lambda: models_ready(model_paths))
 
@@ -83,13 +104,20 @@ def main():
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     resource.setrlimit(resource.RLIMIT_AS, (SERVER_MEMORY, provider.INFERENCE_MEMORY))
     resource.setrlimit(resource.RLIMIT_NOFILE, (128, 128))
+    fetching = values.get("download_models") is True
+    if fetching:
+        DOWNLOADS.mkdir(mode=0o755, exist_ok=True)
     if os.getuid() == 0:
+        if fetching:
+            os.chown(DOWNLOADS, RUNTIME_UID, RUNTIME_UID)
         os.setgroups([])
         os.setgid(RUNTIME_UID)
         os.setuid(RUNTIME_UID)
     directory = Path("/models")
     files = ENGINES[engine][1].values()
-    if models_ready(directory / name for name in files):
+    if fetching:
+        download(engine, directory, DOWNLOADS)
+    if models_ready(locate(name, directory, DOWNLOADS) for name in files):
         print(f"Sentient Pose Worker is listening on the Supervisor network with the {engine} engine.", flush=True)
     else:
         print(f"Sentient Pose Worker is waiting for {' and '.join(files)} in its configuration folder.", flush=True)

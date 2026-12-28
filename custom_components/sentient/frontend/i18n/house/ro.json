@@ -3,6 +3,7 @@
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate este ocupat sau nu și-a raportat recent starea. Încercați din nou în scurt timp.",
  "Next pose frame": "Următorul cadru cu postură",
  "Pose confidence {a}%": "Încredere în postură {a}%",
+ "In Camera security you can allow the pose overlay on cameras you choose, even if they have hidden zones.": "La securitatea camerelor poți permite suprapunerea posturii pentru camerele alese, chiar dacă au zone ascunse.",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "Cu un furnizor local poți afișa postura pe o înregistrare selectată cu o persoană, în Securitate.",
  "Show pose overlay": "Afișează postura",
  "Set up a local pose provider in Settings.": "Configurează un furnizor local pentru postură în Setări.",

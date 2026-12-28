@@ -3,6 +3,7 @@
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate đang bận hoặc gần đây chưa báo cáo tình trạng. Hãy thử lại sau giây lát.",
  "Next pose frame": "Khung hình tư thế tiếp theo",
  "Pose confidence {a}%": "Độ tin cậy của tư thế {a}%",
+ "In Camera security you can allow the pose overlay on cameras you choose, even if they have hidden zones.": "Trong phần bảo mật camera, bạn có thể cho phép lớp phủ tư thế trên các camera bạn chọn, kể cả khi chúng có vùng ẩn.",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "Với nhà cung cấp cục bộ, bạn có thể hiển thị tư thế trên bản ghi có người đã chọn trong phần Bảo mật.",
  "Show pose overlay": "Hiện tư thế",
  "Set up a local pose provider in Settings.": "Thiết lập nhà cung cấp tư thế cục bộ trong Cài đặt.",

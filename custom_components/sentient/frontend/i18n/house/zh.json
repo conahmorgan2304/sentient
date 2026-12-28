@@ -3,6 +3,7 @@
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate 正忙或最近没有报告运行状态。请稍后重试。",
  "Next pose frame": "下一个姿态帧",
  "Pose confidence {a}%": "姿态置信度 {a}%",
+ "In Camera security you can allow the pose overlay on cameras you choose, even if they have hidden zones.": "在摄像头安全设置中，即使摄像头有隐藏区域，您也可以允许在所选摄像头上使用姿态叠加。",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "使用本地提供方后，可以在“安全”页面为选定的人物录像叠加姿态。",
  "Show pose overlay": "显示姿态",
  "Set up a local pose provider in Settings.": "请在设置中配置本地姿态提供方。",
