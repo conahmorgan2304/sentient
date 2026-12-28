@@ -333,6 +333,40 @@ def test_a_frigate_clip_that_starts_early_still_covers_the_whole_event(monkeypat
     assert protocol.sample_slots(24000000, 2)[1:] == (16, 48)
 
 
+@pytest.mark.parametrize(("shape", "checked"), [(None, True), ("1/1", True), ("4/3", False)])
+def test_a_camera_that_states_no_pixel_shape_is_checked(shape, checked):
+    """Real cameras often leave it out, and FFmpeg then reports 0/1. Their frames also arrive unevenly."""
+    from fractions import Fraction
+    import io
+
+    import av
+
+    buffer = io.BytesIO()
+    with av.open(buffer, "w", format="mp4", options={"movflags": "frag_keyframe+empty_moov"}) as media:
+        stream = media.add_stream("libx264", rate=15)
+        context = stream.codec_context
+        context.width, context.height, context.pix_fmt = 320, 180, "yuv420p"
+        context.time_base = Fraction(1, 90000)
+        context.options = {"bf": "0"}
+        if shape:
+            context.sample_aspect_ratio = Fraction(shape)
+        at = 0
+        for i in range(30):
+            frame = av.VideoFrame(320, 180, "yuv420p")
+            frame.pts, frame.time_base = at, context.time_base
+            media.mux(stream.encode(frame))
+            at += (16167, 6641, 3935, 7233)[i % 4]
+        media.mux(stream.encode())
+    clip = buffer.getvalue()
+    with av.open(io.BytesIO(clip)) as media:
+        assert media.streams.video[0].sample_aspect_ratio == Fraction(shape or 0)
+    if not checked:
+        with pytest.raises(ValueError):
+            provider.decode(clip, job(), lambda: lambda rgb: ([], []))
+        return
+    assert [f["pts_us"] // 1000000 for f in provider.decode(clip, job(), lambda: lambda rgb: ([], []))["frames"]] == [0, 1, 2]
+
+
 async def test_an_event_over_the_limit_says_so_without_reaching_the_provider(hass, hass_ws_client):
     entry, _, camera = await setup_camera(hass, "http://127.0.0.1", **{
         protocol.ENABLED: True, protocol.ORIGIN: "http://127.0.0.1:8765", protocol.TOKEN: TOKEN,
