@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-from fractions import Fraction
 import hashlib
 import importlib
 import ipaddress
@@ -44,7 +43,7 @@ def decode(clip, job, make_engine):
         width, height = context.width, context.height
         duration = media.duration
         if (context.name not in ("h264", "hevc") or media.start_time is None or not 0 <= media.start_time <= 250000
-                or stream.start_time is None or stream.sample_aspect_ratio not in (None, Fraction(1))
+                or stream.start_time is None or (stream.sample_aspect_ratio or 1) != 1  # 0 is undeclared: many cameras
                 or not protocol.frame_size(width, height)
                 or not duration or duration > protocol.MAX_MEDIA_SECONDS * 1000000
                 or not stream.average_rate or stream.average_rate > 60 or stream.metadata.get("rotate")):
