@@ -342,6 +342,8 @@ from .const import (
     CONF_LOCAL_VISUAL_STATES,
     CONF_LOCAL_VISUAL_SOURCES,
     CONF_VISUAL_EVIDENCE_SEARCH,
+    CONF_BODY_CAMERAS,
+    CONF_BODY_CHECKS,
     CONF_POSE_HIDDEN_ZONES,
     CONF_NATIVE_HOUSEHOLD,
     CONF_HYBRID_AI_USE_CANDIDATE,
@@ -834,7 +836,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Optional(pose_protocol.TOKEN, **d(pose_protocol.TOKEN)): selector.TextSelector(
                 selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
             vol.Required(pose_protocol.FPS, **d(pose_protocol.FPS, 1)): selector.NumberSelector(
-                selector.NumberSelectorConfig(min=1, max=2, step=1, mode=selector.NumberSelectorMode.BOX)),
+                selector.NumberSelectorConfig(min=1, max=pose_protocol.MAX_FPS, step=1, mode=selector.NumberSelectorMode.BOX)),
             vol.Required(pose_protocol.MIN_PROCESS, **d(pose_protocol.MIN_PROCESS, 4)): selector.NumberSelector(
                 selector.NumberSelectorConfig(min=4, max=30, step=0.1, mode=selector.NumberSelectorMode.BOX)),
             vol.Required(pose_protocol.MAX_SKIP, **d(pose_protocol.MAX_SKIP, 0.2)): selector.NumberSelector(
@@ -842,6 +844,9 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Required(pose_protocol.MAX_LOAD, **d(pose_protocol.MAX_LOAD, 65)): selector.NumberSelector(
                 selector.NumberSelectorConfig(min=20, max=80, step=1, unit_of_measurement="%", mode=selector.NumberSelectorMode.BOX)),
             vol.Optional(CONF_POSE_HIDDEN_ZONES, **d(CONF_POSE_HIDDEN_ZONES, [])): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="camera", integration="frigate", multiple=True)),
+            vol.Required(CONF_BODY_CHECKS, **d(CONF_BODY_CHECKS, False)): selector.BooleanSelector(),
+            vol.Optional(CONF_BODY_CAMERAS, **d(CONF_BODY_CAMERAS, [])): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="camera", integration="frigate", multiple=True)),
             vol.Optional(CONF_LOCAL_VISUAL_SOURCES, **d(CONF_LOCAL_VISUAL_SOURCES, [])): selector.ObjectSelector(
                 selector.ObjectSelectorConfig(multiple=True)),

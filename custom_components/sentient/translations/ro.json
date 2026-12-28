@@ -245,6 +245,8 @@
           "pose_max_skipped_fps": "Număr maxim de cadre omise pe secundă",
           "pose_max_host_load": "Încărcare maximă a gazdei",
           "pose_hidden_zone_cameras": "Camere permise în ciuda zonelor ascunse",
+          "pose_body_checks": "Verificări automate ale corpului",
+          "pose_body_cameras": "Camere pentru verificarea corpului",
           "visual_evidence_search": "Caută dovezi vizuale păstrate",
           "local_visual_states": "Stări vizuale locale",
           "local_visual_sources": "Surse de stare vizuală",
@@ -754,11 +756,13 @@
           "pose_replay": "Dezactivat implicit. Verifică înregistrările selectate cu persoane printr-un furnizor local separat. Necesită căutarea dovezilor păstrate și starea Frigate.",
           "pose_provider_origin": "Aplicația Sentient Pose Worker, ca http://APP_HOSTNAME:8765, sau adresa IP privată a altui furnizor.",
           "pose_provider_token": "Cel puțin 32 de litere, cifre, cratime sau liniuțe de subliniere. Folosiți același token la furnizor.",
-          "pose_sample_fps": "Se recomandă 1. Valoarea 2 cere mai multă capacitate liberă și aplică limite mai stricte.",
+          "pose_sample_fps": "Se recomandă 1. Valorile mai mari, până la 10, surprind mișcările rapide, dar cer mai multă capacitate liberă și aplică limite mai stricte.",
           "pose_min_process_fps": "Verificarea rulează doar cât timp fiecare cameră Frigate procesează cel puțin atâtea cadre pe secundă.",
           "pose_max_skipped_fps": "Verificarea se oprește dacă o cameră Frigate omite mai multe cadre pe secundă.",
           "pose_max_host_load": "Verificarea se oprește dacă procesorul sau GPU-ul gazdei depășește această valoare.",
           "pose_hidden_zone_cameras": "Gol în mod implicit. Suprapunerea posturii refuză camerele legate de o zonă ascunsă, deoarece arată întreaga imagine. Camerele alese aici o pot folosi, inclusiv cu zonele ascunse. În rest, zonele rămân ascunse.",
+          "pose_body_checks": "Dezactivat implicit. Timp de o săptămână verifică fiecare clip cu persoane încheiat de la camerele de mai jos și arată rezultatele în Securitate. Nu te alertează niciodată. Dezactivarea șterge rezultatele.",
+          "pose_body_cameras": "Fiecare cameră trebuie să fie expusă pentru Assist. O cameră legată de o zonă ascunsă trebuie să fie și printre camerele permise în ciuda zonelor ascunse.",
           "visual_evidence_search": "Dezactivată implicit. Căutați tipuri de obiecte în datele camerelor Frigate autorizate. Confirmați clipul exact înainte de deschidere.",
           "local_visual_states": "Afișați rapoartele existente Frigate în Securitate fără a citi imagini.",
           "local_visual_sources": "Alegeți senzori și camere Frigate, tipuri de stare și zone cu nume opționale.",
@@ -1981,6 +1985,10 @@
     "ai_unreachable": {
       "title": "Sentient nu își poate contacta AI-ul",
       "description": "Ultimele cereri către AI-ul folosit de Sentient au eșuat. Sentient răspunde în continuare la ce poate din datele casei, iar observarea rămâne tăcută până când AI-ul răspunde din nou. Verifică entitatea de sarcini AI și agentul de conversație alese în setările Sentient, precum și integrarea furnizorului. Notificarea dispare singură la următoarea cerere reușită."
+    },
+    "body_checks_finished": {
+      "title": "Testul verificării corpului s-a încheiat",
+      "description": "Verificările s-au oprit. Deschide Securitate pe pagina Sentient, uită-te la rezultat, apoi alege încă o săptămână sau oprirea."
     }
   }
 }

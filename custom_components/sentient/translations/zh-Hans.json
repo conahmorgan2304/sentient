@@ -245,6 +245,8 @@
           "pose_max_skipped_fps": "每秒最多跳过帧数",
           "pose_max_host_load": "主机负载上限",
           "pose_hidden_zone_cameras": "即使有隐藏区域也允许的摄像头",
+          "pose_body_checks": "自动身体检查",
+          "pose_body_cameras": "用于身体检查的摄像头",
           "visual_evidence_search": "搜索保留的视觉证据",
           "local_visual_states": "本地视觉状态",
           "local_visual_sources": "视觉状态来源",
@@ -754,11 +756,13 @@
           "pose_replay": "默认关闭。通过独立的本地提供方检查选定的人物录像。需要启用留存证据搜索和 Frigate 运行状态监控。",
           "pose_provider_origin": "Sentient Pose Worker 应用，格式为 http://APP_HOSTNAME:8765，或其他提供方的私有 IP 地址。",
           "pose_provider_token": "至少 32 个字母、数字、连字符或下划线。提供方须使用相同的令牌。",
-          "pose_sample_fps": "建议使用 1。使用 2 需要更多空闲性能，并采用更严格的限制。",
+          "pose_sample_fps": "建议使用 1。更高的值（最高 10）能捕捉快速动作，但需要更多空闲性能，并采用更严格的限制。",
           "pose_min_process_fps": "仅当每个 Frigate 摄像头每秒至少处理这么多帧时才会检查。",
           "pose_max_skipped_fps": "任一 Frigate 摄像头每秒跳过的帧数超过此值时，检查会停止。",
           "pose_max_host_load": "主机的 CPU 或 GPU 超过此值时，检查会停止。",
           "pose_hidden_zone_cameras": "默认为空。姿态叠加会显示整个画面，因此会拒绝与隐藏区域相关的摄像头。在此选择的摄像头可以使用，包括隐藏的部分。区域在其他所有地方仍保持隐藏。",
+          "pose_body_checks": "默认关闭。在一周内检查下方摄像头每个已结束的人物片段，并在“安全”中显示结果。绝不会发出警报。关闭后会清除结果。",
+          "pose_body_cameras": "每个摄像头都必须向 Assist 公开。与隐藏区域相关的摄像头还必须列入“尽管有隐藏区域仍允许的摄像头”。",
           "visual_evidence_search": "默认关闭。按物体类型搜索获准使用的 Frigate 摄像头保留记录。打开前确认具体片段。",
           "local_visual_states": "在安全页面显示现有 Frigate 状态报告，不读取图片。",
           "local_visual_sources": "选择 Frigate 传感器和摄像头、状态类型及可选命名区域。",
@@ -1981,6 +1985,10 @@
     "ai_unreachable": {
       "title": "Sentient 无法连接到其 AI",
       "description": "Sentient 使用的 AI 最近几次请求都失败了。Sentient 仍会根据家里的数据回答能回答的问题，在 AI 恢复响应之前，“留意”功能保持安静。请检查 Sentient 设置中选择的 AI 任务实体和对话代理，以及服务提供方自身的集成。下一次请求成功后，此通知会自动消失。"
+    },
+    "body_checks_finished": {
+      "title": "身体检查试用已结束",
+      "description": "检查已停止。请在 Sentient 页面打开“安全”查看结果，然后再试一周或停止。"
     }
   }
 }

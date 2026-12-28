@@ -245,6 +245,8 @@
           "pose_max_skipped_fps": "最大スキップフレームレート",
           "pose_max_host_load": "ホストの最大負荷",
           "pose_hidden_zone_cameras": "非表示ゾーンがあっても許可するカメラ",
+          "pose_body_checks": "自動の身体チェック",
+          "pose_body_cameras": "身体チェックのカメラ",
           "visual_evidence_search": "保存済み視覚証拠を検索",
           "local_visual_states": "ローカル視覚状態",
           "local_visual_sources": "視覚状態のソース",
@@ -754,11 +756,13 @@
           "pose_replay": "既定ではオフです。別のローカルプロバイダーで選択した人物の録画を調べます。保存した映像証拠の検索と Frigate の稼働状況が必要です。",
           "pose_provider_origin": "Sentient Pose Worker アプリ（http://APP_HOSTNAME:8765 の形式）、または別のプロバイダーのプライベート IP アドレス。",
           "pose_provider_token": "英字、数字、ハイフン、アンダースコアで 32 文字以上。プロバイダー側にも同じトークンを設定します。",
-          "pose_sample_fps": "推奨は 1 です。2 にはより大きな余力が必要で、より厳しい制限が適用されます。",
+          "pose_sample_fps": "推奨は 1 です。10 までの大きい値では素早い動きも捉えられますが、より大きな余力が必要で、より厳しい制限が適用されます。",
           "pose_min_process_fps": "すべての Frigate カメラが毎秒この数以上のフレームを処理している間だけ確認します。",
           "pose_max_skipped_fps": "いずれかの Frigate カメラが毎秒これより多くのフレームをスキップすると、確認を中止します。",
           "pose_max_host_load": "ホストの CPU または GPU がこの値を超えると、確認を中止します。",
           "pose_hidden_zone_cameras": "初期設定では空です。姿勢オーバーレイは画像全体を表示するため、非表示ゾーンに関連するカメラを拒否します。ここで選んだカメラでは、非表示の範囲も含めて使用できます。その他の場所ではゾーンは非表示のままです。",
+          "pose_body_checks": "初期設定はオフです。下のカメラの終了した人物クリップを1週間すべて確認し、結果を「セキュリティ」に表示します。通知は出しません。オフにすると結果は消去されます。",
+          "pose_body_cameras": "各カメラをAssistに公開しておく必要があります。非表示ゾーンに関連するカメラは、非表示ゾーンがあっても許可するカメラにも追加してください。",
           "visual_evidence_search": "既定ではオフ。承認済み Frigate カメラの記録を物体の種類で検索します。クリップを開く前に確認します。",
           "local_visual_states": "既存の Frigate 状態をセキュリティに表示します。画像は読み込みません。",
           "local_visual_sources": "Frigate のセンサーとカメラ、状態の種類、必要に応じて名前付き領域を選択します。",
@@ -1981,6 +1985,10 @@
     "ai_unreachable": {
       "title": "Sentient が AI に接続できません",
       "description": "Sentient が使う AI への直近のリクエストが失敗しています。Sentient は家の情報で答えられることには引き続き答え、AI が再び応答するまで気づきは静かなままです。Sentient の設定で選んだ AI タスクエンティティと会話エージェント、プロバイダーの統合を確認してください。この通知は次にリクエストが成功すると自動で消えます。"
+    },
+    "body_checks_finished": {
+      "title": "身体チェックの試用が終わりました",
+      "description": "チェックは停止しました。Sentientページの「セキュリティ」で結果を見て、もう1週間続けるか停止してください。"
     }
   }
 }

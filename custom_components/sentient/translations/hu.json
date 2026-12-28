@@ -245,6 +245,8 @@
           "pose_max_skipped_fps": "Kihagyott képkockák maximális sebessége",
           "pose_max_host_load": "A gép maximális terhelése",
           "pose_hidden_zone_cameras": "Rejtett zónák ellenére engedélyezett kamerák",
+          "pose_body_checks": "Automatikus testellenőrzések",
+          "pose_body_cameras": "Kamerák a testellenőrzéshez",
           "visual_evidence_search": "Keresés a megőrzött képi adatokban",
           "local_visual_states": "Helyi vizuális állapotok",
           "local_visual_sources": "Vizuális állapotforrások",
@@ -754,11 +756,13 @@
           "pose_replay": "Alapból kikapcsolva. Kiválasztott személyfelvételek ellenőrzése külön helyi szolgáltatóval. Szükséges a mentett bizonyítékok keresése és a Frigate állapotfigyelése.",
           "pose_provider_origin": "A Sentient Pose Worker alkalmazás http://APP_HOSTNAME:8765 formában, vagy egy másik szolgáltató privát IP-címe.",
           "pose_provider_token": "Legalább 32 betű, számjegy, kötőjel vagy aláhúzás. A szolgáltatónál ugyanezt a tokent használja.",
-          "pose_sample_fps": "Az 1 ajánlott. A 2 több szabad kapacitást igényel, és szigorúbb korlátokkal jár.",
+          "pose_sample_fps": "Az 1 ajánlott. A nagyobb értékek, legfeljebb 10-ig, a gyors mozdulatokat is elkapják, de több szabad kapacitást igényelnek, és szigorúbb korlátokkal járnak.",
           "pose_min_process_fps": "Az ellenőrzés csak akkor fut, ha minden Frigate-kamera legalább ennyi képkockát dolgoz fel másodpercenként.",
           "pose_max_skipped_fps": "Az ellenőrzés leáll, ha bármelyik Frigate-kamera ennél több képkockát hagy ki másodpercenként.",
           "pose_max_host_load": "Az ellenőrzés leáll, ha a gazdagép processzora vagy GPU-ja ezt túllépi.",
           "pose_hidden_zone_cameras": "Alapértelmezés szerint üres. A testtartás megjelenítése elutasítja a rejtett zónához kapcsolódó kamerákat, mert a teljes képet mutatja. Az itt kiválasztott kamerák használhatják, a rejtett területekkel együtt. A zónák minden más helyen rejtve maradnak.",
+          "pose_body_checks": "Alapértelmezés szerint kikapcsolva. Egy hétig ellenőrzi az alábbi kamerák minden befejezett személyklipjét, és az eredményt a Biztonság oldalon mutatja. Soha nem riaszt. A kikapcsolás törli az eredményeket.",
+          "pose_body_cameras": "Minden kamerának megosztva kell lennie az Assisttal. A rejtett zónához tartozó kamerának a rejtett zónák ellenére engedélyezett kamerák között is szerepelnie kell.",
           "visual_evidence_search": "Alapból kikapcsolva. Keressen tárgytípusra az engedélyezett Frigate kamerák felvételeiben. Megnyitás előtt erősítse meg a klipet.",
           "local_visual_states": "Jelenítse meg a Frigate meglévő állapotjelentéseit a Biztonság lapon képek olvasása nélkül.",
           "local_visual_sources": "Válasszon Frigate eszközöket, állapottípusokat és opcionális megnevezett területeket.",
@@ -1981,6 +1985,10 @@
     "ai_unreachable": {
       "title": "A Sentient nem éri el a mesterséges intelligenciáját",
       "description": "A Sentient által használt MI felé küldött utolsó kérések nem sikerültek. A Sentient továbbra is megválaszolja, amit a házból tud, a figyelés pedig csendben marad, amíg az MI újra nem válaszol. Ellenőrizd a Sentient beállításaiban kiválasztott MI-feladat entitást és beszélgetési ügynököt, valamint a szolgáltató integrációját. Ez az értesítés a következő sikeres kérésnél magától eltűnik."
+    },
+    "body_checks_finished": {
+      "title": "A testellenőrzési próba véget ért",
+      "description": "Az ellenőrzések leálltak. Nyisd meg a Biztonság részt a Sentient oldalán, nézd meg az eredményt, majd indíts még egy hetet, vagy állítsd le."
     }
   }
 }

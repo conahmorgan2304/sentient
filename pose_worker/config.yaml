@@ -1,5 +1,5 @@
 name: Sentient Pose Worker
-version: "0.2.0"
+version: "0.3.0"
 slug: sentient_pose
 description: Local CPU pose evidence for selected Frigate recordings
 url: https://github.com/conahmorgan2304/sentient/blob/main/docs/SENTIENT_VISION.md

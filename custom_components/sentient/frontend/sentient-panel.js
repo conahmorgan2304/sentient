@@ -233,6 +233,7 @@
     disconnectedCallback() {
       window.removeEventListener("sentient-refresh", this._keep);
       clearTimeout(this._taskPoll);
+      clearTimeout(this._speedTimer);
       this._clearFrigateLabels();
       this._clearVisualPlayback();
       clearInterval(this._tick);
@@ -320,7 +321,7 @@
           <div class="lanes ov3">
             <section class="lane" aria-label="Live"><div class="lt">LIVE</div><div id="camc" class="card"></div><div id="live" class="card"></div><div id="sec2" class="card"></div></section>
             <section class="lane" aria-label="Linked events"><div class="lt">LINKED EVENTS</div><div id="sectl" class="card"></div><div id="snaps" class="card" hidden></div></section>
-            <section class="lane" aria-label="Around the house"><div class="lt">AROUND THE HOUSE</div><div id="frigatehealth" class="card" hidden></div><div id="frigatelabels" class="card" hidden></div><div id="visit" class="card"></div><div id="smg" class="card mg" hidden></div><div id="minc" class="card" hidden></div><div id="clipc" class="card" hidden></div></section>
+            <section class="lane" aria-label="Around the house"><div class="lt">AROUND THE HOUSE</div><div id="frigatehealth" class="card" hidden></div><div id="frigatelabels" class="card" hidden></div><div id="bodychecks" class="card" hidden></div><div id="visit" class="card"></div><div id="smg" class="card mg" hidden></div><div id="minc" class="card" hidden></div><div id="clipc" class="card" hidden></div></section>
           </div></div>
         <div class="page tlp" id="tl" hidden><div class="card"><div class="h"><span class="t">TIMELINE</span><i></i><em id="tlcount"></em></div>
           <div class="digest" id="tldig"></div><div class="filters" id="tlf"></div><div id="tllist"></div></div></div>
@@ -962,7 +963,7 @@
               `<button class="btn sm ghost" ${this._incidentReviewSaving === i.id ? "disabled" : ""} data-act="incidentreview" data-id="${esc(i.id)}" data-value="${value}">${label}</button>`).join("")}</div>`;
         const stage = i.stage ? `<small>${esc(i.stage.toUpperCase())} · ${esc(meaning[i.stage] || i.stage_why || "")}${i.stage_by && i.stage_by !== "rules" ? " · DECIDED BY THE COGNITIVE CORE" : ""}${i.rules_stage && i.rules_stage !== i.stage ? " · RULES SAID " + esc(i.rules_stage.toUpperCase()) : ""}</small>` : "";
         const picture = pic ? `<a class="evthumb" href="${esc(pic)}" target="_blank" rel="noopener"><img loading="lazy" alt="" src="${esc(pic)}"></a>` : '<ha-icon icon="mdi:shield-search"></ha-icon>';
-        return `<div class="r ev">${picture}<b class="wrap">${esc(title.toUpperCase())}${zones.length ? `<small>In ${esc(zones.join(", "))}</small>` : ""}${others.length ? `<small>${esc(others.slice(-2).join(" · "))}</small>` : ""}${stage}${i.reviewed ? '<small role="status">Reviewed</small>' : ""}<details><summary>What was recorded</summary>${i.evidence.map((e) => `<small>${esc(hm(e.time))} · ${esc(e.text)}</small>`).join("")}<small>${esc(i.link)}</small></details>${buttons}${answer ? `<small role="status">${esc(answer.message)}</small>` : ""}</b><u>${hm(i.start)}</u></div>`;
+        return `<div class="r ev">${picture}<b class="wrap">${esc(title.toUpperCase())}${zones.length ? `<small>In ${esc(zones.join(", "))}</small>` : ""}${this._bodyLine(linked.find((v) => v.body)?.body)}${others.length ? `<small>${esc(others.slice(-2).join(" · "))}</small>` : ""}${stage}${i.reviewed ? '<small role="status">Reviewed</small>' : ""}<details><summary>What was recorded</summary>${i.evidence.map((e) => `<small>${esc(hm(e.time))} · ${esc(e.text)}</small>`).join("")}<small>${esc(i.link)}</small></details>${buttons}${answer ? `<small role="status">${esc(answer.message)}</small>` : ""}</b><u>${hm(i.start)}</u></div>`;
       };
       // reviewed incidents fold away, so what's left is what still needs a look
       const incidents = (mind.security_incidents || []).slice(0, 6);
@@ -1042,7 +1043,7 @@
       R("minc").hidden = !incidentList;
       paint(R("minc"), incidentList ? this._h("EVENT DETAILS", "") + incidentList : "");
       if (this._view === "security") {
-        this._drawLive(mind); this._drawSecTimeline(mind); this._drawSnaps(mind);
+        this._drawLive(mind); this._drawSecTimeline(mind); this._drawSnaps(mind); this._drawBodyChecks(mind);
         const scope = this._innerScope();
         if (scope.guest || !this._hass.user?.is_admin
             || (this._labelScope && scope.key !== this._labelScope)) this._clearFrigateLabels();
@@ -1551,6 +1552,7 @@
           <button class="btn sm ghost" data-act="routecal" data-provider="primary">TEST PRIMARY ONCE</button>
            <button class="btn sm ghost" data-act="routecalreset" data-provider="alternative">RETRY ALTERNATIVE JOBS</button></div>
           <div class="vids" id="routingcalstatus" role="status">Calibration is off until requested.</div></div>` : ""}
+        ${g.id === "camsec" && this._hass.user?.is_admin ? '<div id="posespeed" class="vidcard ok" hidden></div>' : ""}
         ${g.id === "games" ? '<div id="gamewrap" class="gamewrap"></div>' : ""}
         <div class="bar savebar"><span id="status" role="status"></span>${g.id === "safety" ? '<button class="btn ghost" data-act="critest">TEST ALERT</button>' : ""}${g.id === "reading" ? '<button class="btn ghost" data-act="stopread">STOP READING</button><button class="btn ghost" data-act="trytts">TRY THE VOICE</button>' : ""}<button class="btn ghost" data-act="reset" disabled>UNDO CHANGES</button><button class="btn" data-act="save" disabled>SAVE</button></div>`;
       this._draft = { ...this._settings.data };
@@ -1559,6 +1561,7 @@
       this._dirty = false;
       this._status("");
       if (g.id === "games") this._loadGames();
+      if (g.id === "camsec") this._poseSpeed();
       if (vid && vid.enabled) this._loadVoiceDetail();
       loadForm().then((ok) => {
         if (this._group !== g.id) return;
@@ -3642,6 +3645,129 @@
       paint(el, this._h("LATEST SNAPSHOTS", `${evs.length}`) + `<div class="sgrid">${evs.map((e) => `<a class="sg" data-act="secsnap" data-id="${esc(e.id)}"><img loading="lazy" alt="" src="/api/frigate/notifications/${encodeURIComponent(e.id)}/thumbnail.jpg"><span>${esc(e.camera.replace(/_/g, " ").toUpperCase())} · ${esc(e.label.toUpperCase())} · ${esc(new Date(e.start * 1000).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" }))}</span></a>`).join("")}</div>`);
     }
 
+    // ---------- automatic body checks: what each clip showed, and the trial's score ----------
+    _bodyLine(b) {
+      if (!b) return "";
+      if (!b.checked) return `<small>${esc(T("Body check: couldn't check this clip"))}</small>`;
+      if (!b.found) return `<small>${esc(T(sentence("Body check: no clear body in {a} pictures", b.sampled)))}</small>`;
+      const names = { standing: "Standing", low: "Crouching or sitting", bent: "Bending over", lying: "Lying down", arm_raised: "Arm raised" };
+      const doing = Object.entries(b.doing || {}).map(([name, seconds]) => T(names[name]) + " " + T(sentence("about {a} s", seconds)));
+      if (b.movement) doing.push(T(b.movement === "moving" ? "On the move" : "Staying put"));
+      return `<small>${esc([T(sentence("Body check: body found in {a} of {b} pictures", b.found, b.sampled)), ...doing].join(" · "))}</small>`;
+    }
+
+    _drawBodyChecks(mind) {
+      const el = this._$("bodychecks");
+      if (!el) return;
+      const r = mind.body_checks;
+      el.hidden = !r || !this._hass.user?.is_admin || this._innerScope().guest;
+      if (el.hidden) { paint(el, ""); return; }
+      const name = (camera) => esc(String(this._hass.states["camera." + camera]?.attributes?.friendly_name || camera).toUpperCase());
+      const hint = (text) => `<div class="hint">${esc(T(text))}</div>`;
+      const button = (act, id, value, label) => `<button class="btn sm ghost" ${this._bodySaving ? "disabled" : ""} data-act="${act}" data-id="${esc(id)}" data-value="${value}">${esc(T(label).toUpperCase())}</button>`;
+      const scores = r.cameras.map((c) => `<div class="r"><b class="wrap">${name(c.camera)}<small>${esc(T(sentence("Body found: by day {a} of {b} clips, by night {c} of {d}", ...c.day, ...c.night)))}</small></b></div>`).join("");
+      const rows = r.recent.map((x) => {
+        const media = `/api/frigate/notifications/${encodeURIComponent(x.id)}`;
+        const answer = !x.checked ? "" : x.review ? `<small role="status">${esc("✓ " + T(x.review === "right" ? "Got it right" : "Got it wrong"))}</small>${button("bodyreview", x.id, "clear", "Undo")}`
+          : button("bodyreview", x.id, "right", "Got it right") + button("bodyreview", x.id, "wrong", "Got it wrong");
+        return `<div class="r ev"><a class="evthumb" href="${media}/clip.mp4" target="_blank" rel="noopener"><img loading="lazy" alt="" src="${media}/thumbnail.jpg"></a><b class="wrap">${name(x.camera)} · ${esc(day(x.start * 1000) + " " + hm(x.start * 1000))}${this._bodyLine(x)}<div>${answer}</div></b></div>`;
+      }).join("");
+      paint(el, this._h(esc(T("Body check trial").toUpperCase()), esc((r.finished ? T("Finished") : T(sentence("Day {a} of {b}", r.day, r.days))).toUpperCase()))
+        + (r.finished ? hint("The checks have stopped. Look at the score, then choose.") + `<div class="bar" style="margin-bottom:10px">${button("bodytrial", "", "again", "Run another week")}${button("bodytrial", "", "stop", "Stop and clear")}</div>` : "")
+        + (r.problem ? hint("The last few checks failed. The pose app's Log tab says why.") : "")
+        + (r.refused.length ? hint("Some chosen cameras can't be checked. They have hidden zones or aren't exposed.") + `<div class="hint">${r.refused.map(name).join(" · ")}</div>` : "")
+        + scores
+        + `<div class="hint">${esc([T(sentence("You marked {a} right and {b} wrong", r.right, r.wrong)), T(sentence("Couldn't check: {a}", r.failed)), T(sentence("Waiting: {a}", r.waiting))].join(" · "))}</div>`
+        + hint("No clear body doesn't prove nobody was there. This trial never alerts you.")
+        + (rows ? this._fold("bodychecks", T("Latest checks").toUpperCase(), rows) : ""));
+    }
+
+    // The pose speed test on the Camera security settings page: asked again every few seconds only while it runs
+    async _poseSpeed(start) {
+      clearTimeout(this._speedTimer);
+      if (!this._$("posespeed")) return;
+      try {
+        this._speed = await this._hass.callWS(start === undefined ? { type: "sentient/pose_speed" } : { type: "sentient/pose_speed/test", start });
+      } catch (err) {
+        if (start !== undefined) this._status(err.message || String(err), "warn");
+      }
+      this._drawPoseSpeed();
+      if (this._speed?.running && this._$("posespeed")) this._speedTimer = setTimeout(() => this._poseSpeed(), 3000);
+    }
+
+    _drawPoseSpeed() {
+      const el = this._$("posespeed"), r = this._speed;
+      if (!el) return;
+      el.hidden = !r?.available;
+      if (el.hidden) { paint(el, ""); return; }
+      const line = (text) => `<div class="vids">${esc(text)}</div>`;
+      const why = { slow: "Too slow. A check should take no more than twice the clip's length.", busy: "Frigate got busy, so the test stopped.",
+        failed: "A check didn't finish. The pose app's Log tab says why.", recording: "This recording doesn't have that many frames.",
+        no_recording: "There's no person recording from the last few days to test with.", stopped: "The test was stopped." };
+      const rows = (r.rows || []).map((x) => {
+        const facts = [T(sentence("{a} pictures in {b} s", x.frames, x.seconds))];
+        if (x.process != null) facts.push(T(sentence("slowest camera {a} FPS", x.process)));
+        if (x.load != null) facts.push(T(sentence("highest load {a}%", Math.round(x.load))));
+        return `<div class="r"><ha-icon icon="${x.why ? "mdi:close" : "mdi:check"}"></ha-icon><b class="wrap">${esc(T(sentence("{a} a second", x.fps)))}<small>${esc(x.frames ? facts.join(" · ") : T(why[x.why] || why.failed))}</small></b></div>`;
+      }).join("");
+      paint(el, `<div class="vidt">${esc(T("Pose speed test").toUpperCase())}</div>`
+        + line(T("Finds how many samples a second this machine can check while Frigate keeps up. It uses one of your recordings and can take ten minutes."))
+        + rows
+        + (r.running ? line(r.trying ? T(sentence("Testing {a} a second…", r.trying)) : T("Starting…")) : "")
+        + (!r.running && why[r.ended] ? line(T(why[r.ended])) : "")
+        + (r.suggested ? line(T(sentence("Suggested: {a} a second", r.suggested)) + " · " + T(sentence("Now: {a} a second", r.chosen))) : "")
+        + `<div class="row">${r.running ? `<button class="btn sm ghost" data-act="posespeed" data-value="stop">${esc(T("Stop test").toUpperCase())}</button>`
+          : `<button class="btn sm${r.suggested ? " ghost" : ""}" data-act="posespeed" data-value="start">${esc(T("Start test").toUpperCase())}</button>`}${
+          r.suggested && r.suggested !== r.chosen ? `<button class="btn sm" data-act="posespeed" data-value="use">${esc(T(sentence("Use {a} a second", r.suggested)).toUpperCase())}</button>` : ""}</div>`);
+    }
+
+    async _poseSpeedUse() {
+      const fps = this._speed?.suggested;
+      if (!fps) return;
+      try {
+        const saved = await this._hass.callWS({ type: "sentient/settings/save", group: "camsec", data: { pose_sample_fps: fps } });
+        this._settings.data = saved.data || { ...this._settings.data, pose_sample_fps: fps };
+        this._speed.chosen = fps;
+        if (this._$("posespeed")) {
+          // only this one field: anything else changed on the page and not saved yet stays as it is
+          this._draft = { ...this._draft, pose_sample_fps: fps };
+          this._base = { ...this._base, pose_sample_fps: fps };
+          for (const form of this._forms || []) form.data = this._draft;
+          this._status("SAVED ✓", "ok");
+        }
+      } catch (err) { this._status(err.message || String(err), "bad"); }
+      this._drawPoseSpeed();
+    }
+
+    async _bodyAct(message, done) {
+      if (this._bodySaving || !this._hass.user?.is_admin) return;
+      this._bodySaving = true;
+      this._render();
+      try { done(await this._hass.callWS(message)); }
+      catch (err) { this._status(err.message || String(err), "warn"); }
+      finally { this._bodySaving = false; this._render(); }
+    }
+
+    _bodyReview(id, value) {
+      return this._bodyAct({ type: "sentient/security/body_checks/review", event_ids: [id], value }, () => {
+        const report = this._mindDetails?.body_checks;
+        const row = report?.recent.find((x) => x.id === id);
+        if (!row) return;
+        if (row.review) report[row.review]--;
+        row.review = value === "clear" ? null : value;
+        if (row.review) report[row.review]++;
+      });
+    }
+
+    _bodyTrial(value) {
+      if (value === "stop" && !confirmT("Stop the body checks and clear their results?")) return undefined;
+      return this._bodyAct({ type: "sentient/security/body_checks/trial", again: value === "again" }, () => {
+        const report = this._mindDetails?.body_checks;
+        if (value === "stop") this._mindDetails.body_checks = null;
+        else if (report) Object.assign(report, { finished: false, day: 1, cameras: [], recent: [], failed: 0, waiting: 0, right: 0, wrong: 0 });
+      });
+    }
+
     _drawCameras() {
       const el = this._$("camc");
       if (!el) return;
@@ -4317,7 +4443,7 @@
         const buttons = !feedbackOn ? "" : feedback
           ? `<div>${action("clear", "UNDO")}</div>`
           : `<div>${action("useful", "GOOD CATCH")}${action("false_positive", "NOT A PERSON")}${action("not_useful", "IGNORE")}</div>`;
-        return `<div class="r ev">${pic}<b class="wrap">${esc(v.camera.replace(/_/g, " ").toUpperCase())} · ${esc(when)} · ${esc((v.labels || []).join(", ").toUpperCase())}<small>${esc(where)}${esc(count)}</small>${v.analysis ? `<small>AI INFERENCE · ${esc(v.analysis.summary)}</small>` : ""}<details><summary>Evidence and alert reasons</summary>${(v.alerts || []).map(a => `<small>${esc(a.reason)} · ${esc(a.text)}<br>${esc(a.link)}</small>`).join("")}<small>${esc(v.limits)}</small></details>${feedback ? `<small role="status">Marked ${esc(said[feedback.value] || feedback.value)}${ack?.incidents ? " · counted as a reviewed false detection" : ""}</small>` : ""}${v.clip ? `<a class="btn sm ghost" href="${esc(v.clip)}" target="_blank" rel="noopener">CLIP</a>` : ""}${buttons}${pending ? '<small role="status">Saving event feedback…</small>' : ""}${error ? `<small role="alert">${esc(error)}</small>` : ""}</b></div>`;
+        return `<div class="r ev">${pic}<b class="wrap">${esc(v.camera.replace(/_/g, " ").toUpperCase())} · ${esc(when)} · ${esc((v.labels || []).join(", ").toUpperCase())}<small>${esc(where)}${esc(count)}</small>${this._bodyLine(v.body)}${v.analysis ? `<small>AI INFERENCE · ${esc(v.analysis.summary)}</small>` : ""}<details><summary>Evidence and alert reasons</summary>${(v.alerts || []).map(a => `<small>${esc(a.reason)} · ${esc(a.text)}<br>${esc(a.link)}</small>`).join("")}<small>${esc(v.limits)}</small></details>${feedback ? `<small role="status">Marked ${esc(said[feedback.value] || feedback.value)}${ack?.incidents ? " · counted as a reviewed false detection" : ""}</small>` : ""}${v.clip ? `<a class="btn sm ghost" href="${esc(v.clip)}" target="_blank" rel="noopener">CLIP</a>` : ""}${buttons}${pending ? '<small role="status">Saving event feedback…</small>' : ""}${error ? `<small role="alert">${esc(error)}</small>` : ""}</b></div>`;
       };
       const marked = (v) => {
         const ack = this._securityFeedbackReplies.get(v.id);
@@ -4586,6 +4712,9 @@
       if (act.startsWith("layout")) { this._layoutAction(act, id, el.dataset.dir); return; }
       if (act === "jump") { this._jump(id); return; }
       if (act === "checkupdates") this._checkUpdates();
+      else if (act === "posespeed") el.dataset.value === "use" ? this._poseSpeedUse() : this._poseSpeed(el.dataset.value === "start");
+      else if (act === "bodyreview") this._bodyReview(id, el.dataset.value);
+      else if (act === "bodytrial") this._bodyTrial(el.dataset.value);
       else if (act === "frigatelabels") this._loadFrigateLabels();
       else if (act === "securityfeedback") this._securityFeedback(id, el.dataset.value);
       else if (act === "securityzonehide") this._securityZoneHide(id, text);

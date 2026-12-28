@@ -245,6 +245,8 @@
           "pose_max_skipped_fps": "Máximo de fotogramas ignorados por segundo",
           "pose_max_host_load": "Carga máxima do anfitrião",
           "pose_hidden_zone_cameras": "Câmaras permitidas apesar das zonas ocultas",
+          "pose_body_checks": "Verificações corporais automáticas",
+          "pose_body_cameras": "Câmaras para verificações corporais",
           "visual_evidence_search": "Pesquisar evidências visuais guardadas",
           "local_visual_states": "Estados visuais locais",
           "local_visual_sources": "Fontes de estado visual",
@@ -754,11 +756,13 @@
           "pose_replay": "Desativado por predefinição. Analisa gravações selecionadas de pessoas com um fornecedor local separado. Requer a pesquisa de provas guardadas e o estado do Frigate.",
           "pose_provider_origin": "A aplicação Sentient Pose Worker, como http://APP_HOSTNAME:8765, ou o endereço IP privado de outro fornecedor.",
           "pose_provider_token": "Pelo menos 32 letras, algarismos, hífenes ou sublinhados. Use o mesmo token no fornecedor.",
-          "pose_sample_fps": "Recomenda-se 1. Com 2 é precisa mais capacidade livre e aplicam-se limites mais rigorosos.",
+          "pose_sample_fps": "Recomenda-se 1. Valores mais altos, até 10, captam movimentos rápidos, mas exigem mais capacidade livre e aplicam limites mais rigorosos.",
           "pose_min_process_fps": "A verificação só decorre se cada câmara do Frigate processar pelo menos estes fotogramas por segundo.",
           "pose_max_skipped_fps": "A verificação para se alguma câmara do Frigate ignorar mais fotogramas por segundo do que isto.",
           "pose_max_host_load": "A verificação para se a CPU ou a GPU do anfitrião ultrapassar este valor.",
           "pose_hidden_zone_cameras": "Vazio por predefinição. A sobreposição de postura recusa câmaras ligadas a uma zona oculta, porque mostra a imagem completa. As câmaras escolhidas aqui podem usá-la, incluindo as áreas ocultas. As zonas continuam ocultas em tudo o resto.",
+          "pose_body_checks": "Desligado por predefinição. Durante uma semana, verifica cada clipe de pessoa terminado das câmaras abaixo e mostra os resultados em Segurança. Nunca o alerta. Desligar apaga os resultados.",
+          "pose_body_cameras": "Cada câmara tem de estar exposta ao Assist. Uma câmara ligada a uma zona oculta também tem de estar entre as câmaras permitidas apesar das zonas ocultas.",
           "visual_evidence_search": "Desativada por predefinição. Pesquise tipos de objetos nos registos das câmaras Frigate autorizadas. Confirme o vídeo antes de o abrir.",
           "local_visual_states": "Mostre relatórios existentes do Frigate em Segurança sem ler imagens.",
           "local_visual_sources": "Escolha sensores e câmaras Frigate, tipos de estado e regiões nomeadas opcionais.",
@@ -1981,6 +1985,10 @@
     "ai_unreachable": {
       "title": "O Sentient não consegue chegar à IA",
       "description": "Os últimos pedidos à IA que o Sentient usa falharam. O Sentient continua a responder ao que pode a partir da casa, e as observações ficam em silêncio até a IA voltar a responder. Verifique a entidade de tarefas de IA e o agente de conversação escolhidos nas definições do Sentient e a integração do fornecedor. Este aviso desaparece sozinho no próximo pedido bem-sucedido."
+    },
+    "body_checks_finished": {
+      "title": "O teste da verificação corporal terminou",
+      "description": "As verificações pararam. Abra Segurança na página do Sentient, veja o resultado e escolha mais uma semana ou parar."
     }
   }
 }

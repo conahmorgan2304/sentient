@@ -1,4 +1,4 @@
-"""Read-only, explicitly requested pose evidence for an authorised retained replay."""
+"""Read-only pose evidence for a retained recording: an overlay somebody asked for, or an automatic body check."""
 from __future__ import annotations
 
 import asyncio
@@ -29,8 +29,8 @@ def enabled(rt):
 
 
 def binding(hass, rt, user, entity):
-    """A full frame can include a hidden zone even when the event never entered it."""
-    if (not enabled(rt) or rt.speech.guest_mode or not user.is_admin or not user.is_active
+    """A full frame can include a hidden zone even when the event never entered it. No user means Sentient's own check."""
+    if (not enabled(rt) or rt.speech.guest_mode or (user is not None and not (user.is_admin and user.is_active))
             or len(hass.config_entries.async_entries("frigate")) != 1
             or entity not in configured_cameras(hass, rt.options)
             or (rt.options.get(CONF_HIDE_SUBSTREAMS, True) and is_duplicate_view(hass, entity))
@@ -68,7 +68,7 @@ def _settings(options, *, supervised=False):
     if not origin or not protocol.valid_token(token):
         return None
     try:
-        fps = protocol.number(options.get(protocol.FPS, 1), 1, 2)
+        fps = protocol.number(options.get(protocol.FPS, 1), 1, protocol.MAX_FPS)
         guard = {
             "min_process": protocol.number(options.get(protocol.MIN_PROCESS, 4), 4, 30),
             "max_skip": protocol.number(options.get(protocol.MAX_SKIP, 0.2), 0, 0.2),
@@ -76,9 +76,11 @@ def _settings(options, *, supervised=False):
         }
     except ValueError:
         return None
-    if fps == 2:
-        guard = {"min_process": max(guard["min_process"], 5), "max_skip": 0, "max_load": min(guard["max_load"], 55)}
-    return (origin, token, int(fps), guard) if fps in (1, 2) else None
+    if fps > 1:
+        fast = protocol.FAST_GUARD
+        guard = {"min_process": max(guard["min_process"], fast["min_process"]), "max_skip": min(guard["max_skip"], fast["max_skip"]),
+                 "max_load": min(guard["max_load"], fast["max_load"])}
+    return (origin, token, int(fps), guard) if fps == int(fps) else None
 
 
 async def _request(hass, origin, token, job):
@@ -104,6 +106,7 @@ class PoseReplay:
         self.hass = hass
         self._sessions = {}
         self._working = False
+        self._worker = asyncio.Lock()  # the provider takes one job at a time, whoever asked
 
     @callback
     def stop(self, _event=None):
@@ -141,7 +144,8 @@ class PoseReplay:
             return
         self._working = True
         try:
-            result = await self._analyse(rt, entity, event, expected, source, allowed, send)
+            async with self._worker:  # an automatic check in progress finishes its part first
+                result = await self._analyse(rt, entity, event, expected, source, allowed, send)
         finally:
             self._working = False
         if not await allowed():
@@ -162,8 +166,28 @@ class PoseReplay:
             await asyncio.sleep(1)
         send({"status": "unavailable", "revoked": True})
 
-    async def _analyse(self, rt, entity, event, expected, source, allowed, send):
-        settings = _settings(rt.options, supervised="hassio" in self.hass.config.components)
+    async def async_check(self, rt, entity, event, start, part, *, fps=None, watch=None):
+        """One part of an event for the automatic body check. The landmarks go back to the caller, and nowhere else.
+
+        The speed test names its own rate, waits its turn, and is told each time the check looks at Frigate's figures."""
+        source, stamp = binding(self.hass, rt, None, entity), rt.security_events.stamp()
+
+        async def allowed():
+            if watch:
+                watch()
+            return rt.security_events.stamp() == stamp and binding(self.hass, rt, None, entity) == source
+
+        if not source or not safe_id(event):
+            return {"status": "unavailable", "revoked": True}
+        if not watch and (self._working or self._worker.locked()):
+            return {"status": "busy"}
+        async with self._worker:
+            result = await self._analyse(rt, entity, event, dt_util.utc_from_timestamp(start), source, allowed,
+                                         lambda _progress: None, part, fps)
+        return result if await allowed() else {"status": "unavailable", "revoked": True}
+
+    async def _analyse(self, rt, entity, event, expected, source, allowed, send, part=None, fps=None):
+        settings = _settings({**rt.options, **({protocol.FPS: fps} if fps else {})}, supervised="hassio" in self.hass.config.components)
         if not settings:
             return {"status": "missing"}
         url, upstream, _entry, _registry = source
@@ -191,12 +215,15 @@ class PoseReplay:
         row["camera"] = entity.removeprefix("camera.")
         if not rt.security_events.in_scope(row):
             return {"status": "unavailable"}
-        if row["end"] - row["start"] > protocol.MAX_SECONDS:
+        length = row["end"] - row["start"]
+        if length > (protocol.MAX_VISIT if part else protocol.MAX_SECONDS):
             return {"status": "too_long"}
         now = time.time()
         job = {"protocol": protocol.PROTOCOL, "id": uuid4().hex, "event": event, "camera": upstream,
-               "start": row["start"], "end": row["end"], "issued": now, "deadline": now + protocol.DEADLINE,
+               "start": row["start"], "end": row["end"], "issued": now, "deadline": now + protocol.deadline(fps),
                "fps": fps, "guard": guard}
+        if part and length > protocol.MAX_SECONDS:
+            job["window"] = list(part)
         try:
             protocol.checked_job(job, now)
         except ValueError:
@@ -216,7 +243,7 @@ class PoseReplay:
     async def _work(self, origin, token, job, allowed, headroom):
         task = asyncio.create_task(_request(self.hass, origin, token, job))
         try:
-            async with asyncio.timeout(protocol.DEADLINE):
+            async with asyncio.timeout(protocol.deadline(job["fps"])):
                 while not task.done():
                     await asyncio.wait({task}, timeout=0.5)
                     if not await allowed() or not headroom():
