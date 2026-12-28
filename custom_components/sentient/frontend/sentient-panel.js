@@ -2373,7 +2373,7 @@
       const all = this._doc.rows || [];
       const problems = all.filter((r) => r.status !== "ok");
       // problems first, in full, with what to do
-      const problemCards = problems.map((r) => `<div class="card doc ${esc(r.status)} docprob"><div class="r"><ha-icon icon="${esc(ic[r.status] || ic.warn)}"></ha-icon><b class="wrap">${esc(short(r.name))}<small>${esc(r.area)}</small></b><u>${r.status === "bad" ? "FIX" : "CHECK"}</u></div>
+      const problemCards = problems.map((r) => `<div class="card doc ${esc(r.status)} docprob"><div class="r"><ha-icon icon="${esc(ic[r.status] || ic.warn)}"></ha-icon><b class="wrap">${esc(short(r.name))}<small>${esc(r.area)}</small></b><button class="btn sm ghost" data-act="docrun">CHECK AGAIN</button></div>
           <div class="mlsub">${esc(r.detail)}</div>${r.fix ? `<div class="docfix">${esc(r.fix)}</div>` : ""}</div>`).join("");
       // then every area as its own section of small tiles; a detail every tile shares is said once
       const areas = [...new Set(all.map((r) => r.area))];
