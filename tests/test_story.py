@@ -12,6 +12,7 @@ from pytest_homeassistant_custom_component.components.recorder.common import asy
 from custom_components.sentient import story as stories
 from custom_components.sentient.const import DOMAIN, HOUSE_PARTS
 from custom_components.sentient.dashboard import clean_plan
+from custom_components.sentient.security_reasoning import weigh
 from tests.household_day import at
 
 BELL, PORCH, FRONT, BACK, GATE = "binary_sensor.bell", "binary_sensor.porch_person", "binary_sensor.front_door", "binary_sensor.back_door", "binary_sensor.back_gate"
@@ -189,6 +190,25 @@ async def test_a_night_alert_and_its_heads_up_are_one_moment(home) -> None:
     found = [m for m in home.rt.story.moments(at(18, "23:00"), dt_util.utcnow(), lambda _entity: True)]
     assert len(found) == 1 and found[0].score == 95
     assert found[0].saw[1] == "Somebody in a dark coat by the gate." and found[0].did[0]["kind"] == "said"
+
+
+async def test_a_camera_alerts_reason_is_in_plain_words(home) -> None:
+    """"Why?" on a wall tablet said "said (Frigate reported person)"."""
+    def why(**weighed) -> str:
+        found = weigh(**{"reason": "night", "alarm_state": None, "entries_opened": [], "indoor_activity": False,
+                         "everyone_away": False, "repeats": 0, "frigate_labels": [], **weighed})
+        home.freezer.tick(timedelta(minutes=30))
+        home.rt.timeline.add("security", "A person was reported by the yard.", "camera security", alert=True, camera="camera.yard",
+                             why=f"{found['verdict']} ({found['explanation']})")
+        return home.rt.story.moments(dt_util.utcnow() - timedelta(minutes=1), dt_util.utcnow(), lambda _entity: True)[-1].why
+
+    home.freezer.move_to(at(18, "02:00"))
+    assert why(frigate_labels=["person"]) == "The camera saw a person."
+    assert why(frigate_labels=["person", "umbrella", "license_plate"]) == "The camera saw a license plate, a person and an umbrella."
+    assert why(alarm_state="armed_away", everyone_away=True) == "The alarm is armed away. Everyone is out."
+    assert why(entries_opened=[("Back door (patio)", 50)], frigate_labels=["person"]) == (
+        "Probably someone from the house going out. Back door (patio) opened 1 minute before. The camera saw a person.")
+    assert why() == "Nothing else in the house to go on."
 
 
 async def test_an_alert_that_went_to_the_phones_doesnt_stop_the_story(home) -> None:

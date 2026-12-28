@@ -1,4 +1,5 @@
 {
+ "On the 3D house, “Why?” gives the reason for a camera alert in plain words and is easier to read, and the buttons under More are no longer cut off at the top.": "בבית התלת־ממדי, „למה?” מסביר במילים פשוטות את הסיבה להתראת מצלמה וקל יותר לקריאה, והכפתורים תחת „עוד” כבר לא נחתכים בחלקם העליון.",
  "Sentient says totals for several devices again, a short yes to “Is that you?” counts again, and asking why a room was cold also mentions heating controlled from another room.": "Sentient שוב אומר סכומים של כמה מכשירים, „כן” קצר לשאלה „זה אתה?” שוב נחשב, וכששואלים למה היה קר בחדר הוא מזכיר גם חימום שנשלט מחדר אחר.",
  "Wall tablets show answers again by themselves after Home Assistant restarts, and asking who was at the gate, or at any other camera, shows what it recorded.": "טאבלטים על הקיר חוזרים להציג תשובות מעצמם אחרי הפעלה מחדש של Home Assistant, וכששואלים מי היה בשער או ליד מצלמה אחרת רואים מה היא הקליטה.",
  "Voice identification uses the current match and never guesses from a previous speaker.": "זיהוי הקול משתמש בהתאמה הנוכחית ואינו מנחש על סמך דובר קודם.",

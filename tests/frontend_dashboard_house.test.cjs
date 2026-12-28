@@ -1265,6 +1265,8 @@ test("More: what is left on, what needs seeing to, a routine tried first, views 
   await button("[data-fold]");
   await button("[data-lens-to=more]");
   await page.waitForFunction(() => inHouse("[data-tool=try]"));
+  const above = await page.evaluate(() => Math.min(...[...card._house.el.shadowRoot.querySelectorAll("#shelf .on-item u")].map((one) => one.getBoundingClientRect().top)) - inHouse("#shelf").getBoundingClientRect().top);
+  assert(above >= 20, `the row scrolls sideways, so what sticks out of it is cut: the glow needs room above it (${above})`);
   await button("[data-tool=leave]");
   let rows = (await look()).rows.map((row) => row.id);
   assert(["binary_sensor.back", "light.cucina", "media_player.kitchen"].every((id) => rows.includes(id)), rows.join());
@@ -1497,6 +1499,7 @@ test("Why? is on an alert, an open door and a held lamp, and says what was seen,
   await page.waitForFunction(() => /A person by the gate/.test(inHouse("#why").textContent));
   assert.match(await text("#why"), /Side gate.*What it saw.*What it did.*It kept quiet.*Back door had just opened.*Why.*What uses it.*'Gate' announcement/);
   assert.equal((await look()).why.film, "17.5-a");
+  assert.match(await page.evaluate(() => getComputedStyle(inHouse("#why")).backgroundColor), /^rgb\(/, "nothing behind it shows through");
   await page.waitForFunction(() => { const {src, naturalWidth} = inHouse("#why img"); return !inHouse("#why video") && /event_preview|snapshot|thumbnail/.test(src) && naturalWidth; });   // no clip was kept: its still is shown
   const box = await page.evaluate(() => { const b = inHouse("#why").getBoundingClientRect(), h = card._house.inspect().parts.house; return [b.left >= 0, b.right <= innerWidth, b.bottom <= innerHeight, h[1] < b.top]; });
   assert.deepEqual(box, [true, true, true, true], "on the screen, with the house above it");

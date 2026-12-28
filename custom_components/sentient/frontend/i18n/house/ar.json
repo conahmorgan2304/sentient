@@ -1,4 +1,5 @@
 {
+ "On the 3D house, “Why?” gives the reason for a camera alert in plain words and is easier to read, and the buttons under More are no longer cut off at the top.": "في المنزل ثلاثي الأبعاد، يوضّح «لماذا؟» سبب تنبيه الكاميرا بكلمات بسيطة وأصبح أسهل قراءة، ولم تعد الأزرار ضمن «المزيد» مقصوصة من الأعلى.",
  "Sentient says totals for several devices again, a short yes to “Is that you?” counts again, and asking why a room was cold also mentions heating controlled from another room.": "عاد Sentient يذكر المجاميع لعدة أجهزة، وعادت كلمة «نعم» القصيرة ردًا على «هل هذا أنت؟» تُحتسب، وعند السؤال عن سبب برودة غرفة يذكر أيضًا التدفئة التي يُتحكم بها من غرفة أخرى.",
  "Wall tablets show answers again by themselves after Home Assistant restarts, and asking who was at the gate, or at any other camera, shows what it recorded.": "تعود الأجهزة اللوحية الجدارية إلى عرض الإجابات تلقائيًا بعد إعادة تشغيل Home Assistant، والسؤال عمّن كان عند البوابة أو عند أي كاميرا أخرى يعرض ما سجّلته.",
  "Voice identification uses the current match and never guesses from a previous speaker.": "يستخدم التعرف على الصوت المطابقة الحالية ولا يخمّن هوية المتحدث اعتمادًا على متحدث سابق.",
