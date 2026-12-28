@@ -10,13 +10,13 @@
  * Nothing runs unless the house view is on in Settings and this screen is showing it.
  */
 import {T} from "./vendor/three-r170.js";
-import {houseOf, inFront, inventory, partOf, picture, pictureOf, spotsOf, squeeze, wallsOf} from "./sentient-dashboard-house-plan.js";
-import {cornersOf, finely, holds} from "./sentient-dashboard-house-ground.js";
+import {hostOf, houseOf, inFront, inventory, partOf, picture, pictureOf, spotsOf, squeeze, wallsOf} from "./sentient-dashboard-house-plan.js";
+import {cornersOf, finely, footpaths, holds, walkPast} from "./sentient-dashboard-house-ground.js";
 import {buildFloor, CELLS, CY, figures, sights, glows, H as WALL_HEIGHT, HEED, ICE, Lines, NO_PICTURE, outdoors, perform, pictures, RIDGE, screens, shellOf, STOREY} from "./sentient-dashboard-house-model.js";
 import {costOf, LAMPS as LAMP_KINDS, linksOf, load, metersOf, moonAt, outsideDoors, personSensor, piecesOf, powerOf, reel, roomAt, sunAt, sunColour, sunshine, sunWay, tapOf, visitsOf, working} from "./sentient-dashboard-house-live.js";
 import {STEADY} from "./sentient-dashboard-house-machines.js";
 import {canColour, canDim, canTint, cloudPlaces, escaping, facing, handover, hazardsOf, HUES, inSky, leftOn, moodFor, MOODS, moonShape, musicOf, playersOf, roomFor, roomsSaid, scenesOf, seasonOf, sideOf, skyOf, TINTS, troublesOf, waysOut} from "./sentient-dashboard-house-more.js";
-import {createStory, film, partWay, periodName, storySays, wayRound, whySays, within} from "./sentient-dashboard-house-story.js";
+import {createStory, film, partWay, periodName, storySays, whySays, within} from "./sentient-dashboard-house-story.js";
 import {CSS, useFont} from "./sentient-dashboard-house-style.js";
 import {BLINDS, canMove, drawBlind, isGarage, isGlass, isMoving, openness, slats, standsOpen} from "./sentient-dashboard-house-blinds.js";
 import {createHouseDensity} from "./sentient-dashboard-house-density.js";
@@ -368,12 +368,22 @@ export function createHouse(app) {
     layout(); paint();
     if (was && replay?.tale) { playingFilm?.rest(false); story.pause(false); }
   }
-  /* the ground from one camera's view to the next, round the house and never through it */
-  function walkOf(cameras) {
-    const spots = cameras.map((id) => { for (const F of FL) for (const view of F.sight.views) if (view.camera.id === id) return {f:F.f, p:groundOf(view)}; return null; }).filter(Boolean);
-    const all = spots.filter((spot) => spot.f === spots[0].f), house = all.length ? FL[all[0].f].house : null;
-    return all.length > 1 ? {f:all[0].f, way:all.slice(1).flatMap((spot, i) => wayRound(all[i].p, spot.p, house).slice(i ? 1 : 0)), at:clock} : null;
+  /* The way they may have come, past each camera that saw them, through the gate and in at the door that opened: on foot, round
+     whatever stands there. stops: cameras, and the contacts of the gates and doors. */
+  function walkOf(stops) {
+    const places = stops.map((id) => {
+      for (const F of FL) {
+        const view = F.sight.views.find((one) => one.camera.id === id), door = !view && F.openings.find((one) => one.sensor === id);
+        if (view) return {f:F.f, p:groundOf(view), seen:(p) => within(p, [[view.x, view.z], ...view.edge])};
+        if (door) return {f:F.f, door:!gateAt(door), p:onWall(door, gateAt(door) ? 0 : .45), sill:onWall(door, 0)};
+      }
+      return null;
+    }).filter(Boolean), row = places.filter((place) => place.f === places[0].f);
+    if (row.length < 2) return null;
+    const F = FL[row[0].f], path = footpaths(home, F.f, F.openings.filter(gateAt).map((one) => [...onWall(one, 0), one.w])), {way, marks} = walkPast(row, path), last = row.at(-1);
+    return {f:F.f, way:[...(row[0].door ? [row[0].sill] : []), ...way, ...(last.door ? [last.sill] : [])], marks, at:clock};
   }
+  const gateAt = (opening) => Boolean(hostOf(home, opening.room)?.out), onWall = ({ns, m, k, out}, by) => ns ? [m, k + out[1] * by] : [k + out[0] * by, m];
   const groundOf = ({x, z, edge}) => { const [a, b] = edge[edge.length >> 1], l = Math.hypot(a - x, b - z), k = Math.min(.5, 2.6 / Math.max(l, .1)); return [x + (a - x) * k, z + (b - z) * k]; };
 
   /* ---------- The story of your day ---------- */
@@ -1512,7 +1522,7 @@ export function createHouse(app) {
       const u = calm.matches ? 1 : ((clock - walk.at) % 6) / 5, [x, z] = partWay(walk.way, u), up = F.ground.at(x, z);
       const way = (F.ground.uneven ? finely(walk.way, .2) : walk.way).map(([px, pz]) => [px, .07 + F.ground.at(px, pz), pz]);
       L.path(way, HEED, .35 + .2 * pulse, 5, 0, 3);
-      for (const [px, pz] of walk.way) L.ring(px, .04 + F.ground.at(px, pz), pz, .16, HEED, .8, 2.4);
+      for (const [px, pz] of walk.marks) L.ring(px, .04 + F.ground.at(px, pz), pz, .16, HEED, .8, 2.4);
       F.fig.put(x, up, z, [1, .5, .2], 1.5);
       L.ring(x, up + .05, z, .3 + .25 * ((clock * .8) % 1), HEED, 1.2 * (1 - (clock * .8) % 1), 3);
     }
@@ -2497,7 +2507,7 @@ export function createHouse(app) {
         photos:[...photos.values()].filter((one) => one.ready).length, shut, lens, focus:focus?.name || null, gardens:uni.uOut.value > .5, live:live(), cut, baked, broken, day:!$("day").hidden, asking, rooms:mains.map((room) => room.name),
         works:works.map((work) => ({piece:work.piece, kind:work.kind, id:work.id, on:isOn(work), k:work.k})), power:usage && {total:usage.total, rooms:Object.fromEntries(usage.rooms)}, meters:meters.length,
         laid:FL.flatMap((F) => F.pictures).filter((one) => one.on.value > .5).map((one) => one.camera.id), visits:visits.length, replay:replay && !replay.tale && {at:replay.at, step:replay.step, end:replay.reel.end},
-        why:why && {title:why.title, loading:Boolean(why.loading), film:whyFilm?.dataset.event || null}, walk:walk && walk.way, welcome:Boolean(welcome), film:playingFilm?.dataset.event || null,
+        why:why && {title:why.title, loading:Boolean(why.loading), film:whyFilm?.dataset.event || null}, walk:walk && walk.way, passed:walk && walk.marks, welcome:Boolean(welcome), film:playingFilm?.dataset.event || null,
         story:story.now && {i:story.now.i, n:story.now.moments.length, period:story.now.period, paused:story.now.paused, sound:story.now.sound, speaking:story.now.speaking, camera:shown?.camera || null},
         sun:{...sunNow, done:Boolean(sunDir?.done), rooms:sunlit().map((room) => room.name)}, swing:FL.flatMap((F) => F.openings).filter((o) => o.sensor).map((o) => [o.sensor, o.swing ?? null]), lamps:home.lamps.length, things:home.things.length,
         blinds:FL.flatMap((F) => F.openings).filter((o) => o.blind || isGarage(o)).map((o) => ({id:o.id, kind:o.blind || "garage", cover:o.cover || null, shut:o.shut ?? null, tilt:o.tilt ?? null})), slats:FL.reduce((n, F) => n + F.slats.count, 0),

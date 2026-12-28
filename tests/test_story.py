@@ -130,6 +130,40 @@ async def test_the_ai_words_it_once_and_only_from_the_record(home, monkeypatch) 
     assert not plain["worded"] and len(plain["moments"]) == 3
 
 
+async def test_a_route_ends_at_the_door_that_opened_after_it(home) -> None:
+    """Seen at the gate, by the shed and in the garden, and then the back door opens: that is where they went in."""
+    def stops(*rows):
+        return [(at(18, "14:00") + timedelta(seconds=seconds), camera) for seconds, camera in rows]
+
+    def walked(openings, *rows):
+        moment = stories.Moment(at(18, "14:00"), at(18, "14:00"), stops=stops(*rows))
+        home.rt.story._route(moment, {entity: [at(18, "14:00") + timedelta(seconds=one) for one in seconds] for entity, seconds in openings.items()})
+        return moment.walk
+
+    yard = (0, "camera.yard")
+    assert walked({}, yard, (4, "camera.yard")) == ["camera.yard"]
+    assert walked({GATE: [1], BACK: [14]}, yard, (4, "camera.yard")) == ["camera.yard", GATE, BACK], "in by the gate, then the back door"
+    assert walked({BACK: [-20], GATE: [2]}, yard, (4, "camera.yard")) == [BACK, "camera.yard", GATE], "out by the back door, then the gate"
+    assert walked({BACK: [200, -400]}, yard, (4, "camera.yard")) == ["camera.yard"], "a door much later or earlier is something else"
+    assert walked({FRONT: [6]}, yard, (4, "camera.yard")) == ["camera.yard"], "the front door doesn't open onto the back garden"
+    assert walked({BACK: [30, 10]}, yard) == ["camera.yard", BACK]
+
+
+async def test_the_route_reaches_the_3d_house_with_its_doors(home) -> None:
+    begun = at(18, "14:00")
+    for seconds, entity, state in ((2, GATE, "on"), (4, GATE, "off"), (14, BACK, "on"), (20, BACK, "off")):
+        home.freezer.move_to(begun + timedelta(seconds=seconds))
+        home.hass.states.async_set(entity, state, home.hass.states.get(entity).attributes)
+    home.freezer.move_to(begun + timedelta(minutes=3))
+    home.rt.timeline.add("noticed", "Possible route: Yard → Porch", "Detections close in time, not proof of one person", evidence="inferred",
+                         stops=[{"camera": "camera.yard", "time": begun.isoformat()}, {"camera": "camera.yard", "time": (begun + timedelta(seconds=5)).isoformat()}])
+    await async_wait_recording_done(home.hass)
+    moments = (await home.ask("story", period="today"))["result"]["moments"]
+    assert [row["walk"] for row in moments if row.get("walk")] == [["camera.yard", GATE, BACK]]
+    why = (await home.ask("why", entity="camera.yard", at=begun.isoformat()))["result"]
+    assert why["walk"] == ["camera.yard", GATE, BACK]
+
+
 async def test_the_story_never_says_the_house_opened_a_door(home, monkeypatch) -> None:
     """Seen in a real house: "I spoke to the phones and opened the front door", for a door somebody had opened by hand."""
     for entity, clock in ((FRONT, "13:10"), (BACK, "13:20")):

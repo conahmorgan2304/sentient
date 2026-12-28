@@ -1420,15 +1420,26 @@ for (const width of [1520, 1779, 1920]) test(`every view's name fits on its own 
 }));
 
 /* ---------- "Why?" and the story of your day ---------- */
-test("a walk goes round the house, never through it, and only a camera that looks at a spot sees it", async () => {
-  const {wayRound, partWay, within} = await module$("story"), house = [0, 0, 10, 6];
-  assert.deepEqual(wayRound([-3, -3], [13, -3], house), [[-3, -3], [13, -3]], "a clear way is straight");
-  const way = wayRound([5, -3], [5, 9], house);
-  assert(way.length > 2, "from the front to the back is round the side");
-  for (let i = 0; i <= 100; i++) { const [x, z] = partWay(way, i / 100); assert(!(x > .01 && x < 9.99 && z > .01 && z < 5.99), `through the house at ${x}, ${z}`); }
-  assert.deepEqual([partWay(way, 0), partWay(way, 1).map(Math.round)], [[5, -3], [5, 9]]);
+test("somebody on foot goes round what stands there, in by the gate, up the steps and to the door that opened", async () => {
+  const {footpaths, walkPast} = await module$("ground"), {partWay, within} = await module$("story");
   const fan = [[0, 0], [-4, 8], [4, 8]];
   assert.deepEqual([within([0, 4], fan), within([4, 2], fan), within([0, -1], fan)], [true, false, false]);
+  // a house 10 m wide with a higher terrace behind it, steps down on the right, a shed on the left, and a gate at the far end
+  const home = {rooms:[{id:"in", f:0, r:[0, 0, 10, 6]}, {id:"yard", f:0, out:1, r:[0, 6, 10, 26]}, {id:"low", f:0, out:1, of:"yard", up:-.5, r:[0, 10, 10, 26]}],
+    items:[{id:"hut", kind:"shed", f:0, r:[0, 12, 6, 16]}, {id:"up", kind:"steps", f:0, r:[7, 9.9, 8, 10.9]}]};
+  const path = footpaths(home, 0, [[3, 26, 1]]), gate = {p:[3, 26]}, door = {p:[1, 6.45]}, street = {p:[8, 29]};
+  const steps = (way) => Array.from({length:401}, (_, i) => partWay(way, i / 400)), hit = (way, [a, b, c, d]) => steps(way).some(([x, z]) => x > a && x < c && z > b && z < d);
+  assert.deepEqual(path([1, 20], [9, 20]), [[1, 20], [9, 20]], "a clear way is straight");
+  assert(!hit(path([5, -3], [5, 8]), [0, 0, 10, 6]), "never through the house");
+  const {way, marks} = walkPast([street, gate, {p:[8, 14], seen:(p) => within(p, [[5, 12], [10, 12], [10, 22], [5, 22]])}, {p:[9.5, 7], seen:(p) => within(p, [[0, 6], [10, 6], [10, 11], [0, 11]])}, door], path);
+  assert(!hit(way, [0, 0, 10, 6]) && !hit(way, [0, 12, 6, 16]), "round the shed and not through the wall");
+  assert(steps(way).filter(([, z], i, all) => i && z < 10 !== all[i - 1][1] < 10).every(([x]) => x > 6.7 && x < 8.3), "up by the steps, not over the edge");
+  assert(steps(way).filter(([, z], i, all) => i && z < 26 !== all[i - 1][1] < 26).every(([x]) => x > 2.2 && x < 3.8), "in through the gate, not over the fence");
+  assert.deepEqual([way[0], way.at(-1), marks.length], [street.p, door.p, 5]);
+  assert(!steps(way).some(([x, z]) => x > 9 && z < 9), "a camera is passed as soon as it can see them: no detour to the middle of its view");
+  assert.deepEqual(walkPast([{p:[1, 20]}, {p:[5, 24], seen:() => false}, {p:[9, 20]}], path).way, [[1, 20], [5, 24], [9, 20]], "one that saw them somewhere else is gone to");
+  // nothing round it but walls: it still answers
+  assert.equal(footpaths({rooms:[], items:[]})([0, 0], [3, 0]).length, 2);
 });
 
 test("the story waits for its voice, starts with the recorded words, and says only what it was given", async () => {
@@ -1491,7 +1502,7 @@ const lived = async (page, more = {}) => {
       if (msg.type.endsWith("why")) return msg.entity === "light.cucina" ? {name:"Cucina", by:"the house itself", changed:"10:02", uses:[]}
         : {at:ago(1), saw:"A person by the gate.", did:[{kind:"quiet", note:"Back door had just opened"}], why:"Back door had just opened", event:"17.5-a", uses:["the 'Gate' announcement"]};
       return {periods:[{id:"out0", kind:"out", name:"Sam", start:ago(300), end:ago(10)}, {id:"today", kind:"today", start:ago(600), end:ago(0)}], period:msg.period || "out0", counts:{visitors:1, openings:2}, worded:false, quiet:false, moments:[
-        {at:ago(120), kind:"visitor", say:"Somebody came to the side gate.", saw:"A person.", did:[{kind:"said", text:"There's somebody at the gate"}], why:"the gate opened", event:"17.5-a", entities:["binary_sensor.gate", "binary_sensor.back"]},
+        {at:ago(120), kind:"visitor", walk:["binary_sensor.gate", "binary_sensor.back"], say:"Somebody came to the side gate.", saw:"A person.", did:[{kind:"said", text:"There's somebody at the gate"}], why:"the gate opened", event:"17.5-a", entities:["binary_sensor.gate", "binary_sensor.back"]},
         {at:ago(60), kind:"house", say:"The kettle was left on.", did:[], entities:["switch.kettle"]}]};
     }};
     const sam = (state, at) => { card.hass = {...card._hass, ...records, states:{...card._hass.states, "person.sam":{entity_id:"person.sam", state, attributes:{friendly_name:"Sam"}, last_changed:at, last_updated:at}}}; };
@@ -1554,6 +1565,8 @@ test("somebody comes home and one tap plays what happened: the house as it was, 
   let now = await look();
   assert.deepEqual([now.live, now.shut, now.lens, now.film, now.story.sound], [false, true, "watch", "17.5-a", true]);
   assert.match(await said(), /Side gate ?Somebody came to the side gate\./);
+  assert.equal(now.passed.length, 2);
+  assert(now.walk.length >= 3 && Math.hypot(now.walk.at(-1)[0] - now.passed[1][0], now.walk.at(-1)[1] - now.passed[1][1]) < .5, "from the gate, up to the back door and in: " + JSON.stringify(now.walk));
   const turned = await page.evaluate(async () => {
     const m = await import("/sentient_frontend/sentient-dashboard-house-more.js"), {spin} = card._house.inspect(), at = (side) => Math.abs(m.facing(side, spin) - spin) < .01;
     return ["N", "E", "S", "W"].filter(at).map((side) => side + " " + settings.house.plan.openings.filter((o) => o.side === side && /gate|back/.test(o.sensor || "")).map((o) => o.sensor));

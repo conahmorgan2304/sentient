@@ -31,6 +31,8 @@ from .sightlines import sightlines
 
 _LOGGER = logging.getLogger(__name__)
 
+LATE = timedelta(seconds=5)  # how far behind a camera can be
+ARRIVED = timedelta(seconds=90)  # a door that opens this soon after the last camera saw somebody is where they went
 NEAR = timedelta(seconds=150)  # pieces this close together, about the same door or camera, are one moment
 LONGEST = timedelta(minutes=10)
 MOST = 10  # moments in a story
@@ -71,7 +73,8 @@ class Moment:
     camera: str | None = None
     event: str | None = None
     entities: list[str] = field(default_factory=list)
-    walk: list[str] = field(default_factory=list)
+    stops: list[tuple[datetime, str]] = field(default_factory=list)  # the cameras that saw a possible route, with when
+    walk: list[str] = field(default_factory=list)  # the same, and the doors that opened on the way: what the 3D house draws
     opened: list[str] = field(default_factory=list)
     words: str = ""  # an alert as it was worded, which "Heads up: ..." repeats
     rows: list[str] = field(default_factory=list)  # the times of its timeline entries
@@ -88,7 +91,7 @@ class Moment:
         if other.event or not self.camera:
             self.camera = other.camera or self.camera
         self.event = other.event or self.event
-        for name in ("entities", "walk", "opened", "rows"):
+        for name in ("entities", "stops", "opened", "rows"):
             mine = getattr(self, name)
             mine += [one for one in getattr(other, name) if one not in mine]
 
@@ -249,10 +252,11 @@ class Story:
             m.kind, m.score, m.saw, m.why = "coming", 28, (20, _sentence(text)), detail
         elif kind == "noticed" and text.startswith("Possible route: "):
             m.kind, m.score, m.saw = "visitor", 45, (15, _sentence(text))
-            m.walk = [stop["camera"] for stop in row.get("stops") or [] if isinstance(stop, dict) and stop.get("camera")]
-            m.links |= set(m.walk)
-            first = dt_util.parse_datetime(str((row.get("stops") or [{}])[0].get("time") or ""))
-            m.at = m.until = first or when
+            seen = [(dt_util.parse_datetime(str(stop.get("time") or "")) or when, stop["camera"])
+                    for stop in row.get("stops") or [] if isinstance(stop, dict) and stop.get("camera")]
+            m.stops = seen
+            m.links |= {camera for _, camera in seen}
+            m.at = m.until = seen[0][0] if seen else when
             m.why = detail
         elif kind == "noticed" and (named := _OPENED.match(text)):
             entities += self._named(named[1], self.ways())
@@ -322,7 +326,37 @@ class Story:
                 home.take(m)
             else:
                 joined.append(m)
+        for m in joined:
+            self._route(m, {})
         return joined
+
+    def _route(self, m: Moment, openings: dict[str, list[datetime]]) -> None:
+        """The way they may have come: the cameras in the order they saw somebody, a gate where it opened, and the door they left by
+        or went in at. A door counts only when it opened as they set off or after the last camera saw them, opens onto the ground
+        that camera looks at, and is nearer to it than to the others; one that was already open says nothing."""
+        stops: list[tuple[datetime, str]] = []
+        for when, camera in sorted(m.stops):  # two zones of one camera are one place
+            if all(camera != seen for _, seen in stops):
+                stops.append((when, camera))
+        lines = sightlines(self.options)
+        if stops and lines is not None:
+            first, last, ends, through = stops[0], stops[-1], {}, []
+            for entity, times in openings.items():
+                gates, closest = [], lines.nearest(entity, [camera for _, camera in stops])
+                for when in times:
+                    before = max((stop for stop in stops if stop[0] <= when), default=first)
+                    after = min((stop for stop in stops if stop[0] > when), default=last)
+                    kind = lines.doorway(entity, before[1]) or lines.doorway(entity, after[1])
+                    if kind == "gate" and first[0] - LATE <= when <= last[0] + LATE:
+                        gates.append((when, entity))
+                    elif kind == "door" and last[0] - LATE < when <= last[0] + ARRIVED and closest == last[1] and lines.doorway(entity, last[1]):
+                        ends["in"] = min(ends.get("in", (when, entity)), (when, entity))
+                    elif kind == "door" and first[0] - ARRIVED <= when < first[0] + LATE and closest == first[1] and lines.doorway(entity, first[1]):
+                        ends["out"] = max(ends.get("out", (when, entity)), (when, entity))
+                through += gates[:1]
+            stops = sorted([*stops, *through])
+            stops = [*filter(None, [ends.get("out")]), *stops, *filter(None, [ends.get("in")])]
+        m.walk = [name for _, name in stops]
 
     # ----- why ---------------------------------------------------------------------------------------------------------
     def uses(self, entity: str) -> list[str]:
@@ -358,6 +392,8 @@ class Story:
             mine = {entity} | self._cameras_of([entity])
             about = [m for m in near if m.links & mine]
             found = min(about, key=lambda m: (entity not in m.links, abs(m.at - at)), default=None)
+        if found is not None and found.stops:
+            self._route(found, await self._openings(found.at - NEAR, min(now, found.until + LONGEST), can_read))
         out: dict[str, Any] = found.shown() if found is not None else {}
         if entity and (state := self.hass.states.get(entity)) is not None:
             out["name"] = state.name
@@ -422,6 +458,9 @@ class Story:
                   "spoken": sum(1 for m in found for row in m.did if row["kind"] == "said"),
                   "quiet": sum(1 for m in found for row in m.did if row["kind"] in ("held", "quiet")),
                   "openings": sum(len(times) for times in openings.values())}
+        for m in found:
+            if m.stops:
+                self._route(m, openings)
         for entity, times in openings.items():
             name, alone = self.hass.states.get(entity).name, []
             for when in times:

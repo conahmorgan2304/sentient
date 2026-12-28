@@ -229,3 +229,82 @@ export function flightsOf(stairs) {
   }
   return done;
 }
+
+/* ---------- Walking ---------- */
+/* Where somebody on foot could go from one point outside to another: round the house, the sheds and whatever stands in the garden,
+   through a gate where the garden has one, and up or down by the steps. Looked for on squares of SQ metres. A drop or a fence is only
+   crossed when there is no other way. gates: where they are, [x, z, width]. Returns a function: way(from, to) gives the points. */
+const SQ = .25, BODY = .2, CLIMB = 9, FENCE = 40, UNDER = ["steps", "pergola", "gardenlight", "mower", "rug", "leak"];
+export function footpaths(home, f = 0, gates = []) {
+  const ground = groundOf(home, f), rooms = home.rooms.filter((room) => !room.out && room.f === f).map((room) => room.r);
+  const things = home.items.filter((item) => item.f === f && !UNDER.includes(item.kind)).map((item) => item.r);
+  const blocked = (x, z) => [...rooms, ...things].some(([a, b, c, d]) => x > a - BODY && x < c + BODY && z > b - BODY && z < d + BODY);
+  const yardAt = (x, z) => ground.yards.findLast((yard) => inShape(yard.points, x, z));
+  const fenced = new Set(gates.map(([x, z]) => ground.yards.find((yard) => [[.3, 0], [-.3, 0], [0, .3], [0, -.3]].some(([dx, dz]) => inShape(yard.points, x + dx, z + dz)))?.main).filter(Boolean));
+  /* what it costs to step from one point to the next, over the distance itself */
+  const extra = ([ax, az], [bx, bz]) => {
+    const one = yardAt(ax, az), two = yardAt(bx, bz), a = ground.owner(ax, az), b = ground.owner(bx, bz);
+    if (!one !== !two) return fenced.has((one || two).main) && !gates.some(([x, z, w]) => Math.hypot((ax + bx) / 2 - x, (az + bz) / 2 - z) < w / 2 + SQ) ? FENCE : 0;   // the ground beyond isn't drawn: how high it is isn't known
+    return !(a?.step && a === b) && Math.abs(ground.at(ax, az) - ground.at(bx, bz)) > .2 ? CLIMB : 0;
+  };
+  const clear = (p, q) => {   // straight from one to the other, with nothing in the way
+    const n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / .1));
+    let was = p;
+    for (let i = 1; i <= n; i++) {
+      const at = [0, 1].map((k) => p[k] + (q[k] - p[k]) * i / n);
+      if (blocked(...at) || extra(was, at)) return false;
+      was = at;
+    }
+    return true;
+  };
+  return (from, to) => {
+    if (clear(from, to)) return [from, to];
+    const boxes = [...rooms, ...ground.yards.map((yard) => yard.room.r), [...from, ...from], [...to, ...to]];
+    const [x0, z0, x1, z1] = [0, 1, 2, 3].map((k) => (k < 2 ? Math.min(...boxes.map((r) => r[k])) - 1.5 : Math.max(...boxes.map((r) => r[k])) + 1.5));
+    const W = Math.ceil((x1 - x0) / SQ), H = Math.ceil((z1 - z0) / SQ), spot = (i) => [x0 + (i % W + .5) * SQ, z0 + (Math.floor(i / W) + .5) * SQ];
+    const free = new Uint8Array(W * H).map((_, i) => blocked(...spot(i)) ? 0 : 1), far = (i, [x, z]) => { const p = spot(i); return Math.hypot(p[0] - x, p[1] - z); };
+    const nearest = (p) => { let best = -1; for (let i = 0; i < free.length; i++) if (free[i] && (best < 0 || far(i, p) < far(best, p))) best = i; return best; };
+    const start = nearest(from), end = nearest(to), cost = new Float64Array(W * H).fill(Infinity), back = new Int32Array(W * H).fill(-1), done = new Uint8Array(W * H);
+    if (start < 0) return [from, to];
+    const queue = [[0, start]];   // the cheapest first
+    const push = (row) => { let i = queue.push(row) - 1; while (i) { const up = (i - 1) >> 1; if (queue[up][0] <= row[0]) break; queue[i] = queue[up]; i = up; } queue[i] = row; };
+    const pop = () => {
+      const top = queue[0], row = queue.pop();
+      if (queue.length) { let i = 0; for (;;) { let k = 2 * i + 1; if (k >= queue.length) break; if (k + 1 < queue.length && queue[k + 1][0] < queue[k][0]) k++; if (queue[k][0] >= row[0]) break; queue[i] = queue[k]; i = k; } queue[i] = row; }
+      return top;
+    };
+    cost[start] = 0;
+    while (queue.length) {
+      const [, i] = pop();
+      if (done[i]) continue;
+      done[i] = 1;
+      if (i === end) break;
+      const x = i % W, z = Math.floor(i / W), here = spot(i);
+      for (let dz = -1; dz < 2; dz++) for (let dx = -1; dx < 2; dx++) {
+        const k = i + dx + dz * W;
+        if (!dx && !dz || x + dx < 0 || x + dx >= W || z + dz < 0 || z + dz >= H || !free[k] || done[k] || dx && dz && !(free[i + dx] && free[i + dz * W])) continue;
+        const sum = cost[i] + SQ * Math.hypot(dx, dz) + extra(here, spot(k));
+        if (sum < cost[k]) { cost[k] = sum; back[k] = i; push([sum + far(k, to), k]); }
+      }
+    }
+    if (!done[end]) return [from, to];
+    const way = [to];
+    for (let i = end; i >= 0; i = back[i]) way.unshift(spot(i));
+    way.unshift(from);
+    const short = [from];   // the corners alone, in place of every square
+    for (let i = 0; i < way.length - 1;) { let k = way.length - 1; while (k > i + 1 && !clear(way[i], way[k])) k--; short.push(way[k]); i = k; }
+    return short;
+  };
+}
+/* The way past a row of places, each {p, seen}. seen(point): a camera's view, which is passed as soon as the way crosses it; without
+   one the place itself is on the way. Returns the points and where each place was passed. */
+export function walkPast(places, path) {
+  const near = (way, place) => { let best = null; for (const p of finely(way, .2)) if (!place.seen || place.seen(p)) { const far = Math.hypot(p[0] - place.p[0], p[1] - place.p[1]); if (!best || far < best.far) best = {far, p}; } return best?.p; };
+  const go = (row) => {   // straight from the first to the last, and by way of whatever that doesn't pass
+    const way = path(row[0].p, row.at(-1).p), missed = row.findIndex((place, i) => i && i < row.length - 1 && !(place.seen && near(way, place)));
+    if (missed < 0) return {way, marks:row.map((place, i) => i && i < row.length - 1 ? near(way, place) : place.p)};
+    const one = go(row.slice(0, missed + 1)), two = go(row.slice(missed));
+    return {way:[...one.way, ...two.way.slice(1)], marks:[...one.marks, ...two.marks.slice(1)]};
+  };
+  return go(places);
+}

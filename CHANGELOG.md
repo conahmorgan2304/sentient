@@ -9,6 +9,7 @@ The 3D house gets blinds, and the requests from discussion #538.
 - **19 pieces for indoors:** dishwasher, oven, cooker hood, food processor, wine cooler, fireplace, pellet stove, water heater, air conditioner, dehumidifier, vacuum cleaner, games console, home cinema, control panel, server rack, home battery, water softener, smoke or CO alarm, and leak sensor. Each one shows when it's working. A tap never lights an oven, a stove or a fire.
 - **For the garden:** pergola, vegetable patch, solar panels, robot mower, garden light, car, motorbike and bicycle; asphalt; steps that curve or run diagonally; and handrails. The roof can have solar panels at the front, the back or both.
 - **Clouds stay above the house** instead of going behind it.
+- **The path somebody took follows the real way.** Under "Why?" and in the story of your day it goes in through the gate, round sheds and whatever else stands in the garden, and up or down by the steps. When a door opens just after the last camera saw them, the path ends at that door.
 
 Fixed:
 
