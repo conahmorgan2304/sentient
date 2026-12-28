@@ -12,6 +12,28 @@ import pytest
 FROZEN_START = "2026-12-16 20:00:00+00:00"
 
 
+@pytest.fixture(scope="session", autouse=True)
+def close_the_database_after_its_reads():
+    """The recorder closes its database while reads may still be running in its own threads. In a house each thread has
+    its own connection. Here they all share one in memory, and closing it under a read crashes Python and fails whichever
+    test was ending. So wait for the threads, which have been told to stop, before it is closed."""
+    from unittest.mock import patch
+
+    from homeassistant.components.recorder import Recorder
+
+    close = Recorder._close_connection
+
+    def after_reads(self) -> None:
+        executor = self._db_executor
+        if executor is not None and executor._shutdown:
+            for thread in list(executor._threads):
+                thread.join(10)
+        close(self)
+
+    with patch.object(Recorder, "_close_connection", after_reads):
+        yield
+
+
 @pytest.fixture(autouse=True)
 def internet_is_up():
     """No test may look for the real internet; the outage tests say when it's down."""
