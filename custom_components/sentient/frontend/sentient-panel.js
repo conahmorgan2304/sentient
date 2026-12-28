@@ -59,6 +59,45 @@
   // Interpolate the English template before the shadow-root translation pass.
   const sentence = (template, ...values) => template.replace(/\{([a-z])\}/g, (_, slot) => values[slot.charCodeAt(0) - 97] ?? "");
   const confirmT = (s) => window.confirm(T(s));
+  const POSE_EDGES = [[0,1],[0,2],[1,3],[2,4],[5,6],[5,7],[7,9],[6,8],[8,10],[5,11],[6,12],[11,12],[11,13],[13,15],[12,14],[14,16]];
+  const POSE_STATUS = {
+    missing: "Set up a local pose provider in Settings.",
+    unavailable: "Pose evidence is unavailable for this recording.",
+    too_long: "This recording is too long to check for poses. The limit is 16 seconds.",
+    busy: "Frigate is busy or hasn’t reported its health recently. Try again shortly.",
+    working: "Checking this recording for pose evidence…",
+    insufficient: "Insufficient pose evidence.",
+    partial: "Partial pose evidence.",
+    ready: "Pose evidence is ready.",
+  };
+  const POSE_MAX_BYTES = 16 * 1024 * 1024;
+  const atPoseFrame = (seconds, pts) => Math.abs(seconds * 1e6 - pts) <= 2;
+
+  async function replayBytes(path, signal) {
+    // Play the exact bytes we hash, even if the recorder regenerates its clip later.
+    const subtle = globalThis.crypto?.subtle;
+    const localHash = subtle ? null : (await import("./sentient-pose-sha256.js")).sha256.create();
+    const response = await fetch(path, { signal, redirect: "error", cache: "no-store" });
+    if (!response.ok || !response.body || Number(response.headers.get("Content-Length")) > POSE_MAX_BYTES) throw new Error();
+    const reader = response.body.getReader(), chunks = [];
+    let size = 0;
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        if (size > POSE_MAX_BYTES) throw new Error();
+        localHash?.update(value);
+        chunks.push(value);
+      }
+    } finally {
+      await reader.cancel();
+    }
+    if (!size) throw new Error();
+    const clip = new Blob(chunks, { type: "video/mp4" });
+    const hash = localHash ? localHash.digest() : new Uint8Array(await subtle.digest("SHA-256", await clip.arrayBuffer()));
+    return { blob: URL.createObjectURL(clip), sha256: Array.from(hash, byte => byte.toString(16).padStart(2, "0")).join("") };
+  }
   // option labels inside a form schema written in English (the item editors)
   const trSchema = (x) => (Array.isArray(x) ? x.map(trSchema) : x && typeof x === "object"
     ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, k === "label" && typeof v === "string" ? T(v) : trSchema(v)])) : x);
@@ -118,13 +157,18 @@
     });
   };
   const controlKey = (n) => [n.dataset.act, n.dataset.id, n.dataset.text, n.dataset.value].join("|");
-  const paint = (el, html) => {
+  const paint = (el, html, keep) => {
     const was = painted.get(el);
     if (was && was.html === html && was.last === el.lastElementChild) return;
     const open = was ? new Set(foldKeys(el).filter(([d]) => d.open).map(([, key]) => key)) : new Set();
     const focus = el.getRootNode().activeElement;
     const back = focus && el.contains(focus) && focus.dataset.act ? controlKey(focus) : null;
-    el.innerHTML = html;
+    if (keep) {
+      const template = document.createElement("template");
+      template.innerHTML = html;
+      for (const node of [...el.childNodes]) if (node !== keep) node.remove();
+      el.insertBefore(template.content, keep);
+    } else el.innerHTML = html;
     painted.set(el, { html, last: el.lastElementChild });
     if (open.size) for (const [d, key] of foldKeys(el)) if (open.has(key)) d.open = true;
     if (back) [...el.querySelectorAll("[data-act]")].find((n) => controlKey(n) === back)?.focus({ preventScroll: true });
@@ -143,6 +187,7 @@
   class SentientPanel extends HTMLElement {
     set hass(hass) {
       this._hass = hass;
+      if (this._visualPlayback && this._visualPlayback.scope !== this._innerScope().key) this._clearVisualPlayback();
       if (!this.shadowRoot) this._build();
       this._language(hass);
       if (!this._layoutFetched) this._loadLayouts();
@@ -189,6 +234,7 @@
       window.removeEventListener("sentient-refresh", this._keep);
       clearTimeout(this._taskPoll);
       this._clearFrigateLabels();
+      this._clearVisualPlayback();
       clearInterval(this._tick);
       this._core?.stop(); this._map?.stop();
       this._core = this._map = this._coreTurn = undefined;
@@ -236,7 +282,12 @@
 
     _build() {
       this.attachShadow({ mode: "open" });
-      this.shadowRoot.innerHTML = `<style>${CSS}</style>
+      this.shadowRoot.innerHTML = `<style>${CSS}
+        .pose-replay{min-width:0;width:100%}.pose-video{position:relative;width:fit-content;max-width:100%}
+        .pose-video video{display:block;max-width:100%;max-height:48vh;object-fit:contain;object-position:center}
+        .pose-replay input[type=checkbox]{appearance:auto;accent-color:#00fff7;vertical-align:middle}
+        .pose-video canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+        </style>
         <div class="top"><span id="menu"></span><span class="ttl" id="ttl">SENTIENT</span>
           <nav class="tabs"><button data-view="overview" class="on" aria-label="OVERVIEW"><ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>OVERVIEW</span></button>
             <button data-view="house" aria-label="HOUSE"><ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>HOUSE</span></button>
@@ -320,6 +371,11 @@
       });
       this.shadowRoot.addEventListener("change", (ev) => {
         if (ev.target.id === "visualsearchcamera") {
+          const objects = this._$("visualsearchobject");
+          const person = objects?.querySelector('option[value="person"]');
+          if (this._cams?.pose_cameras?.includes(ev.target.value)) {
+            if (objects && !person) objects.add(new Option(T("person"), "person"));
+          } else person?.remove();
           const selector = this._$("visualsearchscene");
           if (selector) {
             const camera = this._cams?.visual_search?.find((item) => item.id === ev.target.value);
@@ -354,7 +410,8 @@
     }
 
     _show(view, push) {
-      if (this._view === "security" && view !== "security") { this._clearFrigateLabels(); this._clearLive(); this._frigateHealthAt = 0; }
+      if (view === "security" && this._view !== view) this._camAt = 0;
+      if (this._view === "security" && view !== "security") { this._clearFrigateLabels(); this._clearLive(); this._clearVisualPlayback(); this._frigateHealthAt = 0; }
       // an editor open on another tab is closed (its ids would clash with the Settings page); a page that now lives
       // on a tab isn't left as the Settings page to show
       if (view !== this._view) { this._closeTabPage(); this._dirty = false; this._cardClose(); this._folds = null; }
@@ -3590,13 +3647,13 @@
       if (!el) return;
       const scope = this._innerScope();
       if (scope.guest || this._visualScope !== scope.key || this._view !== "security") {
-        this._visualMatches = this._visualPlayback = this._lastVisualSearch = null;
+        this._visualMatches = this._lastVisualSearch = null;
+        this._clearVisualPlayback();
         this._visualScope = scope.key;
-        const player = this._$("visualclip");
-        if (player) { player.pause(); player.removeAttribute("src"); player.load(); }
       }
       const c = this._cams;
-      if (!c || !(c.cameras || []).length) { el.hidden = true; return; }
+      if (!c || !(c.cameras || []).length) { el.hidden = true; this._clearVisualPlayback(); return; }
+      if (this._visualPlayback?.eligible && !c.pose_cameras?.includes(this._visualPlayback.camera)) this._clearVisualPlayback();
       el.hidden = false;
       const busy = c.cameras.reduce((n, x) => n + (x.today || 0), 0);
       paint(el, this._h("CAMERAS", esc([c.cameras.length, sentence("{a} DETECTIONS TODAY", busy)].join(" · ")))
@@ -3606,7 +3663,7 @@
           return `<div class="r rtr${ok ? "" : " bad"}${this._liveCam === x.entity_id ? " on" : ""}" data-act="livecam" data-id="${esc(x.entity_id)}"><ha-icon icon="${esc(ok ? "mdi:cctv" : "mdi:video-off-outline")}"></ha-icon><b>${esc(x.name)}</b>`
             + `<u>${esc(ok ? stateLabel(this._hass, x.entity_id, live.state).toUpperCase() : "OFFLINE")}${x.today ? " · " + esc(sentence("{a} TODAY", x.today)) : ""}</u></div>`;
         }).join("")
-        + (c.hidden ? `<div class="hint">${esc(sentence("{a} EXTRA VIEWS HIDDEN (SUB-STREAMS, SCREENSHOTS, MAPS)", c.hidden))}</div>` : "") + this._visualStates(c.visual_states) + this._visualSearch(c.visual_search));
+        + (c.hidden ? `<div class="hint">${esc(sentence("{a} EXTRA VIEWS HIDDEN (SUB-STREAMS, SCREENSHOTS, MAPS)", c.hidden))}</div>` : "") + this._visualStates(c.visual_states) + this._visualSearch(c.visual_search), this._$("visualreplay"));
     }
 
     _visualStates(data) {
@@ -3648,12 +3705,12 @@
       const results = this._visualMatches || {};
       const objects = ["package", "bicycle", "car", "cat", "dog", "truck"];
       const camera = cameras.find((row) => row.id === last.camera) || cameras[0];
+      if (this._cams.pose_cameras?.includes(camera.id)) objects.push("person");
       const hasScenes = cameras.some((row) => row.scenes?.length);
       const scenes = camera.scenes || [];
       const match = (row) => `<div class="r"><b class="wrap">${esc(T(row.label))} · ${esc(day(row.at) + " " + hm(row.at))}
           <small data-no-i18n>${esc(row.event)} · ${esc(T(row.evidence.replaceAll("_", " ")))}</small></b>
           ${row.clip_reported ? `<button class="btn sm ghost" data-act="visualplay" data-id="${esc(row.event)}">${esc(T("Play clip"))}</button>` : ""}</div>`;
-      const player = this._visualPlayback;
       return this._h(esc(T("Search retained visual evidence")), "")
         + `<div class="row lh"><label>${esc(T("Camera"))} <select id="visualsearchcamera">${cameras.map((row) =>
           `<option value="${esc(row.id)}"${row.id === last.camera ? " selected" : ""}>${esc(row.name)}</option>`).join("")}</select></label>
@@ -3667,9 +3724,7 @@
         + (results.error ? `<div class="e">${esc(T(results.error))}</div>` : "")
         + (results.coverage ? `<div class="e">${esc(T(results.coverage))}
           ${results.semantic_search === "unavailable" ? esc(T("Frigate description search is unavailable.")) : ""}</div>` : "")
-        + (results.events || []).map(match).join("")
-        + (player ? `<div class="r"><b class="wrap"><span id="visualplaystatus">${esc(T("Playback request accepted"))}</span>
-            <video id="visualclip" controls playsinline preload="none" src="${esc(player.path)}"></video></b></div>` : "");
+        + (results.events || []).map(match).join("");
     }
 
     async _runVisualSearch(event) {
@@ -3689,12 +3744,12 @@
         if (scene) request.scene = scene;
       }
       this._visualSearchBusy = true;
-      this._visualPlayback = null;
+      this._clearVisualPlayback();
       try {
         const result = await this._hass.callWS({ type: "sentient/visual_evidence/search", ...request });
         if (!current()) return;
         if (event) {
-          this._visualPlayback = result.status === "accepted" ? result : null;
+          if (result.status === "accepted") this._mountVisualPlayback(result, request);
           if (result.error) this._visualMatches = { ...this._visualMatches, error: result.error };
         } else {
           this._lastVisualSearch = request;
@@ -3704,12 +3759,210 @@
         if (current()) this._visualMatches = { error: err.message };
       } finally {
         this._visualSearchBusy = false;
-        if (current()) {
-          this._drawCameras();
-          const player = this._$("visualclip");
-          const status = this._$("visualplaystatus");
-          player?.addEventListener("playing", () => { status.textContent = T("Playback started"); });
-          player?.addEventListener("error", () => { status.textContent = T("Playback could not be verified"); });
+        if (current()) this._drawCameras();
+      }
+    }
+
+    _clearVisualPlayback() {
+      const replay = this._visualPlayback;
+      if (!replay) return;
+      this._visualPlayback = null;
+      replay.abort.abort();
+      this._stopPose(replay);
+      replay.resize?.disconnect();
+      if (replay.callback) replay.video.cancelVideoFrameCallback(replay.callback);
+      replay.video.pause();
+      replay.video.removeAttribute("src");
+      replay.video.load();
+      if (replay.blob) URL.revokeObjectURL(replay.blob);
+      this._$("visualreplay")?.remove();
+    }
+
+    async _mountVisualPlayback(result, request) {
+      const card = this._$("camc");
+      if (!card) return;
+      const el = document.createElement("div");
+      el.id = "visualreplay";
+      card.append(el);
+      const { camera, event, observed_at } = request;
+      const path = `/api/frigate/notifications/${encodeURIComponent(event)}/clip.mp4`;
+      const eligible = request.object === "person" && this._cams.pose_cameras?.includes(camera);
+      const replay = { camera, event, observed_at, eligible, scope: this._innerScope().key, abort: new AbortController() };
+      this._visualPlayback = replay;
+      const statusLine = `<span id="visualplaystatus">${esc(T("Playback request accepted"))}</span>`;
+      const player = '<video id="visualclip" controls playsinline preload="none"></video>';
+      el.innerHTML = eligible ? `<div class="r"><div class="wrap pose-replay">${statusLine}
+        <div class="pose-video">${player}<canvas hidden aria-hidden="true"></canvas></div>
+        <label><input id="poseoverlay" type="checkbox" disabled> ${esc(T("Show pose overlay"))}</label>
+        <button id="posenext" class="btn sm ghost" hidden>${esc(T("Next pose frame"))}</button>
+        <output id="posequality"></output><div id="posestatus" class="hint" role="status"></div>
+        </div></div>` : `<div class="r"><b class="wrap">${statusLine}${player}</b></div>`;
+      const video = replay.video = el.querySelector("video");
+      const status = this._$("visualplaystatus"), overlay = this._$("poseoverlay");
+      replay.canvas = el.querySelector("canvas");
+      video.addEventListener("playing", () => { status.textContent = T("Playback started"); });
+      video.addEventListener("error", () => {
+        status.textContent = T("Playback could not be verified");
+        if (overlay) {
+          this._stopPose(replay);
+          overlay.checked = false;
+          overlay.disabled = true;
+          this._$("posestatus").textContent = T("Pose overlay is unavailable for this player.");
+        }
+      });
+      if (!eligible || result.path !== path || !video.requestVideoFrameCallback) {
+        video.src = result.path;
+        if (overlay) this._$("posestatus").textContent = T("Pose overlay is unavailable for this player.");
+        return;
+      }
+      let verified;
+      const limit = setTimeout(() => replay.abort.abort(), 12000);
+      try { verified = await replayBytes(path, replay.abort.signal); } catch { /* allow ordinary replay */ }
+      finally { clearTimeout(limit); }
+      if (this._visualPlayback !== replay) {
+        if (verified) URL.revokeObjectURL(verified.blob);
+        return;
+      }
+      if (verified) video.preload = "metadata";
+      video.src = verified?.blob || result.path;
+      if (!verified) {
+        this._$("posestatus").textContent = T("Pose overlay is unavailable for this player.");
+        return;
+      }
+      Object.assign(replay, verified);
+      overlay.disabled = false;
+      this._$("posenext").addEventListener("click", () => {
+        const frames = replay.evidence?.frames || [];
+        const position = !video.seeking && Number.isFinite(replay.frameTime) ? replay.frameTime : video.currentTime;
+        const next = frames.find(frame => frame.pts_us > position * 1e6 + 2) || frames[0];
+        if (next) {
+          video.pause();
+          // Seek just inside the sample. A landmark still needs its own frame callback.
+          replay.step = { pts: next.pts_us, time: (next.pts_us + 500) / 1e6 };
+          if (!atPoseFrame(replay.frameTime, replay.step.pts)) replay.frameTime = undefined;
+          video.currentTime = replay.step.time;
+          this._paintPose(replay);
+        }
+      });
+      overlay.addEventListener("change", () => {
+        if (overlay.checked) this._loadPose(replay);
+        else this._stopPose(replay);
+      });
+      const frame = (_now, metadata) => {
+        if (this._visualPlayback !== replay) return;
+        replay.frameTime = metadata.mediaTime;
+        this._paintPose(replay);
+        replay.callback = video.requestVideoFrameCallback(frame);
+      };
+      const discard = () => { replay.frameTime = undefined; this._paintPose(replay); };
+      video.addEventListener("seeking", () => {
+        if (replay.step && Math.abs(video.currentTime - replay.step.time) > 0.00001) replay.step = null;
+        // The new frame may be presented before the queued seeking event.
+        if (!replay.step || !atPoseFrame(replay.frameTime, replay.step.pts)) discard();
+        else this._paintPose(replay);
+      });
+      video.addEventListener("seeked", () => this._paintPose(replay));
+      video.addEventListener("play", () => { replay.step = null; });
+      video.addEventListener("emptied", discard);
+      if (window.ResizeObserver) {
+        replay.resize = new ResizeObserver(() => {
+          if (this._visualPlayback === replay) this._paintPose(replay);
+        });
+        replay.resize.observe(video);
+      }
+      replay.callback = video.requestVideoFrameCallback(frame);
+    }
+
+    _stopPose(replay) {
+      replay.subscription?.then(unsubscribe => unsubscribe()).catch(() => {});
+      replay.subscription = replay.evidence = null;
+      this._hass.connection?.removeEventListener?.("disconnected", replay.disconnected);
+      replay.disconnected = null;
+      clearTimeout(replay.expiry);
+      const status = this._$("posestatus");
+      if (status) {
+        status.textContent = "";
+        this._$("posenext").hidden = true;
+        this._$("posequality").textContent = "";
+      }
+      if (replay.canvas) replay.canvas.hidden = true;
+    }
+
+    _loadPose(replay) {
+      const status = this._$("posestatus");
+      const update = result => {
+        if (this._visualPlayback !== replay || !this._$("poseoverlay")?.checked || this._innerScope().guest) return;
+        if (result.revoked) {
+          if (result.expired) {
+            this._stopPose(replay);
+            this._$("poseoverlay").checked = false;
+            status.textContent = T(POSE_STATUS.unavailable);
+          } else {
+            this._clearVisualPlayback();
+            this._camAt = 0;
+            this._render();
+          }
+          return;
+        }
+        if (result.sha256 && (result.sha256 !== replay.sha256 || result.camera !== replay.camera
+            || result.event !== replay.event || result.observed_at !== replay.observed_at)) result = { status: "unavailable" };
+        replay.evidence = result.sha256 ? result : null;
+        this._$("posenext").hidden = !replay.evidence?.frames.length;
+        if (replay.evidence) {
+          clearTimeout(replay.expiry);
+          replay.expiry = setTimeout(() => update({ revoked: true, expired: true }), Math.min(result.expires_in, 120) * 1000);
+        }
+        const c = result.coverage;
+        status.textContent = T(POSE_STATUS[result.status] || POSE_STATUS.unavailable) + (c
+          ? " " + sentence(T("{a}/{b} sampled frames · {c}/{d} detector boxes with a usable pose"), c.sampled, c.expected, c.matched, c.detected) : "");
+        this._paintPose(replay);
+      };
+      if (!this._hass.connection?.subscribeMessage) { update({ status: "unavailable" }); return; }
+      status.textContent = T(POSE_STATUS.working);
+      const { camera, event, observed_at } = replay;
+      replay.disconnected = () => update({ revoked: true });
+      this._hass.connection.addEventListener?.("disconnected", replay.disconnected);
+      const subscription = replay.subscription = this._hass.connection.subscribeMessage(result => {
+        if (replay.subscription === subscription) update(result);
+      }, { type: "sentient/pose_replay", camera, event, observed_at, confirmed: true }, {
+        resubscribe: false, preCheck: () => this._visualPlayback === replay && this._$("poseoverlay")?.checked && !this._innerScope().guest,
+      });
+      subscription.catch(() => { if (replay.subscription === subscription) update({ status: "unavailable" }); });
+    }
+
+    _paintPose(replay) {
+      const { video, canvas, evidence, frameTime } = replay;
+      const current = evidence && !video.seeking && Number.isFinite(frameTime)
+        && video.videoWidth === evidence.width && video.videoHeight === evidence.height;
+      const frame = current && evidence.frames.find(sample => atPoseFrame(frameTime, sample.pts_us));
+      const quality = this._$("posequality");
+      const text = frame ? sentence(T("Pose confidence {a}%"),
+        Math.round(100 * frame.poses.reduce((sum, pose) => sum + pose.score, 0) / frame.poses.length)) : "";
+      if (quality && quality.textContent !== text) quality.textContent = text;
+      canvas.hidden = !frame;
+      if (!frame) return;
+      canvas.width = video.clientWidth;
+      canvas.height = video.clientHeight;
+      const scale = Math.min(canvas.width / video.videoWidth, canvas.height / video.videoHeight);
+      const width = video.videoWidth * scale, height = video.videoHeight * scale;
+      const left = (canvas.width - width) / 2, top = (canvas.height - height) / 2;
+      const context = canvas.getContext("2d");
+      context.strokeStyle = context.fillStyle = "#00fff7";
+      context.lineWidth = 2;
+      for (const { points } of frame.poses) {
+        for (const [a, b] of POSE_EDGES) {
+          const from = points[a], to = points[b];
+          if (!from || !to) continue;
+          context.beginPath();
+          context.moveTo(left + from[0] * width, top + from[1] * height);
+          context.lineTo(left + to[0] * width, top + to[1] * height);
+          context.stroke();
+        }
+        for (const point of points) {
+          if (!point) continue;
+          context.beginPath();
+          context.arc(left + point[0] * width, top + point[1] * height, 2.5, 0, 2 * Math.PI);
+          context.fill();
         }
       }
     }

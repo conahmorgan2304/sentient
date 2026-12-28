@@ -1,0 +1,13 @@
+configuration:
+  engine:
+    name: Pose engine
+    description: MediaPipe needs two model files and YOLO26 needs one. You supply them; see the Documentation tab.
+  frigate_host:
+    name: Frigate app hostname
+    description: Use the existing Frigate app's internal hostname, without a scheme or port.
+  cameras:
+    name: Approved Frigate cameras
+    description: Add the exact Frigate names of the cameras approved for local pose replay.
+  token:
+    name: Provider access token
+    description: Use a new random token and enter the same value in Sentient's Camera security settings.

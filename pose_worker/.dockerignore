@@ -1,0 +1,9 @@
+*
+!Dockerfile
+!requirements.txt
+!supervisor_app.py
+!provider.py
+!pose_protocol.py
+!crops.py
+!mediapipe_engine.py
+!yolo26_engine.py

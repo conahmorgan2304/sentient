@@ -14,7 +14,7 @@ import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
+from homeassistant.const import EVENT_HOMEASSISTANT_STARTED, EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse, callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import llm
@@ -164,6 +164,7 @@ class SentientRuntime:
     household_tasks: Any
     incidents: Any
     security_events: Any
+    pose_replay: Any
     frigate_health: Any
     frigate_labels: Any
     clip_analysis: Any
@@ -718,10 +719,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     from .clip_analysis import ClipAnalysis
 
     from .frigate_health import FrigateHealth
+    from .pose_replay import PoseReplay
     from .frigate_labels import FrigateLabels
 
     security_events = SecurityEvents(hass, entry.entry_id, options, get_rt)
     frigate_health = FrigateHealth(hass, options)
+    pose_replay = PoseReplay(hass)
     frigate_labels = FrigateLabels(hass, lambda: speech.guest_mode)
     clip_analysis = ClipAnalysis(get_rt)
     def _house_did() -> dict[str, set[int]]:  # away lights, and everything else the house switched itself
@@ -857,7 +860,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     shortcuts.intents = intents
     shortcuts.verify = lambda: bool(entry.runtime_data.options.get("routine_verify", True))
     entry.runtime_data = SentientRuntime(
-        house_context=house_context, evidence=evidence, sessions=sessions, updates=updates, voice_checks=voice_checks, control=control, household_tasks=HouseholdTasks(hass, control), incidents=incidents, security_events=security_events, frigate_health=frigate_health, frigate_labels=frigate_labels, clip_analysis=clip_analysis,
+        house_context=house_context, evidence=evidence, sessions=sessions, updates=updates, voice_checks=voice_checks, control=control, household_tasks=HouseholdTasks(hass, control), incidents=incidents, security_events=security_events, pose_replay=pose_replay, frigate_health=frigate_health, frigate_labels=frigate_labels, clip_analysis=clip_analysis,
         options=options, memory=memory, speech=speech, tracker=tracker, watches=watches,
         noticer=noticer, learner=learner, upkeep=upkeep, visitors=visitors, spots=spots, health=health,
         motion_lights=motion_lights, timeline=timeline, notifier=notifier, welcome=welcome, mutes=mutes, critical=critical, shortcuts=shortcuts, left_open=left_open,
@@ -916,6 +919,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     entry.async_on_unload(house_context.stop)
     frigate_health.configure(options)
     entry.async_on_unload(frigate_health.async_stop)
+    entry.async_on_unload(pose_replay.stop)
+    entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, pose_replay.stop))
     frigate_labels.configure(options)
     entry.async_on_unload(frigate_labels.async_stop)
     # things that listen for events and use the runtime start only once it exists (an event during set-up
@@ -1280,6 +1285,7 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
     entry.runtime_data.speech._asked.clear()
     entry.runtime_data.speech.settings_changed()
     entry.runtime_data.options = options
+    entry.runtime_data.pose_replay.stop()
     from .const import CONF_RULE_OUTCOMES, CONF_RULES, CONF_TASK_INBOX
 
     if changed & {CONF_TASK_INBOX, "heating_energy_sensor", "heating_measurement_date"}:

@@ -328,6 +328,8 @@ def set_guest_mode(hass: HomeAssistant, entry, on: bool) -> None:
         if (tasks := getattr(entry.runtime_data, "household_tasks", None)) is not None:
             tasks.clear()
     speech.guest_mode = on
+    if on and (pose := getattr(rt, "pose_replay", None)) is not None:
+        pose.stop()
     if on and (shows := getattr(entry.runtime_data, "show_answers", None)) is not None:
         shows.close()
     if on and (house_context := getattr(entry.runtime_data, "house_context", None)):

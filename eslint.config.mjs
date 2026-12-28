@@ -14,6 +14,6 @@ export default [{
     "custom_components/sentient/frontend/sentient-dashboard-house-density.js", "custom_components/sentient/frontend/sentient-dashboard-house-plan.js", "custom_components/sentient/frontend/sentient-dashboard-house-furniture.js",
     "custom_components/sentient/frontend/sentient-dashboard-house-model.js",
     "custom_components/sentient/frontend/sentient-dashboard-house-style.js", "custom_components/sentient/frontend/sentient-dashboard-house-live.js", "custom_components/sentient/frontend/sentient-dashboard-house-more.js", "custom_components/sentient/frontend/sentient-dashboard-house-story.js", "custom_components/sentient/frontend/sentient-dashboard-house-ground.js", "custom_components/sentient/frontend/sentient-dashboard-house-editor.js",
-    "custom_components/sentient/frontend/sentient-panel-visuals.js"],
+    "custom_components/sentient/frontend/sentient-panel-visuals.js", "custom_components/sentient/frontend/sentient-pose-sha256.js"],
   languageOptions: { sourceType: "module" },
 }];

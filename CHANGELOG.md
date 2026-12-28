@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.9.0
+
+- Optional local pose evidence in Security for administrator-selected Frigate person recordings. An independently managed provider supplies sampled landmarks, confidence and coverage. The overlay follows the original recording’s presentation timestamps and is off by default.
+- Pose replay checks camera access, guest mode, private zones and Frigate headroom. Evidence expires from the open player and is kept out of alerts, voice replies and stored recordings.
+- An optional CPU worker can run as a Supervisor app on the same amd64 Home Assistant OS machine. The replay overlay supports portrait recordings within the existing pixel budget and verifies the clip hash on ordinary LAN HTTP.
+- The worker app has two engines, MediaPipe and YOLO26. You supply the model files. Nothing from Ultralytics is included or downloaded.
+- Events of up to 16 seconds are checked even when Frigate's clip starts a few seconds early. The player says when a recording is too long or Frigate is too busy, and the worker app's log says why a check stopped.
+
 ## 2.8.2
 
 Three small fixes to how the 3D house looks, seen on a real wall tablet:
