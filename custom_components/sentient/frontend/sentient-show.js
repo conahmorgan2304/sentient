@@ -298,6 +298,7 @@
     const conn = (await window.hassConnection)?.conn;
     if (!conn?.subscribeMessage) return;
     const screen = await who();
+    if (screen.wall) window.sentientInUse = true;   // sentient-fresh.js: a wall screen is never closed, so it's worth keeping up to date
     const seen = (touch) => conn.sendMessagePromise({type:"sentient/show/seen", visible:!document.hidden, touch}).catch(() => {});
     // After a restart the page is back before Sentient is, and the connection's own second try gives up once it's refused.
     let linking = 0;
