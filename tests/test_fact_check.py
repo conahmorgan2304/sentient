@@ -175,3 +175,72 @@ def test_combined_counts_need_the_same_complete_window(other):
     checker.told({"device": "Kitchen light", "times_it_came_on": 11, **base})
     checker.told({"device": "Hallway light", "times_it_came_on": 32, **base, **other})
     assert checker.doubtful("The kitchen light and hallway light came on 43 times combined.")
+
+
+DAY = {"from": "yesterday 00:00", "to": "today 00:00"}
+
+
+def _two_lights(asked="How often were the lights on yesterday?"):
+    checker = Checker(asked)
+    for name, count in (("Kitchen light", 11), ("Hallway light", 32)):
+        checker.told({"device": name, "times_it_came_on": count, **DAY})
+    return checker
+
+
+@pytest.mark.parametrize("sentence", [
+    "The kitchen light came on 11 times and the hallway light 32 times, so 43 times in total.",
+    "The lights came on 43 times in total.",
+    "Altogether that's 43 times.",
+    "It came on 32 times, so with the kitchen light that's 43 times in total.",
+    "Between them, the kitchen light and hallway light came on 43 times.",
+    "The kitchen light and the hallway light came on 11 and 32 times.",
+    "The kitchen light and hallway light came on 11 times and 32 times respectively.",
+    "It came on 11 times for the kitchen light and 32 times for the hallway light.",
+    "It came on 11 times in the kitchen, so the kitchen light beat the hallway light.",
+    "The hallway light came on 32 times, but the kitchen light was used less.",
+    "The hallway light came on 32 times, more than the kitchen light at 11 times.",
+    "The hallway light came on more often than the kitchen light, 32 times yesterday.",
+    "The hallway light was used more than the kitchen light: it came on 32 times.",
+    "The kitchen light and hallway light came on at least 40 times.",
+])
+def test_right_counts_about_two_devices_are_left_alone(sentence):
+    assert not _two_lights().doubtful(sentence)
+
+
+@pytest.mark.parametrize("sentence", [
+    "The kitchen light came on 11 times and the hallway light 32 times, so 44 times in total.",
+    "The lights came on 44 times in total.",
+    "Altogether that's 64 times.",
+    "The kitchen light came on 43 times in total.",
+    "The kitchen light and hallway light came on 32 times combined.",
+    "The kitchen light and hallway light came on 32 times and 11 times respectively.",
+    "The kitchen light and the hallway light came on 32 and 11 times.",
+    "It came on 11 times for the hallway light and 32 times for the kitchen light.",
+    "The hallway light came on 11 times, but the kitchen light was used less.",
+])
+def test_wrong_counts_about_two_devices_are_still_caught(sentence):
+    assert _two_lights().doubtful(sentence)
+
+
+def test_totals_from_the_house_record():
+    """Its long record gives one period for every device, and what they come to."""
+    checker = Checker("Which lights were used most this week?")
+    checker.told({"period": "Mon 21 Dec 00:00 to Sun 27 Dec 09:00", "devices": [
+        {"device": "Kitchen light", "times_on": 11}, {"device": "Hallway light", "times_on": 32}, {"device": "Lamp", "times_on": 5}],
+        "all_devices": {"times_on": 60, "devices": 9}})
+    assert not checker.doubtful("The lights came on 60 times in total.")
+    assert not checker.doubtful("The kitchen light and the hallway light came on 43 times altogether.")
+    assert checker.doubtful("The kitchen light and the hallway light came on 48 times altogether.")
+    assert not checker.doubtful("The kitchen light came on 11 times, and it was 60 times in total for the house.")
+
+
+def test_one_devices_days_are_added_only_when_they_follow_on():
+    said = "The kitchen light came on 19 times in total."
+    checker = Checker("How often was the kitchen light on yesterday and today?")
+    checker.told({"device": "Kitchen light", "times_it_came_on": 11, **DAY})
+    checker.told({"device": "Kitchen light", "times_it_came_on": 8, "from": "today 00:00", "to": "now"})
+    assert not checker.doubtful(said)
+    checker = Checker("How often was the kitchen light on?")  # the last stretch includes part of yesterday
+    checker.told({"device": "Kitchen light", "times_it_came_on": 11, **DAY})
+    checker.told({"device": "Kitchen light", "times_it_came_on": 8, "from": "yesterday 10:00", "to": "now"})
+    assert checker.doubtful(said)

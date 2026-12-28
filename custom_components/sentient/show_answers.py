@@ -33,7 +33,7 @@ from homeassistant.helpers import area_registry as ar, device_registry as dr, en
 from homeassistant.util import dt as dt_util
 
 from . import household_facts as facts, room_heating_history as heating
-from .const import CONF_OUTDOOR_AREAS, DOMAIN
+from .const import CONF_HEATING_ENTITIES, CONF_OUTDOOR_AREAS, DOMAIN
 from .door_history import history_origin
 from .numeric import finite_float
 from .offline_cases import entry_ids
@@ -616,20 +616,24 @@ class ShowAnswers:
             if len(lanes) == 2:
                 break
         if (heater := facts.device(self.hass, rt, "heating", "on", readable)) is not None and (
-                heater_area := area_of(self.hass, heater.entity_id)) in (None, area.id) and (
                 rec := await facts.record(self.hass, heater, win.start, win.end)) is not None and _complete(rec):
             made_from.add(heater.entity_id)
+            # Central heating's thermostat is often in another room. It's only given as the reason when it's in this one or
+            # it's the heating chosen in Settings; a heater somewhere else is only mentioned, by its own name.
+            placed = area_of(self.hass, heater.entity_id)
+            for_here = placed == area.id or heater.entity_id in (rt.options.get(CONF_HEATING_ENTITIES) or ())
+            it = "The heating" if for_here or placed is None else _first(facts._the(heater.name))
             start, finish = (begin[0], end[0]) if moved else (win.start, win.end)
             on = _overlap(spans(rec), start, finish)
             if rec.partial and not on:
                 text = None  # it can't be said to have been off
             elif not on:
-                text = "The heating was off while that happened" if moved else f"The heating was off {win.said}"
+                text = f"{it} was off while that happened" if moved else f"{it} was off {win.said}"
             else:
-                text = f"The heating was on for {facts.spell(on)}{' of that time' if moved else ''}"
+                text = f"{it} was on for {facts.spell(on)}{' of that time' if moved else ''}"
             lanes.append(_lane(heater, rec, note="off" if not rec.seconds else f"on for {facts.spell(rec.seconds)}"))
             if text:
-                if not blamed and moved and heater_area == area.id and (cold and not on or not cold and on >= A_WHILE):
+                if not blamed and moved and for_here and (cold and not on or not cold and on >= A_WHILE):
                     text += ", which is the likeliest reason"
                     blamed = True
                 steps.append({"text": f"{text}.", "lane": len(lanes) - 1})

@@ -983,6 +983,7 @@
  "Sentient now watches the water, gas and heat meters: it says what the house used today, and warns you when the water looks like a leak or a burst pipe.",
  "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).",
  "Sentient reminder",
+ "Sentient says totals for several devices again, a short yes to “Is that you?” counts again, and asking why a room was cold also mentions heating controlled from another room.",
  "Sentient speaker delivery",
  "Sentient uses less processing during busy Home Assistant starts.",
  "Sentient's daily AI limit is exhausted",

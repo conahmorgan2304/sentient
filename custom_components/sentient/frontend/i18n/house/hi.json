@@ -1,4 +1,5 @@
 {
+ "Sentient says totals for several devices again, a short yes to “Is that you?” counts again, and asking why a room was cold also mentions heating controlled from another room.": "Sentient फिर से कई डिवाइसों का कुल जोड़ बताता है, “क्या यह आप हैं?” पर छोटा-सा “हाँ” फिर से माना जाता है, और कमरा ठंडा क्यों था पूछने पर दूसरे कमरे से नियंत्रित हीटिंग का भी ज़िक्र करता है।",
  "Wall tablets show answers again by themselves after Home Assistant restarts, and asking who was at the gate, or at any other camera, shows what it recorded.": "Home Assistant के फिर से शुरू होने के बाद दीवार के टैबलेट अपने आप फिर से जवाब दिखाते हैं, और गेट या किसी दूसरे कैमरे पर कौन था, यह पूछने पर उसकी रिकॉर्डिंग दिखती है।",
  "Voice identification uses the current match and never guesses from a previous speaker.": "आवाज़ की पहचान मौजूदा मिलान पर आधारित है और पिछले वक्ता के आधार पर कभी अनुमान नहीं लगाती।",
  "The house heating is already enabled.": "घर की हीटिंग पहले से चालू है।",

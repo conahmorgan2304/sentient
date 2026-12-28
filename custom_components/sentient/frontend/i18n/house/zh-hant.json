@@ -1,4 +1,5 @@
 {
+ "Sentient says totals for several devices again, a short yes to “Is that you?” counts again, and asking why a room was cold also mentions heating controlled from another room.": "Sentient 會再次說出多個裝置的總數，對「是你嗎？」簡短回答「是」也再次有效；詢問房間為什麼冷時，也會提到由其他房間控制的暖氣。",
  "Wall tablets show answers again by themselves after Home Assistant restarts, and asking who was at the gate, or at any other camera, shows what it recorded.": "Home Assistant 重新啟動後，壁掛平板會自動恢復顯示回答；詢問誰到過大門或其他攝影機前，就會顯示攝影機錄到的內容。",
  "Voice identification uses the current match and never guesses from a previous speaker.": "聲音辨識會使用目前的比對結果，絕不根據上一位說話者猜測。",
  "The house heating is already enabled.": "全屋暖氣已經啟用。",

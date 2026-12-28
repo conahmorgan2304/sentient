@@ -1,4 +1,5 @@
 {
+ "Sentient says totals for several devices again, a short yes to “Is that you?” counts again, and asking why a room was cold also mentions heating controlled from another room.": "Sentient dice di nuovo i totali di più dispositivi, un breve «sì» a «Sei tu?» vale di nuovo e, se chiedi perché una stanza era fredda, menziona anche il riscaldamento controllato da un’altra stanza.",
  "Wall tablets show answers again by themselves after Home Assistant restarts, and asking who was at the gate, or at any other camera, shows what it recorded.": "I tablet a parete tornano a mostrare le risposte da soli dopo il riavvio di Home Assistant, e chiedendo chi era al cancello o davanti a un’altra telecamera si vede ciò che ha registrato.",
  "Voice identification uses the current match and never guesses from a previous speaker.": "L’identificazione vocale usa la corrispondenza attuale e non indovina mai in base a chi parlava prima.",
  "The house heating is already enabled.": "Il riscaldamento di casa è già attivo.",

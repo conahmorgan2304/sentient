@@ -230,6 +230,11 @@ class Members:
             return Turn(None, UNSURE, "nobody is told apart in guest mode, in a private room or through Alexa")
         found = replace(self._judge(speaker=speaker, user_id=user_id, area_id=area_id), where=where)
         asked = self._asked.pop(where, None) if where else None
+        if asked and found.member is None and getattr(speaker, "reason", None) == "carried_over":
+            # Voice Recognition 0.5.1 holds back the name of a voice carried over to a "yes". Being asked "Is that you?"
+            # already needed the name to be shared, so here, and only here, whose voice it was still counts.
+            if (member := self._by_voice(speaker)) is not None and member.id == asked[0]:
+                found = Turn(member, PROBABLY, "their voice was matched here a moment ago", where=where)
         resumed = False
         if asked and now - asked[1] <= ASK_FOR and asked[0] in self.people:
             said = " ".join(text.replace("’", "'").split())

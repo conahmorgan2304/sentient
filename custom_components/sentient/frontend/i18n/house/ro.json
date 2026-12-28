@@ -1,4 +1,5 @@
 {
+ "Sentient says totals for several devices again, a short yes to “Is that you?” counts again, and asking why a room was cold also mentions heating controlled from another room.": "Sentient spune din nou totalurile pentru mai multe dispozitive, un „da” scurt la „Tu ești?” contează din nou, iar când întrebi de ce a fost frig într-o cameră, menționează și încălzirea controlată din altă cameră.",
  "Wall tablets show answers again by themselves after Home Assistant restarts, and asking who was at the gate, or at any other camera, shows what it recorded.": "Tabletele de perete afișează din nou singure răspunsurile după repornirea Home Assistant, iar când întrebi cine a fost la poartă sau la altă cameră vezi ce a înregistrat.",
  "Voice identification uses the current match and never guesses from a previous speaker.": "Identificarea vocală folosește potrivirea din prezent și nu ghicește niciodată pe baza unui vorbitor anterior.",
  "The house heating is already enabled.": "Încălzirea casei este deja pornită.",

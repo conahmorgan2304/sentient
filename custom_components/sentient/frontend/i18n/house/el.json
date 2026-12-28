@@ -1,4 +1,5 @@
 {
+ "Sentient says totals for several devices again, a short yes to “Is that you?” counts again, and asking why a room was cold also mentions heating controlled from another room.": "Το Sentient λέει ξανά σύνολα για πολλές συσκευές, ένα σύντομο «ναι» στο «Εσύ είσαι;» μετράει ξανά, και όταν ρωτάς γιατί ήταν κρύο ένα δωμάτιο αναφέρει και τη θέρμανση που ελέγχεται από άλλο δωμάτιο.",
  "Wall tablets show answers again by themselves after Home Assistant restarts, and asking who was at the gate, or at any other camera, shows what it recorded.": "Τα tablet τοίχου δείχνουν ξανά μόνα τους τις απαντήσεις μετά από επανεκκίνηση του Home Assistant, και όταν ρωτάς ποιος ήταν στην πύλη ή σε άλλη κάμερα, βλέπεις ό,τι κατέγραψε.",
  "Voice identification uses the current match and never guesses from a previous speaker.": "Η αναγνώριση φωνής χρησιμοποιεί την τρέχουσα αντιστοίχιση και δεν μαντεύει ποτέ από προηγούμενο ομιλητή.",
  "The house heating is already enabled.": "Η θέρμανση του σπιτιού είναι ήδη ενεργοποιημένη.",

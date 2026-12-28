@@ -1,4 +1,5 @@
 {
+ "Sentient says totals for several devices again, a short yes to “Is that you?” counts again, and asking why a room was cold also mentions heating controlled from another room.": "Sentient birden çok cihazın toplamını yeniden söylüyor, “Bu siz misiniz?” sorusuna verilen kısa bir evet yeniden geçerli ve bir odanın neden soğuk olduğunu sorduğunuzda başka bir odadan kontrol edilen ısıtmadan da söz ediyor.",
  "Wall tablets show answers again by themselves after Home Assistant restarts, and asking who was at the gate, or at any other camera, shows what it recorded.": "Duvar tabletleri, Home Assistant yeniden başladıktan sonra yanıtları kendiliğinden yeniden gösterir; bahçe kapısında veya başka bir kamerada kimin olduğunu sorduğunda kameranın kaydettikleri gösterilir.",
  "Voice identification uses the current match and never guesses from a previous speaker.": "Ses kimliği tanıma mevcut eşleşmeyi kullanır ve önceki konuşmacıdan yola çıkarak asla tahminde bulunmaz.",
  "The house heating is already enabled.": "Evin ısıtması zaten açık.",
