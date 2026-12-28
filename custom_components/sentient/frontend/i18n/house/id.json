@@ -5,6 +5,7 @@
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate sedang sibuk atau belum melaporkan kondisinya baru-baru ini. Coba lagi sebentar lagi.",
  "Next pose frame": "Bingkai pose berikutnya",
  "Pose confidence {a}%": "Tingkat keyakinan pose {a}%",
+ "In Camera security you can allow the pose overlay on cameras you choose, even if they have hidden zones.": "Di keamanan kamera, Anda dapat mengizinkan lapisan pose pada kamera pilihan Anda, meskipun kamera itu memiliki zona tersembunyi.",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "Dengan penyedia lokal, Anda dapat menampilkan pose pada rekaman orang yang dipilih di Keamanan.",
  "Show pose overlay": "Tampilkan pose",
  "Set up a local pose provider in Settings.": "Siapkan penyedia pose lokal di Pengaturan.",

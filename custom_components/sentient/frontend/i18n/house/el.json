@@ -5,6 +5,7 @@
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Το Frigate είναι απασχολημένο ή δεν έχει αναφέρει πρόσφατα την κατάστασή του. Δοκιμάστε ξανά σε λίγο.",
  "Next pose frame": "Επόμενο καρέ με στάση",
  "Pose confidence {a}%": "Βεβαιότητα στάσης {a}%",
+ "In Camera security you can allow the pose overlay on cameras you choose, even if they have hidden zones.": "Στην ασφάλεια καμερών μπορείτε να επιτρέψετε την επικάλυψη στάσης σε κάμερες που επιλέγετε, ακόμα κι αν έχουν κρυφές ζώνες.",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "Με τοπικό πάροχο μπορείτε να εμφανίσετε τη στάση σώματος σε επιλεγμένη εγγραφή ατόμου στην Ασφάλεια.",
  "Show pose overlay": "Εμφάνιση στάσης σώματος",
  "Set up a local pose provider in Settings.": "Ρυθμίστε τοπικό πάροχο στάσης σώματος στις Ρυθμίσεις.",

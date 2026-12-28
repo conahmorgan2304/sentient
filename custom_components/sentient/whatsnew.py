@@ -19,6 +19,9 @@ NOTES: dict[str, list[str]] = {
         "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.",
         "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.",
     ],
+    "2.9.1": [
+        "In Camera security you can allow the pose overlay on cameras you choose, even if they have hidden zones.",
+    ],
     "2.9.0": [
         "With a local provider, you can show a pose overlay on a selected person recording in Security.",
     ],

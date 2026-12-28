@@ -342,6 +342,7 @@ from .const import (
     CONF_LOCAL_VISUAL_STATES,
     CONF_LOCAL_VISUAL_SOURCES,
     CONF_VISUAL_EVIDENCE_SEARCH,
+    CONF_POSE_HIDDEN_ZONES,
     CONF_NATIVE_HOUSEHOLD,
     CONF_HYBRID_AI_USE_CANDIDATE,
     CONF_UNIFIED_EVIDENCE,
@@ -840,6 +841,8 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
                 selector.NumberSelectorConfig(min=0, max=0.2, step=0.01, mode=selector.NumberSelectorMode.BOX)),
             vol.Required(pose_protocol.MAX_LOAD, **d(pose_protocol.MAX_LOAD, 65)): selector.NumberSelector(
                 selector.NumberSelectorConfig(min=20, max=80, step=1, unit_of_measurement="%", mode=selector.NumberSelectorMode.BOX)),
+            vol.Optional(CONF_POSE_HIDDEN_ZONES, **d(CONF_POSE_HIDDEN_ZONES, [])): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="camera", integration="frigate", multiple=True)),
             vol.Optional(CONF_LOCAL_VISUAL_SOURCES, **d(CONF_LOCAL_VISUAL_SOURCES, [])): selector.ObjectSelector(
                 selector.ObjectSelectorConfig(multiple=True)),
             vol.Optional(CONF_CAMSEC_SENSORS, **d(CONF_CAMSEC_SENSORS, [])): selector.EntitySelector(

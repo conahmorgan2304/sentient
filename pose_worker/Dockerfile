@@ -9,5 +9,5 @@ RUN apt-get update \
     && python -m pip install --no-cache-dir -r requirements.txt
 # Fail the build, not the first replay, if an engine's native libraries can't load.
 RUN python -c "import av, ctypes, mediapipe, onnxruntime, pathlib; ctypes.CDLL(str(pathlib.Path(mediapipe.__file__).parent / 'tasks/c/libmediapipe.so'))"
-COPY supervisor_app.py provider.py pose_protocol.py crops.py mediapipe_engine.py yolo26_engine.py ./
+COPY supervisor_app.py model_files.py provider.py pose_protocol.py crops.py mediapipe_engine.py yolo26_engine.py ./
 CMD ["python", "supervisor_app.py"]

@@ -5,6 +5,7 @@
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "O Frigate está ocupado ou não comunicou o seu estado recentemente. Tente novamente daqui a pouco.",
  "Next pose frame": "Fotograma seguinte com postura",
  "Pose confidence {a}%": "Confiança da postura {a}%",
+ "In Camera security you can allow the pose overlay on cameras you choose, even if they have hidden zones.": "Na segurança das câmaras, pode permitir a sobreposição de postura nas câmaras que escolher, mesmo que tenham zonas ocultas.",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "Com um fornecedor local, pode mostrar a postura numa gravação selecionada de uma pessoa na área de Segurança.",
  "Show pose overlay": "Mostrar postura",
  "Set up a local pose provider in Settings.": "Configure um fornecedor local de postura nas Definições.",

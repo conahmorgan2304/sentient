@@ -5,6 +5,7 @@
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate meşgul veya durumunu yakın zamanda bildirmedi. Birazdan yeniden deneyin.",
  "Next pose frame": "Sonraki duruş karesi",
  "Pose confidence {a}%": "Duruş güveni %{a}",
+ "In Camera security you can allow the pose overlay on cameras you choose, even if they have hidden zones.": "Kamera güvenliği bölümünde, gizli bölgeleri olsa bile seçtiğiniz kameralarda poz katmanına izin verebilirsiniz.",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "Yerel bir sağlayıcıyla Güvenlik bölümünde seçtiğiniz kişi kaydında duruşu gösterebilirsiniz.",
  "Show pose overlay": "Duruşu göster",
  "Set up a local pose provider in Settings.": "Ayarlardan yerel bir duruş sağlayıcısı yapılandırın.",

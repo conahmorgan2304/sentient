@@ -206,6 +206,7 @@ from .const import (
     CONF_LOCAL_VISUAL_STATES,
     CONF_LOCAL_VISUAL_SOURCES,
     CONF_VISUAL_EVIDENCE_SEARCH,
+    CONF_POSE_HIDDEN_ZONES,
     CONF_NATIVE_HOUSEHOLD,
     CONF_HYBRID_AI_USE_CANDIDATE,
     CONF_UNIFIED_EVIDENCE,
@@ -411,7 +412,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ("camsec", "Camera security", "mdi:cctv", "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.", [
         CONF_CAMSEC, CONF_LOCAL_VISUAL_STATES, CONF_LOCAL_VISUAL_SOURCES, CONF_VISUAL_EVIDENCE_SEARCH, CONF_CAMSEC_SENSORS, CONF_CAMSEC_INSIDE, CONF_CAMSEC_ENTRIES, CONF_CAMSEC_DESCRIBE, "security_reasoning",
         CONF_EVENT_EVIDENCE, CONF_EVENT_ZONES, CONF_HIDDEN_ZONES, CONF_EVENT_CONTEXT, CONF_EVENT_FEEDBACK, CONF_COVERAGE,
-        CONF_FRIGATE_HEALTH, CONF_FRIGATE_LABELS, pose_protocol.ENABLED, *pose_protocol.FIELDS,
+        CONF_FRIGATE_HEALTH, CONF_FRIGATE_LABELS, pose_protocol.ENABLED, *pose_protocol.FIELDS, CONF_POSE_HIDDEN_ZONES,
     ]),
     ("heating", "Heating", "mdi:radiator", "Switches for the heating features. The thermostats, night temperature, comfort temperature, time limits and warm-by times, and the heating schedule, are on the House tab.", [
         CONF_ROOM_HEATING_HISTORY, CONF_PREHEAT, CONF_HEATING_SCHEDULE, CONF_HEATING_GRAPH, CONF_HEATING_REVERT, "warming_check", "window_heating", "window_heating_minutes",
@@ -2362,7 +2363,7 @@ DEPENDS: dict[str, str] = {
     CONF_LOCAL_VISUAL_SOURCES: CONF_LOCAL_VISUAL_STATES,
     CONF_VISUAL_EVIDENCE_SEARCH: "security_event_evidence",
     pose_protocol.ENABLED: CONF_VISUAL_EVIDENCE_SEARCH,
-    **dict.fromkeys(pose_protocol.FIELDS, pose_protocol.ENABLED),
+    **dict.fromkeys((*pose_protocol.FIELDS, CONF_POSE_HIDDEN_ZONES), pose_protocol.ENABLED),
     CONF_BACKGROUND_INVESTIGATIONS: CONF_TASK_INBOX,
     **{k: "air_coach" for k in ("air_sensors", "air_co2_limit", "air_pm25_limit")},
     "alarm_sensors": "morning_alarms",

@@ -15,7 +15,7 @@ from homeassistant.util import dt as dt_util
 from . import pose_protocol as protocol, visual_search
 from .cameras import is_duplicate_view
 from .camsecurity import FRIGATE_ZONES
-from .const import CONF_HIDE_SUBSTREAMS
+from .const import CONF_HIDE_SUBSTREAMS, CONF_POSE_HIDDEN_ZONES
 from .frigate_health import CONF_FRIGATE_HEALTH
 from .incidents import configured_cameras
 from .security_events import normal_event, safe_id
@@ -37,6 +37,9 @@ def binding(hass, rt, user, entity):
             or not (source := visual_search._camera(hass, rt, user, entity))):
         return None
     url, upstream, entry_id = source
+    registered = entity_registry.async_get(hass).async_get(entity)
+    if entity in (rt.options.get(CONF_POSE_HIDDEN_ZONES) or ()):
+        return url, upstream, entry_id, registered.id  # an administrator accepted the whole picture for this camera
     local = entity.removeprefix("camera.").casefold()
     names = {local, upstream.casefold()}
     zones = hass.data.get(FRIGATE_ZONES, {}).get(entry_id, {})
@@ -51,7 +54,6 @@ def binding(hass, rt, user, entity):
     if any(camera in names or any(zone == key.casefold() and upstream in cameras for key, cameras in zones.items())
            for camera, zone in private):
         return None
-    registered = entity_registry.async_get(hass).async_get(entity)
     return url, upstream, entry_id, registered.id
 
 

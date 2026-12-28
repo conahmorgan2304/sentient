@@ -5,6 +5,7 @@
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate är upptaget eller har inte rapporterat sin status nyligen. Försök igen om en stund.",
  "Next pose frame": "Nästa bild med kroppsställning",
  "Pose confidence {a}%": "Säkerhet för kroppsställning {a} %",
+ "In Camera security you can allow the pose overlay on cameras you choose, even if they have hidden zones.": "Under Kamerasäkerhet kan du tillåta visning av kroppsställning för kameror du väljer, även om de har dolda zoner.",
  "With a local provider, you can show a pose overlay on a selected person recording in Security.": "Med en lokal leverantör kan du visa kroppsställning på en vald personinspelning under Säkerhet.",
  "Show pose overlay": "Visa kroppsställning",
  "Set up a local pose provider in Settings.": "Konfigurera en lokal leverantör i Inställningar.",

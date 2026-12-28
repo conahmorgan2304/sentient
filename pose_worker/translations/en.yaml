@@ -1,7 +1,10 @@
 configuration:
   engine:
     name: Pose engine
-    description: MediaPipe needs two model files and YOLO26 needs one. You supply them; see the Documentation tab.
+    description: MediaPipe can download its two model files for you. YOLO26 needs a file you make yourself; see the Documentation tab.
+  download_models:
+    name: Download MediaPipe's model files
+    description: Off by default. When the app starts, it fetches the two files from Google if they're missing. They're about 10 MB and licensed under Apache 2.0. It has no effect with YOLO26.
   frigate_host:
     name: Frigate app hostname
     description: Use the existing Frigate app's internal hostname, without a scheme or port.
