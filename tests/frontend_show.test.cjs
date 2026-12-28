@@ -58,10 +58,12 @@ test("says which device it is on, and nothing else", async () => {
   kiosk = KIOSK;
   await load();
   assert.deepEqual(await page.evaluate(() => asked[0]), {type:"sentient/show/subscribe", names:["Hallway"], ids:["abc"], wall:true, visible:true});
+  assert.equal(await page.evaluate(() => window.sentientInUse), true, "a wall screen loads itself again after an update");
 });
 
 test("a page on an ordinary browser isn't a wall screen", async () => {
   await load();
+  assert.equal(await page.evaluate(() => window.sentientInUse), undefined, "a phone's page isn't loaded again for this");
   const first = await page.evaluate(() => asked[0]);
   assert.equal(first.wall, false); assert.deepEqual(first.names, []);
 });
