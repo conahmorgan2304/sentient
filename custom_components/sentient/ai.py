@@ -101,8 +101,9 @@ class AIGate:
         self.cases = None  # case memory (the brain), when switched on
         self.sent: list[dict[str, Any]] = []  # what left the house: metadata only, never the content (newest first)
         self._observed_calls = deque(maxlen=100)  # volatile timing/outcome only; no inputs or model IDs
-        self._observed_by_entity: dict[str, deque] = {}  # volatile service outcomes for opted-in routing
+        self._observed_by_entity: dict[str, deque] = {}  # service outcomes for opted-in routing
         self._observed_by_family: dict[tuple[str, str], deque] = {}  # the same, per provider and kind of job
+        self._routing_last_seen: dict[str, float] = {}
         self._last_route = {"switched": False, "reason": "default_provider"}
         self.backup_today = 0  # jobs the backup AI Task answered today (the usual one didn't)
         self._usual_tried = 0.0  # monotonic time the usual AI was last tried while it was failing
@@ -112,6 +113,13 @@ class AIGate:
         from .language import restore_phrases
 
         restore_phrases(self, data.get("language_phrases"))
+        from .model_routing import restore_observations
+
+        (self._observed_by_entity, self._observed_by_family,
+         self._routing_last_seen) = restore_observations(
+            self.options, data.get("routing_observations"), dt_util.utcnow().timestamp())
+        if data.get("routing_observations") and not self._observed_by_entity:
+            self._save()
         if self.options.get(CONF_HYBRID_AI_ROUTING):
             self.hybrid.restore(data.get("hybrid_text_jobs"))
         elif data.get("hybrid_text_jobs"):
@@ -152,8 +160,12 @@ class AIGate:
 
     def _storage_data(self):
         from .language import saved_phrases
+        from .model_routing import saved_observations
 
+        routing = saved_observations(self.options, self._observed_by_entity, self._observed_by_family,
+                                     self._routing_last_seen, dt_util.utcnow().timestamp())
         return {
+            **({"routing_observations": routing} if routing else {}),
             "language_phrases": saved_phrases(self),
             **({"hybrid_text_jobs": self.hybrid.saved()} if self.options.get(CONF_HYBRID_AI_ROUTING) else {}),
             "voice_timings": self.voice_timings.describe() if self.options.get("voice_timing_diagnostics") else [],
@@ -313,6 +325,26 @@ class AIGate:
         """Prevent old jobs retrying or altering the current provider's health."""
         self._generation += 1
 
+    def clear_routing_observations(self):
+        self._observed_by_entity.clear()
+        self._observed_by_family.clear()
+        self._routing_last_seen.clear()
+        self._last_route = {"switched": False, "reason": "default_provider"}
+        self._save()
+
+    def expire_routing_observations(self):
+        from .model_routing import ROUTING_KEEP_SECONDS
+
+        now = dt_util.utcnow().timestamp()
+        for provider, stamp in list(self._routing_last_seen.items()):
+            if not 0 <= now - stamp <= ROUTING_KEEP_SECONDS:
+                self._routing_last_seen.pop(provider, None)
+                self._observed_by_entity.pop(provider, None)
+                for key in list(self._observed_by_family):
+                    if key[0] == provider:
+                        self._observed_by_family.pop(key)
+                self._save()
+
     def reset_provider_health(self):
         self.fails_in_row = 0
         self.outage_started = None
@@ -370,13 +402,18 @@ class AIGate:
                 "Preserve JSON keys, required enum values, entity IDs, names and machine-readable output formats. "
                 "This applies only to user-facing prose, not classification labels or tool arguments."
             )
+        proposal = {}
+        routed_retry = False
         if "entity_id" not in data and (ai := self.options.get(CONF_AI_TASK_ENTITY)):
+            self.expire_routing_observations()
             from .model_routing import choose
 
             proposal = choose(self.options, data, dict(self._observed_by_entity), default_entity=ai,
                               by_family=self._observed_by_family)
             target = proposal.get("entity_id") or ai
-            if proposal.get("switched") and self.hass.states.get(target) is None:
+            if proposal.get("switched") and (synthetic or isolated_provider
+                                                or (state := self.hass.states.get(target)) is None
+                                                or state.state == "unavailable"):
                 target = ai  # never route to an absent AI Task provider
                 proposal = {"switched": False, "reason": "alternative_unavailable"}
             if not synthetic:
@@ -413,10 +450,35 @@ class AIGate:
         def current():
             return generation == self._generation and self.options is options
 
+        # A cheaper optional provider is not the usual provider: never turn its
+        # failure into a cloud outage or try the cloud backup before the primary.
+        if proposal.get("switched") and not synthetic and not isolated_provider:
+            try:
+                local_limit = min(timeout, float(options.get("ai_routing_max_p95_ms") or 4000) / 1000)
+                async with asyncio.timeout(local_limit):
+                    response = await attempt()
+                    if not isinstance(response, dict) or not isinstance(response.get("data"), str) or not response["data"].strip():
+                        raise HomeAssistantError("The alternative returned no text")
+            except Exception as err:  # noqa: BLE001
+                if not current():
+                    raise AIUnavailable("AI settings or privacy changed; response discarded") from err
+                self._record_outcome(data, False, round((monotonic() - started_at) * 1000))
+                data["entity_id"] = options[CONF_AI_TASK_ENTITY]
+                self._last_route = {"switched": False, "reason": "alternative_failed_primary_retry"}
+                started_at = monotonic()
+                routed_retry = True
+            else:
+                if not current():
+                    raise AIUnavailable("AI settings or privacy changed; response discarded")
+                self._record_outcome(data, True, round((monotonic() - started_at) * 1000))
+                if cases is not None:
+                    cases.case_put(data, response)
+                return response
+
         # "Backup AI" (works without the cloud): another AI Task, a local one usually, answers when the usual one
         # doesn't. While the usual one is failing it goes first, and the usual one is tried again every few minutes.
         backup = None if synthetic or isolated_provider else self._backup(data.get("entity_id"))
-        if backup and self.failing and monotonic() - self._usual_tried < BACKUP_FIRST_FOR:
+        if backup and not routed_retry and self.failing and monotonic() - self._usual_tried < BACKUP_FIRST_FOR:
             try:
                 return await self._call_backup(data, backup, timeout, current, started_at, cases)
             except AIUnavailable:
@@ -425,7 +487,7 @@ class AIGate:
         try:
             async with asyncio.timeout(timeout):
                 try:
-                    response = await attempt()
+                    response = await attempt(retry=routed_retry)
                 except Exception as err:  # noqa: BLE001
                     if synthetic or isolated_provider or not retry_busy or not busy(err):
                         raise
@@ -543,14 +605,33 @@ class AIGate:
         self._observed_calls.append((success, elapsed_ms))
         entity = data.get("entity_id")
         if isinstance(entity, str) and entity.startswith("ai_task."):
+            from .model_routing import family, provider_pair
+
+            pair = provider_pair(self.options) or ()
+            if entity in pair:
+                self.expire_routing_observations()
             if len(self._observed_by_entity) >= 8 and entity not in self._observed_by_entity:
+                if entity not in pair:
+                    return
+                # Reserve space for the configured pair rather than let unrelated AI Tasks evict it.
+                other = next((key for key in self._observed_by_entity if key not in pair), None)
+                if other is not None:
+                    self._observed_by_entity.pop(other, None)
+                    self._routing_last_seen.pop(other, None)
+                    for key in list(self._observed_by_family):
+                        if key[0] == other:
+                            self._observed_by_family.pop(key)
+            if entity in pair and (
+                    data.get("attachments") or data.get("structure")):
                 return
             self._observed_by_entity.setdefault(entity, deque(maxlen=100)).append((success, elapsed_ms))
-            from .model_routing import family
+            self._routing_last_seen[entity] = dt_util.utcnow().timestamp()
 
             key = (entity, family(data))
             if key in self._observed_by_family or len(self._observed_by_family) < 64:
                 self._observed_by_family.setdefault(key, deque(maxlen=50)).append((success, elapsed_ms))
+            if entity in pair:
+                self._save()
 
     def _family_report(self) -> list[dict[str, Any]]:
         """Measured completion per provider and kind of job (only those with enough calls)."""
