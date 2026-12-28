@@ -69,6 +69,7 @@
     ready: "Pose evidence is ready.",
   };
   const POSE_MAX_BYTES = 16 * 1024 * 1024;
+  const atPoseFrame = (seconds, pts) => Math.abs(seconds * 1e6 - pts) <= 2;
 
   async function replayBytes(path, signal) {
     // Play the exact bytes we hash, even if the recorder regenerates its clip later.
@@ -3826,10 +3827,15 @@
       overlay.disabled = false;
       this._$("posenext").addEventListener("click", () => {
         const frames = replay.evidence?.frames || [];
-        const next = frames.find(frame => frame.pts_us > video.currentTime * 1e6 + 2) || frames[0];
+        const position = !video.seeking && Number.isFinite(replay.frameTime) ? replay.frameTime : video.currentTime;
+        const next = frames.find(frame => frame.pts_us > position * 1e6 + 2) || frames[0];
         if (next) {
           video.pause();
-          video.currentTime = (next.pts_us + 2) / 1e6;
+          // Seek just inside the sample. A landmark still needs its own frame callback.
+          replay.step = { pts: next.pts_us, time: (next.pts_us + 500) / 1e6 };
+          if (!atPoseFrame(replay.frameTime, replay.step.pts)) replay.frameTime = undefined;
+          video.currentTime = replay.step.time;
+          this._paintPose(replay);
         }
       });
       overlay.addEventListener("change", () => {
@@ -3843,7 +3849,14 @@
         replay.callback = video.requestVideoFrameCallback(frame);
       };
       const discard = () => { replay.frameTime = undefined; this._paintPose(replay); };
-      video.addEventListener("seeking", discard);
+      video.addEventListener("seeking", () => {
+        if (replay.step && Math.abs(video.currentTime - replay.step.time) > 0.00001) replay.step = null;
+        // The new frame may be presented before the queued seeking event.
+        if (!replay.step || !atPoseFrame(replay.frameTime, replay.step.pts)) discard();
+        else this._paintPose(replay);
+      });
+      video.addEventListener("seeked", () => this._paintPose(replay));
+      video.addEventListener("play", () => { replay.step = null; });
       video.addEventListener("emptied", discard);
       replay.callback = video.requestVideoFrameCallback(frame);
     }
@@ -3909,10 +3922,11 @@
       const { video, canvas, evidence, frameTime } = replay;
       const current = evidence && !video.seeking && Number.isFinite(frameTime)
         && video.videoWidth === evidence.width && video.videoHeight === evidence.height;
-      const frame = current && evidence.frames.find(sample => Math.abs(sample.pts_us - frameTime * 1e6) <= 2);
+      const frame = current && evidence.frames.find(sample => atPoseFrame(frameTime, sample.pts_us));
       const quality = this._$("posequality");
-      if (quality) quality.textContent = frame ? sentence(T("Pose confidence {a}%"),
+      const text = frame ? sentence(T("Pose confidence {a}%"),
         Math.round(100 * frame.poses.reduce((sum, pose) => sum + pose.score, 0) / frame.poses.length)) : "";
+      if (quality && quality.textContent !== text) quality.textContent = text;
       canvas.hidden = !frame;
       if (!frame) return;
       canvas.width = video.clientWidth;

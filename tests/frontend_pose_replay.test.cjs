@@ -57,6 +57,13 @@ test("Security replays the original MP4 and overlays only the matching frame", {
     const video = page.locator("#visualclip");
     const overlay = page.locator("#poseoverlay");
     const canvas = page.locator(".pose-video canvas");
+    await video.scrollIntoViewIfNeeded();
+    const presented = (pts, visible) => page.waitForFunction(([sample, showing]) => {
+      const replay = window.__panel._visualPlayback;
+      return replay && !replay.video.seeking && Math.abs(replay.frameTime * 1e6 - sample) <= 2
+        && replay.canvas.hidden === !showing;
+    }, [pts, visible]);
+    await presented(200000, false);
     assert.equal(await overlay.isChecked(), false);
     assert.deepEqual(await page.evaluate(() => window.poseCalls), []);
     const originalSource = await video.evaluate(node => node.src);
@@ -85,21 +92,22 @@ test("Security replays the original MP4 and overlays only the matching frame", {
     await page.evaluate(value => window.poseSend(value), result);
     assert.match(await page.locator("#posestatus").textContent(), /2\/2 detector boxes/);
     await page.locator("#posenext").click();
-    await canvas.waitFor({ state: "visible" });
-    assert.equal(await page.evaluate(() => window.__panel._visualPlayback.frameTime), 1);
+    await presented(1000000, true);
     assert.match(await page.locator("#posequality").textContent(), /90%/);
     assert.equal(await video.evaluate(node => node.src), originalSource);
     const bounds = await canvas.boundingBox(), image = await video.boundingBox();
     assert.equal(Math.round(bounds.width), Math.round(image.width));
     assert.equal(Math.round(bounds.height), Math.round(image.height));
     await video.evaluate(node => { node.currentTime = 0.65; });
-    await page.waitForFunction(() => window.__panel._visualPlayback.frameTime > 0.5);
+    await page.waitForFunction(() => {
+      const replay = window.__panel._visualPlayback;
+      return !replay.video.seeking && replay.frameTime > 0.55 && replay.frameTime < 0.75;
+    });
     assert.equal(await canvas.isVisible(), false);
     await page.locator("#posenext").click();
-    await canvas.waitFor({ state: "visible" });
-    assert.equal(await page.evaluate(() => window.__panel._visualPlayback.frameTime), 1);
+    await presented(1000000, true);
     await page.locator("#posenext").click();
-    await page.waitForFunction(() => window.__panel._visualPlayback.frameTime === 0.2);
+    await presented(200000, true);
     assert.equal(await canvas.isVisible(), true);
     await overlay.uncheck();
     assert.equal(await canvas.isVisible(), false);
