@@ -1152,6 +1152,24 @@ test("the way out follows the doors and the stairs that are drawn, and says when
   assert.deepEqual(hazardsOf(hass, twoRooms).map((row) => [row.id, row.kind, row.room]), [["binary_sensor.a", "smoke", "kitchen"], ["binary_sensor.c", "water", "kitchen"]]);
 });
 
+test("the moon is where it really is and as full as it is, and what is in the sky keeps to its own side and is never lost behind the roof", async () => {
+  const {sunAt, moonAt} = await module$("live"), {inSky, moonShape, cloudsOf, skyOf} = await module$("more");
+  // over Iceland on 12 August 2026 the moon was in front of the sun
+  const when = Date.parse("2026-08-12T17:46:00Z"), sun = sunAt(when, 65.2, -25.2), moon = moonAt(when, 65.2, -25.2);
+  assert(Math.abs(sun.up - moon.up) < 1.6 && Math.abs(sun.round - moon.round) < 1.6 && moon.lit < .001, JSON.stringify([sun, moon]));
+  assert(moonAt(Date.parse("2026-12-24T01:28:00Z"), 51.5, 0).lit > .999, "full");
+  const last = moonAt(Date.parse("2026-12-30T19:00:00Z"), 51.5, 0); assert(Math.abs(last.phase - .75) < .01, "last quarter");
+  const box = [100, 50, 900, 450], open = () => 1e9, at = (round, turned, up = 30, roof = open) => inSky({up, round}, 180, turned, box, roof, 20);
+  assert(at(90, 0)[0] !== at(270, 0)[0] && Math.abs(at(90, 0)[0] + at(270, 0)[0] - 1000) < .01, "one side in the morning, the other at night");
+  assert(Math.abs(at(180, 0)[0] - 500) < .01 && Math.abs(at(180, Math.PI / 2)[0] - 500) > 300, "it goes round as the house is turned");
+  assert(at(90, 0, 60)[1] < at(90, 0, 10)[1], "higher at noon in June");
+  assert(at(180, 0, 5, () => 90)[1] < 90, "above the roof");
+  for (let round = 0; round < 360; round += 15) for (const up of [0, 20, 90]) { const [x, y] = at(round, .6, up); assert(x >= 100 && x <= 900 && y >= 40 && y <= 450); }
+  assert.notEqual(moonShape(.1, 24, false), moonShape(.9, 24, false));
+  assert.equal(moonShape(.1, 24, false).replace(/ /g, ""), moonShape(.9, 24, true).replace(/ /g, ""), "the other way round in the south");
+  assert.deepEqual([cloudsOf(0).length, cloudsOf(skyOf("cloudy").cloud).length, cloudsOf(skyOf("partlycloudy").cloud).length, skyOf("rainy", {cloud_coverage:10}).cloud], [0, 5, 3, .85]);
+});
+
 test("the weather, the time of year and heat getting out are only what is really so", async () => {
   const {skyOf, seasonOf, escaping} = await module$("more");
   assert.deepEqual([skyOf("pouring").rain, skyOf("snowy").snow, skyOf("sunny").rain, skyOf(undefined).wind], [1, 1, 0, 0]);
@@ -1558,4 +1576,136 @@ test("somebody comes home and one tap plays what happened: the house as it was, 
   await page.waitForFunction(() => card._house.inspect().story?.n);
   await page.evaluate(() => card._setView(false));
   assert.deepEqual([(await look()).story, await page.evaluate(() => heardAudio.some((one) => one.playing))], [null, false]);
+}));
+
+test("the sun, the moon and the clouds are in the sky as they are, and only round the shut house", async () => withPage({width:1280, height:800}, async ({page, open}) => {
+  await open(true);
+  await busy(page);
+  const sky = (iso, state, cloud) => page.evaluate(([iso, state, cloud]) => {
+    window.realNow ??= Date.now; const ahead = Date.parse(iso) - realNow(); Date.now = () => realNow() + ahead;
+    const id = "weather.home"; card._profile.weather = [id];
+    card.hass = {...card._hass, config:{...card._hass.config, latitude:51.5, longitude:-.1}, states:{...card._hass.states, [id]:{entity_id:id, state, attributes:{friendly_name:"Home", temperature:4, cloud_coverage:cloud}, last_changed:new Date().toISOString()}}};
+  }, [iso, state, cloud]);
+  const drawn = () => page.evaluate(() => { const seen = (node) => Number(node.style.opacity) > .05 && getComputedStyle(node).opacity !== "0"; return {sun:seen(inHouse(".sun")), moon:seen(inHouse(".moon")), clouds:[...inHouse(".clouds").children].filter(seen).length}; });
+  const until = (want) => page.waitForFunction((want) => { const seen = (node) => Number(node.style.opacity) > .3; return seen(inHouse(".sun")) === want.sun && seen(inHouse(".moon")) === want.moon && Boolean(inHouse(".clouds").children.length) === want.clouds; }, want);
+  await sky("2026-12-27T12:00:00Z", "sunny", 0);
+  await until({sun:true, moon:false, clouds:false});
+  const where = () => page.evaluate(() => { const b = inHouse(".sun").getBoundingClientRect(); return b.left + b.width / 2; }), before = await where();
+  const [x, y] = await middle(page, "#house");
+  await page.mouse.move(x + 60, y); await page.mouse.down(); await page.mouse.move(x + 260, y, {steps:6}); await page.mouse.up();
+  await page.waitForFunction((before) => { const b = inHouse(".sun").getBoundingClientRect(); return Math.abs(b.left + b.width / 2 - before) > 30; }, before);   // turning the house turns what is round it
+  await sky("2026-12-27T12:00:00Z", "cloudy", 95);
+  await until({sun:true, moon:false, clouds:true});
+  assert(await page.evaluate(() => { const sun = inHouse(".sun").getBoundingClientRect(), cloud = inHouse(".clouds").children[0].getBoundingClientRect(); return Math.hypot(sun.left + sun.width / 2 - cloud.left - cloud.width / 2, sun.top + sun.height / 2 - cloud.top - cloud.height / 2) < 60; }), "a cloud over the sun");
+  await sky("2026-12-27T23:30:00Z", "clear-night", 0);
+  await until({sun:false, moon:true, clouds:false});
+  await page.evaluate(() => inHouse("#fold, #foldw").click());
+  await page.waitForFunction(() => !card._house.inspect().shut);
+  assert.deepEqual(await page.evaluate(() => [".sun", ".moon"].map((one) => getComputedStyle(inHouse(one)).opacity > .5 && inHouse(one).style.opacity > .3)), [false, false], "not over the floors");
+  await page.evaluate(() => { settings.house.weather = false; for (const notify of subscribers) notify(); });
+  await page.evaluate(() => inHouse("#fold, #foldw").click());
+  await page.waitForFunction(() => card._house.inspect().shut);
+  assert.deepEqual(await drawn(), {sun:false, moon:false, clouds:0}, "switched off with the weather");
+}));
+
+test("a garden has its own shape, higher and lower parts, and steps that go up by themselves", async () => {
+  const kit = await import(pathToFileURL(join(root, "sentient-dashboard-house-ground.js"))), plans = await import(pathToFileURL(join(root, "sentient-dashboard-house-plan.js")));
+  const home = {rooms:[{id:"in", f:0, r:[-4, -2, 4, 2]}, {id:"yard", out:1, f:0, r:[-4, 2, 4, 14], shape:[[0, 0], [1, 0], [.5, 1], [0, 1]]},
+    {id:"low", out:1, of:"yard", up:-.5, f:0, r:[-4, 6, 4, 14]}, {id:"bed", out:1, of:"yard", f:0, r:[-4, 2, -3, 3]}], stairs:[], openings:[], lamps:[], things:[], cameras:[],
+    items:[{id:"st", kind:"steps", f:0, r:[-1, 6, 0, 6.75]}, {id:"hut", kind:"shed", f:0, r:[-3, 8, -1, 10]}]};
+  const ground = kit.groundOf(home), [steps] = ground.flights;
+  assert.deepEqual([ground.at(0, 4), ground.at(2, 9), ground.at(0, 0), ground.at(9, 9)], [0, -.5, 0, 0]);
+  assert.deepEqual([steps.way, steps.up, steps.high, steps.count], ["N", -.5, 0, 3]);
+  assert.deepEqual([6.05, 6.4, 6.7].map((z) => +ground.at(-.5, z).toFixed(3)), [0, -.167, -.333], "a step at a time");
+  assert.equal(plans.hostOf(home, "low") && kit.holds(home.rooms[1], 3.5, 12), false, "cut off by the slanting fence");
+  assert(Math.abs(kit.sideAt(home.rooms[1], "E", 8) - 2) < 1e-9, "a gate there stands in the fence");
+  const area = (points) => Math.abs(points.reduce((sum, [x, z], i) => { const [X, Z] = points[(i + 1) % points.length]; return sum + x * Z - X * z; }, 0)) / 2;
+  const cells = ground.cells(.16), of = (id) => cells.filter((cell) => cell.area.id === id).reduce((sum, cell) => sum + area(cell.points), 0);
+  assert(Math.abs(of("low") - (64 - .75)) < .01 && Math.abs(of("st") - .75) < .01 && Math.abs(of("bed") - 1) < .01, "every piece of ground belongs to one part, with nothing drawn twice");
+  assert(ground.ledges().some(({left, right}) => left && right && Math.abs(left.up - right.up) === .5), "a wall holds up the higher part");
+  assert.equal(kit.groundOf({rooms:[home.rooms[0], {...home.rooms[1], shape:undefined}], items:[]}).uneven, false, "a plain garden is drawn as it always was");
+  plans.squeeze(home);
+  assert.equal(home.items[1].lift, -.5, "a shed stands on its own ground");
+});
+
+test("two flights side by side are one staircase with a half landing", async () => {
+  const {flightsOf} = await import(pathToFileURL(join(root, "sentient-dashboard-house-ground.js")));
+  const right = {id:"a", f:0, r:[0, .4, .9, 2.5], up:"S"}, left = {id:"b", f:0, r:[-.85, .4, .05, 2.5], up:"N"};
+  const legs = (stairs) => Object.fromEntries(flightsOf(stairs).map((flight) => [flight.id, flight.leg]));
+  assert.deepEqual(legs([right, left]), {a:1, b:2}, "the first one drawn goes up first");
+  assert.deepEqual(legs([{...right, leg:2}, left]), {a:2, b:1}, "unless the layout says otherwise");
+  const [first, second] = flightsOf([right, left]);
+  assert.equal(first.r[3], first.landing[1]);
+  assert.equal(second.r[3], second.landing[1], "both meet the landing at the back");
+  assert.deepEqual(legs([right, {...left, up:"S"}]), {a:0, b:0}, "two going the same way have nothing to do with each other");
+  assert.deepEqual(legs([right, {...left, r:[-4, .4, -3, 2.5]}]), {a:0, b:0}, "nor have two apart");
+  const {waysOut} = await import(pathToFileURL(join(root, "sentient-dashboard-house-more.js")));
+  const [way] = waysOut({floors:[{}, {}], stairs:[right, left], items:[], rooms:[{id:"hall", f:0, r:[-2, -2, 2, 4]}, {id:"land", f:1, r:[-2, -2, 2, 4]}],
+    openings:[{id:"out", room:"hall", side:"N", at:.5, w:1, door:1}]}).filter((one) => one.room === "land");
+  assert.deepEqual(way.steps.slice(1, 3).map((step) => [step.f, step.p.map((v) => +v.toFixed(2))]), [[1, [-.4, .4]], [0, [.45, .4]]], "down the left flight and out at the foot of the right one");
+});
+
+test("a garden's shape, its height, its steps and the colours outside are set in the editor", async () => withPage({width:1280, height:800}, async ({page, open}) => {
+  await open(true);
+  const plan = {floors:[{id:"f0", name:"Downstairs"}, {id:"f1", name:"Upstairs"}],
+    rooms:[{id:"k", name:"Kitchen", f:0, r:[-4, -2, 0, 2], kind:"kitchen"}, {id:"h", name:"Hall", f:0, r:[0, -2, 4, 2], kind:"none"}, {id:"y", name:"Garden", f:0, r:[-4, 2, 4, 12], kind:"garden", out:1},
+      {id:"b", name:"Bedroom", f:1, r:[-4, -2, 2, 2], kind:"bedroom"}, {id:"w", name:"Stairs", f:1, r:[2, -2, 4, 2], kind:"well"}],
+    openings:[{id:"g", name:"Gate", room:"y", side:"S", at:.75, w:1, door:1}], stairs:[{id:"s1", f:0, r:[3, -1, 3.9, 1.9], up:"S"}, {id:"s2", f:0, r:[2.1, -1, 3, 1.9], up:"N"}],
+    items:[{id:"hut", name:"Shed", kind:"shed", f:0, r:[-3.9, 8, -1.5, 10]}], places:{}};
+  await page.evaluate((plan) => { settings.house = {plan}; for (const notify of subscribers) notify(); edit(); }, plan);
+  const ed = page.locator(".house-editor"), peek = () => page.evaluate(() => document.querySelector(".house-editor").editor.peek());
+  await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
+  const board = await ed.locator("svg.board").boundingBox(), shot = async (name) => process.env.SHOTS && page.screenshot({path:`${process.env.SHOTS}/ed-${name}.png`});
+  const at = async (x, z) => { const now = await peek(); return [board.x + now.ox + x * now.s, board.y + now.oy + z * now.s]; };
+  const drag = async (from, to) => { const a = await at(...from), b = await at(...to); await page.mouse.move(...a); await page.mouse.down(); await page.mouse.move((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, {steps:3}); await page.mouse.move(...b, {steps:3}); await page.mouse.up(); };
+  const yard = async (id = "y") => (await peek()).plan.rooms.find((room) => room.id === id);
+  await page.mouse.click(...await at(0, 3));
+  await shot("garden");
+  await drag([4, 12], [2, 12]);   // the far corner comes in, so that side slants, and the gate stays where it was
+  let now = await yard();
+  assert.deepEqual([now.r, now.shape], [[-4, 2, 4, 12], [[0, 0], [1, 0], [.75, 1], [0, 1]]]);
+  await drag([3, 7], [4, 7]);   // the small dot halfway along makes another corner
+  now = await yard();
+  assert.equal(now.shape.length, 5);
+  assert.deepEqual(now.shape[2], [1, .5]);
+  await drag([4, 7], [3, 7]);   // back in line with the ones beside it, it goes away
+  assert.equal((await yard()).shape.length, 4);
+  assert.equal((await peek()).plan.openings[0].at, .75);
+  await shot("shape");
+
+  await ed.locator("[data-e=part]").click();
+  const part = (await peek()).plan.rooms.at(-1);
+  assert.deepEqual([part.of, part.out, part.up, part.r], ["y", 1, -.4, [-4, 7, 3, 12]], "the far half, along the same fence, a little lower");
+  await ed.locator('[data-n="up:-1"]').click();
+  assert.equal((await yard(part.id)).up, -.5);
+  await ed.locator("[data-cover=floor]").selectOption("gravel");
+  await shot("part");
+  await ed.locator("[data-e=steps]").click();
+  const steps = (await peek()).plan.items.at(-1);
+  assert.deepEqual([steps.kind, steps.r[1]], ["steps", 7], "where the two heights meet");
+  await shot("steps");
+
+  await page.mouse.click(...await at(3.45, .5));
+  assert.equal(await ed.locator("[data-s=leg]").inputValue(), "1");
+  await ed.locator("[data-s=leg]").selectOption("2");
+  assert.deepEqual((await peek()).plan.stairs.map((stair) => stair.leg), [2, 1]);
+  await ed.locator("[data-e=undo]").click();
+
+  await ed.locator("[data-mode=rooms]").click();
+  await ed.locator("details.paint summary").click();
+  await ed.locator("select[data-coat=walls]").selectOption("bricks");
+  await ed.locator("input[data-coat=roof]").check();
+  await ed.locator("input[data-brush=roof]").evaluate((input) => { input.value = "#334455"; input.dispatchEvent(new Event("change", {bubbles:true})); });
+  await shot("outside");
+  assert.deepEqual((await peek()).plan.outside, {walls:{is:"bricks", colour:"#a8553c"}, roof:{colour:"#334455"}});
+  await ed.locator("[data-e=save]").click();
+  await page.waitForFunction(() => window.saved && !document.querySelector(".house-editor"));
+  const saved = await page.evaluate(() => window.saved.plan);
+  assert.equal(saved.rooms.find((room) => room.id === part.id).floor.is, "gravel");
+
+  await page.locator("[data-house]").click();
+  await page.waitForFunction(() => card._house?.inspect().rooms.includes("Hall"));   // and the house draws it
+  if (process.env.SHOTS) { await page.waitForTimeout(3000); await shot("house"); }
+  const drawn = await page.evaluate(() => card._house.inspect());
+  assert.deepEqual([drawn.broken, drawn.painted, drawn.heights], [false, [2, 1, 0], [0, -.5]]);
 }));

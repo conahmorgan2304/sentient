@@ -7,6 +7,7 @@
  * Metres. x runs left to right, z from the front of the house (-) to the back (+). Shared by the view and the editor.
  */
 import {settle} from "./sentient-dashboard-house-furniture.js";
+import {forgetGround, groundOf} from "./sentient-dashboard-house-ground.js";
 export const PARTS = ["floors", "rooms", "openings", "stairs", "items"];
 const copy = (value) => JSON.parse(JSON.stringify(value));
 const list = (value) => Array.isArray(value) ? value : [];
@@ -450,6 +451,16 @@ export function squeeze(home) {
   for (const room of outside) room.r = room.r.map((v, i) => at(v, i % 2));
   const middle = [0, 1].map((i) => (low[i] + high[i]) / 2);
   for (const row of [...home.rooms, ...home.stairs, ...home.items]) row.r = row.r.map((v, i) => v - middle[i % 2]);
+  /* what stands in a garden stands on its ground: `lift` is how high that is there */
+  forgetGround(home);
+  for (const item of home.items) {
+    item.lift = item.kind === "steps" ? 0 : groundOf(home, item.f).at((item.r[0] + item.r[2]) / 2, (item.r[1] + item.r[3]) / 2);
+    if (item.lift) item.y = (item.y || 0) + item.lift;
+  }
+  for (const row of [...home.lamps, ...home.lamps.flatMap((lamp) => lamp.also || []), ...home.things, ...home.cameras]) {
+    const room = outside.find((r) => r.id === row.room);
+    row.lift = room ? groundOf(home, room.f).at(room.r[0] + (room.r[2] - room.r[0]) * row.p[0], room.r[1] + (room.r[3] - room.r[1]) * row.p[1]) : 0;
+  }
   return home;
 }
 

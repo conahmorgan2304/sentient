@@ -45,6 +45,32 @@ def test_each_camera_knows_its_yard_doors_and_things() -> None:
     assert [way.name for way in lines.ways] == ["Front door", "Back door", "Gate"], "a door between two rooms leads nowhere outside"
 
 
+def test_a_garden_is_covered_as_it_is_really_shaped() -> None:
+    plan = layout()
+    # the garden narrows to the west, so the corner in the east at its far end is the neighbour's, and its gate stands in the slanting fence
+    plan["rooms"][3]["shape"] = [[0, 0], [1, 0], [.5, 1], [0, 1]]
+    plan["openings"][2].update(side="E", at=.8)
+    lines = Sightlines(clean_plan(plan))
+    gate = lines.views["camera.gate"]
+    assert (gate.yards, gate.ways) == (["Garden"], ["Gate"])
+    far_east = {"room": "back", "p": [.98, .9], "aim": 180, "h": 2, "wide": 40, "far": 1.5}
+    assert Sightlines(clean_plan({**plan, "places": {"camera.over": far_east}})).views["camera.over"].yards == []
+
+
+def test_a_lower_part_of_a_garden_is_still_that_garden() -> None:
+    plan = layout()
+    plan["rooms"].append({"id": "low", "name": "Garden", "f": 0, "r": [0, 14, 6, 26], "kind": "garden", "out": 1, "of": "back", "up": -.5})
+    plan["items"].append({"id": "st", "name": "Steps", "kind": "steps", "f": 0, "r": [3, 14, 4, 14.8]})
+    lines = Sightlines(clean_plan(plan))
+    assert lines.covers("camera.gate") == "Garden, Gate and Shed", "named once, and steps are not something to look out for"
+    assert lines.explains("binary_sensor.gate", "camera.patio"), "down the steps is not another garden"
+    plan["openings"][2]["room"] = "low"  # a gate put in the fence of the lower part
+    lines = Sightlines(clean_plan(plan))
+    assert lines.covers("camera.gate") == "Garden, Gate and Shed"
+    assert lines.explains("binary_sensor.gate", "camera.patio")
+    assert not lines.explains("binary_sensor.front", "camera.patio")
+
+
 def test_a_door_explains_only_somebody_it_could_have_let_in() -> None:
     lines = Sightlines(layout())
     assert lines.explains("binary_sensor.back", "camera.patio")

@@ -250,5 +250,7 @@ export function usual(room) {
 /* The colour each floor and wall covering has until another is chosen. */
 export const COLOURS = {
   floor:{boards:"#8f6a48", herringbone:"#a07a52", tiles:"#8f9a9e", checks:"#a9b3b6", hexagons:"#7f949c", carpet:"#6f7f8c", stripes:"#6d7f8a", marble:"#b9bec0", plain:"#7c868b", photo:"#ffffff"},
+  ground:{grass:"#3f7a4c", paving:"#8d9599", blocks:"#8b6a58", decking:"#7d5c40", gravel:"#9a958a", soil:"#5a4636", photo:"#ffffff"},
+  outside:{plain:"#c9c2b2", bricks:"#a8553c", stone:"#8f8a80", boards:"#8a6b4a", roof:"#4a4f5c", doors:"#2f6fb0"},
   walls:{plain:"#7a8a90", stripes:"#6f8791", bricks:"#93523c", panels:"#7d8a8a", tiles:"#8fa3a8", dots:"#7b8794", photo:"#ffffff"},
 };

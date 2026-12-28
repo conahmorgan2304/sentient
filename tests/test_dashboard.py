@@ -347,6 +347,28 @@ def test_house_layout_keeps_furniture_and_the_room_it_belongs_to():
             clean_plan({**plan, "items": [{**sofa, **wrong}]})
 
 
+def test_house_layout_keeps_a_gardens_shape_heights_steps_and_the_colours_outside():
+    yard = {**HOUSE_PLAN["rooms"][2], "shape": [[0, 0], [1, 0], [0.7, 1], [0, 1]], "floor": {"is": "paving", "colour": "#8b8f94"}}
+    low = {"id": "r2b", "name": "Garden", "f": 0, "r": [0, 6, 6, 9], "kind": "garden", "of": "r2", "out": 1, "up": -0.6}
+    flights = [{"id": "s1", "f": 0, "r": [0, 0, 1, 2], "up": "S", "leg": 2}, {"id": "s2", "f": 0, "r": [1, 0, 2, 2], "up": "N"}]
+    plan = {**HOUSE_PLAN, "rooms": [*HOUSE_PLAN["rooms"][:2], yard, low], "stairs": flights,
+            "items": [*HOUSE_PLAN["items"], {"id": "st", "name": "Steps", "kind": "steps", "f": 0, "r": [4, 6, 5, 6.7]}],
+            "outside": {"walls": {"colour": "#a8553c", "is": "bricks"}, "roof": {"colour": "#4a4f5c"}}}
+    assert clean_plan(plan) == plan
+    # only a garden has a shape and a height, and carpet is not for outdoors
+    kitchen = clean_plan({**plan, "rooms": [{**plan["rooms"][0], "shape": yard["shape"], "up": 1}, *plan["rooms"][1:]]})["rooms"][0]
+    assert kitchen == plan["rooms"][0]
+    assert "outside" not in clean_plan({**plan, "outside": {"chimney": {"colour": "#000000"}}})
+    for wrong in ({"shape": [[0, 0], [1, 1]]}, {"shape": [[0, 0], [1, 0], [2, 1]]}, {"shape": "round"}, {"up": 9}, {"up": "x"}, {"floor": {"is": "carpet"}}):
+        with pytest.raises(ValueError):
+            clean_plan({**plan, "rooms": [*plan["rooms"][:2], {**yard, **wrong}, low]})
+    for outside in ("red", {"walls": {"colour": "red"}}, {"walls": {"colour": "#a8553c", "is": "ice"}}, {"roof": "#4a4f5c"}):
+        with pytest.raises(ValueError):
+            clean_plan({**plan, "outside": outside})
+    with pytest.raises(ValueError):
+        clean_plan({**plan, "stairs": [{**flights[0], "leg": 3}]})
+
+
 def test_house_layout_keeps_cameras_gates_and_shed_doors():
     view = {"aim": 200, "h": 2.4, "wide": 90, "far": 6.5}
     yard = next(room["id"] for room in HOUSE_PLAN["rooms"] if room.get("out"))

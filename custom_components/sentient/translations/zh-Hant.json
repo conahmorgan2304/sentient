@@ -996,7 +996,7 @@
           "sentient_dashboard_house_checks": "在您出門或睡覺前列出仍開著的東西，並在房屋上點亮它們。",
           "sentient_dashboard_house_troubles": "顯示電量低的電池、沒有回應的裝置和待辦維護。",
           "sentient_dashboard_house_points": "房屋會轉向 Sentient 正在談到的房間或裝置；有人在門口時轉向門或院門，並顯示攝影機。",
-          "sentient_dashboard_house_weather": "在房屋周圍顯示雨、雪、風和夜晚，以及從開著的窗戶飄進的雨和流失的熱量。",
+          "sentient_dashboard_house_weather": "在房屋周圍顯示太陽、月亮、雲、雨、雪、風和夜晚，以及從開著的窗戶飄進的雨和流失的熱量。",
           "sentient_dashboard_house_seasons": "隨時節變化的小裝飾，例如十二月的聖誕燈。",
           "sentient_dashboard_house_music": "顯示哪些喇叭正在播放。把音樂拖到另一個房間即可轉移。",
           "sentient_dashboard_house_moods": "每個房間的氛圍和場景。長按一盞燈可調整亮度和顏色。",

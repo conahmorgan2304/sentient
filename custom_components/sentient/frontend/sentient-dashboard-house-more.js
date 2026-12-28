@@ -2,6 +2,7 @@
  * the way out, where heat gets away, the weather and the time of year outside, and how a room could look. Only sums and
  * look-ups, no drawing and no calls, so each can be checked on its own.
  */
+import {flightsOf} from "./sentient-dashboard-house-ground.js";
 import {areaIdOf, hostOf, isGate, partOf, wallsOf} from "./sentient-dashboard-house-plan.js";
 
 const list = (value) => Array.isArray(value) ? value : [];
@@ -101,10 +102,15 @@ export function waysOut(home) {
     const one = partOf(home, a) === partOf(home, b);
     points.push({f:a.f, p:[(x0 + x1) / 2, (z0 + z1) / 2], rooms:[a.id, b.id], more:one ? 0 : 12, unsure:!one});
   }
-  for (const stair of home.stairs) {
-    const [a, b, c, d] = stair.r, x = (a + c) / 2, z = (b + d) / 2;
-    const [low, high] = {N:[[x, d], [x, b]], S:[[x, b], [x, d]], E:[[a, z], [c, z]], W:[[c, z], [a, z]]}[stair.up];
-    const under = within(stair.f, low) || within(stair.f, [x, z]), over = within(stair.f + 1, high) || within(stair.f + 1, [x, z]);
+  const flights = flightsOf(home.stairs), ends = ({r:[a, b, c, d], up}) => {
+    const x = (a + c) / 2, z = (b + d) / 2;
+    return {N:[[x, d], [x, b]], S:[[x, b], [x, d]], E:[[a, z], [c, z]], W:[[c, z], [a, z]]}[up];
+  };
+  for (const flight of flights) {   // two flights with a half landing between them are one way up: the foot of the first to the head of the second
+    if (flight.leg === 2) continue;
+    const stair = flight.whole, last = flight.leg ? flights.find((one) => one.first === stair).whole : stair, [low] = ends(stair), [, high] = ends(last);
+    const middle = ({r:[a, b, c, d]}) => [(a + c) / 2, (b + d) / 2];
+    const under = within(stair.f, low) || within(stair.f, middle(stair)), over = within(stair.f + 1, high) || within(stair.f + 1, middle(last));
     if (!under || !over) continue;
     points.push({f:stair.f, p:low, rooms:[under.id], stair:points.length + 1, more:0}, {f:stair.f + 1, p:high, rooms:[over.id], stair:points.length, more:0});
   }
@@ -151,9 +157,28 @@ const METRES = {"km/h":1 / 3.6, "mph":.447, "m/s":1, "kn":.514, "ft/s":.305};
 /* The weather as something to draw: each from 0 to 1. up: how high the sun is, in degrees. */
 export function skyOf(state, more = {}, up = 90) {
   const wind = Number.isFinite(more.wind_speed) ? more.wind_speed * (METRES[more.wind_speed_unit] ?? 1 / 3.6) : ["windy", "windy-variant", "exceptional"].includes(state) ? 11 : 0;
-  return {rain:RAIN[state] || 0, snow:SNOW[state] || 0, fog:state === "fog" ? 1 : 0, storm:/^lightning/.test(state || "") ? 1 : 0, cloud:Number.isFinite(more.cloud_coverage) ? more.cloud_coverage / 100 : state === "cloudy" ? .9 : state === "partlycloudy" ? .5 : 0,
+  const wet = RAIN[state] || SNOW[state] || state === "fog" || /^lightning/.test(state || "");
+  return {rain:RAIN[state] || 0, snow:SNOW[state] || 0, fog:state === "fog" ? 1 : 0, storm:/^lightning/.test(state || "") ? 1 : 0, 
+    cloud:Math.max(wet ? .85 : 0, Number.isFinite(more.cloud_coverage) ? more.cloud_coverage / 100 : state === "cloudy" ? .9 : ["partlycloudy", "windy-variant"].includes(state) ? .5 : 0),
     wind:Math.max(0, Math.min(1, (wind - 5) / 11)), night:Math.max(0, Math.min(1, (-up - 1) / 7))};
 }
+/* The sun or the moon in the sky behind the house. body: how far up and round it is; front: the way the house faces; turned: how far
+   the house has been turned; box: the part of the screen the house has; roof: how high the roof is on the screen at a place across it.
+   It keeps to its own side of the house, and is never lost behind it. */
+export function inSky({up, round}, front, turned, [x0, y0, x1, y1], roof, r) {
+  const across = Math.sin((round - front) * Math.PI / 180) * Math.cos(turned) - Math.cos((round - front) * Math.PI / 180) * Math.sin(turned);
+  const x = (x0 + x1) / 2 + across * Math.max(0, (x1 - x0) / 2 - r * 1.6), ground = y0 + (y1 - y0) * .5;
+  const y = ground - Math.sqrt(Math.max(0, Math.sin(up * Math.PI / 180))) * (ground - y0 - r);
+  return [x, Math.max(y0 - r * .35, Math.min(y, roof(x) - r * .8))];
+}
+/* The lit part of the moon as an outline round 0,0. In the north it grows from the right. */
+export function moonShape(phase, r, south) {
+  const k = Math.cos(phase * 2 * Math.PI), first = phase < .5;   // k: how far the edge of the dark is across it
+  return `M0 ${-r}A${r} ${r} 0 0 ${first !== south ? 1 : 0} 0 ${r}A${(Math.abs(k) * r).toFixed(2)} ${r} 0 0 ${(k > 0) === (first !== south) ? 0 : 1} 0 ${-r}Z`;
+}
+/* Clouds: where each is across the sky and down it, and how big. The first goes over the sun or the moon. */
+const CLOUDS = [[.5, .3, 1], [.1, .2, 1.15], [.93, .34, .95], [.3, .06, .8], [.74, .1, .75]];
+export const cloudsOf = (cover) => cover < .1 ? [] : CLOUDS.slice(0, Math.max(1, Math.round(cover * CLOUDS.length)));
 /* What time of year it is outside. date: the house's own local time. */
 export function seasonOf(date, latitude = 50, country = "") {
   const m = date.getMonth() + 1, d = date.getDate(), h = date.getHours(), day = m * 100 + d;

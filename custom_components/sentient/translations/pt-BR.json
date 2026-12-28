@@ -996,7 +996,7 @@
           "sentient_dashboard_house_checks": "Lista o que ainda está ligado ou aberto antes de sair ou dormir e destaca na casa.",
           "sentient_dashboard_house_troubles": "Mostra baterias fracas, dispositivos que não respondem e tarefas a fazer.",
           "sentient_dashboard_house_points": "A casa vira para o cômodo ou dispositivo de que o Sentient está falando, e para a porta ou o portão quando há alguém lá, com a câmera.",
-          "sentient_dashboard_house_weather": "Mostra chuva, neve, vento e noite em volta da casa, a chuva que entra por uma janela aberta e o calor que escapa por ela.",
+          "sentient_dashboard_house_weather": "Mostra sol, lua, nuvens, chuva, neve, vento e noite em volta da casa, a chuva que entra por uma janela aberta e o calor que escapa por ela.",
           "sentient_dashboard_house_seasons": "Pequenas decorações para a época do ano, como luzes de Natal em dezembro.",
           "sentient_dashboard_house_music": "Mostra quais caixas de som estão tocando. Arraste a música para outro cômodo para movê-la.",
           "sentient_dashboard_house_moods": "Climas e cenas para cada cômodo. Segure uma luminária para mudar o brilho e a cor.",

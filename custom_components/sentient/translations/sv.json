@@ -996,7 +996,7 @@
           "sentient_dashboard_house_checks": "Visar vad som fortfarande är på eller öppet innan du går ut eller lägger dig, och lyser upp det i huset.",
           "sentient_dashboard_house_troubles": "Visar låga batterier, enheter som inte svarar och sysslor att göra.",
           "sentient_dashboard_house_points": "Huset vrider sig mot rummet eller enheten som Sentient pratar om, och mot dörren eller grinden när någon är där, med kameran.",
-          "sentient_dashboard_house_weather": "Visar regn, snö, vind och natt runt huset, regn som kommer in genom ett öppet fönster och värme som läcker ut där.",
+          "sentient_dashboard_house_weather": "Visar sol, måne, moln, regn, snö, vind och natt runt huset, regn som kommer in genom ett öppet fönster och värme som läcker ut där.",
           "sentient_dashboard_house_seasons": "Lite pynt efter årstiden, till exempel julbelysning i december.",
           "sentient_dashboard_house_music": "Visar vilka högtalare som spelar. Dra musiken till ett annat rum för att flytta den.",
           "sentient_dashboard_house_moods": "Stämningar och scener för varje rum. Håll på en lampa för att ändra ljusstyrka och färg.",

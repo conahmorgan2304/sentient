@@ -242,15 +242,25 @@ export function reel(visit) {
 
 /* ---------- The sun ---------- */
 const RAD = Math.PI / 180;
-/* Where it is at a moment, in degrees: up from the horizon, and round from north. Good to a hundredth or so. */
-export function sunAt(when, latitude, longitude) {
-  const n = when / 86400000 + 2440587.5 - 2451545, g = (357.528 + .9856003 * n) * RAD;
-  const l = (280.46 + .9856474 * n + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * RAD, tilt = (23.439 - 4e-7 * n) * RAD;
-  const right = Math.atan2(Math.cos(tilt) * Math.sin(l), Math.cos(l)), down = Math.asin(Math.sin(tilt) * Math.sin(l));
+const days = (when) => when / 86400000 + 2440587.5 - 2451545;   // since the start of 2000
+const along = (n) => { const g = (357.528 + .9856003 * n) * RAD; return 280.46 + .9856474 * n + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g); };   // the sun, round its yearly path
+/* Something in the sky, seen from a place on the ground: `l` round the sun's yearly path, `b` above it. */
+function seen(n, l, b, latitude, longitude) {
+  const tilt = (23.439 - 4e-7 * n) * RAD;
+  const right = Math.atan2(Math.cos(tilt) * Math.sin(l) - Math.tan(b) * Math.sin(tilt), Math.cos(l)), down = Math.asin(Math.sin(b) * Math.cos(tilt) + Math.cos(b) * Math.sin(tilt) * Math.sin(l));
   const hour = ((18.697374558 + 24.06570982441908 * n) * 15 + longitude) * RAD - right, lat = latitude * RAD;
   const up = Math.asin(Math.sin(lat) * Math.sin(down) + Math.cos(lat) * Math.cos(down) * Math.cos(hour));
   const round = Math.atan2(-Math.sin(hour), Math.tan(down) * Math.cos(lat) - Math.sin(lat) * Math.cos(hour));
   return {up:up / RAD, round:(round / RAD + 360) % 360};
+}
+/* Where it is at a moment, in degrees: up from the horizon, and round from north. Good to a hundredth or so. */
+export const sunAt = (when, latitude, longitude) => seen(days(when), along(days(when)) * RAD, 0, latitude, longitude);
+/* The moon the same way, to within a degree or so. phase: 0 new, a quarter, half for full, three quarters; lit: how much of it shines. */
+export function moonAt(when, latitude, longitude) {
+  const n = days(when), wave = (deg) => Math.sin(deg * RAD), M = 134.963 + 13.064993 * n, D = 297.85 + 12.190749 * n, F = 93.272 + 13.22935 * n;
+  const l = 218.316 + 13.176396 * n + 6.289 * wave(M) + 1.274 * wave(2 * D - M) + .658 * wave(2 * D) - .186 * wave(357.528 + .9856003 * n) - .114 * wave(2 * F), b = 5.128 * wave(F) + .281 * wave(M + F) + .173 * wave(2 * D - F);
+  const phase = (((l - along(n)) / 360) % 1 + 1) % 1;
+  return {...seen(n, l * RAD, b * RAD, latitude, longitude), phase, lit:(1 - Math.cos(phase * 2 * Math.PI)) / 2};
 }
 /* The way to the sun from the model, for a house whose front faces `north` degrees round from north. */
 export function sunWay({up, round}, north) {

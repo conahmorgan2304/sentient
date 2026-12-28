@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.8.0
+
+The 3D house. Everything here is set in Settings → Edit house layout, and a layout that doesn't use it looks as it did.
+
+- **A garden in its real shape.** Tap a garden and drag its corners. Pull a small dot between two corners to add another; a corner put in line with the ones beside it goes away. Fences, gates, sheds, cameras and what a camera covers follow the shape.
+- **Higher and lower ground.** "Add a part, higher or lower" makes a patio, a lower lawn or a raised bed, up to three metres above or below the floor of the house. A low wall holds up the higher side, and whatever stands there stands at that height.
+- **Steps.** Put them where two heights meet. They go up to the higher side by themselves.
+- **What the ground is made of.** Grass, paving slabs, block paving, decking, gravel, soil or your own photo, in any colour.
+- **Colours on the outside.** Painted, brick, stone or boarded walls, a roof colour and a colour for the outside doors, seen while the house is shut. The glowing outlines stay.
+- **Stairs that turn.** Two flights side by side are now one staircase with a half landing: downstairs shows the flight up to the landing, upstairs the flight that comes up from it. They used to look as if they crossed. If the wrong one goes first, tap it and change "This flight goes".
+- **The sun, the moon and the clouds.** They stand round the shut house where they really are, the moon in its real shape, with as much cloud as the weather says. They go with the weather switch in Settings.
+
+Fixed in the 3D house:
+
+- The nearest way out treats a turning staircase as one, so its line no longer starts in the middle of the stairs.
+
 ## 2.7.2
 
 Fixed in "answers on the nearest screen", found on a real wall tablet:

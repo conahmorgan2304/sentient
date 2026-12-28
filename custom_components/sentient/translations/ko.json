@@ -996,7 +996,7 @@
           "sentient_dashboard_house_checks": "외출하거나 잠들기 전에 아직 켜져 있거나 열려 있는 것을 나열하고 집에서 밝혀 줍니다.",
           "sentient_dashboard_house_troubles": "부족한 배터리, 응답하지 않는 기기, 할 때가 된 일을 보여줍니다.",
           "sentient_dashboard_house_points": "Sentient가 말하는 방이나 기기로 집이 돌아가고, 누가 오면 문이나 대문으로 돌아 카메라를 보여줍니다.",
-          "sentient_dashboard_house_weather": "집 주변의 비, 눈, 바람, 밤과 열린 창으로 들어오는 비, 빠져나가는 열을 보여줍니다.",
+          "sentient_dashboard_house_weather": "집 주변의 해, 달, 구름, 비, 눈, 바람, 밤과 열린 창으로 들어오는 비, 빠져나가는 열을 보여줍니다.",
           "sentient_dashboard_house_seasons": "12월의 크리스마스 조명처럼 시기에 맞는 작은 장식입니다.",
           "sentient_dashboard_house_music": "어느 스피커가 재생 중인지 보여줍니다. 음악을 다른 방으로 끌면 옮겨집니다.",
           "sentient_dashboard_house_moods": "방마다 분위기와 장면을 제공합니다. 조명을 길게 누르면 밝기와 색을 바꿀 수 있습니다.",
