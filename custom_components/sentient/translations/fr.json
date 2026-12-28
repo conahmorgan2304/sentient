@@ -996,7 +996,7 @@
           "sentient_dashboard_house_checks": "Liste ce qui est encore allumé ou ouvert avant de partir ou de se coucher, et le met en lumière sur la maison.",
           "sentient_dashboard_house_troubles": "Montre les piles faibles, les appareils qui ne répondent pas et les tâches à faire.",
           "sentient_dashboard_house_points": "La maison se tourne vers la pièce ou l’appareil dont parle Sentient, et vers la porte ou le portail quand quelqu’un est là, avec sa caméra.",
-          "sentient_dashboard_house_weather": "Montre la pluie, la neige, le vent et la nuit autour de la maison, la pluie qui entre par une fenêtre ouverte et la chaleur qui s’en échappe.",
+          "sentient_dashboard_house_weather": "Montre le soleil, la lune, les nuages, la pluie, la neige, le vent et la nuit autour de la maison, la pluie qui entre par une fenêtre ouverte et la chaleur qui s’en échappe.",
           "sentient_dashboard_house_seasons": "De petites décorations selon la saison, comme des lumières de Noël en décembre.",
           "sentient_dashboard_house_music": "Montre quelles enceintes jouent. Faites glisser la musique vers une autre pièce pour la déplacer.",
           "sentient_dashboard_house_moods": "Ambiances et scènes pour chaque pièce. Maintenez une lampe pour changer sa luminosité et sa couleur.",

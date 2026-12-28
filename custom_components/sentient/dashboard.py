@@ -127,13 +127,15 @@ def validate_tiles(tiles: list[dict[str, Any]]) -> None:
 
 # ----- the house view's layout ---------------------------------------------------------
 ROOM_KINDS = ("kitchen", "dining", "living", "bedroom", "kids", "bath", "study", "none", "well", "plain", "garden")
-ITEM_KINDS = ("shed", "round", "pond", "box")
+ITEM_KINDS = ("shed", "round", "pond", "box", "steps")
 FURNITURE = (  # as drawn by sentient-dashboard-house-furniture.js
     "sofa", "corner", "armchair", "low", "tv", "bookcase", "cabinet", "table", "chair", "worktop", "sink", "cooker", "fridge",
     "washer", "bed", "bunk", "bedside", "wardrobe", "drawers", "desk", "bath", "shower", "basin", "toilet", "radiator", "rug", "plant",
     "kettle", "coffee", "microwave", "toaster", "purifier", "diffuser", "fan", "heater", "floorlamp", "tablelamp", "speaker", "vacuum", "tree")
 FLOORS = ("boards", "herringbone", "tiles", "checks", "hexagons", "carpet", "stripes", "marble", "plain", "photo")  # what a room's floor can be
 WALLS = ("plain", "stripes", "bricks", "panels", "tiles", "dots", "photo")
+GROUND = ("grass", "paving", "blocks", "decking", "gravel", "soil", "photo")  # what a garden's ground can be
+OUTSIDE = ("plain", "bricks", "stone", "boards")  # what the outside walls can be made of
 _PLAN_ID = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
 _PLACE = re.compile(r"^(?:light|switch|fan|camera)\.[a-z0-9_]+$")
 # what a piece of furniture works with (a television, the washing machine's sensor), what turns it on when it can't do so
@@ -209,7 +211,15 @@ def clean_plan(plan: dict[str, Any]) -> dict[str, Any]:
                 room[flag] = 1
         if row.get("of"):
             room["of"] = row["of"]
-        for part, kinds in (("floor", FLOORS), ("walls", WALLS)):  # what it is covered with: a pattern, a colour, or a photo
+        if room.get("out"):  # a garden's own shape, its corners as fractions of its box, and how high its ground is
+            if row.get("shape"):
+                shape = row["shape"]
+                if not isinstance(shape, list) or not 3 <= len(shape) <= 16 or not all(isinstance(p, list) and len(p) == 2 for p in shape):
+                    raise wrong
+                room["shape"] = [[number(v, 0, 1) for v in p] for p in shape]
+            if row.get("up") is not None:
+                room["up"] = number(row["up"], -3, 3)
+        for part, kinds in (("floor", GROUND if room.get("out") else FLOORS), ("walls", WALLS)):  # what it is covered with: a pattern, a colour, or a photo
             look = row.get(part)
             if not look:
                 continue
@@ -254,7 +264,9 @@ def clean_plan(plan: dict[str, Any]) -> dict[str, Any]:
             opening["sensor"] = row["sensor"]
         openings.append(opening)
     stairs = [{"id": row["id"], "f": floor(row.get("f")), "r": box(row.get("r")),
-               "up": one_of(row.get("up"), ("N", "E", "S", "W"))} for row in rows("stairs")]
+               "up": one_of(row.get("up"), ("N", "E", "S", "W")),
+               # of two flights with a half landing between them: which one this is
+               **({"leg": one_of(row["leg"], (1, 2))} if row.get("leg") else {})} for row in rows("stairs")]
     items = []
     for row in rows("items"):
         item = {"id": row["id"], "kind": one_of(row.get("kind"), ITEM_KINDS + FURNITURE), "f": floor(row.get("f")), "r": box(row.get("r"))}
@@ -317,6 +329,19 @@ def clean_plan(plan: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(chosen, list) or len(chosen) > 400 or not all(isinstance(i, str) and _HIDE.match(i) for i in chosen):
             raise wrong
         kept[key] = list(dict.fromkeys(chosen))
+    if outside := plan.get("outside"):  # what the outside of the house is painted with
+        if not isinstance(outside, dict):
+            raise wrong
+        painted: dict[str, dict[str, str]] = {}
+        for part in ("walls", "roof", "doors"):
+            look = outside.get(part)
+            if not look:
+                continue
+            if not isinstance(look, dict) or not isinstance(look.get("colour"), str) or not _COLOUR.match(look["colour"]):
+                raise wrong
+            painted[part] = {"colour": look["colour"], **({"is": one_of(look.get("is", "plain"), OUTSIDE)} if part == "walls" else {})}
+        if painted:
+            kept["outside"] = painted
     if plan.get("north") is not None:  # which way the front of the house looks, in degrees clockwise from north
         kept["north"] = number(plan["north"], 0, 360) % 360
     return kept

@@ -191,5 +191,20 @@ async def test_a_night_alert_and_its_heads_up_are_one_moment(home) -> None:
     assert found[0].saw[1] == "Somebody in a dark coat by the gate." and found[0].did[0]["kind"] == "said"
 
 
+async def test_an_alert_that_went_to_the_phones_doesnt_stop_the_story(home) -> None:
+    """No camera and no sensor on the entry, so all it did was tell the phones: there are no spoken words to compare."""
+    home.freezer.move_to(at(18, "12:40"))
+    home.rt.timeline.add("critical", "Water was found under the sink.", "critical alert", phoned="Critical alert")
+    home.freezer.tick(timedelta(seconds=4))
+    home.rt.timeline.add("said", "Heads up: water was found under the sink.", "Kitchen", source="critical", priority="urgent")
+    home.freezer.move_to(at(18, "13:00"))
+    leak = [m for m in home.rt.story.moments(at(18, "12:35"), at(18, "12:50"), lambda _entity: True)]
+    assert len(leak) == 1 and leak[0].score == 100, "the alert and its heads up are one moment"
+    assert sorted(row["kind"] for row in leak[0].did) == ["phoned", "said"]
+    told = await home.ask("story", period="today")
+    assert told["success"] and any("water was found" in m["say"].casefold() for m in told["result"]["moments"])
+    assert (await home.ask("why", entity=GATE))["success"]
+
+
 async def test_without_a_voice_the_words_are_enough(home) -> None:
     assert (await home.ask("voice", text="Hello"))["result"] == {"url": None}

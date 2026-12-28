@@ -996,7 +996,7 @@
           "sentient_dashboard_house_checks": "Çıkmadan veya yatmadan önce hâlâ açık olanları listeler ve evde aydınlatır.",
           "sentient_dashboard_house_troubles": "Zayıf pilleri, yanıt vermeyen cihazları ve yapılacak işleri gösterir.",
           "sentient_dashboard_house_points": "Ev, Sentient’ın sözünü ettiği odaya veya cihaza, biri geldiğinde de kapıya döner ve kamerasını gösterir.",
-          "sentient_dashboard_house_weather": "Evin çevresindeki yağmuru, karı, rüzgârı ve geceyi, açık pencereden giren yağmuru ve kaçan ısıyı gösterir.",
+          "sentient_dashboard_house_weather": "Evin çevresindeki güneşi, ayı, bulutları, yağmuru, karı, rüzgârı ve geceyi, açık pencereden giren yağmuru ve kaçan ısıyı gösterir.",
           "sentient_dashboard_house_seasons": "Aralıkta yılbaşı ışıkları gibi, mevsime uygun küçük süsler.",
           "sentient_dashboard_house_music": "Hangi hoparlörlerin çaldığını gösterir. Müziği taşımak için başka bir odaya sürükleyin.",
           "sentient_dashboard_house_moods": "Her oda için ortamlar ve sahneler. Parlaklığını ve rengini değiştirmek için lambayı basılı tutun.",

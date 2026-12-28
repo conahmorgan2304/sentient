@@ -644,7 +644,7 @@
           "sentient_dashboard_house_checks": "Lists what is still on or open before you leave or go to bed, and lights it up on the house.",
           "sentient_dashboard_house_troubles": "Shows low batteries, devices that don’t answer and jobs that are due.",
           "sentient_dashboard_house_points": "The house turns to the room or device Sentient is talking about, and to the door or gate when somebody is there, with its camera.",
-          "sentient_dashboard_house_weather": "Shows rain, snow, wind and night around the house, rain coming in at an open window, and heat getting out of one.",
+          "sentient_dashboard_house_weather": "Shows the sun, moon, clouds, rain, snow, wind and night around the house, rain coming in at an open window, and heat getting out of one.",
           "sentient_dashboard_house_seasons": "Small decorations for the time of year, such as Christmas lights in December.",
           "sentient_dashboard_house_music": "Shows which speakers are playing. Drag the music to another room to move it.",
           "sentient_dashboard_house_moods": "Moods and scenes for each room. Hold a lamp to change its brightness and colour.",

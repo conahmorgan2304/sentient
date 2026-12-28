@@ -7,6 +7,7 @@
 import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lookDown, pairContacts, picture, pictureOf, seenAt, sightOf, wallsOf } from "./sentient-dashboard-house-plan.js";
 import { COLOURS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual } from "./sentient-dashboard-house-furniture.js";
 import { candidates, canWork, choices, linksOf, metersOf, starters, sunAt } from "./sentient-dashboard-house-live.js";
+import { cornersOf, flightsOf, forgetGround, groundOf, holds, sideAt, split } from "./sentient-dashboard-house-ground.js";
 import { EDITOR_CSS, useFont } from "./sentient-dashboard-house-style.js";
 const KINDS = [
   ["kitchen", "Kitchen"],
@@ -27,6 +28,7 @@ const ADD = [
   ["round", "Trampoline", 2.4, 2.4],
   ["pond", "Pond", 0.9, 0.9],
   ["box", "Box", 1, 0.6],
+  ["steps", "Steps", 1, 0.75],
 ];
 const WAYS = ["North", "North-east", "East", "South-east", "South", "South-west", "West", "North-west"];
 /* what a floor and a wall can be covered with */
@@ -42,6 +44,21 @@ const LOOKS = {
     ["marble", "Marble"],
     ["plain", "Plain"],
     ["photo", "Your own photo"],
+  ],
+  ground: [
+    ["grass", "Grass"],
+    ["paving", "Paving slabs"],
+    ["blocks", "Block paving"],
+    ["decking", "Decking"],
+    ["gravel", "Gravel"],
+    ["soil", "Soil"],
+    ["photo", "Your own photo"],
+  ],
+  outside: [
+    ["plain", "Painted"],
+    ["bricks", "Bricks"],
+    ["stone", "Stone"],
+    ["boards", "Boards"],
   ],
   walls: [
     ["plain", "Plain"],
@@ -73,9 +90,9 @@ const copy = (v) => JSON.parse(JSON.stringify(v)),
 /* what is kept: the plan's own fields, and where a lamp or a thing was put by hand */
 const KEEP = {
   floors: ["id", "name"],
-  rooms: ["id", "name", "f", "r", "kind", "area", "of", "turn", "hub", "out", "own", "floor", "walls"],
+  rooms: ["id", "name", "f", "r", "kind", "area", "of", "turn", "hub", "out", "own", "floor", "walls", "shape", "up"],
   openings: ["id", "name", "room", "side", "at", "w", "door", "gate", "inner", "sensor", "unwired"],
-  stairs: ["id", "f", "r", "up"],
+  stairs: ["id", "f", "r", "up", "leg"],
   items: ["id", "name", "kind", "f", "r", "turn", "device", "undevice", "start"],
 };
 const layer = (o) => (o.kind === "rug" ? 0 : SMALL.includes(o.kind) ? 2 : 1); // a rug lies under the rest, a kettle stands on them
@@ -89,6 +106,7 @@ const planOf = (P) => ({
   ),
   ...(P.hidden.length && { hidden: P.hidden }),
   ...(Number.isFinite(P.north) && { north: P.north }),
+  ...(P.outside && Object.keys(P.outside).length && { outside: P.outside }),
   ...(P.steady?.length && { steady: P.steady }),
   ...(P.guests && { guests: P.guests }),
   places: {
@@ -105,8 +123,8 @@ const planOf = (P) => ({
    save(plan or null) keeps it; done(changed) is called once the editor has closed. */
 export function editor({ el, root, hass, stock, saved, wants = () => true, save, done }) {
   const load = (plan) => {
-      const { floors, rooms, openings, stairs, items, lamps, things, cameras, hidden, north, places, steady, guests } = houseOf(hass, stock, plan);
-      return { floors, rooms, openings, stairs, items, lamps, things, cameras, hidden, north, steady, guests, stash: Object.fromEntries(Object.entries(places).filter(([id]) => hidden.includes(id))) };
+      const { floors, rooms, openings, stairs, items, lamps, things, cameras, hidden, north, places, steady, guests, outside } = houseOf(hass, stock, plan);
+      return { floors, rooms, openings, stairs, items, lamps, things, cameras, hidden, north, steady, guests, outside, stash: Object.fromEntries(Object.entries(places).filter(([id]) => hidden.includes(id))) };
     },
     first = JSON.stringify(planOf(load(null)));
   const sensed = (id) => !!P.openings.find((o) => o.id === id)?.sensor,
@@ -170,9 +188,95 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       x = i % 2,
       a = r.r[x ? 0 : 1],
       b = r.r[x ? 2 : 3],
-      m = a + (b - a) * at;
-    return { x: !!x, k: r.r[i], m, p: x ? [m, r.r[i]] : [r.r[i], m] };
+      m = a + (b - a) * at,
+      k = sideAt(r, side, m); // a garden's fence can slant
+    return { x: !!x, k, m, p: x ? [m, k] : [k, m] };
   };
+  /* ---------- Gardens: their corners, and how high the ground is ---------- */
+  const yardUp = (r) => r.up ?? base(r).up ?? 0,
+    ground = () => {
+      forgetGround(P);
+      return groundOf(P, f);
+    },
+    signed = (v) => `${v < 0 ? "−" : "+"}${m2(Math.abs(v))} m`;
+  /* everything that stands on a garden stays where it is while its corners move */
+  const standingOn = (r) => ({
+    dots: [...P.lamps.flatMap(dotsOf), ...P.things, ...P.cameras].filter((d) => d.room === r.id).map((d) => [d, spot(d)]),
+    gates: P.openings.filter((o) => o.room === r.id).map((o) => [o, wallOf(r, o.side, o.at).m]),
+  });
+  function reform(r, points, { dots, gates }) {
+    const [a, b, c, d] = [0, 1, 0, 1].map((i, k) => Number(Math[k < 2 ? "min" : "max"](...points.map((p) => p[i])).toFixed(3)));
+    if (c - a < MIN || d - b < MIN) return;
+    r.r = [a, b, c, d];
+    r.shape = points.map(([x, z]) => [(x - a) / (c - a), (z - b) / (d - b)].map((v) => +clamp(v, 0, 1).toFixed(4)));
+    if (r.shape.length === 4 && r.shape.every((p) => p.every((v) => v < 0.001 || v > 0.999)) && new Set(r.shape.map((p) => p.map(Math.round).join())).size === 4) delete r.shape;
+    for (const [q, [x, z]] of dots) q.p = [(x - a) / (c - a), (z - b) / (d - b)].map((v) => +clamp(v, 0, 1).toFixed(3));
+    for (const [o, m] of gates) {
+      const [lo, hi] = "NS".includes(o.side) ? [a, c] : [b, d];
+      o.at = +clamp((m - lo) / (hi - lo), 0, 1).toFixed(4);
+    }
+  }
+  /* a corner in line with its neighbours isn't one */
+  const tidied = (points) => {
+    const rest = points.filter((p, i) => {
+      const [a, b] = [points.at(i - 1), points[(i + 1) % points.length]],
+        long = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      return long < 0.01 || Math.abs((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) / long > 0.05;
+    });
+    return rest.length > 2 ? rest : points;
+  };
+  /* a corner goes to another garden's corner when it is close to one, in line with a wall or another corner, or onto a slanting edge */
+  function snapCorner(p, r, others) {
+    const reach = Math.min(12 / s, 0.15),
+      far = (q) => Math.hypot(q[0] - p[0], q[1] - p[1]),
+      yards = here().filter((q) => q.out && q !== r),
+      corner = yards.flatMap(cornersOf).sort((a, b) => far(a) - far(b))[0];
+    if (corner && far(corner) < reach) return [...corner];
+    const at = [0, 1].map((ax) => {
+      const line = [...lines(ax, [r]), ...yards.flatMap(cornersOf).map((q) => q[ax]), ...others.map((q) => q[ax])].sort((a, b) => Math.abs(a - p[ax]) - Math.abs(b - p[ax]))[0];
+      if (line === undefined || Math.abs(line - p[ax]) >= Math.min(9 / s, 0.07)) return null;
+      guide.push([ax, line]);
+      return line;
+    });
+    if (at.every((v) => v === null))
+      for (const q of yards) {
+        const points = cornersOf(q);
+        for (let i = 0; i < points.length; i++) {
+          const [a, b] = [points[i], points[(i + 1) % points.length]],
+            [dx, dz] = [b[0] - a[0], b[1] - a[1]],
+            t = clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz), 0, 1),
+            on = [a[0] + dx * t, a[1] + dz * t];
+          if (far(on) < reach) return on;
+        }
+      }
+    return at.map((v, i) => +(v ?? snap5(p[i])).toFixed(3));
+  }
+  /* the far half of a garden, along the same fence, as a part of it whose ground can be higher or lower */
+  function addPart(r) {
+    const [a, b, c, d] = r.r,
+      z = (b + d) / 2,
+      far = inFront(P, r) ? -1 : 1,
+      half = split(cornersOf(r), [a, z], [c, z]).filter((points) => (points.reduce((sum, p) => sum + p[1], 0) / points.length - z) * far > 0)[0],
+      id = "n" + uid();
+    if (!half) return;
+    P.rooms.push({ id, name: r.name, f, r: [...r.r], kind: "garden", of: base(r).id, out: 1, up: +(yardUp(r) - 0.4).toFixed(2) });
+    reform(byId(id), half, { dots: [], gates: [] });
+    sel = { t: "room", id };
+  }
+  /* new steps go where higher and lower ground meet: against the middle of the longest such edge without any */
+  function stepSpot(w, d) {
+    const G = ground(),
+      edge = G.ledges()
+        .filter(({ left, right }) => left && right && !left.house && !right.house && !left.step && !right.step && Math.abs(left.up - right.up) > 0.05)
+        .map((q) => ({ ...q, long: Math.hypot(q.to[0] - q.from[0], q.to[1] - q.from[1]) }))
+        .sort((p, q) => q.long - p.long)[0];
+    if (!edge) return null;
+    const down = edge.left.up > edge.right.up ? 1 : -1,
+      [x, z] = [0, 1].map((i) => (edge.from[i] + edge.to[i]) / 2),
+      flat = Math.abs(edge.out[1]) > Math.abs(edge.out[0]),
+      way = down * Math.sign(edge.out[flat ? 1 : 0]);
+    return flat ? boxAt(x - w / 2, way > 0 ? z : z - d, w, d) : boxAt(way > 0 ? x : x - d, z - w / 2, d, w);
+  }
   const across = (r, side, at) => {
     const { p } = wallOf(r, side, at),
       d = { W: [-0.1, 0], E: [0.1, 0], N: [0, -0.1], S: [0, 0.1] }[side],
@@ -192,7 +296,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
           len = b - a,
           half = Math.min(w, len - 0.1) / 2,
           m = clamp(pt[x ? 0 : 1], a + half, b - half),
-          d = Math.hypot(pt[x ? 0 : 1] - m, pt[x ? 1 : 0] - r.r[i]);
+          d = Math.hypot(pt[x ? 0 : 1] - m, pt[x ? 1 : 0] - (r.shape ? sideAt(r, side, m) : r.r[i]));
         if (d >= (best?.d ?? reach) - 1e-6) continue;
         const at = (m - a) / len,
           o = across(r, side, at);
@@ -403,6 +507,8 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       [x, Y(d) + py],
     ];
   };
+  /* halfway along each side of a garden that has a shape of its own: pulling one makes another corner */
+  const middles = (r) => cornersOf(r).map((p, i, all) => [X((p[0] + all[(i + 1) % all.length][0]) / 2), Y((p[1] + all[(i + 1) % all.length][1]) / 2), 1]);
   const near = (list, at, e, max) => {
     let b = null,
       m = max;
@@ -416,13 +522,14 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     }
     return b;
   };
+  const metres = ([x, y]) => [(x - ox) / s, (y - oy) / s];
   const inside = (r, [x, y]) => x > X(r[0]) && x < X(r[2]) && y > Y(r[1]) && y < Y(r[3]),
     size = (r) => (r[2] - r[0]) * (r[3] - r[1]);
   function pick(e) {
     if (mode === "rooms") {
       const r = here()
-        .filter((q) => inside(q.r, e))
-        .sort((a, b) => (a.out || 0) - (b.out || 0) || size(a.r) - size(b.r))[0];
+        .filter((q) => holds(q, ...metres(e)))
+        .sort((a, b) => (a.out || 0) - (b.out || 0) || (a.out ? (b.of ? 1 : 0) - (a.of ? 1 : 0) : 0) || size(a.r) - size(b.r))[0];
       return r && { t: "room", id: r.id };
     }
     if (mode === "doors") {
@@ -587,7 +694,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     let r = room.r.map((v, i) => (i < 2 ? Math.max(v, see[i]) : Math.min(v, see[i])));
     if (r[2] - r[0] < 0.4 || r[3] - r[1] < 0.4) return room.r;
     for (const q of here())
-      if (q !== room && over(q, { r }, 0) > 0.05 && over(q, { r }, 1) > 0.05)
+      if (q !== room && q.id !== room.of && over(q, { r }, 0) > 0.05 && over(q, { r }, 1) > 0.05)
         r = [0, 1, 2, 3].map((i) => r.map((v, j) => (j === i ? q.r[(i + 2) % 4] : v))).sort((x, y) => size(y) - size(x))[0];
     return r;
   }
@@ -601,7 +708,10 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     const long = Math.max(...out.map((x) => x.length));
     return [out, long > max ? Math.max(10, (n * max) / long) : n];
   }
-  const m2 = (v) => v.toFixed(v % 0.1 > 0.04 && v % 0.1 < 0.06 ? 2 : 1);
+  const m2 = (v) => {
+    const odd = Math.abs(v % 0.1);
+    return v.toFixed(odd > 0.04 && odd < 0.06 ? 2 : 1);
+  };
   function draw() {
     if (!on) return;
     const svg = q$("svg.board");
@@ -626,10 +736,11 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     const bad = new Set(clashes().flat()),
       rs = here(),
       cur = find(sel);
-    for (const r of [...rs].sort((a, b) => (b.out || 0) - (a.out || 0) || (a === cur) - (b === cur)))
-      h += box(
-        r.r,
-        `rm${r.out ? " out" : ""}${bad.has(r) ? " bad" : ""}${cur && base(cur) === base(r) && sel.t === "room" ? (r === cur ? " sel" : " kin") : ""}`,
+    const plot = (r, c) => (r.out ? `<path d="M${cornersOf(r).map(([x, z]) => `${X(x).toFixed(1)} ${Y(z).toFixed(1)}`).join("L")}Z" class="${c}"/>` : box(r.r, c));
+    for (const r of [...rs].sort((a, b) => (b.out || 0) - (a.out || 0) || (a.out ? (a.of ? 1 : 0) - (b.of ? 1 : 0) : 0) || (a === cur) - (b === cur)))
+      h += plot(
+        r,
+        `rm${r.out && yardUp(r) ? (yardUp(r) > 0 ? " high" : " low") : ""}${r.out ? " out" : ""}${bad.has(r) ? " bad" : ""}${cur && base(cur) === base(r) && sel.t === "room" ? (r === cur ? " sel" : " kin") : ""}`,
       );
     const things1 = mode === "things",
       dress = mode === "furniture",
@@ -664,7 +775,14 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
           o.kind === "round" || o.kind === "pond"
             ? `<circle cx="${X((a + c) / 2)}" cy="${Y((b + d) / 2)}" r="${(Math.min(c - a, d - b) / 2) * s}" class="${k}"/>`
             : box(o.r, k);
-        if (things1) {
+        if (o.kind === "steps") {
+          const way = ground().flights.find((q) => q.id === o.id)?.way || "N",
+            v = "NS".includes(way);
+          let p = "";
+          for (let i = 1; i < 4; i++) p += v ? `M${X(a)} ${Y(b + ((d - b) * i) / 4)}H${X(c)}` : `M${X(a + ((c - a) * i) / 4)} ${Y(b)}V${Y(d)}`;
+          h += `<path d="${p}" class="tread"/>`;
+        }
+        if (things1 && o.kind !== "steps") {
           const [w, n] = words(o.name, (c - a) * s, 12);
           w.forEach((t, i) => {
             g += `<text x="${X((a + c) / 2)}" y="${Y((b + d) / 2) + (i - (w.length - 1) / 2) * 13 + 4}" font-size="${n}" class="nm" data-no-i18n>${esc(t)}</text>`;
@@ -718,7 +836,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         if (r.of && size(r.r) * s * s < 2600) continue;
         const [a, b, c, d] = inSight(r),
           dims = mode === "rooms" && (d - b) * s > 58 && (c - a) * s > 62,
-          [t, n] = words(label(r), (c - a) * s, 15),
+          [t, n] = words(r.out && r.of ? (yardUp(r) ? signed(yardUp(r)) : label(r)) : label(r), (c - a) * s, 15),
           x = X((a + c) / 2),
           y0 = Y((b + d) / 2) - ((t.length - 1) * (n + 1) + (dims ? 15 : 0)) / 2 + n * 0.35;
         t.forEach((q, i) => {
@@ -750,7 +868,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         h += `<path d="M${[[x, z], ...edge].map((q) => `${X(q[0]).toFixed(1)} ${Y(q[1]).toFixed(1)}`).join("L")}Z" class="sight${cur !== d ? "" : pictured ? " sel bare" : " sel"}"/>`;
       }
     if (cur && (sel.t === "camera" || sel.t === "room" || sel.t === "item" || sel.t === "stairs"))
-      for (const [x, y] of grips(cur)) g += `<circle cx="${x}" cy="${y}" r="10" class="grip"/>`;
+      for (const [x, y, soft] of [...(cur.shape ? middles(cur) : grips(cur)), ...(sel.t === "room" && cur.out ? cornersOf(cur).map(([x, z]) => [X(x), Y(z)]) : [])]) g += `<circle cx="${x}" cy="${y}" r="${soft ? 7 : 10}" class="grip${soft ? " soft" : ""}"/>`;
     for (const [ax, v] of guide) g += ax ? `<path d="M0 ${Y(v)}H${W}" class="guide"/>` : `<path d="M${X(v)} 0V${V}" class="guide"/>`;
     if (Number.isFinite(P.north) && mode === "rooms" && wants("sun")) g += compass(W - 46, V - 58);
     q$("[data-e=fit]").hidden = fit;
@@ -850,7 +968,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
 
   /* ---------- The part under the plan ---------- */
   const num = (k, name, v) =>
-    `<div class="num"><span>${name}</span><button data-n="${k}:-1" aria-label="Less">−</button><input data-v="${k}" inputmode="decimal" value="${m2(v)}" aria-label="${name}"><button data-n="${k}:1" aria-label="More">+</button></div>`;
+    `<div class="num"><span>${name}</span><button data-n="${k}:-1" aria-label="Less">−</button><input data-v="${k}" inputmode="${k === "up" ? "text" : "decimal"}" value="${m2(v)}" aria-label="${name}"><button data-n="${k}:1" aria-label="More">+</button></div>`;
   const named = (v, l) => `<input class="nm" data-name value="${esc(v)}" maxlength="28" aria-label="${l}" enterkeyhint="done">`,
     bin = (t) => `<button data-e="bin">${t}</button>`;
   const facing = () => {
@@ -861,7 +979,14 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   /* a room's floor and walls: a pattern and a colour, or a photo of the real thing */
   let looksOpen = false;
   function covers(r) {
-    if (r.out || r.of) return "";
+    if (r.out) {
+      const now = r.floor;
+      return `<div class="nums"><label>Ground<select data-cover="floor"><option value="">${r.of ? "Same as the rest" : "Grass"}</option>${LOOKS.ground
+        .filter(([k]) => r.of || k !== "grass")
+        .map(([k, n]) => `<option value="${k}" ${now?.is === k ? "selected" : ""}>${n}</option>`)
+        .join("")}</select></label>${!now || now.is === "grass" ? "" : now.is === "photo" ? (now.photo ? num("floor", "How wide the photo is (m)", now.size || 1) : "") : `<label>Colour<input type="color" data-paint="floor" value="${now.colour || COLOURS.ground[now.is]}"></label>`}</div>${now?.is === "photo" ? '<div class="row"><button data-photo="floor">Choose a photo</button></div>' : ""}`;
+    }
+    if (r.of) return "";
     return `<details class="looks" ${looksOpen ? "open" : ""}><summary>Floor and walls</summary>${[
       ["floor", "Floor"],
       ["walls", "Walls"],
@@ -871,6 +996,14 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         return `<div class="nums"><label>${name}<select data-cover="${part}"><option value="">As it was</option>${LOOKS[part].map(([k, n]) => `<option value="${k}" ${now?.is === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>${!now ? "" : now.is === "photo" ? (now.photo ? num(part, "How wide the photo is (m)", now.size || 1) : "") : `<label>Colour<input type="color" data-paint="${part}" value="${now.colour || COLOURS[part][now.is]}"></label>`}</div>${now?.is === "photo" ? `<div class="row"><button data-photo="${part}">Choose a photo</button></div>` : ""}`;
       })
       .join("")}<p>For a photo, stand square to the wall or look straight down at the floor. It is kept in your own Home Assistant and repeats across the surface.</p></details>`;
+  }
+  /* the outside of the shut house: what its walls are made of, and the colours of the walls, the roof and the doors */
+  let paintOpen = false;
+  function outsides() {
+    const now = P.outside || {},
+      tick = (part, name) =>
+        `<label class="tick"><input type="checkbox" data-coat="${part}" ${now[part] ? "checked" : ""}><span>${name}</span></label>${now[part] ? `<label>Colour<input type="color" data-brush="${part}" value="${now[part].colour}"></label>` : ""}`;
+    return `<details class="paint" ${paintOpen ? "open" : ""}><summary>Outside of the house</summary><p>What the house looks like while it is shut.</p><div class="nums"><label>Walls<select data-coat="walls"><option value="">As it was</option>${LOOKS.outside.map(([k, n]) => `<option value="${k}" ${now.walls?.is === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>${now.walls ? `<label>Colour<input type="color" data-brush="walls" value="${now.walls.colour}"></label>` : ""}</div>${tick("roof", "Colour the roof")}${tick("doors", "Colour the outside doors")}</details>`;
   }
   /* a photo is made square and small here first, then kept in Home Assistant's own picture store */
   async function photo(r, part) {
@@ -931,7 +1064,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     else if (!o)
       h = {
         rooms:
-          () => `<p>Tap a room, then drag it or the dots on its edges. Outside walls don’t have to line up.</p><div class="row"><button data-e="room">Add a room</button>${P.floors.length < 4 ? '<button data-e="up">Add a floor</button>' : ""}${P.floors.length > 1 ? '<button data-e="down">Remove this floor</button>' : ""}<button data-e="reset">Back to the first layout</button></div><label>Name of this floor<input class="nm" data-floor value="${esc(P.floors[f].name)}" maxlength="60" enterkeyhint="done"></label>${wants("sun") ? facing() : ""}
+          () => `<p>Tap a room, then drag it or the dots on its edges. Outside walls don’t have to line up.</p><div class="row"><button data-e="room">Add a room</button>${P.floors.length < 4 ? '<button data-e="up">Add a floor</button>' : ""}${P.floors.length > 1 ? '<button data-e="down">Remove this floor</button>' : ""}<button data-e="reset">Back to the first layout</button></div><label>Name of this floor<input class="nm" data-floor value="${esc(P.floors[f].name)}" maxlength="60" enterkeyhint="done"></label>${outsides()}${wants("sun") ? facing() : ""}
         <details><summary>Copy or paste a layout</summary><p>This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.</p><textarea spellcheck="false" aria-label="Copy or paste a layout">${esc(JSON.stringify(planOf(P)))}</textarea><div class="row"><button data-e="copy">Copy</button><button data-e="paste">Use this layout</button></div></details>`,
         doors: () =>
           `<p>Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.</p><div class="row"><button data-e="door">Add a door</button><button data-e="window">Add a window</button><button data-e="gate">Add a gate</button>${P.items.some((q) => q.f === f && q.kind === "shed") ? '<button data-e="sheddoor">Add a shed door</button>' : ""}</div>`,
@@ -943,9 +1076,18 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
             .map(([t, all]) => `<h3>${t}</h3><div class="row add">${all.map((k) => `<button data-add="${k}">${picture("plus")}<span>${FURNITURE[k][0]}</span></button>`).join("")}</div>`)
             .join("")}`,
         things: () =>
-          `<p>Drag a light, a plug, a camera, the stairs or anything in the garden.</p><div class="row">${ADD.map(([k, n]) => `<button data-add="${k}">${picture("plus")}<span>${n}</span></button>`).join("")}</div>${unlit.length ? `<p>Put a light in the house:</p><div class="row">${unlit.map((c) => `<button data-hang="${esc(c.id)}">${picture("bulb")}${own(c.name)}</button>`).join("")}</div>` : ""}${loose.length ? `<p>Put a camera on the house:</p><div class="row">${loose.map((c) => `<button data-watch="${esc(c.id)}">${picture("camera")}${own(c.name)}</button>`).join("")}</div>` : ""}<details class="show" ${listed ? "open" : ""}><summary><span>Choose what the house shows</span><span id="e-hidden" ${P.hidden.length ? "" : "hidden"}> · <span>Hidden:</span> <b data-no-i18n>${P.hidden.length}</b></span></summary><p>Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.</p>${showable()}</details>`,
+          `<p>Drag a light, a plug, a camera, the stairs or anything in the garden.</p><div class="row">${ADD.filter(([k]) => k !== "steps" || here().some((r) => r.out)).map(([k, n]) => `<button data-add="${k}">${picture("plus")}<span>${n}</span></button>`).join("")}</div>${unlit.length ? `<p>Put a light in the house:</p><div class="row">${unlit.map((c) => `<button data-hang="${esc(c.id)}">${picture("bulb")}${own(c.name)}</button>`).join("")}</div>` : ""}${loose.length ? `<p>Put a camera on the house:</p><div class="row">${loose.map((c) => `<button data-watch="${esc(c.id)}">${picture("camera")}${own(c.name)}</button>`).join("")}</div>` : ""}<details class="show" ${listed ? "open" : ""}><summary><span>Choose what the house shows</span><span id="e-hidden" ${P.hidden.length ? "" : "hidden"}> · <span>Hidden:</span> <b data-no-i18n>${P.hidden.length}</b></span></summary><p>Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.</p>${showable()}</details>`,
       }[mode]();
-    else if (sel.t === "room") {
+    else if (sel.t === "room" && o.out) {
+      const [a, b, c, d] = o.r,
+        mains = P.rooms.filter((r) => r.out && !r.of && r !== o && r.f === o.f),
+        slopes = ground().yards.some((q) => q.up !== ground().yards[0].up);
+      h = `${o.of ? `<p class="big">${own(label(o))}</p>` : named(o.name, "Name")}<p>${o.shape ? "Drag a corner to change the shape, or pull a small dot to add another corner. Put a corner in line with the ones beside it and it goes away." : "Drag a corner to give it a shape of its own, or the dots on its edges to make it bigger."}</p><div class="nums">${num("w", "Across", c - a)}${num("d", "Front to back", d - b)}${num("up", "Height of the ground (m)", yardUp(o))}</div><p>0 is level with the floor of the house. Less than 0 is lower.</p>${covers(o)}<div class="row"><button data-e="part">Add a part, higher or lower</button>${slopes ? '<button data-e="steps">Add steps</button>' : ""}${o.shape ? '<button data-e="square">Make it a rectangle</button>' : ""}${bin("Remove")}</div>${
+        o.of
+          ? ""
+          : `<div class="nums"><label>Home Assistant area<select data-s="area"><option value="">None</option>${areas.map(([id, n]) => `<option value="${esc(id)}" ${id === o.area ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label><label>Furnished as<select data-s="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === o.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>`
+      }${mains.length ? `<div class="nums"><label>Part of<select data-s="of"><option value="">A garden of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div>` : ""}${o.of ? "" : lightsHere(base(o))}`;
+    } else if (sel.t === "room") {
       const [a, b, c, d] = o.r,
         mains = P.rooms.filter((r) => !r.of && r !== o && r.f === o.f && !r.out);
       h = `${o.of ? `<p class="big">${own(label(o))}</p>` : named(o.name, "Name")}<div class="nums">${num("w", "Across", c - a)}${num("d", "Front to back", d - b)}${o.of ? "" : `<label>Home Assistant area<select data-s="area"><option value="">None</option>${areas.map(([id, n]) => `<option value="${esc(id)}" ${id === o.area ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label>`}<label>Furnished as<select data-s="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === o.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Part of<select data-s="of"><option value="">A room of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div><div class="row"><button data-e="swap">Swap with another room</button>${o.own ? '<button data-e="usual">Put the usual furniture back</button>' : o.kind === "none" || o.out ? "" : '<button data-e="turn">Turn the furniture</button>'}${bin("Remove")}</div><label class="tick"><input type="checkbox" data-s="follow" ${follow ? "checked" : ""}><span>The room on the other side of a wall moves with it</span></label>${covers(o)}${lightsHere(base(o))}`;
@@ -954,10 +1096,17 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     else if (sel.t === "item" && isFurniture(o)) {
       const flat = (o.turn >> 1) % 2;
       h = `<p class="big">${FURNITURE[o.kind][0]}</p><div class="nums">${num(flat ? "d" : "w", "Wide", flat ? o.r[3] - o.r[1] : o.r[2] - o.r[0])}${num(flat ? "w" : "d", "Deep", flat ? o.r[2] - o.r[0] : o.r[3] - o.r[1])}</div>${worksWith(o)}${rules(deviceOf(o))}<div class="row"><button data-e="twist">Turn it</button><button data-e="twin">Add another</button>${bin("Remove")}</div>`;
-    } else if (sel.t === "item")
+    } else if (sel.t === "item" && o.kind === "steps")
+      h = `<p class="big">Steps</p><p>Put them where higher and lower ground meet. They go up to the higher side by themselves.</p><div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${num("d", "Front to back", o.r[3] - o.r[1])}</div><div class="row">${bin("Remove")}</div>`;
+    else if (sel.t === "item")
       h = `${named(o.name, "Name")}<div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${o.kind === "round" || o.kind === "pond" ? "" : num("d", "Front to back", o.r[3] - o.r[1])}</div>${worksWith(o)}${rules(deviceOf(o))}<div class="row">${bin("Remove")}</div>`;
     else if (sel.t === "stairs")
-      h = `<p class="big">Stairs</p><p>The arrow points the way up.</p><div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${num("d", "Front to back", o.r[3] - o.r[1])}</div><div class="row"><button data-e="spin">Turn the stairs</button>${bin("Remove")}</div>`;
+      h = `<p class="big">Stairs</p><p>The arrow points the way up.</p>${(() => {
+        const leg = flightsOf(P.stairs).find((q) => q.whole === o)?.leg;
+        return leg
+          ? `<div class="nums"><label>This flight goes<select data-s="leg"><option value="1" ${leg === 1 ? "selected" : ""}>Up to the half landing</option><option value="2" ${leg === 2 ? "selected" : ""}>From the half landing up</option></select></label></div>`
+          : "";
+      })()}<div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${num("d", "Front to back", o.r[3] - o.r[1])}</div><div class="row"><button data-e="spin">Turn the stairs</button>${bin("Remove")}</div>`;
     else if (sel.t === "camera")
       h = `<p class="big">${own(o.name)}</p><p>Drag the camera to where it is fixed. Drag the dot at the end of its view to turn it.</p><div class="nums">${num("aim", "Which way it looks (°)", o.aim)}${num("h", "Height", o.h)}${num("far", "How far it sees", o.far)}${num("wide", "How wide it sees (°)", o.wide)}${wants("ground") ? num("tilt", "How far down it looks (°)", o.tilt ?? lookDown(o)) : ""}</div>${wants("ground") ? `<p>${look(o.id).ready ? "Its picture is on the plan now. Change these numbers until the things in the picture lie where they are on the plan." : "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks."}</p>` : ""}<div class="row">${bin("Take it off the house")}</div>`;
     else if (sel.t === "lamp")
@@ -1025,6 +1174,10 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       return;
     }
     if (!o || !isFinite(v)) return;
+    if (k === "up") {
+      o.up = +clamp(v, -3, 3).toFixed(2);
+      return;
+    }
     if (k === "floor" || k === "walls") {
       o[k] = { ...o[k], size: +clamp(v, 0.2, 20).toFixed(2) };
       return;
@@ -1224,7 +1377,15 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     const o = find(sel);
     let kind = "pan",
       i = -1;
-    if ((o?.r || isCamera(o)) && !swap) {
+    let extra = null;
+    if (sel?.t === "room" && o?.out && mode === "rooms" && !swap) {
+      const close = (list) => list.map((q, n) => [Math.hypot(q[0] - p[0], q[1] - p[1]), n]).sort((a, c) => a[0] - c[0])[0],
+        corner = close(cornersOf(o).map(([x, z]) => [X(x), Y(z)])),
+        half = o.shape ? close(middles(o)) : [99];
+      if (corner[0] < 24 && corner[0] <= half[0]) [kind, i] = ["corner", corner[1]];
+      else if (half[0] < 20) [kind, i, extra] = ["corner", half[1] + 1, half[1]];
+    }
+    if (kind !== "corner" && !o?.shape && (o?.r || isCamera(o)) && !swap) {
       const g = grips(o)
         .map((q, n) => [Math.hypot(q[0] - p[0], q[1] - p[1]), n])
         .sort((a, c) => a[0] - c[0])[0];
@@ -1233,8 +1394,12 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         i = g[1];
       }
     }
-    const hit = kind === "edge" || ((sel?.t === "room" ? mode === "rooms" : sel?.t === "item") && !swap && inside(o.r, p)) ? sel : pick(p);
-    if (kind !== "edge" && hit && !swap && (hit.t !== "room" || hit.id === sel?.id)) {
+    const grip = kind === "edge" || kind === "corner",
+      over = pick(p),
+      // a part of a garden lies on the rest of it, so the one on top is the one meant
+      mine = (sel?.t === "room" ? mode === "rooms" && holds(o, ...metres(p)) && !(o.out && !o.of && over && byId(over.id)?.of === o.id) : sel?.t === "item" && inside(o.r, p)) && !swap;
+    const hit = grip || mine ? sel : over;
+    if (!grip && hit && !swap && (hit.t !== "room" || hit.id === sel?.id)) {
       kind = "move";
       if (hit.id !== sel?.id || (hit.k || 0) !== (sel.k || 0)) {
         sel = hit;
@@ -1242,7 +1407,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         draw();
       }
     }
-    drag = { kind, i, hit: pick(p) || hit, p, moved: 0, ox, oy };
+    drag = { kind, i, extra, hit: pick(p) || hit, p, moved: 0, ox, oy };
     const c = find(sel);
     if (kind === "edge") drag.at = isCamera(c) ? 0 : c.r[i];
     if (kind === "move") {
@@ -1250,7 +1415,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         drag.r = [...c.r];
         drag.with =
           sel.t === "room"
-            ? [...P.items, ...P.stairs]
+            ? [...P.items, ...P.stairs, ...(c.out ? P.rooms.filter((q) => q.of === c.id) : [])]
                 .filter(
                   (q) =>
                     q.f === f &&
@@ -1262,6 +1427,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
                       (r) =>
                         r !== c &&
                         !(r.out && !c.out) &&
+                        r.of !== c.id &&
                         (q.r[0] + q.r[2]) / 2 > r.r[0] &&
                         (q.r[0] + q.r[2]) / 2 < r.r[2] &&
                         (q.r[1] + q.r[3]) / 2 > r.r[1] &&
@@ -1320,6 +1486,16 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       o.set = 1;
       q$("[data-v=far]").value = m2(o.far);
       q$("[data-v=aim]").value = m2(o.aim);
+    } else if (d.kind === "corner") {
+      if (!d.points) {
+        d.points = cornersOf(o);
+        if (d.extra != null) d.points.splice(d.i, 0, [0, 1].map((k) => (d.points[d.extra][k] + d.points[(d.extra + 1) % d.points.length][k]) / 2));
+        d.from = [...d.points[d.i]];
+        d.on = standingOn(o);
+      }
+      d.points[d.i] = snapCorner([d.from[0] + dx / s, d.from[1] + dy / s], o, d.points.filter((_, k) => k !== d.i));
+      reform(o, d.points, d.on);
+      sizes();
     } else if (d.kind === "edge") {
       const ax = d.i % 2,
         v = d.at + (ax ? dy : dx) / s;
@@ -1422,6 +1598,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
           settleLight(o, dotsOf(o).filter((q) => q === dot || base(byId(q.room)) !== room));
           sel = { t: "lamp", id: o.id, k: dotsOf(o).findIndex((q) => base(byId(q.room)) === room) };
         }
+        if (d.kind === "corner") reform(o, tidied(d.points), d.on);
         commit();
         panel();
       }
@@ -1475,7 +1652,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     }
     if (x.n) {
       const [k, d] = x.n.split(":"),
-        v = k === "floor" || k === "walls" ? o[k].size || 1 : k === "north" ? P.north : k === "tilt" ? (o.tilt ?? lookDown(o)) : isCamera(o) ? o[k] : k === "o" ? o.w : k === "w" ? o.r[2] - o.r[0] : o.r[3] - o.r[1];
+        v = k === "up" ? yardUp(o) : k === "floor" || k === "walls" ? o[k].size || 1 : k === "north" ? P.north : k === "tilt" ? (o.tilt ?? lookDown(o)) : isCamera(o) ? o[k] : k === "o" ? o.w : k === "w" ? o.r[2] - o.r[0] : o.r[3] - o.r[1];
       mark();
       setNum(k, k === "wide" || k === "north" ? v + d * 5 : k === "tilt" || k === "aim" ? v + d * 2 : Math.round((v + d * (k === "far" ? 0.5 : 0.1)) * 20) / 20);
       commit();
@@ -1488,7 +1665,8 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         i.value = m2(o[k].size);
         return;
       }
-      if (k === "o" || isCamera(o)) i.value = m2(k === "o" ? o.w : o[k]);
+      if (k === "up") i.value = m2(o.up);
+      else if (k === "o" || isCamera(o)) i.value = m2(k === "o" ? o.w : o[k]);
       else sizes();
       return draw();
     }
@@ -1512,7 +1690,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       return act(() => {
         if (Object.hasOwn(FURNITURE, x.add)) return another(x.add, FURNITURE[x.add][1], FURNITURE[x.add][2]);
         const [k, n, w, d] = ADD.find((a) => a[0] === x.add),
-          r = thingSpot(w, d, k !== "stairs" && here().some((q) => q.out)),
+          r = (k === "steps" && stepSpot(w, d)) || thingSpot(w, d, k !== "stairs" && here().some((q) => q.out)),
           id = "x" + uid();
         if (k === "stairs") {
           P.stairs.push({ id, f, r, up: "N" });
@@ -1610,6 +1788,20 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         floors();
         panel();
       },
+      part: () => act(() => addPart(o)),
+      steps: () =>
+        act(() => {
+          const id = "x" + uid();
+          P.items.push({ id, name: "Steps", kind: "steps", f, r: stepSpot(1, 0.75) || thingSpot(1, 0.75, true) });
+          mode = "things";
+          sel = { t: "item", id };
+        }),
+      square: () =>
+        act(() => {
+          const on = standingOn(o);
+          delete o.shape;
+          reform(o, cornersOf(o), on);
+        }),
       twist: () => act(() => turned(claim(o))),
       twin: () => act(() => another(o.kind, o.r[2] - o.r[0], o.r[3] - o.r[1], o.turn)),
       usual: () =>
@@ -1782,6 +1974,19 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         if (x.value) o[x.dataset.cover] = { is: x.value, ...(x.value === o[x.dataset.cover]?.is && o[x.dataset.cover]) };
         else delete o[x.dataset.cover];
       });
+    if (x.dataset.coat)
+      return act(() => {
+        const part = x.dataset.coat,
+          { [part]: was, ...rest } = P.outside || {};
+        P.outside = rest;
+        if (part === "walls" ? x.value : x.checked) P.outside[part] = part === "walls" ? { is: x.value, colour: COLOURS.outside[x.value] } : { colour: was?.colour || COLOURS.outside[part] };
+        if (!Object.keys(P.outside).length) delete P.outside;
+      });
+    if (x.dataset.brush) {
+      mark();
+      P.outside = { ...P.outside, [x.dataset.brush]: { ...P.outside[x.dataset.brush], colour: x.value } };
+      return commit();
+    }
     if (x.dataset.s === "follow") {
       follow = x.checked;
       return;
@@ -1835,8 +2040,20 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         if (!o.gate && !host(o.room).out) delete o.gate; // only a fence needs to be told that it is a door
         settleDoor(o);
       }
+      if (x.dataset.s === "leg") {
+        const leg = +x.value,
+          pair = flightsOf(P.stairs).filter((q) => q.leg),
+          i = pair.findIndex((q) => q.whole === o),
+          other = pair[i % 2 ? i - 1 : i + 1].whole;
+        o.leg = leg;
+        other.leg = 3 - leg;
+        return;
+      }
       if (x.dataset.s === "of") {
-        if (x.value) {
+        if (x.value && o.out) {
+          for (const k of P.rooms) if (k.of === o.id) k.of = x.value;
+          o.of = x.value;
+        } else if (x.value) {
           for (const k of P.rooms) if (k.of === o.id) k.of = x.value;
           o.of = x.value;
           delete o.out;
@@ -1848,6 +2065,14 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     });
   }
   const furnish = (o, k) => {
+    if (!!o.out !== (k === "garden")) {
+      // indoors there is no shape or height, and a floor isn't ground
+      for (const r of [o, ...P.rooms.filter((q) => q.of === o.id)]) {
+        for (const key of ["shape", "up", "floor", "walls"]) delete r[key];
+        if (k === "garden") r.out = 1;
+        else delete r.out;
+      }
+    }
     o.kind = k;
     if (k === "garden") o.out = 1;
     else delete o.out;
@@ -1881,6 +2106,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     (e) => {
       if (!e.target.isConnected) return;
       if (e.target.matches?.("details.show")) listed = e.target.open;
+      if (e.target.matches?.("details.paint")) paintOpen = e.target.open;
       if (e.target.matches?.("details.looks")) looksOpen = e.target.open;
       if (e.target.matches?.("details.lit")) litOpen = e.target.open;
     },

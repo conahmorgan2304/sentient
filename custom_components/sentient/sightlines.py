@@ -56,6 +56,19 @@ def _inside(x: float, z: float, box: list[float], by: float = 0.0) -> bool:
     return box[0] - by <= x <= box[2] + by and box[1] - by <= z <= box[3] + by
 
 
+def _corners(room: dict[str, Any]) -> list[tuple[float, float]]:
+    """A garden's own shape in metres, when it was given one that isn't a rectangle."""
+    x0, z0, x1, z1 = room["r"]
+    return [(x0 + (x1 - x0) * u, z0 + (z1 - z0) * v) for u, v in room.get("shape") or ()]
+
+
+def _holds(x: float, z: float, room: dict[str, Any], by: float = 0.0) -> bool:
+    if not _inside(x, z, room["r"], by):
+        return False
+    shape = _corners(room)
+    return not shape or any(_in_shape((x + dx * by, z + dz * by), shape) for dx, dz in ((0, 0), *_SIDES.values()))
+
+
 def _overlap(a0: float, a1: float, b0: float, b1: float) -> float:
     return min(a1, b1) - max(a0, b0)
 
@@ -81,7 +94,7 @@ class Sightlines:
                     self._space[key] = room["id"]
         self._yards = outdoors
         self._sheds = {item["id"]: item for item in plan["items"] if item["kind"] == "shed" and item["f"] == 0}
-        self._items = [item for item in plan["items"] if item.get("name") and item["f"] == 0 and self._yard_at(*self._middle(item["r"]))]
+        self._items = [item for item in plan["items"] if item.get("name") and item["kind"] != "steps" and item["f"] == 0 and self._yard_at(*self._middle(item["r"]))]
         self.ways = [way for opening in plan["openings"] if (way := self._way(opening))]
         self._walls = self._indoor_walls(plan)
         self.views = {entity: view for entity, place in plan["places"].items()
@@ -93,23 +106,31 @@ class Sightlines:
         return (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
 
     def _yard_at(self, x: float, z: float, by: float = 0.02) -> dict[str, Any] | None:
-        return next((yard for yard in self._yards if _inside(x, z, yard["r"], by)), None)
+        return next((yard for yard in self._yards if _holds(x, z, yard, by)), None)
 
     @staticmethod
-    def _point(box: list[float], opening: dict[str, Any]) -> tuple[float, float]:
-        x0, z0, x1, z1 = box
-        if opening["side"] in "NS":
-            return x0 + (x1 - x0) * opening["at"], z0 if opening["side"] == "N" else z1
-        return x0 if opening["side"] == "W" else x1, z0 + (z1 - z0) * opening["at"]
+    def _point(room: dict[str, Any], opening: dict[str, Any]) -> tuple[float, float]:
+        x0, z0, x1, z1 = room["r"]
+        flat, far = opening["side"] in "NS", opening["side"] in "SE"
+        m = x0 + (x1 - x0) * opening["at"] if flat else z0 + (z1 - z0) * opening["at"]
+        edge = {"N": z0, "S": z1, "W": x0, "E": x1}[opening["side"]]
+        shape, met = _corners(room), []
+        for p, q in zip(shape, [*shape[1:], *shape[:1]], strict=True):  # in a garden of another shape: its furthest edge that way
+            (u, v), (w, y) = (p, q) if flat else (p[::-1], q[::-1])
+            if min(u, w) <= m <= max(u, w):
+                met += [v, y] if abs(w - u) < 0.001 else [v + (y - v) * (m - u) / (w - u)]
+        if met:
+            edge = max(met) if far else min(met)
+        return (m, edge) if flat else (edge, m)
 
     def _fenced(self, plan: dict[str, Any], a: dict[str, Any], b: dict[str, Any]) -> bool:
         """A gate drawn between two yards: somebody has to go through it."""
         for opening in plan["openings"]:
             if opening.get("door") and opening["room"] in (a["id"], b["id"]):
                 here, there = (a, b) if opening["room"] == a["id"] else (b, a)
-                x, z = self._point(here["r"], opening)
+                x, z = self._point(here, opening)
                 dx, dz = _SIDES[opening["side"]]
-                if _inside(x + dx * TOUCH, z + dz * TOUCH, there["r"], 0.02):
+                if _holds(x + dx * TOUCH, z + dz * TOUCH, there, 0.02):
                     return True
         return False
 
@@ -117,7 +138,7 @@ class Sightlines:
         host = self._rooms.get(opening["room"])
         if not opening.get("door") or host is None or host["f"] != 0:
             return None  # a window, a shed's own door, or one upstairs
-        x, z = self._point(host["r"], opening)
+        x, z = self._point(host, opening)
         dx, dz = _SIDES[opening["side"]]
         out = [x + dx * TOUCH, z + dz * TOUCH]
         if any(not room.get("out") and room["f"] == 0 and room is not host and _inside(*out, room["r"], -0.02) for room in self._rooms.values()):

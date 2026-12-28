@@ -269,7 +269,7 @@ Core also lists what needs attention, such as a low battery or a device that has
 
 ## The 3D house
 
-An optional **House view** beside the dashboard shows your home as a 3D model, lit by its real lights, with its gardens around it and its cameras and open doors, windows and gates marked. Tap it and it opens into its floors.
+An optional **House view** beside the dashboard shows your home as a 3D model, lit by its real lights, with its gardens around it and its cameras and open doors, windows and gates marked. The sun and the moon stand where they really are, behind the day's cloud. Tap the house and it opens into its floors.
 
 ![The house as a closed 3D model in the rain, with two open windows and a camera marked, a fenced garden with a shed, pond and trampoline, and the orb beside it](docs/images/sentient-house-view.webp)
 
@@ -291,6 +291,8 @@ Come home and it can play back what happened while you were out: the house turns
 The first layout comes from your Home Assistant floors and areas, with rooms furnished to suit what they are. In the editor you can make it match your home:
 
 - **Rooms:** drag, resize, add or remove rooms and floors, with gardens at the back and the front.
+- **Gardens:** drag the corners to draw the real shape, add higher and lower parts with steps between them, and choose what the ground is made of.
+- **Outside:** painted, brick, stone or boarded walls, and a colour for the roof and the doors.
 - **Doors and windows:** put them where they are, including gates in the fence and shed doors, and choose the sensor for each.
 - **Furniture:** 27 kinds, from corner sofas to bunk beds, to drag, turn and resize.
 - **Things:** place lights, plugs, stairs, sheds and ponds. Set where each camera is fixed, which way it looks and how far it sees.

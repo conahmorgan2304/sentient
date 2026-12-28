@@ -997,7 +997,7 @@
           "sentient_dashboard_house_checks": "Näyttää, mitä on yhä päällä tai auki ennen kuin lähdet tai menet nukkumaan, ja korostaa ne talossa.",
           "sentient_dashboard_house_troubles": "Näyttää vähissä olevat akut, laitteet, jotka eivät vastaa, ja tekemättömät tehtävät.",
           "sentient_dashboard_house_points": "Talo kääntyy huoneeseen tai laitteeseen, josta Sentient puhuu, sekä ovelle tai portille, kun siellä on joku, kameran kera.",
-          "sentient_dashboard_house_weather": "Näyttää sateen, lumen, tuulen ja yön talon ympärillä, avoimesta ikkunasta tulevan sateen ja siitä karkaavan lämmön.",
+          "sentient_dashboard_house_weather": "Näyttää auringon, kuun, pilvet, sateen, lumen, tuulen ja yön talon ympärillä, avoimesta ikkunasta tulevan sateen ja siitä karkaavan lämmön.",
           "sentient_dashboard_house_seasons": "Pieniä koristeita vuodenajan mukaan, kuten jouluvalot joulukuussa.",
           "sentient_dashboard_house_music": "Näyttää, mitkä kaiuttimet soivat. Siirrä musiikki vetämällä se toiseen huoneeseen.",
           "sentient_dashboard_house_moods": "Tunnelmat ja tilanteet joka huoneelle. Muuta lampun kirkkautta ja väriä pitämällä sitä painettuna.",

@@ -11,9 +11,10 @@
  */
 import {T} from "./vendor/three-r170.js";
 import {houseOf, inFront, inventory, partOf, picture, pictureOf, spotsOf, squeeze, wallsOf} from "./sentient-dashboard-house-plan.js";
+import {cornersOf, finely, holds} from "./sentient-dashboard-house-ground.js";
 import {buildFloor, CELLS, CY, figures, sights, glows, H as WALL_HEIGHT, HEED, ICE, Lines, NO_PICTURE, outdoors, perform, pictures, RIDGE, screens, shellOf, STOREY} from "./sentient-dashboard-house-model.js";
-import {costOf, LAMPS as LAMP_KINDS, linksOf, load, metersOf, outsideDoors, personSensor, piecesOf, powerOf, reel, roomAt, sunAt, sunColour, sunshine, sunWay, tapOf, visitsOf, working} from "./sentient-dashboard-house-live.js";
-import {canColour, canDim, canTint, escaping, facing, handover, hazardsOf, HUES, leftOn, moodFor, MOODS, musicOf, playersOf, roomFor, roomsSaid, scenesOf, seasonOf, sideOf, skyOf, TINTS, troublesOf, waysOut} from "./sentient-dashboard-house-more.js";
+import {costOf, LAMPS as LAMP_KINDS, linksOf, load, metersOf, moonAt, outsideDoors, personSensor, piecesOf, powerOf, reel, roomAt, sunAt, sunColour, sunshine, sunWay, tapOf, visitsOf, working} from "./sentient-dashboard-house-live.js";
+import {canColour, canDim, canTint, cloudsOf, escaping, facing, handover, hazardsOf, HUES, inSky, leftOn, moodFor, MOODS, moonShape, musicOf, playersOf, roomFor, roomsSaid, scenesOf, seasonOf, sideOf, skyOf, TINTS, troublesOf, waysOut} from "./sentient-dashboard-house-more.js";
 import {createStory, film, partWay, periodName, storySays, wayRound, whySays, within} from "./sentient-dashboard-house-story.js";
 import {CSS, useFont} from "./sentient-dashboard-house-style.js";
 import {createHouseDensity} from "./sentient-dashboard-house-density.js";
@@ -54,7 +55,7 @@ export function createHouse(app) {
   el.className = "house-view";
   const root = el.attachShadow({mode:"open"});
   root.innerHTML = `<style>${CSS}</style><main id="app" data-lens="light">
-    <div id="air" aria-hidden="true"><i class="stars"></i><i class="moon"></i><i class="fog"></i></div><div id="orb" aria-hidden="true"></div><canvas id="house" aria-hidden="true"></canvas><div id="tags"></div>
+    <div id="air" aria-hidden="true"><i class="stars"></i><i class="body sun"></i><i class="body moon"></i><i class="clouds"></i><i class="fog"></i></div><div id="orb" aria-hidden="true"></div><canvas id="house" aria-hidden="true"></canvas><div id="tags"></div>
     <button id="talk" type="button" aria-label="Tap to talk"></button>
     <button id="clock" type="button" aria-label="Open"><b id="time" data-no-i18n></b><span id="date" data-no-i18n></span></button>
     <p id="voice" aria-live="polite"></p>
@@ -323,7 +324,7 @@ export function createHouse(app) {
     why = null;
     if (!replay?.tale) walk = null;
     layout(); paint();
-    if (was && replay?.tale) story.pause(false);
+    if (was && replay?.tale) { playingFilm?.rest(false); story.pause(false); }
   }
   /* the ground from one camera's view to the next, round the house and never through it */
   function walkOf(cameras) {
@@ -355,7 +356,7 @@ export function createHouse(app) {
   }
   /* where a moment is on the model: its camera, its door, or the room of whatever it is about */
   function placeOf(m) {
-    const camera = home.cameras.find((row) => row.id === m.camera), doors = home.openings.filter((opening) => opening.sensor && list(m.entities).includes(opening.sensor));
+    const camera = home.cameras.find((row) => row.id === m.camera), doors = list(m.entities).flatMap((id) => home.openings.filter((opening) => opening.sensor === id));   // the one it is about comes first
     const door = doors.find((opening) => !opening.inner) || doors[0], room = camera ? whole(camera.room) : door ? whole(door.room) : list(m.entities).map((id) => roomFor(hass(), home, {entity_id:id})).find(Boolean) || null;
     return {camera, room, side:camera ? sideOf(home, room) : door && !door.inner ? roomOf(door.room)?.out ? sideOf(home, whole(door.room)) : door.side : "",
       name:camera ? app.name(camera.id) : upper(list(m.opened).join(", ")) || upper(door?.name || "") || room?.name || (list(m.entities)[0] ? app.name(m.entities[0]) : "")};
@@ -520,9 +521,11 @@ export function createHouse(app) {
     const lamp = row.id && [...home.lamps, ...home.things].find((one) => one.id === row.id);
     if (lamp) return [roomOf(lamp.room).f, spot(lamp)];
     const opening = row.id && FL.flatMap((F) => F.openings.map((one) => [F, one])).find(([, one]) => one.sensor === row.id);
-    if (opening) { const [F, q] = opening; return [F.f, q.ns ? [q.m, 1.2, q.k] : [q.k, 1.2, q.m]]; }
+    if (opening) { const [F, q] = opening; return [F.f, q.ns ? [q.m, 1.2 + q.lift, q.k] : [q.k, 1.2 + q.lift, q.m]]; }
     const room = roomOf(row.room);
-    return room ? [room.f, [(room.r[0] + room.r[2]) / 2, .6, (room.r[1] + room.r[3]) / 2]] : null;
+    if (!room) return null;
+    const x = (room.r[0] + room.r[2]) / 2, z = (room.r[1] + room.r[3]) / 2;
+    return [room.f, [x, .6 + FL[room.f].ground.at(x, z), z]];
   }
   /* a second tap within a few seconds: for what shouldn't happen by brushing the screen */
   function surely(key, what) {
@@ -699,7 +702,7 @@ export function createHouse(app) {
   const openToolFor = (key) => { if (replay) stopReplay(); lens = "more"; openTool(key); };
 
   /* ---------- Outside ---------- */
-  let sky = skyOf(""), season = {is:""}, warm = new Set(), leaks = [];
+  let sky = skyOf(""), season = {is:""}, warm = new Set(), leaks = [], bodies = null;
   const outside = () => sky.rain > .02 || sky.snow > .02 || sky.storm || sky.wind > .05 || season.is || season.fireworks;
   function followSky() {
     const now = weather(), at = new Date(stamp(t)), {latitude, longitude, country} = hass().config || {};
@@ -707,8 +710,41 @@ export function createHouse(app) {
     sky = wants("weather") ? skyOf(live() ? now?.state : changeAt(list(profile().weather)[0], t)?.[1], live() ? now?.attributes : {}, up) : skyOf("");
     season = wants("seasons") ? seasonOf(at, latitude, country) : {is:""};
     if (!wants("weather")) sky.night = season.is === "fireflies" ? skyOf("", {}, up).night : 0;
-    const air = $("air"), look = `--night:${sky.night.toFixed(2)};--fog:${sky.fog}`;
+    const air = $("air"), look = `--night:${sky.night.toFixed(2)};--fog:${sky.fog};--cloud:${sky.cloud.toFixed(2)}`;
     if (air._look !== look) air.style.cssText = air._look = look;
+    bodies = wants("weather") && Number.isFinite(latitude) && Number.isFinite(longitude) ? {sun:sunAt(+at, latitude, longitude), moon:moonAt(+at, latitude, longitude), south:latitude < 0} : null;
+    drawSky();
+  }
+  /* the sun and the moon where they really are, on their own side of the house, with as much cloud as there is */
+  const CLOUD = `<svg viewBox="-60 -34 120 52"><path d="M-40 14A15 15 0 0 1-38-15A21 21 0 0 1-1-25A17 17 0 0 1 28-15A15 15 0 0 1 42 14Z"/><path class="in" d="M-27 5A11 11 0 0 1-15-6M4-13A12 12 0 0 1 22-5"/></svg>`;
+  const SUN = `<svg viewBox="-50 -50 100 100"><circle class="disc" r="21"/><circle class="ring" r="29"/><circle class="ticks" r="37"/></svg>`;
+  function drawSky() {
+    const drawn = Boolean(bodies) && shut && !focus && W > 0, draw = (node, html) => { if (node._html !== html) node.innerHTML = node._html = html; };
+    const place = (node, x, y, size, opacity) => {
+      const look = opacity > 0 ? `width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;transform:translate(${(x - size / 2).toFixed(1)}px,${(y - size / 2).toFixed(1)}px);opacity:${opacity.toFixed(2)}` : "opacity:0";
+      if (node._look !== look) node.style.cssText = node._look = look;
+    };
+    const air = $("air"), sun = air.querySelector(".sun"), moon = air.querySelector(".moon"), clouds = air.querySelector(".clouds"), r = narrow || squat ? 15 : 22;
+    const up = (body) => drawn ? clamp((body.up + .8) / 1.6, 0, 1) : 0, front = Number.isFinite(home?.north) ? home.north : bodies?.south ? 0 : 180;
+    const at = (body) => inSky(body, front, spin, shutBox, roofline, r);
+    let first = null;
+    if (drawn && bodies.moon.up > -.8) {
+      first = at(bodies.moon);
+      draw(moon, `<svg viewBox="-50 -50 100 100"><circle class="dark" r="24"/><path d="${moonShape(bodies.moon.phase, 24, bodies.south)}"/></svg>`);
+    }
+    place(moon, ...(first || [0, 0]), r * 4.2, drawn && first ? up(bodies.moon) * (.15 + .85 * sky.night) * (1 - .6 * sky.cloud) : 0);
+    if (drawn && bodies.sun.up > -.8) { first = at(bodies.sun); draw(sun, SUN); }
+    place(sun, ...(first || [0, 0]), r * 4.8, drawn && bodies.sun.up > -.8 ? up(bodies.sun) : 0);
+    // the first cloud half covers whichever is out, and all of it when there is nothing but cloud
+    const [x0, y0, x1, y1] = shutBox, size = narrow ? 92 : squat ? 88 : 150, all = drawn ? cloudsOf(sky.cloud) : [], set = [];
+    draw(clouds, all.map(() => `<i>${CLOUD}</i>`).join(""));
+    all.forEach(([u, v, big], i) => {
+      const over = !i && first, wide = size * big, x = clamp(over ? first[0] - r * 1.5 * (1 - sky.cloud) : x0 + wide / 2 + (x1 - x0 - wide) * u, x0 + wide / 2, x1 - wide / 2);
+      const y = Math.max(y0 + wide * .12, over ? first[1] + r * .5 : Math.min(y0 + (y1 - y0) * v, roofline(x) - wide * .04));
+      const clear = set.every(([a, b, c]) => Math.abs(a - x) > (c + wide) * .42 || Math.abs(b - y) > (c + wide) * .26);   // never one across another
+      if (clear) set.push([x, y, wide]);
+      place(clouds.children[i], x, y, wide, clear ? 1 : 0);
+    });
   }
   /* rooms with the heating on now: by their own thermostat or heater, or all of them when one thermostat does the lot */
   function followHeat() {
@@ -764,7 +800,7 @@ export function createHouse(app) {
     }
   }
   let hung = 0;
-  let outline = [], TOP = 0, cut = null, baked = false;
+  let outline = [], eaves = [], roofline = () => 1e9, TOP = 0, cut = null, baked = false;
   const free = (floor) => { floor.pictures?.forEach((one) => one.dispose()); scene.remove(floor.group); floor.group.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); };
 
   function build() {
@@ -776,7 +812,7 @@ export function createHouse(app) {
       const at = (k, fn) => fn(...rooms.map((r) => r[k]));
       return [at(0, Math.min) - edge, at(2, Math.max) + edge].flatMap((x) => [at(1, Math.min) - edge, at(3, Math.max) + edge].flatMap((z) => [[x, y0, z], [x, y1, z]]));
     };
-    outline = [];
+    outline = []; eaves = [];
     for (const F of FL) {
       F.glow = glows(24, uni);
       F.fig = figures(12, uni, F.u.uDim);
@@ -797,7 +833,8 @@ export function createHouse(app) {
       F.pts = [...box([[house[0], house[1] + Math.min(0, ...names.map((n) => n[1])), house[2], house[3] + Math.max(0, ...names.map((n) => n[0]))]], -.2, 0, .22), ...box(inside, 0, 1.1, .1)];
       const ridge = [0, 2].map((k) => [k ? Math.max(...inside.map((q) => q[2])) : Math.min(...inside.map((q) => q[0])), WALL_HEIGHT + RIDGE,
         (Math.min(...inside.map((q) => q[1])) + Math.max(...inside.map((q) => q[3]))) / 2]);
-      outline.push(...[...(F.f ? [] : box(all, -.2, .55, .22)), ...box(inside, 0, WALL_HEIGHT, .2), ...(F.f === top ? ridge : [])].map(([x, y, z]) => [x, y + up, z]));
+      outline.push(...[...(F.f ? [] : box(all, F.ground.base, .55 + Math.max(0, ...F.ground.yards.map((yard) => yard.up)), .22)), ...box(inside, 0, WALL_HEIGHT, .2), ...(F.f === top ? ridge : [])].map(([x, y, z]) => [x, y + up, z]));
+      if (F.f === top) eaves = [...box(inside, WALL_HEIGHT, WALL_HEIGHT, .28), ...ridge].map(([x, y, z]) => [x, y + up, z]);
     }
     TOP = top * STOREY + WALL_HEIGHT + RIDGE + .3;
     const lowest = FL[0].rooms.map((room) => room.r);
@@ -837,6 +874,19 @@ export function createHouse(app) {
     }
     return {x, y, s};
   }
+  /* how high up the screen the roof comes, at each place across it */
+  function roofOf(a, b, {x, y, s}) {
+    const D = V / 2 / Math.tan(Math.PI / 18), ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+    const at = eaves.map(([X, Y, Z]) => { const u = X * cb + Z * sb, w = Z * cb - X * sb, k = D / (D - (Y * sa + w * ca) * s); return [W / 2 + (x + u * s) * k, V / 2 - (y + (Y * ca - w * sa) * s) * k]; });
+    const left = Math.min(...at.map((p) => p[0])) - 30, right = Math.max(...at.map((p) => p[0])) + 30;
+    return (across) => {
+      if (across < left || across > right) return 1e9;
+      const u = clamp(across, left + 30, right - 30);
+      let high = 1e9;
+      for (const p of at) for (const q of at) if (p[0] <= u && q[0] >= u) high = Math.min(high, q[0] - p[0] < .5 ? Math.min(p[1], q[1]) : p[1] + (q[1] - p[1]) * (u - p[0]) / (q[0] - p[0]));
+      return high;
+    };
+  }
   const NAME = 1.15, AHEAD = 2;   // metres left clear beside the open house for a garden's name
   const gardens = () => shut || Boolean(focus?.out);   // the open house is only its rooms: a garden shows once it is tapped, or on the shut house
   const place = (id, style) => { const node = $(id); if (node._at !== style) node.style.cssText = node._at = style; };
@@ -870,6 +920,7 @@ export function createHouse(app) {
       const g = fit(outline, tilt, spin, shutBox);
       for (const F of FL) { const up = F.f * STOREY * g.s; Object.assign(F.g, {x:g.x, y:g.y + up * Math.cos(tilt), z:up * Math.sin(tilt), s:g.s, a:tilt, b:spin, d:1}); }
       uni.uM.value = g.s;
+      roofline = roofOf(tilt, spin, g);
       place("hint", `left:${(shutBox[0] + shutBox[2]) / 2}px;top:${low + 4}px`);
     } else {
       /* the floors go in columns either side of the orb, or one above the other on a phone; the higher floor is always on top */
@@ -907,13 +958,14 @@ export function createHouse(app) {
     $("out-of").hidden = !near; stage.classList.toggle("inside", near); stage.classList.toggle("shut", shut); stage.classList.toggle("idle", idling);
     $("flipn").hidden = !narrow || !!focus; $("fold").hidden = !narrow || !!focus || shut; $("hint").hidden = !shut || Boolean(replay) || idling || Boolean(alert);
     place("state", `top:${orb.y + orb.r + (narrow ? 4 : 30)}px;left:${orb.x}px`);
-    $("film").hidden = !playingFilm;
+    $("film").hidden = !playingFilm || Boolean(why);   // "Why?" shows the clip itself
     $("state").hidden = !!focus || Boolean(replay?.tale) || narrow || orb.y + orb.r + 58 > V - (shut ? 158 : 262);
     place("now", `left:${orb.x}px;top:${orb.y + orb.r + (narrow ? -20 : 14)}px`);
     const drop = day ? 0 : 50;
     place("shelf", narrow ? `bottom:${176 - drop}px;height:84px` : `bottom:${152 - drop}px;height:116px`);
     place("open", narrow ? `left:16px;right:16px;top:${V * .52}px;bottom:${180 - drop}px;overflow:auto`
       : `left:${W * .57}px;width:${Math.min(W * .36, 600)}px;top:${V * .36}px;max-height:${V * .64 - 146}px;overflow:hidden auto`);
+    drawSky();
     wake();
   }
   /* while a story is told: the house in the middle, the words along the bottom beside the orb, and the clip on a screen of its own */
@@ -928,6 +980,7 @@ export function createHouse(app) {
       const tilt = narrow ? .5 : .44, g = fit(outline, tilt, spin, box);
       for (const F of FL) { const up = F.f * STOREY * g.s; Object.assign(F.g, {x:g.x, y:g.y + up * Math.cos(tilt), z:up * Math.sin(tilt), s:g.s, a:tilt, b:spin, d:1}); }
       uni.uM.value = g.s;
+      roofline = roofOf(tilt, spin, g);
     } else {   // the floors side by side where there is the width for it, else one above the other
       const n = FL.length, across = (box[2] - box[0]) / (box[3] - box[1]) > 1.6, one = across ? (box[2] - box[0] - gap * (n - 1)) / n : (box[3] - box[1] - gap * (n - 1)) / n;
       const boxes = FL.map((F, i) => across ? [box[0] + i * (one + gap), box[1], box[0] + i * (one + gap) + one, box[3]] : [box[0], box[1] + (n - 1 - i) * (one + gap), box[2], box[1] + (n - 1 - i) * (one + gap) + one]);
@@ -978,7 +1031,7 @@ export function createHouse(app) {
     Object.assign(node, {_f:floor, _p:point, _on:true});
     return node;
   }
-  const spot = (row) => { const [a, b, c, d] = roomOf(row.room).r; return [a + (c - a) * row.p[0], row.y ? Math.min(row.y, 1.2) : .95, b + (d - b) * row.p[1]]; };
+  const spot = (row) => { const [a, b, c, d] = roomOf(row.room).r; return [a + (c - a) * row.p[0], (row.lift || 0) + (row.y ? Math.min(row.y, 1.2) : .95), b + (d - b) * row.p[1]]; };
   const pictured = (row) => row.y ? picture("bulb") : /^mdi:(?!help)[a-z0-9-]+$/.test(row.icon || "") ? `<ha-icon icon="${row.icon}"></ha-icon>` : picture(pictureOf(row));
   // on the model itself: everything in a room with a few things, only what is on in a crowded one or on a small screen
   function pinned() {
@@ -1081,7 +1134,7 @@ export function createHouse(app) {
       if (!room || focus && focus !== room) continue;
       const q = doorAt(contact);
       /* clear of what it names, so the open door, window or gate can be seen: over it on the shut house, inside the fence for a gate */
-      const point = room.out && !gardens() ? beside(room, q ? q.ns ? q.m : q.k : (room.r[0] + room.r[2]) / 2, inFront(home, room) ? AHEAD - .4 : .75) : q?.low ? (q.ns ? [q.m, .3, q.k - q.out[1] * 1.2] : [q.k - q.out[0] * 1.2, .3, q.m]) : q ? shut ? q.ns ? [q.m, 2.6, q.k + q.out[1] * .3] : [q.k + q.out[0] * .3, 2.6, q.m]
+      const point = room.out && !gardens() ? beside(room, q ? q.ns ? q.m : q.k : (room.r[0] + room.r[2]) / 2, inFront(home, room) ? AHEAD - .4 : .75) : q?.low ? (q.ns ? [q.m, .3 + q.lift, q.k - q.out[1] * 1.2] : [q.k - q.out[0] * 1.2, .3 + q.lift, q.m]) : q ? shut ? q.ns ? [q.m, 2.6, q.k + q.out[1] * .3] : [q.k + q.out[0] * .3, 2.6, q.m]
         : q.ns ? [q.m, .1, q.k + q.out[1] * (q.door ? .75 : 1)] : [q.k + q.out[0] * (q.door ? .5 : 1), q.door ? 1.3 : .4, q.m]
         : [(room.r[0] + room.r[2]) / 2, .6, room.r[3]];
       tag("o-" + contact.id, `${leaks.some((row) => row.id === contact.id) ? picture("heat") : sky.rain > .02 && q && !q.door && !q.low ? picture("drop") : ""}${own(upper(contact.name))} <i>${(lens === "watch" || focus) && !replay ? span(contact.minutes) : "open"}</i>`, "warn", room.f, point, contact.name, {});
@@ -1135,7 +1188,7 @@ export function createHouse(app) {
   /* the cameras to show, on the floors they are on: only the open room's own when one is open. What each one covers is drawn under Watch. */
   const eyes = () => lens === "mind" || !app.cameraViews() ? [] : FL.flatMap((F) => F.sight.views.filter(({camera}) => focus ? whole(camera.room) === focus : shut || !roomOf(camera.room).out).map((view) => [F, view]));
   const watching = () => lens === "watch" && app.cameraViews() && home.cameras.length > 0;   // on a phone held sideways the model is worth more than a row of stills
-  const eyeHeight = (camera) => shut ? camera.h : Math.min(camera.h, 1.2);
+  const eyeHeight = (camera) => (shut ? camera.h : Math.min(camera.h, 1.2)) + (camera.lift || 0);
   const ray2 = new T.Ray(), wallBox = new T.Box3(), turned = new T.Matrix4();
   function behind(node, F) {
     turned.copy(F.group.matrixWorld).invert();
@@ -1214,7 +1267,7 @@ export function createHouse(app) {
       if (lens === "light" || focus) for (const row of home.things) {
         if (roomOf(row.room).f !== F.f || roomOf(row.room).out && !gardens() || stateOf(row.id) !== "on" || works.some((work) => work.id === row.id)) continue;
         const p = spot(row);
-        F.glow.put([p[0], .7, p[2]], ["wax", "heat", "bed"].includes(pictureOf(row)) ? [.5, .16, .03] : [0, .4, .42], 1.5);
+        F.glow.put([p[0], .7 + (row.lift || 0), p[2]], ["wax", "heat", "bed"].includes(pictureOf(row)) ? [.5, .16, .03] : [0, .4, .42], 1.5);
       }
       F.live.start(); F.screen.start();
       for (const work of works) {
@@ -1290,7 +1343,7 @@ export function createHouse(app) {
       const to = o.sensor && open.some((contact) => contact.id === o.sensor) ? 1 : 0;   // it swings: it isn't open one moment and shut the next
       o.swing = o.swing == null || Math.abs(o.swing - to) < .01 ? to : (wake(), mix(o.swing, to, quick * .45));
       const ajar = o.swing > 0;
-      const q = (m, y, e = 0) => o.ns ? [m, y, o.k + o.out[1] * (e + off)] : [o.k + o.out[0] * (e + off), y, m];
+      const q = (m, y, e = 0) => o.ns ? [m, y + o.lift, o.k + o.out[1] * (e + off)] : [o.k + o.out[0] * (e + off), y + o.lift, m];
       const y0 = o.door ? .01 : walls ? .9 : .72, y1 = walls ? 2.05 : o.low ? 1 : o.door ? 1.05 : 1.2;
       if (o.gate) { drawGate(L, o, q, ajar, pulse); continue; }
       if (!ajar) {
@@ -1344,28 +1397,31 @@ export function createHouse(app) {
     if (pointing) for (const main of pointing.rooms) for (const room of parts(main)) {   // the room Sentient means: a line of light going up it
       if (room.f !== F.f || room.out && !gardens()) continue;
       const [a, b, c, d] = room.r, high = standing ? WALL_HEIGHT : 1.1, u = calm.matches ? .5 : (clock * .55) % 1, e = standing ? .14 : 0;
-      for (const [y, k] of [[.02, .8], [high, .8], [high * u, 1.3 * Math.sin(u * Math.PI)]]) L.path([[a - e, y, b - e], [c + e, y, b - e], [c + e, y, d + e], [a - e, y, d + e], [a - e, y, b - e]], CY, k * (.75 + .25 * pulse), 3.2);
+      const round = room.out ? cornersOf(room) : [[a - e, b - e], [c + e, b - e], [c + e, d + e], [a - e, d + e]], up = F.ground.yards.find((yard) => yard.room === room)?.up || 0;
+      for (const [y, k] of [[.02, .8], [high, .8], [high * u, 1.3 * Math.sin(u * Math.PI)]]) L.path([...round, round[0]].map(([px, pz]) => [px, y + up, pz]), CY, k * (.75 + .25 * pulse), 3.2);
     }
     if (lens === "mind" && !focus) for (const node of tags.values()) {
       if (node._c === "star" && node._f === F.f) L.seg([node._p[0], 0, node._p[2]], node._p, CY, node.getAttribute("aria-pressed") === "true" ? .9 : .35, 1.6);
     }
     if (F.sight && lens === "watch") for (const [G, {camera, x, z, edge}] of eyes()) {
       if (G !== F) continue;
-      const colour = lookedAt(camera.id) ? HEED : CY, from = [x, eyeHeight(camera), z], ground = ([a, b]) => [a, .06, b];
+      const colour = lookedAt(camera.id) ? HEED : CY, from = [x, eyeHeight(camera), z], ground = ([a, b]) => [a, .06 + F.ground.at(a, b), b];
       L.seg(from, ground(edge[0]), colour, .55, 1.6, 0, 3); L.seg(from, ground(edge.at(-1)), colour, .55, 1.6, 0, 3);
       L.path(edge.map(ground), colour, .5, 1.6, 0, 3);
       if (seen(camera.id)) {   // somebody is somewhere in this picture: where in it, nobody can say
         const [a, b] = groundOf({x, z, edge});
-        F.fig.put(a, 0, b, [1, .5, .2], 1.3);
-        L.ring(a, .03, b, .3 + .3 * ((clock * .6) % 1), HEED, 1 - (clock * .6) % 1, 2.4);
+        const up = F.ground.at(a, b);
+        F.fig.put(a, up, b, [1, .5, .2], 1.3);
+        L.ring(a, up + .03, b, .3 + .3 * ((clock * .6) % 1), HEED, 1 - (clock * .6) % 1, 2.4);
       }
     }
     if (walk?.f === F.f && (gardens() || replay?.tale)) {   // from one camera to the next: the way that was open to them, and somebody walking it
-      const u = calm.matches ? 1 : ((clock - walk.at) % 6) / 5, way = walk.way.map(([x, z]) => [x, .07, z]), [x, z] = partWay(walk.way, u);
+      const u = calm.matches ? 1 : ((clock - walk.at) % 6) / 5, [x, z] = partWay(walk.way, u), up = F.ground.at(x, z);
+      const way = (F.ground.uneven ? finely(walk.way, .2) : walk.way).map(([px, pz]) => [px, .07 + F.ground.at(px, pz), pz]);
       L.path(way, HEED, .35 + .2 * pulse, 5, 0, 3);
-      for (const [px, , pz] of way) L.ring(px, .04, pz, .16, HEED, .8, 2.4);
-      F.fig.put(x, 0, z, [1, .5, .2], 1.5);
-      L.ring(x, .05, z, .3 + .25 * ((clock * .8) % 1), HEED, 1.2 * (1 - (clock * .8) % 1), 3);
+      for (const [px, pz] of walk.way) L.ring(px, .04 + F.ground.at(px, pz), pz, .16, HEED, .8, 2.4);
+      F.fig.put(x, up, z, [1, .5, .2], 1.5);
+      L.ring(x, up + .05, z, .3 + .25 * ((clock * .8) % 1), HEED, 1.2 * (1 - (clock * .8) % 1), 3);
     }
     L.end(); F.fig.end();
   }
@@ -1417,7 +1473,7 @@ export function createHouse(app) {
   }
   function drawBeams(open) {
     beam.start();
-    if (replay?.tale && playingFilm) beamFilm();
+    if (replay?.tale && playingFilm && !why) beamFilm();
     else if (!shut && !focus && cut < .4) {
       const from = world(orbNow);
       for (const [room, colour, strong, contact] of beams(open)) {
@@ -1929,7 +1985,7 @@ export function createHouse(app) {
     else if (key === "back" || key === "next") story.step(key === "back" ? -1 : 1);
     else if (key === "pause") story.pause();
     else if (key === "sound") story.sound();
-    else if (key === "why" && told.moments[told.i]) { const m = told.moments[told.i]; story.pause(true); why = {title:shown?.name || "", row:m, live:false}; paint(); }   // the whole of it is already here
+    else if (key === "why" && told.moments[told.i]) { const m = told.moments[told.i]; story.pause(true); why = {title:shown?.name || "", row:m, live:false}; playingFilm?.rest(true); layout(); paint(); }   // the whole of it is already here
   }
   root.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !why && !replay?.tale) return;
@@ -2051,9 +2107,9 @@ export function createHouse(app) {
       if (F.c.d < .5) continue;
       F.group.updateMatrixWorld();
       line3.copy(ray.ray).applyMatrix4(inverse.copy(F.group.matrixWorld).invert());
-      for (const height of [.15, .6, 1]) {
+      for (const height of [.15, .6, 1, ...(gardens() ? F.ground.yards.filter((yard) => yard.up).map((yard) => yard.up) : [])]) {
         plane.constant = -height;
-        const p = line3.intersectPlane(plane, new T.Vector3()), room = p && [...F.inside, ...(gardens() ? F.rooms : [])].find((q) => p.x > q.r[0] && p.x < q.r[2] && p.z > q.r[1] && p.z < q.r[3]);
+        const p = line3.intersectPlane(plane, new T.Vector3()), room = p && [...F.inside, ...(gardens() ? F.rooms : [])].find((q) => holds(q, p.x, p.z));
         if (room) return partOf(home, room);
       }
     }
@@ -2066,7 +2122,8 @@ export function createHouse(app) {
     ray.setFromCamera(new T.Vector2(x / W * 2 - 1, 1 - y / V * 2), cam);
     F.group.updateMatrixWorld();
     line3.copy(ray.ray).applyMatrix4(inverse.copy(F.group.matrixWorld).invert());
-    for (const height of [1, .7, .4, .1]) {
+    const lifts = [...new Set([0, ...works.filter((row) => row.room === focus.id).map((row) => pieces.get(row.piece).lift || 0)])];
+    for (const height of lifts.flatMap((up) => [1, .7, .4, .1].map((y) => y + up))) {
       plane.constant = -height;
       const p = line3.intersectPlane(plane, new T.Vector3()), work = p && works.find((row) => {
         if (row.room !== focus.id) return false;
@@ -2310,6 +2367,7 @@ export function createHouse(app) {
         story:story.now && {i:story.now.i, n:story.now.moments.length, period:story.now.period, paused:story.now.paused, sound:story.now.sound, speaking:story.now.speaking, camera:shown?.camera || null},
         sun:{...sunNow, done:Boolean(sunDir?.done), rooms:sunlit().map((room) => room.name)}, swing:FL.flatMap((F) => F.openings).filter((o) => o.sensor).map((o) => [o.sensor, o.swing ?? null]), lamps:home.lamps.length, things:home.things.length,
         drawnOpen:FL.flatMap((F) => F.openings).filter((o) => o.sensor && stateOf(o.sensor) === "on").map((o) => `${o.gate ? "gate" : o.door ? "door" : "window"} ${o.sensor}`),
+        painted:["uWalls", "uRoof", "uDoors"].map((part) => FL[0].shell?.u[part].value.w || 0), heights:FL[0].ground.yards.map((yard) => yard.up),
         calls:gl.info.render.calls, triangles:gl.info.render.triangles, settled:!dirty, density:gl.getPixelRatio(), orbDensity:holo?.r?.getPixelRatio(),
         parts:shut ? {house:onScreen(FL[0], outline)} : Object.fromEntries(FL.map((F) => ["floor" + F.f, onScreen(F, F.pts)])), orb:[orb.x - orb.r, orb.y - orb.r, orb.x + orb.r, orb.y + orb.r]};
     },

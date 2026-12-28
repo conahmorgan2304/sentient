@@ -996,7 +996,7 @@
           "sentient_dashboard_house_checks": "出かける前や寝る前に、まだついているものや開いているものを一覧にし、家の上で光らせます。",
           "sentient_dashboard_house_troubles": "電池残量の少ないもの、応答しない機器、期限の来たやることを表示します。",
           "sentient_dashboard_house_points": "Sentientが話している部屋や機器のほうへ家が向きます。誰かが来たときはドアや門に向き、カメラを表示します。",
-          "sentient_dashboard_house_weather": "家のまわりの雨、雪、風、夜と、開いた窓から入る雨や逃げる熱を表示します。",
+          "sentient_dashboard_house_weather": "家のまわりの太陽、月、雲、雨、雪、風、夜と、開いた窓から入る雨や逃げる熱を表示します。",
           "sentient_dashboard_house_seasons": "12月のクリスマスライトなど、時期に合わせた小さな飾りです。",
           "sentient_dashboard_house_music": "どのスピーカーが再生中かを表示します。音楽を別の部屋へドラッグすると移せます。",
           "sentient_dashboard_house_moods": "部屋ごとの雰囲気とシーン。照明を長押しすると明るさと色を変えられます。",
