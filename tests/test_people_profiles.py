@@ -103,6 +103,26 @@ async def test_a_login_only_counts_as_certain_when_nobody_else_uses_it(hass: Hom
     assert rt.members.turn(speaker=None, user_id="somebody").member is None
 
 
+async def test_a_short_yes_counts_when_the_add_on_holds_the_carried_name_back(hass: HomeAssistant) -> None:
+    """Voice Recognition 0.5.1 doesn't share the name of a voice it carried over to a "yes"."""
+    rt, _sat, alex, _sam = await _profiles(hass)
+    people, weak = rt.members, voice(score=0.68)
+
+    def carried(*who):
+        return replace_share(voice(*who, score=None, lead=None, reason="carried_over"))
+
+    def ask():
+        people.ask(people.turn(speaker=weak, where="kitchen", text="what do you know about me"))
+
+    assert people.turn(speaker=carried(), where="kitchen", text="yes").member is None  # nobody was asked
+    ask()
+    assert people.turn(speaker=carried("sam"), where="kitchen", text="yes").member is None
+    ask()
+    yes = people.turn(speaker=carried(), where="kitchen", text="Yes")
+    assert yes.sure and yes.resumed and yes.member is alex
+    assert people.turn(speaker=weak, where="kitchen", text="and what else?").sure
+
+
 async def test_a_yes_settles_it_here_and_for_a_while(hass: HomeAssistant, freezer) -> None:
     rt, _sat, alex, _sam = await _profiles(hass)
     people, weak = rt.members, voice(score=0.68)

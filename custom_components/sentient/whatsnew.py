@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.8.1": [
+        "Sentient says totals for several devices again, a short yes to “Is that you?” counts again, and asking why a room was cold also mentions heating controlled from another room.",
+    ],
     "2.8.0": [
         "The 3D house: draw your garden in its real shape, with higher and lower parts and steps between them, and colour the outside walls, roof and doors. Stairs that turn show as one staircase with a half landing.",
         "The 3D house shows the sun and the moon where they really are, behind cloud when it's cloudy.",

@@ -1,4 +1,5 @@
 {
+ "Sentient says totals for several devices again, a short yes to “Is that you?” counts again, and asking why a room was cold also mentions heating controlled from another room.": "Sentient noemt weer totalen voor meerdere apparaten, een kort ja op ‘Ben jij dat?’ telt weer, en als je vraagt waarom een kamer koud was, noemt het ook verwarming die vanuit een andere kamer wordt geregeld.",
  "Wall tablets show answers again by themselves after Home Assistant restarts, and asking who was at the gate, or at any other camera, shows what it recorded.": "Wandtablets tonen antwoorden vanzelf weer nadat Home Assistant opnieuw is gestart, en als je vraagt wie er bij de poort of bij een andere camera was, zie je wat die heeft opgenomen.",
  "Voice identification uses the current match and never guesses from a previous speaker.": "Stemidentificatie gebruikt de huidige overeenkomst en raadt nooit op basis van een eerdere spreker.",
  "The house heating is already enabled.": "De verwarming van het huis staat al aan.",

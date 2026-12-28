@@ -473,12 +473,18 @@ def test_unavailable_history_does_not_draw_a_false_open_span():
     assert sa.spans(rec) == []
 
 
-async def test_a_heater_in_another_room_is_not_the_cause(hass, house, freezer, hass_admin_user, monkeypatch):
+@pytest.mark.parametrize("chosen", [False, True])
+async def test_heating_controlled_from_another_room_is_told_but_only_blamed_when_it_heats_the_house(
+        hass, house, freezer, hass_admin_user, monkeypatch, chosen):
     await cold_night(hass, freezer, window=False)
     from tests.household_day import HEATING
     living = ar.async_get(hass).async_get_area_by_name("Living room").id
     actual_area = sa.area_of
     monkeypatch.setattr(sa, "area_of", lambda hass, entity: living if entity == HEATING else actual_area(hass, entity))
+    monkeypatch.setattr(sa, "_overlap", lambda *a: 0)  # not on at all while the room cooled
+    if chosen:
+        house.rt.options["heating_entities"] = [HEATING]
     Page(hass, hass_admin_user, names=["hallway"])
     said, _ = await house.ask("Why was the bedroom cold last night?")
-    assert "The heating was" not in said and "likeliest reason" not in said
+    assert "eating was off while that happened" in said
+    assert ("likeliest reason" in said) is chosen

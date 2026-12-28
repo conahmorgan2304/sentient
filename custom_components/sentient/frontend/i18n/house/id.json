@@ -1,4 +1,5 @@
 {
+ "Sentient says totals for several devices again, a short yes to “Is that you?” counts again, and asking why a room was cold also mentions heating controlled from another room.": "Sentient kembali menyebutkan jumlah total untuk beberapa perangkat, jawaban singkat “ya” untuk “Apakah itu Anda?” kembali diterima, dan saat ditanya mengapa suatu ruangan dingin, pemanas yang dikendalikan dari ruangan lain juga disebutkan.",
  "Wall tablets show answers again by themselves after Home Assistant restarts, and asking who was at the gate, or at any other camera, shows what it recorded.": "Tablet dinding kembali menampilkan jawaban dengan sendirinya setelah Home Assistant dimulai ulang, dan bertanya siapa yang ada di gerbang atau di kamera lain menampilkan rekamannya.",
  "Voice identification uses the current match and never guesses from a previous speaker.": "Identifikasi suara menggunakan kecocokan saat ini dan tidak pernah menebak berdasarkan pembicara sebelumnya.",
  "The house heating is already enabled.": "Pemanas rumah sudah diaktifkan.",

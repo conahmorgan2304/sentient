@@ -1,4 +1,5 @@
 {
+ "Sentient says totals for several devices again, a short yes to “Is that you?” counts again, and asking why a room was cold also mentions heating controlled from another room.": "Sentient lại nói tổng số của nhiều thiết bị, câu “vâng” ngắn gọn cho “Có phải bạn không?” lại được tính, và khi hỏi vì sao một phòng lạnh, nó cũng nhắc đến hệ thống sưởi được điều khiển từ phòng khác.",
  "Wall tablets show answers again by themselves after Home Assistant restarts, and asking who was at the gate, or at any other camera, shows what it recorded.": "Máy tính bảng treo tường tự hiển thị lại câu trả lời sau khi Home Assistant khởi động lại, và khi hỏi ai đã ở cổng hay ở camera khác, bạn sẽ thấy những gì camera đã ghi.",
  "Voice identification uses the current match and never guesses from a previous speaker.": "Nhận dạng giọng nói dùng kết quả khớp hiện tại và không bao giờ suy đoán từ người nói trước.",
  "The house heating is already enabled.": "Hệ thống sưởi trong nhà đã được bật.",

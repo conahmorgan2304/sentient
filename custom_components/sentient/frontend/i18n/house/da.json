@@ -1,4 +1,5 @@
 {
+ "Sentient says totals for several devices again, a short yes to “Is that you?” counts again, and asking why a room was cold also mentions heating controlled from another room.": "Sentient siger igen det samlede antal for flere enheder, et kort ja til „Er det dig?“ tæller igen, og spørger du, hvorfor et rum var koldt, nævnes også varme, der styres fra et andet rum.",
  "Wall tablets show answers again by themselves after Home Assistant restarts, and asking who was at the gate, or at any other camera, shows what it recorded.": "Vægtablets viser igen svar af sig selv, når Home Assistant er genstartet, og spørger du, hvem der var ved lågen eller ved et andet kamera, vises det, kameraet optog.",
  "Voice identification uses the current match and never guesses from a previous speaker.": "Stemmegenkendelse bruger det aktuelle match og gætter aldrig ud fra en tidligere taler.",
  "The house heating is already enabled.": "Husets varme er allerede slået til.",

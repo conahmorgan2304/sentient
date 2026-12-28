@@ -49,6 +49,10 @@ _STATES = re.compile(r"\b(?:is|are|was|were|has|have|had|been|did|didn't|it's|th
                      r"switched|started|stopped|finished|ran|got|dropped|reached|rose|fell|hit|left|arrived|rang|recorded|used|\w+'s)\b", re.I)
 _AT_LEAST = re.compile(r"\bat least\b", re.I)
 _TOTAL = re.compile(r"\b(?:total|altogether|in all|combined|between them|overall)\b", re.I)
+_KINDS_OF_THING = re.compile(r"\b(?:lights?|doors?|windows?|devices?|people|rooms?|sensors?|cameras?)$", re.I)
+_OF_ONE = re.compile(r"\s+(?:for|by|with|on|from|in|at)\s+(?:the |your )?")
+_AND = re.compile(r"\s*(?:,|&|,?\s*and\b|,?\s*or\b)\s*(?:the |your )?")
+_IN_A_ROW = re.compile(r"(?:\b\d+(?:, and |, | and ))+$")
 _SUBJECT_KEYS = ("device", "name", "friendly_name", "room", "camera", "area")
 _NOT_COUNTS = {"hours", "limit", "version", "id", "battery", "surprise", "confidence", "entity_id", "device_id", "port"}
 _COUNTED = re.compile(r"count|times|number|total|_used$|^all_")
@@ -131,9 +135,10 @@ class Evidence:
     lengths: set[float] = field(default_factory=set)
     numbers: set[float] = field(default_factory=set)
     counts: set[float] = field(default_factory=set)  # numbers the tool calls a count
-    counts_by_key: dict[str, set[float]] = field(default_factory=dict)
-    count_windows: set[tuple[str | None, str | None]] = field(default_factory=set)
-    incomplete: bool = False
+    # {(what was counted, the time it covers): {device: its counts}}, and counts that are for no one device: for totals
+    tally: dict[tuple[str, Any], dict[str, set[float]]] = field(default_factory=dict)
+    overall: set[float] = field(default_factory=set)
+    partial: set[tuple[str, Any]] = field(default_factory=set)  # (device, time) with part of its record missing
     sizes: set[float] = field(default_factory=set)  # how long its lists are: only a guide when it gives no count
     about: dict[str, Evidence] = field(default_factory=dict)
     leaves: int = 0
@@ -141,31 +146,40 @@ class Evidence:
     def add(self, value: Any, key: str = "") -> None:
         self._walk(value, key, [self])
 
-    def _walk(self, value: Any, key: str, into: list[Evidence], row: bool = False) -> None:
+    def _walk(self, value: Any, key: str, into: list[Evidence], row: bool = False, who: str | None = None, when: Any = None) -> None:
         self.leaves += 1
         if self.leaves > MAX_LEAVES:
             return
         if isinstance(value, dict):
             name = next((str(value[k]) for k in _SUBJECT_KEYS if isinstance(value.get(k), str) and value[k].strip()), None)
+            if value.get("from") is not None and value.get("to") is not None:
+                when = (str(value["from"]), str(value["to"]))
+            elif isinstance(value.get("period"), str):
+                when = value["period"]
             if name and len(into) < 3:
-                subject = self.about.setdefault(_name(name), Evidence())
-                subject.count_windows.add(tuple(str(value[k]) if value.get(k) is not None else None for k in ("from", "to")))
-                subject.incomplete |= bool(value.get("incomplete"))
-                into = [*into, subject]
+                who = _name(name)
+                into = [*into, self.about.setdefault(who, Evidence())]
+                if value.get("incomplete"):
+                    self.partial.add((who, when))
             for k, v in value.items():
                 if k in _BOUNDS and not (k in _ITS_OWN and (row or not isinstance(v, str))):
                     continue
-                self._walk(v, str(k), into, row)
+                self._walk(v, str(k), into, row, who, when)
         elif isinstance(value, (list, tuple)):
             for each in into:
                 each.sizes.add(float(len(value)))
             for v in value:
-                self._walk(v, key, into, True)
+                self._walk(v, key, into, True, who, when)
         elif isinstance(value, bool) or value is None:
             return
         elif isinstance(value, (int, float)):
             for each in into:
                 each._number(float(value), key.lower())
+            if key.lower() not in _NOT_COUNTS and _COUNTED.search(key.lower()):
+                if who is None:
+                    self.overall.add(float(value))
+                elif when is not None:
+                    self.tally.setdefault((key.lower(), when), {}).setdefault(who, set()).add(float(value))
         else:
             for each in into:
                 each._text(str(value), key.lower())
@@ -185,7 +199,6 @@ class Evidence:
             self.numbers.add(value)
             if _COUNTED.search(key):
                 self.counts.add(value)
-                self.counts_by_key.setdefault(key, set()).add(value)
         elif key == "battery":
             self.percents.add(value)
 
@@ -207,10 +220,35 @@ class Evidence:
             for number in re.findall(r"(?<![\w:.-])-?\d+(?:\.\d+)?(?![\w:-])", rest):
                 self._number(float(number), key)
 
-    def supports(self, figure: Figure, *, rough: bool, now: datetime, total: bool = False) -> bool:
-        return any(self._one(figure.kind, value, rough, now, total) for value in figure.values)
+    def totals(self, names: Iterable[str] = ()) -> set[float]:
+        """What the counts come to: several devices over the same time, or one device over times that follow on from each
+        other. Only whole records and one count for each are added up. No *names*: everything that was looked up."""
+        names, out = set(names), set()
+        periods: dict[tuple[str, str], dict[Any, float]] = {}
+        for (key, when), by in self.tally.items():
+            sure = {name: next(iter(n)) for name, n in by.items() if len(n) == 1 and (name, when) not in self.partial}
+            wanted = names or set(by)
+            if len(wanted) > 1 and wanted <= set(sure):
+                out.add(sum(sure[name] for name in wanted))
+            for name, count in sure.items():
+                if isinstance(when, tuple) and (not names or names == {name}):
+                    periods.setdefault((key, name), {})[when] = count
+        for spans in periods.values():
+            firsts = [w for w in spans if not any(other[1] == w[0] for other in spans)]
+            if len(spans) < 2 or len(firsts) != 1:
+                continue
+            at, seen = firsts[0], []
+            while at is not None and at not in seen:
+                seen.append(at)
+                at = next((w for w in spans if w[0] == at[1]), None)
+            if len(seen) == len(spans):
+                out.add(sum(spans.values()))
+        return out
 
-    def _one(self, kind: str, value: float, rough: bool, now: datetime, total: bool) -> bool:
+    def supports(self, figure: Figure, *, rough: bool, now: datetime) -> bool:
+        return any(self._one(figure.kind, value, rough, now) for value in figure.values)
+
+    def _one(self, kind: str, value: float, rough: bool, now: datetime) -> bool:
         if kind == "count":
             pool = self.counts or self.numbers | self.sizes
             return value in pool or rough and any(
@@ -251,6 +289,7 @@ class Checker:
         self.looked = False
         self.asked = Evidence()
         self.asked._text(asked)
+        self._question = _name(asked)
         self.background = Evidence()
         self._read: set[str] = set()
 
@@ -278,56 +317,93 @@ class Checker:
         rough, total = bool(_ROUGH.search(sentence)), bool(_TOTAL.search(sentence))
         out = []
         stated = figures(sentence)
-        # Explicit history counts describe individual devices. Do not borrow a different
-        # device's number just because both names occur in the same sentence.
-        scoped = {name: self.evidence.about[name] for name in named}
-        count_scoped = len(scoped) > 1 and any(item.counts for item in scoped.values())
-        spoken = _digits(sentence).casefold()
-        positions = sorted((m.start(), m.end(), name) for name in scoped
-                           for m in re.finditer(rf"\b{re.escape(_digits(name))}\b", spoken))
-        count_figures = [figure for figure in stated if figure.kind == "count"]
-        totals = set()
-        windows = set.union(*(item.count_windows for item in scoped.values())) if scoped else set()
-        if (total and count_scoped and len(count_figures) == 1 and len(windows) == 1
-                and all(start is not None and end is not None for start, end in windows)
-                and all(item.counts and not item.incomplete for item in scoped.values())):
-            # Sum only one explicit, same-kind count per distinct named device.
-            common = set.intersection(*(set(item.counts_by_key) for item in scoped.values()))
-            for key in common:
-                values = [item.counts_by_key[key] for item in scoped.values()]
-                if all(len(value) == 1 for value in values):
-                    totals.add(sum(next(iter(value)) for value in values))
+        counts = [figure for figure in stated if figure.kind == "count"]
+        misplaced = self._misplaced(sentence, named, counts, rough, total, now) if len(named) > 1 and any(
+            self.evidence.about[name].counts for name in named) else None
         for figure in stated:
-            if figure.kind == "count" and count_scoped:
-                if total and len(count_figures) == 1:
-                    if not any(value in totals for value in figure.values):
+            if figure.kind == "count":
+                if _AT_LEAST.search(sentence):
+                    continue
+                if misplaced is not None:
+                    if figure in misplaced:
                         out.append(figure)
                     continue
-                if len(count_figures) == 1:
-                    # A single number describing more than one device is ambiguous
-                    # unless it explicitly applies to each of them.
-                    if not re.search(r"\beach\b", sentence, re.I) or not all(
-                        item.counts and item.supports(figure, rough=rough, now=now) for item in scoped.values()
-                    ):
-                        out.append(figure)
+                if total and self._adds_up(sentence, named, counts, figure):
                     continue
-                previous = [name for _, end, name in positions if end <= figure.start]
-                if not previous or not scoped[previous[-1]].counts or not scoped[previous[-1]].supports(figure, rough=rough, now=now):
-                    out.append(figure)
-                continue
-            if figure.kind == "count" and _AT_LEAST.search(sentence):
-                continue
             own = self.evidence.about[named[0]] if len(named) == 1 else None
             if own is not None and own.has(figure.kind) and (not total or figure.kind == "count"):
                 if not own.supports(figure, rough=rough, now=now):
                     out.append(figure)
                 continue
-            if self.evidence.supports(figure, rough=rough, now=now, total=total) or self.asked.supports(figure, rough=False, now=now):
+            if self.evidence.supports(figure, rough=rough, now=now) or self.asked.supports(figure, rough=False, now=now):
                 continue
             if figure.kind != "count" and self.background.supports(figure, rough=rough, now=now):
                 continue
             out.append(figure)
         return out
+
+    def _adds_up(self, sentence: str, named: list[str], counts: list[Figure], figure: Figure) -> bool:
+        """A stated total, with one device named or none. "The kitchen light came on 43 times in total" is about that light
+        alone; "it came on 32 times, so 43 times in total" and "43 times, with the kitchen light" are about all of them."""
+        right = self.evidence.totals(named) if named else self.evidence.totals() | self.evidence.overall
+        if len(asked := {name for name in self.evidence.about if len(name) > 2 and re.search(rf"\b{re.escape(name)}\b", self._question)}) > 1:
+            right |= self.evidence.totals(asked)
+        if named and (counts[0] is not figure or min(self._places(sentence, named), default=(0,))[0] > figure.start):
+            right |= self.evidence.totals() | self.evidence.overall
+            if len(counts) > 1 and counts[0] is figure:
+                right |= self.evidence.counts  # "it came on 32 times, so with the kitchen light that's 43 in total"
+        return any(value in right for value in figure.values)
+
+    @staticmethod
+    def _places(sentence: str, named: Iterable[str]) -> list[tuple[int, int, str]]:
+        """Where each device is named, by the offsets figures() uses."""
+        spoken = _digits(sentence).casefold()
+        return sorted((m.start(), m.end(), name) for name in named for m in re.finditer(rf"\b{re.escape(_digits(name))}\b", spoken))
+
+    def _misplaced(self, sentence: str, named: list[str], counts: list[Figure], rough: bool, total: bool, now: datetime) -> list[Figure]:
+        """The counts in a sentence about several devices that aren't the count of the one they're said of, nor their total."""
+        spoken, places = _digits(sentence).casefold(), self._places(sentence, named)
+        sums = self.evidence.totals(named) | (self.evidence.overall if total else set())
+
+        def fits(figure: Figure, name: str) -> bool:
+            about = self.evidence.about[name]
+            return bool(about.counts) and about.supports(figure, rough=rough, now=now)
+
+        def right(figure: Figure) -> bool:
+            if total and any(value in sums for value in figure.values):
+                return True
+            if _KINDS_OF_THING.search(figure.said):  # "2 lights": how many of them, not how often
+                return figure.values[0] == len(named) or self.evidence.supports(figure, rough=rough, now=now)
+            if not places:
+                return any(fits(figure, name) for name in named)
+            after = _OF_ONE.match(spoken, figure.start + len(figure.said))
+            if after and (name := next((n for start, _, n in places if start == after.end()), None)):
+                return fits(figure, name)  # "11 times for the kitchen light"
+            before = [place for place in places if place[1] <= figure.start]
+            if not before:
+                return fits(figure, places[0][2])
+            together = [before[-1]]  # "the kitchen light and the hallway light"
+            for place in reversed(before[:-1]):
+                if not _AND.fullmatch(spoken[place[1]:together[0][0]]):
+                    break
+                together.insert(0, place)
+            names = [name for _, _, name in together]
+            if len(names) > 1:
+                following = min((start for start, _, _ in places if start > figure.start), default=len(spoken))
+                these = [c for c in counts if together[-1][1] <= c.start < following]
+                if (row := _IN_A_ROW.search(spoken[:figure.start])) and len(numbers := re.findall(r"\d+", row[0])) + 1 == len(names):
+                    return all(float(n) in self.evidence.about[name].counts for n, name in zip(numbers, names)) and fits(figure, names[-1])
+                if len(these) == len(names):  # "... came on 11 times and 32 times"
+                    return fits(figure, names[these.index(figure)])
+                return not total and (any(value in sums for value in figure.values) or all(fits(figure, name) for name in names))
+            if re.search(r"\b(?:each|both)\b", spoken):
+                return all(fits(figure, name) for name in named)
+            if re.search(r"\bit\b", spoken[before[-1][1]:figure.start]):
+                return any(fits(figure, name) for name in named)  # whichever "it" is
+            than = len(before) > 1 and re.search(r"\bthan (?:the |your )?$", spoken[before[-2][1]:before[-1][0]])
+            return fits(figure, names[0]) or bool(than) and fits(figure, before[-2][2])
+
+        return [figure for figure in counts if not right(figure)]
 
 
 def sentences(text: str) -> list[str]:
