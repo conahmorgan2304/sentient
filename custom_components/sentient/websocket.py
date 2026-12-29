@@ -1986,6 +1986,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_house_why)
     websocket_api.async_register_command(hass, ws_house_story)
     websocket_api.async_register_command(hass, ws_house_voice)
+    websocket_api.async_register_command(hass, ws_house_people)
     websocket_api.async_register_command(hass, ws_critical_test)
     websocket_api.async_register_command(hass, ws_reading_try)
     websocket_api.async_register_command(hass, ws_reading_stop)
@@ -2156,6 +2157,22 @@ async def ws_house_voice(hass: HomeAssistant, connection, msg: dict[str, Any]) -
     """One line of the story as sound, for the screen that shows it to play itself."""
     if (story := _house_story(hass, connection, msg, "story")) is not None:
         connection.send_result(msg["id"], {"url": await story.voice(msg["text"])})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sentient/house/people"})
+@page_access
+@callback
+def ws_house_people(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Where in each camera's picture somebody is, as it changes, for as long as the house view is open."""
+    from .live_people import switched_on
+
+    entry = _entry(hass)
+    if entry is None or not switched_on(_current(entry)):
+        connection.send_error(msg["id"], "not_enabled", "That part of the 3D house is turned off.")
+        return
+    connection.send_result(msg["id"])
+    connection.subscriptions[msg["id"]] = entry.runtime_data.security_events.live.subscribe(
+        lambda event: connection.send_message(websocket_api.event_message(msg["id"], event)), _readable(connection))
 
 
 @websocket_api.websocket_command({vol.Required("type"): "sentient/dashboard"})

@@ -1958,3 +1958,111 @@ test("a blind, a kind of door, curved steps and roof panels are chosen in the ed
   await page.waitForFunction(() => card._house.inspect().baked);
   assert.equal(await page.evaluate(() => card._house.inspect().broken), false);
 }));
+
+/* A plain house with a long garden whose far part is lower, seen by one camera on the house and one on the shed. The walk is two real
+   cameras' own points of one person coming up from the far end (Frigate's numbers, no picture): [across, down, seconds]. */
+const GARDEN = {floors:[{id:"g", name:"Ground"}], stairs:[], openings:[],
+  rooms:[{id:"cook", name:"Kitchen", f:0, r:[-3.95, -2.45, .95, 2.55], kind:"kitchen"}, {id:"den", name:"Living room", f:0, r:[.95, -2.45, 3.95, 2.55], kind:"living"},
+    {id:"yard", name:"Garden", f:0, r:[-3.95, 2.55, 3.95, 14.55], kind:"garden", out:1}, {id:"low", name:"Garden", f:0, r:[-3.95, 5.35, 3.95, 14.55], kind:"garden", of:"yard", out:1, up:-.5}],
+  items:[{id:"st", name:"Steps", kind:"steps", f:0, r:[-.15, 5.3, .95, 6.3]}, {id:"hut", name:"Shed", kind:"shed", f:0, r:[-3.9, 7, -1.6, 9]}],
+  places:{"camera.back":{room:"den", p:[.451, 1], aim:181, h:4.4, wide:94, far:8, tilt:56}, "camera.shed":{room:"low", p:[.38, .18], aim:151, h:2.3, wide:104, far:7.25, tilt:48}}};
+const WALK = [["shed", .566, .606, 0], ["shed", .552, .615, .2], ["shed", .512, .673, 3.2]];
+const COMING = [[.762, .774, .2], [.734, .678, .7], [.712, .56, 1], [.695, .42, 1.8], [.675, .277, 2.8]];
+const watched = (page, plan) => page.evaluate((plan) => {
+  const add = (id, state, name) => [id, {entity_id:id, state, attributes:{friendly_name:name}, last_changed:new Date().toISOString(), last_updated:new Date().toISOString()}];
+  window.heard = null; window.refused = false; window.left = 0;
+  const connection = {...card._hass.connection, subscribeMessage:async (fn, msg) => {
+    if (msg.type !== "sentient/house/people") return () => {};
+    if (refused) throw {code:"not_enabled"};
+    window.heard = fn; return () => { left++; if (heard === fn) heard = null; };
+  }};
+  card.hass = {...card._hass, connection, states:{...card._hass.states, ...Object.fromEntries([add("camera.back", "idle", "Back"), add("camera.shed", "idle", "Shed"),
+    add("binary_sensor.back_person_occupancy", "off", "Person"), add("binary_sensor.shed_person_occupancy", "off", "Person")])}};
+  settings.house = {plan}; settings.sentient_dashboard_cameras = ["camera.back", "camera.shed"];
+  for (const notify of subscribers) notify();
+}, plan);
+const person = (page, id, camera, at, more = {}) => page.evaluate((row) => heard({people:[row]}), {id, camera, at, ratio:9 / 16, ago:.2, ...more});
+
+test("somebody outside stands where the camera saw them, on this floor of the garden, and is marked once they are gone", async () => withPage({width:1280, height:800}, async ({page, open}) => {
+  await open(true);
+  await watched(page, GARDEN);
+  await page.waitForFunction(() => card._profile.cameras.includes("camera.shed") && card._settings.settings.house.plan);
+  await page.locator("[data-house]").click();
+  await page.waitForFunction(() => card._house?.showing && card._house.inspect().baked && window.heard);
+  const people = () => page.evaluate(() => card._house.inspect().people), one = async (n) => { await page.waitForFunction((n) => card._house.inspect().people.spots.length === n, n); return people(); };
+  assert.deepEqual(await people(), {spots:[], areas:[], last:null});
+  const at = [];
+  for (const [i, [u, v]] of COMING.entries()) {
+    await person(page, "a", "camera.back", [u, v]);
+    if (i) await page.waitForFunction((was) => { const {spots} = card._house.inspect().people; return spots[0] && JSON.stringify(spots[0].p) !== was; }, JSON.stringify(at.at(-1)));
+    await page.waitForFunction(() => card._house.inspect().people.spots[0]?.walking === false);
+    at.push((await one(1)).spots[0].p);
+  }
+  for (let i = 1; i < at.length; i++) assert(at[i][1] > at[i - 1][1], `down the garden: ${JSON.stringify(at)}`);
+  assert(at.every(([x, z]) => x > -3.95 && x < 3.95 && z > 2.55 && z < 14.55), `in the garden: ${JSON.stringify(at)}`);
+  await page.waitForTimeout(700);
+  assert.deepEqual((await people()).spots[0].p, at.at(-1), "it doesn't walk on by itself");
+  await person(page, "a", "camera.back", [.7, 1]);   // the feet are below the picture
+  await page.waitForFunction(() => card._house.inspect().people.areas.length === 1);
+  assert.deepEqual((await people()).spots, []);
+  await person(page, "a", "camera.back", COMING[2]);
+  const spot = (await one(1)).spots[0].p;
+  if (process.env.SHOTS) for (const [name, look] of [["live-shut", ""], ["live-garden", "[data-look=yard]"], ["live-watch", "[data-lens-to=watch]"]]) { if (look) await page.evaluate((s) => inHouse(s)?.click(), look); await page.waitForTimeout(1500); await page.screenshot({path:join(process.env.SHOTS, name + ".png")}); }
+  await person(page, "a", "camera.back", COMING[2], {over:true});
+  await page.waitForFunction(() => card._house.inspect().people.last);
+  assert.deepEqual((await people()).last.p.map((v) => v.toFixed(2)), spot.map((v) => v.toFixed(2)), "the last real spot");
+  await page.waitForFunction(() => [...card._house.el.shadowRoot.querySelectorAll(".tag.last")].some((tag) => tag.textContent === "Last seen here"));
+  await person(page, "b", "camera.shed", WALK[2].slice(1, 3));
+  assert.equal((await one(1)).last, null, "somebody is seen again, so the old mark goes");
+  await page.waitForFunction(() => !card._house.el.shadowRoot.querySelector(".tag.last"));
+
+  // guests see none of it, and nothing is asked for once it is switched off or the view is closed
+  await page.evaluate(() => { settings.house = {...settings.house, people:false}; for (const notify of subscribers) notify(); });
+  await page.waitForFunction(() => !window.heard && left === 1 && !card._house.inspect().people.spots.length);
+  await page.evaluate(() => { settings.house = {...settings.house, people:true}; for (const notify of subscribers) notify(); });
+  await page.waitForFunction(() => window.heard);
+  await person(page, "c", "camera.shed", WALK[0].slice(1, 3));
+  await one(1);
+  await page.locator("#flip, #flipn").and(page.locator(":visible")).first().click();
+  await page.waitForFunction(() => !card._house.showing && !window.heard);
+}));
+
+test("a camera is lined up by standing where it sees you, and can have two lenses", async () => withPage({width:900, height:1000}, async ({page, open}) => {
+  await open(true);
+  const askew = structuredClone(GARDEN);
+  Object.assign(askew.places["camera.back"], {aim:190, tilt:49});
+  await watched(page, askew);
+  await page.waitForFunction(() => card._profile.cameras.includes("camera.shed") && card._settings.settings.house.plan);
+  await page.evaluate(() => {edit();});
+  const editor = page.locator(".house-editor #edit"), peek = () => page.evaluate(() => { const {P, s, ox, oy, sel, plan} = document.querySelector(".house-editor").editor.peek(); return {s, ox, oy, sel, plan, rooms:P.rooms.length}; });
+  await editor.locator('[data-mode="things"]').click();
+  const board = await editor.locator("svg.board").boundingBox(), tap = async ([x, z]) => { const {s, ox, oy} = await peek(); await page.mouse.click(board.x + ox + x * s, board.y + oy + z * s); };
+  await tap([.95 + 3 * .451, 2.55]);
+  assert.deepEqual((await peek()).sel, {t:"camera", id:"camera.back"});
+  await editor.locator('[data-e="stand"]').click();
+  await page.waitForFunction(() => window.heard);
+  await editor.getByText("The camera doesn’t see you yet").waitFor();
+  const {seenAt} = await module$("plan"), real = GARDEN.places["camera.back"], from = [.95 + 3 * .451, 2.55];
+  for (const [x, z] of [[1, 4.6], [3, 5], [-1, 4.8], [0, 5.1], [2, 4.2]]) {
+    await person(page, "me", "camera.back", seenAt(real, 9 / 16)(x - from[0], z - from[1]));
+    await editor.getByText("The camera sees you. Stand still").waitFor();
+    const n = await page.evaluate(() => document.querySelector(".house-editor").shadowRoot.querySelectorAll(".stood").length);
+    await tap([x, z]);
+    await page.waitForFunction((n) => document.querySelector(".house-editor").shadowRoot.querySelectorAll(".stood").length === n + 1, n);
+  }
+  if (process.env.SHOTS) await page.screenshot({path:join(process.env.SHOTS, "line-up.png")});
+  await editor.locator('[data-e="better"]').click();
+  const {aim, tilt} = (await peek()).plan.places["camera.back"];
+  assert(Math.abs(aim - real.aim) < 3 && Math.abs(tilt - real.tilt) < 3, `${aim} ${tilt}`);
+  await editor.locator('[data-e="stood"]').click();
+  await page.waitForFunction(() => !window.heard);
+  await editor.locator('[data-s="lenses"]').selectOption("above");
+  await editor.locator('[data-v="tilt2"]').fill("30");
+  await editor.locator('[data-v="tilt2"]').press("Enter");
+  if (process.env.SHOTS) await page.screenshot({path:join(process.env.SHOTS, "two-lenses.png")});
+  await editor.locator('[data-e="save"]').click();
+  await page.waitForFunction(() => window.saved);
+  const kept = await page.evaluate(() => saved.plan.places["camera.back"]);
+  assert.deepEqual([kept.lenses, kept.tilt2, kept.aim], ["above", 30, aim]);
+  assert(Number.isFinite(kept.aim2) && Number.isFinite(kept.wide2));
+}));

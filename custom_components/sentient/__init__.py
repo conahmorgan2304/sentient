@@ -1239,6 +1239,7 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
         old.update({k: options[k] for k in changed if k in options})
         for k in changed - options.keys():
             old.pop(k, None)
+        entry.runtime_data.security_events.live.configure(old)  # nobody is followed on the house once it, or that part of it, is off
         return
     # Sidebar visibility changes do not affect voice permissions, camera analysis or AI tasks.
     if changed <= {CONF_SIDEBAR, CONF_PAGE_ADMIN_ONLY}:

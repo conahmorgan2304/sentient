@@ -1,7 +1,7 @@
 /* The house view's model. Turns a plan into a lit scale model. Light is worked out once, when the plan loads: how much of each lamp reaches each
    point, with soft shadows, through doorways and windows. After that a lamp changing is one number, so it costs a tablet nothing. */
 import { T } from "./vendor/three-r170.js";
-import { FLAT, hostOf, inFront, isGate, isLow, lookDown, sightOf, spotsOf, wallsOf } from "./sentient-dashboard-house-plan.js";
+import { FLAT, hostOf, inFront, isGate, isLow, lensesOf, lookDown, sightOf, spotsOf, wallsOf } from "./sentient-dashboard-house-plan.js";
 import { flightsOf, groundOf, outlineOf, railsOf, sideAt } from "./sentient-dashboard-house-ground.js";
 import { isGlass, letsThrough } from "./sentient-dashboard-house-blinds.js";
 import { OUTDOORS, sketch, work } from "./sentient-dashboard-house-machines.js";
@@ -1402,7 +1402,7 @@ function spread(ground, { x, z, edge }, y) {
   return out.flatMap((piece) => (piece.length > 3 ? [piece.slice(0, 3), [piece[0], piece[2], piece[3]]] : [piece]));
 }
 export function sights(home, f, uni, dim) {
-  const cameras = home.cameras.filter((camera) => home.rooms.find((room) => room.id === camera.room).f === f).slice(0, 16),
+  const cameras = home.cameras.filter((camera) => home.rooms.find((room) => room.id === camera.room).f === f).flatMap(lensesOf).slice(0, 16),
     walls = wallsOf(home, f),
     ground = groundOf(home, f),
     at = [],
@@ -1488,14 +1488,17 @@ export function pictures(home, F, uni) {
       on: u.uOn,
       /* a new still, no bigger than it needs to be */
       show(image) {
-        const w = Math.min(640, image.naturalWidth || 640),
-          h = Math.round((w * (image.naturalHeight || 360)) / (image.naturalWidth || 640));
+        const [l, t, r, b] = camera.part || [0, 0, 1, 1], // only this lens's piece of it
+          full = [image.naturalWidth || 640, image.naturalHeight || 360],
+          from = [l * full[0], t * full[1], (r - l) * full[0], (b - t) * full[1]],
+          w = Math.min(640, Math.round(from[2])),
+          h = Math.round((w * from[3]) / from[2]);
         if (canvas.width !== w || canvas.height !== h) {
           canvas.width = w;
           canvas.height = h;
           map.dispose();
         }
-        canvas.getContext("2d").drawImage(image, 0, 0, w, h);
+        canvas.getContext("2d").drawImage(image, ...from, 0, 0, w, h);
         map.needsUpdate = true;
         const bent = camera.wide > FLAT ? 1 : 0,
           half = (camera.wide * Math.PI) / 360,
