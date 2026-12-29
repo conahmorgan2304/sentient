@@ -13,6 +13,8 @@ Fixed:
 
 - The setup doctor said Frigate was offline in a house without Frigate, and the warning never went away (#542). An MQTT broker can keep an old "offline" message for Frigate, so the two Frigate warnings now appear only where the Frigate integration is set up.
 - Each problem in the setup doctor has a **Check again** button. The words "CHECK" and "FIX" looked like buttons but did nothing.
+- The pose overlay was refused on a camera in **Cameras allowed despite hidden zones** unless a security setting also named that camera. Being on the list is now enough.
+- 3D house: a camera clip no longer shows its still picture round the edges.
 
 ## 2.10.1
 

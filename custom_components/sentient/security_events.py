@@ -307,6 +307,8 @@ class SecurityEvents:
         if event and (existing := self.items.get(event["id"])) and (existing["camera"] != event["camera"] or existing["start"] != event["start"]):
             return None
         if not event or not self.tracking or event["camera"] not in self.cameras():
+            if event and self.tracking and (checks := getattr(self.runtime(), "body_checks", None)) is not None:
+                checks.take(event)  # it may be chosen for body checks without being a security camera
             return event
         previous = self.items.get(event["id"])
         if previous:

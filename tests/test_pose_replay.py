@@ -249,6 +249,13 @@ async def test_disabled_private_and_non_admin_never_dispatch(hass, hass_ws_clien
         assert pose_replay.binding(hass, rt, owner, camera)
         rt.options["security_event_hidden_zones"] = [f"{rng}/Quiet"]
         assert pose_replay.binding(hass, rt, owner, camera)
+        watched = rt.options.pop("clip_cameras")  # a camera no other security setting names
+        assert pose_replay.binding(hass, rt, owner, camera)
+        rt.options["pose_hidden_zone_cameras"] = []
+        rt.options.pop("security_event_hidden_zones")
+        assert not pose_replay.binding(hass, rt, owner, camera)
+        rt.options.update({"clip_cameras": watched, "pose_hidden_zone_cameras": [camera],
+                           "security_event_hidden_zones": [f"{rng}/Quiet"]})
         in_quiet = {"camera": rng, "zones": ["Quiet"]}
         assert not rt.security_events.in_scope(in_quiet)  # an event only in the hidden zone stays hidden
         set_guest_mode(hass, entry, True)

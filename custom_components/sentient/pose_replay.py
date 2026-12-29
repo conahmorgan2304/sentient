@@ -15,7 +15,7 @@ from homeassistant.util import dt as dt_util
 from . import pose_protocol as protocol, visual_search
 from .cameras import is_duplicate_view
 from .camsecurity import FRIGATE_ZONES
-from .const import CONF_HIDE_SUBSTREAMS, CONF_POSE_HIDDEN_ZONES
+from .const import CONF_BODY_CAMERAS, CONF_HIDE_SUBSTREAMS, CONF_POSE_HIDDEN_ZONES
 from .frigate_health import CONF_FRIGATE_HEALTH
 from .incidents import configured_cameras
 from .security_events import normal_event, safe_id
@@ -30,15 +30,18 @@ def enabled(rt):
 
 def binding(hass, rt, user, entity):
     """A full frame can include a hidden zone even when the event never entered it. No user means Sentient's own check."""
+    accepted = rt.options.get(CONF_POSE_HIDDEN_ZONES) or ()
+    checked = (rt.options.get(CONF_BODY_CAMERAS) or ()) if user is None else ()
+    # a camera named for the overlay or the checks needn't be a security camera too
     if (not enabled(rt) or rt.speech.guest_mode or (user is not None and not (user.is_admin and user.is_active))
             or len(hass.config_entries.async_entries("frigate")) != 1
-            or entity not in configured_cameras(hass, rt.options)
+            or (entity not in accepted and entity not in checked and entity not in configured_cameras(hass, rt.options))
             or (rt.options.get(CONF_HIDE_SUBSTREAMS, True) and is_duplicate_view(hass, entity))
             or not (source := visual_search._camera(hass, rt, user, entity))):
         return None
     url, upstream, entry_id = source
     registered = entity_registry.async_get(hass).async_get(entity)
-    if entity in (rt.options.get(CONF_POSE_HIDDEN_ZONES) or ()):
+    if entity in accepted:
         return url, upstream, entry_id, registered.id  # an administrator accepted the whole picture for this camera
     local = entity.removeprefix("camera.").casefold()
     names = {local, upstream.casefold()}

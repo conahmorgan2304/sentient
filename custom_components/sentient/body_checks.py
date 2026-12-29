@@ -35,6 +35,7 @@ MOST_TRIES = 3
 MOST_WAITS = 30
 MAX_RESULTS = 3000
 RECENT = 30
+MOST_EXTRA = 300
 ISSUE = "body_checks_finished"
 
 
@@ -49,6 +50,7 @@ class BodyChecks:
         self._store = Store(hass, 1, f"{DOMAIN}.{entry_id}.body_checks")
         self.trial = {}
         self.results = {}
+        self._extra = {}  # finished events of chosen cameras that Security doesn't list, until they are checked
         self._task = self._timer = self._end = None
         self._later, self._tries, self._waits = {}, Counter(), Counter()
         self._failures = 0
@@ -70,6 +72,7 @@ class BodyChecks:
                 self.trial = trial
             self.results = {row["id"]: row for row in stored.get("results") or []
                             if isinstance(row, dict) and isinstance(row.get("id"), str) and isinstance(row.get("start"), (int, float))}
+            self._extra = {row["id"]: row for row in stored.get("extra") or [] if isinstance(row, dict) and self._usable(row)}
         self._started = True
         self.configure(self.options)
 
@@ -80,8 +83,8 @@ class BodyChecks:
         if not self._started:
             return
         if not options.get(CONF_BODY_CHECKS):
-            if self.trial or self.results:
-                self.trial, self.results = {}, {}
+            if self.trial or self.results or self._extra:
+                self.trial, self.results, self._extra = {}, {}, {}
                 self._save()
         elif self.enabled and not self.trial:
             self._begin(earlier=True)
@@ -145,7 +148,8 @@ class BodyChecks:
         if len(self.results) > MAX_RESULTS:
             newest = sorted(self.results.values(), key=lambda r: r["start"], reverse=True)[:MAX_RESULTS]
             self.results = {row["id"]: row for row in newest}
-        self._store.async_delay_save(lambda: {"trial": self.trial, "results": list(self.results.values())}, 10)
+        self._store.async_delay_save(lambda: {
+            "trial": self.trial, "results": list(self.results.values()), "extra": list(self._extra.values())}, 10)
 
     # ----- choosing what to check ---------------------------------------------------------------
     def _cameras(self):
@@ -153,13 +157,34 @@ class BodyChecks:
         return {entity.removeprefix("camera.") for entity in self.options.get(CONF_BODY_CAMERAS) or ()
                 if pose_replay.binding(self.hass, rt, None, entity)}
 
+    @staticmethod
+    def _usable(row):
+        return (isinstance(row.get("id"), str) and isinstance(row.get("camera"), str) and row.get("label") == "person"
+                and isinstance(row.get("start"), (int, float)) and isinstance(row.get("end"), (int, float)) and row.get("has_clip") is True)
+
+    @callback
+    def take(self, event):
+        """A finished person event from a chosen camera that isn't one of the security cameras."""
+        if (not self.running or not self._usable(event) or event["id"] in self.results
+                or f"camera.{event['camera']}" not in (self.options.get(CONF_BODY_CAMERAS) or ())):
+            return
+        self._extra[event["id"]] = event
+        oldest = time.time() - protocol.MAX_EVENT_AGE
+        kept = sorted((r for r in self._extra.values() if r["start"] > oldest), key=lambda r: r["start"], reverse=True)
+        self._extra = {r["id"]: r for r in kept[:MOST_EXTRA]}
+        self._save()
+        self.kick()
+
+    def _events(self):
+        return {**self._extra, **self.runtime().security_events.items}
+
     def _pending(self):
         """Finished person events still to look at, newest first, then the earlier recordings."""
         rt = self.runtime()
         if not self.running or rt.speech.guest_mode or not rt.security_events.on(CONF_EVENT_EVIDENCE):
             return []
         events, cameras, oldest = rt.security_events, self._cameras(), time.time() - protocol.MAX_EVENT_AGE + 60
-        rows = sorted((r for r in events.items.values() if r["label"] == "person" and r["end"] is not None and r["has_clip"]
+        rows = sorted((r for r in self._events().values() if r["label"] == "person" and r["end"] is not None and r["has_clip"]
                        and r["camera"] in cameras and r["start"] > oldest and events.in_scope(r)),
                       key=lambda r: r["start"], reverse=True)
         started = self.trial["started"]
@@ -213,7 +238,7 @@ class BodyChecks:
             why = result["status"]
             if why == "busy" or result.get("revoked"):
                 break
-        if self.trial is not trial or not self.running or event not in rt.security_events.items:
+        if self.trial is not trial or not self.running or event not in self._events():
             return  # forgotten, or switched off, while it was being looked at
         if why == "busy" or (why and not good):
             tries = self._waits if why == "busy" else self._tries
@@ -227,6 +252,7 @@ class BodyChecks:
         for kept in (self._later, self._tries, self._waits):
             kept.pop(event, None)
         fps = int(self.options.get(protocol.FPS) or 1)
+        self._extra.pop(event, None)
         self.results[event] = {
             "id": event, "camera": row["camera"], "start": row["start"], "at": time.time(),
             "dark": not is_up(self.hass, dt_util.utc_from_timestamp(row["start"])),
@@ -290,5 +316,6 @@ class BodyChecks:
         gone = [key for key, row in self.results.items() if first <= row["start"] <= last or first <= row["at"] <= last]
         for key in gone:
             del self.results[key]
+        self._extra = {key: row for key, row in self._extra.items() if not (row["end"] >= first and row["start"] <= last)}
         self._save()
         return len(gone)
