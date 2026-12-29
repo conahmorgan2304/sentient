@@ -6,6 +6,7 @@ extra primary calls, speech, changes to memory, or actions on candidate output.
 from __future__ import annotations
 
 import asyncio
+from contextlib import suppress
 from collections import deque
 from copy import deepcopy
 from time import monotonic
@@ -26,7 +27,11 @@ DAY_LIMIT = 12
 COOLDOWN = 60
 MAX_PROMPT = 6000
 MAX_FIELDS = 24
-TRIAL_TIMEOUT = 30  # learn in idle background time; never a foreground wait
+QUICK_TRIAL_TIMEOUT = 30
+DEEP_TRIAL_TIMEOUTS = {"overnight reflection": 120, "tidy memory": 120, "write up a fault": 180}
+# Overnight analysis has no foreground deadline. Fault investigation may need more time.
+RESOURCE_POLL_SECONDS = 5  # inspect existing state, never query Frigate or the AI
+MAX_TRIAL_MS = 210000
 
 
 def profile(options):
@@ -36,6 +41,11 @@ def profile(options):
             or options["ai_routing_alternative_cost"] != 0):
         return None
     return [*pair, reasoning_profile(options), options.get("smart_ai_task")]
+
+
+def timeout_for(kind):
+    """Design for each job's deadline, not the voice reply's deadline."""
+    return DEEP_TRIAL_TIMEOUTS.get(kind, QUICK_TRIAL_TIMEOUT)
 
 
 def family(data):
@@ -179,7 +189,7 @@ class BackgroundTrial:
                 stamp, valid, agrees, ms = row
                 stamp = finite_float(stamp)
                 if (stamp is not None and 0 <= now - stamp <= KEEP_SECONDS and type(valid) is bool
-                        and (agrees is None or type(agrees) is bool) and type(ms) is int and 0 <= ms <= 60000):
+                        and (agrees is None or type(agrees) is bool) and type(ms) is int and 0 <= ms <= MAX_TRIAL_MS):
                     clean.append((stamp, valid, agrees, ms))
             if clean:
                 self.rows[kind] = deque(clean, maxlen=KEEP)
@@ -193,7 +203,8 @@ class BackgroundTrial:
             decisions = [row[2] for row in rows if row[2] is not None]
             jobs.append({"job": kind, "samples": len(rows), "valid": sum(row[1] for row in rows),
                          "decisions": len(decisions), "agreed": sum(decisions),
-                         "p95_ms": stats([(row[1], row[3]) for row in rows], minimum=1)["p95_ms"]})
+                         "p95_ms": stats([(row[1], row[3]) for row in rows], minimum=1)["p95_ms"],
+                         "time_limit_ms": timeout_for(kind) * 1000})
         return {"enabled": True, "attempts_today": self.attempts, "daily_limit": DAY_LIMIT, "jobs": jobs,
                 "skips": dict(self.skips), "serving": False}
 
@@ -270,12 +281,25 @@ class BackgroundTrial:
                     self.cancel()
 
             unsubscribe = owner.hass.bus.async_listen(EVENT_STATE_CHANGED, interrupt)
+
+            async def watch_resources():
+                # A deep job can span several fresh telemetry samples. Yield if
+                # pose work starts, the existing camera telemetry becomes busy,
+                # or the house begins another voice turn. No network polling.
+                while True:
+                    await asyncio.sleep(RESOURCE_POLL_SECONDS)
+                    if not current() or owner._voice_active() or not resources_ready(owner.hass, rt):
+                        self.skip("interrupted_by_resources_or_context")
+                        self.cancel()
+                        return
+
+            watcher = asyncio.create_task(watch_resources())
             try:
                 owner._roll()
                 owner.service_attempts += 1
                 owner._record_call(job)
                 owner._save()
-                async with asyncio.timeout(TRIAL_TIMEOUT):
+                async with asyncio.timeout(timeout_for(kind)):
                     answer = await owner._async_service(job)
                 value = answer.get("data") if isinstance(answer, dict) else None
                 valid = valid_output(schema, value)
@@ -285,9 +309,12 @@ class BackgroundTrial:
                 pass
             finally:
                 unsubscribe()
+                watcher.cancel()
+                with suppress(asyncio.CancelledError):
+                    await watcher
             if current():
                 self.rows.setdefault(kind, deque(maxlen=KEEP)).append(
-                    (dt_util.utcnow().timestamp(), valid, agrees, min(60000, round((monotonic() - started) * 1000))))
+                    (dt_util.utcnow().timestamp(), valid, agrees, min(MAX_TRIAL_MS, round((monotonic() - started) * 1000))))
                 owner._save()
 
         try:

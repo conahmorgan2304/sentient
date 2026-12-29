@@ -159,3 +159,55 @@ def test_frigate_headroom_and_pose_work_protect_cameras(hass):
     rt.frigate_health.pose_reading = lambda: {"load": 20}
     rt.body_checks = SimpleNamespace(_task=object())
     assert not resources_ready(hass, rt)
+
+
+def test_deep_background_jobs_have_longer_independent_time_budget():
+    from custom_components.sentient.background_trial import timeout_for
+
+    for kind in ("overnight reflection", "tidy memory"):
+        assert timeout_for(kind) == 120
+    assert timeout_for("write up a fault") == 180
+    for kind in ("worth saying?", "tomorrow", "briefing", "the story of the day"):
+        assert timeout_for(kind) == 30
+
+
+async def test_deep_trial_yields_if_existing_camera_headroom_changes(hass):
+    from custom_components.sentient import background_trial
+
+    gate, rt = setup(hass)
+    started = asyncio.Event()
+    headroom = True
+    job = {"task_name": "Sentient: overnight reflection", "entity_id": "ai_task.main", "instructions": "Fictional day",
+           "structure": {"thoughts": {"required": False, "selector": {"text": {"multiple": True}}}}}
+    primary = {"data": {"thoughts": ["A quiet day"]}}
+
+    async def service(data):
+        if data["entity_id"] == "ai_task.main":
+            return primary
+        started.set()
+        await asyncio.Event().wait()
+
+    with patch("custom_components.sentient.llm_api._runtime", return_value=rt), patch.object(gate, "_async_service", new=AsyncMock(side_effect=service)), patch.object(background_trial, "RESOURCE_POLL_SECONDS", 0.01), patch.object(background_trial, "resources_ready", side_effect=lambda *_: headroom):
+        assert await gate.async_call(job) == primary
+        await asyncio.wait_for(started.wait(), 1)
+        task = gate.background_trial.task
+        headroom = False
+        await asyncio.wait_for(asyncio.gather(task, return_exceptions=True), 1)
+        await asyncio.sleep(0)
+    report = gate.background_trial.report()
+    assert not report["jobs"] and report["skips"]["interrupted_by_resources_or_context"] == 1
+    assert not gate._routing_alternative_busy and not gate.failing
+    await gate.async_flush()
+
+
+def test_long_sample_is_retained_without_clipping_to_a_minute(hass):
+    from homeassistant.util import dt as dt_util
+    from collections import deque
+
+    gate, _ = setup(hass)
+    gate.background_trial.rows["overnight reflection"] = deque([(dt_util.utcnow().timestamp(), True, None, 100001)])
+    stored = json.loads(json.dumps(gate.background_trial.saved()))
+    other = BackgroundTrial(gate)
+    other.restore(stored)
+    row = other.report()["jobs"][0]
+    assert row["p95_ms"] == 100001 and row["time_limit_ms"] == 120000
