@@ -1,4 +1,5 @@
 {
+ "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "现在可以直接根据指定摄像头的记录回答它在过去几小时内是否检测到人，无需 AI。",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "在 3D 房屋中，一天的故事现在也会画出有人从院门外出时的路线。",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "在 3D 房屋中，正在绘制路线的人不会再同时显示为站在摄像头的视野里。",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "后台 AI 试验在资源允许时运行，并设有防止卡住的监控机制。0 表示没有固定的每日上限。",

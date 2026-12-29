@@ -1,4 +1,5 @@
 {
+ "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "يمكن الآن الإجابة مباشرة من سجلات كاميرا محددة عن رؤية شخص خلال الساعات القليلة الماضية، دون ذكاء اصطناعي.",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "في المنزل ثلاثي الأبعاد، ترسم قصة اليوم الآن أيضًا مسار من يخرج عبر البوابة.",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "في المنزل ثلاثي الأبعاد، لم يعد الشخص الذي يُرسم مساره يظهر أيضًا واقفًا في مجال رؤية الكاميرا.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "تعمل تجارب الذكاء الاصطناعي في الخلفية عندما تسمح الموارد، مع مهلة لمنع التعطل. يعني 0 عدم وجود حد يومي ثابت.",

@@ -1,4 +1,5 @@
 {
+ "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "На вопросы о том, обнаружила ли указанная камера кого-либо за последние несколько часов, теперь можно отвечать непосредственно по её записям, без ИИ.",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "В 3D-доме история дня теперь рисует и путь того, кто выходит через калитку.",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "В 3D-доме человек, чей путь рисуется, больше не показывается одновременно стоящим в поле зрения камеры.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Фоновые испытания ИИ выполняются при наличии ресурсов, с защитой от зависания. 0 означает отсутствие фиксированного дневного лимита.",

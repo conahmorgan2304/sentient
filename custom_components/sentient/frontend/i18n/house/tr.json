@@ -1,4 +1,5 @@
 {
+ "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "Belirtilen bir kameranın son birkaç saat içinde birini görüp görmediği artık yapay zekâ kullanmadan doğrudan kayıtlarından yanıtlanabilir.",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "3D evde günün hikâyesi artık bahçe kapısından çıkan birinin yolunu da çiziyor.",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "3D evde, yolu çizilen kişi artık aynı anda bir kameranın görüş alanında duruyor olarak da gösterilmiyor.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Arka plan AI denemeleri kaynaklar elverdiğinde, takılmaya karşı korumayla çalışır. 0 sabit günlük sınır olmadığı anlamına gelir.",

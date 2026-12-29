@@ -499,6 +499,35 @@ def yesterday_person_request(text):
     return _yesterday_target(text) is not None
 
 
+# A complete question naming one camera and an exact rolling period can use
+# the same guarded local evidence path as a calendar-day question. Do not
+# intercept requests for descriptions, counts, multiple cameras or follow-ups.
+_ROLLING_PERSON = re.compile(
+    rf"(?:has {_PERSON} been (?:seen|detected|spotted)|was {_PERSON} (?:seen|detected|spotted)|"
+    rf"did (?:you|the camera) (?:see|detect|spot) {_PERSON})"
+    rf" (?:on|at|by) (?:the )?([\w .'-]{{1,96}}?) in the (?:last|past) "
+    rf"(?:(?:\d{{1,3}}|{'|'.join(_HOUR_WORDS)}) hours?|hour)[?.!]*", re.I
+)
+
+
+def _rolling_person_target(text):
+    question = " ".join(text.split())
+    match = _ROLLING_PERSON.fullmatch(question)
+    hours = stated_history_hours(question)
+    if not match or not hours or not 1 <= hours <= 168:
+        return None
+    target = match[1].strip()
+    if re.search(r"\b(?:and|or|then|yesterday)\b", target, re.I):
+        return None
+    if not (target.casefold().endswith(" camera") or target.casefold().startswith("camera.")):
+        return None
+    return target, hours
+
+
+def rolling_person_request(text):
+    return _rolling_person_target(text) is not None
+
+
 def yesterday_window(now):
     """Local midnights, so a clock change need not be a 24-hour day."""
     today = now.date()
@@ -675,8 +704,11 @@ async def yesterday_person_reply(hass, rt, incoming, current):
 
     events = rt.security_events
     context = incoming.context
-    target = _yesterday_target(incoming.text)
-    period = "today" if incoming.text.casefold().strip(" ?.!").endswith("today") else "yesterday"
+    rolling = _rolling_person_target(incoming.text)
+    target = rolling[0] if rolling else _yesterday_target(incoming.text)
+    period = ("today" if incoming.text.casefold().strip(" ?.!").endswith("today") else "yesterday")
+    if rolling:
+        period = _window_words(rolling[1])
     stamp = events.stamp()
 
     def private_allowed():
@@ -689,7 +721,10 @@ async def yesterday_person_reply(hass, rt, incoming, current):
         return HISTORY_UNVERIFIED
     now = dt_util.now()
     since, before = yesterday_window(now)
-    if period == "today":
+    if rolling:
+        before = now.timestamp()
+        since = before - rolling[1] * 3600
+    elif period == "today":
         since, before = before, now.timestamp()
     # Location questions need not guess between two camera aliases: the owner
     # has explicitly selected sensors for their door-approach detector.
@@ -731,16 +766,16 @@ async def yesterday_person_reply(hass, rt, incoming, current):
         return HISTORY_UNVERIFIED
     name = _camera_display_name(camera_state, camera)
     if visits:
-        _history_receipt(rt, incoming, f"I checked {name} in {source or 'the camera event record'} for {period}.", (camera,))
+        _history_receipt(rt, incoming, f"I checked {name} in {source or 'the camera event record'} {period}.", (camera,))
         return f"{name} recorded a person detection {period}."
     recorded_on = await _recorded_person_on(hass, rt, context, camera, since, before, authorised)
     if not authorised() or not await _camera_readable(hass, context, camera) or not authorised():
         return HISTORY_UNVERIFIED
     if recorded_on:
-        _history_receipt(rt, incoming, f"I checked the configured person sensor for {name} in Home Assistant Recorder for {period}.", (camera, recorded_on))
+        _history_receipt(rt, incoming, f"I checked the configured person sensor for {name} in Home Assistant Recorder {period}.", (camera, recorded_on))
         return f"Home Assistant recorded a person detection from {name} {period}."
     if visits == [] and source == "Frigate event history":
-        _history_receipt(rt, incoming, f"I checked {name} in Frigate event history for {period}.", (camera,))
+        _history_receipt(rt, incoming, f"I checked {name} in Frigate event history {period}.", (camera,))
         return f"Frigate returned no person detections for {name} {period}."
     return HISTORY_UNVERIFIED
 

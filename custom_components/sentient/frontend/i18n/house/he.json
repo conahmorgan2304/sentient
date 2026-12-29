@@ -1,4 +1,5 @@
 {
+ "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "כעת אפשר לענות ישירות מתוך רישומי מצלמה מסוימת אם זיהתה מישהו בשעות האחרונות, ללא בינה מלאכותית.",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "בבית התלת־ממדי, סיפור היום מצייר עכשיו גם את המסלול של מי שיוצא דרך השער.",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "בבית התלת־ממדי, מי שהמסלול שלו מצויר כבר לא מוצג במקביל גם עומד בשדה הראייה של מצלמה.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "ניסויי AI ברקע פועלים כאשר המשאבים מאפשרים זאת, עם הגנה מפני תקיעות. 0 פירושו שאין מגבלה יומית קבועה.",

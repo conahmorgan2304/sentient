@@ -1,4 +1,5 @@
 {
+ "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "Las preguntas sobre si una cámara concreta ha detectado a alguien en las últimas horas pueden responderse directamente con sus registros, sin IA.",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "En la casa en 3D, la historia del día ahora también dibuja el recorrido de quien sale por la verja.",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "En la casa en 3D, la persona cuyo recorrido se dibuja ya no aparece también de pie en la vista de una cámara.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Las pruebas de IA en segundo plano se ejecutan cuando hay recursos, con una protección contra bloqueos. 0 significa sin límite diario fijo.",

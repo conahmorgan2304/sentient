@@ -1,4 +1,5 @@
 {
+ "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "指定したカメラが過去数時間に誰かを検知したかどうかは、AIを使わず、その記録から直接回答できるようになりました。",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "3Dの家で、一日のストーリーが、門から出ていく人の経路も描くようになりました。",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "3Dの家で、経路が描かれている人が、同時にカメラの視野内に立っている姿でも表示されることはなくなりました。",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "バックグラウンドAIの試行はリソースに余裕があるときに実行し、停止防止の監視機能を備えています。0は固定の日次上限なしを意味します。",

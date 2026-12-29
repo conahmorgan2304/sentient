@@ -1,4 +1,5 @@
 {
+ "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "किसी नामित कैमरे ने पिछले कुछ घंटों में किसी को देखा या नहीं, इसका जवाब अब बिना एआई के सीधे उसके रिकॉर्ड से दिया जा सकता है।",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "3D घर में, दिन की कहानी अब गेट से बाहर जाने वाले का रास्ता भी बनाती है।",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "3D घर में, जिसका रास्ता बनाया जा रहा है, वह अब साथ ही कैमरे के दृश्य में खड़ा हुआ नहीं दिखता।",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "संसाधन उपलब्ध होने पर बैकग्राउंड AI परीक्षण चलते हैं, अटकने से बचाने के लिए निगरानी के साथ। 0 का अर्थ है कोई निश्चित दैनिक सीमा नहीं।",

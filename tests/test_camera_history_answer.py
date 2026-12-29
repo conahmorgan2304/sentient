@@ -48,6 +48,7 @@ async def test_short_camera_followup_cannot_speak_unverified_detections(assist, 
 @pytest.mark.parametrize("camera,hours", [("camera.side", 2), (CAMERA, 3)])
 async def test_history_with_wrong_camera_or_time_is_not_spoken(assist, camera, hours):
     turn, _, actions, _, expose, rt = assist
+    rt.options["instant_answers"] = False  # deliberately test the provider path
     rt.security_events.options["security_event_evidence"] = True
     expose(CAMERA, "Garden camera")
     expose("camera.side", "Side camera")
@@ -91,9 +92,10 @@ async def test_calendar_camera_answer_cannot_use_rolling_history(assist, wording
     assert not actions
 
 
-@pytest.mark.parametrize("case", ["seen", "empty", "not_signed_in", "guest", "revoked"])
+@pytest.mark.parametrize("case", ["seen", "empty", "not_signed_in", "guest", "revoked", "unavailable"])
+@pytest.mark.parametrize("rolling", [False, True])
 async def test_assist_answers_yesterday_from_exact_day_without_provider(
-        hass, hass_admin_user, freezer, assist, case):
+        hass, hass_admin_user, freezer, assist, case, rolling):
     from datetime import timedelta
     from unittest.mock import AsyncMock
 
@@ -110,11 +112,16 @@ async def test_assist_answers_yesterday_from_exact_day_without_provider(
     with patch.object(rt.security_events, "cameras", return_value={"garden"}):
         today = dt_util.now()
         since, before = yesterday_window(today)
+        if rolling:
+            before = today.timestamp()
+            since = before - 7200
         assert since < before < (today + timedelta(seconds=1)).timestamp()
 
         async def activity(camera, start, label, *, before):
             if case == "revoked":
                 async_expose_entity(hass, "conversation", CAMERA, False)
+            if case == "unavailable":
+                return None, None
             return ([{"labels": ["person"]}] if case in ("seen", "revoked") else []), "Frigate event history"
 
         read = AsyncMock(side_effect=activity)
@@ -122,23 +129,27 @@ async def test_assist_answers_yesterday_from_exact_day_without_provider(
         if case == "guest":
             rt.speech.guest_mode = True
         with patch.object(rt.security_events, "async_activity", read):
-            spoken, _, _ = await turn("Was anybody seen on the garden camera yesterday?", context=auth)
+            question = ("Has anyone been seen on the Garden camera in the last two hours?" if rolling
+                        else "Was anybody seen on the garden camera yesterday?")
+            spoken, _, _ = await turn(question, context=auth)
     provider.assert_not_awaited()
     assert not actions
+    period = "in the last 2 hours" if rolling else "yesterday"
     if case == "seen":
-        assert spoken == "Garden camera recorded a person detection yesterday."
+        assert spoken == f"Garden camera recorded a person detection {period}."
     elif case == "empty":
-        assert spoken == "Frigate returned no person detections for Garden camera yesterday."
+        assert spoken == f"Frigate returned no person detections for Garden camera {period}."
     else:
         assert spoken == HISTORY_UNVERIFIED
-    if case in ("seen", "empty", "revoked"):
+    if case in ("seen", "empty", "revoked", "unavailable"):
         read.assert_awaited_once_with(CAMERA, since, "person", before=before)
     else:
         read.assert_not_awaited()
 
 
 @pytest.mark.parametrize("named", [True, False])
-async def test_signed_in_text_agent_can_check_yesterday(hass, hass_admin_user, assist, named):
+@pytest.mark.parametrize("rolling", [False, True])
+async def test_signed_in_text_agent_can_check_yesterday(hass, hass_admin_user, assist, named, rolling):
     from homeassistant.core import Context
     from homeassistant.helpers import entity_registry as er
 
@@ -154,12 +165,15 @@ async def test_signed_in_text_agent_can_check_yesterday(hass, hass_admin_user, a
 
     with patch.object(rt.security_events, "cameras", return_value={"garden"}), \
             patch.object(rt.security_events, "async_activity", return_value=([], "Frigate event history")) as read:
+        question = ("Has anyone been seen on the garden camera in the last two hours?" if rolling
+                    else "Was anybody seen on the garden camera yesterday?")
         result = await hass.services.async_call(
-            "conversation", "process", {"agent_id": agent, "text": "Was anybody seen on the garden camera yesterday?"},
+            "conversation", "process", {"agent_id": agent, "text": question},
             blocking=True, return_response=True, context=Context(user_id=hass_admin_user.id),
         )
     name = "Garden camera" if named else CAMERA
-    assert result["response"]["speech"]["plain"]["speech"] == f"Frigate returned no person detections for {name} yesterday."
+    period = "in the last 2 hours" if rolling else "yesterday"
+    assert result["response"]["speech"]["plain"]["speech"] == f"Frigate returned no person detections for {name} {period}."
     read.assert_awaited_once()
     provider.assert_not_awaited()
     assert not actions
@@ -458,3 +472,19 @@ def test_failed_tool_envelopes_do_not_prove_an_empty_camera_history(failure):
 def test_external_count_alone_cannot_supply_a_visit_time(visits):
     result = {"tool_name": "frigate_query", "tool_result": {**SCOPE, "count": 1, "visits": visits}}
     assert checked_history_reply("Nobody was seen.", [result], required=True) == "The garden camera saw a person in the last 2 hours."
+
+
+@pytest.mark.parametrize("question,matched", [
+    ("Has anyone been seen on the Front Door Doorbell camera in the last two hours?", True),
+    ("Was anybody detected on camera.front_door_doorbell in the past 2 hours?", True),
+    ("Did you see anyone on the garden camera in the last hour?", True),
+    ("Has anyone been seen on the gate and garden camera in the last two hours?", False),
+    ("Has anyone been seen on the doorbell camera in the last two hours and what were they wearing?", False),
+    ("Who was seen on the doorbell camera in the last two hours?", False),
+    ("Has anyone been seen on the doorbell camera in the last 200 hours?", False),
+    ("Has anyone been seen at the front door in the last two hours?", False),
+])
+def test_exact_rolling_person_scope(question, matched):
+    from custom_components.sentient.security_voice import rolling_person_request
+
+    assert rolling_person_request(question) == matched
