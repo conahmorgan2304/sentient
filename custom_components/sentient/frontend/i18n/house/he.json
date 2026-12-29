@@ -2332,5 +2332,7 @@
  "This clip can't be played here. It may be gone, or this device can't play its format.": "אי אפשר לנגן את הסרטון הזה כאן. ייתכן שהוא נמחק, או שהמכשיר אינו תומך בפורמט שלו.",
  "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "סרטונים ותמונות נפתחים בנגן עם כפתור סגירה, וגם כפתור החזרה של הטלפון סוגר אותו.",
  "Sound": "צליל",
- "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "זיהוי התנוחה הוסר: השלדים, בדיקות הגוף וההגדרות שלהם. ביקורים ארוכים עדיין מתנגנים מההתחלה עד הסוף."
+ "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "זיהוי התנוחה הוסר: השלדים, בדיקות הגוף וההגדרות שלהם. ביקורים ארוכים עדיין מתנגנים מההתחלה עד הסוף.",
+ "Somebody has been hanging about at the {a} camera for about {b} minutes": "מישהו מסתובב ליד המצלמה {a} כבר בערך {b} דקות",
+ "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "חדש, כבוי עד שמפעילים (הגדרות › אבטחת מצלמות): התראה כשמישהו מסתובב ליד הרכב או הבית כמה דקות, בכל שעה."
 }

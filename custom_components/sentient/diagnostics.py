@@ -42,6 +42,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: Sentien
             "enabled": bool(rt.camsec.options.get("camera_security")),
             "camera_matches": [{"sensor": sensor, "camera": camera_for(hass, sensor)} for sensor in rt.camsec.sensors],
             "pending_alert_checks": len(rt.camsec._tasks),
+            "hanging_about": rt.security_events.lingering.describe(),
         },
         "clip_watch": {
             "enabled": rt.clipwatch.enabled,

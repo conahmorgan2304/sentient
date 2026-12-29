@@ -408,7 +408,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
         CONF_NIGHT_WATCH, CONF_NIGHT_WATCH_ENTITIES, CONF_NIGHT_WATCH_ANNOUNCE, CONF_NIGHT_WATCH_SPEAKERS,
     ]),
     ("camsec", "Camera security", "mdi:cctv", "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.", [
-        CONF_CAMSEC, CONF_LOCAL_VISUAL_STATES, CONF_LOCAL_VISUAL_SOURCES, CONF_VISUAL_EVIDENCE_SEARCH, CONF_CAMSEC_SENSORS, CONF_CAMSEC_INSIDE, CONF_CAMSEC_ENTRIES, CONF_CAMSEC_DESCRIBE, "security_reasoning",
+        CONF_CAMSEC, CONF_LOCAL_VISUAL_STATES, CONF_LOCAL_VISUAL_SOURCES, CONF_VISUAL_EVIDENCE_SEARCH, CONF_CAMSEC_SENSORS, CONF_CAMSEC_INSIDE, CONF_CAMSEC_ENTRIES, CONF_CAMSEC_DESCRIBE, "camera_security_lingering", "camera_security_lingering_minutes", "security_reasoning",
         CONF_EVENT_EVIDENCE, CONF_EVENT_ZONES, CONF_HIDDEN_ZONES, CONF_EVENT_CONTEXT, CONF_EVENT_FEEDBACK, CONF_COVERAGE,
         CONF_FRIGATE_HEALTH, CONF_FRIGATE_LABELS,
     ]),
@@ -2414,6 +2414,8 @@ DEPENDS: dict[str, str] = {
     "cognitive_decides": CONF_INCIDENTS,
     "cognitive_quiet_heads_up": "cognitive_decides",
     "security_reasoning": CONF_CAMSEC,
+    "camera_security_lingering": CONF_CAMSEC,
+    "camera_security_lingering_minutes": "camera_security_lingering",
     CONF_VOICE_CASE_REPLAY: CONF_RELIABILITY_LOG,
     CONF_HYBRID_AI_USE_CANDIDATE: CONF_HYBRID_AI_ROUTING,
     CONF_EVIDENCE_INVESTIGATION: CONF_UNIFIED_EVIDENCE,

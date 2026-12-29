@@ -31,7 +31,7 @@ MAX_FOUND = 6
 
 # Only on the Settings page: safety, security, privacy and anything that reaches outside the house or opens access.
 NOT_BY_VOICE = frozenset({
-    "critical_alerts", "camera_security", "camera_security_describe", "night_watch", "night_watch_announce",
+    "critical_alerts", "camera_security", "camera_security_describe", "camera_security_lingering", "night_watch", "night_watch_announce",
     "security_incidents", "security_audit", "security_reasoning", "voice_unlock", "voice_scripts", "guarded_control",
     "ask_first_by_label", "no_security_offers", "page_admin_only", "sidebar_panel", "privacy_log",
     "history_from_speakers", "voice_id", "voice_id_unknown", "share_learning", "share_clip_analysis",

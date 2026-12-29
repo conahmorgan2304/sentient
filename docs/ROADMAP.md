@@ -361,6 +361,7 @@ With Unified household evidence lookup enabled, signed-in English Assist also an
 - [x] The skeleton on that trial's pictures and clips, in a player that closes, waiting for Frigate instead of giving up (2.12.0)
 - [x] The skeleton over the whole of a long recording, and across the events Frigate splits a visit into (2.12.2)
 - [x] Pose detection taken out again: overlay, body checks, speed test and the Pose Worker app (2.13.0). It wasn't worth the time it took; v2.12.4 is the last version with it
+- [x] An alert when somebody hangs about outside, added up over the whole visit from Frigate's own events (2.14.0)
 - [x] Live figures outside in the 3D house, from where the cameras see somebody's feet (2.12.0)
 - [ ] Judge those on a week of real questions: how many were answered without the AI, and any figure wrongly held back
 - [ ] People profiles: judge the 0.75 "strong" level on a week of real scores, and test long and short requests on every speaker

@@ -7,7 +7,8 @@ you ask for a description:
   outside, or going out through a gate that opened, is worth a line;
 * boundary: a person is reported inside after a known quiet period, with no recent entry opening recorded;
 * at night: a person reported in quiet hours with no recent indoor activity detected;
-* loitering: someone staying on a camera for minutes on end in quiet hours;
+* loitering: someone staying on a camera for minutes on end in quiet hours (at any hour with "Alert if somebody hangs about",
+  which adds up the whole visit: lingering.py);
 * away: a person reported inside the boundary while everyone is out, at any hour.
 
 Those three are alerts: on the timeline, to phones, and — in quiet hours, if night watch says
@@ -242,7 +243,7 @@ class CameraSecurity:
                 self._loiter_timers.pop(s, None)
                 st = self.hass.states.get(s)
                 if (self._valid(stamp, s) and rt.speech.quiet_hours_now() and st is not None
-                        and st.state == "on" and rt.night_watch.someone_inside(dt_util.utcnow()) is None):
+                        and st.state == "on" and not self._lingered(s) and rt.night_watch.someone_inside(dt_util.utcnow()) is None):
                     self._alert(s, f"A person has been reported by the {place(self.hass, s).lower()} for a few minutes", "loitering")
 
             self._loiter_timers[sensor] = async_call_later(self.hass, LOITER.total_seconds(), _still)
@@ -269,6 +270,15 @@ class CameraSecurity:
         # anyone at night with the house asleep
         if rt.speech.quiet_hours_now() and rt.night_watch.someone_inside(when) is None:
             self._alert(sensor, f"A person was reported by the {place(self.hass, sensor).lower()}, with no recent indoor activity detected", "night")
+
+    def _lingered(self, sensor: str) -> bool:
+        lingering = getattr(getattr(self._rt(), "security_events", None), "lingering", None)
+        return lingering is not None and lingering.alerted_lately(sensor, REPEAT.total_seconds())
+
+    @callback
+    def lingering(self, sensor: str, text: str) -> None:
+        """Somebody has hung about for as long as the household chose (lingering.py has weighed it)."""
+        self._alert(sensor, text, "lingering")
 
     @callback
     def _end_journey(self) -> None:
@@ -629,4 +639,6 @@ class CameraSecurity:
             "cameras": [place(self.hass, s) for s in self.sensors],
             "inside_the_boundary": [place(self.hass, s) for s in self.options.get(CONF_CAMSEC_INSIDE) or []],
             "recent_journeys": self.journeys[:8],
+            **({"hanging_about": lingering.describe()} if (lingering := getattr(
+                getattr(self._rt(), "security_events", None), "lingering", None)) is not None and lingering.on else {}),
         }

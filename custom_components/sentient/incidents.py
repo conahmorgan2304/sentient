@@ -91,7 +91,7 @@ def household_signals(hass, now, faces=None, *, source: str | None = None) -> li
         if when is not None and timedelta(0) <= now - when <= FACE_WITHIN and key in people:
             out.append(f"face recognised as {people[key]} at the {camera.lower() or 'camera'}")
     return out[:4]
-ALERT_LEVELS = {'night': 1, 'away': 2, 'fence': 2, 'loitering': 3}
+ALERT_LEVELS = {'night': 1, 'away': 2, 'fence': 2, 'loitering': 3, 'lingering': 3}
 
 
 def configured_cameras(hass, options):

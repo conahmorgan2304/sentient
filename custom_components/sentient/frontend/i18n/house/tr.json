@@ -2332,5 +2332,7 @@
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Bu klip burada oynatılamıyor. Artık olmayabilir veya bu cihaz biçimini desteklemiyor olabilir.",
  "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Klipler ve resimler kapat düğmesi olan bir oynatıcıda açılıyor; telefonun Geri düğmesi de onu kapatıyor.",
  "Sound": "Ses",
- "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "Duruş algılama kaldırıldı: iskeletler, vücut kontrolleri ve ayarları. Uzun ziyaretler hâlâ baştan sona oynatılıyor."
+ "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "Duruş algılama kaldırıldı: iskeletler, vücut kontrolleri ve ayarları. Uzun ziyaretler hâlâ baştan sona oynatılıyor.",
+ "Somebody has been hanging about at the {a} camera for about {b} minutes": "Biri yaklaşık {b} dakikadır {a} kamerasının yanında dolanıyor",
+ "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "Yeni, siz açana kadar kapalı (Ayarlar › Kamera güvenliği): biri birkaç dakika boyunca arabanın veya evin yanında dolanırsa günün her saatinde uyarı."
 }
