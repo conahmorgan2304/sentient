@@ -137,6 +137,7 @@
  "BRIEFING {a}": "INFORMARE {a}",
  "BUSIEST {a}": "ACTIVITATE MAXIMĂ {a}",
  "Backup": "Rezervă",
+ "Baseline forecast": "Prognoză de referință",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Camerele cu baterie și altele care intră în standby arată o imagine veche sau neagră până când se trezesc, astfel încât AI-ul va răspunde de la ea (“unitatea este goală”). Adaugă acțiuni care îi trezesc — apăsând un buton de activare sau de reîmprospătare, pornirea unui flux, rularea unui script; {{ camera }} este camera la care se uită — și Sentient le rulează primul și așteaptă o imagine nouă. Fiecare cameră este trezită cel mult o dată pe minut. Fără acțiuni: oprit.",
  "Because": "Deoarece",
  "Bins check": "Verificarea pubelelor",
@@ -215,6 +216,7 @@
  "Checker disabled.": "Verificatorul este dezactivat.",
  "Checks Sentient's setup — the AI, the voice pipeline, speakers, voices, cameras and folders — and says what to fix. Nothing is changed and no AI is used. TEST SPEAKERS says a short line on each one.": "Verifică configurația lui Sentient — AI, conducta de voce, difuzoare, voci, camere și foldere — și spune ce trebuie remediat. Nu se schimbă nimic și nu se folosește AI. TEST SPEAKERS spune un rând scurt pe fiecare.",
  "Chill": "Relaxare",
+ "Choose a learned room with one to four available temperature sensors to save a baseline.": "Alegeți o cameră învățată cu unul până la patru senzori de temperatură disponibili pentru a salva prognoza de referință.",
  "Choose a room or at least one device for each new tile.": "Alege o cameră sau cel puțin un dispozitiv pentru fiecare placă nouă.",
  "Choose an entity": "Alege o entitate",
  "Choose the tiles around the orb, and how the lights and devices are grouped in their drawers. Saved in Sentient, so every screen shows the same.": "Alege plăcile din jurul sferei și cum sunt grupate luminile și dispozitivele în sertare. Se salvează în Sentient, deci fiecare ecran arată la fel.",
@@ -1033,6 +1035,7 @@
  "Self-awareness": "Conștiință de sine",
  "Self-checks & privacy": "Autoverificări & confidențialitate",
  "Self-test": "Autotest",
+ "Sensors observed near the end: {a}/{b}": "Senzori observați aproape de final: {a}/{b}",
  "Sent to phones": "Trimis pe telefoane",
  "Sentient Dashboard settings are unavailable.": "Setările Sentient Dashboard nu sunt disponibile.",
  "Sentient Stream": "Flux Sentient",
@@ -1931,5 +1934,9 @@
  "NO RECORDS RETAINED": "NICIO ÎNREGISTRARE PĂSTRATĂ",
  "NEARBY TIMELINE RECORDS": "ÎNREGISTRĂRI APROPIATE ÎN TIMP",
  "Close in time does not mean connected.": "Apropierea în timp nu implică o legătură.",
- "More records were omitted.": "Alte înregistrări au fost omise."
+ "More records were omitted.": "Alte înregistrări au fost omise.",
+ "Investigate past device availability": "Investighează disponibilitatea anterioară a dispozitivului",
+ "REVIEW NEXT COMPARISON": "REVIZUIEȘTE URMĂTOAREA COMPARAȚIE",
+ "ACCEPT DRAFT": "ACCEPTĂ SCHIȚA",
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Revizuiți privat o comparație existentă. Cererea și ambele răspunsuri pot conține informații despre locuință și expiră după o oră. Fără apeluri AI suplimentare; revizuirea nu dovedește acuratețea și nu activează modelul."
 }

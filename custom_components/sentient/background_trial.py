@@ -15,6 +15,7 @@ from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import callback
 from homeassistant.util import dt as dt_util
 
+from .background_review import BackgroundReview
 from .model_routing import low_thinking_hint, provider_pair, reasoning_profile, stats
 from .numeric import finite_float
 
@@ -162,6 +163,7 @@ class BackgroundTrial:
         self.attempts = 0
         self.task = None
         self.recovery_until = 0.0
+        self.review = BackgroundReview(owner.hass)
 
     def cancel(self):
         if self.task is not None and not self.task.done():
@@ -170,6 +172,7 @@ class BackgroundTrial:
     def clear(self):
         self.cancel()
         self.rows.clear()
+        self.review.clear()
         self.skips.clear()
         self.day, self.attempts = "", 0
 
@@ -193,12 +196,14 @@ class BackgroundTrial:
             return None
         self._roll()
         return {"profile": key, "day": self.day, "attempts": self.attempts,
-                "rows": {kind: list(rows) for kind, rows in self.rows.items()}}
+                "rows": {kind: list(rows) for kind, rows in self.rows.items()},
+                "reviews": self.review.saved()}
 
     def restore(self, value):
         key = profile(self.owner.options)
         if not key or not isinstance(value, dict) or value.get("profile") != key:
             return
+        self.review.restore(value.get("reviews"), JOBS)
         now = dt_util.utcnow().timestamp()
         if value.get("day") == dt_util.now().date().isoformat() and type(value.get("attempts")) is int:
             self.day, self.attempts = value["day"], max(0, value["attempts"])
@@ -392,7 +397,9 @@ class BackgroundTrial:
         if not resources_ready(owner.hass, rt):
             self.skip("camera_headroom_unknown_or_busy")
             return
-        # Keep only the reference decision, not the reference reply, beyond this synchronous call.
+        # Only an explicit, expiring admin review retains one pair in memory.
+        review_token = self.review.claim()
+        review_reference = deepcopy(result) if review_token else None
         reference = decision(kind, schema, result)
         stamp = (owner._generation, getattr(rt.speech, "_privacy_generation", 0),
                  getattr(rt.speech, "_guest_generation", 0))
@@ -414,6 +421,7 @@ class BackgroundTrial:
                 return
             started = monotonic()
             valid = False
+            value = None
             agrees = False if reference is not None else None
 
             @callback
@@ -459,6 +467,8 @@ class BackgroundTrial:
                 with suppress(asyncio.CancelledError):
                     await watcher
             if current():
+                if review_token:
+                    self.review.finish(review_token, kind, prompt, review_reference, value, valid, agrees)
                 self.rows.setdefault(kind, deque(maxlen=KEEP)).append(
                     (dt_util.utcnow().timestamp(), valid, agrees, min(MAX_TRIAL_MS, round((monotonic() - started) * 1000))))
                 owner._save()
@@ -467,10 +477,16 @@ class BackgroundTrial:
             task = owner.hass.async_create_background_task(compare(), "sentient background AI trial")
         except Exception:
             owner._routing_alternative_busy = False
+            if review_token:
+                self.review.abandon(review_token)
             raise
         self.task = task
 
         def done(completed):
+            if review_token and (completed.cancelled() or not current()):
+                self.review.abandon(review_token)
+            elif review_token and self.review.pending and self.review.pending.get("state") == "running":
+                self.review.abandon(review_token)
             if self.task is completed:
                 self.task = None
                 owner._routing_alternative_busy = False

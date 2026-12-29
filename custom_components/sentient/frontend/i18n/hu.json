@@ -137,6 +137,7 @@
  "BRIEFING {a}": "TÁJÉKOZTATÓ {a}",
  "BUSIEST {a}": "LEGNAGYOBB AKTIVITÁS {a}",
  "Backup": "Biztonsági mentés",
+ "Baseline forecast": "Alap-előrejelzés",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Az akkumulátoros és a készenlétbe lépő kamerák régi vagy fekete képet mutatnak, amíg fel nem ébrednek, így az MI abból válaszolna („a kocsibeálló üres”). Adj hozzá műveleteket, amelyek felébresztik őket — ébresztő- vagy frissítőgomb megnyomása, stream bekapcsolása, szkript futtatása; a {{ camera }} a nézett kamera —, a Sentient pedig előbb ezeket futtatja, és friss képre vár. Minden kamera legfeljebb percenként egyszer ébred. Nincs művelet: ki.",
  "Because": "Mert",
  "Bins check": "Kuka-ellenőrzés",
@@ -215,6 +216,7 @@
  "Checker disabled.": "Ellenőrző kikapcsolva.",
  "Checks Sentient's setup — the AI, the voice pipeline, speakers, voices, cameras and folders — and says what to fix. Nothing is changed and no AI is used. TEST SPEAKERS says a short line on each one.": "Ellenőrzi a Sentient beállítását — az MI-t, a hangfolyamatot, a hangszórókat, a hangokat, a kamerákat és a mappákat —, és megmondja, mit kell javítani. Semmi sem változik, és nem használ MI-t. A HANGSZÓRÓK TESZTELÉSE mindegyiken elmond egy rövid mondatot.",
  "Chill": "Nyugis",
+ "Choose a learned room with one to four available temperature sensors to save a baseline.": "Az alap-előrejelzés mentéséhez válasszon megtanult szobát egy-négy elérhető hőmérséklet-érzékelővel.",
  "Choose a room or at least one device for each new tile.": "Válassz szobát vagy legalább egy eszközt minden új csempéhez.",
  "Choose an entity": "Válassz entitást",
  "Choose the tiles around the orb, and how the lights and devices are grouped in their drawers. Saved in Sentient, so every screen shows the same.": "Válaszd ki a gömb körüli csempéket, és hogy a lámpák és eszközök hogyan legyenek csoportosítva a fiókokban. A Sentientben tárolódik, így minden képernyő ugyanazt mutatja.",
@@ -1033,6 +1035,7 @@
  "Self-awareness": "Önismeret",
  "Self-checks & privacy": "Önellenőrzések és adatvédelem",
  "Self-test": "Önteszt",
+ "Sensors observed near the end: {a}/{b}": "A végéhez közeli méréssel rendelkező érzékelők: {a}/{b}",
  "Sent to phones": "Telefonokra küldve",
  "Sentient Dashboard settings are unavailable.": "A Sentient Dashboard beállításai nem érhetők el.",
  "Sentient Stream": "Sentient-folyam",
@@ -1931,5 +1934,9 @@
  "NO RECORDS RETAINED": "NINCS MEGŐRZÖTT BEJEGYZÉS",
  "NEARBY TIMELINE RECORDS": "IDŐBEN KÖZELI BEJEGYZÉSEK",
  "Close in time does not mean connected.": "Az időbeli közelség nem jelent összefüggést.",
- "More records were omitted.": "További bejegyzések kimaradtak."
+ "More records were omitted.": "További bejegyzések kimaradtak.",
+ "Investigate past device availability": "Az eszköz korábbi elérhetőségének vizsgálata",
+ "REVIEW NEXT COMPARISON": "KÖVETKEZŐ ÖSSZEHASONLÍTÁS ELLENŐRZÉSE",
+ "ACCEPT DRAFT": "TERVEZET ELFOGADÁSA",
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Egy meglévő összehasonlítás privát ellenőrzése. A kérés és mindkét válasz háztartási adatokat tartalmazhat, és egy óra után lejár. Nincs extra AI-hívás; az ellenőrzés nem bizonyítja a pontosságot és nem engedélyezi a modellt."
 }

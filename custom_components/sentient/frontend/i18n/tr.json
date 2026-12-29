@@ -137,6 +137,7 @@
  "BRIEFING {a}": "BRİFİNG {a}",
  "BUSIEST {a}": "EN YOĞUN SAAT {a}",
  "Backup": "Yedekleme",
+ "Baseline forecast": "Temel tahmin",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Bekleme moduna giren pil kameraları ve diğerleri, uyanıncaya kadar eski veya siyah bir resim gösterir, böylece yapay zeka bundan yanıt verir (“sürücü boş”). Onları uyandıracak eylemler ekle (bir uyandırma veya yenileme düğmesine basmak, bir akışı açmak, bir komut dosyasını çalıştırmak); {{ camera }}, bakılan kameradır ve Sentient önce onları çalıştırır ve yeni bir resim bekler. Her kamera en fazla dakikada bir kez uyandırılır. Eylem yok: kapalı.",
  "Because": "Çünkü",
  "Bins check": "Çöp kutusu kontrolü",
@@ -215,6 +216,7 @@
  "Checker disabled.": "Denetleyici devre dışı.",
  "Checks Sentient's setup — the AI, the voice pipeline, speakers, voices, cameras and folders — and says what to fix. Nothing is changed and no AI is used. TEST SPEAKERS says a short line on each one.": "Sentient'nin kurulumunu (yapay zeka, ses hattı, hoparlörler, sesler, kameralar ve klasörler) kontrol eder ve neyin düzeltilmesi gerektiğini söyler. Hiçbir şey değiştirilmez ve yapay zeka kullanılmaz. TEST KONUŞMACILARI her birinde kısa bir satır diyor.",
  "Chill": "Sakin",
+ "Choose a learned room with one to four available temperature sensors to save a baseline.": "Bir temel tahmin kaydetmek için bir ila dört kullanılabilir sıcaklık sensörü olan öğrenilmiş bir oda seçin.",
  "Choose a room or at least one device for each new tile.": "Her yeni kutucuk için bir oda ya da en az bir cihaz seçin.",
  "Choose an entity": "Bir varlık seç",
  "Choose the tiles around the orb, and how the lights and devices are grouped in their drawers. Saved in Sentient, so every screen shows the same.": "Kürenin çevresindeki kutucukları ve ışıkların ile cihazların çekmecelerde nasıl gruplanacağını seçin. Sentient içinde kaydedilir, böylece her ekran aynısını gösterir.",
@@ -1033,6 +1035,7 @@
  "Self-awareness": "Öz farkındalık",
  "Self-checks & privacy": "Kendi kendine kontroller & gizlilik",
  "Self-test": "Kendi kendine test",
+ "Sensors observed near the end: {a}/{b}": "Sona yakın gözlemlenen sensörler: {a}/{b}",
  "Sent to phones": "Telefonlara gönderildi",
  "Sentient Dashboard settings are unavailable.": "Sentient Panosu ayarları kullanılamıyor.",
  "Sentient Stream": "Sentient akışı",
@@ -1931,5 +1934,9 @@
  "NO RECORDS RETAINED": "SAKLANAN KAYIT YOK",
  "NEARBY TIMELINE RECORDS": "ZAMANCA YAKIN KAYITLAR",
  "Close in time does not mean connected.": "Zamansal yakınlık bağlantı anlamına gelmez.",
- "More records were omitted.": "Başka kayıtlar gösterilmedi."
+ "More records were omitted.": "Başka kayıtlar gösterilmedi.",
+ "Investigate past device availability": "Cihazın geçmiş erişilebilirliğini incele",
+ "REVIEW NEXT COMPARISON": "SONRAKİ KARŞILAŞTIRMAYI İNCELE",
+ "ACCEPT DRAFT": "TASLAĞI KABUL ET",
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Mevcut bir karşılaştırmayı gizlice inceleyin. İstem ve iki yanıt ev bilgileri içerebilir ve bir saat sonra sona erer. Ek AI çağrısı yoktur; inceleme doğruluğu kanıtlamaz veya modeli etkinleştirmez."
 }

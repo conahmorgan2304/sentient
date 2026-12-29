@@ -137,6 +137,7 @@
  "BRIEFING {a}": "RESUMO {a}",
  "BUSIEST {a}": "PICO DE ATIVIDADE {a}",
  "Backup": "Backup",
+ "Baseline forecast": "Previsão de referência",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Câmeras com bateria e outras que entram em modo de espera mostram uma imagem antiga ou preta até acordarem, para que a IA responda a partir dela (“a unidade está vazia”). Adicione ações que os despertem — pressionando um botão ativar ou atualizar, ativar um stream, executar um script; {{ camera }} é a câmera que está sendo observada — e Sentient as executa primeiro e aguarda por uma nova imagem. Cada câmera é ativada no máximo uma vez por minuto. Nenhuma ação: desligado.",
  "Because": "Porque",
  "Bins check": "Verificar as lixeiras",
@@ -215,6 +216,7 @@
  "Checker disabled.": "Verificador desativado.",
  "Checks Sentient's setup — the AI, the voice pipeline, speakers, voices, cameras and folders — and says what to fix. Nothing is changed and no AI is used. TEST SPEAKERS says a short line on each one.": "Verifica a configuração do Sentient — IA, pipeline de voz, alto-falantes, vozes, câmeras e pastas — e diz o que corrigir. Nada é alterado e nenhuma IA é usada. TEST SPEAKERS diz uma linha curta em cada um.",
  "Chill": "Relax",
+ "Choose a learned room with one to four available temperature sensors to save a baseline.": "Escolha um cômodo aprendido com um a quatro sensores de temperatura disponíveis para salvar uma previsão de referência.",
  "Choose a room or at least one device for each new tile.": "Escolha um cômodo ou pelo menos um dispositivo para cada novo bloco.",
  "Choose an entity": "Escolha uma entidade",
  "Choose the tiles around the orb, and how the lights and devices are grouped in their drawers. Saved in Sentient, so every screen shows the same.": "Escolha os blocos ao redor da esfera e como as luzes e os dispositivos são agrupados nas gavetas. Salvo no Sentient, então todas as telas mostram o mesmo.",
@@ -1033,6 +1035,7 @@
  "Self-awareness": "Autoconsciência",
  "Self-checks & privacy": "Autoverificações e privacidade",
  "Self-test": "Autoteste",
+ "Sensors observed near the end: {a}/{b}": "Sensores observados perto do fim: {a}/{b}",
  "Sent to phones": "Enviado para telefones",
  "Sentient Dashboard settings are unavailable.": "As configurações do Sentient Dashboard estão indisponíveis.",
  "Sentient Stream": "Fluxo do Sentient",
@@ -1931,5 +1934,9 @@
  "NO RECORDS RETAINED": "NENHUM REGISTRO MANTIDO",
  "NEARBY TIMELINE RECORDS": "REGISTROS PRÓXIMOS NO TEMPO",
  "Close in time does not mean connected.": "Proximidade no tempo não significa conexão.",
- "More records were omitted.": "Outros registros foram omitidos."
+ "More records were omitted.": "Outros registros foram omitidos.",
+ "Investigate past device availability": "Investigar a disponibilidade anterior do dispositivo",
+ "REVIEW NEXT COMPARISON": "REVISAR PRÓXIMA COMPARAÇÃO",
+ "ACCEPT DRAFT": "ACEITAR RASCUNHO",
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Revise uma comparação existente em privado. O prompt e as duas respostas podem conter informações domésticas e expiram após uma hora. Sem chamadas extras à IA; a revisão não prova a precisão nem ativa o modelo."
 }

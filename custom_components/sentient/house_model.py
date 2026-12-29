@@ -125,6 +125,7 @@ class HouseModel:
         self._unsubs: list[Callable[[], None]] = []
         self._stopped = False
         self._learning = False
+        self._nightly_busy = False
         self.predictions = []
 
     @property
@@ -137,11 +138,12 @@ class HouseModel:
         for name in ("rooms", "zones", "devices", "usuals"):
             setattr(self, name, dict(data.get(name) or {}))
         self.heating_kw, self.learned_at = data.get("heating_kw"), data.get("learned_at")
+        from .house_scenario import valid_saved_prediction
+
         saved = data.get("predictions")
-        self.predictions = [row for row in saved[-10:] if isinstance(row, dict) and
-                            {"id", "entity", "registry_id", "area", "room", "expected", "unit", "through", "status"} <= row.keys()
-                            ] if self.options.get("house_scenarios") and isinstance(saved, list) else []
-        if saved and not self.predictions:
+        self.predictions = [row for row in saved[-10:] if valid_saved_prediction(row)
+                            ] if self.enabled and self.options.get("house_scenarios") and isinstance(saved, list) else []
+        if saved and saved != self.predictions:
             self.save_predictions()
         self._unsubs.append(async_track_time_change(self.hass, self._nightly, hour=4, minute=20, second=0))
         last = dt_util.parse_datetime(self.learned_at) if self.learned_at else None
@@ -159,7 +161,34 @@ class HouseModel:
     @callback
     def _nightly(self, _now: Any) -> None:
         if self.enabled and not self._stopped:
-            self.hass.async_create_background_task(self.async_learn(), "sentient_house_model")
+            self.hass.async_create_background_task(self._async_nightly(), "sentient_house_model")
+
+    async def _async_nightly(self) -> None:
+        """Keep explicit forecast follow-ups within the existing learning cycle."""
+        if self._nightly_busy or self._learning or self._stopped or not self.enabled:
+            return
+        self._nightly_busy = True
+        try:
+            await self.async_learn()
+            from .house_scenario import reconcile
+            from .request_evidence import privacy_stamp
+
+            rt = self._rt()
+            if rt is None or not self.predictions:
+                return
+            options, stamp = self.options, privacy_stamp(rt)
+
+            def current():
+                return (not self._stopped and self.enabled and self.options is options
+                        and self.options.get("house_scenarios") and self._rt() is rt
+                        and privacy_stamp(rt) == stamp and not rt.speech.guest_mode)
+
+            if current():
+                await reconcile(self.hass, rt, current)
+        except Exception:  # noqa: BLE001 -- never let a failed follow-up prevent the next night's learning
+            _LOGGER.debug("Sentient could not check saved house forecasts", exc_info=True)
+        finally:
+            self._nightly_busy = False
 
     # ----- which sensors ------------------------------------------------------------------------------------
     def main_heating(self) -> list[str]:

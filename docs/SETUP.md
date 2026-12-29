@@ -297,6 +297,24 @@ accuracy. The trial itself remains learn-only; it does not promote the
 alternative to serving these jobs. Turning the trial off clears its aggregate
 statistics.
 
+### Review one real comparison
+
+With the learn-only trial enabled, open AI looks and use **Review next comparison**.
+Confirm that the prompt and both answers can contain private household information.
+No additional AI request is made: Sentient waits for the next eligible comparison
+that it would already have run. Use **Check** to see its original evidence and
+both answers, then accept the candidate draft, reject it, or mark it unsure.
+A malformed or oversized candidate is still counted in the normal trial and is
+not offered for review. The review can be dismissed without a judgement.
+
+Only the administrator who requested the review can see the pair. Its contents
+are held in memory only, never saved, and expire after an hour. Guest mode,
+privacy clearing and settings changes discard the pending review. Only bounded
+aggregate verdicts by job family and the selected provider/control profile are
+kept for up to 14 days; switching the trial off clears them. A review is a human
+judgement, not a proven accuracy score or permission to use the alternative.
+The production answer remains unchanged, including after an accepted review.
+
 ### Local-first fault drafts
 
 Enable **Draft fault reports with local AI** in the same AI looks settings

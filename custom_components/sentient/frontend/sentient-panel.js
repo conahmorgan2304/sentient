@@ -168,6 +168,7 @@
   class SentientPanel extends HTMLElement {
     set hass(hass) {
       this._hass = hass;
+      if (this._backgroundReviewScope && this._backgroundReviewScope !== this._innerScope().key) this._clearBackgroundReview();
       if (this._visualPlayback && this._visualPlayback.scope !== this._innerScope().key) this._clearVisualPlayback();
       if (this._tlContext && this._tlContext.scope !== this._innerScope().key) {
         this._tlContext = null;
@@ -217,6 +218,7 @@
     }
     disconnectedCallback() {
       window.removeEventListener("sentient-refresh", this._keep);
+      this._clearBackgroundReview();
       clearTimeout(this._taskPoll);
       clearTimeout(this._speedTimer);
       this._clearFrigateLabels();
@@ -1538,7 +1540,12 @@
           <button class="btn sm ghost" data-act="routecal" data-provider="alternative">TEST ALTERNATIVE ONCE</button>
           <button class="btn sm ghost" data-act="routecal" data-provider="primary">TEST PRIMARY ONCE</button>
            <button class="btn sm ghost" data-act="routecalreset" data-provider="alternative">RETRY ALTERNATIVE JOBS</button></div>
-          <div class="vids" id="routingcalstatus" role="status">Calibration is off until requested.</div></div>` : ""}
+          <div class="vids" id="routingcalstatus" role="status">Calibration is off until requested.</div>
+          ${this._settings.data.ai_routing_background_trial === true ? `<div class="vids">${esc(T("Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model."))}</div>
+           <div class="row"><button class="btn sm ghost" data-act="backgroundreview" data-value="arm">${esc(T("REVIEW NEXT COMPARISON"))}</button>
+           <button class="btn sm ghost" data-act="backgroundreview" data-value="status">${esc(T("CHECK"))}</button></div>
+           <div id="backgroundreviewstatus" role="status"></div>
+           <div id="backgroundreviewcontent"></div>` : ""}</div>` : ""}
         ${g.id === "games" ? '<div id="gamewrap" class="gamewrap"></div>' : ""}
         <div class="bar savebar"><span id="status" role="status"></span>${g.id === "safety" ? '<button class="btn ghost" data-act="critest">TEST ALERT</button>' : ""}${g.id === "reading" ? '<button class="btn ghost" data-act="stopread">STOP READING</button><button class="btn ghost" data-act="trytts">TRY THE VOICE</button>' : ""}<button class="btn ghost" data-act="reset" disabled>UNDO CHANGES</button><button class="btn" data-act="save" disabled>SAVE</button></div>`;
       this._draft = { ...this._settings.data };
@@ -1558,7 +1565,18 @@
         const S = this._settings;
         // a setting that only matters while another is on stays hidden until it is (its value is kept)
         const dep = S.depends || {};
-        const shown = (d, schema) => schema.filter((f) => !dep[f.name] || !g.schema.some((x) => x.name === dep[f.name]) || d[dep[f.name]]);
+        const groupNames = new Set(g.schema.map((f) => f.name));
+        const visible = (d, name) => {
+          // A child cannot be visible when its grandparent is off, even if the hidden parent retains its on value.
+          const seen = new Set([name]);
+          while (dep[name] && groupNames.has(dep[name])) {
+            name = dep[name];
+            if (seen.has(name) || !d[name]) return false;
+            seen.add(name);
+          }
+          return true;
+        };
+        const shown = (d, schema) => schema.filter((f) => visible(d, f.name));
         // the longest pages fold into sections; anything a section doesn't name goes in a last "More" section
         let parts = [{ title: "", open: true, schema: g.schema }];
         if (Array.isArray(g.sections) && g.sections.length) {
@@ -1572,9 +1590,12 @@
         const refresh = () => {
           for (const { form, part, box } of forms) {
             const next = shown(this._draft, part.schema);
-            if (next.length !== form.schema.length) form.schema = next;
+            if (next.length !== form.schema.length || next.some((f, i) => f.name !== form.schema[i].name)) form.schema = next;
             form.data = this._draft;
-            if (box) box.querySelector(".secn").textContent = `${next.length}`;
+            if (box) {
+              box.querySelector(".secn").textContent = `${next.length}`;
+              box.hidden = !next.length;
+            }
           }
         };
         wrap.innerHTML = "";
@@ -1598,6 +1619,7 @@
             box = document.createElement("details");
             box.className = "sec";
             box.open = part.open;
+            box.hidden = !form.schema.length;
             box.innerHTML = `<summary><span>${esc(part.title)}</span><em class="secn">${form.schema.length}</em><ha-icon class="chev" icon="mdi:chevron-down"></ha-icon></summary>`;
             box.appendChild(form);
             wrap.appendChild(box);
@@ -1754,8 +1776,12 @@
     async _revealField(name) {
       const forms = this._forms || [];
       let form = forms.find((f) => f.schema.some((x) => x.name === name));
-      const parent = (this._settings.depends || {})[name];
-      if (!form && parent) { name = parent; form = forms.find((f) => f.schema.some((x) => x.name === name)); }
+      const dep = this._settings.depends || {}, seen = new Set([name]);
+      while (!form && dep[name] && !seen.has(dep[name])) {
+        name = dep[name];
+        seen.add(name);
+        form = forms.find((f) => f.schema.some((x) => x.name === name));
+      }
       if (!form) return;
       const box = form.closest("details.sec");
       if (box) box.open = true;
@@ -2851,8 +2877,11 @@
       const notes = [result.error, result.record_warning, result.coverage, result.assumptions,
         result.delay_note, result.alternative, ...(result.preflight || []).map((row) => row.note)].filter(Boolean);
       const outcomes = (model.predictions || []).map((row) =>
-        `<div class="r"><b class="wrap">${esc(row.room)} · ${hm(row.through)}<small>${esc(row.expected)} ${esc(row.unit)}
-        ${row.observed != null ? " → " + esc(row.observed) + " " + esc(row.unit) : " · " + esc(row.status)}</small></b>
+        `<div class="r"><b class="wrap">${esc(row.room)} · ${hm(row.through)}<small><span>${esc(T("Baseline forecast"))}</span>: ${esc(row.expected)} ${esc(row.unit)}
+        ${row.status === "observed" && row.observed != null ? ` → <span>${esc(T("OBSERVED"))}</span> ${esc(row.observed)} ${esc(row.unit)}`
+          : ` · <span>${esc(T(row.status === "pending" ? "Pending" : "Unverified"))}</span>`}</small>
+        ${row.status !== "pending" && Number.isInteger(row.observed_sensors) && Number.isInteger(row.sensor_count)
+          ? `<small>${esc(sentence("Sensors observed near the end: {a}/{b}", row.observed_sensors, row.sensor_count))}</small>` : ""}</b>
         ${row.status === "pending" ? `<button class="btn sm ghost" data-act="houseobserved" data-id="${esc(row.id)}">${esc(T("Check reading"))}</button>` : ""}</div>`).join("");
       const loads = result.overlap_watts == null ? "" : `<div class="r"><b>${esc(result.overlap_watts)} W → ${esc(result.separate_watts)} W
         <small>${esc(result.energy_kwh)} kWh</small></b></div>`;
@@ -3236,12 +3265,13 @@
           <label>${esc(T("Device name"))} <input id="taskdevice" class="tin" type="text" maxlength="64"></label>
           <label>${esc(T("Hours"))} <input id="taskhours" type="number" min="1" max="12" value="1"></label>
           <button class="btn sm ghost" data-act="taskbackground" data-id="availability">${esc(T("Check device availability"))}</button>
+          <button class="btn sm ghost" data-act="taskbackground" data-id="availability_history">${esc(T("Investigate past device availability"))}</button>
           <button class="btn sm ghost" data-act="taskbackground" data-id="electricity">${esc(T("Check unusual electricity use"))}</button>
         </div>` : "")
         + `<div role="status" data-no-i18n>${(this._taskKey === scope && this._taskError) ? `<div class="hint">${esc(T("Couldn't open or update the task inbox."))}</div>` : ""}
           ${rows.map((row) => {
             const investigation = row.kind === "investigation";
-            const question = row.question === "availability" ? `${T("Device availability")} · ${row.subject}` : T("Unusual electricity use");
+            const question = row.question === "availability_history" ? `${T("Investigate past device availability")} · ${row.subject}` : row.question === "availability" ? `${T("Device availability")} · ${row.subject}` : T("Unusual electricity use");
             const resume = investigation && row.status === "cancelled" && Date.parse(row.deadline) > Date.now();
             const progress = row.checkpoint ? T("Checkpoint saved") : T("Waiting for evidence");
             const interval = row.window_start && row.window_end
@@ -4322,6 +4352,52 @@
       return `<details class="evdone"${open ? " open" : ""}><summary data-act="evdone" data-id="${key}">${esc(title)}</summary>${body}</details>`;
     }
 
+    _clearBackgroundReview() {
+      clearTimeout(this._backgroundReviewTimer);
+      this._backgroundReviewScope = null;
+      const target = this.shadowRoot && this._$("backgroundreviewcontent");
+      if (target) target.replaceChildren();
+    }
+
+    async _backgroundReviewAction(action, token) {
+      if (!this._hass.user?.is_admin || this._backgroundReviewBusy) return;
+      if (this._st("mind")?.attributes?.guest_mode || this._st("guest_mode")?.state === "on") return;
+      if (action === "arm" && !confirmT("Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.")) return;
+      this._clearBackgroundReview();
+      this._backgroundReviewBusy = true;
+      const scope = this._innerScope().key;
+      try {
+        const result = await this._hass.callWS({type: "sentient/ai/background_review", action, ...(token ? {token} : {})});
+        if (scope !== this._innerScope().key || !this._hass.user?.is_admin) return;
+        const status = this._$("backgroundreviewstatus"), content = this._$("backgroundreviewcontent");
+        if (!status || !content) return;
+        const sample = result.pending;
+        const summary = (result.jobs || []).map(row => [row.job, T("ACCEPT DRAFT") + ": " + row.accept, T("REJECT") + ": " + row.reject, T("NOT SURE") + ": " + row.unsure].join(" · "));
+        status.textContent = [sample?.state === "armed" || sample?.state === "running" || sample?.state === "busy" ? T("CHECK AGAIN") : "", ...summary].filter(Boolean).join("; ");
+        if (!sample?.token) return;
+        this._backgroundReviewScope = scope;
+        const button = (value, label) => `<button class="btn sm ghost" data-act="backgroundreview" data-id="${esc(sample.token)}" data-value="${value}">${esc(T(label))}</button>`;
+        if (sample.state === "ready") {
+          const pre = document.createElement("pre");
+          pre.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto";
+          pre.setAttribute("data-no-i18n", "");
+          pre.textContent = sample.prompt + "\n\n" + T("PRIMARY") + "\n" + JSON.stringify(sample.reference, null, 2) + "\n\n" + T("ALTERNATIVE") + "\n" + JSON.stringify(sample.candidate, null, 2);
+          content.append(pre);
+          const actions = document.createElement("div");
+          actions.innerHTML = button("accept", "ACCEPT DRAFT") + button("reject", "REJECT") + button("unsure", "NOT SURE") + button("cancel", "DISMISS");
+          content.append(actions);
+        } else {
+          content.innerHTML = button("cancel", "DISMISS");
+        }
+        this._backgroundReviewTimer = setTimeout(() => this._clearBackgroundReview(), Math.max(0, Math.min(60000, sample.expires_at * 1000 - Date.now())));
+      } catch (error) {
+        const status = this._$("backgroundreviewstatus");
+        if (status) status.textContent = String(error.message || error);
+      } finally {
+        this._backgroundReviewBusy = false;
+      }
+    }
+
     async _routeCalibration(action, provider) {
       if (!this._hass.user?.is_admin || this._routingCalBusy) return;
       if (action === "run" && !confirmT("Run ONE potentially billable, privacy-safe AI Task calibration request?")) return;
@@ -4599,6 +4675,7 @@
       else if (act === "incidentcontext" || act === "tlcontext") this._openTimelineContext(id, act === "incidentcontext");
       else if (act === "tlcontextback") this._closeTimelineContext();
       else if (act === "routereview") this._routeReviewAction(el.dataset.value, id);
+      else if (act === "backgroundreview") this._backgroundReviewAction(el.dataset.value, id);
       else if (act === "routecal" || act === "routecalstatus" || act === "routecalreset")
         this._routeCalibration(act === "routecal" ? "run" : act === "routecalreset" ? "reset_jobs" : "status", el.dataset.provider || "alternative");
       else if (act === "refreshpanel") window.location.reload();
@@ -4639,7 +4716,7 @@
         const subject = this._$("taskdevice")?.value.trim();
         const hours = Number(this._$("taskhours")?.value || 1);
         if (id === "electricity" || subject) this._loadTaskInbox("background", null, null,
-          { question: id, hours, ...(id === "availability" && { subject }) });
+          { question: id, hours, ...(["availability", "availability_history"].includes(id) && { subject }) });
       }
       else if (act === "taskresume") this._loadTaskInbox("resume", id);
       else if (act === "taskcancel") this._loadTaskInbox("cancel", id);

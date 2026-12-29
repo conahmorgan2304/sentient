@@ -137,6 +137,7 @@
  "BRIEFING {a}": "СВОДКА {a}",
  "BUSIEST {a}": "ПИК АКТИВНОСТИ {a}",
  "Backup": "Резервное копирование",
+ "Baseline forecast": "Базовый прогноз",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Камеры с аккумулятором и другие, которые переходят в режим ожидания, показывают старое или черное изображение, пока не проснутся, поэтому ИИ будет отвечать с него (“накопитель пуст”). Добавь действия, которые их пробуждают — нажатие кнопки пробуждения или обновления, включение потока, запуск скрипта; {{ camera }} — это камера, на которую смотрят, и Sentient запускает их первым и ждет свежего изображения. Каждая камера активируется не чаще одного раза в минуту. Нет действий: выкл.",
  "Because": "Потому что",
  "Bins check": "Проверь мусорные баки",
@@ -215,6 +216,7 @@
  "Checker disabled.": "Проверка отключена.",
  "Checks Sentient's setup — the AI, the voice pipeline, speakers, voices, cameras and folders — and says what to fix. Nothing is changed and no AI is used. TEST SPEAKERS says a short line on each one.": "Проверяет настройки Sentient — искусственный интеллект, голосовой конвейер, динамики, голоса, камеры и папки — и говорит, что нужно исправить. Ничего не изменилось и искусственный интеллект не используется. TEST SPEAKERS произносит короткую фразу по каждому из них.",
  "Chill": "Чилл",
+ "Choose a learned room with one to four available temperature sensors to save a baseline.": "Выберите изученную комнату с одним–четырьмя доступными датчиками температуры, чтобы сохранить базовый прогноз.",
  "Choose a room or at least one device for each new tile.": "Выберите комнату или хотя бы одно устройство для каждой новой плитки.",
  "Choose an entity": "Выбери сущность",
  "Choose the tiles around the orb, and how the lights and devices are grouped in their drawers. Saved in Sentient, so every screen shows the same.": "Выберите плитки вокруг шара и то, как свет и устройства сгруппированы в ящиках. Сохраняется в Sentient, поэтому все экраны показывают одно и то же.",
@@ -1033,6 +1035,7 @@
  "Self-awareness": "Самосознание",
  "Self-checks & privacy": "Самопроверка и конфиденциальность",
  "Self-test": "Самотест",
+ "Sensors observed near the end: {a}/{b}": "Датчики с показаниями близко к концу: {a}/{b}",
  "Sent to phones": "Отправлено на телефоны",
  "Sentient Dashboard settings are unavailable.": "Настройки Sentient Dashboard недоступны.",
  "Sentient Stream": "Поток Sentient",
@@ -1931,5 +1934,9 @@
  "NO RECORDS RETAINED": "НЕТ СОХРАНЁННЫХ ЗАПИСЕЙ",
  "NEARBY TIMELINE RECORDS": "БЛИЗКИЕ ПО ВРЕМЕНИ ЗАПИСИ",
  "Close in time does not mean connected.": "Близость по времени не означает связи.",
- "More records were omitted.": "Другие записи опущены."
+ "More records were omitted.": "Другие записи опущены.",
+ "Investigate past device availability": "Исследовать доступность устройства в прошлом",
+ "REVIEW NEXT COMPARISON": "ПРОВЕРИТЬ СЛЕДУЮЩЕЕ СРАВНЕНИЕ",
+ "ACCEPT DRAFT": "ПРИНЯТЬ ЧЕРНОВИК",
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Просмотрите одно существующее сравнение конфиденциально. Запрос и оба ответа могут содержать данные дома и истекают через час. Без дополнительных вызовов ИИ; проверка не подтверждает точность и не включает модель."
 }

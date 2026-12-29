@@ -137,6 +137,7 @@
  "BRIEFING {a}": "ブリーフィング {a}",
  "BUSIEST {a}": "最も活発だった時刻 {a}",
  "Backup": "バックアップ",
+ "Baseline forecast": "基準予測",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "スタンバイ状態になったバッテリー カメラなどは、起動するまで古い画像または黒い画像を表示するため、AI はそこから応答します (「ドライブが空です」)。ウェイクアップまたは更新ボタンを押す、ストリームをオンにする、スクリプトを実行するなど、ウェイクアップするアクションを追加します。{{ camera }} は監視されているカメラであり、Sentient は最初にカメラを実行して新しい画像を待ちます。各カメラは最大で 1 分に 1 回起動されます。アクションなし: オフ。",
  "Because": "なぜなら",
  "Bins check": "ゴミ箱を確認してください",
@@ -215,6 +216,7 @@
  "Checker disabled.": "チェッカーが無効になっています。",
  "Checks Sentient's setup — the AI, the voice pipeline, speakers, voices, cameras and folders — and says what to fix. Nothing is changed and no AI is used. TEST SPEAKERS says a short line on each one.": "Sentient のセットアップ (AI、音声パイプライン、スピーカー、音声、カメラ、フォルダー) をチェックし、修正すべき箇所を指示します。何も変更されず、AI も使用されません。テストスピーカーがそれぞれについて短いセリフを言います。",
  "Chill": "チル",
+ "Choose a learned room with one to four available temperature sensors to save a baseline.": "基準予測を保存するには、利用可能な温度センサーが1〜4個ある学習済みの部屋を選択してください。",
  "Choose a room or at least one device for each new tile.": "新しいタイルごとに、部屋か1台以上のデバイスを選んでください。",
  "Choose an entity": "エンティティを選択",
  "Choose the tiles around the orb, and how the lights and devices are grouped in their drawers. Saved in Sentient, so every screen shows the same.": "オーブの周りのタイルと、ドロワー内でライトやデバイスをどうまとめるかを選びます。Sentient に保存されるので、どの画面でも同じ表示になります。",
@@ -1033,6 +1035,7 @@
  "Self-awareness": "自己認識",
  "Self-checks & privacy": "セルフチェックとプライバシー",
  "Self-test": "自己診断",
+ "Sensors observed near the end: {a}/{b}": "終了時刻付近で観測できたセンサー：{a}/{b}",
  "Sent to phones": "電話に送信される",
  "Sentient Dashboard settings are unavailable.": "Sentientダッシュボードの設定は利用できません。",
  "Sentient Stream": "Sentientストリーム",
@@ -1931,5 +1934,9 @@
  "NO RECORDS RETAINED": "保持された記録なし",
  "NEARBY TIMELINE RECORDS": "時間的に近い記録",
  "Close in time does not mean connected.": "時刻が近くても関連があるとは限りません。",
- "More records were omitted.": "他の記録は省略されました。"
+ "More records were omitted.": "他の記録は省略されました。",
+ "Investigate past device availability": "デバイスの過去の可用性を調査",
+ "REVIEW NEXT COMPARISON": "次の比較を確認",
+ "ACCEPT DRAFT": "下書きを承認",
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "既存の比較を非公開で確認します。指示と両方の回答には家庭の情報が含まれる場合があり、1時間で期限切れになります。AIの追加呼び出しはなく、確認は正確性を証明せずモデルを有効化しません。"
 }

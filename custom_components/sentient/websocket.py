@@ -900,6 +900,37 @@ async def ws_ai_routing_calibrate(hass: HomeAssistant, connection, msg: dict[str
     })
 
 
+@websocket_api.websocket_command({
+    vol.Required("type"): "sentient/ai/background_review",
+    vol.Optional("action", default="status"): vol.In(("status", "arm", "cancel", "accept", "reject", "unsure")),
+    vol.Optional("token"): vol.All(str, vol.Length(max=32)),
+})
+@websocket_api.require_admin
+@callback
+def ws_ai_background_review(hass, connection, msg):
+    """No request to either provider; only an expiring review of an existing trial."""
+    from .background_trial import profile
+
+    entry = _entry(hass)
+    if entry is None:
+        connection.send_error(msg["id"], "not_loaded", "Sentient is not set up")
+        return
+    rt = entry.runtime_data
+    review = rt.ai.background_trial.review
+    if rt.speech.guest_mode or not profile(rt.options):
+        review.clear_pending()
+        connection.send_error(msg["id"], "private", "Enable the background trial outside guest mode")
+        return
+    user = connection.user.id
+    action = msg["action"]
+    if action != "status":
+        if not review.act(user, action, msg.get("token")):
+            connection.send_error(msg["id"], "stale", "Review is unavailable or already reviewed")
+            return
+        rt.ai._save()
+    connection.send_result(msg["id"], review.report(user))
+
+
 @websocket_api.websocket_command({vol.Required("type"): "sentient/heating/energy_comparison"})
 @websocket_api.require_admin
 @websocket_api.async_response
@@ -918,7 +949,7 @@ async def ws_heating_energy_comparison(hass: HomeAssistant, connection, msg: dic
 @websocket_api.websocket_command({
     vol.Required("type"): "sentient/tasks/inbox",
     vol.Optional("operation", default="list"): vol.In(("list", "start", "cancel", "dismiss", "investigate", "background", "resume")),
-    vol.Optional("question"): vol.In(("availability", "electricity")),
+    vol.Optional("question"): vol.In(("availability", "availability_history", "electricity")),
     vol.Optional("subject"): vol.All(str, vol.Length(min=1, max=64)),
     vol.Optional("hours", default=1): vol.All(vol.Coerce(int), vol.Range(min=1, max=12)),
     vol.Optional("room"): vol.All(str, vol.Length(min=1, max=64)),
@@ -1140,7 +1171,7 @@ async def ws_house_scenario(hass, connection, msg):
         result = house_scenario.simulate(hass, rt, msg)
         if msg["record"] and "error" not in result:
             if not house_scenario.record(hass, rt, result, msg.get("room")):
-                result["record_warning"] = "Choose a learned room with one temperature sensor to save a baseline."
+                result["record_warning"] = "Choose a learned room with one to four available temperature sensors to save a baseline."
     connection.send_result(msg["id"], {**result, "predictions": house_scenario.predictions(rt)})
 
 
@@ -1810,6 +1841,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_heating_energy_comparison)
     websocket_api.async_register_command(hass, ws_task_inbox)
     websocket_api.async_register_command(hass, ws_ai_routing_calibrate)
+    websocket_api.async_register_command(hass, ws_ai_background_review)
     websocket_api.async_register_command(hass, ws_replay_export)
     websocket_api.async_register_command(hass, ws_heating_save)
     websocket_api.async_register_command(hass, ws_cameras)
@@ -2280,7 +2312,8 @@ def _fine_tune(group_id: str) -> dict[str, Any]:
 SECTIONS: dict[str, list[dict[str, Any]]] = {
     "voice": [
         {"title": "Speakers & volume", "open": True, "names": [
-            "persona", "speakers", "default_speaker", "fallback_speakers", "tts_entity", "speak_volume", "night_volume",
+            "persona", "speakers", "default_speaker", "fallback_speakers", "tts_entity", "speak_volume", "night_volume"]},
+        {"title": "Rooms", "open": False, "names": [
             "follow_you", "follow_minutes", "all_occupied", "room_tracking", "room_trackers"]},
         {"title": "Sound, Echo speakers & voices", "open": False, "names": [
             "chime", "duck_media", "room_volume", "full_volume_speakers",
@@ -2292,37 +2325,46 @@ SECTIONS: dict[str, list[dict[str, Any]]] = {
         {"title": "Conversations", "open": False, "names": [
             "conversation_sessions", CONF_QUIET_POWER, "session_seconds", "carry_on_minutes", "room_conversation_handoff",
             "contextual_followups", "recent_followup_context", "conversation_cues", "vary_replies",
-            "current_house_context", "moment_awareness", "room_memory", "know_people", "instant_answers", "carry_between_rooms", "read_the_room", "soft_night_replies", "voice_self_check", "fact_check", "household_facts", "local_commands", "instant_command_kinds", "shadow_reflexes", "voice_settings", "mishear_guard", "voice_run_health", "voice_slow_seconds", "history_from_speakers", "capability_awareness", "house_context_entities", "house_context_updates",
-            "ask_later", "put_right", "music", CONF_MUSIC_TRANSFER, "music_alexa", "music_alexa_service"]},
+            "moment_awareness", "room_memory", "know_people", "carry_between_rooms", "read_the_room", "soft_night_replies",
+            "ask_later", "music", CONF_MUSIC_TRANSFER, "music_alexa", "music_alexa_service"]},
         {"title": "Guarded device control", "open": False, "names": [
-            "guarded_control", CONF_LOCAL_COMPOSITION, "voice_unlock", "voice_scripts", "voice_undo", "recheck_unconfirmed"]},
+            "guarded_control", CONF_LOCAL_COMPOSITION, "voice_unlock", "voice_scripts", "voice_undo", "recheck_unconfirmed", "local_commands",
+            "instant_command_kinds", "voice_settings"]},
+        {"title": "House", "open": False, "names": [
+            "current_house_context", "instant_answers", "household_facts", "history_from_speakers", "capability_awareness", "house_context_entities", "house_context_updates"]},
         {"title": "Language", "open": False, "names": [
             "house_language_text", "voice_language", "speak_house_language", CONF_STRICT_SPEECH_LANGUAGE, "automatic_language", "remember_language_phrases"]},
         {"title": "Advanced: diagnostics, checks & trials", "open": False, "names": [
             "voice_timing_diagnostics", CONF_VOICE_CASE_REPLAY, "unified_evidence", CONF_EVIDENCE_INVESTIGATION, CONF_NATIVE_HOUSEHOLD, CONF_ENTRY_INVESTIGATION_CONTACT, CONF_ENTRY_INVESTIGATION_CAMERA,
-            "focused_tools", "stream_voice_replies", "prompt_cache_order",
-            "conversation_recovery"]},
+            "focused_tools", "stream_voice_replies", "prompt_cache_order", "conversation_recovery",
+            "voice_self_check", "fact_check", "shadow_reflexes", "mishear_guard", "voice_run_health", "voice_slow_seconds", "put_right"]},
     ],
     "mind": [
         {"title": "Thinking", "open": True, "names": [
-            "conversation_memory", "follow_ups", "reflection", "reflection_time", "foresight", "foresight_time"]},
+            "conversation_memory", "follow_ups", "reflection", "foresight"]},
+        {"title": "Schedule", "open": False, "names": ["reflection_time", "foresight_time"]},
         {"title": "More thinking", "open": False, "names": [
-            "curiosity", "thoughts", "normal_day", "knowledge_card", "goals", "goal_plans"]},
+            "curiosity", "thoughts", "normal_day", "knowledge_card", "goals"]},
+        {"title": "House model", "open": False, "names": ["house_model", CONF_HOUSE_SCENARIOS, "goal_plans"]},
         {"title": "Learning & suggestions", "open": False, "names": [
-            "background_thinker", "house_model", CONF_HOUSE_SCENARIOS, "life_memory", "learn_skills", "teach_by_showing", "keep_corrections", "learn_levels", "write_ups", "self_repair", "offline_cases", "learn_corrections", "share_learning", "proposals", "self_adjust", "rules", CONF_RULE_OUTCOMES]},
+            "background_thinker", "life_memory", "learn_skills", "teach_by_showing", "keep_corrections", "learn_levels",
+            "learn_corrections", "share_learning", "proposals", "rules", CONF_RULE_OUTCOMES]},
         {"title": "Advanced: AI budget & tuning", "open": False, "names": [
             "daily_ai_limit", "budget_drive", "budget_noticing", "budget_cameras", "prompt_recent"]},
-        {"title": "Self-checks & privacy", "open": False, "names": ["self_check", "self_test", "self_test_household", "privacy_log", "feature_quiet_days"]},
+        {"title": "Self-checks & privacy", "open": False, "names": ["self_check", "self_test", "self_test_household", "privacy_log", "feature_quiet_days",
+            "write_ups", "self_repair", "offline_cases", "self_adjust"]},
     ],
     "door": [
         {"title": "Doorbell & visitors", "open": True, "names": [
-            "door_camera", "door_triggers", "announce_visitors", "parcel_alerts", "doorstep_sensors", "zone_visits",
-            "zone_door_sensors"]},
+            "door_camera", "door_triggers", "announce_visitors", "parcel_alerts", "doorstep_sensors"]},
+        {"title": "Visitors", "open": False, "names": ["zone_visits", "zone_door_sensors"]},
         {"title": "Faces", "open": False, "names": [
             "faces", "face_sensor", "face_people", "face_teach", "face_teach_cameras", "face_cameras", "face_forget_hours"]},
         {"title": "AI looks", "open": False, "names": [
             "ai_task_entity", "backup_ai_task", "second_opinion_ai", "smart_ai_task", "event_clips", "camera_cooldown", "look_cache_minutes",
-            "camera_prefilter", "ai_routing_enabled", "ai_routing_background_trial", "ai_routing_local_fault_drafts", "ai_routing_background_trial_daily_limit", CONF_HYBRID_AI_ROUTING, CONF_HYBRID_AI_USE_CANDIDATE, "ai_routing_alternative",
+            "camera_prefilter"]},
+        {"title": "Advanced: AI budget & tuning", "open": False, "names": [
+            "ai_routing_enabled", "ai_routing_background_trial", "ai_routing_local_fault_drafts", "ai_routing_background_trial_daily_limit", CONF_HYBRID_AI_ROUTING, CONF_HYBRID_AI_USE_CANDIDATE, "ai_routing_alternative",
             "ai_routing_low_thinking_entity", "ai_routing_low_thinking_hint",
             "ai_routing_primary_cost", "ai_routing_alternative_cost", "ai_routing_max_p95_ms"]},
     ],
@@ -2331,18 +2373,38 @@ SECTIONS: dict[str, list[dict[str, Any]]] = {
 
 # settings that only mean something while another one is switched on: the page hides them until it is
 # (their values are kept, so switching back on brings them back as they were)
-def _advanced(group_id: str, advanced: list[str], main: str = "Main") -> list[dict[str, Any]]:
-    """A page with its everyday settings open and the rarely changed ones in a closed Advanced section."""
+def _sections(group_id: str, *folds: tuple[str, list[str]], main: str = "Main") -> list[dict[str, Any]]:
+    """Keep everyday settings open, with related choices in named, collapsed sections."""
     keys = next(g[4] for g in GROUPS if g[0] == group_id)
-    return [{"title": main, "open": True, "names": [k for k in keys if k not in advanced]},
-            {"title": "Advanced", "open": False, "names": [k for k in keys if k in advanced]}]
+    folded = {k for _, names in folds for k in names}
+    return [{"title": main, "open": True, "names": [k for k in keys if k not in folded]},
+            *({"title": title, "open": False, "names": [k for k in keys if k in names]} for title, names in folds)]
 
 
-SECTIONS["memory"] = _advanced("memory", ["memory_semantic_enabled", "memory_semantic_url", "memory_semantic_model",
-                                          "voice_speed_watchdog", "voice_speed_restart", "ai_case_memory",
-                                          "incident_stages"])
-SECTIONS["page"] = _advanced("page", ["custom_pages", "suggestions", "whats_new", CONF_FRESH_PAGES, CONF_SIMPLE, "relevant_memories",
-                                      CONF_PROMPT_MEMORIES, CONF_CHAT_AGENT])
+SECTIONS["memory"] = _sections("memory",
+    ("Learning", ["unexplained_changes", "unexplained_entities", "surprise_gating", "ai_case_memory",
+                  "incident_stages"]),
+    ("People", ["who_where", "tap_presence"]),
+    ("Advanced", ["memory_semantic_enabled", "memory_semantic_url", "memory_semantic_model",
+                  "voice_speed_watchdog", "voice_speed_restart", "reminder_repeat_seconds", "reminder_duration_seconds"]))
+
+SECTIONS["page"] = _sections("page",
+    ("Dashboard", [CONF_DASHBOARD_ALARM, CONF_DASHBOARD_ROOM_TEMPERATURES, CONF_DASHBOARD_TALK]),
+    ("House", [CONF_DASHBOARD_HOUSE_WORKING, CONF_DASHBOARD_HOUSE_POWER, CONF_DASHBOARD_HOUSE_SUN,
+               *[HOUSE_PARTS[k] for k in ("checks", "troubles", "points", "weather", "seasons", "moods", "closer", "idle", "blinds")]]),
+    ("Security", [CONF_DASHBOARD_HOUSE_CAMERAS, CONF_DASHBOARD_HOUSE_GROUND, CONF_DASHBOARD_HOUSE_REPLAY,
+                  *[HOUSE_PARTS[k] for k in ("safety", "guests", "story", "paths", "people")]]),
+    ("Conversations", [HOUSE_PARTS[k] for k in ("notes", "routines", "talk", "why", "music")]),
+    ("Advanced", ["custom_pages", "suggestions", "whats_new", CONF_FRESH_PAGES, CONF_SIMPLE, "relevant_memories",
+                  CONF_PROMPT_MEMORIES, CONF_CHAT_AGENT, CONF_SPATIAL_SENSORS]))
+
+SECTIONS["quiet"] = _sections("quiet",
+    ("Rooms", [CONF_MOTION_WINDOW, CONF_PASS_THROUGH_AREAS, CONF_ROOMS_VIEW, CONF_OUTDOOR_AREAS,
+               "floor_presence", "floor_hold_minutes"]),
+    ("Advanced", [CONF_SUPPRESS_ENTITIES, CONF_SUPPRESS_SECONDS]),
+    ("House", [CONF_BEDTIME, CONF_BEDTIME_LIGHTS, CONF_BEDTIME_CONTACTS]),
+    ("Quiet hours", [CONF_SLEEP_MINUTES, CONF_SLEEP_IGNORE, CONF_BEDTIME_ROUTINES, CONF_SLEEP_ACTIONS,
+                     CONF_WAKE_ACTIONS, "alarm_sensors", "alarm_ring", "alarm_actions"]))
 
 
 DEPENDS: dict[str, str] = {
@@ -2353,6 +2415,13 @@ DEPENDS: dict[str, str] = {
     "goal_plans": "house_model",
     CONF_HOUSE_SCENARIOS: "house_model",
     CONF_SPATIAL_SENSORS: CONF_SPATIAL_OCCUPANCY,
+    # These settings describe the 3D house only; no setting is changed by hiding them.
+    **{k: CONF_DASHBOARD_HOUSE for k in (CONF_DASHBOARD_HOUSE_CAMERAS, CONF_DASHBOARD_HOUSE_WORKING,
+        CONF_DASHBOARD_HOUSE_REPLAY, CONF_DASHBOARD_HOUSE_GROUND, CONF_DASHBOARD_HOUSE_POWER,
+        CONF_DASHBOARD_HOUSE_SUN, *HOUSE_PARTS.values())},
+    **{k: CONF_DASHBOARD for k in (CONF_DASHBOARD_ALARM, CONF_DASHBOARD_ROOM_TEMPERATURES, CONF_DASHBOARD_TALK)},
+    **{k: CONF_BOOKS for k in (CONF_BOOKS_FOLDER, CONF_READING_TTS, CONF_READING_VOICE)},
+    **{k: CONF_RECIPES for k in (CONF_RECIPES_FOLDER, CONF_RECIPES_LIST, CONF_TANDOOR_URL, CONF_TANDOOR_TOKEN)},
     CONF_LOCAL_VISUAL_SOURCES: CONF_LOCAL_VISUAL_STATES,
     CONF_VISUAL_EVIDENCE_SEARCH: "security_event_evidence",
     CONF_BACKGROUND_INVESTIGATIONS: CONF_TASK_INBOX,

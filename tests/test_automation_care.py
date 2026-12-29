@@ -177,7 +177,7 @@ async def test_switched_off_edits_work_as_before(house):
     rt, say, _ = house
     rt.options["automation_care"] = False
     asked = await say(EditAutomationTool(), **EDIT)
-    assert not {"clash", "rehearsal", "not_rehearsed"} & asked.keys()
+    assert not {"clash", "rehearsal", "not_rehearsed", "dependency_impact", "dependency_unchecked"} & asked.keys()
     await say(EditAutomationTool(), yes=True, **EDIT, confirm=True)
     assert not rt.ideas.undoable()
 
@@ -202,3 +202,17 @@ async def test_the_same_trigger_doing_opposite_things_is_a_clash(hass):
     door = {"trigger": "state", "entity_id": "binary_sensor.door", "to": "on"}
     a, b = ({**light(name, "18:00:00", want), "triggers": [door]} for name, want in (("A", "on"), ("B", "off")))
     assert "when binary_sensor.door" not in clashes(hass, a, [b])[0] and "same moment" in clashes(hass, a, [b])[0]
+
+
+async def test_preview_reports_shared_dependencies_and_changed_references_without_saving(house):
+    _, say, saved = house
+    asked = await say(EditAutomationTool(), automation="Porch off", changes={
+        "actions": [{"action": "light.turn_off", "target": {"entity_id": HALL}}]})
+    impact = asked["dependency_impact"]
+    assert impact["changes"]["added_references"] == [HALL]
+    assert impact["changes"]["removed_references"] == [PORCH]
+    assert impact["related_count"] == 1
+    [shared] = impact["related_automations"]
+    assert shared["automation"] == "automation.porch_on"
+    assert shared["shared_before"] == [PORCH] and shared["shared_after"] == []
+    assert await saved() == [ON, OFF]

@@ -137,6 +137,7 @@
  "BRIEFING {a}": "SINGKAT {a}",
  "BUSIEST {a}": "PALING RAMAI {a}",
  "Backup": "Cadangan",
+ "Baseline forecast": "Prakiraan dasar",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Kamera baterai dan lainnya yang masuk ke mode standby menampilkan gambar lama atau hitam hingga aktif, sehingga AI akan menjawabnya (“drive kosong”). Tambahkan tindakan yang membangunkan mereka — menekan tombol bangunkan atau segarkan, menyalakan streaming, menjalankan skrip; {{ camera }} adalah kamera yang sedang dilihat — dan Sentient menjalankannya terlebih dahulu dan menunggu gambar baru. Setiap kamera dibangunkan paling banyak satu kali dalam satu menit. Tidak ada tindakan: mati.",
  "Because": "Karena",
  "Bins check": "Periksa tempat sampah",
@@ -215,6 +216,7 @@
  "Checker disabled.": "Pemeriksa dinonaktifkan.",
  "Checks Sentient's setup — the AI, the voice pipeline, speakers, voices, cameras and folders — and says what to fix. Nothing is changed and no AI is used. TEST SPEAKERS says a short line on each one.": "Memeriksa pengaturan Sentient — AI, saluran suara, speaker, suara, kamera, dan folder — dan mengatakan apa yang harus diperbaiki. Tidak ada yang berubah dan tidak ada AI yang digunakan. SPEAKER UJI menyebutkan garis pendek pada masing-masingnya.",
  "Chill": "Santai",
+ "Choose a learned room with one to four available temperature sensors to save a baseline.": "Pilih ruangan yang telah dipelajari dengan satu hingga empat sensor suhu yang tersedia untuk menyimpan prakiraan dasar.",
  "Choose a room or at least one device for each new tile.": "Pilih ruangan atau setidaknya satu perangkat untuk setiap ubin baru.",
  "Choose an entity": "Pilih entitas",
  "Choose the tiles around the orb, and how the lights and devices are grouped in their drawers. Saved in Sentient, so every screen shows the same.": "Pilih ubin di sekitar bola, dan bagaimana lampu serta perangkat dikelompokkan di lacinya. Disimpan di Sentient, jadi semua layar menampilkan hal yang sama.",
@@ -1033,6 +1035,7 @@
  "Self-awareness": "Kesadaran diri",
  "Self-checks & privacy": "Pemeriksaan mandiri & privasi",
  "Self-test": "Uji mandiri",
+ "Sensors observed near the end: {a}/{b}": "Sensor yang teramati mendekati akhir: {a}/{b}",
  "Sent to phones": "Dikirim ke telepon",
  "Sentient Dashboard settings are unavailable.": "Pengaturan Sentient Dashboard tidak tersedia.",
  "Sentient Stream": "Aliran Sentient",
@@ -1931,5 +1934,9 @@
  "NO RECORDS RETAINED": "TIDAK ADA CATATAN TERSIMPAN",
  "NEARBY TIMELINE RECORDS": "CATATAN LINIMASA BERDEKATAN",
  "Close in time does not mean connected.": "Waktu yang berdekatan tidak berarti saling terkait.",
- "More records were omitted.": "Catatan lainnya tidak ditampilkan."
+ "More records were omitted.": "Catatan lainnya tidak ditampilkan.",
+ "Investigate past device availability": "Selidiki ketersediaan perangkat sebelumnya",
+ "REVIEW NEXT COMPARISON": "TINJAU PERBANDINGAN BERIKUTNYA",
+ "ACCEPT DRAFT": "TERIMA DRAF",
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Tinjau satu perbandingan yang sudah ada secara pribadi. Prompt dan kedua jawaban mungkin berisi informasi rumah tangga dan kedaluwarsa setelah satu jam. Tanpa panggilan AI tambahan; tinjauan tidak membuktikan akurasi atau mengaktifkan model."
 }

@@ -152,3 +152,50 @@ async def test_electricity_waits_for_fixed_post_request_window_through_midnight(
             assert first["status"] == "finished"
             assert "6.00 kWh" in first["summary"] and "3.00 kWh" in first["summary"]
             assert "same UTC hours" in first["summary"] and "99" not in first["summary"]
+
+
+async def test_past_device_investigation_fixed_window_and_private_correlated_records(
+    recorder_mock, hass, hass_ws_client, hass_admin_user, freezer,
+):
+    assert await async_setup_component(hass, "homeassistant", {})
+    entry = await _setup(hass, **OPTIONS)
+    rt = entry.runtime_data
+    living, _ = configure(hass, rt)
+    entity = "sensor.test_meter"
+    register(hass, living, entity, "sensor")
+    hass.states.async_set(entity, "12", {"friendly_name": "Test meter"})
+    freezer.tick(1800)
+    hass.states.async_set(entity, "unavailable", {"friendly_name": "Test meter"})
+    await async_wait_recording_done(hass)
+    freezer.tick(600)
+    rt.timeline.add("health", "PRIVATE actor detail", entity_id=entity, decision={"kind": "request_evidence"})
+    rt.timeline.add("health", "Other device", entity_id="sensor.other", decision={"kind": "request_evidence"})
+    freezer.tick(1)
+    now = dt_util.utcnow()
+    stamp = (now - timedelta(minutes=10)).timestamp()
+    ledger_row = {"entity": entity, "ts": stamp, "old": "12", "new": "unavailable", "cause": "person",
+                  "who": "PRIVATE actor detail"}
+    refresh = await hass.auth.async_create_refresh_token(hass_admin_user, "http://example.com")
+    ws = await hass_ws_client(hass, hass.auth.async_create_access_token(refresh))
+    with patch.object(investigation.scoped_history, "ledger_rows", AsyncMock(return_value=[ledger_row, ledger_row,
+                      {**ledger_row, "entity": "sensor.other"}])) as ledger:
+        job = (await _call(ws, 1, "background", question="availability_history", subject="Test meter", hours=1))["receipts"][0]
+        assert dt_util.parse_datetime(job["window_start"]) == now - timedelta(hours=1)
+        assert dt_util.parse_datetime(job["window_end"]) == now
+        # Window is the hour before the click, not the next hour.
+        freezer.tick(1)
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done(wait_background_tasks=True)
+        finished = (await _call(ws, 2, "list"))["receipts"][0]
+        assert finished["status"] in ("finished", "incomplete"), finished
+        assert "1 attributed change timestamps" in finished["summary"]
+        # Only the exact device is included; no raw actor or request details.
+        assert "1 unconfirmed request timestamps" in finished["summary"]
+        assert "PRIVATE" not in finished["summary"]
+        assert ledger.await_args.args[1:] == (entity, (now - timedelta(hours=1)).timestamp(), now.timestamp())
+    await hass.config_entries.async_reload(entry.entry_id)
+    stored = (await _call(ws, 3, "list"))["receipts"][0]
+    assert stored["id"] == job["id"] and stored["summary"] == finished["summary"]
+    # Forgetting the historical window must also remove the receipt made later.
+    assert entry.runtime_data.task_inbox.forget(now - timedelta(minutes=50), (now - timedelta(minutes=20)).timestamp()) == 1
+    assert (await _call(ws, 4, "list"))["receipts"] == []

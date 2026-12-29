@@ -137,6 +137,7 @@
  "BRIEFING {a}": "简报{a}",
  "BUSIEST {a}": "活动高峰 {a}",
  "Backup": "备份",
+ "Baseline forecast": "基准预测",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "电池摄像头和其他进入待机状态的摄像头会显示旧的或黑色的图片，直到它们醒来为止，因此人工智能会从中回答（“驱动器是空的”）。添加唤醒它们的操作 — 按唤醒或刷新按钮、打开流、运行脚本； {{ camera }} 是正在查看的相机 — Sentient 首先运行它们并等待新图片。每个摄像头每分钟最多唤醒一次。无操作：关闭。",
  "Because": "因为",
  "Bins check": "检查垃圾箱",
@@ -215,6 +216,7 @@
  "Checker disabled.": "检查器已禁用。",
  "Checks Sentient's setup — the AI, the voice pipeline, speakers, voices, cameras and folders — and says what to fix. Nothing is changed and no AI is used. TEST SPEAKERS says a short line on each one.": "检查 Sentient 的设置 — AI、语音管道、扬声器、语音、摄像头和文件夹 — 并说出要修复的内容。没有任何改变，也没有使用人工智能。测试发言者每人都说一句简短的台词。",
  "Chill": "放松",
+ "Choose a learned room with one to four available temperature sensors to save a baseline.": "选择一个已学习且有一至四个可用温度传感器的房间以保存基准预测。",
  "Choose a room or at least one device for each new tile.": "请为每个新磁贴选择一个房间或至少一台设备。",
  "Choose an entity": "选择实体",
  "Choose the tiles around the orb, and how the lights and devices are grouped in their drawers. Saved in Sentient, so every screen shows the same.": "选择球体周围的磁贴，以及灯光和设备在抽屉中的分组方式。保存在 Sentient 中，因此每个屏幕显示的内容都相同。",
@@ -1033,6 +1035,7 @@
  "Self-awareness": "自我意识",
  "Self-checks & privacy": "自我检查和隐私",
  "Self-test": "自检",
+ "Sensors observed near the end: {a}/{b}": "接近结束时观测到的传感器：{a}/{b}",
  "Sent to phones": "发送至手机",
  "Sentient Dashboard settings are unavailable.": "无法使用 Sentient 仪表板设置。",
  "Sentient Stream": "Sentient 数据流",
@@ -1931,5 +1934,9 @@
  "NO RECORDS RETAINED": "没有保留的记录",
  "NEARBY TIMELINE RECORDS": "时间相近的记录",
  "Close in time does not mean connected.": "时间接近并不意味着有关联。",
- "More records were omitted.": "其他记录已省略。"
+ "More records were omitted.": "其他记录已省略。",
+ "Investigate past device availability": "调查设备过去的可用性",
+ "REVIEW NEXT COMPARISON": "检查下一个比较",
+ "ACCEPT DRAFT": "接受草稿",
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "私下检查一个现有比较。提示和两份回答可能包含家庭信息，并在一小时后过期。无需额外调用 AI；检查不能证明准确性或启用模型。"
 }

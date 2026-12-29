@@ -174,8 +174,10 @@ class AutomationCare:
         if not self.enabled:
             return {}
         from .automation_review import _load
+        from .dependency_impact import compare
 
         out: dict[str, Any] = {}
+        rows = None
         try:
             rows = await self.hass.async_add_executor_job(_load, self.hass.config.path(AUTOMATION_CONFIG_PATH))
             off = {s.attributes.get("id") for s in self.hass.states.async_all("automation") if s.state == "off"}
@@ -183,7 +185,16 @@ class AutomationCare:
                 out = {"clash": " ".join(found), "say_clash": "Name this clash before asking for the yes."}
         except Exception:  # noqa: BLE001 - the check is a help, not a gate
             _LOGGER.debug("Sentient: couldn't compare an automation with the others", exc_info=True)
-            out = {"clash_unchecked": "The other automations couldn't be read, so say that clashes weren't checked."}
+            out = {"clash_unchecked": "The other automations couldn't be read or compared completely."}
+        if rows is not None:
+            try:
+                out["dependency_impact"] = compare(self.hass, config, rows, item_id)
+                out["say_dependency_impact"] = ("Mention relevant shared references or changed references before asking for the yes. "
+                                                "Say the limits if evidence is incomplete; shared references are not proven clashes.")
+            except Exception:  # noqa: BLE001 - never prevent the existing preview from returning
+                _LOGGER.debug("Sentient: couldn't map automation dependencies", exc_info=True)
+        if "dependency_impact" not in out:
+            out["dependency_unchecked"] = "The dependency preview could not be completed. Do not claim there are no other dependencies."
         from .rehearse import async_rehearse
 
         tried = await async_rehearse(self.hass, getattr(getattr(self._rt(), "brain", None), "ledger", None), config)

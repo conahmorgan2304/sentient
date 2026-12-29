@@ -137,6 +137,7 @@
  "BRIEFING {a}": "עדכון קצר {a}",
  "BUSIEST {a}": "שיא הפעילות {a}",
  "Backup": "גיבוי",
+ "Baseline forecast": "תחזית בסיס",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "מצלמות סוללה ואחרות שנכנסות למצב המתנה מציגות תמונה ישנה או שחורה עד שהן מתעוררות, כך שה-AI יענה ממנה (“הכונן ריק”). הוסף פעולות שמעירות אותם — לחיצה על כפתור התעוררות או רענון, הפעלת זרם, הפעלת סקריפט; {{ camera }} היא המצלמה שמסתכלים עליה — ו-Sentient מריץ אותם ראשון ומחכה לתמונה חדשה. כל מצלמה מתעוררת לכל היותר פעם בדקה. ללא פעולות: כבוי.",
  "Because": "כִּי",
  "Bins check": "בדוק את פחי האשפה",
@@ -215,6 +216,7 @@
  "Checker disabled.": "בודק מושבת.",
  "Checks Sentient's setup — the AI, the voice pipeline, speakers, voices, cameras and folders — and says what to fix. Nothing is changed and no AI is used. TEST SPEAKERS says a short line on each one.": "בודק את ההגדרה של Sentient — ה-AI, צינור הקול, רמקולים, קולות, מצלמות ותיקיות — ואומר מה לתקן. שום דבר לא השתנה ולא נעשה שימוש בבינה מלאכותית. TEST SPEAKERS אומר שורה קצרה על כל אחד מהם.",
  "Chill": "רגוע",
+ "Choose a learned room with one to four available temperature sensors to save a baseline.": "בחרו חדר שנלמד ובו אחד עד ארבעה חיישני טמפרטורה זמינים כדי לשמור תחזית בסיס.",
  "Choose a room or at least one device for each new tile.": "בחרו חדר או לפחות מכשיר אחד לכל אריח חדש.",
  "Choose an entity": "בחר ישות",
  "Choose the tiles around the orb, and how the lights and devices are grouped in their drawers. Saved in Sentient, so every screen shows the same.": "בחרו את האריחים סביב הכדור ואת האופן שבו האורות והמכשירים מקובצים במגירות. נשמר ב-Sentient, כך שכל מסך מציג את אותו הדבר.",
@@ -1033,6 +1035,7 @@
  "Self-awareness": "מודעות עצמית",
  "Self-checks & privacy": "בדיקות עצמיות ופרטיות",
  "Self-test": "בדיקה עצמית",
+ "Sensors observed near the end: {a}/{b}": "חיישנים שנמדדו סמוך לסיום: {a}/{b}",
  "Sent to phones": "נשלח לטלפונים",
  "Sentient Dashboard settings are unavailable.": "הגדרות לוח Sentient אינן זמינות.",
  "Sentient Stream": "זרם Sentient",
@@ -1931,5 +1934,9 @@
  "NO RECORDS RETAINED": "אין רשומות שמורות",
  "NEARBY TIMELINE RECORDS": "רשומות סמוכות בזמן",
  "Close in time does not mean connected.": "סמיכות בזמן אינה מעידה על קשר.",
- "More records were omitted.": "רשומות נוספות הושמטו."
+ "More records were omitted.": "רשומות נוספות הושמטו.",
+ "Investigate past device availability": "בדיקת זמינות המכשיר בעבר",
+ "REVIEW NEXT COMPARISON": "סקירת ההשוואה הבאה",
+ "ACCEPT DRAFT": "אישור טיוטה",
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "סקרו השוואה קיימת אחת בפרטיות. ההנחיה ושתי התשובות עשויות לכלול מידע ביתי ופגות לאחר שעה. אין קריאות AI נוספות; הסקירה אינה מוכיחה דיוק או מפעילה את המודל."
 }

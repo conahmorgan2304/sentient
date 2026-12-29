@@ -26,8 +26,11 @@ test("Mind shows shadow-only Reflexes counts and Voice offers an opt-out", { ski
     });
     await act(page, "goto", "voice");
     await page.waitForFunction(() => [...window.__panel.shadowRoot.querySelectorAll("details.sec")].some(
-      (part) => part.querySelector("summary")?.textContent.includes("Conversations")
+      (part) => !part.hidden && part.querySelector("summary")?.textContent.includes("Advanced: diagnostics, checks & trials")
         && part.querySelector("ha-form")?.schema?.some((field) => field.name === "shadow_reflexes")));
+    const advanced = page.locator("sentient-panel details.sec").filter({ hasText: "Advanced: diagnostics, checks & trials" });
+    await advanced.locator("summary").click();
+    assert.equal(await advanced.evaluate((part) => part.open), true);
     await page.close();
     assert.deepEqual(errors.filter((e) => !e.includes("Failed to load resource")), []);
 

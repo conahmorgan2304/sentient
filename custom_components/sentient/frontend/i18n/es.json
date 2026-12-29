@@ -137,6 +137,7 @@
  "BRIEFING {a}": "INFORMACIÓN {a}",
  "BUSIEST {a}": "MÁXIMA ACTIVIDAD {a}",
  "Backup": "Copia de seguridad",
+ "Baseline forecast": "Previsión de referencia",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Las cámaras de batería y otras que entran en reposo muestran una imagen antigua o negra hasta que se despiertan, así que la IA respondería a partir de ella (“la entrada está vacía”). Añade acciones que las despierten — pulsar un botón de despertar o refrescar, activar un stream, ejecutar un script; {{ camera }} es la cámara que se mira — y Sentient las ejecuta primero y espera una imagen nueva. Cada cámara se despierta como mucho una vez por minuto. Sin acciones: apagado.",
  "Because": "Porque",
  "Bins check": "Comprobación de cubos",
@@ -215,6 +216,7 @@
  "Checker disabled.": "Comprobación desactivada.",
  "Checks Sentient's setup — the AI, the voice pipeline, speakers, voices, cameras and folders — and says what to fix. Nothing is changed and no AI is used. TEST SPEAKERS says a short line on each one.": "Comprueba la configuración de Sentient — la IA, la canalización de voz, altavoces, voces, cámaras y carpetas — y dice qué arreglar. No se cambia nada ni se usa IA. PROBAR ALTAVOCES dice una frase corta en cada uno.",
  "Chill": "Relax",
+ "Choose a learned room with one to four available temperature sensors to save a baseline.": "Elija una habitación aprendida con entre uno y cuatro sensores de temperatura disponibles para guardar una previsión de referencia.",
  "Choose a room or at least one device for each new tile.": "Elige una habitación o al menos un dispositivo para cada mosaico nuevo.",
  "Choose an entity": "Elige una entidad",
  "Choose the tiles around the orb, and how the lights and devices are grouped in their drawers. Saved in Sentient, so every screen shows the same.": "Elige los mosaicos alrededor de la esfera y cómo se agrupan las luces y los dispositivos en sus cajones. Se guarda en Sentient, así que todas las pantallas muestran lo mismo.",
@@ -1033,6 +1035,7 @@
  "Self-awareness": "Autoconciencia",
  "Self-checks & privacy": "Autocomprobaciones y privacidad",
  "Self-test": "Autoprueba",
+ "Sensors observed near the end: {a}/{b}": "Sensores observados cerca del final: {a}/{b}",
  "Sent to phones": "Enviado a los móviles",
  "Sentient Dashboard settings are unavailable.": "Los ajustes de Sentient Dashboard no están disponibles.",
  "Sentient Stream": "Flujo de Sentient",
@@ -1931,5 +1934,9 @@
  "NO RECORDS RETAINED": "NO HAY REGISTROS CONSERVADOS",
  "NEARBY TIMELINE RECORDS": "REGISTROS PRÓXIMOS EN EL TIEMPO",
  "Close in time does not mean connected.": "La cercanía temporal no implica relación.",
- "More records were omitted.": "Se omitieron más registros."
+ "More records were omitted.": "Se omitieron más registros.",
+ "Investigate past device availability": "Investigar la disponibilidad anterior del dispositivo",
+ "REVIEW NEXT COMPARISON": "REVISAR SIGUIENTE COMPARACIÓN",
+ "ACCEPT DRAFT": "ACEPTAR BORRADOR",
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Revisa una comparación existente en privado. La solicitud y ambas respuestas pueden contener información del hogar y caducan tras una hora. Sin llamadas adicionales a la IA; la revisión no demuestra exactitud ni activa el modelo."
 }

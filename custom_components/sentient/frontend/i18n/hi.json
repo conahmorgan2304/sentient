@@ -137,6 +137,7 @@
  "BRIEFING {a}": "ब्रीफिंग {a}",
  "BUSIEST {a}": "सबसे ज़्यादा हलचल {a}",
  "Backup": "बैकअप",
+ "Baseline forecast": "आधारभूत पूर्वानुमान",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "बैटरी कैमरे और अन्य जो स्टैंडबाय में जाते हैं वे जागने तक एक पुरानी या काली तस्वीर दिखाते हैं, इसलिए एआई इसका जवाब देगा (“ड्राइव खाली है”)। ऐसी कार्रवाइयां जोड़ो जो उन्हें जगाएं — वेक या रिफ्रेश बटन दबाना, स्ट्रीम चालू करना, स्क्रिप्ट चलाना; {{ camera }} कैमरे को देखा जा रहा है — और Sentient उन्हें पहले चलाता है और एक ताज़ा तस्वीर की प्रतीक्षा करता है। प्रत्येक कैमरा एक मिनट में अधिकतम एक बार चालू होता है। कोई कार्रवाई नहीं: बंद.",
  "Because": "क्योंकि",
  "Bins check": "कूड़ेदानों की जांच करें",
@@ -215,6 +216,7 @@
  "Checker disabled.": "चेकर अक्षम.",
  "Checks Sentient's setup — the AI, the voice pipeline, speakers, voices, cameras and folders — and says what to fix. Nothing is changed and no AI is used. TEST SPEAKERS says a short line on each one.": "Sentient के सेटअप की जाँच करता है — AI, वॉयस पाइपलाइन, स्पीकर, वॉयस, कैमरा और फ़ोल्डर्स — और बताता है कि क्या ठीक करना है। कुछ भी नहीं बदला गया है और किसी AI का उपयोग नहीं किया गया है। परीक्षण वक्ता प्रत्येक पर एक छोटी पंक्ति कहते हैं.",
  "Chill": "आराम",
+ "Choose a learned room with one to four available temperature sensors to save a baseline.": "आधारभूत पूर्वानुमान सहेजने के लिए एक से चार उपलब्ध तापमान सेंसर वाला सीखा हुआ कमरा चुनें।",
  "Choose a room or at least one device for each new tile.": "हर नई टाइल के लिए एक कमरा या कम से कम एक डिवाइस चुनें।",
  "Choose an entity": "एक एंटिटी चुनें",
  "Choose the tiles around the orb, and how the lights and devices are grouped in their drawers. Saved in Sentient, so every screen shows the same.": "गोले के चारों ओर की टाइलें चुनें और यह भी कि लाइटें और डिवाइस दराज़ों में कैसे समूहित हों। Sentient में सहेजा जाता है, इसलिए हर स्क्रीन पर एक जैसा दिखता है।",
@@ -1033,6 +1035,7 @@
  "Self-awareness": "आत्म-जागरूकता",
  "Self-checks & privacy": "स्व-जांच और गोपनीयता",
  "Self-test": "स्व-जाँच",
+ "Sensors observed near the end: {a}/{b}": "अंत के पास देखे गए सेंसर: {a}/{b}",
  "Sent to phones": "फ़ोन पर भेजा गया",
  "Sentient Dashboard settings are unavailable.": "Sentient डैशबोर्ड सेटिंग्स उपलब्ध नहीं हैं।",
  "Sentient Stream": "Sentient स्ट्रीम",
@@ -1931,5 +1934,9 @@
  "NO RECORDS RETAINED": "कोई रिकॉर्ड सुरक्षित नहीं",
  "NEARBY TIMELINE RECORDS": "समय में निकट रिकॉर्ड",
  "Close in time does not mean connected.": "समय में निकटता का अर्थ संबंध नहीं है।",
- "More records were omitted.": "अन्य रिकॉर्ड छोड़े गए हैं।"
+ "More records were omitted.": "अन्य रिकॉर्ड छोड़े गए हैं।",
+ "Investigate past device availability": "डिवाइस की पिछली उपलब्धता की जाँच करें",
+ "REVIEW NEXT COMPARISON": "अगली तुलना की समीक्षा",
+ "ACCEPT DRAFT": "मसौदा स्वीकार करें",
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "किसी मौजूदा तुलना की निजी समीक्षा करें। प्रॉम्प्ट और दोनों उत्तरों में घरेलू जानकारी हो सकती है और एक घंटे बाद समाप्त होते हैं। अतिरिक्त AI कॉल नहीं; समीक्षा सटीकता साबित नहीं करती और मॉडल को सक्षम नहीं करती।"
 }
