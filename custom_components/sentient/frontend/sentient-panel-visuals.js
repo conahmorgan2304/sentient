@@ -188,8 +188,10 @@ export function createMemoryMap(host, colours, pick, tag) {
       stars.forEach((s, i) => { for (const link of s.memory.links || []) about.set(link, [...(about.get(link) || []), i]); });
       lines = [...about.values()].flatMap((list) => list.slice(1, 9).map((i, n) => [list[n], i]));
       hot = null;
-      arrange();
-      loop.wake();
+      // A first set (or a new size) can arrive before ResizeObserver gets its turn.
+      // Measure now so pointer targets and labels never start at the canvas origin.
+      if (host.clientWidth !== width || host.clientHeight !== height) place();
+      else { arrange(); loop.wake(); }
     },
     wake: loop.wake,
     stop() { loop.stop(); size.disconnect(); canvas.remove(); },

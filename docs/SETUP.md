@@ -269,3 +269,26 @@ Calibrate both providers again after selecting a new model or changing the
 control. Sentient keeps the primary and backup providers, voice requests,
 structured outputs and images unchanged. The local control is never included in
 a retry to the usual provider.
+
+## Learn-only structured background AI trial
+
+Once the alternative is configured, **Learn-only background AI trial** in the
+same AI looks settings lets it compare selected structured background jobs.
+Choose a genuinely local AI Task with a zero estimated price before enabling
+it. Sentient keeps the ordinary answer, and never applies, speaks or stores the
+candidate's suggestions. The alternative receives the same bounded job inputs
+on this explicit opt-in; no extra calls to the primary provider are made.
+
+Quick checks, such as deciding whether something is worth saying, have a
+30-second trial budget. Overnight reflections and memory tidy may take up to
+two minutes, and fault write-ups up to three minutes, since nobody is waiting
+for a spoken reply. There
+is still only one trial at a time, up to 12 per day. A new voice turn or loss of
+camera headroom interrupts it rather than holding up the house. It checks
+existing telemetry without network polling. Longer instructions which may not
+fit a small local model's context are skipped rather than truncated.
+
+**Check counts** shows valid formats, explicit decision agreements and latency
+for each attempted job. A matching format or decision is not proof of prose
+accuracy. This release is learn-only; it does not promote the alternative to
+serving these jobs. Turning the trial off clears its aggregate statistics.

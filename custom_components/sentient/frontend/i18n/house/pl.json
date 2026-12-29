@@ -1,4 +1,6 @@
 {
+ "Structured background AI is learning only; its answers are not used.": "Strukturalna AI w tle tylko się uczy; jej odpowiedzi nie są używane.",
+ "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} poprawnych formatów, {d}/{e} zgodnych decyzji, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "AI działająca w tle korzysta z dotychczasowego dostawcy, gdy satelita głosowy jest aktywny, i uruchamia tylko jedno alternatywne zadanie naraz.",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient ponownie wykorzystuje istniejące podsumowanie zdarzenia Frigate, jeśli wiadomość MQTT nie dotarła, unikając zbędnego wywołania AI.",
  "The sun, moon and clouds stay above the whole house in the 3D view.": "Słońce, Księżyc i chmury pozostają nad całym domem w widoku 3D.",

@@ -1,4 +1,6 @@
 {
+ "Structured background AI is learning only; its answers are not used.": "AI เบื้องหลังแบบมีโครงสร้างกำลังเรียนรู้เท่านั้น ไม่ได้นำคำตอบไปใช้",
+ "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: รูปแบบถูกต้อง {b}/{c}, การตัดสินใจตรงกัน {d}/{e}, p95 {f} มิลลิวินาที",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "AI เบื้องหลังใช้ผู้ให้บริการเดิมเมื่ออุปกรณ์เสียงกำลังทำงาน และเริ่มงานทางเลือกเพียงครั้งละหนึ่งงาน",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient นำสรุปการตรวจสอบ Frigate ที่มีอยู่กลับมาใช้หากพลาดข้อความ MQTT เพื่อหลีกเลี่ยงการเรียก AI โดยไม่จำเป็น",
  "The sun, moon and clouds stay above the whole house in the 3D view.": "ดวงอาทิตย์ ดวงจันทร์ และเมฆจะอยู่เหนือบ้านทั้งหลังในมุมมอง 3 มิติ",

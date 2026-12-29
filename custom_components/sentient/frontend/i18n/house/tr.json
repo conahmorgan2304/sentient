@@ -1,4 +1,6 @@
 {
+ "Structured background AI is learning only; its answers are not used.": "Yapılandırılmış arka plan AI yalnızca öğreniyor; yanıtları kullanılmıyor.",
+ "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} geçerli biçim, {d}/{e} eşleşen karar, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "Arka plan AI’sı bir ses uydusu aktifken normal sağlayıcıyı kullanır ve aynı anda yalnızca bir alternatif görev başlatır.",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient, MQTT mesajı kaçırıldığında mevcut Frigate inceleme özetini yeniden kullanarak gereksiz bir AI çağrısını önler.",
  "The sun, moon and clouds stay above the whole house in the 3D view.": "Güneş, ay ve bulutlar 3B görünümde tüm evin üzerinde kalır.",

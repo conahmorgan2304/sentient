@@ -1,4 +1,6 @@
 {
+ "Structured background AI is learning only; its answers are not used.": "AI nền có cấu trúc chỉ học; câu trả lời của nó không được sử dụng.",
+ "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} định dạng hợp lệ, {d}/{e} quyết định trùng khớp, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "AI nền dùng nhà cung cấp thông thường khi một thiết bị thoại đang hoạt động và chỉ bắt đầu một tác vụ thay thế mỗi lần.",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient dùng lại bản tóm tắt sự kiện Frigate có sẵn nếu bỏ lỡ thông báo MQTT, tránh một lần gọi AI không cần thiết.",
  "The sun, moon and clouds stay above the whole house in the 3D view.": "Mặt trời, mặt trăng và mây luôn ở phía trên toàn bộ ngôi nhà trong chế độ xem 3D.",

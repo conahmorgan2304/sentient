@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.11.4": [
+        "Structured background AI is learning only; its answers are not used.",
+    ],
     "2.11.3": [
         "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.",
         "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.",

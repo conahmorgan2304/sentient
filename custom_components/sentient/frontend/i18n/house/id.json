@@ -1,4 +1,6 @@
 {
+ "Structured background AI is learning only; its answers are not used.": "AI latar belakang terstruktur hanya belajar; jawabannya tidak digunakan.",
+ "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} format valid, {d}/{e} keputusan cocok, p95 {f} md",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "AI latar belakang tetap menggunakan penyedia biasa saat satelit suara aktif, dan hanya memulai satu tugas alternatif dalam satu waktu.",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient menggunakan kembali ringkasan tinjauan Frigate yang sudah ada jika pesan MQTT terlewat, sehingga menghindari panggilan AI yang tidak perlu.",
  "The sun, moon and clouds stay above the whole house in the 3D view.": "Matahari, bulan, dan awan tetap berada di atas seluruh rumah dalam tampilan 3D.",

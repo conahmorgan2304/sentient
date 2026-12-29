@@ -1,4 +1,6 @@
 {
+ "Structured background AI is learning only; its answers are not used.": "Η δομημένη AI παρασκηνίου μόνο μαθαίνει· οι απαντήσεις της δεν χρησιμοποιούνται.",
+ "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} έγκυρες μορφές, {d}/{e} ίδιες αποφάσεις, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "Η AI παρασκηνίου διατηρεί τον συνήθη πάροχο όσο είναι ενεργός ένας δορυφόρος φωνής και ξεκινά μόνο μία εναλλακτική εργασία κάθε φορά.",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Το Sentient χρησιμοποιεί ξανά μια υπάρχουσα σύνοψη συμβάντος Frigate αν δεν έφτασε το μήνυμα MQTT, αποφεύγοντας μια περιττή κλήση AI.",
  "The sun, moon and clouds stay above the whole house in the 3D view.": "Ο ήλιος, το φεγγάρι και τα σύννεφα παραμένουν πάνω από ολόκληρο το σπίτι στην τρισδιάστατη προβολή.",

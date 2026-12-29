@@ -1,0 +1,334 @@
+"""Compare zero-estimate background AI candidates without using their answers.
+
+Use only existing, completed structured jobs and keep aggregate evidence. No
+extra primary calls, speech, changes to memory, or actions on candidate output.
+"""
+from __future__ import annotations
+
+import asyncio
+from contextlib import suppress
+from collections import deque
+from copy import deepcopy
+from time import monotonic
+
+from homeassistant.const import EVENT_STATE_CHANGED
+from homeassistant.core import callback
+from homeassistant.util import dt as dt_util
+
+from .model_routing import low_thinking_hint, provider_pair, reasoning_profile, stats
+from .numeric import finite_float
+
+CONF_BACKGROUND_TRIAL = "ai_routing_background_trial"
+JOBS = frozenset({"worth saying?", "tomorrow", "overnight reflection", "the story of the day",
+                  "tidy memory", "write up a fault", "briefing"})
+KEEP = 30
+KEEP_SECONDS = 14 * 86400
+DAY_LIMIT = 12
+COOLDOWN = 60
+MAX_PROMPT = 6000
+MAX_FIELDS = 24
+QUICK_TRIAL_TIMEOUT = 30
+DEEP_TRIAL_TIMEOUTS = {"overnight reflection": 120, "tidy memory": 120, "write up a fault": 180}
+# Overnight analysis has no foreground deadline. Fault investigation may need more time.
+RESOURCE_POLL_SECONDS = 5  # inspect existing state, never query Frigate or the AI
+MAX_TRIAL_MS = 210000
+
+
+def profile(options):
+    pair = provider_pair(options)
+    if (not options.get(CONF_BACKGROUND_TRIAL) or not pair
+            or type(options.get("ai_routing_alternative_cost")) not in (int, float)
+            or options["ai_routing_alternative_cost"] != 0):
+        return None
+    return [*pair, reasoning_profile(options), options.get("smart_ai_task")]
+
+
+def timeout_for(kind):
+    """Design for each job's deadline, not the voice reply's deadline."""
+    return DEEP_TRIAL_TIMEOUTS.get(kind, QUICK_TRIAL_TIMEOUT)
+
+
+def family(data):
+    name = data.get("task_name")
+    if not isinstance(name, str) or not name.startswith("Sentient: "):
+        return None
+    kind = name.removeprefix("Sentient: ")
+    return kind if kind in JOBS else None
+
+
+def valid_output(schema, value):
+    """Conservative shape check for the bounded text/boolean/select schemas.
+
+    This is not a test of factual accuracy or the quality of written prose.
+    """
+    if (not isinstance(schema, dict) or not 0 < len(schema) <= MAX_FIELDS
+            or not isinstance(value, dict) or not set(value) <= set(schema)):
+        return False
+    for key, field in schema.items():
+        if not isinstance(field, dict) or not isinstance(field.get("selector"), dict):
+            return False
+        select = field["selector"]
+        if len(select) != 1:
+            return False
+        typ, config = next(iter(select.items()))
+        if typ not in {"boolean", "text", "select"} or not isinstance(config, dict):
+            return False
+        if key not in value or value[key] is None:
+            if field.get("required"):
+                return False
+            continue
+        item = value[key]
+        if typ == "boolean" and type(item) is not bool:
+            return False
+        if typ == "text":
+            if config.get("multiple"):
+                if not isinstance(item, list) or len(item) > 20 or any(not isinstance(v, str) or len(v) > 6000 for v in item):
+                    return False
+            elif not isinstance(item, str) or len(item) > 6000:
+                return False
+        if typ == "select":
+            options = config.get("options")
+            if not isinstance(options, list) or not isinstance(item, str) or not any(
+                    item == (option.get("value") if isinstance(option, dict) else option) for option in options):
+                return False
+    if value.get("speak") is True:
+        if not isinstance(value.get("message"), str) or not value["message"].strip():
+            return False
+        if "topic_id" in schema and (not isinstance(value.get("topic_id"), str) or not value["topic_id"].strip()):
+            return False
+    return True
+
+
+def decision(kind, schema, value):
+    """Only compare explicit decisions, never imply that words mean the same thing."""
+    if kind not in {"worth saying?", "tomorrow"} or "speak" not in schema:
+        return None
+    return (value.get("speak"), value.get("question") is True if "question" in schema else None,
+            value.get("topic_id") or "" if "topic_id" in schema else None)
+
+
+def resources_ready(hass, rt):
+    """Use existing passive Frigate readings; do not poll or compete with pose work."""
+    for name in ("body_checks", "pose_speed"):
+        if getattr(getattr(rt, name, None), "_task", None) is not None:
+            return False
+    if not hass.config_entries.async_entries("frigate"):
+        return True
+    monitor = getattr(rt, "frigate_health", None)
+    if monitor is None or not monitor.stats_fresh() or not monitor.stats:
+        return False
+    for row in monitor.stats.values():
+        camera, processed, skipped = (finite_float(row.get(k)) for k in ("camera_fps", "process_fps", "skipped_fps"))
+        if (camera is None or processed is None or skipped is None or camera <= 0
+                or processed < camera * 0.8 or skipped > 0.5):
+            return False
+    reading = monitor.pose_reading()
+    load = finite_float(reading.get("load")) if isinstance(reading, dict) else None
+    return load is None or load < 70
+
+
+class BackgroundTrial:
+    def __init__(self, owner):
+        self.owner = owner
+        self.rows = {}
+        self.skips = {}
+        self.started = 0.0
+        self.day = ""
+        self.attempts = 0
+        self.task = None
+
+    def cancel(self):
+        if self.task is not None and not self.task.done():
+            self.task.cancel()
+
+    def clear(self):
+        self.cancel()
+        self.rows.clear()
+        self.skips.clear()
+        self.started, self.day, self.attempts = 0.0, "", 0
+
+    def skip(self, reason):
+        self.skips[reason] = min(10000, self.skips.get(reason, 0) + 1)
+
+    def _roll(self):
+        today = dt_util.now().date().isoformat()
+        if self.day != today:
+            self.day, self.attempts = today, 0
+        now = dt_util.utcnow().timestamp()
+        for kind in list(self.rows):
+            self.rows[kind] = deque((row for row in self.rows[kind] if 0 <= now - row[0] <= KEEP_SECONDS), maxlen=KEEP)
+            if not self.rows[kind]:
+                self.rows.pop(kind)
+        return now
+
+    def saved(self):
+        key = profile(self.owner.options)
+        if not key:
+            return None
+        self._roll()
+        return {"profile": key, "day": self.day, "attempts": self.attempts, "started": self.started,
+                "rows": {kind: list(rows) for kind, rows in self.rows.items()}}
+
+    def restore(self, value):
+        key = profile(self.owner.options)
+        if not key or not isinstance(value, dict) or value.get("profile") != key:
+            return
+        now = dt_util.utcnow().timestamp()
+        if value.get("day") == dt_util.now().date().isoformat() and type(value.get("attempts")) is int:
+            self.day, self.attempts = value["day"], max(0, min(DAY_LIMIT, value["attempts"]))
+        started = finite_float(value.get("started"))
+        if started is not None and 0 <= now - started <= COOLDOWN:
+            self.started = started
+        for kind, rows in (value.get("rows") or {}).items() if isinstance(value.get("rows"), dict) else ():
+            if kind not in JOBS or not isinstance(rows, list):
+                continue
+            clean = []
+            for row in rows[-KEEP:]:
+                if not isinstance(row, (list, tuple)) or len(row) != 4:
+                    continue
+                stamp, valid, agrees, ms = row
+                stamp = finite_float(stamp)
+                if (stamp is not None and 0 <= now - stamp <= KEEP_SECONDS and type(valid) is bool
+                        and (agrees is None or type(agrees) is bool) and type(ms) is int and 0 <= ms <= MAX_TRIAL_MS):
+                    clean.append((stamp, valid, agrees, ms))
+            if clean:
+                self.rows[kind] = deque(clean, maxlen=KEEP)
+
+    def report(self):
+        if not profile(self.owner.options):
+            return {"enabled": False}
+        self._roll()
+        jobs = []
+        for kind, rows in sorted(self.rows.items()):
+            decisions = [row[2] for row in rows if row[2] is not None]
+            jobs.append({"job": kind, "samples": len(rows), "valid": sum(row[1] for row in rows),
+                         "decisions": len(decisions), "agreed": sum(decisions),
+                         "p95_ms": stats([(row[1], row[3]) for row in rows], minimum=1)["p95_ms"],
+                         "time_limit_ms": timeout_for(kind) * 1000})
+        return {"enabled": True, "attempts_today": self.attempts, "daily_limit": DAY_LIMIT, "jobs": jobs,
+                "skips": dict(self.skips), "serving": False}
+
+    def consider(self, data, response, original_structure=None):
+        """After the chosen provider answered, optionally start a bounded comparison.
+
+        Never hold the caller for the alternative; its result cannot be served.
+        """
+        owner = self.owner
+        options = owner.options
+        key, kind = profile(options), family(data)
+        if (not key or not kind or data.get("attachments") or not isinstance(data.get("entity_id"), str)
+                or data["entity_id"] not in (key[0], key[3])):
+            return
+        from .llm_api import _runtime
+        rt = _runtime(owner.hass)
+        if rt is None or rt.ai is not owner or rt.speech.guest_mode:
+            return
+        schema = original_structure if isinstance(original_structure, dict) else data.get("structure")
+        result = response.get("data") if isinstance(response, dict) else None
+        if not valid_output(schema, result):
+            self.skip("invalid_reference")
+            return
+        prompt = data.get("instructions")
+        hint = low_thinking_hint(options)
+        if not isinstance(prompt, str) or len(prompt) + len(hint) + 1 > MAX_PROMPT:
+            self.skip("long_prompt")
+            return
+        state = owner.hass.states.get(key[1])
+        if state is None or state.state == "unavailable":
+            self.skip("alternative_unavailable")
+            return
+        now = self._roll()
+        if owner.capped or self.attempts >= DAY_LIMIT or now - self.started < COOLDOWN:
+            self.skip("trial_limit")
+            return
+        if owner._background_busy() or getattr(owner, "_routing_calibrating", False):
+            self.skip("busy_or_voice_active")
+            return
+        if not resources_ready(owner.hass, rt):
+            self.skip("camera_headroom_unknown_or_busy")
+            return
+        # Keep only the reference decision, not the reference reply, beyond this synchronous call.
+        reference = decision(kind, schema, result)
+        stamp = (owner._generation, getattr(rt.speech, "_privacy_generation", 0),
+                 getattr(rt.speech, "_guest_generation", 0))
+        job = {"entity_id": key[1], "task_name": f"Sentient: background trial {kind}",
+               "instructions": f"{prompt}\n{hint}" if hint else prompt, "structure": deepcopy(data["structure"])}
+        self.attempts += 1
+        self.started = now
+        owner._routing_alternative_busy = True
+        owner._save()
+
+        def current():
+            return (owner.options is options and profile(options) == key and _runtime(owner.hass) is rt
+                    and not rt.speech.guest_mode and stamp == (owner._generation,
+                        getattr(rt.speech, "_privacy_generation", 0), getattr(rt.speech, "_guest_generation", 0)))
+
+        async def compare():
+            # The event loop might have started a voice turn before this task ran.
+            if (not current() or owner._voice_active() or getattr(owner, "_routing_calibrating", False)
+                    or not resources_ready(owner.hass, rt)):
+                return
+            started = monotonic()
+            valid = False
+            agrees = False if reference is not None else None
+
+            @callback
+            def interrupt(event):
+                state = event.data.get("new_state")
+                if (state is not None and state.entity_id.startswith("assist_satellite.")
+                        and state.state in {"listening", "processing", "responding"}):
+                    self.skip("interrupted_by_voice")
+                    self.cancel()
+
+            unsubscribe = owner.hass.bus.async_listen(EVENT_STATE_CHANGED, interrupt)
+
+            async def watch_resources():
+                # A deep job can span several fresh telemetry samples. Yield if
+                # pose work starts, the existing camera telemetry becomes busy,
+                # or the house begins another voice turn. No network polling.
+                while True:
+                    await asyncio.sleep(RESOURCE_POLL_SECONDS)
+                    if not current() or owner._voice_active() or not resources_ready(owner.hass, rt):
+                        self.skip("interrupted_by_resources_or_context")
+                        self.cancel()
+                        return
+
+            watcher = asyncio.create_task(watch_resources())
+            try:
+                owner._roll()
+                owner.service_attempts += 1
+                owner._record_call(job)
+                owner._save()
+                async with asyncio.timeout(timeout_for(kind)):
+                    answer = await owner._async_service(job)
+                value = answer.get("data") if isinstance(answer, dict) else None
+                valid = valid_output(schema, value)
+                if valid and reference is not None:
+                    agrees = decision(kind, schema, value) == reference
+            except Exception:  # noqa: BLE001 -- never change normal provider health or retry on another AI
+                pass
+            finally:
+                unsubscribe()
+                watcher.cancel()
+                with suppress(asyncio.CancelledError):
+                    await watcher
+            if current():
+                self.rows.setdefault(kind, deque(maxlen=KEEP)).append(
+                    (dt_util.utcnow().timestamp(), valid, agrees, min(MAX_TRIAL_MS, round((monotonic() - started) * 1000))))
+                owner._save()
+
+        try:
+            task = owner.hass.async_create_background_task(compare(), "sentient background AI trial")
+        except Exception:
+            owner._routing_alternative_busy = False
+            raise
+        self.task = task
+
+        def done(completed):
+            if self.task is completed:
+                self.task = None
+                owner._routing_alternative_busy = False
+            if not completed.cancelled():
+                completed.exception()
+
+        task.add_done_callback(done)
