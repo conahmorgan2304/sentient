@@ -1460,6 +1460,7 @@ test("somebody on foot goes round what stands there, in by the gate, up the step
   const {way, marks} = walkPast([street, gate, {p:[8, 14], seen:(p) => within(p, [[5, 12], [10, 12], [10, 22], [5, 22]])}, {p:[9.5, 7], seen:(p) => within(p, [[0, 6], [10, 6], [10, 11], [0, 11]])}, door], path);
   assert(!hit(way, [0, 0, 10, 6]) && !hit(way, [0, 12, 6, 16]), "round the shed and not through the wall");
   assert(steps(way).filter(([, z], i, all) => i && z < 10 !== all[i - 1][1] < 10).every(([x]) => x > 6.7 && x < 8.3), "up by the steps, not over the edge");
+  assert(steps(way).filter(([x, z]) => x > 6.7 && x < 8.3 && z > 10.1 && z < 10.7).every(([x]) => x > 7.2 && x < 7.8), "by the middle of them, not along their edge");
   assert(steps(way).filter(([, z], i, all) => i && z < 26 !== all[i - 1][1] < 26).every(([x]) => x > 2.2 && x < 3.8), "in through the gate, not over the fence");
   assert.deepEqual([way[0], way.at(-1), marks.length], [street.p, door.p, 5]);
   assert(!steps(way).some(([x, z]) => x > 9 && z < 9), "a camera is passed as soon as it can see them: no detour to the middle of its view");
