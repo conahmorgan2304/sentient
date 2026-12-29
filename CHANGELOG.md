@@ -15,8 +15,8 @@ Fixed:
 
 - The pose overlay said Frigate was busy whenever any camera dropped a frame. It now waits and carries on by itself, and a camera that keeps losing its connection no longer holds up checks on the others.
 - Body checks called somebody upright "crouching or sitting" when their legs ran off the bottom of the picture. That is now unclear.
-- 3D house story: somebody's way that ends by a door already standing open goes in through it, and up the middle of the steps.
-- Reliability no longer counts answers from Sentient's own records as given without looking.
+- **3D house:** In the story of your day and "Why?", the path of somebody coming in stopped in the garden if the door they used was already open, because only a door that opened after the last camera saw them counted. A door already standing open now counts when two or more cameras show which way they went and they didn't turn back. It works the same for somebody going out. The path also goes up the middle of straight steps instead of along their edge.
+- Reliability no longer counts answers from Sentient's own records as given without looking. Old entries clear within 7 days.
 - Camera history looks up the period you say, and a look-up that doesn't fit the question uses the ordinary one instead of failing.
 
 ## 2.11.4
