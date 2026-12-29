@@ -18,6 +18,9 @@ NOTES: dict[str, list[str]] = {
     "2.13.0": [
         "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.",
     ],
+    "2.12.4": [
+        "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.",
+    ],
     "2.12.1": [
         "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.",
     ],

@@ -1,4 +1,5 @@
 {
+ "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "בבית התלת־ממדי, מי שהמסלול שלו מצויר כבר לא מוצג במקביל גם עומד בשדה הראייה של מצלמה.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "ניסויי AI ברקע פועלים כאשר המשאבים מאפשרים זאת, עם הגנה מפני תקיעות. 0 פירושו שאין מגבלה יומית קבועה.",
  "Structured background AI is learning only; its answers are not used.": "הבינה המלאכותית המובנית ברקע רק לומדת; תשובותיה אינן בשימוש.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} תבניות תקינות, {d}/{e} החלטות תואמות, p95 {f} מילישניות",

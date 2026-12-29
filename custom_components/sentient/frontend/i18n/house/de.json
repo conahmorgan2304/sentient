@@ -1,4 +1,5 @@
 {
+ "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "Im 3D-Haus wird eine Person, deren Weg gezeichnet wird, nicht mehr zusätzlich stehend im Blickfeld einer Kamera gezeigt.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Hintergrund-KI-Versuche laufen bei freien Ressourcen mit einer Sicherung gegen Hängenbleiben. 0 bedeutet kein festes Tageslimit.",
  "Structured background AI is learning only; its answers are not used.": "Die strukturierte Hintergrund-KI lernt nur; ihre Antworten werden nicht verwendet.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} gültige Formate, {d}/{e} übereinstimmende Entscheidungen, p95 {f} ms",

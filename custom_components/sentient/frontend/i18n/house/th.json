@@ -1,4 +1,5 @@
 {
+ "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "ในบ้าน 3 มิติ คนที่กำลังวาดเส้นทางให้จะไม่แสดงเป็นภาพยืนอยู่ในมุมมองกล้องพร้อมกันอีกต่อไป",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "การทดลอง AI เบื้องหลังทำงานเมื่อทรัพยากรเอื้ออำนวย พร้อมระบบป้องกันการค้าง 0 หมายถึงไม่มีขีดจำกัดรายวันตายตัว",
  "Structured background AI is learning only; its answers are not used.": "AI เบื้องหลังแบบมีโครงสร้างกำลังเรียนรู้เท่านั้น ไม่ได้นำคำตอบไปใช้",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: รูปแบบถูกต้อง {b}/{c}, การตัดสินใจตรงกัน {d}/{e}, p95 {f} มิลลิวินาที",

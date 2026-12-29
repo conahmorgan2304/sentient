@@ -1983,6 +1983,27 @@ const watched = (page, plan) => page.evaluate((plan) => {
 }, plan);
 const person = (page, id, camera, at, more = {}) => page.evaluate((row) => heard({people:[row]}), {id, camera, at, ratio:9 / 16, ago:.2, ...more});
 
+test("whoever walks the way of a story isn't standing in a camera's view as well", async () => withPage({width:1280, height:800}, async ({page, open}) => {
+  await open(true);
+  await page.evaluate(() => {   // both cameras saw a person all through the last hour; the first moment has a way past them, the second hasn't
+    const seen = [{s:"off", lu:(Date.now() - 7200e3) / 1000}, {s:"on", lu:(Date.now() - 3600e3) / 1000}], callWS = card._hass.callWS, at = new Date(Date.now() - 1200e3).toISOString();
+    window.recorded = {"binary_sensor.back_person_occupancy":seen, "binary_sensor.shed_person_occupancy":seen};
+    const moment = (more) => ({at, kind:"visitor", say:"Somebody came in.", did:[], camera:"camera.shed", ...more});
+    card._hass.callWS = async (msg) => msg.type !== "sentient/house/story" ? callWS(msg) : {periods:[{id:"today", kind:"today"}], period:"today", counts:{}, quiet:true, moments:[moment({walk:["camera.shed", "camera.back"]}), moment({})]};
+  });
+  await watched(page, GARDEN);
+  await page.waitForFunction(() => card._profile.cameras.includes("camera.shed") && card._settings.settings.house.plan);
+  await page.locator("[data-house]").click();
+  await page.waitForFunction(() => card._house?.showing && card._house.inspect().baked);
+  const button = (selector) => page.evaluate((selector) => inHouse(selector).click(), selector), look = () => page.evaluate(() => { const {walk, standing, story} = card._house.inspect(); return [story.i, Boolean(walk), standing.sort()]; });
+  await button("[data-lens-to=more]");
+  await button("[data-tool=story]");
+  await page.waitForFunction(() => card._house.inspect().story?.i === 0, null, {timeout:15000});
+  assert.deepEqual(await look(), [0, true, []], "one person, walking");
+  await button("[data-tell=next]");
+  assert.deepEqual(await look(), [1, false, ["camera.back", "camera.shed"]], "with no way drawn, a figure stands where somebody was seen");
+}));
+
 test("somebody outside stands where the camera saw them, on this floor of the garden, and is marked once they are gone", async () => withPage({width:1280, height:800}, async ({page, open}) => {
   await open(true);
   await watched(page, GARDEN);

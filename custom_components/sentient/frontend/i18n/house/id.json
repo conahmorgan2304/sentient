@@ -1,4 +1,5 @@
 {
+ "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "Di rumah 3D, orang yang jalurnya digambar tidak lagi ditampilkan juga berdiri di pandangan kamera.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Uji AI latar berjalan saat sumber daya memungkinkan, dengan pengaman agar tidak macet. 0 berarti tidak ada batas harian tetap.",
  "Structured background AI is learning only; its answers are not used.": "AI latar belakang terstruktur hanya belajar; jawabannya tidak digunakan.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} format valid, {d}/{e} keputusan cocok, p95 {f} md",

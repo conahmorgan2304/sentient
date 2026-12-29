@@ -1,4 +1,5 @@
 {
+ "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "Na casa em 3D, quem tem o caminho desenhado não aparece mais também parado no campo de visão de uma câmera.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Os testes de IA em segundo plano funcionam quando há recursos, com proteção contra travamentos. 0 significa sem limite diário fixo.",
  "Structured background AI is learning only; its answers are not used.": "A IA estruturada em segundo plano apenas aprende; suas respostas não são usadas.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} formatos válidos, {d}/{e} decisões concordantes, p95 {f} ms",

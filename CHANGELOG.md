@@ -9,6 +9,10 @@
 - **Clip** on a security visit still plays every person event in it from start to end, one after another, with nothing shown twice. It now plays Frigate's own clips in the browser's normal player.
 - Clips and pictures still open in the player with a close button, and the phone's Back button still closes it.
 
+## 2.12.4
+
+- **3D house:** While a story draws the way somebody went, the cameras they passed no longer show a second figure standing in the middle of their view.
+
 ## 2.12.3
 
 - Fixes the pose overlay on visits longer than 16 seconds that the body check trial looked at before 2.12.0. The overlay stayed blank on those, with no message. It now looks at the recording again.
