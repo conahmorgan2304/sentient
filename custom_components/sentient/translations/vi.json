@@ -1975,10 +1975,6 @@
     "ai_unreachable": {
       "title": "Sentient không kết nối được AI",
       "description": "Các yêu cầu gần đây tới AI mà Sentient dùng đã thất bại. Sentient vẫn trả lời những gì có thể từ dữ liệu trong nhà, và phần nhận xét sẽ im lặng cho đến khi AI trả lời lại. Hãy kiểm tra thực thể tác vụ AI và tác tử hội thoại đã chọn trong cài đặt Sentient, cùng tích hợp của nhà cung cấp. Thông báo này tự biến mất ở lần yêu cầu thành công tiếp theo."
-    },
-    "body_checks_finished": {
-      "title": "Thử nghiệm kiểm tra cơ thể đã kết thúc",
-      "description": "Việc kiểm tra đã dừng. Mở mục An ninh trên trang Sentient, xem kết quả, rồi chạy thêm một tuần hoặc dừng lại."
     }
   }
 }

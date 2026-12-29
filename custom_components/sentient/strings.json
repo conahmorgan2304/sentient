@@ -1975,10 +1975,6 @@
     "ai_unreachable": {
       "title": "Sentient can't reach its AI",
       "description": "The last few requests to the AI that Sentient uses have failed. Sentient still answers what it can from the house, and noticing stays quiet until the AI answers again. Check the AI task entity and conversation agent chosen in Sentient's settings, and the provider's own integration. This notice clears itself on the next successful request."
-    },
-    "body_checks_finished": {
-      "title": "The body check trial has finished",
-      "description": "The checks have stopped. Open Security on the Sentient page and look at the score, then run another week or stop."
     }
   }
 }

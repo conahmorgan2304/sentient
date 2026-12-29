@@ -1975,10 +1975,6 @@
     "ai_unreachable": {
       "title": "Sentient tidak dapat menjangkau AI-nya",
       "description": "Beberapa permintaan terakhir ke AI yang dipakai Sentient gagal. Sentient tetap menjawab apa yang bisa dari rumah, dan pengamatan tetap diam sampai AI menjawab lagi. Periksa entitas tugas AI dan agen percakapan yang dipilih di pengaturan Sentient, serta integrasi penyedianya. Pemberitahuan ini hilang sendiri pada permintaan berhasil berikutnya."
-    },
-    "body_checks_finished": {
-      "title": "Uji coba pemeriksaan tubuh telah selesai",
-      "description": "Pemeriksaan telah berhenti. Buka Keamanan di halaman Sentient, lihat hasilnya, lalu jalankan seminggu lagi atau hentikan."
     }
   }
 }

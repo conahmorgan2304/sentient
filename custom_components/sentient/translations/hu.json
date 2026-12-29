@@ -1975,10 +1975,6 @@
     "ai_unreachable": {
       "title": "A Sentient nem éri el a mesterséges intelligenciáját",
       "description": "A Sentient által használt MI felé küldött utolsó kérések nem sikerültek. A Sentient továbbra is megválaszolja, amit a házból tud, a figyelés pedig csendben marad, amíg az MI újra nem válaszol. Ellenőrizd a Sentient beállításaiban kiválasztott MI-feladat entitást és beszélgetési ügynököt, valamint a szolgáltató integrációját. Ez az értesítés a következő sikeres kérésnél magától eltűnik."
-    },
-    "body_checks_finished": {
-      "title": "A testellenőrzési próba véget ért",
-      "description": "Az ellenőrzések leálltak. Nyisd meg a Biztonság részt a Sentient oldalán, nézd meg az eredményt, majd indíts még egy hetet, vagy állítsd le."
     }
   }
 }

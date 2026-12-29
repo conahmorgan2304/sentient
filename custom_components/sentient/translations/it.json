@@ -1975,10 +1975,6 @@
     "ai_unreachable": {
       "title": "Sentient non riesce a raggiungere la sua IA",
       "description": "Le ultime richieste all'IA usata da Sentient non sono riuscite. Sentient risponde ancora a ciò che può dalla casa, e le osservazioni restano in silenzio finché l'IA non risponde di nuovo. Controlla l'entità attività IA e l'agente di conversazione scelti nelle impostazioni di Sentient, e l'integrazione del fornitore. Questo avviso si cancella da solo alla prossima richiesta riuscita."
-    },
-    "body_checks_finished": {
-      "title": "La prova del controllo del corpo è finita",
-      "description": "I controlli si sono fermati. Apri Sicurezza nella pagina di Sentient, guarda il risultato, poi avvia un'altra settimana o ferma tutto."
     }
   }
 }

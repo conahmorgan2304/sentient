@@ -1975,10 +1975,6 @@
     "ai_unreachable": {
       "title": "Sentient ei tavoita tekoälyään",
       "description": "Viimeisimmät pyynnöt Sentientin käyttämälle tekoälylle ovat epäonnistuneet. Sentient vastaa yhä siihen, mihin pystyy kodin tiedoista, ja huomiointi pysyy hiljaa, kunnes tekoäly vastaa taas. Tarkista Sentientin asetuksissa valittu tekoälytehtäväentiteetti ja keskusteluagentti sekä palveluntarjoajan integraatio. Ilmoitus poistuu itsestään seuraavan onnistuneen pyynnön jälkeen."
-    },
-    "body_checks_finished": {
-      "title": "Vartalotarkistuksen kokeilu on päättynyt",
-      "description": "Tarkistukset ovat päättyneet. Avaa Sentient-sivun Turvallisuus, katso tulos ja valitse sitten uusi viikko tai lopetus."
     }
   }
 }

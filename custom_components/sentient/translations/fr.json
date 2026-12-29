@@ -1975,10 +1975,6 @@
     "ai_unreachable": {
       "title": "Sentient ne parvient pas à joindre son IA",
       "description": "Les dernières requêtes vers l'IA utilisée par Sentient ont échoué. Sentient répond toujours à ce qu'il peut à partir de la maison, et les remarques restent silencieuses jusqu'à ce que l'IA réponde de nouveau. Vérifiez l'entité de tâches IA et l'agent de conversation choisis dans les réglages de Sentient, ainsi que l'intégration du fournisseur. Cet avis disparaît de lui-même à la prochaine requête réussie."
-    },
-    "body_checks_finished": {
-      "title": "L'essai de l'analyse du corps est terminé",
-      "description": "Les analyses sont arrêtées. Ouvrez Sécurité sur la page Sentient, regardez le résultat, puis relancez une semaine ou arrêtez."
     }
   }
 }

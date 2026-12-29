@@ -1975,10 +1975,6 @@
     "ai_unreachable": {
       "title": "O Sentient não consegue chegar à IA",
       "description": "Os últimos pedidos à IA que o Sentient usa falharam. O Sentient continua a responder ao que pode a partir da casa, e as observações ficam em silêncio até a IA voltar a responder. Verifique a entidade de tarefas de IA e o agente de conversação escolhidos nas definições do Sentient e a integração do fornecedor. Este aviso desaparece sozinho no próximo pedido bem-sucedido."
-    },
-    "body_checks_finished": {
-      "title": "O teste da verificação corporal terminou",
-      "description": "As verificações pararam. Abra Segurança na página do Sentient, veja o resultado e escolha mais uma semana ou parar."
     }
   }
 }

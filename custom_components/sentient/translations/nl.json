@@ -1975,10 +1975,6 @@
     "ai_unreachable": {
       "title": "Sentient kan zijn AI niet bereiken",
       "description": "De laatste verzoeken aan de AI die Sentient gebruikt, zijn mislukt. Sentient beantwoordt nog steeds wat het vanuit het huis kan, en opmerken blijft stil tot de AI weer antwoordt. Controleer de AI-taakentiteit en de gespreksagent die in de instellingen van Sentient zijn gekozen, en de integratie van de aanbieder. Deze melding verdwijnt vanzelf bij het volgende geslaagde verzoek."
-    },
-    "body_checks_finished": {
-      "title": "De proef met lichaamscontrole is afgelopen",
-      "description": "De controles zijn gestopt. Open Beveiliging op de Sentient-pagina, bekijk de score en kies voor nog een week of stoppen."
     }
   }
 }

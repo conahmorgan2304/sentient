@@ -1975,10 +1975,6 @@
     "ai_unreachable": {
       "title": "Sentient erreicht seine KI nicht",
       "description": "Die letzten Anfragen an die KI, die Sentient nutzt, sind fehlgeschlagen. Sentient beantwortet weiterhin, was es aus dem Haus kann, und das Bemerken bleibt still, bis die KI wieder antwortet. Prüfe die KI-Aufgaben-Entität und den Gesprächsagenten in den Sentient-Einstellungen sowie die Integration des Anbieters. Dieser Hinweis verschwindet bei der nächsten erfolgreichen Anfrage von selbst."
-    },
-    "body_checks_finished": {
-      "title": "Der Test der Körperprüfung ist beendet",
-      "description": "Die Prüfungen sind beendet. Öffne auf der Sentient-Seite den Bereich Sicherheit, sieh dir das Ergebnis an und starte eine weitere Woche oder beende den Test."
     }
   }
 }

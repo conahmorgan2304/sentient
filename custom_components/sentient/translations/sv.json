@@ -1975,10 +1975,6 @@
     "ai_unreachable": {
       "title": "Sentient når inte sin AI",
       "description": "De senaste förfrågningarna till den AI som Sentient använder har misslyckats. Sentient svarar fortfarande på det den kan utifrån huset, och uppmärksamheten är tyst tills AI:n svarar igen. Kontrollera AI-uppgiftsentiteten och samtalsagenten som valts i Sentients inställningar samt leverantörens integration. Meddelandet försvinner av sig självt vid nästa lyckade förfrågan."
-    },
-    "body_checks_finished": {
-      "title": "Testet av kroppskontroll är klart",
-      "description": "Kontrollerna har stoppats. Öppna Säkerhet på Sentient-sidan, titta på resultatet och välj sedan en vecka till eller stoppa."
     }
   }
 }
