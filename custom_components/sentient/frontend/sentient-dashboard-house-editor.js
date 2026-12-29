@@ -4,11 +4,12 @@
  * along the walls, put the stairs, the lamps and the garden things where they are. Nothing is kept until Save, which sends the
  * layout to Sentient's own settings; every screen showing the house view then draws the new one.
  */
-import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lookDown, pairContacts, pairCovers, picture, pictureOf, seenAt, sightOf, wallsOf } from "./sentient-dashboard-house-plan.js";
+import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lensesOf, lookDown, pairContacts, pairCovers, picture, pictureOf, seenAt, sightOf, wallsOf } from "./sentient-dashboard-house-plan.js";
 import { BLINDS, DOORS, isGarage, swatch } from "./sentient-dashboard-house-blinds.js";
 import { INDOORS, OUTDOORS } from "./sentient-dashboard-house-machines.js";
 import { COLOURS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual } from "./sentient-dashboard-house-furniture.js";
 import { candidates, canWork, choices, linksOf, metersOf, starters, sunAt } from "./sentient-dashboard-house-live.js";
+import { followed, inLens, lineUp, listen } from "./sentient-dashboard-house-people.js";
 import { cornersOf, flightsOf, forgetGround, groundOf, holds, outlineOf, railsOf, sideAt, split, waysOf } from "./sentient-dashboard-house-ground.js";
 import { EDITOR_CSS, useFont } from "./sentient-dashboard-house-style.js";
 const KINDS = [
@@ -134,7 +135,7 @@ const planOf = (P) => ({
     ...Object.fromEntries(
       [...P.lamps, ...P.things, ...P.cameras]
         .filter((d) => d.set)
-        .map((d) => [d.id, { room: d.room, p: d.p, ...(d.area && { area: d.area }), ...(d.also?.length && { also: d.also }), ...(isCamera(d) && { aim: d.aim, h: d.h, wide: d.wide, far: d.far, ...(d.tilt != null && { tilt: d.tilt }) }) }]),
+        .map((d) => [d.id, { room: d.room, p: d.p, ...(d.area && { area: d.area }), ...(d.also?.length && { also: d.also }), ...(isCamera(d) && { aim: d.aim, h: d.h, wide: d.wide, far: d.far, ...(d.tilt != null && { tilt: d.tilt }), ...(d.lenses && { lenses: d.lenses, aim2: d.aim2, wide2: d.wide2, tilt2: d.tilt2 }) }) }]),
     ),
   },
 });
@@ -414,6 +415,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   function close(changed) {
     if (!on) return;
     on = false;
+    stopMarking();
     watch.disconnect();
     done(changed);
   }
@@ -695,8 +697,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   }
   /* a camera and the ground it covers, as large as they go, to line its picture up */
   function closeUp(o) {
-    const { x, z, edge } = sightOf(P, o),
-      all = [[x, z], ...edge],
+    const all = lensesOf(o).flatMap((lens) => ((q) => [[q.x, q.z], ...q.edge])(sightOf(P, lens))),
       [a, b] = [0, 1].map((i) => Math.min(...all.map((q) => q[i])) - 0.6),
       [c, d] = [0, 1].map((i) => Math.max(...all.map((q) => q[i])) + 0.6);
     s = Math.min((W - 44) / (c - a), (V - 64) / (d - b), 110);
@@ -902,12 +903,13 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if (things1)
       for (const d of P.cameras) {
         if (byId(d.room).f !== f) continue;
-        const { x, z, edge } = sightOf(P, d);
-        h += `<path d="M${[[x, z], ...edge].map((q) => `${X(q[0]).toFixed(1)} ${Y(q[1]).toFixed(1)}`).join("L")}Z" class="sight${cur !== d ? "" : pictured ? " sel bare" : " sel"}"/>`;
+        for (const { x, z, edge } of lensesOf(d).map((lens) => sightOf(P, lens)))
+          h += `<path d="M${[[x, z], ...edge].map((q) => `${X(q[0]).toFixed(1)} ${Y(q[1]).toFixed(1)}`).join("L")}Z" class="sight${cur !== d ? "" : pictured ? " sel bare" : " sel"}"/>`;
       }
     if (cur && (sel.t === "camera" || sel.t === "room" || sel.t === "item" || sel.t === "stairs"))
       for (const [x, y, soft] of [...(cur.shape ? middles(cur) : grips(cur)), ...(sel.t === "room" && cur.out ? cornersOf(cur).map(([x, z]) => [X(x), Y(z)]) : [])]) g += `<circle cx="${x}" cy="${y}" r="${soft ? 7 : 10}" class="grip${soft ? " soft" : ""}"/>`;
     for (const [ax, v] of guide) g += ax ? `<path d="M0 ${Y(v)}H${W}" class="guide"/>` : `<path d="M${X(v)} 0V${V}" class="guide"/>`;
+    if (cur && sel.t === "camera" && marks(cur)) for (const [i, row] of marks(cur).rows.entries()) g += `<g transform="translate(${X(row.p[0]).toFixed(1)} ${Y(row.p[1]).toFixed(1)})" class="stood"><circle r="11"/><text y="4.5" data-no-i18n>${i + 1}</text></g>`;
     if (Number.isFinite(P.north) && mode === "rooms" && wants("sun")) g += compass(W - 46, V - 58);
     q$("[data-e=fit]").hidden = fit;
     svg.innerHTML = `${h}${g}<text x="${W / 2}" y="17" class="way">Front of the house</text><text x="${W / 2}" y="${V - 8}" class="way">Back of the house</text>`;
@@ -946,17 +948,19 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if (url?.startsWith("/api/")) open(url, signed);
     return view;
   }
-  function groundPicture(o) {
+  const groundPicture = (o) => lensesOf(o).map(groundOfLens).join("");
+  function groundOfLens(o) {
     const view = wants("ground") && look(o.id);
     if (!view?.ready) return "";
-    const { x, z, edge } = sightOf(P, o),
+    const [pl, pt, pr, pb] = o.part || [0, 0, 1, 1], // this lens's piece of the picture
+      { x, z, edge } = sightOf(P, o),
       all = [[x, z], ...edge],
       [a, b] = [0, 1].map((i) => Math.min(...all.map((q) => q[i]))),
       [c, d] = [0, 1].map((i) => Math.max(...all.map((q) => q[i]))),
       k = 260 / Math.max(c - a, d - b),
       w = Math.max(1, Math.round((c - a) * k)),
       n = Math.max(1, Math.round((d - b) * k)),
-      at = seenAt(o, view.h / view.w),
+      at = seenAt(o, (view.h * (pb - pt)) / (view.w * (pr - pl))),
       pen = sheet.getContext("2d");
     Object.assign(sheet, { width: w, height: n });
     const img = pen.createImageData(w, n);
@@ -964,7 +968,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       for (let m = 0; m < w; m++, i += 4) {
         const q = at(a + (m + 0.5) / k - x, b + (j + 0.5) / k - z);
         if (!q) continue;
-        const from = (Math.min(view.h - 1, (q[1] * view.h) | 0) * view.w + Math.min(view.w - 1, (q[0] * view.w) | 0)) * 4;
+        const from = (Math.min(view.h - 1, ((pt + q[1] * (pb - pt)) * view.h) | 0) * view.w + Math.min(view.w - 1, ((pl + q[0] * (pr - pl)) * view.w) | 0)) * 4;
         img.data[i] = view.data[from];
         img.data[i + 1] = view.data[from + 1];
         img.data[i + 2] = view.data[from + 2];
@@ -1112,8 +1116,65 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     return `<div class="nums">${kinds}${colour}${moves}</div>${o.coverAuto ? `<p><span>Found by itself:</span> ${own(blinds().find((c) => c.id === o.cover)?.name)}</p>` : ""}${(o.blind || garage) && !o.cover ? "<p>Nothing in Home Assistant moves it yet, so the house only draws it.</p>" : ""}${rules(o.cover, false)}`;
   }
   const deviceOf = (o) => o.device || (!o.undevice && canWork(o) && wants("working") ? linksOf(hass, stock, P, runs).find((q) => q.piece === o.id)?.id : "");
+  /* ---------- A camera's second lens, and lining it up by standing in its view ---------- */
+  const twoLenses = (o) =>
+    `<div class="nums"><label>Lenses in its picture<select data-s="lenses"><option value="">One lens</option><option value="above" ${o.lenses === "above" ? "selected" : ""}>Two, one above the other</option><option value="beside" ${o.lenses === "beside" ? "selected" : ""}>Two, side by side</option></select></label></div>${o.lenses ? `<p>The numbers above are for the upper or left picture. These are for the other one.</p><div class="nums">${num("aim2", "Which way it looks (°)", o.aim2)}${num("wide2", "How wide it sees (°)", o.wide2)}${num("tilt2", "How far down it looks (°)", o.tilt2)}</div>` : ""}`;
+  const watchers = followed({ seen: () => true, now: () => performance.now() / 1000, find: () => ({ p: null, f: 0 }) });
+  let marking = null; // the spots stood on so far: {id, rows, unhear, timer}
+  const marks = (o) => (marking?.id === o.id ? marking : null);
+  function stopMarking() {
+    if (!marking) return;
+    marking.unhear();
+    clearInterval(marking.timer);
+    watchers.clear();
+    marking = null;
+  }
+  function startMarking(o) {
+    stopMarking();
+    marking = { id: o.id, rows: [], said: "", unhear: listen({ hass: () => hass, take: watchers.take }), timer: setInterval(() => marking && on && tellMarks(), 500) };
+  }
+  /* each lens is lined up from the spots in its own part of the picture */
+  const byLens = (o, rows) => lensesOf(o).map((lens, i) => ({ keys: i ? ["aim2", "tilt2", "wide2"] : ["aim", "tilt", "wide"], rows: rows.filter((row) => (inLens(o, row.at, row.ratio || 9 / 16).lens.part?.join() || "") === (lens.part?.join() || "")) }));
+  function advice(o) {
+    const { rows } = marking,
+      G = ground(),
+      lifted = { ...o, lift: G.at(...spot(o)) },
+      sums = byLens(lifted, rows).filter((q) => q.rows.length > 1).map((q) => lineUp(lifted, q.rows, spot(o), G.at, q.keys));
+    if (!sums.length) return null;
+    const mean = (k) => sums.reduce((v, q) => v + q[k], 0) / sums.length;
+    return { before: mean("before"), after: mean("after"), set: sums.some((q) => q.set) ? Object.assign({}, ...sums.map((q) => q.set)) : null };
+  }
+  const feetOf = (o) => watchers.feet(o.id);
+  function markLine(o) {
+    const { n, row } = feetOf(o);
+    return n > 1 ? "The camera sees more than one person. Only you should be in view." : !row ? "The camera doesn’t see you yet. Walk into its view." : inLens(o, row.feet, row.ratio || 9 / 16).at[1] >= 0.985 ? "Your feet are out of its picture. Step further from the camera." : "The camera sees you. Stand still, then tap where you are on the plan.";
+  }
+  function tellMarks() {
+    const o = sel?.id === marking.id ? find(sel) : null,
+      p = q$("#e-marks");
+    if (!o) return stopMarking();
+    if (p && p.textContent !== markLine(o) && p.dataset.line !== markLine(o)) {
+      p.dataset.line = markLine(o);
+      p.innerHTML = `<span>${markLine(o)}</span>`;
+    }
+  }
+  function markAt(o, p) {
+    const { row } = feetOf(o);
+    if (!row || inLens(o, row.feet, row.ratio || 9 / 16).at[1] >= 0.985) return;
+    marking.rows.push({ at: row.feet, ratio: row.ratio, p });
+    if (marking.rows.length > 12) marking.rows.shift();
+  }
+  function standOutside(o) {
+    if (!wants("people")) return "";
+    const m = marks(o);
+    if (!m) return `<p>For the live figure to stand in the right place, stand on a few spots outside and tap each one here.</p><div class="row"><button data-e="stand">Line it up by standing outside</button></div>`;
+    const sum = advice(o);
+    return `<p id="e-marks" data-line="${esc(markLine(o))}"><span>${markLine(o)}</span></p><p><span>Spots marked:</span> ${own(m.rows.length)}</p>${sum ? `<p><span>Now out by about:</span> ${own(m2(sum.before) + " m")}</p>${sum.set ? `<p><span>With a better angle:</span> ${own(m2(sum.after) + " m")}</p>` : "<p>These angles already fit the spots you marked.</p>"}` : "<p>Mark at least two spots, as far apart as you can. Four or more is better.</p>"}<div class="row">${sum?.set ? '<button data-e="better" class="go">Use the better angle</button>' : ""}${m.rows.length ? '<button data-e="unmark">Forget the last spot</button>' : ""}<button data-e="stood">Stop marking spots</button></div>`;
+  }
+
   function panel() {
     if (!on) return;
+    if (marking && sel?.id !== marking.id) stopMarking();
     const o = find(sel),
       [loose, unlit] = [
         [stock.cameras, P.cameras],
@@ -1172,7 +1233,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
           : "";
       })()}<div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${num("d", "Front to back", o.r[3] - o.r[1])}</div><div class="row"><button data-e="spin">Turn the stairs</button>${bin("Remove")}</div>`;
     else if (sel.t === "camera")
-      h = `<p class="big">${own(o.name)}</p><p>Drag the camera to where it is fixed. Drag the dot at the end of its view to turn it.</p><div class="nums">${num("aim", "Which way it looks (°)", o.aim)}${num("h", "Height", o.h)}${num("far", "How far it sees", o.far)}${num("wide", "How wide it sees (°)", o.wide)}${wants("ground") ? num("tilt", "How far down it looks (°)", o.tilt ?? lookDown(o)) : ""}</div>${wants("ground") ? `<p>${look(o.id).ready ? "Its picture is on the plan now. Change these numbers until the things in the picture lie where they are on the plan." : "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks."}</p>` : ""}<div class="row">${bin("Take it off the house")}</div>`;
+      h = `<p class="big">${own(o.name)}</p><p>Drag the camera to where it is fixed. Drag the dot at the end of its view to turn it.</p><div class="nums">${num("aim", "Which way it looks (°)", o.aim)}${num("h", "Height", o.h)}${num("far", "How far it sees", o.far)}${num("wide", "How wide it sees (°)", o.wide)}${wants("ground") ? num("tilt", "How far down it looks (°)", o.tilt ?? lookDown(o)) : ""}</div>${wants("ground") ? `<p>${look(o.id).ready ? "Its picture is on the plan now. Change these numbers until the things in the picture lie where they are on the plan." : "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks."}</p>` : ""}${twoLenses(o)}${standOutside(o)}<div class="row">${bin("Take it off the house")}</div>`;
     else if (sel.t === "lamp")
       h = `<p class="big">${own(o.name)}</p><p>Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.</p>${roomsLit(o)}${rules(o.id)}<div class="row"><button data-e="hide">Hide it from the house</button></div>`;
     else
@@ -1258,7 +1319,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       return;
     }
     if (sel.t === "camera") {
-      if (k === "aim") v = ((v % 360) + 360) % 360;
+      if (k === "aim" || k === "aim2") v = ((v % 360) + 360) % 360;
       const [lo, hi] = RANGE[k];
       o[k] = +clamp(v, lo, hi).toFixed(2);
       o.set = 1;
@@ -1314,7 +1375,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     });
   }
   /* a camera is fixed to a wall, a fence or a shed when it is brought near one, and stands free anywhere else */
-  const RANGE = { aim: [0, 360], h: [0.2, 12], far: [1, 30], wide: [20, 180], tilt: [0, 90] };
+  const RANGE = { aim: [0, 360], h: [0.2, 12], far: [1, 30], wide: [20, 180], tilt: [0, 90], aim2: [0, 360], wide2: [20, 180], tilt2: [0, 90] };
   const fixed = (r, [x, z]) => {
     const near = [...here(), ...P.items.filter((q) => q.f === f && q.kind === "shed")].map((q) => q.r),
       to = (v, ax, u) =>
@@ -1460,6 +1521,11 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     let kind = "pan",
       i = -1;
     let extra = null;
+    if (sel?.t === "camera" && marks(o)) {
+      // standing outside: a tap marks a spot, and only the plan itself moves
+      drag = { kind: "pan", p, ox, oy, hit: null };
+      return;
+    }
     if (sel?.t === "room" && o?.out && mode === "rooms" && !swap) {
       const close = (list) => list.map((q, n) => [Math.hypot(q[0] - p[0], q[1] - p[1]), n]).sort((a, c) => a[0] - c[0])[0],
         corner = close(cornersOf(o).map(([x, z]) => [X(x), Y(z)])),
@@ -1705,6 +1771,12 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       }
       return;
     }
+    if (sel?.t === "camera" && marks(find(sel))) {
+      // standing outside: a tap is where they are, not something else to pick
+      markAt(find(sel), [(d.p[0] - ox) / s, (d.p[1] - oy) / s]);
+      panel();
+      return draw();
+    }
     sel = d.hit || null;
     if (sel?.t === "camera" && wants("ground") && look(sel.id).ready) closeUp(find(sel));
     panel();
@@ -1736,7 +1808,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       const [k, d] = x.n.split(":"),
         v = k === "up" ? yardUp(o) : k === "floor" || k === "walls" ? o[k].size || 1 : k === "north" ? P.north : k === "tilt" ? (o.tilt ?? lookDown(o)) : isCamera(o) ? o[k] : k === "o" ? o.w : k === "w" ? o.r[2] - o.r[0] : o.r[3] - o.r[1];
       mark();
-      setNum(k, k === "wide" || k === "north" ? v + d * 5 : k === "tilt" || k === "aim" ? v + d * 2 : Math.round((v + d * (k === "far" ? 0.5 : 0.1)) * 20) / 20);
+      setNum(k, k === "wide" || k === "wide2" || k === "north" ? v + d * 5 : ["tilt", "aim", "tilt2", "aim2"].includes(k) ? v + d * 2 : Math.round((v + d * (k === "far" ? 0.5 : 0.1)) * 20) / 20);
       commit();
       const i = q$(`[data-v=${k}]`);
       if (k === "north") {
@@ -1939,6 +2011,25 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         const c = centre(),
           r = P.items.filter((q) => q.f === f && q.kind === "shed").sort((a, b) => Math.hypot(middle(a.r)[0] - c[0], middle(a.r)[1] - c[1]) - Math.hypot(middle(b.r)[0] - c[0], middle(b.r)[1] - c[1]))[0];
         added({ name: "Shed door", room: r.id, side: r.r[2] - r.r[0] > r.r[3] - r.r[1] ? "S" : middle(r.r)[0] < 0 ? "E" : "W", at: 0.5, w: 0.8, door: 1 });
+      },
+      stand: () => {
+        startMarking(o);
+        panel();
+        draw();
+      },
+      stood: () => {
+        stopMarking();
+        panel();
+        draw();
+      },
+      unmark: () => {
+        marking?.rows.pop();
+        panel();
+        draw();
+      },
+      better: () => {
+        const sum = marks(o) && advice(o);
+        if (sum?.set) act(() => Object.assign(o, sum.set, { set: 1 }));
       },
       hide: () =>
         act(() => {
@@ -2147,6 +2238,10 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         else delete o[x.dataset.s];
         if (x.dataset.s === "bend") delete o.turned;
         return;
+      }
+      if (x.dataset.s === "lenses") {
+        for (const k of ["lenses", "aim2", "wide2", "tilt2"]) delete o[k];
+        if (x.value) Object.assign(o, { lenses: x.value, aim2: (o.aim + o.wide) % 360, wide2: Math.min(180, o.wide), tilt2: o.tilt ?? lookDown(o), set: 1 }); // beside the first until it is turned
       }
       if (x.dataset.s === "blind") {
         if (x.value) o.blind = x.value;

@@ -17,6 +17,7 @@ import {costOf, LAMPS as LAMP_KINDS, linksOf, load, metersOf, moonAt, outsideDoo
 import {STEADY} from "./sentient-dashboard-house-machines.js";
 import {canColour, canDim, canTint, cloudPlaces, escaping, facing, handover, hazardsOf, HUES, inSky, leftOn, moodFor, MOODS, moonShape, musicOf, playersOf, roomFor, roomsSaid, scenesOf, seasonOf, sideOf, skyBand, skyOf, TINTS, troublesOf, waysOut} from "./sentient-dashboard-house-more.js";
 import {createStory, film, partWay, periodName, storySays, whySays, within} from "./sentient-dashboard-house-story.js";
+import {followed, listen, placed} from "./sentient-dashboard-house-people.js";
 import {CSS, useFont} from "./sentient-dashboard-house-style.js";
 import {BLINDS, canMove, drawBlind, isGarage, isGlass, isMoving, openness, slats, standsOpen} from "./sentient-dashboard-house-blinds.js";
 import {createHouseDensity} from "./sentient-dashboard-house-density.js";
@@ -240,6 +241,34 @@ export function createHouse(app) {
   const seen = (camera) => {   // a Frigate camera's own "person" sensor, when it has one
     return (live() || replay) && stateOf(personSensor(camera)) === "on";
   };
+
+  /* Where people outside are, as Frigate follows them. Nobody is shown while guests are here, on another day or in a story. */
+  let crowd = {spots:[], areas:[], last:null}, unhear = null, crowdKey = "";
+  const holdsSpot = ([a, b, c, d], x, z, by = 0) => x > a - by && x < c + by && z > b - by && z < d + by;
+  const indoors = (F, x, z, by) => F.inside.some(({r}) => holdsSpot(r, x, z, by));
+  const middleOf = ({x, z, edge}) => { const [a, b] = edge[edge.length >> 1]; return [x + (a - x) * .8, z + (b - z) * .8]; };
+  const looksOut = (F, view) => !indoors(F, ...middleOf(view));   // one fixed to the house belongs to a room, and still looks at the garden
+  const strollers = followed({seen, now:() => performance.now() / 1000, find(camera, at, ratio) {
+    for (const F of FL) {
+      const views = F.sight.views.filter((view) => view.camera.id === camera), own = views.length && whole(views[0].camera.room);
+      const here = placed(views, at, ratio, F.ground.at, (x, z) => looksOut(F, views[0]) ? !indoors(F, x, z, .1) : parts(own).some(({r}) => holdsSpot(r, x, z)));
+      if (here) return {...here, f:F.f};
+    }
+    return null;
+  }});
+  const following = () => wants("people") && app.cameraViews() && !guests();
+  function hearPeople() {
+    if (showing && following() && home?.cameras.length) unhear ??= listen({hass, take:(event) => { if (strollers.take(event)) wake(); }});
+    else if (unhear) { unhear(); unhear = null; strollers.clear(); wake(); }
+  }
+  function lookAtPeople() {
+    crowd = strollers.size || crowd.last || crowd.spots.length || crowd.areas.length ? strollers.look() : crowd;
+    if (!live() || !following() || lens === "mind") crowd = {spots:[], areas:[], last:null};
+    if (crowd.spots.some((spot) => spot.walking)) wake();
+    const key = `${crowd.last?.at || ""}`;
+    if (key !== crowdKey) { crowdKey = key; stale = 1; }
+  }
+  const showsAt = (F, [x, z]) => indoors(F, x, z) ? cut - F.f * STOREY <= 1.6 && (!focus || parts(focus).some(({r}) => holdsSpot(r, x, z))) : gardens();
 
   const lookedAt = (camera) => seen(camera) || shown?.camera === camera;   // the one a moment of the story is about, too
 
@@ -867,7 +896,7 @@ export function createHouse(app) {
     outline = [];
     for (const F of FL) {
       F.glow = glows(24, uni);
-      F.fig = figures(12, uni, F.u.uDim);
+      F.fig = figures(20, uni, F.u.uDim);
       F.shell = shellOf(home, F.f, uni, F);
       F.sight = sights(home, F.f, uni, F.u.uDim);
       F.screen = screens(12, uni, F.u.uDim);
@@ -1175,6 +1204,10 @@ export function createHouse(app) {
       if (!at || row.kind === "open") return;
       tag("x-" + row.key, rowPicture(row), "mark" + (["hot", "battery", "offline", "stuck", "smoke", "water"].includes(row.kind) ? " heed" : "") + (waiting.has(row.id) ? " wait" : ""), at[0], at[1], row.name, {row:i})._room = [-50, -30, 50, 30];
     });
+    if (crowd.last && FL[crowd.last.f] && showsAt(FL[crowd.last.f], crowd.last.p)) {
+      const {f, p:[x, z], camera} = crowd.last;
+      tag("last", line("Last seen here"), "warn last", f, [x, FL[f].ground.at(x, z) + .9, z], "Last seen here", {camera});
+    }
     for (const [F, view] of eyes()) {
       const {camera, x, z} = view, person = seen(camera.id);
       tag("c-" + camera.id, picture("camera"), "eye" + (person ? " on" : ""), F.f, [x, eyeHeight(camera), z], app.name(camera.id), {camera:camera.id})._room = [0, 0, 0, 0];
@@ -1267,6 +1300,7 @@ export function createHouse(app) {
   function frame(dt) {
     clock += dt; passed = dt;
     if (replay) roll(dt);
+    lookAtPeople();
     if (dayAt !== null) {
       dayAt = Math.min(1, dayAt + dt / 60);
       const now = Math.round(dayAt * NOW);
@@ -1506,12 +1540,24 @@ export function createHouse(app) {
       const colour = lookedAt(camera.id) ? HEED : CY, from = [x, eyeHeight(camera), z], ground = ([a, b]) => [a, .06 + F.ground.at(a, b), b];
       L.seg(from, ground(edge[0]), colour, .55, 1.6, 0, 3); L.seg(from, ground(edge.at(-1)), colour, .55, 1.6, 0, 3);
       L.path(edge.map(ground), colour, .5, 1.6, 0, 3);
-      if (seen(camera.id)) {   // somebody is somewhere in this picture: where in it, nobody can say
+      if (seen(camera.id) && !strollers.knows(camera.id)) {   // somebody is somewhere in this picture: where in it, nobody can say
         const [a, b] = groundOf({x, z, edge});
         const up = F.ground.at(a, b);
         F.fig.put(a, up, b, [1, .5, .2], 1.3);
         L.ring(a, up + .03, b, .3 + .3 * ((clock * .6) % 1), HEED, 1 - (clock * .6) % 1, 2.4);
       }
+    }
+    for (const {p:[x, z], f, walking} of crowd.spots.slice(0, 8)) if (f === F.f && showsAt(F, [x, z])) {   // where a camera saw their feet
+      const up = F.ground.at(x, z), u = calm.matches ? .4 : (clock * (walking ? 1.1 : .5)) % 1;
+      F.fig.put(x, up, z, [1, .5, .2], 1.5);
+      L.ring(x, up + .04, z, .26 + .3 * u, HEED, 1.2 * (1 - u), 2.8);
+    }
+    for (const {camera, x, z, edge} of crowd.areas) if (F.sight.views.some((view) => view.camera === camera) && showsAt(F, middleOf({x, z, edge}))) {   // somebody is in this part, but their feet can't be seen
+      L.path([[x, z], ...edge, [x, z]].map(([a, b]) => [a, .07 + F.ground.at(a, b), b]), HEED, .5 + .5 * pulse, 3.4);
+    }
+    if (crowd.last?.f === F.f && showsAt(F, crowd.last.p)) {   // nobody is seen any more
+      const [x, z] = crowd.last.p, up = F.ground.at(x, z) + .04, k = .25 + .75 * crowd.last.left;
+      L.ring(x, up, z, .34, HEED, 1.1 * k, 3); L.ring(x, up, z, .2, HEED, .6 * k, 2);
     }
     if (walk?.f === F.f && (gardens() || replay?.tale)) {   // from one camera to the next: the way that was open to them, and somebody walking it
       const u = calm.matches ? 1 : ((clock - walk.at) % 6) / 5, [x, z] = partWay(walk.way, u), up = F.ground.at(x, z);
@@ -2330,7 +2376,7 @@ export function createHouse(app) {
 
   /* ---------- Running ---------- */
   let showing = false, gone = false, raf = 0, houseAt = 0, orbAt = 0, stale = 0, paintedAt = 0, minuteNow = 0, broken = false;
-  const lively = () => replay || walk || idling || dayAt !== null || pointing || alert || playing.size || leaks.length || danger.length || lens === "more" && tool === "exit" || (shut || gardens()) && outside() || (lens === "power" && usage?.total >= 5) || works.some((work) => (work.k || isOn(work)) && !STEADY.includes(work.kind)) || raining() || openNow().length || said || lens === "mind" || mains.some((room) => (moved(room) ?? 99) < 12);
+  const lively = () => strollers.size || crowd.last || replay || walk || idling || dayAt !== null || pointing || alert || playing.size || leaks.length || danger.length || lens === "more" && tool === "exit" || (shut || gardens()) && outside() || (lens === "power" && usage?.total >= 5) || works.some((work) => (work.k || isOn(work)) && !STEADY.includes(work.kind)) || raining() || openNow().length || said || lens === "mind" || mains.some((room) => (moved(room) ?? 99) < 12);
   let idle = false, idleAt = 0;
   const sampleDensity = sharpness.probe();
   function loop(now) {
@@ -2409,11 +2455,13 @@ export function createHouse(app) {
       setTimeout(() => { if (showing) cameHome(); }, 1500);
       if (lens === "mind" || wants("notes")) loadKnown();
       if (wants("closer")) loadViews();
+      hearPeople();
       poke();
     },
     hide() {
       if (!showing) return;
       showing = false;
+      hearPeople();
       occupancyRead = occupancyResult = null;
       cancelAnimationFrame(raf);
       clearTimeout(rest);
@@ -2441,7 +2489,7 @@ export function createHouse(app) {
       standLinks(made);
       const key = JSON.stringify([made, asGuests]);
       bells = wants("points") && !asGuests ? findBells() : [];
-      if (key === homeKey) { meters = measured; settleWorks(); settlePlayers(); mindDanger(); if (lens === "power" && !meters.length) lens = "light"; note(); return paint(); }
+      if (key === homeKey) { hearPeople(); meters = measured; settleWorks(); settlePlayers(); mindDanger(); if (lens === "power" && !meters.length) lens = "light"; note(); return paint(); }
       const was = focus?.id, first = !homeKey;
       homeKey = key;
       if (replay?.tale) stopReplay();
@@ -2460,6 +2508,7 @@ export function createHouse(app) {
       if (lens === "power" && !meters.length || lens === "more" && !tools().length || asGuests && !["light", "warmth"].includes(lens)) lens = "light";
       note(); hangPhotos();
       build(); settleKnown(); layout();
+      strollers.again(); hearPeople();
       if (first) orbNow = {...orb};
       for (const F of FL) Object.assign(F.c, F.g, first && {d:0});
       if (first && wants("notes") && !asGuests) loadKnown();
@@ -2471,7 +2520,7 @@ export function createHouse(app) {
       if (!home || !showing) return;
       if (asGuests !== forGuests()) return api.refresh();
       if (alarms.some((id) => before[id]?.state !== after[id]?.state)) mindDanger();
-      watchDoors(before, after); heard();
+      watchDoors(before, after); heard(); hearPeople();
       if (people.some((id) => after[id]?.state === "home" && before[id] && before[id].state !== "home")) { clearTimeout(arriving); arriving = setTimeout(() => { if (showing) cameHome(); }, 8000); }   // once Home Assistant has written it down
       if ( ![...minded, ...alarms].some((id) => before[id] !== after[id]) && !((lens === "power" || focus) && meters.some(({id}) => before[id] !== after[id]))) return;
       for (const id of waiting.keys()) if (before[id] !== after[id]) waiting.delete(id);
@@ -2507,6 +2556,7 @@ export function createHouse(app) {
         sun:{...sunNow, done:Boolean(sunDir?.done), rooms:sunlit().map((room) => room.name)}, swing:FL.flatMap((F) => F.openings).filter((o) => o.sensor).map((o) => [o.sensor, o.swing ?? null]), lamps:home.lamps.length, things:home.things.length,
         blinds:FL.flatMap((F) => F.openings).filter((o) => o.blind || isGarage(o)).map((o) => ({id:o.id, kind:o.blind || "garage", cover:o.cover || null, shut:o.shut ?? null, tilt:o.tilt ?? null})), slats:FL.reduce((n, F) => n + F.slats.count, 0),
         drawnOpen:FL.flatMap((F) => F.openings).filter((o) => o.sensor && stateOf(o.sensor) === "on").map((o) => `${o.gate ? "gate" : o.door ? "door" : "window"} ${o.sensor}`),
+        people:{spots:crowd.spots.map(({p, f, cameras, walking}) => ({p, f, cameras, walking})), areas:crowd.areas.map((view) => view.camera.id), last:crowd.last && {p:crowd.last.p, left:crowd.last.left}},
         painted:["uWalls", "uRoof", "uDoors"].map((part) => FL[0].shell?.u[part].value.w || 0), heights:FL[0].ground.yards.map((yard) => yard.up),
         calls:gl.info.render.calls, triangles:gl.info.render.triangles, settled:!dirty, density:gl.getPixelRatio(), orbDensity:holo?.r?.getPixelRatio(),
         parts:shut ? {house:onScreen(FL[0], outline)} : Object.fromEntries(FL.map((F) => ["floor" + F.f, onScreen(F, F.pts)])), orb:[orb.x - orb.r, orb.y - orb.r, orb.x + orb.r, orb.y + orb.r]};

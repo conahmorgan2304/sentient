@@ -1193,6 +1193,8 @@
  "about people": "o lidech",
  "about the same": "přibližně stejně",
  "about {a} hours of use (due every {b})": "přibližně {a} hodin používání (splatné každých {b})",
+ "The 3D house can show a figure where your cameras see somebody outside, and marks where they were last seen.": "3D dům umí ukázat postavu tam, kde vaše kamery venku někoho vidí, a označí, kde byl naposledy spatřen.",
+ "The layout editor can line up a camera while you stand outside, and handles cameras with two lenses in one picture.": "Editor rozvržení umí srovnat kameru, zatímco stojíte venku, a zvládá kamery se dvěma objektivy v jednom obrazu.",
  "about {a} minutes {b} {c}": "asi {a} minut {b} {c}",
  "about {a}% cheaper": "o {a}% levnější",
  "about {a}× its usual": "o {a}× je to obvyklé",

@@ -1193,6 +1193,8 @@
  "about people": "για τους ανθρώπους",
  "about the same": "περίπου το ίδιο",
  "about {a} hours of use (due every {b})": "περίπου {a} ώρες χρήσης (που οφείλονται κάθε {b})",
+ "The 3D house can show a figure where your cameras see somebody outside, and marks where they were last seen.": "Το τρισδιάστατο σπίτι μπορεί να δείχνει μια φιγούρα εκεί όπου οι κάμερές σας βλέπουν κάποιον έξω και σημειώνει πού τον είδαν τελευταία φορά.",
+ "The layout editor can line up a camera while you stand outside, and handles cameras with two lenses in one picture.": "Ο επεξεργαστής διάταξης μπορεί να ευθυγραμμίσει μια κάμερα ενώ στέκεστε έξω και υποστηρίζει κάμερες με δύο φακούς σε μία εικόνα.",
  "about {a} minutes {b} {c}": "περίπου {a} λεπτά {b} {c}",
  "about {a}% cheaper": "περίπου {a}% φθηνότερα",
  "about {a}× its usual": "περίπου το {a}× είναι συνηθισμένο",

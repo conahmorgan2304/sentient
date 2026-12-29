@@ -368,6 +368,11 @@ export function lookDown(camera, ratio = 9 / 16) {
   return Math.round(Math.min(90, (Math.atan(camera.h / camera.far) + tall * .72) * 180 / Math.PI));
 }
 
+/* A camera's lenses, each as a camera of its own. Most have one. Some put two in one picture, one above the other or side by side, and
+   each looks its own way. part: its piece of the picture, [left, top, right, bottom], from 0 to 1. */
+export const lensesOf = (camera) => camera.lenses ? [{...camera, whole:camera, part:camera.lenses === "above" ? [0, 0, 1, .5] : [0, 0, .5, 1]},
+  {...camera, whole:camera, aim:camera.aim2, wide:camera.wide2, tilt:camera.tilt2, part:camera.lenses === "above" ? [0, .5, 1, 1] : [.5, 0, 1, 1]}] : [camera];
+
 /* What a camera can see, on the floor: its own place, then along the far edge of its view. Walls stop it, unless it looks over them. */
 export function sightOf(home, camera, walls = wallsOf(home, home.rooms.find((room) => room.id === camera.room).f)) {
   const [a, b, c, d] = home.rooms.find((room) => room.id === camera.room).r, x = a + (c - a) * camera.p[0], z = b + (d - b) * camera.p[1];

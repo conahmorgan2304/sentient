@@ -284,6 +284,8 @@ Tap a room to light it, slide across it to dim, or drag along the bottom to look
 - **Watch:** open doors and windows, where something last moved, and the ground each camera covers. Tap a camera for its live picture.
 - **Mind:** what Sentient remembers, in the room it's about.
 
+When a Frigate camera placed on the layout sees somebody outside, a figure stands where their feet are and walks as they do. It only goes where a camera really saw them, has no name, and leaves a “last seen here” mark for a minute after they’ve gone. If their feet are out of the picture, the camera’s area lights up instead.
+
 Any room opens up close with its own controls. Tap a garden's name to open that too.
 
 Come home and it can play back what happened while you were out: the house turns to each place, with the camera's clip beside it and Sentient telling the story. Tap **Why?** on an alert to see what Sentient saw, what it did, and why it spoke or kept quiet.

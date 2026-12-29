@@ -1193,6 +1193,8 @@
  "about people": "عن الناس",
  "about the same": "عن نفسه",
  "about {a} hours of use (due every {b})": "حول ساعات استخدام {a} (مستحقة كل {b})",
+ "The 3D house can show a figure where your cameras see somebody outside, and marks where they were last seen.": "يمكن للمنزل ثلاثي الأبعاد أن يعرض شكلًا حيث ترى كاميراتك شخصًا في الخارج، ويحدد المكان الذي شوهد فيه آخر مرة.",
+ "The layout editor can line up a camera while you stand outside, and handles cameras with two lenses in one picture.": "يمكن لمحرر المخطط ضبط الكاميرا بينما تقف في الخارج، ويدعم الكاميرات ذات العدستين في صورة واحدة.",
  "about {a} minutes {b} {c}": "حول {a} دقيقة {b} {c}",
  "about {a}% cheaper": "حول {a}٪ أرخص",
  "about {a}× its usual": "حول {a}× كالمعتاد",

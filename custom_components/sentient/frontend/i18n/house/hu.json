@@ -1193,6 +1193,8 @@
  "about people": "emberekről",
  "about the same": "nagyjából ugyanannyi",
  "about {a} hours of use (due every {b})": "kb. {a} üzemóra ({b}-onként)",
+ "The 3D house can show a figure where your cameras see somebody outside, and marks where they were last seen.": "A 3D ház alakot mutathat ott, ahol a kameráid valakit látnak kint, és megjelöli, hol látták utoljára.",
+ "The layout editor can line up a camera while you stand outside, and handles cameras with two lenses in one picture.": "Az alaprajz-szerkesztő be tud állítani egy kamerát, miközben kint állsz, és kezeli az egy képen két objektívet mutató kamerákat.",
  "about {a} minutes {b} {c}": "kb. {a} perc {b} {c}",
  "about {a}% cheaper": "kb. {a}%-kal olcsóbb",
  "about {a}× its usual": "kb. a szokásos {a}-szorosa",

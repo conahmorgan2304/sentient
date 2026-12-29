@@ -1193,6 +1193,8 @@
  "about people": "om mennesker",
  "about the same": "omtrent det samme",
  "about {a} hours of use (due every {b})": "ca. {a} timers bruk (betales hver {b})",
+ "The 3D house can show a figure where your cameras see somebody outside, and marks where they were last seen.": "3D-huset kan vise en figur der kameraene dine ser noen ute, og markerer hvor de sist ble sett.",
+ "The layout editor can line up a camera while you stand outside, and handles cameras with two lenses in one picture.": "Planredigeringen kan justere et kamera mens du står ute, og håndterer kameraer med to linser i ett bilde.",
  "about {a} minutes {b} {c}": "ca {a} minutter {b} {c}",
  "about {a}% cheaper": "ca {a}% billigere",
  "about {a}× its usual": "ca {a}× det er vanlig",

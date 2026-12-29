@@ -189,12 +189,15 @@ class Sightlines:
             return None
         x0, z0, x1, z1 = room["r"]
         x, z = x0 + (x1 - x0) * place["p"][0], z0 + (z1 - z0) * place["p"][1]
-        rays = max(8, math.ceil(place["wide"] / 4))
+        turns = _turns(place)
         view = View(x, z, [])
         ground = {}
         total = beyond = 0.0
-        for i in range(rays + 1):
-            dx, dz, far = self._reach(place, x, z, math.radians(place["aim"] + place["wide"] * (i / rays - 0.5)))
+        for turn in turns:
+            if turn is None:  # between what one lens sees and what the other does
+                view.edge.append((x, z))
+                continue
+            dx, dz, far = self._reach(place, x, z, math.radians(turn))
             view.edge.append((x + dx * far, z + dz * far))
             for k in range(1, 11):  # further out a ray stands for more ground
                 t = far * (k - 0.5) / 10
@@ -227,8 +230,7 @@ class Sightlines:
         if away < 0.3:
             return True  # fixed right beside it
         turn = math.atan2(to_x - x, -(to_z - z))
-        off = (math.degrees(turn) - place["aim"] + 180) % 360 - 180
-        return abs(off) <= place["wide"] / 2 + 3 and away <= self._reach(place, x, z, turn)[2] + 0.4
+        return any(abs(_off(math.degrees(turn), aim)) <= wide / 2 + 3 for aim, wide in _lenses(place)) and away <= self._reach(place, x, z, turn)[2] + 0.4
 
     # --- walking -----------------------------------------------------------------------------------------------------
     def _links(self, opened: Iterable[str]) -> dict[str, set[str]]:
@@ -314,6 +316,32 @@ class Sightlines:
             return ""
         names = list(dict.fromkeys(name.strip() for name in [*view.yards, *view.ways, *view.things] if name.strip()))[:8]
         return " and ".join(filter(None, [", ".join(names[:-1]), names[-1]])) if names else ""
+
+
+def _off(turn: float, aim: float) -> float:
+    return (turn - aim + 180) % 360 - 180
+
+
+def _lenses(place: dict[str, Any]) -> list[tuple[float, float]]:
+    """Which way each lens looks and how wide it sees: one, or two for a camera that puts both in one picture."""
+    return [(place["aim"], place["wide"]), *([(place["aim2"], place["wide2"])] if place.get("lenses") else [])]
+
+
+def _turns(place: dict[str, Any]) -> list[float | None]:
+    """The directions a camera sees in, from one side to the other. None: a gap between its two lenses."""
+    lenses = _lenses(place)
+    if len(lenses) == 1:
+        aim, wide = lenses[0]
+        rays = max(8, math.ceil(wide / 4))
+        return [aim + wide * (i / rays - 0.5) for i in range(rays + 1)]
+    seen = [turn for turn in range(0, 360, 4) if any(abs(_off(turn, aim)) <= wide / 2 for aim, wide in lenses)]
+    start = next((i for i, turn in enumerate(seen) if (turn - 4) % 360 not in seen), 0)
+    turns: list[float | None] = []
+    for turn in seen[start:] + seen[:start]:
+        if turns and (turn - 4) % 360 != turns[-1]:
+            turns.append(None)
+        turns.append(turn)
+    return turns
 
 
 def _to_line(point: tuple[float, float], p: tuple[float, float], q: tuple[float, float]) -> float:

@@ -1193,6 +1193,8 @@
  "about people": "사람에 대해",
  "about the same": "대략 같은",
  "about {a} hours of use (due every {b})": "약 {a} 사용 시간(매 {b})",
+ "The 3D house can show a figure where your cameras see somebody outside, and marks where they were last seen.": "3D 집은 카메라가 야외에서 사람을 본 곳에 인물을 표시하고, 마지막으로 보인 곳을 표시할 수 있습니다.",
+ "The layout editor can line up a camera while you stand outside, and handles cameras with two lenses in one picture.": "배치 편집기는 야외에 서 있는 동안 카메라를 맞출 수 있고, 한 화면에 렌즈 두 개가 있는 카메라도 지원합니다.",
  "about {a} minutes {b} {c}": "약 {a} 분 {b} {c}",
  "about {a}% cheaper": "약 {a}%% 저렴",
  "about {a}× its usual": "{a}× 평소에 대해",

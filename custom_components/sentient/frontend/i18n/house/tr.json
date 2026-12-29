@@ -1193,6 +1193,8 @@
  "about people": "insanlar hakkında",
  "about the same": "yaklaşık aynı",
  "about {a} hours of use (due every {b})": "yaklaşık {a} kullanım saati (her {b} nedeniyle)",
+ "The 3D house can show a figure where your cameras see somebody outside, and marks where they were last seen.": "3D ev, kameralarınız dışarıda birini gördüğünde o yerde bir figür gösterebilir ve en son nerede görüldüğünü işaretler.",
+ "The layout editor can line up a camera while you stand outside, and handles cameras with two lenses in one picture.": "Yerleşim düzenleyici, siz dışarıda dururken bir kamerayı hizalayabilir ve tek görüntüde iki lensi olan kameraları destekler.",
  "about {a} minutes {b} {c}": "yaklaşık {a} dakika {b} {c}",
  "about {a}% cheaper": "yaklaşık %{a} daha ucuz",
  "about {a}× its usual": "yaklaşık {a}× her zamanki gibi",

@@ -1193,6 +1193,8 @@
  "about people": "về con người",
  "about the same": "về điều tương tự",
  "about {a} hours of use (due every {b})": "khoảng {a} số giờ sử dụng (do mỗi {b})",
+ "The 3D house can show a figure where your cameras see somebody outside, and marks where they were last seen.": "Ngôi nhà 3D có thể hiển thị hình người tại nơi camera của bạn thấy ai đó ở ngoài trời và đánh dấu nơi họ được thấy lần cuối.",
+ "The layout editor can line up a camera while you stand outside, and handles cameras with two lenses in one picture.": "Trình chỉnh sửa bố cục có thể căn chỉnh camera khi bạn đứng ngoài trời và hỗ trợ camera có hai ống kính trong một hình.",
  "about {a} minutes {b} {c}": "về {a} phút {b} {c}",
  "about {a}% cheaper": "rẻ hơn khoảng {a}",
  "about {a}× its usual": "về {a}× như thường lệ",

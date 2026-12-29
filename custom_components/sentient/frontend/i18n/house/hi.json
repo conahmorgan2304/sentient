@@ -1193,6 +1193,8 @@
  "about people": "लोगों के बारे में",
  "about the same": "उसी के बारे में",
  "about {a} hours of use (due every {b})": "उपयोग के लगभग {a} घंटे (प्रत्येक {b} के कारण)",
+ "The 3D house can show a figure where your cameras see somebody outside, and marks where they were last seen.": "आपके कैमरे बाहर जहाँ किसी को देखते हैं, 3D घर वहाँ एक आकृति दिखा सकता है और निशान लगाता है कि वह आखिरी बार कहाँ दिखा था।",
+ "The layout editor can line up a camera while you stand outside, and handles cameras with two lenses in one picture.": "आपके बाहर खड़े रहने पर लेआउट एडिटर कैमरे को सही बैठा सकता है, और एक ही तस्वीर में दो लेंस वाले कैमरों को भी संभालता है।",
  "about {a} minutes {b} {c}": "{a} मिनट {b} {c} के बारे में",
  "about {a}% cheaper": "लगभग {a}% सस्ता",
  "about {a}× its usual": "{a}× के बारे में यह सामान्य है",

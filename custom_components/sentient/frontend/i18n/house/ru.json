@@ -1193,6 +1193,8 @@
  "about people": "о людях",
  "about the same": "примерно то же самое",
  "about {a} hours of use (due every {b})": "о часах использования {a} (каждый {b})",
+ "The 3D house can show a figure where your cameras see somebody outside, and marks where they were last seen.": "3D-дом может показывать фигуру там, где камеры видят кого-то на улице, и отмечает, где его видели в последний раз.",
+ "The layout editor can line up a camera while you stand outside, and handles cameras with two lenses in one picture.": "Редактор планировки может настроить камеру, пока вы стоите на улице, и поддерживает камеры с двумя объективами в одном кадре.",
  "about {a} minutes {b} {c}": "около {a} минут {b} {c}",
  "about {a}% cheaper": "примерно на {a}% дешевле",
  "about {a}× its usual": "о {a}× как обычно",

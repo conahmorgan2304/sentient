@@ -1193,6 +1193,8 @@
  "about people": "tentang orang",
  "about the same": "hampir sama",
  "about {a} hours of use (due every {b})": "tentang jam penggunaan {a} (jatuh tempo setiap {b})",
+ "The 3D house can show a figure where your cameras see somebody outside, and marks where they were last seen.": "Rumah 3D dapat menampilkan sosok di tempat kamera Anda melihat seseorang di luar, dan menandai tempat orang itu terakhir terlihat.",
+ "The layout editor can line up a camera while you stand outside, and handles cameras with two lenses in one picture.": "Editor tata letak dapat menyelaraskan kamera saat Anda berdiri di luar, dan mendukung kamera dengan dua lensa dalam satu gambar.",
  "about {a} minutes {b} {c}": "sekitar {a} menit {b} {c}",
  "about {a}% cheaper": "tentang {a}% lebih murah",
  "about {a}× its usual": "tentang {a}× seperti biasa",
