@@ -1940,5 +1940,13 @@
  "REVIEW NEXT COMPARISON": "TINJAU PERBANDINGAN BERIKUTNYA",
  "ACCEPT DRAFT": "TERIMA DRAF",
  "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Tinjau satu perbandingan yang sudah ada secara pribadi. Prompt dan kedua jawaban mungkin berisi informasi rumah tangga dan kedaluwarsa setelah satu jam. Tanpa panggilan AI tambahan; tinjauan tidak membuktikan akurasi atau mengaktifkan model.",
- "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "Permintaan AI biasa yang digantikan: {a} hari ini, {b} dalam 7 hari ({c} perkiraan biaya nol); {d} panggilan uji tambahan dalam 7 hari. Tagihan tidak diketahui."
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "Permintaan AI biasa yang digantikan: {a} hari ini, {b} dalam 7 hari ({c} perkiraan biaya nol); {d} panggilan uji tambahan dalam 7 hari. Tagihan tidak diketahui.",
+ "Not verified": "Belum terverifikasi",
+ "Answered about the past without looking": "Menjawab tentang masa lalu tanpa melihat",
+ "Local voice replay": "Uji ulang suara lokal",
+ "Confirmed fault": "Kegagalan terkonfirmasi",
+ "False alarm": "Alarm palsu",
+ "These tests use made-up examples. Household improvements are unverified.": "Pengujian ini memakai contoh rekaan. Perbaikan di rumah belum terverifikasi.",
+ "Announcement room exclusions": "Ruangan yang dikecualikan dari pengumuman",
+ "Show the picture": "Tampilkan gambar"
 }

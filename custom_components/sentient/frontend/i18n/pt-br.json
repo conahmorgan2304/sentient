@@ -1940,5 +1940,13 @@
  "REVIEW NEXT COMPARISON": "REVISAR PRÓXIMA COMPARAÇÃO",
  "ACCEPT DRAFT": "ACEITAR RASCUNHO",
  "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Revise uma comparação existente em privado. O prompt e as duas respostas podem conter informações domésticas e expiram após uma hora. Sem chamadas extras à IA; a revisão não prova a precisão nem ativa o modelo.",
- "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "Solicitações à IA habitual substituídas: {a} hoje, {b} em 7 dias ({c} com custo estimado zero); {d} chamadas de teste adicionais em 7 dias. Faturamento desconhecido."
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "Solicitações à IA habitual substituídas: {a} hoje, {b} em 7 dias ({c} com custo estimado zero); {d} chamadas de teste adicionais em 7 dias. Faturamento desconhecido.",
+ "Not verified": "Não verificado",
+ "Answered about the past without looking": "Respondeu sobre o passado sem olhar",
+ "Local voice replay": "Repetição local de testes de voz",
+ "Confirmed fault": "Falha confirmada",
+ "False alarm": "Alarme falso",
+ "These tests use made-up examples. Household improvements are unverified.": "Estes testes usam exemplos fictícios. As melhorias na casa não foram verificadas.",
+ "Announcement room exclusions": "Cômodos excluídos dos anúncios",
+ "Show the picture": "Mostrar a imagem"
 }

@@ -1940,5 +1940,13 @@
  "REVIEW NEXT COMPARISON": "SPRAWDŹ NASTĘPNE PORÓWNANIE",
  "ACCEPT DRAFT": "ZAAKCEPTUJ SZKIC",
  "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Oceń prywatnie jedno istniejące porównanie. Polecenie oraz obie odpowiedzi mogą zawierać informacje o domu i wygasają po godzinie. Bez dodatkowych wywołań AI; ocena nie dowodzi poprawności ani nie włącza modelu.",
- "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "Zastąpione żądania zwykłego AI: {a} dziś, {b} w 7 dni ({c} z szacowanym zerowym kosztem); {d} dodatkowych wywołań próbnych w 7 dni. Rzeczywiste koszty nieznane."
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "Zastąpione żądania zwykłego AI: {a} dziś, {b} w 7 dni ({c} z szacowanym zerowym kosztem); {d} dodatkowych wywołań próbnych w 7 dni. Rzeczywiste koszty nieznane.",
+ "Not verified": "Niezweryfikowane",
+ "Answered about the past without looking": "Odpowiedział o przeszłości bez sprawdzania",
+ "Local voice replay": "Lokalne powtarzanie testów głosowych",
+ "Confirmed fault": "Potwierdzona usterka",
+ "False alarm": "Fałszywy alarm",
+ "These tests use made-up examples. Household improvements are unverified.": "Testy korzystają z fikcyjnych przykładów. Poprawa w domu nie została zweryfikowana.",
+ "Announcement room exclusions": "Pokoje pomijane przy komunikatach",
+ "Show the picture": "Pokaż zdjęcie"
 }

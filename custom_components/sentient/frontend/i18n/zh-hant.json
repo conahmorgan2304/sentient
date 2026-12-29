@@ -1940,5 +1940,13 @@
  "REVIEW NEXT COMPARISON": "檢查下一個比較",
  "ACCEPT DRAFT": "接受草稿",
  "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "私下檢查一個現有比較。提示與兩份回答可能包含家庭資訊，並在一小時後過期。無需額外呼叫 AI；檢查不能證明準確性或啟用模型。",
- "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "取代常用 AI 請求：今天 {a} 次，7 天 {b} 次（估算零成本 {c} 次）；7 天額外試驗呼叫 {d} 次。實際帳單未知。"
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "取代常用 AI 請求：今天 {a} 次，7 天 {b} 次（估算零成本 {c} 次）；7 天額外試驗呼叫 {d} 次。實際帳單未知。",
+ "Not verified": "未核實",
+ "Answered about the past without looking": "不看就回答過去的事",
+ "Local voice replay": "本機語音回放測試",
+ "Confirmed fault": "已確認故障",
+ "False alarm": "誤報",
+ "These tests use made-up examples. Household improvements are unverified.": "這些測試使用虛構範例。尚未驗證實際家庭中的改善。",
+ "Announcement room exclusions": "廣播略過的房間",
+ "Show the picture": "顯示圖片"
 }

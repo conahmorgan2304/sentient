@@ -1940,5 +1940,13 @@
  "REVIEW NEXT COMPARISON": "مراجعة المقارنة التالية",
  "ACCEPT DRAFT": "قبول المسودة",
  "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "راجع مقارنة موجودة بخصوصية. قد يتضمن الطلب والإجابتان معلومات منزلية، وتنتهي صلاحيتها بعد ساعة. لا استدعاءات إضافية للذكاء الاصطناعي؛ المراجعة لا تثبت الدقة ولا تفعّل النموذج.",
- "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "طلبات الذكاء الاصطناعي المعتاد المستبدلة: {a} اليوم، {b} خلال 7 أيام ({c} بتكلفة تقديرية صفرية)؛ {d} استدعاءات تجريبية إضافية خلال 7 أيام. الفاتورة غير معروفة."
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "طلبات الذكاء الاصطناعي المعتاد المستبدلة: {a} اليوم، {b} خلال 7 أيام ({c} بتكلفة تقديرية صفرية)؛ {d} استدعاءات تجريبية إضافية خلال 7 أيام. الفاتورة غير معروفة.",
+ "Not verified": "لم يُتحقّق منه",
+ "Answered about the past without looking": "أجاب عن الماضي دون النظر",
+ "Local voice replay": "إعادة اختبار الصوت محلياً",
+ "Confirmed fault": "خطأ مؤكد",
+ "False alarm": "إنذار كاذب",
+ "These tests use made-up examples. Household improvements are unverified.": "تستخدم الاختبارات أمثلة مصطنعة. لم تُتحقق تحسينات المنزل.",
+ "Announcement room exclusions": "الغرف المستثناة من الإعلانات",
+ "Show the picture": "إظهار الصورة"
 }

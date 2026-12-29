@@ -1940,5 +1940,13 @@
  "REVIEW NEXT COMPARISON": "ตรวจสอบการเปรียบเทียบถัดไป",
  "ACCEPT DRAFT": "ยอมรับร่าง",
  "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "ตรวจสอบการเปรียบเทียบที่มีอยู่เป็นการส่วนตัว พรอมต์และทั้งสองคำตอบอาจมีข้อมูลในบ้านและหมดอายุหลังหนึ่งชั่วโมง ไม่มีการเรียก AI เพิ่มเติม การตรวจสอบไม่พิสูจน์ความแม่นยำหรือเปิดใช้โมเดล",
- "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "คำขอ AI ปกติที่ถูกแทนที่: วันนี้ {a} ครั้ง, ใน 7 วัน {b} ครั้ง (ประมาณการค่าใช้จ่ายเป็นศูนย์ {c}); การทดลองเพิ่มเติมใน 7 วัน {d} ครั้ง ไม่ทราบค่าใช้จ่ายจริง"
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "คำขอ AI ปกติที่ถูกแทนที่: วันนี้ {a} ครั้ง, ใน 7 วัน {b} ครั้ง (ประมาณการค่าใช้จ่ายเป็นศูนย์ {c}); การทดลองเพิ่มเติมใน 7 วัน {d} ครั้ง ไม่ทราบค่าใช้จ่ายจริง",
+ "Not verified": "ยังไม่ได้ตรวจสอบ",
+ "Answered about the past without looking": "ตอบเรื่องอดีตโดยไม่ดู",
+ "Local voice replay": "ทดสอบเสียงซ้ำในเครื่อง",
+ "Confirmed fault": "ยืนยันข้อผิดพลาดแล้ว",
+ "False alarm": "การเตือนผิด",
+ "These tests use made-up examples. Household improvements are unverified.": "การทดสอบใช้ตัวอย่างสมมติ ยังไม่ได้ยืนยันการปรับปรุงในบ้านจริง",
+ "Announcement room exclusions": "ห้องที่งดประกาศ",
+ "Show the picture": "แสดงภาพ"
 }

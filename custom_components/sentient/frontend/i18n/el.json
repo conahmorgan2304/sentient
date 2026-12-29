@@ -1940,5 +1940,13 @@
  "REVIEW NEXT COMPARISON": "ΕΛΕΓΧΟΣ ΕΠΟΜΕΝΗΣ ΣΥΓΚΡΙΣΗΣ",
  "ACCEPT DRAFT": "ΑΠΟΔΟΧΗ ΠΡΟΣΧΕΔΙΟΥ",
  "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Ελέγξτε ιδιωτικά μια υπάρχουσα σύγκριση. Η προτροπή και οι δύο απαντήσεις μπορεί να περιέχουν στοιχεία του σπιτιού και λήγουν μετά από μία ώρα. Χωρίς επιπλέον κλήσεις AI· ο έλεγχος δεν αποδεικνύει ακρίβεια ούτε ενεργοποιεί το μοντέλο.",
- "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "Αντικαταστάθηκαν αιτήματα της συνήθους AI: {a} σήμερα, {b} σε 7 ημέρες ({c} μηδενικού εκτιμώμενου κόστους)· {d} επιπλέον δοκιμαστικές κλήσεις σε 7 ημέρες. Άγνωστη χρέωση."
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "Αντικαταστάθηκαν αιτήματα της συνήθους AI: {a} σήμερα, {b} σε 7 ημέρες ({c} μηδενικού εκτιμώμενου κόστους)· {d} επιπλέον δοκιμαστικές κλήσεις σε 7 ημέρες. Άγνωστη χρέωση.",
+ "Not verified": "Δεν επαληθεύτηκε",
+ "Answered about the past without looking": "Απάντησε για το παρελθόν χωρίς να κοιτάξει",
+ "Local voice replay": "Τοπική επανάληψη φωνητικών δοκιμών",
+ "Confirmed fault": "Επιβεβαιωμένο σφάλμα",
+ "False alarm": "Ψευδής συναγερμός",
+ "These tests use made-up examples. Household improvements are unverified.": "Οι δοκιμές χρησιμοποιούν υποθετικά παραδείγματα. Δεν έχουν επαληθευτεί βελτιώσεις στο σπίτι.",
+ "Announcement room exclusions": "Δωμάτια που εξαιρούνται από ανακοινώσεις",
+ "Show the picture": "Εμφάνιση της εικόνας"
 }

@@ -1940,5 +1940,13 @@
  "REVIEW NEXT COMPARISON": "REVIZUIEȘTE URMĂTOAREA COMPARAȚIE",
  "ACCEPT DRAFT": "ACCEPTĂ SCHIȚA",
  "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Revizuiți privat o comparație existentă. Cererea și ambele răspunsuri pot conține informații despre locuință și expiră după o oră. Fără apeluri AI suplimentare; revizuirea nu dovedește acuratețea și nu activează modelul.",
- "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "Solicitări către AI obișnuită înlocuite: {a} azi, {b} în 7 zile ({c} cu cost estimat zero); {d} apeluri de probă suplimentare în 7 zile. Facturare necunoscută."
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "Solicitări către AI obișnuită înlocuite: {a} azi, {b} în 7 zile ({c} cu cost estimat zero); {d} apeluri de probă suplimentare în 7 zile. Facturare necunoscută.",
+ "Not verified": "Neverificat",
+ "Answered about the past without looking": "A răspuns despre trecut fără să se uite",
+ "Local voice replay": "Reluarea locală a testelor vocale",
+ "Confirmed fault": "Eroare confirmată",
+ "False alarm": "Alarmă falsă",
+ "These tests use made-up examples. Household improvements are unverified.": "Testele folosesc exemple fictive. Îmbunătățirile din locuință nu sunt verificate.",
+ "Announcement room exclusions": "Camere excluse din anunțuri",
+ "Show the picture": "Arată imaginea"
 }

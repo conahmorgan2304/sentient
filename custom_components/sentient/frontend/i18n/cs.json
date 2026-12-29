@@ -1940,5 +1940,13 @@
  "REVIEW NEXT COMPARISON": "ZKONTROLOVAT DALŠÍ POROVNÁNÍ",
  "ACCEPT DRAFT": "PŘIJMOUT NÁVRH",
  "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Soukromě zkontrolujte jedno existující porovnání. Zadání a obě odpovědi mohou obsahovat údaje domácnosti a po hodině vyprší. Žádná další volání AI; kontrola neprokazuje správnost ani neaktivuje model.",
- "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "Nahrazené požadavky běžné AI: {a} dnes, {b} za 7 dní ({c} s odhadovanou nulovou cenou); {d} dalších zkušebních volání za 7 dní. Skutečná cena neznámá."
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "Nahrazené požadavky běžné AI: {a} dnes, {b} za 7 dní ({c} s odhadovanou nulovou cenou); {d} dalších zkušebních volání za 7 dní. Skutečná cena neznámá.",
+ "Not verified": "Neověřeno",
+ "Answered about the past without looking": "Odpověděl na minulost, aniž by se díval",
+ "Local voice replay": "Místní přehrání hlasových testů",
+ "Confirmed fault": "Potvrzená závada",
+ "False alarm": "Falešný poplach",
+ "These tests use made-up examples. Household improvements are unverified.": "Testy používají vymyšlené příklady. Zlepšení v domácnosti není ověřeno.",
+ "Announcement room exclusions": "Místnosti vynechané z oznámení",
+ "Show the picture": "Zobrazit obrázek"
 }

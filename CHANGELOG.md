@@ -8,6 +8,8 @@
 - **Measured AI routing:** the existing AI meter shows actual primary-provider replacements, extra trial dispatches, fallbacks and fault-draft attempts separately over seven days. Configured zero-price estimates are not proof of actual billing. The alternative text and prepared-speech routes check existing camera health evidence before starting, and keep the usual provider when there is insufficient headroom. No additional AI requests or automatic promotion of learning-only results.
 - **Camera evidence:** bind retained exact results to their registered Frigate source, camera, event and media scope. Keep snapshot analysis separate from clip summaries so an answer about an image cannot silently reuse a different video or another server's result. Ambiguous or mismatched retained evidence is not reused; ordinary safe fallbacks remain.
 
+- **Translations:** diagnostic, replay and evidence interface labels now use the page catalogue independently of optional household-text translation. Existing translations are reused in all languages.
+
 ## 2.16.0
 
 - **Simpler Settings:** related settings are grouped into named, collapsed sections, and options whose controlling feature is off are not shown until relevant. Across seven of the busiest menus, initial visible controls fall from 89–92 to 33 in the regression household. All existing optional settings remain available, existing values are retained, and search can locate dependent controls even behind several disabled parents without enabling them. Existing reliability-only settings that are already always on remain built in.

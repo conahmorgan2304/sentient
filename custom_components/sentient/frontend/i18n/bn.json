@@ -1940,5 +1940,13 @@
  "REVIEW NEXT COMPARISON": "পরবর্তী তুলনা পর্যালোচনা",
  "ACCEPT DRAFT": "খসড়া গ্রহণ",
  "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "গোপনে একটি বিদ্যমান তুলনা পর্যালোচনা করুন। প্রম্পট ও দুই উত্তরে বাড়ির তথ্য থাকতে পারে, এক ঘণ্টা পর মুছে যায়। অতিরিক্ত AI কল নেই; পর্যালোচনা সঠিকতা প্রমাণ করে না বা মডেল চালু করে না।",
- "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "সাধারণ AI অনুরোধ প্রতিস্থাপিত: আজ {a}, ৭ দিনে {b} (শূন্য আনুমানিক খরচ {c}); ৭ দিনে {d} অতিরিক্ত ট্রায়াল কল। প্রকৃত বিল অজানা।"
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "সাধারণ AI অনুরোধ প্রতিস্থাপিত: আজ {a}, ৭ দিনে {b} (শূন্য আনুমানিক খরচ {c}); ৭ দিনে {d} অতিরিক্ত ট্রায়াল কল। প্রকৃত বিল অজানা।",
+ "Not verified": "যাচাই হয়নি",
+ "Answered about the past without looking": "না তাকিয়ে অতীত সম্পর্কে উত্তর",
+ "Local voice replay": "স্থানীয় ভয়েস পুনঃপরীক্ষা",
+ "Confirmed fault": "ত্রুটি নিশ্চিত",
+ "False alarm": "ভুল সতর্কতা",
+ "These tests use made-up examples. Household improvements are unverified.": "পরীক্ষায় কাল্পনিক উদাহরণ ব্যবহৃত হয়। বাড়িতে উন্নতি যাচাই করা হয়নি।",
+ "Announcement room exclusions": "ঘোষণা থেকে বাদ দেওয়া ঘর",
+ "Show the picture": "ছবিটি দেখান"
 }

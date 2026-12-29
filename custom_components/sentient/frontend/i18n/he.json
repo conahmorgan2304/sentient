@@ -1940,5 +1940,13 @@
  "REVIEW NEXT COMPARISON": "סקירת ההשוואה הבאה",
  "ACCEPT DRAFT": "אישור טיוטה",
  "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "סקרו השוואה קיימת אחת בפרטיות. ההנחיה ושתי התשובות עשויות לכלול מידע ביתי ופגות לאחר שעה. אין קריאות AI נוספות; הסקירה אינה מוכיחה דיוק או מפעילה את המודל.",
- "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "בקשות AI רגיל שהוחלפו: {a} היום, {b} ב-7 ימים ({c} בעלות משוערת אפס); {d} קריאות ניסיון נוספות ב-7 ימים. החיוב אינו ידוע."
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "בקשות AI רגיל שהוחלפו: {a} היום, {b} ב-7 ימים ({c} בעלות משוערת אפס); {d} קריאות ניסיון נוספות ב-7 ימים. החיוב אינו ידוע.",
+ "Not verified": "לא אומת",
+ "Answered about the past without looking": "ענה על העבר בלי להסתכל",
+ "Local voice replay": "הרצה חוזרת מקומית של בדיקות קול",
+ "Confirmed fault": "תקלה שאומתה",
+ "False alarm": "התרעת שווא",
+ "These tests use made-up examples. Household improvements are unverified.": "הבדיקות משתמשות בדוגמאות מפוברקות. השיפורים בבית לא אומתו.",
+ "Announcement room exclusions": "חדרים שהוחרגו מהודעות",
+ "Show the picture": "הצגת התמונה"
 }

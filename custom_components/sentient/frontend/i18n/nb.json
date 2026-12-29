@@ -1940,5 +1940,13 @@
  "REVIEW NEXT COMPARISON": "GJENNOMGÅ NESTE SAMMENLIGNING",
  "ACCEPT DRAFT": "GODTA UTKAST",
  "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Gjennomgå én eksisterende sammenligning privat. Prompten og begge svarene kan inneholde informasjon om husstanden og utløper etter en time. Ingen ekstra AI-kall; gjennomgangen beviser ikke nøyaktighet eller aktiverer modellen.",
- "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "Erstattede vanlige AI-forespørsler: {a} i dag, {b} på 7 dager ({c} anslått nullkostnad); {d} ekstra prøvekall på 7 dager. Faktisk kostnad ukjent."
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "Erstattede vanlige AI-forespørsler: {a} i dag, {b} på 7 dager ({c} anslått nullkostnad); {d} ekstra prøvekall på 7 dager. Faktisk kostnad ukjent.",
+ "Not verified": "Ikke verifisert",
+ "Answered about the past without looking": "Svarte om fortiden uten å se",
+ "Local voice replay": "Lokal omprøving av stemmen",
+ "Confirmed fault": "Bekreftet feil",
+ "False alarm": "Falsk alarm",
+ "These tests use made-up examples. Household improvements are unverified.": "Testene bruker oppdiktede eksempler. Forbedringer i hjemmet er ikke verifisert.",
+ "Announcement room exclusions": "Rom utelatt fra kunngjøringer",
+ "Show the picture": "Vis bildet"
 }
