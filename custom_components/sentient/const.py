@@ -218,7 +218,7 @@ CONF_DASHBOARD_HOUSE_SUN = "sentient_dashboard_house_sun"  # sunlight through th
 # the house view's other parts, each with a switch of its own that is on until it is turned off: the page's word for it, and its setting
 HOUSE_PARTS = {part: f"sentient_dashboard_house_{part}" for part in (
     "checks", "troubles", "points", "weather", "seasons", "music", "moods", "closer", "idle", "notes", "safety", "routines", "talk", "guests",
-    "why", "story", "paths", "blinds")}
+    "why", "story", "paths", "blinds", "people")}
 CONF_DASHBOARD_HOUSE = "sentient_dashboard_house"  # the 3D house view, one tap from the dashboard
 CONF_DASHBOARD_HOUSE_PLAN = "sentient_dashboard_house_plan"  # its rooms, walls, doors and where things stand, once edited
 CONF_SIDEBAR = "sidebar_panel"

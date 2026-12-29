@@ -784,7 +784,7 @@ class Heating:
                     self.timeline.add('health', f'Preheat request unconfirmed for {st.name}', 'Check the thermostat. The request has not been retried.')
                 raise  # the caller must report an uncertain request, never a successful "Done"
             if self._boosted.get(entity_id) is boost and self.options is options and not self._stopped and self._stamp() == stamp:
-                self.timeline.add('heating', f'Requested {st.name} at {comfort:g}° for when people are up', f'usually up around {clock(wake)}')
+                self.timeline.add('heating', f'Requested {st.name} at {comfort:g}° for when people are up', f'usually up around {clock(wake)}', feature='heating')
             return True
         try:
             if self.trust is None:

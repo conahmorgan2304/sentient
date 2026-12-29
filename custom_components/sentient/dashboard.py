@@ -153,6 +153,7 @@ _PHOTO = re.compile(r"^[0-9a-f]{32}$")  # a picture kept by Home Assistant's own
 _START = re.compile(r"^(?:switch|fan|light|input_boolean|script|scene|button|input_button)\.[a-z0-9_]+$")
 _HIDE = re.compile(r"^(?:light|switch|fan|cover|lawn_mower|water_heater|camera|sensor|media_player|climate|humidifier|vacuum|input_boolean)\.[a-z0-9_]+$")
 _SIGHT = {"aim": (0, 360), "h": (0, 20), "wide": (10, 360), "far": (0.5, 60)}
+_SECOND = {"aim2": (0, 360), "wide2": (10, 360), "tilt2": (0, 90)}  # the other lens, of a camera that puts two in one picture
 _SENSOR = re.compile(r"^binary_sensor\.[a-z0-9_]+$")
 _COVER = re.compile(r"^cover\.[a-z0-9_]+$")
 _PLAN_LIMITS = {"floors": 4, "rooms": 60, "openings": 120, "stairs": 8, "items": 400}
@@ -347,6 +348,10 @@ def clean_plan(plan: dict[str, Any]) -> dict[str, Any]:
                 places[entity_id][key] = number(place.get(key), low, high)
             if place.get("tilt") is not None:  # how far down it looks; without it, the view works it out from the height
                 places[entity_id]["tilt"] = number(place["tilt"], 0, 90)
+            if place.get("lenses"):  # two lenses in one picture, and which way the second looks: the lower one, or the one on the right
+                places[entity_id]["lenses"] = one_of(place["lenses"], ("above", "beside"))
+                for key, (low, high) in _SECOND.items():
+                    places[entity_id][key] = number(place.get(key), low, high)
     kept = {"floors": floors, "rooms": rooms, "openings": openings, "stairs": stairs, "items": items, "places": places}
     hidden = plan.get("hidden") or []  # lights, devices and cameras left out of the house
     if not isinstance(hidden, list) or len(hidden) > 400 or not all(isinstance(i, str) and _HIDE.match(i) for i in hidden):

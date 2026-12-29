@@ -21,6 +21,7 @@ from homeassistant.util import dt as dt_util
 from .camsecurity import FRIGATE_ZONES
 from .clipwatch import frigate_prefix
 from .faces import frigate_url
+from .live_people import LivePeople
 from .const import CONF_CAMSEC_SENSORS
 from .media import read_media
 from .numeric import finite_float
@@ -92,6 +93,7 @@ class SecurityEvents:
         self._zone_task = None
         self._zone_entry = None
         self._zoned = set()  # cameras Frigate says have zones
+        self.live = LivePeople(options, lambda: bool(getattr(getattr(self.runtime(), "speech", None), "guest_mode", False)))
         self._zoned_seen = set()  # cameras with a retained event that entered a zone (kept as events arrive)
 
     def on(self, key):
@@ -170,6 +172,7 @@ class SecurityEvents:
                     for zone in cam["zones"]:
                         zones.setdefault(zone, set()).add(name)
             self._zoned = zoned
+            self.live.know(cameras)
             if entry is not None:
                 self._zone_entry = entry.entry_id
                 self.hass.data.setdefault(FRIGATE_ZONES, {})[entry.entry_id] = zones
@@ -199,6 +202,7 @@ class SecurityEvents:
 
     def configure(self, options):
         self.options = options
+        self.live.configure(options)
         self.invalidate()
         if self._subscribing is not None:
             self._subscribing.cancel()
@@ -234,6 +238,7 @@ class SecurityEvents:
 
     def async_stop(self):
         self._stopped = True
+        self.live.stop()
         if self._zone_task is not None:
             self._zone_task.cancel()
             self._zone_task = None
@@ -292,13 +297,26 @@ class SecurityEvents:
     @callback
     def _message(self, message):
         if not self.tracking:
-            return
+            return self.live.clear()
         try:
             payload = json.loads(message.payload)
         except (TypeError, ValueError):
             return
         if isinstance(payload, dict) and payload.get("type") in ("new", "update", "end"):
-            self.ingest(payload.get("after"))
+            after = payload.get("after")
+            self.ingest(after)
+            self._place(after, payload["type"] == "end")
+
+    def _place(self, data, over):
+        """Pass on where somebody is, unless they are only where the household chose not to hear about people."""
+        if not isinstance(data, dict) or data.get("label") != "person" or not safe_id(data.get("id")) or not safe_id(data.get("camera")):
+            return
+        camera = self._event_camera(data["camera"])
+        zones, now = ([z for z in data.get(key) or [] if isinstance(z, str)] if isinstance(data.get(key), list) else []
+                      for key in ("entered_zones", "current_zones"))
+        hidden = self.hidden_zones(camera)
+        shown = self.in_scope({"camera": camera, "zones": zones}) and not (now and hidden.issuperset(now))
+        self.live.take(data, camera, shown=shown, over=over)
 
     def ingest(self, data, config_entry=None):
         event = normal_event(data)

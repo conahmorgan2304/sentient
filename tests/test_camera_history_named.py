@@ -5,11 +5,13 @@ from unittest.mock import patch
 
 from homeassistant.core import Context
 from homeassistant.helpers import entity_registry as er, llm
+import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.sentient.security_events import SecurityEvents
 from custom_components.sentient.security_voice import (
     HISTORY_UNVERIFIED, CameraActivityTool, checked_history_reply, named_history_cameras,
+    named_history_hours, stated_history_hours,
 )
 
 QUESTION = "Has anyone been seen on the front door camera in the last two hours?"
@@ -218,4 +220,36 @@ async def test_only_a_camera_the_persons_words_also_fit_is_swapped(hass, aioclie
     # and a lookup the person's words do settle names nothing it wasn't asked
     assert "not the" not in (await asked(QUESTION, "front door camera"))["note"]
     assert overview in named_history_cameras(hass, QUESTION)
+    rt.security_events.async_stop()
+
+
+@pytest.mark.parametrize(("text", "hours"), [
+    ("Has anyone been seen on the doorbell camera in the last two hours?", 2),
+    ("Has anyone been seen on the doorbell camera in the past 24 hours?", 24),
+    ("Who was on the gate camera in the last hour?", 1), ("Anyone at the gate in the last few hours?", None),
+    ("Anyone on the gate camera in the last hours?", None), ("Has anyone been seen on the gate camera today?", None),
+])
+def test_the_period_somebody_states_in_words_is_understood(text, hours):
+    assert stated_history_hours(text) == hours
+
+
+async def test_the_period_the_person_stated_is_the_one_looked_up(hass, aioclient_mock):
+    """27 Dec self-test: "in the last two hours" ended in "I couldn't verify". Looked up over two different periods, two
+    right answers don't agree on the question, so neither was used."""
+    from custom_components.sentient.focus import current_request, turn_flags
+
+    rt, overview, _ = _house(hass)
+    aioclient_mock.get("http://frigate:5000/api/events", json=[])
+    scope = {"expected_cameras": named_history_cameras(hass, QUESTION), "expected_hours": named_history_hours(QUESTION),
+             "requires_calendar_window": False}
+    request, flagged = current_request.set(QUESTION), turn_flags.set({"camera_history_scope": scope})
+    try:
+        results = [{"tool_name": "sentient_camera_activity", "tool_result": await _ask(hass, rt, "front door camera", hours=hours)}
+                   for hours in (12, 2)]
+    finally:
+        turn_flags.reset(flagged)
+        current_request.reset(request)
+    assert [r["tool_result"]["hours"] for r in results] == [2, 2]
+    assert checked_history_reply("Nobody.", results, required=True, asked=QUESTION, **scope) == (
+        "The Front door camera saw no people in the last 2 hours.")
     rt.security_events.async_stop()

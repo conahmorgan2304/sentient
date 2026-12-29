@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import base64
 import hashlib
 import importlib
 import ipaddress
@@ -30,6 +31,10 @@ CHILD_REASONS = {UNSUPPORTED_CLIP: "The recording's format or timing isn't suppo
 
 SIGHTINGS = 60
 NEAR_SECONDS = 2
+
+
+class Busy(ValueError):
+    """Nothing is wrong with the recording. The same check can work in a moment."""
 
 
 class EngineError(Exception):
@@ -73,7 +78,31 @@ def near(track, at):
     return box if box[2] > box[0] and box[3] > box[1] else None
 
 
-def decode(clip, job, make_engine, track=None):
+def picture(rgb, poses, pts):
+    """One checked frame as a small JPEG, cropped around the people found in it."""
+    from PIL import Image
+
+    height, width = rgb.shape[:2]
+    points = [p for pose in poses for p in pose["points"] if p]
+    xs, ys = [p[0] * width for p in points], [p[1] * height for p in points]
+    margin = 0.25 * max(max(xs) - min(xs), max(ys) - min(ys))
+    wide, tall = protocol.PICTURE_SIZE
+    w = min(max(max(xs) - min(xs) + 2 * margin, (max(ys) - min(ys) + 2 * margin) * wide / tall, wide / 2), width)
+    h = min(max(w * tall / wide, max(ys) - min(ys) + 2 * margin), height)
+    left = round(min(max((min(xs) + max(xs) - w) / 2, 0), width - w))
+    top = round(min(max((min(ys) + max(ys) - h) / 2, 0), height - h))
+    right, bottom = min(left + round(w), width), min(top + round(h), height)
+    image = Image.fromarray(rgb[top:bottom, left:right])
+    image.thumbnail(protocol.PICTURE_SIZE)
+    buffer = io.BytesIO()
+    image.save(buffer, "JPEG", quality=72)
+    if buffer.tell() > protocol.MAX_PICTURE_BYTES:
+        return None
+    return {"pts_us": pts, "box": [left / width, top / height, right / width, bottom / height],
+            "jpeg": base64.b64encode(buffer.getvalue()).decode()}
+
+
+def decode(clip, job, make_engine, track=None, wants_picture=False):
     import av
 
     with av.open(io.BytesIO(clip), format="mp4", options={"protocol_whitelist": "file,pipe"}) as media:
@@ -96,6 +125,7 @@ def decode(clip, job, make_engine, track=None):
         step, first, _total = protocol.sample_slots(duration, job["fps"])
         previous, slot_done = -1, first - 1
         frames = []
+        best, shown = (0, 0), None
         try:
             engine = make_engine()  # Only constructed for an admitted, decodable replay.
         except Exception as err:
@@ -129,13 +159,20 @@ def decode(clip, job, make_engine, track=None):
             except Exception as err:
                 raise EngineError from err
             # Check the adapter output before retaining it in the working process.
-            protocol.match_frame(detections, candidates)
+            poses, _boxes = protocol.match_frame(detections, candidates)
+            if wants_picture and (rank := protocol.clearest(poses)) > best:
+                best, shown = rank, (rgb, poses, pts)
             frames.append({"pts_us": pts, "detections": detections, "candidates": candidates})
             slot_done = slot
         if previous < 0:
             raise ValueError("No decoded video frames")
-        return {"job": job, "sha256": hashlib.sha256(clip).hexdigest(),
-                "width": width, "height": height, "duration_us": duration, "frames": frames}
+        result = {"job": job, "sha256": hashlib.sha256(clip).hexdigest(),
+                  "width": width, "height": height, "duration_us": duration, "frames": frames}
+        try:
+            still = picture(*shown) if shown else None
+        except (ImportError, ValueError, OSError):
+            still = None  # the check itself is what matters
+        return {**result, "picture": still} if still else result
 
 
 def child(engine_spec):
@@ -149,13 +186,14 @@ def child(engine_spec):
     module, factory = engine_spec.split(":", 1)
     job = json.loads(sys.stdin.buffer.readline(2048))
     track = json.loads(sys.stdin.buffer.readline(16384))
+    wants_picture = json.loads(sys.stdin.buffer.readline(16)) is True
     cpu = 2 * protocol.deadline(job["fps"])  # processor time on both cores
     resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu))
     clip = sys.stdin.buffer.read(protocol.MAX_CLIP_BYTES + 1)
     if not 0 < len(clip) <= protocol.MAX_CLIP_BYTES:
         raise ValueError("Invalid source size")
     try:
-        output = decode(clip, job, lambda: getattr(importlib.import_module(module), factory)(), track)
+        output = decode(clip, job, lambda: getattr(importlib.import_module(module), factory)(), track, wants_picture)
         protocol.checked_result(output, job)
     except EngineError:
         sys.exit(ENGINE_FAILED)
@@ -195,7 +233,7 @@ def app(frigate, token, engine, *, client=None, cameras=None, models_ready=None)
         if (client is not None and request.remote != client) or not compare_digest(auth.encode(), ("Bearer " + token).encode()):
             raise web.HTTPUnauthorized()
         if working:
-            raise web.HTTPServiceUnavailable()
+            raise web.HTTPServiceUnavailable(headers={protocol.WAIT_HEADER: "1"})
         working = True
         try:
             async with asyncio.timeout(3):
@@ -210,15 +248,15 @@ def app(frigate, token, engine, *, client=None, cameras=None, models_ready=None)
                 origin = (await protocol.resolve_supervisor_app(frigate, "frigate")
                           if protocol.supervisor_origin(frigate, "frigate") else frigate)
                 async with ClientSession(timeout=ClientTimeout(total=5), trust_env=False, auto_decompress=False) as session:
-                    return await run_job(session, origin, job)
+                    return await run_job(session, origin, job, request.headers.get(protocol.PICTURE_HEADER) == "1")
         except (TimeoutError, ValueError, OSError, ClientError) as err:
             # Our own fixed wording, or only the type: other messages can quote an address or an event.
-            print(f"Pose check stopped: {err if type(err) is ValueError else type(err).__name__}", flush=True)
-            raise web.HTTPServiceUnavailable() from None
+            print(f"Pose check stopped: {err if type(err) in (ValueError, Busy) else type(err).__name__}", flush=True)
+            raise web.HTTPServiceUnavailable(headers={protocol.WAIT_HEADER: "1"} if type(err) is Busy else None) from None
         finally:
             working = False
 
-    async def run_job(session, origin, job):
+    async def run_job(session, origin, job, wants_picture):
         async def get(path, limit):
             async with session.get(origin + path, allow_redirects=False) as response:
                 return await bounded(response, limit)
@@ -228,7 +266,7 @@ def app(frigate, token, engine, *, client=None, cameras=None, models_ready=None)
             return protocol.healthy(stats, time.time(), job["guard"], job["camera"], max_age=35)
 
         if not await headroom():
-            raise ValueError("Frigate is busy or its stats are out of date")
+            raise Busy("Frigate is busy or its stats are out of date")
         resource_path = "/api/events/" + job["event"]
         event = json.loads(await get(resource_path, 262144))
         if not _event_matches(event, job):
@@ -238,9 +276,9 @@ def app(frigate, token, engine, *, client=None, cameras=None, models_ready=None)
             clip_path = f"/api/{job['camera']}/start/{window[0]}/end/{window[1]}/clip.mp4"
         clip = await get(clip_path, protocol.MAX_CLIP_BYTES)
         if not await headroom():
-            raise ValueError("Frigate is busy or its stats are out of date")
+            raise Busy("Frigate is busy or its stats are out of date")
         begun = time.monotonic()
-        result = await infer(clip, job, engine, headroom, tracked(event))
+        result = await infer(clip, job, engine, headroom, tracked(event), wants_picture)
         frames = len(json.loads(result).get("frames", ()))
         print(f"Checked {frames} frames at {job['fps']} a second in {time.monotonic() - begun:.1f} s", flush=True)
         if not _event_matches(json.loads(await get(resource_path, 262144)), job):
@@ -252,7 +290,7 @@ def app(frigate, token, engine, *, client=None, cameras=None, models_ready=None)
     return app
 
 
-async def infer(clip, job, engine, headroom, track=None):
+async def infer(clip, job, engine, headroom, track=None, wants_picture=False):
     variables = {**os.environ, "OMP_NUM_THREADS": "2", "OPENBLAS_NUM_THREADS": "2", "MKL_NUM_THREADS": "2",
                  "CUDA_VISIBLE_DEVICES": "", "HIP_VISIBLE_DEVICES": ""}
     # The engine never inherits the HTTP authorisation secret.
@@ -263,7 +301,8 @@ async def infer(clip, job, engine, headroom, track=None):
     )
 
     async def exchange():
-        process.stdin.write(json.dumps(job).encode() + b"\n" + json.dumps(track).encode() + b"\n")
+        process.stdin.write(json.dumps(job).encode() + b"\n" + json.dumps(track).encode() + b"\n"
+                            + json.dumps(wants_picture).encode() + b"\n")
         process.stdin.write(clip)
         await process.stdin.drain()
         process.stdin.close()
@@ -281,7 +320,7 @@ async def infer(clip, job, engine, headroom, track=None):
         while not task.done():
             await asyncio.wait({task}, timeout=1)
             if not await headroom():
-                raise ValueError("Frigate became busy, or its stats went out of date")
+                raise Busy("Frigate became busy, or its stats went out of date")
         return task.result()
     finally:
         if process.returncode is None:

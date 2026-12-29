@@ -201,7 +201,7 @@ class AutoOff:
         if rt is None:
             return accepted
         names = [st.name for eid in accepted if (st := self.hass.states.get(eid))]
-        rt.timeline.add('light', f"Switch-off requested: {', '.join(names)}", f"auto-off ({item['name']}); service accepted, physical result unverified", evidence='attempted')
+        rt.timeline.add('light', f"Switch-off requested: {', '.join(names)}", f"auto-off ({item['name']}); service accepted, physical result unverified", evidence='attempted', feature='autooff')
         if (say := (item.get('say') or '').strip()):
             # A configured 'off' sentence is appropriate only after every target reports off.
             if len(accepted) == len(set(entities)) and all((st := self.hass.states.get(eid)) is not None and st.state in ('off', 'idle', 'standby', 'paused') for eid in accepted):

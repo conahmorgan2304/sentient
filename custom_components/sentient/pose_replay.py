@@ -15,13 +15,19 @@ from homeassistant.util import dt as dt_util
 from . import pose_protocol as protocol, visual_search
 from .cameras import is_duplicate_view
 from .camsecurity import FRIGATE_ZONES
-from .const import CONF_BODY_CAMERAS, CONF_HIDE_SUBSTREAMS, CONF_POSE_HIDDEN_ZONES
+from .const import CONF_BODY_CAMERAS, CONF_BODY_CHECKS, CONF_HIDE_SUBSTREAMS, CONF_POSE_HIDDEN_ZONES
 from .frigate_health import CONF_FRIGATE_HEALTH
 from .incidents import configured_cameras
 from .security_events import normal_event, safe_id
 
 DISPLAY_SECONDS = 120
 MAX_VIEWERS = 4
+WAIT_SECONDS = 150  # Frigate reports to Home Assistant once a minute, so one dropped frame can count for that long
+WAIT_STEP = 5
+
+
+class ProviderBusy(Exception):
+    """The provider asked for the job to be sent again later."""
 
 
 def enabled(rt):
@@ -31,7 +37,7 @@ def enabled(rt):
 def binding(hass, rt, user, entity):
     """A full frame can include a hidden zone even when the event never entered it. No user means Sentient's own check."""
     accepted = rt.options.get(CONF_POSE_HIDDEN_ZONES) or ()
-    checked = (rt.options.get(CONF_BODY_CAMERAS) or ()) if user is None else ()
+    checked = (rt.options.get(CONF_BODY_CAMERAS) or ()) if user is None or rt.options.get(CONF_BODY_CHECKS) else ()
     # a camera named for the overlay or the checks needn't be a security camera too
     if (not enabled(rt) or rt.speech.guest_mode or (user is not None and not (user.is_admin and user.is_active))
             or len(hass.config_entries.async_entries("frigate")) != 1
@@ -86,14 +92,16 @@ def _settings(options, *, supervised=False):
     return (origin, token, int(fps), guard) if fps == int(fps) else None
 
 
-async def _request(hass, origin, token, job):
+async def _request(hass, origin, token, job, picture=False):
     # Resolve Supervisor aliases to one allowed IP before sending the token.
     if protocol.supervisor_origin(origin, "pose"):
         origin = await protocol.resolve_supervisor_app(origin, "pose")
     async with async_get_clientsession(hass).post(
-        origin + "/v1/pose", json=job, headers={"Authorization": f"Bearer {token}"},
+        origin + "/v1/pose", json=job, headers={"Authorization": f"Bearer {token}", **({protocol.PICTURE_HEADER: "1"} if picture else {})},
         allow_redirects=False, auto_decompress=False,
     ) as response:
+        if response.status == 503 and response.headers.get(protocol.WAIT_HEADER) == "1":
+            raise ProviderBusy
         if response.status != 200 or (response.content_length or 0) > protocol.MAX_RESULT_BYTES:
             return None
         body = bytearray()
@@ -142,15 +150,9 @@ class PoseReplay:
         if not source or not safe_id(event) or expected is None or expected.tzinfo is None or not await allowed():
             send({"status": "unavailable", "revoked": True})
             return
-        if self._working:
-            send({"status": "unavailable"})
-            return
-        self._working = True
-        try:
-            async with self._worker:  # an automatic check in progress finishes its part first
-                result = await self._analyse(rt, entity, event, expected, source, allowed, send)
-        finally:
-            self._working = False
+        result = None if msg.get("fresh") else rt.body_checks.track(event, msg.get("part"), msg["observed_at"])
+        if not result:
+            result = await self._ask(rt, entity, event, expected, source, allowed, send, msg.get("part"))
         if not await allowed():
             send({"status": "unavailable", "revoked": True})
             return
@@ -169,8 +171,27 @@ class PoseReplay:
             await asyncio.sleep(1)
         send({"status": "unavailable", "revoked": True})
 
+    async def _ask(self, rt, entity, event, expected, source, allowed, send, part):
+        """Ask the provider, waiting while Frigate catches up: one camera dropping a frame is over in a moment."""
+        until = time.monotonic() + WAIT_SECONDS
+        while True:
+            if self._working:
+                result = {"status": "busy"}  # another viewer's recording
+            else:
+                self._working = True
+                try:
+                    async with self._worker:  # an automatic check in progress finishes its part first
+                        result = await self._analyse(rt, entity, event, expected, source, allowed, send, part)
+                finally:
+                    self._working = False
+            if result["status"] != "busy" or not rt.options.get(CONF_FRIGATE_HEALTH) or time.monotonic() >= until or not await allowed():
+                return result
+            send({"status": "waiting"})
+            await asyncio.sleep(WAIT_STEP)
+
     async def async_check(self, rt, entity, event, start, part, *, fps=None, watch=None):
-        """One part of an event for the automatic body check. The landmarks go back to the caller, and nowhere else.
+        """One part of an event for the automatic body check, with a small picture of its clearest frame if the app can.
+        The landmarks go back to the caller, and nowhere else.
 
         The speed test names its own rate, waits its turn, and is told each time the check looks at Frigate's figures."""
         source, stamp = binding(self.hass, rt, None, entity), rt.security_events.stamp()
@@ -186,10 +207,10 @@ class PoseReplay:
             return {"status": "busy"}
         async with self._worker:
             result = await self._analyse(rt, entity, event, dt_util.utc_from_timestamp(start), source, allowed,
-                                         lambda _progress: None, part, fps)
+                                         lambda _progress: None, part, fps, picture=not watch)
         return result if await allowed() else {"status": "unavailable", "revoked": True}
 
-    async def _analyse(self, rt, entity, event, expected, source, allowed, send, part=None, fps=None):
+    async def _analyse(self, rt, entity, event, expected, source, allowed, send, part=None, fps=None, picture=False):
         settings = _settings({**rt.options, **({protocol.FPS: fps} if fps else {})}, supervised="hassio" in self.hass.config.components)
         if not settings:
             return {"status": "missing"}
@@ -219,6 +240,11 @@ class PoseReplay:
         if not rt.security_events.in_scope(row):
             return {"status": "unavailable"}
         length = row["end"] - row["start"]
+        if isinstance(part, int):  # somebody watching one part of a longer visit
+            parts = protocol.visit_parts(row["start"], row["end"])
+            if part >= len(parts):
+                return {"status": "unavailable"}
+            part = parts[part]
         if length > (protocol.MAX_VISIT if part else protocol.MAX_SECONDS):
             return {"status": "too_long"}
         now = time.time()
@@ -232,9 +258,11 @@ class PoseReplay:
         except ValueError:
             return {"status": "unavailable"}
         send({"status": "working"})
-        result = await self._work(origin, token, job, allowed, headroom)
+        result = await self._work(origin, token, job, allowed, headroom, picture)
         if result is None:
             return {"status": "unavailable"}
+        if "sha256" not in result:
+            return result
         latest = await visual_search._get(self.hass, url, f"/api/events/{event}")
         confirmed = normal_event(latest)
         if confirmed and latest.get("false_positive") is not True:
@@ -243,15 +271,19 @@ class PoseReplay:
                 return result
         return {"status": "unavailable"}
 
-    async def _work(self, origin, token, job, allowed, headroom):
-        task = asyncio.create_task(_request(self.hass, origin, token, job))
+    async def _work(self, origin, token, job, allowed, headroom, picture=False):
+        task = asyncio.create_task(_request(self.hass, origin, token, job, picture))
         try:
             async with asyncio.timeout(protocol.deadline(job["fps"])):
                 while not task.done():
                     await asyncio.wait({task}, timeout=0.5)
-                    if not await allowed() or not headroom():
+                    if not await allowed():
                         return None
+                    if not headroom():
+                        return {"status": "busy"}
                 return protocol.checked_result(task.result(), job)
+        except ProviderBusy:
+            return {"status": "busy"}
         except (TimeoutError, ValueError, OSError, ClientError):
             return None
         finally:

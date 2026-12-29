@@ -146,3 +146,24 @@ async def test_mind_details_and_sensor_carry_feature_health(hass: HomeAssistant,
     # only the totals the dashboard ring needs; each feature's row stays on the Mind page
     assert set(attrs) == {"on", "working", "quiet", "new", "problem"}
     assert all(isinstance(v, int) for v in attrs.values()) and attrs["on"] >= 3
+
+
+async def test_a_feature_that_works_without_a_word_is_not_called_unused(hass: HomeAssistant) -> None:
+    """29 Dec, on the house: heating was "quiet, nothing has used it for 7 days" an hour after it warmed the house."""
+    from custom_components.sentient.timeline import Timeline
+
+    timeline, usage = Timeline(hass, "fh"), _usage(hass, {"preheat": True, "window_heating": True})
+    await usage.async_start()
+    usage.days = {_day(20): {"curiosity": 1}}
+    assert _row(usage.health(_gate(hass)), "heating")["status"] == "quiet"
+    timeline.add("heating", "Requested Heating at 18° for when people are up", "usually up around 07:02", feature="heating")
+    timeline.add("heating", "Heating schedule waited: Heating", "a window is open")  # it did nothing: not counted
+    timeline.add("light", "Bathroom fan off", feature="not a feature")
+    await hass.async_block_till_done()
+    out = usage.health(_gate(hass))
+    assert _row(out, "heating")["status"] == "working" and _row(out, "heating")["used_week"] == 1
+    assert _row(out, "window_heating")["status"] == "quiet"
+    usage.async_stop()
+    timeline.add("heating", "Requested Heating at 18°", feature="heating")
+    await hass.async_block_till_done()
+    assert usage.days[_day(0)]["heating"] == 1

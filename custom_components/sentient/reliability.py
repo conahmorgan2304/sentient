@@ -143,6 +143,11 @@ UNANSWERED = re.compile(
     r"\bi (?:couldn't|could not|can't|cannot|wasn't able to|was unable to|am unable to|'m unable to|’m unable to) "
     r"(?:find|see|tell|check|access|look|say|confirm|verify|get)\b|\bno (?:record|records|information|data) (?:of|about|for)\b|"
     r"\bi'?m not (?:sure|able)\b", re.I)
+# Words it couldn't make out, and it said so and asked for them again. That isn't a question it has no answer to, so
+# there's nothing in them to ask again or learn from overnight (29 Dec: both were tried on a half-heard sentence).
+_ASKED_TO_REPEAT = re.compile(
+    r"\bi (?:didn['’]t|did not|couldn['’]t|could not) (?:quite |really )?(?:catch|hear|make out)\b.*"
+    r"\b(?:say (?:that|it) again|repeat (?:that|it)|try (?:that )?again|what was that)\b", re.I | re.S)
 # A camera can report seeing nobody. An unavailable frame or an unsuccessful history
 # search still counts as uncertainty, including when it asks what to check next.
 _CAMERA_NEGATIVE = re.compile(
@@ -338,7 +343,7 @@ def action_succeeded(content: dict[str, Any], *, acting: bool = False) -> bool:
 
 def _unanswered(asked: str, said: str, tools: list[dict[str, Any]],
                 outcomes: list[tuple[str, str | None, bool]]) -> bool:
-    if not UNANSWERED.search(said):
+    if not UNANSWERED.search(said) or (not tools and _ASKED_TO_REPEAT.search(said)):
         return False
     current = not needs_evidence(asked) and re.search(
         r"\b(?:camera|see|look|visible)\b", asked, re.I,
@@ -354,6 +359,13 @@ def _unanswered(asked: str, said: str, tools: list[dict[str, Any]],
 # Tools whose result lists what they really did in "done". 21 Dec: ticking "descale kettle" off the to-do list worked,
 # but the turn was logged as "Said it was done, but nothing was done" because the lists tool wasn't counted at all.
 DONE_RECEIPTS = frozenset({"sentient_lists", "sentient_maintenance"})
+# Tools that also list or read back first: what each gives only once it has really changed something. 27 Dec: "Done, I've
+# removed that automation" was logged as a false claim though sentient_ideas had put it back.
+CHANGED_RECEIPTS = {
+    "sentient_ideas": ("changed",), "sentient_create_automation": ("saved",), "sentient_edit_automation": ("saved",),
+    "sentient_make_rule": ("made", "removed"), "sentient_settings": ("done",), "sentient_plan": ("done",),
+    "sentient_house_goal": ("goal", "stopped"),
+}
 
 
 _STATUS_ONLY = re.compile(r"^(?:is|are) (?:the )?[\w '-]+ (?:on|off|open|closed|locked|unlocked)[?.!]*$", re.I)
@@ -364,9 +376,10 @@ _ALREADY_DONE = re.compile(
 
 
 def classify(asked: str, said: str, tools: list[dict[str, Any]], actions: frozenset[str] = frozenset(),
-             *, reviewed_checks: bool = False) -> list[dict[str, str]]:
+             *, reviewed_checks: bool = False, from_records: bool = False) -> list[dict[str, str]]:
     """The reliability problems in one turn, by plain rules. ``tools`` is each tool result as the chat log has it;
-    ``actions`` are tool names that change something (a successful one counts as having done something)."""
+    ``actions`` are tool names that change something (a successful one counts as having done something).
+    ``from_records`` is an answer Sentient worked out itself, with no AI and so no tool to show for it."""
     out: list[dict[str, str]] = []
     outcomes = [_tool_outcome(t) for t in tools]
     # Sentient's own action tools (``actions``) report a failure as an error, so one that comes back without an
@@ -376,6 +389,8 @@ def classify(asked: str, said: str, tools: list[dict[str, Any]], actions: frozen
     def sentient_done(index: int, name: str, err: str | None) -> bool:
         if name in DONE_RECEIPTS:
             return not err and bool(tool_payload(tools[index]).get("done"))
+        if (receipt := CHANGED_RECEIPTS.get(name)) is not None:
+            return not err and any(tool_payload(tools[index]).get(key) for key in receipt)
         if name not in actions or err:
             return False
         result = tool_payload(tools[index])
@@ -412,7 +427,7 @@ def classify(asked: str, said: str, tools: list[dict[str, Any]], actions: frozen
         out.append({"kind": "offered_impossible", "detail": f"\"{_short(m.group(0), 80)}\""})
     if said_clean and _unanswered(asked, said_clean, tools, outcomes):
         out.append({"kind": "unanswered", "detail": "used " + (", ".join(dict.fromkeys(n for n, _e, _c in outcomes)) or "no tools")})
-    elif needs_evidence(asked):
+    elif not from_records and needs_evidence(asked):
         # A generic device command is not evidence about prior events. This
         # deliberately checks tool relevance, not just whether any tool ran.
         def relevant_evidence(index: int, name: str, error: str | None) -> bool:
@@ -563,6 +578,12 @@ class Reliability:
             turn["tools"].append(content)
 
     @callback
+    def from_records(self, conversation_id: str) -> None:
+        """This turn's answer comes from Sentient's own look at the house's records, not from an AI."""
+        if self.enabled and (turn := self._turn.get(conversation_id)) is not None:
+            turn["from_records"] = True
+
+    @callback
     def relay(self, inner: str, outer: str, content: dict[str, Any]) -> None:
         """Count a tool towards the conversation its reply is recorded in, and that turn once."""
         if self.enabled and (turn := self._turn.get(outer)) is not None:
@@ -579,9 +600,10 @@ class Reliability:
         now = now_dt.isoformat()
         key = (" ".join(str(turn["asked"]).split()).casefold(), " ".join(str(text or "").split()).casefold())
         last = getattr(self, "_last", None)
-        # Only collapse a likely relay: one record carries actual tool results,
-        # the other carries none. Two complete requests are separate turns.
-        relay_pair = last is not None and bool(turn["tools"]) != bool(last["tools"])
+        # Only collapse a likely relay: one record shows where the answer came from (tool results, or Sentient's own
+        # look at the records), the other doesn't. Two complete requests are separate turns.
+        shown = bool(turn["tools"]) or bool(turn.get("from_records"))
+        relay_pair = last is not None and shown != last["shown"]
         same_room = last is not None and last.get("room") == room
         compatible_device = last is not None and (not device_id or not last.get("device_id")
                                                    or device_id == last["device_id"])
@@ -589,19 +611,19 @@ class Reliability:
             # the same question and answer again within seconds: one request seen twice — a voice add-on (voice
             # recognition) passes it to this agent and then relays the answer in its own conversation. Count it
             # once, keeping whichever copy shows the tools that were used.
-            if turn["tools"] and not last["tools"]:
+            if shown and not last["shown"]:
                 if last["record"] is not None and last["record"] in self.records:
                     self.records.remove(last["record"])
                 first = last["at"].isoformat()
                 if last["record"] is not None and first in self.flagged_turns:
                     self.flagged_turns.remove(first)
                 last["record"] = self._record(first, room, turn, text)
-                last["tools"] = True
+                last["shown"] = True
                 self._trim()
                 self._save()
             return
         self.turns.append(now)
-        self._last = {"key": key, "at": now_dt, "tools": bool(turn["tools"]), "turn": turn, "conversation": conversation_id,
+        self._last = {"key": key, "at": now_dt, "shown": shown, "turn": turn, "conversation": conversation_id,
                       "record": self._record(now, room, turn, text), "room": room, "device_id": device_id}
         self._trim()
         self._save()
@@ -631,10 +653,12 @@ class Reliability:
             self.answered(conversation_id, unsaid, room, device_id, when=when)
 
     def _record(self, now: str, room: str | None, turn: dict[str, Any], text: str) -> dict[str, Any] | None:
-        found = classify(turn["asked"], text, turn["tools"], self.actions)
+        looked = bool(turn.get("from_records"))
+        found = classify(turn["asked"], text, turn["tools"], self.actions, from_records=looked)
         self.notice_cases(problem["kind"] for problem in found)
         if self.replay_enabled:
-            found = classify(turn["asked"], text, turn["tools"], self.actions, reviewed_checks=True)
+            found = classify(turn["asked"], text, turn["tools"], self.actions, reviewed_checks=True,
+                             from_records=looked)
             self.notice_cases(problem["kind"] for problem in found)
         if not found:
             return None

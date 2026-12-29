@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.12.0
+
+Update the Pose Worker app to 0.4.1 with this one. With an older app the checks still work, but without the new pictures, and a refusal by the app isn't waited out.
+
+- **Skeletons on the body check trial.** The latest checks show the body drawn on the clearest frame of the clip. Tap a picture to play the clip with the skeleton, and mark the check right or wrong beside it. A long visit plays in the parts that were checked.
+- Clips and pictures on the Sentient page open in a player with a **Close** button. The phone's Back button and Escape close it too, and full screen keeps the skeleton.
+- A clip the trial has already checked reuses that check's skeleton, so it shows at once. For the latest 30 checks Sentient now keeps one small picture and the landmarks. Only administrators can see them, and they go with **Forget recent**, a new trial, or switching body checks off.
+- Between samples close together the skeleton moves with the body. It used to flash for a single frame.
+- **3D house: live figures outside.** A figure stands where a Frigate camera sees somebody's feet, and never goes past the last real position. Feet out of the picture light the camera's area instead, and "Last seen here" stays for a minute. No names, nothing stored, hidden in Guest mode and hidden zones. It has its own switch in Settings, on when the House view is.
+- **Edit house layout** handles cameras with two lenses in one picture, and **Line it up by standing outside** suggests a better angle from spots you mark.
+
+Fixed:
+
+- The pose overlay said Frigate was busy whenever any camera dropped a frame. It now waits and carries on by itself, and a camera that keeps losing its connection no longer holds up checks on the others.
+- Body checks called somebody upright "crouching or sitting" when their legs ran off the bottom of the picture. That is now unclear.
+- **3D house:** In the story of your day and "Why?", the path of somebody coming in stopped in the garden if the door they used was already open, because only a door that opened after the last camera saw them counted. A door already standing open now counts when two or more cameras show which way they went and they didn't turn back. It works the same for somebody going out. The path also goes up the middle of straight steps instead of along their edge.
+- Reliability no longer counts answers from Sentient's own records as given without looking. Old entries clear within 7 days.
+- Camera history looks up the period you say, and a look-up that doesn't fit the question uses the ordinary one instead of failing.
+- The features list counts heating, auto-off and open-window heating when they do their job, not only when somebody speaks to them, so they no longer show as quiet while they're working.
+- Reliability no longer logs "said it was done, but nothing was done" when an automation, rule, setting, plan or house goal really was changed. A read-back or a refusal still counts as nothing done.
+- When Sentient asks to hear a half-heard sentence again, that isn't logged as a question it couldn't answer, so it isn't asked again or tried as a new skill overnight.
+
 ## 2.11.4
 
 - **Learn-only background AI trial** is an opt-in comparison of completed structured text jobs (announcements, tomorrow, reflections, briefing, story, memory tidy and fault write-ups) against the selected zero-estimate alternative. At most 12 a day, one at a time, with a bounded input, no extra primary calls, no use of candidate replies, interruption on active voice and passive Frigate headroom checks when Frigate is installed. Shows aggregate valid formats, decision agreements and latency in the AI routing status. Routine comparisons are bounded to 30 seconds; overnight reflection and memory tidy may take up to 120 seconds and fault write-ups up to 180 seconds, with continuing passive resource checks and interruption for voice. Format and decision agreement are not prose accuracy; verify the alternative is local before enabling. Disabling clears the statistics; bounded aggregate samples persist for up to 14 days.

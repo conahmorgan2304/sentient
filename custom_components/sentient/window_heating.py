@@ -206,7 +206,7 @@ class WindowHeating:
         rt = self._rt()
         if rt is not None:
             rt.timeline.add("heating", f"{st.name}: turned down to {night:g}° — {window.name} open",
-                            f"was {was:g}°; back up when the window's shut")
+                            f"was {was:g}°; back up when the window's shut", feature="window_heating")
 
     async def _tell(self, window: Any, now: datetime) -> None:
         rt = self._rt()

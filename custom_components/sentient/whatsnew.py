@@ -15,6 +15,15 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.12.0": [
+        "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.",
+        "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.",
+        "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.",
+        "The 3D house can show a figure where your cameras see somebody outside, and marks where they were last seen.",
+        "The layout editor can line up a camera while you stand outside, and handles cameras with two lenses in one picture.",
+        "In the 3D house, the path of somebody coming in now ends at a door that was already open, and goes up the middle of the steps.",
+        "The features list no longer calls heating and auto-off unused while they are working.",
+    ],
     "2.11.4": [
         "Structured background AI is learning only; its answers are not used.",
     ],
