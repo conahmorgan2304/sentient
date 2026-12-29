@@ -1,7 +1,7 @@
 """How it's used: which optional features are earning their keep, from what Sentient already sees.
 
-A feature counts as used when one of its voice tools is called or it says something (by the source it
-speaks under). Kept per day for 35 days — names and counts only. The "How it's used" page lists what's on
+A feature counts as used when one of its voice tools is called, it says something (by the source it speaks
+under), or it does its job without a word: a timeline entry that names the feature it's for (heating, auto-off). Kept per day for 35 days — names and counts only. The "How it's used" page lists what's on
 and used this month, what's on but never used (worth switching off to keep things simple), and what's off.
 
 1.78 feature health: the same counts, plus the AI gate's jobs of the last 7 days (each kind of job belongs to the
@@ -20,6 +20,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, EVENT_SPOKE
+from .timeline import EVENT_TIMELINE
 
 KEEP_DAYS = 35
 # feature id -> (name, the setting that switches it, settings page, tools, speech sources (prefixes))
@@ -86,18 +87,18 @@ class Usage:
         self.days: dict[str, dict[str, int]] = {}  # day -> feature -> count
         self.last: dict[str, str] = {}  # feature -> last day used
         self._by_tool = {t: f for f, spec in FEATURES.items() for t in spec[3]}
-        self._unsub = None
+        self._unsubs: list = []
 
     async def async_start(self) -> None:
         data = await self._store.async_load() or {}
         self.days, self.last = dict(data.get("days") or {}), dict(data.get("last") or {})
-        self._unsub = self.hass.bus.async_listen(EVENT_SPOKE, self._spoke)
+        listen = self.hass.bus.async_listen
+        self._unsubs = [listen(EVENT_SPOKE, self._spoke), listen(EVENT_TIMELINE, self._did)]
 
     @callback
     def async_stop(self) -> None:
-        if self._unsub:
-            self._unsub()
-            self._unsub = None
+        while self._unsubs:
+            self._unsubs.pop()()
 
     def _save(self) -> None:
         self._store.async_delay_save(lambda: {"days": self.days, "last": self.last}, 30)
@@ -125,6 +126,11 @@ class Usage:
             if spec[4] and source.startswith(spec[4]):
                 self.hit(feature)
                 return
+
+    @callback
+    def _did(self, event: Event) -> None:
+        if (feature := event.data.get("feature")) in FEATURES:
+            self.hit(feature)
 
     def _on(self, feature: str) -> bool | None:
         key = FEATURES[feature][1]

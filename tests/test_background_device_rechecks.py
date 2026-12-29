@@ -67,6 +67,7 @@ async def test_autooff_partial_failure_is_not_reported_as_all_off(hass, freezer)
     assert set(obj._switched) == {'light.good'}
     assert 'bad' not in rt.timeline.add.call_args.args[1]
     assert rt.timeline.add.call_args.kwargs['evidence'] == 'attempted'
+    assert rt.timeline.add.call_args.kwargs['feature'] == 'autooff'
     rt.speech.async_say.assert_not_awaited()
 
 

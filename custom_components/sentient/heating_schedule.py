@@ -777,7 +777,8 @@ class HeatingProgrammes:
             row["why"] = " · ".join(zone["why"] for zone in results)
             accepted = [zone["why"] for zone in results if zone["ok"] is True]
             if accepted:
-                rt.timeline.add("mode", "Heating schedule: " + ", ".join(accepted), (self.items.items.get(key) or {}).get("name", key))
+                rt.timeline.add("mode", "Heating schedule: " + ", ".join(accepted), (self.items.items.get(key) or {}).get("name", key),
+                                feature="heating")
         return done
 
 

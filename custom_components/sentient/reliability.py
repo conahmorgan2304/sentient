@@ -143,6 +143,11 @@ UNANSWERED = re.compile(
     r"\bi (?:couldn't|could not|can't|cannot|wasn't able to|was unable to|am unable to|'m unable to|’m unable to) "
     r"(?:find|see|tell|check|access|look|say|confirm|verify|get)\b|\bno (?:record|records|information|data) (?:of|about|for)\b|"
     r"\bi'?m not (?:sure|able)\b", re.I)
+# Words it couldn't make out, and it said so and asked for them again. That isn't a question it has no answer to, so
+# there's nothing in them to ask again or learn from overnight (29 Dec: both were tried on a half-heard sentence).
+_ASKED_TO_REPEAT = re.compile(
+    r"\bi (?:didn['’]t|did not|couldn['’]t|could not) (?:quite |really )?(?:catch|hear|make out)\b.*"
+    r"\b(?:say (?:that|it) again|repeat (?:that|it)|try (?:that )?again|what was that)\b", re.I | re.S)
 # A camera can report seeing nobody. An unavailable frame or an unsuccessful history
 # search still counts as uncertainty, including when it asks what to check next.
 _CAMERA_NEGATIVE = re.compile(
@@ -338,7 +343,7 @@ def action_succeeded(content: dict[str, Any], *, acting: bool = False) -> bool:
 
 def _unanswered(asked: str, said: str, tools: list[dict[str, Any]],
                 outcomes: list[tuple[str, str | None, bool]]) -> bool:
-    if not UNANSWERED.search(said):
+    if not UNANSWERED.search(said) or (not tools and _ASKED_TO_REPEAT.search(said)):
         return False
     current = not needs_evidence(asked) and re.search(
         r"\b(?:camera|see|look|visible)\b", asked, re.I,
@@ -354,6 +359,13 @@ def _unanswered(asked: str, said: str, tools: list[dict[str, Any]],
 # Tools whose result lists what they really did in "done". 21 Dec: ticking "descale kettle" off the to-do list worked,
 # but the turn was logged as "Said it was done, but nothing was done" because the lists tool wasn't counted at all.
 DONE_RECEIPTS = frozenset({"sentient_lists", "sentient_maintenance"})
+# Tools that also list or read back first: what each gives only once it has really changed something. 27 Dec: "Done, I've
+# removed that automation" was logged as a false claim though sentient_ideas had put it back.
+CHANGED_RECEIPTS = {
+    "sentient_ideas": ("changed",), "sentient_create_automation": ("saved",), "sentient_edit_automation": ("saved",),
+    "sentient_make_rule": ("made", "removed"), "sentient_settings": ("done",), "sentient_plan": ("done",),
+    "sentient_house_goal": ("goal", "stopped"),
+}
 
 
 _STATUS_ONLY = re.compile(r"^(?:is|are) (?:the )?[\w '-]+ (?:on|off|open|closed|locked|unlocked)[?.!]*$", re.I)
@@ -377,6 +389,8 @@ def classify(asked: str, said: str, tools: list[dict[str, Any]], actions: frozen
     def sentient_done(index: int, name: str, err: str | None) -> bool:
         if name in DONE_RECEIPTS:
             return not err and bool(tool_payload(tools[index]).get("done"))
+        if (receipt := CHANGED_RECEIPTS.get(name)) is not None:
+            return not err and any(tool_payload(tools[index]).get(key) for key in receipt)
         if name not in actions or err:
             return False
         result = tool_payload(tools[index])

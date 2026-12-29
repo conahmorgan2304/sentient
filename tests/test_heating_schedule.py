@@ -61,6 +61,7 @@ async def test_it_runs_at_its_time_and_not_when_switched_off(hass: HomeAssistant
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
     assert [c.data["temperature"] for c in calls] == [21.0]
+    assert entry.runtime_data.usage.last.get("heating")  # the features list knows heating is working
 
     # switched off: kept, but it doesn't run
     entry.runtime_data.options = {**entry.runtime_data.options, "heating_schedule": False}

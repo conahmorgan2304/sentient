@@ -61,6 +61,7 @@ async def test_room_heater_turned_down_and_put_back(hass):
         await eng.async_check(_later(6))
         assert calls[-1].data == {"entity_id": LIVING, "temperature": 15.0}
         assert eng.holding(LIVING) and not eng.holding(HALL)
+        assert [c.kwargs.get("feature") for c in rt.timeline.add.call_args_list] == ["window_heating"]
         _heater(hass, LIVING, 15)
         _window(hass, WIN_LIVING, "off")
         await eng.async_check(_later(20))
