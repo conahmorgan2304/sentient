@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.11.1
+
+- Optional low-thinking prompt control for a compatible local alternative AI Task. Choose the same entity as the routing alternative and enter the documented control in Settings → Doorbell & AI looks → AI looks. Clear either field to disable. For Granite 4.2, enable thinking on its dedicated AI Task and use `{reasoning effort: low}`. Other models can use their own documented prompt controls; native API-only reasoning levels are not exposed by Home Assistant AI Task. Voice, explicitly selected providers, structured results, pictures and backup requests are unchanged.
+- Recalibrate after changing the model or reasoning control. Samples of a different control, or other explicit uses of the local entity, cannot establish its suitability for automatic routing. Failed local jobs retry the usual provider without the local prompt control.
+
 ## 2.11.0
 
 - **Automatic body checks**, in Camera security, looks at each finished person clip from the cameras you choose, using the local pose provider. Security shows whether it found a body, how the person was standing or crouching, and whether they were moving. It is off by default, and it never alerts you or changes an alert.

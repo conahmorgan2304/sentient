@@ -297,6 +297,7 @@
  "Compare optional AI Task providers on verified speech tests.",
  "Compare optional house scenarios before changing heating or appliance schedules.",
  "Compare recorded kWh",
+ "Compatible local background AI models can use low thinking without changing the voice agent.",
  "Completed",
  "Confirm that the person agreed to enrol their voice.",
  "Confirmed fault",

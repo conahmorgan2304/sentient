@@ -7,6 +7,7 @@ provider because successful text jobs do not establish those capabilities.
 """
 from __future__ import annotations
 
+import hashlib
 import math
 from collections import deque
 from typing import Any
@@ -44,7 +45,8 @@ def choose(options: dict[str, Any], data: dict[str, Any], observations: dict[str
         return {**result, "reason": "unknown_task"}
     # Keep the larger provider for a long digest or briefing. A small local
     # model's context is not established by a short availability probe.
-    if len(str(data.get("instructions") or "")) > 6000:
+    hint = low_thinking_hint(options)
+    if len(str(data.get("instructions") or "")) + (len(hint) + 1 if hint else 0) > 6000:
         return {**result, "reason": "long_text_job"}
     secondary = options.get("ai_routing_alternative")
     if not isinstance(default_entity, str) or not isinstance(secondary, str) or (
@@ -101,6 +103,48 @@ def provider_pair(options):
     return None
 
 
+LOW_THINKING_ENTITY = "ai_routing_low_thinking_entity"
+LOW_THINKING_HINT = "ai_routing_low_thinking_hint"
+
+
+def low_thinking_hint(options: dict[str, Any]) -> str:
+    """An administrator's opt-in to a documented, model-specific prompt control.
+
+    The HA AI Task interface has no common reasoning-effort parameter. A model
+    that only accepts a native API reasoning field must keep its provider's
+    settings; do not guess a control from a model name.
+    """
+    pair = provider_pair(options)
+    hint = options.get(LOW_THINKING_HINT)
+    if (not pair or options.get(LOW_THINKING_ENTITY) != pair[1]
+            or not isinstance(hint, str)):
+        return ""
+    hint = hint.strip()
+    return hint if 0 < len(hint) <= 160 and hint.isprintable() else ""
+
+
+def low_thinking_job(options: dict[str, Any], data: dict[str, Any]) -> dict[str, Any]:
+    """Copy the chosen local text request, without leaking its hint on fallback."""
+    hint = low_thinking_hint(options)
+    instructions = data.get("instructions")
+    if (not hint or data.get("entity_id") != options.get(LOW_THINKING_ENTITY)
+            or data.get("attachments") or data.get("structure")
+            or not isinstance(instructions, str)
+            or len(instructions) + len(hint) + 1 > 6000):
+        return data
+    return {**data, "instructions": f"{instructions}\n{hint}"}
+
+
+def reasoning_profile(options):
+    """Only a hash of the selected prompt control is kept with calibration."""
+    hint = low_thinking_hint(options)
+    return hashlib.sha256(hint.encode()).hexdigest() if hint else None
+
+
+def routing_profile(options):
+    return provider_pair(options), reasoning_profile(options)
+
+
 def _valid_rows(rows, limit):
     if not isinstance(rows, list):
         return deque(maxlen=limit)
@@ -126,7 +170,8 @@ def saved_observations(options, by_entity, by_family, last_seen, now):
             "families": {kind: list(_valid_rows(list(by_family.get((provider, kind), ())), 50))
                          for kind in sorted(PERSISTED_FAMILIES) if (provider, kind) in by_family},
         }
-    return {"providers": list(pair), "samples": providers}
+    return {"providers": list(pair), "samples": providers,
+            **({"reasoning_profile": key} if (key := reasoning_profile(options)) else {})}
 
 
 def restore_observations(options, stored, now):
@@ -134,6 +179,7 @@ def restore_observations(options, stored, now):
     pair = provider_pair(options)
     entities, families, seen = {}, {}, {}
     if (not pair or not isinstance(stored, dict) or stored.get("providers") != list(pair)
+            or stored.get("reasoning_profile") != reasoning_profile(options)
             or not isinstance(stored.get("samples"), dict)):
         return entities, families, seen
     for provider in pair:
