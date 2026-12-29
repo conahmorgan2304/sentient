@@ -1191,6 +1191,8 @@
  "about people": "despre oameni",
  "about the same": "cam la fel",
  "about {a} hours of use (due every {b})": "despre {a} ore de utilizare (se datorează la fiecare {b})",
+ "The 3D house can show a figure where your cameras see somebody outside, and marks where they were last seen.": "Casa 3D poate arăta o siluetă acolo unde camerele tale văd pe cineva afară și marchează unde a fost văzut ultima dată.",
+ "The layout editor can line up a camera while you stand outside, and handles cameras with two lenses in one picture.": "Editorul de plan poate alinia o cameră în timp ce stai afară și acceptă camere cu două obiective într-o singură imagine.",
  "about {a} minutes {b} {c}": "aproximativ {a} minute {b} {c}",
  "about {a}% cheaper": "cam {a}% mai ieftin",
  "about {a}× its usual": "despre {a}× de obicei",

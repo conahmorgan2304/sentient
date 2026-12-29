@@ -1191,6 +1191,8 @@
  "about people": "על אנשים",
  "about the same": "בערך אותו דבר",
  "about {a} hours of use (due every {b})": "בערך {a} שעות שימוש (מומלץ בכל {b})",
+ "The 3D house can show a figure where your cameras see somebody outside, and marks where they were last seen.": "הבית התלת-ממדי יכול להציג דמות במקום שבו המצלמות שלכם רואות מישהו בחוץ, ומסמן היכן נראה לאחרונה.",
+ "The layout editor can line up a camera while you stand outside, and handles cameras with two lenses in one picture.": "עורך הפריסה יכול לכוון מצלמה בזמן שאתם עומדים בחוץ, ותומך במצלמות עם שתי עדשות בתמונה אחת.",
  "about {a} minutes {b} {c}": "בערך {a} דקות {b} {c}",
  "about {a}% cheaper": "בערך {a}% זול יותר",
  "about {a}× its usual": "בערך {a}× הרגיל",

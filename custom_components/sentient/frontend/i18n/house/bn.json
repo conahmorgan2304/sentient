@@ -1191,6 +1191,8 @@
  "about people": "মানুষ সম্পর্কে",
  "about the same": "একই সম্পর্কে",
  "about {a} hours of use (due every {b})": "প্রায় {a} ব্যবহারের ঘন্টা (প্রতি {b} এর কারণে)",
+ "The 3D house can show a figure where your cameras see somebody outside, and marks where they were last seen.": "আপনার ক্যামেরা বাইরে কাউকে দেখলে 3D বাড়ি সেখানে একটি মূর্তি দেখাতে পারে, এবং তাকে শেষ কোথায় দেখা গেছে তা চিহ্নিত করে।",
+ "The layout editor can line up a camera while you stand outside, and handles cameras with two lenses in one picture.": "আপনি বাইরে দাঁড়িয়ে থাকা অবস্থায় লেআউট এডিটর ক্যামেরা মিলিয়ে নিতে পারে, এবং এক ছবিতে দুটি লেন্সের ক্যামেরাও সামলায়।",
  "about {a} minutes {b} {c}": "প্রায় {a} মিনিট {b} {c}",
  "about {a}% cheaper": "প্রায় {a}% সস্তা",
  "about {a}× its usual": "প্রায় {a}× এটা স্বাভাবিক",

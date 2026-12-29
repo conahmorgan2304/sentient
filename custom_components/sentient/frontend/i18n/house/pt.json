@@ -1191,6 +1191,8 @@
  "about people": "sobre pessoas",
  "about the same": "mais ou menos igual",
  "about {a} hours of use (due every {b})": "cerca de {a} horas de uso (a cada {b})",
+ "The 3D house can show a figure where your cameras see somebody outside, and marks where they were last seen.": "A casa 3D pode mostrar uma figura onde as suas câmaras veem alguém no exterior e marca onde a pessoa foi vista pela última vez.",
+ "The layout editor can line up a camera while you stand outside, and handles cameras with two lenses in one picture.": "O editor da planta pode alinhar uma câmara enquanto está no exterior e suporta câmaras com duas lentes numa só imagem.",
  "about {a} minutes {b} {c}": "cerca de {a} minutos {b} {c}",
  "about {a}% cheaper": "cerca de {a}% mais barato",
  "about {a}× its usual": "cerca de {a}× o habitual",

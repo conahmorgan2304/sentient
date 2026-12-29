@@ -1191,6 +1191,8 @@
  "Tap again to confirm",
  "Tap it again to open the garage door.",
  "Tap it again to start the mower.",
+ "The 3D house can show a figure where your cameras see somebody outside, and marks where they were last seen.",
+ "The layout editor can line up a camera while you stand outside, and handles cameras with two lenses in one picture.",
  "Tap it again to turn the heater on.",
  "Tap to talk on the dashboard can run your own script, and layout editing moved to Settings.",
  "Task inbox",

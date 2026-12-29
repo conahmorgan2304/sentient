@@ -1191,6 +1191,8 @@
  "about people": "关于人",
  "about the same": "差不多",
  "about {a} hours of use (due every {b})": "大约 {a} 使用时间（由于每个 {b})",
+ "The 3D house can show a figure where your cameras see somebody outside, and marks where they were last seen.": "3D 房屋可以在摄像头看到户外有人的位置显示人影，并标记最后看到的位置。",
+ "The layout editor can line up a camera while you stand outside, and handles cameras with two lenses in one picture.": "布局编辑器可以在您站在户外时校准摄像头，也支持一个画面中有两个镜头的摄像头。",
  "about {a} minutes {b} {c}": "约 {a} 分钟 {b} {c}",
  "about {a}% cheaper": "便宜约{a}",
  "about {a}× its usual": "关于{a}× 一如既往",

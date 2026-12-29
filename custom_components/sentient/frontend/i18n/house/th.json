@@ -1191,6 +1191,8 @@
  "about people": "เกี่ยวกับผู้คน",
  "about the same": "ประมาณเดียวกัน",
  "about {a} hours of use (due every {b})": "ประมาณชั่วโมงการใช้งาน {a} (ครบกำหนดทุกๆ {b})",
+ "The 3D house can show a figure where your cameras see somebody outside, and marks where they were last seen.": "บ้าน 3 มิติแสดงร่างตรงจุดที่กล้องของคุณเห็นคนอยู่ด้านนอกได้ และทำเครื่องหมายจุดที่เห็นครั้งล่าสุด",
+ "The layout editor can line up a camera while you stand outside, and handles cameras with two lenses in one picture.": "ตัวแก้ไขผังช่วยปรับกล้องให้ตรงขณะที่คุณยืนอยู่ด้านนอกได้ และรองรับกล้องที่มีสองเลนส์ในภาพเดียว",
  "about {a} minutes {b} {c}": "ประมาณ {a} นาที {b} {c}",
  "about {a}% cheaper": "ถูกกว่าประมาณ {a}",
  "about {a}× its usual": "เกี่ยวกับ {a}× เป็นเรื่องปกติ",

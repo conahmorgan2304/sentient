@@ -1191,6 +1191,8 @@
  "about people": "ihmisistä",
  "about the same": "suunnilleen sama",
  "about {a} hours of use (due every {b})": "noin {a} käyttötuntia (jokainen {b})",
+ "The 3D house can show a figure where your cameras see somebody outside, and marks where they were last seen.": "3D-talo voi näyttää hahmon siinä, missä kamerasi näkevät jonkun ulkona, ja merkitsee, missä hänet viimeksi nähtiin.",
+ "The layout editor can line up a camera while you stand outside, and handles cameras with two lenses in one picture.": "Pohjapiirroksen muokkain voi kohdistaa kameran, kun seisot ulkona, ja osaa käsitellä kameroita, joissa on kaksi linssiä yhdessä kuvassa.",
  "about {a} minutes {b} {c}": "noin {a} minuuttia {b} {c}",
  "about {a}% cheaper": "noin {a}% halvempi",
  "about {a}× its usual": "noin {a}× tavallista",

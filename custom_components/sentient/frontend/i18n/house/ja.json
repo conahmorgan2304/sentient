@@ -1191,6 +1191,8 @@
  "about people": "人について",
  "about the same": "ほぼ同じ",
  "about {a} hours of use (due every {b})": "約 {a} 時間の使用 ({b} ごとに期限)",
+ "The 3D house can show a figure where your cameras see somebody outside, and marks where they were last seen.": "3Dの家で、カメラが屋外で人を見つけた場所に人影を表示し、最後に見えた場所に印を付けられます。",
+ "The layout editor can line up a camera while you stand outside, and handles cameras with two lenses in one picture.": "間取りエディターで、屋外に立ちながらカメラの向きを合わせられます。1つの映像に2つのレンズが入るカメラにも対応します。",
  "about {a} minutes {b} {c}": "約 {a} 分 {b} {c}",
  "about {a}% cheaper": "約{a}%安い",
  "about {a}× its usual": "{a}× いつものこと",
