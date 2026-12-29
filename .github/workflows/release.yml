@@ -17,6 +17,7 @@ jobs:
   validate:
     permissions:
       contents: read
+      actions: read
     uses: ./.github/workflows/validate.yml
 
   release:
