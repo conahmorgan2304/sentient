@@ -6,7 +6,7 @@
  * underside stays level. One with `side` 1 or 3 is a dial that looks sideways: a wheel.
  */
 export const INDOORS = ["dishwasher", "oven", "hood", "mixer", "winecooler", "fireplace", "stove", "boiler", "aircon", "dehumidifier", "hoover", "console", "cinema", "panel", "rack", "battery", "softener", "smoke", "leak"];
-export const OUTDOORS = ["gardenlight", "mower", "solar", "car", "motorbike", "bicycle", "pergola", "veg"];
+export const OUTDOORS = ["gardenlight", "mower", "solar", "car", "motorbike", "bicycle", "pergola", "veg", "woodfence", "picket", "gardenbench", "hutch"];
 /* these look after themselves: on is how they should be, so they are never "left on" and nothing asks for them to be switched off */
 export const STEADY = ["smoke", "leak", "rack", "panel", "battery", "softener", "solar", "boiler", "mower", "car"];
 /* the ones that make a flame or real heat: a tap can put one out, never light it */
@@ -78,6 +78,30 @@ export function machines({box, bit, tin, dial, split, legs, STUFF:{OAK, DARK, CL
     bicycle:["Bicycle", .5, 1.7, (w, d) => { const m = w / 2; return [bit(m - .06, .84, d * .28, m + .06, .88, d * .42, 1, GLASS), bit(.02, .96, d * .72, w - .02, .98, d * .74, 1.2, GLASS), bit(m - .012, .5, d * .33, m + .012, .84, d * .36, 1.3, STEEL), bit(m - .012, .7, d * .72, m + .012, .96, d * .74, 1.3, STEEL), ...wheel(m, .33, d * .45, .07, .05, 1.2, STEEL)]; }],
     pergola:["Pergola", 3, 2.4, (w, d) => { const y = 1.86; return [...[[.08, .1], [w - .18, .1], [.08, d - .2], [w - .18, d - .2]].map(([x, z]) => box(x, 0, z, x + .1, y, z + .1, 1, OAK)), box(-.05, y, .1, w + .05, y + .1, .2, 1.1, OAK), box(-.05, y, d - .2, w + .05, y + .1, d - .1, 1.1, OAK),
       ...split(.05, w - .05, .38, (a, b) => bit((a + b) / 2 - .03, y + .1, -.05, (a + b) / 2 + .03, y + .18, d + .05, 1.2, OAK)), ...[.2, .55, .85].map((u, i) => tin(.13, .15, .09 + i * .02, u * y, u * y + .3, 1 + i * .1, LEAF, .7))]; }],
+    woodfence:["Wooden fence", 1.8, .14, (w, d) => {
+      const n = Math.max(2, Math.min(16, Math.round(w / .16))), post = Math.min(w * .09, .09);
+      return [box(0, 0, 0, post, 1.5, d, .85, OAK), box(w - post, 0, 0, w, 1.5, d, .85, OAK),
+        ...[.35, 1.16].map((y) => bit(post, y, 0, w - post, y + .09, d * .5, .8, DARK)),
+        ...Array.from({length:n}, (_, i) => bit(w * (i + .02) / n, .06, d * .5, w * (i + .98) / n, 1.42, d, i % 2 ? 1 : 1.12, OAK))];
+    }],
+    picket:["Picket fence", 1.8, .14, (w, d) => {
+      const n = Math.max(2, Math.min(16, Math.round(w / .16)));
+      return [...[.25, .67].map((y) => bit(0, y, 0, w, y + .06, d * .5, 1, WHITE)),
+        ...Array.from({length:n}, (_, i) => bit(w * (i + .2) / n, .05, d * .5, w * (i + .8) / n, .84, d, 1.1, WHITE))];
+    }],
+    gardenbench:["Garden bench", 1.3, .58, (w, d) => [
+      ...[.1, .82].flatMap((x) => [box(w * x, 0, d * .14, w * (x + .08), .45, d * .23, .85, STEEL),
+        box(w * x, 0, d * .8, w * (x + .08), .45, d * .89, .85, STEEL), box(w * x, .44, d * .1, w * (x + .08), .9, d * .2, .9, STEEL)]),
+      ...Array.from({length:5}, (_, i) => bit(0, .44, d * (i + .12) / 5, w, .49, d * (i + .96) / 5, 1.1, OAK)),
+      ...[.57, .7, .83].map((y) => bit(0, y, d * .1, w, y + .08, d * .19, 1.1, OAK))]],
+    hutch:["Rabbit hutch", 1.4, .7, (w, d) => [
+      ...legs(w, d, .24, Math.min(w, d) * .08, .85, OAK, Math.min(w, d) * .04),
+      box(0, .24, 0, w, .29, d, 1, OAK), box(0, .29, 0, w, .84, d * .05, .85, DARK),
+      ...[0, .38, .96].map((x) => box(w * x, .29, 0, w * (x + .04), .84, d, .9, OAK)),
+      box(0, .29, d * .95, w * .4, .84, d, 1, OAK),
+      ...Array.from({length:7}, (_, i) => bit(w * (.42 + i * .08), .29, d * .96, w * (.43 + i * .08), .84, d, 1.25, STEEL)),
+      ...[.45, .64].map((y) => bit(w * .4, y, d * .97, w, y + .015, d, 1.15, STEEL)),
+      box(0, .84, 0, w, .93, d, 1, STONE)]],
     veg:["Vegetable patch", 2, 1.1, (w, d) => [box(0, 0, 0, w, .26, .05, 1, OAK), box(0, 0, d - .05, w, .26, d, 1, OAK), box(0, 0, .05, .05, .26, d - .05, 1, OAK), box(w - .05, 0, .05, w, .26, d - .05, 1, OAK), bit(.05, .1, .05, w - .05, .22, d - .05, .8, DARK),
       ...split(.08, d - .08, .28, (z0, z1, row) => split(.1, w - .1, .3, (x0, x1) => { const x = (x0 + x1) / 2, z = (z0 + z1) / 2; return [[tin(x, z, .1, .22, .32, 1.2, LEAF, .7), tin(x, z, .06, .32, .36, 1.5, LEAF, .5)], [tin(x, z, .012, .22, .72, 1, OAK), tin(x, z, .075, .3, .66, 1, LEAF, .5), tin(x + .05, z + .05, .028, .42, .47, 1.3, RED), tin(x - .04, z + .06, .028, .54, .59, 1.3, RED)], [tin(x, z, .05, .22, .36, 1.35, LEAF, 1.8)]][row % 3]; }))]],
   };

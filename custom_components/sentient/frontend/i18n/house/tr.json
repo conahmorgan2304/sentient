@@ -1,4 +1,7 @@
 {
+ "Review incidents and nearby timeline records, shape gardens and add connected room sections with more furnishings.": "Olayları ve yakın zaman çizelgesi kayıtlarını inceleyin, bahçeleri şekillendirin ve daha fazla eşya ile bağlantılı oda bölümleri ekleyin.",
+ "More battery and room-temperature questions are answered locally; rehearsals and appliance forecasts stay grounded in recorded evidence.": "Pil ve oda sıcaklığıyla ilgili daha fazla soru yerel olarak yanıtlanır; provalar ve cihaz tahminleri kayıtlı kanıtlara dayanır.",
+ "Optional local AI fault drafts and reuse of exact Frigate review summaries can avoid unnecessary cloud requests.": "İsteğe bağlı yerel yapay zekâ arıza raporu taslakları ve tam eşleşen Frigate özetlerinin yeniden kullanılması gereksiz bulut isteklerini önleyebilir.",
  "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "Isıtma yeni sıcaklığı geç bildirdiğinde Sentient tek ve kısa bir yanıt verir, yalnızca işe yaramadıysa yeniden konuşur.",
  "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "Oda sıcaklıklarını karşılaştırmak artık “Kesin sıcaklığı doğrulayamıyorum” ile bitmiyor ve sözle söylenen saatler de kontrol ediliyor.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "Belirtilen bir kameranın son birkaç saat içinde birini görüp görmediği artık yapay zekâ kullanmadan doğrudan kayıtlarından yanıtlanabilir.",
@@ -2338,5 +2341,14 @@
  "Sound": "Ses",
  "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "Duruş algılama kaldırıldı: iskeletler, vücut kontrolleri ve ayarları. Uzun ziyaretler hâlâ baştan sona oynatılıyor.",
  "Somebody has been hanging about at the {a} camera for about {b} minutes": "Biri yaklaşık {b} dakikadır {a} kamerasının yanında dolanıyor",
- "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "Yeni, siz açana kadar kapalı (Ayarlar › Kamera güvenliği): biri birkaç dakika boyunca arabanın veya evin yanında dolanırsa günün her saatinde uyarı."
+ "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "Yeni, siz açana kadar kapalı (Ayarlar › Kamera güvenliği): biri birkaç dakika boyunca arabanın veya evin yanında dolanırsa günün her saatinde uyarı.",
+ "Add corners": "Köşe ekle",
+ "Resize garden": "Bahçeyi yeniden boyutlandır",
+ "Add a room part": "Oda bölümü ekle",
+ "Footstool": "Ayak taburesi",
+ "Cot": "Bebek karyolası",
+ "Wooden fence": "Ahşap çit",
+ "Picket fence": "Parmaklıklı çit",
+ "Garden bench": "Bahçe bankı",
+ "Rabbit hutch": "Tavşan kulübesi"
 }

@@ -9,7 +9,7 @@ the sidebar page and for "what happened while I was out?".
 from __future__ import annotations
 
 from collections import Counter, deque
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.core import Event, HomeAssistant, callback
@@ -385,3 +385,37 @@ class Timeline:
                 recent.append((activity_time, item))
         recent.sort(key=lambda record: record[0], reverse=True)
         return [item for _, item in recent[:limit]]
+
+    def context_window(self, start: datetime, end: datetime, limit: int = 200) -> dict[str, Any]:
+        """Read retained records around a moment or incident, never infer unrecorded activity.
+
+        A held remark can have a first and last occurrence; only those two timestamps
+        are known, so don't put it in every intervening window.
+        """
+        before = start - timedelta(minutes=15)
+        after = min(end + timedelta(minutes=15), dt_util.utcnow())
+        rows = []
+        for item in self.items:
+            times = [(item.get("time"), "first" if item["kind"] == "held" and item.get("last") else None)]
+            if item["kind"] == "held" and item.get("last") and item["last"] != item["time"]:
+                times.append((item["last"], "last"))
+            for stamp, occurrence in times:
+                when = dt_util.parse_datetime(stamp or "")
+                if when is None or when.tzinfo is None or not before <= when <= after:
+                    continue
+                rows.append((when, {
+                    "time": stamp, "kind": item["kind"], "text": item["text"],
+                    **({"detail": item["detail"]} if item.get("detail") else {}),
+                    **({"occurrence": occurrence} if occurrence else {}),
+                }))
+        # Keep those nearest the selected moment/incident when the store contains
+        # too many rows. The caller is told the number omitted, not a clean bill
+        # of health for the window.
+        count = len(rows)
+        rows.sort(key=lambda row: max(start - row[0], row[0] - end, timedelta(0)))
+        rows = sorted(rows[:limit], key=lambda row: row[0])
+        return {
+            "from": before.isoformat(), "to": after.isoformat(),
+            "anchor_start": start.isoformat(), "anchor_end": end.isoformat(),
+            "items": [row for _, row in rows], "total": count,
+        }

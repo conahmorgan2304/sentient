@@ -1,4 +1,7 @@
 {
+ "Review incidents and nearby timeline records, shape gardens and add connected room sections with more furnishings.": "Se gjennom hendelser og nærliggende tidslinjeposter, form hager og legg til sammenhengende romdeler med mer inventar.",
+ "More battery and room-temperature questions are answered locally; rehearsals and appliance forecasts stay grounded in recorded evidence.": "Flere spørsmål om batterier og romtemperatur besvares lokalt; simuleringer og apparatprognoser bygger på registrerte data.",
+ "Optional local AI fault drafts and reuse of exact Frigate review summaries can avoid unnecessary cloud requests.": "Valgfrie lokale KI-feilutkast og gjenbruk av nøyaktig samsvarende Frigate-sammendrag kan unngå unødvendige skyforespørsler.",
  "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "Når varmen er treg til å melde en ny temperatur, gir Sentient ett kort svar og snakker bare igjen hvis det ikke virket.",
  "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "Sammenligning av romtemperaturer ender ikke lenger med «Jeg kan ikke bekrefte den nøyaktige temperaturen», og klokkeslett sagt med ord kontrolleres også.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "Spørsmål om et bestemt kamera har sett noen de siste timene, kan nå besvares direkte fra registreringene uten KI.",
@@ -2338,5 +2341,14 @@
  "Sound": "Lyd",
  "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "Gjenkjenning av kroppsholdning er fjernet: skjelettene, kroppssjekkene og innstillingene deres. Lange besøk spilles fortsatt av fra start til slutt.",
  "Somebody has been hanging about at the {a} camera for about {b} minutes": "Noen har hengt rundt ved kameraet {a} i omtrent {b} minutter",
- "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "Nytt, av til du slår det på (Innstillinger › Kamerasikkerhet): et varsel når noen henger rundt bilen eller huset i et par minutter, når som helst på døgnet."
+ "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "Nytt, av til du slår det på (Innstillinger › Kamerasikkerhet): et varsel når noen henger rundt bilen eller huset i et par minutter, når som helst på døgnet.",
+ "Add corners": "Legg til hjørner",
+ "Resize garden": "Endre størrelsen på hagen",
+ "Add a room part": "Legg til en romdel",
+ "Footstool": "Fotskammel",
+ "Cot": "Sprinkelseng",
+ "Wooden fence": "Tregjerde",
+ "Picket fence": "Stakittgjerde",
+ "Garden bench": "Hagebenk",
+ "Rabbit hutch": "Kaninbur"
 }

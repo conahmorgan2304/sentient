@@ -833,6 +833,7 @@
  "PUT AWAY": "ΑΠΟΤΑΜΙΕΥΩ",
  "Parcel": "Δέμα",
  "Party": "Πάρτι",
+ "Past start forecasts: mean error {a} min ({b} checked)": "Προηγούμενες προβλέψεις κατά την έναρξη: μέσο σφάλμα {a} λεπτά ({b} ελέγχθηκαν)",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "Άνθρωποι στις κάμερες: η διαδρομή τους από το ένα στο άλλο, κάποιος στον κήπο χωρίς να ανοίγει η πύλη, οποιοσδήποτε τη νύχτα.",
  "Perimeter": "Περίμετρος",
  "Perimeter clear": "Περίμετρος ελεύθερη",
@@ -1918,5 +1919,17 @@
  "Mark at least two spots, as far apart as you can. Four or more is better.": "Σημειώστε τουλάχιστον δύο σημεία, όσο πιο μακριά γίνεται μεταξύ τους. Τέσσερα ή περισσότερα είναι καλύτερα.",
  "Use the better angle": "Χρήση της καλύτερης γωνίας",
  "Forget the last spot": "Διαγραφή του τελευταίου σημείου",
- "Stop marking spots": "Τέλος σημείωσης σημείων"
+ "Stop marking spots": "Τέλος σημείωσης σημείων",
+ "REVIEW TIMELINE": "ΕΛΕΓΧΟΣ ΧΡΟΝΟΓΡΑΜΜΗΣ",
+ "REPLAY UNAVAILABLE": "Η ΑΝΑΠΑΡΑΓΩΓΗ ΔΕΝ ΕΙΝΑΙ ΔΙΑΘΕΣΙΜΗ",
+ "OBSERVED": "ΠΑΡΑΤΗΡΗΘΗΚΕ",
+ "INFERRED": "ΣΥΜΠΕΡΑΣΜΑ",
+ "FIRST RECORD": "ΠΡΩΤΗ ΕΓΓΡΑΦΗ",
+ "LAST RECORD": "ΤΕΛΕΥΤΑΙΑ ΕΓΓΡΑΦΗ",
+ "Retained records only. Missing records do not mean nothing happened.": "Μόνο διατηρημένες εγγραφές. Η απουσία εγγραφών δεν σημαίνει ότι δεν συνέβη τίποτα.",
+ "INCIDENT EVIDENCE": "ΣΤΟΙΧΕΙΑ ΠΕΡΙΣΤΑΤΙΚΟΥ",
+ "NO RECORDS RETAINED": "ΔΕΝ ΥΠΑΡΧΟΥΝ ΔΙΑΤΗΡΗΜΕΝΕΣ ΕΓΓΡΑΦΕΣ",
+ "NEARBY TIMELINE RECORDS": "ΧΡΟΝΙΚΑ ΚΟΝΤΙΝΕΣ ΕΓΓΡΑΦΕΣ",
+ "Close in time does not mean connected.": "Η χρονική εγγύτητα δεν σημαίνει σύνδεση.",
+ "More records were omitted.": "Περισσότερες εγγραφές παραλείφθηκαν."
 }

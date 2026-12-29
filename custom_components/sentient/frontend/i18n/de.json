@@ -833,6 +833,7 @@
  "PUT AWAY": "WEGLEGEN",
  "Parcel": "Paket",
  "Party": "Party",
+ "Past start forecasts: mean error {a} min ({b} checked)": "Frühere Startprognosen: mittlere Abweichung {a} Min. ({b} geprüft)",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "Personen auf den Kameras: ihr Weg von einer zur nächsten, jemand im Garten, ohne dass das Tor aufging, jemand, der nachts unterwegs ist.",
  "Perimeter": "Umfeld",
  "Perimeter clear": "Umfeld frei",
@@ -1918,5 +1919,17 @@
  "Mark at least two spots, as far apart as you can. Four or more is better.": "Markiere mindestens zwei Stellen, so weit auseinander wie möglich. Vier oder mehr sind besser.",
  "Use the better angle": "Den besseren Winkel verwenden",
  "Forget the last spot": "Letzte Stelle vergessen",
- "Stop marking spots": "Keine Stellen mehr markieren"
+ "Stop marking spots": "Keine Stellen mehr markieren",
+ "REVIEW TIMELINE": "ZEITLEISTE PRÜFEN",
+ "REPLAY UNAVAILABLE": "WIEDERGABE NICHT VERFÜGBAR",
+ "OBSERVED": "BEOBACHTET",
+ "INFERRED": "ABGELEITET",
+ "FIRST RECORD": "ERSTER EINTRAG",
+ "LAST RECORD": "LETZTER EINTRAG",
+ "Retained records only. Missing records do not mean nothing happened.": "Nur gespeicherte Einträge. Fehlende Einträge bedeuten nicht, dass nichts passiert ist.",
+ "INCIDENT EVIDENCE": "BELEGE ZUM VORFALL",
+ "NO RECORDS RETAINED": "KEINE GESPEICHERTEN EINTRÄGE",
+ "NEARBY TIMELINE RECORDS": "ZEITLICH NAHE EINTRÄGE",
+ "Close in time does not mean connected.": "Zeitliche Nähe bedeutet keinen Zusammenhang.",
+ "More records were omitted.": "Weitere Einträge wurden ausgelassen."
 }

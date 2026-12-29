@@ -833,6 +833,7 @@
  "PUT AWAY": "DÁT PRYČ",
  "Parcel": "Balík",
  "Party": "Párty",
+ "Past start forecasts: mean error {a} min ({b} checked)": "Dřívější odhady při spuštění: průměrná chyba {a} min (ověřeno: {b})",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "Lidé na kamerách: jejich trasa od jedné k druhé, někdo na zahradě, aniž by se otevřela brána, kdokoli v noci.",
  "Perimeter": "Obvod",
  "Perimeter clear": "Obvod volný",
@@ -1918,5 +1919,17 @@
  "Mark at least two spots, as far apart as you can. Four or more is better.": "Označte aspoň dvě místa co nejdál od sebe. Čtyři nebo více je lepší.",
  "Use the better angle": "Použít lepší úhel",
  "Forget the last spot": "Zapomenout poslední místo",
- "Stop marking spots": "Přestat označovat místa"
+ "Stop marking spots": "Přestat označovat místa",
+ "REVIEW TIMELINE": "PROHLÉDNOUT ČASOVOU OSU",
+ "REPLAY UNAVAILABLE": "PŘEHRÁNÍ NENÍ DOSTUPNÉ",
+ "OBSERVED": "POZOROVÁNO",
+ "INFERRED": "ODVOZENO",
+ "FIRST RECORD": "PRVNÍ ZÁZNAM",
+ "LAST RECORD": "POSLEDNÍ ZÁZNAM",
+ "Retained records only. Missing records do not mean nothing happened.": "Pouze uchované záznamy. Chybějící záznamy neznamenají, že se nic nestalo.",
+ "INCIDENT EVIDENCE": "DŮKAZY INCIDENTU",
+ "NO RECORDS RETAINED": "ŽÁDNÉ UCHOVANÉ ZÁZNAMY",
+ "NEARBY TIMELINE RECORDS": "ČASOVĚ BLÍZKÉ ZÁZNAMY",
+ "Close in time does not mean connected.": "Časová blízkost neznamená souvislost.",
+ "More records were omitted.": "Další záznamy byly vynechány."
 }

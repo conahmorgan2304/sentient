@@ -833,6 +833,7 @@
  "PUT AWAY": "ВІДКЛАСТИ",
  "Parcel": "Посилка",
  "Party": "Вечірка",
+ "Past start forecasts: mean error {a} min ({b} checked)": "Попередні прогнози на початку: середня похибка {a} хв (перевірено {b})",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "Люди на камерах: їх маршрут від одного до іншого, хтось у саду без воріт, хтось приблизно вночі.",
  "Perimeter": "Периметр",
  "Perimeter clear": "Периметр чистий",
@@ -1918,5 +1919,17 @@
  "Mark at least two spots, as far apart as you can. Four or more is better.": "Позначте щонайменше дві точки якомога далі одна від одної. Чотири або більше буде краще.",
  "Use the better angle": "Використати кращий кут",
  "Forget the last spot": "Забути останню точку",
- "Stop marking spots": "Припинити позначати точки"
+ "Stop marking spots": "Припинити позначати точки",
+ "REVIEW TIMELINE": "ПЕРЕГЛЯНУТИ ХРОНОЛОГІЮ",
+ "REPLAY UNAVAILABLE": "ВІДТВОРЕННЯ НЕДОСТУПНЕ",
+ "OBSERVED": "СПОСТЕРЕЖЕНО",
+ "INFERRED": "ВИСНОВОК",
+ "FIRST RECORD": "ПЕРШИЙ ЗАПИС",
+ "LAST RECORD": "ОСТАННІЙ ЗАПИС",
+ "Retained records only. Missing records do not mean nothing happened.": "Лише збережені записи. Відсутність записів не означає, що нічого не відбулося.",
+ "INCIDENT EVIDENCE": "ДОКАЗИ ІНЦИДЕНТУ",
+ "NO RECORDS RETAINED": "НЕМАЄ ЗБЕРЕЖЕНИХ ЗАПИСІВ",
+ "NEARBY TIMELINE RECORDS": "БЛИЗЬКІ ЗА ЧАСОМ ЗАПИСИ",
+ "Close in time does not mean connected.": "Близькість у часі не означає зв’язку.",
+ "More records were omitted.": "Інші записи пропущено."
 }

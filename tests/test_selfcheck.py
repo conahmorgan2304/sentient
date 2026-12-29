@@ -199,7 +199,9 @@ async def test_appliance_learns_says_finished_and_flags_stuck(hass: HomeAssistan
     await hass.async_block_till_done()
     assert "It may be stuck" in said[-1].data["message"]
     listing = app.listing()[0]
-    assert listing["running"] and listing["usual_minutes"] == 42 and listing["done_about"]
+    assert listing["running"] and listing["usual_minutes"] == 42
+    # A finish time already passed is not a forecast.
+    assert "done_about" not in listing and listing["forecast_status"] == "too_few_longer_runs"
     assert "Running now: Robot" in (app.prompt_line() or "")
 
 

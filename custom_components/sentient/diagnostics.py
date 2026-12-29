@@ -49,6 +49,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: Sentien
             "active_cameras": sorted(rt.clipwatch._busy),
             "retained_summaries": len(rt.clipwatch.items),
             "skipped": dict(rt.clipwatch.skipped),
+            "recovered_summaries": dict(rt.clipwatch.recovered_summaries),
         },
         "show_answers": rt.show_answers.diagnostics(),
         "alert_screens": {"enabled": rt.alert_screens.enabled, "put_back": list(rt.alert_screens.cleared)},

@@ -1,4 +1,7 @@
 {
+ "Review incidents and nearby timeline records, shape gardens and add connected room sections with more furnishings.": "ตรวจสอบเหตุการณ์และบันทึกไทม์ไลน์ใกล้เคียง ปรับรูปทรงสวน และเพิ่มส่วนห้องที่เชื่อมต่อกันพร้อมเฟอร์นิเจอร์เพิ่มเติม",
+ "More battery and room-temperature questions are answered locally; rehearsals and appliance forecasts stay grounded in recorded evidence.": "ตอบคำถามเกี่ยวกับแบตเตอรี่และอุณหภูมิห้องได้มากขึ้นในเครื่อง การจำลองและการคาดการณ์อุปกรณ์อ้างอิงหลักฐานที่บันทึกไว้",
+ "Optional local AI fault drafts and reuse of exact Frigate review summaries can avoid unnecessary cloud requests.": "ร่างรายงานข้อผิดพลาดด้วย AI ในเครื่องแบบเลือกใช้ และการนำสรุป Frigate ที่ตรงกันกลับมาใช้สามารถลดคำขอคลาวด์ที่ไม่จำเป็นได้",
  "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "เมื่อระบบทำความร้อนรายงานอุณหภูมิใหม่ช้า Sentient จะตอบสั้น ๆ ครั้งเดียว และจะพูดอีกเฉพาะเมื่อไม่สำเร็จ",
  "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "การเปรียบเทียบอุณหภูมิห้องไม่จบด้วย “ฉันยืนยันอุณหภูมิที่แน่นอนไม่ได้” อีกต่อไป และเวลาที่พูดเป็นคำก็ถูกตรวจสอบด้วย",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "ตอนนี้คำถามว่ากล้องที่ระบุพบใครในช่วงไม่กี่ชั่วโมงที่ผ่านมาหรือไม่ สามารถตอบจากบันทึกโดยตรงโดยไม่ใช้ AI",
@@ -2338,5 +2341,14 @@
  "Sound": "เสียง",
  "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "นำการตรวจจับท่าทางออกแล้ว ทั้งโครงร่าง การตรวจร่างกาย และการตั้งค่าที่เกี่ยวข้อง การมาเยือนยาวยังเล่นได้ตั้งแต่ต้นจนจบ",
  "Somebody has been hanging about at the {a} camera for about {b} minutes": "มีคนป้วนเปี้ยนอยู่ที่กล้อง {a} มาประมาณ {b} นาทีแล้ว",
- "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "ใหม่ ปิดอยู่จนกว่าคุณจะเปิด (การตั้งค่า › ความปลอดภัยของกล้อง): แจ้งเตือนเมื่อมีคนป้วนเปี้ยนใกล้รถหรือบ้านสองสามนาที ไม่ว่าเวลาใด"
+ "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "ใหม่ ปิดอยู่จนกว่าคุณจะเปิด (การตั้งค่า › ความปลอดภัยของกล้อง): แจ้งเตือนเมื่อมีคนป้วนเปี้ยนใกล้รถหรือบ้านสองสามนาที ไม่ว่าเวลาใด",
+ "Add corners": "เพิ่มมุม",
+ "Resize garden": "ปรับขนาดสวน",
+ "Add a room part": "เพิ่มส่วนของห้อง",
+ "Footstool": "ที่พักเท้า",
+ "Cot": "เตียงเด็ก",
+ "Wooden fence": "รั้วไม้",
+ "Picket fence": "รั้วไม้ระแนง",
+ "Garden bench": "ม้านั่งในสวน",
+ "Rabbit hutch": "กรงกระต่าย"
 }

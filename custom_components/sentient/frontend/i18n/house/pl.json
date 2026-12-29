@@ -1,4 +1,7 @@
 {
+ "Review incidents and nearby timeline records, shape gardens and add connected room sections with more furnishings.": "Przeglądaj incydenty i pobliskie wpisy osi czasu, kształtuj ogrody oraz dodawaj połączone części pomieszczeń i więcej wyposażenia.",
+ "More battery and room-temperature questions are answered locally; rehearsals and appliance forecasts stay grounded in recorded evidence.": "Więcej pytań o baterie i temperaturę pomieszczeń ma odpowiedź lokalną; symulacje i prognozy pracy urządzeń opierają się na zapisanych danych.",
+ "Optional local AI fault drafts and reuse of exact Frigate review summaries can avoid unnecessary cloud requests.": "Opcjonalne lokalne szkice raportów usterek AI oraz ponowne użycie dokładnie pasujących podsumowań Frigate mogą uniknąć zbędnych zapytań do chmury.",
  "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "Gdy ogrzewanie z opóźnieniem zgłasza nową temperaturę, Sentient odpowiada raz i krótko, a odzywa się ponownie tylko wtedy, gdy się nie udało.",
  "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "Porównywanie temperatur w pokojach nie kończy się już słowami „Nie mogę potwierdzić dokładnej temperatury”, a godziny podane słownie też są sprawdzane.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "Na pytania o to, czy wskazana kamera wykryła kogoś w ostatnich godzinach, można teraz odpowiedzieć bezpośrednio na podstawie jej zapisów, bez AI.",
@@ -2338,5 +2341,14 @@
  "Sound": "Dźwięk",
  "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "Wykrywanie postawy zostało usunięte: szkielety, sprawdzanie ciała i ich ustawienia. Długie wizyty nadal odtwarzają się od początku do końca.",
  "Somebody has been hanging about at the {a} camera for about {b} minutes": "Ktoś kręci się przy kamerze {a} od około {b} min",
- "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "Nowość, wyłączona do czasu włączenia (Ustawienia › Bezpieczeństwo kamer): alert, gdy ktoś przez kilka minut kręci się przy samochodzie lub domu, o każdej porze."
+ "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "Nowość, wyłączona do czasu włączenia (Ustawienia › Bezpieczeństwo kamer): alert, gdy ktoś przez kilka minut kręci się przy samochodzie lub domu, o każdej porze.",
+ "Add corners": "Dodaj narożniki",
+ "Resize garden": "Zmień rozmiar ogrodu",
+ "Add a room part": "Dodaj część pokoju",
+ "Footstool": "Podnóżek",
+ "Cot": "Łóżeczko dziecięce",
+ "Wooden fence": "Drewniany płot",
+ "Picket fence": "Płot sztachetowy",
+ "Garden bench": "Ławka ogrodowa",
+ "Rabbit hutch": "Klatka dla królików"
 }

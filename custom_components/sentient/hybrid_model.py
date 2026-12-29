@@ -112,6 +112,9 @@ class HybridModel:
                 return None
         alerts = _alert_words(language)
         target, reason = self.candidate(code) if all(label in alerts for label in LABELS) else (None, "reference_unavailable")
+        if target and (owner._routing_alternative_busy
+                       or owner.background_trial.recovery_until > monotonic()):
+            target, reason = None, "alternative_busy_or_recovering"
         use_candidate = bool(target and options.get("hybrid_ai_use_candidate"))
         job = {**data, "entity_id": target} if use_candidate else data
         started = monotonic()
@@ -120,11 +123,15 @@ class HybridModel:
         attempts = []
         token = TEXT_JOB_ATTEMPTS.set(attempts)
         generation = owner._generation
+        if use_candidate:
+            owner._routing_alternative_busy = True
         try:
             result = (await async_generate(owner.hass, job, timeout, isolated_provider=use_candidate)).get("data")
             pack = validate(result)
             verified = verified_pack(pack, language, alerts)
         finally:
+            if use_candidate:
+                owner._routing_alternative_busy = False
             TEXT_JOB_ATTEMPTS.reset(token)
             if (attempts and generation == owner._generation and options is owner.options
                     and not rt.speech.guest_mode):

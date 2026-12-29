@@ -226,3 +226,55 @@ async def test_unavailable_light_is_not_counted_as_off(hass, house):
     hass.states.async_set("light.hallway_light", "unknown", {"friendly_name": "Hallway light"})
     answer, how, _, _ = await said(house, "Are all the lights off?")
     assert how == "local" and "can't read" in answer and "Hallway light" in answer
+
+
+@pytest.mark.parametrize("text", [
+    "Which room is the warmest, which is the coldest, and what's the difference?",
+    "Which rooms are the coldest and warmest and by how much?",
+    "What are the warmest and coldest rooms now?",
+])
+def test_exact_room_range_question(text):
+    query = facts.requested(text)
+    assert query and query.kind == "room_range"
+    assert facts.requested(text + " and turn on the heating") is None
+    assert facts.requested(text + " yesterday") is None
+
+
+async def test_room_extrema_and_difference_without_ai(hass, house):
+    result, how, _, _ = await said(house, "Which room is the warmest, which is the coldest, and what's the difference?")
+    assert how == "local"
+    assert result == ("Of the rooms I can read, Kitchen is warmest at 21°C, and Bedroom is coldest at 19.5°C. "
+                      "The difference is 1.5°C.")
+
+
+async def test_room_extrema_ties_and_unavailable_rooms(hass, house):
+    from tests.household_day import BED_TEMP, KIT_TEMP, LIV_TEMP
+
+    put(hass, LIV_TEMP, 21)
+    result, how, _, _ = await said(house, "Which rooms are warmest and coldest?")
+    assert how == "local" and "Kitchen and Living room are warmest" in result and "1.5°C" in result
+    put(hass, BED_TEMP, "unavailable")
+    result, how, _, _ = await said(house, "Which rooms are warmest and coldest?")
+    assert how == "local" and "2 rooms with usable readings" in result and "no measured difference" in result
+    put(hass, KIT_TEMP, "20", restored=True)
+    _, how, _, _ = await said(house, "Which rooms are warmest and coldest?")
+    assert how == "ai"
+
+
+async def test_room_extrema_exclude_private_and_hidden_choice(hass, house):
+    from tests.household_day import BED_TEMP, KIT_TEMP, LIV_TEMP
+
+    areas, entities = area_registry.async_get(hass), entity_registry.async_get(hass)
+    bedroom = areas.async_get_area_by_name("Bedroom")
+    kitchen = areas.async_get_area_by_name("Kitchen")
+    house.rt.profiles.for_area = lambda found: {"private": True} if found == bedroom.id else None
+    put(hass, BED_TEMP, 40)
+    result, how, _, _ = await said(house, "Which rooms are warmest and coldest?")
+    assert how == "local" and "Bedroom" not in result and "20.2°C" in result
+    # A hidden second sensor must stop the kitchen being silently treated as unambiguous.
+    hidden = entities.async_get_or_create("sensor", "test", "extra_temp", suggested_object_id="extra_temp")
+    entities.async_update_entity(hidden.entity_id, area_id=kitchen.id)
+    hass.states.async_set(hidden.entity_id, "30", {"device_class": "temperature", "unit_of_measurement": "°C"})
+    async_expose_entity(hass, "conversation", hidden.entity_id, False)
+    _, how, _, _ = await said(house, "Which rooms are warmest and coldest?")
+    assert how == "ai"

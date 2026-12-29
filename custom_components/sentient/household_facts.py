@@ -204,6 +204,16 @@ _COMPARE = re.compile(r"compare (?:the )?(?P<name>[\w' ]{1,48}?) (?P<noun>openin
 _WARMER = re.compile(r"(?P<which>which )?is (?:the )?(?P<name>[\w' ]{1,40}?) (?P<how>warmer|hotter|colder|cooler) than (?:the )?(?P<other>[\w' ]{1,40}?)(?: right now| now)?")
 _EXTREME_ROOM = re.compile(r"(?:which|what)(?: is|'s)?(?: the)? (?P<swap>(?:coldest|coolest|warmest|hottest) )?room(?: in the house)?(?: is)?(?: the)?"
                            r"(?P<how> ?(?:coldest|coolest|warmest|hottest))?(?: right now| now| at the moment)?")
+# A frequent two-part question: extrema and their measured spread, not two AI lookups.
+_EXTREME = r"(?:warmest|hottest|coldest|coolest)"
+_ROOM_RANGE = re.compile(
+    rf"(?:which room is(?: the)? (?P<a>{_EXTREME})(?: and)? which(?: room)? is(?: the)? (?P<b>{_EXTREME})"
+    rf"|which rooms? (?:is|are)(?: the)? (?P<c>{_EXTREME}) and(?: the)? (?P<d>{_EXTREME})"
+    rf"|what are(?: the)? (?P<e>{_EXTREME}) and(?: the)? (?P<f>{_EXTREME}) rooms)"
+    r"(?: in the house)?(?: right now| now| at the moment)?"
+    r"(?: and (?:what is(?: the)?(?: temperature)? difference(?: between them)?|by how much|how much (?:warmer|colder)))?"
+)
+_HOTTEST = {"warmest", "hottest"}
 _TEMP_AT = re.compile(rf"(?:what|how (?:warm|cold|hot)) was (?:the (?:temperature|temp) (?:in|of) )?(?:the )?(?P<name>[\w' ]{{1,40}}?)(?: temperature)? at (?P<at>{_CLOCK})")
 _TEMP_GOT = re.compile(r"how (?P<how>cold|cool|warm|hot) (?:did|has) (?:the )?(?P<name>[\w' ]{1,40}?) (?:get|got|gotten)(?: to)?")
 _TEMP_EXTREME = re.compile(r"what was the (?P<how>lowest|minimum|coldest|highest|maximum|warmest) (?:temperature|temp) (?:in|of) (?:the )?(?P<name>[\w' ]{1,40}?)")
@@ -326,6 +336,10 @@ def _core(core: str, when: str) -> Question | None:
         return Question("list", kind, match["verb"], other="many" if match["many"] else "any" if match["any"] else "which")
     if match := _WARMER.fullmatch(core):
         return None if when else Question("warmer", match["name"], match["how"], other=match["other"], current=bool(match["which"]))
+    if (match := _ROOM_RANGE.fullmatch(core)) and not when:
+        first, second = [word for word in match.groups() if word]
+        if (first in _HOTTEST) != (second in _HOTTEST):
+            return Question("room_range", current=True)
     if (match := _EXTREME_ROOM.fullmatch(core)) and bool(match["swap"]) != bool(match["how"]):
         return None if when else Question("room", change=(match["swap"] or match["how"]).strip())
     if match := _TEMP_AT.fullmatch(core):
@@ -379,14 +393,14 @@ def follow_up(text: str, prior: Question) -> Question | None:
         return None
     name, when = split
     if when and not name:
-        if prior.kind in ("list", "warmer", "room", "temp_at") or prior.current:
+        if prior.kind in ("list", "warmer", "room", "room_range", "temp_at") or prior.current:
             return None
         if prior.kind in ("more", "longer"):
             return None
         return replace(prior, window=when)
     name = re.sub(r"^(?:in )?(?:the |my |our )", "", name)
     if (not name or name in _PRONOUN or _NOT_A_NAME.search(name) or len(name.split()) > 4
-            or prior.kind in ("list", "warmer", "room")):
+            or prior.kind in ("list", "warmer", "room", "room_range")):
         return None
     return replace(prior, subject=name, window=when or prior.window)
 
@@ -693,9 +707,22 @@ def _figure(value: float, unit: str) -> str:
 
 
 def _temperature_now(hass, rt, area, readable, now, unit) -> float | None:
-    source = heating._room_temperature(hass, area, readable) or _only_sensor(hass, area, readable)
-    state = hass.states.get(source) if isinstance(source, str) else hass.states.get(source.entity) if source else None
-    if state is None or heating._private_area(rt, area.id):
+    if heating._private_area(rt, area.id):
+        return None
+    # An explicit sensor that is inaccessible or ambiguous must not silently be
+    # replaced by a different sensor. Without a chosen sensor, require one
+    # candidate before checking exposure and permissions, not one visible candidate.
+    if getattr(area, "temperature_entity_id", None):
+        source = heating._room_temperature(hass, area, readable)
+    else:
+        registry = entity_registry.async_get(hass)
+        candidates = [s.entity_id for s in hass.states.async_all("sensor")
+                      if s.attributes.get("device_class") == "temperature"
+                      and area_of(hass, s.entity_id) == area.id
+                      and not getattr(registry.async_get(s.entity_id), "entity_category", None)]
+        source = heating._source(hass, candidates[0], "sensor", readable) if len(candidates) == 1 else None
+    state = hass.states.get(source.entity) if source else None
+    if state is None:
         return None
     if now - getattr(state, "last_reported", state.last_updated) > STALE_READING or state.attributes.get("restored"):
         return None
@@ -724,15 +751,33 @@ def _only_sensor(hass, area, readable) -> str | None:
 async def _answer_room(hass, rt, q: Question, readable, now: datetime) -> str | None:
     unit = display_unit(hass, rt.options)
     areas = area_registry.async_get(hass).async_list_areas()
-    if q.kind == "room":
-        found = [(value, area.name) for area in areas if (value := _temperature_now(hass, rt, area, readable, now, unit)) is not None]
+    if q.kind in ("room", "room_range"):
+        found = [(round(value, 1), area.name) for area in areas
+                 if (value := _temperature_now(hass, rt, area, readable, now, unit)) is not None]
         if len(found) < 2:
             return None
-        found.sort(reverse=q.change in ("warmest", "hottest"))
-        (value, name), (second, other) = found[:2]
-        if round(value, 1) == round(second, 1):
-            return f"{name} and {other} are the {q.change}, both at {_figure(value, unit)}."
-        return f"{name} is the {q.change}, at {_figure(value, unit)}. Next is {other} at {_figure(second, unit)}."
+        found.sort()
+        cold, warm = found[0][0], found[-1][0]
+        if q.kind == "room_range":
+            if cold == warm:
+                return (f"All {len(found)} rooms with usable readings report {_figure(warm, unit)} "
+                        "to the nearest tenth of a degree. There's no measured difference.")
+            warmest = _listed([name for value, name in found if value == warm])
+            coldest = _listed([name for value, name in found if value == cold])
+            return (f"Of the rooms I can read, {warmest} {'is' if sum(v == warm for v, _ in found) == 1 else 'are'} "
+                    f"warmest at {_figure(warm, unit)}, and {coldest} "
+                    f"{'is' if sum(v == cold for v, _ in found) == 1 else 'are'} coldest at {_figure(cold, unit)}. "
+                    f"The difference is {_figure(warm - cold, unit)}.")
+        # The requested extreme is only established among readable rooms.
+        if q.change in _HOTTEST:
+            found.reverse()
+        value = found[0][0]
+        tied = [name for reading, name in found if reading == value]
+        if len(tied) > 1:
+            return f"Of the rooms I can read, {_listed(tied)} are the {q.change}, at {_figure(value, unit)}."
+        second, other = found[1]
+        return (f"Of the rooms I can read, {tied[0]} is the {q.change}, at {_figure(value, unit)}. "
+                f"Next is {other} at {_figure(second, unit)}.")
     area = heating._named_area(hass, _label(q.subject))
     if area is None or heating._private_area(rt, area.id):
         return None
@@ -886,7 +931,7 @@ async def async_answer(hass, rt, q: Question, context, device_id=None, satellite
     now = dt_util.utcnow()
     if q.kind == "list":
         said = _answer_list(hass, rt, q, readable)
-    elif q.kind in ("room", "warmer", "temp_at", "temp_low", "temp_high"):
+    elif q.kind in ("room", "room_range", "warmer", "temp_at", "temp_low", "temp_high"):
         said = await _answer_room(hass, rt, q, readable, now)
     else:
         said = await _answer_device(hass, rt, q, readable, now)

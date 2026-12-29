@@ -210,3 +210,93 @@ async def test_non_text_state_names_keep_separate_batteries_on_one_device(hass: 
         hass.states.async_set(entity.entity_id, level, {"friendly_name": object(), "device_class": "battery"})
     reports = readings(hass, lambda eid: eid.startswith("sensor.dual_"))
     assert reports == [{"name": "dual primary", "level": "31%"}, {"name": "dual secondary", "level": "47%"}]
+
+
+async def test_current_battery_level_does_not_need_an_ai(hass):
+    from unittest.mock import AsyncMock, patch
+
+    from tests.test_voice_sessions_control import agent, request, response
+
+    await _api(hass)
+    obj, _ = agent(hass, {"instant_answers": True})
+    with patch.object(obj, "_async_process_legacy", AsyncMock(return_value=response("from the AI"))) as ai:
+        result = await obj.async_process(request("How much battery does the back door sensor have left?", cid=None))
+        assert result.response.speech["plain"]["speech"] == "The backdoor sensor last reported 75% battery."
+        ai.assert_not_awaited()
+
+
+async def test_current_battery_match_is_bounded_and_permission_checked(hass):
+    from unittest.mock import AsyncMock, patch
+
+    from homeassistant.core import Context
+
+    from custom_components.sentient.instant import async_answer
+
+    await _api(hass)
+    runtime = SimpleNamespace(options={"instant_answers": True}, speech=SimpleNamespace(guest_mode=False))
+    ask = lambda q: async_answer(hass, runtime, q, None)  # noqa: E731
+    assert await ask("What's the battery level on the front door?") == "The frontdoor sensor last reported 50% battery."
+    assert await ask("What battery level does the back door report?") == "The backdoor sensor last reported 75% battery."
+    assert await ask("How much battery has the back door sensor got?") == "The backdoor sensor last reported 75% battery."
+    assert await ask("How much charge has the back door got left?") == "The backdoor sensor last reported 75% battery."
+    assert await ask("What's the battery level of the phone?") == "I don't have a usable battery reading for the Phone right now."
+    for question in ("What's the battery level on the door?", "What's the battery level on the back door yesterday?",
+                     "How much battery does the back door and the front door have left?",
+                     "What was the battery level on the back door yesterday?",
+                     "How much battery has the back door sensor got tomorrow?",
+                     "How much battery has the back door sensor got yesterday?",
+                     "How much battery does the back door have left and turn on the light?"):
+        assert await ask(question) is None
+    assert await async_answer(hass, runtime, "What's the battery level on the front door?", None, public_only=True) is None
+    runtime.speech.guest_mode = True
+    assert await ask("What's the battery level on the front door?") is None
+    runtime.speech.guest_mode = False
+    runtime.profiles = SimpleNamespace(for_device=lambda _id: {"private": True})
+    assert await async_answer(hass, runtime, "What's the battery level on the front door?", None, "private-room") is None
+    runtime.options["instant_answers"] = False
+    assert await ask("What's the battery level on the front door?") is None
+    runtime.options["instant_answers"] = True
+    user = SimpleNamespace(is_active=True, permissions=SimpleNamespace(check_entity=lambda *_: False))
+    with patch.object(hass.auth, "async_get_user", AsyncMock(return_value=user)):
+        assert await async_answer(hass, runtime, "What's the battery level on the back door?", Context(user_id="limited")) is None
+    hass.states.async_set("sensor.other_back_door_battery", "12",
+                          {"friendly_name": "Back door Battery", "device_class": "battery"})
+    user.permissions.check_entity = lambda entity, *_: entity != "sensor.other_back_door_battery"
+    with patch.object(hass.auth, "async_get_user", AsyncMock(return_value=user)):
+        # An inaccessible equally named device must not silently resolve to the other battery.
+        assert await async_answer(hass, runtime, "What's the battery level on the back door?", Context(user_id="limited")) is None
+
+
+async def test_local_low_battery_list_uses_threshold_unknowns_and_permissions(hass):
+    from unittest.mock import AsyncMock, patch
+
+    from homeassistant.core import Context
+
+    from custom_components.sentient.instant import async_answer
+
+    await _api(hass)
+    runtime = SimpleNamespace(options={"instant_answers": True, "battery_threshold": 60})
+    hass.states.async_set("sensor.bad_battery", "nan", {"friendly_name": "Bad Battery", "device_class": "battery"})
+    hass.states.async_set("sensor.restored_battery", "10",
+                          {"friendly_name": "Restored Battery", "device_class": "battery", "restored": True})
+    hass.states.async_set("sensor.edge_battery", "59.9", {"friendly_name": "Edge Battery", "device_class": "battery"})
+    hass.states.async_set("sensor.access_token_battery", "1",
+                          {"friendly_name": "Access token Battery", "device_class": "battery"})
+    # An inaccessible companion with an identical label cannot make an authorised
+    # high battery appear low, nor should its distinct private label be spoken.
+    hass.states.async_set("sensor.hidden_back_door_battery", "1",
+                          {"friendly_name": "backdoor sensor Battery", "device_class": "battery"})
+    hass.states.async_set("sensor.hidden_room_battery", "5",
+                          {"friendly_name": "Hidden room Battery", "device_class": "battery"})
+    user = SimpleNamespace(is_active=True, permissions=SimpleNamespace(
+        check_entity=lambda eid, *_: eid not in {"sensor.frontdoor_sensor_battery", "sensor.hidden_back_door_battery",
+                                                  "sensor.hidden_room_battery"}))
+    with patch.object(hass.auth, "async_get_user", AsyncMock(return_value=user)):
+        result = await async_answer(hass, runtime, "Any batteries running low?", Context(user_id="limited"))
+    assert result == "Reported batteries below 60%: Edge, 59.9%. 3 batteries have no usable reading."
+    hass.states.async_remove("sensor.hidden_back_door_battery")
+    hass.states.async_remove("sensor.hidden_room_battery")
+    runtime.options["battery_threshold"] = 20
+    result = await async_answer(hass, runtime, "Which devices have low batteries?", None)
+    assert result == "No battery readings I can see are below 20%. 3 batteries have no usable reading."
+    assert await async_answer(hass, runtime, "Any batteries running low?", None, public_only=True) is None

@@ -285,7 +285,9 @@ class Thinker:
             from .rehearse import async_rehearse
 
             tried = await async_rehearse(self.hass, brain.ledger, config)
-            if not tried["ok"] or not tried["runs"] or tried["against"] > MAX_AGAINST * tried["runs"]:
+            if (not tried["ok"] or not tried["runs"] or tried["against"] > MAX_AGAINST * tried["runs"]
+                    or tried["unknown_conditions"]
+                    or tried["wanted"] + tried["already"] < PROVE_SHARE * tried["runs"]):
                 continue
             said = routine.describe().rstrip(".")
             if self.ideas.add(idea, "draft", f"Make an automation for this: {said[0].lower()}{said[1:]}",

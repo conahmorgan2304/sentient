@@ -833,6 +833,7 @@
  "PUT AWAY": "להרחיק",
  "Parcel": "חבילה",
  "Party": "מסיבה",
+ "Past start forecasts: mean error {a} min ({b} checked)": "תחזיות קודמות בעת ההפעלה: שגיאה ממוצעת {a} דקות ({b} נבדקו)",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "אנשים על המצלמות: המסלול שלהם מאחד למשנהו, מישהו בגן ללא פתיחת השער, מישהו בערך בלילה.",
  "Perimeter": "היקף",
  "Perimeter clear": "ההיקף פנוי",
@@ -1918,5 +1919,17 @@
  "Mark at least two spots, as far apart as you can. Four or more is better.": "סמנו לפחות שתי נקודות, רחוקות זו מזו ככל האפשר. ארבע או יותר עדיף.",
  "Use the better angle": "שימוש בזווית הטובה יותר",
  "Forget the last spot": "לשכוח את הנקודה האחרונה",
- "Stop marking spots": "הפסקת סימון הנקודות"
+ "Stop marking spots": "הפסקת סימון הנקודות",
+ "REVIEW TIMELINE": "סקירת ציר הזמן",
+ "REPLAY UNAVAILABLE": "שחזור אינו זמין",
+ "OBSERVED": "נצפה",
+ "INFERRED": "הוסק",
+ "FIRST RECORD": "רשומה ראשונה",
+ "LAST RECORD": "רשומה אחרונה",
+ "Retained records only. Missing records do not mean nothing happened.": "רק רשומות שנשמרו. היעדר רשומות לא אומר שלא קרה דבר.",
+ "INCIDENT EVIDENCE": "ראיות לאירוע",
+ "NO RECORDS RETAINED": "אין רשומות שמורות",
+ "NEARBY TIMELINE RECORDS": "רשומות סמוכות בזמן",
+ "Close in time does not mean connected.": "סמיכות בזמן אינה מעידה על קשר.",
+ "More records were omitted.": "רשומות נוספות הושמטו."
 }

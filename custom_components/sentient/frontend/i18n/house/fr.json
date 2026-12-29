@@ -1,4 +1,7 @@
 {
+ "Review incidents and nearby timeline records, shape gardens and add connected room sections with more furnishings.": "Consultez les incidents et les événements proches dans la chronologie, façonnez les jardins et ajoutez des parties de pièces reliées avec davantage de mobilier.",
+ "More battery and room-temperature questions are answered locally; rehearsals and appliance forecasts stay grounded in recorded evidence.": "Davantage de questions sur les batteries et les températures sont traitées localement ; les simulations et les prévisions des appareils s'appuient sur les données enregistrées.",
+ "Optional local AI fault drafts and reuse of exact Frigate review summaries can avoid unnecessary cloud requests.": "Les brouillons facultatifs de rapports d'erreur par IA locale et la réutilisation de résumés Frigate exacts peuvent éviter des requêtes inutiles au cloud.",
  "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "Quand le chauffage tarde à signaler une nouvelle température, Sentient donne une seule réponse courte et ne reparle que si cela n'a pas marché.",
  "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "Comparer la température des pièces ne se termine plus par « Je ne peux pas confirmer la température exacte », et les heures dites en toutes lettres sont aussi vérifiées.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "Les questions demandant si une caméra précise a détecté quelqu’un au cours des dernières heures peuvent désormais être traitées directement à partir de ses relevés, sans IA.",
@@ -2338,5 +2341,14 @@
  "Sound": "Son",
  "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "La détection de posture a été retirée : les squelettes, les vérifications du corps et leurs réglages. Les longues visites sont toujours lues du début à la fin.",
  "Somebody has been hanging about at the {a} camera for about {b} minutes": "Quelqu’un rôde près de la caméra {a} depuis environ {b} minutes",
- "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "Nouveau, désactivé tant que vous ne l’activez pas (Réglages › Sécurité des caméras) : une alerte quand quelqu’un rôde près de la voiture ou de la maison pendant quelques minutes, à toute heure."
+ "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "Nouveau, désactivé tant que vous ne l’activez pas (Réglages › Sécurité des caméras) : une alerte quand quelqu’un rôde près de la voiture ou de la maison pendant quelques minutes, à toute heure.",
+ "Add corners": "Ajouter des angles",
+ "Resize garden": "Redimensionner le jardin",
+ "Add a room part": "Ajouter une partie de pièce",
+ "Footstool": "Repose-pieds",
+ "Cot": "Lit à barreaux",
+ "Wooden fence": "Clôture en bois",
+ "Picket fence": "Clôture à lattes",
+ "Garden bench": "Banc de jardin",
+ "Rabbit hutch": "Clapier"
 }

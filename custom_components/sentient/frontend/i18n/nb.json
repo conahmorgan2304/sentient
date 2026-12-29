@@ -833,6 +833,7 @@
  "PUT AWAY": "LEGGE BORT",
  "Parcel": "Pakke",
  "Party": "Fest",
+ "Past start forecasts: mean error {a} min ({b} checked)": "Tidligere startprognoser: gjennomsnittlig feil {a} min ({b} kontrollert)",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "Mennesker på kameraene: deres rute fra det ene til det neste, noen i hagen uten porten som åpner seg, noen om natten.",
  "Perimeter": "Perimeter",
  "Perimeter clear": "Perimeter fri",
@@ -1918,5 +1919,17 @@
  "Mark at least two spots, as far apart as you can. Four or more is better.": "Merk minst to steder, så langt fra hverandre som mulig. Fire eller flere er bedre.",
  "Use the better angle": "Bruk den bedre vinkelen",
  "Forget the last spot": "Glem det siste stedet",
- "Stop marking spots": "Slutt å merke steder"
+ "Stop marking spots": "Slutt å merke steder",
+ "REVIEW TIMELINE": "GJENNOMGÅ TIDSLINJEN",
+ "REPLAY UNAVAILABLE": "AVSPILLING IKKE TILGJENGELIG",
+ "OBSERVED": "OBSERVERT",
+ "INFERRED": "UTLEDET",
+ "FIRST RECORD": "FØRSTE REGISTRERING",
+ "LAST RECORD": "SISTE REGISTRERING",
+ "Retained records only. Missing records do not mean nothing happened.": "Bare bevarte registreringer. Manglende registreringer betyr ikke at ingenting skjedde.",
+ "INCIDENT EVIDENCE": "BEVIS FOR HENDELSEN",
+ "NO RECORDS RETAINED": "INGEN BEVARTE REGISTRERINGER",
+ "NEARBY TIMELINE RECORDS": "REGISTRERINGER NÆR I TID",
+ "Close in time does not mean connected.": "Nærhet i tid betyr ikke sammenheng.",
+ "More records were omitted.": "Flere registreringer ble utelatt."
 }

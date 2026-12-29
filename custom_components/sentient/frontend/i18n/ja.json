@@ -833,6 +833,7 @@
  "PUT AWAY": "しまう",
  "Parcel": "荷物",
  "Party": "パーティー",
+ "Past start forecasts: mean error {a} min ({b} checked)": "過去の開始時予測：平均誤差 {a} 分（{b} 件を検証）",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "カメラに映る人々: ある場所から次の場所へのルート、門が開いていない庭にいる誰か、夜の周りにいる誰か。",
  "Perimeter": "周囲",
  "Perimeter clear": "周囲は異常なし",
@@ -1918,5 +1919,17 @@
  "Mark at least two spots, as far apart as you can. Four or more is better.": "できるだけ離れた2か所以上に印を付けてください。4か所以上ならさらに正確です。",
  "Use the better angle": "より良い角度を使う",
  "Forget the last spot": "最後の場所を取り消す",
- "Stop marking spots": "印を付けるのをやめる"
+ "Stop marking spots": "印を付けるのをやめる",
+ "REVIEW TIMELINE": "タイムラインを確認",
+ "REPLAY UNAVAILABLE": "再生できません",
+ "OBSERVED": "観測済み",
+ "INFERRED": "推定",
+ "FIRST RECORD": "最初の記録",
+ "LAST RECORD": "最後の記録",
+ "Retained records only. Missing records do not mean nothing happened.": "保持された記録のみ。記録がないことは何も起きなかったことを意味しません。",
+ "INCIDENT EVIDENCE": "事案の証拠",
+ "NO RECORDS RETAINED": "保持された記録なし",
+ "NEARBY TIMELINE RECORDS": "時間的に近い記録",
+ "Close in time does not mean connected.": "時刻が近くても関連があるとは限りません。",
+ "More records were omitted.": "他の記録は省略されました。"
 }

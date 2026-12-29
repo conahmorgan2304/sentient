@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.15.0
+
+- **Security and Timeline:** administrators can review the retained evidence for an incident, or an individual timeline record, alongside activity 15 minutes either side. Recorded incident evidence is separate from coincident activity, with observed, inferred and unknown states and an indication when records are omitted. Missing records do not establish that nothing happened. This read-only view makes no AI calls and is unavailable in Guest mode.
+- **3D house:** turn a rectangular garden into an editable outline directly, add corners up to the existing 16-point limit, add joined rectangular parts to indoor rooms, and place furniture inside irregular gardens more easily. New wooden and picket fences, garden bench, rabbit hutch, cot and footstool. The new items are decorative, not evidence or devices.
+- **Local answers:** exact current battery-level and low-battery questions use the existing local Instant answers path. The warmest and coldest rooms and their temperature difference can be read from usable, permitted sensors without AI. Ambiguous, unavailable or private readings are not guessed.
+- **Automation rehearsal:** use recorded historical anchors rather than today's state, retain unknown conditions and incomplete outcomes, and refuse unrecorded or unsupported triggers. Learned automation suggestions need adequate recorded support. No devices are changed by rehearsal.
+- **Appliance predictions:** completion estimates account for elapsed time and do not show a finish time already in the past. Start-of-run forecast errors are measured against continuously observed completions and shown on the existing appliance card.
+- **Local AI fault drafts:** optional, off by default, under AI looks. Use the explicitly confirmed zero-estimate local AI Task alternative for read-only fault write-up suggestions. Drafts are labelled, structurally and syntactically checked, and never executed. The background slot, voice and Frigate resource safeguards, privacy checks and ten-minute no-result watchdog remain; an invalid local draft can fall back to the existing provider in a valid context.
+- **Frigate:** if the event lookup cannot find its exact saved review summary, try the finished review ID within the same lookup deadline before asking AI to describe it again. Camera, times, severity and detection scope must agree; necessary second looks and ordinary fallback still apply. Diagnostics count actual recovered summaries, not billed savings.
+
 ## 2.14.2
 
 - **Heating that reports late:** some thermostats take longer than three seconds to report a new temperature. Sentient used to say “it hasn't changed yet”, then make a second announcement once it had. It now says “I've asked the heating for 21 degrees. I'll tell you if it doesn't change.” and only speaks again if it didn't work. After a thermostat has reported late once, Sentient stops waiting for it before replying, until it reports quickly again. This is kept in memory only.

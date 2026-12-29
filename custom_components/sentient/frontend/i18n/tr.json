@@ -833,6 +833,7 @@
  "PUT AWAY": "BİR KENARA KOYMAK",
  "Parcel": "Paket",
  "Party": "Parti",
+ "Past start forecasts: mean error {a} min ({b} checked)": "Önceki başlangıç tahminleri: ortalama hata {a} dk ({b} kontrol edildi)",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "Kameralardaki insanlar: birinden diğerine rotaları, bahçede kapısı açılmayan biri, gece etrafta olan biri.",
  "Perimeter": "Çevre",
  "Perimeter clear": "Çevre temiz",
@@ -1918,5 +1919,17 @@
  "Mark at least two spots, as far apart as you can. Four or more is better.": "Birbirinden olabildiğince uzak en az iki nokta işaretleyin. Dört veya daha fazlası daha iyidir.",
  "Use the better angle": "Daha iyi açıyı kullan",
  "Forget the last spot": "Son noktayı unut",
- "Stop marking spots": "Nokta işaretlemeyi bırak"
+ "Stop marking spots": "Nokta işaretlemeyi bırak",
+ "REVIEW TIMELINE": "ZAMAN ÇİZELGESİNİ İNCELE",
+ "REPLAY UNAVAILABLE": "TEKRAR OYNATMA KULLANILAMIYOR",
+ "OBSERVED": "GÖZLEMLENDİ",
+ "INFERRED": "ÇIKARIM",
+ "FIRST RECORD": "İLK KAYIT",
+ "LAST RECORD": "SON KAYIT",
+ "Retained records only. Missing records do not mean nothing happened.": "Yalnızca saklanan kayıtlar. Kayıt eksikliği hiçbir şey olmadığı anlamına gelmez.",
+ "INCIDENT EVIDENCE": "OLAY KANITLARI",
+ "NO RECORDS RETAINED": "SAKLANAN KAYIT YOK",
+ "NEARBY TIMELINE RECORDS": "ZAMANCA YAKIN KAYITLAR",
+ "Close in time does not mean connected.": "Zamansal yakınlık bağlantı anlamına gelmez.",
+ "More records were omitted.": "Başka kayıtlar gösterilmedi."
 }

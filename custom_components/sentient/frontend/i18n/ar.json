@@ -833,6 +833,7 @@
  "PUT AWAY": "وضع بعيدا",
  "Parcel": "طرد",
  "Party": "حفلة",
+ "Past start forecasts: mean error {a} min ({b} checked)": "توقعات البدء السابقة: متوسط الخطأ {a} دقيقة ({b} تم التحقق منها)",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "الأشخاص الذين يظهرون أمام الكاميرات: طريقهم من شخص إلى آخر، شخص ما في الحديقة دون أن تفتح البوابة، أي شخص يتجول في الليل.",
  "Perimeter": "المحيط",
  "Perimeter clear": "المحيط آمن",
@@ -1918,5 +1919,17 @@
  "Mark at least two spots, as far apart as you can. Four or more is better.": "حدد نقطتين على الأقل، متباعدتين قدر الإمكان. أربع نقاط أو أكثر أفضل.",
  "Use the better angle": "استخدم الزاوية الأفضل",
  "Forget the last spot": "انسَ النقطة الأخيرة",
- "Stop marking spots": "أوقف تحديد النقاط"
+ "Stop marking spots": "أوقف تحديد النقاط",
+ "REVIEW TIMELINE": "مراجعة الخط الزمني",
+ "REPLAY UNAVAILABLE": "إعادة العرض غير متاحة",
+ "OBSERVED": "تمت ملاحظته",
+ "INFERRED": "مستنتج",
+ "FIRST RECORD": "أول سجل",
+ "LAST RECORD": "آخر سجل",
+ "Retained records only. Missing records do not mean nothing happened.": "السجلات المحتفظ بها فقط. غياب السجلات لا يعني أن شيئاً لم يحدث.",
+ "INCIDENT EVIDENCE": "أدلة الحادثة",
+ "NO RECORDS RETAINED": "لا توجد سجلات محفوظة",
+ "NEARBY TIMELINE RECORDS": "سجلات الخط الزمني القريبة",
+ "Close in time does not mean connected.": "التقارب الزمني لا يعني وجود صلة.",
+ "More records were omitted.": "تم استبعاد سجلات أخرى."
 }

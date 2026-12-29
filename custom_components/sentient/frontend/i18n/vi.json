@@ -833,6 +833,7 @@
  "PUT AWAY": "CẤT ĐI",
  "Parcel": "Bưu kiện",
  "Party": "Tiệc",
+ "Past start forecasts: mean error {a} min ({b} checked)": "Dự báo trước đây khi bắt đầu: sai số trung bình {a} phút (đã kiểm tra {b} lần)",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "Những người trên camera: lộ trình của họ từ nơi này sang nơi khác, ai đó trong vườn không mở cổng, bất kỳ ai về đêm.",
  "Perimeter": "Vành đai",
  "Perimeter clear": "Vành đai an toàn",
@@ -1918,5 +1919,17 @@
  "Mark at least two spots, as far apart as you can. Four or more is better.": "Đánh dấu ít nhất hai điểm, càng xa nhau càng tốt. Bốn điểm trở lên thì tốt hơn.",
  "Use the better angle": "Dùng góc tốt hơn",
  "Forget the last spot": "Bỏ điểm cuối cùng",
- "Stop marking spots": "Ngừng đánh dấu điểm"
+ "Stop marking spots": "Ngừng đánh dấu điểm",
+ "REVIEW TIMELINE": "XEM LẠI DÒNG THỜI GIAN",
+ "REPLAY UNAVAILABLE": "KHÔNG THỂ PHÁT LẠI",
+ "OBSERVED": "ĐÃ QUAN SÁT",
+ "INFERRED": "ĐÃ SUY LUẬN",
+ "FIRST RECORD": "BẢN GHI ĐẦU TIÊN",
+ "LAST RECORD": "BẢN GHI CUỐI",
+ "Retained records only. Missing records do not mean nothing happened.": "Chỉ những bản ghi còn lưu. Không có bản ghi không có nghĩa là không có gì xảy ra.",
+ "INCIDENT EVIDENCE": "BẰNG CHỨNG SỰ CỐ",
+ "NO RECORDS RETAINED": "KHÔNG CÓ BẢN GHI ĐƯỢC LƯU",
+ "NEARBY TIMELINE RECORDS": "BẢN GHI GẦN THỜI ĐIỂM NÀY",
+ "Close in time does not mean connected.": "Gần nhau về thời gian không có nghĩa là liên quan.",
+ "More records were omitted.": "Các bản ghi khác đã bị lược bỏ."
 }

@@ -435,7 +435,8 @@ class AIGate:
                                                 or state.state == "unavailable"):
                 target = ai  # never route to an absent AI Task provider
                 proposal = {"switched": False, "reason": "alternative_unavailable"}
-            if proposal.get("switched") and self._background_busy():
+            if proposal.get("switched") and (self._background_busy()
+                                              or self.background_trial.recovery_until > monotonic()):
                 # Do not start competing local jobs during an active voice turn, or
                 # queue several background requests on the same alternative model.
                 target = ai

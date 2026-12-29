@@ -833,6 +833,7 @@
  "PUT AWAY": "PUSE DEOPARTE",
  "Parcel": "Colet",
  "Party": "Petrecere",
+ "Past start forecasts: mean error {a} min ({b} checked)": "Estimări anterioare la pornire: eroare medie {a} min ({b} verificate)",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "Oamenii de pe camere: traseul lor de la unul la altul, cineva în grădină fără să se deschidă poarta, oricine în timpul nopții.",
  "Perimeter": "Perimetru",
  "Perimeter clear": "Perimetru liber",
@@ -1918,5 +1919,17 @@
  "Mark at least two spots, as far apart as you can. Four or more is better.": "Marcați cel puțin două puncte, cât mai departe unul de altul. Patru sau mai multe este mai bine.",
  "Use the better angle": "Folosește unghiul mai bun",
  "Forget the last spot": "Uită ultimul punct",
- "Stop marking spots": "Oprește marcarea punctelor"
+ "Stop marking spots": "Oprește marcarea punctelor",
+ "REVIEW TIMELINE": "REVIZUIEȘTE CRONOLOGIA",
+ "REPLAY UNAVAILABLE": "REDARE INDISPONIBILĂ",
+ "OBSERVED": "OBSERVAT",
+ "INFERRED": "DEDUS",
+ "FIRST RECORD": "PRIMA ÎNREGISTRARE",
+ "LAST RECORD": "ULTIMA ÎNREGISTRARE",
+ "Retained records only. Missing records do not mean nothing happened.": "Doar înregistrările păstrate. Lipsa înregistrărilor nu înseamnă că nu s-a întâmplat nimic.",
+ "INCIDENT EVIDENCE": "DOVEZI ALE INCIDENTULUI",
+ "NO RECORDS RETAINED": "NICIO ÎNREGISTRARE PĂSTRATĂ",
+ "NEARBY TIMELINE RECORDS": "ÎNREGISTRĂRI APROPIATE ÎN TIMP",
+ "Close in time does not mean connected.": "Apropierea în timp nu implică o legătură.",
+ "More records were omitted.": "Alte înregistrări au fost omise."
 }

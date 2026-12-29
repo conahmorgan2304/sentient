@@ -1,4 +1,7 @@
 {
+ "Review incidents and nearby timeline records, shape gardens and add connected room sections with more furnishings.": "Revise incidentes e registros próximos da linha do tempo, modele jardins e adicione seções de cômodos conectadas com mais móveis.",
+ "More battery and room-temperature questions are answered locally; rehearsals and appliance forecasts stay grounded in recorded evidence.": "Mais perguntas sobre baterias e temperaturas dos cômodos são respondidas localmente; simulações e previsões de aparelhos se baseiam em evidências registradas.",
+ "Optional local AI fault drafts and reuse of exact Frigate review summaries can avoid unnecessary cloud requests.": "Rascunhos opcionais de falhas com IA local e o reaproveitamento de resumos exatos do Frigate podem evitar solicitações desnecessárias à nuvem.",
  "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "Quando o aquecimento demora a informar uma nova temperatura, o Sentient dá uma única resposta curta e só fala de novo se não funcionou.",
  "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "Comparar as temperaturas dos cômodos não termina mais em “Não consigo confirmar a temperatura exata”, e os horários ditos por extenso também são verificados.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "Perguntas sobre se uma câmera específica detectou alguém nas últimas horas agora podem ser respondidas diretamente com seus registros, sem IA.",
@@ -2338,5 +2341,14 @@
  "Sound": "Som",
  "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "A detecção de postura foi removida: os esqueletos, as verificações do corpo e suas configurações. Visitas longas continuam sendo reproduzidas do início ao fim.",
  "Somebody has been hanging about at the {a} camera for about {b} minutes": "Alguém está rondando perto da câmera {a} há cerca de {b} minutos",
- "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "Novo, desligado até você ativar (Configurações › Segurança das câmeras): um aviso quando alguém ronda o carro ou a casa por alguns minutos, a qualquer hora."
+ "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "Novo, desligado até você ativar (Configurações › Segurança das câmeras): um aviso quando alguém ronda o carro ou a casa por alguns minutos, a qualquer hora.",
+ "Add corners": "Adicionar cantos",
+ "Resize garden": "Redimensionar o jardim",
+ "Add a room part": "Adicionar parte do cômodo",
+ "Footstool": "Apoio para os pés",
+ "Cot": "Berço",
+ "Wooden fence": "Cerca de madeira",
+ "Picket fence": "Cerca de ripas",
+ "Garden bench": "Banco de jardim",
+ "Rabbit hutch": "Coelheira"
 }

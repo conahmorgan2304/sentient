@@ -1,4 +1,7 @@
 {
+ "Review incidents and nearby timeline records, shape gardens and add connected room sections with more furnishings.": "Tinjau insiden dan catatan linimasa di sekitarnya, bentuk taman dan tambahkan bagian ruangan yang terhubung dengan lebih banyak perabot.",
+ "More battery and room-temperature questions are answered locally; rehearsals and appliance forecasts stay grounded in recorded evidence.": "Lebih banyak pertanyaan baterai dan suhu ruangan dijawab secara lokal; simulasi dan prakiraan perangkat didasarkan pada bukti yang tercatat.",
+ "Optional local AI fault drafts and reuse of exact Frigate review summaries can avoid unnecessary cloud requests.": "Draf laporan gangguan AI lokal opsional dan penggunaan ulang ringkasan tinjauan Frigate yang tepat dapat menghindari permintaan cloud yang tidak perlu.",
  "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "Saat pemanas lambat melaporkan suhu baru, Sentient memberi satu jawaban singkat dan hanya berbicara lagi jika tidak berhasil.",
  "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "Membandingkan suhu ruangan tidak lagi berakhir dengan “Saya tidak dapat memastikan suhu yang tepat”, dan waktu yang diucapkan dengan kata-kata juga diperiksa.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "Pertanyaan apakah kamera tertentu melihat seseorang dalam beberapa jam terakhir kini dapat dijawab langsung dari catatannya, tanpa AI.",
@@ -2338,5 +2341,14 @@
  "Sound": "Suara",
  "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "Deteksi pose telah dihapus: kerangka, pemeriksaan tubuh, dan pengaturannya. Kunjungan panjang tetap diputar dari awal sampai akhir.",
  "Somebody has been hanging about at the {a} camera for about {b} minutes": "Seseorang mondar-mandir di kamera {a} selama sekitar {b} menit",
- "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "Baru, mati sampai dinyalakan (Pengaturan › Keamanan kamera): peringatan saat seseorang mondar-mandir di dekat mobil atau rumah selama beberapa menit, pada jam berapa pun."
+ "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "Baru, mati sampai dinyalakan (Pengaturan › Keamanan kamera): peringatan saat seseorang mondar-mandir di dekat mobil atau rumah selama beberapa menit, pada jam berapa pun.",
+ "Add corners": "Tambahkan sudut",
+ "Resize garden": "Ubah ukuran taman",
+ "Add a room part": "Tambahkan bagian ruangan",
+ "Footstool": "Bangku kaki",
+ "Cot": "Ranjang bayi",
+ "Wooden fence": "Pagar kayu",
+ "Picket fence": "Pagar bilah",
+ "Garden bench": "Bangku taman",
+ "Rabbit hutch": "Kandang kelinci"
 }

@@ -833,6 +833,7 @@
  "PUT AWAY": "치워두다",
  "Parcel": "택배",
  "Party": "파티",
+ "Past start forecasts: mean error {a} min ({b} checked)": "이전 시작 시 예측: 평균 오차 {a}분 ({b}건 확인)",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "카메라에 있는 사람들: 한 곳에서 다음 곳으로 이동하는 경로, 문이 열리지 않은 정원에 있는 사람, 밤에 있는 사람.",
  "Perimeter": "외곽",
  "Perimeter clear": "외곽 이상 없음",
@@ -1918,5 +1919,17 @@
  "Mark at least two spots, as far apart as you can. Four or more is better.": "가능한 한 멀리 떨어진 지점을 두 곳 이상 표시하세요. 네 곳 이상이면 더 좋습니다.",
  "Use the better angle": "더 나은 각도 사용",
  "Forget the last spot": "마지막 지점 지우기",
- "Stop marking spots": "지점 표시 중지"
+ "Stop marking spots": "지점 표시 중지",
+ "REVIEW TIMELINE": "타임라인 검토",
+ "REPLAY UNAVAILABLE": "재생할 수 없음",
+ "OBSERVED": "관측됨",
+ "INFERRED": "추론됨",
+ "FIRST RECORD": "첫 기록",
+ "LAST RECORD": "마지막 기록",
+ "Retained records only. Missing records do not mean nothing happened.": "보관된 기록만 표시합니다. 기록이 없다고 아무 일도 없었다는 뜻은 아닙니다.",
+ "INCIDENT EVIDENCE": "사건 증거",
+ "NO RECORDS RETAINED": "보관된 기록 없음",
+ "NEARBY TIMELINE RECORDS": "시간상 가까운 기록",
+ "Close in time does not mean connected.": "시간이 가깝다고 연관성이 있는 것은 아닙니다.",
+ "More records were omitted.": "다른 기록은 생략되었습니다."
 }

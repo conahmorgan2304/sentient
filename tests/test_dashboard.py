@@ -348,6 +348,19 @@ def test_house_layout_keeps_furniture_and_the_room_it_belongs_to():
             clean_plan({**plan, "items": [{**sofa, **wrong}]})
 
 
+def test_house_layout_preserves_new_furniture_room_part_and_a_concave_garden():
+    furniture = ["woodfence", "picket", "gardenbench", "hutch", "footstool", "cot"]
+    items = [{"id": f"new{i}", "kind": kind, "f": 0, "r": [0, 4, 1, 5], "turn": 1}
+             for i, kind in enumerate(furniture)]
+    garden = {**HOUSE_PLAN["rooms"][2], "shape": [[0, 0], [1, 0], [.8, .5], [1, 1], [0, 1]]}
+    part = {**HOUSE_PLAN["rooms"][0], "id": "extension", "kind": "none", "of": HOUSE_PLAN["rooms"][0]["id"]}
+    part.pop("area", None)
+    plan = {**HOUSE_PLAN, "rooms": [*HOUSE_PLAN["rooms"][:2], garden, part], "items": items}
+    assert clean_plan(plan) == plan
+    with pytest.raises(ValueError):
+        clean_plan({**plan, "rooms": [*plan["rooms"][:2], {**garden, "shape": [[0, 0]] * 17}, part]})
+
+
 def test_house_layout_keeps_a_gardens_shape_heights_steps_and_the_colours_outside():
     yard = {**HOUSE_PLAN["rooms"][2], "shape": [[0, 0], [1, 0], [0.7, 1], [0, 1]], "floor": {"is": "paving", "colour": "#8b8f94"}}
     low = {"id": "r2b", "name": "Garden", "f": 0, "r": [0, 6, 6, 9], "kind": "garden", "of": "r2", "out": 1, "up": -0.6}

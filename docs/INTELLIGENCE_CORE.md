@@ -1,0 +1,45 @@
+# Living Intelligence Core — development direction
+
+This is a development plan, not a statement that every feature has shipped. Start with the existing Home Assistant integration, keep one shared brain, and extend the proven execution paths. The goal is to make an observable improvement in the house: accurate answers faster, useful local reasoning, fewer cloud requests, and reliable decisions that can be explained and corrected.
+
+## Build on what is already working
+
+Sentient already has native instant answers and recorded household facts, case memory, ongoing watches, a cognitive incident coordinator, a story of the day, a 3D house with historical views, learned thermal scenarios, automation rehearsal, self-repair, a reliability log, self-tests and a learn-only structured background AI comparison. Do not introduce another competing database or assistant. Unify the existing paths and measure them.
+
+## The intelligence loop
+
+1. **Observe:** collect scoped, time-stamped state transitions, availability, camera events, requests, tool outcomes and feedback from the existing recorders. Retain only the data needed under the existing privacy and retention policies.
+2. **Understand:** resolve requests to actual entities and capabilities; retrieve only the relevant evidence. Distinguish observed readings, recorded actions, attributed causes, inferred links, and unknowns. Never turn a camera detection into a verified identity or a contact state into proof of a locked door.
+3. **Predict:** make a bounded forecast with a time horizon, supporting observations, uncertainty, and a baseline. Compare its forecast with the later real outcome, including misses and false warnings. No forecast is a live measurement.
+4. **Rehearse:** test proposed schedules, routines and repairs against recorded history without dispatching services. Missing history stays unknown. Test counterfactual questions separately from incident playback; a simulation is not a record of something that happened.
+5. **Act:** only use verified, exposed capabilities through established permissions and confirmations. Review administrative changes, keep a rollback copy, and never grant authority from voice identity or a model's confidence.
+6. **Verify:** read back outcomes and monitor their effects before claiming success. If the evidence cannot settle the outcome, say so.
+7. **Learn:** a correction, missed forecast or recurring failure should make a future check better. Keep evaluation independent of the candidate output. Promote narrowly scoped changes only when tested; demote or reverse them when evidence worsens.
+
+## Priorities and acceptance gates
+
+| Area | Next meaningful improvement | Measure before adoption |
+| --- | --- | --- |
+| Local answers | Broaden exact native evidence-based question handling, with explicit ambiguity and privacy checks | Correct answer vs real evidence; no device writes for informational questions; local-answer share; response latency; unchanged unrelated queries |
+| Local background AI | Prepare investigations, fault drafts and briefings using the administrator's chosen local AI Task; allow genuinely slow background work with resource safeguards | Valid answers and independently checked facts by job family; rejection/fallback rate; actual cloud calls avoided (not simply trial counts); voice latency and camera headroom |
+| Security | Correlated evidence view with incident playback, recorded decisions, source gaps and clear distinctions between nearby events and evidence of the incident | Reconstructed event order, privacy and retained media access, no new missed alerts, no invented attribution |
+| Timeline | An accessible timeline of observed actions, evidence, decision and outcome, with bounded historical queries | Correct ordering, retention limits, explicit missing data, fast rendering on wall tablets |
+| Digital twin | Irregular outlines, editable garden levels, useful objects and clearer editing controls; later connect room/device dependencies to evidence replay | Old saved layouts round-trip unchanged; touch editing, undo, rendering performance and valid geometry |
+| Scenario lab | Wider trustworthy historical rehearsal and forecast comparison; show supported, opposed and unknown outcomes | No extrapolation of present state into the past; no live services; reproduce missed triggers and conflicts |
+| Learning and repair | Link recurring reliability problems to evidence, validated repair drafts and regression tests | A fix must change the future result; rejected suggestions never execute; reversible changes; rate of recurring failures |
+
+## Release discipline
+
+Implement in small coherent releases. Use native rules for direct facts and urgent checks. Local AI and cloud AI are both tools, not sources of truth; reuse evidence rather than making a new model call when a record already answers the question. Local background work must yield to speech and camera recording, with provider and latency measurements rather than blanket timing assumptions. A background comparison is not production serving or a saving. Track actual avoided cloud requests and estimated cost separately from billed usage.
+
+Use the existing Sentient panel and 3D design language. Every new optional feature has an enforceable Settings control and documented retention. All evidence displays must respect private rooms, Guest mode, administrator-only data and the original evidence permissions. Do not add extra sensing or identity inference by default. Avoid continuous polling or parallel expensive model requests.
+
+Follow CLAUDE.md: regression tests, browser page checks, translated strings and release notes, recorded scenario replay against the prior version. A candidate that passes development tests still needs measurement on representative Home Assistant installations before its broader deployment is claimed successful.
+
+## Further work after the first validated releases
+
+- **Anticipation:** expand predictions from heating and battery wear to appliance completion and recurring maintenance. Use the actual device's observed activity, record an explicit forecast window, check later readings, and present a suggestion rather than a guaranteed event. Prefer existing watches and the house model.
+- **Investigations that survive a conversation:** build on the existing Tasks and evidence tools so a difficult read-only question can be suspended, resumed, and completed with citations to retained house records. The voice should acknowledge an ongoing investigation instead of waiting indefinitely. Never make a fresh AI call for an already verified unchanged answer.
+- **Capability and dependency map:** link exposed entities, scripts, integrations, automations and settings to their actual dependencies. Track changes and missing capabilities, and check the affected consumers before proposing a repair. Unknown dynamic references must be identified as unknown.
+- **Adaptive local vision usage:** use existing Frigate metadata, exact review summaries, bounded matching and configured zones before any cloud vision request. Measure repeated analyses, safely reusable results, and genuine visual questions the local records cannot answer. Do not reuse evidence from the wrong camera, time, subject or region. Do not treat a lack of detections as proof that nobody or nothing was there.
+- **Spatial model:** extend current connected room parts and multi-level garden editing towards fully validated polygon rooms, independently editable boundary paths, height transitions and reusable objects. Preserve room mapping, walls, openings, camera sightlines and all saved layouts before adopting a new geometry representation.

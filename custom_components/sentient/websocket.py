@@ -12,6 +12,7 @@ import re
 import functools
 import inspect
 from collections.abc import Callable
+from datetime import timedelta
 from typing import Any
 
 import voluptuous as vol
@@ -421,7 +422,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ]),
     ("door", "Doorbell & AI looks", "mdi:doorbell-video", "Doorbell log, parcels, faces, and which AI looks at pictures.", [
         CONF_DOOR_CAMERA, CONF_DOOR_TRIGGERS, CONF_FACE_SENSOR, CONF_FACES, CONF_FACE_PEOPLE, CONF_FACE_TEACH, CONF_FACE_TEACH_CAMERAS, CONF_FACE_CAMERAS, CONF_FACE_FORGET_HOURS, CONF_ANNOUNCE_VISITORS, CONF_PARCEL_ALERTS, CONF_DOORSTEP_SENSORS, CONF_ZONE_VISITS, CONF_ZONE_DOOR_SENSORS,
-        CONF_AI_TASK_ENTITY, CONF_BACKUP_AI, CONF_SECOND_OPINION, CONF_SMART_AI, "ai_routing_enabled", "ai_routing_background_trial", "ai_routing_background_trial_daily_limit", CONF_HYBRID_AI_ROUTING, CONF_HYBRID_AI_USE_CANDIDATE, "ai_routing_alternative",
+        CONF_AI_TASK_ENTITY, CONF_BACKUP_AI, CONF_SECOND_OPINION, CONF_SMART_AI, "ai_routing_enabled", "ai_routing_background_trial", "ai_routing_local_fault_drafts", "ai_routing_background_trial_daily_limit", CONF_HYBRID_AI_ROUTING, CONF_HYBRID_AI_USE_CANDIDATE, "ai_routing_alternative",
         "ai_routing_low_thinking_entity", "ai_routing_low_thinking_hint",
         "ai_routing_primary_cost", "ai_routing_alternative_cost", "ai_routing_max_p95_ms", CONF_EVENT_CLIPS, CONF_CAMERA_COOLDOWN, CONF_LOOK_CACHE, CONF_CAMERA_PREFILTER,
     ]),
@@ -1860,6 +1861,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_ask_spot)
     websocket_api.async_register_command(hass, ws_motion_list)
     websocket_api.async_register_command(hass, ws_timeline)
+    websocket_api.async_register_command(hass, ws_timeline_context)
     websocket_api.async_register_command(hass, ws_digest)
     websocket_api.async_register_command(hass, ws_mutes)
     websocket_api.async_register_command(hass, ws_insights)
@@ -2320,7 +2322,7 @@ SECTIONS: dict[str, list[dict[str, Any]]] = {
             "faces", "face_sensor", "face_people", "face_teach", "face_teach_cameras", "face_cameras", "face_forget_hours"]},
         {"title": "AI looks", "open": False, "names": [
             "ai_task_entity", "backup_ai_task", "second_opinion_ai", "smart_ai_task", "event_clips", "camera_cooldown", "look_cache_minutes",
-            "camera_prefilter", "ai_routing_enabled", "ai_routing_background_trial", "ai_routing_background_trial_daily_limit", CONF_HYBRID_AI_ROUTING, CONF_HYBRID_AI_USE_CANDIDATE, "ai_routing_alternative",
+            "camera_prefilter", "ai_routing_enabled", "ai_routing_background_trial", "ai_routing_local_fault_drafts", "ai_routing_background_trial_daily_limit", CONF_HYBRID_AI_ROUTING, CONF_HYBRID_AI_USE_CANDIDATE, "ai_routing_alternative",
             "ai_routing_low_thinking_entity", "ai_routing_low_thinking_hint",
             "ai_routing_primary_cost", "ai_routing_alternative_cost", "ai_routing_max_p95_ms"]},
     ],
@@ -2401,7 +2403,7 @@ DEPENDS: dict[str, str] = {
     "manuals_pages": CONF_MANUALS,
     "manuals_local_ocr": CONF_MANUALS,
     **{k: "memory_semantic_enabled" for k in ("memory_semantic_url", "memory_semantic_model")},
-    **{k: "ai_routing_enabled" for k in ("ai_routing_background_trial", "ai_routing_alternative", "ai_routing_primary_cost",
+    **{k: "ai_routing_enabled" for k in ("ai_routing_background_trial", "ai_routing_local_fault_drafts", "ai_routing_alternative", "ai_routing_primary_cost",
                                            "ai_routing_alternative_cost", "ai_routing_max_p95_ms",
                                            "ai_routing_low_thinking_entity", "ai_routing_low_thinking_hint")},
     "ai_routing_background_trial_daily_limit": "ai_routing_background_trial",
@@ -3359,6 +3361,59 @@ def ws_timeline(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
     items = entry.runtime_data.timeline.since(msg["hours"], msg.get("kinds"), msg["limit"])
     connection.send_result(msg["id"], {"items": [
         {key: value for key, value in item.items() if key != "announcement_route"} for item in items]})
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "sentient/timeline/context",
+    vol.Exclusive("incident_id", "anchor"): vol.All(str, vol.Length(min=1, max=100)),
+    vol.Exclusive("item_time", "anchor"): vol.All(str, vol.Length(min=1, max=100)),
+})
+@websocket_api.require_admin
+@callback
+def ws_timeline_context(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Replay around an exact retained record; no live calls, actions or AI."""
+    entry = _entry(hass)
+    if entry is None:
+        connection.send_error(msg["id"], "not_loaded", "Sentient is not set up")
+        return
+    rt = entry.runtime_data
+    if rt.speech.guest_mode:
+        connection.send_error(msg["id"], "private", "Replay unavailable in guest mode")
+        return
+    evidence = []
+    if "incident_id" in msg:
+        incident = next((row for row in rt.incidents.items if row.get("id") == msg["incident_id"]), None)
+        if not rt.incidents.enabled or incident is None:
+            connection.send_error(msg["id"], "not_found", "That incident is no longer available")
+            return
+        start = dt_util.parse_datetime(incident.get("start") or "")
+        end = dt_util.parse_datetime(incident.get("end") or "")
+        # The incident store retains at most 50 evidence rows and seven days;
+        # never expose private coverage/input metadata or household identity signals.
+        if end is None or end.tzinfo is None or end < dt_util.utcnow() - timedelta(days=7):
+            connection.send_error(msg["id"], "not_found", "That incident is no longer available")
+            return
+        evidence = [
+            {key: row[key] for key in ("time", "source", "kind", "status", "text") if key in row}
+            for row in incident.get("evidence", [])[-50:]
+        ]
+        evidence.sort(key=lambda row: row.get("time", ""))
+    elif "item_time" in msg:
+        item = next((row for row in rt.timeline.items
+                     if msg["item_time"] in (row.get("time"), row.get("last"))), None)
+        if item is None:
+            connection.send_error(msg["id"], "not_found", "That record is no longer available")
+            return
+        start = end = dt_util.parse_datetime(msg["item_time"])
+    else:
+        connection.send_error(msg["id"], "invalid", "Choose an incident or a timeline record")
+        return
+    if start is None or end is None or start.tzinfo is None or end.tzinfo is None \
+            or end < start or end > dt_util.utcnow():
+        connection.send_error(msg["id"], "invalid", "The record has an invalid time")
+        return
+    result = rt.timeline.context_window(start, end)
+    connection.send_result(msg["id"], {**result, "evidence": evidence})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "sentient/digest", vol.Optional("hours", default=24): vol.Coerce(float)})

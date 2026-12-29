@@ -1,4 +1,7 @@
 {
+ "Review incidents and nearby timeline records, shape gardens and add connected room sections with more furnishings.": "راجع الحوادث وسجلات الخط الزمني القريبة منها، وشكّل الحدائق وأضف أقساماً متصلة للغرف مع مزيد من الأثاث.",
+ "More battery and room-temperature questions are answered locally; rehearsals and appliance forecasts stay grounded in recorded evidence.": "تُجاب الآن أسئلة إضافية عن البطاريات وحرارة الغرف محلياً، وتستند محاكاة الأتمتة وتوقعات الأجهزة إلى الأدلة المسجلة.",
+ "Optional local AI fault drafts and reuse of exact Frigate review summaries can avoid unnecessary cloud requests.": "يمكن لمسودات تقارير الأعطال الاختيارية بالذكاء الاصطناعي المحلي وإعادة استخدام ملخصات مراجعات Frigate المطابقة تجنب طلبات سحابية غير ضرورية.",
  "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "عندما تتأخر التدفئة في الإبلاغ عن درجة حرارة جديدة، يعطي Sentient ردًا قصيرًا واحدًا ولا يتحدث مجددًا إلا إذا لم ينجح الأمر.",
  "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "لم تعد مقارنة درجات حرارة الغرف تنتهي بعبارة «لا يمكنني تأكيد درجة الحرارة بالضبط»، كما يتم الآن التحقق من الأوقات المنطوقة بالكلمات.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "يمكن الآن الإجابة مباشرة من سجلات كاميرا محددة عن رؤية شخص خلال الساعات القليلة الماضية، دون ذكاء اصطناعي.",
@@ -2338,5 +2341,14 @@
  "Sound": "الصوت",
  "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "أُزيل اكتشاف وضعية الجسم: الهياكل العظمية وفحوصات الجسم وإعداداتها. ما زالت الزيارات الطويلة تُعرض من البداية إلى النهاية.",
  "Somebody has been hanging about at the {a} camera for about {b} minutes": "شخص ما يتسكع عند كاميرا {a} منذ نحو {b} دقائق",
- "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "جديد، متوقف حتى تشغّله (الإعدادات › أمان الكاميرات): تنبيه عندما يتسكع أحدهم قرب السيارة أو المنزل لبضع دقائق، في أي ساعة."
+ "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "جديد، متوقف حتى تشغّله (الإعدادات › أمان الكاميرات): تنبيه عندما يتسكع أحدهم قرب السيارة أو المنزل لبضع دقائق، في أي ساعة.",
+ "Add corners": "إضافة زوايا",
+ "Resize garden": "تغيير حجم الحديقة",
+ "Add a room part": "إضافة جزء من الغرفة",
+ "Footstool": "مسند قدم",
+ "Cot": "سرير أطفال",
+ "Wooden fence": "سياج خشبي",
+ "Picket fence": "سياج خشبي قصير",
+ "Garden bench": "مقعد حديقة",
+ "Rabbit hutch": "قفص أرانب"
 }

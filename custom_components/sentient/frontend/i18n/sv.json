@@ -833,6 +833,7 @@
  "PUT AWAY": "SKAFFA BORT",
  "Parcel": "Paket",
  "Party": "Fest",
+ "Past start forecasts: mean error {a} min ({b} checked)": "Tidigare prognoser vid start: medelfel {a} min ({b} kontrollerade)",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "Människor på kamerorna: deras rutt från den ena till den andra, någon i trädgården utan att porten öppnas, någon på natten.",
  "Perimeter": "Perimeter",
  "Perimeter clear": "Perimeter fri",
@@ -1918,5 +1919,17 @@
  "Mark at least two spots, as far apart as you can. Four or more is better.": "Markera minst två ställen, så långt ifrån varandra som möjligt. Fyra eller fler är bättre.",
  "Use the better angle": "Använd den bättre vinkeln",
  "Forget the last spot": "Glöm det senaste stället",
- "Stop marking spots": "Sluta markera ställen"
+ "Stop marking spots": "Sluta markera ställen",
+ "REVIEW TIMELINE": "GRANSKA TIDSLINJEN",
+ "REPLAY UNAVAILABLE": "UPPSPELNING EJ TILLGÄNGLIG",
+ "OBSERVED": "OBSERVERAT",
+ "INFERRED": "HÄRLETT",
+ "FIRST RECORD": "FÖRSTA NOTERING",
+ "LAST RECORD": "SISTA NOTERING",
+ "Retained records only. Missing records do not mean nothing happened.": "Bara sparade noteringar. Saknade noteringar betyder inte att inget hände.",
+ "INCIDENT EVIDENCE": "BEVIS FÖR INCIDENTEN",
+ "NO RECORDS RETAINED": "INGA SPARADE NOTERINGAR",
+ "NEARBY TIMELINE RECORDS": "NOTERINGAR NÄRA I TID",
+ "Close in time does not mean connected.": "Närhet i tid innebär inte ett samband.",
+ "More records were omitted.": "Fler noteringar utelämnades."
 }

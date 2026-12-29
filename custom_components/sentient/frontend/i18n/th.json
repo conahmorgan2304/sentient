@@ -833,6 +833,7 @@
  "PUT AWAY": "วางไว้",
  "Parcel": "พัสดุ",
  "Party": "ปาร์ตี้",
+ "Past start forecasts: mean error {a} min ({b} checked)": "การคาดการณ์เมื่อเริ่มงานครั้งก่อน: ค่าคลาดเคลื่อนเฉลี่ย {a} นาที (ตรวจสอบ {b} ครั้ง)",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "ผู้คนในกล้อง: เส้นทางของพวกเขาจากที่หนึ่งไปยังอีกที่หนึ่ง บางคนอยู่ในสวนโดยไม่เปิดประตู หรือใครก็ตามในตอนกลางคืน.",
  "Perimeter": "รอบบ้าน",
  "Perimeter clear": "รอบบ้านปลอดภัย",
@@ -1918,5 +1919,17 @@
  "Mark at least two spots, as far apart as you can. Four or more is better.": "ทำเครื่องหมายอย่างน้อยสองจุด ให้ห่างกันมากที่สุด สี่จุดขึ้นไปจะดีกว่า",
  "Use the better angle": "ใช้มุมที่ดีกว่า",
  "Forget the last spot": "ลืมจุดล่าสุด",
- "Stop marking spots": "หยุดทำเครื่องหมายจุด"
+ "Stop marking spots": "หยุดทำเครื่องหมายจุด",
+ "REVIEW TIMELINE": "ตรวจสอบไทม์ไลน์",
+ "REPLAY UNAVAILABLE": "ไม่สามารถเล่นย้อนหลังได้",
+ "OBSERVED": "ตรวจพบ",
+ "INFERRED": "อนุมาน",
+ "FIRST RECORD": "บันทึกแรก",
+ "LAST RECORD": "บันทึกสุดท้าย",
+ "Retained records only. Missing records do not mean nothing happened.": "เฉพาะบันทึกที่เก็บไว้ การไม่มีบันทึกไม่ได้หมายความว่าไม่มีอะไรเกิดขึ้น",
+ "INCIDENT EVIDENCE": "หลักฐานเหตุการณ์",
+ "NO RECORDS RETAINED": "ไม่มีบันทึกที่เก็บไว้",
+ "NEARBY TIMELINE RECORDS": "บันทึกที่มีเวลาใกล้เคียง",
+ "Close in time does not mean connected.": "เวลาใกล้กันไม่ได้หมายความว่าเกี่ยวข้องกัน",
+ "More records were omitted.": "มีบันทึกอื่นที่ไม่ได้แสดง"
 }
