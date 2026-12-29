@@ -759,6 +759,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                 if (convs := getattr(self._entry.runtime_data, "conversations", None)) is not None:
                     convs.attach(conversation_id, user_input.device_id, "instant")
                 with conversation.async_get_chat_log(self.hass, session, user_input) as chat_log:
+                    if convs is not None and convs.reliability is not None:
+                        convs.reliability.from_records(conversation_id)
                     chat_log.async_add_assistant_content_without_tools(
                         conversation.AssistantContent(agent_id=self.entity_id or DOMAIN, content=text))
         except Exception:  # noqa: BLE001 - an answer without a history entry is still the right answer

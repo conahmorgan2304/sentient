@@ -74,6 +74,23 @@ def test_stats_fail_closed(payload):
     assert not protocol.healthy({**stats(now), **payload}, now, GUARD, "sample", max_age=75)
 
 
+def test_one_camera_with_a_poor_connection_does_not_hold_up_the_others():
+    """29 Dec, live: the shed skipped 0.3 frames a second at 13% CPU, and every doorbell check came back "busy"."""
+    now, guard = time.time(), protocol.FAST_GUARD
+    row = lambda process, skipped, **more: {"process_fps": process, "skipped_fps": skipped, **more}  # noqa: E731
+    check = lambda cameras, **more: protocol.healthy({**stats(now), "cameras": cameras, **more}, now, guard, "sample", max_age=75)  # noqa: E731
+    steady, shed = row(5, 0, stalls_last_hour=1), row(3.8, 1.7, stalls_last_hour=49)
+    assert check({"sample": steady, "shed": shed})
+    assert check({"sample": shed, "doorbell": steady})  # its own finished recording can still be read
+    assert not check({"sample": steady, "shed": {**shed, "stalls_last_hour": 1}})  # lost frames with a good connection
+    assert not check({"sample": steady, "shed": row(3.8, 1.7)})  # an older Frigate doesn't say
+    assert not check({"sample": steady, "shed": {**shed, "stalls_last_hour": "many"}})
+    assert not check({"sample": shed, "garden": shed})  # no steady camera to judge the machine by
+    assert not check({"sample": steady, "shed": {"stalls_last_hour": 49}})  # figures missing
+    assert not check({"sample": steady, "shed": shed}, cpu_usages={"frigate.full_system": {"cpu": "56"}})
+    assert not check({"sample": steady, "shed": shed}, gpu_usages={"example": {"gpu": "56%"}})
+
+
 def test_one_pose_cannot_support_two_detections_or_be_counted_twice():
     nearby = [0.18, 0.15, 0.68, 0.8]
     duplicate = {"box": nearby, "score": 0.8, "points": [[x + 0.01, y, score] for x, y, score in POINTS]}

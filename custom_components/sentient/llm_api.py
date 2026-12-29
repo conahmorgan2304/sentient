@@ -4043,12 +4043,12 @@ class UnifiedEvidenceTool(_Tool):
 
         satellite_id = (TURN.get(None) or {}).get("history_satellite")
         args = tool_input.tool_args
-        if args.get("scoped"):
-            from .focus import current_request
-            from .scoped_history import requested
+        from .focus import current_request
+        from .scoped_history import requested
 
-            if not (query := requested(current_request.get())):
-                return {"error": "Ask what happened at one exact device in an explicit time window."}
+        # The AI sometimes asks for the scoped look-up when the person's words aren't that exact question ("Has anyone
+        # been seen on the doorbell camera…"). The ordinary look-up below still answers those, with its own checks.
+        if args.get("scoped") and (query := requested(current_request.get())):
             return await self.async_scoped(hass, _runtime(hass), llm_context.context, llm_context.device_id, query,
                                            satellite_id=satellite_id)
         hours = float(args["hours"])

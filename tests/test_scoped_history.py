@@ -169,8 +169,11 @@ async def test_tool_mode_binds_its_scope_to_the_current_question(hass, assist, h
     with patch.object(UnifiedEvidenceTool, "async_scoped", new_callable=AsyncMock, return_value={"scope": "door"}) as read:
         token = current_request.set("What happened in the garden?")
         try:
-            rejected = await tool.async_call(hass, SimpleNamespace(tool_args={"scoped": True, "what": "Back Door"}), context)
-            assert "error" in getattr(rejected, "data", rejected)
+            # a question it doesn't fit gets the ordinary look-up, never the scoped one for a device the AI chose
+            ordinary = await tool.async_call(hass, SimpleNamespace(
+                tool_args={"scoped": True, "what": "Back Door", "hours": 12.0}), context)
+            ordinary = getattr(ordinary, "data", ordinary)
+            assert "scope" not in ordinary and ordinary["sources"]["timeline"]["available"]
             read.assert_not_called()
         finally:
             current_request.reset(token)

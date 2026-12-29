@@ -494,3 +494,27 @@ def test_an_unnamed_or_enclosing_failure_is_still_a_failed_action():
                     {"data": {"failed": [{"entity_id": "light.lamp"}]}}):
         _, error, done = _tool_outcome({"tool_name": "HassTurnOn", "tool_result": payload})
         assert error and not done
+
+
+async def test_an_answer_from_the_houses_own_records_is_not_called_a_guess(hass: HomeAssistant) -> None:
+    """28 Dec, live: "Who was at the gate yesterday?" was answered from the camera record and logged as not looking."""
+    entry = await _setup(hass)
+    log = entry.runtime_data.reliability
+    asked, said = "Who was at the gate yesterday?", "The camera saw a person at 19:34 yesterday."
+    log.asked("local", asked)
+    log.from_records("local")
+    log.answered("local", said, "Hallway")
+    assert log.records == [] and len(log.turns) == 1
+    # a voice add-on relaying that answer in its own conversation is the same request, not a second one that guessed
+    log.asked("relay", asked)
+    log.answered("relay", said, "Hallway")
+    assert log.records == [] and len(log.turns) == 1
+    # an AI answering the same thing without looking is still noted
+    log.asked("ai", asked)
+    log.answered("ai", "Nobody came to the gate yesterday.", "Hallway")
+    assert [p["kind"] for p in log.records[0]["problems"]] == ["no_evidence"]
+    # and it only covers where the answer came from, not what the answer says
+    log.asked("local2", "Did you turn the lamp off earlier?")
+    log.from_records("local2")
+    log.answered("local2", "I couldn't find any record of that.", "Hallway")
+    assert log.records[0]["problems"][0]["kind"] == "unanswered"

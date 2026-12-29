@@ -450,6 +450,19 @@ def named_history_hours(text):
     return int(match[1]) if match else None
 
 
+_HOUR_WORDS = {word: number for number, word in enumerate(
+    "one two three four five six seven eight nine ten eleven twelve".split(), 1)}
+_STATED_HOURS = re.compile(rf"\b(?:last|past) (?:(\d{{1,3}}|{'|'.join(_HOUR_WORDS)}) hours?|hour)\b", re.I)
+
+
+def stated_history_hours(text):
+    """The hours to look back over, in figures or, as speech is usually written, in words."""
+    if not (match := _STATED_HOURS.search(text)):
+        return None
+    said = (match[1] or "one").casefold()
+    return _HOUR_WORDS.get(said) or int(said)
+
+
 HISTORY_UNVERIFIED = "I couldn't verify the camera's detection history for that period."
 
 
@@ -1010,7 +1023,11 @@ class CameraActivityTool(_Tool):
         if not recorded():
             return {"error": "That camera is outside Sentient's configured event inventory",
                     "reason": "camera_not_configured", "note": couldnt}
-        since = dt_util.utcnow().timestamp() - args["hours"] * 3600
+        # A period the person stated outright ("in the last two hours") is the one to look up, whatever the AI put. Two
+        # look-ups over different periods can't be checked against each other, and ended in "I couldn't verify".
+        stated = stated_history_hours(question) if question and "camera_history_scope" in flags else None
+        hours = stated if stated and stated <= 168 else args["hours"]
+        since = dt_util.utcnow().timestamp() - hours * 3600
         label = (args.get("label") or "").strip().casefold() or None
         stamp = events.stamp()
         visits, source = await events.async_activity(camera, since, label)
@@ -1019,14 +1036,14 @@ class CameraActivityTool(_Tool):
             return {"error": "Camera access or event configuration changed", "reason": "camera_access", "note": couldnt}
         if visits is None:
             return {"error": "Camera history is unavailable for this period", "reason": "evidence_unavailable",
-                    "camera_id": camera, "hours": args["hours"], "label": label, "note": couldnt}
+                    "camera_id": camera, "hours": hours, "label": label, "note": couldnt}
         local = lambda t: dt_util.as_local(dt_util.utc_from_timestamp(t)).strftime("%H:%M") if t else None  # noqa: E731
         state = hass.states.get(camera)
         instead = (f"The person asked about the {_camera_display_name(state, camera)} by its own name, so this is that "
                    f"camera's record, not the {_camera_display_name(hass.states.get(passed_over), passed_over)}'s. "
                    if passed_over else "")
         return {
-            "camera": _camera_display_name(state, camera), "camera_id": camera, "source": source, "label": label, "hours": args["hours"],
+            "camera": _camera_display_name(state, camera), "camera_id": camera, "source": source, "label": label, "hours": hours,
             "spot": spot["name"] if spot else None,
             "since": dt_util.as_local(dt_util.utc_from_timestamp(since)).isoformat(timespec="minutes"),
             "visits": [{"event_id": v["snapshot_event_id"] or v["id"], "snapshot_available": bool(v["snapshot"]),
