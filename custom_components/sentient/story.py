@@ -51,6 +51,8 @@ _WEIGHED = re.compile(r"(?:said(?:: [^(]+)?|kept quiet: (?P<quiet>[^(]+?)) \((?P
 _REPORTED = re.compile(r"Frigate reported ([^;]+)")
 _OPENED = re.compile(r"^(.+?) opened at (?:[01]\d|2[0-3]):[0-5]\d")
 
+type Span = tuple[datetime | None, datetime | None]  # a door that stood open: since when and until when. None: before or after what was read
+
 # what a spoken or held line is worth in the story, by the part of Sentient it came from; the rest is talk, not news
 _SAID = {"announce": 70, "camera security": 95, "night_watch": 95, "critical": 100, "visitors": 75, "parcel": 75, "warnings": 50,
          "animals": 55, "left_open": 45, "rain": 45, "watch": 60, "maintenance": 30, "air": 35, "notice": 35, "health": 40, "autooff": 30}
@@ -101,6 +103,10 @@ class Moment:
             if value := getattr(self, name):
                 out[name] = value
         return out
+
+
+def _opened(spans: Iterable[Span]) -> list[datetime]:
+    return [opened for opened, _ in spans if opened is not None]
 
 
 def _sentence(text: str) -> str:
@@ -330,10 +336,11 @@ class Story:
             self._route(m, {})
         return joined
 
-    def _route(self, m: Moment, openings: dict[str, list[datetime]]) -> None:
+    def _route(self, m: Moment, openings: dict[str, list[Span]]) -> None:
         """The way they may have come: the cameras in the order they saw somebody, a gate where it opened, and the door they left by
-        or went in at. A door counts only when it opened as they set off or after the last camera saw them, opens onto the ground
-        that camera looks at, and is nearer to it than to the others; one that was already open says nothing."""
+        or went in at. A door counts only when it opens onto the ground the first or the last camera looks at and is nearer to it than
+        to the others. It opened as they set off or after the last camera saw them, or it already stood open; that says which way they
+        went only when two cameras saw them and the last one is where they were seen last."""
         stops: list[tuple[datetime, str]] = []
         for when, camera in sorted(m.stops):  # two zones of one camera are one place
             if all(camera != seen for _, seen in stops):
@@ -341,9 +348,10 @@ class Story:
         lines = sightlines(self.options)
         if stops and lines is not None:
             first, last, ends, through = stops[0], stops[-1], {}, []
-            for entity, times in openings.items():
+            settled = len(stops) > 1 and all(when <= last[0] + LATE for when, camera in m.stops if camera != last[1])  # the way they went is known, and they didn't turn back
+            for entity, spans in openings.items():
                 gates, closest = [], lines.nearest(entity, [camera for _, camera in stops])
-                for when in times:
+                for when in _opened(spans):
                     before = max((stop for stop in stops if stop[0] <= when), default=first)
                     after = min((stop for stop in stops if stop[0] > when), default=last)
                     kind = lines.doorway(entity, before[1]) or lines.doorway(entity, after[1])
@@ -354,6 +362,10 @@ class Story:
                     elif kind == "door" and first[0] - ARRIVED <= when < first[0] + LATE and closest == first[1] and lines.doorway(entity, first[1]):
                         ends["out"] = max(ends.get("out", (when, entity)), (when, entity))
                 through += gates[:1]
+                if settled and closest in (first[1], last[1]) and lines.doorway(entity, closest) == "door":
+                    end, (when, _) = ("out", first) if closest == first[1] else ("in", last)
+                    if any((opened is None or opened <= when) and (shut is None or when < shut) for opened, shut in spans):
+                        ends.setdefault(end, (when, entity))
             stops = sorted([*stops, *through])
             stops = [*filter(None, [ends.get("out")]), *stops, *filter(None, [ends.get("in")])]
         m.walk = [name for _, name in stops]
@@ -440,13 +452,30 @@ class Story:
         rows.append({"id": "yesterday", "kind": "yesterday", "start": dt_util.start_of_local_day(dt_util.now() - DAY), "end": midnight})
         return rows
 
-    async def _openings(self, start: datetime, end: datetime, can_read: Callable[[str], bool]) -> dict[str, list[datetime]]:
+    async def _openings(self, start: datetime, end: datetime, can_read: Callable[[str], bool]) -> dict[str, list[Span]]:
+        """When each door and gate stood open between the two."""
         from .household_facts import record
 
         ways = [state for entity in self.ways()[:12] if can_read(entity) and not self._private(entity)
                 and (state := self.hass.states.get(entity)) is not None and state.domain in ("binary_sensor", "lock", "cover")]
         kept = await asyncio.gather(*(record(self.hass, state, start, end) for state in ways))
-        return {state.entity_id: found.times(True) for state, found in zip(ways, kept, strict=True) if found is not None and found.times(True)}
+        out: dict[str, list[Span]] = {}
+        for state, found in zip(ways, kept, strict=True):
+            if found is None:
+                continue
+            spans: list[Span] = []
+            since, stood = None, not found.changes[0][1] if found.changes else found.seconds > 0
+            for when, opened in found.changes:
+                if stood and not opened:
+                    spans.append((since, when))
+                elif stood:  # it shut while it couldn't be seen, so only that it opened is known
+                    spans.append((since, since))
+                since, stood = when, opened
+            if stood:
+                spans.append((since, None))
+            if spans:
+                out[state.entity_id] = spans
+        return out
 
     async def story(self, can_read: Callable[[str], bool], period: str | None = None, words: bool = False) -> dict[str, Any]:
         periods = await self.periods(can_read)
@@ -457,13 +486,13 @@ class Story:
         counts = {"visitors": sum(1 for m in found if m.kind == "visitor" and m.score >= 70),
                   "spoken": sum(1 for m in found for row in m.did if row["kind"] == "said"),
                   "quiet": sum(1 for m in found for row in m.did if row["kind"] in ("held", "quiet")),
-                  "openings": sum(len(times) for times in openings.values())}
+                  "openings": sum(len(_opened(spans)) for spans in openings.values())}
         for m in found:
             if m.stops:
                 self._route(m, openings)
-        for entity, times in openings.items():
+        for entity, spans in openings.items():
             name, alone = self.hass.states.get(entity).name, []
-            for when in times:
+            for when in _opened(spans):
                 home = next((m for m in found if entity in m.links and m.at - NEAR <= when <= m.until + NEAR), None)
                 if home is None:
                     alone.append(when)
