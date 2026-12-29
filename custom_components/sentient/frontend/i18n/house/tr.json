@@ -1,4 +1,6 @@
 {
+ "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "Isıtma yeni sıcaklığı geç bildirdiğinde Sentient tek ve kısa bir yanıt verir, yalnızca işe yaramadıysa yeniden konuşur.",
+ "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "Oda sıcaklıklarını karşılaştırmak artık “Kesin sıcaklığı doğrulayamıyorum” ile bitmiyor ve sözle söylenen saatler de kontrol ediliyor.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "Belirtilen bir kameranın son birkaç saat içinde birini görüp görmediği artık yapay zekâ kullanmadan doğrudan kayıtlarından yanıtlanabilir.",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "3D evde günün hikâyesi artık bahçe kapısından çıkan birinin yolunu da çiziyor.",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "3D evde, yolu çizilen kişi artık aynı anda bir kameranın görüş alanında duruyor olarak da gösterilmiyor.",
@@ -1889,6 +1891,7 @@
  "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Her zamanki yapay zekânız yanıt vermeyi bıraktığında yerel bir Ollama modeli gibi yedek bir yapay zekâ arka plan işlerini devralabilir.",
  "I asked the {a} to turn on, but it hasn't confirmed it yet.": "{a} cihazından açılmasını istedim, ama henüz onaylamadı.",
  "I asked the {a} to turn off, but it hasn't confirmed it yet.": "{a} cihazından kapanmasını istedim, ama henüz onaylamadı.",
+ "I've asked the {a} for {b} degrees. I'll tell you if it doesn't change.": "{a} cihazından {b} derece istedim. Değişmezse size haber veririm.",
  "I asked the {a} for {b} degrees, but it hasn't changed yet.": "{a} cihazından {b} derece istedim, ama henüz değişmedi.",
  "I asked the {a} to open, but it hasn't confirmed it yet.": "{a} cihazından açılmasını istedim, ama henüz onaylamadı.",
  "I asked the {a} to close, but it hasn't confirmed it yet.": "{a} cihazından kapanmasını istedim, ama henüz onaylamadı.",

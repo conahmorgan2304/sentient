@@ -374,10 +374,11 @@ def _names(names: list[str]) -> tuple[str, str]:
 
 
 async def async_run_jobs(hass: HomeAssistant, control: Any, todo: list[Job], context: Context,
-                         language: str | None) -> dict[str, Any] | None:
+                         language: str | None, *, followthrough: Any = None) -> dict[str, Any] | None:
     """Check, send and confirm what *todo* asks. None means "not for here", and nothing was sent.
 
-    Returns {"text", "status", "entities", "name"}: status True only when every device reported the change."""
+    Returns {"text", "status", "entities", "name", "watched"}: status True only when every device reported the change;
+    watched are thermostats *followthrough* will speak up about if they don't change."""
     from . import phrases
 
     if len(todo) == 1 and todo[0].kind == "power":
@@ -403,7 +404,11 @@ async def async_run_jobs(hass: HomeAssistant, control: Any, todo: list[Job], con
             _LOGGER.debug("Sentient: local command for %s did not return cleanly", job.entity_id, exc_info=True)
             raised.add(job.entity_id)
         calls.append(verify.Call(job.entity_id, expected(domain, service, data), time.monotonic()))
-    outcomes = {o["entity_id"]: o for o in await verify.async_settle(hass, calls)}
+    settled = await verify.async_settle(hass, calls, slow=followthrough.slow() if followthrough is not None else ())
+    outcomes = {o["entity_id"]: o for o in settled}
+    for outcome in verify.failures(settled):
+        outcome["watched"] = (outcome["want"][0] == "temperature" and not outcome["offline"]
+                              and followthrough is not None and followthrough.watching(outcome["entity_id"]))
     await phrases.async_load(hass, language)
     lines, done, names = [], [], []
     for job, call in zip(todo, calls):
@@ -437,7 +442,8 @@ async def async_run_jobs(hass: HomeAssistant, control: Any, todo: list[Job], con
     else:
         text = " ".join(lines)
     return {"text": text, "status": True if all(done) else False, "entities": [j.entity_id for j in todo],
-            "name": names[0] if len(names) == 1 else None}
+            "name": names[0] if len(names) == 1 else None,
+            "watched": [o["entity_id"] for o in settled if o.get("watched")]}
 
 
 async def async_run(hass: HomeAssistant, control: Any, entity_id: str, power: str, context: Context,

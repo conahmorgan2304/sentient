@@ -1,4 +1,6 @@
 {
+ "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "Όταν η θέρμανση αργεί να αναφέρει νέα θερμοκρασία, το Sentient δίνει μία σύντομη απάντηση και μιλά ξανά μόνο αν δεν πέτυχε.",
+ "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "Η σύγκριση θερμοκρασιών δωματίων δεν καταλήγει πια στο «Δεν μπορώ να επιβεβαιώσω την ακριβή θερμοκρασία» και ελέγχονται επίσης οι ώρες που λέγονται με λέξεις.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "Οι ερωτήσεις για το αν μια συγκεκριμένη κάμερα είδε κάποιον τις τελευταίες ώρες απαντώνται πλέον απευθείας από τις καταγραφές της, χωρίς τεχνητή νοημοσύνη.",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "Στο τρισδιάστατο σπίτι, η ιστορία της ημέρας σχεδιάζει πλέον και τη διαδρομή όποιου βγαίνει από την αυλόπορτα.",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "Στο τρισδιάστατο σπίτι, όποιος έχει τη διαδρομή του σχεδιασμένη δεν εμφανίζεται πλέον και όρθιος στο πεδίο μιας κάμερας.",
@@ -1889,6 +1891,7 @@
  "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Μια εφεδρική ΤΝ, όπως ένα τοπικό μοντέλο Ollama, μπορεί να αναλάβει τις εργασίες παρασκηνίου όταν η συνηθισμένη ΤΝ σταματήσει να απαντά.",
  "I asked the {a} to turn on, but it hasn't confirmed it yet.": "Ζήτησα από το {a} να ανάψει, αλλά δεν το έχει επιβεβαιώσει ακόμα.",
  "I asked the {a} to turn off, but it hasn't confirmed it yet.": "Ζήτησα από το {a} να σβήσει, αλλά δεν το έχει επιβεβαιώσει ακόμα.",
+ "I've asked the {a} for {b} degrees. I'll tell you if it doesn't change.": "Ζήτησα από το {a} {b} βαθμούς. Θα σου πω αν δεν αλλάξει.",
  "I asked the {a} for {b} degrees, but it hasn't changed yet.": "Ζήτησα από το {a} {b} βαθμούς, αλλά δεν έχει αλλάξει ακόμα.",
  "I asked the {a} to open, but it hasn't confirmed it yet.": "Ζήτησα από το {a} να ανοίξει, αλλά δεν το έχει επιβεβαιώσει ακόμα.",
  "I asked the {a} to close, but it hasn't confirmed it yet.": "Ζήτησα από το {a} να κλείσει, αλλά δεν το έχει επιβεβαιώσει ακόμα.",

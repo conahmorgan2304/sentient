@@ -1,4 +1,6 @@
 {
+ "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "Când încălzirea raportează târziu o temperatură nouă, Sentient dă un singur răspuns scurt și vorbește din nou doar dacă nu a funcționat.",
+ "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "Compararea temperaturilor din camere nu se mai termină cu „Nu pot confirma temperatura exactă”, iar orele spuse în cuvinte sunt și ele verificate.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "Întrebările despre dacă o anumită cameră a detectat pe cineva în ultimele ore pot primi acum răspuns direct din înregistrările sale, fără IA.",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "În casa 3D, povestea zilei desenează acum și traseul cuiva care iese pe poartă.",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "În casa 3D, persoana al cărei traseu este desenat nu mai apare și stând în câmpul vizual al unei camere.",
@@ -1889,6 +1891,7 @@
  "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "O IA de rezervă, cum ar fi un model Ollama local, poate prelua lucrările din fundal când IA obișnuită nu mai răspunde.",
  "I asked the {a} to turn on, but it hasn't confirmed it yet.": "Am cerut ca {a} să pornească, dar încă nu a confirmat.",
  "I asked the {a} to turn off, but it hasn't confirmed it yet.": "Am cerut ca {a} să se oprească, dar încă nu a confirmat.",
+ "I've asked the {a} for {b} degrees. I'll tell you if it doesn't change.": "Am cerut {b} grade pentru {a}. Te anunț dacă nu se schimbă.",
  "I asked the {a} for {b} degrees, but it hasn't changed yet.": "Am cerut {b} grade pentru {a}, dar încă nu s-a schimbat.",
  "I asked the {a} to open, but it hasn't confirmed it yet.": "Am cerut ca {a} să se deschidă, dar încă nu a confirmat.",
  "I asked the {a} to close, but it hasn't confirmed it yet.": "Am cerut ca {a} să se închidă, dar încă nu a confirmat.",

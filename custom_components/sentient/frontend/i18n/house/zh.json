@@ -1,4 +1,6 @@
 {
+ "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "当暖气较慢报告新温度时，Sentient 只会简短回复一次，只有在没有成功时才会再次说话。",
+ "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "比较各房间温度时不再以“我无法确认确切温度”结尾，用文字说出的时间也会检查。",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "现在可以直接根据指定摄像头的记录回答它在过去几小时内是否检测到人，无需 AI。",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "在 3D 房屋中，一天的故事现在也会画出有人从院门外出时的路线。",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "在 3D 房屋中，正在绘制路线的人不会再同时显示为站在摄像头的视野里。",
@@ -1889,6 +1891,7 @@
  "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "常用 AI 停止响应时，备用 AI（例如本地 Ollama 模型）可接手后台工作。",
  "I asked the {a} to turn on, but it hasn't confirmed it yet.": "我已请求{a}开启，但它尚未确认。",
  "I asked the {a} to turn off, but it hasn't confirmed it yet.": "我已请求{a}关闭，但它尚未确认。",
+ "I've asked the {a} for {b} degrees. I'll tell you if it doesn't change.": "我已请求{a}调到{b}度。如果没有变化，我会告诉你。",
  "I asked the {a} for {b} degrees, but it hasn't changed yet.": "我已请求{a}调到{b}度，但还没有变化。",
  "I asked the {a} to open, but it hasn't confirmed it yet.": "我已请求{a}打开，但它尚未确认。",
  "I asked the {a} to close, but it hasn't confirmed it yet.": "我已请求{a}合上，但它尚未确认。",

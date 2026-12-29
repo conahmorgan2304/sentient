@@ -1,4 +1,6 @@
 {
+ "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "เมื่อระบบทำความร้อนรายงานอุณหภูมิใหม่ช้า Sentient จะตอบสั้น ๆ ครั้งเดียว และจะพูดอีกเฉพาะเมื่อไม่สำเร็จ",
+ "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "การเปรียบเทียบอุณหภูมิห้องไม่จบด้วย “ฉันยืนยันอุณหภูมิที่แน่นอนไม่ได้” อีกต่อไป และเวลาที่พูดเป็นคำก็ถูกตรวจสอบด้วย",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "ตอนนี้คำถามว่ากล้องที่ระบุพบใครในช่วงไม่กี่ชั่วโมงที่ผ่านมาหรือไม่ สามารถตอบจากบันทึกโดยตรงโดยไม่ใช้ AI",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "ในบ้าน 3 มิติ เรื่องราวของวันจะวาดเส้นทางของคนที่ออกไปทางประตูรั้วด้วยแล้ว",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "ในบ้าน 3 มิติ คนที่กำลังวาดเส้นทางให้จะไม่แสดงเป็นภาพยืนอยู่ในมุมมองกล้องพร้อมกันอีกต่อไป",
@@ -1889,6 +1891,7 @@
  "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "AI สำรอง เช่นโมเดล Ollama ในเครื่อง สามารถรับงานเบื้องหลังต่อได้เมื่อ AI ปกติหยุดตอบ",
  "I asked the {a} to turn on, but it hasn't confirmed it yet.": "ฉันขอให้ {a} เปิด แต่ยังไม่ได้รับการยืนยัน",
  "I asked the {a} to turn off, but it hasn't confirmed it yet.": "ฉันขอให้ {a} ปิด แต่ยังไม่ได้รับการยืนยัน",
+ "I've asked the {a} for {b} degrees. I'll tell you if it doesn't change.": "ฉันขอให้ {a} ตั้งเป็น {b} องศาแล้ว ถ้าไม่เปลี่ยนฉันจะบอกคุณ",
  "I asked the {a} for {b} degrees, but it hasn't changed yet.": "ฉันขอให้ {a} ตั้งเป็น {b} องศา แต่ยังไม่เปลี่ยน",
  "I asked the {a} to open, but it hasn't confirmed it yet.": "ฉันขอให้ {a} เปิดออก แต่ยังไม่ได้รับการยืนยัน",
  "I asked the {a} to close, but it hasn't confirmed it yet.": "ฉันขอให้ {a} ปิดลง แต่ยังไม่ได้รับการยืนยัน",

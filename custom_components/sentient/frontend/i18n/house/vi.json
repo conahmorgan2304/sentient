@@ -1,4 +1,6 @@
 {
+ "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "Khi hệ thống sưởi báo nhiệt độ mới chậm, Sentient chỉ trả lời ngắn gọn một lần và chỉ nói lại nếu không thành công.",
+ "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "So sánh nhiệt độ các phòng không còn kết thúc bằng “Tôi không thể xác nhận nhiệt độ chính xác”, và giờ nói bằng chữ cũng được kiểm tra.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "Các câu hỏi về việc một camera cụ thể có phát hiện ai trong vài giờ qua hay không giờ có thể được trả lời trực tiếp từ bản ghi, không cần AI.",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "Trong ngôi nhà 3D, câu chuyện trong ngày giờ cũng vẽ đường đi của người ra ngoài qua cổng.",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "Trong ngôi nhà 3D, người đang được vẽ đường đi không còn đồng thời hiện ra đứng trong khung nhìn của camera.",
@@ -1889,6 +1891,7 @@
  "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Một AI dự phòng, như mô hình Ollama cục bộ, có thể đảm nhận các việc nền khi AI thường dùng ngừng trả lời.",
  "I asked the {a} to turn on, but it hasn't confirmed it yet.": "Tôi đã yêu cầu {a} bật, nhưng thiết bị chưa xác nhận.",
  "I asked the {a} to turn off, but it hasn't confirmed it yet.": "Tôi đã yêu cầu {a} tắt, nhưng thiết bị chưa xác nhận.",
+ "I've asked the {a} for {b} degrees. I'll tell you if it doesn't change.": "Tôi đã yêu cầu {a} đặt {b} độ. Tôi sẽ báo nếu không thay đổi.",
  "I asked the {a} for {b} degrees, but it hasn't changed yet.": "Tôi đã yêu cầu {a} đặt {b} độ, nhưng vẫn chưa thay đổi.",
  "I asked the {a} to open, but it hasn't confirmed it yet.": "Tôi đã yêu cầu {a} mở, nhưng thiết bị chưa xác nhận.",
  "I asked the {a} to close, but it hasn't confirmed it yet.": "Tôi đã yêu cầu {a} đóng, nhưng thiết bị chưa xác nhận.",

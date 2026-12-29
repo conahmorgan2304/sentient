@@ -1,4 +1,6 @@
 {
+ "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "Коли опалення із запізненням повідомляє нову температуру, Sentient відповідає один раз і коротко, а знову говорить, лише якщо не вийшло.",
+ "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "Порівняння температур у кімнатах більше не закінчується словами «Я не можу підтвердити точну температуру», а час, названий словами, теж перевіряється.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "На запитання, чи зафіксувала вказана камера когось за останні кілька годин, тепер можна відповідати безпосередньо за її записами, без ШІ.",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "У 3D-будинку історія дня тепер малює й шлях того, хто виходить через хвіртку.",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "У 3D-будинку людину, чий шлях малюється, більше не показано водночас і нерухомою в полі зору камери.",
@@ -1889,6 +1891,7 @@
  "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Резервний ШІ, наприклад локальна модель Ollama, може перебрати фонову роботу, коли звичайний ШІ перестає відповідати.",
  "I asked the {a} to turn on, but it hasn't confirmed it yet.": "Я попросив {a} увімкнутися, але пристрій ще не підтвердив.",
  "I asked the {a} to turn off, but it hasn't confirmed it yet.": "Я попросив {a} вимкнутися, але пристрій ще не підтвердив.",
+ "I've asked the {a} for {b} degrees. I'll tell you if it doesn't change.": "Я попросив {a} встановити {b} градусів. Я повідомлю, якщо нічого не зміниться.",
  "I asked the {a} for {b} degrees, but it hasn't changed yet.": "Я попросив {a} встановити {b} градусів, але поки нічого не змінилося.",
  "I asked the {a} to open, but it hasn't confirmed it yet.": "Я попросив {a} відчинитися, але пристрій ще не підтвердив.",
  "I asked the {a} to close, but it hasn't confirmed it yet.": "Я попросив {a} зачинитися, але пристрій ще не підтвердив.",

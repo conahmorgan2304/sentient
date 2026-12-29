@@ -1,4 +1,6 @@
 {
+ "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "暖房が新しい温度を報告するのに時間がかかるとき、Sentient は短く一度だけ返事をし、うまくいかなかった場合だけもう一度話します。",
+ "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "部屋の温度を比べたときに「正確な温度を確認できません」で終わることがなくなり、言葉で言った時刻も確認されます。",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "指定したカメラが過去数時間に誰かを検知したかどうかは、AIを使わず、その記録から直接回答できるようになりました。",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "3Dの家で、一日のストーリーが、門から出ていく人の経路も描くようになりました。",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "3Dの家で、経路が描かれている人が、同時にカメラの視野内に立っている姿でも表示されることはなくなりました。",
@@ -1889,6 +1891,7 @@
  "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "いつものAIが応答しなくなったとき、ローカルのOllamaモデルなどの予備のAIがバックグラウンドの作業を引き継げます。",
  "I asked the {a} to turn on, but it hasn't confirmed it yet.": "{a} にオンにするよう頼みましたが、まだ確認できていません。",
  "I asked the {a} to turn off, but it hasn't confirmed it yet.": "{a} にオフにするよう頼みましたが、まだ確認できていません。",
+ "I've asked the {a} for {b} degrees. I'll tell you if it doesn't change.": "{a} に {b} 度を頼みました。変わらなければお知らせします。",
  "I asked the {a} for {b} degrees, but it hasn't changed yet.": "{a} に {b} 度を頼みましたが、まだ変わっていません。",
  "I asked the {a} to open, but it hasn't confirmed it yet.": "{a} に開くよう頼みましたが、まだ確認できていません。",
  "I asked the {a} to close, but it hasn't confirmed it yet.": "{a} に閉じるよう頼みましたが、まだ確認できていません。",

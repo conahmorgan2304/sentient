@@ -1,4 +1,6 @@
 {
+ "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "כשהחימום מתעכב בדיווח על טמפרטורה חדשה, Sentient נותן תשובה קצרה אחת ומדבר שוב רק אם זה לא הצליח.",
+ "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "השוואת טמפרטורות בין חדרים כבר לא מסתיימת ב\"אני לא יכול לאשר את הטמפרטורה המדויקת\", וגם שעות שנאמרות במילים נבדקות.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "כעת אפשר לענות ישירות מתוך רישומי מצלמה מסוימת אם זיהתה מישהו בשעות האחרונות, ללא בינה מלאכותית.",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "בבית התלת־ממדי, סיפור היום מצייר עכשיו גם את המסלול של מי שיוצא דרך השער.",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "בבית התלת־ממדי, מי שהמסלול שלו מצויר כבר לא מוצג במקביל גם עומד בשדה הראייה של מצלמה.",
@@ -1889,6 +1891,7 @@
  "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "בינה מלאכותית גיבוי, כמו מודל Ollama מקומי, יכולה לקחת על עצמה את עבודות הרקע כשהבינה הרגילה מפסיקה לענות.",
  "I asked the {a} to turn on, but it hasn't confirmed it yet.": "ביקשתי מ-{a} להידלק, אבל הוא עדיין לא אישר.",
  "I asked the {a} to turn off, but it hasn't confirmed it yet.": "ביקשתי מ-{a} לכבות, אבל הוא עדיין לא אישר.",
+ "I've asked the {a} for {b} degrees. I'll tell you if it doesn't change.": "ביקשתי מ-{a} {b} מעלות. אגיד לך אם זה לא ישתנה.",
  "I asked the {a} for {b} degrees, but it hasn't changed yet.": "ביקשתי מ-{a} {b} מעלות, אבל עדיין לא השתנה דבר.",
  "I asked the {a} to open, but it hasn't confirmed it yet.": "ביקשתי מ-{a} להיפתח, אבל הוא עדיין לא אישר.",
  "I asked the {a} to close, but it hasn't confirmed it yet.": "ביקשתי מ-{a} להיסגר, אבל הוא עדיין לא אישר.",

@@ -1,4 +1,6 @@
 {
+ "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "Kun lämmitys ilmoittaa uuden lämpötilan hitaasti, Sentient vastaa kerran lyhyesti ja puhuu uudelleen vain, jos se ei onnistunut.",
+ "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "Huoneiden lämpötilojen vertailu ei enää pääty lauseeseen ”En voi vahvistaa tarkkaa lämpötilaa”, ja myös sanoin sanotut kellonajat tarkistetaan.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "Kysymyksiin siitä, havaitsiko tietty kamera jonkun viime tuntien aikana, voidaan nyt vastata suoraan sen tallenteista ilman tekoälyä.",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "3D-talossa päivän tarina piirtää nyt reitin myös silloin, kun joku lähtee portista ulos.",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "3D-talossa henkilöä, jonka reitti piirretään, ei enää näytetä samalla seisomassa kameran näkymässä.",
@@ -1889,6 +1891,7 @@
  "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Varatekoäly, kuten paikallinen Ollama-malli, voi hoitaa taustatyöt, kun tavallinen tekoäly lakkaa vastaamasta.",
  "I asked the {a} to turn on, but it hasn't confirmed it yet.": "Pyysin laitetta {a} käynnistymään, mutta se ei ole vielä vahvistanut sitä.",
  "I asked the {a} to turn off, but it hasn't confirmed it yet.": "Pyysin laitetta {a} sammumaan, mutta se ei ole vielä vahvistanut sitä.",
+ "I've asked the {a} for {b} degrees. I'll tell you if it doesn't change.": "Pyysin laitteelta {a} {b} astetta. Kerron, jos se ei muutu.",
  "I asked the {a} for {b} degrees, but it hasn't changed yet.": "Pyysin laitteelta {a} {b} astetta, mutta se ei ole vielä muuttunut.",
  "I asked the {a} to open, but it hasn't confirmed it yet.": "Pyysin laitetta {a} avautumaan, mutta se ei ole vielä vahvistanut sitä.",
  "I asked the {a} to close, but it hasn't confirmed it yet.": "Pyysin laitetta {a} sulkeutumaan, mutta se ei ole vielä vahvistanut sitä.",

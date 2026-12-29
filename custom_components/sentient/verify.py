@@ -10,12 +10,17 @@ the reply is not held up. If a device still hasn't got there when the reply is r
 is taken out and the reply says plainly what was asked and that the device hasn't confirmed it yet. Follow-through
 still looks again later. It then says only what's new: that the device caught up, or nothing at all.
 
+A thermostat often reports a new temperature later than that (6 seconds, live 29 Dec), which isn't a fault. When
+follow-through is watching it, the reply says it was asked and that you'll be told if it doesn't change: one line, and
+no second announcement when it works. One known to report late isn't waited for at all.
+
 No AI and no switch: it's a reliability fix.
 """
 
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Container
 from dataclasses import dataclass
 import re
 import time
@@ -38,6 +43,8 @@ _MOVING = {"open": "opening", "closed": "closing", "locked": "locking", "unlocke
 ASKED_ON = "I asked the {a} to turn on, but it hasn't confirmed it yet."
 ASKED_OFF = "I asked the {a} to turn off, but it hasn't confirmed it yet."
 ASKED_TEMPERATURE = "I asked the {a} for {b} degrees, but it hasn't changed yet."
+# Said only when follow-through is watching the thermostat, because it makes a promise (hand_over).
+SENT_TEMPERATURE = "I've asked the {a} for {b} degrees. I'll tell you if it doesn't change."
 # 21 Dec: the setpoint took, but the thermostat is switched off. Said now, not 30 seconds after "I've turned it up".
 SET_BUT_OFF = "The {a} is set to {b} degrees, but it's switched off, so it won't heat until it's turned on."
 ASKED_OPEN = "I asked the {a} to open, but it hasn't confirmed it yet."
@@ -49,7 +56,7 @@ ASKED_OTHER = "I asked the {a}, but it hasn't confirmed it yet."
 OFFLINE = "The {a} looks offline, so that didn't happen."
 CAUGHT_UP = "The {a} has caught up and done it now."
 TEMPLATES = (ASKED_ON, ASKED_OFF, ASKED_TEMPERATURE, ASKED_OPEN, ASKED_CLOSE, ASKED_LOCK, ASKED_UNLOCK, ASKED_MODE,
-             ASKED_OTHER, OFFLINE, CAUGHT_UP)
+             ASKED_OTHER, OFFLINE, CAUGHT_UP, SENT_TEMPERATURE)
 
 _WORD = re.compile(r"[^\W_]+", re.UNICODE)
 
@@ -110,9 +117,11 @@ def _judge(hass: HomeAssistant, call: Call) -> dict[str, Any]:
             "name": state.name if state is not None and isinstance(state.name, str) else call.entity_id}
 
 
-async def async_settle(hass: HomeAssistant, calls: list[Call], *, window: float = WINDOW) -> list[dict[str, Any]]:
+async def async_settle(hass: HomeAssistant, calls: list[Call], *, window: float = WINDOW,
+                       slow: Container[str] = ()) -> list[dict[str, Any]]:
     """Wait (event-driven, never longer than ``window`` after the last call) until every device has got where it
-    was asked to go, then say how each one ended up: status True (it did), False (it didn't yet) or None (can't tell)."""
+    was asked to go, then say how each one ended up: status True (it did), False (it didn't yet) or None (can't tell).
+    Devices in *slow* are known to report a temperature later than that, so there's no point holding up the reply."""
     if not calls:
         return []
     deadline = max(c.at for c in calls) + window
@@ -128,7 +137,8 @@ async def async_settle(hass: HomeAssistant, calls: list[Call], *, window: float 
     try:
         while True:
             outcomes = [_judge(hass, c) for c in calls]
-            if not any(o["status"] is False and not o["offline"] for o in outcomes):
+            if not any(o["status"] is False and not o["offline"] and not (
+                    o["want"][0] == "temperature" and o["entity_id"] in slow) for o in outcomes):
                 return outcomes
             left = deadline - time.monotonic()
             if left <= 0:
@@ -152,6 +162,19 @@ def idle(outcomes: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [o for o in outcomes if o.get("idle")]
 
 
+def hand_over(followthrough: Any, outcomes: list[dict[str, Any]]) -> None:
+    """Agree with follow-through who says what about each device that hasn't done it yet. A thermostat it's watching is
+    left to it: silent if it works, said if it doesn't. For anything else the reply says so now, and it's told that."""
+    if followthrough is None:
+        return
+    for outcome in failures(outcomes) + idle(outcomes):
+        if (outcome["want"][0] == "temperature" and not outcome["offline"] and not outcome.get("idle")
+                and followthrough.watching(outcome["entity_id"])):
+            outcome["watched"] = True
+        else:
+            followthrough.told(outcome["entity_id"])
+
+
 def _name(name: str) -> str:
     """'Heating' -> 'heating'; a name that's someone's ("Sam's lamp") keeps its capitals; a leading 'the' goes."""
     name = " ".join(name.split())
@@ -171,7 +194,7 @@ def honest_line(outcome: dict[str, Any], language: str | None = None) -> str:
     elif outcome.get("idle") and outcome["want"][1] is not None:
         template, args = SET_BUT_OFF, {"a": name, "b": f"{outcome['want'][1]:g}"}
     elif kind == "temperature" and value is not None:
-        template, args = ASKED_TEMPERATURE, {"a": name, "b": f"{value:g}"}
+        template, args = SENT_TEMPERATURE if outcome.get("watched") else ASKED_TEMPERATURE, {"a": name, "b": f"{value:g}"}
     elif kind == "on":
         template, args = ASKED_ON, {"a": name}
     elif kind == "off":

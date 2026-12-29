@@ -143,6 +143,7 @@ class FollowThrough:
         self._records_stamp: Any = None
         self._steps: dict[tuple[str, str], int] = {}
         self._stopped = False
+        self._lags: dict[str, float] = {}  # thermostat -> seconds its last temperature took to show (memory only)
 
     @callback
     def async_start(self) -> None:
@@ -176,6 +177,7 @@ class FollowThrough:
         self._voice = None
         self.records.clear()
         self._steps.clear()
+        self._lags.clear()
 
     def _close(self, pending: dict[str, Any], status: str, state=None, **extra: Any) -> None:
         """A request's record is finished: it goes into the recent records once, never twice."""
@@ -213,6 +215,8 @@ class FollowThrough:
                 # the request worked
                 if not pending["reached"] and (record := pending.get("record")) is not None:
                     record["reached_at"] = dt_util.utcnow().isoformat()
+                    if pending["want"][0] == "temperature" and not pending.get("sent_again"):
+                        self._lags[new.entity_id] = (dt_util.utcnow() - pending["sent"]).total_seconds()
                 if pending.get("told") and not pending["reached"] and self._current(new.entity_id, pending):
                     # the voice said it hadn't happened: say that it has now, once, and stop watching
                     self._pending.pop(new.entity_id, None)
@@ -230,6 +234,19 @@ class FollowThrough:
         """The voice has just said this device hasn't done it yet (verify.py): later, say only what's new."""
         if (pending := self._pending.get(entity_id)) is not None:
             pending["told"] = True
+
+    @callback
+    def watching(self, entity_id: str) -> bool:
+        """This device's latest voice request is still being watched, and a failure will be said out loud."""
+        pending = self._pending.get(entity_id)
+        return (pending is not None and self._current(entity_id, pending) and not pending["reached"]
+                and not pending.get("told") and not pending.get("reporting"))
+
+    def slow(self) -> set[str]:
+        """Thermostats whose last temperature took longer to show than a reply waits for."""
+        from .verify import WINDOW
+
+        return {entity_id for entity_id, lag in self._lags.items() if lag > WINDOW}
 
     async def _async_caught_up(self, entity_id: str, pending: dict[str, Any]) -> None:
         """A device the voice said hadn't done it yet has now: one short line on the speaker they used. English here;
@@ -326,7 +343,7 @@ class FollowThrough:
             record = {"entity_id": entity_id, "service": f"{domain}.{service}", "wanted": "/".join(
                 str(v) for v in want if v is not None), "job": job, "step": step, "status": "sent",
                 "sent": dt_util.utcnow().isoformat()}
-            pending = {"want": want, "satellite": satellite, "reached": False, 'stamp': self._stamp(),
+            pending = {"want": want, "sent": dt_util.utcnow(), "satellite": satellite, "reached": False, 'stamp': self._stamp(),
                        "again": self._again(domain, service, data, state),
                        'name': state.name if state else entity_id, "record": record}
             self._pending[entity_id] = pending

@@ -48,6 +48,7 @@ class _SessionParameters(vol.Schema):
 class SessionTool(_Tool):
     name = 'sentient_session'
     description = ('Track the current goal, topic, selected entities, missing detail and task state. '
+                   'If the current session already shows the goal and topic, do not call this to repeat them. '
                    'Use active true for information, security, health or system discussions, or an explicit '
                    'request to talk. Do not open discussions for device commands. A completed task does not '
                    'close a discussion: only the user ends it. For a single command, ask a question only '

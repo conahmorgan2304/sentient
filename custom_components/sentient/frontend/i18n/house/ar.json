@@ -1,4 +1,6 @@
 {
+ "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "عندما تتأخر التدفئة في الإبلاغ عن درجة حرارة جديدة، يعطي Sentient ردًا قصيرًا واحدًا ولا يتحدث مجددًا إلا إذا لم ينجح الأمر.",
+ "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "لم تعد مقارنة درجات حرارة الغرف تنتهي بعبارة «لا يمكنني تأكيد درجة الحرارة بالضبط»، كما يتم الآن التحقق من الأوقات المنطوقة بالكلمات.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "يمكن الآن الإجابة مباشرة من سجلات كاميرا محددة عن رؤية شخص خلال الساعات القليلة الماضية، دون ذكاء اصطناعي.",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "في المنزل ثلاثي الأبعاد، ترسم قصة اليوم الآن أيضًا مسار من يخرج عبر البوابة.",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "في المنزل ثلاثي الأبعاد، لم يعد الشخص الذي يُرسم مساره يظهر أيضًا واقفًا في مجال رؤية الكاميرا.",
@@ -1889,6 +1891,7 @@
  "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "يمكن لذكاء اصطناعي احتياطي، مثل نموذج Ollama محلي، أن يتولى المهام الخلفية عندما يتوقف الذكاء المعتاد عن الإجابة.",
  "I asked the {a} to turn on, but it hasn't confirmed it yet.": "طلبت من {a} أن يعمل، لكنه لم يؤكد ذلك بعد.",
  "I asked the {a} to turn off, but it hasn't confirmed it yet.": "طلبت من {a} أن يتوقف، لكنه لم يؤكد ذلك بعد.",
+ "I've asked the {a} for {b} degrees. I'll tell you if it doesn't change.": "طلبت من {a} ضبط {b} درجة. سأخبرك إذا لم يتغير.",
  "I asked the {a} for {b} degrees, but it hasn't changed yet.": "طلبت من {a} ضبط {b} درجة، لكنه لم يتغير بعد.",
  "I asked the {a} to open, but it hasn't confirmed it yet.": "طلبت من {a} أن يفتح، لكنه لم يؤكد ذلك بعد.",
  "I asked the {a} to close, but it hasn't confirmed it yet.": "طلبت من {a} أن يغلق، لكنه لم يؤكد ذلك بعد.",

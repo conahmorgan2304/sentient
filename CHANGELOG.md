@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.14.2
+
+- **Heating that reports late:** some thermostats take longer than three seconds to report a new temperature. Sentient used to say “it hasn't changed yet”, then make a second announcement once it had. It now says “I've asked the heating for 21 degrees. I'll tell you if it doesn't change.” and only speaks again if it didn't work. After a thermostat has reported late once, Sentient stops waiting for it before replying, until it reports quickly again. This is kept in memory only.
+- **Comparing rooms:** asking which room is warmest, which is coldest and by how much could end in “I can't confirm the exact temperature.”, although the answer was right. The figure check didn't recognise Home Assistant's live readings as temperatures, so it couldn't work out the difference. It still holds back a difference that's wrong.
+- **Times said in words:** the figure check now also reads times such as “between eight and nine this evening”, “at eight this evening” and “at four thirteen”. It used to let these through unchecked.
+- **Fewer AI calls:** the voice AI is told not to call the session tool just to write down a question Sentient has already noted. That call made simple questions slower.
+
 ## 2.14.1
 
 - With Instant answers enabled, a complete question about person detections on one named camera over an exact rolling number of hours now checks the recorded evidence locally, rather than depending on an AI tool receipt. Existing privacy, guest, exposure, camera scope and uncertain-evidence safeguards remain. Spoken number words also bind the expected period in the AI receipt checks.
