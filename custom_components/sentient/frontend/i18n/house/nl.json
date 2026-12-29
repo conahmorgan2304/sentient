@@ -1,4 +1,6 @@
 {
+ "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "Als de verwarming traag een nieuwe temperatuur doorgeeft, geeft Sentient één kort antwoord en spreekt het alleen opnieuw als het niet is gelukt.",
+ "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "Kamertemperaturen vergelijken eindigt niet meer met “Ik kan de exacte temperatuur niet bevestigen”, en tijden die in woorden worden gezegd worden ook gecontroleerd.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "Vragen of een specifieke camera de afgelopen uren iemand heeft gezien, kunnen nu rechtstreeks uit de registraties worden beantwoord, zonder AI.",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "In het 3D-huis tekent het verhaal van de dag nu ook de route wanneer iemand door de poort naar buiten gaat.",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "In het 3D-huis wordt iemand van wie de route wordt getekend niet langer ook stilstaand in het beeld van een camera getoond.",
@@ -1889,6 +1891,7 @@
  "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Een reserve-AI, zoals een lokaal Ollama-model, kan achtergrondtaken overnemen als je gewone AI niet meer antwoordt.",
  "I asked the {a} to turn on, but it hasn't confirmed it yet.": "Ik heb {a} gevraagd aan te gaan, maar het heeft dat nog niet bevestigd.",
  "I asked the {a} to turn off, but it hasn't confirmed it yet.": "Ik heb {a} gevraagd uit te gaan, maar het heeft dat nog niet bevestigd.",
+ "I've asked the {a} for {b} degrees. I'll tell you if it doesn't change.": "Ik heb {a} om {b} graden gevraagd. Ik laat het weten als er niets verandert.",
  "I asked the {a} for {b} degrees, but it hasn't changed yet.": "Ik heb {a} om {b} graden gevraagd, maar er is nog niets veranderd.",
  "I asked the {a} to open, but it hasn't confirmed it yet.": "Ik heb {a} gevraagd open te gaan, maar het heeft dat nog niet bevestigd.",
  "I asked the {a} to close, but it hasn't confirmed it yet.": "Ik heb {a} gevraagd dicht te gaan, maar het heeft dat nog niet bevestigd.",

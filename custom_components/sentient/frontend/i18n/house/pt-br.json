@@ -1,4 +1,6 @@
 {
+ "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "Quando o aquecimento demora a informar uma nova temperatura, o Sentient dá uma única resposta curta e só fala de novo se não funcionou.",
+ "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "Comparar as temperaturas dos cômodos não termina mais em “Não consigo confirmar a temperatura exata”, e os horários ditos por extenso também são verificados.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "Perguntas sobre se uma câmera específica detectou alguém nas últimas horas agora podem ser respondidas diretamente com seus registros, sem IA.",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "Na casa em 3D, a história do dia agora também desenha o caminho de quem sai pelo portão.",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "Na casa em 3D, quem tem o caminho desenhado não aparece mais também parado no campo de visão de uma câmera.",
@@ -1889,6 +1891,7 @@
  "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Uma IA reserva, como um modelo local do Ollama, pode assumir os trabalhos em segundo plano quando sua IA habitual parar de responder.",
  "I asked the {a} to turn on, but it hasn't confirmed it yet.": "Pedi para {a} ligar, mas ainda não foi confirmado.",
  "I asked the {a} to turn off, but it hasn't confirmed it yet.": "Pedi para {a} desligar, mas ainda não foi confirmado.",
+ "I've asked the {a} for {b} degrees. I'll tell you if it doesn't change.": "Pedi {b} graus para {a}. Aviso você se não mudar.",
  "I asked the {a} for {b} degrees, but it hasn't changed yet.": "Pedi {b} graus para {a}, mas ainda não mudou.",
  "I asked the {a} to open, but it hasn't confirmed it yet.": "Pedi para {a} abrir, mas ainda não foi confirmado.",
  "I asked the {a} to close, but it hasn't confirmed it yet.": "Pedi para {a} fechar, mas ainda não foi confirmado.",

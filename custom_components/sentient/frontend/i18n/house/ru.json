@@ -1,4 +1,6 @@
 {
+ "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "Когда отопление с задержкой сообщает новую температуру, Sentient отвечает один раз и коротко, а снова говорит, только если не получилось.",
+ "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "Сравнение температур в комнатах больше не заканчивается словами «Я не могу подтвердить точную температуру», а время, названное словами, тоже проверяется.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "На вопросы о том, обнаружила ли указанная камера кого-либо за последние несколько часов, теперь можно отвечать непосредственно по её записям, без ИИ.",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "В 3D-доме история дня теперь рисует и путь того, кто выходит через калитку.",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "В 3D-доме человек, чей путь рисуется, больше не показывается одновременно стоящим в поле зрения камеры.",
@@ -1889,6 +1891,7 @@
  "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Резервный ИИ, например локальная модель Ollama, может взять на себя фоновую работу, когда обычный ИИ перестаёт отвечать.",
  "I asked the {a} to turn on, but it hasn't confirmed it yet.": "Я попросил {a} включиться, но устройство ещё не подтвердило.",
  "I asked the {a} to turn off, but it hasn't confirmed it yet.": "Я попросил {a} выключиться, но устройство ещё не подтвердило.",
+ "I've asked the {a} for {b} degrees. I'll tell you if it doesn't change.": "Я попросил {a} установить {b} градусов. Я сообщу, если ничего не изменится.",
  "I asked the {a} for {b} degrees, but it hasn't changed yet.": "Я попросил {a} установить {b} градусов, но пока ничего не изменилось.",
  "I asked the {a} to open, but it hasn't confirmed it yet.": "Я попросил {a} открыться, но устройство ещё не подтвердило.",
  "I asked the {a} to close, but it hasn't confirmed it yet.": "Я попросил {a} закрыться, но устройство ещё не подтвердило.",

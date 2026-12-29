@@ -32,8 +32,20 @@ _WORDS = re.compile(rf"\b(?:({'|'.join(_TENS)})(?:[- ]({'|'.join(list(_UNITS)[1:
 _PAST_TO = re.compile(r"\b(?:(5|10|20|25)(?: minutes)?|(quarter)|(half)) (past|to) (1[0-2]|[1-9])\b", re.I)
 _CLOCK = re.compile(r"\b([01]?[0-9]|2[0-3])[:.]([0-5][0-9])(?!\s*(?:°|degrees|%|per ?cent|hours|kwh|kw|litres))\s*(am|pm|a\.m\.|p\.m\.)?(?![\d:])", re.I)
 _HOUR = re.compile(r"\b(1[0-2]|[1-9])\s*(am|pm|a\.m\.|p\.m\.|o'?clock)(?!\w)", re.I)
+_DAYPART = r"(?:(?:this|in the|yesterday|tomorrow) (morning|afternoon|evening)|(tonight|last night|at night))\b"
+# "between eight and nine this evening": hours only, and only when something says they're hours
+_BETWEEN = re.compile(rf"\bbetween (1[0-2]|[1-9]) ?(am|pm|o'?clock)? and (1[0-2]|[1-9])(?: ?(am|pm|o'?clock)\b(?: {_DAYPART})?| {_DAYPART})", re.I)
+# "at eight this evening", "at four thirteen", "at eight oh five": no "pm" or "o'clock" to go by
+_SAID = re.compile(rf"\b(at|since|until|around|about|by|before|after) (1[0-2]|[1-9])(?: (?:(?:oh|o) ([1-9])|([1-5]\d)))?"
+                   rf"(?: {_DAYPART}|(?=\s*(?:[,.;!?]|$)))", re.I)
 _NAMED = re.compile(r"\b(?:at|since|until|around|about|by) (midnight|noon|midday)\b", re.I)
 _TEMP = re.compile(r"(-?\d+(?:\.\d+)?)\s*(?:°\s*[CF]?|degrees?\b)", re.I)
+_GAP = re.compile(r"\b(?:differ\w*|gap|apart|than|warmer|hotter|cooler|colder|higher|lower|more|less|above|below|up|down|by|rose|risen|"
+                  r"fell|fallen|dropped|climbed|gained|lost|swing|spread|range)\b", re.I)
+_NONE = re.compile(r"\b(?:no|nobody|nothing|none|never|not|neither|\w+n't)\b", re.I)
+_DEGREES = re.compile(r"^\s*unit_of_measurement: ['\"]?°[CF]\b", re.M)  # Home Assistant's live context, one block for each device
+_READING = re.compile(r"^\s*state: ['\"]?(-?\d+(?:\.\d+)?)['\"]?\s*$", re.M)
+_SET_AT = re.compile(r"^\s*(?:current_|target_)?temp(?:erature)?(?:_high|_low)?: ['\"]?(-?\d+(?:\.\d+)?)['\"]?\s*$", re.M)
 _PERCENT = re.compile(r"(\d+(?:\.\d+)?)\s*(?:%|per ?cent\b)", re.I)
 _LENGTH = re.compile(
     r"(?:(\d+(?:\.\d+)?)|\b(an|half an)) ?(hours?|hrs?|h)\b(?:(?: and|,)? ?(?:(\d+) ?(?:minutes?|mins?|min|m)\b|(a half)|(a quarter)))?"
@@ -72,7 +84,7 @@ def _digits(text: str) -> str:
 
 @dataclass(frozen=True, slots=True)
 class Figure:
-    kind: str  # time, ago, temp, percent, length, count
+    kind: str  # time, between, ago, temp, percent, length, count
     values: tuple[float, ...]  # minutes of the day (both halves when am or pm isn't said), degrees, percent, minutes, number
     said: str
     start: int = 0  # offset in the digit-normalised sentence
@@ -102,6 +114,26 @@ def figures(text: str) -> tuple[Figure, ...]:
         first = hour * 60 + minute
         return (float(first),) if exact or hour > 12 or hour == 0 else (float(first % 720), float(first % 720 + 720))
 
+    def half(part: str | None, night: str | None) -> str | None:
+        """am or pm, from "this evening". "At night" and "last night" can be either."""
+        return "am" if (part or "").lower() == "morning" else "pm" if part or (night or "").lower() == "tonight" else None
+
+    def between(m: re.Match):
+        known = m[4] if m[4] and m[4][0].lower() in "ap" else half(m[5] or m[7], m[6] or m[8])
+        ends = halves(int(m[3]), 0, known)
+        first = halves(int(m[1]), 0, m[2] if m[2] and m[2][0].lower() in "ap" else None)
+        # the last such hour before the end: "between 11 and 1" goes over midnight or midday
+        return ("between", tuple(x for end in ends for x in (min(first, key=lambda a: (end - a) % 1440), end)))
+
+    def said(m: re.Match):
+        if not (m[3] or m[4] or m[5] or m[6]):
+            return None  # "at eight." could be anything
+        if (m[3] or m[4]) and not (m[5] or m[6]) and m[1].lower() not in ("at", "since", "until"):
+            return None  # "about four thirteen" with nothing to say it's a time
+        return ("time", halves(int(m[2]), int(m[3] or m[4] or 0), half(m[5], m[6])))
+
+    take(_BETWEEN, between)
+    take(_SAID, said)
     take(_TEMP, lambda m: ("temp", (float(m[1]),)))
     take(_PERCENT, lambda m: ("percent", (float(m[1]),)))
     take(_PAST_TO, lambda m: ("time", tuple(
@@ -161,6 +193,11 @@ class Evidence:
                 into = [*into, self.about.setdefault(who, Evidence())]
                 if value.get("incomplete"):
                     self.partial.add((who, when))
+            if str(value.get("unit_of_measurement") or value.get("unit") or "").strip() in ("°C", "°F"):
+                for shown in (value.get("state"), value.get("value")):
+                    if isinstance(shown, (str, int, float)) and re.fullmatch(r"-?\d+(?:\.\d+)?", str(shown).strip()):
+                        for each in into:
+                            each.temps.add(float(shown))
             for k, v in value.items():
                 if k in _BOUNDS and not (k in _ITS_OWN and (row or not isinstance(v, str))):
                     continue
@@ -197,6 +234,8 @@ class Evidence:
             self.lengths.add(value * 60)
         elif key not in _NOT_COUNTS:
             self.numbers.add(value)
+            if "temperature" in key:
+                self.temps.add(value)
             if _COUNTED.search(key):
                 self.counts.add(value)
         elif key == "battery":
@@ -211,10 +250,15 @@ class Evidence:
             if (when := dt_util.parse_datetime(match[0])) is not None:
                 self._moment(when if when.tzinfo else when.replace(tzinfo=dt_util.get_default_time_zone()))
         value = _ISO.sub(" ", value)
+        if "temp" in value or "°" in value:
+            for block in re.split(r"^- ", value, flags=re.M):  # the reading and its unit are on lines of their own
+                self.temps.update(float(n) for n in _SET_AT.findall(block))
+                if _DEGREES.search(block):
+                    self.temps.update(float(n) for n in _READING.findall(block))
         rest = _digits(value)
         for found in figures(value):
             rest = rest.replace(found.said, " ", 1)
-            {"time": self.times, "temp": self.temps, "percent": self.percents, "length": self.lengths, "ago": self.lengths,
+            {"time": self.times, "between": self.times, "temp": self.temps, "percent": self.percents, "length": self.lengths, "ago": self.lengths,
              "count": self.numbers}[found.kind].update(found.values)
         if key not in _NOT_COUNTS:
             for number in re.findall(r"(?<![\w:.-])-?\d+(?:\.\d+)?(?![\w:-])", rest):
@@ -246,6 +290,10 @@ class Evidence:
         return out
 
     def supports(self, figure: Figure, *, rough: bool, now: datetime) -> bool:
+        if figure.kind == "between":
+            slack = 15 if rough else 5
+            return any((t - start + slack) % 1440 <= (end - start) % 1440 + 2 * slack
+                       for start, end in zip(figure.values[::2], figure.values[1::2]) for t in self.times)
         return any(self._one(figure.kind, value, rough, now) for value in figure.values)
 
     def _one(self, kind: str, value: float, rough: bool, now: datetime) -> bool:
@@ -254,8 +302,7 @@ class Evidence:
             return value in pool or rough and any(
                 abs(value - n) <= max(1, 0.1 * n) for n in pool)
         if kind == "temp":
-            return any(abs(value - n) <= (1.5 if rough else 0.55) for n in self.temps | self.numbers) or any(
-                abs(value - abs(a - b)) <= 0.15 for a in self.temps for b in self.temps if a != b)
+            return any(abs(value - n) <= (1.5 if rough else 0.55) for n in self.temps | self.numbers)
         if kind == "percent":
             return any(abs(value - n) <= (5 if rough else 1) for n in self.percents | self.numbers)
         if kind == "time":
@@ -271,9 +318,15 @@ class Evidence:
             return True
         return any(abs(value - (a - b) % 1440) <= 2 for a in self.times for b in self.times if a != b)
 
+    def apart(self, figure: Figure, rough: bool) -> bool:
+        """A stated number of degrees is how far apart two of the temperatures are."""
+        value = abs(figure.values[0])
+        slack = 0.55 if rough or value == int(value) else 0.15  # "nine degrees" for 8.8
+        return any(abs(value - (a - b)) <= slack for a in self.temps for b in self.temps if a > b)
+
     def has(self, kind: str) -> bool:
         return bool({"count": self.numbers | self.sizes, "temp": self.temps | self.numbers, "percent": self.percents | self.numbers,
-                     "time": self.times, "ago": self.times | self.lengths, "length": self.lengths | self.times}[kind])
+                     "time": self.times, "between": self.times, "ago": self.times | self.lengths, "length": self.lengths | self.times}[kind])
 
 
 def _name(value: str) -> str:
@@ -330,6 +383,10 @@ class Checker:
                     continue
                 if total and self._adds_up(sentence, named, counts, figure):
                     continue
+            if figure.kind == "between" and _NONE.search(sentence):
+                continue  # "nobody came between eight and nine": there's nothing in those hours to find
+            if figure.kind == "temp" and _GAP.search(sentence) and self.evidence.apart(figure, rough):
+                continue  # "8.8 degrees warmer than the kitchen": worked out from two readings
             own = self.evidence.about[named[0]] if len(named) == 1 else None
             if own is not None and own.has(figure.kind) and (not total or figure.kind == "count"):
                 if not own.supports(figure, rough=rough, now=now):
@@ -411,7 +468,8 @@ def sentences(text: str) -> list[str]:
     return _SENTENCE.findall(text)
 
 
-UNSURE = {"count": "I can't confirm the exact number.", "time": "I can't confirm the exact time.", "ago": "I can't confirm exactly how long ago.",
+UNSURE = {"count": "I can't confirm the exact number.", "time": "I can't confirm the exact time.", "between": "I can't confirm the exact time.",
+          "ago": "I can't confirm exactly how long ago.",
           "length": "I can't confirm exactly how long.", "temp": "I can't confirm the exact temperature.",
           "percent": "I can't confirm the exact percentage."}
 _DO = re.compile(r"\b(?P<open>open(?:ed|ings?)?)\b|\b(?P<closed>clos(?:ed?|ings?)|shut)\b|\b(?P<off>(?:went|turned|switched|been|was|is) off|stopped)\b|"
@@ -429,7 +487,7 @@ def as_question(sentence: str, asked: str, figure: Figure, about: Iterable[str] 
                                      for name in about) > 1:
         return None  # no single-device recheck can establish a compound count
     before = facts.requested(asked)
-    kinds = {"count": ("count", "did", "more"), "time": ("last",), "ago": ("last",), "length": ("long", "longer"),
+    kinds = {"count": ("count", "did", "more"), "time": ("last",), "between": ("last",), "ago": ("last",), "length": ("long", "longer"),
              "temp": ("temp_at", "temp_low", "temp_high", "warmer", "room")}
     if before is not None and before.kind in kinds.get(figure.kind, ()):
         return before
@@ -450,7 +508,7 @@ def as_question(sentence: str, asked: str, figure: Figure, about: Iterable[str] 
         kind = "temp_low" if _LOW.search(sentence) else "temp_high" if _HIGH.search(sentence) else ""
         return facts.Question(kind, room, window=words) if kind and room and words else None
     change = _DO.search(text)
-    if change is None or figure.kind not in ("count", "time", "ago", "length") or figure.kind in ("count", "length") and not words:
+    if change is None or figure.kind not in ("count", "time", "between", "ago", "length") or figure.kind in ("count", "length") and not words:
         return None
     head = re.match(r"(?:the |your |our )?(?P<name>[\w' ]{2,40}?) (?:has |was |is |have |been |last |also |only |then |first )*" +
                     re.escape(change[0].casefold()), text)

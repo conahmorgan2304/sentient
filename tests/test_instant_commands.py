@@ -180,3 +180,25 @@ async def test_ask_first_label_and_permissions_still_apply(hass: HomeAssistant):
     with patch("custom_components.sentient.control.Control.needs_confirmation", return_value=True):
         said, asked = await _say(hass, agent_id, "set the kitchen light to 40%")
     assert asked == ["set the kitchen light to 40%"] and calls == []
+
+
+async def test_heating_that_reports_late_gets_one_reply(hass: HomeAssistant):
+    """29 Dec: said "it hasn't changed yet", then announced a few seconds later that it had."""
+    entry, agent_id, _calls = await _house(hass)
+    follow = entry.runtime_data.followthrough
+    old = hass.states.get("climate.heating")
+
+    async def ignored_for_now(call):
+        pass
+
+    hass.services.async_register("climate", "set_temperature", ignored_for_now)
+    hass.states.async_set("assist_satellite.kitchen", "listening")
+    hass.states.async_set("assist_satellite.kitchen", "processing")
+    said, asked = await _say(hass, agent_id, "set the heating to 20")
+    assert (said, asked) == ("I've asked the heating for 20 degrees. I'll tell you if it doesn't change.", [])
+    with patch.object(type(follow), "_async_caught_up", autospec=True) as caught_up:
+        hass.states.async_set("climate.heating", old.state, {**old.attributes, "temperature": 20})
+        await hass.async_block_till_done()
+    assert not caught_up.called
+    line = next(i for i in entry.runtime_data.timeline.items if i.get("kind") == "voice")
+    assert line.get("evidence") == "attempted"

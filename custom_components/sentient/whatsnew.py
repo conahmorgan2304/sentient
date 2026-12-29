@@ -15,6 +15,10 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.14.2": [
+        "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.",
+        "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.",
+    ],
     "2.14.1": [
         "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.",
     ],

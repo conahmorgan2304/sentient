@@ -1,4 +1,6 @@
 {
+ "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "Ha a fűtés késve jelzi az új hőmérsékletet, a Sentient egyszer, röviden válaszol, és csak akkor szólal meg újra, ha nem sikerült.",
+ "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "A szobák hőmérsékletének összehasonlítása már nem azzal végződik, hogy „Nem tudom megerősíteni a pontos hőmérsékletet”, és a szavakkal mondott időpontokat is ellenőrzi.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "Arra a kérdésre, hogy egy megnevezett kamera látott-e valakit az elmúlt órákban, most közvetlenül a feljegyzéseiből, MI nélkül válaszolhat.",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "A 3D-s házban a nap története mostantól annak az útvonalát is megrajzolja, aki a kapun át távozik.",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "A 3D-s házban az, akinek az útvonala látható, már nem jelenik meg egyúttal egy kamera látóterében állva is.",
@@ -1889,6 +1891,7 @@
  "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Egy tartalék MI, például egy helyi Ollama-modell, átveheti a háttérmunkát, ha a szokásos MI nem válaszol.",
  "I asked the {a} to turn on, but it hasn't confirmed it yet.": "Megkértem a(z) {a} eszközt, hogy kapcsoljon be, de még nem erősítette meg.",
  "I asked the {a} to turn off, but it hasn't confirmed it yet.": "Megkértem a(z) {a} eszközt, hogy kapcsoljon ki, de még nem erősítette meg.",
+ "I've asked the {a} for {b} degrees. I'll tell you if it doesn't change.": "{b} fokot kértem a(z) {a} eszköztől. Szólok, ha nem változik.",
  "I asked the {a} for {b} degrees, but it hasn't changed yet.": "{b} fokot kértem a(z) {a} eszköztől, de még nem változott.",
  "I asked the {a} to open, but it hasn't confirmed it yet.": "Megkértem a(z) {a} eszközt, hogy nyisson ki, de még nem erősítette meg.",
  "I asked the {a} to close, but it hasn't confirmed it yet.": "Megkértem a(z) {a} eszközt, hogy zárjon be, de még nem erősítette meg.",

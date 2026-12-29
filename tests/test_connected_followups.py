@@ -216,3 +216,18 @@ async def test_yes_does_not_resolve_ambiguous_device(hass):
         await obj.async_process(request('The kitchen'))
         assert model.await_count == 1
         assert session.follow_up_context['previous_request'] == 'Make that 20 degrees'
+
+
+async def test_the_ai_isnt_told_to_note_what_sentient_already_has(hass):
+    """29 Dec: five of ten plain questions cost an extra AI call whose only job was to write the question down."""
+    for text, noted in (("Why is the sea salty?", True), ("Turn on the kitchen light", True), ("Lovely weather for ducks", False)):
+        obj, rt = agent(hass, OPTIONS)
+        session = rt.sessions.get(request(''))
+        with patch.object(obj, '_async_process_legacy', AsyncMock(return_value=response('All right.'))) as model:
+            await obj.async_process(request(text))
+        prompt = model.call_args.args[0].extra_system_prompt
+        assert ("Do not call sentient_session to record or repeat them" in prompt) is noted, text
+        assert ("Set active=true for information" in prompt) is not noted, text
+        assert session.goal == text
+        assert session.active is (text == "Why is the sea salty?")  # still kept open without the AI's help
+        assert "clarify ambiguity once" in prompt

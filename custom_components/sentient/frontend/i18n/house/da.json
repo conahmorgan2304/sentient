@@ -1,4 +1,6 @@
 {
+ "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "Når varmen er langsom til at melde en ny temperatur, giver Sentient ét kort svar og taler kun igen, hvis det ikke virkede.",
+ "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "Sammenligning af rumtemperaturer ender ikke længere med “Jeg kan ikke bekræfte den præcise temperatur”, og tidspunkter sagt med ord kontrolleres også.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "Spørgsmål om, hvorvidt et bestemt kamera har set nogen de seneste timer, kan nu besvares direkte fra dets registreringer uden AI.",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "I 3D-huset tegner dagens historie nu også ruten, når nogen går ud ad lågen.",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "I 3D-huset vises en person, hvis rute tegnes, ikke længere samtidig stående i et kameras synsfelt.",
@@ -1889,6 +1891,7 @@
  "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "En reserve-AI, fx en lokal Ollama-model, kan overtage baggrundsjob, når din sædvanlige AI holder op med at svare.",
  "I asked the {a} to turn on, but it hasn't confirmed it yet.": "Jeg bad {a} om at tænde, men den har ikke bekræftet det endnu.",
  "I asked the {a} to turn off, but it hasn't confirmed it yet.": "Jeg bad {a} om at slukke, men den har ikke bekræftet det endnu.",
+ "I've asked the {a} for {b} degrees. I'll tell you if it doesn't change.": "Jeg har bedt {a} om {b} grader. Jeg siger til, hvis det ikke ændrer sig.",
  "I asked the {a} for {b} degrees, but it hasn't changed yet.": "Jeg bad {a} om {b} grader, men den har ikke ændret sig endnu.",
  "I asked the {a} to open, but it hasn't confirmed it yet.": "Jeg bad {a} om at åbne, men den har ikke bekræftet det endnu.",
  "I asked the {a} to close, but it hasn't confirmed it yet.": "Jeg bad {a} om at lukke, men den har ikke bekræftet det endnu.",

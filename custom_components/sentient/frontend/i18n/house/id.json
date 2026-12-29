@@ -1,4 +1,6 @@
 {
+ "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "Saat pemanas lambat melaporkan suhu baru, Sentient memberi satu jawaban singkat dan hanya berbicara lagi jika tidak berhasil.",
+ "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "Membandingkan suhu ruangan tidak lagi berakhir dengan “Saya tidak dapat memastikan suhu yang tepat”, dan waktu yang diucapkan dengan kata-kata juga diperiksa.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "Pertanyaan apakah kamera tertentu melihat seseorang dalam beberapa jam terakhir kini dapat dijawab langsung dari catatannya, tanpa AI.",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "Di rumah 3D, cerita hari ini kini juga menggambar jalur orang yang keluar lewat gerbang.",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "Di rumah 3D, orang yang jalurnya digambar tidak lagi ditampilkan juga berdiri di pandangan kamera.",
@@ -1889,6 +1891,7 @@
  "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "AI cadangan, seperti model Ollama lokal, dapat mengambil alih pekerjaan latar saat AI biasa Anda berhenti menjawab.",
  "I asked the {a} to turn on, but it hasn't confirmed it yet.": "Saya meminta {a} untuk menyala, tetapi belum dikonfirmasi.",
  "I asked the {a} to turn off, but it hasn't confirmed it yet.": "Saya meminta {a} untuk mati, tetapi belum dikonfirmasi.",
+ "I've asked the {a} for {b} degrees. I'll tell you if it doesn't change.": "Saya sudah meminta {a} untuk {b} derajat. Saya akan memberi tahu jika tidak berubah.",
  "I asked the {a} for {b} degrees, but it hasn't changed yet.": "Saya meminta {a} untuk {b} derajat, tetapi belum berubah.",
  "I asked the {a} to open, but it hasn't confirmed it yet.": "Saya meminta {a} untuk terbuka, tetapi belum dikonfirmasi.",
  "I asked the {a} to close, but it hasn't confirmed it yet.": "Saya meminta {a} untuk tertutup, tetapi belum dikonfirmasi.",

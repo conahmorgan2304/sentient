@@ -1,4 +1,6 @@
 {
+ "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "হিটিং নতুন তাপমাত্রা জানাতে দেরি করলে Sentient একটি ছোট উত্তর দেয় এবং কাজ না হলে তবেই আবার কথা বলে।",
+ "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "ঘরের তাপমাত্রা তুলনা করলে আর “আমি সঠিক তাপমাত্রা নিশ্চিত করতে পারছি না” শোনা যায় না, আর কথায় বলা সময়ও যাচাই করা হয়।",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "নির্দিষ্ট ক্যামেরা গত কয়েক ঘণ্টায় কাউকে দেখেছে কি না, তা এখন এআই ছাড়াই তার রেকর্ড থেকে সরাসরি জানা যায়।",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "3D বাড়িতে, দিনের গল্প এখন কেউ গেট দিয়ে বাইরে গেলেও তার পথ আঁকে।",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "3D বাড়িতে, যার পথ আঁকা হচ্ছে তাকে আর একই সঙ্গে ক্যামেরার দৃশ্যে দাঁড়িয়ে থাকতে দেখানো হয় না।",
@@ -1889,6 +1891,7 @@
  "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "আপনার সাধারণ এআই উত্তর দেওয়া বন্ধ করলে একটি ব্যাকআপ এআই, যেমন লোকাল Ollama মডেল, পটভূমির কাজ সামলাতে পারে।",
  "I asked the {a} to turn on, but it hasn't confirmed it yet.": "আমি {a}-কে চালু হতে বলেছি, কিন্তু এটি এখনও নিশ্চিত করেনি।",
  "I asked the {a} to turn off, but it hasn't confirmed it yet.": "আমি {a}-কে বন্ধ হতে বলেছি, কিন্তু এটি এখনও নিশ্চিত করেনি।",
+ "I've asked the {a} for {b} degrees. I'll tell you if it doesn't change.": "আমি {a}-কে {b} ডিগ্রি করতে বলেছি। না বদলালে আপনাকে জানাব।",
  "I asked the {a} for {b} degrees, but it hasn't changed yet.": "আমি {a}-কে {b} ডিগ্রি করতে বলেছি, কিন্তু এখনও কিছু বদলায়নি।",
  "I asked the {a} to open, but it hasn't confirmed it yet.": "আমি {a}-কে খুলতে বলেছি, কিন্তু এটি এখনও নিশ্চিত করেনি।",
  "I asked the {a} to close, but it hasn't confirmed it yet.": "আমি {a}-কে বন্ধ করতে বলেছি, কিন্তু এটি এখনও নিশ্চিত করেনি।",

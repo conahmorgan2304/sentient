@@ -244,3 +244,65 @@ def test_one_devices_days_are_added_only_when_they_follow_on():
     checker.told({"device": "Kitchen light", "times_it_came_on": 11, **DAY})
     checker.told({"device": "Kitchen light", "times_it_came_on": 8, "from": "yesterday 10:00", "to": "now"})
     assert checker.doubtful(said)
+
+
+def _live(*rooms) -> dict:
+    """Home Assistant's own live context: text, with the unit on a different line from the reading."""
+    return {"result": "Live Context: An overview of the areas and the devices in this smart home:\n" + "".join(
+        f"- names: {name}\n  domain: sensor\n  state: '{state}'\n  areas: {name}\n  attributes:\n"
+        f"    unit_of_measurement: {unit}\n    device_class: {kind}\n" for name, state, unit, kind in rooms)}
+
+
+def test_a_difference_between_two_rooms_is_worked_out_not_refused():
+    """29 Dec: "which room is the warmest, which is the coldest, and what's the difference?" got only "I can't confirm the
+    exact temperature.", because the live readings weren't recognised as temperatures."""
+    checker = Checker("which room is the warmest and which is the coldest?")
+    checker.told(_live(("Kitchen", "15.8", "°C", "temperature"), ("Lounge", "24.6", "°C", "temperature"),
+                       ("Study", "21.2", "°C", "temperature"), ("Hall", "46.0", "'%'", "humidity")))
+    for right in ("The lounge is the warmest at 24.6 degrees and the kitchen is the coldest at 15.8, a difference of 8.8 degrees.",
+                  "The lounge is 8.8 degrees warmer than the kitchen.", "The difference is about nine degrees."):
+        assert not checker.doubtful(right), right
+    for wrong in ("The difference is 12 degrees.", "The kitchen is at 8.8 degrees."):
+        assert checker.doubtful(wrong), wrong
+
+
+def test_a_difference_is_worked_out_from_device_readings_too():
+    checker = Checker()
+    checker.told({"devices": [{"name": "Kitchen", "state": "15.8", "unit_of_measurement": "°C"},
+                              {"name": "Lounge", "state": "24.6", "unit_of_measurement": "°C"}]})
+    assert not checker.doubtful("The lounge is the warmest, 8.8 degrees more than the others.")
+    assert checker.doubtful("The lounge is the warmest, 5 degrees more than the others.")
+
+
+def test_hours_said_as_words_are_checked():
+    """29 Dec: visits at 18:04 and 18:50 were read out as "between eight and nine this evening"."""
+    checker = Checker("who came to the door?")
+    checker.told({"visits": [{"at": "6:04pm today"}, {"at": "6:50pm today"}, {"at": "4:13pm today"}, {"at": "8:05am today"}]})
+    for wrong in ("Someone was at the front door between eight and nine this evening.", "Someone was there at eight this evening.",
+                  "Someone was there at five thirteen this afternoon.", "Someone was there at five thirteen.",
+                  "Somebody was there between 1 and 2 o'clock."):
+        assert checker.doubtful(wrong), wrong
+    for right in ("Someone was at the front door between six and seven this evening.", "Someone was there at four thirteen this afternoon.",
+                  "Someone was there at eight oh five this morning.", "Someone was there at four thirteen.",
+                  "There were between two and three visits.", "It was between 15 and 20 minutes."):
+        assert not [f for f in checker.doubtful(right) if f.kind in ("time", "between")], right
+
+
+def test_a_range_of_hours_in_the_question_can_be_repeated():
+    checker = Checker("did anyone come between eight and nine this evening?")
+    checker.told({"visits": [], "checked": "18:00"})
+    assert not checker.doubtful("No, nobody was seen between eight and nine this evening.")
+
+
+def test_a_range_over_midnight():
+    checker = Checker()
+    checker.told({"opened": "00:20"})
+    assert not checker.doubtful("It was opened between 11 and 1 o'clock.")
+
+
+def test_nothing_in_an_hour_is_a_fair_thing_to_say():
+    checker = Checker("has anyone been to the door tonight?")
+    checker.told({"visits": [{"at": "6:04pm today"}, {"at": "6:50pm today"}]})
+    for right in ("Nobody was seen between eight and nine this evening.", "There wasn't anyone between eight and nine tonight.",
+                  "There were no visits between eight and nine this evening."):
+        assert not checker.doubtful(right), right

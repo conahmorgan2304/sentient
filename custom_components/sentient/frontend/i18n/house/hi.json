@@ -1,4 +1,6 @@
 {
+ "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "जब हीटिंग नया तापमान बताने में देर करती है, तो Sentient एक छोटा जवाब देता है और काम न होने पर ही दोबारा बोलता है।",
+ "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "कमरों के तापमान की तुलना अब “मैं सटीक तापमान की पुष्टि नहीं कर सकता” पर खत्म नहीं होती, और शब्दों में बोले गए समय भी जाँचे जाते हैं।",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "किसी नामित कैमरे ने पिछले कुछ घंटों में किसी को देखा या नहीं, इसका जवाब अब बिना एआई के सीधे उसके रिकॉर्ड से दिया जा सकता है।",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "3D घर में, दिन की कहानी अब गेट से बाहर जाने वाले का रास्ता भी बनाती है।",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "3D घर में, जिसका रास्ता बनाया जा रहा है, वह अब साथ ही कैमरे के दृश्य में खड़ा हुआ नहीं दिखता।",
@@ -1889,6 +1891,7 @@
  "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "आपका सामान्य एआई जवाब देना बंद करे तो एक बैकअप एआई, जैसे लोकल Ollama मॉडल, पृष्ठभूमि के काम सँभाल सकता है।",
  "I asked the {a} to turn on, but it hasn't confirmed it yet.": "मैंने {a} को चालू होने के लिए कहा, लेकिन उसने अभी तक पुष्टि नहीं की है।",
  "I asked the {a} to turn off, but it hasn't confirmed it yet.": "मैंने {a} को बंद होने के लिए कहा, लेकिन उसने अभी तक पुष्टि नहीं की है।",
+ "I've asked the {a} for {b} degrees. I'll tell you if it doesn't change.": "मैंने {a} से {b} डिग्री के लिए कहा है। अगर यह नहीं बदला तो मैं बता दूँगा।",
  "I asked the {a} for {b} degrees, but it hasn't changed yet.": "मैंने {a} से {b} डिग्री के लिए कहा, लेकिन अभी तक कुछ नहीं बदला है।",
  "I asked the {a} to open, but it hasn't confirmed it yet.": "मैंने {a} को खुलने के लिए कहा, लेकिन उसने अभी तक पुष्टि नहीं की है।",
  "I asked the {a} to close, but it hasn't confirmed it yet.": "मैंने {a} को बंद होने के लिए कहा, लेकिन उसने अभी तक पुष्टि नहीं की है।",

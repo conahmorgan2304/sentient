@@ -1,4 +1,6 @@
 {
+ "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "Gdy ogrzewanie z opóźnieniem zgłasza nową temperaturę, Sentient odpowiada raz i krótko, a odzywa się ponownie tylko wtedy, gdy się nie udało.",
+ "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "Porównywanie temperatur w pokojach nie kończy się już słowami „Nie mogę potwierdzić dokładnej temperatury”, a godziny podane słownie też są sprawdzane.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "Na pytania o to, czy wskazana kamera wykryła kogoś w ostatnich godzinach, można teraz odpowiedzieć bezpośrednio na podstawie jej zapisów, bez AI.",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "W domu 3D historia dnia rysuje teraz także trasę osoby wychodzącej przez furtkę.",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "W domu 3D osoba, której trasa jest rysowana, nie jest już pokazywana jednocześnie jako stojąca w polu widzenia kamery.",
@@ -1889,6 +1891,7 @@
  "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Zapasowa SI, np. lokalny model Ollama, może przejąć prace w tle, gdy zwykła SI przestanie odpowiadać.",
  "I asked the {a} to turn on, but it hasn't confirmed it yet.": "Poprosiłem urządzenie {a} o włączenie, ale jeszcze tego nie potwierdziło.",
  "I asked the {a} to turn off, but it hasn't confirmed it yet.": "Poprosiłem urządzenie {a} o wyłączenie, ale jeszcze tego nie potwierdziło.",
+ "I've asked the {a} for {b} degrees. I'll tell you if it doesn't change.": "Poprosiłem urządzenie {a} o {b} stopni. Dam znać, jeśli się nie zmieni.",
  "I asked the {a} for {b} degrees, but it hasn't changed yet.": "Poprosiłem urządzenie {a} o {b} stopni, ale jeszcze się nie zmieniło.",
  "I asked the {a} to open, but it hasn't confirmed it yet.": "Poprosiłem urządzenie {a} o otwarcie, ale jeszcze tego nie potwierdziło.",
  "I asked the {a} to close, but it hasn't confirmed it yet.": "Poprosiłem urządzenie {a} o zamknięcie, ale jeszcze tego nie potwierdziło.",

@@ -239,3 +239,85 @@ async def test_area_targets_work_without_the_retired_service_helper(hass, monkey
     hass.states.async_set(lamp.entity_id, "off")
     monkeypatch.setattr(service, "async_extract_referenced_entity_ids", None, raising=False)
     assert verify.targets(hass, "light", "turn_on", {"area_id": area.id}) == [lamp.entity_id]
+
+
+async def _asked_for_21(hass: HomeAssistant):
+    """The heating told to go to 21 by voice, with follow-through watching it."""
+    entry = await _followthrough_setup(hass)
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    async_mock_service(hass, "climate", "set_temperature")
+    hass.states.async_set("climate.heating", "heat", {"temperature": 19, "friendly_name": "Heating"})
+    hass.states.async_set("assist_satellite.kitchen", "listening")
+    hass.states.async_set("assist_satellite.kitchen", "idle")
+    await _send_21(hass)
+    return entry.runtime_data.followthrough, said
+
+
+async def _send_21(hass: HomeAssistant, temperature: float = 21) -> None:
+    await hass.services.async_call("climate", "set_temperature", {"entity_id": "climate.heating", "temperature": temperature},
+                                   blocking=True, context=Context())
+
+
+def _heating(hass: HomeAssistant, temperature: float) -> None:
+    hass.states.async_set("climate.heating", "heat", {"temperature": temperature, "friendly_name": "Heating"})
+
+
+async def test_a_thermostat_that_reports_late_is_said_once(hass: HomeAssistant, freezer):
+    """29 Dec: the heating took 6 seconds to report 21. The voice said "it hasn't changed yet", then a second
+    announcement said it had caught up. Now one line is enough, and nothing more is said when it works."""
+    follow, said = await _asked_for_21(hass)
+    out = [_outcome()]
+    verify.hand_over(follow, out)
+    assert verify.honest_reply(DONE, out) == "I've asked the heating for 21 degrees. I'll tell you if it doesn't change."
+    freezer.tick(timedelta(seconds=6))
+    _heating(hass, 21)
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(seconds=120))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert not said
+
+
+async def test_a_thermostat_that_never_changes_is_still_reported(hass: HomeAssistant, freezer):
+    follow, said = await _asked_for_21(hass)
+    verify.hand_over(follow, [_outcome()])
+    for seconds in (21, 91):
+        freezer.tick(timedelta(seconds=seconds))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+    assert len(said) == 1 and "couldn't confirm the heating was set to 21 degrees" in said[0].data["message"]
+
+
+async def test_no_promise_when_nothing_is_watching(hass: HomeAssistant):
+    entry = await _followthrough_setup(hass)
+    for follow in (None, entry.runtime_data.followthrough):
+        out = [_outcome()]
+        verify.hand_over(follow, out)
+        assert verify.honest_line(out[0]) == "I asked the heating for 21 degrees, but it hasn't changed yet."
+
+
+async def test_an_offline_thermostat_is_not_promised_anything(hass: HomeAssistant):
+    follow, _said = await _asked_for_21(hass)
+    out = [_outcome(offline=True)]
+    verify.hand_over(follow, out)
+    assert verify.honest_line(out[0]) == "The heating looks offline, so that didn't happen."
+
+
+async def test_a_thermostat_known_to_report_late_isnt_waited_for(hass: HomeAssistant, freezer):
+    follow, _said = await _asked_for_21(hass)
+    assert not follow.slow()
+    freezer.tick(timedelta(seconds=6))
+    _heating(hass, 21)
+    await hass.async_block_till_done()
+    assert follow.slow() == {"climate.heating"}
+    import time
+    from unittest.mock import Mock
+
+    call = verify.Call("climate.heating", ("temperature", 22.0), time.monotonic())
+    with patch("custom_components.sentient.verify.asyncio.timeout", Mock(side_effect=AssertionError("waited"))):
+        assert (await verify.async_settle(hass, [call], slow=follow.slow()))[0]["status"] is False
+    await _send_21(hass, 22)
+    freezer.tick(timedelta(seconds=1))
+    _heating(hass, 22)  # quick this time: it's waited for again
+    await hass.async_block_till_done()
+    assert not follow.slow()

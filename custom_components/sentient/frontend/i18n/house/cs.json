@@ -1,4 +1,6 @@
 {
+ "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "Když topení hlásí novou teplotu se zpožděním, Sentient odpoví jednou krátce a znovu promluví, jen pokud se to nepovedlo.",
+ "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "Porovnání teplot v místnostech už nekončí větou „Přesnou teplotu nemohu potvrdit“ a kontrolují se i časy řečené slovy.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "Na otázky, zda konkrétní kamera v posledních hodinách někoho zaznamenala, lze nyní odpovědět přímo z jejích záznamů, bez AI.",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "Ve 3D domě teď příběh dne kreslí i cestu toho, kdo odchází brankou.",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "Ve 3D domě se osoba, jejíž cesta se kreslí, už neukazuje zároveň jako stojící v záběru kamery.",
@@ -1889,6 +1891,7 @@
  "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Záložní AI, třeba místní model Ollama, může převzít práci na pozadí, když obvyklá AI přestane odpovídat.",
  "I asked the {a} to turn on, but it hasn't confirmed it yet.": "Požádal jsem zařízení {a}, aby se zapnulo, ale zatím to nepotvrdilo.",
  "I asked the {a} to turn off, but it hasn't confirmed it yet.": "Požádal jsem zařízení {a}, aby se vypnulo, ale zatím to nepotvrdilo.",
+ "I've asked the {a} for {b} degrees. I'll tell you if it doesn't change.": "Požádal jsem zařízení {a} o {b} stupňů. Dám vědět, pokud se to nezmění.",
  "I asked the {a} for {b} degrees, but it hasn't changed yet.": "Požádal jsem zařízení {a} o {b} stupňů, ale zatím se nic nezměnilo.",
  "I asked the {a} to open, but it hasn't confirmed it yet.": "Požádal jsem zařízení {a}, aby se otevřelo, ale zatím to nepotvrdilo.",
  "I asked the {a} to close, but it hasn't confirmed it yet.": "Požádal jsem zařízení {a}, aby se zavřelo, ale zatím to nepotvrdilo.",
