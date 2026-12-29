@@ -145,7 +145,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      # GitHub's machines already have what Chromium needs. Asking for it anyway (--with-deps) only added fonts no test
+      # uses, and Ubuntu's server sometimes took six minutes to send them. If it ever can't start, get what's missing.
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install chromium
+          node -e 'require("playwright").chromium.launch().then((b) => b.close())' || npx playwright install-deps chromium
       # one file at a time on each machine: several browsers drawing the 3D dashboard in software at once starve each
       # other on a runner's few cores, and whichever test is waiting then times out
       - run: node --test --test-concurrency=1 tests/*.test.cjs
