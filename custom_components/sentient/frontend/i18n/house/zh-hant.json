@@ -10,7 +10,6 @@
  "The features list no longer calls heating and auto-off unused while they are working.": "暖氣和自動關閉正在運作時，功能清單不再將它們顯示為未使用。",
  "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.": "3D 房屋可以依實際狀態顯示你的捲簾、窗簾、戶外捲簾和車庫門，並替你控制它們。可在「編輯房屋配置圖」中把它們加到窗戶上。",
  "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.": "3D 房屋新增了 27 種可擺放的物件，從洗碗機、壁爐到汽車和割草機器人，還有新的門、台階、扶手和太陽能板。在上面捲動不會再切換燈光，雲也會留在屋頂上方。",
- "This recording is too long to check for poses. The limit is 16 seconds.": "此錄影太長，無法檢查姿態。上限為 16 秒。",
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate 正忙碌或最近沒有回報運作狀態。請稍後再試。",
  "Next pose frame": "下一個姿態影格",
  "Pose confidence {a}%": "姿態信心分數 {a}%",
@@ -2390,9 +2389,6 @@
  "Tap a picture to play the clip with the skeleton.": "點按圖片即可播放帶骨架的片段。",
  "Earlier checks": "更早的檢查",
  "Loading the clip…": "正在載入片段…",
- "Part {a} of {b}": "第 {a} 部分，共 {b} 部分",
- "Previous part": "上一部分",
- "Next part": "下一部分",
  "Newer check": "較新的檢查",
  "Older check": "較早的一次檢查",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "無法在此播放該片段。它可能已不存在，或此裝置不支援其格式。",
@@ -2400,5 +2396,9 @@
  "Full screen": "全螢幕",
  "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "身體檢查試用會在圖片上顯示骨架。點按圖片即可播放帶骨架的片段。",
  "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "片段和圖片會在帶關閉按鈕的播放器中開啟，手機的返回鍵也能關閉它。",
- "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "當攝影機掉幀時，骨架會等待 Frigate 並繼續，而不是放棄。"
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "當攝影機掉幀時，骨架會等待 Frigate 並繼續，而不是放棄。",
+ "Sound": "聲音",
+ "Position in the recording": "錄影中的位置",
+ "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "骨架現在會從頭到尾涵蓋長時間錄影，即使 Frigate 將一次到訪分成多個片段也一樣。",
+ "This recording is too long to check for poses.": "此錄影太長，無法檢查姿態。"
 }

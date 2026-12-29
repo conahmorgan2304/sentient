@@ -63,7 +63,7 @@
   const POSE_STATUS = {
     missing: "Set up a local pose provider in Settings.",
     unavailable: "Pose evidence is unavailable for this recording.",
-    too_long: "This recording is too long to check for poses. The limit is 16 seconds.",
+    too_long: "This recording is too long to check for poses.",
     busy: "Frigate is busy or hasn’t reported its health recently. Try again shortly.",
     working: "Checking this recording for pose evidence…",
     waiting: "Waiting for Frigate to catch up. The skeleton will come by itself.",
@@ -74,6 +74,8 @@
   const POSE_MAX_BYTES = 16 * 1024 * 1024;
   const atPoseFrame = (seconds, pts) => Math.abs(seconds * 1e6 - pts) <= 2;
   const POSE_GAP = 400000;
+  const clock = (seconds) => { const t = Math.max(0, Math.floor(seconds)), h = Math.floor(t / 3600);
+    return (h ? h + ":" + String(Math.floor(t / 60) % 60).padStart(2, "0") : Math.floor(t / 60)) + ":" + String(t % 60).padStart(2, "0"); };
   const CLIP_PLAY = '<div id="clipplay"></div>';
   const BODY_SHOWN = 4;  // checks shown before the folded rest
 
@@ -336,6 +338,10 @@
         a.bodypic{flex:0 0 auto;width:min(42%,190px);align-self:flex-start;cursor:pointer}.evthumb[data-act]{cursor:pointer}
         .pose-replay input[type=checkbox]{appearance:auto;accent-color:#00fff7;vertical-align:middle}
         .pose-video canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+        .pose-video.long canvas{right:auto;bottom:auto;width:auto;height:auto}.clipbar{display:flex;align-items:center;gap:8px;padding:6px 0}
+        .clipbar input{flex:1;min-width:0;padding:0;border:0;background:none;appearance:auto;min-height:44px;accent-color:#00fff7}.clipbar .btn{min-width:44px;min-height:44px;margin:0!important;justify-content:center}
+        .clipbar span{font-variant-numeric:tabular-nums;white-space:nowrap}
+        .pose-video.long:fullscreen{display:flex;flex-direction:column}.pose-video.long:fullscreen video{flex:1;min-height:0;height:auto}.pose-video.long:fullscreen .clipbar{padding:6px 14px}
         </style>
         <div class="top"><span id="menu"></span><span class="ttl" id="ttl">SENTIENT</span>
           <nav class="tabs"><button data-view="overview" class="on" aria-label="OVERVIEW"><ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>OVERVIEW</span></button>
@@ -3762,7 +3768,7 @@
     }
 
     // One check in the player: its clip with the skeleton drawn, what the check said, and the answer
-    async _bodyClip(id, part) {
+    async _bodyClip(id) {
       const row = this._mindDetails?.body_checks?.recent.find((x) => x.id === id);
       if (!row || !this._hass.user?.is_admin || this._innerScope().guest) return;
       const shown = this._bodyShown = { id };
@@ -3774,22 +3780,19 @@
       this._drawBodyFoot();
       let clip;
       try { clip = await this._hass.callWS({ type: "sentient/security/body_checks/clip", event: id }); }
-      catch { clip = { paths: [`/api/frigate/notifications/${encodeURIComponent(id)}/clip.mp4`], part: 0, skeleton: false }; }
+      catch { clip = { path: `/api/frigate/notifications/${encodeURIComponent(id)}/clip.mp4`, skeleton: false }; }
       if (this._bodyShown !== shown || !this._$("clipplay")) return;
-      Object.assign(shown, { parts: clip.paths.length, part: Math.min(part ?? clip.part, clip.paths.length - 1) });
-      this._drawBodyFoot();
-      this._mountVisualPlayback({ path: clip.paths[shown.part] }, { event: id, camera: clip.camera, observed_at: clip.observed_at,
-        body: true, skeleton: clip.skeleton, part: clip.paths.length > 1 ? shown.part : undefined });
+      this._mountVisualPlayback(clip, { event: id, camera: clip.camera, observed_at: clip.observed_at, body: true,
+        skeleton: clip.skeleton, long: clip.long, at: clip.at });
     }
 
     _drawBodyFoot() {
       const el = this._$("clipfoot"), shown = this._bodyShown, recent = this._mindDetails?.body_checks?.recent || [];
       const at = recent.findIndex((x) => x.id === shown?.id);
       if (!el || at < 0) return;
-      const go = (row, part, label) => row ? `<button class="btn sm ghost" data-act="bodyclip" data-id="${esc(row.id)}"${part === undefined ? "" : ` data-value="${part}"`}>${esc(T(label).toUpperCase())}</button>` : "";
-      paint(el, (shown.parts > 1 ? `<div class="row"><small>${esc(T(sentence("Part {a} of {b}", shown.part + 1, shown.parts)))}</small>${shown.part ? go(recent[at], shown.part - 1, "Previous part") : ""}${shown.part < shown.parts - 1 ? go(recent[at], shown.part + 1, "Next part") : ""}</div>` : "")
-        + `<div class="r ev"><b class="wrap">${this._bodyLine(recent[at])}<div>${this._bodyAnswer(recent[at])}</div></b></div>`
-        + `<div class="row">${go(recent[at - 1], undefined, "Newer check")}${go(recent[at + 1], undefined, "Older check")}</div>`);
+      const go = (row, label) => row ? `<button class="btn sm ghost" data-act="bodyclip" data-id="${esc(row.id)}">${esc(T(label).toUpperCase())}</button>` : "";
+      paint(el, `<div class="r ev"><b class="wrap">${this._bodyLine(recent[at])}<div>${this._bodyAnswer(recent[at])}</div></b></div>`
+        + `<div class="row">${go(recent[at - 1], "Newer check")}${go(recent[at + 1], "Older check")}</div>`);
     }
 
     // ---------- the player: every clip and picture opens in it, with a button, Escape and Back to close it ----------
@@ -3828,7 +3831,7 @@
       this._clearVisualPlayback(true);
     }
 
-    _openClip(path, title, kind) {
+    _openClip(path, title, kind, ids) {
       this._bodyShown = null;
       this._stopReplay();
       const body = this._clipHost(title);
@@ -3839,7 +3842,9 @@
         body.replaceChildren(picture);
       } else {
         body.innerHTML = CLIP_PLAY;
-        this._mountVisualPlayback({ path }, { plain: true });
+        // the overlay is offered on any clip Sentient can check, wherever it was opened from
+        const event = this._hass.user?.is_admin && /^\/api\/frigate\/notifications\/([^/]+)\/clip\.mp4$/.exec(path)?.[1];
+        this._mountVisualPlayback({ path }, { plain: true, events: ids?.length ? ids : event ? [decodeURIComponent(event)] : null });
       }
     }
 
@@ -4064,6 +4069,7 @@
     }
 
     _stopReplay() {
+      this._clipAsked = null;
       const replay = this._visualPlayback;
       if (!replay) return;
       this._visualPlayback = null;
@@ -4075,6 +4081,8 @@
       replay.video.removeAttribute("src");
       replay.video.load();
       if (replay.blob) URL.revokeObjectURL(replay.blob);
+      if (replay.next) this._dropPiece(replay, replay.next);
+      if (replay.clip) this._dropPiece(replay, replay.clip);
       this._$("visualreplay")?.remove();
     }
 
@@ -4084,15 +4092,29 @@
       const el = document.createElement("div");
       el.id = "visualreplay";
       card.replaceChildren(el);
-      const { camera, event, observed_at, part } = request;
-      const path = searched ? `/api/frigate/notifications/${encodeURIComponent(event)}/clip.mp4` : result.path;
-      const eligible = searched ? request.object === "person" && this._cams.pose_cameras?.includes(camera) : !!request.skeleton;
-      const replay = { camera, event, observed_at, part, eligible, searched, scope: this._innerScope().key, abort: new AbortController() };
+      const { event } = request, events = request.events || (event ? [event] : null);
+      let path = searched ? `/api/frigate/notifications/${encodeURIComponent(event)}/clip.mp4` : result.path;
+      let eligible = searched ? request.object === "person" && this._cams.pose_cameras?.includes(request.camera) : !!request.skeleton;
+      let long = request.long, found;
+      if (!request.body && events && (eligible || request.plain)) {
+        const asked = this._clipAsked = {};
+        el.innerHTML = `<div class="hint" role="status">${esc(T("Loading the clip…"))}</div>`;
+        try { found = await this._hass.callWS({ type: "sentient/pose_replay/clip", events }); } catch { /* it plays without the overlay */ }
+        if (this._clipAsked !== asked) return;
+        if (request.plain && found?.camera) { eligible = true; result = { path: found.path }; }
+        if (request.plain) path = result.path;
+        long = eligible && found?.pieces > 1;
+      }
+      const { camera, observed_at } = request.plain && found || request;
+      const replay = { camera, event: event || found?.event, events, observed_at, eligible, searched, long, scope: this._innerScope().key, abort: new AbortController() };
       this._visualPlayback = replay;
       const statusLine = `<span id="visualplaystatus">${esc(searched ? T("Playback request accepted") : "")}</span>`;
-      const player = `<video id="visualclip"${eligible ? "" : ' class="plain"'} controls playsinline preload="none"></video>`;
+      const player = `<video id="visualclip"${eligible ? "" : ' class="plain"'}${long ? "" : " controls"} playsinline preload="none"></video>`;
       el.innerHTML = eligible ? `<div class="pose-replay">${statusLine}
-        <div class="pose-video">${player}<canvas hidden aria-hidden="true"></canvas></div>
+        <div class="pose-video${long ? " long" : ""}">${player}<canvas hidden aria-hidden="true"></canvas>${long ? `<div class="clipbar">
+          <button id="clipgo" class="btn sm ghost"><ha-icon icon="mdi:play"></ha-icon></button>
+          <input id="cliptime" type="range" min="0" step="any" value="0" aria-label="${esc(T("Position in the recording"))}"><span id="clipclock" data-no-i18n></span>
+          <button id="clipsound" class="btn sm ghost" aria-label="${esc(T("Sound"))}"><ha-icon icon="mdi:volume-off"></ha-icon></button></div>` : ""}</div>
         <label><input id="poseoverlay" type="checkbox" disabled> ${esc(T("Show pose overlay"))}</label>
         <div><button id="posefull" class="btn sm ghost" hidden>${esc(T("Full screen"))}</button><button id="posenext" class="btn sm ghost" hidden>${esc(T("Next pose frame"))}</button></div>
         <output id="posequality"></output><div id="posestatus" class="hint" role="status"></div>
@@ -4113,7 +4135,7 @@
       video.addEventListener("playing", () => { status.textContent = searched ? T("Playback started") : ""; });
       video.addEventListener("error", async () => {
         if (this._visualPlayback !== replay || !video.getAttribute("src")) return;
-        if (!searched && !replay.blob && !replay.retried) {
+        if (!searched && !long && !replay.blob && !replay.retried) {
           // an iPhone plays the same clip once it has all of it
           replay.retried = true;
           try {
@@ -4134,6 +4156,16 @@
           this._$("posestatus").textContent = T("Pose overlay is unavailable for this player.");
         }
       });
+      if (long) {
+        if (video.requestVideoFrameCallback) {
+          this._watchFrames(replay);
+          overlay.disabled = false;
+          overlay.checked = !!request.body;
+        } else this._$("posestatus").textContent = T("Pose overlay is unavailable for this player.");
+        video.muted = !!request.body;
+        this._playLong(replay, request.at || 0);
+        return;
+      }
       if (!eligible || result.path !== path || !video.requestVideoFrameCallback) {
         if (searched) video.src = result.path;
         else this._startClip(replay, result.path);
@@ -4163,8 +4195,18 @@
       }
       Object.assign(replay, verified);
       overlay.disabled = false;
+      this._watchFrames(replay);
+      if (request.body) {
+        overlay.checked = true;
+        this._loadPose(replay);
+      }
+    }
+
+    // Draw the skeleton on the frame that is really on screen, and step from sample to sample
+    _watchFrames(replay) {
+      const { video } = replay, overlay = this._$("poseoverlay");
       this._$("posenext").addEventListener("click", () => {
-        const frames = replay.evidence?.frames || [];
+        const frames = (replay.clip || replay).evidence?.frames || [];
         const position = !video.seeking && Number.isFinite(replay.frameTime) ? replay.frameTime : video.currentTime;
         const next = frames.find(frame => frame.pts_us > position * 1e6 + 2) || frames[0];
         if (next) {
@@ -4177,8 +4219,15 @@
         }
       });
       overlay.addEventListener("change", () => {
-        if (overlay.checked) this._loadPose(replay);
-        else this._stopPose(replay);
+        if (!overlay.checked) {
+          this._stopPose(replay);
+          if (replay.next) this._stopPose(replay, replay.next);
+          if (replay.clip && replay.hold === replay.clip) this._playPiece(replay);
+        } else if (!replay.long) this._loadPose(replay);
+        else if (replay.clip?.blob) {
+          if (video.paused) this._loadPose(replay, replay.clip);
+          else this._playPiece(replay);
+        }
       });
       const painted = (_now, metadata) => {
         if (this._visualPlayback !== replay) return;
@@ -4203,10 +4252,162 @@
         replay.resize.observe(video);
       }
       replay.callback = video.requestVideoFrameCallback(painted);
-      if (request.body) {
-        overlay.checked = true;
-        this._loadPose(replay);
+    }
+
+    // ---------- a recording longer than one check: played piece by piece, each checked just before it is shown ----------
+    _playLong(replay, at) {
+      const { video } = replay, slider = this._$("cliptime"), go = this._$("clipgo"), sound = this._$("clipsound");
+      const show = () => {
+        if (this._visualPlayback !== replay) return;  // the player has gone
+        const playing = !video.paused || !!replay.hold;
+        go.setAttribute("aria-label", T(playing ? "Pause" : "Play"));
+        go.firstElementChild.setAttribute("icon", playing ? "mdi:pause" : "mdi:play");
+        sound.setAttribute("aria-pressed", String(!video.muted));
+        sound.firstElementChild.setAttribute("icon", video.muted ? "mdi:volume-off" : "mdi:volume-high");
+        const info = replay.clip?.info;
+        if (!info) return;
+        slider.max = info.length;
+        const now = replay.asked ?? Math.min(Math.max(info.from + video.currentTime - (replay.clip.skip || 0), 0), info.length);
+        if (!replay.dragging) slider.value = now;
+        this._$("clipclock").textContent = `${clock(replay.dragging ? slider.value : now)} / ${clock(info.length)}`;
+      };
+      replay.show = show;
+      const toggle = () => {
+        if (replay.hold) replay.hold = null;  // it was waiting for the skeleton: stop there
+        else if (!video.paused) video.pause();
+        else if (video.ended) this._showPiece(replay, 0);
+        else this._playPiece(replay);
+        show();
+      };
+      go.addEventListener("click", toggle);
+      video.addEventListener("click", toggle);
+      sound.addEventListener("click", () => { video.muted = !video.muted; show(); });
+      slider.addEventListener("input", () => { replay.dragging = true; show(); });
+      slider.addEventListener("change", () => { replay.dragging = false; this._showPiece(replay, Number(slider.value)); });
+      for (const name of ["timeupdate", "play", "pause", "volumechange"]) video.addEventListener(name, show);
+      video.addEventListener("loadedmetadata", () => {
+        const { clip } = replay, { info } = clip;
+        // Frigate starts a clip at the key frame before the moment asked for, so only its end is certain
+        clip.skip = Math.max(0, video.duration - (info.to - info.from));
+        const from = Math.max(0, (replay.asked ?? info.from) - info.from);
+        if (info.index || from) video.currentTime = Math.min(clip.skip + from, Math.max(0, video.duration - 0.05));
+        replay.asked = null;
+      });
+      video.addEventListener("loadeddata", () => { video.style.width = video.style.height = ""; });
+      video.addEventListener("ended", () => {
+        const { info } = replay.clip;
+        if (info.index + 1 < info.pieces) this._showPiece(replay, info.to);
+        else show();
+      });
+      this._showPiece(replay, at);
+    }
+
+    _fetchPiece(replay, at) {
+      const clip = { at, abort: new AbortController() };
+      const limit = setTimeout(() => clip.abort.abort(), 45000);
+      clip.load = (async () => {
+        const info = await this._hass.callWS({ type: "sentient/pose_replay/clip", events: replay.events, at });
+        if (clip.gone) throw new Error();
+        clip.info = info;
+        const got = await replayBytes(info.path, clip.abort.signal);
+        if (clip.gone) { URL.revokeObjectURL(got.blob); throw new Error(); }
+        Object.assign(clip, got);
+      })().finally(() => clearTimeout(limit));
+      clip.load.catch(() => {});
+      return clip;
+    }
+
+    _dropPiece(replay, clip) {
+      clip.gone = true;
+      clip.abort.abort();
+      this._stopPose(replay, clip);
+      if (clip.blob) URL.revokeObjectURL(clip.blob);
+    }
+
+    // Go to a moment of the recording. It plays on by itself unless it was paused there.
+    async _showPiece(replay, at, play = true) {
+      const { video } = replay, info = replay.clip?.info, status = this._$("visualplaystatus");
+      const here = info && !replay.asked && at >= info.from && at < info.to && replay.clip.blob;
+      if (here) {
+        video.currentTime = (replay.clip.skip || 0) + at - info.from;
+        if (play && !replay.hold) this._playPiece(replay);
+        return;
       }
+      video.pause();
+      replay.asked = at;
+      replay.hold = {};
+      const ready = replay.next, clip = ready && (ready.info ? at >= ready.info.from && at < ready.info.to : ready.at === at) ? ready : this._fetchPiece(replay, at);
+      if (ready && ready !== clip) this._dropPiece(replay, ready);
+      replay.next = null;
+      const old = replay.clip;
+      replay.clip = clip;
+      if (old) {
+        this._holdStill(video);
+        this._dropPiece(replay, old);
+      }
+      replay.show();
+      status.textContent = T("Loading the clip…");
+      try { await clip.load; } catch {
+        if (this._visualPlayback !== replay || replay.clip !== clip) return;
+        const lost = clip.info;
+        if (lost && lost.index + 1 < lost.pieces) { this._showPiece(replay, lost.to, play); return; }  // nothing recorded here
+        this._$("cliploading")?.remove();
+        this._$("visualreplay").hidden = false;
+        replay.hold = replay.asked = null;
+        status.textContent = T("This clip can't be played here. It may be gone, or this device can't play its format.");
+        replay.show();
+        return;
+      }
+      if (this._visualPlayback !== replay || replay.clip !== clip) return;
+      status.textContent = "";
+      video.preload = "auto";
+      video.src = clip.blob;
+      this._playPiece(replay);
+    }
+
+    // Start this piece, or let it wait for its skeleton when somebody wants to see one
+    _playPiece(replay) {
+      const { clip, video } = replay;
+      if (!clip?.blob) return;
+      const wanted = this._$("poseoverlay")?.checked;
+      if (wanted && !clip.settled) {
+        replay.hold = clip;
+        video.pause();
+        if (!clip.subscription) this._loadPose(replay, clip);
+        else this._sayPose(replay);
+        replay.show();
+        return;
+      }
+      replay.hold = null;
+      if (wanted) this._sayPose(replay);
+      video.play().catch((err) => {
+        if (err.name !== "NotAllowedError" || video.muted) return;
+        video.muted = true;
+        video.play().catch(() => {});
+      });
+      this._ahead(replay);
+    }
+
+    // Have the next piece ready by the time this one ends. One check at a time, and never further ahead than that.
+    _ahead(replay) {
+      const { clip } = replay, info = clip?.info;
+      if (!clip?.blob || info.index + 1 >= info.pieces) return;
+      const next = replay.next ||= this._fetchPiece(replay, info.to);
+      next.load.then(() => {
+        if (this._visualPlayback === replay && replay.next === next && clip.settled && !next.subscription && this._$("poseoverlay")?.checked) this._loadPose(replay, next);
+      }, () => {});
+    }
+
+    // Keep the last picture on screen, at its size, while the next piece loads
+    _holdStill(video) {
+      if (!video.videoWidth) return;
+      video.style.width = video.clientWidth + "px";
+      video.style.height = video.clientHeight + "px";
+      const still = document.createElement("canvas"), scale = Math.min(1, 960 / video.videoWidth);
+      still.width = video.videoWidth * scale;
+      still.height = video.videoHeight * scale;
+      still.getContext("2d").drawImage(video, 0, 0, still.width, still.height);
+      video.poster = still.toDataURL("image/jpeg", 0.8);
     }
 
     _startClip({ video }, src) {
@@ -4219,12 +4420,15 @@
       });
     }
 
-    _stopPose(replay) {
-      replay.subscription?.then(unsubscribe => unsubscribe()).catch(() => {});
-      replay.subscription = replay.evidence = null;
-      this._hass.connection?.removeEventListener?.("disconnected", replay.disconnected);
-      replay.disconnected = null;
-      clearTimeout(replay.expiry);
+    // `clip` holds one check's landmarks: the replay itself, or the piece of a long one
+    _stopPose(replay, clip = replay.clip || replay) {
+      clip.subscription?.then(unsubscribe => unsubscribe()).catch(() => {});
+      clip.subscription = clip.evidence = clip.said = null;
+      clip.settled = false;
+      this._hass.connection?.removeEventListener?.("disconnected", clip.disconnected);
+      clip.disconnected = null;
+      clearTimeout(clip.expiry);
+      if (clip !== (replay.clip || replay)) return;
       const status = this._$("posestatus");
       if (status) {
         status.textContent = "";
@@ -4234,15 +4438,25 @@
       if (replay.canvas) replay.canvas.hidden = true;
     }
 
-    _loadPose(replay) {
-      const status = this._$("posestatus");
+    _sayPose(replay) {
+      const clip = replay.clip || replay, result = clip.said, c = result?.coverage;
+      this._$("posenext").hidden = !clip.evidence?.frames.length;
+      this._$("posestatus").textContent = !result ? "" : T(POSE_STATUS[result.status] || POSE_STATUS.unavailable) + (c
+        ? " " + sentence(T("{a}/{b} sampled frames · {c}/{d} detector boxes with a usable pose"), c.sampled, c.expected, c.matched, c.detected) : "");
+      this._paintPose(replay);
+    }
+
+    _loadPose(replay, clip = replay) {
+      const { camera } = replay, { event, observed_at } = clip.info || replay;
       const update = result => {
-        if (this._visualPlayback !== replay || !this._$("poseoverlay")?.checked || this._innerScope().guest) return;
+        if (this._visualPlayback !== replay || clip.gone || !this._$("poseoverlay")?.checked || this._innerScope().guest) return;
+        const shown = clip === (replay.clip || replay);
         if (result.revoked) {
           if (result.expired) {
-            this._stopPose(replay);
+            this._stopPose(replay, clip);
+            if (!shown) return;  // it's checked again when its turn comes
             this._$("poseoverlay").checked = false;
-            status.textContent = T(POSE_STATUS.unavailable);
+            this._$("posestatus").textContent = T(POSE_STATUS.unavailable);
           } else {
             this._clearVisualPlayback();
             this._camAt = 0;
@@ -4250,41 +4464,43 @@
           }
           return;
         }
-        if (result.sha256 && result.sha256 !== replay.sha256 && !replay.fresh) {
+        if (result.sha256 && result.sha256 !== clip.sha256 && !clip.fresh) {
           // the kept check was of a clip Frigate has since put together differently: have this one looked at
-          this._stopPose(replay);
-          replay.fresh = true;
-          this._loadPose(replay);
+          this._stopPose(replay, clip);
+          clip.fresh = true;
+          this._loadPose(replay, clip);
           return;
         }
-        if (result.sha256 && (result.sha256 !== replay.sha256 || result.camera !== replay.camera
-            || result.event !== replay.event || result.observed_at !== replay.observed_at)) result = { status: "unavailable" };
-        replay.evidence = result.sha256 ? result : null;
-        this._$("posenext").hidden = !replay.evidence?.frames.length;
-        if (replay.evidence) {
-          clearTimeout(replay.expiry);
-          replay.expiry = setTimeout(() => update({ revoked: true, expired: true }), Math.min(result.expires_in, 120) * 1000);
+        if (result.sha256 && (result.sha256 !== clip.sha256 || result.camera !== camera
+            || result.event !== event || result.observed_at !== observed_at)) result = { status: "unavailable" };
+        clip.evidence = result.sha256 ? result : null;
+        clip.said = result;
+        clip.settled = !["working", "waiting"].includes(result.status);
+        if (clip.evidence) {
+          clearTimeout(clip.expiry);
+          clip.expiry = setTimeout(() => update({ revoked: true, expired: true }), Math.min(result.expires_in, 120) * 1000);
         }
-        const c = result.coverage;
-        status.textContent = T(POSE_STATUS[result.status] || POSE_STATUS.unavailable) + (c
-          ? " " + sentence(T("{a}/{b} sampled frames · {c}/{d} detector boxes with a usable pose"), c.sampled, c.expected, c.matched, c.detected) : "");
-        this._paintPose(replay);
+        if (!shown) return;
+        this._sayPose(replay);
+        if (!replay.long || !clip.settled) return;
+        if (replay.hold === clip) this._playPiece(replay);
+        else this._ahead(replay);
       };
+      clip.said = { status: "working" };
+      if (clip === (replay.clip || replay)) this._sayPose(replay);
       if (!this._hass.connection?.subscribeMessage) { update({ status: "unavailable" }); return; }
-      status.textContent = T(POSE_STATUS.working);
-      const { camera, event, observed_at, part } = replay;
-      replay.disconnected = () => update({ revoked: true });
-      this._hass.connection.addEventListener?.("disconnected", replay.disconnected);
-      const subscription = replay.subscription = this._hass.connection.subscribeMessage(result => {
-        if (replay.subscription === subscription) update(result);
-      }, { type: "sentient/pose_replay", camera, event, observed_at, confirmed: true, ...(part === undefined ? {} : { part }), ...(replay.fresh ? { fresh: true } : {}) }, {
-        resubscribe: false, preCheck: () => this._visualPlayback === replay && this._$("poseoverlay")?.checked && !this._innerScope().guest,
+      clip.disconnected = () => update({ revoked: true });
+      this._hass.connection.addEventListener?.("disconnected", clip.disconnected);
+      const subscription = clip.subscription = this._hass.connection.subscribeMessage(result => {
+        if (clip.subscription === subscription) update(result);
+      }, { type: "sentient/pose_replay", camera, event, observed_at, confirmed: true, ...(clip.info ? { piece: clip.info.piece } : {}), ...(clip.fresh ? { fresh: true } : {}) }, {
+        resubscribe: false, preCheck: () => this._visualPlayback === replay && !clip.gone && this._$("poseoverlay")?.checked && !this._innerScope().guest,
       });
-      subscription.catch(() => { if (replay.subscription === subscription) update({ status: "unavailable" }); });
+      subscription.catch(() => { if (clip.subscription === subscription) update({ status: "unavailable" }); });
     }
 
     _paintPose(replay) {
-      const { video, canvas, evidence, frameTime } = replay;
+      const { video, canvas, frameTime } = replay, { evidence } = replay.clip || replay;
       const current = evidence && !video.seeking && Number.isFinite(frameTime)
         && video.videoWidth === evidence.width && video.videoHeight === evidence.height;
       const frame = current && (evidence.frames.find(sample => atPoseFrame(frameTime, sample.pts_us)) || posesAt(evidence.frames, frameTime));
@@ -4671,7 +4887,7 @@
         const buttons = !feedbackOn ? "" : feedback
           ? `<div>${action("clear", "UNDO")}</div>`
           : `<div>${action("useful", "GOOD CATCH")}${action("false_positive", "NOT A PERSON")}${action("not_useful", "IGNORE")}</div>`;
-        return `<div class="r ev">${pic}<b class="wrap">${esc(v.camera.replace(/_/g, " ").toUpperCase())} · ${esc(when)} · ${esc((v.labels || []).join(", ").toUpperCase())}<small>${esc(where)}${esc(count)}</small>${this._bodyLine(v.body)}${v.analysis ? `<small>AI INFERENCE · ${esc(v.analysis.summary)}</small>` : ""}<details><summary>Evidence and alert reasons</summary>${(v.alerts || []).map(a => `<small>${esc(a.reason)} · ${esc(a.text)}<br>${esc(a.link)}</small>`).join("")}<small>${esc(v.limits)}</small></details>${feedback ? `<small role="status">Marked ${esc(said[feedback.value] || feedback.value)}${ack?.incidents ? " · counted as a reviewed false detection" : ""}</small>` : ""}${v.clip ? `<button class="btn sm ghost" data-act="clip" data-id="${esc(v.clip)}" data-text="${esc(clipTitle)}">CLIP</button>` : ""}${buttons}${pending ? '<small role="status">Saving event feedback…</small>' : ""}${error ? `<small role="alert">${esc(error)}</small>` : ""}</b></div>`;
+        return `<div class="r ev">${pic}<b class="wrap">${esc(v.camera.replace(/_/g, " ").toUpperCase())} · ${esc(when)} · ${esc((v.labels || []).join(", ").toUpperCase())}<small>${esc(where)}${esc(count)}</small>${this._bodyLine(v.body)}${v.analysis ? `<small>AI INFERENCE · ${esc(v.analysis.summary)}</small>` : ""}<details><summary>Evidence and alert reasons</summary>${(v.alerts || []).map(a => `<small>${esc(a.reason)} · ${esc(a.text)}<br>${esc(a.link)}</small>`).join("")}<small>${esc(v.limits)}</small></details>${feedback ? `<small role="status">Marked ${esc(said[feedback.value] || feedback.value)}${ack?.incidents ? " · counted as a reviewed false detection" : ""}</small>` : ""}${v.clip ? `<button class="btn sm ghost" data-act="clip" data-id="${esc(v.clip)}" data-ids="${esc((v.ids || []).slice(0, 40).join(" "))}" data-text="${esc(clipTitle)}">CLIP</button>` : ""}${buttons}${pending ? '<small role="status">Saving event feedback…</small>' : ""}${error ? `<small role="alert">${esc(error)}</small>` : ""}</b></div>`;
       };
       const marked = (v) => {
         const ack = this._securityFeedbackReplies.get(v.id);
@@ -4948,8 +5164,8 @@
       else if (act === "posespeed") el.dataset.value === "use" ? this._poseSpeedUse() : this._poseSpeed(el.dataset.value === "start");
       else if (act === "bodyreview") this._bodyReview(id, el.dataset.value);
       else if (act === "bodytrial") this._bodyTrial(el.dataset.value);
-      else if (act === "bodyclip") this._bodyClip(id, el.dataset.value === undefined ? undefined : Number(el.dataset.value));
-      else if (act === "clip") this._openClip(id, text, el.dataset.kind);
+      else if (act === "bodyclip") this._bodyClip(id);
+      else if (act === "clip") this._openClip(id, text, el.dataset.kind, el.dataset.ids?.split(" ").filter(Boolean));
       else if (act === "clipclose") this._closeClip();
       else if (act === "frigatelabels") this._loadFrigateLabels();
       else if (act === "securityfeedback") this._securityFeedback(id, el.dataset.value);

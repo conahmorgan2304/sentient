@@ -10,7 +10,6 @@
  "The features list no longer calls heating and auto-off unused while they are working.": "暖房と自動オフが動作しているのに、機能一覧で未使用と表示されることがなくなりました。",
  "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.": "3Dの家で、ブラインド、カーテン、シャッター、ガレージドアを実際の状態で表示し、動かせるようになりました。「家の間取りを編集」で窓に追加できます。",
  "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.": "3Dの家に、食洗機や暖炉から車やロボット芝刈り機まで27種類の新しいアイテムと、新しいドア、階段、手すり、ソーラーパネルを置けるようになりました。上でスクロールしても照明は切り替わらず、雲は屋根の上にとどまります。",
- "This recording is too long to check for poses. The limit is 16 seconds.": "この録画は長すぎるため姿勢を確認できません。上限は 16 秒です。",
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate が混雑しているか、最近状態を報告していません。少し待ってからもう一度お試しください。",
  "Next pose frame": "次の姿勢フレーム",
  "Pose confidence {a}%": "姿勢の信頼度 {a}%",
@@ -2390,9 +2389,6 @@
  "Tap a picture to play the clip with the skeleton.": "画像をタップすると、骨格付きでクリップを再生します。",
  "Earlier checks": "以前のチェック",
  "Loading the clip…": "クリップを読み込み中…",
- "Part {a} of {b}": "{b}個中{a}個目の部分",
- "Previous part": "前の部分",
- "Next part": "次の部分",
  "Newer check": "新しいチェック",
  "Older check": "古いチェック",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "このクリップはここでは再生できません。すでに削除されたか、この端末が形式に対応していない可能性があります。",
@@ -2400,5 +2396,9 @@
  "Full screen": "全画面",
  "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "ボディチェックの試用で、画像に骨格が表示されます。タップすると骨格付きでクリップを再生します。",
  "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "クリップと画像は閉じるボタン付きのプレーヤーで開き、スマホの戻るボタンでも閉じられます。",
- "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "カメラがフレームを落としても、骨格はあきらめずにFrigateを待って続行します。"
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "カメラがフレームを落としても、骨格はあきらめずにFrigateを待って続行します。",
+ "Sound": "音声",
+ "Position in the recording": "録画内の位置",
+ "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "Frigate が訪問を複数のクリップに分けた場合でも、長い録画の最初から最後まで骨格が表示されるようになりました。",
+ "This recording is too long to check for poses.": "この録画は長すぎるため姿勢を確認できません。"
 }

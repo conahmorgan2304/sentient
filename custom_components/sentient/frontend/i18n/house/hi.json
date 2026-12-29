@@ -10,7 +10,6 @@
  "The features list no longer calls heating and auto-off unused while they are working.": "हीटिंग और अपने-आप बंद होना काम कर रहे हों, तो सुविधाओं की सूची अब उन्हें अप्रयुक्त नहीं बताती।",
  "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.": "3D घर आपके ब्लाइंड, पर्दे, शटर और गैराज के दरवाज़े वैसे ही दिखा सकता है जैसे वे असल में हैं और उन्हें चला भी सकता है। “घर का नक्शा संपादित करें” में इन्हें अपनी खिड़कियों पर जोड़ें।",
  "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.": "3D घर में रखने के लिए 27 नई चीज़ें हैं, डिशवॉशर और फ़ायरप्लेस से लेकर कार और रोबोट घास काटने की मशीन तक, साथ ही नए दरवाज़े, सीढ़ियाँ, रेलिंग और सोलर पैनल। इस पर स्क्रॉल करने से अब बत्तियाँ नहीं बदलतीं, और बादल छत के ऊपर रहते हैं।",
- "This recording is too long to check for poses. The limit is 16 seconds.": "यह रिकॉर्डिंग मुद्रा की जाँच के लिए बहुत लंबी है। सीमा 16 सेकंड है।",
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate व्यस्त है या उसने हाल में अपनी स्थिति नहीं बताई है। थोड़ी देर में फिर कोशिश करें।",
  "Next pose frame": "मुद्रा वाला अगला फ़्रेम",
  "Pose confidence {a}%": "मुद्रा का विश्वास स्तर {a}%",
@@ -2390,9 +2389,6 @@
  "Tap a picture to play the clip with the skeleton.": "कंकाल के साथ क्लिप चलाने के लिए किसी तस्वीर पर टैप करें।",
  "Earlier checks": "पिछली जाँचें",
  "Loading the clip…": "क्लिप लोड हो रही है…",
- "Part {a} of {b}": "{b} में से भाग {a}",
- "Previous part": "पिछला भाग",
- "Next part": "अगला भाग",
  "Newer check": "नई जाँच",
  "Older check": "पुरानी जाँच",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "यह क्लिप यहाँ नहीं चल सकती। शायद यह अब मौजूद नहीं है, या यह डिवाइस इसका फ़ॉर्मेट नहीं चला सकता।",
@@ -2400,5 +2396,9 @@
  "Full screen": "पूरी स्क्रीन",
  "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "शरीर जाँच का परीक्षण अब अपनी तस्वीरों पर कंकाल दिखाता है। उसके साथ क्लिप चलाने के लिए किसी एक पर टैप करें।",
  "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "क्लिप और तस्वीरें अब बंद करने के बटन वाले प्लेयर में खुलती हैं, और फ़ोन का बैक बटन भी उसे बंद करता है।",
- "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "जब कोई कैमरा एक फ़्रेम छोड़ देता है, तो कंकाल हार मानने के बजाय Frigate का इंतज़ार करके आगे बढ़ता है।"
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "जब कोई कैमरा एक फ़्रेम छोड़ देता है, तो कंकाल हार मानने के बजाय Frigate का इंतज़ार करके आगे बढ़ता है।",
+ "Sound": "ध्वनि",
+ "Position in the recording": "रिकॉर्डिंग में स्थान",
+ "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "कंकाल अब लंबी रिकॉर्डिंग में शुरू से अंत तक दिखता है, भले ही Frigate ने विज़िट को कई क्लिप में बाँटा हो।",
+ "This recording is too long to check for poses.": "यह रिकॉर्डिंग मुद्रा की जाँच के लिए बहुत लंबी है।"
 }

@@ -10,7 +10,6 @@
  "The features list no longer calls heating and auto-off unused while they are working.": "Özellik listesi, ısıtma ve otomatik kapatma çalışırken onları artık kullanılmıyor diye göstermiyor.",
  "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.": "3D ev storlarını, perdelerini, panjurlarını ve garaj kapılarını gerçekte oldukları gibi gösterebilir ve senin için hareket ettirebilir. Onları “Ev planını düzenle” bölümünden pencerelerine ekle.",
  "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.": "3D evde bulaşık makinesi ve şömineden araba ve robot çim biçme makinesine kadar yerleştirebileceğin 27 yeni şeyin yanı sıra yeni kapılar, basamaklar, korkuluklar ve güneş panelleri var. Üzerinde kaydırmak artık ışıkları değiştirmiyor ve bulutlar çatının üstünde kalıyor.",
- "This recording is too long to check for poses. The limit is 16 seconds.": "Bu kayıt duruş denetimi için çok uzun. Sınır 16 saniye.",
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate meşgul veya durumunu yakın zamanda bildirmedi. Birazdan yeniden deneyin.",
  "Next pose frame": "Sonraki duruş karesi",
  "Pose confidence {a}%": "Duruş güveni %{a}",
@@ -2390,9 +2389,6 @@
  "Tap a picture to play the clip with the skeleton.": "Klibi iskeletle oynatmak için bir resme dokunun.",
  "Earlier checks": "Önceki kontroller",
  "Loading the clip…": "Klip yükleniyor…",
- "Part {a} of {b}": "Bölüm {a}/{b}",
- "Previous part": "Önceki bölüm",
- "Next part": "Sonraki bölüm",
  "Newer check": "Daha yeni kontrol",
  "Older check": "Daha eski kontrol",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Bu klip burada oynatılamıyor. Artık olmayabilir veya bu cihaz biçimini desteklemiyor olabilir.",
@@ -2400,5 +2396,9 @@
  "Full screen": "Tam ekran",
  "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "Vücut kontrolü denemesi resimlerinde iskeleti gösteriyor. Klibi onunla oynatmak için birine dokunun.",
  "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Klipler ve resimler kapat düğmesi olan bir oynatıcıda açılıyor; telefonun Geri düğmesi de onu kapatıyor.",
- "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Bir kamera kare atladığında iskelet vazgeçmek yerine Frigate'i bekleyip devam ediyor."
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Bir kamera kare atladığında iskelet vazgeçmek yerine Frigate'i bekleyip devam ediyor.",
+ "Sound": "Ses",
+ "Position in the recording": "Kayıttaki konum",
+ "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "İskelet artık uzun kayıtları baştan sona kapsıyor; Frigate ziyareti birkaç klibe bölmüş olsa bile.",
+ "This recording is too long to check for poses.": "Bu kayıt duruş denetimi için çok uzun."
 }

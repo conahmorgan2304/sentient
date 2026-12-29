@@ -10,7 +10,6 @@
  "The features list no longer calls heating and auto-off unused while they are working.": "হিটিং ও স্বয়ংক্রিয় বন্ধ কাজ করার সময় ফিচারের তালিকা আর সেগুলোকে অব্যবহৃত বলে না।",
  "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.": "3D বাড়িটি আপনার ব্লাইন্ড, পর্দা, শাটার ও গ্যারেজের দরজা আসলে যেমন আছে তেমনই দেখাতে এবং নাড়াতে পারে। “বাড়ির নকশা সম্পাদনা”-এ আপনার জানালায় এগুলো যোগ করুন।",
  "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.": "3D বাড়িতে বসানোর জন্য ২৭টি নতুন জিনিস আছে, ডিশওয়াশার ও ফায়ারপ্লেস থেকে গাড়ি ও রোবট ঘাস কাটার যন্ত্র পর্যন্ত, সঙ্গে নতুন দরজা, ধাপ, হাতল ও সোলার প্যানেল। এর ওপর দিয়ে স্ক্রল করলে আর আলো বদলায় না, আর মেঘ ছাদের ওপরেই থাকে।",
- "This recording is too long to check for poses. The limit is 16 seconds.": "ভঙ্গি পরীক্ষার জন্য এই রেকর্ডিংটি খুব দীর্ঘ। সীমা 16 সেকেন্ড।",
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate ব্যস্ত অথবা সম্প্রতি নিজের অবস্থা জানায়নি। একটু পরে আবার চেষ্টা করুন।",
  "Next pose frame": "দেহভঙ্গির পরের ফ্রেম",
  "Pose confidence {a}%": "দেহভঙ্গির নির্ভরযোগ্যতা {a}%",
@@ -2390,9 +2389,6 @@
  "Tap a picture to play the clip with the skeleton.": "কঙ্কালসহ ক্লিপটি চালাতে একটি ছবিতে ট্যাপ করুন।",
  "Earlier checks": "আগের পরীক্ষা",
  "Loading the clip…": "ক্লিপ লোড হচ্ছে…",
- "Part {a} of {b}": "{b}-এর মধ্যে অংশ {a}",
- "Previous part": "আগের অংশ",
- "Next part": "পরের অংশ",
  "Newer check": "নতুনতর পরীক্ষা",
  "Older check": "পুরোনো পরীক্ষা",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "এই ক্লিপটি এখানে চালানো যাচ্ছে না। হয়তো এটি আর নেই, অথবা এই ডিভাইস এর ফরম্যাট চালাতে পারে না।",
@@ -2400,5 +2396,9 @@
  "Full screen": "পূর্ণ স্ক্রিন",
  "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "শরীর পরীক্ষার ট্রায়াল এখন ছবির ওপর কঙ্কাল দেখায়। সেটিসহ ক্লিপ চালাতে একটিতে ট্যাপ করুন।",
  "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "ক্লিপ ও ছবি এখন বন্ধ করার বোতামসহ একটি প্লেয়ারে খোলে, আর ফোনের ব্যাক বোতামেও তা বন্ধ হয়।",
- "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "কোনো ক্যামেরা একটি ফ্রেম হারালে কঙ্কালটি হাল না ছেড়ে Frigate-এর জন্য অপেক্ষা করে এগিয়ে যায়।"
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "কোনো ক্যামেরা একটি ফ্রেম হারালে কঙ্কালটি হাল না ছেড়ে Frigate-এর জন্য অপেক্ষা করে এগিয়ে যায়।",
+ "Sound": "শব্দ",
+ "Position in the recording": "রেকর্ডিংয়ের অবস্থান",
+ "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "Frigate একটি আগমনকে কয়েকটি ক্লিপে ভাগ করলেও কঙ্কালটি এখন দীর্ঘ রেকর্ডিংয়ের শুরু থেকে শেষ পর্যন্ত দেখা যায়।",
+ "This recording is too long to check for poses.": "ভঙ্গি পরীক্ষার জন্য এই রেকর্ডিংটি খুব দীর্ঘ।"
 }

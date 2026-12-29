@@ -10,7 +10,6 @@
  "The features list no longer calls heating and auto-off unused while they are working.": "Ominaisuusluettelo ei enää väitä lämmitystä ja automaattista sammutusta käyttämättömiksi, kun ne toimivat.",
  "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.": "3D-talo voi näyttää kaihtimesi, verhosi, rullakaihtimesi ja autotallin ovet sellaisina kuin ne oikeasti ovat ja liikuttaa niitä puolestasi. Lisää ne ikkunoihisi kohdassa ”Muokkaa talon pohjaa”.",
  "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.": "3D-taloon voi sijoittaa 27 uutta esinettä astianpesukoneesta ja takasta autoon ja robottiruohonleikkuriin, ja lisäksi siinä on uusia ovia, portaita, kaiteita ja aurinkopaneeleja. Sen yli vierittäminen ei enää vaihda valoja, ja pilvet pysyvät katon yläpuolella.",
- "This recording is too long to check for poses. The limit is 16 seconds.": "Tallenne on liian pitkä asentojen tarkistukseen. Raja on 16 sekuntia.",
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate on kiireinen tai ei ole hiljattain ilmoittanut tilaansa. Yritä pian uudelleen.",
  "Next pose frame": "Seuraava asentokuva",
  "Pose confidence {a}%": "Asennon varmuus {a} %",
@@ -2390,9 +2389,6 @@
  "Tap a picture to play the clip with the skeleton.": "Napauta kuvaa, niin leike toistetaan luurangon kanssa.",
  "Earlier checks": "Aiemmat tarkistukset",
  "Loading the clip…": "Ladataan leikettä…",
- "Part {a} of {b}": "Osa {a}/{b}",
- "Previous part": "Edellinen osa",
- "Next part": "Seuraava osa",
  "Newer check": "Uudempi tarkistus",
  "Older check": "Vanhempi tarkistus",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Tätä leikettä ei voi toistaa täällä. Se on ehkä poistettu, tai laite ei tue sen muotoa.",
@@ -2400,5 +2396,9 @@
  "Full screen": "Koko näyttö",
  "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "Kehontarkistuksen kokeilu näyttää luurangon kuvissaan. Napauta kuvaa, niin leike toistetaan sen kanssa.",
  "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Leikkeet ja kuvat avautuvat soittimeen, jossa on sulkupainike, ja myös puhelimen takaisin-painike sulkee sen.",
- "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Kun kamera pudottaa kuvan, luuranko odottaa Frigatea ja jatkaa eikä luovuta."
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Kun kamera pudottaa kuvan, luuranko odottaa Frigatea ja jatkaa eikä luovuta.",
+ "Sound": "Ääni",
+ "Position in the recording": "Kohta tallenteessa",
+ "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "Luuranko näkyy nyt pitkissä tallenteissa alusta loppuun, vaikka Frigate olisi jakanut käynnin useaan leikkeeseen.",
+ "This recording is too long to check for poses.": "Tallenne on liian pitkä asentojen tarkistukseen."
 }

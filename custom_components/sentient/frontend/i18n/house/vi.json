@@ -10,7 +10,6 @@
  "The features list no longer calls heating and auto-off unused while they are working.": "Danh sách tính năng không còn ghi sưởi và tự động tắt là chưa dùng khi chúng đang hoạt động.",
  "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.": "Ngôi nhà 3D có thể hiển thị mành, rèm, cửa cuốn và cửa ga-ra đúng như thực tế và điều khiển chúng giúp bạn. Thêm chúng vào cửa sổ trong “Chỉnh sửa sơ đồ nhà”.",
  "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.": "Ngôi nhà 3D có 27 món mới để đặt, từ máy rửa bát và lò sưởi đến ô tô và robot cắt cỏ, cùng cửa, bậc thềm, tay vịn và tấm pin mặt trời mới. Cuộn qua ngôi nhà không còn làm đổi đèn, và mây luôn ở trên mái nhà.",
- "This recording is too long to check for poses. The limit is 16 seconds.": "Bản ghi này quá dài để kiểm tra tư thế. Giới hạn là 16 giây.",
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate đang bận hoặc gần đây chưa báo cáo tình trạng. Hãy thử lại sau giây lát.",
  "Next pose frame": "Khung hình tư thế tiếp theo",
  "Pose confidence {a}%": "Độ tin cậy của tư thế {a}%",
@@ -2390,9 +2389,6 @@
  "Tap a picture to play the clip with the skeleton.": "Chạm vào ảnh để phát đoạn phim kèm khung xương.",
  "Earlier checks": "Các lần kiểm tra trước",
  "Loading the clip…": "Đang tải đoạn phim…",
- "Part {a} of {b}": "Phần {a} trên {b}",
- "Previous part": "Phần trước",
- "Next part": "Phần tiếp theo",
  "Newer check": "Lần kiểm tra mới hơn",
  "Older check": "Lần kiểm tra cũ hơn",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Không thể phát đoạn phim này ở đây. Có thể nó không còn nữa, hoặc thiết bị này không hỗ trợ định dạng.",
@@ -2400,5 +2396,9 @@
  "Full screen": "Toàn màn hình",
  "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "Đợt thử kiểm tra cơ thể hiện khung xương trên ảnh. Chạm vào một ảnh để phát đoạn phim kèm khung xương.",
  "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Đoạn phim và ảnh mở trong trình phát có nút đóng, và nút Quay lại của điện thoại cũng đóng được.",
- "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Khi một camera bị rớt khung hình, khung xương chờ Frigate rồi tiếp tục thay vì bỏ cuộc."
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Khi một camera bị rớt khung hình, khung xương chờ Frigate rồi tiếp tục thay vì bỏ cuộc.",
+ "Sound": "Âm thanh",
+ "Position in the recording": "Vị trí trong bản ghi",
+ "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "Khung xương giờ bao phủ các bản ghi dài từ đầu đến cuối, kể cả khi Frigate chia lượt ghé thăm thành nhiều đoạn.",
+ "This recording is too long to check for poses.": "Bản ghi này quá dài để kiểm tra tư thế."
 }

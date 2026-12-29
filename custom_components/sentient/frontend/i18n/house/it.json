@@ -10,7 +10,6 @@
  "The features list no longer calls heating and auto-off unused while they are working.": "L'elenco delle funzioni non indica più il riscaldamento e lo spegnimento automatico come inutilizzati mentre sono in funzione.",
  "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.": "La casa 3D può mostrare tende, tapparelle e porte del garage come sono davvero e muoverle per te. Aggiungile alle tue finestre in «Modifica planimetria della casa».",
  "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.": "La casa 3D ha 27 nuove cose da posizionare, dalla lavastoviglie e il camino all’auto e al robot tagliaerba, oltre a nuove porte, gradini, corrimano e pannelli solari. Scorrerci sopra non cambia più le luci e le nuvole restano sopra il tetto.",
- "This recording is too long to check for poses. The limit is 16 seconds.": "Questa registrazione è troppo lunga per il controllo delle pose. Il limite è di 16 secondi.",
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate è occupato o non ha comunicato di recente il suo stato. Riprova tra poco.",
  "Next pose frame": "Fotogramma successivo con posa",
  "Pose confidence {a}%": "Confidenza della posa {a}%",
@@ -2390,9 +2389,6 @@
  "Tap a picture to play the clip with the skeleton.": "Tocca un'immagine per riprodurre la clip con lo scheletro.",
  "Earlier checks": "Controlli precedenti",
  "Loading the clip…": "Caricamento della clip…",
- "Part {a} of {b}": "Parte {a} di {b}",
- "Previous part": "Parte precedente",
- "Next part": "Parte successiva",
  "Newer check": "Controllo più recente",
  "Older check": "Controllo meno recente",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Questa clip non può essere riprodotta qui. Potrebbe non esserci più, o questo dispositivo non supporta il suo formato.",
@@ -2400,5 +2396,9 @@
  "Full screen": "Schermo intero",
  "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "La prova del controllo del corpo mostra lo scheletro sulle sue immagini. Toccane una per riprodurre la clip con esso.",
  "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Clip e immagini si aprono in un lettore con un pulsante di chiusura, e anche il tasto Indietro del telefono lo chiude.",
- "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Quando una telecamera perde un fotogramma, lo scheletro aspetta Frigate e prosegue invece di arrendersi."
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Quando una telecamera perde un fotogramma, lo scheletro aspetta Frigate e prosegue invece di arrendersi.",
+ "Sound": "Audio",
+ "Position in the recording": "Posizione nella registrazione",
+ "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "Lo scheletro ora copre le registrazioni lunghe dall'inizio alla fine, anche quando Frigate ha diviso la visita in più clip.",
+ "This recording is too long to check for poses.": "Questa registrazione è troppo lunga per il controllo delle pose."
 }

@@ -10,7 +10,6 @@
  "The features list no longer calls heating and auto-off unused while they are working.": "Lista de funcții nu mai arată încălzirea și oprirea automată ca nefolosite în timp ce funcționează.",
  "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.": "Casa 3D îți poate arăta rulourile, draperiile și ușile de garaj așa cum sunt cu adevărat și le poate mișca pentru tine. Adaugă-le la ferestre în „Editează planul casei”.",
  "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.": "Casa 3D are 27 de lucruri noi de așezat, de la mașina de spălat vase și șemineu până la mașină și robotul de tuns iarba, plus uși, trepte, balustrade și panouri solare noi. Derularea peste ea nu mai schimbă luminile, iar norii rămân deasupra acoperișului.",
- "This recording is too long to check for poses. The limit is 16 seconds.": "Această înregistrare este prea lungă pentru verificarea posturii. Limita este de 16 secunde.",
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate este ocupat sau nu și-a raportat recent starea. Încercați din nou în scurt timp.",
  "Next pose frame": "Următorul cadru cu postură",
  "Pose confidence {a}%": "Încredere în postură {a}%",
@@ -2390,9 +2389,6 @@
  "Tap a picture to play the clip with the skeleton.": "Atinge o imagine pentru a reda clipul cu scheletul.",
  "Earlier checks": "Verificări anterioare",
  "Loading the clip…": "Se încarcă clipul…",
- "Part {a} of {b}": "Partea {a} din {b}",
- "Previous part": "Partea anterioară",
- "Next part": "Partea următoare",
  "Newer check": "Verificare mai nouă",
  "Older check": "Verificare mai veche",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Acest clip nu poate fi redat aici. Poate că nu mai există sau dispozitivul nu acceptă formatul.",
@@ -2400,5 +2396,9 @@
  "Full screen": "Ecran complet",
  "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "Proba de verificare a corpului arată scheletul pe imaginile sale. Atinge una pentru a reda clipul cu el.",
  "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Clipurile și imaginile se deschid într-un player cu buton de închidere, iar butonul Înapoi al telefonului îl închide și el.",
- "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Când o cameră pierde un cadru, scheletul așteaptă Frigate și continuă în loc să renunțe."
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Când o cameră pierde un cadru, scheletul așteaptă Frigate și continuă în loc să renunțe.",
+ "Sound": "Sunet",
+ "Position in the recording": "Poziția în înregistrare",
+ "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "Scheletul acoperă acum înregistrările lungi de la început până la sfârșit, chiar și când Frigate a împărțit vizita în mai multe clipuri.",
+ "This recording is too long to check for poses.": "Această înregistrare este prea lungă pentru verificarea posturii."
 }

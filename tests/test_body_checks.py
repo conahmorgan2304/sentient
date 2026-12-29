@@ -209,15 +209,16 @@ async def test_a_finished_clip_is_checked_by_itself_and_shown_in_security(hass, 
     assert set(pictures) == {"short"} and all(0 <= v <= 1 for p in pictures["short"]["poses"][0] for v in p)
     await ws.send_json({"id": 11, "type": "sentient/security/body_checks/clip", "event": "short"})
     whole = (await ws.receive_json())["result"]
-    assert whole["paths"] == ["/api/frigate/notifications/short/clip.mp4"] and whole["skeleton"]
+    assert whole["path"] == "/api/frigate/notifications/short/clip.mp4" and whole["skeleton"] and not whole["long"] and whole["at"] == 0
     await ws.send_json({"id": 12, "type": "sentient/security/body_checks/clip", "event": "long"})
     parts = (await ws.receive_json())["result"]
-    assert len(parts["paths"]) == 4 and parts["part"] == checked["long"]["picture"]["part"]
-    played = [path.split("?")[0].removeprefix("/api/frigate/recording/") for path in parts["paths"]]
-    assert {f"/api/{path}/clip.mp4" for path in played} == {path for path in calls if path.startswith("/api/sample/start/")}  # the same bytes
+    assert parts["long"] and parts["at"] == [0, 16, pytest.approx(30.667, abs=0.01), pytest.approx(45.333, abs=0.01)][checked["long"]["picture"]["part"]]
+    row = rows["long"]
+    assert {f"/api/sample/start/{first}/end/{last}/clip.mp4" for first, last, _ in pose_replay.pieces(row["start_time"], row["end_time"])} == {
+        path for path in calls if path.startswith("/api/sample/start/")}  # it plays the same bytes
     # and the skeleton is the one the check found, with nothing asked of Frigate or the app again
     asked = len(calls)
-    for n, extra in ((13, {}), (14, {"part": 2})):
+    for n, extra in ((13, {}), (14, {"piece": 2})):
         await ws.send_json({"id": n, "type": "sentient/pose_replay", "camera": parts["camera"], "event": "long" if extra else "short",
                             "observed_at": (parts if extra else whole)["observed_at"], "confirmed": True, **extra})
         assert (await ws.receive_json())["success"]
@@ -439,7 +440,7 @@ async def test_only_the_latest_checks_keep_a_picture_and_it_goes_with_the_result
     assert not checks.pictures(["visit-2"])
     rt.options["pose_body_cameras"] = ["camera.fixture_view"]
     set_guest_mode(hass, entry, True)
-    assert not checks.pictures(["visit-2"]) and not checks.clips("visit-2", None, None)
+    assert not checks.pictures(["visit-2"]) and not checks.clip("visit-2", None)
     set_guest_mode(hass, entry, False)
     checks.forget(dt_util.utc_from_timestamp(time.time() - 250))
     assert not checks.pictures(["visit-1", "visit-2"]) and not checks.results

@@ -454,6 +454,83 @@ async def test_an_event_over_the_limit_says_so_without_reaching_the_provider(has
         worker.assert_not_awaited()
 
 
+def test_a_long_recording_is_cut_up_without_a_gap():
+    now = time.time()
+    for length in (3, 16, 16.5, 40.123457, 95.9, 96.4, 187.3, 1234.567, protocol.MAX_VISIT):
+        start = now - 60000.654321
+        cut = pose_replay.pieces(start, start + length)
+        assert cut[0][0] == cut[0][2] == start and cut[-1][1] == pytest.approx(start + length)
+        assert all(a[1] == b[2] and b[0] <= b[2] < b[1] for a, b in zip(cut, cut[1:]))  # nothing missed, nothing new shown twice
+        if length <= 96:
+            assert [c[:2] for c in cut] == protocol.visit_parts(start, start + length)  # what the trial checked
+        for first, last, _new in cut:
+            if len(cut) > 1:
+                assert protocol.checked_job({**job(), "start": start, "end": start + length, "window": [first, last]}, now)
+    assert len(pose_replay.pieces(0, protocol.MAX_VISIT)) == 900
+
+
+async def test_somebody_hanging_around_for_minutes_is_covered_from_start_to_end(hass, hass_ws_client):
+    """29 Dec: "have been on camera for a couple of minutes. The overlay will reject it"."""
+    entry, _, camera = await setup_camera(hass, "http://127.0.0.1", **{
+        protocol.ENABLED: True, protocol.ORIGIN: "http://127.0.0.1:8765", protocol.TOKEN: TOKEN})
+    publish(entry.runtime_data)
+    begin = time.time() - 900
+    # as Frigate splits it: three minutes, a second event inside it, one overlapping its end, then one after a gap
+    spans = {"long": (0, 185.5), "inside": (20, 31), "overlap": (180, 200), "later": (230, 240)}
+    rows = {name: {"id": name, "camera": "sample", "start_time": begin + a, "end_time": begin + b, "label": "person", "has_clip": True}
+            for name, (a, b) in spans.items()}
+    rows["car"] = {**rows["later"], "id": "car", "label": "car"}
+    rows["going"] = {**rows["later"], "id": "going", "end_time": None}
+    rows["elsewhere"] = {**rows["later"], "id": "elsewhere", "camera": "another"}
+    asked = []
+
+    async def frigate(_hass, _url, path, params=None):
+        return rows.get(path.rsplit("/", 1)[1])
+
+    async def provider_answer(_hass, _origin, _token, sent, _picture=False):
+        asked.append(sent)
+        return {"job": sent, "sha256": "a" * 64, "width": 160, "height": 120, "duration_us": 16000000, "frames": []}
+
+    ws = await hass_ws_client(hass)
+    with patch.object(pose_replay.visual_search, "_get", frigate), patch.object(pose_replay, "_request", provider_answer):
+        at, seen, n = 0, [], 0
+        while True:
+            n += 1
+            await ws.send_json({"id": n, "type": "sentient/pose_replay/clip", "events": ["later", *rows], "at": at})
+            clip = (await ws.receive_json())["result"]
+            n += 1
+            await ws.send_json({"id": n, "type": "sentient/pose_replay", "camera": clip["camera"], "event": clip["event"],
+                                "observed_at": clip["observed_at"], "piece": clip["piece"], "confirmed": True})
+            assert (await ws.receive_json())["success"]
+            assert (await ws.receive_json())["event"]["status"] == "working"
+            assert (await ws.receive_json())["event"]["sha256"] == "a" * 64
+            n += 1
+            await ws.send_json({"id": n, "type": "unsubscribe_events", "subscription": n - 1})
+            assert (await ws.receive_json())["success"]
+            first, last = asked[-1].get("window") or (asked[-1]["start"], asked[-1]["end"])
+            seen.append((clip["event"], first - begin, last - begin))
+            if "window" in asked[-1]:  # the bytes played are the bytes checked
+                assert clip["path"].split("?")[0] == f"/api/frigate/recording/sample/start/{first}/end/{last}" and "authSig=" in clip["path"]
+            else:
+                assert clip["path"] == f"/api/frigate/notifications/{clip['event']}/clip.mp4"
+            assert clip["from"] == at and clip["index"] == len(seen) - 1
+            if len(seen) == clip["pieces"]:
+                break
+            at = clip["to"]
+        assert [name for name, *_ in seen] == ["long"] * 12 + ["overlap"] * 2 + ["later"]
+        assert clip["to"] == clip["length"] == pytest.approx(200 + 10, abs=0.01)
+        assert seen[0][1] == pytest.approx(0, abs=0.01) and all(b[1] <= a[2] + 0.01 for a, b in zip(seen[:-1], seen[1:-1]))
+        for events, ok in ((["car"], False), (["going"], False), (["elsewhere"], False), (["gone"], False), (["../x"], False), (["inside"], True)):
+            n += 1
+            await ws.send_json({"id": n, "type": "sentient/pose_replay/clip", "events": events})
+            assert (await ws.receive_json())["success"] is ok, events
+        set_guest_mode(hass, entry, True)
+        await ws.send_json({"id": n + 1, "type": "sentient/pose_replay/clip", "events": ["long"]})
+        while (reply := await ws.receive_json())["type"] == "event":
+            pass
+        assert not reply["success"]
+
+
 class FakeSession:
     """Stands in for ONNX Runtime with a chosen model layout and rows."""
 

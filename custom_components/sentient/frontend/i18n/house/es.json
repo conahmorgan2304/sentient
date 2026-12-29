@@ -10,7 +10,6 @@
  "The features list no longer calls heating and auto-off unused while they are working.": "La lista de funciones ya no dice que la calefacción y el apagado automático están sin usar mientras funcionan.",
  "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.": "La casa en 3D puede mostrar tus estores, cortinas, persianas y puertas de garaje tal como están de verdad y moverlos por ti. Añádelos a tus ventanas en «Editar el plano de la casa».",
  "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.": "La casa en 3D tiene 27 cosas nuevas para colocar, desde un lavavajillas y una chimenea hasta un coche y un robot cortacésped, además de nuevas puertas, escalones, pasamanos y paneles solares. Desplazarse por encima ya no cambia las luces y las nubes se quedan sobre el tejado.",
- "This recording is too long to check for poses. The limit is 16 seconds.": "Esta grabación es demasiado larga para comprobar las posturas. El límite es de 16 segundos.",
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate está ocupado o no ha informado de su estado recientemente. Inténtalo de nuevo en un momento.",
  "Next pose frame": "Siguiente fotograma con postura",
  "Pose confidence {a}%": "Confianza de la postura {a} %",
@@ -2390,9 +2389,6 @@
  "Tap a picture to play the clip with the skeleton.": "Toca una imagen para reproducir el clip con el esqueleto.",
  "Earlier checks": "Comprobaciones anteriores",
  "Loading the clip…": "Cargando el clip…",
- "Part {a} of {b}": "Parte {a} de {b}",
- "Previous part": "Parte anterior",
- "Next part": "Parte siguiente",
  "Newer check": "Comprobación más reciente",
  "Older check": "Comprobación más antigua",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Este clip no se puede reproducir aquí. Puede que ya no exista o que este dispositivo no admita su formato.",
@@ -2400,5 +2396,9 @@
  "Full screen": "Pantalla completa",
  "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "La prueba de comprobación corporal muestra el esqueleto en sus imágenes. Toca una para reproducir el clip con él.",
  "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Los clips y las imágenes se abren en un reproductor con botón de cerrar, y el botón Atrás del móvil también lo cierra.",
- "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Cuando una cámara pierde un fotograma, el esqueleto espera a Frigate y continúa en lugar de rendirse."
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Cuando una cámara pierde un fotograma, el esqueleto espera a Frigate y continúa en lugar de rendirse.",
+ "Sound": "Sonido",
+ "Position in the recording": "Posición en la grabación",
+ "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "El esqueleto cubre ahora las grabaciones largas de principio a fin, incluso cuando Frigate dividió la visita en varios clips.",
+ "This recording is too long to check for poses.": "Esta grabación es demasiado larga para comprobar las posturas."
 }

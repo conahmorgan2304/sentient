@@ -100,14 +100,22 @@ test("a check's picture has its skeleton, and its clip opens in a player that cl
       window.asked = []; window.poses = [];
       hass.callWS = (msg) => {
         window.asked.push(msg);
+        // a visit of four pieces, 2.5 seconds each in clips of 3; nothing was recorded for the third
+        if (msg.type === "sentient/pose_replay/clip" && ["visit-1", "loiter"].includes(msg.events[0])) {
+          const index = Math.min(3, Math.floor(msg.at / 2.5));
+          return Promise.resolve({ camera: "camera.gate", event: index < 2 ? msg.events[0] : "loiter-2", observed_at: "2026-12-29T14:00:00+00:00",
+            piece: index % 2, index, pieces: 4, from: index * 2.5, to: index * 2.5 + 2.5, length: 10,
+            path: "/api/frigate/recording/gate/start/" + (index === 2 ? "gone/" : index) + "/end/9" });
+        }
+        if (msg.type === "sentient/pose_replay/clip") return Promise.reject(new Error("not a person"));
         if (msg.type !== "sentient/security/body_checks/clip") return call(msg);
-        const base = { camera: "camera.gate", observed_at: "2026-12-29T14:00:00+00:00", part: 0, skeleton: true };
-        if (msg.event === "visit-0") return Promise.resolve({ ...base, paths: ["/api/frigate/notifications/visit-0/clip.mp4"] });
-        if (msg.event === "visit-1") return Promise.resolve({ ...base, part: 1, paths: [0, 1, 2].map((n) => "/api/frigate/recording/gate/start/" + n + "/end/9") });
+        const base = { camera: "camera.gate", observed_at: "2026-12-29T14:00:00+00:00", at: 0, long: false, skeleton: true };
+        if (msg.event === "visit-0") return Promise.resolve({ ...base, path: "/api/frigate/notifications/visit-0/clip.mp4" });
+        if (msg.event === "visit-1") return Promise.resolve({ ...base, at: 2.5, long: true, path: "/api/frigate/notifications/visit-1/clip.mp4" });
         return Promise.reject(new Error("gone"));
       };
       hass.connection.subscribeMessage = (receive, request) => {
-        window.poses.push(request); window.poseSend = receive;
+        window.poses.push(request); window.poseSend = receive; (window.sends ||= []).push(receive);
         return Promise.resolve(() => { window.stopped = (window.stopped || 0) + 1; });
       };
       const panel = window.__panel = document.createElement("sentient-panel");
@@ -176,11 +184,40 @@ test("a check's picture has its skeleton, and its clip opens in a player that cl
     await viewer.waitFor({ state: "detached" });
     assert.equal(await here(), "/sentient/security");
     await page.locator('#bodychecks .bodypic[data-id="visit-1"]').click();
-    await page.waitForFunction(() => window.poses.at(-1).part === 1);  // the part its picture is from
-    assert.match(await page.locator("#clipfoot").textContent(), /Part 2 of 3/);
-    await page.getByText("NEXT PART").click();
-    await page.waitForFunction(() => window.poses.at(-1).part === 2);
-    assert.ok(fetched.includes("/api/frigate/recording/gate/start/2/end/9"));
+    // a long visit opens where its picture is from, and holds there until that piece has its skeleton
+    const asks = () => page.evaluate(() => window.poses.map((p) => [p.event, p.piece]));
+    await page.waitForFunction(() => window.poses.at(-1).piece === 1 && window.__panel._visualPlayback.video.readyState >= 2);
+    assert.equal(await video.evaluate((v) => v.paused), true);
+    assert.equal(await page.locator("#clipclock").textContent(), "0:02 / 0:10");
+    const answer = (n, piece, event) => page.evaluate(([v, n]) => window.sends.at(n)(v), [{ ...evidence, sha256, event, piece }, n]);
+    // while it plays the one after is made ready, and what wasn't recorded is passed over
+    let count = (await asks()).length;
+    await answer(-1, 1, "visit-1");
+    await page.waitForFunction(() => !window.__panel._visualPlayback.video.paused);
+    await page.waitForFunction(() => window.__panel._visualPlayback.clip.info.index === 3, null, { timeout: 15000 });
+    await page.waitForFunction((n) => window.poses.length === n + 1 && window.poses.at(-1).event === "loiter-2" && window.poses.at(-1).piece === 1, count);
+    assert.equal(await video.evaluate((v) => v.paused), true);
+    await answer(-1, 1, "loiter-2");
+    await page.waitForFunction(() => { const r = window.__panel._visualPlayback; return !r.canvas.hidden && r.frameTime > 0.45; });
+    if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + "-long.png" });
+    // drag back to the start: another piece, checked again
+    count = (await asks()).length;
+    await page.locator("#cliptime").evaluate((el) => { el.value = 1; el.dispatchEvent(new Event("input")); el.dispatchEvent(new Event("change")); });
+    await page.waitForFunction((n) => window.poses.length === n + 1 && window.poses.at(-1).piece === 0, count);
+    await answer(-1, 0, "visit-1");
+    // the next piece is asked about before this one ends, and only once
+    await page.waitForFunction((n) => window.poses.length === n + 2 && window.poses.at(-1).piece === 1, count);
+    assert.equal(await page.evaluate(() => window.__panel._visualPlayback.clip.info.index), 0);
+    await answer(-1, 1, "visit-1");
+    await page.waitForFunction(() => window.__panel._visualPlayback.clip.info.index === 1 && !window.__panel._visualPlayback.video.paused);
+    assert.equal((await asks()).length, count + 2);  // it had its skeleton already
+    await page.locator("#clipgo").click();
+    assert.equal(await video.evaluate((v) => v.paused), true);
+    await page.locator("#posefull").click();
+    await page.waitForFunction(() => window.__panel.shadowRoot.fullscreenElement?.classList.contains("long"));
+    assert.equal(await page.locator("#cliptime").isVisible(), true);
+    await page.evaluate(() => document.exitFullscreen());
+    await page.waitForFunction(() => !document.fullscreenElement);
     await page.getByText("OLDER CHECK").click();
     await page.waitForFunction(() => window.__panel._bodyShown?.id === "visit-0");
     await page.keyboard.press("Escape");
@@ -189,6 +226,17 @@ test("a check's picture has its skeleton, and its clip opens in a player that cl
     assert.equal(await here(), "/sentient/security");
 
     // every other clip and picture opens the same way, and says so when there's nothing to play
+    // a visit Frigate split into several events plays through, with the overlay there to switch on
+    count = (await asks()).length;
+    await page.evaluate(() => window.__panel._openClip("/api/frigate/notifications/loiter/clip.mp4", "GATE", "", ["loiter", "loiter-2"]));
+    await page.waitForFunction(() => window.__panel._visualPlayback?.clip?.info && !window.__panel._visualPlayback.video.paused);
+    assert.deepEqual(await page.evaluate(() => window.asked.at(-1).events), ["loiter", "loiter-2"]);
+    assert.equal((await asks()).length, count);
+    await page.locator("#poseoverlay").check();
+    await page.waitForFunction((n) => window.poses.length === n + 1, count);
+    assert.equal(await video.evaluate((v) => v.paused), true);
+    await page.locator("#poseoverlay").uncheck();
+    await page.waitForFunction(() => !window.__panel._visualPlayback.video.paused);
     await page.evaluate(() => window.__panel._openClip("/api/frigate/notifications/other/clip.mp4", "GATE"));
     await page.waitForFunction(() => window.__panel._visualPlayback?.video.readyState >= 2);
     assert.equal(await page.locator("#poseoverlay").count(), 0);

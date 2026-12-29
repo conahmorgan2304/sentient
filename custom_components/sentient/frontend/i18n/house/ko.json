@@ -10,7 +10,6 @@
  "The features list no longer calls heating and auto-off unused while they are working.": "난방과 자동 끄기가 작동하는데도 기능 목록에 사용하지 않는 것으로 표시되던 문제가 없어졌습니다.",
  "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.": "3D 집에서 블라인드, 커튼, 셔터, 차고 문을 실제 상태 그대로 보고 움직일 수 있습니다. ‘집 평면도 편집’에서 창문에 추가하세요.",
  "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.": "3D 집에 식기세척기와 벽난로부터 자동차와 로봇 잔디깎이까지 새로 놓을 수 있는 물건 27가지와 새로운 문, 계단, 난간, 태양광 패널이 생겼습니다. 위에서 스크롤해도 더 이상 조명이 바뀌지 않으며, 구름은 지붕 위에 머뭅니다.",
- "This recording is too long to check for poses. The limit is 16 seconds.": "이 녹화는 너무 길어 자세를 확인할 수 없습니다. 최대 16초입니다.",
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate가 바쁘거나 최근에 상태를 보고하지 않았습니다. 잠시 후 다시 시도하세요.",
  "Next pose frame": "다음 자세 프레임",
  "Pose confidence {a}%": "자세 신뢰도 {a}%",
@@ -2390,9 +2389,6 @@
  "Tap a picture to play the clip with the skeleton.": "사진을 누르면 골격과 함께 클립이 재생됩니다.",
  "Earlier checks": "이전 확인",
  "Loading the clip…": "클립을 불러오는 중…",
- "Part {a} of {b}": "{b}개 중 {a}번째 부분",
- "Previous part": "이전 부분",
- "Next part": "다음 부분",
  "Newer check": "더 최근 확인",
  "Older check": "더 오래된 확인",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "이 클립은 여기서 재생할 수 없습니다. 삭제되었거나 이 기기가 형식을 지원하지 않을 수 있습니다.",
@@ -2400,5 +2396,9 @@
  "Full screen": "전체 화면",
  "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "신체 확인 시험이 사진 위에 골격을 표시합니다. 하나를 누르면 골격과 함께 클립이 재생됩니다.",
  "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "클립과 사진이 닫기 버튼이 있는 플레이어에서 열리며, 휴대폰의 뒤로 버튼으로도 닫힙니다.",
- "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "카메라가 프레임을 놓치면 골격은 포기하지 않고 Frigate를 기다렸다가 계속합니다."
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "카메라가 프레임을 놓치면 골격은 포기하지 않고 Frigate를 기다렸다가 계속합니다.",
+ "Sound": "소리",
+ "Position in the recording": "녹화 내 위치",
+ "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "Frigate가 방문을 여러 클립으로 나눈 경우에도 이제 긴 녹화의 처음부터 끝까지 골격이 표시됩니다.",
+ "This recording is too long to check for poses.": "이 녹화는 너무 길어 자세를 확인할 수 없습니다."
 }

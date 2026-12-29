@@ -10,7 +10,6 @@
  "The features list no longer calls heating and auto-off unused while they are working.": "Η λίστα λειτουργιών δεν εμφανίζει πλέον τη θέρμανση και το αυτόματο σβήσιμο ως αχρησιμοποίητα ενώ λειτουργούν.",
  "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.": "Το τρισδιάστατο σπίτι μπορεί να δείχνει τα στορ, τις κουρτίνες, τα ρολά και τις γκαραζόπορτές σου όπως είναι πραγματικά και να τα κινεί για σένα. Πρόσθεσέ τα στα παράθυρά σου στο «Επεξεργασία κάτοψης σπιτιού».",
  "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.": "Το τρισδιάστατο σπίτι έχει 27 νέα πράγματα να τοποθετήσεις, από πλυντήριο πιάτων και τζάκι μέχρι αυτοκίνητο και ρομποτικό χλοοκοπτικό, καθώς και νέες πόρτες, σκαλοπάτια, κουπαστές και ηλιακά πάνελ. Η κύλιση πάνω του δεν αλλάζει πια τα φώτα και τα σύννεφα μένουν πάνω από τη στέγη.",
- "This recording is too long to check for poses. The limit is 16 seconds.": "Αυτή η εγγραφή είναι πολύ μεγάλη για έλεγχο στάσης. Το όριο είναι 16 δευτερόλεπτα.",
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Το Frigate είναι απασχολημένο ή δεν έχει αναφέρει πρόσφατα την κατάστασή του. Δοκιμάστε ξανά σε λίγο.",
  "Next pose frame": "Επόμενο καρέ με στάση",
  "Pose confidence {a}%": "Βεβαιότητα στάσης {a}%",
@@ -2390,9 +2389,6 @@
  "Tap a picture to play the clip with the skeleton.": "Πατήστε μια εικόνα για να παίξει το κλιπ με τον σκελετό.",
  "Earlier checks": "Προηγούμενοι έλεγχοι",
  "Loading the clip…": "Φόρτωση του κλιπ…",
- "Part {a} of {b}": "Μέρος {a} από {b}",
- "Previous part": "Προηγούμενο μέρος",
- "Next part": "Επόμενο μέρος",
  "Newer check": "Νεότερος έλεγχος",
  "Older check": "Παλαιότερος έλεγχος",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Αυτό το κλιπ δεν μπορεί να παίξει εδώ. Ίσως δεν υπάρχει πια ή η συσκευή δεν υποστηρίζει τη μορφή του.",
@@ -2400,5 +2396,9 @@
  "Full screen": "Πλήρης οθόνη",
  "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "Η δοκιμή ελέγχου σώματος δείχνει τον σκελετό στις εικόνες της. Πατήστε μία για να παίξει το κλιπ μαζί του.",
  "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Τα κλιπ και οι εικόνες ανοίγουν σε πρόγραμμα αναπαραγωγής με κουμπί κλεισίματος, και το κουμπί Πίσω του κινητού το κλείνει επίσης.",
- "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Όταν μια κάμερα χάνει ένα καρέ, ο σκελετός περιμένει το Frigate και συνεχίζει αντί να τα παρατά."
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Όταν μια κάμερα χάνει ένα καρέ, ο σκελετός περιμένει το Frigate και συνεχίζει αντί να τα παρατά.",
+ "Sound": "Ήχος",
+ "Position in the recording": "Θέση στην εγγραφή",
+ "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "Ο σκελετός καλύπτει πλέον τις μεγάλες εγγραφές από την αρχή ως το τέλος, ακόμη κι όταν το Frigate χώρισε την επίσκεψη σε πολλά κλιπ.",
+ "This recording is too long to check for poses.": "Αυτή η εγγραφή είναι πολύ μεγάλη για έλεγχο στάσης."
 }
