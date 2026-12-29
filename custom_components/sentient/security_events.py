@@ -21,6 +21,7 @@ from homeassistant.util import dt as dt_util
 from .camsecurity import FRIGATE_ZONES
 from .clipwatch import frigate_prefix
 from .faces import frigate_url
+from .lingering import Lingering
 from .live_people import LivePeople
 from .const import CONF_CAMSEC_SENSORS
 from .media import read_media
@@ -94,6 +95,7 @@ class SecurityEvents:
         self._zone_entry = None
         self._zoned = set()  # cameras Frigate says have zones
         self.live = LivePeople(options, lambda: bool(getattr(getattr(self.runtime(), "speech", None), "guest_mode", False)))
+        self.lingering = Lingering(hass, options, runtime)
         self._zoned_seen = set()  # cameras with a retained event that entered a zone (kept as events arrive)
 
     def on(self, key):
@@ -113,6 +115,7 @@ class SecurityEvents:
     def invalidate(self):
         self._generation += 1
         self._focus.clear()
+        self.lingering.clear()
 
     async def async_start(self):
         self._stopped = False
@@ -203,6 +206,7 @@ class SecurityEvents:
     def configure(self, options):
         self.options = options
         self.live.configure(options)
+        self.lingering.configure(options, running=not self._stopped)
         self.invalidate()
         if self._subscribing is not None:
             self._subscribing.cancel()
@@ -297,6 +301,7 @@ class SecurityEvents:
     @callback
     def _message(self, message):
         if not self.tracking:
+            self.lingering.clear()
             return self.live.clear()
         try:
             payload = json.loads(message.payload)
@@ -317,6 +322,10 @@ class SecurityEvents:
         hidden = self.hidden_zones(camera)
         shown = self.in_scope({"camera": camera, "zones": zones}) and not (now and hidden.issuperset(now))
         self.live.take(data, camera, shown=shown, over=over)
+        # In the household's zones now, not only earlier in the event: walking on to the path ends the time spent there.
+        inside = set(now) - hidden
+        near = shown and (bool(inside) or not self.zoned(camera) or self.options.get(CONF_EVENT_ZONES, "zones") == "all")
+        self.lingering.take(data, camera, zones=inside, shown=near, size=self.live.sizes.get(data["camera"]), over=over)
 
     def ingest(self, data, config_entry=None):
         event = normal_event(data)

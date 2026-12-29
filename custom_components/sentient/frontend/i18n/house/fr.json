@@ -2331,5 +2331,7 @@
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Ce clip ne peut pas être lu ici. Il n'existe peut-être plus, ou cet appareil ne prend pas en charge son format.",
  "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Les clips et les images s'ouvrent dans un lecteur avec un bouton de fermeture, et le bouton Retour du téléphone le ferme aussi.",
  "Sound": "Son",
- "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "La détection de posture a été retirée : les squelettes, les vérifications du corps et leurs réglages. Les longues visites sont toujours lues du début à la fin."
+ "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "La détection de posture a été retirée : les squelettes, les vérifications du corps et leurs réglages. Les longues visites sont toujours lues du début à la fin.",
+ "Somebody has been hanging about at the {a} camera for about {b} minutes": "Quelqu’un rôde près de la caméra {a} depuis environ {b} minutes",
+ "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "Nouveau, désactivé tant que vous ne l’activez pas (Réglages › Sécurité des caméras) : une alerte quand quelqu’un rôde près de la voiture ou de la maison pendant quelques minutes, à toute heure."
 }

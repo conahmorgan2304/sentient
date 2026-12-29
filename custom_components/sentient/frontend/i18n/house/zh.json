@@ -2331,5 +2331,7 @@
  "This clip can't be played here. It may be gone, or this device can't play its format.": "无法在此播放该片段。它可能已不存在，或此设备不支持其格式。",
  "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "片段和图片会在带关闭按钮的播放器中打开，手机的返回键也能关闭它。",
  "Sound": "声音",
- "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "已移除姿态检测：骨架、身体检查及其设置都不再提供。长时间到访仍会从头播放到尾。"
+ "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "已移除姿态检测：骨架、身体检查及其设置都不再提供。长时间到访仍会从头播放到尾。",
+ "Somebody has been hanging about at the {a} camera for about {b} minutes": "有人在 {a} 摄像头附近徘徊了约 {b} 分钟",
+ "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "新功能，默认关闭（设置 › 摄像头安全）：有人在车或房子附近徘徊几分钟时，不分时段提醒你。"
 }

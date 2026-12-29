@@ -2331,5 +2331,7 @@
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Цей кліп не можна відтворити тут. Можливо, його вже немає або пристрій не підтримує його формат.",
  "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Кліпи й зображення відкриваються у програвачі з кнопкою закриття, і кнопка «Назад» на телефоні теж його закриває.",
  "Sound": "Звук",
- "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "Розпізнавання пози вилучено: скелети, перевірки тіла та їхні налаштування. Довгі візити й далі відтворюються від початку до кінця."
+ "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "Розпізнавання пози вилучено: скелети, перевірки тіла та їхні налаштування. Довгі візити й далі відтворюються від початку до кінця.",
+ "Somebody has been hanging about at the {a} camera for about {b} minutes": "Хтось тиняється біля камери {a} вже близько {b} хв",
+ "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "Нове, вимкнено, доки ви не ввімкнете (Налаштування › Безпека камер): сповіщення, якщо хтось кілька хвилин тиняється біля авто чи будинку, у будь-яку годину."
 }

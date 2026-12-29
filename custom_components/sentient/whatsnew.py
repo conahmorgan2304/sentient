@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.14.0": [
+        "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.",
+    ],
     "2.13.0": [
         "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.",
     ],

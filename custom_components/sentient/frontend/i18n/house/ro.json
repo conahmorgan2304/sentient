@@ -2331,5 +2331,7 @@
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Acest clip nu poate fi redat aici. Poate că nu mai există sau dispozitivul nu acceptă formatul.",
  "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Clipurile și imaginile se deschid într-un player cu buton de închidere, iar butonul Înapoi al telefonului îl închide și el.",
  "Sound": "Sunet",
- "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "Detectarea posturii a fost eliminată: scheletele, verificările corpului și setările lor. Vizitele lungi se redau în continuare de la început până la sfârșit."
+ "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "Detectarea posturii a fost eliminată: scheletele, verificările corpului și setările lor. Vizitele lungi se redau în continuare de la început până la sfârșit.",
+ "Somebody has been hanging about at the {a} camera for about {b} minutes": "Cineva dă târcoale lângă camera {a} de aproximativ {b} minute",
+ "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "Nou, dezactivat până îl activezi (Setări › Securitatea camerelor): o alertă când cineva dă târcoale mașinii sau casei câteva minute, la orice oră."
 }

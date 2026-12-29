@@ -2331,5 +2331,7 @@
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Klippet kan ikke spilles av her. Det finnes kanskje ikke lenger, eller enheten støtter ikke formatet.",
  "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Klipp og bilder åpnes i en spiller med lukkeknapp, og telefonens tilbakeknapp lukker den også.",
  "Sound": "Lyd",
- "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "Gjenkjenning av kroppsholdning er fjernet: skjelettene, kroppssjekkene og innstillingene deres. Lange besøk spilles fortsatt av fra start til slutt."
+ "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "Gjenkjenning av kroppsholdning er fjernet: skjelettene, kroppssjekkene og innstillingene deres. Lange besøk spilles fortsatt av fra start til slutt.",
+ "Somebody has been hanging about at the {a} camera for about {b} minutes": "Noen har hengt rundt ved kameraet {a} i omtrent {b} minutter",
+ "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "Nytt, av til du slår det på (Innstillinger › Kamerasikkerhet): et varsel når noen henger rundt bilen eller huset i et par minutter, når som helst på døgnet."
 }

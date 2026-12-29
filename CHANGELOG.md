@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.14.0
+
+- **An alert when somebody hangs about** by the car, the bike or the house, at any hour. Off until you switch it on: Settings › Camera security › **Alert if somebody hangs about**, with the number of minutes under it (2 by default).
+- Frigate splits one visit into many short events, so Sentient adds up the whole visit across the cameras on the same side of the house. Breaks of up to a minute still count as the same visit. You get one alert for a visit, on the timeline and your phone, with the picture if you have **Describe who it is** on.
+- It stays quiet when a door into the house was open or had just opened, when somebody from the house has just come home, or when Frigate knows the face. A gate opening doesn't count, because anybody can open one. For ten minutes after the household has been out there, whoever is about on that side is taken to be them, unless everyone has gone out.
+- Only your zones count, never the ones you've hidden, and something Frigate calls a person but that never moves is ignored.
+- It needs Frigate with its MQTT events. It uses no AI to decide, and stores nothing: visits are held in memory and go when you switch it off, in Guest mode and with **Forget recent**.
+
 ## 2.13.0
 
 - **Pose detection has been removed.** This takes out the pose overlay, the automatic body checks and their trial, the pose speed test, every pose setting and the Sentient Pose Worker app. v2.12.4 is the last version with it.
