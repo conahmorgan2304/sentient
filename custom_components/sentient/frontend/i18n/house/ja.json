@@ -1,4 +1,6 @@
 {
+ "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "音声サテライトが動作中はバックグラウンド AI が通常のプロバイダーを使用し、代替タスクは一度に一つだけ開始します。",
+ "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "MQTT メッセージを受信できなかった場合、Sentient は既存の Frigate レビューの要約を再利用し、不要な AI 呼び出しを避けます。",
  "The sun, moon and clouds stay above the whole house in the 3D view.": "3D表示では、太陽、月、雲が家全体の上に表示されます。",
  "Compatible local background AI models can use low thinking without changing the voice agent.": "対応するローカルのバックグラウンド AI モデルで、音声エージェントを変えずに低推論を使用できます。",
  "AI Task routing keeps its calibration after a restart.": "AIタスクのルーティングは再起動後もキャリブレーションを保持します。",

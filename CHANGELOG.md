@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.11.3
+
+- Before falling back to its own AI clip watch for a missing Frigate summary, Sentient checks the finished review on the local Frigate server. If the exact review already has its summary, it uses that instead. Missing, mismatched or unavailable metadata still follows the existing cover path; security warnings, camera settings and voice are unchanged.
+- Automatic background AI routing keeps the usual provider during an active Assist satellite voice turn or while another routed alternative job is running. The voice agent, explicitly chosen providers and offline fallback are unchanged.
+
 ## 2.11.2
 
 - **3D house:** Keep the whole sun, moon and clouds above the highest part of the model, including split-level layouts. They scale to the space available on a smaller screen, without changing the house layout or device controls.

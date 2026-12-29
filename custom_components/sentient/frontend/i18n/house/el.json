@@ -1,4 +1,6 @@
 {
+ "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "Η AI παρασκηνίου διατηρεί τον συνήθη πάροχο όσο είναι ενεργός ένας δορυφόρος φωνής και ξεκινά μόνο μία εναλλακτική εργασία κάθε φορά.",
+ "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Το Sentient χρησιμοποιεί ξανά μια υπάρχουσα σύνοψη συμβάντος Frigate αν δεν έφτασε το μήνυμα MQTT, αποφεύγοντας μια περιττή κλήση AI.",
  "The sun, moon and clouds stay above the whole house in the 3D view.": "Ο ήλιος, το φεγγάρι και τα σύννεφα παραμένουν πάνω από ολόκληρο το σπίτι στην τρισδιάστατη προβολή.",
  "Compatible local background AI models can use low thinking without changing the voice agent.": "Συμβατά τοπικά μοντέλα AI στο παρασκήνιο μπορούν να χρησιμοποιούν περιορισμένη σκέψη χωρίς αλλαγή του φωνητικού βοηθού.",
  "AI Task routing keeps its calibration after a restart.": "Η δρομολόγηση εργασιών AI διατηρεί τη βαθμονόμησή της μετά από επανεκκίνηση.",

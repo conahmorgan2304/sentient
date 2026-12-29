@@ -105,6 +105,7 @@ class AIGate:
         self._observed_by_family: dict[tuple[str, str], deque] = {}  # the same, per provider and kind of job
         self._routing_last_seen: dict[str, float] = {}
         self._last_route = {"switched": False, "reason": "default_provider"}
+        self._routing_alternative_busy = False  # at most one automatic background job at a time
         self.backup_today = 0  # jobs the backup AI Task answered today (the usual one didn't)
         self._usual_tried = 0.0  # monotonic time the usual AI was last tried while it was failing
 
@@ -416,6 +417,13 @@ class AIGate:
                                                 or state.state == "unavailable"):
                 target = ai  # never route to an absent AI Task provider
                 proposal = {"switched": False, "reason": "alternative_unavailable"}
+            if proposal.get("switched") and (self._routing_alternative_busy or any(
+                    satellite.state in {"listening", "processing", "responding"}
+                    for satellite in self.hass.states.async_all("assist_satellite"))):
+                # Do not start competing local jobs during an active voice turn, or
+                # queue several background requests on the same alternative model.
+                target = ai
+                proposal = {"switched": False, "reason": "alternative_busy_or_voice_active"}
             if not synthetic:
                 self._last_route = {"switched": bool(proposal.get("switched")),
                                     "reason": str(proposal.get("reason") or "")[:100]}
@@ -464,6 +472,7 @@ class AIGate:
         # A cheaper optional provider is not the usual provider: never turn its
         # failure into a cloud outage or try the cloud backup before the primary.
         if proposal.get("switched") and not synthetic and not isolated_provider:
+            self._routing_alternative_busy = True
             try:
                 local_limit = min(timeout, float(options.get("ai_routing_max_p95_ms") or 4000) / 1000)
                 async with asyncio.timeout(local_limit):
@@ -487,6 +496,8 @@ class AIGate:
                 if cases is not None:
                     cases.case_put(request(), response)
                 return response
+            finally:
+                self._routing_alternative_busy = False
 
         # "Backup AI" (works without the cloud): another AI Task, a local one usually, answers when the usual one
         # doesn't. While the usual one is failing it goes first, and the usual one is tried again every few minutes.

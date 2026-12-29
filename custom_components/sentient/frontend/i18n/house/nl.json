@@ -1,4 +1,6 @@
 {
+ "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "Achtergrond-AI gebruikt de gebruikelijke provider wanneer een spraaksatelliet actief is en start slechts één alternatieve taak tegelijk.",
+ "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient hergebruikt een bestaande Frigate-samenvatting als het MQTT-bericht is gemist, zodat een onnodige AI-aanroep wordt vermeden.",
  "The sun, moon and clouds stay above the whole house in the 3D view.": "De zon, maan en wolken blijven boven het hele huis in de 3D-weergave.",
  "Compatible local background AI models can use low thinking without changing the voice agent.": "Compatibele lokale AI-modellen voor achtergrondtaken kunnen beperkt redeneren zonder de spraakagent te veranderen.",
  "AI Task routing keeps its calibration after a restart.": "De routering van AI-taken behoudt de kalibratie na een herstart.",
