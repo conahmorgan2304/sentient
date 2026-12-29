@@ -100,7 +100,8 @@ test("the memory map fills its card whichever kinds a house has, with no star or
         }
         const found = new Map();
         const map = createMemoryMap(host, colours, (memory, x, y) => { if (memory) found.set(memory.id, [x, y]); }, (name) => labels[name]);
-        await new Promise((done) => setTimeout(done, 80));
+        // The initial layout must work before a ResizeObserver callback is delivered.
+        // Do not wait for an animation frame or an arbitrary sleep before testing pointer targets.
         const memories = Object.entries(counts).flatMap(([category, n]) => Array.from({length:n}, (_, i) => ({id:`${category}${i}`, category, text:"x", created:new Date().toISOString(), links:[]})));
         map.set(memories, kinds);
         const canvas = host.querySelector("canvas"), box = canvas.getBoundingClientRect();
