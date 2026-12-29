@@ -97,12 +97,13 @@ def child(engine_spec):
     os.nice(10)
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     resource.setrlimit(resource.RLIMIT_AS, (INFERENCE_MEMORY, INFERENCE_MEMORY))
-    resource.setrlimit(resource.RLIMIT_CPU, (protocol.DEADLINE, protocol.DEADLINE))
     # Restrict the actual CPU affinity, including native library threads.
     cpus = sorted(os.sched_getaffinity(0))
     os.sched_setaffinity(0, cpus[:2])
     module, factory = engine_spec.split(":", 1)
     job = json.loads(sys.stdin.buffer.readline(2048))
+    cpu = 2 * protocol.deadline(job["fps"])  # processor time on both cores
+    resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu))
     clip = sys.stdin.buffer.read(protocol.MAX_CLIP_BYTES + 1)
     if not 0 < len(clip) <= protocol.MAX_CLIP_BYTES:
         raise ValueError("Invalid source size")
@@ -184,10 +185,16 @@ def app(frigate, token, engine, *, client=None, cameras=None, models_ready=None)
         resource_path = "/api/events/" + job["event"]
         if not _event_matches(json.loads(await get(resource_path, 262144)), job):
             raise ValueError("Event binding failed")
-        clip = await get(resource_path + "/clip.mp4", protocol.MAX_CLIP_BYTES)
+        clip_path = resource_path + "/clip.mp4"
+        if window := job.get("window"):
+            clip_path = f"/api/{job['camera']}/start/{window[0]}/end/{window[1]}/clip.mp4"
+        clip = await get(clip_path, protocol.MAX_CLIP_BYTES)
         if not await headroom():
             raise ValueError("Frigate is busy or its stats are out of date")
+        begun = time.monotonic()
         result = await infer(clip, job, engine, headroom)
+        frames = len(json.loads(result).get("frames", ()))
+        print(f"Checked {frames} frames at {job['fps']} a second in {time.monotonic() - begun:.1f} s", flush=True)
         if not _event_matches(json.loads(await get(resource_path, 262144)), job):
             raise ValueError("Event changed")
         return web.Response(body=result, content_type="application/json")

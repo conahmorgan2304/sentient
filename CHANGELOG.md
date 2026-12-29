@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.11.0
+
+- **Automatic body checks**, in Camera security, looks at each finished person clip from the cameras you choose, using the local pose provider. Security shows whether it found a body, how the person was standing or crouching, and whether they were moving. It is off by default, and it never alerts you or changes an alert.
+- It runs as a week's trial with a score by day and by night. You mark checks right or wrong. After the week it stops, and a repair in Home Assistant asks you to choose.
+- Visits longer than 16 seconds are checked in up to six parts spread across the visit.
+- **Samples per second** goes up to 10, for the checks and for the pose overlay, so quick movements are less likely to be missed. Above 1, every camera must report at least 4.5 processed FPS, where 2 used to need 5.
+- **Pose speed test**, in the Camera security settings, checks one of your recordings at rising rates while watching Frigate, and suggests the highest rate this machine can keep up with. You choose whether to use it.
+- Longer visits and more than 1 sample a second need Pose Worker app 0.3.0. Update both together.
+
+Fixed:
+
+- The setup doctor said Frigate was offline in a house without Frigate, and the warning never went away (#542). An MQTT broker can keep an old "offline" message for Frigate, so the two Frigate warnings now appear only where the Frigate integration is set up.
+- Each problem in the setup doctor has a **Check again** button. The words "CHECK" and "FIX" looked like buttons but did nothing.
+- The pose overlay was refused on a camera in **Cameras allowed despite hidden zones** unless a security setting also named that camera. Being on the list is now enough.
+- 3D house: a camera clip no longer shows its still picture round the edges.
+
 ## 2.10.1
 
 - AI Task routing retains bounded, recent calibration and text-job outcomes across restarts, and clears them when the provider pair changes or routing is disabled.

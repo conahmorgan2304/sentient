@@ -31,3 +31,23 @@ test('the setup doctor puts problems first and groups the rest, saying a shared 
   await panel._drawDoctor();
   assert.match(body.innerHTML, /Everything checks out.*All 1 checks passed/s);
 });
+
+test('every problem in the setup doctor has a button that really checks again (issue 542)', async () => {
+  const panel = new Panel(), body = { innerHTML: '' }, asked = [];
+  panel._$ = (id) => id === 'body' ? body : null;
+  panel._drawSide = () => {};
+  panel._group = 'doctor';
+  const problem = { area: 'Repair suggestions', name: 'Camera history', status: 'warn', detail: 'Offline.', fix: 'Check it.' };
+  panel._doc = { status: 'bad', rows: [problem, { ...problem, name: 'Gate', status: 'bad' }] };
+  panel._hass = { callWS: async (msg) => { asked.push(msg.type); return { status: 'ok', rows: [{ ...problem, status: 'ok' }] }; } };
+  await panel._drawDoctor();
+  const cards = body.innerHTML.split('docprob"').slice(1).map((c) => c.split('class="mlsub"')[0]);
+  assert.equal(cards.length, 2);
+  for (const card of cards) {
+    assert.match(card, /<button class="btn sm ghost" data-act="docrun">CHECK AGAIN<\/button>/);
+    assert.doesNotMatch(card, />(CHECK|FIX)</);  // words that looked like buttons and did nothing
+  }
+  await panel._drawDoctor(true);  // what docrun does
+  assert.deepEqual(asked, ['sentient/doctor']);
+  assert.match(body.innerHTML, /Everything checks out/);
+});

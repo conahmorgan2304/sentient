@@ -245,6 +245,8 @@
           "pose_max_skipped_fps": "Maks. oversprungne billeder pr. sekund",
           "pose_max_host_load": "Maksimal værtsbelastning",
           "pose_hidden_zone_cameras": "Kameraer tilladt trods skjulte zoner",
+          "pose_body_checks": "Automatiske kropstjek",
+          "pose_body_cameras": "Kameraer til kropstjek",
           "visual_evidence_search": "Søg i gemt visuelt materiale",
           "local_visual_states": "Lokale visuelle tilstande",
           "local_visual_sources": "Kilder til visuel tilstand",
@@ -754,11 +756,13 @@
           "pose_replay": "Slået fra som standard. Undersøg valgte personoptagelser med en separat lokal udbyder. Kræver søgning i gemt bevismateriale og Frigate-status.",
           "pose_provider_origin": "Appen Sentient Pose Worker som http://APP_HOSTNAME:8765 eller en anden udbyders private IP-adresse.",
           "pose_provider_token": "Mindst 32 bogstaver, tal, bindestreger eller understregninger. Brug samme token hos udbyderen.",
-          "pose_sample_fps": "1 anbefales. 2 kræver mere ledig kapacitet og giver strengere grænser.",
+          "pose_sample_fps": "1 anbefales. Højere værdier, op til 10, fanger hurtige bevægelser, men kræver mere ledig kapacitet og giver strengere grænser.",
           "pose_min_process_fps": "Et tjek kører kun, mens hvert Frigate-kamera behandler mindst så mange billeder i sekundet.",
           "pose_max_skipped_fps": "Et tjek stopper, hvis et Frigate-kamera springer flere billeder over i sekundet end dette.",
           "pose_max_host_load": "Et tjek stopper, hvis værtens CPU eller GPU kommer over dette.",
           "pose_hidden_zone_cameras": "Tom som standard. Visningen af kropsholdning afviser kameraer med en skjult zone, fordi hele billedet vises. Kameraer valgt her kan bruge den, også med skjulte områder. Zonerne forbliver skjult alle andre steder.",
+          "pose_body_checks": "Slået fra som standard. Tjekker i en uge hvert færdigt personklip fra kameraerne herunder og viser resultaterne under Sikkerhed. Advarer dig aldrig. Når det slås fra, ryddes resultaterne.",
+          "pose_body_cameras": "Hvert kamera skal være eksponeret for Assist. Et kamera med en skjult zone skal også stå blandt kameraerne, der er tilladt trods skjulte zoner.",
           "visual_evidence_search": "Slået fra som standard. Søg efter objekttype i gemte data fra godkendte Frigate-kameraer. Bekræft klippet, før du åbner det.",
           "local_visual_states": "Vis eksisterende Frigate-tilstande i Sikkerhed. Der læses ingen billeder.",
           "local_visual_sources": "Vælg Frigate-sensorer og kameraer, tilstandstyper og eventuelle navngivne områder.",
@@ -1981,6 +1985,10 @@
     "ai_unreachable": {
       "title": "Sentient kan ikke nå sin AI",
       "description": "De seneste anmodninger til den AI, Sentient bruger, er mislykkedes. Sentient svarer stadig på det, den kan, ud fra huset, og opmærksomheden er stille, indtil AI'en svarer igen. Tjek AI-opgaveenheden og samtaleagenten valgt i Sentients indstillinger samt udbyderens egen integration. Meddelelsen forsvinder af sig selv ved næste vellykkede anmodning."
+    },
+    "body_checks_finished": {
+      "title": "Prøven med kropstjek er slut",
+      "description": "Tjekkene er stoppet. Åbn Sikkerhed på Sentient-siden, se resultatet, og vælg så en uge mere eller stop."
     }
   }
 }

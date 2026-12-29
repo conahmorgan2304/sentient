@@ -18,15 +18,20 @@ MAX_LOAD = "pose_max_host_load"
 FIELDS = (ORIGIN, TOKEN, FPS, MIN_PROCESS, MAX_SKIP, MAX_LOAD)
 PROTOCOL = 1
 MAX_CLIP_BYTES = 16 * 1024 * 1024
-MAX_RESULT_BYTES = 512 * 1024
+MAX_RESULT_BYTES = 2 * 1024 * 1024
 MAX_AXIS = 3840
 MAX_PIXELS = 3840 * 2160
 MAX_SECONDS = 16
 # Frigate cuts a clip at the key frame before the event, so its file can start several seconds early.
 MAX_LEAD_IN = 8
 MAX_MEDIA_SECONDS = MAX_SECONDS + MAX_LEAD_IN
+# A longer visit is checked in parts, each a clip of its own within the limits above.
+MAX_VISIT = 4 * 3600
+MAX_PARTS = 6
 MAX_EVENT_AGE = 72 * 3600
-DEADLINE = 22
+MAX_FPS = 10
+# What sampling faster than once a second needs. A healthy 5 FPS camera often reports 4.9.
+FAST_GUARD = {"min_process": 4.5, "max_skip": 0, "max_load": 55}
 MAX_PEOPLE = 12
 COCO_POINTS = 17
 CONFIDENCE = 0.5
@@ -52,11 +57,31 @@ def frame_size(width, height):
             and 1 <= height <= MAX_AXIS and width * height <= MAX_PIXELS)
 
 
+def deadline(fps):
+    """Seconds one check may take. More samples in the same clip need longer."""
+    return min(180, 22 * fps)
+
+
+def sample_step(fps):
+    """Microseconds in one sampling slot, rounded up so whole seconds never leave a sliver of an extra slot."""
+    return -(-1000000 // fps)
+
+
 def sample_slots(duration, fps):
     """The sampling slots checked in a clip: all of them, or the last MAX_SECONDS when a lead-in makes it longer."""
-    step = 1000000 // fps
+    step = sample_step(fps)
     total = (duration + step - 1) // step
     return step, max(0, total - MAX_SECONDS * fps), total
+
+
+def visit_parts(start, end):
+    """The parts of a visit to check: all of it up to MAX_PARTS clips, otherwise that many spread from start to end."""
+    length = end - start
+    if length <= MAX_SECONDS:
+        return [(start, end)]
+    count = min(MAX_PARTS, math.ceil(length / MAX_SECONDS))
+    step = (length - MAX_SECONDS) / (count - 1)
+    return [(start + i * step, start + i * step + MAX_SECONDS) for i in range(count)]
 
 
 def local_origin(value):
@@ -140,27 +165,32 @@ def healthy(stats, now, guard, camera, *, max_age):
 
 
 def checked_job(job, now):
-    if not isinstance(job, dict) or set(job) != {
+    if not isinstance(job, dict) or set(job) - {"window"} != {
         "protocol", "id", "event", "camera", "start", "end", "issued", "deadline", "fps", "guard",
     } or type(job["protocol"]) is not int or job["protocol"] != PROTOCOL:
         raise ValueError("Invalid pose job")
     for key in ("id", "event", "camera"):
         id_value(job[key])
     number(job["start"], now - MAX_EVENT_AGE, now)
-    number(job["end"], job["start"] + 0.05, min(job["start"] + MAX_SECONDS, now))
+    if "window" in job:  # one part of a visit that is longer than a single check
+        number(job["end"], job["start"] + 0.05, min(job["start"] + MAX_VISIT, now))
+        first, last = _array(job["window"], 2)
+        number(last, number(first, job["start"], job["end"]) + 0.05, min(first + MAX_SECONDS + 0.01, job["end"] + 0.01))
+    else:
+        number(job["end"], job["start"] + 0.05, min(job["start"] + MAX_SECONDS, now))
     number(job["issued"], now - 5, now + 3)
-    number(job["deadline"], now + 0.001, job["issued"] + DEADLINE)
+    if type(job["fps"]) is not int or not 1 <= job["fps"] <= MAX_FPS:
+        raise ValueError("Invalid sample rate")
+    number(job["deadline"], now + 0.001, job["issued"] + deadline(job["fps"]))
     guard = job["guard"]
     if not isinstance(guard, dict) or set(guard) != {"min_process", "max_skip", "max_load"}:
         raise ValueError("Invalid resource guard")
-    number(job["fps"], 1, 2)
-    if job["fps"] not in (1, 2):
-        raise ValueError("Invalid sample rate")
     number(guard["min_process"], 4, 30)
     number(guard["max_skip"], 0, 0.2)
     number(guard["max_load"], 20, 80)
-    if job["fps"] == 2 and (guard["min_process"] < 5 or guard["max_skip"] != 0 or guard["max_load"] > 55):
-        raise ValueError("Insufficient guard for 2 FPS")
+    if job["fps"] > 1 and (guard["min_process"] < FAST_GUARD["min_process"] or guard["max_skip"] > FAST_GUARD["max_skip"]
+                           or guard["max_load"] > FAST_GUARD["max_load"]):
+        raise ValueError("Insufficient guard for this sample rate")
     return job
 
 

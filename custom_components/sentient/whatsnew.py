@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.11.0": [
+        "Sentient can check finished person clips by itself for a week, and shows in Security whether it found a body and what the person was doing.",
+        "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.",
+        "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.",
+    ],
     "2.10.1": [
         "AI Task routing keeps its calibration after a restart.",
     ],

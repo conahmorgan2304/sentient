@@ -28,10 +28,11 @@ MAX_BODY = 262144
 
 
 def _camera(hass, rt, user, entity):
+    """The camera's Frigate source. Without a user, for Sentient's own check: everything but that person's access."""
     if not rt.security_events.on(CONF_EVENT_EVIDENCE) or not rt.options.get("visual_evidence_search"):
         return None
     if (not entity.startswith("camera.") or entity in (rt.options.get(CONF_IGNORE_CAMERAS) or ())
-            or not user.permissions.check_entity(entity, POLICY_READ) or not _exposed(hass, entity)
+            or (user is not None and not user.permissions.check_entity(entity, POLICY_READ)) or not _exposed(hass, entity)
             or _private_area(rt, area_of(hass, entity))):
         return None
     state = hass.states.get(entity)

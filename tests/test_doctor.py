@@ -105,3 +105,38 @@ async def test_doctor_distinguishes_untried_ai_task_from_unavailable(
         if state == "unknown":
             assert task in row["detail"]
             assert "Test" in row["fix"]
+
+
+async def test_doctor_blames_frigate_only_in_a_house_that_has_it(hass: HomeAssistant, hass_ws_client) -> None:
+    """Issue 542: a house with one Ezviz camera was told Frigate is offline. The broker had kept an old
+    "offline" on frigate/available, and nothing would ever replace it, so checking again never cleared it."""
+    from types import SimpleNamespace
+
+    from homeassistant.config_entries import ConfigEntryDisabler
+
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN, options={
+        "security_event_evidence": True, "frigate_pipeline_health": True})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    rt = entry.runtime_data
+    assert rt.security_events.tracking
+    rt.frigate_health._received(SimpleNamespace(payload="offline", retain=True), "available")
+    ws, n = await hass_ws_client(hass), 0
+
+    async def advice():
+        nonlocal n
+        n += 1
+        await ws.send_json({"id": n, "type": "sentient/doctor"})
+        return [row["code"] for row in (await ws.receive_json())["result"]["rows"] if row["name"] == "Camera history"]
+
+    assert await advice() == []  # not offline, and not "no camera events" either: only Frigate sends those
+    frigate = MockConfigEntry(domain="frigate", disabled_by=ConfigEntryDisabler.USER)
+    frigate.add_to_hass(hass)
+    assert await advice() == []
+    await hass.config_entries.async_remove(frigate.entry_id)
+    MockConfigEntry(domain="frigate").add_to_hass(hass)
+    assert await advice() == ["camera_source_offline"]
+    # Frigate comes back: checking again clears that warning
+    rt.frigate_health._received(SimpleNamespace(payload="online", retain=False), "available")
+    assert await advice() == ["camera_event_feed_missing"]  # this test house has no MQTT

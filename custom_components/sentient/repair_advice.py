@@ -42,7 +42,9 @@ def inspect(hass, rt) -> tuple[Advice, ...]:
             ))
     events = getattr(rt, "security_events", None)
     health = getattr(rt, "frigate_health", None)
-    if getattr(events, "tracking", False) is True:
+    # Both warnings are about Frigate. Without it, an old "offline" the broker kept would warn for ever (issue 542).
+    frigate = hass.config_entries.async_entries("frigate", include_ignore=False, include_disabled=False)
+    if frigate and getattr(events, "tracking", False) is True:
         # Distinguish a definite upstream report from missing information. A
         # disconnected event listener alone does not prove all history is lost:
         # a registered Frigate camera may support direct historical lookups.

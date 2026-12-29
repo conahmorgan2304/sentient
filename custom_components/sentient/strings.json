@@ -277,6 +277,8 @@
           "pose_max_skipped_fps": "Maximum skipped FPS",
           "pose_max_host_load": "Maximum host load",
           "pose_hidden_zone_cameras": "Cameras allowed despite hidden zones",
+          "pose_body_checks": "Automatic body checks",
+          "pose_body_cameras": "Cameras for body checks",
           "visual_evidence_search": "Search retained visual evidence",
           "local_visual_states": "Local visual states",
           "local_visual_sources": "Visual state sources",
@@ -786,11 +788,13 @@
           "pose_replay": "Off by default. Check selected person recordings with a separate local provider. Requires retained evidence search and Frigate pipeline health.",
           "pose_provider_origin": "The Sentient Pose Worker app, as http://APP_HOSTNAME:8765, or the private IP address of another provider.",
           "pose_provider_token": "At least 32 letters, digits, hyphens or underscores. Use the same token in the provider.",
-          "pose_sample_fps": "1 is recommended. 2 needs more spare capacity and applies stricter limits.",
+          "pose_sample_fps": "1 is recommended. Higher values, up to 10, catch quick movements but need more spare capacity and apply stricter limits.",
           "pose_min_process_fps": "A check only runs while every Frigate camera processes at least this many frames a second.",
           "pose_max_skipped_fps": "A check stops if any Frigate camera skips more frames a second than this.",
           "pose_max_host_load": "A check stops if the host’s CPU or GPU goes above this.",
           "pose_hidden_zone_cameras": "Empty by default. The pose overlay refuses a camera linked to a hidden zone, because it shows the whole picture. Cameras chosen here can use it, hidden areas included. The zones stay hidden everywhere else.",
+          "pose_body_checks": "Off by default. For a week, checks each finished person clip from the cameras below and shows the results in Security. It never alerts you. Turning it off clears the results.",
+          "pose_body_cameras": "Each camera must be exposed to Assist. One linked to a hidden zone must also be in “Cameras allowed despite hidden zones”.",
           "visual_evidence_search": "Off by default. Search approved Frigate cameras by object type using retained records. Confirm any exact clip before opening it.",
           "local_visual_states": "Show existing Frigate state reports in Security. No pictures are read.",
           "local_visual_sources": "Choose Frigate sensors and cameras, state types and optional named spots.",
@@ -1981,6 +1985,10 @@
     "ai_unreachable": {
       "title": "Sentient can't reach its AI",
       "description": "The last few requests to the AI that Sentient uses have failed. Sentient still answers what it can from the house, and noticing stays quiet until the AI answers again. Check the AI task entity and conversation agent chosen in Sentient's settings, and the provider's own integration. This notice clears itself on the next successful request."
+    },
+    "body_checks_finished": {
+      "title": "The body check trial has finished",
+      "description": "The checks have stopped. Open Security on the Sentient page and look at the score, then run another week or stop."
     }
   }
 }

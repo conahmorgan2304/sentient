@@ -115,6 +115,32 @@ def test_reject_bad_results_and_keep_actual_coverage():
         protocol.checked_job(request, request["deadline"] + 1)
 
 
+@pytest.mark.parametrize("fps", [2, 3, 4, 7, 10])
+def test_faster_sampling_needs_a_stricter_guard_and_gets_longer(fps):
+    now = time.time()
+    fast = {**job(), "fps": fps, "issued": now, "deadline": now + protocol.deadline(fps), "guard": dict(protocol.FAST_GUARD)}
+    assert protocol.checked_job(fast, now)
+    for guard in ({"min_process": 4.4}, {"max_skip": 0.01}, {"max_load": 56}):
+        with pytest.raises(ValueError):
+            protocol.checked_job({**fast, "guard": {**fast["guard"], **guard}}, now)
+    for bad in (0, 11, 2.5, True, "4"):
+        with pytest.raises(ValueError):
+            protocol.checked_job({**fast, "fps": bad}, now)
+    with pytest.raises(ValueError):
+        protocol.checked_job({**job(), "issued": now, "deadline": now + 23}, now)  # once a second keeps the short limit
+    clip = (FIXTURE / "marker.mp4").read_bytes()
+    output = provider.decode(clip, fast, lambda: lambda rgb: ([], []))
+    seconds = output["duration_us"] / 1000000
+    late = output["frames"][0]["pts_us"] / 1000000  # the recording's first frame can come a moment after its start
+    assert abs(len(output["frames"]) - (seconds - late) * fps) <= 1
+    checked = protocol.checked_result(output, fast)
+    assert checked["coverage"]["sampled"] == len(output["frames"]) >= checked["coverage"]["expected"] - late * fps - 1
+    options = {protocol.ORIGIN: "http://127.0.0.1:8765", protocol.TOKEN: TOKEN, protocol.FPS: fps}
+    assert pose_replay._settings(options)[2:] == (fps, {"min_process": 4.5, "max_skip": 0, "max_load": 55})
+    assert pose_replay._settings({**options, protocol.FPS: 11}) is None
+    assert pose_replay._settings({**options, protocol.FPS: 2.5}) is None
+
+
 async def setup_camera(hass, origin, **settings):
     assert await async_setup_component(hass, "homeassistant", {})
     frigate = MockConfigEntry(domain="frigate", data={"url": origin})
@@ -223,6 +249,13 @@ async def test_disabled_private_and_non_admin_never_dispatch(hass, hass_ws_clien
         assert pose_replay.binding(hass, rt, owner, camera)
         rt.options["security_event_hidden_zones"] = [f"{rng}/Quiet"]
         assert pose_replay.binding(hass, rt, owner, camera)
+        watched = rt.options.pop("clip_cameras")  # a camera no other security setting names
+        assert pose_replay.binding(hass, rt, owner, camera)
+        rt.options["pose_hidden_zone_cameras"] = []
+        rt.options.pop("security_event_hidden_zones")
+        assert not pose_replay.binding(hass, rt, owner, camera)
+        rt.options.update({"clip_cameras": watched, "pose_hidden_zone_cameras": [camera],
+                           "security_event_hidden_zones": [f"{rng}/Quiet"]})
         in_quiet = {"camera": rng, "zones": ["Quiet"]}
         assert not rt.security_events.in_scope(in_quiet)  # an event only in the hidden zone stays hidden
         set_guest_mode(hass, entry, True)

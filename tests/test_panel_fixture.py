@@ -63,6 +63,7 @@ READS: list[dict[str, Any]] = [
     {"type": "sentient/clips"},
     {"type": "sentient/cameras"},
     {"type": "sentient/brain"},
+    {"type": "sentient/pose_speed"},
     {"type": "sentient/writeups"},
     {"type": "sentient/backups"},
     {"type": "sentient/settings/history"},
@@ -245,6 +246,18 @@ async def test_record_what_the_page_is_told(hass: HomeAssistant, hass_ws_client,
                        "end_time": now - 3990 + n * 900, "entered_zones": [zone], "has_snapshot": True, "has_clip": True})
     for n in range(3):
         events.feedback(f"visit-{n}", "false_positive")
+    checks = rt.body_checks
+    checks.trial = {"started": now - 8 * 86400, "finished": now, "earlier": True}
+    found = {"fps": 1, "sampled": 10, "found": 8, "detected": 8, "people": 1, "doing": {"standing": 3, "low": 4, "arm_raised": 2}, "movement": "moving"}
+    nothing = {"fps": 1, "sampled": 7, "found": 0, "detected": 0, "people": 0, "doing": {}, "movement": None}
+    for n, (seen, checked) in enumerate(((found, 1), (nothing, 1), (nothing, 0))):
+        checks.results[f"visit-{n}"] = {"id": f"visit-{n}", "camera": "gate", "start": now - 4000 + n * 900, "at": now, "dark": bool(n),
+                                        "parts": 1, "checked": checked, **seen, **({"review": "right"} if n == 1 else {})}
+    speed = rt.pose_speed
+    speed.rows = [{"fps": 1, "frames": 16, "seconds": 7.5, "why": None, "process": 4.9, "load": 24.0},
+                  {"fps": 2, "frames": 32, "seconds": 12.1, "why": None, "process": 4.9, "load": 31.0},
+                  {"fps": 4, "frames": 64, "seconds": 34.2, "why": "slow", "process": 4.8, "load": 38.0}]
+    speed.ended, speed.at = "slow", now
     from homeassistant.helpers.entity_component import DATA_INSTANCES
 
     for entity in hass.data[DATA_INSTANCES]["sensor"].entities:  # the Mind sensor shows them now, not in a minute

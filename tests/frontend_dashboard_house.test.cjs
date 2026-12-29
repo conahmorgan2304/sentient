@@ -1525,6 +1525,15 @@ test("Why? is on an alert, an open door and a held lamp, and says what was seen,
   assert.equal((await look()).why.film, "17.5-a");
   assert.match(await page.evaluate(() => getComputedStyle(inHouse("#why")).backgroundColor), /^rgb\(/, "nothing behind it shows through");
   await page.waitForFunction(() => { const {src, naturalWidth} = inHouse("#why img"); return !inHouse("#why video") && /event_preview|snapshot|thumbnail/.test(src) && naturalWidth; });   // no clip was kept: its still is shown
+  const seen = await page.evaluate(async () => {
+    const {film} = await import("/sentient_frontend/sentient-dashboard-house-story.js"), box = film("other-shape", (path) => path), [still, video] = box.children, at = [];
+    video.removeAttribute("src"); video.load(); inHouse("#why").append(box);
+    const note = () => at.push([+getComputedStyle(still).opacity, video.isConnected ? +getComputedStyle(video).opacity : null]);
+    for (const one of [still, video]) one.style.transition = "none";
+    note(); video.onplaying(); note(); video.onerror(); note(); box.remove();
+    return at;
+  });
+  assert.deepEqual(seen, [[1, 0], [0, 1], [1, null]], "a clip of another shape has no still showing round its edges, and the still is back when the clip fails");
   const box = await page.evaluate(() => { const b = inHouse("#why").getBoundingClientRect(), h = card._house.inspect().parts.house; return [b.left >= 0, b.right <= innerWidth, b.bottom <= innerHeight, h[1] < b.top]; });
   assert.deepEqual(box, [true, true, true, true], "on the screen, with the house above it");
   await page.keyboard.press("Escape");

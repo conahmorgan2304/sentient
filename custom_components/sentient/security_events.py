@@ -307,6 +307,8 @@ class SecurityEvents:
         if event and (existing := self.items.get(event["id"])) and (existing["camera"] != event["camera"] or existing["start"] != event["start"]):
             return None
         if not event or not self.tracking or event["camera"] not in self.cameras():
+            if event and self.tracking and (checks := getattr(self.runtime(), "body_checks", None)) is not None:
+                checks.take(event)  # it may be chosen for body checks without being a security camera
             return event
         previous = self.items.get(event["id"])
         if previous:
@@ -338,6 +340,8 @@ class SecurityEvents:
             self._zoned_seen.add(event["camera"])
         self._save()
         rt = self.runtime()
+        if event["label"] == "person" and event["end"] is not None and (checks := getattr(rt, "body_checks", None)) is not None:
+            checks.kick()
         # A parked vehicle can appear as a new object before Frigate has enough samples.
         ready = event["label"] not in PARKABLE or event.get("vehicle_moved") or event["end"] is not None
         if ready and not event.get("parked") and self.in_scope(event) and self.on(CONF_EVENT_EVIDENCE) and getattr(rt, "incidents", None) is not None:

@@ -165,6 +165,8 @@ class SentientRuntime:
     incidents: Any
     security_events: Any
     pose_replay: Any
+    body_checks: Any
+    pose_speed: Any
     frigate_health: Any
     frigate_labels: Any
     clip_analysis: Any
@@ -719,12 +721,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     from .clip_analysis import ClipAnalysis
 
     from .frigate_health import FrigateHealth
+    from .body_checks import BodyChecks
     from .pose_replay import PoseReplay
+    from .pose_speed import PoseSpeed
     from .frigate_labels import FrigateLabels
 
     security_events = SecurityEvents(hass, entry.entry_id, options, get_rt)
     frigate_health = FrigateHealth(hass, options)
     pose_replay = PoseReplay(hass)
+    body_checks = BodyChecks(hass, entry.entry_id, options, get_rt)
+    pose_speed = PoseSpeed(hass, options, get_rt)
     frigate_labels = FrigateLabels(hass, lambda: speech.guest_mode)
     clip_analysis = ClipAnalysis(get_rt)
     def _house_did() -> dict[str, set[int]]:  # away lights, and everything else the house switched itself
@@ -860,7 +866,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     shortcuts.intents = intents
     shortcuts.verify = lambda: bool(entry.runtime_data.options.get("routine_verify", True))
     entry.runtime_data = SentientRuntime(
-        house_context=house_context, evidence=evidence, sessions=sessions, updates=updates, voice_checks=voice_checks, control=control, household_tasks=HouseholdTasks(hass, control), incidents=incidents, security_events=security_events, pose_replay=pose_replay, frigate_health=frigate_health, frigate_labels=frigate_labels, clip_analysis=clip_analysis,
+        house_context=house_context, evidence=evidence, sessions=sessions, updates=updates, voice_checks=voice_checks, control=control, household_tasks=HouseholdTasks(hass, control), incidents=incidents, security_events=security_events, pose_replay=pose_replay, body_checks=body_checks, pose_speed=pose_speed, frigate_health=frigate_health, frigate_labels=frigate_labels, clip_analysis=clip_analysis,
         options=options, memory=memory, speech=speech, tracker=tracker, watches=watches,
         noticer=noticer, learner=learner, upkeep=upkeep, visitors=visitors, spots=spots, health=health,
         motion_lights=motion_lights, timeline=timeline, notifier=notifier, welcome=welcome, mutes=mutes, critical=critical, shortcuts=shortcuts, left_open=left_open,
@@ -923,6 +929,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, pose_replay.stop))
     frigate_labels.configure(options)
     entry.async_on_unload(frigate_labels.async_stop)
+    await body_checks.async_start()
+    entry.async_on_unload(body_checks.stop)
+    entry.async_on_unload(pose_speed.stop)
+    entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, pose_speed.stop))
+    entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, body_checks.stop))
     # things that listen for events and use the runtime start only once it exists (an event during set-up
     # would otherwise find no runtime_data)
     for engine in (upkeep, critical, left_open, welcome):
@@ -1382,6 +1393,8 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
             entry.runtime_data.dormant.discard(name)
     entry.runtime_data.frigate_health.configure(options)
     entry.runtime_data.frigate_labels.configure(options)
+    entry.runtime_data.body_checks.configure(options)
+    entry.runtime_data.pose_speed.configure(options)
     if (brain := entry.runtime_data.brain) is not None:
         brain.options = options
         await brain.async_apply()
