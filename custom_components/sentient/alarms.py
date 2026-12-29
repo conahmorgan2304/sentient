@@ -321,7 +321,7 @@ class Alarms:
             _LOGGER.warning("Heating schedule %s failed: %s", alarm["name"], err)
             rt.timeline.add("health", f"Heating schedule didn't run: {alarm['name']}", str(err)[:200])
             return {"skipped": "failed"}
-        rt.timeline.add("heating", f"Schedule: {describe(self.hass, alarm['heating'])}", alarm["name"])
+        rt.timeline.add("heating", f"Schedule: {describe(self.hass, alarm['heating'])}", alarm["name"], feature="heating")
         return {"ran": alarm["name"]}
 
     async def async_ring(self, alarm: dict[str, Any], *, claimed: bool = False) -> dict[str, Any]:

@@ -355,3 +355,24 @@ async def test_unified_tool_accepts_an_opted_in_speaker_only(hass, assist, regis
 def older_routes_alone(monkeypatch):
     """These cover the older exact lookups with "Counts and times from the records" switched off."""
     monkeypatch.setattr("custom_components.sentient.household_facts.DEFAULT", False)
+
+
+async def test_scoped_lookup_for_a_question_it_does_not_fit_uses_the_ordinary_one(hass, assist, registered_speaker, hass_admin_user):
+    """27 Dec self-test: the AI set scoped for "Has anyone been seen on the doorbell camera…?" and only got an error."""
+    _, _, _, _, _, rt = assist
+    enabled(rt)
+    device, _, _ = registered_speaker
+    ctx = llm.LLMContext(platform="test", context=Context(user_id=hass_admin_user.id), language="en",
+                         assistant="conversation", device_id=device)
+    token = current_request.set("Has anyone been seen on the doorbell camera in the last two hours?")
+    try:
+        with patch("custom_components.sentient.llm_api.TimelineTool.async_call", new_callable=AsyncMock, return_value={}) as timeline:
+            result = await UnifiedEvidenceTool().async_call(hass, llm.ToolInput("sentient_evidence", {"scoped": True}), ctx)
+            data = getattr(result, "data", result)
+            assert "error" not in data and data["sources"]["timeline"]["available"]
+            timeline.assert_awaited_once()
+            ctx.context = Context()  # nobody signed in: still refused
+            result = await UnifiedEvidenceTool().async_call(hass, llm.ToolInput("sentient_evidence", {"scoped": True}), ctx)
+            assert getattr(result, "data", result) == {"error": door_history.SIGNED_OUT}
+    finally:
+        current_request.reset(token)

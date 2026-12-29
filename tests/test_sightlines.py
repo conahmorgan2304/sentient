@@ -119,3 +119,15 @@ def test_what_a_door_is_to_somebody_a_camera_sees() -> None:
     assert lines.nearest("binary_sensor.back", ["camera.gate", "camera.patio"]) == "camera.patio"
     assert lines.nearest("binary_sensor.gate", ["camera.patio", "camera.gate"]) == "camera.gate"
     assert lines.nearest("binary_sensor.unknown", ["camera.gate"]) is None
+
+
+def test_a_camera_with_two_lenses_covers_what_either_sees() -> None:
+    both = {"room": "back", "p": [.5, .5], "aim": 180, "h": 2, "wide": 60, "far": 11, "lenses": "above", "aim2": 0, "wide2": 60, "tilt2": 40}
+    one = Sightlines(layout()).views["camera.gate"]
+    two = Sightlines(layout(places={"camera.gate": both})).views["camera.gate"]
+    assert (one.ways, two.ways) == (["Gate"], ["Back door", "Gate"])
+    assert two.edge.count((two.x, two.z)) == 1, "nothing between the two is seen"
+    # two that look the same way, or all round, are one stretch without a gap
+    joined = Sightlines(layout(places={"camera.gate": {**both, "aim2": 230}})).views["camera.gate"]
+    assert (joined.x, joined.z) not in joined.edge
+    assert Sightlines(layout(places={"camera.gate": {**both, "wide": 180, "wide2": 180}})).views["camera.gate"].ways == ["Back door", "Gate"]

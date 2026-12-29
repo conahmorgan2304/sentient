@@ -494,3 +494,63 @@ def test_an_unnamed_or_enclosing_failure_is_still_a_failed_action():
                     {"data": {"failed": [{"entity_id": "light.lamp"}]}}):
         _, error, done = _tool_outcome({"tool_name": "HassTurnOn", "tool_result": payload})
         assert error and not done
+
+
+async def test_an_answer_from_the_houses_own_records_is_not_called_a_guess(hass: HomeAssistant) -> None:
+    """28 Dec, live: "Who was at the gate yesterday?" was answered from the camera record and logged as not looking."""
+    entry = await _setup(hass)
+    log = entry.runtime_data.reliability
+    asked, said = "Who was at the gate yesterday?", "The camera saw a person at 19:34 yesterday."
+    log.asked("local", asked)
+    log.from_records("local")
+    log.answered("local", said, "Hallway")
+    assert log.records == [] and len(log.turns) == 1
+    # a voice add-on relaying that answer in its own conversation is the same request, not a second one that guessed
+    log.asked("relay", asked)
+    log.answered("relay", said, "Hallway")
+    assert log.records == [] and len(log.turns) == 1
+    # an AI answering the same thing without looking is still noted
+    log.asked("ai", asked)
+    log.answered("ai", "Nobody came to the gate yesterday.", "Hallway")
+    assert [p["kind"] for p in log.records[0]["problems"]] == ["no_evidence"]
+    # and it only covers where the answer came from, not what the answer says
+    log.asked("local2", "Did you turn the lamp off earlier?")
+    log.from_records("local2")
+    log.answered("local2", "I couldn't find any record of that.", "Hallway")
+    assert log.records[0]["problems"][0]["kind"] == "unanswered"
+
+
+def test_a_change_with_its_own_receipt_is_not_a_false_claim() -> None:
+    """27 Dec, on the house: "Done, I've removed that automation" was logged as nothing done, though it had been."""
+    from custom_components.sentient.conversations import SENTIENT_ACTIONS
+
+    actions = frozenset(SENTIENT_ACTIONS)
+    said = "Done, I've removed that automation."
+    for tool, result in (
+        ("sentient_ideas", {"changed": True, "put_back": "New automation: Test"}),
+        ("sentient_create_automation", {"saved": True, "id": "1"}),
+        ("sentient_edit_automation", {"saved": True, "id": "1"}),
+        ("sentient_make_rule", {"removed": "Test"}),
+        ("sentient_settings", {"done": True, "on": False}),
+        ("sentient_plan", {"said": "Done.", "done": ["Lamp off"]}),
+        ("sentient_house_goal", {"stopped": "Warm by seven"}),
+    ):
+        assert classify("Remove it", said, [_tool(tool, result)], actions) == [], tool
+    # read back, turned down, listed or failed: nothing was changed, so "done" is still a false claim
+    for tool, result in (
+        ("sentient_ideas", {"read_back": "Put back: New automation"}), ("sentient_ideas", {"changed": False}),
+        ("sentient_ideas", {"ideas": []}), ("sentient_ideas", {"error": "There's no such idea waiting"}),
+        ("sentient_create_automation", {"read_back": "At nine"}), ("sentient_make_rule", {"read_back": "At nine"}),
+        ("sentient_settings", {"settings": []}), ("sentient_plan", {"said": "It didn't work", "done": []}),
+        ("sentient_house_goal", {"goals": []}),
+    ):
+        assert "claimed_done" in [p["kind"] for p in classify("Remove it", said, [_tool(tool, result)], actions)], (tool, result)
+
+
+def test_asking_to_hear_it_again_is_not_a_question_it_could_not_answer() -> None:
+    """28 Dec, on the house: a half-heard sentence was asked again and tried as a new skill overnight."""
+    said = "I couldn't quite catch that, and I'm not able to open doors anyway. Could you say that again?"
+    assert classify("Someone open the back, get it as an unusual account so.", said, []) == []
+    # it heard perfectly well and has no answer, or looked and found nothing: still counted
+    assert _kinds("What did the washer cost?", "I couldn't find that. Could you say it again?", []) == ["unanswered"]
+    assert "unanswered" in _kinds("What did the washer cost?", said, [_tool("sentient_energy")])

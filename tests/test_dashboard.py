@@ -414,6 +414,11 @@ def test_house_layout_keeps_cameras_gates_and_shed_doors():
     for bad in ({**view, "wide": 900}, {**view, "far": "x"}, {"aim": 1}):
         with pytest.raises(ValueError):
             clean_plan({**plan, "places": {"camera.yard": {"room": yard, "p": [0.5, 0.0], **bad}}})
+    two = {**view, "lenses": "above", "aim2": 20, "wide2": 100, "tilt2": 45}  # two lenses in one picture
+    assert clean_plan(plan := {**plan, "places": {"camera.yard": {"room": yard, "p": [0.5, 0.0], **two}}}) == plan
+    for bad in ({**two, "lenses": "round"}, {**view, "lenses": "above"}, {**two, "tilt2": 120}):
+        with pytest.raises(ValueError):
+            clean_plan({**plan, "places": {"camera.yard": {"room": yard, "p": [0.5, 0.0], **bad}}})
     with pytest.raises(ValueError):  # a door can't be in a trampoline
         clean_plan({**plan, "items": [{**plan["items"][-1], "kind": "round"}]})
 
