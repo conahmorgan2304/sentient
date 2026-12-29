@@ -116,10 +116,7 @@ def decision(kind, schema, value):
 
 
 def resources_ready(hass, rt):
-    """Use existing passive Frigate readings; do not poll or compete with pose work."""
-    for name in ("body_checks", "pose_speed"):
-        if getattr(getattr(rt, name, None), "_task", None) is not None:
-            return False
+    """Use existing passive Frigate readings; do not poll."""
     if not hass.config_entries.async_entries("frigate"):
         return True
     monitor = getattr(rt, "frigate_health", None)
@@ -130,7 +127,7 @@ def resources_ready(hass, rt):
         if (camera is None or processed is None or skipped is None or camera <= 0
                 or processed < camera * 0.8 or skipped > 0.5):
             return False
-    reading = monitor.pose_reading()
+    reading = monitor.load_reading()
     load = finite_float(reading.get("load")) if isinstance(reading, dict) else None
     return load is None or load < 70
 
@@ -292,8 +289,7 @@ class BackgroundTrial:
 
             async def watch_resources():
                 # A deep job can span several fresh telemetry samples. Yield if
-                # pose work starts, the existing camera telemetry becomes busy,
-                # or the house begins another voice turn. No network polling.
+                # the existing camera telemetry becomes busy or the house begins another voice turn. No network polling.
                 while True:
                     await asyncio.sleep(RESOURCE_POLL_SECONDS)
                     if not current() or owner._voice_active() or not resources_ready(owner.hass, rt):

@@ -31,7 +31,7 @@ async def async_flush_forgotten(rt: Any) -> None:
               getattr(rt, "clipwatch", None), getattr(rt, "faces", None),
               getattr(rt, "reflection", None), getattr(rt, "curiosity", None),
               getattr(rt, "followyou", None), getattr(rt, "incidents", None),
-              getattr(rt, "security_events", None), getattr(rt, "body_checks", None), getattr(rt, "threads", None),
+              getattr(rt, "security_events", None), getattr(rt, "threads", None),
               getattr(rt, "lists", {}).get("checks"), getattr(rt, "task_inbox", None),
               getattr(rt, "reflexes", None), getattr(rt, "skill_maker", None),
               getattr(rt, "tastes", None), getattr(rt, "writeups", None), getattr(rt, "members", None))
@@ -149,8 +149,6 @@ def forget_recent(rt: Any, hours: float = 48, *, _registered: bool = False,
         gone["frigate_live_labels"] = labels.clear()
     if events := getattr(rt, "security_events", None):
         gone["security_events"] = events.forget(since, until=_until)
-    if checks := getattr(rt, "body_checks", None):
-        gone["body_checks"] = checks.forget(since, _until)
 
     noticer = getattr(rt, 'noticer', None)
     if noticer is not None:

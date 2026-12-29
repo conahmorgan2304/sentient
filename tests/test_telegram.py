@@ -146,7 +146,7 @@ async def test_migration_removes_retired_whatsapp_data_but_keeps_companion_optio
                                    "whatsapp_call_script": "script.call", "personal_find_phone": True})
     old.add_to_hass(hass)
     assert await hass.config_entries.async_setup(old.entry_id)
-    assert old.minor_version == 2 and old.data == {"persona": "Nova", "speakers": []}
+    assert old.minor_version == 3 and old.data == {"persona": "Nova", "speakers": []}
     assert old.options["personal_find_phone"] is True
     assert not any(key.startswith("whatsapp_") for key in old.options)
 

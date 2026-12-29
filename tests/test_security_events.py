@@ -797,3 +797,14 @@ async def test_calendar_day_history_excludes_other_dates_in_retained_and_frigate
     assert [v["id"] for v in visits] == ["right-at-start"]
     only_request, = aioclient_mock.mock_calls
     assert only_request[1].query["before"] == str(before)
+
+
+async def test_a_visits_clips_play_in_order_without_showing_anything_twice(hass):
+    """29 Dec, Conah: somebody hanging around is the clip that matters, and Frigate splits it into several events."""
+    events, _, _ = setup(hass)
+    now = dt_util.utcnow().timestamp()
+    for name, start, end, extra in (("a", 100, 70, {}), ("inside", 95, 80, {}), ("overlaps", 80, 50, {}), ("later", 40, 20, {}),
+                                    ("cat", 60, 30, {"label": "cat"}), ("lost", 18, 10, {"has_clip": False})):
+        events.ingest(event(id=name, start_time=now - start, end_time=now - end, **extra))
+    [visit] = events.visits()
+    assert [(c["clip"].split("/")[-2], c.get("last")) for c in visit["clips"]] == [("a", None), ("overlaps", 20.0), ("later", None)]
