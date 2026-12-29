@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.11.1": [
+        "Compatible local background AI models can use low thinking without changing the voice agent.",
+    ],
     "2.11.0": [
         "Sentient can check finished person clips by itself for a week, and shows in Security whether it found a body and what the person was doing.",
         "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.",

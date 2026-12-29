@@ -420,9 +420,20 @@ class AIGate:
                 self._last_route = {"switched": bool(proposal.get("switched")),
                                     "reason": str(proposal.get("reason") or "")[:100]}
             data["entity_id"] = target
+        from .model_routing import low_thinking_job
+
+        # Only routed text jobs and the isolated alternative calibration use
+        # the opted-in prompt control. Explicit AI choices, images and backup
+        # calls stay unchanged, and the original request stays clean for retry.
+        def request():
+            if proposal.get("switched") or (isolated_provider and
+                    data.get("task_name") == "Sentient routing calibration"):
+                return low_thinking_job(options, data)
+            return data
+
         # A trial needs an actual attempt, and its answer is verified by its caller.
         cases = None if synthetic or isolated_provider else self.cases
-        if cases is not None and (remembered := cases.case_get(data)) is not None:
+        if cases is not None and (remembered := cases.case_get(request())) is not None:
             return remembered  # the same job, asked moments ago: case memory answers without another call
         if cases is not None and callable(count := getattr(cases, "count", None)):
             strong = self.options.get(CONF_SMART_AI)
@@ -439,7 +450,7 @@ class AIGate:
                 self.retry_attempts += int(retry)
                 self._record_call(data)
                 self._save()
-            result = await self._async_service(data)
+            result = await self._async_service(request())
             if (price is not None and day == self.day and current()
                     and isinstance(result, dict) and result.get("data") is not None):
                 self.estimated_attempts += 1
@@ -462,7 +473,8 @@ class AIGate:
             except Exception as err:  # noqa: BLE001
                 if not current():
                     raise AIUnavailable("AI settings or privacy changed; response discarded") from err
-                self._record_outcome(data, False, round((monotonic() - started_at) * 1000))
+                self._record_outcome(data, False, round((monotonic() - started_at) * 1000),
+                                     low_thinking=request() is not data)
                 data["entity_id"] = options[CONF_AI_TASK_ENTITY]
                 self._last_route = {"switched": False, "reason": "alternative_failed_primary_retry"}
                 started_at = monotonic()
@@ -470,9 +482,10 @@ class AIGate:
             else:
                 if not current():
                     raise AIUnavailable("AI settings or privacy changed; response discarded")
-                self._record_outcome(data, True, round((monotonic() - started_at) * 1000))
+                self._record_outcome(data, True, round((monotonic() - started_at) * 1000),
+                                     low_thinking=request() is not data)
                 if cases is not None:
-                    cases.case_put(data, response)
+                    cases.case_put(request(), response)
                 return response
 
         # "Backup AI" (works without the cloud): another AI Task, a local one usually, answers when the usual one
@@ -600,15 +613,20 @@ class AIGate:
                 except Exception as err:  # noqa: BLE001 - a recovery note must never break an answer
                     _LOGGER.debug("AI recovery listener failed: %s", err)
 
-    def _record_outcome(self, data: dict[str, Any], success: bool, elapsed_ms: int) -> None:
+    def _record_outcome(self, data: dict[str, Any], success: bool, elapsed_ms: int, *,
+                        low_thinking: bool = False) -> None:
         """Outcome labels and timing only; no prompts, images or personal history."""
         self._observed_calls.append((success, elapsed_ms))
         entity = data.get("entity_id")
         if isinstance(entity, str) and entity.startswith("ai_task."):
-            from .model_routing import family, provider_pair
+            from .model_routing import family, low_thinking_hint, provider_pair
 
             pair = provider_pair(self.options) or ()
             if entity in pair:
+                # Explicit uses of the same AI Task or backup calls may not
+                # have used the selected reasoning mode. Do not mix samples.
+                if entity == pair[1] and bool(low_thinking_hint(self.options)) != low_thinking:
+                    return
                 self.expire_routing_observations()
             if len(self._observed_by_entity) >= 8 and entity not in self._observed_by_entity:
                 if entity not in pair:
