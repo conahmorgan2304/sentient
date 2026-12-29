@@ -993,7 +993,7 @@
           "ai_routing_enabled": "預設關閉。只有在兩個提供者都有超過 20 個已測量的呼叫和足夠的服務等級可靠性後，符合條件的後台文字作業才可以使用配置的替代方案。無需切換圖片、結構化輸出或顯式 AI 選擇。",
           "ai_routing_alternative": "要考慮合適的後台文字任務的第二個 Home Assistant ai_task 實體。它必須存在於本地，並且在沒有測量的服務歷史記錄和成本估算的情況下永遠不會使用。",
           "ai_routing_low_thinking_entity": "選擇與備選相同的本機 AI 任務。清除選擇即可停用。僅使用支援透過提示控制低推理的模型。",
-          "ai_routing_low_thinking_hint": "輸入模型文件中的控制指令，例如 Granite 4.2 的 {reasoning effort: low}。在提供者啟用推理。不會設定僅限 API 的控制項。更改後請重新校準。",
+          "ai_routing_low_thinking_hint": "輸入模型文件中的控制指令（參閱設定指南）。在提供者啟用推理。不會設定僅限 API 的控制項。更改後請重新校準。",
           "ai_routing_primary_cost": "您自己的一份類似文字作業的大概價格；不是提供者計費。在考慮更便宜的提供者之前，您必須提供並驗證這兩個價格。",
           "ai_routing_alternative_cost": "您自己對替代 AI 任務實體的價格估算。這不是即時計費，可能與實際令牌費用不同。",
           "ai_routing_max_p95_ms": "僅當測量的 95% 服務時間在此限制內時才考慮輔助提供者。預設為 4000 毫秒。語音回復繼續透過現有管道進行。",

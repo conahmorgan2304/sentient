@@ -242,3 +242,30 @@ restart sends a tablet that is still on it to its **Default dashboard** (a Kiosk
 page or in Hold mode is left alone. Open the alert page within ten seconds of the action, or Sentient takes it for a page
 somebody chose. The control is **Clear a stuck alert screen after a restart** (on by default) in the same Settings group;
 switching it off deletes the notes.
+
+
+## Low thinking for compatible local background AI
+
+In **Settings → Doorbell & AI looks → AI looks**, turn on cheaper text-task routing
+and select a dedicated local AI Task as the alternative. To request low thinking,
+select that same task under **Local AI Task for low thinking** and enter the
+model's documented prompt control under **Low-thinking prompt control**.
+Both fields are optional; clear either one to turn it off.
+
+For Granite 4.2, enable thinking in the Ollama AI Task in Home Assistant and
+enter the following control exactly, including the braces:
+
+```text
+{reasoning effort: low}
+```
+
+For Qwen, Gemma or another model, consult that particular model's documentation.
+Use its own control only if it supports an in-prompt low-thinking mode. A model
+that only supports on/off or a native API reasoning-level parameter must use its
+provider's settings; Home Assistant's AI Task interface cannot set an arbitrary
+native reasoning level. Sentient never guesses the control from a model name.
+
+Calibrate both providers again after selecting a new model or changing the
+control. Sentient keeps the primary and backup providers, voice requests,
+structured outputs and images unchanged. The local control is never included in
+a retry to the usual provider.

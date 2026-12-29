@@ -993,7 +993,7 @@
           "ai_routing_enabled": "默认关闭。只有在两个提供商都有超过 20 个已测量的呼叫和足够的服务级别可靠性后，符合条件的后台文本作业才可以使用配置的替代方案。无需切换图片、结构化输出或显式 AI 选择。",
           "ai_routing_alternative": "要考虑合适的后台文本任务的第二个 Home Assistant ai_task 实体。它必须存在于本地，并且在没有测量的服务历史记录和成本估算的情况下永远不会使用。",
           "ai_routing_low_thinking_entity": "选择与备选相同的本地 AI 任务。清空选择即停用。仅使用支持通过提示控制低推理的模型。",
-          "ai_routing_low_thinking_hint": "输入模型文档中的控制指令，例如 Granite 4.2 的 {reasoning effort: low}。在提供方启用推理。不会设置仅限 API 的控制项。更改后请重新校准。",
+          "ai_routing_low_thinking_hint": "输入模型文档中的控制指令（参见设置指南）。在提供方启用推理。不会设置仅限 API 的控制项。更改后请重新校准。",
           "ai_routing_primary_cost": "您自己的一份类似文本作业的大概价格；不是提供商计费。在考虑更便宜的提供商之前，您必须提供并验证这两个价格。",
           "ai_routing_alternative_cost": "您自己对替代 AI 任务实体的价格估算。这不是实时计费，可能与实际令牌费用不同。",
           "ai_routing_max_p95_ms": "仅当测量的 95% 服务时间在此限制内时才考虑辅助提供商。默认为 4000 毫秒。语音回复继续通过现有管道进行。",
