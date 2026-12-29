@@ -232,20 +232,25 @@ export function flightsOf(stairs) {
 
 /* ---------- Walking ---------- */
 /* Where somebody on foot could go from one point outside to another: round the house, the sheds and whatever stands in the garden,
-   through a gate where the garden has one, and up or down by the steps. Looked for on squares of SQ metres. A drop or a fence is only
+   through a gate where the garden has one, and up or down by the middle of the steps. Looked for on squares of SQ metres. A drop or a fence is only
    crossed when there is no other way. gates: where they are, [x, z, width]. Returns a function: way(from, to) gives the points. */
-const SQ = .25, BODY = .2, CLIMB = 9, FENCE = 40, UNDER = ["steps", "pergola", "gardenlight", "mower", "rug", "leak"];
+const SQ = .25, BODY = .2, CLIMB = 9, FENCE = 40, EDGING = 2, UNDER = ["steps", "pergola", "gardenlight", "mower", "rug", "leak"];
 export function footpaths(home, f = 0, gates = []) {
   const ground = groundOf(home, f), rooms = home.rooms.filter((room) => !room.out && room.f === f).map((room) => room.r);
   const things = home.items.filter((item) => item.f === f && !UNDER.includes(item.kind)).map((item) => item.r);
   const blocked = (x, z) => [...rooms, ...things].some(([a, b, c, d]) => x > a - BODY && x < c + BODY && z > b - BODY && z < d + BODY);
   const yardAt = (x, z) => ground.yards.findLast((yard) => inShape(yard.points, x, z));
   const fenced = new Set(gates.map(([x, z]) => ground.yards.find((yard) => [[.3, 0], [-.3, 0], [0, .3], [0, -.3]].some(([dx, dz]) => inShape(yard.points, x + dx, z + dz)))?.main).filter(Boolean));
+  const edging = (x, z) => ground.flights.some(({shape, way, r:[a, b, c, d], points}) => {   // on a flight, but along the side of it
+    if (shape !== "straight" || !inShape(points, x, z)) return false;
+    const [at, low, high] = way === "N" || way === "S" ? [x, a, c] : [z, b, d];
+    return Math.min(at - low, high - at) < Math.min(.3, (high - low) / 4);
+  });
   /* what it costs to step from one point to the next, over the distance itself */
   const extra = ([ax, az], [bx, bz]) => {
     const one = yardAt(ax, az), two = yardAt(bx, bz), a = ground.owner(ax, az), b = ground.owner(bx, bz);
     if (!one !== !two) return fenced.has((one || two).main) && !gates.some(([x, z, w]) => Math.hypot((ax + bx) / 2 - x, (az + bz) / 2 - z) < w / 2 + SQ) ? FENCE : 0;   // the ground beyond isn't drawn: how high it is isn't known
-    return !(a?.step && a === b) && Math.abs(ground.at(ax, az) - ground.at(bx, bz)) > .2 ? CLIMB : 0;
+    return !(a?.step && a === b) && Math.abs(ground.at(ax, az) - ground.at(bx, bz)) > .2 ? CLIMB : edging(bx, bz) ? EDGING : 0;
   };
   const clear = (p, q) => {   // straight from one to the other, with nothing in the way
     const n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / .1));
