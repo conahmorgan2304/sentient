@@ -18,6 +18,9 @@ NOTES: dict[str, list[str]] = {
     "2.14.0": [
         "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.",
     ],
+    "2.13.1": [
+        "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.",
+    ],
     "2.13.0": [
         "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.",
     ],

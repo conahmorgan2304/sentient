@@ -257,7 +257,8 @@ class Story:
             entities += self._visitor_links()
             m.kind, m.score, m.saw, m.why = "coming", 28, (20, _sentence(text)), detail
         elif kind == "noticed" and text.startswith("Possible route: "):
-            m.kind, m.score, m.saw = "visitor", 45, (15, _sentence(text))
+            m.kind, m.score = ("coming", 30) if row.get("outward") else ("visitor", 45)  # from inside and out by the gate: no visitor
+            m.saw = (15, _sentence(text))
             seen = [(dt_util.parse_datetime(str(stop.get("time") or "")) or when, stop["camera"])
                     for stop in row.get("stops") or [] if isinstance(stop, dict) and stop.get("camera")]
             m.stops = seen
@@ -339,8 +340,8 @@ class Story:
     def _route(self, m: Moment, openings: dict[str, list[Span]]) -> None:
         """The way they may have come: the cameras in the order they saw somebody, a gate where it opened, and the door they left by
         or went in at. A door counts only when it opens onto the ground the first or the last camera looks at and is nearer to it than
-        to the others. It opened as they set off or after the last camera saw them, or it already stood open; that says which way they
-        went only when two cameras saw them and the last one is where they were seen last."""
+        to the others. It opened as they set off or after the last camera saw them, or it already stood open, or was shut as they left;
+        that says which way they went only when two cameras saw them and the last one is where they were seen last."""
         stops: list[tuple[datetime, str]] = []
         for when, camera in sorted(m.stops):  # two zones of one camera are one place
             if all(camera != seen for _, seen in stops):
@@ -364,7 +365,8 @@ class Story:
                 through += gates[:1]
                 if settled and closest in (first[1], last[1]) and lines.doorway(entity, closest) == "door":
                     end, (when, _) = ("out", first) if closest == first[1] else ("in", last)
-                    if any((opened is None or opened <= when) and (shut is None or when < shut) for opened, shut in spans):
+                    since = when - ARRIVED if end == "out" else when  # leaving, they may have shut it behind them before a camera saw them
+                    if any((opened is None or opened <= when) and (shut is None or since < shut) for opened, shut in spans):
                         ends.setdefault(end, (when, entity))
             stops = sorted([*stops, *through])
             stops = [*filter(None, [ends.get("out")]), *stops, *filter(None, [ends.get("in")])]

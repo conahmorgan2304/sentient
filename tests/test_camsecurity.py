@@ -215,6 +215,50 @@ async def test_two_people_on_two_sides_of_the_house_are_not_one_route(hass: Home
     assert [stop["camera"] for stop in routes[0]["stops"]] == ["camera.garden", "camera.shed"]
 
 
+async def test_going_out_by_the_gate_in_the_day_is_a_route_too(hass: HomeAssistant, freezer) -> None:
+    """Seen in a real house: out by the back door and the gate, and in again a minute later. Nothing was logged, so the story of
+    the day had no way to draw and stood a figure at each of the three cameras."""
+    freezer.move_to(dt_util.as_utc(_t(21, 9, 0)))
+    plan = _plan()
+    plan["places"] |= {"camera.gate": {"room": "back", "p": [.5, .95], "aim": 180, "h": 2, "wide": 90, "far": 9}}  # it watches the street
+    entry = await _with_layout(hass, sentient_dashboard_house_plan=plan)
+    async_mock_service(hass, "assist_satellite", "announce")
+
+    async def routes(*seen: str) -> list[dict]:
+        """What is logged when these are seen, two seconds apart: a camera, "open" and "shut" for the gate, or "later"."""
+        entry.runtime_data.camsec.clear()
+        entry.runtime_data.timeline.items.clear()
+        for what in seen:
+            freezer.tick(timedelta(seconds=2))
+            if what in ("open", "shut"):
+                hass.states.async_set("binary_sensor.back_gate", "on" if what == "open" else "off", {"device_class": "door", "friendly_name": "Back gate"})
+            elif what == "later":
+                freezer.tick(timedelta(minutes=20))
+            else:
+                await _see(hass, f"{what}_person")
+                await _see(hass, f"{what}_person", False)
+        freezer.tick(timedelta(minutes=4))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+        return [i for i in entry.runtime_data.timeline.items if i["text"].startswith("Possible route:")]
+
+    [out] = await routes("garden", "shed", "open", "gate", "gate", "shed", "shut", "garden")
+    assert out["text"] == "Possible route: Garden → Shed → Gate" and out["outward"]
+    assert [stop["camera"] for stop in out["stops"]] == ["camera.garden", "camera.shed", "camera.gate"]
+    [came] = await routes("gate", "open", "shed", "garden", "shut")
+    assert came["text"] == "Possible route: Gate → Shed → Garden" and "outward" not in came
+    assert not await routes("garden", "shed", "garden", "open", "shut"), "in the garden all along"
+    assert not await routes("later", "garden", "shed", "gate"), "the gate stayed shut: that was somebody passing in the street"
+    assert not await routes("open", "later", "garden", "shed", "gate"), "nor does a gate that was left open say who went through it"
+    assert not await routes("shut", "shed", "open", "garden", "gate"), "away from the gate, and then somebody in the street"
+    assert not await routes("shed", "gate", "open", "garden", "shut"), "inside again after that: it isn't clear who went where"
+    assert not any(i.get("alert") for i in entry.runtime_data.timeline.items)
+    hass.config_entries.async_update_entry(entry, data={**entry.data, "sentient_dashboard_house": False})
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert not await routes("garden", "shed", "open", "gate", "shut"), "without the layout nothing says which way the gate leads"
+
+
 async def test_the_front_door_does_not_explain_somebody_in_a_shut_garden(hass: HomeAssistant, freezer) -> None:
     freezer.move_to(dt_util.as_utc(_t(21, 22, 30)))
     entry = await _with_layout(hass)
