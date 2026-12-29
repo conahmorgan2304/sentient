@@ -19,6 +19,7 @@ from .model_routing import low_thinking_hint, provider_pair, reasoning_profile, 
 from .numeric import finite_float
 
 CONF_BACKGROUND_TRIAL = "ai_routing_background_trial"
+CONF_LOCAL_FAULT_DRAFTS = "ai_routing_local_fault_drafts"
 JOBS = frozenset({"worth saying?", "tomorrow", "overnight reflection", "the story of the day",
                   "tidy memory", "write up a fault", "briefing"})
 KEEP = 30
@@ -37,6 +38,8 @@ NO_RESULT_WATCHDOG_SECONDS = 600
 RECOVERY_SECONDS = 60
 RESOURCE_POLL_SECONDS = 5  # inspect existing state, never query Frigate or the AI
 MAX_TRIAL_MS = 600000
+LOCAL_FAULT_TASK = "Sentient: local fault draft"
+LOCAL_FAULT_MAX_PROMPT = 12000  # bounded generic source and redacted counts, never household scripts
 
 
 def profile(options):
@@ -46,6 +49,24 @@ def profile(options):
             or options["ai_routing_alternative_cost"] != 0):
         return None
     return [*pair, reasoning_profile(options), options.get("smart_ai_task")]
+
+
+def local_fault_enabled(options):
+    return options.get(CONF_LOCAL_FAULT_DRAFTS) is True and options.get("ai_routing_enabled") is True
+
+
+def local_fault_provider(options, ordinary):
+    """The administrator explicitly confirms the zero-estimate alternative is local.
+
+    No calibration score establishes suitability for prose or code. This route
+    is separate from the learn-only trial; its output is always an untried draft.
+    """
+    pair = provider_pair(options)
+    cost = options.get("ai_routing_alternative_cost")
+    if (local_fault_enabled(options) and pair and type(cost) in (float, int)
+            and cost == 0 and pair[1] != ordinary):
+        return pair[1]
+    return None
 
 
 def daily_limit(options):
@@ -209,6 +230,124 @@ class BackgroundTrial:
                          "watchdog_ms": NO_RESULT_WATCHDOG_SECONDS * 1000})
         return {"enabled": True, "attempts_today": self.attempts, "daily_limit": daily_limit(self.owner.options), "jobs": jobs,
                 "skips": dict(self.skips), "serving": False}
+
+    async def async_fault_draft(self, rt, data, current, validate):
+        """One real local-only draft. Share the alternative slot with all trials.
+
+        Return (status, answer, attempted). Defer for contention/privacy/budget
+        rather than starting another job. On a usable context but unsupported or
+        failed provider, the caller can use its original provider once. Never
+        record this as a successful calibration sample or ordinary AI health.
+        """
+        from .ai import _structured
+        from .outside import QUOTED_RULE
+        from .selftest import ACTIVE
+
+        owner = self.owner
+        options = owner.options
+        if not current() or ACTIVE.get() or owner.capped:
+            return "defer", None, False
+        if owner._background_busy() or not resources_ready(owner.hass, rt):
+            return "defer", None, False
+        provider = local_fault_provider(options, data.get("entity_id"))
+        if not provider:
+            return "fallback", None, False
+        if self.recovery_until and monotonic() < self.recovery_until:
+            return "defer", None, False
+        state = owner.hass.states.get(provider)
+        # AI Task entities need not have a meaningful state; only absence or
+        # explicit unavailability establishes that the service cannot be used.
+        if state is None or state.state == "unavailable":
+            return "fallback", None, False
+        prompt, schema = data.get("instructions"), data.get("structure")
+        if (data.get("task_name") != "Sentient: write up a fault" or data.get("attachments")
+                or not isinstance(prompt, str) or not isinstance(schema, dict)):
+            return "defer", None, False
+        hint = low_thinking_hint(options)
+        prompt += "\nOnly suggest a change to the exact source file shown in this request. If the cause cannot be established, say so.\n"
+        prompt += QUOTED_RULE
+        job = _structured({"task_name": LOCAL_FAULT_TASK, "entity_id": provider,
+                           "instructions": prompt, "structure": deepcopy(schema)})
+        if hint:
+            job["instructions"] += "\n" + hint
+        if len(job["instructions"]) > LOCAL_FAULT_MAX_PROMPT:
+            return "fallback", None, False
+        owner._routing_alternative_busy = True
+        attempted = False
+
+        def ready():
+            return (owner.options is options and current()
+                    and not owner._voice_active() and not getattr(owner, "_routing_calibrating", False)
+                    and resources_ready(owner.hass, rt))
+
+        async def draft():
+            nonlocal attempted
+            if not ready() or not owner.spend("fault write-up"):
+                return "defer", None
+            attempted = True
+            owner._roll()
+            owner.service_attempts += 1
+            owner._record_call(job)
+            owner._save()
+
+            @callback
+            def interrupt(event):
+                state = event.data.get("new_state")
+                if (state is not None and state.entity_id.startswith("assist_satellite.")
+                        and state.state in {"listening", "processing", "responding"}):
+                    self.cancel()
+
+            unsubscribe = owner.hass.bus.async_listen(EVENT_STATE_CHANGED, interrupt)
+
+            async def watch_resources():
+                while True:
+                    await asyncio.sleep(RESOURCE_POLL_SECONDS)
+                    if not ready():
+                        self.cancel()
+                        return
+
+            watcher = asyncio.create_task(watch_resources())
+            try:
+                # AI Task has no progress heartbeat. This is a no-result
+                # watchdog, not the foreground latency target.
+                async with asyncio.timeout(NO_RESULT_WATCHDOG_SECONDS):
+                    result = await owner._async_service(job)
+                    value = result.get("data") if isinstance(result, dict) else None
+                    if not ready():
+                        return "defer", None
+                    if valid_output(schema, value) and await validate(value):
+                        return ("local", value) if ready() else ("defer", None)
+                    self.recovery_until = monotonic() + RECOVERY_SECONDS
+                    return ("fallback", None) if ready() else ("defer", None)
+            except Exception:  # noqa: BLE001 - one ordinary fallback, never alter health/calibration
+                self.recovery_until = monotonic() + RECOVERY_SECONDS
+                return ("fallback", None) if ready() else ("defer", None)
+            finally:
+                unsubscribe()
+                watcher.cancel()
+                with suppress(asyncio.CancelledError):
+                    await watcher
+
+        try:
+            task = owner.hass.async_create_background_task(draft(), LOCAL_FAULT_TASK)
+        except Exception:
+            owner._routing_alternative_busy = False
+            raise
+        self.task = task
+        try:
+            status, result = await task
+            return status, result, attempted
+        except asyncio.CancelledError:
+            # Cancellation may not stop inference upstream. Leave a recovery
+            # pause before the next local trial. Do not start a cloud retry.
+            self.recovery_until = monotonic() + RECOVERY_SECONDS
+            if (caller := asyncio.current_task()) is not None and caller.cancelling():
+                raise
+            return "defer", None, attempted
+        finally:
+            if self.task is task:
+                self.task = None
+                owner._routing_alternative_busy = False
 
     def consider(self, data, response, original_structure=None):
         """After the chosen provider answered, optionally start a bounded comparison.

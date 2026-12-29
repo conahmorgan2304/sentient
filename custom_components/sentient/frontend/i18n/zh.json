@@ -833,6 +833,7 @@
  "PUT AWAY": "收起",
  "Parcel": "包裹",
  "Party": "派对",
+ "Past start forecasts: mean error {a} min ({b} checked)": "以往开始时的预测：平均误差 {a} 分钟（已验证 {b} 次）",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "摄像机上的人物：他们从一个到另一个的路线、花园里没有大门的人、夜间的任何人。",
  "Perimeter": "周界",
  "Perimeter clear": "周界正常",
@@ -1918,5 +1919,17 @@
  "Mark at least two spots, as far apart as you can. Four or more is better.": "请至少标记两个位置，距离越远越好。四个以上更佳。",
  "Use the better angle": "使用更好的角度设置",
  "Forget the last spot": "移除最后一个位置",
- "Stop marking spots": "停止标记位置"
+ "Stop marking spots": "停止标记位置",
+ "REVIEW TIMELINE": "查看时间线",
+ "REPLAY UNAVAILABLE": "无法回放",
+ "OBSERVED": "已观察",
+ "INFERRED": "推断",
+ "FIRST RECORD": "第一条记录",
+ "LAST RECORD": "最后一条记录",
+ "Retained records only. Missing records do not mean nothing happened.": "仅限保留的记录。缺少记录并不意味着什么都没发生。",
+ "INCIDENT EVIDENCE": "事件证据",
+ "NO RECORDS RETAINED": "没有保留的记录",
+ "NEARBY TIMELINE RECORDS": "时间相近的记录",
+ "Close in time does not mean connected.": "时间接近并不意味着有关联。",
+ "More records were omitted.": "其他记录已省略。"
 }

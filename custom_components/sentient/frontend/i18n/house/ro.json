@@ -1,4 +1,7 @@
 {
+ "Review incidents and nearby timeline records, shape gardens and add connected room sections with more furnishings.": "Examinați incidentele și înregistrările apropiate din cronologie, modelați grădinile și adăugați secțiuni conectate ale camerelor cu mai mult mobilier.",
+ "More battery and room-temperature questions are answered locally; rehearsals and appliance forecasts stay grounded in recorded evidence.": "Mai multe întrebări despre baterii și temperaturi primesc răspuns local; simulările și prognozele aparatelor se bazează pe dovezi înregistrate.",
+ "Optional local AI fault drafts and reuse of exact Frigate review summaries can avoid unnecessary cloud requests.": "Schițele opționale de rapoarte de defecte cu AI local și reutilizarea rezumatelor Frigate exact corespunzătoare pot evita solicitări inutile în cloud.",
  "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "Când încălzirea raportează târziu o temperatură nouă, Sentient dă un singur răspuns scurt și vorbește din nou doar dacă nu a funcționat.",
  "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "Compararea temperaturilor din camere nu se mai termină cu „Nu pot confirma temperatura exactă”, iar orele spuse în cuvinte sunt și ele verificate.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "Întrebările despre dacă o anumită cameră a detectat pe cineva în ultimele ore pot primi acum răspuns direct din înregistrările sale, fără IA.",
@@ -2338,5 +2341,14 @@
  "Sound": "Sunet",
  "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "Detectarea posturii a fost eliminată: scheletele, verificările corpului și setările lor. Vizitele lungi se redau în continuare de la început până la sfârșit.",
  "Somebody has been hanging about at the {a} camera for about {b} minutes": "Cineva dă târcoale lângă camera {a} de aproximativ {b} minute",
- "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "Nou, dezactivat până îl activezi (Setări › Securitatea camerelor): o alertă când cineva dă târcoale mașinii sau casei câteva minute, la orice oră."
+ "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "Nou, dezactivat până îl activezi (Setări › Securitatea camerelor): o alertă când cineva dă târcoale mașinii sau casei câteva minute, la orice oră.",
+ "Add corners": "Adaugă colțuri",
+ "Resize garden": "Redimensionează grădina",
+ "Add a room part": "Adaugă o parte a camerei",
+ "Footstool": "Suport pentru picioare",
+ "Cot": "Pătuț",
+ "Wooden fence": "Gard de lemn",
+ "Picket fence": "Gard cu șipci",
+ "Garden bench": "Bancă de grădină",
+ "Rabbit hutch": "Cușcă de iepuri"
 }

@@ -10,12 +10,13 @@ run, what people did around then is the verdict:
 * nothing to go on: nobody touched it.
 
 Only what the ledger can answer is rehearsed: times, sunrise and sunset, and things going on, off, open or closed. For
-anything else it says it can't, rather than guessing. Nothing is switched.
+anything else it says it can't, rather than guessing. An unrecorded device is not given today's state or its first
+recorded state for earlier days; unknown conditions and outcomes are kept apart from confirmed runs. Nothing is switched.
 """
 
 from __future__ import annotations
 
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from collections.abc import Iterable
 from datetime import date, datetime, time, timedelta
 from typing import Any
@@ -29,7 +30,8 @@ AGAINST_WITHIN = 30 * 60
 ROWS = 100_000
 MAX_RUNS = 5000
 WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
-PEOPLE = ("person", "voice", "device")
+# A "device" cause may be a hardware event or the device's own automation, not a person.
+PEOPLE = ("person", "voice")
 _RESULT = {"turn_on": "on", "turn_off": "off", "open_cover": "open", "close_cover": "closed", "set_hvac_mode": None}
 _NOTES = {"id", "alias", "enabled", "variables"}
 
@@ -83,10 +85,21 @@ class History:
     def state(self, entity_id: str, ts: float) -> str | None:
         rows = self.rows.get(entity_id)
         if not rows:
-            st = self.hass.states.get(entity_id)
-            return st.state if st else None  # nothing recorded in all that time: as it is now
+            return None
         i = bisect_right(self._at[entity_id], ts)
-        return rows[i - 1]["new"] if i else rows[0]["old"]
+        if not i:
+            return None  # the first report is not evidence of how long its old state lasted
+        value = rows[i - 1]["new"]
+        # A broken chain means something changed without a corresponding ledger entry.
+        # Don't project the preceding state across that gap.
+        if i < len(rows) and rows[i]["old"] != value and rows[i - 1]["ts"] != ts:
+            return None
+        return value if value not in (None, "unknown", "unavailable") else None
+
+    def near(self, entity_id: str, start: float, end: float) -> Iterable[dict[str, Any]]:
+        """Only the rows within this verdict's observation window, not the whole month's ledger."""
+        times = self._at.get(entity_id, [])
+        return self.rows.get(entity_id, [])[bisect_left(times, start):bisect_right(times, end)]
 
 
 def _named(value: Any) -> set[str]:
@@ -95,7 +108,18 @@ def _named(value: Any) -> set[str]:
     return referenced_entities(value)
 
 
+def _enabled(item: dict[str, Any]) -> bool:
+    enabled = item.get("enabled", True)
+    if not isinstance(enabled, bool):
+        raise CannotRehearse("whether part of it is enabled comes from a template")
+    return enabled
+
+
 def _times(hass: HomeAssistant, trigger: dict[str, Any], history: History) -> list[float]:
+    if not isinstance(trigger, dict):
+        raise CannotRehearse("one of its triggers isn't supported")
+    if not _enabled(trigger):
+        return []
     kind = trigger.get("trigger", trigger.get("platform"))
     known = {"time": {"at", "weekday"}, "sun": {"event", "offset"}, "state": {"entity_id", "to", "from", "for"}}
     if kind not in known:
@@ -105,15 +129,37 @@ def _times(hass: HomeAssistant, trigger: dict[str, Any], history: History) -> li
     if kind == "state":
         wait = _seconds(trigger.get("for"))
         to, was = ([str(v) for v in _list(trigger.get(k))] for k in ("to", "from"))
+        if not to and not was and "to" not in trigger and "from" not in trigger:
+            raise CannotRehearse("its trigger also catches attribute changes the ledger doesn't keep")
         out = []
         for entity_id in _list(trigger.get("entity_id")):
             rows = history.rows.get(entity_id, [])
+            if not rows:
+                raise CannotRehearse("there are no recorded changes for one of its trigger devices")
             for i, row in enumerate(rows):
+                due = row["ts"] + wait
+                if not history.start <= due < history.end - WANTED_WITHIN:
+                    continue
                 if (to and row["new"] not in to) or (was and row["old"] not in was):
                     continue
-                if wait and i + 1 < len(rows) and rows[i + 1]["ts"] - row["ts"] < wait:
-                    continue
-                out.append(row["ts"] + wait)
+                dead = (None, "unknown", "unavailable")
+                # A recovery is a reported state transition, not proof of an ordinary
+                # physical action. Only explicitly requested availability changes qualify.
+                if ((row["old"] in dead and row["old"] not in was)
+                        or (row["new"] in dead and row["new"] not in to)):
+                    raise CannotRehearse("a trigger may have been a device going offline or reporting back")
+                if wait:
+                    if i + 1 >= len(rows):
+                        raise CannotRehearse("the end of a trigger's waiting period isn't corroborated by the ledger")
+                    following = rows[i + 1]
+                    if following["old"] != row["new"]:
+                        raise CannotRehearse("part of a trigger's waiting period is missing from the ledger")
+                    elapsed = following["ts"] - row["ts"]
+                    if elapsed < wait:
+                        continue
+                    if elapsed == wait:
+                        raise CannotRehearse("a trigger changed just as its wait ended")
+                out.append(due)
         return out
     out = []
     day = dt_util.as_local(dt_util.utc_from_timestamp(history.start)).date()
@@ -141,13 +187,32 @@ def _sun(hass: HomeAssistant, event: Any, day: date) -> float | None:
     return at.timestamp() if at else None
 
 
-def _passes(hass: HomeAssistant, condition: Any, ts: float, history: History) -> bool:
+def _all(values: Iterable[bool | None]) -> bool | None:
+    values = list(values)
+    return False if False in values else None if None in values else True
+
+
+def _any(values: Iterable[bool | None]) -> bool | None:
+    values = list(values)
+    return True if True in values else None if None in values else False
+
+
+def _passes(hass: HomeAssistant, condition: Any, ts: float, history: History) -> bool | None:
     if not isinstance(condition, dict):
         raise CannotRehearse("one of its conditions is a template")
+    if not _enabled(condition):
+        return True
     kind = condition.get("condition")
     if kind in ("and", "or", "not"):
-        inner = [_passes(hass, c, ts, history) for c in _list(condition.get("conditions"))]
-        return all(inner) if kind == "and" else any(inner) if kind == "or" else not any(inner)
+        # A disabled condition participates in neither branch, including NOT and OR.
+        inner = [_passes(hass, c, ts, history) for c in _list(condition.get("conditions"))
+                 if not isinstance(c, dict) or _enabled(c)]
+        if not inner:
+            return kind != "or"
+        if kind == "and":
+            return _all(inner)
+        verdict = _any(inner)
+        return verdict if kind == "or" or verdict is None else not verdict
     known = {"time": {"after", "before", "weekday"}, "state": {"entity_id", "state", "match"},
              "sun": {"after", "before", "after_offset", "before_offset"}}
     if kind not in known or set(condition) - known[kind] - _NOTES - {"condition"}:
@@ -155,8 +220,9 @@ def _passes(hass: HomeAssistant, condition: Any, ts: float, history: History) ->
     local = dt_util.as_local(dt_util.utc_from_timestamp(ts))
     if kind == "state":
         want = [str(v) for v in _list(condition.get("state"))]
-        hits = [history.state(e, ts) in want for e in _list(condition.get("entity_id"))]
-        return any(hits) if condition.get("match") == "any" else all(hits)
+        hits = [state in want if (state := history.state(e, ts)) is not None else None
+                for e in _list(condition.get("entity_id"))]
+        return _any(hits) if condition.get("match") == "any" else _all(hits)
     if kind == "time":
         if condition.get("weekday") and WEEKDAYS[local.weekday()] not in _list(condition["weekday"]):
             return False
@@ -181,16 +247,28 @@ def _effects(config: dict[str, Any]) -> dict[str, str]:
     """entity -> the state its actions would leave it in."""
     out: dict[str, str] = {}
     for step in _list(config.get("actions", config.get("action"))):
+        if isinstance(step, dict) and not _enabled(step):
+            continue
         service = step.get("action", step.get("service")) if isinstance(step, dict) else None
         if not isinstance(service, str) or "." not in service:
             raise CannotRehearse("it does more than switch things")
-        name = service.split(".", 1)[1]
+        domain, name = service.split(".", 1)
         target = step.get("target") if isinstance(step.get("target"), dict) else {}
         data = step.get("data") if isinstance(step.get("data"), dict) else {}
         entities = [e for source in (target, data, step) for e in _list(source.get("entity_id"))]
         want = data.get("hvac_mode") if name == "set_hvac_mode" else _RESULT.get(name)
-        if want is None or not entities or set(target) - {"entity_id"}:
-            raise CannotRehearse("it does something with no clear before and after")
+        allowed = ({"light", "switch", "fan", "input_boolean"} if name in ("turn_on", "turn_off")
+                   else {"cover"} if name in ("open_cover", "close_cover")
+                   else {"climate"} if name == "set_hvac_mode" else set())
+        permitted_data = {"entity_id", "hvac_mode"} if name == "set_hvac_mode" else {"entity_id"}
+        if (want is None or not entities or set(target) - {"entity_id"} or set(data) - permitted_data
+                or any(key in step and not isinstance(step[key], dict) for key in ("data", "target"))
+                or set(step) - _NOTES - {"action", "service", "target", "data", "entity_id"}
+                or any(not isinstance(e, str) or e.partition(".")[0] not in allowed
+                       or domain not in ("homeassistant", e.partition(".")[0]) for e in entities)):
+            raise CannotRehearse("it does something with no clear before and after in the ledger")
+        if any(e in out and out[e] != want for e in entities):
+            raise CannotRehearse("it changes the same device more than one way")
         out.update({e: str(want) for e in entities})
     if not out:
         raise CannotRehearse("it doesn't switch anything")
@@ -198,10 +276,15 @@ def _effects(config: dict[str, Any]) -> dict[str, str]:
 
 
 def _verdict(entity_id: str, want: str, ts: float, history: History) -> str:
-    if history.state(entity_id, ts) == want:
+    state = history.state(entity_id, ts)
+    if state is None:
+        return "unclear"
+    if state == want:
         return "already"
-    for row in history.rows.get(entity_id, []):
-        if row["cause"] not in PEOPLE or row["old"] in ("unavailable", "unknown") or row["new"] in ("unavailable", "unknown"):
+    for row in history.near(entity_id, ts - AGAINST_WITHIN, ts + WANTED_WITHIN):
+        if row["old"] in ("unavailable", "unknown", None) or row["new"] in ("unavailable", "unknown", None):
+            return "unclear"
+        if row["cause"] not in PEOPLE:
             continue
         if ts - AGAINST_WITHIN <= row["ts"] <= ts and row["new"] != want:
             return "against"  # someone had only just set it the other way
@@ -212,17 +295,25 @@ def _verdict(entity_id: str, want: str, ts: float, history: History) -> str:
 
 def run(hass: HomeAssistant, config: dict[str, Any], history: History) -> dict[str, int]:
     effects = _effects(config)
+    for entity_id in effects:
+        state = hass.states.get(entity_id)
+        if state is not None and isinstance(state.attributes.get("entity_id"), (list, tuple)):
+            raise CannotRehearse("one of its targets is a group, whose members may have been different")
     moments = sorted({t for trigger in _list(config.get("triggers", config.get("trigger")))
                       for t in _times(hass, trigger, history) if history.start <= t < history.end - WANTED_WITHIN})
     if len(moments) > MAX_RUNS:
         raise CannotRehearse("it would run too often to go through")
-    counts = {"runs": 0, "already": 0, "wanted": 0, "against": 0, "unclear": 0}
+    counts = {"runs": 0, "already": 0, "wanted": 0, "against": 0, "unclear": 0, "unknown_conditions": 0}
     for ts in moments:
-        if not all(_passes(hass, c, ts, history) for c in _list(config.get("conditions", config.get("condition")))):
+        passes = _all(_passes(hass, c, ts, history) for c in _list(config.get("conditions", config.get("condition"))))
+        if passes is None:
+            counts["unknown_conditions"] += 1
+            continue
+        if not passes:
             continue
         counts["runs"] += 1
         verdicts = {_verdict(e, want, ts, history) for e, want in effects.items()}
-        counts[next(v for v in ("against", "wanted", "unclear", "already") if v in verdicts)] += 1
+        counts[next(v for v in ("against", "unclear", "wanted", "already") if v in verdicts)] += 1
     return counts
 
 
@@ -231,15 +322,25 @@ def _times_word(n: int) -> str:
 
 
 def words(counts: dict[str, int], days: int) -> str:
-    if not counts["runs"]:
-        return f"in the last {days} days it wouldn't have run at all"
-    parts = [f"in the last {days} days it would have run {_times_word(counts['runs'])}"]
+    unknown = counts.get("unknown_conditions", 0)
+    if not counts["runs"] and not unknown:
+        return f"in the last {days} days no runs were found in the recorded history"
+    parts = [f"in the last {days} days it would have run {_times_word(counts['runs'])}"
+             if counts["runs"] else f"in the last {days} days there were no confirmed runs"]
+    if unknown and counts["runs"]:
+        parts[0] += " where its conditions could be checked"
     if counts["wanted"]:
         parts.append(f"{_times_word(counts['wanted'])} someone did it themselves soon after")
     if counts["already"]:
         parts.append(f"{_times_word(counts['already'])} it was already done")
-    parts.append(f"{_times_word(counts['against'])} someone wanted the opposite" if counts["against"]
-                 else "it never went against what anyone did")
+    if counts["against"]:
+        parts.append(f"{_times_word(counts['against'])} someone wanted the opposite")
+    elif counts["runs"] and not counts["unclear"] and not unknown:
+        parts.append("it never went against what anyone did")
+    if counts["unclear"]:
+        parts.append(f"{_times_word(counts['unclear'])} there wasn't enough evidence to tell what anyone wanted")
+    if unknown:
+        parts.append(f"{_times_word(unknown)} the conditions couldn't be checked")
     return "; ".join(parts)
 
 
@@ -247,17 +348,25 @@ async def async_rehearse(hass: HomeAssistant, ledger: Any, config: dict[str, Any
     """{"ok": True, counts…, "days", "says"} or {"ok": False, "why"}."""
     if ledger is None or not ledger.enabled:
         return {"ok": False, "why": "the house ledger is switched off"}
-    first = await ledger.async_first()
     end = dt_util.utcnow().timestamp()
-    if first is None or end - first < 3 * 86400:
-        return {"ok": False, "why": "there isn't enough recorded yet"}
-    start = max(first, end - days * 86400)
     try:
+        first = await ledger.async_first()
+        if first is None or end - first < 3 * 86400:
+            return {"ok": False, "why": "there isn't enough recorded yet"}
+        start = max(first, end - days * 86400)
         entities = sorted(_named(config))
-        rows = await ledger.async_changes(entities=entities, since=start, limit=ROWS) if entities else []
+        rows = await ledger.async_changes(entities=entities, since=start, until=end, limit=ROWS) if entities else []
         if len(rows) >= ROWS:
             raise CannotRehearse("its devices change too often to go through")
-        counts = run(hass, config, History(hass, reversed(rows), start, end))
+        # Sometimes the last change was before the chosen window. Use that recorded
+        # transition as the baseline, not a live value or an invented first state.
+        baseline = await ledger.async_preceding(entities, start) if entities else []
+    except CannotRehearse as err:
+        return {"ok": False, "why": str(err)}
+    except Exception:  # the voice should still be able to explain why its preview is unavailable
+        return {"ok": False, "why": "the recorded history couldn't be read"}
+    try:
+        counts = run(hass, config, History(hass, [*baseline, *reversed(rows)], start, end))
     except CannotRehearse as err:
         return {"ok": False, "why": str(err)}
     covered = max(1, round((end - start) / 86400))

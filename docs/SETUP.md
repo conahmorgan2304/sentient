@@ -268,9 +268,10 @@ provider's settings; Home Assistant's AI Task interface cannot set an arbitrary
 native reasoning level. Sentient never guesses the control from a model name.
 
 Calibrate both providers again after selecting a new model or changing the
-control. Sentient keeps the primary and backup providers, voice requests,
-structured outputs and images unchanged. The local control is never included in
-a retry to the usual provider.
+control. Normal routing keeps the primary and backup providers, voice requests,
+structured outputs and images unchanged. The explicit background options below
+can use the same documented local control. It is never included in a retry to
+the usual provider.
 
 ## Learn-only structured background AI trial
 
@@ -281,16 +282,45 @@ it. Sentient keeps the ordinary answer, and never applies, speaks or stores the
 candidate's suggestions. The alternative receives the same bounded job inputs
 on this explicit opt-in; no extra calls to the primary provider are made.
 
-Quick checks, such as deciding whether something is worth saying, have a
-30-second trial budget. Overnight reflections and memory tidy may take up to
-two minutes, and fault write-ups up to three minutes, since nobody is waiting
-for a spoken reply. There
-is still only one trial at a time, up to 12 per day. A new voice turn or loss of
-camera headroom interrupts it rather than holding up the house. It checks
-existing telemetry without network polling. Longer instructions which may not
-fit a small local model's context are skipped rather than truncated.
+There is only one trial at a time, with no fixed daily limit unless you set one.
+Background jobs may run until complete; a ten-minute no-result watchdog prevents
+an unresponsive service occupying the slot indefinitely. AI Task does not expose
+inference progress. A new voice turn or loss of camera headroom interrupts the
+request rather than waiting for it. Cancellation may not stop the provider's
+inference immediately, so a recovery pause precedes the next local job. Sentient
+checks existing telemetry without network polling. Longer instructions which may
+not fit a small local model's context are skipped rather than truncated.
 
 **Check counts** shows valid formats, explicit decision agreements and latency
 for each attempted job. A matching format or decision is not proof of prose
-accuracy. This release is learn-only; it does not promote the alternative to
-serving these jobs. Turning the trial off clears its aggregate statistics.
+accuracy. The trial itself remains learn-only; it does not promote the
+alternative to serving these jobs. Turning the trial off clears its aggregate
+statistics.
+
+### Local-first fault drafts
+
+Enable **Draft fault reports with local AI** in the same AI looks settings
+only after confirming that the selected zero-estimate alternative really runs
+locally: a price estimate alone cannot prove where data is processed. This is a
+separate, off-by-default option from the learn-only trial. It uses the existing
+background thinker and **Write up what it can't fix** option. The read-only
+reliability case-replay mode takes precedence and does not call either AI.
+
+When a recurring fault needs a write-up, Sentient can ask this alternative to
+prepare a draft rather than asking the usual AI. Only generic Sentient code and
+redacted fault counts/outcomes are passed; no household transcripts, scripts or
+tool arguments. It checks the answer's structure, the exact filename it was
+shown and whether the proposed Python parses. A valid suggestion is still a
+**Local AI draft**, with low confidence, on the administrator's Mind page. It
+never executes the proposed change or establishes that the repair will work.
+
+The local draft shares the single automatic alternative slot and ten-minute
+no-result watchdog. The daily AI limit still applies. Busy voice satellites,
+insufficient camera headroom, Guest mode or a changed privacy/settings context
+defer the work. An unavailable or invalid alternative can fall back to the
+usual provider; two attempts at the same logical job are not two successful
+results. The privacy log distinguishes attempts at local fault drafts; only
+an accepted, labelled local draft without the ordinary provider call replaces
+that draft request. This is not a measure of provider billing or model accuracy.
+Switching off just local drafts retains existing reports; switching off write-ups
+removes them as before.

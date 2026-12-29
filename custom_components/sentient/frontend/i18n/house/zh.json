@@ -1,4 +1,7 @@
 {
+ "Review incidents and nearby timeline records, shape gardens and add connected room sections with more furnishings.": "查看事件及相近的时间线记录，调整庭院形状，新增相连的房间区域和更多家具。",
+ "More battery and room-temperature questions are answered locally; rehearsals and appliance forecasts stay grounded in recorded evidence.": "更多电池和室温问题可在本地回答，演练与家电预测以记录的证据为依据。",
+ "Optional local AI fault drafts and reuse of exact Frigate review summaries can avoid unnecessary cloud requests.": "可选的本地 AI 故障报告草稿及复用完全匹配的 Frigate 审查摘要，可以避免不必要的云端请求。",
  "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "当暖气较慢报告新温度时，Sentient 只会简短回复一次，只有在没有成功时才会再次说话。",
  "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "比较各房间温度时不再以“我无法确认确切温度”结尾，用文字说出的时间也会检查。",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "现在可以直接根据指定摄像头的记录回答它在过去几小时内是否检测到人，无需 AI。",
@@ -2338,5 +2341,14 @@
  "Sound": "声音",
  "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "已移除姿态检测：骨架、身体检查及其设置都不再提供。长时间到访仍会从头播放到尾。",
  "Somebody has been hanging about at the {a} camera for about {b} minutes": "有人在 {a} 摄像头附近徘徊了约 {b} 分钟",
- "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "新功能，默认关闭（设置 › 摄像头安全）：有人在车或房子附近徘徊几分钟时，不分时段提醒你。"
+ "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "新功能，默认关闭（设置 › 摄像头安全）：有人在车或房子附近徘徊几分钟时，不分时段提醒你。",
+ "Add corners": "添加角点",
+ "Resize garden": "调整花园大小",
+ "Add a room part": "添加房间区域",
+ "Footstool": "脚凳",
+ "Cot": "婴儿床",
+ "Wooden fence": "木围栏",
+ "Picket fence": "木栅栏",
+ "Garden bench": "花园长椅",
+ "Rabbit hutch": "兔舍"
 }

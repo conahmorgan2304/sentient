@@ -1,4 +1,7 @@
 {
+ "Review incidents and nearby timeline records, shape gardens and add connected room sections with more furnishings.": "사건과 주변 시간대 기록을 검토하고, 정원 모양을 수정하며 연결된 방 구역과 더 많은 가구를 추가하세요.",
+ "More battery and room-temperature questions are answered locally; rehearsals and appliance forecasts stay grounded in recorded evidence.": "배터리 및 실내 온도 질문에 더 많이 로컬로 답하며, 리허설과 가전 예측은 기록된 증거를 바탕으로 합니다.",
+ "Optional local AI fault drafts and reuse of exact Frigate review summaries can avoid unnecessary cloud requests.": "선택 사항인 로컬 AI 오류 보고서 초안과 정확히 일치하는 Frigate 검토 요약 재사용으로 불필요한 클라우드 요청을 피할 수 있습니다.",
  "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "난방이 새 온도를 늦게 보고하면 Sentient는 짧게 한 번만 답하고, 작동하지 않았을 때만 다시 말합니다.",
  "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "방 온도를 비교할 때 더 이상 “정확한 온도를 확인할 수 없습니다”로 끝나지 않으며, 말로 표현한 시각도 확인합니다.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "특정 카메라가 지난 몇 시간 동안 사람을 감지했는지 이제 AI 없이 해당 기록에서 직접 답할 수 있습니다.",
@@ -2338,5 +2341,14 @@
  "Sound": "소리",
  "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "자세 감지가 제거되었습니다. 골격 표시, 신체 확인과 그 설정이 없어집니다. 긴 방문은 계속 처음부터 끝까지 재생됩니다.",
  "Somebody has been hanging about at the {a} camera for about {b} minutes": "{a} 카메라 근처에서 누군가 약 {b}분째 서성이고 있습니다",
- "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "새 기능, 켤 때까지 꺼짐(설정 › 카메라 보안): 누군가 차나 집 근처에서 몇 분 동안 서성이면 시간대와 상관없이 알려 줍니다."
+ "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "새 기능, 켤 때까지 꺼짐(설정 › 카메라 보안): 누군가 차나 집 근처에서 몇 분 동안 서성이면 시간대와 상관없이 알려 줍니다.",
+ "Add corners": "모서리 추가",
+ "Resize garden": "정원 크기 조절",
+ "Add a room part": "방의 일부분 추가",
+ "Footstool": "발 받침대",
+ "Cot": "아기 침대",
+ "Wooden fence": "나무 울타리",
+ "Picket fence": "말뚝 울타리",
+ "Garden bench": "정원 벤치",
+ "Rabbit hutch": "토끼장"
 }

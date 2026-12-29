@@ -833,6 +833,7 @@
  "PUT AWAY": "দূরে রাখা",
  "Parcel": "পার্সেল",
  "Party": "পার্টি",
+ "Past start forecasts: mean error {a} min ({b} checked)": "আগের শুরুর পূর্বাভাস: গড় ত্রুটি {a} মিনিট ({b} যাচাই করা হয়েছে)",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "ক্যামেরায় থাকা লোকেরা: তাদের এক থেকে পরের পথ, কেউ গেট না খোলা ছাড়া বাগানে, কেউ রাতে প্রায়.",
  "Perimeter": "পরিসীমা",
  "Perimeter clear": "পরিসীমা নিরাপদ",
@@ -1918,5 +1919,17 @@
  "Mark at least two spots, as far apart as you can. Four or more is better.": "অন্তত দুটি জায়গা চিহ্নিত করুন, যতটা সম্ভব দূরে দূরে। চার বা তার বেশি হলে ভালো।",
  "Use the better angle": "আরও ভালো কোণটি ব্যবহার করুন",
  "Forget the last spot": "শেষ জায়গাটি ভুলে যান",
- "Stop marking spots": "জায়গা চিহ্নিত করা বন্ধ করুন"
+ "Stop marking spots": "জায়গা চিহ্নিত করা বন্ধ করুন",
+ "REVIEW TIMELINE": "সময়রেখা পর্যালোচনা",
+ "REPLAY UNAVAILABLE": "পুনরায় দেখা অনুপলব্ধ",
+ "OBSERVED": "পর্যবেক্ষিত",
+ "INFERRED": "অনুমিত",
+ "FIRST RECORD": "প্রথম রেকর্ড",
+ "LAST RECORD": "শেষ রেকর্ড",
+ "Retained records only. Missing records do not mean nothing happened.": "শুধু সংরক্ষিত রেকর্ড। রেকর্ড না থাকার মানে কিছুই ঘটেনি নয়।",
+ "INCIDENT EVIDENCE": "ঘটনার প্রমাণ",
+ "NO RECORDS RETAINED": "কোনো রেকর্ড সংরক্ষিত নেই",
+ "NEARBY TIMELINE RECORDS": "কাছাকাছি সময়ের রেকর্ড",
+ "Close in time does not mean connected.": "সময়ের নৈকট্য মানেই সম্পর্ক নয়।",
+ "More records were omitted.": "আরও রেকর্ড বাদ দেওয়া হয়েছে।"
 }

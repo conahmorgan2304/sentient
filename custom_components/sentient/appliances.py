@@ -12,7 +12,10 @@ Each finished run's length is kept (the last 20). With three or more it knows th
   appliances alone, which saves calls);
 * if a run goes on well past the usual (half as long again, and at least 20 minutes more), it says once
   that it seems stuck; a robot vacuum reporting an error says so straight away;
-* voices know what's running and roughly when it'll be done ("the wash should be done about 3:40").
+* voices know what's running and roughly when it'll be done, when at least three previous runs lasted
+  longer than the current elapsed time; a time already passed is never offered as a prediction;
+* start-of-run estimates are measured against later continuously observed completions, never against
+  the old history that generated them.
 """
 
 from __future__ import annotations
@@ -21,7 +24,7 @@ from collections.abc import Collection
 from datetime import datetime, timedelta
 import logging
 import re
-from statistics import median
+from statistics import mean, median
 from typing import Any, Callable
 
 from homeassistant.const import EVENT_STATE_CHANGED
@@ -39,6 +42,7 @@ from .const import (
     DEFAULT_APPLIANCE_WATTS,
     DOMAIN,
 )
+from .numeric import finite_float
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -59,6 +63,8 @@ VACUUM_LOST = timedelta(minutes=60)
 NEWS_HOURS, SHORT_NEWS_HOURS = 2, 0.25  # how long an unheard "finished" is worth passing on: a wash, a kettle
 LONG_RUN = timedelta(minutes=15)
 KEEP_RUNS = 20
+MIN_FORECAST_RUNS = 3
+KEEP_FORECAST_ERRORS = 20
 STUCK_FACTOR = 1.5
 STUCK_EXTRA = timedelta(minutes=20)
 AUTO_NAMES = re.compile(r"wash|dryer|drier|dishwasher|tumble", re.I)
@@ -102,6 +108,11 @@ class Appliances:
         self.last: dict[str, dict[str, Any]] = {}  # entity -> last finished run
         self.errors: dict[str, list[str]] = {}  # entity -> when it got stuck or didn't make it back to its dock
         self._paused: dict[str, datetime] = {}  # vacuum -> when it stopped away from its dock
+        # These samples are out-of-sample: estimated before the run completes.
+        # No pending forecast survives a restart or an evidence gap.
+        self.forecast_errors: dict[str, list[float]] = {}
+        self._start_forecasts: dict[str, tuple[str, float]] = {}
+        self._uncertain_run: set[str] = set()
         self._unsubs: list = []
         self._ready = False
         self._pattern: re.Pattern[str] | None = None
@@ -126,6 +137,14 @@ class Appliances:
             return
         self.runs = {k: list(v) for k, v in (data.get("runs") or {}).items()}
         self.running = dict(data.get("running") or {})
+        saved_errors = data.get("forecast_errors") or {}
+        self.forecast_errors = {
+            entity: [value for raw in values[-KEEP_FORECAST_ERRORS:]
+                     if (value := finite_float(raw)) is not None and value >= 0]
+            for entity, values in saved_errors.items() if isinstance(values, list)
+        } if isinstance(saved_errors, dict) else {}
+        self._start_forecasts.clear()
+        self._uncertain_run = set(self.running)  # runtime continuity across a restart cannot be established
         self.last = dict(data.get("last") or {})
         # "stuck" (1.12.9): the old "errors" counted every pause away from the dock (remote control), so they're dropped
         self.errors = {k: list(v) for k, v in (data.get("stuck") or {}).items()}
@@ -135,6 +154,7 @@ class Appliances:
             st = self.hass.states.get(entity_id)
             if st is not None and _plain(st.state) not in IGNORED and not self._working(st):
                 self.running.pop(entity_id, None)
+                self._uncertain_run.discard(entity_id)
         self._ready = True
         self._save()
 
@@ -147,9 +167,12 @@ class Appliances:
         self._automatic.clear()
         self._handled = None
         self._handled_devices.clear()
+        self._start_forecasts.clear()
+        self._uncertain_run.clear()
 
     def _save(self) -> None:
-        self._store.async_delay_save(lambda: {"runs": self.runs, "running": self.running, "last": self.last, "stuck": self.errors}, 5)
+        self._store.async_delay_save(lambda: {"runs": self.runs, "running": self.running, "last": self.last,
+                                               "stuck": self.errors, "forecast_errors": self.forecast_errors}, 5)
 
     # ----- which, and whether it's working -----------------------------------------------
     def _watching(self) -> Collection[str]:
@@ -272,16 +295,47 @@ class Appliances:
             return None
         return (getattr(device, "name_by_user", None) or getattr(device, "name", None) or "").strip() or None
 
+    def _durations(self, entity_id: str) -> list[float]:
+        return [value for raw in self.runs.get(entity_id, ())[-KEEP_RUNS:]
+                if (value := finite_float(raw)) is not None and value > 0]
+
     def usual(self, entity_id: str) -> float | None:
-        runs = self.runs.get(entity_id) or []
-        return median(runs) if len(runs) >= 3 else None
+        runs = self._durations(entity_id)
+        return median(runs) if len(runs) >= MIN_FORECAST_RUNS else None
+
+    def _invalidate_forecast(self, entity_id: str) -> None:
+        self._start_forecasts.pop(entity_id, None)
+        self._uncertain_run.add(entity_id)
+
+    def _forecast_readable(self, state: State | None) -> bool:
+        return (state is not None and _plain(state.state) not in IGNORED | ERROR | {"pause", "paused"}
+                and not state.attributes.get("restored") and not state.attributes.get("assumed_state")
+                and (not self._is_power(state) or finite_float(state.state) is not None))
+
+    def _forecast(self, entity_id: str, state: State | None, elapsed: float) -> dict[str, Any]:
+        """Conditional estimate, not a promise: past shorter cycles no longer fit this run."""
+        if (entity_id in self._uncertain_run or entity_id in self._low or entity_id in self._paused
+                or not self._forecast_readable(state) or not self._working(state) or elapsed < 0):
+            return {"forecast_status": "unknown_progress"}
+        runs = self._durations(entity_id)
+        if len(runs) < MIN_FORECAST_RUNS:
+            return {"forecast_status": "learning"}
+        comparable = [minutes for minutes in runs if minutes > elapsed]
+        if len(comparable) < MIN_FORECAST_RUNS:
+            return {"forecast_status": "too_few_longer_runs", "forecast_samples": len(comparable)}
+        return {"forecast_status": "estimated", "forecast_samples": len(comparable),
+                "forecast_minutes": median(comparable)}
 
     # ----- watching ----------------------------------------------------------------------
     @callback
     def _changed(self, event: Event) -> None:
         new, old = event.data.get("new_state"), event.data.get("old_state")
         self._update_discovery(old, new)
-        if not self._ready or new is None or _plain(new.state) in IGNORED or new.entity_id not in self._watching():
+        if not self._ready:
+            return
+        if (state := new or old) is not None and state.entity_id in self.running and not self._forecast_readable(new):
+            self._invalidate_forecast(state.entity_id)
+        if new is None or _plain(new.state) in IGNORED or new.entity_id not in self._watching():
             return
         entity_id, now = new.entity_id, dt_util.utcnow()
         if new.state.lower() in ERROR and (old is None or old.state.lower() not in ERROR):
@@ -296,6 +350,12 @@ class Appliances:
             if entity_id not in self.running:
                 self.running[entity_id] = now.isoformat()
                 self._warned.discard(entity_id)
+                self._uncertain_run.discard(entity_id)
+                # First seeing a device already running doesn't establish its start.
+                if not self._forecast_readable(old) or self._working(old) or not self._forecast_readable(new):
+                    self._invalidate_forecast(entity_id)
+                elif (estimate := self.usual(entity_id)) is not None:
+                    self._start_forecasts[entity_id] = (self.running[entity_id], estimate)
                 self._save()
             return
         if entity_id not in self.running:
@@ -306,6 +366,7 @@ class Appliances:
         if new.state.lower() in ERROR:
             return  # not finished: waiting to be helped
         if new.domain == "vacuum" and new.state.lower() == "idle":
+            self._invalidate_forecast(entity_id)  # pause is not a verified completion
             self._paused.setdefault(entity_id, now)  # stopped off its dock: paused (remote control) or lost
             return
         self._finish(entity_id, now)
@@ -346,7 +407,10 @@ class Appliances:
                     "stuck", entity_id), eager_start=False)
 
     def _finish(self, entity_id: str, ended: datetime) -> None:
-        started = dt_util.parse_datetime(self.running.pop(entity_id, "") or "")
+        start_id = self.running.pop(entity_id, "") or ""
+        started = dt_util.parse_datetime(start_id)
+        forecast = self._start_forecasts.pop(entity_id, None)
+        self._uncertain_run.discard(entity_id)
         self._warned.discard(entity_id)
         self._save()
         if started is None:
@@ -355,7 +419,13 @@ class Appliances:
         if ran < MIN_RUN:
             return  # a blip, or someone pressed it by mistake
         usual = self.usual(entity_id)
-        self.runs.setdefault(entity_id, []).append(round(ran.total_seconds() / 60, 1))
+        actual_minutes = ran.total_seconds() / 60
+        if forecast is not None and forecast[0] == start_id:
+            # Score the recorded prior estimate before adding the actual duration.
+            errors = self.forecast_errors.setdefault(entity_id, [])
+            errors.append(round(abs(actual_minutes - forecast[1]), 1))
+            del errors[:-KEEP_FORECAST_ERRORS]
+        self.runs.setdefault(entity_id, []).append(round(actual_minutes, 1))
         del self.runs[entity_id][:-KEEP_RUNS]
         self.last[entity_id] = {"ended": ended.isoformat(), "minutes": round(ran.total_seconds() / 60)}
         self._save()
@@ -395,14 +465,20 @@ class Appliances:
             item: dict[str, Any] = {
                 "entity_id": entity_id, "name": self._friendly(entity_id, st.name) if st else entity_id,
                 "running": entity_id in self.running, "usual_minutes": round(usual) if usual else None,
-                "runs_seen": len(self.runs.get(entity_id) or []),
+                "runs_seen": len(self._durations(entity_id)),
             }
+            if errors := self.forecast_errors.get(entity_id):
+                item["start_forecast_checks"] = len(errors)
+                item["start_forecast_mean_error_minutes"] = round(mean(errors), 1)
             if started := self.running.get(entity_id):
                 start = dt_util.parse_datetime(started)
                 item["started"] = dt_util.as_local(start).strftime("%H:%M")
-                item["minutes_so_far"] = round((now - start).total_seconds() / 60)
-                if usual:
-                    item["done_about"] = dt_util.as_local(start + timedelta(minutes=usual)).strftime("%H:%M")
+                elapsed = (now - start).total_seconds() / 60
+                item["minutes_so_far"] = round(elapsed)
+                estimate = self._forecast(entity_id, st, elapsed)
+                if (minutes := estimate.pop("forecast_minutes", None)) is not None:
+                    item["done_about"] = dt_util.as_local(start + timedelta(minutes=minutes)).strftime("%H:%M")
+                item.update(estimate)
             if last := self.last.get(entity_id):
                 item["last_finished"] = dt_util.as_local(dt_util.parse_datetime(last["ended"])).strftime("%a %H:%M")
                 item["last_finished_at"] = last["ended"]
@@ -414,6 +490,10 @@ class Appliances:
         if not busy:
             return None
         return "Running now: " + "; ".join(
-            f"{a['name']} since {a['started']}" + (f", usually done about {a['done_about']}" if a.get("done_about") else "")
+            f"{a['name']} since {a['started']}"
+            + (f", estimated done about {a['done_about']} from {a['forecast_samples']} comparable runs"
+               if a.get("done_about") else ", no reliable completion estimate")
+            + (f" (start estimates missed by {a['start_forecast_mean_error_minutes']:g} min on average"
+               f" across {a['start_forecast_checks']} checked runs)" if a.get("start_forecast_checks") else "")
             for a in busy
         ) + "."

@@ -157,6 +157,7 @@ class ClipWatch:
         self._unsubs: list = []
         self.via: str | None = None
         self.skipped: dict[str, int] = {}
+        self.recovered_summaries = {"event": 0, "review": 0}
         self._stopped = False
         self._generation = 0
         self._busy: set[str] = set()
@@ -316,18 +317,20 @@ class ClipWatch:
                 or review.get("severity") != "alert" or self.wanted(review)):
             return
 
+        stamp = self._stamp()
+
         @callback
         def missing(_now: datetime) -> None:
             self._waiting.pop(rid, None)
-            self.hass.async_create_task(self._cover_missing(review), eager_start=False)
+            self.hass.async_create_task(self._cover_missing(review, stamp), eager_start=False)
 
         self._waiting[rid] = async_call_later(self.hass, COVER_AFTER, missing)
 
-    async def _cover_missing(self, review: dict[str, Any]) -> None:
+    async def _cover_missing(self, review: dict[str, Any], stamp: tuple) -> None:
         """Recover a completed Frigate summary if only its MQTT message was missed."""
         from urllib.parse import quote
 
-        stamp = self._stamp()
+        from .security_events import safe_id
 
         def current() -> bool:
             return (stamp == self._stamp() and self._opt(CONF_CLIP_SOURCE, SOURCES) == "frigate"
@@ -337,27 +340,51 @@ class ClipWatch:
             return
         data = review.get("data") or {}
         detections = data.get("detections") if isinstance(data, dict) else None
+        review_id = review.get("id")
         url = frigate_url(self.hass)
-        if (url and len(self.hass.config_entries.async_entries("frigate")) == 1
-                and isinstance(detections, list) and detections
-                and all(isinstance(event, str) and 0 < len(event) <= 160 for event in detections)):
-            try:
-                async with asyncio.timeout(COVER_LOOKUP_TIMEOUT):
-                    async with async_get_clientsession(self.hass).get(
-                        f"{url}/api/review/event/{quote(detections[0], safe='')}"
-                    ) as resp:
-                        found = await resp.json() if resp.status == 200 else None
-            except Exception as err:  # noqa: BLE001 - ordinary cover still works if metadata is unavailable
-                _LOGGER.debug("Sentient couldn't recover Frigate's review summary: %s", err)
-                found = None
+
+        def matches(found: Any) -> bool:
             found_data = found.get("data") if isinstance(found, dict) else None
-            if (current() and isinstance(found_data, dict) and review.get("end_time") is not None
-                    and found.get("id") == review.get("id") and found.get("camera") == review.get("camera")
+            return (isinstance(found_data, dict) and review.get("end_time") is not None
+                    and found.get("id") == review_id and found.get("camera") == review.get("camera")
                     and found.get("severity") == review.get("severity")
                     and found.get("start_time") == review.get("start_time")
                     and found.get("end_time") == review.get("end_time")
-                    and found_data.get("detections") == detections and _summary(found)):
-                await self.async_watch(found, frigate_summary=True, cover=True)
+                    and found_data.get("detections") == detections
+                    and found_data.get("zones") == data.get("zones")
+                    and found_data.get("objects") == data.get("objects")
+                    and bool(_summary(found)))
+
+        if (url and len(self.hass.config_entries.async_entries("frigate")) == 1
+                and safe_id(review_id) and isinstance(detections, list) and detections
+                and all(safe_id(event) for event in detections)):
+            # Keep the existing event endpoint for older Frigate versions, but a tracked object may
+            # belong to a different review. Try the exact review ID before spending on a second vision
+            # request. Both local reads share the same short deadline; neither fetches any footage.
+            paths = (("event", f"/api/review/event/{quote(detections[0], safe='')}"),
+                     ("review", f"/api/review/{quote(review_id, safe='')}"))
+            recovered = None
+            try:
+                async with asyncio.timeout(COVER_LOOKUP_TIMEOUT):
+                    for method, path in paths:
+                        if not current():
+                            return
+                        try:
+                            async with async_get_clientsession(self.hass).get(f"{url}{path}") as resp:
+                                found = await resp.json() if resp.status == 200 else None
+                        except Exception as err:  # noqa: BLE001 - try the other local endpoint if available
+                            _LOGGER.debug("Sentient couldn't read Frigate's review summary: %s", err)
+                            continue
+                        if matches(found):
+                            recovered = method, found
+                            break
+            except Exception as err:  # noqa: BLE001 - ordinary cover still works if metadata is unavailable
+                _LOGGER.debug("Sentient couldn't recover Frigate's review summary: %s", err)
+            if recovered and current():
+                method, found = recovered
+                result = await self.async_watch(found, frigate_summary=True, cover=True)
+                if result.get("recorded"):
+                    self.recovered_summaries[method] += 1
                 return
         if current():
             await self.async_watch(review, cover=True)

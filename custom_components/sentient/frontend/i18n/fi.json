@@ -833,6 +833,7 @@
  "PUT AWAY": "LAITTAA POIS",
  "Parcel": "Paketti",
  "Party": "Juhlat",
+ "Past start forecasts: mean error {a} min ({b} checked)": "Aiemmat käynnistyshetken ennusteet: keskimääräinen virhe {a} min ({b} tarkistettu)",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "Ihmiset kameroissa: heidän reittinsä yhdestä toiseen, joku puutarhassa ilman porttia auki, kuka tahansa yöllä.",
  "Perimeter": "Piiri",
  "Perimeter clear": "Piiri vapaa",
@@ -1918,5 +1919,17 @@
  "Mark at least two spots, as far apart as you can. Four or more is better.": "Merkitse vähintään kaksi kohtaa mahdollisimman kaukana toisistaan. Neljä tai useampi on parempi.",
  "Use the better angle": "Käytä parempaa kulmaa",
  "Forget the last spot": "Unohda viimeinen kohta",
- "Stop marking spots": "Lopeta kohtien merkitseminen"
+ "Stop marking spots": "Lopeta kohtien merkitseminen",
+ "REVIEW TIMELINE": "TARKASTELE AIKAJANAA",
+ "REPLAY UNAVAILABLE": "TOISTO EI OLE KÄYTETTÄVISSÄ",
+ "OBSERVED": "HAVAITTU",
+ "INFERRED": "PÄÄTELTY",
+ "FIRST RECORD": "ENSIMMÄINEN MERKINTÄ",
+ "LAST RECORD": "VIIMEINEN MERKINTÄ",
+ "Retained records only. Missing records do not mean nothing happened.": "Vain säilytetyt merkinnät. Puuttuvat merkinnät eivät tarkoita, ettei mitään tapahtunut.",
+ "INCIDENT EVIDENCE": "TAPAHTUMAN TODISTEET",
+ "NO RECORDS RETAINED": "EI SÄILYTETTYJÄ MERKINTÖJÄ",
+ "NEARBY TIMELINE RECORDS": "AJALLISESTI LÄHEISET MERKINNÄT",
+ "Close in time does not mean connected.": "Ajallinen läheisyys ei tarkoita yhteyttä.",
+ "More records were omitted.": "Muita merkintöjä jätettiin pois."
 }

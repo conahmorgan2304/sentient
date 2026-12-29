@@ -833,6 +833,7 @@
  "PUT AWAY": "GUARDAR",
  "Parcel": "Encomenda",
  "Party": "Festa",
+ "Past start forecasts: mean error {a} min ({b} checked)": "Previsões anteriores ao iniciar: erro médio de {a} min ({b} verificadas)",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "Pessoas nas câmeras: o trajeto de uma para outra, alguém no jardim sem portão aberto, alguém por perto à noite.",
  "Perimeter": "Perímetro",
  "Perimeter clear": "Perímetro livre",
@@ -1918,5 +1919,17 @@
  "Mark at least two spots, as far apart as you can. Four or more is better.": "Marque pelo menos dois pontos, o mais distantes possível. Quatro ou mais é melhor.",
  "Use the better angle": "Usar o ângulo melhor",
  "Forget the last spot": "Esquecer o último ponto",
- "Stop marking spots": "Parar de marcar pontos"
+ "Stop marking spots": "Parar de marcar pontos",
+ "REVIEW TIMELINE": "REVISAR LINHA DO TEMPO",
+ "REPLAY UNAVAILABLE": "REPRODUÇÃO INDISPONÍVEL",
+ "OBSERVED": "OBSERVADO",
+ "INFERRED": "INFERIDO",
+ "FIRST RECORD": "PRIMEIRO REGISTRO",
+ "LAST RECORD": "ÚLTIMO REGISTRO",
+ "Retained records only. Missing records do not mean nothing happened.": "Apenas registros mantidos. A ausência de registros não significa que nada aconteceu.",
+ "INCIDENT EVIDENCE": "EVIDÊNCIAS DO INCIDENTE",
+ "NO RECORDS RETAINED": "NENHUM REGISTRO MANTIDO",
+ "NEARBY TIMELINE RECORDS": "REGISTROS PRÓXIMOS NO TEMPO",
+ "Close in time does not mean connected.": "Proximidade no tempo não significa conexão.",
+ "More records were omitted.": "Outros registros foram omitidos."
 }

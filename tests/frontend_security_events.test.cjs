@@ -225,3 +225,49 @@ test('route reviews show exact observations and submit only the displayed token'
   await panel._routeReviewAction('scan');
   assert.equal(sent.length, 3);
 });
+
+test('incident context uses selected ID, separates recorded evidence from nearby timeline and never claims complete history', async () => {
+  const panel = new Panel();
+  const els = Object.fromEntries(['tlcontext', 'tlcount', 'tldig', 'tlf', 'tllist'].map(id =>
+    [id, {querySelectorAll: () => [], getRootNode: () => ({activeElement: null}), replaceChildren() {this.innerHTML = '';}}]));
+  panel._$ = id => els[id];
+  panel.isConnected = true;
+  panel._view = "timeline";
+  panel._innerScope = () => ({guest: false, key: "admin"});
+  const sent = [];
+  const result = {
+    from:"2026-12-29T10:00:00Z", to:"2026-12-29T10:30:00Z",
+    anchor_start:"2026-12-29T10:15:00Z", anchor_end:"2026-12-29T10:15:00Z",
+    evidence:[{time:"2026-12-29T10:15:00Z", text:"<unknown reading>", status:"unknown"}],
+    items:[{time:"2026-12-29T10:02:00Z", text:"A nearby announcement", kind:"said"}], total:2,
+  };
+  panel._hass = {user:{is_admin:true}, callWS: async msg => {sent.push(msg); return result;}};
+  await panel._openTimelineContext("incident-one", true);
+  assert.equal(JSON.stringify(sent[0]), JSON.stringify({type:"sentient/timeline/context", incident_id:"incident-one"}));
+  assert.equal(els.tllist.hidden, true);
+  assert.match(els.tlcontext.innerHTML, /Retained records only.*INCIDENT EVIDENCE.*&lt;unknown reading&gt;.*UNKNOWN.*NEARBY TIMELINE RECORDS/s);
+  assert.match(els.tlcontext.innerHTML, /Close in time does not mean connected\./);
+  assert.match(els.tlcontext.innerHTML, /More records were omitted\./);
+  assert.doesNotMatch(els.tlcontext.innerHTML, /<unknown reading>/);
+  panel._hass.user.is_admin = false;
+  await panel._openTimelineContext("incident-two", true);
+  assert.equal(sent.length, 1);
+});
+
+test('a stale incident request cannot reopen a closed or changed-scope context', async () => {
+  const panel = new Panel();
+  panel.isConnected = true;
+  panel._view = "timeline";
+  let scope = {guest:false, key:"admin"}, resolve;
+  panel._innerScope = () => scope;
+  let draws = 0;
+  panel._drawTimelineContext = () => {draws++;};
+  panel._hass = {user:{is_admin:true}, callWS: () => new Promise(r => { resolve = r; })};
+  const pending = panel._openTimelineContext("selected", false);
+  scope = {guest:true, key:"guest"};
+  panel._tlContext = null;
+  resolve({evidence:[], items:[], total:0});
+  await pending;
+  assert.equal(panel._tlContext, null);
+  assert.equal(draws, 1);
+});

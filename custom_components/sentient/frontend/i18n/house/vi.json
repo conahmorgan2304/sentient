@@ -1,4 +1,7 @@
 {
+ "Review incidents and nearby timeline records, shape gardens and add connected room sections with more furnishings.": "Xem lại sự cố và các bản ghi dòng thời gian gần đó, chỉnh hình dạng khu vườn và thêm các phần phòng liền kề cùng nhiều đồ nội thất hơn.",
+ "More battery and room-temperature questions are answered locally; rehearsals and appliance forecasts stay grounded in recorded evidence.": "Nhiều câu hỏi về pin và nhiệt độ phòng được trả lời cục bộ hơn; diễn tập và dự báo thiết bị dựa trên bằng chứng đã ghi.",
+ "Optional local AI fault drafts and reuse of exact Frigate review summaries can avoid unnecessary cloud requests.": "Bản nháp báo lỗi AI cục bộ tùy chọn và tái sử dụng bản tóm tắt Frigate khớp chính xác có thể tránh yêu cầu đám mây không cần thiết.",
  "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "Khi hệ thống sưởi báo nhiệt độ mới chậm, Sentient chỉ trả lời ngắn gọn một lần và chỉ nói lại nếu không thành công.",
  "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "So sánh nhiệt độ các phòng không còn kết thúc bằng “Tôi không thể xác nhận nhiệt độ chính xác”, và giờ nói bằng chữ cũng được kiểm tra.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "Các câu hỏi về việc một camera cụ thể có phát hiện ai trong vài giờ qua hay không giờ có thể được trả lời trực tiếp từ bản ghi, không cần AI.",
@@ -2338,5 +2341,14 @@
  "Sound": "Âm thanh",
  "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "Tính năng nhận diện tư thế đã được gỡ bỏ: khung xương, các lượt kiểm tra cơ thể và phần cài đặt của chúng. Các lượt ghé thăm dài vẫn phát từ đầu đến cuối.",
  "Somebody has been hanging about at the {a} camera for about {b} minutes": "Có người đang lảng vảng ở camera {a} khoảng {b} phút rồi",
- "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "Mới, tắt cho đến khi bạn bật (Cài đặt › An ninh camera): cảnh báo khi có người lảng vảng gần xe hoặc nhà vài phút, vào bất kỳ giờ nào."
+ "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "Mới, tắt cho đến khi bạn bật (Cài đặt › An ninh camera): cảnh báo khi có người lảng vảng gần xe hoặc nhà vài phút, vào bất kỳ giờ nào.",
+ "Add corners": "Thêm góc",
+ "Resize garden": "Đổi kích thước khu vườn",
+ "Add a room part": "Thêm một phần phòng",
+ "Footstool": "Ghế kê chân",
+ "Cot": "Nôi trẻ em",
+ "Wooden fence": "Hàng rào gỗ",
+ "Picket fence": "Hàng rào cọc",
+ "Garden bench": "Ghế băng sân vườn",
+ "Rabbit hutch": "Chuồng thỏ"
 }

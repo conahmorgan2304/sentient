@@ -1166,6 +1166,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             ),
             vol.Required("ai_routing_enabled", **d("ai_routing_enabled", False)): selector.BooleanSelector(),
             vol.Required("ai_routing_background_trial", **d("ai_routing_background_trial", False)): selector.BooleanSelector(),
+            vol.Required("ai_routing_local_fault_drafts", **d("ai_routing_local_fault_drafts", False)): selector.BooleanSelector(),
             vol.Required("ai_routing_background_trial_daily_limit", **d("ai_routing_background_trial_daily_limit", 0)): selector.NumberSelector(
                 selector.NumberSelectorConfig(min=0, max=1000, step=1, mode=selector.NumberSelectorMode.BOX)),
             vol.Required(CONF_HYBRID_AI_ROUTING, **d(CONF_HYBRID_AI_ROUTING, False)): selector.BooleanSelector(),

@@ -833,6 +833,7 @@
  "PUT AWAY": "УБРАТЬ",
  "Parcel": "Посылка",
  "Party": "Вечеринка",
+ "Past start forecasts: mean error {a} min ({b} checked)": "Предыдущие прогнозы при запуске: средняя ошибка {a} мин (проверено {b})",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "Люди на камерах: их маршрут от одного к другому, кто-то в саду без открывающихся ворот, кто-то ночью.",
  "Perimeter": "Периметр",
  "Perimeter clear": "Периметр чист",
@@ -1918,5 +1919,17 @@
  "Mark at least two spots, as far apart as you can. Four or more is better.": "Отметьте хотя бы две точки как можно дальше друг от друга. Лучше четыре или больше.",
  "Use the better angle": "Использовать лучший угол",
  "Forget the last spot": "Забыть последнюю точку",
- "Stop marking spots": "Закончить отмечать точки"
+ "Stop marking spots": "Закончить отмечать точки",
+ "REVIEW TIMELINE": "ПРОСМОТРЕТЬ ХРОНОЛОГИЮ",
+ "REPLAY UNAVAILABLE": "ПОВТОР НЕДОСТУПЕН",
+ "OBSERVED": "НАБЛЮДАЛОСЬ",
+ "INFERRED": "ВЫВОД",
+ "FIRST RECORD": "ПЕРВАЯ ЗАПИСЬ",
+ "LAST RECORD": "ПОСЛЕДНЯЯ ЗАПИСЬ",
+ "Retained records only. Missing records do not mean nothing happened.": "Только сохранённые записи. Отсутствие записей не означает, что ничего не произошло.",
+ "INCIDENT EVIDENCE": "СВИДЕТЕЛЬСТВА ИНЦИДЕНТА",
+ "NO RECORDS RETAINED": "НЕТ СОХРАНЁННЫХ ЗАПИСЕЙ",
+ "NEARBY TIMELINE RECORDS": "БЛИЗКИЕ ПО ВРЕМЕНИ ЗАПИСИ",
+ "Close in time does not mean connected.": "Близость по времени не означает связи.",
+ "More records were omitted.": "Другие записи опущены."
 }

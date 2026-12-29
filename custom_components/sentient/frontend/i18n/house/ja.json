@@ -1,4 +1,7 @@
 {
+ "Review incidents and nearby timeline records, shape gardens and add connected room sections with more furnishings.": "インシデントとその前後のタイムライン記録を確認し、庭の形を編集して、つながった部屋の区画や家具を追加できます。",
+ "More battery and room-temperature questions are answered locally; rehearsals and appliance forecasts stay grounded in recorded evidence.": "バッテリーや室温に関するより多くの質問にローカルで回答し、リハーサルや家電の予測は記録された証拠に基づきます。",
+ "Optional local AI fault drafts and reuse of exact Frigate review summaries can avoid unnecessary cloud requests.": "任意のローカルAIによる不具合報告の下書きと、完全に一致するFrigateレビュー要約の再利用で、不要なクラウドリクエストを回避できます。",
  "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "暖房が新しい温度を報告するのに時間がかかるとき、Sentient は短く一度だけ返事をし、うまくいかなかった場合だけもう一度話します。",
  "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "部屋の温度を比べたときに「正確な温度を確認できません」で終わることがなくなり、言葉で言った時刻も確認されます。",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "指定したカメラが過去数時間に誰かを検知したかどうかは、AIを使わず、その記録から直接回答できるようになりました。",
@@ -2338,5 +2341,14 @@
  "Sound": "音声",
  "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "姿勢検出を削除しました。骨格表示、体のチェック、その設定がなくなります。長い訪問は引き続き最初から最後まで再生されます。",
  "Somebody has been hanging about at the {a} camera for about {b} minutes": "{a}カメラのそばで約{b}分間、誰かがうろついています",
- "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "新機能（オンにするまでオフ、設定 › カメラセキュリティ）：誰かが車や家のそばを数分うろつくと、時間帯を問わず知らせます。"
+ "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "新機能（オンにするまでオフ、設定 › カメラセキュリティ）：誰かが車や家のそばを数分うろつくと、時間帯を問わず知らせます。",
+ "Add corners": "角を追加",
+ "Resize garden": "庭のサイズを変更",
+ "Add a room part": "部屋の一部を追加",
+ "Footstool": "足置き",
+ "Cot": "ベビーベッド",
+ "Wooden fence": "木製フェンス",
+ "Picket fence": "ピケットフェンス",
+ "Garden bench": "庭のベンチ",
+ "Rabbit hutch": "ウサギ小屋"
 }

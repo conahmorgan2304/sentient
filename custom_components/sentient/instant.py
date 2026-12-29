@@ -521,10 +521,14 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
         if guest:
             return None
         if (language or "en").lower().partition("-")[0] == "en":
-            from .batteries import TYPE_QUESTION, answer_type
+            from .batteries import LEVEL_QUESTION, LOW_QUESTION, TYPE_QUESTION, answer_level, answer_low, answer_type
 
             if battery := TYPE_QUESTION.fullmatch(text):
                 return answer_type(hass, readable, battery.group("name"))
+            if battery := LEVEL_QUESTION.fullmatch(text):
+                return answer_level(hass, readable, battery)
+            if LOW_QUESTION.fullmatch(text):
+                return answer_low(hass, readable, options)
         if SECURITY.search(text) and re.search(r"\b(locked up|all locked|secure|anything (left )?open)\b", text, re.I):
             from .security import check_for_voice
 

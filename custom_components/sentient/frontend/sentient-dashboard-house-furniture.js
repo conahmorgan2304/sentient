@@ -143,6 +143,12 @@ export const FURNITURE = {
     return [tin(w / 2, d / 2, s * .24, 0, .3, 1.1, CLAY, 1.3), tin(w / 2, d / 2, s * .33, .27, .31, 1.25, CLAY), tin(w / 2, d / 2, s * .27, .31, .315, .8, DARK), tin(w / 2, d / 2, .018, .3, .6, .9, DARK),
       at(0, 0, .3, .42, .74, .9, .5), at(-.24, .06, .2, .5, .8, 1.1, .3), at(.23, .1, .21, .46, .76, 1.2, .3), at(.05, -.24, .2, .54, .86, 1, .3), at(-.02, .26, .17, .44, .68, 1.25, .3), at(.02, 0, .22, .7, 1.02, 1.3, .15)];
   }],
+  footstool:["Footstool", .55, .45, (w, d) => [box(0, .12, 0, w, .32, d, .9, CLOTH), box(0, .32, 0, w, .4, d, 1.18, CLOTH),
+    ...legs(w, d, .12, Math.min(w, d) * .12, .85, DARK, Math.min(w, d) * .08)]],
+  cot:["Cot", .75, 1.35, (w, d) => [box(0, .15, 0, w, .28, d, .95, OAK), box(w * .08, .28, d * .05, w * .92, .39, d * .95, 1.12, LINEN),
+    ...[0, w * .92].flatMap((x) => [box(x, .7, 0, x + w * .08, .76, d, 1.1, OAK),
+      ...Array.from({length:8}, (_, i) => bit(x, .28, d * (i + .2) / 8, x + w * .08, .72, d * (i + .52) / 8, 1, OAK))]),
+    ...[0, d * .94].map((z) => box(0, .1, z, w, .76, z + d * .06, .9, OAK))]],
   /* things that switch on: small ones stand on whatever is under them (settle) */
   kettle:["Kettle", .2, .24, (w, d) => { const r = Math.min(w, d) * .42; return [tin(w / 2, d / 2, r * 1.05, 0, .025, .8, GLASS), tin(w / 2, d / 2, r, .025, .2, 1.3, STEEL, .78), tin(w / 2, d / 2, r * .74, .2, .215, 1, GLASS), tin(w / 2, d / 2, r * .16, .215, .235, 1, GLASS),
     bit(w / 2 - .012, .05, d / 2 - r * 1.5, w / 2 + .012, .2, d / 2 - r * 1.28, .9, GLASS), bit(w / 2 - .012, .19, d / 2 - r * 1.5, w / 2 + .012, .21, d / 2 - r * .6, .9, GLASS), bit(w / 2 - .018, .15, d / 2 + r * .7, w / 2 + .018, .185, d / 2 + r * 1.2, 1.3, STEEL)]; }],

@@ -1,4 +1,7 @@
 {
+ "Review incidents and nearby timeline records, shape gardens and add connected room sections with more furnishings.": "Tarkastele tapahtumia ja niitä lähellä olevia aikajanan merkintöjä, muotoile puutarhoja ja lisää yhdistettyjä huoneenosia sekä uusia kalusteita.",
+ "More battery and room-temperature questions are answered locally; rehearsals and appliance forecasts stay grounded in recorded evidence.": "Useampiin akku- ja huonelämpötilakysymyksiin vastataan paikallisesti; harjoittelut ja laite-ennusteet perustuvat tallennettuun näyttöön.",
+ "Optional local AI fault drafts and reuse of exact Frigate review summaries can avoid unnecessary cloud requests.": "Valinnaiset paikallisen tekoälyn vikaraporttiluonnokset ja täsmälleen vastaavien Frigate-yhteenvetojen uudelleenkäyttö voivat välttää turhia pilvipyyntöjä.",
  "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "Kun lämmitys ilmoittaa uuden lämpötilan hitaasti, Sentient vastaa kerran lyhyesti ja puhuu uudelleen vain, jos se ei onnistunut.",
  "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "Huoneiden lämpötilojen vertailu ei enää pääty lauseeseen ”En voi vahvistaa tarkkaa lämpötilaa”, ja myös sanoin sanotut kellonajat tarkistetaan.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "Kysymyksiin siitä, havaitsiko tietty kamera jonkun viime tuntien aikana, voidaan nyt vastata suoraan sen tallenteista ilman tekoälyä.",
@@ -2338,5 +2341,14 @@
  "Sound": "Ääni",
  "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "Asennon tunnistus on poistettu: luurangot, kehon tarkistukset ja niiden asetukset. Pitkät käynnit toistuvat edelleen alusta loppuun.",
  "Somebody has been hanging about at the {a} camera for about {b} minutes": "Joku on norkoillut kameran {a} luona noin {b} minuuttia",
- "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "Uutta, pois päältä kunnes otat sen käyttöön (Asetukset › Kameravalvonta): hälytys, kun joku norkoilee auton tai talon luona pari minuuttia, mihin aikaan tahansa."
+ "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "Uutta, pois päältä kunnes otat sen käyttöön (Asetukset › Kameravalvonta): hälytys, kun joku norkoilee auton tai talon luona pari minuuttia, mihin aikaan tahansa.",
+ "Add corners": "Lisää kulmia",
+ "Resize garden": "Muuta puutarhan kokoa",
+ "Add a room part": "Lisää huoneen osa",
+ "Footstool": "Rahi",
+ "Cot": "Pinnasänky",
+ "Wooden fence": "Puuaita",
+ "Picket fence": "Säleaita",
+ "Garden bench": "Puutarhapenkki",
+ "Rabbit hutch": "Kanin koppi"
 }

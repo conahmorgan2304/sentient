@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.15.0": [
+        "Review incidents and nearby timeline records, shape gardens and add connected room sections with more furnishings.",
+        "More battery and room-temperature questions are answered locally; rehearsals and appliance forecasts stay grounded in recorded evidence.",
+        "Optional local AI fault drafts and reuse of exact Frigate review summaries can avoid unnecessary cloud requests.",
+    ],
     "2.14.2": [
         "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.",
         "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.",

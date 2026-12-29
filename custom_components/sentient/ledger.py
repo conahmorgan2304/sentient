@@ -278,6 +278,18 @@ class Ledger:
         await self.async_flush()
         return await self.db.call(lambda conn: self.db.changes(conn, **kwargs))
 
+    async def async_preceding(self, entities: list[str], before: float) -> list[dict[str, Any]]:
+        """One last recorded transition per named entity strictly before a rehearsal window.
+
+        Use the entity/time index on the database worker; no present-day state is substituted.
+        """
+        from math import nextafter
+
+        await self.async_flush()
+        end = nextafter(before, float("-inf"))
+        return await self.db.call(lambda conn: [row for entity in entities
+                                                for row in self.db.changes(conn, entities=[entity], until=end, limit=1)])
+
     async def async_first(self) -> float | None:
         """How far back the full record goes."""
         return await self.db.call(self.db.first_change)

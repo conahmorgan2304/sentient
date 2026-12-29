@@ -13,8 +13,11 @@ log and working backwards. Once a night, when the house is quiet, this takes the
 3. **Keeps it on the Mind page** to copy, or dismiss. Nothing is changed automatically. The same fault
    isn't written up twice; one that comes back after a new version is reopened with what happened since.
 
-Setting "Write up what it can't fix" (Settings → Mind, on by default; it needs the reliability log). At most one AI job
-and one repeated question a night. Off: nothing is written, and what was is deleted. Kept for 60 days.
+Setting "Write up what it can't fix" (Settings → Mind, on by default; it needs the reliability log). At most one
+write-up and one repeated question at each background look. An optional local-first draft (AI looks, off by default)
+uses the confirmed zero-estimate alternative; it can fall back once to the ordinary AI if unsupported or unsuccessful.
+Local drafts are untried suggestions and never establish a real cause by themselves. Turning off write-ups deletes
+all reports. Turning off only local-first drafts keeps existing reports, labelled as drafts. Kept for 60 days.
 """
 from __future__ import annotations
 
@@ -142,8 +145,10 @@ def check_fix(where: str, fix: str) -> str | None:
 
 def as_text(item: dict[str, Any]) -> str:
     """One write-up to copy: for a pull request, an issue or a coding assistant."""
-    out = [f"# {item['title']}", "", f"Sentient {item['version']}. Seen {len(item['turns'])} time{'s' if len(item['turns']) != 1 else ''}.",
-           "", "## What happened"]
+    out = [f"# {item['title']}", "", f"Sentient {item['version']}. Seen {len(item['turns'])} time{'s' if len(item['turns']) != 1 else ''}."]
+    if item.get("local_draft"):
+        out += ["", "Local AI draft from the configured alternative. Check the evidence, code and suggested test yourself."]
+    out += ["", "## What happened"]
     for t in item["turns"][:4]:
         out += [f"- {t['time'][:16].replace('T', ' ')} UTC. Asked: \"{t['asked']}\" Said: \"{t['said']}\"",
                 f"  Tools: {', '.join(t['tools']) or 'none'}. Noted: {t['detail'] or 'nothing more'}"]
@@ -162,6 +167,7 @@ class WriteUps:
         self.hass, self.options, self._rt = hass, options, rt
         self._store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.{entry_id}.writeups", private=True)
         self.items: list[dict[str, Any]] = []  # newest first
+        self._generation = 0  # forget must invalidate in-flight results too
         self.settled: dict[str, dict[str, str]] = {}  # fault id -> {time, how, version}: answered now, or dismissed
 
     @property
@@ -179,6 +185,7 @@ class WriteUps:
             self.clear()
 
     def clear(self) -> None:
+        self._generation += 1
         self.items, self.settled = [], {}
         self._save()
 
@@ -218,6 +225,13 @@ class WriteUps:
             # mode neither the existing retry nor the write-up calls an agent.
             reliability.notice_cases(fault["kind"] for fault in faults(reliability.records))
             return None
+        from .background_trial import local_fault_enabled, resources_ready
+
+        stamp = self._stamp(rt)
+        options = self.options
+        if local_fault_enabled(options) and (
+                rt.ai.capped or rt.ai._background_busy() or not resources_ready(self.hass, rt)):
+            return None
         oldest = (dt_util.utcnow() - KEEP).isoformat()
         self.items = [i for i in self.items if i["made"] >= oldest]
         self.settled = {k: v for k, v in self.settled.items() if v["time"] >= oldest}
@@ -225,7 +239,7 @@ class WriteUps:
             if not self._due(fault):
                 continue
             again = await self._again(rt, fault)
-            if not self._allowed(rt):
+            if not self._current(rt, options, stamp):
                 return None
             if again is not None and again["why"] is None:
                 self._settle(fault["id"], "answered")
@@ -257,15 +271,31 @@ class WriteUps:
             return None
         return {"time": dt_util.utcnow().isoformat(), "said": found["said"][:300], "why": found["why"]}
 
+    def _stamp(self, rt):
+        return (self._generation, rt.ai._generation, getattr(rt.speech, "_privacy_generation", 0),
+                getattr(rt.speech, "_guest_generation", 0))
+
+    def _current(self, rt, options, stamp):
+        return (self.options is options and self._rt() is rt and self._allowed(rt)
+                and stamp == self._stamp(rt))
+
     async def _write(self, rt: Any, fault: dict[str, Any], again: dict[str, Any] | None) -> str | None:
         from .ai import async_generate
+        from .background_trial import local_fault_enabled, resources_ready
         from .reliability import KINDS
+
+        owner = rt.ai
+        options = self.options
+        stamp = self._stamp(rt)
+
+        def current():
+            return self._current(rt, options, stamp)
 
         tool = fault["tool"].split("+")[0].split("__")[-1]
         source = await self.hass.async_add_executor_job(source_of, tool) if tool else None
         if not source:
             source = await self.hass.async_add_executor_job(_checker, fault["kind"])
-        if not source or not self._allowed(rt):
+        if not source or not current():
             return None
         # Never forward household YAML, tool arguments, error details or transcripts.
         evidence = {"question_retried": again is not None, "turns": [
@@ -285,23 +315,53 @@ class WriteUps:
         }
         if entity := self.options.get(CONF_SMART_AI) or self.options.get(CONF_AI_TASK_ENTITY):
             data["entity_id"] = entity
-        try:
-            answer = (await async_generate(self.hass, data, 90)).get("data") or {}
-        except Exception as err:  # noqa: BLE001 - tried again another night
-            _LOGGER.debug("Couldn't write up a fault: %s", err)
-            return None
-        if not self._allowed(rt) or not isinstance(answer, dict) or not all(
+        local_draft = False
+        answer = None
+        if local_fault_enabled(options):
+            async def validate(value):
+                # A small model can invent plausible filenames and code. Only
+                # accept the exact file it was shown, with a bounded, syntactically
+                # valid suggestion. This is not evidence that the code works.
+                return (value.get("where", "").strip() == source[0]
+                        and all(isinstance(value.get(k), str) and 0 < len(value[k].strip()) <= limit
+                                for k, limit in (("cause", 1500), ("fix", 6000), ("test", 800)))
+                        and await self.hass.async_add_executor_job(check_fix, source[0], value["fix"]) is None)
+
+            status, answer, attempted = await owner.background_trial.async_fault_draft(rt, data, current, validate)
+            if status == "defer" or not current():
+                return None
+            local_draft = status == "local"
+            if not local_draft:
+                # An interruption, changing privacy or busy cameras must not
+                # turn into an unexpected extra cloud call. An unavailable or
+                # invalid local provider may use the original provider instead.
+                if owner._background_busy() or not resources_ready(self.hass, rt):
+                    return None
+                if not attempted and not owner.spend("fault write-up"):
+                    return None
+        if not local_draft:
+            try:
+                # Existing providers keep their normal fallback policy, but
+                # do not repeat a busy ordinary request after a local failure.
+                result = (await async_generate(self.hass, data, 90, retry_busy=False)
+                          if local_fault_enabled(options) else await async_generate(self.hass, data, 90))
+                answer = result.get("data") or {}
+            except Exception as err:  # noqa: BLE001 - tried again another night
+                _LOGGER.debug("Couldn't write up a fault: %s", err)
+                return None
+        if not current() or not isinstance(answer, dict) or not all(
                 isinstance(answer.get(k), str) and answer[k].strip() for k in ("cause", "where", "fix", "test")):
             return None
         first = fault["turns"][0]
         sure = answer.get("sure") if answer.get("sure") in ("high", "medium", "low") else "low"
         caution = await self.hass.async_add_executor_job(check_fix, answer["where"], answer["fix"])
-        if not self._allowed(rt):
+        if not current():
             return None
         item = {"id": fault["id"], "made": dt_util.utcnow().isoformat(), "version": self._version(), "kind": fault["kind"],
                 "title": f"{KINDS[fault['kind']]}: \"{first['asked'][:80]}\"", "turns": fault["turns"][:10], "again": again,
                 "cause": answer["cause"].strip()[:1500], "where": answer["where"].strip()[:200], "fix": answer["fix"].strip()[:6000],
-                "test": answer["test"].strip()[:800], "sure": "low" if caution else sure, "caution": caution}
+                "test": answer["test"].strip()[:800], "sure": "low" if caution or local_draft else sure,
+                "caution": caution, **({"local_draft": True} if local_draft else {})}
         self.items = [item, *(i for i in self.items if i["id"] != item["id"])][:MOST]
         self.settled.pop(item["id"], None)
         self._save()
@@ -310,4 +370,5 @@ class WriteUps:
 
     def listing(self) -> list[dict[str, Any]]:
         return [{**{k: i[k] for k in ("id", "made", "title", "cause", "where", "sure", "caution")}, "times": len(i["turns"]),
-                 "text": as_text(i)} for i in self.items]
+                 "title": f"Local AI draft: {i['title']}" if i.get("local_draft") else i["title"],
+                 "text": as_text(i), **({"local_draft": True} if i.get("local_draft") else {})} for i in self.items]

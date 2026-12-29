@@ -462,3 +462,44 @@ test("Visual evidence playback asks for the exact event and waits for playback",
     await browser.close();
   }
 });
+
+test("Timeline review opens retained context, returns to normal list and hides controls from non-admins", {
+  skip: !chromium && !process.env.CI && "playwright isn't installed",
+}, async () => {
+  const fixture = JSON.parse(fs.readFileSync(FIXTURES[1], "utf8"));
+  const browser = await chromium.launch();
+  try {
+    for (const admin of [true, false]) {
+      const { page, errors } = await openPage(browser, fixture, admin);
+      await page.evaluate(() => window.__panel._show("timeline", true));
+      await settle(page);
+      if (admin) {
+        await page.waitForFunction(() => window.__panel.shadowRoot.querySelector('[data-act="tlcontext"]'));
+        // Record the selected anchor and give the page a deterministic replay response.
+        await page.evaluate(() => {
+          const hass = window.__hass;
+          const original = hass.callWS.bind(hass);
+          hass.callWS = msg => {
+            if (msg.type !== "sentient/timeline/context") return original(msg);
+            window.__contextRequest = msg;
+            return Promise.resolve({from: msg.item_time, to: msg.item_time,
+              anchor_start: msg.item_time, anchor_end: msg.item_time, evidence:[],
+              items:[{time:msg.item_time, kind:"noticed", text:"Retained nearby record"}], total:1});
+          };
+        });
+        assert.ok(await tap(page, "tlcontext"));
+        await page.waitForFunction(() => window.__panel.shadowRoot.getElementById("tlcontext").textContent.includes("Retained nearby record"));
+        assert.equal(await page.evaluate(() => window.__contextRequest.type), "sentient/timeline/context");
+        assert.equal(await page.evaluate(() => window.__panel.shadowRoot.getElementById("tllist").hidden), true);
+        assert.ok(await tap(page, "tlcontextback"));
+        assert.equal(await page.evaluate(() => window.__panel.shadowRoot.getElementById("tlcontext").hidden), true);
+        assert.equal(await page.evaluate(() => window.__panel.shadowRoot.getElementById("tllist").hidden), false);
+        assert.equal(await page.evaluate(() => window.__panel.shadowRoot.getElementById("tlcontext").textContent), "");
+      } else {
+        assert.equal(await page.evaluate(() => Boolean(window.__panel.shadowRoot.querySelector('[data-act="tlcontext"]'))), false);
+      }
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+  } finally { await browser.close(); }
+});

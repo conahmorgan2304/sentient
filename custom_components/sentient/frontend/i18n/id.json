@@ -833,6 +833,7 @@
  "PUT AWAY": "MENYIMPAN",
  "Parcel": "Paket",
  "Party": "Pesta",
+ "Past start forecasts: mean error {a} min ({b} checked)": "Perkiraan awal sebelumnya: galat rata-rata {a} mnt ({b} diperiksa)",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "Orang-orang yang ada di kamera: rute mereka dari satu tempat ke tempat lain, seseorang di taman tanpa gerbang terbuka, siapa pun di malam hari.",
  "Perimeter": "Perimeter",
  "Perimeter clear": "Perimeter aman",
@@ -1918,5 +1919,17 @@
  "Mark at least two spots, as far apart as you can. Four or more is better.": "Tandai setidaknya dua titik, sejauh mungkin satu sama lain. Empat atau lebih akan lebih baik.",
  "Use the better angle": "Gunakan sudut yang lebih baik",
  "Forget the last spot": "Lupakan titik terakhir",
- "Stop marking spots": "Berhenti menandai titik"
+ "Stop marking spots": "Berhenti menandai titik",
+ "REVIEW TIMELINE": "TINJAU LINIMASA",
+ "REPLAY UNAVAILABLE": "PEMUTARAN ULANG TIDAK TERSEDIA",
+ "OBSERVED": "TERAMATI",
+ "INFERRED": "DISIMPULKAN",
+ "FIRST RECORD": "CATATAN PERTAMA",
+ "LAST RECORD": "CATATAN TERAKHIR",
+ "Retained records only. Missing records do not mean nothing happened.": "Hanya catatan yang tersimpan. Tidak adanya catatan bukan berarti tidak terjadi apa-apa.",
+ "INCIDENT EVIDENCE": "BUKTI INSIDEN",
+ "NO RECORDS RETAINED": "TIDAK ADA CATATAN TERSIMPAN",
+ "NEARBY TIMELINE RECORDS": "CATATAN LINIMASA BERDEKATAN",
+ "Close in time does not mean connected.": "Waktu yang berdekatan tidak berarti saling terkait.",
+ "More records were omitted.": "Catatan lainnya tidak ditampilkan."
 }

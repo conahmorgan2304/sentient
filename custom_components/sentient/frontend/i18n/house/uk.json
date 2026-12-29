@@ -1,4 +1,7 @@
 {
+ "Review incidents and nearby timeline records, shape gardens and add connected room sections with more furnishings.": "Переглядайте інциденти та сусідні записи хронології, змінюйте форму саду й додавайте з'єднані частини кімнат та нові меблі.",
+ "More battery and room-temperature questions are answered locally; rehearsals and appliance forecasts stay grounded in recorded evidence.": "Більше запитань про батареї та температуру в кімнатах отримують локальні відповіді; репетиції та прогнози приладів спираються на записані докази.",
+ "Optional local AI fault drafts and reuse of exact Frigate review summaries can avoid unnecessary cloud requests.": "Необов'язкові локальні чернетки звітів про збої ШІ та повторне використання точно відповідних підсумків Frigate можуть уникнути зайвих хмарних запитів.",
  "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "Коли опалення із запізненням повідомляє нову температуру, Sentient відповідає один раз і коротко, а знову говорить, лише якщо не вийшло.",
  "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "Порівняння температур у кімнатах більше не закінчується словами «Я не можу підтвердити точну температуру», а час, названий словами, теж перевіряється.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "На запитання, чи зафіксувала вказана камера когось за останні кілька годин, тепер можна відповідати безпосередньо за її записами, без ШІ.",
@@ -2338,5 +2341,14 @@
  "Sound": "Звук",
  "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "Розпізнавання пози вилучено: скелети, перевірки тіла та їхні налаштування. Довгі візити й далі відтворюються від початку до кінця.",
  "Somebody has been hanging about at the {a} camera for about {b} minutes": "Хтось тиняється біля камери {a} вже близько {b} хв",
- "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "Нове, вимкнено, доки ви не ввімкнете (Налаштування › Безпека камер): сповіщення, якщо хтось кілька хвилин тиняється біля авто чи будинку, у будь-яку годину."
+ "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "Нове, вимкнено, доки ви не ввімкнете (Налаштування › Безпека камер): сповіщення, якщо хтось кілька хвилин тиняється біля авто чи будинку, у будь-яку годину.",
+ "Add corners": "Додати кути",
+ "Resize garden": "Змінити розмір саду",
+ "Add a room part": "Додати частину кімнати",
+ "Footstool": "Підставка для ніг",
+ "Cot": "Дитяче ліжечко",
+ "Wooden fence": "Дерев’яний паркан",
+ "Picket fence": "Штахетник",
+ "Garden bench": "Садова лавка",
+ "Rabbit hutch": "Клітка для кроликів"
 }

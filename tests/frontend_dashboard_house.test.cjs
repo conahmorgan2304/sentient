@@ -1765,6 +1765,69 @@ test("two flights side by side are one staircase with a half landing", async () 
   assert.deepEqual(way.steps.slice(1, 3).map((step) => [step.f, step.p.map((v) => +v.toFixed(2))]), [[1, [-.4, .4]], [0, [.45, .4]]], "down the left flight and out at the foot of the right one");
 });
 
+test("a rectangular garden gets new corners and indoor rooms get a joined part, retained after saving", async () => withPage({width:1280, height:800}, async ({page, open}) => {
+  await open(true);
+  const plan = {floors:[{id:"f0", name:"Downstairs"}], rooms:[
+    {id:"home", name:"Living room", f:0, r:[-4, -2, 4, 2], kind:"living"},
+    {id:"yard", name:"Garden", f:0, r:[-4, 2, 4, 12], kind:"garden", out:1},
+  ], openings:[], stairs:[], items:[], places:{}};
+  // In Settings there is no live dashboard behind this editor. Disconnect the fixture card to match that entry point.
+  await page.evaluate((plan) => { settings.house = {plan}; card.remove(); edit(); }, plan);
+  const ed = page.locator(".house-editor"), peek = () => page.evaluate(() => document.querySelector(".house-editor").editor.peek());
+  await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
+  const at = async (x, z) => { const board = await ed.locator("svg.board").boundingBox(), now = await peek(); return [board.x + now.ox + x * now.s, board.y + now.oy + z * now.s]; };
+  await page.mouse.click(...await at(0, 4));
+  await ed.locator("[data-e=corners]").click();
+  assert.equal(await ed.locator("circle.grip.soft").count(), 4);
+  const from = await at(4, 7), to = await at(3, 7);
+  await page.mouse.move(...from); await page.mouse.down(); await page.mouse.move(...to, {steps:5}); await page.mouse.up();
+  const yard = (await peek()).plan.rooms.find((room) => room.id === "yard");
+  assert.deepEqual(yard.r, [-4, 2, 4, 12]);
+  assert.deepEqual(yard.shape, [[0, 0], [1, 0], [.875, .5], [1, 1], [0, 1]]);
+  await page.mouse.click(...await at(0, 0));
+  await ed.locator("[data-e=roompart]").click();
+  const part = (await peek()).plan.rooms.at(-1);
+  assert.equal(part.of, "home");
+  assert.equal(part.kind, "none");
+  const {wallsOf} = await module$("plan"), actual = (await peek()).plan;
+  assert(wallsOf(actual, 0).every((wall) => !(wall.rooms.some((r) => r.id === part.id) && wall.rooms.some((r) => r.id === "home"))), "the room part joins without an internal wall");
+  await ed.locator("[data-e=save]").click();
+  await page.waitForFunction(() => window.saved && !document.querySelector(".house-editor"));
+  const saved = await page.evaluate(() => window.saved.plan);
+  assert.deepEqual(saved.rooms.find((r) => r.id === "yard").shape, yard.shape);
+  assert.equal(saved.rooms.at(-1).of, "home");
+  await page.evaluate(() => { edit(); });
+  await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
+  assert.deepEqual((await peek()).plan.rooms, saved.rooms);
+}));
+
+test("a decorative fence is placed in an irregular garden and its rotation survives saving", async () => withPage({width:1280, height:800}, async ({page, open}) => {
+  await open(true);
+  const plan = {floors:[{id:"f0", name:"Downstairs"}], rooms:[
+    {id:"home", name:"Living room", f:0, r:[-4, -2, 4, 2], kind:"living"},
+    {id:"yard", name:"Garden", f:0, r:[-4, 2, 4, 12], kind:"garden", out:1, shape:[[0, 0], [1, 0], [.875, .5], [1, 1], [0, 1]]},
+  ], openings:[], stairs:[], items:[], places:{}};
+  // In Settings there is no live dashboard behind this editor. Disconnect the fixture card to match that entry point.
+  await page.evaluate((plan) => { settings.house = {plan}; card.remove(); edit(); }, plan);
+  const ed = page.locator(".house-editor"), peek = () => page.evaluate(() => document.querySelector(".house-editor").editor.peek());
+  await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
+  await ed.locator("[data-mode=furniture]").click();
+  await ed.locator("[data-add=woodfence]").click();
+  const fence = (await peek()).plan.items.at(-1);
+  assert.equal(fence.kind, "woodfence");
+  assert.equal(fence.device, undefined, "the fence is drawn furniture, not a claimed device");
+  const {holds} = await module$("ground");
+  assert(holds(plan.rooms[1], (fence.r[0] + fence.r[2]) / 2, (fence.r[1] + fence.r[3]) / 2), "the fence is in the garden");
+  await ed.locator("[data-e=twist]").click();
+  await ed.locator("[data-e=save]").click();
+  await page.waitForFunction(() => window.saved && !document.querySelector(".house-editor"));
+  const saved = await page.evaluate(() => window.saved.plan);
+  assert.equal(saved.items.at(-1).turn, 1);
+  await page.evaluate(() => { edit(); });
+  await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
+  assert.deepEqual((await peek()).plan.items, saved.items);
+}));
+
 test("a garden's shape, its height, its steps and the colours outside are set in the editor", async () => withPage({width:1280, height:800}, async ({page, open}) => {
   await open(true);
   const plan = {floors:[{id:"f0", name:"Downstairs"}, {id:"f1", name:"Upstairs"}],

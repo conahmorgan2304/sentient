@@ -833,6 +833,7 @@
  "PUT AWAY": "ODŁÓŻ",
  "Parcel": "Paczka",
  "Party": "Impreza",
+ "Past start forecasts: mean error {a} min ({b} checked)": "Poprzednie prognozy przy uruchomieniu: średni błąd {a} min (sprawdzono: {b})",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "Ludzie na kamerach: ich droga od jednej do drugiej, ktoś w ogrodzie bez otwarcia bramy, ktoś kręcący się w nocy.",
  "Perimeter": "Obwód",
  "Perimeter clear": "Obwód wolny",
@@ -1918,5 +1919,17 @@
  "Mark at least two spots, as far apart as you can. Four or more is better.": "Zaznacz co najmniej dwa miejsca, jak najdalej od siebie. Cztery lub więcej będzie lepiej.",
  "Use the better angle": "Użyj lepszego kąta",
  "Forget the last spot": "Zapomnij ostatnie miejsce",
- "Stop marking spots": "Przestań zaznaczać miejsca"
+ "Stop marking spots": "Przestań zaznaczać miejsca",
+ "REVIEW TIMELINE": "PRZEJRZYJ OŚ CZASU",
+ "REPLAY UNAVAILABLE": "ODTWARZANIE NIEDOSTĘPNE",
+ "OBSERVED": "ZAOBSERWOWANO",
+ "INFERRED": "WYWNIOKOWANO",
+ "FIRST RECORD": "PIERWSZY ZAPIS",
+ "LAST RECORD": "OSTATNI ZAPIS",
+ "Retained records only. Missing records do not mean nothing happened.": "Tylko zachowane zapisy. Brak zapisów nie oznacza, że nic się nie wydarzyło.",
+ "INCIDENT EVIDENCE": "DOWODY ZDARZENIA",
+ "NO RECORDS RETAINED": "BRAK ZACHOWANYCH ZAPISÓW",
+ "NEARBY TIMELINE RECORDS": "ZAPISY Z PODOBNEGO CZASU",
+ "Close in time does not mean connected.": "Bliskość w czasie nie oznacza związku.",
+ "More records were omitted.": "Pominięto więcej zapisów."
 }

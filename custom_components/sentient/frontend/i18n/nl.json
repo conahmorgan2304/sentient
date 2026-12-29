@@ -833,6 +833,7 @@
  "PUT AWAY": "WEGLEGGEN",
  "Parcel": "Pakket",
  "Party": "Feest",
+ "Past start forecasts: mean error {a} min ({b} checked)": "Eerdere startvoorspellingen: gemiddelde afwijking {a} min ({b} gecontroleerd)",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "Mensen op de camera's: hun route van de ene naar de volgende, iemand in de tuin zonder dat de poort openging, iemand die 's nachts rondloopt.",
  "Perimeter": "Omtrek",
  "Perimeter clear": "Omtrek vrij",
@@ -1918,5 +1919,17 @@
  "Mark at least two spots, as far apart as you can. Four or more is better.": "Markeer minstens twee plekken, zo ver mogelijk uit elkaar. Vier of meer is beter.",
  "Use the better angle": "De betere hoek gebruiken",
  "Forget the last spot": "Laatste plek vergeten",
- "Stop marking spots": "Stoppen met plekken markeren"
+ "Stop marking spots": "Stoppen met plekken markeren",
+ "REVIEW TIMELINE": "TIJDLIJN BEKIJKEN",
+ "REPLAY UNAVAILABLE": "HERHALING NIET BESCHIKBAAR",
+ "OBSERVED": "WAARGENOMEN",
+ "INFERRED": "AFGELEID",
+ "FIRST RECORD": "EERSTE REGISTRATIE",
+ "LAST RECORD": "LAATSTE REGISTRATIE",
+ "Retained records only. Missing records do not mean nothing happened.": "Alleen bewaarde registraties. Ontbrekende registraties betekenen niet dat er niets is gebeurd.",
+ "INCIDENT EVIDENCE": "BEWIJS VAN HET INCIDENT",
+ "NO RECORDS RETAINED": "GEEN BEWAARDE REGISTRATIES",
+ "NEARBY TIMELINE RECORDS": "TIJDLIJNREGISTRATIES ROND DIT MOMENT",
+ "Close in time does not mean connected.": "Dicht bij elkaar in de tijd betekent geen samenhang.",
+ "More records were omitted.": "Meer registraties zijn weggelaten."
 }

@@ -169,6 +169,10 @@
     set hass(hass) {
       this._hass = hass;
       if (this._visualPlayback && this._visualPlayback.scope !== this._innerScope().key) this._clearVisualPlayback();
+      if (this._tlContext && this._tlContext.scope !== this._innerScope().key) {
+        this._tlContext = null;
+        if (this._view === "timeline") this._openTimeline();
+      }
       if (!this.shadowRoot) this._build();
       this._language(hass);
       if (!this._layoutFetched) this._loadLayouts();
@@ -197,7 +201,7 @@
       try {
         const item = new URLSearchParams(window.location.search).get("item");
         if (want === "timeline" && item && item !== this._tlFocusDone) {
-          this._tlFocus = item; this._tlKind = "all";
+          this._tlContext = null; this._tlFocus = item; this._tlKind = "all";
           if (this.shadowRoot && this._view === "timeline") this._openTimeline();  // already open: fetch it fresh
         }
       } catch (e) { /* no query string */ }
@@ -222,6 +226,7 @@
       this._core = this._map = this._coreTurn = undefined;
       this._mapRequest = this._mapSig = null;
       this._clearLive();
+      this._tlContext = null;
       if (this._tlSub) { this._tlSub.then((unsub) => unsub()).catch(() => {}); this._tlSub = null; }
     }
 
@@ -306,7 +311,7 @@
             <section class="lane" aria-label="Around the house"><div class="lt">AROUND THE HOUSE</div><div id="frigatehealth" class="card" hidden></div><div id="frigatelabels" class="card" hidden></div><div id="visit" class="card"></div><div id="smg" class="card mg" hidden></div><div id="minc" class="card" hidden></div><div id="clipc" class="card" hidden></div></section>
           </div></div>
         <div class="page tlp" id="tl" hidden><div class="card"><div class="h"><span class="t">TIMELINE</span><i></i><em id="tlcount"></em></div>
-          <div class="digest" id="tldig"></div><div class="filters" id="tlf"></div><div id="tllist"></div></div></div>
+          <div class="digest" id="tldig"></div><div class="filters" id="tlf"></div><div id="tllist"></div><div id="tlcontext" hidden></div></div></div>
         <div class="page set" id="set" hidden><nav class="card side" id="side"></nav><div class="card body" id="body"></div></div>
         <div class="wiz sheet" id="sheet" hidden><div class="card sheetc" role="dialog" aria-modal="true"><button class="wsx" data-act="tabpageclose" title="Close" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button><div id="sheetb" class="body"></div></div></div>
         <div class="foldbk" id="foldbk" data-act="foldclose" hidden></div><button class="wsx foldx" id="foldx" data-act="foldclose" title="Close" aria-label="Close" hidden><ha-icon icon="mdi:close"></ha-icon></button>
@@ -388,6 +393,10 @@
     }
 
     _show(view, push) {
+      if (view !== "timeline" && this._view === "timeline") {
+        this._tlContext = null;
+        this._drawTimelineContext();
+      }
       if (view === "security" && this._view !== view) this._camAt = 0;
       if (this._view === "security" && view !== "security") { this._clearFrigateLabels(); this._clearLive(); this._frigateHealthAt = 0; }
       if (this._view !== view) this._clearVisualPlayback();
@@ -941,7 +950,7 @@
               `<button class="btn sm ghost" ${this._incidentReviewSaving === i.id ? "disabled" : ""} data-act="incidentreview" data-id="${esc(i.id)}" data-value="${value}">${label}</button>`).join("")}</div>`;
         const stage = i.stage ? `<small>${esc(i.stage.toUpperCase())} · ${esc(meaning[i.stage] || i.stage_why || "")}${i.stage_by && i.stage_by !== "rules" ? " · DECIDED BY THE COGNITIVE CORE" : ""}${i.rules_stage && i.rules_stage !== i.stage ? " · RULES SAID " + esc(i.rules_stage.toUpperCase()) : ""}</small>` : "";
         const picture = pic ? `<a class="evthumb" data-act="clip" data-kind="picture" data-id="${esc(pic)}" data-text="${esc(title.toUpperCase())}" aria-label="${esc(T("Show the picture"))}"><img loading="lazy" alt="" src="${esc(pic)}"></a>` : '<ha-icon icon="mdi:shield-search"></ha-icon>';
-        return `<div class="r ev">${picture}<b class="wrap">${esc(title.toUpperCase())}${zones.length ? `<small>In ${esc(zones.join(", "))}</small>` : ""}${others.length ? `<small>${esc(others.slice(-2).join(" · "))}</small>` : ""}${stage}${i.reviewed ? '<small role="status">Reviewed</small>' : ""}<details><summary>What was recorded</summary>${i.evidence.map((e) => `<small>${esc(hm(e.time))} · ${esc(e.text)}</small>`).join("")}<small>${esc(i.link)}</small></details>${buttons}${answer ? `<small role="status">${esc(answer.message)}</small>` : ""}</b><u>${hm(i.start)}</u></div>`;
+        return `<div class="r ev">${picture}<b class="wrap">${esc(title.toUpperCase())}${zones.length ? `<small>In ${esc(zones.join(", "))}</small>` : ""}${others.length ? `<small>${esc(others.slice(-2).join(" · "))}</small>` : ""}${stage}${i.reviewed ? '<small role="status">Reviewed</small>' : ""}<details><summary>What was recorded</summary>${i.evidence.map((e) => `<small>${esc(hm(e.time))} · ${esc(e.text)}</small>`).join("")}<small>${esc(i.link)}</small></details>${buttons}${privateDetails ? `<button class="btn sm ghost" data-act="incidentcontext" data-id="${esc(i.id)}">REVIEW TIMELINE</button>` : ""}${answer ? `<small role="status">${esc(answer.message)}</small>` : ""}</b><u>${hm(i.start)}</u></div>`;
       };
       // reviewed incidents fold away, so what's left is what still needs a look
       const incidents = (mind.security_incidents || []).slice(0, 6);
@@ -2618,7 +2627,10 @@
         const icon = a.entity_id.startsWith("vacuum.") ? "mdi:robot-vacuum" : /dish/i.test(a.name) ? "mdi:dishwasher" : /dry/i.test(a.name) ? "mdi:tumble-dryer" : "mdi:washing-machine";
         const tag = a.running ? `RUNNING ${dur(a.minutes_so_far || 0)}${a.done_about ? " · DONE ~" + esc(a.done_about) : ""}`
           : a.usual_minutes ? `USUALLY ${dur(a.usual_minutes)}` : `LEARNING · ${a.runs_seen}/3 RUNS`;
-        return `<div class="r${a.running ? " on" : " dim"}"><ha-icon icon="${esc(icon)}"></ha-icon><b>${esc(a.name)}</b><u>${tag}</u></div>`;
+        const forecast = Number.isInteger(a.start_forecast_checks) && a.start_forecast_checks > 0
+          && Number.isFinite(a.start_forecast_mean_error_minutes) && a.start_forecast_mean_error_minutes >= 0
+          ? `<small>${esc(sentence("Past start forecasts: mean error {a} min ({b} checked)", a.start_forecast_mean_error_minutes, a.start_forecast_checks))}</small>` : "";
+        return `<div class="r${a.running ? " on" : " dim"}"><ha-icon icon="${esc(icon)}"></ha-icon><b${forecast ? ' class="wrap"' : ""}>${esc(a.name)}${forecast}</b><u>${tag}</u></div>`;
       }).join(""));
     }
 
@@ -3608,7 +3620,7 @@
       paint(el, this._h("LINKED EVENTS", `${incidents.length} INCIDENT${incidents.length === 1 ? "" : "S"} · ${dots.length} SIGHTINGS`)
         + `<div class="tchips">${[1, 3, 6, 12].map((hh) => `<a class="tchip${hh === hours ? " on" : ""}" data-act="sectlh" data-id="${hh}">${hh}H</a>`).join("")}</div>`
         + (dots.length ? `<div class="tlw"><div class="tlnames">${labels}</div><div class="tlplot" style="height:${H}px">${svg}</div></div><div class="tlleg">${legend}<span><b>—</b> SAME INCIDENT, ANOTHER CAMERA</span></div>`
-          : '<div class="e">NOTHING SEEN IN THIS TIME</div>')
+          : '<div class="e">NO RECORDS RETAINED</div>')
         + (this._secSnap ? `<div class="snapbig"><img alt="" src="/api/frigate/notifications/${encodeURIComponent(this._secSnap)}/thumbnail.jpg"><button class="btn sm ghost" data-act="clip" data-id="/api/frigate/notifications/${encodeURIComponent(this._secSnap)}/clip.mp4">PLAY CLIP</button><a class="x" data-act="secsnap" data-id="">✕</a></div>` : ""));
     }
 
@@ -4033,16 +4045,80 @@
 
     // ---------- timeline ----------
     async _openTimeline() {
+      if (this._tlContext) { this._drawTimelineContext(); return; }
+      this._drawTimelineContext();
       if (!this._tlSub && this._hass.connection) {
         this._tlSub = this._hass.connection.subscribeEvents((ev) => {
           if (!this._tlItems) return;
           this._tlItems.unshift(ev.data);
-          if (this._view === "timeline") this._drawTimeline();
+          this._tlItems.length = Math.min(this._tlItems.length, 1000);
+          if (this._view === "timeline" && !this._tlContext) this._drawTimeline();
         }, "sentient_timeline");
       }
-      try { this._tlItems = (await this._hass.callWS({ type: "sentient/timeline", hours: 72, limit: 1000 })).items; }
-      catch (e) { this._tlItems = []; }
-      this._drawTimeline();
+      try {
+        this._tlItems = (await this._hass.callWS({ type: "sentient/timeline", hours: 72, limit: 1000 })).items || [];
+        this._tlError = false;
+      } catch {
+        this._tlItems = [];
+        this._tlError = true;
+      }
+      if (this._view === "timeline" && !this._tlContext) this._drawTimeline();
+    }
+
+    async _openTimelineContext(id, incident) {
+      const { guest, key } = this._innerScope();
+      if (!id || guest || !this._hass.user?.is_admin) return;
+      const context = this._tlContext = { scope: key, incident, returning: incident ? "security" : "timeline" };
+      if (this._view !== "timeline") this._show("timeline", true);
+      else this._drawTimelineContext();
+      const current = () => this.isConnected && this._tlContext === context && this._view === "timeline"
+        && this._innerScope().key === key;
+      try {
+        const result = await this._hass.callWS({ type: "sentient/timeline/context",
+          ...(incident ? { incident_id: id } : { item_time: id }) });
+        if (!current()) return;
+        if (!Array.isArray(result?.evidence) || !Array.isArray(result?.items)) context.failed = true;
+        else context.result = result;
+      } catch {
+        if (!current()) return;
+        context.failed = true;
+      }
+      this._drawTimelineContext();
+    }
+
+    _drawTimelineContext() {
+      const panel = this._$("tlcontext");
+      if (!panel) return;
+      const context = this._tlContext;
+      panel.hidden = !context;
+      for (const id of ["tldig", "tlf", "tllist"]) this._$(id).hidden = Boolean(context);
+      if (!context) { panel.replaceChildren(); return; }
+      this._$("tlcount").textContent = "REVIEW TIMELINE";
+      const header = '<div class="row"><button class="btn sm ghost" data-act="tlcontextback">BACK</button></div>';
+      if (context.failed || !context.result) {
+        paint(panel, header + `<div class="e" role="status">${context.failed ? "REPLAY UNAVAILABLE" : "LOADING…"}</div>`);
+        return;
+      }
+      const { evidence, items, total } = context.result;
+      const date = (iso) => new Date(iso).toLocaleString(LOCALE);
+      const row = (e, mark) => `<div class="r"><ha-icon icon="mdi:${mark ? "shield-search" : "clock-outline"}"></ha-icon><b class="wrap">
+        ${esc(e.text)}<small>${esc(date(e.time))}${e.detail ? " · " + esc(e.detail) : ""}${mark && e.source ? " · " + esc(this._hass.states?.[e.source]?.attributes?.friendly_name || String(e.source).replace(/^[a-z_]+\./, "").replace(/_/g, " ")) : ""}</small>
+        ${mark ? `<small>${esc(e.status === "observed" ? "OBSERVED" : e.status === "inferred" ? "INFERRED" : "UNKNOWN")}</small>` :
+          e.occurrence ? `<small>${esc(e.occurrence === "first" ? "FIRST RECORD" : "LAST RECORD")}</small>` : ""}</b></div>`;
+      paint(panel, header + `<b>${esc(date(context.result.anchor_start))}${context.result.anchor_start !== context.result.anchor_end ? " – " + esc(date(context.result.anchor_end)) : ""}</b><div class="hint">${esc(date(context.result.from))} – ${esc(date(context.result.to))}</div>
+        <div class="hint">Retained records only. Missing records do not mean nothing happened.</div>
+        ${context.incident ? this._h("INCIDENT EVIDENCE", "") + (evidence.map(e => row(e, true)).join("") || '<div class="e">NO RECORDS RETAINED</div>') : ""}
+        ${this._h("NEARBY TIMELINE RECORDS", `${items.length}/${total}`)}
+        <div class="hint">Close in time does not mean connected.</div>
+        ${total > items.length ? '<div class="hint">More records were omitted.</div>' : ""}
+        ${items.map(e => row(e, false)).join("") || '<div class="e">NO RECORDS RETAINED</div>'}`);
+    }
+
+    _closeTimelineContext() {
+      const back = this._tlContext?.returning;
+      this._tlContext = null;
+      if (back === "security") this._show("security", true);
+      else this._openTimeline();
     }
 
     async _restyleSave(text, note) {
@@ -4076,6 +4152,7 @@
       digEl.innerHTML = `<ha-icon icon="mdi:creation-outline"></ha-icon><div class="dt">${dig ? `<b>${esc(dig.text)}</b><i>DIGEST · ${dayNameShort(dig.time)} ${hm(dig.time)}</i>` : "<b>Ask for a short AI summary of the last 24 hours.</b>"}</div>
         <button class="btn sm" data-act="digest"${this._digBusy ? " disabled" : ""}>${this._digBusy ? "THINKING…" : "SUMMARISE 24H"}</button>
         <button class="btn sm ghost" data-act="weekly">THIS WEEK</button>`;
+      const allowReplay = this._hass.user?.is_admin && !this._innerScope().guest;
       const want = this._tlKind || "all";
       const items = (this._tlItems || []).filter((i) => (want === "all" ? i !== dig : want === "phones" ? i.phoned : i.kind === want));
       const phoned = (this._tlItems || []).filter((i) => i.phoned).length;
@@ -4097,9 +4174,11 @@
         const [icon, label] = KIND[i.kind] || ["mdi:circle-small", i.kind.toUpperCase()];
         const focus = i.time === (this._tlFocus || this._tlFocusDone);
         html += `<div class="tli k-${esc(i.kind)}${focus ? " focus" : ""}"${focus ? ' id="tlfocus"' : ""}><span class="tm">${hm(i.time)}</span><span class="dot"><ha-icon icon="${esc(icon)}"></ha-icon></span>
-          <div class="tx"><b>${esc(i.text)}</b>${i.detail ? `<i>${esc(i.detail)}</i>` : ""}${i.evidence_detail ? `<i>${esc(i.evidence_detail)}</i>` : ""}${i.analysis ? `<i>AI review: ${esc(i.analysis)}</i>` : ""}${i.why ? `<i>Why: ${esc(i.why)}</i>` : ""}${i.phoned ? `<i>Sent to phones: ${esc(i.phoned)}</i>` : ""}</div><s>${esc(label)}</s></div>`;
+          <div class="tx"><b>${esc(i.text)}</b>${i.detail ? `<i>${esc(i.detail)}</i>` : ""}${i.evidence_detail ? `<i>${esc(i.evidence_detail)}</i>` : ""}${i.analysis ? `<i>AI review: ${esc(i.analysis)}</i>` : ""}${i.why ? `<i>Why: ${esc(i.why)}</i>` : ""}${i.phoned ? `<i>Sent to phones: ${esc(i.phoned)}</i>` : ""}</div><span class="tl-end"><s>${esc(label)}</s>${allowReplay ? `<button class="btn sm ghost" data-act="tlcontext" data-id="${esc(i.time)}" aria-label="REVIEW TIMELINE" title="REVIEW TIMELINE"><ha-icon icon="mdi:history"></ha-icon></button>` : ""}</span></div>`;
       }
-      this._$("tllist").innerHTML = html || (want === "phones" ? '<div class="e">NOTHING SENT TO PHONES IN THE LAST 3 DAYS</div>' : '<div class="e">NOTHING YET · THE TIMELINE FILLS AS THE HOUSE SPEAKS, NOTICES AND ACTS</div>');
+      this._$("tllist").innerHTML = this._tlError
+        ? `<div class="e" role="status">The history couldn't be read last time, so this may be old</div>${html}`
+        : html || (want === "phones" ? '<div class="e">NOTHING SENT TO PHONES IN THE LAST 3 DAYS</div>' : '<div class="e">NOTHING YET · THE TIMELINE FILLS AS THE HOUSE SPEAKS, NOTICES AND ACTS</div>');
       const spot = this._$("tlfocus");
       if (spot && this._tlFocus && this._tlItems) {
         this._tlFocusDone = this._tlFocus;
@@ -4517,6 +4596,8 @@
         if (el.parentElement?.open) open.delete(id); else open.add(id);
       }
       else if (act === "incidentreview") this._incidentReview(id, el.dataset.value);
+      else if (act === "incidentcontext" || act === "tlcontext") this._openTimelineContext(id, act === "incidentcontext");
+      else if (act === "tlcontextback") this._closeTimelineContext();
       else if (act === "routereview") this._routeReviewAction(el.dataset.value, id);
       else if (act === "routecal" || act === "routecalstatus" || act === "routecalreset")
         this._routeCalibration(act === "routecal" ? "run" : act === "routecalreset" ? "reset_jobs" : "status", el.dataset.provider || "alternative");
@@ -5500,6 +5581,7 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
 .tli .dot ha-icon{--mdc-icon-size:15px;color:#00fff7}
 .tli .tx{min-width:0} .tli .tx b{display:block;font-weight:400;font-size:13px;line-height:1.4;color:#e6f5fa;overflow-wrap:anywhere} .tli .tx i{display:block;font-style:normal;font-size:11px;line-height:1.35;color:rgba(150,220,235,.74);margin-top:2px;overflow-wrap:anywhere}
 .tli s{text-decoration:none;font-size:10px;font-weight:700;letter-spacing:.07em;padding:2px 7px;border-radius:8px;color:#7fefff;border:1px solid rgba(0,255,247,.3)}
+.tl-end{display:flex;align-items:center;gap:4px;justify-content:flex-end}.tl-end button{padding:5px;flex:none}.tl-end ha-icon{--mdc-icon-size:15px}
 .tli.k-held,.tli.k-noticed{opacity:.65} .tli.k-health .dot{border-color:rgba(255,190,85,.5)} .tli.k-health .dot ha-icon{color:#ffbe55}
 .tli.k-visitor .dot{border-color:rgba(61,255,168,.5)} .tli.k-visitor .dot ha-icon{color:#3dffa8} .tli.k-light .dot ha-icon{color:#ffd76a} .tli.k-critical .dot{border-color:#ff5a78;background:rgba(255,80,110,.15)} .tli.k-critical .dot ha-icon{color:#ff5a78}
 .modes{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
@@ -5562,7 +5644,7 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
 @media (max-width: 899px){ .top{flex-wrap:wrap;height:auto;min-height:calc(56px + var(--sat));row-gap:0;padding-bottom:8px !important} .top .ttl{flex:0 1 auto;min-width:0;letter-spacing:.2em;overflow:hidden;text-overflow:ellipsis} .tabs button{letter-spacing:.06em;padding:5px 8px} .top .brief{margin-left:auto} .ask{order:9;flex:1 1 100%;max-width:none;margin:0} .side{top:calc(118px + var(--sat))} }
 @media (max-width: 720px){ .page{padding:10px} .top{padding:var(--sat) max(8px, var(--sar)) 0 max(8px, var(--sal));gap:6px} .top .ttl{letter-spacing:.2em;font-size:12px;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1} .tabs{margin-left:0} .tabs button{padding:6px 9px} .brief span{display:none} .brief{padding:6px 8px}
   .tli{align-items:start} .tli .tm{padding-top:6px} .card{padding:12px} .body{padding:14px 12px} .en{grid-template-columns:90px minmax(0,1fr) 46px} .reply{margin:8px 10px 0} .reply .q{display:none}
-  .r{flex-wrap:wrap} .r b{white-space:normal} .formwrap ha-form{max-width:100%} .spotgrid{gap:12px} .digest{flex-wrap:wrap;align-items:flex-start} .digest .dt{flex:1 1 calc(100% - 40px)} .digest .dt b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;cursor:pointer} .digest.open .dt b{-webkit-line-clamp:unset;display:block} .digest .btn{flex:1 1 100%;text-align:center;justify-content:center} .filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px} .filters button{flex:none} .modes{justify-content:center} .tli{grid-template-columns:40px 28px minmax(0,1fr)} .tli s{display:none} .add .when{width:84px}  .cols{grid-template-columns:1fr} .head{flex-direction:column;text-align:center} .head img{width:120px;height:120px} .ti{font-size:22px} .st{justify-content:center;flex-wrap:wrap} .st .s{flex:1 1 calc(33.3% - 8px)}
+  .r{flex-wrap:wrap} .r b{white-space:normal} .formwrap ha-form{max-width:100%} .spotgrid{gap:12px} .digest{flex-wrap:wrap;align-items:flex-start} .digest .dt{flex:1 1 calc(100% - 40px)} .digest .dt b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;cursor:pointer} .digest.open .dt b{-webkit-line-clamp:unset;display:block} .digest .btn{flex:1 1 100%;text-align:center;justify-content:center} .filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px} .filters button{flex:none} .modes{justify-content:center} .tli{grid-template-columns:40px 28px minmax(0,1fr)} .tli:has(.tl-end button){grid-template-columns:40px 28px minmax(0,1fr) auto} .tl-end:not(:has(button)){display:none} .tli s{display:none} .add .when{width:84px}  .cols{grid-template-columns:1fr} .head{flex-direction:column;text-align:center} .head img{width:120px;height:120px} .ti{font-size:22px} .st{justify-content:center;flex-wrap:wrap} .st .s{flex:1 1 calc(33.3% - 8px)}
   .set{grid-template-columns:1fr} .side{position:static;padding:8px 0} .sh{display:none} .nav i{display:none} .nav{padding:8px 10px} .top{padding-top:calc(var(--sat) + 8px)}
   .tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;gap:0;padding:4px max(4px,var(--sar)) calc(4px + var(--sab)) max(4px,var(--sal));border-radius:0;border-width:1px 0 0;background:#080d19}
   .tabs button{flex:1 1 0;min-width:0;flex-direction:column;gap:3px;min-height:48px;justify-content:center;padding:4px 0;letter-spacing:.02em} .tabs button ha-icon{--mdc-icon-size:20px}

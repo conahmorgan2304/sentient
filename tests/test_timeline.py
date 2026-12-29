@@ -138,3 +138,71 @@ async def test_voice_timeline_prioritises_requested_quiet_decisions(hass: HomeAs
         ("noticed", "The weather became cloudy."),
         ("held", "It may rain."),
     ]
+
+
+async def test_context_window_preserves_actual_held_occurrences_and_reports_omissions(hass, freezer) -> None:
+    timeline = Timeline(hass, "test")
+    now = dt_util.utcnow()
+    timeline.items.extend([
+        {"time": (now - timedelta(minutes=2)).isoformat(), "kind": "noticed", "text": "Nearby log",
+         "announcement_route": {"private": "not returned"}},
+        {"time": (now - timedelta(hours=2)).isoformat(), "last": (now - timedelta(minutes=3)).isoformat(),
+         "kind": "held", "text": "Repeated at a known time", "times": 10},
+        {"time": (now - timedelta(hours=2)).isoformat(), "last": now.isoformat(),
+         "kind": "held", "text": "No actual known occurrence in window"},
+        {"time": (now - timedelta(hours=4)).isoformat(), "kind": "noticed", "text": "Old"},
+    ])
+    anchor = now - timedelta(minutes=20)
+    result = timeline.context_window(anchor, anchor)
+    assert result["items"] == []
+    # The last held occurrence and nearby observation now fall in the window,
+    # but no intervening retries of the coalesced record are invented.
+    anchor = now - timedelta(minutes=3)
+    result = timeline.context_window(anchor, anchor, limit=2)
+    assert result["total"] == 3
+    assert [row["text"] for row in result["items"]] == ["Repeated at a known time", "Nearby log"]
+    assert result["items"][0]["occurrence"] == "last"
+    assert "announcement_route" not in result["items"][1]
+    assert result["to"] == now.isoformat()
+
+
+async def test_context_websocket_selected_incident_only_and_private(hass, hass_ws_client, hass_read_only_user, freezer) -> None:
+    from tests.test_phase3 import _setup
+    entry = await _setup(hass, security_incidents=True)
+    rt = entry.runtime_data
+    now = dt_util.utcnow()
+    event = rt.incidents.add("camera.garden", "Person reported", "detection", when=now - timedelta(minutes=10))
+    rt.incidents.add("binary_sensor.gate", "No reading", "contact", evidence="unknown", when=now - timedelta(minutes=10))
+    rt.incidents.add("camera.shed", "Another event", "detection", when=now)
+    rt.timeline.items.extend([
+        {"time": (now - timedelta(minutes=15)).isoformat(), "kind": "noticed", "text": "House log"},
+        {"time": (now - timedelta(hours=1)).isoformat(), "kind": "health", "text": "Too early"},
+    ])
+    ws = await hass_ws_client(hass)
+    request = {"type": "sentient/timeline/context", "incident_id": event["id"]}
+    await ws.send_json({"id": 1, **request})
+    reply = await ws.receive_json()
+    assert reply["success"], reply
+    data = reply["result"]
+    assert [row["text"] for row in data["evidence"]] == ["Person reported", "No reading"]
+    assert data["evidence"][1]["status"] == "unknown"
+    assert "Too early" not in [row["text"] for row in data["items"]]
+    assert "House log" in [row["text"] for row in data["items"]]
+    await ws.send_json({"id": 2, "type": request["type"], "item_time": (now - timedelta(hours=1)).isoformat()})
+    data = (await ws.receive_json())["result"]
+    assert data["evidence"] == []
+    assert [row["text"] for row in data["items"]] == ["Too early"]
+    await ws.send_json({"id": 3, "type": request["type"], "incident_id": "unknown"})
+    assert not (await ws.receive_json())["success"]
+    rt.incidents.options["security_incidents"] = False
+    await ws.send_json({"id": 4, **request})
+    assert not (await ws.receive_json())["success"]
+    rt.incidents.options["security_incidents"] = True
+    rt.speech.guest_mode = True
+    await ws.send_json({"id": 5, **request})
+    assert not (await ws.receive_json())["success"]
+    rt.speech.guest_mode = False
+    refresh = await hass.auth.async_create_refresh_token(hass_read_only_user, client_id="https://test.example")
+    other = await hass_ws_client(hass, hass.auth.async_create_access_token(refresh))
+    await other.send_json({"id": 1, **request})
+    assert not (await other.receive_json())["success"]

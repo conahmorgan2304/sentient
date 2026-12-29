@@ -1,4 +1,7 @@
 {
+ "Review incidents and nearby timeline records, shape gardens and add connected room sections with more furnishings.": "ঘটনা ও কাছাকাছি সময়ের টাইমলাইন রেকর্ড পর্যালোচনা করুন, বাগানের আকৃতি বদলান এবং আরও আসবাবসহ সংযুক্ত ঘরের অংশ যোগ করুন।",
+ "More battery and room-temperature questions are answered locally; rehearsals and appliance forecasts stay grounded in recorded evidence.": "ব্যাটারি ও ঘরের তাপমাত্রা সম্পর্কে আরও প্রশ্নের উত্তর স্থানীয়ভাবে পাওয়া যায়; মহড়া ও যন্ত্রের পূর্বাভাস রেকর্ড করা প্রমাণের ওপর নির্ভর করে।",
+ "Optional local AI fault drafts and reuse of exact Frigate review summaries can avoid unnecessary cloud requests.": "বিকল্প স্থানীয় AI ত্রুটি প্রতিবেদনের খসড়া এবং সঠিক Frigate পর্যালোচনা সারাংশ পুনর্ব্যবহার অপ্রয়োজনীয় ক্লাউড অনুরোধ এড়াতে পারে।",
  "When the heating is slow to report a new temperature, Sentient gives one short reply and only speaks again if it didn't work.": "হিটিং নতুন তাপমাত্রা জানাতে দেরি করলে Sentient একটি ছোট উত্তর দেয় এবং কাজ না হলে তবেই আবার কথা বলে।",
  "Comparing room temperatures no longer ends in “I can't confirm the exact temperature”, and times said in words are checked too.": "ঘরের তাপমাত্রা তুলনা করলে আর “আমি সঠিক তাপমাত্রা নিশ্চিত করতে পারছি না” শোনা যায় না, আর কথায় বলা সময়ও যাচাই করা হয়।",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "নির্দিষ্ট ক্যামেরা গত কয়েক ঘণ্টায় কাউকে দেখেছে কি না, তা এখন এআই ছাড়াই তার রেকর্ড থেকে সরাসরি জানা যায়।",
@@ -2338,5 +2341,14 @@
  "Sound": "শব্দ",
  "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.": "দেহভঙ্গি শনাক্তকরণ সরানো হয়েছে: কঙ্কাল, দেহ পরীক্ষা এবং সেগুলির সেটিংস। দীর্ঘ আগমন এখনও শুরু থেকে শেষ পর্যন্ত চলে।",
  "Somebody has been hanging about at the {a} camera for about {b} minutes": "{a} ক্যামেরার কাছে কেউ প্রায় {b} মিনিট ধরে ঘোরাঘুরি করছে",
- "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "নতুন, চালু না করা পর্যন্ত বন্ধ (সেটিংস › ক্যামেরা নিরাপত্তা): কেউ গাড়ি বা বাড়ির কাছে কয়েক মিনিট ঘোরাঘুরি করলে যেকোনো সময়ে সতর্কতা।"
+ "New, off until switched on (Settings › Camera security): an alert when somebody hangs about by the car or the house for a couple of minutes, at any hour.": "নতুন, চালু না করা পর্যন্ত বন্ধ (সেটিংস › ক্যামেরা নিরাপত্তা): কেউ গাড়ি বা বাড়ির কাছে কয়েক মিনিট ঘোরাঘুরি করলে যেকোনো সময়ে সতর্কতা।",
+ "Add corners": "কোণ যোগ করুন",
+ "Resize garden": "বাগানের আকার বদলান",
+ "Add a room part": "ঘরের একটি অংশ যোগ করুন",
+ "Footstool": "পা রাখার স্টুল",
+ "Cot": "শিশুর খাট",
+ "Wooden fence": "কাঠের বেড়া",
+ "Picket fence": "খুঁটিযুক্ত বেড়া",
+ "Garden bench": "বাগানের বেঞ্চ",
+ "Rabbit hutch": "খরগোশের ঘর"
 }
