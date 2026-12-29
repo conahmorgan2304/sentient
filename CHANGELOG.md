@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.12.4
+
+- **3D house:** While a story draws the way somebody went, the cameras they passed no longer show a second figure standing in the middle of their view.
+
 ## 2.12.3
 
 - Fixes the pose overlay on visits longer than 16 seconds that the body check trial looked at before 2.12.0. The overlay stayed blank on those, with no message. It now looks at the recording again.

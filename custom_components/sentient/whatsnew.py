@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.12.4": [
+        "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.",
+    ],
     "2.12.3": [
         "The skeleton now also shows on long visits checked before the last update.",
     ],

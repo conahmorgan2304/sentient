@@ -270,6 +270,9 @@ export function createHouse(app) {
   }
   const showsAt = (F, [x, z]) => indoors(F, x, z) ? cut - F.f * STOREY <= 1.6 && (!focus || parts(focus).some(({r}) => holdsSpot(r, x, z))) : gardens();
 
+  /* somebody is in this camera's picture, and where in it isn't known: a figure stands in the middle of what it sees. Not in a story that
+     draws the way they went past it: whoever walks that way is the same person, and would be there twice */
+  const stands = (camera) => seen(camera) && !strollers.knows(camera) && !(replay?.tale && walk?.stops.includes(camera));
   const lookedAt = (camera) => seen(camera) || shown?.camera === camera;   // the one a moment of the story is about, too
 
   /* ---------- Furniture that works ---------- */
@@ -410,7 +413,7 @@ export function createHouse(app) {
     }).filter(Boolean), row = places.filter((place) => place.f === places[0].f);
     if (row.length < 2) return null;
     const F = FL[row[0].f], path = footpaths(home, F.f, F.openings.filter(gateAt).map((one) => [...onWall(one, 0), one.w])), {way, marks} = walkPast(row, path), last = row.at(-1);
-    return {f:F.f, way:[...(row[0].door ? [row[0].sill] : []), ...way, ...(last.door ? [last.sill] : [])], marks, at:clock};
+    return {f:F.f, way:[...(row[0].door ? [row[0].sill] : []), ...way, ...(last.door ? [last.sill] : [])], marks, stops, at:clock};
   }
   const gateAt = (opening) => Boolean(hostOf(home, opening.room)?.out), onWall = ({ns, m, k, out}, by) => ns ? [m, k + out[1] * by] : [k + out[0] * by, m];
   const groundOf = ({x, z, edge}) => { const [a, b] = edge[edge.length >> 1], l = Math.hypot(a - x, b - z), k = Math.min(.5, 2.6 / Math.max(l, .1)); return [x + (a - x) * k, z + (b - z) * k]; };
@@ -1540,7 +1543,7 @@ export function createHouse(app) {
       const colour = lookedAt(camera.id) ? HEED : CY, from = [x, eyeHeight(camera), z], ground = ([a, b]) => [a, .06 + F.ground.at(a, b), b];
       L.seg(from, ground(edge[0]), colour, .55, 1.6, 0, 3); L.seg(from, ground(edge.at(-1)), colour, .55, 1.6, 0, 3);
       L.path(edge.map(ground), colour, .5, 1.6, 0, 3);
-      if (seen(camera.id) && !strollers.knows(camera.id)) {   // somebody is somewhere in this picture: where in it, nobody can say
+      if (stands(camera.id)) {
         const [a, b] = groundOf({x, z, edge});
         const up = F.ground.at(a, b);
         F.fig.put(a, up, b, [1, .5, .2], 1.3);
@@ -2551,7 +2554,7 @@ export function createHouse(app) {
         photos:[...photos.values()].filter((one) => one.ready).length, shut, lens, focus:focus?.name || null, gardens:uni.uOut.value > .5, live:live(), cut, baked, broken, day:!$("day").hidden, asking, rooms:mains.map((room) => room.name),
         works:works.map((work) => ({piece:work.piece, kind:work.kind, id:work.id, on:isOn(work), k:work.k})), power:usage && {total:usage.total, rooms:Object.fromEntries(usage.rooms)}, meters:meters.length,
         laid:FL.flatMap((F) => F.pictures).filter((one) => one.on.value > .5).map((one) => one.camera.id), visits:visits.length, replay:replay && !replay.tale && {at:replay.at, step:replay.step, end:replay.reel.end},
-        why:why && {title:why.title, loading:Boolean(why.loading), film:whyFilm?.dataset.event || null}, walk:walk && walk.way, passed:walk && walk.marks, welcome:Boolean(welcome), film:playingFilm?.dataset.event || null,
+        why:why && {title:why.title, loading:Boolean(why.loading), film:whyFilm?.dataset.event || null}, walk:walk && walk.way, passed:walk && walk.marks, standing:lens === "watch" ? [...new Set(eyes().map(([, view]) => view.camera.id))].filter(stands) : [], welcome:Boolean(welcome), film:playingFilm?.dataset.event || null,
         story:story.now && {i:story.now.i, n:story.now.moments.length, period:story.now.period, paused:story.now.paused, sound:story.now.sound, speaking:story.now.speaking, camera:shown?.camera || null},
         sun:{...sunNow, done:Boolean(sunDir?.done), rooms:sunlit().map((room) => room.name)}, swing:FL.flatMap((F) => F.openings).filter((o) => o.sensor).map((o) => [o.sensor, o.swing ?? null]), lamps:home.lamps.length, things:home.things.length,
         blinds:FL.flatMap((F) => F.openings).filter((o) => o.blind || isGarage(o)).map((o) => ({id:o.id, kind:o.blind || "garage", cover:o.cover || null, shut:o.shut ?? null, tilt:o.tilt ?? null})), slats:FL.reduce((n, F) => n + F.slats.count, 0),

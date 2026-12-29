@@ -1,4 +1,5 @@
 {
+ "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "I 3D-huset vises en person, hvis rute tegnes, ikke længere samtidig stående i et kameras synsfelt.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Baggrunds-AI-prøver kører, når ressourcerne tillader det, med en sikring mod fastlåsning. 0 betyder ingen fast dagsgrænse.",
  "Structured background AI is learning only; its answers are not used.": "Struktureret baggrunds-AI lærer kun; dens svar bruges ikke.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} gyldige formater, {d}/{e} ens beslutninger, p95 {f} ms",

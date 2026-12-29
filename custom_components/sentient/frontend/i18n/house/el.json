@@ -1,4 +1,5 @@
 {
+ "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "Στο τρισδιάστατο σπίτι, όποιος έχει τη διαδρομή του σχεδιασμένη δεν εμφανίζεται πλέον και όρθιος στο πεδίο μιας κάμερας.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Οι δοκιμές AI παρασκηνίου εκτελούνται όταν το επιτρέπουν οι πόροι, με δικλείδα κατά του κολλήματος. 0 σημαίνει χωρίς σταθερό ημερήσιο όριο.",
  "Structured background AI is learning only; its answers are not used.": "Η δομημένη AI παρασκηνίου μόνο μαθαίνει· οι απαντήσεις της δεν χρησιμοποιούνται.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} έγκυρες μορφές, {d}/{e} ίδιες αποφάσεις, p95 {f} ms",
