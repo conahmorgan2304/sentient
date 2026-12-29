@@ -892,3 +892,24 @@ async def test_distinct_mqtt_prefix_keeps_qualified_security_and_clip_ingestion(
     message.payload = json.dumps({"type":"end", "after":{**raw, "id":"ambiguous"}})
     events._message(message)
     assert "ambiguous" not in events.items and raw["id"] in events.items
+
+
+@pytest.mark.parametrize("change, valid", [
+    ({}, True), ({"camera": "another_camera"}, False),
+    ({"has_clip": False}, False), ({"camera": None}, False),
+])
+async def test_latest_event_respects_frigate_retention_and_exact_metadata(hass, aioclient_mock, change, valid):
+    from custom_components.sentient.clips import Clips
+
+    MockConfigEntry(domain="frigate", data={"url": "http://frigate:5000"}).add_to_hass(hass)
+    _, _, rt = setup(hass)
+    clips = Clips(hass, rt.options, lambda: rt)
+    start = (dt_util.utcnow() - timedelta(days=10)).timestamp()
+    raw = event(start_time=start, end_time=start + 20, **change)
+    assert normal_event(raw) is None  # still outside the seven-day local event index
+    aioclient_mock.get("http://frigate:5000/api/events", json=[raw])
+    found = await clips.async_latest_event("camera.garden")
+    assert bool(found) is valid
+    if valid:
+        assert found["id"] == raw["id"]
+        assert await clips.async_latest_event("camera.garden", since=start + 1) is None

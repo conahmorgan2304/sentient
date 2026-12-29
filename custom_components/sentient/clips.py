@@ -93,7 +93,8 @@ class Clips:
 
         if camera_source(self.hass, camera) != binding or not isinstance(events, list) or not events:
             return None
-        row = normal_event(events[0])
+        # Frigate may retain clips longer than Sentient retains its own event index.
+        row = normal_event(events[0], retained_only=False)
         if (not row or row["camera"] != binding[2] or not row["has_clip"]
                 or (since is not None and row["start"] < since)):
             return None

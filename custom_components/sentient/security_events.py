@@ -55,7 +55,7 @@ def before(value, since):
     return when is not None and dt_util.as_utc(when) < since
 
 
-def normal_event(data):
+def normal_event(data, *, retained_only=True):
     if not isinstance(data, dict) or not safe_id(data.get("id")) or not safe_id(data.get("camera")):
         return None
     start = finite_float(data.get("start_time"))
@@ -68,7 +68,8 @@ def normal_event(data):
             dt_util.utc_from_timestamp(end)
     except (OverflowError, ValueError, OSError):
         return None
-    if when < dt_util.utcnow() - timedelta(days=7) or when > dt_util.utcnow() + timedelta(seconds=30):
+    if ((retained_only and when < dt_util.utcnow() - timedelta(days=7))
+            or when > dt_util.utcnow() + timedelta(seconds=30)):
         return None
     zones = data.get("entered_zones") or data.get("zones") or []
     return {"id": data["id"], "camera": data["camera"], "start": start, "end": end,
