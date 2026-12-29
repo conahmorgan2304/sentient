@@ -3829,9 +3829,9 @@
       let at = 0, whole = false, skipped = false;
       const counted = () => clips.length > 1 ? `${at + 1} / ${clips.length}` : "";
       const start = (src) => {
-        video.preload = "auto";
         video.src = src;
-        if (searched) return;  // opened from a search, it waits for a tap
+        if (searched) return;  // opened from a search, nothing is fetched until a tap
+        video.preload = "auto";
         video.play().catch((err) => {
           if (err.name !== "NotAllowedError" || video.muted) return;
           video.muted = true;  // some browsers only start a silent clip by themselves

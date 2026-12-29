@@ -111,12 +111,13 @@ test("a visit's clips play one after another, in a player that closes every way 
       window.__panel._mountClips([{ clip: src }], true);
     }, url(id));
     await found("found");
-    await playing("found");
     assert.equal(await status.textContent(), "Playback request accepted");
     assert.equal(await video.evaluate((v) => v.paused), true);
+    assert.equal(tries[url("found")], undefined);
     await video.evaluate((v) => { v.muted = true; return v.play(); });
     await page.waitForFunction(() => window.__panel._$("visualplaystatus").textContent === "Playback started");
     await found("gone");
+    await video.evaluate((v) => { v.play().catch(() => {}); });
     await page.waitForFunction(() => window.__panel._$("visualplaystatus").textContent === "Playback could not be verified");
 
     // another page of the panel takes it away without going back a step
