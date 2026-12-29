@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.12.2": [
+        "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.",
+    ],
     "2.12.1": [
         "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.",
     ],
