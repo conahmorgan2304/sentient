@@ -832,6 +832,7 @@ async def ws_ai_routing_calibrate(hass: HomeAssistant, connection, msg: dict[str
         connection.send_error(msg["id"], "private", "AI calibration unavailable in guest mode")
         return
     ai = rt.ai
+    ai.expire_routing_observations()
     current = rt.options
     primary = current.get(CONF_AI_TASK_ENTITY)
     secondary = current.get("ai_routing_alternative")
@@ -850,8 +851,9 @@ async def ws_ai_routing_calibrate(hass: HomeAssistant, connection, msg: dict[str
         # The alternative must still satisfy normal overall reliability and budget guards.
         ai._observed_by_family = {key: rows for key, rows in ai._observed_by_family.items()
                                   if key[0] != secondary}
+        ai._save()
     if msg["action"] == "run":
-        if hass.states.get(target) is None:
+        if (state := hass.states.get(target)) is None or state.state == "unavailable":
             connection.send_error(msg["id"], "unavailable", "Selected AI Task provider is unavailable")
             return
         now = monotonic()
@@ -866,12 +868,17 @@ async def ws_ai_routing_calibrate(hass: HomeAssistant, connection, msg: dict[str
         ai._last_routing_calibration = now
         try:
             # Fixed harmless text, no user facts, camera footage or history.
-            await ai.async_call({"entity_id": target, "task_name": "Sentient routing calibration",
-                                 "instructions": "Reply with the word READY. This is a harmless service availability check."},
-                                timeout=12)
-        except Exception:
-            # A failed service call is recorded by the normal AI gate.
-            pass
+            job = {"entity_id": target, "task_name": "Sentient routing calibration",
+                   "instructions": "Reply with the word READY. This is a harmless service availability check."}
+            generation = ai._generation
+            ready = False
+            try:
+                response = await ai.async_call(job, timeout=12, retry_busy=False, isolated_provider=True)
+                ready = isinstance(response.get("data"), str) and response["data"].strip().upper().rstrip(".") == "READY"
+            except Exception:  # noqa: BLE001 - a failed probe is a failed sample, not a cloud outage
+                pass
+            if ai._generation == generation and ai.options is current:
+                ai._record_outcome(job, ready, round((monotonic() - now) * 1000))
         finally:
             ai._routing_calibrating = False
 

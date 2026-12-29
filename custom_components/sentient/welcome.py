@@ -23,7 +23,7 @@ from homeassistant.util import dt as dt_util
 from .language import write_in
 from .ai import async_generate
 from .const import (
-    DOMAIN, CONF_AI_TASK_ENTITY, CONF_WELCOME, CONF_WELCOME_MIN_AWAY, CONF_WELCOME_PEOPLE, CONF_WELCOME_UNTIL, DEFAULT_WELCOME_MIN_AWAY,
+    DOMAIN, CONF_WELCOME, CONF_WELCOME_MIN_AWAY, CONF_WELCOME_PEOPLE, CONF_WELCOME_UNTIL, DEFAULT_WELCOME_MIN_AWAY,
     personality_line,
 )
 
@@ -143,8 +143,7 @@ class Welcome:
                     + "\n\n" + "\n".join(lines)
                 ),
             }
-            if ai := self.options.get(CONF_AI_TASK_ENTITY):
-                data["entity_id"] = ai
+            # The AI gate chooses the configured default or a measured text-only alternative.
             # plain version, used if the AI can't be (today's limit, an outage)
             message = "Welcome back. While you were out: " + "; ".join(i["text"].rstrip(".") for i in items[-3:]) + "."
             try:

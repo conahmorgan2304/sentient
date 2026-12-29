@@ -105,6 +105,7 @@
  "A wall tablet left on a door alert by a restart goes back to its usual page by itself.",
  "A watch that can't read its sensor now says it couldn't check.",
  "A while ago I was told that {a}{b} — is that still right?",
+ "AI Task routing keeps its calibration after a restart.",
  "AI answering",
  "AI attempts with unknown cost {a}",
  "AI budgets",

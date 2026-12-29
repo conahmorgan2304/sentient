@@ -708,7 +708,7 @@ class Upkeep:
         data: dict[str, Any] = {"task_name": task, "instructions": instructions}
         if structure:
             data["structure"] = structure
-        if ai_entity := rt.options.get(CONF_AI_TASK_ENTITY):
+        if structure and (ai_entity := rt.options.get(CONF_AI_TASK_ENTITY)):
             data["entity_id"] = ai_entity
         if not rt.watches.spend(purpose):
             raise AIUnavailable("today's AI limit is used up")
