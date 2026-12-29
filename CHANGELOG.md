@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.11.2
+
+- **3D house:** Keep the whole sun, moon and clouds above the highest part of the model, including split-level layouts. They scale to the space available on a smaller screen, without changing the house layout or device controls.
+
 ## 2.11.1
 
 - Optional low-thinking prompt control for a compatible local alternative AI Task. Choose the same entity as the routing alternative and enter the documented control in Settings → Doorbell & AI looks → AI looks. Clear either field to disable. For Granite 4.2, enable thinking on its dedicated AI Task and use `{reasoning effort: low}`. Other models can use their own documented prompt controls; native API-only reasoning levels are not exposed by Home Assistant AI Task. Voice, explicitly selected providers, structured results, pictures and backup requests are unchanged.

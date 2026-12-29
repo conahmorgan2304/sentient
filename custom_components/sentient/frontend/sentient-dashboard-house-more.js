@@ -162,14 +162,21 @@ export function skyOf(state, more = {}, up = 90) {
     cloud:Math.max(wet ? .85 : 0, Number.isFinite(more.cloud_coverage) ? more.cloud_coverage / 100 : state === "cloudy" ? .9 : ["partlycloudy", "windy-variant"].includes(state) ? .5 : 0),
     wind:Math.max(0, Math.min(1, (wind - 5) / 11)), night:Math.max(0, Math.min(1, (-up - 1) / 7))};
 }
-/* The sun or the moon in the sky behind the house. body: how far up and round it is; front: the way the house faces; turned: how far
-   the house has been turned; box: the part of the screen the house has; roof: how high the roof is on the screen at a place across it.
-   It keeps to its own side of the house, and is never lost behind it. */
-export function inSky({up, round}, front, turned, [x0, y0, x1, y1], roof, r) {
+/* Keep the entire sky decoration in a band above the highest projected point of the house.
+   On small screens fit the bodies to the available band rather than letting them overlap the roof. */
+const BODY_EXTENT = 2.4, SKY_GAP = 8;
+export function skyBand([x0, y0, x1], ceiling, roofTop, preferredRadius) {
+  const bottom = Math.min(y0, roofTop) - SKY_GAP, height = Math.max(0, bottom - ceiling);
+  const radius = Math.min(preferredRadius, height / (BODY_EXTENT * 2 + .8), Math.max(0, x1 - x0) / (BODY_EXTENT * 2));
+  return {box:[x0, ceiling, x1, bottom], radius};
+}
+/* Keep the real azimuth and relative elevation, but draw within the reserved space above the whole house. */
+export function inSky({up, round}, front, turned, [x0, y0, x1, y1], r) {
   const across = Math.sin((round - front) * Math.PI / 180) * Math.cos(turned) - Math.cos((round - front) * Math.PI / 180) * Math.sin(turned);
-  const x = (x0 + x1) / 2 + across * Math.max(0, (x1 - x0) / 2 - r * 1.6), ground = y0 + (y1 - y0) * .3;
-  const y = ground - Math.sqrt(Math.max(0, Math.sin(up * Math.PI / 180))) * (ground - y0 - r);
-  return [x, Math.max(y0 - r * .35, Math.min(y, roof(x) - r * .8))];
+  const extent = r * BODY_EXTENT, x = (x0 + x1) / 2 + across * Math.max(0, (x1 - x0) / 2 - extent);
+  const top = y0 + extent, bottom = y1 - extent;
+  const y = bottom - Math.sqrt(Math.max(0, Math.sin(up * Math.PI / 180))) * Math.max(0, bottom - top);
+  return [x, y];
 }
 /* The lit part of the moon as an outline round 0,0. In the north it grows from the right. */
 export function moonShape(phase, r, south) {

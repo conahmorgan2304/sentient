@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.11.2": [
+        "The sun, moon and clouds stay above the whole house in the 3D view.",
+    ],
     "2.11.1": [
         "Compatible local background AI models can use low thinking without changing the voice agent.",
     ],

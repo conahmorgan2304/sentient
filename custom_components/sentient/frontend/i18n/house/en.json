@@ -1382,6 +1382,7 @@
  "The speaker request failed. Please check the speaker delivery details. I haven't retried it.",
  "The speaker request timed out. I couldn't confirm playback, and I haven't retried it.",
  "The speaker's assigned pipeline could not be verified.",
+ "The sun, moon and clouds stay above the whole house in the 3D view.",
  "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.",
  "The temperature must be a number",
  "The temperature must be between {a}° and {b}°",
