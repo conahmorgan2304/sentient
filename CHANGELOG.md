@@ -18,6 +18,9 @@ Fixed:
 - **3D house:** In the story of your day and "Why?", the path of somebody coming in stopped in the garden if the door they used was already open, because only a door that opened after the last camera saw them counted. A door already standing open now counts when two or more cameras show which way they went and they didn't turn back. It works the same for somebody going out. The path also goes up the middle of straight steps instead of along their edge.
 - Reliability no longer counts answers from Sentient's own records as given without looking. Old entries clear within 7 days.
 - Camera history looks up the period you say, and a look-up that doesn't fit the question uses the ordinary one instead of failing.
+- The features list counts heating, auto-off and open-window heating when they do their job, not only when somebody speaks to them, so they no longer show as quiet while they're working.
+- Reliability no longer logs "said it was done, but nothing was done" when an automation, rule, setting, plan or house goal really was changed. A read-back or a refusal still counts as nothing done.
+- When Sentient asks to hear a half-heard sentence again, that isn't logged as a question it couldn't answer, so it isn't asked again or tried as a new skill overnight.
 
 ## 2.11.4
 
