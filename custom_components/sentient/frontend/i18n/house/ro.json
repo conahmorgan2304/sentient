@@ -1,4 +1,5 @@
 {
+ "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Probele AI în fundal rulează când resursele permit, cu protecție împotriva blocării. 0 înseamnă fără limită zilnică fixă.",
  "Structured background AI is learning only; its answers are not used.": "AI structurată în fundal doar învață; răspunsurile sale nu sunt folosite.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} formate valide, {d}/{e} decizii concordante, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "AI în fundal folosește furnizorul obișnuit cât timp un satelit vocal este activ și pornește o singură sarcină alternativă la un moment dat.",

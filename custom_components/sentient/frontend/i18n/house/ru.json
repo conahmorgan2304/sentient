@@ -1,4 +1,5 @@
 {
+ "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Фоновые испытания ИИ выполняются при наличии ресурсов, с защитой от зависания. 0 означает отсутствие фиксированного дневного лимита.",
  "Structured background AI is learning only; its answers are not used.": "Структурированный фоновый ИИ только учится; его ответы не используются.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} допустимых форматов, {d}/{e} совпавших решений, p95 {f} мс",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "Фоновый ИИ использует обычного поставщика, пока голосовой спутник активен, и запускает только одну альтернативную задачу одновременно.",

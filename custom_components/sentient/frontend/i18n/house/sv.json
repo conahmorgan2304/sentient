@@ -1,4 +1,5 @@
 {
+ "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Bakgrunds-AI-prov körs när resurserna tillåter det, med skydd mot att fastna. 0 betyder ingen fast daglig gräns.",
  "Structured background AI is learning only; its answers are not used.": "Strukturerad bakgrunds-AI lär sig bara; dess svar används inte.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} giltiga format, {d}/{e} samstämmiga beslut, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "Bakgrunds-AI använder den vanliga leverantören när en röstsatellit är aktiv och startar bara en alternativ uppgift åt gången.",
