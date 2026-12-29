@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.14.1
+
+- With Instant answers enabled, a complete question about person detections on one named camera over an exact rolling number of hours now checks the recorded evidence locally, rather than depending on an AI tool receipt. Existing privacy, guest, exposure, camera scope and uncertain-evidence safeguards remain. Spoken number words also bind the expected period in the AI receipt checks.
+- A present-tense greeting such as “How are we today?” is no longer marked as an unsupported historical answer. Other historical questions still require evidence.
+
 ## 2.14.0
 
 - **An alert when somebody hangs about** by the car, the bike or the house, at any hour. Off until you switch it on: Settings › Camera security › **Alert if somebody hangs about**, with the number of minutes under it (2 by default).

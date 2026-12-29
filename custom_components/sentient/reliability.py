@@ -193,6 +193,9 @@ _KNOWN = re.compile(r"^(?:and\s+)?(?:what|which|who)(?:\s+(?:is|was|are|were)|['
 _DAY = re.compile(r"\b(?:today|tonight|this (?:morning|afternoon|evening))\b", re.I)
 _FORECAST = re.compile(r"\b(?:weather|forecast|temperature outside|(?:going to|gonna|will it) (?:rain|snow|be))\b", re.I)
 _CLAUSE = re.compile(r"[^.!?…]+[.!?…]*")
+# A present-tense greeting can mention today without asking for a record.
+_GREETING = re.compile(r"how (?:are (?:we|you)|is (?:everything|it going)) (?:doing )?today[?.!]*", re.I)
+
 
 
 # Films, books, sport and history: what happened there isn't in the house's records (24 Dec: a question about a film was
@@ -210,6 +213,8 @@ def _asks_about_past(asked: str) -> bool:
     """The past has to be in the question itself. 20 Dec: "I was morphing, uh, upgrades for you… What?" isn't one."""
     for clause in _CLAUSE.findall(asked):
         clause = clause.strip()
+        if _GREETING.fullmatch(clause):
+            continue
         if QUESTION.search(clause) and PAST.search(_DAY.sub(" ", clause) if _FORECAST.search(clause) else clause):
             return True
     return False

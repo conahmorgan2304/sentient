@@ -1,4 +1,5 @@
 {
+ "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "Kysymyksiin siitä, havaitsiko tietty kamera jonkun viime tuntien aikana, voidaan nyt vastata suoraan sen tallenteista ilman tekoälyä.",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "3D-talossa päivän tarina piirtää nyt reitin myös silloin, kun joku lähtee portista ulos.",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "3D-talossa henkilöä, jonka reitti piirretään, ei enää näytetä samalla seisomassa kameran näkymässä.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Tausta-AI:n kokeilut ajetaan resurssien salliessa, jumittumissuojalla. 0 tarkoittaa, ettei kiinteää päivärajaa ole.",

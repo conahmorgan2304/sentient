@@ -1,4 +1,5 @@
 {
+ "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "ตอนนี้คำถามว่ากล้องที่ระบุพบใครในช่วงไม่กี่ชั่วโมงที่ผ่านมาหรือไม่ สามารถตอบจากบันทึกโดยตรงโดยไม่ใช้ AI",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "ในบ้าน 3 มิติ เรื่องราวของวันจะวาดเส้นทางของคนที่ออกไปทางประตูรั้วด้วยแล้ว",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "ในบ้าน 3 มิติ คนที่กำลังวาดเส้นทางให้จะไม่แสดงเป็นภาพยืนอยู่ในมุมมองกล้องพร้อมกันอีกต่อไป",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "การทดลอง AI เบื้องหลังทำงานเมื่อทรัพยากรเอื้ออำนวย พร้อมระบบป้องกันการค้าง 0 หมายถึงไม่มีขีดจำกัดรายวันตายตัว",

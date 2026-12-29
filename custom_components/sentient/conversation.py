@@ -267,7 +267,7 @@ class BackedUpAgent(conversation.ConversationEntity):
         from .conversation_quality import TURN
         from .focus import turn_flags
         from .reliability import action_succeeded, tool_payload
-        from .security_voice import camera_history_request, checked_calendar_period, named_history_cameras, named_history_hours
+        from .security_voice import camera_history_request, checked_calendar_period, named_history_cameras, stated_history_hours
         from .voice_actions import POWER_INTENTS, TRACK_INTENTS, acting_results
         from .voice_id import private_history
 
@@ -285,7 +285,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                 question = flags.get("camera_history_question", user_input.text)
                 flags["camera_history_scope"] = {
                     "expected_cameras": named_history_cameras(self.hass, question),
-                    "expected_hours": named_history_hours(question),
+                    "expected_hours": stated_history_hours(question),
                     "requires_calendar_window": checked_calendar_period(question),
                 }
         from .conversation_quality import TURN
@@ -1505,12 +1505,14 @@ class BackedUpAgent(conversation.ConversationEntity):
                     return self._plain_reply(user_input, said)
         if (options.get("instant_answers") and not (explicit or synthetic)
                 and ((TURN.get(None) or {}).get("assist_pipeline") or user_input.context.user_id)):
-            from .security_voice import HISTORY_UNVERIFIED, rabbit_history_reply, yesterday_person_reply, yesterday_person_request
+            from .security_voice import (HISTORY_UNVERIFIED, rabbit_history_reply, rolling_person_request,
+                                         yesterday_person_reply, yesterday_person_request)
             from .clarification import rabbit_history
 
             language = user_input.language or "en"
             english = all(code.lower().split("-")[0] == "en" for code in (language, self._reply_language(user_input) or language))
-            if english and (yesterday_person_request(user_input.text) or rabbit_history(user_input.text)):
+            if english and (yesterday_person_request(user_input.text) or rolling_person_request(user_input.text)
+                            or rabbit_history(user_input.text)):
                 if changed_speaker or foreign_session:
                     return self._plain_reply(user_input, history_fresh)
                 if history_busy or pending_alarm in getattr(rt, "alarm_confirmations", {}):

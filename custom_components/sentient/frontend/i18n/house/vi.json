@@ -1,4 +1,5 @@
 {
+ "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.": "Các câu hỏi về việc một camera cụ thể có phát hiện ai trong vài giờ qua hay không giờ có thể được trả lời trực tiếp từ bản ghi, không cần AI.",
  "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "Trong ngôi nhà 3D, câu chuyện trong ngày giờ cũng vẽ đường đi của người ra ngoài qua cổng.",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "Trong ngôi nhà 3D, người đang được vẽ đường đi không còn đồng thời hiện ra đứng trong khung nhìn của camera.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Thử nghiệm AI nền chạy khi tài nguyên cho phép, có cơ chế chống treo. 0 nghĩa là không có giới hạn cố định mỗi ngày.",

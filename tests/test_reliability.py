@@ -554,3 +554,11 @@ def test_asking_to_hear_it_again_is_not_a_question_it_could_not_answer() -> None
     # it heard perfectly well and has no answer, or looked and found nothing: still counted
     assert _kinds("What did the washer cost?", "I couldn't find that. Could you say it again?", []) == ["unanswered"]
     assert "unanswered" in _kinds("What did the washer cost?", said, [_tool("sentient_energy")])
+
+
+def test_present_greeting_is_not_a_historical_claim():
+    from custom_components.sentient.reliability import needs_evidence
+
+    assert not needs_evidence("How are we today?")
+    assert needs_evidence("How are we today? Who was at the gate?")
+    assert needs_evidence("How many people came to the gate today?")
