@@ -2381,5 +2381,17 @@
  "There's no person recording from the last few days to test with.": "Δεν υπάρχει εγγραφή ατόμου από τις τελευταίες ημέρες για δοκιμή.",
  "The test was stopped.": "Η δοκιμή διακόπηκε.",
  "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "Η ασφάλεια καμερών έχει δοκιμή ταχύτητας στάσης, που προτείνει πόσα δείγματα ανά δευτερόλεπτο αντέχει το μηχάνημά σας.",
- "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "Ο γιατρός ρύθμισης δεν λέει πλέον ότι το Frigate είναι εκτός σύνδεσης σε σπίτι που δεν χρησιμοποιεί Frigate, και κάθε πρόβλημα έχει κουμπί για νέο έλεγχο."
+ "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "Ο γιατρός ρύθμισης δεν λέει πλέον ότι το Frigate είναι εκτός σύνδεσης σε σπίτι που δεν χρησιμοποιεί Frigate, και κάθε πρόβλημα έχει κουμπί για νέο έλεγχο.",
+ "Show the picture": "Εμφάνιση της εικόνας",
+ "Tap a picture to play the clip with the skeleton.": "Πατήστε μια εικόνα για να παίξει το κλιπ με τον σκελετό.",
+ "Earlier checks": "Προηγούμενοι έλεγχοι",
+ "Loading the clip…": "Φόρτωση του κλιπ…",
+ "Part {a} of {b}": "Μέρος {a} από {b}",
+ "Previous part": "Προηγούμενο μέρος",
+ "Next part": "Επόμενο μέρος",
+ "Newer check": "Νεότερος έλεγχος",
+ "Older check": "Παλαιότερος έλεγχος",
+ "This clip can't be played here. It may be gone, or this device can't play its format.": "Αυτό το κλιπ δεν μπορεί να παίξει εδώ. Ίσως δεν υπάρχει πια ή η συσκευή δεν υποστηρίζει τη μορφή του.",
+ "Waiting for Frigate to catch up. The skeleton will come by itself.": "Αναμονή μέχρι να προλάβει το Frigate. Ο σκελετός θα εμφανιστεί μόνος του.",
+ "Full screen": "Πλήρης οθόνη"
 }

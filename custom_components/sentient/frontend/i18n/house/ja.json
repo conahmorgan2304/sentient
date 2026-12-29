@@ -2381,5 +2381,17 @@
  "There's no person recording from the last few days to test with.": "テストに使える、ここ数日の人物の録画がありません。",
  "The test was stopped.": "テストを停止しました。",
  "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "カメラセキュリティに姿勢チェックの速度テストが加わり、このマシンが毎秒何サンプルまで対応できるかを提案します。",
- "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "Frigate を使っていない家で、セットアップドクターが「Frigate がオフライン」と表示しなくなりました。また、表示される各問題に再確認ボタンが付きました。"
+ "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "Frigate を使っていない家で、セットアップドクターが「Frigate がオフライン」と表示しなくなりました。また、表示される各問題に再確認ボタンが付きました。",
+ "Show the picture": "画像を表示",
+ "Tap a picture to play the clip with the skeleton.": "画像をタップすると、骨格付きでクリップを再生します。",
+ "Earlier checks": "以前のチェック",
+ "Loading the clip…": "クリップを読み込み中…",
+ "Part {a} of {b}": "{b}個中{a}個目の部分",
+ "Previous part": "前の部分",
+ "Next part": "次の部分",
+ "Newer check": "新しいチェック",
+ "Older check": "古いチェック",
+ "This clip can't be played here. It may be gone, or this device can't play its format.": "このクリップはここでは再生できません。すでに削除されたか、この端末が形式に対応していない可能性があります。",
+ "Waiting for Frigate to catch up. The skeleton will come by itself.": "Frigateが追いつくのを待っています。骨格は自動的に表示されます。",
+ "Full screen": "全画面"
 }

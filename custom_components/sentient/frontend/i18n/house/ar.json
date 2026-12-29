@@ -2381,5 +2381,17 @@
  "There's no person recording from the last few days to test with.": "لا يوجد تسجيل لشخص من الأيام القليلة الماضية للاختبار.",
  "The test was stopped.": "تم إيقاف الاختبار.",
  "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "يتضمن أمان الكاميرات اختبارًا لسرعة الوضعية يقترح عدد العينات في الثانية التي يستطيع جهازك مواكبتها.",
- "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "لم يعد طبيب الإعداد يقول إن Frigate غير متصل في منزل لا يستخدم Frigate، ولكل مشكلة يعرضها زر للتحقق مرة أخرى."
+ "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "لم يعد طبيب الإعداد يقول إن Frigate غير متصل في منزل لا يستخدم Frigate، ولكل مشكلة يعرضها زر للتحقق مرة أخرى.",
+ "Show the picture": "إظهار الصورة",
+ "Tap a picture to play the clip with the skeleton.": "اضغط على صورة لتشغيل المقطع مع الهيكل.",
+ "Earlier checks": "الفحوصات السابقة",
+ "Loading the clip…": "جارٍ تحميل المقطع…",
+ "Part {a} of {b}": "الجزء {a} من {b}",
+ "Previous part": "الجزء السابق",
+ "Next part": "الجزء التالي",
+ "Newer check": "فحص أحدث",
+ "Older check": "فحص أقدم",
+ "This clip can't be played here. It may be gone, or this device can't play its format.": "لا يمكن تشغيل هذا المقطع هنا. ربما حُذف، أو أن هذا الجهاز لا يدعم صيغته.",
+ "Waiting for Frigate to catch up. The skeleton will come by itself.": "بانتظار أن يلحق Frigate. سيظهر الهيكل تلقائيًا.",
+ "Full screen": "ملء الشاشة"
 }

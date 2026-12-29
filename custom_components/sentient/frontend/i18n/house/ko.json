@@ -2381,5 +2381,17 @@
  "There's no person recording from the last few days to test with.": "테스트할 최근 며칠간의 사람 녹화가 없습니다.",
  "The test was stopped.": "테스트를 중지했습니다.",
  "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "카메라 보안에 자세 속도 테스트가 있어 기기가 초당 몇 개의 샘플을 감당할 수 있는지 제안합니다.",
- "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "Frigate를 사용하지 않는 집에서 설정 닥터가 더 이상 Frigate가 오프라인이라고 하지 않으며, 표시된 문제마다 다시 확인하는 버튼이 있습니다."
+ "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "Frigate를 사용하지 않는 집에서 설정 닥터가 더 이상 Frigate가 오프라인이라고 하지 않으며, 표시된 문제마다 다시 확인하는 버튼이 있습니다.",
+ "Show the picture": "사진 보기",
+ "Tap a picture to play the clip with the skeleton.": "사진을 누르면 골격과 함께 클립이 재생됩니다.",
+ "Earlier checks": "이전 확인",
+ "Loading the clip…": "클립을 불러오는 중…",
+ "Part {a} of {b}": "{b}개 중 {a}번째 부분",
+ "Previous part": "이전 부분",
+ "Next part": "다음 부분",
+ "Newer check": "더 최근 확인",
+ "Older check": "더 오래된 확인",
+ "This clip can't be played here. It may be gone, or this device can't play its format.": "이 클립은 여기서 재생할 수 없습니다. 삭제되었거나 이 기기가 형식을 지원하지 않을 수 있습니다.",
+ "Waiting for Frigate to catch up. The skeleton will come by itself.": "Frigate가 따라잡기를 기다리는 중입니다. 골격은 저절로 나타납니다.",
+ "Full screen": "전체 화면"
 }

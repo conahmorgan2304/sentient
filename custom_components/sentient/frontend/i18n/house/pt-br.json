@@ -2381,5 +2381,17 @@
  "There's no person recording from the last few days to test with.": "Não há gravação de uma pessoa dos últimos dias para testar.",
  "The test was stopped.": "O teste foi parado.",
  "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "A segurança das câmeras tem um teste de velocidade de postura, que sugere quantas amostras por segundo a sua máquina aguenta.",
- "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "O doutor da configuração não diz mais que o Frigate está offline em uma casa que não usa o Frigate, e cada problema mostrado tem um botão para verificar de novo."
+ "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "O doutor da configuração não diz mais que o Frigate está offline em uma casa que não usa o Frigate, e cada problema mostrado tem um botão para verificar de novo.",
+ "Show the picture": "Mostrar a imagem",
+ "Tap a picture to play the clip with the skeleton.": "Toque em uma imagem para reproduzir o clipe com o esqueleto.",
+ "Earlier checks": "Verificações anteriores",
+ "Loading the clip…": "Carregando o clipe…",
+ "Part {a} of {b}": "Parte {a} de {b}",
+ "Previous part": "Parte anterior",
+ "Next part": "Próxima parte",
+ "Newer check": "Verificação mais recente",
+ "Older check": "Verificação mais antiga",
+ "This clip can't be played here. It may be gone, or this device can't play its format.": "Este clipe não pode ser reproduzido aqui. Talvez não exista mais, ou este dispositivo não aceita o formato.",
+ "Waiting for Frigate to catch up. The skeleton will come by itself.": "Esperando o Frigate se recuperar. O esqueleto aparecerá sozinho.",
+ "Full screen": "Tela cheia"
 }

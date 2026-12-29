@@ -2381,5 +2381,17 @@
  "There's no person recording from the last few days to test with.": "Az elmúlt napokból nincs személyről készült felvétel a teszthez.",
  "The test was stopped.": "A teszt leállt.",
  "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "A kamerabiztonságban van testtartás sebességteszt, amely javaslatot ad arra, hány mintát bír a géped másodpercenként.",
- "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "A beállítási doktor már nem írja, hogy a Frigate offline, ha a házban nem használnak Frigate-et, és minden jelzett problémánál van gomb az újraellenőrzéshez."
+ "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "A beállítási doktor már nem írja, hogy a Frigate offline, ha a házban nem használnak Frigate-et, és minden jelzett problémánál van gomb az újraellenőrzéshez.",
+ "Show the picture": "A kép megjelenítése",
+ "Tap a picture to play the clip with the skeleton.": "Koppintson egy képre a klip lejátszásához a csontvázzal.",
+ "Earlier checks": "Korábbi ellenőrzések",
+ "Loading the clip…": "A klip betöltése…",
+ "Part {a} of {b}": "{a}. rész, összesen {b}",
+ "Previous part": "Előző rész",
+ "Next part": "Következő rész",
+ "Newer check": "Újabb ellenőrzés",
+ "Older check": "Régebbi ellenőrzés",
+ "This clip can't be played here. It may be gone, or this device can't play its format.": "Ez a klip itt nem játszható le. Lehet, hogy már nincs meg, vagy az eszköz nem támogatja a formátumát.",
+ "Waiting for Frigate to catch up. The skeleton will come by itself.": "Várakozás, amíg a Frigate utoléri magát. A csontváz magától megjelenik.",
+ "Full screen": "Teljes képernyő"
 }

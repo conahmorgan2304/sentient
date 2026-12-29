@@ -2381,5 +2381,17 @@
  "There's no person recording from the last few days to test with.": "Det finnes ikke noe personopptak fra de siste dagene å teste med.",
  "The test was stopped.": "Testen ble stoppet.",
  "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "Kamerasikkerhet har en hastighetstest for kroppsstilling, som foreslår hvor mange prøver i sekundet maskinen din klarer.",
- "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "Oppsettsdoktoren sier ikke lenger at Frigate er frakoblet i et hus som ikke bruker Frigate, og hvert problem har en knapp for å sjekke på nytt."
+ "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "Oppsettsdoktoren sier ikke lenger at Frigate er frakoblet i et hus som ikke bruker Frigate, og hvert problem har en knapp for å sjekke på nytt.",
+ "Show the picture": "Vis bildet",
+ "Tap a picture to play the clip with the skeleton.": "Trykk på et bilde for å spille av klippet med skjelettet.",
+ "Earlier checks": "Tidligere sjekker",
+ "Loading the clip…": "Laster inn klippet…",
+ "Part {a} of {b}": "Del {a} av {b}",
+ "Previous part": "Forrige del",
+ "Next part": "Neste del",
+ "Newer check": "Nyere sjekk",
+ "Older check": "Eldre sjekk",
+ "This clip can't be played here. It may be gone, or this device can't play its format.": "Klippet kan ikke spilles av her. Det finnes kanskje ikke lenger, eller enheten støtter ikke formatet.",
+ "Waiting for Frigate to catch up. The skeleton will come by itself.": "Venter på at Frigate skal ta seg inn igjen. Skjelettet kommer av seg selv.",
+ "Full screen": "Fullskjerm"
 }

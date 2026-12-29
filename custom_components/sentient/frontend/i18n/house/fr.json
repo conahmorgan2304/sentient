@@ -2381,5 +2381,17 @@
  "There's no person recording from the last few days to test with.": "Aucun enregistrement d’une personne ces derniers jours pour faire le test.",
  "The test was stopped.": "Le test a été arrêté.",
  "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "La sécurité des caméras propose un test de vitesse de posture, qui suggère combien d’images par seconde votre machine peut suivre.",
- "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "Le docteur de configuration ne dit plus que Frigate est hors ligne dans une maison qui n'utilise pas Frigate, et chaque problème affiché a un bouton pour vérifier à nouveau."
+ "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "Le docteur de configuration ne dit plus que Frigate est hors ligne dans une maison qui n'utilise pas Frigate, et chaque problème affiché a un bouton pour vérifier à nouveau.",
+ "Show the picture": "Afficher l'image",
+ "Tap a picture to play the clip with the skeleton.": "Touchez une image pour lire le clip avec le squelette.",
+ "Earlier checks": "Vérifications précédentes",
+ "Loading the clip…": "Chargement du clip…",
+ "Part {a} of {b}": "Partie {a} sur {b}",
+ "Previous part": "Partie précédente",
+ "Next part": "Partie suivante",
+ "Newer check": "Vérification plus récente",
+ "Older check": "Vérification plus ancienne",
+ "This clip can't be played here. It may be gone, or this device can't play its format.": "Ce clip ne peut pas être lu ici. Il n'existe peut-être plus, ou cet appareil ne prend pas en charge son format.",
+ "Waiting for Frigate to catch up. The skeleton will come by itself.": "En attente que Frigate rattrape son retard. Le squelette apparaîtra tout seul.",
+ "Full screen": "Plein écran"
 }

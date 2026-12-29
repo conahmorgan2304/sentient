@@ -32,6 +32,7 @@ READS: list[dict[str, Any]] = [
     {"type": "sentient/whats_new"},
     {"type": "sentient/weekly"},
     {"type": "sentient/mind/details"},
+    {"type": "sentient/security/body_checks/pictures", "event_ids": ["visit-0"]},
     {"type": "sentient/security/route_review", "action": "scan"},
     {"type": "sentient/voice_id/details"},
     {"type": "sentient/voice_check"},
@@ -91,6 +92,27 @@ def _house(hass: HomeAssistant) -> dict[str, Any]:
         hass.states.async_set(f"{domain}.{obj}", state, attrs)
     return {"persona": "Nova", "speakers": ["assist_satellite.kitchen"], "default_speaker": "assist_satellite.kitchen",
             "heating_entities": ["climate.heating"]}
+
+
+def _body_picture() -> dict[str, Any]:
+    """A drawn figure and where its joints are, as a check keeps them."""
+    from base64 import b64encode
+    from io import BytesIO
+
+    from PIL import Image, ImageDraw
+
+    joints = [(240, 60), (246, 54), (234, 54), (254, 58), (226, 58), (270, 105), (210, 105), (290, 160), (190, 160), (296, 210),
+              (180, 205), (260, 210), (220, 210), (266, 270), (206, 268), (272, 335), (190, 330)]
+    image = Image.new("RGB", (480, 360), (58, 70, 80))
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0, 300, 480, 360), fill=(72, 78, 74))
+    for a, b, width in ((5, 7, 18), (7, 9, 14), (6, 8, 18), (8, 10, 14), (11, 13, 26), (13, 15, 20), (12, 14, 26), (14, 16, 20)):
+        draw.line((joints[a], joints[b]), fill=(120, 100, 88), width=width)
+    draw.polygon((joints[5], joints[6], joints[12], joints[11]), fill=(150, 116, 82))
+    draw.ellipse((216, 32, 264, 88), fill=(196, 164, 140))
+    out = BytesIO()
+    image.save(out, "JPEG", quality=70)
+    return {"jpeg": b64encode(out.getvalue()).decode(), "part": 0, "poses": [[[round(x / 480, 3), round(y / 360, 3)] for x, y in joints]]}
 
 
 async def _record(hass: HomeAssistant, ws, name: str) -> None:
@@ -253,6 +275,8 @@ async def test_record_what_the_page_is_told(hass: HomeAssistant, hass_ws_client,
     for n, (seen, checked) in enumerate(((found, 1), (nothing, 1), (nothing, 0))):
         checks.results[f"visit-{n}"] = {"id": f"visit-{n}", "camera": "gate", "start": now - 4000 + n * 900, "at": now, "dark": bool(n),
                                         "parts": 1, "checked": checked, **seen, **({"review": "right"} if n == 1 else {})}
+    checks.results["visit-0"]["picture"] = _body_picture()
+    checks.pictures = lambda ids: {i: checks.results[i]["picture"] for i in ids}  # its camera isn't a Frigate one here
     speed = rt.pose_speed
     speed.rows = [{"fps": 1, "frames": 16, "seconds": 7.5, "why": None, "process": 4.9, "load": 24.0},
                   {"fps": 2, "frames": 32, "seconds": 12.1, "why": None, "process": 4.9, "load": 31.0},

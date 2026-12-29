@@ -9,7 +9,7 @@ import time
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
-from aiohttp import web
+from aiohttp import ClientSession, web
 from aiohttp.test_utils import TestServer
 from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
 from homeassistant.helpers import entity_registry
@@ -297,9 +297,11 @@ async def test_no_provider_or_stale_stats_and_cancellation_on_disable(hass, hass
     assert (await ws.receive_json())["event"] == {"status": "missing"}
     rt.options.update({protocol.ORIGIN: "http://127.0.0.1:8765", protocol.TOKEN: TOKEN})
     publish(rt, stats(time.time() - 100))
-    with patch.object(pose_replay.visual_search, "_get", AsyncMock()) as get:
+    with patch.object(pose_replay.visual_search, "_get", AsyncMock()) as get, \
+            patch.multiple(pose_replay, WAIT_SECONDS=0.05, WAIT_STEP=0.1):
         await ws.send_json(subscription(camera, at, 11))
         assert (await ws.receive_json())["success"]
+        assert (await ws.receive_json())["event"] == {"status": "waiting"}
         assert (await ws.receive_json())["event"] == {"status": "busy"}
         get.assert_not_awaited()
     publish(rt)
@@ -328,9 +330,11 @@ async def test_no_provider_or_stale_stats_and_cancellation_on_disable(hass, hass
         assert incident.call_args.kwargs["event_id"] == "ordinary-detection"
         await ws.send_json(subscription(camera, at, 13))
         assert (await ws.receive_json())["success"]
-        assert (await ws.receive_json())["event"] == {"status": "unavailable"}
+        assert (await ws.receive_json())["event"] == {"status": "waiting"}  # for the first viewer's recording
         hass.config_entries.async_update_entry(entry, options={**entry.options, protocol.ENABLED: False})
-        assert (await ws.receive_json(timeout=3))["event"] == {"status": "unavailable", "revoked": True}
+        ended = [await ws.receive_json(timeout=3) for _ in range(2)]
+        assert {row["id"] for row in ended} == {12, 13}
+        assert all(row["event"] == {"status": "unavailable", "revoked": True} for row in ended)
         await asyncio.wait_for(cancelled.wait(), 3)
     await hass.async_block_till_done()
     assert not rt.pose_replay._working and not rt.pose_replay._sessions
@@ -831,3 +835,86 @@ async def test_cancelled_client_interrupts_worker_and_releases_its_slot(socket_e
                             break
                     await asyncio.sleep(0.02)
             replacement.assert_awaited_once()
+
+
+async def test_the_overlay_waits_for_frigate_and_then_carries_on(hass, hass_ws_client):
+    """29 Dec, live: Gate dropped to 4.3 frames a second for 15 seconds, and every clip said Frigate was busy."""
+    entry, _, camera = await setup_camera(hass, "http://127.0.0.1", **{
+        protocol.ENABLED: True, protocol.ORIGIN: "http://127.0.0.1:8765", protocol.TOKEN: TOKEN})
+    rt, start = entry.runtime_data, time.time() - 60
+    row = {"id": "test-event", "camera": "sample", "start_time": start, "end_time": start + 3, "label": "person", "has_clip": True}
+    slow = stats()
+    slow["cameras"]["another"]["process_fps"] = 3.9
+    publish(rt, slow)
+    asked = []
+
+    async def provider_answer(_hass, _origin, _token, job, _picture=False):
+        asked.append(job)
+        if len(asked) == 1:
+            raise pose_replay.ProviderBusy  # the app looks at Frigate for itself, and saw it a moment later
+        return {"job": job, "sha256": "a" * 64, "width": 160, "height": 120, "duration_us": 3000000, "frames": []}
+
+    ws = await hass_ws_client(hass)
+    with patch.object(pose_replay.visual_search, "_get", AsyncMock(return_value=row)), \
+            patch.object(pose_replay, "_request", provider_answer), patch.object(pose_replay, "WAIT_STEP", 0.1):
+        await ws.send_json(subscription(camera, dt_util.utc_from_timestamp(start).isoformat()))
+        assert (await ws.receive_json())["success"]
+        assert (await ws.receive_json())["event"] == {"status": "waiting"} and not asked
+        publish(rt)
+        said = []
+        while not said or "sha256" not in said[-1]:
+            said.append((await ws.receive_json(timeout=3))["event"])
+    assert len(asked) == 2 and [s["status"] for s in said if s["status"] != "waiting"] == ["working", "working", "insufficient"]
+
+
+async def test_a_busy_provider_asks_to_be_tried_again_and_a_bad_recording_does_not(socket_enabled, monkeypatch):
+    request, figures = job(), stats()
+    row = {"id": request["event"], "camera": "sample", "start_time": request["start"], "end_time": request["end"],
+           "label": "person", "has_clip": True}
+
+    async def frigate(incoming):
+        if incoming.path.endswith("/stats"):
+            return web.json_response(figures)
+        return web.Response(body=b"not a video") if incoming.path.endswith("clip.mp4") else web.json_response(row)
+
+    source = web.Application()
+    source.router.add_get("/api/{rest:.*}", frigate)
+    monkeypatch.setenv("PYTHONPATH", str(FIXTURE))
+    async with TestServer(source) as server, ClientSession() as session, \
+            TestServer(provider.app(str(server.make_url("/")).rstrip("/"), TOKEN, "marker_engine:create")) as worker:
+        async def ask():
+            async with session.post(worker.make_url("/v1/pose"), json=request, headers={"Authorization": f"Bearer {TOKEN}"}) as answer:
+                return answer.status, answer.headers.get(protocol.WAIT_HEADER)
+
+        assert await ask() == (503, None)
+        figures["cameras"]["another"]["process_fps"] = 1
+        assert await ask() == (503, "1")
+
+
+def test_the_clearest_frame_comes_back_as_a_small_picture_around_the_person(monkeypatch):
+    from base64 import b64decode
+    from importlib import import_module
+    from io import BytesIO
+
+    from PIL import Image
+
+    monkeypatch.syspath_prepend(str(FIXTURE))
+    engine, request = import_module("marker_engine").create, job()
+    clip = (FIXTURE / "marker.mp4").read_bytes()
+    assert "picture" not in provider.decode(clip, request, engine)  # only when it's asked for
+    raw = provider.decode(clip, request, engine, None, True)
+    result = protocol.checked_result(raw, request)
+    picture = result["picture"]
+    frame = next(f for f in result["frames"] if f["pts_us"] == picture["pts_us"])
+    left, top, right, bottom = picture["box"]
+    points = [p for p in frame["poses"][0]["points"] if p]
+    assert all(left < x < right and top < y < bottom for x, y, _ in points)
+    with Image.open(BytesIO(b64decode(picture["jpeg"]))) as image:
+        assert image.width <= protocol.PICTURE_SIZE[0] and image.height <= protocol.PICTURE_SIZE[1]
+        x, y, _ = points[8]
+        red, green, _ = image.convert("RGB").getpixel((int((x - left) / (right - left) * image.width), int((y - top) / (bottom - top) * image.height)))
+        assert red > 130 and green < 100  # the landmark is on the red marker in the cropped picture too
+    for bad in ({**picture, "pts_us": 5}, {**picture, "jpeg": "PHN2Zz4="}, {**picture, "jpeg": "?"}, {**picture, "box": [0, 0, 0, 1]},
+                {**picture, "jpeg": "A" * 200000}, {**picture, "extra": 1}, None):
+        with pytest.raises(ValueError):
+            protocol.checked_result({**raw, "picture": bad}, request)

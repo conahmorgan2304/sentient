@@ -2381,5 +2381,17 @@
  "There's no person recording from the last few days to test with.": "最近几天没有可用于测试的人物录像。",
  "The test was stopped.": "测试已停止。",
  "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "摄像头安全新增姿态速度测试，会建议您的机器每秒能处理多少个样本。",
- "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "在没有使用 Frigate 的家中，设置医生不会再说 Frigate 离线，而且每个显示的问题都有重新检查的按钮。"
+ "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "在没有使用 Frigate 的家中，设置医生不会再说 Frigate 离线，而且每个显示的问题都有重新检查的按钮。",
+ "Show the picture": "显示图片",
+ "Tap a picture to play the clip with the skeleton.": "点按图片即可播放带骨架的片段。",
+ "Earlier checks": "更早的检查",
+ "Loading the clip…": "正在加载片段…",
+ "Part {a} of {b}": "第 {a} 部分，共 {b} 部分",
+ "Previous part": "上一部分",
+ "Next part": "下一部分",
+ "Newer check": "较新的检查",
+ "Older check": "较早的一次检查",
+ "This clip can't be played here. It may be gone, or this device can't play its format.": "无法在此播放该片段。它可能已不存在，或此设备不支持其格式。",
+ "Waiting for Frigate to catch up. The skeleton will come by itself.": "正在等待 Frigate 跟上。骨架会自动出现。",
+ "Full screen": "全屏"
 }

@@ -2381,5 +2381,17 @@
  "There's no person recording from the last few days to test with.": "אין הקלטה של אדם מהימים האחרונים לבדיקה.",
  "The test was stopped.": "הבדיקה נעצרה.",
  "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "באבטחת המצלמות יש בדיקת מהירות תנוחה, שמציעה כמה דגימות בשנייה המכשיר שלך יכול לעמוד בהן.",
- "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "רופא ההגדרות כבר לא אומר ש-Frigate לא מקוון בבית שלא משתמש ב-Frigate, ולכל בעיה שהוא מציג יש כפתור לבדיקה חוזרת."
+ "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "רופא ההגדרות כבר לא אומר ש-Frigate לא מקוון בבית שלא משתמש ב-Frigate, ולכל בעיה שהוא מציג יש כפתור לבדיקה חוזרת.",
+ "Show the picture": "הצגת התמונה",
+ "Tap a picture to play the clip with the skeleton.": "הקישו על תמונה כדי לנגן את הסרטון עם השלד.",
+ "Earlier checks": "בדיקות קודמות",
+ "Loading the clip…": "הסרטון נטען…",
+ "Part {a} of {b}": "חלק {a} מתוך {b}",
+ "Previous part": "החלק הקודם",
+ "Next part": "החלק הבא",
+ "Newer check": "בדיקה חדשה יותר",
+ "Older check": "בדיקה ישנה יותר",
+ "This clip can't be played here. It may be gone, or this device can't play its format.": "אי אפשר לנגן את הסרטון הזה כאן. ייתכן שהוא נמחק, או שהמכשיר אינו תומך בפורמט שלו.",
+ "Waiting for Frigate to catch up. The skeleton will come by itself.": "ממתין ש-Frigate ידביק את הקצב. השלד יופיע מעצמו.",
+ "Full screen": "מסך מלא"
 }

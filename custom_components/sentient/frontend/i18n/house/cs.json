@@ -2381,5 +2381,17 @@
  "There's no person recording from the last few days to test with.": "Z posledních dnů není žádný záznam osoby, na kterém by šlo testovat.",
  "The test was stopped.": "Test byl zastaven.",
  "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "Zabezpečení kamer má test rychlosti pózy, který navrhne, kolik vzorků za sekundu váš stroj zvládne.",
- "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "Kontrola nastavení už nehlásí, že je Frigate offline, v domě, kde se Frigate nepoužívá, a každý zobrazený problém má tlačítko pro novou kontrolu."
+ "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "Kontrola nastavení už nehlásí, že je Frigate offline, v domě, kde se Frigate nepoužívá, a každý zobrazený problém má tlačítko pro novou kontrolu.",
+ "Show the picture": "Zobrazit obrázek",
+ "Tap a picture to play the clip with the skeleton.": "Klepnutím na obrázek přehrajete záznam s kostrou.",
+ "Earlier checks": "Dřívější kontroly",
+ "Loading the clip…": "Načítání záznamu…",
+ "Part {a} of {b}": "Část {a} z {b}",
+ "Previous part": "Předchozí část",
+ "Next part": "Další část",
+ "Newer check": "Novější kontrola",
+ "Older check": "Starší kontrola",
+ "This clip can't be played here. It may be gone, or this device can't play its format.": "Tento záznam zde nelze přehrát. Možná už neexistuje, nebo toto zařízení nepodporuje jeho formát.",
+ "Waiting for Frigate to catch up. The skeleton will come by itself.": "Čeká se, až to Frigate dožene. Kostra se objeví sama.",
+ "Full screen": "Celá obrazovka"
 }

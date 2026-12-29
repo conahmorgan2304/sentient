@@ -2381,5 +2381,17 @@
  "There's no person recording from the last few days to test with.": "Không có bản ghi người nào trong vài ngày qua để kiểm tra.",
  "The test was stopped.": "Đã dừng kiểm tra.",
  "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "Bảo mật camera có bài kiểm tra tốc độ tư thế, đề xuất số mẫu mỗi giây mà máy của bạn theo kịp.",
- "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "Bác sĩ thiết lập không còn báo Frigate ngoại tuyến trong ngôi nhà không dùng Frigate, và mỗi vấn đề hiển thị đều có nút để kiểm tra lại."
+ "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "Bác sĩ thiết lập không còn báo Frigate ngoại tuyến trong ngôi nhà không dùng Frigate, và mỗi vấn đề hiển thị đều có nút để kiểm tra lại.",
+ "Show the picture": "Hiện ảnh",
+ "Tap a picture to play the clip with the skeleton.": "Chạm vào ảnh để phát đoạn phim kèm khung xương.",
+ "Earlier checks": "Các lần kiểm tra trước",
+ "Loading the clip…": "Đang tải đoạn phim…",
+ "Part {a} of {b}": "Phần {a} trên {b}",
+ "Previous part": "Phần trước",
+ "Next part": "Phần tiếp theo",
+ "Newer check": "Lần kiểm tra mới hơn",
+ "Older check": "Lần kiểm tra cũ hơn",
+ "This clip can't be played here. It may be gone, or this device can't play its format.": "Không thể phát đoạn phim này ở đây. Có thể nó không còn nữa, hoặc thiết bị này không hỗ trợ định dạng.",
+ "Waiting for Frigate to catch up. The skeleton will come by itself.": "Đang chờ Frigate bắt kịp. Khung xương sẽ tự xuất hiện.",
+ "Full screen": "Toàn màn hình"
 }

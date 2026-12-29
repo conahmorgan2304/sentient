@@ -2381,5 +2381,17 @@
  "There's no person recording from the last few days to test with.": "Немає запису з людиною за останні дні для тесту.",
  "The test was stopped.": "Тест зупинено.",
  "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "У безпеці камер є тест швидкості визначення пози: він підказує, скільки вибірок за секунду витримає ваш пристрій.",
- "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "Перевірка налаштувань більше не повідомляє, що Frigate офлайн, у будинку, де Frigate не використовується, а кожна показана проблема має кнопку повторної перевірки."
+ "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "Перевірка налаштувань більше не повідомляє, що Frigate офлайн, у будинку, де Frigate не використовується, а кожна показана проблема має кнопку повторної перевірки.",
+ "Show the picture": "Показати зображення",
+ "Tap a picture to play the clip with the skeleton.": "Торкніться зображення, щоб відтворити кліп зі скелетом.",
+ "Earlier checks": "Раніші перевірки",
+ "Loading the clip…": "Завантаження кліпу…",
+ "Part {a} of {b}": "Частина {a} з {b}",
+ "Previous part": "Попередня частина",
+ "Next part": "Наступна частина",
+ "Newer check": "Новіша перевірка",
+ "Older check": "Старіша перевірка",
+ "This clip can't be played here. It may be gone, or this device can't play its format.": "Цей кліп не можна відтворити тут. Можливо, його вже немає або пристрій не підтримує його формат.",
+ "Waiting for Frigate to catch up. The skeleton will come by itself.": "Очікування, доки Frigate надолужить. Скелет з'явиться сам.",
+ "Full screen": "На весь екран"
 }

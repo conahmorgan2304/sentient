@@ -126,6 +126,9 @@ async function checkReplay(t, { host, file, firstPts, width, height, hevc }) {
         { pts_us: firstPts, poses: [{ score: 0.9, points }] },
         { pts_us: 1000000, poses: [{ score: 0.9, points: points.map(([x, y, p]) => [x + 0.43, y, p]) }] },
       ] };
+    // a result for other bytes is looked for afresh once, and never drawn
+    await page.evaluate(value => window.poseSend({ ...value, sha256: "0".repeat(64) }), result);
+    assert.deepEqual(await page.evaluate(() => window.poseCalls.at(-1)), { ...request, fresh: true });
     await page.evaluate(value => window.poseSend({ ...value, sha256: "0".repeat(64) }), result);
     assert.match(await page.locator("#posestatus").textContent(), /unavailable/);
     assert.equal(await canvas.isVisible(), false);

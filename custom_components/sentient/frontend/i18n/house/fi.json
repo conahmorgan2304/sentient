@@ -2381,5 +2381,17 @@
  "There's no person recording from the last few days to test with.": "Viime päiviltä ei ole henkilötallennetta, jolla testata.",
  "The test was stopped.": "Testi pysäytettiin.",
  "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "Kameraturvallisuudessa on asennon nopeustesti, joka ehdottaa, montako näytettä sekunnissa laitteesi jaksaa.",
- "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "Asetustohtori ei enää väitä Frigaten olevan offline-tilassa talossa, jossa Frigatea ei käytetä, ja jokaisessa ongelmassa on painike uutta tarkistusta varten."
+ "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "Asetustohtori ei enää väitä Frigaten olevan offline-tilassa talossa, jossa Frigatea ei käytetä, ja jokaisessa ongelmassa on painike uutta tarkistusta varten.",
+ "Show the picture": "Näytä kuva",
+ "Tap a picture to play the clip with the skeleton.": "Napauta kuvaa, niin leike toistetaan luurangon kanssa.",
+ "Earlier checks": "Aiemmat tarkistukset",
+ "Loading the clip…": "Ladataan leikettä…",
+ "Part {a} of {b}": "Osa {a}/{b}",
+ "Previous part": "Edellinen osa",
+ "Next part": "Seuraava osa",
+ "Newer check": "Uudempi tarkistus",
+ "Older check": "Vanhempi tarkistus",
+ "This clip can't be played here. It may be gone, or this device can't play its format.": "Tätä leikettä ei voi toistaa täällä. Se on ehkä poistettu, tai laite ei tue sen muotoa.",
+ "Waiting for Frigate to catch up. The skeleton will come by itself.": "Odotetaan, että Frigate pysyy taas mukana. Luuranko tulee itsestään.",
+ "Full screen": "Koko näyttö"
 }

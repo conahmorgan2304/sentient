@@ -2381,5 +2381,17 @@
  "There's no person recording from the last few days to test with.": "परीक्षण के लिए पिछले कुछ दिनों की किसी व्यक्ति की रिकॉर्डिंग नहीं है।",
  "The test was stopped.": "परीक्षण रोक दिया गया।",
  "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.": "कैमरा सुरक्षा में मुद्रा गति परीक्षण है, जो सुझाता है कि आपकी मशीन प्रति सेकंड कितने नमूने संभाल सकती है।",
- "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "जिस घर में Frigate इस्तेमाल नहीं होता, वहाँ सेटअप डॉक्टर अब Frigate को ऑफ़लाइन नहीं बताता, और दिखाई गई हर समस्या पर दोबारा जाँचने का बटन है।"
+ "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.": "जिस घर में Frigate इस्तेमाल नहीं होता, वहाँ सेटअप डॉक्टर अब Frigate को ऑफ़लाइन नहीं बताता, और दिखाई गई हर समस्या पर दोबारा जाँचने का बटन है।",
+ "Show the picture": "तस्वीर दिखाएँ",
+ "Tap a picture to play the clip with the skeleton.": "कंकाल के साथ क्लिप चलाने के लिए किसी तस्वीर पर टैप करें।",
+ "Earlier checks": "पिछली जाँचें",
+ "Loading the clip…": "क्लिप लोड हो रही है…",
+ "Part {a} of {b}": "{b} में से भाग {a}",
+ "Previous part": "पिछला भाग",
+ "Next part": "अगला भाग",
+ "Newer check": "नई जाँच",
+ "Older check": "पुरानी जाँच",
+ "This clip can't be played here. It may be gone, or this device can't play its format.": "यह क्लिप यहाँ नहीं चल सकती। शायद यह अब मौजूद नहीं है, या यह डिवाइस इसका फ़ॉर्मेट नहीं चला सकता।",
+ "Waiting for Frigate to catch up. The skeleton will come by itself.": "Frigate के संभलने का इंतज़ार है। कंकाल अपने आप आ जाएगा।",
+ "Full screen": "पूरी स्क्रीन"
 }
