@@ -1,4 +1,7 @@
 {
+ "Draw more detailed gardens with up to 24 corners, edit corners directly and add different ground levels safely.": "Vẽ khu vườn chi tiết hơn với tối đa 24 góc, chỉnh sửa góc trực tiếp và thêm các cao độ nền khác nhau một cách an toàn.",
+ "Room humidity questions use local readings; appliance forecasts show measured accuracy and missing evidence.": "Câu hỏi về độ ẩm phòng sử dụng chỉ số cục bộ; dự báo thiết bị hiển thị độ chính xác đã đo và bằng chứng còn thiếu.",
+ "See actual AI provider replacements separately from trial calls; keep snapshots and clips tied to the correct camera source.": "Xem số lần thay thế nhà cung cấp AI thực tế riêng với các lần gọi thử nghiệm; ảnh chụp và đoạn phim luôn được gắn với đúng nguồn camera.",
  "Settings now shows fewer controls at once, with related options grouped and search finding hidden dependent controls.": "Cài đặt hiển thị ít điều khiển hơn cùng lúc, nhóm các tùy chọn liên quan và tìm kiếm được điều khiển phụ thuộc bị ẩn.",
  "Investigate device outages and shared automation references from local records; indoor temperature comparisons exclude configured outdoor areas.": "Điều tra thiết bị mất kết nối và tham chiếu tự động hóa chung từ bản ghi cục bộ; so sánh nhiệt độ trong nhà loại trừ khu vực ngoài trời đã cấu hình.",
  "Review real local AI comparisons without extra AI calls, and check saved baseline temperature forecasts against later readings.": "Xem lại các so sánh AI cục bộ thực tế mà không gọi AI thêm và đối chiếu dự báo nhiệt độ cơ sở đã lưu với số đo sau đó.",
@@ -2353,5 +2356,7 @@
  "Wooden fence": "Hàng rào gỗ",
  "Picket fence": "Hàng rào cọc",
  "Garden bench": "Ghế băng sân vườn",
- "Rabbit hutch": "Chuồng thỏ"
+ "Rabbit hutch": "Chuồng thỏ",
+ "Remove corner": "Xoá góc",
+ "Tap a corner to remove it.": "Chạm vào góc để xoá."
 }

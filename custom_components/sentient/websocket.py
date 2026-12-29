@@ -893,6 +893,7 @@ async def ws_ai_routing_calibrate(hass: HomeAssistant, connection, msg: dict[str
         "provider_tested": msg["provider"] if msg["action"] == "run" else None,
         "by_kind_of_job": ai._family_report() if hasattr(ai, "_family_report") else [],
         "background_trial": ai.background_trial.report(),
+        "routing_usage": ai.routing_usage.report(),
         "manual_calls_only": True,
         "job_penalties_reset": msg["action"] == "reset_jobs",
         "estimated_prices_only": True,

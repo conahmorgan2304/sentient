@@ -836,6 +836,7 @@
  "Parcel": "पार्सल",
  "Party": "पार्टी",
  "Past start forecasts: mean error {a} min ({b} checked)": "पिछले शुरुआत के पूर्वानुमान: औसत त्रुटि {a} मिनट ({b} जाँचे गए)",
+ "Past start forecasts: {a} within prior range, {b} outside, {c} overrun only, {d} unverified": "पिछले शुरुआती अनुमान: {a} पिछली सीमा में, {b} बाहर, {c} केवल समय पार, {d} असत्यापित",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "कैमरे पर लोग: एक से दूसरे तक उनका मार्ग, कोई बिना गेट खुले बगीचे में, रात में कोई.",
  "Perimeter": "परिधि",
  "Perimeter clear": "परिधि साफ़",
@@ -1938,5 +1939,14 @@
  "Investigate past device availability": "डिवाइस की पिछली उपलब्धता की जाँच करें",
  "REVIEW NEXT COMPARISON": "अगली तुलना की समीक्षा",
  "ACCEPT DRAFT": "मसौदा स्वीकार करें",
- "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "किसी मौजूदा तुलना की निजी समीक्षा करें। प्रॉम्प्ट और दोनों उत्तरों में घरेलू जानकारी हो सकती है और एक घंटे बाद समाप्त होते हैं। अतिरिक्त AI कॉल नहीं; समीक्षा सटीकता साबित नहीं करती और मॉडल को सक्षम नहीं करती।"
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "किसी मौजूदा तुलना की निजी समीक्षा करें। प्रॉम्प्ट और दोनों उत्तरों में घरेलू जानकारी हो सकती है और एक घंटे बाद समाप्त होते हैं। अतिरिक्त AI कॉल नहीं; समीक्षा सटीकता साबित नहीं करती और मॉडल को सक्षम नहीं करती।",
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "सामान्य AI अनुरोध बदले गए: आज {a}, 7 दिनों में {b} ({c} शून्य अनुमानित लागत); 7 दिनों में {d} अतिरिक्त परीक्षण कॉल। वास्तविक बिल अज्ञात।",
+ "Not verified": "सत्यापित नहीं",
+ "Answered about the past without looking": "बिना देखे अतीत के बारे में उत्तर दिया",
+ "Local voice replay": "स्थानीय आवाज़ पुनर्परीक्षण",
+ "Confirmed fault": "पुष्ट गलती",
+ "False alarm": "गलत चेतावनी",
+ "These tests use made-up examples. Household improvements are unverified.": "इन परीक्षणों में काल्पनिक उदाहरण हैं। घर में सुधार की पुष्टि नहीं हुई है।",
+ "Announcement room exclusions": "घोषणाओं से बाहर रखे गए कमरे",
+ "Show the picture": "तस्वीर दिखाएँ"
 }

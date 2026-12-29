@@ -30,27 +30,34 @@ test("appliance card shows observed forecast error only with valid measured samp
         p.shadowRoot.appendChild(el);
         p._drawAppliances([
           { entity_id: "sensor.washer", name: "Washer", running: true, minutes_so_far: 18,
-            done_about: "12:20", start_forecast_checks: 4, start_forecast_mean_error_minutes: 2.5 },
+            done_about: "12:20", start_forecast_checks: 4, start_forecast_mean_error_minutes: 2.5,
+            start_forecast_outcomes: {within: 2, outside: 1, overrun: 1, unverified: 3} },
           { entity_id: "sensor.dryer", name: "Dryer", running: true, minutes_so_far: 90,
             start_forecast_checks: 0, start_forecast_mean_error_minutes: 0 },
           { entity_id: "sensor.dishwasher", name: "Dishwasher", running: false,
-            runs_seen: 7, start_forecast_checks: 3, start_forecast_mean_error_minutes: -5 },
+            runs_seen: 7, start_forecast_checks: 3, start_forecast_mean_error_minutes: -5,
+            start_forecast_outcomes: {within: -1, outside: 1, overrun: 1, unverified: 2} },
         ]);
       });
       const expected = lang === "en"
         ? "Past start forecasts: mean error 2.5 min (4 checked)"
         : "Poprzednie prognozy przy uruchomieniu: średni błąd 2.5 min (sprawdzono: 4)";
+      const expectedCoverage = lang === "en"
+        ? "Past start forecasts: 2 within prior range, 1 outside, 1 overrun only, 3 unverified"
+        : "Poprzednie prognozy przy uruchomieniu: 2 w poprzednim zakresie, 1 poza nim, 1 tylko przekroczenie czasu, 3 niezweryfikowane";
       await page.waitForFunction((text) => window.__panel.shadowRoot.getElementById("forecast-test")?.textContent.includes(text), expected);
       await settle(page);
       const actual = await page.evaluate(() => {
         const rows = Array.from(window.__panel.shadowRoot.getElementById("forecast-test").querySelectorAll(".r"));
-        return rows.map(row => ({ report: row.querySelector("small")?.textContent || "", time: row.querySelector("u")?.textContent || "" }));
+        return rows.map(row => ({ report: row.querySelector("small")?.textContent || "", coverage: row.querySelectorAll("small")[1]?.textContent || "", time: row.querySelector("u")?.textContent || "" }));
       });
       assert.equal(actual[0].report, expected);
+      assert.equal(actual[0].coverage, expectedCoverage);
       assert.match(actual[0].time, /12:20/);
       assert.equal(actual[1].report, "");
       assert.doesNotMatch(actual[1].time, /\d\d:\d\d/);
       assert.equal(actual[2].report, "");
+      assert.equal(actual[2].coverage, "");
       // The shared non-English fixture deliberately serves frontend files, not brand assets.
       // Ignore only the known logo resource, not any other failed request or page error.
       assert.ok(failedUrls.every(url => new URL(url).pathname === "/sentient_static/logo.png"), failedUrls.join(", "));

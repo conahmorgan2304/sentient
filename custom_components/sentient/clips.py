@@ -25,6 +25,7 @@ from homeassistant.util import dt as dt_util
 from .language import write_in_line
 from .ai import async_generate
 from .numeric import finite_float
+from .frigate_source import camera_source, origin
 from .media import read_media
 from .const import CONF_AI_TASK_ENTITY, CONF_CLIP_KEEP, CONF_EVENT_CLIPS, CONF_SMART_AI
 
@@ -65,11 +66,9 @@ class Clips:
     def enabled(self) -> bool:
         return bool(self.options.get(CONF_EVENT_CLIPS, False))
 
-    def frigate_url(self) -> str | None:
-        for entry in self.hass.config_entries.async_entries("frigate"):
-            if url := entry.data.get("url"):
-                return str(url).rstrip("/")
-        return None
+    def frigate_url(self, camera: str) -> str | None:
+        binding = camera_source(self.hass, camera)
+        return binding[1] if binding else None
 
     @staticmethod
     def camera_name(camera: str) -> str:
@@ -77,10 +76,11 @@ class Clips:
         return camera.split(".", 1)[-1]
 
     async def async_latest_event(self, camera: str, since: float | None = None) -> dict[str, Any] | None:
-        url = self.frigate_url()
-        if not url:
+        binding = camera_source(self.hass, camera)
+        url = self.frigate_url(camera)
+        if not url or not binding:
             return None
-        params = {"cameras": self.camera_name(camera), "limit": "1", "has_clip": "1", "include_thumbnails": "0"}
+        params = {"cameras": binding[2], "limit": "1", "has_clip": "1", "include_thumbnails": "0"}
         if since:
             params["after"] = str(int(since))
         session = async_get_clientsession(self.hass)
@@ -89,12 +89,26 @@ class Clips:
             if resp.status != 200:
                 return None
             events = await resp.json()
-        return events[0] if events else None
+        from .security_events import normal_event
+
+        if camera_source(self.hass, camera) != binding or not isinstance(events, list) or not events:
+            return None
+        # Frigate may retain clips longer than Sentient retains its own event index.
+        row = normal_event(events[0], retained_only=False)
+        if (not row or row["camera"] != binding[2] or not row["has_clip"]
+                or (since is not None and row["start"] < since)):
+            return None
+        return {**events[0], "camera": self.camera_name(camera)}
 
     async def async_save_clip(self, event_id: str, camera: str, span: tuple[float, float] | None = None,
                               name: str | None = None) -> str | None:
         """Download the clip into local media; the media-source id for the AI task, or None."""
-        url, local = self.frigate_url(), (self.hass.config.media_dirs or {}).get("local")
+        from .security_events import safe_id
+
+        binding = camera_source(self.hass, camera)
+        url, local = self.frigate_url(camera), (self.hass.config.media_dirs or {}).get("local")
+        if not safe_id(event_id):
+            return None
         if not url or not local:
             return None
         session = async_get_clientsession(self.hass)
@@ -105,9 +119,9 @@ class Clips:
                 data = await read_media(resp, MAX_BYTES)
             if data and (b"hev1" in data[:400_000] or b"hvc1" in data[:400_000]) and span:
                 # H.265, which the AI can't read: Frigate's own small H.264 preview of the same moments instead
-                async with session.get(f"{url}/api/{self.camera_name(camera)}/start/{int(span[0])}/end/{int(span[1]) + 1}/preview.mp4") as resp:
+                async with session.get(f"{url}/api/{binding[2] if binding else self.camera_name(camera)}/start/{int(span[0])}/end/{int(span[1]) + 1}/preview.mp4") as resp:
                     data = await read_media(resp, MAX_BYTES) if resp.status == 200 else None
-        if not data or len(data) > MAX_BYTES:
+        if not data or len(data) > MAX_BYTES or camera_source(self.hass, camera) != binding:
             return None
         name = name or f"clip_{self.camera_name(camera)}_{uuid.uuid4().hex}.mp4"
 
@@ -124,14 +138,20 @@ class Clips:
         """Watch the latest event, unless a valid cached clip summary answers already."""
         stamp = self._stamp()
         rt = self._rt()
+        binding = camera_source(self.hass, camera)
 
         def current() -> bool:
-            return not self._stopped and stamp == self._stamp() and (force or self.enabled)
+            return (not self._stopped and stamp == self._stamp() and (force or self.enabled)
+                    and camera_source(self.hass, camera) == binding)
 
         if self._stopped:
             return {"skipped": "event clip review stopped"}
-        if rt is not None and since is None and event_id is None and not question and (cw := getattr(rt, "clipwatch", None)) is not None and cw.enabled \
-                and self.camera_name(camera) in cw.cameras() and (seen := cw.recent(self.camera_name(camera), 12)):
+        entries = self.hass.config_entries.async_entries("frigate")
+        if entries and binding is None:
+            return {"error": "the camera's Frigate source could not be verified"}
+        if len(entries) <= 1 and rt is not None and since is None and event_id is None and not question and (cw := getattr(rt, "clipwatch", None)) is not None and cw.enabled \
+                and self.camera_name(camera) in cw.cameras() and (seen := [row for row in cw.recent(self.camera_name(camera), 12)
+                                    if not entries or row.get("origin") == origin(binding)]):
             return {"already_watched": [{"when": i["local"], "what": i["summary"], "event_id": i.get("event") if i.get("event_bound", True) else None, **({"probably": i["whose"]} if i.get("whose") else {})}
                                         for i in seen[:8]],
                     "note": "Clips from this camera in the last 12 hours, newest first. Say only what's asked."}
@@ -175,7 +195,7 @@ class Clips:
         except (ValueError, OverflowError, OSError):
             return {"error": "invalid clip times"}
         shared = getattr(rt, "clip_analysis", None)
-        if shared is not None and shared.enabled and not question and event.get("end_time") and event.get("camera") == self.camera_name(camera):
+        if len(self.hass.config_entries.async_entries("frigate")) <= 1 and shared is not None and shared.enabled and not question and event.get("end_time") and event.get("camera") == self.camera_name(camera):
             # Both paths use the same neutral schema and the same bounded event footage.
             from .clipwatch import MAX_SECONDS
 
@@ -194,7 +214,7 @@ class Clips:
 
             try:
                 result = await shared.analyse(camera, event["id"], start, min(end, start + MAX_SECONDS),
-                                              provider, "neutral", produce)
+                                              provider, "neutral", produce, source=camera_source(self.hass, camera))
             except Exception as err:  # noqa: BLE001
                 return {"error": str(err)}
             if not current():
@@ -205,7 +225,7 @@ class Clips:
                 return {"error": "no clip description returned"}
             answer = result["summary"]
             self.last = {"camera": camera, "event": event["id"], "answer": answer, "time": when.isoformat()}
-            rt.security_events.ingest(event)
+            self._ingest(rt, camera, event)
             rt.security_events.analysis(event["id"], camera, result)
             if getattr(rt, "incidents", None) is not None:
                 rt.incidents.add(camera if camera.startswith("camera.") else f"camera.{camera}", answer,
@@ -250,10 +270,18 @@ class Clips:
             rt.incidents.add(camera if camera.startswith("camera.") else f"camera.{camera}", answer,
                              "clip", evidence="inferred", when=when, event_id=event["id"])
         if getattr(rt, "security_events", None) is not None:
-            rt.security_events.ingest(event)
+            self._ingest(rt, camera, event)
             if not question:
                 rt.security_events.analysis(event["id"], camera, {"summary": answer})
         return {"what_happened": answer, "when": when.strftime("%H:%M"), "label": event.get("label"), "event_id": event["id"]}
+
+    def _ingest(self, rt, camera, event):
+        binding = camera_source(self.hass, camera)
+        if binding:
+            config = self.hass.config_entries.async_get_entry(binding[0])
+            rt.security_events.ingest({**event, "camera": binding[2]}, config)
+        else:
+            rt.security_events.ingest(event)
 
     async def async_after_alert(self, camera: str, text: str, stamp: tuple | None = None,
                                event_id: str | None = None) -> None:

@@ -292,6 +292,7 @@ class BackgroundTrial:
             attempted = True
             owner._roll()
             owner.service_attempts += 1
+            owner.note_routing_usage("fault_draft_calls")
             owner._record_call(job)
             owner._save()
 
@@ -448,6 +449,7 @@ class BackgroundTrial:
             try:
                 owner._roll()
                 owner.service_attempts += 1
+                owner.note_routing_usage("trial_calls")
                 owner._record_call(job)
                 owner._save()
                 async with asyncio.timeout(NO_RESULT_WATCHDOG_SECONDS):

@@ -836,6 +836,7 @@
  "Parcel": "Paket",
  "Party": "Fest",
  "Past start forecasts: mean error {a} min ({b} checked)": "Tidigare prognoser vid start: medelfel {a} min ({b} kontrollerade)",
+ "Past start forecasts: {a} within prior range, {b} outside, {c} overrun only, {d} unverified": "Tidigare startprognoser: {a} inom tidigare intervall, {b} utanför, {c} endast tidsöverskridande, {d} obekräftade",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "Människor på kamerorna: deras rutt från den ena till den andra, någon i trädgården utan att porten öppnas, någon på natten.",
  "Perimeter": "Perimeter",
  "Perimeter clear": "Perimeter fri",
@@ -1938,5 +1939,14 @@
  "Investigate past device availability": "Undersök tidigare enhetstillgänglighet",
  "REVIEW NEXT COMPARISON": "GRANSKA NÄSTA JÄMFÖRELSE",
  "ACCEPT DRAFT": "GODKÄNN UTKAST",
- "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Granska en befintlig jämförelse privat. Prompten och båda svaren kan innehålla hushållsinformation och upphör efter en timme. Inga extra AI-anrop; granskningen bevisar inte precision eller aktiverar modellen."
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Granska en befintlig jämförelse privat. Prompten och båda svaren kan innehålla hushållsinformation och upphör efter en timme. Inga extra AI-anrop; granskningen bevisar inte precision eller aktiverar modellen.",
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "Ersatta vanliga AI-förfrågningar: {a} i dag, {b} på 7 dagar ({c} uppskattad nollkostnad); {d} extra provanrop på 7 dagar. Fakturering okänd.",
+ "Not verified": "Inte verifierat",
+ "Answered about the past without looking": "Svarade om det förflutna utan att titta",
+ "Local voice replay": "Lokal omtestning av rösten",
+ "Confirmed fault": "Bekräftat fel",
+ "False alarm": "Falsklarm",
+ "These tests use made-up examples. Household improvements are unverified.": "Testerna använder påhittade exempel. Förbättringar i hemmet är inte verifierade.",
+ "Announcement room exclusions": "Rum som hoppas över vid meddelanden",
+ "Show the picture": "Visa bilden"
 }

@@ -70,6 +70,15 @@ test("Italian safety alert translates the label, not the configured sensor name"
   assert.equal(m.translate("Alert: Alarm!", d), "Allerta: Alarm!");
 });
 
+test("diagnostic and evidence labels are translated as interface text, not only house sentences", () => {
+  const page = new Set(JSON.parse(fs.readFileSync(path.join(DIR, "en.json"), "utf8")));
+  for (const label of ["Not verified", "Answered about the past without looking", "Local voice replay", "Confirmed fault",
+    "False alarm", "These tests use made-up examples. Household improvements are unverified.",
+    "Announcement room exclusions", "Show the picture"]) {
+    assert.ok(page.has(label), label);
+  }
+});
+
 let chromium;
 try { ({ chromium } = require("playwright")); } catch (_) { chromium = null; }
 

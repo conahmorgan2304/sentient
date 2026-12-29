@@ -44,6 +44,7 @@ async def test_description_uses_only_the_requested_retained_snapshot(hass, tmp_p
 
     events, _, rt = setup(hass, camera_security_describe=change != "disabled")
     events.ingest(event(has_snapshot=change != "no_snapshot"))
+    events.analysis("123.event", "garden", {"summary": "Generic clip summary without clothing evidence"})
     photo = tmp_path / "recorded.jpg"
     photo.write_bytes(b"synthetic fixture")
     tool = SecurityEventTool()
@@ -78,6 +79,12 @@ async def test_description_uses_only_the_requested_retained_snapshot(hass, tmp_p
                 ai.assert_awaited_once()
                 assert fetch.await_args.args[0]["id"] == "123.event"
                 assert not photo.exists()
+                assert events.items["123.event"]["analysis"]["summary"] == "Generic clip summary without clothing evidence"
+                assert "red jacket" in events.items["123.event"]["snapshot_analysis"]["summary"]
+                # A later generic clip update cannot overwrite compatible image analysis.
+                events.analysis("123.event", "garden", {"summary": "New generic clip summary"})
+                assert (await tool.async_call(hass, request, context(device=None)))["source"] == "saved event analysis"
+                ai.assert_awaited_once()
             else:
                 assert "error" in result
                 ai.assert_not_awaited()
@@ -808,3 +815,101 @@ async def test_a_visits_clips_play_in_order_without_showing_anything_twice(hass)
         events.ingest(event(id=name, start_time=now - start, end_time=now - end, **extra))
     [visit] = events.visits()
     assert [(c["clip"].split("/")[-2], c.get("last")) for c in visit["clips"]] == [("a", None), ("overlaps", 20.0), ("later", None)]
+
+
+async def test_exact_source_binding_prevents_cross_server_event_or_clip_reuse(hass, aioclient_mock, tmp_path):
+    from homeassistant.helpers import entity_registry as er
+    from custom_components.sentient.clips import Clips
+    from custom_components.sentient.clipwatch import ClipWatch
+
+    first = MockConfigEntry(domain="frigate", data={"url": "http://one:5000"})
+    second = MockConfigEntry(domain="frigate", data={"url": "http://two:5000"})
+    first.add_to_hass(hass)
+    second.add_to_hass(hass)
+    reg = er.async_get(hass)
+    camera = reg.async_get_or_create("camera", "frigate", f"{second.entry_id}:camera:drive",
+                                    suggested_object_id="garden", config_entry=second).entity_id
+    events, cache, rt = setup(hass, event_clips=True, clip_watch=True)
+    raw = event(camera="drive")
+    assert events.ingest(raw) is None  # shared MQTT prefix has no server identity
+    row = events.ingest(raw, second)
+    assert row and row["camera"] == camera.removeprefix("camera.") and row.get("origin")
+    assert events.describe(row)["clip"] is None  # notification link has no server selector
+    clips = Clips(hass, rt.options, lambda: rt)
+    hass.config.media_dirs = {"local": str(tmp_path)}
+    aioclient_mock.get("http://two:5000/api/events", json=[raw])
+    latest = await clips.async_latest_event(camera)
+    assert latest["id"] == raw["id"] and latest["camera"] == camera.removeprefix("camera.")
+    aioclient_mock.get(f"http://two:5000/api/events/{raw['id']}/clip.mp4", content=b"clip")
+    assert (await clips.async_save_clip(raw["id"], camera, name="test.mp4")).endswith("test.mp4")
+    assert await clips.async_latest_event("camera.unmapped") is None
+    assert await clips.async_save_clip(raw["id"], "camera.unmapped") is None
+    watcher = ClipWatch(hass, "test", rt.options, lambda: rt)
+    assert "ambiguous" in (await watcher.async_watch({"camera": "drive", "id": "review"}))["skipped"]
+    producer = AsyncMock(return_value={"summary": "One exact clip", "kind": "visitor"})
+    await cache.analyse("garden", raw["id"], row["start"], row["end"], None, "neutral", producer, source="first")
+    await cache.analyse("garden", raw["id"], row["start"], row["end"], None, "neutral", producer, source="second")
+    assert producer.await_count == 2
+    # A server URL replacement invalidates the stored origin instead of treating
+    # the old event as a new recording from that server.
+    hass.config_entries.async_update_entry(second, data={"url": "http://replacement:5000"})
+    assert await events.async_snapshot(row) is None
+
+
+async def test_distinct_mqtt_prefix_keeps_qualified_security_and_clip_ingestion(hass):
+    import json
+    from homeassistant.helpers import entity_registry as er
+    from custom_components.sentient.clipwatch import ClipWatch
+
+    first = MockConfigEntry(domain="frigate", data={"url": "http://one:5000", "topic_prefix": "first"})
+    second = MockConfigEntry(domain="frigate", data={"url": "http://two:5000", "topic_prefix": "second"})
+    first.add_to_hass(hass)
+    second.add_to_hass(hass)
+    reg = er.async_get(hass)
+    camera = reg.async_get_or_create("camera", "frigate", f"{first.entry_id}:camera:drive",
+                                    suggested_object_id="garden", config_entry=first).entity_id
+    events, _, rt = setup(hass, clip_watch=True, clip_source="frigate", clip_cameras=[camera])
+    raw = event(camera="drive")
+    message = SimpleNamespace(topic="first/events", payload=json.dumps({"type":"end", "after":raw}))
+    watcher = ClipWatch(hass, "test", rt.options, lambda: rt)
+    watcher.via = "mqtt"
+    assert watcher._review_source(camera)
+    with patch.object(events, "_place") as place:
+        events._message(message)
+        assert events.items[raw["id"]]["camera"] == camera.removeprefix("camera.")
+        assert events.items[raw["id"]].get("origin")
+        place.assert_called_once()
+    review = {**raw, "id":"review", "severity":"alert", "data":{"detections":[raw["id"]]}}
+    with patch.object(watcher, "async_watch", AsyncMock()) as watch:
+        watcher._message(SimpleNamespace(topic="first/reviews", payload=json.dumps({"type":"genai", "after":review})))
+        await hass.async_block_till_done()
+        watch.assert_awaited_once()
+        assert watch.await_args.args[0]["camera"] == camera.removeprefix("camera.")
+    # A second source taking the same prefix makes a new message ambiguous.
+    hass.config_entries.async_update_entry(second, data={"url":"http://two:5000", "topic_prefix":"first"})
+    assert not watcher._review_source(camera)
+    assert not watcher.describes(camera)
+    message.payload = json.dumps({"type":"end", "after":{**raw, "id":"ambiguous"}})
+    events._message(message)
+    assert "ambiguous" not in events.items and raw["id"] in events.items
+
+
+@pytest.mark.parametrize("change, valid", [
+    ({}, True), ({"camera": "another_camera"}, False),
+    ({"has_clip": False}, False), ({"camera": None}, False),
+])
+async def test_latest_event_respects_frigate_retention_and_exact_metadata(hass, aioclient_mock, change, valid):
+    from custom_components.sentient.clips import Clips
+
+    MockConfigEntry(domain="frigate", data={"url": "http://frigate:5000"}).add_to_hass(hass)
+    _, _, rt = setup(hass)
+    clips = Clips(hass, rt.options, lambda: rt)
+    start = (dt_util.utcnow() - timedelta(days=10)).timestamp()
+    raw = event(start_time=start, end_time=start + 20, **change)
+    assert normal_event(raw) is None  # still outside the seven-day local event index
+    aioclient_mock.get("http://frigate:5000/api/events", json=[raw])
+    found = await clips.async_latest_event("camera.garden")
+    assert bool(found) is valid
+    if valid:
+        assert found["id"] == raw["id"]
+        assert await clips.async_latest_event("camera.garden", since=start + 1) is None

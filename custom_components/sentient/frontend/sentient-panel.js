@@ -993,6 +993,8 @@
       const meter = (top) => {
         if (!ai.by_purpose) return "";
         const cost = ai.cost_today;
+        const usage = ai.routing_usage;
+        const recent = usage?.last_7_days;
         const parts = [
           ai.limit ? sentence("AI {a} OF {b} TODAY", ai.today, ai.limit) : sentence("AI {a} TODAY", ai.today),
           ...Object.entries(ai.by_purpose).slice(0, top).map(([purpose, count]) => Object.hasOwn(AI_PURPOSE_COUNTS, purpose)
@@ -1003,6 +1005,9 @@
             ai.service_attempts_today, ai.retry_attempts_today || 0),
           cost?.estimated_attempts ? sentence("Estimated AI cost {a} for {b} attempts", cost.estimated_cost, cost.estimated_attempts) : "",
           cost?.unknown_attempts ? sentence("AI attempts with unknown cost {a}", cost.unknown_attempts) : "",
+          top > 3 && recent && (ai.routing?.enabled || recent.replaced || recent.trial_calls) ?
+            sentence("Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.",
+              usage.today.replaced, recent.replaced, recent.zero_estimate_replacements, recent.trial_calls) : "",
         ];
         return `<div class="hint meter">${esc(parts.filter(Boolean).join(" · "))}</div>`;
       };
@@ -2656,7 +2661,11 @@
         const forecast = Number.isInteger(a.start_forecast_checks) && a.start_forecast_checks > 0
           && Number.isFinite(a.start_forecast_mean_error_minutes) && a.start_forecast_mean_error_minutes >= 0
           ? `<small>${esc(sentence("Past start forecasts: mean error {a} min ({b} checked)", a.start_forecast_mean_error_minutes, a.start_forecast_checks))}</small>` : "";
-        return `<div class="r${a.running ? " on" : " dim"}"><ha-icon icon="${esc(icon)}"></ha-icon><b${forecast ? ' class="wrap"' : ""}>${esc(a.name)}${forecast}</b><u>${tag}</u></div>`;
+        const outcomes = a.start_forecast_outcomes;
+        const counts = ["within", "outside", "overrun", "unverified"].map(k => outcomes?.[k]);
+        const coverage = counts.every(n => Number.isInteger(n) && n >= 0) && counts.some(n => n > 0)
+          ? `<small>${esc(sentence("Past start forecasts: {a} within prior range, {b} outside, {c} overrun only, {d} unverified", ...counts))}</small>` : "";
+        return `<div class="r${a.running ? " on" : " dim"}"><ha-icon icon="${esc(icon)}"></ha-icon><b${forecast || coverage ? ' class="wrap"' : ""}>${esc(a.name)}${forecast}${coverage}</b><u>${tag}</u></div>`;
       }).join(""));
     }
 

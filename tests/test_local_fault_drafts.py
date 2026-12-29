@@ -53,6 +53,9 @@ async def test_real_writeup_route_and_explicit_opt_in(hass, extra):
         assert HINT in job["instructions"] and item["local_draft"] and item["sure"] == "low"
         assert "Local AI draft" in item["title"] and "Local AI draft" in item["text"]
         assert rt.ai.service_attempts == 1 and rt.ai.counts["fault write-up"] == 1
+        usage = rt.ai.describe()["routing_usage"]["today"]
+        assert usage["fault_draft_calls"] == usage["fault_draft_accepted"] == usage["fault_draft"] == usage["replaced"] == 1
+        assert usage["zero_estimate_replacements"] == 1
         assert not rt.ai._observed_by_entity and not rt.ai.background_trial.report()["enabled"]
         assert rt.ai.sent[0]["to"] == LOCAL and rt.ai.sent[0]["feature"] == "local fault draft"
         # Drafts are not applied or promoted as quality evidence. Turning off
@@ -83,6 +86,8 @@ async def test_invalid_local_draft_uses_ordinary_provider_without_local_control(
     assert HINT in local["instructions"] and HINT not in ordinary["instructions"]
     assert not rt.writeups.listing()[0].get("local_draft")
     assert rt.ai.service_attempts == 2 and rt.ai.counts["fault write-up"] == 1
+    usage = rt.ai.describe()["routing_usage"]["today"]
+    assert usage["fault_draft_calls"] == 1 and usage["fault_draft_accepted"] == usage["replaced"] == 0
     assert not rt.ai.failing and rt.ai.background_trial.recovery_until > 0
 
 

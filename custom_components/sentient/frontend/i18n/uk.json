@@ -836,6 +836,7 @@
  "Parcel": "Посилка",
  "Party": "Вечірка",
  "Past start forecasts: mean error {a} min ({b} checked)": "Попередні прогнози на початку: середня похибка {a} хв (перевірено {b})",
+ "Past start forecasts: {a} within prior range, {b} outside, {c} overrun only, {d} unverified": "Попередні прогнози при запуску: {a} у попередньому діапазоні, {b} поза ним, {c} лише перевищення часу, {d} не підтверджено",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "Люди на камерах: їх маршрут від одного до іншого, хтось у саду без воріт, хтось приблизно вночі.",
  "Perimeter": "Периметр",
  "Perimeter clear": "Периметр чистий",
@@ -1938,5 +1939,14 @@
  "Investigate past device availability": "Дослідити доступність пристрою в минулому",
  "REVIEW NEXT COMPARISON": "ПЕРЕВІРИТИ НАСТУПНЕ ПОРІВНЯННЯ",
  "ACCEPT DRAFT": "ПРИЙНЯТИ ЧЕРНЕТКУ",
- "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Перегляньте одне наявне порівняння приватно. Запит і обидві відповіді можуть містити домашні дані й зникають через годину. Без додаткових викликів ШІ; перевірка не доводить точність і не вмикає модель."
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Перегляньте одне наявне порівняння приватно. Запит і обидві відповіді можуть містити домашні дані й зникають через годину. Без додаткових викликів ШІ; перевірка не доводить точність і не вмикає модель.",
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "Замінені запити до звичайного ШІ: {a} сьогодні, {b} за 7 днів ({c} з нульовою оцінною вартістю); {d} додаткових пробних викликів за 7 днів. Фактичні витрати невідомі.",
+ "Not verified": "Не перевірено",
+ "Answered about the past without looking": "Про минуле відповідав не дивлячись",
+ "Local voice replay": "Локальне повторення голосових тестів",
+ "Confirmed fault": "Підтверджена помилка",
+ "False alarm": "Хибна тривога",
+ "These tests use made-up examples. Household improvements are unverified.": "У тестах використовуються вигадані приклади. Поліпшення в домі не підтверджено.",
+ "Announcement room exclusions": "Кімнати, виключені з оголошень",
+ "Show the picture": "Показати зображення"
 }

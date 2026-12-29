@@ -836,6 +836,7 @@
  "Parcel": "Посылка",
  "Party": "Вечеринка",
  "Past start forecasts: mean error {a} min ({b} checked)": "Предыдущие прогнозы при запуске: средняя ошибка {a} мин (проверено {b})",
+ "Past start forecasts: {a} within prior range, {b} outside, {c} overrun only, {d} unverified": "Прежние прогнозы при запуске: {a} в прежнем диапазоне, {b} вне диапазона, {c} только превышение времени, {d} не подтверждены",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "Люди на камерах: их маршрут от одного к другому, кто-то в саду без открывающихся ворот, кто-то ночью.",
  "Perimeter": "Периметр",
  "Perimeter clear": "Периметр чист",
@@ -1938,5 +1939,14 @@
  "Investigate past device availability": "Исследовать доступность устройства в прошлом",
  "REVIEW NEXT COMPARISON": "ПРОВЕРИТЬ СЛЕДУЮЩЕЕ СРАВНЕНИЕ",
  "ACCEPT DRAFT": "ПРИНЯТЬ ЧЕРНОВИК",
- "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Просмотрите одно существующее сравнение конфиденциально. Запрос и оба ответа могут содержать данные дома и истекают через час. Без дополнительных вызовов ИИ; проверка не подтверждает точность и не включает модель."
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Просмотрите одно существующее сравнение конфиденциально. Запрос и оба ответа могут содержать данные дома и истекают через час. Без дополнительных вызовов ИИ; проверка не подтверждает точность и не включает модель.",
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "Заменённые запросы к обычному ИИ: {a} сегодня, {b} за 7 дней ({c} с нулевой оценочной стоимостью); {d} дополнительных пробных вызовов за 7 дней. Реальная стоимость неизвестна.",
+ "Not verified": "Не проверено",
+ "Answered about the past without looking": "Ответил о прошлом не глядя",
+ "Local voice replay": "Локальный повтор голосовых тестов",
+ "Confirmed fault": "Ошибка подтверждена",
+ "False alarm": "Ложная тревога",
+ "These tests use made-up examples. Household improvements are unverified.": "В тестах используются вымышленные примеры. Улучшения в доме не подтверждены.",
+ "Announcement room exclusions": "Комнаты, исключённые из объявлений",
+ "Show the picture": "Показать изображение"
 }

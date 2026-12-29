@@ -361,6 +361,29 @@ def test_house_layout_preserves_new_furniture_room_part_and_a_concave_garden():
         clean_plan({**plan, "rooms": [*plan["rooms"][:2], {**garden, "shape": [[0, 0]] * 17}, part]})
 
 
+def test_house_outline_validates_new_shapes_without_discarding_an_older_saved_layout():
+    from math import cos, sin, tau
+
+    def plan(points):
+        return {**HOUSE_PLAN, "rooms": [*HOUSE_PLAN["rooms"][:2], {**HOUSE_PLAN["rooms"][2], "shape": points}]}
+
+    def regular(n):
+        return [[round(.5 + .45 * cos(i * tau / n), 4), round(.5 + .45 * sin(i * tau / n), 4)] for i in range(n)]
+
+    for shape in (regular(24), [[0, 0], [1, 0], [1, .4], [.6, .4], [.6, 1], [0, 1]],
+                  [[0, 0], [.5, 0], [1, 0], [1, 1], [0, 1]]):
+        assert clean_plan(plan(shape)) == plan(shape)
+        assert clean_plan(clean_plan(plan(shape))) == plan(shape)
+    for shape in (regular(25), [[0, 0], [1, 1], [0, 1], [1, 0]], [[0, 0], [1, 0], [.5, 0], [1, 1], [0, 1]],
+                  [[0, 0], [1, 0], [1, 1], [.5, 0], [0, 1]], [[0, 0], [1, 0], [1, 0], [0, 1]],
+                  [[0, 0], [.5, 0], [1, 0]]):
+        with pytest.raises(ValueError):
+            clean_plan(plan(shape))
+    # The owner can repair a formerly accepted crossing polygon, instead of losing the whole layout.
+    legacy = plan([[0, 0], [1, 1], [0, 1], [1, 0]])
+    assert _shown_plan(legacy, lambda _id: True) == legacy
+
+
 def test_house_layout_keeps_a_gardens_shape_heights_steps_and_the_colours_outside():
     yard = {**HOUSE_PLAN["rooms"][2], "shape": [[0, 0], [1, 0], [0.7, 1], [0, 1]], "floor": {"is": "paving", "colour": "#8b8f94"}}
     low = {"id": "r2b", "name": "Garden", "f": 0, "r": [0, 6, 6, 9], "kind": "garden", "of": "r2", "out": 1, "up": -0.6}

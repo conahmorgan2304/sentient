@@ -17,6 +17,7 @@ from .const import CONF_IGNORE_CAMERAS
 from .evidence import visible_for_monitoring
 from .llm_api import _exposed
 from .numeric import finite_float
+from .frigate_source import origin
 from .presence import area_of
 from .request_evidence import privacy_stamp
 from .room_heating_history import _private_area
@@ -179,7 +180,8 @@ async def async_read(hass, rt, user, msg, current):
             return {"error": "This visual search is private."}
         add_events(detector, "retained_detector_metadata")
     for event in rt.security_events.items.values():
-        if _retained(rt, event, camera, label, start.timestamp(), end.timestamp(), scene):
+        if (event.get("origin") == origin((_entry_id, url, upstream))
+                and _retained(rt, event, camera, label, start.timestamp(), end.timestamp(), scene)):
             output.setdefault(event["id"], _result(event, "retained_detector_metadata", unique_playback))
     return {"events": sorted(output.values(), key=lambda item: item["at"], reverse=True)[:MAX_RESULTS],
             "from": start.isoformat(), "to": end.isoformat(),

@@ -836,6 +836,7 @@
  "Parcel": "荷物",
  "Party": "パーティー",
  "Past start forecasts: mean error {a} min ({b} checked)": "過去の開始時予測：平均誤差 {a} 分（{b} 件を検証）",
+ "Past start forecasts: {a} within prior range, {b} outside, {c} overrun only, {d} unverified": "過去の開始時予測：過去の範囲内 {a}、範囲外 {b}、時間超過のみ {c}、未確認 {d}",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "カメラに映る人々: ある場所から次の場所へのルート、門が開いていない庭にいる誰か、夜の周りにいる誰か。",
  "Perimeter": "周囲",
  "Perimeter clear": "周囲は異常なし",
@@ -1938,5 +1939,14 @@
  "Investigate past device availability": "デバイスの過去の可用性を調査",
  "REVIEW NEXT COMPARISON": "次の比較を確認",
  "ACCEPT DRAFT": "下書きを承認",
- "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "既存の比較を非公開で確認します。指示と両方の回答には家庭の情報が含まれる場合があり、1時間で期限切れになります。AIの追加呼び出しはなく、確認は正確性を証明せずモデルを有効化しません。"
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "既存の比較を非公開で確認します。指示と両方の回答には家庭の情報が含まれる場合があり、1時間で期限切れになります。AIの追加呼び出しはなく、確認は正確性を証明せずモデルを有効化しません。",
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "通常のAIリクエストの代替：本日{a}件、7日間で{b}件（推定費用ゼロ{c}件）；7日間の追加試験呼び出し{d}件。実際の請求額は不明。",
+ "Not verified": "未確認",
+ "Answered about the past without looking": "過去については見ずに答えた",
+ "Local voice replay": "音声のローカル再テスト",
+ "Confirmed fault": "確認済みの不具合",
+ "False alarm": "誤警報",
+ "These tests use made-up examples. Household improvements are unverified.": "テストには架空の例を使います。家庭での改善は未確認です。",
+ "Announcement room exclusions": "アナウンスから除外した部屋",
+ "Show the picture": "画像を表示"
 }

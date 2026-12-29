@@ -1,4 +1,7 @@
 {
+ "Draw more detailed gardens with up to 24 corners, edit corners directly and add different ground levels safely.": "Kreslete podrobnější zahrady s až 24 rohy, upravujte rohy přímo a bezpečně přidávejte různé výškové úrovně terénu.",
+ "Room humidity questions use local readings; appliance forecasts show measured accuracy and missing evidence.": "Dotazy na vlhkost místností využívají místní hodnoty; předpovědi spotřebičů ukazují změřenou přesnost a chybějící důkazy.",
+ "See actual AI provider replacements separately from trial calls; keep snapshots and clips tied to the correct camera source.": "Skutečná nahrazení poskytovatele AI jsou oddělena od zkušebních volání; snímky a klipy zůstávají přiřazené ke správnému zdroji kamery.",
  "Settings now shows fewer controls at once, with related options grouped and search finding hidden dependent controls.": "Nastavení nyní zobrazuje méně ovládacích prvků najednou, související volby jsou seskupené a vyhledávání najde skryté závislé prvky.",
  "Investigate device outages and shared automation references from local records; indoor temperature comparisons exclude configured outdoor areas.": "Zkoumejte výpadky zařízení a sdílené odkazy automatizací z místních záznamů; porovnání teplot místností vynechává nastavené venkovní oblasti.",
  "Review real local AI comparisons without extra AI calls, and check saved baseline temperature forecasts against later readings.": "Posuzujte skutečná místní srovnání AI bez dalších volání a ověřujte uložené základní teplotní předpovědi pozdějšími měřeními.",
@@ -2353,5 +2356,7 @@
  "Wooden fence": "Dřevěný plot",
  "Picket fence": "Laťkový plot",
  "Garden bench": "Zahradní lavička",
- "Rabbit hutch": "Králíkárna"
+ "Rabbit hutch": "Králíkárna",
+ "Remove corner": "Odebrat roh",
+ "Tap a corner to remove it.": "Klepnutím na roh jej odeberete."
 }

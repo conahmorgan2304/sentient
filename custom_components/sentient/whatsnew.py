@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.17.0": [
+        "Draw more detailed gardens with up to 24 corners, edit corners directly and add different ground levels safely.",
+        "Room humidity questions use local readings; appliance forecasts show measured accuracy and missing evidence.",
+        "See actual AI provider replacements separately from trial calls; keep snapshots and clips tied to the correct camera source.",
+    ],
     "2.16.0": [
         "Settings now shows fewer controls at once, with related options grouped and search finding hidden dependent controls.",
         "Investigate device outages and shared automation references from local records; indoor temperature comparisons exclude configured outdoor areas.",

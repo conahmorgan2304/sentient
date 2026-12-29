@@ -836,6 +836,7 @@
  "Parcel": "Pakke",
  "Party": "Fest",
  "Past start forecasts: mean error {a} min ({b} checked)": "Tidligere startprognoser: gennemsnitlig fejl {a} min ({b} kontrolleret)",
+ "Past start forecasts: {a} within prior range, {b} outside, {c} overrun only, {d} unverified": "Tidligere startprognoser: {a} inden for tidligere interval, {b} udenfor, {c} kun overskredet tid, {d} ubekræftet",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "Mennesker på kameraerne: deres rute fra det ene til det næste, nogen i haven uden portåbning, nogen omkring natten.",
  "Perimeter": "Perimeter",
  "Perimeter clear": "Perimeter fri",
@@ -1938,5 +1939,14 @@
  "Investigate past device availability": "Undersøg tidligere enhedstilgængelighed",
  "REVIEW NEXT COMPARISON": "GENNEMGÅ NÆSTE SAMMENLIGNING",
  "ACCEPT DRAFT": "ACCEPTER UDKAST",
- "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Gennemgå én eksisterende sammenligning privat. Prompten og begge svar kan indeholde husstandsoplysninger og udløber efter en time. Ingen ekstra AI-kald; gennemgangen beviser ikke nøjagtighed eller aktiverer modellen."
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Gennemgå én eksisterende sammenligning privat. Prompten og begge svar kan indeholde husstandsoplysninger og udløber efter en time. Ingen ekstra AI-kald; gennemgangen beviser ikke nøjagtighed eller aktiverer modellen.",
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "Erstattede normale AI-forespørgsler: {a} i dag, {b} på 7 dage ({c} anslået nulpris); {d} ekstra prøvekald på 7 dage. Faktisk pris ukendt.",
+ "Not verified": "Ikke verificeret",
+ "Answered about the past without looking": "Svarede om fortiden uden at kigge",
+ "Local voice replay": "Lokal gentest af stemmen",
+ "Confirmed fault": "Bekræftet fejl",
+ "False alarm": "Falsk alarm",
+ "These tests use made-up examples. Household improvements are unverified.": "Testene bruger opdigtede eksempler. Forbedringer i hjemmet er ubekræftede.",
+ "Announcement room exclusions": "Rum udeladt fra meddelelser",
+ "Show the picture": "Vis billedet"
 }

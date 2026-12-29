@@ -363,6 +363,9 @@ class WriteUps:
                 "test": answer["test"].strip()[:800], "sure": "low" if caution or local_draft else sure,
                 "caution": caution, **({"local_draft": True} if local_draft else {})}
         self.items = [item, *(i for i in self.items if i["id"] != item["id"])][:MOST]
+        if local_draft:
+            owner.note_routing_usage("fault_draft_accepted")
+            owner.note_routing_usage("fault_draft", data.get("entity_id"), options.get("ai_routing_alternative"))
         self.settled.pop(item["id"], None)
         self._save()
         rt.timeline.add("mind", f"Wrote up something I keep getting wrong: {first['asked']}", "on the Mind page, with a suggested fix")

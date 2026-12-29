@@ -1765,6 +1765,67 @@ test("two flights side by side are one staircase with a half landing", async () 
   assert.deepEqual(way.steps.slice(1, 3).map((step) => [step.f, step.p.map((v) => +v.toFixed(2))]), [[1, [-.4, .4]], [0, [.45, .4]]], "down the left flight and out at the foot of the right one");
 });
 
+test("garden outlines accept 24 points and reject crossing, retraced, touching and degenerate paths", async () => {
+  const {validOutline, MAX_CORNERS} = await module$("ground");
+  const regular = (n) => Array.from({length:n}, (_, i) => [.5 + .45*Math.cos(i*2*Math.PI/n), .5 + .45*Math.sin(i*2*Math.PI/n)]);
+  assert.equal(MAX_CORNERS, 24);
+  for (const shape of [regular(24), [[0,0],[1,0],[1,.4],[.6,.4],[.6,1],[0,1]], [[0,0],[.5,0],[1,0],[1,1],[0,1]]]) assert(validOutline(shape));
+  for (const shape of [regular(25), [[0,0],[1,1],[0,1],[1,0]], [[0,0],[1,0],[.5,0],[1,1],[0,1]],
+    [[0,0],[1,0],[1,1],[.5,0],[0,1]], [[0,0],[1,0],[1,0],[0,1]], [[0,0],[.5,0],[1,0]]]) assert(!validOutline(shape));
+});
+
+test("garden corner selection, invalid drag rollback, direct deletion and undo save the valid outline", async () => withPage({width:1280,height:800}, async ({page,open}) => {
+  await open(true);
+  const plan = {floors:[{id:"f0",name:"Downstairs"}],rooms:[
+    {id:"home",name:"Living room",f:0,r:[-4,-2,4,2],kind:"living"},
+    {id:"yard",name:"Garden",f:0,r:[-4,2,4,12],kind:"garden",out:1,shape:[[0,0],[1,0],[.875,.5],[1,1],[0,1]]}],
+    openings:[{id:"gate",name:"Gate",room:"yard",side:"S",at:.75,w:.8,door:1}],stairs:[],items:[],places:{}};
+  await page.evaluate((plan)=>{settings.house={plan};card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"), peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());
+  await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const at=async(x,z)=>{const board=await ed.locator("svg.board").boundingBox(), now=await peek();return [board.x+now.ox+x*now.s,board.y+now.oy+z*now.s];};
+  await page.mouse.click(...await at(0,4));
+  const before=(await peek()).plan, corner=await at(4,2), other=await at(-4,12);
+  await page.mouse.move(...corner);await page.mouse.down();await page.mouse.move(...other,{steps:5});await page.mouse.up();
+  assert.deepEqual((await peek()).plan,before,"invalid drag cannot lose the garden, its gate or other layout details");
+  await page.mouse.click(...await at(3,7));
+  await ed.locator("[data-e=dropcorner]").click();
+  assert.equal((await peek()).plan.rooms.find((r)=>r.id==="yard").shape,undefined,"the indentation was removed");
+  assert.equal((await peek()).plan.openings.find((r)=>r.id==="gate").at,.75);
+  await ed.locator("[data-e=undo]").click();
+  assert.deepEqual((await peek()).plan,before);
+  await ed.locator("[data-e=redo]").click();
+  await ed.locator("[data-e=save]").click();
+  await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  assert.equal(await page.evaluate(()=>window.saved.plan.rooms.find((r)=>r.id==="yard").shape),undefined);
+  await page.evaluate(()=>{edit();});
+  await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  assert.equal((await peek()).plan.rooms.find((r)=>r.id==="yard").shape,undefined);
+}));
+
+test("an irregular U-shaped garden receives a valid lower part without connecting across its gap", async () => withPage({width:1280,height:800}, async ({page,open}) => {
+  await open(true);
+  const plan={floors:[{id:"f0",name:"Ground"}],rooms:[
+    {id:"home",name:"Living room",f:0,r:[-4,-2,4,2],kind:"living"},
+    {id:"yard",name:"Garden",f:0,r:[-4,2,4,12],kind:"garden",out:1,shape:[[0,0],[1,0],[1,1],[.65,1],[.65,.3],[.35,.3],[.35,1],[0,1]]}],
+    openings:[],stairs:[],items:[],places:{}};
+  await page.evaluate((plan)=>{settings.house={plan};card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"), peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());
+  await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const board=await ed.locator("svg.board").boundingBox(), now=await peek();
+  await page.mouse.click(board.x+now.ox,board.y+now.oy+4*now.s);
+  await ed.locator("[data-e=part]").click();
+  const saved=(await peek()).plan, part=saved.rooms.at(-1), {groundOf,validOutline}=await module$("ground");
+  assert.equal(part.of,"yard"); assert.equal(part.up,-.4); assert.equal(part.f,0);
+  assert(!part.shape||validOutline(part.shape));
+  const ground=groundOf(saved,0);
+  assert.equal(ground.owner(0,9),null,"the U-shaped garden still has no ground across its gap");
+  assert.deepEqual(saved.rooms.find((r)=>r.id==="yard").shape,plan.rooms[1].shape);
+  await ed.locator("[data-e=save]").click();
+  await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  assert.deepEqual(await page.evaluate(()=>window.saved.plan.rooms),saved.rooms);
+}));
+
 test("a rectangular garden gets new corners and indoor rooms get a joined part, retained after saving", async () => withPage({width:1280, height:800}, async ({page, open}) => {
   await open(true);
   const plan = {floors:[{id:"f0", name:"Downstairs"}], rooms:[

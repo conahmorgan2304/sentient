@@ -115,6 +115,9 @@ class HybridModel:
         if target and (owner._routing_alternative_busy
                        or owner.background_trial.recovery_until > monotonic()):
             target, reason = None, "alternative_busy_or_recovering"
+        if target and options.get("hybrid_ai_use_candidate") and not owner._alternative_headroom():
+            target, reason = None, "alternative_camera_headroom"
+            owner.note_routing_usage("camera_headroom_deferrals")
         use_candidate = bool(target and options.get("hybrid_ai_use_candidate"))
         job = {**data, "entity_id": target} if use_candidate else data
         started = monotonic()
@@ -151,6 +154,8 @@ class HybridModel:
                                "verified": verified, "tools": 0, "provider": provider,
                                "candidate_used": use_candidate, "reason": reason, "billed_cost": None,
                                "estimated_cost": estimated if provider and estimated is not None and 0 <= estimated <= 100 else None}
+                if use_candidate and verified and attempts == [target]:
+                    owner.note_routing_usage("verified_speech_pack", data.get("entity_id"), target)
                 owner._save()
         if use_candidate and not verified:
             raise AIUnavailable("The prepared speech pack did not match the local reference")

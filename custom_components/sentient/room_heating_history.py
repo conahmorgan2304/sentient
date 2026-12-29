@@ -121,13 +121,13 @@ class Source:
     registered_at: datetime
 
 
-def _source(hass, entity, domain, readable):
+def _source(hass, entity, domain, readable, *, sensor_class="temperature"):
     entry = entity_registry.async_get(hass).async_get(entity)
     state = hass.states.get(entity)
     if (entry is None or entry.disabled_by or entry.hidden_by or entry.platform in WRAPPERS
             or state is None or state.domain != domain
             or any(state.attributes.get(k) for k in ("entity_id", "group_members", "is_group", "assumed_state"))
-            or (domain == "sensor" and state.attributes.get("device_class") != "temperature")
+            or (domain == "sensor" and state.attributes.get("device_class") != sensor_class)
             or not readable(entity) or not _exposed(hass, entity) or not visible_for_monitoring(state, True)):
         return None
     return Source(entity, (entry.id, entry.unique_id, entry.platform, entry.config_entry_id, entry.device_id),
@@ -160,14 +160,20 @@ def _room(hass, rt, name, readable):
     return Room(area.id, thermostat, _room_temperature(hass, area, readable))
 
 
+def _room_sensor(hass, area, readable, sensor_class):
+    """The area's explicit, unambiguous sensor of this type, when HA provides one."""
+    field = f"{sensor_class}_entity_id"
+    chosen = getattr(area, field, None)
+    if (chosen and area_of(hass, chosen) in (None, area.id)
+            and not any(other.id != area.id and getattr(other, field, None) == chosen
+                        for other in area_registry.async_get(hass).async_list_areas())):
+        return _source(hass, chosen, "sensor", readable, sensor_class=sensor_class)
+    return None
+
+
 def _room_temperature(hass, area, readable):
     """Use the area's explicit, unambiguous temperature sensor when HA provides one."""
-    chosen = getattr(area, "temperature_entity_id", None)
-    if (chosen and area_of(hass, chosen) in (None, area.id)
-            and not any(other.id != area.id and getattr(other, "temperature_entity_id", None) == chosen
-                        for other in area_registry.async_get(hass).async_list_areas())):
-        return _source(hass, chosen, "sensor", readable)
-    return None
+    return _room_sensor(hass, area, readable, "temperature")
 
 
 @dataclass(frozen=True, slots=True)

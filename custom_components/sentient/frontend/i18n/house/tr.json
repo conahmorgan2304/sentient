@@ -1,4 +1,7 @@
 {
+ "Draw more detailed gardens with up to 24 corners, edit corners directly and add different ground levels safely.": "24 köşeye kadar daha ayrıntılı bahçeler çizin, köşeleri doğrudan düzenleyin ve güvenli şekilde farklı zemin seviyeleri ekleyin.",
+ "Room humidity questions use local readings; appliance forecasts show measured accuracy and missing evidence.": "Oda nemi soruları yerel ölçümleri kullanır; cihaz tahminleri ölçülen doğruluğu ve eksik kanıtları gösterir.",
+ "See actual AI provider replacements separately from trial calls; keep snapshots and clips tied to the correct camera source.": "Gerçek yapay zekâ sağlayıcı değişimlerini deneme çağrılarından ayrı görün; anlık görüntüler ve klipler doğru kamera kaynağına bağlı kalır.",
  "Settings now shows fewer controls at once, with related options grouped and search finding hidden dependent controls.": "Ayarlar artık aynı anda daha az denetim gösterir, ilgili seçenekleri gruplar ve arama gizli bağımlı denetimleri bulur.",
  "Investigate device outages and shared automation references from local records; indoor temperature comparisons exclude configured outdoor areas.": "Cihaz kesintilerini ve otomasyonların ortak referanslarını yerel kayıtlardan inceleyin; iç mekân sıcaklık karşılaştırmaları yapılandırılmış dış alanları hariç tutar.",
  "Review real local AI comparisons without extra AI calls, and check saved baseline temperature forecasts against later readings.": "Ek AI çağrısı olmadan gerçek yerel AI karşılaştırmalarını değerlendirin ve kaydedilmiş temel sıcaklık tahminlerini sonraki ölçümlerle kontrol edin.",
@@ -2353,5 +2356,7 @@
  "Wooden fence": "Ahşap çit",
  "Picket fence": "Parmaklıklı çit",
  "Garden bench": "Bahçe bankı",
- "Rabbit hutch": "Tavşan kulübesi"
+ "Rabbit hutch": "Tavşan kulübesi",
+ "Remove corner": "Köşeyi kaldır",
+ "Tap a corner to remove it.": "Kaldırmak için bir köşeye dokun."
 }

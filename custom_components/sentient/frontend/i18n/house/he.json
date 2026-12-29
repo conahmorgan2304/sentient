@@ -1,4 +1,7 @@
 {
+ "Draw more detailed gardens with up to 24 corners, edit corners directly and add different ground levels safely.": "שרטטו גינות מפורטות יותר עם עד 24 פינות, ערכו פינות ישירות והוסיפו מפלסי קרקע שונים בבטחה.",
+ "Room humidity questions use local readings; appliance forecasts show measured accuracy and missing evidence.": "שאלות על לחות בחדרים משתמשות במדידות מקומיות; תחזיות מכשירים מציגות את הדיוק שנמדד ואת הראיות החסרות.",
+ "See actual AI provider replacements separately from trial calls; keep snapshots and clips tied to the correct camera source.": "צפו בהחלפות בפועל של ספקי בינה מלאכותית בנפרד מקריאות ניסיון; התמונות והסרטונים משויכים למקור המצלמה הנכון.",
  "Settings now shows fewer controls at once, with related options grouped and search finding hidden dependent controls.": "בהגדרות מוצגים כעת פחות פקדים בבת אחת, אפשרויות קשורות מקובצות והחיפוש מוצא פקדים תלויים מוסתרים.",
  "Investigate device outages and shared automation references from local records; indoor temperature comparisons exclude configured outdoor areas.": "בדיקת הפסקות זמינות של מכשירים והפניות משותפות לאוטומציות מרשומות מקומיות; השוואת טמפרטורות פנים לא כוללת אזורי חוץ שהוגדרו.",
  "Review real local AI comparisons without extra AI calls, and check saved baseline temperature forecasts against later readings.": "סקירת השוואות AI מקומיות אמיתיות ללא קריאות נוספות ובדיקת תחזיות טמפרטורה בסיסיות שנשמרו מול מדידות מאוחרות.",
@@ -2353,5 +2356,7 @@
  "Wooden fence": "גדר עץ",
  "Picket fence": "גדר כלונסאות",
  "Garden bench": "ספסל גינה",
- "Rabbit hutch": "כלוב ארנבים"
+ "Rabbit hutch": "כלוב ארנבים",
+ "Remove corner": "הסרת פינה",
+ "Tap a corner to remove it.": "הקש על פינה כדי להסיר אותה."
 }

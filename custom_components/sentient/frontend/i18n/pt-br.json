@@ -836,6 +836,7 @@
  "Parcel": "Encomenda",
  "Party": "Festa",
  "Past start forecasts: mean error {a} min ({b} checked)": "Previsões anteriores ao iniciar: erro médio de {a} min ({b} verificadas)",
+ "Past start forecasts: {a} within prior range, {b} outside, {c} overrun only, {d} unverified": "Previsões anteriores no início: {a} no intervalo anterior, {b} fora dele, {c} apenas tempo excedido, {d} não verificadas",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "Pessoas nas câmeras: o trajeto de uma para outra, alguém no jardim sem portão aberto, alguém por perto à noite.",
  "Perimeter": "Perímetro",
  "Perimeter clear": "Perímetro livre",
@@ -1938,5 +1939,14 @@
  "Investigate past device availability": "Investigar a disponibilidade anterior do dispositivo",
  "REVIEW NEXT COMPARISON": "REVISAR PRÓXIMA COMPARAÇÃO",
  "ACCEPT DRAFT": "ACEITAR RASCUNHO",
- "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Revise uma comparação existente em privado. O prompt e as duas respostas podem conter informações domésticas e expiram após uma hora. Sem chamadas extras à IA; a revisão não prova a precisão nem ativa o modelo."
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Revise uma comparação existente em privado. O prompt e as duas respostas podem conter informações domésticas e expiram após uma hora. Sem chamadas extras à IA; a revisão não prova a precisão nem ativa o modelo.",
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "Solicitações à IA habitual substituídas: {a} hoje, {b} em 7 dias ({c} com custo estimado zero); {d} chamadas de teste adicionais em 7 dias. Faturamento desconhecido.",
+ "Not verified": "Não verificado",
+ "Answered about the past without looking": "Respondeu sobre o passado sem olhar",
+ "Local voice replay": "Repetição local de testes de voz",
+ "Confirmed fault": "Falha confirmada",
+ "False alarm": "Alarme falso",
+ "These tests use made-up examples. Household improvements are unverified.": "Estes testes usam exemplos fictícios. As melhorias na casa não foram verificadas.",
+ "Announcement room exclusions": "Cômodos excluídos dos anúncios",
+ "Show the picture": "Mostrar a imagem"
 }

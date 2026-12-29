@@ -161,7 +161,45 @@ _PLAN_LIMITS = {"floors": 4, "rooms": 60, "openings": 120, "stairs": 8, "items":
 _PLAN_METRES = 200  # nothing in a home is drawn further out than this
 
 
-def clean_plan(plan: dict[str, Any]) -> dict[str, Any]:
+MAX_CORNERS = 24
+
+
+def _valid_outline(points: list[list[float]]) -> bool:
+    """Same normalised geometry checks as the editor: a single non-crossing, non-retraced polygon."""
+    epsilon = 1e-8
+    count = len(points)
+
+    def cross(a, b, c):
+        return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+    def on(a, b, c):
+        return abs(cross(a, b, c)) <= epsilon and all(
+            min(a[k], b[k]) - epsilon <= c[k] <= max(a[k], b[k]) + epsilon for k in range(2))
+
+    def opposite(u, v):
+        return u > epsilon and v < -epsilon or u < -epsilon and v > epsilon
+
+    def meets(a, b, c, d):
+        return (opposite(cross(a, b, c), cross(a, b, d)) and opposite(cross(c, d, a), cross(c, d, b))
+                or on(a, b, c) or on(a, b, d) or on(c, d, a) or on(c, d, b))
+
+    area = 0.0
+    for i, a in enumerate(points):
+        b, c = points[(i + 1) % count], points[(i + 2) % count]
+        if (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 <= epsilon ** 2:
+            return False
+        if abs(cross(a, b, c)) <= epsilon and sum((a[k] - b[k]) * (c[k] - b[k]) for k in range(2)) > epsilon:
+            return False
+        area += a[0] * b[1] - b[0] * a[1]
+        for j in range(i + 2, count):
+            if i == 0 and j == count - 1:
+                continue
+            if meets(a, b, points[j], points[(j + 1) % count]):
+                return False
+    return abs(area) > epsilon
+
+
+def clean_plan(plan: dict[str, Any], *, validate_outline: bool = True) -> dict[str, Any]:
     """A layout as it is kept: only its own fields, each checked, so a bad one can't stop the view from drawing."""
     wrong = ValueError("That isn’t a house layout.")
 
@@ -224,9 +262,11 @@ def clean_plan(plan: dict[str, Any]) -> dict[str, Any]:
         if room.get("out"):  # a garden's own shape, its corners as fractions of its box, and how high its ground is
             if row.get("shape"):
                 shape = row["shape"]
-                if not isinstance(shape, list) or not 3 <= len(shape) <= 16 or not all(isinstance(p, list) and len(p) == 2 for p in shape):
+                if not isinstance(shape, list) or not 3 <= len(shape) <= MAX_CORNERS or not all(isinstance(p, list) and len(p) == 2 for p in shape):
                     raise wrong
                 room["shape"] = [[number(v, 0, 1) for v in p] for p in shape]
+                if validate_outline and not _valid_outline(room["shape"]):
+                    raise wrong
             if row.get("up") is not None:
                 room["up"] = number(row["up"], -3, 3)
         for part, kinds in (("floor", GROUND if room.get("out") else FLOORS), ("walls", WALLS)):  # what it is covered with: a pattern, a colour, or a photo
@@ -393,7 +433,9 @@ def _shown_plan(plan: Any, can_read: Callable[[str], bool]) -> dict[str, Any] | 
     if not isinstance(plan, dict):
         return None
     try:
-        plan = clean_plan(plan)
+        # An older saved outline may be invalid; keep it visible/editable for its owner rather than
+        # losing their whole layout on read. New saves and evidence consumers use strict validation.
+        plan = clean_plan(plan, validate_outline=False)
     except ValueError:
         return None  # an old or damaged one: the view draws the layout it makes from the rooms
     for opening in plan["openings"]:

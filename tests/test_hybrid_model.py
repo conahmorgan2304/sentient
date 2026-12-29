@@ -65,12 +65,21 @@ async def test_prepared_speech_observes_then_routes_once_and_rejects_wrong_candi
     assert calls[-1]["entity_id"] == LOCAL
     assert rt.ai.hybrid.latest["candidate_used"] is True
     assert rt.ai.hybrid.latest["verified"] is True
+    usage = rt.ai.describe()["routing_usage"]["today"]
+    assert usage["verified_speech_pack"] == usage["replaced"] == 1
+    assert usage["zero_estimate_replacements"] == 1
 
+    # Keep the fixture's comparison timings deterministic; this next check
+    # exercises semantic rejection, not scheduler latency.
+    for rows in rt.ai.hybrid.samples.values():
+        for i, (ok, _) in enumerate(rows):
+            rows[i] = (ok, 10)
     wrong = True
     before = len(calls)
     assert await run() is None
     assert len(calls) == before + 1 and calls[-1]["entity_id"] == LOCAL
     assert rt.ai.hybrid.latest["verified"] is False
+    assert rt.ai.describe()["routing_usage"]["today"]["replaced"] == 1
     assert rt.ai.hybrid.latest["billed_cost"] is None
     assert rt.ai.hybrid.latest["tools"] == 0
     assert "Start heating" not in repr(rt.ai.hybrid.saved())
@@ -85,6 +94,18 @@ async def test_prepared_speech_observes_then_routes_once_and_rejects_wrong_candi
     hass.states.async_set(LOCAL, "unavailable")
     assert await run() == pack
     assert calls[-1]["entity_id"] == PRIMARY
+
+    # Restore a qualified alternative to isolate the passive camera guard.
+    from collections import deque
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    hass.states.async_set(LOCAL, "unknown")
+    for provider in (PRIMARY, LOCAL):
+        rt.ai.hybrid.samples[provider, code] = deque([(True, 10)] * 3, maxlen=hybrid_model.KEEP)
+    MockConfigEntry(domain="frigate", title="Frigate").add_to_hass(hass)
+    assert await run() == pack
+    assert calls[-1]["entity_id"] == PRIMARY
+    assert rt.ai.describe()["routing_usage"]["today"]["camera_headroom_deferrals"] == 1
+    assert rt.ai.describe()["routing_usage"]["today"]["replaced"] == 1
 
 
 @pytest.mark.parametrize("primary_down", [False, True])

@@ -86,6 +86,8 @@ async def test_trial_runs_after_primary_without_delaying_or_serving_it(hass, can
     assert row["valid"] == valid and row["agreed"] == agrees and row["samples"] == row["decisions"] == 1
     assert not report["serving"] and not gate._routing_alternative_busy
     assert gate.service_attempts == 2 and not gate.failing
+    usage = gate.describe()["routing_usage"]["today"]
+    assert usage["trial_calls"] == 1 and usage["replaced"] == 0
     assert "ai_task.local" not in gate._observed_by_entity
     persisted = json.dumps(gate.background_trial.saved())
     assert "Private sample" not in persisted and "Washing finished" not in persisted and "The kettle" not in persisted
@@ -253,3 +255,15 @@ def test_long_sample_is_retained_without_clipping_to_a_minute(hass):
     other.restore(stored)
     row = other.report()["jobs"][0]
     assert row["p95_ms"] == 350001 and row["watchdog_ms"] == 600000
+
+
+async def test_guest_does_not_dispatch_or_count_a_trial(hass):
+    gate, rt = setup(hass)
+    rt.speech.guest_mode = True
+    with patch("custom_components.sentient.llm_api._runtime", return_value=rt), patch.object(
+            gate, "_async_service", AsyncMock()) as service:
+        gate.background_trial.consider(JOB, PRIMARY)
+        assert gate.background_trial.task is None
+    service.assert_not_awaited()
+    assert gate.describe()["routing_usage"]["today"]["trial_calls"] == 0
+    assert gate.describe()["routing_usage"]["today"]["replaced"] == 0

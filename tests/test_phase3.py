@@ -257,7 +257,14 @@ async def test_event_clip_watched(hass: HomeAssistant, aioclient_mock, tmp_path)
     MockConfigEntry(domain="frigate", data={"url": "http://frigate:5000"}).add_to_hass(hass)
     hass.states.async_set("camera.front_door", "idle", {"friendly_name": "Front door"})
     entry = await _setup(hass, event_clips=True)
-    aioclient_mock.get("http://frigate:5000/api/events", json=[{"id": "abc.123", "start_time": 1793190000, "label": "person"}])
+    # The latest retained Frigate clip can be older than Sentient's local seven-day index.
+    from homeassistant.util import dt as dt_util
+    from datetime import timedelta
+
+    aioclient_mock.get("http://frigate:5000/api/events", json=[{
+        "id": "abc.123", "camera": "front_door", "start_time": (dt_util.utcnow() - timedelta(days=10)).timestamp(),
+        "label": "person", "has_clip": True,
+    }])
     aioclient_mock.get("http://frigate:5000/api/events/abc.123/clip.mp4", content=b"\x00\x00\x00 ftypmp4 fake clip")
     sent = []
 

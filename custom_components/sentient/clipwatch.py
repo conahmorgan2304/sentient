@@ -180,11 +180,22 @@ class ClipWatch:
         value = self.options.get(key) or choices[0]
         return value if value in choices else choices[0]
 
+    def _review_source(self, camera):
+        """Retain automatic watching for uniquely bound cameras on the legacy review downloader's server."""
+        from .frigate_source import camera_source, topic_entry
+
+        entries = self.hass.config_entries.async_entries("frigate")
+        if len(entries) <= 1:
+            return True
+        entry = topic_entry(self.hass, f"{frigate_prefix(self.hass)}/reviews", "reviews")
+        binding = camera_source(self.hass, camera)
+        return bool(entry and binding and binding[0] == entry.entry_id and binding[1] == frigate_url(self.hass))
+
     def describes(self, camera: str | None) -> bool:
         """Frigate's own summaries of this camera reach clip watch at any time of day."""
         return bool(camera and not self._stopped and self.enabled and self.via == "mqtt"
                     and self._opt(CONF_CLIP_SOURCE, SOURCES) == "frigate" and self._opt(CONF_CLIP_WHEN, WHENS) == "always"
-                    and camera.split(".", 1)[-1] in self.cameras())
+                    and camera.split(".", 1)[-1] in self.cameras() and self._review_source(camera))
 
     # ----- lifecycle ----------------------------------------------------------------------
     async def async_start(self) -> None:
@@ -291,6 +302,20 @@ class ClipWatch:
         kind, review = payload.get("type"), payload.get("after") or {}
         if not isinstance(review, dict) or not isinstance(review.get("data", {}), dict):
             return
+        from .frigate_source import camera_source, local_camera, origin, topic_entry
+
+        if len(self.hass.config_entries.async_entries("frigate")) > 1:
+
+            entry = topic_entry(self.hass, getattr(msg, "topic", None), "reviews")
+            if entry is None or not isinstance(review.get("camera"), str):
+                return
+            camera = local_camera(self.hass, entry, review["camera"])
+            binding = camera_source(self.hass, camera)
+            if not binding or binding[0] != entry.entry_id or binding[2] != review["camera"] or not self._review_source(camera):
+                return
+            review = {**review, "camera": camera}
+        if binding := camera_source(self.hass, str(review.get("camera") or "")):
+            review = {**review, "_sentient_origin": origin(binding)}
         source = self._opt(CONF_CLIP_SOURCE, SOURCES)
         if source == "frigate":
             self._expect_summary(kind, review)
@@ -331,9 +356,14 @@ class ClipWatch:
         from urllib.parse import quote
 
         from .security_events import safe_id
+        from .frigate_source import camera_source, origin
 
+        camera = str(review.get("camera") or "")
+        binding = camera_source(self.hass, camera)
+        claimed = review.get("_sentient_origin")
         def current() -> bool:
-            return (stamp == self._stamp() and self._opt(CONF_CLIP_SOURCE, SOURCES) == "frigate"
+            return ((claimed is None or claimed == origin(binding)) and camera_source(self.hass, camera) == binding
+                    and stamp == self._stamp() and self._opt(CONF_CLIP_SOURCE, SOURCES) == "frigate"
                     and self.options.get(CONF_CLIP_COVER) and self.wanted(review) is None)
 
         if not current():
@@ -342,11 +372,12 @@ class ClipWatch:
         detections = data.get("detections") if isinstance(data, dict) else None
         review_id = review.get("id")
         url = frigate_url(self.hass)
+        upstream = binding[2] if binding else review.get("camera")
 
         def matches(found: Any) -> bool:
             found_data = found.get("data") if isinstance(found, dict) else None
             return (isinstance(found_data, dict) and review.get("end_time") is not None
-                    and found.get("id") == review_id and found.get("camera") == review.get("camera")
+                    and found.get("id") == review_id and found.get("camera") == upstream
                     and found.get("severity") == review.get("severity")
                     and found.get("start_time") == review.get("start_time")
                     and found.get("end_time") == review.get("end_time")
@@ -355,7 +386,7 @@ class ClipWatch:
                     and found_data.get("objects") == data.get("objects")
                     and bool(_summary(found)))
 
-        if (url and len(self.hass.config_entries.async_entries("frigate")) == 1
+        if (url and self.hass.config_entries.async_entries("frigate") and self._review_source(str(review.get("camera") or ""))
                 and safe_id(review_id) and isinstance(detections, list) and detections
                 and all(safe_id(event) for event in detections)):
             # Keep the existing event endpoint for older Frigate versions, but a tracked object may
@@ -382,7 +413,7 @@ class ClipWatch:
                 _LOGGER.debug("Sentient couldn't recover Frigate's review summary: %s", err)
             if recovered and current():
                 method, found = recovered
-                result = await self.async_watch(found, frigate_summary=True, cover=True)
+                result = await self.async_watch({**found, "camera": review["camera"], "_sentient_origin": claimed}, frigate_summary=True, cover=True)
                 if result.get("recorded"):
                     self.recovered_summaries[method] += 1
                 return
@@ -413,13 +444,16 @@ class ClipWatch:
         from .security_events import normal_event
 
         stamp = self._stamp()
-        if self._stopped or not self.enabled or camera not in self.cameras():
+        if self._stopped or not self.enabled or camera not in self.cameras() or not self._review_source(camera):
             return
         url = frigate_url(self.hass)
         if not url:
             return
+        from .frigate_source import camera_source, origin
+        binding = camera_source(self.hass, camera)
+        upstream = binding[2] if binding else camera
         after, before = began - OCCUPANCY_START_SLOP, ended + 3
-        params = {"cameras": camera, "labels": "person", "has_clip": "1",
+        params = {"cameras": upstream, "labels": "person", "has_clip": "1",
                   "after": str(int(after)), "before": str(int(before)), "limit": "20"}
         try:
             async with asyncio.timeout(15):
@@ -428,12 +462,12 @@ class ClipWatch:
         except Exception as err:  # noqa: BLE001 - an unavailable recording should not affect camera security
             _LOGGER.debug("Clip watch could not read events for %s: %s", camera, err)
             return
-        if not isinstance(records, list) or stamp != self._stamp() or self._stopped:
+        if not isinstance(records, list) or stamp != self._stamp() or self._stopped or camera_source(self.hass, camera) != binding:
             return
         found = {}
         for record in records:
             event = normal_event(record)
-            if (event and event["camera"] == camera and event["label"] == "person"
+            if (event and event["camera"] == upstream and event["label"] == "person"
                     and record.get("has_clip") is not False and after <= event["start"] <= before
                     and (event["end"] is None or event["end"] >= began - 2)):
                 found[event["id"]] = event
@@ -442,6 +476,7 @@ class ClipWatch:
             return
         ev = next(iter(found.values()))
         review = {"id": ev["id"], "camera": camera, "start_time": ev["start"], "end_time": ev["end"],
+                  "_sentient_origin": origin(binding),
                   "severity": "alert" if ev["zones"] else "detection",
                   "data": {"detections": [ev["id"]], "zones": ev["zones"], "objects": [ev["label"]]}}
         if why := self.wanted(review):
@@ -458,12 +493,19 @@ class ClipWatch:
         next note Frigate does write."""
         if not isinstance(review, dict) or not isinstance(review.get("data") or {}, dict):
             return {"error": "invalid clip metadata"}
+        from .frigate_source import camera_source, origin
+
         stamp = self._stamp()
         camera = str(review.get("camera") or "")
+        if not self._review_source(camera):
+            return {"skipped": "Frigate review source is ambiguous"}
+        binding = camera_source(self.hass, camera)
+        claimed = review.get("_sentient_origin")
 
         def current() -> bool:
-            return (not self._stopped and self.enabled and stamp == self._stamp()
-                    and camera in self.cameras() and (force or self.wanted(review) is None)
+            return ((claimed is None or claimed == origin(binding)) and not self._stopped and self.enabled and stamp == self._stamp()
+                    and camera in self.cameras() and self._review_source(camera) and camera_source(self.hass, camera) == binding
+                    and (force or self.wanted(review) is None)
                     and (not cover or bool(self.options.get(CONF_CLIP_COVER))))
 
         if not current():
@@ -555,7 +597,7 @@ class ClipWatch:
                     a, b = metadata["start"], min(metadata["end"], metadata["start"] + MAX_SECONDS)
                     answer = await shared.analyse(camera, event, a, b, self.options.get(CONF_AI_TASK_ENTITY),
                                                   "household" if self.options.get(CONF_CLIP_WHOSE) else "neutral",
-                                                  lambda: produce(a, b))
+                                                  lambda: produce(a, b), source=binding)
                     start = a
                 else:
                     answer = await produce()
@@ -700,7 +742,13 @@ class ClipWatch:
     async def _video(self, camera: str, start: float, end: float, name: str) -> str | None:
         """The recording as H.264 the AI can read. Cameras that record H.265 get Frigate's own preview of the
         same moments instead (small, already H.264 — no converting here, so no load on Home Assistant)."""
-        span = f"/api/{camera}/start/{int(start)}/end/{int(end) + 1}"
+        from .frigate_source import camera_source
+
+        binding = camera_source(self.hass, camera)
+        if not self._review_source(camera):
+            return None
+        upstream = binding[2] if binding else camera
+        span = f"/api/{upstream}/start/{int(start)}/end/{int(end) + 1}"
         if camera not in self.hevc:
             try:
                 return await self._download(f"{span}/clip.mp4", name, refuse=HEVC)
@@ -824,12 +872,16 @@ class ClipWatch:
     # ----- results ------------------------------------------------------------------------
     def _record(self, camera: str, start: float, event: str | None, review_id: str | None,
                 answer: dict[str, Any], *, event_bound: bool = True, cover: bool = False) -> dict[str, Any]:
+        from .frigate_source import camera_source, origin
+
         when = dt_util.utc_from_timestamp(start) if start else dt_util.utcnow()
         kind = answer.get("kind") if answer.get("kind") in KINDS else "visitor"
         summary = str(answer.get("summary")).strip().rstrip(".") + "."
         item = {"time": when.isoformat(), "camera": camera, "summary": summary, "kind": kind,
                 "worth": answer.get("worth") is True, "whose": answer.get("whose"), "event": event, "review": review_id,
                 "event_bound": event_bound}
+        if binding := camera_source(self.hass, camera):
+            item["origin"] = origin(binding)
         if cover:
             item["cover"] = True  # Sentient's own look: Frigate's summary never came
         if answer.get("threat") is not None:  # Frigate's own 0-2 threat level, from its review summary

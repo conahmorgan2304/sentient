@@ -836,6 +836,7 @@
  "Parcel": "택배",
  "Party": "파티",
  "Past start forecasts: mean error {a} min ({b} checked)": "이전 시작 시 예측: 평균 오차 {a}분 ({b}건 확인)",
+ "Past start forecasts: {a} within prior range, {b} outside, {c} overrun only, {d} unverified": "이전 시작 예측: 이전 범위 내 {a}, 범위 밖 {b}, 시간 초과만 {c}, 미확인 {d}",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "카메라에 있는 사람들: 한 곳에서 다음 곳으로 이동하는 경로, 문이 열리지 않은 정원에 있는 사람, 밤에 있는 사람.",
  "Perimeter": "외곽",
  "Perimeter clear": "외곽 이상 없음",
@@ -1938,5 +1939,14 @@
  "Investigate past device availability": "과거 기기 가용성 조사",
  "REVIEW NEXT COMPARISON": "다음 비교 검토",
  "ACCEPT DRAFT": "초안 승인",
- "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "기존 비교를 비공개로 검토합니다. 프롬프트와 두 답변에는 가정 정보가 포함될 수 있으며 한 시간 후 만료됩니다. 추가 AI 호출은 없으며 검토는 정확성을 입증하거나 모델을 활성화하지 않습니다."
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "기존 비교를 비공개로 검토합니다. 프롬프트와 두 답변에는 가정 정보가 포함될 수 있으며 한 시간 후 만료됩니다. 추가 AI 호출은 없으며 검토는 정확성을 입증하거나 모델을 활성화하지 않습니다.",
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "기존 AI 요청 대체: 오늘 {a}건, 7일간 {b}건(예상 비용 0인 요청 {c}건); 7일간 추가 시험 호출 {d}건. 실제 청구액은 알 수 없음.",
+ "Not verified": "미확인",
+ "Answered about the past without looking": "보지 않고 과거에 대해 대답함",
+ "Local voice replay": "로컬 음성 재시험",
+ "Confirmed fault": "확인된 오류",
+ "False alarm": "오경보",
+ "These tests use made-up examples. Household improvements are unverified.": "이 시험은 가상 사례를 사용합니다. 실제 가정에서의 개선은 확인되지 않았습니다.",
+ "Announcement room exclusions": "안내 방송에서 제외된 방",
+ "Show the picture": "사진 보기"
 }
