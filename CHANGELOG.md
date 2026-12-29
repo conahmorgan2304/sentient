@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.13.1
+
+- **3D house:** The story of the day also draws the way when somebody goes out by the gate in the daytime. It used to do that only for people coming in, and showed a figure at each camera instead. It needs the 3D layout and a sensor on the gate, and the gate has to open as they go, so people passing in the street aren't mistaken for somebody going out.
+- A trip out starts at the door they left by even when they shut it before a camera saw them.
+
 ## 2.13.0
 
 - **Pose detection has been removed.** This takes out the pose overlay, the automatic body checks and their trial, the pose speed test, every pose setting and the Sentient Pose Worker app. v2.12.4 is the last version with it.

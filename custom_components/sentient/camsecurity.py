@@ -3,7 +3,8 @@
 From the cameras' own person sensors (Frigate's "person occupancy", for example) — no AI unless
 you ask for a description:
 
-* journeys: detections close in time form a possible route, not proof of one person's journey;
+* journeys: detections close in time form a possible route, not proof of one person's journey. By day only coming in from
+  outside, or going out through a gate that opened, is worth a line;
 * boundary: a person is reported inside after a known quiet period, with no recent entry opening recorded;
 * at night: a person reported in quiet hours with no recent indoor activity detected;
 * loitering: someone staying on a camera for minutes on end in quiet hours;
@@ -51,6 +52,7 @@ LATER_EMPTY = "No person was visible in the later snapshot; the earlier sensor d
 
 JOURNEY_GAP = timedelta(minutes=3)  # detections closer than this are one journey
 EMPTY_BEFORE = timedelta(minutes=10)  # the garden must have been empty this long…
+LATE = timedelta(seconds=5)  # how far behind a camera can be
 ENTRY_WINDOW = timedelta(minutes=5)  # …and no way in used in this long, for "over the fence"
 AWAY_SETTLE = timedelta(minutes=5)  # everyone has been out this long: not someone just leaving
 LOITER = timedelta(minutes=4)
@@ -307,10 +309,13 @@ class CameraSecurity:
             return
         inside = set(self.options.get(CONF_CAMSEC_INSIDE) or [])
         rt = self._rt()
+        outward = stops[0] in inside and self._went_out(first, inside)
         if not rt.speech.quiet_hours_now():
             # in the day, people passing outside or pottering in the garden aren't news: only someone
-            # coming in from outside to inside the boundary is worth a line
-            if not inside or stops[0] in inside or not any(s in inside for s in stops):
+            # coming in from outside to inside the boundary, or going out by its gate, is worth a line
+            if not inside or not any(s in inside for s in stops):
+                return
+            if stops[0] in inside and not outward:
                 return
         names = [place(self.hass, s) for s in stops]
         route = " → ".join(names[:6]) + (" → …" if len(names) > 6 else "")
@@ -319,8 +324,24 @@ class CameraSecurity:
             return  # the same trip again: once is enough
         self._last_route = (route, now)
         self.journeys = [{"time": journey[0][0].isoformat(), "route": route}, *self.journeys][:30]
-        rt.timeline.add("noticed", f"Possible route: {route}", "Detections close in time, not proof of one person", evidence="inferred",
+        rt.timeline.add("noticed", f"Possible route: {route}", "Detections close in time, not proof of one person", evidence="inferred", outward=outward or None,
                         stops=[{"camera": camera, "time": when.isoformat()} for s, when in first.items() if (camera := camera_for(self.hass, s))])
+
+    def _went_out(self, first: dict[str, datetime], inside: set[str]) -> bool:
+        """Somebody seen inside the boundary walked towards its gate, the gate opened, and then they were seen outside. A camera that
+        also watches the street sees people pass while somebody is in the garden, so without a layout that knows the gate, or
+        with one that was left standing open, it stays a guess and isn't logged."""
+        lines, seen = sightlines(self.options), [(s in inside, camera) for s in first if (camera := camera_for(self.hass, s))]
+        within = [camera for home, camera in seen if home]
+        if lines is None or not within or [home for home, _ in seen] != [True] * len(within) + [False] * (len(seen) - len(within)):
+            return False  # back inside after that: who went where isn't clear
+        begun = next(iter(first.values()))
+        for way in lines.ways:
+            state = self.hass.states.get(way.sensor) if way.gate and way.sensor else None
+            if (state is not None and state.state not in ("unknown", "unavailable") and state.last_changed >= begun - LATE
+                    and lines.doorway(way.sensor, within[-1]) == "gate" and lines.nearest(way.sensor, reversed(within)) == within[-1]):
+                return len(within) < len(seen)
+        return False
 
     # ----- alerting ------------------------------------------------------------------------
     @callback
