@@ -4,6 +4,7 @@ from __future__ import annotations
 SIDE = 640
 MAX_CROPS = 4
 MAX_DETECTIONS = 12
+SEARCH_SIDE = 448  # the smallest search area: enlarging less than this mostly enlarges a night picture's grain
 
 
 def window(box, width, height):
@@ -13,6 +14,34 @@ def window(box, width, height):
     x = (left + right - side) // 2
     y = (top + bottom - side) // 2
     return max(x, 0), max(y, 0), min(x + side, width), min(y + side, height)
+
+
+def search_area(near, width, height):
+    """A wide square, in pixels, around where Frigate tracked somebody. Wide because that place is approximate."""
+    left, top, right, bottom = near[0] * width, near[1] * height, near[2] * width, near[3] * height
+    half = max(SEARCH_SIDE, 3 * max(right - left, bottom - top)) / 2
+    x, y = (left + right) / 2, (top + bottom) / 2
+    return (max(round(x - half), 0), max(round(y - half), 0),
+            min(round(x + half), width), min(round(y + half), height))
+
+
+def overlap(a, b):
+    """How much of the smaller box lies in the other, from 0 to 1."""
+    shared = max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1]))
+    smaller = min((box[2] - box[0]) * (box[3] - box[1]) for box in (a, b))
+    return shared / smaller if smaller > 0 else 0
+
+
+def missed(near, boxes):
+    """Whether the whole-frame look found nobody where Frigate did."""
+    return near is not None and not any(overlap(near, box) >= 0.5 for box in boxes)
+
+
+def add_new(boxes, found):
+    """Add people the closer look found, without counting anybody twice."""
+    for box in found:
+        if len(boxes) < MAX_DETECTIONS and not any(overlap(box, other) >= 0.5 for other in boxes):
+            boxes.append(box)
 
 
 def resize(rgb, width, height):

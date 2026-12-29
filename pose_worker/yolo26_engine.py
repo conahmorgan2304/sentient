@@ -8,9 +8,9 @@ from __future__ import annotations
 import os
 
 if __package__:
-    from .crops import MAX_CROPS, MAX_DETECTIONS, SIDE, letterbox, window
+    from .crops import MAX_CROPS, MAX_DETECTIONS, SIDE, add_new, letterbox, missed, search_area, window
 else:
-    from crops import MAX_CROPS, MAX_DETECTIONS, SIDE, letterbox, window
+    from crops import MAX_CROPS, MAX_DETECTIONS, SIDE, add_new, letterbox, missed, search_area, window
 
 POINTS = 17
 ROW = 6 + POINTS * 3  # box corners, score, class, then x, y and confidence for each COCO landmark
@@ -57,15 +57,22 @@ def create():
                           max(row[2] - row[0], row[3] - row[1])))
         return found
 
-    def infer(rgb):
+    def infer(rgb, near=None):
         height, width = rgb.shape[:2]
         full = people(rgb, (0, 0, width, height), MAX_DETECTIONS)
         detections = [person["box"] for person, _ in full]
         candidates = [person for person, _ in full]
+        closer_looks = MAX_CROPS
+        if missed(near, detections):
+            closer_looks -= 1  # this one takes a turn, so the total stays within the result limits
+            closer = people(rgb, search_area(near, width, height), CROP_POSES)
+            add_new(detections, [person["box"] for person, _ in closer])
+            candidates.extend(person for person, _ in closer)
         distant = [person["box"] for person, length in full if length < CLOSE_ENOUGH]
-        for left, top, right, bottom in distant[:MAX_CROPS]:
+        for left, top, right, bottom in distant[:closer_looks]:
             box = round(left * width), round(top * height), round(right * width), round(bottom * height)
             candidates.extend(person for person, _ in people(rgb, window(box, width, height), CROP_POSES))
         return detections, candidates
 
+    infer.uses_near = True
     return infer

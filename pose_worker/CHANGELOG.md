@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- Finds people who are further away. When the look at the whole picture finds nobody where Frigate tracked the person, the app now searches that part of the picture at full detail. It uses the path Frigate already saved with the event, for both engines. No new settings.
+- This helps at night too, wherever the person can still be made out. A very grainy or black picture still gives no skeleton, and the app doesn't guess one.
+- A frame that needs the extra search takes longer to check.
+
 ## 0.3.0
 
 - Can check one part of a longer visit, by asking Frigate for just those seconds. Sentient 2.11.0's automatic body checks use this for visits over 16 seconds. No new settings.
