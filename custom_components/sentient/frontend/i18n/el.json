@@ -137,6 +137,7 @@
  "BRIEFING {a}": "ΕΝΗΜΕΡΩΣΗ {a}",
  "BUSIEST {a}": "ΠΕΡΙΣΣΟΤΕΡΗ ΚΙΝΗΣΗ {a}",
  "Backup": "Εφεδρικός",
+ "Baseline forecast": "Πρόβλεψη βάσης",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Οι κάμερες με μπαταρία και άλλες που μπαίνουν σε κατάσταση αναμονής εμφανίζουν μια παλιά ή μαύρη εικόνα μέχρι να ξυπνήσουν, οπότε η τεχνητή νοημοσύνη θα απαντούσε από αυτήν (“η μονάδα είναι άδεια”). Πρόσθεσε ενέργειες που τους αφυπνίζουν — πατώντας ένα κουμπί αφύπνισης ή ανανέωσης, ενεργοποίηση ροής, εκτέλεση σεναρίου. Το {{ camera }} είναι η κάμερα που εξετάζεται — και το Sentient τα τρέχει πρώτα και περιμένει μια νέα φωτογραφία. Κάθε κάμερα ξυπνά το πολύ μία φορά το λεπτό. Χωρίς ενέργειες: απενεργοποιημένο.",
  "Because": "Επειδή",
  "Bins check": "Έλεγχος κάδων",
@@ -215,6 +216,7 @@
  "Checker disabled.": "Το Checker απενεργοποιήθηκε.",
  "Checks Sentient's setup — the AI, the voice pipeline, speakers, voices, cameras and folders — and says what to fix. Nothing is changed and no AI is used. TEST SPEAKERS says a short line on each one.": "Ελέγχει τη ρύθμιση του Sentient — την τεχνητή νοημοσύνη, τον αγωγό φωνής, τα ηχεία, τις φωνές, τις κάμερες και τους φακέλους — και λέει τι πρέπει να διορθώσει. Δεν έχει αλλάξει τίποτα και δεν χρησιμοποιείται AI. TEST SPEAKERS λέει μια σύντομη γραμμή για το καθένα.",
  "Chill": "Χαλάρωση",
+ "Choose a learned room with one to four available temperature sensors to save a baseline.": "Επιλέξτε ένα μαθημένο δωμάτιο με έναν έως τέσσερις διαθέσιμους αισθητήρες θερμοκρασίας για αποθήκευση πρόβλεψης βάσης.",
  "Choose a room or at least one device for each new tile.": "Επιλέξτε ένα δωμάτιο ή τουλάχιστον μία συσκευή για κάθε νέο πλακίδιο.",
  "Choose an entity": "Επίλεξε οντότητα",
  "Choose the tiles around the orb, and how the lights and devices are grouped in their drawers. Saved in Sentient, so every screen shows the same.": "Επιλέξτε τα πλακίδια γύρω από τη σφαίρα και πώς ομαδοποιούνται τα φώτα και οι συσκευές στα συρτάρια. Αποθηκεύεται στο Sentient, ώστε κάθε οθόνη να δείχνει τα ίδια.",
@@ -1033,6 +1035,7 @@
  "Self-awareness": "Αυτογνωσία",
  "Self-checks & privacy": "Αυτοέλεγχος & απόρρητο",
  "Self-test": "Αυτοέλεγχος",
+ "Sensors observed near the end: {a}/{b}": "Αισθητήρες με παρατηρήσεις κοντά στο τέλος: {a}/{b}",
  "Sent to phones": "Στάλθηκε σε τηλέφωνα",
  "Sentient Dashboard settings are unavailable.": "Οι ρυθμίσεις του Sentient Dashboard δεν είναι διαθέσιμες.",
  "Sentient Stream": "Ροή Sentient",
@@ -1931,5 +1934,9 @@
  "NO RECORDS RETAINED": "ΔΕΝ ΥΠΑΡΧΟΥΝ ΔΙΑΤΗΡΗΜΕΝΕΣ ΕΓΓΡΑΦΕΣ",
  "NEARBY TIMELINE RECORDS": "ΧΡΟΝΙΚΑ ΚΟΝΤΙΝΕΣ ΕΓΓΡΑΦΕΣ",
  "Close in time does not mean connected.": "Η χρονική εγγύτητα δεν σημαίνει σύνδεση.",
- "More records were omitted.": "Περισσότερες εγγραφές παραλείφθηκαν."
+ "More records were omitted.": "Περισσότερες εγγραφές παραλείφθηκαν.",
+ "Investigate past device availability": "Διερεύνηση προηγούμενης διαθεσιμότητας συσκευής",
+ "REVIEW NEXT COMPARISON": "ΕΛΕΓΧΟΣ ΕΠΟΜΕΝΗΣ ΣΥΓΚΡΙΣΗΣ",
+ "ACCEPT DRAFT": "ΑΠΟΔΟΧΗ ΠΡΟΣΧΕΔΙΟΥ",
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Ελέγξτε ιδιωτικά μια υπάρχουσα σύγκριση. Η προτροπή και οι δύο απαντήσεις μπορεί να περιέχουν στοιχεία του σπιτιού και λήγουν μετά από μία ώρα. Χωρίς επιπλέον κλήσεις AI· ο έλεγχος δεν αποδεικνύει ακρίβεια ούτε ενεργοποιεί το μοντέλο."
 }

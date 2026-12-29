@@ -137,6 +137,7 @@
  "BRIEFING {a}": "브리핑 {a}",
  "BUSIEST {a}": "가장 활발한 시간 {a}",
  "Backup": "지원",
+ "Baseline forecast": "기준 예측",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "대기 상태에 있는 배터리 카메라 및 기타 장치는 깨어날 때까지 오래되거나 검은색 사진을 표시하므로 AI는 이에 대해 응답합니다(“드라이브가 비어 있습니다”). 깨우는 동작을 추가하세요. 깨우기 또는 새로 고침 버튼 누르기, 스트림 켜기, 스크립트 실행 등이 있습니다. {{ camera }}는 보고 있는 카메라입니다. Sentient는 카메라를 먼저 실행하고 새로운 사진을 기다립니다. 각 카메라는 최대 1분에 한 번씩 깨어납니다. 작업 없음: 꺼짐.",
  "Because": "왜냐하면",
  "Bins check": "쓰레기통을 확인해 보세요",
@@ -215,6 +216,7 @@
  "Checker disabled.": "검사기가 비활성화되었습니다.",
  "Checks Sentient's setup — the AI, the voice pipeline, speakers, voices, cameras and folders — and says what to fix. Nothing is changed and no AI is used. TEST SPEAKERS says a short line on each one.": "Sentient의 설정(AI, 음성 파이프라인, 스피커, 음성, 카메라 및 폴더)을 확인하고 수정할 사항을 알려줍니다. 아무것도 변경되지 않으며 AI가 사용되지 않습니다. 테스트 스피커는 각 스피커에 짧은 줄을 말합니다.",
  "Chill": "칠",
+ "Choose a learned room with one to four available temperature sensors to save a baseline.": "기준 예측을 저장하려면 사용 가능한 온도 센서가 1~4개인 학습된 방을 선택하세요.",
  "Choose a room or at least one device for each new tile.": "새 타일마다 방이나 기기를 하나 이상 선택하세요.",
  "Choose an entity": "엔티티 선택",
  "Choose the tiles around the orb, and how the lights and devices are grouped in their drawers. Saved in Sentient, so every screen shows the same.": "구체 주위의 타일과 서랍에서 조명과 기기를 묶는 방식을 선택하세요. Sentient에 저장되므로 모든 화면에서 같게 표시됩니다.",
@@ -1033,6 +1035,7 @@
  "Self-awareness": "자기 인식",
  "Self-checks & privacy": "자가 점검 및 개인정보 보호",
  "Self-test": "자가 테스트",
+ "Sensors observed near the end: {a}/{b}": "종료 시점 근처에서 관측된 센서: {a}/{b}",
  "Sent to phones": "휴대전화로 전송됨",
  "Sentient Dashboard settings are unavailable.": "Sentient 대시보드 설정을 사용할 수 없습니다.",
  "Sentient Stream": "Sentient 스트림",
@@ -1931,5 +1934,9 @@
  "NO RECORDS RETAINED": "보관된 기록 없음",
  "NEARBY TIMELINE RECORDS": "시간상 가까운 기록",
  "Close in time does not mean connected.": "시간이 가깝다고 연관성이 있는 것은 아닙니다.",
- "More records were omitted.": "다른 기록은 생략되었습니다."
+ "More records were omitted.": "다른 기록은 생략되었습니다.",
+ "Investigate past device availability": "과거 기기 가용성 조사",
+ "REVIEW NEXT COMPARISON": "다음 비교 검토",
+ "ACCEPT DRAFT": "초안 승인",
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "기존 비교를 비공개로 검토합니다. 프롬프트와 두 답변에는 가정 정보가 포함될 수 있으며 한 시간 후 만료됩니다. 추가 AI 호출은 없으며 검토는 정확성을 입증하거나 모델을 활성화하지 않습니다."
 }

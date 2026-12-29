@@ -1,4 +1,11 @@
-"""Apply hypothetical changes to the learned household model without dispatching anything."""
+"""Apply hypothetical changes to the learned household model without dispatching anything.
+
+Only explicitly saved *baseline* forecasts (what happens if the existing schedule
+continues) are checked against actual observations. The alternative trajectory is
+never treated as an action taken. A saved forecast is checked during the existing
+nightly house learning cycle or on request, with at most four bound sensor sources
+per room and ten retained forecasts. No additional polling or model calls.
+"""
 from __future__ import annotations
 
 from dataclasses import replace
@@ -17,6 +24,8 @@ from .room_heating_history import _private_area
 MAX_HOURS = 8
 MAX_ROOMS = 32
 MAX_ZONES = 8
+MAX_FORECAST_SOURCES = 4
+OBSERVATION_WINDOW = timedelta(minutes=10)
 FRESH_FOR = timedelta(hours=3)
 
 
@@ -202,69 +211,208 @@ def simulate(hass, rt, request):
             "currency_cost": None}
 
 
+def _sources(row):
+    """Read legacy single-source rows and current multi-source rows without widening their scope."""
+    entries = row.get("sources")
+    legacy = entries is None
+    if legacy:
+        entries = [{"entity": row.get("entity"), "registry_id": row.get("registry_id")}]
+    if not isinstance(entries, list) or not 0 < len(entries) <= MAX_FORECAST_SOURCES:
+        return ()
+    pairs = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            return ()
+        entity, registry_id = entry.get("entity"), entry.get("registry_id")
+        if (not isinstance(entity, str) or not entity.startswith("sensor.")
+                or not isinstance(registry_id, str) or not registry_id
+                or any(entity == other for other, *_ in pairs)):
+            return ()
+        signature, registered_at = None, None
+        if not legacy:
+            signature, registered_at = entry.get("binding"), entry.get("registered_at")
+            if (not isinstance(signature, list) or len(signature) != 5 or signature[0] != registry_id
+                    or any(val is not None and not isinstance(val, str) for val in signature)
+                    or not isinstance(registered_at, str) or _target({"through": registered_at}) is None):
+                return ()
+            signature = tuple(signature)
+        pairs.append((entity, registry_id, signature, registered_at))
+    return tuple(sorted(pairs))
+
+
+def valid_saved_prediction(row):
+    """Reject malformed records before they can drive a Recorder history lookup."""
+    return (isinstance(row, dict) and {"id", "area", "room", "expected", "unit", "through", "status"} <= row.keys()
+            and all(isinstance(row[key], str) for key in ("id", "area", "room", "unit", "through"))
+            and len(row["id"]) == 32 and row["unit"] in ("°C", "°F")
+            and row["status"] in ("pending", "observed", "unverified")
+            and _target(row) is not None and finite_float(row["expected"]) is not None and bool(_sources(row)))
+
+
+def _target(row):
+    try:
+        at = dt_util.parse_datetime(row.get("through") or "")
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return at if at is not None and at.tzinfo is not None else None
+
+
+def _visible(rt, row):
+    """A saved room or any of its original sensors may have since become private."""
+    sources = _sources(row)
+    return (bool(sources) and not _private_area(rt, row["area"]) and
+            not any(_private_area(rt, area_of(rt.house_model.hass, entity)) for entity, *_ in sources))
+
+
 def predictions(rt):
-    """Public fields only; the saved source binding is used solely to verify a later observation."""
-    return [{key: value for key, value in row.items() if key not in {"entity", "registry_id", "area"}}
-            for row in reversed(rt.house_model.predictions) if not _private_area(rt, row["area"])]
+    """Public fields only; source IDs are never returned to the panel."""
+    fields = {"id", "room", "expected", "unit", "from", "through", "status", "observed",
+              "observed_at", "difference", "sensor_count", "observed_sensors", "observed_from",
+              "observed_through", "reason"}
+    return [{key: value for key, value in row.items() if key in fields}
+            for row in reversed(rt.house_model.predictions) if valid_saved_prediction(row) and _visible(rt, row)]
+
+
+def _bindings(hass, rt, area, pairs):
+    """Every originally used sensor must still be the same physical registry source."""
+    from homeassistant.helpers import entity_registry
+    from . import room_heating_history as history
+
+    rooms = rt.house_model.room_sensors()
+    entities = {entity for entity, *_ in pairs}
+    if (not pairs or _private_area(rt, area) or sorted(rooms.get(area, ())) != sorted(entities)
+            or any(entities.intersection(sensors) for other, sensors in rooms.items() if other != area)):
+        return None
+    registry = entity_registry.async_get(hass)
+    found = []
+    for entity, registry_id, signature, registered_at in pairs:
+        entry = registry.async_get(entity)
+        state = hass.states.get(entity)
+        source_area = area_of(hass, entity)
+        if (entry is None or entry.id != registry_id or entry.hidden_by or entry.disabled_by
+                or entry.platform in history.WRAPPERS or source_area not in (None, area) or _private_area(rt, source_area)
+                or state is None or state.domain != "sensor" or state.attributes.get("device_class") != "temperature"
+                or any(state.attributes.get(k) for k in ("entity_id", "group_members", "is_group", "assumed_state"))):
+            return None
+        current = history.Source(entity, (entry.id, entry.unique_id, entry.platform, entry.config_entry_id,
+                                          entry.device_id), entry.created_at)
+        if signature is not None and (current.binding != signature or current.registered_at.isoformat() != registered_at):
+            return None
+        found.append(current)
+    return tuple(found)
 
 
 def record(hass, rt, result, room):
+    """Store only the unchanged-schedule baseline, never the hypothetical trajectory."""
     from homeassistant.helpers import entity_registry
     from uuid import uuid4
 
     model = rt.house_model
-    sensors = model.room_sensors().get(room, ())
+    sensors = sorted(model.room_sensors().get(room, ()))
     names = {item["id"]: item["name"] for item in available(hass, rt)["rooms"]}
     match = next((row for row in result.get("rooms", ()) if row["area"] == room), None)
-    if match is None or room not in names or len(sensors) != 1:
+    if match is None or room not in names or not 0 < len(sensors) <= MAX_FORECAST_SOURCES:
         return False
-    entity = sensors[0]
-    if (entry := entity_registry.async_get(hass).async_get(entity)) is None:
+    registry = entity_registry.async_get(hass)
+    pairs = tuple((entity, entry.id, None, None) for entity in sensors if (entry := registry.async_get(entity)) is not None)
+    if len(pairs) != len(sensors) or (bindings := _bindings(hass, rt, room, pairs)) is None:
         return False
-    model.predictions = [*model.predictions[-9:], {"id": uuid4().hex, "room": names[room],
-        "entity": entity, "registry_id": entry.id, "area": room, "expected": match["baseline"],
-        "unit": result["unit"], "from": result["from"], "through": result["through"], "status": "pending"}]
+    row = {"id": uuid4().hex, "room": names[room], "area": room,
+           "sources": [{"entity": source.entity, "registry_id": source.binding[0],
+                        "binding": list(source.binding), "registered_at": source.registered_at.isoformat()}
+                       for source in bindings],
+           "expected": match["baseline"], "unit": result["unit"],
+           "from": result["from"], "through": result["through"], "status": "pending",
+           "sensor_count": len(pairs)}
+    if not valid_saved_prediction(row):
+        return False
+    model.predictions = [*model.predictions[-9:], row]
     model.save_predictions()
     return True
 
 
-async def observe(hass, rt, key, current):
-    """Compare a saved baseline only to a fresh observed reading at its target time."""
-    from homeassistant.helpers import entity_registry
+def _closest(read, at, unit):
+    """Never discard a nearer unavailable or contradictory observation to obtain a good score."""
+    from . import room_heating_history as history
 
+    if read.issue or not read.rows:
+        return None
+    nearest = min(abs(sample.at - at) for sample in read.rows)
+    rows = [sample for sample in read.rows if abs(sample.at - at) == nearest]
+    if (nearest > OBSERVATION_WINDOW or any(not history._usable(sample)
+            or sample.attrs.get("device_class") != "temperature" or sample.attrs.get("unit_of_measurement") != unit
+            or finite_float(sample.state) is None for sample in rows)):
+        return None
+    if len({finite_float(sample.state) for sample in rows}) != 1:
+        return None
+    return rows[0]
+
+
+def _settle(model, row, update):
+    model.predictions = [{**item, **update} if item is row else item for item in model.predictions]
+    model.save_predictions()
+
+
+async def observe(hass, rt, key, current):
+    """Score against actual retained, near-horizon evidence from all original sensors, or leave it unverified."""
     from . import room_heating_history as history
 
     model = rt.house_model
-    row = next((row for row in model.predictions if row["id"] == key and row["status"] == "pending"), None)
+    row = next((row for row in model.predictions if valid_saved_prediction(row)
+                and row["id"] == key and row["status"] == "pending"), None)
     if row is None:
         return "This forecast is no longer waiting for a reading."
-    at = dt_util.parse_datetime(row["through"])
-    now = dt_util.utcnow()
-    if at is None or now < at + timedelta(minutes=10):
+    at = _target(row)
+    if dt_util.utcnow() < at + OBSERVATION_WINDOW:
         return "The forecast window is still in progress."
-    if _private_area(rt, row["area"]) or model.room_sensors().get(row["area"]) != [row["entity"]]:
-        return "The forecast source has changed."
-
-    def binding():
-        entry = entity_registry.async_get(hass).async_get(row["entity"])
-        if entry is None or entry.id != row["registry_id"] or entry.hidden_by or entry.disabled_by:
-            return None
-        return history.Source(entry.entity_id, (entry.id,), entry.created_at)
-
-    if (source := binding()) is None:
-        return "The forecast source has changed."
-    read = await history._read(hass, source, at - timedelta(minutes=10), at + timedelta(minutes=10))
-    if not current() or row not in model.predictions or binding() != source or _private_area(rt, row["area"]):
+    if not current() or not _visible(rt, row):
         return "This forecast is no longer available."
-    read = history._recheck(hass, source.entity, read)
-    matching = [(abs(sample.at - at), sample) for sample in read.rows if history._usable(sample)
-                and sample.attrs.get("unit_of_measurement") == row["unit"] and finite_float(sample.state) is not None]
-    update = {"status": "unverified"}
-    if matching and not read.issue:
-        sample = min(matching, key=lambda item: item[0])[1]
-        actual = finite_float(sample.state)
-        update = {"status": "observed", "observed_at": sample.at.isoformat(),
-                  "observed": round(actual, 1), "difference": round(actual - row["expected"], 1)}
-    model.predictions = [{**item, **update} if item is row else item for item in model.predictions]
-    model.save_predictions()
+    pairs = _sources(row)
+    bindings = _bindings(hass, rt, row["area"], pairs)
+    if bindings is None:
+        _settle(model, row, {"status": "unverified", "reason": "source_changed",
+                            "sensor_count": len(pairs), "observed_sensors": 0})
+        return "The forecast source has changed."
+
+    def unchanged():
+        return (current() and any(item is row for item in model.predictions) and _visible(rt, row)
+                and _bindings(hass, rt, row["area"], pairs) == bindings)
+
+    reads = []
+    for source in bindings:
+        if not unchanged():
+            return "This forecast is no longer available."
+        reads.append((source, await history._read(hass, source, at - OBSERVATION_WINDOW, at + OBSERVATION_WINDOW)))
+    if not unchanged():
+        return "This forecast is no longer available."
+    # Recheck all read sessions after the last await; a Recorder restart invalidates earlier reads.
+    reads = [history._recheck(hass, source.entity, read) for source, read in reads]
+    matching = [sample for read in reads if (sample := _closest(read, at, row["unit"])) is not None]
+    update = {"status": "unverified", "reason": "recorder_issue" if any(read.issue for read in reads) else "reading_missing",
+              "sensor_count": len(pairs), "observed_sensors": len(matching)}
+    if len(matching) == len(pairs):
+        first = min(sample.at for sample in matching)
+        last = max(sample.at for sample in matching)
+        if last - first <= OBSERVATION_WINDOW:
+            actual = mean(finite_float(sample.state) for sample in matching)
+            update = {"status": "observed", "observed": round(actual, 1),
+                      "difference": round(actual - finite_float(row["expected"]), 1),
+                      "sensor_count": len(pairs), "observed_sensors": len(matching),
+                      "observed_from": first.isoformat(), "observed_through": last.isoformat()}
+            if first == last:
+                update["observed_at"] = first.isoformat()  # retained for older single-source consumers
+        else:
+            update["reason"] = "readings_too_far_apart"
+    _settle(model, row, update)
     return None
+
+
+async def reconcile(hass, rt, current):
+    """Nightly follow-up for explicitly saved, due baselines; no new forecast or scheduler."""
+    now = dt_util.utcnow()
+    for row in list(rt.house_model.predictions[-10:]):
+        if not current():
+            return
+        if (valid_saved_prediction(row) and row["status"] == "pending" and _visible(rt, row)
+                and now >= _target(row) + OBSERVATION_WINDOW):
+            await observe(hass, rt, row["id"], current)

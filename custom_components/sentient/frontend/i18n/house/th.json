@@ -1,4 +1,7 @@
 {
+ "Settings now shows fewer controls at once, with related options grouped and search finding hidden dependent controls.": "การตั้งค่าแสดงตัวควบคุมน้อยลงในครั้งเดียว จัดกลุ่มตัวเลือกที่เกี่ยวข้อง และค้นหาตัวควบคุมที่ซ่อนอยู่ซึ่งขึ้นกับตัวเลือกอื่นได้",
+ "Investigate device outages and shared automation references from local records; indoor temperature comparisons exclude configured outdoor areas.": "ตรวจสอบอุปกรณ์ที่ไม่พร้อมใช้งานและการอ้างอิงร่วมของระบบอัตโนมัติจากบันทึกในเครื่อง การเปรียบเทียบอุณหภูมิในห้องไม่รวมพื้นที่กลางแจ้งที่กำหนดไว้",
+ "Review real local AI comparisons without extra AI calls, and check saved baseline temperature forecasts against later readings.": "ตรวจสอบผลเปรียบเทียบ AI ในเครื่องจริงโดยไม่เรียก AI เพิ่ม และตรวจสอบการคาดการณ์อุณหภูมิพื้นฐานที่บันทึกไว้กับค่าที่อ่านภายหลัง",
  "Review incidents and nearby timeline records, shape gardens and add connected room sections with more furnishings.": "ตรวจสอบเหตุการณ์และบันทึกไทม์ไลน์ใกล้เคียง ปรับรูปทรงสวน และเพิ่มส่วนห้องที่เชื่อมต่อกันพร้อมเฟอร์นิเจอร์เพิ่มเติม",
  "More battery and room-temperature questions are answered locally; rehearsals and appliance forecasts stay grounded in recorded evidence.": "ตอบคำถามเกี่ยวกับแบตเตอรี่และอุณหภูมิห้องได้มากขึ้นในเครื่อง การจำลองและการคาดการณ์อุปกรณ์อ้างอิงหลักฐานที่บันทึกไว้",
  "Optional local AI fault drafts and reuse of exact Frigate review summaries can avoid unnecessary cloud requests.": "ร่างรายงานข้อผิดพลาดด้วย AI ในเครื่องแบบเลือกใช้ และการนำสรุป Frigate ที่ตรงกันกลับมาใช้สามารถลดคำขอคลาวด์ที่ไม่จำเป็นได้",

@@ -1,4 +1,7 @@
 {
+ "Settings now shows fewer controls at once, with related options grouped and search finding hidden dependent controls.": "Indstillinger viser nu færre kontroller på én gang, beslægtede valg er samlet, og søgning finder skjulte afhængige kontroller.",
+ "Investigate device outages and shared automation references from local records; indoor temperature comparisons exclude configured outdoor areas.": "Undersøg enhedsudfald og fælles automatiseringsreferencer fra lokale optegnelser; sammenligning af indetemperaturer udelader angivne udeområder.",
+ "Review real local AI comparisons without extra AI calls, and check saved baseline temperature forecasts against later readings.": "Gennemgå reelle lokale AI-sammenligninger uden ekstra AI-kald, og kontrollér gemte temperaturprognoser mod senere målinger.",
  "Review incidents and nearby timeline records, shape gardens and add connected room sections with more furnishings.": "Gennemgå hændelser og nærliggende tidslinjeposter, form haver og tilføj sammenhængende rumdele med mere inventar.",
  "More battery and room-temperature questions are answered locally; rehearsals and appliance forecasts stay grounded in recorded evidence.": "Flere spørgsmål om batterier og rumtemperatur besvares lokalt; simuleringer og apparatprognoser bygger på registrerede oplysninger.",
  "Optional local AI fault drafts and reuse of exact Frigate review summaries can avoid unnecessary cloud requests.": "Valgfrie lokale AI-fejludkast og genbrug af præcise Frigate-resuméer kan undgå unødige cloudanmodninger.",

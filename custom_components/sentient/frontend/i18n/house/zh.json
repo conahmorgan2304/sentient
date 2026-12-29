@@ -1,4 +1,7 @@
 {
+ "Settings now shows fewer controls at once, with related options grouped and search finding hidden dependent controls.": "设置一次显示更少控件，关联选项分组，搜索也可以找到隐藏的依赖控件。",
+ "Investigate device outages and shared automation references from local records; indoor temperature comparisons exclude configured outdoor areas.": "通过本地记录调查设备中断和自动化的共享引用；室内温度比较排除已配置的室外区域。",
+ "Review real local AI comparisons without extra AI calls, and check saved baseline temperature forecasts against later readings.": "不增加 AI 调用即可审查真实的本地 AI 对比，并用之后的读数核对已保存的基准温度预测。",
  "Review incidents and nearby timeline records, shape gardens and add connected room sections with more furnishings.": "查看事件及相近的时间线记录，调整庭院形状，新增相连的房间区域和更多家具。",
  "More battery and room-temperature questions are answered locally; rehearsals and appliance forecasts stay grounded in recorded evidence.": "更多电池和室温问题可在本地回答，演练与家电预测以记录的证据为依据。",
  "Optional local AI fault drafts and reuse of exact Frigate review summaries can avoid unnecessary cloud requests.": "可选的本地 AI 故障报告草稿及复用完全匹配的 Frigate 审查摘要，可以避免不必要的云端请求。",

@@ -1,4 +1,7 @@
 {
+ "Settings now shows fewer controls at once, with related options grouped and search finding hidden dependent controls.": "تعرض الإعدادات الآن عناصر تحكم أقل معاً، مع تجميع الخيارات ذات الصلة وإمكانية العثور على العناصر التابعة المخفية بالبحث.",
+ "Investigate device outages and shared automation references from local records; indoor temperature comparisons exclude configured outdoor areas.": "تحقق من انقطاعات الأجهزة والمراجع المشتركة للأتمتة من السجلات المحلية؛ تستبعد مقارنات حرارة الغرف المناطق الخارجية المحددة.",
+ "Review real local AI comparisons without extra AI calls, and check saved baseline temperature forecasts against later readings.": "راجع مقارنات الذكاء الاصطناعي المحلي الحقيقية دون طلبات إضافية، وتحقق من توقعات الحرارة الأساسية المحفوظة مقابل القراءات اللاحقة.",
  "Review incidents and nearby timeline records, shape gardens and add connected room sections with more furnishings.": "راجع الحوادث وسجلات الخط الزمني القريبة منها، وشكّل الحدائق وأضف أقساماً متصلة للغرف مع مزيد من الأثاث.",
  "More battery and room-temperature questions are answered locally; rehearsals and appliance forecasts stay grounded in recorded evidence.": "تُجاب الآن أسئلة إضافية عن البطاريات وحرارة الغرف محلياً، وتستند محاكاة الأتمتة وتوقعات الأجهزة إلى الأدلة المسجلة.",
  "Optional local AI fault drafts and reuse of exact Frigate review summaries can avoid unnecessary cloud requests.": "يمكن لمسودات تقارير الأعطال الاختيارية بالذكاء الاصطناعي المحلي وإعادة استخدام ملخصات مراجعات Frigate المطابقة تجنب طلبات سحابية غير ضرورية.",

@@ -137,6 +137,7 @@
  "BRIEFING {a}": "ORIENTERING {a}",
  "BUSIEST {a}": "MEST AKTIVITET {a}",
  "Backup": "Sikkerhetskopiering",
+ "Baseline forecast": "Grunnprognose",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Batterikameraer og andre som går i standby viser et gammelt eller svart bilde til de våkner, så AI vil svare fra det (“stasjonen er tom”). Legg til handlinger som vekker dem — trykke på en vekke- eller oppdateringsknapp, slå på en strøm, kjøre et skript; {{ camera }} er kameraet det blir sett på — og Sentient kjører dem først og venter på et nytt bilde. Hvert kamera vekkes maksimalt én gang i minuttet. Ingen handlinger: av.",
  "Because": "Fordi",
  "Bins check": "Sjekk av søppeldunkene",
@@ -215,6 +216,7 @@
  "Checker disabled.": "Checker deaktivert.",
  "Checks Sentient's setup — the AI, the voice pipeline, speakers, voices, cameras and folders — and says what to fix. Nothing is changed and no AI is used. TEST SPEAKERS says a short line on each one.": "Sjekker Sentients oppsett — AI, stemmepipeline, høyttalere, stemmer, kameraer og mapper — og sier hva som skal fikses. Ingenting er endret og ingen AI brukes. TEST HØYTTALERE sier en kort linje på hver enkelt.",
  "Chill": "Avslappet",
+ "Choose a learned room with one to four available temperature sensors to save a baseline.": "Velg et innlært rom med én til fire tilgjengelige temperatursensorer for å lagre en grunnprognose.",
  "Choose a room or at least one device for each new tile.": "Velg et rom eller minst én enhet for hver nye flis.",
  "Choose an entity": "Velg en entitet",
  "Choose the tiles around the orb, and how the lights and devices are grouped in their drawers. Saved in Sentient, so every screen shows the same.": "Velg flisene rundt kulen og hvordan lys og enheter grupperes i skuffene. Lagres i Sentient, så alle skjermer viser det samme.",
@@ -1033,6 +1035,7 @@
  "Self-awareness": "Selvbevissthet",
  "Self-checks & privacy": "Egensjekker & personvern",
  "Self-test": "Selvtest",
+ "Sensors observed near the end: {a}/{b}": "Sensorer observert nær slutten: {a}/{b}",
  "Sent to phones": "Sendt til telefoner",
  "Sentient Dashboard settings are unavailable.": "Innstillingene for Sentient Dashboard er utilgjengelige.",
  "Sentient Stream": "Sentient-strøm",
@@ -1931,5 +1934,9 @@
  "NO RECORDS RETAINED": "INGEN BEVARTE REGISTRERINGER",
  "NEARBY TIMELINE RECORDS": "REGISTRERINGER NÆR I TID",
  "Close in time does not mean connected.": "Nærhet i tid betyr ikke sammenheng.",
- "More records were omitted.": "Flere registreringer ble utelatt."
+ "More records were omitted.": "Flere registreringer ble utelatt.",
+ "Investigate past device availability": "Undersøk tidligere enhetstilgjengelighet",
+ "REVIEW NEXT COMPARISON": "GJENNOMGÅ NESTE SAMMENLIGNING",
+ "ACCEPT DRAFT": "GODTA UTKAST",
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Gjennomgå én eksisterende sammenligning privat. Prompten og begge svarene kan inneholde informasjon om husstanden og utløper etter en time. Ingen ekstra AI-kall; gjennomgangen beviser ikke nøyaktighet eller aktiverer modellen."
 }

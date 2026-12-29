@@ -137,6 +137,7 @@
  "BRIEFING {a}": "ব্রিফিং {a}",
  "BUSIEST {a}": "সবচেয়ে ব্যস্ত সময় {a}",
  "Backup": "ব্যাকআপ",
+ "Baseline forecast": "বেসলাইন পূর্বাভাস",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "ব্যাটারি ক্যামেরা এবং অন্যাও্য যেগুলি স্ট্যাও্ডবাইতে যায় তারা জেগে না যাওয়া পর্যন্ত একটি পুরানো বা কালো ছবি দেখায়, তাই AI এটি থেকে উত্তর দেবে (“ড্রাইভটি খালি”)। অ্যাকশন যোগ করো যা তাদের জাগিয়ে তোলে — একটি জাগ্রত বা রিফ্রেশ বোতাম টিপুন, একটি স্ট্রিম চালু করা, একটি স্ক্রিপ্ট চালাওো; {{ camera }} হল ক্যামেরার দিকে নজর দেওয়া হচ্ছে — এবং Sentient প্রথমে সেগুলি চালায় এবং একটি নতুন ছবির জন্য অপেক্ষা করে৷ প্রতিটি ক্যামেরা মিনিটে সর্বোচ্চ একবার জেগে ওঠে। কোনো কাজ নেই: বন্ধ.",
  "Because": "কারণ",
  "Bins check": "আবর্জনার বিনগুলি পরীক্ষা করো",
@@ -215,6 +216,7 @@
  "Checker disabled.": "চেকার নিষ্ক্রিয়.",
  "Checks Sentient's setup — the AI, the voice pipeline, speakers, voices, cameras and folders — and says what to fix. Nothing is changed and no AI is used. TEST SPEAKERS says a short line on each one.": "Sentient-এর সেটআপ পরীক্ষা করে — AI, ভয়েস পাইপলাইন, স্পিকার, ভয়েস, ক্যামেরা এবং ফোল্ডার — এবং কী ঠিক করতে হবে তা বলে৷ কিছুই পরিবর্তন করা হয় না এবং কোন AI ব্যবহার করা হয় না। টেস্ট স্পিকাররা প্রত্যেকটির উপর একটি ছোট লাইন বলে.",
  "Chill": "আরাম",
+ "Choose a learned room with one to four available temperature sensors to save a baseline.": "বেসলাইন সংরক্ষণ করতে এক থেকে চারটি উপলব্ধ তাপমাত্রা সেন্সরসহ শেখা একটি ঘর বেছে নিন।",
  "Choose a room or at least one device for each new tile.": "প্রতিটি নতুন টাইলের জন্য একটি ঘর বা অন্তত একটি ডিভাইস বেছে নিন।",
  "Choose an entity": "একটি এন্টিটি বেছে নিন",
  "Choose the tiles around the orb, and how the lights and devices are grouped in their drawers. Saved in Sentient, so every screen shows the same.": "অর্বের চারপাশের টাইল বেছে নিন এবং ড্রয়ারে আলো ও ডিভাইস কীভাবে সাজানো হবে তা ঠিক করুন। Sentient-এ সংরক্ষিত হয়, তাই সব স্ক্রিনে একই দেখায়।",
@@ -1033,6 +1035,7 @@
  "Self-awareness": "আত্মসচেতনতা",
  "Self-checks & privacy": "স্ব-চেক এবং গোপনীয়তা",
  "Self-test": "স্ব-পরীক্ষা",
+ "Sensors observed near the end: {a}/{b}": "শেষের কাছাকাছি পর্যবেক্ষিত সেন্সর: {a}/{b}",
  "Sent to phones": "ফোনে পাঠানো হয়েছে",
  "Sentient Dashboard settings are unavailable.": "Sentient ড্যাশবোর্ড সেটিংস পাওয়া যাচ্ছে না।",
  "Sentient Stream": "Sentient স্ট্রিম",
@@ -1931,5 +1934,9 @@
  "NO RECORDS RETAINED": "কোনো রেকর্ড সংরক্ষিত নেই",
  "NEARBY TIMELINE RECORDS": "কাছাকাছি সময়ের রেকর্ড",
  "Close in time does not mean connected.": "সময়ের নৈকট্য মানেই সম্পর্ক নয়।",
- "More records were omitted.": "আরও রেকর্ড বাদ দেওয়া হয়েছে।"
+ "More records were omitted.": "আরও রেকর্ড বাদ দেওয়া হয়েছে।",
+ "Investigate past device availability": "ডিভাইসের আগের প্রাপ্যতা তদন্ত করুন",
+ "REVIEW NEXT COMPARISON": "পরবর্তী তুলনা পর্যালোচনা",
+ "ACCEPT DRAFT": "খসড়া গ্রহণ",
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "গোপনে একটি বিদ্যমান তুলনা পর্যালোচনা করুন। প্রম্পট ও দুই উত্তরে বাড়ির তথ্য থাকতে পারে, এক ঘণ্টা পর মুছে যায়। অতিরিক্ত AI কল নেই; পর্যালোচনা সঠিকতা প্রমাণ করে না বা মডেল চালু করে না।"
 }

@@ -137,6 +137,7 @@
  "BRIEFING {a}": "PŘEHLED {a}",
  "BUSIEST {a}": "NEJVÍCE POHYBU {a}",
  "Backup": "Zálohování",
+ "Baseline forecast": "Výchozí předpověď",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Bateriové kamery a další, které přejdou do pohotovostního režimu, ukazují starý nebo černý obraz, dokud se neprobudí, takže umělá inteligence bude odpovídat (“disk je prázdný”). Přidej akce, které je probudí — stisknutí tlačítka probuzení nebo obnovení, zapnutí streamu, spuštění skriptu; {{ camera }} je fotoaparát, na který se díváte — a Sentient je spustí jako první a čeká na nový snímek. Každá kamera se probudí maximálně jednou za minutu. Žádné akce: vypnuto.",
  "Because": "Protože",
  "Bins check": "Kontrola popelnic",
@@ -215,6 +216,7 @@
  "Checker disabled.": "Kontrola zakázána.",
  "Checks Sentient's setup — the AI, the voice pipeline, speakers, voices, cameras and folders — and says what to fix. Nothing is changed and no AI is used. TEST SPEAKERS says a short line on each one.": "Zkontroluje nastavení Sentient — AI, hlasový kanál, reproduktory, hlasy, kamery a složky — a řekne, co je třeba opravit. Nic se nemění a nepoužívá se žádná AI. TEST SPEAKERS říká na každém z nich krátký řádek.",
  "Chill": "Pohoda",
+ "Choose a learned room with one to four available temperature sensors to save a baseline.": "Pro uložení výchozí předpovědi vyberte naučenou místnost s jedním až čtyřmi dostupnými teplotními senzory.",
  "Choose a room or at least one device for each new tile.": "Pro každou novou dlaždici vyberte místnost nebo alespoň jedno zařízení.",
  "Choose an entity": "Vyber entitu",
  "Choose the tiles around the orb, and how the lights and devices are grouped in their drawers. Saved in Sentient, so every screen shows the same.": "Vyberte dlaždice kolem koule a způsob seskupení světel a zařízení v zásuvkách. Uloží se v Sentient, takže všechny obrazovky ukazují totéž.",
@@ -1033,6 +1035,7 @@
  "Self-awareness": "Sebeuvědomění",
  "Self-checks & privacy": "Vlastní kontroly & soukromí",
  "Self-test": "Autotest",
+ "Sensors observed near the end: {a}/{b}": "Senzory s měřením blízko konce: {a}/{b}",
  "Sent to phones": "Odesláno na telefony",
  "Sentient Dashboard settings are unavailable.": "Nastavení Sentient Dashboard není dostupné.",
  "Sentient Stream": "Proud Sentient",
@@ -1931,5 +1934,9 @@
  "NO RECORDS RETAINED": "ŽÁDNÉ UCHOVANÉ ZÁZNAMY",
  "NEARBY TIMELINE RECORDS": "ČASOVĚ BLÍZKÉ ZÁZNAMY",
  "Close in time does not mean connected.": "Časová blízkost neznamená souvislost.",
- "More records were omitted.": "Další záznamy byly vynechány."
+ "More records were omitted.": "Další záznamy byly vynechány.",
+ "Investigate past device availability": "Prověřit dřívější dostupnost zařízení",
+ "REVIEW NEXT COMPARISON": "ZKONTROLOVAT DALŠÍ POROVNÁNÍ",
+ "ACCEPT DRAFT": "PŘIJMOUT NÁVRH",
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Soukromě zkontrolujte jedno existující porovnání. Zadání a obě odpovědi mohou obsahovat údaje domácnosti a po hodině vyprší. Žádná další volání AI; kontrola neprokazuje správnost ani neaktivuje model."
 }

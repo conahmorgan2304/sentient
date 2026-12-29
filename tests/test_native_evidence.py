@@ -135,3 +135,25 @@ async def test_native_comparison_explains_both_transitions(hass, assist, hass_ad
 def older_routes_alone(monkeypatch):
     """These cover the older exact lookups with "Counts and times from the records" switched off."""
     monkeypatch.setattr("custom_components.sentient.household_facts.DEFAULT", False)
+
+
+async def test_native_explicit_outdoor_temperature_comparison_still_available(hass, assist, hass_admin_user):
+    from homeassistant.helpers import area_registry
+    from custom_components.sentient.const import CONF_OUTDOOR_AREAS
+
+    turn, provider, _, _, _, rt = assist
+    configure(hass, rt)
+    areas = area_registry.async_get(hass)
+    patio = areas.async_get_or_create("Side patio")
+    outside_sensor = "sensor.side_patio_temperature"
+    register(hass, patio, outside_sensor, "sensor")
+    temperature(hass, outside_sensor, 4)
+    areas.async_update(patio.id, temperature_entity_id=outside_sensor)
+    rt.options.update(native_household_questions=True, unified_evidence=True)
+    rt.options[CONF_OUTDOOR_AREAS] = [patio.id]
+    temperature(hass, TEMP, 17)
+    answer, _, _ = await turn("Compare the temperature in the living room and the side patio",
+                              context=Context(user_id=hass_admin_user.id))
+    assert "Living room" in answer and "Side patio" in answer
+    assert "17.0°C" in answer and "4.0°C" in answer and "13.0°C" in answer
+    provider.assert_not_awaited()

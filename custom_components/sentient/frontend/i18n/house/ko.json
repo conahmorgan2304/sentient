@@ -1,4 +1,7 @@
 {
+ "Settings now shows fewer controls at once, with related options grouped and search finding hidden dependent controls.": "설정에 한 번에 표시되는 제어 항목이 줄고 관련 옵션이 묶이며, 검색으로 숨겨진 종속 제어 항목도 찾을 수 있습니다.",
+ "Investigate device outages and shared automation references from local records; indoor temperature comparisons exclude configured outdoor areas.": "로컬 기록으로 기기 중단 및 자동화의 공유 참조를 조사하고, 실내 온도 비교에서는 설정된 실외 구역을 제외합니다.",
+ "Review real local AI comparisons without extra AI calls, and check saved baseline temperature forecasts against later readings.": "추가 AI 호출 없이 실제 로컬 AI 비교를 검토하고 저장된 기준 온도 예측을 이후 측정값과 비교하세요.",
  "Review incidents and nearby timeline records, shape gardens and add connected room sections with more furnishings.": "사건과 주변 시간대 기록을 검토하고, 정원 모양을 수정하며 연결된 방 구역과 더 많은 가구를 추가하세요.",
  "More battery and room-temperature questions are answered locally; rehearsals and appliance forecasts stay grounded in recorded evidence.": "배터리 및 실내 온도 질문에 더 많이 로컬로 답하며, 리허설과 가전 예측은 기록된 증거를 바탕으로 합니다.",
  "Optional local AI fault drafts and reuse of exact Frigate review summaries can avoid unnecessary cloud requests.": "선택 사항인 로컬 AI 오류 보고서 초안과 정확히 일치하는 Frigate 검토 요약 재사용으로 불필요한 클라우드 요청을 피할 수 있습니다.",

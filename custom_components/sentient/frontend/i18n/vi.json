@@ -137,6 +137,7 @@
  "BRIEFING {a}": "TÓM TẮT {a}",
  "BUSIEST {a}": "NÁO NHIỆT NHẤT {a}",
  "Backup": "Hỗ trợ",
+ "Baseline forecast": "Dự báo cơ sở",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Máy ảnh dùng pin và những máy ảnh khác chuyển sang chế độ chờ sẽ hiển thị một bức ảnh cũ hoặc màu đen cho đến khi chúng hoạt động trở lại, vì vậy AI sẽ trả lời từ đó (“ổ đĩa trống”). Thêm các hành động đánh thức chúng — nhấn nút đánh thức hoặc làm mới, bật luồng, chạy tập lệnh; {{ camera }} là máy ảnh đang được xem xét — và Sentient chạy chúng trước tiên và chờ hình ảnh mới. Mỗi camera được đánh thức nhiều nhất một lần một phút. Không có hành động nào: tắt.",
  "Because": "Bởi vì",
  "Bins check": "Kiểm tra thùng rác",
@@ -215,6 +216,7 @@
  "Checker disabled.": "Trình kiểm tra bị vô hiệu hóa.",
  "Checks Sentient's setup — the AI, the voice pipeline, speakers, voices, cameras and folders — and says what to fix. Nothing is changed and no AI is used. TEST SPEAKERS says a short line on each one.": "Kiểm tra thiết lập của Sentient — AI, đường truyền giọng nói, loa, giọng nói, camera và thư mục — và cho biết những gì cần khắc phục. Không có gì thay đổi và không có AI được sử dụng. LOA KIỂM TRA mỗi loa có một dòng ngắn.",
  "Chill": "Thư giãn",
+ "Choose a learned room with one to four available temperature sensors to save a baseline.": "Chọn một phòng đã được học với từ một đến bốn cảm biến nhiệt độ khả dụng để lưu dự báo cơ sở.",
  "Choose a room or at least one device for each new tile.": "Chọn một phòng hoặc ít nhất một thiết bị cho mỗi ô mới.",
  "Choose an entity": "Chọn một thực thể",
  "Choose the tiles around the orb, and how the lights and devices are grouped in their drawers. Saved in Sentient, so every screen shows the same.": "Chọn các ô quanh quả cầu và cách nhóm đèn và thiết bị trong ngăn kéo. Được lưu trong Sentient nên mọi màn hình đều hiển thị giống nhau.",
@@ -1033,6 +1035,7 @@
  "Self-awareness": "Tự nhận thức",
  "Self-checks & privacy": "Tự kiểm tra và quyền riêng tư",
  "Self-test": "Tự kiểm tra",
+ "Sensors observed near the end: {a}/{b}": "Cảm biến được quan sát gần thời điểm kết thúc: {a}/{b}",
  "Sent to phones": "Đã gửi tới điện thoại",
  "Sentient Dashboard settings are unavailable.": "Không có cài đặt Sentient Dashboard.",
  "Sentient Stream": "Luồng Sentient",
@@ -1931,5 +1934,9 @@
  "NO RECORDS RETAINED": "KHÔNG CÓ BẢN GHI ĐƯỢC LƯU",
  "NEARBY TIMELINE RECORDS": "BẢN GHI GẦN THỜI ĐIỂM NÀY",
  "Close in time does not mean connected.": "Gần nhau về thời gian không có nghĩa là liên quan.",
- "More records were omitted.": "Các bản ghi khác đã bị lược bỏ."
+ "More records were omitted.": "Các bản ghi khác đã bị lược bỏ.",
+ "Investigate past device availability": "Điều tra khả năng hoạt động trước đây của thiết bị",
+ "REVIEW NEXT COMPARISON": "ĐÁNH GIÁ SO SÁNH TIẾP THEO",
+ "ACCEPT DRAFT": "CHẤP NHẬN BẢN NHÁP",
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Đánh giá riêng tư một so sánh hiện có. Lời nhắc và cả hai câu trả lời có thể chứa thông tin gia đình và hết hạn sau một giờ. Không gọi AI thêm; đánh giá không chứng minh độ chính xác hoặc bật mô hình."
 }

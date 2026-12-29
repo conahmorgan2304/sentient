@@ -137,6 +137,7 @@
  "BRIEFING {a}": "TILANNEKATSAUS {a}",
  "BUSIEST {a}": "VILKKAIN AIKA {a}",
  "Backup": "Varmuuskopio",
+ "Baseline forecast": "Perusennuste",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Akkukamerat ja muut valmiustilaan siirtyvät näyttävät vanhaa tai mustaa kuvaa kunnes heräävät, joten tekoäly vastaisi siitä (“asema on tyhjä”). Lisää toimintoja, jotka herättävät heidät — herätys- tai päivityspainikkeen painaminen, streamin käynnistäminen, skriptin suorittaminen; {{ camera }} on kamera, jota tarkastellaan — ja Sentient käynnistää ne ensin ja odottaa uutta kuvaa. Jokainen kamera herää korkeintaan kerran minuutissa. Ei toimintoja: pois päältä.",
  "Because": "Koska",
  "Bins check": "Roskisten tarkistus",
@@ -215,6 +216,7 @@
  "Checker disabled.": "Tarkisti pois käytöstä.",
  "Checks Sentient's setup — the AI, the voice pipeline, speakers, voices, cameras and folders — and says what to fix. Nothing is changed and no AI is used. TEST SPEAKERS says a short line on each one.": "Tarkistaa Sentient:n asetukset — tekoälyn, ääniputken, kaiuttimet, äänet, kamerat ja kansiot — ja kertoo, mitä korjata. Mikään ei muutu eikä tekoälyä käytetä. TEST SPEAKERS sanoo lyhyen rivin jokaisessa.",
  "Chill": "Rento",
+ "Choose a learned room with one to four available temperature sensors to save a baseline.": "Valitse opittu huone, jossa on yhdestä neljään käytettävissä olevaa lämpötila-anturia, tallentaaksesi perusennusteen.",
  "Choose a room or at least one device for each new tile.": "Valitse jokaiselle uudelle ruudulle huone tai vähintään yksi laite.",
  "Choose an entity": "Valitse entiteetti",
  "Choose the tiles around the orb, and how the lights and devices are grouped in their drawers. Saved in Sentient, so every screen shows the same.": "Valitse pallon ympärillä olevat ruudut ja se, miten valot ja laitteet ryhmitellään laatikoissa. Tallennetaan Sentientiin, joten kaikki näytöt näyttävät saman.",
@@ -1033,6 +1035,7 @@
  "Self-awareness": "Itsetuntemus",
  "Self-checks & privacy": "Itsetarkastukset & yksityisyys",
  "Self-test": "Itsetesti",
+ "Sensors observed near the end: {a}/{b}": "Loppuhetken lähellä havaitut anturit: {a}/{b}",
  "Sent to phones": "Lähetetty puhelimiin",
  "Sentient Dashboard settings are unavailable.": "Sentient Dashboardin asetukset eivät ole saatavilla.",
  "Sentient Stream": "Sentient-virta",
@@ -1931,5 +1934,9 @@
  "NO RECORDS RETAINED": "EI SÄILYTETTYJÄ MERKINTÖJÄ",
  "NEARBY TIMELINE RECORDS": "AJALLISESTI LÄHEISET MERKINNÄT",
  "Close in time does not mean connected.": "Ajallinen läheisyys ei tarkoita yhteyttä.",
- "More records were omitted.": "Muita merkintöjä jätettiin pois."
+ "More records were omitted.": "Muita merkintöjä jätettiin pois.",
+ "Investigate past device availability": "Tutki laitteen aiempaa saatavuutta",
+ "REVIEW NEXT COMPARISON": "TARKISTA SEURAAVA VERTAILU",
+ "ACCEPT DRAFT": "HYVÄKSY LUONNOS",
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Tarkista yksi olemassa oleva vertailu yksityisesti. Kehote ja molemmat vastaukset voivat sisältää kotitalouden tietoja ja vanhenevat tunnissa. Ei ylimääräisiä tekoälykutsuja; tarkistus ei todista tarkkuutta eikä ota mallia käyttöön."
 }

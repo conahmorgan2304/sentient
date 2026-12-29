@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.16.0": [
+        "Settings now shows fewer controls at once, with related options grouped and search finding hidden dependent controls.",
+        "Investigate device outages and shared automation references from local records; indoor temperature comparisons exclude configured outdoor areas.",
+        "Review real local AI comparisons without extra AI calls, and check saved baseline temperature forecasts against later readings.",
+    ],
     "2.15.0": [
         "Review incidents and nearby timeline records, shape gardens and add connected room sections with more furnishings.",
         "More battery and room-temperature questions are answered locally; rehearsals and appliance forecasts stay grounded in recorded evidence.",

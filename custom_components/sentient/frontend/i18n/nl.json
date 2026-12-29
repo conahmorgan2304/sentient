@@ -137,6 +137,7 @@
  "BRIEFING {a}": "OVERZICHT {a}",
  "BUSIEST {a}": "DRUKSTE MOMENT {a}",
  "Backup": "Back-up",
+ "Baseline forecast": "Basisvoorspelling",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Camera's op batterij en andere die in stand-by gaan, tonen een oud of zwart beeld tot ze wakker worden, zodat de AI daarop zou antwoorden (“de oprit is leeg”). Voeg acties toe die ze wekken — een wek- of verversknop indrukken, een stream starten, een script uitvoeren; {{ camera }} is de camera waarnaar gekeken wordt — en Sentient voert die eerst uit en wacht op een vers beeld. Elke camera wordt hooguit één keer per minuut gewekt. Geen acties: uit.",
  "Because": "Omdat",
  "Bins check": "Containercontrole",
@@ -215,6 +216,7 @@
  "Checker disabled.": "Controle uitgeschakeld.",
  "Checks Sentient's setup — the AI, the voice pipeline, speakers, voices, cameras and folders — and says what to fix. Nothing is changed and no AI is used. TEST SPEAKERS says a short line on each one.": "Controleert de installatie van Sentient — de AI, de spraakpijplijn, luidsprekers, stemmen, camera's en mappen — en zegt wat er hersteld moet worden. Er wordt niets gewijzigd en geen AI gebruikt. LUIDSPREKERS TESTEN zegt op elke luidspreker een korte zin.",
  "Chill": "Chill",
+ "Choose a learned room with one to four available temperature sensors to save a baseline.": "Kies een aangeleerde kamer met één tot vier beschikbare temperatuursensoren om een basisvoorspelling op te slaan.",
  "Choose a room or at least one device for each new tile.": "Kies voor elke nieuwe tegel een kamer of minstens één apparaat.",
  "Choose an entity": "Kies een entiteit",
  "Choose the tiles around the orb, and how the lights and devices are grouped in their drawers. Saved in Sentient, so every screen shows the same.": "Kies de tegels rond de bol en hoe lampen en apparaten in de laden worden gegroepeerd. Wordt opgeslagen in Sentient, dus elk scherm toont hetzelfde.",
@@ -1033,6 +1035,7 @@
  "Self-awareness": "Zelfbewustzijn",
  "Self-checks & privacy": "Zelftests & privacy",
  "Self-test": "Zelftest",
+ "Sensors observed near the end: {a}/{b}": "Sensoren waargenomen rond het einde: {a}/{b}",
  "Sent to phones": "Naar telefoons gestuurd",
  "Sentient Dashboard settings are unavailable.": "De instellingen van Sentient Dashboard zijn niet beschikbaar.",
  "Sentient Stream": "Sentient-stroom",
@@ -1931,5 +1934,9 @@
  "NO RECORDS RETAINED": "GEEN BEWAARDE REGISTRATIES",
  "NEARBY TIMELINE RECORDS": "TIJDLIJNREGISTRATIES ROND DIT MOMENT",
  "Close in time does not mean connected.": "Dicht bij elkaar in de tijd betekent geen samenhang.",
- "More records were omitted.": "Meer registraties zijn weggelaten."
+ "More records were omitted.": "Meer registraties zijn weggelaten.",
+ "Investigate past device availability": "Eerdere beschikbaarheid van het apparaat onderzoeken",
+ "REVIEW NEXT COMPARISON": "VOLGENDE VERGELIJKING BEOORDELEN",
+ "ACCEPT DRAFT": "CONCEPT ACCEPTEREN",
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Beoordeel één bestaande vergelijking privé. De prompt en beide antwoorden kunnen huishoudelijke informatie bevatten en vervallen na een uur. Geen extra AI-aanroepen; beoordeling bewijst geen nauwkeurigheid en schakelt het model niet in."
 }

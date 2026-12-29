@@ -137,6 +137,7 @@
  "BRIEFING {a}": "إحاطة {a}",
  "BUSIEST {a}": "ذروة النشاط {a}",
  "Backup": "النسخ الاحتياطي",
+ "Baseline forecast": "التوقع الأساسي",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "تعرض كاميرات البطارية وغيرها من الكاميرات التي تدخل في وضع الاستعداد صورة قديمة أو سوداء حتى تستيقظ، لذلك يجيب الذكاء الاصطناعي منها (“محرك الأقراص فارغ”). أضف الإجراءات التي توقظهم — الضغط على زر التنبيه أو التحديث، أو تشغيل الدفق، أو تشغيل البرنامج النصي؛ {{ camera }} هي الكاميرا التي يتم النظر إليها — ويقوم Sentient بتشغيلها أولاً وينتظر صورة جديدة. يتم إيقاظ كل كاميرا مرة واحدة في الدقيقة على الأكثر. لا توجد إجراءات: إيقاف.",
  "Because": "لأن",
  "Bins check": "تحقق من صناديق القمامة",
@@ -215,6 +216,7 @@
  "Checker disabled.": "تم تعطيل المدقق.",
  "Checks Sentient's setup — the AI, the voice pipeline, speakers, voices, cameras and folders — and says what to fix. Nothing is changed and no AI is used. TEST SPEAKERS says a short line on each one.": "يتحقق من إعداد Sentient — الذكاء الاصطناعي، وخط الصوت، ومكبرات الصوت، والأصوات، والكاميرات، والمجلدات — ويحدد ما يجب إصلاحه. لم يتغير شيء ولم يتم استخدام الذكاء الاصطناعي. المتحدثون في الاختبار يقولون سطرًا قصيرًا على كل واحد منهم.",
  "Chill": "استرخاء",
+ "Choose a learned room with one to four available temperature sensors to save a baseline.": "اختر غرفة متعلّمة بها مستشعر حرارة واحد إلى أربعة متاحة لحفظ توقع أساسي.",
  "Choose a room or at least one device for each new tile.": "اختر غرفة أو جهازًا واحدًا على الأقل لكل بلاطة جديدة.",
  "Choose an entity": "اختر كيانًا",
  "Choose the tiles around the orb, and how the lights and devices are grouped in their drawers. Saved in Sentient, so every screen shows the same.": "اختر البلاطات حول الكرة، وكيف تُجمَّع الأضواء والأجهزة في أدراجها. يُحفظ في Sentient فتعرض كل الشاشات الشيء نفسه.",
@@ -1033,6 +1035,7 @@
  "Self-awareness": "الوعي الذاتي",
  "Self-checks & privacy": "الشيكات الذاتية والخصوصية",
  "Self-test": "فحص ذاتي",
+ "Sensors observed near the end: {a}/{b}": "المستشعرات التي تم رصدها قرب النهاية: {a}/{b}",
  "Sent to phones": "أرسلت إلى الهواتف",
  "Sentient Dashboard settings are unavailable.": "إعدادات لوحة Sentient غير متاحة.",
  "Sentient Stream": "بث Sentient",
@@ -1931,5 +1934,9 @@
  "NO RECORDS RETAINED": "لا توجد سجلات محفوظة",
  "NEARBY TIMELINE RECORDS": "سجلات الخط الزمني القريبة",
  "Close in time does not mean connected.": "التقارب الزمني لا يعني وجود صلة.",
- "More records were omitted.": "تم استبعاد سجلات أخرى."
+ "More records were omitted.": "تم استبعاد سجلات أخرى.",
+ "Investigate past device availability": "التحقق من توفر الجهاز سابقاً",
+ "REVIEW NEXT COMPARISON": "مراجعة المقارنة التالية",
+ "ACCEPT DRAFT": "قبول المسودة",
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "راجع مقارنة موجودة بخصوصية. قد يتضمن الطلب والإجابتان معلومات منزلية، وتنتهي صلاحيتها بعد ساعة. لا استدعاءات إضافية للذكاء الاصطناعي؛ المراجعة لا تثبت الدقة ولا تفعّل النموذج."
 }

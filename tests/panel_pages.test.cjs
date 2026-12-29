@@ -503,3 +503,32 @@ test("Timeline review opens retained context, returns to normal list and hides c
     }
   } finally { await browser.close(); }
 });
+
+test("House inbox queues historical availability with the selected exact device and duration", { skip: !chromium && !process.env.CI && "playwright isn't installed" }, async () => {
+  const fixture = JSON.parse(fs.readFileSync(FIXTURES[1], "utf8"));
+  Object.assign(fixture.answers.find(row => row.request.type === "sentient/heating").result, {task_inbox:true});
+  const browser = await chromium.launch();
+  try {
+    const {page, errors} = await openPage(browser, fixture, true);
+    await page.evaluate(() => {
+      const hass = window.__hass, original = hass.callWS.bind(hass);
+      hass.callWS = msg => {
+        if (msg.type !== "sentient/tasks/inbox") return original(msg);
+        if (msg.operation === "background") window.__historyRequest = msg;
+        return Promise.resolve({ receipts: [], background_investigations:true });
+      };
+      window.__panel._show("house", true);
+    });
+    await page.waitForFunction(() => window.__panel.shadowRoot.querySelector('[data-id="availability_history"]'));
+    await page.evaluate(() => {
+      const root = window.__panel.shadowRoot;
+      root.querySelector("#taskdevice").value = "Kitchen meter";
+      root.querySelector("#taskhours").value = 3;
+      root.querySelector('[data-act="taskbackground"][data-id="availability_history"]').click();
+    });
+    await page.waitForFunction(() => window.__historyRequest);
+    assert.deepEqual(await page.evaluate(() => window.__historyRequest), {type:"sentient/tasks/inbox",
+      operation:"background", question:"availability_history", hours:3, subject:"Kitchen meter"});
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+});

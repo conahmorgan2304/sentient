@@ -201,6 +201,45 @@ def availability_records(read, start, end):
     }
 
 
+def availability_context(entity, start, end, records, timeline, offline=()):
+    """Independent signals for the exact device only; no actor or raw action detail."""
+    from .numeric import finite_float
+
+    # Ledger rows can arrive from memory and storage, so de-duplicate exact
+    # timestamps. They are attributed state changes, not proven service calls.
+    attributed = set()
+    for row in records or ():
+        stamp = finite_float(row.get("ts"))
+        if (row.get("entity") == entity and stamp is not None
+                and start.timestamp() <= stamp < end.timestamp()
+                and row.get("cause") in ("sentient", "automation", "script", "person", "home_assistant")
+                and row.get("old") != row.get("new")):
+            attributed.add(stamp)
+    if records is None:
+        text = " House ledger was unavailable."
+    else:
+        text = f" House ledger retained {len(attributed)} attributed change timestamps."
+    failed = set()
+    for row in timeline.items if timeline is not None else ():
+        if (row.get("entity_id") != entity or row.get("kind") != "health"
+                or not isinstance(decision := row.get("decision"), dict)
+                or decision.get("kind") != "request_evidence"):
+            continue
+        when = scoped_history._timed(row.get("time"))
+        if when and start <= when < end:
+            failed.add(when)
+    if timeline is None:
+        text += " Sentient Timeline was unavailable."
+    else:
+        text += f" Sentient Timeline retained {len(failed)} unconfirmed request timestamps."
+        if failed:
+            text += f" Latest at {heating._clock(max(failed))}."
+    if offline:
+        near = sum(any(abs((when - gap).total_seconds()) <= 300 for gap in offline) for when in failed)
+        text += f" {near} unconfirmed request timestamps were within five minutes of an unavailable report."
+    return text + " Missing records do not prove no requests were made, and timing cannot establish the cause of an outage."
+
+
 async def _availability(hass, rt, plan, permit, readable):
     source = availability_source(hass, rt, plan.subject, readable)
     if source is None:

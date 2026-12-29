@@ -22,6 +22,7 @@ from homeassistant.helpers import area_registry, entity_registry
 from homeassistant.util import dt as dt_util
 
 from . import room_heating_history as heating
+from .const import CONF_OUTDOOR_AREAS
 from .door_history import WRAPPERS, active_recorder, history_origin
 from .entity_names import text_aliases
 from .evidence import visible_for_monitoring
@@ -752,8 +753,11 @@ async def _answer_room(hass, rt, q: Question, readable, now: datetime) -> str | 
     unit = display_unit(hass, rt.options)
     areas = area_registry.async_get(hass).async_list_areas()
     if q.kind in ("room", "room_range"):
-        found = [(round(value, 1), area.name) for area in areas
-                 if (value := _temperature_now(hass, rt, area, readable, now, unit)) is not None]
+        # A whole-house room comparison follows Settings → Outdoor areas,
+        # just like the dashboard. Explicitly named areas below still work.
+        outdoor = set(rt.options.get(CONF_OUTDOOR_AREAS) or [])
+        found = [(round(value, 1), area.name) for area in areas if area.id not in outdoor
+                 and (value := _temperature_now(hass, rt, area, readable, now, unit)) is not None]
         if len(found) < 2:
             return None
         found.sort()

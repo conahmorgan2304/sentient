@@ -334,6 +334,7 @@ class AIGate:
         """Prevent old jobs retrying or altering the current provider's health."""
         self._generation += 1
         self.background_trial.cancel()
+        self.background_trial.review.clear_pending()
 
     def clear_routing_observations(self):
         self._observed_by_entity.clear()

@@ -112,6 +112,76 @@ test("search finds words in any order and opens the page at that setting", optio
   });
 }));
 
+test("specialist Settings stay folded and every enabled control remains available", options, () => inPage(async (browser) => {
+  // These budgets are the number of editable controls on first opening each page, not the total options.
+  const budgets = { page:5, voice:7, door:5, mind:4, memory:5, quiet:5, reading:2 };
+  for (const name of ["defaults", "all_on"]) {
+    const {page, errors} = await openSettings(browser, {fixture:recorded(name)});
+    for (const [id, budget] of Object.entries(budgets)) {
+      await act(page, "goto", id);
+      await page.waitForFunction((id) => window.__panel._group === id && window.__panel._forms?.length > 0, id);
+      const counts = await page.evaluate((id) => {
+        const root = window.__panel.shadowRoot, forms = [...root.querySelectorAll("#formwrap ha-form")];
+        const fields = forms.flatMap((f) => f.schema.map((x) => x.name));
+        const initial = forms.filter((f) => !f.closest("details") || f.closest("details").open).reduce((n, f) => n + f.schema.length, 0);
+        const group = window.__panel._settings.groups.find((g) => g.id === id);
+        return {initial, fields, offered:group.schema.map((f) => f.name)};
+      }, id);
+      assert.ok(counts.initial <= budget, `${id}/${name}: ${counts.initial} > ${budget} open controls`);
+      assert.equal(new Set(counts.fields).size, counts.fields.length, "no duplicated form control");
+      if (name === "all_on") assert.deepEqual([...counts.fields].sort(), [...counts.offered].sort(), `${id}: every offered control is accessible`);
+    }
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+}));
+
+test("3D house sections only appear when useful, and turning them off retains the individual choices", options, () => inPage(async (browser) => {
+  const {page, errors} = await openSettings(browser);
+  await act(page, "goto", "page");
+  await page.waitForFunction(() => window.__panel._forms?.length);
+  const section = page.locator('#formwrap details.sec').filter({has:page.locator('summary>span',{hasText:/^House$/})});
+  assert.equal(await section.count(), 1);
+  assert.equal(await section.isVisible(), false);
+  await page.evaluate(() => window.__edit("sentient_dashboard_house", true));
+  assert.equal(await section.isVisible(), true);
+  await section.locator("summary").click();
+  await page.evaluate(() => window.__edit("sentient_dashboard_house_power", false));
+  await page.evaluate(() => window.__edit("sentient_dashboard_house", false));
+  assert.equal(await section.isVisible(), false);
+  await page.evaluate(() => window.__edit("sentient_dashboard_house", true));
+  assert.equal(await section.isVisible(), true);
+  assert.equal(await page.evaluate(() => window.__panel._draft.sentient_dashboard_house_power), false);
+  assert.deepEqual(errors, []);
+}));
+
+test("an off grandparent hides its retained on child; search opens the visible controlling setting", options, () => inPage(async (browser) => {
+  const {page, errors} = await openSettings(browser, {fixture:recorded("all_on")});
+  await act(page, "goto", "quiet");
+  await page.waitForFunction(() => window.__panel._forms?.length);
+  const has = (name) => page.evaluate((name) => window.__panel._forms.some((f) => f.schema.some((x) => x.name === name)), name);
+  assert.equal(await has("alarm_actions"), true);
+  await page.evaluate(() => window.__edit("morning_alarms", false));
+  assert.equal(await has("alarm_ring"), false);
+  assert.equal(await has("alarm_actions"), false);
+  assert.equal(await page.evaluate(() => window.__panel._draft.alarm_ring), true, "remember the hidden on choice");
+  await page.locator('.savebar [data-act="save"]').click();
+  await page.waitForFunction(() => /SAVED/.test(window.__panel.shadowRoot.getElementById("status").textContent));
+  assert.deepEqual(await page.evaluate(() => window.__saves.map((s) => s.data)), [{morning_alarms:false}]);
+  await page.locator("#sfind").fill("When the alarm rings, do");
+  await page.locator('#snav [data-field="alarm_actions"]').click();
+  await page.waitForFunction(() => {
+    const row = [...window.__panel.shadowRoot.querySelectorAll("ha-form>div")].find((el) => el.schema.name === "morning_alarms");
+    return row?.getBoundingClientRect().height > 0 && row.closest("details")?.open;
+  });
+  assert.equal(await page.evaluate(() => window.__panel._draft.morning_alarms), false, "search did not enable the parent");
+  assert.equal(await has("alarm_actions"), false);
+  await page.evaluate(() => window.__edit("morning_alarms", true));
+  assert.equal(await has("alarm_actions"), true);
+  assert.equal(await page.evaluate(() => window.__panel._draft.alarm_ring), true, "the preserved choice works when enabled again");
+  assert.deepEqual(errors, []);
+}));
+
 test("a value the integration refuses is named by its label and shown", options, () => inPage(async (browser) => {
   const { page } = await openSettings(browser);
   await act(page, "goto", "voice");
@@ -250,5 +320,34 @@ test("learn-only background trial is visible and checking its counts sends no te
   assert.match(await status.textContent(), /2\/∞/);
   assert.match(await status.textContent(), /1\/2 valid formats, 1\/2 decisions agreed, p95 17399 ms/);
   assert.deepEqual(await page.evaluate(() => window.__trialCalls.map(c => c.action)), ["status"]);
+  assert.deepEqual(errors, []);
+}));
+
+test("background comparison review is explicit and private, with no calibration calls", options, () => inPage(async (browser) => {
+  const fixture = recorded("all_on");
+  const {page, errors} = await openSettings(browser, {fixture});
+  await act(page, "goto", "door");
+  await page.evaluate(() => {
+    const hass = window.__hass, call = hass.callWS.bind(hass);
+    window.__reviewCalls = [];
+    hass.callWS = async msg => {
+      if (msg.type !== "sentient/ai/background_review") return call(msg);
+      window.__reviewCalls.push(msg);
+      return msg.action === "status" ? {jobs: [], pending: {
+        token:"123", state:"ready", expires_at: Date.now()/1000+3600,
+        prompt:"<img src=x onerror=alert(1)>", reference:{message:"Original"}, candidate:{message:"Draft"}
+      }} : {jobs: [{job:"briefing", accept:0,reject:0,unsure:1}], pending:null};
+    };
+  });
+  assert.equal(await page.evaluate(() => window.__reviewCalls.length), 0);
+  await page.locator('[data-act="backgroundreview"][data-value="status"]').click();
+  await page.waitForFunction(() => window.__panel.shadowRoot.getElementById('backgroundreviewcontent').textContent.includes("Draft"));
+  const content = page.locator('#backgroundreviewcontent');
+  assert.match(await content.textContent(), /<img src=x onerror=alert\(1\)>/);
+  assert.equal(await content.locator('img').count(),0);
+  await content.locator('[data-value="unsure"]').click();
+  await page.waitForFunction(() => window.__reviewCalls.length === 2);
+  assert.deepEqual(await page.evaluate(() => window.__reviewCalls.map(c => [c.action,c.token])), [["status",undefined],["unsure","123"]]);
+  assert.equal(await content.locator('pre').count(),0);
   assert.deepEqual(errors, []);
 }));

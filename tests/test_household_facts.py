@@ -278,3 +278,48 @@ async def test_room_extrema_exclude_private_and_hidden_choice(hass, house):
     async_expose_entity(hass, "conversation", hidden.entity_id, False)
     _, how, _, _ = await said(house, "Which rooms are warmest and coldest?")
     assert how == "ai"
+
+
+async def test_room_extrema_exclude_configured_outside_areas(hass, house):
+    from custom_components.sentient.const import CONF_OUTDOOR_AREAS
+
+    areas, entities = area_registry.async_get(hass), entity_registry.async_get(hass)
+    outside = []
+    for name, value in (("Side patio", "3.2"), ("Detached greenhouse", "30.8")):
+        area = areas.async_get_or_create(name)
+        outside.append(area.id)
+        entry = entities.async_get_or_create("sensor", "test", area.id + "_air_temp",
+                                             suggested_object_id=area.id + "_air_temp")
+        entities.async_update_entity(entry.entity_id, area_id=area.id)
+        hass.states.async_set(entry.entity_id, value, {"device_class": "temperature", "unit_of_measurement": "°C"})
+        async_expose_entity(hass, "conversation", entry.entity_id, True)
+
+    question = "Which room is the warmest, which is the coldest, and what's the difference?"
+    house.rt.options[CONF_OUTDOOR_AREAS] = outside
+    result, how, _, _ = await said(house, question)
+    assert how == "local"
+    assert result == ("Of the rooms I can read, Kitchen is warmest at 21°C, and Bedroom is coldest at 19.5°C. "
+                      "The difference is 1.5°C.")
+    for question_one, name in (("Which room is warmest?", "Kitchen"), ("Which room is the coldest?", "Bedroom")):
+        result, how, _, _ = await said(house, question_one)
+        assert how == "local" and name in result
+        assert "Side patio" not in result and "Detached greenhouse" not in result
+
+    # Outdoor sensors remain usable when the person specifically asks about them.
+    result, how, _, _ = await said(house, "Is the side patio colder than the kitchen?")
+    assert how == "local" and result.startswith("Yes") and "3.2°C" in result and "21°C" in result
+    result, how, _, _ = await said(house, "How warm is it in the side patio?")
+    assert how == "local" and "3.2°C" in result
+
+    # With no selected outdoor areas, all areas are intentionally treated as rooms.
+    house.rt.options[CONF_OUTDOOR_AREAS] = []
+    result, how, _, _ = await said(house, question)
+    assert how == "local" and "Detached greenhouse" in result and "Side patio" in result and "27.6°C" in result
+
+    # Even when several outside sensors are accessible, one indoor reading can't
+    # establish an indoor warmest/coldest spread.
+    house.rt.options[CONF_OUTDOOR_AREAS] = outside + [
+        areas.async_get_area_by_name(room).id for room in ("Bedroom", "Living room")
+    ]
+    assert await facts.async_answer(hass, house.rt, facts.requested(question), house.where["context"],
+                                    house.where["device"], house.where["satellite"]) is None

@@ -148,7 +148,7 @@ class TaskInbox:
             if row.get("kind") == "investigation":
                 if not user or not self.investigations_on():
                     continue
-                if row["question"] == "availability":
+                if row["question"] in ("availability", "availability_history"):
                     source = self._investigation_source(row, user)
                     if not source or self._binding(source) != row["binding"]:
                         continue
@@ -224,7 +224,13 @@ class TaskInbox:
                     end >= since and (until is None or start.timestamp() <= until)
                     for start, end in windows(_time(row["requested_at"]))
                 )
-            if overlaps_morning or any(
+            overlaps_investigation = False
+            if row.get("kind") == "investigation":
+                start = _time(row.get("window_start") or row["requested_at"])
+                end = _time(row.get("window_end"))
+                overlaps_investigation = bool(start and end and end >= since
+                                              and (until is None or start.timestamp() <= until))
+            if overlaps_morning or overlaps_investigation or any(
                 when and when >= since and (until is None or when.timestamp() <= until) for when in times
             ):
                 self._remove(key)
@@ -474,7 +480,7 @@ class TaskInbox:
         return [source.entity, source.binding[0], source.registered_at.isoformat()]
 
     def _load_investigation(self, row, receipt, now):
-        if not self.investigations_on() or row.get("question") not in ("availability", "electricity"):
+        if not self.investigations_on() or row.get("question") not in ("availability", "availability_history", "electricity"):
             return False
         start, due, end, deadline = (_time(row.get(key)) for key in ("requested_at", "due", "window_end", "deadline"))
         step = row.get("checkpoint")
@@ -490,11 +496,19 @@ class TaskInbox:
                     and end <= due <= deadline <= end + timedelta(minutes=15)):
                 return False
             receipt["window_start"] = window_start.isoformat()
+        elif row["question"] == "availability_history":
+            window_start = _time(row.get("window_start"))
+            hour = timedelta(hours=1)
+            if not (window_start and end == start and hour <= end - window_start <= 12 * hour
+                    and (end - window_start) % hour == timedelta(0)
+                    and start <= due <= deadline <= start + timedelta(minutes=15)):
+                return False
+            receipt["window_start"] = window_start.isoformat()
         elif not due <= end <= deadline <= start + timedelta(hours=13):
             return False
         receipt.update(kind="investigation", question=row["question"], due=due.isoformat(),
                        deadline=deadline.isoformat(), window_end=end.isoformat(), checkpoint=step)
-        if row["question"] == "availability":
+        if row["question"] in ("availability", "availability_history"):
             name = row.get("subject")
             binding = row.get("binding")
             if (not isinstance(name, str) or not 1 <= len(name) <= 64 or not isinstance(binding, list)
@@ -511,17 +525,17 @@ class TaskInbox:
     async def _start_investigation(self, owner, question, subject, hours):
         from .voice_locale import clean
 
-        if not self.investigations_on() or question not in ("availability", "electricity"):
+        if not self.investigations_on() or question not in ("availability", "availability_history", "electricity"):
             raise HomeAssistantError("Background investigations are turned off")
         user = await self._investigation_user(owner)
         if user is None:
             raise HomeAssistantError("The investigation is private")
-        name = clean(subject or "").removeprefix("the ") if question == "availability" else ""
+        name = clean(subject or "").removeprefix("the ") if question in ("availability", "availability_history") else ""
         now = dt_util.utcnow()
         key = uuid4().hex
         row = {"id": key, "owner": owner, "requested_at": now.isoformat(), "status": "pending",
                "kind": "investigation", "question": question, "checkpoint": 0}
-        if question == "availability":
+        if question in ("availability", "availability_history"):
             row["subject"] = name
             if not name or (source := self._investigation_source(row, user)) is None:
                 raise HomeAssistantError("Choose one exact, exposed device you have permission to read")
@@ -538,6 +552,10 @@ class TaskInbox:
         if question == "availability":
             end = now + timedelta(hours=hours)
             due, deadline = now + (end - now) / 2, end + timedelta(minutes=5)
+        elif question == "availability_history":
+            row["window_start"] = (now - timedelta(hours=hours)).isoformat()
+            end = due = now
+            deadline = now + timedelta(minutes=15)
         else:
             start = now.replace(minute=0, second=0, microsecond=0)
             if start < now:
@@ -621,8 +639,8 @@ class TaskInbox:
             user = await self._investigation_user(row["owner"])
             if user is None or not current():
                 return
-            start, end = _time(row["requested_at"]), _time(row["window_end"])
-            if row["question"] == "availability":
+            start, end = _time(row.get("window_start") or row["requested_at"]), _time(row["window_end"])
+            if row["question"] in ("availability", "availability_history"):
                 source = source_for(user)
                 if source is None:
                     return
@@ -631,7 +649,11 @@ class TaskInbox:
                     self._rows[key] = checkpoint
                     await self._persist_investigation(checkpoint)
                     return
-                read = await room_heating_history._read(self.hass, source, start, end)
+                ledger = getattr(getattr(rt, "brain", None), "ledger", None)
+                read, records = await asyncio.gather(
+                    room_heating_history._read(self.hass, source, start, end),
+                    investigation.scoped_history.ledger_rows(ledger, source.entity, start.timestamp(), end.timestamp()),
+                )
                 if not current() or source_for(await self._investigation_user(row["owner"])) != source or not current():
                     return
                 read = room_heating_history._recheck(self.hass, source.entity, read)
@@ -642,6 +664,14 @@ class TaskInbox:
                            "The reports cannot establish continuous availability between readings.")
                 if read.issue:
                     summary += " Part of the window could not be verified."
+                if ledger is not None and (not ledger.enabled or getattr(getattr(rt, "brain", None), "ledger", None) is not ledger):
+                    records = None
+                if proof["unavailable"]:
+                    summary += f" Latest unavailable report at {room_heating_history._clock(proof['unavailable'][-1])}."
+                if proof["observed"]:
+                    summary += f" Latest usable report at {room_heating_history._clock(proof['observed'][-1])}."
+                summary += investigation.availability_context(source.entity, start, end, records, rt.timeline,
+                                                               proof["unavailable"])
             else:
                 plan = investigation.Plan("electricity", "electricity use", "window", ("Energy dashboard grid import",))
                 request = SimpleNamespace(context=Context(user_id=user.id), device_id=None, satellite_id=None)
