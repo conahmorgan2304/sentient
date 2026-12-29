@@ -1,4 +1,10 @@
 {
+ "Structured background AI is learning only; its answers are not used.": "Yapılandırılmış arka plan AI yalnızca öğreniyor; yanıtları kullanılmıyor.",
+ "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} geçerli biçim, {d}/{e} eşleşen karar, p95 {f} ms",
+ "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "Arka plan AI’sı bir ses uydusu aktifken normal sağlayıcıyı kullanır ve aynı anda yalnızca bir alternatif görev başlatır.",
+ "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient, MQTT mesajı kaçırıldığında mevcut Frigate inceleme özetini yeniden kullanarak gereksiz bir AI çağrısını önler.",
+ "The sun, moon and clouds stay above the whole house in the 3D view.": "Güneş, ay ve bulutlar 3B görünümde tüm evin üzerinde kalır.",
+ "Compatible local background AI models can use low thinking without changing the voice agent.": "Uyumlu yerel arka plan AI modelleri sesli asistanı değiştirmeden düşük düşünmeyi kullanabilir.",
  "AI Task routing keeps its calibration after a restart.": "Yapay zekâ görevlerinin yönlendirmesi yeniden başlatıldıktan sonra kalibrasyonunu korur.",
  "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.": "3D ev storlarını, perdelerini, panjurlarını ve garaj kapılarını gerçekte oldukları gibi gösterebilir ve senin için hareket ettirebilir. Onları “Ev planını düzenle” bölümünden pencerelerine ekle.",
  "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.": "3D evde bulaşık makinesi ve şömineden araba ve robot çim biçme makinesine kadar yerleştirebileceğin 27 yeni şeyin yanı sıra yeni kapılar, basamaklar, korkuluklar ve güneş panelleri var. Üzerinde kaydırmak artık ışıkları değiştirmiyor ve bulutlar çatının üstünde kalıyor.",

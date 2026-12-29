@@ -1,4 +1,10 @@
 {
+ "Structured background AI is learning only; its answers are not used.": "AI nền có cấu trúc chỉ học; câu trả lời của nó không được sử dụng.",
+ "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} định dạng hợp lệ, {d}/{e} quyết định trùng khớp, p95 {f} ms",
+ "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "AI nền dùng nhà cung cấp thông thường khi một thiết bị thoại đang hoạt động và chỉ bắt đầu một tác vụ thay thế mỗi lần.",
+ "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient dùng lại bản tóm tắt sự kiện Frigate có sẵn nếu bỏ lỡ thông báo MQTT, tránh một lần gọi AI không cần thiết.",
+ "The sun, moon and clouds stay above the whole house in the 3D view.": "Mặt trời, mặt trăng và mây luôn ở phía trên toàn bộ ngôi nhà trong chế độ xem 3D.",
+ "Compatible local background AI models can use low thinking without changing the voice agent.": "Các mô hình AI cục bộ tương thích cho tác vụ nền có thể dùng suy luận thấp mà không đổi trợ lý giọng nói.",
  "AI Task routing keeps its calibration after a restart.": "Định tuyến tác vụ AI giữ nguyên hiệu chuẩn sau khi khởi động lại.",
  "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.": "Ngôi nhà 3D có thể hiển thị mành, rèm, cửa cuốn và cửa ga-ra đúng như thực tế và điều khiển chúng giúp bạn. Thêm chúng vào cửa sổ trong “Chỉnh sửa sơ đồ nhà”.",
  "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.": "Ngôi nhà 3D có 27 món mới để đặt, từ máy rửa bát và lò sưởi đến ô tô và robot cắt cỏ, cùng cửa, bậc thềm, tay vịn và tấm pin mặt trời mới. Cuộn qua ngôi nhà không còn làm đổi đèn, và mây luôn ở trên mái nhà.",

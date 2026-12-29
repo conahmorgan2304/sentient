@@ -4473,10 +4473,15 @@
         const detail = (label, value) => label + " " + value.samples + "/20 sampled" +
           (value.success_rate == null ? " · NOT ENOUGH DATA" : " · " + Math.round(value.success_rate * 100) + "% service success · p95 " + value.p95_ms + " ms");
         const kinds = (status.by_kind_of_job || []).map((k) => `${k.job} on ${k.provider.replace("ai_task.", "")}: ${Math.round(k.completed * 100)}% of ${k.calls}`);
+        const trial = status.background_trial;
+        const trialRows = (trial?.jobs || []).map((row) => sentence(T("{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms"),
+          row.job, row.valid, row.samples, row.agreed, row.decisions, row.p95_ms));
+        const trialText = trial?.enabled ? " · " + T("Structured background AI is learning only; its answers are not used.") + ` ${trial.attempts_today}/${trial.daily_limit}` +
+          (trialRows.length ? " " + trialRows.join("; ") : "") : "";
         target.textContent = (status.job_penalties_reset ? "ALTERNATIVE JOB PENALTIES RESET · " : "") +
           detail("PRIMARY", status.primary) + " | " + detail("ALTERNATIVE", status.alternative) +
           (kinds.length ? " · BY KIND OF JOB: " + kinds.join("; ") : "") +
-          " · Pricing and answer quality require separate verification.";
+          " · Pricing and answer quality require separate verification." + trialText;
       } catch (error) {
         target.textContent = "CALIBRATION FAILED · " + String(error.message || error);
       } finally {

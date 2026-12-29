@@ -1,4 +1,10 @@
 {
+ "Structured background AI is learning only; its answers are not used.": "Struktureret baggrunds-AI lærer kun; dens svar bruges ikke.",
+ "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} gyldige formater, {d}/{e} ens beslutninger, p95 {f} ms",
+ "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "Baggrunds-AI bruger den sædvanlige udbyder, mens en stemmesatellit er aktiv, og starter kun én alternativ opgave ad gangen.",
+ "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient genbruger et eksisterende Frigate-resumé, hvis MQTT-beskeden blev overset, så et unødvendigt AI-kald undgås.",
+ "The sun, moon and clouds stay above the whole house in the 3D view.": "Solen, månen og skyerne forbliver over hele huset i 3D-visningen.",
+ "Compatible local background AI models can use low thinking without changing the voice agent.": "Kompatible lokale AI-modeller til baggrundsopgaver kan bruge lav tænkning uden at ændre stemmeagenten.",
  "AI Task routing keeps its calibration after a restart.": "AI-opgavernes routing bevarer sin kalibrering efter en genstart.",
  "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.": "3D-huset kan vise dine rullegardiner, gardiner, skodder og garageporte, som de faktisk er, og styre dem for dig. Tilføj dem til dine vinduer i »Rediger husplanen«.",
  "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.": "3D-huset har 27 nye ting, du kan placere, fra opvaskemaskine og pejs til bil og robotplæneklipper, samt nye døre, trin, gelændere og solpaneler. Når du ruller hen over det, skifter lysene ikke længere, og skyerne bliver over taget.",

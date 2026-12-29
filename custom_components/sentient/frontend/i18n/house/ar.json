@@ -1,4 +1,10 @@
 {
+ "Structured background AI is learning only; its answers are not used.": "الذكاء الاصطناعي المنظم في الخلفية يتعلم فقط؛ لا تُستخدم إجاباته.",
+ "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: ‏{b}/{c} تنسيقات صالحة، ‏{d}/{e} قرارات متفقة، p95 ‏{f} مللي ثانية",
+ "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "يحتفظ الذكاء الاصطناعي في الخلفية بالمزود المعتاد أثناء نشاط جهاز الصوت، ولا يبدأ سوى مهمة بديلة واحدة في كل مرة.",
+ "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "يعيد Sentient استخدام ملخص مراجعة Frigate الموجود إذا فاتته رسالة MQTT، مما يتجنب طلباً غير ضروري للذكاء الاصطناعي.",
+ "The sun, moon and clouds stay above the whole house in the 3D view.": "تبقى الشمس والقمر والغيوم فوق المنزل بأكمله في العرض ثلاثي الأبعاد.",
+ "Compatible local background AI models can use low thinking without changing the voice agent.": "يمكن لنماذج الذكاء الاصطناعي المحلية المتوافقة في الخلفية استخدام التفكير المنخفض دون تغيير المساعد الصوتي.",
  "AI Task routing keeps its calibration after a restart.": "يحتفظ توجيه مهام الذكاء الاصطناعي بمعايرته بعد إعادة التشغيل.",
  "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.": "يمكن للمنزل ثلاثي الأبعاد عرض ستائرك ومصاريعك وأبواب مرآبك كما هي في الواقع وتحريكها لك. أضفها إلى نوافذك في «تعديل مخطط المنزل».",
  "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.": "في المنزل ثلاثي الأبعاد 27 قطعة جديدة يمكنك وضعها، من غسالة الصحون والمدفأة إلى السيارة وروبوت جزّ العشب، مع أبواب ودرجات ودرابزين وألواح شمسية جديدة. ولم يعد التمرير فوقه يبدّل الأضواء، وتبقى الغيوم فوق السطح.",

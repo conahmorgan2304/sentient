@@ -1,4 +1,10 @@
 {
+ "Structured background AI is learning only; its answers are not used.": "Strukturert KI i bakgrunnen lærer bare; svarene brukes ikke.",
+ "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} gyldige formater, {d}/{e} like beslutninger, p95 {f} ms",
+ "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "Bakgrunns-KI bruker den vanlige leverandøren når en talesatellitt er aktiv, og starter bare én alternativ oppgave om gangen.",
+ "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient gjenbruker et eksisterende Frigate-sammendrag hvis MQTT-meldingen ikke kom frem, slik at et unødvendig KI-kall unngås.",
+ "The sun, moon and clouds stay above the whole house in the 3D view.": "Solen, månen og skyene holder seg over hele huset i 3D-visningen.",
+ "Compatible local background AI models can use low thinking without changing the voice agent.": "Kompatible lokale KI-modeller for bakgrunnsoppgaver kan bruke lav tenking uten å endre taleagenten.",
  "AI Task routing keeps its calibration after a restart.": "Ruting av KI-oppgaver beholder kalibreringen etter en omstart.",
  "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.": "3D-huset kan vise rullegardinene, gardinene, sjalusiene og garasjeportene dine slik de faktisk er, og styre dem for deg. Legg dem til på vinduene dine i «Rediger husplanen».",
  "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.": "3D-huset har 27 nye ting du kan plassere, fra oppvaskmaskin og peis til bil og robotgressklipper, og nye dører, trinn, rekkverk og solcellepaneler. Når du ruller over det, endres ikke lysene lenger, og skyene holder seg over taket.",

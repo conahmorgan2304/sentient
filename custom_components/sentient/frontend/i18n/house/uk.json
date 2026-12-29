@@ -1,4 +1,10 @@
 {
+ "Structured background AI is learning only; its answers are not used.": "Структурований фоновий ШІ лише навчається; його відповіді не використовуються.",
+ "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} правильних форматів, {d}/{e} узгоджених рішень, p95 {f} мс",
+ "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "Фоновий ШІ використовує звичного постачальника, поки голосовий супутник активний, і запускає лише одне альтернативне завдання одночасно.",
+ "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient повторно використовує наявний опис події Frigate, якщо повідомлення MQTT не надійшло, уникаючи зайвого виклику ШІ.",
+ "The sun, moon and clouds stay above the whole house in the 3D view.": "Сонце, Місяць і хмари залишаються над усім будинком у 3D-поданні.",
+ "Compatible local background AI models can use low thinking without changing the voice agent.": "Сумісні локальні моделі ШІ для фонових завдань можуть використовувати обмежене міркування без зміни голосового помічника.",
  "AI Task routing keeps its calibration after a restart.": "Маршрутизація завдань ШІ зберігає калібрування після перезапуску.",
  "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.": "3D-будинок може показувати жалюзі, штори, ролети та гаражні ворота такими, якими вони є насправді, і рухати їх за вас. Додайте їх до вікон у розділі «Змінити план дому».",
  "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.": "У 3D-будинку з’явилося 27 нових предметів: від посудомийної машини й каміна до автомобіля та робота-газонокосарки, а також нові двері, сходинки, поручні та сонячні панелі. Прокручування над ним більше не перемикає світло, а хмари лишаються над дахом.",

@@ -498,6 +498,97 @@ def test_yolo26_looks_closer_at_distant_people_within_the_result_limits(monkeypa
     protocol.match_frame(boxes, candidates)
 
 
+def test_yolo26_searches_where_frigate_tracked_somebody_it_missed(monkeypatch):
+    import numpy as np
+
+    class FarAway(FakeSession):
+        def run(self, names, feeds):
+            # The person only shows up once the picture isn't shrunk: a white block, at least 60 pixels tall.
+            ys, xs = np.where(feeds["images"][0, 0] > 0.9)
+            tall = len(ys) and ys.max() - ys.min() >= 60
+            box = [xs.min(), ys.min(), xs.max() + 1, ys.max() + 1] if tall else [0, 0, 0, 0]
+            self.rows = [[*box, 0.8 if tall else 0, 0, *[(box[0] + box[2]) / 2, (box[1] + box[3]) / 2, 0.9] * 17]]
+            return super().run(names, feeds)
+
+    frame = np.zeros((1296, 2304, 3), dtype=np.uint8)
+    frame[600:720, 1500:1550] = 255  # 120 pixels tall, 33 once the frame is squeezed to 640
+    session = FarAway()
+    infer = yolo(monkeypatch, session)
+    assert infer(frame) == ([], []) and session.runs == 1
+    boxes, candidates = infer(frame, (0.64, 0.47, 0.67, 0.56))
+    assert session.runs == 3
+    assert boxes == [pytest.approx([1500 / 2304, 600 / 1296, 1550 / 2304, 720 / 1296], abs=0.002)]
+    poses, count = protocol.match_frame(boxes, candidates)
+    assert len(poses) == count == 1
+    assert infer(frame, (0.1, 0.1, 0.12, 0.2)) == ([], [])  # nobody where it pointed, so nobody is claimed
+
+    # Somebody the first look already found there needs no search, and a crowd still fits the result limits.
+    crowd = [[20 + i * 40, 100, 50 + i * 40, 200, 0.9 - i / 100, 0, *[30 + i * 40, 150, 0.8] * 17] for i in range(15)]
+    for spot, runs in (((0.03, 0.16, 0.08, 0.31), 5), ((0.4, 0.7, 0.5, 0.9), 5)):
+        session = FakeSession(crowd)
+        boxes, candidates = yolo(monkeypatch, session)(np.zeros((640, 640, 3), dtype=np.uint8), spot)
+        assert session.runs == runs
+        protocol.match_frame(boxes, candidates)
+
+
+def test_a_closer_look_never_counts_one_person_twice():
+    from pose_worker import crops
+
+    boxes = [[0.1, 0.1, 0.2, 0.5]]
+    crops.add_new(boxes, [[0.11, 0.12, 0.2, 0.4], [0.6, 0.1, 0.7, 0.5]])  # half of the same person, and another one
+    assert boxes == [[0.1, 0.1, 0.2, 0.5], [0.6, 0.1, 0.7, 0.5]]
+    for near in ((0, 0, 0.01, 0.02), (0.95, 0.9, 1, 1), (0, 0, 1, 1)):
+        left, top, right, bottom = crops.search_area(near, 2304, 1296)
+        assert 0 <= left < right <= 2304 and 0 <= top < bottom <= 1296
+
+
+def test_frigates_own_path_says_where_to_look_at_each_moment():
+    event = {"data": {"box": [0.4, 0.2, 0.1, 0.4], "path_data": [[[0.5, 0.6], 110.0], [[0.3, 0.6], 100.0]]}}
+    track = provider.tracked(event)
+    assert provider.near(track, 97.9) is None  # not in view yet
+    assert provider.near(track, 99) == pytest.approx((0.25, 0.2, 0.35, 0.6))
+    assert provider.near(track, 105) == pytest.approx((0.35, 0.2, 0.45, 0.6))
+    assert provider.near(track, 500) == pytest.approx((0.45, 0.2, 0.55, 0.6))  # Frigate adds no points for standing still
+    long = {"data": {**event["data"], "path_data": [[[0.5, 0.6], 100 + i] for i in range(5000)]}}
+    path = provider.tracked(long)["path"]
+    assert len(path) == provider.SIGHTINGS and path[0][0] == 100 and path[-1][0] == 5099
+    assert len(json.dumps(provider.tracked(long))) < 16384
+    for data in (None, {}, {"box": [0.4, 0.2, 0, 0.4], "path_data": [[[0.5, 0.6], 110.0]]}, {"box": [1], "path_data": []},
+                 {"box": [0.4, 0.2, 0.1, 0.4], "path_data": []}, {"box": [0.4, 0.2, 0.1, 0.4], "path_data": [[["x", 0.6], 1]]}):
+        assert provider.tracked({"data": data}) is None
+    assert provider.tracked({}) is None and provider.near(None, 100) is None
+
+
+@pytest.mark.parametrize("part", [False, True])
+def test_each_frame_is_searched_where_the_person_was_then(part, monkeypatch):
+    from importlib import import_module
+
+    monkeypatch.syspath_prepend(str(FIXTURE))
+    request = job()
+    clip = (FIXTURE / "marker.mp4").read_bytes()
+    plain = provider.decode(clip, request, import_module("marker_engine").create)
+    ends = request["end"]
+    if part:  # one part of a longer visit: the clip ends with the part, long before the event does
+        ends = request["end"] - 100
+        request["window"] = [request["start"] - 100, ends]
+    begins = ends - plain["duration_us"] / 1000000
+    track = {"size": [0.1, 0.2], "path": [[begins, 0.2, 0.5], [ends, 0.8, 0.5]]}
+    seen = []
+
+    def create():
+        def infer(rgb, near=None):
+            seen.append(near)
+            return [], []
+        infer.uses_near = True
+        return infer
+
+    result = provider.decode(clip, request, create, track)
+    middles = [(box[0] + box[2]) / 2 for box in seen]
+    assert middles == pytest.approx([0.2 + 0.6 * f["pts_us"] / plain["duration_us"] for f in result["frames"]], abs=0.001)
+    # An adapter written for a picture alone still works.
+    assert provider.decode(clip, request, import_module("marker_engine").create, track)["frames"] == plain["frames"]
+
+
 @pytest.mark.parametrize("session", [
     FakeSession(columns=8400),  # the export that still needs its overlaps removed
     FakeSession(shape=("batch_size", 3, 640, 640)),  # a conversion with normalised coordinates

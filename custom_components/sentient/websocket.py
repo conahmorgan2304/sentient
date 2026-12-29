@@ -425,7 +425,8 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ]),
     ("door", "Doorbell & AI looks", "mdi:doorbell-video", "Doorbell log, parcels, faces, and which AI looks at pictures.", [
         CONF_DOOR_CAMERA, CONF_DOOR_TRIGGERS, CONF_FACE_SENSOR, CONF_FACES, CONF_FACE_PEOPLE, CONF_FACE_TEACH, CONF_FACE_TEACH_CAMERAS, CONF_FACE_CAMERAS, CONF_FACE_FORGET_HOURS, CONF_ANNOUNCE_VISITORS, CONF_PARCEL_ALERTS, CONF_DOORSTEP_SENSORS, CONF_ZONE_VISITS, CONF_ZONE_DOOR_SENSORS,
-        CONF_AI_TASK_ENTITY, CONF_BACKUP_AI, CONF_SECOND_OPINION, CONF_SMART_AI, "ai_routing_enabled", CONF_HYBRID_AI_ROUTING, CONF_HYBRID_AI_USE_CANDIDATE, "ai_routing_alternative",
+        CONF_AI_TASK_ENTITY, CONF_BACKUP_AI, CONF_SECOND_OPINION, CONF_SMART_AI, "ai_routing_enabled", "ai_routing_background_trial", CONF_HYBRID_AI_ROUTING, CONF_HYBRID_AI_USE_CANDIDATE, "ai_routing_alternative",
+        "ai_routing_low_thinking_entity", "ai_routing_low_thinking_hint",
         "ai_routing_primary_cost", "ai_routing_alternative_cost", "ai_routing_max_p95_ms", CONF_EVENT_CLIPS, CONF_CAMERA_COOLDOWN, CONF_LOOK_CACHE, CONF_CAMERA_PREFILTER,
     ]),
     ("clips", "Event clips", "mdi:filmstrip-box-multiple", "Watches Frigate's recorded clips from chosen cameras and writes down what happened — on the timeline, the Sentient page and for the voice. Never spoken. The clip is deleted once watched.", [
@@ -823,7 +824,7 @@ async def ws_ai_routing_calibrate(hass: HomeAssistant, connection, msg: dict[str
     """
     from time import monotonic
     from .const import CONF_AI_TASK_ENTITY
-    from .model_routing import stats
+    from .model_routing import low_thinking_job, stats
 
     entry = _entry(hass)
     if entry is None:
@@ -858,6 +859,9 @@ async def ws_ai_routing_calibrate(hass: HomeAssistant, connection, msg: dict[str
         if (state := hass.states.get(target)) is None or state.state == "unavailable":
             connection.send_error(msg["id"], "unavailable", "Selected AI Task provider is unavailable")
             return
+        if getattr(ai, "_routing_alternative_busy", False):
+            connection.send_error(msg["id"], "busy", "Wait for the background alternative job to finish")
+            return
         now = monotonic()
         if (getattr(ai, "_routing_calibrating", False)
                 or now - getattr(ai, "_last_routing_calibration", -1000) < 30):
@@ -880,7 +884,8 @@ async def ws_ai_routing_calibrate(hass: HomeAssistant, connection, msg: dict[str
             except Exception:  # noqa: BLE001 - a failed probe is a failed sample, not a cloud outage
                 pass
             if ai._generation == generation and ai.options is current:
-                ai._record_outcome(job, ready, round((monotonic() - now) * 1000))
+                ai._record_outcome(job, ready, round((monotonic() - now) * 1000),
+                                   low_thinking=low_thinking_job(current, job) is not job)
         finally:
             ai._routing_calibrating = False
 
@@ -890,6 +895,7 @@ async def ws_ai_routing_calibrate(hass: HomeAssistant, connection, msg: dict[str
         "alternative": stats(list(observed.get(secondary) or [])),
         "provider_tested": msg["provider"] if msg["action"] == "run" else None,
         "by_kind_of_job": ai._family_report() if hasattr(ai, "_family_report") else [],
+        "background_trial": ai.background_trial.report(),
         "manual_calls_only": True,
         "job_penalties_reset": msg["action"] == "reset_jobs",
         "estimated_prices_only": True,
@@ -2402,7 +2408,8 @@ SECTIONS: dict[str, list[dict[str, Any]]] = {
             "faces", "face_sensor", "face_people", "face_teach", "face_teach_cameras", "face_cameras", "face_forget_hours"]},
         {"title": "AI looks", "open": False, "names": [
             "ai_task_entity", "backup_ai_task", "second_opinion_ai", "smart_ai_task", "event_clips", "camera_cooldown", "look_cache_minutes",
-            "camera_prefilter", "ai_routing_enabled", CONF_HYBRID_AI_ROUTING, CONF_HYBRID_AI_USE_CANDIDATE, "ai_routing_alternative",
+            "camera_prefilter", "ai_routing_enabled", "ai_routing_background_trial", CONF_HYBRID_AI_ROUTING, CONF_HYBRID_AI_USE_CANDIDATE, "ai_routing_alternative",
+            "ai_routing_low_thinking_entity", "ai_routing_low_thinking_hint",
             "ai_routing_primary_cost", "ai_routing_alternative_cost", "ai_routing_max_p95_ms"]},
     ],
 }
@@ -2485,8 +2492,9 @@ DEPENDS: dict[str, str] = {
     "manuals_pages": CONF_MANUALS,
     "manuals_local_ocr": CONF_MANUALS,
     **{k: "memory_semantic_enabled" for k in ("memory_semantic_url", "memory_semantic_model")},
-    **{k: "ai_routing_enabled" for k in ("ai_routing_alternative", "ai_routing_primary_cost",
-                                           "ai_routing_alternative_cost", "ai_routing_max_p95_ms")},
+    **{k: "ai_routing_enabled" for k in ("ai_routing_background_trial", "ai_routing_alternative", "ai_routing_primary_cost",
+                                           "ai_routing_alternative_cost", "ai_routing_max_p95_ms",
+                                           "ai_routing_low_thinking_entity", "ai_routing_low_thinking_hint")},
     "cognitive_shadow": CONF_INCIDENTS,
     "cognitive_route_learning": CONF_INCIDENTS,
     "cognitive_route_second_contact": "cognitive_route_learning",

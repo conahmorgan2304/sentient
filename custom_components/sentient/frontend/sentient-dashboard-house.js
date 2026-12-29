@@ -15,7 +15,7 @@ import {cornersOf, finely, footpaths, holds, walkPast} from "./sentient-dashboar
 import {buildFloor, CELLS, CY, figures, sights, glows, H as WALL_HEIGHT, HEED, ICE, Lines, NO_PICTURE, outdoors, perform, pictures, RIDGE, screens, shellOf, STOREY} from "./sentient-dashboard-house-model.js";
 import {costOf, LAMPS as LAMP_KINDS, linksOf, load, metersOf, moonAt, outsideDoors, personSensor, piecesOf, powerOf, reel, roomAt, sunAt, sunColour, sunshine, sunWay, tapOf, visitsOf, working} from "./sentient-dashboard-house-live.js";
 import {STEADY} from "./sentient-dashboard-house-machines.js";
-import {canColour, canDim, canTint, cloudPlaces, escaping, facing, handover, hazardsOf, HUES, inSky, leftOn, moodFor, MOODS, moonShape, musicOf, playersOf, roomFor, roomsSaid, scenesOf, seasonOf, sideOf, skyOf, TINTS, troublesOf, waysOut} from "./sentient-dashboard-house-more.js";
+import {canColour, canDim, canTint, cloudPlaces, escaping, facing, handover, hazardsOf, HUES, inSky, leftOn, moodFor, MOODS, moonShape, musicOf, playersOf, roomFor, roomsSaid, scenesOf, seasonOf, sideOf, skyBand, skyOf, TINTS, troublesOf, waysOut} from "./sentient-dashboard-house-more.js";
 import {createStory, film, partWay, periodName, storySays, whySays, within} from "./sentient-dashboard-house-story.js";
 import {CSS, useFont} from "./sentient-dashboard-house-style.js";
 import {BLINDS, canMove, drawBlind, isGarage, isGlass, isMoving, openness, slats, standsOpen} from "./sentient-dashboard-house-blinds.js";
@@ -776,14 +776,15 @@ export function createHouse(app) {
   const CLOUD = `<svg viewBox="-60 -34 120 52"><path d="M-40 14A15 15 0 0 1-38-15A21 21 0 0 1-1-25A17 17 0 0 1 28-15A15 15 0 0 1 42 14Z"/><path class="in" d="M-27 5A11 11 0 0 1-15-6M4-13A12 12 0 0 1 22-5"/></svg>`;
   const SUN = `<svg viewBox="-50 -50 100 100"><circle class="disc" r="21"/><circle class="ring" r="29"/><circle class="ticks" r="37"/></svg>`;
   function drawSky() {
-    const drawn = Boolean(bodies) && shut && !focus && W > 0, draw = (node, html) => { if (node._html !== html) node.innerHTML = node._html = html; };
+    const band = skyBand(shutBox, skyTop, roofTop, narrow || squat ? 15 : 22);
+    const r = band.radius, drawn = Boolean(bodies) && shut && !focus && W > 0 && r >= 4, draw = (node, html) => { if (node._html !== html) node.innerHTML = node._html = html; };
     const place = (node, x, y, size, opacity) => {
       const look = opacity > 0 ? `width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;transform:translate(${(x - size / 2).toFixed(1)}px,${(y - size / 2).toFixed(1)}px);opacity:${opacity.toFixed(2)}` : "opacity:0";
       if (node._look !== look) node.style.cssText = node._look = look;
     };
-    const air = $("air"), sun = air.querySelector(".sun"), moon = air.querySelector(".moon"), clouds = air.querySelector(".clouds"), r = narrow || squat ? 15 : 22;
+    const air = $("air"), sun = air.querySelector(".sun"), moon = air.querySelector(".moon"), clouds = air.querySelector(".clouds");
     const up = (body) => drawn ? clamp((body.up + .8) / 1.6, 0, 1) : 0, front = Number.isFinite(home?.north) ? home.north : bodies?.south ? 0 : 180;
-    const at = (body) => inSky(body, front, spin, shutBox, roofline, r);
+    const at = (body) => inSky(body, front, spin, band.box, r);
     let first = null;
     if (drawn && bodies.moon.up > -.8) {
       first = at(bodies.moon);
@@ -793,7 +794,7 @@ export function createHouse(app) {
     if (drawn && bodies.sun.up > -.8) { first = at(bodies.sun); draw(sun, SUN); }
     place(sun, ...(first || [0, 0]), r * 4.8, drawn && bodies.sun.up > -.8 ? up(bodies.sun) : 0);
     // the first cloud half covers whichever is out, and all of it when there is nothing but cloud
-    const all = drawn ? cloudPlaces(sky.cloud, shutBox, skyTop, roofline, narrow ? 92 : squat ? 88 : 150, first, r) : [];
+    const all = drawn ? cloudPlaces(sky.cloud, shutBox, skyTop, () => band.box[3], narrow ? 92 : squat ? 88 : 150, first, r) : [];
     draw(clouds, all.map(() => `<i>${CLOUD}</i>`).join(""));
     all.forEach(({x, y, wide, clear}, i) => place(clouds.children[i], x, y, wide, clear ? 1 : 0));
   }
@@ -851,7 +852,7 @@ export function createHouse(app) {
     }
   }
   let hung = 0;
-  let outline = [], eaves = [], roofline = () => 1e9, TOP = 0, cut = null, baked = false;
+  let outline = [], roofTop = 0, TOP = 0, cut = null, baked = false;
   const free = (floor) => { floor.pictures?.forEach((one) => one.dispose()); scene.remove(floor.group); floor.group.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); };
 
   function build() {
@@ -863,7 +864,7 @@ export function createHouse(app) {
       const at = (k, fn) => fn(...rooms.map((r) => r[k]));
       return [at(0, Math.min) - edge, at(2, Math.max) + edge].flatMap((x) => [at(1, Math.min) - edge, at(3, Math.max) + edge].flatMap((z) => [[x, y0, z], [x, y1, z]]));
     };
-    outline = []; eaves = [];
+    outline = [];
     for (const F of FL) {
       F.glow = glows(24, uni);
       F.fig = figures(12, uni, F.u.uDim);
@@ -886,7 +887,6 @@ export function createHouse(app) {
       const ridge = [0, 2].map((k) => [k ? Math.max(...inside.map((q) => q[2])) : Math.min(...inside.map((q) => q[0])), WALL_HEIGHT + RIDGE,
         (Math.min(...inside.map((q) => q[1])) + Math.max(...inside.map((q) => q[3]))) / 2]);
       outline.push(...[...(F.f ? [] : box(all, F.ground.base, .55 + Math.max(0, ...F.ground.yards.map((yard) => yard.up)), .22)), ...box(inside, 0, WALL_HEIGHT, .2), ...(F.f === top ? ridge : [])].map(([x, y, z]) => [x, y + up, z]));
-      if (F.f === top) eaves = [...box(inside, WALL_HEIGHT, WALL_HEIGHT, .28), ...ridge].map(([x, y, z]) => [x, y + up, z]);
     }
     TOP = top * STOREY + WALL_HEIGHT + RIDGE + .3;
     const lowest = FL[0].rooms.map((room) => room.r);
@@ -926,18 +926,13 @@ export function createHouse(app) {
     }
     return {x, y, s};
   }
-  /* how high up the screen the roof comes, at each place across it */
-  function roofOf(a, b, {x, y, s}) {
+  /* Highest projected point of the entire closed model, including a higher part of a split-level layout. */
+  function topOf(a, b, {y, s}) {
     const D = V / 2 / Math.tan(Math.PI / 18), ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
-    const at = eaves.map(([X, Y, Z]) => { const u = X * cb + Z * sb, w = Z * cb - X * sb, k = D / (D - (Y * sa + w * ca) * s); return [W / 2 + (x + u * s) * k, V / 2 - (y + (Y * ca - w * sa) * s) * k]; });
-    const left = Math.min(...at.map((p) => p[0])) - 30, right = Math.max(...at.map((p) => p[0])) + 30;
-    return (across) => {
-      if (across < left || across > right) return 1e9;
-      const u = clamp(across, left + 30, right - 30);
-      let high = 1e9;
-      for (const p of at) for (const q of at) if (p[0] <= u && q[0] >= u) high = Math.min(high, q[0] - p[0] < .5 ? Math.min(p[1], q[1]) : p[1] + (q[1] - p[1]) * (u - p[0]) / (q[0] - p[0]));
-      return high;
-    };
+    return Math.min(...outline.map(([X, Y, Z]) => {
+      const w = Z * cb - X * sb, k = D / (D - (Y * sa + w * ca) * s);
+      return V / 2 - (y + (Y * ca - w * sa) * s) * k;
+    }));
   }
   const NAME = 1.15, AHEAD = 2;   // metres left clear beside the open house for a garden's name
   const gardens = () => shut || Boolean(focus?.out);   // the open house is only its rooms: a garden shows once it is tapped, or on the shut house
@@ -970,11 +965,11 @@ export function createHouse(app) {
       else { const r = Math.min((low - top) * .4, W * .135); orb = {x:Math.max(W * .2, r * 1.15 + 18), y:(top + low) / 2, r}; }
       shutBox = narrow ? [14, orb.y + orb.r + 18, W - 14, low] : [orb.x + orb.r * 1.13 + 24, top, W - 26, low];
       skyKept = Boolean(bodies); skyTop = narrow ? shutBox[1] : top - (squat ? 24 : 40);
-      if (skyKept) shutBox[1] = skyTop + (narrow ? 44 : squat ? 42 : 74);   // room for a cloud above the ridge
+      if (skyKept) shutBox[1] = skyTop + Math.min(narrow ? 60 : squat ? 56 : 96, Math.max(0, (low - skyTop) * .35));   // room for a cloud above the ridge
       const g = fit(outline, tilt, spin, shutBox);
       for (const F of FL) { const up = F.f * STOREY * g.s; Object.assign(F.g, {x:g.x, y:g.y + up * Math.cos(tilt), z:up * Math.sin(tilt), s:g.s, a:tilt, b:spin, d:1}); }
       uni.uM.value = g.s;
-      roofline = roofOf(tilt, spin, g);
+      roofTop = topOf(tilt, spin, g);
       place("hint", `left:${(shutBox[0] + shutBox[2]) / 2}px;top:${low + 4}px`);
     } else {
       /* the floors go in columns either side of the orb, or one above the other on a phone; the higher floor is always on top */
@@ -1031,12 +1026,12 @@ export function createHouse(app) {
     orb = narrow ? {x:edge + 26, y:V - words + 26, r:26} : {x:94, y:V - words / 2 - (squat ? 0 : 16), r:squat ? 40 : 60};
     const box = shutBox = narrow ? [edge, top + (filmed ? high + 14 : 0), W - edge, low] : [filmed ? edge + wide + gap : edge, top, W - edge, low];
     skyTop = box[1];
-    if (shut && bodies) box[1] += narrow ? 44 : squat ? 38 : 66;
+    if (shut && bodies) box[1] += Math.min(narrow ? 60 : squat ? 54 : 88, Math.max(0, (low - skyTop) * .35));
     if (shut) {
       const tilt = narrow ? .5 : .44, g = fit(outline, tilt, spin, box);
       for (const F of FL) { const up = F.f * STOREY * g.s; Object.assign(F.g, {x:g.x, y:g.y + up * Math.cos(tilt), z:up * Math.sin(tilt), s:g.s, a:tilt, b:spin, d:1}); }
       uni.uM.value = g.s;
-      roofline = roofOf(tilt, spin, g);
+      roofTop = topOf(tilt, spin, g);
     } else {   // the floors side by side where there is the width for it, else one above the other
       const n = FL.length, across = (box[2] - box[0]) / (box[3] - box[1]) > 1.6, one = across ? (box[2] - box[0] - gap * (n - 1)) / n : (box[3] - box[1] - gap * (n - 1)) / n;
       const boxes = FL.map((F, i) => across ? [box[0] + i * (one + gap), box[1], box[0] + i * (one + gap) + one, box[3]] : [box[0], box[1] + (n - 1 - i) * (one + gap), box[2], box[1] + (n - 1 - i) * (one + gap) + one]);

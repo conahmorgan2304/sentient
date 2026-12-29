@@ -1153,21 +1153,47 @@ test("the way out follows the doors and the stairs that are drawn, and says when
 });
 
 test("the moon is where it really is and as full as it is, and what is in the sky keeps to its own side and is never lost behind the roof", async () => {
-  const {sunAt, moonAt} = await module$("live"), {inSky, moonShape, cloudsOf, skyOf} = await module$("more");
+  const {sunAt, moonAt} = await module$("live"), {skyBand, inSky, moonShape, cloudsOf, skyOf} = await module$("more");
   // over Iceland on 12 August 2026 the moon was in front of the sun
   const when = Date.parse("2026-08-12T17:46:00Z"), sun = sunAt(when, 65.2, -25.2), moon = moonAt(when, 65.2, -25.2);
   assert(Math.abs(sun.up - moon.up) < 1.6 && Math.abs(sun.round - moon.round) < 1.6 && moon.lit < .001, JSON.stringify([sun, moon]));
   assert(moonAt(Date.parse("2026-12-24T01:28:00Z"), 51.5, 0).lit > .999, "full");
   const last = moonAt(Date.parse("2026-12-30T19:00:00Z"), 51.5, 0); assert(Math.abs(last.phase - .75) < .01, "last quarter");
-  const box = [100, 50, 900, 450], open = () => 1e9, at = (round, turned, up = 30, roof = open) => inSky({up, round}, 180, turned, box, roof, 20);
+  const box = [100, 200, 900, 450], band = skyBand(box, 40, 190, 20), at = (round, turned, up = 30) => inSky({up, round}, 180, turned, band.box, band.radius);
   assert(at(90, 0)[0] !== at(270, 0)[0] && Math.abs(at(90, 0)[0] + at(270, 0)[0] - 1000) < .01, "one side in the morning, the other at night");
   assert(Math.abs(at(180, 0)[0] - 500) < .01 && Math.abs(at(180, Math.PI / 2)[0] - 500) > 300, "it goes round as the house is turned");
   assert(at(90, 0, 60)[1] < at(90, 0, 10)[1], "higher at noon in June");
-  assert(at(180, 0, 5, () => 90)[1] < 90, "above the roof");
-  for (let round = 0; round < 360; round += 15) for (const up of [0, 20, 90]) { const [x, y] = at(round, .6, up); assert(x >= 100 && x <= 900 && y >= 40 && y <= 450); }
+  assert(at(180, 0, 5)[1] + band.radius * 2.4 < 190, "whole sun above the roof");
+  for (let round = 0; round < 360; round += 15) for (const up of [0, 20, 90]) { const [x, y] = at(round, .6, up); assert(x - band.radius * 2.4 >= 100 - 1e-6 && x + band.radius * 2.4 <= 900 + 1e-6 && y - band.radius * 2.4 >= 40 - 1e-6 && y + band.radius * 2.4 <= 182 + 1e-6); }
   assert.notEqual(moonShape(.1, 24, false), moonShape(.9, 24, false));
   assert.equal(moonShape(.1, 24, false).replace(/ /g, ""), moonShape(.9, 24, true).replace(/ /g, ""), "the other way round in the south");
   assert.deepEqual([cloudsOf(0).length, cloudsOf(skyOf("cloudy").cloud).length, cloudsOf(skyOf("partlycloudy").cloud).length, skyOf("rainy", {cloud_coverage:10}).cloud], [0, 5, 3, .85]);
+});
+
+test("sky stays above the highest part of a multi-level house, including the full sun and moon", async () => {
+  const {skyBand, inSky, cloudPlaces} = await module$("more");
+  for (const [box, ceiling, roofTop, preferred] of [
+    [[100, 210, 900, 700], 100, 190, 22],
+    [[14, 250, 374, 600], 198, 232, 15],
+    [[100, 130, 900, 400], 80, 95, 15],
+  ]) {
+    const band = skyBand(box, ceiling, roofTop, preferred), floor = Math.min(roofTop, box[1]);
+    assert(band.radius > 0 && band.radius <= preferred);
+    // Low sun on either side, every rotation; the complete visible element stays in the sky.
+    for (let turn = 0; turn < Math.PI * 2; turn += .3) {
+      for (const round of [0, 45, 90, 180, 270]) for (const up of [0, 10, 60, 90]) {
+        const [x, y] = inSky({up, round}, 180, turn, band.box, band.radius);
+        const extent = band.radius * 2.4;
+        assert(x - extent >= box[0] - 1e-6 && x + extent <= box[2] + 1e-6);
+        assert(y - extent >= ceiling - 1e-6 && y + extent <= floor - 8 + 1e-6, JSON.stringify({y,extent,ceiling,floor}));
+      }
+    }
+    const first = inSky({up:5, round:90}, 180, 0, band.box, band.radius);
+    for (const {y, wide, clear} of cloudPlaces(1, box, ceiling, () => band.box[3], 92, first, band.radius)) {
+      if (clear) assert(y + wide * .19 < floor && y - wide * .2 >= ceiling - 1e-6);
+    }
+  }
+  assert.equal(skyBand([100, 130, 900, 400], 120, 125, 22).radius, 0, "hide when no space remains");
 });
 
 test("clouds go over the house and never behind it", async () => {
@@ -1634,13 +1660,25 @@ test("the sun, the moon and the clouds are in the sky as they are, and only roun
   const until = (want) => page.waitForFunction((want) => { const seen = (node) => Number(node.style.opacity) > .3; return seen(inHouse(".sun")) === want.sun && seen(inHouse(".moon")) === want.moon && Boolean(inHouse(".clouds").children.length) === want.clouds; }, want);
   await sky("2026-12-27T12:00:00Z", "sunny", 0);
   await until({sun:true, moon:false, clouds:false});
+  const aboveHouse = () => page.waitForFunction(() => {
+    const roof = inHouse("#house").getBoundingClientRect().top + card._house.inspect().parts.house[1];
+    const sun = inHouse(".sun"), cloudy = [...inHouse(".clouds").children].filter((node) => Number(node.style.opacity) > .05);
+    return Number(sun.style.opacity) > .05 && sun.getBoundingClientRect().bottom <= roof - 2
+      && cloudy.every((node) => node.querySelector("path").getBoundingClientRect().bottom <= roof - 2);
+  });
+  await aboveHouse();
   const where = () => page.evaluate(() => { const b = inHouse(".sun").getBoundingClientRect(); return b.left + b.width / 2; }), before = await where();
   const [x, y] = await middle(page, "#house");
   await page.mouse.move(x + 60, y); await page.mouse.down(); await page.mouse.move(x + 260, y, {steps:6}); await page.mouse.up();
   await page.waitForFunction((before) => { const b = inHouse(".sun").getBoundingClientRect(); return Math.abs(b.left + b.width / 2 - before) > 30; }, before);   // turning the house turns what is round it
   await sky("2026-12-27T12:00:00Z", "cloudy", 95);
   await until({sun:true, moon:false, clouds:true});
+  await aboveHouse();
   assert(await page.evaluate(() => { const sun = inHouse(".sun").getBoundingClientRect(), cloud = inHouse(".clouds").children[0].getBoundingClientRect(); return Math.hypot(sun.left + sun.width / 2 - cloud.left - cloud.width / 2, sun.top + sun.height / 2 - cloud.top - cloud.height / 2) < 60; }), "a cloud over the sun");
+  await page.setViewportSize({width:390, height:820});
+  await aboveHouse();
+  await page.setViewportSize({width:1280, height:800});
+  await aboveHouse();
   await sky("2026-12-27T23:30:00Z", "clear-night", 0);
   await until({sun:false, moon:true, clouds:false});
   await page.evaluate(() => inHouse("#fold, #foldw").click());

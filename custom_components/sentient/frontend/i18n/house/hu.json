@@ -1,4 +1,10 @@
 {
+ "Structured background AI is learning only; its answers are not used.": "A strukturált háttér-MI csak tanul; a válaszait nem használja fel.",
+ "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} érvényes formátum, {d}/{e} egyező döntés, p95 {f} ms",
+ "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "A háttérben futó MI a szokásos szolgáltatót használja, amikor egy hangszatellit aktív, és egyszerre csak egy alternatív feladatot indít.",
+ "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "A Sentient újra felhasználja a meglévő Frigate-összefoglalót, ha az MQTT-üzenet nem érkezett meg, így elkerüli a felesleges MI-hívást.",
+ "The sun, moon and clouds stay above the whole house in the 3D view.": "A Nap, a Hold és a felhők a 3D nézetben az egész ház felett maradnak.",
+ "Compatible local background AI models can use low thinking without changing the voice agent.": "A kompatibilis helyi háttér-AI-modellek kevés következtetéssel dolgozhatnak a hangasszisztens módosítása nélkül.",
  "AI Task routing keeps its calibration after a restart.": "Az AI-feladatok irányítása újraindítás után is megőrzi a kalibrációját.",
  "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.": "A 3D-s ház a valódi állapotukban mutathatja a rolóidat, függönyeidet, redőnyeidet és garázsajtóidat, és mozgathatja is őket. Add hozzá őket az ablakaidhoz itt: „Ház alaprajzának szerkesztése”.",
  "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.": "A 3D-s házban 27 új dolgot helyezhetsz el, a mosogatógéptől és a kandallótól az autóig és a robotfűnyíróig, és vannak új ajtók, lépcsők, korlátok és napelemek is. Ha átgörgetsz rajta, már nem kapcsolnak a lámpák, és a felhők a tető fölött maradnak.",

@@ -1,4 +1,10 @@
 {
+ "Structured background AI is learning only; its answers are not used.": "Strukturovaná AI na pozadí se pouze učí; její odpovědi se nepoužívají.",
+ "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} platných formátů, {d}/{e} shodných rozhodnutí, p95 {f} ms",
+ "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "AI na pozadí používá běžného poskytovatele, když je hlasový satelit aktivní, a spouští vždy jen jednu alternativní úlohu.",
+ "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Pokud zpráva MQTT nedorazí, Sentient znovu použije existující souhrn události Frigate a vyhne se zbytečnému volání AI.",
+ "The sun, moon and clouds stay above the whole house in the 3D view.": "Slunce, Měsíc a mraky zůstávají v 3D zobrazení nad celým domem.",
+ "Compatible local background AI models can use low thinking without changing the voice agent.": "Kompatibilní místní modely AI na pozadí mohou používat omezené uvažování beze změny hlasového asistenta.",
  "AI Task routing keeps its calibration after a restart.": "Směrování úloh AI si po restartu zachová kalibraci.",
  "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.": "3D dům umí ukázat rolety, závěsy a garážová vrata tak, jak opravdu jsou, a ovládat je. Přidej je k oknům v nabídce „Upravit plán domu“.",
  "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.": "3D dům má 27 nových věcí k umístění, od myčky a krbu po auto a robotickou sekačku, a k tomu nové dveře, schody, zábradlí a solární panely. Posouvání přes něj už nepřepíná světla a mraky zůstávají nad střechou.",

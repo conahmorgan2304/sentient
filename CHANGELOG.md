@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.11.4
+
+- **Learn-only background AI trial** is an opt-in comparison of completed structured text jobs (announcements, tomorrow, reflections, briefing, story, memory tidy and fault write-ups) against the selected zero-estimate alternative. At most 12 a day, one at a time, with a bounded input, no extra primary calls, no use of candidate replies, interruption on active voice and passive Frigate headroom checks when Frigate is installed. Shows aggregate valid formats, decision agreements and latency in the AI routing status. Routine comparisons are bounded to 30 seconds; overnight reflection and memory tidy may take up to 120 seconds and fault write-ups up to 180 seconds, with continuing passive resource checks and interruption for voice. Format and decision agreement are not prose accuracy; verify the alternative is local before enabling. Disabling clears the statistics; bounded aggregate samples persist for up to 14 days.
+
+## 2.11.3
+
+- Before falling back to its own AI clip watch for a missing Frigate summary, Sentient checks the finished review on the local Frigate server. If the exact review already has its summary, it uses that instead. Missing, mismatched or unavailable metadata still follows the existing cover path; security warnings, camera settings and voice are unchanged.
+- Automatic background AI routing keeps the usual provider during an active Assist satellite voice turn or while another routed alternative job is running. The voice agent, explicitly chosen providers and offline fallback are unchanged.
+
+## 2.11.2
+
+- **3D house:** Keep the whole sun, moon and clouds above the highest part of the model, including split-level layouts. They scale to the space available on a smaller screen, without changing the house layout or device controls.
+
+## 2.11.1
+
+- Optional low-thinking prompt control for a compatible local alternative AI Task. Choose the same entity as the routing alternative and enter the documented control in Settings → Doorbell & AI looks → AI looks. Clear either field to disable. For Granite 4.2, enable thinking on its dedicated AI Task and use `{reasoning effort: low}`. Other models can use their own documented prompt controls; native API-only reasoning levels are not exposed by Home Assistant AI Task. Voice, explicitly selected providers, structured results, pictures and backup requests are unchanged.
+- Recalibrate after changing the model or reasoning control. Samples of a different control, or other explicit uses of the local entity, cannot establish its suitability for automatic routing. Failed local jobs retry the usual provider without the local prompt control.
+
 ## 2.11.0
 
 - **Automatic body checks**, in Camera security, looks at each finished person clip from the cameras you choose, using the local pose provider. Security shows whether it found a body, how the person was standing or crouching, and whether they were moving. It is off by default, and it never alerts you or changes an alert.

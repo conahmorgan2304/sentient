@@ -116,3 +116,40 @@ async def test_cover_keeps_to_the_daily_allowance_and_its_own_pause(hass: HomeAs
     cw._covered.clear()
     assert await cw.async_watch(review("d"), cover=True) == {"skipped": "today's clip allowance is used up"}
     assert len(ai) == 1
+
+
+async def test_missing_mqtt_note_is_recovered_from_frigate_without_another_ai_call(hass, aioclient_mock, tmp_path):
+    entry = await _setup(hass, tmp_path, **COVER)
+    cw = entry.runtime_data.clipwatch
+    ai = _ai(hass, SEEN)
+    note = {"shortSummary": "A person tried the door", "potential_threat_level": 2}
+    recovered = json.loads(_review(kind="genai", metadata=note).payload)["after"]
+    aioclient_mock.get("http://frigate:5000/api/review/event/ev1", json=recovered)
+    cw._message(_review())
+    await _wait(hass)
+    assert not ai and len(cw.items) == 1
+    assert cw.items[0]["summary"] == "A person tried the door."
+    assert cw.items[0]["kind"] == "suspicious" and cw.items[0]["threat"] == 2
+    assert "cover" not in cw.items[0]
+    cw._message(_review(kind="genai", metadata=note))
+    await hass.async_block_till_done()
+    assert len(cw.items) == 1 and not ai
+
+
+@pytest.mark.parametrize("mismatch", ["id", "camera", "start_time", "end_time", "severity", "detections", "empty"])
+async def test_cover_does_not_reuse_uncertain_metadata(hass, aioclient_mock, tmp_path, mismatch):
+    entry = await _setup(hass, tmp_path, **COVER)
+    cw = entry.runtime_data.clipwatch
+    ai = _ai(hass, SEEN)
+    recovered = json.loads(_review(kind="genai", metadata=NOTE).payload)["after"]
+    if mismatch == "detections":
+        recovered["data"]["detections"] = ["other"]
+    elif mismatch == "empty":
+        recovered["data"]["metadata"] = {}
+    else:
+        recovered[mismatch] = "other"
+    aioclient_mock.get("http://frigate:5000/api/review/event/ev1", json=recovered)
+    aioclient_mock.get(CLIP, content=b"\x00 clip")
+    cw._message(_review())
+    await _wait(hass)
+    assert len(ai) == 1 and len(cw.items) == 1 and cw.items[0]["cover"] is True

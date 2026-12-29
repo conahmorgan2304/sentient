@@ -94,3 +94,33 @@ async def test_probe_is_isolated_and_records_only_a_matching_reply(hass, hass_ws
         assert call.call_args.kwargs["retry_busy"] is False
     assert list(rt.ai._observed_by_entity["ai_task.alternative"])[-1][0] is False
     assert rt.ai.fails_in_row == 0
+
+
+async def test_configured_low_thinking_reaches_ai_task_from_calibration(hass, hass_ws_client):
+    """Run the real websocket, AIGate and HA service boundary, not a fake AI call."""
+    from homeassistant.core import SupportsResponse
+
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    rt.options.update({"ai_routing_enabled": True, "ai_task_entity": "ai_task.main",
+                       "ai_routing_alternative": "ai_task.alternative",
+                       "ai_routing_low_thinking_entity": "ai_task.alternative",
+                       "ai_routing_low_thinking_hint": "{reasoning effort: low}"})
+    hass.states.async_set("ai_task.alternative", "idle")
+    calls = []
+
+    async def generate_data(call):
+        calls.append(dict(call.data))
+        return {"data": "READY"}
+
+    hass.services.async_register("ai_task", "generate_data", generate_data, supports_response=SupportsResponse.ONLY)
+    ws = await hass_ws_client(hass)
+    with patch.object(rt.ai, "spend", return_value=True):
+        await ws.send_json({"id": 1, "type": "sentient/ai/routing/calibrate",
+                            "action": "run", "provider": "alternative"})
+        result = await ws.receive_json()
+    assert result["success"] and result["result"]["alternative"]["samples"] == 1
+    assert len(calls) == 1
+    assert calls[0]["entity_id"] == "ai_task.alternative"
+    assert calls[0]["instructions"].endswith("\n{reasoning effort: low}")
+    assert "household" not in calls[0]["instructions"]

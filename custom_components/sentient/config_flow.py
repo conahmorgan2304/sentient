@@ -1182,10 +1182,14 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
                 selector.EntitySelectorConfig(domain="ai_task")
             ),
             vol.Required("ai_routing_enabled", **d("ai_routing_enabled", False)): selector.BooleanSelector(),
+            vol.Required("ai_routing_background_trial", **d("ai_routing_background_trial", False)): selector.BooleanSelector(),
             vol.Required(CONF_HYBRID_AI_ROUTING, **d(CONF_HYBRID_AI_ROUTING, False)): selector.BooleanSelector(),
             vol.Required(CONF_HYBRID_AI_USE_CANDIDATE, **d(CONF_HYBRID_AI_USE_CANDIDATE, False)): selector.BooleanSelector(),
             vol.Optional("ai_routing_alternative", **d("ai_routing_alternative")): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="ai_task")),
+            vol.Optional("ai_routing_low_thinking_entity", **d("ai_routing_low_thinking_entity")): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="ai_task")),
+            vol.Optional("ai_routing_low_thinking_hint", **d("ai_routing_low_thinking_hint", "")): selector.TextSelector(),
             vol.Optional("ai_routing_primary_cost", **d("ai_routing_primary_cost")): selector.NumberSelector(
                 selector.NumberSelectorConfig(min=0, max=100, step=0.001, mode=selector.NumberSelectorMode.BOX)),
             vol.Optional("ai_routing_alternative_cost", **d("ai_routing_alternative_cost")): selector.NumberSelector(

@@ -168,3 +168,127 @@ async def test_failed_alternative_retries_primary_without_cloud_outage(hass):
     assert gate._observed_by_entity["ai_task.fast"][-1][0] is False
     assert gate._last_route["reason"] == "alternative_failed_primary_retry"
     await gate.async_flush()
+
+
+def test_low_thinking_explicit_provider_and_documented_prompt_control():
+    from custom_components.sentient.model_routing import low_thinking_job, low_thinking_hint
+
+    job = {"task_name": "Sentient: briefing", "entity_id": "ai_task.fast", "instructions": "Summarise"}
+    options = _options(ai_task_entity="ai_task.main", ai_routing_low_thinking_entity="ai_task.fast",
+                       ai_routing_low_thinking_hint="{reasoning effort: low}")
+    assert low_thinking_job(options, job)["instructions"] == "Summarise\n{reasoning effort: low}"
+    assert job["instructions"] == "Summarise"
+    for change in ({"ai_routing_enabled": False}, {"ai_routing_low_thinking_entity": None},
+                   {"ai_routing_alternative": "ai_task.other"}, {"ai_routing_low_thinking_hint": ""},
+                   {"ai_routing_low_thinking_hint": "a" * 161}, {"ai_routing_low_thinking_hint": "a\nb"},
+                   {"ai_routing_low_thinking_hint": True}):
+        assert not low_thinking_hint({**options, **change})
+        assert low_thinking_job({**options, **change}, job) == job
+    for change in ({"entity_id": "ai_task.main"}, {"entity_id": "ai_task.backup"},
+                   {"attachments": [{"media_content_type": "image/jpeg"}]}, {"structure": {"a": "b"}},
+                   {"instructions": "x" * 5999}):
+        original = {**job, **change}
+        assert low_thinking_job(options, original) == original
+    other = {**options, "ai_routing_low_thinking_hint": "/custom-low"}
+    assert low_thinking_job(other, job)["instructions"] == "Summarise\n/custom-low"
+    assert choose(options, {"task_name": "Sentient: briefing", "instructions": "x" * 5999},
+                  _observations(), default_entity="ai_task.main")["reason"] == "long_text_job"
+
+
+def test_low_thinking_requires_fresh_routing_calibration_after_change():
+    from custom_components.sentient.model_routing import (
+        restore_observations, routing_profile, saved_observations,
+    )
+    options = _options(ai_task_entity="ai_task.main")
+    enabled = {**options, "ai_routing_low_thinking_entity": "ai_task.fast",
+               "ai_routing_low_thinking_hint": "{reasoning effort: low}"}
+    assert routing_profile(options) != routing_profile(enabled)
+    samples = _observations()
+    seen = dict.fromkeys(samples, 300)
+    ordinary = saved_observations(options, samples, {}, seen, 300)
+    assert restore_observations(enabled, ordinary, 300) == ({}, {}, {})
+    low = saved_observations(enabled, samples, {}, seen, 300)
+    assert "{reasoning effort: low}" not in str(low)
+    assert restore_observations(enabled, low, 300)[0]
+    assert restore_observations(options, low, 300) == ({}, {}, {})
+    assert restore_observations({**enabled, "ai_routing_low_thinking_hint": "/other-low"}, low, 300) == ({}, {}, {})
+
+
+async def test_low_thinking_only_routed_and_isolated_calibration_never_fallback(hass):
+    from unittest.mock import AsyncMock, patch
+    from custom_components.sentient.ai import AIGate
+
+    options = _options(ai_task_entity="ai_task.main", backup_ai_task="ai_task.backup",
+                       ai_routing_low_thinking_entity="ai_task.fast",
+                       ai_routing_low_thinking_hint="{reasoning effort: low}")
+    gate = AIGate(hass, "low-thinking", options)
+    for entity, samples in _observations().items():
+        hass.states.async_set(entity, "idle")
+        for ok, ms in samples:
+            gate._record_outcome({"entity_id": entity, "task_name": "Sentient routing calibration"}, ok, ms,
+                                 low_thinking=entity == "ai_task.fast")
+    calls = []
+    async def service(data):
+        calls.append(dict(data))
+        if data["task_name"] == "Sentient routing calibration":
+            return {"data": "READY"}
+        return {"data": "" if data["entity_id"] == "ai_task.fast" else "Summary"}
+    with patch.object(gate, "_async_service", new=AsyncMock(side_effect=service)):
+        await gate.async_call({"task_name": "Sentient: daily digest", "instructions": "Summarise"})
+        assert [(r["entity_id"], r["instructions"]) for r in calls] == [
+            ("ai_task.fast", "Summarise\n{reasoning effort: low}"), ("ai_task.main", "Summarise")]
+        assert gate.failed_today == 0
+        calls.clear()
+        for provider in ("ai_task.fast", "ai_task.main"):
+            await gate.async_call({"task_name": "Sentient routing calibration", "instructions": "Reply READY",
+                                   "entity_id": provider}, isolated_provider=True)
+        assert [r["instructions"] for r in calls] == ["Reply READY\n{reasoning effort: low}", "Reply READY"]
+        calls.clear()
+        previous = list(gate._observed_by_entity["ai_task.fast"])
+        await gate.async_call({"task_name": "Sentient: briefing", "instructions": "Explicit",
+                               "entity_id": "ai_task.fast"})
+        assert calls[0]["instructions"] == "Explicit"
+        assert list(gate._observed_by_entity["ai_task.fast"]) == previous
+    await gate.async_flush()
+
+
+async def test_background_alternative_does_not_start_during_voice_or_another_local_job(hass):
+    import asyncio
+    from unittest.mock import AsyncMock, patch
+
+    from custom_components.sentient.ai import AIGate
+
+    gate = AIGate(hass, "foreground", _options(ai_task_entity="ai_task.main"))
+    for entity, samples in _observations().items():
+        hass.states.async_set(entity, "idle")
+        for ok, ms in samples:
+            gate._record_outcome({"entity_id": entity, "task_name": "Sentient routing calibration"}, ok, ms)
+    started, release = asyncio.Event(), asyncio.Event()
+    called = []
+
+    async def service(data):
+        called.append(data["entity_id"])
+        if data["entity_id"] == "ai_task.fast":
+            started.set()
+            await release.wait()
+        return {"data": "A quiet day."}
+
+    job = {"task_name": "Sentient: daily digest", "instructions": "Summarise"}
+    with patch.object(gate, "_async_service", new=AsyncMock(side_effect=service)):
+        for state in ("listening", "processing", "responding"):
+            hass.states.async_set("assist_satellite.kitchen", state)
+            await gate.async_call(job)
+            assert called[-1] == "ai_task.main"
+            assert gate._last_route["reason"] == "alternative_busy_or_voice_active"
+        hass.states.async_set("assist_satellite.kitchen", "idle")
+        first = asyncio.create_task(gate.async_call(job))
+        await asyncio.wait_for(started.wait(), timeout=1)
+        try:
+            await gate.async_call(job)
+            assert called[-2:] == ["ai_task.fast", "ai_task.main"]
+        finally:
+            release.set()
+            await first
+        await gate.async_call(job)
+        assert called[-1] == "ai_task.fast"
+    await gate.async_flush()
