@@ -74,6 +74,7 @@
   const POSE_MAX_BYTES = 16 * 1024 * 1024;
   const atPoseFrame = (seconds, pts) => Math.abs(seconds * 1e6 - pts) <= 2;
   const POSE_GAP = 400000;
+  const CLIP_PLAY = '<div id="clipplay"></div>';
   const BODY_SHOWN = 4;  // checks shown before the folded rest
 
   // The bodies at a moment between two close samples, each joint part way from one to the other. Without it the skeleton
@@ -3769,7 +3770,7 @@
       const camera = String(this._hass.states["camera." + row.camera]?.attributes?.friendly_name || row.camera).toUpperCase();
       const body = this._clipHost(`${camera} · ${day(row.start * 1000)} ${hm(row.start * 1000)}`);
       const picture = this._bodyPics?.get(id);
-      body.innerHTML = `${picture ? `<div class="bodypic" id="clipstill"><img alt="" src="${picture.url}">${skeleton(picture.poses)}</div>` : ""}<div class="hint" id="cliploading" role="status">${esc(T("Loading the clip…"))}</div><div id="clipplay"></div><div class="clipf" id="clipfoot"></div>`;
+      body.innerHTML = `${picture ? `<div class="bodypic" id="clipstill"><img alt="" src="${picture.url}">${skeleton(picture.poses)}</div>` : ""}<div class="hint" id="cliploading" role="status">${esc(T("Loading the clip…"))}</div>${CLIP_PLAY}<div class="clipf" id="clipfoot"></div>`;
       this._drawBodyFoot();
       let clip;
       try { clip = await this._hass.callWS({ type: "sentient/security/body_checks/clip", event: id }); }
@@ -3837,7 +3838,7 @@
         picture.src = path;
         body.replaceChildren(picture);
       } else {
-        body.innerHTML = '<div id="clipplay"></div>';
+        body.innerHTML = CLIP_PLAY;
         this._mountVisualPlayback({ path }, { plain: true });
       }
     }
