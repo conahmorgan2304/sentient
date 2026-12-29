@@ -199,6 +199,7 @@
  "Back on the list",
  "Back to only watching before skipping remarks: of {a} usual changes I checked with the AI anyway, it wanted to say something about {b}",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.",
+ "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.",
  "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.",
  "Baseline is zero; a percentage comparison is not meaningful",
  "Batteries running down: ",

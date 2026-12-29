@@ -4920,7 +4920,7 @@
         const trial = status.background_trial;
         const trialRows = (trial?.jobs || []).map((row) => sentence(T("{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms"),
           row.job, row.valid, row.samples, row.agreed, row.decisions, row.p95_ms));
-        const trialText = trial?.enabled ? " · " + T("Structured background AI is learning only; its answers are not used.") + ` ${trial.attempts_today}/${trial.daily_limit}` +
+        const trialText = trial?.enabled ? " · " + T("Structured background AI is learning only; its answers are not used.") + ` ${trial.attempts_today}/${trial.daily_limit || "∞"}` +
           (trialRows.length ? " " + trialRows.join("; ") : "") : "";
         target.textContent = (status.job_penalties_reset ? "ALTERNATIVE JOB PENALTIES RESET · " : "") +
           detail("PRIMARY", status.primary) + " | " + detail("ALTERNATIVE", status.alternative) +

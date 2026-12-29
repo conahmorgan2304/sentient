@@ -1,4 +1,5 @@
 {
+ "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Arka plan AI denemeleri kaynaklar elverdiğinde, takılmaya karşı korumayla çalışır. 0 sabit günlük sınır olmadığı anlamına gelir.",
  "Structured background AI is learning only; its answers are not used.": "Yapılandırılmış arka plan AI yalnızca öğreniyor; yanıtları kullanılmıyor.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} geçerli biçim, {d}/{e} eşleşen karar, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "Arka plan AI’sı bir ses uydusu aktifken normal sağlayıcıyı kullanır ve aynı anda yalnızca bir alternatif görev başlatır.",

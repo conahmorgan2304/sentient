@@ -1,4 +1,5 @@
 {
+ "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "ניסויי AI ברקע פועלים כאשר המשאבים מאפשרים זאת, עם הגנה מפני תקיעות. 0 פירושו שאין מגבלה יומית קבועה.",
  "Structured background AI is learning only; its answers are not used.": "הבינה המלאכותית המובנית ברקע רק לומדת; תשובותיה אינן בשימוש.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} תבניות תקינות, {d}/{e} החלטות תואמות, p95 {f} מילישניות",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "הבינה המלאכותית ברקע משתמשת בספק הרגיל כשיחידת קול פעילה, ומתחילה רק משימה חלופית אחת בכל פעם.",

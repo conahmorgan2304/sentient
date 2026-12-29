@@ -1,4 +1,5 @@
 {
+ "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Zkoušky AI na pozadí běží, když to prostředky dovolí, s pojistkou proti zamrznutí. 0 znamená bez pevného denního limitu.",
  "Structured background AI is learning only; its answers are not used.": "Strukturovaná AI na pozadí se pouze učí; její odpovědi se nepoužívají.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} platných formátů, {d}/{e} shodných rozhodnutí, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "AI na pozadí používá běžného poskytovatele, když je hlasový satelit aktivní, a spouští vždy jen jednu alternativní úlohu.",

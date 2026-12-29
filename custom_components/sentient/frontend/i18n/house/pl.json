@@ -1,4 +1,5 @@
 {
+ "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Próby AI w tle działają, gdy pozwalają na to zasoby, z zabezpieczeniem przed zawieszeniem. 0 oznacza brak stałego limitu dziennego.",
  "Structured background AI is learning only; its answers are not used.": "Strukturalna AI w tle tylko się uczy; jej odpowiedzi nie są używane.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} poprawnych formatów, {d}/{e} zgodnych decyzji, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "AI działająca w tle korzysta z dotychczasowego dostawcy, gdy satelita głosowy jest aktywny, i uruchamia tylko jedno alternatywne zadanie naraz.",

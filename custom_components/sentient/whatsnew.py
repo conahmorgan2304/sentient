@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.12.1": [
+        "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.",
+    ],
     "2.12.0": [
         "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.",
         "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.",

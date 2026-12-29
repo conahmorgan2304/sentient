@@ -1,4 +1,5 @@
 {
+ "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "تعمل تجارب الذكاء الاصطناعي في الخلفية عندما تسمح الموارد، مع مهلة لمنع التعطل. يعني 0 عدم وجود حد يومي ثابت.",
  "Structured background AI is learning only; its answers are not used.": "الذكاء الاصطناعي المنظم في الخلفية يتعلم فقط؛ لا تُستخدم إجاباته.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: ‏{b}/{c} تنسيقات صالحة، ‏{d}/{e} قرارات متفقة، p95 ‏{f} مللي ثانية",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "يحتفظ الذكاء الاصطناعي في الخلفية بالمزود المعتاد أثناء نشاط جهاز الصوت، ولا يبدأ سوى مهمة بديلة واحدة في كل مرة.",
