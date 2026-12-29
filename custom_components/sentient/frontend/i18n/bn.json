@@ -836,6 +836,7 @@
  "Parcel": "পার্সেল",
  "Party": "পার্টি",
  "Past start forecasts: mean error {a} min ({b} checked)": "আগের শুরুর পূর্বাভাস: গড় ত্রুটি {a} মিনিট ({b} যাচাই করা হয়েছে)",
+ "Past start forecasts: {a} within prior range, {b} outside, {c} overrun only, {d} unverified": "আগের শুরুর পূর্বাভাস: আগের সীমার মধ্যে {a}, বাইরে {b}, শুধু সময় ছাড়িয়েছে {c}, যাচাই হয়নি {d}",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "ক্যামেরায় থাকা লোকেরা: তাদের এক থেকে পরের পথ, কেউ গেট না খোলা ছাড়া বাগানে, কেউ রাতে প্রায়.",
  "Perimeter": "পরিসীমা",
  "Perimeter clear": "পরিসীমা নিরাপদ",
@@ -1938,5 +1939,6 @@
  "Investigate past device availability": "ডিভাইসের আগের প্রাপ্যতা তদন্ত করুন",
  "REVIEW NEXT COMPARISON": "পরবর্তী তুলনা পর্যালোচনা",
  "ACCEPT DRAFT": "খসড়া গ্রহণ",
- "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "গোপনে একটি বিদ্যমান তুলনা পর্যালোচনা করুন। প্রম্পট ও দুই উত্তরে বাড়ির তথ্য থাকতে পারে, এক ঘণ্টা পর মুছে যায়। অতিরিক্ত AI কল নেই; পর্যালোচনা সঠিকতা প্রমাণ করে না বা মডেল চালু করে না।"
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "গোপনে একটি বিদ্যমান তুলনা পর্যালোচনা করুন। প্রম্পট ও দুই উত্তরে বাড়ির তথ্য থাকতে পারে, এক ঘণ্টা পর মুছে যায়। অতিরিক্ত AI কল নেই; পর্যালোচনা সঠিকতা প্রমাণ করে না বা মডেল চালু করে না।",
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "সাধারণ AI অনুরোধ প্রতিস্থাপিত: আজ {a}, ৭ দিনে {b} (শূন্য আনুমানিক খরচ {c}); ৭ দিনে {d} অতিরিক্ত ট্রায়াল কল। প্রকৃত বিল অজানা।"
 }

@@ -1,4 +1,7 @@
 {
+ "Draw more detailed gardens with up to 24 corners, edit corners directly and add different ground levels safely.": "২৪টি পর্যন্ত কোণ দিয়ে আরও বিস্তারিত বাগান আঁকুন, সরাসরি কোণ সম্পাদনা করুন এবং নিরাপদে বিভিন্ন ভূমির উচ্চতা যোগ করুন।",
+ "Room humidity questions use local readings; appliance forecasts show measured accuracy and missing evidence.": "ঘরের আর্দ্রতা সম্পর্কে প্রশ্নে স্থানীয় রিডিং ব্যবহার হয়; যন্ত্রের পূর্বাভাসে পরিমাপ করা নির্ভুলতা এবং অনুপস্থিত প্রমাণ দেখা যায়।",
+ "See actual AI provider replacements separately from trial calls; keep snapshots and clips tied to the correct camera source.": "পরীক্ষামূলক কল থেকে আলাদা করে প্রকৃত AI প্রদানকারী প্রতিস্থাপন দেখুন; স্ন্যাপশট ও ক্লিপ সঠিক ক্যামেরা উৎসের সঙ্গে যুক্ত রাখুন।",
  "Settings now shows fewer controls at once, with related options grouped and search finding hidden dependent controls.": "সেটিংসে এখন একসঙ্গে কম নিয়ন্ত্রণ দেখা যায়, সম্পর্কিত অপশন একত্রে আছে এবং অনুসন্ধানে লুকানো নির্ভরশীল নিয়ন্ত্রণ পাওয়া যায়।",
  "Investigate device outages and shared automation references from local records; indoor temperature comparisons exclude configured outdoor areas.": "স্থানীয় রেকর্ড থেকে যন্ত্রের বিচ্ছিন্নতা ও অটোমেশনের অভিন্ন রেফারেন্স অনুসন্ধান করুন; ঘরের তাপমাত্রার তুলনায় নির্ধারিত বাইরের এলাকা বাদ যায়।",
  "Review real local AI comparisons without extra AI calls, and check saved baseline temperature forecasts against later readings.": "অতিরিক্ত AI কল ছাড়াই বাস্তব স্থানীয় AI তুলনা পর্যালোচনা করুন এবং সংরক্ষিত বেসলাইন তাপমাত্রার পূর্বাভাস পরের রিডিংয়ের সঙ্গে যাচাই করুন।",
@@ -2353,5 +2356,7 @@
  "Wooden fence": "কাঠের বেড়া",
  "Picket fence": "খুঁটিযুক্ত বেড়া",
  "Garden bench": "বাগানের বেঞ্চ",
- "Rabbit hutch": "খরগোশের ঘর"
+ "Rabbit hutch": "খরগোশের ঘর",
+ "Remove corner": "কোণ সরান",
+ "Tap a corner to remove it.": "কোণটি সরাতে সেটিতে আলতো চাপুন।"
 }

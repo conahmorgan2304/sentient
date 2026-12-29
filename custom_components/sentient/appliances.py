@@ -15,13 +15,16 @@ Each finished run's length is kept (the last 20). With three or more it knows th
 * voices know what's running and roughly when it'll be done, when at least three previous runs lasted
   longer than the current elapsed time; a time already passed is never offered as a prediction;
 * start-of-run estimates are measured against later continuously observed completions, never against
-  the old history that generated them.
+  the old history that generated them; missing completion evidence is counted separately, and
+  only a fresh running report beyond the recorded range proves an overrun.
 """
 
 from __future__ import annotations
 
 from collections.abc import Collection
+from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
+import hashlib
 import logging
 import re
 from statistics import mean, median
@@ -65,6 +68,7 @@ LONG_RUN = timedelta(minutes=15)
 KEEP_RUNS = 20
 MIN_FORECAST_RUNS = 3
 KEEP_FORECAST_ERRORS = 20
+FORECAST_OUTCOMES = ("within", "outside", "overrun", "unverified")
 STUCK_FACTOR = 1.5
 STUCK_EXTRA = timedelta(minutes=20)
 AUTO_NAMES = re.compile(r"wash|dryer|drier|dishwasher|tumble", re.I)
@@ -94,6 +98,32 @@ def _mins(td: timedelta | float) -> str:
     return f"{m // 60}h {m % 60:02d}m" if m % 60 else f"{m // 60}h"
 
 
+@dataclass
+class StartForecast:
+    start: str
+    estimate: float
+    low: float
+    high: float
+    source: str | None
+    overrun: bool = False
+
+    @classmethod
+    def from_saved(cls, raw: Any) -> StartForecast | None:
+        if not isinstance(raw, dict):
+            return None
+        start, source, overrun = raw.get("start"), raw.get("source"), raw.get("overrun")
+        low, estimate, high = (finite_float(raw.get(key)) for key in ("low", "estimate", "high"))
+        if (not isinstance(start, str) or not dt_util.parse_datetime(start)
+                or not isinstance(overrun, bool) or not _valid_source(source)
+                or low is None or estimate is None or high is None or not 0 < low <= estimate <= high):
+            return None
+        return cls(start, estimate, low, high, source, overrun)
+
+
+def _valid_source(value: Any) -> bool:
+    return value is None or (isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None)
+
+
 class Appliances:
     def __init__(self, hass: HomeAssistant, entry_id: str, options: dict[str, Any], rt_getter: Callable[[], Any]) -> None:
         self.hass = hass
@@ -109,9 +139,10 @@ class Appliances:
         self.errors: dict[str, list[str]] = {}  # entity -> when it got stuck or didn't make it back to its dock
         self._paused: dict[str, datetime] = {}  # vacuum -> when it stopped away from its dock
         # These samples are out-of-sample: estimated before the run completes.
-        # No pending forecast survives a restart or an evidence gap.
+        # Persist pending forecasts only to account for lost coverage, not to resume scoring.
         self.forecast_errors: dict[str, list[float]] = {}
-        self._start_forecasts: dict[str, tuple[str, float]] = {}
+        self._start_forecasts: dict[str, StartForecast] = {}
+        self.forecast_outcomes: dict[str, list[dict[str, Any]]] = {}
         self._uncertain_run: set[str] = set()
         self._unsubs: list = []
         self._ready = False
@@ -144,6 +175,17 @@ class Appliances:
             for entity, values in saved_errors.items() if isinstance(values, list)
         } if isinstance(saved_errors, dict) else {}
         self._start_forecasts.clear()
+        saved_outcomes = data.get("forecast_outcomes") or {}
+        self.forecast_outcomes = {
+            entity: [row for row in rows[-KEEP_FORECAST_ERRORS:] if isinstance(row, dict)
+                     and row.get("status") in FORECAST_OUTCOMES and _valid_source(row.get("source"))]
+            for entity, rows in saved_outcomes.items() if isinstance(rows, list)
+        } if isinstance(saved_outcomes, dict) else {}
+        pending = data.get("pending_forecasts") or {}
+        if isinstance(pending, dict):
+            for entity, raw in pending.items():
+                if (forecast := StartForecast.from_saved(raw)) is not None:
+                    self._record_outcome(entity, forecast, "overrun" if forecast.overrun else "unverified")
         self._uncertain_run = set(self.running)  # runtime continuity across a restart cannot be established
         self.last = dict(data.get("last") or {})
         # "stuck" (1.12.9): the old "errors" counted every pause away from the dock (remote control), so they're dropped
@@ -167,12 +209,17 @@ class Appliances:
         self._automatic.clear()
         self._handled = None
         self._handled_devices.clear()
-        self._start_forecasts.clear()
+        if self._start_forecasts:
+            for entity_id in list(self._start_forecasts):
+                self._invalidate_forecast(entity_id)
         self._uncertain_run.clear()
 
     def _save(self) -> None:
         self._store.async_delay_save(lambda: {"runs": self.runs, "running": self.running, "last": self.last,
-                                               "stuck": self.errors, "forecast_errors": self.forecast_errors}, 5)
+                                               "stuck": self.errors, "forecast_errors": self.forecast_errors,
+                                               "forecast_outcomes": self.forecast_outcomes,
+                                               "pending_forecasts": {entity: asdict(forecast)
+                                                                     for entity, forecast in self._start_forecasts.items()}}, 5)
 
     # ----- which, and whether it's working -----------------------------------------------
     def _watching(self) -> Collection[str]:
@@ -243,10 +290,13 @@ class Appliances:
 
     @callback
     def _registry_changed(self, event: Event) -> None:
-        if self._handled is None:
-            return
         data = event.data
         former_id = data.get("old_entity_id")
+        for entity_id in (data.get("entity_id"), former_id):
+            if (forecast := self._start_forecasts.get(entity_id)) is not None and forecast.source != self._source(entity_id):
+                self._invalidate_forecast(entity_id)
+        if self._handled is None:
+            return
         if data["action"] == "update" and not former_id and not {"device_id", "disabled_by"} & data["changes"].keys():
             return
         entity_id = data["entity_id"]
@@ -303,9 +353,42 @@ class Appliances:
         runs = self._durations(entity_id)
         return median(runs) if len(runs) >= MIN_FORECAST_RUNS else None
 
+    def _source(self, entity_id: str) -> str | None:
+        entry = er.async_get(self.hass).async_get(entity_id)
+        if entry is None:
+            return None
+        identity = (entry.id, entry.unique_id, entry.platform, entry.config_entry_id, entry.device_id)
+        return hashlib.sha256(repr(identity).encode()).hexdigest()
+
+    def _record_outcome(self, entity_id: str, forecast: StartForecast, status: str) -> None:
+        rows = self.forecast_outcomes.setdefault(entity_id, [])
+        rows.append({"status": status, "source": forecast.source})
+        del rows[:-KEEP_FORECAST_ERRORS]
+
     def _invalidate_forecast(self, entity_id: str) -> None:
-        self._start_forecasts.pop(entity_id, None)
+        if (forecast := self._start_forecasts.pop(entity_id, None)) is not None:
+            self._record_outcome(entity_id, forecast, "overrun" if forecast.overrun else "unverified")
+            self._save()
         self._uncertain_run.add(entity_id)
+
+    def _observe_overrun(self, entity_id: str, state: State | None, now: datetime) -> None:
+        forecast = self._start_forecasts.get(entity_id)
+        if forecast is None:
+            return
+        if forecast.source != self._source(entity_id):
+            self._invalidate_forecast(entity_id)
+            return
+        if (forecast.overrun or entity_id in self._low or entity_id in self._paused
+                or not self._forecast_readable(state) or not self._working(state)):
+            return
+        # Elapsed clock time alone is not proof of a running appliance: require a fresh report
+        # from its actual source after its previously observed maximum run.
+        started = dt_util.parse_datetime(forecast.start)
+        reported = state.last_reported
+        if (started is not None and reported <= now
+                and round((reported - started).total_seconds() / 60, 1) > forecast.high):
+            forecast.overrun = True
+            self._save()
 
     def _forecast_readable(self, state: State | None) -> bool:
         return (state is not None and _plain(state.state) not in IGNORED | ERROR | {"pause", "paused"}
@@ -355,8 +438,11 @@ class Appliances:
                 if not self._forecast_readable(old) or self._working(old) or not self._forecast_readable(new):
                     self._invalidate_forecast(entity_id)
                 elif (estimate := self.usual(entity_id)) is not None:
-                    self._start_forecasts[entity_id] = (self.running[entity_id], estimate)
+                    durations = self._durations(entity_id)
+                    self._start_forecasts[entity_id] = StartForecast(
+                        self.running[entity_id], estimate, min(durations), max(durations), self._source(entity_id))
                 self._save()
+            self._observe_overrun(entity_id, new, now)
             return
         if entity_id not in self.running:
             return
@@ -393,6 +479,13 @@ class Appliances:
             if now - since >= VACUUM_LOST:
                 self._paused.pop(entity_id, None)
                 self._error(entity_id)  # an hour off its dock: it didn't make it back
+        if self._start_forecasts:
+            watched = self._watching()
+            for entity_id in list(self._start_forecasts):
+                if entity_id not in watched:
+                    self._invalidate_forecast(entity_id)
+                else:
+                    self._observe_overrun(entity_id, self.hass.states.get(entity_id), now)
         for entity_id, started in list(self.running.items()):
             usual = self.usual(entity_id)
             if usual is None or entity_id in self._warned or entity_id in self._low:
@@ -413,18 +506,23 @@ class Appliances:
         self._uncertain_run.discard(entity_id)
         self._warned.discard(entity_id)
         self._save()
-        if started is None:
-            return
-        ran = ended - started
-        if ran < MIN_RUN:
+        if started is None or ended - started < MIN_RUN:
+            if forecast is not None:
+                self._record_outcome(entity_id, forecast, "overrun" if forecast.overrun else "unverified")
             return  # a blip, or someone pressed it by mistake
+        ran = ended - started
         usual = self.usual(entity_id)
         actual_minutes = ran.total_seconds() / 60
-        if forecast is not None and forecast[0] == start_id:
-            # Score the recorded prior estimate before adding the actual duration.
-            errors = self.forecast_errors.setdefault(entity_id, [])
-            errors.append(round(abs(actual_minutes - forecast[1]), 1))
-            del errors[:-KEEP_FORECAST_ERRORS]
+        if forecast is not None:
+            if forecast.start != start_id or forecast.source != self._source(entity_id):
+                self._record_outcome(entity_id, forecast, "overrun" if forecast.overrun else "unverified")
+            else:
+                # Score the prior forecast before adding the actual duration.
+                within = forecast.low <= round(actual_minutes, 1) <= forecast.high
+                self._record_outcome(entity_id, forecast, "within" if within else "outside")
+                errors = self.forecast_errors.setdefault(entity_id, [])
+                errors.append(round(abs(actual_minutes - forecast.estimate), 1))
+                del errors[:-KEEP_FORECAST_ERRORS]
         self.runs.setdefault(entity_id, []).append(round(actual_minutes, 1))
         del self.runs[entity_id][:-KEEP_RUNS]
         self.last[entity_id] = {"ended": ended.isoformat(), "minutes": round(ran.total_seconds() / 60)}
@@ -470,6 +568,12 @@ class Appliances:
             if errors := self.forecast_errors.get(entity_id):
                 item["start_forecast_checks"] = len(errors)
                 item["start_forecast_mean_error_minutes"] = round(mean(errors), 1)
+            if rows := self.forecast_outcomes.get(entity_id):
+                source = self._source(entity_id)
+                counts = {status: sum(row["status"] == status and row.get("source") == source for row in rows)
+                          for status in FORECAST_OUTCOMES}
+                if sum(counts.values()):
+                    item["start_forecast_outcomes"] = counts
             if started := self.running.get(entity_id):
                 start = dt_util.parse_datetime(started)
                 item["started"] = dt_util.as_local(start).strftime("%H:%M")

@@ -5,6 +5,32 @@
  * its ground is in metres, against the floor of the house. A part of a garden (`of`) lies on top of the rest of it, higher or lower.
  */
 const SQUARE = [[0, 0], [1, 0], [1, 1], [0, 1]];
+export const MAX_CORNERS = 24;
+// Keep the same normalised outline checks as dashboard.py. No crossing, touching non-neighbours,
+// retraced edge, repeated vertex or zero-area shape. Concave and collinear forward edges are valid.
+export function validOutline(points) {
+  const n = points.length, eps = 1e-8;
+  if (n < 3 || n > MAX_CORNERS || points.some((p) => p.length !== 2 || !p.every(Number.isFinite))) return false;
+  const cross = (a,b,c) => (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  const on = (a,b,c) => Math.abs(cross(a,b,c)) <= eps && c.every((v,k) => v >= Math.min(a[k],b[k])-eps && v <= Math.max(a[k],b[k])+eps);
+  const meets = (a,b,c,d) => {
+    const [u,v,w,x] = [cross(a,b,c),cross(a,b,d),cross(c,d,a),cross(c,d,b)];
+    return ((u>eps && v < -eps || u < -eps && v>eps) && (w>eps && x < -eps || w < -eps && x>eps)) || on(a,b,c) || on(a,b,d) || on(c,d,a) || on(c,d,b);
+  };
+  let area = 0;
+  for (let i=0;i<n;i++) {
+    const a=points[i], b=points[(i+1)%n], c=points[(i+2)%n];
+    if (Math.hypot(b[0]-a[0],b[1]-a[1]) <= eps) return false;
+    if (Math.abs(cross(a,b,c)) <= eps && (a[0]-b[0])*(c[0]-b[0])+(a[1]-b[1])*(c[1]-b[1]) > eps) return false;
+    area += a[0]*b[1]-b[0]*a[1];
+    for (let j=i+2;j<n;j++) {
+      if (i===0 && j===n-1) continue;
+      if (meets(a,b,points[j],points[(j+1)%n])) return false;
+    }
+  }
+  return Math.abs(area)>eps;
+}
+
 export const DROP = .2;   // the plate the house stands on: how thick it is
 
 export const cornersOf = ({r:[a, b, c, d], shape}) => (shape || SQUARE).map(([u, v]) => [a + (c - a) * u, b + (d - b) * v]);

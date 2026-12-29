@@ -1,4 +1,7 @@
 {
+ "Draw more detailed gardens with up to 24 corners, edit corners directly and add different ground levels safely.": "Rita mer detaljerade trädgårdar med upp till 24 hörn, redigera hörn direkt och lägg till olika marknivåer på ett säkert sätt.",
+ "Room humidity questions use local readings; appliance forecasts show measured accuracy and missing evidence.": "Frågor om luftfuktighet i rum använder lokala mätvärden; apparatprognoser visar uppmätt noggrannhet och saknade underlag.",
+ "See actual AI provider replacements separately from trial calls; keep snapshots and clips tied to the correct camera source.": "Se faktiska ersättningar av AI-leverantörer separat från provanrop; ögonblicksbilder och klipp kopplas till rätt kamerakälla.",
  "Settings now shows fewer controls at once, with related options grouped and search finding hidden dependent controls.": "Inställningar visar färre kontroller samtidigt, grupperar relaterade alternativ och söker fram dolda beroende kontroller.",
  "Investigate device outages and shared automation references from local records; indoor temperature comparisons exclude configured outdoor areas.": "Undersök enhetsavbrott och gemensamma automationsreferenser från lokala uppgifter; jämförelser av inomhustemperaturer utesluter konfigurerade utomhusområden.",
  "Review real local AI comparisons without extra AI calls, and check saved baseline temperature forecasts against later readings.": "Granska verkliga lokala AI-jämförelser utan extra anrop och kontrollera sparade grundprognoser för temperatur mot senare mätningar.",
@@ -2353,5 +2356,7 @@
  "Wooden fence": "Trästaket",
  "Picket fence": "Spjälstaket",
  "Garden bench": "Trädgårdsbänk",
- "Rabbit hutch": "Kaninbur"
+ "Rabbit hutch": "Kaninbur",
+ "Remove corner": "Ta bort hörn",
+ "Tap a corner to remove it.": "Tryck på ett hörn för att ta bort det."
 }

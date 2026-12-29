@@ -836,6 +836,7 @@
  "Parcel": "חבילה",
  "Party": "מסיבה",
  "Past start forecasts: mean error {a} min ({b} checked)": "תחזיות קודמות בעת ההפעלה: שגיאה ממוצעת {a} דקות ({b} נבדקו)",
+ "Past start forecasts: {a} within prior range, {b} outside, {c} overrun only, {d} unverified": "תחזיות קודמות בעת ההפעלה: {a} בטווח הקודם, {b} מחוץ לטווח, {c} חריגה בזמן בלבד, {d} לא אומתו",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "אנשים על המצלמות: המסלול שלהם מאחד למשנהו, מישהו בגן ללא פתיחת השער, מישהו בערך בלילה.",
  "Perimeter": "היקף",
  "Perimeter clear": "ההיקף פנוי",
@@ -1938,5 +1939,6 @@
  "Investigate past device availability": "בדיקת זמינות המכשיר בעבר",
  "REVIEW NEXT COMPARISON": "סקירת ההשוואה הבאה",
  "ACCEPT DRAFT": "אישור טיוטה",
- "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "סקרו השוואה קיימת אחת בפרטיות. ההנחיה ושתי התשובות עשויות לכלול מידע ביתי ופגות לאחר שעה. אין קריאות AI נוספות; הסקירה אינה מוכיחה דיוק או מפעילה את המודל."
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "סקרו השוואה קיימת אחת בפרטיות. ההנחיה ושתי התשובות עשויות לכלול מידע ביתי ופגות לאחר שעה. אין קריאות AI נוספות; הסקירה אינה מוכיחה דיוק או מפעילה את המודל.",
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "בקשות AI רגיל שהוחלפו: {a} היום, {b} ב-7 ימים ({c} בעלות משוערת אפס); {d} קריאות ניסיון נוספות ב-7 ימים. החיוב אינו ידוע."
 }

@@ -836,6 +836,7 @@
  "Parcel": "Bưu kiện",
  "Party": "Tiệc",
  "Past start forecasts: mean error {a} min ({b} checked)": "Dự báo trước đây khi bắt đầu: sai số trung bình {a} phút (đã kiểm tra {b} lần)",
+ "Past start forecasts: {a} within prior range, {b} outside, {c} overrun only, {d} unverified": "Dự báo trước đây khi bắt đầu: {a} trong khoảng trước đó, {b} ngoài khoảng, {c} chỉ quá thời gian, {d} chưa xác minh",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "Những người trên camera: lộ trình của họ từ nơi này sang nơi khác, ai đó trong vườn không mở cổng, bất kỳ ai về đêm.",
  "Perimeter": "Vành đai",
  "Perimeter clear": "Vành đai an toàn",
@@ -1938,5 +1939,6 @@
  "Investigate past device availability": "Điều tra khả năng hoạt động trước đây của thiết bị",
  "REVIEW NEXT COMPARISON": "ĐÁNH GIÁ SO SÁNH TIẾP THEO",
  "ACCEPT DRAFT": "CHẤP NHẬN BẢN NHÁP",
- "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Đánh giá riêng tư một so sánh hiện có. Lời nhắc và cả hai câu trả lời có thể chứa thông tin gia đình và hết hạn sau một giờ. Không gọi AI thêm; đánh giá không chứng minh độ chính xác hoặc bật mô hình."
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Đánh giá riêng tư một so sánh hiện có. Lời nhắc và cả hai câu trả lời có thể chứa thông tin gia đình và hết hạn sau một giờ. Không gọi AI thêm; đánh giá không chứng minh độ chính xác hoặc bật mô hình.",
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "Yêu cầu AI thông thường được thay thế: hôm nay {a}, trong 7 ngày {b} ({c} ước tính không tốn phí); {d} lượt thử bổ sung trong 7 ngày. Chưa rõ chi phí thực tế."
 }

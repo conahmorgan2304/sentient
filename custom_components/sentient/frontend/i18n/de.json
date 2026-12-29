@@ -836,6 +836,7 @@
  "Parcel": "Paket",
  "Party": "Party",
  "Past start forecasts: mean error {a} min ({b} checked)": "Frühere Startprognosen: mittlere Abweichung {a} Min. ({b} geprüft)",
+ "Past start forecasts: {a} within prior range, {b} outside, {c} overrun only, {d} unverified": "Frühere Startprognosen: {a} im bisherigen Bereich, {b} ausserhalb, {c} nur Zeitüberschreitung, {d} ungeprüft",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "Personen auf den Kameras: ihr Weg von einer zur nächsten, jemand im Garten, ohne dass das Tor aufging, jemand, der nachts unterwegs ist.",
  "Perimeter": "Umfeld",
  "Perimeter clear": "Umfeld frei",
@@ -1938,5 +1939,6 @@
  "Investigate past device availability": "Frühere Geräteverfügbarkeit untersuchen",
  "REVIEW NEXT COMPARISON": "NÄCHSTEN VERGLEICH PRÜFEN",
  "ACCEPT DRAFT": "ENTWURF AKZEPTIEREN",
- "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Prüfe privat einen bestehenden Vergleich. Die Eingabe und beide Antworten können Haushaltsdaten enthalten und verfallen nach einer Stunde. Keine zusätzlichen KI-Aufrufe; die Prüfung belegt keine Genauigkeit und aktiviert das Modell nicht."
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Prüfe privat einen bestehenden Vergleich. Die Eingabe und beide Antworten können Haushaltsdaten enthalten und verfallen nach einer Stunde. Keine zusätzlichen KI-Aufrufe; die Prüfung belegt keine Genauigkeit und aktiviert das Modell nicht.",
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "Ersetzte übliche KI-Anfragen: {a} heute, {b} in 7 Tagen ({c} mit geschätzten Nullkosten); {d} zusätzliche Testaufrufe in 7 Tagen. Tatsächliche Kosten unbekannt."
 }

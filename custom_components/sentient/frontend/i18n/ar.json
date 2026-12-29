@@ -836,6 +836,7 @@
  "Parcel": "طرد",
  "Party": "حفلة",
  "Past start forecasts: mean error {a} min ({b} checked)": "توقعات البدء السابقة: متوسط الخطأ {a} دقيقة ({b} تم التحقق منها)",
+ "Past start forecasts: {a} within prior range, {b} outside, {c} overrun only, {d} unverified": "توقعات البدء السابقة: {a} ضمن النطاق السابق، {b} خارجه، {c} تجاوز المدة فقط، {d} غير متحقق منها",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "الأشخاص الذين يظهرون أمام الكاميرات: طريقهم من شخص إلى آخر، شخص ما في الحديقة دون أن تفتح البوابة، أي شخص يتجول في الليل.",
  "Perimeter": "المحيط",
  "Perimeter clear": "المحيط آمن",
@@ -1938,5 +1939,6 @@
  "Investigate past device availability": "التحقق من توفر الجهاز سابقاً",
  "REVIEW NEXT COMPARISON": "مراجعة المقارنة التالية",
  "ACCEPT DRAFT": "قبول المسودة",
- "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "راجع مقارنة موجودة بخصوصية. قد يتضمن الطلب والإجابتان معلومات منزلية، وتنتهي صلاحيتها بعد ساعة. لا استدعاءات إضافية للذكاء الاصطناعي؛ المراجعة لا تثبت الدقة ولا تفعّل النموذج."
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "راجع مقارنة موجودة بخصوصية. قد يتضمن الطلب والإجابتان معلومات منزلية، وتنتهي صلاحيتها بعد ساعة. لا استدعاءات إضافية للذكاء الاصطناعي؛ المراجعة لا تثبت الدقة ولا تفعّل النموذج.",
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "طلبات الذكاء الاصطناعي المعتاد المستبدلة: {a} اليوم، {b} خلال 7 أيام ({c} بتكلفة تقديرية صفرية)؛ {d} استدعاءات تجريبية إضافية خلال 7 أيام. الفاتورة غير معروفة."
 }

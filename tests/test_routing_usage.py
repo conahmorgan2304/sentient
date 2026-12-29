@@ -1,0 +1,96 @@
+"""Actual replacement dispatch accounting, not hypothetical or billed savings."""
+from datetime import timedelta
+from unittest.mock import AsyncMock, patch
+
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.sentient.ai import AIGate
+from custom_components.sentient.routing_usage import RoutingUsage, zero_estimate_replacement
+from tests.test_phase2_model_routing import _options, _observations
+
+JOB = {"task_name": "Sentient: daily digest", "instructions": "private content"}
+
+
+def ready(hass):
+    gate = AIGate(hass, "routing-usage", _options(ai_task_entity="ai_task.main", ai_routing_alternative_cost=0))
+    for entity, samples in _observations().items():
+        hass.states.async_set(entity, "idle")
+        for ok, ms in samples:
+            gate._record_outcome({"entity_id":entity,"task_name":"Sentient routing calibration"}, ok, ms)
+    return gate
+
+
+async def test_replacements_count_actual_success_not_explicit_or_failed_dispatches(hass):
+    gate = ready(hass)
+    dispatched = []
+    responses = iter([{"data":"ok"}, {"data":"ok"}, {"data":""}, {"data":"cloud"}])
+
+    async def service(data):
+        dispatched.append(data["entity_id"])
+        return next(responses)
+
+    with patch.object(gate, "_async_service", AsyncMock(side_effect=service)):
+        await gate.async_call(JOB)
+        await gate.async_call({**JOB, "entity_id":"ai_task.fast"})
+        await gate.async_call(JOB)
+    assert dispatched == ["ai_task.fast","ai_task.fast","ai_task.fast","ai_task.main"]
+    usage = gate.describe()["routing_usage"]["today"]
+    assert usage["replaced"] == usage["zero_estimate_replacements"] == usage["text_response"] == 1
+    assert usage["routed_fallbacks"] == 1 and usage["trial_calls"] == 0
+    assert "private content" not in str(gate.routing_usage.saved())
+    await gate.async_flush()
+    restored = AIGate(hass,"routing-usage",gate.options)
+    await restored.async_start()
+    assert restored.describe()["routing_usage"]["today"] == usage
+    restored.forget_sent()
+    assert restored.describe()["routing_usage"]["today"]["replaced"] == 0
+    await restored.async_flush()
+
+
+async def test_camera_headroom_defers_to_original_provider_without_claiming_savings(hass):
+    gate = ready(hass)
+    MockConfigEntry(domain="frigate", title="Frigate").add_to_hass(hass)
+    with patch.object(gate,"_async_service",AsyncMock(return_value={"data":"cloud"})) as service:
+        await gate.async_call(JOB)
+    assert service.await_args.args[0]["entity_id"] == "ai_task.main"
+    usage = gate.describe()["routing_usage"]["today"]
+    assert usage["camera_headroom_deferrals"] == 1 and usage["replaced"] == 0
+    # A failing health reading must also leave the ordinary provider usable.
+    with patch("custom_components.sentient.background_trial.resources_ready", side_effect=RuntimeError("health unavailable")), \
+            patch.object(gate, "_async_service", AsyncMock(return_value={"data":"cloud"})) as service:
+        await gate.async_call(JOB)
+    assert service.await_args.args[0]["entity_id"] == "ai_task.main"
+    assert gate.describe()["routing_usage"]["today"]["camera_headroom_deferrals"] == 2
+    await gate.async_flush()
+
+
+async def test_cache_and_non_primary_never_count_as_replacement(hass):
+    from types import SimpleNamespace
+
+    gate = ready(hass)
+    gate.cases = SimpleNamespace(case_get=lambda _:{"data":"cached"})
+    with patch.object(gate,"_async_service",AsyncMock()) as service:
+        assert await gate.async_call(JOB) == {"data":"cached"}
+        service.assert_not_awaited()
+    gate.note_routing_usage("fault_draft","ai_task.smart","ai_task.fast")
+    gate.note_routing_usage("text_response","ai_task.fast","ai_task.fast")
+    assert gate.describe()["routing_usage"]["today"]["replaced"] == 0
+    await gate.async_flush()
+
+
+def test_retention_and_estimates_are_conservative():
+    usage = RoutingUsage()
+    today = dt_util.now().date()
+    usage.restore({today.isoformat(): {"text_response": 2, "zero_estimate_replacements": 99, "trial_calls":True,
+                                       "private prompt": 4},
+                   (today-timedelta(days=6)).isoformat(): {"trial_calls": 5},
+                   (today-timedelta(days=7)).isoformat(): {"trial_calls":100}})
+    report = usage.report()
+    assert report["today"]["zero_estimate_replacements"] == 2
+    assert report["last_7_days"]["trial_calls"] == 5
+    assert not report["billed_savings_known"] and "private prompt" not in str(usage.saved())
+    assert zero_estimate_replacement(_options(ai_task_entity="ai_task.main",ai_routing_alternative_cost=0),
+                                     "ai_task.main","ai_task.fast")
+    assert not zero_estimate_replacement(_options(ai_task_entity="ai_task.main",ai_routing_alternative_cost=False),
+                                         "ai_task.main","ai_task.fast")

@@ -836,6 +836,7 @@
  "Parcel": "Csomag",
  "Party": "Buli",
  "Past start forecasts: mean error {a} min ({b} checked)": "Korábbi induláskori előrejelzések: átlagos hiba {a} perc ({b} ellenőrzött)",
+ "Past start forecasts: {a} within prior range, {b} outside, {c} overrun only, {d} unverified": "Korábbi indítási előrejelzések: {a} a korábbi tartományban, {b} azon kívül, {c} csak időtúllépés, {d} ellenőrizetlen",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "Emberek a kamerákon: az útvonaluk egyiktől a másikig, valaki a kertben anélkül, hogy a kapu kinyílt volna, valaki éjjel kint jár.",
  "Perimeter": "Kerület",
  "Perimeter clear": "Kerület szabad",
@@ -1938,5 +1939,6 @@
  "Investigate past device availability": "Az eszköz korábbi elérhetőségének vizsgálata",
  "REVIEW NEXT COMPARISON": "KÖVETKEZŐ ÖSSZEHASONLÍTÁS ELLENŐRZÉSE",
  "ACCEPT DRAFT": "TERVEZET ELFOGADÁSA",
- "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Egy meglévő összehasonlítás privát ellenőrzése. A kérés és mindkét válasz háztartási adatokat tartalmazhat, és egy óra után lejár. Nincs extra AI-hívás; az ellenőrzés nem bizonyítja a pontosságot és nem engedélyezi a modellt."
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Egy meglévő összehasonlítás privát ellenőrzése. A kérés és mindkét válasz háztartási adatokat tartalmazhat, és egy óra után lejár. Nincs extra AI-hívás; az ellenőrzés nem bizonyítja a pontosságot és nem engedélyezi a modellt.",
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "Kiváltott szokásos AI-kérések: {a} ma, {b} 7 nap alatt ({c} becsült nulla költségű); {d} további próbahívás 7 nap alatt. A tényleges számlázás ismeretlen."
 }

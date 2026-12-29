@@ -297,6 +297,29 @@ accuracy. The trial itself remains learn-only; it does not promote the
 alternative to serving these jobs. Turning the trial off clears its aggregate
 statistics.
 
+### Count real replacements
+
+The existing Mind AI meter now distinguishes completed alternate responses that
+replaced a dispatch to the configured usual AI from extra learn-only trial
+dispatches. It also reports the subset for which the administrator estimated a
+positive price for the usual AI and zero for the alternative. A successful text
+response counts at the service boundary, a prepared speech pack only after its
+existing verification, and a local fault draft only once saved. Cache hits,
+explicit alternative-only requests, failed alternate results and retries do
+not count as replacements. An explicitly chosen stronger provider has no
+comparable primary estimate and does not count as a replaced usual request.
+These are request counts, not actual bills, token savings, independently proven
+answer accuracy or proof of locality.
+
+The AI meter retains anonymous daily counts for seven days. Forgetting recent
+AI privacy records clears these counters; they do not contain prompts, user
+names, provider IDs or guest identities. Background trials still cannot run in
+Guest mode. When Frigate is installed, eligible automatic alternative text jobs
+and prepared speech packs also check the existing camera telemetry before
+starting; unknown or insufficient headroom leaves them on the usual path, with
+no extra network polling. This is a preflight check, not an assurance about
+subsequent concurrent work elsewhere.
+
 ### Review one real comparison
 
 With the learn-only trial enabled, open AI looks and use **Review next comparison**.

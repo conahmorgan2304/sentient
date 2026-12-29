@@ -836,6 +836,7 @@
  "Parcel": "Pakket",
  "Party": "Feest",
  "Past start forecasts: mean error {a} min ({b} checked)": "Eerdere startvoorspellingen: gemiddelde afwijking {a} min ({b} gecontroleerd)",
+ "Past start forecasts: {a} within prior range, {b} outside, {c} overrun only, {d} unverified": "Eerdere startvoorspellingen: {a} binnen eerder bereik, {b} erbuiten, {c} alleen tijdsoverschrijding, {d} niet geverifieerd",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "Mensen op de camera's: hun route van de ene naar de volgende, iemand in de tuin zonder dat de poort openging, iemand die 's nachts rondloopt.",
  "Perimeter": "Omtrek",
  "Perimeter clear": "Omtrek vrij",
@@ -1938,5 +1939,6 @@
  "Investigate past device availability": "Eerdere beschikbaarheid van het apparaat onderzoeken",
  "REVIEW NEXT COMPARISON": "VOLGENDE VERGELIJKING BEOORDELEN",
  "ACCEPT DRAFT": "CONCEPT ACCEPTEREN",
- "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Beoordeel één bestaande vergelijking privé. De prompt en beide antwoorden kunnen huishoudelijke informatie bevatten en vervallen na een uur. Geen extra AI-aanroepen; beoordeling bewijst geen nauwkeurigheid en schakelt het model niet in."
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Beoordeel één bestaande vergelijking privé. De prompt en beide antwoorden kunnen huishoudelijke informatie bevatten en vervallen na een uur. Geen extra AI-aanroepen; beoordeling bewijst geen nauwkeurigheid en schakelt het model niet in.",
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "Vervangen gebruikelijke AI-verzoeken: {a} vandaag, {b} in 7 dagen ({c} met geschatte nulkosten); {d} extra proefaanroepen in 7 dagen. Facturering onbekend."
 }

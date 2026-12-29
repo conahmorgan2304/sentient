@@ -92,6 +92,9 @@ class AIGate:
         self.estimated_attempts = 0
         self.estimated_cost = 0.0
         self._generation = 0
+        from .routing_usage import RoutingUsage
+
+        self.routing_usage = RoutingUsage()
         from .hybrid_model import HybridModel
 
         self.hybrid = HybridModel(self)
@@ -114,6 +117,7 @@ class AIGate:
 
     async def async_start(self) -> None:
         data = await self._store.async_load() or {}
+        self.routing_usage.restore(data.get("routing_usage"))
         from .language import restore_phrases
 
         restore_phrases(self, data.get("language_phrases"))
@@ -176,6 +180,7 @@ class AIGate:
             **({"background_structured_trial": trial} if trial is not None else {}),
             **({"routing_observations": routing} if routing else {}),
             "language_phrases": saved_phrases(self),
+            "routing_usage": self.routing_usage.saved(),
             **({"hybrid_text_jobs": self.hybrid.saved()} if self.options.get(CONF_HYBRID_AI_ROUTING) else {}),
             "voice_timings": self.voice_timings.describe() if self.options.get("voice_timing_diagnostics") else [],
             "service_attempts": self.service_attempts, "retry_attempts": self.retry_attempts,
@@ -366,6 +371,7 @@ class AIGate:
     def forget_sent(self, since: str | None = None, until: str | None = None) -> int:
         self.invalidate_requests()
         self.background_trial.clear()
+        self.routing_usage.clear()
         before = len(self.sent)
         self.sent = [s for s in self.sent if since is not None
                      and (s["time"] < since or (until is not None and s["time"] > until))]
@@ -398,6 +404,25 @@ class AIGate:
     def _voice_active(self):
         return any(satellite.state in {"listening", "processing", "responding"}
                    for satellite in self.hass.states.async_all("assist_satellite"))
+
+    def _alternative_headroom(self):
+        from .background_trial import resources_ready
+        from .llm_api import _runtime
+
+        try:
+            return resources_ready(self.hass, _runtime(self.hass))
+        except Exception:  # noqa: BLE001 - optional health evidence must not block the normal provider
+            return False
+
+    def note_routing_usage(self, kind, ordinary=None, alternative=None):
+        from .routing_usage import REPLACEMENTS, zero_estimate_replacement
+
+        if kind in REPLACEMENTS and (not ordinary or ordinary != self.options.get(CONF_AI_TASK_ENTITY)
+                                     or alternative != self.options.get("ai_routing_alternative")
+                                     or not alternative or alternative == ordinary):
+            return
+        self.routing_usage.count(kind, zero_estimate_replacement(self.options, ordinary, alternative))
+        self._save()
 
     def _background_busy(self):
         return self._routing_alternative_busy or getattr(self, "_routing_calibrating", False) or self._voice_active()
@@ -442,6 +467,11 @@ class AIGate:
                 # queue several background requests on the same alternative model.
                 target = ai
                 proposal = {"switched": False, "reason": "alternative_busy_or_voice_active"}
+            if proposal.get("switched") and not self._alternative_headroom():
+                target = ai
+                proposal = {"switched": False, "reason": "alternative_camera_headroom"}
+                if not synthetic:
+                    self.note_routing_usage("camera_headroom_deferrals")
             if not synthetic:
                 self._last_route = {"switched": bool(proposal.get("switched")),
                                     "reason": str(proposal.get("reason") or "")[:100]}
@@ -466,7 +496,10 @@ class AIGate:
             count("job_strong" if strong and strong != self.options.get(CONF_AI_TASK_ENTITY)
                   and data.get("entity_id") == strong else "job_usual")
 
+        fallback_counted = False
+
         async def attempt(retry=False):
+            nonlocal fallback_counted
             price = None
             if not synthetic:
                 self._roll()
@@ -475,6 +508,9 @@ class AIGate:
                 self.service_attempts += 1
                 self.retry_attempts += int(retry)
                 self._record_call(data)
+                if routed_retry and not fallback_counted:
+                    fallback_counted = True
+                    self.note_routing_usage("routed_fallbacks")
                 self._save()
             result = await self._async_service(request())
             if (price is not None and day == self.day and current()
@@ -513,6 +549,7 @@ class AIGate:
                                      low_thinking=request() is not data)
                 if cases is not None:
                     cases.case_put(request(), response)
+                self.note_routing_usage("text_response", options[CONF_AI_TASK_ENTITY], data.get("entity_id"))
                 return response
             finally:
                 self._routing_alternative_busy = False
@@ -714,6 +751,7 @@ class AIGate:
         week = [self.history[d] for d in days]
         return {
             "observed_performance": self.observed_performance(),
+            "routing_usage": self.routing_usage.report(),
             "routing": {"enabled": self.options.get("ai_routing_enabled") is True,
                         "providers_observed": len(self._observed_by_entity), **self._last_route,
                         "by_kind_of_job": self._family_report(),

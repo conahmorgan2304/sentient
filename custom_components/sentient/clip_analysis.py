@@ -38,12 +38,12 @@ class ClipAnalysis:
             task.cancel()
         self._pending.clear()
 
-    async def analyse(self, camera, event, start, end, provider, profile, producer):
+    async def analyse(self, camera, event, start, end, provider, profile, producer, *, source=None):
         """Only identical event coverage/provider/privacy profiles may share an answer."""
         if not self.enabled:
             return await producer()
         stamp = self.stamp()
-        key = (camera.removeprefix("camera."), event, start, end, provider or "", profile, stamp)
+        key = (camera.removeprefix("camera."), event, start, end, provider or "", profile, source, stamp)
         now = dt_util.utcnow()
         self._cache = {k: v for k, v in self._cache.items() if now - v[0] < timedelta(hours=6)}
         if key in self._cache:

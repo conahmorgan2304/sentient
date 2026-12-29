@@ -1,4 +1,7 @@
 {
+ "Draw more detailed gardens with up to 24 corners, edit corners directly and add different ground levels safely.": "Zeichne detailliertere Gärten mit bis zu 24 Ecken, bearbeite Ecken direkt und füge sicher verschiedene Geländehöhen hinzu.",
+ "Room humidity questions use local readings; appliance forecasts show measured accuracy and missing evidence.": "Fragen zur Raumluftfeuchtigkeit nutzen lokale Messwerte; Geräteprognosen zeigen gemessene Genauigkeit und fehlende Nachweise.",
+ "See actual AI provider replacements separately from trial calls; keep snapshots and clips tied to the correct camera source.": "Tatsächliche Ersetzungen des KI-Anbieters werden getrennt von Testaufrufen gezeigt; Schnappschüsse und Clips bleiben der korrekten Kameraquelle zugeordnet.",
  "Settings now shows fewer controls at once, with related options grouped and search finding hidden dependent controls.": "Die Einstellungen zeigen weniger Bedienelemente gleichzeitig, gruppieren zusammengehörige Optionen und finden abhängige, ausgeblendete Felder per Suche.",
  "Investigate device outages and shared automation references from local records; indoor temperature comparisons exclude configured outdoor areas.": "Untersuchen Sie Geräteausfälle und gemeinsame Automatisierungsreferenzen anhand lokaler Daten; Raumtemperaturvergleiche schließen konfigurierte Außenbereiche aus.",
  "Review real local AI comparisons without extra AI calls, and check saved baseline temperature forecasts against later readings.": "Echte lokale KI-Vergleiche ohne zusätzliche KI-Aufrufe prüfen und gespeicherte Temperatur-Basisprognosen mit späteren Messungen vergleichen.",
@@ -2353,5 +2356,7 @@
  "Wooden fence": "Holzzaun",
  "Picket fence": "Lattenzaun",
  "Garden bench": "Gartenbank",
- "Rabbit hutch": "Kaninchenstall"
+ "Rabbit hutch": "Kaninchenstall",
+ "Remove corner": "Ecke entfernen",
+ "Tap a corner to remove it.": "Tippe auf eine Ecke, um sie zu entfernen."
 }

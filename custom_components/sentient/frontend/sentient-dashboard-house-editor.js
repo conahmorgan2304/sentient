@@ -10,7 +10,7 @@ import { INDOORS, OUTDOORS } from "./sentient-dashboard-house-machines.js";
 import { COLOURS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual } from "./sentient-dashboard-house-furniture.js";
 import { candidates, canWork, choices, linksOf, metersOf, starters, sunAt } from "./sentient-dashboard-house-live.js";
 import { followed, inLens, lineUp, listen } from "./sentient-dashboard-house-people.js";
-import { cornersOf, flightsOf, forgetGround, groundOf, holds, inShape, outlineOf, railsOf, sideAt, split, waysOf } from "./sentient-dashboard-house-ground.js";
+import { MAX_CORNERS, validOutline, cornersOf, flightsOf, forgetGround, groundOf, holds, inShape, outlineOf, railsOf, sideAt, split, waysOf } from "./sentient-dashboard-house-ground.js";
 import { EDITOR_CSS, useFont } from "./sentient-dashboard-house-style.js";
 const KINDS = [
   ["kitchen", "Kitchen"],
@@ -100,7 +100,6 @@ const MODES = [
     ["things", "Things"],
   ],
   MIN = 0.6,
-  MAX_CORNERS = 16, // the saved plan has this same bound
   SIDE = { W: 0, N: 1, E: 2, S: 3 };
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`),
   own = (v) => `<span data-no-i18n>${esc(v)}</span>`;
@@ -159,6 +158,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     sel = null,
     swap = false,
     cornerRoom = null,
+    chosenCorner = null,
     follow = true,
     undo = [],
     redo = [],
@@ -229,22 +229,27 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   });
   function reform(r, points, { dots, gates }) {
     const [a, b, c, d] = [0, 1, 0, 1].map((i, k) => Number(Math[k < 2 ? "min" : "max"](...points.map((p) => p[i])).toFixed(3)));
-    if (c - a < MIN || d - b < MIN) return;
-    r.r = [a, b, c, d];
-    r.shape = points.map(([x, z]) => [(x - a) / (c - a), (z - b) / (d - b)].map((v) => +clamp(v, 0, 1).toFixed(4)));
+    if (c - a < MIN || d - b < MIN || [a,b,c,d].some((v) => Math.abs(v)>200)) return false;
+    const shape = points.map(([x,z]) => [(x-a)/(c-a),(z-b)/(d-b)].map((v) => +clamp(v,0,1).toFixed(4)));
+    if (!validOutline(shape)) return false;
+    r.r = [a,b,c,d];
+    r.shape = shape;
     if (r.shape.length === 4 && r.shape.every((p) => p.every((v) => v < 0.001 || v > 0.999)) && new Set(r.shape.map((p) => p.map(Math.round).join())).size === 4) delete r.shape;
     for (const [q, [x, z]] of dots) q.p = [(x - a) / (c - a), (z - b) / (d - b)].map((v) => +clamp(v, 0, 1).toFixed(3));
     for (const [o, m] of gates) {
       const [lo, hi] = "NS".includes(o.side) ? [a, c] : [b, d];
       o.at = +clamp((m - lo) / (hi - lo), 0, 1).toFixed(4);
     }
+    return true;
   }
   /* a corner in line with its neighbours isn't one */
   const tidied = (points) => {
     const rest = points.filter((p, i) => {
       const [a, b] = [points.at(i - 1), points[(i + 1) % points.length]],
         long = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      return long < 0.01 || Math.abs((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) / long > 0.05;
+      // Only remove a point between its neighbours, never one past the end of the edge.
+      const along = ((p[0]-a[0])*(b[0]-a[0])+(p[1]-a[1])*(b[1]-a[1])) / long**2;
+      return long < 0.01 || along < 0 || along > 1 || Math.abs((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) / long > 0.05;
     });
     return rest.length > 2 ? rest : points;
   };
@@ -276,15 +281,26 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   }
   /* the far half of a garden, along the same fence, as a part of it whose ground can be higher or lower */
   function addPart(r) {
-    const [a, b, c, d] = r.r,
-      z = (b + d) / 2,
-      far = inFront(P, r) ? -1 : 1,
-      half = split(cornersOf(r), [a, z], [c, z]).filter((points) => (points.reduce((sum, p) => sum + p[1], 0) / points.length - z) * far > 0)[0],
-      id = "n" + uid();
-    if (!half) return;
-    P.rooms.push({ id, name: r.name, f, r: [...r.r], kind: "garden", of: base(r).id, out: 1, up: +(yardUp(r) - 0.4).toFixed(2) });
-    reform(byId(id), half, { dots: [], gates: [] });
-    sel = { t: "room", id };
+    if (P.rooms.length >= 60) return false;
+    const [a,b,c,d] = r.r, far = inFront(P,r) ? -1 : 1, points = cornersOf(r), id = "n" + uid();
+    // A concave garden can cross a cut more than twice. Try bounded alternate cuts rather than
+    // draw a height section joining separate pieces across a gap in the garden.
+    const cuts = [.5, .33, .67].flatMap((u) => {
+      const z=b+(d-b)*u, x=a+(c-a)*u;
+      return [{line:[[a,z],[c,z]], ax:1, at:z, direction:far}, {line:[[x,b],[x,d]], ax:0, at:x, direction:1}];
+    });
+    for (const {line,ax,at,direction} of cuts) {
+      const halves=split(points,...line).sort((p,q) => direction * (q.reduce((sum,x)=>sum+x[ax],0)/q.length - p.reduce((sum,x)=>sum+x[ax],0)/p.length));
+      for (const half of halves) {
+        const part={id,name:r.name,f,r:[...r.r],kind:"garden",of:base(r).id,out:1,up:+clamp(yardUp(r)-.4,-3,3).toFixed(2)};
+        if (!reform(part,tidied(half),{dots:[],gates:[]})) continue;
+        P.rooms.push(part);
+        sel={t:"room",id};
+        chosenCorner=null;
+        return true;
+      }
+    }
+    return false;
   }
   /* new steps go where higher and lower ground meet: against the middle of the longest such edge without any */
   function stepSpot(w, d) {
@@ -425,6 +441,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if (!from.length) return;
     to.push(JSON.stringify(P));
     P = JSON.parse(from.pop());
+    chosenCorner = null;
     f = Math.min(f, P.floors.length - 1);
     if (sel && !find(sel)) sel = null;
     store();
@@ -911,6 +928,10 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       }
     if (cur && (sel.t === "camera" || sel.t === "room" || sel.t === "item" || sel.t === "stairs"))
       for (const [x, y, soft] of [...(editingCorners(cur) ? middles(cur) : grips(cur)), ...(sel.t === "room" && cur.out ? cornersOf(cur).map(([x, z]) => [X(x), Y(z)]) : [])]) g += `<circle cx="${x}" cy="${y}" r="${soft ? 7 : 10}" class="grip${soft ? " soft" : ""}"/>`;
+    if (cur?.out && chosenCorner?.id === cur.id && mode === "rooms") {
+      const p = cornersOf(cur)[chosenCorner.index];
+      if (p) g += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" class="grip soft"/>`;
+    }
     for (const [ax, v] of guide) g += ax ? `<path d="M0 ${Y(v)}H${W}" class="guide"/>` : `<path d="M${X(v)} 0V${V}" class="guide"/>`;
     if (cur && sel.t === "camera" && marks(cur)) for (const [i, row] of marks(cur).rows.entries()) g += `<g transform="translate(${X(row.p[0]).toFixed(1)} ${Y(row.p[1]).toFixed(1)})" class="stood"><circle r="11"/><text y="4.5" data-no-i18n>${i + 1}</text></g>`;
     if (Number.isFinite(P.north) && mode === "rooms" && wants("sun")) g += compass(W - 46, V - 58);
@@ -1180,6 +1201,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if (marking && sel?.id !== marking.id) stopMarking();
     const o = find(sel);
     if (cornerRoom !== o?.id || mode !== "rooms") cornerRoom = null;
+    if (chosenCorner?.id !== o?.id || mode !== "rooms") chosenCorner = null;
     const [loose, unlit] = [
         [stock.cameras, P.cameras],
         [stock.lamps, P.lamps],
@@ -1209,7 +1231,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       const [a, b, c, d] = o.r,
         mains = P.rooms.filter((r) => r.out && !r.of && r !== o && r.f === o.f),
         slopes = ground().yards.some((q) => q.up !== ground().yards[0].up);
-      h = `${o.of ? `<p class="big">${own(label(o))}</p>` : named(o.name, "Name")}<p>${editingCorners(o) ? "Drag a corner to change the shape, or pull a small dot to add another corner. Put a corner in line with the ones beside it and it goes away." : "Drag a corner to give it a shape of its own, or the dots on its edges to make it bigger."}</p><div class="nums">${num("w", "Across", c - a)}${num("d", "Front to back", d - b)}${num("up", "Height of the ground (m)", yardUp(o))}</div><p>0 is level with the floor of the house. Less than 0 is lower.</p>${covers(o)}<div class="row"><button data-e="part">Add a part, higher or lower</button>${!o.shape ? cornerRoom === o.id ? '<button data-e="corners">Resize garden</button>' : '<button data-e="corners">Add corners</button>' : ""}${slopes ? '<button data-e="steps">Add steps</button>' : ""}${o.shape ? '<button data-e="square">Make it a rectangle</button>' : ""}${bin("Remove")}</div>${
+      h = `${o.of ? `<p class="big">${own(label(o))}</p>` : named(o.name, "Name")}<p>${editingCorners(o) ? "Drag a corner to change the shape, or pull a small dot to add another corner. Put a corner in line with the ones beside it and it goes away." : "Drag a corner to give it a shape of its own, or the dots on its edges to make it bigger."}</p>${o.shape && o.shape.length > 3 ? "<p>Tap a corner to remove it.</p>" : ""}<div class="nums">${num("w", "Across", c - a)}${num("d", "Front to back", d - b)}${num("up", "Height of the ground (m)", yardUp(o))}</div><p>0 is level with the floor of the house. Less than 0 is lower.</p>${covers(o)}<div class="row"><button data-e="part">Add a part, higher or lower</button>${o.shape && chosenCorner?.id === o.id && o.shape.length > 3 && chosenCorner.index < o.shape.length ? '<button data-e="dropcorner">Remove corner</button>' : ""}${!o.shape ? cornerRoom === o.id ? '<button data-e="corners">Resize garden</button>' : '<button data-e="corners">Add corners</button>' : ""}${slopes ? '<button data-e="steps">Add steps</button>' : ""}${o.shape ? '<button data-e="square">Make it a rectangle</button>' : ""}${bin("Remove")}</div>${
         o.of
           ? ""
           : `<div class="nums"><label>Home Assistant area<select data-s="area"><option value="">None</option>${areas.map(([id, n]) => `<option value="${esc(id)}" ${id === o.area ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label><label>Furnished as<select data-s="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === o.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>`
@@ -1771,10 +1793,26 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
           settleLight(o, dotsOf(o).filter((q) => q === dot || base(byId(q.room)) !== room));
           sel = { t: "lamp", id: o.id, k: dotsOf(o).findIndex((q) => base(byId(q.room)) === room) };
         }
-        if (d.kind === "corner") reform(o, tidied(d.points), d.on);
+        if (d.kind === "corner") {
+          if (!reform(o, tidied(d.points), d.on)) {
+            if (before) P = JSON.parse(before);
+            before = null;
+            chosenCorner = null;
+            state = "That isn’t a house layout.";
+            tell();
+            panel();
+            return draw();
+          }
+          chosenCorner = null;
+        }
         commit();
         panel();
       }
+      return draw();
+    }
+    if (d.kind === "corner" && d.extra == null) {
+      chosenCorner = {id:sel.id,index:d.i};
+      panel();
       return draw();
     }
     if (swap) {
@@ -1976,7 +2014,18 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         floors();
         panel();
       },
-      part: () => act(() => addPart(o)),
+      part: () => {
+        act(() => { if (!addPart(o)) state = "That isn’t a house layout."; });
+      },
+      dropcorner: () => {
+        const points = cornersOf(o);
+        if (chosenCorner?.id !== o.id || points.length <= 3) return;
+        points.splice(chosenCorner.index,1);
+        act(() => {
+          if (!reform(o,tidied(points),standingOn(o))) state = "That isn’t a house layout.";
+          chosenCorner = null;
+        });
+      },
       corners: () => {
         cornerRoom = cornerRoom === o.id ? null : o.id;
         panel();
@@ -2004,6 +2053,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
           const on = standingOn(o);
           delete o.shape;
           cornerRoom = null;
+          chosenCorner = null;
           reform(o, cornersOf(o), on);
         }),
       twist: () => act(() => turned(claim(o))),
@@ -2107,6 +2157,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     p.floors.length < 5 &&
     p.floors.every((q, i) => q.name && p.rooms.some((r) => r.f === i && !r.out)) &&
     [...p.rooms, ...p.stairs, ...p.items].every((q) => q.r?.length === 4 && q.r.every(Number.isFinite) && p.floors[q.f]) &&
+    p.rooms.every((r) => !r.shape || validOutline(r.shape)) &&
     p.items.every((o) => ADD.some(([k]) => k === o.kind) || isFurniture(o)) &&
     p.openings.every((o) => hostOf(p, o.room) && "NESW".includes(o.side) && Number.isFinite(o.at + o.w));
   const added = (row) =>

@@ -21,6 +21,7 @@ from homeassistant.util import dt as dt_util
 from .camsecurity import FRIGATE_ZONES
 from .clipwatch import frigate_prefix
 from .faces import frigate_url
+from .frigate_source import camera_source, origin, topic_entry
 from .lingering import Lingering
 from .live_people import LivePeople
 from .const import CONF_CAMSEC_SENSORS
@@ -136,11 +137,14 @@ class SecurityEvents:
                     event["alerts"] = [deepcopy(a) for a in alerts[-10:] if isinstance(a, dict)
                                        and dt_util.parse_datetime(str(a.get("time", ""))) is not None
                                        and all(isinstance(a.get(k), str) for k in ("sensor", "reason", "text", "link"))]
-                for key, field in (("analysis", "summary"), ("feedback", "value")):
+                if isinstance(row.get("origin"), str) and len(row["origin"]) == 64:
+                    event["origin"] = row["origin"]
+                for key, field in (("analysis", "summary"), ("feedback", "value"), ("snapshot_analysis", "summary")):
                     value = row.get(key)
                     if (isinstance(value, dict) and isinstance(value.get(field), str)
                             and dt_util.parse_datetime(str(value.get("at", ""))) is not None
-                            and (key != "feedback" or value[field] in FEEDBACK)):
+                            and (key != "feedback" or value[field] in FEEDBACK)
+                            and (key != "snapshot_analysis" or isinstance(value.get("key"), str) and len(value["key"]) == 64)):
                         event[key] = deepcopy(value)
                 self.items[event["id"]] = event
                 if event["zones"]:
@@ -156,11 +160,11 @@ class SecurityEvents:
     async def _async_zoned(self):
         """Read camera ownership from the same Frigate server used for evidence."""
         try:
-            url = frigate_url(self.hass)
+            entry = topic_entry(self.hass, f"{frigate_prefix(self.hass)}/events", "events")
+            url = (str(entry.data.get("url") or "").rstrip("/") if entry else
+                   frigate_url(self.hass) if len(self.hass.config_entries.async_entries("frigate")) <= 1 else None)
             if not url:
                 return
-            entry = next((e for e in self.hass.config_entries.async_entries("frigate")
-                          if str(e.data.get("url", "")).rstrip("/") == url), None)
             async with asyncio.timeout(5):
                 async with async_get_clientsession(self.hass).get(f"{url}/api/config") as response:
                     config = await response.json() if response.status == 200 else None
@@ -303,20 +307,30 @@ class SecurityEvents:
         if not self.tracking:
             self.lingering.clear()
             return self.live.clear()
+        config = topic_entry(self.hass, getattr(message, "topic", None), "events")
+        if len(self.hass.config_entries.async_entries("frigate")) > 1 and config is None:
+            return
         try:
             payload = json.loads(message.payload)
         except (TypeError, ValueError):
             return
         if isinstance(payload, dict) and payload.get("type") in ("new", "update", "end"):
             after = payload.get("after")
-            self.ingest(after)
-            self._place(after, payload["type"] == "end")
+            if len(self.hass.config_entries.async_entries("frigate")) > 1:
+                if not isinstance(after, dict) or not isinstance(upstream := after.get("camera"), str):
+                    return
+                binding = camera_source(self.hass, self._event_camera(upstream, config))
+                if not binding or binding[0] != config.entry_id or binding[2] != upstream:
+                    return
+            recorded = self.ingest(after, config)
+            if len(self.hass.config_entries.async_entries("frigate")) <= 1 or recorded:
+                self._place(after, payload["type"] == "end", config)
 
-    def _place(self, data, over):
+    def _place(self, data, over, config_entry=None):
         """Pass on where somebody is, unless they are only where the household chose not to hear about people."""
         if not isinstance(data, dict) or data.get("label") != "person" or not safe_id(data.get("id")) or not safe_id(data.get("camera")):
             return
-        camera = self._event_camera(data["camera"])
+        camera = self._event_camera(data["camera"], config_entry)
         zones, now = ([z for z in data.get(key) or [] if isinstance(z, str)] if isinstance(data.get(key), list) else []
                       for key in ("entered_zones", "current_zones"))
         hidden = self.hidden_zones(camera)
@@ -330,7 +344,14 @@ class SecurityEvents:
     def ingest(self, data, config_entry=None):
         event = normal_event(data)
         if event:
-            event["camera"] = self._event_camera(event["camera"], config_entry)
+            upstream = event["camera"]
+            entries = self.hass.config_entries.async_entries("frigate")
+            if config_entry is None and len(entries) > 1:
+                return None  # an unqualified MQTT/clip event cannot identify one of several servers
+            event["camera"] = self._event_camera(upstream, config_entry)
+            binding = camera_source(self.hass, event["camera"])
+            if binding and binding[2] == upstream and (config_entry is None or config_entry.entry_id == binding[0]):
+                event["origin"] = origin(binding)
         if event and (existing := self.items.get(event["id"])) and (existing["camera"] != event["camera"] or existing["start"] != event["start"]):
             return None
         if not event or not self.tracking or event["camera"] not in self.cameras():
@@ -339,14 +360,18 @@ class SecurityEvents:
         if previous:
             if previous["camera"] != event["camera"] or previous["start"] != event["start"]:
                 return None  # an ID may never be rebound to another event
+            if previous.get("origin") and previous.get("origin") != event.get("origin"):
+                return None  # even an identical id/time cannot be assigned to another origin
             if previous["end"] is not None and event["end"] is None:
                 return deepcopy(previous)  # a late update must not reopen a finished event
-            for key in ("alerts", "analysis", "feedback"):
+            for key in ("alerts", "analysis", "feedback", "snapshot_analysis"):
                 if key in previous:
                     event[key] = previous[key]
             for key in ("has_snapshot", "has_clip"):
                 if key not in data:
                     event[key] = previous[key]
+            if any(previous.get(key) != event.get(key) for key in ("start", "end", "label", "zones", "has_snapshot", "origin")):
+                event.pop("snapshot_analysis", None)
         if event["label"] in PARKABLE:
             changes = data.get("position_changes")
             moving = type(changes) in (int, float) and changes > 0
@@ -378,7 +403,11 @@ class SecurityEvents:
         if self._stopped or not safe_id(event_id) or not safe_id(camera):
             return None
         row = self.items.get(event_id)
-        if row and row["camera"] == camera and row["end"] is not None:
+        binding = camera_source(self.hass, camera)
+        entries = self.hass.config_entries.async_entries("frigate")
+        if entries and binding is None:
+            return None
+        if row and row["camera"] == camera and row["end"] is not None and (not entries or row.get("origin") == origin(binding)):
             return deepcopy(row)
         stamp = self.stamp()
         config_entry, frigate_name = self._frigate_camera(f"camera.{camera}")
@@ -391,7 +420,7 @@ class SecurityEvents:
                 data = await response.json() if response.status == 200 else None
         except Exception:  # noqa: BLE001 - absence of media cannot prove absence of a person
             return None
-        if self._stopped or stamp != self.stamp():
+        if self._stopped or stamp != self.stamp() or camera_source(self.hass, camera) != binding:
             return None
         event = normal_event(data)
         if not event or event["id"] != event_id or event["camera"] != frigate_name:
@@ -404,11 +433,15 @@ class SecurityEvents:
         camera = camera.removeprefix("camera.")
         stamp = self.stamp()
         moment = when.timestamp()
+        binding = camera_source(self.hass, camera)
+        entries = self.hass.config_entries.async_entries("frigate")
+        if entries and not binding:
+            return None
 
         def candidates():
             return [r for r in self.items.values() if r["camera"] == camera and r["label"] == "person"
                     and r["start"] <= moment + 2 and (r["end"] is None or r["end"] >= moment - 2)
-                    and r["start"] >= moment - 300]
+                    and r["start"] >= moment - 300 and (not entries or r.get("origin") == origin(binding))]
 
         found = candidates()
         if not found:
@@ -420,7 +453,7 @@ class SecurityEvents:
                     response = await async_get_clientsession(self.hass).get(f"{url}/api/events", params={
                         "cameras": frigate_name, "after": str(int(moment - 300)), "before": str(int(moment + 3)), "limit": "20"})
                     data = await response.json() if response.status == 200 else []
-                if stamp != self.stamp() or not self.on(CONF_EVENT_EVIDENCE):
+                if stamp != self.stamp() or not self.on(CONF_EVENT_EVIDENCE) or camera_source(self.hass, camera) != binding:
                     return None
                 for event in data if isinstance(data, list) else []:
                     if isinstance(event, dict) and event.get("camera") == frigate_name:
@@ -432,7 +465,8 @@ class SecurityEvents:
             # Occupancy may arrive before its tracked object. Keep the original camera and time window.
             await asyncio.sleep(1.5)
             found = candidates()
-        return deepcopy(found[0]) if len(found) == 1 and stamp == self.stamp() and self.on(CONF_EVENT_EVIDENCE) else None
+        return deepcopy(found[0]) if (len(found) == 1 and stamp == self.stamp() and self.on(CONF_EVENT_EVIDENCE)
+                                        and camera_source(self.hass, camera) == binding) else None
 
     def alert(self, event_id, sensor, reason, text, incident_id):
         if not self.on(CONF_EVENT_EVIDENCE) or (row := self.items.get(event_id)) is None:
@@ -453,6 +487,9 @@ class SecurityEvents:
         if not self.on(CONF_EVENT_EVIDENCE) or not safe_id(row.get("id")):
             return None
         stamp = self.stamp()
+        binding = camera_source(self.hass, row["camera"])
+        if self.hass.config_entries.async_entries("frigate") and (not binding or row.get("origin") != origin(binding)):
+            return None
         config_entry, _ = self._frigate_camera(f"camera.{row['camera']}")
         if config_entry:
             url = str(config_entry.data.get("url") or "").rstrip("/")
@@ -467,7 +504,7 @@ class SecurityEvents:
             async with asyncio.timeout(4):
                 async with async_get_clientsession(self.hass).get(f"{url}/api/events/{row['id']}/snapshot.jpg") as response:
                     body = await read_media(response, 8 * 1024 * 1024) if response.status == 200 else None
-            if not body or not body.startswith(b"\xff\xd8") or stamp != self.stamp() or not self.on(CONF_EVENT_EVIDENCE):
+            if not body or not body.startswith(b"\xff\xd8") or stamp != self.stamp() or not self.on(CONF_EVENT_EVIDENCE) or camera_source(self.hass, row["camera"]) != binding:
                 return None
             name = f"security_event_{uuid.uuid4().hex}.jpg"
             path = Path(local) / "sentient" / name
@@ -477,7 +514,7 @@ class SecurityEvents:
                 path.write_bytes(body)
 
             await self.hass.async_add_executor_job(write)
-            if stamp != self.stamp() or not self.on(CONF_EVENT_EVIDENCE):
+            if stamp != self.stamp() or not self.on(CONF_EVENT_EVIDENCE) or camera_source(self.hass, row["camera"]) != binding:
                 await self.hass.async_add_executor_job(lambda: path.unlink(missing_ok=True))
                 return None
             return f"media-source://media_source/local/sentient/{name}", path
@@ -492,6 +529,14 @@ class SecurityEvents:
         row["analysis"] = {"summary": answer["summary"][:1200], "status": "inferred",
                            "at": dt_util.utcnow().isoformat()}
         self._save()
+
+    def snapshot_analysis(self, event_id, camera, summary, key):
+        row = self.items.get(event_id)
+        if (self.on(CONF_EVENT_EVIDENCE) and row and row["camera"] == camera.removeprefix("camera.")
+                and row["end"] is not None and row.get("has_snapshot")):
+            row["snapshot_analysis"] = {"summary": summary[:800], "status": "inferred",
+                                        "key": key, "at": dt_util.utcnow().isoformat()}
+            self._save()
 
     def feedback(self, event_id, value, also=()):
         """A correction on one event, or on every event of a visit (``also``)."""
@@ -571,12 +616,15 @@ class SecurityEvents:
             return None
         return deepcopy(row.get("feedback"))
 
+    def _source_current(self, row):
+        return not row.get("origin") or row["origin"] == origin(camera_source(self.hass, row["camera"]))
+
     def recent(self):
         if not self.tracking:
             return []
         self._prune()
         cameras = self.cameras()
-        rows = [row for row in self.items.values() if row["camera"] in cameras and self.in_scope(row)]
+        rows = [row for row in self.items.values() if row["camera"] in cameras and self.in_scope(row) and self._source_current(row)]
         # a parked bike re-found all day mustn't push real sightings off the list
         rows = [r for r in rows if not r.get("parked")] + [r for r in rows if r.get("parked")]
         return [self.describe(row) for row in rows[:12]]
@@ -588,7 +636,7 @@ class SecurityEvents:
         self._prune()
         cameras = self.cameras()
         rows = sorted((r for r in self.items.values() if r["camera"] in cameras and not r.get("parked")
-                       and self.in_scope(r)), key=lambda r: (r["camera"], r["start"]))
+                       and self.in_scope(r) and self._source_current(r)), key=lambda r: (r["camera"], r["start"]))
         groups = self._visit_groups(rows)
         groups.sort(key=lambda g: g[0]["start"], reverse=True)
         return [{**self._visit(g), "clips": self._clips(g)} for g in groups[:limit]]
@@ -607,7 +655,7 @@ class SecurityEvents:
     def activity(self, camera, since, limit=MOST_VISITS_READ, label=None, *, before=None):
         """Retained detections on one camera since a time, most recent visits first."""
         cutoff = (dt_util.utcnow() - timedelta(days=7)).timestamp()
-        rows = (r for r in self.items.values() if r["camera"] == camera and not r.get("parked")
+        rows = (r for r in self.items.values() if r["camera"] == camera and not r.get("parked") and self._source_current(r)
                 and r["start"] >= cutoff
                 and (since <= r["start"] < before if before is not None else (r["end"] or r["start"]) >= since)
                 and (label is None or r["label"].casefold() == label)
@@ -681,7 +729,7 @@ class SecurityEvents:
         best = next((r for r in rows if r["label"] == "person" and r.get("has_snapshot")), None) or next(
             (r for r in rows if r.get("has_snapshot")), rows[0])
         shown = self.describe(best)
-        described = next((r for r in rows if r.get("analysis")), None)
+        described = next((r for r in rows if r.get("analysis") or r.get("snapshot_analysis")), None)
         ends = [r["end"] for r in rows]
         given = [r["feedback"] for r in rows if r.get("feedback")] if self.on(CONF_EVENT_FEEDBACK) else []
         return {
@@ -691,7 +739,7 @@ class SecurityEvents:
             "zones": list(dict.fromkeys(z for r in rows for z in r.get("zones") or [] if z not in hidden)),
             "snapshot": shown["snapshot"], "clip": shown["clip"],
             "snapshot_event_id": best["id"] if shown["snapshot"] else None,
-            "analysis": described["analysis"] if described else None,
+            "analysis": self.describe(described).get("analysis") if described else None,
             "description_event_id": described["id"] if described else None,
             "alerts": [a for r in rows for a in r.get("alerts") or []][-10:],
             "feedback": max(given, key=lambda f: f.get("at", "")) if given else None,
@@ -731,10 +779,15 @@ class SecurityEvents:
 
     def describe(self, row):
         out = deepcopy(row)
+        out.pop("origin", None)
+        snapshot = out.pop("snapshot_analysis", None)
+        if snapshot and not out.get("analysis"):
+            out["analysis"] = {k: v for k, v in snapshot.items() if k != "key"}
         if not self.on(CONF_EVENT_FEEDBACK):
             out.pop("feedback", None)
-        out["snapshot"] = f"/api/frigate/notifications/{row['id']}/thumbnail.jpg" if self.on(CONF_EVENT_EVIDENCE) and row.get("has_snapshot") else None
-        out["clip"] = f"/api/frigate/notifications/{row['id']}/clip.mp4" if self.on(CONF_EVENT_EVIDENCE) and row.get("has_clip") else None
+        unique = len(self.hass.config_entries.async_entries("frigate")) <= 1 and self._source_current(row)
+        out["snapshot"] = f"/api/frigate/notifications/{row['id']}/thumbnail.jpg" if unique and self.on(CONF_EVENT_EVIDENCE) and row.get("has_snapshot") else None
+        out["clip"] = f"/api/frigate/notifications/{row['id']}/clip.mp4" if unique and self.on(CONF_EVENT_EVIDENCE) and row.get("has_clip") else None
         out["limits"] = "Frigate detection and AI inference may be wrong. Nearby camera events do not establish one person's identity or route."
         return out
 
@@ -764,7 +817,8 @@ class SecurityEvents:
             return (outside(start) and
                     all(outside(a.get("time")) for a in row.get("alerts", [])) and
                     (not row.get("feedback") or outside(row["feedback"].get("at"))) and
-                    (not row.get("analysis") or outside(row["analysis"].get("at"))))
+                    (not row.get("analysis") or outside(row["analysis"].get("at"))) and
+                    (not row.get("snapshot_analysis") or outside(row["snapshot_analysis"].get("at"))))
 
         previous_count = len(self.items)
         self.items = {key: row for key, row in self.items.items() if keep(row)}

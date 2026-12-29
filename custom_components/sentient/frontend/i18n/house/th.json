@@ -1,4 +1,7 @@
 {
+ "Draw more detailed gardens with up to 24 corners, edit corners directly and add different ground levels safely.": "วาดสวนได้ละเอียดขึ้นด้วยมุมสูงสุด 24 มุม แก้ไขมุมโดยตรงและเพิ่มระดับพื้นต่าง ๆ ได้อย่างปลอดภัย",
+ "Room humidity questions use local readings; appliance forecasts show measured accuracy and missing evidence.": "คำถามเกี่ยวกับความชื้นในห้องใช้ค่าที่อ่านได้ในระบบภายใน การคาดการณ์ของเครื่องใช้แสดงความแม่นยำที่วัดได้และหลักฐานที่ขาดหาย",
+ "See actual AI provider replacements separately from trial calls; keep snapshots and clips tied to the correct camera source.": "ดูการแทนที่ผู้ให้บริการ AI ที่เกิดขึ้นจริงแยกจากการเรียกใช้ทดสอบ และเชื่อมโยงภาพนิ่งกับคลิปไปยังแหล่งกล้องที่ถูกต้อง",
  "Settings now shows fewer controls at once, with related options grouped and search finding hidden dependent controls.": "การตั้งค่าแสดงตัวควบคุมน้อยลงในครั้งเดียว จัดกลุ่มตัวเลือกที่เกี่ยวข้อง และค้นหาตัวควบคุมที่ซ่อนอยู่ซึ่งขึ้นกับตัวเลือกอื่นได้",
  "Investigate device outages and shared automation references from local records; indoor temperature comparisons exclude configured outdoor areas.": "ตรวจสอบอุปกรณ์ที่ไม่พร้อมใช้งานและการอ้างอิงร่วมของระบบอัตโนมัติจากบันทึกในเครื่อง การเปรียบเทียบอุณหภูมิในห้องไม่รวมพื้นที่กลางแจ้งที่กำหนดไว้",
  "Review real local AI comparisons without extra AI calls, and check saved baseline temperature forecasts against later readings.": "ตรวจสอบผลเปรียบเทียบ AI ในเครื่องจริงโดยไม่เรียก AI เพิ่ม และตรวจสอบการคาดการณ์อุณหภูมิพื้นฐานที่บันทึกไว้กับค่าที่อ่านภายหลัง",
@@ -2353,5 +2356,7 @@
  "Wooden fence": "รั้วไม้",
  "Picket fence": "รั้วไม้ระแนง",
  "Garden bench": "ม้านั่งในสวน",
- "Rabbit hutch": "กรงกระต่าย"
+ "Rabbit hutch": "กรงกระต่าย",
+ "Remove corner": "ลบมุม",
+ "Tap a corner to remove it.": "แตะที่มุมเพื่อลบออก"
 }

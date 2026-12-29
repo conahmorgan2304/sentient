@@ -836,6 +836,7 @@
  "Parcel": "Paquete",
  "Party": "Fiesta",
  "Past start forecasts: mean error {a} min ({b} checked)": "Previsiones anteriores al iniciar: error medio de {a} min ({b} comprobadas)",
+ "Past start forecasts: {a} within prior range, {b} outside, {c} overrun only, {d} unverified": "Pronósticos anteriores al inicio: {a} dentro del rango previo, {b} fuera, {c} solo exceso de tiempo, {d} sin verificar",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "Personas en las cámaras: su recorrido de una a la siguiente, alguien en el jardín sin que se abra la cancela, alguien por ahí de noche.",
  "Perimeter": "Perímetro",
  "Perimeter clear": "Perímetro despejado",
@@ -1938,5 +1939,6 @@
  "Investigate past device availability": "Investigar la disponibilidad anterior del dispositivo",
  "REVIEW NEXT COMPARISON": "REVISAR SIGUIENTE COMPARACIÓN",
  "ACCEPT DRAFT": "ACEPTAR BORRADOR",
- "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Revisa una comparación existente en privado. La solicitud y ambas respuestas pueden contener información del hogar y caducan tras una hora. Sin llamadas adicionales a la IA; la revisión no demuestra exactitud ni activa el modelo."
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "Revisa una comparación existente en privado. La solicitud y ambas respuestas pueden contener información del hogar y caducan tras una hora. Sin llamadas adicionales a la IA; la revisión no demuestra exactitud ni activa el modelo.",
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "Solicitudes a la IA habitual sustituidas: {a} hoy, {b} en 7 días ({c} con coste estimado cero); {d} llamadas de prueba adicionales en 7 días. Facturación desconocida."
 }

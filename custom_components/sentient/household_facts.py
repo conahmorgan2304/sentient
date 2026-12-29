@@ -26,7 +26,7 @@ from .const import CONF_OUTDOOR_AREAS
 from .door_history import WRAPPERS, active_recorder, history_origin
 from .entity_names import text_aliases
 from .evidence import visible_for_monitoring
-from .numeric import finite_float
+from .numeric import finite_float, percentage
 from .presence import area_of
 from .request_evidence import privacy_stamp
 from .temperature import CELSIUS, FAHRENHEIT, display_unit, from_celsius, to_celsius
@@ -215,6 +215,15 @@ _ROOM_RANGE = re.compile(
     r"(?: and (?:what is(?: the)?(?: temperature)? difference(?: between them)?|by how much|how much (?:warmer|colder)))?"
 )
 _HOTTEST = {"warmest", "hottest"}
+# Current indoor comfort readings, not a diagnosis of air quality or a forecast.
+_ROOM_CONDITION = re.compile(
+    r"(?:what (?:is|are) (?:the )?(?:current )?"
+    r"(?P<measure>temperature and (?:relative )?humidity|(?:relative )?humidity and temperature|(?:relative )?humidity(?: level)?)"
+    r" (?:in|of) (?:the )?(?P<name>[\w' ]{1,40}?)"
+    r"|how humid is (?:it in )?(?:the )?(?P<how>[\w' ]{1,40}?))"
+    r"(?: right now| now| at the moment)?"
+)
+_CONDITION_TIME = re.compile(r"\b(?:tomorrow|next|later|earlier|before|after|usually|average|forecast)\b")
 _TEMP_AT = re.compile(rf"(?:what|how (?:warm|cold|hot)) was (?:the (?:temperature|temp) (?:in|of) )?(?:the )?(?P<name>[\w' ]{{1,40}}?)(?: temperature)? at (?P<at>{_CLOCK})")
 _TEMP_GOT = re.compile(r"how (?P<how>cold|cool|warm|hot) (?:did|has) (?:the )?(?P<name>[\w' ]{1,40}?) (?:get|got|gotten)(?: to)?")
 _TEMP_EXTREME = re.compile(r"what was the (?P<how>lowest|minimum|coldest|highest|maximum|warmest) (?:temperature|temp) (?:in|of) (?:the )?(?P<name>[\w' ]{1,40}?)")
@@ -335,6 +344,13 @@ def _core(core: str, when: str) -> Question | None:
         if when or (kind == "light") != (match["verb"] == "on"):
             return None
         return Question("list", kind, match["verb"], other="many" if match["many"] else "any" if match["any"] else "which")
+    if match := _ROOM_CONDITION.fullmatch(core):
+        name = match["name"] or match["how"]
+        if (when or _CONDITION_TIME.search(name)
+                or name in _PRONOUN | {"here", "this room", "that room", "room", "house", "outside"}):
+            return None
+        measure = "both" if "temperature" in (match["measure"] or "") else "humidity"
+        return Question("room_conditions", name, measure, current=True)
     if match := _WARMER.fullmatch(core):
         return None if when else Question("warmer", match["name"], match["how"], other=match["other"], current=bool(match["which"]))
     if (match := _ROOM_RANGE.fullmatch(core)) and not when:
@@ -370,8 +386,8 @@ _THAN = re.compile(r"(?:is|was) (?:that|it) (?P<how>more|less|fewer|longer|short
 def follow_up(text: str, prior: Question) -> Question | None:
     """A short question that only makes sense after *prior*."""
     asked = clean(text)
-    if not 0 < len(asked) <= 90:
-        return None
+    if not 0 < len(asked) <= 90 or prior.kind == "room_conditions":
+        return None  # only explicit named current conditions, not a carried request for a different measure
     if match := _THAN.fullmatch(re.sub(r" than (?:it was )?yesterday$", "", asked)):
         if not asked.endswith("yesterday") or prior.kind not in ("count", "did", "long", "more", "longer") or prior.window != "today":
             return None
@@ -380,7 +396,10 @@ def follow_up(text: str, prior: Question) -> Question | None:
                        other="less" if how in ("less", "fewer", "shorter") else "more")
     if _LAST_TIME.fullmatch(asked):
         return Question("last", prior.subject, prior.change) if prior.kind in ("count", "did", "last", "more") else None
-    if (whole := requested(asked)) is not None and whole.subject in _PRONOUN:
+    whole = requested(asked)
+    if whole is not None and whole.kind == "room_conditions":
+        return None  # an explicit new reading is not a continuation of an earlier history/count question
+    if whole is not None and whole.subject in _PRONOUN:
         if (whole.kind in _TEMPERATURES) != (prior.kind in _TEMPERATURES):
             return None
         change = whole.change or prior.change
@@ -707,27 +726,64 @@ def _figure(value: float, unit: str) -> str:
     return f"{round(value, 1):g}{unit}"
 
 
-def _temperature_now(hass, rt, area, readable, now, unit) -> float | None:
+def _current_room_sensor(hass, rt, area, readable, now, sensor_class, *, max_age=STALE_READING):
+    """One fresh, readable sensor selected by area configuration or unique device class."""
     if heating._private_area(rt, area.id):
         return None
     # An explicit sensor that is inaccessible or ambiguous must not silently be
     # replaced by a different sensor. Without a chosen sensor, require one
     # candidate before checking exposure and permissions, not one visible candidate.
-    if getattr(area, "temperature_entity_id", None):
-        source = heating._room_temperature(hass, area, readable)
+    if getattr(area, f"{sensor_class}_entity_id", None):
+        source = heating._room_sensor(hass, area, readable, sensor_class)
     else:
         registry = entity_registry.async_get(hass)
         candidates = [s.entity_id for s in hass.states.async_all("sensor")
-                      if s.attributes.get("device_class") == "temperature"
+                      if s.attributes.get("device_class") == sensor_class
                       and area_of(hass, s.entity_id) == area.id
                       and not getattr(registry.async_get(s.entity_id), "entity_category", None)]
-        source = heating._source(hass, candidates[0], "sensor", readable) if len(candidates) == 1 else None
+        source = (heating._source(hass, candidates[0], "sensor", readable, sensor_class=sensor_class)
+                  if len(candidates) == 1 else None)
     state = hass.states.get(source.entity) if source else None
-    if state is None:
+    if state is None or state.attributes.get("restored"):
         return None
-    if now - getattr(state, "last_reported", state.last_updated) > STALE_READING or state.attributes.get("restored"):
+    if not timedelta(0) <= now - getattr(state, "last_reported", state.last_updated) <= max_age:
         return None
-    return _reading(state, unit)
+    return state
+
+
+def _temperature_now(hass, rt, area, readable, now, unit, *, max_age=STALE_READING) -> float | None:
+    state = _current_room_sensor(hass, rt, area, readable, now, "temperature", max_age=max_age)
+    return _reading(state, unit) if state is not None else None
+
+
+def _humidity_now(hass, rt, area, readable, now) -> float | None:
+    # Use the same 30-minute freshness as native named room comparisons.
+    state = _current_room_sensor(hass, rt, area, readable, now, "humidity", max_age=heating.WARMING_STALE)
+    return percentage(state.state, state.attributes.get("unit_of_measurement")) if state is not None else None
+
+
+def _answer_conditions(hass, rt, q, readable, now) -> str | None:
+    area = heating._named_area(hass, _label(q.subject))
+    if area is None:
+        return None  # not an area we can name uniquely; let the next route clarify
+    # Never name hidden sources or infer a physical reading from an unavailable sensor.
+    humidity = _humidity_now(hass, rt, area, readable, now)
+    if q.change == "humidity":
+        if humidity is None:
+            return "I don't have a usable humidity reading for that room right now."
+        return f"The last reported relative humidity in {_room(area.name)} was {_figure(humidity, '%')}."
+    unit = display_unit(hass, rt.options)
+    temperature = _temperature_now(hass, rt, area, readable, now, unit, max_age=heating.WARMING_STALE)
+    if temperature is None and humidity is None:
+        return "I don't have usable temperature or humidity readings for that room right now."
+    if humidity is None:
+        return (f"The last reported temperature in {_room(area.name)} was {_figure(temperature, unit)}. "
+                "I don't have a usable humidity reading right now.")
+    if temperature is None:
+        return (f"The last reported relative humidity in {_room(area.name)} was {_figure(humidity, '%')}. "
+                "I don't have a usable temperature reading right now.")
+    return (f"In {_room(area.name)}, the last reported temperature was {_figure(temperature, unit)} "
+            f"and relative humidity was {_figure(humidity, '%')}.")
 
 
 def _reading(row, unit: str) -> float | None:
@@ -935,6 +991,8 @@ async def async_answer(hass, rt, q: Question, context, device_id=None, satellite
     now = dt_util.utcnow()
     if q.kind == "list":
         said = _answer_list(hass, rt, q, readable)
+    elif q.kind == "room_conditions":
+        said = _answer_conditions(hass, rt, q, readable, now)
     elif q.kind in ("room", "room_range", "warmer", "temp_at", "temp_low", "temp_high"):
         said = await _answer_room(hass, rt, q, readable, now)
     else:

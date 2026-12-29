@@ -836,6 +836,7 @@
  "Parcel": "包裹",
  "Party": "派對",
  "Past start forecasts: mean error {a} min ({b} checked)": "過往開始時的預測：平均誤差 {a} 分鐘（已驗證 {b} 次）",
+ "Past start forecasts: {a} within prior range, {b} outside, {c} overrun only, {d} unverified": "過往啟動時預測：{a} 在先前範圍內，{b} 超出範圍，{c} 僅知超時，{d} 未驗證",
  "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.": "攝影機上的人物：他們從一個到另一個的路線、花園裡沒有大門的人、夜間的任何人。",
  "Perimeter": "周界",
  "Perimeter clear": "周界正常",
@@ -1938,5 +1939,6 @@
  "Investigate past device availability": "調查裝置先前的可用性",
  "REVIEW NEXT COMPARISON": "檢查下一個比較",
  "ACCEPT DRAFT": "接受草稿",
- "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "私下檢查一個現有比較。提示與兩份回答可能包含家庭資訊，並在一小時後過期。無需額外呼叫 AI；檢查不能證明準確性或啟用模型。"
+ "Review one existing comparison privately. Its prompt and both answers can contain household information and expire after an hour. No extra AI calls; reviews do not prove accuracy or enable this model.": "私下檢查一個現有比較。提示與兩份回答可能包含家庭資訊，並在一小時後過期。無需額外呼叫 AI；檢查不能證明準確性或啟用模型。",
+ "Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.": "取代常用 AI 請求：今天 {a} 次，7 天 {b} 次（估算零成本 {c} 次）；7 天額外試驗呼叫 {d} 次。實際帳單未知。"
 }

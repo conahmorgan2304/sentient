@@ -131,3 +131,94 @@ async def test_power_pause_has_no_estimate_until_power_returns(hass, freezer):
         assert app.listing()[0]["forecast_status"] == "estimated"
     finally:
         app.async_stop()
+
+
+async def test_forecast_coverage_records_both_within_and_outside(hass, freezer):
+    entity = "sensor.washing_machine_status"
+    hass.states.async_set(entity, "off")
+    app = Appliances(hass, "forecast_outcomes", {"appliances": [entity]}, lambda: None)
+    await app.async_start()
+    try:
+        app.runs[entity] = [30, 40, 60, 70, 90]
+        hass.states.async_set(entity, "running")
+        freezer.tick(timedelta(minutes=80))
+        hass.states.async_set(entity, "finished")
+        hass.states.async_set(entity, "running")
+        freezer.tick(timedelta(minutes=100))
+        hass.states.async_set(entity, "finished")
+        item = app.listing()[0]
+        assert item["start_forecast_outcomes"] == {"within": 1, "outside": 1, "overrun": 0, "unverified": 0}
+        assert item["start_forecast_checks"] == 2
+    finally:
+        app.async_stop()
+
+
+@pytest.mark.parametrize("fresh", [False, True])
+async def test_coverage_distinguishes_observed_overrun_from_stale_running(hass, freezer, fresh):
+    entity = "sensor.washing_machine_status"
+    hass.states.async_set(entity, "off")
+    app = Appliances(hass, "forecast_overrun", {"appliances": [entity]}, lambda: None)
+    await app.async_start()
+    try:
+        app.runs[entity] = [30, 40, 50]
+        hass.states.async_set(entity, "running")
+        freezer.tick(timedelta(minutes=55))
+        if fresh:
+            # Identical state report may not fire state_changed; the existing tick can see it.
+            hass.states.async_set(entity, "running")
+        app._tick(dt_util.utcnow())
+        hass.states.async_set(entity, "unavailable")
+        hass.states.async_set(entity, "unknown")
+        item = app.listing()[0]
+        assert item["start_forecast_outcomes"] == {"within": 0, "outside": 0,
+                                                  "overrun": int(fresh), "unverified": int(not fresh)}
+        assert "start_forecast_checks" not in item
+        hass.states.async_set(entity, "finished")
+        assert app.listing()[0]["start_forecast_outcomes"] == item["start_forecast_outcomes"]
+    finally:
+        app.async_stop()
+
+
+@pytest.mark.parametrize("overrun", [False, True])
+async def test_restart_settles_pending_forecast_without_scoring_completion(hass, freezer, hass_storage, overrun):
+    entity = "sensor.washing_machine_status"
+    start = (dt_util.utcnow() - timedelta(minutes=60)).isoformat()
+    hass_storage["sentient.coverage_restart.appliances"] = {
+        "version": 1, "key": "sentient.coverage_restart.appliances",
+        "data": {"runs": {entity: [30, 40, 50]}, "running": {entity: start},
+                 "pending_forecasts": {entity: {"start": start, "estimate": 40, "low": 30,
+                                                "high": 50, "source": None, "overrun": overrun}}}}
+    hass.states.async_set(entity, "running")
+    app = Appliances(hass, "coverage_restart", {"appliances": [entity]}, lambda: None)
+    await app.async_start()
+    try:
+        expected = {"within": 0, "outside": 0, "overrun": int(overrun), "unverified": int(not overrun)}
+        assert app.listing()[0]["start_forecast_outcomes"] == expected
+        freezer.tick(timedelta(minutes=10))
+        hass.states.async_set(entity, "finished")
+        assert app.listing()[0]["start_forecast_outcomes"] == expected
+        assert entity not in app.forecast_errors
+    finally:
+        app.async_stop()
+
+
+async def test_coverage_does_not_transfer_when_source_replaced(hass, freezer, entity_registry):
+    entity = entity_registry.async_get_or_create("sensor", "test", "washer", suggested_object_id="washer").entity_id
+    hass.states.async_set(entity, "off")
+    app = Appliances(hass, "forecast_source", {"appliances": [entity]}, lambda: None)
+    await app.async_start()
+    try:
+        app.runs[entity] = [30, 40, 50]
+        hass.states.async_set(entity, "running")
+        freezer.tick(timedelta(minutes=40))
+        hass.states.async_set(entity, "finished")
+        assert app.listing()[0]["start_forecast_outcomes"]["within"] == 1
+        hass.states.async_set(entity, "running")
+        entity_registry.async_update_entity(entity, new_unique_id="replacement")
+        assert entity_registry.async_get(entity).unique_id == "replacement"
+        freezer.tick(timedelta(minutes=40))
+        hass.states.async_set(entity, "finished")
+        assert "start_forecast_outcomes" not in app.listing()[0]
+        assert app.forecast_errors[entity] == [0.0]
+    finally:
+        app.async_stop()

@@ -95,3 +95,41 @@ async def test_exact_retained_event_is_verified_after_confirmation_and_never_cal
     with patch.object(visual_search, "_get", side_effect=hide_during_review):
         denied = await ask(11, event=raw["id"], observed_at=start.isoformat(), confirmed=True)
     assert "path" not in denied and "no longer authorised" in denied["error"]
+
+
+async def test_offline_retained_search_uses_only_same_server_and_requested_zone(hass, hass_ws_client):
+    assert await async_setup_component(hass, "homeassistant", {})
+    first = MockConfigEntry(domain="frigate", data={"url": "http://first.invalid"})
+    second = MockConfigEntry(domain="frigate", data={"url": "http://second.invalid"})
+    first.add_to_hass(hass)
+    second.add_to_hass(hass)
+    camera = entity_registry.async_get(hass).async_get_or_create(
+        "camera", "frigate", f"{second.entry_id}:camera:drive", suggested_object_id="drive", config_entry=second,
+    ).entity_id
+    hass.states.async_set(camera, "idle")
+    async_expose_entity(hass, "conversation", camera, True)
+    with patch.object(SecurityEvents, "_async_zoned", new=AsyncMock()):
+        entry = await _setup(hass, visual_evidence_search=True, security_event_evidence=True, clip_cameras=[camera])
+    rt = entry.runtime_data
+    hass.data[FRIGATE_ZONES] = {second.entry_id: {"DriveWay": {"drive"}, "front": {"drive"}}}
+    rt.security_events._zoned = {"drive"}
+    start = dt_util.utcnow() - timedelta(minutes=5)
+    raw = {"id": "exact", "camera": "drive", "label": "car", "start_time": start.timestamp(),
+           "end_time": start.timestamp() + 3, "has_clip": True, "entered_zones": ["DriveWay"]}
+    exact = rt.security_events.ingest(raw, second)
+    assert exact and exact.get("origin")
+    legacy = {**exact, "id": "legacy"}
+    legacy.pop("origin")
+    rt.security_events.items["legacy"] = legacy
+    rt.security_events.items["wrong"] = {**exact, "id": "wrong", "origin": "wrong-server"}
+    rt.security_events.ingest({**raw, "id": "different-zone", "entered_zones": ["front"]}, second)
+    with patch.object(visual_search, "_get", AsyncMock(return_value=None)) as remote:
+        ws = await hass_ws_client(hass)
+        await ws.send_json({"id": 1, "type": "sentient/visual_evidence/search", "camera": camera,
+                            "object": "car", "scene": "DriveWay"})
+        reply = await ws.receive_json()
+        assert reply["success"], reply
+        assert [row["event"] for row in reply["result"]["events"]] == ["exact"]
+        assert reply["result"]["events"][0]["clip_reported"] is False
+        assert reply["result"]["image_verified"] is False and "Missing results" in reply["result"]["coverage"]
+        assert remote.await_count == 2  # two bounded metadata attempts, no vision model
