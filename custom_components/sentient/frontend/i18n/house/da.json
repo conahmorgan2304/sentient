@@ -1,4 +1,5 @@
 {
+ "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Baggrunds-AI-prøver kører, når ressourcerne tillader det, med en sikring mod fastlåsning. 0 betyder ingen fast dagsgrænse.",
  "Structured background AI is learning only; its answers are not used.": "Struktureret baggrunds-AI lærer kun; dens svar bruges ikke.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} gyldige formater, {d}/{e} ens beslutninger, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "Baggrunds-AI bruger den sædvanlige udbyder, mens en stemmesatellit er aktiv, og starter kun én alternativ opgave ad gangen.",

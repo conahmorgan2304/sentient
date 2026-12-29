@@ -161,14 +161,59 @@ def test_frigate_headroom_and_pose_work_protect_cameras(hass):
     assert not resources_ready(hass, rt)
 
 
-def test_deep_background_jobs_have_longer_independent_time_budget():
-    from custom_components.sentient.background_trial import timeout_for
+@pytest.mark.parametrize("limit, expected", [(0, 14), (3, 3)])
+async def test_adaptive_trial_passes_old_count_limit_and_respects_optional_cap(hass, limit, expected):
+    from custom_components.sentient.background_trial import CONF_TRIAL_DAILY_LIMIT
 
-    for kind in ("overnight reflection", "tidy memory"):
-        assert timeout_for(kind) == 120
-    assert timeout_for("write up a fault") == 180
-    for kind in ("worth saying?", "tomorrow", "briefing", "the story of the day"):
-        assert timeout_for(kind) == 30
+    gate, rt = setup(hass, **{CONF_TRIAL_DAILY_LIMIT: limit})
+    with patch("custom_components.sentient.llm_api._runtime", return_value=rt), patch.object(gate, "_async_service", new=AsyncMock(return_value=MATCH)) as call:
+        for _ in range(14):
+            gate.background_trial.consider(JOB, PRIMARY)
+            if gate.background_trial.task is not None:
+                await finish(gate)
+        assert call.await_count == expected
+    report = gate.background_trial.report()
+    assert report["attempts_today"] == expected and report["daily_limit"] == limit
+    assert report["jobs"][0]["valid"] == expected
+    restored = BackgroundTrial(gate)
+    restored.restore(json.loads(json.dumps(gate.background_trial.saved())))
+    assert restored.report()["attempts_today"] == expected
+    await gate.async_flush()
+
+
+async def test_slow_briefing_has_no_foreground_deadline(hass):
+    from custom_components.sentient import background_trial
+
+    gate, rt = setup(hass)
+    data = {**JOB, "task_name": "Sentient: briefing"}
+    assert background_trial.NO_RESULT_WATCHDOG_SECONDS == 600
+    with patch("custom_components.sentient.llm_api._runtime", return_value=rt), patch.object(gate, "_async_service", new=AsyncMock(return_value=MATCH)), patch.object(background_trial, "monotonic", side_effect=[0, 310]):
+        gate.background_trial.consider(data, PRIMARY)
+        await finish(gate)
+    row = gate.background_trial.report()["jobs"][0]
+    assert row["valid"] == 1 and row["p95_ms"] == 310000 and row["watchdog_ms"] == 600000
+    await gate.async_flush()
+
+
+async def test_no_result_watchdog_releases_trial_without_blaming_primary(hass):
+    from custom_components.sentient import background_trial
+
+    gate, rt = setup(hass)
+    async def service(data):
+        await asyncio.Event().wait()
+
+    with patch("custom_components.sentient.llm_api._runtime", return_value=rt), patch.object(gate, "_async_service", new=AsyncMock(side_effect=service)), patch.object(background_trial, "NO_RESULT_WATCHDOG_SECONDS", 0.01):
+        gate.background_trial.consider(JOB, PRIMARY)
+        await finish(gate)
+    report = gate.background_trial.report()
+    assert report["jobs"][0]["valid"] == 0
+    assert report["skips"]["no_result_watchdog"] == 1
+    assert not gate._routing_alternative_busy and not gate.failing
+    with patch("custom_components.sentient.llm_api._runtime", return_value=rt), patch.object(gate, "_async_service", new=AsyncMock(return_value=MATCH)) as call:
+        gate.background_trial.consider(JOB, PRIMARY)
+        assert gate.background_trial.task is None and call.await_count == 0
+        assert gate.background_trial.report()["skips"]["provider_recovery"] == 1
+    await gate.async_flush()
 
 
 async def test_deep_trial_yields_if_existing_camera_headroom_changes(hass):
@@ -205,9 +250,9 @@ def test_long_sample_is_retained_without_clipping_to_a_minute(hass):
     from collections import deque
 
     gate, _ = setup(hass)
-    gate.background_trial.rows["overnight reflection"] = deque([(dt_util.utcnow().timestamp(), True, None, 100001)])
+    gate.background_trial.rows["overnight reflection"] = deque([(dt_util.utcnow().timestamp(), True, None, 350001)])
     stored = json.loads(json.dumps(gate.background_trial.saved()))
     other = BackgroundTrial(gate)
     other.restore(stored)
     row = other.report()["jobs"][0]
-    assert row["p95_ms"] == 100001 and row["time_limit_ms"] == 120000
+    assert row["p95_ms"] == 350001 and row["watchdog_ms"] == 600000

@@ -23,15 +23,20 @@ JOBS = frozenset({"worth saying?", "tomorrow", "overnight reflection", "the stor
                   "tidy memory", "write up a fault", "briefing"})
 KEEP = 30
 KEEP_SECONDS = 14 * 86400
-DAY_LIMIT = 12
-COOLDOWN = 60
+CONF_TRIAL_DAILY_LIMIT = "ai_routing_background_trial_daily_limit"
+DEFAULT_DAILY_LIMIT = 0  # adaptive, no fixed count limit
+MAX_CONFIGURED_DAILY_LIMIT = 1000
 MAX_PROMPT = 6000
 MAX_FIELDS = 24
-QUICK_TRIAL_TIMEOUT = 30
-DEEP_TRIAL_TIMEOUTS = {"overnight reflection": 120, "tidy memory": 120, "write up a fault": 180}
-# Overnight analysis has no foreground deadline. Fault investigation may need more time.
+# AI Task exposes a single blocking result, not a token/progress heartbeat. A generous
+# no-result watchdog is the only portable way to release a stuck trial; it is
+# not the foreground provider's latency target or a per-job completion deadline.
+NO_RESULT_WATCHDOG_SECONDS = 600
+# Cancellation does not prove that a provider has stopped computing. Give it
+# recovery time only after an interruption or failure, not after a completed job.
+RECOVERY_SECONDS = 60
 RESOURCE_POLL_SECONDS = 5  # inspect existing state, never query Frigate or the AI
-MAX_TRIAL_MS = 210000
+MAX_TRIAL_MS = 600000
 
 
 def profile(options):
@@ -43,9 +48,12 @@ def profile(options):
     return [*pair, reasoning_profile(options), options.get("smart_ai_task")]
 
 
-def timeout_for(kind):
-    """Design for each job's deadline, not the voice reply's deadline."""
-    return DEEP_TRIAL_TIMEOUTS.get(kind, QUICK_TRIAL_TIMEOUT)
+def daily_limit(options):
+    raw = options.get(CONF_TRIAL_DAILY_LIMIT, DEFAULT_DAILY_LIMIT)
+    value = finite_float(raw)
+    # A malformed setting must not accidentally enable unlimited comparisons.
+    return (int(value) if type(raw) is not bool and value is not None
+            and value.is_integer() and 0 <= value <= MAX_CONFIGURED_DAILY_LIMIT else 12)
 
 
 def family(data):
@@ -132,10 +140,10 @@ class BackgroundTrial:
         self.owner = owner
         self.rows = {}
         self.skips = {}
-        self.started = 0.0
         self.day = ""
         self.attempts = 0
         self.task = None
+        self.recovery_until = 0.0
 
     def cancel(self):
         if self.task is not None and not self.task.done():
@@ -145,7 +153,7 @@ class BackgroundTrial:
         self.cancel()
         self.rows.clear()
         self.skips.clear()
-        self.started, self.day, self.attempts = 0.0, "", 0
+        self.day, self.attempts = "", 0
 
     def skip(self, reason):
         self.skips[reason] = min(10000, self.skips.get(reason, 0) + 1)
@@ -166,7 +174,7 @@ class BackgroundTrial:
         if not key:
             return None
         self._roll()
-        return {"profile": key, "day": self.day, "attempts": self.attempts, "started": self.started,
+        return {"profile": key, "day": self.day, "attempts": self.attempts,
                 "rows": {kind: list(rows) for kind, rows in self.rows.items()}}
 
     def restore(self, value):
@@ -175,10 +183,7 @@ class BackgroundTrial:
             return
         now = dt_util.utcnow().timestamp()
         if value.get("day") == dt_util.now().date().isoformat() and type(value.get("attempts")) is int:
-            self.day, self.attempts = value["day"], max(0, min(DAY_LIMIT, value["attempts"]))
-        started = finite_float(value.get("started"))
-        if started is not None and 0 <= now - started <= COOLDOWN:
-            self.started = started
+            self.day, self.attempts = value["day"], max(0, value["attempts"])
         for kind, rows in (value.get("rows") or {}).items() if isinstance(value.get("rows"), dict) else ():
             if kind not in JOBS or not isinstance(rows, list):
                 continue
@@ -204,8 +209,8 @@ class BackgroundTrial:
             jobs.append({"job": kind, "samples": len(rows), "valid": sum(row[1] for row in rows),
                          "decisions": len(decisions), "agreed": sum(decisions),
                          "p95_ms": stats([(row[1], row[3]) for row in rows], minimum=1)["p95_ms"],
-                         "time_limit_ms": timeout_for(kind) * 1000})
-        return {"enabled": True, "attempts_today": self.attempts, "daily_limit": DAY_LIMIT, "jobs": jobs,
+                         "watchdog_ms": NO_RESULT_WATCHDOG_SECONDS * 1000})
+        return {"enabled": True, "attempts_today": self.attempts, "daily_limit": daily_limit(self.owner.options), "jobs": jobs,
                 "skips": dict(self.skips), "serving": False}
 
     def consider(self, data, response, original_structure=None):
@@ -237,9 +242,13 @@ class BackgroundTrial:
         if state is None or state.state == "unavailable":
             self.skip("alternative_unavailable")
             return
-        now = self._roll()
-        if owner.capped or self.attempts >= DAY_LIMIT or now - self.started < COOLDOWN:
+        self._roll()
+        limit = daily_limit(options)
+        if owner.capped or (limit and self.attempts >= limit):
             self.skip("trial_limit")
+            return
+        if self.recovery_until and monotonic() < self.recovery_until:
+            self.skip("provider_recovery")
             return
         if owner._background_busy() or getattr(owner, "_routing_calibrating", False):
             self.skip("busy_or_voice_active")
@@ -254,7 +263,6 @@ class BackgroundTrial:
         job = {"entity_id": key[1], "task_name": f"Sentient: background trial {kind}",
                "instructions": f"{prompt}\n{hint}" if hint else prompt, "structure": deepcopy(data["structure"])}
         self.attempts += 1
-        self.started = now
         owner._routing_alternative_busy = True
         owner._save()
 
@@ -299,14 +307,17 @@ class BackgroundTrial:
                 owner.service_attempts += 1
                 owner._record_call(job)
                 owner._save()
-                async with asyncio.timeout(timeout_for(kind)):
+                async with asyncio.timeout(NO_RESULT_WATCHDOG_SECONDS):
                     answer = await owner._async_service(job)
                 value = answer.get("data") if isinstance(answer, dict) else None
                 valid = valid_output(schema, value)
                 if valid and reference is not None:
                     agrees = decision(kind, schema, value) == reference
+            except TimeoutError:
+                self.skip("no_result_watchdog")
+                self.recovery_until = monotonic() + RECOVERY_SECONDS
             except Exception:  # noqa: BLE001 -- never change normal provider health or retry on another AI
-                pass
+                self.recovery_until = monotonic() + RECOVERY_SECONDS
             finally:
                 unsubscribe()
                 watcher.cancel()
@@ -328,6 +339,8 @@ class BackgroundTrial:
             if self.task is completed:
                 self.task = None
                 owner._routing_alternative_busy = False
+                if completed.cancelled():
+                    self.recovery_until = monotonic() + RECOVERY_SECONDS
             if not completed.cancelled():
                 completed.exception()
 

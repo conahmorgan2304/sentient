@@ -1,4 +1,5 @@
 {
+ "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Thử nghiệm AI nền chạy khi tài nguyên cho phép, có cơ chế chống treo. 0 nghĩa là không có giới hạn cố định mỗi ngày.",
  "Structured background AI is learning only; its answers are not used.": "AI nền có cấu trúc chỉ học; câu trả lời của nó không được sử dụng.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} định dạng hợp lệ, {d}/{e} quyết định trùng khớp, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "AI nền dùng nhà cung cấp thông thường khi một thiết bị thoại đang hoạt động và chỉ bắt đầu một tác vụ thay thế mỗi lần.",

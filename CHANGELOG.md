@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.12.1
+
+- Learn-only local background AI uses available resources rather than a fixed 12-comparisons-per-day limit or a one-minute cooldown. Set an optional daily comparison limit in Settings (zero means no fixed limit). Only one comparison runs at a time; existing privacy, voice, Frigate headroom and AI budget safeguards still apply. A recovery pause follows only interrupted or failed requests.
+- All eligible comparisons, including briefings, can finish without a short per-job deadline. Home Assistant AI Task exposes no progress heartbeat, so a ten-minute no-result watchdog keeps a stuck request from occupying the trial slot indefinitely. No foreground latency targets, usual-provider answers or offline fallback settings are changed. Comparisons remain learn-only.
+
 ## 2.11.4
 
 - **Learn-only background AI trial** is an opt-in comparison of completed structured text jobs (announcements, tomorrow, reflections, briefing, story, memory tidy and fault write-ups) against the selected zero-estimate alternative. At most 12 a day, one at a time, with a bounded input, no extra primary calls, no use of candidate replies, interruption on active voice and passive Frigate headroom checks when Frigate is installed. Shows aggregate valid formats, decision agreements and latency in the AI routing status. Routine comparisons are bounded to 30 seconds; overnight reflection and memory tidy may take up to 120 seconds and fault write-ups up to 180 seconds, with continuing passive resource checks and interruption for voice. Format and decision agreement are not prose accuracy; verify the alternative is local before enabling. Disabling clears the statistics; bounded aggregate samples persist for up to 14 days.

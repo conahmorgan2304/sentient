@@ -231,6 +231,8 @@ test("learn-only background trial is visible and checking its counts sends no te
   const { page, errors } = await openSettings(browser, { fixture: recorded("all_on") });
   await act(page, "goto", "door");
   await page.waitForFunction(() => [...window.__panel.shadowRoot.querySelectorAll("ha-form")].some(el => el.schema.some(r => r.name === "ai_routing_background_trial")));
+  await page.evaluate(() => window.__edit("ai_routing_background_trial", true));
+  await page.waitForFunction(() => [...window.__panel.shadowRoot.querySelectorAll("ha-form")].some(el => el.schema.some(r => r.name === "ai_routing_background_trial_daily_limit")));
   await page.evaluate(() => {
     const hass = window.__hass, call = hass.callWS.bind(hass);
     window.__trialCalls = [];
@@ -238,13 +240,14 @@ test("learn-only background trial is visible and checking its counts sends no te
       if (msg.type !== "sentient/ai/routing/calibrate") return call(msg);
       window.__trialCalls.push(msg);
       return { primary: { samples: 20, success_rate: 1, p95_ms: 7000 }, alternative: { samples: 20, success_rate: 1, p95_ms: 6000 },
-        background_trial: { enabled: true, attempts_today: 2, daily_limit: 12, serving: false,
+        background_trial: { enabled: true, attempts_today: 2, daily_limit: 0, serving: false,
           jobs: [{ job: "worth saying?", samples: 2, valid: 1, decisions: 2, agreed: 1, p95_ms: 17399 }] } };
     };
   });
   await page.locator('[data-act="routecalstatus"]').click();
   const status = page.locator('#routingcalstatus');
   await page.waitForFunction(() => window.__panel.shadowRoot.getElementById('routingcalstatus').textContent.includes('learning only'));
+  assert.match(await status.textContent(), /2\/∞/);
   assert.match(await status.textContent(), /1\/2 valid formats, 1\/2 decisions agreed, p95 17399 ms/);
   assert.deepEqual(await page.evaluate(() => window.__trialCalls.map(c => c.action)), ["status"]);
   assert.deepEqual(errors, []);

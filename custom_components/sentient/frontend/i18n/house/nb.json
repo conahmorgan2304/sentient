@@ -1,4 +1,5 @@
 {
+ "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "KI-prøver i bakgrunnen kjører når ressursene tillater det, med vern mot fastlåsing. 0 betyr ingen fast dagsgrense.",
  "Structured background AI is learning only; its answers are not used.": "Strukturert KI i bakgrunnen lærer bare; svarene brukes ikke.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} gyldige formater, {d}/{e} like beslutninger, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "Bakgrunns-KI bruker den vanlige leverandøren når en talesatellitt er aktiv, og starter bare én alternativ oppgave om gangen.",

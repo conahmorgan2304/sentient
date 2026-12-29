@@ -1,4 +1,5 @@
 {
+ "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "백그라운드 AI 시험은 리소스가 허용할 때 실행되며 멈춤 방지 기능이 있습니다. 0은 고정된 일일 한도가 없음을 뜻합니다.",
  "Structured background AI is learning only; its answers are not used.": "구조화 백그라운드 AI는 학습만 하며 응답은 사용되지 않습니다.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} 유효한 형식, {d}/{e} 일치한 결정, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "음성 위성 기기가 활성화되어 있으면 백그라운드 AI는 평소 제공자를 사용하며, 대체 작업은 한 번에 하나만 시작합니다.",
