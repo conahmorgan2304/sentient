@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import ipaddress
 import math
 import re
@@ -40,6 +41,13 @@ COCO_POINTS = 17
 CONFIDENCE = 0.5
 MIN_VISIBLE = 8
 MIN_IOU = 0.25
+# Asked for beside a job, so an app that is too old to know it still does the check. The answer is one small picture:
+# the clearest checked frame, cropped around the people found in it.
+PICTURE_HEADER = "X-Sentient-Picture"
+# Beside a refusal: Frigate has to catch up or another check is running, so the same job may be sent again.
+WAIT_HEADER = "X-Sentient-Wait"
+PICTURE_SIZE = (480, 360)
+MAX_PICTURE_BYTES = 96 * 1024
 
 _LOCAL_NETWORKS = tuple(map(ipaddress.ip_network, (
     "127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "::1/128", "fc00::/7",
@@ -284,9 +292,33 @@ def match_frame(detections, candidates):
     return [{"score": unique[i]["score"], "points": unique[i]["points"]} for i in owners], len(boxes)
 
 
+def clearest(poses):
+    """How well one frame shows somebody: the most landmarks in view on one person, then the tallest."""
+    return max(((sum(p is not None for p in pose["points"]), _height(pose["points"])) for pose in poses), default=(0, 0))
+
+
+def _height(points):
+    ys = [p[1] for p in points if p]
+    return max(ys) - min(ys) if ys else 0
+
+
+def _picture(raw, frames):
+    if not isinstance(raw, dict) or set(raw) != {"pts_us", "box", "jpeg"}:
+        raise ValueError("Invalid pose picture")
+    if type(raw["pts_us"]) is not int or not any(frame["pts_us"] == raw["pts_us"] for frame in frames):
+        raise ValueError("The picture isn't a checked frame")
+    jpeg = raw["jpeg"]
+    if not isinstance(jpeg, str) or len(jpeg) > MAX_PICTURE_BYTES * 4 // 3 + 4:
+        raise ValueError("Invalid pose picture")
+    data = base64.b64decode(jpeg, validate=True)
+    if not data.startswith(b"\xff\xd8\xff") or not data.endswith(b"\xff\xd9"):
+        raise ValueError("Invalid pose picture")
+    return {"pts_us": raw["pts_us"], "box": list(_box(raw["box"])), "jpeg": jpeg}
+
+
 def checked_result(raw, job):
     """Keep anonymous landmarks and aggregate coverage. Discard all input boxes."""
-    if not isinstance(raw, dict) or set(raw) != {"job", "sha256", "width", "height", "duration_us", "frames"}:
+    if not isinstance(raw, dict) or set(raw) - {"picture"} != {"job", "sha256", "width", "height", "duration_us", "frames"}:
         raise ValueError("Invalid pose result")
     if raw["job"] != job or not isinstance(raw["sha256"], str) or not _HEX.fullmatch(raw["sha256"]):
         raise ValueError("Pose result has a different source")
@@ -317,6 +349,9 @@ def checked_result(raw, job):
         if poses:
             frames.append({"pts_us": pts, "poses": poses})
     status = "insufficient" if not matched else "ready" if len(samples) == expected and matched == detected else "partial"
-    return {"status": status, "sha256": raw["sha256"], "width": width, "height": height, "duration_us": duration,
-            "coverage": {"sampled": len(samples), "expected": expected, "matched": matched, "detected": detected},
-            "frames": frames}
+    result = {"status": status, "sha256": raw["sha256"], "width": width, "height": height, "duration_us": duration,
+              "coverage": {"sampled": len(samples), "expected": expected, "matched": matched, "detected": detected},
+              "frames": frames}
+    if "picture" in raw:
+        result["picture"] = _picture(raw["picture"], frames)
+    return result

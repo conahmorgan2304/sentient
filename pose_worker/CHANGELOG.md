@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1
+
+- Sends one small picture of the clearest frame with a check when Sentient asks for it, so Sentient 2.12.0 can show the skeleton on it. Nothing is kept in the app.
+- Says when it only stopped because Frigate has to catch up, so Sentient waits and tries again instead of giving up.
+- A camera that keeps losing its connection no longer holds up checks on the others. The processor and graphics limits still apply.
+
 ## 0.4.0
 
 - Finds people who are further away. When the look at the whole picture finds nobody where Frigate tracked the person, the app now searches that part of the picture at full detail. It uses the path Frigate already saved with the event, for both engines. No new settings.

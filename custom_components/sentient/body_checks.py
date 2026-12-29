@@ -2,7 +2,9 @@
 
 A trial with an end. For a week the results are shown beside each visit in Security, with a score by day and by night.
 Then the checks stop, and a repair asks whether to go on. Nothing here speaks, alerts, or changes what an alert says.
-Only counts and words are kept ("standing", "about 4 s"), never a picture or a landmark.
+Counts and words are kept for the score ("standing", "about 4 s"). The latest few checks also keep one small picture with
+the body drawn on it and the landmarks found in each sample, so the clip can be played with its skeleton at once and the
+check judged by eye. Both go with the result, and older ones are dropped as new ones come.
 """
 from __future__ import annotations
 
@@ -11,7 +13,9 @@ from collections import Counter
 from datetime import timedelta
 import math
 import time
+from urllib.parse import quote
 
+from homeassistant.components.http.auth import async_sign_path
 from homeassistant.core import callback
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_call_later
@@ -42,6 +46,38 @@ ISSUE = "body_checks_finished"
 def body_found(row):
     """About a second's worth of samples and never just one, unless the clip was too short to have more."""
     return row["found"] >= max(1, min(max(2, row["fps"]), math.ceil(row["sampled"] / 3)))
+
+
+def clearest_picture(results):
+    """The best picture among a visit's checked parts, with its bodies as fractions of that picture. None from an older app."""
+    best, kept = (0, 0), None
+    for part, result in results:
+        if not (picture := result.get("picture")):
+            continue
+        poses = next(frame["poses"] for frame in result["frames"] if frame["pts_us"] == picture["pts_us"])
+        if (rank := protocol.clearest(poses)) > best:
+            left, top, right, bottom = picture["box"]
+            best, kept = rank, {"jpeg": picture["jpeg"], "part": part, "poses": [
+                [p and [round((p[0] - left) / (right - left), 3), round((p[1] - top) / (bottom - top), 3)] for p in pose["points"]]
+                for pose in poses]}
+    return kept
+
+
+def pack(part, result):
+    """A checked part's landmarks in as little room as they need: thousandths of the picture, -1 where there's no point."""
+    return {"part": part, **{key: result[key] for key in ("status", "sha256", "width", "height", "duration_us", "coverage")},
+            "frames": [[frame["pts_us"], [[round(pose["score"], 2), *(round(v * 1000) if p else -1 for p in pose["points"]
+                                                                    for v in (p or (0, 0))[:2])] for pose in frame["poses"]]]
+                       for frame in result["frames"]]}
+
+
+def unpack(track):
+    """The same shape as a fresh result."""
+    def points(flat):
+        return [None if x < 0 else [x / 1000, y / 1000, protocol.CONFIDENCE] for x, y in zip(flat[::2], flat[1::2], strict=True)]
+
+    return {**{key: value for key, value in track.items() if key != "part"}, "frames": [
+        {"pts_us": pts, "poses": [{"score": pose[0], "points": points(pose[1:])} for pose in poses]} for pts, poses in track["frames"]]}
 
 
 class BodyChecks:
@@ -230,10 +266,10 @@ class BodyChecks:
         rt, trial, event = self.runtime(), self.trial, row["id"]
         parts = protocol.visit_parts(row["start"], row["end"])
         good, why = [], None
-        for part in parts:
+        for number, part in enumerate(parts):
             result = await rt.pose_replay.async_check(rt, f"camera.{row['camera']}", event, row["start"], part)
             if "sha256" in result:
-                good.append(result)
+                good.append((number, result))
                 continue
             why = result["status"]
             if why == "busy" or result.get("revoked"):
@@ -253,12 +289,21 @@ class BodyChecks:
             kept.pop(event, None)
         fps = int(self.options.get(protocol.FPS) or 1)
         self._extra.pop(event, None)
+        picture = clearest_picture(good)
         self.results[event] = {
-            "id": event, "camera": row["camera"], "start": row["start"], "at": time.time(),
+            "id": event, "camera": row["camera"], "start": row["start"], "end": row["end"], "at": time.time(),
             "dark": not is_up(self.hass, dt_util.utc_from_timestamp(row["start"])),
-            "fps": fps, "parts": len(parts), "checked": len(good), **summarise(good, fps),
+            "fps": fps, "parts": len(parts), "checked": len(good),
+            **summarise([result for _, result in good], fps), **({"picture": picture} if picture else {}),
+            "tracks": [pack(number, result) for number, result in good],
         }
+        for older in self._newest()[RECENT:]:
+            older.pop("picture", None)
+            older.pop("tracks", None)
         self._save()
+
+    def _newest(self):
+        return sorted(self.results.values(), key=lambda r: r["start"], reverse=True)
 
     # ----- showing it ---------------------------------------------------------------------------
     def visit(self, ids):
@@ -307,9 +352,39 @@ class BodyChecks:
                 "cameras": [{"camera": name, **score} for name, score in sorted(cameras.items())],
                 "failed": sum(not r["checked"] for r in self.results.values()), "waiting": len(self._pending()),
                 "right": reviews["right"], "wrong": reviews["wrong"], "problem": self._failures >= 3,
-                "recent": [{"id": r["id"], "camera": r["camera"], "start": r["start"], "dark": r["dark"], **self.visit([r["id"]])}
-                           for r in sorted(self.results.values(), key=lambda r: r["start"], reverse=True)[:RECENT]],
+                "recent": [{"id": r["id"], "camera": r["camera"], "start": r["start"], "dark": r["dark"], "picture": "picture" in r, **self.visit([r["id"]])}
+                           for r in self._newest()[:RECENT]],
                 "refused": sorted(name for name in chosen if name not in allowed)}
+
+    def pictures(self, ids):
+        """The kept pictures of these checks, with the bodies found, while their camera may still be shown."""
+        if not self.enabled or self.runtime().speech.guest_mode:
+            return {}
+        allowed = self._cameras()
+        return {i: row["picture"] for i in ids if (row := self.results.get(i)) and "picture" in row and row["camera"] in allowed}
+
+    def track(self, event, part, observed_at):
+        """What the check of this very visit found, so playing its clip doesn't need Frigate or the pose app again."""
+        row = self.results.get(event) if self.enabled else None
+        if not row or dt_util.utc_from_timestamp(row["start"]) != dt_util.parse_datetime(observed_at) or (part is None and row["parts"] > 1):
+            return None
+        return next((unpack(track) for track in row.get("tracks", ()) if track["part"] == (part or 0)), None)
+
+    def clips(self, event, user, refresh_token_id):
+        """Where to play one checked visit: the whole clip, or the parts that were checked when it's a long one."""
+        row = self.results.get(event)
+        rt = self.runtime()
+        if (not self.enabled or not row or rt.speech.guest_mode
+                or not (source := pose_replay.binding(self.hass, rt, user, f"camera.{row['camera']}"))):
+            return None
+        end = row.get("end") or (self._events().get(event) or {}).get("end")
+        parts = protocol.visit_parts(row["start"], end) if end else []
+        paths = [f"/api/frigate/notifications/{quote(event, safe='')}/clip.mp4"]
+        if len(parts) > 1:
+            paths = [async_sign_path(self.hass, f"/api/frigate/recording/{quote(source[1], safe='')}/start/{first}/end/{last}",
+                                     timedelta(minutes=10), refresh_token_id=refresh_token_id) for first, last in parts]
+        return {"camera": f"camera.{row['camera']}", "observed_at": dt_util.utc_from_timestamp(row["start"]).isoformat(),
+                "paths": paths, "part": min(row.get("picture", {}).get("part", 0), len(paths) - 1), "skeleton": bool(end)}
 
     def forget(self, since, until=None):
         first, last = since.timestamp(), until if until is not None else time.time() + timedelta(days=1).total_seconds()

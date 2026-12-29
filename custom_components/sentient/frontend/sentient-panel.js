@@ -66,12 +66,48 @@
     too_long: "This recording is too long to check for poses. The limit is 16 seconds.",
     busy: "Frigate is busy or hasn’t reported its health recently. Try again shortly.",
     working: "Checking this recording for pose evidence…",
+    waiting: "Waiting for Frigate to catch up. The skeleton will come by itself.",
     insufficient: "Insufficient pose evidence.",
     partial: "Partial pose evidence.",
     ready: "Pose evidence is ready.",
   };
   const POSE_MAX_BYTES = 16 * 1024 * 1024;
   const atPoseFrame = (seconds, pts) => Math.abs(seconds * 1e6 - pts) <= 2;
+  const POSE_GAP = 400000;
+  const CLIP_PLAY = '<div id="clipplay"></div>';
+  const BODY_SHOWN = 4;  // checks shown before the folded rest
+
+  // The bodies at a moment between two close samples, each joint part way from one to the other. Without it the skeleton
+  // flashes for one frame in five. Samples further apart than POSE_GAP say too little about what happened between them.
+  function posesAt(frames, seconds) {
+    const now = seconds * 1e6, after = frames.findIndex((frame) => frame.pts_us > now);
+    const a = frames[after - 1], b = frames[after];
+    if (!a || !b || b.pts_us - a.pts_us > POSE_GAP) return null;
+    const share = (now - a.pts_us) / (b.pts_us - a.pts_us), left = [...b.poses], poses = [];
+    for (const pose of a.poses) {
+      let best = null, apart = 0.12;  // of the picture: further than anybody moves in that time
+      for (const other of left) {
+        const pairs = pose.points.map((p, i) => [p, other.points[i]]).filter(([p, q]) => p && q);
+        const mean = pairs.length ? pairs.reduce((sum, [p, q]) => sum + Math.hypot(p[0] - q[0], p[1] - q[1]), 0) / pairs.length : 1;
+        if (mean < apart) { best = other; apart = mean; }
+      }
+      if (!best) continue;
+      left.splice(left.indexOf(best), 1);
+      poses.push({ score: Math.min(pose.score, best.score), points: pose.points.map((p, i) => {
+        const q = best.points[i];
+        return p && q ? [p[0] + (q[0] - p[0]) * share, p[1] + (q[1] - p[1]) * share] : null;
+      }) });
+    }
+    return poses.length ? { poses } : null;
+  }
+
+  // The bodies of one check over its picture, stretched to it. Joints are lines with no length, so they stay round.
+  const skeleton = (poses) => {
+    const at = (p) => p.map((v) => (Number(v) * 100).toFixed(1)).join(" ");
+    return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${poses.map((points) =>
+      `<path d="${POSE_EDGES.filter(([a, b]) => points[a] && points[b]).map(([a, b]) => `M${at(points[a])}L${at(points[b])}`).join("")}"/>`
+      + `<path class="joint" d="${points.filter(Boolean).map((p) => `M${at(p)}h0`).join("")}"/>`).join("")}</svg>`;
+  };
 
   async function replayBytes(path, signal) {
     // Play the exact bytes we hash, even if the recorder regenerates its clip later.
@@ -285,7 +321,19 @@
       this.attachShadow({ mode: "open" });
       this.shadowRoot.innerHTML = `<style>${CSS}
         .pose-replay{min-width:0;width:100%}.pose-video{position:relative;width:fit-content;max-width:100%}
-        .pose-video video{display:block;max-width:100%;max-height:48vh;object-fit:contain;object-position:center}
+        .pose-video video{display:block;max-width:100%;max-height:62vh;object-fit:contain;object-position:center}
+        .pose-video:fullscreen{width:100%;height:100%;background:#000}.pose-video:fullscreen video{width:100%;height:100%;max-height:none}
+        .clipv{z-index:30}.clipcard{width:100%;max-width:980px;margin:0 auto;padding:14px 16px}
+        .cliph{display:flex;align-items:center;gap:12px;margin-bottom:12px}.cliph b{flex:1;min-width:0;overflow-wrap:anywhere}
+        .cliph .btn{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px}.cliph ha-icon{--mdc-icon-size:18px}
+        .clipb video.plain,.clipb>img{display:block;width:100%;max-height:70vh;object-fit:contain;background:#000;border-radius:8px}
+        .clipb .pose-replay{display:grid;gap:8px;justify-items:start}.clipb .pose-video{margin:0 auto}
+        .clipb .bodypic{width:min(100%,480px);margin:0 auto}.clipf{margin-top:10px}.clipf .btn,.clipb .pose-replay .btn{display:inline-flex;align-items:center;min-height:40px;margin:4px 6px 4px 0}
+        .bodypic{position:relative;display:block;border-radius:6px;overflow:hidden;background:rgba(127,127,127,.15)}
+        .bodypic img{display:block;width:100%;height:auto}.bodypic svg{position:absolute;inset:0;width:100%;height:100%}
+        .bodypic.thumb{aspect-ratio:4/3}.bodypic.thumb img{height:100%;object-fit:contain}
+        .bodypic path{fill:none;stroke:#00fff7;stroke-width:2;stroke-linecap:round;vector-effect:non-scaling-stroke}.bodypic .joint{stroke-width:5}
+        a.bodypic{flex:0 0 auto;width:min(42%,190px);align-self:flex-start;cursor:pointer}.evthumb[data-act]{cursor:pointer}
         .pose-replay input[type=checkbox]{appearance:auto;accent-color:#00fff7;vertical-align:middle}
         .pose-video canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
         </style>
@@ -412,7 +460,8 @@
 
     _show(view, push) {
       if (view === "security" && this._view !== view) this._camAt = 0;
-      if (this._view === "security" && view !== "security") { this._clearFrigateLabels(); this._clearLive(); this._clearVisualPlayback(); this._frigateHealthAt = 0; }
+      if (this._view === "security" && view !== "security") { this._clearFrigateLabels(); this._clearLive(); this._frigateHealthAt = 0; }
+      if (this._view !== view) this._clearVisualPlayback();
       // an editor open on another tab is closed (its ids would clash with the Settings page); a page that now lives
       // on a tab isn't left as the Settings page to show
       if (view !== this._view) { this._closeTabPage(); this._dirty = false; this._cardClose(); this._folds = null; }
@@ -781,7 +830,7 @@
       const cl = this._clips || { on: false, items: [] };
       const clipIc = { delivery: "mdi:package-variant-closed", visitor: "mdi:account", household: "mdi:home-account", "passer-by": "mdi:walk", animal: "mdi:paw", vehicle: "mdi:car", suspicious: "mdi:alert-outline", nothing: "mdi:minus" };
       R("clipc").hidden = !cl.on && !(cl.items || []).length;
-      paint(R("clipc"), this._h("CLIPS WATCHED", `${(cl.items || []).length}`) + ((cl.items || []).slice(0, 12).map((c) => `<div class="r"><ha-icon icon="${esc(clipIc[c.kind] || "mdi:filmstrip-box")}"></ha-icon><b class="wrap">${esc(c.local)} · ${esc(c.camera.replace(/_/g, " ").toUpperCase())} — ${esc(c.summary)}${c.whose ? ` <i>(probably ${esc(c.whose)})</i>` : ""}</b>${c.event ? `<a class="btn sm ghost" href="/api/frigate/notifications/${encodeURIComponent(c.event)}/clip.mp4" target="_blank" rel="noopener">PLAY</a>` : ""}</div>`).join("")
+      paint(R("clipc"), this._h("CLIPS WATCHED", `${(cl.items || []).length}`) + ((cl.items || []).slice(0, 12).map((c) => `<div class="r"><ha-icon icon="${esc(clipIc[c.kind] || "mdi:filmstrip-box")}"></ha-icon><b class="wrap">${esc(c.local)} · ${esc(c.camera.replace(/_/g, " ").toUpperCase())} — ${esc(c.summary)}${c.whose ? ` <i>(probably ${esc(c.whose)})</i>` : ""}</b>${c.event ? `<button class="btn sm ghost" data-act="clip" data-id="/api/frigate/notifications/${encodeURIComponent(c.event)}/clip.mp4" data-text="${esc(c.camera.replace(/_/g, " ").toUpperCase())} · ${esc(c.local)}">PLAY</button>` : ""}</div>`).join("")
         || `<div class="e">NOTHING WATCHED YET${Object.keys(cl.skipped || {}).length ? " · SKIPPED: " + Object.entries(cl.skipped).map(([k, v]) => `${v} ${esc(k).toUpperCase()}`).join(", ") : " · IT WRITES HERE WHEN THE CAMERAS SEE SOMEONE"}</div>`));
 
       // routines
@@ -962,7 +1011,7 @@
               ["concerning", "WORRYING"], ["unresolved", "NOT SURE"]].map(([value, label]) =>
               `<button class="btn sm ghost" ${this._incidentReviewSaving === i.id ? "disabled" : ""} data-act="incidentreview" data-id="${esc(i.id)}" data-value="${value}">${label}</button>`).join("")}</div>`;
         const stage = i.stage ? `<small>${esc(i.stage.toUpperCase())} · ${esc(meaning[i.stage] || i.stage_why || "")}${i.stage_by && i.stage_by !== "rules" ? " · DECIDED BY THE COGNITIVE CORE" : ""}${i.rules_stage && i.rules_stage !== i.stage ? " · RULES SAID " + esc(i.rules_stage.toUpperCase()) : ""}</small>` : "";
-        const picture = pic ? `<a class="evthumb" href="${esc(pic)}" target="_blank" rel="noopener"><img loading="lazy" alt="" src="${esc(pic)}"></a>` : '<ha-icon icon="mdi:shield-search"></ha-icon>';
+        const picture = pic ? `<a class="evthumb" data-act="clip" data-kind="picture" data-id="${esc(pic)}" data-text="${esc(title.toUpperCase())}" aria-label="${esc(T("Show the picture"))}"><img loading="lazy" alt="" src="${esc(pic)}"></a>` : '<ha-icon icon="mdi:shield-search"></ha-icon>';
         return `<div class="r ev">${picture}<b class="wrap">${esc(title.toUpperCase())}${zones.length ? `<small>In ${esc(zones.join(", "))}</small>` : ""}${this._bodyLine(linked.find((v) => v.body)?.body)}${others.length ? `<small>${esc(others.slice(-2).join(" · "))}</small>` : ""}${stage}${i.reviewed ? '<small role="status">Reviewed</small>' : ""}<details><summary>What was recorded</summary>${i.evidence.map((e) => `<small>${esc(hm(e.time))} · ${esc(e.text)}</small>`).join("")}<small>${esc(i.link)}</small></details>${buttons}${answer ? `<small role="status">${esc(answer.message)}</small>` : ""}</b><u>${hm(i.start)}</u></div>`;
       };
       // reviewed incidents fold away, so what's left is what still needs a look
@@ -3633,7 +3682,7 @@
         + `<div class="tchips">${[1, 3, 6, 12].map((hh) => `<a class="tchip${hh === hours ? " on" : ""}" data-act="sectlh" data-id="${hh}">${hh}H</a>`).join("")}</div>`
         + (dots.length ? `<div class="tlw"><div class="tlnames">${labels}</div><div class="tlplot" style="height:${H}px">${svg}</div></div><div class="tlleg">${legend}<span><b>—</b> SAME INCIDENT, ANOTHER CAMERA</span></div>`
           : '<div class="e">NOTHING SEEN IN THIS TIME</div>')
-        + (this._secSnap ? `<div class="snapbig"><img alt="" src="/api/frigate/notifications/${encodeURIComponent(this._secSnap)}/thumbnail.jpg"><a class="btn sm ghost" href="/api/frigate/notifications/${encodeURIComponent(this._secSnap)}/clip.mp4" target="_blank" rel="noopener">PLAY CLIP</a><a class="x" data-act="secsnap" data-id="">✕</a></div>` : ""));
+        + (this._secSnap ? `<div class="snapbig"><img alt="" src="/api/frigate/notifications/${encodeURIComponent(this._secSnap)}/thumbnail.jpg"><button class="btn sm ghost" data-act="clip" data-id="/api/frigate/notifications/${encodeURIComponent(this._secSnap)}/clip.mp4">PLAY CLIP</button><a class="x" data-act="secsnap" data-id="">✕</a></div>` : ""));
     }
 
     _drawSnaps(mind) {
@@ -3668,10 +3717,12 @@
       const scores = r.cameras.map((c) => `<div class="r"><b class="wrap">${name(c.camera)}<small>${esc(T(sentence("Body found: by day {a} of {b} clips, by night {c} of {d}", ...c.day, ...c.night)))}</small></b></div>`).join("");
       const rows = r.recent.map((x) => {
         const media = `/api/frigate/notifications/${encodeURIComponent(x.id)}`;
-        const answer = !x.checked ? "" : x.review ? `<small role="status">${esc("✓ " + T(x.review === "right" ? "Got it right" : "Got it wrong"))}</small>${button("bodyreview", x.id, "clear", "Undo")}`
-          : button("bodyreview", x.id, "right", "Got it right") + button("bodyreview", x.id, "wrong", "Got it wrong");
-        return `<div class="r ev"><a class="evthumb" href="${media}/clip.mp4" target="_blank" rel="noopener"><img loading="lazy" alt="" src="${media}/thumbnail.jpg"></a><b class="wrap">${name(x.camera)} · ${esc(day(x.start * 1000) + " " + hm(x.start * 1000))}${this._bodyLine(x)}<div>${answer}</div></b></div>`;
-      }).join("");
+        const answer = this._bodyAnswer(x);
+        const picture = this._bodyPics?.get(x.id);
+        return `<div class="r ev"><a class="bodypic${picture ? "" : " thumb"}" data-act="bodyclip" data-id="${esc(x.id)}" aria-label="${esc(T("Play clip"))}">${picture
+          ? `<img alt="" src="${picture.url}">${skeleton(picture.poses)}` : `<img loading="lazy" alt="" src="${media}/thumbnail.jpg">`}</a><b class="wrap">${name(x.camera)} · ${esc(day(x.start * 1000) + " " + hm(x.start * 1000))}${this._bodyLine(x)}<div>${answer}</div></b></div>`;
+      });
+      this._bodyPictures(r.recent.slice(0, this._foldOpen?.has("bodychecks") ? undefined : BODY_SHOWN));
       paint(el, this._h(esc(T("Body check trial").toUpperCase()), esc((r.finished ? T("Finished") : T(sentence("Day {a} of {b}", r.day, r.days))).toUpperCase()))
         + (r.finished ? hint("The checks have stopped. Look at the score, then choose.") + `<div class="bar" style="margin-bottom:10px">${button("bodytrial", "", "again", "Run another week")}${button("bodytrial", "", "stop", "Stop and clear")}</div>` : "")
         + (r.problem ? hint("The last few checks failed. The pose app's Log tab says why.") : "")
@@ -3679,7 +3730,117 @@
         + scores
         + `<div class="hint">${esc([T(sentence("You marked {a} right and {b} wrong", r.right, r.wrong)), T(sentence("Couldn't check: {a}", r.failed)), T(sentence("Waiting: {a}", r.waiting))].join(" · "))}</div>`
         + hint("No clear body doesn't prove nobody was there. This trial never alerts you.")
-        + (rows ? this._fold("bodychecks", T("Latest checks").toUpperCase(), rows) : ""));
+        + (rows.length ? `<div class="hint">${esc(T("Tap a picture to play the clip with the skeleton."))}</div>` : "") + rows.slice(0, BODY_SHOWN).join("")
+        + (rows.length > BODY_SHOWN ? this._fold("bodychecks", T("Earlier checks").toUpperCase(), rows.slice(BODY_SHOWN).join("")) : ""));
+      this._drawBodyFoot();
+    }
+
+    _bodyAnswer(x) {
+      const button = (value, label) => `<button class="btn sm ghost" ${this._bodySaving ? "disabled" : ""} data-act="bodyreview" data-id="${esc(x.id)}" data-value="${value}">${esc(T(label).toUpperCase())}</button>`;
+      if (!x.checked) return "";
+      return x.review ? `<small role="status">${esc("✓ " + T(x.review === "right" ? "Got it right" : "Got it wrong"))}</small>${button("clear", "Undo")}`
+        : button("right", "Got it right") + button("wrong", "Got it wrong");
+    }
+
+    // The pictures come by themselves, once each, so the page's own data stays small
+    async _bodyPictures(rows) {
+      const kept = (this._bodyPics ||= new Map());
+      const recent = new Set(this._mindDetails?.body_checks?.recent.map((x) => x.id));
+      for (const [id, picture] of kept) if (!recent.has(id)) { if (picture) URL.revokeObjectURL(picture.url); kept.delete(id); }
+      const wanted = rows.filter((x) => x.picture && !kept.has(x.id)).map((x) => x.id);
+      if (!wanted.length) return;
+      for (const id of wanted) kept.set(id, null);
+      try {
+        const found = await this._hass.callWS({ type: "sentient/security/body_checks/pictures", event_ids: wanted });
+        for (const [id, { jpeg, poses }] of Object.entries(found)) {
+          if (!kept.has(id)) continue;
+          const bytes = Uint8Array.from(atob(jpeg), (c) => c.charCodeAt(0));
+          kept.set(id, { url: URL.createObjectURL(new Blob([bytes], { type: "image/jpeg" })), poses });
+        }
+        this._render();
+      } catch { for (const id of wanted) if (!kept.get(id)) kept.delete(id); }  // asked again at the next redraw
+    }
+
+    // One check in the player: its clip with the skeleton drawn, what the check said, and the answer
+    async _bodyClip(id, part) {
+      const row = this._mindDetails?.body_checks?.recent.find((x) => x.id === id);
+      if (!row || !this._hass.user?.is_admin || this._innerScope().guest) return;
+      const shown = this._bodyShown = { id };
+      this._stopReplay();
+      const camera = String(this._hass.states["camera." + row.camera]?.attributes?.friendly_name || row.camera).toUpperCase();
+      const body = this._clipHost(`${camera} · ${day(row.start * 1000)} ${hm(row.start * 1000)}`);
+      const picture = this._bodyPics?.get(id);
+      body.innerHTML = `${picture ? `<div class="bodypic" id="clipstill"><img alt="" src="${picture.url}">${skeleton(picture.poses)}</div>` : ""}<div class="hint" id="cliploading" role="status">${esc(T("Loading the clip…"))}</div>${CLIP_PLAY}<div class="clipf" id="clipfoot"></div>`;
+      this._drawBodyFoot();
+      let clip;
+      try { clip = await this._hass.callWS({ type: "sentient/security/body_checks/clip", event: id }); }
+      catch { clip = { paths: [`/api/frigate/notifications/${encodeURIComponent(id)}/clip.mp4`], part: 0, skeleton: false }; }
+      if (this._bodyShown !== shown || !this._$("clipplay")) return;
+      Object.assign(shown, { parts: clip.paths.length, part: Math.min(part ?? clip.part, clip.paths.length - 1) });
+      this._drawBodyFoot();
+      this._mountVisualPlayback({ path: clip.paths[shown.part] }, { event: id, camera: clip.camera, observed_at: clip.observed_at,
+        body: true, skeleton: clip.skeleton, part: clip.paths.length > 1 ? shown.part : undefined });
+    }
+
+    _drawBodyFoot() {
+      const el = this._$("clipfoot"), shown = this._bodyShown, recent = this._mindDetails?.body_checks?.recent || [];
+      const at = recent.findIndex((x) => x.id === shown?.id);
+      if (!el || at < 0) return;
+      const go = (row, part, label) => row ? `<button class="btn sm ghost" data-act="bodyclip" data-id="${esc(row.id)}"${part === undefined ? "" : ` data-value="${part}"`}>${esc(T(label).toUpperCase())}</button>` : "";
+      paint(el, (shown.parts > 1 ? `<div class="row"><small>${esc(T(sentence("Part {a} of {b}", shown.part + 1, shown.parts)))}</small>${shown.part ? go(recent[at], shown.part - 1, "Previous part") : ""}${shown.part < shown.parts - 1 ? go(recent[at], shown.part + 1, "Next part") : ""}</div>` : "")
+        + `<div class="r ev"><b class="wrap">${this._bodyLine(recent[at])}<div>${this._bodyAnswer(recent[at])}</div></b></div>`
+        + `<div class="row">${go(recent[at - 1], undefined, "Newer check")}${go(recent[at + 1], undefined, "Older check")}</div>`);
+    }
+
+    // ---------- the player: every clip and picture opens in it, with a button, Escape and Back to close it ----------
+    _clipHost(title) {
+      let host = this._$("clipv");
+      if (!host) {
+        host = document.createElement("div");
+        Object.assign(host, { id: "clipv", className: "wiz sheet clipv" });
+        host.setAttribute("role", "dialog");
+        host.setAttribute("aria-modal", "true");
+        host.innerHTML = `<div class="card clipcard"><div class="cliph"><b data-no-i18n></b><button class="btn" data-act="clipclose"><ha-icon icon="mdi:close"></ha-icon>${esc(T("Close"))}</button></div><div class="clipb" id="clipb"></div></div>`;
+        const from = this.shadowRoot.activeElement;
+        // Back on a phone closes the clip instead of leaving the page: opening it adds a step to go back to
+        const back = () => { if (!history.state?.sentientClip) this._clearVisualPlayback(); };
+        const key = (ev) => { if (ev.key === "Escape") { ev.stopImmediatePropagation(); this._closeClip(); } };
+        host.addEventListener("click", (ev) => { if (ev.target === host) this._closeClip(); });
+        window.addEventListener("popstate", back);
+        window.addEventListener("keydown", key, true);
+        history.pushState({ ...history.state, sentientClip: true }, "");
+        host.gone = () => {
+          window.removeEventListener("popstate", back);
+          window.removeEventListener("keydown", key, true);
+          host.remove();
+          if (from?.isConnected) from.focus({ preventScroll: true });
+        };
+        this.shadowRoot.append(host);
+        host.querySelector("button").focus({ preventScroll: true });
+      }
+      const heading = host.querySelector(".cliph b");
+      heading.textContent = title || "";
+      host.setAttribute("aria-label", title || T("Play clip"));
+      return this._$("clipb");
+    }
+
+    _closeClip() {
+      this._clearVisualPlayback(true);
+    }
+
+    _openClip(path, title, kind) {
+      this._bodyShown = null;
+      this._stopReplay();
+      const body = this._clipHost(title);
+      if (kind === "picture") {
+        const picture = new Image();
+        picture.alt = "";
+        picture.src = path;
+        body.replaceChildren(picture);
+      } else {
+        body.innerHTML = CLIP_PLAY;
+        this._mountVisualPlayback({ path }, { plain: true });
+      }
     }
 
     // The pose speed test on the Camera security settings page: asked again every few seconds only while it runs
@@ -3772,14 +3933,15 @@
       const el = this._$("camc");
       if (!el) return;
       const scope = this._innerScope();
+      const searched = this._visualPlayback?.searched;  // any other clip isn't this card's to close
       if (scope.guest || this._visualScope !== scope.key || this._view !== "security") {
         this._visualMatches = this._lastVisualSearch = null;
-        this._clearVisualPlayback();
+        if (searched) this._clearVisualPlayback();
         this._visualScope = scope.key;
       }
       const c = this._cams;
-      if (!c || !(c.cameras || []).length) { el.hidden = true; this._clearVisualPlayback(); return; }
-      if (this._visualPlayback?.eligible && !c.pose_cameras?.includes(this._visualPlayback.camera)) this._clearVisualPlayback();
+      if (!c || !(c.cameras || []).length) { el.hidden = true; if (searched) this._clearVisualPlayback(); return; }
+      if (searched && this._visualPlayback?.eligible && !c.pose_cameras?.includes(this._visualPlayback.camera)) this._clearVisualPlayback();
       el.hidden = false;
       const busy = c.cameras.reduce((n, x) => n + (x.today || 0), 0);
       paint(el, this._h("CAMERAS", esc([c.cameras.length, sentence("{a} DETECTIONS TODAY", busy)].join(" · ")))
@@ -3789,7 +3951,7 @@
           return `<div class="r rtr${ok ? "" : " bad"}${this._liveCam === x.entity_id ? " on" : ""}" data-act="livecam" data-id="${esc(x.entity_id)}"><ha-icon icon="${esc(ok ? "mdi:cctv" : "mdi:video-off-outline")}"></ha-icon><b>${esc(x.name)}</b>`
             + `<u>${esc(ok ? stateLabel(this._hass, x.entity_id, live.state).toUpperCase() : "OFFLINE")}${x.today ? " · " + esc(sentence("{a} TODAY", x.today)) : ""}</u></div>`;
         }).join("")
-        + (c.hidden ? `<div class="hint">${esc(sentence("{a} EXTRA VIEWS HIDDEN (SUB-STREAMS, SCREENSHOTS, MAPS)", c.hidden))}</div>` : "") + this._visualStates(c.visual_states) + this._visualSearch(c.visual_search), this._$("visualreplay"));
+        + (c.hidden ? `<div class="hint">${esc(sentence("{a} EXTRA VIEWS HIDDEN (SUB-STREAMS, SCREENSHOTS, MAPS)", c.hidden))}</div>` : "") + this._visualStates(c.visual_states) + this._visualSearch(c.visual_search));
     }
 
     _visualStates(data) {
@@ -3889,7 +4051,19 @@
       }
     }
 
-    _clearVisualPlayback() {
+    // Take the player away. Somebody closing it also takes back the step it added to the history.
+    _clearVisualPlayback(closed) {
+      this._bodyShown = null;
+      this._stopReplay();
+      const host = this._$("clipv");
+      if (!host) return;
+      host.gone();
+      if (!history.state?.sentientClip) return;
+      if (closed) history.back();
+      else history.replaceState({ ...history.state, sentientClip: undefined }, "");
+    }
+
+    _stopReplay() {
       const replay = this._visualPlayback;
       if (!replay) return;
       this._visualPlayback = null;
@@ -3905,30 +4079,54 @@
     }
 
     async _mountVisualPlayback(result, request) {
-      const card = this._$("camc");
-      if (!card) return;
+      const searched = !request.body && !request.plain;
+      const card = this._$("clipplay") || this._clipHost(T(request.object || "Play clip"));
       const el = document.createElement("div");
       el.id = "visualreplay";
-      card.append(el);
-      const { camera, event, observed_at } = request;
-      const path = `/api/frigate/notifications/${encodeURIComponent(event)}/clip.mp4`;
-      const eligible = request.object === "person" && this._cams.pose_cameras?.includes(camera);
-      const replay = { camera, event, observed_at, eligible, scope: this._innerScope().key, abort: new AbortController() };
+      card.replaceChildren(el);
+      const { camera, event, observed_at, part } = request;
+      const path = searched ? `/api/frigate/notifications/${encodeURIComponent(event)}/clip.mp4` : result.path;
+      const eligible = searched ? request.object === "person" && this._cams.pose_cameras?.includes(camera) : !!request.skeleton;
+      const replay = { camera, event, observed_at, part, eligible, searched, scope: this._innerScope().key, abort: new AbortController() };
       this._visualPlayback = replay;
-      const statusLine = `<span id="visualplaystatus">${esc(T("Playback request accepted"))}</span>`;
-      const player = '<video id="visualclip" controls playsinline preload="none"></video>';
-      el.innerHTML = eligible ? `<div class="r"><div class="wrap pose-replay">${statusLine}
+      const statusLine = `<span id="visualplaystatus">${esc(searched ? T("Playback request accepted") : "")}</span>`;
+      const player = `<video id="visualclip"${eligible ? "" : ' class="plain"'} controls playsinline preload="none"></video>`;
+      el.innerHTML = eligible ? `<div class="pose-replay">${statusLine}
         <div class="pose-video">${player}<canvas hidden aria-hidden="true"></canvas></div>
         <label><input id="poseoverlay" type="checkbox" disabled> ${esc(T("Show pose overlay"))}</label>
-        <button id="posenext" class="btn sm ghost" hidden>${esc(T("Next pose frame"))}</button>
+        <div><button id="posefull" class="btn sm ghost" hidden>${esc(T("Full screen"))}</button><button id="posenext" class="btn sm ghost" hidden>${esc(T("Next pose frame"))}</button></div>
         <output id="posequality"></output><div id="posestatus" class="hint" role="status"></div>
-        </div></div>` : `<div class="r"><b class="wrap">${statusLine}${player}</b></div>`;
+        </div>` : `${statusLine}${player}`;
       const video = replay.video = el.querySelector("video");
       const status = this._$("visualplaystatus"), overlay = this._$("poseoverlay");
       replay.canvas = el.querySelector("canvas");
-      video.addEventListener("playing", () => { status.textContent = T("Playback started"); });
-      video.addEventListener("error", () => {
-        status.textContent = T("Playback could not be verified");
+      const frame = el.querySelector(".pose-video"), full = this._$("posefull");
+      if (frame?.requestFullscreen && document.fullscreenEnabled) {
+        // the player's own button would fill the screen with the video alone and leave the skeleton behind
+        video.setAttribute("controlslist", "nofullscreen");
+        full.hidden = false;
+        full.addEventListener("click", () => frame.requestFullscreen().catch(() => {}));
+      }
+      const loaded = () => { this._$("cliploading")?.remove(); };
+      if (request.body) el.hidden = true;  // the check's own picture stands in until there's a frame to show
+      video.addEventListener("loadeddata", () => { loaded(); el.hidden = false; this._$("clipstill")?.remove(); });
+      video.addEventListener("playing", () => { status.textContent = searched ? T("Playback started") : ""; });
+      video.addEventListener("error", async () => {
+        if (this._visualPlayback !== replay || !video.getAttribute("src")) return;
+        if (!searched && !replay.blob && !replay.retried) {
+          // an iPhone plays the same clip once it has all of it
+          replay.retried = true;
+          try {
+            const whole = await replayBytes(path, replay.abort.signal);
+            if (this._visualPlayback !== replay) { URL.revokeObjectURL(whole.blob); return; }
+            replay.blob = whole.blob;
+            this._startClip(replay, whole.blob);
+            return;
+          } catch { if (this._visualPlayback !== replay) return; }
+        }
+        loaded();
+        el.hidden = false;
+        status.textContent = T(searched ? "Playback could not be verified" : "This clip can't be played here. It may be gone, or this device can't play its format.");
         if (overlay) {
           this._stopPose(replay);
           overlay.checked = false;
@@ -3937,20 +4135,28 @@
         }
       });
       if (!eligible || result.path !== path || !video.requestVideoFrameCallback) {
-        video.src = result.path;
+        if (searched) video.src = result.path;
+        else this._startClip(replay, result.path);
         if (overlay) this._$("posestatus").textContent = T("Pose overlay is unavailable for this player.");
         return;
       }
       let verified;
-      const limit = setTimeout(() => replay.abort.abort(), 12000);
+      const limit = setTimeout(() => replay.abort.abort(), searched ? 12000 : 45000);
       try { verified = await replayBytes(path, replay.abort.signal); } catch { /* allow ordinary replay */ }
       finally { clearTimeout(limit); }
       if (this._visualPlayback !== replay) {
         if (verified) URL.revokeObjectURL(verified.blob);
         return;
       }
-      if (verified) video.preload = "metadata";
-      video.src = verified?.blob || result.path;
+      if (!verified && !searched) replay.abort = new AbortController();
+      if (searched) {
+        if (verified) video.preload = "metadata";
+        video.src = verified?.blob || result.path;
+      } else {
+        if (verified) replay.blob = verified.blob;
+        video.loop = video.muted = !!request.body;
+        this._startClip(replay, verified?.blob || result.path);
+      }
       if (!verified) {
         this._$("posestatus").textContent = T("Pose overlay is unavailable for this player.");
         return;
@@ -3974,11 +4180,11 @@
         if (overlay.checked) this._loadPose(replay);
         else this._stopPose(replay);
       });
-      const frame = (_now, metadata) => {
+      const painted = (_now, metadata) => {
         if (this._visualPlayback !== replay) return;
         replay.frameTime = metadata.mediaTime;
         this._paintPose(replay);
-        replay.callback = video.requestVideoFrameCallback(frame);
+        replay.callback = video.requestVideoFrameCallback(painted);
       };
       const discard = () => { replay.frameTime = undefined; this._paintPose(replay); };
       video.addEventListener("seeking", () => {
@@ -3996,7 +4202,21 @@
         });
         replay.resize.observe(video);
       }
-      replay.callback = video.requestVideoFrameCallback(frame);
+      replay.callback = video.requestVideoFrameCallback(painted);
+      if (request.body) {
+        overlay.checked = true;
+        this._loadPose(replay);
+      }
+    }
+
+    _startClip({ video }, src) {
+      video.preload = "auto";
+      video.src = src;
+      video.play().catch((err) => {
+        if (err.name !== "NotAllowedError" || video.muted) return;
+        video.muted = true;  // some browsers only start a silent clip by themselves
+        video.play().catch(() => {});
+      });
     }
 
     _stopPose(replay) {
@@ -4030,6 +4250,13 @@
           }
           return;
         }
+        if (result.sha256 && result.sha256 !== replay.sha256 && !replay.fresh) {
+          // the kept check was of a clip Frigate has since put together differently: have this one looked at
+          this._stopPose(replay);
+          replay.fresh = true;
+          this._loadPose(replay);
+          return;
+        }
         if (result.sha256 && (result.sha256 !== replay.sha256 || result.camera !== replay.camera
             || result.event !== replay.event || result.observed_at !== replay.observed_at)) result = { status: "unavailable" };
         replay.evidence = result.sha256 ? result : null;
@@ -4045,12 +4272,12 @@
       };
       if (!this._hass.connection?.subscribeMessage) { update({ status: "unavailable" }); return; }
       status.textContent = T(POSE_STATUS.working);
-      const { camera, event, observed_at } = replay;
+      const { camera, event, observed_at, part } = replay;
       replay.disconnected = () => update({ revoked: true });
       this._hass.connection.addEventListener?.("disconnected", replay.disconnected);
       const subscription = replay.subscription = this._hass.connection.subscribeMessage(result => {
         if (replay.subscription === subscription) update(result);
-      }, { type: "sentient/pose_replay", camera, event, observed_at, confirmed: true }, {
+      }, { type: "sentient/pose_replay", camera, event, observed_at, confirmed: true, ...(part === undefined ? {} : { part }), ...(replay.fresh ? { fresh: true } : {}) }, {
         resubscribe: false, preCheck: () => this._visualPlayback === replay && this._$("poseoverlay")?.checked && !this._innerScope().guest,
       });
       subscription.catch(() => { if (replay.subscription === subscription) update({ status: "unavailable" }); });
@@ -4060,7 +4287,7 @@
       const { video, canvas, evidence, frameTime } = replay;
       const current = evidence && !video.seeking && Number.isFinite(frameTime)
         && video.videoWidth === evidence.width && video.videoHeight === evidence.height;
-      const frame = current && evidence.frames.find(sample => atPoseFrame(frameTime, sample.pts_us));
+      const frame = current && (evidence.frames.find(sample => atPoseFrame(frameTime, sample.pts_us)) || posesAt(evidence.frames, frameTime));
       const quality = this._$("posequality");
       const text = frame ? sentence(T("Pose confidence {a}%"),
         Math.round(100 * frame.poses.reduce((sum, pose) => sum + pose.score, 0) / frame.poses.length)) : "";
@@ -4439,11 +4666,12 @@
         const when = time(v.start) + (v.end && time(v.end) !== time(v.start) ? "–" + time(v.end) : v.end ? "" : " · NOW");
         const where = (v.zones || []).length ? `In ${v.zones.map(zoneName).join(", ")}` : "Not in a zone";
         const count = (v.ids || []).length > 1 ? ` · ${v.ids.length} events` : "";
-        const pic = v.snapshot ? `<a class="evthumb" href="${esc(v.snapshot)}" target="_blank" rel="noopener"><img loading="lazy" alt="" src="${esc(v.snapshot)}"></a>` : '<ha-icon icon="mdi:cctv"></ha-icon>';
+        const clipTitle = `${v.camera.replace(/_/g, " ").toUpperCase()} · ${when}`;
+        const pic = v.snapshot ? `<a class="evthumb" data-act="clip" data-kind="picture" data-id="${esc(v.snapshot)}" data-text="${esc(clipTitle)}" aria-label="${esc(T("Show the picture"))}"><img loading="lazy" alt="" src="${esc(v.snapshot)}"></a>` : '<ha-icon icon="mdi:cctv"></ha-icon>';
         const buttons = !feedbackOn ? "" : feedback
           ? `<div>${action("clear", "UNDO")}</div>`
           : `<div>${action("useful", "GOOD CATCH")}${action("false_positive", "NOT A PERSON")}${action("not_useful", "IGNORE")}</div>`;
-        return `<div class="r ev">${pic}<b class="wrap">${esc(v.camera.replace(/_/g, " ").toUpperCase())} · ${esc(when)} · ${esc((v.labels || []).join(", ").toUpperCase())}<small>${esc(where)}${esc(count)}</small>${this._bodyLine(v.body)}${v.analysis ? `<small>AI INFERENCE · ${esc(v.analysis.summary)}</small>` : ""}<details><summary>Evidence and alert reasons</summary>${(v.alerts || []).map(a => `<small>${esc(a.reason)} · ${esc(a.text)}<br>${esc(a.link)}</small>`).join("")}<small>${esc(v.limits)}</small></details>${feedback ? `<small role="status">Marked ${esc(said[feedback.value] || feedback.value)}${ack?.incidents ? " · counted as a reviewed false detection" : ""}</small>` : ""}${v.clip ? `<a class="btn sm ghost" href="${esc(v.clip)}" target="_blank" rel="noopener">CLIP</a>` : ""}${buttons}${pending ? '<small role="status">Saving event feedback…</small>' : ""}${error ? `<small role="alert">${esc(error)}</small>` : ""}</b></div>`;
+        return `<div class="r ev">${pic}<b class="wrap">${esc(v.camera.replace(/_/g, " ").toUpperCase())} · ${esc(when)} · ${esc((v.labels || []).join(", ").toUpperCase())}<small>${esc(where)}${esc(count)}</small>${this._bodyLine(v.body)}${v.analysis ? `<small>AI INFERENCE · ${esc(v.analysis.summary)}</small>` : ""}<details><summary>Evidence and alert reasons</summary>${(v.alerts || []).map(a => `<small>${esc(a.reason)} · ${esc(a.text)}<br>${esc(a.link)}</small>`).join("")}<small>${esc(v.limits)}</small></details>${feedback ? `<small role="status">Marked ${esc(said[feedback.value] || feedback.value)}${ack?.incidents ? " · counted as a reviewed false detection" : ""}</small>` : ""}${v.clip ? `<button class="btn sm ghost" data-act="clip" data-id="${esc(v.clip)}" data-text="${esc(clipTitle)}">CLIP</button>` : ""}${buttons}${pending ? '<small role="status">Saving event feedback…</small>' : ""}${error ? `<small role="alert">${esc(error)}</small>` : ""}</b></div>`;
       };
       const marked = (v) => {
         const ack = this._securityFeedbackReplies.get(v.id);
@@ -4720,6 +4948,9 @@
       else if (act === "posespeed") el.dataset.value === "use" ? this._poseSpeedUse() : this._poseSpeed(el.dataset.value === "start");
       else if (act === "bodyreview") this._bodyReview(id, el.dataset.value);
       else if (act === "bodytrial") this._bodyTrial(el.dataset.value);
+      else if (act === "bodyclip") this._bodyClip(id, el.dataset.value === undefined ? undefined : Number(el.dataset.value));
+      else if (act === "clip") this._openClip(id, text, el.dataset.kind);
+      else if (act === "clipclose") this._closeClip();
       else if (act === "frigatelabels") this._loadFrigateLabels();
       else if (act === "securityfeedback") this._securityFeedback(id, el.dataset.value);
       else if (act === "securityzonehide") this._securityZoneHide(id, text);
@@ -4733,6 +4964,7 @@
       else if (act === "evdone") {  // the click comes before the toggle
         const open = (this._foldOpen ||= new Set());
         if (el.parentElement?.open) open.delete(id); else open.add(id);
+        if (id === "bodychecks") this._bodyPictures(this._mindDetails?.body_checks?.recent || []);
       }
       else if (act === "incidentreview") this._incidentReview(id, el.dataset.value);
       else if (act === "routereview") this._routeReviewAction(el.dataset.value, id);

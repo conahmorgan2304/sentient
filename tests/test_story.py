@@ -137,7 +137,8 @@ async def test_a_route_ends_at_the_door_that_opened_after_it(home) -> None:
 
     def walked(openings, *rows):
         moment = stories.Moment(at(18, "14:00"), at(18, "14:00"), stops=stops(*rows))
-        home.rt.story._route(moment, {entity: [at(18, "14:00") + timedelta(seconds=one) for one in seconds] for entity, seconds in openings.items()})
+        home.rt.story._route(moment, {entity: [(at(18, "14:00") + timedelta(seconds=one), at(18, "14:00") + timedelta(seconds=one + 1)) for one in seconds]
+                                           for entity, seconds in openings.items()})
         return moment.walk
 
     yard = (0, "camera.yard")
@@ -147,6 +148,48 @@ async def test_a_route_ends_at_the_door_that_opened_after_it(home) -> None:
     assert walked({BACK: [200, -400]}, yard, (4, "camera.yard")) == ["camera.yard"], "a door much later or earlier is something else"
     assert walked({FRONT: [6]}, yard, (4, "camera.yard")) == ["camera.yard"], "the front door doesn't open onto the back garden"
     assert walked({BACK: [30, 10]}, yard) == ["camera.yard", BACK]
+
+
+async def test_a_route_ends_at_the_door_that_already_stood_open(home) -> None:
+    """Seen in a real house: the back door had been open for a while, somebody came in by the gate, past the shed and through the
+    garden, went in and shut it. The figure stopped in the garden."""
+    home.hass.config_entries.async_update_entry(home.entry, options={**home.entry.options, "sentient_dashboard_house_plan": clean_plan({
+        **PLAN, "places": {**PLAN["places"], "camera.gate": {"room": "back", "p": [.5, .95], "aim": 0, "h": 2, "wide": 70, "far": 4}}})})
+    await home.hass.async_block_till_done()
+    story = home.entry.runtime_data.story
+
+    def walked(spans, *rows):
+        def then(seconds):
+            return None if seconds is None else at(18, "14:00") + timedelta(seconds=seconds)
+        moment = stories.Moment(then(0), then(0), stops=[(then(seconds), camera) for seconds, camera in rows])
+        story._route(moment, {BACK: [(then(opened), then(shut)) for opened, shut in spans]})
+        return moment.walk
+
+    gate, yard = "camera.gate", "camera.yard"
+    came, went = ((0, gate), (6, yard)), ((0, yard), (6, gate))
+    assert walked([(-1100, 20)], *came) == [gate, yard, BACK], "open all along, and shut behind them"
+    assert walked([(None, None)], *came) == [gate, yard, BACK], "left open"
+    assert walked([(1, 1000)], *came) == [gate, yard, BACK], "opened for them while they were on their way"
+    assert walked([(-1100, -30)], *came) == [gate, yard], "shut again before they came"
+    assert walked([(None, None)], *went) == [BACK, yard, gate], "the other way: out by the open door"
+    assert walked([(None, None)], *came, (40, gate)) == [gate, yard], "they turned back"
+    assert walked([(None, None)], (0, yard)) == [yard], "one camera doesn't say which way they went"
+
+
+async def test_a_door_left_open_is_on_the_record_of_the_day(home) -> None:
+    def door(clock, state):
+        home.freezer.move_to(at(18, clock))
+        home.hass.states.async_set(BACK, state, home.hass.states.get(BACK).attributes)
+    can = lambda entity: True  # noqa: E731
+    door("13:00", "on")
+    door("14:30", "off")
+    door("15:00", "on")
+    home.freezer.move_to(at(18, "15:30"))
+    await async_wait_recording_done(home.hass)
+    read = home.rt.story._openings
+    assert (await read(at(18, "14:00"), at(18, "15:30"), can))[BACK] == [(None, at(18, "14:30")), (at(18, "15:00"), None)]
+    assert (await read(at(18, "13:30"), at(18, "14:00"), can))[BACK] == [(None, None)]
+    assert BACK not in await read(at(18, "14:40"), at(18, "14:50"), can)
 
 
 async def test_the_route_reaches_the_3d_house_with_its_doors(home) -> None:
