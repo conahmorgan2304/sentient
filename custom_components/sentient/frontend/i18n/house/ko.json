@@ -1,4 +1,5 @@
 {
+ "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "3D 집에서 하루 이야기가 이제 대문으로 나가는 사람의 경로도 그립니다.",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "3D 집에서 경로가 그려지는 사람이 더 이상 카메라 시야에 서 있는 모습으로 함께 표시되지 않습니다.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "백그라운드 AI 시험은 리소스가 허용할 때 실행되며 멈춤 방지 기능이 있습니다. 0은 고정된 일일 한도가 없음을 뜻합니다.",
  "Structured background AI is learning only; its answers are not used.": "구조화 백그라운드 AI는 학습만 하며 응답은 사용되지 않습니다.",

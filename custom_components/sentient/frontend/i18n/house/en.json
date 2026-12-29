@@ -643,6 +643,7 @@
  "In the 3D house, open windows now swing open, doors can be gates, the furniture has detail, and you choose which devices it shows.",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.",
  "In the 3D house, the path of somebody coming in now ends at a door that was already open, and goes up the middle of the steps.",
+ "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.",
  "Incident is not retained",
  "Incident review is disabled",
  "Incident stages use evidence from the relevant incident.",

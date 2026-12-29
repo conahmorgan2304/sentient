@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.13.1": [
+        "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.",
+    ],
     "2.13.0": [
         "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.",
     ],

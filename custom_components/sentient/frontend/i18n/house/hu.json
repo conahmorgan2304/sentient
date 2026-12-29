@@ -1,4 +1,5 @@
 {
+ "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "A 3D-s házban a nap története mostantól annak az útvonalát is megrajzolja, aki a kapun át távozik.",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "A 3D-s házban az, akinek az útvonala látható, már nem jelenik meg egyúttal egy kamera látóterében állva is.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "A háttér-AI próbái a rendelkezésre álló erőforrások mellett futnak, elakadás elleni védelemmel. A 0 azt jelenti, hogy nincs rögzített napi korlát.",
  "Structured background AI is learning only; its answers are not used.": "A strukturált háttér-MI csak tanul; a válaszait nem használja fel.",

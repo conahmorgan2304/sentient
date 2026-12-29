@@ -172,6 +172,8 @@ async def test_a_route_ends_at_the_door_that_already_stood_open(home) -> None:
     assert walked([(1, 1000)], *came) == [gate, yard, BACK], "opened for them while they were on their way"
     assert walked([(-1100, -30)], *came) == [gate, yard], "shut again before they came"
     assert walked([(None, None)], *went) == [BACK, yard, gate], "the other way: out by the open door"
+    assert walked([(-1100, -8)], *went) == [BACK, yard, gate], "shut behind them before a camera saw them"
+    assert walked([(-1100, -200)], *went) == [yard, gate], "shut long before that"
     assert walked([(None, None)], *came, (40, gate)) == [gate, yard], "they turned back"
     assert walked([(None, None)], (0, yard)) == [yard], "one camera doesn't say which way they went"
 
@@ -205,6 +207,19 @@ async def test_the_route_reaches_the_3d_house_with_its_doors(home) -> None:
     assert [row["walk"] for row in moments if row.get("walk")] == [["camera.yard", GATE, BACK]]
     why = (await home.ask("why", entity="camera.yard", at=begun.isoformat()))["result"]
     assert why["walk"] == ["camera.yard", GATE, BACK]
+
+
+async def test_a_trip_out_isnt_a_visitor(home) -> None:
+    """Somebody going out takes no place from somebody coming in: each is told."""
+    begun = at(18, "14:00")
+    home.freezer.move_to(begun + timedelta(hours=1))
+    for minutes, more in ((0, {"outward": True}), (20, {})):
+        when = begun + timedelta(minutes=minutes)
+        home.rt.timeline.add("noticed", "Possible route: Yard → Porch", "Detections close in time, not proof of one person", evidence="inferred", **more,
+                             stops=[{"camera": "camera.yard", "time": when.isoformat()}, {"camera": "camera.porch", "time": (when + timedelta(seconds=5)).isoformat()}])
+    await async_wait_recording_done(home.hass)
+    moments = (await home.ask("story", period="today"))["result"]["moments"]
+    assert [(row["kind"], row["walk"]) for row in moments if row.get("walk")] == [("coming", ["camera.yard", "camera.porch"]), ("visitor", ["camera.yard", "camera.porch"])]
 
 
 async def test_the_story_never_says_the_house_opened_a_door(home, monkeypatch) -> None:

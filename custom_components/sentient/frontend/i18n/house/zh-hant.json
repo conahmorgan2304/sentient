@@ -1,4 +1,5 @@
 {
+ "In the 3D house, the story of the day also draws the way when somebody goes out by the gate.": "在 3D 房屋中，一天的故事現在也會畫出有人從大門外出時的路線。",
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "在 3D 房屋中，正在繪製路線的人不會再同時顯示為站在攝影機的視野裡。",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "背景 AI 試驗在資源允許時執行，並設有避免卡住的監控機制。0 表示沒有固定的每日上限。",
  "Structured background AI is learning only; its answers are not used.": "結構化背景 AI 僅學習；不使用它的回答。",
