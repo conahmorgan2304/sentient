@@ -1,4 +1,6 @@
 {
+ "Structured background AI is learning only; its answers are not used.": "A strukturált háttér-MI csak tanul; a válaszait nem használja fel.",
+ "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} érvényes formátum, {d}/{e} egyező döntés, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "A háttérben futó MI a szokásos szolgáltatót használja, amikor egy hangszatellit aktív, és egyszerre csak egy alternatív feladatot indít.",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "A Sentient újra felhasználja a meglévő Frigate-összefoglalót, ha az MQTT-üzenet nem érkezett meg, így elkerüli a felesleges MI-hívást.",
  "The sun, moon and clouds stay above the whole house in the 3D view.": "A Nap, a Hold és a felhők a 3D nézetben az egész ház felett maradnak.",

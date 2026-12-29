@@ -1,4 +1,6 @@
 {
+ "Structured background AI is learning only; its answers are not used.": "Struktureret baggrunds-AI lærer kun; dens svar bruges ikke.",
+ "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} gyldige formater, {d}/{e} ens beslutninger, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "Baggrunds-AI bruger den sædvanlige udbyder, mens en stemmesatellit er aktiv, og starter kun én alternativ opgave ad gangen.",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient genbruger et eksisterende Frigate-resumé, hvis MQTT-beskeden blev overset, så et unødvendigt AI-kald undgås.",
  "The sun, moon and clouds stay above the whole house in the 3D view.": "Solen, månen og skyerne forbliver over hele huset i 3D-visningen.",

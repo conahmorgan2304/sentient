@@ -1,4 +1,6 @@
 {
+ "Structured background AI is learning only; its answers are not used.": "结构化后台 AI 仅学习；不使用其回答。",
+ "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}：{b}/{c} 个有效格式，{d}/{e} 个一致决策，p95 {f} 毫秒",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "语音卫星处于活动状态时，后台 AI 会继续使用原有提供商，并且一次只启动一个替代任务。",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "如果漏收 MQTT 消息，Sentient 会重用现有的 Frigate 事件摘要，避免不必要的 AI 调用。",
  "The sun, moon and clouds stay above the whole house in the 3D view.": "在 3D 视图中，太阳、月亮和云朵会始终位于整栋房屋上方。",

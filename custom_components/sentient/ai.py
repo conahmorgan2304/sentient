@@ -95,6 +95,9 @@ class AIGate:
         from .hybrid_model import HybridModel
 
         self.hybrid = HybridModel(self)
+        from .background_trial import BackgroundTrial
+
+        self.background_trial = BackgroundTrial(self)
         from .voice_timing import VoiceTimings
 
         self.voice_timings = VoiceTimings(hass, changed=self._save)
@@ -120,6 +123,9 @@ class AIGate:
          self._routing_last_seen) = restore_observations(
             self.options, data.get("routing_observations"), dt_util.utcnow().timestamp())
         if data.get("routing_observations") and not self._observed_by_entity:
+            self._save()
+        self.background_trial.restore(data.get("background_structured_trial"))
+        if data.get("background_structured_trial") and not self.background_trial.saved():
             self._save()
         if self.options.get(CONF_HYBRID_AI_ROUTING):
             self.hybrid.restore(data.get("hybrid_text_jobs"))
@@ -165,7 +171,9 @@ class AIGate:
 
         routing = saved_observations(self.options, self._observed_by_entity, self._observed_by_family,
                                      self._routing_last_seen, dt_util.utcnow().timestamp())
+        trial = self.background_trial.saved()
         return {
+            **({"background_structured_trial": trial} if trial is not None else {}),
             **({"routing_observations": routing} if routing else {}),
             "language_phrases": saved_phrases(self),
             **({"hybrid_text_jobs": self.hybrid.saved()} if self.options.get(CONF_HYBRID_AI_ROUTING) else {}),
@@ -325,6 +333,7 @@ class AIGate:
     def invalidate_requests(self):
         """Prevent old jobs retrying or altering the current provider's health."""
         self._generation += 1
+        self.background_trial.cancel()
 
     def clear_routing_observations(self):
         self._observed_by_entity.clear()
@@ -355,6 +364,7 @@ class AIGate:
 
     def forget_sent(self, since: str | None = None, until: str | None = None) -> int:
         self.invalidate_requests()
+        self.background_trial.clear()
         before = len(self.sent)
         self.sent = [s for s in self.sent if since is not None
                      and (s["time"] < since or (until is not None and s["time"] > until))]
@@ -384,6 +394,13 @@ class AIGate:
         return await self.hass.services.async_call(
             "ai_task", "generate_data", data, blocking=True, return_response=True)
 
+    def _voice_active(self):
+        return any(satellite.state in {"listening", "processing", "responding"}
+                   for satellite in self.hass.states.async_all("assist_satellite"))
+
+    def _background_busy(self):
+        return self._routing_alternative_busy or getattr(self, "_routing_calibrating", False) or self._voice_active()
+
     async def async_call(self, data: dict[str, Any], timeout: float = TIMEOUT, *, retry_busy=True,
                          isolated_provider=False) -> dict[str, Any]:
         """Call AI Task with a time limit and leave usual-provider health alone for an isolated trial."""
@@ -392,6 +409,7 @@ class AIGate:
         synthetic = ACTIVE.get()
         generation, options = self._generation, self.options
         started_at = monotonic()
+        original_structure = data.get("structure")
         data = _structured(dict(data))
         if (self.options.get('automatic_language') and self.options.get('speak_house_language')
                 and isinstance(data.get('instructions'), str)
@@ -417,9 +435,7 @@ class AIGate:
                                                 or state.state == "unavailable"):
                 target = ai  # never route to an absent AI Task provider
                 proposal = {"switched": False, "reason": "alternative_unavailable"}
-            if proposal.get("switched") and (self._routing_alternative_busy or any(
-                    satellite.state in {"listening", "processing", "responding"}
-                    for satellite in self.hass.states.async_all("assist_satellite"))):
+            if proposal.get("switched") and self._background_busy():
                 # Do not start competing local jobs during an active voice turn, or
                 # queue several background requests on the same alternative model.
                 target = ai
@@ -538,6 +554,12 @@ class AIGate:
             self._record_outcome(data, True, round((monotonic() - started_at) * 1000))
             if cases is not None:
                 cases.case_put(data, response)
+            # Optional structured trials only observe the completed ordinary job.
+            # They cannot hold up or replace its answer, or affect provider health.
+            try:
+                self.background_trial.consider(data, response, original_structure)
+            except Exception:  # noqa: BLE001 -- the comparison must never break the real job
+                _LOGGER.debug("Could not start a background AI comparison")
         return response or {}
 
     def _backup(self, usual: str | None) -> str | None:

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.11.4
+
+- **Learn-only background AI trial** is an opt-in comparison of completed structured text jobs (announcements, tomorrow, reflections, briefing, story, memory tidy and fault write-ups) against the selected zero-estimate alternative. At most 12 a day, one at a time, with a bounded input, no extra primary calls, no use of candidate replies, interruption on active voice and passive Frigate headroom checks when Frigate is installed. Shows aggregate valid formats, decision agreements and latency in the AI routing status. Format and decision agreement are not prose accuracy; verify the alternative is local before enabling. Disabling clears the statistics; bounded aggregate samples persist for up to 14 days.
+
 ## 2.11.3
 
 - Before falling back to its own AI clip watch for a missing Frigate summary, Sentient checks the finished review on the local Frigate server. If the exact review already has its summary, it uses that instead. Missing, mismatched or unavailable metadata still follows the existing cover path; security warnings, camera settings and voice are unchanged.
