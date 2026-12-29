@@ -11,7 +11,6 @@
  "The features list no longer calls heating and auto-off unused while they are working.": "Список функцій більше не називає опалення та автоматичне вимкнення невикористаними, коли вони працюють.",
  "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.": "3D-будинок може показувати жалюзі, штори, ролети та гаражні ворота такими, якими вони є насправді, і рухати їх за вас. Додайте їх до вікон у розділі «Змінити план дому».",
  "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.": "У 3D-будинку з’явилося 27 нових предметів: від посудомийної машини й каміна до автомобіля та робота-газонокосарки, а також нові двері, сходинки, поручні та сонячні панелі. Прокручування над ним більше не перемикає світло, а хмари лишаються над дахом.",
- "This recording is too long to check for poses. The limit is 16 seconds.": "Цей запис задовгий для перевірки поз. Обмеження — 16 секунд.",
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate зайнятий або давно не повідомляв про свій стан. Спробуйте трохи згодом.",
  "Next pose frame": "Наступний кадр із позою",
  "Pose confidence {a}%": "Впевненість в оцінці пози {a}%",
@@ -2391,9 +2390,6 @@
  "Tap a picture to play the clip with the skeleton.": "Торкніться зображення, щоб відтворити кліп зі скелетом.",
  "Earlier checks": "Раніші перевірки",
  "Loading the clip…": "Завантаження кліпу…",
- "Part {a} of {b}": "Частина {a} з {b}",
- "Previous part": "Попередня частина",
- "Next part": "Наступна частина",
  "Newer check": "Новіша перевірка",
  "Older check": "Старіша перевірка",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Цей кліп не можна відтворити тут. Можливо, його вже немає або пристрій не підтримує його формат.",
@@ -2401,5 +2397,9 @@
  "Full screen": "На весь екран",
  "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "Пробна перевірка тіла показує скелет на своїх зображеннях. Торкніться одного, щоб відтворити кліп із ним.",
  "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Кліпи й зображення відкриваються у програвачі з кнопкою закриття, і кнопка «Назад» на телефоні теж його закриває.",
- "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Коли камера пропускає кадр, скелет чекає на Frigate і продовжує, а не здається."
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Коли камера пропускає кадр, скелет чекає на Frigate і продовжує, а не здається.",
+ "Sound": "Звук",
+ "Position in the recording": "Позиція в записі",
+ "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "Скелет тепер показується в довгих записах від початку до кінця, навіть якщо Frigate розділив візит на кілька кліпів.",
+ "This recording is too long to check for poses.": "Цей запис задовгий для перевірки поз."
 }

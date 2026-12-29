@@ -11,7 +11,6 @@
  "The features list no longer calls heating and auto-off unused while they are working.": "A funkciók listája már nem mondja használaton kívülinek a fűtést és az automatikus kikapcsolást, miközben működnek.",
  "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.": "A 3D-s ház a valódi állapotukban mutathatja a rolóidat, függönyeidet, redőnyeidet és garázsajtóidat, és mozgathatja is őket. Add hozzá őket az ablakaidhoz itt: „Ház alaprajzának szerkesztése”.",
  "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.": "A 3D-s házban 27 új dolgot helyezhetsz el, a mosogatógéptől és a kandallótól az autóig és a robotfűnyíróig, és vannak új ajtók, lépcsők, korlátok és napelemek is. Ha átgörgetsz rajta, már nem kapcsolnak a lámpák, és a felhők a tető fölött maradnak.",
- "This recording is too long to check for poses. The limit is 16 seconds.": "Ez a felvétel túl hosszú a testtartás ellenőrzéséhez. A korlát 16 másodperc.",
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "A Frigate elfoglalt, vagy nemrég nem jelentette az állapotát. Próbálja újra hamarosan.",
  "Next pose frame": "Következő képkocka testtartással",
  "Pose confidence {a}%": "A testtartás megbízhatósága {a}%",
@@ -2391,9 +2390,6 @@
  "Tap a picture to play the clip with the skeleton.": "Koppintson egy képre a klip lejátszásához a csontvázzal.",
  "Earlier checks": "Korábbi ellenőrzések",
  "Loading the clip…": "A klip betöltése…",
- "Part {a} of {b}": "{a}. rész, összesen {b}",
- "Previous part": "Előző rész",
- "Next part": "Következő rész",
  "Newer check": "Újabb ellenőrzés",
  "Older check": "Régebbi ellenőrzés",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Ez a klip itt nem játszható le. Lehet, hogy már nincs meg, vagy az eszköz nem támogatja a formátumát.",
@@ -2401,5 +2397,9 @@
  "Full screen": "Teljes képernyő",
  "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "A testellenőrzés próbája a képein mutatja a csontvázat. Koppintson az egyikre a klip lejátszásához vele együtt.",
  "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "A klipek és képek bezárás gombbal ellátott lejátszóban nyílnak meg, és a telefon Vissza gombja is bezárja.",
- "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Ha egy kamera kihagy egy képkockát, a csontváz megvárja a Frigate-et, és folytatja ahelyett, hogy feladná."
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Ha egy kamera kihagy egy képkockát, a csontváz megvárja a Frigate-et, és folytatja ahelyett, hogy feladná.",
+ "Sound": "Hang",
+ "Position in the recording": "Pozíció a felvételben",
+ "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "A csontváz mostantól a hosszú felvételeket is végigkíséri az elejétől a végéig, akkor is, ha a Frigate több klipre bontotta a látogatást.",
+ "This recording is too long to check for poses.": "Ez a felvétel túl hosszú a testtartás ellenőrzéséhez."
 }

@@ -11,7 +11,6 @@
  "The features list no longer calls heating and auto-off unused while they are working.": "Seznam funkcí už neoznačuje topení a automatické vypínání za nepoužívané, když pracují.",
  "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.": "3D dům umí ukázat rolety, závěsy a garážová vrata tak, jak opravdu jsou, a ovládat je. Přidej je k oknům v nabídce „Upravit plán domu“.",
  "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.": "3D dům má 27 nových věcí k umístění, od myčky a krbu po auto a robotickou sekačku, a k tomu nové dveře, schody, zábradlí a solární panely. Posouvání přes něj už nepřepíná světla a mraky zůstávají nad střechou.",
- "This recording is too long to check for poses. The limit is 16 seconds.": "Tento záznam je na kontrolu póz příliš dlouhý. Limit je 16 sekund.",
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate je zaneprázdněný nebo v poslední době nenahlásil svůj stav. Zkuste to za chvíli znovu.",
  "Next pose frame": "Další snímek postoje",
  "Pose confidence {a}%": "Spolehlivost postoje {a} %",
@@ -2391,9 +2390,6 @@
  "Tap a picture to play the clip with the skeleton.": "Klepnutím na obrázek přehrajete záznam s kostrou.",
  "Earlier checks": "Dřívější kontroly",
  "Loading the clip…": "Načítání záznamu…",
- "Part {a} of {b}": "Část {a} z {b}",
- "Previous part": "Předchozí část",
- "Next part": "Další část",
  "Newer check": "Novější kontrola",
  "Older check": "Starší kontrola",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Tento záznam zde nelze přehrát. Možná už neexistuje, nebo toto zařízení nepodporuje jeho formát.",
@@ -2401,5 +2397,9 @@
  "Full screen": "Celá obrazovka",
  "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "Zkouška kontroly těla ukazuje na svých obrázcích kostru. Klepnutím přehrajete záznam i s ní.",
  "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Záznamy a obrázky se otevírají v přehrávači s tlačítkem Zavřít a zavře ho i tlačítko Zpět v telefonu.",
- "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Když kamera vynechá snímek, kostra počká na Frigate a pokračuje, místo aby to vzdala."
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Když kamera vynechá snímek, kostra počká na Frigate a pokračuje, místo aby to vzdala.",
+ "Sound": "Zvuk",
+ "Position in the recording": "Pozice v záznamu",
+ "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "Kostra teď pokrývá dlouhé záznamy od začátku do konce, i když Frigate návštěvu rozdělil do několika klipů.",
+ "This recording is too long to check for poses.": "Tento záznam je na kontrolu póz příliš dlouhý."
 }

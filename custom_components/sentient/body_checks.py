@@ -15,7 +15,6 @@ import math
 import time
 from urllib.parse import quote
 
-from homeassistant.components.http.auth import async_sign_path
 from homeassistant.core import callback
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_call_later
@@ -364,14 +363,18 @@ class BodyChecks:
         return {i: row["picture"] for i in ids if (row := self.results.get(i)) and "picture" in row and row["camera"] in allowed}
 
     def track(self, event, part, observed_at):
-        """What the check of this very visit found, so playing its clip doesn't need Frigate or the pose app again."""
+        """What the check of this very visit found, so playing its clip doesn't need Frigate or the pose app again.
+
+        `part` counts pose_replay.pieces, which are the checked clips unless the visit was too long to check all of."""
         row = self.results.get(event) if self.enabled else None
         if not row or dt_util.utc_from_timestamp(row["start"]) != dt_util.parse_datetime(observed_at) or (part is None and row["parts"] > 1):
             return None
+        if row["parts"] > 1 and len(pose_replay.pieces(row["start"], row["end"])) != row["parts"]:
+            return None
         return next((unpack(track) for track in row.get("tracks", ()) if track["part"] == (part or 0)), None)
 
-    def clips(self, event, user, refresh_token_id):
-        """Where to play one checked visit: the whole clip, or the parts that were checked when it's a long one."""
+    def clip(self, event, user):
+        """Where to play one checked visit, and for a long one how many seconds in its picture is from."""
         row = self.results.get(event)
         rt = self.runtime()
         if (not self.enabled or not row or rt.speech.guest_mode
@@ -379,12 +382,12 @@ class BodyChecks:
             return None
         end = row.get("end") or (self._events().get(event) or {}).get("end")
         parts = protocol.visit_parts(row["start"], end) if end else []
-        paths = [f"/api/frigate/notifications/{quote(event, safe='')}/clip.mp4"]
-        if len(parts) > 1:
-            paths = [async_sign_path(self.hass, f"/api/frigate/recording/{quote(source[1], safe='')}/start/{first}/end/{last}",
-                                     timedelta(minutes=10), refresh_token_id=refresh_token_id) for first, last in parts]
+        cut = pose_replay.pieces(row["start"], end) if end else []
+        shown = min(row.get("picture", {}).get("part", 0), max(0, len(parts) - 1))
+        at = (cut[shown][2] if len(cut) == len(parts) else parts[shown][0]) - row["start"] if parts else 0
         return {"camera": f"camera.{row['camera']}", "observed_at": dt_util.utc_from_timestamp(row["start"]).isoformat(),
-                "paths": paths, "part": min(row.get("picture", {}).get("part", 0), len(paths) - 1), "skeleton": bool(end)}
+                "path": f"/api/frigate/notifications/{quote(event, safe='')}/clip.mp4", "long": len(parts) > 1, "at": at,
+                "skeleton": bool(end)}
 
     def forget(self, since, until=None):
         first, last = since.timestamp(), until if until is not None else time.time() + timedelta(days=1).total_seconds()

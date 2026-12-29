@@ -1355,7 +1355,7 @@ async def ws_visual_search(hass, connection, msg):
     vol.Required("event"): vol.All(str, vol.Length(min=1, max=160)),
     vol.Required("observed_at"): vol.All(str, vol.Length(min=1, max=48)),
     vol.Required("confirmed"): vol.All(bool, vol.In((True,))),
-    vol.Optional("part"): vol.All(int, vol.Range(min=0, max=5)),
+    vol.Optional("piece"): vol.All(int, vol.Range(min=0, max=899)),  # of a recording longer than one check
     vol.Optional("fresh"): bool,  # the kept check was of other bytes: look again
 })
 @websocket_api.require_admin
@@ -1382,6 +1382,24 @@ def ws_pose_replay(hass, connection, msg):
         return
     connection.subscriptions[msg["id"]] = cancel
     connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "sentient/pose_replay/clip",
+    vol.Required("events"): vol.All([vol.All(str, vol.Length(min=1, max=160))], vol.Length(min=1, max=40)),
+    vol.Optional("at", default=0): vol.All(vol.Any(int, float), vol.Range(min=0, max=86400)),
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_pose_clip(hass, connection, msg):
+    """The recording of one visit, cut into clips the overlay can check: the one that holds this moment."""
+    entry = _entry(hass)
+    found = entry and await entry.runtime_data.pose_replay.async_clip(
+        entry.runtime_data, connection.user, msg["events"], msg["at"], connection.refresh_token_id)
+    if not found:
+        connection.send_error(msg["id"], "unavailable", "Pose evidence is unavailable")
+        return
+    connection.send_result(msg["id"], found)
 
 
 @websocket_api.websocket_command({vol.Required("type"): "sentient/heating"})
@@ -1665,9 +1683,9 @@ def ws_body_check_pictures(hass: HomeAssistant, connection, msg: dict[str, Any])
 @websocket_api.require_admin
 @callback
 def ws_body_check_clip(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
-    """Where to play a checked visit, in the same parts the check used."""
+    """Where to play a checked visit."""
     entry = _entry(hass)
-    found = entry and entry.runtime_data.body_checks.clips(msg["event"], connection.user, connection.refresh_token_id)
+    found = entry and entry.runtime_data.body_checks.clip(msg["event"], connection.user)
     if not found:
         connection.send_error(msg["id"], "not_available", "That recording is no longer available")
         return
@@ -1940,6 +1958,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_visual_review)
     websocket_api.async_register_command(hass, ws_visual_search)
     websocket_api.async_register_command(hass, ws_pose_replay)
+    websocket_api.async_register_command(hass, ws_pose_clip)
     websocket_api.async_register_command(hass, ws_body_check_review)
     websocket_api.async_register_command(hass, ws_body_check_trial)
     websocket_api.async_register_command(hass, ws_body_check_pictures)

@@ -11,7 +11,6 @@
  "The features list no longer calls heating and auto-off unused while they are working.": "Listen over funktioner kalder ikke længere varme og automatisk slukning ubrugte, mens de arbejder.",
  "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.": "3D-huset kan vise dine rullegardiner, gardiner, skodder og garageporte, som de faktisk er, og styre dem for dig. Tilføj dem til dine vinduer i »Rediger husplanen«.",
  "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.": "3D-huset har 27 nye ting, du kan placere, fra opvaskemaskine og pejs til bil og robotplæneklipper, samt nye døre, trin, gelændere og solpaneler. Når du ruller hen over det, skifter lysene ikke længere, og skyerne bliver over taget.",
- "This recording is too long to check for poses. The limit is 16 seconds.": "Denne optagelse er for lang til at tjekke for kropsstillinger. Grænsen er 16 sekunder.",
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate er optaget eller har ikke meldt sin tilstand for nylig. Prøv igen om lidt.",
  "Next pose frame": "Næste billede med kropsstilling",
  "Pose confidence {a}%": "Sikkerhed for kropsstilling {a} %",
@@ -2391,9 +2390,6 @@
  "Tap a picture to play the clip with the skeleton.": "Tryk på et billede for at afspille klippet med skelettet.",
  "Earlier checks": "Tidligere kontroller",
  "Loading the clip…": "Indlæser klippet…",
- "Part {a} of {b}": "Del {a} af {b}",
- "Previous part": "Forrige del",
- "Next part": "Næste del",
  "Newer check": "Nyere kontrol",
  "Older check": "Ældre kontrol",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Klippet kan ikke afspilles her. Det findes måske ikke længere, eller enheden kan ikke afspille formatet.",
@@ -2401,5 +2397,9 @@
  "Full screen": "Fuld skærm",
  "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "Prøven med kropskontrol viser skelettet på sine billeder. Tryk på et for at afspille klippet med det.",
  "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Klip og billeder åbnes i en afspiller med en lukkeknap, og telefonens tilbageknap lukker den også.",
- "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Når et kamera taber et billede, venter skelettet på Frigate og fortsætter i stedet for at give op."
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Når et kamera taber et billede, venter skelettet på Frigate og fortsætter i stedet for at give op.",
+ "Sound": "Lyd",
+ "Position in the recording": "Position i optagelsen",
+ "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "Skelettet dækker nu lange optagelser fra start til slut, også når Frigate har delt besøget op i flere klip.",
+ "This recording is too long to check for poses.": "Denne optagelse er for lang til at tjekke for kropsstillinger."
 }

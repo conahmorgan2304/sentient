@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.12.2
+
+- **The pose overlay covers long recordings.** It refused anything over 16 seconds, so it said no to somebody hanging around for minutes. A longer recording is now cut into pieces that play one after another as one clip, with one time bar for all of it. Each piece waits for its skeleton if you have the overlay on, and the next one is checked while you watch. The limits that protect Frigate are the same.
+- **Clip** on a security visit plays every person event in it. Frigate often splits a longer visit into several. Nothing is shown twice, and the moments between them are left out.
+- Every person clip opened from the Sentient page offers **Show pose overlay**, not only those found by the search.
+- The body check player shows the whole of a long visit instead of only the parts that were checked.
+
 ## 2.12.1
 
 - Learn-only local background AI uses available resources rather than a fixed 12-comparisons-per-day limit or a one-minute cooldown. Set an optional daily comparison limit in Settings (zero means no fixed limit). Only one comparison runs at a time; existing privacy, voice, Frigate headroom and AI budget safeguards still apply. A recovery pause follows only interrupted or failed requests.

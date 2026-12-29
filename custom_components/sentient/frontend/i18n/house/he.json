@@ -11,7 +11,6 @@
  "The features list no longer calls heating and auto-off unused while they are working.": "רשימת התכונות כבר לא מציגה את החימום והכיבוי האוטומטי כלא בשימוש בזמן שהם פועלים.",
  "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.": "הבית התלת־ממדי יכול להציג את התריסים, הווילונות ודלתות המוסך כפי שהם באמת ולהזיז אותם בשבילכם. הוסיפו אותם לחלונות ב״עריכת תוכנית הבית״.",
  "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.": "בבית התלת־ממדי יש 27 פריטים חדשים להצבה, ממדיח כלים ואח ועד מכונית ומכסחת רובוטית, וגם דלתות, מדרגות, מעקות ולוחות סולאריים חדשים. גלילה מעליו כבר לא מחליפה אורות, והעננים נשארים מעל הגג.",
- "This recording is too long to check for poses. The limit is 16 seconds.": "ההקלטה ארוכה מדי לבדיקת תנוחות. המגבלה היא 16 שניות.",
  "Frigate is busy or hasn’t reported its health recently. Try again shortly.": "Frigate עמוס או לא דיווח לאחרונה על מצבו. נסו שוב בעוד רגע.",
  "Next pose frame": "תמונה הבאה עם תנוחת גוף",
  "Pose confidence {a}%": "ודאות תנוחת הגוף {a}%",
@@ -2391,9 +2390,6 @@
  "Tap a picture to play the clip with the skeleton.": "הקישו על תמונה כדי לנגן את הסרטון עם השלד.",
  "Earlier checks": "בדיקות קודמות",
  "Loading the clip…": "הסרטון נטען…",
- "Part {a} of {b}": "חלק {a} מתוך {b}",
- "Previous part": "החלק הקודם",
- "Next part": "החלק הבא",
  "Newer check": "בדיקה חדשה יותר",
  "Older check": "בדיקה ישנה יותר",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "אי אפשר לנגן את הסרטון הזה כאן. ייתכן שהוא נמחק, או שהמכשיר אינו תומך בפורמט שלו.",
@@ -2401,5 +2397,9 @@
  "Full screen": "מסך מלא",
  "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "ניסוי בדיקת הגוף מציג את השלד על התמונות שלו. הקישו על תמונה כדי לנגן את הסרטון איתו.",
  "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "סרטונים ותמונות נפתחים בנגן עם כפתור סגירה, וגם כפתור החזרה של הטלפון סוגר אותו.",
- "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "כשמצלמה מפספסת פריים, השלד ממתין ל-Frigate וממשיך במקום לוותר."
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "כשמצלמה מפספסת פריים, השלד ממתין ל-Frigate וממשיך במקום לוותר.",
+ "Sound": "צליל",
+ "Position in the recording": "מיקום בהקלטה",
+ "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "השלד מכסה עכשיו הקלטות ארוכות מההתחלה ועד הסוף, גם כש-Frigate פיצל את הביקור לכמה קטעים.",
+ "This recording is too long to check for poses.": "ההקלטה ארוכה מדי לבדיקת תנוחות."
 }
