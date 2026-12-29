@@ -94,3 +94,26 @@ def test_review_expiry_clears_payload_even_if_timer_has_not_run(hass):
     assert review.report("admin")["pending"] is None
     assert not review.act("admin", "accept", token)
     assert review.timer is None and not review.rows
+
+
+async def test_guest_switch_clears_pending_comparison_and_cancels_trial(hass):
+    from custom_components.sentient.switch import set_guest_mode
+
+    entry = await _setup(hass, ai_task_entity="ai_task.main", ai_routing_enabled=True,
+                         ai_routing_alternative="ai_task.local", ai_routing_alternative_cost=0,
+                         ai_routing_background_trial=True)
+    rt = entry.runtime_data
+    trial = rt.ai.background_trial
+    review = trial.review
+    assert review.arm("admin")
+    token = review.claim()
+    review.finish(token, "briefing", "private prompt", {"message": "private reference"},
+                  {"message": "private candidate"}, True, None)
+    assert review.report("admin")["pending"]["state"] == "ready"
+    with patch.object(trial, "cancel") as cancel:
+        set_guest_mode(hass, entry, True)
+        assert rt.speech.guest_mode
+        cancel.assert_called_once()
+    assert review.pending is None and review.timer is None
+    set_guest_mode(hass, entry, False)
+    assert review.report("admin")["pending"] is None

@@ -310,8 +310,9 @@ def set_guest_mode(hass: HomeAssistant, entry, on: bool) -> None:
     rt = entry.runtime_data
     speech = rt.speech
     if on:
-        rt.ai.background_trial.review.clear_pending()
-        rt.ai.background_trial.cancel()
+        if (trial := getattr(getattr(rt, "ai", None), "background_trial", None)) is not None:
+            trial.review.clear_pending()
+            trial.cancel()
         if (shadow := getattr(rt, "reflexes", None)) is not None:
             shadow.clear()
         if (inbox := getattr(rt, "task_inbox", None)) is not None:
