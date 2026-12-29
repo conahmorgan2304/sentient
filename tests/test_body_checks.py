@@ -62,6 +62,19 @@ def test_posture_from_landmarks(places, expected):
     assert posture.posture(squeezed, 400, 100) == expected
 
 
+def test_somebody_upright_whose_legs_run_off_the_picture_is_not_called_low():
+    # shoulders, hips and guessed knees as the doorbell saw a person standing right beside it, 640 by 480
+    close = [None] * 17
+    close[5], close[6], close[11], close[12] = (0.782, 0.687, 0.99), (0.682, 0.668, 0.99), (0.727, 0.901, 0.96), (0.685, 0.886, 0.96)
+    close[13], close[14] = (0.602, 0.867, 0.84), (0.665, 0.877, 0.62)
+    assert posture.posture(close, 640, 480) is None
+    assert posture.summarise([{**result([close], [close], [close]), "width": 640, "height": 480}], 1)["doing"] == {}
+    # crouching still counts when the feet are in view, or are hidden with plenty of picture below
+    assert posture.posture(body(CROUCHING), 100, 100) == "low"
+    hidden = {k: (x, y - 30) for k, (x, y) in CROUCHING.items() if k != "ankle"}
+    assert posture.posture(body(hidden), 100, 100) == "low"
+
+
 def test_one_odd_sample_is_not_reported_and_two_together_are():
     odd = posture.summarise([result([body(STANDING)], [body(CROUCHING)], [body(STANDING)], [body(STANDING)])], 1)
     assert odd["doing"] == {"standing": 2} and odd["found"] == 4

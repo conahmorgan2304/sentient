@@ -32,6 +32,9 @@ MAX_EVENT_AGE = 72 * 3600
 MAX_FPS = 10
 # What sampling faster than once a second needs. A healthy 5 FPS camera often reports 4.9.
 FAST_GUARD = {"min_process": 4.5, "max_skip": 0, "max_load": 55}
+# A camera whose own picture stalled this often in the last hour has a poor connection, so its lost frames say nothing
+# about how busy the machine is.
+UNSTEADY_STALLS = 3
 MAX_PEOPLE = 12
 COCO_POINTS = 17
 CONFIDENCE = 0.5
@@ -146,15 +149,28 @@ def _rate(value, ceiling=100, percent=False):
     return number(value, 0, ceiling)
 
 
+def _unsteady(row):
+    """Whether Frigate says this camera's own connection keeps stalling. Older Frigate versions don't say."""
+    stalls = row.get("stalls_last_hour")
+    return type(stalls) is int and stalls >= UNSTEADY_STALLS
+
+
 def healthy(stats, now, guard, camera, *, max_age):
-    """Fail closed on incomplete, old, unbound or overloaded Frigate telemetry."""
+    """Fail closed on incomplete, old, unbound or overloaded Frigate telemetry.
+
+    Lost frames count on every camera with a steady connection. One that keeps stalling is left out, because it loses
+    frames on an idle machine too, but only while a steady camera is there to show whether the machine keeps up. The
+    processor and graphics limits always apply.
+    """
     try:
         age = now - number(stats["service"]["last_updated"], 1, now)
         cameras = stats["cameras"]
         if not isinstance(cameras, dict) or camera not in cameras or len(cameras) > 128 or age > max_age:
             return False
-        if any(_rate(row["process_fps"], 1000) < guard["min_process"]
-               or _rate(row["skipped_fps"], 1000) > guard["max_skip"] for row in cameras.values()):
+        behind = {name: _rate(row["process_fps"], 1000) < guard["min_process"]
+                  or _rate(row["skipped_fps"], 1000) > guard["max_skip"] for name, row in cameras.items()}
+        steady = [name for name, row in cameras.items() if not _unsteady(row)]
+        if any(behind[name] for name in steady or cameras):
             return False
         gpu = stats["gpu_usages"]
         return bool(isinstance(gpu, dict) and 0 < len(gpu) <= 16

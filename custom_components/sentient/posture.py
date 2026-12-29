@@ -10,6 +10,7 @@ import math
 from .pose_protocol import sample_step
 
 POSTURES = ("standing", "low", "bent", "lying")
+STANDING_LEG = 1.25  # torso lengths from hip to ankle, at least, when somebody is upright
 MOVED = 0.5  # of a torso length each second, across the picture or towards the camera
 
 
@@ -42,8 +43,12 @@ def posture(points, width, height):
             return "lying"
         return "bent" if leg is not None and leg > 1.0 else None
     if lean < 45 and thigh is not None and thigh < 0.45 and (leg is None or leg < 1.3):
+        # Close to the camera the legs run off the bottom of the picture and the knees are guessed beside the hips,
+        # so with no feet in sight and no room for a standing leg, somebody upright looks the same as somebody low.
+        if leg is None and height - hip[1] < STANDING_LEG * torso:
+            return None
         return "low"
-    if lean < 30 and ((leg is not None and leg > 1.25) or (leg is None and thigh > 0.7)):
+    if lean < 30 and ((leg is not None and leg > STANDING_LEG) or (leg is None and thigh > 0.7)):
         return "standing"
     return None
 
