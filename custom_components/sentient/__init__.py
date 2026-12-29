@@ -1264,6 +1264,10 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
     old = entry.runtime_data.options
     if old.get(CONF_AI_TASK_ENTITY) != options.get(CONF_AI_TASK_ENTITY):
         entry.runtime_data.ai.reset_provider_health()
+    from .model_routing import provider_pair
+
+    if provider_pair(old) != provider_pair(options):
+        entry.runtime_data.ai.clear_routing_observations()
     keep_pack = (all(options.get(k) for k in ('remember_language_phrases', 'automatic_language', 'speak_house_language'))
                  and selected_language(hass, old) == selected_language(hass, options)
                  and old.get('ai_task_entity') == options.get('ai_task_entity'))

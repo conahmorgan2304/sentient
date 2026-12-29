@@ -14,6 +14,11 @@ Fixed:
 - The setup doctor said Frigate was offline in a house without Frigate, and the warning never went away (#542). An MQTT broker can keep an old "offline" message for Frigate, so the two Frigate warnings now appear only where the Frigate integration is set up.
 - Each problem in the setup doctor has a **Check again** button. The words "CHECK" and "FIX" looked like buttons but did nothing.
 
+## 2.10.1
+
+- AI Task routing retains bounded, recent calibration and text-job outcomes across restarts, and clears them when the provider pair changes or routing is disabled.
+- Short welcome messages, daily digests and plain-text briefings can use a calibrated cheaper provider; long requests, structured jobs and camera analysis keep their existing provider. Failed or empty alternative replies retry the primary without incorrectly reporting a primary outage. Calibration probes are isolated and check the expected reply.
+
 ## 2.10.0
 
 The 3D house gets blinds, and the requests from discussion #538.

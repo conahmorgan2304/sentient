@@ -74,3 +74,23 @@ async def test_demoted_job_recovers_only_after_explicit_admin_reset(hass, hass_w
         assert ("ai_task.main", "evening summary") in rt.ai._observed_by_family
         assert ("ai_task.alternative", "evening summary") not in rt.ai._observed_by_family
         paid.assert_not_called()
+
+
+async def test_probe_is_isolated_and_records_only_a_matching_reply(hass, hass_ws_client):
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    rt.options.update({"ai_routing_enabled": True, "ai_task_entity": "ai_task.main",
+                       "ai_routing_alternative": "ai_task.alternative"})
+    hass.states.async_set("ai_task.alternative", "idle")
+    ws = await hass_ws_client(hass)
+    with patch.object(rt.ai, "spend", return_value=True), patch.object(
+        rt.ai, "async_call", new_callable=AsyncMock, return_value={"data": "wrong"}
+    ) as call:
+        await ws.send_json({"id": 1, "type": "sentient/ai/routing/calibrate",
+                            "action": "run", "provider": "alternative"})
+        result = await ws.receive_json()
+        assert result["success"]
+        assert call.call_args.kwargs["isolated_provider"] is True
+        assert call.call_args.kwargs["retry_busy"] is False
+    assert list(rt.ai._observed_by_entity["ai_task.alternative"])[-1][0] is False
+    assert rt.ai.fails_in_row == 0

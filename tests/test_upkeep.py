@@ -419,3 +419,24 @@ def test_items_told_before_are_taken_out_of_the_briefing() -> None:
     assert out["to_do"] == {"To do": ["Ring the dentist"]}
     assert out["open_now"] == ["Bedroom window"]  # what's open now is always said
     assert drop_told(yesterday, briefing_keys(yesterday)) == {"system": {"CPU": "45 °C"}, "open_now": ["Bedroom window"]}
+
+
+async def test_short_digest_uses_calibrated_alternative(hass):
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    rt.options.update({"ai_routing_enabled": True, "ai_task_entity": "ai_task.main",
+                       "ai_routing_alternative": "ai_task.fast", "ai_routing_primary_cost": 0.01,
+                       "ai_routing_alternative_cost": 0, "ai_routing_max_p95_ms": 4000})
+    hass.states.async_set("ai_task.main", "idle")
+    hass.states.async_set("ai_task.fast", "idle")
+    for entity in ("ai_task.main", "ai_task.fast"):
+        for _ in range(20):
+            rt.ai._record_outcome({"entity_id": entity, "task_name": "Sentient routing calibration"}, True, 100)
+    calls = _ai(hass, "A quiet day.")
+    from custom_components.sentient.upkeep import Upkeep
+    upkeep = Upkeep(hass, lambda: rt)
+    result = await upkeep._ai("Sentient: daily digest", "Summarise this fictional test day.", None)
+    assert result == "A quiet day."
+    assert calls[-1].data["entity_id"] == "ai_task.fast"
+    await upkeep._ai("Sentient: tidy memory", "test", {"remove": {"selector": {"text": {}}}})
+    assert calls[-1].data["entity_id"] == "ai_task.main"

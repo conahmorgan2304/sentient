@@ -8,11 +8,12 @@ provider because successful text jobs do not establish those capabilities.
 from __future__ import annotations
 
 import math
+from collections import deque
 from typing import Any
 
 
 def stats(rows: list[tuple[bool, int]], *, minimum: int = 20) -> dict[str, Any]:
-    valid = [(ok, ms) for ok, ms in rows[-100:]
+    valid = [(ok, ms) for ok, ms in list(rows)[-100:]
              if type(ok) is bool and isinstance(ms, (float, int)) and math.isfinite(ms) and 0 <= ms <= 600000]
     n = len(valid)
     if n < minimum:
@@ -41,6 +42,10 @@ def choose(options: dict[str, Any], data: dict[str, Any], observations: dict[str
         return {**result, "reason": "explicit_or_multimodal_or_structured"}
     if not str(data.get("task_name") or "").startswith("Sentient"):
         return {**result, "reason": "unknown_task"}
+    # Keep the larger provider for a long digest or briefing. A small local
+    # model's context is not established by a short availability probe.
+    if len(str(data.get("instructions") or "")) > 6000:
+        return {**result, "reason": "long_text_job"}
     secondary = options.get("ai_routing_alternative")
     if not isinstance(default_entity, str) or not isinstance(secondary, str) or (
         not default_entity.startswith("ai_task.") or not secondary.startswith("ai_task.")
@@ -79,3 +84,71 @@ def choose(options: dict[str, Any], data: dict[str, Any], observations: dict[str
     return {"entity_id": secondary, "switched": True,
             "reason": "cheaper_estimated_cost_with_measured_service_reliability",
             "estimate_only": True, "billed_cost_known": False}
+
+
+# Only the actual, fixed text-only background jobs need persistent per-kind
+# penalties. Dynamic task names can contain a household question or spot name.
+PERSISTED_FAMILIES = frozenset({"daily digest", "briefing", "welcome home"})
+ROUTING_KEEP_SECONDS = 14 * 24 * 60 * 60
+
+
+def provider_pair(options):
+    if options.get("ai_routing_enabled") is not True:
+        return None
+    pair = (options.get("ai_task_entity"), options.get("ai_routing_alternative"))
+    if all(isinstance(p, str) and p.startswith("ai_task.") for p in pair) and pair[0] != pair[1]:
+        return pair
+    return None
+
+
+def _valid_rows(rows, limit):
+    if not isinstance(rows, list):
+        return deque(maxlen=limit)
+    return deque(((ok, ms) for row in rows[-limit:] if isinstance(row, (tuple, list))
+                  and len(row) == 2 for ok, ms in (row,)
+                  if type(ok) is bool and type(ms) is int and 0 <= ms <= 600000),
+                 maxlen=limit)
+
+
+def saved_observations(options, by_entity, by_family, last_seen, now):
+    """Persist only bounded service metadata for the two opted-in providers."""
+    pair = provider_pair(options)
+    if not pair:
+        return None
+    providers = {}
+    for provider in pair:
+        stamp = last_seen.get(provider)
+        if type(stamp) not in (int, float) or not math.isfinite(stamp) or not 0 <= now - stamp <= ROUTING_KEEP_SECONDS:
+            continue
+        providers[provider] = {
+            "seen": stamp,
+            "rows": list(_valid_rows(list(by_entity.get(provider, ())), 100)),
+            "families": {kind: list(_valid_rows(list(by_family.get((provider, kind), ())), 50))
+                         for kind in sorted(PERSISTED_FAMILIES) if (provider, kind) in by_family},
+        }
+    return {"providers": list(pair), "samples": providers}
+
+
+def restore_observations(options, stored, now):
+    """Never apply samples from another pair, malformed data or an old trial."""
+    pair = provider_pair(options)
+    entities, families, seen = {}, {}, {}
+    if (not pair or not isinstance(stored, dict) or stored.get("providers") != list(pair)
+            or not isinstance(stored.get("samples"), dict)):
+        return entities, families, seen
+    for provider in pair:
+        row = stored["samples"].get(provider)
+        if not isinstance(row, dict):
+            continue
+        stamp = row.get("seen")
+        if type(stamp) not in (int, float) or not math.isfinite(stamp) or not 0 <= now - stamp <= ROUTING_KEEP_SECONDS:
+            continue
+        samples = _valid_rows(row.get("rows"), 100)
+        if not samples:
+            continue
+        entities[provider], seen[provider] = samples, stamp
+        if isinstance(row.get("families"), dict):
+            for kind in PERSISTED_FAMILIES:
+                if samples := _valid_rows(row["families"].get(kind), 50):
+                    families[provider, kind] = samples
+    return entities, families, seen
