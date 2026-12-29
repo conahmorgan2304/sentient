@@ -2395,5 +2395,8 @@
  "Older check": "فحص أقدم",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "لا يمكن تشغيل هذا المقطع هنا. ربما حُذف، أو أن هذا الجهاز لا يدعم صيغته.",
  "Waiting for Frigate to catch up. The skeleton will come by itself.": "بانتظار أن يلحق Frigate. سيظهر الهيكل تلقائيًا.",
- "Full screen": "ملء الشاشة"
+ "Full screen": "ملء الشاشة",
+ "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "تعرض تجربة فحص الجسم الهيكل على صورها. اضغط على صورة لتشغيل المقطع معه.",
+ "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "تُفتح المقاطع والصور في مشغّل به زر إغلاق، ويغلقه أيضًا زر الرجوع في الهاتف.",
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "عندما تُسقط كاميرا إطارًا، ينتظر الهيكل Frigate ثم يتابع بدلًا من التوقف."
 }

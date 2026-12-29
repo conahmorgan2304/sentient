@@ -2395,5 +2395,8 @@
  "Older check": "Старіша перевірка",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Цей кліп не можна відтворити тут. Можливо, його вже немає або пристрій не підтримує його формат.",
  "Waiting for Frigate to catch up. The skeleton will come by itself.": "Очікування, доки Frigate надолужить. Скелет з'явиться сам.",
- "Full screen": "На весь екран"
+ "Full screen": "На весь екран",
+ "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "Пробна перевірка тіла показує скелет на своїх зображеннях. Торкніться одного, щоб відтворити кліп із ним.",
+ "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Кліпи й зображення відкриваються у програвачі з кнопкою закриття, і кнопка «Назад» на телефоні теж його закриває.",
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Коли камера пропускає кадр, скелет чекає на Frigate і продовжує, а не здається."
 }

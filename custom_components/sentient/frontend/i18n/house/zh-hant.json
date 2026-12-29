@@ -2395,5 +2395,8 @@
  "Older check": "較早的一次檢查",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "無法在此播放該片段。它可能已不存在，或此裝置不支援其格式。",
  "Waiting for Frigate to catch up. The skeleton will come by itself.": "正在等待 Frigate 跟上。骨架會自動出現。",
- "Full screen": "全螢幕"
+ "Full screen": "全螢幕",
+ "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "身體檢查試用會在圖片上顯示骨架。點按圖片即可播放帶骨架的片段。",
+ "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "片段和圖片會在帶關閉按鈕的播放器中開啟，手機的返回鍵也能關閉它。",
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "當攝影機掉幀時，骨架會等待 Frigate 並繼續，而不是放棄。"
 }

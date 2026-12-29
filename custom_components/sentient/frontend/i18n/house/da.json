@@ -2395,5 +2395,8 @@
  "Older check": "Ældre kontrol",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Klippet kan ikke afspilles her. Det findes måske ikke længere, eller enheden kan ikke afspille formatet.",
  "Waiting for Frigate to catch up. The skeleton will come by itself.": "Venter på, at Frigate følger med igen. Skelettet kommer af sig selv.",
- "Full screen": "Fuld skærm"
+ "Full screen": "Fuld skærm",
+ "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "Prøven med kropskontrol viser skelettet på sine billeder. Tryk på et for at afspille klippet med det.",
+ "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Klip og billeder åbnes i en afspiller med en lukkeknap, og telefonens tilbageknap lukker den også.",
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Når et kamera taber et billede, venter skelettet på Frigate og fortsætter i stedet for at give op."
 }

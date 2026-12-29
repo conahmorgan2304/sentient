@@ -2395,5 +2395,8 @@
  "Older check": "Vanhempi tarkistus",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Tätä leikettä ei voi toistaa täällä. Se on ehkä poistettu, tai laite ei tue sen muotoa.",
  "Waiting for Frigate to catch up. The skeleton will come by itself.": "Odotetaan, että Frigate pysyy taas mukana. Luuranko tulee itsestään.",
- "Full screen": "Koko näyttö"
+ "Full screen": "Koko näyttö",
+ "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "Kehontarkistuksen kokeilu näyttää luurangon kuvissaan. Napauta kuvaa, niin leike toistetaan sen kanssa.",
+ "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Leikkeet ja kuvat avautuvat soittimeen, jossa on sulkupainike, ja myös puhelimen takaisin-painike sulkee sen.",
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Kun kamera pudottaa kuvan, luuranko odottaa Frigatea ja jatkaa eikä luovuta."
 }

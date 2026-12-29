@@ -2395,5 +2395,8 @@
  "Older check": "Verificare mai veche",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Acest clip nu poate fi redat aici. Poate că nu mai există sau dispozitivul nu acceptă formatul.",
  "Waiting for Frigate to catch up. The skeleton will come by itself.": "Se așteaptă ca Frigate să recupereze. Scheletul va apărea singur.",
- "Full screen": "Ecran complet"
+ "Full screen": "Ecran complet",
+ "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "Proba de verificare a corpului arată scheletul pe imaginile sale. Atinge una pentru a reda clipul cu el.",
+ "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Clipurile și imaginile se deschid într-un player cu buton de închidere, iar butonul Înapoi al telefonului îl închide și el.",
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Când o cameră pierde un cadru, scheletul așteaptă Frigate și continuă în loc să renunțe."
 }

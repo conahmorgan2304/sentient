@@ -2395,5 +2395,8 @@
  "Older check": "בדיקה ישנה יותר",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "אי אפשר לנגן את הסרטון הזה כאן. ייתכן שהוא נמחק, או שהמכשיר אינו תומך בפורמט שלו.",
  "Waiting for Frigate to catch up. The skeleton will come by itself.": "ממתין ש-Frigate ידביק את הקצב. השלד יופיע מעצמו.",
- "Full screen": "מסך מלא"
+ "Full screen": "מסך מלא",
+ "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "ניסוי בדיקת הגוף מציג את השלד על התמונות שלו. הקישו על תמונה כדי לנגן את הסרטון איתו.",
+ "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "סרטונים ותמונות נפתחים בנגן עם כפתור סגירה, וגם כפתור החזרה של הטלפון סוגר אותו.",
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "כשמצלמה מפספסת פריים, השלד ממתין ל-Frigate וממשיך במקום לוותר."
 }

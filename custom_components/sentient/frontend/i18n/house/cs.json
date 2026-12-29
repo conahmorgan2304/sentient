@@ -2395,5 +2395,8 @@
  "Older check": "Starší kontrola",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Tento záznam zde nelze přehrát. Možná už neexistuje, nebo toto zařízení nepodporuje jeho formát.",
  "Waiting for Frigate to catch up. The skeleton will come by itself.": "Čeká se, až to Frigate dožene. Kostra se objeví sama.",
- "Full screen": "Celá obrazovka"
+ "Full screen": "Celá obrazovka",
+ "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "Zkouška kontroly těla ukazuje na svých obrázcích kostru. Klepnutím přehrajete záznam i s ní.",
+ "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Záznamy a obrázky se otevírají v přehrávači s tlačítkem Zavřít a zavře ho i tlačítko Zpět v telefonu.",
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Když kamera vynechá snímek, kostra počká na Frigate a pokračuje, místo aby to vzdala."
 }

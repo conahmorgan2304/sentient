@@ -2395,5 +2395,8 @@
  "Older check": "더 오래된 확인",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "이 클립은 여기서 재생할 수 없습니다. 삭제되었거나 이 기기가 형식을 지원하지 않을 수 있습니다.",
  "Waiting for Frigate to catch up. The skeleton will come by itself.": "Frigate가 따라잡기를 기다리는 중입니다. 골격은 저절로 나타납니다.",
- "Full screen": "전체 화면"
+ "Full screen": "전체 화면",
+ "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "신체 확인 시험이 사진 위에 골격을 표시합니다. 하나를 누르면 골격과 함께 클립이 재생됩니다.",
+ "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "클립과 사진이 닫기 버튼이 있는 플레이어에서 열리며, 휴대폰의 뒤로 버튼으로도 닫힙니다.",
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "카메라가 프레임을 놓치면 골격은 포기하지 않고 Frigate를 기다렸다가 계속합니다."
 }

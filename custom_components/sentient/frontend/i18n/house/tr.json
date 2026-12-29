@@ -2395,5 +2395,8 @@
  "Older check": "Daha eski kontrol",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Bu klip burada oynatılamıyor. Artık olmayabilir veya bu cihaz biçimini desteklemiyor olabilir.",
  "Waiting for Frigate to catch up. The skeleton will come by itself.": "Frigate'in yetişmesi bekleniyor. İskelet kendiliğinden gelecek.",
- "Full screen": "Tam ekran"
+ "Full screen": "Tam ekran",
+ "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "Vücut kontrolü denemesi resimlerinde iskeleti gösteriyor. Klibi onunla oynatmak için birine dokunun.",
+ "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Klipler ve resimler kapat düğmesi olan bir oynatıcıda açılıyor; telefonun Geri düğmesi de onu kapatıyor.",
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Bir kamera kare atladığında iskelet vazgeçmek yerine Frigate'i bekleyip devam ediyor."
 }

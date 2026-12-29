@@ -2395,5 +2395,8 @@
  "Older check": "Vérification plus ancienne",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Ce clip ne peut pas être lu ici. Il n'existe peut-être plus, ou cet appareil ne prend pas en charge son format.",
  "Waiting for Frigate to catch up. The skeleton will come by itself.": "En attente que Frigate rattrape son retard. Le squelette apparaîtra tout seul.",
- "Full screen": "Plein écran"
+ "Full screen": "Plein écran",
+ "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "L'essai de vérification du corps montre le squelette sur ses images. Touchez-en une pour lire le clip avec lui.",
+ "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Les clips et les images s'ouvrent dans un lecteur avec un bouton de fermeture, et le bouton Retour du téléphone le ferme aussi.",
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Quand une caméra perd une image, le squelette attend Frigate et reprend au lieu d'abandonner."
 }

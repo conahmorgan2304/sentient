@@ -2395,5 +2395,8 @@
  "Older check": "Régebbi ellenőrzés",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Ez a klip itt nem játszható le. Lehet, hogy már nincs meg, vagy az eszköz nem támogatja a formátumát.",
  "Waiting for Frigate to catch up. The skeleton will come by itself.": "Várakozás, amíg a Frigate utoléri magát. A csontváz magától megjelenik.",
- "Full screen": "Teljes képernyő"
+ "Full screen": "Teljes képernyő",
+ "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "A testellenőrzés próbája a képein mutatja a csontvázat. Koppintson az egyikre a klip lejátszásához vele együtt.",
+ "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "A klipek és képek bezárás gombbal ellátott lejátszóban nyílnak meg, és a telefon Vissza gombja is bezárja.",
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Ha egy kamera kihagy egy képkockát, a csontváz megvárja a Frigate-et, és folytatja ahelyett, hogy feladná."
 }

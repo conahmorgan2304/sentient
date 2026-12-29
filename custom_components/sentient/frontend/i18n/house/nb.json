@@ -2395,5 +2395,8 @@
  "Older check": "Eldre sjekk",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Klippet kan ikke spilles av her. Det finnes kanskje ikke lenger, eller enheten støtter ikke formatet.",
  "Waiting for Frigate to catch up. The skeleton will come by itself.": "Venter på at Frigate skal ta seg inn igjen. Skjelettet kommer av seg selv.",
- "Full screen": "Fullskjerm"
+ "Full screen": "Fullskjerm",
+ "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "Prøven med kroppssjekk viser skjelettet på bildene sine. Trykk på ett for å spille av klippet med det.",
+ "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Klipp og bilder åpnes i en spiller med lukkeknapp, og telefonens tilbakeknapp lukker den også.",
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Når et kamera mister et bilde, venter skjelettet på Frigate og fortsetter i stedet for å gi opp."
 }

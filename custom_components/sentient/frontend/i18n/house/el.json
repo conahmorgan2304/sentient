@@ -2395,5 +2395,8 @@
  "Older check": "Παλαιότερος έλεγχος",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Αυτό το κλιπ δεν μπορεί να παίξει εδώ. Ίσως δεν υπάρχει πια ή η συσκευή δεν υποστηρίζει τη μορφή του.",
  "Waiting for Frigate to catch up. The skeleton will come by itself.": "Αναμονή μέχρι να προλάβει το Frigate. Ο σκελετός θα εμφανιστεί μόνος του.",
- "Full screen": "Πλήρης οθόνη"
+ "Full screen": "Πλήρης οθόνη",
+ "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "Η δοκιμή ελέγχου σώματος δείχνει τον σκελετό στις εικόνες της. Πατήστε μία για να παίξει το κλιπ μαζί του.",
+ "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Τα κλιπ και οι εικόνες ανοίγουν σε πρόγραμμα αναπαραγωγής με κουμπί κλεισίματος, και το κουμπί Πίσω του κινητού το κλείνει επίσης.",
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Όταν μια κάμερα χάνει ένα καρέ, ο σκελετός περιμένει το Frigate και συνεχίζει αντί να τα παρατά."
 }

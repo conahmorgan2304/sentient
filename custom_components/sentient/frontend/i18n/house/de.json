@@ -2395,5 +2395,8 @@
  "Older check": "Ältere Prüfung",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Dieser Clip kann hier nicht abgespielt werden. Vielleicht gibt es ihn nicht mehr, oder dieses Gerät unterstützt sein Format nicht.",
  "Waiting for Frigate to catch up. The skeleton will come by itself.": "Warten, bis Frigate wieder nachkommt. Das Skelett erscheint von selbst.",
- "Full screen": "Vollbild"
+ "Full screen": "Vollbild",
+ "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "Der Körperprüfungs-Test zeigt das Skelett auf seinen Bildern. Tippe auf eines, um den Clip damit abzuspielen.",
+ "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Clips und Bilder öffnen sich in einem Player mit Schließen-Knopf, und die Zurück-Taste des Handys schließt ihn auch.",
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Wenn eine Kamera ein Bild verliert, wartet das Skelett auf Frigate und macht weiter, statt aufzugeben."
 }

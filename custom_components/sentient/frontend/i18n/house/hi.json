@@ -2395,5 +2395,8 @@
  "Older check": "पुरानी जाँच",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "यह क्लिप यहाँ नहीं चल सकती। शायद यह अब मौजूद नहीं है, या यह डिवाइस इसका फ़ॉर्मेट नहीं चला सकता।",
  "Waiting for Frigate to catch up. The skeleton will come by itself.": "Frigate के संभलने का इंतज़ार है। कंकाल अपने आप आ जाएगा।",
- "Full screen": "पूरी स्क्रीन"
+ "Full screen": "पूरी स्क्रीन",
+ "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "शरीर जाँच का परीक्षण अब अपनी तस्वीरों पर कंकाल दिखाता है। उसके साथ क्लिप चलाने के लिए किसी एक पर टैप करें।",
+ "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "क्लिप और तस्वीरें अब बंद करने के बटन वाले प्लेयर में खुलती हैं, और फ़ोन का बैक बटन भी उसे बंद करता है।",
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "जब कोई कैमरा एक फ़्रेम छोड़ देता है, तो कंकाल हार मानने के बजाय Frigate का इंतज़ार करके आगे बढ़ता है।"
 }

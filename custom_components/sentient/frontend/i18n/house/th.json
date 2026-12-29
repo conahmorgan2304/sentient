@@ -2395,5 +2395,8 @@
  "Older check": "การตรวจที่เก่ากว่า",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "เล่นคลิปนี้ที่นี่ไม่ได้ คลิปอาจถูกลบไปแล้ว หรืออุปกรณ์นี้ไม่รองรับรูปแบบไฟล์",
  "Waiting for Frigate to catch up. The skeleton will come by itself.": "กำลังรอให้ Frigate ตามทัน โครงร่างจะปรากฏเอง",
- "Full screen": "เต็มหน้าจอ"
+ "Full screen": "เต็มหน้าจอ",
+ "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "การทดลองตรวจร่างกายแสดงโครงร่างบนภาพ แตะภาพเพื่อเล่นคลิปพร้อมโครงร่าง",
+ "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "คลิปและภาพเปิดในเครื่องเล่นที่มีปุ่มปิด และปุ่มย้อนกลับของโทรศัพท์ก็ปิดได้เช่นกัน",
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "เมื่อกล้องทำเฟรมหลุด โครงร่างจะรอ Frigate แล้วทำงานต่อแทนที่จะยอมแพ้"
 }

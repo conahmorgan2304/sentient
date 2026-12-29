@@ -2395,5 +2395,8 @@
  "Older check": "Verificação mais antiga",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Este clipe não pode ser reproduzido aqui. Talvez não exista mais, ou este dispositivo não aceita o formato.",
  "Waiting for Frigate to catch up. The skeleton will come by itself.": "Esperando o Frigate se recuperar. O esqueleto aparecerá sozinho.",
- "Full screen": "Tela cheia"
+ "Full screen": "Tela cheia",
+ "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "O teste de verificação corporal mostra o esqueleto nas imagens. Toque em uma para reproduzir o clipe com ele.",
+ "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Clipes e imagens abrem em um player com botão de fechar, e o botão Voltar do celular também o fecha.",
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Quando uma câmera perde um quadro, o esqueleto espera o Frigate e continua em vez de desistir."
 }

@@ -2395,5 +2395,8 @@
  "Older check": "古いチェック",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "このクリップはここでは再生できません。すでに削除されたか、この端末が形式に対応していない可能性があります。",
  "Waiting for Frigate to catch up. The skeleton will come by itself.": "Frigateが追いつくのを待っています。骨格は自動的に表示されます。",
- "Full screen": "全画面"
+ "Full screen": "全画面",
+ "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "ボディチェックの試用で、画像に骨格が表示されます。タップすると骨格付きでクリップを再生します。",
+ "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "クリップと画像は閉じるボタン付きのプレーヤーで開き、スマホの戻るボタンでも閉じられます。",
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "カメラがフレームを落としても、骨格はあきらめずにFrigateを待って続行します。"
 }

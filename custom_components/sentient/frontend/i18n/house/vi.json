@@ -2395,5 +2395,8 @@
  "Older check": "Lần kiểm tra cũ hơn",
  "This clip can't be played here. It may be gone, or this device can't play its format.": "Không thể phát đoạn phim này ở đây. Có thể nó không còn nữa, hoặc thiết bị này không hỗ trợ định dạng.",
  "Waiting for Frigate to catch up. The skeleton will come by itself.": "Đang chờ Frigate bắt kịp. Khung xương sẽ tự xuất hiện.",
- "Full screen": "Toàn màn hình"
+ "Full screen": "Toàn màn hình",
+ "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.": "Đợt thử kiểm tra cơ thể hiện khung xương trên ảnh. Chạm vào một ảnh để phát đoạn phim kèm khung xương.",
+ "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.": "Đoạn phim và ảnh mở trong trình phát có nút đóng, và nút Quay lại của điện thoại cũng đóng được.",
+ "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.": "Khi một camera bị rớt khung hình, khung xương chờ Frigate rồi tiếp tục thay vì bỏ cuộc."
 }
