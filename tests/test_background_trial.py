@@ -140,7 +140,7 @@ async def test_voice_interrupt_cancels_trial_and_does_not_publish_output(hass):
     await gate.async_flush()
 
 
-def test_frigate_headroom_and_pose_work_protect_cameras(hass):
+def test_frigate_headroom_protects_cameras(hass):
     from pytest_homeassistant_custom_component.common import MockConfigEntry
     from custom_components.sentient.background_trial import resources_ready
 
@@ -149,15 +149,12 @@ def test_frigate_headroom_and_pose_work_protect_cameras(hass):
     MockConfigEntry(domain="frigate", data={}).add_to_hass(hass)
     assert not resources_ready(hass, rt)  # no fresh passive camera evidence
     rt.frigate_health = SimpleNamespace(stats_fresh=lambda: True, stats={"camera.gate": {
-        "camera_fps": 5.0, "process_fps": 5.0, "skipped_fps": 0.0}}, pose_reading=lambda: {"load": 30})
+        "camera_fps": 5.0, "process_fps": 5.0, "skipped_fps": 0.0}}, load_reading=lambda: {"load": 30})
     assert resources_ready(hass, rt)
     rt.frigate_health.stats["camera.gate"]["skipped_fps"] = 0.6
     assert not resources_ready(hass, rt)
     rt.frigate_health.stats["camera.gate"]["skipped_fps"] = 0
-    rt.frigate_health.pose_reading = lambda: {"load": 75}
-    assert not resources_ready(hass, rt)
-    rt.frigate_health.pose_reading = lambda: {"load": 20}
-    rt.body_checks = SimpleNamespace(_task=object())
+    rt.frigate_health.load_reading = lambda: {"load": 75}
     assert not resources_ready(hass, rt)
 
 

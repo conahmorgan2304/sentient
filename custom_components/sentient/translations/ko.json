@@ -237,16 +237,6 @@
           "personality_notes": "성격 노트",
           "style_feedback": "\"다르게 말해봐\"라고 말한 것에 대해",
           "style_notes": "어떻게 말해야 하는가",
-          "pose_replay": "녹화 영상의 로컬 자세 표시",
-          "pose_provider_origin": "로컬 제공자 주소",
-          "pose_provider_token": "제공자 액세스 토큰",
-          "pose_sample_fps": "초당 샘플 수",
-          "pose_min_process_fps": "최소 처리 프레임 속도",
-          "pose_max_skipped_fps": "최대 건너뛴 프레임 속도",
-          "pose_max_host_load": "최대 호스트 부하",
-          "pose_hidden_zone_cameras": "숨긴 구역이 있어도 허용할 카메라",
-          "pose_body_checks": "자동 신체 확인",
-          "pose_body_cameras": "신체 확인 카메라",
           "visual_evidence_search": "보관된 시각 근거 검색",
           "local_visual_states": "로컬 시각 상태",
           "local_visual_sources": "시각 상태 소스",
@@ -758,16 +748,6 @@
           "personality_notes": "선택사항입니다. 예를 들어 원하는 대로 입력하세요. '고양이를 좋아해요. 차가 얼마나 만들어지는지 부드럽게 놀립니다.'",
           "style_feedback": "엄지손가락 옆에 있는 버튼: 더 짧음, 더 평범함, 덜 뻔뻔함, 더 자세한 내용을 선택하거나 방법을 말합니다. 그런 다음 아래 메모가 말하는 모든 곳을 따릅니다. 꺼짐: 버튼이 없으며 메모가 사용되지 않습니다.",
           "style_notes": "한 줄에 하나씩; 버튼에서 추가하고 편집할 수 있습니다. 최신 8개 사용.",
-          "pose_replay": "기본적으로 꺼져 있습니다. 별도의 로컬 제공자로 선택한 사람 녹화를 검사합니다. 보관 증거 검색과 Frigate 상태가 필요합니다.",
-          "pose_provider_origin": "http://APP_HOSTNAME:8765 형식의 Sentient Pose Worker 앱 또는 다른 제공자의 사설 IP 주소입니다.",
-          "pose_provider_token": "영문자, 숫자, 하이픈 또는 밑줄 32자 이상. 제공자에도 같은 토큰을 사용하세요.",
-          "pose_sample_fps": "1을 권장합니다. 10까지 더 높은 값은 빠른 움직임도 잡아내지만 여유 성능이 더 필요하고 더 엄격한 제한이 적용됩니다.",
-          "pose_min_process_fps": "모든 Frigate 카메라가 초당 이 수 이상의 프레임을 처리할 때만 확인합니다.",
-          "pose_max_skipped_fps": "Frigate 카메라 중 하나라도 초당 이보다 많은 프레임을 건너뛰면 확인을 중단합니다.",
-          "pose_max_host_load": "호스트의 CPU 또는 GPU가 이 값을 넘으면 확인을 중단합니다.",
-          "pose_hidden_zone_cameras": "기본값은 비어 있습니다. 자세 오버레이는 전체 화면을 보여 주므로 숨긴 구역과 연결된 카메라를 거부합니다. 여기서 선택한 카메라는 숨긴 영역을 포함해 사용할 수 있습니다. 다른 모든 곳에서는 구역이 계속 숨겨집니다.",
-          "pose_body_checks": "기본값은 꺼짐입니다. 일주일 동안 아래 카메라의 끝난 사람 클립을 모두 확인하고 결과를 보안에 표시합니다. 알림을 보내지 않습니다. 끄면 결과가 지워집니다.",
-          "pose_body_cameras": "각 카메라는 Assist에 노출되어 있어야 합니다. 숨긴 구역과 연결된 카메라는 숨긴 구역이 있어도 허용된 카메라에도 있어야 합니다.",
           "visual_evidence_search": "기본적으로 꺼져 있습니다. 승인된 Frigate 카메라 기록에서 물체 유형을 검색합니다. 영상을 열기 전에 확인합니다.",
           "local_visual_states": "보안에서 기존 Frigate 상태 보고서를 표시합니다. 이미지는 읽지 않습니다.",
           "local_visual_sources": "Frigate 센서 및 카메라, 상태 유형, 선택적 이름 영역을 선택합니다.",
@@ -1995,10 +1975,6 @@
     "ai_unreachable": {
       "title": "Sentient가 AI에 연결할 수 없습니다",
       "description": "Sentient가 사용하는 AI에 보낸 최근 요청이 실패했습니다. Sentient는 집 정보로 답할 수 있는 것은 계속 답하고, AI가 다시 응답할 때까지 알아차리기는 조용히 있습니다. Sentient 설정에서 선택한 AI 작업 엔터티와 대화 에이전트, 제공업체 통합을 확인하세요. 다음 요청이 성공하면 이 알림은 저절로 사라집니다."
-    },
-    "body_checks_finished": {
-      "title": "신체 확인 시험이 끝났습니다",
-      "description": "확인이 멈췄습니다. Sentient 페이지에서 보안을 열어 결과를 본 뒤 일주일 더 실행하거나 중지하세요."
     }
   }
 }

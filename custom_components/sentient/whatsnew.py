@@ -15,22 +15,17 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.13.0": [
+        "Pose detection has been removed: the skeletons, the body checks and their settings. Long visits still play from start to end.",
+    ],
     "2.12.4": [
         "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.",
-    ],
-    "2.12.3": [
-        "The skeleton now also shows on long visits checked before the last update.",
-    ],
-    "2.12.2": [
-        "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.",
     ],
     "2.12.1": [
         "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.",
     ],
     "2.12.0": [
-        "The body check trial shows the skeleton on its pictures. Tap one to play the clip with it.",
         "Clips and pictures open in a player with a close button, and the phone's Back button closes it too.",
-        "When a camera drops a frame, the skeleton waits for Frigate and carries on instead of giving up.",
         "The 3D house can show a figure where your cameras see somebody outside, and marks where they were last seen.",
         "The layout editor can line up a camera while you stand outside, and handles cameras with two lenses in one picture.",
         "In the 3D house, the path of somebody coming in now ends at a door that was already open, and goes up the middle of the steps.",
@@ -50,8 +45,6 @@ NOTES: dict[str, list[str]] = {
         "Compatible local background AI models can use low thinking without changing the voice agent.",
     ],
     "2.11.0": [
-        "Sentient can check finished person clips by itself for a week, and shows in Security whether it found a body and what the person was doing.",
-        "Camera security has a pose speed test, which suggests how many samples a second your machine can keep up with.",
         "The setup doctor no longer says Frigate is offline in a house that doesn't use Frigate, and each problem it shows has a button to check again.",
     ],
     "2.10.1": [
@@ -60,12 +53,6 @@ NOTES: dict[str, list[str]] = {
     "2.10.0": [
         "The 3D house can show your blinds, curtains, shutters and garage doors as they really are, and move them for you. Add them to your windows in Edit house layout.",
         "The 3D house has 27 new things to place, from a dishwasher and a fireplace to a car and a robot mower, and new doors, steps, handrails and solar panels. Scrolling over it no longer switches lights, and clouds stay above the roof.",
-    ],
-    "2.9.1": [
-        "In Camera security you can allow the pose overlay on cameras you choose, even if they have hidden zones.",
-    ],
-    "2.9.0": [
-        "With a local provider, you can show a pose overlay on a selected person recording in Security.",
     ],
     "2.8.2": [
         "On the 3D house, “Why?” gives the reason for a camera alert in plain words and is easier to read, and the buttons under More are no longer cut off at the top.",

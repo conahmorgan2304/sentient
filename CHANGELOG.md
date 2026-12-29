@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.13.0
+
+- **Pose detection has been removed.** This takes out the pose overlay, the automatic body checks and their trial, the pose speed test, every pose setting and the Sentient Pose Worker app. v2.12.4 is the last version with it.
+- Updating deletes the saved body check results and the pose settings, including the provider's token. Back up Home Assistant first if you want to keep them.
+- If you installed the **Sentient Pose Worker** app, uninstall it, then remove this repository from the app store. Nothing uses it any more.
+- The Security search no longer offers **Person**, which was only there for the overlay.
+- **Clip** on a security visit still plays every person event in it from start to end, one after another, with nothing shown twice. It now plays Frigate's own clips in the browser's normal player.
+- Clips and pictures still open in the player with a close button, and the phone's Back button still closes it.
+
 ## 2.12.4
 
 - **3D house:** While a story draws the way somebody went, the cameras they passed no longer show a second figure standing in the middle of their view.

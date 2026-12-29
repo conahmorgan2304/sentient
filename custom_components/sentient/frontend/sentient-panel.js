@@ -59,64 +59,10 @@
   // Interpolate the English template before the shadow-root translation pass.
   const sentence = (template, ...values) => template.replace(/\{([a-z])\}/g, (_, slot) => values[slot.charCodeAt(0) - 97] ?? "");
   const confirmT = (s) => window.confirm(T(s));
-  const POSE_EDGES = [[0,1],[0,2],[1,3],[2,4],[5,6],[5,7],[7,9],[6,8],[8,10],[5,11],[6,12],[11,12],[11,13],[13,15],[12,14],[14,16]];
-  const POSE_STATUS = {
-    missing: "Set up a local pose provider in Settings.",
-    unavailable: "Pose evidence is unavailable for this recording.",
-    too_long: "This recording is too long to check for poses.",
-    busy: "Frigate is busy or hasn’t reported its health recently. Try again shortly.",
-    working: "Checking this recording for pose evidence…",
-    waiting: "Waiting for Frigate to catch up. The skeleton will come by itself.",
-    insufficient: "Insufficient pose evidence.",
-    partial: "Partial pose evidence.",
-    ready: "Pose evidence is ready.",
-  };
-  const POSE_MAX_BYTES = 16 * 1024 * 1024;
-  const atPoseFrame = (seconds, pts) => Math.abs(seconds * 1e6 - pts) <= 2;
-  const POSE_GAP = 400000;
-  const clock = (seconds) => { const t = Math.max(0, Math.floor(seconds)), h = Math.floor(t / 3600);
-    return (h ? h + ":" + String(Math.floor(t / 60) % 60).padStart(2, "0") : Math.floor(t / 60)) + ":" + String(t % 60).padStart(2, "0"); };
-  const CLIP_PLAY = '<div id="clipplay"></div>';
-  const BODY_SHOWN = 4;  // checks shown before the folded rest
-
-  // The bodies at a moment between two close samples, each joint part way from one to the other. Without it the skeleton
-  // flashes for one frame in five. Samples further apart than POSE_GAP say too little about what happened between them.
-  function posesAt(frames, seconds) {
-    const now = seconds * 1e6, after = frames.findIndex((frame) => frame.pts_us > now);
-    const a = frames[after - 1], b = frames[after];
-    if (!a || !b || b.pts_us - a.pts_us > POSE_GAP) return null;
-    const share = (now - a.pts_us) / (b.pts_us - a.pts_us), left = [...b.poses], poses = [];
-    for (const pose of a.poses) {
-      let best = null, apart = 0.12;  // of the picture: further than anybody moves in that time
-      for (const other of left) {
-        const pairs = pose.points.map((p, i) => [p, other.points[i]]).filter(([p, q]) => p && q);
-        const mean = pairs.length ? pairs.reduce((sum, [p, q]) => sum + Math.hypot(p[0] - q[0], p[1] - q[1]), 0) / pairs.length : 1;
-        if (mean < apart) { best = other; apart = mean; }
-      }
-      if (!best) continue;
-      left.splice(left.indexOf(best), 1);
-      poses.push({ score: Math.min(pose.score, best.score), points: pose.points.map((p, i) => {
-        const q = best.points[i];
-        return p && q ? [p[0] + (q[0] - p[0]) * share, p[1] + (q[1] - p[1]) * share] : null;
-      }) });
-    }
-    return poses.length ? { poses } : null;
-  }
-
-  // The bodies of one check over its picture, stretched to it. Joints are lines with no length, so they stay round.
-  const skeleton = (poses) => {
-    const at = (p) => p.map((v) => (Number(v) * 100).toFixed(1)).join(" ");
-    return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${poses.map((points) =>
-      `<path d="${POSE_EDGES.filter(([a, b]) => points[a] && points[b]).map(([a, b]) => `M${at(points[a])}L${at(points[b])}`).join("")}"/>`
-      + `<path class="joint" d="${points.filter(Boolean).map((p) => `M${at(p)}h0`).join("")}"/>`).join("")}</svg>`;
-  };
-
-  async function replayBytes(path, signal) {
-    // Play the exact bytes we hash, even if the recorder regenerates its clip later.
-    const subtle = globalThis.crypto?.subtle;
-    const localHash = subtle ? null : (await import("./sentient-pose-sha256.js")).sha256.create();
+  const CLIP_MAX_BYTES = 64 * 1024 * 1024;
+  async function wholeClip(path, signal) {
     const response = await fetch(path, { signal, redirect: "error", cache: "no-store" });
-    if (!response.ok || !response.body || Number(response.headers.get("Content-Length")) > POSE_MAX_BYTES) throw new Error();
+    if (!response.ok || !response.body || Number(response.headers.get("Content-Length")) > CLIP_MAX_BYTES) throw new Error();
     const reader = response.body.getReader(), chunks = [];
     let size = 0;
     try {
@@ -124,17 +70,14 @@
         const { done, value } = await reader.read();
         if (done) break;
         size += value.byteLength;
-        if (size > POSE_MAX_BYTES) throw new Error();
-        localHash?.update(value);
+        if (size > CLIP_MAX_BYTES) throw new Error();
         chunks.push(value);
       }
     } finally {
       await reader.cancel();
     }
     if (!size) throw new Error();
-    const clip = new Blob(chunks, { type: "video/mp4" });
-    const hash = localHash ? localHash.digest() : new Uint8Array(await subtle.digest("SHA-256", await clip.arrayBuffer()));
-    return { blob: URL.createObjectURL(clip), sha256: Array.from(hash, byte => byte.toString(16).padStart(2, "0")).join("") };
+    return URL.createObjectURL(new Blob(chunks, { type: "video/mp4" }));
   }
   // option labels inside a form schema written in English (the item editors)
   const trSchema = (x) => (Array.isArray(x) ? x.map(trSchema) : x && typeof x === "object"
@@ -322,26 +265,11 @@
     _build() {
       this.attachShadow({ mode: "open" });
       this.shadowRoot.innerHTML = `<style>${CSS}
-        .pose-replay{min-width:0;width:100%}.pose-video{position:relative;width:fit-content;max-width:100%}
-        .pose-video video{display:block;max-width:100%;max-height:62vh;object-fit:contain;object-position:center}
-        .pose-video:fullscreen{width:100%;height:100%;background:#000}.pose-video:fullscreen video{width:100%;height:100%;max-height:none}
         .clipv{z-index:30}.clipcard{width:100%;max-width:980px;margin:0 auto;padding:14px 16px}
         .cliph{display:flex;align-items:center;gap:12px;margin-bottom:12px}.cliph b{flex:1;min-width:0;overflow-wrap:anywhere}
         .cliph .btn{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px}.cliph ha-icon{--mdc-icon-size:18px}
         .clipb video.plain,.clipb>img{display:block;width:100%;max-height:70vh;object-fit:contain;background:#000;border-radius:8px}
-        .clipb .pose-replay{display:grid;gap:8px;justify-items:start}.clipb .pose-video{margin:0 auto}
-        .clipb .bodypic{width:min(100%,480px);margin:0 auto}.clipf{margin-top:10px}.clipf .btn,.clipb .pose-replay .btn{display:inline-flex;align-items:center;min-height:40px;margin:4px 6px 4px 0}
-        .bodypic{position:relative;display:block;border-radius:6px;overflow:hidden;background:rgba(127,127,127,.15)}
-        .bodypic img{display:block;width:100%;height:auto}.bodypic svg{position:absolute;inset:0;width:100%;height:100%}
-        .bodypic.thumb{aspect-ratio:4/3}.bodypic.thumb img{height:100%;object-fit:contain}
-        .bodypic path{fill:none;stroke:#00fff7;stroke-width:2;stroke-linecap:round;vector-effect:non-scaling-stroke}.bodypic .joint{stroke-width:5}
-        a.bodypic{flex:0 0 auto;width:min(42%,190px);align-self:flex-start;cursor:pointer}.evthumb[data-act]{cursor:pointer}
-        .pose-replay input[type=checkbox]{appearance:auto;accent-color:#00fff7;vertical-align:middle}
-        .pose-video canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-        .pose-video.long canvas{right:auto;bottom:auto;width:auto;height:auto}.clipbar{display:flex;align-items:center;gap:8px;padding:6px 0}
-        .clipbar input{flex:1;min-width:0;padding:0;border:0;background:none;appearance:auto;min-height:44px;accent-color:#00fff7}.clipbar .btn{min-width:44px;min-height:44px;margin:0!important;justify-content:center}
-        .clipbar span{font-variant-numeric:tabular-nums;white-space:nowrap}
-        .pose-video.long:fullscreen{display:flex;flex-direction:column}.pose-video.long:fullscreen video{flex:1;min-height:0;height:auto}.pose-video.long:fullscreen .clipbar{padding:6px 14px}
+        .evthumb[data-act]{cursor:pointer}
         </style>
         <div class="top"><span id="menu"></span><span class="ttl" id="ttl">SENTIENT</span>
           <nav class="tabs"><button data-view="overview" class="on" aria-label="OVERVIEW"><ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>OVERVIEW</span></button>
@@ -375,7 +303,7 @@
           <div class="lanes ov3">
             <section class="lane" aria-label="Live"><div class="lt">LIVE</div><div id="camc" class="card"></div><div id="live" class="card"></div><div id="sec2" class="card"></div></section>
             <section class="lane" aria-label="Linked events"><div class="lt">LINKED EVENTS</div><div id="sectl" class="card"></div><div id="snaps" class="card" hidden></div></section>
-            <section class="lane" aria-label="Around the house"><div class="lt">AROUND THE HOUSE</div><div id="frigatehealth" class="card" hidden></div><div id="frigatelabels" class="card" hidden></div><div id="bodychecks" class="card" hidden></div><div id="visit" class="card"></div><div id="smg" class="card mg" hidden></div><div id="minc" class="card" hidden></div><div id="clipc" class="card" hidden></div></section>
+            <section class="lane" aria-label="Around the house"><div class="lt">AROUND THE HOUSE</div><div id="frigatehealth" class="card" hidden></div><div id="frigatelabels" class="card" hidden></div><div id="visit" class="card"></div><div id="smg" class="card mg" hidden></div><div id="minc" class="card" hidden></div><div id="clipc" class="card" hidden></div></section>
           </div></div>
         <div class="page tlp" id="tl" hidden><div class="card"><div class="h"><span class="t">TIMELINE</span><i></i><em id="tlcount"></em></div>
           <div class="digest" id="tldig"></div><div class="filters" id="tlf"></div><div id="tllist"></div></div></div>
@@ -426,11 +354,6 @@
       });
       this.shadowRoot.addEventListener("change", (ev) => {
         if (ev.target.id === "visualsearchcamera") {
-          const objects = this._$("visualsearchobject");
-          const person = objects?.querySelector('option[value="person"]');
-          if (this._cams?.pose_cameras?.includes(ev.target.value)) {
-            if (objects && !person) objects.add(new Option(T("person"), "person"));
-          } else person?.remove();
           const selector = this._$("visualsearchscene");
           if (selector) {
             const camera = this._cams?.visual_search?.find((item) => item.id === ev.target.value);
@@ -1018,7 +941,7 @@
               `<button class="btn sm ghost" ${this._incidentReviewSaving === i.id ? "disabled" : ""} data-act="incidentreview" data-id="${esc(i.id)}" data-value="${value}">${label}</button>`).join("")}</div>`;
         const stage = i.stage ? `<small>${esc(i.stage.toUpperCase())} · ${esc(meaning[i.stage] || i.stage_why || "")}${i.stage_by && i.stage_by !== "rules" ? " · DECIDED BY THE COGNITIVE CORE" : ""}${i.rules_stage && i.rules_stage !== i.stage ? " · RULES SAID " + esc(i.rules_stage.toUpperCase()) : ""}</small>` : "";
         const picture = pic ? `<a class="evthumb" data-act="clip" data-kind="picture" data-id="${esc(pic)}" data-text="${esc(title.toUpperCase())}" aria-label="${esc(T("Show the picture"))}"><img loading="lazy" alt="" src="${esc(pic)}"></a>` : '<ha-icon icon="mdi:shield-search"></ha-icon>';
-        return `<div class="r ev">${picture}<b class="wrap">${esc(title.toUpperCase())}${zones.length ? `<small>In ${esc(zones.join(", "))}</small>` : ""}${this._bodyLine(linked.find((v) => v.body)?.body)}${others.length ? `<small>${esc(others.slice(-2).join(" · "))}</small>` : ""}${stage}${i.reviewed ? '<small role="status">Reviewed</small>' : ""}<details><summary>What was recorded</summary>${i.evidence.map((e) => `<small>${esc(hm(e.time))} · ${esc(e.text)}</small>`).join("")}<small>${esc(i.link)}</small></details>${buttons}${answer ? `<small role="status">${esc(answer.message)}</small>` : ""}</b><u>${hm(i.start)}</u></div>`;
+        return `<div class="r ev">${picture}<b class="wrap">${esc(title.toUpperCase())}${zones.length ? `<small>In ${esc(zones.join(", "))}</small>` : ""}${others.length ? `<small>${esc(others.slice(-2).join(" · "))}</small>` : ""}${stage}${i.reviewed ? '<small role="status">Reviewed</small>' : ""}<details><summary>What was recorded</summary>${i.evidence.map((e) => `<small>${esc(hm(e.time))} · ${esc(e.text)}</small>`).join("")}<small>${esc(i.link)}</small></details>${buttons}${answer ? `<small role="status">${esc(answer.message)}</small>` : ""}</b><u>${hm(i.start)}</u></div>`;
       };
       // reviewed incidents fold away, so what's left is what still needs a look
       const incidents = (mind.security_incidents || []).slice(0, 6);
@@ -1098,7 +1021,7 @@
       R("minc").hidden = !incidentList;
       paint(R("minc"), incidentList ? this._h("EVENT DETAILS", "") + incidentList : "");
       if (this._view === "security") {
-        this._drawLive(mind); this._drawSecTimeline(mind); this._drawSnaps(mind); this._drawBodyChecks(mind);
+        this._drawLive(mind); this._drawSecTimeline(mind); this._drawSnaps(mind);
         const scope = this._innerScope();
         if (scope.guest || !this._hass.user?.is_admin
             || (this._labelScope && scope.key !== this._labelScope)) this._clearFrigateLabels();
@@ -1607,7 +1530,6 @@
           <button class="btn sm ghost" data-act="routecal" data-provider="primary">TEST PRIMARY ONCE</button>
            <button class="btn sm ghost" data-act="routecalreset" data-provider="alternative">RETRY ALTERNATIVE JOBS</button></div>
           <div class="vids" id="routingcalstatus" role="status">Calibration is off until requested.</div></div>` : ""}
-        ${g.id === "camsec" && this._hass.user?.is_admin ? '<div id="posespeed" class="vidcard ok" hidden></div>' : ""}
         ${g.id === "games" ? '<div id="gamewrap" class="gamewrap"></div>' : ""}
         <div class="bar savebar"><span id="status" role="status"></span>${g.id === "safety" ? '<button class="btn ghost" data-act="critest">TEST ALERT</button>' : ""}${g.id === "reading" ? '<button class="btn ghost" data-act="stopread">STOP READING</button><button class="btn ghost" data-act="trytts">TRY THE VOICE</button>' : ""}<button class="btn ghost" data-act="reset" disabled>UNDO CHANGES</button><button class="btn" data-act="save" disabled>SAVE</button></div>`;
       this._draft = { ...this._settings.data };
@@ -1616,7 +1538,6 @@
       this._dirty = false;
       this._status("");
       if (g.id === "games") this._loadGames();
-      if (g.id === "camsec") this._poseSpeed();
       if (vid && vid.enabled) this._loadVoiceDetail();
       loadForm().then((ok) => {
         if (this._group !== g.id) return;
@@ -3700,101 +3621,6 @@
       paint(el, this._h("LATEST SNAPSHOTS", `${evs.length}`) + `<div class="sgrid">${evs.map((e) => `<a class="sg" data-act="secsnap" data-id="${esc(e.id)}"><img loading="lazy" alt="" src="/api/frigate/notifications/${encodeURIComponent(e.id)}/thumbnail.jpg"><span>${esc(e.camera.replace(/_/g, " ").toUpperCase())} · ${esc(e.label.toUpperCase())} · ${esc(new Date(e.start * 1000).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" }))}</span></a>`).join("")}</div>`);
     }
 
-    // ---------- automatic body checks: what each clip showed, and the trial's score ----------
-    _bodyLine(b) {
-      if (!b) return "";
-      if (!b.checked) return `<small>${esc(T("Body check: couldn't check this clip"))}</small>`;
-      if (!b.found) return `<small>${esc(T(sentence("Body check: no clear body in {a} pictures", b.sampled)))}</small>`;
-      const names = { standing: "Standing", low: "Crouching or sitting", bent: "Bending over", lying: "Lying down", arm_raised: "Arm raised" };
-      const doing = Object.entries(b.doing || {}).map(([name, seconds]) => T(names[name]) + " " + T(sentence("about {a} s", seconds)));
-      if (b.movement) doing.push(T(b.movement === "moving" ? "On the move" : "Staying put"));
-      return `<small>${esc([T(sentence("Body check: body found in {a} of {b} pictures", b.found, b.sampled)), ...doing].join(" · "))}</small>`;
-    }
-
-    _drawBodyChecks(mind) {
-      const el = this._$("bodychecks");
-      if (!el) return;
-      const r = mind.body_checks;
-      el.hidden = !r || !this._hass.user?.is_admin || this._innerScope().guest;
-      if (el.hidden) { paint(el, ""); return; }
-      const name = (camera) => esc(String(this._hass.states["camera." + camera]?.attributes?.friendly_name || camera).toUpperCase());
-      const hint = (text) => `<div class="hint">${esc(T(text))}</div>`;
-      const button = (act, id, value, label) => `<button class="btn sm ghost" ${this._bodySaving ? "disabled" : ""} data-act="${act}" data-id="${esc(id)}" data-value="${value}">${esc(T(label).toUpperCase())}</button>`;
-      const scores = r.cameras.map((c) => `<div class="r"><b class="wrap">${name(c.camera)}<small>${esc(T(sentence("Body found: by day {a} of {b} clips, by night {c} of {d}", ...c.day, ...c.night)))}</small></b></div>`).join("");
-      const rows = r.recent.map((x) => {
-        const media = `/api/frigate/notifications/${encodeURIComponent(x.id)}`;
-        const answer = this._bodyAnswer(x);
-        const picture = this._bodyPics?.get(x.id);
-        return `<div class="r ev"><a class="bodypic${picture ? "" : " thumb"}" data-act="bodyclip" data-id="${esc(x.id)}" aria-label="${esc(T("Play clip"))}">${picture
-          ? `<img alt="" src="${picture.url}">${skeleton(picture.poses)}` : `<img loading="lazy" alt="" src="${media}/thumbnail.jpg">`}</a><b class="wrap">${name(x.camera)} · ${esc(day(x.start * 1000) + " " + hm(x.start * 1000))}${this._bodyLine(x)}<div>${answer}</div></b></div>`;
-      });
-      this._bodyPictures(r.recent.slice(0, this._foldOpen?.has("bodychecks") ? undefined : BODY_SHOWN));
-      paint(el, this._h(esc(T("Body check trial").toUpperCase()), esc((r.finished ? T("Finished") : T(sentence("Day {a} of {b}", r.day, r.days))).toUpperCase()))
-        + (r.finished ? hint("The checks have stopped. Look at the score, then choose.") + `<div class="bar" style="margin-bottom:10px">${button("bodytrial", "", "again", "Run another week")}${button("bodytrial", "", "stop", "Stop and clear")}</div>` : "")
-        + (r.problem ? hint("The last few checks failed. The pose app's Log tab says why.") : "")
-        + (r.refused.length ? hint("Some chosen cameras can't be checked. They have hidden zones or aren't exposed.") + `<div class="hint">${r.refused.map(name).join(" · ")}</div>` : "")
-        + scores
-        + `<div class="hint">${esc([T(sentence("You marked {a} right and {b} wrong", r.right, r.wrong)), T(sentence("Couldn't check: {a}", r.failed)), T(sentence("Waiting: {a}", r.waiting))].join(" · "))}</div>`
-        + hint("No clear body doesn't prove nobody was there. This trial never alerts you.")
-        + (rows.length ? `<div class="hint">${esc(T("Tap a picture to play the clip with the skeleton."))}</div>` : "") + rows.slice(0, BODY_SHOWN).join("")
-        + (rows.length > BODY_SHOWN ? this._fold("bodychecks", T("Earlier checks").toUpperCase(), rows.slice(BODY_SHOWN).join("")) : ""));
-      this._drawBodyFoot();
-    }
-
-    _bodyAnswer(x) {
-      const button = (value, label) => `<button class="btn sm ghost" ${this._bodySaving ? "disabled" : ""} data-act="bodyreview" data-id="${esc(x.id)}" data-value="${value}">${esc(T(label).toUpperCase())}</button>`;
-      if (!x.checked) return "";
-      return x.review ? `<small role="status">${esc("✓ " + T(x.review === "right" ? "Got it right" : "Got it wrong"))}</small>${button("clear", "Undo")}`
-        : button("right", "Got it right") + button("wrong", "Got it wrong");
-    }
-
-    // The pictures come by themselves, once each, so the page's own data stays small
-    async _bodyPictures(rows) {
-      const kept = (this._bodyPics ||= new Map());
-      const recent = new Set(this._mindDetails?.body_checks?.recent.map((x) => x.id));
-      for (const [id, picture] of kept) if (!recent.has(id)) { if (picture) URL.revokeObjectURL(picture.url); kept.delete(id); }
-      const wanted = rows.filter((x) => x.picture && !kept.has(x.id)).map((x) => x.id);
-      if (!wanted.length) return;
-      for (const id of wanted) kept.set(id, null);
-      try {
-        const found = await this._hass.callWS({ type: "sentient/security/body_checks/pictures", event_ids: wanted });
-        for (const [id, { jpeg, poses }] of Object.entries(found)) {
-          if (!kept.has(id)) continue;
-          const bytes = Uint8Array.from(atob(jpeg), (c) => c.charCodeAt(0));
-          kept.set(id, { url: URL.createObjectURL(new Blob([bytes], { type: "image/jpeg" })), poses });
-        }
-        this._render();
-      } catch { for (const id of wanted) if (!kept.get(id)) kept.delete(id); }  // asked again at the next redraw
-    }
-
-    // One check in the player: its clip with the skeleton drawn, what the check said, and the answer
-    async _bodyClip(id) {
-      const row = this._mindDetails?.body_checks?.recent.find((x) => x.id === id);
-      if (!row || !this._hass.user?.is_admin || this._innerScope().guest) return;
-      const shown = this._bodyShown = { id };
-      this._stopReplay();
-      const camera = String(this._hass.states["camera." + row.camera]?.attributes?.friendly_name || row.camera).toUpperCase();
-      const body = this._clipHost(`${camera} · ${day(row.start * 1000)} ${hm(row.start * 1000)}`);
-      const picture = this._bodyPics?.get(id);
-      body.innerHTML = `${picture ? `<div class="bodypic" id="clipstill"><img alt="" src="${picture.url}">${skeleton(picture.poses)}</div>` : ""}<div class="hint" id="cliploading" role="status">${esc(T("Loading the clip…"))}</div>${CLIP_PLAY}<div class="clipf" id="clipfoot"></div>`;
-      this._drawBodyFoot();
-      let clip;
-      try { clip = await this._hass.callWS({ type: "sentient/security/body_checks/clip", event: id }); }
-      catch { clip = { path: `/api/frigate/notifications/${encodeURIComponent(id)}/clip.mp4`, skeleton: false }; }
-      if (this._bodyShown !== shown || !this._$("clipplay")) return;
-      this._mountVisualPlayback(clip, { event: id, camera: clip.camera, observed_at: clip.observed_at, body: true,
-        skeleton: clip.skeleton, long: clip.long, at: clip.at });
-    }
-
-    _drawBodyFoot() {
-      const el = this._$("clipfoot"), shown = this._bodyShown, recent = this._mindDetails?.body_checks?.recent || [];
-      const at = recent.findIndex((x) => x.id === shown?.id);
-      if (!el || at < 0) return;
-      const go = (row, label) => row ? `<button class="btn sm ghost" data-act="bodyclip" data-id="${esc(row.id)}">${esc(T(label).toUpperCase())}</button>` : "";
-      paint(el, `<div class="r ev"><b class="wrap">${this._bodyLine(recent[at])}<div>${this._bodyAnswer(recent[at])}</div></b></div>`
-        + `<div class="row">${go(recent[at - 1], "Newer check")}${go(recent[at + 1], "Older check")}</div>`);
-    }
-
     // ---------- the player: every clip and picture opens in it, with a button, Escape and Back to close it ----------
     _clipHost(title) {
       let host = this._$("clipv");
@@ -3831,8 +3657,7 @@
       this._clearVisualPlayback(true);
     }
 
-    _openClip(path, title, kind, ids) {
-      this._bodyShown = null;
+    _openClip(path, title, kind, visit) {
       this._stopReplay();
       const body = this._clipHost(title);
       if (kind === "picture") {
@@ -3841,97 +3666,10 @@
         picture.src = path;
         body.replaceChildren(picture);
       } else {
-        body.innerHTML = CLIP_PLAY;
-        // the overlay is offered on any clip Sentient can check, wherever it was opened from
-        const event = this._hass.user?.is_admin && /^\/api\/frigate\/notifications\/([^/]+)\/clip\.mp4$/.exec(path)?.[1];
-        this._mountVisualPlayback({ path }, { plain: true, events: ids?.length ? ids : event ? [decodeURIComponent(event)] : null });
+        body.replaceChildren();
+        const clips = this._mindDetails?.security_visits?.find((v) => v.id === visit)?.clips;
+        this._mountClips(clips?.length ? clips : [{ clip: path }]);
       }
-    }
-
-    // The pose speed test on the Camera security settings page: asked again every few seconds only while it runs
-    async _poseSpeed(start) {
-      clearTimeout(this._speedTimer);
-      if (!this._$("posespeed")) return;
-      try {
-        this._speed = await this._hass.callWS(start === undefined ? { type: "sentient/pose_speed" } : { type: "sentient/pose_speed/test", start });
-      } catch (err) {
-        if (start !== undefined) this._status(err.message || String(err), "warn");
-      }
-      this._drawPoseSpeed();
-      if (this._speed?.running && this._$("posespeed")) this._speedTimer = setTimeout(() => this._poseSpeed(), 3000);
-    }
-
-    _drawPoseSpeed() {
-      const el = this._$("posespeed"), r = this._speed;
-      if (!el) return;
-      el.hidden = !r?.available;
-      if (el.hidden) { paint(el, ""); return; }
-      const line = (text) => `<div class="vids">${esc(text)}</div>`;
-      const why = { slow: "Too slow. A check should take no more than twice the clip's length.", busy: "Frigate got busy, so the test stopped.",
-        failed: "A check didn't finish. The pose app's Log tab says why.", recording: "This recording doesn't have that many frames.",
-        no_recording: "There's no person recording from the last few days to test with.", stopped: "The test was stopped." };
-      const rows = (r.rows || []).map((x) => {
-        const facts = [T(sentence("{a} pictures in {b} s", x.frames, x.seconds))];
-        if (x.process != null) facts.push(T(sentence("slowest camera {a} FPS", x.process)));
-        if (x.load != null) facts.push(T(sentence("highest load {a}%", Math.round(x.load))));
-        return `<div class="r"><ha-icon icon="${x.why ? "mdi:close" : "mdi:check"}"></ha-icon><b class="wrap">${esc(T(sentence("{a} a second", x.fps)))}<small>${esc(x.frames ? facts.join(" · ") : T(why[x.why] || why.failed))}</small></b></div>`;
-      }).join("");
-      paint(el, `<div class="vidt">${esc(T("Pose speed test").toUpperCase())}</div>`
-        + line(T("Finds how many samples a second this machine can check while Frigate keeps up. It uses one of your recordings and can take ten minutes."))
-        + rows
-        + (r.running ? line(r.trying ? T(sentence("Testing {a} a second…", r.trying)) : T("Starting…")) : "")
-        + (!r.running && why[r.ended] ? line(T(why[r.ended])) : "")
-        + (r.suggested ? line(T(sentence("Suggested: {a} a second", r.suggested)) + " · " + T(sentence("Now: {a} a second", r.chosen))) : "")
-        + `<div class="row">${r.running ? `<button class="btn sm ghost" data-act="posespeed" data-value="stop">${esc(T("Stop test").toUpperCase())}</button>`
-          : `<button class="btn sm${r.suggested ? " ghost" : ""}" data-act="posespeed" data-value="start">${esc(T("Start test").toUpperCase())}</button>`}${
-          r.suggested && r.suggested !== r.chosen ? `<button class="btn sm" data-act="posespeed" data-value="use">${esc(T(sentence("Use {a} a second", r.suggested)).toUpperCase())}</button>` : ""}</div>`);
-    }
-
-    async _poseSpeedUse() {
-      const fps = this._speed?.suggested;
-      if (!fps) return;
-      try {
-        const saved = await this._hass.callWS({ type: "sentient/settings/save", group: "camsec", data: { pose_sample_fps: fps } });
-        this._settings.data = saved.data || { ...this._settings.data, pose_sample_fps: fps };
-        this._speed.chosen = fps;
-        if (this._$("posespeed")) {
-          // only this one field: anything else changed on the page and not saved yet stays as it is
-          this._draft = { ...this._draft, pose_sample_fps: fps };
-          this._base = { ...this._base, pose_sample_fps: fps };
-          for (const form of this._forms || []) form.data = this._draft;
-          this._status("SAVED ✓", "ok");
-        }
-      } catch (err) { this._status(err.message || String(err), "bad"); }
-      this._drawPoseSpeed();
-    }
-
-    async _bodyAct(message, done) {
-      if (this._bodySaving || !this._hass.user?.is_admin) return;
-      this._bodySaving = true;
-      this._render();
-      try { done(await this._hass.callWS(message)); }
-      catch (err) { this._status(err.message || String(err), "warn"); }
-      finally { this._bodySaving = false; this._render(); }
-    }
-
-    _bodyReview(id, value) {
-      return this._bodyAct({ type: "sentient/security/body_checks/review", event_ids: [id], value }, () => {
-        const report = this._mindDetails?.body_checks;
-        const row = report?.recent.find((x) => x.id === id);
-        if (!row) return;
-        if (row.review) report[row.review]--;
-        row.review = value === "clear" ? null : value;
-        if (row.review) report[row.review]++;
-      });
-    }
-
-    _bodyTrial(value) {
-      if (value === "stop" && !confirmT("Stop the body checks and clear their results?")) return undefined;
-      return this._bodyAct({ type: "sentient/security/body_checks/trial", again: value === "again" }, () => {
-        const report = this._mindDetails?.body_checks;
-        if (value === "stop") this._mindDetails.body_checks = null;
-        else if (report) Object.assign(report, { finished: false, day: 1, cameras: [], recent: [], failed: 0, waiting: 0, right: 0, wrong: 0 });
-      });
     }
 
     _drawCameras() {
@@ -3946,7 +3684,6 @@
       }
       const c = this._cams;
       if (!c || !(c.cameras || []).length) { el.hidden = true; if (searched) this._clearVisualPlayback(); return; }
-      if (searched && this._visualPlayback?.eligible && !c.pose_cameras?.includes(this._visualPlayback.camera)) this._clearVisualPlayback();
       el.hidden = false;
       const busy = c.cameras.reduce((n, x) => n + (x.today || 0), 0);
       paint(el, this._h("CAMERAS", esc([c.cameras.length, sentence("{a} DETECTIONS TODAY", busy)].join(" · ")))
@@ -3998,7 +3735,6 @@
       const results = this._visualMatches || {};
       const objects = ["package", "bicycle", "car", "cat", "dog", "truck"];
       const camera = cameras.find((row) => row.id === last.camera) || cameras[0];
-      if (this._cams.pose_cameras?.includes(camera.id)) objects.push("person");
       const hasScenes = cameras.some((row) => row.scenes?.length);
       const scenes = camera.scenes || [];
       const match = (row) => `<div class="r"><b class="wrap">${esc(T(row.label))} · ${esc(day(row.at) + " " + hm(row.at))}
@@ -4042,7 +3778,10 @@
         const result = await this._hass.callWS({ type: "sentient/visual_evidence/search", ...request });
         if (!current()) return;
         if (event) {
-          if (result.status === "accepted") this._mountVisualPlayback(result, request);
+          if (result.status === "accepted") {
+            this._clipHost(T(request.object || "Play clip"));
+            this._mountClips([{ clip: result.path }], true);
+          }
           if (result.error) this._visualMatches = { ...this._visualMatches, error: result.error };
         } else {
           this._lastVisualSearch = request;
@@ -4058,7 +3797,6 @@
 
     // Take the player away. Somebody closing it also takes back the step it added to the history.
     _clearVisualPlayback(closed) {
-      this._bodyShown = null;
       this._stopReplay();
       const host = this._$("clipv");
       if (!host) return;
@@ -4069,471 +3807,72 @@
     }
 
     _stopReplay() {
-      this._clipAsked = null;
       const replay = this._visualPlayback;
       if (!replay) return;
       this._visualPlayback = null;
       replay.abort.abort();
-      this._stopPose(replay);
-      replay.resize?.disconnect();
-      if (replay.callback) replay.video.cancelVideoFrameCallback(replay.callback);
       replay.video.pause();
       replay.video.removeAttribute("src");
       replay.video.load();
       if (replay.blob) URL.revokeObjectURL(replay.blob);
-      if (replay.next) this._dropPiece(replay, replay.next);
-      if (replay.clip) this._dropPiece(replay, replay.clip);
       this._$("visualreplay")?.remove();
     }
 
-    async _mountVisualPlayback(result, request) {
-      const searched = !request.body && !request.plain;
-      const card = this._$("clipplay") || this._clipHost(T(request.object || "Play clip"));
+    // Play these clips one after another. `last` is how many seconds at a clip's end the one before it hasn't shown.
+    _mountClips(clips, searched) {
       const el = document.createElement("div");
       el.id = "visualreplay";
-      card.replaceChildren(el);
-      const { event } = request, events = request.events || (event ? [event] : null);
-      let path = searched ? `/api/frigate/notifications/${encodeURIComponent(event)}/clip.mp4` : result.path;
-      let eligible = searched ? request.object === "person" && this._cams.pose_cameras?.includes(request.camera) : !!request.skeleton;
-      let long = request.long, found;
-      if (!request.body && events && (eligible || request.plain)) {
-        const asked = this._clipAsked = {};
-        el.innerHTML = `<div class="hint" role="status">${esc(T("Loading the clip…"))}</div>`;
-        try { found = await this._hass.callWS({ type: "sentient/pose_replay/clip", events }); } catch { /* it plays without the overlay */ }
-        if (this._clipAsked !== asked) return;
-        if (request.plain && found?.camera) { eligible = true; result = { path: found.path }; }
-        if (request.plain) path = result.path;
-        long = eligible && found?.pieces > 1;
-      }
-      const { camera, observed_at } = request.plain && found || request;
-      const replay = { camera, event: event || found?.event, events, observed_at, eligible, searched, long, scope: this._innerScope().key, abort: new AbortController() };
-      this._visualPlayback = replay;
-      const statusLine = `<span id="visualplaystatus">${esc(searched ? T("Playback request accepted") : "")}</span>`;
-      const player = `<video id="visualclip"${eligible ? "" : ' class="plain"'}${long ? "" : " controls"} playsinline preload="none"></video>`;
-      el.innerHTML = eligible ? `<div class="pose-replay">${statusLine}
-        <div class="pose-video${long ? " long" : ""}">${player}<canvas hidden aria-hidden="true"></canvas>${long ? `<div class="clipbar">
-          <button id="clipgo" class="btn sm ghost"><ha-icon icon="mdi:play"></ha-icon></button>
-          <input id="cliptime" type="range" min="0" step="any" value="0" aria-label="${esc(T("Position in the recording"))}"><span id="clipclock" data-no-i18n></span>
-          <button id="clipsound" class="btn sm ghost" aria-label="${esc(T("Sound"))}"><ha-icon icon="mdi:volume-off"></ha-icon></button></div>` : ""}</div>
-        <label><input id="poseoverlay" type="checkbox" disabled> ${esc(T("Show pose overlay"))}</label>
-        <div><button id="posefull" class="btn sm ghost" hidden>${esc(T("Full screen"))}</button><button id="posenext" class="btn sm ghost" hidden>${esc(T("Next pose frame"))}</button></div>
-        <output id="posequality"></output><div id="posestatus" class="hint" role="status"></div>
-        </div>` : `${statusLine}${player}`;
-      const video = replay.video = el.querySelector("video");
-      const status = this._$("visualplaystatus"), overlay = this._$("poseoverlay");
-      replay.canvas = el.querySelector("canvas");
-      const frame = el.querySelector(".pose-video"), full = this._$("posefull");
-      if (frame?.requestFullscreen && document.fullscreenEnabled) {
-        // the player's own button would fill the screen with the video alone and leave the skeleton behind
-        video.setAttribute("controlslist", "nofullscreen");
-        full.hidden = false;
-        full.addEventListener("click", () => frame.requestFullscreen().catch(() => {}));
-      }
-      const loaded = () => { this._$("cliploading")?.remove(); };
-      if (request.body) el.hidden = true;  // the check's own picture stands in until there's a frame to show
-      video.addEventListener("loadeddata", () => { loaded(); el.hidden = false; this._$("clipstill")?.remove(); });
-      video.addEventListener("playing", () => { status.textContent = searched ? T("Playback started") : ""; });
+      el.innerHTML = `<div id="visualplaystatus" class="hint" role="status">${esc(searched ? T("Playback request accepted") : "")}</div><video id="visualclip" class="plain" controls playsinline preload="none"></video>`;
+      this._$("clipb").replaceChildren(el);
+      const video = el.querySelector("video"), status = el.firstElementChild;
+      const replay = this._visualPlayback = { video, searched, scope: this._innerScope().key, abort: new AbortController() };
+      let at = 0, whole = false, skipped = false;
+      const counted = () => clips.length > 1 ? `${at + 1} / ${clips.length}` : "";
+      const start = (src) => {
+        video.src = src;
+        if (searched) return;  // opened from a search, nothing is fetched until a tap
+        video.preload = "auto";
+        video.play().catch((err) => {
+          if (err.name !== "NotAllowedError" || video.muted) return;
+          video.muted = true;  // some browsers only start a silent clip by themselves
+          video.play().catch(() => {});
+        });
+      };
+      const show = (n) => {
+        at = n;
+        whole = skipped = false;
+        if (replay.blob) URL.revokeObjectURL(replay.blob);
+        replay.blob = null;
+        status.textContent = counted();
+        start(clips[at].clip);
+      };
+      video.addEventListener("loadedmetadata", () => {
+        const { last } = clips[at];
+        if (skipped || !last || !Number.isFinite(video.duration) || last >= video.duration) return;
+        skipped = true;
+        video.currentTime = video.duration - last;
+      });
+      video.addEventListener("playing", () => { status.textContent = searched ? T("Playback started") : counted(); });
+      video.addEventListener("ended", () => { if (at + 1 < clips.length) show(at + 1); });
       video.addEventListener("error", async () => {
         if (this._visualPlayback !== replay || !video.getAttribute("src")) return;
-        if (!searched && !long && !replay.blob && !replay.retried) {
+        if (!searched && !whole) {
           // an iPhone plays the same clip once it has all of it
-          replay.retried = true;
+          const asked = at;
+          whole = true;
           try {
-            const whole = await replayBytes(path, replay.abort.signal);
-            if (this._visualPlayback !== replay) { URL.revokeObjectURL(whole.blob); return; }
-            replay.blob = whole.blob;
-            this._startClip(replay, whole.blob);
+            const blob = await wholeClip(clips[at].clip, replay.abort.signal);
+            if (this._visualPlayback !== replay || at !== asked) { URL.revokeObjectURL(blob); return; }
+            replay.blob = blob;
+            start(blob);
             return;
-          } catch { if (this._visualPlayback !== replay) return; }
+          } catch { if (this._visualPlayback !== replay || at !== asked) return; }
         }
-        loaded();
-        el.hidden = false;
+        if (at + 1 < clips.length) { show(at + 1); return; }  // Frigate no longer has this one
         status.textContent = T(searched ? "Playback could not be verified" : "This clip can't be played here. It may be gone, or this device can't play its format.");
-        if (overlay) {
-          this._stopPose(replay);
-          overlay.checked = false;
-          overlay.disabled = true;
-          this._$("posestatus").textContent = T("Pose overlay is unavailable for this player.");
-        }
       });
-      if (long) {
-        if (video.requestVideoFrameCallback) {
-          this._watchFrames(replay);
-          overlay.disabled = false;
-          overlay.checked = !!request.body;
-        } else this._$("posestatus").textContent = T("Pose overlay is unavailable for this player.");
-        video.muted = !!request.body;
-        this._playLong(replay, request.at || 0);
-        return;
-      }
-      if (!eligible || result.path !== path || !video.requestVideoFrameCallback) {
-        if (searched) video.src = result.path;
-        else this._startClip(replay, result.path);
-        if (overlay) this._$("posestatus").textContent = T("Pose overlay is unavailable for this player.");
-        return;
-      }
-      let verified;
-      const limit = setTimeout(() => replay.abort.abort(), searched ? 12000 : 45000);
-      try { verified = await replayBytes(path, replay.abort.signal); } catch { /* allow ordinary replay */ }
-      finally { clearTimeout(limit); }
-      if (this._visualPlayback !== replay) {
-        if (verified) URL.revokeObjectURL(verified.blob);
-        return;
-      }
-      if (!verified && !searched) replay.abort = new AbortController();
-      if (searched) {
-        if (verified) video.preload = "metadata";
-        video.src = verified?.blob || result.path;
-      } else {
-        if (verified) replay.blob = verified.blob;
-        video.loop = video.muted = !!request.body;
-        this._startClip(replay, verified?.blob || result.path);
-      }
-      if (!verified) {
-        this._$("posestatus").textContent = T("Pose overlay is unavailable for this player.");
-        return;
-      }
-      Object.assign(replay, verified);
-      overlay.disabled = false;
-      this._watchFrames(replay);
-      if (request.body) {
-        overlay.checked = true;
-        this._loadPose(replay);
-      }
-    }
-
-    // Draw the skeleton on the frame that is really on screen, and step from sample to sample
-    _watchFrames(replay) {
-      const { video } = replay, overlay = this._$("poseoverlay");
-      this._$("posenext").addEventListener("click", () => {
-        const frames = (replay.clip || replay).evidence?.frames || [];
-        const position = !video.seeking && Number.isFinite(replay.frameTime) ? replay.frameTime : video.currentTime;
-        const next = frames.find(frame => frame.pts_us > position * 1e6 + 2) || frames[0];
-        if (next) {
-          video.pause();
-          // Seek just inside the sample. A landmark still needs its own frame callback.
-          replay.step = { pts: next.pts_us, time: (next.pts_us + 500) / 1e6 };
-          if (!atPoseFrame(replay.frameTime, replay.step.pts)) replay.frameTime = undefined;
-          video.currentTime = replay.step.time;
-          this._paintPose(replay);
-        }
-      });
-      overlay.addEventListener("change", () => {
-        if (!overlay.checked) {
-          this._stopPose(replay);
-          if (replay.next) this._stopPose(replay, replay.next);
-          if (replay.clip && replay.hold === replay.clip) this._playPiece(replay);
-        } else if (!replay.long) this._loadPose(replay);
-        else if (replay.clip?.blob) {
-          if (video.paused) this._loadPose(replay, replay.clip);
-          else this._playPiece(replay);
-        }
-      });
-      const painted = (_now, metadata) => {
-        if (this._visualPlayback !== replay) return;
-        replay.frameTime = metadata.mediaTime;
-        this._paintPose(replay);
-        replay.callback = video.requestVideoFrameCallback(painted);
-      };
-      const discard = () => { replay.frameTime = undefined; this._paintPose(replay); };
-      video.addEventListener("seeking", () => {
-        if (replay.step && Math.abs(video.currentTime - replay.step.time) > 0.00001) replay.step = null;
-        // The new frame may be presented before the queued seeking event.
-        if (!replay.step || !atPoseFrame(replay.frameTime, replay.step.pts)) discard();
-        else this._paintPose(replay);
-      });
-      video.addEventListener("seeked", () => this._paintPose(replay));
-      video.addEventListener("play", () => { replay.step = null; });
-      video.addEventListener("emptied", discard);
-      if (window.ResizeObserver) {
-        replay.resize = new ResizeObserver(() => {
-          if (this._visualPlayback === replay) this._paintPose(replay);
-        });
-        replay.resize.observe(video);
-      }
-      replay.callback = video.requestVideoFrameCallback(painted);
-    }
-
-    // ---------- a recording longer than one check: played piece by piece, each checked just before it is shown ----------
-    _playLong(replay, at) {
-      const { video } = replay, slider = this._$("cliptime"), go = this._$("clipgo"), sound = this._$("clipsound");
-      const show = () => {
-        if (this._visualPlayback !== replay) return;  // the player has gone
-        const playing = !video.paused || !!replay.hold;
-        go.setAttribute("aria-label", T(playing ? "Pause" : "Play"));
-        go.firstElementChild.setAttribute("icon", playing ? "mdi:pause" : "mdi:play");
-        sound.setAttribute("aria-pressed", String(!video.muted));
-        sound.firstElementChild.setAttribute("icon", video.muted ? "mdi:volume-off" : "mdi:volume-high");
-        const info = replay.clip?.info;
-        if (!info) return;
-        slider.max = info.length;
-        const now = replay.asked ?? Math.min(Math.max(info.from + video.currentTime - (replay.clip.skip || 0), 0), info.length);
-        if (!replay.dragging) slider.value = now;
-        this._$("clipclock").textContent = `${clock(replay.dragging ? slider.value : now)} / ${clock(info.length)}`;
-      };
-      replay.show = show;
-      const toggle = () => {
-        if (replay.hold) replay.hold = null;  // it was waiting for the skeleton: stop there
-        else if (!video.paused) video.pause();
-        else if (video.ended) this._showPiece(replay, 0);
-        else this._playPiece(replay);
-        show();
-      };
-      go.addEventListener("click", toggle);
-      video.addEventListener("click", toggle);
-      sound.addEventListener("click", () => { video.muted = !video.muted; show(); });
-      slider.addEventListener("input", () => { replay.dragging = true; show(); });
-      slider.addEventListener("change", () => { replay.dragging = false; this._showPiece(replay, Number(slider.value)); });
-      for (const name of ["timeupdate", "play", "pause", "volumechange"]) video.addEventListener(name, show);
-      video.addEventListener("loadedmetadata", () => {
-        const { clip } = replay, { info } = clip;
-        // Frigate starts a clip at the key frame before the moment asked for, so only its end is certain
-        clip.skip = Math.max(0, video.duration - (info.to - info.from));
-        const from = Math.max(0, (replay.asked ?? info.from) - info.from);
-        if (info.index || from) video.currentTime = Math.min(clip.skip + from, Math.max(0, video.duration - 0.05));
-        replay.asked = null;
-      });
-      video.addEventListener("loadeddata", () => { video.style.width = video.style.height = ""; });
-      video.addEventListener("ended", () => {
-        const { info } = replay.clip;
-        if (info.index + 1 < info.pieces) this._showPiece(replay, info.to);
-        else show();
-      });
-      this._showPiece(replay, at);
-    }
-
-    _fetchPiece(replay, at) {
-      const clip = { at, abort: new AbortController() };
-      const limit = setTimeout(() => clip.abort.abort(), 45000);
-      clip.load = (async () => {
-        const info = await this._hass.callWS({ type: "sentient/pose_replay/clip", events: replay.events, at });
-        if (clip.gone) throw new Error();
-        clip.info = info;
-        const got = await replayBytes(info.path, clip.abort.signal);
-        if (clip.gone) { URL.revokeObjectURL(got.blob); throw new Error(); }
-        Object.assign(clip, got);
-      })().finally(() => clearTimeout(limit));
-      clip.load.catch(() => {});
-      return clip;
-    }
-
-    _dropPiece(replay, clip) {
-      clip.gone = true;
-      clip.abort.abort();
-      this._stopPose(replay, clip);
-      if (clip.blob) URL.revokeObjectURL(clip.blob);
-    }
-
-    // Go to a moment of the recording. It plays on by itself unless it was paused there.
-    async _showPiece(replay, at, play = true) {
-      const { video } = replay, info = replay.clip?.info, status = this._$("visualplaystatus");
-      const here = info && !replay.asked && at >= info.from && at < info.to && replay.clip.blob;
-      if (here) {
-        video.currentTime = (replay.clip.skip || 0) + at - info.from;
-        if (play && !replay.hold) this._playPiece(replay);
-        return;
-      }
-      video.pause();
-      replay.asked = at;
-      replay.hold = {};
-      const ready = replay.next, clip = ready && (ready.info ? at >= ready.info.from && at < ready.info.to : ready.at === at) ? ready : this._fetchPiece(replay, at);
-      if (ready && ready !== clip) this._dropPiece(replay, ready);
-      replay.next = null;
-      const old = replay.clip;
-      replay.clip = clip;
-      if (old) {
-        this._holdStill(video);
-        this._dropPiece(replay, old);
-      }
-      replay.show();
-      status.textContent = T("Loading the clip…");
-      try { await clip.load; } catch {
-        if (this._visualPlayback !== replay || replay.clip !== clip) return;
-        const lost = clip.info;
-        if (lost && lost.index + 1 < lost.pieces) { this._showPiece(replay, lost.to, play); return; }  // nothing recorded here
-        this._$("cliploading")?.remove();
-        this._$("visualreplay").hidden = false;
-        replay.hold = replay.asked = null;
-        status.textContent = T("This clip can't be played here. It may be gone, or this device can't play its format.");
-        replay.show();
-        return;
-      }
-      if (this._visualPlayback !== replay || replay.clip !== clip) return;
-      status.textContent = "";
-      video.preload = "auto";
-      video.src = clip.blob;
-      this._playPiece(replay);
-    }
-
-    // Start this piece, or let it wait for its skeleton when somebody wants to see one
-    _playPiece(replay) {
-      const { clip, video } = replay;
-      if (!clip?.blob) return;
-      const wanted = this._$("poseoverlay")?.checked;
-      if (wanted && !clip.settled) {
-        replay.hold = clip;
-        video.pause();
-        if (!clip.subscription) this._loadPose(replay, clip);
-        else this._sayPose(replay);
-        replay.show();
-        return;
-      }
-      replay.hold = null;
-      if (wanted) this._sayPose(replay);
-      video.play().catch((err) => {
-        if (err.name !== "NotAllowedError" || video.muted) return;
-        video.muted = true;
-        video.play().catch(() => {});
-      });
-      this._ahead(replay);
-    }
-
-    // Have the next piece ready by the time this one ends. One check at a time, and never further ahead than that.
-    _ahead(replay) {
-      const { clip } = replay, info = clip?.info;
-      if (!clip?.blob || info.index + 1 >= info.pieces) return;
-      const next = replay.next ||= this._fetchPiece(replay, info.to);
-      next.load.then(() => {
-        if (this._visualPlayback === replay && replay.next === next && clip.settled && !next.subscription && this._$("poseoverlay")?.checked) this._loadPose(replay, next);
-      }, () => {});
-    }
-
-    // Keep the last picture on screen, at its size, while the next piece loads
-    _holdStill(video) {
-      if (!video.videoWidth) return;
-      video.style.width = video.clientWidth + "px";
-      video.style.height = video.clientHeight + "px";
-      const still = document.createElement("canvas"), scale = Math.min(1, 960 / video.videoWidth);
-      still.width = video.videoWidth * scale;
-      still.height = video.videoHeight * scale;
-      still.getContext("2d").drawImage(video, 0, 0, still.width, still.height);
-      video.poster = still.toDataURL("image/jpeg", 0.8);
-    }
-
-    _startClip({ video }, src) {
-      video.preload = "auto";
-      video.src = src;
-      video.play().catch((err) => {
-        if (err.name !== "NotAllowedError" || video.muted) return;
-        video.muted = true;  // some browsers only start a silent clip by themselves
-        video.play().catch(() => {});
-      });
-    }
-
-    // `clip` holds one check's landmarks: the replay itself, or the piece of a long one
-    _stopPose(replay, clip = replay.clip || replay) {
-      clip.subscription?.then(unsubscribe => unsubscribe()).catch(() => {});
-      clip.subscription = clip.evidence = clip.said = null;
-      clip.settled = false;
-      this._hass.connection?.removeEventListener?.("disconnected", clip.disconnected);
-      clip.disconnected = null;
-      clearTimeout(clip.expiry);
-      if (clip !== (replay.clip || replay)) return;
-      const status = this._$("posestatus");
-      if (status) {
-        status.textContent = "";
-        this._$("posenext").hidden = true;
-        this._$("posequality").textContent = "";
-      }
-      if (replay.canvas) replay.canvas.hidden = true;
-    }
-
-    _sayPose(replay) {
-      const clip = replay.clip || replay, result = clip.said, c = result?.coverage;
-      this._$("posenext").hidden = !clip.evidence?.frames.length;
-      this._$("posestatus").textContent = !result ? "" : T(POSE_STATUS[result.status] || POSE_STATUS.unavailable) + (c
-        ? " " + sentence(T("{a}/{b} sampled frames · {c}/{d} detector boxes with a usable pose"), c.sampled, c.expected, c.matched, c.detected) : "");
-      this._paintPose(replay);
-    }
-
-    _loadPose(replay, clip = replay) {
-      const { camera } = replay, { event, observed_at } = clip.info || replay;
-      const update = result => {
-        if (this._visualPlayback !== replay || clip.gone || !this._$("poseoverlay")?.checked || this._innerScope().guest) return;
-        const shown = clip === (replay.clip || replay);
-        if (result.revoked) {
-          if (result.expired) {
-            this._stopPose(replay, clip);
-            if (!shown) return;  // it's checked again when its turn comes
-            this._$("poseoverlay").checked = false;
-            this._$("posestatus").textContent = T(POSE_STATUS.unavailable);
-          } else {
-            this._clearVisualPlayback();
-            this._camAt = 0;
-            this._render();
-          }
-          return;
-        }
-        if (result.sha256 && result.sha256 !== clip.sha256 && !clip.fresh) {
-          // the kept check was of a clip Frigate has since put together differently: have this one looked at
-          this._stopPose(replay, clip);
-          clip.fresh = true;
-          this._loadPose(replay, clip);
-          return;
-        }
-        if (result.sha256 && (result.sha256 !== clip.sha256 || result.camera !== camera
-            || result.event !== event || result.observed_at !== observed_at)) result = { status: "unavailable" };
-        clip.evidence = result.sha256 ? result : null;
-        clip.said = result;
-        clip.settled = !["working", "waiting"].includes(result.status);
-        if (clip.evidence) {
-          clearTimeout(clip.expiry);
-          clip.expiry = setTimeout(() => update({ revoked: true, expired: true }), Math.min(result.expires_in, 120) * 1000);
-        }
-        if (!shown) return;
-        this._sayPose(replay);
-        if (!replay.long || !clip.settled) return;
-        if (replay.hold === clip) this._playPiece(replay);
-        else this._ahead(replay);
-      };
-      clip.said = { status: "working" };
-      if (clip === (replay.clip || replay)) this._sayPose(replay);
-      if (!this._hass.connection?.subscribeMessage) { update({ status: "unavailable" }); return; }
-      clip.disconnected = () => update({ revoked: true });
-      this._hass.connection.addEventListener?.("disconnected", clip.disconnected);
-      const subscription = clip.subscription = this._hass.connection.subscribeMessage(result => {
-        if (clip.subscription === subscription) update(result);
-      }, { type: "sentient/pose_replay", camera, event, observed_at, confirmed: true, ...(clip.info ? { piece: clip.info.piece } : {}), ...(clip.fresh ? { fresh: true } : {}) }, {
-        resubscribe: false, preCheck: () => this._visualPlayback === replay && !clip.gone && this._$("poseoverlay")?.checked && !this._innerScope().guest,
-      });
-      subscription.catch(() => { if (clip.subscription === subscription) update({ status: "unavailable" }); });
-    }
-
-    _paintPose(replay) {
-      const { video, canvas, frameTime } = replay, { evidence } = replay.clip || replay;
-      const current = evidence && !video.seeking && Number.isFinite(frameTime)
-        && video.videoWidth === evidence.width && video.videoHeight === evidence.height;
-      const frame = current && (evidence.frames.find(sample => atPoseFrame(frameTime, sample.pts_us)) || posesAt(evidence.frames, frameTime));
-      const quality = this._$("posequality");
-      const text = frame ? sentence(T("Pose confidence {a}%"),
-        Math.round(100 * frame.poses.reduce((sum, pose) => sum + pose.score, 0) / frame.poses.length)) : "";
-      if (quality && quality.textContent !== text) quality.textContent = text;
-      canvas.hidden = !frame;
-      if (!frame) return;
-      canvas.width = video.clientWidth;
-      canvas.height = video.clientHeight;
-      const scale = Math.min(canvas.width / video.videoWidth, canvas.height / video.videoHeight);
-      const width = video.videoWidth * scale, height = video.videoHeight * scale;
-      const left = (canvas.width - width) / 2, top = (canvas.height - height) / 2;
-      const context = canvas.getContext("2d");
-      context.strokeStyle = context.fillStyle = "#00fff7";
-      context.lineWidth = 2;
-      for (const { points } of frame.poses) {
-        for (const [a, b] of POSE_EDGES) {
-          const from = points[a], to = points[b];
-          if (!from || !to) continue;
-          context.beginPath();
-          context.moveTo(left + from[0] * width, top + from[1] * height);
-          context.lineTo(left + to[0] * width, top + to[1] * height);
-          context.stroke();
-        }
-        for (const point of points) {
-          if (!point) continue;
-          context.beginPath();
-          context.arc(left + point[0] * width, top + point[1] * height, 2.5, 0, 2 * Math.PI);
-          context.fill();
-        }
-      }
+      if (searched) start(clips[0].clip);
+      else show(0);
     }
 
     _drawSecurity() {
@@ -4887,7 +4226,7 @@
         const buttons = !feedbackOn ? "" : feedback
           ? `<div>${action("clear", "UNDO")}</div>`
           : `<div>${action("useful", "GOOD CATCH")}${action("false_positive", "NOT A PERSON")}${action("not_useful", "IGNORE")}</div>`;
-        return `<div class="r ev">${pic}<b class="wrap">${esc(v.camera.replace(/_/g, " ").toUpperCase())} · ${esc(when)} · ${esc((v.labels || []).join(", ").toUpperCase())}<small>${esc(where)}${esc(count)}</small>${this._bodyLine(v.body)}${v.analysis ? `<small>AI INFERENCE · ${esc(v.analysis.summary)}</small>` : ""}<details><summary>Evidence and alert reasons</summary>${(v.alerts || []).map(a => `<small>${esc(a.reason)} · ${esc(a.text)}<br>${esc(a.link)}</small>`).join("")}<small>${esc(v.limits)}</small></details>${feedback ? `<small role="status">Marked ${esc(said[feedback.value] || feedback.value)}${ack?.incidents ? " · counted as a reviewed false detection" : ""}</small>` : ""}${v.clip ? `<button class="btn sm ghost" data-act="clip" data-id="${esc(v.clip)}" data-ids="${esc((v.ids || []).slice(0, 40).join(" "))}" data-text="${esc(clipTitle)}">CLIP</button>` : ""}${buttons}${pending ? '<small role="status">Saving event feedback…</small>' : ""}${error ? `<small role="alert">${esc(error)}</small>` : ""}</b></div>`;
+        return `<div class="r ev">${pic}<b class="wrap">${esc(v.camera.replace(/_/g, " ").toUpperCase())} · ${esc(when)} · ${esc((v.labels || []).join(", ").toUpperCase())}<small>${esc(where)}${esc(count)}</small>${v.analysis ? `<small>AI INFERENCE · ${esc(v.analysis.summary)}</small>` : ""}<details><summary>Evidence and alert reasons</summary>${(v.alerts || []).map(a => `<small>${esc(a.reason)} · ${esc(a.text)}<br>${esc(a.link)}</small>`).join("")}<small>${esc(v.limits)}</small></details>${feedback ? `<small role="status">Marked ${esc(said[feedback.value] || feedback.value)}${ack?.incidents ? " · counted as a reviewed false detection" : ""}</small>` : ""}${v.clip ? `<button class="btn sm ghost" data-act="clip" data-id="${esc(v.clip)}" data-visit="${esc(v.id)}" data-text="${esc(clipTitle)}">CLIP</button>` : ""}${buttons}${pending ? '<small role="status">Saving event feedback…</small>' : ""}${error ? `<small role="alert">${esc(error)}</small>` : ""}</b></div>`;
       };
       const marked = (v) => {
         const ack = this._securityFeedbackReplies.get(v.id);
@@ -5161,11 +4500,7 @@
       if (act.startsWith("layout")) { this._layoutAction(act, id, el.dataset.dir); return; }
       if (act === "jump") { this._jump(id); return; }
       if (act === "checkupdates") this._checkUpdates();
-      else if (act === "posespeed") el.dataset.value === "use" ? this._poseSpeedUse() : this._poseSpeed(el.dataset.value === "start");
-      else if (act === "bodyreview") this._bodyReview(id, el.dataset.value);
-      else if (act === "bodytrial") this._bodyTrial(el.dataset.value);
-      else if (act === "bodyclip") this._bodyClip(id);
-      else if (act === "clip") this._openClip(id, text, el.dataset.kind, el.dataset.ids?.split(" ").filter(Boolean));
+      else if (act === "clip") this._openClip(id, text, el.dataset.kind, el.dataset.visit);
       else if (act === "clipclose") this._closeClip();
       else if (act === "frigatelabels") this._loadFrigateLabels();
       else if (act === "securityfeedback") this._securityFeedback(id, el.dataset.value);
@@ -5180,7 +4515,6 @@
       else if (act === "evdone") {  // the click comes before the toggle
         const open = (this._foldOpen ||= new Set());
         if (el.parentElement?.open) open.delete(id); else open.add(id);
-        if (id === "bodychecks") this._bodyPictures(this._mindDetails?.body_checks?.recent || []);
       }
       else if (act === "incidentreview") this._incidentReview(id, el.dataset.value);
       else if (act === "routereview") this._routeReviewAction(el.dataset.value, id);

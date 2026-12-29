@@ -237,16 +237,6 @@
           "personality_notes": "Notizen zur Persönlichkeit",
           "style_feedback": "„Anders sagen“ bei Gesagtem",
           "style_notes": "Wie Dinge gesagt werden sollen",
-          "pose_replay": "Lokale Körperpose in Aufzeichnungen",
-          "pose_provider_origin": "Adresse des lokalen Anbieters",
-          "pose_provider_token": "Zugriffstoken des Anbieters",
-          "pose_sample_fps": "Stichproben pro Sekunde",
-          "pose_min_process_fps": "Verarbeitete Bilder pro Sekunde (Minimum)",
-          "pose_max_skipped_fps": "Übersprungene Bilder pro Sekunde (Maximum)",
-          "pose_max_host_load": "Maximale Hostauslastung",
-          "pose_hidden_zone_cameras": "Kameras trotz ausgeblendeter Zonen erlauben",
-          "pose_body_checks": "Automatische Körperprüfungen",
-          "pose_body_cameras": "Kameras für Körperprüfungen",
           "visual_evidence_search": "Gespeicherte visuelle Hinweise suchen",
           "local_visual_states": "Lokale visuelle Zustände",
           "local_visual_sources": "Quellen visueller Zustände",
@@ -758,16 +748,6 @@
           "personality_notes": "Optional, in deinen eigenen Worten, z. B. „Mag die Katzen. Zieht sanft damit auf, wie viel Tee gekocht wird.“",
           "style_feedback": "Eine Schaltfläche neben den Daumen bei allem, was es gesagt hat: Kürzer, Einfacher, Weniger frech, Mehr Details wählen oder sagen, wie. Die Notizen unten werden dann überall befolgt, wo es spricht. Aus: keine Schaltfläche, und die Notizen werden nicht genutzt.",
           "style_notes": "Eine pro Zeile; über die Schaltfläche hinzugefügt und von dir bearbeitbar. Die neuesten 8 werden genutzt.",
-          "pose_replay": "Standardmässig aus. Prüft ausgewählte Personenaufzeichnungen mit einem separaten lokalen Anbieter. Benötigt die Suche in gespeicherten Nachweisen und den Frigate-Systemstatus.",
-          "pose_provider_origin": "Die App Sentient Pose Worker als http://APP_HOSTNAME:8765 oder die private IP-Adresse eines anderen Anbieters.",
-          "pose_provider_token": "Mindestens 32 Buchstaben, Ziffern, Bindestriche oder Unterstriche. Beim Anbieter dasselbe Token verwenden.",
-          "pose_sample_fps": "1 wird empfohlen. Höhere Werte bis 10 erfassen schnelle Bewegungen, brauchen aber mehr freie Leistung und setzen strengere Grenzen.",
-          "pose_min_process_fps": "Eine Prüfung läuft nur, solange jede Frigate-Kamera mindestens so viele Bilder pro Sekunde verarbeitet.",
-          "pose_max_skipped_fps": "Eine Prüfung stoppt, wenn eine Frigate-Kamera mehr Bilder pro Sekunde überspringt.",
-          "pose_max_host_load": "Eine Prüfung stoppt, wenn CPU oder GPU des Hosts diesen Wert überschreitet.",
-          "pose_hidden_zone_cameras": "Standardmässig leer. Das Posen-Overlay lehnt Kameras mit einer ausgeblendeten Zone ab, weil es das ganze Bild zeigt. Hier gewählte Kameras dürfen es nutzen, ausgeblendete Bereiche eingeschlossen. Überall sonst bleiben die Zonen ausgeblendet.",
-          "pose_body_checks": "Standardmäßig aus. Prüft eine Woche lang jeden fertigen Personenclip der unten gewählten Kameras und zeigt die Ergebnisse unter Sicherheit. Löst nie einen Alarm aus. Ausschalten löscht die Ergebnisse.",
-          "pose_body_cameras": "Jede Kamera muss für Assist freigegeben sein. Eine Kamera mit ausgeblendeter Zone muss auch unter den trotz ausgeblendeter Zonen erlaubten Kameras stehen.",
           "visual_evidence_search": "Standardmässig aus. Suche in Aufzeichnungen freigegebener Frigate-Kameras nach Objekttyp. Bestätige den genauen Clip vor dem Öffnen.",
           "local_visual_states": "Zeige vorhandene Frigate-Zustände unter Sicherheit ohne Bildabruf.",
           "local_visual_sources": "Wähle Frigate-Sensoren und -Kameras, Zustandstypen und optionale benannte Bereiche.",
@@ -1995,10 +1975,6 @@
     "ai_unreachable": {
       "title": "Sentient erreicht seine KI nicht",
       "description": "Die letzten Anfragen an die KI, die Sentient nutzt, sind fehlgeschlagen. Sentient beantwortet weiterhin, was es aus dem Haus kann, und das Bemerken bleibt still, bis die KI wieder antwortet. Prüfe die KI-Aufgaben-Entität und den Gesprächsagenten in den Sentient-Einstellungen sowie die Integration des Anbieters. Dieser Hinweis verschwindet bei der nächsten erfolgreichen Anfrage von selbst."
-    },
-    "body_checks_finished": {
-      "title": "Der Test der Körperprüfung ist beendet",
-      "description": "Die Prüfungen sind beendet. Öffne auf der Sentient-Seite den Bereich Sicherheit, sieh dir das Ergebnis an und starte eine weitere Woche oder beende den Test."
     }
   }
 }

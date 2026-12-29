@@ -325,8 +325,6 @@ class SecurityEvents:
         if event and (existing := self.items.get(event["id"])) and (existing["camera"] != event["camera"] or existing["start"] != event["start"]):
             return None
         if not event or not self.tracking or event["camera"] not in self.cameras():
-            if event and self.tracking and (checks := getattr(self.runtime(), "body_checks", None)) is not None:
-                checks.take(event)  # it may be chosen for body checks without being a security camera
             return event
         previous = self.items.get(event["id"])
         if previous:
@@ -358,8 +356,6 @@ class SecurityEvents:
             self._zoned_seen.add(event["camera"])
         self._save()
         rt = self.runtime()
-        if event["label"] == "person" and event["end"] is not None and (checks := getattr(rt, "body_checks", None)) is not None:
-            checks.kick()
         # A parked vehicle can appear as a new object before Frigate has enough samples.
         ready = event["label"] not in PARKABLE or event.get("vehicle_moved") or event["end"] is not None
         if ready and not event.get("parked") and self.in_scope(event) and self.on(CONF_EVENT_EVIDENCE) and getattr(rt, "incidents", None) is not None:
@@ -586,7 +582,18 @@ class SecurityEvents:
                        and self.in_scope(r)), key=lambda r: (r["camera"], r["start"]))
         groups = self._visit_groups(rows)
         groups.sort(key=lambda g: g[0]["start"], reverse=True)
-        return [self._visit(g) for g in groups[:limit]]
+        return [{**self._visit(g), "clips": self._clips(g)} for g in groups[:limit]]
+
+    def _clips(self, rows):
+        """The visit's clips in the order to play them. Frigate often splits somebody hanging around into several events,
+        some at the same time: `last` is how many seconds at a clip's end the ones before it haven't shown."""
+        label = "person" if any(r["label"] == "person" for r in rows) else rows[0]["label"]
+        clips, covered = [], 0
+        for row in sorted((r for r in rows if r["label"] == label and r["end"]), key=lambda r: (r["start"], -r["end"])):
+            if row["end"] > covered and (clip := self.describe(row)["clip"]):
+                clips.append({"clip": clip, **({"last": round(row["end"] - covered, 1)} if covered > row["start"] else {})})
+                covered = row["end"]
+        return clips
 
     def activity(self, camera, since, limit=MOST_VISITS_READ, label=None, *, before=None):
         """Retained detections on one camera since a time, most recent visits first."""

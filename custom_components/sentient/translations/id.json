@@ -237,16 +237,6 @@
           "personality_notes": "Catatan kepribadian",
           "style_feedback": "\"Katakan secara berbeda\" pada hal-hal yang dikatakannya",
           "style_notes": "Bagaimana hal-hal harus dikatakan",
-          "pose_replay": "Pose lokal pada rekaman",
-          "pose_provider_origin": "Alamat penyedia lokal",
-          "pose_provider_token": "Token akses penyedia",
-          "pose_sample_fps": "Sampel per detik",
-          "pose_min_process_fps": "Minimum bingkai diproses per detik",
-          "pose_max_skipped_fps": "Maksimum bingkai dilewati per detik",
-          "pose_max_host_load": "Beban maksimum host",
-          "pose_hidden_zone_cameras": "Kamera yang diizinkan meski ada zona tersembunyi",
-          "pose_body_checks": "Pemeriksaan tubuh otomatis",
-          "pose_body_cameras": "Kamera untuk pemeriksaan tubuh",
           "visual_evidence_search": "Cari bukti visual yang tersimpan",
           "local_visual_states": "Status visual lokal",
           "local_visual_sources": "Sumber status visual",
@@ -758,16 +748,6 @@
           "personality_notes": "Opsional, dengan kata-kata Kamu sendiri, mis. 'Menyukai kucing. Goda dengan lembut tentang berapa banyak teh yang dibuat.'",
           "style_feedback": "Tombol di sebelah jempol pada apa pun yang tertulis: pilih Lebih Pendek, Lebih Jelas, Kurang nakal, Lebih detail, atau ucapkan caranya. Catatan di bawah ini kemudian diikuti di mana pun ia berbicara. Mati: tidak ada tombol, dan not tidak digunakan.",
           "style_notes": "Satu per baris; ditambahkan dari tombol, dan milik Kamu untuk diedit. 8 terbaru digunakan.",
-          "pose_replay": "Nonaktif secara bawaan. Periksa rekaman orang yang dipilih melalui penyedia lokal terpisah. Memerlukan pencarian bukti tersimpan dan status Frigate.",
-          "pose_provider_origin": "Aplikasi Sentient Pose Worker, sebagai http://APP_HOSTNAME:8765, atau alamat IP privat penyedia lain.",
-          "pose_provider_token": "Minimal 32 huruf, angka, tanda hubung, atau garis bawah. Gunakan token yang sama di penyedia.",
-          "pose_sample_fps": "Disarankan 1. Nilai lebih tinggi, hingga 10, menangkap gerakan cepat, tetapi butuh kapasitas lebih dan menerapkan batas yang lebih ketat.",
-          "pose_min_process_fps": "Pemeriksaan hanya berjalan selama setiap kamera Frigate memproses setidaknya sekian bingkai per detik.",
-          "pose_max_skipped_fps": "Pemeriksaan berhenti jika ada kamera Frigate yang melewatkan lebih banyak bingkai per detik dari ini.",
-          "pose_max_host_load": "Pemeriksaan berhenti jika CPU atau GPU host melebihi nilai ini.",
-          "pose_hidden_zone_cameras": "Kosong secara bawaan. Lapisan pose menolak kamera yang terkait dengan zona tersembunyi karena menampilkan seluruh gambar. Kamera yang dipilih di sini dapat memakainya, termasuk area tersembunyi. Zona tetap tersembunyi di tempat lain.",
-          "pose_body_checks": "Nonaktif secara bawaan. Selama seminggu, memeriksa setiap klip orang yang sudah selesai dari kamera di bawah dan menampilkan hasilnya di Keamanan. Tidak pernah memberi peringatan. Menonaktifkannya menghapus hasilnya.",
-          "pose_body_cameras": "Setiap kamera harus diekspos ke Assist. Kamera yang terkait zona tersembunyi juga harus ada di daftar kamera yang diizinkan meski punya zona tersembunyi.",
           "visual_evidence_search": "Nonaktif secara bawaan. Cari jenis objek dalam catatan kamera Frigate yang disetujui. Konfirmasikan klip yang tepat sebelum membukanya.",
           "local_visual_states": "Tampilkan laporan status Frigate yang ada di Keamanan tanpa membaca gambar.",
           "local_visual_sources": "Pilih sensor dan kamera Frigate, jenis status, dan area bernama opsional.",
@@ -1995,10 +1975,6 @@
     "ai_unreachable": {
       "title": "Sentient tidak dapat menjangkau AI-nya",
       "description": "Beberapa permintaan terakhir ke AI yang dipakai Sentient gagal. Sentient tetap menjawab apa yang bisa dari rumah, dan pengamatan tetap diam sampai AI menjawab lagi. Periksa entitas tugas AI dan agen percakapan yang dipilih di pengaturan Sentient, serta integrasi penyedianya. Pemberitahuan ini hilang sendiri pada permintaan berhasil berikutnya."
-    },
-    "body_checks_finished": {
-      "title": "Uji coba pemeriksaan tubuh telah selesai",
-      "description": "Pemeriksaan telah berhenti. Buka Keamanan di halaman Sentient, lihat hasilnya, lalu jalankan seminggu lagi atau hentikan."
     }
   }
 }

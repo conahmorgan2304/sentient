@@ -104,11 +104,6 @@ def _result(row, scope, playback_route=True):
 async def async_read(hass, rt, user, msg, current):
     entity, label = msg["camera"], msg["object"]
     binding = _camera(hass, rt, user, entity)
-    if label == "person":
-        from .pose_replay import binding as pose_binding
-
-        if not pose_binding(hass, rt, user, entity):
-            return {"error": "Choose an authorised Frigate camera with retained evidence enabled."}
     if not binding or rt.speech.guest_mode:
         return {"error": "Choose an authorised Frigate camera with retained evidence enabled."}
     selected = msg.get("scene")
@@ -125,7 +120,6 @@ async def async_read(hass, rt, user, msg, current):
         requester = await hass.auth.async_get_user(user.id)
         return (current() and requester is user and user.is_active and user.is_admin and not rt.speech.guest_mode
                 and stamp == privacy_stamp(rt) and _camera(hass, rt, user, entity) == binding
-                and (label != "person" or pose_binding(hass, rt, user, entity))
                 and (not scene or scene == _scenes(hass, rt, entity, binding).get(scene.casefold())))
 
     # The existing HA notification path has no server selector. Only offer it
@@ -158,7 +152,7 @@ async def async_read(hass, rt, user, msg, current):
               "before": str(int(end.timestamp())), "limit": str(MAX_RESULTS)}
     if scene:
         params["zones"] = scene
-    search = None if label == "person" else await _get(hass, url, "/api/events/search", {
+    search = await _get(hass, url, "/api/events/search", {
         **params, "query": label, "search_type": "description", "include_thumbnails": "0",
     })
     if not await allowed():
@@ -189,8 +183,7 @@ async def async_read(hass, rt, user, msg, current):
             output.setdefault(event["id"], _result(event, "retained_detector_metadata", unique_playback))
     return {"events": sorted(output.values(), key=lambda item: item["at"], reverse=True)[:MAX_RESULTS],
             "from": start.isoformat(), "to": end.isoformat(),
-            "semantic_search": ("not_requested" if label == "person" else
-                                "available" if isinstance(search, list) else "unavailable"),
+            "semantic_search": "available" if isinstance(search, list) else "unavailable",
             "detector_query": "available" if isinstance(detector, list) else "unavailable" if needs_detector else "not_needed",
             "coverage": "Retained detector and search metadata only. Missing results do not establish what was absent.",
             "image_verified": False}

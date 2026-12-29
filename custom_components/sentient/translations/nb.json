@@ -237,16 +237,6 @@
           "personality_notes": "Personlighetsnotater",
           "style_feedback": "\"Si det annerledes\" om ting det sto",
           "style_notes": "Hvordan ting skal sies",
-          "pose_replay": "Lokal kroppsstilling i opptak",
-          "pose_provider_origin": "Adresse til lokal leverandør",
-          "pose_provider_token": "Leverandørens tilgangstoken",
-          "pose_sample_fps": "Prøver per sekund",
-          "pose_min_process_fps": "Minste antall behandlede bilder per sekund",
-          "pose_max_skipped_fps": "Høyeste antall utelatte bilder per sekund",
-          "pose_max_host_load": "Maksimal vertsbelastning",
-          "pose_hidden_zone_cameras": "Kameraer tillatt til tross for skjulte soner",
-          "pose_body_checks": "Automatiske kroppssjekker",
-          "pose_body_cameras": "Kameraer for kroppssjekk",
           "visual_evidence_search": "Søk i bevart visuelt materiale",
           "local_visual_states": "Lokale visuelle tilstander",
           "local_visual_sources": "Kilder til visuell tilstand",
@@ -758,16 +748,6 @@
           "personality_notes": "Valgfritt, med dine egne ord, e.g. «Liker i kattene. Erter forsiktig om hvor mye te som blir laget.'",
           "style_feedback": "En knapp ved siden av tommelen på alt det står: velg Shorter, Plainer, Mindre frekk, Mer detaljert, eller si hvordan. Notatene nedenfor følges deretter overalt hvor den taler. Av: ingen knapp, og notatene brukes ikke.",
           "style_notes": "En per linje; lagt til fra knappen, og din for å redigere. De siste 8 er brukt.",
-          "pose_replay": "Av som standard. Sjekk valgte personopptak med en separat lokal leverandør. Krever søk i lagrede bevis og Frigate-status.",
-          "pose_provider_origin": "Appen Sentient Pose Worker som http://APP_HOSTNAME:8765, eller den private IP-adressen til en annen leverandør.",
-          "pose_provider_token": "Minst 32 bokstaver, tall, bindestreker eller understreker. Bruk samme token hos leverandøren.",
-          "pose_sample_fps": "1 anbefales. Høyere verdier, opptil 10, fanger raske bevegelser, men krever mer ledig kapasitet og gir strengere grenser.",
-          "pose_min_process_fps": "En sjekk kjører bare mens hvert Frigate-kamera behandler minst så mange bilder i sekundet.",
-          "pose_max_skipped_fps": "En sjekk stopper hvis et Frigate-kamera hopper over flere bilder i sekundet enn dette.",
-          "pose_max_host_load": "En sjekk stopper hvis vertens CPU eller GPU går over dette.",
-          "pose_hidden_zone_cameras": "Tom som standard. Visningen av kroppsstilling avviser kameraer med en skjult sone, fordi hele bildet vises. Kameraer valgt her kan bruke den, også med skjulte områder. Sonene forblir skjult alle andre steder.",
-          "pose_body_checks": "Av som standard. Sjekker i en uke hvert ferdige personklipp fra kameraene under og viser resultatene under Sikkerhet. Varsler deg aldri. Når det slås av, tømmes resultatene.",
-          "pose_body_cameras": "Hvert kamera må være eksponert for Assist. Et kamera med en skjult sone må også stå blant kameraene som er tillatt tross skjulte soner.",
           "visual_evidence_search": "Av som standard. Søk etter objekttype i data fra godkjente Frigate-kameraer. Bekreft klippet før du åpner det.",
           "local_visual_states": "Vis eksisterende Frigate-tilstander i Sikkerhet uten å lese bilder.",
           "local_visual_sources": "Velg Frigate-sensorer og kameraer, tilstandstyper og eventuelle navngitte områder.",
@@ -1995,10 +1975,6 @@
     "ai_unreachable": {
       "title": "Sentient når ikke AI-en sin",
       "description": "De siste forespørslene til AI-en Sentient bruker, har mislyktes. Sentient svarer fortsatt på det den kan fra huset, og oppmerksomheten er stille til AI-en svarer igjen. Sjekk AI-oppgaveenheten og samtaleagenten valgt i Sentients innstillinger, og leverandørens egen integrasjon. Varselet forsvinner av seg selv ved neste vellykkede forespørsel."
-    },
-    "body_checks_finished": {
-      "title": "Prøven med kroppssjekk er ferdig",
-      "description": "Sjekkene har stoppet. Åpne Sikkerhet på Sentient-siden, se på resultatet, og velg så en uke til eller stopp."
     }
   }
 }

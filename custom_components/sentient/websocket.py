@@ -36,7 +36,6 @@ from .const import CONF_RECOVERY
 from .household_tasks import CONF_BEDTIME, CONF_BEDTIME_LIGHTS, CONF_BEDTIME_CONTACTS
 from .incidents import CONF_COVERAGE
 from .frigate_health import CONF_FRIGATE_HEALTH
-from . import pose_protocol
 from .frigate_labels import CONF_FRIGATE_LABELS
 from .topics import CONF_ROOM_HANDOFF
 from .alert_screens import CONF_CLEAR_ALERTS
@@ -206,9 +205,6 @@ from .const import (
     CONF_LOCAL_VISUAL_STATES,
     CONF_LOCAL_VISUAL_SOURCES,
     CONF_VISUAL_EVIDENCE_SEARCH,
-    CONF_BODY_CAMERAS,
-    CONF_BODY_CHECKS,
-    CONF_POSE_HIDDEN_ZONES,
     CONF_NATIVE_HOUSEHOLD,
     CONF_HYBRID_AI_USE_CANDIDATE,
     CONF_UNIFIED_EVIDENCE,
@@ -414,7 +410,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ("camsec", "Camera security", "mdi:cctv", "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.", [
         CONF_CAMSEC, CONF_LOCAL_VISUAL_STATES, CONF_LOCAL_VISUAL_SOURCES, CONF_VISUAL_EVIDENCE_SEARCH, CONF_CAMSEC_SENSORS, CONF_CAMSEC_INSIDE, CONF_CAMSEC_ENTRIES, CONF_CAMSEC_DESCRIBE, "security_reasoning",
         CONF_EVENT_EVIDENCE, CONF_EVENT_ZONES, CONF_HIDDEN_ZONES, CONF_EVENT_CONTEXT, CONF_EVENT_FEEDBACK, CONF_COVERAGE,
-        CONF_FRIGATE_HEALTH, CONF_FRIGATE_LABELS, pose_protocol.ENABLED, *pose_protocol.FIELDS, CONF_POSE_HIDDEN_ZONES, CONF_BODY_CHECKS, CONF_BODY_CAMERAS,
+        CONF_FRIGATE_HEALTH, CONF_FRIGATE_LABELS,
     ]),
     ("heating", "Heating", "mdi:radiator", "Switches for the heating features. The thermostats, night temperature, comfort temperature, time limits and warm-by times, and the heating schedule, are on the House tab.", [
         CONF_ROOM_HEATING_HISTORY, CONF_PREHEAT, CONF_HEATING_SCHEDULE, CONF_HEATING_GRAPH, CONF_HEATING_REVERT, "warming_check", "window_heating", "window_heating_minutes",
@@ -1008,10 +1004,8 @@ def ws_mind_details(hass: HomeAssistant, connection, msg: dict[str, Any]) -> Non
     details = {
         "security_incidents": rt.incidents.recent(),
         "security_events": rt.security_events.recent(),
-        "security_visits": [{**visit, "body": rt.body_checks.visit(visit["ids"])} if connection.user.is_admin else visit
-                            for visit in rt.security_events.visits()],
+        "security_visits": rt.security_events.visits(),
         "security_event_feedback_summary": rt.security_events.feedback_summary(),
-        **({"body_checks": rt.body_checks.report()} if connection.user.is_admin else {}),
         # 1.73: taken off the Mind sensor, which keeps only the totals cards show
         "self_test": mind_self_test(rt),
         "reliability": mind_reliability(rt),
@@ -1293,10 +1287,6 @@ def ws_cameras(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
         from .visual_search import cameras
 
         result["visual_search"] = cameras(hass, entry.runtime_data, connection.user)
-        if options.get(pose_protocol.ENABLED) is True:
-            from .pose_replay import cameras as pose_cameras
-
-            result["pose_cameras"] = pose_cameras(hass, entry.runtime_data, connection.user, result["visual_search"])
     connection.send_result(msg["id"], result)
 
 
@@ -1327,7 +1317,7 @@ def ws_visual_review(hass, connection, msg):
 @websocket_api.websocket_command({
     vol.Required("type"): "sentient/visual_evidence/search",
     vol.Required("camera"): cv.entity_id,
-    vol.Required("object"): vol.In(("package", "bicycle", "car", "cat", "dog", "truck", "person")),
+    vol.Required("object"): vol.In(("package", "bicycle", "car", "cat", "dog", "truck")),
     vol.Optional("scene"): vol.All(str, vol.Length(min=1, max=160)),
     vol.Optional("hours", default=24): vol.All(vol.Coerce(int), vol.Range(min=1, max=72)),
     vol.Optional("event"): vol.All(str, vol.Length(max=160)),
@@ -1347,59 +1337,6 @@ async def ws_visual_search(hass, connection, msg):
     rt = entry.runtime_data
     result = await async_read(hass, rt, connection.user, msg, lambda: _entry(hass) is entry and entry.runtime_data is rt)
     connection.send_result(msg["id"], result)
-
-
-@websocket_api.websocket_command({
-    vol.Required("type"): "sentient/pose_replay",
-    vol.Required("camera"): cv.entity_id,
-    vol.Required("event"): vol.All(str, vol.Length(min=1, max=160)),
-    vol.Required("observed_at"): vol.All(str, vol.Length(min=1, max=48)),
-    vol.Required("confirmed"): vol.All(bool, vol.In((True,))),
-    vol.Optional("piece"): vol.All(int, vol.Range(min=0, max=899)),  # of a recording longer than one check
-    vol.Optional("fresh"): bool,  # the kept check was of other bytes: look again
-})
-@websocket_api.require_admin
-@callback
-def ws_pose_replay(hass, connection, msg):
-    from .pose_replay import binding
-
-    entry = _entry(hass)
-    rt = entry.runtime_data if entry else None
-    if not rt or not binding(hass, rt, connection.user, msg["camera"]):
-        connection.send_error(msg["id"], "unavailable", "Pose evidence is unavailable")
-        return
-
-    def send(evidence):
-        connection.send_message(websocket_api.event_message(msg["id"], evidence))
-        if evidence["status"] not in ("working", "waiting") and "sha256" not in evidence:
-            connection.subscriptions.pop(msg["id"], None)
-
-    cancel = rt.pose_replay.subscribe(
-        rt, connection.user, msg, lambda: _entry(hass) is entry and entry.runtime_data is rt, send,
-    )
-    if cancel is None:
-        connection.send_error(msg["id"], "unavailable", "Pose evidence is unavailable")
-        return
-    connection.subscriptions[msg["id"]] = cancel
-    connection.send_result(msg["id"])
-
-
-@websocket_api.websocket_command({
-    vol.Required("type"): "sentient/pose_replay/clip",
-    vol.Required("events"): vol.All([vol.All(str, vol.Length(min=1, max=160))], vol.Length(min=1, max=40)),
-    vol.Optional("at", default=0): vol.All(vol.Any(int, float), vol.Range(min=0, max=86400)),
-})
-@websocket_api.require_admin
-@websocket_api.async_response
-async def ws_pose_clip(hass, connection, msg):
-    """The recording of one visit, cut into clips the overlay can check: the one that holds this moment."""
-    entry = _entry(hass)
-    found = entry and await entry.runtime_data.pose_replay.async_clip(
-        entry.runtime_data, connection.user, msg["events"], msg["at"], connection.refresh_token_id)
-    if not found:
-        connection.send_error(msg["id"], "unavailable", "Pose evidence is unavailable")
-        return
-    connection.send_result(msg["id"], found)
 
 
 @websocket_api.websocket_command({vol.Required("type"): "sentient/heating"})
@@ -1655,86 +1592,6 @@ def ws_security_event_feedback(hass: HomeAssistant, connection, msg: dict[str, A
         connection.send_result(msg["id"], result)
 
 
-@websocket_api.websocket_command({vol.Required("type"): "sentient/security/body_checks/review",
-                                  vol.Required("event_ids"): vol.All([str], vol.Length(min=1, max=50)),
-                                  vol.Required("value"): vol.In(("right", "wrong", "clear"))})
-@websocket_api.require_admin
-@callback
-def ws_body_check_review(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
-    """Whether an automatic body check got a visit right. It counts towards the trial's score and nothing else."""
-    entry = _entry(hass)
-    if entry is None or entry.runtime_data.speech.guest_mode or not entry.runtime_data.body_checks.review(msg["event_ids"], msg["value"]):
-        connection.send_error(msg["id"], "not_available", "That body check is no longer kept")
-        return
-    connection.send_result(msg["id"], entry.runtime_data.body_checks.visit(msg["event_ids"]))
-
-
-@websocket_api.websocket_command({vol.Required("type"): "sentient/security/body_checks/pictures",
-                                  vol.Required("event_ids"): vol.All([str], vol.Length(max=50))})
-@websocket_api.require_admin
-@callback
-def ws_body_check_pictures(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
-    """The small pictures kept with the latest body checks, and where the bodies are in them."""
-    entry = _entry(hass)
-    connection.send_result(msg["id"], entry.runtime_data.body_checks.pictures(msg["event_ids"]) if entry else {})
-
-
-@websocket_api.websocket_command({vol.Required("type"): "sentient/security/body_checks/clip", vol.Required("event"): str})
-@websocket_api.require_admin
-@callback
-def ws_body_check_clip(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
-    """Where to play a checked visit."""
-    entry = _entry(hass)
-    found = entry and entry.runtime_data.body_checks.clip(msg["event"], connection.user)
-    if not found:
-        connection.send_error(msg["id"], "not_available", "That recording is no longer available")
-        return
-    connection.send_result(msg["id"], found)
-
-
-@websocket_api.websocket_command({vol.Required("type"): "sentient/security/body_checks/trial",
-                                  vol.Required("again"): bool})
-@websocket_api.require_admin
-@callback
-def ws_body_check_trial(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
-    """At the end of the trial: another week, or stop and clear it."""
-    entry = _entry(hass)
-    if entry is None or not entry.runtime_data.body_checks.enabled:
-        connection.send_error(msg["id"], "not_available", "Body checks are off")
-        return
-    if msg["again"]:
-        entry.runtime_data.body_checks.again()
-    else:
-        from .settings_history import changed_by
-
-        with changed_by("settings", connection.user.name, "camsec"):
-            hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_BODY_CHECKS: False})
-    connection.send_result(msg["id"], {"again": msg["again"]})
-
-
-@websocket_api.websocket_command({vol.Required("type"): "sentient/pose_speed"})
-@websocket_api.require_admin
-@callback
-def ws_pose_speed(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
-    """How the pose speed test is going, or what it last found."""
-    entry = _entry(hass)
-    connection.send_result(msg["id"], entry.runtime_data.pose_speed.report() if entry else {"available": False})
-
-
-@websocket_api.websocket_command({vol.Required("type"): "sentient/pose_speed/test", vol.Required("start"): bool})
-@websocket_api.require_admin
-@callback
-def ws_pose_speed_test(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
-    """Start the pose speed test, or stop it."""
-    entry = _entry(hass)
-    speed = entry.runtime_data.pose_speed if entry else None
-    if speed is None or not speed.available:
-        connection.send_error(msg["id"], "not_available", "Local pose is off")
-        return
-    speed.start() if msg["start"] else speed.stop()
-    connection.send_result(msg["id"], speed.report())
-
-
 @websocket_api.websocket_command({vol.Required("type"): "sentient/sleep/forget"})
 @websocket_api.require_admin
 @callback
@@ -1957,14 +1814,6 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_cameras)
     websocket_api.async_register_command(hass, ws_visual_review)
     websocket_api.async_register_command(hass, ws_visual_search)
-    websocket_api.async_register_command(hass, ws_pose_replay)
-    websocket_api.async_register_command(hass, ws_pose_clip)
-    websocket_api.async_register_command(hass, ws_body_check_review)
-    websocket_api.async_register_command(hass, ws_body_check_trial)
-    websocket_api.async_register_command(hass, ws_body_check_pictures)
-    websocket_api.async_register_command(hass, ws_body_check_clip)
-    websocket_api.async_register_command(hass, ws_pose_speed)
-    websocket_api.async_register_command(hass, ws_pose_speed_test)
     websocket_api.async_register_command(hass, ws_inner)
     websocket_api.async_register_command(hass, ws_notice_unwatch)
     websocket_api.async_register_command(hass, ws_memory_review)
@@ -2504,9 +2353,6 @@ DEPENDS: dict[str, str] = {
     CONF_SPATIAL_SENSORS: CONF_SPATIAL_OCCUPANCY,
     CONF_LOCAL_VISUAL_SOURCES: CONF_LOCAL_VISUAL_STATES,
     CONF_VISUAL_EVIDENCE_SEARCH: "security_event_evidence",
-    pose_protocol.ENABLED: CONF_VISUAL_EVIDENCE_SEARCH,
-    **dict.fromkeys((*pose_protocol.FIELDS, CONF_POSE_HIDDEN_ZONES, CONF_BODY_CHECKS), pose_protocol.ENABLED),
-    CONF_BODY_CAMERAS: CONF_BODY_CHECKS,
     CONF_BACKGROUND_INVESTIGATIONS: CONF_TASK_INBOX,
     **{k: "air_coach" for k in ("air_sensors", "air_co2_limit", "air_pm25_limit")},
     "alarm_sensors": "morning_alarms",
