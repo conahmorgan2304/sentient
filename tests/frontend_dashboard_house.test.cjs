@@ -1771,7 +1771,8 @@ test("a rectangular garden gets new corners and indoor rooms get a joined part, 
     {id:"home", name:"Living room", f:0, r:[-4, -2, 4, 2], kind:"living"},
     {id:"yard", name:"Garden", f:0, r:[-4, 2, 4, 12], kind:"garden", out:1},
   ], openings:[], stairs:[], items:[], places:{}};
-  await page.evaluate((plan) => { settings.house = {plan}; for (const notify of subscribers) notify(); edit(); }, plan);
+  // In Settings there is no live dashboard behind this editor. Disconnect the fixture card to match that entry point.
+  await page.evaluate((plan) => { settings.house = {plan}; card.remove(); edit(); }, plan);
   const ed = page.locator(".house-editor"), peek = () => page.evaluate(() => document.querySelector(".house-editor").editor.peek());
   await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
   const at = async (x, z) => { const board = await ed.locator("svg.board").boundingBox(), now = await peek(); return [board.x + now.ox + x * now.s, board.y + now.oy + z * now.s]; };
@@ -1795,7 +1796,7 @@ test("a rectangular garden gets new corners and indoor rooms get a joined part, 
   const saved = await page.evaluate(() => window.saved.plan);
   assert.deepEqual(saved.rooms.find((r) => r.id === "yard").shape, yard.shape);
   assert.equal(saved.rooms.at(-1).of, "home");
-  await page.evaluate(() => edit());
+  await page.evaluate(() => { edit(); });
   await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
   assert.deepEqual((await peek()).plan.rooms, saved.rooms);
 }));
@@ -1806,7 +1807,8 @@ test("a decorative fence is placed in an irregular garden and its rotation survi
     {id:"home", name:"Living room", f:0, r:[-4, -2, 4, 2], kind:"living"},
     {id:"yard", name:"Garden", f:0, r:[-4, 2, 4, 12], kind:"garden", out:1, shape:[[0, 0], [1, 0], [.875, .5], [1, 1], [0, 1]]},
   ], openings:[], stairs:[], items:[], places:{}};
-  await page.evaluate((plan) => { settings.house = {plan}; for (const notify of subscribers) notify(); edit(); }, plan);
+  // In Settings there is no live dashboard behind this editor. Disconnect the fixture card to match that entry point.
+  await page.evaluate((plan) => { settings.house = {plan}; card.remove(); edit(); }, plan);
   const ed = page.locator(".house-editor"), peek = () => page.evaluate(() => document.querySelector(".house-editor").editor.peek());
   await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
   await ed.locator("[data-mode=furniture]").click();
@@ -1821,7 +1823,7 @@ test("a decorative fence is placed in an irregular garden and its rotation survi
   await page.waitForFunction(() => window.saved && !document.querySelector(".house-editor"));
   const saved = await page.evaluate(() => window.saved.plan);
   assert.equal(saved.items.at(-1).turn, 1);
-  await page.evaluate(() => edit());
+  await page.evaluate(() => { edit(); });
   await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
   assert.deepEqual((await peek()).plan.items, saved.items);
 }));
