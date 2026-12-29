@@ -1,4 +1,5 @@
 {
+ "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "সম্পদ ফাঁকা থাকলে ব্যাকগ্রাউন্ড AI পরীক্ষা চলে, আটকে যাওয়া রোধের জন্য সময়সীমাসহ। 0 মানে নির্দিষ্ট দৈনিক সীমা নেই।",
  "Structured background AI is learning only; its answers are not used.": "কাঠামোবদ্ধ ব্যাকগ্রাউন্ড AI শুধু শিখছে; এর উত্তর ব্যবহার করা হয় না।",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} সঠিক বিন্যাস, {d}/{e} সিদ্ধান্ত মিলেছে, p95 {f} মি.সে.",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "ভয়েস স্যাটেলাইট সক্রিয় থাকলে ব্যাকগ্রাউন্ড AI স্বাভাবিক প্রদানকারী ব্যবহার করে এবং একবারে মাত্র একটি বিকল্প কাজ শুরু করে।",

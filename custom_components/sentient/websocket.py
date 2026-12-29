@@ -425,7 +425,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ]),
     ("door", "Doorbell & AI looks", "mdi:doorbell-video", "Doorbell log, parcels, faces, and which AI looks at pictures.", [
         CONF_DOOR_CAMERA, CONF_DOOR_TRIGGERS, CONF_FACE_SENSOR, CONF_FACES, CONF_FACE_PEOPLE, CONF_FACE_TEACH, CONF_FACE_TEACH_CAMERAS, CONF_FACE_CAMERAS, CONF_FACE_FORGET_HOURS, CONF_ANNOUNCE_VISITORS, CONF_PARCEL_ALERTS, CONF_DOORSTEP_SENSORS, CONF_ZONE_VISITS, CONF_ZONE_DOOR_SENSORS,
-        CONF_AI_TASK_ENTITY, CONF_BACKUP_AI, CONF_SECOND_OPINION, CONF_SMART_AI, "ai_routing_enabled", "ai_routing_background_trial", CONF_HYBRID_AI_ROUTING, CONF_HYBRID_AI_USE_CANDIDATE, "ai_routing_alternative",
+        CONF_AI_TASK_ENTITY, CONF_BACKUP_AI, CONF_SECOND_OPINION, CONF_SMART_AI, "ai_routing_enabled", "ai_routing_background_trial", "ai_routing_background_trial_daily_limit", CONF_HYBRID_AI_ROUTING, CONF_HYBRID_AI_USE_CANDIDATE, "ai_routing_alternative",
         "ai_routing_low_thinking_entity", "ai_routing_low_thinking_hint",
         "ai_routing_primary_cost", "ai_routing_alternative_cost", "ai_routing_max_p95_ms", CONF_EVENT_CLIPS, CONF_CAMERA_COOLDOWN, CONF_LOOK_CACHE, CONF_CAMERA_PREFILTER,
     ]),
@@ -2452,7 +2452,7 @@ SECTIONS: dict[str, list[dict[str, Any]]] = {
             "faces", "face_sensor", "face_people", "face_teach", "face_teach_cameras", "face_cameras", "face_forget_hours"]},
         {"title": "AI looks", "open": False, "names": [
             "ai_task_entity", "backup_ai_task", "second_opinion_ai", "smart_ai_task", "event_clips", "camera_cooldown", "look_cache_minutes",
-            "camera_prefilter", "ai_routing_enabled", "ai_routing_background_trial", CONF_HYBRID_AI_ROUTING, CONF_HYBRID_AI_USE_CANDIDATE, "ai_routing_alternative",
+            "camera_prefilter", "ai_routing_enabled", "ai_routing_background_trial", "ai_routing_background_trial_daily_limit", CONF_HYBRID_AI_ROUTING, CONF_HYBRID_AI_USE_CANDIDATE, "ai_routing_alternative",
             "ai_routing_low_thinking_entity", "ai_routing_low_thinking_hint",
             "ai_routing_primary_cost", "ai_routing_alternative_cost", "ai_routing_max_p95_ms"]},
     ],
@@ -2539,6 +2539,7 @@ DEPENDS: dict[str, str] = {
     **{k: "ai_routing_enabled" for k in ("ai_routing_background_trial", "ai_routing_alternative", "ai_routing_primary_cost",
                                            "ai_routing_alternative_cost", "ai_routing_max_p95_ms",
                                            "ai_routing_low_thinking_entity", "ai_routing_low_thinking_hint")},
+    "ai_routing_background_trial_daily_limit": "ai_routing_background_trial",
     "cognitive_shadow": CONF_INCIDENTS,
     "cognitive_route_learning": CONF_INCIDENTS,
     "cognitive_route_second_contact": "cognitive_route_learning",

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.12.1
+
+- Learn-only local background AI uses available resources rather than a fixed 12-comparisons-per-day limit or a one-minute cooldown. Set an optional daily comparison limit in Settings (zero means no fixed limit). Only one comparison runs at a time; existing privacy, voice, Frigate headroom and AI budget safeguards still apply. A recovery pause follows only interrupted or failed requests.
+- All eligible comparisons, including briefings, can finish without a short per-job deadline. Home Assistant AI Task exposes no progress heartbeat, so a ten-minute no-result watchdog keeps a stuck request from occupying the trial slot indefinitely. No foreground latency targets, usual-provider answers or offline fallback settings are changed. Comparisons remain learn-only.
+
 ## 2.12.0
 
 Update the Pose Worker app to 0.4.1 with this one. With an older app the checks still work, but without the new pictures, and a refusal by the app isn't waited out.
