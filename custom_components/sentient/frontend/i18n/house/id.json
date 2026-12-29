@@ -2401,5 +2401,6 @@
  "Sound": "Suara",
  "Position in the recording": "Posisi dalam rekaman",
  "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "Kerangka kini mencakup rekaman panjang dari awal sampai akhir, juga ketika Frigate membagi kunjungan menjadi beberapa klip.",
- "This recording is too long to check for poses.": "Rekaman ini terlalu panjang untuk pemeriksaan pose."
+ "This recording is too long to check for poses.": "Rekaman ini terlalu panjang untuk pemeriksaan pose.",
+ "The skeleton now also shows on long visits checked before the last update.": "Kerangka kini juga muncul pada kunjungan panjang yang diperiksa sebelum pembaruan terakhir."
 }

@@ -2401,5 +2401,6 @@
  "Sound": "শব্দ",
  "Position in the recording": "রেকর্ডিংয়ের অবস্থান",
  "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "Frigate একটি আগমনকে কয়েকটি ক্লিপে ভাগ করলেও কঙ্কালটি এখন দীর্ঘ রেকর্ডিংয়ের শুরু থেকে শেষ পর্যন্ত দেখা যায়।",
- "This recording is too long to check for poses.": "ভঙ্গি পরীক্ষার জন্য এই রেকর্ডিংটি খুব দীর্ঘ।"
+ "This recording is too long to check for poses.": "ভঙ্গি পরীক্ষার জন্য এই রেকর্ডিংটি খুব দীর্ঘ।",
+ "The skeleton now also shows on long visits checked before the last update.": "শেষ আপডেটের আগে পরীক্ষা করা দীর্ঘ আগমনগুলিতেও এখন কঙ্কাল দেখা যায়।"
 }

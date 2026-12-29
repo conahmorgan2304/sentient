@@ -2401,5 +2401,6 @@
  "Sound": "Sunet",
  "Position in the recording": "Poziția în înregistrare",
  "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "Scheletul acoperă acum înregistrările lungi de la început până la sfârșit, chiar și când Frigate a împărțit vizita în mai multe clipuri.",
- "This recording is too long to check for poses.": "Această înregistrare este prea lungă pentru verificarea posturii."
+ "This recording is too long to check for poses.": "Această înregistrare este prea lungă pentru verificarea posturii.",
+ "The skeleton now also shows on long visits checked before the last update.": "Scheletul apare acum și la vizitele lungi verificate înainte de ultima actualizare."
 }

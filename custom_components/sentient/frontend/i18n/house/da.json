@@ -2401,5 +2401,6 @@
  "Sound": "Lyd",
  "Position in the recording": "Position i optagelsen",
  "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "Skelettet dækker nu lange optagelser fra start til slut, også når Frigate har delt besøget op i flere klip.",
- "This recording is too long to check for poses.": "Denne optagelse er for lang til at tjekke for kropsstillinger."
+ "This recording is too long to check for poses.": "Denne optagelse er for lang til at tjekke for kropsstillinger.",
+ "The skeleton now also shows on long visits checked before the last update.": "Skelettet vises nu også på lange besøg, der blev tjekket før den seneste opdatering."
 }

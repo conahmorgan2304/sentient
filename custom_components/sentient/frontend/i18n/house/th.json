@@ -2401,5 +2401,6 @@
  "Sound": "เสียง",
  "Position in the recording": "ตำแหน่งในการบันทึก",
  "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "ตอนนี้โครงร่างแสดงในการบันทึกยาวตั้งแต่ต้นจนจบ แม้ Frigate จะแบ่งการมาเยือนออกเป็นหลายคลิป",
- "This recording is too long to check for poses.": "การบันทึกนี้ยาวเกินไปสำหรับการตรวจท่าทาง"
+ "This recording is too long to check for poses.": "การบันทึกนี้ยาวเกินไปสำหรับการตรวจท่าทาง",
+ "The skeleton now also shows on long visits checked before the last update.": "ตอนนี้โครงร่างแสดงในการมาเยือนยาวที่ตรวจก่อนการอัปเดตล่าสุดด้วย"
 }

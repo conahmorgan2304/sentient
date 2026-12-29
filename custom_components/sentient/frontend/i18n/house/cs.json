@@ -2401,5 +2401,6 @@
  "Sound": "Zvuk",
  "Position in the recording": "Pozice v záznamu",
  "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "Kostra teď pokrývá dlouhé záznamy od začátku do konce, i když Frigate návštěvu rozdělil do několika klipů.",
- "This recording is too long to check for poses.": "Tento záznam je na kontrolu póz příliš dlouhý."
+ "This recording is too long to check for poses.": "Tento záznam je na kontrolu póz příliš dlouhý.",
+ "The skeleton now also shows on long visits checked before the last update.": "Kostra se teď zobrazuje i u dlouhých návštěv zkontrolovaných před poslední aktualizací."
 }

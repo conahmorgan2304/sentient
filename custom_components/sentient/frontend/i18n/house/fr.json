@@ -2401,5 +2401,6 @@
  "Sound": "Son",
  "Position in the recording": "Position dans l’enregistrement",
  "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "Le squelette couvre maintenant les longs enregistrements du début à la fin, même quand Frigate a découpé la visite en plusieurs clips.",
- "This recording is too long to check for poses.": "Cet enregistrement est trop long pour l’analyse de posture."
+ "This recording is too long to check for poses.": "Cet enregistrement est trop long pour l’analyse de posture.",
+ "The skeleton now also shows on long visits checked before the last update.": "Le squelette s'affiche maintenant aussi sur les longues visites vérifiées avant la dernière mise à jour."
 }

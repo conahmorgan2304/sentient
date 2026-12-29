@@ -2401,5 +2401,6 @@
  "Sound": "Geluid",
  "Position in the recording": "Positie in de opname",
  "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "Het skelet volgt lange opnamen nu van begin tot eind, ook als Frigate het bezoek in meerdere clips heeft opgesplitst.",
- "This recording is too long to check for poses.": "Deze opname is te lang om op houdingen te controleren."
+ "This recording is too long to check for poses.": "Deze opname is te lang om op houdingen te controleren.",
+ "The skeleton now also shows on long visits checked before the last update.": "Het skelet verschijnt nu ook bij lange bezoeken die vóór de laatste update zijn gecontroleerd."
 }

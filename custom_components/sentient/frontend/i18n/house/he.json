@@ -2401,5 +2401,6 @@
  "Sound": "צליל",
  "Position in the recording": "מיקום בהקלטה",
  "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "השלד מכסה עכשיו הקלטות ארוכות מההתחלה ועד הסוף, גם כש-Frigate פיצל את הביקור לכמה קטעים.",
- "This recording is too long to check for poses.": "ההקלטה ארוכה מדי לבדיקת תנוחות."
+ "This recording is too long to check for poses.": "ההקלטה ארוכה מדי לבדיקת תנוחות.",
+ "The skeleton now also shows on long visits checked before the last update.": "השלד מופיע עכשיו גם בביקורים ארוכים שנבדקו לפני העדכון האחרון."
 }

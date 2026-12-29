@@ -2401,5 +2401,6 @@
  "Sound": "ध्वनि",
  "Position in the recording": "रिकॉर्डिंग में स्थान",
  "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "कंकाल अब लंबी रिकॉर्डिंग में शुरू से अंत तक दिखता है, भले ही Frigate ने विज़िट को कई क्लिप में बाँटा हो।",
- "This recording is too long to check for poses.": "यह रिकॉर्डिंग मुद्रा की जाँच के लिए बहुत लंबी है।"
+ "This recording is too long to check for poses.": "यह रिकॉर्डिंग मुद्रा की जाँच के लिए बहुत लंबी है।",
+ "The skeleton now also shows on long visits checked before the last update.": "कंकाल अब उन लंबी विज़िट पर भी दिखता है जिनकी जाँच पिछले अपडेट से पहले हुई थी।"
 }
