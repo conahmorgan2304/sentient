@@ -1,4 +1,6 @@
 {
+ "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "AI în fundal folosește furnizorul obișnuit cât timp un satelit vocal este activ și pornește o singură sarcină alternativă la un moment dat.",
+ "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient reutilizează un rezumat Frigate existent dacă mesajul MQTT nu a sosit, evitând un apel AI inutil.",
  "The sun, moon and clouds stay above the whole house in the 3D view.": "Soarele, luna și norii rămân deasupra întregii case în vizualizarea 3D.",
  "Compatible local background AI models can use low thinking without changing the voice agent.": "Modelele AI locale compatibile pentru sarcini de fundal pot folosi raționament redus fără a modifica agentul vocal.",
  "AI Task routing keeps its calibration after a restart.": "Rutarea sarcinilor AI își păstrează calibrarea după o repornire.",

@@ -1,4 +1,6 @@
 {
+ "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "L’IA en arrière-plan conserve le fournisseur habituel lorsqu’un satellite vocal est actif et ne lance qu’une tâche alternative à la fois.",
+ "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient réutilise un résumé Frigate existant si son message MQTT a été manqué, évitant un appel inutile à l’IA.",
  "The sun, moon and clouds stay above the whole house in the 3D view.": "Le soleil, la lune et les nuages restent au-dessus de toute la maison dans la vue 3D.",
  "Compatible local background AI models can use low thinking without changing the voice agent.": "Les modèles IA locaux compatibles pour les tâches de fond peuvent utiliser un raisonnement limité sans changer l’assistant vocal.",
  "AI Task routing keeps its calibration after a restart.": "Le routage des tâches IA conserve son étalonnage après un redémarrage.",

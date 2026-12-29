@@ -84,6 +84,7 @@ KINDS = ["delivery", "visitor", "household", "passer-by", "animal", "vehicle", "
 SECOND_LOOK_GAP = timedelta(minutes=2)  # per camera
 SECOND_LOOK_WITHIN = 45  # seconds: the note is written down without it after that
 COVER_AFTER = 150  # seconds after an alert ends: Frigate's summary, its retries included, has normally come by then
+COVER_LOOKUP_TIMEOUT = 3  # local metadata only, never delay the voice pipeline
 # What Frigate's own words settle. English only: a note in another language is left for the second look.
 DELIVERY = re.compile(
     r"\b(deliver(y|ies|ing|s|ed)?(?! (van|truck|lorry|vehicle|bike))|couriers?|post(man|woman|person)|postal worker|mail carrier)\b"
@@ -318,9 +319,48 @@ class ClipWatch:
         @callback
         def missing(_now: datetime) -> None:
             self._waiting.pop(rid, None)
-            self.hass.async_create_task(self.async_watch(review, cover=True), eager_start=False)
+            self.hass.async_create_task(self._cover_missing(review), eager_start=False)
 
         self._waiting[rid] = async_call_later(self.hass, COVER_AFTER, missing)
+
+    async def _cover_missing(self, review: dict[str, Any]) -> None:
+        """Recover a completed Frigate summary if only its MQTT message was missed."""
+        from urllib.parse import quote
+
+        stamp = self._stamp()
+
+        def current() -> bool:
+            return (stamp == self._stamp() and self._opt(CONF_CLIP_SOURCE, SOURCES) == "frigate"
+                    and self.options.get(CONF_CLIP_COVER) and self.wanted(review) is None)
+
+        if not current():
+            return
+        data = review.get("data") or {}
+        detections = data.get("detections") if isinstance(data, dict) else None
+        url = frigate_url(self.hass)
+        if (url and len(self.hass.config_entries.async_entries("frigate")) == 1
+                and isinstance(detections, list) and detections
+                and all(isinstance(event, str) and 0 < len(event) <= 160 for event in detections)):
+            try:
+                async with asyncio.timeout(COVER_LOOKUP_TIMEOUT):
+                    async with async_get_clientsession(self.hass).get(
+                        f"{url}/api/review/event/{quote(detections[0], safe='')}"
+                    ) as resp:
+                        found = await resp.json() if resp.status == 200 else None
+            except Exception as err:  # noqa: BLE001 - ordinary cover still works if metadata is unavailable
+                _LOGGER.debug("Sentient couldn't recover Frigate's review summary: %s", err)
+                found = None
+            found_data = found.get("data") if isinstance(found, dict) else None
+            if (current() and isinstance(found_data, dict) and review.get("end_time") is not None
+                    and found.get("id") == review.get("id") and found.get("camera") == review.get("camera")
+                    and found.get("severity") == review.get("severity")
+                    and found.get("start_time") == review.get("start_time")
+                    and found.get("end_time") == review.get("end_time")
+                    and found_data.get("detections") == detections and _summary(found)):
+                await self.async_watch(found, frigate_summary=True, cover=True)
+                return
+        if current():
+            await self.async_watch(review, cover=True)
 
     @callback
     def _occupancy(self, event: Event) -> None:
@@ -508,7 +548,7 @@ class ClipWatch:
             self._last[camera] = now
         if not isinstance(answer, dict) or not isinstance(answer.get("summary"), str) or not answer["summary"].strip():
             return {"error": "no answer"}
-        return self._record(camera, start, event, review.get("id"), answer, event_bound=len(detections) == 1, cover=cover)
+        return self._record(camera, start, event, review.get("id"), answer, event_bound=len(detections) == 1, cover=cover and not frigate_summary)
 
     async def _second_look(self, camera: str, start: float, end: float, event: str | None, note: str,
                            kind: str | None, current: Callable[[], bool], now: datetime, *, alone: bool) -> dict[str, Any]:

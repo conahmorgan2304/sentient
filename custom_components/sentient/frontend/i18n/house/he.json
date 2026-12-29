@@ -1,4 +1,6 @@
 {
+ "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "הבינה המלאכותית ברקע משתמשת בספק הרגיל כשיחידת קול פעילה, ומתחילה רק משימה חלופית אחת בכל פעם.",
+ "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient משתמש שוב בסיכום קיים של Frigate אם הודעת MQTT לא התקבלה, וכך נמנעת פנייה מיותרת לבינה מלאכותית.",
  "The sun, moon and clouds stay above the whole house in the 3D view.": "השמש, הירח והעננים נשארים מעל הבית כולו בתצוגת התלת־ממד.",
  "Compatible local background AI models can use low thinking without changing the voice agent.": "מודלי AI מקומיים תואמים למשימות רקע יכולים להשתמש בחשיבה מצומצמת ללא שינוי הסוכן הקולי.",
  "AI Task routing keeps its calibration after a restart.": "ניתוב משימות הבינה המלאכותית שומר על הכיול לאחר הפעלה מחדש.",

@@ -1,4 +1,6 @@
 {
+ "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "음성 위성 기기가 활성화되어 있으면 백그라운드 AI는 평소 제공자를 사용하며, 대체 작업은 한 번에 하나만 시작합니다.",
+ "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "MQTT 메시지를 놓친 경우 Sentient는 기존 Frigate 검토 요약을 재사용하여 불필요한 AI 호출을 방지합니다.",
  "The sun, moon and clouds stay above the whole house in the 3D view.": "3D 보기에서 해, 달과 구름이 집 전체 위에 머뭅니다.",
  "Compatible local background AI models can use low thinking without changing the voice agent.": "호환되는 로컬 백그라운드 AI 모델은 음성 에이전트를 바꾸지 않고 낮은 추론을 사용할 수 있습니다.",
  "AI Task routing keeps its calibration after a restart.": "AI 작업 라우팅은 재시작 후에도 보정 값을 유지합니다.",

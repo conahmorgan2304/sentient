@@ -250,3 +250,45 @@ async def test_low_thinking_only_routed_and_isolated_calibration_never_fallback(
         assert calls[0]["instructions"] == "Explicit"
         assert list(gate._observed_by_entity["ai_task.fast"]) == previous
     await gate.async_flush()
+
+
+async def test_background_alternative_does_not_start_during_voice_or_another_local_job(hass):
+    import asyncio
+    from unittest.mock import AsyncMock, patch
+
+    from custom_components.sentient.ai import AIGate
+
+    gate = AIGate(hass, "foreground", _options(ai_task_entity="ai_task.main"))
+    for entity, samples in _observations().items():
+        hass.states.async_set(entity, "idle")
+        for ok, ms in samples:
+            gate._record_outcome({"entity_id": entity, "task_name": "Sentient routing calibration"}, ok, ms)
+    started, release = asyncio.Event(), asyncio.Event()
+    called = []
+
+    async def service(data):
+        called.append(data["entity_id"])
+        if data["entity_id"] == "ai_task.fast":
+            started.set()
+            await release.wait()
+        return {"data": "A quiet day."}
+
+    job = {"task_name": "Sentient: daily digest", "instructions": "Summarise"}
+    with patch.object(gate, "_async_service", new=AsyncMock(side_effect=service)):
+        for state in ("listening", "processing", "responding"):
+            hass.states.async_set("assist_satellite.kitchen", state)
+            await gate.async_call(job)
+            assert called[-1] == "ai_task.main"
+            assert gate._last_route["reason"] == "alternative_busy_or_voice_active"
+        hass.states.async_set("assist_satellite.kitchen", "idle")
+        first = asyncio.create_task(gate.async_call(job))
+        await asyncio.wait_for(started.wait(), timeout=1)
+        try:
+            await gate.async_call(job)
+            assert called[-2:] == ["ai_task.fast", "ai_task.main"]
+        finally:
+            release.set()
+            await first
+        await gate.async_call(job)
+        assert called[-1] == "ai_task.fast"
+    await gate.async_flush()
