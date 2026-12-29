@@ -1,4 +1,5 @@
 {
+ "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "3D-talossa henkilöä, jonka reitti piirretään, ei enää näytetä samalla seisomassa kameran näkymässä.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Tausta-AI:n kokeilut ajetaan resurssien salliessa, jumittumissuojalla. 0 tarkoittaa, ettei kiinteää päivärajaa ole.",
  "Structured background AI is learning only; its answers are not used.": "Rakenteinen taustatekoäly vain oppii; sen vastauksia ei käytetä.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} kelvollista muotoa, {d}/{e} samaa päätöstä, p95 {f} ms",

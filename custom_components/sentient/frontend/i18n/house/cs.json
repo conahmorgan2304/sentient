@@ -1,4 +1,5 @@
 {
+ "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "Ve 3D domě se osoba, jejíž cesta se kreslí, už neukazuje zároveň jako stojící v záběru kamery.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Zkoušky AI na pozadí běží, když to prostředky dovolí, s pojistkou proti zamrznutí. 0 znamená bez pevného denního limitu.",
  "Structured background AI is learning only; its answers are not used.": "Strukturovaná AI na pozadí se pouze učí; její odpovědi se nepoužívají.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} platných formátů, {d}/{e} shodných rozhodnutí, p95 {f} ms",

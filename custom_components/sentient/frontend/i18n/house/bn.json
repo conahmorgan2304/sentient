@@ -1,4 +1,5 @@
 {
+ "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "3D বাড়িতে, যার পথ আঁকা হচ্ছে তাকে আর একই সঙ্গে ক্যামেরার দৃশ্যে দাঁড়িয়ে থাকতে দেখানো হয় না।",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "সম্পদ ফাঁকা থাকলে ব্যাকগ্রাউন্ড AI পরীক্ষা চলে, আটকে যাওয়া রোধের জন্য সময়সীমাসহ। 0 মানে নির্দিষ্ট দৈনিক সীমা নেই।",
  "Structured background AI is learning only; its answers are not used.": "কাঠামোবদ্ধ ব্যাকগ্রাউন্ড AI শুধু শিখছে; এর উত্তর ব্যবহার করা হয় না।",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} সঠিক বিন্যাস, {d}/{e} সিদ্ধান্ত মিলেছে, p95 {f} মি.সে.",
