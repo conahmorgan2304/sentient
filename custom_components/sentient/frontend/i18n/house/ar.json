@@ -2401,5 +2401,6 @@
  "Sound": "الصوت",
  "Position in the recording": "الموضع في التسجيل",
  "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "يغطي الهيكل العظمي الآن التسجيلات الطويلة من البداية إلى النهاية، حتى عندما يقسم Frigate الزيارة إلى عدة مقاطع.",
- "This recording is too long to check for poses.": "هذا التسجيل أطول من أن تُفحص فيه الوضعيات."
+ "This recording is too long to check for poses.": "هذا التسجيل أطول من أن تُفحص فيه الوضعيات.",
+ "The skeleton now also shows on long visits checked before the last update.": "يظهر الهيكل العظمي الآن أيضًا في الزيارات الطويلة التي فُحصت قبل التحديث الأخير."
 }

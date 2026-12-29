@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.12.3": [
+        "The skeleton now also shows on long visits checked before the last update.",
+    ],
     "2.12.2": [
         "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.",
     ],

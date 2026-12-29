@@ -2401,5 +2401,6 @@
  "Sound": "Ääni",
  "Position in the recording": "Kohta tallenteessa",
  "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "Luuranko näkyy nyt pitkissä tallenteissa alusta loppuun, vaikka Frigate olisi jakanut käynnin useaan leikkeeseen.",
- "This recording is too long to check for poses.": "Tallenne on liian pitkä asentojen tarkistukseen."
+ "This recording is too long to check for poses.": "Tallenne on liian pitkä asentojen tarkistukseen.",
+ "The skeleton now also shows on long visits checked before the last update.": "Luuranko näkyy nyt myös pitkissä käynneissä, jotka tarkistettiin ennen viimeisintä päivitystä."
 }

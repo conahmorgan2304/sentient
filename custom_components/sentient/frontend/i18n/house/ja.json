@@ -2401,5 +2401,6 @@
  "Sound": "音声",
  "Position in the recording": "録画内の位置",
  "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "Frigate が訪問を複数のクリップに分けた場合でも、長い録画の最初から最後まで骨格が表示されるようになりました。",
- "This recording is too long to check for poses.": "この録画は長すぎるため姿勢を確認できません。"
+ "This recording is too long to check for poses.": "この録画は長すぎるため姿勢を確認できません。",
+ "The skeleton now also shows on long visits checked before the last update.": "前回の更新より前に確認された長い訪問でも、骨格が表示されるようになりました。"
 }

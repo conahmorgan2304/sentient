@@ -2401,5 +2401,6 @@
  "Sound": "Âm thanh",
  "Position in the recording": "Vị trí trong bản ghi",
  "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "Khung xương giờ bao phủ các bản ghi dài từ đầu đến cuối, kể cả khi Frigate chia lượt ghé thăm thành nhiều đoạn.",
- "This recording is too long to check for poses.": "Bản ghi này quá dài để kiểm tra tư thế."
+ "This recording is too long to check for poses.": "Bản ghi này quá dài để kiểm tra tư thế.",
+ "The skeleton now also shows on long visits checked before the last update.": "Khung xương giờ cũng hiện trên các lượt ghé thăm dài đã được kiểm tra trước bản cập nhật gần nhất."
 }

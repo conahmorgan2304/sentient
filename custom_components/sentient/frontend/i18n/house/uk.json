@@ -2401,5 +2401,6 @@
  "Sound": "Звук",
  "Position in the recording": "Позиція в записі",
  "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "Скелет тепер показується в довгих записах від початку до кінця, навіть якщо Frigate розділив візит на кілька кліпів.",
- "This recording is too long to check for poses.": "Цей запис задовгий для перевірки поз."
+ "This recording is too long to check for poses.": "Цей запис задовгий для перевірки поз.",
+ "The skeleton now also shows on long visits checked before the last update.": "Скелет тепер показується і в довгих візитах, перевірених до останнього оновлення."
 }

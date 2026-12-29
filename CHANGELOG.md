@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.12.3
+
+- Fixes the pose overlay on visits longer than 16 seconds that the body check trial looked at before 2.12.0. The overlay stayed blank on those, with no message. It now looks at the recording again.
+
 ## 2.12.2
 
 - **The pose overlay covers long recordings.** It refused anything over 16 seconds, so it said no to somebody hanging around for minutes. A longer recording is now cut into pieces that play one after another as one clip, with one time bar for all of it. Each piece waits for its skeleton if you have the overlay on, and the next one is checked while you watch. The limits that protect Frigate are the same.

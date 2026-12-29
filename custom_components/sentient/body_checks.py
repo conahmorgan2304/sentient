@@ -367,11 +367,13 @@ class BodyChecks:
 
         `part` counts pose_replay.pieces, which are the checked clips unless the visit was too long to check all of."""
         row = self.results.get(event) if self.enabled else None
-        if not row or dt_util.utc_from_timestamp(row["start"]) != dt_util.parse_datetime(observed_at) or (part is None and row["parts"] > 1):
+        if not row or not row.get("tracks"):  # checked before 2.12.0, which kept no landmarks, or no longer one of the latest
+            return None
+        if dt_util.utc_from_timestamp(row["start"]) != dt_util.parse_datetime(observed_at) or (part is None and row["parts"] > 1):
             return None
         if row["parts"] > 1 and len(pose_replay.pieces(row["start"], row["end"])) != row["parts"]:
             return None
-        return next((unpack(track) for track in row.get("tracks", ()) if track["part"] == (part or 0)), None)
+        return next((unpack(track) for track in row["tracks"] if track["part"] == (part or 0)), None)
 
     def clip(self, event, user):
         """Where to play one checked visit, and for a long one how many seconds in its picture is from."""

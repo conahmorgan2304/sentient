@@ -2401,5 +2401,6 @@
  "Sound": "Ses",
  "Position in the recording": "Kayıttaki konum",
  "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "İskelet artık uzun kayıtları baştan sona kapsıyor; Frigate ziyareti birkaç klibe bölmüş olsa bile.",
- "This recording is too long to check for poses.": "Bu kayıt duruş denetimi için çok uzun."
+ "This recording is too long to check for poses.": "Bu kayıt duruş denetimi için çok uzun.",
+ "The skeleton now also shows on long visits checked before the last update.": "İskelet artık son güncellemeden önce kontrol edilen uzun ziyaretlerde de görünüyor."
 }

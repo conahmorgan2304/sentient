@@ -2401,5 +2401,6 @@
  "Sound": "Hang",
  "Position in the recording": "Pozíció a felvételben",
  "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "A csontváz mostantól a hosszú felvételeket is végigkíséri az elejétől a végéig, akkor is, ha a Frigate több klipre bontotta a látogatást.",
- "This recording is too long to check for poses.": "Ez a felvétel túl hosszú a testtartás ellenőrzéséhez."
+ "This recording is too long to check for poses.": "Ez a felvétel túl hosszú a testtartás ellenőrzéséhez.",
+ "The skeleton now also shows on long visits checked before the last update.": "A csontváz mostantól a legutóbbi frissítés előtt ellenőrzött hosszú látogatásokon is megjelenik."
 }

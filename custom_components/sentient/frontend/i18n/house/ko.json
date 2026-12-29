@@ -2401,5 +2401,6 @@
  "Sound": "소리",
  "Position in the recording": "녹화 내 위치",
  "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "Frigate가 방문을 여러 클립으로 나눈 경우에도 이제 긴 녹화의 처음부터 끝까지 골격이 표시됩니다.",
- "This recording is too long to check for poses.": "이 녹화는 너무 길어 자세를 확인할 수 없습니다."
+ "This recording is too long to check for poses.": "이 녹화는 너무 길어 자세를 확인할 수 없습니다.",
+ "The skeleton now also shows on long visits checked before the last update.": "이제 지난 업데이트 전에 확인한 긴 방문에도 골격이 표시됩니다."
 }

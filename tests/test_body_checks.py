@@ -435,6 +435,12 @@ async def test_only_the_latest_checks_keep_a_picture_and_it_goes_with_the_result
     assert track["frames"][0]["poses"][0]["points"][5][:2] == [0.5, 0.2] and track["frames"][0]["poses"][0]["points"][0] is None
     assert not checks.track("visit-2", None, "2026-01-01T00:00:00+00:00") and not checks.track("visit-2", 3, at) and not checks.track("visit-0", None, at)
 
+    # a long visit checked before 2.12.0 kept neither its end nor any landmarks: the overlay looks again, and doesn't fall over
+    older = checks.results["visit-1"]
+    older["parts"] = 3
+    del older["end"], older["tracks"]
+    assert checks.track("visit-1", 1, dt_util.utc_from_timestamp(older["start"]).isoformat()) is None
+
     rt.options["pose_body_cameras"] = []  # a camera that may no longer be checked doesn't show what it kept either
     checks.options = rt.options
     assert not checks.pictures(["visit-2"])

@@ -2401,5 +2401,6 @@
  "Sound": "Ήχος",
  "Position in the recording": "Θέση στην εγγραφή",
  "The skeleton now covers long recordings from start to end, even when Frigate split the visit into several clips.": "Ο σκελετός καλύπτει πλέον τις μεγάλες εγγραφές από την αρχή ως το τέλος, ακόμη κι όταν το Frigate χώρισε την επίσκεψη σε πολλά κλιπ.",
- "This recording is too long to check for poses.": "Αυτή η εγγραφή είναι πολύ μεγάλη για έλεγχο στάσης."
+ "This recording is too long to check for poses.": "Αυτή η εγγραφή είναι πολύ μεγάλη για έλεγχο στάσης.",
+ "The skeleton now also shows on long visits checked before the last update.": "Ο σκελετός εμφανίζεται πλέον και στις μεγάλες επισκέψεις που ελέγχθηκαν πριν από την τελευταία ενημέρωση."
 }
