@@ -29,4 +29,5 @@ Home Assistant custom integration (domain `sentient`). An evolving AI "brain" sh
 - British English in user-facing strings.
 - Keep `strings.json` and `translations/en.json` identical.
 - Bump `manifest.json` version for every release; HACS uses GitHub releases/tags.
+- GitHub checks: a push run that says "Nothing was tested in this run" stepped aside for the pull request's (or the release's) run of the same commit, so judge a commit by that one's `tests` job. Browser tests are shared between machines test by test (`tests/shard.cjs`), so each test must work without the ones before it in its file.
 - Releases: bumping `version` in manifest.json and pushing to main is enough — `.github/workflows/release.yml` runs the reusable validation workflow first, then creates the `v<version>` tag and GitHub release that HACS reads only after all checks pass.

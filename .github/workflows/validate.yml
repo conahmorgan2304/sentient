@@ -6,7 +6,49 @@ on:
   workflow_dispatch:
   workflow_call:
 
+# A newer push to a branch or pull request stops the checks still running on the one before it. Runs on main, and the
+# ones a release waits for, have a group of their own, so nothing ever cancels them.
+concurrency:
+  group: validate-${{ github.workflow }}-${{ github.event_name }}-${{ (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && github.run_id || github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.14.0"
+
 jobs:
+  # Pushing to a branch with a pull request open starts two runs of the same code, and merging a release starts two more
+  # (this workflow, and Release, which calls it). The push run steps aside, but only once it has seen that the other run
+  # exists: a branch without a pull request, or one GitHub can't merge and so doesn't check, is tested here as before.
+  scope:
+    name: Is another run checking this commit?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      covered: ${{ steps.look.outputs.covered }}
+    steps:
+      # only a push run ever steps aside: never a pull request's, a release's or one started by hand
+      - id: look
+        if: github.event_name == 'push' && github.workflow == 'Validate'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+          # what else would check it: on main, the release; anywhere else, the pull request
+          OTHER: ${{ github.ref == 'refs/heads/main' && '.path == ".github/workflows/release.yml" and .event == "push"' || '.path == ".github/workflows/validate.yml" and .event == "pull_request"' }}
+        run: |
+          for wait in 0 5 10; do
+            sleep "$wait"
+            url=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$SHA&per_page=100" \
+              --jq "[.workflow_runs[] | select(($OTHER) and .conclusion != \"cancelled\") | .html_url][0] // empty") || url=""
+            if [ -n "$url" ]; then
+              echo "covered=true" >> "$GITHUB_OUTPUT"
+              echo "::notice::Nothing was tested in this run. The same commit is checked in $url"
+              exit 0
+            fi
+          done
+          echo "No other run has this commit, so it is checked here."
+
   release-version:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -39,6 +81,8 @@ jobs:
           PY
 
   hassfest:
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.covered != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -46,6 +90,8 @@ jobs:
       - uses: home-assistant/actions/hassfest@master
 
   hacs:
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.covered != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -53,31 +99,78 @@ jobs:
         with:
           category: integration
 
-  tests:
+  python-tests:
+    name: Python tests
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.covered != 'true' }}
     runs-on: ubuntu-latest
     # a hung test fails the run instead of holding a runner for GitHub's six-hour default
-    timeout-minutes: 45
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
-      - run: pip install -r requirements_test.txt
-      # one worker per runner core: one at a time, the suite took 26 to 43 minutes and a slow runner hit the limit above
+      - run: pip install -q "uv==$UV_VERSION" && uv pip install --system -r requirements_test.txt
+      # one worker per runner core
       - run: pytest -q -n 4
+      - uses: actions/setup-node@v4
+        if: ${{ !cancelled() }}
+        with:
+          node-version: "22"
+      - if: ${{ !cancelled() }}
+        run: npm install --no-save eslint@9.14.0 globals@15.12.0 && npx eslint custom_components/sentient/frontend
+
+  # Most of the wait, so shared between machines: each runs its own share of the tests in every file (tests/shard.cjs).
+  # The number of machines is the length of this list and nothing else.
+  browser-tests:
+    name: Browser tests ${{ matrix.machine }}
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.covered != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -q "uv==$UV_VERSION" && uv pip install --system -r requirements_test.txt
+      # the page checks (tests/panel_pages.test.cjs) open the panel in a browser against what this records from the
+      # real integration (build/panel/)
+      - run: pytest -q tests/test_panel_fixture.py
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      # the page checks (tests/panel_pages.test.cjs) open the panel in a browser against what pytest recorded
-      # from the real integration (tests/test_panel_fixture.py -> build/panel/)
-      - run: npm install --no-save eslint@9.14.0 globals@15.12.0 playwright@1.63.0 && npx playwright install --with-deps chromium
-      # one file at a time: several browsers drawing the 3D dashboard in software at once starve each other on a
-      # runner's few cores, and whichever test is waiting then times out
+      - run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      # one file at a time on each machine: several browsers drawing the 3D dashboard in software at once starve each
+      # other on a runner's few cores, and whichever test is waiting then times out
       - run: node --test --test-concurrency=1 tests/*.test.cjs
-      - run: npx eslint custom_components/sentient/frontend
+        env:
+          NODE_OPTIONS: --require ./tests/shard.cjs
+          TEST_SHARD: ${{ matrix.machine }}/${{ strategy.job-total }}
+
+  # The one to look at: green only when the Python tests and every browser machine passed.
+  tests:
+    needs: [scope, python-tests, browser-tests]
+    if: ${{ !cancelled() && needs.scope.outputs.covered != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          PYTHON: ${{ needs.python-tests.result }}
+          BROWSER: ${{ needs.browser-tests.result }}
+        run: |
+          echo "Python tests: $PYTHON, browser tests: $BROWSER"
+          [ "$PYTHON" = success ] && [ "$BROWSER" = success ]
 
   home-assistant-compatibility:
     name: Home Assistant ${{ matrix.core }}
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.covered != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -114,6 +207,8 @@ jobs:
 
   current-home-assistant-storage:
     name: Home Assistant 2026.11.3 storage
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.covered != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -154,6 +249,8 @@ jobs:
 
   current-home-assistant-voice-log:
     name: Home Assistant 2026.12.3 voice log
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.covered != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
