@@ -16,6 +16,7 @@ import pytest
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
 from custom_components.sentient import body_checks, pose_protocol as protocol, pose_replay, posture
+from custom_components.sentient.camsecurity import FRIGATE_ZONES
 from custom_components.sentient.const import DOMAIN
 from custom_components.sentient.privacy import forget_recent
 from custom_components.sentient.switch import set_guest_mode
@@ -339,3 +340,31 @@ async def test_forgetting_removes_the_results_too(hass, quickly):
                                      "checked": 0, "sampled": 0, "found": 0} for name, ago in (("new", 600), ("old", 90000))}
     gone = forget_recent(rt, 1)
     assert gone["body_checks"] == 1 and set(rt.body_checks.results) == {"old"}
+
+
+async def test_a_chosen_camera_needs_no_other_security_setting(hass, quickly):
+    _, rt, camera = await ready(hass, clip_cameras=[])
+    checks = rt.body_checks
+    assert "fixture_view" not in rt.security_events.cameras() and pose_replay.binding(hass, rt, None, camera)
+    asked = []
+
+    async def check(_rt, entity, event_id, *_):
+        asked.append((entity, event_id))
+        return result([body(STANDING)], [body(STANDING)])
+
+    rt.pose_replay.async_check = check
+    with patch.object(checks, "kick"):
+        for row in (event("visit"), event("gone", ago=90), event("car", label="car"), event("other", camera="elsewhere")):
+            rt.security_events._message(SimpleNamespace(payload=json.dumps({"type": "end", "after": row})))
+    assert set(checks._extra) == {"visit", "gone"} and not rt.security_events.items
+    checks.forget(dt_util.utc_from_timestamp(time.time() - 95), time.time() - 80)
+    assert set(checks._extra) == {"visit"} and checks.report()["waiting"] == 1
+    checks.kick()
+    await finished(checks)
+    assert asked == [(camera, "visit")] and not checks._extra
+    assert checks.report()["recent"][0]["id"] == "visit" and not checks.report()["refused"]
+    assert not rt.security_events.items  # and it still isn't on the security list
+    # a hidden zone still rules it out, unless the camera is on the list that accepts that
+    rt.options["security_event_hidden_zones"] = ["fixture_view/Quiet"]
+    hass.data.setdefault(FRIGATE_ZONES, {})[hass.config_entries.async_entries("frigate")[0].entry_id] = {}
+    assert not pose_replay.binding(hass, rt, None, camera)
