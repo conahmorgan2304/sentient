@@ -1,4 +1,6 @@
 {
+ "Structured background AI is learning only; its answers are not used.": "L’IA strutturata in background sta solo imparando; le sue risposte non vengono usate.",
+ "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} formati validi, {d}/{e} decisioni concordi, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "L’IA in background mantiene il fornitore abituale quando un satellite vocale è attivo e avvia una sola attività alternativa alla volta.",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient riutilizza un riepilogo Frigate esistente se il messaggio MQTT non è arrivato, evitando una chiamata IA superflua.",
  "The sun, moon and clouds stay above the whole house in the 3D view.": "Il sole, la luna e le nuvole restano sopra tutta la casa nella vista 3D.",

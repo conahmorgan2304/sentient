@@ -1,4 +1,6 @@
 {
+ "Structured background AI is learning only; its answers are not used.": "কাঠামোবদ্ধ ব্যাকগ্রাউন্ড AI শুধু শিখছে; এর উত্তর ব্যবহার করা হয় না।",
+ "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} সঠিক বিন্যাস, {d}/{e} সিদ্ধান্ত মিলেছে, p95 {f} মি.সে.",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "ভয়েস স্যাটেলাইট সক্রিয় থাকলে ব্যাকগ্রাউন্ড AI স্বাভাবিক প্রদানকারী ব্যবহার করে এবং একবারে মাত্র একটি বিকল্প কাজ শুরু করে।",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "MQTT বার্তা না পেলে Sentient বিদ্যমান Frigate পর্যালোচনার সারাংশ পুনরায় ব্যবহার করে, অপ্রয়োজনীয় AI কল এড়ায়।",
  "The sun, moon and clouds stay above the whole house in the 3D view.": "ত্রিমাত্রিক দৃশ্যে সূর্য, চাঁদ ও মেঘ পুরো বাড়ির ওপরে থাকে।",

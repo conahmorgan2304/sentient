@@ -1,4 +1,6 @@
 {
+ "Structured background AI is learning only; its answers are not used.": "Структурований фоновий ШІ лише навчається; його відповіді не використовуються.",
+ "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} правильних форматів, {d}/{e} узгоджених рішень, p95 {f} мс",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "Фоновий ШІ використовує звичного постачальника, поки голосовий супутник активний, і запускає лише одне альтернативне завдання одночасно.",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient повторно використовує наявний опис події Frigate, якщо повідомлення MQTT не надійшло, уникаючи зайвого виклику ШІ.",
  "The sun, moon and clouds stay above the whole house in the 3D view.": "Сонце, Місяць і хмари залишаються над усім будинком у 3D-поданні.",

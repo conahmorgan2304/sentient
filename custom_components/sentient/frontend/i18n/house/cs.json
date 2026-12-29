@@ -1,4 +1,6 @@
 {
+ "Structured background AI is learning only; its answers are not used.": "Strukturovaná AI na pozadí se pouze učí; její odpovědi se nepoužívají.",
+ "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} platných formátů, {d}/{e} shodných rozhodnutí, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "AI na pozadí používá běžného poskytovatele, když je hlasový satelit aktivní, a spouští vždy jen jednu alternativní úlohu.",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Pokud zpráva MQTT nedorazí, Sentient znovu použije existující souhrn události Frigate a vyhne se zbytečnému volání AI.",
  "The sun, moon and clouds stay above the whole house in the 3D view.": "Slunce, Měsíc a mraky zůstávají v 3D zobrazení nad celým domem.",

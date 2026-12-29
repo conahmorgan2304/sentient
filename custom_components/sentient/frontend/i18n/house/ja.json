@@ -1,4 +1,6 @@
 {
+ "Structured background AI is learning only; its answers are not used.": "構造化バックグラウンド AI は学習のみを行い、回答は使用されません。",
+ "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} 有効な形式、{d}/{e} 判断一致、p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "音声サテライトが動作中はバックグラウンド AI が通常のプロバイダーを使用し、代替タスクは一度に一つだけ開始します。",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "MQTT メッセージを受信できなかった場合、Sentient は既存の Frigate レビューの要約を再利用し、不要な AI 呼び出しを避けます。",
  "The sun, moon and clouds stay above the whole house in the 3D view.": "3D表示では、太陽、月、雲が家全体の上に表示されます。",
