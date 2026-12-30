@@ -9,6 +9,7 @@ blip doesn't count.
 from __future__ import annotations
 
 import re
+import hashlib
 from datetime import datetime, timedelta
 from typing import Any, Callable
 
@@ -193,9 +194,53 @@ class HouseHealth:
                 links.setdefault(entry.device_id, []).append(entry.entity_id)
         offline = []
         unverified: list[str] = []
+        # Reuse this very check for recurrence evidence; do not add another poll or recorder read.
+        from .dropout_forecasts import Observation
+
+        rt = self._rt() if self._rt is not None else None
+        dog = getattr(rt, "watchdog", None)
+        tracking = dog is not None and self.options.get("offline_cases", True)
+        guest = bool(getattr(getattr(rt, "speech", None), "guest_mode", False))
+        tracked = dog.dropout_forecasts.tracked if tracking and not guest else set()
+        observations: dict[str, Observation] = {}
+        excluded = set(ignored_devices)
+        if tracked:
+            excluded.update(device_id for device_id in tracked
+                            if (device := dev_reg.async_get(device_id)) is None or device.disabled_by or device_id in ignore)
+
+        def observe(device_id, ids, connections, judged, status, decisive=None):
+            if not tracking or guest or (status != "offline" and device_id not in tracked):
+                return
+            ids = set(ids) | {s.entity_id for s in connections}
+            device = dev_reg.async_get(device_id)
+            if device is None or device.disabled_by or any(e in ignore for e in ids):
+                excluded.add(device_id)
+                return
+            # A person's phone, watch or tracked mobile device isn't a home-infrastructure fault.
+            if any((entry := ent_reg.async_get(state.entity_id)) is not None and entry.platform == "mobile_app"
+                   or _personal_device(self.hass, state, entry, ent_reg) for state in judged):
+                excluded.add(device_id)
+                return
+            if decisive is not None and any(state.attributes.get("restored") or state.attributes.get("assumed_state")
+                                            for state in decisive):
+                return  # an unavailable restored placeholder is not a freshly confirmed outage
+            if status == "online" and not any(
+                    state.state not in ("unknown", STATE_UNAVAILABLE) and not state.attributes.get("restored")
+                    and not state.attributes.get("assumed_state")
+                    and timedelta(0) <= now - state.last_reported <= timedelta(hours=1) for state in judged):
+                return  # a cached reading is not fresh connectivity evidence
+            identity = sorted((entry.id, entry.unique_id, entry.platform, entry.config_entry_id or "")
+                              for entity_id in ids if (entry := ent_reg.async_get(entity_id)) is not None)
+            if not identity:
+                return
+            source = hashlib.sha256(repr(identity).encode()).hexdigest()
+            observations[device_id] = Observation(source, status, device.name_by_user or device.name or judged[0].name)
+
         was_offline = {i.get("device_id") for i in self.issues if i["kind"] == "offline"}
         for device_id, entity_ids in by_device.items():
             if device_id in ignored_devices or device_id in ignore or any(e in ignore for e in entity_ids):
+                if device_id in tracked:
+                    excluded.add(device_id)
                 continue
             # entities that are always unavailable (e.g. a "last seen" sensor that never got a value) aren't evidence
             entity_ids = [e for e in entity_ids if not (e in self._never and self._never[e] > now)]
@@ -203,7 +248,8 @@ class HouseHealth:
             states = [s for s in states if s is not None]
             if not states:
                 continue
-            link = [s for s in self._connectivity(links.get(device_id, [])) if s.state == "off"]
+            connections = self._connectivity(links.get(device_id, []))
+            link = [s for s in connections if s.state == "off"]
             # what the device is for (its fan, light, lock...) counts for more than a cloud sensor that keeps a value
             main = [e for e in entity_ids if e.split(".", 1)[0] in PRIMARY_DOMAINS]
             main_states = [s for s in states if s.entity_id in main]
@@ -214,15 +260,20 @@ class HouseHealth:
                 judged = states
             if not link and self._only_a_player(ent_reg, [s.entity_id for s in judged]):
                 continue
+            source_ids = main if main_states else entity_ids
             if link:  # the device says it has lost its connection
                 since = max(s.last_changed for s in link)
             elif any(s.state != STATE_UNAVAILABLE for s in judged):
+                if device_id in tracked:
+                    observe(device_id, source_ids, connections, [*judged, *connections], "online")
                 continue
             else:
                 since = max(s.last_changed for s in judged)
                 # after a restart everything "changed" at start-up: history knows when it really went
                 if known := [self._went_off[e] for e in entity_ids if e in self._went_off]:
                     since = min(since, max(known))
+            if device_id in tracked:
+                observe(device_id, source_ids, connections, [*judged, *connections], "pending", link or judged)
             if not link:
                 stale = [e for e in entity_ids if now - self._checked.get(e, datetime.min.replace(tzinfo=now.tzinfo)) > RECHECK]
                 if stale:  # look at their history first; reported on a later check if they really went offline
@@ -241,6 +292,10 @@ class HouseHealth:
                 continue
             offline.append({"kind": "offline", "name": name, "since": since.isoformat(), "device_id": device_id,
                             "via": device.via_device_id})
+            observe(device_id, source_ids, connections, [*judged, *connections], "offline", link or judged)
+
+        if dog is not None:
+            dog.observe_dropouts(now, observations, excluded, paused=guest)
 
         # a hub that's offline takes its devices with it: one line ("Frigate and 12 of its devices")
         hubs = {i["device_id"] for i in offline}

@@ -31,6 +31,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import CONF_BATTERY_FORECAST, CONF_BATTERY_THRESHOLD, DEFAULT_BATTERY_THRESHOLD, DOMAIN, EVENT_HEALTH_CHANGED
 from .numeric import percentage
+from .dropout_forecasts import DropoutForecasts
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -100,6 +101,7 @@ class Watchdog:
         self.battery_plans: dict[str, dict[str, Any]] = {}
         self.battery_plan_outcomes: dict[str, list[dict[str, Any]]] = {}
         self.heating: dict[str, list[list]] = {}  # entity -> [[day, rate]]
+        self.dropout_forecasts = DropoutForecasts()
         self.drops: dict[str, list[str]] = {}  # device name -> [iso]
         self.fights: dict[str, list[str]] = {}  # "a|b|entity" -> [iso]
         self.cams: dict[str, dict[str, str]] = {}  # camera -> {hash, since}
@@ -112,6 +114,11 @@ class Watchdog:
         data = await self._store.async_load() or {}
         for key in ("batteries", "heating", "drops", "fights", "cams", "battery_plans", "battery_plan_outcomes", "battery_plan_samples"):
             setattr(self, key, dict(data.get(key) or {}))
+        self.dropout_forecasts = DropoutForecasts(data.get("dropout_forecasts"))
+        if not self.options.get("offline_cases", True):
+            self.dropout_forecasts.clear()
+        if data.get("dropout_forecasts") != self.dropout_forecasts.rows and data.get("dropout_forecasts"):
+            self._save()  # settle pre-restart pending recurrence forecasts once
         self._unsubs += [
             self.hass.bus.async_listen("automation_triggered", self._automation),
             self.hass.bus.async_listen(EVENT_STATE_CHANGED, self._changed),
@@ -131,6 +138,7 @@ class Watchdog:
             "fights": self.fights, "cams": self.cams,
             "battery_plans": self.battery_plans, "battery_plan_outcomes": self.battery_plan_outcomes,
             "battery_plan_samples": self.battery_plan_samples,
+            "dropout_forecasts": self.dropout_forecasts.rows,
         }, 10)
 
     # ----- automations fighting ----------------------------------------------------------
@@ -190,6 +198,32 @@ class Watchdog:
         for name in new:
             self.drops[name] = [t for t in self.drops.get(name, []) if now - dt_util.parse_datetime(t) < WEEK] + [now.isoformat()]
         self._save()
+
+    def observe_dropouts(self, now: datetime, observations, excluded: set[str], *, paused: bool = False) -> None:
+        if not self.options.get("offline_cases", True):
+            changed = self.dropout_forecasts.clear()
+        else:
+            changed = self.dropout_forecasts.observe(now, observations, excluded, paused=paused)
+        if changed:
+            self._save()
+
+    def dropout_planning(self) -> dict[str, Any]:
+        rt = self._rt()
+        if not self.options.get("offline_cases", True) or getattr(getattr(rt, "speech", None), "guest_mode", False):
+            return {}
+        from homeassistant.helpers import device_registry as dr
+        from .health import health_ignore_entities, health_ignore_devices
+
+        ignore = health_ignore_entities(self.hass, self.options)
+        devices = dr.async_get(self.hass)
+        registry = er.async_get(self.hass)
+        excluded = set(health_ignore_devices(self.options))
+        for device_id in self.dropout_forecasts.tracked:
+            device = devices.async_get(device_id)
+            if (device is None or device.disabled_by or device_id in ignore
+                    or any(e.entity_id in ignore for e in er.async_entries_for_device(registry, device_id))):
+                excluded.add(device_id)
+        return self.dropout_forecasts.report(dt_util.utcnow(), excluded)
 
     # ----- daily readings ------------------------------------------------------------------
     @callback

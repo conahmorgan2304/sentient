@@ -195,11 +195,33 @@ class Clips:
         except (ValueError, OverflowError, OSError):
             return {"error": "invalid clip times"}
         shared = getattr(rt, "clip_analysis", None)
+        provider = self.options.get(CONF_SMART_AI) or self.options.get(CONF_AI_TASK_ENTITY)
+        from .clip_analysis import language_profile
+
+        # An agent sometimes puts the generic "what happened?" wording into
+        # question instead of leaving it blank. That alone doesn't warrant a
+        # second paid look at the same finished, fully covered recording.
+        # Never substitute a neutral summary for a specific question, a partial
+        # clip, an unverified source or a different language/provider.
+        if (shared is not None and shared.enabled and isinstance(question, str)
+                and question.strip().casefold() in {"what happened", "what happened?"}
+                and event.get("has_clip") is True and event.get("end_time")
+                and event.get("camera") == self.camera_name(camera) and start < end <= dt_util.utcnow().timestamp()):
+            from .clipwatch import MAX_SECONDS
+
+            source = camera_source(self.hass, camera)
+            language = language_profile(self.hass, self.options)
+            if (len(self.hass.config_entries.async_entries("frigate")) == 1
+                    and end - start <= MAX_SECONDS and language[0] == language[1]):
+                saved = shared.reuse(camera, event["id"], start, end, provider, source=source, language=language)
+                if saved and current():
+                    return {"what_happened": saved["summary"], "when": when.strftime("%H:%M"),
+                            "label": event.get("label"), "event_id": event["id"], "coverage_seconds": end - start,
+                            "source": "saved matching clip analysis"}
         if len(self.hass.config_entries.async_entries("frigate")) <= 1 and shared is not None and shared.enabled and not question and event.get("end_time") and event.get("camera") == self.camera_name(camera):
             # Both paths use the same neutral schema and the same bounded event footage.
             from .clipwatch import MAX_SECONDS
 
-            provider = self.options.get(CONF_SMART_AI) or self.options.get(CONF_AI_TASK_ENTITY)
             limited = False
 
             async def produce():
@@ -214,7 +236,8 @@ class Clips:
 
             try:
                 result = await shared.analyse(camera, event["id"], start, min(end, start + MAX_SECONDS),
-                                              provider, "neutral", produce, source=camera_source(self.hass, camera))
+                                              provider, "neutral", produce, source=camera_source(self.hass, camera),
+                                              language=language_profile(self.hass, self.options))
             except Exception as err:  # noqa: BLE001
                 return {"error": str(err)}
             if not current():

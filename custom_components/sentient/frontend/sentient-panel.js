@@ -168,6 +168,7 @@
   class SentientPanel extends HTMLElement {
     set hass(hass) {
       this._hass = hass;
+      if (this._offlineDocScope && this._offlineDocScope !== this._innerScope().key) this._clearOfflineDoctor();
       if (this._capabilityScope && this._capabilityScope !== this._innerScope().key) this._clearCapabilityMap();
       if (this._backgroundReviewScope && this._backgroundReviewScope !== this._innerScope().key) this._clearBackgroundReview();
       if (this._visualPlayback && this._visualPlayback.scope !== this._innerScope().key) this._clearVisualPlayback();
@@ -221,6 +222,7 @@
       window.removeEventListener("sentient-refresh", this._keep);
       this._clearBackgroundReview();
       this._clearCapabilityMap();
+      this._clearOfflineDoctor();
       clearTimeout(this._taskPoll);
       clearTimeout(this._speedTimer);
       this._clearFrigateLabels();
@@ -870,7 +872,8 @@
       const taken = sc ? [...(sc.neglect || []), ...(sc.load || [])] : [];
       const scoreBlock = sc ? `<details class="hscore"><summary>${esc(sentence("Health score {a}", sc.score))} · ${esc(sentence("neglect −{a}", sc.neglect_points || 0))} · ${esc(sentence("load right now −{a}", sc.load_points || 0))}</summary>${taken.map((d) => `<div class="r ${["processor", "memory"].includes(d.kind) ? "" : "warn"}"><b class="wrap" data-no-i18n>−${esc(d.points)} ${esc(d.cause)}<small>${esc(d.fix)}</small></b></div>`).join("") || `<div class="e">${esc(sentence("Nothing taken off"))}</div>`}${(sc.not_measured || []).length ? `<small class="hsn">${esc(sentence("Not measured: {a}", sc.not_measured.join(", ")))}</small>` : ""}</details>` : "";
       const batteryPlan = this._hass.user?.is_admin && !this._st("mind")?.attributes?.guest_mode
-        && this._st("guest_mode")?.state !== "on" ? this._batteryPlanning(this._mindDetails?.battery_planning) : "";
+        && this._st("guest_mode")?.state !== "on" ? this._batteryPlanning(this._mindDetails?.battery_planning)
+          + this._dropoutPlanning(this._mindDetails?.dropout_planning) : "";
       paint(R("health"), this._h("HOUSE HEALTH", issues.length ? `${issues.length} PROBLEM${issues.length > 1 ? "S" : ""}` : "ALL GOOD")
         + scoreBlock + (healthRows || '<div class="e">EVERYTHING ONLINE · BATTERIES FINE</div>') + batteryPlan);
 
@@ -1022,6 +1025,7 @@
         + meter(3));
       paint(R("mthink"), this._h("ON ITS MIND", mindTitle)
         + this._batteryPlanning(privateDetails ? mind.battery_planning : null)
+        + this._dropoutPlanning(privateDetails ? mind.dropout_planning : null)
         + (mindRows || '<div class="e">NOTHING ON ITS MIND · THINKS IT OVER EACH NIGHT</div>')
         + `<div class="row lh"><button class="btn sm ghost" data-act="lasthour"><ha-icon icon="mdi:history"></ha-icon> ${this._lh ? "HIDE THE LAST HOUR" : "WHAT HAPPENED THIS LAST HOUR?"}</button></div>`
         + lastHour + meter(12));
@@ -1285,7 +1289,7 @@
         usage: ["mdi:chart-timeline-variant-shimmer", "How it's used", this._use ? `${this._use.never.length} on but never used` : "What's used, and what isn't"],
         ...(this._features().length ? { features: ["mdi:puzzle-check-outline", "Features", this._featuresHead()] } : {}),
         privacy: ["mdi:shield-lock-outline", "What leaves the house", this._priv ? `${this._priv.totals.times} sent this week` : "AI calls and searches, and forgetting"],
-        doctor: ["mdi:stethoscope", "Setup doctor", this._doc ? (this._doc.status === "ok" ? "All good" : `${this._doc.rows.filter((r) => r.status !== "ok").length} to look at`) : "Check the setup and what to fix"],
+        doctor: ["mdi:stethoscope", "Setup doctor", this._doc ? (this._doc.status === "ok" ? "All good" : `${this._doc.rows.filter((r) => r.status === "warn" || r.status === "bad").length} to look at`) : "Check the setup and what to fix"],
       };
       groups.forEach((g) => { pages[g.id] = [g.icon, g.title, g.blurb]; });
       if (pages.games && this._games && this._games.games) pages.games = [pages.games[0], "Story games", `${this._games.games.length} game${this._games.games.length === 1 ? "" : "s"}${this._games.games.some((g) => g.active) ? " · one being played" : ""}`];
@@ -1448,7 +1452,7 @@
       const tabs = [["house", "mdi:home-lightning-bolt-outline", "House"], ["mind", "mdi:head-lightbulb-outline", "Mind"], ["security", "mdi:shield-home-outline", "Security"]];
       body.innerHTML = `<div class="bh"><ha-icon icon="mdi:cog-outline"></ha-icon><div><div class="bt">SETTINGS</div><div class="bs">Every switch and set-up page. Pick a group, or search for a setting by name.</div></div>${all.length ? `<div class="deckn"><svg viewBox="0 0 64 64" aria-hidden="true">${all.map((id, i) => { const gap = 360 / all.length; return `<circle class="${i < lit ? "on" : ""}" cx="32" cy="32" r="27" pathLength="360" stroke-dasharray="${Math.max(2, gap - 5)} 360" stroke-dashoffset="${-i * gap}"/>`; }).join("")}</svg><b>${lit}<small>/${all.length}</small></b><span>Optional features</span></div>` : ""}</div>
         <div class="hrow"><button class="hc act" data-act="wizard"><ha-icon icon="mdi:auto-fix"></ha-icon><span><b>Set-up wizard</b><i>Ten short steps, filled in from your house</i></span></button>
-          <button class="hc act" data-act="group" data-id="doctor"><ha-icon icon="mdi:stethoscope"></ha-icon><span><b>Setup doctor</b><i>${doc ? (doc.status === "ok" ? "All good" : `${doc.rows.filter((r) => r.status !== "ok").length} to look at`) : "Check the setup and what to fix"}</i></span></button>
+          <button class="hc act" data-act="group" data-id="doctor"><ha-icon icon="mdi:stethoscope"></ha-icon><span><b>Setup doctor</b><i>${doc ? (doc.status === "ok" ? "All good" : `${doc.rows.filter((r) => r.status === "warn" || r.status === "bad").length} to look at`) : "Check the setup and what to fix"}</i></span></button>
           <button class="hc act" data-act="group" data-id="backup"><ha-icon icon="mdi:backup-restore"></ha-icon><span><b>Backup</b><i>Download or restore everything</i></span></button></div>
         <div class="hsec">Essentials</div><div class="hgrid">${menus.filter((m) => m[0] === "essentials").map(card).join("")}</div>
         <div class="hsec">Optional features</div><div class="hgrid">${menus.filter((m) => m[0] === "extras").map(card).join("")}</div>
@@ -2453,39 +2457,78 @@
         if (current()) result.textContent = T("Not verified");
       } finally { button.disabled = false; }
     }
+    _clearOfflineDoctor() {
+      this._offlineDocScope = null;
+      this._doctorRequest = (this._doctorRequest || 0) + 1;
+      this._doc = null;
+      this.shadowRoot?.querySelectorAll("[data-offline-readiness]").forEach(el => el.remove());
+    }
+    _offlineDoctorCard(r) {
+      const report = r.offline;
+      const tr = text => esc(T(text));
+      const labels = {local: "Local candidate", native: "Native Home Assistant", cloud: "Cloud provider",
+        remote: "Remote endpoint", unknown: "Not verified", unavailable: "unavailable", missing: "Not configured"};
+      const route = item => {
+        if (!item) return "";
+        return tr(labels[item.kind] || "Not verified") + (item.path?.length ? " · " + item.path.map(esc).join(" → ") : "");
+      };
+      const stage = (label, item) => `<div class="vidcard"><b>${tr(label)}</b><div class="mlsub">${tr("PRIMARY")} · ${route(item.main)}</div>
+        ${item.backup ? `<div class="mlsub">${tr("Backup")} · ${route(item.backup)}</div>` : ""}
+        ${item.native_commands ? `<div class="mlsub">${tr("Native simple commands only")}</div>` : ""}</div>`;
+      return `<div class="card doc ${esc(r.status)} docprob" data-offline-readiness>
+        <div class="r"><ha-icon icon="mdi:information-outline"></ha-icon><b class="wrap">${tr("Without the internet")}${report.preferred ? ` · ${tr("Preferred voice pipeline")}` : ""}</b></div>
+        <div class="mlsub"><b>${tr(report.candidate ? "Local path configured (not tested)" : "Offline path incomplete or not verified")}</b></div>
+        ${report.speakers?.length ? `<div class="mlsub">${tr("Speakers")} · ${report.speakers.map(esc).join(", ")}</div>` : ""}
+        ${report.stages ? stage("Hearing", report.stages.hearing) + stage("Conversation", report.stages.conversation) + stage("Speaking", report.stages.speaking) : `<div class="mlsub">${tr("Pipeline assignment not verified")}</div>`}
+        ${report.limited ? `<div class="mlsub">${tr("LIMITED")}</div>` : ""}
+        <div class="hint">${tr("Model failure is different from internet loss: hearing and speaking may still work if the cloud is reachable.")}</div>
+        <div class="hint">${tr("Configuration only. A real internet outage and audible playback have not been tested.")}</div>
+        ${r.fix ? `<div class="docfix">${tr(r.fix)}</div>` : ""}</div>`;
+    }
     async _drawDoctor(refresh) {
       const body = this._$("body");
       if (!this._doc || refresh) {
         body.innerHTML = `<div class="e">CHECKING…</div>`;
-        try { this._doc = await this._hass.callWS({ type: "sentient/doctor" }); } catch (e) { body.innerHTML = `<div class="e">${esc(e.message || String(e))}</div>`; return; }
+        const scope = this._hass.user ? this._innerScope().key : null;
+        this._offlineDocScope = scope;
+        const request = this._doctorRequest = (this._doctorRequest || 0) + 1;
+        const current = () => request === this._doctorRequest && (!scope || scope === this._innerScope().key);
+        try {
+          const result = await this._hass.callWS({ type: "sentient/doctor" });
+          if (!current()) return;
+          this._doc = result;
+        } catch (e) { if (current()) body.innerHTML = `<div class="e">${esc(e.message || String(e))}</div>`; return; }
         this._drawSide();
       }
       if (this._group !== "doctor") return;
       const ic = { ok: "mdi:check-circle-outline", warn: "mdi:alert-outline", bad: "mdi:close-circle-outline" };
       // Home Assistant names voice satellites "<room> Assist satellite"; the section already says what they are
       const short = (name) => { const n = String(name).replace(/\s*assist satellite/ig, "").trim() || String(name); return n.charAt(0).toUpperCase() + n.slice(1); };
-      const all = this._doc.rows || [];
-      const problems = all.filter((r) => r.status !== "ok");
+      const offlineVisible = this._hass?.user?.is_admin && !this._innerScope().guest
+        && this._offlineDocScope === this._innerScope().key;
+      const all = (this._doc.rows || []).filter(r => !r.offline || offlineVisible);
+      const offline = all.filter(r => r.offline), ordinary = all.filter(r => !r.offline);
+      const problems = ordinary.filter((r) => r.status !== "ok");
       // problems first, in full, with what to do
-      const problemCards = problems.map((r) => `<div class="card doc ${esc(r.status)} docprob"><div class="r"><ha-icon icon="${esc(ic[r.status] || ic.warn)}"></ha-icon><b class="wrap">${esc(short(r.name))}<small>${esc(r.area)}</small></b><button class="btn sm ghost" data-act="docrun">CHECK AGAIN</button></div>
+      const problemCards = problems.filter(r => !r.offline).map((r) => `<div class="card doc ${esc(r.status)} docprob"><div class="r"><ha-icon icon="${esc(ic[r.status] || ic.warn)}"></ha-icon><b class="wrap">${esc(short(r.name))}<small>${esc(r.area)}</small></b><button class="btn sm ghost" data-act="docrun">CHECK AGAIN</button></div>
           <div class="mlsub">${esc(r.detail)}</div>${r.fix ? `<div class="docfix">${esc(r.fix)}</div>` : ""}</div>`).join("");
       // then every area as its own section of small tiles; a detail every tile shares is said once
-      const areas = [...new Set(all.map((r) => r.area))];
+      const areas = [...new Set(ordinary.map((r) => r.area))];
       const sections = areas.map((a) => {
-        const ok = all.filter((r) => r.area === a && r.status === "ok");
+        const ok = ordinary.filter((r) => r.area === a && r.status === "ok");
         if (!ok.length) return "";
         const counts = new Map();
         for (const r of ok) counts.set(r.detail, (counts.get(r.detail) || 0) + 1);
         const [common, times] = [...counts].sort((x, y) => y[1] - x[1])[0];
         const shared = times > 1 ? common : "";
         const tiles = ok.map((r) => `<div class="doctile"><ha-icon icon="${ic.ok}"></ha-icon><span><b>${esc(short(r.name))}</b>${shared && r.detail === shared ? "" : `<i>${esc(r.detail)}</i>`}</span></div>`).join("");
-        const bad = all.filter((r) => r.area === a && r.status !== "ok").length;
+        const bad = ordinary.filter((r) => r.area === a && r.status !== "ok").length;
         return `<section class="docarea">${this._h(esc(a.toUpperCase()), bad ? `${ok.length} OK · ${bad} TO LOOK AT` : `${ok.length} OK`)}${shared ? `<div class="docshared">${esc(shared)}</div>` : ""}<div class="docgrid">${tiles}</div></section>`;
       }).join("");
       const summary = problems.length
-        ? `<div class="docsum warn"><ha-icon icon="mdi:alert-outline"></ha-icon><b>${problems.length} to look at</b><span>${all.length - problems.length} of ${all.length} checks passed</span></div>`
-        : `<div class="docsum"><ha-icon icon="mdi:check-decagram-outline"></ha-icon><b>Everything checks out</b><span>All ${all.length} checks passed</span></div>`;
-      const rows = summary + (problemCards ? `<div class="docprobs">${problemCards}</div>` : "") + sections;
+        ? `<div class="docsum warn"><ha-icon icon="mdi:alert-outline"></ha-icon><b>${problems.length} to look at</b><span>${ordinary.length - problems.length} of ${ordinary.length} checks passed</span></div>`
+        : `<div class="docsum"><ha-icon icon="mdi:check-decagram-outline"></ha-icon><b>Everything checks out</b><span>All ${ordinary.length} checks passed</span></div>`;
+      const rows = summary + (problemCards ? `<div class="docprobs">${problemCards}</div>` : "") + offline.map(r => this._offlineDoctorCard(r)).join("") + sections;
       body.innerHTML = `<div class="bh"><ha-icon icon="mdi:stethoscope"></ha-icon><div><div class="bt">SETUP DOCTOR</div>
           <div class="bs">Checks Sentient's setup — the AI, the voice pipeline, speakers, voices, cameras and folders — and says what to fix. Nothing is changed and no AI is used. TEST SPEAKERS says a short line on each one.</div></div></div>
         <div class="doclist">${rows}</div>${this._capabilityCard()}<div class="spmsg" id="docmsg"></div>
@@ -2720,6 +2763,18 @@
       const only = alerts.filter((a) => !media.some((sec) => (sec.meters || []).some((x) => x.id === a.id)))
         .map((a) => `<div class="en hot"><span>LEAK?</span><u>${esc(a.litres || a.litres_per_hour || "")}</u></div>`).join("");
       paint(el, rows + only + `<div class="hint" title="Water, gas and heat from the Energy dashboard, compared with the same time over the past week. A marker shows the usual amount by now.">UP TO ${esc((m && m.up_to) || "")}</div>`);
+    }
+
+    _dropoutPlanning(plan) {
+      if (!plan) return "";
+      const outcomes = ["hit", "false_alarm", "miss", "clear", "unverified"].map(k => plan.outcomes?.[k]);
+      const results = outcomes.every(n => Number.isInteger(n) && n >= 0) && outcomes.some(n => n > 0)
+        ? `<small>${esc(sentence("24-hour forecasts checked against health reports: {a} repeated as predicted, {b} false alarms, {c} missed repeats, {d} correctly clear, {e} unverified", ...outcomes))}</small>` : "";
+      const upcoming = (Array.isArray(plan.upcoming) ? plan.upcoming : []).slice(0, 6)
+        .filter(row => row && typeof row.name === "string" && Number.isFinite(Date.parse(row.through))
+          && Number.isInteger(row.samples) && row.samples >= 2)
+        .map(row => `<small>${esc(row.name)} · ${esc(sentence("May be reported offline again by {a}, based on {b} observed recovery intervals", new Date(row.through).toLocaleString(LOCALE, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: HASS.config?.time_zone }), row.samples))}</small>`).join("");
+      return upcoming || results ? `<div class="r"><ha-icon icon="mdi:lan-pending"></ha-icon><b class="wrap">${esc(T("Reported connection recurrence"))}${upcoming}${results}</b></div>` : "";
     }
 
     _batteryPlanning(plan) {

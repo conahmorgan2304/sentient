@@ -4,7 +4,7 @@
  * along the walls, put the stairs, the lamps and the garden things where they are. Nothing is kept until Save, which sends the
  * layout to Sentient's own settings; every screen showing the house view then draws the new one.
  */
-import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lensesOf, lookDown, pairContacts, pairCovers, picture, pictureOf, seenAt, sightOf, wallsOf, roomSplit, applyRoomSplit } from "./sentient-dashboard-house-plan.js";
+import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lensesOf, lookDown, pairContacts, pairCovers, picture, pictureOf, seenAt, sightOf, wallsOf, roomSplit, applyRoomSplit, openingRuns, openingSlots, openingObstacles, styleOpeningFit } from "./sentient-dashboard-house-plan.js";
 import { BLINDS, DOORS, isGarage, swatch } from "./sentient-dashboard-house-blinds.js";
 import { INDOORS, OUTDOORS } from "./sentient-dashboard-house-machines.js";
 import { COLOURS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual } from "./sentient-dashboard-house-furniture.js";
@@ -347,27 +347,41 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     return P.rooms.find((q) => q.f === r.f && q !== r && !q.out && x > q.r[0] && x < q.r[2] && z > q.r[1] && z < q.r[3]);
   };
   /* the nearest stretch of wall a door or window fits in. A door also goes in a shed, or in a fence as a gate. */
-  function nearestWall(pt, w, reach = 1e9, door = 0) {
+  function nearestWall(pt, w, reach = 1e9, door = 0, editOpening = undefined) {
     let best = null;
+    const walls=wallsOf(P,f), obstacles=editOpening!==undefined?openingObstacles(P,f,editOpening):[];
     for (const r of [...here(), ...(door ? P.items.filter((q) => q.f === f && q.kind === "shed") : [])]) {
       if (r.out && !door) continue;
       for (const side of "NESW") {
-        const i = SIDE[side],
-          x = i % 2,
-          a = r.r[x ? 0 : 1],
-          b = r.r[x ? 2 : 3],
-          len = b - a,
-          half = Math.min(w, len - 0.1) / 2,
-          m = clamp(pt[x ? 0 : 1], a + half, b - half),
-          d = Math.hypot(pt[x ? 0 : 1] - m, pt[x ? 1 : 0] - (r.shape ? sideAt(r, side, m) : r.r[i]));
-        if (d >= (best?.d ?? reach) - 1e-6) continue;
-        const at = (m - a) / len,
-          o = across(r, side, at);
-        if (r.out ? o || side === (inFront(P, r) ? "S" : "N") : r.kind !== "shed" && o && base(o) === base(r)) continue;
-        best = { d, room: r.id, side, at };
+        const i=SIDE[side], x=i%2, axis=x?0:1, a=r.r[axis], b=r.r[axis+2], len=b-a;
+        const half=Math.min(w,len-.1)/2;
+        const slots = isLow(r) ? [[a+half,b-half]] : editOpening!==undefined ? openingSlots(P,r,side,w,editOpening,walls,obstacles) :
+          openingRuns(P,r,side,walls).filter((wall)=>wall.b-wall.a>=.1).map((wall)=>[wall.a+Math.min(w,wall.b-wall.a-.1)/2,wall.b-Math.min(w,wall.b-wall.a-.1)/2]);
+        for(const [lo,hi] of slots) {
+          const m=clamp(pt[axis],lo,hi), d=Math.hypot(pt[axis]-m,pt[1-axis]-(r.shape?sideAt(r,side,m):r.r[i]));
+          if(d >= (best?.d ?? reach)-1e-6) continue;
+          const at=(m-a)/len, o=across(r,side,at);
+          if(r.out ? o||side===(inFront(P,r)?"S":"N") : r.kind!=="shed"&&o&&base(o)===base(r)) continue;
+          best={d,room:r.id,side,at};
+        }
       }
     }
     return best;
+  }
+  const wallLength = (o) => {const r=host(o.room).r, axis="NS".includes(o.side)?0:1; return r[axis+2]-r[axis];};
+  function fittedOpening(o,width,at) {
+    const r=host(o.room),axis="NS".includes(o.side)?0:1, centre=r.r[axis]+at*wallLength(o);
+    return openingSlots(P,r,o.side,width,o.id).some(([lo,hi])=>centre>=lo-.0005&&centre<=hi+.0005);
+  }
+  const blockedOpening = () => {state="The opening needs a clear stretch of wall.";tell();};
+  function preciseOpening(o) {
+    const value=q$("[data-wall-position]").value.trim().replace(",","."), at=+((+value/wallLength(o)).toFixed(4));
+    const r=host(o.room), axis="NS".includes(o.side)?0:1, len=wallLength(o), current=r.r[axis]+o.at*len, desired=r.r[axis]+at*len;
+    // Keep the same physical wall run, and hence its interior/exterior neighbours.
+    // Drag the opening deliberately when it needs to move to another wall.
+    const run=openingRuns(P,r,o.side).find((w)=>current>=w.a&&current<=w.b);
+    if(!value||!Number.isFinite(at)||at<0||at>1||!run||desired<run.a||desired>run.b||!fittedOpening(o,o.w,at)) return blockedOpening();
+    act(()=>{o.at=at;});
   }
   /* the blinds, curtains and garage doors the house may show */
   const blinds = () => (stock.covers || []).filter((c) => !P.hidden.includes(c.id));
@@ -1275,7 +1289,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     } else if (sel.t === "door")
       h = `${named(o.name, "Name")}<div class="nums">${num("o", "Width", o.w)}<label>Type<select data-s="door">${doorTypes(o)
         .map(([k, n, now]) => `<option value="${k}" ${now ? "selected" : ""}>${n}</option>`)
-        .join("")}</select></label><label>Contact sensor<select data-s="sensor">${o.inner ? '<option value="">None</option>' : `<option value="" ${(!o.sensor && !o.unwired) || o.auto ? "selected" : ""}>Find it by itself</option><option value="none" ${o.unwired ? "selected" : ""}>None</option>`}${stock.contacts.map((c) => `<option value="${esc(c.id)}" ${c.id === o.sensor && !o.auto ? "selected" : ""} data-no-i18n>${esc(c.name)}</option>`).join("")}</select></label></div>${o.auto ? `<p><span>Found by itself:</span> ${own(stock.contacts.find((c) => c.id === o.sensor)?.name)}</p>` : ""}<p>With a contact sensor, the house shows when it’s open.</p>${hangs(o)}<div class="row">${bin("Remove")}</div>`;
+        .join("")}</select></label><label>Contact sensor<select data-s="sensor">${o.inner ? '<option value="">None</option>' : `<option value="" ${(!o.sensor && !o.unwired) || o.auto ? "selected" : ""}>Find it by itself</option><option value="none" ${o.unwired ? "selected" : ""}>None</option>`}${stock.contacts.map((c) => `<option value="${esc(c.id)}" ${c.id === o.sensor && !o.auto ? "selected" : ""} data-no-i18n>${esc(c.name)}</option>`).join("")}</select></label></div>${o.auto ? `<p><span>Found by itself:</span> ${own(stock.contacts.find((c) => c.id === o.sensor)?.name)}</p>` : ""}<p>With a contact sensor, the house shows when it’s open.</p>${hangs(o)}${isLow(host(o.room)) ? "" : `<details><summary>Position along wall</summary><p>Measure from the left or top end of this room’s wall to the centre of the opening.</p><div class="nums"><label>Distance to centre (m)<input data-wall-position inputmode="decimal" value="${m2(o.at*wallLength(o))}"></label></div><div class="row"><button data-e="placeopening">Place opening</button></div></details>`}<div class="row">${bin("Remove")}</div>`;
     else if (sel.t === "item" && isFurniture(o)) {
       const flat = (o.turn >> 1) % 2;
       h = `<p class="big">${FURNITURE[o.kind][0]}</p><div class="nums">${num(flat ? "d" : "w", "Wide", flat ? o.r[3] - o.r[1] : o.r[2] - o.r[0])}${num(flat ? "w" : "d", "Deep", flat ? o.r[2] - o.r[0] : o.r[3] - o.r[1])}</div>${worksWith(o)}${rules(deviceOf(o))}<div class="row"><button data-e="twist">Turn it</button><button data-e="twin">Add another</button>${bin("Remove")}</div>`;
@@ -1368,6 +1382,12 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     }
     if (sel.t === "item") o = claim(o);
     if (k === "o") {
+      if (!isLow(host(o.room))) {
+        const width = +clamp(v,.4,5).toFixed(2);
+        if (!fittedOpening(o,width,o.at)) return blockedOpening();
+        o.w=width;
+        return;
+      }
       o.w = clamp(v, 0.4, 5);
       const b = wallOf(host(o.room), o.side, 0.5),
         r = host(o.room).r,
@@ -1413,7 +1433,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       P.rooms = rest;
       P.items = P.items.filter((q) => !stuff.includes(q));
       for (const { q, p } of own) {
-        const n = nearestWall(p, q.w, 0.2, q.door);
+        const n = nearestWall(p, q.w, 0.2, q.door,q.id);
         if (n) Object.assign(q, { room: n.room, side: n.side, at: n.at });
         else P.openings = P.openings.filter((x) => x !== q);
       }
@@ -1793,7 +1813,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     } else {
       const w = [d.w[0] + dx / s, d.w[1] + dy / s];
       if (sel.t === "door") {
-        const n = nearestWall(w, o.w, 1e9, o.door);
+        const n = nearestWall(w, o.w, 1e9, o.door,o.id);
         if (n) {
           Object.assign(o, { room: n.room, side: n.side, at: +n.at.toFixed(4) });
           settleDoor(o);
@@ -2134,6 +2154,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         });
         q$("[data-name]")?.select();
       },
+      placeopening: () => preciseOpening(o),
       door: () => opening(1),
       window: () => opening(0),
       gate: () => {
@@ -2217,8 +2238,8 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     });
   const opening = (door, gate) =>
     act(() => {
-      const n = nearestWall(centre(), door ? 0.8 : 1.2);
-      if (!n) return;
+      const n = nearestWall(centre(), door ? 0.8 : 1.2,1e9,0,null);
+      if (!n) return blockedOpening();
       const o = { id: "o" + uid(), name: gate ? "Gate" : door ? "Door" : "Window", room: n.room, side: n.side, at: n.at, w: door ? 0.8 : 1.2, ...(door && { door }), ...(gate && { gate }) };
       P.openings.push(o);
       settleDoor(o);
@@ -2400,12 +2421,16 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         return;
       }
       if (x.dataset.s === "door") {
-        o.door = x.value === "window" ? 0 : 1;
         const [, , wide] = DOORS.find(([k]) => k === x.value) || [];
+        if (wide && !isLow(host(o.room))) {
+          const fit=styleOpeningFit(P,host(o.room),o,wide);
+          if(!fit) return blockedOpening();
+          o.w=fit.width; o.at=fit.at;
+        }
+        o.door = x.value === "window" ? 0 : 1;
         if (wide) {
-          // one of these is wider than a plain door: it grows round its middle, as far as its wall allows
           o.style = x.value;
-          setNum("o", Math.max(o.w, wide));
+          if(isLow(host(o.room))) setNum("o", Math.max(o.w, wide));
         } else delete o.style;
         if (x.value === "window") delete o.gate;
         else o.gate = x.value === "gate" ? 1 : 0;

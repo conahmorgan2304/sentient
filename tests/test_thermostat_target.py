@@ -127,6 +127,35 @@ async def test_bad_targets_are_not_invented_and_no_cloud_fallback(hass, setup_ta
     t.provider.assert_not_awaited()
 
 
+async def test_heat_cool_scalar_only_target_matches_live_integration_shape(hass, setup_target):
+    t = setup_target
+    # Live 30 Dec: central thermostat uses heat_cool but explicitly supports
+    # TARGET_TEMPERATURE, not TARGET_TEMPERATURE_RANGE; no range attributes.
+    report(hass, mode="heat_cool", target=15, supported_features=405)
+    reply, _, _ = await t.turn("What is the heating set to?", context=t.context)
+    assert reply == "The thermostat last reported a target of 15°C."
+    t.provider.assert_not_awaited()
+    # Neither missing capability evidence nor an advertised/contradictory
+    # range can be replaced by a scalar just because one happens to be present.
+    for attrs in (
+        {}, {"supported_features": 0}, {"supported_features": True},
+        {"supported_features": "405"}, {"supported_features": 407},
+        {"supported_features": 405, "target_temp_low": 12},
+        {"supported_features": 405, "target_temp_low": 18, "target_temp_high": 12},
+        {"supported_features": 405, "target_temp_low": 12, "target_temp_high": 20},
+        {"supported_features": 407, "target_temp_low": 18, "target_temp_high": 12},
+    ):
+        report(hass, mode="heat_cool", target=15, **attrs)
+        reply, _, _ = await t.turn(QUESTION, context=t.context)
+        assert reply == NO_READING
+        t.provider.assert_not_awaited()
+    report(hass, mode="heat_cool", target=15, supported_features=407, target_temp_low=12, target_temp_high=20)
+    reply, _, _ = await t.turn(QUESTION, context=t.context)
+    assert reply == "The thermostat last reported a target range of 12°C to 20°C."
+    t.provider.assert_not_awaited()
+    assert not t.actions
+
+
 async def test_current_target_respects_hidden_duplicates_configured_scope_and_account_permission(hass, setup_target):
     t = setup_target
     registry = entity_registry.async_get(hass)
