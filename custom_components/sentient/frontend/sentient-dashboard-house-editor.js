@@ -4,7 +4,7 @@
  * along the walls, put the stairs, the lamps and the garden things where they are. Nothing is kept until Save, which sends the
  * layout to Sentient's own settings; every screen showing the house view then draws the new one.
  */
-import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lensesOf, lookDown, pairContacts, pairCovers, picture, pictureOf, seenAt, sightOf, wallsOf, roomSplit, applyRoomSplit, roomJoin, applyRoomJoin, openingRuns, openingSlots, openingObstacles, styleOpeningFit, roomPartClear } from "./sentient-dashboard-house-plan.js";
+import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lensesOf, lookDown, pairContacts, pairCovers, picture, pictureOf, seenAt, sightOf, wallsOf, roomSplit, applyRoomSplit, roomJoin, applyRoomJoin, openingRuns, openingSlots, openingObstacles, styleOpeningFit, roomPartClear, measuredRoomPart } from "./sentient-dashboard-house-plan.js";
 import { BLINDS, DOORS, isGarage, swatch } from "./sentient-dashboard-house-blinds.js";
 import { INDOORS, OUTDOORS } from "./sentient-dashboard-house-machines.js";
 import { COLOURS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual } from "./sentient-dashboard-house-furniture.js";
@@ -162,6 +162,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     stepPicking = null,
     fencePicking = null,
     insetPreview = null,
+    roomPartPreview = null,
     follow = true,
     undo = [],
     redo = [],
@@ -506,7 +507,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
 
   /* ---------- Keeping it ---------- */
   const mark = () => {
-    insetPreview=null;
+    insetPreview=null;roomPartPreview=null;
     if(fencePicking) fencePicking.index=null;
     before ??= JSON.stringify(P);
   };
@@ -838,7 +839,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   /* ---------- Drawing ---------- */
   function frame() {
     const floor = P.rooms.filter((r) => r.f === f),
-      house = floor.filter((r) => !r.out),
+      house = [...floor.filter((r) => !r.out), ...(roomPartPreview ? [{r:roomPartPreview.r}] : [])],
       end = Math.max(...house.map((r) => r.r[3])),
       all =
         mode === "things" || !house.length || (sel?.t === "room" && byId(sel.id)?.out) || (sel?.t === "door" && isLow(host(find(sel)?.room)))
@@ -1087,6 +1088,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     q$("[data-e=fit]").hidden = fit;
     const step=stepPicking?.choices[stepPicking.index];
     if(step&&mode==="rooms"&&cur?.id===stepPicking.id) g+=box(step.r,"it sel",'data-step-preview="" style="stroke-dasharray:5 3;pointer-events:none"');
+    if(roomPartPreview&&mode==="rooms"&&cur?.id===roomPartPreview.id) g+=box(roomPartPreview.r,"it sel",'data-roompart-preview="" style="stroke-dasharray:5 3;pointer-events:none"');
     if(insetPreview&&mode==="rooms"&&cur?.id===insetPreview.id) g+=box(insetPreview.r,"it sel",'data-inset-preview="" style="stroke-dasharray:5 3;pointer-events:none"');
     const fence=fencePicking?.choices[fencePicking.index];
     if(fence&&mode==="rooms"&&cur?.id===fencePicking.id) {
@@ -1355,7 +1357,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
 
   function panel() {
     if (!on) return;
-    insetPreview=null;
+    insetPreview=null;roomPartPreview=null;
     if (marking && sel?.id !== marking.id) stopMarking();
     const o = find(sel);
     if (cornerRoom !== o?.id || mode !== "rooms") cornerRoom = null;
@@ -1399,7 +1401,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     } else if (sel.t === "room") {
       const [a, b, c, d] = o.r,
         mains = P.rooms.filter((r) => !r.of && r !== o && r.f === o.f && !r.out);
-      h = `${o.of ? `<p class="big">${own(label(o))}</p>` : named(o.name, "Name")}<div class="nums">${num("w", "Across", c - a)}${num("d", "Front to back", d - b)}${o.of ? "" : `<label>Home Assistant area<select data-s="area"><option value="">None</option>${areas.map(([id, n]) => `<option value="${esc(id)}" ${id === o.area ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label>`}<label>Furnished as<select data-s="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === o.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Part of<select data-s="of"><option value="">A room of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div><div class="row"><button data-e="swap">Swap with another room</button>${P.rooms.length < 60 && roomPartSpot(o) ? '<button data-e="roompart">Add a room part</button>' : ""}${canSplitIndoor(o,0) ? '<button data-e="splitx">Split left and right</button>' : ""}${canSplitIndoor(o,1) ? '<button data-e="splitz">Split front and back</button>' : ""}${o.own ? '<button data-e="usual">Put the usual furniture back</button>' : o.kind === "none" || o.out ? "" : '<button data-e="turn">Turn the furniture</button>'}${bin("Remove")}</div><p>Split a room into joined sections, then move their edges to shape alcoves and recesses. The join stays open; cuts avoid doors and windows.</p>${joinControls(o)}<label class="tick"><input type="checkbox" data-s="follow" ${follow ? "checked" : ""}><span>The room on the other side of a wall moves with it</span></label>${covers(o)}${lightsHere(base(o))}`;
+      h = `${o.of ? `<p class="big">${own(label(o))}</p>` : named(o.name, "Name")}<div class="nums">${num("w", "Across", c - a)}${num("d", "Front to back", d - b)}${o.of ? "" : `<label>Home Assistant area<select data-s="area"><option value="">None</option>${areas.map(([id, n]) => `<option value="${esc(id)}" ${id === o.area ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label>`}<label>Furnished as<select data-s="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === o.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Part of<select data-s="of"><option value="">A room of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div><div class="row"><button data-e="swap">Swap with another room</button>${P.rooms.length < 60 && roomPartSpot(o) ? '<button data-e="roompart">Add a room part</button>' : ""}${canSplitIndoor(o,0) ? '<button data-e="splitx">Split left and right</button>' : ""}${canSplitIndoor(o,1) ? '<button data-e="splitz">Split front and back</button>' : ""}${o.own ? '<button data-e="usual">Put the usual furniture back</button>' : o.kind === "none" || o.out ? "" : '<button data-e="turn">Turn the furniture</button>'}${bin("Remove")}</div><p>Split a room into joined sections, then move their edges to shape alcoves and recesses. The join stays open; cuts avoid doors and windows.</p>${measuredPartControls(o)}${joinControls(o)}<label class="tick"><input type="checkbox" data-s="follow" ${follow ? "checked" : ""}><span>The room on the other side of a wall moves with it</span></label>${covers(o)}${lightsHere(base(o))}`;
     } else if (sel.t === "door")
       h = `${named(o.name, "Name")}<div class="nums">${num("o", "Width", o.w)}<label>Type<select data-s="door">${doorTypes(o)
         .map(([k, n, now]) => `<option value="${k}" ${now ? "selected" : ""}>${n}</option>`)
@@ -1655,6 +1657,25 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     act(()=>{
       const room=applyRoomJoin(P,o,other,join.furniture.map((_,i)=>`i${uid()}${i.toString(36)}`));
       if(room) sel={t:"room",id:room.id};
+    });
+  }
+  function measuredPartControls(o) {
+    if(P.rooms.length>=60||o.out)return "";
+    const width=Math.min(2,o.r[2]-o.r[0]);
+    return `<details><summary>Place a room part precisely</summary><p>Measure from the left or front end of the chosen wall. Leave doors, windows and other mapped areas clear.</p><div class="nums"><label>Side of the outline<select data-roompart="side"><option value="N">Front</option><option value="S">Back</option><option value="W">Left</option><option value="E">Right</option></select></label><label>Offset along wall (m)<input data-roompart="offset" inputmode="decimal" value="0"></label><label>Width (m)<input data-roompart="width" inputmode="decimal" value="${+width.toFixed(3)}"></label><label>Depth (m)<input data-roompart="depth" inputmode="decimal" value="1"></label></div><div class="row"><button data-e="preview-roompart">Preview room part</button><button data-e="add-roompart">Add a room part</button></div></details>`;
+  }
+  function preciseRoomPart(o,preview) {
+    const input=key=>q$(`[data-roompart="${key}"]`)?.value.trim().replace(",","."),
+      number=key=>{const v=input(key);return v?+v:NaN;};
+    roomPartPreview=null;
+    const r=measuredRoomPart(P,o,input("side"),number("offset"),number("width"),number("depth"));
+    if(!r) {state="Choose a clear joined section with valid measurements, away from existing openings and mapped areas.";tell();return draw();}
+    if(preview) {roomPartPreview={id:o.id,r};fit=true;state=dirty()?"Not saved yet":"";tell();return draw();}
+    addRoomPart(o,r);
+  }
+  function addRoomPart(o,r) {
+    act(()=>{
+      const id="n"+uid();P.rooms.push({id,name:base(o).name,f,r,kind:"none",of:base(o).id});sel={t:"room",id};fit=true;
     });
   }
   function roomPartSpot(o) {
@@ -2237,13 +2258,10 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       roompart: () => {
         const spot = roomPartSpot(o);
         if (!spot || P.rooms.length >= 60) return;
-        act(() => {
-          const id = "n" + uid();
-          P.rooms.push({id, name: base(o).name, f, r: spot, kind: "none", of: base(o).id});
-          sel = {t: "room", id};
-          fit = true;
-        });
+        addRoomPart(o,spot);
       },
+      "preview-roompart": () => preciseRoomPart(o,true),
+      "add-roompart": () => preciseRoomPart(o,false),
       "choose-step": () => { const top=q$("#e-panel").scrollTop;fencePicking=null;stepPicking={id:o.id,choices:[],index:null};panel();q$("#e-panel").scrollTop=top;draw(); },
       "cancel-step": () => {stepPicking=null;panel();draw();},
       "place-step": placeStep,
@@ -2391,6 +2409,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   function typed(e) {
     const x = e.target,
       o = find(sel);
+    if (x.dataset.roompart!==undefined) {if(roomPartPreview){roomPartPreview=null;draw();}return;}
     if (x.dataset.inset!==undefined) { if(insetPreview){insetPreview=null;draw();} return; }
     if (x.dataset.floor !== undefined) {
       mark();
@@ -2406,6 +2425,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   function chosen(e) {
     const x = e.target,
       o = find(sel);
+    if (x.dataset.roompart!==undefined) {if(roomPartPreview){roomPartPreview=null;draw();}return;}
     if (x.dataset.inset!==undefined) { if(insetPreview){insetPreview=null;draw();} return; }
     if (x.dataset.floor !== undefined) {
       commit();

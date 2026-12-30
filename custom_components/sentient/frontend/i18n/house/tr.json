@@ -2520,5 +2520,13 @@
  "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Hareket tabanlı aydınlatma uyarlamaları eksik geçmişten değil, yalnızca gözlemlenen fırsatlardan öğrenir.",
  "Not enough verified motion-light evidence": "Hareket ışığı için yeterli doğrulanmış kanıt yok",
  "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "{a} günde sessiz saat fırsatları gözlendi, eşleşen geri almalar kaydedilmedi",
- "Motion-light change reversed on {a} observed days": "Hareket ışığı değişikliği gözlenen {a} günde geri alındı"
+ "Motion-light change reversed on {a} observed days": "Hareket ışığı değişikliği gözlenen {a} günde geri alındı",
+ "Place a room part precisely": "Oda bölümünü hassas yerleştir",
+ "Measure from the left or front end of the chosen wall. Leave doors, windows and other mapped areas clear.": "Seçilen duvarın sol veya ön ucundan ölçün. Kapıları, pencereleri ve haritalanmış diğer alanları açık bırakın.",
+ "Offset along wall (m)": "Duvar boyunca mesafe (m)",
+ "Preview room part": "Oda bölümünü ön izle",
+ "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Mevcut açıklıklardan ve haritalanmış alanlardan uzakta, geçerli ölçülere sahip boş bir bitişik bölüm seçin.",
+ "Preview and place precisely measured joined room sections without moving existing fittings.": "Mevcut donanımları taşımadan hassas ölçülmüş bitişik oda bölümlerini ön izleyin ve yerleştirin.",
+ "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Kapı soruları, kontak sensörünün bildirdiği açık veya kapalı durumu doğrulanmış kilit durumundan ayırır.",
+ "Camera history refuses old results when the recording source changes during a request.": "Kamera geçmişi, istek sırasında kayıt kaynağı değiştiğinde eski sonuçları reddeder."
 }

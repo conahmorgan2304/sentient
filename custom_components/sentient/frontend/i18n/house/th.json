@@ -2520,5 +2520,13 @@
  "Motion lighting adaptations learn only from observed opportunities, not missing history.": "การปรับไฟตามการเคลื่อนไหวเรียนรู้จากโอกาสที่สังเกตได้เท่านั้น ไม่ใช่จากประวัติที่ขาดหาย",
  "Not enough verified motion-light evidence": "หลักฐานที่ตรวจสอบแล้วของไฟตรวจจับการเคลื่อนไหวไม่เพียงพอ",
  "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "สังเกตโอกาสใช้ช่วงเวลาเงียบใน {a} วัน โดยไม่มีบันทึกการย้อนกลับที่ตรงกัน",
- "Motion-light change reversed on {a} observed days": "พบการย้อนกลับการเปลี่ยนแปลงไฟตรวจจับการเคลื่อนไหวใน {a} วันที่สังเกต"
+ "Motion-light change reversed on {a} observed days": "พบการย้อนกลับการเปลี่ยนแปลงไฟตรวจจับการเคลื่อนไหวใน {a} วันที่สังเกต",
+ "Place a room part precisely": "วางส่วนห้องอย่างแม่นยำ",
+ "Measure from the left or front end of the chosen wall. Leave doors, windows and other mapped areas clear.": "วัดจากปลายด้านซ้ายหรือด้านหน้าของผนังที่เลือก เว้นช่องประตู หน้าต่าง และพื้นที่อื่นที่ทำแผนที่ไว้ให้โล่ง",
+ "Offset along wall (m)": "ระยะตามแนวผนัง (ม.)",
+ "Preview room part": "ดูตัวอย่างส่วนห้อง",
+ "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "เลือกส่วนที่เชื่อมต่อและว่างโดยมีขนาดที่ถูกต้อง ห่างจากช่องเปิดและพื้นที่ที่ทำแผนที่ไว้เดิม",
+ "Preview and place precisely measured joined room sections without moving existing fittings.": "ดูตัวอย่างและวางส่วนห้องที่เชื่อมต่อกันด้วยขนาดที่แม่นยำโดยไม่ย้ายสิ่งติดตั้งเดิม",
+ "Door questions distinguish a reported open or shut contact from a verified lock reading.": "คำถามเกี่ยวกับประตูแยกสถานะเปิดหรือปิดที่เซ็นเซอร์สัมผัสรายงานออกจากสถานะตัวล็อกที่ยืนยันแล้ว",
+ "Camera history refuses old results when the recording source changes during a request.": "ประวัติกล้องปฏิเสธผลลัพธ์เก่าหากแหล่งบันทึกเปลี่ยนระหว่างคำขอ"
 }

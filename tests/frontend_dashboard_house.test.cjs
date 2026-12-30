@@ -3052,3 +3052,75 @@ for(const blocked of [false,true]){
     assert.deepEqual((await peek()).plan,after);assert(valid(after));
   }));
 }
+
+test("measured joined room sections fit explicit clear spans and refuse covered ground or openings",async()=>{
+  const {measuredRoomPart,openingRuns,wallsOf}=await module$("plan");
+  const room={id:"home",f:0,r:[0,0,4,4]},doors=["N","E","S","W"].map(side=>({id:side,room:"home",side,at:.5,w:.8,door:1,sensor:"binary_sensor."+side.toLowerCase()})),
+    home={rooms:[room],items:[],stairs:[],openings:doors};
+  for(const [side,expected] of [["N",[.25,-1,1.35,0]],["E",[4,.25,5,1.35]],["S",[.25,4,1.35,5]],["W",[-1,.25,0,1.35]]]){
+    const r=measuredRoomPart(home,room,side,.25,1.1,1);assert.deepEqual(r,expected);
+    const part={id:"part",of:"home",f:0,r},after={...home,rooms:[room,part]};
+    assert(doors.every(o=>openingRuns(after,room,o.side).some(w=>w.a<=1.6&&w.b>=2.4)));
+    assert(!wallsOf(after,0).some(w=>w.rooms.includes(room)&&w.rooms.includes(part)));
+    assert.equal(measuredRoomPart(home,room,side,1,2,1),null);
+  }
+  for(const [offset,width,depth] of [[-1,1,1],[0,.59,1],[0,1,.59],[3.5,1,1],[0,1,21],[NaN,1,1],[0,Infinity,1]])assert.equal(measuredRoomPart(home,room,"N",offset,width,depth),null);
+  const ok=[.25,-1,1.35,0],outline={id:"yard",f:0,out:1,r:[0,-3,4,0],shape:[[0,0],[1,0],[1,1],[.4,1],[.4,.3],[.05,.3],[.05,1],[0,1]]};
+  assert.deepEqual(measuredRoomPart({...home,rooms:[room,outline]},room,"N",.25,1.1,1),ok,"empty concave recess is not mapped ground");
+  for(const other of [{...outline,shape:undefined},{...outline,shape:[[0,0],[1,0],[1,1],[0,1]]},{id:"neighbour",f:0,r:[1,-1.5,3,0]},{id:"lower",f:0,out:1,up:-2,r:[.7,-.8,.9,-.6]}]){
+    assert.equal(measuredRoomPart({...home,rooms:[room,other]},room,"N",.25,1.1,1),null);
+  }
+  const adjoining={id:"sibling",f:0,of:"home",r:[-2,-2,0,0]},window={id:"neighbour",room:"sibling",side:"E",at:.75,w:.4};
+  assert.equal(measuredRoomPart({...home,rooms:[room,adjoining],openings:[...doors,window]},room,"N",0,1,1),null);
+  const gateRoom={id:"yard",f:0,out:1,r:[-2,-2,0,0]},gate={id:"gate",room:"yard",side:"E",at:.75,w:.4,gate:1};
+  assert.equal(measuredRoomPart({...home,rooms:[room,gateRoom],openings:[...doors,gate]},room,"N",0,1,1),null);
+  // A slanted perimeter gate can lie away from its rectangle's nominal
+  // side. Protect its real position and width without filling the recess.
+  const slant={id:"slope",f:0,out:1,r:[-2,-2,0,0],shape:[[0,0],[1,0],[0,1]]},
+    slantGate={id:"slopeGate",room:"slope",side:"E",at:.5,w:.6,door:1,gate:1};
+  const {openingObstacles,roomPartClear}=await module$("plan");
+  const slantObstacles=openingObstacles({rooms:[slant],openings:[slantGate]},0,undefined,true);
+  assert.equal(slantObstacles[0].off,-1);
+  assert.equal(roomPartClear([-1,-1.2,-.4,-.4],slantObstacles),false);
+  assert.equal(roomPartClear([0,-1.2,.6,-.4],slantObstacles),true);
+  for(const [key,row] of [["stairs",{f:0,r:[.3,-2,1,-.1]}],["items",{f:0,r:[.3,-2,1,-.1]}],["items",{f:0,turn:1,r:[-.2,-3.4,1.8,-3.2]}]]){
+    const occupied={...home,[key]:[row]};
+    // The rotated fixture is tested against a deeper extension, whose right
+    // corner intersects the actual slanted end rather than its stored box.
+    if(row.turn)assert.equal(measuredRoomPart(occupied,room,"N",.25,1.1,3),null);
+    else assert.equal(measuredRoomPart(occupied,room,"N",.25,1.1,1),null);
+  }
+  assert.deepEqual(measuredRoomPart({...home,rooms:[room,{id:"up",f:1,r:ok}]},room,"N",.25,1.1,1),ok);
+  assert.equal(measuredRoomPart({...home,rooms:[room,...Array.from({length:59},()=>({f:1,r:ok}))]},room,"N",.25,1.1,1),null);
+});
+
+test("on a tablet preview measured joined room part despite blocked auto placement, validate and reopen",async()=>withPage({width:1024,height:768},async({page,open})=>{
+  await open(true);
+  const room={id:"home",name:"Living room",f:0,r:[0,0,4,4],kind:"none",area:"salotto"},
+    plan={floors:[{id:"f0",name:"Ground"}],rooms:[room],openings:["N","E","S","W"].map(side=>({id:side,name:"Door",room:"home",side,at:.5,w:.8,door:1,sensor:"binary_sensor."+side.toLowerCase()})),stairs:[],items:[],places:{}};
+  await page.evaluate(plan=>{settings.house={plan};card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const at=async(x,z)=>{const b=await ed.locator("svg.board").boundingBox(),n=await peek();return [b.x+n.ox+x*n.s,b.y+n.oy+z*n.s];};
+  await page.mouse.click(...await at(2,2));const before=(await peek()).plan;
+  assert.equal(await ed.locator("[data-e=roompart]").count(),0);
+  await ed.locator("summary").filter({hasText:"Place a room part precisely"}).click();
+  const set=async(k,v)=>ed.locator(`[data-roompart=${k}]`).fill(v);
+  await set("offset",".25");await set("width","1.1");await set("depth","1");
+  await ed.locator("[data-e=preview-roompart]").click();
+  const preview=ed.locator("[data-roompart-preview]");assert.equal(await preview.count(),1);
+  const pb=await preview.boundingBox(),bb=await ed.locator("svg.board").boundingBox();
+  assert(pb.x>=bb.x&&pb.y>=bb.y&&pb.x+pb.width<=bb.x+bb.width&&pb.y+pb.height<=bb.y+bb.height);
+  assert.deepEqual((await peek()).plan,before);assert.equal(await ed.locator("[data-e=save]").isDisabled(),true);
+  await set("width","2");assert.equal(await preview.count(),0);
+  await ed.locator("[data-e=add-roompart]").click();assert.deepEqual((await peek()).plan,before);
+  assert.equal(await preview.count(),0);
+  await set("width","1.1");await ed.locator("[data-e=preview-roompart]").click();assert.equal(await preview.count(),1);
+  await ed.locator("[data-e=add-roompart]").click();
+  const after=(await peek()).plan,part=after.rooms.at(-1);assert.deepEqual(part.r,[.25,-1,1.35,0]);assert.equal(part.of,"home");assert.deepEqual(after.openings,before.openings);
+  await ed.locator("[data-e=undo]").click();assert.deepEqual((await peek()).plan,before);
+  await ed.locator("[data-e=redo]").click();assert.deepEqual((await peek()).plan,after);
+  await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  assert.deepEqual((await peek()).plan,after);
+  const {openingRuns}=await module$("plan");assert(after.openings.every(o=>openingRuns(after,after.rooms[0],o.side).some(w=>w.a<=1.6&&w.b>=2.4)));
+}));

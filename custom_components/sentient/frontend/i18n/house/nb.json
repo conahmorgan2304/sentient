@@ -2520,5 +2520,13 @@
  "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Tilpasning av bevegelsesstyrt lys lærer bare av observerte muligheter, ikke manglende historikk.",
  "Not enough verified motion-light evidence": "Ikke nok verifisert bevis for bevegelseslys",
  "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Muligheter for stilleperioder observert på {a} dager, uten tilsvarende registrerte omgjøringer",
- "Motion-light change reversed on {a} observed days": "Endringen av bevegelseslyset omgjort på {a} observerte dager"
+ "Motion-light change reversed on {a} observed days": "Endringen av bevegelseslyset omgjort på {a} observerte dager",
+ "Place a room part precisely": "Plasser en romdel nøyaktig",
+ "Measure from the left or front end of the chosen wall. Leave doors, windows and other mapped areas clear.": "Mål fra venstre eller fremre ende av den valgte veggen. Hold dører, vinduer og andre kartlagte områder frie.",
+ "Offset along wall (m)": "Forskyvning langs veggen (m)",
+ "Preview room part": "Forhåndsvis romdelen",
+ "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Velg en fri sammenhengende del med gyldige mål, unna eksisterende åpninger og kartlagte områder.",
+ "Preview and place precisely measured joined room sections without moving existing fittings.": "Forhåndsvis og plasser nøyaktig oppmålte sammenhengende romdeler uten å flytte eksisterende innredning.",
+ "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Spørsmål om dører skiller mellom kontaktens rapporterte åpne eller lukkede tilstand og en bekreftet låseavlesning.",
+ "Camera history refuses old results when the recording source changes during a request.": "Kamerahistorikken avviser gamle resultater hvis opptakskilden endres under en forespørsel."
 }

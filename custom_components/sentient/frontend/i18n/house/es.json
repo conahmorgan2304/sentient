@@ -2520,5 +2520,13 @@
  "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Las adaptaciones de iluminación por movimiento aprenden solo de oportunidades observadas, no de un historial ausente.",
  "Not enough verified motion-light evidence": "No hay pruebas verificadas suficientes sobre la luz con sensor de movimiento",
  "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Se observaron oportunidades de horario de silencio durante {a} días, sin reversiones correspondientes registradas",
- "Motion-light change reversed on {a} observed days": "Cambio de la luz con sensor de movimiento revertido en {a} días observados"
+ "Motion-light change reversed on {a} observed days": "Cambio de la luz con sensor de movimiento revertido en {a} días observados",
+ "Place a room part precisely": "Colocar una sección de habitación con precisión",
+ "Measure from the left or front end of the chosen wall. Leave doors, windows and other mapped areas clear.": "Mide desde el extremo izquierdo o delantero de la pared elegida. Deja libres las puertas, ventanas y otras zonas dibujadas.",
+ "Offset along wall (m)": "Desplazamiento a lo largo de la pared (m)",
+ "Preview room part": "Previsualizar sección",
+ "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Elige una sección unida libre con medidas válidas, alejada de las aberturas y zonas dibujadas existentes.",
+ "Preview and place precisely measured joined room sections without moving existing fittings.": "Previsualiza y coloca secciones unidas de habitaciones con medidas precisas, sin mover los elementos instalados.",
+ "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Las preguntas sobre puertas distinguen el estado abierto o cerrado que indica el contacto de una lectura verificada de la cerradura.",
+ "Camera history refuses old results when the recording source changes during a request.": "El historial de cámaras rechaza los resultados antiguos si la fuente de grabación cambia durante una solicitud."
 }

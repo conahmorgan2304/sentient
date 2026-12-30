@@ -2520,5 +2520,13 @@
  "Motion lighting adaptations learn only from observed opportunities, not missing history.": "A mozgásérzékelős világítás csak megfigyelt lehetőségekből tanul, nem hiányzó előzményekből.",
  "Not enough verified motion-light evidence": "Nincs elegendő ellenőrzött bizonyíték a mozgásvezérelt világításról",
  "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "{a} napon figyeltek meg csendes időszaki lehetőséget, megfelelő rögzített visszaállítás nélkül",
- "Motion-light change reversed on {a} observed days": "A mozgásvezérelt világítás módosítását {a} megfigyelt napon visszavonták"
+ "Motion-light change reversed on {a} observed days": "A mozgásvezérelt világítás módosítását {a} megfigyelt napon visszavonták",
+ "Place a room part precisely": "Szobarész pontos elhelyezése",
+ "Measure from the left or front end of the chosen wall. Leave doors, windows and other mapped areas clear.": "A kiválasztott fal bal vagy elülső végétől mérjen. Hagyja szabadon az ajtókat, ablakokat és más feltérképezett területeket.",
+ "Offset along wall (m)": "Eltolás a fal mentén (m)",
+ "Preview room part": "Szobarész előnézete",
+ "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Válasszon szabad, csatlakozó, érvényes méretű részt, távol a meglévő nyílásoktól és feltérképezett területektől.",
+ "Preview and place precisely measured joined room sections without moving existing fittings.": "Tekintse meg és helyezze el pontosan méretezett összekapcsolt szobarészeket a meglévő szerelvények mozgatása nélkül.",
+ "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Az ajtókra vonatkozó kérdések megkülönböztetik a nyitásérzékelő által jelzett nyitott vagy csukott állapotot a zár ellenőrzött állapotától.",
+ "Camera history refuses old results when the recording source changes during a request.": "A kameraelőzmények elvetik a régi eredményeket, ha a felvételi forrás a kérés közben megváltozik."
 }

@@ -2520,5 +2520,13 @@
  "Motion lighting adaptations learn only from observed opportunities, not missing history.": "تتعلم تعديلات إضاءة الحركة من الفرص المرصودة فقط، لا من السجل المفقود.",
  "Not enough verified motion-light evidence": "لا توجد أدلة مؤكدة كافية على إضاءة الحركة",
  "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "رُصدت فرص لتفعيل وقت الهدوء خلال {a} أيام، دون تسجيل تراجع مطابق",
- "Motion-light change reversed on {a} observed days": "رُصد التراجع عن تغيير إضاءة الحركة خلال {a} أيام"
+ "Motion-light change reversed on {a} observed days": "رُصد التراجع عن تغيير إضاءة الحركة خلال {a} أيام",
+ "Place a room part precisely": "ضع جزءاً من الغرفة بدقة",
+ "Measure from the left or front end of the chosen wall. Leave doors, windows and other mapped areas clear.": "قِس من الطرف الأيسر أو الأمامي للجدار المختار. اترك الأبواب والنوافذ والمناطق الأخرى المرسومة خالية.",
+ "Offset along wall (m)": "الإزاحة على طول الجدار (م)",
+ "Preview room part": "معاينة جزء الغرفة",
+ "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "اختر قسماً متصلاً خالياً بقياسات صالحة، بعيداً عن الفتحات والمناطق المرسومة الموجودة.",
+ "Preview and place precisely measured joined room sections without moving existing fittings.": "عاين الأقسام المتصلة للغرف وضعها بقياسات دقيقة دون تحريك التجهيزات الموجودة.",
+ "Door questions distinguish a reported open or shut contact from a verified lock reading.": "تميّز الأسئلة عن الأبواب بين حالة الفتح أو الإغلاق التي يبلغ عنها حساس التلامس وقراءة القفل المتحقق منها.",
+ "Camera history refuses old results when the recording source changes during a request.": "يرفض سجل الكاميرا النتائج القديمة إذا تغيّر مصدر التسجيل أثناء الطلب."
 }

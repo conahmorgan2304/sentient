@@ -1,10 +1,11 @@
 """A camera asked about by its own name answers from Frigate, even when another camera has that name as an alias."""
 
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import AsyncMock, Mock, patch
 
 from homeassistant.core import Context
 from homeassistant.helpers import entity_registry as er, llm
+from homeassistant.util import dt as dt_util
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -252,4 +253,31 @@ async def test_the_period_the_person_stated_is_the_one_looked_up(hass, aioclient
     assert [r["tool_result"]["hours"] for r in results] == [2, 2]
     assert checked_history_reply("Nobody.", results, required=True, asked=QUESTION, **scope) == (
         "The Front door camera saw no people in the last 2 hours.")
+    rt.security_events.async_stop()
+
+
+@pytest.mark.parametrize("empty", [True, False])
+async def test_changed_history_source_never_certifies_a_spoken_positive_or_empty_result(hass, empty):
+    rt, overview, _ = _house(hass)
+    config = hass.config_entries.async_entries("frigate")[0]
+    now = dt_util.utcnow().timestamp()
+
+    async def received():
+        hass.config_entries.async_update_entry(config, data={"url": "http://replacement.invalid"})
+        return [] if empty else [{"id": "old-person", "camera": "frontdoor", "label": "person",
+                                  "start_time": now - 60, "end_time": now - 30, "has_snapshot": True}]
+
+    response = SimpleNamespace(status=200, json=AsyncMock(side_effect=received))
+    transport = AsyncMock()
+    transport.__aenter__.return_value = response
+    client = SimpleNamespace(get=Mock(return_value=transport))
+    with patch("custom_components.sentient.security_events.async_get_clientsession", return_value=client):
+        result = await _ask(hass, rt, "front door camera")
+    assert result["reason"] == "evidence_unavailable" and result["camera_id"] == overview
+    assert "visits" not in result and "source" not in result
+    answer = checked_history_reply("Nobody." if empty else "A person was seen.",
+                                   [{"tool_name": "sentient_camera_activity", "tool_result": result}],
+                                   required=True, expected_cameras={overview}, asked=QUESTION)
+    assert answer == HISTORY_UNVERIFIED
+    client.get.assert_called_once()
     rt.security_events.async_stop()

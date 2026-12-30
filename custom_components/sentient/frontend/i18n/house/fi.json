@@ -2520,5 +2520,13 @@
  "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Liiketunnistukseen perustuvan valaistuksen mukautukset oppivat vain havaituista mahdollisuuksista, eivät puuttuvasta historiasta.",
  "Not enough verified motion-light evidence": "Liikevalosta ei ole riittävästi vahvistettua näyttöä",
  "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Hiljaisen ajan tilanteita havaittiin {a} päivänä, eikä vastaavia kumoamisia kirjattu",
- "Motion-light change reversed on {a} observed days": "Liikevalon muutos kumottiin {a} havaittuna päivänä"
+ "Motion-light change reversed on {a} observed days": "Liikevalon muutos kumottiin {a} havaittuna päivänä",
+ "Place a room part precisely": "Sijoita huoneen osa tarkasti",
+ "Measure from the left or front end of the chosen wall. Leave doors, windows and other mapped areas clear.": "Mittaa valitun seinän vasemmasta tai etummaisesta päästä. Jätä ovet, ikkunat ja muut kartalle merkityt alueet vapaiksi.",
+ "Offset along wall (m)": "Etäisyys seinää pitkin (m)",
+ "Preview room part": "Esikatsele huoneen osaa",
+ "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Valitse vapaa, liittyvä osa, jolla on kelvolliset mitat, erillään nykyisistä aukoista ja kartalle merkityistä alueista.",
+ "Preview and place precisely measured joined room sections without moving existing fittings.": "Esikatsele ja sijoita tarkasti mitattuja yhdistettyjä huoneen osia siirtämättä olemassa olevia kiinteitä varusteita.",
+ "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Ovia koskevissa kysymyksissä erotetaan kosketusanturin ilmoittama auki- tai kiinni-tila varmennetusta lukon tilasta.",
+ "Camera history refuses old results when the recording source changes during a request.": "Kamerahistoria hylkää vanhat tulokset, jos tallennuslähde vaihtuu pyynnön aikana."
 }

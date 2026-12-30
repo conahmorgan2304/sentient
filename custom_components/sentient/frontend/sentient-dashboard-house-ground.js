@@ -75,6 +75,17 @@ function footprintsOverlap(a,b) {
   const axes=[a,b].flatMap((p)=>p.slice(0,2).map((v,i)=>{const q=p[i+1],dx=q[0]-v[0],dz=q[1]-v[1],len=Math.hypot(dx,dz);return [-dz/len,dx/len];}));
   return axes.every((axis)=>{const u=a.map(p=>p[0]*axis[0]+p[1]*axis[1]),v=b.map(p=>p[0]*axis[0]+p[1]*axis[1]);return Math.min(Math.max(...u),Math.max(...v))-Math.max(Math.min(...u),Math.min(...v))>.03;});
 }
+/* A measured indoor extension must not cover mapped outdoor ground, even
+   when only a narrow concave edge crosses it. Use the actual outline and
+   allow edge contact without inventing an overlap in an empty recess. */
+export function rectOverlapsOutline(rect, outline) {
+  const inside=([x,z])=>x>rect[0]+1e-6&&x<rect[2]-1e-6&&z>rect[1]+1e-6&&z<rect[3]-1e-6;
+  return outline.some((p,i)=>inside(p)||cutsPiece(p,outline[(i+1)%outline.length],rect,0))
+    ||inShape(outline,(rect[0]+rect[2])/2,(rect[1]+rect[3])/2);
+}
+export function rectOverlapsPiece(rect,piece) {
+  return rectOverlapsOutline(rect,footprint(piece.r,piece.turn||0));
+}
 export function precisePieceSpot(home, room, piece, x, z, obstacles=[], G=room?.out?groundOf(home,room.f):null) {
   if(!room||room.f!==piece.f||!Number.isFinite(x)||!Number.isFinite(z))return null;
   const w=piece.r[2]-piece.r[0],d=piece.r[3]-piece.r[1],cx=room.r[0]+x,cz=room.r[1]+z,turn=piece.turn||0;

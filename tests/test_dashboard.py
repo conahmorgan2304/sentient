@@ -812,3 +812,22 @@ def test_diagonal_decorative_fence_uses_existing_eighth_turn_layout():
         "places": {"camera.gate": {"room": "yard", "p": [1, .75], "h": 2.4, "wide": 90, "far": 5, "aim": 270}},
     }
     assert clean_plan(plan) == plan
+
+
+def test_measured_room_part_round_trip_preserves_joined_identity_and_fittings():
+    plan = {
+        "floors": [{"id": "f0", "name": "Ground"}],
+        "rooms": [
+            {"id": "home", "name": "Living room", "f": 0, "r": [.1234, .2345, 4.1234, 4.2345],
+             "kind": "none", "area": "living"},
+            {"id": "part", "name": "Living room", "f": 0, "r": [.3734, -.7655, 1.4734, .2345],
+             "kind": "none", "of": "home"},
+        ],
+        "openings": [{"id": "door", "name": "Back door", "room": "home", "side": "N",
+                      "at": .5, "w": .8, "door": 1, "sensor": "binary_sensor.back"}],
+        "stairs": [], "items": [{"id": "tv", "kind": "tv", "f": 0, "r": [1, 1, 2, 1.5],
+                                "device": "media_player.living"}],
+        "places": {"camera.hidden": {"room": "home", "p": [.75, .25], "h": 2.4, "wide": 90, "far": 5, "aim": 180}},
+        "hidden": ["camera.hidden"],
+    }
+    assert clean_plan(plan) == plan

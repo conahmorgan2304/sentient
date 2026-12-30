@@ -2520,5 +2520,13 @@
  "Motion lighting adaptations learn only from observed opportunities, not missing history.": "运动感应照明的调整只从已观察到的机会中学习，而不从缺失的历史记录中学习。",
  "Not enough verified motion-light evidence": "没有足够的已验证感应灯证据",
  "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "在 {a} 天观察到静音时段的机会，没有对应的反转记录",
- "Motion-light change reversed on {a} observed days": "在 {a} 个观察日内发现感应灯更改被撤销"
+ "Motion-light change reversed on {a} observed days": "在 {a} 个观察日内发现感应灯更改被撤销",
+ "Place a room part precisely": "精确放置房间区域",
+ "Measure from the left or front end of the chosen wall. Leave doors, windows and other mapped areas clear.": "从所选墙壁的左端或前端开始测量。不要遮挡门窗及其他已绘制区域。",
+ "Offset along wall (m)": "沿墙偏移距离（m）",
+ "Preview room part": "预览房间区域",
+ "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "请选择尺寸有效且空旷的相连区域，避开现有开口和已绘制区域。",
+ "Preview and place precisely measured joined room sections without moving existing fittings.": "预览并放置精确测量的相连房间区域，无需移动现有设施。",
+ "Door questions distinguish a reported open or shut contact from a verified lock reading.": "门的相关问题会区分接触传感器报告的开关状态与已验证的门锁状态。",
+ "Camera history refuses old results when the recording source changes during a request.": "若请求期间录像来源发生变化，摄像头历史记录会拒绝旧结果。"
 }

@@ -2520,5 +2520,13 @@
  "Motion lighting adaptations learn only from observed opportunities, not missing history.": "動作感應照明的調整只會從已觀察到的機會學習，不會從缺失的歷史紀錄學習。",
  "Not enough verified motion-light evidence": "沒有足夠的已驗證感應燈證據",
  "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "在 {a} 天觀察到安靜時段的機會，沒有相應的反轉記錄",
- "Motion-light change reversed on {a} observed days": "在 {a} 個觀察日內發現感應燈變更被撤銷"
+ "Motion-light change reversed on {a} observed days": "在 {a} 個觀察日內發現感應燈變更被撤銷",
+ "Place a room part precisely": "精確放置房間區段",
+ "Measure from the left or front end of the chosen wall. Leave doors, windows and other mapped areas clear.": "從所選牆壁的左端或前端開始測量。請勿遮擋門窗及其他已繪製的區域。",
+ "Offset along wall (m)": "沿牆偏移距離（m）",
+ "Preview room part": "預覽房間區段",
+ "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "選擇尺寸有效且空曠的相連區段，避開現有開口和已繪製區域。",
+ "Preview and place precisely measured joined room sections without moving existing fittings.": "預覽並放置精確測量的相連房間區段，無需移動現有設備。",
+ "Door questions distinguish a reported open or shut contact from a verified lock reading.": "門的相關問題會區分接觸式感應器回報的開關狀態與已驗證的門鎖狀態。",
+ "Camera history refuses old results when the recording source changes during a request.": "若請求期間錄影來源發生變更，攝影機歷史紀錄會拒絕舊結果。"
 }

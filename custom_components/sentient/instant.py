@@ -75,6 +75,8 @@ def _say_state(st, want: str, language: str | None = None) -> str | None:
             return f"{st.name}: {label(state, language)}."
         return f"I can't tell: the {st.name} isn't reporting right now."
     if domain == "lock":
+        if want not in ("locked", "unlocked"):
+            return None
         now = "locked" if state == "locked" else "unlocked" if state == "unlocked" else None
     elif domain in ("binary_sensor", "cover") and want in OPENISH:
         if domain == "binary_sensor" and st.attributes.get("device_class") not in (
@@ -84,8 +86,12 @@ def _say_state(st, want: str, language: str | None = None) -> str | None:
             return None  # moving or unknown position is not a confirmed open/closed state
         is_open = state in ("on", "open")
         if st.attributes.get("device_class") == "lock" and domain == "binary_sensor":
+            if want not in ("locked", "unlocked"):
+                return None
             now = "unlocked" if is_open else "locked"
         else:
+            if want in ("locked", "unlocked"):
+                return None
             now = "open" if is_open else "closed"
     elif domain in ("light", "switch", "fan", "input_boolean", "media_player", "climate", "vacuum"):
         if want not in ("on", "off"):
@@ -547,15 +553,19 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
         if english and not guest and (m := SAID.match(text)):
             return _said(hass, rt, device_id, last_reply, bool(m["did"]))
         if m := STATE.match(text):
-            st = _one_entity(hass, m.group("name"))
-            if st is None or not readable(st.entity_id):
-                return None
+            want = m.group("want").casefold()
             if language and language.lower().split("-")[0] != "en":
                 from .phrases import async_load
 
                 await async_load(hass, language)
-                return _say_state(st, m.group("want").casefold(), language)
-            return _say_state(st, m.group("want").casefold())
+            if want in OPENISH:
+                from .contact_state import answer as opening_answer
+
+                return opening_answer(hass, rt, m.group("name"), want, readable, language)
+            st = _one_entity(hass, m.group("name"))
+            if st is None or not readable(st.entity_id):
+                return None
+            return _say_state(st, want, language if language and language.lower().split("-")[0] != "en" else None)
         if m := ROOM_TEMP.match(text):
             room = m.group("a") or m.group("b") or ""
             return None if room.casefold() in ("outside", "it outside") else _room_temperature(hass, rt, room, readable)
