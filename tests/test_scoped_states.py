@@ -263,3 +263,42 @@ async def test_scoped_local_followup_rechecks_new_floor_or_room(hass, home):
     assert reply == "One window in the Bedroom reports open: Bedroom window."
     home.provider.assert_not_awaited()
     assert not home.actions
+
+
+async def test_named_positional_floor_beats_unrelated_unlevelled_floor(hass, home):
+    floors, areas = floor_registry.async_get(hass), area_registry.async_get(hass)
+    # A real installation has these exact spellings and an unlevelled garden.
+    down = floors.async_create("Down stairs", level=0)
+    up = floors.async_create("Up stairs", level=1)
+    garden = floors.async_create("Garden floor")
+    kitchen = areas.async_create("New kitchen", floor_id=down.floor_id)
+    bed = areas.async_create("New bedroom", floor_id=up.floor_id)
+    outdoor = areas.async_create("Outdoor patio", floor_id=garden.floor_id)
+    device(hass, kitchen, "binary_sensor.new_kitchen_window", "on", "New kitchen window", "opening")
+    device(hass, bed, "binary_sensor.new_bed_window", "off", "New bedroom window", "opening")
+    device(hass, outdoor, "binary_sensor.patio_window", "on", "Patio window", "opening")
+    assert await ask(home, "Which windows are open downstairs?") == (
+        "One window downstairs reports open: New kitchen window.")
+    assert await ask(home, "Are all windows shut upstairs?") == "Yes. The registered window upstairs reports closed."
+    areas.async_create("Other floor label", aliases={"Downstairs"})
+    assert (await ask(home, "Which windows are open downstairs?")).startswith("I can't identify")
+
+
+async def test_generic_opening_is_not_automatically_a_door_or_window(hass, home):
+    h = home
+    device(hass, h.kitchen, "binary_sensor.dining_window", "on", "Dining window sensor", "opening")
+    device(hass, h.kitchen, "binary_sensor.kitchen_door", "off", "Kitchen door contact", "opening")
+    device(hass, h.kitchen, "binary_sensor.garage_contact", "off", "Garage opening", "opening")
+    ambiguous = device(hass, h.kitchen, "binary_sensor.ambiguous_window", "on", "Door contact", "opening")
+    hidden = device(hass, h.kitchen, "binary_sensor.secret_window", "on", "Secret window", "opening")
+    entity_registry.async_get(hass).async_update_entity(hidden, hidden_by=entity_registry.RegistryEntryHider.USER)
+    reply = await ask(h, "Which windows are open in kitchen?")
+    assert reply == ("At least two windows in the Kitchen report open: Dining window and Kitchen window."
+                     " I can't verify all devices in that scope.")
+    reply = await ask(h, "Are all doors shut in kitchen?")
+    assert not reply.startswith("Yes") and "can't verify all" in reply
+    assert "Door contact" not in reply and "Secret window" not in reply
+    # A registry-vs-runtime conflicting class cannot become evidence either.
+    hass.states.async_set(ambiguous, "on", {"friendly_name": "Other window", "device_class": "door"})
+    reply = await ask(h, "Which doors are open in kitchen?")
+    assert reply.startswith("None of the doors I can verify") and "can't verify all" in reply

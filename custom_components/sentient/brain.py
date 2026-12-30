@@ -888,25 +888,36 @@ class Brain:
                 "limits": "Built from recorded changes only; a cause outside Home Assistant can't be seen."}
 
     async def async_search(self, words: list[str], kinds: list[str] | None = None, limit: int = 8) -> list[dict[str, Any]]:
-        rows = await self.db.call(lambda c: self.db.search(c, words, kinds, limit))
-        if not rows:
-            # Low-cost lexical/meaning fallback: the household's existing
-            # synonym groups help find "radiator" when asked about "boiler".
-            # Search only the same permitted kinds, and only after a direct
-            # search miss. No network, embedding model or AI request.
-            from .memory import _words, _expand
+        # An explicitly empty permitted scope is not an unrestricted search.
+        limit = max(0, min(limit, 30))
+        if not limit or (kinds is not None and not kinds):
+            return []
+        from .memory import _words, _expand
 
-            direct = _words(" ".join(words))
-            alternatives = sorted(_expand(direct) - direct)[:12]
+        direct = _words(" ".join(words))
+        alternatives = sorted(_expand(direct) - direct)[:12]
+        # Always union bounded lexical matches and known synonyms. An unrelated
+        # literal match is not proof that the relevant memory was found.
+        # Both branches use exactly the caller's permitted kinds before
+        # ranking, deduplication or any optional local semantic reranking.
+        def candidates(conn):
+            rows = self.db.search(conn, words, kinds, limit)
+            seen = {(row["kind"], row["ref"]) for row in rows}
             if alternatives:
-                rows = await self.db.call(lambda c: self.db.search(c, alternatives, kinds, limit))
-        # Reorder *only* permitted rows returned by this user's existing search.
-        # Never expand the accessible dataset or send memory text to a model.
+                for row in self.db.search(conn, alternatives, kinds, limit):
+                    key = row["kind"], row["ref"]
+                    if key not in seen:
+                        rows.append(row)
+                        seen.add(key)
+            return rows
+
+        rows = await self.db.call(candidates)
+        # Reorder only permitted rows. No broader data access or cloud lookup.
         from .retrieval_quality import rerank
 
         allowed_rows = [{"kind": r["kind"], "when": r.get("ts"),
                          "text": r["body"][:400]} for r in rows]
-        ranked = rerank(" ".join(words), allowed_rows, limit=limit)
+        ranked = rerank(" ".join([*words, *alternatives]), allowed_rows, limit=limit)
         rt = self._rt()
         if rt is None:
             return ranked
@@ -1040,16 +1051,28 @@ class Brain:
             for kind in ("conversation", "timeline"):
                 self.db.prune_memories(conn, kind, cutoff_memory)
             if self.on(CONF_BELIEFS):
-                day_rows = self.db.changes(conn, since=start, until=end, causes=["device"], limit=5000)
-                out["tested"] = self.beliefs.test_day(conn, day_rows, yesterday.date().isoformat())
-                fortnight = self.db.changes(conn, since=end - 14 * 86400, until=end, causes=["device"], limit=20000)
-                found = [b for b in find_by_itself(fortnight) if self._important(b["subject"])
-                         or b["subject"].split(".")[0] in ("climate", "light", "switch", "lock", "cover", "fan")]
+                # Per-belief exact indexed reads avoid missing an earlier event
+                # in a busy house. The transition ledger does not prove complete
+                # observation of an entity: an absent event is unverified.
+                def rows_for(belief):
+                    params = belief["params"]
+                    return self.db.belief_rows(conn, params["entity"], params["state"], start, end)
+
+                out["tested"] = self.beliefs.test_day(conn, rows_for, yesterday.date().isoformat())
+                domains = ("climate", "light", "switch", "lock", "cover", "fan")
+                configured = self.options.get(CONF_UNEXPLAINED_ENTITIES) or []
+                chosen = [entity for entity in configured if isinstance(entity, str)]
+                if not configured:
+                    domains = tuple(dict.fromkeys((*domains, *IMPORTANT_DOMAINS)))
+                fortnight = self.db.belief_candidates(conn, end - 14 * 86400, end, domains, chosen)
+                found = find_by_itself(fortnight)
                 out["formed"] = self.beliefs.upsert_new(conn, found)
                 out["held"] = [b for b in self.beliefs.all(conn) if b["status"] == "held" and not b["asked"]]
             return out
 
         try:
+            if self.ledger is not None:
+                await self.ledger.async_flush()
             report = await self.db.call(_night)
         except Exception:  # noqa: BLE001
             _LOGGER.warning("Sentient's overnight learning failed", exc_info=True)
@@ -1069,7 +1092,7 @@ class Brain:
         self._suggest_gating(rt)
         score = self.expect.score(yesterday.date().isoformat())
         tested = report.get("tested") or {}
-        if not (tested.get("held") or tested.get("missed")):
+        if not (tested.get("held") or tested.get("missed") or tested.get("unverified")):
             tested = {}  # no patterns to test yet: "0 held, 0 missed" every night says nothing
         if rt is not None and (tested or score.get("judged")):
             parts = []
@@ -1077,6 +1100,7 @@ class Brain:
                 parts.append(f"I expected {score['percent']}% of yesterday's {score['judged']} household changes")
             if tested:
                 parts.append(f"tested beliefs: {tested.get('held', 0)} held, {tested.get('missed', 0)} missed"
+                             + (f", {tested['unverified']} unverified" if tested.get("unverified") else "")
                              + (f", {tested['dropped']} dropped" if tested.get("dropped") else ""))
             if report.get("formed"):
                 parts.append(f"{report['formed']} new pattern{'s' if report['formed'] != 1 else ''} to test")

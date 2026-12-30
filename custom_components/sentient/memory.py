@@ -55,6 +55,7 @@ _SYNONYMS = [
     {"lamp", "light", "lights", "lamps"}, {"telly", "tv", "television"}, {"heating", "thermostat", "radiator", "radiators", "boiler"},
     {"lounge", "living"}, {"bins", "bin", "rubbish", "refuse", "recycling"}, {"fridge", "refrigerator"},
     {"hoover", "vacuum", "hoovering"}, {"car", "vehicle"}, {"kids", "children"}, {"mum", "mother"}, {"dad", "father"},
+    {"parcel", "package", "delivery"}, {"broken", "damaged"},
 ]
 
 

@@ -105,6 +105,16 @@ async def test_from_mqtt_to_the_page_and_off_again(hass: HomeAssistant, hass_ws_
     await frigate("end", end_time=time.time())
     assert (await client.receive_json())["event"]["people"][0]["over"] is True
     assert not events.live._people
+    # A new track explicitly rejected by Frigate must vanish from the open page,
+    # without a last-known-person marker, even when the end is a false positive.
+    await frigate("new", who="rejected-event")
+    assert (await client.receive_json())["event"]["people"][0]["id"] == "rejected-event"
+    await frigate("end", who="rejected-event", false_positive=True, end_time=time.time())
+    rejected = (await client.receive_json())["event"]["people"][0]
+    assert rejected["over"] and rejected["hidden"]
+    assert not events.live._people
+    await frigate("update", who="stale-event", ago=900)
+    assert not events.live._people
     assert not any("at" in row or "box" in row for row in events.items.values()), "where they stood isn't kept"
 
     hass.config_entries.async_update_entry(entry, options={**entry.options, HOUSE_PARTS["people"]: False})
@@ -127,3 +137,19 @@ async def test_the_picture_sizes_come_from_frigate(hass: HomeAssistant, aioclien
     with patch("custom_components.sentient.security_events.frigate_url", return_value="http://frigate.test"):
         await events._async_zoned()
     assert events.live.sizes == {"yard": (1920, 2160)}
+
+
+def test_stale_frame_does_not_become_a_fresh_position_and_rejection_retires_track():
+    live, told = LivePeople(ON, lambda: False), []
+    live.know({"yard": {"detect": {"width": 2000, "height": 1000}}})
+    live.subscribe(told.append, lambda _entity: True)
+    told.clear()
+    live.take(person(ago=900), "yard", shown=True, over=False)
+    live.take({**person(), "frame_time": None}, "yard", shown=True, over=False)
+    assert not live._people and not told
+    live.take(person(), "yard", shown=True, over=False)
+    live.take({**person(), "false_positive": True}, "shed", shown=True, over=True)
+    assert live._people
+    live.take({**person(), "false_positive": True}, "yard", shown=True, over=True)
+    assert not live._people
+    assert told[-1]["people"][0]["hidden"] and told[-1]["people"][0]["over"]

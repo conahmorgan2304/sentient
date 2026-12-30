@@ -2712,5 +2712,8 @@
  "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "El uso de memoria solo se cuenta cuando se ofrece y las consultas de historial fallidas retienen respuestas inciertas.",
  "Current room readings and comparisons support local follow-ups, and device state questions can target rooms or floors.": "Las lecturas y comparaciones actuales de habitaciones admiten seguimientos locales, y las consultas de estado se pueden limitar a habitaciones o plantas.",
  "Historical replies are held back when evidence clearly contradicts the requested device or period.": "Las respuestas sobre el historial se retienen cuando las pruebas contradicen claramente el dispositivo o el periodo solicitado.",
- "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Las peticiones independientes de chistes, ortografía y cálculos pueden usar menos herramientas del hogar."
+ "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Las peticiones independientes de chistes, ortografía y cálculos pueden usar menos herramientas del hogar.",
+ "Private readings stay private, and missing observations no longer disprove a learned pattern.": "Las lecturas privadas siguen siendo privadas y las observaciones que faltan ya no refutan un patrón aprendido.",
+ "Camera tracking and the timeline preserve distinct observations and corrections.": "El seguimiento de cámaras y la cronología conservan las distintas observaciones y correcciones.",
+ "Local floor and window questions use more reliable evidence.": "Las preguntas locales sobre plantas y ventanas usan pruebas más fiables."
 }

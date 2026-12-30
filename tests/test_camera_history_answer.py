@@ -653,3 +653,48 @@ async def test_two_named_current_states_use_compound_path_in_actual_selftest(has
     assert "Girls light is on" in row["answer"] and "Front door is closed" in row["answer"], row
     provider.assert_not_awaited()
     assert not actions
+
+
+@pytest.mark.parametrize("rejection", [{"feedback": {"value": "cat"}}, {"feedback": {"value": "false_positive"}}, {"false_positive": True}])
+def test_rejected_person_receipt_cannot_prove_a_sighting(rejection):
+    result = {"tool_name": "sentient_camera_activity",
+              "tool_result": {**EMPTY, "visits": [{"seen": ["person"], **rejection}]}}
+    assert checked_history_reply("A person was seen.", [result], required=True) == HISTORY_UNVERIFIED
+
+
+async def test_live_conversation_does_not_reassert_household_camera_correction(hass, hass_admin_user, aioclient_mock):
+    from unittest.mock import AsyncMock
+
+    from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+    from homeassistant.core import Context
+    from homeassistant.helpers import entity_registry as er
+    from homeassistant.setup import async_setup_component
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from custom_components.sentient.conversation import BackedUpAgent
+    from tests.test_phase3 import _setup
+    from tests.test_security_events import event
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    assert await async_setup_component(hass, "conversation", {})
+    config = MockConfigEntry(domain="frigate", data={"url": "http://frigate:5000"})
+    config.add_to_hass(hass)
+    er.async_get(hass).async_get_or_create(
+        "camera", "frigate", f"{config.entry_id}:camera:garden", config_entry=config,
+        suggested_object_id="garden")
+    hass.states.async_set(CAMERA, "idle", {"friendly_name": "Garden camera"})
+    async_expose_entity(hass, "conversation", CAMERA, True)
+    entry = await _setup(hass, instant_answers=True, security_event_evidence=True,
+                         security_event_feedback=True, clip_cameras=[CAMERA],
+                         voice_agent="conversation.unused_mock_provider")
+    rt = entry.runtime_data
+    raw = event()
+    rt.security_events.ingest(raw, config)
+    rt.security_events.feedback(raw["id"], "cat")
+    aioclient_mock.get("http://frigate:5000/api/events", json=[raw])
+    agent = er.async_get(hass).async_get_entity_id("conversation", entry.domain, f"{entry.entry_id}_voice")
+    with patch.object(BackedUpAgent, "_converse", AsyncMock()) as provider:
+        result = await hass.services.async_call(
+            "conversation", "process", {"agent_id": agent, "text": "Has anyone been seen on the Garden camera in the last two hours?"},
+            blocking=True, return_response=True, context=Context(user_id=hass_admin_user.id))
+    assert result["response"]["speech"]["plain"]["speech"] == HISTORY_UNVERIFIED
+    provider.assert_not_awaited()

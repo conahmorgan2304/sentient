@@ -849,7 +849,12 @@ def checked_history_reply(answer, results, *, required=False, expected_cameras=(
     from .reliability import _tool_outcome, tool_payload
 
     from .clarification import rabbit_history
+    from .camera_detection_count import requested as detection_count_requested
 
+    if asked and detection_count_requested(asked):
+        # Generic provider receipts prove a sighting, not the exact bounded
+        # count. The native detection-count path is the only source for that.
+        return HISTORY_UNVERIFIED
     if asked and rabbit_history(asked):
         # This branch has no exact calendar/animal evidence receipt. The local
         # rabbit-history path owns such questions; never relay unrelated labels.
@@ -917,7 +922,11 @@ def checked_history_reply(answer, results, *, required=False, expected_cameras=(
               and isinstance(visits := payload.get("visits"), list)
               and all(isinstance(visit, dict) and isinstance(seen := visit.get("seen"), list)
                       and seen and all(isinstance(item, str) and item for item in seen)
-                      and (label is None or label in seen) for visit in visits)):
+                      and (label is None or label in seen)
+                      and visit.get("false_positive") is not True
+                      and not ("person" in seen and isinstance(visit.get("feedback"), dict)
+                               and visit["feedback"].get("value") in ("false_positive", "cat"))
+                      for visit in visits)):
             proofs.append((scope, bool(visits), source, payload))
     if not proofs or len({(scope, seen) for scope, seen, _, _ in proofs}) != 1:
         return SPOT_HISTORY_UNVERIFIED if expected_spots else HISTORY_UNVERIFIED
@@ -1013,7 +1022,11 @@ def person_evidence(result, camera, hours):
             ("Sentient's retained Frigate events", "Frigate event history") and isinstance(visits := payload.get("visits"), list)):
         if any(not isinstance(visit, dict) or not isinstance(visit.get("seen"), list)
                or not visit["seen"] or not all(isinstance(label, str) and label for label in visit["seen"])
-               or (payload.get("label") == "person" and "person" not in visit["seen"]) for visit in visits):
+               or (payload.get("label") == "person" and "person" not in visit["seen"])
+               or ("person" in visit["seen"] and (
+                   visit.get("false_positive") is True or
+                   (isinstance(visit.get("feedback"), dict) and visit["feedback"].get("value") in ("false_positive", "cat"))))
+               for visit in visits):
             return None
         if any("person" in visit["seen"] for visit in visits):
             return True

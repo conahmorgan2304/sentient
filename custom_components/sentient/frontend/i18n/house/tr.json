@@ -2712,5 +2712,8 @@
  "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Bellek kullanımı yalnızca bilgiler sunulduğunda sayılır ve başarısız geçmiş sorguları belirsiz yanıtları bekletir.",
  "Current room readings and comparisons support local follow-ups, and device state questions can target rooms or floors.": "Güncel oda ölçümleri ve karşılaştırmaları yerel takip sorularını destekler; cihaz durum sorguları oda veya katla sınırlandırılabilir.",
  "Historical replies are held back when evidence clearly contradicts the requested device or period.": "Kanıtlar istenen cihaz ya da dönemle açıkça çeliştiğinde geçmişe ilişkin yanıtlar bekletilir.",
- "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Bağımsız şaka, yazım ve aritmetik istekleri daha az ev aracı kullanabilir."
+ "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Bağımsız şaka, yazım ve aritmetik istekleri daha az ev aracı kullanabilir.",
+ "Private readings stay private, and missing observations no longer disprove a learned pattern.": "Özel ölçümler gizli kalır ve eksik gözlemler artık öğrenilmiş bir örüntüyü çürütmez.",
+ "Camera tracking and the timeline preserve distinct observations and corrections.": "Kamera takibi ve zaman çizelgesi ayrı gözlemleri ve düzeltmeleri korur.",
+ "Local floor and window questions use more reliable evidence.": "Katlar ve pencerelerle ilgili yerel sorular daha güvenilir kanıt kullanır."
 }

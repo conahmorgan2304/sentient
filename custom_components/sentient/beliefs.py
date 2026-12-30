@@ -96,8 +96,21 @@ class Beliefs:
         out = []
         for r in conn.execute(sql + " ORDER BY support DESC"):
             row = dict(r)
-            row["params"] = json.loads(row.get("params") or "{}")
-            row["confidence"] = confidence(row["support"], row["against"])
+            try:
+                params = json.loads(row.get("params") or "{}")
+                if not isinstance(params, dict):
+                    continue
+                if row["kind"] == "by_itself" and (
+                        not isinstance(params.get("entity"), str) or "." not in params["entity"]
+                        or not isinstance(params.get("state"), str) or not params["state"]
+                        or type(params.get("hour")) is not int or not 0 <= params["hour"] <= 23):
+                    continue  # malformed historic evidence must not stop other beliefs being checked
+                if any(type(row.get(key)) is not int or row[key] < 0 for key in ("support", "against")):
+                    continue
+                row["params"] = params
+                row["confidence"] = confidence(row["support"], row["against"])
+            except (TypeError, ValueError, KeyError):
+                continue
             out.append(row)
         return out
 
@@ -116,13 +129,25 @@ class Beliefs:
             added += 1
         return added
 
-    def test_day(self, conn: Any, day_rows: list[dict[str, Any]], day: str) -> dict[str, int]:
-        """Test every open or held 'by itself' belief against one day's unexplained changes."""
-        out = {"held": 0, "missed": 0, "dropped": 0}
+    def test_day(self, conn: Any, day_rows, day: str, *, covered=None) -> dict[str, int]:
+        """Test a belief with positive evidence or explicit proof of coverage.
+
+        A row source can be a callable taking the belief; it avoids one global
+        limit which may hide an earlier matching change. A ledger of transitions
+        alone cannot establish continuous availability or complete observation.
+        Without a separately verified coverage callback, absence is unverified,
+        never a contradiction. An unverified day may be rechecked without
+        changing the model; a graded day remains idempotent.
+        """
+        out = {"held": 0, "missed": 0, "dropped": 0, "unverified": 0}
         for b in self.all(conn):
             if b["kind"] != "by_itself" or (b.get("tested") or "")[:10] >= day:
                 continue
-            happened = held_on(b, day_rows)
+            rows = day_rows(b) if callable(day_rows) else day_rows
+            happened = held_on(b, rows)
+            if not happened and (covered is None or not covered(b)):
+                out["unverified"] += 1
+                continue
             support, against = b["support"] + int(happened), b["against"] + int(not happened)
             new_status = status(support, against, b["status"])
             conn.execute("UPDATE beliefs SET support = ?, against = ?, tested = ?, status = ? WHERE id = ?",

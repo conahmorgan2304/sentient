@@ -167,3 +167,31 @@ async def test_a_feature_that_works_without_a_word_is_not_called_unused(hass: Ho
     timeline.add("heating", "Requested Heating at 18°", feature="heating")
     await hass.async_block_till_done()
     assert usage.days[_day(0)]["heating"] == 1
+
+async def test_house_model_last_learning_is_counted_once_without_fabricating_usage(hass: HomeAssistant) -> None:
+    from custom_components.sentient.house_model import HouseModel
+    from types import SimpleNamespace
+
+    options = {"house_model": True, "door_camera": "camera.porch", "announce_visitors": False}
+    usage = _usage(hass, options)
+    model = HouseModel(hass, "fh", options, lambda: None)
+    usage._rt = lambda: SimpleNamespace(house_model=model, lists={})
+    usage.days = {_day(20): {"curiosity": 1}}
+    model.learned_at = dt_util.utcnow().isoformat()
+    assert _row(usage.health(), "house_model")["status"] == "quiet"
+    model.usuals = {"sensor.temperature": {"usual": 20}}
+    row = _row(usage.health(), "house_model")
+    assert row["status"] == "working" and row["last_used"] == _day(0)
+    assert row["used_week"] == 1 and "house_model" not in usage.last
+    assert next(r for r in usage.report()["used"] if r["id"] == "house_model")["used_this_month"] == 1
+    usage.hit("house_model")
+    assert _row(usage.health(), "house_model")["used_week"] == 1
+    usage.days[_day(0)].pop("house_model")
+    usage.last.pop("house_model")
+    model.problem = "history could not be read"
+    assert _row(usage.health(), "house_model")["status"] == "quiet"
+    # Quiet logging is still a functioning visitor feature.
+    usage.hit("visitors")
+    assert _row(usage.health(), "visitors")["status"] == "working"
+    usage.options["door_camera"] = None
+    assert _row(usage.health(), "visitors")["status"] == "off"

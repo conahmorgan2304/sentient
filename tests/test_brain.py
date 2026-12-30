@@ -1604,3 +1604,67 @@ async def test_broken_opening_notice_distinguishes_prior_record_evidence(hass, p
     else:
         assert len(items) == 1 and 'no matching Back door change recorded' in items[0]['text']
         assert 'without Back door' not in items[0]['text']
+
+
+
+async def test_nightly_beliefs_do_not_learn_against_empty_or_busy_days(hass):
+    """A missing day is not contradictory; a true event precedes over 5000 unrelated changes."""
+    entry = await _setup(hass)
+    brain = entry.runtime_data.brain
+    # Form a belief from three earlier observations.
+    rows = [(_at(d, 11, 10), "climate.heating", "Heating", "climate", None, "heat", "off",
+             "device", None, None) for d in (5, 4, 3)]
+    await brain.db.call(lambda c: brain.db.add_changes(c, rows))
+    assert (await brain.async_think_overnight(dt_util.now() - timedelta(days=2)))["formed"] == 1
+    before = await brain.db.call(lambda c: brain.beliefs.all(c)[0])
+    empty = await brain.async_think_overnight(dt_util.now() - timedelta(days=1))
+    after = await brain.db.call(lambda c: brain.beliefs.all(c)[0])
+    assert empty["tested"]["unverified"] == 1 and empty["tested"]["missed"] == 0
+    assert (after["against"], after["support"]) == (before["against"], before["support"])
+    busy = [(_at(1, 11, 20), "climate.heating", "Heating", "climate", None, "heat", "off",
+             "device", None, None)]
+    busy += [(_at(1, 13) + i, "sensor.chatter", "Chatter", "sensor", None, "a", "b",
+              "device", None, None) for i in range(5001)]
+    await brain.db.call(lambda c: brain.db.add_changes(c, busy))
+    report = await brain.async_think_overnight()
+    observed = await brain.db.call(lambda c: brain.beliefs.all(c)[0])
+    assert report["tested"]["held"] == 1 and report["tested"]["missed"] == 0
+    assert observed["support"] == before["support"] + 1
+    again = await brain.async_think_overnight()
+    assert again["tested"]["held"] == 0  # duplicate run does not train twice
+
+
+
+async def test_malformed_historic_beliefs_cannot_stop_valid_learning(hass):
+    brain = (await _setup(hass)).runtime_data.brain
+    rows = [(_at(d, 11, 10), "climate.heating", "Heating", "climate", None, "heat", "off",
+             "device", None, None) for d in (4, 3, 2)]
+    await brain.db.call(lambda c: brain.db.add_changes(c, rows))
+    await brain.async_think_overnight()
+    await brain.db.call(lambda c: c.execute(
+        "INSERT INTO beliefs(id,kind,subject,claim,params,support,against,status) VALUES(?,?,?,?,?,?,?,?)",
+        ("malformed", "by_itself", "climate.bad", "broken", "{not-json", 5, 0, "held")))
+    report = await brain.async_think_overnight()
+    assert "tested" in report
+    assert all(b["id"] != "malformed" for b in await brain.db.call(lambda c: brain.beliefs.all(c)))
+
+
+
+async def test_memory_union_recovers_paraphrase_despite_literal_distractor(hass):
+    brain = (await _setup(hass)).runtime_data.brain
+    wanted = "The parcel arrived damaged."
+    distractor = "The delivery driver was early."
+    excluded = "The broken delivery contained a private test note."
+    now = dt_util.utcnow().isoformat()
+    await brain.db.call(lambda c: (
+        brain.db.put_memory(c, "conversation", "wanted", now, wanted),
+        brain.db.put_memory(c, "conversation", "distractor", now, distractor),
+        brain.db.put_memory(c, "fact", "excluded", now, excluded),
+    ))
+    exact = await brain.db.call(lambda c: brain.db.search(c, ["broken delivery"], ["conversation"], 6))
+    assert [row["body"] for row in exact] == [distractor]
+    found = await brain.async_search(["broken delivery"], ["conversation"], 6)
+    texts = [row["text"] for row in found]
+    assert texts[0] == wanted and distractor in texts and excluded not in texts
+    assert len(texts) == len(set(texts))
+    assert await brain.async_search(["broken delivery"], [], 6) == []

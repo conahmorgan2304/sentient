@@ -244,6 +244,11 @@ class HouseModel:
         return finite_float(st.attributes.get("temperature")) if st else None
 
     # ----- learning -----------------------------------------------------------------------------------------
+    def has_learned_evidence(self) -> bool:
+        """A useful fit, measured device/reading or measured heating power."""
+        return bool(any(item.get("model") for item in (*self.rooms.values(), *self.zones.values()))
+                    or self.devices or self.usuals or self.heating_kw is not None)
+
     async def async_learn(self) -> dict[str, Any]:
         """Read four weeks and learn from them. Nothing already learned is lost when the history can't be read."""
         if self._learning or self._stopped or not self.enabled:
@@ -265,6 +270,9 @@ class HouseModel:
             self.devices, self.heating_kw = learned["devices"], learned["heating_kw"]
             self.learned_at, self.problem = dt_util.utcnow().isoformat(), None
             await self._store.async_save(self._saved())
+            if self.has_learned_evidence() and not self._stopped and self.enabled and self.options is options:
+                if usage := getattr(self._rt(), "usage", None):
+                    usage.hit("house_model")  # successful local learning, not a page refresh
         except Exception:  # noqa: BLE001 - what was learned before still stands
             _LOGGER.warning("Sentient's house model couldn't read the house's history", exc_info=True)
             self.problem = "the house's history couldn't be read last time"

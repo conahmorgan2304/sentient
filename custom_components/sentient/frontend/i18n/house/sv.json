@@ -2712,5 +2712,8 @@
  "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Minnesanvändning räknas bara när informationen erbjuds, och misslyckade historiksökningar håller osäkra svar tillbaka.",
  "Current room readings and comparisons support local follow-ups, and device state questions can target rooms or floors.": "Aktuella rumsmätningar och jämförelser stöder lokala följdfrågor, och frågor om enhetsstatus kan avgränsas till rum eller våningar.",
  "Historical replies are held back when evidence clearly contradicts the requested device or period.": "Historiska svar hålls tillbaka när bevisen tydligt motsäger den begärda enheten eller perioden.",
- "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Fristående förfrågningar om skämt, stavning och uträkningar kan använda färre hushållsverktyg."
+ "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Fristående förfrågningar om skämt, stavning och uträkningar kan använda färre hushållsverktyg.",
+ "Private readings stay private, and missing observations no longer disprove a learned pattern.": "Privata mätvärden förblir privata, och saknade observationer motbevisar inte längre ett inlärt mönster.",
+ "Camera tracking and the timeline preserve distinct observations and corrections.": "Kameraspårning och tidslinjen bevarar separata observationer och rättelser.",
+ "Local floor and window questions use more reliable evidence.": "Lokala frågor om våningar och fönster använder mer tillförlitliga belägg."
 }

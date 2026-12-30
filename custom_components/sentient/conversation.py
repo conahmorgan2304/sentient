@@ -1609,20 +1609,22 @@ class BackedUpAgent(conversation.ConversationEntity):
             from .security_voice import (HISTORY_UNVERIFIED, rabbit_history_reply, rolling_person_request,
                                          yesterday_person_reply, yesterday_person_request)
             from .clarification import rabbit_history
+            from . import camera_detection_count
 
             language = user_input.language or "en"
             english = all(code.lower().split("-")[0] == "en" for code in (language, self._reply_language(user_input) or language))
             history_input = replace(user_input, text=trial.question) if trial else user_input
             if (english and (rolling_person_request(history_input.text) if trial else
                              (yesterday_person_request(user_input.text) or rolling_person_request(user_input.text)
-                              or rabbit_history(user_input.text)))):
+                              or rabbit_history(user_input.text) or camera_detection_count.requested(user_input.text)))):
                 if changed_speaker or foreign_session:
                     return self._plain_reply(user_input, history_fresh)
                 if history_busy or pending_alarm in getattr(rt, "alarm_confirmations", {}):
                     return self._plain_reply(user_input, history_wait)
                 if cautious:
                     return self._plain_reply(user_input, HISTORY_UNVERIFIED)
-                lookup = rabbit_history_reply if rabbit_history(user_input.text) else yesterday_person_reply
+                lookup = (camera_detection_count.reply if camera_detection_count.requested(user_input.text) else
+                          rabbit_history_reply if rabbit_history(user_input.text) else yesterday_person_reply)
                 still_current = lambda: self._history_generation() == privacy  # noqa: E731
                 if trial:
                     # No real conversation history, session or action authority is created.

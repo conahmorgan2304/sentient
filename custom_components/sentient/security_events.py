@@ -6,6 +6,7 @@ from copy import deepcopy
 from datetime import timedelta
 import json
 import logging
+from math import ceil
 from pathlib import Path
 import re
 import uuid
@@ -75,7 +76,8 @@ def normal_event(data, *, retained_only=True):
     return {"id": data["id"], "camera": data["camera"], "start": start, "end": end,
             "label": str(data.get("label") or "unknown")[:60],
             "zones": [z[:100] for z in zones[:12] if isinstance(z, str)] if isinstance(zones, list) else [],
-            "has_snapshot": data.get("has_snapshot") is True, "has_clip": data.get("has_clip") is True}
+            "has_snapshot": data.get("has_snapshot") is True, "has_clip": data.get("has_clip") is True,
+            **({"false_positive": data["false_positive"]} if type(data.get("false_positive")) is bool else {})}
 
 
 PARKABLE = {"car", "bicycle", "motorcycle", "boat", "truck", "bus", "van"}
@@ -129,7 +131,8 @@ class SecurityEvents:
                 continue
             event = normal_event({"id": row.get("id"), "camera": row.get("camera"), "start_time": row.get("start"),
                                   "end_time": row.get("end"), "label": row.get("label"), "zones": row.get("zones"),
-                                  "has_snapshot": row.get("has_snapshot"), "has_clip": row.get("has_clip")})
+                                  "has_snapshot": row.get("has_snapshot"), "has_clip": row.get("has_clip"),
+                                  "false_positive": row.get("false_positive")})
             if event:
                 if row.get("vehicle_moved") is True:
                     event["vehicle_moved"] = True
@@ -310,6 +313,8 @@ class SecurityEvents:
         if not self.tracking:
             self.lingering.clear()
             return self.live.clear()
+        if getattr(message, "retain", False) is True:
+            return  # a broker replay is not a fresh observation
         config = topic_entry(self.hass, getattr(message, "topic", None), "events")
         if len(self.hass.config_entries.async_entries("frigate")) > 1 and config is None:
             return
@@ -327,7 +332,8 @@ class SecurityEvents:
                     return
             recorded = self.ingest(after, config)
             if len(self.hass.config_entries.async_entries("frigate")) <= 1 or recorded:
-                self._place(after, payload["type"] == "end", config)
+                self._place({**after, "false_positive": True} if recorded and self._rejected(recorded) else after,
+                            payload["type"] == "end" or bool(recorded and recorded["end"] is not None), config)
 
     def _place(self, data, over, config_entry=None):
         """Pass on where somebody is, unless they are only where the household chose not to hear about people."""
@@ -370,8 +376,8 @@ class SecurityEvents:
             for key in ("alerts", "analysis", "feedback", "snapshot_analysis"):
                 if key in previous:
                     event[key] = previous[key]
-            for key in ("has_snapshot", "has_clip"):
-                if key not in data:
+            for key in ("has_snapshot", "has_clip", "false_positive"):
+                if key not in data and key in previous:
                     event[key] = previous[key]
             if any(previous.get(key) != event.get(key) for key in ("start", "end", "label", "zones", "has_snapshot", "origin")):
                 event.pop("snapshot_analysis", None)
@@ -395,7 +401,7 @@ class SecurityEvents:
         rt = self.runtime()
         # A parked vehicle can appear as a new object before Frigate has enough samples.
         ready = event["label"] not in PARKABLE or event.get("vehicle_moved") or event["end"] is not None
-        if ready and not event.get("parked") and self.in_scope(event) and self.on(CONF_EVENT_EVIDENCE) and getattr(rt, "incidents", None) is not None:
+        if ready and not self._rejected(event) and not event.get("parked") and self.in_scope(event) and self.on(CONF_EVENT_EVIDENCE) and getattr(rt, "incidents", None) is not None:
             rt.incidents.add(f"camera.{event['camera']}", f"Frigate reported {event['label']}", "event",
                              when=dt_util.utc_from_timestamp(event["start"]), event_id=event["id"])
         return deepcopy(event)
@@ -432,7 +438,7 @@ class SecurityEvents:
 
     def _match_candidates(self, camera, moment, binding, source_required):
         return [r for r in self.items.values() if r["camera"] == camera and r["label"] == "person"
-                and r["start"] <= moment + 2 and (r["end"] is None or r["end"] >= moment - 2)
+                and not self._rejected(r) and r["start"] <= moment + 2 and (r["end"] is None or r["end"] >= moment - 2)
                 and r["start"] >= moment - 300 and (not source_required or r.get("origin") == origin(binding))]
 
     def match_current(self, camera, when, recorded):
@@ -671,11 +677,17 @@ class SecurityEvents:
                 covered = row["end"]
         return clips
 
+    @staticmethod
+    def _rejected(row):
+        """A detector rejection or household correction is not positive evidence. Keep the raw row for review."""
+        return (row.get("false_positive") is True or
+                (row.get("label") == "person" and (row.get("feedback") or {}).get("value") in NOT_PERSON))
+
     def activity(self, camera, since, limit=MOST_VISITS_READ, label=None, *, before=None):
         """Retained detections on one camera since a time, most recent visits first."""
         cutoff = (dt_util.utcnow() - timedelta(days=7)).timestamp()
         rows = (r for r in self.items.values() if r["camera"] == camera and not r.get("parked") and self._source_current(r)
-                and r["start"] >= cutoff
+                and not self._rejected(r) and r["start"] >= cutoff
                 and (since <= r["start"] < before if before is not None else (r["end"] or r["start"]) >= since)
                 and (label is None or r["label"].casefold() == label)
                 and (not r.get("zones") or set(r["zones"]) - self.hidden_zones(camera)))
@@ -704,6 +716,33 @@ class SecurityEvents:
         if visits := self.activity(camera.removeprefix("camera."), since, label=label, before=before):
             return visits, "Sentient's retained Frigate events"
 
+        fetched = await self._async_activity_rows(camera, since, label, before=before)
+        if fetched is None:
+            return None, None
+        rows, total, _, _ = fetched
+        # A filtered-only result doesn't prove the period had no detections.
+        if total and not rows:
+            return None, None
+        return self._activity_visits(rows), "Frigate event history"
+
+    async def async_activity_count(self, camera, since, label, *, before):
+        """Count exact Frigate event IDs; retained visit summaries cannot establish totals."""
+        fetched = await self._async_activity_rows(camera, since, label, before=before)
+        if fetched is None:
+            return None
+        rows, total, excluded, hidden_omission = fetched
+        starts = {}
+        for row in rows:
+            if row["id"] in starts and starts[row["id"]] != row["start"]:
+                return None  # a conflicting ID cannot substantiate a count
+            starts[row["id"]] = row["start"]
+        count = len(set(starts) - excluded)
+        if total and not count:
+            return None  # filtered-only/edge-only result does not establish absence
+        return count, total < 100 and not hidden_omission
+
+    async def _async_activity_rows(self, camera, since, label, *, before):
+        """One bounded metadata read, preserving source and correction identity."""
         def source():
             config_entry, name = self._frigate_camera(camera)
             if not config_entry or not safe_id(name):
@@ -714,12 +753,12 @@ class SecurityEvents:
 
         binding = source()
         if binding is None:
-            return None, None
+            return None
         _, url, name = binding
         stamp = self.stamp()
         params = {"cameras": name, "after": str(int(since) - (1 if before is not None else 0)), "limit": "100", "include_thumbnails": "0"}
         if before is not None:
-            params["before"] = str(int(before))
+            params["before"] = str(ceil(before))
         if label:
             params["labels"] = label
         try:
@@ -727,29 +766,45 @@ class SecurityEvents:
                 async with async_get_clientsession(self.hass).get(f"{url}/api/events", params=params) as response:
                     data = await response.json() if response.status == 200 else None
         except Exception:  # noqa: BLE001 - timeout, provider or payload error
-            return None, None
-        if not isinstance(data, list) or stamp != self.stamp() or source() != binding:
-            return None, None  # even an empty response cannot establish absence on a replacement source
+            return None
+        if not isinstance(data, list) or len(data) > 100 or stamp != self.stamp() or source() != binding:
+            return None  # even an empty response cannot establish absence on a replacement source
         source_origin = origin(binding)
         rows = []
+        excluded = set()
+        hidden_omission = False
+        seen_starts = {}
         for raw in data:
             event = normal_event(raw)
             if not event or event["camera"] != name or (label and event["label"].casefold() != label):
-                return None, None  # never treat a malformed or mismatched response as an empty record
+                return None  # never treat a malformed or mismatched response as an empty record
+            if event["id"] in seen_starts and seen_starts[event["id"]] != event["start"]:
+                return None  # conflicting starts for one source ID are not a verified record
+            seen_starts[event["id"]] = event["start"]
             if before is not None:
                 if not since <= event["start"] < before:
                     continue
             elif (event["end"] or event["start"]) < since:
                 continue
             if event.get("zones") and not set(event["zones"]) - self.hidden_zones(camera.removeprefix("camera.")):
+                hidden_omission = True
+                excluded.add(event["id"])
                 continue
-            if raw.get("false_positive") is True:
+            # Apply a correction only to the same source, camera, ID and start.
+            # A later REST read must not silently resurrect corrected evidence.
+            previous = self.items.get(event["id"])
+            if (previous and previous["camera"] == camera.removeprefix("camera.")
+                    and previous["start"] == event["start"] and previous.get("origin") == source_origin):
+                if previous.get("feedback"):
+                    event["feedback"] = previous["feedback"]
+                if "false_positive" not in event and previous.get("false_positive") is True:
+                    event["false_positive"] = True
+            if self._rejected(event):
+                excluded.add(event["id"])
                 continue
             rows.append({**event, "camera": camera.removeprefix("camera."), "origin": source_origin})
-        # A filtered-only result doesn't prove the period had no detections.
-        if data and not rows:
-            return None, None
-        return self._activity_visits(rows), "Frigate event history"
+        # A duplicate positive row cannot override a rejection or hidden-zone row.
+        return [row for row in rows if row["id"] not in excluded], len(data), excluded, hidden_omission
 
     def _visit(self, rows):
         hidden = self.hidden_zones(rows[0]["camera"])

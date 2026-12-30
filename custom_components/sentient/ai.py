@@ -72,6 +72,10 @@ BUDGETS = {"drive": CONF_BUDGET_DRIVE, "noticing": CONF_BUDGET_NOTICING,
            "tidy checks": CONF_BUDGET_CAMERAS}
 BUDGET_DEFAULTS = {CONF_BUDGET_CLIPS: DEFAULT_BUDGET_CLIPS}
 
+class _AlternativeDeferred(AIUnavailable):
+    """Optional local work yielded; do not create a paid retry for contention."""
+
+
 class AIGate:
     def __init__(self, hass: HomeAssistant, entry_id: str, options: dict[str, Any]) -> None:
         self.hass = hass
@@ -112,8 +116,10 @@ class AIGate:
         self._observed_by_entity: dict[str, deque] = {}  # service outcomes for opted-in routing
         self._observed_by_family: dict[tuple[str, str], deque] = {}  # the same, per provider and kind of job
         self._routing_last_seen: dict[str, float] = {}
+        self._provider_identities: dict[str, str] | None = None
         self._last_route = {"switched": False, "reason": "default_provider"}
         self._routing_alternative_busy = False  # at most one automatic background job at a time
+        self._routed_text_task = None
         self._foreground_turns = 0  # concurrent real conversation entries; never persisted
         self.backup_today = 0  # jobs the backup AI Task answered today (the usual one didn't)
         self._usual_tried = 0.0  # monotonic time the usual AI was last tried while it was failing
@@ -124,11 +130,12 @@ class AIGate:
         from .language import restore_phrases
 
         restore_phrases(self, data.get("language_phrases"))
-        from .model_routing import restore_observations
+        from .model_routing import provider_fingerprints, restore_observations
 
+        self._provider_identities = provider_fingerprints(self.hass, self.options)
         (self._observed_by_entity, self._observed_by_family,
          self._routing_last_seen) = restore_observations(
-            self.options, data.get("routing_observations"), dt_util.utcnow().timestamp())
+            self.options, data.get("routing_observations"), dt_util.utcnow().timestamp(), self._provider_identities)
         if data.get("routing_observations") and not self._observed_by_entity:
             self._save()
         self.background_trial.restore(data.get("background_structured_trial"))
@@ -177,7 +184,7 @@ class AIGate:
         from .model_routing import saved_observations
 
         routing = saved_observations(self.options, self._observed_by_entity, self._observed_by_family,
-                                     self._routing_last_seen, dt_util.utcnow().timestamp())
+                                     self._routing_last_seen, dt_util.utcnow().timestamp(), self._provider_identities)
         trial = self.background_trial.saved()
         return {
             **({"background_structured_trial": trial} if trial is not None else {}),
@@ -343,6 +350,7 @@ class AIGate:
         self._generation += 1
         self.background_trial.cancel()
         self.background_trial.review.clear_pending()
+        self._cancel_routed_text()
 
     def clear_routing_observations(self):
         self._observed_by_entity.clear()
@@ -351,7 +359,33 @@ class AIGate:
         self._last_route = {"switched": False, "reason": "default_provider"}
         self._save()
 
+    def refresh_provider_identities(self):
+        """Drop evidence only for a changed configured model; no network probing."""
+        from .model_routing import provider_fingerprints
+
+        current = provider_fingerprints(self.hass, self.options)
+        previous, self._provider_identities = self._provider_identities, current
+        if previous is None:
+            return
+        changed = {p for p in previous.keys() | current.keys() if previous.get(p) != current.get(p)}
+        if not changed:
+            return
+        for provider in changed:
+            self._routing_last_seen.pop(provider, None)
+            self._observed_by_entity.pop(provider, None)
+        for key in list(self._observed_by_family):
+            if key[0] in changed:
+                self._observed_by_family.pop(key)
+        # A comparison belongs to the pair, and need not be re-run on the
+        # paid provider merely because the local model changed.
+        self.invalidate_requests()
+        self.background_trial.clear()
+        self.hybrid.clear()
+        self._last_route = {"switched": False, "reason": "provider_identity_changed"}
+        self._save()
+
     def expire_routing_observations(self):
+        self.refresh_provider_identities()
         from .model_routing import ROUTING_KEEP_SECONDS
 
         now = dt_util.utcnow().timestamp()
@@ -417,6 +451,7 @@ class AIGate:
                 if task is not None and not task.done() and not task.cancelling():
                     trial.skip("interrupted_by_voice")
                     trial.cancel()
+                self._cancel_routed_text()
             yield
         finally:
             self._foreground_turns -= 1
@@ -447,12 +482,88 @@ class AIGate:
     def _background_busy(self):
         return self._routing_alternative_busy or getattr(self, "_routing_calibrating", False) or self._voice_active()
 
+    def _cancel_routed_text(self):
+        task = self._routed_text_task
+        if task is not None and not task.done() and not task.cancelling():
+            task.cancel()
+
+    async def _managed_routed_text(self, attempt, timeout, current):
+        """Make ordinary local work yield to voice, privacy and passive load.
+
+        The caller may fall back on a *provider* failure, but not because a
+        higher-priority task interrupted the model. Cancellation never proves
+        that the underlying inference stopped; retain the recovery pause.
+        """
+        from .background_trial import RESOURCE_POLL_SECONDS
+        from contextlib import suppress
+        from homeassistant.const import EVENT_STATE_CHANGED
+        from homeassistant.core import callback
+
+        dispatched = False
+
+        def ready():
+            return current() and not self._voice_active() and self._alternative_headroom()
+
+        async def run():
+            nonlocal dispatched
+            if not ready():
+                raise _AlternativeDeferred("Local background AI is busy; deferred")
+            dispatched = True
+            async with asyncio.timeout(timeout):
+                response = await attempt()
+            if not ready():
+                raise _AlternativeDeferred("Local background AI yielded; response discarded")
+            return response
+
+        self._routing_alternative_busy = True
+        try:
+            task = self.hass.async_create_background_task(run(), "sentient routed background AI", eager_start=False)
+        except Exception:
+            self._routing_alternative_busy = False
+            raise
+        self._routed_text_task = task
+
+        @callback
+        def interrupt(event):
+            state = event.data.get("new_state")
+            if (state is not None and state.entity_id.startswith("assist_satellite.")
+                    and state.state in {"listening", "processing", "responding"}):
+                self._cancel_routed_text()
+
+        unsubscribe = self.hass.bus.async_listen(EVENT_STATE_CHANGED, interrupt)
+
+        async def watch():
+            while True:
+                await asyncio.sleep(RESOURCE_POLL_SECONDS)
+                if not ready():
+                    self._cancel_routed_text()
+                    return
+
+        watcher = asyncio.create_task(watch())
+        try:
+            return await task
+        except asyncio.CancelledError as err:
+            if dispatched:
+                self._recover_interrupted_alternative()
+            if (caller := asyncio.current_task()) is not None and caller.cancelling():
+                raise
+            raise _AlternativeDeferred("Local background AI yielded to foreground work") from err
+        finally:
+            unsubscribe()
+            watcher.cancel()
+            with suppress(asyncio.CancelledError):
+                await watcher
+            if self._routed_text_task is task:
+                self._routed_text_task = None
+                self._routing_alternative_busy = False
+
     async def async_call(self, data: dict[str, Any], timeout: float = TIMEOUT, *, retry_busy=True,
                          isolated_provider=False) -> dict[str, Any]:
         """Call AI Task with a time limit and leave usual-provider health alone for an isolated trial."""
         from .selftest import ACTIVE
 
         synthetic = ACTIVE.get()
+        self.refresh_provider_identities()
         generation, options = self._generation, self.options
         started_at = monotonic()
         original_structure = data.get("structure")
@@ -575,18 +686,25 @@ class AIGate:
             return result
 
         def current():
+            self.refresh_provider_identities()
             return generation == self._generation and self.options is options
 
         # A cheaper optional provider is not the usual provider: never turn its
         # failure into a cloud outage or try the cloud backup before the primary.
         if proposal.get("switched") and not synthetic and not isolated_provider:
-            self._routing_alternative_busy = True
             try:
-                local_limit = min(timeout, float(options.get("ai_routing_max_p95_ms") or 4000) / 1000)
-                async with asyncio.timeout(local_limit):
-                    response = await attempt()
-                    if not isinstance(response, dict) or not isinstance(response.get("data"), str) or not response["data"].strip():
-                        raise HomeAssistantError("The alternative returned no text")
+                # Calibration p95 is a selection criterion, not the deadline
+                # for routine background work. Honour an explicit caller
+                # timeout; otherwise use the existing no-result watchdog.
+                from .background_trial import NO_RESULT_WATCHDOG_SECONDS
+
+                local_limit = (NO_RESULT_WATCHDOG_SECONDS if background_job and timeout == TIMEOUT
+                               else min(timeout, float(options.get("ai_routing_max_p95_ms") or 4000) / 1000))
+                response = await self._managed_routed_text(attempt, local_limit, current)
+                if not isinstance(response, dict) or not isinstance(response.get("data"), str) or not response["data"].strip():
+                    raise HomeAssistantError("The alternative returned no text")
+            except _AlternativeDeferred:
+                raise  # contention/privacy is not evidence of a failed provider
             except asyncio.CancelledError:
                 if routed_dispatched:
                     self._recover_interrupted_alternative()
@@ -612,8 +730,6 @@ class AIGate:
                 self.note_routing_usage("text_response", options[CONF_AI_TASK_ENTITY], data.get("entity_id"),
                                         job=background_job)
                 return response
-            finally:
-                self._routing_alternative_busy = False
 
         # "Backup AI" (works without the cloud): another AI Task, a local one usually, answers when the usual one
         # doesn't. While the usual one is failing it goes first, and the usual one is tried again every few minutes.

@@ -55,6 +55,29 @@ class HouseContext:
         self._last_update = None
         self._tasks = set()
 
+    def _public_reading(self, state):
+        """Target-side confidentiality applies even to exposed or selected entities."""
+        if state is None:
+            return False
+        from homeassistant.helpers import entity_registry, device_registry
+        from .entity_names import text_aliases
+        from .evidence import sensitive_reading, visible_for_monitoring
+        from .room_heating_history import _private_area
+        from .voice_locale import clean
+
+        rt = self.runtime()
+        entry = entity_registry.async_get(self.hass).async_get(state.entity_id)
+        device = device_registry.async_get(self.hass).async_get(entry.device_id) if entry and entry.device_id else None
+        area = area_of(self.hass, state.entity_id)
+        labels = (state.entity_id, state.name, getattr(entry, "name", None), getattr(entry, "original_name", None),
+                  getattr(device, "name", None), getattr(device, "name_by_user", None),
+                  *(text_aliases(self.hass, entry) if entry is not None else ()))
+        return (not (entry is not None and (entry.hidden_by or entry.disabled_by))
+                and not (area is not None and _private_area(rt, area))
+                and not (device is not None and device.area_id is not None and _private_area(rt, device.area_id))
+                and not any(sensitive_reading(clean(label)) for label in labels if isinstance(label, str))
+                and visible_for_monitoring(state, True))
+
     def enabled(self):
         rt = self.runtime()
         return bool(rt.options.get(CONF) and not rt.speech.guest_mode)
@@ -100,8 +123,15 @@ class HouseContext:
             return
         if new.domain not in DOMAINS:
             return
+        exposed = async_should_expose(self.hass, 'conversation', new.entity_id)
         self.prune()
-        if old is not None and (old.state != new.state or attributes(old) != attributes(new)) and async_should_expose(self.hass, 'conversation', new.entity_id):
+        # No registry/name lookups for unexposed telemetry that cannot enter a
+        # prompt or pending announcement. Recheck target confidentiality if it can.
+        if (exposed or new.entity_id in self.followups) and not self._public_reading(new):
+            self.changes.pop(new.entity_id, None)
+            self.followups.pop(new.entity_id, None)
+            return
+        if exposed and old is not None and (old.state != new.state or attributes(old) != attributes(new)):
             self.changes[new.entity_id] = {'at': dt_util.utcnow(), 'from': old.state[:80], 'to': new.state[:80],
                                            'from_attributes': attributes(old), 'to_attributes': attributes(new)}
             self.changes.move_to_end(new.entity_id)
@@ -133,7 +163,7 @@ class HouseContext:
             state = self.hass.states.get(eid)
             target = temperature(action.get('temperature'))
             current = temperature(state.attributes.get('current_temperature')) if state else None
-            if (target is None or current is None or current >= target or not state
+            if (target is None or current is None or current >= target or not self._public_reading(state)
                     or state.state in ('unknown', 'unavailable', 'off')
                     or temperature(state.attributes.get('temperature')) != target):
                 continue
@@ -151,7 +181,7 @@ class HouseContext:
                 or not async_should_expose(self.hass, 'conversation', eid)):
             return
         state = self.hass.states.get(eid)
-        if (state is None or temperature(state.attributes.get('temperature')) != follow['target']
+        if (not self._public_reading(state) or temperature(state.attributes.get('temperature')) != follow['target']
                 or state.state in ('unknown', 'unavailable', 'off')
                 or temperature(state.attributes.get('current_temperature')) is None
                 or temperature(state.attributes.get('current_temperature')) < follow['target']):
@@ -198,6 +228,8 @@ class HouseContext:
                 continue
             if user and not user.permissions.check_entity(eid, POLICY_READ):
                 continue
+            if not self._public_reading(state):
+                continue
             match = bool(query & words(eid + ' ' + state.name)) if not tracker else bool(
                 {w for w in query if len(w) > 2} & (words(state.name) - {'area', 'sensor'}))
             if tracker and not match:
@@ -215,7 +247,16 @@ class HouseContext:
         ranked.sort(key=lambda row: (-row[0], row[1]))
         readings, changes = [], []
         now = dt_util.utcnow()
-        for _, eid, state in ranked[:8]:
+        for _, eid, state in ranked:
+            if len(readings) >= 8:
+                break
+            # Recheck current target-side metadata and permission at the final
+            # inclusion point (configured room trackers retain their explicit route).
+            state = self.hass.states.get(eid)
+            if (not self._public_reading(state)
+                    or user and not user.permissions.check_entity(eid, POLICY_READ)
+                    or eid not in trackers and not async_should_expose(self.hass, 'conversation', eid)):
+                continue
             reported = getattr(state, 'last_reported', state.last_updated)
             readings.append({'entity_id': eid, 'name': state.name[:100], 'state': state.state[:80],
                 'source': 'Home Assistant reported state', 'status': 'unknown' if state.state in ('unknown', 'unavailable') else 'reported',
