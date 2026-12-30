@@ -2706,5 +2706,8 @@
  "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Οι έλεγχοι αυτοματισμών εξετάζουν τις συνδεδεμένες αλλαγές συσκευών και τα διακοσμητικά αντικείμενα μπορούν να διαστασιολογηθούν και να προεπισκοπηθούν πριν τοποθετηθούν.",
  "Reflexes learn verified light-off commands and save them after the correction window.": "Τα αντανακλαστικά μαθαίνουν επαληθευμένες εντολές σβησίματος φώτων και τις αποθηκεύουν μετά το περιθώριο διόρθωσης.",
  "Briefings check precise calendar claims, and AI usage shows replacements by job.": "Οι ενημερώσεις ελέγχουν συγκεκριμένες δηλώσεις για το ημερολόγιο και η χρήση AI δείχνει αντικαταστάσεις ανά εργασία.",
- "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Οι τοπικές απαντήσεις, οι διευκρινίσεις ανά δωμάτιο και οι αυτοέλεγχοι χρησιμοποιούν πιο αξιόπιστα στοιχεία."
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Οι τοπικές απαντήσεις, οι διευκρινίσεις ανά δωμάτιο και οι αυτοέλεγχοι χρησιμοποιούν πιο αξιόπιστα στοιχεία.",
+ "Local humidity comparisons use verified room readings.": "Οι τοπικές συγκρίσεις υγρασίας χρησιμοποιούν επαληθευμένες μετρήσεις δωματίων.",
+ "Conversation corrections and action follow-through stay with the matching request.": "Οι διορθώσεις συνομιλίας και η παρακολούθηση ενεργειών συνδέονται με το αντίστοιχο αίτημα.",
+ "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Η χρήση μνήμης καταμετράται μόνο όταν παρέχεται η πληροφορία και οι αποτυχημένες αναζητήσεις ιστορικού συγκρατούν αβέβαιες απαντήσεις."
 }

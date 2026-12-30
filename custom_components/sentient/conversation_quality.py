@@ -14,6 +14,8 @@ from __future__ import annotations
 
 from collections import Counter, deque
 from contextvars import ContextVar
+from dataclasses import dataclass
+from datetime import timedelta
 from statistics import median
 from typing import Any
 
@@ -27,6 +29,16 @@ TURN: ContextVar[dict | None] = ContextVar("sentient_turn_quality", default=None
 KEEP = 300  # turns
 MIN_TURNS = 10  # before rates are shown
 SAVE_DELAY = 60
+CORRECTION_WINDOW = timedelta(seconds=90)
+
+
+@dataclass(frozen=True)
+class TurnLink:
+    """Ephemeral correlation only; no owner, speaker or conversation IDs enter the saved rows."""
+
+    endpoint: tuple
+    token: object
+    previous: tuple | None
 
 
 def classify(text: str) -> str | None:
@@ -79,6 +91,7 @@ def _shows_in(memory: str, text: str, need: int = 2) -> bool:
 class ConversationQuality:
     def __init__(self, hass: HomeAssistant | None = None, entry_id: str | None = None) -> None:
         self.turns: deque[dict[str, Any]] = deque(maxlen=KEEP)
+        self._links: dict[tuple, tuple] = {}
         self._store: Store[dict[str, Any]] | None = (
             Store(hass, 1, f"{DOMAIN}.{entry_id}.conversation_quality") if hass is not None and entry_id else None)
 
@@ -94,6 +107,7 @@ class ConversationQuality:
 
     @callback
     def async_stop(self) -> None:
+        self._links.clear()
         if self._store is not None:
             self._store.async_delay_save(self._data, 0)
 
@@ -101,16 +115,53 @@ class ConversationQuality:
         return {"turns": list(self.turns)}
 
     def clear(self) -> None:
+        self._links.clear()
         self.turns.clear()
         if self._store is not None:
             self._store.async_delay_save(self._data, 1)
+
+    def begin(self, endpoint: tuple | None) -> TurnLink | None:
+        """Consume the previous completed turn before this request runs.
+
+        Overlapping turns, unknown speakers and failed turns break attribution.
+        Retain at most one link per endpoint, only briefly, and never persist it.
+        """
+        if endpoint is None:
+            return None
+        now = dt_util.utcnow()
+        self._links = {key: value for key, value in self._links.items()
+                       if timedelta(0) <= now - value[1] <= CORRECTION_WINDOW}
+        previous = self._links.pop(endpoint, None)
+        token = object()
+        self._links[endpoint] = (token, now, None, None, None)
+        if len(self._links) > KEEP:
+            self._links.pop(next(iter(self._links)))
+        return TurnLink(endpoint, token, previous)
+
+    def _link_correction(self, link, identity, conversation_id, result_id, turn, reply):
+        if not link or (current := self._links.get(link.endpoint)) is None or current[0] is not link.token:
+            return  # a newer turn on this endpoint started before this one finished
+        self._links.pop(link.endpoint)
+        now = dt_util.utcnow()
+        if identity is None:
+            return  # a shared speaker without a fresh match never proves continuity
+        if link.previous and conversation_id and conversation_id == result_id:
+            _, at, before_identity, before_id, before = link.previous
+            if (turn["kind"] == "correction" and before_identity == identity and before_id == conversation_id
+                    and timedelta(0) <= now - at <= CORRECTION_WINDOW
+                    and any(row is before for row in self.turns)):
+                before["corrected"] = True
+        if result_id and reply and not turn["error"]:
+            self._links[link.endpoint] = (link.token, now, identity, result_id, turn)
 
     def record(self, *, text: str, reply: str, carried: bool, asked_back: bool, error: bool,
                ms: int | None = None, memories: list[str] | None = None, recalled: bool = False,
                corrected: bool = False, prompt_chars: int | None = None, instant: bool = False,
                carry_kind: str | None = None, voice_id_block: str | None = None,
                tool_chars: int | None = None, tools: int | None = None, misheard: bool = False,
-               prompt_same_chars: int | None = None) -> dict[str, Any]:
+               prompt_same_chars: int | None = None, link: TurnLink | None = None,
+               identity: tuple | None = None, conversation_id: str | None = None,
+               result_id: str | None = None) -> dict[str, Any]:
         kind = classify(text)
         offered = list(memories or [])
         turn = {"time": dt_util.utcnow().isoformat(), "carried": bool(carried), "kind": kind,
@@ -137,9 +188,7 @@ class ConversationQuality:
             turn["sigs"] = sigs
             turn["repeated_opening"] = any(x[0] == "o" and x in before for x in sigs)
             turn["repeated_sentence"] = any(x[0] == "s" and x in before for x in sigs)
-        # a correction straight after an answer means that answer was wrong: count it against the turn before
-        if kind == "correction" and self.turns:
-            self.turns[-1]["corrected"] = True
+        self._link_correction(link, identity, conversation_id, result_id, turn, reply)
         self.turns.append(turn)
         if self._store is not None:
             self._store.async_delay_save(self._data, SAVE_DELAY)
@@ -184,7 +233,7 @@ class ConversationQuality:
             },
             "median_ms": round(median(times)) if len(times) >= MIN_TURNS else None,
             "speed": _speed(turns),
-            "note": "Counted from what's said, not what was meant: a correction is someone saying \"no, I meant…\" straight after.",
+            "note": "Counted from what's said, not what was meant: a correction is attributed only to a recent, linked answer from the same known speaker.",
         }
 
 

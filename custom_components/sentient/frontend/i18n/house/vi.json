@@ -2706,5 +2706,8 @@
  "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Đánh giá tự động hoá kiểm tra thay đổi thiết bị được liên kết, và đồ trang trí có thể được chỉnh kích thước và xem trước khi đặt.",
  "Reflexes learn verified light-off commands and save them after the correction window.": "Phản xạ học các lệnh tắt đèn đã được xác minh và lưu chúng sau thời gian cho phép sửa.",
  "Briefings check precise calendar claims, and AI usage shows replacements by job.": "Bản tin kiểm tra các thông tin cụ thể về lịch, và mức sử dụng AI hiển thị các lượt thay thế theo tác vụ.",
- "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Câu trả lời cục bộ, làm rõ theo phòng và tự kiểm tra sử dụng bằng chứng đáng tin cậy hơn."
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Câu trả lời cục bộ, làm rõ theo phòng và tự kiểm tra sử dụng bằng chứng đáng tin cậy hơn.",
+ "Local humidity comparisons use verified room readings.": "So sánh độ ẩm cục bộ sử dụng số đo phòng đã được xác minh.",
+ "Conversation corrections and action follow-through stay with the matching request.": "Việc sửa nội dung hội thoại và theo dõi hành động luôn gắn với yêu cầu tương ứng.",
+ "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Việc sử dụng bộ nhớ chỉ được tính khi thông tin được cung cấp, và truy vấn lịch sử thất bại sẽ giữ lại câu trả lời chưa chắc chắn."
 }

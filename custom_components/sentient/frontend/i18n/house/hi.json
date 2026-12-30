@@ -2706,5 +2706,8 @@
  "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "ऑटोमेशन की समीक्षा संबंधित डिवाइस में हुए बदलाव जाँचती है और सजावट की चीज़ों को रखने से पहले उनका आकार तय करके पूर्वावलोकन किया जा सकता है।",
  "Reflexes learn verified light-off commands and save them after the correction window.": "रिफ्लेक्स सत्यापित लाइट बंद करने के आदेश सीखते हैं और सुधार अवधि के बाद उन्हें सहेजते हैं।",
  "Briefings check precise calendar claims, and AI usage shows replacements by job.": "ब्रीफिंग कैलेंडर के सटीक दावों की जाँच करती है और AI उपयोग कार्य के अनुसार प्रतिस्थापन दिखाता है।",
- "Local answers, room-aware clarification and self-tests use more reliable evidence.": "स्थानीय उत्तर, कमरे के अनुसार स्पष्टीकरण और स्व-परीक्षण अधिक विश्वसनीय साक्ष्य का उपयोग करते हैं।"
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "स्थानीय उत्तर, कमरे के अनुसार स्पष्टीकरण और स्व-परीक्षण अधिक विश्वसनीय साक्ष्य का उपयोग करते हैं।",
+ "Local humidity comparisons use verified room readings.": "स्थानीय आर्द्रता की तुलना में कमरों के सत्यापित माप उपयोग होते हैं।",
+ "Conversation corrections and action follow-through stay with the matching request.": "बातचीत में सुधार और कार्रवाई का अनुवर्तन संबंधित अनुरोध से जुड़ा रहता है।",
+ "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "स्मृति का उपयोग तभी गिना जाता है जब वह उपलब्ध कराई जाती है, और विफल इतिहास खोज अनिश्चित उत्तर रोकती है।"
 }

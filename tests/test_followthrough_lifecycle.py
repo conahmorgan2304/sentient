@@ -24,10 +24,10 @@ def pending(obj):
 
 async def test_unload_cancels_pending_timers_and_voice_context(engine):
     row = pending(engine)
-    engine._voice = ('speaker', None)
+    engine._voices["context"] = ("speaker", None, engine._stamp())
     engine.async_stop()
     row['cancel'].assert_called_once()
-    assert not engine._pending and engine._voice is None
+    assert not engine._pending and not engine._voices
     engine._check('light.test', row, True)
     engine.speech.async_say.assert_not_awaited()
 

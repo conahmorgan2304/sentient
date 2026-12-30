@@ -155,8 +155,11 @@ async def test_pinned_reaches_every_kind_of_request(hass: HomeAssistant, asked):
 async def test_a_look_at_a_camera_gets_its_corrections(hass: HomeAssistant):
     rt = await _house(hass)
     rt.memory.add("The drive camera saw a parcel.", source="voice")
+    correction = next(m for m in rt.memory.items if m.category == "correction")
+    preview = await _prompt(hass, "Look at the drive camera, is Robin's car there?", platform="sentient_preview")
+    assert "without checking the camera first" in preview and correction.hits == 0 and correction.used is None
     prompt = await _prompt(hass, "Look at the drive camera, is Robin's car there?")
-    assert "without checking the camera first" in prompt
+    assert "without checking the camera first" in prompt and correction.hits == 1 and correction.used
     assert "saw a parcel" not in prompt  # a stored fact could pass for what's there now
 
 
@@ -210,3 +213,107 @@ def test_a_plain_light_request_brings_no_unrelated_corrections(asked, ids):
     for m in finder.rules:
         m.links = [*m.links, *(["media_player.kitchen"] if "speaker" in m.text else [])]
     assert [m.id for m in finder.pick(asked)] == ids
+
+
+async def test_nonstrict_selection_preview_is_read_only(hass: HomeAssistant):
+    store = MemoryStore(hass, "preview")
+    memory = store.add("The parrot is called Pip.")
+    assert memory in store.for_prompt("What is the parrot called?", 4, count=False)
+    assert memory.used is None and memory.hits == 0
+    assert memory in store.for_prompt("What is the parrot called?", 4)
+    assert memory.used and memory.hits == 1
+
+
+async def test_only_memories_that_fit_the_real_prompt_earn_retention(hass: HomeAssistant, monkeypatch):
+    from unittest.mock import Mock
+
+    from custom_components.sentient import llm_api, memory as storage
+
+    rt = (await _setup(hass, focused_tools=True)).runtime_data
+    omitted = rt.memory.add("The parrot sleeps in a large cage by the conservatory window and enjoys a blanket.")
+    included = rt.memory.add("The parrot is called Pip.")
+    # Both are ranked for the request, but only the short one fits.
+    query = "What is the parrot called?"
+    assert set(m.id for m in rt.memory.for_prompt(query, 20, strict=True, count=False)) == {omitted.id, included.id}
+    monkeypatch.setattr(llm_api, "ABOUT_CHARS", 50)
+    save = Mock()
+    monkeypatch.setattr(rt.memory._store, "async_delay_save", save)
+
+    preview = await _prompt(hass, query, platform="sentient_preview")
+    assert included.text in preview and omitted.text not in preview
+    assert all(m.hits == 0 and m.used is None for m in (included, omitted))
+    save.assert_not_called()
+    prompt = await _prompt(hass, query)
+    assert included.text in prompt and omitted.text not in prompt
+    assert included.hits == 1 and included.used
+    assert omitted.hits == 0 and omitted.used is None
+    save.assert_called_once()
+    persisted = {m["id"]: m for m in save.call_args.args[0]()["items"]}
+    assert persisted[included.id]["hits"] == 1 and persisted[included.id]["used"]
+    assert persisted[omitted.id]["hits"] == 0 and persisted[omitted.id]["used"] is None
+    # A falsely credited omitted memory would be protected from eviction.
+    monkeypatch.setattr(storage, "MEMORY_MAX_ITEMS", len(rt.memory.all_items))
+    rt.memory.add("The spare book is downstairs.")
+    assert rt.memory.get(omitted.id) is None and rt.memory.get(included.id) is included
+
+
+async def test_legacy_speaker_scope_counts_only_their_final_memories(hass: HomeAssistant, monkeypatch):
+    from types import SimpleNamespace
+
+    from custom_components.sentient import voice_id
+
+    rt = (await _setup(hass, focused_tools=True, speaker_memories=True, voice_id=True)).runtime_data
+    monkeypatch.setattr(voice_id, "enabled", lambda *_: True)
+    mine = rt.memory.add("Alex prefers jasmine tea.", "preference", owner="alex")
+    hidden = rt.memory.add("Sam prefers peppermint tea.", "preference", owner="sam")
+    query = "What tea do we prefer?"
+    assert hidden in rt.memory.for_prompt(query, 20, strict=True, count=False)
+    token = voice_id.current_speaker.set(SimpleNamespace(display_name="Alex", share_name=True))
+    try:
+        prompt = await _prompt(hass, query)
+    finally:
+        voice_id.current_speaker.reset(token)
+    assert mine.text in prompt and hidden.text not in prompt
+    assert mine.hits == 1 and mine.used
+    assert hidden.hits == 0 and hidden.used is None
+
+
+async def test_recall_alternative_queries_credit_each_returned_memory_once(hass: HomeAssistant):
+    from custom_components.sentient.conversation_quality import TURN
+    from custom_components.sentient.llm_api import RecallTool
+
+    rt = (await _setup(hass, focused_tools=True)).runtime_data
+    remembered = rt.memory.add("The parrot is called Pip.")
+    input = llm.ToolInput("sentient_recall", {"query": "parrot", "also": ["parrot", "Pip"]})
+
+    def context(platform):
+        return llm.LLMContext(platform=platform, context=Context(), language="en", assistant="conversation", device_id=None)
+
+    assert (await RecallTool().async_call(hass, input, context("sentient_preview")))["memories"][0]["id"] == remembered.id
+    assert remembered.hits == 0 and remembered.used is None
+    token = ACTIVE.set(True)
+    try:
+        assert (await RecallTool().async_call(hass, input, context("test")))["memories"][0]["id"] == remembered.id
+    finally:
+        ACTIVE.reset(token)
+    assert remembered.hits == 0 and remembered.used is None
+    rows = (await RecallTool().async_call(hass, input, context("test")))["memories"]
+    assert [m["id"] for m in rows] == [remembered.id]
+    assert remembered.hits == 1 and remembered.used
+
+    # Provider retry or recall in the same turn is the same use, not a new
+    # request. A later turn can still earn its own hit.
+    token = TURN.set({})
+    try:
+        assert remembered.text in await _prompt(hass, "What is the parrot called?")
+        assert remembered.text in await _prompt(hass, "What is the parrot called?")
+        await RecallTool().async_call(hass, input, context("test"))
+        assert remembered.hits == 2
+    finally:
+        TURN.reset(token)
+    token = TURN.set({})
+    try:
+        await RecallTool().async_call(hass, input, context("test"))
+        assert remembered.hits == 3
+    finally:
+        TURN.reset(token)

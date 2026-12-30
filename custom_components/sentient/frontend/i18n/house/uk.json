@@ -2706,5 +2706,8 @@
  "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Перевірки автоматизацій враховують пов’язані зміни пристроїв, а декоративні предмети можна розмірити й попередньо переглянути перед розміщенням.",
  "Reflexes learn verified light-off commands and save them after the correction window.": "Рефлекси вивчають перевірені команди вимкнення світла та зберігають їх після завершення періоду виправлення.",
  "Briefings check precise calendar claims, and AI usage shows replacements by job.": "Зведення перевіряють конкретні твердження про календар, а використання ШІ показує заміни за завданнями.",
- "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Локальні відповіді, уточнення з урахуванням кімнати й самоперевірки використовують надійніші докази."
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Локальні відповіді, уточнення з урахуванням кімнати й самоперевірки використовують надійніші докази.",
+ "Local humidity comparisons use verified room readings.": "Локальні порівняння вологості використовують перевірені показники кімнат.",
+ "Conversation corrections and action follow-through stay with the matching request.": "Виправлення розмови та перевірка виконання дій залишаються пов'язаними з відповідним запитом.",
+ "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Використання пам'яті враховується лише після надання інформації, а невдалі запити до історії стримують непевні відповіді."
 }

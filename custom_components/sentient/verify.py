@@ -66,6 +66,7 @@ class Call:
     entity_id: str
     want: tuple[str, Any]
     at: float  # loop time the call was seen
+    context_id: str | None = None
 
 
 def targets(hass: HomeAssistant, domain: str, service: str, data: dict[str, Any]) -> list[str]:
@@ -103,7 +104,7 @@ def record(hass: HomeAssistant, event: Event, calls: list[Call], loop_time: floa
     now = time.monotonic() if loop_time is None else loop_time
     for entity_id in found:
         calls[:] = [c for c in calls if c.entity_id != entity_id]
-        calls.append(Call(entity_id, want, now))
+        calls.append(Call(entity_id, want, now, event.context.id))
 
 
 def _judge(hass: HomeAssistant, call: Call) -> dict[str, Any]:
@@ -112,7 +113,7 @@ def _judge(hass: HomeAssistant, call: Call) -> dict[str, Any]:
     moving = state is not None and kind == "state" and _MOVING.get(value) == state.state
     idle = set_but_off(state, call.want)
     status = True if moving or idle else worked(state, call.want)
-    return {"entity_id": call.entity_id, "want": call.want, "status": status, "idle": idle,
+    return {"entity_id": call.entity_id, "want": call.want, "context_id": call.context_id, "status": status, "idle": idle,
             "offline": state is None or state.state in ("unavailable", "unknown"),
             "name": state.name if state is not None and isinstance(state.name, str) else call.entity_id}
 
@@ -168,11 +169,13 @@ def hand_over(followthrough: Any, outcomes: list[dict[str, Any]]) -> None:
     if followthrough is None:
         return
     for outcome in failures(outcomes) + idle(outcomes):
+        if (job := outcome.get("context_id")) is None:
+            continue  # no proof this outcome belongs to the pending voice request
         if (outcome["want"][0] == "temperature" and not outcome["offline"] and not outcome.get("idle")
-                and followthrough.watching(outcome["entity_id"])):
+                and followthrough.watching(outcome["entity_id"], job, outcome["want"])):
             outcome["watched"] = True
         else:
-            followthrough.told(outcome["entity_id"])
+            followthrough.told(outcome["entity_id"], job, outcome["want"])
 
 
 def _name(name: str) -> str:

@@ -17,7 +17,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry, async_
 from custom_components.sentient import verify
 from custom_components.sentient.conversation import BackedUpAgent
 from custom_components.sentient.notifier import wanted
-from tests.test_followthrough import _setup as _followthrough_setup
+from tests.test_followthrough import _setup as _followthrough_setup, _voice_context
 from tests.test_phase3 import _setup
 
 DONE = "Done, I've set the heating to twenty-one degrees."
@@ -179,11 +179,10 @@ async def test_follow_through_says_only_whats_new_after_the_voice_was_honest(has
     said = async_mock_service(hass, "assist_satellite", "announce")
     async_mock_service(hass, "climate", "set_temperature")
     hass.states.async_set("climate.heating", "heat", {"temperature": 19, "friendly_name": "Heating"})
-    hass.states.async_set("assist_satellite.kitchen", "listening")
-    hass.states.async_set("assist_satellite.kitchen", "idle")
+    context = _voice_context(hass)
     await hass.services.async_call("climate", "set_temperature", {"entity_id": "climate.heating", "temperature": 21},
-                                   blocking=True, context=Context())
-    rt.followthrough.told("climate.heating")  # the voice already said it hadn't changed yet
+                                   blocking=True, context=context)
+    rt.followthrough.told("climate.heating", context.id)  # the voice already said it hadn't changed yet
     for seconds in (21, 91):
         freezer.tick(timedelta(seconds=seconds))
         async_fire_time_changed(hass)
@@ -199,11 +198,10 @@ async def test_follow_through_says_when_the_device_catches_up(hass: HomeAssistan
     said = async_mock_service(hass, "assist_satellite", "announce")
     async_mock_service(hass, "climate", "set_temperature")
     hass.states.async_set("climate.heating", "heat", {"temperature": 19, "friendly_name": "Heating"})
-    hass.states.async_set("assist_satellite.kitchen", "listening")
-    hass.states.async_set("assist_satellite.kitchen", "idle")
+    context = _voice_context(hass)
     await hass.services.async_call("climate", "set_temperature", {"entity_id": "climate.heating", "temperature": 21},
-                                   blocking=True, context=Context())
-    rt.followthrough.told("climate.heating")
+                                   blocking=True, context=context)
+    rt.followthrough.told("climate.heating", context.id)
     hass.states.async_set("climate.heating", "heat", {"temperature": 21, "friendly_name": "Heating"})
     await hass.async_block_till_done()
     assert [c.data["message"] for c in said] == ["The heating has caught up and done it now."]
@@ -247,15 +245,15 @@ async def _asked_for_21(hass: HomeAssistant):
     said = async_mock_service(hass, "assist_satellite", "announce")
     async_mock_service(hass, "climate", "set_temperature")
     hass.states.async_set("climate.heating", "heat", {"temperature": 19, "friendly_name": "Heating"})
-    hass.states.async_set("assist_satellite.kitchen", "listening")
-    hass.states.async_set("assist_satellite.kitchen", "idle")
-    await _send_21(hass)
-    return entry.runtime_data.followthrough, said
+    context = await _send_21(hass)
+    return entry.runtime_data.followthrough, said, context
 
 
-async def _send_21(hass: HomeAssistant, temperature: float = 21) -> None:
+async def _send_21(hass: HomeAssistant, temperature: float = 21) -> Context:
+    context = _voice_context(hass)
     await hass.services.async_call("climate", "set_temperature", {"entity_id": "climate.heating", "temperature": temperature},
-                                   blocking=True, context=Context())
+                                   blocking=True, context=context)
+    return context
 
 
 def _heating(hass: HomeAssistant, temperature: float) -> None:
@@ -265,8 +263,8 @@ def _heating(hass: HomeAssistant, temperature: float) -> None:
 async def test_a_thermostat_that_reports_late_is_said_once(hass: HomeAssistant, freezer):
     """29 Dec: the heating took 6 seconds to report 21. The voice said "it hasn't changed yet", then a second
     announcement said it had caught up. Now one line is enough, and nothing more is said when it works."""
-    follow, said = await _asked_for_21(hass)
-    out = [_outcome()]
+    follow, said, context = await _asked_for_21(hass)
+    out = [{**_outcome(), "context_id": context.id}]
     verify.hand_over(follow, out)
     assert verify.honest_reply(DONE, out) == "I've asked the heating for 21 degrees. I'll tell you if it doesn't change."
     freezer.tick(timedelta(seconds=6))
@@ -279,8 +277,8 @@ async def test_a_thermostat_that_reports_late_is_said_once(hass: HomeAssistant, 
 
 
 async def test_a_thermostat_that_never_changes_is_still_reported(hass: HomeAssistant, freezer):
-    follow, said = await _asked_for_21(hass)
-    verify.hand_over(follow, [_outcome()])
+    follow, said, context = await _asked_for_21(hass)
+    verify.hand_over(follow, [{**_outcome(), "context_id": context.id}])
     for seconds in (21, 91):
         freezer.tick(timedelta(seconds=seconds))
         async_fire_time_changed(hass)
@@ -297,14 +295,14 @@ async def test_no_promise_when_nothing_is_watching(hass: HomeAssistant):
 
 
 async def test_an_offline_thermostat_is_not_promised_anything(hass: HomeAssistant):
-    follow, _said = await _asked_for_21(hass)
-    out = [_outcome(offline=True)]
+    follow, _said, context = await _asked_for_21(hass)
+    out = [{**_outcome(offline=True), "context_id": context.id}]
     verify.hand_over(follow, out)
     assert verify.honest_line(out[0]) == "The heating looks offline, so that didn't happen."
 
 
 async def test_a_thermostat_known_to_report_late_isnt_waited_for(hass: HomeAssistant, freezer):
-    follow, _said = await _asked_for_21(hass)
+    follow, _said, context = await _asked_for_21(hass)
     assert not follow.slow()
     freezer.tick(timedelta(seconds=6))
     _heating(hass, 21)

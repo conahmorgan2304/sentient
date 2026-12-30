@@ -2706,5 +2706,8 @@
  "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Verificările automatizărilor controlează schimbările asociate ale dispozitivelor, iar obiectele decorative pot fi dimensionate și previzualizate înainte de amplasare.",
  "Reflexes learn verified light-off commands and save them after the correction window.": "Reflexele învață comenzile verificate de stingere a luminilor și le salvează după perioada de corectare.",
  "Briefings check precise calendar claims, and AI usage shows replacements by job.": "Informările verifică afirmațiile precise despre calendar, iar utilizarea AI arată înlocuirile pe sarcină.",
- "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Răspunsurile locale, clarificările în funcție de cameră și autotestele folosesc dovezi mai fiabile."
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Răspunsurile locale, clarificările în funcție de cameră și autotestele folosesc dovezi mai fiabile.",
+ "Local humidity comparisons use verified room readings.": "Comparațiile locale ale umidității folosesc măsurători verificate din camere.",
+ "Conversation corrections and action follow-through stay with the matching request.": "Corecturile conversației și urmărirea acțiunilor rămân asociate cererii corespunzătoare.",
+ "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Utilizarea memoriei este contorizată numai când informațiile sunt oferite, iar căutările eșuate în istoric rețin răspunsurile incerte."
 }

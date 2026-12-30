@@ -2706,5 +2706,8 @@
  "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "סקירת אוטומציות בודקת שינויי מכשירים מקושרים, וניתן לקבוע את גודל פריטי הקישוט ולצפות בהם לפני הצבתם.",
  "Reflexes learn verified light-off commands and save them after the correction window.": "הרפלקסים לומדים פקודות מאומתות לכיבוי תאורה ושומרים אותן לאחר חלון התיקון.",
  "Briefings check precise calendar claims, and AI usage shows replacements by job.": "התדריכים בודקים טענות מדויקות על לוח השנה, והשימוש ב-AI מציג החלפות לפי משימה.",
- "Local answers, room-aware clarification and self-tests use more reliable evidence.": "תשובות מקומיות, בירורים לפי החדר ובדיקות עצמיות משתמשים בראיות אמינות יותר."
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "תשובות מקומיות, בירורים לפי החדר ובדיקות עצמיות משתמשים בראיות אמינות יותר.",
+ "Local humidity comparisons use verified room readings.": "השוואות לחות מקומיות משתמשות במדידות חדרים מאומתות.",
+ "Conversation corrections and action follow-through stay with the matching request.": "תיקוני שיחה ומעקב אחר פעולות נשארים משויכים לבקשה המתאימה.",
+ "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "השימוש בזיכרון נספר רק כשהמידע מסופק, וחיפושי היסטוריה כושלים מעכבים תשובות לא ודאיות."
 }

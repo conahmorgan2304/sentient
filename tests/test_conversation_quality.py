@@ -6,10 +6,14 @@ from custom_components.sentient.conversation_quality import ConversationQuality,
 
 def test_follow_ups_corrections_and_clarifications_are_counted() -> None:
     q = ConversationQuality()
-    q.record(text="is everything ok outside?", reply="All quiet.", carried=False, asked_back=False, error=False, ms=900)
-    q.record(text="what about the shed?", reply="Nothing near the shed.", carried=True, asked_back=False, error=False, ms=800)
-    q.record(text="no, I meant the garden", reply="The garden's quiet too.", carried=True, asked_back=False, error=False)
-    q.record(text="make it warmer", reply="Which room?", carried=True, asked_back=True, error=False)
+    def record(text, reply, **kwargs):
+        q.record(text=text, reply=reply, error=False, link=q.begin(("kitchen", "satellite")),
+                 identity=("recognised", "fixture"), conversation_id="talk", result_id="talk", **kwargs)
+
+    record("is everything ok outside?", "All quiet.", carried=False, asked_back=False, ms=900)
+    record("what about the shed?", "Nothing near the shed.", carried=True, asked_back=False, ms=800)
+    record("no, I meant the garden", "The garden's quiet too.", carried=True, asked_back=False)
+    record("make it warmer", "Which room?", carried=True, asked_back=True)
     s = q.summary()
     assert s["turns"] == 4 and s["carried_on"] == 3 and s["follow_ups"] == 3
     assert s["follow_up_kinds"] == {"comparison": 1, "correction": 1, "adjustment": 1}
@@ -123,3 +127,102 @@ async def test_setup_loads_the_saved_counts(hass: HomeAssistant, hass_storage) -
     from custom_components.sentient.conversation_quality import of
 
     assert of(entry.runtime_data) is entry.runtime_data.conversation_quality
+
+
+
+def test_corrections_do_not_cross_session_speaker_or_endpoint(freezer):
+    from datetime import timedelta
+
+    q = ConversationQuality()
+
+    def record(text, *, endpoint=("kitchen",), identity=("voice", "one"), cid="talk", result="talk"):
+        return q.record(text=text, reply="A full answer", carried=True, asked_back=False, error=False,
+                        link=q.begin(endpoint), identity=identity, conversation_id=cid, result_id=result)
+
+    original = record("What is the weather?")
+    unrelated = record("How is the garden?", endpoint=("hallway",))
+    record("No, I meant the front door")
+    assert original.get("corrected") is True
+    assert not unrelated.get("corrected")
+    other = record("Is the shed open?")
+    record("No, I meant the gate", identity=("voice", "two"))
+    assert not other.get("corrected")
+    other = record("Is the shed open?")
+    record("No, I meant the gate", identity=None)
+    record("No, I meant the garden")
+    assert not other.get("corrected")  # the unknown turn broke the chain
+    other = record("Is the shed open?")
+    record("No, I meant the gate", cid="different", result="different")
+    assert not other.get("corrected")
+    other = record("Is the shed open?")
+    freezer.tick(timedelta(seconds=91))
+    record("No, I meant the gate")
+    assert not other.get("corrected")
+
+
+def test_overlapping_requests_do_not_reorder_correction_receipts():
+    q = ConversationQuality()
+    endpoint, identity = ("kitchen",), ("voice", "one")
+
+    def finish(text, link):
+        return q.record(text=text, reply="The answer", carried=True, asked_back=False, error=False,
+                        link=link, identity=identity, conversation_id="talk", result_id="talk")
+
+    first = finish("Is it on?", q.begin(endpoint))
+    older = q.begin(endpoint)
+    newer = q.begin(endpoint)
+    latest = finish("What about the shed?", newer)
+    finish("No, I meant the garden", older)
+    assert not first.get("corrected")
+    finish("No, I meant the gate", q.begin(endpoint))
+    assert latest.get("corrected") is True
+
+
+def test_correction_links_are_not_in_saved_rows_and_are_cleared():
+    q = ConversationQuality()
+    endpoint = ("unique-private-endpoint",)
+    identity = ("voice", "unique-private-speaker")
+    one = q.record(text="Is it on?", reply="The lamp is on.", carried=False, asked_back=False, error=False,
+                   link=q.begin(endpoint), identity=identity, conversation_id="unique-private-session",
+                   result_id="unique-private-session")
+    saved = repr(q._data())
+    assert "unique-private" not in saved and "identity" not in one and "link" not in one
+    q.clear()
+    assert not q._links
+
+
+async def test_linked_correction_from_actual_agent_turn(hass: HomeAssistant):
+    from unittest.mock import AsyncMock, patch
+    from dataclasses import replace
+    from types import SimpleNamespace
+    from tests.test_voice_sessions_control import agent, request, response
+
+    obj, rt = agent(hass, {"voice_timing_diagnostics": True, "carry_on_minutes": 5, "voice_id": True})
+    rt.speech = None
+
+    async def answer_for_input(user_input):
+        a = response("Answer from the house.")
+        a.conversation_id = user_input.conversation_id or "new"
+        return a
+
+    one = SimpleNamespace(speaker_id="fixture-one", display_name="First")
+    two = SimpleNamespace(speaker_id="fixture-two", display_name="Second")
+    # Same physical satellite but actual turn lookup is distinct on every utterance.
+    def spoken(text, cid="talk", device="kitchen"):
+        return replace(request(text, cid=cid, device=device), satellite_id="assist_satellite." + device)
+
+    with patch("custom_components.sentient.voice_id.lookup", side_effect=[one, two, one, one, None, one]), \
+            patch.object(obj, "_async_process_legacy", AsyncMock(side_effect=answer_for_input)):
+        await obj.async_process(spoken("Is the gate open?"))
+        await obj.async_process(spoken("Is the shed open?", cid="different", device="hallway"))
+        await obj.async_process(spoken("No, I meant the back door"))
+        await obj.async_process(spoken("Is the shed open?"))
+        await obj.async_process(spoken("No, I meant the gate"))
+        await obj.async_process(spoken("No, I meant the front door"))
+    rows = list(rt.conversation_quality.turns)
+    assert len(rows) == 6
+    assert rows[0].get("corrected") is True
+    assert not rows[1].get("corrected")
+    assert not rows[3].get("corrected")  # unmatched speaker cannot be linked
+    assert not rows[4].get("corrected")
+    assert rt.conversation_quality.summary()["answers_corrected"] == 1

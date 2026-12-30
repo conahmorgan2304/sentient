@@ -49,6 +49,32 @@ def about_the_house(asked: str) -> bool:
     return (needs_evidence(asked) or bool(_WHY_COLD.search(asked))) and bool(_HOUSE.search(asked)) and not _WORLD.search(asked)
 
 
+def historical_lookup(content: dict[str, Any]) -> bool:
+    """A reported successful historical lookup, not merely the end of a tool call.
+
+    This is the minimum gate before historical speech can start. The camera
+    and numeric evidence checkers still validate the details of the answer.
+    """
+    from .conversations import SENTIENT_ACTIONS
+    from .reliability import NOT_DONE, _tool_outcome, is_evidence, tool_payload
+
+    name, error, _ = _tool_outcome(content)
+    payload = tool_payload(content)
+    result, legacy = content.get("result"), content.get("tool_result")
+    if (isinstance(result, dict) and isinstance(result.get("data"), dict)
+            and isinstance(legacy, dict) and legacy != payload):
+        return False  # conflicting modern/legacy result envelopes are not proof
+    if (error or not payload or not is_evidence(name) or name in SENTIENT_ACTIONS
+            or payload.get("response_type") == "action_done" or payload.get("skipped")
+            or str(payload.get("status") or "").casefold() in NOT_DONE):
+        return False
+    if name == "sentient_evidence":
+        sources = payload.get("sources")
+        return isinstance(sources, dict) and any(isinstance(source, dict) and source.get("available") is True
+                                                 for source in sources.values())
+    return True
+
+
 def falls_short(asked: str, said: str, *, looked: bool, history_missing: bool = False) -> str | None:
     """Why this reply shouldn't be said as it is, for a turn in which nothing was done: CLAIM, PAST or None."""
     from .reliability import actionable_offer, explicit_completion

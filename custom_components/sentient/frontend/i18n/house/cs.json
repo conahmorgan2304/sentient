@@ -2706,5 +2706,8 @@
  "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Kontroly automatizací ověřují související změny zařízení a dekorativní předměty lze před umístěním rozměřit a zobrazit v náhledu.",
  "Reflexes learn verified light-off commands and save them after the correction window.": "Reflexy se učí ověřené příkazy k vypnutí světla a ukládají je po uplynutí doby na opravu.",
  "Briefings check precise calendar claims, and AI usage shows replacements by job.": "Přehledy ověřují konkrétní tvrzení o kalendáři a využití AI ukazuje nahrazené požadavky podle úlohy.",
- "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Místní odpovědi, upřesnění podle místnosti a vlastní testy využívají spolehlivější důkazy."
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Místní odpovědi, upřesnění podle místnosti a vlastní testy využívají spolehlivější důkazy.",
+ "Local humidity comparisons use verified room readings.": "Místní porovnání vlhkosti využívá ověřené údaje z místností.",
+ "Conversation corrections and action follow-through stay with the matching request.": "Opravy v konverzaci a ověřování provedených akcí zůstávají u příslušného požadavku.",
+ "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Použití paměti se počítá jen při jejím nabídnutí a neúspěšné vyhledávání v historii zadrží nejisté odpovědi."
 }

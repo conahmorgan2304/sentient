@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.43.6
+
+- **Local humidity comparisons:** compare highest, lowest and differences in named rooms using fresh, authorised relative-humidity reports and percentage points, with truthful missing or tied readings. No additional model request or setting.
+- **Conversation correction attribution:** link a correction only to a recent preceding answer from the same verified speaker or authenticated conversation; anonymous or overlapping turns cannot misattribute corrections. No identity is stored in the statistics.
+- **Memory accounting:** count relevant final offered memories after filtering, once per actual turn, rather than rewarding previews or withheld candidates.
+
+- **Action follow-through:** correlate actual Assist/native or guarded action receipts with the originating request and exact context rather than a recent listening speaker. A newer unrelated dashboard command supersedes its old watch without inheriting retry or notification ownership.
+- **Historical speech:** successful relevant lookup evidence is required before streaming historical claims. Failed and irrelevant lookups use the existing guarded correction/uncertainty path, without replaying actions or delaying ordinary chat and supported history.
+
 ## 2.43.5
 
 - **Reflexes:** recognise a single exact native Home Assistant light/fan turn-off wrapper and its verified leaf action under the same context, rather than treating the wrapper as a second action. Mature and save the first uncorrected receipt after the correction window even if there is no second request. Clear, guest and correction cancellation remain enforced; learning-only, no new action authority.

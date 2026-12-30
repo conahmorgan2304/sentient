@@ -25,6 +25,14 @@ async def _setup(hass: HomeAssistant, **extra) -> MockConfigEntry:
     return entry
 
 
+def _voice_context(hass, satellite="assist_satellite.kitchen"):
+    """HA supplies the same run context to satellite state and pipeline calls."""
+    turn = Context()
+    hass.states.async_set(satellite, "listening", context=turn)
+    hass.states.async_set(satellite, "idle", context=turn)
+    return turn
+
+
 async def test_says_so_only_when_it_did_not_happen(hass: HomeAssistant, freezer) -> None:
     await _setup(hass)
     said = async_mock_service(hass, "assist_satellite", "announce")
@@ -33,10 +41,8 @@ async def test_says_so_only_when_it_did_not_happen(hass: HomeAssistant, freezer)
     async_mock_service(hass, "climate", "turn_on")
     async_mock_service(hass, "light", "turn_on")
     # someone just spoke to the kitchen speaker
-    hass.states.async_set("assist_satellite.kitchen", "listening")
-    hass.states.async_set("assist_satellite.kitchen", "idle")
-    await hass.services.async_call("climate", "turn_on", {"entity_id": "climate.heating"}, blocking=True, context=Context())
-    await hass.services.async_call("light", "turn_on", {"entity_id": "light.lamp"}, blocking=True, context=Context())
+    await hass.services.async_call("climate", "turn_on", {"entity_id": "climate.heating"}, blocking=True, context=_voice_context(hass))
+    await hass.services.async_call("light", "turn_on", {"entity_id": "light.lamp"}, blocking=True, context=_voice_context(hass))
     hass.states.async_set("light.lamp", "on", {"friendly_name": "Lamp"})  # the lamp did come on
     freezer.tick(timedelta(seconds=21))
     async_fire_time_changed(hass)
@@ -56,8 +62,6 @@ async def test_patient_with_slow_devices_newest_request_wins_and_a_later_change_
     async_mock_service(hass, "light", "turn_on")
     hass.states.async_set("climate.heating", "heat", {"temperature": 18, "friendly_name": "Heating"})
     hass.states.async_set("light.girls", "off", {"friendly_name": "Girls light"})
-    hass.states.async_set("assist_satellite.kitchen", "listening")
-    hass.states.async_set("assist_satellite.kitchen", "idle")
 
     async def tick(seconds):
         freezer.tick(timedelta(seconds=seconds))
@@ -65,10 +69,10 @@ async def test_patient_with_slow_devices_newest_request_wins_and_a_later_change_
         await hass.async_block_till_done()
 
     # the offer sets 20, then the voice sets 21: only 21 is checked
-    await hass.services.async_call("climate", "set_temperature", {"entity_id": "climate.heating", "temperature": 20}, blocking=True, context=Context())
-    await hass.services.async_call("climate", "set_temperature", {"entity_id": "climate.heating", "temperature": 21}, blocking=True, context=Context())
+    await hass.services.async_call("climate", "set_temperature", {"entity_id": "climate.heating", "temperature": 20}, blocking=True, context=_voice_context(hass))
+    await hass.services.async_call("climate", "set_temperature", {"entity_id": "climate.heating", "temperature": 21}, blocking=True, context=_voice_context(hass))
     # the light comes on, then one of the children switches it off again
-    await hass.services.async_call("light", "turn_on", {"entity_id": "light.girls"}, blocking=True, context=Context())
+    await hass.services.async_call("light", "turn_on", {"entity_id": "light.girls"}, blocking=True, context=_voice_context(hass))
     hass.states.async_set("light.girls", "on", {"friendly_name": "Girls light"})
     hass.states.async_set("light.girls", "off", {"friendly_name": "Girls light"})
     await tick(21)
@@ -250,8 +254,6 @@ async def _lights_voice(hass: HomeAssistant):
         hass.states.async_set(eid, "off", {"friendly_name": name})
     async_mock_service(hass, "light", "turn_on")
     async_mock_service(hass, "light", "turn_off")
-    hass.states.async_set("assist_satellite.kitchen", "listening")
-    hass.states.async_set("assist_satellite.kitchen", "idle")
     return entry, said
 
 
@@ -264,7 +266,7 @@ async def _tick(hass, freezer, seconds):
 async def test_two_lights_one_job_each_has_its_own_record(hass: HomeAssistant, freezer) -> None:
     entry, said = await _lights_voice(hass)
     ft = entry.runtime_data.followthrough
-    job = Context()
+    job = _voice_context(hass)
     await hass.services.async_call("light", "turn_on", {"entity_id": ["light.a", "light.b"]}, blocking=True, context=job)
     hass.states.async_set("light.a", "on", {"friendly_name": "Lamp A"})  # A comes on; B never does
     await _tick(hass, freezer, 21)
@@ -283,7 +285,7 @@ async def test_two_lights_one_job_each_has_its_own_record(hass: HomeAssistant, f
 async def test_same_light_twice_in_one_job_first_step_is_superseded(hass: HomeAssistant, freezer) -> None:
     entry, said = await _lights_voice(hass)
     ft = entry.runtime_data.followthrough
-    job = Context()
+    job = _voice_context(hass)
     await hass.services.async_call("light", "turn_on", {"entity_id": "light.a"}, blocking=True, context=job)
     await hass.services.async_call("light", "turn_off", {"entity_id": "light.a"}, blocking=True, context=job)
     first, = ft.evidence_for("light.a")
@@ -297,8 +299,8 @@ async def test_same_light_twice_in_one_job_first_step_is_superseded(hass: HomeAs
 async def test_off_then_on_from_two_requests_only_the_newer_is_checked(hass: HomeAssistant, freezer) -> None:
     entry, said = await _lights_voice(hass)
     ft = entry.runtime_data.followthrough
-    await hass.services.async_call("light", "turn_off", {"entity_id": "light.a"}, blocking=True, context=Context())
-    await hass.services.async_call("light", "turn_on", {"entity_id": "light.a"}, blocking=True, context=Context())
+    await hass.services.async_call("light", "turn_off", {"entity_id": "light.a"}, blocking=True, context=_voice_context(hass))
+    await hass.services.async_call("light", "turn_on", {"entity_id": "light.a"}, blocking=True, context=_voice_context(hass))
     hass.states.async_set("light.a", "on", {"friendly_name": "Lamp A"})
     await _tick(hass, freezer, 21)
     newer, older = ft.evidence_for("light.a")
@@ -309,7 +311,7 @@ async def test_off_then_on_from_two_requests_only_the_newer_is_checked(hass: Hom
 async def test_reached_then_changed_back_records_who(hass: HomeAssistant, freezer) -> None:
     entry, said = await _lights_voice(hass)
     ft = entry.runtime_data.followthrough
-    await hass.services.async_call("light", "turn_on", {"entity_id": "light.a"}, blocking=True, context=Context())
+    await hass.services.async_call("light", "turn_on", {"entity_id": "light.a"}, blocking=True, context=_voice_context(hass))
     hass.states.async_set("light.a", "on", {"friendly_name": "Lamp A"})
     hass.states.async_set("light.a", "off", {"friendly_name": "Lamp A"}, context=Context(user_id="someone"))
     await _tick(hass, freezer, 21)
@@ -322,7 +324,7 @@ async def test_records_keep_no_words_and_go_with_forget_recent_and_guests(hass: 
     entry, _ = await _lights_voice(hass)
     rt = entry.runtime_data
     ft = rt.followthrough
-    await hass.services.async_call("light", "turn_on", {"entity_id": "light.a"}, blocking=True, context=Context())
+    await hass.services.async_call("light", "turn_on", {"entity_id": "light.a"}, blocking=True, context=_voice_context(hass))
     hass.states.async_set("light.a", "on", {"friendly_name": "Lamp A"})
     await _tick(hass, freezer, 21)
     assert ft.evidence_for("light.a")
@@ -340,7 +342,7 @@ async def test_why_returns_request_records_only_for_readable_exposed_devices(has
 
     assert await async_setup_component(hass, "homeassistant", {})
     entry, _ = await _lights_voice(hass)
-    await hass.services.async_call("light", "turn_on", {"entity_id": "light.a"}, blocking=True, context=Context())
+    await hass.services.async_call("light", "turn_on", {"entity_id": "light.a"}, blocking=True, context=_voice_context(hass))
     hass.states.async_set("light.a", "on", {"friendly_name": "Lamp A"})
     await _tick(hass, freezer, 21)
     ctx = llm.LLMContext(platform="test", context=Context(), language="en", assistant="conversation", device_id=None)
@@ -365,10 +367,8 @@ async def test_a_temperature_set_on_an_off_thermostat_is_not_called_a_failed_com
     said = async_mock_service(hass, "assist_satellite", "announce")
     async_mock_service(hass, "climate", "set_temperature")
     hass.states.async_set("climate.heating", "off", {"temperature": 18, "friendly_name": "Heating"})
-    hass.states.async_set("assist_satellite.kitchen", "listening")
-    hass.states.async_set("assist_satellite.kitchen", "idle")
     await hass.services.async_call("climate", "set_temperature", {"entity_id": "climate.heating", "temperature": 21},
-                                   blocking=True, context=Context())
+                                   blocking=True, context=_voice_context(hass))
     hass.states.async_set("climate.heating", "off", {"temperature": 21, "friendly_name": "Heating"})
     freezer.tick(timedelta(seconds=21))
     async_fire_time_changed(hass)
@@ -387,10 +387,8 @@ async def test_a_setpoint_that_never_took_on_an_off_thermostat_is_still_reported
     said = async_mock_service(hass, "assist_satellite", "announce")
     async_mock_service(hass, "climate", "set_temperature")
     hass.states.async_set("climate.heating", "off", {"temperature": 18, "friendly_name": "Heating"})
-    hass.states.async_set("assist_satellite.kitchen", "listening")
-    hass.states.async_set("assist_satellite.kitchen", "idle")
     await hass.services.async_call("climate", "set_temperature", {"entity_id": "climate.heating", "temperature": 21},
-                                   blocking=True, context=Context())
+                                   blocking=True, context=_voice_context(hass))
     for seconds in (21, 91):
         freezer.tick(timedelta(seconds=seconds))
         async_fire_time_changed(hass)
@@ -407,10 +405,8 @@ async def _lost(hass: HomeAssistant, freezer, setpoint=21):
     said = async_mock_service(hass, "assist_satellite", "announce")
     sent = async_mock_service(hass, "climate", "set_temperature")
     hass.states.async_set("climate.heating", "heat_cool", {"temperature": setpoint, "friendly_name": "Heating"})
-    hass.states.async_set("assist_satellite.kitchen", "listening")
-    hass.states.async_set("assist_satellite.kitchen", "idle")
     await hass.services.async_call("climate", "set_temperature", {"entity_id": "climate.heating", "temperature": 18},
-                                   blocking=True, context=Context())
+                                   blocking=True, context=_voice_context(hass))
 
     async def tick(seconds):
         freezer.tick(timedelta(seconds=seconds))
@@ -463,9 +459,7 @@ async def test_switching_on_is_never_repeated(hass: HomeAssistant, freezer):
     async_mock_service(hass, "assist_satellite", "announce")
     sent = async_mock_service(hass, "light", "turn_on")
     hass.states.async_set("light.lamp", "off", {"friendly_name": "Lamp"})
-    hass.states.async_set("assist_satellite.kitchen", "listening")
-    hass.states.async_set("assist_satellite.kitchen", "idle")
-    await hass.services.async_call("light", "turn_on", {"entity_id": "light.lamp"}, blocking=True, context=Context())
+    await hass.services.async_call("light", "turn_on", {"entity_id": "light.lamp"}, blocking=True, context=_voice_context(hass))
     for seconds in (21, 91):
         freezer.tick(timedelta(seconds=seconds))
         async_fire_time_changed(hass)

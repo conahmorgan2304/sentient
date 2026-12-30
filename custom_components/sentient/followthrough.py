@@ -1,7 +1,7 @@
 """Follow-through: did what someone just asked for actually happen?
 
-When a device is told to do something within a minute of someone speaking to a
-voice assistant, Sentient looks again a little later. If the device is offline
+When a device is told to do something by a voice assistant and that call
+can be linked to the actual request, Sentient looks again a little later. If the device is offline
 or didn't change, it says so on the speaker they used ("the heating didn't
 respond, so it isn't on — it may be offline or its batteries may be flat").
 Silent when it worked. No AI.
@@ -133,7 +133,9 @@ class FollowThrough:
         self.hass = hass
         self.speech = speech
         self.timeline = timeline
-        self._voice: tuple[str, datetime] | None = None  # the satellite last spoken to
+        # Context ID -> (satellite, time, privacy/config stamp). Exact lineage only.
+        # A collision between different satellites is a reason not to attribute.
+        self._voices: dict[str, tuple[str | None, datetime, Any]] = {}
         self.own_contexts: set[str] = set()  # changes the house made itself (not checked here)
         self._unsubs: list = []
         # entity -> what the latest voice request wants from it, whether it has got there yet, and its check
@@ -174,7 +176,7 @@ class FollowThrough:
         for pending in self._pending.values():
             self._cancel(pending)
         self._pending.clear()
-        self._voice = None
+        self._voices.clear()
         self.records.clear()
         self._steps.clear()
         self._lags.clear()
@@ -207,8 +209,11 @@ class FollowThrough:
         if self._stopped:
             return
         new = event.data.get("new_state")
-        if new is not None and new.domain == "assist_satellite" and new.state in VOICE_STATES:
-            self._voice = (new.entity_id, dt_util.utcnow())
+        old = event.data.get("old_state")
+        if (new is not None and new.domain == "assist_satellite" and new.state in VOICE_STATES
+                and (old is None or old.state != new.state)):
+            # A metadata/volume update while listening is not a pipeline run.
+            self.note_voice(new.context, new.entity_id)
         if new is not None and (pending := self._pending.get(new.entity_id)):
             if worked(new, pending["want"]):
                 # it got there — even if someone changes it again afterwards (switching the light back by hand),
@@ -230,16 +235,21 @@ class FollowThrough:
                 record["moved_again"] = {"to": new.state, "cause": cause_of(self.hass, new.context)}
 
     @callback
-    def told(self, entity_id: str) -> None:
+    def told(self, entity_id: str, context_id: str | None = None, want=None) -> None:
         """The voice has just said this device hasn't done it yet (verify.py): later, say only what's new."""
-        if (pending := self._pending.get(entity_id)) is not None:
+        if ((pending := self._pending.get(entity_id)) is not None and context_id is not None
+                and (pending.get("record") or {}).get("job") == context_id
+                and (want is None or pending["want"] == want) and self._current(entity_id, pending)):
             pending["told"] = True
 
     @callback
-    def watching(self, entity_id: str) -> bool:
+    def watching(self, entity_id: str, context_id: str | None = None, want=None) -> bool:
         """This device's latest voice request is still being watched, and a failure will be said out loud."""
         pending = self._pending.get(entity_id)
-        return (pending is not None and self._current(entity_id, pending) and not pending["reached"]
+        return (pending is not None and self._current(entity_id, pending)
+                and (context_id is None or (pending.get("record") or {}).get("job") == context_id)
+                and (want is None or pending["want"] == want)
+                and not pending["reached"]
                 and not pending.get("told") and not pending.get("reporting"))
 
     def slow(self) -> set[str]:
@@ -260,9 +270,26 @@ class FollowThrough:
         except Exception as err:  # noqa: BLE001
             _LOGGER.debug("Could not say a device caught up: %s", err)
 
-    def recent_voice(self) -> str | None:
-        if self._voice and dt_util.utcnow() - self._voice[1] <= VOICE_RECENT:
-            return self._voice[0]
+    @callback
+    def note_voice(self, context, satellite: str | None) -> None:
+        """Record the real pipeline context, never just which speaker was recently listening."""
+        if (self._stopped or context is None or not satellite or not satellite.startswith("assist_satellite.")
+                or self.hass.states.get(satellite) is None or getattr(self.speech, "guest_mode", False)):
+            return
+        now, stamp = dt_util.utcnow(), self._stamp()
+        self._voices = {key: row for key, row in self._voices.items()
+                        if now - row[1] <= VOICE_RECENT and row[2] == stamp}
+        prior = self._voices.get(context.id)
+        speaker = satellite if prior is None or prior[0] == satellite else None
+        self._voices[context.id] = (speaker, now, stamp)
+        while len(self._voices) > 100:
+            self._voices.pop(next(iter(self._voices)))
+
+    def recent_voice(self, context_id: str | None) -> str | None:
+        """Evidence of this particular request, not temporal proximity."""
+        row = self._voices.get(context_id)
+        if row and dt_util.utcnow() - row[1] <= VOICE_RECENT and row[2] == self._stamp():
+            return row[0]
         return None
 
     @staticmethod
@@ -279,7 +306,7 @@ class FollowThrough:
         temperature is no longer the last word, so it must not be sent again."""
         if event.data.get("domain") not in ("climate", "homeassistant"):
             return
-        waiting = [eid for eid, pending in self._pending.items() if pending.get("again")]
+        waiting = [eid for eid, pending in self._pending.items() if pending.get("again") or pending.get("retry_ready")]
         if not waiting:
             return
         from .verify import targets
@@ -291,10 +318,20 @@ class FollowThrough:
         for entity_id in waiting:
             if entity_id in named or "all" in named:
                 self._pending[entity_id]["again"] = None
+                self._pending[entity_id]["retry_ready"] = None
 
     async def _async_send_again(self, entity_id: str, pending: dict[str, Any], again: dict[str, Any]) -> None:
         from .own import own_context
 
+        # A manual command or privacy/lifecycle change may have occurred
+        # after the check scheduled this task. Recheck immediately at dispatch.
+        state = self.hass.states.get(entity_id)
+        if (not self._current(entity_id, pending) or pending.get("retry_ready") is not again
+                or state is None or state.state != again["state"]
+                or finite_float(state.attributes.get("temperature")) != again["setpoint"]):
+            return
+        pending["retry_ready"] = None
+        pending["record"]["sent_again"] = pending["sent_again"] = True
         _LOGGER.info("Sentient: %s hadn't taken the temperature asked for; sending it once more", entity_id)
         try:
             await self.hass.services.async_call(
@@ -314,8 +351,18 @@ class FollowThrough:
         if (domain not in DOMAINS or event.context.parent_id or event.context.id in self.own_contexts
                 or is_own(self.hass, event.context)):
             return  # automations and scripts have a parent; the house's own changes are its business
-        satellite = self.recent_voice()
-        if satellite is None:
+        satellite = self.recent_voice(event.context.id)
+        if (satellite is None and event.context.id not in self._voices
+                and (domain, service) == ("climate", "set_temperature") and not event.context.user_id):
+            # HassClimateSetTemperature may omit the request context. The
+            # existing verifier identifies that call by its actual active
+            # provider task (speech_attempt), never by adjacent activity.
+            from .voice_actions import speech_attempt
+
+            attempt = speech_attempt.get()
+            if attempt is not None:
+                satellite = self.recent_voice(attempt.get("followthrough_context"))
+        if satellite is None and not self._pending:
             return
         data = dict(event.data.get("service_data") or {})
         want = expected(domain, service, data)
@@ -324,6 +371,20 @@ class FollowThrough:
         from .verify import targets as resolve_targets
 
         targets = resolve_targets(self.hass, domain, service, data)
+        if satellite is None:
+            # A dashboard or other independent call is not a voice request,
+            # but it is a newer writer. Do not attribute its later report to
+            # the outstanding voice command or speak a superseded failure.
+            for entity_id in targets:
+                old = self._pending.get(entity_id)
+                if old is not None and not old["reached"]:
+                    current = self._current(entity_id, old)
+                    self._pending.pop(entity_id, None)
+                    self._cancel(old)
+                    if current:
+                        self._close(old, "superseded", self.hass.states.get(entity_id),
+                                    superseded_by="another device command")
+            return
         if not targets or len(targets) > 6:
             return  # whole-house commands are too broad to judge sensibly
 
@@ -382,7 +443,7 @@ class FollowThrough:
             again, pending["again"] = pending.get("again"), None  # once only
             if (again and st.state == again["state"]
                     and finite_float(st.attributes.get("temperature")) == again["setpoint"]):
-                pending["record"]["sent_again"] = pending["sent_again"] = True
+                pending["retry_ready"] = again
                 pending["task"] = self.hass.async_create_task(self._async_send_again(entity_id, pending, again))
             return
         pending['reporting'] = True

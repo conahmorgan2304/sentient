@@ -417,14 +417,14 @@ async def async_run_jobs(hass: HomeAssistant, control: Any, todo: list[Job], con
         except Exception:  # noqa: BLE001 - a handler can raise after acting: never retry or hand over to the AI
             _LOGGER.debug("Sentient: local command for %s did not return cleanly", job.entity_id, exc_info=True)
             raised.add(job.entity_id)
-        calls.append(verify.Call(job.entity_id, expected(domain, service, data), time.monotonic()))
+        calls.append(verify.Call(job.entity_id, expected(domain, service, data), time.monotonic(), context.id))
     if not calls:
         return None
     settled = await verify.async_settle(hass, calls, slow=followthrough.slow() if followthrough is not None else ())
     outcomes = {o["entity_id"]: o for o in settled}
     for outcome in verify.failures(settled):
         outcome["watched"] = (outcome["want"][0] == "temperature" and not outcome["offline"]
-                              and followthrough is not None and followthrough.watching(outcome["entity_id"]))
+                              and followthrough is not None and followthrough.watching(outcome["entity_id"], context.id, outcome["want"]))
     await phrases.async_load(hass, language)
     lines, done, names = [], [], []
     for job, call in zip(todo, calls):
@@ -496,7 +496,7 @@ async def async_run(hass: HomeAssistant, control: Any, entity_id: str, power: st
     except Exception:  # noqa: BLE001 - a handler can raise after acting: never retry or hand over to the AI
         _LOGGER.debug("Sentient: local command for %s did not return cleanly", entity_id, exc_info=True)
         status = None
-    outcomes = await verify.async_settle(hass, [verify.Call(entity_id, want, time.monotonic())])
+    outcomes = await verify.async_settle(hass, [verify.Call(entity_id, want, time.monotonic(), context.id)])
     outcome = outcomes[0] if outcomes else None
     if outcome is not None and outcome["status"] is not None:
         status = outcome["status"]  # what the device reports wins, even when the call raised

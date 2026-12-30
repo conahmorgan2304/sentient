@@ -694,7 +694,7 @@ class ShowAnswers:
     @callback
     def beside_fact(self, question: facts.Question, said: str, origin: Origin, *, wait: int | None = None) -> None:
         """A chart for an answer household_facts.py has just given. The answer never waits for it."""
-        if question.kind in ("list", "warmer", "room", "room_range", "room_conditions", "thermostat_target", "thermostat_activity", "current_power", "room_air", "motion_last", "light_brightness", "media_report", "named_humidity", "named_current") or question.kind in ("count", "did", "last") and not origin.asked:
+        if question.kind in ("list", "warmer", "room", "room_range", "humidity_compare", "room_conditions", "thermostat_target", "thermostat_activity", "current_power", "room_air", "motion_last", "light_brightness", "media_report", "named_humidity", "named_current") or question.kind in ("count", "did", "last") and not origin.asked:
             return  # nothing to draw, or one time or number that the words say better
         if self.screen(origin) is not None:
             self._later(lambda: self._fact(question, said, origin), origin, wait)

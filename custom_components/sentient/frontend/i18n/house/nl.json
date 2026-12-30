@@ -2706,5 +2706,8 @@
  "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Bij automatiseringscontroles worden gekoppelde apparaatwijzigingen gecontroleerd; decoratieve voorwerpen kunnen vóór plaatsing op maat worden gemaakt en bekeken.",
  "Reflexes learn verified light-off commands and save them after the correction window.": "Reflexen leren geverifieerde opdrachten om lampen uit te schakelen en slaan die op na de correctieperiode.",
  "Briefings check precise calendar claims, and AI usage shows replacements by job.": "Briefings controleren concrete kalenderclaims, en AI-gebruik toont vervangingen per taak.",
- "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Lokale antwoorden, ruimtegerichte verduidelijking en zelftests gebruiken betrouwbaarder bewijs."
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Lokale antwoorden, ruimtegerichte verduidelijking en zelftests gebruiken betrouwbaarder bewijs.",
+ "Local humidity comparisons use verified room readings.": "Lokale vochtigheidsvergelijkingen gebruiken geverifieerde kamermetingen.",
+ "Conversation corrections and action follow-through stay with the matching request.": "Gesprekscorrecties en opvolging van acties blijven gekoppeld aan het bijbehorende verzoek.",
+ "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Geheugengebruik telt alleen wanneer informatie wordt aangeboden, en mislukte zoekopdrachten in de geschiedenis houden onzekere antwoorden tegen."
 }

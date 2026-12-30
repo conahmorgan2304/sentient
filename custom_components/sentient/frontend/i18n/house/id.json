@@ -2706,5 +2706,8 @@
  "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Tinjauan otomatisasi memeriksa perubahan perangkat yang terkait, dan ukuran barang dekoratif dapat ditentukan serta dipratinjau sebelum ditempatkan.",
  "Reflexes learn verified light-off commands and save them after the correction window.": "Refleks mempelajari perintah mematikan lampu yang terverifikasi dan menyimpannya setelah periode koreksi.",
  "Briefings check precise calendar claims, and AI usage shows replacements by job.": "Ringkasan memeriksa klaim kalender yang spesifik, dan penggunaan AI menampilkan penggantian per tugas.",
- "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Jawaban lokal, klarifikasi berdasarkan ruangan, dan pengujian mandiri menggunakan bukti yang lebih andal."
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Jawaban lokal, klarifikasi berdasarkan ruangan, dan pengujian mandiri menggunakan bukti yang lebih andal.",
+ "Local humidity comparisons use verified room readings.": "Perbandingan kelembapan lokal menggunakan bacaan ruangan yang terverifikasi.",
+ "Conversation corrections and action follow-through stay with the matching request.": "Koreksi percakapan dan tindak lanjut tindakan tetap terkait dengan permintaan yang sesuai.",
+ "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Penggunaan memori hanya dihitung saat informasi diberikan, dan pencarian riwayat yang gagal menahan jawaban yang tidak pasti."
 }
