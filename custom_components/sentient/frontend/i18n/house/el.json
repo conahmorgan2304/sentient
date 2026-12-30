@@ -2520,5 +2520,13 @@
  "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Οι προσαρμογές φωτισμού βάσει κίνησης μαθαίνουν μόνο από παρατηρημένες ευκαιρίες, όχι από ελλιπές ιστορικό.",
  "Not enough verified motion-light evidence": "Δεν υπάρχουν αρκετά επαληθευμένα στοιχεία για το φως κίνησης",
  "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Παρατηρήθηκαν ευκαιρίες τήρησης της ησυχίας σε {a} ημέρες, χωρίς καταγεγραμμένες αντίστοιχες αναστροφές",
- "Motion-light change reversed on {a} observed days": "Η αλλαγή του φωτισμού κίνησης αναιρέθηκε σε {a} ημέρες παρατήρησης"
+ "Motion-light change reversed on {a} observed days": "Η αλλαγή του φωτισμού κίνησης αναιρέθηκε σε {a} ημέρες παρατήρησης",
+ "Place a room part precisely": "Τοποθετήστε με ακρίβεια τμήμα δωματίου",
+ "Measure from the left or front end of the chosen wall. Leave doors, windows and other mapped areas clear.": "Μετρήστε από το αριστερό ή μπροστινό άκρο του επιλεγμένου τοίχου. Αφήστε ελεύθερες πόρτες, παράθυρα και άλλες χαρτογραφημένες περιοχές.",
+ "Offset along wall (m)": "Απόσταση κατά μήκος του τοίχου (m)",
+ "Preview room part": "Προεπισκόπηση τμήματος δωματίου",
+ "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Επιλέξτε ελεύθερο ενωμένο τμήμα με έγκυρες διαστάσεις, μακριά από υπάρχοντα ανοίγματα και χαρτογραφημένες περιοχές.",
+ "Preview and place precisely measured joined room sections without moving existing fittings.": "Κάντε προεπισκόπηση και τοποθετήστε ενωμένα τμήματα δωματίων με ακριβείς μετρήσεις, χωρίς να μετακινήσετε υπάρχοντα εξαρτήματα.",
+ "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Οι ερωτήσεις για πόρτες διακρίνουν την ένδειξη ανοικτού ή κλειστού αισθητήρα επαφής από την επαληθευμένη ένδειξη κλειδαριάς.",
+ "Camera history refuses old results when the recording source changes during a request.": "Το ιστορικό κάμερας απορρίπτει παλιά αποτελέσματα όταν η πηγή καταγραφής αλλάζει κατά τη διάρκεια ενός αιτήματος."
 }

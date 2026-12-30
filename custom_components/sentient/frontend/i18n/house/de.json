@@ -2520,5 +2520,13 @@
  "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Anpassungen der Bewegungsbeleuchtung lernen nur aus beobachteten Gelegenheiten, nicht aus fehlendem Verlauf.",
  "Not enough verified motion-light evidence": "Nicht genug bestätigte Daten zum Bewegungslicht",
  "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Gelegenheiten für die Ruhezeit an {a} Tagen beobachtet, keine passenden Rücknahmen aufgezeichnet",
- "Motion-light change reversed on {a} observed days": "Änderung des Bewegungslichts an {a} beobachteten Tagen rückgängig gemacht"
+ "Motion-light change reversed on {a} observed days": "Änderung des Bewegungslichts an {a} beobachteten Tagen rückgängig gemacht",
+ "Place a room part precisely": "Raumabschnitt genau platzieren",
+ "Measure from the left or front end of the chosen wall. Leave doors, windows and other mapped areas clear.": "Messen Sie vom linken oder vorderen Ende der gewählten Wand. Halten Sie Türen, Fenster und andere eingezeichnete Bereiche frei.",
+ "Offset along wall (m)": "Abstand entlang der Wand (m)",
+ "Preview room part": "Raumabschnitt als Vorschau",
+ "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Wählen Sie einen freien verbundenen Abschnitt mit gültigen Maßen, fern von vorhandenen Öffnungen und eingezeichneten Bereichen.",
+ "Preview and place precisely measured joined room sections without moving existing fittings.": "Zeigen Sie eine Vorschau an und platzieren Sie genau vermessene verbundene Raumabschnitte, ohne vorhandene Einbauten zu verschieben.",
+ "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Türfragen unterscheiden den gemeldeten Zustand offen oder geschlossen des Kontaktsensors von einem bestätigten Schlosszustand.",
+ "Camera history refuses old results when the recording source changes during a request.": "Der Kameraverlauf verwirft alte Ergebnisse, wenn sich die Aufzeichnungsquelle während einer Anfrage ändert."
 }

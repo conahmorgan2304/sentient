@@ -2520,5 +2520,13 @@
  "Motion lighting adaptations learn only from observed opportunities, not missing history.": "動きに応じた照明の調整は、履歴の欠落ではなく、実際に観測された機会だけから学習します。",
  "Not enough verified motion-light evidence": "人感照明に関する確認済みの証拠が不足しています",
  "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "静かな時間帯の機会を{a}日間観測し、対応する取り消しの記録はありません",
- "Motion-light change reversed on {a} observed days": "人感照明の変更が観測された{a}日間に取り消されました"
+ "Motion-light change reversed on {a} observed days": "人感照明の変更が観測された{a}日間に取り消されました",
+ "Place a room part precisely": "部屋の区画を正確に配置",
+ "Measure from the left or front end of the chosen wall. Leave doors, windows and other mapped areas clear.": "選んだ壁の左端または手前の端から測ります。ドア、窓、その他の登録済みエリアを塞がないでください。",
+ "Offset along wall (m)": "壁に沿った距離（m）",
+ "Preview room part": "部屋の区画をプレビュー",
+ "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "既存の開口部や登録済みエリアから離れた、有効な寸法の空いた連結区画を選んでください。",
+ "Preview and place precisely measured joined room sections without moving existing fittings.": "既存の設備を移動せずに、正確に測った連結区画をプレビューして配置できます。",
+ "Door questions distinguish a reported open or shut contact from a verified lock reading.": "ドアに関する質問では、接触センサーが報告した開閉状態と、確認済みの施錠状態を区別します。",
+ "Camera history refuses old results when the recording source changes during a request.": "リクエスト中に録画元が変更された場合、カメラ履歴は古い結果を拒否します。"
 }

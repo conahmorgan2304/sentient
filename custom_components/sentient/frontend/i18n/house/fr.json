@@ -2520,5 +2520,13 @@
  "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Les adaptations de l’éclairage sur mouvement apprennent uniquement à partir d’occasions observées, et non d’un historique manquant.",
  "Not enough verified motion-light evidence": "Pas assez d’éléments vérifiés sur l’éclairage à détection de mouvement",
  "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Occasions de respecter les heures calmes observées pendant {a} jours, sans annulation correspondante enregistrée",
- "Motion-light change reversed on {a} observed days": "Modification de l’éclairage à détection de mouvement annulée pendant {a} jours observés"
+ "Motion-light change reversed on {a} observed days": "Modification de l’éclairage à détection de mouvement annulée pendant {a} jours observés",
+ "Place a room part precisely": "Placer une section de pièce avec précision",
+ "Measure from the left or front end of the chosen wall. Leave doors, windows and other mapped areas clear.": "Mesurez depuis l’extrémité gauche ou avant du mur choisi. Laissez libres les portes, fenêtres et autres zones dessinées.",
+ "Offset along wall (m)": "Décalage le long du mur (m)",
+ "Preview room part": "Aperçu de la section",
+ "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Choisissez une section attenante libre, aux dimensions valides, à l’écart des ouvertures et zones déjà dessinées.",
+ "Preview and place precisely measured joined room sections without moving existing fittings.": "Prévisualisez et placez des sections de pièce attenantes aux dimensions précises sans déplacer les installations existantes.",
+ "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Les réponses concernant les portes distinguent l’état ouvert ou fermé signalé par le contact d’une lecture vérifiée de la serrure.",
+ "Camera history refuses old results when the recording source changes during a request.": "L’historique des caméras rejette les anciens résultats si la source d’enregistrement change pendant une requête."
 }

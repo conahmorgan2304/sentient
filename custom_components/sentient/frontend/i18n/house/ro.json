@@ -2520,5 +2520,13 @@
  "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Adaptările iluminatului bazat pe mișcare învață doar din ocaziile observate, nu din istoricul lipsă.",
  "Not enough verified motion-light evidence": "Nu există suficiente dovezi verificate despre iluminatul cu senzor de mișcare",
  "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Ocazii de respectare a orelor de liniște observate în {a} zile, fără anulări corespunzătoare înregistrate",
- "Motion-light change reversed on {a} observed days": "Modificarea iluminatului cu senzor de mișcare a fost anulată în {a} zile observate"
+ "Motion-light change reversed on {a} observed days": "Modificarea iluminatului cu senzor de mișcare a fost anulată în {a} zile observate",
+ "Place a room part precisely": "Amplasați precis o secțiune a camerei",
+ "Measure from the left or front end of the chosen wall. Leave doors, windows and other mapped areas clear.": "Măsurați de la capătul stâng sau din față al peretelui ales. Lăsați libere ușile, ferestrele și celelalte zone desenate.",
+ "Offset along wall (m)": "Decalaj de-a lungul peretelui (m)",
+ "Preview room part": "Previzualizați secțiunea camerei",
+ "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Alegeți o secțiune alăturată liberă cu dimensiuni valide, departe de deschiderile și zonele desenate existente.",
+ "Preview and place precisely measured joined room sections without moving existing fittings.": "Previzualizați și amplasați secțiuni unite de încăperi, măsurate precis, fără a muta elementele existente.",
+ "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Întrebările despre uși disting starea deschisă sau închisă raportată de contact de o citire verificată a încuietorii.",
+ "Camera history refuses old results when the recording source changes during a request.": "Istoricul camerelor respinge rezultatele vechi dacă sursa înregistrării se schimbă în timpul unei solicitări."
 }

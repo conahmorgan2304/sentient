@@ -2520,5 +2520,13 @@
  "Motion lighting adaptations learn only from observed opportunities, not missing history.": "गतिविधि आधारित रोशनी के बदलाव केवल देखे गए अवसरों से सीखते हैं, अनुपलब्ध इतिहास से नहीं।",
  "Not enough verified motion-light evidence": "गतिविधि-आधारित प्रकाश के पर्याप्त सत्यापित प्रमाण नहीं हैं",
  "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "{a} दिनों में शांत समय के अवसर देखे गए, उनसे मेल खाते बदलाव वापसी के रिकॉर्ड नहीं मिले",
- "Motion-light change reversed on {a} observed days": "{a} निगरानी वाले दिनों में गतिविधि-आधारित प्रकाश का बदलाव वापस किया गया"
+ "Motion-light change reversed on {a} observed days": "{a} निगरानी वाले दिनों में गतिविधि-आधारित प्रकाश का बदलाव वापस किया गया",
+ "Place a room part precisely": "कमरे का हिस्सा सटीक रखें",
+ "Measure from the left or front end of the chosen wall. Leave doors, windows and other mapped areas clear.": "चुनी हुई दीवार के बाएँ या सामने वाले सिरे से मापें। दरवाज़े, खिड़कियाँ और अन्य नक्शे वाले क्षेत्र खुले रखें।",
+ "Offset along wall (m)": "दीवार के साथ दूरी (मी)",
+ "Preview room part": "कमरे के हिस्से का पूर्वावलोकन",
+ "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "मौजूदा दरवाज़ों-खिड़कियों और नक्शे वाले क्षेत्रों से दूर सही माप वाला खुला जुड़ा हिस्सा चुनें।",
+ "Preview and place precisely measured joined room sections without moving existing fittings.": "मौजूदा फिक्स्चर हटाए बिना सटीक माप के जुड़े कमरे के हिस्सों का पूर्वावलोकन करें और उन्हें रखें।",
+ "Door questions distinguish a reported open or shut contact from a verified lock reading.": "दरवाज़ों के सवालों में संपर्क सेंसर की खुली या बंद स्थिति और ताले की सत्यापित स्थिति के बीच अंतर बताया जाता है।",
+ "Camera history refuses old results when the recording source changes during a request.": "अनुरोध के दौरान रिकॉर्डिंग स्रोत बदलने पर कैमरा इतिहास पुराने परिणामों को अस्वीकार करता है।"
 }

@@ -2520,5 +2520,13 @@
  "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Adaptasi pencahayaan berbasis gerakan hanya belajar dari kesempatan yang diamati, bukan riwayat yang hilang.",
  "Not enough verified motion-light evidence": "Bukti terverifikasi untuk lampu gerak belum cukup",
  "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Peluang waktu tenang diamati pada {a} hari, tanpa pembalikan terkait yang tercatat",
- "Motion-light change reversed on {a} observed days": "Perubahan lampu gerak dibatalkan pada {a} hari yang diamati"
+ "Motion-light change reversed on {a} observed days": "Perubahan lampu gerak dibatalkan pada {a} hari yang diamati",
+ "Place a room part precisely": "Tempatkan bagian ruangan dengan tepat",
+ "Measure from the left or front end of the chosen wall. Leave doors, windows and other mapped areas clear.": "Ukur dari ujung kiri atau depan dinding yang dipilih. Sisakan pintu, jendela, dan area terpetakan lainnya tetap bebas.",
+ "Offset along wall (m)": "Jarak sepanjang dinding (m)",
+ "Preview room part": "Pratinjau bagian ruangan",
+ "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Pilih bagian terhubung yang bebas dengan ukuran valid, jauh dari bukaan dan area terpetakan yang sudah ada.",
+ "Preview and place precisely measured joined room sections without moving existing fittings.": "Pratinjau dan tempatkan bagian ruangan terhubung dengan ukuran tepat tanpa memindahkan perlengkapan yang sudah ada.",
+ "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Pertanyaan tentang pintu membedakan status terbuka atau tertutup dari sensor kontak dengan pembacaan kunci yang terverifikasi.",
+ "Camera history refuses old results when the recording source changes during a request.": "Riwayat kamera menolak hasil lama jika sumber rekaman berubah selama permintaan berlangsung."
 }

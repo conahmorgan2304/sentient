@@ -2520,5 +2520,13 @@
  "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Gli adattamenti dell’illuminazione basata sul movimento apprendono solo dalle occasioni osservate, non dalla cronologia mancante.",
  "Not enough verified motion-light evidence": "Prove verificate insufficienti sulla luce con sensore di movimento",
  "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Occasioni di rispetto delle ore di quiete osservate in {a} giorni, senza annullamenti corrispondenti registrati",
- "Motion-light change reversed on {a} observed days": "Modifica della luce con sensore di movimento annullata in {a} giorni osservati"
+ "Motion-light change reversed on {a} observed days": "Modifica della luce con sensore di movimento annullata in {a} giorni osservati",
+ "Place a room part precisely": "Posiziona con precisione una sezione della stanza",
+ "Measure from the left or front end of the chosen wall. Leave doors, windows and other mapped areas clear.": "Misura dall’estremità sinistra o anteriore della parete scelta. Lascia libere porte, finestre e altre aree mappate.",
+ "Offset along wall (m)": "Distanza lungo la parete (m)",
+ "Preview room part": "Anteprima della sezione",
+ "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Scegli una sezione unita libera con misure valide, lontana da aperture e aree mappate esistenti.",
+ "Preview and place precisely measured joined room sections without moving existing fittings.": "Visualizza in anteprima e posiziona sezioni unite delle stanze con misure precise, senza spostare gli elementi installati.",
+ "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Le domande sulle porte distinguono lo stato aperto o chiuso segnalato dal contatto da una lettura verificata della serratura.",
+ "Camera history refuses old results when the recording source changes during a request.": "La cronologia delle telecamere rifiuta i vecchi risultati se la fonte di registrazione cambia durante una richiesta."
 }

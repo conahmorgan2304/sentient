@@ -687,13 +687,20 @@ class SecurityEvents:
         """Use retained detections, or check Frigate directly before reporting an empty record."""
         if visits := self.activity(camera.removeprefix("camera."), since, label=label, before=before):
             return visits, "Sentient's retained Frigate events"
-        config_entry, name = self._frigate_camera(camera)
-        if not config_entry:
+
+        def source():
+            config_entry, name = self._frigate_camera(camera)
+            if not config_entry or not safe_id(name):
+                return None
+            url = str(config_entry.data.get("url") or "").rstrip("/")
+            exact = (config_entry.entry_id, url, name)
+            return exact if camera_source(self.hass, camera) == exact else None
+
+        binding = source()
+        if binding is None:
             return None, None
-        url = str(config_entry.data.get("url") or "").rstrip("/")
+        _, url, name = binding
         stamp = self.stamp()
-        if not url or not safe_id(name):
-            return None, None
         params = {"cameras": name, "after": str(int(since) - (1 if before is not None else 0)), "limit": "100", "include_thumbnails": "0"}
         if before is not None:
             params["before"] = str(int(before))
@@ -705,8 +712,9 @@ class SecurityEvents:
                     data = await response.json() if response.status == 200 else None
         except Exception:  # noqa: BLE001 - timeout, provider or payload error
             return None, None
-        if not isinstance(data, list) or stamp != self.stamp():
-            return None, None
+        if not isinstance(data, list) or stamp != self.stamp() or source() != binding:
+            return None, None  # even an empty response cannot establish absence on a replacement source
+        source_origin = origin(binding)
         rows = []
         for raw in data:
             event = normal_event(raw)
@@ -721,7 +729,7 @@ class SecurityEvents:
                 continue
             if raw.get("false_positive") is True:
                 continue
-            rows.append({**event, "camera": camera.removeprefix("camera.")})
+            rows.append({**event, "camera": camera.removeprefix("camera."), "origin": source_origin})
         # A filtered-only result doesn't prove the period had no detections.
         if data and not rows:
             return None, None

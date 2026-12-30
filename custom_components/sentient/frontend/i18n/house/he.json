@@ -2520,5 +2520,13 @@
  "Motion lighting adaptations learn only from observed opportunities, not missing history.": "התאמות לתאורה לפי תנועה לומדות רק מהזדמנויות שנצפו, לא מהיסטוריה חסרה.",
  "Not enough verified motion-light evidence": "אין מספיק ראיות מאומתות לגבי תאורת תנועה",
  "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "נצפו הזדמנויות לכיבוד שעות שקט ב-{a} ימים, ללא ביטולים תואמים שנרשמו",
- "Motion-light change reversed on {a} observed days": "שינוי תאורת התנועה בוטל ב-{a} ימי תצפית"
+ "Motion-light change reversed on {a} observed days": "שינוי תאורת התנועה בוטל ב-{a} ימי תצפית",
+ "Place a room part precisely": "מיקום מדויק של חלק חדר",
+ "Measure from the left or front end of the chosen wall. Leave doors, windows and other mapped areas clear.": "מדדו מהקצה השמאלי או הקדמי של הקיר הנבחר. השאירו דלתות, חלונות ואזורים ממופים אחרים פנויים.",
+ "Offset along wall (m)": "היסט לאורך הקיר (מ׳)",
+ "Preview room part": "תצוגה מקדימה של חלק החדר",
+ "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "בחרו חלק מחובר ופנוי במידות תקינות, הרחק מפתחים קיימים ומאזורים ממופים.",
+ "Preview and place precisely measured joined room sections without moving existing fittings.": "הציגו בתצוגה מקדימה והציבו חלקי חדר מחוברים במידות מדויקות, בלי להזיז מתקנים קיימים.",
+ "Door questions distinguish a reported open or shut contact from a verified lock reading.": "שאלות על דלתות מבחינות בין מצב פתוח או סגור המדווח בחיישן המגע לבין קריאת מנעול מאומתת.",
+ "Camera history refuses old results when the recording source changes during a request.": "היסטוריית המצלמות דוחה תוצאות ישנות כאשר מקור ההקלטה משתנה במהלך בקשה."
 }

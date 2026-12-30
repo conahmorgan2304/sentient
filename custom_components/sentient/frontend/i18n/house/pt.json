@@ -2520,5 +2520,13 @@
  "Motion lighting adaptations learn only from observed opportunities, not missing history.": "As adaptações da iluminação por movimento aprendem apenas com oportunidades observadas, não com a ausência de histórico.",
  "Not enough verified motion-light evidence": "Não existem dados verificados suficientes sobre a luz com deteção de movimento",
  "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Oportunidades de respeitar horários de silêncio observadas em {a} dias, sem reversões correspondentes registadas",
- "Motion-light change reversed on {a} observed days": "Alteração da luz com deteção de movimento revertida em {a} dias observados"
+ "Motion-light change reversed on {a} observed days": "Alteração da luz com deteção de movimento revertida em {a} dias observados",
+ "Place a room part precisely": "Posicionar uma secção da divisão com precisão",
+ "Measure from the left or front end of the chosen wall. Leave doors, windows and other mapped areas clear.": "Meça a partir da extremidade esquerda ou dianteira da parede escolhida. Deixe portas, janelas e outras áreas mapeadas livres.",
+ "Offset along wall (m)": "Deslocamento ao longo da parede (m)",
+ "Preview room part": "Pré-visualizar secção",
+ "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Escolha uma secção ligada livre com medidas válidas, longe das aberturas e áreas mapeadas existentes.",
+ "Preview and place precisely measured joined room sections without moving existing fittings.": "Pré-visualize e posicione secções ligadas de divisões com medidas precisas, sem mover os elementos instalados.",
+ "Door questions distinguish a reported open or shut contact from a verified lock reading.": "As perguntas sobre portas distinguem o estado aberto ou fechado comunicado pelo contacto de uma leitura verificada da fechadura.",
+ "Camera history refuses old results when the recording source changes during a request.": "O histórico das câmaras rejeita resultados antigos quando a fonte de gravação muda durante um pedido."
 }

@@ -2520,5 +2520,13 @@
  "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Aanpassingen van bewegingsverlichting leren alleen van waargenomen kansen, niet van ontbrekende geschiedenis.",
  "Not enough verified motion-light evidence": "Niet genoeg geverifieerd bewijs voor bewegingsverlichting",
  "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Mogelijkheden voor stille uren waargenomen op {a} dagen, zonder geregistreerde bijbehorende terugdraaiingen",
- "Motion-light change reversed on {a} observed days": "Wijziging van bewegingsverlichting teruggedraaid op {a} waargenomen dagen"
+ "Motion-light change reversed on {a} observed days": "Wijziging van bewegingsverlichting teruggedraaid op {a} waargenomen dagen",
+ "Place a room part precisely": "Een kamerdeel nauwkeurig plaatsen",
+ "Measure from the left or front end of the chosen wall. Leave doors, windows and other mapped areas clear.": "Meet vanaf het linker- of voorste uiteinde van de gekozen muur. Houd deuren, ramen en andere ingetekende gebieden vrij.",
+ "Offset along wall (m)": "Afstand langs de muur (m)",
+ "Preview room part": "Voorbeeld van kamerdeel",
+ "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Kies een vrij aansluitend deel met geldige afmetingen, buiten bestaande openingen en ingetekende gebieden.",
+ "Preview and place precisely measured joined room sections without moving existing fittings.": "Bekijk en plaats nauwkeurig opgemeten verbonden kamerdelen zonder bestaande voorzieningen te verplaatsen.",
+ "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Vragen over deuren onderscheiden een door de contactsensor gemelde open of gesloten toestand van een geverifieerde slotstand.",
+ "Camera history refuses old results when the recording source changes during a request.": "De camerageschiedenis verwerpt oude resultaten wanneer de opnamebron tijdens een verzoek verandert."
 }

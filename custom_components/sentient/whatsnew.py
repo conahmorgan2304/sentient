@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.33.0": [
+        "Preview and place precisely measured joined room sections without moving existing fittings.",
+        "Door questions distinguish a reported open or shut contact from a verified lock reading.",
+        "Camera history refuses old results when the recording source changes during a request.",
+    ],
     "2.32.0": [
         "Add joined room sections without covering existing doors or windows.",
         "Local AI can learn from related-word memory comparisons without applying stale tags to edited memories.",

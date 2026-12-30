@@ -2520,5 +2520,13 @@
  "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Адаптація освітлення за рухом навчається лише на спостережуваних можливостях, а не на відсутній історії.",
  "Not enough verified motion-light evidence": "Недостатньо перевірених даних про освітлення за рухом",
  "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Можливості дотримання тихого часу спостерігалися {a} днів, відповідних скасувань не записано",
- "Motion-light change reversed on {a} observed days": "Зміну освітлення за рухом скасовано у {a} спостережувані дні"
+ "Motion-light change reversed on {a} observed days": "Зміну освітлення за рухом скасовано у {a} спостережувані дні",
+ "Place a room part precisely": "Точно розмістити частину кімнати",
+ "Measure from the left or front end of the chosen wall. Leave doors, windows and other mapped areas clear.": "Вимірюйте від лівого або переднього краю вибраної стіни. Не перекривайте двері, вікна й інші нанесені на план ділянки.",
+ "Offset along wall (m)": "Зміщення вздовж стіни (м)",
+ "Preview room part": "Попередній перегляд частини кімнати",
+ "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Виберіть вільну приєднану частину з допустимими розмірами, поза наявними прорізами й нанесеними на план ділянками.",
+ "Preview and place precisely measured joined room sections without moving existing fittings.": "Переглядайте й розміщуйте точно виміряні з’єднані частини кімнат, не переміщуючи наявне обладнання.",
+ "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Запитання про двері розрізняють повідомлений контактним датчиком стан відчинено чи зачинено та перевірений стан замка.",
+ "Camera history refuses old results when the recording source changes during a request.": "Історія камер відхиляє старі результати, якщо джерело запису змінюється під час запиту."
 }

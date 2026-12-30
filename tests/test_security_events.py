@@ -914,3 +914,60 @@ async def test_latest_event_respects_frigate_retention_and_exact_metadata(hass, 
     if valid:
         assert found["id"] == raw["id"]
         assert await clips.async_latest_event("camera.garden", since=start + 1) is None
+
+
+@pytest.mark.parametrize("change", ["none", "url", "upstream", "removed"])
+@pytest.mark.parametrize("empty", [False, True])
+async def test_remote_history_response_is_bound_to_the_source_at_dispatch(hass, change, empty):
+    from homeassistant.helpers import entity_registry as er
+    from custom_components.sentient.frigate_source import camera_source, origin
+
+    events, _, _ = setup(hass)
+    config = MockConfigEntry(domain="frigate", data={"url": "http://frigate.invalid"})
+    config.add_to_hass(hass)
+    registry = er.async_get(hass)
+    camera = registry.async_get_or_create(
+        "camera", "frigate", f"{config.entry_id}:camera:garden", config_entry=config,
+        suggested_object_id="garden",
+    ).entity_id
+    old_binding = camera_source(hass, camera)
+    raw = event()
+    since = raw["start_time"] - 60
+
+    async def received():
+        # The request has already left for the original source. A positive
+        # result and an empty result are equally stale when the binding moves.
+        if change == "url":
+            hass.config_entries.async_update_entry(config, data={"url": "http://replacement.invalid"})
+        elif change == "upstream":
+            registry.async_update_entity(camera, new_unique_id=f"{config.entry_id}:camera:replacement")
+        elif change == "removed":
+            await hass.config_entries.async_remove(config.entry_id)
+        return [] if empty else [raw]
+
+    response = SimpleNamespace(status=200, json=AsyncMock(side_effect=received))
+    transport = AsyncMock()
+    transport.__aenter__.return_value = response
+    client = SimpleNamespace(get=Mock(return_value=transport))
+    with (patch("custom_components.sentient.security_events.async_get_clientsession", return_value=client),
+          patch.object(events, "_activity_visits", wraps=events._activity_visits) as visits):
+        result, source = await events.async_activity(camera, since, "person")
+    client.get.assert_called_once()
+    assert client.get.call_args.args[0] == "http://frigate.invalid/api/events"
+    assert client.get.call_args.kwargs["params"]["cameras"] == "garden"
+    assert not events.items  # remote lookup never stores or extends local retention
+    if change != "none":
+        assert (result, source) == (None, None)
+        # Only the initial retained lookup's empty grouping is allowed; no
+        # response data (including absence) is interpreted after source change.
+        assert visits.call_count == 1
+    else:
+        assert source == "Frigate event history"
+        assert visits.call_count == 2
+        if empty:
+            assert result == []
+        else:
+            assert [row["id"] for row in result] == [raw["id"]]
+            remote_rows = visits.call_args.args[0]
+            assert remote_rows[0]["origin"] == origin(old_binding)
+            assert "origin" not in result[0] and "frigate.invalid" not in str(result)

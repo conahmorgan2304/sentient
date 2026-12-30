@@ -76,9 +76,17 @@ async def live_through(hass, freezer, events=EVENTS, until=(18, "20:00")) -> Non
         async_expose_entity(hass, "conversation", entity, True)
     freezer.move_to(at(*until))
     await async_wait_recording_done(hass)
-    for sensor in ROOMS.values():  # reporting right up to now
+    # The scored questions include current back-door state. An unchanged
+    # report (not an opening/closing) makes that known-current fixture
+    # truthful under the conservative contact freshness rule. Dedicated
+    # contact tests separately cover old, unverified event-driven reports.
+    for sensor in (*ROOMS.values(), BACK):  # reporting right up to now
         state = hass.states.get(sensor)
-        hass.states.async_set(sensor, state.state, state.attributes, force_update=True)
+        hass.states.async_set(sensor, state.state, state.attributes, force_update=sensor != BACK)
+        if sensor == BACK:
+            refreshed = hass.states.get(sensor)
+            assert refreshed.last_changed == state.last_changed  # not a fabricated transition
+            assert refreshed.last_reported == dt_util.utcnow()
     await async_wait_recording_done(hass)
 
 

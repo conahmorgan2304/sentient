@@ -2520,5 +2520,13 @@
  "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Việc thích nghi ánh sáng theo chuyển động chỉ học từ những cơ hội được quan sát, không phải từ lịch sử bị thiếu.",
  "Not enough verified motion-light evidence": "Không đủ bằng chứng đã xác minh về đèn cảm biến chuyển động",
  "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Quan sát được cơ hội giữ giờ yên tĩnh trong {a} ngày, không ghi nhận lượt đảo ngược tương ứng",
- "Motion-light change reversed on {a} observed days": "Thay đổi đèn cảm biến chuyển động bị đảo ngược trong {a} ngày quan sát"
+ "Motion-light change reversed on {a} observed days": "Thay đổi đèn cảm biến chuyển động bị đảo ngược trong {a} ngày quan sát",
+ "Place a room part precisely": "Đặt phần phòng chính xác",
+ "Measure from the left or front end of the chosen wall. Leave doors, windows and other mapped areas clear.": "Đo từ đầu bên trái hoặc đầu phía trước của bức tường đã chọn. Giữ cửa ra vào, cửa sổ và các khu vực đã vẽ khác thông thoáng.",
+ "Offset along wall (m)": "Khoảng cách dọc tường (m)",
+ "Preview room part": "Xem trước phần phòng",
+ "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Chọn phần nối liền trống có kích thước hợp lệ, tránh các ô cửa và khu vực đã vẽ hiện có.",
+ "Preview and place precisely measured joined room sections without moving existing fittings.": "Xem trước và đặt các phần phòng nối liền có kích thước chính xác mà không di chuyển thiết bị cố định hiện có.",
+ "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Các câu hỏi về cửa phân biệt trạng thái mở hoặc đóng do cảm biến tiếp xúc báo cáo với trạng thái khóa đã được xác minh.",
+ "Camera history refuses old results when the recording source changes during a request.": "Lịch sử camera từ chối kết quả cũ nếu nguồn ghi hình thay đổi trong quá trình yêu cầu."
 }

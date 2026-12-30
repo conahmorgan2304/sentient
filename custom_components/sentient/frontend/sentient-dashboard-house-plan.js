@@ -7,7 +7,7 @@
  * Metres. x runs left to right, z from the front of the house (-) to the back (+). Shared by the view and the editor.
  */
 import {settle, usual} from "./sentient-dashboard-house-furniture.js";
-import {forgetGround, groundOf} from "./sentient-dashboard-house-ground.js";
+import {forgetGround, groundOf, cornersOf, rectOverlapsOutline, rectOverlapsPiece, sideAt} from "./sentient-dashboard-house-ground.js";
 export const PARTS = ["floors", "rooms", "openings", "stairs", "items"];
 const copy = (value) => JSON.parse(JSON.stringify(value));
 const list = (value) => Array.isArray(value) ? value : [];
@@ -75,13 +75,14 @@ export function openingRuns(home, room, side, walls = wallsOf(home, room.f)) {
 
 /* Precompute opening centres once during a drag, so a large house does not rescan
    every device and room for each possible wall segment. */
-export function openingObstacles(home, floor, ignore) {
+export function openingObstacles(home, floor, ignore, includeOutdoor=false) {
   const rooms=new Map(home.rooms.map((r)=>[r.id,r]));
   return home.openings.flatMap((o)=>{
     const host=rooms.get(o.room);
-    if (o.id===ignore || !host || host.out || host.f!==floor) return [];
-    const axis="NS".includes(o.side)?0:1, off=host.r[{N:1,E:2,S:3,W:0}[o.side]];
-    return [{axis,off,centre:host.r[axis]+o.at*(host.r[axis+2]-host.r[axis]),width:o.w}];
+    if (o.id===ignore || !host || (host.out&&!includeOutdoor) || host.f!==floor) return [];
+    const axis="NS".includes(o.side)?0:1, centre=host.r[axis]+o.at*(host.r[axis+2]-host.r[axis]),
+      off=host.out?sideAt(host,o.side,centre):host.r[{N:1,E:2,S:3,W:0}[o.side]];
+    return [{axis,off,centre,width:o.w,...(host.out&&{out:true})}];
   });
 }
 
@@ -90,11 +91,32 @@ export function openingObstacles(home, floor, ignore) {
    candidate edges with the physical opening spans (including adjacent hosts).
    Match the wall grouping tolerance and retain the usual 5cm clearance. */
 export function roomPartClear(rect, obstacles) {
-  return !obstacles.some(({axis,off,centre,width})=>{
+  return !obstacles.some(({axis,off,centre,width,out})=>{
     const matches=(edge)=>Math.abs(edge-off)<.03||Math.round(edge*20)===Math.round(off*20);
-    return (matches(rect[1-axis])||matches(rect[3-axis]))
-      &&rect[axis]<centre+width/2+.05-1e-8&&rect[axis+2]>centre-width/2-.05+1e-8;
+    const overlaps=out?rect[1-axis]<off+.05&&rect[3-axis]>off-.05:matches(rect[1-axis])||matches(rect[3-axis]);
+    return overlaps&&rect[axis]<centre+width/2+.05-1e-8&&rect[axis+2]>centre-width/2-.05+1e-8;
   });
+}
+
+/* Exact measured section on one selected wall, with an offset from its
+   left/front end. The existing rectangle representation keeps the shared
+   seam open. Never cover another mapped room, garden, opening or fitting. */
+export function measuredRoomPart(home,room,side,offset,width,depth) {
+  if(!room||room.out||!home.rooms.includes(room)||home.rooms.length>=60||!["N","E","S","W"].includes(side)
+      ||![offset,width,depth].every(Number.isFinite)||offset<0||width<.6||depth<.6||width>20||depth>20)return null;
+  const flat="NS".includes(side),axis=flat?0:1,edge=room.r[{N:1,E:2,S:3,W:0}[side]],direction="NW".includes(side)?-1:1;
+  if(offset+width>room.r[axis+2]-room.r[axis]+1e-8)return null;
+  const along=room.r[axis]+offset,outer=Math.min(edge,edge+direction*depth),
+    r=(flat?[along,outer,along+width,outer+depth]:[outer,along,outer+depth,along+width]).map(v=>+v.toFixed(4));
+  // Match the saved precision at the seam, including plans saved before the
+  // editor adopted three-decimal dimensions.
+  if(r.some(v=>Math.abs(v)>200)||r[2]-r[0]<.6-1e-8||r[3]-r[1]<.6-1e-8
+      ||r[axis]<room.r[axis]-1e-8||r[axis+2]>room.r[axis+2]+1e-8)return null;
+  const sameFloor=q=>q.f===room.f;
+  if(home.rooms.some(q=>q!==room&&sameFloor(q)&&rectOverlapsOutline(r,cornersOf(q)))
+      ||[...home.stairs,...home.items].some(q=>sameFloor(q)&&rectOverlapsPiece(r,q))
+      ||!roomPartClear(r,openingObstacles(home,room.f,undefined,true)))return null;
+  return r;
 }
 
 /* Available centre intervals for an opening of the requested width. Keep clear of

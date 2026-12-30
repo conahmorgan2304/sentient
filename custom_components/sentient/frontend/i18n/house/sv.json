@@ -2520,5 +2520,13 @@
  "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Anpassningar av rörelsestyrd belysning lär sig endast av observerade möjligheter, inte av saknad historik.",
  "Not enough verified motion-light evidence": "Inte tillräckligt med verifierade uppgifter om rörelsestyrd belysning",
  "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Tillfällen för tysta timmar observerade under {a} dagar, utan motsvarande registrerade återställningar",
- "Motion-light change reversed on {a} observed days": "Ändringen av rörelsestyrd belysning återställd under {a} observerade dagar"
+ "Motion-light change reversed on {a} observed days": "Ändringen av rörelsestyrd belysning återställd under {a} observerade dagar",
+ "Place a room part precisely": "Placera en rumsdel exakt",
+ "Measure from the left or front end of the chosen wall. Leave doors, windows and other mapped areas clear.": "Mät från den valda väggens vänstra eller främre ände. Håll dörrar, fönster och andra kartlagda områden fria.",
+ "Offset along wall (m)": "Förskjutning längs väggen (m)",
+ "Preview room part": "Förhandsgranska rumsdelen",
+ "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Välj en fri anslutande del med giltiga mått, utanför befintliga öppningar och kartlagda områden.",
+ "Preview and place precisely measured joined room sections without moving existing fittings.": "Förhandsgranska och placera exakt uppmätta sammanhängande rumsdelar utan att flytta befintlig inredning.",
+ "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Frågor om dörrar skiljer mellan kontaktgivarens rapporterade öppna eller stängda läge och en verifierad låsavläsning.",
+ "Camera history refuses old results when the recording source changes during a request.": "Kamerahistoriken avvisar gamla resultat om inspelningskällan ändras under en begäran."
 }

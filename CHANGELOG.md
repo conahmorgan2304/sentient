@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.33.0
+
+- **Measured joined room sections:** choose a wall side and exact offset, width and outward depth, preview the proposed rectangular section before adding, and revalidate its footprint, real openings, other same-floor hosts, stairs, rotated items and mapped garden ground at confirmation. Existing automatic placement remains; keep room identity, fittings, sensor links, undo and reopen, without new geometry schema or automatic edits.
+- **Local door and lock facts:** distinguish authorised fresh reported open/shut state from a genuine lock/bolt report. Do not infer a bolt from a contact or vice versa; ambiguous, private, unexposed, restored, assumed, unknown and moving reports cannot prove state. Event-driven old values may be described as last reported, not verified current. Preserve ordinary other-device routing and true lock/contact semantics. No device action or AI request for known uncertain data.
+- **Remote camera history:** bind each remote history response to the exact Frigate entry/upstream camera/source resolved at dispatch; recheck on completion before using positive or empty results. Changed or missing source yields unavailable rather than attaching older evidence to a replacement. Same-source history stays unchanged, with internal provenance only and no extra network or paid request.
+
 ## 2.32.0
 
 - **Joined room opening clearance:** when adding a room section, reject any candidate that consumes an existing same-floor door/window opening on a real wall, including neighbouring hosts. Choose the next clear location or hide the operation when none fits. Preserve original layout, linked entities, manual split/join and undo/save/reopen; do not move openings or rewrite existing plans.

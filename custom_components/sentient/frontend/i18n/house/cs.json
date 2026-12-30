@@ -2520,5 +2520,13 @@
  "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Přizpůsobování osvětlení podle pohybu se učí pouze z pozorovaných příležitostí, nikoli z chybějící historie.",
  "Not enough verified motion-light evidence": "Nedostatek ověřených údajů o světle s detekcí pohybu",
  "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Příležitosti k dodržení klidové doby pozorovány po {a} dnů, bez odpovídajících zaznamenaných zrušení",
- "Motion-light change reversed on {a} observed days": "Změna světla s detekcí pohybu vrácena v {a} pozorovaných dnech"
+ "Motion-light change reversed on {a} observed days": "Změna světla s detekcí pohybu vrácena v {a} pozorovaných dnech",
+ "Place a room part precisely": "Přesně umístit část místnosti",
+ "Measure from the left or front end of the chosen wall. Leave doors, windows and other mapped areas clear.": "Měřte od levého nebo předního konce vybrané stěny. Nezakrývejte dveře, okna ani jiné zakreslené plochy.",
+ "Offset along wall (m)": "Odstup podél stěny (m)",
+ "Preview room part": "Náhled části místnosti",
+ "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Zvolte volnou navazující část s platnými rozměry, mimo stávající otvory a zakreslené plochy.",
+ "Preview and place precisely measured joined room sections without moving existing fittings.": "Zobrazte náhled a přesně umístěte spojené části místností bez přesouvání stávajícího vybavení.",
+ "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Odpovědi na otázky o dveřích rozlišují otevřený či zavřený stav hlášený kontaktním čidlem od ověřeného stavu zámku.",
+ "Camera history refuses old results when the recording source changes during a request.": "Historie kamer odmítne staré výsledky, pokud se během požadavku změní zdroj záznamu."
 }

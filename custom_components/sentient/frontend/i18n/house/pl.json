@@ -2520,5 +2520,13 @@
  "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Dostosowywanie oświetlenia zależnego od ruchu uczy się wyłącznie z zaobserwowanych okazji, nie z brakujących danych historycznych.",
  "Not enough verified motion-light evidence": "Za mało zweryfikowanych danych o oświetleniu reagującym na ruch",
  "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Okazje do zachowania ciszy zaobserwowano przez {a} dni, bez zarejestrowanych powiązanych cofnięć",
- "Motion-light change reversed on {a} observed days": "Zmianę oświetlenia reagującego na ruch cofnięto w {a} obserwowanych dniach"
+ "Motion-light change reversed on {a} observed days": "Zmianę oświetlenia reagującego na ruch cofnięto w {a} obserwowanych dniach",
+ "Place a room part precisely": "Precyzyjnie umieść część pomieszczenia",
+ "Measure from the left or front end of the chosen wall. Leave doors, windows and other mapped areas clear.": "Mierz od lewego lub przedniego końca wybranej ściany. Pozostaw wolne drzwi, okna i inne zaznaczone obszary.",
+ "Offset along wall (m)": "Przesunięcie wzdłuż ściany (m)",
+ "Preview room part": "Podgląd części pomieszczenia",
+ "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Wybierz wolną połączoną część o prawidłowych wymiarach, poza istniejącymi otworami i zaznaczonymi obszarami.",
+ "Preview and place precisely measured joined room sections without moving existing fittings.": "Wyświetlaj podgląd i umieszczaj precyzyjnie wymierzone połączone części pomieszczeń bez przesuwania istniejącego wyposażenia.",
+ "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Pytania o drzwi rozróżniają zgłoszony przez czujnik kontaktowy stan otwarcia lub zamknięcia od zweryfikowanego stanu zamka.",
+ "Camera history refuses old results when the recording source changes during a request.": "Historia kamer odrzuca stare wyniki, gdy źródło nagrań zmienia się w trakcie żądania."
 }
