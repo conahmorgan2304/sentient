@@ -2528,5 +2528,19 @@
  "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Zvolte volnou navazující část s platnými rozměry, mimo stávající otvory a zakreslené plochy.",
  "Preview and place precisely measured joined room sections without moving existing fittings.": "Zobrazte náhled a přesně umístěte spojené části místností bez přesouvání stávajícího vybavení.",
  "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Odpovědi na otázky o dveřích rozlišují otevřený či zavřený stav hlášený kontaktním čidlem od ověřeného stavu zámku.",
- "Camera history refuses old results when the recording source changes during a request.": "Historie kamer odmítne staré výsledky, pokud se během požadavku změní zdroj záznamu."
+ "Camera history refuses old results when the recording source changes during a request.": "Historie kamer odmítne staré výsledky, pokud se během požadavku změní zdroj záznamu.",
+ "Resize a joined section precisely": "Přesně změnit rozměry spojené části",
+ "Choose one wall and move it outwards (positive) or inwards (negative). Other sections and fittings stay in place.": "Vyberte jednu stěnu a posuňte ji ven (kladná hodnota) nebo dovnitř (záporná hodnota). Ostatní části a vybavení zůstanou na místě.",
+ "Wall movement (m)": "Posun stěny (m)",
+ "Apply measurements": "Použít rozměry",
+ "Choose a clear wall movement that keeps this section joined and all fittings in place.": "Vyberte volný posun stěny, který zachová spojení této části a veškeré vybavení na místě.",
+ "A recorded enable reversed the approved stop": "Zaznamenané zapnutí zvrátilo schválené vypnutí",
+ "Not enough verified evidence to judge the stopped automation": "Nedostatek ověřených důkazů k posouzení vypnuté automatizace",
+ "The automation is currently off; its effect is unverified": "Automatizace je nyní vypnutá; její účinek není ověřen",
+ "The automation is currently on; its effect is unverified": "Automatizace je nyní zapnutá; její účinek není ověřen",
+ "Preview precisely resizing a joined room section from one chosen edge without moving existing fittings.": "Prohlédněte si náhled přesné změny velikosti připojené části místnosti od zvolené hrany bez posunutí stávajícího vybavení.",
+ "Local AI learning can compare written daily digests without replacing the ordinary result.": "Učení místní AI může porovnávat písemné denní souhrny, aniž by nahrazovalo běžný výsledek.",
+ "Timeline replay opens the exact selected record rather than another event at the same time.": "Přehrávání časové osy otevře přesně vybraný záznam, nikoli jinou událost ze stejného času.",
+ "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "Odpovědi o bateriích odmítají domnělé hodnoty a respektují soukromá či skrytá zařízení; chybějící historie nemůže prokázat, že automatizace zůstala vypnutá.",
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "Otázky týkající se doby od včerejška používají při změně času správnou místní půlnoc."
 }

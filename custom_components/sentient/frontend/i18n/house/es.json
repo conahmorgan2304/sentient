@@ -2528,5 +2528,19 @@
  "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Elige una sección unida libre con medidas válidas, alejada de las aberturas y zonas dibujadas existentes.",
  "Preview and place precisely measured joined room sections without moving existing fittings.": "Previsualiza y coloca secciones unidas de habitaciones con medidas precisas, sin mover los elementos instalados.",
  "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Las preguntas sobre puertas distinguen el estado abierto o cerrado que indica el contacto de una lectura verificada de la cerradura.",
- "Camera history refuses old results when the recording source changes during a request.": "El historial de cámaras rechaza los resultados antiguos si la fuente de grabación cambia durante una solicitud."
+ "Camera history refuses old results when the recording source changes during a request.": "El historial de cámaras rechaza los resultados antiguos si la fuente de grabación cambia durante una solicitud.",
+ "Resize a joined section precisely": "Redimensionar una sección unida con precisión",
+ "Choose one wall and move it outwards (positive) or inwards (negative). Other sections and fittings stay in place.": "Elige una pared y muévela hacia fuera (positivo) o hacia dentro (negativo). Las demás secciones y elementos instalados permanecen en su sitio.",
+ "Wall movement (m)": "Desplazamiento de pared (m)",
+ "Apply measurements": "Aplicar medidas",
+ "Choose a clear wall movement that keeps this section joined and all fittings in place.": "Elige un desplazamiento libre que mantenga unida esta sección y todos los elementos instalados en su sitio.",
+ "A recorded enable reversed the approved stop": "Una activación registrada revirtió la desactivación aprobada",
+ "Not enough verified evidence to judge the stopped automation": "No hay pruebas verificadas suficientes para evaluar la automatización detenida",
+ "The automation is currently off; its effect is unverified": "La automatización está desactivada actualmente; su efecto no se ha verificado",
+ "The automation is currently on; its effect is unverified": "La automatización está activada actualmente; su efecto no se ha verificado",
+ "Preview precisely resizing a joined room section from one chosen edge without moving existing fittings.": "Previsualiza el cambio preciso del tamaño de una sección unida de una habitación desde el borde que elijas, sin mover los elementos instalados.",
+ "Local AI learning can compare written daily digests without replacing the ordinary result.": "El aprendizaje de la IA local puede comparar resúmenes diarios escritos sin sustituir el resultado habitual.",
+ "Timeline replay opens the exact selected record rather than another event at the same time.": "La reproducción de la cronología abre exactamente el registro seleccionado en lugar de otro evento de la misma hora.",
+ "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "Las respuestas sobre baterías rechazan las lecturas supuestas y respetan los dispositivos privados u ocultos; la ausencia de historial no demuestra que una automatización permaneciera desactivada.",
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "Las preguntas sobre lo ocurrido desde ayer utilizan la medianoche local correcta cuando cambia la hora."
 }

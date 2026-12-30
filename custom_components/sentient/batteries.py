@@ -31,6 +31,8 @@ LOW_QUESTION = re.compile(
 )
 _UNSAFE_NAME = re.compile(r"\b(?:and|or|then|not|never|if|when|why|how|last|yesterday|earlier|before|after|tomorrow|today|every|all)\b", re.I)
 _BATTERY_SUFFIX = re.compile(r"\s+battery(?:\+|\s+(?:level|type))?$", re.I)
+UNVERIFIED = "I can't identify one authorised battery reading for that request."
+NO_REPORTS = "I don't have any usable battery reports I can share."
 _GENERIC = {"sensor", "battery", "batteries", "the", "s", "level", "how", "much", "left",
             "contact", "type", "kind", "size"}
 
@@ -47,11 +49,11 @@ def _name_text(value):
 
 
 def _readings(hass, readable, *, name="", forecasts=(), exact=False):
-    """Return (numeric level, public report) pairs, optionally requiring one exact device match."""
+    """Return (level/report pairs, exact match count), resolving scope before access."""
     entities, devices = er.async_get(hass), dr.async_get(hass)
     wanted = _words(name)
     if exact and not wanted:
-        return []
+        return [], 0
     estimates = {row["entity_id"]: row for row in forecasts}
     groups = {}
     for state in hass.states.async_all("sensor"):
@@ -73,15 +75,18 @@ def _readings(hass, readable, *, name="", forecasts=(), exact=False):
         if device:
             candidates.extend((device.name_by_user, device.name))
         aliases = [alias for candidate in candidates if (alias := _name_text(candidate))]
-        level = percentage(state.state, attrs.get("unit_of_measurement", "%")) if has_level and not attrs.get("restored") else None
+        # Battery reports are often event-driven; age alone does not prove
+        # staleness. Assumed/restored values are not actual reported charge.
+        level = (percentage(state.state, attrs.get("unit_of_measurement", "%"))
+                 if has_level and not attrs.get("restored") and not attrs.get("assumed_state") else None)
         # Battery Notes can publish a companion Battery+ entity for the same
         # percentage sensor. Keep separate batteries on the same device distinct.
         key = (device.id, label.casefold()) if device and has_display_label else state.entity_id
         groups.setdefault(key, []).append((state, label, level, aliases, battery_notes))
 
     results = []
-    matches = 0
-    for group in groups.values():
+    matched_keys = set()
+    for key, group in groups.items():
         words = set().union(*(_words(" ".join((state.entity_id, label, *aliases)))
                               for state, label, _, aliases, _ in group))
         if exact:
@@ -92,7 +97,7 @@ def _readings(hass, readable, *, name="", forecasts=(), exact=False):
                        for state, label, _, aliases, _ in group
                        for candidate in (state.object_id, label, *aliases)):
                 continue
-            matches += 1
+            matched_keys.add(key)
             group = [row for row in group if readable(row[0].entity_id)]
             if not group:
                 continue
@@ -116,39 +121,69 @@ def _readings(hass, readable, *, name="", forecasts=(), exact=False):
             if forecast.get("source_unverified"):
                 report["drain_estimate_source_unverified"] = True
         results.append((level, report))
-    if exact and matches != 1:
-        return []
+    if exact:
+        # A registered battery without a current state still counts as a
+        # possible match. Never silently choose a different battery just
+        # because the other sensor is unavailable/hidden.
+        for entry in entities.entities.values():
+            if (entry.domain != "sensor" or hass.states.get(entry.entity_id) is not None
+                    or "battery" not in (entry.device_class, entry.original_device_class)):
+                continue
+            device = devices.async_get(entry.device_id) if entry.device_id else None
+            label = _BATTERY_SUFFIX.sub("", _name_text(entry.name or entry.original_name)).strip()
+            aliases = text_aliases(hass, entry)
+            if device:
+                aliases.extend((device.name_by_user, device.name))
+            labels = (entry.entity_id.split(".", 1)[1], label, *aliases)
+            if any(wanted == _words(candidate) for candidate in labels if isinstance(candidate, str)):
+                key = (device.id, label.casefold()) if device and label else entry.entity_id
+                matched_keys.add(key)
+        if len(matched_keys) != 1:
+            return [], len(matched_keys)
     results.sort(key=lambda item: (item[0] is None, round(item[0]) if item[0] is not None else 0))
-    return results
+    return results, len(matched_keys)
 
 
 def readings(hass, readable, *, name="", forecasts=()):
     """Return distinct battery reports, including metadata and unknown levels."""
-    return [report for _, report in _readings(hass, readable, name=name, forecasts=forecasts)]
+    rows, _ = _readings(hass, readable, name=name, forecasts=forecasts)
+    return [report for _, report in rows]
 
 
-def _permitted(hass, readable, entity_id):
+def permitted(hass, rt, readable, entity_id):
+    """Battery diagnostics may be read beyond control exposure, never private or hidden."""
     state = hass.states.get(entity_id)
-    return (readable(entity_id) and state is not None
-            and not sensitive_reading(entity_id.replace("_", " ") + " " + _name_text(state.name)))
+    if not readable(entity_id) or state is None:
+        return False
+    entry = er.async_get(hass).async_get(entity_id)
+    if entry is not None and (entry.disabled_by or entry.hidden_by):
+        return False
+    device = dr.async_get(hass).async_get(entry.device_id) if entry and entry.device_id else None
+    profiles = getattr(rt, "profiles", None)
+    private = getattr(profiles, "for_area", None)
+    if callable(private) and any((private(area) or {}).get("private") for area in
+                                 (getattr(entry, "area_id", None), getattr(device, "area_id", None)) if area):
+        return False
+    labels = (entity_id, state.name, getattr(entry, "name", None), getattr(entry, "original_name", None),
+              getattr(device, "name", None), getattr(device, "name_by_user", None), *text_aliases(hass, entry))
+    return not any(sensitive_reading(_name_text(label).replace("_", " ")) for label in labels)
 
 
-def answer_level(hass, readable, match):
+def answer_level(hass, rt, readable, match):
     """Speak only a single clearly grounded device's last reported charge."""
     name = next(value for value in match.groupdict().values() if value is not None)
     if _UNSAFE_NAME.search(name):
         return None
-
-    reports = _readings(hass, lambda eid: _permitted(hass, readable, eid), name=name, exact=True)
+    reports, matches = _readings(hass, lambda eid: permitted(hass, rt, readable, eid), name=name, exact=True)
     if len(reports) != 1:
-        return None
+        return UNVERIFIED if matches else None
     _, row = reports[0]
     if row["level"] == "unavailable":
         return f"I don't have a usable battery reading for the {row['name']} right now."
     return f"The {row['name']} last reported {row['level']} battery."
 
 
-def answer_low(hass, readable, options):
+def answer_low(hass, rt, readable, options):
     """Apply the user's low battery threshold to reported values, never inferred drain."""
     from .const import CONF_BATTERY_THRESHOLD, DEFAULT_BATTERY_THRESHOLD
     from .numeric import finite_float
@@ -157,9 +192,9 @@ def answer_low(hass, readable, options):
     if threshold is None or not 0 <= threshold <= 100:
         return None
 
-    rows = _readings(hass, lambda eid: _permitted(hass, readable, eid))
+    rows, _ = _readings(hass, lambda eid: permitted(hass, rt, readable, eid))
     if not rows:
-        return None
+        return NO_REPORTS
     known = sum(level is not None for level, _ in rows)
     if not known:
         return "None of the battery reports I can read has a usable level right now."
@@ -178,11 +213,14 @@ def answer_low(hass, readable, options):
     return text
 
 
-def answer_type(hass, readable, name):
-    """A spoken answer for the explicit device replacement-battery question."""
-    reports = readings(hass, readable, name=name)
-    if len(reports) > 1:
-        return "Which device do you mean? " + ", ".join(row["name"] for row in reports[:4]) + "."
+def answer_type(hass, rt, readable, name):
+    """A spoken answer for one explicitly identified replacement battery."""
+    if _UNSAFE_NAME.search(name):
+        return None
+    pairs, matches = _readings(hass, lambda eid: permitted(hass, rt, readable, eid), name=name, exact=True)
+    reports = [report for _, report in pairs]
+    if matches and len(reports) != 1:
+        return UNVERIFIED
     if not reports or not (kind := reports[0].get("battery_type")):
         return "I don't have a replacement battery type recorded for that device."
     row = reports[0]

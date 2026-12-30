@@ -2528,5 +2528,19 @@
  "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "请选择尺寸有效且空旷的相连区域，避开现有开口和已绘制区域。",
  "Preview and place precisely measured joined room sections without moving existing fittings.": "预览并放置精确测量的相连房间区域，无需移动现有设施。",
  "Door questions distinguish a reported open or shut contact from a verified lock reading.": "门的相关问题会区分接触传感器报告的开关状态与已验证的门锁状态。",
- "Camera history refuses old results when the recording source changes during a request.": "若请求期间录像来源发生变化，摄像头历史记录会拒绝旧结果。"
+ "Camera history refuses old results when the recording source changes during a request.": "若请求期间录像来源发生变化，摄像头历史记录会拒绝旧结果。",
+ "Resize a joined section precisely": "精确调整相连区域的大小",
+ "Choose one wall and move it outwards (positive) or inwards (negative). Other sections and fittings stay in place.": "选择一面墙并向外（正值）或向内（负值）移动。其他区域和设施保持原位。",
+ "Wall movement (m)": "墙壁移动距离（m）",
+ "Apply measurements": "应用尺寸",
+ "Choose a clear wall movement that keeps this section joined and all fittings in place.": "请选择无障碍的墙壁移动方式，确保该区域保持相连且所有设施留在原位。",
+ "A recorded enable reversed the approved stop": "记录到的一次启用撤销了已获批准的停用",
+ "Not enough verified evidence to judge the stopped automation": "没有足够的已验证证据来评估已停用的自动化",
+ "The automation is currently off; its effect is unverified": "自动化目前已关闭；效果尚未验证",
+ "The automation is currently on; its effect is unverified": "自动化目前已启用；效果尚未验证",
+ "Preview precisely resizing a joined room section from one chosen edge without moving existing fittings.": "从选定的一侧边缘预览精确调整相连房间区段的大小，而不移动现有设施和家具。",
+ "Local AI learning can compare written daily digests without replacing the ordinary result.": "本地 AI 在学习时可以比较书面每日摘要，而不替换原本的结果。",
+ "Timeline replay opens the exact selected record rather than another event at the same time.": "时间线回放会打开准确选定的记录，而不是同一时刻的另一项事件。",
+ "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "电池相关回答会拒绝推测的读数，并尊重私密或隐藏设备；缺少历史记录不能证明自动化始终处于关闭状态。",
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "时钟调整时，关于昨天以来的问题会使用正确的当地午夜作为起点。"
 }

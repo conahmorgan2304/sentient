@@ -496,12 +496,17 @@ test("Timeline review opens retained context, returns to normal list and hides c
             window.__contextRequest = msg;
             return Promise.resolve({from: msg.item_time, to: msg.item_time,
               anchor_start: msg.item_time, anchor_end: msg.item_time, evidence:[],
-              items:[{time:msg.item_time, kind:"noticed", text:"Retained nearby record"}], total:1});
+              items:[{time:msg.item_time, kind:"noticed", text:"Retained nearby record"},
+                {time:msg.item_time, kind:"noticed", text:"Selected record", anchor:true}], total:2});
           };
         });
+        const selectedKey = await page.evaluate(() => window.__panel.shadowRoot.querySelector('[data-act="tlcontext"]').dataset.value);
+        assert.equal(selectedKey.length, 64);
         assert.ok(await tap(page, "tlcontext"));
         await page.waitForFunction(() => window.__panel.shadowRoot.getElementById("tlcontext").textContent.includes("Retained nearby record"));
         assert.equal(await page.evaluate(() => window.__contextRequest.type), "sentient/timeline/context");
+        assert.equal(await page.evaluate(() => window.__contextRequest.item_key), selectedKey);
+        assert.equal(await page.evaluate(() => window.__panel.shadowRoot.querySelector(".context-anchor[aria-current=true] b").textContent.includes("Selected record")), true);
         assert.equal(await page.evaluate(() => window.__panel.shadowRoot.getElementById("tllist").hidden), true);
         assert.ok(await tap(page, "tlcontextback"));
         assert.equal(await page.evaluate(() => window.__panel.shadowRoot.getElementById("tlcontext").hidden), true);
@@ -600,7 +605,7 @@ test("Timeline refreshes corrected rows once per burst without losing filter, sc
       window.__tlRequests = 0;
       window.__tlRows = [
         {kind:"visitor", time:at(500), text:"Someone at the door"},
-        {kind:"held", time:at(86400000), last:at(1000), text:"Rain expected", detail:"held back: quiet hours"},
+        {kind:"held", time:at(86400000), last:at(1000), text:"Rain expected", detail:"held back: quiet hours", replay_key:"held-retry-key"},
         ...Array.from({length:40}, (_, i) => ({kind:"held", time:at(60000*(i+1)), text:"Other held record " + i})),
       ];
       hass.connection.subscribeEvents = (fn, name) => {
@@ -614,8 +619,9 @@ test("Timeline refreshes corrected rows once per burst without losing filter, sc
         }
         if (msg.type === "sentient/timeline/context") {
           window.__tlSelected = msg.item_time;
+          window.__tlSelectedKey = msg.item_key;
           return Promise.resolve({from:msg.item_time, to:msg.item_time, anchor_start:msg.item_time,
-            anchor_end:msg.item_time, evidence:[], items:[{time:msg.item_time, kind:"held", text:"Retained retry", occurrence:"last"}], total:1});
+            anchor_end:msg.item_time, evidence:[], items:[{time:msg.item_time, kind:"held", text:"Retained retry", occurrence:"last", anchor:true}], total:1});
         }
         return original(msg);
       };
@@ -651,6 +657,8 @@ test("Timeline refreshes corrected rows once per burst without losing filter, sc
     await tap(page, "tlcontext");
     await page.waitForFunction(() => window.__panel.shadowRoot.getElementById("tlcontext").textContent.includes("Retained retry"));
     assert.equal(await page.evaluate(() => window.__tlSelected), refreshed.wanted);
+    assert.equal(await page.evaluate(() => window.__tlSelectedKey), "held-retry-key");
+    assert.ok(await page.evaluate(() => window.__panel.shadowRoot.querySelector(".context-anchor")?.textContent.includes("Retained retry")));
     await page.evaluate(() => window.__tlHandlers.sentient_timeline_changed({data:{}}));
     await page.waitForTimeout(500);
     assert.equal(await page.evaluate(() => window.__tlRequests), 3);

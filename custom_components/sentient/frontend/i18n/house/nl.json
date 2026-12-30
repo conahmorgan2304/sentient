@@ -2528,5 +2528,19 @@
  "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Kies een vrij aansluitend deel met geldige afmetingen, buiten bestaande openingen en ingetekende gebieden.",
  "Preview and place precisely measured joined room sections without moving existing fittings.": "Bekijk en plaats nauwkeurig opgemeten verbonden kamerdelen zonder bestaande voorzieningen te verplaatsen.",
  "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Vragen over deuren onderscheiden een door de contactsensor gemelde open of gesloten toestand van een geverifieerde slotstand.",
- "Camera history refuses old results when the recording source changes during a request.": "De camerageschiedenis verwerpt oude resultaten wanneer de opnamebron tijdens een verzoek verandert."
+ "Camera history refuses old results when the recording source changes during a request.": "De camerageschiedenis verwerpt oude resultaten wanneer de opnamebron tijdens een verzoek verandert.",
+ "Resize a joined section precisely": "Een verbonden deel nauwkeurig vergroten of verkleinen",
+ "Choose one wall and move it outwards (positive) or inwards (negative). Other sections and fittings stay in place.": "Kies één muur en verplaats deze naar buiten (positief) of naar binnen (negatief). Andere delen en voorzieningen blijven op hun plaats.",
+ "Wall movement (m)": "Muurverplaatsing (m)",
+ "Apply measurements": "Afmetingen toepassen",
+ "Choose a clear wall movement that keeps this section joined and all fittings in place.": "Kies een vrije muurverplaatsing waarbij dit deel verbonden blijft en alle voorzieningen op hun plaats blijven.",
+ "A recorded enable reversed the approved stop": "Een geregistreerde inschakeling draaide de goedgekeurde uitschakeling terug",
+ "Not enough verified evidence to judge the stopped automation": "Niet genoeg geverifieerd bewijs om de gestopte automatisering te beoordelen",
+ "The automation is currently off; its effect is unverified": "De automatisering staat momenteel uit; het effect is niet geverifieerd",
+ "The automation is currently on; its effect is unverified": "De automatisering staat momenteel aan; het effect is niet geverifieerd",
+ "Preview precisely resizing a joined room section from one chosen edge without moving existing fittings.": "Bekijk vooraf hoe een verbonden kamergedeelte nauwkeurig vanaf één gekozen rand wordt vergroot of verkleind zonder bestaande inrichting te verplaatsen.",
+ "Local AI learning can compare written daily digests without replacing the ordinary result.": "Leren met lokale AI kan schriftelijke dagoverzichten vergelijken zonder het gewone resultaat te vervangen.",
+ "Timeline replay opens the exact selected record rather than another event at the same time.": "Bij het afspelen van de tijdlijn wordt exact de geselecteerde registratie geopend, in plaats van een andere gebeurtenis op hetzelfde tijdstip.",
+ "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "Antwoorden over batterijen wijzen aangenomen meetwaarden af en respecteren privé- of verborgen apparaten; ontbrekende geschiedenis bewijst niet dat een automatisering uitgeschakeld bleef.",
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "Vragen over gebeurtenissen sinds gisteren gebruiken bij de tijdswisseling de juiste lokale middernacht."
 }

@@ -3489,15 +3489,19 @@ def ws_timeline(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
     if entry is None:
         connection.send_error(msg["id"], "not_loaded", "Sentient is not set up")
         return
-    items = entry.runtime_data.timeline.since(msg["hours"], msg.get("kinds"), msg["limit"])
+    rt = entry.runtime_data
+    items = rt.timeline.since(msg["hours"], msg.get("kinds"), msg["limit"])
+    can_replay = connection.user.is_admin and not rt.speech.guest_mode
     connection.send_result(msg["id"], {"items": [
-        {key: value for key, value in item.items() if key != "announcement_route"} for item in items]})
+        {**{key: value for key, value in item.items() if key != "announcement_route"},
+         **({"replay_key": rt.timeline.replay_key(item)} if can_replay else {})} for item in items]})
 
 
 @websocket_api.websocket_command({
     vol.Required("type"): "sentient/timeline/context",
     vol.Exclusive("incident_id", "anchor"): vol.All(str, vol.Length(min=1, max=100)),
     vol.Exclusive("item_time", "anchor"): vol.All(str, vol.Length(min=1, max=100)),
+    vol.Optional("item_key"): vol.All(str, vol.Length(min=64, max=64)),
     vol.Exclusive("receipt_id", "anchor"): vol.All(str, vol.Length(min=1, max=100)),
 })
 @websocket_api.require_admin
@@ -3512,8 +3516,16 @@ async def ws_timeline_context(hass: HomeAssistant, connection, msg: dict[str, An
     if rt.speech.guest_mode:
         connection.send_error(msg["id"], "private", "Replay unavailable in guest mode")
         return
+    user = await hass.auth.async_get_user(connection.user.id)
+    if (_entry(hass) is not entry or entry.runtime_data is not rt or rt.speech.guest_mode
+            or user is None or not user.is_active or not user.is_admin):
+        connection.send_error(msg["id"], "private", "Replay unavailable")
+        return
     evidence = []
-    anchor = None
+    anchor = anchor_time = None
+    if "item_key" in msg and "item_time" not in msg:
+        connection.send_error(msg["id"], "invalid", "Choose a timeline record")
+        return
     if "incident_id" in msg:
         incident = next((row for row in rt.incidents.items if row.get("id") == msg["incident_id"]), None)
         if not rt.incidents.enabled or incident is None:
@@ -3532,22 +3544,23 @@ async def ws_timeline_context(hass: HomeAssistant, connection, msg: dict[str, An
         ]
         evidence.sort(key=lambda row: row.get("time", ""))
     elif "receipt_id" in msg:
-        user = await hass.auth.async_get_user(connection.user.id)
-        if _entry(hass) is not entry or entry.runtime_data is not rt or rt.speech.guest_mode:
-            connection.send_error(msg["id"], "private", "Replay unavailable in guest mode")
-            return
         anchor = rt.task_inbox.timeline_anchor(msg["receipt_id"], user)
         if anchor is None:
             connection.send_error(msg["id"], "not_found", "That record is no longer available")
             return
         start = end = dt_util.parse_datetime(anchor["time"])
     elif "item_time" in msg:
-        item = next((row for row in rt.timeline.items
-                     if msg["item_time"] in (row.get("time"), row.get("last"))), None)
-        if item is None:
+        anchor_time = msg["item_time"]
+        matches = [row for row in rt.timeline.items if anchor_time in (row.get("time"), row.get("last"))
+                   and ("item_key" not in msg or rt.timeline.replay_key(row) == msg["item_key"])]
+        # A timestamp alone remains supported for older panels only when it
+        # selects one record. A changed, replaced or ambiguous row must never
+        # quietly open a neighbouring record's replay instead.
+        if len(matches) != 1:
             connection.send_error(msg["id"], "not_found", "That record is no longer available")
             return
-        start = end = dt_util.parse_datetime(msg["item_time"])
+        anchor = matches[0]
+        start = end = dt_util.parse_datetime(anchor_time)
     else:
         connection.send_error(msg["id"], "invalid", "Choose an incident or a timeline record")
         return
@@ -3555,7 +3568,7 @@ async def ws_timeline_context(hass: HomeAssistant, connection, msg: dict[str, An
             or end < start or end > dt_util.utcnow():
         connection.send_error(msg["id"], "invalid", "The record has an invalid time")
         return
-    result = rt.timeline.context_window(start, end, anchor_item=anchor)
+    result = rt.timeline.context_window(start, end, anchor_item=anchor, anchor_time=anchor_time)
     connection.send_result(msg["id"], {**result, "evidence": evidence})
 
 

@@ -15,6 +15,13 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.34.0": [
+        "Preview precisely resizing a joined room section from one chosen edge without moving existing fittings.",
+        "Local AI learning can compare written daily digests without replacing the ordinary result.",
+        "Timeline replay opens the exact selected record rather than another event at the same time.",
+        "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.",
+        "Since-yesterday questions use the correct local midnight when the clocks change.",
+    ],
     "2.33.0": [
         "Preview and place precisely measured joined room sections without moving existing fittings.",
         "Door questions distinguish a reported open or shut contact from a verified lock reading.",

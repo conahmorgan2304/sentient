@@ -158,11 +158,14 @@ class Thinker:
         from .brain import TOGGLES
 
         since = dt_util.utcnow().timestamp() - adapt.DAYS * 86400
-        rows = await brain.ledger.async_changes(since=since, domains=list(TOGGLES), limit=ROWS)
+        domains = list(TOGGLES)
+        if any(i["kind"] == "adapt_stop" and not i.get("outcome") for i in self.ideas.done):
+            domains.append("automation")  # only while a stopped automation needs a review
+        rows = await brain.ledger.async_changes(since=since, domains=domains, limit=ROWS)
         groups = {s.entity_id for s in self.hass.states.async_all()
                   if isinstance(s.attributes.get("entity_id"), (list, tuple))}
         manual_on = [r for r in rows if r["cause"] in ("person", "voice") and r["old"] == "off" and r["new"] == "on"]
-        return adapt.acts(reversed(rows), groups), len(rows) < ROWS, manual_on
+        return adapt.acts((r for r in reversed(rows) if r["domain"] != "automation"), groups), len(rows) < ROWS, manual_on
 
     # ----- what people keep putting back ------------------------------------------------------
     async def _change_for(self, habit: dict[str, Any]) -> str | None:
@@ -398,7 +401,8 @@ class Thinker:
                 if len(mine) < adapt.MIN_DAYS:
                     continue  # it hasn't done enough yet to tell
             elif item["kind"] == "adapt_stop":
-                self.ideas.settle(item, "helped", "it has stayed off for a week")
+                outcome, why = self._judge_stop(item, when, manual_on)
+                self.ideas.settle(item, outcome, why)
                 continue
             else:
                 mine = [a for a in since if a["entity"] == data["entity"] and a["who"] == data["who"] and a["to"] == data["to"]]
@@ -407,6 +411,31 @@ class Thinker:
             self.ideas.settle(item, "helped" if ok else "did not help",
                               f"put back {back} time{'s' if back != 1 else ''} since"
                               + ("" if item["kind"] == "draft" else f", {data['times']} in the fortnight before"))
+
+    def _judge_stop(self, item: dict[str, Any], when: datetime,
+                     manual_on: list[dict[str, Any]] | None) -> tuple[str, str]:
+        """A disabled automation's empty action history is not proof of benefit or continuous disablement."""
+        unknown = ("unverified", "Not enough verified evidence to judge the stopped automation")
+        binding = (item.get("undo") or {}).get("stop_source")
+        state, current = self._stop_source(item["data"].get("automation"))
+        if (not binding or binding != current or state is None
+                or state.last_changed > dt_util.utcnow()
+                or state.attributes.get("restored") or state.attributes.get("assumed_state")):
+            return unknown
+        if state.state == "off":
+            return "unverified", "The automation is currently off; its effect is unverified"
+        if state.state != "on":
+            return unknown
+        # Do not mistake a restart, replacement, attribute refresh, or another
+        # automation's command for a deliberate reversal of this approved change.
+        # The existing ledger read contains signed off-to-on transitions only.
+        changed = state.last_changed.timestamp()
+        deadline = (when + JUDGE_AFTER).timestamp()
+        if when.timestamp() < changed <= deadline and any(
+                row["entity"] == state.entity_id and abs(row["ts"] - changed) <= 1
+                for row in (manual_on or [])):
+            return "did not help", "A recorded enable reversed the approved stop"
+        return "unverified", "The automation is currently on; its effect is unverified"
 
     def _judge_motion(self, item: dict[str, Any], acts: list[dict[str, Any]], when: datetime,
                       history_complete: bool, manual_on: list[dict[str, Any]] | None) -> tuple[str, str]:
@@ -499,6 +528,24 @@ class Thinker:
     def _automation_entity(self, item_id: str) -> str | None:
         return next((s.entity_id for s in self.hass.states.async_all("automation") if s.attributes.get("id") == item_id), None)
 
+    def _stop_source(self, item_id: str | None) -> tuple[Any, list | None]:
+        """Resolve one exact automation and bind its registry identity, not just a reusable alias."""
+        try:
+            from homeassistant.helpers import entity_registry as er
+
+            if not item_id:
+                return None, None
+            states = [s for s in self.hass.states.async_all("automation") if s.attributes.get("id") == item_id]
+            if len(states) != 1:
+                return None, None
+            state = states[0]
+            entry = er.async_get(self.hass).async_get(state.entity_id)
+            binding = [entry.id, entry.unique_id, entry.platform, entry.config_entry_id] if entry and not entry.disabled_by else None
+            return state, binding
+        except Exception:  # noqa: BLE001 - missing proof must not prevent the approved change
+            _LOGGER.debug("Stopped automation source could not be verified", exc_info=True)
+            return None, None
+
     async def _switch(self, item_id: str, on: bool) -> bool:
         from .own import own_context
 
@@ -513,9 +560,14 @@ class Thinker:
     async def _do_stop(self, data: dict[str, Any]) -> dict[str, Any]:
         if off := self._off():
             return off
+        before, source = self._stop_source(data["automation"])
         if not await self._switch(data["automation"], False):
             return {"error": "I couldn't switch that automation off"}
-        return {"undo": {"automation": data["automation"]}}
+        after, current = self._stop_source(data["automation"])
+        verified = (source and source == current and before is not None and before.state == "on"
+                    and after is not None and after.state == "off"
+                    and not any(s.attributes.get("restored") or s.attributes.get("assumed_state") for s in (before, after)))
+        return {"undo": {"automation": data["automation"], **({"stop_source": source} if verified else {})}}
 
     async def _undo_stop(self, undo: dict[str, Any]) -> dict[str, Any]:
         return {"done": True} if await self._switch(undo["automation"], True) else {"error": "I couldn't switch it back on"}

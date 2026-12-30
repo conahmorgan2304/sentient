@@ -24,7 +24,7 @@ from .numeric import finite_float
 CONF_BACKGROUND_TRIAL = "ai_routing_background_trial"
 CONF_LOCAL_FAULT_DRAFTS = "ai_routing_local_fault_drafts"
 JOBS = frozenset({"worth saying?", "tomorrow", "overnight reflection", "the story of the day",
-                  "tidy memory", "write up a fault", "briefing", "related words for memories"})
+                  "tidy memory", "write up a fault", "briefing", "related words for memories", "daily digest"})
 KEEP = 30
 KEEP_SECONDS = 14 * 86400
 CONF_TRIAL_DAILY_LIMIT = "ai_routing_background_trial_daily_limit"
@@ -46,7 +46,7 @@ LOCAL_FAULT_MAX_PROMPT = 12000  # bounded generic source and redacted counts, ne
 TRIAL_CHECK = ContextVar("sentient_trial_evidence_check", default=None)
 READINESS_SAMPLES = 20
 READINESS_REVIEWS = 5
-GUARDED_FAMILIES = {"the story of the day", "write up a fault", "tidy memory", "related words for memories"}
+GUARDED_FAMILIES = {"the story of the day", "write up a fault", "tidy memory", "related words for memories", "daily digest"}
 DECISION_FAMILIES = {"worth saying?", "tomorrow"}
 
 
@@ -464,13 +464,14 @@ class BackgroundTrial:
             return
         schema = original_structure if isinstance(original_structure, dict) else data.get("structure")
         result = response.get("data") if isinstance(response, dict) else None
-        # A one-language briefing legitimately asks for plain text, while
+        # A one-language briefing and a written digest ask for plain text;
         # a split spoken/written briefing asks for a structured pair. Neither
         # a string nor a matching structure is evidence of factual accuracy.
-        plain_briefing = kind == "briefing" and original_structure is None and data.get("structure") is None
+        plain_text = (kind in {"briefing", "daily digest"} and original_structure is None
+                      and data.get("structure") is None)
 
         def valid_format(value):
-            if plain_briefing:
+            if plain_text:
                 return isinstance(value, str) and bool(value.strip()) and len(value) <= 6000
             return valid_output(schema, value)
 
@@ -523,7 +524,7 @@ class BackgroundTrial:
                  getattr(rt.speech, "_guest_generation", 0))
         job = {"entity_id": key[1], "task_name": f"Sentient: background trial {kind}",
                "instructions": f"{prompt}\n{hint}" if hint else prompt}
-        if not plain_briefing:
+        if not plain_text:
             job["structure"] = deepcopy(data["structure"])
         owner._routing_alternative_busy = True
         dispatched = False

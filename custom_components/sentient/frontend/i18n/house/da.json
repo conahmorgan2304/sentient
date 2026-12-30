@@ -2528,5 +2528,19 @@
  "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Vælg en fri sammenhængende del med gyldige mål, væk fra eksisterende åbninger og kortlagte områder.",
  "Preview and place precisely measured joined room sections without moving existing fittings.": "Se en forhåndsvisning, og placér præcist opmålte sammenhængende rumdele uden at flytte eksisterende inventar.",
  "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Spørgsmål om døre skelner mellem kontaktens melding om åben eller lukket og en bekræftet låseaflæsning.",
- "Camera history refuses old results when the recording source changes during a request.": "Kamerahistorikken afviser gamle resultater, hvis optagelseskilden ændres under en forespørgsel."
+ "Camera history refuses old results when the recording source changes during a request.": "Kamerahistorikken afviser gamle resultater, hvis optagelseskilden ændres under en forespørgsel.",
+ "Resize a joined section precisely": "Tilpas størrelsen på en sammenhængende del præcist",
+ "Choose one wall and move it outwards (positive) or inwards (negative). Other sections and fittings stay in place.": "Vælg én væg og flyt den udad (positiv) eller indad (negativ). Andre dele og inventar forbliver på plads.",
+ "Wall movement (m)": "Væggens forskydning (m)",
+ "Apply measurements": "Anvend mål",
+ "Choose a clear wall movement that keeps this section joined and all fittings in place.": "Vælg en fri vægforskydning, der bevarer forbindelsen til denne del og alt inventar på plads.",
+ "A recorded enable reversed the approved stop": "En registreret aktivering omgjorde den godkendte deaktivering",
+ "Not enough verified evidence to judge the stopped automation": "Ikke nok bekræftet evidens til at vurdere den stoppede automatisering",
+ "The automation is currently off; its effect is unverified": "Automatiseringen er slået fra nu; virkningen er ikke bekræftet",
+ "The automation is currently on; its effect is unverified": "Automatiseringen er slået til nu; virkningen er ikke bekræftet",
+ "Preview precisely resizing a joined room section from one chosen edge without moving existing fittings.": "Se et eksempel på præcis ændring af størrelsen på en sammenhængende rumdel fra én valgt kant uden at flytte eksisterende inventar.",
+ "Local AI learning can compare written daily digests without replacing the ordinary result.": "Lokal AI kan under sin læring sammenligne skriftlige dagsoversigter uden at erstatte det sædvanlige resultat.",
+ "Timeline replay opens the exact selected record rather than another event at the same time.": "Afspilning af tidslinjen åbner præcis den valgte registrering frem for en anden hændelse på samme tidspunkt.",
+ "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "Batterisvar afviser formodede målinger og respekterer private eller skjulte enheder; manglende historik kan ikke bevise, at en automatisering forblev slået fra.",
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "Spørgsmål om tiden siden i går bruger den korrekte lokale midnat ved skift mellem sommer- og vintertid."
 }

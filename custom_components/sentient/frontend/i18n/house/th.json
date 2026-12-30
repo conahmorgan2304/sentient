@@ -2528,5 +2528,19 @@
  "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "เลือกส่วนที่เชื่อมต่อและว่างโดยมีขนาดที่ถูกต้อง ห่างจากช่องเปิดและพื้นที่ที่ทำแผนที่ไว้เดิม",
  "Preview and place precisely measured joined room sections without moving existing fittings.": "ดูตัวอย่างและวางส่วนห้องที่เชื่อมต่อกันด้วยขนาดที่แม่นยำโดยไม่ย้ายสิ่งติดตั้งเดิม",
  "Door questions distinguish a reported open or shut contact from a verified lock reading.": "คำถามเกี่ยวกับประตูแยกสถานะเปิดหรือปิดที่เซ็นเซอร์สัมผัสรายงานออกจากสถานะตัวล็อกที่ยืนยันแล้ว",
- "Camera history refuses old results when the recording source changes during a request.": "ประวัติกล้องปฏิเสธผลลัพธ์เก่าหากแหล่งบันทึกเปลี่ยนระหว่างคำขอ"
+ "Camera history refuses old results when the recording source changes during a request.": "ประวัติกล้องปฏิเสธผลลัพธ์เก่าหากแหล่งบันทึกเปลี่ยนระหว่างคำขอ",
+ "Resize a joined section precisely": "ปรับขนาดส่วนที่เชื่อมต่ออย่างแม่นยำ",
+ "Choose one wall and move it outwards (positive) or inwards (negative). Other sections and fittings stay in place.": "เลือกผนังหนึ่งด้านแล้วเลื่อนออก (ค่าบวก) หรือเลื่อนเข้า (ค่าลบ) ส่วนอื่นและสิ่งติดตั้งจะอยู่ที่เดิม",
+ "Wall movement (m)": "ระยะเลื่อนผนัง (ม.)",
+ "Apply measurements": "ใช้ขนาดที่วัด",
+ "Choose a clear wall movement that keeps this section joined and all fittings in place.": "เลือกการเลื่อนผนังที่ไม่มีสิ่งกีดขวาง โดยส่วนนี้ยังเชื่อมต่อกันและสิ่งติดตั้งทั้งหมดอยู่ที่เดิม",
+ "A recorded enable reversed the approved stop": "การเปิดใช้งานที่บันทึกไว้ย้อนกลับการหยุดที่ได้รับอนุมัติ",
+ "Not enough verified evidence to judge the stopped automation": "หลักฐานที่ตรวจสอบแล้วไม่เพียงพอสำหรับประเมินระบบอัตโนมัติที่หยุดไว้",
+ "The automation is currently off; its effect is unverified": "ระบบอัตโนมัติปิดอยู่ในขณะนี้ ยังไม่ได้ยืนยันผล",
+ "The automation is currently on; its effect is unverified": "ระบบอัตโนมัติเปิดอยู่ในขณะนี้ ยังไม่ได้ยืนยันผล",
+ "Preview precisely resizing a joined room section from one chosen edge without moving existing fittings.": "ดูตัวอย่างการปรับขนาดส่วนห้องที่เชื่อมต่ออย่างแม่นยำจากขอบที่เลือก โดยไม่ย้ายอุปกรณ์ติดตั้งเดิม",
+ "Local AI learning can compare written daily digests without replacing the ordinary result.": "AI ในเครื่องสามารถเปรียบเทียบสรุปรายวันแบบข้อความระหว่างการเรียนรู้ โดยไม่แทนที่ผลลัพธ์ตามปกติ",
+ "Timeline replay opens the exact selected record rather than another event at the same time.": "การเล่นไทม์ไลน์ย้อนหลังจะเปิดบันทึกที่เลือกไว้อย่างเจาะจง แทนเหตุการณ์อื่นที่เกิดในเวลาเดียวกัน",
+ "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "คำตอบเกี่ยวกับแบตเตอรี่จะไม่ใช้ค่าที่คาดเดาและเคารพอุปกรณ์ส่วนตัวหรือที่ซ่อนไว้ การไม่มีประวัติไม่สามารถพิสูจน์ได้ว่าระบบอัตโนมัติยังคงปิดอยู่",
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "คำถามเกี่ยวกับช่วงเวลาตั้งแต่เมื่อวานใช้เวลาเที่ยงคืนท้องถิ่นที่ถูกต้องเมื่อมีการปรับเวลา"
 }

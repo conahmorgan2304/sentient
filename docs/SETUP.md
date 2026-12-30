@@ -281,7 +281,7 @@ the usual provider.
 
 Once the alternative is configured, **Learn-only background AI trial** in the
 same AI looks settings lets it compare selected structured background jobs and
-short plain-text briefings. A briefing in one language stays a plain-text job;
+short plain-text briefings and written daily digests. A briefing in one language stays a plain-text job;
 its candidate is checked for format only, not factual accuracy.
 Choose a genuinely local AI Task with a zero estimated price before enabling
 it. Sentient keeps the ordinary answer, and never applies, speaks or stores the
@@ -322,7 +322,10 @@ does not modify memory. Nightly related-word tagging also compares the exact
 frozen input IDs and up to eight distinct single words per memory (an explicit
 empty row is valid). The check cannot prove that words are useful synonyms;
 only the ordinary provider can apply tags, and only to a memory whose source
-has not changed. These
+has not changed. A written daily digest compares the same retained event input
+and checks for figures absent from the log and unsupported first-person door
+action claims. A source change cancels the stale comparison. This limited check
+does not prove the summary is factually correct. These
 checks do not ask either model again and never change the served answer. Check
 results are retained only as bounded, anonymous pass/fail metadata for the
 current 14-day comparison window and provider/reasoning profile. Changing the model behind the same Home Assistant entity may not

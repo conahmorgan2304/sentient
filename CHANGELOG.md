@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.34.0
+
+- **Measured room resizing:** preview a signed movement of one chosen edge of an existing joined rectangular section. Preserve stationary openings and fittings in world coordinates, reject detached sections, moved-wall fittings and overlapping mapped room or garden space; revalidate before applying, with ordinary undo, save and reopen.
+- **Local AI daily-digest learning:** compare the ordinary written digest with the alternative model against exactly the same bounded timeline input, only when the existing learning trial is enabled. A source change invalidates the candidate; restricted evidence checks and human review remain separate from semantic accuracy. No extra primary dispatch or candidate serving.
+- **Exact Timeline replay:** identify the selected retained record by its visible evidence and occurrence; retain and highlight that record even when many rows share a timestamp. Stale or ambiguous evidence abstains; existing incident and private receipt paths remain distinct.
+- **Evidence-based battery readings and automation learning:** distinguish assumed/unverified battery readings and keep hidden or private sources out of voice answers; a missing week of automation history is not evidence that a change helped. A verified same-source re-enable can establish reversal without new polling or authority.
+- **Local date boundaries:** "since yesterday" now starts at the correct local midnight on both spring and autumn clock-change days.
+
 ## 2.33.0
 
 - **Measured joined room sections:** choose a wall side and exact offset, width and outward depth, preview the proposed rectangular section before adding, and revalidate its footprint, real openings, other same-floor hosts, stairs, rotated items and mapped garden ground at confirmation. Existing automatic placement remains; keep room identity, fittings, sensor links, undo and reopen, without new geometry schema or automatic edits.

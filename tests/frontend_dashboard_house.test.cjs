@@ -3124,3 +3124,71 @@ test("on a tablet preview measured joined room part despite blocked auto placeme
   assert.deepEqual((await peek()).plan,after);
   const {openingRuns}=await module$("plan");assert(after.openings.every(o=>openingRuns(after,after.rooms[0],o.side).some(w=>w.a<=1.6&&w.b>=2.4)));
 }));
+
+test("precise joined section resize keeps other rooms, real wall openings and physical fittings fixed",async()=>{
+  const {measuredRoomEdge,applyMeasuredRoomEdge,openingRuns}=await module$("plan");
+  const main={id:"main",f:0,r:[0,0,4,4],kind:"none"},part={id:"part",of:"main",f:0,r:[4,1,6,3],kind:"none"},
+    door={id:"door",room:"part",side:"N",at:.35,w:.6,door:1,sensor:"binary_sensor.back"},
+    camera={id:"camera",room:"part",p:[.25,0],h:2.8,aim:90,lenses:"beside",aim2:180},
+    hidden={room:"main",p:[.5,.5],also:[{room:"part",p:[.5,.5]}]},
+    home={rooms:[main,part],openings:[door],stairs:[],items:[{id:"chair",kind:"officechair",f:0,r:[4.3,1.7,4.9,2.4]}],lamps:[],things:[],cameras:[camera],stash:{"light.hidden":hidden}};
+  const before=structuredClone(home),edit=measuredRoomEdge(home,part,"E",.75);
+  assert.deepEqual(edit.r,[4,1,6.75,3]);assert.deepEqual(home,before);
+  assert(applyMeasuredRoomEdge(home,part,"E",.75));assert.deepEqual(main,before.rooms[0]);assert.deepEqual(home.items,before.items);
+  assert.equal(door.sensor,"binary_sensor.back");assert(Math.abs(4+door.at*2.75-4.7)<.001);
+  assert(openingRuns(home,part,"N").some(w=>w.a<=4.4&&w.b>=5));
+  assert(Math.abs(4+camera.p[0]*2.75-4.5)<.001);assert.equal(camera.p[1],0);assert.equal(camera.aim2,180);assert.equal(camera.set,1);
+  assert(Math.abs(4+hidden.also[0].p[0]*2.75-5)<.001);
+  for(const [side,delta] of [["W",-.5],["W",.5],["N",.3],["E",-2.2],["E",Infinity],["E",0]])assert.equal(measuredRoomEdge(home,part,side,delta),null);
+  const cases=[
+    {...home,rooms:[main,part,{id:"other",f:0,r:[6.75,1,8,3]}]},
+    {...home,rooms:[main,part,{id:"yard",f:0,out:1,r:[6.75,1,8,3]}]},
+    {...home,stairs:[{f:0,r:[6.75,1,7.5,3]}]},
+    {...home,items:[...home.items,{id:"new",kind:"bench",f:0,r:[6.8,1,7.3,2]}]},
+    {...home,openings:[...home.openings,{id:"new",room:"part",side:"E",at:.5,w:.8}]},
+    {...home,cameras:[...home.cameras,{id:"edge",room:"part",p:[1,.5]}]},
+    {...home,stash:{...home.stash,"camera.wall":{room:"part",p:[1,.5]}}},
+  ];
+  for(const plan of cases){const saved=structuredClone(plan);assert.equal(applyMeasuredRoomEdge(plan,part,"E",.5),false);assert.deepEqual(plan,saved);}
+  const shrunk=measuredRoomEdge(home,part,"E",-.6);assert.deepEqual(shrunk.r,[4,1,6.15,3]);
+  const overlaps={...home,items:[...home.items,{id:"other",kind:"metalrail",f:0,turn:1,r:[5.6,.6,7.6,.8]}]};
+  assert.equal(measuredRoomEdge(overlaps,part,"E",.5),null,"the rotated obstruction actually crosses the extension");
+  // All four signed directions honour the selected edge, not the old
+  // automatic width/depth heuristic that may move a different wall.
+  for(const [side,base,r] of [
+    ["N",[0,4,4,7],[0,-.5,4,4]],["S",[0,-3,4,0],[0,0,4,4.5]],
+    ["W",[4,0,7,4],[-.5,0,4,4]],["E",[-3,0,0,4],[0,0,4.5,4]],
+  ]){
+    const m={id:"m",f:0,r:base,kind:"none"},p={id:"p",of:"m",f:0,r:[0,0,4,4],kind:"none"},h={rooms:[m,p],items:[],stairs:[],openings:[]};
+    assert.deepEqual(measuredRoomEdge(h,p,side,.5).r,r);
+    assert(applyMeasuredRoomEdge(h,p,side,.5));assert(applyMeasuredRoomEdge(h,p,side,-.5));assert.deepEqual(p.r,[0,0,4,4]);
+  }
+});
+
+test("on a tablet preview and resize an existing joined section while preserving its hidden camera and door",async()=>withPage({width:1024,height:768},async({page,open})=>{
+  await open(true);
+  const main={id:"home",name:"Living room",f:0,r:[0,0,4,4],kind:"none",area:"salotto"},child={id:"part",name:"Living room",f:0,r:[4,1,6,3],kind:"none",of:"home"},
+    plan={floors:[{id:"f0",name:"Ground"}],rooms:[main,child],openings:[{id:"door",name:"Door",room:"part",side:"N",at:.35,w:.6,door:1,sensor:"binary_sensor.back"}],stairs:[],items:[],
+      places:{"camera.hidden":{room:"part",p:[.25,0],h:2.4,wide:90,far:5,aim:180,lenses:"beside",aim2:90,wide2:75,tilt2:35}},hidden:["camera.hidden"]};
+  await page.evaluate(plan=>{settings.house={plan};card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const at=async(x,z)=>{const b=await ed.locator("svg.board").boundingBox(),n=await peek();return [b.x+n.ox+x*n.s,b.y+n.oy+z*n.s];};
+  await page.mouse.click(...await at(5,2));const before=(await peek()).plan;assert.equal((await peek()).sel.id,"part");
+  await ed.locator("summary").filter({hasText:"Resize a joined section precisely"}).click();
+  await ed.locator('[data-roompart="edge"]').selectOption("E");
+  const delta=ed.locator('[data-roompart="delta"]');
+  await delta.fill(".75");await ed.locator("[data-e=preview-roomedge]").click();
+  assert.equal(await ed.locator("[data-roompart-preview]").count(),1);assert.deepEqual((await peek()).plan,before);
+  await delta.fill("-1.9");assert.equal(await ed.locator("[data-roompart-preview]").count(),0);
+  await ed.locator("[data-e=apply-roomedge]").click();assert.deepEqual((await peek()).plan,before);
+  await delta.fill(".75");await ed.locator("[data-e=preview-roomedge]").click();await ed.locator("[data-e=apply-roomedge]").click();
+  const after=(await peek()).plan;
+  assert.deepEqual(after.rooms.find(q=>q.id==="part").r,[4,1,6.75,3]);assert.deepEqual(after.rooms[0],before.rooms[0]);
+  assert.equal(after.openings[0].sensor,before.openings[0].sensor);assert(Math.abs(after.openings[0].at*2.75-.7)<.001);
+  assert(Math.abs(after.places["camera.hidden"].p[0]*2.75-.5)<.001);assert.equal(after.places["camera.hidden"].aim2,90);
+  assert.deepEqual(after.hidden,before.hidden);
+  await ed.locator("[data-e=undo]").click();assert.deepEqual((await peek()).plan,before);
+  await ed.locator("[data-e=redo]").click();assert.deepEqual((await peek()).plan,after);
+  await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,after);
+}));

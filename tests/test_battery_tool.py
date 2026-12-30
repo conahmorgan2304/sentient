@@ -260,13 +260,15 @@ async def test_current_battery_match_is_bounded_and_permission_checked(hass):
     runtime.options["instant_answers"] = True
     user = SimpleNamespace(is_active=True, permissions=SimpleNamespace(check_entity=lambda *_: False))
     with patch.object(hass.auth, "async_get_user", AsyncMock(return_value=user)):
-        assert await async_answer(hass, runtime, "What's the battery level on the back door?", Context(user_id="limited")) is None
+        assert await async_answer(hass, runtime, "What's the battery level on the back door?", Context(user_id="limited")) == (
+            "I can't identify one authorised battery reading for that request.")
     hass.states.async_set("sensor.other_back_door_battery", "12",
                           {"friendly_name": "Back door Battery", "device_class": "battery"})
     user.permissions.check_entity = lambda entity, *_: entity != "sensor.other_back_door_battery"
     with patch.object(hass.auth, "async_get_user", AsyncMock(return_value=user)):
         # An inaccessible equally named device must not silently resolve to the other battery.
-        assert await async_answer(hass, runtime, "What's the battery level on the back door?", Context(user_id="limited")) is None
+        assert await async_answer(hass, runtime, "What's the battery level on the back door?", Context(user_id="limited")) == (
+            "I can't identify one authorised battery reading for that request.")
 
 
 async def test_local_low_battery_list_uses_threshold_unknowns_and_permissions(hass):

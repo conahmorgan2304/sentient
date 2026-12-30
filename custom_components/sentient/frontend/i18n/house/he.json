@@ -2528,5 +2528,19 @@
  "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "בחרו חלק מחובר ופנוי במידות תקינות, הרחק מפתחים קיימים ומאזורים ממופים.",
  "Preview and place precisely measured joined room sections without moving existing fittings.": "הציגו בתצוגה מקדימה והציבו חלקי חדר מחוברים במידות מדויקות, בלי להזיז מתקנים קיימים.",
  "Door questions distinguish a reported open or shut contact from a verified lock reading.": "שאלות על דלתות מבחינות בין מצב פתוח או סגור המדווח בחיישן המגע לבין קריאת מנעול מאומתת.",
- "Camera history refuses old results when the recording source changes during a request.": "היסטוריית המצלמות דוחה תוצאות ישנות כאשר מקור ההקלטה משתנה במהלך בקשה."
+ "Camera history refuses old results when the recording source changes during a request.": "היסטוריית המצלמות דוחה תוצאות ישנות כאשר מקור ההקלטה משתנה במהלך בקשה.",
+ "Resize a joined section precisely": "שינוי מידות מדויק של חלק מחובר",
+ "Choose one wall and move it outwards (positive) or inwards (negative). Other sections and fittings stay in place.": "בחרו קיר אחד והזיזו אותו החוצה (חיובי) או פנימה (שלילי). החלקים והמתקנים האחרים יישארו במקומם.",
+ "Wall movement (m)": "תזוזת הקיר (מ׳)",
+ "Apply measurements": "החלת המידות",
+ "Choose a clear wall movement that keeps this section joined and all fittings in place.": "בחרו תזוזת קיר ללא מכשולים השומרת על חיבור החלק ועל כל המתקנים במקומם.",
+ "A recorded enable reversed the approved stop": "הפעלה מחדש שתועדה ביטלה את ההשבתה שאושרה",
+ "Not enough verified evidence to judge the stopped automation": "אין מספיק ראיות מאומתות להערכת האוטומציה שהופסקה",
+ "The automation is currently off; its effect is unverified": "האוטומציה כבויה כעת; השפעתה לא אומתה",
+ "The automation is currently on; its effect is unverified": "האוטומציה פעילה כעת; השפעתה לא אומתה",
+ "Preview precisely resizing a joined room section from one chosen edge without moving existing fittings.": "תצוגה מקדימה של שינוי מדויק בגודל קטע חדר מחובר מקצה אחד שנבחר, מבלי להזיז את האביזרים הקיימים.",
+ "Local AI learning can compare written daily digests without replacing the ordinary result.": "הלמידה של הבינה המלאכותית המקומית יכולה להשוות סיכומים יומיים כתובים מבלי להחליף את התוצאה הרגילה.",
+ "Timeline replay opens the exact selected record rather than another event at the same time.": "שחזור ציר הזמן פותח בדיוק את הרשומה שנבחרה במקום אירוע אחר באותו זמן.",
+ "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "תשובות על סוללות דוחות קריאות משוערות ומכבדות מכשירים פרטיים או מוסתרים; היעדר היסטוריה אינו מוכיח שאוטומציה נשארה כבויה.",
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "שאלות על מה שקרה מאז אתמול משתמשות בחצות המקומי הנכון בעת שינוי השעון."
 }

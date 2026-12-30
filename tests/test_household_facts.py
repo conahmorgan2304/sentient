@@ -76,6 +76,17 @@ def test_the_day_the_clocks_change_is_the_right_length():
     assert day.end - day.start == timedelta(hours=25)
 
 
+@pytest.mark.parametrize(("local_now", "day_hours"), [
+    ("2026-03-09T12:00:00", 23), ("2026-11-02T12:00:00", 25),
+])
+def test_since_yesterday_starts_at_local_midnight_across_clock_change(local_now, day_hours):
+    now = dt_util.as_utc(dt_util.parse_datetime(local_now).replace(tzinfo=dt_util.get_default_time_zone()))
+    yesterday = facts.window("yesterday", now)
+    since = facts.window("since yesterday", now)
+    assert yesterday.end - yesterday.start == timedelta(hours=day_hours)
+    assert since.start == yesterday.start and since.end == now
+
+
 @pytest.mark.parametrize("text", [
     "Turn on the kitchen light", "Open the back door", "How many times should I open the window today?",
     "How many times did the back door and front door open today?", "When did the back door open and who was there?",

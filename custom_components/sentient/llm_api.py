@@ -3730,7 +3730,7 @@ class BatteryTool(_Tool):
     async def async_call(
         self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext
     ) -> JsonObjectType:
-        from .batteries import readings
+        from .batteries import permitted, readings
 
         rt = _runtime(hass)
         if rt is None or _household_private(hass, llm_context):
@@ -3738,7 +3738,7 @@ class BatteryTool(_Tool):
         name = tool_input.tool_args.get("name", "").strip()
         readable = await _entity_read_permission(hass, llm_context.context)
         forecasts = rt.watchdog.battery_forecasts(365) if rt.options.get(CONF_BATTERY_FORECAST, True) else ()
-        rows = readings(hass, readable, name=name, forecasts=forecasts)
+        rows = readings(hass, lambda eid: permitted(hass, rt, readable, eid), name=name, forecasts=forecasts)
         if not rows:
             return {"error": "No battery report matched that name" if name else "No battery reports are available"}
         unavailable = sum(row["level"] == "unavailable" for row in rows)

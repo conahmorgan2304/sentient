@@ -205,6 +205,86 @@ async def test_its_own_automation_is_offered_back_and_a_busy_one_left_alone(hass
         patcher.stop()
 
 
+
+@pytest.mark.parametrize(("scenario", "outcome", "detail"), [
+    ("off", "unverified", "The automation is currently off; its effect is unverified"),
+    ("manual_on", "did not help", "A recorded enable reversed the approved stop"),
+    ("unsigned_on", "unverified", "The automation is currently on; its effect is unverified"),
+    ("on_then_off", "unverified", "The automation is currently off; its effect is unverified"),
+    ("missing", "unverified", "Not enough verified evidence to judge the stopped automation"),
+    ("restored", "unverified", "Not enough verified evidence to judge the stopped automation"),
+    ("legacy", "unverified", "Not enough verified evidence to judge the stopped automation"),
+    ("replaced", "unverified", "Not enough verified evidence to judge the stopped automation"),
+])
+async def test_stopped_automation_is_never_credited_without_evidence(hass, tmp_path, freezer, scenario, outcome, detail):
+    hass.config.config_dir = str(tmp_path)
+    mine = {**PORCH, "description": "Made by Sentient from a learned routine."}
+    _path, patcher = await _automations(hass, [mine])
+    try:
+        rt = (await _setup(hass)).runtime_data
+        rt.thinker._unsub()  # the test invokes the normal thinker at the review deadline
+        rt.thinker._unsub = None
+        await _record(rt, sum((switched("light.porch", at(d, 18), cause="automation", who="Porch")
+                               for d in (2, 3, 4)), []))
+        await rt.thinker.async_think()
+        [idea] = rt.ideas.listing()
+        assert (await rt.ideas.async_answer(idea["id"], True))["changed"]
+        done = rt.ideas.done[-1]
+        assert done["kind"] == "adapt_stop" and done["undo"]["stop_source"]
+        assert hass.states.get("automation.porch").state == "off"
+        started = dt_util.utcnow()
+        freezer.tick(timedelta(days=2))
+        if scenario in ("manual_on", "unsigned_on", "on_then_off", "restored"):
+            user = await hass.auth.async_create_user("Tester")
+            context = Context(user_id=user.id) if scenario != "unsigned_on" else Context()
+            await hass.services.async_call("automation", "turn_on", {"entity_id": "automation.porch"},
+                                           blocking=True, context=context)
+            await hass.async_block_till_done(wait_background_tasks=True)
+            await rt.brain.ledger.async_flush()
+            if scenario == "on_then_off":
+                freezer.tick(timedelta(seconds=5))
+                await hass.services.async_call("automation", "turn_off", {"entity_id": "automation.porch"},
+                                               blocking=True, context=context)
+        if scenario == "missing":
+            hass.states.async_remove("automation.porch")
+        elif scenario == "legacy":
+            done["undo"].pop("stop_source")
+        elif scenario == "replaced":
+            registry = er.async_get(hass)
+            st = hass.states.get("automation.porch")
+            registry.async_remove(st.entity_id)
+            replacement = registry.async_get_or_create("automation", "automation", "replacement",
+                                                       suggested_object_id="replacement")
+            hass.states.async_remove(st.entity_id)
+            hass.states.async_set(replacement.entity_id, "off", dict(st.attributes))
+        await hass.async_block_till_done(wait_background_tasks=True)
+        freezer.move_to(started + timedelta(days=8))
+        await hass.async_block_till_done(wait_background_tasks=True)
+        if scenario == "restored":
+            # The real HA automation entity may refresh its attributes during
+            # the async ledger read. Simulate the restored placeholder exactly
+            # when the review receives its actual history, before judging.
+            read = rt.thinker._acts
+
+            async def restored(brain):
+                result = await read(brain)
+                st = hass.states.get("automation.porch")
+                hass.states.async_set(st.entity_id, st.state, {**st.attributes, "restored": True})
+                assert hass.states.get(st.entity_id).attributes.get("restored") is True
+                return result
+
+            with patch.object(rt.thinker, "_acts", side_effect=restored):
+                await rt.thinker.async_think()
+        else:
+            await rt.thinker.async_think()
+        assert done["outcome"] == outcome
+        assert any(item.get("detail") == detail for item in rt.timeline.items)
+        assert done["undo"]["automation"] == "porch"  # the existing undo remains available
+    finally:
+        patcher.stop()
+
+
+
 def _habit(rt, hits=range(1, 40), learned_days=2):
     routine = Routine(entity_id="light.porch", name="porch light", state="on", minute=18 * 60, days="every day", support=0.9, seen=12,
                       spread=5, learned=(dt_util.utcnow() - timedelta(days=learned_days)).isoformat())

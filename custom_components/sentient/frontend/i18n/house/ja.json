@@ -2528,5 +2528,19 @@
  "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "既存の開口部や登録済みエリアから離れた、有効な寸法の空いた連結区画を選んでください。",
  "Preview and place precisely measured joined room sections without moving existing fittings.": "既存の設備を移動せずに、正確に測った連結区画をプレビューして配置できます。",
  "Door questions distinguish a reported open or shut contact from a verified lock reading.": "ドアに関する質問では、接触センサーが報告した開閉状態と、確認済みの施錠状態を区別します。",
- "Camera history refuses old results when the recording source changes during a request.": "リクエスト中に録画元が変更された場合、カメラ履歴は古い結果を拒否します。"
+ "Camera history refuses old results when the recording source changes during a request.": "リクエスト中に録画元が変更された場合、カメラ履歴は古い結果を拒否します。",
+ "Resize a joined section precisely": "連結区画の寸法を正確に変更",
+ "Choose one wall and move it outwards (positive) or inwards (negative). Other sections and fittings stay in place.": "壁を一つ選び、外側（正の値）または内側（負の値）へ移動します。他の区画や設備はそのままです。",
+ "Wall movement (m)": "壁の移動量（m）",
+ "Apply measurements": "寸法を適用",
+ "Choose a clear wall movement that keeps this section joined and all fittings in place.": "区画のつながりと全設備の位置を維持できる、障害のない壁の移動量を選んでください。",
+ "A recorded enable reversed the approved stop": "記録された有効化により承認済みの停止が取り消されました",
+ "Not enough verified evidence to judge the stopped automation": "停止したオートメーションを評価するための確認済みの証拠が不足しています",
+ "The automation is currently off; its effect is unverified": "オートメーションは現在オフです。効果は未確認です",
+ "The automation is currently on; its effect is unverified": "オートメーションは現在オンです。効果は未確認です",
+ "Preview precisely resizing a joined room section from one chosen edge without moving existing fittings.": "既存の設備を移動せず、選択した一辺から接続された部屋の区画のサイズを正確に変更するプレビューを確認できます。",
+ "Local AI learning can compare written daily digests without replacing the ordinary result.": "ローカル AI は学習中に、通常の結果を置き換えずに日次の文章要約を比較できます。",
+ "Timeline replay opens the exact selected record rather than another event at the same time.": "タイムラインの再生では、同時刻の別のイベントではなく、選択した記録そのものが開きます。",
+ "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "バッテリーに関する回答は推測した測定値を使用せず、非公開または非表示のデバイスを尊重します。履歴がない場合、自動化が無効のままだったとは証明できません。",
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "時刻の切り替え時も、昨日からの出来事に関する質問では正しい現地時刻の午前0時を使用します。"
 }

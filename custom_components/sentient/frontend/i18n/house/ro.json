@@ -2528,5 +2528,19 @@
  "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Alegeți o secțiune alăturată liberă cu dimensiuni valide, departe de deschiderile și zonele desenate existente.",
  "Preview and place precisely measured joined room sections without moving existing fittings.": "Previzualizați și amplasați secțiuni unite de încăperi, măsurate precis, fără a muta elementele existente.",
  "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Întrebările despre uși disting starea deschisă sau închisă raportată de contact de o citire verificată a încuietorii.",
- "Camera history refuses old results when the recording source changes during a request.": "Istoricul camerelor respinge rezultatele vechi dacă sursa înregistrării se schimbă în timpul unei solicitări."
+ "Camera history refuses old results when the recording source changes during a request.": "Istoricul camerelor respinge rezultatele vechi dacă sursa înregistrării se schimbă în timpul unei solicitări.",
+ "Resize a joined section precisely": "Redimensionați precis o secțiune unită",
+ "Choose one wall and move it outwards (positive) or inwards (negative). Other sections and fittings stay in place.": "Alegeți un perete și deplasați-l spre exterior (pozitiv) sau spre interior (negativ). Celelalte secțiuni și elemente rămân la locul lor.",
+ "Wall movement (m)": "Deplasarea peretelui (m)",
+ "Apply measurements": "Aplicați dimensiunile",
+ "Choose a clear wall movement that keeps this section joined and all fittings in place.": "Alegeți o deplasare liberă a peretelui care să păstreze secțiunea unită și toate elementele la locul lor.",
+ "A recorded enable reversed the approved stop": "O activare înregistrată a anulat dezactivarea aprobată",
+ "Not enough verified evidence to judge the stopped automation": "Nu există suficiente dovezi verificate pentru evaluarea automatizării oprite",
+ "The automation is currently off; its effect is unverified": "Automatizarea este momentan oprită; efectul ei nu a fost verificat",
+ "The automation is currently on; its effect is unverified": "Automatizarea este momentan pornită; efectul ei nu a fost verificat",
+ "Preview precisely resizing a joined room section from one chosen edge without moving existing fittings.": "Previzualizați redimensionarea precisă a unei secțiuni unite a camerei pornind de la o singură margine aleasă, fără a muta obiectele instalate.",
+ "Local AI learning can compare written daily digests without replacing the ordinary result.": "AI locală poate compara în timpul învățării rezumatele zilnice scrise fără a înlocui rezultatul obișnuit.",
+ "Timeline replay opens the exact selected record rather than another event at the same time.": "Redarea cronologiei deschide exact înregistrarea selectată, nu un alt eveniment petrecut la aceeași oră.",
+ "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "Răspunsurile despre baterii resping valorile presupuse și respectă dispozitivele private sau ascunse; lipsa istoricului nu dovedește că o automatizare a rămas dezactivată.",
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "Întrebările despre perioada de ieri până acum folosesc miezul nopții local corect la schimbarea orei."
 }

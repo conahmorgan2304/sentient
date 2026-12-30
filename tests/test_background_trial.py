@@ -280,7 +280,7 @@ def test_readiness_never_promotes_even_clean_guarded_and_reviewed_samples(hass):
     initial = trial.report()["readiness"]
     assert {row["job"] for row in initial} == {"worth saying?", "tomorrow", "overnight reflection",
                                                "the story of the day", "tidy memory", "write up a fault",
-                                               "briefing", "related words for memories"}
+                                               "briefing", "related words for memories", "daily digest"}
     assert all(row["reason"] == "more_comparisons" for row in initial)
     # Keep test timestamps in the past, pair each guard with a real sample.
     trial.rows[story] = deque([(stamp - i, True, None, 900) for i in range(20)])

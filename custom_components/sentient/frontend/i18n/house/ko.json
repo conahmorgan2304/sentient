@@ -2528,5 +2528,19 @@
  "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "기존 개구부와 지도에 표시된 영역에서 벗어난 유효한 치수의 빈 연결 구역을 선택하세요.",
  "Preview and place precisely measured joined room sections without moving existing fittings.": "기존 설비를 옮기지 않고 정확히 측정한 연결 방 구역을 미리 보고 배치할 수 있습니다.",
  "Door questions distinguish a reported open or shut contact from a verified lock reading.": "문에 대한 질문에서는 접촉 센서가 보고한 열림 또는 닫힘 상태와 확인된 잠금 상태를 구분합니다.",
- "Camera history refuses old results when the recording source changes during a request.": "요청 도중 녹화 원본이 변경되면 카메라 기록에서 이전 결과를 거부합니다."
+ "Camera history refuses old results when the recording source changes during a request.": "요청 도중 녹화 원본이 변경되면 카메라 기록에서 이전 결과를 거부합니다.",
+ "Resize a joined section precisely": "연결 구역의 크기를 정확하게 변경",
+ "Choose one wall and move it outwards (positive) or inwards (negative). Other sections and fittings stay in place.": "벽 하나를 선택해 바깥쪽(양수) 또는 안쪽(음수)으로 이동하세요. 다른 구역과 설비는 그대로 유지됩니다.",
+ "Wall movement (m)": "벽 이동 거리(m)",
+ "Apply measurements": "치수 적용",
+ "Choose a clear wall movement that keeps this section joined and all fittings in place.": "구역의 연결 상태와 모든 설비의 위치를 유지할 수 있는 장애물 없는 벽 이동을 선택하세요.",
+ "A recorded enable reversed the approved stop": "기록된 활성화로 승인된 중지가 취소됨",
+ "Not enough verified evidence to judge the stopped automation": "중지된 자동화를 평가할 확인된 근거가 부족함",
+ "The automation is currently off; its effect is unverified": "자동화가 현재 꺼져 있으며 효과는 확인되지 않음",
+ "The automation is currently on; its effect is unverified": "자동화가 현재 켜져 있으며 효과는 확인되지 않음",
+ "Preview precisely resizing a joined room section from one chosen edge without moving existing fittings.": "기존 설비를 옮기지 않고 선택한 한쪽 가장자리에서 연결된 방 구역의 크기를 정확하게 조절하는 모습을 미리 확인하세요.",
+ "Local AI learning can compare written daily digests without replacing the ordinary result.": "로컬 AI는 학습 중에 일반 결과를 대체하지 않고 서면 일일 요약을 비교할 수 있습니다.",
+ "Timeline replay opens the exact selected record rather than another event at the same time.": "타임라인 재생은 같은 시각의 다른 이벤트가 아닌 정확히 선택한 기록을 엽니다.",
+ "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "배터리 관련 답변은 추정한 측정값을 사용하지 않고 비공개 또는 숨겨진 기기를 존중합니다. 기록이 없다고 해서 자동화가 계속 꺼져 있었다고 증명할 수는 없습니다.",
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "시계가 바뀔 때도 어제부터의 일을 묻는 질문에는 올바른 현지 자정이 사용됩니다."
 }

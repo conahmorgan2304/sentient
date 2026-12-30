@@ -2528,5 +2528,19 @@
  "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Velg en fri sammenhengende del med gyldige mål, unna eksisterende åpninger og kartlagte områder.",
  "Preview and place precisely measured joined room sections without moving existing fittings.": "Forhåndsvis og plasser nøyaktig oppmålte sammenhengende romdeler uten å flytte eksisterende innredning.",
  "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Spørsmål om dører skiller mellom kontaktens rapporterte åpne eller lukkede tilstand og en bekreftet låseavlesning.",
- "Camera history refuses old results when the recording source changes during a request.": "Kamerahistorikken avviser gamle resultater hvis opptakskilden endres under en forespørsel."
+ "Camera history refuses old results when the recording source changes during a request.": "Kamerahistorikken avviser gamle resultater hvis opptakskilden endres under en forespørsel.",
+ "Resize a joined section precisely": "Endre størrelsen på en sammenhengende del nøyaktig",
+ "Choose one wall and move it outwards (positive) or inwards (negative). Other sections and fittings stay in place.": "Velg én vegg og flytt den utover (positiv) eller innover (negativ). Andre deler og innredning blir stående på plass.",
+ "Wall movement (m)": "Forskyvning av veggen (m)",
+ "Apply measurements": "Bruk målene",
+ "Choose a clear wall movement that keeps this section joined and all fittings in place.": "Velg en fri veggforskyvning som beholder delens forbindelse og all innredning på plass.",
+ "A recorded enable reversed the approved stop": "En registrert aktivering omgjorde den godkjente deaktiveringen",
+ "Not enough verified evidence to judge the stopped automation": "Ikke nok verifisert bevis til å vurdere den stoppede automatiseringen",
+ "The automation is currently off; its effect is unverified": "Automatiseringen er nå slått av; virkningen er ikke verifisert",
+ "The automation is currently on; its effect is unverified": "Automatiseringen er nå slått på; virkningen er ikke verifisert",
+ "Preview precisely resizing a joined room section from one chosen edge without moving existing fittings.": "Forhåndsvis nøyaktig endring av størrelsen på en sammenføyd romdel fra én valgt kant uten å flytte eksisterende innredning.",
+ "Local AI learning can compare written daily digests without replacing the ordinary result.": "Lokal KI kan under læring sammenligne skriftlige dagsoppsummeringer uten å erstatte det vanlige resultatet.",
+ "Timeline replay opens the exact selected record rather than another event at the same time.": "Avspilling av tidslinjen åpner nøyaktig den valgte registreringen i stedet for en annen hendelse på samme tidspunkt.",
+ "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "Batterisvar avviser antatte målinger og respekterer private eller skjulte enheter; manglende historikk kan ikke bevise at en automatisering forble avslått.",
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "Spørsmål om tiden siden i går bruker korrekt lokal midnatt ved klokkeomstilling."
 }

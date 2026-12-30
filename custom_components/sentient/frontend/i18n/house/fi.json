@@ -2528,5 +2528,19 @@
  "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Valitse vapaa, liittyvä osa, jolla on kelvolliset mitat, erillään nykyisistä aukoista ja kartalle merkityistä alueista.",
  "Preview and place precisely measured joined room sections without moving existing fittings.": "Esikatsele ja sijoita tarkasti mitattuja yhdistettyjä huoneen osia siirtämättä olemassa olevia kiinteitä varusteita.",
  "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Ovia koskevissa kysymyksissä erotetaan kosketusanturin ilmoittama auki- tai kiinni-tila varmennetusta lukon tilasta.",
- "Camera history refuses old results when the recording source changes during a request.": "Kamerahistoria hylkää vanhat tulokset, jos tallennuslähde vaihtuu pyynnön aikana."
+ "Camera history refuses old results when the recording source changes during a request.": "Kamerahistoria hylkää vanhat tulokset, jos tallennuslähde vaihtuu pyynnön aikana.",
+ "Resize a joined section precisely": "Muuta yhdistetyn osan kokoa tarkasti",
+ "Choose one wall and move it outwards (positive) or inwards (negative). Other sections and fittings stay in place.": "Valitse yksi seinä ja siirrä sitä ulospäin (positiivinen) tai sisäänpäin (negatiivinen). Muut osat ja kiinteät varusteet pysyvät paikoillaan.",
+ "Wall movement (m)": "Seinän siirto (m)",
+ "Apply measurements": "Käytä mittoja",
+ "Choose a clear wall movement that keeps this section joined and all fittings in place.": "Valitse esteetön seinän siirto, joka pitää osan liitettynä ja kaikki kiinteät varusteet paikoillaan.",
+ "A recorded enable reversed the approved stop": "Kirjattu käyttöönotto kumosi hyväksytyn käytöstä poiston",
+ "Not enough verified evidence to judge the stopped automation": "Pysäytetyn automaation arvioimiseksi ei ole riittävästi vahvistettua näyttöä",
+ "The automation is currently off; its effect is unverified": "Automaatio on nyt pois päältä; sen vaikutusta ei ole vahvistettu",
+ "The automation is currently on; its effect is unverified": "Automaatio on nyt päällä; sen vaikutusta ei ole vahvistettu",
+ "Preview precisely resizing a joined room section from one chosen edge without moving existing fittings.": "Esikatsele yhdistetyn huoneen osan tarkkaa koon muuttamista valitusta reunasta siirtämättä olemassa olevia kalusteita.",
+ "Local AI learning can compare written daily digests without replacing the ordinary result.": "Paikallinen tekoäly voi oppiessaan vertailla kirjallisia päiväkoosteita korvaamatta tavallista tulosta.",
+ "Timeline replay opens the exact selected record rather than another event at the same time.": "Aikajanan toisto avaa täsmälleen valitun merkinnän eikä toista samanaikaista tapahtumaa.",
+ "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "Akkuvastauksissa hylätään oletetut lukemat ja kunnioitetaan yksityisiä tai piilotettuja laitteita; puuttuva historia ei todista, että automaatio pysyi poissa käytöstä.",
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "Eilisestä lähtien tapahtuneita asioita koskevissa kysymyksissä käytetään oikeaa paikallista keskiyötä kellojen siirtyessä."
 }

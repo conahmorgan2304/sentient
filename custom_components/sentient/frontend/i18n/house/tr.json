@@ -2528,5 +2528,19 @@
  "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Mevcut açıklıklardan ve haritalanmış alanlardan uzakta, geçerli ölçülere sahip boş bir bitişik bölüm seçin.",
  "Preview and place precisely measured joined room sections without moving existing fittings.": "Mevcut donanımları taşımadan hassas ölçülmüş bitişik oda bölümlerini ön izleyin ve yerleştirin.",
  "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Kapı soruları, kontak sensörünün bildirdiği açık veya kapalı durumu doğrulanmış kilit durumundan ayırır.",
- "Camera history refuses old results when the recording source changes during a request.": "Kamera geçmişi, istek sırasında kayıt kaynağı değiştiğinde eski sonuçları reddeder."
+ "Camera history refuses old results when the recording source changes during a request.": "Kamera geçmişi, istek sırasında kayıt kaynağı değiştiğinde eski sonuçları reddeder.",
+ "Resize a joined section precisely": "Bitişik bir bölümü hassas boyutlandır",
+ "Choose one wall and move it outwards (positive) or inwards (negative). Other sections and fittings stay in place.": "Bir duvar seçip dışarı (pozitif) veya içeri (negatif) taşıyın. Diğer bölümler ve donanımlar yerinde kalır.",
+ "Wall movement (m)": "Duvar hareketi (m)",
+ "Apply measurements": "Ölçüleri uygula",
+ "Choose a clear wall movement that keeps this section joined and all fittings in place.": "Bu bölümü bitişik ve tüm donanımları yerinde tutan engelsiz bir duvar hareketi seçin.",
+ "A recorded enable reversed the approved stop": "Kaydedilen etkinleştirme onaylı durdurmayı geri aldı",
+ "Not enough verified evidence to judge the stopped automation": "Durdurulan otomasyonu değerlendirmek için yeterli doğrulanmış kanıt yok",
+ "The automation is currently off; its effect is unverified": "Otomasyon şu anda kapalı; etkisi doğrulanmadı",
+ "The automation is currently on; its effect is unverified": "Otomasyon şu anda açık; etkisi doğrulanmadı",
+ "Preview precisely resizing a joined room section from one chosen edge without moving existing fittings.": "Mevcut donanımları yerinden oynatmadan, birleştirilmiş oda bölümünün seçilen bir kenardan hassas biçimde yeniden boyutlandırılmasını önizleyin.",
+ "Local AI learning can compare written daily digests without replacing the ordinary result.": "Yerel yapay zekâ öğrenirken yazılı günlük özetleri olağan sonucun yerine geçmeden karşılaştırabilir.",
+ "Timeline replay opens the exact selected record rather than another event at the same time.": "Zaman çizelgesini yeniden oynatma, aynı saatteki başka bir olay yerine seçilen kaydı tam olarak açar.",
+ "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "Pil yanıtları varsayılan ölçümleri reddeder ve özel veya gizli cihazlara saygı gösterir; geçmiş kayıtlarının bulunmaması bir otomasyonun kapalı kaldığını kanıtlamaz.",
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "Saatler değiştiğinde dünden bu yana olanlarla ilgili sorular doğru yerel gece yarısını esas alır."
 }
