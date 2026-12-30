@@ -4307,3 +4307,47 @@ for (const [device,size] of [["tablet",{width:1024,height:768}],["phone",{width:
   await page.waitForFunction(() => inHouse("#voice").textContent.includes("Speaker delivery wasn't confirmed."));
   assert.deepEqual(await page.evaluate(()=>sent.splice(0)), [{type:"sentient/house/say",area:"salotto",text:"Second message"}]);
 },true));
+for(const [name,size,touch] of [["desktop",{width:1400,height:900},false],["touch",{width:900,height:1000},true]])
+test("closed exterior joins the storeys without a gap on "+name,async()=>withPage(size,async({page,openLayout})=>{
+  const plan={floors:[{id:"f0",name:"Ground"},{id:"f1",name:"Upper"}],
+    rooms:[{id:"ground",name:"Ground",f:0,r:[0,0,6,4],kind:"none"},
+      {id:"left",name:"Upper left",f:1,r:[0,0,3,4],kind:"none",exterior:{N:"#aaaaaa",W:"#aaaaaa"}},
+      {id:"right",name:"Upper right",f:1,r:[3,1,6,4],kind:"none",exterior:{N:"#bbbbbb"}},
+      {id:"yard",name:"Yard",f:0,r:[0,4,6,7],kind:"garden",out:1,up:-.4}],
+    openings:[{id:"door",room:"ground",side:"N",at:.7,w:1,door:1}],
+    stairs:[],items:[],places:{},outside:{walls:{is:"paint",colour:"#aaaaaa"}}};
+  await openLayout(plan);
+  const result=await page.evaluate(async plan=>{
+    const {T}=await import("/sentient_frontend/vendor/three-r170.js");
+    const {buildFloor,shellOf,NO_PICTURE,H,STOREY}=await import("/sentient_frontend/sentient-dashboard-house-model.js");
+    const {squeeze}=await import("/sentient_frontend/sentient-dashboard-house-plan.js");
+    const home=squeeze({...plan,lamps:[],things:[],cameras:[],contacts:[]});
+    const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});
+    renderer.setSize(400,320,false);
+    const uni={uRes:{value:new T.Vector2(400,320)},uPx:{value:1},uT:{value:0},uRain:{value:0},uM:{value:80},uOut:{value:1},
+      uLow:{value:new T.Vector2(-1,.1)},uPic:{value:NO_PICTURE}};
+    const scene=new T.Scene(),cam=new T.OrthographicCamera(-5,5,4,-4,.1,100);
+    const floors=home.floors.map((_,i)=>{const F=buildFloor(home,i,uni),S=shellOf(home,i,uni,F);
+      S.mesh.position.y=i*STOREY;S.u.uCut.value=10;scene.add(S.mesh);return S;});
+    const [a,b,c,d]=home.rooms[0].r, x=(a+c)/2;
+    cam.position.set(x,3,b-15);cam.lookAt(x,3,d);
+    renderer.render(scene,cam);
+    const gl=renderer.getContext(),read=(x,y,z)=>{const p=new T.Vector3(x,y,z).project(cam),px=new Uint8Array(4);
+      gl.readPixels(Math.floor((p.x+1)*200),Math.floor((p.y+1)*160),1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return [...px.slice(0,3)];};
+    const gap=read(a+1,(H+STOREY)/2,b), wall=read(a+1,H-.4,b),
+      recessed=read(a+4,(H+STOREY)/2,b+1);
+    const upper=floors[1].mesh.geometry.attributes.position.array, A=floors[1].mesh.geometry.attributes.aK.array;
+    let foot=Infinity;for(let i=0;i<A.length/2;i++)if(A[i*2]===0)foot=Math.min(foot,upper[i*3+1]);
+    const shot=renderer.domElement.toDataURL("image/png");
+    // The same shell is hidden by the real cutaway rendering path once floors are open.
+    floors[1].mesh.visible=false;floors[0].mesh.visible=false;renderer.render(scene,cam);
+    const open=read(a+1,(H+STOREY)/2,b);
+    renderer.dispose();return {gap,wall,recessed,foot,open,shot,H,STOREY};
+  },plan);
+  if(process.env.SHOTS)await fs.writeFile(join(process.env.SHOTS,"storey-"+name+".png"),Buffer.from(result.shot.split(",")[1],"base64"));
+  assert(result.wall.some(v=>v>30),"sample the actual painted wall");
+  assert(result.gap.some(v=>v>30),JSON.stringify(result.gap));
+  assert(result.recessed.some(v=>v>30),"stepped-back upper floor also closes the slab gap");
+  assert(Math.abs(result.foot-(result.H-result.STOREY))<1e-5,"upper shell fills exactly the storey separation");
+  assert.deepEqual(result.open,[0,0,0],"hidden shell leaves the intentional open floor view clear");
+},touch));

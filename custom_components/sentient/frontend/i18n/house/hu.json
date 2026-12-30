@@ -2754,5 +2754,6 @@
  "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Fesse át a külső falakat, a tetőt és a kertet, és keressen további tárgyakat a kereshető katalógusban.",
  "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Az egyszerű naptári összefoglalók és a név szerint megadott lámpák visszavonható parancsai már helyben, MI-kérés nélkül kezelhetők.",
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "A szobai bemondások jelzik a kézbesítés állapotát, az ajtókra, ablakokra és világításra adott válaszok pedig megbízhatóbb adatokon alapulnak.",
- "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Az időjárási tanácsok a beállított állatméréseket használják, a levegőminőségi figyelmeztetések pedig újraindítás után is megőrzik várakozási idejüket."
+ "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Az időjárási tanácsok a beállított állatméréseket használják, a levegőminőségi figyelmeztetések pedig újraindítás után is megőrzik várakozási idejüket.",
+ "The closed 3D house no longer has a gap between floors.": "A zárt 3D házban már nincs rés a szintek között."
 }

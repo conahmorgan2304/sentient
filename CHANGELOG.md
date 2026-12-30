@@ -7,6 +7,8 @@
 
 - **Unprompted advice:** condition animal-weather guidance on configured, readable animal facts rather than prompting every model to invent a hutch. Preserve the existing air warning cooldown across a restart for the same source, threshold and severity, without suppressing worsening evidence.
 
+- **3D exterior:** close the dark gap between storeys with matching wall material, including stepped-back upper floors. Preserve the saved layout, roof, colours and intentional expanded-floor view.
+
 ## 2.44.3
 
 - **Granite briefing accuracy:** concise typed synthetic examples, grounded calendar/reminder clauses prepared locally and paired day/time evidence checks for events spanning midnight. Keep strict evidence and no synthetic production promotion.

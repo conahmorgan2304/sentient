@@ -2754,5 +2754,6 @@
  "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Dipingi le pareti esterne, il tetto e il giardino, e trova più oggetti nel catalogo ricercabile.",
  "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "I riepiloghi semplici degli impegni e i comandi per luci specifiche con Annulla possono ora essere gestiti localmente senza richieste all’IA.",
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "Gli annunci nelle stanze mostrano lo stato di consegna, e le risposte su porte, finestre e luci usano rilevazioni più affidabili.",
- "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "I consigli meteo usano le letture configurate per gli animali e gli avvisi sull’aria ricordano l’intervallo di attesa dopo un riavvio."
+ "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "I consigli meteo usano le letture configurate per gli animali e gli avvisi sull’aria ricordano l’intervallo di attesa dopo un riavvio.",
+ "The closed 3D house no longer has a gap between floors.": "La casa 3D chiusa non presenta più spazi vuoti tra i piani."
 }

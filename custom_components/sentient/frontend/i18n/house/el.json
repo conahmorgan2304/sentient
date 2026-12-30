@@ -2754,5 +2754,6 @@
  "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Χρωματίστε τους εξωτερικούς τοίχους, τη στέγη και τον κήπο και βρείτε περισσότερα αντικείμενα στον κατάλογο με δυνατότητα αναζήτησης.",
  "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Οι απλές ενημερώσεις προγράμματος και οι εντολές για συγκεκριμένα φώτα με αναίρεση μπορούν πλέον να εκτελούνται τοπικά χωρίς αίτημα τεχνητής νοημοσύνης.",
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "Οι ανακοινώσεις δωματίων δείχνουν την κατάσταση παράδοσης και οι απαντήσεις για πόρτες, παράθυρα και φώτα χρησιμοποιούν πιο αξιόπιστες ενδείξεις.",
- "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Οι συμβουλές καιρού χρησιμοποιούν τις διαμορφωμένες ενδείξεις για ζώα και οι προειδοποιήσεις αέρα θυμούνται το διάστημα αναμονής μετά την επανεκκίνηση."
+ "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Οι συμβουλές καιρού χρησιμοποιούν τις διαμορφωμένες ενδείξεις για ζώα και οι προειδοποιήσεις αέρα θυμούνται το διάστημα αναμονής μετά την επανεκκίνηση.",
+ "The closed 3D house no longer has a gap between floors.": "Το κλειστό τρισδιάστατο σπίτι δεν έχει πλέον κενό μεταξύ ορόφων."
 }

@@ -2754,5 +2754,6 @@
  "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "צבעו את הקירות החיצוניים, הגג והגינה ומצאו חפצים נוספים בקטלוג הפריטים הניתן לחיפוש.",
  "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "ניתן כעת לטפל מקומית בסיכומי לוח זמנים פשוטים ובפקודות לתאורה בשם עם ביטול פעולה, ללא בקשה לבינה מלאכותית.",
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "הודעות בחדרים מציגות את מצב המסירה שלהן, ותשובות על דלתות, חלונות ותאורה משתמשות בקריאות אמינות יותר.",
- "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "עצות מזג האוויר משתמשות בקריאות בעלי החיים שהוגדרו, והתראות איכות האוויר זוכרות את זמן ההמתנה לאחר הפעלה מחדש."
+ "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "עצות מזג האוויר משתמשות בקריאות בעלי החיים שהוגדרו, והתראות איכות האוויר זוכרות את זמן ההמתנה לאחר הפעלה מחדש.",
+ "The closed 3D house no longer has a gap between floors.": "בבית התלת-ממדי הסגור אין עוד רווח בין הקומות."
 }

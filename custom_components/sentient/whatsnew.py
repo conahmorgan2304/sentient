@@ -18,6 +18,7 @@ NOTES: dict[str, list[str]] = {
     "2.44.4": [
         "Room announcements show their delivery status, and door, window and light answers use more reliable readings.",
         "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.",
+        "The closed 3D house no longer has a gap between floors.",
     ],
     "2.44.3": [
         "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.",
