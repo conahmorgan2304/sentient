@@ -3,9 +3,11 @@ and the dashboard's room air following the switch."""
 
 from datetime import timedelta
 
+import pytest
+
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import area_registry as ar, entity_registry as er
+from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed, async_mock_service
 
 from custom_components.sentient.const import DOMAIN
@@ -181,3 +183,61 @@ async def test_air_already_mentioned_by_a_remark_is_left(hass: HomeAssistant, fr
     _co2(hass, co2, 1400)
     await _later(hass, freezer, 11)
     assert not said and (await _check(hass))["sensors"][0]["why_not"] == "another remark has already mentioned the air there"
+
+
+@pytest.mark.parametrize("scenario", ["same", "worse", "new_source", "new_threshold", "expired", "forgotten"])
+async def test_delivered_fumes_cooldown_survives_reload_without_hiding_new_strong_evidence(hass, freezer, scenario):
+    living = ar.async_get(hass).async_get_or_create("Living Room")
+    source = MockConfigEntry(domain="zha")
+    source.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(config_entry_id=source.entry_id, identifiers={("zha", "air_sensor")})
+    registry = er.async_get(hass)
+
+    def sensor(uid, name):
+        e = registry.async_get_or_create("sensor", "zha", uid, suggested_object_id=name,
+                                         device_id=device.id, config_entry=source)
+        registry.async_update_entity(e.entity_id, area_id=living.id)
+        return e.entity_id
+
+    co2 = sensor("co2", "air_co2")
+    voc = sensor("voc", "air_voc")
+    prior = 1600 if scenario == "worse" else 3600
+    _co2(hass, voc, prior - 400, "volatile_organic_compounds_parts")
+    _co2(hass, co2, prior)
+    entry = await _setup(hass, air_coach=True)
+    rt = entry.runtime_data
+    rt.tracker.occupied_areas = lambda *a, **k: [living.id]
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    await _later(hass, freezer, 11)
+    assert len(said) == 1 and "fumes" in said[0].data["message"]
+    scope = rt.air._cooldown_scope(rt.air.readings[co2], prior == 3600)
+    assert scope is not None and rt.speech.cooldown_recent(scope, timedelta(hours=3))
+    assert not any(co2 in key or living.id in key for key in rt.speech._remarks if key.startswith("@cooldown:"))
+    await _later(hass, freezer, 1)  # the existing remark store's delayed save has run
+    if scenario == "forgotten":
+        from custom_components.sentient.privacy import async_forget_recent
+        await async_forget_recent(rt)
+        assert not rt.speech.cooldown_recent(scope, timedelta(hours=3))
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    if scenario == "expired":
+        await _later(hass, freezer, 181)
+    if scenario == "new_source":
+        registry.async_remove(co2)
+        hass.states.async_remove(co2)
+        co2 = sensor("replaced_co2", "air_co2")
+    if scenario == "new_threshold":
+        hass.config_entries.async_update_entry(entry, options={**entry.options, "air_co2_limit": 1300})
+    _co2(hass, voc, 3600, "volatile_organic_compounds_parts")
+    _co2(hass, co2, 4000)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    rt = entry.runtime_data
+    rt.tracker.occupied_areas = lambda *a, **k: [living.id]
+    assert rt.speech.cooldown_recent(scope, timedelta(hours=3)) is (scenario not in ("expired", "forgotten"))
+    await _later(hass, freezer, 11)
+    if scenario == "same":
+        assert len(said) == 1
+        assert "said in the last three hours" in (await _check(hass))["sensors"][0]["why_not"]
+    else:
+        assert len(said) == 2, [s.data["message"] for s in said]
+        assert "a lot of fumes" in said[-1].data["message"]

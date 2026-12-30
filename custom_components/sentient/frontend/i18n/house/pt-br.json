@@ -2752,5 +2752,7 @@
  "Exterior wall colours": "Cores das paredes externas",
  "Roof colours": "Cores do telhado",
  "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Pinte as paredes externas, o telhado e o jardim e encontre mais objetos no catálogo de itens com busca.",
- "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Resumos simples de agenda e comandos para luzes nomeadas com desfazer agora podem ser tratados localmente sem uma solicitação à IA."
+ "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Resumos simples de agenda e comandos para luzes nomeadas com desfazer agora podem ser tratados localmente sem uma solicitação à IA.",
+ "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "Os anúncios nos cômodos mostram o status de entrega, e as respostas sobre portas, janelas e luzes usam leituras mais confiáveis.",
+ "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Os conselhos meteorológicos usam leituras configuradas para animais e os avisos de ar mantêm o intervalo de espera após reiniciar."
 }

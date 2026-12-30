@@ -116,7 +116,7 @@ async def test_real_assist_uses_only_explicit_room_and_floor(hass, home, registe
     stop()
 
 
-async def test_all_closed_is_never_claimed_with_unknown_or_stale_reading(hass, home, freezer):
+async def test_all_closed_is_never_claimed_with_unknown_reading_but_quiet_online_contact_is_current(hass, home, freezer):
     h = home
     for state, extra in (("unknown", {}), ("unavailable", {}), ("off", {"restored": True}),
                          ("off", {"assumed_state": True}), ("off", {"device_class": "lock"})):
@@ -127,10 +127,10 @@ async def test_all_closed_is_never_claimed_with_unknown_or_stale_reading(hass, h
         assert "Bedroom window" not in answer
     hass.states.async_set("binary_sensor.bed_window", "off", {"friendly_name": "Bedroom window", "device_class": "window"})
     freezer.tick(timedelta(minutes=31))
-    # Only the landing sent a fresh report, even if the value didn't change.
+    # An event-driven quiet bedroom contact doesn't need a needless refresh.
     hass.states.async_set("binary_sensor.landing_window", "off", {"friendly_name": "Landing window", "device_class": "window"})
     answer = await ask(h, "Are all windows shut upstairs?")
-    assert not answer.startswith("Yes") and "can't verify all" in answer
+    assert answer == "Yes. Both registered windows upstairs report closed."
     hass.states.async_set("binary_sensor.bed_window", "off", {"friendly_name": "Bedroom window", "device_class": "window"})
     assert await ask(h, "Are all windows shut upstairs?") == "Yes. Both registered windows upstairs report closed."
 
@@ -149,9 +149,15 @@ async def test_hidden_unexposed_missing_and_private_are_never_disclosed(hass, ho
     answer = await ask(h, "Which windows are open upstairs?")
     assert answer.startswith("None of the windows I can verify") and "can't verify all" in answer
     h.rt.profiles.for_area = lambda area: {"private": True} if area == h.bed.id else None
-    assert await ask(h, "Which windows are open in the bedroom?") == "I can't share readings for that room."
+    # A public-origin current contact query may read the exposed devices'
+    # own state in a private room, but still not hidden/unshared/missing contacts.
+    answer = await ask(h, "Which windows are open in the bedroom?")
+    assert answer.startswith("None of the windows I can verify") and "can't verify all" in answer
     answer = await ask(h, "Are all windows shut upstairs?")
-    assert not answer.startswith("Yes") and "can't verify all" in answer and "Bedroom" not in answer
+    assert not answer.startswith("Yes") and "can't verify all" in answer
+    assert all(label not in answer for label in ("Hidden secret", "Unexposed", "Missing"))
+    # Privacy shielding remains for other device categories.
+    assert await ask(h, "Which lights are on in the bedroom?") == "I can't share readings for that room."
 
 
 async def test_scoped_state_respects_actual_entity_read_permission(hass, home):
@@ -302,3 +308,83 @@ async def test_generic_opening_is_not_automatically_a_door_or_window(hass, home)
     hass.states.async_set(ambiguous, "on", {"friendly_name": "Other window", "device_class": "door"})
     reply = await ask(h, "Which doors are open in kitchen?")
     assert reply.startswith("None of the doors I can verify") and "can't verify all" in reply
+
+
+async def test_known_open_quiet_private_target_contact_reported_first_through_assist(hass, home, freezer, registered_speaker):
+    h = home
+    # Reproduce the review using a registered, exposed and read-authorised
+    # event-driven opening contact in a room configured for private memory.
+    device(hass, h.bed, "binary_sensor.boys_room_window", "on", "Boys room window", "opening")
+    h.rt.profiles.for_area = lambda area: {"private": True} if area == h.bed.id else None
+    freezer.tick(timedelta(hours=4))
+    assert await ask(h, "Are all windows shut upstairs?") == (
+        "No. One window upstairs reports open: Boys room window.")
+    assert await ask(h, "Is the boys room window open?") == "Yes, the Boys room window is open."
+    assert await ask(h, "Which windows are open in the bedroom?") == (
+        "One window in the Bedroom reports open: Boys room window.")
+    device(hass, h.landing, "binary_sensor.missing_window", None, "Unverified window", "window")
+    assert await ask(h, "Are all windows shut upstairs?") == (
+        "No. One window upstairs reports open: Boys room window. I can't verify all devices in that scope.")
+    device_id, satellite, _ = registered_speaker
+    assert await ask(h, "Are all windows shut upstairs?", context=Context(), device=device_id, satellite=satellite) == (
+        "No. One window upstairs reports open: Boys room window. I can't verify all devices in that scope.")
+    assert await ask(h, "Is the boys room window open?", context=Context(), device=device_id, satellite=satellite) == (
+        "Yes, the Boys room window is open.")
+    # Unavailable is not a quiet contact. Do not retain or reconstruct open.
+    hass.states.async_set("binary_sensor.boys_room_window", "unavailable",
+                          {"friendly_name": "Boys room window", "device_class": "opening"})
+    reply = await ask(h, "Are all windows shut upstairs?")
+    assert not reply.startswith("Yes") and "can't verify all" in reply and "Boys room window" not in reply
+    assert await ask(h, "Is the boys room window open?") == "I can't verify that opening or lock state."
+
+
+async def test_private_target_contact_permission_and_origin_restrictions(hass, home, registered_speaker):
+    from homeassistant.auth.permissions.const import POLICY_READ
+
+    h = home
+    sensor = device(hass, h.bed, "binary_sensor.private_window", "on", "Private window", "window")
+    h.rt.profiles.for_area = lambda area: {"private": True} if area == h.bed.id else None
+    user = await hass.auth.async_get_user(h.context.user_id)
+    with patch.object(type(user.permissions), "check_entity", autospec=True,
+                      side_effect=lambda _self, eid, policy: eid != sensor if policy == POLICY_READ else True):
+        result = await ask(h, "Are all windows shut upstairs?")
+        assert not result.startswith("Yes") and "can't verify all" in result and "Private window" not in result
+        assert await ask(h, "Is the private window open?") == "I can't verify that opening or lock state."
+    async_expose_entity(hass, "conversation", sensor, False)
+    result = await ask(h, "Are all windows shut upstairs?")
+    assert not result.startswith("Yes") and "Private window" not in result
+    assert await ask(h, "Is the private window open?") == "I can't verify that opening or lock state."
+    async_expose_entity(hass, "conversation", sensor, True)
+    h.rt.speech.guest_mode = True
+    # No household lists in guest mode; named private room contact also withheld.
+    assert await ask(h, "Are all windows shut upstairs?") == "I can't share those device readings here."
+    assert await ask(h, "Is the private window open?") == "I can't verify that opening or lock state."
+    h.rt.speech.guest_mode = False
+    device_id, satellite, _ = registered_speaker
+    h.rt.options["history_from_speakers"] = False
+    assert await ask(h, "Is the private window open?", context=Context(), device=device_id, satellite=satellite) == (
+        "I can't verify that opening or lock state.")
+    h.rt.options["history_from_speakers"] = True
+    h.rt.profiles.for_speaker = lambda _sat: {"private": True}
+    assert await ask(h, "Are all windows shut upstairs?", context=Context(), device=device_id, satellite=satellite) == (
+        "I can't share those device readings here.")
+    assert await ask(h, "Is the private window open?", context=Context(), device=device_id, satellite=satellite) == (
+        "I can't verify that opening or lock state.")
+
+
+async def test_unshared_lights_are_out_of_scope_not_unknown(hass, home, freezer):
+    h = home
+    # Neither a non-exposed speaker ring nor a missing tablet backlight is
+    # part of the set of lights shared with Assist.
+    device(hass, h.kitchen, "light.speaker_ring", "on", "Speaker ring", expose=False)
+    device(hass, h.lounge, "light.tablet_screen", None, "Tablet screen", expose=False)
+    freezer.tick(timedelta(hours=2))
+    assert await ask(h, "Which lights are on downstairs?") == (
+        "Two lights downstairs report on: Kitchen ceiling and Lounge lamp.")
+    assert await ask(h, "How many lights are on downstairs?") == "Two lights downstairs report on."
+    hass.states.async_set("light.kitchen_task", "on", {"friendly_name": "Kitchen task", "device_class": None})
+    assert await ask(h, "Are all lights on downstairs?") == "Yes. All three shared lights downstairs report on."
+    # A genuinely shared but unavailable light is still incomplete evidence.
+    async_expose_entity(hass, "conversation", "light.tablet_screen", True)
+    reply = await ask(h, "Which lights are on downstairs?")
+    assert reply.startswith("At least three lights") and "can't verify all" in reply and "Tablet screen" not in reply

@@ -2752,5 +2752,7 @@
  "Exterior wall colours": "বাইরের দেয়ালের রং",
  "Roof colours": "ছাদের রং",
  "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "বাইরের দেয়াল, ছাদ ও বাগানে রং করুন, এবং অনুসন্ধানযোগ্য জিনিসের তালিকায় আরও বস্তু খুঁজুন।",
- "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "সহজ সময়সূচির সারাংশ এবং পূর্বাবস্থায় ফেরানোর সুবিধাসহ নির্দিষ্ট বাতির নির্দেশ এখন এআই অনুরোধ ছাড়াই স্থানীয়ভাবে পরিচালনা করা যায়।"
+ "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "সহজ সময়সূচির সারাংশ এবং পূর্বাবস্থায় ফেরানোর সুবিধাসহ নির্দিষ্ট বাতির নির্দেশ এখন এআই অনুরোধ ছাড়াই স্থানীয়ভাবে পরিচালনা করা যায়।",
+ "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "ঘরের ঘোষণা পৌঁছানোর অবস্থা দেখায়, আর দরজা, জানালা ও আলো সম্পর্কে উত্তর আরও নির্ভরযোগ্য রিডিং ব্যবহার করে।",
+ "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "আবহাওয়ার পরামর্শ কনফিগার করা প্রাণীর রিডিং ব্যবহার করে এবং পুনরায় চালুর পরেও বায়ু সতর্কতার বিরতি মনে রাখে।"
 }

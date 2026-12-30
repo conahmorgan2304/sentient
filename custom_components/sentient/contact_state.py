@@ -8,14 +8,15 @@ from homeassistant.util import dt as dt_util
 
 from .door_history import WRAPPERS
 from .entity_names import text_aliases
-from .evidence import sensitive_reading
+from .evidence import CURRENT_REPORT_MAX_AGE, EVENT_CONTACT_CLASSES, current_report, sensitive_reading
 from .presence import area_of
 from .room_heating_history import _private_area
 from .voice_locale import clean
 
-APERTURE = {"door", "garage_door", "window", "opening"}
+APERTURE = EVENT_CONTACT_CLASSES
 BOLT = {"locked", "unlocked"}
-MAX_CURRENT_AGE = timedelta(minutes=30)
+# Compatibility for the generic freshness callers; event contacts use current_report.
+MAX_CURRENT_AGE = CURRENT_REPORT_MAX_AGE
 UNVERIFIED = "I can't verify that opening or lock state."
 
 
@@ -59,7 +60,7 @@ def _matches(hass, name):
     return found
 
 
-def _report(hass, rt, item, readable):
+def _report(hass, rt, item, readable, *, allow_private_contact=False):
     """Only authorised usable reported state. Not a physical verification."""
     from .llm_api import _exposed
 
@@ -68,9 +69,15 @@ def _report(hass, rt, item, readable):
     labels = (entity, getattr(state, "name", None), getattr(entry, "name", None),
               getattr(entry, "original_name", None), getattr(device, "name", None),
               getattr(device, "name_by_user", None), *text_aliases(hass, entry))
+    private = _private_area(rt, area_of(hass, entity)) or bool(device and _private_area(rt, device.area_id))
+    # A room profile protects personal/history context, not a current,
+    # voice-exposed opening contact asked for from an authorised origin.
+    # Keep private bolts, covers, other sensors and untrusted origins blocked.
+    can_share_private = (allow_private_contact and kind == "opening" and state is not None
+                         and state.domain == "binary_sensor" and state.attributes.get("device_class") in APERTURE)
     if (state is None or kind == "uncertain" or not readable(entity) or not _exposed(hass, entity)
             or entry is not None and (entry.disabled_by or entry.hidden_by or entry.platform in WRAPPERS)
-            or _private_area(rt, area_of(hass, entity)) or device and _private_area(rt, device.area_id)
+            or private and not can_share_private
             or any(sensitive_reading(_label(label)) for label in labels)
             or any(state.attributes.get(key) for key in ("entity_id", "group_members", "is_group", "restored", "assumed_state"))):
         return None
@@ -90,7 +97,7 @@ def _report(hass, rt, item, readable):
     return (state, value, age) if value is not None else None
 
 
-def answer(hass, rt, name, want, readable, language=None):
+def answer(hass, rt, name, want, readable, language=None, *, allow_private_contact=False):
     """A known but unverified source returns a local refusal, not AI fallback."""
     found = _matches(hass, _label(name))
     if not found:
@@ -102,9 +109,9 @@ def answer(hass, rt, name, want, readable, language=None):
     opposite = [item for item in found if item[3] != wanted]
     if len(direct) > 1 or not direct and len(opposite) > 1:
         return UNVERIFIED
-    if direct and (report := _report(hass, rt, direct[0], readable)):
+    if direct and (report := _report(hass, rt, direct[0], readable, allow_private_contact=allow_private_contact)):
         state, value, age = report
-        if age > MAX_CURRENT_AGE:
+        if not current_report(state, dt_util.utcnow()):
             return f"The {state.name} last reported {value}. I can't confirm its current state."
         from .phrases import label
         yes = ("closed" if want == "shut" else want) == value
@@ -114,7 +121,7 @@ def answer(hass, rt, name, want, readable, language=None):
     # A contact cannot establish whether a bolt is locked; a bolt cannot
     # establish whether the aperture is shut. If a unique other source may
     # be read, explicitly separate its report from the unanswered question.
-    if len(opposite) == 1 and (report := _report(hass, rt, opposite[0], readable)):
+    if len(opposite) == 1 and (report := _report(hass, rt, opposite[0], readable, allow_private_contact=allow_private_contact)):
         state, value, _ = report
         question = f"whether it's {want}" if wanted == "bolt" else "whether it's open or shut"
         return f"I can't tell {question}. The {state.name} last reported {value}."

@@ -70,7 +70,7 @@ async def test_contact_does_not_answer_bolt_questions_and_fresh_aperture_unchang
 
 
 @pytest.mark.parametrize("problem", ["restored","assumed","unavailable","unknown","hidden_duplicate","unexposed_duplicate",
-                                     "missing_duplicate","hidden","unexposed","private","denied","conflicting_class"])
+                                     "missing_duplicate","hidden","unexposed","private_guest","denied","conflicting_class"])
 async def test_known_unverified_aperture_refuses_without_model(hass,opening,problem):
     h=opening
     if problem=="restored":
@@ -89,10 +89,11 @@ async def test_known_unverified_aperture_refuses_without_model(hass,opening,prob
         entity(hass,CONTACT,hidden=True)
     elif problem=="unexposed":
         async_expose_entity(hass,"conversation",CONTACT,False)
-    elif problem=="private":
+    elif problem=="private_guest":
         area=area_registry.async_get(hass).async_get_or_create("Private room")
         entity_registry.async_get(hass).async_update_entity(CONTACT,area_id=area.id)
         h.rt.profiles.for_area=lambda a: {"private":True} if a==area.id else None
+        h.rt.speech.guest_mode=True
     elif problem=="conflicting_class":
         hass.states.async_set(CONTACT,"off",{"friendly_name":"Back door","device_class":"lock"})
     if problem=="denied":
@@ -149,9 +150,9 @@ async def test_older_event_driven_report_and_unknown_name(hass,opening,freezer):
     entity(hass,LOCK,"locked",None)
     freezer.tick(timedelta(minutes=31))
     said,_,_=await h.turn(SHUT,context=h.context)
-    assert said=="The Back door last reported closed. I can't confirm its current state."
+    assert said=="Yes, the Back door is closed."
     said,_,_=await h.turn(STILL_OPEN,context=h.context)
-    assert said=="The Back door last reported closed. I can't confirm its current state."
+    assert said=="No, the Back door is closed."
     # An unchanged current report refreshes the evidence without fabricating
     # a physical opening or closing event.
     before=hass.states.get(CONTACT).last_changed
@@ -184,3 +185,47 @@ async def test_known_unclassified_sensor_and_invalid_cover_report_refuse(hass,op
     said,_,_=await h.turn("Is the garage shut?",context=h.context)
     assert said==UNVERIFIED
     h.provider.assert_not_awaited()
+
+
+@pytest.mark.parametrize(("domain", "cls", "value", "expected"), [
+    ("binary_sensor", "opening", "on", True), ("binary_sensor", "window", "off", True),
+    ("binary_sensor", "garage_door", "off", True), ("light", None, "off", True),
+    ("sensor", "temperature", "20", False), ("sensor", "humidity", "40", False),
+    ("binary_sensor", "lock", "off", False), ("binary_sensor", "motion", "on", False),
+    ("lock", None, "locked", False), ("cover", "garage", "closed", False),
+])
+def test_current_report_only_waives_age_for_event_driven_contact_and_light(domain, cls, value, expected):
+    from datetime import datetime, timezone
+    from custom_components.sentient.evidence import current_report
+    now = datetime(2026, 12, 30, 12, tzinfo=timezone.utc)
+    state = SimpleNamespace(domain=domain, state=value, attributes={"device_class": cls},
+                            last_reported=now-timedelta(hours=4))
+    assert current_report(state, now) is expected
+    state.last_reported = now + timedelta(seconds=1)
+    assert not current_report(state, now)
+    state.last_reported = now
+    assert current_report(state, now)
+    for key in ("restored", "assumed_state"):
+        state.attributes[key] = True
+        assert not current_report(state, now)
+        del state.attributes[key]
+    state.state = "unavailable"
+    assert not current_report(state, now)
+    state.state = "unknown"
+    assert not current_report(state, now)
+
+
+async def test_private_target_permission_read_rechecks_guest_change(hass, opening):
+    from custom_components.sentient.instant import async_answer
+    h = opening
+    area = area_registry.async_get(hass).async_get_or_create("Private room")
+    entity_registry.async_get(hass).async_update_entity(CONTACT, area_id=area.id)
+    h.rt.profiles.for_area = lambda a: {"private": True} if a == area.id else None
+
+    async def permission(_hass, _context):
+        # A guest arrives while the permission lookup is pending.
+        h.rt.speech.guest_mode = True
+        return lambda entity_id: True
+
+    with patch("custom_components.sentient.llm_api._entity_read_permission", side_effect=permission):
+        assert await async_answer(hass, h.rt, SHUT, h.context, language="en") == UNVERIFIED

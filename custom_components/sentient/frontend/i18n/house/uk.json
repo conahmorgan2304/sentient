@@ -2752,5 +2752,7 @@
  "Exterior wall colours": "Кольори зовнішніх стін",
  "Roof colours": "Кольори даху",
  "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Обирайте кольори зовнішніх стін, даху й саду та знаходьте більше предметів у каталозі з пошуком.",
- "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Прості зведення розкладу та команди для конкретних світильників зі скасуванням тепер можуть оброблятися локально без запиту до ШІ."
+ "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Прості зведення розкладу та команди для конкретних світильників зі скасуванням тепер можуть оброблятися локально без запиту до ШІ.",
+ "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "Оголошення в кімнатах показують стан доставки, а відповіді про двері, вікна й освітлення використовують надійніші показання.",
+ "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Поради щодо погоди використовують налаштовані показання датчиків для тварин, а попередження про повітря зберігають інтервал очікування після перезапуску."
 }

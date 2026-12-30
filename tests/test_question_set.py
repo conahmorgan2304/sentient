@@ -285,7 +285,7 @@ async def test_alarm_accepts_plain_yes_and_no(hass: HomeAssistant):
     assert not alarm.check("I don't know whether it is off.")[0]
 
 
-async def test_two_part_selftest_refreshes_both_reports_and_never_grades_stale_contact(hass, freezer):
+async def test_two_part_selftest_refreshes_both_reports_quiet_online_and_unavailable_contact(hass, freezer):
     from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
     from homeassistant.setup import async_setup_component
 
@@ -314,13 +314,17 @@ async def test_two_part_selftest_refreshes_both_reports_and_never_grades_stale_c
         answer = "The lamp is off and the front door is open."
         [row] = (await test._run(force=True, only=[q]))["results"]
         assert not row["right"] and row["outcome"] == "unverified_evidence"
-        # A stale report is not current evidence even if the words match the last state.
+        # A quiet online event-driven contact remains a current HA report.
         freezer.tick(timedelta(minutes=31))
         answer = "The lamp is off and the back door is open."
         [row] = (await test._run(force=True, only=[q]))["results"]
+        assert row["right"] and row["outcome"] == "correct"
+        # A contact no longer reporting an actual state cannot be graded.
+        hass.states.async_set(door, "unavailable", attrs)
+        [row] = (await test._run(force=True, only=[q]))["results"]
         assert not row["right"] and row["outcome"] == "unverified_evidence"
         assert "two at once" not in {item.key for item in test.questions()}
-        # If it was already queued when evidence became stale, the retained
+        # If it was already queued when evidence became unavailable, the retained
         # score must count it as neither a pass nor a demonstrated failure.
         with patch.object(type(test), "questions", return_value=[q]):
             await test.async_run(force=True)

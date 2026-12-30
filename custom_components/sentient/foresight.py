@@ -259,14 +259,26 @@ class Foresight:
 
     async def _ask_ai(self, rt: Any, facts: dict[str, Any]) -> dict[str, Any] | None:
         rules = (self.options.get(CONF_HOUSE_RULES) or "").strip()
+        # The animal example was previously included for every home. It can
+        # prime a forecast model to invent a household's rabbits and hutch.
+        # Only the selected, currently readable animal sensors in these facts
+        # establish the scope of animal-related weather preparation.
+        animal_guidance = (
+            "For the animal locations explicitly listed in animals_living_outside_now only, freezing or very hot "
+            "weather may warrant checking their water and bedding or shade. Do not invent an animal, species, "
+            "number, or imply you have seen animals there. "
+            if facts.get("animals_living_outside_now") else
+            "There is no grounded animal-weather information in the facts: do not offer animal-related weather "
+            "preparation, even hypothetically, or infer household pets from earlier remarks, examples or rules. "
+        )
         data: dict[str, Any] = {
             "task_name": "Sentient: tomorrow",
             "instructions": (
                 "It's the evening. From these facts about tomorrow, decide whether the household needs a heads-up "
                 "tonight — something to do or prepare (an early appointment, frost so the car will need "
-                "defrosting, heavy rain so bring the washing in, a strong wind for the bins, very hot or cold; if "
-                "animals live outside and it'll freeze or be very hot, their water and bedding or shade). "
-                "Ordinary weather and ordinary days need nothing: then speak is false. Don't repeat anything an "
+                "defrosting, heavy rain so bring the washing in, a strong wind for the bins, very hot or cold). "
+                + animal_guidance
+                + "Ordinary weather and ordinary days need nothing: then speak is false. Don't repeat anything an "
                 "alarm will already say tonight, or anything already said today (below), even in other words. "
                 f"If speaking, at most two short, natural sentences in {write_in(self.hass, self.options, spoken=True)}, "
                 "no greetings, no names. " + personality_line(self.options)

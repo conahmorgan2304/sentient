@@ -23,6 +23,7 @@ from __future__ import annotations
 from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from hashlib import sha256
 import logging
 import re
 from typing import Any, Callable
@@ -37,6 +38,7 @@ from homeassistant.util import dt as dt_util
 from .numeric import finite_float
 from .presence import area_of
 from .reasons import because
+from .request_evidence import privacy_stamp
 from .security import OPEN_CLASSES
 
 _LOGGER = logging.getLogger(__name__)
@@ -267,6 +269,26 @@ class AirCoach:
         tracker = getattr(rt, "tracker", None)
         return bool(tracker is not None and area in tracker.occupied_areas())
 
+    def _cooldown_scope(self, reading: Reading, strong: bool) -> str | None:
+        """Bind a delivered warning to the same registry source, room, threshold and severity."""
+        entry = er.async_get(self.hass).async_get(reading.entity_id)
+        if entry is None or entry.disabled_by or not reading.area:
+            return None  # a source we cannot identify must not suppress a future warning
+        cfg = self.hass.config_entries.async_get_entry(entry.config_entry_id) if entry.config_entry_id else None
+        source = (entry.id, entry.platform, entry.unique_id, entry.device_id, entry.config_entry_id,
+                  getattr(cfg, "modified_at", None), reading.area, reading.kind, self.limit(reading.kind), strong)
+        return "air:" + sha256(repr(source).encode()).hexdigest()
+
+    def _delivered_recently(self, reading: Reading, now: datetime, room: list[Reading]) -> bool:
+        speech = getattr(self._rt(), "speech", None)
+        if speech is None:
+            return False
+        # Only evidence of the stronger warning can suppress another strong
+        # warning. A weaker remark before a restart must not hide worsening air.
+        severities = (True,) if self.strong(reading, now) else (False, True)
+        return any(speech.cooldown_recent(scope, AGAIN_AFTER) for other in room for strong in severities
+                   if (scope := self._cooldown_scope(other, strong)) is not None)
+
     def why_not(self, reading: Reading, now: datetime | None = None) -> str | None:
         """Why this high reading isn't worth a word now, or None when it is."""
         now = now or dt_util.utcnow()
@@ -280,7 +302,8 @@ class AirCoach:
                  and not any(other.strong_said for other in same_room))
         if any(other.spell_said for other in same_room) and not worse:
             return "already said, and the room hasn't been aired since"
-        if not worse and any(other.said_at is not None and now - other.said_at < AGAIN_AFTER for other in same_room):
+        if not worse and (any(other.said_at is not None and now - other.said_at < AGAIN_AFTER for other in same_room)
+                          or self._delivered_recently(reading, now, same_room)):
             return "said in the last three hours"
         if not reading.area or not self._room_name(reading.area):
             return "the sensor isn't in a room"
@@ -333,12 +356,21 @@ class AirCoach:
         if rt is None:
             return
         text = self.sentence(reading)
+        strong = self.strong(reading, dt_util.utcnow())
+        scope = self._cooldown_scope(reading, strong)
+        when = reading.said_at or dt_util.utcnow()
+        stamp = privacy_stamp(rt)
         name = "fumes" if self.fumes(reading) else KIND_NAMES[reading.kind]
         with because(f"the {(self._room_name(reading.area) or 'room').lower()}'s {name} had been over "
                      f"{round(self.limit(reading.kind)):,} for ten minutes with someone in there"):
             result = await rt.speech.async_say(text, "normal", None, source="air")
         if result.spoken:
             rt.speech.note_subjects(f"air:{reading.area}")
+            if (scope is not None and self._rt() is rt and privacy_stamp(rt) == stamp and not rt.speech.guest_mode
+                    and self._cooldown_scope(reading, strong) == scope):
+                # Only accepted deliveries survive a restart. The in-memory
+                # spell still follows its existing rules until recovery.
+                rt.speech.note_cooldown(scope, when)
         self.said = ([{"time": dt_util.utcnow().isoformat(), "area": reading.area, "kind": reading.kind,
                        "value": round(reading.value), "spoken": bool(result.spoken)}] + self.said)[:10]
 

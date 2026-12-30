@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.44.4
+
+- **Current state answers:** event-driven online contacts and lights retain their current reported state while unchanged; authorised opening-contact checks retain guest, entity and history privacy boundaries and name known open windows. Exclude unshared lights from the voice inventory.
+- **3D room announcements:** use the selected Home Assistant area and permitted voice destinations, never a different room; report acceptance separately from audible playback, hold or failure.
+
+- **Unprompted advice:** condition animal-weather guidance on configured, readable animal facts rather than prompting every model to invent a hutch. Preserve the existing air warning cooldown across a restart for the same source, threshold and severity, without suppressing worsening evidence.
+
 ## 2.44.3
 
 - **Granite briefing accuracy:** concise typed synthetic examples, grounded calendar/reminder clauses prepared locally and paired day/time evidence checks for events spanning midnight. Keep strict evidence and no synthetic production promotion.

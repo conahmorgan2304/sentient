@@ -2752,5 +2752,7 @@
  "Exterior wall colours": "Färger på ytterväggar",
  "Roof colours": "Takfärger",
  "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Måla ytterväggar, tak och trädgård och hitta fler föremål i den sökbara katalogen.",
- "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Enkla kalenderöversikter och namngivna ljuskommandon med Ångra kan nu hanteras lokalt utan en AI-förfrågan."
+ "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Enkla kalenderöversikter och namngivna ljuskommandon med Ångra kan nu hanteras lokalt utan en AI-förfrågan.",
+ "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "Rumsmeddelanden visar leveransstatus, och svar om dörrar, fönster och lampor använder mer tillförlitliga avläsningar.",
+ "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Väderråd använder konfigurerade djuravläsningar, och luftvarningar minns väntetiden efter omstart."
 }

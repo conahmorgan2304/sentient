@@ -601,7 +601,7 @@ async def test_compound_never_gives_partial_or_invented_answers(hass, question):
         service.assert_not_called()
 
 
-async def test_compound_requires_fresh_unique_authorised_evidence(hass, freezer):
+async def test_compound_requires_usable_unique_authorised_evidence(hass, freezer):
     from datetime import timedelta
 
     rt = await _house(hass)
@@ -615,7 +615,8 @@ async def test_compound_requires_fresh_unique_authorised_evidence(hass, freezer)
         er.async_get(hass).async_remove(entry.entity_id)
         freezer.tick(timedelta(minutes=31))
         hass.states.async_set("light.kitchen_light", "off", {"friendly_name": "Kitchen light"})
-        assert (await obj.async_process(request(question))).response.speech["plain"]["speech"] == "model reply"
+        assert (await obj.async_process(request(question))).response.speech["plain"]["speech"] == (
+            "No, the Kitchen light is off. Yes, the Kitchen lamp is off.")
         hass.states.async_set("light.kitchen_lamp", "unavailable", {"friendly_name": "Kitchen lamp"})
         assert (await obj.async_process(request(question))).response.speech["plain"]["speech"] == "model reply"
         hass.states.async_set("light.kitchen_lamp", "off", {"friendly_name": "Kitchen lamp"})
@@ -624,7 +625,7 @@ async def test_compound_requires_fresh_unique_authorised_evidence(hass, freezer)
             assert (await obj.async_process(request(question))).response.speech["plain"]["speech"] == "model reply"
         result = await obj.async_process(request(question))
         assert result.response.speech["plain"]["speech"] == "No, the Kitchen light is off. Yes, the Kitchen lamp is off."
-        assert ai.await_count == 4
+        assert ai.await_count == 3
 
 
 async def test_conjunction_in_registered_entity_name_is_not_split(hass):

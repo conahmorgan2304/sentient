@@ -1254,12 +1254,14 @@ const busy = async (page, off = []) => {
     states["light.cucina"] = {...states["light.cucina"], attributes:{...states["light.cucina"].attributes, supported_color_modes:["hs"], color_mode:"hs", hs_color:[30, 80]}};
     const kitchen = settings.house.plan.rooms.find((room) => room.name === "Kitchen");
     settings.house.plan.places = {...settings.house.plan.places, "light.cucina":{room:kitchen.id, p:[.3, .6]}};
-    window.sent = []; window.asks = []; window.kept = {};
+    settings.house.speech_targets = ["assist_satellite.lounge"];
+    window.sent = []; window.asks = []; window.kept = {}; window.speechReply = {spoken:true, speakers:["assist_satellite.lounge"], reason:"spoken"};
     const base = card._hass.callWS;
     window.more = {services:{music_assistant:{transfer_queue:{}}}, callService:async (domain, service, data) => { sent.push([domain, service, data]); },
       callWS:async (msg) => {
         asks.push(msg.type);
         if (msg.type === "sentient/house/extras") return {jobs:[{name:"Clean the filter", why:"due", entity_id:"switch.kettle"}], routines:[{id:"Film night", kind:"routine", name:"Film night", unsure:1, changes:[{entity_id:"light.salotto", state:"on", brightness_pct:20}, {entity_id:"light.cucina", state:"off"}]}]};
+        if (msg.type === "sentient/house/say") { sent.push(msg); return window.speechReply; }
         if (msg.type === "sentient/house/note") { asks.push(msg); return {note:{id:"n1", text:msg.text, source:"house", links:["house:" + msg.room]}}; }
         if (msg.type === "frontend/get_user_data") return {value:kept[msg.key] ?? null};
         if (msg.type === "frontend/set_user_data") { kept[msg.key] = msg.value; return null; }
@@ -1364,7 +1366,7 @@ test("More: what is left on, what needs seeing to, a routine tried first, views 
   await page.waitForFunction(() => inHouse("[name=say]") && inHouse("[name=pin]"));
   const write = (name, text) => page.evaluate(([name, text]) => { const input = inHouse(`[name=${name}]`); input.value = text; input.form.requestSubmit(); }, [name, text]);
   await write("say", "Tea is ready");
-  assert.deepEqual(await sent(), [["sentient", "say", {message:"Tea is ready", priority:"urgent", speaker:["assist_satellite.lounge"]}]]);
+  assert.deepEqual(await sent(), [{type:"sentient/house/say", area:"salotto", text:"Tea is ready"}]);
   await write("pin", "The bulb is a GU10");
   await page.waitForFunction(() => /The bulb is a GU10/.test(inHouse("#open").textContent));
   assert.equal(await page.evaluate(() => asks.find((msg) => msg.type === "sentient/house/note").text), "The bulb is a GU10");
@@ -4280,3 +4282,28 @@ test("the actual WebGL shaders visibly recolour the selected shell and outdoor m
   assert(result.shell>100&&result.garden>100,JSON.stringify(result));
   console.log("actual changed pixels",result);
 }));
+
+for (const [device,size] of [["tablet",{width:1024,height:768}],["phone",{width:390,height:844}]]) test(`room words are sent with the visible button on ${device} touch`, async () => withPage(size, async ({page,open}) => {
+  page.setDefaultTimeout(90_000);
+  await open(true);
+  await busy(page);
+  await page.evaluate(() => inHouse("[data-fold]").click());
+  await page.evaluate(() => inHouse('[data-look][aria-label="Living room"]').click());
+  const input=page.locator('[name=say]');
+  await input.waitFor();
+  await input.fill("Tea is ready");
+  const sendButton=page.locator('[data-say] button');
+  await sendButton.tap();
+  await page.waitForFunction(()=>sent.some(x=>x.type==="sentient/house/say"));
+  assert.deepEqual(await page.evaluate(()=>sent.splice(0)), [{type:"sentient/house/say",area:"salotto",text:"Tea is ready"}]);
+  await page.waitForFunction(() => inHouse("#voice").textContent.includes("Playback wasn't verified."));
+  await page.evaluate(() => { speechReply = new Promise(resolve => {window.finishSpeech = resolve;}); });
+  await input.fill("Second message");
+  await sendButton.tap();
+  await page.waitForFunction(() => inHouse('[data-say] button').disabled);
+  await page.evaluate(() => { const input=inHouse('[name=say]'); input.value="Duplicate"; input.form.requestSubmit(); });
+  assert.equal(await page.evaluate(()=>sent.length),1);
+  await page.evaluate(() => finishSpeech({spoken:false,reason:"delivery_failed",speakers:[]}));
+  await page.waitForFunction(() => inHouse("#voice").textContent.includes("Speaker delivery wasn't confirmed."));
+  assert.deepEqual(await page.evaluate(()=>sent.splice(0)), [{type:"sentient/house/say",area:"salotto",text:"Second message"}]);
+},true));

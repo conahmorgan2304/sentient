@@ -2752,5 +2752,7 @@
  "Exterior wall colours": "Farben der Aussenwände",
  "Roof colours": "Dachfarben",
  "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Gestalten Sie Außenwände, Dach und Garten farblich und finden Sie weitere Gegenstände im durchsuchbaren Objektkatalog.",
- "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Einfache Terminübersichten und Befehle für namentlich benannte Leuchten mit Rückgängig-Funktion können jetzt lokal ohne KI-Anfrage verarbeitet werden."
+ "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Einfache Terminübersichten und Befehle für namentlich benannte Leuchten mit Rückgängig-Funktion können jetzt lokal ohne KI-Anfrage verarbeitet werden.",
+ "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "Raumansagen zeigen ihren Zustellstatus, und Antworten zu Türen, Fenstern und Lichtern nutzen zuverlässigere Messwerte.",
+ "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Wetterhinweise nutzen konfigurierte Tiermesswerte, und Luftwarnungen behalten ihre Wartezeit nach einem Neustart bei."
 }

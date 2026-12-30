@@ -853,7 +853,7 @@ class SelfTest:
 
             def both_check(light_id=light.entity_id, door_id=door.entity_id,
                            light_name=light.name, door_name=door.name):
-                from .contact_state import MAX_CURRENT_AGE
+                from .evidence import current_report
 
                 lt, dr = hass.states.get(light_id), hass.states.get(door_id)
                 def usable(state, name):
@@ -861,10 +861,10 @@ class SelfTest:
                             and self._exposed(state.entity_id) and not any(state.attributes.get(key) for key in
                                 ("restored", "assumed_state", "entity_id", "group_members", "is_group")))
 
-                if not usable(lt, light_name):
+                if not usable(lt, light_name) or not current_report(lt, dt_util.utcnow()):
                     return lambda answer: (None, "light state unavailable")
                 if (not usable(dr, door_name)
-                        or not timedelta(0) <= dt_util.utcnow() - dr.last_reported <= MAX_CURRENT_AGE):
+                        or not current_report(dr, dt_util.utcnow())):
                     return lambda answer: (None, "opening state unavailable")
                 expected = f"the light {lt.state}, the door {'open' if dr.state == 'on' else 'closed'}"
                 return lambda answer: (_named_pair(answer, lt, dr), expected)
