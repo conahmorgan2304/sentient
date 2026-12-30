@@ -4,13 +4,13 @@
  * along the walls, put the stairs, the lamps and the garden things where they are. Nothing is kept until Save, which sends the
  * layout to Sentient's own settings; every screen showing the house view then draws the new one.
  */
-import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lensesOf, lookDown, pairContacts, pairCovers, picture, pictureOf, seenAt, sightOf, wallsOf, exteriorSide, roomSplit, applyRoomSplit, roomJoin, applyRoomJoin, openingRuns, openingSlots, openingObstacles, styleOpeningFit, roomPartClear, measuredRoomPart, measuredRoomEdge, applyMeasuredRoomEdge, measuredGardenGate } from "./sentient-dashboard-house-plan.js";
+import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lensesOf, lookDown, pairContacts, pairCovers, picture, pictureOf, seenAt, sightOf, wallsOf, exteriorSide, roomWallSide, roomSplit, applyRoomSplit, roomJoin, applyRoomJoin, openingRuns, openingSlots, openingObstacles, styleOpeningFit, roomPartClear, measuredRoomPart, measuredRoomEdge, applyMeasuredRoomEdge, measuredGardenGate } from "./sentient-dashboard-house-plan.js";
 import { BLINDS, DOORS, isGarage, swatch } from "./sentient-dashboard-house-blinds.js";
 import { OUTDOORS } from "./sentient-dashboard-house-machines.js";
-import { COLOURS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual, FENCE_HEIGHTS, fenceHeight, validFenceHeight, PAINTABLE_OUTDOOR, validPaint, itemPaint, itemBlockPaint, gardenPaint } from "./sentient-dashboard-house-furniture.js";
+import { COLOURS, WALL_ACCENTS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual, FENCE_HEIGHTS, fenceHeight, validFenceHeight, paintableItem, validPaint, itemPaint, itemDefaultPaint, itemBlockPaint, gardenPaint } from "./sentient-dashboard-house-furniture.js";
 import { candidates, canWork, choices, linksOf, metersOf, starters, sunAt } from "./sentient-dashboard-house-live.js";
 import { followed, inLens, calibrationFit, calibrationMark, listen } from "./sentient-dashboard-house-people.js";
-import { MAX_CORNERS, validOutline, cornersOf, flightsOf, gardenSection, gardenInset, forgetGround, groundOf, holds, inShape, outlineOf, railsOf, sideAt, split, stepChoices, stepTransitions, measuredStep, stepEditSite, edgeFenceChoices, measuredFenceWithin, waysOf, precisePieceSpot, preciseSizedPieceSpot, measuredGardenCorner, applyMeasuredGardenCorner } from "./sentient-dashboard-house-ground.js";
+import { MAX_CORNERS, validOutline, cornersOf, flightsOf, gardenSection, gardenInset, forgetGround, groundOf, holds, inShape, outlineOf, railsOf, sideAt, split, stepChoices, stepTransitions, measuredStep, stepEditSite, edgeFenceChoices, measuredFenceWithin, waysOf, precisePieceSpot, preciseSizedPieceSpot, measuredGardenCorner, applyMeasuredGardenCorner, stairFinish, STAIR_FINISH_COLOURS } from "./sentient-dashboard-house-ground.js";
 import { EDITOR_CSS, useFont } from "./sentient-dashboard-house-style.js";
 import { CATEGORIES, itemsFor } from "./sentient-dashboard-house-catalogue.js";
 import { NEW_DECOR } from "./sentient-dashboard-house-decor.js";
@@ -48,6 +48,7 @@ const LOOKS = {
     ["carpet", "Carpet"],
     ["stripes", "Stripes"],
     ["marble", "Marble"],
+    ["granite", "Granite floor"],
     ["plain", "Plain"],
     ["photo", "Your own photo"],
   ],
@@ -74,6 +75,11 @@ const LOOKS = {
     ["panels", "Panels"],
     ["tiles", "Tiles"],
     ["dots", "Dots"],
+    ["twotone", "Two-tone"],
+    ["checkerborder", "Checker border"],
+    ["woodborder", "Wooden border"],
+    ["metalstripes", "Horizontal metallic stripes"],
+    ["gaming", "Gaming pixels"],
     ["photo", "Your own photo"],
   ],
   steps: [
@@ -112,9 +118,9 @@ const copy = (v) => JSON.parse(JSON.stringify(v)),
 /* what is kept: the plan's own fields, and where a lamp or a thing was put by hand */
 const KEEP = {
   floors: ["id", "name"],
-  rooms: ["id", "name", "f", "r", "kind", "area", "of", "turn", "hub", "out", "own", "floor", "walls", "shape", "up", "exterior", "ground_colour"],
+  rooms: ["id", "name", "f", "r", "kind", "area", "of", "turn", "hub", "out", "own", "floor", "walls", "shape", "up", "exterior", "ground_colour", "wall_sides"],
   openings: ["id", "name", "room", "side", "at", "w", "door", "gate", "inner", "sensor", "unwired", "style", "blind", "shade", "cover", "uncover"],
-  stairs: ["id", "f", "r", "up", "leg"],
+  stairs: ["id", "f", "r", "up", "leg", "finish"],
   items: ["id", "name", "kind", "f", "r", "turn", "device", "undevice", "start", "bend", "turned", "rail", "height", "colour"],
 };
 const layer = (o) => (o.kind === "rug" ? 0 : SMALL.includes(o.kind) || ["hood", "aircon", "panel", "smoke"].includes(o.kind) ? 2 : 1); // a rug lies under the rest, a kettle stands on them
@@ -1123,6 +1129,8 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         const [a, b, c, d] = o.r,
           v = "NS".includes(o.up);
         h += box(o.r, `it st${things1 ? " live" : ""}${cur === o ? " sel" : ""}`);
+        const finish=stairFinish(o);
+        if(finish)h+=box(o.r,"",`fill="${finish.colour}" opacity=".65" pointer-events="none" data-stair-preview="${esc(o.id)}"`);
         let p = "";
         for (let i = 1; i < 9; i++) p += v ? `M${X(a)} ${Y(b + ((d - b) * i) / 9)}H${X(c)}` : `M${X(a + ((c - a) * i) / 9)} ${Y(b)}V${Y(d)}`;
         const x = X((a + c) / 2),
@@ -1341,7 +1349,19 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     return `<div class="nums"><label>The front of the house faces<select data-s="north"><option value="">Not set</option>${WAYS.map((n, i) => `<option value="${i * 45}" ${i === near ? "selected" : ""}>${n}</option>`).join("")}</select></label>${known ? num("north", "By the compass (°)", P.north) : ""}</div><p>${known ? "The arrow points north and the dot is the sun now. Change the number until the dot is where the sun really is." : "Stand at the front door looking out: it faces that way. Once set, sunlight falls through the windows where it really would."}</p>`;
   };
   /* a room's floor and walls: a pattern and a colour, or a photo of the real thing */
-  let looksOpen = false;
+  let looksOpen = false, interiorOpen = false, interiorChoice = "N";
+  const accentLabel = kind => ["twotone","checkerborder","woodborder"].includes(kind) ? "Lower colour" : "Accent colour";
+  const mainColourLabel = kind => ["twotone","checkerborder","woodborder"].includes(kind) ? "Upper colour" : "Colour";
+  const finishAct = fn => {const top=q$("#e-panel").scrollTop;act(fn);q$("#e-panel").scrollTop=top;};
+  const insideSides = r => [...new Set(wallsOf(P,r.f).filter(w=>w.rooms.some(q=>q.id===r.id)).map(w=>roomWallSide(w,r)))];
+  function interiorFinishes(r) {
+    const sides=insideSides(r);
+    if(!sides.length)return "";
+    if(!sides.includes(interiorChoice))interiorChoice=sides[0];
+    const side=interiorChoice,look=r.wall_sides?.[side],kind=look?.is,accent=WALL_ACCENTS[kind];
+    return `<details class="interior" ${interiorOpen?"open":""}><summary>Interior wall finishes</summary><label>Wall<select data-interior-side>${sides.map(s=>`<option value="${s}" ${s===side?"selected":""}>${SIDES[s]}</option>`).join("")}</select></label><div class="nums"><label>Room wall finish<select data-wall-finish="${side}"><option value="">Same as the room</option>${LOOKS.walls.filter(([k])=>k!=="photo").map(([k,n])=>`<option value="${k}" ${kind===k?"selected":""}>${n}</option>`).join("")}</select></label>${look?`<label>${mainColourLabel(kind)}<input type="color" data-side-paint="${side}" value="${validPaint(look.colour)?look.colour:COLOURS.walls[kind]}"></label>`:""}${accent?`<label>${accentLabel(kind)}<input type="color" data-side-accent="${side}" value="${validPaint(look.accent)?look.accent:accent}"></label>`:""}</div></details>`;
+  }
+
   function covers(r) {
     if (r.out) {
       const main=base(r), now=r.floor, look=now||main.floor,
@@ -1355,11 +1375,11 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if (r.of) return "";
     return `<details class="looks" ${looksOpen ? "open" : ""}><summary>Floor and walls</summary>${[
       ["floor", "Floor"],
-      ["walls", "Walls"],
+      ["walls", "Room wall finish"],
     ]
       .map(([part, name]) => {
         const now = r[part];
-        return `<div class="nums"><label>${name}<select data-cover="${part}"><option value="">As it was</option>${LOOKS[part].map(([k, n]) => `<option value="${k}" ${now?.is === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>${!now ? "" : now.is === "photo" ? (now.photo ? num(part, "How wide the photo is (m)", now.size || 1) : "") : `<label>Colour<input type="color" data-paint="${part}" value="${now.colour || COLOURS[part][now.is]}"></label>`}</div>${now?.is === "photo" ? `<div class="row"><button data-photo="${part}">Choose a photo</button></div>` : ""}`;
+        return `<div class="nums"><label>${name}<select data-cover="${part}"><option value="">As it was</option>${LOOKS[part].map(([k, n]) => `<option value="${k}" ${now?.is === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>${!now ? "" : now.is === "photo" ? (now.photo ? num(part, "How wide the photo is (m)", now.size || 1) : "") : `<label>${part==="walls"?mainColourLabel(now.is):"Colour"}<input type="color" data-paint="${part}" value="${now.colour || COLOURS[part][now.is]}"></label>${part==="walls"&&WALL_ACCENTS[now.is]?`<label>${accentLabel(now.is)}<input type="color" data-wall-accent value="${validPaint(now.accent)?now.accent:WALL_ACCENTS[now.is]}"></label>`:""}`}</div>${now?.is === "photo" ? `<div class="row"><button data-photo="${part}">Choose a photo</button></div>` : ""}`;
       })
       .join("")}<p>For a photo, stand square to the wall or look straight down at the floor. It is kept in your own Home Assistant and repeats across the surface.</p></details>`;
   }
@@ -1371,8 +1391,8 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if (!sides.length) return "";
     return `<p>Exterior wall colours</p><div class="nums">${sides.map(side=>`<div><label>${SIDES[side]}<input type="color" data-exterior-wall="${side}" value="${r.exterior?.[side]||fallback}"></label>${r.exterior?.[side]?`<button data-reset-wall="${side}">As it was</button>`:""}</div>`).join("")}</div>`;
   };
-  const itemColours = (item) => PAINTABLE_OUTDOOR.has(item.kind) ?
-    `<div class="nums"><label>Colour<input type="color" data-item-tint value="${itemPaint(item)||COLOURS.outside.boards}"></label></div>${itemPaint(item)?'<div class="row"><button data-reset-item>As it was</button></div>':""}`:"";
+  const itemColours = (item) => paintableItem(item.kind) ?
+    `<div class="nums"><label>Colour<input type="color" data-item-tint value="${itemPaint(item)||itemDefaultPaint(item)}"></label></div>${itemPaint(item)?'<div class="row"><button data-reset-item>As it was</button></div>':""}`:"";
   let paintOpen = false;
   function outsides() {
     const now = P.outside || {},
@@ -1554,6 +1574,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     // redraw the panel before the old element's toggle event is delivered.
     paintOpen = q$("details.paint")?.open ?? paintOpen;
     looksOpen = q$("details.looks")?.open ?? looksOpen;
+    interiorOpen = q$("details.interior")?.open ?? interiorOpen;
     listed = q$("details.show")?.open ?? listed;
     litOpen = q$("details.lit")?.open ?? litOpen;
     insetPreview=null;roomPartPreview=null;gardenCornerPreview=null;gardenGatePreview=null;piecePreview=null;
@@ -1594,7 +1615,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     } else if (sel.t === "room") {
       const [a, b, c, d] = o.r,
         mains = P.rooms.filter((r) => !r.of && r !== o && r.f === o.f && !r.out);
-      h = `${o.of ? `<p class="big">${own(label(o))}</p>` : named(o.name, "Name")}<div class="nums">${num("w", "Across", c - a)}${num("d", "Front to back", d - b)}${o.of ? "" : `<label>Home Assistant area<select data-s="area"><option value="">None</option>${areas.map(([id, n]) => `<option value="${esc(id)}" ${id === o.area ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label>`}<label>Furnished as<select data-s="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === o.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Part of<select data-s="of"><option value="">A room of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div><div class="row"><button data-e="swap">Swap with another room</button>${P.rooms.length < 60 && roomPartSpot(o) ? '<button data-e="roompart">Add a room part</button>' : ""}${canSplitIndoor(o,0) ? '<button data-e="splitx">Split left and right</button>' : ""}${canSplitIndoor(o,1) ? '<button data-e="splitz">Split front and back</button>' : ""}${o.own ? '<button data-e="usual">Put the usual furniture back</button>' : o.kind === "none" || o.out ? "" : '<button data-e="turn">Turn the furniture</button>'}${bin("Remove")}</div><p>Split a room into joined sections, then move their edges to shape alcoves and recesses. The join stays open; cuts avoid doors and windows.</p>${measuredPartControls(o)}${measuredEdgeControls(o)}${joinControls(o)}<label class="tick"><input type="checkbox" data-s="follow" ${follow ? "checked" : ""}><span>The room on the other side of a wall moves with it</span></label>${covers(o)}${wallColours(o)}${lightsHere(base(o))}`;
+      h = `${o.of ? `<p class="big">${own(label(o))}</p>` : named(o.name, "Name")}<div class="nums">${num("w", "Across", c - a)}${num("d", "Front to back", d - b)}${o.of ? "" : `<label>Home Assistant area<select data-s="area"><option value="">None</option>${areas.map(([id, n]) => `<option value="${esc(id)}" ${id === o.area ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label>`}<label>Furnished as<select data-s="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === o.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Part of<select data-s="of"><option value="">A room of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div><div class="row"><button data-e="swap">Swap with another room</button>${P.rooms.length < 60 && roomPartSpot(o) ? '<button data-e="roompart">Add a room part</button>' : ""}${canSplitIndoor(o,0) ? '<button data-e="splitx">Split left and right</button>' : ""}${canSplitIndoor(o,1) ? '<button data-e="splitz">Split front and back</button>' : ""}${o.own ? '<button data-e="usual">Put the usual furniture back</button>' : o.kind === "none" || o.out ? "" : '<button data-e="turn">Turn the furniture</button>'}${bin("Remove")}</div><p>Split a room into joined sections, then move their edges to shape alcoves and recesses. The join stays open; cuts avoid doors and windows.</p>${measuredPartControls(o)}${measuredEdgeControls(o)}${joinControls(o)}<label class="tick"><input type="checkbox" data-s="follow" ${follow ? "checked" : ""}><span>The room on the other side of a wall moves with it</span></label>${covers(o)}${interiorFinishes(o)}${wallColours(o)}${lightsHere(base(o))}`;
     } else if (sel.t === "door")
       h = `${named(o.name, "Name")}<div class="nums">${num("o", "Width", o.w)}<label>Type<select data-s="door">${doorTypes(o)
         .map(([k, n, now]) => `<option value="${k}" ${now ? "selected" : ""}>${n}</option>`)
@@ -1612,7 +1633,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         return leg
           ? `<div class="nums"><label>This flight goes<select data-s="leg"><option value="1" ${leg === 1 ? "selected" : ""}>Up to the half landing</option><option value="2" ${leg === 2 ? "selected" : ""}>From the half landing up</option></select></label></div>`
           : "";
-      })()}<div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${num("d", "Front to back", o.r[3] - o.r[1])}</div><div class="row"><button data-e="spin">Turn the stairs</button>${bin("Remove")}</div>`;
+      })()}<div class="nums"><label>Stair finish<select data-stair-finish><option value="">As it was</option><option value="carpet" ${stairFinish(o)?.is==="carpet"?"selected":""}>Carpet</option><option value="wood" ${stairFinish(o)?.is==="wood"?"selected":""}>Floorboards</option></select></label>${stairFinish(o)?`<label>Colour<input type="color" data-stair-colour value="${stairFinish(o).colour}"></label>`:""}</div>${flightsOf(P.stairs).find(q=>q.whole===o)?.leg?"<p>The half landing uses the upper flight’s finish.</p>":""}<div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${num("d", "Front to back", o.r[3] - o.r[1])}</div><div class="row"><button data-e="spin">Turn the stairs</button>${bin("Remove")}</div>`;
     else if (sel.t === "camera")
       h = `<p class="big">${own(o.name)}</p><p>Drag the camera to where it is fixed. Drag the dot at the end of its view to turn it.</p><div class="nums">${num("aim", "Which way it looks (°)", o.aim)}${num("h", "Height", o.h)}${num("far", "How far it sees", o.far)}${num("wide", "How wide it sees (°)", o.wide)}${wants("ground") ? num("tilt", "How far down it looks (°)", o.tilt ?? lookDown(o)) : ""}</div>${wants("ground") ? `<p>${look(o.id).ready ? "Its picture is on the plan now. Change these numbers until the things in the picture lie where they are on the plan." : "Its picture is laid over the ground it covers. If that doesn’t line up with the plan, change how far down it looks."}</p>` : ""}${twoLenses(o)}${standOutside(o)}<div class="row">${bin("Take it off the house")}</div>`;
     else if (sel.t === "lamp")
@@ -2295,7 +2316,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       return act(()=>{ delete P.outside?.roof_sides?.[x.resetRoof]; if(P.outside?.roof_sides&&!Object.keys(P.outside.roof_sides).length)delete P.outside.roof_sides; if(P.outside&&!Object.keys(P.outside).length)delete P.outside; });
     if (x.resetGround!==undefined && sel?.t==="room" && o.out)
       return act(()=>{delete o.ground_colour;if(o.floor)delete o.floor.colour;});
-    if (x.resetItem!==undefined && sel?.t==="item" && PAINTABLE_OUTDOOR.has(o.kind))
+    if (x.resetItem!==undefined && sel?.t==="item" && paintableItem(o.kind))
       return act(()=>{delete o.colour;});
     if (x.joinSection) return joinIndoor(o,byId(x.joinSection));
     if (x.mode) {
@@ -2640,7 +2661,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if (first) claim(first);
     else if (room) room.own = 1;
     const id = "x" + uid();
-    P.items.push({ id, kind, f, r, ...(turn && { turn }), ...(validFenceHeight(kind,height)&&height!==FENCE_HEIGHTS[kind]&&{height}), ...(PAINTABLE_OUTDOOR.has(kind)&&validPaint(colour)&&{colour}) });
+    P.items.push({ id, kind, f, r, ...(turn && { turn }), ...(validFenceHeight(kind,height)&&height!==FENCE_HEIGHTS[kind]&&{height}), ...(paintableItem(kind)&&validPaint(colour)&&{colour}) });
     sel = { t: "item", id };
     return true;
   };
@@ -2770,10 +2791,36 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       P[x.dataset.rule] = [...rows];
       return commit();
     }
+    if (sel?.t==="stairs" && x.dataset.stairFinish!==undefined)
+      return act(()=>{
+        if(!x.value)delete o.finish;
+        else if(Object.hasOwn(STAIR_FINISH_COLOURS,x.value)&&stairFinish(o)?.is!==x.value)
+          o.finish={is:x.value,colour:STAIR_FINISH_COLOURS[x.value]};
+      });
+    if (sel?.t==="stairs" && x.dataset.stairColour!==undefined && stairFinish(o) && validPaint(x.value))
+      return act(()=>{o.finish={is:stairFinish(o).is,colour:x.value};});
     if (x.dataset.shade !== undefined) {
       mark();
       o.shade = x.value;
       return commit();
+    }
+    if(sel?.t==="room" && !o.out){
+      if(x.dataset.interiorSide!==undefined && insideSides(o).includes(x.value)){
+        interiorChoice=x.value;const top=q$("#e-panel").scrollTop;panel();q$("#e-panel").scrollTop=top;return;
+      }
+      if(x.dataset.wallFinish && insideSides(o).includes(x.dataset.wallFinish)){
+        const side=x.dataset.wallFinish;
+        if(x.value && !LOOKS.walls.some(([k])=>k===x.value&&k!=="photo"))return;
+        return finishAct(()=>{if(x.value)o.wall_sides={...o.wall_sides,[side]:{is:x.value}};
+          else {delete o.wall_sides?.[side];if(o.wall_sides&&!Object.keys(o.wall_sides).length)delete o.wall_sides;}});
+      }
+      const side=x.dataset.sidePaint||x.dataset.sideAccent, look=o.wall_sides?.[side];
+      if(look && insideSides(o).includes(side)&&validPaint(x.value)){
+        if(x.dataset.sidePaint)return finishAct(()=>{look.colour=x.value;});
+        if(x.dataset.sideAccent&&WALL_ACCENTS[look.is])return finishAct(()=>{look.accent=x.value;});
+      }
+      if(x.dataset.wallAccent!==undefined && !o.of && WALL_ACCENTS[o.walls?.is] && validPaint(x.value))
+        return finishAct(()=>{o.walls.accent=x.value;});
     }
     if (x.dataset.exteriorWall && sel?.t==="room" && !o.out && outsideSides(o).includes(x.dataset.exteriorWall) && validPaint(x.value))
       return act(()=>{o.exterior={...o.exterior,[x.dataset.exteriorWall]:x.value};});
@@ -2781,8 +2828,8 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       return act(()=>{P.outside={...P.outside,roof_sides:{...P.outside?.roof_sides,[x.dataset.roofTint]:x.value}};});
     if (x.dataset.groundTint!==undefined && sel?.t==="room" && o.out && validPaint(x.value))
       return act(()=>{o.ground_colour=x.value;});
-    if (x.dataset.itemTint!==undefined && sel?.t==="item" && PAINTABLE_OUTDOOR.has(o.kind) && validPaint(x.value))
-      return act(()=>{o.colour=x.value;});
+    if (x.dataset.itemTint!==undefined && sel?.t==="item" && paintableItem(o.kind) && validPaint(x.value))
+      return act(()=>{claim(o).colour=x.value;});
     if (x.dataset.paint) {
       mark();
       o[x.dataset.paint] = { ...o[x.dataset.paint], colour: x.value };
@@ -2963,7 +3010,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if (!!o.out !== (k === "garden")) {
       // indoors there is no shape or height, and a floor isn't ground
       for (const r of [o, ...P.rooms.filter((q) => q.of === o.id)]) {
-        for (const key of ["shape", "up", "floor", "walls", "exterior", "ground_colour"]) delete r[key];
+        for (const key of ["shape", "up", "floor", "walls", "exterior", "ground_colour", "wall_sides"]) delete r[key];
         if (k === "garden") r.out = 1;
         else delete r.out;
       }
@@ -3003,6 +3050,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       if (e.target.matches?.("details.show")) listed = e.target.open;
       if (e.target.matches?.("details.paint")) paintOpen = e.target.open;
       if (e.target.matches?.("details.looks")) looksOpen = e.target.open;
+      if (e.target.matches?.("details.interior")) interiorOpen = e.target.open;
       if (e.target.matches?.("details.lit")) litOpen = e.target.open;
     },
     true,

@@ -2757,5 +2757,21 @@
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "আবহাওয়ার পরামর্শ কনফিগার করা প্রাণীর রিডিং ব্যবহার করে এবং পুনরায় চালুর পরেও বায়ু সতর্কতার বিরতি মনে রাখে।",
  "The closed 3D house no longer has a gap between floors.": "বন্ধ 3D বাড়ির তলাগুলির মধ্যে আর ফাঁক নেই।",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "সুইচ থেকে রূপান্তরিত আলো এখন ঘর ও তলার আলো গণনায় অন্তর্ভুক্ত, তবে দুবার গণনা করা হয় না।",
- "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "বন্ধ 3D বাড়ির বাইরের দেয়াল এখন অবিচ্ছিন্ন এবং ঘরে কথা বলা ও নিষ্ক্রিয় স্পিকার নিয়ন্ত্রণ আরও নির্ভরযোগ্য।"
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "বন্ধ 3D বাড়ির বাইরের দেয়াল এখন অবিচ্ছিন্ন এবং ঘরে কথা বলা ও নিষ্ক্রিয় স্পিকার নিয়ন্ত্রণ আরও নির্ভরযোগ্য।",
+ "Granite floor": "গ্রানাইট",
+ "Interior wall finishes": "ভিতরের দেয়ালের ফিনিশ",
+ "Room wall finish": "ঘরের দেয়ালের ফিনিশ",
+ "Two-tone": "দুই রঙা",
+ "Checker border": "ছককাটা বর্ডার",
+ "Wooden border": "কাঠের বর্ডার",
+ "Horizontal metallic stripes": "অনুভূমিক ধাতব স্ট্রাইপ",
+ "Gaming pixels": "গেমিং পিক্সেল",
+ "Upper colour": "উপরের রং",
+ "Lower colour": "নিচের রং",
+ "Accent colour": "আলংকারিক রং",
+ "Same as the room": "ঘরের মতোই",
+ "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "প্রতিটি ভিতরের দেয়াল সাজান, আলংকারিক বর্ডার যোগ করুন এবং ঘরের আসবাব, সিঁড়ি ও গ্রানাইট মেঝের রং বেছে নিন।",
+ "Wall": "দেয়াল",
+ "Stair finish": "সিঁড়ির আবরণ",
+ "The half landing uses the upper flight’s finish.": "মাঝের ল্যান্ডিংয়ে উপরের ধাপের আবরণ ব্যবহৃত হয়।"
 }

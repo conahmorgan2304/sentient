@@ -1015,7 +1015,7 @@ def test_outdoor_surface_colours_are_optional_bounded_and_round_trip():
         with pytest.raises(ValueError):
             clean_plan(bad)
     wrong_kind = deepcopy(plan)
-    wrong_kind["items"][-1]["kind"] = "chair"
+    wrong_kind["items"][-1]["kind"] = "gardenfountain"
     wrong_kind["rooms"][0]["ground_colour"] = "#ff0000"
     wrong_kind["rooms"][2]["exterior"] = {"N": "#ff0000"}
     cleaned = clean_plan(wrong_kind)
@@ -1027,3 +1027,97 @@ def test_outdoor_surface_colours_are_optional_bounded_and_round_trip():
     cleared["rooms"][0]["exterior"] = {}
     assert "roof_sides" not in clean_plan(cleared)["outside"]
     assert "exterior" not in clean_plan(cleared)["rooms"][0]
+
+
+def test_interior_wall_finishes_round_trip_without_changing_exterior_or_legacy():
+    from copy import deepcopy
+
+    plan = deepcopy(HOUSE_PLAN)
+    original = deepcopy(plan)
+    room = plan["rooms"][0]
+    room["walls"] = {"is": "twotone", "colour": "#eeeeee", "accent": "#334455"}
+    room["wall_sides"] = {"N": {"is": "gaming"}, "E": {"is": "checkerborder", "accent": "#123456"},
+                          "S": {"is": "woodborder"}, "W": {"is": "metalstripes"}}
+    room["exterior"] = {"N": "#987654"}
+    assert clean_plan(plan) == plan
+    assert _shown_plan(plan, lambda _entity: True) == plan
+    assert clean_plan(original) == original
+    for sides in ({"X": {"is": "plain"}}, {"N": {"is": "photo"}},
+                  {"N": {"is": "gaming", "accent": "url(x)"}},
+                  {"N": {"is": "gaming", "colour": "#123456\n"}},
+                  {"N": {"is": "plain", "accent": "#ffffff"}}, ["N"]):
+        bad = deepcopy(plan)
+        bad["rooms"][0]["wall_sides"] = sides
+        with pytest.raises(ValueError):
+            clean_plan(bad)
+    bad = deepcopy(plan)
+    bad["rooms"][0]["walls"]["accent"] = "#aabbcc\n"
+    with pytest.raises(ValueError):
+        clean_plan(bad)
+    cleared = deepcopy(plan)
+    cleared["rooms"][0]["wall_sides"] = {}
+    assert "wall_sides" not in clean_plan(cleared)["rooms"][0]
+    cleared["rooms"][2]["wall_sides"] = {"N": {"is": "gaming"}}
+    assert "wall_sides" not in clean_plan(cleared)["rooms"][2]
+
+
+def test_stair_finishes_are_optional_and_bounded():
+    from copy import deepcopy
+
+    plan = {
+        "floors": [{"id": "f0", "name": "Ground"}, {"id": "f1", "name": "Upper"}],
+        "rooms": [{"id": "hall", "name": "Hall", "f": 0, "r": [0, 0, 5, 5], "kind": "none"},
+                  {"id": "landing", "name": "Landing", "f": 1, "r": [0, 0, 5, 5], "kind": "none"}],
+        "stairs": [{"id": "lower", "f": 0, "r": [1, 1, 2, 4], "up": "N", "leg": 1},
+                   {"id": "upper", "f": 0, "r": [2.1, 1, 3.1, 4], "up": "S", "leg": 2}],
+        "openings": [], "items": [], "places": {},
+    }
+    assert clean_plan(plan) == plan
+    original = deepcopy(plan)
+    plan["stairs"][0]["finish"] = {"is": "wood", "colour": "#503324"}
+    plan["stairs"][1]["finish"] = {"is": "carpet", "colour": "#b0b2b6"}
+    assert clean_plan(plan) == plan
+    assert _shown_plan(plan, lambda _entity: True) == plan
+    plan["stairs"][1]["finish"] = {"is": "carpet"}
+    assert clean_plan(plan) == plan
+    for invalid in (None, [], "carpet", {}, {"is": "photo"}, {"is": "wood", "colour": "#ABCDEF"},
+                    {"is": "carpet", "colour": "#123456\n"}, {"is": "wood", "colour": []}):
+        bad = deepcopy(plan)
+        bad["stairs"][0]["finish"] = invalid
+        with pytest.raises(ValueError):
+            clean_plan(bad)
+    plan["stairs"] = original["stairs"]
+    assert clean_plan(plan) == original
+
+def test_indoor_body_colours_round_trip_and_old_layouts_are_unchanged():
+    from copy import deepcopy
+    from custom_components.sentient.dashboard import _PAINTABLE_INDOOR, FURNITURE
+
+    assert _PAINTABLE_INDOOR <= set(FURNITURE)
+    assert {"corner", "cabinet", "worktop", "sink", "fridge", "cooker", "washer",
+            "kettle", "coffee", "microwave", "toaster"} <= _PAINTABLE_INDOOR
+    assert not _PAINTABLE_INDOOR & {"smoke", "leak", "floorlamp", "tablelamp", "tree", "gardenfountain"}
+    plan = deepcopy(HOUSE_PLAN)
+    old = deepcopy(plan)
+    plan["items"] += [
+        {"id": f"indoor-{kind}", "kind": kind, "f": 0, "r": [0.2, 0.2, 0.8, 0.9],
+         "colour": "#b8bcc0" if kind == "corner" else "#161616"}
+        for kind in sorted(_PAINTABLE_INDOOR)
+    ]
+    assert clean_plan(plan) == plan
+    assert _shown_plan(plan, lambda _entity: True) == plan
+    assert clean_plan(old) == old
+    for invalid in ("#abc", "#AABBCC", "black", "#123456\n", {"hex": "#000000"}):
+        bad = deepcopy(plan)
+        bad["items"][-1]["colour"] = invalid
+        with pytest.raises(ValueError):
+            clean_plan(bad)
+    for kind in ("smoke", "floorlamp", "tree", "gardenfountain"):
+        bad = deepcopy(plan)
+        bad["items"][-1]["kind"] = kind
+        assert "colour" not in clean_plan(bad)["items"][-1]
+    # A linked appliance's device/controls are preserved; colour is a model-only field.
+    linked = deepcopy(old)
+    linked["items"].append({"id": "linked", "kind": "washer", "f": 0, "r": [0.2, 0.2, 0.8, 0.9],
+                            "device": "switch.washer", "colour": "#000000"})
+    assert clean_plan(linked) == linked

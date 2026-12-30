@@ -2757,5 +2757,21 @@
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "تستخدم نصائح الطقس قراءات الحيوانات المهيأة، وتتذكر تحذيرات الهواء فترة الانتظار بعد إعادة التشغيل.",
  "The closed 3D house no longer has a gap between floors.": "لم يعد هناك فراغ بين طوابق المنزل ثلاثي الأبعاد المغلق.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "تُحتسب الآن المصابيح المحوّلة من المفاتيح ضمن أعداد إضاءة الغرف والطوابق دون عدّها مرتين.",
- "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "المنزل ثلاثي الأبعاد المغلق الآن بواجهة متصلة، وأصبحت إعلانات الغرف والتحكم في مكبرات الصوت الخاملة أكثر موثوقية."
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "المنزل ثلاثي الأبعاد المغلق الآن بواجهة متصلة، وأصبحت إعلانات الغرف والتحكم في مكبرات الصوت الخاملة أكثر موثوقية.",
+ "Granite floor": "جرانيت",
+ "Interior wall finishes": "تشطيبات الجدران الداخلية",
+ "Room wall finish": "تشطيب جدران الغرفة",
+ "Two-tone": "بلونين",
+ "Checker border": "حاشية مربعات متناوبة",
+ "Wooden border": "حاشية خشبية",
+ "Horizontal metallic stripes": "خطوط معدنية أفقية",
+ "Gaming pixels": "بيكسلات ألعاب",
+ "Upper colour": "اللون العلوي",
+ "Lower colour": "اللون السفلي",
+ "Accent colour": "لون التمييز",
+ "Same as the room": "مثل الغرفة",
+ "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "خصّص الجدران الداخلية منفردة، وأضف حواشي تزيينية واختر ألوان الأثاث الداخلي والسلالم وأرضيات الجرانيت.",
+ "Wall": "جدار",
+ "Stair finish": "تشطيب الدرج",
+ "The half landing uses the upper flight’s finish.": "تستخدم البسطة الوسطى تشطيب الشاحط العلوي."
 }

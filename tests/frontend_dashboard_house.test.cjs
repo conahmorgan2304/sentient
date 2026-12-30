@@ -4075,7 +4075,7 @@ test("all ten new decorative items can be placed from Things on a tablet, and ou
     const host=i<5?p.rooms[0]:G.owner(x,z)?.room;
     assert(host&&!!host.out===(i>=5),kind);
     assert.deepEqual(precisePieceSpot(p,host,item,x-host.r[0],z-host.r[1],p.items,i>=5?G:null),item.r,kind);
-    const paintable=["raisedplanter","rabbitrun","dogkennel","sandpit"].includes(kind);
+    const paintable=kind!=="gardenfountain";
     assert.equal(await ed.locator("[data-item-tint]").count(),paintable?1:0,kind);
     if(paintable){
       await ed.locator("[data-item-tint]").evaluate(input=>{input.value="#994433";input.dispatchEvent(new Event("change",{bubbles:true}));});
@@ -4398,3 +4398,416 @@ test("a speaker with an empty or idle queue opens details, active media still pa
   assert.equal(speakerTap("paused",{supported_features:1}),"info");
   assert.equal(speakerTap("unavailable",can),"info");
 });
+
+test("granite floor is editable, stays saved and shows real speckled stone rather than flat paint", async()=>withPage({width:900,height:1000},async({page,openLayout})=>{
+  const plan={floors:[{id:"f",name:"Ground"}],rooms:[{id:"room",name:"Kitchen",f:0,r:[0,0,4,3],kind:"none"}],openings:[],stairs:[],items:[],places:{}};
+  await openLayout(plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());
+  const {s,ox,oy}=await peek(),box=await ed.locator("svg.board").boundingBox();
+  await page.touchscreen.tap(box.x+ox+2*s,box.y+oy+1.5*s);
+  await ed.locator("details.looks summary").tap();
+  await ed.locator('select[data-cover="floor"]').selectOption("granite");
+  await ed.locator('[data-paint="floor"]').evaluate(el=>{el.value="#303234";el.dispatchEvent(new Event("change",{bubbles:true}));});
+  const selected=(await peek()).plan;
+  assert.deepEqual(selected.rooms[0].floor,{is:"granite",colour:"#303234"});
+  assert.deepEqual(selected.rooms[0].r,plan.rooms[0].r);
+  await ed.locator("[data-e=save]").click();
+  await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  assert.deepEqual(await page.evaluate(()=>window.saved.plan.rooms[0].floor),selected.rooms[0].floor);
+  await openLayout(selected);
+  assert.deepEqual((await peek()).plan.rooms[0].floor,selected.rooms[0].floor);
+  const diff=await page.evaluate(async p=>{
+    const {T}=await import("/sentient_frontend/vendor/three-r170.js");
+    const {buildFloor,NO_PICTURE}=await import("/sentient_frontend/sentient-dashboard-house-model.js");
+    const {squeeze}=await import("/sentient_frontend/sentient-dashboard-house-plan.js");
+    const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});
+    renderer.setSize(240,240,false);
+    const cam=new T.OrthographicCamera(-2,2,2,-2,.1,100);
+    cam.position.set(0,10,0);cam.up.set(0,0,-1);cam.lookAt(0,0,0);
+    const uni={uRes:{value:new T.Vector2(240,240)},uPx:{value:1},uT:{value:0},uRain:{value:0},uM:{value:80},uOut:{value:1},uLow:{value:new T.Vector2(-1,.1)},uPic:{value:NO_PICTURE}};
+    const render=(is)=>{
+      const q=structuredClone(p);q.rooms[0].floor.is=is;
+      const home=squeeze({...q,lamps:[{id:"light.sample",room:"room",p:[.5,.5],y:2.2}],things:[],cameras:[],contacts:[]});
+      const F=buildFloor(home,0,uni),scene=new T.Scene();
+      for(let i=0;i<F.count;i++)F.bake(i);F.done();F.u.uL.value[0].set(1,1,1);scene.add(F.mesh);
+      renderer.render(scene,cam);
+      const pixels=new Uint8Array(100*100*4);renderer.getContext().readPixels(70,70,100,100,renderer.getContext().RGBA,renderer.getContext().UNSIGNED_BYTE,pixels);
+      F.mesh.geometry.dispose();F.mesh.material.dispose();return pixels;
+    };
+    const g=render("granite"),n=render("plain");let changed=0;for(let i=0;i<g.length;i+=4)if(Math.abs(g[i]-n[i])>3)changed++;
+    renderer.dispose();return changed;
+  },selected);
+  assert(diff>100,`The granite material should show actual granular texture: ${diff}`);
+},true));
+
+for(const [name,size,touch] of [["desktop",{width:1400,height:900},false],["touch",{width:900,height:1000},true]])
+test("room and individual interior wall finishes survive save/reopen on "+name,async()=>withPage(size,async({page,openLayout})=>{
+  const plan={floors:[{id:"f",name:"Ground"}],
+    rooms:[{id:"main",name:"Main",f:0,r:[0,0,3,3],kind:"none",exterior:{N:"#345678"}},
+      {id:"part",name:"Part",f:0,r:[3,0,5,3],kind:"none",of:"main"},
+      {id:"other",name:"Other",f:0,r:[0,3,5,6],kind:"none"}],
+    openings:[],stairs:[],items:[],places:{}};
+  await openLayout(plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());
+  const tap=async(x,z)=>{const {s,ox,oy}=await peek(),box=await ed.locator("svg.board").boundingBox();const xy=[box.x+ox+x*s,box.y+oy+z*s];await(touch?page.touchscreen.tap(...xy):page.mouse.click(...xy));};
+  const paint=async(selector,value)=>ed.locator(selector).evaluate((input,value)=>{input.value=value;input.dispatchEvent(new Event("change",{bubbles:true}));},value);
+  await tap(1,1);
+  await ed.locator("details.looks summary").click();
+  await ed.locator("[data-cover=walls]").selectOption("twotone");
+  await paint("[data-paint=walls]","#eeeeee");await paint("[data-wall-accent]","#506080");
+  await ed.locator("details.interior summary").click();
+  await ed.locator("[data-interior-side]").selectOption("N");
+  await ed.locator("[data-wall-finish=N]").selectOption("gaming");
+  await paint("[data-side-accent=N]","#2288ee");
+  await ed.locator("[data-interior-side]").selectOption("S");
+  await ed.locator("[data-wall-finish=S]").selectOption("woodborder");
+  await ed.locator("[data-wall-finish=S]").selectOption("");
+  assert.equal((await peek()).plan.rooms[0].wall_sides.S,undefined);
+  await ed.locator("[data-e=undo]").click();
+  assert.equal((await peek()).plan.rooms[0].wall_sides.S.is,"woodborder");
+  assert.equal(await ed.locator("[data-interior-side] option[value=E]").count(),0,"no wall through a joined room");
+  await tap(4,1);
+  await ed.locator("[data-interior-side]").selectOption("E");
+  await ed.locator("[data-wall-finish=E]").selectOption("checkerborder");
+  await tap(2,4);
+  await ed.locator("[data-interior-side]").selectOption("N");
+  await ed.locator("[data-wall-finish=N]").selectOption("metalstripes");
+  const expected=(await peek()).plan;
+  assert.deepEqual(expected.rooms[0].walls,{is:"twotone",colour:"#eeeeee",accent:"#506080"});
+  assert.deepEqual(expected.rooms[0].wall_sides,{N:{is:"gaming",accent:"#2288ee"},S:{is:"woodborder"}});
+  assert.deepEqual(expected.rooms[1].wall_sides,{E:{is:"checkerborder"}});
+  assert.deepEqual(expected.rooms[2].wall_sides,{N:{is:"metalstripes"}});
+  assert.deepEqual(expected.rooms[0].exterior,plan.rooms[0].exterior);
+  assert.deepEqual(expected.rooms.map(r=>r.r),plan.rooms.map(r=>r.r));
+  assert.equal(await page.evaluate(()=>window.saved),null);
+  await ed.locator("[data-e=save]").click();
+  await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  await openLayout(await page.evaluate(()=>window.saved.plan));
+  assert.deepEqual((await peek()).plan,expected);
+},touch));
+
+test("interior wall finishes are rendered on the correct side and change actual WebGL pixels",async()=>withPage({width:900,height:1000},async({page,openLayout})=>{
+  const plan={floors:[{id:"f",name:"Ground"}],
+    rooms:[{id:"left",name:"Left",f:0,r:[0,0,3,3],kind:"none",walls:{is:"plain",colour:"#888888"}},
+      {id:"right",name:"Right",f:0,r:[3,0,6,3],kind:"none",walls:{is:"plain",colour:"#888888"}}],
+    openings:[],stairs:[],items:[],places:{}};
+  await openLayout(plan);
+  const result=await page.evaluate(async plan=>{
+    const {T}=await import("/sentient_frontend/vendor/three-r170.js");
+    const {buildFloor,shellOf,NO_PICTURE}=await import("/sentient_frontend/sentient-dashboard-house-model.js");
+    const {squeeze}=await import("/sentient_frontend/sentient-dashboard-house-plan.js");
+    const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(320,240,false);
+    const gl=renderer.getContext(),cam=new T.OrthographicCamera(-5,5,3.75,-3.75,.1,100);
+    const scene=new T.Scene(),uni={uRes:{value:new T.Vector2(320,240)},uPx:{value:1},uT:{value:0},uRain:{value:0},uM:{value:80},uOut:{value:1},
+      uLow:{value:new T.Vector2(-1,.1)},uPic:{value:NO_PICTURE}};
+    const make=(kind)=>{const data=structuredClone(plan);
+      if(kind)data.rooms[0].wall_sides={E:{is:kind,colour:"#eeeeee",accent:"#1267aa"}};
+      return squeeze({...data,lamps:[],things:[],cameras:[],contacts:[]});};
+    const home=make(), original=buildFloor(home,0,uni), originalShell=shellOf(home,0,uni,original);
+    const render=(F)=>{scene.add(F.mesh);F.shine([0,1,0],Infinity);F.u.uSun.value.set(.7,.7,.7);F.u.uAmb.value=1;
+      cam.position.set(-9,4,-1);cam.lookAt(0,.5,0);renderer.render(scene,cam);
+      const pixels=new Uint8Array(320*240*4);gl.readPixels(0,0,320,240,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+      scene.remove(F.mesh);return pixels;};
+    const baseline=render(original), diffs=[],geometry=original.mesh.geometry;
+    for(const [kind,code] of [["twotone",25],["checkerborder",26],["woodborder",27],["metalstripes",28],["gaming",29]]){
+      const home=make(kind),F=buildFloor(home,0,uni),g=F.mesh.geometry,S=shellOf(home,0,uni,F);
+      const pos=g.attributes.position.array,n=g.attributes.normal.array,k=g.attributes.aA.array,colors=g.attributes.aC.array;
+      let count=0,wrong=0,packed=0;
+      for(let i=0;i<k.length/4;i++)if(k[i*4+1]===code){count++;if(n[i*3]!==-1)wrong++;if(colors[i*4+3]===0x1267aa)packed++;}
+      const same=["position","normal","aK","aPaint"].every(key=>S.mesh.geometry.attributes[key].array.every((v,i)=>v===originalShell.mesh.geometry.attributes[key].array[i]));
+      const pixels=render(F);let changed=0;for(let i=0;i<pixels.length;i+=4)if(Math.abs(pixels[i]-baseline[i])+Math.abs(pixels[i+1]-baseline[i+1])+Math.abs(pixels[i+2]-baseline[i+2])>8)changed++;
+      diffs.push({kind,count,wrong,packed,changed,same,vertices:g.attributes.position.count===geometry.attributes.position.count});
+      F.mesh.geometry.dispose();F.mesh.material.dispose();S.mesh.geometry.dispose();S.mesh.material.dispose();
+    }
+    renderer.dispose();return diffs;
+  },plan);
+  for(const row of result){assert(row.count>0&&row.wrong===0&&row.count===row.packed&&row.same&&row.vertices&&row.changed>30,JSON.stringify(row));}
+  console.log("interior finish render differences",result);
+}));
+
+test("splitting and rejoining room sections preserves compatible surface finishes",async()=>{
+  const {applyRoomSplit,roomJoin,applyRoomJoin}=await module$("plan");
+  const original={id:"room",name:"Room",f:0,r:[0,0,6,4],kind:"none",
+    walls:{is:"twotone",colour:"#eeeeee",accent:"#334455"},
+    wall_sides:{N:{is:"gaming"},W:{is:"woodborder"},E:{is:"checkerborder"}}};
+  const home={rooms:[structuredClone(original)],items:[],openings:[],lamps:[],things:[],cameras:[]};
+  const a=home.rooms[0],b=applyRoomSplit(home,a,0,"part");
+  assert(b);assert.deepEqual(a.wall_sides,{N:{is:"gaming"},W:{is:"woodborder"}});
+  assert.deepEqual(b.wall_sides,{N:{is:"gaming"},E:{is:"checkerborder"}});
+  b.wall_sides.N={is:"metalstripes"};assert.equal(roomJoin(home,a,b),null,"cannot silently discard a distinct finish");
+  b.wall_sides.N={is:"gaming"};
+  assert(applyRoomJoin(home,a,b));assert.deepEqual(a,original);
+});
+
+
+const stairFinishPlan = () => ({
+  floors:[{id:"f0",name:"Ground"},{id:"f1",name:"Upper"}],
+  rooms:[{id:"hall",name:"Hall",f:0,r:[0,0,5,5],kind:"none"},
+    {id:"well",name:"Stairwell",f:1,r:[.8,.8,3.3,4.2],kind:"well"},
+    {id:"landing",name:"Landing",f:1,r:[3.3,0,5,5],kind:"none"}],
+  stairs:[{id:"lower",f:0,r:[1,1,2,4],up:"N",leg:1},
+    {id:"upper",f:0,r:[2.1,1,3.1,4],up:"S",leg:2}],
+  openings:[],items:[],places:{}
+});
+
+test("stair finishes preserve geometry and baked lighting on both flights and the half landing",async()=>{
+  const {buildFloor}=await module$("model"),{squeeze}=await module$("plan"),{flightsOf}=await module$("ground");
+  const base=stairFinishPlan(),newPlan=structuredClone(base);
+  newPlan.stairs[0].finish={is:"wood",colour:"#503324"};
+  newPlan.stairs[1].finish={is:"carpet",colour:"#b0b2b6"};
+  const home=data=>squeeze({...data,lamps:[],things:[],cameras:[],contacts:[]});
+  const a=home(base),b=home(newPlan);
+  assert.deepEqual(flightsOf(a.stairs).map(s=>[s.leg,s.r,s.landing]),flightsOf(b.stairs).map(s=>[s.leg,s.r,s.landing]));
+  for(let f=0;f<2;f++){
+    const g1=buildFloor(a,f,{}).mesh.geometry,g2=buildFloor(b,f,{}).mesh.geometry;
+    for(const key of ["position","normal","ao","sun","l0","l1","l2"])assert.deepEqual(g1.attributes[key].array,g2.attributes[key].array,key);
+    assert.deepEqual(g1.index.array,g2.index.array);
+    let wood=0,carpet=0,half=0;
+    const A=g2.attributes.aA.array,C=g2.attributes.aC.array,P=g2.attributes.position.array,N=g2.attributes.normal.array;
+    for(let i=0;i<P.length/3;i++){
+      const k=A[i*4+1];
+      if(k===10){wood++;assert(C[i*4]>C[i*4+1]);}
+      if(k===15){
+        carpet++;assert(C[i*4+3]>.5);
+        if(f===0&&Math.abs(P[i*3+1]-.68)<.001&&N[i*3+1]>.9&&P[i*3+2]<flightsOf(b.stairs)[0].landing[3]+.001)half++;
+      }
+      for(const j of [0,2,3])assert.equal(A[i*4+j],g1.attributes.aA.array[i*4+j]);
+    }
+    assert(carpet>0);
+    assert.equal(wood>0,f===0);
+    if(f===0)assert(half>0,"upper flight finish also appears on the half landing");
+  }
+});
+
+test("on a touch tablet select and save different stair finishes, undo and reopen",async()=>withPage({width:900,height:1000},async({page,openLayout})=>{
+  const plan=stairFinishPlan();
+  await openLayout(plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());
+  const tap=async(x,z)=>{const {s,ox,oy}=await peek(),box=await ed.locator("svg.board").boundingBox();await page.touchscreen.tap(box.x+ox+x*s,box.y+oy+z*s);};
+  await ed.locator("[data-mode=things]").tap();
+  await tap(1.5,2.5);
+  assert.equal((await peek()).sel.id,"lower");
+  await ed.locator("[data-stair-finish]").selectOption("wood");
+  const colour=async(value)=>ed.locator("[data-stair-colour]").evaluate((input,value)=>{input.value=value;input.dispatchEvent(new Event("change",{bubbles:true}));},value);
+  assert.equal(await ed.locator("[data-stair-colour]").inputValue(),"#503324");
+  await colour("#442211");
+  assert.equal(await ed.locator('[data-stair-preview="lower"]').getAttribute("fill"),"#442211");
+  await tap(2.6,2.5);
+  assert.equal((await peek()).sel.id,"upper");
+  await ed.locator("[data-stair-finish]").selectOption("carpet");
+  assert.equal(await ed.locator("[data-stair-colour]").inputValue(),"#b0b2b6");
+  await colour("#bbbbbb");
+  await ed.locator("[data-stair-finish]").selectOption("");
+  assert.equal((await peek()).plan.stairs[1].finish,undefined);
+  await ed.locator("[data-e=undo]").tap();
+  assert.equal((await peek()).plan.stairs[1].finish.colour,"#bbbbbb");
+  const expected=(await peek()).plan;
+  assert.deepEqual(expected.stairs.map(({finish,...row})=>row),plan.stairs);
+  assert.equal(await page.evaluate(()=>window.saved),null);
+  await ed.locator("[data-e=save]").tap();
+  await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  const saved=await page.evaluate(()=>window.saved.plan);
+  assert.deepEqual(saved,expected);
+  await openLayout(saved);
+  assert.deepEqual((await peek()).plan,expected);
+  await ed.locator("[data-mode=things]").tap();
+  await tap(2.6,2.5);
+  assert.equal(await ed.locator("[data-stair-colour]").inputValue(),"#bbbbbb");
+},true));
+
+test("WebGL visibly draws the chosen stair finishes on both levels",async()=>withPage({width:900,height:1000},async({page,openLayout})=>{
+  const plan=stairFinishPlan();await openLayout(plan);
+  const changed=await page.evaluate(async plan=>{
+    const {T}=await import("/sentient_frontend/vendor/three-r170.js"),
+      {buildFloor,NO_PICTURE}=await import("/sentient_frontend/sentient-dashboard-house-model.js"),
+      {squeeze}=await import("/sentient_frontend/sentient-dashboard-house-plan.js");
+    const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(320,240,false);
+    const gl=renderer.getContext(),cam=new T.OrthographicCamera(-4,4,3,-3,.1,100);cam.position.set(0,8,6);cam.lookAt(0,0,0);
+    const render=(painted,f)=>{
+      const data=structuredClone(plan);
+      if(painted){data.stairs[0].finish={is:"wood",colour:"#503324"};data.stairs[1].finish={is:"carpet",colour:"#b0b2b6"};}
+      const home=squeeze({...data,lamps:[],things:[],cameras:[],contacts:[]}),
+        uni={uRes:{value:new T.Vector2(320,240)},uPx:{value:1},uT:{value:0},uRain:{value:0},uM:{value:80},uOut:{value:1},uLow:{value:new T.Vector2(-1,.1)},uPic:{value:NO_PICTURE}},
+        F=buildFloor(home,f,uni),scene=new T.Scene();
+      F.shine([0,1,0],Infinity);F.u.uSun.value.set(.7,.7,.7);scene.add(F.mesh);renderer.render(scene,cam);
+      const pixels=new Uint8Array(320*240*4);gl.readPixels(0,0,320,240,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+      F.mesh.geometry.dispose();F.mesh.material.dispose();return pixels;
+    };
+    const counts=[0,1].map(f=>{
+      const a=render(false,f),b=render(true,f);let n=0;
+      for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>10)n++;
+      return n;
+    });
+    renderer.dispose();return counts;
+  },plan);
+  assert(changed.every(n=>n>100),JSON.stringify(changed));
+  console.log("actual stair finish pixels changed by floor",changed);
+}));
+
+// Body colour must not repaint a control or a transparent/metal detail with
+// the same palette entry merely because it belongs to the painted appliance.
+test("indoor body paint preserves every unpainted detail and works at every rotation",async()=>{
+  const {FURNITURE,PAINTABLE_INDOOR,PAINTABLE_OUTDOOR,blocksOf,itemPaint,itemBlockPaint,itemDefaultPaint,validPaint}=await module$("furniture");
+  for(const kind of PAINTABLE_INDOOR){
+    assert(FURNITURE[kind],kind);
+    const [,w,d]=FURNITURE[kind],base={kind,r:[0,0,w,d],f:0},painted={...base,colour:"#161616"};
+    assert(validPaint(itemDefaultPaint(base)),kind);
+    assert.equal(itemPaint(base),null);
+    assert.equal(itemPaint(painted),"#161616");
+    for(const turn of [0,1,2,3,4,5,6,7]){
+      const old=blocksOf({...base,turn}),newBlocks=blocksOf({...painted,turn});
+      assert.deepEqual(old,newBlocks,kind);
+      const mask=newBlocks.map(b=>itemBlockPaint(painted,b));
+      assert(mask.some(Boolean),kind+" body");
+      assert(old.every(b=>itemBlockPaint(base,b)===null),kind+" implicit old colour");
+    }
+  }
+  const maskOf=kind=>{
+    const [,w,d]=FURNITURE[kind],item={kind,r:[0,0,w,d],colour:"#161616"};
+    const blocks=blocksOf(item);
+    return blocks.map(b=>({material:b[7],selected:!!itemBlockPaint(item,b),body:!!b.paintBody}));
+  };
+  assert.deepEqual(maskOf("cooker").map(b=>b.selected),[true,...maskOf("cooker").slice(1).map(()=>false)]);
+  assert.deepEqual(maskOf("fridge").map(b=>b.selected),[true,true,true,false,false,false,false,false,true]);
+  assert(maskOf("washer").filter(b=>[7,8,11,12].includes(b.material)).every(b=>!b.selected),"washer handles, glass, controls and display");
+  assert(maskOf("corner").every(b=>b.selected===(b.material===3)),"sofa upholstery only");
+  assert(maskOf("sink").filter(b=>b.material===7).every(b=>!b.selected),"sink metal fixtures");
+  assert(maskOf("dishwasher").filter(b=>!b.body).every(b=>!b.selected),"dishwasher controls");
+  assert(maskOf("coffee").filter(b=>!b.body).every(b=>!b.selected),"coffee cup, buttons, spout and drip tray");
+  assert(maskOf("console").filter(b=>!b.body).every(b=>!b.selected),"console controller and lights");
+  for(const kind of ["smoke","leak","floorlamp","tablelamp","tree","solar","gardenfountain"]){
+    assert(!PAINTABLE_INDOOR.has(kind)&&!PAINTABLE_OUTDOOR.has(kind),kind);
+    assert.equal(itemPaint({kind,colour:"#161616"}),null);
+  }
+});
+
+const INDOOR_PAINT_PLAN={
+  floors:[{id:"f",name:"Ground"}],
+  rooms:[{id:"kitchen",name:"Kitchen",f:0,r:[0,0,6,4],kind:"none"},
+    {id:"lounge",name:"Lounge",f:0,r:[6,0,12,4],kind:"none"},
+    {id:"bedroom",name:"Bedroom",f:0,r:[0,4,5,8],kind:"bedroom"}],
+  openings:[],stairs:[],places:{},
+  items:[
+    {id:"worktop",kind:"worktop",f:0,r:[.2,.2,2,.8]},
+    {id:"cabinet",kind:"cabinet",f:0,r:[2.4,.2,3.6,.62]},
+    {id:"fridge",kind:"fridge",f:0,r:[4,.2,4.6,.85]},
+    {id:"cooker",kind:"cooker",f:0,r:[5,.2,5.6,.8]},
+    {id:"washer",kind:"washer",f:0,r:[.2,1.2,.8,1.8],device:"switch.washer"},
+    {id:"kettle",kind:"kettle",f:0,r:[1.3,1.2,1.5,1.44]},
+    {id:"corner",kind:"corner",f:0,r:[6.4,.4,8.7,2.5]},
+  ],
+};
+for(const [device,size,touch] of [["desktop",{width:1280,height:900},false],["tablet",{width:900,height:1000},true]])test(`paint indoor furniture and appliances, undo, reset and reopen on ${device}`,async()=>withPage(size,async({page,openLayout})=>{
+  await openLayout(INDOOR_PAINT_PLAN);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());
+  const click=locator=>touch?locator.tap():locator.click();
+  const tap=async(x,z)=>{const {s,ox,oy}=await peek(),box=await ed.locator("svg.board").boundingBox();
+    const at=[box.x+ox+x*s,box.y+oy+z*s];if(touch)await page.touchscreen.tap(...at);else await page.mouse.click(...at);};
+  const select=async(o)=>tap((o.r[0]+o.r[2])/2,(o.r[1]+o.r[3])/2);
+  const colour=async value=>ed.locator("[data-item-tint]").evaluate((input,value)=>{input.value=value;input.dispatchEvent(new Event("change",{bubbles:true}));},value);
+  await click(ed.locator("[data-mode=furniture]"));
+  for(const item of INDOOR_PAINT_PLAN.items){
+    await select(item);
+    assert.equal((await peek()).sel.id,item.id);
+    assert.match(await ed.locator("[data-item-tint]").inputValue(),/^#[0-9a-f]{6}$/);
+    assert.equal((await peek()).plan.items.find(x=>x.id===item.id).colour,undefined);
+    const paint=item.kind==="corner"?"#b8bcc0":"#161616";
+    await colour(paint);
+    const p=(await peek()).plan.items.find(x=>x.id===item.id);
+    assert.equal(p.colour,paint,item.id);
+    assert.deepEqual(p.r,item.r,item.id);
+    assert.equal(p.device,item.device,item.id);
+    assert.equal(await ed.locator(`[data-item-preview="${p.id}"]`).getAttribute("fill"),paint);
+  }
+  await click(ed.locator("[data-reset-item]"));
+  assert.equal((await peek()).plan.items.find(x=>x.id==="corner").colour,undefined);
+  assert.equal(await ed.locator('[data-item-preview="corner"]').count(),0);
+  await click(ed.locator("[data-e=undo]"));
+  assert.equal((await peek()).plan.items.find(x=>x.id==="corner").colour,"#b8bcc0");
+  await click(ed.locator("[data-e=redo]"));
+  assert.equal((await peek()).plan.items.find(x=>x.id==="corner").colour,undefined);
+  await click(ed.locator("[data-e=undo]"));
+  // Claim one default bedroom item on first painting; the usual furniture
+  // remains intact rather than the colour being applied to a transient object.
+  const {usual}=await module$("furniture");
+  const usualPieces=usual(INDOOR_PAINT_PLAN.rooms[2]),wardrobe=usualPieces.find(x=>x.kind==="wardrobe");
+  assert(wardrobe);
+  await select(wardrobe);
+  assert.equal((await peek()).sel.id,wardrobe.id);
+  await colour("#79594b");
+  const state=await peek(),claimed=state.plan,selected=claimed.items.find(x=>x.id===state.sel.id);
+  assert(selected&&selected.kind==="wardrobe"&&selected.colour==="#79594b");
+  assert.equal(claimed.rooms[2].own,1);
+  assert.equal(claimed.items.length,INDOOR_PAINT_PLAN.items.length+usualPieces.length);
+  assert.equal(await page.evaluate(()=>window.saved),null);
+  const expected=(await peek()).plan;
+  assert.deepEqual(expected.items.slice(0,7).map(x=>x.r),INDOOR_PAINT_PLAN.items.map(x=>x.r));
+  await click(ed.locator("[data-e=save]"));
+  await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  const saved=await page.evaluate(()=>window.saved.plan);
+  assert.deepEqual(saved,expected);
+  await openLayout(saved);
+  assert.deepEqual((await peek()).plan,saved);
+  await click(ed.locator("[data-mode=furniture]"));
+  await select(saved.items.find(x=>x.id==="corner"));
+  assert.equal(await ed.locator("[data-item-tint]").inputValue(),"#b8bcc0");
+},touch));
+
+test("actual indoor WebGL renders black cabinet/appliance bodies and silver upholstery",async()=>withPage({width:900,height:800},async({page,openLayout})=>{
+  const base={floors:[{id:"f",name:"Ground"}],rooms:[{id:"room",name:"Room",f:0,r:[0,0,4,4],kind:"none"}],
+    openings:[],stairs:[],places:{},items:[]};
+  await openLayout(base);
+  const result=await page.evaluate(async base=>{
+    const {T}=await import("/sentient_frontend/vendor/three-r170.js");
+    const {buildFloor,NO_PICTURE}=await import("/sentient_frontend/sentient-dashboard-house-model.js");
+    const {squeeze}=await import("/sentient_frontend/sentient-dashboard-house-plan.js");
+    const {FURNITURE}=await import("/sentient_frontend/sentient-dashboard-house-furniture.js");
+    const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});
+    renderer.setSize(300,240,false);
+    const gl=renderer.getContext(),camera=new T.OrthographicCamera(-3.3,3.3,2.64,-2.64,.1,100);
+    camera.position.set(3,6,7);camera.lookAt(0,.5,0);
+    const render=(kind,colour)=>{
+      const [,w,d]=FURNITURE[kind],data=structuredClone(base);
+      data.items=[{id:"paint",kind,f:0,r:[2-w/2,2-d/2,2+w/2,2+d/2],...(colour&&{colour})}];
+      // An upholstered piece inside a closed room needs its own actual
+      // lighting to show the chosen neutral colour, not only the cyan
+      // ambient floorplan glow.
+      const lamps=kind==="corner"?[{id:"light.test",room:"room",p:[.5,.5],y:2.1}]:[];
+      const home=squeeze({...data,lamps,things:[],cameras:[],contacts:[]});
+      const uni={uRes:{value:new T.Vector2(300,240)},uPx:{value:1},uT:{value:0},uRain:{value:0},uM:{value:80},
+        uOut:{value:1},uLow:{value:new T.Vector2(-1,.1)},uPic:{value:NO_PICTURE}};
+      const F=buildFloor(home,0,uni),scene=new T.Scene();
+      F.shine([0,1,0],Infinity);
+      F.u.uSun.value.set(.72,.72,.72);
+      if(lamps.length){
+        for(let i=0;i<F.count;i++)F.bake(i);
+        F.done();
+        F.u.uL.value[0].set(.65,.65,.65);
+      }
+      scene.add(F.mesh);
+      renderer.render(scene,camera);
+      const pixels=new Uint8Array(300*240*4);
+      gl.readPixels(0,0,300,240,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+      F.mesh.geometry.dispose();F.mesh.material.dispose();
+      return pixels;
+    };
+    const changed={};
+    for(const kind of ["cabinet","worktop","fridge","cooker","washer","corner"]){
+      const before=render(kind),after=render(kind,kind==="corner"?"#b8bcc0":"#000000");
+      let darker=0,lighter=0,unchanged=0;
+      for(let i=0;i<before.length;i+=4){
+        const delta=(after[i]+after[i+1]+after[i+2])-(before[i]+before[i+1]+before[i+2]);
+        if(delta>12)lighter++;else if(delta< -12)darker++;else unchanged++;
+      }
+      changed[kind]={darker,lighter,unchanged};
+    }
+    renderer.dispose();return changed;
+  },base);
+  console.log("indoor body rendered pixels",result);
+  for(const kind of ["cabinet","worktop","fridge","cooker","washer"]){
+    assert(result[kind].darker>40,kind+JSON.stringify(result[kind]));
+    assert(result[kind].darker>result[kind].lighter,kind+" should darken the painted surfaces");
+  }
+  assert(result.corner.lighter>100,"silver upholstery visibly lighter");
+  assert(Object.values(result).every(r=>r.unchanged>1000),"scene and untouched details remain");
+}));

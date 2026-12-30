@@ -2757,5 +2757,21 @@
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Οι συμβουλές καιρού χρησιμοποιούν τις διαμορφωμένες ενδείξεις για ζώα και οι προειδοποιήσεις αέρα θυμούνται το διάστημα αναμονής μετά την επανεκκίνηση.",
  "The closed 3D house no longer has a gap between floors.": "Το κλειστό τρισδιάστατο σπίτι δεν έχει πλέον κενό μεταξύ ορόφων.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Τα φώτα που προέρχονται από διακόπτες περιλαμβάνονται πλέον στις μετρήσεις δωματίων και ορόφων χωρίς διπλή καταμέτρηση.",
- "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Το κλειστό τρισδιάστατο σπίτι έχει ενιαία πρόσοψη και οι ανακοινώσεις στα δωμάτια και ο χειρισμός ανενεργών ηχείων είναι πιο αξιόπιστα."
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Το κλειστό τρισδιάστατο σπίτι έχει ενιαία πρόσοψη και οι ανακοινώσεις στα δωμάτια και ο χειρισμός ανενεργών ηχείων είναι πιο αξιόπιστα.",
+ "Granite floor": "Γρανίτης",
+ "Interior wall finishes": "Φινιρίσματα εσωτερικών τοίχων",
+ "Room wall finish": "Φινίρισμα τοίχων δωματίου",
+ "Two-tone": "Δίχρωμο",
+ "Checker border": "Καρό μπορντούρα",
+ "Wooden border": "Ξύλινη μπορντούρα",
+ "Horizontal metallic stripes": "Οριζόντιες μεταλλικές ρίγες",
+ "Gaming pixels": "Πίξελ παιχνιδιών",
+ "Upper colour": "Επάνω χρώμα",
+ "Lower colour": "Κάτω χρώμα",
+ "Accent colour": "Χρώμα έμφασης",
+ "Same as the room": "Όπως το δωμάτιο",
+ "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "Προσαρμόστε μεμονωμένους εσωτερικούς τοίχους, προσθέστε διακοσμητικές μπορντούρες και επιλέξτε χρώματα για έπιπλα, σκάλες και δάπεδα γρανίτη.",
+ "Wall": "Τοίχος",
+ "Stair finish": "Επένδυση σκάλας",
+ "The half landing uses the upper flight’s finish.": "Το ενδιάμεσο πλατύσκαλο έχει την επένδυση του επάνω κλάδου."
 }

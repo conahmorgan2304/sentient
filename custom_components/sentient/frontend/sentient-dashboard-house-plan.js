@@ -68,6 +68,12 @@ export function wallsOf(home, floor) {
 
 /* The exterior side of an actual wall run, using plan directions rather than
    the sun's compass heading. Shared walls are never exterior paint targets. */
+// The room-facing side of a real wall run, including shared walls.
+export function roomWallSide(wall, room) {
+  if (!room || !wall.rooms.some(r=>r.id===room.id)) return null;
+  const r=room.r;
+  return wall.o==="x" ? (wall.c>(r[1]+r[3])/2?"S":"N") : (wall.c>(r[0]+r[2])/2?"E":"W");
+}
 export function exteriorSide(wall) {
   if (!wall.outer || wall.rooms.length !== 1) return null;
   const r = wall.rooms[0].r;
@@ -325,8 +331,16 @@ export function applyRoomSplit(home, room, axis, id, furniture = []) {
   const old = [...room.r], { first, second, cut } = split;
   const part = {id, name:room.name, f:room.f, r:second, kind:"none", of:room.of || room.id,
     ...(room.floor && {floor:{...room.floor}}), ...(room.walls && {walls:{...room.walls}}),
-    ...(room.exterior && {exterior:{...room.exterior}})};
+    ...(room.exterior && {exterior:{...room.exterior}}),
+    ...(room.wall_sides && {wall_sides:copy(room.wall_sides)})};
   const along = axis === 0 ? "NS" : "EW", far = axis === 0 ? "E" : "S";
+  if (room.wall_sides) {
+    // Only the old outer side moves to the new part; don't reproduce a finish
+    // on the imaginary seam between two parts of one room.
+    delete room.wall_sides[far];
+    delete part.wall_sides[axis===0?"W":"N"];
+    for(const r of [room,part])if(!Object.keys(r.wall_sides).length)delete r.wall_sides;
+  }
   for (const o of home.openings.filter((o) => o.room === room.id)) {
     if (!along.includes(o.side)) {
       if (o.side === far) o.room = id;
@@ -374,6 +388,15 @@ export function roomJoin(home, first, second) {
   const axis=[0,1].find((i)=>eq(a[1-i],b[1-i]) && eq(a[3-i],b[3-i]) && (eq(a[i+2],b[i]) || eq(b[i+2],a[i])));
   if (axis===undefined) return null;
   const r=a.map((v,i)=>Math[i<2?"min":"max"](v,b[i]));
+  // Only merge actual collinear sides whose finishes agree. A side
+  // belonging to just one of the two former parts retains its own finish.
+  const wallSides={};
+  for(const [side,edge] of Object.entries({N:1,E:2,S:3,W:0})){
+    const hosts=[keep,lose].filter(q=>eq(q.r[edge],r[edge]));
+    const looks=hosts.map(q=>q.wall_sides?.[side]);
+    if(looks.length>1&&Object.keys({...looks[0],...looks[1]}).some(k=>looks[0]?.[k]!==looks[1]?.[k]))return null;
+    if(looks[0])wallSides[side]=copy(looks[0]);
+  }
   if (home.rooms.some((other)=>other!==first&&other!==second&&!other.out&&other.f===first.f
     && Math.min(r[2],other.r[2])-Math.max(r[0],other.r[0])>1e-8
     && Math.min(r[3],other.r[3])-Math.max(r[1],other.r[1])>1e-8)) return null;
@@ -392,7 +415,7 @@ export function roomJoin(home, first, second) {
   }
   const furniture=usual(keep);
   if(home.items.length+furniture.length>400) return null;
-  return {keep,lose,r,openings,furniture};
+  return {keep,lose,r,openings,furniture,wallSides};
 }
 
 /* The editor supplies unique IDs for any usual furniture converted into saved
@@ -400,7 +423,7 @@ export function roomJoin(home, first, second) {
 export function applyRoomJoin(home, first, second, ids=[]) {
   const join=roomJoin(home,first,second);
   if(!join||ids.length!==join.furniture.length||new Set(ids).size!==ids.length||ids.some(id=>home.items.some(q=>q.id===id))) return null;
-  const {keep,lose,r,openings,furniture}=join;
+  const {keep,lose,r,openings,furniture,wallSides}=join;
   const live=[...(home.lamps||[]),...(home.things||[]),...(home.cameras||[])];
   for(const d of [...live,...Object.values(home.stash||{})]) {
     for(const spot of [d,...(d.also||[])]) {
@@ -417,6 +440,8 @@ export function applyRoomJoin(home, first, second, ids=[]) {
   if (keep.kind!=="none"||lose.own) keep.own=1;
   home.items.push(...furniture.map((q,i)=>({...q,id:ids[i]})));
   keep.r=r;
+  if(Object.keys(wallSides).length)keep.wall_sides=wallSides;
+  else delete keep.wall_sides;
   home.rooms=home.rooms.filter(q=>q!==lose);
   return keep;
 }

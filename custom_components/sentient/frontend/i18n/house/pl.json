@@ -2757,5 +2757,21 @@
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Porady pogodowe korzystają ze skonfigurowanych odczytów dotyczących zwierząt, a ostrzeżenia o powietrzu pamiętają okres przerwy po restarcie.",
  "The closed 3D house no longer has a gap between floors.": "Zamknięty dom 3D nie ma już szczeliny pomiędzy piętrami.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Światła utworzone z przełączników są teraz uwzględniane w liczbie świateł w pokojach i na piętrach bez podwójnego liczenia.",
- "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Zamknięty dom 3D ma jednolitą elewację, a komunikaty w pomieszczeniach i obsługa bezczynnych głośników są bardziej niezawodne."
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Zamknięty dom 3D ma jednolitą elewację, a komunikaty w pomieszczeniach i obsługa bezczynnych głośników są bardziej niezawodne.",
+ "Granite floor": "Granit",
+ "Interior wall finishes": "Wykończenia ścian wewnętrznych",
+ "Room wall finish": "Wykończenie ścian pokoju",
+ "Two-tone": "Dwukolorowe",
+ "Checker border": "Bordiura w szachownicę",
+ "Wooden border": "Drewniana bordiura",
+ "Horizontal metallic stripes": "Poziome metaliczne pasy",
+ "Gaming pixels": "Piksele z gier",
+ "Upper colour": "Kolor górny",
+ "Lower colour": "Kolor dolny",
+ "Accent colour": "Kolor akcentu",
+ "Same as the room": "Tak jak w pokoju",
+ "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "Dostosuj poszczególne ściany wewnętrzne, dodaj ozdobne bordiury i wybieraj kolory mebli, schodów oraz granitowych podłóg.",
+ "Wall": "Ściana",
+ "Stair finish": "Wykończenie schodów",
+ "The half landing uses the upper flight’s finish.": "Spocznik pośredni ma wykończenie górnego biegu schodów."
 }

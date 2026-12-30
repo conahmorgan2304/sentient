@@ -2757,5 +2757,21 @@
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "עצות מזג האוויר משתמשות בקריאות בעלי החיים שהוגדרו, והתראות איכות האוויר זוכרות את זמן ההמתנה לאחר הפעלה מחדש.",
  "The closed 3D house no longer has a gap between floors.": "בבית התלת-ממדי הסגור אין עוד רווח בין הקומות.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "אורות שהומרו ממתגים נכללים כעת בספירת האורות בחדרים ובקומות ללא ספירה כפולה.",
- "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "לבית התלת־ממדי הסגור יש חזית רציפה, והודעות בחדרים ובקרת רמקולים שאינם פעילים אמינות יותר."
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "לבית התלת־ממדי הסגור יש חזית רציפה, והודעות בחדרים ובקרת רמקולים שאינם פעילים אמינות יותר.",
+ "Granite floor": "גרניט",
+ "Interior wall finishes": "גימורי קירות פנים",
+ "Room wall finish": "גימור קירות החדר",
+ "Two-tone": "דו־גוני",
+ "Checker border": "פס משובץ",
+ "Wooden border": "פס עץ",
+ "Horizontal metallic stripes": "פסים מתכתיים אופקיים",
+ "Gaming pixels": "פיקסלים בסגנון משחק",
+ "Upper colour": "צבע עליון",
+ "Lower colour": "צבע תחתון",
+ "Accent colour": "צבע הדגשה",
+ "Same as the room": "כמו החדר",
+ "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "התאימו כל קיר פנימי, הוסיפו פסי קישוט ובחרו צבעים לריהוט, למדרגות ולרצפות גרניט.",
+ "Wall": "קיר",
+ "Stair finish": "גימור המדרגות",
+ "The half landing uses the upper flight’s finish.": "משטח הביניים משתמש בגימור מהלך המדרגות העליון."
 }

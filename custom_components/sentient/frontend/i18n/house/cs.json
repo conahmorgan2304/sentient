@@ -2757,5 +2757,21 @@
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Rady k počasí využívají nastavené údaje o zvířatech a upozornění na vzduch si po restartu pamatují ochranný interval.",
  "The closed 3D house no longer has a gap between floors.": "Uzavřený 3D dům už nemá mezery mezi podlažími.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Světla převedená ze spínačů se nyní započítávají do místností a podlaží bez dvojího započtení.",
- "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Uzavřený 3D dům má souvislou fasádu a hlášení v místnostech i ovládání nečinných reproduktorů jsou spolehlivější."
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Uzavřený 3D dům má souvislou fasádu a hlášení v místnostech i ovládání nečinných reproduktorů jsou spolehlivější.",
+ "Granite floor": "Žula",
+ "Interior wall finishes": "Povrchové úpravy vnitřních stěn",
+ "Room wall finish": "Úprava stěn místnosti",
+ "Two-tone": "Dvoubarevné",
+ "Checker border": "Šachovnicový lem",
+ "Wooden border": "Dřevěný lem",
+ "Horizontal metallic stripes": "Vodorovné kovové pruhy",
+ "Gaming pixels": "Herní pixely",
+ "Upper colour": "Horní barva",
+ "Lower colour": "Dolní barva",
+ "Accent colour": "Doplňková barva",
+ "Same as the room": "Stejné jako místnost",
+ "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "Upravte jednotlivé vnitřní stěny, přidejte ozdobné lemy a vybírejte barvy nábytku, schodů a žulových podlah.",
+ "Wall": "Stěna",
+ "Stair finish": "Povrch schodů",
+ "The half landing uses the upper flight’s finish.": "Mezipodesta používá povrch horního ramene."
 }

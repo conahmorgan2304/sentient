@@ -2757,5 +2757,21 @@
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Wetterhinweise nutzen konfigurierte Tiermesswerte, und Luftwarnungen behalten ihre Wartezeit nach einem Neustart bei.",
  "The closed 3D house no longer has a gap between floors.": "Das geschlossene 3D-Haus hat keine Lücke mehr zwischen den Stockwerken.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Aus Schaltern umgewandelte Lichter werden bei Raum- und Stockwerkszählungen ohne Doppelzählung berücksichtigt.",
- "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Das geschlossene 3D-Haus hat eine durchgehende Fassade; Raumansagen und die Bedienung inaktiver Lautsprecher sind zuverlässiger."
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Das geschlossene 3D-Haus hat eine durchgehende Fassade; Raumansagen und die Bedienung inaktiver Lautsprecher sind zuverlässiger.",
+ "Granite floor": "Granit",
+ "Interior wall finishes": "Innenwandgestaltung",
+ "Room wall finish": "Wandgestaltung des Raums",
+ "Two-tone": "Zweifarbig",
+ "Checker border": "Schachbrettbordüre",
+ "Wooden border": "Holzbordüre",
+ "Horizontal metallic stripes": "Horizontale Metallic-Streifen",
+ "Gaming pixels": "Gaming-Pixel",
+ "Upper colour": "Obere Farbe",
+ "Lower colour": "Untere Farbe",
+ "Accent colour": "Akzentfarbe",
+ "Same as the room": "Wie der Raum",
+ "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "Gestalten Sie einzelne Innenwände, fügen Sie Zierbordüren hinzu und wählen Sie Farben für Innenmöbel, Treppen und Granitböden.",
+ "Wall": "Wand",
+ "Stair finish": "Treppenbelag",
+ "The half landing uses the upper flight’s finish.": "Das Zwischenpodest erhält den Belag des oberen Treppenlaufs."
 }

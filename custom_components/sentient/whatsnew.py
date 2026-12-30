@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.44.7": [
+        "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.",
+    ],
     "2.44.6": [
         "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.",
     ],

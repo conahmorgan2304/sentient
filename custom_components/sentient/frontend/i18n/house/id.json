@@ -2757,5 +2757,21 @@
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Saran cuaca menggunakan pembacaan hewan yang dikonfigurasi, dan peringatan udara mengingat jeda setelah dimulai ulang.",
  "The closed 3D house no longer has a gap between floors.": "Rumah 3D yang tertutup tidak lagi memiliki celah antarlantai.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Lampu yang dikonversi dari sakelar kini dihitung di ruangan dan lantai tanpa dihitung dua kali.",
- "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Rumah 3D yang tertutup memiliki fasad yang menyatu, dan pengumuman ruangan serta kontrol pengeras suara yang tidak aktif lebih andal."
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Rumah 3D yang tertutup memiliki fasad yang menyatu, dan pengumuman ruangan serta kontrol pengeras suara yang tidak aktif lebih andal.",
+ "Granite floor": "Granit",
+ "Interior wall finishes": "Finishing dinding interior",
+ "Room wall finish": "Finishing dinding ruangan",
+ "Two-tone": "Dua warna",
+ "Checker border": "Bingkai kotak-kotak",
+ "Wooden border": "Bingkai kayu",
+ "Horizontal metallic stripes": "Garis metalik horizontal",
+ "Gaming pixels": "Piksel gim",
+ "Upper colour": "Warna atas",
+ "Lower colour": "Warna bawah",
+ "Accent colour": "Warna aksen",
+ "Same as the room": "Sama seperti ruangan",
+ "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "Sesuaikan setiap dinding interior, tambahkan bingkai dekoratif, dan pilih warna furnitur dalam ruangan, tangga, serta lantai granit.",
+ "Wall": "Dinding",
+ "Stair finish": "Pelapis tangga",
+ "The half landing uses the upper flight’s finish.": "Bordes tengah menggunakan pelapis tangga bagian atas."
 }

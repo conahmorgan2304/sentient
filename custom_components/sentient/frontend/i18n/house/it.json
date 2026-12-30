@@ -2757,5 +2757,21 @@
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "I consigli meteo usano le letture configurate per gli animali e gli avvisi sull’aria ricordano l’intervallo di attesa dopo un riavvio.",
  "The closed 3D house no longer has a gap between floors.": "La casa 3D chiusa non presenta più spazi vuoti tra i piani.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Le luci convertite da interruttori sono ora incluse nei conteggi per stanza e piano senza essere contate due volte.",
- "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "La casa 3D chiusa ha una facciata continua e gli annunci nelle stanze e i controlli degli altoparlanti inattivi sono più affidabili."
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "La casa 3D chiusa ha una facciata continua e gli annunci nelle stanze e i controlli degli altoparlanti inattivi sono più affidabili.",
+ "Granite floor": "Granito",
+ "Interior wall finishes": "Finiture delle pareti interne",
+ "Room wall finish": "Finitura delle pareti della stanza",
+ "Two-tone": "Bicolore",
+ "Checker border": "Bordo a scacchi",
+ "Wooden border": "Bordo in legno",
+ "Horizontal metallic stripes": "Strisce metalliche orizzontali",
+ "Gaming pixels": "Pixel da videogiochi",
+ "Upper colour": "Colore superiore",
+ "Lower colour": "Colore inferiore",
+ "Accent colour": "Colore d’accento",
+ "Same as the room": "Come la stanza",
+ "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "Personalizza le singole pareti interne, aggiungi bordi decorativi e scegli i colori di mobili, scale e pavimenti in granito.",
+ "Wall": "Parete",
+ "Stair finish": "Rivestimento delle scale",
+ "The half landing uses the upper flight’s finish.": "Il pianerottolo intermedio usa il rivestimento della rampa superiore."
 }

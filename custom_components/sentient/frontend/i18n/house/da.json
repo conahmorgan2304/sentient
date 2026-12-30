@@ -2757,5 +2757,21 @@
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Vejrråd bruger konfigurerede dyremålinger, og luftadvarsler husker deres ventetid efter genstart.",
  "The closed 3D house no longer has a gap between floors.": "Det lukkede 3D-hus har ikke længere en sprække mellem etagerne.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Lys konverteret fra kontakter tælles nu med i rum og etager uden dobbelttælling.",
- "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Det lukkede 3D-hus har en sammenhængende facade, og rumannonceringer og styring af inaktive højttalere er mere pålidelige."
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Det lukkede 3D-hus har en sammenhængende facade, og rumannonceringer og styring af inaktive højttalere er mere pålidelige.",
+ "Granite floor": "Granit",
+ "Interior wall finishes": "Indvendige vægoverflader",
+ "Room wall finish": "Rummets vægoverflade",
+ "Two-tone": "Tofarvet",
+ "Checker border": "Ternet bort",
+ "Wooden border": "Træbort",
+ "Horizontal metallic stripes": "Vandrette metalliske striber",
+ "Gaming pixels": "Spilpixels",
+ "Upper colour": "Øverste farve",
+ "Lower colour": "Nederste farve",
+ "Accent colour": "Accentfarve",
+ "Same as the room": "Som rummet",
+ "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "Tilpas de enkelte indvendige vægge, tilføj dekorative borter, og vælg farver til indendørs møbler, trapper og granitgulve.",
+ "Wall": "Væg",
+ "Stair finish": "Trappebelægning",
+ "The half landing uses the upper flight’s finish.": "Mellemreposen har samme belægning som det øverste trappeløb."
 }
