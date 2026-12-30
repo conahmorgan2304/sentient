@@ -2680,5 +2680,6 @@
  "Scheduled follow-ups say when the device's condition could not be verified instead of guessing the outcome.": "排程後續檢查會說明無法驗證裝置狀況的情況，而非猜測結果。",
  "Shared AI provider settings stay visible when either background routing or hybrid mode is enabled in the current form.": "目前表單中啟用背景路由或混合模式之一時，共享AI供應商設定仍會保持可見。",
  "The Clips Watched page and sensor summaries only offer playback for recordings linked to the current source.": "已觀看片段頁面和感測器摘要僅為與目前來源連結的錄影提供播放選項。",
- "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "返家歡迎AI會等待真實且穩定的抵達，並捨棄已過時的回覆。"
+ "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "返家歡迎AI會等待真實且穩定的抵達，並捨棄已過時的回覆。",
+ "A clearer Security page and searchable Timeline.": "更清晰的安全頁面與可搜尋的時間軸。"
 }

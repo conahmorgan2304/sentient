@@ -2680,5 +2680,6 @@
  "Scheduled follow-ups say when the device's condition could not be verified instead of guessing the outcome.": "Tindak lanjut terjadwal memberi tahu jika kondisi perangkat tidak dapat diverifikasi, alih-alih menebak hasilnya.",
  "Shared AI provider settings stay visible when either background routing or hybrid mode is enabled in the current form.": "Pengaturan penyedia AI bersama tetap terlihat ketika perutean latar belakang atau mode hibrida diaktifkan dalam formulir saat ini.",
  "The Clips Watched page and sensor summaries only offer playback for recordings linked to the current source.": "Halaman klip yang telah ditonton dan ringkasan sensor hanya menawarkan pemutaran untuk rekaman yang terhubung ke sumber saat ini.",
- "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "AI sambutan pulang menunggu kedatangan nyata yang telah stabil dan membuang jawaban yang sudah tidak berlaku."
+ "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "AI sambutan pulang menunggu kedatangan nyata yang telah stabil dan membuang jawaban yang sudah tidak berlaku.",
+ "A clearer Security page and searchable Timeline.": "Halaman keamanan lebih jelas dan lini waktu yang dapat dicari."
 }

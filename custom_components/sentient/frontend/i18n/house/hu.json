@@ -2680,5 +2680,6 @@
  "Scheduled follow-ups say when the device's condition could not be verified instead of guessing the outcome.": "Az ütemezett utóellenőrzések jelzik, ha az eszköz állapota nem volt ellenőrizhető, ahelyett hogy megtippelnék az eredményt.",
  "Shared AI provider settings stay visible when either background routing or hybrid mode is enabled in the current form.": "A megosztott AI-szolgáltató beállításai láthatók maradnak, ha az aktuális űrlapon a háttérirányítás vagy a hibrid mód engedélyezett.",
  "The Clips Watched page and sensor summaries only offer playback for recordings linked to the current source.": "A Megtekintett klipek oldal és az érzékelő-összefoglalók csak az aktuális forráshoz kapcsolt felvételek lejátszását kínálják.",
- "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "A hazaérkezési üdvözlés AI-ja megvárja a tényleges, tartós megérkezést, és elveti az elavult válaszokat."
+ "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "A hazaérkezési üdvözlés AI-ja megvárja a tényleges, tartós megérkezést, és elveti az elavult válaszokat.",
+ "A clearer Security page and searchable Timeline.": "Áttekinthetőbb biztonsági oldal és kereshető idővonal."
 }

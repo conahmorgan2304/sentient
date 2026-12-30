@@ -2680,5 +2680,6 @@
  "Scheduled follow-ups say when the device's condition could not be verified instead of guessing the outcome.": "Заплановані подальші перевірки повідомляють, коли стан пристрою не вдалося підтвердити, замість того щоб вгадувати результат.",
  "Shared AI provider settings stay visible when either background routing or hybrid mode is enabled in the current form.": "Спільні налаштування постачальника ШІ залишаються видимими, якщо в поточній формі ввімкнено фонову маршрутизацію або гібридний режим.",
  "The Clips Watched page and sensor summaries only offer playback for recordings linked to the current source.": "Сторінка переглянутих кліпів і зведення датчиків пропонують відтворення лише записів, пов’язаних із поточним джерелом.",
- "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "ШІ привітання вдома чекає на справжнє стабільне прибуття і відкидає застарілі відповіді."
+ "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "ШІ привітання вдома чекає на справжнє стабільне прибуття і відкидає застарілі відповіді.",
+ "A clearer Security page and searchable Timeline.": "Зрозуміліша сторінка безпеки та пошук у хронології."
 }

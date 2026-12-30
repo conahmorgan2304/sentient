@@ -2680,5 +2680,6 @@
  "Scheduled follow-ups say when the device's condition could not be verified instead of guessing the outcome.": "מעקבים מתוזמנים מציינים כאשר לא ניתן לאמת את מצב המכשיר במקום לנחש את התוצאה.",
  "Shared AI provider settings stay visible when either background routing or hybrid mode is enabled in the current form.": "הגדרות ספק הבינה המלאכותית המשותפות נשארות גלויות כאשר ניתוב הרקע או המצב ההיברידי מופעלים בטופס הנוכחי.",
  "The Clips Watched page and sensor summaries only offer playback for recordings linked to the current source.": "דף הקטעים שנצפו וסיכומי החיישנים מציעים השמעה רק להקלטות המקושרות למקור הנוכחי.",
- "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "בינה מלאכותית לקבלת פנים בבית ממתינה להגעה אמיתית ויציבה ומבטלת תשובות שהתיישנו."
+ "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "בינה מלאכותית לקבלת פנים בבית ממתינה להגעה אמיתית ויציבה ומבטלת תשובות שהתיישנו.",
+ "A clearer Security page and searchable Timeline.": "דף אבטחה ברור יותר וציר זמן שניתן לחפש בו."
 }

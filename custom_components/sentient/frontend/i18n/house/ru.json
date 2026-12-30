@@ -2680,5 +2680,6 @@
  "Scheduled follow-ups say when the device's condition could not be verified instead of guessing the outcome.": "Запланированные последующие проверки сообщают, когда состояние устройства не удалось подтвердить, вместо того чтобы угадывать результат.",
  "Shared AI provider settings stay visible when either background routing or hybrid mode is enabled in the current form.": "Общие настройки поставщика ИИ остаются видимыми, если в текущей форме включена фоновая маршрутизация или гибридный режим.",
  "The Clips Watched page and sensor summaries only offer playback for recordings linked to the current source.": "Страница просмотренных клипов и сводки датчиков предлагают воспроизведение только для записей, связанных с текущим источником.",
- "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "ИИ приветствия при возвращении домой ждёт реального устойчивого прибытия и отбрасывает устаревшие ответы."
+ "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "ИИ приветствия при возвращении домой ждёт реального устойчивого прибытия и отбрасывает устаревшие ответы.",
+ "A clearer Security page and searchable Timeline.": "Более понятная страница безопасности и поиск по ленте событий."
 }

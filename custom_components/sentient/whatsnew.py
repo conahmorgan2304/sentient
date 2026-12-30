@@ -63,6 +63,9 @@ NOTES: dict[str, list[str]] = {
         "An identical recent historical video question can reuse a verified result when the recording bytes and provider still match.",
         "Calendar answers and briefings distinguish an empty calendar from incomplete or unavailable coverage.",
     ],
+    "2.37.1": [
+        "A clearer Security page and searchable Timeline.",
+    ],
     "2.37.0": [
         "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.",
         "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.",

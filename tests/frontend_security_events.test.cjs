@@ -242,7 +242,7 @@ test('route reviews show exact observations and submit only the displayed token'
 
 test('incident context uses selected ID, separates recorded evidence from nearby timeline and never claims complete history', async () => {
   const panel = new Panel();
-  const els = Object.fromEntries(['tlcontext', 'tlcount', 'tldig', 'tlf', 'tllist'].map(id =>
+  const els = Object.fromEntries(['tlcontext', 'tlcount', 'tldig', 'tltools', 'tlf', 'tllist'].map(id =>
     [id, {querySelectorAll: () => [], getRootNode: () => ({activeElement: null}), replaceChildren() {this.innerHTML = '';}}]));
   panel._$ = id => els[id];
   panel.isConnected = true;

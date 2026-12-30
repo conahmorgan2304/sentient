@@ -1974,5 +1974,7 @@
  "processor (no usable System Monitor reading)": "процессор (нет пригодных показаний System Monitor)",
  "memory (no usable System Monitor reading)": "память (нет пригодных показаний System Monitor)",
  "processor (last reported reading is stale)": "процессор (последнее показание устарело)",
- "memory (last reported reading is stale)": "память (последнее показание устарело)"
+ "memory (last reported reading is stale)": "память (последнее показание устарело)",
+ "Locks to check": "Замки для проверки",
+ "Armed alarms": "Сигнализации под охраной"
 }

@@ -1974,5 +1974,7 @@
  "processor (no usable System Monitor reading)": "Prozessor (kein nutzbarer System Monitor-Messwert)",
  "memory (no usable System Monitor reading)": "Speicher (kein nutzbarer System Monitor-Messwert)",
  "processor (last reported reading is stale)": "Prozessor (letzter Messwert veraltet)",
- "memory (last reported reading is stale)": "Speicher (letzter Messwert veraltet)"
+ "memory (last reported reading is stale)": "Speicher (letzter Messwert veraltet)",
+ "Locks to check": "Zu prüfende Schlösser",
+ "Armed alarms": "Scharfgeschaltete Alarme"
 }

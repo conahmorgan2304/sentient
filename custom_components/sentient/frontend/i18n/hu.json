@@ -1974,5 +1974,7 @@
  "processor (no usable System Monitor reading)": "processzor (nincs használható System Monitor-mérés)",
  "memory (no usable System Monitor reading)": "memória (nincs használható System Monitor-mérés)",
  "processor (last reported reading is stale)": "processzor (az utolsó mérés elavult)",
- "memory (last reported reading is stale)": "memória (az utolsó mérés elavult)"
+ "memory (last reported reading is stale)": "memória (az utolsó mérés elavult)",
+ "Locks to check": "Ellenőrizendő zárak",
+ "Armed alarms": "Élesített riasztók"
 }

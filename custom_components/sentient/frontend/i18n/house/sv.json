@@ -2680,5 +2680,6 @@
  "Scheduled follow-ups say when the device's condition could not be verified instead of guessing the outcome.": "Schemalagda uppföljningar anger när enhetens tillstånd inte kunde verifieras i stället för att gissa resultatet.",
  "Shared AI provider settings stay visible when either background routing or hybrid mode is enabled in the current form.": "Gemensamma inställningar för AI-leverantörer förblir synliga när bakgrundsroutning eller hybridläge är aktiverat i det aktuella formuläret.",
  "The Clips Watched page and sensor summaries only offer playback for recordings linked to the current source.": "Sidan med visade klipp och sensorsammanfattningarna erbjuder endast uppspelning av inspelningar som är kopplade till den aktuella källan.",
- "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "AI för välkomsthälsning väntar på en verklig, stabil ankomst och kasserar inaktuella svar."
+ "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "AI för välkomsthälsning väntar på en verklig, stabil ankomst och kasserar inaktuella svar.",
+ "A clearer Security page and searchable Timeline.": "En tydligare säkerhetssida och en sökbar tidslinje."
 }

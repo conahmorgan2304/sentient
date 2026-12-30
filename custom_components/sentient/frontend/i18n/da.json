@@ -1974,5 +1974,7 @@
  "processor (no usable System Monitor reading)": "processor (ingen brugbar System Monitor-måling)",
  "memory (no usable System Monitor reading)": "hukommelse (ingen brugbar System Monitor-måling)",
  "processor (last reported reading is stale)": "processor (seneste måling er forældet)",
- "memory (last reported reading is stale)": "hukommelse (seneste måling er forældet)"
+ "memory (last reported reading is stale)": "hukommelse (seneste måling er forældet)",
+ "Locks to check": "Låse til kontrol",
+ "Armed alarms": "Tilkoblede alarmer"
 }

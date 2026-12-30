@@ -1974,5 +1974,7 @@
  "processor (no usable System Monitor reading)": "prosesor (tidak ada pembacaan System Monitor yang dapat digunakan)",
  "memory (no usable System Monitor reading)": "memori (tidak ada pembacaan System Monitor yang dapat digunakan)",
  "processor (last reported reading is stale)": "prosesor (pembacaan terakhir sudah lama)",
- "memory (last reported reading is stale)": "memori (pembacaan terakhir sudah lama)"
+ "memory (last reported reading is stale)": "memori (pembacaan terakhir sudah lama)",
+ "Locks to check": "Kunci yang perlu diperiksa",
+ "Armed alarms": "Alarm bersenjata"
 }

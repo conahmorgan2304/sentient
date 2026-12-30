@@ -2680,5 +2680,6 @@
  "Scheduled follow-ups say when the device's condition could not be verified instead of guessing the outcome.": "Les suivis programmés indiquent lorsque l’état de l’appareil n’a pas pu être vérifié au lieu de deviner le résultat.",
  "Shared AI provider settings stay visible when either background routing or hybrid mode is enabled in the current form.": "Les paramètres partagés du fournisseur d’IA restent visibles lorsque le routage en arrière-plan ou le mode hybride est activé dans le formulaire actuel.",
  "The Clips Watched page and sensor summaries only offer playback for recordings linked to the current source.": "La page des clips visionnés et les résumés des capteurs ne proposent la lecture que des enregistrements liés à la source actuelle.",
- "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "L’IA d’accueil attend une arrivée réelle et stable avant d’intervenir et écarte les réponses devenues obsolètes."
+ "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "L’IA d’accueil attend une arrivée réelle et stable avant d’intervenir et écarte les réponses devenues obsolètes.",
+ "A clearer Security page and searchable Timeline.": "Une page de sécurité plus claire et une chronologie avec recherche."
 }

@@ -2680,5 +2680,6 @@
  "Scheduled follow-ups say when the device's condition could not be verified instead of guessing the outcome.": "予約された再確認では、結果を推測するのではなく、デバイスの状態を検証できなかった場合にその旨を伝えます。",
  "Shared AI provider settings stay visible when either background routing or hybrid mode is enabled in the current form.": "現在のフォームでバックグラウンドルーティングまたはハイブリッドモードが有効になっている場合、共有AIプロバイダー設定は表示されたままになります。",
  "The Clips Watched page and sensor summaries only offer playback for recordings linked to the current source.": "視聴済みクリップのページとセンサーの概要では、現在のソースに関連付けられた録画のみ再生できます。",
- "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "帰宅時の歓迎AIは確実で安定した帰宅を待ち、古くなった回答は破棄します。"
+ "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "帰宅時の歓迎AIは確実で安定した帰宅を待ち、古くなった回答は破棄します。",
+ "A clearer Security page and searchable Timeline.": "セキュリティページが見やすくなり、タイムラインを検索できます。"
 }

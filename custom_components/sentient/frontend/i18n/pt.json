@@ -1974,5 +1974,7 @@
  "processor (no usable System Monitor reading)": "processador (sem leitura utilizável do System Monitor)",
  "memory (no usable System Monitor reading)": "memória (sem leitura utilizável do System Monitor)",
  "processor (last reported reading is stale)": "processador (última leitura desatualizada)",
- "memory (last reported reading is stale)": "memória (última leitura desatualizada)"
+ "memory (last reported reading is stale)": "memória (última leitura desatualizada)",
+ "Locks to check": "Fechaduras a verificar",
+ "Armed alarms": "Alarmes armados"
 }

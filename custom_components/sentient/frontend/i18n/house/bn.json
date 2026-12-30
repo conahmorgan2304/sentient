@@ -2680,5 +2680,6 @@
  "Scheduled follow-ups say when the device's condition could not be verified instead of guessing the outcome.": "নির্ধারিত অনুসরণ যন্ত্রের অবস্থা যাচাই করা না গেলে ফলাফল অনুমান না করে তা জানায়।",
  "Shared AI provider settings stay visible when either background routing or hybrid mode is enabled in the current form.": "বর্তমান ফর্মে পটভূমির রাউটিং বা হাইব্রিড মোড চালু থাকলে ভাগ করা এআই সরবরাহকারীর সেটিংস দৃশ্যমান থাকে।",
  "The Clips Watched page and sensor summaries only offer playback for recordings linked to the current source.": "দেখা ক্লিপের পৃষ্ঠা ও সেন্সরের সারাংশ কেবল বর্তমান উৎসের সঙ্গে যুক্ত রেকর্ডিং চালানোর বিকল্প দেয়।",
- "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "বাড়িতে ফেরার স্বাগত এআই আগমন সত্যি ও স্থিতিশীল হওয়া পর্যন্ত অপেক্ষা করে এবং অচল হয়ে যাওয়া উত্তর বাতিল করে।"
+ "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "বাড়িতে ফেরার স্বাগত এআই আগমন সত্যি ও স্থিতিশীল হওয়া পর্যন্ত অপেক্ষা করে এবং অচল হয়ে যাওয়া উত্তর বাতিল করে।",
+ "A clearer Security page and searchable Timeline.": "আরও পরিষ্কার নিরাপত্তা পৃষ্ঠা ও অনুসন্ধানযোগ্য সময়রেখা।"
 }

@@ -1974,5 +1974,7 @@
  "processor (no usable System Monitor reading)": "procesor (nicio citire utilă System Monitor)",
  "memory (no usable System Monitor reading)": "memorie (nicio citire utilă System Monitor)",
  "processor (last reported reading is stale)": "procesor (ultima citire este veche)",
- "memory (last reported reading is stale)": "memorie (ultima citire este veche)"
+ "memory (last reported reading is stale)": "memorie (ultima citire este veche)",
+ "Locks to check": "Încuietori de verificat",
+ "Armed alarms": "Alarme armate"
 }

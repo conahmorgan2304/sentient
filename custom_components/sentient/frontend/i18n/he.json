@@ -1974,5 +1974,7 @@
  "processor (no usable System Monitor reading)": "מעבד (אין קריאה שימושית מ־System Monitor)",
  "memory (no usable System Monitor reading)": "זיכרון (אין קריאה שימושית מ־System Monitor)",
  "processor (last reported reading is stale)": "מעבד (הקריאה האחרונה ישנה)",
- "memory (last reported reading is stale)": "זיכרון (הקריאה האחרונה ישנה)"
+ "memory (last reported reading is stale)": "זיכרון (הקריאה האחרונה ישנה)",
+ "Locks to check": "מנעולים לבדיקה",
+ "Armed alarms": "אזעקות דרוכות"
 }
