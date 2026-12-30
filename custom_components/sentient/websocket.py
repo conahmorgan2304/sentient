@@ -1055,6 +1055,7 @@ def ws_mind_details(hass: HomeAssistant, connection, msg: dict[str, Any]) -> Non
     from .reflexes import CONF_REFLEXES, DEFAULT as REFLEXES_DEFAULT, of as reflexes
 
     connection.send_result(msg["id"], {**details, **_mind_learning(entry),
+        "battery_planning": rt.watchdog.battery_planning() if rt.options.get(CONF_BATTERY_FORECAST, True) else {},
         "shadow_reflexes": reflexes(rt).summary() if rt.options.get(CONF_REFLEXES, REFLEXES_DEFAULT) else None,
         "route_learning_enabled": bool(rt.options.get(CONF_INCIDENTS) and rt.options.get("cognitive_route_learning")),
         "announcement_room_rules": announcement_rules(hass, rt.announcements.items, rt.options),
@@ -1656,7 +1657,8 @@ def ws_writeups(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
 def ws_writeups_dismiss(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
     entry = _entry(hass)
     writeups = getattr(entry.runtime_data, "writeups", None) if entry is not None else None
-    if writeups is None or not writeups.dismiss(msg["item"]):
+    if (writeups is None or not writeups.enabled or entry.runtime_data.speech.guest_mode
+            or not entry.runtime_data.reliability.enabled or not writeups.dismiss(msg["item"])):
         connection.send_error(msg["id"], "not_found", "That write-up has gone")
         return
     connection.send_result(msg["id"], {"dismissed": True})
@@ -1925,6 +1927,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_reading_try)
     websocket_api.async_register_command(hass, ws_reading_stop)
     websocket_api.async_register_command(hass, ws_doctor)
+    websocket_api.async_register_command(hass, ws_capability_map)
     websocket_api.async_register_command(hass, ws_doctor_speakers)
     websocket_api.async_register_command(hass, ws_import)
     websocket_api.async_register_command(hass, ws_motion_save)
@@ -2569,6 +2572,46 @@ async def ws_doctor(hass: HomeAssistant, connection, msg: dict[str, Any]) -> Non
     from .doctor import async_check
 
     connection.send_result(msg["id"], await async_check(hass, entry.runtime_data))
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "sentient/doctor/capability",
+    vol.Required("entity_id"): vol.All(str, vol.Length(min=3, max=255), vol.Match(r"^[a-z0-9_]+\.[a-z0-9_]+\Z")),
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_capability_map(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """One exact entity and its configured dependencies; no values, writes or model calls."""
+    from homeassistant.auth.permissions.const import POLICY_READ
+
+    from . import capability_map
+    from .request_evidence import privacy_stamp
+
+    entry = _entry(hass)
+    rt = entry.runtime_data if entry is not None else None
+    if not rt or rt.speech.guest_mode or not capability_map.enabled(rt) or not connection.user.is_active:
+        connection.send_error(msg["id"], "unavailable", "Capability inspection is turned off or private")
+        return
+    if getattr(rt, "_capability_map_busy", False):
+        connection.send_error(msg["id"], "busy", "A capability inspection is already running")
+        return
+    options, stamp = rt.options, privacy_stamp(rt)
+
+    def current():
+        return (_entry(hass) is entry and rt.options is options and capability_map.enabled(rt)
+                and privacy_stamp(rt) == stamp and not rt.speech.guest_mode
+                and connection.user.is_admin and connection.user.is_active)
+
+    rt._capability_map_busy = True
+    try:
+        result = await capability_map.async_inspect(
+            hass, rt, msg["entity_id"], lambda entity: connection.user.permissions.check_entity(entity, POLICY_READ), current)
+    finally:
+        rt._capability_map_busy = False
+    if result is None or not current():
+        connection.send_error(msg["id"], "unavailable", "Capability inspection is turned off or private")
+        return
+    connection.send_result(msg["id"], result)
 
 
 @websocket_api.websocket_command({vol.Required("type"): "sentient/replay/export",

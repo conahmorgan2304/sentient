@@ -57,6 +57,7 @@ READS: list[dict[str, Any]] = [
     {"type": "sentient/meters"},
     {"type": "sentient/house_model"},
     {"type": "sentient/doctor"},
+    {"type": "sentient/doctor/capability", "entity_id": "sensor.kitchen_temperature"},
     {"type": "sentient/doctor/speakers"},
     {"type": "sentient/digest", "hours": 24},
     {"type": "sentient/day"},

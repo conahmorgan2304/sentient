@@ -139,6 +139,7 @@
  "Backup": "Cadangan",
  "Baseline forecast": "Prakiraan dasar",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Kamera baterai dan lainnya yang masuk ke mode standby menampilkan gambar lama atau hitam hingga aktif, sehingga AI akan menjawabnya (“drive kosong”). Tambahkan tindakan yang membangunkan mereka — menekan tombol bangunkan atau segarkan, menyalakan streaming, menjalankan skrip; {{ camera }} adalah kamera yang sedang dilihat — dan Sentient menjalankannya terlebih dahulu dan menunggu gambar baru. Setiap kamera dibangunkan paling banyak satu kali dalam satu menit. Tidak ada tindakan: mati.",
+ "Battery replacement planning": "Perencanaan penggantian baterai",
  "Because": "Karena",
  "Bins check": "Periksa tempat sampah",
  "Books & docs": "Buku & dokumen",
@@ -603,6 +604,7 @@
  "Manuals & documents": "Manual & dokumen",
  "Marked": "Ditandai",
  "Match level changed to": "Level pertandingan diubah menjadi",
+ "May fall below {a}% by {b} at the recent rate (now {c}%)": "Mungkin turun di bawah {a}% pada {b} dengan laju terakhir (sekarang {c}%)",
  "Median reviewed timing: {a}": "Median waktu ditinjau: {a}",
  "Mem": "RAM",
  "Memories": "Memori",
@@ -1606,6 +1608,7 @@
  "Top of the stairs": "Puncak tangga",
  "Other room": "Ruangan lain",
  "Stairs": "Tangga",
+ "Seven-day forecasts checked against daily readings: {a} low as predicted, {b} false alarms, {c} missed lows, {d} correctly clear, {e} unverified": "Prakiraan tujuh hari diperiksa dengan bacaan harian: {a} rendah sesuai perkiraan, {b} alarm palsu, {c} rendah terlewat, {d} normal dengan tepat, {e} belum terverifikasi",
  "Shed": "Gudang",
  "Trampoline": "Trampolin",
  "Box": "Kotak",
@@ -1948,5 +1951,11 @@
  "False alarm": "Alarm palsu",
  "These tests use made-up examples. Household improvements are unverified.": "Pengujian ini memakai contoh rekaan. Perbaikan di rumah belum terverifikasi.",
  "Announcement room exclusions": "Ruangan yang dikecualikan dari pengumuman",
- "Show the picture": "Tampilkan gambar"
+ "Show the picture": "Tampilkan gambar",
+ "Format, decision or local evidence check failed": "Pemeriksaan format, keputusan, atau bukti lokal gagal",
+ "More real comparisons needed": "Perlu lebih banyak perbandingan nyata",
+ "Insufficient independent evidence": "Bukti independen tidak mencukupi",
+ "More consistent reviews needed": "Perlu lebih banyak tinjauan yang konsisten",
+ "Checked and reviewed, not proven accurate": "Diperiksa dan ditinjau, akurasi belum terbukti",
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} perbandingan nyata; pemeriksaan lokal {d}/{e} asli, {f}/{e} alternatif; tinjauan diterima {g}/{h}. {i}"
 }

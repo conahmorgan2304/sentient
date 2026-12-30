@@ -2211,3 +2211,58 @@ test("a camera is lined up by standing where it sees you, and can have two lense
   assert.deepEqual([kept.lenses, kept.tilt2, kept.aim], ["above", 30, aim]);
   assert(Number.isFinite(kept.aim2) && Number.isFinite(kept.wide2));
 }));
+
+test("indoor room splitting preserves every mounted position and avoids a door-sized seam", async () => {
+  const {roomSplit,applyRoomSplit,wallsOf,partOf} = await module$("plan");
+  const room={id:"r",name:"Study",f:0,r:[0,0,8,6],kind:"plain",area:"study",floor:{is:"boards"},walls:{is:"plain"}};
+  const home={rooms:[room],items:[{id:"desk",r:[1,1,2,2]}],openings:[
+    {id:"front",room:"r",side:"N",at:.5,w:2,door:1,sensor:"binary_sensor.front_door"},
+    {id:"back",room:"r",side:"S",at:.9,w:.5},
+    {id:"right",room:"r",side:"E",at:.5,w:.8},
+  ], lamps:[{room:"r",p:[.7,.7],also:[{room:"unrelated",p:[.2,.3]}]}],things:[{room:"r",p:[.2,.3]}],cameras:[{room:"r",p:[1,.3],aim:90,h:2.4}],stash:{hidden:{room:"r",p:[.7,.8]}}};
+  const position=(d)=>{const r=home.rooms.find((r)=>r.id===d.room).r;return d.p.map((v,i)=>r[i]+v*(r[i+2]-r[i]));};
+  const openingPosition=(o)=>{const r=home.rooms.find((r)=>r.id===o.room).r, i="NS".includes(o.side)?0:1; return [r[i]+o.at*(r[i+2]-r[i]),r[{N:1,S:3,E:2,W:0}[o.side]]];};
+  const dots=[...home.lamps,...home.things,...home.cameras,...Object.values(home.stash)], places=dots.map(position), openings=home.openings.map(openingPosition), beforeFurniture=structuredClone(home.items);
+  const part=applyRoomSplit(home,room,0,"part");
+  assert(part); assert.notEqual(part.r[0],4,"midpoint intersects a door");
+  assert.equal(partOf(home,part),room); assert.deepEqual(part.floor,room.floor); assert.deepEqual(part.walls,room.walls);
+  const near=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<.001);
+  assert(dots.every((d,i)=>near(position(d),places[i])));
+  assert(home.openings.every((o,i)=>near(openingPosition(o),openings[i]))); assert.equal(home.openings[0].sensor,"binary_sensor.front_door");
+  assert.deepEqual(home.items,beforeFurniture);
+  assert(!wallsOf(home,0).some((w)=>w.o==="z"&&Math.abs(w.c-part.r[0])<.001));
+  const second=applyRoomSplit(home,part,1,"part2"); assert(second); assert.equal(second.of,"r");
+  assert(dots.every((d,i)=>near(position(d),places[i]))); assert(home.openings.every((o,i)=>near(openingPosition(o),openings[i])));
+  const blocked={rooms:[{id:"r",r:[0,0,2,2]}, {id:"neighbour",r:[0,-2,2,0]}],items:[],openings:[{room:"neighbour",side:"S",at:.5,w:2}]};
+  const unchanged=structuredClone(blocked);
+  assert.equal(roomSplit(blocked,blocked.rooms[0],0),null); assert.equal(applyRoomSplit(blocked,blocked.rooms[0],0,"no"),null); assert.deepEqual(blocked,unchanged);
+});
+
+test("on a tablet split a room, shape a recess, and save and reopen its joined sections", async () => withPage({width:1024,height:768}, async ({page,open})=>{
+  await open(true);
+  const plan={floors:[{id:"f0",name:"Downstairs"}],rooms:[{id:"home",name:"Living room",f:0,r:[0,0,6,4],kind:"none"}],openings:[{id:"door",name:"Door",room:"home",side:"E",at:.75,w:.8,door:1}],stairs:[],items:[],places:{"camera.room":{room:"home",p:[.8,.25],h:2,wide:90,far:4,aim:270},"light.salotto":{room:"home",p:[.75,.6]}}};
+  await page.evaluate((plan)=>{const states={...card._hass.states,"camera.room":{entity_id:"camera.room",state:"idle",attributes:{friendly_name:"Room camera"}}};card.hass={...card._hass,states};settings.house={plan};settings.sentient_dashboard_cameras=["camera.room"];card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());
+  await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const at=async(x,z)=>{const board=await ed.locator("svg.board").boundingBox(),now=await peek();return [board.x+now.ox+x*now.s,board.y+now.oy+z*now.s];};
+  const original=(await peek()).plan;
+  await page.mouse.click(...await at(3,2)); await ed.locator("[data-e=splitx]").click();
+  let saved=(await peek()).plan, part=saved.rooms.at(-1);
+  assert.equal(part.of,"home"); assert.equal(saved.openings[0].room,part.id); assert.deepEqual(part.r,[3,0,6,4]);
+  assert.equal(saved.places["camera.room"].room,part.id); assert.deepEqual(saved.places["camera.room"].p,[.6,.25]);
+  assert.equal(saved.places["light.salotto"].room,part.id); assert.deepEqual(saved.places["light.salotto"].p,[.5,.6]);
+  await ed.locator("[data-e=undo]").click(); assert.deepEqual((await peek()).plan.rooms,original.rooms);
+  await ed.locator("[data-e=redo]").click();
+  await page.mouse.click(...await at(4.5,2));
+  await ed.locator("[data-e=splitz]").click(); saved=(await peek()).plan;
+  assert.equal(saved.rooms.at(-1).of,"home"); assert.equal(saved.openings[0].room,saved.rooms.at(-1).id);
+  // Make the lower-right section shallower, retaining its shared side with the original room.
+  const from=await at(4.5,4),to=await at(4.5,3.5);
+  await page.mouse.move(...from);await page.mouse.down();await page.mouse.move(...to,{steps:3});await page.mouse.up();
+  saved=(await peek()).plan;
+  assert.equal(saved.rooms.at(-1).r[3],3.5);
+  const {wallsOf}=await module$("plan");assert(!wallsOf(saved,0).some(w=>w.rooms.length>1));
+  await ed.locator("[data-e=save]").click(); await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  await page.evaluate(()=>{edit();}); await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  assert.deepEqual((await peek()).plan.rooms,saved.rooms); assert.deepEqual((await peek()).plan.openings,saved.openings); assert.deepEqual((await peek()).plan.places,saved.places);
+}));

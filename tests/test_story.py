@@ -357,3 +357,41 @@ async def test_an_alert_that_went_to_the_phones_doesnt_stop_the_story(home) -> N
 
 async def test_without_a_voice_the_words_are_enough(home) -> None:
     assert (await home.ask("voice", text="Hello"))["result"] == {"url": None}
+
+async def test_real_story_trial_measures_existing_guard_against_record(home):
+    import asyncio
+    import json
+    from unittest.mock import AsyncMock, patch
+
+    from tests.test_background_trial import finish
+
+    rt = home.rt
+    rt.options.update({"ai_routing_enabled": True, "ai_routing_alternative": "ai_task.local",
+                       "ai_routing_alternative_cost": 0, "ai_routing_background_trial": True})
+    home.hass.states.async_set("ai_task.any", "idle")
+    home.hass.states.async_set("ai_task.local", "idle")
+    start, release = asyncio.Event(), asyncio.Event()
+    calls = []
+    original = {"moment_1": "A courier left you a parcel.", "moment_2": "I kept quiet.", "moment_3": "Rain was on its way."}
+
+    async def service(data):
+        calls.append(dict(data))
+        if data["entity_id"] == "ai_task.local":
+            start.set()
+            await release.wait()
+            return {"data": {**original, "moment_2": "Somebody went out at 9:15."}}
+        return {"data": original}
+
+    with patch.object(rt.ai, "_async_service", AsyncMock(side_effect=service)):
+        shown = (await home.ask("story", words=True))["result"]
+        await asyncio.wait_for(start.wait(), 2)
+        assert shown["moments"][1]["say"] == original["moment_2"]
+        release.set()
+        await finish(rt.ai)
+    assert len(calls) == 2 and all("evidence_check" not in row for row in calls)
+    report = rt.ai.background_trial.report()
+    row = next(row for row in report["readiness"] if row["job"] == "the story of the day")
+    assert row["valid"] == 1 and row["checks"] == row["primary_passed"] == 1
+    assert row["candidate_passed"] == 0 and row["reason"] == "guard_failed" and not row["eligible_to_serve"]
+    assert "9:15" not in json.dumps(rt.ai.background_trial.saved())
+    assert not report["serving"]

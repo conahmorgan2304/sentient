@@ -139,6 +139,7 @@
  "Backup": "Backup",
  "Baseline forecast": "Basisprognose",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Batterikameraer og andre, der går i standby, viser et gammelt eller sort billede, indtil de vågner, så AI'en ville svare fra det (“drevet er tomt”). Tilføj handlinger, der vækker dem — at trykke på en aktiverings- eller opdateringsknap, tænde for en stream, køre et script; {{ camera }} er kameraet, der kigges på — og Sentient kører dem først og venter på et nyt billede. Hvert kamera vækkes højst én gang i minuttet. Ingen handlinger: slukket.",
+ "Battery replacement planning": "Planlægning af batteriskift",
  "Because": "Fordi",
  "Bins check": "Tjek af skraldespandene",
  "Books & docs": "Bøger & dokumenter",
@@ -603,6 +604,7 @@
  "Manuals & documents": "Manualer & dokumenter",
  "Marked": "Mærket",
  "Match level changed to": "Match niveau ændret til",
+ "May fall below {a}% by {b} at the recent rate (now {c}%)": "Kan falde under {a}% senest {b} med den seneste hastighed (nu {c}%)",
  "Median reviewed timing: {a}": "Median af gennemgåede tider: {a}",
  "Mem": "RAM",
  "Memories": "Minder",
@@ -1606,6 +1608,7 @@
  "Top of the stairs": "Øverst på trappen",
  "Other room": "Andet rum",
  "Stairs": "Trappe",
+ "Seven-day forecasts checked against daily readings: {a} low as predicted, {b} false alarms, {c} missed lows, {d} correctly clear, {e} unverified": "Syvdagesprognoser kontrolleret mod daglige målinger: {a} lav som forventet, {b} falske alarmer, {c} oversete lave, {d} korrekt normalt, {e} ubekræftede",
  "Shed": "Skur",
  "Trampoline": "Trampolin",
  "Box": "Kasse",
@@ -1948,5 +1951,11 @@
  "False alarm": "Falsk alarm",
  "These tests use made-up examples. Household improvements are unverified.": "Testene bruger opdigtede eksempler. Forbedringer i hjemmet er ubekræftede.",
  "Announcement room exclusions": "Rum udeladt fra meddelelser",
- "Show the picture": "Vis billedet"
+ "Show the picture": "Vis billedet",
+ "Format, decision or local evidence check failed": "Kontrol af format, afgørelse eller lokale beviser mislykkedes",
+ "More real comparisons needed": "Flere faktiske sammenligninger kræves",
+ "Insufficient independent evidence": "Utilstrækkelige uafhængige beviser",
+ "More consistent reviews needed": "Flere ensartede vurderinger kræves",
+ "Checked and reviewed, not proven accurate": "Kontrolleret og vurderet, nøjagtighed ikke påvist",
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} faktiske sammenligninger; lokale kontroller {d}/{e} original, {f}/{e} alternativ; godkendte vurderinger {g}/{h}. {i}"
 }

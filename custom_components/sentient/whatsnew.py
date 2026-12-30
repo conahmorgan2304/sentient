@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.18.0": [
+        "Inspect device dependencies and compare repair checks before and after a suggested fix.",
+        "See which local AI jobs have passed evidence checks, and plan battery replacements from daily readings.",
+        "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.",
+    ],
     "2.17.0": [
         "Draw more detailed gardens with up to 24 corners, edit corners directly and add different ground levels safely.",
         "Room humidity questions use local readings; appliance forecasts show measured accuracy and missing evidence.",

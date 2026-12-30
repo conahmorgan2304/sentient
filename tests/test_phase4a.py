@@ -60,6 +60,14 @@ async def test_self_test_finds_a_wrong_answer(hass: HomeAssistant) -> None:
         out = await entry.runtime_data.selftest.async_run()
     wrong = [r for r in out["results"] if not r["right"]]
     assert [r["key"] for r in wrong] == ["outside"] and len(out["results"]) == 4
+    from custom_components.sentient.repair_lab import question_key
+
+    sample = entry.runtime_data.writeups.last_test
+    assert sample["time"] == out["time"]
+    original = {r["question"]: r["status"] for r in sample["checks"]}
+    assert original[question_key("What's the temperature outside right now?")] == "failed"
+    assert original[question_key("Is anything open?")] == "passed"
+    assert "nineteen" not in str(sample)  # no new transcript storage
     issues = entry.runtime_data.health.async_check()
     assert any(i["kind"] == "selftest" and "nineteen" in i["text"] for i in issues)
     assert not entry.runtime_data.conversations.recent()  # not remembered as a conversation

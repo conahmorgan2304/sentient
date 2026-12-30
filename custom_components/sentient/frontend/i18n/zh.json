@@ -139,6 +139,7 @@
  "Backup": "备份",
  "Baseline forecast": "基准预测",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "电池摄像头和其他进入待机状态的摄像头会显示旧的或黑色的图片，直到它们醒来为止，因此人工智能会从中回答（“驱动器是空的”）。添加唤醒它们的操作 — 按唤醒或刷新按钮、打开流、运行脚本； {{ camera }} 是正在查看的相机 — Sentient 首先运行它们并等待新图片。每个摄像头每分钟最多唤醒一次。无操作：关闭。",
+ "Battery replacement planning": "电池更换规划",
  "Because": "因为",
  "Bins check": "检查垃圾箱",
  "Books & docs": "书籍和文档",
@@ -603,6 +604,7 @@
  "Manuals & documents": "手册和文件",
  "Marked": "标记",
  "Match level changed to": "比赛等级改为",
+ "May fall below {a}% by {b} at the recent rate (now {c}%)": "按近期消耗速度，可能在 {b} 前降至 {a}% 以下（目前 {c}%）",
  "Median reviewed timing: {a}": "已审核时间中位数：{a}",
  "Mem": "内存",
  "Memories": "回忆",
@@ -1606,6 +1608,7 @@
  "Top of the stairs": "楼梯顶端",
  "Other room": "其他房间",
  "Stairs": "楼梯",
+ "Seven-day forecasts checked against daily readings: {a} low as predicted, {b} false alarms, {c} missed lows, {d} correctly clear, {e} unverified": "以每日读数验证七日预测：{a} 如预期偏低，{b} 误报，{c} 漏报偏低，{d} 正确判为正常，{e} 未验证",
  "Shed": "棚屋",
  "Trampoline": "蹦床",
  "Box": "箱子",
@@ -1948,5 +1951,11 @@
  "False alarm": "误报",
  "These tests use made-up examples. Household improvements are unverified.": "这些测试使用虚构示例。尚未验证实际家庭中的改进。",
  "Announcement room exclusions": "广播跳过的房间",
- "Show the picture": "显示图片"
+ "Show the picture": "显示图片",
+ "Format, decision or local evidence check failed": "格式、决定或本地证据检查失败",
+ "More real comparisons needed": "需要更多真实比较",
+ "Insufficient independent evidence": "独立证据不足",
+ "More consistent reviews needed": "需要更多一致的审核",
+ "Checked and reviewed, not proven accurate": "已检查和审核，准确性尚未证实",
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}：真实比较 {b}/{c}；本地检查 原始 {d}/{e}、替代 {f}/{e}；接受审核 {g}/{h}。{i}"
 }

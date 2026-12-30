@@ -168,6 +168,7 @@
   class SentientPanel extends HTMLElement {
     set hass(hass) {
       this._hass = hass;
+      if (this._capabilityScope && this._capabilityScope !== this._innerScope().key) this._clearCapabilityMap();
       if (this._backgroundReviewScope && this._backgroundReviewScope !== this._innerScope().key) this._clearBackgroundReview();
       if (this._visualPlayback && this._visualPlayback.scope !== this._innerScope().key) this._clearVisualPlayback();
       if (this._tlContext && this._tlContext.scope !== this._innerScope().key) {
@@ -219,6 +220,7 @@
     disconnectedCallback() {
       window.removeEventListener("sentient-refresh", this._keep);
       this._clearBackgroundReview();
+      this._clearCapabilityMap();
       clearTimeout(this._taskPoll);
       clearTimeout(this._speedTimer);
       this._clearFrigateLabels();
@@ -867,8 +869,10 @@
       const sc = this._attr("health", "score", null);
       const taken = sc ? [...(sc.neglect || []), ...(sc.load || [])] : [];
       const scoreBlock = sc ? `<details class="hscore"><summary>${esc(sentence("Health score {a}", sc.score))} · ${esc(sentence("neglect −{a}", sc.neglect_points || 0))} · ${esc(sentence("load right now −{a}", sc.load_points || 0))}</summary>${taken.map((d) => `<div class="r ${["processor", "memory"].includes(d.kind) ? "" : "warn"}"><b class="wrap" data-no-i18n>−${esc(d.points)} ${esc(d.cause)}<small>${esc(d.fix)}</small></b></div>`).join("") || `<div class="e">${esc(sentence("Nothing taken off"))}</div>`}${(sc.not_measured || []).length ? `<small class="hsn">${esc(sentence("Not measured: {a}", sc.not_measured.join(", ")))}</small>` : ""}</details>` : "";
+      const batteryPlan = this._hass.user?.is_admin && !this._st("mind")?.attributes?.guest_mode
+        && this._st("guest_mode")?.state !== "on" ? this._batteryPlanning(this._mindDetails?.battery_planning) : "";
       paint(R("health"), this._h("HOUSE HEALTH", issues.length ? `${issues.length} PROBLEM${issues.length > 1 ? "S" : ""}` : "ALL GOOD")
-        + scoreBlock + (healthRows || '<div class="e">EVERYTHING ONLINE · BATTERIES FINE</div>'));
+        + scoreBlock + (healthRows || '<div class="e">EVERYTHING ONLINE · BATTERIES FINE</div>') + batteryPlan);
 
       // mind: what it's thinking, wondering, waiting to check and pass on
       const mindState = this._st("mind");
@@ -1017,6 +1021,7 @@
         + `<div class="row lh"><button class="btn sm ghost" data-act="openmind"><ha-icon icon="mdi:head-lightbulb-outline"></ha-icon> OPEN MIND ›</button></div>`
         + meter(3));
       paint(R("mthink"), this._h("ON ITS MIND", mindTitle)
+        + this._batteryPlanning(privateDetails ? mind.battery_planning : null)
         + (mindRows || '<div class="e">NOTHING ON ITS MIND · THINKS IT OVER EACH NIGHT</div>')
         + `<div class="row lh"><button class="btn sm ghost" data-act="lasthour"><ha-icon icon="mdi:history"></ha-icon> ${this._lh ? "HIDE THE LAST HOUR" : "WHAT HAPPENED THIS LAST HOUR?"}</button></div>`
         + lastHour + meter(12));
@@ -2378,6 +2383,76 @@
     }
 
     // ---------- setup doctor ----------
+    _capabilityVisible() {
+      return this._hass?.user?.is_admin && this._settings?.data?.capability_awareness === true && !this._innerScope().guest;
+    }
+    _clearCapabilityMap() {
+      this._capabilityScope = null;
+      this._capabilityRequest = (this._capabilityRequest || 0) + 1;
+      const input = this._$("capmapentity"), result = this._$("capmapresult");
+      if (input) input.value = "";
+      if (result) result.textContent = "";
+      const card = this._$("capmapcard");
+      if (card && !this._capabilityVisible()) card.hidden = true;
+    }
+    _capabilityCard() {
+      if (!this._capabilityVisible()) return "";
+      this._capabilityScope = this._innerScope().key;
+      return `<div class="card" id="capmapcard"><div class="h"><span class="t">${esc(T("Capability map"))}</span><i></i></div>
+        <label class="mlsub" for="capmapentity">${esc(T("Inspect an exact entity ID. Nothing is changed."))}</label><div class="ask"><input id="capmapentity" maxlength="255" autocomplete="off" spellcheck="false"><button class="btn sm" data-act="capmapcheck">${esc(T("CHECK"))}</button></div>
+        <div id="capmapresult" aria-live="polite"></div></div>`;
+    }
+    async _inspectCapability() {
+      const input = this._$("capmapentity"), result = this._$("capmapresult");
+      if (!input || !result || !this._capabilityVisible()) return;
+      const id = input.value.trim();
+      if (!/^[a-z0-9_]+\.[a-z0-9_]+$/.test(id) || id.length > 255) {
+        result.textContent = T("Inspect an exact entity ID. Nothing is changed.");
+        return;
+      }
+      const button = input.parentNode.querySelector("button"), scope = this._innerScope().key;
+      if (button.disabled) return;
+      button.disabled = true;
+      const request = this._capabilityRequest = (this._capabilityRequest || 0) + 1;
+      result.textContent = T("CHECKING…");
+      const current = () => request === this._capabilityRequest && this.isConnected && result === this._$("capmapresult") && this._group === "doctor"
+        && this._innerScope().key === scope && this._capabilityVisible();
+      const label = (text) => esc(T(text));
+      const val = (value) => esc(value ?? "—");
+      const yes = (value) => value == null ? label("Not verified") : label(value ? "Yes" : "No");
+      const status = (value) => label(({ missing: "Missing", reported: "Reported", unverified: "Not verified",
+        unavailable: "unavailable", unknown: "unknown", not_exposed: "not exposed", ambiguous: "Ambiguous selection",
+        unusable: "No usable reading", restricted: "Not verified", checked: "Checks", limit: "LIMITED" })[value] || "Not verified");
+      const row = (name, value) => `<div class="mlsub"><b>${name}</b> · ${value}</div>`;
+      try {
+        const r = await this._hass.callWS({ type: "sentient/doctor/capability", entity_id: id });
+        if (!current()) return;
+        const e = r.entity, m = r.room_measurement, c = r.coverage;
+        result.innerHTML = `<div class="vidcard"><b>${val(e.entity_id)}</b>
+          ${row(label("Room"), val(e.area))}${row(label("Device"), val(e.device))}
+          ${row("integration", val(e.integration) + " · " + val(e.integration_state))}
+          ${row("registered / disabled / hidden", [e.registered, e.disabled, e.hidden].map(yes).join(" / "))}
+          ${row("Assist", yes(e.exposed))}${row(label("Reported"), status(e.report))}
+          ${m ? `<div class="vidt">${label("Room sensor selection")} · ${label(m.kind === "humidity" ? "Humidity" : "TEMPERATURE")}</div>
+            ${row(label("Room"), val(m.area))}
+            ${row(label("Selected sensor"), val(m.selected))}
+            ${row(label("Reported"), status(m.status))}
+            ${row(label("Exposed candidates"), (m.alternatives || []).map(val).join(", ") || label("None"))}
+            ${m.alternative_count > m.alternatives.length ? `<div class="mlsub">+${m.alternative_count - m.alternatives.length}</div>` : ""}` : ""}
+          <div class="vidt">${label("Dependencies")} · ${val(r.consumer_count)}</div>
+          ${(r.consumers || []).map(x => row(val(x.entity_id), label(x.relation === "literal" ? "Configured reference" : "Possible target") + (x.incomplete ? " · " + label("Not verified") : ""))).join("")}
+          ${row(label("SETTINGS"), (r.settings || []).map(val).join(", ") || label("None"))}
+          <div class="vidt">${label("Coverage")}</div>
+          ${row("automations.yaml", status(c.automation_file))}${row("scripts.yaml", status(c.script_file))}
+          ${row(label("Checks"), val(c.checked))}
+          <div class="mlsub"><b>${label("Unknown or unchecked references")}</b></div>
+          ${["with_gaps", "not_checked", "outside_editor", "unresolved_matches"].map(key => row(val(key), val(c[key]))).join("")}
+          ${c.limited ? `<div class="mlsub">${label("LIMITED")}</div>` : ""}
+          <div class="hint">${label("Editor files only. Templates and indirect effects are not verified.")}</div></div>`;
+      } catch {
+        if (current()) result.textContent = T("Not verified");
+      } finally { button.disabled = false; }
+    }
     async _drawDoctor(refresh) {
       const body = this._$("body");
       if (!this._doc || refresh) {
@@ -2413,7 +2488,7 @@
       const rows = summary + (problemCards ? `<div class="docprobs">${problemCards}</div>` : "") + sections;
       body.innerHTML = `<div class="bh"><ha-icon icon="mdi:stethoscope"></ha-icon><div><div class="bt">SETUP DOCTOR</div>
           <div class="bs">Checks Sentient's setup — the AI, the voice pipeline, speakers, voices, cameras and folders — and says what to fix. Nothing is changed and no AI is used. TEST SPEAKERS says a short line on each one.</div></div></div>
-        <div class="doclist">${rows}</div><div class="spmsg" id="docmsg"></div>
+        <div class="doclist">${rows}</div>${this._capabilityCard()}<div class="spmsg" id="docmsg"></div>
         <div class="hint">DOWNLOAD THE LAST DAY saves a file of what happened in the house over the last 24 hours (from the house ledger) and what Sentient decided, for checking a new version against your own days. It stays on your device; nothing is sent.</div>
         <div class="bar"><span id="status"></span><button class="btn ghost" data-act="replayexport">DOWNLOAD THE LAST DAY</button><button class="btn ghost" data-act="docspeak">TEST SPEAKERS</button><button class="btn" data-act="docrun">CHECK AGAIN</button></div>`;
     }
@@ -2645,6 +2720,18 @@
       const only = alerts.filter((a) => !media.some((sec) => (sec.meters || []).some((x) => x.id === a.id)))
         .map((a) => `<div class="en hot"><span>LEAK?</span><u>${esc(a.litres || a.litres_per_hour || "")}</u></div>`).join("");
       paint(el, rows + only + `<div class="hint" title="Water, gas and heat from the Energy dashboard, compared with the same time over the past week. A marker shows the usual amount by now.">UP TO ${esc((m && m.up_to) || "")}</div>`);
+    }
+
+    _batteryPlanning(plan) {
+      if (!plan || !Number.isFinite(plan.threshold) || plan.threshold <= 0 || plan.threshold >= 100) return "";
+      const outcomes = ["hit", "false_alarm", "miss", "correct_clear", "unverified"].map(k => plan.outcomes?.[k]);
+      const results = outcomes.every(n => Number.isInteger(n) && n >= 0) && outcomes.some(n => n > 0)
+        ? `<small>${esc(sentence("Seven-day forecasts checked against daily readings: {a} low as predicted, {b} false alarms, {c} missed lows, {d} correctly clear, {e} unverified", ...outcomes))}</small>` : "";
+      const upcoming = (Array.isArray(plan.upcoming) ? plan.upcoming : []).slice(0, 6)
+        .filter(row => row && typeof row.name === "string" && Number.isFinite(row.level) && row.level >= 0 && row.level <= 100
+          && /^\d{4}-\d{2}-\d{2}$/.test(row.through))
+        .map(row => `<small>${esc(row.name)} · ${esc(sentence("May fall below {a}% by {b} at the recent rate (now {c}%)", plan.threshold, row.through, row.level))}</small>`).join("");
+      return upcoming || results ? `<div class="r"><ha-icon icon="mdi:battery-clock-outline"></ha-icon><b class="wrap">${esc(T("Battery replacement planning"))}${upcoming}${results}</b></div>` : "";
     }
 
     _drawAppliances(list) {
@@ -4423,8 +4510,21 @@
         const trial = status.background_trial;
         const trialRows = (trial?.jobs || []).map((row) => sentence(T("{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms"),
           row.job, row.valid, row.samples, row.agreed, row.decisions, row.p95_ms));
+        const readinessReason = {
+          format_failed: "Format, decision or local evidence check failed",
+          decision_disagreement: "Format, decision or local evidence check failed",
+          guard_failed: "Format, decision or local evidence check failed",
+          more_comparisons: "More real comparisons needed",
+          missing_checks: "Insufficient independent evidence",
+          more_reviews: "More consistent reviews needed",
+          not_semantic_proof: "Checked and reviewed, not proven accurate",
+        };
+        const readiness = (trial?.readiness || []).map(row => sentence(T("{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}"),
+          row.job, row.samples, row.target, row.primary_passed, row.checks, row.candidate_passed, row.accepted, row.reviewed,
+          T(readinessReason[row.reason] || "Insufficient independent evidence")));
         const trialText = trial?.enabled ? " · " + T("Structured background AI is learning only; its answers are not used.") + ` ${trial.attempts_today}/${trial.daily_limit || "∞"}` +
-          (trialRows.length ? " " + trialRows.join("; ") : "") : "";
+          (trialRows.length ? " " + trialRows.join("; ") : "") +
+          (readiness.length ? " · " + readiness.join(" · ") : "") : "";
         target.textContent = (status.job_penalties_reset ? "ALTERNATIVE JOB PENALTIES RESET · " : "") +
           detail("PRIMARY", status.primary) + " | " + detail("ALTERNATIVE", status.alternative) +
           (kinds.length ? " · BY KIND OF JOB: " + kinds.join("; ") : "") +
@@ -5015,6 +5115,7 @@
         if (m) this._hass.callWS({ type: "sentient/memory/update", memory_id: m.id, text: m.text, pinned: !m.pinned })
           .then(() => { m.pinned = !m.pinned; this._drawMemories(); }, (e) => window.alert(e.message || e));
       }
+      else if (act === "capmapcheck") this._inspectCapability();
       else if (act === "docrun") this._drawDoctor(true);
       else if (act === "replayexport") {
         const msg = this._$("docmsg");

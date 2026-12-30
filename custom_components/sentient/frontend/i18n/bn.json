@@ -139,6 +139,7 @@
  "Backup": "ব্যাকআপ",
  "Baseline forecast": "বেসলাইন পূর্বাভাস",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "ব্যাটারি ক্যামেরা এবং অন্যাও্য যেগুলি স্ট্যাও্ডবাইতে যায় তারা জেগে না যাওয়া পর্যন্ত একটি পুরানো বা কালো ছবি দেখায়, তাই AI এটি থেকে উত্তর দেবে (“ড্রাইভটি খালি”)। অ্যাকশন যোগ করো যা তাদের জাগিয়ে তোলে — একটি জাগ্রত বা রিফ্রেশ বোতাম টিপুন, একটি স্ট্রিম চালু করা, একটি স্ক্রিপ্ট চালাওো; {{ camera }} হল ক্যামেরার দিকে নজর দেওয়া হচ্ছে — এবং Sentient প্রথমে সেগুলি চালায় এবং একটি নতুন ছবির জন্য অপেক্ষা করে৷ প্রতিটি ক্যামেরা মিনিটে সর্বোচ্চ একবার জেগে ওঠে। কোনো কাজ নেই: বন্ধ.",
+ "Battery replacement planning": "ব্যাটারি বদলের পরিকল্পনা",
  "Because": "কারণ",
  "Bins check": "আবর্জনার বিনগুলি পরীক্ষা করো",
  "Books & docs": "বই এবং ডক্স",
@@ -603,6 +604,7 @@
  "Manuals & documents": "ম্যাওুয়াল এবং নথি",
  "Marked": "চিহ্নিত",
  "Match level changed to": "ম্যাচ স্তর পরিবর্তিত হয়েছে",
+ "May fall below {a}% by {b} at the recent rate (now {c}%)": "সাম্প্রতিক হারে {b}-এর মধ্যে {a}%-এর নিচে নামতে পারে (এখন {c}%)",
  "Median reviewed timing: {a}": "পর্যালোচিত সময়ের মধ্যক: {a}",
  "Mem": "RAM",
  "Memories": "স্মৃতি",
@@ -1606,6 +1608,7 @@
  "Top of the stairs": "সিঁড়ির মাথা",
  "Other room": "অন্য ঘর",
  "Stairs": "সিঁড়ি",
+ "Seven-day forecasts checked against daily readings: {a} low as predicted, {b} false alarms, {c} missed lows, {d} correctly clear, {e} unverified": "দৈনিক পাঠের সঙ্গে সাত দিনের পূর্বাভাস যাচাই: {a} প্রত্যাশিত কম, {b} ভুল সতর্কতা, {c} বাদ পড়া কম, {d} সঠিকভাবে স্বাভাবিক, {e} যাচাই হয়নি",
  "Shed": "চালাঘর",
  "Trampoline": "ট্রাম্পোলিন",
  "Box": "বাক্স",
@@ -1948,5 +1951,11 @@
  "False alarm": "ভুল সতর্কতা",
  "These tests use made-up examples. Household improvements are unverified.": "পরীক্ষায় কাল্পনিক উদাহরণ ব্যবহৃত হয়। বাড়িতে উন্নতি যাচাই করা হয়নি।",
  "Announcement room exclusions": "ঘোষণা থেকে বাদ দেওয়া ঘর",
- "Show the picture": "ছবিটি দেখান"
+ "Show the picture": "ছবিটি দেখান",
+ "Format, decision or local evidence check failed": "বিন্যাস, সিদ্ধান্ত বা স্থানীয় প্রমাণ পরীক্ষা ব্যর্থ",
+ "More real comparisons needed": "আরও বাস্তব তুলনা প্রয়োজন",
+ "Insufficient independent evidence": "স্বাধীন প্রমাণ অপর্যাপ্ত",
+ "More consistent reviews needed": "আরও সামঞ্জস্যপূর্ণ পর্যালোচনা প্রয়োজন",
+ "Checked and reviewed, not proven accurate": "পরীক্ষিত ও পর্যালোচিত, সঠিকতা প্রমাণিত নয়",
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} বাস্তব তুলনা; স্থানীয় পরীক্ষা মূল {d}/{e}, বিকল্প {f}/{e}; গ্রহণযোগ্য পর্যালোচনা {g}/{h}। {i}"
 }

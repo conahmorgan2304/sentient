@@ -66,6 +66,74 @@ export function wallsOf(home, floor) {
   return walls;
 }
 
+/* Split a rectangular indoor section without changing the existing outline. A later wall
+   edit can form an alcove or a stepped boundary. Each part shares the original room identity.
+   Never cut through an opening: moving its host across a seam must retain its physical position. */
+export function roomSplit(home, room, axis, minimum = .6) {
+  if (!room || room.out || room.shape || home.rooms.length >= 60 || ![0, 1].includes(axis)) return null;
+  const low = room.r[axis], high = room.r[axis + 2], length = high - low;
+  if (length < 2 * minimum) return null;
+  const along = axis === 0 ? "NS" : "EW";
+  const blocked = home.openings.flatMap((o) => {
+    if (!along.includes(o.side)) return [];
+    const host = home.rooms.find((r) => r.id === o.room);
+    if (!host || host.out || host.f !== room.f) return [];
+    // A shared wall can have its opening attached to the neighbouring room instead.
+    const wall = host.r[{N:1,S:3,E:2,W:0}[o.side]];
+    if (Math.min(Math.abs(wall-room.r[1-axis]),Math.abs(wall-room.r[3-axis])) >= .03) return [];
+    const mid = host.r[axis] + o.at * (host.r[axis+2]-host.r[axis]);
+    return [[mid-o.w/2-.05,mid+o.w/2+.05]];
+  });
+  const middle = (low + high) / 2;
+  const round = (v) => Math.round(v * 1000) / 1000;
+  const cuts = [middle, low + minimum, high - minimum, ...blocked.flatMap(([a, b]) => [a - .002, b + .002])]
+    .map(round).filter((v) => v >= low + minimum - 1e-7 && v <= high - minimum + 1e-7
+      && blocked.every(([a,b]) => v < a || v > b));
+  const cut = cuts.sort((a,b) => Math.abs(a-middle)-Math.abs(b-middle))[0];
+  if (cut === undefined) return null;
+  const first = [...room.r], second = [...room.r];
+  first[axis + 2] = second[axis] = cut;
+  return {first, second, cut};
+}
+
+/* Apply a validated split, preserving absolute coordinates and the opening's identity.
+   The caller supplies already materialised furniture, and unique IDs. No mutation on failure. */
+export function applyRoomSplit(home, room, axis, id, furniture = []) {
+  const split = roomSplit(home, room, axis);
+  if (!split || home.rooms.some((r) => r.id === id) || home.items.length + furniture.length > 400) return null;
+  const old = [...room.r], { first, second, cut } = split;
+  const part = {id, name:room.name, f:room.f, r:second, kind:"none", of:room.of || room.id,
+    ...(room.floor && {floor:{...room.floor}}), ...(room.walls && {walls:{...room.walls}})};
+  const along = axis === 0 ? "NS" : "EW", far = axis === 0 ? "E" : "S";
+  for (const o of home.openings.filter((o) => o.room === room.id)) {
+    if (!along.includes(o.side)) {
+      if (o.side === far) o.room = id;
+      continue;
+    }
+    const mid = old[axis] + (old[axis+2]-old[axis])*o.at;
+    const target = mid > cut ? part : {id:room.id,r:first};
+    o.room = target.id;
+    o.at = +((mid-target.r[axis])/(target.r[axis+2]-target.r[axis])).toFixed(4);
+  }
+  // Including hidden stored placements and secondary light positions. Mark automatically
+  // placed dots explicit too, so reloading cannot shift them back into the first half.
+  const live = [...(home.lamps || []), ...(home.things || []), ...(home.cameras || [])];
+  for (const d of [...live, ...Object.values(home.stash || {})]) {
+    for (const spot of [d, ...(d.also || [])]) {
+      if (spot.room !== room.id) continue;
+      const coord = old[axis] + (old[axis+2]-old[axis])*spot.p[axis];
+      const target = coord > cut ? part : {id:room.id,r:first};
+      spot.room = target.id;
+      spot.p = spot.p.map((v,i) => i === axis ? +((coord-target.r[axis])/(target.r[axis+2]-target.r[axis])).toFixed(4) : v);
+      if (live.includes(d)) d.set = 1;
+    }
+  }
+  if (furniture.length) { room.own = 1; home.items.push(...furniture); }
+  room.r = first;
+  home.rooms.push(part);
+  return part;
+}
+
 /* Which side of its room a stretch of wall is, and how far along that side a point on it comes. */
 function sideOf(wall, room, middle) {
   const flat = wall.o === "x", [a, b, c, d] = room.r;

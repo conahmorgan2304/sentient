@@ -143,7 +143,7 @@ def check_fix(where: str, fix: str) -> str | None:
     return None
 
 
-def as_text(item: dict[str, Any]) -> str:
+def as_text(item: dict[str, Any], lab: dict[str, Any] | None = None) -> str:
     """One write-up to copy: for a pull request, an issue or a coding assistant."""
     out = [f"# {item['title']}", "", f"Sentient {item['version']}. Seen {len(item['turns'])} time{'s' if len(item['turns']) != 1 else ''}."]
     if item.get("local_draft"):
@@ -159,6 +159,10 @@ def as_text(item: dict[str, Any]) -> str:
         out += ["", f"Check this first: {item['caution']}."]
     out += ["", "## How to test it", item["test"], "",
             "Suggested by AI from the evidence above. It hasn't been tried."]
+    if lab is not None:
+        from .repair_lab import text
+
+        out += ["", text(lab)]
     return "\n".join(out)
 
 
@@ -169,6 +173,7 @@ class WriteUps:
         self.items: list[dict[str, Any]] = []  # newest first
         self._generation = 0  # forget must invalidate in-flight results too
         self.settled: dict[str, dict[str, str]] = {}  # fault id -> {time, how, version}: answered now, or dismissed
+        self.last_test: dict[str, Any] = {}  # bounded digest/grade evidence, never raw questions
 
     @property
     def enabled(self) -> bool:
@@ -178,19 +183,29 @@ class WriteUps:
         data = await self._store.async_load() or {}
         self.items = [i for i in data.get("items") or [] if isinstance(i, dict) and i.get("id")]
         self.settled = dict(data.get("settled") or {})
+        self.last_test = dict(data.get("last_test") or {})
         self.configure()
 
     def configure(self) -> None:
-        if not self.enabled and (self.items or self.settled):
+        if not self.enabled and (self.items or self.settled or self.last_test):
             self.clear()
 
     def clear(self) -> None:
         self._generation += 1
-        self.items, self.settled = [], {}
+        self.items, self.settled, self.last_test = [], {}, {}
+        self._save()
+
+    def record_selftest(self, results: list[dict[str, Any]], when: str) -> None:
+        """Receive original marks from the existing completed test, never run one."""
+        if not self._allowed(self._rt()):
+            return
+        from .repair_lab import snapshot
+
+        self.last_test = snapshot(results, when, self._version())
         self._save()
 
     def _save(self) -> None:
-        self._store.async_delay_save(lambda: {"items": self.items, "settled": self.settled}, 2)
+        self._store.async_delay_save(lambda: {"items": self.items, "settled": self.settled, "last_test": self.last_test}, 2)
 
     def dismiss(self, item_id: str) -> bool:
         if not any(i["id"] == item_id for i in self.items):
@@ -281,7 +296,7 @@ class WriteUps:
 
     async def _write(self, rt: Any, fault: dict[str, Any], again: dict[str, Any] | None) -> str | None:
         from .ai import async_generate
-        from .background_trial import local_fault_enabled, resources_ready
+        from .background_trial import evidence_check, local_fault_enabled, resources_ready
         from .reliability import KINDS
 
         owner = rt.ai
@@ -317,16 +332,16 @@ class WriteUps:
             data["entity_id"] = entity
         local_draft = False
         answer = None
-        if local_fault_enabled(options):
-            async def validate(value):
-                # A small model can invent plausible filenames and code. Only
-                # accept the exact file it was shown, with a bounded, syntactically
-                # valid suggestion. This is not evidence that the code works.
-                return (value.get("where", "").strip() == source[0]
-                        and all(isinstance(value.get(k), str) and 0 < len(value[k].strip()) <= limit
-                                for k, limit in (("cause", 1500), ("fix", 6000), ("test", 800)))
-                        and await self.hass.async_add_executor_job(check_fix, source[0], value["fix"]) is None)
+        async def validate(value):
+            # A small model can invent plausible filenames and code. Only
+            # accept the exact file it was shown, with a bounded, syntactically
+            # valid suggestion. This is not evidence that the code works.
+            return (value.get("where", "").strip() == source[0]
+                    and all(isinstance(value.get(k), str) and 0 < len(value[k].strip()) <= limit
+                            for k, limit in (("cause", 1500), ("fix", 6000), ("test", 800)))
+                    and await self.hass.async_add_executor_job(check_fix, source[0], value["fix"]) is None)
 
+        if local_fault_enabled(options):
             status, answer, attempted = await owner.background_trial.async_fault_draft(rt, data, current, validate)
             if status == "defer" or not current():
                 return None
@@ -343,8 +358,9 @@ class WriteUps:
             try:
                 # Existing providers keep their normal fallback policy, but
                 # do not repeat a busy ordinary request after a local failure.
-                result = (await async_generate(self.hass, data, 90, retry_busy=False)
-                          if local_fault_enabled(options) else await async_generate(self.hass, data, 90))
+                with evidence_check("write up a fault", validate):
+                    result = (await async_generate(self.hass, data, 90, retry_busy=False)
+                              if local_fault_enabled(options) else await async_generate(self.hass, data, 90))
                 answer = result.get("data") or {}
             except Exception as err:  # noqa: BLE001 - tried again another night
                 _LOGGER.debug("Couldn't write up a fault: %s", err)
@@ -362,6 +378,9 @@ class WriteUps:
                 "cause": answer["cause"].strip()[:1500], "where": answer["where"].strip()[:200], "fix": answer["fix"].strip()[:6000],
                 "test": answer["test"].strip()[:800], "sure": "low" if caution or local_draft else sure,
                 "caution": caution, **({"local_draft": True} if local_draft else {})}
+        from .repair_lab import baseline
+
+        item["repair_baseline"] = baseline(rt, item)
         self.items = [item, *(i for i in self.items if i["id"] != item["id"])][:MOST]
         if local_draft:
             owner.note_routing_usage("fault_draft_accepted")
@@ -372,6 +391,17 @@ class WriteUps:
         return item["id"]
 
     def listing(self) -> list[dict[str, Any]]:
-        return [{**{k: i[k] for k in ("id", "made", "title", "cause", "where", "sure", "caution")}, "times": len(i["turns"]),
-                 "title": f"Local AI draft: {i['title']}" if i.get("local_draft") else i["title"],
-                 "text": as_text(i), **({"local_draft": True} if i.get("local_draft") else {})} for i in self.items]
+        from .repair_lab import report
+
+        rt = self._rt()
+        if rt is None or not self.enabled or rt.speech.guest_mode or not rt.reliability.enabled:
+            return []
+        output = []
+        for item in self.items:
+            lab = report(rt, item)
+            output.append({**{k: item[k] for k in ("id", "made", "title", "cause", "where", "sure", "caution")},
+                           "times": len(item["turns"]),
+                           "title": f"Local AI draft: {item['title']}" if item.get("local_draft") else item["title"],
+                           "text": as_text(item, lab), "repair_lab": lab,
+                           **({"local_draft": True} if item.get("local_draft") else {})})
+        return output

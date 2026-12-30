@@ -139,6 +139,7 @@
  "Backup": "Kopia zapasowa",
  "Baseline forecast": "Prognoza bazowa",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Kamery na baterie i inne przechodzące w stan czuwania pokazują stary lub czarny obraz, dopóki się nie wybudzą, więc AI odpowiadałoby na jego podstawie („podjazd jest pusty”). Dodaj akcje, które je wybudzają — naciśnięcie przycisku wybudzenia lub odświeżenia, włączenie strumienia, uruchomienie skryptu; {{ camera }} to oglądana kamera — a Sentient wykona je najpierw i poczeka na świeży obraz. Każda kamera jest wybudzana najwyżej raz na minutę. Brak akcji: wyłączone.",
+ "Battery replacement planning": "Planowanie wymiany baterii",
  "Because": "Ponieważ",
  "Bins check": "Sprawdzanie śmietników",
  "Books & docs": "Książki i dokumenty",
@@ -603,6 +604,7 @@
  "Manuals & documents": "Instrukcje i dokumenty",
  "Marked": "Oznaczone",
  "Match level changed to": "Poziom dopasowania zmieniony na",
+ "May fall below {a}% by {b} at the recent rate (now {c}%)": "W ostatnim tempie może spaść poniżej {a}% do {b} (teraz {c}%)",
  "Median reviewed timing: {a}": "Mediana sprawdzonych czasów: {a}",
  "Mem": "RAM",
  "Memories": "Wspomnienia",
@@ -1606,6 +1608,7 @@
  "Top of the stairs": "Szczyt schodów",
  "Other room": "Inny pokój",
  "Stairs": "Schody",
+ "Seven-day forecasts checked against daily readings: {a} low as predicted, {b} false alarms, {c} missed lows, {d} correctly clear, {e} unverified": "Prognozy siedmiodniowe sprawdzone z codziennymi odczytami: {a} niskich zgodnie z prognozą, {b} fałszywych alarmów, {c} przeoczonych niskich, {d} prawidłowo normalnych, {e} niezweryfikowanych",
  "Shed": "Szopa",
  "Trampoline": "Trampolina",
  "Box": "Skrzynia",
@@ -1948,5 +1951,11 @@
  "False alarm": "Fałszywy alarm",
  "These tests use made-up examples. Household improvements are unverified.": "Testy korzystają z fikcyjnych przykładów. Poprawa w domu nie została zweryfikowana.",
  "Announcement room exclusions": "Pokoje pomijane przy komunikatach",
- "Show the picture": "Pokaż zdjęcie"
+ "Show the picture": "Pokaż zdjęcie",
+ "Format, decision or local evidence check failed": "Kontrola formatu, decyzji lub lokalnych dowodów nie powiodła się",
+ "More real comparisons needed": "Potrzeba więcej rzeczywistych porównań",
+ "Insufficient independent evidence": "Niewystarczające niezależne dowody",
+ "More consistent reviews needed": "Potrzeba więcej zgodnych ocen",
+ "Checked and reviewed, not proven accurate": "Sprawdzone i ocenione, poprawność nieudowodniona",
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} rzeczywistych porównań; kontrole lokalne {d}/{e} oryginał, {f}/{e} alternatywa; zaakceptowane oceny {g}/{h}. {i}"
 }

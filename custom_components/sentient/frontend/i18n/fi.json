@@ -139,6 +139,7 @@
  "Backup": "Varmuuskopio",
  "Baseline forecast": "Perusennuste",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Akkukamerat ja muut valmiustilaan siirtyvät näyttävät vanhaa tai mustaa kuvaa kunnes heräävät, joten tekoäly vastaisi siitä (“asema on tyhjä”). Lisää toimintoja, jotka herättävät heidät — herätys- tai päivityspainikkeen painaminen, streamin käynnistäminen, skriptin suorittaminen; {{ camera }} on kamera, jota tarkastellaan — ja Sentient käynnistää ne ensin ja odottaa uutta kuvaa. Jokainen kamera herää korkeintaan kerran minuutissa. Ei toimintoja: pois päältä.",
+ "Battery replacement planning": "Paristojen vaihdon suunnittelu",
  "Because": "Koska",
  "Bins check": "Roskisten tarkistus",
  "Books & docs": "Kirjat & asiakirjat",
@@ -603,6 +604,7 @@
  "Manuals & documents": "Käsikirjat & asiakirjat",
  "Marked": "Merkitty",
  "Match level changed to": "Ottelun taso muutettu",
+ "May fall below {a}% by {b} at the recent rate (now {c}%)": "Saattaa laskea alle {a} %:n {b} mennessä viimeaikaisella tahdilla (nyt {c} %)",
  "Median reviewed timing: {a}": "Tarkistettujen aikojen mediaani: {a}",
  "Mem": "RAM",
  "Memories": "Muistoja",
@@ -1606,6 +1608,7 @@
  "Top of the stairs": "Portaiden yläpää",
  "Other room": "Muu huone",
  "Stairs": "Portaat",
+ "Seven-day forecasts checked against daily readings: {a} low as predicted, {b} false alarms, {c} missed lows, {d} correctly clear, {e} unverified": "Seitsemän päivän ennusteet tarkistettu päivälukemista: {a} odotetusti matalaa, {b} väärää hälytystä, {c} havaitsematta jäänyttä matalaa, {d} oikein normaalia, {e} vahvistamatta",
  "Shed": "Vaja",
  "Trampoline": "Trampoliini",
  "Box": "Laatikko",
@@ -1948,5 +1951,11 @@
  "False alarm": "Virhehälytys",
  "These tests use made-up examples. Household improvements are unverified.": "Testeissä käytetään kuvitteellisia esimerkkejä. Kodin parannuksia ei ole todennettu.",
  "Announcement room exclusions": "Kuulutuksista pois jätetyt huoneet",
- "Show the picture": "Näytä kuva"
+ "Show the picture": "Näytä kuva",
+ "Format, decision or local evidence check failed": "Muoto-, päätös- tai paikallinen todisteiden tarkistus epäonnistui",
+ "More real comparisons needed": "Tarvitaan lisää todellisia vertailuja",
+ "Insufficient independent evidence": "Riittämätön riippumaton näyttö",
+ "More consistent reviews needed": "Tarvitaan lisää yhtäpitäviä arvioita",
+ "Checked and reviewed, not proven accurate": "Tarkistettu ja arvioitu, tarkkuutta ei todistettu",
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} todellista vertailua; paikalliset tarkistukset {d}/{e} alkuperäinen, {f}/{e} vaihtoehto; hyväksytyt arviot {g}/{h}. {i}"
 }

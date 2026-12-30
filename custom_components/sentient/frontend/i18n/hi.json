@@ -139,6 +139,7 @@
  "Backup": "बैकअप",
  "Baseline forecast": "आधारभूत पूर्वानुमान",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "बैटरी कैमरे और अन्य जो स्टैंडबाय में जाते हैं वे जागने तक एक पुरानी या काली तस्वीर दिखाते हैं, इसलिए एआई इसका जवाब देगा (“ड्राइव खाली है”)। ऐसी कार्रवाइयां जोड़ो जो उन्हें जगाएं — वेक या रिफ्रेश बटन दबाना, स्ट्रीम चालू करना, स्क्रिप्ट चलाना; {{ camera }} कैमरे को देखा जा रहा है — और Sentient उन्हें पहले चलाता है और एक ताज़ा तस्वीर की प्रतीक्षा करता है। प्रत्येक कैमरा एक मिनट में अधिकतम एक बार चालू होता है। कोई कार्रवाई नहीं: बंद.",
+ "Battery replacement planning": "बैटरी बदलने की योजना",
  "Because": "क्योंकि",
  "Bins check": "कूड़ेदानों की जांच करें",
  "Books & docs": "किताबें और दस्तावेज़",
@@ -603,6 +604,7 @@
  "Manuals & documents": "मैनुअल और दस्तावेज़",
  "Marked": "चिन्हित",
  "Match level changed to": "मैच का स्तर बदल गया",
+ "May fall below {a}% by {b} at the recent rate (now {c}%)": "हाल की दर पर {b} तक {a}% से नीचे जा सकती है (अभी {c}%)",
  "Median reviewed timing: {a}": "समीक्षित समय का माध्यक: {a}",
  "Mem": "RAM",
  "Memories": "यादें",
@@ -1606,6 +1608,7 @@
  "Top of the stairs": "सीढ़ियों का ऊपरी सिरा",
  "Other room": "अन्य कमरा",
  "Stairs": "सीढ़ियाँ",
+ "Seven-day forecasts checked against daily readings: {a} low as predicted, {b} false alarms, {c} missed lows, {d} correctly clear, {e} unverified": "दैनिक रीडिंग से सात दिन के अनुमान जाँचे: {a} अनुमान अनुसार कम, {b} झूठी चेतावनियाँ, {c} छूटे कम स्तर, {d} सही सामान्य, {e} असत्यापित",
  "Shed": "शेड",
  "Trampoline": "ट्रैम्पोलिन",
  "Box": "बक्सा",
@@ -1948,5 +1951,11 @@
  "False alarm": "गलत चेतावनी",
  "These tests use made-up examples. Household improvements are unverified.": "इन परीक्षणों में काल्पनिक उदाहरण हैं। घर में सुधार की पुष्टि नहीं हुई है।",
  "Announcement room exclusions": "घोषणाओं से बाहर रखे गए कमरे",
- "Show the picture": "तस्वीर दिखाएँ"
+ "Show the picture": "तस्वीर दिखाएँ",
+ "Format, decision or local evidence check failed": "प्रारूप, निर्णय या स्थानीय साक्ष्य जाँच विफल",
+ "More real comparisons needed": "और वास्तविक तुलनाएँ चाहिए",
+ "Insufficient independent evidence": "स्वतंत्र साक्ष्य अपर्याप्त",
+ "More consistent reviews needed": "और सुसंगत समीक्षाएँ चाहिए",
+ "Checked and reviewed, not proven accurate": "जाँच और समीक्षा हुई, सटीकता सिद्ध नहीं",
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} वास्तविक तुलनाएँ; स्थानीय जाँच मूल {d}/{e}, विकल्प {f}/{e}; स्वीकृत समीक्षाएँ {g}/{h}। {i}"
 }

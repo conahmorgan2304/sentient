@@ -24,7 +24,8 @@ async def test_room_sources_collapse_shared_devices_and_do_not_claim_empty(hass,
     rt.options["spatial_occupancy_sensors"] = motion
     rt.options["sentient_dashboard_house_plan"] = {
         "floors": [{"id": "ground", "name": "Ground"}],
-        "rooms": [{"id": "room", "name": "Kitchen", "area": room.id, "f": 0, "r": [0, 0, 5, 5]}],
+        "rooms": [{"id": "room", "name": "Kitchen", "area": room.id, "f": 0, "r": [0, 0, 3, 5]},
+                  {"id": "part", "name": "Kitchen", "of": "room", "kind": "none", "f": 0, "r": [3, 0, 5, 5]}],
     }
     ws = await hass_ws_client(hass)
 
@@ -34,7 +35,9 @@ async def test_room_sources_collapse_shared_devices_and_do_not_claim_empty(hass,
         assert reply["success"]
         return reply["result"]
 
-    result = (await read(1))["rooms"][0]
+    rooms = (await read(1))["rooms"]
+    assert len(rooms) == 1
+    result = rooms[0]
     assert result["confidence"] == "corroborated"
     assert result["fresh_sources"] == result["permitted_sources"] == 2
     assert result["floor"] == "Ground" and result["room"] == "Kitchen"

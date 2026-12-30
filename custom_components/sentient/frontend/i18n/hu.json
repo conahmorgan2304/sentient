@@ -139,6 +139,7 @@
  "Backup": "Biztonsági mentés",
  "Baseline forecast": "Alap-előrejelzés",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Az akkumulátoros és a készenlétbe lépő kamerák régi vagy fekete képet mutatnak, amíg fel nem ébrednek, így az MI abból válaszolna („a kocsibeálló üres”). Adj hozzá műveleteket, amelyek felébresztik őket — ébresztő- vagy frissítőgomb megnyomása, stream bekapcsolása, szkript futtatása; a {{ camera }} a nézett kamera —, a Sentient pedig előbb ezeket futtatja, és friss képre vár. Minden kamera legfeljebb percenként egyszer ébred. Nincs művelet: ki.",
+ "Battery replacement planning": "Elemcsere tervezése",
  "Because": "Mert",
  "Bins check": "Kuka-ellenőrzés",
  "Books & docs": "Könyvek és dokumentumok",
@@ -603,6 +604,7 @@
  "Manuals & documents": "Kézikönyvek és dokumentumok",
  "Marked": "Megjelölve",
  "Match level changed to": "Az egyezési szint erre változott:",
+ "May fall below {a}% by {b} at the recent rate (now {c}%)": "A közelmúlt ütemében {b}-ig {a}% alá eshet (most {c}%)",
  "Median reviewed timing: {a}": "Ellenőrzött idők mediánja: {a}",
  "Mem": "RAM",
  "Memories": "Emlékek",
@@ -1606,6 +1608,7 @@
  "Top of the stairs": "A lépcső teteje",
  "Other room": "Más szoba",
  "Stairs": "Lépcső",
+ "Seven-day forecasts checked against daily readings: {a} low as predicted, {b} false alarms, {c} missed lows, {d} correctly clear, {e} unverified": "Hétnapos előrejelzések napi mérésekkel ellenőrizve: {a} várhatóan alacsony, {b} téves riasztás, {c} kihagyott alacsony, {d} helyesen normális, {e} ellenőrizetlen",
  "Shed": "Fészer",
  "Trampoline": "Trambulin",
  "Box": "Láda",
@@ -1948,5 +1951,11 @@
  "False alarm": "Téves riasztás",
  "These tests use made-up examples. Household improvements are unverified.": "A tesztek kitalált példákat használnak. Az otthoni javulás nem ellenőrzött.",
  "Announcement room exclusions": "Bejelentésekből kihagyott szobák",
- "Show the picture": "A kép megjelenítése"
+ "Show the picture": "A kép megjelenítése",
+ "Format, decision or local evidence check failed": "A formátum, döntés vagy helyi bizonyíték ellenőrzése sikertelen",
+ "More real comparisons needed": "További valós összehasonlítások szükségesek",
+ "Insufficient independent evidence": "Nem elegendő független bizonyíték",
+ "More consistent reviews needed": "További egybehangzó értékelések szükségesek",
+ "Checked and reviewed, not proven accurate": "Ellenőrizve és értékelve, pontosság nem bizonyított",
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} valós összehasonlítás; helyi ellenőrzés {d}/{e} eredeti, {f}/{e} alternatíva; elfogadott értékelések {g}/{h}. {i}"
 }

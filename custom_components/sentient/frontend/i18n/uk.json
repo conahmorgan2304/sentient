@@ -139,6 +139,7 @@
  "Backup": "Резервне копіювання",
  "Baseline forecast": "Базовий прогноз",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Акумуляторні камери та інші камери, які переходять у режим очікування, показують старе або чорне зображення, доки не прокинуться, тому штучний інтелект відповідатиме з нього (“диск порожній”). Додай дії, які пробуджують їх — натискання кнопки пробудження або оновлення, увімкнення потоку, запуск сценарію; {{ camera }} — це камера, на яку дивляться — і Sentient запускає їх першим і чекає на нове зображення. Кожна камера вимикається щонайбільше раз на хвилину. Без дій: вимкнено.",
+ "Battery replacement planning": "Планування заміни батарейок",
  "Because": "Тому що",
  "Bins check": "Перевір урни для сміття",
  "Books & docs": "Книги та документи",
@@ -603,6 +604,7 @@
  "Manuals & documents": "Інструкції та документи",
  "Marked": "Позначений",
  "Match level changed to": "Рівень відповідності змінено на",
+ "May fall below {a}% by {b} at the recent rate (now {c}%)": "За нещодавнім темпом може впасти нижче {a}% до {b} (зараз {c}%)",
  "Median reviewed timing: {a}": "Медіана перевірених часів: {a}",
  "Mem": "ОЗП",
  "Memories": "Спогади",
@@ -1606,6 +1608,7 @@
  "Top of the stairs": "Верх сходів",
  "Other room": "Інша кімната",
  "Stairs": "Сходи",
+ "Seven-day forecasts checked against daily readings: {a} low as predicted, {b} false alarms, {c} missed lows, {d} correctly clear, {e} unverified": "Семиденні прогнози перевірено щоденними показами: {a} низьких як очікувалося, {b} хибних тривог, {c} пропущених низьких, {d} правильно нормальних, {e} не підтверджено",
  "Shed": "Сарай",
  "Trampoline": "Батут",
  "Box": "Ящик",
@@ -1948,5 +1951,11 @@
  "False alarm": "Хибна тривога",
  "These tests use made-up examples. Household improvements are unverified.": "У тестах використовуються вигадані приклади. Поліпшення в домі не підтверджено.",
  "Announcement room exclusions": "Кімнати, виключені з оголошень",
- "Show the picture": "Показати зображення"
+ "Show the picture": "Показати зображення",
+ "Format, decision or local evidence check failed": "Перевірка формату, рішення або локальних доказів не пройдена",
+ "More real comparisons needed": "Потрібно більше реальних порівнянь",
+ "Insufficient independent evidence": "Недостатньо незалежних доказів",
+ "More consistent reviews needed": "Потрібно більше узгоджених оцінок",
+ "Checked and reviewed, not proven accurate": "Перевірено й оцінено, точність не доведена",
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} реальних порівнянь; локальні перевірки {d}/{e} оригінал, {f}/{e} альтернатива; прийняті оцінки {g}/{h}. {i}"
 }

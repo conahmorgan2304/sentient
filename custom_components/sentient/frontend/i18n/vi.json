@@ -139,6 +139,7 @@
  "Backup": "Hỗ trợ",
  "Baseline forecast": "Dự báo cơ sở",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Máy ảnh dùng pin và những máy ảnh khác chuyển sang chế độ chờ sẽ hiển thị một bức ảnh cũ hoặc màu đen cho đến khi chúng hoạt động trở lại, vì vậy AI sẽ trả lời từ đó (“ổ đĩa trống”). Thêm các hành động đánh thức chúng — nhấn nút đánh thức hoặc làm mới, bật luồng, chạy tập lệnh; {{ camera }} là máy ảnh đang được xem xét — và Sentient chạy chúng trước tiên và chờ hình ảnh mới. Mỗi camera được đánh thức nhiều nhất một lần một phút. Không có hành động nào: tắt.",
+ "Battery replacement planning": "Lập kế hoạch thay pin",
  "Because": "Bởi vì",
  "Bins check": "Kiểm tra thùng rác",
  "Books & docs": "Sách & tài liệu",
@@ -603,6 +604,7 @@
  "Manuals & documents": "Sách hướng dẫn & tài liệu",
  "Marked": "Đã đánh dấu",
  "Match level changed to": "Cấp độ trận đấu đã thay đổi thành",
+ "May fall below {a}% by {b} at the recent rate (now {c}%)": "Có thể giảm dưới {a}% vào {b} theo tốc độ gần đây (hiện {c}%)",
  "Median reviewed timing: {a}": "Trung vị thời gian đã xem xét: {a}",
  "Mem": "RAM",
  "Memories": "Ký ức",
@@ -1606,6 +1608,7 @@
  "Top of the stairs": "Đầu cầu thang",
  "Other room": "Phòng khác",
  "Stairs": "Cầu thang",
+ "Seven-day forecasts checked against daily readings: {a} low as predicted, {b} false alarms, {c} missed lows, {d} correctly clear, {e} unverified": "Dự báo bảy ngày đối chiếu số đọc hàng ngày: {a} thấp như dự báo, {b} báo sai, {c} bỏ sót mức thấp, {d} đúng mức bình thường, {e} chưa xác minh",
  "Shed": "Nhà kho",
  "Trampoline": "Bạt nhún",
  "Box": "Hộp",
@@ -1948,5 +1951,11 @@
  "False alarm": "Báo động giả",
  "These tests use made-up examples. Household improvements are unverified.": "Các phép thử dùng ví dụ giả lập. Chưa xác minh cải thiện trong nhà.",
  "Announcement room exclusions": "Phòng không phát thông báo",
- "Show the picture": "Hiện ảnh"
+ "Show the picture": "Hiện ảnh",
+ "Format, decision or local evidence check failed": "Kiểm tra định dạng, quyết định hoặc bằng chứng cục bộ thất bại",
+ "More real comparisons needed": "Cần thêm so sánh thực tế",
+ "Insufficient independent evidence": "Không đủ bằng chứng độc lập",
+ "More consistent reviews needed": "Cần thêm đánh giá nhất quán",
+ "Checked and reviewed, not proven accurate": "Đã kiểm tra và đánh giá, chưa chứng minh độ chính xác",
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} so sánh thực tế; kiểm tra cục bộ {d}/{e} gốc, {f}/{e} thay thế; đánh giá được chấp nhận {g}/{h}. {i}"
 }

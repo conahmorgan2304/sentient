@@ -24,11 +24,12 @@ from typing import Any, Callable
 
 from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_time_change, async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, EVENT_HEALTH_CHANGED
+from .const import CONF_BATTERY_FORECAST, CONF_BATTERY_THRESHOLD, DEFAULT_BATTERY_THRESHOLD, DOMAIN, EVENT_HEALTH_CHANGED
 from .numeric import percentage
 
 _LOGGER = logging.getLogger(__name__)
@@ -45,6 +46,9 @@ CAMERA_INTERVAL = timedelta(minutes=30)
 MAX_CAMERA_GAP = CAMERA_INTERVAL * 2
 FIGHT_DOMAINS = {"light", "switch", "fan", "climate", "cover", "media_player", "input_boolean", "humidifier", "water_heater"}
 WEEK = timedelta(days=7)
+BATTERY_LOOKAHEAD_DAYS = 7
+BATTERY_PLAN_KEEP = 20
+BATTERY_OUTCOMES = ("hit", "false_alarm", "miss", "correct_clear", "unverified")
 BATTERY_REBOUND = 5  # percentage points of recovery that start a new discharge cycle
 
 
@@ -92,6 +96,9 @@ class Watchdog:
         self._rt = rt_getter
         self._store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.{entry_id}.watchdog")
         self.batteries: dict[str, list[list]] = {}  # entity -> [[day, level]]
+        self.battery_plan_samples: dict[str, dict[str, Any]] = {}  # fresh-day evidence for existing battery rows
+        self.battery_plans: dict[str, dict[str, Any]] = {}
+        self.battery_plan_outcomes: dict[str, list[dict[str, Any]]] = {}
         self.heating: dict[str, list[list]] = {}  # entity -> [[day, rate]]
         self.drops: dict[str, list[str]] = {}  # device name -> [iso]
         self.fights: dict[str, list[str]] = {}  # "a|b|entity" -> [iso]
@@ -103,7 +110,7 @@ class Watchdog:
 
     async def async_start(self) -> None:
         data = await self._store.async_load() or {}
-        for key in ("batteries", "heating", "drops", "fights", "cams"):
+        for key in ("batteries", "heating", "drops", "fights", "cams", "battery_plans", "battery_plan_outcomes", "battery_plan_samples"):
             setattr(self, key, dict(data.get(key) or {}))
         self._unsubs += [
             self.hass.bus.async_listen("automation_triggered", self._automation),
@@ -122,6 +129,8 @@ class Watchdog:
         self._store.async_delay_save(lambda: {
             "batteries": self.batteries, "heating": self.heating, "drops": self.drops,
             "fights": self.fights, "cams": self.cams,
+            "battery_plans": self.battery_plans, "battery_plan_outcomes": self.battery_plan_outcomes,
+            "battery_plan_samples": self.battery_plan_samples,
         }, 10)
 
     # ----- automations fighting ----------------------------------------------------------
@@ -205,6 +214,9 @@ class Watchdog:
                 if zone.get("rate"):
                     rows = [r for r in self.heating.get(entity_id, []) if r[0] != day] + [[day, zone["rate"]]]
                     self.heating[entity_id] = rows[-90:]
+        # One forecast opportunity per device per week, from the same daily readings; no additional polling.
+        if day == dt_util.now().date().isoformat():
+            self._battery_planning()
         self._save()
 
     # ----- frozen cameras --------------------------------------------------------------------
@@ -277,6 +289,167 @@ class Watchdog:
                 out.append({"entity_id": entity_id, "name": st.name, "level": round(level), "days": round(days),
                             "text": f"{st.name}: about {_when(days)} left ({round(level)}%)"})
         return sorted(out, key=lambda b: b["days"])
+
+    def _battery_source(self, entity_id: str) -> str | None:
+        entry = er.async_get(self.hass).async_get(entity_id)
+        if entry is None:
+            return None
+        identity = (entry.id, entry.platform, entry.unique_id, entry.config_entry_id, entry.device_id)
+        return hashlib.sha256(repr(identity).encode()).hexdigest()
+
+    def _battery_threshold(self) -> float | None:
+        if not self.options.get(CONF_BATTERY_FORECAST, True):
+            return None
+        threshold = percentage(self.options.get(CONF_BATTERY_THRESHOLD, DEFAULT_BATTERY_THRESHOLD))
+        return threshold if threshold is not None and 0 < threshold < 100 else None
+
+    def _battery_reading(self, state, now: datetime) -> tuple[float, str] | None:
+        if (state is None or state.attributes.get("device_class") != "battery"
+                or state.attributes.get("restored") or state.attributes.get("assumed_state")):
+            return None
+        level = percentage(state.state, state.attributes.get("unit_of_measurement", "%"))
+        # A stale cached percentage is not a new observation.
+        if level is None or not timedelta(0) <= now - state.last_reported <= timedelta(days=1):
+            return None
+        return level, state.last_reported.isoformat()
+
+    def _valid_plan(self, plan: Any) -> bool:
+        if not isinstance(plan, dict):
+            return False
+        start = dt_util.parse_date(str(plan.get("start") or ""))
+        due = dt_util.parse_date(str(plan.get("due") or ""))
+        last_day = dt_util.parse_date(str(plan.get("last_day") or ""))
+        return bool(start and due and last_day and due - start == timedelta(days=BATTERY_LOOKAHEAD_DAYS)
+                    and start <= last_day <= due and isinstance(plan.get("predicted"), bool)
+                    and type(plan.get("threshold")) in (int, float) and percentage(plan["threshold"]) is not None
+                    and type(plan.get("level")) in (int, float) and percentage(plan["level"]) is not None
+                    and isinstance(plan.get("days_seen"), int) and 0 <= plan["days_seen"] <= BATTERY_LOOKAHEAD_DAYS
+                    and "source" in plan and isinstance(plan.get("last_report"), str)
+                    and (plan.get("source") is None or isinstance(plan["source"], str)))
+
+    def _settle_battery_plan(self, entity_id: str, plan: dict[str, Any], outcome: str) -> None:
+        self.battery_plans.pop(entity_id, None)
+        rows = self.battery_plan_outcomes.setdefault(entity_id, [])
+        if not isinstance(rows, list):
+            rows = self.battery_plan_outcomes[entity_id] = []
+        rows.append({"outcome": outcome, "source": plan["source"], "threshold": plan["threshold"]})
+        del rows[:-BATTERY_PLAN_KEEP]
+
+    def _battery_ignored(self) -> set[str]:
+        from .health import _personal_device, health_ignore_entities
+        ignored = health_ignore_entities(self.hass, self.options)
+        registry = er.async_get(self.hass)
+        for entity_id in set(self.batteries) | self.battery_plans.keys() | self.battery_plan_outcomes.keys():
+            state, entry = self.hass.states.get(entity_id), registry.async_get(entity_id)
+            if (entry is not None and (entry.platform == "mobile_app" or entry.device_id in ignored)
+                    or state is not None and _personal_device(self.hass, state, entry, registry)):
+                ignored.add(entity_id)
+        return ignored
+
+    def _battery_planning(self) -> None:
+        threshold = self._battery_threshold()
+        if threshold is None:
+            self.battery_plans.clear()
+            self.battery_plan_outcomes.clear()
+            self.battery_plan_samples.clear()
+            return
+        rt = self._rt()
+        now, today = dt_util.utcnow(), dt_util.now().date()
+        ignored = self._battery_ignored()
+        guest = bool(getattr(getattr(rt, "speech", None), "guest_mode", False))
+        for entity_id, plan in list(self.battery_plans.items()):
+            if not self._valid_plan(plan) or entity_id in ignored:
+                self.battery_plans.pop(entity_id, None)
+                continue
+            if guest or threshold != plan["threshold"] or self._battery_source(entity_id) != plan["source"]:
+                self._settle_battery_plan(entity_id, plan, "unverified")
+                continue
+            due = dt_util.parse_date(plan["due"])
+            reading = self._battery_reading(self.hass.states.get(entity_id), now)
+            if today > due:
+                self._settle_battery_plan(entity_id, plan, "unverified")
+                continue
+            if reading is not None and reading[1] != plan["last_report"] and today.isoformat() != plan["last_day"]:
+                level, stamp = reading
+                if level - plan["level"] >= BATTERY_REBOUND:
+                    self._settle_battery_plan(entity_id, plan, "unverified")
+                    continue
+                plan.update(level=level, last_report=stamp, last_day=today.isoformat(),
+                            days_seen=plan["days_seen"] + 1)
+                if level < threshold:
+                    self._settle_battery_plan(entity_id, plan, "hit" if plan["predicted"] else "miss")
+                    continue
+            if today == due:
+                # No reported low level is a verified non-crossing only with every day's fresh reading.
+                outcome = ("false_alarm" if plan["predicted"] else "correct_clear") if (
+                    plan["days_seen"] == BATTERY_LOOKAHEAD_DAYS) else "unverified"
+                self._settle_battery_plan(entity_id, plan, outcome)
+        if guest:
+            return
+        for entity_id, rows in self.batteries.items():
+            if entity_id in ignored:
+                self.battery_plan_samples.pop(entity_id, None)
+                continue
+            state = self.hass.states.get(entity_id)
+            reading = self._battery_reading(state, now)
+            if reading is None:
+                continue
+            level, stamp = reading
+            source = self._battery_source(entity_id)
+            evidence = self.battery_plan_samples.get(entity_id, {})
+            if not isinstance(evidence, dict) or evidence.get("source") != source:
+                evidence = {}
+            days = evidence.get("days")
+            days = {day for day in days if isinstance(day, str) and 0 <= _days_ago(day, dt_util.now()) <= 30} if isinstance(days, list) else set()
+            if stamp != evidence.get("stamp"):
+                days.add(today.isoformat())
+            self.battery_plan_samples[entity_id] = {"source": source, "stamp": stamp, "days": sorted(days)}
+            if entity_id in self.battery_plans or level < threshold or today.isoformat() not in days:
+                continue
+            # Keep dates, not a duplicate battery history. Legacy/cached/replaced readings cannot train this plan.
+            verified_rows = [r for r in rows if isinstance(r, (list, tuple)) and len(r) == 2
+                             and isinstance(r[0], str) and r[0] in days]
+            rate = drain_rate(verified_rows, 0, 30, dt_util.now())
+            if rate is None:
+                continue
+            # A steady battery supplies a negative trial, not an assurance. This lets sudden drops
+            # count as misses even when the earlier samples had shown no decline.
+            predicted = rate > 0 and (level - threshold) / rate < BATTERY_LOOKAHEAD_DAYS
+            self.battery_plans[entity_id] = {"start": today.isoformat(),
+                                            "due": (today + timedelta(days=BATTERY_LOOKAHEAD_DAYS)).isoformat(),
+                                            "last_day": today.isoformat(), "last_report": stamp,
+                                            "level": level, "days_seen": 0, "threshold": threshold,
+                                            "predicted": predicted,
+                                            "source": self._battery_source(entity_id)}
+
+    def battery_planning(self) -> dict[str, Any]:
+        """Private planning hints and daily observed outcomes, never new health issues."""
+        threshold = self._battery_threshold()
+        if threshold is None or getattr(getattr(self._rt(), "speech", None), "guest_mode", False):
+            return {}
+        ignored = self._battery_ignored()
+        today, now = dt_util.now().date(), dt_util.utcnow()
+        upcoming = []
+        totals = dict.fromkeys(BATTERY_OUTCOMES, 0)
+        for entity_id, rows in self.battery_plan_outcomes.items():
+            if entity_id in ignored or self.hass.states.get(entity_id) is None or not isinstance(rows, list):
+                continue
+            source = self._battery_source(entity_id)
+            for row in rows[-BATTERY_PLAN_KEEP:]:
+                if (isinstance(row, dict) and row.get("threshold") == threshold and row.get("source") == source
+                        and row.get("outcome") in BATTERY_OUTCOMES):
+                    totals[row["outcome"]] += 1
+        for entity_id, plan in self.battery_plans.items():
+            if entity_id in ignored or not self._valid_plan(plan) or not plan["predicted"] or plan["threshold"] != threshold:
+                continue
+            state = self.hass.states.get(entity_id)
+            reading = self._battery_reading(state, now)
+            due = dt_util.parse_date(plan["due"])
+            if (reading is not None and threshold <= reading[0] < plan["level"] + BATTERY_REBOUND
+                    and self._battery_source(entity_id) == plan["source"] and today <= due):
+                upcoming.append({"name": state.name, "level": round(reading[0]), "through": due.isoformat()})
+        return {"threshold": threshold, "horizon_days": BATTERY_LOOKAHEAD_DAYS, "upcoming": upcoming[:6],
+                "outcomes": totals} if upcoming or any(totals.values()) else {}
 
     # ----- what to report -------------------------------------------------------------------
     def _device_id(self, name: str) -> str | None:

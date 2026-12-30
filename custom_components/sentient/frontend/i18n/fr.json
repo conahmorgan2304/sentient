@@ -139,6 +139,7 @@
  "Backup": "Sauvegarde",
  "Baseline forecast": "Prévision de référence",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Les caméras sur batterie et les autres qui se mettent en veille affichent une image ancienne ou noire jusqu'à leur réveil, donc l'IA répondrait d'après celle-ci (« l'allée est vide »). Ajoutez des actions qui les réveillent — appuyer sur un bouton de réveil ou d'actualisation, lancer un flux, exécuter un script ; {{ camera }} est la caméra regardée — et Sentient les lance d'abord puis attend une image fraîche. Chaque caméra est réveillée au plus une fois par minute. Aucune action : désactivé.",
+ "Battery replacement planning": "Planification du remplacement des piles",
  "Because": "Parce que",
  "Bins check": "Vérification des poubelles",
  "Books & docs": "Livres et documents",
@@ -603,6 +604,7 @@
  "Manuals & documents": "Notices et documents",
  "Marked": "Marqué",
  "Match level changed to": "Niveau de correspondance changé à",
+ "May fall below {a}% by {b} at the recent rate (now {c}%)": "Pourrait passer sous {a} % d’ici le {b} au rythme récent (actuellement {c} %)",
  "Median reviewed timing: {a}": "Temps médian examiné : {a}",
  "Mem": "RAM",
  "Memories": "Souvenirs",
@@ -1606,6 +1608,7 @@
  "Top of the stairs": "Haut de l’escalier",
  "Other room": "Autre pièce",
  "Stairs": "Escalier",
+ "Seven-day forecasts checked against daily readings: {a} low as predicted, {b} false alarms, {c} missed lows, {d} correctly clear, {e} unverified": "Prévisions à sept jours vérifiées par les relevés quotidiens : {a} faibles comme prévu, {b} fausses alertes, {c} niveaux faibles manqués, {d} normales comme prévu, {e} non vérifiées",
  "Shed": "Abri",
  "Trampoline": "Trampoline",
  "Box": "Caisse",
@@ -1948,5 +1951,11 @@
  "False alarm": "Fausse alerte",
  "These tests use made-up examples. Household improvements are unverified.": "Ces tests utilisent des exemples fictifs. Les améliorations dans la maison ne sont pas vérifiées.",
  "Announcement room exclusions": "Pièces exclues des annonces",
- "Show the picture": "Afficher l'image"
+ "Show the picture": "Afficher l'image",
+ "Format, decision or local evidence check failed": "Échec du contrôle du format, de la décision ou des preuves locales",
+ "More real comparisons needed": "Davantage de comparaisons réelles nécessaires",
+ "Insufficient independent evidence": "Preuves indépendantes insuffisantes",
+ "More consistent reviews needed": "Davantage d’évaluations concordantes nécessaires",
+ "Checked and reviewed, not proven accurate": "Contrôlé et évalué, exactitude non démontrée",
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a} : {b}/{c} comparaisons réelles ; contrôles locaux {d}/{e} original, {f}/{e} alternative ; évaluations acceptées {g}/{h}. {i}"
 }
