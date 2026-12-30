@@ -452,6 +452,8 @@
  "I couldn't verify that event on the shared calendars for the next 31 days.": "Nu am putut verifica acel eveniment în calendarele partajate pentru următoarele 31 de zile.",
  "I couldn't verify the camera's detection history for that period.": "Nu am putut verifica istoricul de detecție al camerei pentru acea perioadă.",
  "I couldn't verify the date on the calendar.": "Nu am putut verifica data din calendar.",
+ "I couldn't verify whether the repair to {a} held.": "Nu am putut verifica dacă reparația pentru {a} a rezistat.",
+ "I couldn't verify whether {a} went offline.": "Nu am putut verifica dacă {a} s-a deconectat.",
  "I couldn't verify {a} switched off": "Nu am putut verifica faptul că {a} s-a oprit",
  "I didn't do it: one of those devices is no longer one the voice can control.": "Nu am făcut-o: unul dintre acele dispozitive nu mai este unul pe care vocea îl poate controla.",
  "I didn't do it: one of those devices is on the never-touch list.": "Nu am făcut-o: unul dintre acele dispozitive se află pe lista fără atingere.",
@@ -989,6 +991,7 @@
  "The reading voice failed {a} times in the last day and I read in the usual voice instead — it may be slow or not work on that speaker": "Vocea de citire a eșuat {a} de ori în ultima zi și am citit în schimb cu vocea obișnuită — poate fi lent sau nu funcționează pe difuzorul respectiv",
  "The recorded decision does not give me a specific reason.": "Decizia consemnată nu îmi oferă un motiv anume.",
  "The recorded devices are not currently accessible.": "Dispozitivele înregistrate nu sunt accesibile momentan.",
+ "The records or the current connection reading are incomplete.": "Înregistrările sau citirea curentă a conexiunii sunt incomplete.",
  "The reflection returned an invalid result; nothing was kept": "Reflecția a returnat un rezultat nevalid; nu s-a pastrat nimic",
  "The request did not finish. I cannot confirm whether it happened, and I haven't retried it. Please check the device.": "Cererea nu s-a terminat. Nu pot confirma dacă s-a întâmplat și nu am reîncercat. Verifică dispozitivul.",
  "The requested state was reported by {a} device(s).": "Starea solicitată a fost raportată de dispozitivele {a}).",
@@ -2256,6 +2259,7 @@
  "Stone": "Piatră",
  "Boards": "Scânduri",
  "Ground": "Teren",
+ "Outcome unverified: {a}": "Rezultat neverificat: {a}",
  "Outside of the house": "Exteriorul casei",
  "What the house looks like while it is shut.": "Cum arată casa când este închisă.",
  "Colour the roof": "Colorează acoperișul",
@@ -2470,5 +2474,8 @@
  "Join rectangular sections": "Unește secțiunile dreptunghiulare",
  "Join adjacent rectangular room sections again without moving fittings or furniture.": "Unește din nou secțiunile dreptunghiulare alăturate ale unei camere fără să muți instalațiile sau mobilierul.",
  "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "Previzualizarea modificărilor automatizărilor compară ambele reguli cu același istoric păstrat, separând dovezile necunoscute.",
- "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Întreabă dacă încălzirea funcționează efectiv; numărul testelor AI local reflectă acum sarcinile trimise efectiv."
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Întreabă dacă încălzirea funcționează efectiv; numărul testelor AI local reflectă acum sarcinile trimise efectiv.",
+ "Keep fixed camera, light and gate positions when changing garden dimensions.": "Păstrează pozițiile fixe ale camerelor, luminilor și porților când modifici dimensiunile grădinii.",
+ "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "Rezumatele întârziate ale vizitatorilor rămân asociate vizitei corecte, iar cronologia actualizează dovezile modificate.",
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "Memoria cache a răspunsurilor AI păstrează furnizorul real, iar învățarea din reparații separă lipsa dovezilor de succes."
 }

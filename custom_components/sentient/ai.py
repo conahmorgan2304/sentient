@@ -632,6 +632,12 @@ class AIGate:
                            cases) -> dict[str, Any]:
         """One try on the backup AI Task. Its failure doesn't count against the usual one."""
         job = {**data, "entity_id": backup}
+        if not current():
+            raise AIUnavailable("AI settings or privacy changed; response discarded")
+        # Only reuse the same request to the actual backup provider, once
+        # normal routing has selected it. Do not count a cache hit as a call.
+        if cases is not None and (remembered := cases.case_get(job)) is not None:
+            return remembered
         # A backup dispatch is another actual AI service call, whether it
         # answers or fails. It is not another logical job or a busy retry.
         self._roll()
@@ -660,7 +666,7 @@ class AIGate:
         self._record_outcome(job, True, round((monotonic() - started_at) * 1000))
         self._save()
         if cases is not None:
-            cases.case_put(data, response)
+            cases.case_put(job, response)
         return response or {}
 
     def failed(self, err: BaseException) -> None:

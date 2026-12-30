@@ -452,6 +452,8 @@
  "I couldn't verify that event on the shared calendars for the next 31 days.": "לא הצלחתי לאמת את האירוע הזה ביומנים המשותפים ל-31 הימים הבאים.",
  "I couldn't verify the camera's detection history for that period.": "לא הצלחתי לאמת את היסטוריית הזיהוי של המצלמה לתקופה הזו.",
  "I couldn't verify the date on the calendar.": "לא הצלחתי לאמת את התאריך ביומן.",
+ "I couldn't verify whether the repair to {a} held.": "לא הצלחתי לאמת אם התיקון של {a} החזיק מעמד.",
+ "I couldn't verify whether {a} went offline.": "לא הצלחתי לאמת אם {a} התנתק.",
  "I couldn't verify {a} switched off": "לא הצלחתי לוודא ש-{a} כבוי",
  "I didn't do it: one of those devices is no longer one the voice can control.": "לא עשיתי את זה: אחד מהמכשירים האלה כבר לא אחד שהקול יכול לשלוט בו.",
  "I didn't do it: one of those devices is on the never-touch list.": "לא עשיתי את זה: אחד מהמכשירים האלה נמצא ברשימת \"לעולם לא לגעת.",
@@ -989,6 +991,7 @@
  "The reading voice failed {a} times in the last day and I read in the usual voice instead — it may be slow or not work on that speaker": "קול הקריאה נכשל {a} פעמים ביממה האחרונה ובמקום זאת קראתי בקול הרגיל — יכול להיות שהוא איטי או לא עובד על הרמקול הזה",
  "The recorded decision does not give me a specific reason.": "ההחלטה הרשומה אינה נותנת לי נימוק ספציפי.",
  "The recorded devices are not currently accessible.": "המכשירים המוקלטים אינם נגישים כעת.",
+ "The records or the current connection reading are incomplete.": "הרשומות או קריאת החיבור הנוכחית אינן שלמות.",
  "The reflection returned an invalid result; nothing was kept": "ההשתקפות החזירה תוצאה לא חוקית; שום דבר לא נשמר",
  "The request did not finish. I cannot confirm whether it happened, and I haven't retried it. Please check the device.": "הבקשה לא הסתיימה. אני לא יכול לאשר אם היא קרתה ולא ניסיתי שוב. בדקו את המכשיר.",
  "The requested state was reported by {a} device(s).": "המצב המבוקש דווח על ידי מכשירי {a}).",
@@ -2256,6 +2259,7 @@
  "Stone": "אבן",
  "Boards": "לוחות עץ",
  "Ground": "קרקע",
+ "Outcome unverified: {a}": "תוצאה לא אומתה: {a}",
  "Outside of the house": "הבית מבחוץ",
  "What the house looks like while it is shut.": "איך הבית נראה כשהוא סגור.",
  "Colour the roof": "צביעת הגג",
@@ -2470,5 +2474,8 @@
  "Join rectangular sections": "איחוד מקטעים מלבניים",
  "Join adjacent rectangular room sections again without moving fittings or furniture.": "אחדו שוב מקטעים מלבניים סמוכים בחדר בלי להזיז אביזרים או רהיטים.",
  "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "תצוגה מקדימה של עריכת אוטומציה משווה את שני הכללים מול אותה היסטוריה שנשמרה, ומפרידה ראיות לא ידועות.",
- "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "שאלו אם החימום פועל בפועל; ספירת ניסויי הבינה המלאכותית המקומית משקפת עכשיו משימות שנשלחו בפועל."
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "שאלו אם החימום פועל בפועל; ספירת ניסויי הבינה המלאכותית המקומית משקפת עכשיו משימות שנשלחו בפועל.",
+ "Keep fixed camera, light and gate positions when changing garden dimensions.": "שמרו על המיקומים הקבועים של מצלמות, תאורה ושערים בעת שינוי מידות הגינה.",
+ "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "סיכומי מבקרים שמגיעים באיחור נשארים משויכים לביקור הנכון, וציר הזמן מעדכן ראיות שהשתנו.",
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "מטמון תשובות הבינה המלאכותית שומר על הספק בפועל, ולמידת התיקונים מבדילה בין ראיות חסרות להצלחה."
 }

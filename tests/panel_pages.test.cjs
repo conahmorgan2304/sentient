@@ -573,3 +573,83 @@ test("House receipt opens exact retained timeline anchor and Back returns to Hou
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 });
+
+test("Timeline refreshes corrected rows once per burst without losing filter, scroll or replay", {
+  skip: !chromium && !process.env.CI && "playwright isn't installed",
+}, async () => {
+  const fixture = JSON.parse(fs.readFileSync(FIXTURES[1], "utf8"));
+  const browser = await chromium.launch();
+  try {
+    const { page, errors } = await openPage(browser, fixture, true);
+    await page.evaluate(() => {
+      const hass = window.__hass, original = hass.callWS.bind(hass);
+      const at = offset => new Date(Date.now() - offset).toISOString();
+      window.__tlHandlers = {};
+      window.__tlRequests = 0;
+      window.__tlRows = [
+        {kind:"visitor", time:at(500), text:"Someone at the door"},
+        {kind:"held", time:at(86400000), last:at(1000), text:"Rain expected", detail:"held back: quiet hours"},
+        ...Array.from({length:40}, (_, i) => ({kind:"held", time:at(60000*(i+1)), text:"Other held record " + i})),
+      ];
+      hass.connection.subscribeEvents = (fn, name) => {
+        window.__tlHandlers[name] = fn;
+        return Promise.resolve(() => delete window.__tlHandlers[name]);
+      };
+      hass.callWS = msg => {
+        if (msg.type === "sentient/timeline") {
+          window.__tlRequests++;
+          return Promise.resolve({items:JSON.parse(JSON.stringify(window.__tlRows))});
+        }
+        if (msg.type === "sentient/timeline/context") {
+          window.__tlSelected = msg.item_time;
+          return Promise.resolve({from:msg.item_time, to:msg.item_time, anchor_start:msg.item_time,
+            anchor_end:msg.item_time, evidence:[], items:[{time:msg.item_time, kind:"held", text:"Retained retry", occurrence:"last"}], total:1});
+        }
+        return original(msg);
+      };
+      window.__panel._show("timeline", true);
+    });
+    await page.waitForFunction(() => window.__panel.shadowRoot.getElementById("tllist").textContent.includes("Someone at the door"));
+    await page.evaluate(() => {
+      window.__tlRows[0] = {...window.__tlRows[0], kind:"noticed", text:"Household visit corrected"};
+      for (let i=0;i<5;i++) window.__tlHandlers.sentient_timeline_changed({data:{}});
+    });
+    await page.waitForFunction(() => window.__panel.shadowRoot.getElementById("tllist").textContent.includes("Household visit corrected"));
+    assert.equal(await page.evaluate(() => window.__tlRequests), 2);
+    assert.ok(!(await page.evaluate(() => window.__panel.shadowRoot.getElementById("tllist").textContent.includes("Someone at the door"))));
+    await act(page, "tlkind", "held");
+    await page.evaluate(() => {
+      window.__panel.scrollTop = 500;
+      window.__scrollBefore = window.__panel.scrollTop;
+      window.__tlRows[1].detail = "held back: quiet hours · 2 times";
+      window.__tlHandlers.sentient_timeline_changed({data:{}});
+    });
+    await page.waitForFunction(() => window.__panel.shadowRoot.getElementById("tllist").textContent.includes("2 times"));
+    const refreshed = await page.evaluate(() => {
+      const p = window.__panel, root = p.shadowRoot, row = root.querySelector(".k-held");
+      return {scroll:p.scrollTop, before:window.__scrollBefore, selected:p._tlKind,
+        first:row.textContent.includes("FIRST RECORD"), retry:row.querySelector('[data-act="tlcontext"]').dataset.id,
+        wanted:window.__tlRows[1].last};
+    });
+    assert.ok(refreshed.before > 0);
+    assert.equal(refreshed.scroll, refreshed.before);
+    assert.equal(refreshed.selected, "held");
+    assert.ok(refreshed.first);
+    assert.equal(refreshed.retry, refreshed.wanted);
+    await tap(page, "tlcontext");
+    await page.waitForFunction(() => window.__panel.shadowRoot.getElementById("tlcontext").textContent.includes("Retained retry"));
+    assert.equal(await page.evaluate(() => window.__tlSelected), refreshed.wanted);
+    await page.evaluate(() => window.__tlHandlers.sentient_timeline_changed({data:{}}));
+    await page.waitForTimeout(500);
+    assert.equal(await page.evaluate(() => window.__tlRequests), 3);
+    assert.ok(await page.evaluate(() => window.__panel.shadowRoot.getElementById("tlcontext").textContent.includes("Retained retry")));
+    await page.evaluate(() => {
+      window.__tlRows = [];
+      window.__tlHandlers.sentient_timeline_changed({data:{forgotten:true}});
+    });
+    await page.waitForFunction(() => window.__panel.shadowRoot.getElementById("tlcontext").hidden
+      && !window.__panel.shadowRoot.getElementById("tllist").textContent.includes("Rain expected"));
+    await page.waitForFunction(() => window.__tlRequests === 4 && !window.__panel._tlRequest);
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+});

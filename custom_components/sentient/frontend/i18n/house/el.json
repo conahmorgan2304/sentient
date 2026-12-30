@@ -452,6 +452,8 @@
  "I couldn't verify that event on the shared calendars for the next 31 days.": "Δεν μπόρεσα να επιβεβαιώσω αυτό το συμβάν στα κοινόχρηστα ημερολόγια των επόμενων 31 ημερών.",
  "I couldn't verify the camera's detection history for that period.": "Δεν μπόρεσα να επιβεβαιώσω το ιστορικό ανιχνεύσεων της κάμερας για εκείνη την περίοδο.",
  "I couldn't verify the date on the calendar.": "Δεν μπόρεσα να επιβεβαιώσω την ημερομηνία στο ημερολόγιο.",
+ "I couldn't verify whether the repair to {a} held.": "Δεν μπόρεσα να επιβεβαιώσω αν η επισκευή του {a} κράτησε.",
+ "I couldn't verify whether {a} went offline.": "Δεν μπόρεσα να επιβεβαιώσω αν το {a} αποσυνδέθηκε.",
  "I couldn't verify {a} switched off": "Δεν μπόρεσα να επιβεβαιώσω ότι {a} έσβησε",
  "I didn't do it: one of those devices is no longer one the voice can control.": "Δεν το έκανα: μια από αυτές τις συσκευές δεν είναι πλέον μια που μπορεί να ελέγξει η φωνή.",
  "I didn't do it: one of those devices is on the never-touch list.": "Δεν το έκανα: μία από αυτές τις συσκευές βρίσκεται στη λίστα που δεν αγγίζει ποτέ.",
@@ -989,6 +991,7 @@
  "The reading voice failed {a} times in the last day and I read in the usual voice instead — it may be slow or not work on that speaker": "Η ανάγνωση της φωνής απέτυχε {a} φορές την τελευταία ημέρα και αντ' αυτού διάβασα με τη συνηθισμένη φωνή — μπορεί να είναι αργή ή να μην λειτουργεί σε αυτό το ηχείο",
  "The recorded decision does not give me a specific reason.": "Η ηχογραφημένη απόφαση δεν μου δίνει συγκεκριμένο λόγο.",
  "The recorded devices are not currently accessible.": "Οι εγγεγραμμένες συσκευές δεν είναι προς το παρόν προσβάσιμες.",
+ "The records or the current connection reading are incomplete.": "Τα αρχεία ή η τρέχουσα ένδειξη σύνδεσης είναι ελλιπή.",
  "The reflection returned an invalid result; nothing was kept": "Η αντανάκλαση επέστρεψε ένα μη έγκυρο αποτέλεσμα. τίποτα δεν κρατήθηκε",
  "The request did not finish. I cannot confirm whether it happened, and I haven't retried it. Please check the device.": "Το αίτημα δεν ολοκληρώθηκε. Δεν μπορώ να επιβεβαιώσω αν έγινε και δεν το ξαναπροσπάθησα. Ελέγξτε τη συσκευή.",
  "The requested state was reported by {a} device(s).": "Η κατάσταση που ζητήθηκε αναφέρθηκε από {a} συσκευή(ες).",
@@ -2256,6 +2259,7 @@
  "Stone": "Πέτρα",
  "Boards": "Σανίδες",
  "Ground": "Έδαφος",
+ "Outcome unverified: {a}": "Αποτέλεσμα ανεπιβεβαίωτο: {a}",
  "Outside of the house": "Εξωτερικό του σπιτιού",
  "What the house looks like while it is shut.": "Πώς φαίνεται το σπίτι όταν είναι κλειστό.",
  "Colour the roof": "Χρώμα στη στέγη",
@@ -2470,5 +2474,8 @@
  "Join rectangular sections": "Συνένωση ορθογώνιων τμημάτων",
  "Join adjacent rectangular room sections again without moving fittings or furniture.": "Συνενώστε ξανά γειτονικά ορθογώνια τμήματα δωματίων χωρίς να μετακινείτε εξοπλισμό ή έπιπλα.",
  "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "Η προεπισκόπηση επεξεργασίας αυτοματισμών συγκρίνει τους δύο κανόνες με το ίδιο αποθηκευμένο ιστορικό, διαχωρίζοντας τα άγνωστα στοιχεία.",
- "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Ρωτήστε αν η θέρμανση λειτουργεί πραγματικά· οι μετρήσεις δοκιμών τοπικής AI αντικατοπτρίζουν πλέον τις εργασίες που αποστέλλονται πραγματικά."
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Ρωτήστε αν η θέρμανση λειτουργεί πραγματικά· οι μετρήσεις δοκιμών τοπικής AI αντικατοπτρίζουν πλέον τις εργασίες που αποστέλλονται πραγματικά.",
+ "Keep fixed camera, light and gate positions when changing garden dimensions.": "Διατηρήστε τις σταθερές θέσεις καμερών, φώτων και αυλόπορτων όταν αλλάζετε τις διαστάσεις του κήπου.",
+ "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "Οι καθυστερημένες περιλήψεις επισκεπτών παραμένουν συνδεδεμένες με τη σωστή επίσκεψη και το χρονολόγιο ανανεώνει τα τροποποιημένα στοιχεία.",
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "Η προσωρινή μνήμη απαντήσεων AI διατηρεί τον πραγματικό πάροχο και η μάθηση επισκευών διαχωρίζει την έλλειψη στοιχείων από την επιτυχία."
 }

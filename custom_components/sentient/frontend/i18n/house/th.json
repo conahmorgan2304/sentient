@@ -452,6 +452,8 @@
  "I couldn't verify that event on the shared calendars for the next 31 days.": "ฉันยืนยันกิจกรรมนั้นในปฏิทินที่แชร์ในอีก 31 วันข้างหน้าไม่ได้",
  "I couldn't verify the camera's detection history for that period.": "ฉันยืนยันประวัติการตรวจจับของกล้องในช่วงเวลานั้นไม่ได้",
  "I couldn't verify the date on the calendar.": "ฉันยืนยันวันที่ในปฏิทินไม่ได้",
+ "I couldn't verify whether the repair to {a} held.": "ไม่สามารถยืนยันได้ว่าการซ่อม {a} ได้ผลต่อเนื่องหรือไม่",
+ "I couldn't verify whether {a} went offline.": "ไม่สามารถยืนยันได้ว่า {a} ออฟไลน์หรือไม่",
  "I couldn't verify {a} switched off": "ฉันยืนยันไม่ได้ว่า {a} ปิดแล้ว",
  "I didn't do it: one of those devices is no longer one the voice can control.": "ฉันไม่ได้ทำ: หนึ่งในอุปกรณ์เหล่านั้นไม่ใช่อุปกรณ์ที่ควบคุมเสียงได้อีกต่อไป.",
  "I didn't do it: one of those devices is on the never-touch list.": "ฉันไม่ได้ทำ: หนึ่งในอุปกรณ์เหล่านั้นอยู่ในรายการที่ไม่เคยสัมผัส.",
@@ -989,6 +991,7 @@
  "The reading voice failed {a} times in the last day and I read in the usual voice instead — it may be slow or not work on that speaker": "เสียงอ่านล้มเหลวครั้ง {a} ในวันสุดท้าย และฉันอ่านด้วยเสียงปกติแทน — อาจจะช้าหรือไม่ทำงานบนลำโพงตัวนั้น",
  "The recorded decision does not give me a specific reason.": "การตัดสินใจที่บันทึกไว้ไม่ได้ให้เหตุผลเฉพาะแก่ฉัน.",
  "The recorded devices are not currently accessible.": "อุปกรณ์ที่บันทึกไว้ไม่สามารถเข้าถึงได้ในขณะนี้.",
+ "The records or the current connection reading are incomplete.": "บันทึกหรือค่าการเชื่อมต่อปัจจุบันไม่ครบถ้วน",
  "The reflection returned an invalid result; nothing was kept": "การสะท้อนกลับผลลัพธ์ที่ไม่ถูกต้อง ไม่มีอะไรถูกเก็บไว้",
  "The request did not finish. I cannot confirm whether it happened, and I haven't retried it. Please check the device.": "คำขอไม่เสร็จสมบูรณ์ ฉันยืนยันไม่ได้ว่าเกิดขึ้นหรือไม่ และไม่ได้ลองใหม่ โปรดตรวจสอบอุปกรณ์",
  "The requested state was reported by {a} device(s).": "สถานะที่ร้องขอถูกรายงานโดยอุปกรณ์ {a}).",
@@ -2256,6 +2259,7 @@
  "Stone": "หิน",
  "Boards": "แผ่นไม้",
  "Ground": "พื้นดิน",
+ "Outcome unverified: {a}": "ผลลัพธ์ยังไม่ยืนยัน: {a}",
  "Outside of the house": "ด้านนอกของบ้าน",
  "What the house looks like while it is shut.": "หน้าตาของบ้านเมื่อปิดอยู่",
  "Colour the roof": "ใส่สีหลังคา",
@@ -2470,5 +2474,8 @@
  "Join rectangular sections": "รวมส่วนสี่เหลี่ยมผืนผ้า",
  "Join adjacent rectangular room sections again without moving fittings or furniture.": "รวมส่วนห้องสี่เหลี่ยมผืนผ้าที่อยู่ติดกันอีกครั้งโดยไม่ย้ายอุปกรณ์หรือเฟอร์นิเจอร์",
  "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "ตัวอย่างการแก้ไขระบบอัตโนมัติเปรียบเทียบกฎทั้งสองกับประวัติที่เก็บไว้ชุดเดียวกัน โดยแยกหลักฐานที่ไม่ทราบออก",
- "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "ถามว่าเครื่องทำความร้อนทำงานจริงหรือไม่ จำนวนการทดลอง AI ในเครื่องจะแสดงงานที่ส่งจริงแล้ว"
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "ถามว่าเครื่องทำความร้อนทำงานจริงหรือไม่ จำนวนการทดลอง AI ในเครื่องจะแสดงงานที่ส่งจริงแล้ว",
+ "Keep fixed camera, light and gate positions when changing garden dimensions.": "รักษาตำแหน่งกล้อง ไฟ และประตูรั้วแบบติดตั้งถาวรเมื่อเปลี่ยนขนาดสวน",
+ "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "สรุปผู้มาเยือนที่มาล่าช้ายังคงเชื่อมโยงกับการเยือนที่ถูกต้อง และไทม์ไลน์จะอัปเดตหลักฐานที่เปลี่ยนไป",
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "แคชคำตอบ AI เก็บผู้ให้บริการที่ใช้จริงไว้ และการเรียนรู้การซ่อมแซมแยกหลักฐานที่ขาดหายออกจากความสำเร็จ"
 }

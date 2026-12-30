@@ -126,3 +126,80 @@ async def test_backup_attempt_meter_counts_success_failure_and_backup_first(hass
     }
     assert gate.observed_performance()["billed_cost"] is None
     assert gate.describe()["routing_usage"]["today"]["replaced"] == 0
+
+
+async def test_recovered_primary_does_not_reuse_backup_answer_as_its_own(hass):
+    entry = await _setup(hass, ai_task_entity=USUAL, backup_ai_task=LOCAL)
+    down = {USUAL}
+    calls = _providers(hass, down)
+    gate = entry.runtime_data.ai
+    job = {"task_name": "sentient manual", "instructions": "Same exact manual lookup"}
+    assert await gate.async_call(dict(job)) == {"data": f"from {LOCAL}"}
+    assert calls == [USUAL, LOCAL]
+    # Same backup request, explicitly chosen provider. Reuse precisely the
+    # answer it actually produced, without a new model or meter entry.
+    assert await gate.async_call({**job, "entity_id": LOCAL}) == {"data": f"from {LOCAL}"}
+    assert calls == [USUAL, LOCAL]
+    assert gate.service_attempts == 2 and gate.backup_today == 1
+    local_key = gate.cases.case_key({**job, "entity_id": LOCAL})
+    primary_key = gate.cases.case_key({**job, "entity_id": USUAL})
+    assert gate.cases.cases[local_key]["source"] == LOCAL
+    assert primary_key not in gate.cases.cases
+    down.clear()
+    # The cloud is once again available, and the former backup answer
+    # must not masquerade as a previously verified cloud response.
+    assert await gate.async_call(dict(job)) == {"data": f"from {USUAL}"}
+    assert await gate.async_call(dict(job)) == {"data": f"from {USUAL}"}
+    assert calls == [USUAL, LOCAL, USUAL] and gate.service_attempts == 3
+    assert gate.cases.cases[primary_key]["source"] == USUAL
+    assert gate.backup_today == 1
+
+
+async def test_backup_first_exact_hit_avoids_duplicate_inference_without_counting_it(hass):
+    entry = await _setup(hass, ai_task_entity=USUAL, backup_ai_task=LOCAL)
+    calls = _providers(hass, {USUAL})
+    gate = entry.runtime_data.ai
+    with patch.object(ai_module, "monotonic", return_value=1000.0):
+        for i in range(ai_module.FAILING_AFTER):
+            await gate.async_call({**JOB, "instructions": f"different briefing {i}"})
+        assert gate.failing
+        job = {"task_name": "sentient manual", "instructions": "repeat request during outage"}
+        assert await gate.async_call(dict(job)) == {"data": f"from {LOCAL}"}
+        attempts, backup_count = gate.service_attempts, gate.backup_today
+        calls.clear()
+        assert await gate.async_call(dict(job)) == {"data": f"from {LOCAL}"}
+        assert not calls and gate.service_attempts == attempts
+        assert gate.backup_today == backup_count
+        assert gate.describe()["routing_usage"]["today"]["replaced"] == 0
+
+
+async def test_case_source_provenance_survives_restart_and_legacy_records_are_not_served(hass):
+    from homeassistant.util import dt as dt_util
+
+    entry = await _setup(hass, ai_task_entity=USUAL, backup_ai_task=LOCAL)
+    calls = _providers(hass, set())
+    gate = entry.runtime_data.ai
+    brain = gate.cases
+    verified = {"task_name": "sentient manual", "instructions": "verified"}
+    legacy = {"task_name": "sentient manual", "instructions": "unverified"}
+    assert await gate.async_call({**verified, "entity_id": LOCAL}) == {"data": f"from {LOCAL}"}
+    assert await gate.async_call(dict(verified)) == {"data": f"from {USUAL}"}
+    legacy_key = brain.case_key({**legacy, "entity_id": USUAL})
+    brain.cases[legacy_key] = {"ts": dt_util.utcnow().timestamp(), "response": {"data": "ambiguous provider"}}
+    await brain.async_save()
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    gate = entry.runtime_data.ai
+    assert legacy_key not in gate.cases.cases
+    calls.clear()
+    assert await gate.async_call(dict(verified)) == {"data": f"from {USUAL}"}
+    assert await gate.async_call({**verified, "entity_id": LOCAL}) == {"data": f"from {LOCAL}"}
+    assert calls == []
+    assert await gate.async_call(dict(legacy)) == {"data": f"from {USUAL}"}
+    assert calls == [USUAL]
+    # A mismatched explicit marker must also fail closed, even when the key
+    # accidentally points at another provider's entry.
+    gate.cases.cases[legacy_key]["source"] = LOCAL
+    assert await gate.async_call(dict(legacy)) == {"data": f"from {USUAL}"}
+    assert calls == [USUAL, USUAL]

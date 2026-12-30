@@ -40,6 +40,7 @@ FULL_DETAIL = timedelta(days=3)  # after this an entry keeps what happened and w
 BULKY = ("evidence_detail", "deliveries")
 TOGETHER = 3  # devices of one integration dropping or coming back at once: one line, not one each
 EVENT_TIMELINE = f"{DOMAIN}_timeline"
+EVENT_TIMELINE_CHANGED = f"{DOMAIN}_timeline_changed"
 KINDS = ["said", "held", "noticed", "visitor", "watch", "light", "health", "mode", "digest", "critical", "energy", "meter", "security", "mind", "loop", "drive", "drive_check", "appliance", "animal", "voice", "clip"]
 
 
@@ -131,6 +132,11 @@ class Timeline:
         return item
 
     @callback
+    def changed(self, *, forgotten: bool = False) -> None:
+        """Tell readers to reload corrected records, without delivering a new event."""
+        self.hass.bus.async_fire(EVENT_TIMELINE_CHANGED, {"forgotten": forgotten})
+
+    @callback
     def passing(self, text: str, detail: str, *, household: bool = False) -> None:
         """Someone coming or going, told once: the door, the gate and the doorbell all see the same person.
         26 Dec, live: 17 "not announced" lines in a day, some beside the line that already said who it was."""
@@ -143,6 +149,7 @@ class Timeline:
                 if household and item["passing"] != "household":  # says more than "not announced"
                     item.update(text=text, detail=detail, passing="household")
                     self._save()
+                    self.changed()
                 return
         self.add("noticed", text, detail, passing="household" if household else "unsaid")
 
@@ -153,6 +160,7 @@ class Timeline:
             if item is time or item.get("time") == time:
                 item.update(fields)
                 self._save()
+                self.changed()
                 return
 
     def _drop_old_lights(self) -> None:
@@ -241,6 +249,7 @@ class Timeline:
                 if proof:
                     item["evidence_detail"] = proof
                 self._save()
+                self.changed()
                 return
         self.add("held", d.get("message", ""), f"held back: {why}" if why else None, reason=d.get("reason"), source=d.get("source"),
                  why=d.get("why"), evidence_detail=proof, **({"priority": d["priority"]} if d.get("priority") else {}))
@@ -266,7 +275,7 @@ class Timeline:
         who = f"{visit['name']} — " if visit.get("name") else ""
         self.add(
             "visitor", f"{who}{visit.get('description') or 'Someone at the door'}", visit.get("kind"),
-            parcel=bool(visit.get("parcel_left")) or None,
+            parcel=bool(visit.get("parcel_left")) or None, visit_time=visit.get("time"),
         )
 
     def relabel_household_visit(self, visit: dict) -> bool:
@@ -279,22 +288,34 @@ class Timeline:
             text = "Someone from the house came or went by the front door"
             detail = "not a visitor: the front door opened as the camera saw them"
         item.update(kind="noticed", text=text, detail=detail, passing="household")
-        when = dt_util.parse_datetime(item.get("time") or "")
-        for other in list(self.items)[:30]:  # the same person, seen by the gate or the doorbell's own sensor
-            seen = dt_util.parse_datetime(other.get("time") or "")
-            if other.get("passing") == "unsaid" and when is not None and seen is not None and abs(seen - when) <= SAME_PASSING:
-                self.items.remove(other)
+        # Independent passing observations have no shared visit ID. Nearby
+        # timestamps alone cannot establish that they concern this household
+        # visit, so keep them as separate retained evidence.
         item.pop("phoned", None)
         self._save()
+        self.changed()
         return True
 
     def visit_entry(self, visit: dict) -> dict | None:
         """The timeline's entry for a visit in the door log."""
-        when = dt_util.parse_datetime(visit.get("time") or "")
-        for item in list(self.items)[:30]:
+        stamp = visit.get("time")
+        when = dt_util.parse_datetime(stamp or "")
+        if when is None or when.tzinfo is None:
+            return None
+        rows = [item for item in self.items if item.get("kind") == "visitor"]
+        exact = [item for item in rows if item.get("visit_time") == stamp]
+        if exact:
+            return exact[0] if len(exact) == 1 else None
+        # Legacy rows had no link to the original visit timestamp. Preserve a
+        # unique nearby legacy match only when no other visitor competes; a
+        # newer explicitly bound visitor must never take an old one's place.
+        nearby = []
+        for item in rows:
             t = dt_util.parse_datetime(item.get("time") or "")
-            if item.get("kind") == "visitor" and when is not None and t is not None and abs(t - when) <= timedelta(minutes=2):
-                return item
+            if t is not None and t.tzinfo is not None and abs(t - when) <= timedelta(minutes=2):
+                nearby.append(item)
+        if len(nearby) == 1 and "visit_time" not in nearby[0]:
+            return nearby[0]
         return None
 
     def describe_visit(self, visit: dict) -> dict | None:
@@ -306,6 +327,7 @@ class Timeline:
         if visit.get("parcel_left"):
             item["parcel"] = True
         self._save()
+        self.changed()
         return item
 
     @callback

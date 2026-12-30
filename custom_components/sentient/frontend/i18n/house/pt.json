@@ -452,6 +452,8 @@
  "I couldn't verify that event on the shared calendars for the next 31 days.": "Não consegui confirmar esse evento nos calendários partilhados dos próximos 31 dias.",
  "I couldn't verify the camera's detection history for that period.": "Não consegui confirmar o histórico de deteção da câmara para esse período.",
  "I couldn't verify the date on the calendar.": "Não consegui confirmar a data no calendário.",
+ "I couldn't verify whether the repair to {a} held.": "Não consegui verificar se a reparação de {a} se manteve.",
+ "I couldn't verify whether {a} went offline.": "Não consegui verificar se {a} ficou offline.",
  "I couldn't verify {a} switched off": "Não consegui confirmar que {a} desligou",
  "I didn't do it: one of those devices is no longer one the voice can control.": "Não o fiz: um desses dispositivos já não pode ser controlado pela voz.",
  "I didn't do it: one of those devices is on the never-touch list.": "Não o fiz: um desses dispositivos está na lista Nunca tocar.",
@@ -989,6 +991,7 @@
  "The reading voice failed {a} times in the last day and I read in the usual voice instead — it may be slow or not work on that speaker": "A voz de leitura falhou {a} vezes no último dia e li com a voz habitual — pode ser lenta ou não funcionar nessa coluna",
  "The recorded decision does not give me a specific reason.": "A decisão registada não indica um motivo concreto.",
  "The recorded devices are not currently accessible.": "Os dispositivos registados não estão acessíveis neste momento.",
+ "The records or the current connection reading are incomplete.": "Os registos ou a leitura atual da ligação estão incompletos.",
  "The reflection returned an invalid result; nothing was kept": "A reflexão devolveu um resultado inválido; não foi guardado nada",
  "The request did not finish. I cannot confirm whether it happened, and I haven't retried it. Please check the device.": "O pedido não terminou. Não consigo confirmar se aconteceu e não tentei de novo. Verifique o dispositivo.",
  "The requested state was reported by {a} device(s).": "O estado pedido foi indicado por {a} dispositivo(s).",
@@ -2256,6 +2259,7 @@
  "Stone": "Pedra",
  "Boards": "Tábuas",
  "Ground": "Chão",
+ "Outcome unverified: {a}": "Resultado não verificado: {a}",
  "Outside of the house": "Exterior da casa",
  "What the house looks like while it is shut.": "O aspeto da casa quando está fechada.",
  "Colour the roof": "Colorir o telhado",
@@ -2470,5 +2474,8 @@
  "Join rectangular sections": "Unir secções retangulares",
  "Join adjacent rectangular room sections again without moving fittings or furniture.": "Una novamente secções retangulares adjacentes de uma divisão sem mover instalações ou móveis.",
  "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "As pré-visualizações de alterações de automatizações comparam ambas as regras com o mesmo histórico guardado, separando as evidências desconhecidas.",
- "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Pergunte se o aquecimento está efetivamente ativo; a contagem de testes da IA local reflete agora as tarefas efetivamente enviadas."
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Pergunte se o aquecimento está efetivamente ativo; a contagem de testes da IA local reflete agora as tarefas efetivamente enviadas.",
+ "Keep fixed camera, light and gate positions when changing garden dimensions.": "Mantenha as posições fixas de câmaras, luzes e portões ao alterar as dimensões do jardim.",
+ "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "Os resumos tardios de visitantes permanecem associados à visita correta, e a cronologia atualiza as evidências alteradas.",
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "A cache das respostas da IA mantém o fornecedor efetivo, e a aprendizagem de reparações distingue a falta de evidências do sucesso."
 }

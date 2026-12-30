@@ -452,6 +452,8 @@
  "I couldn't verify that event on the shared calendars for the next 31 days.": "O etkinliği önümüzdeki 31 günün paylaşılan takvimlerinde doğrulayamadım.",
  "I couldn't verify the camera's detection history for that period.": "O dönem için kameranın algılama geçmişini doğrulayamadım.",
  "I couldn't verify the date on the calendar.": "Takvimdeki tarihi doğrulayamadım.",
+ "I couldn't verify whether the repair to {a} held.": "{a} onarımının kalıcı olup olmadığını doğrulayamadım.",
+ "I couldn't verify whether {a} went offline.": "{a} cihazının çevrimdışı olup olmadığını doğrulayamadım.",
  "I couldn't verify {a} switched off": "{a} kapandığını doğrulayamadım",
  "I didn't do it: one of those devices is no longer one the voice can control.": "Ben yapmadım: Bu cihazlardan biri artık sesin kontrol edebileceği bir cihaz değil.",
  "I didn't do it: one of those devices is on the never-touch list.": "Ben yapmadım: Bu cihazlardan biri asla dokunulmayacaklar listesinde.",
@@ -989,6 +991,7 @@
  "The reading voice failed {a} times in the last day and I read in the usual voice instead — it may be slow or not work on that speaker": "Son gün okuma sesi {a} kez başarısız oldu ve onun yerine her zamanki ses tonuyla okudum — yavaş olabilir veya o hoparlörde çalışmıyor olabilir",
  "The recorded decision does not give me a specific reason.": "Kaydedilen karar bana belirli bir neden sunmuyor.",
  "The recorded devices are not currently accessible.": "Kaydedilen cihazlara şu anda erişilemiyor.",
+ "The records or the current connection reading are incomplete.": "Kayıtlar veya mevcut bağlantı ölçümü eksik.",
  "The reflection returned an invalid result; nothing was kept": "Yansıma geçersiz bir sonuç döndürdü; hiçbir şey saklanmadı",
  "The request did not finish. I cannot confirm whether it happened, and I haven't retried it. Please check the device.": "İstek tamamlanmadı. Gerçekleşip gerçekleşmediğini doğrulayamıyorum ve yeniden denemedim. Lütfen cihazı kontrol edin.",
  "The requested state was reported by {a} device(s).": "İstenen durum {a} cihazları tarafından bildirildi).",
@@ -2256,6 +2259,7 @@
  "Stone": "Taş",
  "Boards": "Ahşap kaplama",
  "Ground": "Zemin",
+ "Outcome unverified: {a}": "Sonuç doğrulanmadı: {a}",
  "Outside of the house": "Evin dışı",
  "What the house looks like while it is shut.": "Ev kapalıyken nasıl göründüğü.",
  "Colour the roof": "Çatıyı renklendir",
@@ -2470,5 +2474,8 @@
  "Join rectangular sections": "Dikdörtgen bölümleri birleştir",
  "Join adjacent rectangular room sections again without moving fittings or furniture.": "Bitişik dikdörtgen oda bölümlerini donanım veya mobilyaları taşımadan yeniden birleştirin.",
  "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "Otomasyon düzenleme önizlemeleri iki kuralı aynı saklanan geçmiş üzerinden karşılaştırır ve bilinmeyen kanıtları ayırır.",
- "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Isıtmanın gerçekte çalışıp çalışmadığını sorun; yerel AI deneme sayıları artık gerçekten gönderilen görevleri yansıtır."
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Isıtmanın gerçekte çalışıp çalışmadığını sorun; yerel AI deneme sayıları artık gerçekten gönderilen görevleri yansıtır.",
+ "Keep fixed camera, light and gate positions when changing garden dimensions.": "Bahçe ölçüleri değiştiğinde sabit kamera, ışık ve kapı konumlarını koruyun.",
+ "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "Geç gelen ziyaretçi özetleri doğru ziyarete bağlı kalır ve Zaman Çizelgesi değişen kanıtları yeniler.",
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "AI yanıt önbelleği gerçek sağlayıcıyı korur ve onarım öğrenimi eksik kanıtı başarıdan ayırır."
 }

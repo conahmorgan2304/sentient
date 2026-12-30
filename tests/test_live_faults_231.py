@@ -218,9 +218,10 @@ async def test_one_line_for_one_person_coming_or_going(hass: HomeAssistant, free
     assert len(timeline.items) == 2
 
 
-async def test_a_visit_found_to_be_the_household_takes_the_other_lines_with_it(hass: HomeAssistant) -> None:
+async def test_a_visit_found_to_be_the_household_keeps_unbound_passing_evidence(hass: HomeAssistant) -> None:
     timeline = Timeline(hass, "t")
     timeline.passing("Gate: not announced", "the door had just opened")
     timeline.add("visitor", "Someone at the door")
     assert timeline.relabel_household_visit({"time": dt_util.utcnow().isoformat()})
-    assert [i["text"] for i in timeline.items] == ["Someone from the house came or went by the front door"]
+    assert [i["text"] for i in timeline.items] == [
+        "Someone from the house came or went by the front door", "Gate: not announced"]

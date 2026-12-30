@@ -452,6 +452,8 @@
  "I couldn't verify that event on the shared calendars for the next 31 days.": "Nepodařilo se mi ověřit tu událost ve sdílených kalendářích na příštích 31 dní.",
  "I couldn't verify the camera's detection history for that period.": "Nepodařilo se mi ověřit historii detekcí kamery za to období.",
  "I couldn't verify the date on the calendar.": "Nepodařilo se mi ověřit datum v kalendáři.",
+ "I couldn't verify whether the repair to {a} held.": "Nepodařilo se mi ověřit, zda oprava {a} vydržela.",
+ "I couldn't verify whether {a} went offline.": "Nepodařilo se mi ověřit, zda {a} vypadl ze sítě.",
  "I couldn't verify {a} switched off": "Nepodařilo se mi ověřit, že je {a} vypnuté",
  "I didn't do it: one of those devices is no longer one the voice can control.": "Neudělal jsem to: jedno z těch zařízení už není to, které může ovládat hlas.",
  "I didn't do it: one of those devices is on the never-touch list.": "Neudělal jsem to: jedno z těchto zařízení je na seznamu nikdy se nedotýkat.",
@@ -989,6 +991,7 @@
  "The reading voice failed {a} times in the last day and I read in the usual voice instead — it may be slow or not work on that speaker": "Hlas při čtení selhal za poslední den {a} krát a já místo toho čtu obvyklým hlasem — může být pomalý nebo na tomto reproduktoru nefunguje",
  "The recorded decision does not give me a specific reason.": "Zaznamenané rozhodnutí mi neuvádí konkrétní důvod.",
  "The recorded devices are not currently accessible.": "Zaznamenaná zařízení nejsou aktuálně přístupná.",
+ "The records or the current connection reading are incomplete.": "Záznamy nebo aktuální údaj o připojení nejsou úplné.",
  "The reflection returned an invalid result; nothing was kept": "Odraz vrátil neplatný výsledek; nic nebylo zachováno",
  "The request did not finish. I cannot confirm whether it happened, and I haven't retried it. Please check the device.": "Požadavek nebyl dokončen. Nemohu potvrdit, zda se stal, a nezkoušel jsem to znovu. Zkontrolujte prosím zařízení.",
  "The requested state was reported by {a} device(s).": "Požadovaný stav byl hlášen zařízením {a}).",
@@ -2256,6 +2259,7 @@
  "Stone": "Kámen",
  "Boards": "Prkna",
  "Ground": "Povrch",
+ "Outcome unverified: {a}": "Výsledek neověřen: {a}",
  "Outside of the house": "Dům zvenku",
  "What the house looks like while it is shut.": "Jak dům vypadá, když je zavřený.",
  "Colour the roof": "Obarvit střechu",
@@ -2470,5 +2474,8 @@
  "Join rectangular sections": "Spojit obdélníkové části",
  "Join adjacent rectangular room sections again without moving fittings or furniture.": "Znovu spojte sousední obdélníkové části místnosti bez přesouvání vybavení či nábytku.",
  "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "Náhled úprav automatizace porovnává obě pravidla na stejné uchované historii a odděluje neznámé důkazy.",
- "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Zeptejte se, zda topení skutečně běží; počty zkoušek místní AI nyní odpovídají skutečně odeslaným úlohám."
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Zeptejte se, zda topení skutečně běží; počty zkoušek místní AI nyní odpovídají skutečně odeslaným úlohám.",
+ "Keep fixed camera, light and gate positions when changing garden dimensions.": "Při změně rozměrů zahrady zachovejte pevné polohy kamer, světel a bran.",
+ "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "Pozdě doručené souhrny návštěvníků zůstávají přiřazené ke správné návštěvě a časová osa obnovuje změněné důkazy.",
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "Mezipaměť odpovědí AI uchovává skutečného poskytovatele a učení oprav rozlišuje chybějící důkazy od úspěchu."
 }

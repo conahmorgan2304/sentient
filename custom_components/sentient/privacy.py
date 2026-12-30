@@ -195,6 +195,7 @@ def forget_recent(rt: Any, hours: float = 48, *, _registered: bool = False,
     gone["timeline"] = len(tl.items) - len(keep)
     tl.items = deque(keep, maxlen=tl.items.maxlen)
     tl._save()
+    tl.changed(forgotten=True)
 
     conv = rt.conversations
     keep_eps = [e for e in conv.episodes if not _after(e.get("last") or e.get("start"), since)]

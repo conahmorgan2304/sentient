@@ -452,6 +452,8 @@
  "I couldn't verify that event on the shared calendars for the next 31 days.": "मैं अगले 31 दिनों के साझा कैलेंडरों में उस इवेंट की पुष्टि नहीं कर सका।",
  "I couldn't verify the camera's detection history for that period.": "मैं उस अवधि के लिए कैमरे के पहचान इतिहास की पुष्टि नहीं कर सका।",
  "I couldn't verify the date on the calendar.": "मैं कैलेंडर की तारीख़ की पुष्टि नहीं कर सका।",
+ "I couldn't verify whether the repair to {a} held.": "मैं सत्यापित नहीं कर सका कि {a} की मरम्मत टिक पाई या नहीं।",
+ "I couldn't verify whether {a} went offline.": "मैं सत्यापित नहीं कर सका कि {a} ऑफलाइन हुआ या नहीं।",
  "I couldn't verify {a} switched off": "मैं पुष्टि नहीं कर सका कि {a} बंद हो गया",
  "I didn't do it: one of those devices is no longer one the voice can control.": "मैंने ऐसा नहीं किया: उन उपकरणों में से एक अब ऐसा नहीं है जिसे आवाज नियंत्रित कर सके.",
  "I didn't do it: one of those devices is on the never-touch list.": "मैंने ऐसा नहीं किया: उनमें से एक डिवाइस कभी न छूने वाली सूची में है.",
@@ -989,6 +991,7 @@
  "The reading voice failed {a} times in the last day and I read in the usual voice instead — it may be slow or not work on that speaker": "पिछले दिन पढ़ने की आवाज़ {a} बार विफल रही और मैंने इसके बजाय सामान्य आवाज़ में पढ़ा — यह धीमा हो सकता है या उस स्पीकर पर काम नहीं कर सकता है",
  "The recorded decision does not give me a specific reason.": "रिकार्ड किया गया निर्णय मुझे कोई विशेष कारण नहीं बताता.",
  "The recorded devices are not currently accessible.": "रिकॉर्ड किए गए उपकरण वर्तमान में पहुंच योग्य नहीं हैं.",
+ "The records or the current connection reading are incomplete.": "रिकॉर्ड या वर्तमान कनेक्शन रीडिंग अधूरी है।",
  "The reflection returned an invalid result; nothing was kept": "प्रतिबिंब ने एक अमान्य परिणाम लौटाया; कुछ भी नहीं रखा",
  "The request did not finish. I cannot confirm whether it happened, and I haven't retried it. Please check the device.": "अनुरोध पूरा नहीं हुआ। मैं पुष्टि नहीं कर सकता कि वह हुआ या नहीं, और मैंने दोबारा कोशिश नहीं की। कृपया उपकरण जाँचें।",
  "The requested state was reported by {a} device(s).": "अनुरोधित स्थिति {a} डिवाइस द्वारा रिपोर्ट की गई थी).",
@@ -2256,6 +2259,7 @@
  "Stone": "पत्थर",
  "Boards": "लकड़ी के तख़्ते",
  "Ground": "ज़मीन",
+ "Outcome unverified: {a}": "परिणाम असत्यापित: {a}",
  "Outside of the house": "घर का बाहरी हिस्सा",
  "What the house looks like while it is shut.": "बंद होने पर घर कैसा दिखता है।",
  "Colour the roof": "छत को रंग दें",
@@ -2470,5 +2474,8 @@
  "Join rectangular sections": "आयताकार हिस्सों को जोड़ें",
  "Join adjacent rectangular room sections again without moving fittings or furniture.": "साज-सामान या फ़र्नीचर हटाए बिना पास-पास के आयताकार कमरे के हिस्सों को फिर जोड़ें।",
  "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "ऑटोमेशन बदलाव का पूर्वावलोकन दोनों नियमों को उसी सहेजे गए इतिहास पर तुलना करता है और अज्ञात प्रमाण अलग रखता है।",
- "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "पूछें कि हीटिंग सच में चल रही है या नहीं; स्थानीय AI परीक्षणों की गिनती अब वास्तव में भेजे गए काम दिखाती है।"
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "पूछें कि हीटिंग सच में चल रही है या नहीं; स्थानीय AI परीक्षणों की गिनती अब वास्तव में भेजे गए काम दिखाती है।",
+ "Keep fixed camera, light and gate positions when changing garden dimensions.": "बगीचे के आयाम बदलते समय कैमरे, लाइट और गेट की तय जगह बनाए रखें।",
+ "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "देर से आने वाले आगंतुक सारांश सही मुलाकात से जुड़े रहते हैं और टाइमलाइन बदले हुए प्रमाण अपडेट करती है।",
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "AI उत्तरों का कैश वास्तविक प्रदाता को सुरक्षित रखता है और मरम्मत से सीखना लापता प्रमाण को सफलता से अलग करता है।"
 }

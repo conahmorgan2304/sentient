@@ -172,7 +172,16 @@
       if (this._capabilityScope && this._capabilityScope !== this._innerScope().key) this._clearCapabilityMap();
       if (this._backgroundReviewScope && this._backgroundReviewScope !== this._innerScope().key) this._clearBackgroundReview();
       if (this._visualPlayback && this._visualPlayback.scope !== this._innerScope().key) this._clearVisualPlayback();
-      if (this._tlContext && this._tlContext.scope !== this._innerScope().key) {
+      if (this._tlScope && this._tlScope !== this._innerScope().key) {
+        this._tlItems = [];
+        this._tlRequest = this._tlContext = null;
+        this._tlScope = this._innerScope().key;
+        if (this._view === "timeline") {
+          this._drawTimelineContext();
+          this._drawTimeline();
+          this._openTimeline();
+        }
+      } else if (this._tlContext && this._tlContext.scope !== this._innerScope().key) {
         this._tlContext = null;
         if (this._view === "timeline") this._openTimeline();
       }
@@ -233,7 +242,10 @@
       this._mapRequest = this._mapSig = null;
       this._clearLive();
       this._tlContext = null;
-      if (this._tlSub) { this._tlSub.then((unsub) => unsub()).catch(() => {}); this._tlSub = null; }
+      clearTimeout(this._tlTimer);
+      this._tlTimer = this._tlRequest = null;
+      for (const sub of this._tlSubs || []) sub.then((unsub) => unsub()).catch(() => {});
+      this._tlSubs = null;
     }
 
     _ids() {
@@ -400,7 +412,8 @@
 
     _show(view, push) {
       if (view !== "timeline" && this._view === "timeline") {
-        this._tlContext = null;
+        clearTimeout(this._tlTimer);
+        this._tlTimer = this._tlRequest = this._tlContext = null;
         this._drawTimelineContext();
       }
       if (view === "security" && this._view !== view) this._camAt = 0;
@@ -4234,27 +4247,75 @@
     async _openTimeline() {
       if (this._tlContext) { this._drawTimelineContext(); return; }
       this._drawTimelineContext();
-      if (!this._tlSub && this._hass.connection) {
-        this._tlSub = this._hass.connection.subscribeEvents((ev) => {
-          if (!this._tlItems) return;
-          this._tlItems.unshift(ev.data);
-          this._tlItems.length = Math.min(this._tlItems.length, 1000);
-          if (this._view === "timeline" && !this._tlContext) this._drawTimeline();
-        }, "sentient_timeline");
+      this._tlScope = this._innerScope().key;
+      if (!this._tlSubs && this._hass.connection) {
+        // Events are only invalidations. Fetch the authoritative, bounded list
+        // rather than appending potentially stale or private event payloads.
+        this._tlSubs = [
+          this._hass.connection.subscribeEvents(() => this._queueTimelineReload(), "sentient_timeline"),
+          this._hass.connection.subscribeEvents((ev) => this._queueTimelineReload(ev.data?.forgotten), "sentient_timeline_changed"),
+        ];
+        for (const sub of this._tlSubs) sub.catch(() => {});
       }
+      clearTimeout(this._tlTimer);
+      this._tlTimer = null;
+      await this._reloadTimeline();
+    }
+
+    _queueTimelineReload(forgotten = false) {
+      if (forgotten) {
+        // A deleted record must not remain in an open replay or a previously
+        // fetched list, even while a new response is in flight.
+        this._tlItems = [];
+        this._tlRequest = this._tlContext = null;
+        if (this._view === "timeline") {
+          this._drawTimelineContext();
+          this._drawTimeline();
+        }
+      }
+      if (!this.isConnected || this._view !== "timeline" || this._tlContext) return;
+      this._tlDirty = true;
+      if (this._tlTimer || this._tlRequest) return;
+      this._tlTimer = setTimeout(() => {
+        this._tlTimer = null;
+        if (this.isConnected && this._view === "timeline" && !this._tlContext)
+          this._reloadTimeline();
+      }, 400);
+    }
+
+    async _reloadTimeline() {
+      if (this._tlRequest) { this._tlDirty = true; return; }
+      const scope = this._innerScope().key;
+      const request = this._tlRequest = {};
+      this._tlDirty = false;
+      const current = () => this._tlRequest === request && this.isConnected
+        && this._view === "timeline" && !this._tlContext && this._innerScope().key === scope;
       try {
-        this._tlItems = (await this._hass.callWS({ type: "sentient/timeline", hours: 72, limit: 1000 })).items || [];
+        const result = await this._hass.callWS({ type: "sentient/timeline", hours: 72, limit: 1000 });
+        if (!current()) return;
+        this._tlItems = result.items || [];
         this._tlError = false;
       } catch {
-        this._tlItems = [];
+        if (!current()) return;
         this._tlError = true;
+      } finally {
+        if (current()) {
+          this._tlRequest = null;
+          const scroll = this.scrollTop, focusing = this._tlFocus;
+          this._drawTimeline();
+          if (!focusing) this.scrollTop = scroll;
+          if (this._tlDirty) this._queueTimelineReload();
+        } else if (this._tlRequest === request) {
+          this._tlRequest = null;
+        }
       }
-      if (this._view === "timeline" && !this._tlContext) this._drawTimeline();
     }
 
     async _openTimelineContext(id, incident, task = false) {
       const { guest, key } = this._innerScope();
       if (!id || guest || !this._hass.user?.is_admin) return;
+      clearTimeout(this._tlTimer);
+      this._tlTimer = this._tlRequest = null;
       const context = this._tlContext = { scope: key, incident, returning: task ? "house" : incident ? "security" : "timeline" };
       if (this._view !== "timeline") this._show("timeline", true);
       else this._drawTimelineContext();
@@ -4356,12 +4417,13 @@
       };
       let last = "", html = "";
       for (const i of items) {
-        const d = dayName(i.time);
+        const activity = i.kind === "held" && i.last ? i.last : i.time;
+        const d = dayName(activity);
         if (d !== last) { html += `<div class="day">${d}</div>`; last = d; }
         const [icon, label] = KIND[i.kind] || ["mdi:circle-small", i.kind.toUpperCase()];
         const focus = i.time === (this._tlFocus || this._tlFocusDone);
-        html += `<div class="tli k-${esc(i.kind)}${focus ? " focus" : ""}"${focus ? ' id="tlfocus"' : ""}><span class="tm">${hm(i.time)}</span><span class="dot"><ha-icon icon="${esc(icon)}"></ha-icon></span>
-          <div class="tx"><b>${esc(i.text)}</b>${i.detail ? `<i>${esc(i.detail)}</i>` : ""}${i.evidence_detail ? `<i>${esc(i.evidence_detail)}</i>` : ""}${i.analysis ? `<i>AI review: ${esc(i.analysis)}</i>` : ""}${i.why ? `<i>Why: ${esc(i.why)}</i>` : ""}${i.phoned ? `<i>Sent to phones: ${esc(i.phoned)}</i>` : ""}</div><span class="tl-end"><s>${esc(label)}</s>${allowReplay ? `<button class="btn sm ghost" data-act="tlcontext" data-id="${esc(i.time)}" aria-label="REVIEW TIMELINE" title="REVIEW TIMELINE"><ha-icon icon="mdi:history"></ha-icon></button>` : ""}</span></div>`;
+        html += `<div class="tli k-${esc(i.kind)}${focus ? " focus" : ""}"${focus ? ' id="tlfocus"' : ""}><span class="tm">${hm(activity)}</span><span class="dot"><ha-icon icon="${esc(icon)}"></ha-icon></span>
+          <div class="tx"><b>${esc(i.text)}</b>${i.detail ? `<i>${esc(i.detail)}</i>` : ""}${activity !== i.time ? `<i>${esc(T("FIRST RECORD"))}: ${esc(new Date(i.time).toLocaleString(LOCALE))}</i>` : ""}${i.evidence_detail ? `<i>${esc(i.evidence_detail)}</i>` : ""}${i.analysis ? `<i>AI review: ${esc(i.analysis)}</i>` : ""}${i.why ? `<i>Why: ${esc(i.why)}</i>` : ""}${i.phoned ? `<i>Sent to phones: ${esc(i.phoned)}</i>` : ""}</div><span class="tl-end"><s>${esc(label)}</s>${allowReplay ? `<button class="btn sm ghost" data-act="tlcontext" data-id="${esc(activity)}" aria-label="REVIEW TIMELINE" title="REVIEW TIMELINE"><ha-icon icon="mdi:history"></ha-icon></button>` : ""}</span></div>`;
       }
       this._$("tllist").innerHTML = this._tlError
         ? `<div class="e" role="status">The history couldn't be read last time, so this may be old</div>${html}`

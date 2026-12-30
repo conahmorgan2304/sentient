@@ -452,6 +452,8 @@
  "I couldn't verify that event on the shared calendars for the next 31 days.": "Tôi không xác minh được sự kiện đó trên các lịch chung trong 31 ngày tới.",
  "I couldn't verify the camera's detection history for that period.": "Tôi không xác minh được lịch sử phát hiện của camera trong khoảng thời gian đó.",
  "I couldn't verify the date on the calendar.": "Tôi không xác minh được ngày trên lịch.",
+ "I couldn't verify whether the repair to {a} held.": "Tôi không xác minh được việc sửa {a} có duy trì hiệu quả không.",
+ "I couldn't verify whether {a} went offline.": "Tôi không xác minh được {a} có ngoại tuyến không.",
  "I couldn't verify {a} switched off": "Tôi không xác minh được {a} đã tắt",
  "I didn't do it: one of those devices is no longer one the voice can control.": "Tôi đã không làm điều đó: một trong những thiết bị đó không còn là thiết bị mà giọng nói có thể điều khiển nữa.",
  "I didn't do it: one of those devices is on the never-touch list.": "Tôi đã không làm điều đó: một trong những thiết bị đó nằm trong danh sách không bao giờ được chạm tới.",
@@ -989,6 +991,7 @@
  "The reading voice failed {a} times in the last day and I read in the usual voice instead — it may be slow or not work on that speaker": "Giọng đọc {a} không thành công nhiều lần trong ngày qua và thay vào đó, tôi đọc bằng giọng bình thường — nó có thể bị chậm hoặc không hoạt động trên loa đó",
  "The recorded decision does not give me a specific reason.": "Quyết định được ghi lại không cho tôi lý do cụ thể.",
  "The recorded devices are not currently accessible.": "Các thiết bị đã ghi hiện không thể truy cập được.",
+ "The records or the current connection reading are incomplete.": "Bản ghi hoặc số đọc kết nối hiện tại không đầy đủ.",
  "The reflection returned an invalid result; nothing was kept": "Sự phản ánh trả về một kết quả không hợp lệ; không có gì được giữ lại",
  "The request did not finish. I cannot confirm whether it happened, and I haven't retried it. Please check the device.": "Yêu cầu chưa hoàn tất. Tôi không xác nhận được nó có xảy ra không và chưa thử lại. Hãy kiểm tra thiết bị.",
  "The requested state was reported by {a} device(s).": "Trạng thái yêu cầu đã được báo cáo bởi (các) thiết bị {a}).",
@@ -2256,6 +2259,7 @@
  "Stone": "Đá",
  "Boards": "Ván gỗ",
  "Ground": "Mặt đất",
+ "Outcome unverified: {a}": "Kết quả chưa xác minh: {a}",
  "Outside of the house": "Bên ngoài ngôi nhà",
  "What the house looks like while it is shut.": "Hình dáng ngôi nhà khi đang đóng.",
  "Colour the roof": "Tô màu mái nhà",
@@ -2470,5 +2474,8 @@
  "Join rectangular sections": "Gộp các phần hình chữ nhật",
  "Join adjacent rectangular room sections again without moving fittings or furniture.": "Gộp lại các phần phòng hình chữ nhật liền kề mà không di chuyển thiết bị hoặc đồ nội thất.",
  "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "Bản xem trước chỉnh sửa tự động hóa so sánh cả hai quy tắc với cùng lịch sử đã lưu, tách riêng bằng chứng chưa biết.",
- "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Hỏi xem hệ thống sưởi có thực sự hoạt động không; số lần thử AI cục bộ hiện phản ánh các tác vụ thực sự được gửi."
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Hỏi xem hệ thống sưởi có thực sự hoạt động không; số lần thử AI cục bộ hiện phản ánh các tác vụ thực sự được gửi.",
+ "Keep fixed camera, light and gate positions when changing garden dimensions.": "Giữ nguyên vị trí cố định của camera, đèn và cổng khi thay đổi kích thước khu vườn.",
+ "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "Bản tóm tắt khách đến muộn vẫn được gắn với đúng lượt ghé thăm và Dòng thời gian làm mới bằng chứng đã thay đổi.",
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "Bộ nhớ đệm câu trả lời AI lưu nhà cung cấp thực tế, và quá trình học sửa chữa phân biệt thiếu bằng chứng với thành công."
 }

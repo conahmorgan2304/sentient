@@ -452,6 +452,8 @@
  "I couldn't verify that event on the shared calendars for the next 31 days.": "Не вдалося перевірити цю подію в спільних календарях на найближчий 31 день.",
  "I couldn't verify the camera's detection history for that period.": "Не вдалося перевірити історію виявлень камери за цей період.",
  "I couldn't verify the date on the calendar.": "Не вдалося перевірити дату в календарі.",
+ "I couldn't verify whether the repair to {a} held.": "Не вдалося перевірити, чи ремонт {a} був тривалим.",
+ "I couldn't verify whether {a} went offline.": "Не вдалося перевірити, чи {a} відключався.",
  "I couldn't verify {a} switched off": "Не вдалося підтвердити, що {a} вимкнено",
  "I didn't do it: one of those devices is no longer one the voice can control.": "Я цього не робив: одним із цих пристроїв більше не можна керувати голосом.",
  "I didn't do it: one of those devices is on the never-touch list.": "Я цього не робив: один із цих пристроїв у списку заборонених.",
@@ -989,6 +991,7 @@
  "The reading voice failed {a} times in the last day and I read in the usual voice instead — it may be slow or not work on that speaker": "За останній день голосове читання не вдавалося {a} разів, і я замість цього читав звичайним голосом — він може бути повільним або не працювати на цьому динаміку",
  "The recorded decision does not give me a specific reason.": "Зафіксоване рішення не дає мені конкретної причини.",
  "The recorded devices are not currently accessible.": "Записані пристрої наразі недоступні.",
+ "The records or the current connection reading are incomplete.": "Записи або поточний показ з'єднання неповні.",
  "The reflection returned an invalid result; nothing was kept": "Відображення повернуло недійсний результат; нічого не збереглося",
  "The request did not finish. I cannot confirm whether it happened, and I haven't retried it. Please check the device.": "Запит не завершився. Я не можу підтвердити, чи його виконано, і не повторював спробу. Перевірте пристрій.",
  "The requested state was reported by {a} device(s).": "Про запитуваний стан повідомлено пристроями {a}).",
@@ -2256,6 +2259,7 @@
  "Stone": "Камінь",
  "Boards": "Дошки",
  "Ground": "Покриття",
+ "Outcome unverified: {a}": "Результат не підтверджено: {a}",
  "Outside of the house": "Будинок зовні",
  "What the house looks like while it is shut.": "Який вигляд має будинок, коли він закритий.",
  "Colour the roof": "Колір даху",
@@ -2470,5 +2474,8 @@
  "Join rectangular sections": "Об’єднати прямокутні частини",
  "Join adjacent rectangular room sections again without moving fittings or furniture.": "Знову об’єднуйте суміжні прямокутні частини кімнати без переміщення обладнання чи меблів.",
  "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "Попередній перегляд змін автоматизації порівнює обидва правила за тією самою збереженою історією, окремо позначаючи невідомі дані.",
- "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Запитайте, чи опалення справді працює; лічильники випробувань локального ШІ тепер відображають фактично надіслані завдання."
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Запитайте, чи опалення справді працює; лічильники випробувань локального ШІ тепер відображають фактично надіслані завдання.",
+ "Keep fixed camera, light and gate positions when changing garden dimensions.": "Зберігайте фіксовані положення камер, світильників і воріт під час зміни розмірів саду.",
+ "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "Запізнілі підсумки відвідувачів залишаються пов’язаними з відповідним візитом, а хронологія оновлює змінені докази.",
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "Кеш відповідей ШІ зберігає фактичного постачальника, а навчання на виправленнях відокремлює відсутні докази від успіху."
 }

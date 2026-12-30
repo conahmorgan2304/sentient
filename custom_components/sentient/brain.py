@@ -191,7 +191,13 @@ class Brain:
             # online after Sentient changed it was counted too; before 1.97.0 so was a switch or screen changing
             # itself back, and a yes never counted: start the tally again
             self.outcomes = {"good": [], "bad": [], "v": OUTCOMES_VERSION}
-        self.cases = saved.get("cases") or {}
+        # Earlier releases could save a backup reply under the primary
+        # request key. Entries without a dispatch-source marker cannot be
+        # recovered safely. Leave all other learning and verified cases intact.
+        saved_cases = saved.get("cases")
+        self.cases = ({key: row for key, row in saved_cases.items()
+                       if isinstance(row, dict) and "source" in row}
+                      if isinstance(saved_cases, dict) else {})
         self.counters = saved.get("counters") or {}
         rt = self._rt()
         if self.db.recovered and rt is not None:
@@ -684,7 +690,11 @@ class Brain:
         if not self.on(CONF_CASES) or (key := self.case_key(data)) is None:
             return None
         case = self.cases.get(key)
-        if case is None or dt_util.utcnow().timestamp() - case["ts"] > CASE_HOURS * 3600:
+        if (not isinstance(case, dict) or "source" not in case
+                or case["source"] != data.get("entity_id")):
+            self.cases.pop(key, None)
+            return None
+        if dt_util.utcnow().timestamp() - case["ts"] > CASE_HOURS * 3600:
             return None
         self.count("ai_saved")
         return case["response"]
@@ -692,7 +702,7 @@ class Brain:
     def case_put(self, data: dict[str, Any], response: dict[str, Any] | None) -> None:
         if not self.on(CONF_CASES) or not response or (key := self.case_key(data)) is None:
             return
-        self.cases[key] = {"ts": dt_util.utcnow().timestamp(), "response": response}
+        self.cases[key] = {"ts": dt_util.utcnow().timestamp(), "source": data.get("entity_id"), "response": response}
         if len(self.cases) > CASE_MAX:
             for old in sorted(self.cases, key=lambda k: self.cases[k]["ts"])[: len(self.cases) - CASE_MAX]:
                 self.cases.pop(old, None)

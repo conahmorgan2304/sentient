@@ -452,6 +452,8 @@
  "I couldn't verify that event on the shared calendars for the next 31 days.": "今後31日間の共有カレンダーでその予定を確認できませんでした。",
  "I couldn't verify the camera's detection history for that period.": "その期間のカメラの検知履歴を確認できませんでした。",
  "I couldn't verify the date on the calendar.": "カレンダーの日付を確認できませんでした。",
+ "I couldn't verify whether the repair to {a} held.": "{a} の修理が有効だったか確認できませんでした。",
+ "I couldn't verify whether {a} went offline.": "{a} がオフラインになったか確認できませんでした。",
  "I couldn't verify {a} switched off": "{a} がオフになったことを確認できませんでした",
  "I didn't do it: one of those devices is no longer one the voice can control.": "私はしませんでした。これらのデバイスの 1 つは、音声で制御できるものではなくなりました。",
  "I didn't do it: one of those devices is on the never-touch list.": "私はしませんでした: それらのデバイスの 1 つは、ネバータッチ リストに載っています。",
@@ -989,6 +991,7 @@
  "The reading voice failed {a} times in the last day and I read in the usual voice instead — it may be slow or not work on that speaker": "過去 1 日で読み上げ音声が {a} 回失敗したため、代わりに通常の音声で読み上げました — 速度が遅いか、そのスピーカーでは機能しない可能性があります",
  "The recorded decision does not give me a specific reason.": "記録された決定には具体的な理由が示されていない。",
  "The recorded devices are not currently accessible.": "記録されたデバイスは現在アクセスできません。",
+ "The records or the current connection reading are incomplete.": "記録または現在の接続情報が不完全です。",
  "The reflection returned an invalid result; nothing was kept": "リフレクションにより無効な結果が返されました。何も保たれていなかった",
  "The request did not finish. I cannot confirm whether it happened, and I haven't retried it. Please check the device.": "リクエストが完了しませんでした。実行されたか確認できず、再試行もしていません。デバイスを確認してください。",
  "The requested state was reported by {a} device(s).": "要求された状態は {a} デバイスによって報告されました).",
@@ -2256,6 +2259,7 @@
  "Stone": "石",
  "Boards": "板張り",
  "Ground": "地面",
+ "Outcome unverified: {a}": "結果未確認：{a}",
  "Outside of the house": "家の外側",
  "What the house looks like while it is shut.": "閉じているときの家の見た目です。",
  "Colour the roof": "屋根に色を付ける",
@@ -2470,5 +2474,8 @@
  "Join rectangular sections": "長方形の区画を結合",
  "Join adjacent rectangular room sections again without moving fittings or furniture.": "設備や家具を移動せずに、隣接する長方形の部屋区画を再結合できます。",
  "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "オートメーション編集のプレビューでは、同じ保存履歴で両方のルールを比較し、不明な証拠を分けて表示します。",
- "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "暖房が実際に稼働中か尋ねられます。ローカルAIの試行回数は実際に送信したタスクを反映します。"
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "暖房が実際に稼働中か尋ねられます。ローカルAIの試行回数は実際に送信したタスクを反映します。",
+ "Keep fixed camera, light and gate positions when changing garden dimensions.": "庭の寸法を変更しても、固定カメラ、照明、門の位置を維持します。",
+ "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "遅れて届く訪問者の要約は正しい訪問に紐づき、タイムラインは変化した証拠を更新します。",
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "AI回答のキャッシュは実際の提供元を保持し、修復学習では証拠の不足と成功を区別します。"
 }

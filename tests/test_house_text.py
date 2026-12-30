@@ -359,3 +359,14 @@ def test_legacy_battery_depletion_source_caveat_translates(lang, has):
     text = "Hall Sensor: about 5 days left (12%) · older readings lack a verified source"
     result = phrases.translate(text, lang)
     assert has in result and "about 5 days" not in result, result
+
+
+@pytest.mark.parametrize(("lang", "has"), [
+    ("pl", "zapisy lub bieżący odczyt połączenia są niekompletne"),
+    ("it", "i registri o la lettura attuale della connessione sono incompleti"),
+])
+def test_neutral_repair_outcome_is_translated(lang, has):
+    phrases.load(lang)
+    text = "I couldn't verify whether the repair to Porch held. The records or the current connection reading are incomplete."
+    result = phrases.translate(text, lang)
+    assert has in result.lower() and "couldn't verify" not in result, result

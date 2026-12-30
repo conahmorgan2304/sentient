@@ -219,3 +219,35 @@ async def test_context_window_preserves_exact_anchor_when_timestamps_tie(hass):
     replay = timeline.context_window(now, now, anchor_item=selected, limit=2)
     assert replay["total"] == 251 and len(replay["items"]) == 2
     assert [row["text"] for row in replay["items"] if row.get("anchor")] == ["Exact request"]
+
+
+async def test_corrections_signal_reload_without_replaying_new_record_side_effects(hass, freezer):
+    from custom_components.sentient.timeline import EVENT_TIMELINE, EVENT_TIMELINE_CHANGED
+
+    created, changed = [], []
+    hass.bus.async_listen(EVENT_TIMELINE, lambda event: created.append(event.data))
+    hass.bus.async_listen(EVENT_TIMELINE_CHANGED, lambda event: changed.append(event.data))
+    tl = Timeline(hass, "updates")
+    await tl.async_start()
+    try:
+        payload = {"message": "Rain expected", "reason": "quiet_hours"}
+        hass.bus.async_fire(EVENT_HELD, payload)
+        await hass.async_block_till_done()
+        freezer.tick(60)
+        hass.bus.async_fire(EVENT_HELD, payload)
+        await hass.async_block_till_done()
+        assert len(created) == 1 and changed == [{"forgotten": False}]
+        visit_time = dt_util.utcnow().isoformat()
+        visit = tl.add("visitor", "Someone at the door", visit_time=visit_time)
+        tl.mark(visit, phoned="At the door")
+        tl.describe_visit({"time": visit_time, "description": "Delivery driver", "kind": "delivery"})
+        tl.relabel_household_visit({"time": visit_time})
+        await hass.async_block_till_done()
+        assert len(created) == 2 and len(changed) == 4
+        assert all(row == {"forgotten": False} for row in changed)
+        assert visit["kind"] == "noticed"
+        tl.changed(forgotten=True)
+        await hass.async_block_till_done()
+        assert changed[-1] == {"forgotten": True} and len(created) == 2
+    finally:
+        tl.async_stop()
