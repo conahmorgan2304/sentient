@@ -1033,7 +1033,7 @@ class Upkeep:
             # not a second foreground pass. If a device changed after the
             # prompt, that is not adverse evidence about the earlier answer.
             from . import truth
-            from .contact_state import MAX_CURRENT_AGE
+            from .evidence import current_report
 
             _, corrections = truth.check(self.hass, value, spoken_lang)
             for correction in corrections:
@@ -1041,7 +1041,7 @@ class Upkeep:
                 state = self.hass.states.get(entity_id) if isinstance(entity_id, str) and entity_id else None
                 if (state is not None and not state.attributes.get("restored") and not state.attributes.get("assumed_state")
                         and state.last_changed <= sampled_at - truth.SETTLE
-                        and timedelta(0) <= sampled_at - state.last_reported <= MAX_CURRENT_AGE):
+                        and current_report(state, sampled_at)):
                     return False
             return verdict
 

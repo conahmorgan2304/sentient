@@ -1051,8 +1051,14 @@ export function shellOf(home, f, uni, F) {
       slot = F.slot.get(s.rooms[0].id),
       colour = s.rooms[0].exterior?.[exteriorSide(s)],
       paint = validPaint(colour) ? [...paintOf(colour),OUTSIDE[home.outside?.walls?.is] || 1] : [0,0,0,0];
+    // The closed storeys sit STOREY apart, with H-tall rooms. Skin the
+    // thickness of the upper floor down to the ceiling below, in the upper
+    // wall's own material. This also follows a stepped-back upper footprint
+    // instead of adding a parapet to a lower terrace. Only the closed shell
+    // uses this foot: interior walls, garden levels and floor movement stay put.
+    const slab = f > 0 ? H - STOREY : 0;
     // where the ground outside is lower than the floor, the wall goes down to it
-    const foot = ground.uneven ? Math.min(0, ...[0.02, 0.25, 0.5, 0.75, 0.98].map((u) => ground.at(...(x ? [s.a + (s.b - s.a) * u, k + sg * 0.1] : [k + sg * 0.1, s.a + (s.b - s.a) * u])))) : 0;
+    const foot = ground.uneven ? Math.min(slab, ...[0.02, 0.25, 0.5, 0.75, 0.98].map((u) => ground.at(...(x ? [s.a + (s.b - s.a) * u, k + sg * 0.1] : [k + sg * 0.1, s.a + (s.b - s.a) * u])))) : slab;
     const A = s.a - t,
       B = s.b + t,
       mine = holes.filter((h) => h.ns === x && Math.abs(h.k - s.c) < 0.03 && h.m > s.a && h.m < s.b).sort((a, b) => a.m - b.m);

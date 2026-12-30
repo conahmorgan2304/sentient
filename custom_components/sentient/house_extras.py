@@ -22,6 +22,56 @@ def wanted(options: dict[str, Any], part: str) -> bool:
     return options.get(HOUSE_PARTS[part], True) is not False
 
 
+def room_speech_candidates(hass: HomeAssistant, rt: Any, permitted: Callable[[str], bool],
+                           *, area: str | None = None, live: bool = False) -> list[str]:
+    """Permitted room-local voice destinations, not arbitrary music players or names.
+
+    A satellite may be spoken to directly. Media speakers must be explicitly
+    selected for Sentient speech and have a real TTS path; multi-room groups
+    are not safe room-specific destinations.
+    """
+    from homeassistant.helpers import entity_registry as er
+    from .const import CONF_DASHBOARD_HOUSE_PLAN, CONF_DEFAULT_SPEAKER, CONF_FALLBACK_SPEAKERS, CONF_TTS_ENTITY
+    from .presence import area_of
+    from .speech import _platform
+
+    configured = list(dict.fromkeys([*rt.speech.speakers, *(rt.options.get(CONF_FALLBACK_SPEAKERS) or [])]))
+    if isinstance(default := rt.options.get(CONF_DEFAULT_SPEAKER), str) and default:
+        configured.insert(0, default)
+    registry = er.async_get(hass)
+    hidden = set((rt.options.get(CONF_DASHBOARD_HOUSE_PLAN) or {}).get("hidden") or [])
+    ids = list(dict.fromkeys(configured + [st.entity_id for st in hass.states.async_all("assist_satellite")]))
+    result = []
+    for eid in ids:
+        state, row = hass.states.get(eid), registry.async_get(eid)
+        where = area_of(hass, eid)
+        if (not row or row.hidden_by or row.disabled_by or eid in hidden or not where or (area and where != area)
+                or not permitted(eid)):
+            continue
+        if live and (state is None or state.state in ("unavailable", "unknown") or state.attributes.get("restored")):
+            continue
+        if eid.startswith("assist_satellite."):
+            if not hass.services.has_service("assist_satellite", "announce"):
+                continue
+        elif eid.startswith("media_player.") and rt.speech.media_on and not rt.speech.media_important_only:
+            attrs = state.attributes if state else {}
+            if any(isinstance(attrs.get(key), (list, tuple)) and any(member != eid for member in attrs[key])
+                   for key in ("group_members", "entity_id")):
+                continue
+            if attrs.get("device_class") == "tv":
+                continue
+            if _platform(hass, eid) == "alexa_media":
+                if not hass.services.has_service("notify", "alexa_media"):
+                    continue
+            elif not (rt.options.get(CONF_TTS_ENTITY) and hass.services.has_service("tts", "speak")):
+                continue
+        else:
+            continue
+        result.append(eid)
+    # A dedicated Assist satellite is the most reliable room speech route.
+    return sorted(result, key=lambda eid: not eid.startswith("assist_satellite."))
+
+
 def _look(data: Any) -> dict[str, Any]:
     if not isinstance(data, dict):
         return {}

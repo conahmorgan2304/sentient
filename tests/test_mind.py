@@ -1159,3 +1159,37 @@ async def test_followup_keeps_genuine_comparison_and_plain_reminder_semantics(ha
     assert len(said) == 1 and said[0].data['message'] == expected
     item = next(i for i in entry.runtime_data.timeline.items if i['kind'] == 'loop')
     assert item['detail'] == detail
+
+
+@pytest.mark.parametrize("animal_source", ["none", "unavailable", "reading"])
+async def test_look_ahead_only_primes_animal_weather_from_configured_readable_source(hass, animal_source):
+    extra = {"hutch_check": False, "animal_sensors": ["sensor.hutch_temp"] if animal_source != "none" else []}
+    hass.states.async_set("sensor.hutch_temp", "4" if animal_source == "reading" else "unavailable",
+                          {"friendly_name": "Rabbit hutch Temperature", "device_class": "temperature", "unit_of_measurement": "°C"})
+    entry = await _setup(hass, **extra)
+    rt = entry.runtime_data
+    hass.states.async_set("weather.home", "snowy")
+
+    async def forecasts(_call):
+        tomorrow = (dt_util.now() + timedelta(days=1)).replace(hour=12)
+        return {"weather.home": {"forecast": [{"datetime": tomorrow.isoformat(), "condition": "snowy", "templow": -4}]}}
+
+    hass.services.async_register("weather", "get_forecasts", forecasts, supports_response=SupportsResponse.ONLY)
+    # Earlier wording is not new evidence of animals living here: even if an
+    # earlier model hallucinated it, it cannot trigger a second animal warning.
+    rt.speech._remember_said("Check the rabbit water tonight.")
+    ai = _ai(hass, {"speak": False})
+    result = await rt.foresight.async_look_ahead(speak=False)
+    assert len(ai) == 1
+    instructions = ai[0].data["instructions"]
+    if animal_source == "reading":
+        assert result["facts"]["animals_living_outside_now"] == ["the rabbit hutch 4°"]
+        assert "animal locations explicitly listed in animals_living_outside_now only" in instructions
+        assert "water and bedding or shade" in instructions
+        assert "Do not invent an animal, species" in instructions
+    else:
+        assert "animals_living_outside_now" not in result["facts"]
+        assert "do not offer animal-related weather preparation, even hypothetically" in instructions
+        assert "infer household pets from earlier remarks" in instructions
+        assert "water and bedding or shade" not in instructions
+    assert not result["said"]

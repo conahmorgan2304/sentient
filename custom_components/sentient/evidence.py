@@ -1,5 +1,6 @@
 """Describe reported state and its age without equating silence with a stale sensor."""
 import re
+from datetime import timedelta
 
 from homeassistant.util import dt as dt_util
 from homeassistant.core import callback
@@ -18,6 +19,30 @@ def visible_for_monitoring(state, exposed, *, private=False):
     label = state.entity_id.replace("_", " ") + " " + state.name
     return (not sensitive_reading(label)
             and (exposed or (not private and state.domain not in _PROTECTED_DOMAINS)))
+
+
+CURRENT_REPORT_MAX_AGE = timedelta(minutes=30)
+EVENT_CONTACT_CLASSES = frozenset({"door", "garage_door", "window", "opening"})
+
+
+def current_report(state, now, *, max_age=CURRENT_REPORT_MAX_AGE) -> bool:
+    """A usable current HA report, not independently verified physical state.
+
+    An online event-driven contact/light need not report again while its
+    state is unchanged. This never reads Recorder, reconstructs an offline
+    reading, or establishes continuous coverage for a historical forecast.
+    Other readings retain the existing freshness limit.
+    """
+    if (state is None or state.state in ("unknown", "unavailable")
+            or any(state.attributes.get(key) for key in ("restored", "assumed_state"))):
+        return False
+    age = now - state.last_reported
+    if age < timedelta(0):
+        return False
+    if (state.state in ("on", "off") and (state.domain == "light"
+            or state.domain == "binary_sensor" and state.attributes.get("device_class") in EVENT_CONTACT_CLASSES)):
+        return True
+    return age <= max_age
 
 
 def describe_state(hass, entity_id):

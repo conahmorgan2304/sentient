@@ -10,7 +10,7 @@
  * Nothing runs unless the house view is on in Settings and this screen is showing it.
  */
 import {T} from "./vendor/three-r170.js";
-import {hostOf, houseOf, inFront, inventory, partOf, picture, pictureOf, spotsOf, squeeze, wallsOf} from "./sentient-dashboard-house-plan.js";
+import {areaIdOf, hostOf, houseOf, inFront, inventory, partOf, picture, pictureOf, spotsOf, squeeze, wallsOf} from "./sentient-dashboard-house-plan.js";
 import {cornersOf, finely, footpaths, holds, walkPast} from "./sentient-dashboard-house-ground.js";
 import {buildFloor, CELLS, CY, figures, sights, glows, H as WALL_HEIGHT, HEED, ICE, Lines, NO_PICTURE, outdoors, perform, pictures, RIDGE, screens, shellOf, STOREY} from "./sentient-dashboard-house-model.js";
 import {costOf, LAMPS as LAMP_KINDS, linksOf, load, metersOf, moonAt, outsideDoors, personSensor, piecesOf, powerOf, reel, roomAt, sunAt, sunColour, sunshine, sunWay, tapOf, visitsOf, working} from "./sentient-dashboard-house-live.js";
@@ -1835,12 +1835,11 @@ export function createHouse(app) {
       ${notes.length ? `<ul class="know" data-no-i18n>${notes.map((item) => `<li>${esc(item.text)}</li>`).join("")}</ul>` : ""}
       ${roomMore()}`;
   }
-  /* what can be said and played in a room: its own voice speakers first */
-  const voicesIn = (room) => {
-    const all = Object.keys(states()).filter((id) => /^(assist_satellite|media_player)\./.test(id) && !DOWN.includes(states()[id]?.state) && !home.hidden.includes(id));
-    const mine = all.filter((id) => id.startsWith("assist_satellite.") && roomFor(hass(), home, {entity_id:id, name:app.name(id)}) === room);
-    return mine.length ? mine : playersOf(hass(), home).filter((player) => player.room === room.id && all.includes(player.id)).map((player) => player.id);
-  };
+  /* Room speech is permission-filtered by the backend and bound to a real
+     area, never guessed from a device name or a drawn piece of furniture. */
+  let sendingRoomSpeech = false;
+  const voicesIn = (room) => !room?.area ? [] : list(app.speechTargets?.()).filter((id) =>
+    areaIdOf(hass(), id) === room.area && !DOWN.includes(states()[id]?.state) && !home.hidden.includes(id));
   const goesTo = (row) => mains.filter((room) => room.id !== row.room && handover(hass(), row, players, room.id));
   function roomMore() {   // the rest of a room's panel: how it looks, its music, and a word or a note in it
     if (!live() || focus.out && !lampsIn(focus).length) return "";
@@ -1851,7 +1850,7 @@ export function createHouse(app) {
       + (to.length ? `<div class="chips"><span>Move it to</span>${to.map((room) => `<button type="button" class="pill" data-sound-to="${esc(room.id)}">${own(room.name)}</button>`).join("")}</div>` : "")
       + (away.length && !playing.has(focus.id) ? `<div class="chips">${away.map((one) => `<button type="button" class="pill" data-bring="${esc(one.room)}">${picture("music")}<span>Bring the music here from</span> ${own(roomOf(one.room).name)}</button>`).join("")}</div>` : "")
       + (notes.length ? `<ul class="pins">${notes.map((item) => `<li>${picture("pin")}${own(item.text)}<button type="button" data-unpin="${esc(item.id)}" aria-label="${asked("n-" + item.id) ? "Tap again to confirm" : "Remove"}" class="${asked("n-" + item.id) ? "sure" : ""}">×</button></li>`).join("")}</ul>` : "")
-      + (wants("talk") && !forGuests() && !focus.out && voicesIn(focus).length ? `<form class="word" data-say autocomplete="off"><input type="text" name="say" maxlength="300" enterkeyhint="send" aria-label="Say something in this room" placeholder="Say something in this room"><button aria-label="Send">${picture("speaker")}</button></form>` : "")
+      + (wants("talk") && !guests() && !focus.out && voicesIn(focus).length ? `<form class="word" data-say data-area="${esc(focus.area)}" autocomplete="off"><input type="text" name="say" maxlength="300" enterkeyhint="send" aria-label="Say something in this room" placeholder="Say something in this room"><button type="submit" aria-label="Send" ${sendingRoomSpeech ? "disabled" : ""}>${picture("speaker")}</button></form>` : "")
       + (wants("notes") && !guests() ? `<form class="word" data-pin autocomplete="off"><input type="text" name="pin" maxlength="200" enterkeyhint="done" aria-label="Pin a note here" placeholder="Pin a note here"><button aria-label="Pin a note here">${picture("pin")}</button></form>` : "");
   }
   /* one lamp, held: how bright and what colour */
@@ -2165,11 +2164,37 @@ export function createHouse(app) {
     fire("lights"); paint();
   }
   root.addEventListener("submit", (event) => {
-    const form = event.target, input = form.querySelector("input"), text = input?.value.trim(), room = focus;
-    if (!room || !text || !("say" in form.dataset || "pin" in form.dataset)) return;
+    const form = event.target;
+    if (!("say" in form.dataset || "pin" in form.dataset)) return;
     event.preventDefault();
+    const input = form.querySelector("input"), text = input?.value.trim(), room = focus;
+    if (!room || !text) return;
+    if ("say" in form.dataset) {
+      if (sendingRoomSpeech) return;
+      if (!live() || guests() || !wants("talk") || room.out || !room.area || room.area !== form.dataset.area || !voicesIn(room).length) {
+        say("Speaker delivery wasn't confirmed.", true);
+        return;
+      }
+      sendingRoomSpeech = true;
+      form.querySelector("button").disabled = true;
+      input.value = ""; input.blur();
+      // The response distinguishes service acceptance from audible playback.
+      // No retries or fallback to another room on a failed/timed-out request.
+      hass().callWS({type:"sentient/house/say", area:room.area, text}).then((reply) => {
+        if (gone) return;
+        say(reply?.spoken === true && list(reply.speakers).length === 1
+          ? "The speaker accepted the announcement. Playback wasn't verified."
+          : ["room_quiet", "quiet_hours", "hushed"].includes(reply?.reason)
+            ? "Held back for quiet hours" : "Speaker delivery wasn't confirmed.", true);
+      }, () => { if (!gone) say("Speaker delivery wasn't confirmed.", true); })
+        .finally(() => {
+          sendingRoomSpeech = false;
+          form.querySelector("button").disabled = false;
+          if (!gone) paint();
+        });
+      return;
+    }
     input.value = ""; input.blur();
-    if ("say" in form.dataset) return void call("sentient", "say", {message:text, priority:"urgent", speaker:voicesIn(room).slice(0, 1)}).then(() => say("Said it.", true), failed);
     hass().callWS({type:"sentient/house/note", text, room:room.id, ...(room.area && {area:room.area})}).then(({note:item}) => { known.unshift(item); settleKnown(); paint(); }, failed);
   });
   /* music is slid from the room it is in to another one */

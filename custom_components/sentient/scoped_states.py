@@ -6,16 +6,14 @@ reading prevents an unqualified count or universal assertion, without naming it.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import timedelta
 import re
 
 from homeassistant.helpers import area_registry, device_registry, entity_registry, floor_registry
 
 from .const import CONF_OUTDOOR_AREAS
-from .contact_state import MAX_CURRENT_AGE
 from .door_history import WRAPPERS
 from .entity_names import text_aliases
-from .evidence import sensitive_reading, visible_for_monitoring
+from .evidence import current_report, sensitive_reading, visible_for_monitoring
 from .presence import area_of
 from .room_heating_history import _private_area
 from .voice_locale import clean
@@ -160,9 +158,14 @@ def answer(hass, rt, q, readable, now) -> str:
     place = resolve(hass, rt, q.scope, q.preposition)
     if place is None:
         return "I can't identify that room or floor unambiguously. Please name one room or floor explicitly."
-    if place.room and any(_private_area(rt, a) for a in place.areas):
+    # The caller already checked origin privacy, authentication/registered
+    # speaker, and current entity read permission. Current exposed opening
+    # contacts may be read in a target private room (not its history).
+    contact_query = q.subject in ("door", "window")
+    if not contact_query and place.room and any(_private_area(rt, a) for a in place.areas):
         return "I can't share readings for that room."
-    incomplete = any(_private_area(rt, a) for a in place.areas)
+    incomplete = False  # only an actual in-scope source can leave a coverage gap
+    unshared_lights = False
     registry, devices = entity_registry.async_get(hass), device_registry.async_get(hass)
     from .llm_api import _exposed
 
@@ -179,6 +182,13 @@ def answer(hass, rt, q, readable, now) -> str:
             continue  # wrappers/diagnostics may duplicate real devices
         classes = {entry.device_class, entry.original_device_class, attrs.get("device_class")} - {None}
         entity = entry.entity_id
+        # A light that is not shared with Assist isn't part of a voice light
+        # inventory (e.g. speaker rings and tablet display backlights).
+        # Keep inaccessible opening contacts as incomplete perimeter coverage.
+        exposed = _exposed(hass, entity)
+        if not contact_query and not exposed:
+            unshared_lights = True
+            continue
         device = devices.async_get(entry.device_id) if entry.device_id else None
         labels = (entity, entry.name, entry.original_name, state.name if state is not None else None,
                   getattr(device, "name", None), getattr(device, "name_by_user", None), *text_aliases(hass, entry))
@@ -189,8 +199,9 @@ def answer(hass, rt, q, readable, now) -> str:
                 continue
             if contact != q.subject:
                 continue
-        if (entry.disabled_by or entry.hidden_by or not readable(entity) or not _exposed(hass, entity)
-                or _private_area(rt, area_of(hass, entity)) or device and _private_area(rt, device.area_id)
+        if (entry.disabled_by or entry.hidden_by or not readable(entity) or not exposed
+                or not contact_query and (_private_area(rt, area_of(hass, entity))
+                                          or device and _private_area(rt, device.area_id))
                 or any(sensitive_reading(clean(label)) for label in labels if isinstance(label, str))):
             incomplete = True
             continue  # no names or individual readings from inaccessible devices
@@ -198,7 +209,7 @@ def answer(hass, rt, q, readable, now) -> str:
                 or any(attrs.get(key) for key in ("restored", "assumed_state"))
                 or wanted_classes is not None and (attrs.get("device_class") not in wanted_classes | {"opening"}
                                                     or bool(classes - (wanted_classes | {"opening"})))
-                or not timedelta(0) <= now - state.last_reported <= MAX_CURRENT_AGE
+                or not current_report(state, now)
                 or state.state not in ("on", "off")):
             incomplete = True
             continue
@@ -220,10 +231,11 @@ def answer(hass, rt, q, readable, now) -> str:
         if incomplete:
             return (f"The {_subject(len(matched), kind)} I can verify {place.label} "
                     f"{'reports' if len(matched) == 1 else 'report'} {want}." + caveat)
+        qualifier = "shared" if unshared_lights else "registered"
         if len(matched) == 1:
-            return f"Yes. The registered {kind} {place.label} reports {want}."
-        quantity = (f"Both registered {kind}s" if len(matched) == 2
-                    else f"All {_number(len(matched))} registered {kind}s")
+            return f"Yes. The {qualifier} {kind} {place.label} reports {want}."
+        quantity = (f"Both {qualifier} {kind}s" if len(matched) == 2
+                    else f"All {_number(len(matched))} {qualifier} {kind}s")
         return f"Yes. {quantity} {place.label} report {want}."
     if not matched:
         return (f"{'No. ' if q.other == 'any' and not incomplete else ''}"

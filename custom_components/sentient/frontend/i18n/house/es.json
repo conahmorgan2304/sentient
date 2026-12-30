@@ -2752,5 +2752,8 @@
  "Exterior wall colours": "Colores de las paredes exteriores",
  "Roof colours": "Colores del tejado",
  "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Pinta las paredes exteriores, el tejado y el jardín, y encuentra más objetos en el catálogo de cosas con buscador.",
- "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Los resúmenes sencillos de agenda y las órdenes a luces concretas con opción de deshacer ya pueden procesarse localmente sin una petición a la IA."
+ "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Los resúmenes sencillos de agenda y las órdenes a luces concretas con opción de deshacer ya pueden procesarse localmente sin una petición a la IA.",
+ "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "Los anuncios en habitaciones muestran su estado de entrega y las respuestas sobre puertas, ventanas y luces usan lecturas más fiables.",
+ "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Los consejos meteorológicos usan las lecturas de animales configuradas y los avisos de aire recuerdan su intervalo de espera tras reiniciar.",
+ "The closed 3D house no longer has a gap between floors.": "La casa 3D cerrada ya no tiene un hueco entre plantas."
 }

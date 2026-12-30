@@ -2752,5 +2752,8 @@
  "Exterior wall colours": "Culorile pereților exteriori",
  "Roof colours": "Culorile acoperișului",
  "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Vopsiți pereții exteriori, acoperișul și grădina și găsiți mai multe obiecte în catalogul cu căutare.",
- "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Rezumatul simplu al programului și comenzile pentru lumini identificate, cu anulare, pot fi acum procesate local fără o solicitare AI."
+ "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Rezumatul simplu al programului și comenzile pentru lumini identificate, cu anulare, pot fi acum procesate local fără o solicitare AI.",
+ "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "Anunțurile în camere afișează starea livrării, iar răspunsurile despre uși, ferestre și lumini folosesc citiri mai fiabile.",
+ "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Sfaturile meteo folosesc citirile configurate pentru animale, iar avertizările privind aerul păstrează intervalul de așteptare după repornire.",
+ "The closed 3D house no longer has a gap between floors.": "Casa 3D închisă nu mai are un spațiu gol între etaje."
 }

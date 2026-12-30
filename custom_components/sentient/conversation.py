@@ -1885,6 +1885,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                 # pass the entire original utterance to the normal agent.
                 said = await current_questions(
                     self.hass, rt, compound or (asked,), user_input.context,
+                    device_id=user_input.device_id, satellite_id=user_input.satellite_id,
                     current=lambda: (self._options() is options and self._history_generation() == privacy
                                      and (not minutes or not speaker or self._public_topic.get(owner) is public_turn)
                                      and not (scoped_session and (scoped_session.running or scoped_session.pending
@@ -1894,7 +1895,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                                                                       satellite_id=user_input.satellite_id)))
             else:
                 said = await instant_answer(self.hass, rt, asked, user_input.context,
-                                            user_input.device_id, public_only=cautious or changed_speaker,
+                                            user_input.device_id, satellite_id=user_input.satellite_id,
+                                            public_only=cautious or changed_speaker,
                                             last_reply=self._last_said(user_input) if SAID.match(asked) else "",
                                             language=reply_language)
             if said:

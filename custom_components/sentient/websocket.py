@@ -1951,6 +1951,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_house_extras)
     websocket_api.async_register_command(hass, ws_house_note)
     websocket_api.async_register_command(hass, ws_house_note_remove)
+    websocket_api.async_register_command(hass, ws_house_say)
     websocket_api.async_register_command(hass, ws_house_why)
     websocket_api.async_register_command(hass, ws_house_story)
     websocket_api.async_register_command(hass, ws_house_voice)
@@ -2069,6 +2070,60 @@ def ws_house_note_remove(hass: HomeAssistant, connection, msg: dict[str, Any]) -
         connection.send_result(msg["id"], {"removed": unpin(rt, msg["note"])})
 
 
+def _room_speech_permitted(connection) -> Callable[[str], bool]:
+    from homeassistant.auth.permissions.const import POLICY_CONTROL, POLICY_READ
+
+    return lambda entity: all(connection.user.permissions.check_entity(entity, policy)
+                              for policy in (POLICY_READ, POLICY_CONTROL))
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "sentient/house/say",
+    vol.Required("area"): vol.All(str, vol.Length(min=1, max=255)),
+    vol.Required("text"): vol.All(str, str.strip, vol.Length(min=1, max=300)),
+})
+@page_access
+@websocket_api.async_response
+async def ws_house_say(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Say one message in the selected real area, never another room."""
+    from homeassistant.helpers import area_registry as ar
+    from .house_extras import room_speech_candidates, wanted
+
+    entry = _entry(hass)
+    if entry is None:
+        connection.send_error(msg["id"], "not_loaded", "Sentient is not set up")
+        return
+    rt = entry.runtime_data
+    area = msg["area"]
+    permitted = _room_speech_permitted(connection)
+
+    def enabled():
+        return (entry is _entry(hass) and _current(entry).get(CONF_DASHBOARD)
+                and (connection.user.is_admin or not _current(entry).get(CONF_PAGE_ADMIN_ONLY))
+                and _current(entry).get(CONF_DASHBOARD_HOUSE) and wanted(_current(entry), "talk")
+                and not rt.speech.guest_mode and ar.async_get(hass).async_get_area(area) is not None
+                and area not in (_current(entry).get(CONF_OUTDOOR_AREAS) or []))
+
+    if not enabled():
+        connection.send_error(msg["id"], "not_enabled", "Room speech is unavailable")
+        return
+
+    def candidates():
+        return room_speech_candidates(hass, rt, permitted, area=area, live=True) if enabled() else []
+
+    targets = candidates()
+    if not targets:
+        connection.send_result(msg["id"], {"spoken": False, "reason": "no_speaker", "speakers": []})
+        return
+    target = targets[0]
+    result = await rt.speech.async_say(msg["text"], "urgent", [target], source="service",
+                                       strict_targets=True, speaker_allowed=lambda eid: eid in candidates())
+    # A service receipt is not audible playback; return only what the page
+    # needs and never echo household text or private errors.
+    connection.send_result(msg["id"], {"spoken": result.spoken and target in result.speakers,
+                                      "reason": result.reason, "speakers": [target] if target in result.speakers else []})
+
+
 def _house_story(hass: HomeAssistant, connection, msg: dict[str, Any], part: str):
     """The records behind one part of the 3D house, or None once it has been said why not."""
     from .house_extras import wanted
@@ -2162,6 +2217,10 @@ def ws_dashboard(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
     if ((house := result.get("settings", {}).get("house")) is not None
             and entry.runtime_data.options.get(CONF_SPATIAL_OCCUPANCY) and not entry.runtime_data.speech.guest_mode):
         house["occupancy"] = True
+    if house and house.get("talk") and not entry.runtime_data.speech.guest_mode:
+        from .house_extras import room_speech_candidates
+
+        house["speech_targets"] = room_speech_candidates(hass, entry.runtime_data, _room_speech_permitted(connection))
     if house and house["power"]:  # what electricity costs here, so the view can say what a room is costing
         from . import energy
 

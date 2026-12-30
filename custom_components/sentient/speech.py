@@ -597,6 +597,15 @@ class SpeechRouter:
         said = self._subjects.get(subject)
         return said is not None and dt_util.utcnow() - said < within
 
+    def note_cooldown(self, scope: str, when: datetime) -> None:
+        """Persist a bounded, opaque source-specific cooldown in the existing timestamp store."""
+        self._remarks[f"@cooldown:{scope}"] = when
+        self.save_remarks()
+
+    def cooldown_recent(self, scope: str, within: timedelta) -> bool:
+        last = self._remarks.get(f"@cooldown:{scope}")
+        return last is not None and timedelta(0) <= dt_util.utcnow() - last < within
+
     def said_within(self, hours: float) -> list[str]:
         """What was said out loud in the last *hours* (newest first; the last 20 remarks at most)."""
         since = dt_util.utcnow() - timedelta(hours=hours)
@@ -666,7 +675,7 @@ class SpeechRouter:
         way through is tried once more; one cancelled by a privacy change ("forget recent") stays cancelled."""
         generation = self._privacy_generation
         result = await self._async_say(message, priority, targets, source, **kwargs)
-        if (result.reason == "cancelled" and not result.speakers
+        if (result.reason == "cancelled" and not result.speakers and not kwargs.get("strict_targets")
                 and (priority == PRIORITY_URGENT or source == "critical") and kwargs.get("reminder_active") is None
                 and generation < self._privacy_generation
                 and all(g in self._settings_bumps for g in range(generation + 1, self._privacy_generation + 1))):
@@ -687,6 +696,7 @@ class SpeechRouter:
         reminder_active: Callable[[], bool] | None = None,
         written: str | None = None,
         speaker_allowed=None,
+        strict_targets: bool = False,
         observe_route=None,
         announcement_id: str | None = None,
     ) -> SpeechResult:
@@ -711,9 +721,15 @@ class SpeechRouter:
             return held
         # "Echos: alarms and reminders only" is for the house's own chatter; a speaker someone named is theirs to get
         vital = important(source) or (source == "conversation" and bool(targets))
-        if source != "critical":  # safety alerts always use every speaker
-            targets = self.usable(targets, vital) or None  # Echos switched off: their messages go where people are
-        speakers = targets or self.pick_speaker(vital)
+        if strict_targets:
+            # Explicit 3D-room speech must never fall back to another room,
+            # including when a speaker is disabled after a user presses Send.
+            targets = self.usable(targets, vital)
+            speakers = [speaker for speaker in targets if speaker_allowed is None or speaker_allowed(speaker)]
+        else:
+            if source != "critical":  # safety alerts always use every speaker
+                targets = self.usable(targets, vital) or None  # Echos switched off: their messages go where people are
+            speakers = targets or self.pick_speaker(vital)
         # Only the named normal announcement path supplies this policy. Critical and urgent routes bypass it.
         if priority == "normal" and source and (source.startswith("announce:") or source == "followyou"):
             if observe_route is not None and speakers:
@@ -727,7 +743,7 @@ class SpeechRouter:
                     speakers = self.pick_speaker(vital, allowed=speaker_allowed)
                 if initial and not speakers:
                     return self._held("room_excluded", text, source, written=written)
-        else:
+        elif not strict_targets:
             speaker_allowed = None
         if self.profiles is not None and speakers:
             allowed = self.profiles.allowed(speakers, priority, source)

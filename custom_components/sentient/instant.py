@@ -649,15 +649,15 @@ def room_followup(text: str) -> str | None:
     return None
 
 
-async def current_questions(hass, rt, questions, context, *, current) -> str | None:
+async def current_questions(hass, rt, questions, context, *, current, device_id=None, satellite_id=None) -> str | None:
     """One permission lookup, then synchronous fresh readings; all or nothing.
 
     Use the same exact target resolvers as standalone questions. An unavailable,
     stale, ambiguous or unauthorised result never becomes a partial answer.
     """
-    from datetime import timedelta
-
-    from .contact_state import MAX_CURRENT_AGE, answer as opening_answer
+    from .contact_state import answer as opening_answer
+    from .door_history import history_origin
+    from .evidence import current_report
     from .llm_api import _entity_read_permission, clock_words
 
     try:
@@ -682,11 +682,13 @@ async def current_questions(hass, rt, questions, context, *, current) -> str | N
             elif match := _POWER_AFTER_ROOM.fullmatch(question) or STATE.fullmatch(question):
                 want = match["want"].casefold()
                 if want in OPENISH:
-                    said = opening_answer(hass, rt, match["name"], want, readable)
+                    said = opening_answer(hass, rt, match["name"], want, readable,
+                                          allow_private_contact=history_origin(rt.options, context, device_id,
+                                                                              satellite_id, hass=hass))
                 else:
                     state = _one_entity(hass, rt, match["name"], match.groupdict().get("room"))
                     if (state is None or not readable(state.entity_id)
-                            or not timedelta(0) <= now - state.last_reported <= MAX_CURRENT_AGE):
+                            or not current_report(state, now)):
                         return None
                     said = _say_state(state, want)
                 if not said or not said.startswith(("Yes, ", "No, ")):
@@ -700,7 +702,7 @@ async def current_questions(hass, rt, questions, context, *, current) -> str | N
 
 
 async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context | None,
-                       device_id: str | None = None, *, public_only: bool = False,
+                       device_id: str | None = None, *, satellite_id: str | None = None, public_only: bool = False,
                        language: str | None = None, last_reply: str = "") -> str | None:
     """An instant answer, or None for the AI to answer as usual."""
     options = getattr(rt, "options", {}) or {}
@@ -720,11 +722,11 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
     ):
         return None
     guest = bool(getattr(getattr(rt, "speech", None), "guest_mode", False))
-    if not guest and device_id:
+    if not guest and (device_id or satellite_id):
         from .voice_id import private_history
 
         try:
-            guest = bool(private_history(rt, device_id))  # a private room: household records stay out, as for guests
+            guest = bool(private_history(rt, device_id, satellite_id=satellite_id))  # a private room: household records stay out, as for guests
         except Exception:  # noqa: BLE001 - can't tell: be careful
             guest = True
     if lock:
@@ -764,7 +766,16 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
             if want in OPENISH:
                 from .contact_state import answer as opening_answer
 
-                return opening_answer(hass, rt, m.group("name"), want, readable, language)
+                from .door_history import history_origin
+                from .voice_id import private_history
+
+                # Permissions and translation may have awaited: recheck the
+                # origin privacy immediately before allowing the target's
+                # current contact report. A guest/private turn never gains it.
+                allow_private_contact = (not guest and not private_history(rt, device_id, satellite_id=satellite_id)
+                                         and history_origin(options, context, device_id, satellite_id, hass=hass))
+                return opening_answer(hass, rt, m.group("name"), want, readable, language,
+                                      allow_private_contact=allow_private_contact)
             st = _one_entity(hass, rt, m.group("name"), m.groupdict().get("room"))
             if st is None or not readable(st.entity_id):
                 return None
