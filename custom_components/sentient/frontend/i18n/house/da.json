@@ -2755,5 +2755,6 @@
  "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Enkle kalenderoversigter og navngivne lyskommandoer med Fortryd kan nu håndteres lokalt uden en AI-forespørgsel.",
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "Rumannonceringer viser deres leveringsstatus, og svar om døre, vinduer og lys bruger mere pålidelige aflæsninger.",
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Vejrråd bruger konfigurerede dyremålinger, og luftadvarsler husker deres ventetid efter genstart.",
- "The closed 3D house no longer has a gap between floors.": "Det lukkede 3D-hus har ikke længere en sprække mellem etagerne."
+ "The closed 3D house no longer has a gap between floors.": "Det lukkede 3D-hus har ikke længere en sprække mellem etagerne.",
+ "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Lys konverteret fra kontakter tælles nu med i rum og etager uden dobbelttælling."
 }

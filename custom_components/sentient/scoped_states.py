@@ -5,6 +5,7 @@ reading prevents an unqualified count or universal assertion, without naming it.
 """
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 import re
 
@@ -154,6 +155,32 @@ def _contact_kind(classes, labels):
     return "door" if doors else "window" if windows else "uncertain"
 
 
+def _converted_light_source(hass, rt, registry, devices, entry):
+    """A Switch as X light is the shared light, not another raw-switch reading.
+
+    HA records the specific source in integration-owned entity options. Do
+    not infer the link from names or read the source's state. Missing linkage
+    is unverified scope, not a second independent light.
+    """
+    options = entry.options.get("switch_as_x")
+    source = options.get("entity_id") if isinstance(options, Mapping) else None
+    if not isinstance(source, str):
+        return None
+    source = entity_registry.async_resolve_entity_id(registry, source)
+    original = registry.async_get(source) if source else None
+    if (original is None or original.domain != "switch" or original.disabled_by
+            or original.entity_category or original.platform in WRAPPERS):
+        return None
+    device = devices.async_get(original.device_id) if original.device_id else None
+    if (_private_area(rt, area_of(hass, source)) or device and _private_area(rt, device.area_id)
+            or any(sensitive_reading(clean(label)) for label in
+                   (source, original.name, original.original_name, getattr(device, "name", None),
+                    getattr(device, "name_by_user", None), *text_aliases(hass, original))
+                   if isinstance(label, str))):
+        return None
+    return source
+
+
 def answer(hass, rt, q, readable, now) -> str:
     place = resolve(hass, rt, q.scope, q.preposition)
     if place is None:
@@ -172,12 +199,14 @@ def answer(hass, rt, q, readable, now) -> str:
     wanted_classes = _WINDOWS if q.subject == "window" else _DOORS if q.subject == "door" else None
     domain = "light" if wanted_classes is None else "binary_sensor"
     on, off = [], []
+    converted = {}  # one recorded state per physical switch, never two light counts
     for entry in registry.entities.values():
         if entry.domain != domain or area_of(hass, entry.entity_id) not in place.areas:
             continue
         state = hass.states.get(entry.entity_id)
         attrs = state.attributes if state is not None else {}
-        if (entry.platform in WRAPPERS or entry.entity_category
+        is_conversion = not contact_query and entry.platform == "switch_as_x"
+        if (entry.platform in WRAPPERS and not is_conversion or entry.entity_category
                 or any(attrs.get(key) for key in ("entity_id", "group_members", "is_group"))):
             continue  # wrappers/diagnostics may duplicate real devices
         classes = {entry.device_class, entry.original_device_class, attrs.get("device_class")} - {None}
@@ -214,7 +243,21 @@ def answer(hass, rt, q, readable, now) -> str:
             incomplete = True
             continue
         name = re.sub(r"\s+(sensor|contact)$", "", state.name, flags=re.I)
+        if is_conversion:
+            source = _converted_light_source(hass, rt, registry, devices, entry)
+            if source is None:
+                incomplete = True
+                continue
+            converted.setdefault(source, []).append((state.state, name))
+            continue
         (on if state.state == "on" else off).append(name)
+
+    for reports in converted.values():
+        if len({value for value, _ in reports}) != 1:
+            incomplete = True  # disagreeing aliases cannot prove the light's state
+            continue
+        value, name = min(reports, key=lambda row: (row[1].casefold(), row[1]))
+        (on if value == "on" else off).append(name)
 
     # A registered room/floor with no usable standalone report cannot prove that
     # anything is off, shut, or absent. Never broaden the search.

@@ -2755,5 +2755,6 @@
  "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Jednoduché přehledy plánu a příkazy pro konkrétní světla s možností vrácení lze nyní zpracovat místně bez požadavku na AI.",
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "Oznámení do místností zobrazují stav doručení a odpovědi o dveřích, oknech a světlech vycházejí ze spolehlivějších údajů.",
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Rady k počasí využívají nastavené údaje o zvířatech a upozornění na vzduch si po restartu pamatují ochranný interval.",
- "The closed 3D house no longer has a gap between floors.": "Uzavřený 3D dům už nemá mezery mezi podlažími."
+ "The closed 3D house no longer has a gap between floors.": "Uzavřený 3D dům už nemá mezery mezi podlažími.",
+ "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Světla převedená ze spínačů se nyní započítávají do místností a podlaží bez dvojího započtení."
 }

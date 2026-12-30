@@ -2755,5 +2755,6 @@
  "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Enkle kalenderoppsummeringer og navngitte lyskommandoer med Angre kan nå håndteres lokalt uten en KI-forespørsel.",
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "Romannonseringer viser leveringsstatus, og svar om dører, vinduer og lys bruker mer pålitelige avlesninger.",
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Værråd bruker konfigurerte dyreavlesninger, og luftvarsler husker ventetiden etter omstart.",
- "The closed 3D house no longer has a gap between floors.": "Det lukkede 3D-huset har ikke lenger en glipe mellom etasjene."
+ "The closed 3D house no longer has a gap between floors.": "Det lukkede 3D-huset har ikke lenger en glipe mellom etasjene.",
+ "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Lys konvertert fra brytere regnes nå med i rom og etasjer uten dobbelttelling."
 }

@@ -2755,5 +2755,6 @@
  "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Прості зведення розкладу та команди для конкретних світильників зі скасуванням тепер можуть оброблятися локально без запиту до ШІ.",
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "Оголошення в кімнатах показують стан доставки, а відповіді про двері, вікна й освітлення використовують надійніші показання.",
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Поради щодо погоди використовують налаштовані показання датчиків для тварин, а попередження про повітря зберігають інтервал очікування після перезапуску.",
- "The closed 3D house no longer has a gap between floors.": "У закритому 3D-будинку більше немає проміжку між поверхами."
+ "The closed 3D house no longer has a gap between floors.": "У закритому 3D-будинку більше немає проміжку між поверхами.",
+ "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Світильники, перетворені з вимикачів, тепер враховуються в кімнатах і на поверхах без подвійного підрахунку."
 }

@@ -2755,5 +2755,6 @@
  "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "簡単な予定の概要と名前を指定した照明の操作（元に戻す機能付き）を、AIリクエストなしでローカル処理できるようになりました。",
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "部屋へのアナウンスは配信状況を表示し、ドア、窓、照明についての回答はより信頼できる状態情報を使います。",
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "天気の助言は設定済みの動物用センサーの値に基づき、空気の警告は再起動後も再通知までの間隔を記憶します。",
- "The closed 3D house no longer has a gap between floors.": "閉じた3D住宅の階と階の間に隙間がなくなりました。"
+ "The closed 3D house no longer has a gap between floors.": "閉じた3D住宅の階と階の間に隙間がなくなりました。",
+ "Lights converted from switches are now included in room and floor light counts without counting them twice.": "スイッチから変換された照明も、部屋や階ごとの照明数に重複なく含まれるようになりました。"
 }

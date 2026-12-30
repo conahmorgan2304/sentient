@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.44.5": [
+        "Lights converted from switches are now included in room and floor light counts without counting them twice.",
+    ],
     "2.44.4": [
         "Room announcements show their delivery status, and door, window and light answers use more reliable readings.",
         "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.",
