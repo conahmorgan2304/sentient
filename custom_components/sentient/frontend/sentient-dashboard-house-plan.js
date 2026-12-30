@@ -66,6 +66,14 @@ export function wallsOf(home, floor) {
   return walls;
 }
 
+/* The exterior side of an actual wall run, using plan directions rather than
+   the sun's compass heading. Shared walls are never exterior paint targets. */
+export function exteriorSide(wall) {
+  if (!wall.outer || wall.rooms.length !== 1) return null;
+  const r = wall.rooms[0].r;
+  return wall.o === "x" ? (wall.c > (r[1]+r[3])/2 ? "S" : "N") : (wall.c > (r[0]+r[2])/2 ? "E" : "W");
+}
+
 /* Actual wall runs that can host an opening, rather than nominal rectangle sides.
    In a joined room a side may contain open space, or several different wall runs. */
 export function openingRuns(home, room, side, walls = wallsOf(home, room.f)) {
@@ -316,7 +324,8 @@ export function applyRoomSplit(home, room, axis, id, furniture = []) {
   if (!split || home.rooms.some((r) => r.id === id) || home.items.length + furniture.length > 400) return null;
   const old = [...room.r], { first, second, cut } = split;
   const part = {id, name:room.name, f:room.f, r:second, kind:"none", of:room.of || room.id,
-    ...(room.floor && {floor:{...room.floor}}), ...(room.walls && {walls:{...room.walls}})};
+    ...(room.floor && {floor:{...room.floor}}), ...(room.walls && {walls:{...room.walls}}),
+    ...(room.exterior && {exterior:{...room.exterior}})};
   const along = axis === 0 ? "NS" : "EW", far = axis === 0 ? "E" : "S";
   for (const o of home.openings.filter((o) => o.room === room.id)) {
     if (!along.includes(o.side)) {

@@ -216,6 +216,17 @@ button,input,select,textarea{font:inherit;color:inherit}button{background:none;b
 #e-panel p{color:var(--dim);line-height:1.35}#e-panel p.big{color:#fff;font-size:20px;font-weight:300}#e-panel p.warnline{color:#ffc2a3}
 #edit input.nm{width:100%;height:46px;padding:0 14px;border:0;border-radius:12px;background:#02161b;box-shadow:inset 0 0 0 1px var(--edge);font-size:19px;user-select:text}
 #edit button,#edit select,#edit label{touch-action:manipulation}#edit .row{display:flex;flex-wrap:wrap;gap:8px}#edit .row button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--edge);font-size:15px;color:#d5f4f7}
+#edit .catalogue{display:grid;gap:10px;min-width:0}
+#edit .catalogue-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px;align-items:end}
+#edit .catalogue-tools label{display:grid;gap:4px;min-width:0;font-size:13px;color:var(--dim)}
+#edit .catalogue-tools input{width:100%;min-width:0;height:46px;padding:0 8px;border:0;border-radius:12px;background:#02161b;color:#fff;font:inherit;box-shadow:inset 0 0 0 1px var(--edge);user-select:text}
+#edit .catalogue-tools .ghost{min-width:44px;padding:0 10px}
+#edit .catalogue-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#edit .catalogue-results button{display:flex;align-items:center;gap:8px;text-align:left;min-height:52px;padding:8px 10px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--edge);font-size:14px;color:#d5f4f7;overflow-wrap:anywhere}
+#edit .catalogue-results button span{min-width:0}#edit .catalogue-results button svg{flex:0 0 20px}#edit .catalogue-results button small{display:block;color:var(--dim);font-size:12px;margin-top:3px}
+#edit .catalogue-results p{grid-column:1/-1}#edit .catalogue-count{font-size:12px}
+#edit .catalogue :is(button,input,select):focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+@media(max-width:400px){#edit .catalogue-tools{gap:4px}#edit .catalogue-tools .ghost{min-width:44px;padding:0 6px}}
 #edit .nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#edit .nums label{display:grid;gap:4px;font-size:14px;color:var(--dim)}
 #edit select{width:100%;height:46px;padding:0 10px;border:0;border-radius:12px;background:#02161b;color:#fff;font:inherit;box-shadow:inset 0 0 0 1px var(--edge)}
 .num{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px 0;align-items:center}.num span{grid-column:1/-1;font-size:14px;color:var(--dim)}.num button{height:46px;font-size:24px;background:#02161b;border-radius:12px 0 0 12px}.num button:last-child{border-radius:0 12px 12px 0}

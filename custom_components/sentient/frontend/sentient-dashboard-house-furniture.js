@@ -4,6 +4,7 @@
  * front of the house; each quarter takes its back round clockwise, seen from above. An odd eighth leaves r alone and swings the
  * piece about its middle, so a television can stand across a corner.
  */
+import {decor} from "./sentient-dashboard-house-decor.js";
 import {machines} from "./sentient-dashboard-house-machines.js";
 
 /* What a block is made of: a colour, before the room's own light falls on it. 0 is the plain grey of the house itself. */
@@ -234,8 +235,9 @@ export const FURNITURE = {
     at(1, .26, .6, .42, .8), at(.8, .5, .84, .4, .95), at(.6, .74, 1.06, .34, 1.1), at(.38, .97, 1.3, .06, 1.25), tin(w / 2, d / 2, .035, 1.3, 1.36, 1.6, GOLD, .3)]; }],
 };
 Object.assign(FURNITURE, machines({box, bit, tin, dial, split, legs, STUFF:{OAK, DARK, CLOTH, LINEN, QUILT, WHITE, STEEL, GLASS, LEAF, CLAY, BRIGHT, WATER, STONE, RED, GOLD}}));
+Object.assign(FURNITURE, decor({box, bit, tin, STUFF:{OAK, DARK, CLOTH, LINEN, WHITE, STEEL, GLASS, LEAF, CLAY, WATER, STONE, RED, GOLD}}));
 /* What a small thing can stand on, and how high that is. Settling gives each one the height of whatever is under its middle. */
-const TOP = {worktop:.9, sink:.9, table:.75, low:.39, drawers:.83, cabinet:.84, desk:.735, bedside:.505, tv:.43, bookcase:1.3, washer:.875, fridge:1.41, wardrobe:1.42, dishwasher:.875, winecooler:.875, fireplace:.99};
+const TOP = {sidetable:.56, workbench:.94, worktop:.9, sink:.9, table:.75, low:.39, drawers:.83, cabinet:.84, desk:.735, bedside:.505, tv:.43, bookcase:1.3, washer:.875, fridge:1.41, wardrobe:1.42, dishwasher:.875, winecooler:.875, fireplace:.99};
 export const SMALL = ["kettle", "coffee", "microwave", "toaster", "purifier", "diffuser", "tablelamp", "speaker", "mixer", "console"];
 export function settle(home) {
   const under = [...home.rooms.flatMap((room) => usual(room)), ...home.items].filter((piece) => TOP[piece.kind]);
@@ -333,4 +335,30 @@ export const COLOURS = {
   ground:{grass:"#3f7a4c", paving:"#8d9599", blocks:"#8b6a58", decking:"#7d5c40", gravel:"#9a958a", asphalt:"#6b747c", soil:"#5a4636", photo:"#ffffff"},
   outside:{plain:"#c9c2b2", bricks:"#a8553c", stone:"#8f8a80", boards:"#8a6b4a", roof:"#4a4f5c", doors:"#2f6fb0"},
   walls:{plain:"#7a8a90", stripes:"#6f8791", bricks:"#93523c", panels:"#7d8a8a", tiles:"#8fa3a8", dots:"#7b8794", photo:"#ffffff"},
+};
+
+
+/* A decorative object colour changes only its visible material, never its
+   dimensions, links, illumination or the neon outlines. */
+export const PAINTABLE_OUTDOOR = new Set([
+  "woodfence","picket","metalrail","stonewall","gardenbench","hutch","flowerplanter",
+  "picnictable","pergola","gardenstorage","trellisarch","parasol","sunlounger","gardenswing",
+  "shed","box","wheeliebin","compostbin","birdtable","birdbath",
+  "raisedplanter","rabbitrun","dogkennel","sandpit",
+]);
+export const validPaint = (colour) => typeof colour === "string" && /^#[0-9a-f]{6}$/.test(colour);
+export const itemPaint = (item) => PAINTABLE_OUTDOOR.has(item.kind) && validPaint(item.colour) ? item.colour : null;
+export function itemBlockPaint(item, block) {
+  const material=block[7]||0, paint=itemPaint(item);
+  if(!paint||[GLASS,LEAF,BRIGHT,WATER].includes(material))return null;
+  // Keep recognisable mesh, roof, sand, soil and foliage details of the new
+  // structures. Their timber/planter body is the painted surface.
+  if(["raisedplanter","rabbitrun","dogkennel","sandpit"].includes(item.kind)&&![OAK,CLAY].includes(material))return null;
+  return paint;
+}
+export const gardenPaint = (room, main = room) => {
+  const surface = room.floor || main.floor;
+  if (surface?.is === "photo") return null;
+  return validPaint(room.ground_colour) ? room.ground_colour
+    : !room.floor && validPaint(main.ground_colour) ? main.ground_colour : null;
 };

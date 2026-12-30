@@ -555,6 +555,8 @@ def test_house_furniture_is_the_same_list_on_both_sides():
     drawn = re.findall(r'^  (\w+):\["[A-Z]', source.split("export const FURNITURE")[1].split("export const isFurniture")[0], re.M)
     machines = (Path(__file__).parent.parent / "custom_components/sentient/frontend/sentient-dashboard-house-machines.js").read_text(encoding="utf-8")
     drawn += re.findall(r'^    (\w+):\["[A-Z]', machines, re.M)
+    decor = (Path(__file__).parent.parent / "custom_components/sentient/frontend/sentient-dashboard-house-decor.js").read_text(encoding="utf-8")
+    drawn += re.findall(r'^    (\w+):\["[A-Z]', decor, re.M)
     assert sorted(drawn) == sorted(FURNITURE)
 
 
@@ -953,3 +955,75 @@ def test_six_stage27_decorative_items_round_trip_at_separate_garden_levels():
         ],
     }
     assert clean_plan(plan) == plan
+
+
+def test_ten_new_catalogue_items_round_trip():
+    kinds = ("sidetable", "aquarium", "standingmirror", "workbench", "toolchest",
+             "raisedplanter", "rabbitrun", "dogkennel", "sandpit", "gardenfountain")
+    plan = {
+        "floors": [{"id": "f0", "name": "Ground"}],
+        "rooms": [
+            {"id": "home", "name": "House", "f": 0, "r": [0, 0, 20, 6], "kind": "none"},
+            {"id": "yard", "name": "Garden", "f": 0, "r": [0, 6, 20, 20], "kind": "garden", "out": 1},
+            {"id": "patio", "name": "Terrace", "f": 0, "r": [0, 10, 20, 16], "kind": "garden",
+             "out": 1, "of": "yard", "up": .75},
+        ],
+        "openings": [], "stairs": [], "places": {},
+        "items": [
+            {"id": kind, "kind": kind, "f": 0, "r": [i % 5 * 3, z, i % 5 * 3 + 1, z + 1], "turn": 1}
+            for i, kind in enumerate(kinds) for z in [1 if i < 5 else 11]
+        ],
+    }
+    assert clean_plan(plan) == plan
+    for item in plan["items"]:
+        if item["kind"] in ("raisedplanter", "rabbitrun", "dogkennel", "sandpit"):
+            item["colour"] = "#994433"
+    assert clean_plan(plan) == plan
+
+
+def test_outdoor_surface_colours_are_optional_bounded_and_round_trip():
+    from copy import deepcopy
+
+    plan = deepcopy(HOUSE_PLAN)
+    original = deepcopy(plan)
+    plan["rooms"][0]["exterior"] = {"N": "#b4a18c", "W": "#3f505d"}
+    plan["rooms"][2]["ground_colour"] = "#31582e"
+    plan["rooms"].append({"id": "lower", "name": "Garden", "f": 0, "kind": "garden",
+                          "out": 1, "of": plan["rooms"][2]["id"], "r": [0, 6, 4, 8],
+                          "up": -0.4, "shape": [[0, 0], [1, 0], [.8, 1], [0, 1]],
+                          "ground_colour": "#446633"})
+    plan["items"].append({"id": "painted-fence", "kind": "woodfence", "f": 0,
+                          "r": [0, 7, 2, 7.15], "colour": "#a52a2a"})
+    plan["outside"] = {"walls": {"is": "bricks", "colour": "#a8553c"},
+                       "roof": {"colour": "#334455"},
+                       "roof_sides": {"N": "#995533", "S": "#123456"}}
+    assert clean_plan(plan) == plan
+    assert clean_plan(original) == original  # no fields are synthesised for old plans
+    assert _shown_plan(plan, lambda _entity: True) == plan
+    for mutate in [
+        lambda p: p["rooms"][0].update(exterior={"Z": "#ffffff"}),
+        lambda p: p["rooms"][0].update(exterior={"N": "url(javascript:bad)"}),
+        lambda p: p["rooms"][0].update(exterior="red"),
+        lambda p: p["rooms"][2].update(ground_colour="#12"),
+        lambda p: p["rooms"][2].update(ground_colour="#123456\n"),
+        lambda p: p["items"][-1].update(colour=["#123456"]),
+        lambda p: p["outside"].update(roof_sides={"E": "#123456"}),
+        lambda p: p["outside"].update(roof_sides={"N": "#ABCDEF"}),
+    ]:
+        bad = deepcopy(plan)
+        mutate(bad)
+        with pytest.raises(ValueError):
+            clean_plan(bad)
+    wrong_kind = deepcopy(plan)
+    wrong_kind["items"][-1]["kind"] = "chair"
+    wrong_kind["rooms"][0]["ground_colour"] = "#ff0000"
+    wrong_kind["rooms"][2]["exterior"] = {"N": "#ff0000"}
+    cleaned = clean_plan(wrong_kind)
+    assert "colour" not in cleaned["items"][-1]
+    assert "ground_colour" not in cleaned["rooms"][0]
+    assert "exterior" not in cleaned["rooms"][2]
+    cleared = deepcopy(plan)
+    cleared["outside"]["roof_sides"] = {}
+    cleared["rooms"][0]["exterior"] = {}
+    assert "roof_sides" not in clean_plan(cleared)["outside"]
+    assert "exterior" not in clean_plan(cleared)["rooms"][0]

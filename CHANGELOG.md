@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.44.2
+
+- **3D exterior:** choose colours for exposed exterior wall sides, front and back roof slopes, irregular or raised garden sections and selected outdoor furniture. Preserve original geometry, lighting and sensitive material details; existing plans retain their original appearance. Reset to common materials and undo changes before saving.
+- **Catalogue:** searchable, categorised Things and Furniture lists, dimensions, translated labels and convenient navigation for touch and desktop.
+- **Ten new items:** side table, aquarium, standing mirror, workbench, tool chest, raised planter, rabbit run, dog kennel, sandpit and garden fountain, with precise placement on supported garden levels and indoor rooms.
+
 ## 2.44.1
 
 - **Repair evidence:** require two same-fault, same-configuration and same-source sustained recoveries before trust can rise; invalidate evidence on recurrence or a changed configuration. Existing confirmation and protected-device safeguards remain.

@@ -5,8 +5,9 @@
  * front edge is that much lower than its back. With `flat` its
  * underside stays level. One with `side` 1 or 3 is a dial that looks sideways: a wheel.
  */
+import {NEW_OUTDOORS} from "./sentient-dashboard-house-decor.js";
 export const INDOORS = ["dishwasher", "oven", "hood", "mixer", "winecooler", "fireplace", "stove", "boiler", "aircon", "dehumidifier", "hoover", "console", "cinema", "panel", "rack", "battery", "softener", "smoke", "leak"];
-export const OUTDOORS = ["gardenlight", "mower", "solar", "car", "motorbike", "bicycle", "pergola", "veg", "woodfence", "picket", "gardenbench", "hutch", "stonewall", "flowerplanter", "wheeliebin", "trampoline", "gardenswing", "metalrail", "hedge", "greenhouse", "picnictable", "barbecue", "rotaryline", "sunlounger", "waterbutt", "gardentree", "parasol", "gardenstorage", "compostbin", "wheelbarrow", "trellisarch", "birdbath", "birdtable", "hosereel", "gardenslide"];
+export const OUTDOORS = ["gardenlight", "mower", "solar", "car", "motorbike", "bicycle", "pergola", "veg", "woodfence", "picket", "gardenbench", "hutch", "stonewall", "flowerplanter", "wheeliebin", "trampoline", "gardenswing", "metalrail", "hedge", "greenhouse", "picnictable", "barbecue", "rotaryline", "sunlounger", "waterbutt", "gardentree", "parasol", "gardenstorage", "compostbin", "wheelbarrow", "trellisarch", "birdbath", "birdtable", "hosereel", "gardenslide", ...NEW_OUTDOORS];
 /* these look after themselves: on is how they should be, so they are never "left on" and nothing asks for them to be switched off */
 export const STEADY = ["smoke", "leak", "rack", "panel", "battery", "softener", "solar", "boiler", "mower", "car"];
 /* the ones that make a flame or real heat: a tap can put one out, never light it */

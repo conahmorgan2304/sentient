@@ -597,7 +597,7 @@ for (const size of [{width:1280, height:800}, {width:390, height:844}]) {
     await editor.locator("[data-e=twist]").click();
     assert.equal((await peek()).plan.items.find((piece) => piece.kind === "sink").turn, (sink.turn + 1) % 8);
     await editor.locator("[data-e=bin]").click();
-    await editor.locator("[data-add=bunk]").click();
+    await editor.locator("[data-catalogue-query]").fill("bunk");await editor.locator("[data-add=bunk]").click();
     plan = (await peek()).plan;
     assert.deepEqual([plan.items.some((piece) => piece.kind === "sink"), plan.items.filter((piece) => piece.kind === "bunk").length], [false, 1]);
     // a garden four times as long as the house is deep
@@ -1913,7 +1913,7 @@ test("a decorative fence is placed in an irregular garden and its rotation survi
   const ed = page.locator(".house-editor"), peek = () => page.evaluate(() => document.querySelector(".house-editor").editor.peek());
   await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
   await ed.locator("[data-mode=furniture]").click();
-  await ed.locator("[data-add=woodfence]").click();
+  await ed.locator("[data-catalogue-query]").fill("woodfence");await ed.locator("[data-add=woodfence]").click();
   const fence = (await peek()).plan.items.at(-1);
   assert.equal(fence.kind, "woodfence");
   assert.equal(fence.device, undefined, "the fence is drawn furniture, not a claimed device");
@@ -2110,7 +2110,7 @@ test("a blind, a kind of door, curved steps and roof panels are chosen in the ed
   assert.deepEqual([steps.bend, steps.rail, steps.turned], ["curved", "both", 1]);
 
   await ed.locator("[data-mode=furniture]").click();
-  await ed.locator("[data-add=mower]").click();
+  await ed.locator("[data-catalogue-query]").fill("mower");await ed.locator("[data-add=mower]").click();
   const mower = (await peek()).plan.items.at(-1), yard = plan.rooms.find((room) => room.id === "yard").r;
   assert(mower.kind === "mower" && mower.r[1] >= yard[1] - .01 && mower.r[3] <= yard[3] + .01, "in the garden, not in a room");
   await ed.locator("[data-mode=rooms]").click();
@@ -2390,7 +2390,7 @@ test("on a tablet place and rotate a stone wall, planter and wheelie bin then re
   await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
   const {holds}=await module$("ground");
   for (const kind of ["stonewall","flowerplanter","wheeliebin"]) {
-    await ed.locator("[data-mode=furniture]").click(); await ed.locator("[data-add="+kind+"]").click();
+    await ed.locator("[data-mode=furniture]").click(); await ed.locator("[data-catalogue-query]").fill(kind);await ed.locator("[data-add="+kind+"]").click();
     const {plan}=await peek(),item=plan.items.at(-1);assert.equal(item.kind,kind);assert.equal(item.device,undefined);
     assert(holds(plan.rooms[1],(item.r[0]+item.r[2])/2,(item.r[1]+item.r[3])/2));
     await ed.locator("[data-e=twist]").click();assert.notEqual((await peek()).plan.items.at(-1).turn,item.turn);
@@ -2494,7 +2494,7 @@ test("garden play furniture can be added and saved without becoming device contr
   await open(true);const plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"Living room",f:0,r:[0,-3,8,0],kind:"none"},{id:"yard",name:"Garden",f:0,r:[0,0,8,10],kind:"garden",out:1}],openings:[],items:[],stairs:[],places:{}};
   await page.evaluate((plan)=>{settings.house={plan};card.remove();edit();},plan);
   const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
-  for(const kind of ["trampoline","gardenswing"]){await ed.locator("[data-mode=furniture]").click();await ed.locator("[data-add="+kind+"]").click();const o=(await peek()).plan.items.at(-1);assert.equal(o.kind,kind);assert.equal(o.device,undefined);assert(o.r[1]>=0);}
+  for(const kind of ["trampoline","gardenswing"]){await ed.locator("[data-mode=furniture]").click();await ed.locator("[data-catalogue-query]").fill(kind);await ed.locator("[data-add="+kind+"]").click();const o=(await peek()).plan.items.at(-1);assert.equal(o.kind,kind);assert.equal(o.device,undefined);assert(o.r[1]>=0);}
   const expected=(await peek()).plan.items;await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan.items,expected);
 }));
 
@@ -2518,7 +2518,7 @@ for(const [group,kinds,out] of [["interior",["shoerack","coatstand","laundrybask
     await page.evaluate((plan)=>{settings.house={plan};card.remove();edit();},plan);
     const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
     for(const kind of kinds){
-      await ed.locator("[data-mode=furniture]").click(); await ed.locator("[data-add="+kind+"]").click();
+      await ed.locator("[data-mode=furniture]").click(); await ed.locator("[data-catalogue-query]").fill(kind);await ed.locator("[data-add="+kind+"]").click();
       const o=(await peek()).plan.items.at(-1),room=plan.rooms[out?1:0];assert.equal(o.kind,kind);assert.equal(o.device,undefined);assert.equal(await ed.locator("[data-s=device]").count(),0);
       assert(o.r[0]>=room.r[0]&&o.r[1]>=room.r[1]&&o.r[2]<=room.r[2]&&o.r[3]<=room.r[3],kind);
       await ed.locator("[data-e=twist]").click();assert.notEqual((await peek()).plan.items.at(-1).turn,o.turn);
@@ -3029,7 +3029,7 @@ for(const [group,kinds,out] of [["interior",STAGE16_INDOOR,false],["garden",STAG
     await page.evaluate(plan=>{settings.house={plan};card.remove();edit();},plan);
     const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
     for(const kind of kinds){
-      await ed.locator("[data-mode=furniture]").click();await ed.locator("[data-add="+kind+"]").click();
+      await ed.locator("[data-mode=furniture]").click();await ed.locator("[data-catalogue-query]").fill(kind);await ed.locator("[data-add="+kind+"]").click();
       const current=(await peek()).plan.items.at(-1),room=plan.rooms[out?1:0];assert.equal(current.kind,kind);assert.equal(current.device,undefined);
       assert.equal(await ed.locator("[data-s=device]").count(),0);assert.equal(await ed.locator("[data-s=start]").count(),0);
       assert(current.r[0]>=room.r[0]&&current.r[1]>=room.r[1]&&current.r[2]<=room.r[2]&&current.r[3]<=room.r[3],kind);
@@ -3362,7 +3362,7 @@ for(const [group,kinds,out] of [["indoor",STAGE21_INDOOR,false],["garden shade a
     const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
     const {groundOf,precisePieceSpot}=await module$("ground");
     for(const [i,kind] of kinds.entries()){
-      await ed.locator("[data-mode=furniture]").click();await ed.locator("[data-add="+kind+"]").click();
+      await ed.locator("[data-mode=furniture]").click();await ed.locator("[data-catalogue-query]").fill(kind);await ed.locator("[data-add="+kind+"]").click();
       const current=(await peek()).plan.items.at(-1);assert.equal(current.kind,kind);assert.equal(current.device,undefined);
       assert.equal(await ed.locator("[data-s=device]").count(),0);assert.equal(await ed.locator("[data-s=start]").count(),0);
       await ed.locator("[data-e=twist]").click();
@@ -3773,7 +3773,7 @@ for(const [group,kinds,out] of [["indoor",STAGE27_INDOOR,false],["garden bird fi
     const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
     const {groundOf,precisePieceSpot}=await module$("ground");
     for(const [i,kind] of kinds.entries()){
-      await ed.locator("[data-mode=furniture]").click();await ed.locator("[data-add="+kind+"]").click();
+      await ed.locator("[data-mode=furniture]").click();await ed.locator("[data-catalogue-query]").fill(kind);await ed.locator("[data-add="+kind+"]").click();
       const current=(await peek()).plan.items.at(-1);assert.equal(current.kind,kind);assert.equal(current.device,undefined);
       assert.equal(await ed.locator("[data-s=device]").count(),0);assert.equal(await ed.locator("[data-s=start]").count(),0);
       await ed.locator("[data-e=twist]").click();
@@ -3902,7 +3902,7 @@ test("a phone can add, undo and reopen an object beside the notch in a large gar
   const ed = page.locator(".house-editor"), peek = () => page.evaluate(() => document.querySelector(".house-editor").editor.peek());
   await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
   await ed.locator("[data-mode=furniture]").tap();
-  await ed.locator("[data-add=birdbath]").tap();
+  await ed.locator("[data-catalogue-query]").fill("birdbath");await ed.locator("[data-add=birdbath]").tap();
   const placed = (await peek()).plan, item = placed.items[0];
   assert.equal(placed.items.length, 1);
   assert.equal(item.kind, "birdbath");
@@ -3961,3 +3961,294 @@ for (const [device, size] of [["phone", {width:390, height:844}], ["tablet", {wi
     assert.deepEqual(await page.evaluate(() => calls), [], "navigation is not a device command");
   }, device !== "desktop"));
 }
+
+const NEW_STATIC_KINDS=["sidetable","aquarium","standingmirror","workbench","toolchest","raisedplanter","rabbitrun","dogkennel","sandpit","gardenfountain"];
+test("catalogue covers the whole legacy and new inventory, with translated labels and helpful synonyms",async()=>{
+  const {CATEGORIES,itemsFor}=await module$("catalogue"),{FURNITURE}=await module$("furniture");
+  const {NEW_DECOR}=await module$("decor");
+  const structures=[["stairs","Stairs",.9,2],["shed","Shed",1.8,1.4],["round","Simple trampoline",2.4,2.4],["pond","Pond",.9,.9],["box","Box",1,.6],["steps","Steps",1,.75]];
+  const args={mode:"things",hasGarden:true,category:"all",query:""};
+  const all=itemsFor(structures,args),keys=all.map(r=>r.kind);
+  assert.equal(new Set(keys).size,keys.length);
+  assert.deepEqual(keys.sort(),Object.keys(FURNITURE).concat(structures.map(r=>r[0])).sort());
+  const actual=CATEGORIES.flatMap(row=>row[2]);
+  assert.deepEqual(actual.slice().sort(),keys.sort(),"categories classify every known piece exactly once");
+  assert.deepEqual(NEW_DECOR,NEW_STATIC_KINDS);
+  const pageWords=JSON.parse(await fs.readFile(join(root,"i18n/en.json"),"utf8"));
+  const houseWords=JSON.parse(await fs.readFile(join(root,"i18n/house/en.json"),"utf8"));
+  for(const name of [...all.map(r=>r.name),...CATEGORIES.map(r=>r[1])])assert(pageWords.includes(name)||houseWords.includes(name),name);
+  assert(itemsFor(structures,{...args,query:"fish tank",category:"outside"}).some(r=>r.kind==="aquarium"));
+  assert(itemsFor(structures,{...args,query:"rabbit pen"}).some(r=>r.kind==="rabbitrun"));
+  assert(itemsFor(structures,{...args,query:"wózek",translate:text=>text==="Tool chest"?"Wózek narzędziowy":text}).some(r=>r.kind==="toolchest"));
+  assert.equal(itemsFor(structures,{...args,query:"notavalidobject"}).length,0);
+  assert(!itemsFor(structures,{...args,hasGarden:false}).some(r=>r.kind==="steps"));
+});
+
+test("ten new things have distinct finite geometry, no device binding, and render at garden levels",async()=>{
+  const {FURNITURE,blocksOf}=await module$("furniture"),{OUTDOORS,INDOORS,BURNS}=await module$("machines"),{canWork,linksOf}=await module$("live");
+  const {squeeze}=await module$("plan"),{buildFloor}=await module$("model");
+  const unique=new Set(),home={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"House",r:[0,0,20,6],f:0,kind:"none"},
+    {id:"yard",name:"Garden",r:[0,6,20,20],f:0,kind:"garden",out:1},{id:"patio",name:"Garden",r:[0,10,20,16],f:0,kind:"garden",out:1,of:"yard",up:.75}],
+    openings:[],items:[],stairs:[],lamps:[],things:[],cameras:[],contacts:[],places:{}};
+  for(const [i,kind] of NEW_STATIC_KINDS.entries()){
+    assert.equal(OUTDOORS.includes(kind),i>=5);assert(!INDOORS.includes(kind)&&!BURNS.includes(kind)&&!canWork({kind}),kind);
+    const [,w,d]=FURNITURE[kind];
+    for(const [width,depth] of [[w,d],[.1,.1],[6,3],[.1,6],[6,.1]])for(const turn of [0,1,2,3,4,5,6,7]){
+      const blocks=blocksOf({kind,r:[0,0,width,depth],turn});
+      assert(blocks.length>=5&&blocks.length<=65,kind);
+      assert(blocks.every(b=>b.every(Number.isFinite)&&b[0]>=-1e-6&&b[1]>=-1e-6&&b[2]>=-1e-6&&b[3]<=width+1e-6&&b[5]<=depth+1e-6&&b[0]<b[3]&&b[1]<b[4]&&b[2]<b[5]),kind);
+      if(turn%2)assert(blocks.every(b=>b.about?.every(Number.isFinite)),kind);
+    }
+    unique.add(JSON.stringify(FURNITURE[kind][3](1,1)));
+    const x=.5+(i%5)*3.4,z=i<5?1:11;
+    home.items.push({id:kind,kind,f:0,r:[x,z,x+w,z+d],turn:1});
+  }
+  assert.equal(unique.size,NEW_STATIC_KINDS.length);
+  const placed=squeeze(structuredClone(home));for(const [i,item] of placed.items.entries())assert.equal(item.lift,i>=5?.75:0,item.kind);
+  const a=buildFloor({...placed,items:[]},0,{}).mesh.geometry.attributes.position.array,b=buildFloor(placed,0,{}).mesh.geometry.attributes.position.array;
+  assert(b.every(Number.isFinite));assert((b.length-a.length)/3>500&&(b.length-a.length)/3<30000,"bounded static geometry");
+  assert.deepEqual(linksOf({states:{},entities:{}},{things:[],lamps:[],climate:[]},placed),[]);
+});
+
+for(const [device,size,touch,lang] of [["desktop",{width:1280,height:820},false,"en"],["tablet",{width:1024,height:768},true,"en"],["phone",{width:390,height:844},true,"pl"]]){
+  test(`searchable Things catalogue on ${device}: search, add, back, undo, save and reopen`,async()=>withPage(size,async({page,open})=>{
+    await open(true);
+    const plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"Living room",f:0,r:[0,0,12,6],kind:"none"},{id:"yard",name:"Garden",f:0,r:[0,6,12,20],kind:"garden",out:1},
+      {id:"patio",name:"Terrace",f:0,r:[0,10,12,17],kind:"garden",out:1,of:"yard",up:.75,shape:[[0,0],[1,0],[1,1],[.65,1],[.65,.6],[.35,.6],[.35,1],[0,1]]}],openings:[],items:[],stairs:[],places:{}};
+    await page.evaluate(([plan,lang])=>{settings.house={plan};card._hass.language=lang;card._hass.locale={...card._hass.locale,language:lang};card.remove();edit();},[plan,lang]);
+    const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());
+    const click=loc=>touch?loc.tap():loc.click();
+    await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+    await click(ed.locator("[data-mode=things]"));
+    assert.equal(await ed.locator("[data-catalogue-category]").inputValue(),"structures");
+    assert(await ed.locator("[data-add=stairs]").isVisible());
+    assert.equal(await ed.locator("[data-add=aquarium]").count(),0);
+    assert((await ed.locator("[data-add]").count())<20);
+    const search=ed.locator("[data-catalogue-query]");
+    if(lang==="pl")await page.waitForFunction(()=>document.querySelector(".house-editor").shadowRoot.querySelector("[data-catalogue-category]").selectedOptions[0].textContent==="Konstrukcje i granice");
+    await search.fill(lang==="pl"?"fontanna":"water feature");
+    assert.equal(await ed.locator("[data-catalogue-category]").inputValue(),"all");
+    assert.equal(await ed.locator("[data-add=gardenfountain]").count(),1);
+    await click(ed.locator("[data-e=catalogue-clear]"));
+    assert.equal(await search.inputValue(),"");assert.equal(await ed.locator("[data-catalogue-category]").inputValue(),"structures");
+    await search.fill("zzzzzz");assert.equal(await ed.locator("[data-add]").count(),0);
+    await search.press("Escape");assert.equal(await search.inputValue(),"");assert.equal(await ed.count(),1);
+    await search.fill("fish tank");
+    const before=await peek(),target=ed.locator("[data-add=aquarium]");
+    assert.equal(await target.count(),1);
+    assert((await target.boundingBox()).height>=44);
+    await click(target);
+    const interior=(await peek()).plan.items.at(-1);assert.equal(interior.kind,"aquarium");assert.equal(interior.device,undefined);assert(interior.r[1]<6);
+    await click(ed.locator("[data-e=catalogue-back]"));
+    assert.equal(await ed.locator("[data-mode=things]").getAttribute("aria-pressed"),"true");assert.equal(await search.inputValue(),"fish tank");
+    await search.fill("rabbit pen");
+    await click(ed.locator("[data-add=rabbitrun]"));
+    const placed=(await peek()).plan,run=placed.items.at(-1),{groundOf,precisePieceSpot}=await module$("ground"),G=groundOf(placed,0);
+    assert.equal(run.kind,"rabbitrun");assert.equal(run.device,undefined);const cx=(run.r[0]+run.r[2])/2,cz=(run.r[1]+run.r[3])/2,host=G.owner(cx,cz)?.room;
+    assert(host?.out);assert.deepEqual(precisePieceSpot(placed,host,run,cx-host.r[0],cz-host.r[1],placed.items,G),run.r);
+    assert((await peek()).undo>before.undo);
+    await click(ed.locator("[data-e=undo]"));assert.equal((await peek()).plan.items.length,1);
+    await click(ed.locator("[data-e=redo]"));assert.deepEqual((await peek()).plan,placed);
+    if(process.env.SENTIENT_CATALOGUE_PLAN&&device==="desktop")await fs.writeFile(process.env.SENTIENT_CATALOGUE_PLAN,JSON.stringify(placed));
+    await click(ed.locator("[data-e=save]"));await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+    await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+    assert.deepEqual((await peek()).plan,placed);
+    if(process.env.SHOTS)await page.screenshot({path:join(process.env.SHOTS,`house-catalogue-${device}.png`)});
+  },touch));
+}
+
+test("all ten new decorative items can be placed from Things on a tablet, and outside pieces never fall into a room",async()=>withPage({width:900,height:768},async({page,open})=>{
+  await open(true);
+  const plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"House",f:0,r:[0,0,20,6],kind:"none"},{id:"yard",name:"Garden",f:0,r:[0,6,20,20],kind:"garden",out:1},{id:"patio",name:"Terrace",f:0,r:[0,9,20,17],kind:"garden",out:1,of:"yard",up:.5}],openings:[],items:[],stairs:[],places:{}};
+  await page.evaluate(plan=>{settings.house={plan};card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());
+  await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const {groundOf,precisePieceSpot}=await module$("ground");
+  for(const [i,kind] of NEW_STATIC_KINDS.entries()){
+    await ed.locator("[data-mode=things]").tap();await ed.locator("[data-catalogue-query]").fill(kind);await ed.locator(`[data-add=${kind}]`).tap();
+    const p=(await peek()).plan,item=p.items.at(-1);
+    assert.equal(item.kind,kind);assert.equal(item.device,undefined);
+    assert.equal(await ed.locator("[data-s=device]").count(),0);
+    const x=(item.r[0]+item.r[2])/2,z=(item.r[1]+item.r[3])/2,G=groundOf(p,0);
+    const host=i<5?p.rooms[0]:G.owner(x,z)?.room;
+    assert(host&&!!host.out===(i>=5),kind);
+    assert.deepEqual(precisePieceSpot(p,host,item,x-host.r[0],z-host.r[1],p.items,i>=5?G:null),item.r,kind);
+    const paintable=["raisedplanter","rabbitrun","dogkennel","sandpit"].includes(kind);
+    assert.equal(await ed.locator("[data-item-tint]").count(),paintable?1:0,kind);
+    if(paintable){
+      await ed.locator("[data-item-tint]").evaluate(input=>{input.value="#994433";input.dispatchEvent(new Event("change",{bubbles:true}));});
+      const painted=(await peek()).plan.items.at(-1);
+      assert.equal(painted.colour,"#994433",kind);
+      assert.deepEqual(painted.r,item.r,kind);
+    }
+  }
+  const saved=(await peek()).plan;
+  assert.equal(saved.items.length,10);
+  if(process.env.SENTIENT_CATALOGUE_PLAN)await fs.writeFile(process.env.SENTIENT_CATALOGUE_PLAN.replace(".json","-all.json"),JSON.stringify(saved));
+  await ed.locator("[data-e=save]").tap();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  assert.deepEqual((await peek()).plan,saved);
+  // Remove garden from the synthetic setup and make sure a garden item is not
+  // silently placed in the house even when no valid ground exists.
+  await ed.locator("[data-e=leave]").tap();await page.waitForFunction(()=>!document.querySelector(".house-editor"));
+  await page.evaluate(plan=>{plan.rooms=plan.rooms.filter(r=>!r.out);settings.house={plan};edit();},plan);
+  await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  await ed.locator("[data-mode=things]").tap();await ed.locator("[data-catalogue-query]").fill("rabbitrun");await ed.locator("[data-add=rabbitrun]").tap();
+  assert.equal((await peek()).plan.items.length,0);assert.match((await peek()).state,/clear space/);assert(await ed.locator("[data-e=save]").isDisabled());
+},true));
+
+
+test("outdoor paint changes only the intended baked surface materials, not geometry or lighting",async()=>{
+  const {buildFloor,shellOf}=await module$("model"),{squeeze}=await module$("plan");
+  const home={floors:[{id:"f",name:"Ground"}],
+    rooms:[{id:"house",name:"House",f:0,r:[0,0,4,3],kind:"none"},
+      {id:"wing",name:"Wing",f:0,r:[4,0,6,3],kind:"none"},
+      {id:"yard",name:"Garden",f:0,r:[0,3,6,8],kind:"garden",out:1},
+      {id:"lower",name:"Garden",f:0,r:[0,5,5,8],kind:"garden",out:1,of:"yard",up:-.5,shape:[[0,0],[1,0],[.8,1],[0,1]]}],
+    openings:[],stairs:[],items:[{id:"fence",kind:"woodfence",f:0,r:[1,6,3,6.14]}],lamps:[],things:[],cameras:[],contacts:[],places:{},
+    outside:{walls:{is:"bricks",colour:"#a8553c"},roof:{colour:"#334455"}}};
+  const changed=structuredClone(home);
+  changed.rooms[0].exterior={N:"#ee2211",E:"#eeeeee"}; // the shared E wall is not exterior
+  changed.rooms[2].ground_colour="#227722";
+  changed.rooms[3].ground_colour="#887744";
+  changed.items[0].colour="#554477";
+  changed.outside.roof_sides={N:"#1166cc"};
+  const a=squeeze(structuredClone(home)),b=squeeze(changed),f1=buildFloor(a,0,{}),f2=buildFloor(b,0,{});
+  const g1=f1.mesh.geometry,g2=f2.mesh.geometry;
+  for(const attr of ["position","normal","aA","ao","sun","l0","l1","l2"])assert.deepEqual(g1.attributes[attr].array,g2.attributes[attr].array,attr);
+  assert.deepEqual(g1.index.array,g2.index.array);
+  const C=g2.attributes.aC.array,A=g2.attributes.aA.array,P=g2.attributes.position.array;
+  let upper=0,lower=0,fence=0;
+  for(let i=0;i<P.length/3;i++)if(C[i*4+3]>.5){
+    if(A[i*4+1]===3&&P[i*3+1]>-.1)upper++;
+    if(A[i*4+1]===3&&P[i*3+1]<-.1)lower++;
+    if(A[i*4+1]<=0&&P[i*3+2]>=b.items[0].r[1]-.2&&P[i*3+2]<=b.items[0].r[3]+.2)fence++;
+  }
+  assert(upper&&lower&&fence,"grass, lower section and fence receive actual tint attributes");
+  const s1=shellOf(a,0,{},f1),s2=shellOf(b,0,{},f2),x=s1.mesh.geometry,y=s2.mesh.geometry;
+  for(const attr of ["position","normal","aK"])assert.deepEqual(x.attributes[attr].array,y.attributes[attr].array,attr);
+  assert.deepEqual(x.index.array,y.index.array);
+  assert(x.attributes.aPaint.array.every(v=>v===0));
+  const paint=y.attributes.aPaint.array,K=y.attributes.aK.array,N=y.attributes.normal.array,points=y.attributes.position.array;
+  let front=0,roof=0;
+  for(let i=0;i<K.length/2;i++)if(paint[i*4+3]>.5){
+    if(K[i*2]===0){front++;assert.equal(N[i*3+2],-1);assert(points[i*3]<b.rooms[0].r[2]+.2);}
+    else{roof++;assert.equal(K[i*2],2);assert(N[i*3+2]<0);}
+  }
+  assert(front&&roof,"only the selected exterior run and front roof slope receive their own colours");
+});
+
+test("on a touch tablet paint and reopen exterior walls, roof slopes, irregular garden levels and a fence",async()=>withPage({width:900,height:1000},async({page,openLayout})=>{
+  const plan={floors:[{id:"f",name:"Ground"}],
+    rooms:[{id:"house",name:"House",f:0,r:[0,0,4,3],kind:"none"},
+      {id:"wing",name:"Wing",f:0,r:[4,0,6,3],kind:"none"},
+      {id:"yard",name:"Garden",f:0,r:[0,3,6,8],kind:"garden",out:1},
+      {id:"lower",name:"Garden",f:0,r:[0,5,5,8],kind:"garden",out:1,of:"yard",up:-.5,shape:[[0,0],[1,0],[.8,1],[0,1]]}],
+    openings:[],stairs:[],items:[{id:"fence",kind:"woodfence",f:0,r:[1,6,3,6.14]}],places:{}};
+  await openLayout(plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());
+  const tap=async(x,z)=>{const {s,ox,oy}=await peek(),box=await ed.locator("svg.board").boundingBox();await page.touchscreen.tap(box.x+ox+x*s,box.y+oy+z*s);};
+  const colour=async(selector,value)=>ed.locator(selector).evaluate((input,value)=>{input.value=value;input.dispatchEvent(new Event("change",{bubbles:true}));},value);
+  await ed.locator("details.paint summary").click();
+  await ed.locator("select[data-coat=walls]").selectOption("bricks");
+  await ed.locator("[data-coat=roof]").check();
+  await colour("[data-brush=roof]","#334455");
+  await colour('[data-roof-tint="N"]',"#1166cc");
+  await colour('[data-roof-tint="S"]',"#995533");
+  await ed.locator('[data-reset-roof="S"]').click();
+  assert.deepEqual((await peek()).plan.outside.roof_sides,{N:"#1166cc"});
+  await tap(2,1.5);
+  assert.equal((await peek()).sel.id,"house");
+  assert.equal(await ed.locator('[data-exterior-wall="E"]').count(),0,"shared interior wall cannot be painted from the exterior controls");
+  await colour('[data-exterior-wall="N"]',"#aa3322");
+  await colour('[data-exterior-wall="W"]',"#667788");
+  await ed.locator('[data-reset-wall="W"]').click();
+  assert.deepEqual((await peek()).plan.rooms[0].exterior,{N:"#aa3322"});
+  assert.equal(await ed.locator('[data-exterior-preview="house-N"]').getAttribute("stroke"),"#aa3322");
+  await tap(3,4);
+  assert.equal((await peek()).sel.id,"yard");
+  await colour("[data-ground-tint]","#336633");
+  await tap(3.5,6.8);
+  assert.equal((await peek()).sel.id,"lower");
+  await colour("[data-ground-tint]","#886644");
+  await ed.locator("[data-reset-ground]").click();
+  assert.equal((await peek()).plan.rooms[3].ground_colour,undefined);
+  await ed.locator("[data-e=undo]").click();
+  assert.equal((await peek()).plan.rooms[3].ground_colour,"#886644");
+  assert.equal(await ed.locator('[data-ground-preview="lower"]').getAttribute("fill"),"#886644");
+  await ed.locator("[data-mode=furniture]").click();
+  await tap(2,6.07);
+  assert.equal((await peek()).sel.id,"fence");
+  await colour("[data-item-tint]","#554477");
+  assert.equal(await ed.locator('[data-item-preview="fence"]').getAttribute("fill"),"#554477");
+  await ed.locator("[data-reset-item]").click();
+  assert.equal((await peek()).plan.items[0].colour,undefined);
+  await ed.locator("[data-e=undo]").click();
+  assert.equal((await peek()).plan.items[0].colour,"#554477");
+  const expected=(await peek()).plan;
+  assert.deepEqual(expected.rooms.map(r=>r.r),plan.rooms.map(r=>r.r));
+  assert.deepEqual(expected.items[0].r,plan.items[0].r);
+  assert.equal(await page.evaluate(()=>window.saved),null,"nothing sent until Save");
+  await ed.locator("[data-e=save]").click();
+  await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  const saved=await page.evaluate(()=>window.saved.plan);
+  assert.deepEqual(saved,expected);
+  await openLayout(saved);
+  assert.deepEqual((await peek()).plan,expected);
+  await tap(2,1.5);
+  assert.equal(await ed.locator('[data-exterior-wall="N"]').inputValue(),"#aa3322");
+},true));
+
+test("the actual WebGL shaders visibly recolour the selected shell and outdoor model",async()=>withPage({width:900,height:1000},async({page,openLayout})=>{
+  const plan={floors:[{id:"f",name:"Ground"}],
+    rooms:[{id:"house",name:"House",f:0,r:[0,0,4,3],kind:"none"},
+      {id:"yard",name:"Garden",f:0,r:[0,3,4,8],kind:"garden",out:1}],
+    openings:[],stairs:[],items:[{id:"fence",kind:"woodfence",f:0,r:[1,6,3,6.14]}],places:{}};
+  await openLayout(plan);
+  const result=await page.evaluate(async plan=>{
+    const {T}=await import("/sentient_frontend/vendor/three-r170.js");
+    const {buildFloor,shellOf,NO_PICTURE}=await import("/sentient_frontend/sentient-dashboard-house-model.js");
+    const {squeeze}=await import("/sentient_frontend/sentient-dashboard-house-plan.js");
+    const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});
+    renderer.setSize(320,240,false);
+    const gl=renderer.getContext(),cam=new T.OrthographicCamera(-6,6,4.5,-4.5,.1,100);
+    const render=(painted,which)=>{
+      const data=structuredClone(plan);
+      if(painted){
+        data.rooms[0].exterior={N:"#ff8844",W:"#ddaa55"};
+        data.rooms[1].ground_colour="#ddaa44";
+        data.items[0].colour="#cc3377";
+        data.outside={roof_sides:{N:"#7799dd"}};
+      }
+      const home=squeeze({...data,lamps:[],things:[],cameras:[],contacts:[]});
+      const uni={uRes:{value:new T.Vector2(320,240)},uPx:{value:1},uT:{value:0},uRain:{value:0},uM:{value:80},uOut:{value:1},
+        uLow:{value:new T.Vector2(-1,.1)},uPic:{value:NO_PICTURE}};
+      const F=buildFloor(home,0,uni),scene=new T.Scene();
+      let shell;
+      if(which==="shell"){
+        cam.position.set(-5,8,-11);cam.lookAt(0,1,0);
+        shell=shellOf(home,0,uni,F);
+        shell.u.uCut.value=5;
+        scene.add(shell.mesh);
+      }else{
+        cam.position.set(3,10,8);cam.lookAt(0,0,2);
+        // Real sunlight visibility is baked before any coloured outdoor surface
+        // can be lit. Use exactly the same overhead sun for both renders.
+        F.shine([0,1,0],Infinity);
+        F.u.uSun.value.set(.7,.7,.7);
+        scene.add(F.mesh);
+      }
+      renderer.render(scene,cam);
+      const pixels=new Uint8Array(320*240*4);
+      gl.readPixels(0,0,320,240,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+      for(const mesh of [F.mesh,shell?.mesh].filter(Boolean)){mesh.geometry.dispose();mesh.material.dispose();}
+      return pixels;
+    };
+    const diff=(a,b)=>{let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>10)n++;return n;};
+    const shell=diff(render(false,"shell"),render(true,"shell")),garden=diff(render(false,"ground"),render(true,"ground"));
+    renderer.dispose();
+    return {shell,garden};
+  },plan);
+  assert(result.shell>100&&result.garden>100,JSON.stringify(result));
+  console.log("actual changed pixels",result);
+}));
