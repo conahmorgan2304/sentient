@@ -139,6 +139,7 @@
  "Backup": "Yedekleme",
  "Baseline forecast": "Temel tahmin",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Bekleme moduna giren pil kameraları ve diğerleri, uyanıncaya kadar eski veya siyah bir resim gösterir, böylece yapay zeka bundan yanıt verir (“sürücü boş”). Onları uyandıracak eylemler ekle (bir uyandırma veya yenileme düğmesine basmak, bir akışı açmak, bir komut dosyasını çalıştırmak); {{ camera }}, bakılan kameradır ve Sentient önce onları çalıştırır ve yeni bir resim bekler. Her kamera en fazla dakikada bir kez uyandırılır. Eylem yok: kapalı.",
+ "Battery replacement planning": "Pil değiştirme planı",
  "Because": "Çünkü",
  "Bins check": "Çöp kutusu kontrolü",
  "Books & docs": "Kitaplar & belgeler",
@@ -603,6 +604,7 @@
  "Manuals & documents": "Kılavuzlar & belgeler",
  "Marked": "işaretlendi",
  "Match level changed to": "Maç seviyesi şu şekilde değiştirildi",
+ "May fall below {a}% by {b} at the recent rate (now {c}%)": "Son düşüş hızına göre {b} tarihine kadar %{a} altına inebilir (şu an %{c})",
  "Median reviewed timing: {a}": "İncelenen sürelerin medyanı: {a}",
  "Mem": "RAM",
  "Memories": "Hatıralar",
@@ -1606,6 +1608,7 @@
  "Top of the stairs": "Merdivenin üstü",
  "Other room": "Diğer oda",
  "Stairs": "Merdiven",
+ "Seven-day forecasts checked against daily readings: {a} low as predicted, {b} false alarms, {c} missed lows, {d} correctly clear, {e} unverified": "Günlük ölçümlerle denetlenen yedi günlük tahminler: {a} beklendiği gibi düşük, {b} yanlış alarm, {c} kaçırılan düşük seviye, {d} doğru normal, {e} doğrulanmamış",
  "Shed": "Kulübe",
  "Trampoline": "Trambolin",
  "Box": "Kutu",
@@ -1948,5 +1951,11 @@
  "False alarm": "Yanlış alarm",
  "These tests use made-up examples. Household improvements are unverified.": "Bu sınamalar uydurma örnekler kullanır. Evdeki iyileşmeler doğrulanmadı.",
  "Announcement room exclusions": "Duyuruların dışında tutulan odalar",
- "Show the picture": "Resmi göster"
+ "Show the picture": "Resmi göster",
+ "Format, decision or local evidence check failed": "Biçim, karar veya yerel kanıt kontrolü başarısız",
+ "More real comparisons needed": "Daha fazla gerçek karşılaştırma gerekli",
+ "Insufficient independent evidence": "Bağımsız kanıt yetersiz",
+ "More consistent reviews needed": "Daha fazla tutarlı inceleme gerekli",
+ "Checked and reviewed, not proven accurate": "Kontrol edildi ve incelendi, doğruluğu kanıtlanmadı",
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} gerçek karşılaştırma; yerel kontroller {d}/{e} özgün, {f}/{e} alternatif; kabul edilen incelemeler {g}/{h}. {i}"
 }

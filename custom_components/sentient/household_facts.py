@@ -726,6 +726,15 @@ def _figure(value: float, unit: str) -> str:
     return f"{round(value, 1):g}{unit}"
 
 
+def room_sensor_candidates(hass, area, sensor_class) -> list[str]:
+    """Potential current area measurements before exposure/permission filtering."""
+    registry = entity_registry.async_get(hass)
+    return [s.entity_id for s in hass.states.async_all("sensor")
+            if s.attributes.get("device_class") == sensor_class
+            and area_of(hass, s.entity_id) == area.id
+            and not getattr(registry.async_get(s.entity_id), "entity_category", None)]
+
+
 def _current_room_sensor(hass, rt, area, readable, now, sensor_class, *, max_age=STALE_READING):
     """One fresh, readable sensor selected by area configuration or unique device class."""
     if heating._private_area(rt, area.id):
@@ -736,11 +745,7 @@ def _current_room_sensor(hass, rt, area, readable, now, sensor_class, *, max_age
     if getattr(area, f"{sensor_class}_entity_id", None):
         source = heating._room_sensor(hass, area, readable, sensor_class)
     else:
-        registry = entity_registry.async_get(hass)
-        candidates = [s.entity_id for s in hass.states.async_all("sensor")
-                      if s.attributes.get("device_class") == sensor_class
-                      and area_of(hass, s.entity_id) == area.id
-                      and not getattr(registry.async_get(s.entity_id), "entity_category", None)]
+        candidates = room_sensor_candidates(hass, area, sensor_class)
         source = (heating._source(hass, candidates[0], "sensor", readable, sensor_class=sensor_class)
                   if len(candidates) == 1 else None)
     state = hass.states.get(source.entity) if source else None

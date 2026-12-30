@@ -582,8 +582,15 @@ class Story:
             }
             if ai := self.options.get(CONF_AI_TASK_ENTITY):
                 data["entity_id"] = ai
+            from .background_trial import evidence_check
+
+            def verifies(value):
+                return all(self._passes_line(value.get(f"moment_{i}"), source)
+                           for i, source in enumerate(plain, 1))
+
             try:
-                answer = (await async_generate(self.hass, data) or {}).get("data")
+                with evidence_check("the story of the day", verifies):
+                    answer = (await async_generate(self.hass, data) or {}).get("data")
             except Exception as err:  # noqa: BLE001 - the recorded words will do
                 _LOGGER.debug("The story's wording failed: %s", err)
                 return None
@@ -595,11 +602,16 @@ class Story:
                 self._told.pop(next(iter(self._told)))
             return lines
 
-    def _checked(self, line: Any, source: str, m: Moment) -> str:
+    @staticmethod
+    def _passes_line(line: Any, source: str) -> bool:
         line = " ".join(line.split()) if isinstance(line, str) else ""
-        if not line or len(line) > LINE or _CLAIMED.search(line) or not set(_FIGURE.findall(line)) <= set(_FIGURE.findall(source)):
+        return bool(line and len(line) <= LINE and not _CLAIMED.search(line)
+                    and set(_FIGURE.findall(line)) <= set(_FIGURE.findall(source)))
+
+    def _checked(self, line: Any, source: str, m: Moment) -> str:
+        if not self._passes_line(line, source):
             return self.plain(m)
-        return _sentence(line)
+        return _sentence(" ".join(line.split()))
 
     # ----- its voice ---------------------------------------------------------------------------------------------------
     def quiet(self) -> bool:

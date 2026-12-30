@@ -139,6 +139,7 @@
  "Backup": "Резервное копирование",
  "Baseline forecast": "Базовый прогноз",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Камеры с аккумулятором и другие, которые переходят в режим ожидания, показывают старое или черное изображение, пока не проснутся, поэтому ИИ будет отвечать с него (“накопитель пуст”). Добавь действия, которые их пробуждают — нажатие кнопки пробуждения или обновления, включение потока, запуск скрипта; {{ camera }} — это камера, на которую смотрят, и Sentient запускает их первым и ждет свежего изображения. Каждая камера активируется не чаще одного раза в минуту. Нет действий: выкл.",
+ "Battery replacement planning": "Планирование замены батареек",
  "Because": "Потому что",
  "Bins check": "Проверь мусорные баки",
  "Books & docs": "Книги и документы",
@@ -603,6 +604,7 @@
  "Manuals & documents": "Руководства и документы",
  "Marked": "Отмечено",
  "Match level changed to": "Уровень матча изменен на",
+ "May fall below {a}% by {b} at the recent rate (now {c}%)": "При недавнем темпе может упасть ниже {a}% к {b} (сейчас {c}%)",
  "Median reviewed timing: {a}": "Медиана проверенных времён: {a}",
  "Mem": "ОЗУ",
  "Memories": "Воспоминания",
@@ -1606,6 +1608,7 @@
  "Top of the stairs": "Верх лестницы",
  "Other room": "Другая комната",
  "Stairs": "Лестница",
+ "Seven-day forecasts checked against daily readings: {a} low as predicted, {b} false alarms, {c} missed lows, {d} correctly clear, {e} unverified": "Семидневные прогнозы проверены ежедневными показаниями: {a} низких как ожидалось, {b} ложных тревог, {c} пропущенных низких, {d} верно нормальных, {e} не подтверждено",
  "Shed": "Сарай",
  "Trampoline": "Батут",
  "Box": "Ящик",
@@ -1948,5 +1951,11 @@
  "False alarm": "Ложная тревога",
  "These tests use made-up examples. Household improvements are unverified.": "В тестах используются вымышленные примеры. Улучшения в доме не подтверждены.",
  "Announcement room exclusions": "Комнаты, исключённые из объявлений",
- "Show the picture": "Показать изображение"
+ "Show the picture": "Показать изображение",
+ "Format, decision or local evidence check failed": "Проверка формата, решения или локальных доказательств не пройдена",
+ "More real comparisons needed": "Нужно больше реальных сравнений",
+ "Insufficient independent evidence": "Недостаточно независимых доказательств",
+ "More consistent reviews needed": "Нужно больше согласованных оценок",
+ "Checked and reviewed, not proven accurate": "Проверено и оценено, точность не доказана",
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} реальных сравнений; локальные проверки {d}/{e} оригинал, {f}/{e} альтернатива; принятые оценки {g}/{h}. {i}"
 }

@@ -917,6 +917,8 @@ class SelfTest:
             "time": finished, **score,
             "ms": sorted(r["ms"] for r in results)[len(results) // 2] if results else None}][-HISTORY_KEEP:]
         self.last = {"time": finished, "results": results, "history": history}
+        if writeups := getattr(rt, "writeups", None):
+            writeups.record_selftest(results, finished)
         self._store.async_delay_save(self._saved, 2)
         wrong = [r for r in results if failed_result(r)]
         if (reliability := getattr(rt, "reliability", None)) is not None and reliability.replay_enabled:

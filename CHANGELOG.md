@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.18.0
+
+- **Capability and dependency inspection:** the existing Setup Doctor can inspect an exact entity, its registered device, area and integration, Assist exposure and related configuration references. Explicitly configured sensors that cannot be read are identified without silently choosing a different sensor. Literal references are distinguished from possible registry matches; dynamic or indirect references remain unknown. Private entities, state values and configuration secrets are not disclosed by the inspection. Nothing is changed.
+- **Repair lab:** private fault write-ups compare independently graded, retained household self-tests before and after a suggested repair, plus matching observed fault recurrences. Missing evidence is not proof that a fault was fixed, and no repair is executed.
+- **Local AI readiness:** real learning-only background comparisons show independent local evidence-check results by job family, retained review verdicts and the gaps preventing promotion. Guards for stories and fault drafts reuse existing validation, without extra AI requests. No comparison is promoted automatically or served as a production answer.
+- **Battery replacement planning:** use fresh daily battery readings to forecast a possible crossing of the configured low-battery threshold within seven days. Measure outcomes, including incorrect and missed forecasts and unverified cases. Informational only; no new polling, AI requests or alerts. Uses the existing battery-forecast setting.
+- **Indoor 3D rooms:** split rectangular room sections vertically or horizontally into joined sections, keeping the room identity, finishes, openings and fittings in place. Resize sections to shape alcoves and recesses without creating phantom partition walls. Existing saved layouts are preserved. Arbitrary diagonal boundaries are not introduced.
+
 ## 2.17.0
 
 - **3D garden editor:** draw outlines with up to 24 corners and select or remove individual corners directly, with undo and redo. Reject crossings, retraced edges and zero-area shapes without losing the preceding edit; choose a valid alternate level cut for a concave garden rather than bridging a gap. Existing valid layouts remain unchanged, and old damaged outlines stay visible for repair. Indoor polygon walls are not introduced by this change.

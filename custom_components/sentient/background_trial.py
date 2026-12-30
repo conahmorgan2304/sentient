@@ -6,7 +6,9 @@ extra primary calls, speech, changes to memory, or actions on candidate output.
 from __future__ import annotations
 
 import asyncio
-from contextlib import suppress
+from contextlib import contextmanager, suppress
+from contextvars import ContextVar
+from inspect import isawaitable
 from collections import deque
 from copy import deepcopy
 from time import monotonic
@@ -41,6 +43,32 @@ RESOURCE_POLL_SECONDS = 5  # inspect existing state, never query Frigate or the 
 MAX_TRIAL_MS = 600000
 LOCAL_FAULT_TASK = "Sentient: local fault draft"
 LOCAL_FAULT_MAX_PROMPT = 12000  # bounded generic source and redacted counts, never household scripts
+TRIAL_CHECK = ContextVar("sentient_trial_evidence_check", default=None)
+READINESS_SAMPLES = 20
+READINESS_REVIEWS = 5
+GUARDED_FAMILIES = {"the story of the day", "write up a fault"}
+DECISION_FAMILIES = {"worth saying?", "tomorrow"}
+
+
+@contextmanager
+def evidence_check(kind, check):
+    """Supply an existing caller's local guard, never a field sent to a model."""
+    token = TRIAL_CHECK.set((kind, check))
+    try:
+        yield
+    finally:
+        TRIAL_CHECK.reset(token)
+
+
+async def checked(check, value):
+    try:
+        result = check(value)
+        if isawaitable(result):
+            result = await result
+        return result if type(result) is bool else None
+    except Exception:  # noqa: BLE001 - diagnostic only, never affect an ordinary answer
+        return None
+
 
 
 def profile(options):
@@ -158,6 +186,7 @@ class BackgroundTrial:
     def __init__(self, owner):
         self.owner = owner
         self.rows = {}
+        self.checks = {}
         self.skips = {}
         self.day = ""
         self.attempts = 0
@@ -172,6 +201,7 @@ class BackgroundTrial:
     def clear(self):
         self.cancel()
         self.rows.clear()
+        self.checks.clear()
         self.review.clear()
         self.skips.clear()
         self.day, self.attempts = "", 0
@@ -184,10 +214,18 @@ class BackgroundTrial:
         if self.day != today:
             self.day, self.attempts = today, 0
         now = dt_util.utcnow().timestamp()
-        for kind in list(self.rows):
-            self.rows[kind] = deque((row for row in self.rows[kind] if 0 <= now - row[0] <= KEEP_SECONDS), maxlen=KEEP)
-            if not self.rows[kind]:
-                self.rows.pop(kind)
+        for collection in (self.rows, self.checks):
+            for kind in list(collection):
+                collection[kind] = deque((row for row in collection[kind] if 0 <= now - row[0] <= KEEP_SECONDS), maxlen=KEEP)
+                if not collection[kind]:
+                    collection.pop(kind)
+        # Guard measurements belong to the same retained comparison, not old
+        # samples which have since fallen out of the rolling window.
+        for kind in list(self.checks):
+            stamps = {row[0] for row in self.rows.get(kind, ())}
+            self.checks[kind] = deque((row for row in self.checks[kind] if row[0] in stamps), maxlen=KEEP)
+            if not self.checks[kind]:
+                self.checks.pop(kind)
         return now
 
     def saved(self):
@@ -197,7 +235,8 @@ class BackgroundTrial:
         self._roll()
         return {"profile": key, "day": self.day, "attempts": self.attempts,
                 "rows": {kind: list(rows) for kind, rows in self.rows.items()},
-                "reviews": self.review.saved()}
+                "reviews": self.review.saved(),
+                "checks": {kind: list(rows) for kind, rows in self.checks.items()}}
 
     def restore(self, value):
         key = profile(self.owner.options)
@@ -222,6 +261,59 @@ class BackgroundTrial:
             if clean:
                 self.rows[kind] = deque(clean, maxlen=KEEP)
 
+        for kind, rows in (value.get("checks") or {}).items() if isinstance(value.get("checks"), dict) else ():
+            if kind not in GUARDED_FAMILIES or not isinstance(rows, list):
+                continue
+            clean = []
+            for row in rows[-KEEP:]:
+                if not isinstance(row, (list, tuple)) or len(row) != 3:
+                    continue
+                stamp, primary, candidate = row
+                stamp = finite_float(stamp)
+                if (stamp is not None and 0 <= now - stamp <= KEEP_SECONDS
+                        and type(primary) is bool and type(candidate) is bool):
+                    clean.append((stamp, primary, candidate))
+            if clean:
+                self.checks[kind] = deque(clean, maxlen=KEEP)
+
+    def readiness(self):
+        """Show evidence gaps, never authority. A local guard is not semantic proof."""
+        self._roll()
+        reviewed = self.review.saved()
+        result = []
+        for kind in sorted(JOBS):
+            rows = list(self.rows.get(kind, ()))
+            checks = list(self.checks.get(kind, ()))
+            reviews = reviewed.get(kind, ())
+            valid = sum(row[1] for row in rows)
+            decisions = [row[2] for row in rows if row[2] is not None]
+            agreed = sum(decisions)
+            primary_passed = sum(row[1] for row in checks)
+            candidate_passed = sum(row[2] for row in checks)
+            accepted = sum(row[1] == "accept" for row in reviews)
+            if valid < len(rows):
+                reason = "format_failed"
+            elif agreed < len(decisions):
+                reason = "decision_disagreement"
+            elif candidate_passed < len(checks) or primary_passed < len(checks):
+                reason = "guard_failed"
+            elif len(rows) < READINESS_SAMPLES:
+                reason = "more_comparisons"
+            elif kind in DECISION_FAMILIES and len(decisions) < READINESS_SAMPLES:
+                reason = "missing_checks"
+            elif kind not in GUARDED_FAMILIES or len(checks) < READINESS_SAMPLES:
+                reason = "missing_checks"
+            elif accepted < READINESS_REVIEWS or accepted != len(reviews):
+                reason = "more_reviews"
+            else:
+                reason = "not_semantic_proof"
+            result.append({"job": kind, "samples": len(rows), "target": READINESS_SAMPLES,
+                           "valid": valid, "decisions": len(decisions), "agreed": agreed,
+                           "checks": len(checks), "primary_passed": primary_passed, "candidate_passed": candidate_passed,
+                           "reviewed": len(reviews), "accepted": accepted, "review_target": READINESS_REVIEWS,
+                           "reason": reason, "eligible_to_serve": False})
+        return result
+
     def report(self):
         if not profile(self.owner.options):
             return {"enabled": False}
@@ -234,7 +326,7 @@ class BackgroundTrial:
                          "p95_ms": stats([(row[1], row[3]) for row in rows], minimum=1)["p95_ms"],
                          "watchdog_ms": NO_RESULT_WATCHDOG_SECONDS * 1000})
         return {"enabled": True, "attempts_today": self.attempts, "daily_limit": daily_limit(self.owner.options), "jobs": jobs,
-                "skips": dict(self.skips), "serving": False}
+                "skips": dict(self.skips), "serving": False, "readiness": self.readiness()}
 
     async def async_fault_draft(self, rt, data, current, validate):
         """One real local-only draft. Share the alternative slot with all trials.
@@ -398,9 +490,13 @@ class BackgroundTrial:
         if not resources_ready(owner.hass, rt):
             self.skip("camera_headroom_unknown_or_busy")
             return
-        # Only an explicit, expiring admin review retains one pair in memory.
+        # The caller's optional guard holds the reference transiently while
+        # checking the pair. Only an explicit admin review can retain either
+        # answer after the comparison, and even that stays in expiring RAM.
         review_token = self.review.claim()
-        review_reference = deepcopy(result) if review_token else None
+        evidence = TRIAL_CHECK.get()
+        verifier = evidence[1] if evidence and evidence[0] == kind and kind in GUARDED_FAMILIES else None
+        review_reference = deepcopy(result) if review_token or verifier else None
         reference = decision(kind, schema, result)
         stamp = (owner._generation, getattr(rt.speech, "_privacy_generation", 0),
                  getattr(rt.speech, "_guest_generation", 0))
@@ -423,6 +519,7 @@ class BackgroundTrial:
             started = monotonic()
             valid = False
             value = None
+            primary_check = candidate_check = None
             agrees = False if reference is not None else None
 
             @callback
@@ -458,6 +555,9 @@ class BackgroundTrial:
                 valid = valid_output(schema, value)
                 if valid and reference is not None:
                     agrees = decision(kind, schema, value) == reference
+                if valid and verifier and current() and resources_ready(owner.hass, rt) and not owner._voice_active():
+                    primary_check = await checked(verifier, review_reference)
+                    candidate_check = await checked(verifier, value)
             except TimeoutError:
                 self.skip("no_result_watchdog")
                 self.recovery_until = monotonic() + RECOVERY_SECONDS
@@ -471,8 +571,12 @@ class BackgroundTrial:
             if current():
                 if review_token:
                     self.review.finish(review_token, kind, prompt, review_reference, value, valid, agrees)
+                stamp_completed = dt_util.utcnow().timestamp()
                 self.rows.setdefault(kind, deque(maxlen=KEEP)).append(
-                    (dt_util.utcnow().timestamp(), valid, agrees, min(MAX_TRIAL_MS, round((monotonic() - started) * 1000))))
+                    (stamp_completed, valid, agrees, min(MAX_TRIAL_MS, round((monotonic() - started) * 1000))))
+                if type(primary_check) is bool and type(candidate_check) is bool:
+                    self.checks.setdefault(kind, deque(maxlen=KEEP)).append(
+                        (stamp_completed, primary_check, candidate_check))
                 owner._save()
 
         try:

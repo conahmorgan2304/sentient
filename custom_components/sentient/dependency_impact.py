@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass, field
+from itertools import islice
 import re
 from typing import Any
 
@@ -34,12 +35,20 @@ class References:
 
 
 class RegistryIndex:
-    def __init__(self, hass: HomeAssistant) -> None:
+    def __init__(self, hass: HomeAssistant, *, limit: int | None = None) -> None:
         self.hass = hass
+        self.incomplete = False
         self.devices: dict[str, set[str]] = defaultdict(set)
         self.areas: dict[str, set[str]] = defaultdict(set)
+        self.script_services: dict[str, str] = {}
         devices = device_registry.async_get(hass)
-        for entry in entity_registry.async_get(hass).entities.values():
+        entries = entity_registry.async_get(hass).entities.values()
+        if limit is not None:
+            self.incomplete = len(entries) > limit
+            entries = islice(entries, limit)
+        for entry in entries:
+            if entry.domain == "script" and entry.platform == "script":
+                self.script_services[f"script.{entry.unique_id}"] = entry.entity_id
             if entry.device_id:
                 self.devices[entry.device_id].add(entry.entity_id)
             device = devices.async_get(entry.device_id) if entry.device_id else None
@@ -58,6 +67,8 @@ def _references(index: RegistryIndex, config: dict[str, Any]) -> References:
         result.gaps.add("blueprint")
         return result
     stack = [config.get(section, config.get(legacy)) for section, legacy in _SECTIONS]
+    if "sequence" in config:  # editor-managed scripts use a sequence instead of actions
+        stack.append(config["sequence"])
     visited = 0
     while stack:
         value = stack.pop()
@@ -101,6 +112,11 @@ def _references(index: RegistryIndex, config: dict[str, Any]) -> References:
                 elif key in ("label_id", "floor_id"):
                     result.gaps.add("unsupported selector")
                 elif key in ("action", "service") and isinstance(child, str) and child.startswith(("script.", "automation.", "scene.")):
+                    # A direct script service is a configured reference to that
+                    # script, but its sequence/effects are not expanded here.
+                    if (child.startswith("script.") and _ENTITY.fullmatch(child)
+                            and child not in {"script.turn_on", "script.turn_off", "script.toggle", "script.reload"}):
+                        result.literal.add(index.script_services.get(child, child))
                     result.gaps.add("indirect action")
                 elif key == "target" and not isinstance(child, dict):
                     result.gaps.add("dynamic or unresolved selector")

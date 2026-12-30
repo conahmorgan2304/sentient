@@ -297,6 +297,32 @@ accuracy. The trial itself remains learn-only; it does not promote the
 alternative to serving these jobs. Turning the trial off clears its aggregate
 statistics.
 
+### Check each background job's evidence
+
+The existing **Check counts** button also shows every structured job family,
+including jobs with no real comparison yet. It keeps format results, explicit
+decision agreements, independent local guards and administrator reviews separate.
+A story's two answers now pass through the same existing check against each
+recorded moment (length, unsupported claimed actions and figures absent from the
+record). A fault write-up's two answers go through the existing strict local
+draft check (the exact source file shown and syntactically valid Python). These
+checks do not ask either model again and never change the served answer. Check
+results are retained only as bounded, anonymous pass/fail metadata for the
+current 14-day comparison window and provider/reasoning profile. Changing the model behind the same Home Assistant entity may not
+change its profile; turn the trial off and back on after such a change to
+start the comparison evidence afresh. A single-language briefing is usually
+a free-text job, so it does not appear as an observed structured comparison
+unless it uses the structured spoken/written-language path.
+
+The readiness view explains missing comparisons, failed formats or guards,
+disagreement, missing independent checks and missing consistent reviews. Twenty
+real comparisons and five accepted reviews are useful minimum evidence for
+further assessment, **not** a promotion threshold. Even an accepted review or
+matching decision cannot establish that prose is factually correct. No job is
+automatically promoted. Existing opt-in local fault drafts remain a separate
+route that accepts only bounded suggestions, never automatic fixes. Existing
+validated text/phrase routing continues unchanged.
+
 ### Count real replacements
 
 The existing Mind AI meter now distinguishes completed alternate responses that

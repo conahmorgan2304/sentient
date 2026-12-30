@@ -139,6 +139,7 @@
  "Backup": "สำรองข้อมูล",
  "Baseline forecast": "การคาดการณ์พื้นฐาน",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "กล้องแบตเตอรีและกล้องอื่นๆ ที่เข้าสู่โหมดสแตนด์บายจะแสดงภาพเก่าหรือสีดำจนกว่าจะตื่น ดังนั้น AI จะตอบกลับ (“ไดรฟ์ว่างเปล่า”) เพิ่มการกระทำที่จะปลุกพวกเขา — การกดปุ่มปลุกหรือรีเฟรช, เปิดสตรีม, เรียกใช้สคริปต์; {{ camera }} คือกล้องที่กำลังมองอยู่ และ Sentient จะทำงานก่อนและรอภาพใหม่ กล้องแต่ละตัวจะถูกปลุกมากที่สุดนาทีละครั้ง ไม่มีการดำเนินการ: ปิด.",
+ "Battery replacement planning": "การวางแผนเปลี่ยนแบตเตอรี่",
  "Because": "เพราะ",
  "Bins check": "ตรวจสอบถังขยะ",
  "Books & docs": "หนังสือและเอกสาร",
@@ -603,6 +604,7 @@
  "Manuals & documents": "คู่มือและเอกสาร",
  "Marked": "ทำเครื่องหมาย",
  "Match level changed to": "ระดับการแข่งขันเปลี่ยนเป็น",
+ "May fall below {a}% by {b} at the recent rate (now {c}%)": "อาจต่ำกว่า {a}% ภายใน {b} ตามอัตราล่าสุด (ตอนนี้ {c}%)",
  "Median reviewed timing: {a}": "ค่ามัธยฐานของเวลาที่ตรวจสอบ: {a}",
  "Mem": "แรม",
  "Memories": "ความทรงจำ",
@@ -1606,6 +1608,7 @@
  "Top of the stairs": "หัวบันได",
  "Other room": "ห้องอื่น",
  "Stairs": "บันได",
+ "Seven-day forecasts checked against daily readings: {a} low as predicted, {b} false alarms, {c} missed lows, {d} correctly clear, {e} unverified": "พยากรณ์เจ็ดวันตรวจด้วยค่ารายวัน: {a} ต่ำตามคาด, {b} เตือนผิด, {c} พลาดค่าต่ำ, {d} ปกติถูกต้อง, {e} ยังไม่ยืนยัน",
  "Shed": "โรงเก็บของ",
  "Trampoline": "แทรมโพลีน",
  "Box": "กล่อง",
@@ -1948,5 +1951,11 @@
  "False alarm": "การเตือนผิด",
  "These tests use made-up examples. Household improvements are unverified.": "การทดสอบใช้ตัวอย่างสมมติ ยังไม่ได้ยืนยันการปรับปรุงในบ้านจริง",
  "Announcement room exclusions": "ห้องที่งดประกาศ",
- "Show the picture": "แสดงภาพ"
+ "Show the picture": "แสดงภาพ",
+ "Format, decision or local evidence check failed": "การตรวจรูปแบบ การตัดสินใจ หรือหลักฐานในเครื่องล้มเหลว",
+ "More real comparisons needed": "ต้องการการเปรียบเทียบจริงเพิ่มเติม",
+ "Insufficient independent evidence": "หลักฐานอิสระไม่เพียงพอ",
+ "More consistent reviews needed": "ต้องการการประเมินที่สอดคล้องกันเพิ่มเติม",
+ "Checked and reviewed, not proven accurate": "ตรวจสอบและประเมินแล้ว แต่ยังไม่พิสูจน์ความถูกต้อง",
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: การเปรียบเทียบจริง {b}/{c}; การตรวจในเครื่อง ต้นฉบับ {d}/{e}, ทางเลือก {f}/{e}; การประเมินที่ยอมรับ {g}/{h}. {i}"
 }

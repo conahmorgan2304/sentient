@@ -131,3 +131,22 @@ def test_a_camera_with_two_lenses_covers_what_either_sees() -> None:
     joined = Sightlines(layout(places={"camera.gate": {**both, "aim2": 230}})).views["camera.gate"]
     assert (joined.x, joined.z) not in joined.edge
     assert Sightlines(layout(places={"camera.gate": {**both, "wide": 180, "wide2": 180}})).views["camera.gate"].ways == ["Back door", "Gate"]
+
+
+def test_joined_indoor_sections_keep_outer_door_and_camera_geometry() -> None:
+    original = layout()
+    room = original["rooms"][0]
+    original["places"]["camera.room"] = {"room": "hall", "p": [.75, .5], "aim": 270, "h": 2, "wide": 40, "far": 6}
+    before = Sightlines(clean_plan(original))
+    # As the editor would split around the centred front door: keep the door on
+    # the first part and move the camera to the second part at its original point.
+    room["r"] = [0, 0, 4, 3]
+    original["rooms"].append({"id": "hallpart", "name": "Hall", "f": 0, "r": [4, 0, 6, 3], "kind": "none", "of": "hall"})
+    original["openings"][0]["at"] = .75
+    original["places"]["camera.room"].update(room="hallpart", p=[.25, .5])
+    after = Sightlines(clean_plan(original))
+    assert after.ways == before.ways
+    assert not any(not flat and pos == 4 for flat, pos, _, _ in after._walls)
+    place = original["places"]["camera.room"]
+    from math import radians
+    assert after._reach(place, 4.5, 1.5, radians(270)) == before._reach(place, 4.5, 1.5, radians(270))

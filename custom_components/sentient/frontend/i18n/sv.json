@@ -139,6 +139,7 @@
  "Backup": "Säkerhetskopiering",
  "Baseline forecast": "Basprognos",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Batterikameror och andra som går i standby-läge visar en gammal eller svart bild tills de vaknar, så AI:n skulle svara från den (“disken är tom”). Lägg till åtgärder som väcker dem — trycka på en väcknings- eller uppdateringsknapp, slå på en stream, köra ett skript; {{ camera }} är kameran som man tittar på — och Sentient kör dem först och väntar på en ny bild. Varje kamera väcks högst en gång i minuten. Inga åtgärder: av.",
+ "Battery replacement planning": "Planering av batteribyten",
  "Because": "Därför att",
  "Bins check": "Koll av soptunnorna",
  "Books & docs": "Böcker & dokument",
@@ -603,6 +604,7 @@
  "Manuals & documents": "Manualer & dokument",
  "Marked": "Markant",
  "Match level changed to": "Matchnivå ändrad till",
+ "May fall below {a}% by {b} at the recent rate (now {c}%)": "Kan sjunka under {a}% senast {b} i den senaste takten (nu {c}%)",
  "Median reviewed timing: {a}": "Median för granskade tider: {a}",
  "Mem": "RAM",
  "Memories": "Minnen",
@@ -1606,6 +1608,7 @@
  "Top of the stairs": "Överst i trappan",
  "Other room": "Annat rum",
  "Stairs": "Trappa",
+ "Seven-day forecasts checked against daily readings: {a} low as predicted, {b} false alarms, {c} missed lows, {d} correctly clear, {e} unverified": "Sjudagarsprognoser kontrollerade mot dagliga avläsningar: {a} låga som väntat, {b} falsklarm, {c} missade låga, {d} korrekt normala, {e} obekräftade",
  "Shed": "Skjul",
  "Trampoline": "Studsmatta",
  "Box": "Låda",
@@ -1948,5 +1951,11 @@
  "False alarm": "Falsklarm",
  "These tests use made-up examples. Household improvements are unverified.": "Testerna använder påhittade exempel. Förbättringar i hemmet är inte verifierade.",
  "Announcement room exclusions": "Rum som hoppas över vid meddelanden",
- "Show the picture": "Visa bilden"
+ "Show the picture": "Visa bilden",
+ "Format, decision or local evidence check failed": "Kontroll av format, beslut eller lokala belägg misslyckades",
+ "More real comparisons needed": "Fler verkliga jämförelser behövs",
+ "Insufficient independent evidence": "Otillräckliga oberoende belägg",
+ "More consistent reviews needed": "Fler samstämmiga bedömningar behövs",
+ "Checked and reviewed, not proven accurate": "Kontrollerat och bedömt, noggrannhet inte bevisad",
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} verkliga jämförelser; lokala kontroller {d}/{e} original, {f}/{e} alternativ; godkända bedömningar {g}/{h}. {i}"
 }

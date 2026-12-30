@@ -139,6 +139,7 @@
  "Backup": "Rezervă",
  "Baseline forecast": "Prognoză de referință",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Camerele cu baterie și altele care intră în standby arată o imagine veche sau neagră până când se trezesc, astfel încât AI-ul va răspunde de la ea (“unitatea este goală”). Adaugă acțiuni care îi trezesc — apăsând un buton de activare sau de reîmprospătare, pornirea unui flux, rularea unui script; {{ camera }} este camera la care se uită — și Sentient le rulează primul și așteaptă o imagine nouă. Fiecare cameră este trezită cel mult o dată pe minut. Fără acțiuni: oprit.",
+ "Battery replacement planning": "Planificarea înlocuirii bateriilor",
  "Because": "Deoarece",
  "Bins check": "Verificarea pubelelor",
  "Books & docs": "Cărți & documente",
@@ -603,6 +604,7 @@
  "Manuals & documents": "Manuale si documente",
  "Marked": "Marcat",
  "Match level changed to": "Nivelul meciului s-a schimbat în",
+ "May fall below {a}% by {b} at the recent rate (now {c}%)": "Poate scădea sub {a}% până la {b} în ritmul recent (acum {c}%)",
  "Median reviewed timing: {a}": "Mediana timpilor revizuiți: {a}",
  "Mem": "RAM",
  "Memories": "Amintiri",
@@ -1606,6 +1608,7 @@
  "Top of the stairs": "Capul scărilor",
  "Other room": "Altă cameră",
  "Stairs": "Scări",
+ "Seven-day forecasts checked against daily readings: {a} low as predicted, {b} false alarms, {c} missed lows, {d} correctly clear, {e} unverified": "Prognoze de șapte zile verificate prin citiri zilnice: {a} scăzute conform prognozei, {b} alarme false, {c} valori scăzute ratate, {d} normale corect, {e} neverificate",
  "Shed": "Șopron",
  "Trampoline": "Trambulină",
  "Box": "Ladă",
@@ -1948,5 +1951,11 @@
  "False alarm": "Alarmă falsă",
  "These tests use made-up examples. Household improvements are unverified.": "Testele folosesc exemple fictive. Îmbunătățirile din locuință nu sunt verificate.",
  "Announcement room exclusions": "Camere excluse din anunțuri",
- "Show the picture": "Arată imaginea"
+ "Show the picture": "Arată imaginea",
+ "Format, decision or local evidence check failed": "Verificarea formatului, deciziei sau dovezilor locale a eșuat",
+ "More real comparisons needed": "Sunt necesare mai multe comparații reale",
+ "Insufficient independent evidence": "Dovezi independente insuficiente",
+ "More consistent reviews needed": "Sunt necesare mai multe evaluări consecvente",
+ "Checked and reviewed, not proven accurate": "Verificat și evaluat, acuratețe nedovedită",
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} comparații reale; verificări locale {d}/{e} original, {f}/{e} alternativă; evaluări acceptate {g}/{h}. {i}"
 }

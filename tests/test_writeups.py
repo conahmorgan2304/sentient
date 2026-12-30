@@ -185,3 +185,119 @@ async def test_disabling_background_thinking_during_retry_prevents_ai_task(hass)
     retry.assert_awaited_once()
     ai.assert_not_awaited()
     assert not rt.writeups.items
+
+async def test_real_fault_trial_checks_exact_source_without_serving_candidate(hass):
+    import asyncio
+    from tests.test_background_trial import finish
+
+    rt = await _house(hass, [_row("mark private item off", kind="claimed_done", tools=["sentient_lists"])],
+                      ai_task_entity="ai_task.main", ai_routing_enabled=True,
+                      ai_routing_alternative="ai_task.local", ai_routing_alternative_cost=0,
+                      ai_routing_background_trial=True)
+    hass.states.async_set("ai_task.main", "idle")
+    hass.states.async_set("ai_task.local", "idle")
+    start, release = asyncio.Event(), asyncio.Event()
+
+    async def service(data):
+        if data["entity_id"] == "ai_task.local":
+            start.set()
+            await release.wait()
+            return {"data": {**ANSWER, "where":"reliability.py"}}
+        return {"data": ANSWER}
+
+    with patch.object(rt.ai, "_async_service", AsyncMock(side_effect=service)):
+        assert await rt.writeups.async_look()
+        await asyncio.wait_for(start.wait(), 2)
+        assert rt.writeups.items[0]["where"] == "llm_api.py"
+        release.set()
+        await finish(rt.ai)
+    row = next(row for row in rt.ai.background_trial.report()["readiness"] if row["job"] == "write up a fault")
+    assert row["checks"] == row["primary_passed"] == 1
+    assert row["candidate_passed"] == 0 and row["reason"] == "guard_failed"
+    assert not row["eligible_to_serve"]
+
+
+
+def _checked_question(question, *, key="light", right=True, outcome="correct", expected="on", answer="Yes, it is on."):
+    return {"key": key, "kind": "everyday", "question": question, "right": right, "outcome": outcome,
+            "expected": expected, "answer": answer, "tool_errors": {}}
+
+
+async def test_repair_lab_compares_only_retained_faults_and_independently_graded_tests(hass, hass_ws_client, freezer):
+    question = "Is the porch light on?"
+    rt = await _house(hass, [_row(question, ago=n) for n in (1, 2)])
+    rt.writeups.record_selftest([_checked_question(question, right=False, outcome="incorrect_answer")],
+                                 (dt_util.utcnow() - timedelta(hours=1)).isoformat())
+    with patch.object(SelfTest, "async_again", AsyncMock(return_value=None)), \
+            patch("custom_components.sentient.ai.async_generate", AsyncMock(return_value={"data": ANSWER})):
+        assert await rt.writeups.async_look()
+    before = rt.writeups.listing()[0]["repair_lab"]
+    assert before["faults_before"] == 2
+    assert before["selftest_before"]["failed"] == 1 and before["selftest_after"] is None
+    assert before["recurrences_observed"] == 0 and before["repair_applied"] is None
+    ws = await hass_ws_client(hass)
+    freezer.tick(timedelta(hours=1))
+    rt.reliability.records.insert(0, _row(question, ago=0))
+    rt.writeups.record_selftest([_checked_question(question),
+                                 _checked_question("Is another light on?"),
+                                 _checked_question(question, key="asked often")], dt_util.utcnow().isoformat())
+    with patch("custom_components.sentient.ai.async_generate", AsyncMock()) as ai, \
+            patch.object(SelfTest, "async_again", AsyncMock()) as retry:
+        await ws.send_json({"id": 1, "type": "sentient/writeups"})
+        item = (await ws.receive_json())["result"]["items"][0]
+    ai.assert_not_awaited()
+    retry.assert_not_awaited()
+    lab = item["repair_lab"]
+    assert lab["recurrences_observed"] == 1
+    assert lab["selftest_before"]["failed"] == 1
+    # Contradictory duplicate grades are conservative; "asked often" is not an independently graded pass.
+    assert lab["selftest_after"]["unverified"] == 1 and lab["selftest_after"]["passed"] == 0
+    assert lab["repair_applied"] is None and "does not mean the fault is fixed" in item["text"]
+    rt.writeups.record_selftest([_checked_question(question)], dt_util.utcnow().isoformat())
+    assert rt.writeups.listing()[0]["repair_lab"]["selftest_after"]["passed"] == 1
+    assert "repair was applied or caused a change" in rt.writeups.listing()[0]["text"]
+
+
+async def test_repair_lab_unknown_evidence_and_legacy_drafts_never_count_as_success(hass, freezer):
+    from custom_components.sentient.repair_lab import snapshot
+
+    q = "Is the porch light on?"
+    for row in (
+        _checked_question(q, outcome="correct_uncertainty"),
+        _checked_question(q, expected="opening state unavailable"),
+        _checked_question(q, key="asked often"),
+        _checked_question(q, answer="I don't know."),
+    ):
+        assert snapshot([row], dt_util.utcnow().isoformat(), "2.17.0")["checks"][0]["status"] == "unverified"
+    rt = await _house(hass, [_row(q, ago=n) for n in (1, 2)])
+    with patch.object(SelfTest, "async_again", AsyncMock(return_value=None)), \
+            patch("custom_components.sentient.ai.async_generate", AsyncMock(return_value={"data": ANSWER})):
+        assert await rt.writeups.async_look()
+    rt.writeups.items[0].pop("repair_baseline")
+    freezer.tick(timedelta(hours=1))
+    rt.writeups.record_selftest([_checked_question(q)], dt_util.utcnow().isoformat())
+    assert rt.writeups.listing()[0]["repair_lab"]["selftest_after"] is None
+    rt.writeups.clear()
+    assert not rt.writeups.last_test and not rt.writeups.items
+
+
+async def test_repair_lab_is_private_in_guest_mode_and_stops_when_disabled(hass, hass_ws_client):
+    question = "Is the porch light on?"
+    rt = await _house(hass, [_row(question, ago=n) for n in (1, 2)])
+    with patch.object(SelfTest, "async_again", AsyncMock(return_value=None)), \
+            patch("custom_components.sentient.ai.async_generate", AsyncMock(return_value={"data": ANSWER})):
+        assert await rt.writeups.async_look()
+    item = rt.writeups.items[0]["id"]
+    rt.speech.guest_mode = True
+    ws = await hass_ws_client(hass)
+    await ws.send_json({"id": 1, "type": "sentient/writeups"})
+    assert (await ws.receive_json())["result"]["items"] == []
+    await ws.send_json({"id": 2, "type": "sentient/writeups/dismiss", "item": item})
+    assert not (await ws.receive_json())["success"] and rt.writeups.items
+    rt.writeups.record_selftest([_checked_question(question)], dt_util.utcnow().isoformat())
+    assert not rt.writeups.last_test
+    rt.speech.guest_mode = False
+    rt.writeups.options = {**rt.writeups.options, "write_ups": False}
+    rt.writeups.configure()
+    rt.writeups.record_selftest([_checked_question(question)], dt_util.utcnow().isoformat())
+    assert not rt.writeups.last_test and not rt.writeups.items

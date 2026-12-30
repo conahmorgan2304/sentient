@@ -139,6 +139,7 @@
  "Backup": "Εφεδρικός",
  "Baseline forecast": "Πρόβλεψη βάσης",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Οι κάμερες με μπαταρία και άλλες που μπαίνουν σε κατάσταση αναμονής εμφανίζουν μια παλιά ή μαύρη εικόνα μέχρι να ξυπνήσουν, οπότε η τεχνητή νοημοσύνη θα απαντούσε από αυτήν (“η μονάδα είναι άδεια”). Πρόσθεσε ενέργειες που τους αφυπνίζουν — πατώντας ένα κουμπί αφύπνισης ή ανανέωσης, ενεργοποίηση ροής, εκτέλεση σεναρίου. Το {{ camera }} είναι η κάμερα που εξετάζεται — και το Sentient τα τρέχει πρώτα και περιμένει μια νέα φωτογραφία. Κάθε κάμερα ξυπνά το πολύ μία φορά το λεπτό. Χωρίς ενέργειες: απενεργοποιημένο.",
+ "Battery replacement planning": "Προγραμματισμός αντικατάστασης μπαταριών",
  "Because": "Επειδή",
  "Bins check": "Έλεγχος κάδων",
  "Books & docs": "Βιβλία & έγγραφα",
@@ -603,6 +604,7 @@
  "Manuals & documents": "Εγχειρίδια & έγγραφα",
  "Marked": "Μαρκαρισμένος",
  "Match level changed to": "Το επίπεδο αγώνα άλλαξε σε",
+ "May fall below {a}% by {b} at the recent rate (now {c}%)": "Μπορεί να πέσει κάτω από {a}% έως {b} με τον πρόσφατο ρυθμό (τώρα {c}%)",
  "Median reviewed timing: {a}": "Διάμεσος χρόνων: {a}",
  "Mem": "RAM",
  "Memories": "Αναμνήσεις",
@@ -1606,6 +1608,7 @@
  "Top of the stairs": "Κορυφή της σκάλας",
  "Other room": "Άλλο δωμάτιο",
  "Stairs": "Σκάλα",
+ "Seven-day forecasts checked against daily readings: {a} low as predicted, {b} false alarms, {c} missed lows, {d} correctly clear, {e} unverified": "Προβλέψεις επτά ημερών έναντι ημερήσιων μετρήσεων: {a} χαμηλές όπως αναμενόταν, {b} ψευδείς ειδοποιήσεις, {c} χαμηλές που χάθηκαν, {d} σωστά κανονικές, {e} ανεπιβεβαίωτες",
  "Shed": "Αποθήκη",
  "Trampoline": "Τραμπολίνο",
  "Box": "Κουτί",
@@ -1948,5 +1951,11 @@
  "False alarm": "Ψευδής συναγερμός",
  "These tests use made-up examples. Household improvements are unverified.": "Οι δοκιμές χρησιμοποιούν υποθετικά παραδείγματα. Δεν έχουν επαληθευτεί βελτιώσεις στο σπίτι.",
  "Announcement room exclusions": "Δωμάτια που εξαιρούνται από ανακοινώσεις",
- "Show the picture": "Εμφάνιση της εικόνας"
+ "Show the picture": "Εμφάνιση της εικόνας",
+ "Format, decision or local evidence check failed": "Απέτυχε ο έλεγχος μορφής, απόφασης ή τοπικών στοιχείων",
+ "More real comparisons needed": "Απαιτούνται περισσότερες πραγματικές συγκρίσεις",
+ "Insufficient independent evidence": "Ανεπαρκή ανεξάρτητα στοιχεία",
+ "More consistent reviews needed": "Απαιτούνται περισσότερες συνεπείς αξιολογήσεις",
+ "Checked and reviewed, not proven accurate": "Ελέγχθηκε και αξιολογήθηκε, χωρίς αποδεδειγμένη ακρίβεια",
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} πραγματικές συγκρίσεις· τοπικοί έλεγχοι {d}/{e} αρχικό, {f}/{e} εναλλακτικό· αποδεκτές αξιολογήσεις {g}/{h}. {i}"
 }

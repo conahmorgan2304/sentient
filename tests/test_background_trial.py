@@ -267,3 +267,28 @@ async def test_guest_does_not_dispatch_or_count_a_trial(hass):
     service.assert_not_awaited()
     assert gate.describe()["routing_usage"]["today"]["trial_calls"] == 0
     assert gate.describe()["routing_usage"]["today"]["replaced"] == 0
+
+
+def test_readiness_never_promotes_even_clean_guarded_and_reviewed_samples(hass):
+    from collections import deque
+    from homeassistant.util import dt as dt_util
+
+    gate, _ = setup(hass)
+    trial = gate.background_trial
+    stamp = dt_util.utcnow().timestamp()
+    story = "the story of the day"
+    initial = trial.report()["readiness"]
+    assert len(initial) == 7 and all(row["reason"] == "more_comparisons" for row in initial)
+    # Keep test timestamps in the past, pair each guard with a real sample.
+    trial.rows[story] = deque([(stamp - i, True, None, 900) for i in range(20)])
+    trial.checks[story] = deque([(stamp - i, True, True) for i in range(20)])
+    trial.review.rows[story] = deque([(stamp, "accept")] * 5)
+    ready = next(row for row in trial.report()["readiness"] if row["job"] == story)
+    assert ready["reason"] == "not_semantic_proof" and ready["checks"] == 20
+    assert not ready["eligible_to_serve"] and not trial.report()["serving"]
+    saved = json.loads(json.dumps(trial.saved()))
+    restored = BackgroundTrial(gate)
+    restored.restore(saved)
+    assert restored.report()["readiness"] == trial.report()["readiness"]
+    restored.clear()
+    assert all(row["checks"] == 0 for row in restored.report()["readiness"])

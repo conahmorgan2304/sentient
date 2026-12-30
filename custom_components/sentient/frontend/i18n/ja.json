@@ -139,6 +139,7 @@
  "Backup": "バックアップ",
  "Baseline forecast": "基準予測",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "スタンバイ状態になったバッテリー カメラなどは、起動するまで古い画像または黒い画像を表示するため、AI はそこから応答します (「ドライブが空です」)。ウェイクアップまたは更新ボタンを押す、ストリームをオンにする、スクリプトを実行するなど、ウェイクアップするアクションを追加します。{{ camera }} は監視されているカメラであり、Sentient は最初にカメラを実行して新しい画像を待ちます。各カメラは最大で 1 分に 1 回起動されます。アクションなし: オフ。",
+ "Battery replacement planning": "電池交換の計画",
  "Because": "なぜなら",
  "Bins check": "ゴミ箱を確認してください",
  "Books & docs": "書籍とドキュメント",
@@ -603,6 +604,7 @@
  "Manuals & documents": "マニュアルとドキュメント",
  "Marked": "マークあり",
  "Match level changed to": "マッチレベルがに変更されました",
+ "May fall below {a}% by {b} at the recent rate (now {c}%)": "最近の減り方では {b} までに {a}% 未満になる可能性（現在 {c}%）",
  "Median reviewed timing: {a}": "確認時間の中央値: {a}",
  "Mem": "メモリ",
  "Memories": "思い出",
@@ -1606,6 +1608,7 @@
  "Top of the stairs": "階段の上",
  "Other room": "その他の部屋",
  "Stairs": "階段",
+ "Seven-day forecasts checked against daily readings: {a} low as predicted, {b} false alarms, {c} missed lows, {d} correctly clear, {e} unverified": "日々の測定で検証した7日間の予測：予測どおり低下 {a}、誤警報 {b}、低下の見逃し {c}、正常と正しく予測 {d}、未確認 {e}",
  "Shed": "物置",
  "Trampoline": "トランポリン",
  "Box": "箱",
@@ -1948,5 +1951,11 @@
  "False alarm": "誤警報",
  "These tests use made-up examples. Household improvements are unverified.": "テストには架空の例を使います。家庭での改善は未確認です。",
  "Announcement room exclusions": "アナウンスから除外した部屋",
- "Show the picture": "画像を表示"
+ "Show the picture": "画像を表示",
+ "Format, decision or local evidence check failed": "形式、判断、またはローカル証拠のチェックに失敗",
+ "More real comparisons needed": "実際の比較がさらに必要",
+ "Insufficient independent evidence": "独立した証拠が不十分",
+ "More consistent reviews needed": "一致するレビューがさらに必要",
+ "Checked and reviewed, not proven accurate": "チェックとレビュー済み、正確性は未証明",
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}：実際の比較 {b}/{c}、ローカルチェック 元の回答 {d}/{e}、代替 {f}/{e}、承認されたレビュー {g}/{h}。{i}"
 }

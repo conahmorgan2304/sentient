@@ -139,6 +139,7 @@
  "Backup": "النسخ الاحتياطي",
  "Baseline forecast": "التوقع الأساسي",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "تعرض كاميرات البطارية وغيرها من الكاميرات التي تدخل في وضع الاستعداد صورة قديمة أو سوداء حتى تستيقظ، لذلك يجيب الذكاء الاصطناعي منها (“محرك الأقراص فارغ”). أضف الإجراءات التي توقظهم — الضغط على زر التنبيه أو التحديث، أو تشغيل الدفق، أو تشغيل البرنامج النصي؛ {{ camera }} هي الكاميرا التي يتم النظر إليها — ويقوم Sentient بتشغيلها أولاً وينتظر صورة جديدة. يتم إيقاظ كل كاميرا مرة واحدة في الدقيقة على الأكثر. لا توجد إجراءات: إيقاف.",
+ "Battery replacement planning": "التخطيط لاستبدال البطاريات",
  "Because": "لأن",
  "Bins check": "تحقق من صناديق القمامة",
  "Books & docs": "الكتب والمستندات",
@@ -603,6 +604,7 @@
  "Manuals & documents": "الأدلة والوثائق",
  "Marked": "ملحوظ",
  "Match level changed to": "تم تغيير مستوى المباراة إلى",
+ "May fall below {a}% by {b} at the recent rate (now {c}%)": "قد ينخفض الشحن عن {a}% بحلول {b} وفق المعدل الأخير (الآن {c}%)",
  "Median reviewed timing: {a}": "وسيط التوقيت المراجع: {a}",
  "Mem": "الذاكرة",
  "Memories": "ذكريات",
@@ -1606,6 +1608,7 @@
  "Top of the stairs": "أعلى الدرج",
  "Other room": "غرفة أخرى",
  "Stairs": "الدرج",
+ "Seven-day forecasts checked against daily readings: {a} low as predicted, {b} false alarms, {c} missed lows, {d} correctly clear, {e} unverified": "توقعات سبعة أيام مقارنة بالقراءات اليومية: {a} منخفضة كما توقع، {b} إنذارات خاطئة، {c} انخفاضات فائتة، {d} سليمة كما توقع، {e} غير متحقق منها",
  "Shed": "سقيفة",
  "Trampoline": "ترامبولين",
  "Box": "صندوق",
@@ -1948,5 +1951,11 @@
  "False alarm": "إنذار كاذب",
  "These tests use made-up examples. Household improvements are unverified.": "تستخدم الاختبارات أمثلة مصطنعة. لم تُتحقق تحسينات المنزل.",
  "Announcement room exclusions": "الغرف المستثناة من الإعلانات",
- "Show the picture": "إظهار الصورة"
+ "Show the picture": "إظهار الصورة",
+ "Format, decision or local evidence check failed": "فشل فحص التنسيق أو القرار أو الأدلة المحلية",
+ "More real comparisons needed": "يلزم مزيد من المقارنات الفعلية",
+ "Insufficient independent evidence": "أدلة مستقلة غير كافية",
+ "More consistent reviews needed": "يلزم مزيد من المراجعات المتسقة",
+ "Checked and reviewed, not proven accurate": "تم الفحص والمراجعة، ولم تثبت الدقة",
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} مقارنات فعلية؛ فحوص محلية {d}/{e} الأصلي، {f}/{e} البديل؛ المراجعات {g}/{h} مقبولة. {i}"
 }

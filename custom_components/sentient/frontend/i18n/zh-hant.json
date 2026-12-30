@@ -139,6 +139,7 @@
  "Backup": "備份",
  "Baseline forecast": "基準預測",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "電池相機和其他進入待機狀態的相機會顯示舊的或黑色的圖片，直到它們醒來為止，因此人工智慧會從中回答（「驅動器是空的」）。添加喚醒它們的操作 — 按喚醒或刷新按鈕、打開流、運行腳本； {{ camera }} 是正在查看的相機 — Sentient 首先運行它們並等待新圖片。每個攝影機每分鐘最多喚醒一次。無操作：關閉。",
+ "Battery replacement planning": "電池更換規劃",
  "Because": "因為",
  "Bins check": "檢查垃圾箱",
  "Books & docs": "書籍和文檔",
@@ -603,6 +604,7 @@
  "Manuals & documents": "手冊和文件",
  "Marked": "標記",
  "Match level changed to": "比賽等級改為",
+ "May fall below {a}% by {b} at the recent rate (now {c}%)": "按近期消耗速度，可能在 {b} 前降至 {a}% 以下（目前 {c}%）",
  "Median reviewed timing: {a}": "已檢視時間中位數：{a}",
  "Mem": "記憶體",
  "Memories": "回憶",
@@ -1606,6 +1608,7 @@
  "Top of the stairs": "樓梯頂端",
  "Other room": "其他房間",
  "Stairs": "樓梯",
+ "Seven-day forecasts checked against daily readings: {a} low as predicted, {b} false alarms, {c} missed lows, {d} correctly clear, {e} unverified": "以每日讀數檢驗七日預測：{a} 如預期偏低，{b} 誤報，{c} 漏報偏低，{d} 正確判為正常，{e} 未驗證",
  "Shed": "棚屋",
  "Trampoline": "彈跳床",
  "Box": "箱子",
@@ -1948,5 +1951,11 @@
  "False alarm": "誤報",
  "These tests use made-up examples. Household improvements are unverified.": "這些測試使用虛構範例。尚未驗證實際家庭中的改善。",
  "Announcement room exclusions": "廣播略過的房間",
- "Show the picture": "顯示圖片"
+ "Show the picture": "顯示圖片",
+ "Format, decision or local evidence check failed": "格式、決定或本機證據檢查失敗",
+ "More real comparisons needed": "需要更多實際比較",
+ "Insufficient independent evidence": "獨立證據不足",
+ "More consistent reviews needed": "需要更多一致的審查",
+ "Checked and reviewed, not proven accurate": "已檢查及審查，準確性尚未證實",
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}：實際比較 {b}/{c}；本機檢查 原始 {d}/{e}、替代 {f}/{e}；接受審查 {g}/{h}。{i}"
 }

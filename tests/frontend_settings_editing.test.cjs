@@ -311,7 +311,11 @@ test("learn-only background trial is visible and checking its counts sends no te
       window.__trialCalls.push(msg);
       return { primary: { samples: 20, success_rate: 1, p95_ms: 7000 }, alternative: { samples: 20, success_rate: 1, p95_ms: 6000 },
         background_trial: { enabled: true, attempts_today: 2, daily_limit: 0, serving: false,
-          jobs: [{ job: "worth saying?", samples: 2, valid: 1, decisions: 2, agreed: 1, p95_ms: 17399 }] } };
+          jobs: [{ job: "worth saying?", samples: 2, valid: 1, decisions: 2, agreed: 1, p95_ms: 17399 }],
+          readiness: [
+            {job:"the story of the day", samples:5, target:20, primary_passed:4, checks:4, candidate_passed:3, accepted:0, reviewed:0, reason:"guard_failed", eligible_to_serve:false},
+            {job:"briefing", samples:0, target:20, primary_passed:0, checks:0, candidate_passed:0, accepted:0, reviewed:0, reason:"more_comparisons", eligible_to_serve:false}
+          ] } };
     };
   });
   await page.locator('[data-act="routecalstatus"]').click();
@@ -319,6 +323,8 @@ test("learn-only background trial is visible and checking its counts sends no te
   await page.waitForFunction(() => window.__panel.shadowRoot.getElementById('routingcalstatus').textContent.includes('learning only'));
   assert.match(await status.textContent(), /2\/∞/);
   assert.match(await status.textContent(), /1\/2 valid formats, 1\/2 decisions agreed, p95 17399 ms/);
+  assert.match(await status.textContent(), /the story of the day: 5\/20 real comparisons; local checks 4\/4 original, 3\/4 alternative; reviews 0\/0 accepted. Format, decision or local evidence check failed/);
+  assert.match(await status.textContent(), /briefing: 0\/20 real comparisons;.*More real comparisons needed/);
   assert.deepEqual(await page.evaluate(() => window.__trialCalls.map(c => c.action)), ["status"]);
   assert.deepEqual(errors, []);
 }));

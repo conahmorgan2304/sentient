@@ -4,7 +4,7 @@
  * along the walls, put the stairs, the lamps and the garden things where they are. Nothing is kept until Save, which sends the
  * layout to Sentient's own settings; every screen showing the house view then draws the new one.
  */
-import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lensesOf, lookDown, pairContacts, pairCovers, picture, pictureOf, seenAt, sightOf, wallsOf } from "./sentient-dashboard-house-plan.js";
+import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lensesOf, lookDown, pairContacts, pairCovers, picture, pictureOf, seenAt, sightOf, wallsOf, roomSplit, applyRoomSplit } from "./sentient-dashboard-house-plan.js";
 import { BLINDS, DOORS, isGarage, swatch } from "./sentient-dashboard-house-blinds.js";
 import { INDOORS, OUTDOORS } from "./sentient-dashboard-house-machines.js";
 import { COLOURS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual } from "./sentient-dashboard-house-furniture.js";
@@ -639,7 +639,15 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     return set;
   }
   const limit = (set, v) => {
-    for (const [q, j] of set) v = j < 2 ? Math.min(v, q.r[j + 2] - MIN) : Math.max(v, q.r[j - 2] + MIN);
+    for (const [q, j] of set) {
+      const axis = j % 2, length = q.r[axis + 2] - q.r[axis];
+      // Avoid squeezing a joined indoor section until its door or window extends
+      // past the corner. Existing imperfect layouts can still grow, never worsen.
+      const along = axis === 0 ? "NS" : "EW";
+      const minimum = q.out || !(q.of || P.rooms.some((r) => r.of === q.id)) ? MIN : Math.max(MIN, ...P.openings.filter((o) => o.room === q.id && along.includes(o.side))
+        .map((o) => Math.min(length, o.w / Math.max(.001, 2 * Math.min(o.at, 1-o.at)))));
+      v = j < 2 ? Math.min(v, q.r[j+2]-minimum) : Math.max(v, q.r[j-2]+minimum);
+    }
     return v;
   };
   const lines = (ax, skip) => P.rooms.filter((q) => !skip.includes(q)).flatMap((q) => [q.r[ax], q.r[ax + 2]]);
@@ -1239,7 +1247,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     } else if (sel.t === "room") {
       const [a, b, c, d] = o.r,
         mains = P.rooms.filter((r) => !r.of && r !== o && r.f === o.f && !r.out);
-      h = `${o.of ? `<p class="big">${own(label(o))}</p>` : named(o.name, "Name")}<div class="nums">${num("w", "Across", c - a)}${num("d", "Front to back", d - b)}${o.of ? "" : `<label>Home Assistant area<select data-s="area"><option value="">None</option>${areas.map(([id, n]) => `<option value="${esc(id)}" ${id === o.area ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label>`}<label>Furnished as<select data-s="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === o.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Part of<select data-s="of"><option value="">A room of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div><div class="row"><button data-e="swap">Swap with another room</button>${P.rooms.length < 60 && roomPartSpot(o) ? '<button data-e="roompart">Add a room part</button>' : ""}${o.own ? '<button data-e="usual">Put the usual furniture back</button>' : o.kind === "none" || o.out ? "" : '<button data-e="turn">Turn the furniture</button>'}${bin("Remove")}</div><label class="tick"><input type="checkbox" data-s="follow" ${follow ? "checked" : ""}><span>The room on the other side of a wall moves with it</span></label>${covers(o)}${lightsHere(base(o))}`;
+      h = `${o.of ? `<p class="big">${own(label(o))}</p>` : named(o.name, "Name")}<div class="nums">${num("w", "Across", c - a)}${num("d", "Front to back", d - b)}${o.of ? "" : `<label>Home Assistant area<select data-s="area"><option value="">None</option>${areas.map(([id, n]) => `<option value="${esc(id)}" ${id === o.area ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label>`}<label>Furnished as<select data-s="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === o.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Part of<select data-s="of"><option value="">A room of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div><div class="row"><button data-e="swap">Swap with another room</button>${P.rooms.length < 60 && roomPartSpot(o) ? '<button data-e="roompart">Add a room part</button>' : ""}${canSplitIndoor(o,0) ? '<button data-e="splitx">Split left and right</button>' : ""}${canSplitIndoor(o,1) ? '<button data-e="splitz">Split front and back</button>' : ""}${o.own ? '<button data-e="usual">Put the usual furniture back</button>' : o.kind === "none" || o.out ? "" : '<button data-e="turn">Turn the furniture</button>'}${bin("Remove")}</div><p>Split a room into joined sections, then move their edges to shape alcoves and recesses. The join stays open; cuts avoid doors and windows.</p><label class="tick"><input type="checkbox" data-s="follow" ${follow ? "checked" : ""}><span>The room on the other side of a wall moves with it</span></label>${covers(o)}${lightsHere(base(o))}`;
     } else if (sel.t === "door")
       h = `${named(o.name, "Name")}<div class="nums">${num("o", "Width", o.w)}<label>Type<select data-s="door">${doorTypes(o)
         .map(([k, n, now]) => `<option value="${k}" ${now ? "selected" : ""}>${n}</option>`)
@@ -1465,6 +1473,18 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   }
   /* Find a clear rectangle sharing a real stretch of wall with the room being edited. Its
      own room ID is retained by the plan, but the shared wall is not drawn (wallsOf). */
+  const canSplitIndoor = (o, axis) => roomSplit(P, o, axis) && P.items.length + usual(o).length <= 400;
+  function splitIndoor(o, axis) {
+    if (!roomSplit(P, o, axis)) return;
+    // Keep the existing arranged and default furniture where it stands rather than
+    // regenerating the latter to fit the smaller of the two rectangles.
+    const furniture = usual(o).map((q,i) => ({...q,id:`i${uid()}${i.toString(36)}`}));
+    if (P.items.length + furniture.length > 400) return;
+    act(() => {
+      const part = applyRoomSplit(P, o, axis, "n" + uid(), furniture);
+      if (part) sel = {t:"room", id:part.id};
+    });
+  }
   function roomPartSpot(o) {
     const [a, b, c, d] = o.r,
       occupied = [...here().filter((r) => !r.out), ...P.stairs.filter((r) => r.f === f), ...P.items.filter((r) => r.f === f)].map((r) => r.r),
@@ -2031,6 +2051,8 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         panel();
         draw();
       },
+      splitx: () => splitIndoor(o, 0),
+      splitz: () => splitIndoor(o, 1),
       roompart: () => {
         const spot = roomPartSpot(o);
         if (!spot || P.rooms.length >= 60) return;

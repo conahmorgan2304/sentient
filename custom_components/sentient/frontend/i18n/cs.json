@@ -139,6 +139,7 @@
  "Backup": "Zálohování",
  "Baseline forecast": "Výchozí předpověď",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Bateriové kamery a další, které přejdou do pohotovostního režimu, ukazují starý nebo černý obraz, dokud se neprobudí, takže umělá inteligence bude odpovídat (“disk je prázdný”). Přidej akce, které je probudí — stisknutí tlačítka probuzení nebo obnovení, zapnutí streamu, spuštění skriptu; {{ camera }} je fotoaparát, na který se díváte — a Sentient je spustí jako první a čeká na nový snímek. Každá kamera se probudí maximálně jednou za minutu. Žádné akce: vypnuto.",
+ "Battery replacement planning": "Plánování výměny baterií",
  "Because": "Protože",
  "Bins check": "Kontrola popelnic",
  "Books & docs": "Knihy & dokumenty",
@@ -603,6 +604,7 @@
  "Manuals & documents": "Manuály & dokumenty",
  "Marked": "Výrazný",
  "Match level changed to": "Úroveň zápasu změněna na",
+ "May fall below {a}% by {b} at the recent rate (now {c}%)": "Při nedávném tempu může do {b} klesnout pod {a} % (nyní {c} %)",
  "Median reviewed timing: {a}": "Medián hodnoceného času: {a}",
  "Mem": "RAM",
  "Memories": "Vzpomínky",
@@ -1606,6 +1608,7 @@
  "Top of the stairs": "Vršek schodů",
  "Other room": "Jiná místnost",
  "Stairs": "Schody",
+ "Seven-day forecasts checked against daily readings: {a} low as predicted, {b} false alarms, {c} missed lows, {d} correctly clear, {e} unverified": "Sedmidenní předpovědi ověřené denními údaji: {a} správně nízkých, {b} falešných varování, {c} zmeškaných poklesů, {d} správně bez poklesu, {e} neověřených",
  "Shed": "Kůlna",
  "Trampoline": "Trampolína",
  "Box": "Bedna",
@@ -1948,5 +1951,11 @@
  "False alarm": "Falešný poplach",
  "These tests use made-up examples. Household improvements are unverified.": "Testy používají vymyšlené příklady. Zlepšení v domácnosti není ověřeno.",
  "Announcement room exclusions": "Místnosti vynechané z oznámení",
- "Show the picture": "Zobrazit obrázek"
+ "Show the picture": "Zobrazit obrázek",
+ "Format, decision or local evidence check failed": "Kontrola formátu, rozhodnutí nebo místních důkazů selhala",
+ "More real comparisons needed": "Potřeba více skutečných porovnání",
+ "Insufficient independent evidence": "Nedostatek nezávislých důkazů",
+ "More consistent reviews needed": "Potřeba více shodných hodnocení",
+ "Checked and reviewed, not proven accurate": "Zkontrolováno a hodnoceno, přesnost neprokázána",
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} skutečných porovnání; místní kontroly {d}/{e} původní, {f}/{e} alternativní; schválená hodnocení {g}/{h}. {i}"
 }

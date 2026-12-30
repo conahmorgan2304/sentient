@@ -139,6 +139,7 @@
  "Backup": "Back-up",
  "Baseline forecast": "Basisvoorspelling",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "Camera's op batterij en andere die in stand-by gaan, tonen een oud of zwart beeld tot ze wakker worden, zodat de AI daarop zou antwoorden (“de oprit is leeg”). Voeg acties toe die ze wekken — een wek- of verversknop indrukken, een stream starten, een script uitvoeren; {{ camera }} is de camera waarnaar gekeken wordt — en Sentient voert die eerst uit en wacht op een vers beeld. Elke camera wordt hooguit één keer per minuut gewekt. Geen acties: uit.",
+ "Battery replacement planning": "Batterijvervanging plannen",
  "Because": "Omdat",
  "Bins check": "Containercontrole",
  "Books & docs": "Boeken & documenten",
@@ -603,6 +604,7 @@
  "Manuals & documents": "Handleidingen & documenten",
  "Marked": "Gemarkeerd",
  "Match level changed to": "Overeenkomstniveau gewijzigd naar",
+ "May fall below {a}% by {b} at the recent rate (now {c}%)": "Kan bij het recente tempo tegen {b} onder {a}% vallen (nu {c}%)",
  "Median reviewed timing: {a}": "Mediaan beoordeelde tijden: {a}",
  "Mem": "RAM",
  "Memories": "Herinneringen",
@@ -1606,6 +1608,7 @@
  "Top of the stairs": "Bovenaan de trap",
  "Other room": "Andere kamer",
  "Stairs": "Trap",
+ "Seven-day forecasts checked against daily readings: {a} low as predicted, {b} false alarms, {c} missed lows, {d} correctly clear, {e} unverified": "Zevendaagse voorspellingen getoetst aan dagelijkse metingen: {a} laag zoals voorspeld, {b} valse alarmen, {c} gemiste lage waarden, {d} correct normaal, {e} niet geverifieerd",
  "Shed": "Schuur",
  "Trampoline": "Trampoline",
  "Box": "Kist",
@@ -1948,5 +1951,11 @@
  "False alarm": "Vals alarm",
  "These tests use made-up examples. Household improvements are unverified.": "De tests gebruiken fictieve voorbeelden. Verbeteringen in huis zijn niet geverifieerd.",
  "Announcement room exclusions": "Kamers uitgesloten van aankondigingen",
- "Show the picture": "Toon de foto"
+ "Show the picture": "Toon de foto",
+ "Format, decision or local evidence check failed": "Controle van formaat, beslissing of lokaal bewijs mislukt",
+ "More real comparisons needed": "Meer echte vergelijkingen nodig",
+ "Insufficient independent evidence": "Onvoldoende onafhankelijk bewijs",
+ "More consistent reviews needed": "Meer consistente beoordelingen nodig",
+ "Checked and reviewed, not proven accurate": "Gecontroleerd en beoordeeld, nauwkeurigheid niet bewezen",
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} echte vergelijkingen; lokale controles {d}/{e} origineel, {f}/{e} alternatief; geaccepteerde beoordelingen {g}/{h}. {i}"
 }

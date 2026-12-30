@@ -139,6 +139,7 @@
  "Backup": "גיבוי",
  "Baseline forecast": "תחזית בסיס",
  "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (“the drive is empty”). Add actions that wake them — pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at — and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.": "מצלמות סוללה ואחרות שנכנסות למצב המתנה מציגות תמונה ישנה או שחורה עד שהן מתעוררות, כך שה-AI יענה ממנה (“הכונן ריק”). הוסף פעולות שמעירות אותם — לחיצה על כפתור התעוררות או רענון, הפעלת זרם, הפעלת סקריפט; {{ camera }} היא המצלמה שמסתכלים עליה — ו-Sentient מריץ אותם ראשון ומחכה לתמונה חדשה. כל מצלמה מתעוררת לכל היותר פעם בדקה. ללא פעולות: כבוי.",
+ "Battery replacement planning": "תכנון החלפת סוללות",
  "Because": "כִּי",
  "Bins check": "בדוק את פחי האשפה",
  "Books & docs": "ספרים ומסמכים",
@@ -603,6 +604,7 @@
  "Manuals & documents": "מדריכים ומסמכים",
  "Marked": "מְסוּמָן",
  "Match level changed to": "רמת ההתאמה השתנתה ל",
+ "May fall below {a}% by {b} at the recent rate (now {c}%)": "בקצב האחרון עשויה לרדת מתחת ל-{a}% עד {b} (כעת {c}%)",
  "Median reviewed timing: {a}": "חציון התזמון שנסקר: {a}",
  "Mem": "זיכרון",
  "Memories": "זיכרונות",
@@ -1606,6 +1608,7 @@
  "Top of the stairs": "ראש המדרגות",
  "Other room": "חדר אחר",
  "Stairs": "מדרגות",
+ "Seven-day forecasts checked against daily readings: {a} low as predicted, {b} false alarms, {c} missed lows, {d} correctly clear, {e} unverified": "תחזיות לשבעה ימים מול מדידות יומיות: {a} נמוכות כצפוי, {b} התראות שווא, {c} ירידות שהוחמצו, {d} תקינות כצפוי, {e} לא אומתו",
  "Shed": "מחסן",
  "Trampoline": "טרמפולינה",
  "Box": "ארגז",
@@ -1948,5 +1951,11 @@
  "False alarm": "התרעת שווא",
  "These tests use made-up examples. Household improvements are unverified.": "הבדיקות משתמשות בדוגמאות מפוברקות. השיפורים בבית לא אומתו.",
  "Announcement room exclusions": "חדרים שהוחרגו מהודעות",
- "Show the picture": "הצגת התמונה"
+ "Show the picture": "הצגת התמונה",
+ "Format, decision or local evidence check failed": "בדיקת פורמט, החלטה או ראיות מקומיות נכשלה",
+ "More real comparisons needed": "נדרשות השוואות אמיתיות נוספות",
+ "Insufficient independent evidence": "אין מספיק ראיות עצמאיות",
+ "More consistent reviews needed": "נדרשות יותר סקירות עקביות",
+ "Checked and reviewed, not proven accurate": "נבדק ונסקר, הדיוק לא הוכח",
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} השוואות בפועל; בדיקות מקומיות {d}/{e} מקור, {f}/{e} חלופה; סקירות מאושרות {g}/{h}. {i}"
 }
