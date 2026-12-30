@@ -2459,5 +2459,11 @@
  "Position decorative furniture precisely within rooms and garden levels, with clear-space and shape checks.": "빈 공간과 형태를 확인하면서 방과 정원의 여러 높이에서 장식용 가구를 정확하게 배치하세요.",
  "Session context uses a more compact representation without removing any instructions or remembered fields.": "세션 컨텍스트가 지침이나 기억된 필드를 제거하지 않고 더 간결한 표현을 사용합니다.",
  "Frigate review: {a}": "Frigate 검토: {a}",
- "Saved review for the matched event, not a new clip look · after: {a}": "일치하는 이벤트의 저장된 검토이며, 클립을 새로 확인한 결과가 아닙니다 · 이후: {a}"
+ "Saved review for the matched event, not a new clip look · after: {a}": "일치하는 이벤트의 저장된 검토이며, 클립을 새로 확인한 결과가 아닙니다 · 이후: {a}",
+ "AI-path checks since reset: {a} verified receipts · {b} waiting for correction window": "초기화 후 AI 경로 점검: 확인된 증거 {a}건 · 수정 가능 기간 종료 대기 {b}건",
+ "{a} no room · {b} not eligible · {c} corrected · {d} safety or state check": "방 미확인 {a}건 · 자격 미달 {b}건 · 수정됨 {c}건 · 안전 또는 상태 점검 {d}건",
+ "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "동작 없음 {a}건 · 미지원 또는 여러 동작/도구 {b}건 · 미확인 결과 {c}건",
+ "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "리플렉스가 AI 경로 학습 점검이 조건을 충족했는지와 그 이유를 표시하고 확인된 증거를 학습된 단축 명령과 구분합니다.",
+ "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "이름으로 지정한 방의 동작 센서가 마지막으로 움직임을 기록한 시점을 그곳에 누가 있었는지 추측하지 않고 물어보세요.",
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "정원의 모양을 변경할 때 숨겨진 카메라와 조명의 위치를 유지합니다."
 }

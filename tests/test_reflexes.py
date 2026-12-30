@@ -14,6 +14,10 @@ from tests.test_guarded_command_reply import LAMP, NAME, assist, power
 from tests.test_heating_programmes import _setup
 
 
+def totals(summary):
+    return {k: summary[k] for k in ("learned", "would_match", "agreed")}
+
+
 def _room(hass, name):
     entry = MockConfigEntry(domain="esphome")
     entry.add_to_hass(hass)
@@ -38,23 +42,26 @@ async def test_shadow_observes_confirmed_voice_turn_but_never_serves_it(hass, as
         assert len(calls) == 1 and rounds.await_count == 1
         shadow = reflexes.of(rt)
         assert not shadow.learned and len(shadow.pending) == 1
+        assert shadow.summary()["pending"] == 1
+        assert shadow.summary()["eligibility"]["verified"] == 1
         assert LAMP in [v[0] for v in shadow.pending.values()]
         assert all("desk lamp" not in repr(key).lower() for key in shadow.pending)
 
         clock.now += reflexes.CORRECTION_WINDOW + 1
-        assert shadow.summary() == {"learned": 1, "would_match": 0, "agreed": 0}
+        assert totals(shadow.summary()) == {"learned": 1, "would_match": 0, "agreed": 0}
+        assert shadow.summary()["pending"] == 0
         hass.states.async_set(LAMP, "on", {"friendly_name": NAME})
         await turn("Turn off the Desk Lamp", [power(LAMP, "turn_off")], device=device, satellite=satellite)
         # The provider still ran and there was only its own one service call.
         assert len(calls) == 2 and rounds.await_count == 1
-        assert shadow.summary() == {"learned": 1, "would_match": 1, "agreed": 1}
+        assert totals(shadow.summary()) == {"learned": 1, "would_match": 1, "agreed": 1}
 
         clock.now += 1
         device_other, sat_other = _room(hass, "Lounge")
         hass.states.async_set(LAMP, "on", {"friendly_name": NAME})
         await turn("Turn off the Desk Lamp", [power(LAMP, "turn_off")], device=device_other, satellite=sat_other)
         assert len(calls) == 3 and rounds.await_count == 1
-        assert shadow.summary() == {"learned": 1, "would_match": 1, "agreed": 1}
+        assert totals(shadow.summary()) == {"learned": 1, "would_match": 1, "agreed": 1}
         assert len(shadow.pending) == 1
 
 
@@ -80,6 +87,10 @@ def test_weak_evidence_does_not_train_reflex(fault):
     assert not obs.verified
     shadow.finish(obs, verified=obs.verified)
     assert not shadow.pending and not shadow.learned
+    reason = "unsupported" if fault in ("another_service", "second_provider", "wrong_target", "mixed_tools") else "unverified"
+    assert shadow.eligibility[reason] == 1
+    shadow.finish(obs, verified=False)
+    assert shadow.eligibility[reason] == 1  # a duplicate terminal callback never counts twice
 
 
 def test_correction_invalidates_pending_and_late_receipts():
@@ -91,7 +102,7 @@ def test_correction_invalidates_pending_and_late_receipts():
     shadow.pause("room")
     shadow.finish(obs, verified=True)
     assert not shadow.pending and not shadow.learned
-    assert shadow.summary() == {"learned": 0, "would_match": 0, "agreed": 0}
+    assert totals(shadow.summary()) == {"learned": 0, "would_match": 0, "agreed": 0}
 
 
 @pytest.mark.parametrize("text", [
@@ -113,7 +124,7 @@ async def test_enabled_setting_visible_to_admin_and_off_hides_the_summary(hass, 
     rt = entry.runtime_data
     assert reflexes.allowed_turn(rt, SimpleNamespace(language="en", device_id=None, satellite_id=None))
     await ws.send_json({"id": 1, "type": "sentient/mind/details"})
-    assert (await ws.receive_json())["result"]["shadow_reflexes"] == {"learned": 0, "would_match": 0, "agreed": 0}
+    assert totals((await ws.receive_json())["result"]["shadow_reflexes"]) == {"learned": 0, "would_match": 0, "agreed": 0}
     shadow = reflexes.of(rt)
     sample = shadow.start("study", "Switch the desk lamp off", LAMP)
     sample.provider(main=True)
@@ -123,6 +134,7 @@ async def test_enabled_setting_visible_to_admin_and_off_hides_the_summary(hass, 
     assert not shadow.pending
     shadow.finish(sample, verified=True)
     assert not shadow.pending  # a receipt started before guest mode cannot reintroduce learning
+    assert not any(shadow.eligibility.values())
     set_guest_mode(hass, entry, False)
     sample = shadow.start("study", "Switch the desk lamp off", LAMP)
     sample.provider(main=True)
@@ -167,11 +179,11 @@ async def test_wording_the_parser_cannot_read_is_learned_from_what_the_ai_did(ha
         shadow = reflexes.of(rt)
         assert [v[0] for v in shadow.pending.values()] == [LAMP]
         clock.now += reflexes.CORRECTION_WINDOW + 1
-        assert shadow.summary() == {"learned": 1, "would_match": 0, "agreed": 0}
+        assert totals(shadow.summary()) == {"learned": 1, "would_match": 0, "agreed": 0}
         hass.states.async_set(LAMP, "on", {"friendly_name": NAME})
         await turn(words, [power(LAMP, "turn_off")], device=device, satellite=satellite)
         assert len(calls) == 2  # still only observed: the AI did it, with its own one service call
-        assert shadow.summary() == {"learned": 1, "would_match": 1, "agreed": 1}
+        assert totals(shadow.summary()) == {"learned": 1, "would_match": 1, "agreed": 1}
 
 
 @pytest.mark.parametrize(("text", "watched"), [
@@ -244,7 +256,7 @@ def test_a_reflex_that_would_have_picked_the_wrong_light_is_dropped():
         clock.now += reflexes.CORRECTION_WINDOW + 1
         assert shadow.summary()["learned"] == 1
         _verified(shadow, "Lights out", "light.other")
-        assert shadow.summary() == {"learned": 0, "would_match": 1, "agreed": 0}
+        assert totals(shadow.summary()) == {"learned": 0, "would_match": 1, "agreed": 0}
         assert [v[0] for v in shadow.pending.values()] == ["light.other"]
 
 
@@ -263,7 +275,8 @@ async def test_learned_reflexes_survive_a_restart_and_clearing_forgets_them(hass
 
         again = reflexes.Reflexes(hass, "entry")
         await again.async_load()
-        assert again.summary() == {"learned": 1, "would_match": 1, "agreed": 1}
+        assert totals(again.summary()) == {"learned": 1, "would_match": 1, "agreed": 1}
+        assert again.summary()["eligibility"]["verified"] == 2
         clock.now += reflexes.EXPIRY
         later = reflexes.Reflexes(hass, "entry")
         await later.async_load()
@@ -277,4 +290,90 @@ async def test_learned_reflexes_survive_a_restart_and_clearing_forgets_them(hass
                              reflexes=again, speech=SimpleNamespace(_remark_store=None, _delivery_store=None),
                              sessions=SimpleNamespace(memory=SimpleNamespace(store=None)))
         await privacy.async_flush_forgotten(rt)
-        assert hass_storage["sentient.entry.reflexes"]["data"] == {"learned": [], "would_match": 0, "agreed": 0}
+        assert hass_storage["sentient.entry.reflexes"]["data"] == {"learned": [], "would_match": 0, "agreed": 0, "eligibility": dict.fromkeys(reflexes.OUTCOMES, 0)}
+
+
+async def test_real_assist_eligibility_explains_blocked_and_missing_evidence(hass, assist):
+    turn, provider, calls, behaviour, _, rt = assist
+    device, satellite = _room(hass, "Study")
+    shadow = reflexes.of(rt)
+    # The diagnostic is about requests reaching the AI path, not every voice
+    # interaction. These turns actually use the configured provider.
+    await turn("Hello there", "Hello.", device=device, satellite=satellite)
+    provider.assert_awaited_once()
+    assert shadow.eligibility["no_action"] == 1
+    # Deliberately omit a room-bound satellite.
+    await turn("Hello there", "Hello.")
+    provider.assert_awaited_once()
+    assert shadow.eligibility["no_room"] == 1
+    await turn("What is on the desk?", "I don't know.", device=device, satellite=satellite)
+    provider.assert_awaited_once()
+    assert shadow.eligibility["not_candidate"] == 1
+    # An already-off named target cannot supply an on-to-off receipt.
+    hass.states.async_set(LAMP, "off", {"friendly_name": NAME})
+    await turn("Turn off the Desk Lamp", "It is already off.", device=device, satellite=satellite)
+    assert shadow.eligibility["preflight"] == 1
+    hass.states.async_set(LAMP, "on", {"friendly_name": NAME})
+    behaviour["default"] = "no_report"
+    await turn("Turn off the Desk Lamp", [power(LAMP, "turn_off")], device=device, satellite=satellite)
+    assert shadow.eligibility["unverified"] == 1
+    assert not shadow.pending and not shadow.learned
+    assert len(calls) == 1
+    assert sum(shadow.eligibility.values()) == 5
+
+
+async def test_private_guest_and_switch_do_not_record_aggregate(hass, assist):
+    turn, provider, _, _, _, rt = assist
+    device, satellite = _room(hass, "Study")
+    shadow = reflexes.of(rt)
+    with patch.object(reflexes, "private_history", return_value=True):
+        await turn("Hello there", "Hello.", device=device, satellite=satellite)
+    assert not any(shadow.eligibility.values())
+    rt.speech.guest_mode = True
+    await turn("Hello there", "Hello.", device=device, satellite=satellite)
+    assert not any(shadow.eligibility.values())
+    rt.speech.guest_mode = False
+    rt.options["shadow_reflexes"] = False
+    await turn("Hello there", "Hello.", device=device, satellite=satellite)
+    assert not any(shadow.eligibility.values())
+
+
+def test_aggregate_counts_saturate():
+    shadow = reflexes.Reflexes()
+    shadow.eligibility["verified"] = reflexes.COUNT_LIMIT - 1
+    shadow.count("verified")
+    shadow.count("verified")
+    shadow.count("unrecognised raw value")
+    assert shadow.eligibility["verified"] == reflexes.COUNT_LIMIT
+    assert set(shadow.eligibility) == set(reflexes.OUTCOMES)
+
+
+async def test_actual_correction_counts_without_teaching(hass, assist):
+    turn, provider, calls, _, _, rt = assist
+    device, satellite = _room(hass, "Study")
+    hass.states.async_set(LAMP, "on", {"friendly_name": NAME})
+    await turn("Turn off the Desk Lamp", [power(LAMP, "turn_off")], device=device, satellite=satellite)
+    shadow = reflexes.of(rt)
+    assert shadow.summary()["pending"] == 1
+    await turn("I meant the hall light", "Which light?", device=device, satellite=satellite)
+    assert shadow.eligibility["corrected"] == 1
+    assert not shadow.pending and not shadow.learned
+    assert len(calls) == 1
+    assert all(type(value) is int for value in shadow._data()["eligibility"].values())
+
+
+async def test_privacy_clear_during_preflight_abstains(hass, assist):
+    *_, rt = assist
+    device, satellite = _room(hass, "Study")
+    req = SimpleNamespace(text="Shut off the Desk Lamp", language="en", device_id=device, satellite_id=satellite,
+                          context=Context())
+    hass.states.async_set(LAMP, "on", {"friendly_name": NAME})
+    shadow = reflexes.of(rt)
+
+    async def revoked(*args):
+        shadow.clear()
+        return False
+
+    with patch.object(reflexes, "allowed_action", revoked):
+        assert await reflexes.async_start(hass, rt, req, fresh=True) is None
+    assert not any(shadow.eligibility.values())

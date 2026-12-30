@@ -2459,5 +2459,11 @@
  "Position decorative furniture precisely within rooms and garden levels, with clear-space and shape checks.": "Positionnez précisément les meubles décoratifs dans les pièces et sur les différents niveaux du jardin, avec vérification de l’espace libre et de la forme.",
  "Session context uses a more compact representation without removing any instructions or remembered fields.": "Le contexte de session utilise une représentation plus compacte sans supprimer d’instructions ni de champs mémorisés.",
  "Frigate review: {a}": "Examen Frigate : {a}",
- "Saved review for the matched event, not a new clip look · after: {a}": "Examen enregistré de l’événement correspondant, pas de nouveau visionnage du clip · après : {a}"
+ "Saved review for the matched event, not a new clip look · after: {a}": "Examen enregistré de l’événement correspondant, pas de nouveau visionnage du clip · après : {a}",
+ "AI-path checks since reset: {a} verified receipts · {b} waiting for correction window": "Contrôles du parcours IA depuis la réinitialisation : {a} confirmations vérifiées · {b} en attente de la fin du délai de correction",
+ "{a} no room · {b} not eligible · {c} corrected · {d} safety or state check": "{a} sans pièce · {b} non éligibles · {c} corrigés · {d} contrôle de sécurité ou d’état",
+ "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "{a} sans action · {b} actions/outils non pris en charge ou multiples · {c} résultat non vérifié",
+ "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "Les réflexes expliquent pourquoi les contrôles d’apprentissage du parcours IA étaient éligibles ou non, en séparant les confirmations vérifiées des raccourcis appris.",
+ "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "Demandez quand le détecteur de mouvement d’une pièce nommée a enregistré du mouvement pour la dernière fois, sans supposer qui s’y trouvait.",
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "Conservez les caméras masquées et les positions des lumières lorsque vous remodelez un jardin."
 }

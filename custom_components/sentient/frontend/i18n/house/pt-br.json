@@ -2459,5 +2459,11 @@
  "Position decorative furniture precisely within rooms and garden levels, with clear-space and shape checks.": "Posicione móveis decorativos com precisão nos cômodos e nos diferentes níveis do jardim, verificando o espaço livre e o formato.",
  "Session context uses a more compact representation without removing any instructions or remembered fields.": "O contexto da sessão usa uma representação mais compacta sem remover instruções ou campos memorizados.",
  "Frigate review: {a}": "Revisão do Frigate: {a}",
- "Saved review for the matched event, not a new clip look · after: {a}": "Revisão salva do evento correspondente, não uma nova visualização do clipe · depois de: {a}"
+ "Saved review for the matched event, not a new clip look · after: {a}": "Revisão salva do evento correspondente, não uma nova visualização do clipe · depois de: {a}",
+ "AI-path checks since reset: {a} verified receipts · {b} waiting for correction window": "Verificações do caminho de IA desde a redefinição: {a} confirmações verificadas · {b} aguardam o fim do prazo de correção",
+ "{a} no room · {b} not eligible · {c} corrected · {d} safety or state check": "{a} sem cômodo · {b} não elegíveis · {c} corrigidos · {d} verificação de segurança ou estado",
+ "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "{a} sem ação · {b} ações/ferramentas não compatíveis ou múltiplas · {c} resultado não verificado",
+ "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "Reflexos mostra por que as verificações de aprendizado no caminho de IA cumpriram ou não os requisitos, separando confirmações verificadas dos atalhos aprendidos.",
+ "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "Pergunte quando o sensor de movimento de um cômodo identificado pelo nome registrou movimento pela última vez, sem adivinhar quem estava lá.",
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "Mantenha câmeras ocultas e posições de iluminação ao alterar o formato de um jardim."
 }

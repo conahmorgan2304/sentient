@@ -2459,5 +2459,11 @@
  "Position decorative furniture precisely within rooms and garden levels, with clear-space and shape checks.": "Platziere dekorative Möbel präzise in Räumen und auf verschiedenen Gartenebenen, mit Prüfung des Freiraums und der Form.",
  "Session context uses a more compact representation without removing any instructions or remembered fields.": "Der Sitzungskontext wird kompakter dargestellt, ohne Anweisungen oder gespeicherte Felder zu entfernen.",
  "Frigate review: {a}": "Frigate-Auswertung: {a}",
- "Saved review for the matched event, not a new clip look · after: {a}": "Gespeicherte Auswertung des passenden Ereignisses, keine erneute Clipsichtung · nach: {a}"
+ "Saved review for the matched event, not a new clip look · after: {a}": "Gespeicherte Auswertung des passenden Ereignisses, keine erneute Clipsichtung · nach: {a}",
+ "AI-path checks since reset: {a} verified receipts · {b} waiting for correction window": "KI-Pfad-Prüfungen seit dem Zurücksetzen: {a} verifizierte Nachweise · {b} warten auf Ablauf der Korrekturfrist",
+ "{a} no room · {b} not eligible · {c} corrected · {d} safety or state check": "{a} kein Raum · {b} nicht geeignet · {c} korrigiert · {d} Sicherheits- oder Zustandsprüfung",
+ "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "{a} keine Aktion · {b} nicht unterstützte oder mehrere Aktionen/Werkzeuge · {c} ungeprüftes Ergebnis",
+ "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "Reflexe zeigen, warum Lernprüfungen im KI-Pfad geeignet waren oder nicht, und trennen verifizierte Nachweise von erlernten Kurzbefehlen.",
+ "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "Frage, wann der Bewegungsmelder in einem benannten Raum zuletzt Bewegung aufgezeichnet hat, ohne zu raten, wer dort war.",
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "Behalte beim Umformen eines Gartens die Positionen ausgeblendeter Kameras und Leuchten bei."
 }

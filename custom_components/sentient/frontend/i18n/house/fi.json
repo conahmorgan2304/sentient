@@ -2459,5 +2459,11 @@
  "Position decorative furniture precisely within rooms and garden levels, with clear-space and shape checks.": "Sijoita koristeellisia huonekaluja tarkasti huoneisiin ja puutarhan eri tasoille vapaan tilan ja muodon tarkistusten avulla.",
  "Session context uses a more compact representation without removing any instructions or remembered fields.": "Istunnon konteksti esitetään tiiviimmin poistamatta ohjeita tai muistissa olevia kenttiä.",
  "Frigate review: {a}": "Frigate-tarkastelu: {a}",
- "Saved review for the matched event, not a new clip look · after: {a}": "Vastaavan tapahtuman tallennettu tarkastelu, ei klipin uusi katselu · jälkeen: {a}"
+ "Saved review for the matched event, not a new clip look · after: {a}": "Vastaavan tapahtuman tallennettu tarkastelu, ei klipin uusi katselu · jälkeen: {a}",
+ "AI-path checks since reset: {a} verified receipts · {b} waiting for correction window": "Tekoälypolun tarkistukset nollauksen jälkeen: {a} vahvistettua kuittausta · {b} odottaa korjausajan päättymistä",
+ "{a} no room · {b} not eligible · {c} corrected · {d} safety or state check": "{a} ei huonetta · {b} ei kelvollinen · {c} korjattu · {d} turvallisuus- tai tilatarkistus",
+ "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "{a} ei toimintoa · {b} tukemattomia tai useita toimintoja/työkaluja · {c} vahvistamaton tulos",
+ "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "Refleksit näyttää, miksi tekoälypolun oppimistarkistukset kelpasivat tai eivät kelvanneet, ja erottaa vahvistetut kuittaukset opituista oikopoluista.",
+ "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "Kysy, milloin nimetyn huoneen liikeanturi viimeksi havaitsi liikettä, arvailematta, kuka siellä oli.",
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "Säilytä piilotettujen kameroiden ja valaisimien sijainnit, kun muokkaat puutarhan muotoa."
 }

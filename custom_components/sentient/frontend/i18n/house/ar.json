@@ -2459,5 +2459,11 @@
  "Position decorative furniture precisely within rooms and garden levels, with clear-space and shape checks.": "ضع الأثاث الزخرفي بدقة داخل الغرف ومستويات الحديقة، مع التحقق من المساحة الخالية والشكل.",
  "Session context uses a more compact representation without removing any instructions or remembered fields.": "يستخدم سياق الجلسة تمثيلًا أكثر اختصارًا دون حذف أي تعليمات أو حقول محفوظة.",
  "Frigate review: {a}": "مراجعة Frigate: {a}",
- "Saved review for the matched event, not a new clip look · after: {a}": "مراجعة محفوظة للحدث المطابق، وليست فحصًا جديدًا للمقطع · بعد: {a}"
+ "Saved review for the matched event, not a new clip look · after: {a}": "مراجعة محفوظة للحدث المطابق، وليست فحصًا جديدًا للمقطع · بعد: {a}",
+ "AI-path checks since reset: {a} verified receipts · {b} waiting for correction window": "فحوص مسار الذكاء الاصطناعي منذ إعادة التعيين: {a} نتائج موثقة · {b} بانتظار انتهاء مهلة التصحيح",
+ "{a} no room · {b} not eligible · {c} corrected · {d} safety or state check": "{a} بلا غرفة · {b} غير مؤهل · {c} مصحح · {d} فحص السلامة أو الحالة",
+ "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "{a} بلا إجراء · {b} إجراءات أو أدوات غير مدعومة أو متعددة · {c} نتيجة غير موثقة",
+ "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "توضح Reflexes سبب تأهل فحوص التعلم عبر مسار الذكاء الاصطناعي أو عدم تأهلها، مع فصل النتائج الموثقة عن الاختصارات المتعلمة.",
+ "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "اسأل متى سجّل مستشعر الحركة في غرفة محددة بالاسم آخر حركة، دون تخمين هوية من كان فيها.",
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "أبقِ الكاميرات المخفية ومواضع الإضاءة في أماكنها عند إعادة تشكيل الحديقة."
 }

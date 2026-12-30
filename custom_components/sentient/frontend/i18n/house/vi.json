@@ -2459,5 +2459,11 @@
  "Position decorative furniture precisely within rooms and garden levels, with clear-space and shape checks.": "Định vị chính xác nội thất trang trí trong các phòng và trên những tầng cao độ của vườn, có kiểm tra khoảng trống và hình dạng.",
  "Session context uses a more compact representation without removing any instructions or remembered fields.": "Ngữ cảnh phiên sử dụng cách biểu diễn gọn hơn mà không loại bỏ bất kỳ chỉ dẫn hoặc trường dữ liệu đã ghi nhớ nào.",
  "Frigate review: {a}": "Đánh giá Frigate: {a}",
- "Saved review for the matched event, not a new clip look · after: {a}": "Đánh giá đã lưu cho sự kiện khớp, không phải lượt xem lại clip mới · sau: {a}"
+ "Saved review for the matched event, not a new clip look · after: {a}": "Đánh giá đã lưu cho sự kiện khớp, không phải lượt xem lại clip mới · sau: {a}",
+ "AI-path checks since reset: {a} verified receipts · {b} waiting for correction window": "Kiểm tra tuyến AI kể từ khi đặt lại: {a} kết quả đã xác minh · {b} đang chờ hết thời hạn sửa lỗi",
+ "{a} no room · {b} not eligible · {c} corrected · {d} safety or state check": "{a} không có phòng · {b} không đủ điều kiện · {c} đã sửa · {d} kiểm tra an toàn hoặc trạng thái",
+ "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "{a} không có hành động · {b} hành động/công cụ không được hỗ trợ hoặc nhiều hơn một · {c} kết quả chưa xác minh",
+ "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "Phản xạ cho biết vì sao các bước kiểm tra học tập trên tuyến AI đủ hoặc không đủ điều kiện, tách kết quả đã xác minh khỏi lối tắt đã học.",
+ "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "Hỏi khi nào cảm biến chuyển động trong phòng được nêu tên lần cuối ghi nhận chuyển động, không phỏng đoán ai đã ở đó.",
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "Giữ nguyên vị trí camera ẩn và đèn khi thay đổi hình dạng khu vườn."
 }

@@ -2459,5 +2459,11 @@
  "Position decorative furniture precisely within rooms and garden levels, with clear-space and shape checks.": "Placér dekorative møbler præcist i rum og på havens niveauer med kontrol af fri plads og form.",
  "Session context uses a more compact representation without removing any instructions or remembered fields.": "Sessionskonteksten bruger en mere kompakt repræsentation uden at fjerne instruktioner eller huskede felter.",
  "Frigate review: {a}": "Frigate-gennemgang: {a}",
- "Saved review for the matched event, not a new clip look · after: {a}": "Gemt gennemgang af den matchende hændelse, ikke en ny gennemgang af klippet · efter: {a}"
+ "Saved review for the matched event, not a new clip look · after: {a}": "Gemt gennemgang af den matchende hændelse, ikke en ny gennemgang af klippet · efter: {a}",
+ "AI-path checks since reset: {a} verified receipts · {b} waiting for correction window": "AI-stiens kontroller siden nulstilling: {a} verificerede kvitteringer · {b} afventer rettelsesfrist",
+ "{a} no room · {b} not eligible · {c} corrected · {d} safety or state check": "{a} intet rum · {b} ikke egnet · {c} rettet · {d} sikkerheds- eller tilstandskontrol",
+ "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "{a} ingen handling · {b} ikke understøttede eller flere handlinger/værktøjer · {c} uverificeret resultat",
+ "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "Reflekser viser, hvorfor AI-stiens læringskontroller var egnede eller ikke, med verificerede kvitteringer adskilt fra indlærte genveje.",
+ "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "Spørg, hvornår bevægelsessensoren i et navngivet rum sidst registrerede bevægelse, uden at gætte på, hvem der var der.",
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "Bevar skjulte kameraer og lysplaceringer, når haven får ny form."
 }

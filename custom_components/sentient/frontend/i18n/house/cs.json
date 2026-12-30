@@ -2459,5 +2459,11 @@
  "Position decorative furniture precisely within rooms and garden levels, with clear-space and shape checks.": "Umísťujte dekorativní nábytek přesně v místnostech a na různých úrovních zahrady s kontrolou volného prostoru a tvaru.",
  "Session context uses a more compact representation without removing any instructions or remembered fields.": "Kontext relace používá úspornější zápis bez odstranění instrukcí nebo zapamatovaných polí.",
  "Frigate review: {a}": "Kontrola Frigate: {a}",
- "Saved review for the matched event, not a new clip look · after: {a}": "Uložená kontrola odpovídající události, nikoli nové zhlédnutí klipu · po: {a}"
+ "Saved review for the matched event, not a new clip look · after: {a}": "Uložená kontrola odpovídající události, nikoli nové zhlédnutí klipu · po: {a}",
+ "AI-path checks since reset: {a} verified receipts · {b} waiting for correction window": "Kontroly cesty AI od resetu: {a} ověřených potvrzení · {b} čeká na uplynutí lhůty pro opravu",
+ "{a} no room · {b} not eligible · {c} corrected · {d} safety or state check": "{a} bez místnosti · {b} nezpůsobilé · {c} opravené · {d} kontrola bezpečnosti nebo stavu",
+ "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "{a} bez akce · {b} nepodporované či vícenásobné akce/nástroje · {c} neověřený výsledek",
+ "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "Reflexy ukazují, proč kontroly učení na cestě AI splnily či nesplnily podmínky, a oddělují ověřená potvrzení od naučených zkratek.",
+ "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "Zeptejte se, kdy pohybový senzor v místnosti zadané názvem naposledy zaznamenal pohyb, bez hádání, kdo tam byl.",
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "Při změně tvaru zahrady zachovejte umístění skrytých kamer a světel."
 }
