@@ -76,7 +76,7 @@ async def _house(hass: HomeAssistant, *, honest_lamp=True, **options):
     return entry, agent_id, calls
 
 
-async def _say(hass: HomeAssistant, agent_id: str, text: str):
+async def _say(hass: HomeAssistant, agent_id: str, text: str, *, context=None):
     asked = []
 
     async def model(self, agent, user_input):
@@ -88,7 +88,7 @@ async def _say(hass: HomeAssistant, agent_id: str, text: str):
     with patch.object(BackedUpAgent, "_converse", autospec=True, side_effect=model), \
             patch("custom_components.sentient.verify.WINDOW", 0.2), \
             patch("custom_components.sentient.language.async_in_house_language", new_callable=AsyncMock):
-        result = await conversation.async_converse(hass, text, None, Context(), language="en",
+        result = await conversation.async_converse(hass, text, None, context or Context(), language="en",
                                                    agent_id=agent_id, device_id="kitchen")
     return result.response.speech["plain"]["speech"], asked
 
@@ -192,9 +192,10 @@ async def test_heating_that_reports_late_gets_one_reply(hass: HomeAssistant):
         pass
 
     hass.services.async_register("climate", "set_temperature", ignored_for_now)
-    hass.states.async_set("assist_satellite.kitchen", "listening")
-    hass.states.async_set("assist_satellite.kitchen", "processing")
-    said, asked = await _say(hass, agent_id, "set the heating to 20")
+    voice = Context()
+    hass.states.async_set("assist_satellite.kitchen", "listening", context=voice)
+    hass.states.async_set("assist_satellite.kitchen", "processing", context=voice)
+    said, asked = await _say(hass, agent_id, "set the heating to 20", context=voice)
     assert (said, asked) == ("I've asked the heating for 20 degrees. I'll tell you if it doesn't change.", [])
     with patch.object(type(follow), "_async_caught_up", autospec=True) as caught_up:
         hass.states.async_set("climate.heating", old.state, {**old.attributes, "temperature": 20})
@@ -202,3 +203,18 @@ async def test_heating_that_reports_late_gets_one_reply(hass: HomeAssistant):
     assert not caught_up.called
     line = next(i for i in entry.runtime_data.timeline.items if i.get("kind") == "voice")
     assert line.get("evidence") == "attempted"
+
+
+async def test_heating_that_reports_late_without_matching_voice_context(hass: HomeAssistant):
+    """Do not promise a follow-up based on an unrelated listening satellite."""
+    entry, agent_id, _calls = await _house(hass)
+    follow = entry.runtime_data.followthrough
+    async def ignored_for_now(call):
+        pass
+
+    hass.services.async_register("climate", "set_temperature", ignored_for_now)
+    hass.states.async_set("assist_satellite.kitchen", "listening", context=Context())
+    hass.states.async_set("assist_satellite.kitchen", "processing", context=Context())
+    said, asked = await _say(hass, agent_id, "set the heating to 20")
+    assert (said, asked) == ("I asked the heating for 20 degrees, but it hasn't changed yet.", [])
+    assert not follow.watching("climate.heating")

@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.43.6": [
+        "Local humidity comparisons use verified room readings.",
+        "Conversation corrections and action follow-through stay with the matching request.",
+        "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.",
+    ],
     "2.43.5": [
         "Reflexes learn verified light-off commands and save them after the correction window.",
         "Briefings check precise calendar claims, and AI usage shows replacements by job.",

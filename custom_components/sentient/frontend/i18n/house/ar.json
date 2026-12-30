@@ -2706,5 +2706,8 @@
  "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "تتحقق مراجعات الأتمتة من تغييرات الأجهزة المرتبطة، ويمكن تحديد حجم العناصر الزخرفية ومعاينتها قبل وضعها.",
  "Reflexes learn verified light-off commands and save them after the correction window.": "تتعلم الانعكاسات أوامر إطفاء الأضواء التي تم التحقق منها وتحفظها بعد انتهاء مهلة التصحيح.",
  "Briefings check precise calendar claims, and AI usage shows replacements by job.": "تتحقق الإحاطات من ادعاءات التقويم الدقيقة، ويعرض استخدام الذكاء الاصطناعي الاستبدالات حسب المهمة.",
- "Local answers, room-aware clarification and self-tests use more reliable evidence.": "تستخدم الإجابات المحلية والاستيضاحات المرتبطة بالغرفة والاختبارات الذاتية أدلة أكثر موثوقية."
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "تستخدم الإجابات المحلية والاستيضاحات المرتبطة بالغرفة والاختبارات الذاتية أدلة أكثر موثوقية.",
+ "Local humidity comparisons use verified room readings.": "تستخدم مقارنات الرطوبة المحلية قراءات الغرف الموثوقة.",
+ "Conversation corrections and action follow-through stay with the matching request.": "ترتبط تصحيحات المحادثة ومتابعة الإجراءات بالطلب المطابق.",
+ "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "يُحتسب استخدام الذاكرة فقط عند عرضها، وتمنع عمليات البحث الفاشلة في السجل الردود غير المؤكدة."
 }

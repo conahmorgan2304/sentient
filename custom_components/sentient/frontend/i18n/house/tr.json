@@ -2706,5 +2706,8 @@
  "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Otomasyon incelemeleri bağlantılı cihaz değişikliklerini denetler ve dekoratif nesneler yerleştirilmeden önce boyutlandırılıp önizlenebilir.",
  "Reflexes learn verified light-off commands and save them after the correction window.": "Refleksler doğrulanmış ışık kapatma komutlarını öğrenir ve düzeltme süresi sona erince kaydeder.",
  "Briefings check precise calendar claims, and AI usage shows replacements by job.": "Brifingler takvimle ilgili kesin iddiaları kontrol eder ve yapay zekâ kullanımı görev başına ikameleri gösterir.",
- "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Yerel yanıtlar, odaya göre netleştirmeler ve öz testler daha güvenilir kanıtlar kullanır."
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Yerel yanıtlar, odaya göre netleştirmeler ve öz testler daha güvenilir kanıtlar kullanır.",
+ "Local humidity comparisons use verified room readings.": "Yerel nem karşılaştırmaları doğrulanmış oda ölçümlerini kullanır.",
+ "Conversation corrections and action follow-through stay with the matching request.": "Konuşma düzeltmeleri ve eylem takibi ilgili istekle bağlantılı kalır.",
+ "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Bellek kullanımı yalnızca bilgiler sunulduğunda sayılır ve başarısız geçmiş sorguları belirsiz yanıtları bekletir."
 }

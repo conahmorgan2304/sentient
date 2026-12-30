@@ -211,6 +211,14 @@ _ROOM_DIFFERENCE_HOW = re.compile(
     r"how much (?:warmer|hotter|colder|cooler) is (?:the )?(?P<a>[\w' ]{1,40}?) than (?:the )?(?P<b>[\w' ]{1,40}?)"
     r"(?: right now| now| at the moment)?"
 )
+_HUMIDITY_EXTREME = re.compile(
+    r"(?:which|what) room (?:has (?:the )?(?P<level>highest|lowest) (?:relative )?humidity|"
+    r"is (?:the )?(?P<degree>most|least) humid)(?: right now| now| at the moment)?"
+)
+_HUMIDITY_DIFFERENCE = re.compile(
+    r"what is (?:the )?(?:relative )?humidity difference between (?:the )?(?P<a>[\w' ]{1,40}?)"
+    r" and (?:the )?(?P<b>[\w' ]{1,40}?)(?: right now| now| at the moment)?"
+)
 _EXTREME_ROOM = re.compile(r"(?:which|what)(?: is|'s)?(?: the)? (?P<swap>(?:coldest|coolest|warmest|hottest) )?room(?: in the house)?(?: is)?(?: the)?"
                            r"(?P<how> ?(?:coldest|coolest|warmest|hottest))?(?: right now| now| at the moment)?")
 # A frequent two-part question: extrema and their measured spread, not two AI lookups.
@@ -488,6 +496,15 @@ def _core(core: str, when: str) -> Question | None:
             return None
         measure = "both" if "temperature" in (match["measure"] or "") else "humidity"
         return Question("room_conditions", name, measure, current=True)
+    if match := _HUMIDITY_EXTREME.fullmatch(core):
+        if when:
+            return None
+        return Question("humidity_compare", change="highest" if (match["level"] or match["degree"]) in
+                        ("highest", "most") else "lowest", current=True)
+    if match := _HUMIDITY_DIFFERENCE.fullmatch(core):
+        if when or any(_CONDITION_TIME.search(match[key]) for key in ("a", "b")):
+            return None
+        return Question("humidity_compare", match["a"], "difference", other=match["b"], current=True)
     if match := _ROOM_DIFFERENCE.fullmatch(core) or _ROOM_DIFFERENCE_HOW.fullmatch(core):
         if when or any(_CONDITION_TIME.search(match[key]) for key in ("a", "b")):
             return None
@@ -527,7 +544,7 @@ _THAN = re.compile(r"(?:is|was) (?:that|it) (?P<how>more|less|fewer|longer|short
 def follow_up(text: str, prior: Question) -> Question | None:
     """A short question that only makes sense after *prior*."""
     asked = clean(text)
-    if not 0 < len(asked) <= 90 or prior.kind in ("room_conditions", "thermostat_target", "thermostat_activity", "current_power", "room_air", "motion_last", "light_brightness", "media_report", "named_humidity", "named_current"):
+    if not 0 < len(asked) <= 90 or prior.kind in ("room_conditions", "humidity_compare", "thermostat_target", "thermostat_activity", "current_power", "room_air", "motion_last", "light_brightness", "media_report", "named_humidity", "named_current"):
         return None  # only explicit named current conditions, not a carried request for a different measure
     if match := _THAN.fullmatch(re.sub(r" than (?:it was )?yesterday$", "", asked)):
         if not asked.endswith("yesterday") or prior.kind not in ("count", "did", "long", "more", "longer") or prior.window != "today":
@@ -538,7 +555,7 @@ def follow_up(text: str, prior: Question) -> Question | None:
     if _LAST_TIME.fullmatch(asked):
         return Question("last", prior.subject, prior.change) if prior.kind in ("count", "did", "last", "more") else None
     whole = requested(asked)
-    if whole is not None and whole.kind in ("room_conditions", "thermostat_target", "thermostat_activity", "current_power", "room_air", "motion_last", "light_brightness", "media_report", "named_humidity", "named_current"):
+    if whole is not None and whole.kind in ("room_conditions", "humidity_compare", "thermostat_target", "thermostat_activity", "current_power", "room_air", "motion_last", "light_brightness", "media_report", "named_humidity", "named_current"):
         return None  # an explicit new reading is not a continuation of an earlier history/count question
     if whole is not None and whole.subject in _PRONOUN:
         if (whole.kind in _TEMPERATURES) != (prior.kind in _TEMPERATURES):
@@ -1081,6 +1098,39 @@ def _humidity_now(hass, rt, area, readable, now) -> float | None:
     return percentage(state.state, state.attributes.get("unit_of_measurement")) if state is not None else None
 
 
+def _answer_humidity_compare(hass, rt, q, readable, now) -> str | None:
+    """Compare fresh relative humidity reports, not moisture or mould risk estimates."""
+    missing = "I don't have usable humidity readings for both rooms to compare them right now."
+    if q.change == "difference":
+        a, b = (heating._named_area(hass, _label(name)) for name in (q.subject, q.other))
+        if a is None or b is None or a.id == b.id:
+            return None  # ambiguous or unknown rooms need the existing clarification
+        values = [_humidity_now(hass, rt, area, readable, now) for area in (a, b)]
+        if any(value is None for value in values):
+            return missing
+        first, second = (round(value, 1) for value in values)
+        if first == second:
+            return f"Both {a.name} and {b.name} last reported {_figure(first, '%')} relative humidity."
+        higher = a if first > second else b
+        delta = round(abs(first - second), 1)
+        return (f"{a.name} is at {_figure(first, '%')} and {b.name} at {_figure(second, '%')} relative humidity. "
+                f"{higher.name} is {delta:g} percentage {'point' if delta == 1 else 'points'} higher.")
+    outdoor = set(rt.options.get(CONF_OUTDOOR_AREAS) or [])
+    readings = [(round(value, 1), area.name) for area in area_registry.async_get(hass).async_list_areas()
+                if area.id not in outdoor and (value := _humidity_now(hass, rt, area, readable, now)) is not None]
+    if not readings:
+        return "I don't have any usable room humidity readings to compare right now."
+    if len(readings) == 1:
+        value, name = readings[0]
+        return f"I only have a usable humidity reading for {name}, at {_figure(value, '%')}. I can't compare rooms right now."
+    extreme = (max if q.change == "highest" else min)(value for value, _ in readings)
+    if len({value for value, _ in readings}) == 1:
+        return f"All {len(readings)} rooms with usable readings last reported {_figure(extreme, '%')} relative humidity."
+    tied = sorted(name for value, name in readings if value == extreme)
+    return (f"Of the rooms I can read, {_listed(tied)} {'has' if len(tied) == 1 else 'have'} the {q.change} "
+            f"relative humidity, at {_figure(extreme, '%')}.")
+
+
 def _answer_conditions(hass, rt, q, readable, now) -> str | None:
     area = heating._named_area(hass, _label(q.subject))
     if area is None:
@@ -1319,6 +1369,9 @@ async def async_answer(hass, rt, q: Question, context, device_id=None, satellite
         if (q.kind in ("room", "room_range") or q.kind == "warmer" and q.change == "difference") and options.get(CONF_HOUSEHOLD_FACTS, DEFAULT):
             return ("I can't share that room temperature comparison here." if private_history(rt, device_id, satellite_id=satellite_id)
                     else "Please sign in to Home Assistant to compare room temperatures.")
+        if q.kind == "humidity_compare" and options.get(CONF_HOUSEHOLD_FACTS, DEFAULT):
+            return ("I can't share that room humidity comparison here." if private_history(rt, device_id, satellite_id=satellite_id)
+                    else "Please sign in to Home Assistant to compare room humidity.")
         if q.kind == "thermostat_activity" and options.get(CONF_HOUSEHOLD_FACTS, DEFAULT):
             # Use the same origin/privacy rules as other native household facts.
             return ("I can't share that heating activity reading here." if private_history(rt, device_id, satellite_id=satellite_id)
@@ -1358,6 +1411,8 @@ async def async_answer(hass, rt, q: Question, context, device_id=None, satellite
         said = _answer_thermostat_activity(hass, rt, q, readable, now)
     elif q.kind == "thermostat_target":
         said = _answer_thermostat_target(hass, rt, q, readable, now)
+    elif q.kind == "humidity_compare":
+        said = _answer_humidity_compare(hass, rt, q, readable, now)
     elif q.kind == "room_conditions":
         said = _answer_conditions(hass, rt, q, readable, now)
     elif q.kind in ("room", "room_range", "warmer", "temp_at", "temp_low", "temp_high"):

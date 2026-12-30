@@ -2706,5 +2706,8 @@
  "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "自動化のレビューは関連付けられた機器の変化を確認し、装飾品は配置前にサイズを指定してプレビューできます。",
  "Reflexes learn verified light-off commands and save them after the correction window.": "反射機能は確認済みの消灯指示を学習し、訂正期間が過ぎた後に保存します。",
  "Briefings check precise calendar claims, and AI usage shows replacements by job.": "ブリーフィングは具体的なカレンダー情報を検証し、AI利用状況にタスク別の代替件数を表示します。",
- "Local answers, room-aware clarification and self-tests use more reliable evidence.": "ローカル回答、部屋を考慮した確認、自己テストがより信頼できる根拠を利用します。"
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "ローカル回答、部屋を考慮した確認、自己テストがより信頼できる根拠を利用します。",
+ "Local humidity comparisons use verified room readings.": "ローカルの湿度比較には、確認済みの部屋の測定値を使用します。",
+ "Conversation corrections and action follow-through stay with the matching request.": "会話の訂正と操作の確認は、該当するリクエストに関連付けられます。",
+ "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "記憶の使用は情報が提示された場合のみ計上され、履歴の取得に失敗した場合は不確かな回答を保留します。"
 }

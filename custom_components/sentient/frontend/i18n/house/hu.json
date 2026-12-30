@@ -2706,5 +2706,8 @@
  "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Az automatizálások felülvizsgálata ellenőrzi a kapcsolódó eszközváltozásokat, a dísztárgyak pedig elhelyezés előtt méretezhetők és előnézetben megtekinthetők.",
  "Reflexes learn verified light-off commands and save them after the correction window.": "A reflexek megtanulják az ellenőrzött lámpalekapcsolási parancsokat, és a javítási időablak után mentik őket.",
  "Briefings check precise calendar claims, and AI usage shows replacements by job.": "A tájékoztatók ellenőrzik a pontos naptári állításokat, az MI-használat pedig feladatonként mutatja a helyettesítéseket.",
- "Local answers, room-aware clarification and self-tests use more reliable evidence.": "A helyi válaszok, a helyiséghez kötött pontosítások és az öntesztek megbízhatóbb bizonyítékokat használnak."
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "A helyi válaszok, a helyiséghez kötött pontosítások és az öntesztek megbízhatóbb bizonyítékokat használnak.",
+ "Local humidity comparisons use verified room readings.": "A helyi páratartalom-összehasonlítás ellenőrzött szobai méréseket használ.",
+ "Conversation corrections and action follow-through stay with the matching request.": "A beszélgetések javításai és a műveletek követése a megfelelő kéréshez kapcsolódnak.",
+ "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "A memóriahasználat csak a felkínált adatoknál számít, a sikertelen előzménykeresés pedig visszatartja a bizonytalan válaszokat."
 }

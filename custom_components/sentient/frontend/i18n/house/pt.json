@@ -2706,5 +2706,8 @@
  "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "As revisões de automatizações verificam alterações associadas nos dispositivos e os objetos decorativos podem ser dimensionados e pré-visualizados antes de serem colocados.",
  "Reflexes learn verified light-off commands and save them after the correction window.": "Os reflexos aprendem comandos verificados para apagar luzes e guardam-nos após o período de correção.",
  "Briefings check precise calendar claims, and AI usage shows replacements by job.": "Os resumos verificam afirmações específicas do calendário, e a utilização de IA mostra as substituições por tarefa.",
- "Local answers, room-aware clarification and self-tests use more reliable evidence.": "As respostas locais, os esclarecimentos por divisão e os autotestes usam evidências mais fiáveis."
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "As respostas locais, os esclarecimentos por divisão e os autotestes usam evidências mais fiáveis.",
+ "Local humidity comparisons use verified room readings.": "As comparações locais de humidade usam leituras verificadas das divisões.",
+ "Conversation corrections and action follow-through stay with the matching request.": "As correções de conversas e o acompanhamento de ações ficam associados ao pedido correspondente.",
+ "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "A utilização da memória só é contabilizada quando a informação é disponibilizada, e as consultas de histórico falhadas retêm respostas incertas."
 }

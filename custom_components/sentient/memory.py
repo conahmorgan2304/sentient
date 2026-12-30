@@ -928,10 +928,6 @@ class MemoryStore:
                     scored.append((score, i, m))
             scored.sort(key=lambda t: (-t[0], -_STRENGTH.get(t[2].basis, 0), -t[1]))
             matched = [m for _, _, m in scored][: max(0, (limit - len(pinned)) // 2)]
-            if matched:
-                now = dt_util.now().isoformat()
-                for m in matched:
-                    m.used = now
         chosen = pinned + matched
         left = [m for m in rest if m not in chosen]
         used = sorted((m for m in left if m.used), key=lambda m: (m.used, m.hits), reverse=True)
@@ -941,6 +937,8 @@ class MemoryStore:
                 break
             if m not in chosen:
                 chosen.append(m)
+        if count:
+            self.note_used(matched)
         return chosen
 
     def note_used(self, memories: list[Memory]) -> None:
@@ -949,7 +947,7 @@ class MemoryStore:
         Saved without telling the pages, as nothing they show as a memory's wording has changed."""
         if memories:
             now = dt_util.now().isoformat()
-            for m in memories:
+            for m in {m.id: m for m in memories}.values():
                 m.used = now
                 m.hits += 1
             self._write()

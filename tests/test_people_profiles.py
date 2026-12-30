@@ -506,3 +506,12 @@ async def test_being_recognised_allows_nothing_outside_memories(hass: HomeAssist
     folder = Path(profiles.__file__).parent
     users = {p.stem for p in folder.glob("*.py") if re.search(r"(?:from \.members|from \. import members|\.members\b)", p.read_text(encoding="utf-8"))}
     assert users <= allowed, users - allowed
+
+
+async def test_recall_awaiting_identity_confirmation_credits_no_candidates(hass: HomeAssistant):
+    rt, sat, _alex, _sam = await _with_secrets(hass)
+    shared = next(m for m in rt.memory.items if m.text.startswith("The tree house ladder"))
+    result = await _use(hass, RecallTool(), {"query": "tree house", "also": ["ladder"]},
+                        sat, speaker=voice(score=0.68), said="what about the tree house")
+    assert result["ask_first"] == "Is that you, Alex?" and "ladder" not in str(result)
+    assert shared.hits == 0 and shared.used is None

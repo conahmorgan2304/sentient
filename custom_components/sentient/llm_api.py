@@ -27,7 +27,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import llm
 from homeassistant.util import dt as dt_util
 
-from .memory import expiry_for, prompt_note
+from .memory import _words, expiry_for, prompt_note
 from .temperature import ha_unit, to_ha
 from homeassistant.util.json import JsonObjectType
 
@@ -602,6 +602,20 @@ class CorrectionTool(_Tool):
         return {"learned": memory.text}
 
 
+def _credit_offered_memories(store, memories) -> None:
+    """One useful record earns at most one hit per real request, even on a repeat API or tool call."""
+    from .conversation_quality import TURN
+
+    if not memories:
+        return
+    if (meta := TURN.get(None)) is not None:
+        # Only the existing in-memory turn owns this set, never the conversation record.
+        already = meta.setdefault("memory_usage_ids", set())
+        memories = [m for m in memories if m.id not in already]
+        already.update(m.id for m in memories)
+    store.note_used(memories)
+
+
 class RecallTool(_Tool):
     annotations = _read_only()
     name = "sentient_recall"
@@ -642,11 +656,15 @@ class RecallTool(_Tool):
             eligible = speaker_scope(hass, options, rt.memory.items)
         if getattr(rt, "profiles", None) is not None and (rt.profiles.for_device(llm_context.device_id) or {}).get("private"):
             eligible = [m for m in eligible if m.category == "correction"]
-        found = rt.memory.search(tool_input.tool_args["query"], candidates=eligible)
+        found = []
+        credited = set()
+        for query in (tool_input.tool_args["query"], *tool_input.tool_args.get("also", [])[:4]):
+            matches = rt.memory.search(query, count_hits=False, candidates=eligible)
+            if _words(query):  # a blank search lists recent memories, not a successful match
+                credited.update(m.id for m in matches)
+            found += [m for m in matches if m.id not in {f.id for f in found}]
         if (meta := TURN.get(None)) is not None:
             meta["recalled"] = True
-        for other in tool_input.tool_args.get("also", [])[:4]:
-            found += [m for m in rt.memory.search(other, candidates=eligible) if m.id not in {f.id for f in found}]
         if people is None:
             found = speaker_scope(hass, options, found)
         elif people.held_back(rt.memory.matching(tool_input.tool_args["query"]), who):
@@ -672,6 +690,12 @@ class RecallTool(_Tool):
                 earlier = []
         if brain is not None and not found and not earlier:
             brain.count("recall_miss")  # how often search finds nothing: the case for meaning search
+        from .selftest import ACTIVE
+
+        if getattr(llm_context, "platform", "") != "sentient_preview" and not ACTIVE.get():
+            # Only a returned match counts. Alternative search terms often find
+            # the same record; a clarification can withhold every result.
+            _credit_offered_memories(rt.memory, [m for m in found if m.id in credited])
         return {"earlier": earlier, "memories": [
             {"id": m.id, "text": m.text, "category": m.category, "first_saved_at": m.created,
              "source": m.source,
@@ -4775,8 +4799,6 @@ class SentientAPI(llm.API):
         if lessons:
             lines.append("You've been corrected on these before — get them right first time:")
             lines.extend(lesson_lines)
-            if asked and not preview:
-                rt.memory.note_used(lessons)
         if not (private or camera or schedule) and getattr(rt, "tastes", None) is not None and (
                 usual_levels := rt.tastes.prompt_line(asked, room)):
             lines.append(usual_levels)
@@ -4787,7 +4809,7 @@ class SentientAPI(llm.API):
 
             lines.append(OVERHEARD_LINE)
         memories = [] if private else self._memories(rt, int(opts.get(CONF_PROMPT_MEMORIES, DEFAULT_PROMPT_MEMORIES)),
-                                                     bool(opts.get(CONF_RELEVANT_MEMORIES, True)), count=not preview,
+                                                     bool(opts.get(CONF_RELEVANT_MEMORIES, True)), count=False,
                                                      pinned_only=bool(camera or schedule),
                                                      pool=None if known is None else known.scope(rt.memory.items, member))
         memories = [m for m in (voice_id.speaker_scope(self.hass, opts, memories) if known is None else memories)
@@ -4955,7 +4977,14 @@ class SentientAPI(llm.API):
         if opts.get(CONF_PROMPT_CACHE_ORDER, True):
             # each part keeps its own order, so a heading stays with its list
             lines = [line for i, line in enumerate(lines) if i not in live] + [lines[i] for i in sorted(live)]
-        return "\n".join(lines)
+        prompt = "\n".join(lines)
+        if asked and not preview:
+            # Selection is not use. Count only the relevant final records and
+            # corrections after speaker scope and the character budget. An
+            # unrelated pinned memory given every time is not a successful hit.
+            matched = rt.memory.matching(asked, memories, self._speaker_owner(rt)) if memories else []
+            _credit_offered_memories(rt.memory, [*lessons, *matched])
+        return prompt
 
     @staticmethod
     def _asked() -> str:
@@ -5016,7 +5045,7 @@ class SentientAPI(llm.API):
         everything = [m for m in (rt.memory.items if pool is None else pool) if m.category != "correction"]
         newest = list(reversed(everything))
         if hasattr(rt.memory, "for_prompt") and (relevant or any(getattr(m, "pinned", False) for m in everything)):
-            return rt.memory.for_prompt("", limit, owner=self._speaker_owner(rt), pool=pool)
+            return rt.memory.for_prompt("", limit, owner=self._speaker_owner(rt), count=count, pool=pool)
         if not relevant or len(everything) <= limit or limit <= 0:
             return [m for m in rt.memory.recent(limit + 20, candidates=pool) if m.category != "correction"][:limit]
         words = {w for w in re.findall(r"[a-z]{3,}", self._asked().lower()) if w not in STOPWORDS}

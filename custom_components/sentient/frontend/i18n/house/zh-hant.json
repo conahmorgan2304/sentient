@@ -2706,5 +2706,8 @@
  "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "自動化檢查會確認相關裝置的變更，裝飾物品則可在放置前調整尺寸並預覽。",
  "Reflexes learn verified light-off commands and save them after the correction window.": "反射功能學習已驗證的關燈指令，並在修正期限過後儲存。",
  "Briefings check precise calendar claims, and AI usage shows replacements by job.": "簡報核對明確的行事曆資訊，AI 使用量按工作顯示實際替換次數。",
- "Local answers, room-aware clarification and self-tests use more reliable evidence.": "本機回答、依房間釐清和自我測試使用更可靠的證據。"
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "本機回答、依房間釐清和自我測試使用更可靠的證據。",
+ "Local humidity comparisons use verified room readings.": "本機濕度比較使用已驗證的房間讀數。",
+ "Conversation corrections and action follow-through stay with the matching request.": "對話更正與操作後續確認會與相應的請求保持關聯。",
+ "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "記憶使用僅在提供資訊時才計算，歷史查詢失敗會暫緩不確定的回覆。"
 }

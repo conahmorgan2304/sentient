@@ -101,7 +101,7 @@ async def test_a_device_that_doesnt_report_back_is_not_called_done(hass: HomeAss
     entry, agent_id, calls = await _house(hass, responds=False)
     told = []
     with patch.object(type(entry.runtime_data.followthrough), "told", autospec=True,
-                      side_effect=lambda self, eid: told.append(eid)):
+                      side_effect=lambda self, eid, context_id, want: told.append(eid)):
         said, asked = await _say(hass, agent_id, "Turn on the kitchen light")
     assert asked == [] and len(calls) == 1  # sent once, never handed to the AI as well
     assert said == "I asked the kitchen light to turn on, but it hasn't confirmed it yet."

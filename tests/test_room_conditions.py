@@ -219,3 +219,88 @@ async def test_too_humid_is_not_an_implicit_heating_or_device_command(hass, cond
         assert not conditions.actions and not events
         assert hass.states.get(heater).attributes["temperature"] == 20
         stop()
+
+
+@pytest.mark.parametrize(("question", "change"), [
+    ("Which room has the highest humidity?", "highest"),
+    ("What room has the lowest relative humidity right now?", "lowest"),
+    ("Which room is most humid now?", "highest"),
+    ("Which room is the least humid?", "lowest"),
+    ("What's the humidity difference between the kitchen and the bedroom?", "difference"),
+])
+def test_humidity_comparison_exact_grammar(question, change):
+    query = facts.requested(question)
+    assert query and query.kind == "humidity_compare" and query.change == change
+    assert facts.follow_up("And yesterday?", query) is None
+
+
+@pytest.mark.parametrize("question", [
+    "Which room had the highest humidity yesterday?",
+    "Which room has the highest humidity and turn on the fan?",
+    "What's the humidity difference between the kitchen and bedroom tomorrow?",
+    "Don't tell me which room is most humid",
+])
+def test_humidity_comparison_does_not_intercept_unrelated_requests(question):
+    assert facts.requested(question) is None
+
+
+async def test_local_humidity_extrema_and_delta(hass, conditions):
+    areas = area_registry.async_get(hass)
+    bedroom = areas.async_get_or_create("Bedroom")
+    lounge = areas.async_get_or_create("Lounge")
+    sensor(hass, bedroom, "sensor.bedroom_humidity")
+    sensor(hass, lounge, "sensor.lounge_humidity")
+    report(hass, "sensor.bedroom_humidity", 52.5)
+    report(hass, "sensor.lounge_humidity", 52.5)
+    for question, expected in [
+        ("Which room is most humid?", "Bedroom and Lounge have the highest relative humidity, at 52.5%."),
+        ("Which room has the lowest humidity?", "Kitchen has the lowest relative humidity, at 43.5%."),
+        ("What's the humidity difference between kitchen and bedroom?", "Bedroom is 9 percentage points higher."),
+        ("What's the humidity difference between bedroom and lounge?", "Both Bedroom and Lounge last reported 52.5% relative humidity."),
+    ]:
+        reply, _, _ = await conditions.turn(question, context=conditions.context)
+        assert expected in reply
+    conditions.provider.assert_not_awaited()
+
+
+async def test_local_humidity_comparison_uses_only_verified_indoor_reports(hass, conditions):
+    from custom_components.sentient.const import CONF_OUTDOOR_AREAS
+
+    areas = area_registry.async_get(hass)
+    bedroom = areas.async_get_or_create("Bedroom")
+    outdoor = areas.async_get_or_create("Garden")
+    sensor(hass, bedroom, "sensor.bedroom_humidity")
+    sensor(hass, outdoor, "sensor.garden_humidity")
+    report(hass, "sensor.bedroom_humidity", 96)
+    report(hass, "sensor.garden_humidity", 99)
+    conditions.rt.options[CONF_OUTDOOR_AREAS] = [outdoor.id]
+    conditions.rt.profiles.for_area = lambda found: {"private": True} if found == bedroom.id else None
+    reply, _, _ = await conditions.turn("Which room has the highest humidity?", context=conditions.context)
+    assert "only have a usable humidity reading for Kitchen" in reply
+    assert "Bedroom" not in reply and "Garden" not in reply and "96" not in reply and "99" not in reply
+    reply, _, _ = await conditions.turn("What's the humidity difference between kitchen and bedroom?", context=conditions.context)
+    assert "don't have usable humidity readings for both rooms" in reply and "96" not in reply
+    conditions.rt.profiles.for_area = lambda found: None
+    report(hass, "sensor.bedroom_humidity", 96, restored=True)
+    reply, _, _ = await conditions.turn("What's the humidity difference between kitchen and bedroom?", context=conditions.context)
+    assert "don't have usable humidity readings for both rooms" in reply and "96" not in reply
+    report(hass, HUM, "unavailable")
+    reply, _, _ = await conditions.turn("Which room is least humid?", context=conditions.context)
+    assert "don't have any usable room humidity readings" in reply
+    conditions.provider.assert_not_awaited()
+
+
+async def test_humidity_comparison_does_not_guess_when_stale_or_ambiguous(hass, conditions, freezer):
+    areas = area_registry.async_get(hass)
+    bedroom = areas.async_get_or_create("Bedroom")
+    sensor(hass, bedroom, "sensor.bedroom_humidity")
+    report(hass, "sensor.bedroom_humidity", 55)
+    freezer.tick(timedelta(minutes=31))
+    report(hass, HUM, 44)
+    reply, _, _ = await conditions.turn("Which room is most humid?", context=conditions.context)
+    assert "only have a usable humidity reading for Kitchen" in reply and "55" not in reply
+    sensor(hass, conditions.area, "sensor.hidden_humidity", expose=False)
+    report(hass, "sensor.hidden_humidity", 98)
+    reply, _, _ = await conditions.turn("Which room is most humid?", context=conditions.context)
+    assert "don't have any usable room humidity readings" in reply and "98" not in reply
+    conditions.provider.assert_not_awaited()

@@ -398,7 +398,11 @@ class BackedUpAgent(conversation.ConversationEntity):
             if attempt is not None:
                 attempt.setdefault("tools_used", []).append(name)
             if (turn_meta := TURN.get(None)) is not None:
-                turn_meta["looked_up"] = True
+                from .self_check import historical_lookup
+
+                turn_meta["history_tool_seen"] = True
+                if historical_lookup(content):
+                    turn_meta["looked_up"] = True
                 if (checker := turn_meta.get("checker")) is not None:
                     payload = tool_payload(content)
                     checker.told(payload, looked=payload.get("response_type") != "action_done" and not (
@@ -942,6 +946,10 @@ class BackedUpAgent(conversation.ConversationEntity):
         from .voice_actions import quiet_candidate
 
         from_assist = _from_assist()
+        if not synthetic and from_assist and (follow := getattr(rt, "followthrough", None)) is not None:
+            # The actual Assist request carries the same context passed through
+            # to native/guarded calls, even if satellite state events lag.
+            follow.note_voice(user_input.context, user_input.satellite_id)
         turn_meta: dict = {
             "assist_pipeline": from_assist,
             "synthetic": synthetic,
@@ -954,6 +962,16 @@ class BackedUpAgent(conversation.ConversationEntity):
                 and quiet_candidate(user_input.text, guarded=self._guarded_configuration())
             ),
         }
+        if not synthetic and self._options().get("voice_timing_diagnostics") and not self._guest():
+            from .conversation_quality import of
+
+            endpoint = (user_input.device_id, user_input.satellite_id) if (
+                user_input.device_id or user_input.satellite_id) else (
+                ("account", user_input.context.user_id) if user_input.context.user_id else None)
+            try:
+                turn_meta["quality_link"] = of(rt).begin(endpoint)
+            except Exception:  # noqa: BLE001 - measuring must never get in the way of an answer
+                pass
         from .fact_check import CONF_FACT_CHECK, DEFAULT as FACT_CHECK, Checker
 
         if not synthetic and self._options().get(CONF_FACT_CHECK, FACT_CHECK):
@@ -1098,6 +1116,9 @@ class BackedUpAgent(conversation.ConversationEntity):
             from .sessions import is_follow_up
 
             reply = (spoken_text(result.response) or "").strip()
+            identity = meta.get("quality_identity")
+            if identity is not None and identity[-2:] != (self._history_generation(), id(self._options())):
+                identity = None  # privacy or settings changed while the reply was being prepared
             of(self._entry.runtime_data).record(
                 text=user_input.text or "", reply=reply, carried=bool(meta.get("carried")),
                 asked_back=bool(result.continue_conversation and reply.endswith("?") and not is_follow_up(reply)),
@@ -1106,7 +1127,9 @@ class BackedUpAgent(conversation.ConversationEntity):
                 prompt_chars=meta.get("prompt_chars"), instant=bool(meta.get("instant")),
                 carry_kind=meta.get("carry_kind"), voice_id_block=meta.get("voice_id_block"),
                 tool_chars=meta.get("tool_chars"), tools=meta.get("tools"), misheard=bool(meta.get("misheard")),
-                prompt_same_chars=meta.get("prompt_same_chars"))
+                prompt_same_chars=meta.get("prompt_same_chars"), link=meta.get("quality_link"),
+                identity=identity, conversation_id=meta.get("quality_conversation_id"),
+                result_id=result.conversation_id)
         except Exception:  # noqa: BLE001 - measuring must never get in the way of an answer
             pass
 
@@ -1379,6 +1402,25 @@ class BackedUpAgent(conversation.ConversationEntity):
             YES.fullmatch(user_input.text.strip()) or answer(user_input.text, self._reply_language(user_input)) == "yes"
         ):
             return self._plain_reply(user_input, "Please make a fresh request before confirming an action.")
+        # The recognition lookup is scoped to this input. A satellite/account alone
+        # isn't a recognised household voice, and a previous voice match never proves this one.
+        from .conversation_quality import TURN
+        from .focus import via_alexa
+
+        if (quality := TURN.get(None)) is not None and quality.get("quality_link") is not None:
+            try:
+                private = voice_id.private_history(self._entry.runtime_data, user_input.device_id,
+                                                   satellite_id=user_input.satellite_id)
+                if not (private or cautious or self._guest() or foreign_session or retired_session):
+                    identity = ("voice", speaker_id) if speaker_id is not None else (
+                        ("account", user_input.context.user_id) if user_input.context.user_id
+                        and not user_input.satellite_id and not quality.get("assist_pipeline")
+                        and not via_alexa.get() else None)
+                    if identity is not None:
+                        quality["quality_identity"] = (identity, user_input.context.user_id, privacy, id(options))
+                        quality["quality_conversation_id"] = user_input.conversation_id
+            except Exception:  # noqa: BLE001 - diagnostics only
+                pass
         if track_speaker and user_input.conversation_id and not self._guest():
             self._remember_speaker((user_input.conversation_id, *owner), speaker_id)
         if identity_reply:
@@ -2629,10 +2671,15 @@ class BackedUpAgent(conversation.ConversationEntity):
 
     async def _async_process_legacy(self, user_input: conversation.ConversationInput) -> conversation.ConversationResult:
         attempt = {}
+        if not self._is_selftest(user_input) and user_input.satellite_id:
+            follow = getattr(self._entry.runtime_data, "followthrough", None)
+            if follow is not None and follow.recent_voice(user_input.context.id) == user_input.satellite_id:
+                attempt["followthrough_context"] = user_input.context.id
         token = speech_attempt.set(attempt)
         try:
             return await self._async_process_with_fallback(user_input, attempt)
         finally:
+            attempt.pop("followthrough_context", None)  # inherited tasks cannot claim a finished voice turn
             speech_attempt.reset(token)
 
     def _nothing_done(self, attempt) -> bool:
@@ -2825,12 +2872,12 @@ class BackedUpAgent(conversation.ConversationEntity):
                 or (session is not None and (session.pending or session.clarification))
                 or self._reply_started()):
             return result, completed, left
-        used = attempt.get("tools_used") or []
         lessons = attempt.get("lessons_broken") or {}
         from .conversation_quality import TURN
 
+        meta = TURN.get(None) or {}
         why = (self_check.CORRECTED if lessons else self_check.ASK_FIRST) if left else self_check.falls_short(
-            user_input.text, said, looked=bool(used) or bool((TURN.get(None) or {}).get("overheard")),
+            user_input.text, said, looked=bool(meta.get("looked_up") or meta.get("overheard")),
             history_missing=bool(flags.get("camera_history_required") and not flags.get("camera_history_results")))
         if why is None:
             return result, completed, left
@@ -3062,6 +3109,30 @@ class BackedUpAgent(conversation.ConversationEntity):
                                        replacement=None if kept else text)
             response.async_set_speech(text)
             result.continue_conversation = bool(ask)
+        from . import self_check
+        from .conversation_quality import TURN
+
+        meta = TURN.get(None) or {}
+        if (self._options().get(self_check.CONF_SELF_CHECK, self_check.DEFAULT)
+                and meta.get("history_tool_seen") and not (meta.get("looked_up") or meta.get("overheard"))
+                and not self._is_selftest(user_input) and not self._reply_started()
+                and not (flags.get("camera_history_required") or history_results or flags.get("camera_reply_text")
+                         or flags.get("hand_off") or "list_result" in flags or recorded or status_unchecked or ask)
+                and self_check.about_the_house(user_input.text)
+                and response.response_type != intent.IntentResponseType.ERROR):
+            # A failed attempt is not evidence that nothing happened. Keep a
+            # verified action acknowledgement if there was also a command; do
+            # not retry that action or repeat the unsupported historical draft.
+            from .request_evidence import NOT_AVAILABLE
+
+            previous = spoken_text(response)
+            confirmed = [part for part in sentences(previous) if completed and explicit_completion(part)]
+            receipt = [(part, False) for part in confirmed] + [(NOT_AVAILABLE, True)]
+            text = " ".join(part for part, _ in receipt)
+            if (current_flags := turn_flags.get()) is not None:
+                current_flags["fixed_voice_receipt"] = (text, receipt)
+            self._replace_reply(result, previous, text)
+            result.continue_conversation = False
         self._truth_check(user_input, result)
         return result
 
@@ -3459,9 +3530,16 @@ class BackedUpAgent(conversation.ConversationEntity):
             meta["instant"] = True
         text = outcome["text"]
         if outcome["status"] is not True and (follow := getattr(rt, "followthrough", None)) is not None:
-            for entity_id in entity_ids:
-                if entity_id not in outcome.get("watched", ()):
-                    follow.told(entity_id)  # it says "caught up" later, instead of a second warning
+            from .followthrough import expected
+
+            for job in asked:
+                if job.entity_id not in outcome.get("watched", ()):
+                    domain = job.entity_id.split(".", 1)[0]
+                    action = job.action
+                    want = expected(domain, action["action"], action)
+                    if want is not None:
+                        # It says "caught up" later, instead of a second warning.
+                        follow.told(job.entity_id, user_input.context.id, want)
         if self._guest() or private_history(rt, user_input.device_id) or self._history_generation() != privacy:
             return self._plain_reply(user_input, text)  # nothing written after a privacy change
         rt.timeline.add("voice", text, "Done by Sentient without the AI; the device's own report was checked.",
