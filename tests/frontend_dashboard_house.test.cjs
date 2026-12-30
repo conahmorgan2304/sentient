@@ -3775,3 +3775,45 @@ test("a phone can add, undo and reopen an object beside the notch in a large gar
   await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
   assert.deepEqual((await peek()).plan, placed);
 }, true));
+
+for (const [device, size] of [["phone", {width:390, height:844}], ["tablet", {width:1024, height:768}], ["desktop", {width:1280, height:820}]]) {
+  test(`room navigation works during live refresh on a ${device}`, async () => withPage(size, async ({page, open}) => {
+    // Keep the real house renderer; avoid drawing the separate animated orb.
+    await page.route("**/sentient-dashboard-holo.js*", (route) => route.abort());
+    await open(true);
+    await page.evaluate(() => card.shadowRoot.querySelector("[data-house]").click());
+    await page.waitForFunction(() => card._house?.showing && card._house.inspect().rooms.length > 0);
+    await page.evaluate(() => inHouse("[data-fold]").click());
+    await page.waitForFunction(() => !card._house.inspect().shut && inHouse(".tag.room"));
+    await page.evaluate(() => inHouse('.tag.room[aria-label="Kitchen"]').click());
+    await page.waitForFunction(() => card._house.inspect().focus === "Kitchen" && !inHouse("#open").hidden);
+    const activate = (selector) => device === "desktop" ? page.locator(selector).click() : page.locator(selector).tap();
+    // Change actual room data while a native press is in progress. Replacing the
+    // pressed DOM node before pointerup can lose the click on touch browsers.
+    const refreshDuringPress = async (selector, brightness) => {
+      await page.evaluate(({selector, brightness}) => {
+        const button = inHouse(selector), step = inHouse("[data-step]"), back = inHouse("[data-back]");
+        button.addEventListener("pointerdown", () => {
+          const hass = card._hass, light = hass.states["light.cucina"], before = inHouse("#open").innerHTML;
+          card.hass = {...hass, states:{...hass.states, "light.cucina":{...light, attributes:{...light.attributes, brightness}}}};
+          card._house.refresh();
+          window.navRefresh = {
+            detailsChanged: before !== inHouse("#open").innerHTML,
+            stable: step === inHouse("[data-step]") && back === inHouse("[data-back]") && button.isConnected,
+          };
+        }, {once:true});
+        window.navRefresh = null;
+      }, {selector, brightness});
+      await activate(selector);
+      assert.deepEqual(await page.evaluate(() => window.navRefresh), {detailsChanged:true, stable:true});
+    };
+    await refreshDuringPress("[data-step]", 128);
+    await page.waitForFunction(() => card._house.inspect().near && !inHouse("#out-of").hidden, null, {timeout:8000});
+    if (device === "desktop") await page.locator("[data-step-back]").press("Enter");
+    else await activate("[data-step-back]");
+    await page.waitForFunction(() => !card._house.inspect().near && !inHouse("#open").hidden, null, {timeout:8000});
+    await refreshDuringPress("[data-back]", 200);
+    await page.waitForFunction(() => card._house.inspect().focus === null && inHouse("#open").hidden, null, {timeout:8000});
+    assert.deepEqual(await page.evaluate(() => calls), [], "navigation is not a device command");
+  }, device !== "desktop"));
+}

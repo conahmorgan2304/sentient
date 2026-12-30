@@ -2698,5 +2698,6 @@
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Οι επιβεβαιωμένες αναμνήσεις διατηρούν τη σωστή διάρκεια ισχύος τους και παρόμοια αλλά διαφορετικά γεγονότα παραμένουν χωριστά.",
  "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Περισσότερες ερωτήσεις κατάστασης συσκευών και άμεσες επόμενες ερωτήσεις για τον καιρό απαντώνται τοπικά και η υγεία φωνής δείχνει στοιχεία δραστηριότητας για εκτελέσεις χωρίς κείμενο.",
  "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Προαιρετικά φωνητικά σενάρια θέρμανσης: πείτε μια ακριβή φράση για να ορίσετε τις θερμοκρασίες των επιλεγμένων ζωνών αντί για χρονοδιάγραμμα.",
- "Drawn camera spots use a more reliable answer format.": "Οι σχεδιασμένες περιοχές κάμερας χρησιμοποιούν πιο αξιόπιστη μορφή απάντησης."
+ "Drawn camera spots use a more reliable answer format.": "Οι σχεδιασμένες περιοχές κάμερας χρησιμοποιούν πιο αξιόπιστη μορφή απάντησης.",
+ "Room navigation buttons stay responsive while the 3D house updates.": "Τα κουμπιά πλοήγησης στα δωμάτια παραμένουν λειτουργικά όσο ενημερώνεται το τρισδιάστατο σπίτι."
 }

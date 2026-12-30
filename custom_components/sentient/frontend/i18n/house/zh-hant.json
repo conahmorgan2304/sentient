@@ -2698,5 +2698,6 @@
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "已確認的記憶保留正確的有效期，相似但不同的事實會分開保存。",
  "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "更多裝置狀態問題及緊接著的天氣追問可在本機回答，語音健康會顯示無文字執行的活動記錄。",
  "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "選用語音暖氣情境：說出準確詞句即可設定選定區域的溫度，不必使用定時排程。",
- "Drawn camera spots use a more reliable answer format.": "攝影機中劃定的區域使用更可靠的回答格式。"
+ "Drawn camera spots use a more reliable answer format.": "攝影機中劃定的區域使用更可靠的回答格式。",
+ "Room navigation buttons stay responsive while the 3D house updates.": "3D 房屋更新時，房間導覽按鈕仍能正常操作。"
 }

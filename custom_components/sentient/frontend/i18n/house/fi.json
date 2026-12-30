@@ -2698,5 +2698,6 @@
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Vahvistetut muistot säilyttävät oikean voimassaoloaikansa, ja samankaltaiset mutta erilaiset tiedot pidetään erillään.",
  "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Useampiin laitteiden tilakysymyksiin ja välittömiin sään jatkokysymyksiin vastataan paikallisesti, ja puhetoiminnon tila näyttää aktiivisuustiedot tekstittömistä ajoista.",
  "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Valinnaiset puheohjatut lämmitystilanteet: sano tarkka lause asettaaksesi valittujen alueiden lämpötilat aikataulun sijaan.",
- "Drawn camera spots use a more reliable answer format.": "Kameran rajatut alueet käyttävät luotettavampaa vastausmuotoa."
+ "Drawn camera spots use a more reliable answer format.": "Kameran rajatut alueet käyttävät luotettavampaa vastausmuotoa.",
+ "Room navigation buttons stay responsive while the 3D house updates.": "Huoneiden navigointipainikkeet toimivat myös 3D-talon päivittyessä."
 }

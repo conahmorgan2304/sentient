@@ -2698,5 +2698,6 @@
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Bekræftede minder bevarer deres korrekte levetid, og lignende men forskellige fakta holdes adskilt.",
  "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Flere spørgsmål om enhedstilstand og umiddelbare vejrspørgsmål besvares lokalt, og stemmestatus viser aktivitetsevidens for kørsler uden tekst.",
  "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Valgfrie stemmestyrede varmescenarier: sig en præcis sætning for at indstille temperaturen i dine valgte zoner i stedet for at bruge en tidsplan.",
- "Drawn camera spots use a more reliable answer format.": "Tegnede kameraområder bruger et mere pålideligt svarformat."
+ "Drawn camera spots use a more reliable answer format.": "Tegnede kameraområder bruger et mere pålideligt svarformat.",
+ "Room navigation buttons stay responsive while the 3D house updates.": "Knapperne til rumnavigation reagerer, mens 3D-huset opdateres."
 }

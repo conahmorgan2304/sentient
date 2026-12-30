@@ -2698,5 +2698,6 @@
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Подтверждённые воспоминания сохраняют правильный срок действия, а похожие, но разные факты хранятся отдельно.",
  "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "На большее число вопросов о состоянии устройств и непосредственные уточнения о погоде даются локальные ответы, а состояние голосовой функции показывает признаки активности при запусках без текста.",
  "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Необязательные голосовые сценарии отопления: произнесите точную фразу, чтобы установить температуры выбранных зон вместо расписания.",
- "Drawn camera spots use a more reliable answer format.": "Для отмеченных областей камеры используется более надёжный формат ответа."
+ "Drawn camera spots use a more reliable answer format.": "Для отмеченных областей камеры используется более надёжный формат ответа.",
+ "Room navigation buttons stay responsive while the 3D house updates.": "Кнопки навигации по комнатам остаются активными во время обновления 3D-дома."
 }

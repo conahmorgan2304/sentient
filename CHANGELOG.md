@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.43.4
+
+- **3D room navigation:** keep the Step inside and Back to the house touch targets mounted during live room updates; preserve keyboard navigation, scrolling and existing room controls.
+
 ## 2.43.3
 
 - **Drawn camera spots:** request a single structured visual answer first, retaining compatibility with plain-text responses and the same-crop retry and uncertainty safeguards. A real masked driveway image yielded usable structured output after free-text calls returned none. No additional image or wider view.

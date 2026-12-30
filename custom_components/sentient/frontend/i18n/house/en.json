@@ -1246,6 +1246,7 @@
  "Roman blind",
  "Room handoff needs an identified Home Assistant user and device.",
  "Room humidity questions use local readings; appliance forecasts show measured accuracy and missing evidence.",
+ "Room navigation buttons stay responsive while the 3D house updates.",
  "Room or garden level",
  "Room sensor selection",
  "Rooms & movement",

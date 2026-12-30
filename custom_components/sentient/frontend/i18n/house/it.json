@@ -2698,5 +2698,6 @@
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "I ricordi confermati mantengono la durata corretta e i fatti simili ma diversi restano separati.",
  "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Più domande sullo stato dei dispositivi e domande immediate di seguito sul meteo ricevono una risposta locale, e lo stato della voce mostra le prove di attività nelle esecuzioni senza testo.",
  "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Scenari di riscaldamento vocali facoltativi: pronuncia una frase esatta per impostare le temperature delle zone scelte invece di usare un orario.",
- "Drawn camera spots use a more reliable answer format.": "Le aree tracciate sulla telecamera usano un formato di risposta più affidabile."
+ "Drawn camera spots use a more reliable answer format.": "Le aree tracciate sulla telecamera usano un formato di risposta più affidabile.",
+ "Room navigation buttons stay responsive while the 3D house updates.": "I pulsanti di navigazione delle stanze restano reattivi mentre la casa 3D si aggiorna."
 }

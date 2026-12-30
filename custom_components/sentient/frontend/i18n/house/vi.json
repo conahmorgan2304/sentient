@@ -2698,5 +2698,6 @@
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Các ghi nhớ đã xác nhận giữ đúng thời hạn, và các thông tin tương tự nhưng khác nhau được giữ riêng biệt.",
  "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Nhiều câu hỏi trạng thái thiết bị và câu hỏi tiếp nối ngay về thời tiết được trả lời cục bộ, và tình trạng giọng nói hiển thị bằng chứng hoạt động cho lượt chạy không có văn bản.",
  "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Kịch bản sưởi bằng giọng nói tuỳ chọn: nói chính xác cụm từ để đặt nhiệt độ các vùng đã chọn thay vì dùng lịch theo giờ.",
- "Drawn camera spots use a more reliable answer format.": "Các vùng khoanh trên camera sử dụng định dạng câu trả lời đáng tin cậy hơn."
+ "Drawn camera spots use a more reliable answer format.": "Các vùng khoanh trên camera sử dụng định dạng câu trả lời đáng tin cậy hơn.",
+ "Room navigation buttons stay responsive while the 3D house updates.": "Các nút điều hướng phòng vẫn phản hồi trong khi ngôi nhà 3D được cập nhật."
 }

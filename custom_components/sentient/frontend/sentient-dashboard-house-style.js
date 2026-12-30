@@ -95,6 +95,7 @@ footer{position:absolute;left:36px;right:36px;bottom:74px;display:grid;grid-temp
 
 /* a room opened */
 #open{position:absolute;display:grid;gap:20px;align-content:start}
+#room-content{display:contents}#room-nav button,#out-of{touch-action:manipulation}
 #open h2{margin:0;font-weight:200;font-stretch:118%;font-size:46px;line-height:1}
 #open .temp{font-size:19px;color:var(--dim)}#open .temp b{color:#fff}
 .dimmer{position:relative;height:60px;border-radius:14px;overflow:hidden;background:#01141a;box-shadow:inset 0 0 0 1px var(--edge)}
@@ -173,7 +174,7 @@ footer,#shelf,#day,#state,#voice,#tags{transition:opacity .5s}
 .fog{opacity:calc(var(--fog)*.8);background:linear-gradient(#0000 30%,#9fc6cc2e 55%,#9fc6cc12 80%,#0000)}
 .alert #voice{color:#ffc2a3}
 @media(prefers-reduced-motion:reduce){.thing.music::before,.clouds svg{animation:none}}
-@container(max-width:760px){#card{bottom:96px}.on-item.row{width:92px}.cam.big{flex-basis:70cqw}.cam.big img,.cam.big s{height:58px}#open .chips:first-child{padding-right:104px}[data-lens=more] #shelf .on-item u{width:46px;height:46px}[data-lens=more] #shelf .on-item{gap:4px;font-size:13px;width:88px}[data-lens=more] #shelf .on-item svg{width:20px;height:20px}[data-lens=more] #shelf>.pill{min-height:46px}.on-item.row u{margin:0}.on-item.row>span:not([class]){-webkit-line-clamp:1}}
+@container(max-width:760px){#card{bottom:96px}.on-item.row{width:92px}.cam.big{flex-basis:70cqw}.cam.big img,.cam.big s{height:58px}#room-nav{padding-right:104px}[data-lens=more] #shelf .on-item u{width:46px;height:46px}[data-lens=more] #shelf .on-item{gap:4px;font-size:13px;width:88px}[data-lens=more] #shelf .on-item svg{width:20px;height:20px}[data-lens=more] #shelf>.pill{min-height:46px}.on-item.row u{margin:0}.on-item.row>span:not([class]){-webkit-line-clamp:1}}
 /* "Why?": what it saw, what it did and the reason */
 .ask-why{position:relative;min-height:32px;padding:2px 14px;border-radius:99px;font-size:15px;color:var(--ice);box-shadow:inset 0 0 0 1px #00fff766;white-space:nowrap}.ask-why::after{content:"";position:absolute;inset:-7px}.ask-why:hover{box-shadow:inset 0 0 0 1.5px var(--cy)}
 #voice .ask-why{color:#fff;border:0;font-size:17px;padding:4px 18px;vertical-align:middle;margin-left:6px}.line .ask-why{margin-left:8px}.step .ask-why{display:block;margin-top:6px}
