@@ -2498,5 +2498,17 @@
  "No clear straight span found for this fence.": "Geen vrije rechte strook gevonden voor dit hek.",
  "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.": "Bekijk een voorbeeld van decoratieve hekken en plaats ze naast vrije verhoogde tuinranden, zodat poorten en trappen in het model vrij blijven.",
  "Local AI learning can compare real single-language briefings without replacing the spoken answer.": "Leren met lokale AI kan echte eentalige briefings vergelijken zonder het gesproken antwoord te vervangen.",
- "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "Gegroepeerde camerabeoordelingen voegen niet langer een miniatuur of clip van een niet-gerelateerde gebeurtenis toe als bewijs voor de hele samenvatting."
+ "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "Gegroepeerde camerabeoordelingen voegen niet langer een miniatuur of clip van een niet-gerelateerde gebeurtenis toe als bewijs voor de hele samenvatting.",
+ "{a} of {b} devices confirmed recovered": "{a} van {b} apparaten aantoonbaar hersteld",
+ "{a} of {b} devices confirmed unavailable": "{a} van {b} apparaten aantoonbaar niet beschikbaar",
+ "Barbecue": "Barbecue",
+ "Rotary washing line": "Droogmolen",
+ "Sun lounger": "Ligstoel",
+ "Water butt": "Regenton",
+ "Cat tree": "Kattenkrabpaal",
+ "Office chair": "Bureaustoel",
+ "Add a barbecue, rotary washing line, sun lounger, water butt, cat tree and office chair to the house model.": "Voeg een barbecue, droogmolen, ligstoel, regenton, kattenkrabpaal en bureaustoel toe aan het huismodel.",
+ "Overnight reflection catches up within its quiet window after a restart, without repeating a scheduled AI request.": "De nachtelijke reflectie haalt na een herstart het werk in binnen het stille tijdvenster, zonder een geplande AI-aanvraag te herhalen.",
+ "Automatic integration reloads require newly verified recovery evidence; missing readings never count as success.": "Automatisch herladen van integraties vereist nieuw geverifieerd herstelbewijs; ontbrekende metingen tellen nooit als succes.",
+ "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "Spraakinstellingen verbergen opties uitsluitend voor back-up en diagnose totdat de bijbehorende functie is ingeschakeld, met behoud van opgeslagen waarden."
 }

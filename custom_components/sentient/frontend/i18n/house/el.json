@@ -2498,5 +2498,17 @@
  "No clear straight span found for this fence.": "Δεν βρέθηκε ελεύθερο ευθύγραμμο τμήμα για αυτόν τον φράχτη.",
  "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.": "Προεπισκοπήστε και τοποθετήστε διακοσμητικούς φράχτες δίπλα σε ελεύθερες υπερυψωμένες άκρες του κήπου, αφήνοντας ανεμπόδιστα στο μοντέλο τις αυλόπορτες και τα σκαλοπάτια.",
  "Local AI learning can compare real single-language briefings without replacing the spoken answer.": "Η τοπική μάθηση AI μπορεί να συγκρίνει πραγματικές ενημερώσεις σε μία γλώσσα χωρίς να αντικαθιστά την προφορική απάντηση.",
- "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "Οι ομαδοποιημένες επισκοπήσεις καμερών δεν επισυνάπτουν πλέον μικρογραφία ή απόσπασμα ενός άσχετου συμβάντος ως απόδειξη ολόκληρης της περίληψης."
+ "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "Οι ομαδοποιημένες επισκοπήσεις καμερών δεν επισυνάπτουν πλέον μικρογραφία ή απόσπασμα ενός άσχετου συμβάντος ως απόδειξη ολόκληρης της περίληψης.",
+ "{a} of {b} devices confirmed recovered": "Επιβεβαιώθηκε η επαναφορά {a} από {b} συσκευές",
+ "{a} of {b} devices confirmed unavailable": "Επιβεβαιώθηκε η μη διαθεσιμότητα {a} από {b} συσκευές",
+ "Barbecue": "Ψησταριά",
+ "Rotary washing line": "Περιστροφική απλώστρα ρούχων",
+ "Sun lounger": "Ξαπλώστρα",
+ "Water butt": "Βαρέλι συλλογής βρόχινου νερού",
+ "Cat tree": "Ονυχοδρόμιο γάτας",
+ "Office chair": "Καρέκλα γραφείου",
+ "Add a barbecue, rotary washing line, sun lounger, water butt, cat tree and office chair to the house model.": "Προσθέστε ψησταριά, περιστροφική απλώστρα ρούχων, ξαπλώστρα, βαρέλι συλλογής βρόχινου νερού, ονυχοδρόμιο γάτας και καρέκλα γραφείου στο μοντέλο του σπιτιού.",
+ "Overnight reflection catches up within its quiet window after a restart, without repeating a scheduled AI request.": "Ο νυχτερινός αναστοχασμός καλύπτει τις εκκρεμότητες μέσα στο ήσυχο χρονικό του παράθυρο μετά από επανεκκίνηση, χωρίς να επαναλαμβάνει προγραμματισμένο αίτημα AI.",
+ "Automatic integration reloads require newly verified recovery evidence; missing readings never count as success.": "Η αυτόματη επαναφόρτωση ενσωματώσεων απαιτεί πρόσφατα επαληθευμένα στοιχεία αποκατάστασης· οι ελλείπουσες μετρήσεις δεν θεωρούνται ποτέ επιτυχία.",
+ "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "Οι ρυθμίσεις φωνής αποκρύπτουν επιλογές αποκλειστικά για εφεδρεία και διαγνωστικά μέχρι να ενεργοποιηθεί η σχετική λειτουργία, διατηρώντας τις αποθηκευμένες τιμές."
 }

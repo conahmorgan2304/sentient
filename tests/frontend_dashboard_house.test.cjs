@@ -2861,3 +2861,54 @@ test("on a tablet select fence type, preview a raised edge and save it without b
   await ed.locator("[data-e=undo]").click();assert.deepEqual((await peek()).plan,before);await ed.locator("[data-e=redo]").click();assert.deepEqual((await peek()).plan,after);
   await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,after);
 }));
+
+const STAGE16_INDOOR=["cattree","officechair"],STAGE16_OUTDOOR=["barbecue","rotaryline","sunlounger","waterbutt"];
+test("six practical catalogue additions are finite decorative shapes at small and large sizes",async()=>{
+  const {FURNITURE,blocksOf}=await module$("furniture"),{INDOORS,OUTDOORS,BURNS}=await module$("machines"),{canWork}=await module$("live");
+  for(const kind of [...STAGE16_INDOOR,...STAGE16_OUTDOOR]){
+    const [name,w,d]=FURNITURE[kind];assert(name);assert.equal(OUTDOORS.includes(kind),STAGE16_OUTDOOR.includes(kind));
+    assert(!INDOORS.includes(kind)&&!BURNS.includes(kind)&&!canWork({kind}),kind+" must remain decorative");
+    for(const [width,depth] of [[w,d],[.1,.1],[6,3],[.1,6],[6,.1]])for(const turn of [0,1,2,4,6,7]){
+      const blocks=blocksOf({kind,r:[0,0,width,depth],turn});
+      assert(blocks.length>=6&&blocks.length<=18,kind);
+      assert(blocks.every(b=>b.every(Number.isFinite)&&b[0]>=-1e-6&&b[2]>=-1e-6&&b[3]<=width+1e-6&&b[5]<=depth+1e-6&&b[0]<b[3]&&b[1]<b[4]&&b[2]<b[5]),kind);
+      if(turn%2)assert(blocks.every(b=>b.about?.every(Number.isFinite)));
+    }
+  }
+});
+
+for(const [group,kinds,out] of [["interior",STAGE16_INDOOR,false],["garden",STAGE16_OUTDOOR,true]]){
+  test(`on a tablet place turn resize and reopen the new practical ${group} objects`,async()=>withPage({width:1024,height:768},async({page,open})=>{
+    await open(true);
+    const plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"Living room",f:0,r:[0,0,10,6],kind:"none"},
+      {id:"yard",name:"Garden",f:0,r:[0,6,10,16],kind:"garden",out:1}],openings:[],items:[],stairs:[],places:{}};
+    await page.evaluate(plan=>{settings.house={plan};card.remove();edit();},plan);
+    const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+    for(const kind of kinds){
+      await ed.locator("[data-mode=furniture]").click();await ed.locator("[data-add="+kind+"]").click();
+      const current=(await peek()).plan.items.at(-1),room=plan.rooms[out?1:0];assert.equal(current.kind,kind);assert.equal(current.device,undefined);
+      assert.equal(await ed.locator("[data-s=device]").count(),0);assert.equal(await ed.locator("[data-s=start]").count(),0);
+      assert(current.r[0]>=room.r[0]&&current.r[1]>=room.r[1]&&current.r[2]<=room.r[2]&&current.r[3]<=room.r[3],kind);
+      await ed.locator("[data-e=twist]").click();let rotated=(await peek()).plan.items.at(-1);assert.notEqual(rotated.turn,current.turn);
+      const wider=+(rotated.r[2]-rotated.r[0]+.1).toFixed(3),width=ed.locator('[data-v="w"]');await width.fill(String(wider));await width.press("Tab");
+      const resized=(await peek()).plan.items.at(-1);assert(Math.abs(resized.r[2]-resized.r[0]-wider)<.002);assert.equal(resized.turn,rotated.turn);
+    }
+    const expected=(await peek()).plan.items;await ed.locator("[data-e=undo]").click();assert.notDeepEqual((await peek()).plan.items,expected);await ed.locator("[data-e=redo]").click();assert.deepEqual((await peek()).plan.items,expected);
+    await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan.items,expected);
+  }));
+}
+
+test("six decorative additions bake a finite model on ordinary and raised garden ground without device links",async()=>{
+  const {FURNITURE}=await module$("furniture"),{buildFloor}=await module$("model"),{linksOf}=await module$("live"),{squeeze}=await module$("plan");
+  const home={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"Living room",f:0,r:[0,0,10,6],kind:"none"},
+    {id:"yard",name:"Garden",f:0,r:[0,6,10,16],kind:"garden",out:1},{id:"patio",name:"Garden",f:0,r:[0,8,10,13],kind:"garden",out:1,of:"yard",up:.6,floor:{is:"decking"}}],
+    openings:[],items:[],stairs:[],lamps:[],things:[],cameras:[],contacts:[],places:{}};
+  for(const [kinds,z] of [[STAGE16_INDOOR,1],[STAGE16_OUTDOOR,9]])for(const [i,kind] of kinds.entries()){
+    const [,w,d]=FURNITURE[kind],x=.4+i*2.4;home.items.push({id:kind,kind,f:0,r:[x,z,x+w,z+d]});
+  }
+  const placed=squeeze(structuredClone(home));for(const item of placed.items)assert.equal(item.lift,STAGE16_OUTDOOR.includes(item.kind)?.6:0);
+  const old=buildFloor({...placed,items:[]},0,{}),fresh=buildFloor(placed,0,{}),before=old.mesh.geometry.attributes.position.array,after=fresh.mesh.geometry.attributes.position.array;
+  const vertices=(after.length-before.length)/3;assert(vertices>0&&vertices<30000);assert(after.every(Number.isFinite));
+  assert.deepEqual(linksOf({states:{},entities:{}},{things:[],lamps:[],climate:[]},placed),[]);
+  console.log("Six new objects baked vertices:",vertices);
+});

@@ -2413,6 +2413,11 @@ SECTIONS["quiet"] = _sections("quiet",
 
 
 DEPENDS: dict[str, str] = {
+    # Main engines remain editable: the Sentient hearing/speaking proxies
+    # keep using them even with fallback off. Only hide backup-only choices.
+    **{k: "home_speech" for k in ("speech_hears_backup", "speech_speaks_backup", "speech_speaks_backup_voice")},
+    "instant_command_kinds": "local_commands",
+    "voice_slow_seconds": "voice_run_health",
     **{k: "ground_control" for k in ("ground_control_devices", "ground_control_min_score", "ground_control_allow_wake_word",
                                     "ground_control_share_name", "ground_control_personal_memories")},
     CONF_MEMORY_MIN_SCORE: "ground_control_personal_memories",

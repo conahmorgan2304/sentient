@@ -773,3 +773,22 @@ def test_decorative_edge_fence_round_trip_keeps_levels_staircase_and_gate():
         ], "places": {},
     }
     assert clean_plan(plan) == plan
+
+
+def test_six_practical_decorative_pieces_round_trip_without_device_links():
+    kinds = ("cattree", "officechair", "barbecue", "rotaryline", "sunlounger", "waterbutt")
+    plan = {
+        "floors": [{"id": "f0", "name": "Ground"}],
+        "rooms": [
+            {"id": "home", "name": "House", "f": 0, "r": [0, 0, 10, 6], "kind": "none"},
+            {"id": "yard", "name": "Garden", "f": 0, "r": [0, 6, 10, 16], "kind": "garden", "out": 1},
+            {"id": "patio", "name": "Garden", "f": 0, "r": [0, 8, 10, 13], "kind": "garden", "out": 1, "of": "yard", "up": .6,
+             "floor": {"is": "decking"}},
+        ],
+        "openings": [], "stairs": [], "places": {},
+        "items": [
+            {"id": kind, "kind": kind, "f": 0, "r": [i, 1 if i < 2 else 9, i + .65, 1.7 if i < 2 else 9.7], "turn": 1}
+            for i, kind in enumerate(kinds)
+        ],
+    }
+    assert clean_plan(plan) == plan

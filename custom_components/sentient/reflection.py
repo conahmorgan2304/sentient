@@ -12,8 +12,10 @@ Nothing comes out of a quiet day, and that's fine.
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
+import asyncio
 import logging
+from pathlib import Path
 import hashlib
 import re
 import json
@@ -32,16 +34,19 @@ from .const import (
     CONF_SMART_AI,
     CONF_HOUSE_RULES,
     CONF_PERSONA,
+    CONF_QUIET_START,
     CONF_QUIET_END,
     CONF_REFLECTION,
     CONF_REFLECTION_TIME,
     DEFAULT_PERSONA,
+    DEFAULT_QUIET_START,
     DEFAULT_QUIET_END,
     DEFAULT_REFLECTION_TIME,
     DOMAIN,
     personality_line,
 )
 from .followyou import next_quiet_end
+from .storage import RecoveryStore
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -60,6 +65,7 @@ CONF_MEMORY_UPKEEP = "memory_upkeep"
 CONF_MEMORY_TIME = "memory_time"
 KEEP_DAYS = 60  # day stories kept
 STALE_DAYS = 90  # a fact nobody has confirmed or used in this long is checked once
+CATCH_UP_MINUTES = 30  # only on the same local day, within the configured quiet window
 _FIX = re.compile(r"^\[?([0-9a-f]{8})\]?\s*[:\-–—]\s*(.+)$")
 PRIVATE = ("password", "pin ", "card", "account number", "bank", "salary", "diagnos", "medication", "illness")
 
@@ -70,6 +76,13 @@ class Reflection:
         self.options = options
         self._rt = rt_getter
         self._store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.{entry_id}.reflection")
+        # Only a calendar day, separate from learned content. Persist it
+        # before a scheduled dispatch so a crash cannot replay a paid job.
+        self._schedule_store = RecoveryStore(hass, 1, f"{DOMAIN}.{entry_id}.reflection_schedule",
+                                             private=True, atomic_writes=True)
+        self._scheduled_day: date | None = None
+        self._schedule_ready = False
+        self._scheduled_task: asyncio.Task | None = None
         self.last: dict[str, Any] | None = None
         self.days: list[dict[str, str]] = []  # {"date": "2026-11-22", "story": "..."}, oldest first
         self.asked_old: list[str] = []  # memory ids already checked with someone
@@ -86,28 +99,107 @@ class Reflection:
             self.asked_old = list(data.get("asked_old") or [])[-500:]
         elif data.get("days"):
             self._keep(self.last or {})  # switched off: day stories already kept are deleted
+        await self._load_schedule()
         self._unsub = async_track_time_change(self.hass, self._tick, second=5)
 
     @callback
     def async_stop(self) -> None:
         self._stopped = True
+        if self._scheduled_task is not None and not self._scheduled_task.done():
+            self._scheduled_task.cancel()
         if self._unsub:
             self._unsub()
             self._unsub = None
 
+    async def _load_schedule(self) -> None:
+        self._schedule_ready = False
+        self._scheduled_day = None
+
+        def existed():
+            # HA may quarantine an undecodable Store and return None.
+            # Distinguish that from the first ever schedule marker.
+            path = Path(self._schedule_store.path)
+            return path.exists() or any(path.parent.glob(path.name + ".corrupt.*"))
+
+        try:
+            had_marker = await self.hass.async_add_executor_job(existed)
+            data = await self._schedule_store.async_load()
+            if data is None and not had_marker:
+                self._schedule_ready = True
+            elif isinstance(data, dict) and isinstance(data.get("day"), str):
+                day = date.fromisoformat(data["day"])
+                if day.isoformat() == data["day"]:
+                    self._scheduled_day, self._schedule_ready = day, True
+        except Exception:  # noqa: BLE001 - manual reflection remains available
+            _LOGGER.warning("Could not read the overnight reflection schedule marker", exc_info=True)
+        if not self._schedule_ready:
+            _LOGGER.warning("Overnight reflection scheduling is unavailable until its schedule marker can be read")
+
+    def _due(self, now: datetime, *, check_marker: bool = True) -> date | None:
+        """One scheduled minute, plus at most a quiet, same-day catch-up."""
+        if self._stopped or self._busy or not self._schedule_ready or not self.options.get(CONF_REFLECTION, True):
+            return None
+        local = dt_util.as_local(now)
+        day = local.date()
+        if check_marker and self._scheduled_day is not None and self._scheduled_day >= day:
+            return None
+        if self.last and (last := dt_util.parse_datetime(self.last.get("time") or "")) and dt_util.as_local(last).date() >= day:
+            return None
+        at = str(self.options.get(CONF_REFLECTION_TIME) or DEFAULT_REFLECTION_TIME)[:5]
+        try:
+            due = datetime.strptime(at, "%H:%M").time()
+        except ValueError:
+            return None
+        late = local.hour * 60 + local.minute - (due.hour * 60 + due.minute)
+        if late == 0:
+            return day  # preserve an explicitly configured daytime schedule
+        if not (self.options.get(CONF_REFLECTION) is True and 0 < late <= CATCH_UP_MINUTES):
+            return None
+        from .speech import in_quiet_hours, _parse_time
+
+        start = _parse_time(self.options.get(CONF_QUIET_START), DEFAULT_QUIET_START)
+        end = _parse_time(self.options.get(CONF_QUIET_END), DEFAULT_QUIET_END)
+        scheduled = local.replace(hour=due.hour, minute=due.minute, second=0, microsecond=0)
+        return day if (local - scheduled <= timedelta(minutes=CATCH_UP_MINUTES)
+                       and in_quiet_hours(scheduled, start, end) and in_quiet_hours(local, start, end)) else None
+
+    def _scheduled_ready(self, rt):
+        from .background_trial import resources_ready
+
+        return (rt is not None and not rt.speech.guest_mode and not rt.ai._background_busy()
+                and resources_ready(self.hass, rt))
+
     @callback
     def _tick(self, now: datetime) -> None:
-        if self._stopped or not self.options.get(CONF_REFLECTION, True):
+        if self._scheduled_task is not None and not self._scheduled_task.done():
             return
-        if self.last and (last := dt_util.parse_datetime(self.last.get("time") or "")) and dt_util.as_local(last).date() == dt_util.as_local(now).date():
+        day = self._due(now)
+        if day is None or not self._scheduled_ready(rt := self._rt()):
             return
-        at = str(self.options.get(CONF_REFLECTION_TIME) or DEFAULT_REFLECTION_TIME)[:5]
-        if dt_util.as_local(now).strftime("%H:%M") == at:
-            self.hass.async_create_background_task(self._async_quietly(), "sentient_reflection")
+        options = rt.options
+        stamp = (getattr(rt.speech, "_privacy_generation", 0), getattr(rt.speech, "_guest_generation", 0))
+        self._scheduled_task = self.hass.async_create_background_task(
+            self._async_quietly(day, rt, options, stamp), "sentient_reflection", eager_start=False)
 
-    async def _async_quietly(self) -> None:
+    async def _async_quietly(self, day, rt, options, stamp) -> None:
+        def current(check_marker=True):
+            return (self._rt() is rt and rt.options is options and self.options is options
+                    and stamp == (getattr(rt.speech, "_privacy_generation", 0), getattr(rt.speech, "_guest_generation", 0))
+                    and self._due(dt_util.now(), check_marker=check_marker) == day and self._scheduled_ready(rt))
         try:
-            await self.async_reflect()
+            if not current():
+                return
+            # At-most-once is deliberate: a crash after this write, before
+            # the provider starts, may skip today's run rather than risk two.
+            self._scheduled_day = day
+            try:
+                await self._schedule_store.async_save({"day": day.isoformat()})
+            except Exception:  # noqa: BLE001 - an uncertain write must not dispatch
+                self._schedule_ready = False
+                _LOGGER.warning("Could not save the overnight reflection schedule marker", exc_info=True)
+                return
+            if current(check_marker=False):
+                await self.async_reflect()
         except Exception as err:  # noqa: BLE001 - a missed night is no loss
             _LOGGER.debug("Reflection skipped: %s", err)
 

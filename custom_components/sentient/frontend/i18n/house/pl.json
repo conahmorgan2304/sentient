@@ -2498,5 +2498,17 @@
  "No clear straight span found for this fence.": "Nie znaleziono wolnego prostego odcinka dla tego ogrodzenia.",
  "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.": "Wyświetl podgląd i ustaw dekoracyjne ogrodzenia przy wolnych podwyższonych krawędziach ogrodu, pozostawiając w modelu drożne furtki i schody.",
  "Local AI learning can compare real single-language briefings without replacing the spoken answer.": "Uczenie lokalnej AI może porównywać rzeczywiste jednojęzyczne odprawy bez zastępowania odpowiedzi głosowej.",
- "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "Zgrupowane przeglądy kamer nie dołączają już miniatury ani nagrania niezwiązanego zdarzenia jako dowodu całego podsumowania."
+ "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "Zgrupowane przeglądy kamer nie dołączają już miniatury ani nagrania niezwiązanego zdarzenia jako dowodu całego podsumowania.",
+ "{a} of {b} devices confirmed recovered": "Potwierdzono przywrócenie {a} z {b} urządzeń",
+ "{a} of {b} devices confirmed unavailable": "Potwierdzono niedostępność {a} z {b} urządzeń",
+ "Barbecue": "Grill",
+ "Rotary washing line": "Obrotowa suszarka ogrodowa",
+ "Sun lounger": "Leżak",
+ "Water butt": "Beczka na deszczówkę",
+ "Cat tree": "Drapak dla kota",
+ "Office chair": "Krzesło biurowe",
+ "Add a barbecue, rotary washing line, sun lounger, water butt, cat tree and office chair to the house model.": "Dodaj do modelu domu grill, obrotową suszarkę ogrodową, leżak, beczkę na deszczówkę, drapak dla kota i krzesło biurowe.",
+ "Overnight reflection catches up within its quiet window after a restart, without repeating a scheduled AI request.": "Nocna refleksja po restarcie nadrabia pracę w swoim cichym przedziale czasu, bez ponawiania zaplanowanego żądania AI.",
+ "Automatic integration reloads require newly verified recovery evidence; missing readings never count as success.": "Automatyczne ponowne ładowanie integracji wymaga nowych zweryfikowanych dowodów odzyskania sprawności; brakujące odczyty nigdy nie są uznawane za sukces.",
+ "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "Ustawienia głosowe ukrywają opcje wyłącznie zapasowe i diagnostyczne do czasu włączenia powiązanej funkcji, zachowując zapisane wartości."
 }

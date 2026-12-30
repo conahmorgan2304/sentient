@@ -2498,5 +2498,17 @@
  "No clear straight span found for this fence.": "Свободный прямой участок для этой ограды не найден.",
  "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.": "Предварительно просматривайте и размещайте декоративные ограды рядом со свободными приподнятыми краями сада, оставляя ворота и лестницы в модели свободными.",
  "Local AI learning can compare real single-language briefings without replacing the spoken answer.": "Обучение локального ИИ может сравнивать реальные одноязычные сводки без замены голосового ответа.",
- "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "Сгруппированные обзоры камер больше не прикрепляют миниатюру или видеоклип несвязанного события в качестве подтверждения всей сводки."
+ "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "Сгруппированные обзоры камер больше не прикрепляют миниатюру или видеоклип несвязанного события в качестве подтверждения всей сводки.",
+ "{a} of {b} devices confirmed recovered": "Подтверждено восстановление {a} из {b} устройств",
+ "{a} of {b} devices confirmed unavailable": "Подтверждена недоступность {a} из {b} устройств",
+ "Barbecue": "Гриль",
+ "Rotary washing line": "Вращающаяся сушилка для белья",
+ "Sun lounger": "Шезлонг",
+ "Water butt": "Бочка для дождевой воды",
+ "Cat tree": "Кошачий игровой комплекс",
+ "Office chair": "Офисное кресло",
+ "Add a barbecue, rotary washing line, sun lounger, water butt, cat tree and office chair to the house model.": "Добавьте в модель дома гриль, вращающуюся сушилку для белья, шезлонг, бочку для дождевой воды, кошачий игровой комплекс и офисное кресло.",
+ "Overnight reflection catches up within its quiet window after a restart, without repeating a scheduled AI request.": "Ночное осмысление восполняет пропущенную работу в пределах своего тихого интервала после перезапуска, не повторяя запланированный запрос ИИ.",
+ "Automatic integration reloads require newly verified recovery evidence; missing readings never count as success.": "Автоматическая перезагрузка интеграций требует вновь проверенных подтверждений восстановления; отсутствующие показания никогда не считаются успехом.",
+ "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "Голосовые настройки скрывают параметры только для резервной работы и диагностики, пока соответствующая функция не включена, сохраняя установленные значения."
 }

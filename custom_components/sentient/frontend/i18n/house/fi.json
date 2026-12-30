@@ -2498,5 +2498,17 @@
  "No clear straight span found for this fence.": "Tälle aidalle ei löytynyt vapaata suoraa osuutta.",
  "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.": "Esikatsele ja sijoita koristeaitoja puutarhan vapaiden korotettujen reunojen viereen siten, että portit ja portaat jäävät mallissa vapaiksi.",
  "Local AI learning can compare real single-language briefings without replacing the spoken answer.": "Paikallisen tekoälyn oppiminen voi verrata todellisia yksikielisiä katsauksia korvaamatta puhuttua vastausta.",
- "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "Ryhmitellyt kamerakatsaukset eivät enää liitä asiaankuulumattoman tapahtuman pikkukuvaa tai videoleikettä koko yhteenvedon todisteeksi."
+ "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "Ryhmitellyt kamerakatsaukset eivät enää liitä asiaankuulumattoman tapahtuman pikkukuvaa tai videoleikettä koko yhteenvedon todisteeksi.",
+ "{a} of {b} devices confirmed recovered": "{a}/{b} laitetta vahvistettu palautuneiksi",
+ "{a} of {b} devices confirmed unavailable": "{a}/{b} laitetta vahvistettu tavoittamattomiksi",
+ "Barbecue": "Grilli",
+ "Rotary washing line": "Pyörivä pyykinkuivausteline",
+ "Sun lounger": "Aurinkotuoli",
+ "Water butt": "Sadevesitynnyri",
+ "Cat tree": "Kissan kiipeilypuu",
+ "Office chair": "Toimistotuoli",
+ "Add a barbecue, rotary washing line, sun lounger, water butt, cat tree and office chair to the house model.": "Lisää talomalliin grilli, pyörivä pyykinkuivausteline, aurinkotuoli, sadevesitynnyri, kissan kiipeilypuu ja toimistotuoli.",
+ "Overnight reflection catches up within its quiet window after a restart, without repeating a scheduled AI request.": "Yöllinen pohdinta jatkaa puuttuvat tehtävät hiljaisen aikajaksonsa sisällä uudelleenkäynnistyksen jälkeen toistamatta ajastettua tekoälypyyntöä.",
+ "Automatic integration reloads require newly verified recovery evidence; missing readings never count as success.": "Integraatioiden automaattinen uudelleenlataus edellyttää uutta varmennettua näyttöä palautumisesta; puuttuvat lukemat eivät koskaan tarkoita onnistumista.",
+ "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "Puheasetukset piilottavat vain varajärjestelmään ja diagnostiikkaan liittyvät valinnat, kunnes vastaava ominaisuus otetaan käyttöön, säilyttäen tallennetut arvot."
 }

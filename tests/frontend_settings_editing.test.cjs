@@ -47,7 +47,7 @@ async function openSettings(browser, { fixture = recorded(), size, view = "setti
   return { page, errors };
 }
 const inPage = async (work) => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.SENTIENT_CHROMIUM_PATH ? {executablePath: process.env.SENTIENT_CHROMIUM_PATH, args: ["--no-sandbox"]} : {});
   try { await work(browser); } finally { await browser.close(); }
 };
 
@@ -357,4 +357,79 @@ test("background comparison review is explicit and private, with no calibration 
   assert.deepEqual(await page.evaluate(() => window.__reviewCalls.map(c => [c.action,c.token])), [["status",undefined],["unsure","123"]]);
   assert.equal(await content.locator('pre').count(),0);
   assert.deepEqual(errors, []);
+}));
+
+
+test("voice backup and diagnostics show only relevant controls, retaining hidden choices after save and reopen", options, () => inPage(async (browser) => {
+  const fixture = recorded("all_on");
+  const stored = {speech_hears:"stt.main", speech_speaks:"tts.main", speech_hears_backup:"stt.backup",
+    speech_speaks_backup:"tts.backup", speech_speaks_backup_voice:"Previous voice",
+    instant_command_kinds:["heating","volume"], voice_slow_seconds:7};
+  const settings = fixture.answers.find(a => a.request.type === "sentient/settings").result;
+  Object.assign(settings.data, stored, {home_speech:false, local_commands:false, voice_run_health:false});
+  const { page, errors } = await openSettings(browser, {fixture});
+  const has = name => page.evaluate(name => window.__panel._forms.some(f => f.schema.some(x => x.name === name)), name);
+  const backup = ["speech_hears_backup", "speech_speaks_backup", "speech_speaks_backup_voice"];
+  const save = async () => {
+    await page.locator('.savebar [data-act="save"]').click();
+    await page.waitForFunction(() => /SAVED/.test(window.__panel.shadowRoot.getElementById("status").textContent));
+  };
+  const reopen = async group => {
+    // Open another group, then ask the backend for Settings again.
+    await act(page, "goto", "quiet");
+    await page.evaluate(() => { window.__panel._show("overview", true); window.__panel._show("settings", true); });
+    await page.waitForFunction(() => window.__panel._settings && window.__panel._group === "home");
+    await act(page, "goto", group);
+    await page.waitForFunction(() => window.__panel._forms?.length);
+  };
+  await act(page, "goto", "voicebackup");
+  await page.waitForFunction(() => window.__panel._forms?.length);
+  assert.equal(await has("speech_hears"), true);
+  assert.equal(await has("speech_speaks"), true);
+  for (const field of backup) assert.equal(await has(field), false);
+  await page.locator("#sfind").fill("Backup voice");
+  await page.locator('#snav [data-field="speech_speaks_backup_voice"]').click();
+  await page.waitForFunction(() => window.__panel._group === "voicebackup" &&
+    [...window.__panel.shadowRoot.querySelectorAll("ha-form>div")].some(el => el.schema.name === "home_speech" && el.getBoundingClientRect().height > 0));
+  assert.equal(await has("speech_speaks_backup_voice"), false);
+  assert.equal(await page.evaluate(() => window.__panel._draft.home_speech), false);
+  await page.evaluate(() => window.__edit("home_speech", true));
+  for (const field of backup) assert.equal(await has(field), true);
+  assert.equal(await page.evaluate(() => window.__panel._draft.speech_speaks_backup_voice), stored.speech_speaks_backup_voice);
+  await save();
+  await page.evaluate(() => window.__edit("home_speech", false));
+  for (const field of backup) assert.equal(await has(field), false);
+  await save();
+  await reopen("voicebackup");
+  assert.equal(await has("speech_hears"), true);
+  for (const field of backup) assert.equal(await has(field), false);
+  await page.evaluate(() => window.__edit("home_speech", true));
+  assert.deepEqual(await page.evaluate(fields => Object.fromEntries(fields.map(k => [k,window.__panel._draft[k]])), backup),
+    Object.fromEntries(backup.map(k => [k,stored[k]])));
+  await save();
+
+  await act(page, "goto", "voice");
+  await page.waitForFunction(() => window.__panel._forms?.length);
+  assert.equal(await has("instant_command_kinds"), false);
+  assert.equal(await has("voice_slow_seconds"), false);
+  await page.evaluate(() => { window.__edit("local_commands", true); window.__edit("voice_run_health", true); });
+  assert.equal(await has("instant_command_kinds"), true);
+  assert.equal(await has("voice_slow_seconds"), true);
+  await save();
+  await page.evaluate(() => { window.__edit("local_commands", false); window.__edit("voice_run_health", false); });
+  assert.equal(await has("instant_command_kinds"), false);
+  assert.equal(await has("voice_slow_seconds"), false);
+  await save();
+  await reopen("voice");
+  assert.equal(await has("instant_command_kinds"), false);
+  await page.evaluate(() => { window.__edit("local_commands", true); window.__edit("voice_run_health", true); });
+  assert.deepEqual(await page.evaluate(() => window.__panel._draft.instant_command_kinds), stored.instant_command_kinds);
+  assert.equal(await page.evaluate(() => window.__panel._draft.voice_slow_seconds), stored.voice_slow_seconds);
+  await save();
+  assert.deepEqual(await page.evaluate(() => window.__saves.map(s => s.data)), [
+    {home_speech:true}, {home_speech:false}, {home_speech:true},
+    {local_commands:true,voice_run_health:true}, {local_commands:false,voice_run_health:false},
+    {local_commands:true,voice_run_health:true}]);
+  assert.deepEqual(errors, []);
+  await page.close();
 }));

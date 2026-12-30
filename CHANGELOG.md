@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.30.0
+
+- **Overnight reflection:** allow one bounded same-local-day catch-up after a restart, at most 30 minutes after the configured time and within its configured quiet window, only when reflection is explicitly enabled. Persist a date-only scheduled-attempt marker atomically before dispatch, fail closed if storage or current eligibility is uncertain, and preserve exact-time and manual paths. Voice, privacy, guest and resource protections remain; no new announcement or duplicate scheduled AI request.
+- **Verified integration repair:** snapshot the actual current fault targets at an approved reload, and judge only fresh same-source observations after it starts. Unknown, assumed, restored, missing, changed or stale evidence cannot prove recovery; where it could change the majority, record unverified without changing success/failure counters. Preserve historical totals, but require the existing threshold of newly verified per-integration recoveries (with all current other gates) before future automatic reloads. No forced repair or increased permission.
+- **Simpler Voice Settings:** show backup-only speech engine/voice, instant command kinds and slow-response diagnostics only while their respective existing feature is enabled. Primary speech engines, every optional feature switch, saved values, defaults and search remain available. Presentation only; no runtime forcing.
+- **3D decorative catalogue:** add barbecue, rotary washing line, sun lounger, water butt, cat tree and office chair using lightweight static geometry and normal editor placement, rotation, resize and saved layouts. Existing garden levels support the items at their proper height; no device, plumbing or control linkage.
+
 ## 2.29.0
 
 - **Decorative raised-edge fences:** choose an existing wood, picket, metal rail or stone fence, preview a clear cardinal ledge span and place ordinary furniture on the selected upper garden level. Validate same-level support, footprint, mapped gates, stair gaps and obstacles. No automatic placement, new rendering/schema or physical guardrail safety claim.
