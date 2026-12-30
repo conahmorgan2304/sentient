@@ -2755,5 +2755,6 @@
  "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Yksinkertaiset aikataulukatsaukset ja nimettyjen valojen kumottavat komennot voidaan nyt käsitellä paikallisesti ilman tekoälypyyntöä.",
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "Huonekuulutukset näyttävät toimitustilansa, ja ovia, ikkunoita ja valoja koskevat vastaukset käyttävät luotettavampia tilatietoja.",
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Sääneuvot käyttävät määritettyjä eläinten mittauksia, ja ilmanlaatuvaroitukset muistavat odotusajan uudelleenkäynnistyksen jälkeen.",
- "The closed 3D house no longer has a gap between floors.": "Suljetussa 3D-talossa ei enää ole rakoa kerrosten välissä."
+ "The closed 3D house no longer has a gap between floors.": "Suljetussa 3D-talossa ei enää ole rakoa kerrosten välissä.",
+ "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Kytkimistä valoiksi muunnetut laitteet lasketaan nyt huoneiden ja kerrosten valoihin ilman kaksoislaskentaa."
 }

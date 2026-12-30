@@ -2755,5 +2755,6 @@
  "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Enkla kalenderöversikter och namngivna ljuskommandon med Ångra kan nu hanteras lokalt utan en AI-förfrågan.",
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "Rumsmeddelanden visar leveransstatus, och svar om dörrar, fönster och lampor använder mer tillförlitliga avläsningar.",
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Väderråd använder konfigurerade djuravläsningar, och luftvarningar minns väntetiden efter omstart.",
- "The closed 3D house no longer has a gap between floors.": "Det stängda 3D-huset har inte längre en glipa mellan våningarna."
+ "The closed 3D house no longer has a gap between floors.": "Det stängda 3D-huset har inte längre en glipa mellan våningarna.",
+ "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Lampor som omvandlats från strömbrytare räknas nu med per rum och våning utan dubbelräkning."
 }

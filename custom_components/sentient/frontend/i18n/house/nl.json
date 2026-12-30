@@ -2755,5 +2755,6 @@
  "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Eenvoudige agendaoverzichten en opdrachten voor benoemde lampen met Ongedaan maken kunnen nu lokaal zonder AI-verzoek worden afgehandeld.",
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "Aankondigingen in kamers tonen hun bezorgstatus en antwoorden over deuren, ramen en verlichting gebruiken betrouwbaardere metingen.",
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Weeradviezen gebruiken ingestelde diermetingen en luchtwaarschuwingen onthouden hun wachttijd na een herstart.",
- "The closed 3D house no longer has a gap between floors.": "Het gesloten 3D-huis heeft geen opening meer tussen de verdiepingen."
+ "The closed 3D house no longer has a gap between floors.": "Het gesloten 3D-huis heeft geen opening meer tussen de verdiepingen.",
+ "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Van schakelaars omgezette lampen worden nu meegeteld per kamer en verdieping zonder dubbeltelling."
 }

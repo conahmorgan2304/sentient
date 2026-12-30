@@ -2755,5 +2755,6 @@
  "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Ringkasan jadwal sederhana dan perintah lampu bernama dengan Undo kini dapat ditangani secara lokal tanpa permintaan AI.",
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "Pengumuman di ruangan menampilkan status pengiriman, dan jawaban tentang pintu, jendela, serta lampu menggunakan pembacaan yang lebih andal.",
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Saran cuaca menggunakan pembacaan hewan yang dikonfigurasi, dan peringatan udara mengingat jeda setelah dimulai ulang.",
- "The closed 3D house no longer has a gap between floors.": "Rumah 3D yang tertutup tidak lagi memiliki celah antarlantai."
+ "The closed 3D house no longer has a gap between floors.": "Rumah 3D yang tertutup tidak lagi memiliki celah antarlantai.",
+ "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Lampu yang dikonversi dari sakelar kini dihitung di ruangan dan lantai tanpa dihitung dua kali."
 }

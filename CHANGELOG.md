@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.44.5
+
+- **Local room and floor lighting:** count an explicitly shared Switch as X light once using its own reported state and registered source link; exclude unshared screens and aggregate wrappers. Missing or conflicting evidence remains unverified.
+
 ## 2.44.4
 
 - **Current state answers:** event-driven online contacts and lights retain their current reported state while unchanged; authorised opening-contact checks retain guest, entity and history privacy boundaries and name known open windows. Exclude unshared lights from the voice inventory.

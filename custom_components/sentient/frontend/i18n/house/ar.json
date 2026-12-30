@@ -2755,5 +2755,6 @@
  "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "يمكن الآن معالجة الإحاطات البسيطة بالجدول الزمني وأوامر الإضاءة المحددة بالاسم مع إمكانية التراجع محليًا دون طلب ذكاء اصطناعي.",
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "تُظهر إعلانات الغرف حالة تسليمها، وتستند إجابات الأبواب والنوافذ والإضاءة إلى قراءات أكثر موثوقية.",
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "تستخدم نصائح الطقس قراءات الحيوانات المهيأة، وتتذكر تحذيرات الهواء فترة الانتظار بعد إعادة التشغيل.",
- "The closed 3D house no longer has a gap between floors.": "لم يعد هناك فراغ بين طوابق المنزل ثلاثي الأبعاد المغلق."
+ "The closed 3D house no longer has a gap between floors.": "لم يعد هناك فراغ بين طوابق المنزل ثلاثي الأبعاد المغلق.",
+ "Lights converted from switches are now included in room and floor light counts without counting them twice.": "تُحتسب الآن المصابيح المحوّلة من المفاتيح ضمن أعداد إضاءة الغرف والطوابق دون عدّها مرتين."
 }

@@ -388,3 +388,80 @@ async def test_unshared_lights_are_out_of_scope_not_unknown(hass, home, freezer)
     async_expose_entity(hass, "conversation", "light.tablet_screen", True)
     reply = await ask(h, "Which lights are on downstairs?")
     assert reply.startswith("At least three lights") and "can't verify all" in reply and "Tablet screen" not in reply
+
+
+def converted_light(hass, area, eid, value, name, source):
+    """The actual HA Switch as X registry linkage (not a guessed name)."""
+    entity = device(hass, area, eid, value, name, platform="switch_as_x")
+    entity_registry.async_get(hass).async_update_entity_options(
+        entity, "switch_as_x", {"entity_id": source, "invert": False})
+    return entity
+
+
+@pytest.fixture
+async def converted_home(hass, home):
+    h = home
+    reg = entity_registry.async_get(hass)
+    reg.async_remove("light.lounge_main")
+    hass.states.async_remove("light.lounge_main")
+    raw = device(hass, h.lounge, "switch.lounge_relay", "on", "Lounge relay", expose=False)
+    reg.async_update_entity(raw, hidden_by=entity_registry.RegistryEntryHider.INTEGRATION)
+    converted = converted_light(hass, h.lounge, "light.converted_lounge", "on", "Converted lounge lamp", raw)
+    device(hass, h.kitchen, "light.tablet_screen", "on", "Tablet screen", expose=False)
+    return h, raw, converted
+
+
+async def test_switch_as_light_in_real_assist_floor_scope_and_named_query(hass, converted_home):
+    h, raw, converted = converted_home
+    from homeassistant.auth.permissions.const import POLICY_READ
+
+    # The wrapper is independently shared. Its intentionally hidden source
+    # is not itself voice-shared or read as another device.
+    user = await hass.auth.async_get_user(h.context.user_id)
+    with patch.object(type(user.permissions), "check_entity", autospec=True,
+                      side_effect=lambda _self, eid, policy: eid != raw if policy == POLICY_READ else True):
+        assert await ask(h, "Which lights are on downstairs?") == (
+            "Two lights downstairs report on: Converted lounge lamp and Kitchen ceiling.")
+        assert await ask(h, "How many lights are on downstairs?") == "Two lights downstairs report on."
+        assert await ask(h, "Is the converted lounge lamp on?") == "Yes, the Converted lounge lamp is on."
+    # The exposed wrapper must itself be readable.
+    with patch.object(type(user.permissions), "check_entity", autospec=True,
+                      side_effect=lambda _self, eid, policy: eid != converted if policy == POLICY_READ else True):
+        assert await ask(h, "Which lights are on downstairs?") == (
+            "At least one light downstairs reports on: Kitchen ceiling. I can't verify all devices in that scope.")
+
+
+async def test_switch_as_light_duplicate_aliases_count_once_even_with_uuid(hass, converted_home):
+    h, raw, converted = converted_home
+    reg = entity_registry.async_get(hass)
+    alias = converted_light(hass, h.lounge, "light.other_lounge_alias", "on", "Other lounge alias", reg.async_get(raw).id)
+    assert await ask(h, "Which lights are on downstairs?") == (
+        "Two lights downstairs report on: Converted lounge lamp and Kitchen ceiling.")
+    hass.states.async_set(alias, "off", {"friendly_name": "Other lounge alias"})
+    assert await ask(h, "Which lights are on downstairs?") == (
+        "At least one light downstairs reports on: Kitchen ceiling. I can't verify all devices in that scope.")
+    hass.states.async_set(alias, "unavailable", {"friendly_name": "Other lounge alias"})
+    reply = await ask(h, "Which lights are on downstairs?")
+    assert reply.startswith("At least two lights") and "can't verify all" in reply and "Other lounge alias" not in reply
+
+
+@pytest.mark.parametrize("problem", ["missing", "unavailable", "hidden", "private", "bad_link", "group"])
+async def test_switch_as_light_unverified_conversions_do_not_claim_exact_count(hass, converted_home, problem):
+    h, raw, converted = converted_home
+    reg = entity_registry.async_get(hass)
+    if problem == "missing":
+        hass.states.async_remove(converted)
+    elif problem == "unavailable":
+        hass.states.async_set(converted, "unavailable", {"friendly_name": "Converted lounge lamp"})
+    elif problem == "hidden":
+        reg.async_update_entity(converted, hidden_by=entity_registry.RegistryEntryHider.USER)
+    elif problem == "private":
+        reg.async_update_entity(raw, area_id=h.bed.id)
+        h.rt.profiles.for_area = lambda area: {"private": True} if area == h.bed.id else None
+    elif problem == "bad_link":
+        reg.async_update_entity_options(converted, "switch_as_x", {"entity_id": "switch.missing"})
+    elif problem == "group":
+        source = device(hass, h.lounge, "switch.group", "on", "Switch group", platform="group")
+        reg.async_update_entity_options(converted, "switch_as_x", {"entity_id": source})
+    assert await ask(h, "Which lights are on downstairs?") == (
+        "At least one light downstairs reports on: Kitchen ceiling. I can't verify all devices in that scope.")
