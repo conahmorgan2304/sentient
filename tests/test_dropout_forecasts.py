@@ -50,21 +50,27 @@ async def test_health_check_learns_only_confirmed_recovery_intervals(
     assert plan["upcoming"][0]["name"] == "Hall plug"
     assert not any(i["kind"] == "offline" for i in rt.health.issues)
     assert not any("recurrence" in i.get("text", "") for i in rt.health.issues)
-    for idx, client in enumerate((admin, reader, admin), 1):
-        rt.speech.guest_mode = idx == 3
+    for idx, client in enumerate((admin, reader), 1):
         await client.send_json({"id": idx, "type": "sentient/mind/details"})
         result = (await client.receive_json())["result"]
         if idx == 1:
             assert result["dropout_planning"] == plan
         else:
             assert "dropout_planning" not in result
-    rt.speech.guest_mode = False
     check("off", restored)
     check("off", restored)
     check("off", restored)
     assert dog.dropout_planning()["outcomes"]["unverified" if restored else "hit"] == 1
     assert not dog.dropout_planning()["upcoming"]
     assert any(i.get("device_id") == device.id and i["kind"] == "offline" for i in rt.health.issues)
+    # Guest mode intentionally cancels an in-flight forecast as unverified.
+    # Test guest visibility after scoring the recurrence so a scheduled health
+    # callback during the awaited websocket round trip cannot invalidate it.
+    rt.speech.guest_mode = True
+    await admin.send_json({"id": 3, "type": "sentient/mind/details"})
+    assert "dropout_planning" not in (await admin.receive_json())["result"]
+    rt.speech.guest_mode = False
+    assert dog.dropout_planning()["outcomes"]["unverified" if restored else "hit"] == 1
     rt.options["offline_cases"] = False
     check("on")
     assert not dog.dropout_forecasts.rows
