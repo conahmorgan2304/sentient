@@ -311,10 +311,12 @@ test("learn-only background trial is visible and checking its counts sends no te
       window.__trialCalls.push(msg);
       return { primary: { samples: 20, success_rate: 1, p95_ms: 7000 }, alternative: { samples: 20, success_rate: 1, p95_ms: 6000 },
         background_trial: { enabled: true, attempts_today: 2, daily_limit: 0, serving: false,
-          jobs: [{ job: "worth saying?", samples: 2, valid: 1, decisions: 2, agreed: 1, p95_ms: 17399 }],
+          jobs: [{ job: "worth saying?", samples: 2, valid: 1, decisions: 2, agreed: 1, p95_ms: 17399 },
+            { job: "related words for memories", samples: 1, valid: 1, decisions: 0, agreed: 0, p95_ms: 5500 }],
           readiness: [
             {job:"the story of the day", samples:5, target:20, primary_passed:4, checks:4, candidate_passed:3, accepted:0, reviewed:0, reason:"guard_failed", eligible_to_serve:false},
-            {job:"briefing", samples:0, target:20, primary_passed:0, checks:0, candidate_passed:0, accepted:0, reviewed:0, reason:"more_comparisons", eligible_to_serve:false}
+            {job:"briefing", samples:0, target:20, primary_passed:0, checks:0, candidate_passed:0, accepted:0, reviewed:0, reason:"more_comparisons", eligible_to_serve:false},
+            {job:"related words for memories", samples:1, target:20, primary_passed:1, checks:1, candidate_passed:1, accepted:0, reviewed:0, reason:"more_comparisons", eligible_to_serve:false}
           ] } };
     };
   });
@@ -326,6 +328,8 @@ test("learn-only background trial is visible and checking its counts sends no te
   assert.match(await status.textContent(), /1\/2 valid formats, 1\/2 decisions agreed, p95 17399 ms/);
   assert.match(await status.textContent(), /the story of the day: 5\/20 real comparisons; local checks 4\/4 original, 3\/4 alternative; reviews 0\/0 accepted. Format, decision or local evidence check failed/);
   assert.match(await status.textContent(), /briefing: 0\/20 real comparisons;.*More real comparisons needed/);
+  assert.match(await status.textContent(), /Related words for memories: 1\/1 valid formats, 0\/0 decisions agreed/);
+  assert.match(await status.textContent(), /Related words for memories: 1\/20 real comparisons; local checks 1\/1 original, 1\/1 alternative/);
   assert.deepEqual(await page.evaluate(() => window.__trialCalls.map(c => c.action)), ["status"]);
   assert.deepEqual(errors, []);
 }));
@@ -343,7 +347,7 @@ test("background comparison review is explicit and private, with no calibration 
       return msg.action === "status" ? {jobs: [], pending: {
         token:"123", state:"ready", expires_at: Date.now()/1000+3600,
         prompt:"<img src=x onerror=alert(1)>", reference:{message:"Original"}, candidate:{message:"Draft"}
-      }} : {jobs: [{job:"briefing", accept:0,reject:0,unsure:1}], pending:null};
+      }} : {jobs: [{job:"related words for memories", accept:0,reject:0,unsure:1}], pending:null};
     };
   });
   assert.equal(await page.evaluate(() => window.__reviewCalls.length), 0);
@@ -356,6 +360,7 @@ test("background comparison review is explicit and private, with no calibration 
   await page.waitForFunction(() => window.__reviewCalls.length === 2);
   assert.deepEqual(await page.evaluate(() => window.__reviewCalls.map(c => [c.action,c.token])), [["status",undefined],["unsure","123"]]);
   assert.equal(await content.locator('pre').count(),0);
+  assert.match(await page.locator("#backgroundreviewstatus").textContent(), /Related words for memories/);
   assert.deepEqual(errors, []);
 }));
 

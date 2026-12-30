@@ -4,7 +4,7 @@
  * along the walls, put the stairs, the lamps and the garden things where they are. Nothing is kept until Save, which sends the
  * layout to Sentient's own settings; every screen showing the house view then draws the new one.
  */
-import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lensesOf, lookDown, pairContacts, pairCovers, picture, pictureOf, seenAt, sightOf, wallsOf, roomSplit, applyRoomSplit, roomJoin, applyRoomJoin, openingRuns, openingSlots, openingObstacles, styleOpeningFit } from "./sentient-dashboard-house-plan.js";
+import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lensesOf, lookDown, pairContacts, pairCovers, picture, pictureOf, seenAt, sightOf, wallsOf, roomSplit, applyRoomSplit, roomJoin, applyRoomJoin, openingRuns, openingSlots, openingObstacles, styleOpeningFit, roomPartClear } from "./sentient-dashboard-house-plan.js";
 import { BLINDS, DOORS, isGarage, swatch } from "./sentient-dashboard-house-blinds.js";
 import { INDOORS, OUTDOORS } from "./sentient-dashboard-house-machines.js";
 import { COLOURS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual } from "./sentient-dashboard-house-furniture.js";
@@ -1660,7 +1660,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   function roomPartSpot(o) {
     const [a, b, c, d] = o.r,
       occupied = [...here().filter((r) => !r.out), ...P.stairs.filter((r) => r.f === f), ...P.items.filter((r) => r.f === f)].map((r) => r.r),
-      candidates = [];
+      openings = openingObstacles(P, f), candidates = [];
     for (const depth of [1.5, 1, MIN]) {
       for (const [lo, hi, edge, across, direction] of [[a, c, b, 1, -1], [a, c, d, 1, 1], [b, d, a, 0, -1], [b, d, c, 0, 1]]) {
         const width = Math.min(2, hi - lo);
@@ -1669,7 +1669,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
           outer = Math.min(edge, edge + direction * depth);
         for (const p of at) {
           const r = across ? boxAt(p, outer, width, depth) : boxAt(outer, p, depth, width);
-          if (r.every((v) => Math.abs(v) <= 200) && !occupied.some((q) => laps(q, r))) candidates.push(r);
+          if (r.every((v) => Math.abs(v) <= 200) && !occupied.some((q) => laps(q, r)) && roomPartClear(r, openings)) candidates.push(r);
         }
       }
       if (candidates.length) return nearest(candidates, middle(o.r));

@@ -2513,5 +2513,12 @@
  "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "Spraakinstellingen verbergen opties uitsluitend voor back-up en diagnose totdat de bijbehorende functie is ingeschakeld, met behoud van opgeslagen waarden.",
  "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "Plaats decoratieve hekken langs exact diagonale verhoogde tuinranden, met voorbeelden en herhalingen die overeenkomen met de getekende hoek.",
  "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "Vragen over apparaten maken onderscheid tussen recente gemonitorde activiteit, onzekere metingen en geverifieerde geregistreerde voltooiingen.",
- "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Het afspelen van camerabewijs moet overeenkomen met de oorspronkelijke zoekbron, anders vraagt Sentient je opnieuw te zoeken."
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Het afspelen van camerabewijs moet overeenkomen met de oorspronkelijke zoekbron, anders vraagt Sentient je opnieuw te zoeken.",
+ "Related words for memories": "Verwante woorden voor herinneringen",
+ "Add joined room sections without covering existing doors or windows.": "Voeg verbonden kamerdelen toe zonder bestaande deuren of ramen af te dekken.",
+ "Local AI can learn from related-word memory comparisons without applying stale tags to edited memories.": "Lokale AI kan leren van vergelijkingen van herinneringen met verwante woorden, zonder verouderde tags toe te passen op bewerkte herinneringen.",
+ "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Aanpassingen van bewegingsverlichting leren alleen van waargenomen kansen, niet van ontbrekende geschiedenis.",
+ "Not enough verified motion-light evidence": "Niet genoeg geverifieerd bewijs voor bewegingsverlichting",
+ "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Mogelijkheden voor stille uren waargenomen op {a} dagen, zonder geregistreerde bijbehorende terugdraaiingen",
+ "Motion-light change reversed on {a} observed days": "Wijziging van bewegingsverlichting teruggedraaid op {a} waargenomen dagen"
 }

@@ -124,9 +124,9 @@ class Thinker:
                 report["automations"] = await repair.async_look()
             brain = getattr(rt, "brain", None)
             if brain is not None and brain.ledger is not None and brain.ledger.enabled:
-                acts = await self._acts(brain)
+                acts, complete, manual_on = await self._acts(brain)
                 report["house_actions"] = len(acts)
-                self._judge(acts)
+                self._judge(acts, history_complete=complete, manual_on=manual_on)
                 found = adapt.put_backs(acts)
                 report["put_backs"] = len(found)
                 for habit in found:
@@ -154,14 +154,15 @@ class Thinker:
             self._thinking = False
         return report
 
-    async def _acts(self, brain: Any) -> list[dict[str, Any]]:
+    async def _acts(self, brain: Any) -> tuple[list[dict[str, Any]], bool, list[dict[str, Any]]]:
         from .brain import TOGGLES
 
         since = dt_util.utcnow().timestamp() - adapt.DAYS * 86400
         rows = await brain.ledger.async_changes(since=since, domains=list(TOGGLES), limit=ROWS)
         groups = {s.entity_id for s in self.hass.states.async_all()
                   if isinstance(s.attributes.get("entity_id"), (list, tuple))}
-        return adapt.acts(reversed(rows), groups)
+        manual_on = [r for r in rows if r["cause"] in ("person", "voice") and r["old"] == "off" and r["new"] == "on"]
+        return adapt.acts(reversed(rows), groups), len(rows) < ROWS, manual_on
 
     # ----- what people keep putting back ------------------------------------------------------
     async def _change_for(self, habit: dict[str, Any]) -> str | None:
@@ -379,13 +380,18 @@ class Thinker:
         return list(self._drifting) if self.enabled else []
 
     # ----- did it help? -----------------------------------------------------------------------
-    def _judge(self, acts: list[dict[str, Any]]) -> None:
+    def _judge(self, acts: list[dict[str, Any]], *, history_complete: bool = True,
+               manual_on: list[dict[str, Any]] | None = None) -> None:
         now = dt_util.utcnow()
         for item in self.ideas.done:
             when = dt_util.parse_datetime(item.get("time") or "")
             if item.get("outcome") or item["kind"] not in KINDS or when is None or now - when < JUDGE_AFTER:
                 continue
             data = item["data"]
+            if item["kind"] == "adapt_motion":
+                outcome, why = self._judge_motion(item, acts, when, history_complete, manual_on)
+                self.ideas.settle(item, outcome, why)
+                continue
             since = [a for a in acts if a["ts"] > when.timestamp()]
             if item["kind"] == "draft":
                 mine = [a for a in since if a["entity"] == data["entity"] and a["who"] == data["config"]["alias"]]
@@ -402,6 +408,53 @@ class Thinker:
                               f"put back {back} time{'s' if back != 1 else ''} since"
                               + ("" if item["kind"] == "draft" else f", {data['times']} in the fortnight before"))
 
+    def _judge_motion(self, item: dict[str, Any], acts: list[dict[str, Any]], when: datetime,
+                      history_complete: bool, manual_on: list[dict[str, Any]] | None) -> tuple[str, str]:
+        """Verify recorded opportunities under the exact applied rule, never a quiet/empty ledger alone."""
+        unknown = ("unverified", "Not enough verified motion-light evidence")
+        data, undo = item["data"], item.get("undo") or {}
+        rule = self._motion_rule(data["entity"])
+        scope = undo.get("proof_scope")
+        rt = self._rt()
+        if (rule is None or not scope or rule.id != undo.get("rule")
+                or rt.motion_lights.adaptation_scope(rule) != scope):
+            return unknown
+        start, end = data.get("start"), data.get("end")
+        if not all(type(x) is int and 0 <= x < adapt.DAY for x in (start, end)) or start == end:
+            return unknown
+        deadline = when + JUDGE_AFTER
+        opportunities, actual_on = [], []
+        for row in rt.timeline.items:
+            proof = row.get("motion_proof")
+            if row["kind"] != "light" or not isinstance(proof, dict) or proof.get("scope") != scope:
+                continue
+            observed = dt_util.parse_datetime(row.get("time") or "")
+            if observed is None or not when < observed <= deadline:
+                continue
+            ts = observed.timestamp()
+            if not adapt.inside(adapt._minute(ts), start, end):
+                continue  # not the original problem window, even if the new quiet times are wider
+            if proof.get("kind") == "quiet":
+                opportunities.append(ts)
+            elif proof.get("kind") == "on":
+                actual_on.append(ts)
+        reversals = {a["ts"] for a in acts if a["put_back"] and a["entity"] == data["entity"]
+                     and a["cause"] == "sentient" and a["who"] == MOTION and a["to"] == "on"
+                     and when.timestamp() < a["ts"] <= deadline.timestamp() - adapt.WITHIN
+                     and any(-1 <= a["ts"] - ts <= 30 for ts in actual_on)}
+        # Someone deliberately switching the same light back on immediately
+        # after a verified suppression is also contrary evidence. Do not guess
+        # at unsigned device changes or another automation's actions.
+        reversals.update(r["ts"] for r in (manual_on or []) if r["entity"] == data["entity"]
+                         and when.timestamp() < r["ts"] <= deadline.timestamp()
+                         and any(0 <= r["ts"] - ts <= adapt.WITHIN for ts in opportunities))
+        days = len({adapt._night(ts) for ts in opportunities})
+        if len({adapt._night(ts) for ts in reversals}) >= 2 and len(reversals) * 4 > data["times"]:
+            return "did not help", f"Motion-light change reversed on {len({adapt._night(ts) for ts in reversals})} observed days"
+        if history_complete and manual_on is not None and not reversals and days >= adapt.MIN_DAYS:
+            return "helped", f"Quiet-time opportunities observed on {days} days, with no matching recorded reversals"
+        return unknown
+
     # ----- a yes, and a "put that back" -------------------------------------------------------
     def _off(self) -> dict[str, Any] | None:
         return None if self.enabled else {"error": "The background thinker is switched off"}
@@ -417,8 +470,9 @@ class Thinker:
             return {"error": "Its quiet times have changed since, so I left them"}
         undo = {"rule": rule.id, "respect_quiet": rule.respect_quiet, "quiet_start": rule.quiet_start, "quiet_end": rule.quiet_end}
         new = {"respect_quiet": True, "quiet_start": adapt.clock(window[0]), "quiet_end": adapt.clock(window[1])}
-        self._rt().motion_lights.upsert({"id": rule.id, **new})
-        return {"undo": {**undo, "set": new}}
+        lights = self._rt().motion_lights
+        applied = lights.upsert({"id": rule.id, **new})
+        return {"undo": {**undo, "set": new, "proof_scope": lights.adaptation_scope(applied)}}
 
     async def _undo_motion(self, undo: dict[str, Any]) -> dict[str, Any]:
         lights = self._rt().motion_lights

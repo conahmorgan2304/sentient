@@ -2513,5 +2513,12 @@
  "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "การตั้งค่าเสียงซ่อนตัวเลือกสำหรับระบบสำรองและการวินิจฉัยเท่านั้นจนกว่าจะเปิดใช้ฟีเจอร์ที่เกี่ยวข้อง โดยยังคงค่าที่บันทึกไว้",
  "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "วางรั้วตกแต่งตามขอบสวนยกสูงแนวทแยงที่แม่นยำ โดยให้ตัวอย่างและการเล่นซ้ำตรงกับมุมที่วาดไว้",
  "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "คำถามเกี่ยวกับเครื่องใช้ไฟฟ้าแยกแยะกิจกรรมที่ตรวจสอบล่าสุด ค่าการวัดที่ไม่แน่นอน และการทำงานที่เสร็จสิ้นซึ่งมีการบันทึกและยืนยันแล้ว",
- "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "การเล่นหลักฐานจากกล้องต้องตรงกับแหล่งที่มาของการค้นหาเดิม มิฉะนั้น Sentient จะขอให้คุณค้นหาอีกครั้ง"
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "การเล่นหลักฐานจากกล้องต้องตรงกับแหล่งที่มาของการค้นหาเดิม มิฉะนั้น Sentient จะขอให้คุณค้นหาอีกครั้ง",
+ "Related words for memories": "คำที่เกี่ยวข้องกับความทรงจำ",
+ "Add joined room sections without covering existing doors or windows.": "เพิ่มส่วนห้องที่เชื่อมต่อกันโดยไม่บดบังประตูหรือหน้าต่างเดิม",
+ "Local AI can learn from related-word memory comparisons without applying stale tags to edited memories.": "AI ในเครื่องสามารถเรียนรู้จากการเปรียบเทียบความทรงจำที่มีคำเกี่ยวข้องกัน โดยไม่ใช้แท็กที่ล้าสมัยกับความทรงจำที่แก้ไขแล้ว",
+ "Motion lighting adaptations learn only from observed opportunities, not missing history.": "การปรับไฟตามการเคลื่อนไหวเรียนรู้จากโอกาสที่สังเกตได้เท่านั้น ไม่ใช่จากประวัติที่ขาดหาย",
+ "Not enough verified motion-light evidence": "หลักฐานที่ตรวจสอบแล้วของไฟตรวจจับการเคลื่อนไหวไม่เพียงพอ",
+ "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "สังเกตโอกาสใช้ช่วงเวลาเงียบใน {a} วัน โดยไม่มีบันทึกการย้อนกลับที่ตรงกัน",
+ "Motion-light change reversed on {a} observed days": "พบการย้อนกลับการเปลี่ยนแปลงไฟตรวจจับการเคลื่อนไหวใน {a} วันที่สังเกต"
 }

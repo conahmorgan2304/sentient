@@ -2513,5 +2513,12 @@
  "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "Голосовые настройки скрывают параметры только для резервной работы и диагностики, пока соответствующая функция не включена, сохраняя установленные значения.",
  "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "Размещайте декоративные ограды вдоль точно диагональных приподнятых краёв сада, с предварительным просмотром и воспроизведением, соответствующими нарисованному углу.",
  "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "Вопросы о бытовых приборах различают недавнюю отслеживаемую активность, неопределённые показания и проверенные записанные завершения.",
- "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Воспроизведение доказательств с камер должно соответствовать исходному источнику поиска, иначе Sentient попросит выполнить поиск снова."
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Воспроизведение доказательств с камер должно соответствовать исходному источнику поиска, иначе Sentient попросит выполнить поиск снова.",
+ "Related words for memories": "Связанные слова для воспоминаний",
+ "Add joined room sections without covering existing doors or windows.": "Добавляйте соединённые части комнат, не перекрывая существующие двери или окна.",
+ "Local AI can learn from related-word memory comparisons without applying stale tags to edited memories.": "Локальный ИИ может учиться на сравнении воспоминаний со связанными словами, не присваивая устаревшие метки изменённым воспоминаниям.",
+ "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Адаптация освещения по движению учитывает только наблюдавшиеся возможности, а не отсутствие истории.",
+ "Not enough verified motion-light evidence": "Недостаточно проверенных данных об освещении по движению",
+ "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Возможности соблюдения тихого времени наблюдались {a} дней; соответствующих отмен не зарегистрировано",
+ "Motion-light change reversed on {a} observed days": "Изменение освещения по движению отменено в течение {a} наблюдаемых дней"
 }

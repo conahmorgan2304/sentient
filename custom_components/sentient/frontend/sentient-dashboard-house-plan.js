@@ -85,6 +85,18 @@ export function openingObstacles(home, floor, ignore) {
   });
 }
 
+/* A new joined section can consume the wall supporting an existing opening,
+   or split a neighbouring wall into runs too short to carry it. Compare all
+   candidate edges with the physical opening spans (including adjacent hosts).
+   Match the wall grouping tolerance and retain the usual 5cm clearance. */
+export function roomPartClear(rect, obstacles) {
+  return !obstacles.some(({axis,off,centre,width})=>{
+    const matches=(edge)=>Math.abs(edge-off)<.03||Math.round(edge*20)===Math.round(off*20);
+    return (matches(rect[1-axis])||matches(rect[3-axis]))
+      &&rect[axis]<centre+width/2+.05-1e-8&&rect[axis+2]>centre-width/2-.05+1e-8;
+  });
+}
+
 /* Available centre intervals for an opening of the requested width. Keep clear of
    every other opening on the same physical wall, even if attached to its other room. */
 export function openingSlots(home, room, side, width, ignore, walls = wallsOf(home, room.f), obstacles = openingObstacles(home,room.f,ignore)) {

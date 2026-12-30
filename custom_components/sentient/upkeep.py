@@ -117,6 +117,48 @@ def tidy_evidence_check(items):
     return check
 
 
+def tag_evidence_check(texts):
+    """Check exact source IDs and bounded words, never whether synonyms are true."""
+    from .memory import _WORD, _normalise, _words
+
+    known = {mid: _words(text) for mid, text in texts.items()}
+
+    def check(answer):
+        if not isinstance(answer, dict) or set(answer) != {"tags"} or not isinstance(answer["tags"], str):
+            return False
+        seen = set()
+        for line in answer["tags"].splitlines():
+            if not line.strip():
+                continue
+            left, colon, right = line.partition(":")
+            mid = left.strip()
+            if not colon or mid not in known or mid in seen:
+                return False
+            seen.add(mid)
+            words = set()
+            for raw in right.split(",") if right.strip() else ():
+                word = _normalise(raw.strip())
+                if (not _WORD.fullmatch(word) or not all(c.isalpha() or c == "'" for c in word)
+                        or len(word) > 24 or _words(word) != {word} or word in words or word in known[mid]):
+                    return False
+                words.add(word)
+            if len(words) > 8:
+                return False
+        return seen == set(known)
+
+    return check
+
+
+def tag_source(memory):
+    """Stable source, excluding recall counters and independently added tags."""
+    if memory is None:
+        return None
+    row = memory.as_dict()
+    for key in ("hits", "used", "tags", "enforced"):
+        row.pop(key, None)
+    return row
+
+
 def overtaken(hass: HomeAssistant, text: str, kept: str | None) -> bool:
     """A thought that names a device which has changed since it was written is out of date: leave it out."""
     since = dt_util.parse_datetime(kept or "")
@@ -718,32 +760,55 @@ class Upkeep:
         call lists a few related words people might use instead ("The kettle is switched on by hand" → brew,
         tea, cuppa, drink). Recall then matches those too. One call a night for up to *limit* memories."""
         rt = self._rt()
+        current = self._work_guard(rt)
+        if self._stopped or rt.speech.guest_mode or not current():
+            return {"tagged": 0}
         todo = rt.memory.untagged(limit)
         if not todo:
             return {"tagged": 0}
-        listing = "\n".join(f"{m.id}: {m.text}" for m in todo)
-        reply = await self._ai(
-            "Sentient: related words for memories",
-            "For each household memory below (id: text), give up to eight single everyday words someone might use "
-            "when asking about it that are NOT already in the text: synonyms, casual words, the kind of thing it "
-            "is (\"kettle\" → brew, tea, cuppa, drink; \"bins\" → rubbish, refuse, collection, wheelie). British "
-            "English. No names of people unless the text names them. One line per memory: 'id: word, word, word'.\n\n"
-            + listing,
-            {"tags": {"description": "Lines of 'id: word, word'", "required": True,
-                      "selector": {"text": {"multiline": True}}}},
-            "upkeep",
-        )
+        records = {m.id: (m, tag_source(m)) for m in todo}
+        texts = {m.id: m.text for m in todo}
+
+        def source_unchanged(mid):
+            original, source = records[mid]
+            memory = rt.memory.get(mid)
+            return (memory is original and memory.level != "private" and rt.memory.live(memory)
+                    and tag_source(memory) == source)
+
+        def evidence_current():
+            return current() and all(source_unchanged(mid) for mid in records)
+
+        listing = "\n".join(f"{mid}: {text}" for mid, text in texts.items())
+        guard = (evidence_check("related words for memories", tag_evidence_check(texts), current=evidence_current)
+                 if rt.options.get(CONF_BACKGROUND_TRIAL) else nullcontext())
+        with guard:
+            reply = await self._ai(
+                "Sentient: related words for memories",
+                "For each household memory below (id: text), give up to eight single everyday words someone might use "
+                "when asking about it that are NOT already in the text: synonyms, casual words, the kind of thing it "
+                "is (\"kettle\" → brew, tea, cuppa, drink; \"bins\" → rubbish, refuse, collection, wheelie). British "
+                "English. No names of people unless the text names them. One line per memory: 'id: word, word, word'.\n\n"
+                + listing,
+                {"tags": {"description": "Lines of 'id: word, word'", "required": True,
+                          "selector": {"text": {"multiline": True}}}},
+                "upkeep",
+            )
+        if not current():
+            return {"tagged": 0}
         text = reply.get("tags") if isinstance(reply, dict) else reply
-        valid = {m.id for m in todo}
+        valid = set(records)
         tagged = 0
         for line in str(text or "").splitlines():
             if ":" not in line:
                 continue
             mid, words = line.split(":", 1)
             mid = mid.strip().strip("-* ")
-            if mid in valid and rt.memory.set_tags(mid, re.split(r"[,;/]", words)):
-                valid.discard(mid)
-                tagged += 1
+            # Recheck each exact source; an edited/deleted/private memory
+            # or one already tagged meanwhile must never receive old words.
+            if mid in valid and source_unchanged(mid) and not rt.memory.get(mid).tags:
+                if rt.memory.set_tags(mid, re.split(r"[,;/]", words)):
+                    valid.discard(mid)
+                    tagged += 1
         self.last_tags = {"time": dt_util.now().isoformat(), "tagged": tagged}
         return self.last_tags
 

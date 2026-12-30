@@ -2513,5 +2513,12 @@
  "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "Голосові налаштування приховують параметри лише для резервної роботи й діагностики до ввімкнення пов’язаної функції, зберігаючи встановлені значення.",
  "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "Розміщуйте декоративні огорожі вздовж точно діагональних підвищених країв саду з попереднім переглядом і відтворенням відповідно до накресленого кута.",
  "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "Запитання про побутові прилади розрізняють свіжу відстежувану активність, непевні показання та перевірені записані завершення.",
- "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Відтворення доказів із камер має відповідати початковому джерелу пошуку, інакше Sentient попросить шукати знову."
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Відтворення доказів із камер має відповідати початковому джерелу пошуку, інакше Sentient попросить шукати знову.",
+ "Related words for memories": "Пов’язані слова для спогадів",
+ "Add joined room sections without covering existing doors or windows.": "Додавайте з’єднані частини кімнат, не перекриваючи наявні двері чи вікна.",
+ "Local AI can learn from related-word memory comparisons without applying stale tags to edited memories.": "Локальний ШІ може вчитися на порівнянні спогадів зі спорідненими словами, не призначаючи застарілі мітки відредагованим спогадам.",
+ "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Адаптація освітлення за рухом навчається лише на спостережуваних можливостях, а не на відсутній історії.",
+ "Not enough verified motion-light evidence": "Недостатньо перевірених даних про освітлення за рухом",
+ "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Можливості дотримання тихого часу спостерігалися {a} днів, відповідних скасувань не записано",
+ "Motion-light change reversed on {a} observed days": "Зміну освітлення за рухом скасовано у {a} спостережувані дні"
 }

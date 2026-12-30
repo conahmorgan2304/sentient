@@ -2987,3 +2987,68 @@ for(const [slope,shape,turn,index] of [[1,[[0,0],[1,1],[0,1]],1,"0"],[-1,[[0,1],
     assert.equal((await peek()).sel.id,fence.id);assert.equal(await ed.locator("[data-e=twist]").count(),1);
   }));
 }
+
+test("joined room part clearance considers physical opening spans on every same-floor host",async()=>{
+  const {openingObstacles,roomPartClear,openingRuns}=await module$("plan");
+  const main={id:"home",f:0,r:[0,0,4,4]},sibling={id:"sibling",of:"home",f:0,r:[-2,-2,0,0]},
+    neighbour={id:"other",f:0,r:[-2,-2,0,0]},up={id:"up",f:1,r:main.r},yard={id:"yard",f:0,out:1,r:main.r},
+    door={id:"door",room:"home",side:"N",at:.5,w:.8,door:1,sensor:"binary_sensor.back"};
+  const roomPart=[0,-1.5,2,0],home={rooms:[main],openings:[door]};
+  assert.equal(roomPartClear(roomPart,openingObstacles(home,0)),false);
+  assert.equal(roomPartClear([0,4,2,5.5],openingObstacles(home,0)),true);
+  assert.equal(roomPartClear([0,-1,1.56,0],openingObstacles(home,0)),false,"5cm clearance is retained");
+  assert.equal(roomPartClear([0,-1,1.55,0],openingObstacles(home,0)),true);
+  for(const host of [sibling,neighbour]){
+    const window={id:"window",room:host.id,side:"E",at:.5,w:.6,sensor:"binary_sensor.window"};
+    const plan={rooms:[main,host],openings:[window]};
+    assert(openingRuns(plan,host,"E").some(w=>w.a<=-1.3&&w.b>=-.7));
+    assert.equal(roomPartClear(roomPart,openingObstacles(plan,0)),false,"a side wall opening of "+host.id+" is also protected");
+    assert.equal(roomPartClear([2,-1.5,4,0],openingObstacles(plan,0)),true);
+  }
+  const notHere={rooms:[main,up,yard],openings:[{...door,room:up.id},{...door,room:yard.id}]};
+  assert.equal(roomPartClear(roomPart,openingObstacles(notHere,0)),true,"unrelated floors and outdoor gates don't block an indoor part");
+  const near={...main,r:[0,.024,4,4]};
+  assert.equal(roomPartClear(roomPart,openingObstacles({rooms:[near],openings:[door]},0)),false);
+});
+
+for(const blocked of [false,true]){
+  test(`on a tablet adding a joined room part ${blocked?"is unavailable if all openings would be obstructed":"keeps existing doors and neighbouring openings"}`,async()=>withPage({width:1024,height:768},async({page,open})=>{
+    await open(true);
+    const main={id:"home",name:"Living room",f:0,r:[0,0,4,4],kind:"none",area:"salotto"},
+      door={id:"door",name:"Back door",room:"home",side:"N",at:.5,w:.8,door:1,sensor:"binary_sensor.back"},
+      neighbour={id:"other",name:"Office",f:0,r:[-2,4,0,6],kind:"none"},
+      window={id:"window",name:"Window",room:"other",side:"E",at:.5,w:.8,sensor:"binary_sensor.window"},
+      rooms=blocked?[main]:[main,neighbour],openings=blocked?[door,...["E","S","W"].map(side=>({...door,id:side,side,sensor:"binary_sensor."+side.toLowerCase()}))]:[door,window],
+      plan={floors:[{id:"f0",name:"Ground"}],rooms,openings,stairs:[],items:[],places:{}};
+    await page.evaluate(plan=>{settings.house={plan};card.remove();edit();},plan);
+    const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+    const at=async(x,z)=>{const b=await ed.locator("svg.board").boundingBox(),n=await peek();return [b.x+n.ox+x*n.s,b.y+n.oy+z*n.s];};
+    await page.mouse.click(...await at(2,2));
+    const before=(await peek()).plan,{wallsOf,openingRuns}=await module$("plan");
+    const valid=(p)=>p.openings.every(o=>{const host=p.rooms.find(r=>r.id===o.room),axis="NS".includes(o.side)?0:1,
+      centre=host.r[axis]+o.at*(host.r[axis+2]-host.r[axis]);return openingRuns(p,host,o.side).some(w=>w.a<=centre-o.w/2&&w.b>=centre+o.w/2);});
+    assert(valid(before));
+    let after=before;
+    if(blocked){
+      assert.equal(await ed.locator("[data-e=roompart]").count(),0);
+      assert.deepEqual((await peek()).plan,before);
+      assert.equal(await ed.locator("[data-e=save]").isDisabled(),true);
+      await ed.locator("[data-e=leave]").click();
+      await page.waitForFunction(()=>!document.querySelector(".house-editor"));
+    }else{
+      await ed.locator("[data-e=roompart]").click();
+      after=(await peek()).plan;
+      assert.equal(after.rooms.length,before.rooms.length+1);
+      assert.equal(after.rooms.at(-1).of,"home");
+      assert.notDeepEqual(after.rooms.at(-1).r,[1,-1.5,3,0]);
+      assert(valid(after),"all existing opening widths still have a real run");
+      assert.deepEqual(after.openings,before.openings);
+      assert(wallsOf(after,0).every(w=>!(w.rooms.some(r=>r.id==="home")&&w.rooms.some(r=>r.id===after.rooms.at(-1).id))));
+      await ed.locator("[data-e=undo]").click();assert.deepEqual((await peek()).plan,before);
+      await ed.locator("[data-e=redo]").click();assert.deepEqual((await peek()).plan,after);
+      await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+    }
+    await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+    assert.deepEqual((await peek()).plan,after);assert(valid(after));
+  }));
+}

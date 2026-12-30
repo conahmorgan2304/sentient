@@ -2513,5 +2513,12 @@
  "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "Setările vocale ascund opțiunile exclusiv de rezervă și diagnosticare până la activarea funcției asociate, păstrând valorile salvate.",
  "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "Amplasarea gardurilor decorative de-a lungul marginilor înălțate exact diagonale ale grădinii, cu previzualizări și reluări care corespund unghiului desenat.",
  "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "Întrebările despre electrocasnice disting activitatea monitorizată recent, măsurătorile incerte și finalizările înregistrate și verificate.",
- "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Redarea dovezilor de la camere trebuie să corespundă sursei de căutare originale, altfel Sentient îți cere să cauți din nou."
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Redarea dovezilor de la camere trebuie să corespundă sursei de căutare originale, altfel Sentient îți cere să cauți din nou.",
+ "Related words for memories": "Cuvinte asociate amintirilor",
+ "Add joined room sections without covering existing doors or windows.": "Adăugați secțiuni unite de încăperi fără să acoperiți ușile sau ferestrele existente.",
+ "Local AI can learn from related-word memory comparisons without applying stale tags to edited memories.": "IA locală poate învăța prin compararea amintirilor cu cuvinte înrudite, fără a aplica etichete învechite amintirilor editate.",
+ "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Adaptările iluminatului bazat pe mișcare învață doar din ocaziile observate, nu din istoricul lipsă.",
+ "Not enough verified motion-light evidence": "Nu există suficiente dovezi verificate despre iluminatul cu senzor de mișcare",
+ "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Ocazii de respectare a orelor de liniște observate în {a} zile, fără anulări corespunzătoare înregistrate",
+ "Motion-light change reversed on {a} observed days": "Modificarea iluminatului cu senzor de mișcare a fost anulată în {a} zile observate"
 }

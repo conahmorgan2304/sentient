@@ -2513,5 +2513,12 @@
  "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "음성 설정은 관련 기능이 활성화될 때까지 백업 전용 및 진단 옵션을 숨기며 저장된 값은 유지합니다.",
  "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "정원의 정확한 대각형 높은 가장자리를 따라 장식용 울타리를 배치하고 그려진 각도에 맞게 미리보기와 재생을 표시합니다.",
  "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "가전제품 질문은 최근 모니터링 활동, 불확실한 측정값, 검증된 기록상 완료를 구분합니다.",
- "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "카메라 증거 재생은 원래 검색 출처와 일치해야 하며, 그렇지 않으면 Sentient가 다시 검색하도록 요청합니다."
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "카메라 증거 재생은 원래 검색 출처와 일치해야 하며, 그렇지 않으면 Sentient가 다시 검색하도록 요청합니다.",
+ "Related words for memories": "기억 관련 단어",
+ "Add joined room sections without covering existing doors or windows.": "기존 문이나 창문을 가리지 않고 연결된 방 구역을 추가할 수 있습니다.",
+ "Local AI can learn from related-word memory comparisons without applying stale tags to edited memories.": "로컬 AI는 편집된 기억에 오래된 태그를 적용하지 않고 관련 단어가 포함된 기억의 비교에서 학습할 수 있습니다.",
+ "Motion lighting adaptations learn only from observed opportunities, not missing history.": "동작 감지 조명 조정은 누락된 기록이 아닌 실제로 관찰한 기회에서만 학습합니다.",
+ "Not enough verified motion-light evidence": "동작 감지 조명에 대한 확인된 근거가 부족함",
+ "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "{a}일 동안 조용한 시간 적용 기회가 관찰됐으며 해당 취소 기록 없음",
+ "Motion-light change reversed on {a} observed days": "관찰된 {a}일 동안 동작 감지 조명 변경이 취소됨"
 }

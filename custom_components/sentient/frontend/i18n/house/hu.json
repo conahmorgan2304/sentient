@@ -2513,5 +2513,12 @@
  "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "A hangbeállítások elrejtik a csak tartalék működéshez és diagnosztikához tartozó választásokat, amíg a kapcsolódó funkciót nem engedélyezik, és megőrzik a mentett értékeket.",
  "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "Helyezzen el díszkerítéseket a kert pontosan átlós megemelt szélei mentén, a rajzolt szögnek megfelelő előnézettel és visszajátszással.",
  "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "A készülékekkel kapcsolatos kérdések elkülönítik a friss megfigyelt aktivitást, a bizonytalan méréseket és az ellenőrzött, rögzített befejezéseket.",
- "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "A kamerabizonyíték lejátszásának egyeznie kell az eredeti keresési forrással, különben a Sentient új keresést kér."
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "A kamerabizonyíték lejátszásának egyeznie kell az eredeti keresési forrással, különben a Sentient új keresést kér.",
+ "Related words for memories": "Kapcsolódó szavak az emlékekhez",
+ "Add joined room sections without covering existing doors or windows.": "Adjon hozzá összekapcsolt szobarészeket a meglévő ajtók és ablakok eltakarása nélkül.",
+ "Local AI can learn from related-word memory comparisons without applying stale tags to edited memories.": "A helyi MI tanulhat a kapcsolódó szavakat tartalmazó emlékek összehasonlításából, anélkül, hogy elavult címkéket adna a módosított emlékekhez.",
+ "Motion lighting adaptations learn only from observed opportunities, not missing history.": "A mozgásérzékelős világítás csak megfigyelt lehetőségekből tanul, nem hiányzó előzményekből.",
+ "Not enough verified motion-light evidence": "Nincs elegendő ellenőrzött bizonyíték a mozgásvezérelt világításról",
+ "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "{a} napon figyeltek meg csendes időszaki lehetőséget, megfelelő rögzített visszaállítás nélkül",
+ "Motion-light change reversed on {a} observed days": "A mozgásvezérelt világítás módosítását {a} megfigyelt napon visszavonták"
 }

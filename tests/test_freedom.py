@@ -170,3 +170,39 @@ async def test_the_mind_page_and_settings(hass: HomeAssistant, hass_ws_client):
     assert {r["job"] for r in rows} == set(JOBS)
     assert next(r for r in rows if r["job"] == "adapt_motion")["to_go"] == 3
     assert rt.trust.freedom is rt.ideas.freedom is rt.freedom
+
+
+async def test_legacy_motion_authority_requalifies_without_erasing_history(hass):
+    f, _ = _freedom(hass)
+    old = {"rung": "do", "run": 2, "good": 12, "bad": 1, "last": {"text": "earlier"}}
+    heating = {"rung": "tell", "run": 2, "good": 4, "bad": 1, "last": None}
+    await f._store.async_save({"jobs": {"adapt_motion": old, "heating": heating}})
+    await f.async_load()
+    rec = f.jobs["adapt_motion"]
+    assert f.level("adapt_motion") == "suggest" and rec["run"] == 0
+    assert rec["good"] == 12 and rec["bad"] == 1 and rec["historical_learning"] == old
+    assert rec["verified_good"] == 0 and f.jobs["heating"] == heating
+    for _ in range(3):
+        f.good("adapt_motion", "verified")
+    assert f.level("adapt_motion") == "ask"
+    for _ in range(3):
+        f.good("adapt_motion", "verified")
+    assert f.level("adapt_motion") == "do" and rec["verified_good"] == 6
+    await f.async_flush()
+    again, _ = _freedom(hass)
+    await again.async_load()
+    assert again.level("adapt_motion") == "do"
+    assert again.jobs["adapt_motion"]["historical_learning"] == old
+    again.options["earned_freedom"] = False
+    assert again.level("adapt_motion") == "suggest"
+
+
+async def test_legacy_motion_do_does_not_apply_a_new_idea_automatically(hass):
+    rt = (await _brain_setup(hass)).runtime_data
+    rule = await _motion(hass, rt, respect_quiet=False)
+    await rt.freedom._store.async_save({"jobs": {"adapt_motion": {"rung": "do", "good": 6, "bad": 0, "run": 0}}})
+    await rt.freedom.async_load()
+    await _record(rt, sum((switched("light.hall", at(d, 5)) for d in (2, 3, 4)), []))
+    await rt.thinker.async_think()
+    assert rt.ideas.open and not rt.ideas.done
+    assert rt.motion_lights.rules[rule.id].quiet_start is None

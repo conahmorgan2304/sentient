@@ -2513,5 +2513,12 @@
  "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "Le impostazioni vocali nascondono le opzioni riservate alla modalità di riserva e alla diagnostica finché la relativa funzione non viene attivata, mantenendo i valori salvati.",
  "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "Posiziona recinzioni decorative lungo i bordi rialzati esattamente diagonali del giardino, con anteprime e riproduzioni che corrispondono all’angolo disegnato.",
  "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "Le domande sugli elettrodomestici distinguono attività monitorate recenti, letture incerte e completamenti registrati e verificati.",
- "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "La riproduzione delle evidenze delle telecamere deve corrispondere alla fonte di ricerca originale, altrimenti Sentient chiede di effettuare nuovamente la ricerca."
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "La riproduzione delle evidenze delle telecamere deve corrispondere alla fonte di ricerca originale, altrimenti Sentient chiede di effettuare nuovamente la ricerca.",
+ "Related words for memories": "Parole correlate per i ricordi",
+ "Add joined room sections without covering existing doors or windows.": "Aggiungi sezioni unite delle stanze senza coprire porte o finestre esistenti.",
+ "Local AI can learn from related-word memory comparisons without applying stale tags to edited memories.": "L’IA locale può imparare confrontando ricordi con parole correlate, senza applicare etichette obsolete ai ricordi modificati.",
+ "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Gli adattamenti dell’illuminazione basata sul movimento apprendono solo dalle occasioni osservate, non dalla cronologia mancante.",
+ "Not enough verified motion-light evidence": "Prove verificate insufficienti sulla luce con sensore di movimento",
+ "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Occasioni di rispetto delle ore di quiete osservate in {a} giorni, senza annullamenti corrispondenti registrati",
+ "Motion-light change reversed on {a} observed days": "Modifica della luce con sensore di movimento annullata in {a} giorni osservati"
 }

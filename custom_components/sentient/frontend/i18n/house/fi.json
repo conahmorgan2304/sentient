@@ -2513,5 +2513,12 @@
  "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "Puheasetukset piilottavat vain varajärjestelmään ja diagnostiikkaan liittyvät valinnat, kunnes vastaava ominaisuus otetaan käyttöön, säilyttäen tallennetut arvot.",
  "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "Sijoita koristeaitoja tarkasti vinojen korotettujen puutarhareunojen varrelle; esikatselu ja toisto vastaavat piirrettyä kulmaa.",
  "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "Kodinkoneita koskevat kysymykset erottavat tuoreen seuranta-aktiivisuuden, epävarmat lukemat ja varmennetut tallennetut valmistumiset.",
- "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Kameratodisteen toiston on vastattava alkuperäistä hakulähdettä, muuten Sentient pyytää hakemaan uudelleen."
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Kameratodisteen toiston on vastattava alkuperäistä hakulähdettä, muuten Sentient pyytää hakemaan uudelleen.",
+ "Related words for memories": "Muistojen aiheeseen liittyvät sanat",
+ "Add joined room sections without covering existing doors or windows.": "Lisää yhdistettyjä huoneen osia peittämättä olemassa olevia ovia tai ikkunoita.",
+ "Local AI can learn from related-word memory comparisons without applying stale tags to edited memories.": "Paikallinen tekoäly voi oppia toisiinsa liittyviä sanoja sisältävien muistojen vertailusta lisäämättä muokattuihin muistoihin vanhentuneita tunnisteita.",
+ "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Liiketunnistukseen perustuvan valaistuksen mukautukset oppivat vain havaituista mahdollisuuksista, eivät puuttuvasta historiasta.",
+ "Not enough verified motion-light evidence": "Liikevalosta ei ole riittävästi vahvistettua näyttöä",
+ "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Hiljaisen ajan tilanteita havaittiin {a} päivänä, eikä vastaavia kumoamisia kirjattu",
+ "Motion-light change reversed on {a} observed days": "Liikevalon muutos kumottiin {a} havaittuna päivänä"
 }

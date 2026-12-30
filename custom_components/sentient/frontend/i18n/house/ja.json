@@ -2513,5 +2513,12 @@
  "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "音声設定は関連機能が有効になるまでバックアップ専用および診断の選択肢を非表示にし、保存済みの値を保持します。",
  "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "庭の高くなった正確な斜めの縁に装飾フェンスを配置し、プレビューと再生を描画された角度に合わせます。",
  "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "家電に関する質問では、最新の監視活動、不確かな測定値、確認済みの記録された完了を区別します。",
- "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "カメラ証拠の再生は元の検索ソースと一致する必要があり、一致しない場合はSentientが再検索を求めます。"
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "カメラ証拠の再生は元の検索ソースと一致する必要があり、一致しない場合はSentientが再検索を求めます。",
+ "Related words for memories": "記憶に関連する言葉",
+ "Add joined room sections without covering existing doors or windows.": "既存のドアや窓を塞がずに、つながった部屋の区画を追加できます。",
+ "Local AI can learn from related-word memory comparisons without applying stale tags to edited memories.": "ローカルAIは、編集済みの記憶に古いタグを付けず、関連語を含む記憶の比較から学習できます。",
+ "Motion lighting adaptations learn only from observed opportunities, not missing history.": "動きに応じた照明の調整は、履歴の欠落ではなく、実際に観測された機会だけから学習します。",
+ "Not enough verified motion-light evidence": "人感照明に関する確認済みの証拠が不足しています",
+ "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "静かな時間帯の機会を{a}日間観測し、対応する取り消しの記録はありません",
+ "Motion-light change reversed on {a} observed days": "人感照明の変更が観測された{a}日間に取り消されました"
 }
