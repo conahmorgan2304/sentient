@@ -2681,5 +2681,8 @@
  "Shared AI provider settings stay visible when either background routing or hybrid mode is enabled in the current form.": "تظل إعدادات مزوّد الذكاء الاصطناعي المشتركة ظاهرة عند تفعيل توجيه الخلفية أو الوضع الهجين في النموذج الحالي.",
  "The Clips Watched page and sensor summaries only offer playback for recordings linked to the current source.": "لا تعرض صفحة المقاطع التي تمت مشاهدتها وملخصات المستشعرات خيار التشغيل إلا للتسجيلات المرتبطة بالمصدر الحالي.",
  "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "ينتظر الذكاء الاصطناعي للترحيب بالعودة وصولاً حقيقياً مستقراً ويتجاهل الردود التي أصبحت غير صالحة.",
- "A clearer Security page and searchable Timeline.": "صفحة أمان أوضح وخط زمني قابل للبحث."
+ "A clearer Security page and searchable Timeline.": "صفحة أمان أوضح وخط زمني قابل للبحث.",
+ "Dashboard controls stay within reach when a phone is held sideways.": "تبقى أدوات لوحة التحكم سهلة الوصول عند استخدام الهاتف أفقياً.",
+ "Settings search finds translated page names even without accents.": "يعثر البحث في الإعدادات على أسماء الصفحات المترجمة حتى من دون علامات النبر.",
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "تظل مقاطع الأمان قابلة للتشغيل من دون صورة مصغرة، ولا تعطل روابط الخط الزمني المنتهية البحث."
 }

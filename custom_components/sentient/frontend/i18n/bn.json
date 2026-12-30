@@ -1976,5 +1976,6 @@
  "processor (last reported reading is stale)": "প্রসেসর (সর্বশেষ রিডিং পুরোনো)",
  "memory (last reported reading is stale)": "মেমরি (সর্বশেষ রিডিং পুরোনো)",
  "Locks to check": "যে তালাগুলি পরীক্ষা করতে হবে",
- "Armed alarms": "সক্রিয় অ্যালার্ম"
+ "Armed alarms": "সক্রিয় অ্যালার্ম",
+ "Linked record unavailable.": "লিঙ্ক করা রেকর্ডটি উপলব্ধ নেই।"
 }

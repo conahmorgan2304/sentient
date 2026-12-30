@@ -1976,5 +1976,6 @@
  "processor (last reported reading is stale)": "procesor (ultima citire este veche)",
  "memory (last reported reading is stale)": "memorie (ultima citire este veche)",
  "Locks to check": "Încuietori de verificat",
- "Armed alarms": "Alarme armate"
+ "Armed alarms": "Alarme armate",
+ "Linked record unavailable.": "Înregistrarea asociată nu este disponibilă."
 }

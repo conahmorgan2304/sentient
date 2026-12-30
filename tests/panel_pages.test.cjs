@@ -491,7 +491,9 @@ test("Timeline review opens retained context, returns to normal list and hides c
         await page.evaluate(() => {
           const hass = window.__hass;
           const original = hass.callWS.bind(hass);
+          window.__replayListReads = 0;
           hass.callWS = msg => {
+            if (msg.type === "sentient/timeline") window.__replayListReads++;
             if (msg.type !== "sentient/timeline/context") return original(msg);
             window.__contextRequest = msg;
             return Promise.resolve({from: msg.item_time, to: msg.item_time,
@@ -502,16 +504,22 @@ test("Timeline review opens retained context, returns to normal list and hides c
         });
         const selectedKey = await page.evaluate(() => window.__panel.shadowRoot.querySelector('[data-act="tlcontext"]').dataset.value);
         assert.equal(selectedKey.length, 64);
-        assert.ok(await tap(page, "tlcontext"));
+        const review = page.locator('#tllist [data-act="tlcontext"]').first();
+        await review.focus();
+        await page.keyboard.press("Enter");
         await page.waitForFunction(() => window.__panel.shadowRoot.getElementById("tlcontext").textContent.includes("Retained nearby record"));
         assert.equal(await page.evaluate(() => window.__contextRequest.type), "sentient/timeline/context");
         assert.equal(await page.evaluate(() => window.__contextRequest.item_key), selectedKey);
         assert.equal(await page.evaluate(() => window.__panel.shadowRoot.querySelector(".context-anchor[aria-current=true] b").textContent.includes("Selected record")), true);
         assert.equal(await page.evaluate(() => window.__panel.shadowRoot.getElementById("tllist").hidden), true);
-        assert.ok(await tap(page, "tlcontextback"));
+        const back = page.locator('#tlcontext [data-act="tlcontextback"]');
+        assert.equal(await back.evaluate(el => el.getRootNode().activeElement === el), true);
+        await page.keyboard.press("Enter");
         assert.equal(await page.evaluate(() => window.__panel.shadowRoot.getElementById("tlcontext").hidden), true);
         assert.equal(await page.evaluate(() => window.__panel.shadowRoot.getElementById("tllist").hidden), false);
         assert.equal(await page.evaluate(() => window.__panel.shadowRoot.getElementById("tlcontext").textContent), "");
+        assert.equal(await review.evaluate(el => el.getRootNode().activeElement === el), true);
+        assert.equal(await page.evaluate(() => window.__replayListReads), 0);
       } else {
         assert.equal(await page.evaluate(() => Boolean(window.__panel.shadowRoot.querySelector('[data-act="tlcontext"]'))), false);
       }
@@ -725,7 +733,11 @@ test("Security media drilldown honours exact backend links and clears stale sele
     await page.locator("#sectl .tld[data-id=clip-only]").evaluate(el => el.click());
     assert.equal((await links()).preview, null);
     assert.equal((await links()).play, clip("clip-only"));
-    await page.locator("#sectl .snapbig [data-act=clip]").evaluate(el => el.click());
+    const play = page.locator("#sectl .snapbig [data-act=clip]");
+    const box = await play.boundingBox(), preview = await play.locator("xpath=../..").boundingBox();
+    assert.ok(box.height >= 44 && box.y >= preview.y && box.y + box.height <= preview.y + preview.height);
+    assert.equal(await play.evaluate(el => el.getRootNode().activeElement === el), true);
+    await play.click();
     assert.ok(await page.evaluate(() => window.__panel._visualPlayback?.securityEventKey));
     await page.evaluate(() => {
       const p=window.__panel;

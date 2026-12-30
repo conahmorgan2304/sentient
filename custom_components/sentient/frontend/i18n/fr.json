@@ -1976,5 +1976,6 @@
  "processor (last reported reading is stale)": "processeur (dernière mesure ancienne)",
  "memory (last reported reading is stale)": "mémoire (dernière mesure ancienne)",
  "Locks to check": "Serrures à vérifier",
- "Armed alarms": "Alarmes armées"
+ "Armed alarms": "Alarmes armées",
+ "Linked record unavailable.": "L’entrée liée n’est pas disponible."
 }

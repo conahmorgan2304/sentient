@@ -230,7 +230,7 @@ test("a camera is on the house only where it was put, and sees as far as the wal
 });
 
 const types = {js:"text/javascript", json:"application/json", woff2:"font/woff2"};
-async function withPage(size, run) {
+async function withPage(size, run, hasTouch = false) {
   const asked = [];
   const server = createServer(async (req, res) => {
     const path = req.url.split("?")[0];
@@ -246,7 +246,7 @@ async function withPage(size, run) {
   try {
     browser = await chromium.launch({args:["--no-sandbox", "--disable-dev-shm-usage"],
       ...(process.env.SENTIENT_DASHBOARD_CHROMIUM && {executablePath:process.env.SENTIENT_DASHBOARD_CHROMIUM})});
-    const page = await browser.newPage({viewport:size, reducedMotion:"reduce"});   // software drawing is slow; without the glides it is one picture per step
+    const page = await browser.newPage({viewport:size, reducedMotion:"reduce", hasTouch});   // software drawing is slow; without the glides it is one picture per step
     page.setDefaultTimeout(40_000);   // the model is drawn in software here
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
@@ -3742,3 +3742,36 @@ test("on a tablet position a decorative sofa across a joined room seam and save"
   await ed.locator("[data-e=undo]").click();assert.deepEqual((await peek()).plan,before);await ed.locator("[data-e=redo]").click();assert.deepEqual((await peek()).plan,after);
   await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,after);
 }));
+
+test("a phone can add, undo and reopen an object beside the notch in a large garden", async () => withPage({width:390,height:844}, async ({page,open}) => {
+  await open(true);
+  const plan = {
+    floors:[{id:"f0",name:"Ground"}],
+    rooms:[
+      {id:"yard",name:"Garden",f:0,r:[-20,-20,20,20],kind:"garden",out:1,
+        shape:[[0,0],[1,0],[1,1],[.65,1],[.65,.4],[.35,.4],[.35,1],[0,1]]},
+      {id:"terrace",name:"Terrace",f:0,r:[-12,-12,-6,-6],kind:"garden",out:1,of:"yard",up:.75},
+    ],
+    openings:[],items:[],stairs:[],places:{},
+  };
+  await page.evaluate(plan => {settings.house={plan};card.remove();edit();}, plan);
+  const ed = page.locator(".house-editor"), peek = () => page.evaluate(() => document.querySelector(".house-editor").editor.peek());
+  await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
+  await ed.locator("[data-mode=furniture]").tap();
+  await ed.locator("[data-add=birdbath]").tap();
+  const placed = (await peek()).plan, item = placed.items[0];
+  assert.equal(placed.items.length, 1);
+  assert.equal(item.kind, "birdbath");
+  assert.ok(item.r[3] <= -4 && item.r[3] > -4.25, "the item fits on the nearest side of the notch");
+  assert.ok(Math.abs((item.r[0] + item.r[2]) / 2) <= .125, "the item is near the centre of the editor");
+  await ed.locator("[data-e=undo]").tap();
+  assert.equal((await peek()).plan.items.length, 0);
+  await ed.locator("[data-e=redo]").tap();
+  assert.deepEqual((await peek()).plan, placed);
+  if (process.env.SHOTS) await page.screenshot({path:join(process.env.SHOTS,"house-editor-phone.png")});
+  await ed.locator("[data-e=save]").tap();
+  await page.waitForFunction(() => window.saved && !document.querySelector(".house-editor"));
+  await page.evaluate(() => {edit();});
+  await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
+  assert.deepEqual((await peek()).plan, placed);
+}, true));

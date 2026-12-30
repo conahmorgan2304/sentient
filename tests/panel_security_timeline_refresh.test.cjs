@@ -133,3 +133,35 @@ test("an imminent morning alarm takes priority over optional status rows", async
   sensors.house.attributes.next_alarm = new Date(now+30*3600000).toISOString();
   assert.doesNotMatch(situation(ctx).html,/Morning alarm/);
 });
+
+test("a notification link handles shared timestamps and an expired record leaves search usable", {skip}, async () => {
+  const fx = fixture();
+  const row = fx.answers.find(r => r.request.type === "sentient/timeline" && r.request.hours === 72);
+  const now = new Date().toISOString(), earlier = new Date(Date.now() - 60000).toISOString();
+  row.result.items = [
+    {time:now,kind:"security",text:"Front door movement",replay_key:"a".repeat(64)},
+    {time:now,kind:"visitor",text:"Parcel at gate",replay_key:"b".repeat(64)},
+    {time:earlier,kind:"health",text:"Garden camera online",replay_key:"c".repeat(64)},
+  ];
+  const browser = await chromium.launch();
+  try {
+    const {page,errors} = await openPage(browser,fx,true,"en-GB");
+    const navigate = (item) => page.evaluate((time) => {
+      history.replaceState({}, "", "?item=" + encodeURIComponent(time));
+      window.__panel.route = {path:"/timeline"};
+    }, item);
+    await navigate(now);
+    await page.locator(".tli.focus").first().waitFor();
+    assert.equal(await page.locator(".tli.focus").count(), 2);
+    assert.equal(await page.evaluate(() => {
+      const ids = [...window.__panel.shadowRoot.querySelectorAll("[id]")].map(el => el.id);
+      return ids.length - new Set(ids).size;
+    }), 0);
+    await navigate(new Date(Date.now() - 5 * 86400000).toISOString());
+    await page.locator("#tllist [role=status]").getByText("Linked record unavailable.").waitFor();
+    await page.locator("#tlsearch").fill("garden");
+    assert.equal(await page.locator(".tli").count(), 1);
+    assert.match(await page.locator(".tli").innerText(), /Garden camera online/);
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+});

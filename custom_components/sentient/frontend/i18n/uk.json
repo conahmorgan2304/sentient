@@ -1976,5 +1976,6 @@
  "processor (last reported reading is stale)": "процесор (останнє показання застаріле)",
  "memory (last reported reading is stale)": "пам’ять (останнє показання застаріле)",
  "Locks to check": "Замки для перевірки",
- "Armed alarms": "Активовані сигналізації"
+ "Armed alarms": "Активовані сигналізації",
+ "Linked record unavailable.": "Запис за посиланням недоступний."
 }

@@ -250,8 +250,10 @@
       // a phone notification was tapped: show that moment on the timeline
       try {
         const item = new URLSearchParams(window.location.search).get("item");
-        if (want === "timeline" && item && item !== this._tlFocusDone) {
+        if (want === "timeline" && item && item !== this._tlFocusDone && item !== this._tlFocus) {
           this._tlContext = null; this._tlFocus = item; this._tlKind = "all";
+          this._tlMissingLink = false;
+          if (this.shadowRoot) this._$("tlsearch").value = "";
           if (this.shadowRoot && this._view === "timeline") this._openTimeline();  // already open: fetch it fresh
         }
       } catch (e) { /* no query string */ }
@@ -312,15 +314,23 @@
       if (this._i18nUpdate) {
         const changed = previous !== [I18N.languageOf(hass), I18N.houseText(hass)].join();
         const updated = this._i18nUpdate(hass);
-        if (changed) updated.then(() => { if (this._view === "mind") this._drawBrain(); else if (this._view === "overview") this._render(); });
+        if (changed) updated.then(() => this._redrawLanguage());
         return;
       }
       if (this._i18nLoading || isEnglish(hass)) return;
       this._i18nLoading = import(I18N_URL).then((m) => {
         I18N = m;
         this._i18nUpdate = m.attach(this.shadowRoot, this._hass);
-        m.prepare(this._hass).then(() => { if (this._view === "mind") this._drawBrain(); else if (this._view === "overview") this._render(); });
+        m.prepare(this._hass).then(() => this._redrawLanguage());
       }, () => {});  // no translations: the page stays in English
+    }
+
+    _redrawLanguage() {
+      if (this._view === "mind") this._drawBrain();
+      else if (this._view === "overview") this._render();
+      else if (this._view === "settings") {
+        if (this._sq) this._drawSide();
+      }
     }
 
     _build() {
@@ -462,6 +472,8 @@
       if (view !== "timeline" && this._view === "timeline") {
         clearTimeout(this._tlTimer);
         this._tlTimer = this._tlRequest = this._tlContext = null;
+        this._tlFocus = null;
+        this._tlMissingLink = false;
         this._drawTimelineContext();
       }
       if (view === "security" && this._view !== view) this._camAt = 0;
@@ -1401,7 +1413,7 @@
       const side = this._$("side");
       if (!side.querySelector("#sfind")) {
         side.innerHTML = `<button class="sh shb" data-act="group" data-id="home" title="Settings front page"><ha-icon icon="mdi:cog-outline"></ha-icon>SETTINGS</button>
-          <label class="find sfind"><ha-icon icon="mdi:magnify"></ha-icon><input id="sfind" type="search" placeholder="Search settings…" autocomplete="off" value="${esc(this._sq || "")}"></label><div id="snav"></div>`;
+          <label class="find sfind"><ha-icon icon="mdi:magnify"></ha-icon><input id="sfind" type="search" aria-label="Search settings…" placeholder="Search settings…" autocomplete="off" value="${esc(this._sq || "")}"></label><div id="snav"></div>`;
       }
       const q = (this._sq || "").trim().toLowerCase();
       let html;
@@ -1409,14 +1421,24 @@
         // pages whose title or blurb match, then single settings: every word has to be there, in any order, and a
         // setting named that way comes before one that only mentions it. Tapping one opens its page at that setting.
         const labels = (this._settings && this._settings.labels) || {}, helpers = (this._settings && this._settings.helpers) || {};
-        const words = q.split(/\s+/);
-        const hit = (...texts) => { const all = texts.join(" ").toLowerCase(); return words.every((w) => all.includes(w)); };
-        const pageHits = Object.keys(pages).filter((id) => hit(pages[id][1], pages[id][2]));
+        // Ignore accent differences in Latin text without stripping marks
+        // that are part of the spelling in other scripts.
+        const fold = (text) => text.toLocaleLowerCase(LOCALE).normalize("NFD").replace(/(\p{Script=Latin})\p{M}+/gu, "$1");
+        const words = fold(this._sq.trim()).split(/\s+/);
+        const hit = (...texts) => {
+          const all = fold(texts.join(" "));
+          return words.every((word) => all.includes(word));
+        };
+        const titles = new Map(Object.entries(pages).map(([id, [, title]]) => [id, T(title)]));
+        const pageHits = Object.keys(pages).filter((id) => {
+          const [, title, blurb = ""] = pages[id];
+          return hit(title, titles.get(id), blurb, T(blurb));
+        });
         const named = [], mentioned = [];
         for (const g of groups) for (const f of g.schema || []) {
           const label = labels[f.name] || f.name, page = pages[g.id] ? pages[g.id][1] : g.id;
           if (hit(label)) named.push([g.id, f.name, label, page]);
-          else if (hit(label, page, helpers[f.name] || "")) mentioned.push([g.id, f.name, label, page]);
+          else if (hit(label, page, titles.get(g.id), helpers[f.name] || "")) mentioned.push([g.id, f.name, label, page]);
         }
         const state = (name) => typeof data[name] === "boolean" ? `<em class="onoff${data[name] ? " on" : ""}">${data[name] ? "ON" : "OFF"}</em>` : "";
         html = (pageHits.map((id) => item(id)).join("") + [...named, ...mentioned].slice(0, 30).map(([gid, field, label, page]) => `<button class="nav" data-act="group" data-id="${esc(gid)}" data-field="${esc(field)}"><ha-icon icon="mdi:tune-variant"></ha-icon><span><b>${esc(label)}</b><i>in ${esc(page)}</i></span>${state(field)}</button>`).join(""))
@@ -3905,8 +3927,8 @@
         + (dots.length ? `<div class="tlw"><div class="tlnames">${labels}</div><div class="tlplot" style="height:${H}px">${svg}</div></div><div class="tlleg">${legend}<span><b>—</b> SAME INCIDENT, ANOTHER CAMERA</span></div>`
           : '<div class="e">NO RECORDS RETAINED</div>')
         + (this._secSnap && selected ? `<div class="snapbig">${selected.snapshot ? `<img alt="" src="${esc(selected.snapshot)}">` : ""}
-          ${selected.clip ? `<button class="btn sm ghost" data-act="clip" data-id="${esc(selected.clip)}" data-sec-event="${esc(selected.key)}">PLAY CLIP</button>` : ""}
-          <a class="x" data-act="secsnap" data-id="">✕</a></div>` : ""));
+          <div class="snap-actions">${selected.clip ? `<button class="btn sm ghost" data-act="clip" data-id="${esc(selected.clip)}" data-sec-event="${esc(selected.key)}">PLAY CLIP</button>` : ""}
+          <button type="button" class="btn sm ghost" data-act="secsnap" data-id="">Close</button></div></div>` : ""));
     }
 
     _drawSnaps(mind) {
@@ -4383,9 +4405,9 @@
           this._drawTimeline();
         }
       }
-      if (!this.isConnected || this._view !== "timeline" || this._tlContext) return;
+      if (!this.isConnected || this._view !== "timeline") return;
       this._tlDirty = true;
-      if (this._tlTimer || this._tlRequest) return;
+      if (this._tlTimer || this._tlRequest || this._tlContext) return;
       this._tlTimer = setTimeout(() => {
         this._tlTimer = null;
         if (this.isConnected && this._view === "timeline" && !this._tlContext)
@@ -4412,7 +4434,7 @@
         if (current()) {
           this._tlRequest = null;
           const scroll = this.scrollTop, focusing = this._tlFocus;
-          this._drawTimeline();
+          this._drawTimeline(!this._tlError);
           if (!focusing) this.scrollTop = scroll;
           if (this._tlDirty) this._queueTimelineReload();
         } else if (this._tlRequest === request) {
@@ -4424,11 +4446,15 @@
     async _openTimelineContext(id, incident, task = false, itemKey = null) {
       const { guest, key } = this._innerScope();
       if (!id || guest || !this._hass.user?.is_admin) return;
+      if (this._tlTimer || this._tlRequest) this._tlDirty = true;
       clearTimeout(this._tlTimer);
       this._tlTimer = this._tlRequest = null;
-      const context = this._tlContext = { scope: key, incident, returning: task ? "house" : incident ? "security" : "timeline" };
+      const opener = this.shadowRoot?.activeElement;
+      const context = this._tlContext = { scope: key, incident, returning: task ? "house" : incident ? "security" : "timeline",
+        scroll: this.scrollTop, opener: opener?.dataset.act === "tlcontext" ? controlKey(opener) : null };
       if (this._view !== "timeline") this._show("timeline", true);
       else this._drawTimelineContext();
+      this.shadowRoot?.querySelector("#tlcontext [data-act=tlcontextback]")?.focus();
       const current = () => this.isConnected && this._tlContext === context && this._view === "timeline"
         && this._innerScope().key === key;
       try {
@@ -4473,10 +4499,17 @@
     }
 
     _closeTimelineContext() {
-      const back = this._tlContext?.returning;
+      const context = this._tlContext;
       this._tlContext = null;
-      if (back === "security" || back === "house") this._show(back, true);
-      else this._openTimeline();
+      if (context?.returning === "security" || context?.returning === "house") this._show(context.returning, true);
+      else {
+        this._drawTimelineContext();
+        this._drawTimeline();
+        this.scrollTop = context?.scroll ?? 0;
+        if (context?.opener) [...this._$("tllist").querySelectorAll("[data-act=tlcontext]")]
+          .find(el => controlKey(el) === context.opener)?.focus({ preventScroll: true });
+        if (this._tlDirty || this._tlError || !this._tlItems) this._openTimeline();
+      }
     }
 
     async _restyleSave(text, note) {
@@ -4497,7 +4530,7 @@
       this._render();
     }
 
-    _drawTimeline() {
+    _drawTimeline(followLink = false) {
       const KIND = {
         said: ["mdi:account-voice", "SAID"], held: ["mdi:volume-off", "HELD BACK"], mode: ["mdi:tune-variant", "MODE"], noticed: ["mdi:radar", "NOTICED"],
         visitor: ["mdi:doorbell-video", "VISITOR"], watch: ["mdi:bell-ring-outline", "WATCH"],
@@ -4512,7 +4545,6 @@
         <button class="btn sm ghost" data-act="weekly">THIS WEEK</button>`;
       const allowReplay = this._hass.user?.is_admin && !this._innerScope().guest;
       const want = this._tlKind || "all";
-      if (this._tlFocus) this._$("tlsearch").value = "";
       const search = this._$("tlsearch").value.trim().toLocaleLowerCase(LOCALE);
       const retained = this._tlItems || [];
       const matching = retained.filter(i => !search || [i.text, i.detail, i.evidence_detail, i.analysis, i.why, i.phoned,
@@ -4553,19 +4585,24 @@
         const d = dayName(activity);
         if (d !== last) { html += `<div class="day"><ha-icon icon="mdi:calendar-blank-outline"></ha-icon><span>${esc(d)}</span><b>${dayCounts.get(d)}</b></div>`; last = d; }
         const [icon, label] = KIND[i.kind] || ["mdi:circle-small", i.kind.toUpperCase()];
-        const focus = i.time === (this._tlFocus || this._tlFocusDone);
-        html += `<div class="tli k-${esc(i.kind)}${focus ? " focus" : ""}"${focus ? ' id="tlfocus"' : ""}><span class="tm">${hm(activity)}</span><span class="dot"><ha-icon icon="${esc(icon)}"></ha-icon></span>
+        const linkedTime = this._tlFocus || this._tlFocusDone;
+        const focus = linkedTime && (i.time === linkedTime || activity === linkedTime);
+        html += `<div class="tli k-${esc(i.kind)}${focus ? " focus" : ""}"><span class="tm">${hm(activity)}</span><span class="dot"><ha-icon icon="${esc(icon)}"></ha-icon></span>
           <div class="tx"><b>${esc(i.text)}</b>${i.detail ? `<i>${esc(i.detail)}</i>` : ""}${activity !== i.time ? `<i>${esc(T("FIRST RECORD"))}: ${esc(new Date(i.time).toLocaleString(LOCALE))}</i>` : ""}${i.evidence_detail ? `<i>${esc(i.evidence_detail)}</i>` : ""}${i.analysis ? `<i>AI review: ${esc(i.analysis)}</i>` : ""}${i.why ? `<i>Why: ${esc(i.why)}</i>` : ""}${i.phoned ? `<i>Sent to phones: ${esc(i.phoned)}</i>` : ""}</div><span class="tl-end"><s>${esc(label)}</s>${allowReplay ? `<button class="btn sm ghost" data-act="tlcontext" data-id="${esc(activity)}" data-value="${esc(i.replay_key || "")}" aria-label="REVIEW TIMELINE" title="REVIEW TIMELINE"><ha-icon icon="mdi:history"></ha-icon><span class="tl-replay-label">REVIEW TIMELINE</span></button>` : ""}</span></div>`;
       }
-      this._$("tllist").innerHTML = this._tlError
-        ? `<div class="e" role="status">The history couldn't be read last time, so this may be old</div>${html}`
-        : html || (search ? '<div class="e">NOTHING MATCHES · TRY ANOTHER WORD</div>' : want === "phones" ? '<div class="e">NOTHING SENT TO PHONES IN THE LAST 3 DAYS</div>' : '<div class="e">NOTHING YET · THE TIMELINE FILLS AS THE HOUSE SPEAKS, NOTICES AND ACTS</div>');
-      const spot = this._$("tlfocus");
-      if (spot && this._tlFocus && this._tlItems) {
+      const focusLink = followLink && this._tlFocus;
+      if (focusLink) {
+        this._tlMissingLink = !retained.some(i => i.time === focusLink || (i.kind === "held" && i.last === focusLink));
         this._tlFocusDone = this._tlFocus;
-        this._tlFocus = null;  // scroll there once; it stays highlighted
-        spot.scrollIntoView({ block: "center" });
+        this._tlFocus = null;
       }
+      const status = this._tlError ? "The history couldn't be read last time, so this may be old"
+        : this._tlMissingLink ? T("Linked record unavailable.") : "";
+      const empty = search ? "NOTHING MATCHES · TRY ANOTHER WORD" : want === "phones"
+        ? "NOTHING SENT TO PHONES IN THE LAST 3 DAYS" : "NOTHING YET · THE TIMELINE FILLS AS THE HOUSE SPEAKS, NOTICES AND ACTS";
+      const list = this._$("tllist");
+      paint(list, (status ? `<div class="e" role="status">${esc(status)}</div>` : "") + (html || (!this._tlError ? `<div class="e">${empty}</div>` : "")));
+      if (focusLink) list.querySelector(".tli.focus")?.scrollIntoView({ block: "center" });
     }
 
     _updateRow(info) {
@@ -5079,9 +5116,20 @@
       else if (act === "sectlh") { this._tlHours = +id; this._render(); }
       else if (act === "secsnap") {
         const selected = this._view === "security" && this._secMedia?.get(id);
+        if (selected) this._secPreviewFrom = [el.closest("#snaps") ? "snaps" : "sectl", id];
         this._secSnap = selected ? selected.id : null;
         this._secSnapKey = selected ? selected.key : null;
         this._render();
+        const preview = this._$("sectl").querySelector(".snapbig");
+        if (preview) {
+          preview.querySelector("button").focus({ preventScroll: true });
+          this._point(preview);
+        } else if (this._secPreviewFrom) {
+          const [card, opener] = this._secPreviewFrom;
+          this._secPreviewFrom = null;
+          [...this._$(card).querySelectorAll("[data-act=secsnap]")]
+            .find(button => button.dataset.id === opener)?.focus();
+        }
       }
       else if (act === "taskstart") this._loadTaskInbox("start");
       else if (act === "taskinvestigate") {
@@ -5805,7 +5853,8 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
 .tld{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;border:1.5px solid #041014;cursor:pointer;box-shadow:0 0 6px rgba(0,255,247,.4)} .tld:hover{border-color:#fff}
 .tlticks{position:absolute;left:0;right:0;bottom:0;height:14px} .tlticks span{position:absolute;transform:translateX(-50%);font-size:10px;color:rgba(150,220,235,.74)}
 .tlleg{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:10px;font-weight:700;letter-spacing:.06em;color:rgba(150,220,235,.74)} .tlleg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:-1px}
-.snapbig{position:relative;margin-top:10px;border-radius:12px;overflow:hidden;border:1px solid rgba(0,255,247,.3)} .snapbig img{display:block;width:100%} .snapbig .btn{position:absolute;left:8px;bottom:8px} .snapbig .x{position:absolute;right:8px;top:6px}
+.snapbig{margin-top:10px;border-radius:12px;overflow:hidden;border:1px solid rgba(0,255,247,.3)} .snapbig img{display:block;width:100%}
+.snap-actions{display:flex;flex-wrap:wrap;gap:8px;padding:8px}.snap-actions button{min-height:44px}.snap-actions button:last-child{margin-inline-start:auto}
 .sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .sg{display:block;position:relative;border-radius:10px;overflow:hidden;border:1px solid rgba(0,255,247,.2);cursor:pointer;background:#000;aspect-ratio:16/10}
 .sg img{display:block;width:100%;height:100%;object-fit:cover} .sg span{position:absolute;left:0;right:0;bottom:0;padding:3px 6px;font-size:10px;font-weight:700;letter-spacing:.05em;color:#dff6fa;background:linear-gradient(transparent,rgba(0,0,0,.8))}

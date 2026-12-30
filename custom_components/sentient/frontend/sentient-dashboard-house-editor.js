@@ -1823,17 +1823,23 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         .filter((q) => q.f === f)
         .map((q) => q.r)
         .concat(outside ? h.filter((r) => !r.out).map((r) => r.r) : []),
-      c = [];
+      [cx, cz] = centre();
+    let best, closest = Infinity;
     for (const room of ground) {
       const [a, b, x1, z1] = room.r, outline = room.shape && cornersOf(room);
-      for (let x = a + 0.1; x + w <= x1; x += 0.25)
+      for (let x = a + 0.1; x + w <= x1; x += 0.25) {
         for (let z = b + 0.1; z + d <= z1; z += 0.25) {
           const r = boxAt(x, z, w, d);
-          if ((!outline || [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]], middle(r)].every((p) => inShape(outline, ...p))) && !taken.some((q) => laps(q, r))) c.push(r);
+          const [mx, mz] = middle(r), distance = Math.hypot(mx - cx, mz - cz);
+          if (distance >= closest) continue;
+          if (outline && ![[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]], [mx, mz]].every((p) => inShape(outline, ...p))) continue;
+          if (taken.some((q) => laps(q, r))) continue;
+          best = r;
+          closest = distance;
         }
+      }
     }
-    const m = centre();
-    return nearest(c, m) || boxAt(m[0] - w / 2, m[1] - d / 2, w, d);
+    return best || boxAt(cx - w / 2, cz - d / 2, w, d);
   }
   /* what hangs on a wall goes on the nearest one, its back to it, and a hood goes over the cooker */
   function onWall(kind, w, d) {

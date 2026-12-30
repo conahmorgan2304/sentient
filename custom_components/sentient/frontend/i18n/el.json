@@ -1976,5 +1976,6 @@
  "processor (last reported reading is stale)": "επεξεργαστής (παλιά τελευταία μέτρηση)",
  "memory (last reported reading is stale)": "μνήμη (παλιά τελευταία μέτρηση)",
  "Locks to check": "Κλειδαριές για έλεγχο",
- "Armed alarms": "Οπλισμένοι συναγερμοί"
+ "Armed alarms": "Οπλισμένοι συναγερμοί",
+ "Linked record unavailable.": "Η συνδεδεμένη καταχώριση δεν είναι διαθέσιμη."
 }

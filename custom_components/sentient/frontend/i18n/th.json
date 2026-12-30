@@ -1976,5 +1976,6 @@
  "processor (last reported reading is stale)": "โปรเซสเซอร์ (ค่าที่รายงานล่าสุดเก่าแล้ว)",
  "memory (last reported reading is stale)": "หน่วยความจำ (ค่าที่รายงานล่าสุดเก่าแล้ว)",
  "Locks to check": "กลอนที่ต้องตรวจสอบ",
- "Armed alarms": "สัญญาณกันขโมยที่เปิดใช้งาน"
+ "Armed alarms": "สัญญาณกันขโมยที่เปิดใช้งาน",
+ "Linked record unavailable.": "ไม่สามารถเปิดบันทึกที่ลิงก์ไว้ได้"
 }

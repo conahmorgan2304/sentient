@@ -2681,5 +2681,8 @@
  "Shared AI provider settings stay visible when either background routing or hybrid mode is enabled in the current form.": "Los ajustes compartidos del proveedor de IA permanecen visibles cuando el enrutamiento en segundo plano o el modo híbrido está habilitado en el formulario actual.",
  "The Clips Watched page and sensor summaries only offer playback for recordings linked to the current source.": "La página de clips vistos y los resúmenes de sensores solo ofrecen reproducción para grabaciones vinculadas a la fuente actual.",
  "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "La IA de bienvenida espera a que se confirme una llegada real y estable, y descarta las respuestas obsoletas.",
- "A clearer Security page and searchable Timeline.": "Una página de seguridad más clara y una cronología con búsqueda."
+ "A clearer Security page and searchable Timeline.": "Una página de seguridad más clara y una cronología con búsqueda.",
+ "Dashboard controls stay within reach when a phone is held sideways.": "Los controles del panel quedan al alcance cuando el móvil está en horizontal.",
+ "Settings search finds translated page names even without accents.": "La búsqueda en Ajustes encuentra los nombres traducidos de las páginas incluso sin tildes.",
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Los clips de seguridad se pueden reproducir sin miniatura y los enlaces caducados de la cronología no bloquean la búsqueda."
 }

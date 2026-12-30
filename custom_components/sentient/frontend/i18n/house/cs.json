@@ -2681,5 +2681,8 @@
  "Shared AI provider settings stay visible when either background routing or hybrid mode is enabled in the current form.": "Sdílená nastavení poskytovatele AI zůstávají viditelná, pokud je v aktuálním formuláři povoleno směrování na pozadí nebo hybridní režim.",
  "The Clips Watched page and sensor summaries only offer playback for recordings linked to the current source.": "Stránka zhlédnutých klipů a souhrny senzorů nabízejí přehrávání pouze záznamů propojených s aktuálním zdrojem.",
  "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "AI pro uvítání doma čeká na skutečný ustálený příchod a nepoužije zastaralé odpovědi.",
- "A clearer Security page and searchable Timeline.": "Přehlednější stránka zabezpečení a prohledávatelná časová osa."
+ "A clearer Security page and searchable Timeline.": "Přehlednější stránka zabezpečení a prohledávatelná časová osa.",
+ "Dashboard controls stay within reach when a phone is held sideways.": "Ovládací prvky přehledu zůstanou na dosah i při otočení telefonu na šířku.",
+ "Settings search finds translated page names even without accents.": "Vyhledávání v nastavení najde přeložené názvy stránek i bez diakritiky.",
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Bezpečnostní klipy lze přehrát i bez náhledu a neplatné odkazy v časové ose nebrání vyhledávání."
 }

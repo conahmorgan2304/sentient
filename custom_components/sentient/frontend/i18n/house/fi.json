@@ -2681,5 +2681,8 @@
  "Shared AI provider settings stay visible when either background routing or hybrid mode is enabled in the current form.": "Yhteiset tekoälypalveluntarjoajan asetukset pysyvät näkyvissä, jos nykyisessä lomakkeessa on käytössä taustareititys tai hybriditila.",
  "The Clips Watched page and sensor summaries only offer playback for recordings linked to the current source.": "Katsottujen leikkeiden sivu ja anturiyhteenvedot tarjoavat toiston vain nykyiseen lähteeseen liitetyille tallenteille.",
  "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "Tervetulotoivotuksiin käytettävä tekoäly odottaa todellista vakiintunutta saapumista ja hylkää vanhentuneet vastaukset.",
- "A clearer Security page and searchable Timeline.": "Selkeämpi turvallisuussivu ja haettava aikajana."
+ "A clearer Security page and searchable Timeline.": "Selkeämpi turvallisuussivu ja haettava aikajana.",
+ "Dashboard controls stay within reach when a phone is held sideways.": "Kojelaudan säätimet pysyvät ulottuvilla, kun puhelinta käytetään vaakasuunnassa.",
+ "Settings search finds translated page names even without accents.": "Asetusten haku löytää käännetyt sivunimet myös ilman tarkkeita.",
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Turvaleikkeet voi toistaa ilman pikkukuvaa, eivätkä vanhentuneet aikajanan linkit estä hakua."
 }

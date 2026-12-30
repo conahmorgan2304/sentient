@@ -1976,5 +1976,6 @@
  "processor (last reported reading is stale)": "işlemci (son bildirilen ölçüm eski)",
  "memory (last reported reading is stale)": "bellek (son bildirilen ölçüm eski)",
  "Locks to check": "Kontrol edilecek kilitler",
- "Armed alarms": "Kurulu alarmlar"
+ "Armed alarms": "Kurulu alarmlar",
+ "Linked record unavailable.": "Bağlantıdaki kayıt kullanılamıyor."
 }

@@ -1976,5 +1976,6 @@
  "processor (last reported reading is stale)": "processador (última leitura desatualizada)",
  "memory (last reported reading is stale)": "memória (última leitura desatualizada)",
  "Locks to check": "Fechaduras a verificar",
- "Armed alarms": "Alarmes armados"
+ "Armed alarms": "Alarmes armados",
+ "Linked record unavailable.": "O registro vinculado não está disponível."
 }

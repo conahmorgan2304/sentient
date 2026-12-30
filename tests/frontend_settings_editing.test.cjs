@@ -495,3 +495,15 @@ test("shared AI provider settings follow either routing switch in the unsaved dr
     {hybrid_ai_routing:true}, {ai_routing_enabled:true, hybrid_ai_routing:false}, {ai_routing_enabled:false}]);
   assert.deepEqual(errors, []);
 }));
+
+test("Settings search finds a translated page name without accents", options, () => inPage(async (browser) => {
+  const {page,errors} = await openPage(browser, recorded(), true, "fr");
+  await page.locator('[data-view="settings"]').click();
+  const search = page.getByRole("searchbox", {name:"Rechercher un réglage…"});
+  await search.waitFor();
+  await search.fill("camera checks");
+  assert.equal(await page.locator('#snav [data-id="checks"]').count(), 1);
+  await search.fill("verifications camera");
+  assert.equal(await page.locator('#snav [data-id="checks"]').count(), 1);
+  assert.deepEqual(errors, []);
+}));

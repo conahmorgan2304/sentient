@@ -1976,5 +1976,6 @@
  "processor (last reported reading is stale)": "processor (seneste måling er forældet)",
  "memory (last reported reading is stale)": "hukommelse (seneste måling er forældet)",
  "Locks to check": "Låse til kontrol",
- "Armed alarms": "Tilkoblede alarmer"
+ "Armed alarms": "Tilkoblede alarmer",
+ "Linked record unavailable.": "Den tilknyttede registrering er ikke tilgængelig."
 }

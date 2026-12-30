@@ -1976,5 +1976,6 @@
  "processor (last reported reading is stale)": "prosesor (pembacaan terakhir sudah lama)",
  "memory (last reported reading is stale)": "memori (pembacaan terakhir sudah lama)",
  "Locks to check": "Kunci yang perlu diperiksa",
- "Armed alarms": "Alarm bersenjata"
+ "Armed alarms": "Alarm bersenjata",
+ "Linked record unavailable.": "Catatan yang ditautkan tidak tersedia."
 }

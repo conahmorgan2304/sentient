@@ -1976,5 +1976,6 @@
  "processor (last reported reading is stale)": "prosessor (sist rapporterte måling er utdatert)",
  "memory (last reported reading is stale)": "minne (sist rapporterte måling er utdatert)",
  "Locks to check": "Låser som må sjekkes",
- "Armed alarms": "Tilkoblede alarmer"
+ "Armed alarms": "Tilkoblede alarmer",
+ "Linked record unavailable.": "Den lenkede oppføringen er ikke tilgjengelig."
 }

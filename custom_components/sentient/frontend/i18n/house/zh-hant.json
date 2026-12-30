@@ -2681,5 +2681,8 @@
  "Shared AI provider settings stay visible when either background routing or hybrid mode is enabled in the current form.": "目前表單中啟用背景路由或混合模式之一時，共享AI供應商設定仍會保持可見。",
  "The Clips Watched page and sensor summaries only offer playback for recordings linked to the current source.": "已觀看片段頁面和感測器摘要僅為與目前來源連結的錄影提供播放選項。",
  "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "返家歡迎AI會等待真實且穩定的抵達，並捨棄已過時的回覆。",
- "A clearer Security page and searchable Timeline.": "更清晰的安全頁面與可搜尋的時間軸。"
+ "A clearer Security page and searchable Timeline.": "更清晰的安全頁面與可搜尋的時間軸。",
+ "Dashboard controls stay within reach when a phone is held sideways.": "手機橫放時，儀表板的控制項仍然方便操作。",
+ "Settings search finds translated page names even without accents.": "在設定中搜尋時，即使省略重音符號，也能找到已翻譯的頁面名稱。",
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "即使沒有縮圖也能播放安全片段，過期的時間軸連結也不會妨礙搜尋。"
 }

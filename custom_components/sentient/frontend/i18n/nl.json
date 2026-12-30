@@ -1976,5 +1976,6 @@
  "processor (last reported reading is stale)": "processor (laatste meting is verouderd)",
  "memory (last reported reading is stale)": "geheugen (laatste meting is verouderd)",
  "Locks to check": "Sloten om te controleren",
- "Armed alarms": "Ingeschakelde alarmen"
+ "Armed alarms": "Ingeschakelde alarmen",
+ "Linked record unavailable.": "Het gekoppelde record is niet beschikbaar."
 }

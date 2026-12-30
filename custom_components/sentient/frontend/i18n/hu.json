@@ -1976,5 +1976,6 @@
  "processor (last reported reading is stale)": "processzor (az utolsó mérés elavult)",
  "memory (last reported reading is stale)": "memória (az utolsó mérés elavult)",
  "Locks to check": "Ellenőrizendő zárak",
- "Armed alarms": "Élesített riasztók"
+ "Armed alarms": "Élesített riasztók",
+ "Linked record unavailable.": "A hivatkozott bejegyzés nem érhető el."
 }

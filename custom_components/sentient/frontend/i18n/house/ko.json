@@ -2681,5 +2681,8 @@
  "Shared AI provider settings stay visible when either background routing or hybrid mode is enabled in the current form.": "현재 양식에서 백그라운드 라우팅 또는 하이브리드 모드 중 하나가 활성화되어 있으면 공유 AI 제공자 설정이 계속 표시됩니다.",
  "The Clips Watched page and sensor summaries only offer playback for recordings linked to the current source.": "시청한 클립 페이지와 센서 요약에서는 현재 출처에 연결된 녹화 영상만 재생할 수 있습니다.",
  "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "귀가 환영 AI는 실제로 안정된 귀가를 기다리고 더 이상 유효하지 않은 답변을 폐기합니다.",
- "A clearer Security page and searchable Timeline.": "더 명확한 보안 페이지와 검색 가능한 타임라인."
+ "A clearer Security page and searchable Timeline.": "더 명확한 보안 페이지와 검색 가능한 타임라인.",
+ "Dashboard controls stay within reach when a phone is held sideways.": "휴대전화를 가로로 들었을 때도 대시보드 버튼을 쉽게 누를 수 있습니다.",
+ "Settings search finds translated page names even without accents.": "설정에서 악센트 기호 없이도 번역된 페이지 이름을 검색할 수 있습니다.",
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "미리보기 이미지 없이도 보안 영상을 재생할 수 있고, 만료된 타임라인 링크가 검색을 막지 않습니다."
 }

@@ -2681,5 +2681,8 @@
  "Shared AI provider settings stay visible when either background routing or hybrid mode is enabled in the current form.": "Спільні налаштування постачальника ШІ залишаються видимими, якщо в поточній формі ввімкнено фонову маршрутизацію або гібридний режим.",
  "The Clips Watched page and sensor summaries only offer playback for recordings linked to the current source.": "Сторінка переглянутих кліпів і зведення датчиків пропонують відтворення лише записів, пов’язаних із поточним джерелом.",
  "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "ШІ привітання вдома чекає на справжнє стабільне прибуття і відкидає застарілі відповіді.",
- "A clearer Security page and searchable Timeline.": "Зрозуміліша сторінка безпеки та пошук у хронології."
+ "A clearer Security page and searchable Timeline.": "Зрозуміліша сторінка безпеки та пошук у хронології.",
+ "Dashboard controls stay within reach when a phone is held sideways.": "Елементи керування на панелі залишаються під рукою, коли телефон повернуто горизонтально.",
+ "Settings search finds translated page names even without accents.": "Пошук у налаштуваннях знаходить перекладені назви сторінок навіть без діакритичних знаків.",
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Відео з камер можна відтворювати без мініатюр, а застарілі посилання в хронології не заважають пошуку."
 }

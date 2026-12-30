@@ -2681,5 +2681,8 @@
  "Shared AI provider settings stay visible when either background routing or hybrid mode is enabled in the current form.": "Các thiết lập nhà cung cấp AI dùng chung vẫn hiển thị khi định tuyến nền hoặc chế độ kết hợp được bật trong biểu mẫu hiện tại.",
  "The Clips Watched page and sensor summaries only offer playback for recordings linked to the current source.": "Trang các đoạn phim đã xem và phần tóm tắt cảm biến chỉ cung cấp phát lại cho các bản ghi liên kết với nguồn hiện tại.",
  "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "AI chào mừng về nhà đợi đến khi việc trở về thực sự ổn định và loại bỏ các câu trả lời đã lỗi thời.",
- "A clearer Security page and searchable Timeline.": "Trang bảo mật rõ ràng hơn và dòng thời gian có thể tìm kiếm."
+ "A clearer Security page and searchable Timeline.": "Trang bảo mật rõ ràng hơn và dòng thời gian có thể tìm kiếm.",
+ "Dashboard controls stay within reach when a phone is held sideways.": "Các nút điều khiển trên bảng điều khiển vẫn dễ chạm khi cầm điện thoại ngang.",
+ "Settings search finds translated page names even without accents.": "Tìm kiếm trong Cài đặt tìm được tên trang đã dịch ngay cả khi không gõ dấu.",
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Có thể phát clip an ninh khi không có ảnh thu nhỏ và các liên kết dòng thời gian đã hết hạn không cản trở tìm kiếm."
 }

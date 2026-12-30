@@ -2681,5 +2681,8 @@
  "Shared AI provider settings stay visible when either background routing or hybrid mode is enabled in the current form.": "Gedeelde AI-providerinstellingen blijven zichtbaar wanneer achtergrondroutering of hybride modus in het huidige formulier is ingeschakeld.",
  "The Clips Watched page and sensor summaries only offer playback for recordings linked to the current source.": "De pagina met bekeken clips en sensoroverzichten bieden alleen afspelen aan voor opnamen die aan de huidige bron zijn gekoppeld.",
  "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "De welkom-thuis-AI wacht op een echte, stabiele aankomst en verwerpt achterhaalde antwoorden.",
- "A clearer Security page and searchable Timeline.": "Een duidelijkere beveiligingspagina en doorzoekbare tijdlijn."
+ "A clearer Security page and searchable Timeline.": "Een duidelijkere beveiligingspagina en doorzoekbare tijdlijn.",
+ "Dashboard controls stay within reach when a phone is held sideways.": "De dashboardknoppen blijven binnen handbereik als je de telefoon horizontaal houdt.",
+ "Settings search finds translated page names even without accents.": "Zoeken in Instellingen vindt vertaalde paginanamen ook zonder accenten.",
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Beveiligingsclips zijn afspeelbaar zonder miniatuur en verlopen tijdlijnlinks blokkeren het zoeken niet."
 }

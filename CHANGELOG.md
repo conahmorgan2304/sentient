@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.43.1
+
+- The **3D house editor** finds the same nearest empty starting point for new objects while using less time and memory on large plans.
+- The **dashboard** uses a scrolling layout on short landscape screens with readable navigation, quick controls and the live orb.
+- **Settings** search accepts translated page names and Latin text typed without accents.
+- **Security** clips with no thumbnail have visible playback controls. **Timeline** notification links handle shared timestamps and show when their record is unavailable. Returning from replay restores the list and refreshes it when needed.
+
 ## 2.43.0
 
 - **Joined-room furniture:** allow precise decorative furniture placement across adjoining sections of the same room and floor when the complete rotated footprint is covered by their exact rectangular union. Reject gaps, notches, other rooms and obstacles. Existing reference measurements, outdoor and device-bound placement, undo and saved layouts remain.

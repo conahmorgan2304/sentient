@@ -2681,5 +2681,8 @@
  "Shared AI provider settings stay visible when either background routing or hybrid mode is enabled in the current form.": "Οι κοινές ρυθμίσεις παρόχου AI παραμένουν ορατές όταν στη τρέχουσα φόρμα είναι ενεργοποιημένη η δρομολόγηση παρασκηνίου ή η υβριδική λειτουργία.",
  "The Clips Watched page and sensor summaries only offer playback for recordings linked to the current source.": "Η σελίδα των προβεβλημένων αποσπασμάτων και οι περιλήψεις αισθητήρων προσφέρουν αναπαραγωγή μόνο για εγγραφές που συνδέονται με την τρέχουσα πηγή.",
  "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.": "Η AI καλωσορίσματος στο σπίτι περιμένει μια πραγματική, σταθερή άφιξη και απορρίπτει τις παρωχημένες απαντήσεις.",
- "A clearer Security page and searchable Timeline.": "Πιο σαφής σελίδα ασφάλειας και χρονολόγιο με αναζήτηση."
+ "A clearer Security page and searchable Timeline.": "Πιο σαφής σελίδα ασφάλειας και χρονολόγιο με αναζήτηση.",
+ "Dashboard controls stay within reach when a phone is held sideways.": "Τα χειριστήρια του πίνακα ελέγχου παραμένουν εύκολα προσβάσιμα όταν το τηλέφωνο είναι οριζόντιο.",
+ "Settings search finds translated page names even without accents.": "Η αναζήτηση στις Ρυθμίσεις βρίσκει μεταφρασμένα ονόματα σελίδων ακόμη και χωρίς τόνους.",
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Τα κλιπ ασφαλείας παίζουν χωρίς μικρογραφία και οι ληγμένοι σύνδεσμοι του χρονολογίου δεν εμποδίζουν την αναζήτηση."
 }

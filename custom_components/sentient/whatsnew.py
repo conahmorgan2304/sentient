@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.43.1": [
+        "Dashboard controls stay within reach when a phone is held sideways.",
+        "Settings search finds translated page names even without accents.",
+        "Security clips play without a thumbnail, and expired Timeline links leave search usable.",
+    ],
     "2.43.0": [
         "Precisely placed furniture can cross the joined sections of the same room when its whole footprint fits.",
         "Ask for an exact named current sensor's electrical reading in amps without asking the AI.",

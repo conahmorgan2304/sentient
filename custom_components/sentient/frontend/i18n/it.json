@@ -1976,5 +1976,6 @@
  "processor (last reported reading is stale)": "processore (ultima lettura obsoleta)",
  "memory (last reported reading is stale)": "memoria (ultima lettura obsoleta)",
  "Locks to check": "Serrature da controllare",
- "Armed alarms": "Allarmi inseriti"
+ "Armed alarms": "Allarmi inseriti",
+ "Linked record unavailable.": "La voce collegata non è disponibile."
 }

@@ -1976,5 +1976,6 @@
  "processor (last reported reading is stale)": "מעבד (הקריאה האחרונה ישנה)",
  "memory (last reported reading is stale)": "זיכרון (הקריאה האחרונה ישנה)",
  "Locks to check": "מנעולים לבדיקה",
- "Armed alarms": "אזעקות דרוכות"
+ "Armed alarms": "אזעקות דרוכות",
+ "Linked record unavailable.": "הרשומה המקושרת אינה זמינה."
 }

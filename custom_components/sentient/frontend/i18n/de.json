@@ -1976,5 +1976,6 @@
  "processor (last reported reading is stale)": "Prozessor (letzter Messwert veraltet)",
  "memory (last reported reading is stale)": "Speicher (letzter Messwert veraltet)",
  "Locks to check": "Zu prüfende Schlösser",
- "Armed alarms": "Scharfgeschaltete Alarme"
+ "Armed alarms": "Scharfgeschaltete Alarme",
+ "Linked record unavailable.": "Der verlinkte Eintrag ist nicht verfügbar."
 }

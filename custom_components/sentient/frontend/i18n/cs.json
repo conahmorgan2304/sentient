@@ -1976,5 +1976,6 @@
  "processor (last reported reading is stale)": "procesor (poslední údaj je zastaralý)",
  "memory (last reported reading is stale)": "paměť (poslední údaj je zastaralý)",
  "Locks to check": "Zámky ke kontrole",
- "Armed alarms": "Aktivované alarmy"
+ "Armed alarms": "Aktivované alarmy",
+ "Linked record unavailable.": "Odkazovaný záznam není dostupný."
 }

@@ -1976,5 +1976,6 @@
  "processor (last reported reading is stale)": "المعالج (آخر قراءة قديمة)",
  "memory (last reported reading is stale)": "الذاكرة (آخر قراءة قديمة)",
  "Locks to check": "أقفال تحتاج إلى فحص",
- "Armed alarms": "أنظمة الإنذار المفعّلة"
+ "Armed alarms": "أنظمة الإنذار المفعّلة",
+ "Linked record unavailable.": "السجل المرتبط غير متاح."
 }
