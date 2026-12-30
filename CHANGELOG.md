@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.43.7
+
+- **Local measurement follow-ups:** carry only the current measurement category into another exact room, or request the opposite temperature/humidity extreme in the same recent conversation. Resolve fresh authorised readings again; do not carry prior values, act on devices or reinterpret an explicit new question.
+- **Scoped local device questions:** answer registered room/floor light, door and window checks and counts, including a named follow-up scope. No model or service call. Hidden, unavailable, ambiguous, stale and private readings prevent unqualified whole-scope claims.
+- **Historical evidence scope:** reject successful generic history receipts that clearly refer solely to a different known device or an explicitly conflicting full calendar day in an exact named household request. Retain correct early speech, existing uncertainty and no-repeat safeguards; this is not proof of all semantic claims.
+- **Lean chat tools:** narrowly recognised standalone jokes, spelling and arithmetic can omit unrelated household tools; retain normal selection for ambiguous, active and household conversations and relevant learned routines. No additional model requests.
+
 ## 2.43.6
 
 - **Local humidity comparisons:** compare highest, lowest and differences in named rooms using fresh, authorised relative-humidity reports and percentage points, with truthful missing or tied readings. No additional model request or setting.

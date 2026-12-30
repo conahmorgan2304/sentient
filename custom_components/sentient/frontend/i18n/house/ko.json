@@ -2709,5 +2709,8 @@
  "Local answers, room-aware clarification and self-tests use more reliable evidence.": "로컬 답변과 방을 고려한 확인, 자체 테스트가 더 신뢰할 수 있는 근거를 사용합니다.",
  "Local humidity comparisons use verified room readings.": "로컬 습도 비교는 확인된 방의 측정값을 사용합니다.",
  "Conversation corrections and action follow-through stay with the matching request.": "대화 수정과 작업 후속 확인은 해당 요청에 연결됩니다.",
- "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "메모리 사용은 정보가 제공된 경우에만 집계되며, 기록 조회에 실패하면 불확실한 응답을 보류합니다."
+ "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "메모리 사용은 정보가 제공된 경우에만 집계되며, 기록 조회에 실패하면 불확실한 응답을 보류합니다.",
+ "Current room readings and comparisons support local follow-ups, and device state questions can target rooms or floors.": "현재 방의 측정값 및 비교는 로컬 후속 질문을 지원하며, 기기 상태는 방이나 층으로 범위를 지정할 수 있습니다.",
+ "Historical replies are held back when evidence clearly contradicts the requested device or period.": "증거가 요청한 기기 또는 기간과 명확히 일치하지 않으면 기록 관련 답변을 보류합니다.",
+ "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "독립적인 농담, 철자, 산술 요청에는 가정용 도구를 더 적게 사용할 수 있습니다."
 }

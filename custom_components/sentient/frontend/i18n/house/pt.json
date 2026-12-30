@@ -2709,5 +2709,8 @@
  "Local answers, room-aware clarification and self-tests use more reliable evidence.": "As respostas locais, os esclarecimentos por divisão e os autotestes usam evidências mais fiáveis.",
  "Local humidity comparisons use verified room readings.": "As comparações locais de humidade usam leituras verificadas das divisões.",
  "Conversation corrections and action follow-through stay with the matching request.": "As correções de conversas e o acompanhamento de ações ficam associados ao pedido correspondente.",
- "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "A utilização da memória só é contabilizada quando a informação é disponibilizada, e as consultas de histórico falhadas retêm respostas incertas."
+ "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "A utilização da memória só é contabilizada quando a informação é disponibilizada, e as consultas de histórico falhadas retêm respostas incertas.",
+ "Current room readings and comparisons support local follow-ups, and device state questions can target rooms or floors.": "As leituras e comparações atuais das divisões permitem perguntas de seguimento locais, e os pedidos de estado podem limitar-se a divisões ou pisos.",
+ "Historical replies are held back when evidence clearly contradicts the requested device or period.": "As respostas sobre o histórico são retidas quando as provas contradizem claramente o dispositivo ou período solicitado.",
+ "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Pedidos independentes de piadas, ortografia e cálculos podem utilizar menos ferramentas domésticas."
 }

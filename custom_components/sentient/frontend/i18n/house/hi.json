@@ -2709,5 +2709,8 @@
  "Local answers, room-aware clarification and self-tests use more reliable evidence.": "स्थानीय उत्तर, कमरे के अनुसार स्पष्टीकरण और स्व-परीक्षण अधिक विश्वसनीय साक्ष्य का उपयोग करते हैं।",
  "Local humidity comparisons use verified room readings.": "स्थानीय आर्द्रता की तुलना में कमरों के सत्यापित माप उपयोग होते हैं।",
  "Conversation corrections and action follow-through stay with the matching request.": "बातचीत में सुधार और कार्रवाई का अनुवर्तन संबंधित अनुरोध से जुड़ा रहता है।",
- "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "स्मृति का उपयोग तभी गिना जाता है जब वह उपलब्ध कराई जाती है, और विफल इतिहास खोज अनिश्चित उत्तर रोकती है।"
+ "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "स्मृति का उपयोग तभी गिना जाता है जब वह उपलब्ध कराई जाती है, और विफल इतिहास खोज अनिश्चित उत्तर रोकती है।",
+ "Current room readings and comparisons support local follow-ups, and device state questions can target rooms or floors.": "वर्तमान कमरों के माप और तुलनाएँ स्थानीय अनुवर्ती प्रश्नों का समर्थन करती हैं, और उपकरण की स्थिति के प्रश्न कमरे या तल तक सीमित किए जा सकते हैं।",
+ "Historical replies are held back when evidence clearly contradicts the requested device or period.": "यदि साक्ष्य माँगे गए उपकरण या अवधि से स्पष्ट रूप से टकराते हैं, तो ऐतिहासिक उत्तर रोके जाते हैं।",
+ "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "स्वतंत्र चुटकुलों, वर्तनी और अंकगणित के अनुरोधों में कम घरेलू टूल उपयोग हो सकते हैं।"
 }

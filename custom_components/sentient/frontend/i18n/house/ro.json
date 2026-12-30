@@ -2709,5 +2709,8 @@
  "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Răspunsurile locale, clarificările în funcție de cameră și autotestele folosesc dovezi mai fiabile.",
  "Local humidity comparisons use verified room readings.": "Comparațiile locale ale umidității folosesc măsurători verificate din camere.",
  "Conversation corrections and action follow-through stay with the matching request.": "Corecturile conversației și urmărirea acțiunilor rămân asociate cererii corespunzătoare.",
- "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Utilizarea memoriei este contorizată numai când informațiile sunt oferite, iar căutările eșuate în istoric rețin răspunsurile incerte."
+ "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Utilizarea memoriei este contorizată numai când informațiile sunt oferite, iar căutările eșuate în istoric rețin răspunsurile incerte.",
+ "Current room readings and comparisons support local follow-ups, and device state questions can target rooms or floors.": "Măsurătorile și comparațiile actuale ale camerelor acceptă întrebări locale ulterioare, iar starea dispozitivelor poate fi solicitată pe camere sau etaje.",
+ "Historical replies are held back when evidence clearly contradicts the requested device or period.": "Răspunsurile despre istoric sunt reținute când dovezile contrazic clar dispozitivul sau perioada solicitată.",
+ "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Cererile independente de glume, ortografie și calcule pot folosi mai puține instrumente ale casei."
 }

@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.43.7": [
+        "Current room readings and comparisons support local follow-ups, and device state questions can target rooms or floors.",
+        "Historical replies are held back when evidence clearly contradicts the requested device or period.",
+        "Standalone joke, spelling and arithmetic requests can use fewer household tools.",
+    ],
     "2.43.6": [
         "Local humidity comparisons use verified room readings.",
         "Conversation corrections and action follow-through stay with the matching request.",

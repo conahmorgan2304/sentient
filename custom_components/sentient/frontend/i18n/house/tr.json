@@ -2709,5 +2709,8 @@
  "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Yerel yanıtlar, odaya göre netleştirmeler ve öz testler daha güvenilir kanıtlar kullanır.",
  "Local humidity comparisons use verified room readings.": "Yerel nem karşılaştırmaları doğrulanmış oda ölçümlerini kullanır.",
  "Conversation corrections and action follow-through stay with the matching request.": "Konuşma düzeltmeleri ve eylem takibi ilgili istekle bağlantılı kalır.",
- "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Bellek kullanımı yalnızca bilgiler sunulduğunda sayılır ve başarısız geçmiş sorguları belirsiz yanıtları bekletir."
+ "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Bellek kullanımı yalnızca bilgiler sunulduğunda sayılır ve başarısız geçmiş sorguları belirsiz yanıtları bekletir.",
+ "Current room readings and comparisons support local follow-ups, and device state questions can target rooms or floors.": "Güncel oda ölçümleri ve karşılaştırmaları yerel takip sorularını destekler; cihaz durum sorguları oda veya katla sınırlandırılabilir.",
+ "Historical replies are held back when evidence clearly contradicts the requested device or period.": "Kanıtlar istenen cihaz ya da dönemle açıkça çeliştiğinde geçmişe ilişkin yanıtlar bekletilir.",
+ "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Bağımsız şaka, yazım ve aritmetik istekleri daha az ev aracı kullanabilir."
 }

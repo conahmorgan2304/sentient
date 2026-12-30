@@ -2709,5 +2709,8 @@
  "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Локальні відповіді, уточнення з урахуванням кімнати й самоперевірки використовують надійніші докази.",
  "Local humidity comparisons use verified room readings.": "Локальні порівняння вологості використовують перевірені показники кімнат.",
  "Conversation corrections and action follow-through stay with the matching request.": "Виправлення розмови та перевірка виконання дій залишаються пов'язаними з відповідним запитом.",
- "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Використання пам'яті враховується лише після надання інформації, а невдалі запити до історії стримують непевні відповіді."
+ "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Використання пам'яті враховується лише після надання інформації, а невдалі запити до історії стримують непевні відповіді.",
+ "Current room readings and comparisons support local follow-ups, and device state questions can target rooms or floors.": "Поточні показники та порівняння кімнат підтримують локальні уточнювальні запитання, а стан пристроїв можна запитувати за кімнатами чи поверхами.",
+ "Historical replies are held back when evidence clearly contradicts the requested device or period.": "Відповіді про історію затримуються, якщо докази явно суперечать запитаному пристрою або періоду.",
+ "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Самостійні запити на жарти, правопис та арифметику можуть використовувати менше домашніх інструментів."
 }

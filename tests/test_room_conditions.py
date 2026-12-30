@@ -304,3 +304,82 @@ async def test_humidity_comparison_does_not_guess_when_stale_or_ambiguous(hass, 
     reply, _, _ = await conditions.turn("Which room is most humid?", context=conditions.context)
     assert "don't have any usable room humidity readings" in reply and "98" not in reply
     conditions.provider.assert_not_awaited()
+
+
+@pytest.mark.parametrize(("asked", "prior_question", "expected"), [
+    ("And the bedroom?", "What's the humidity in the kitchen?", ("room_conditions", "bedroom", "humidity")),
+    ("And what about the bedroom now?", "What are the temperature and humidity in the kitchen?", ("room_conditions", "bedroom", "both")),
+    ("And the lowest?", "Which room has the highest humidity?", ("humidity_compare", "", "lowest")),
+    ("What about the most humid room?", "Which room is least humid?", ("humidity_compare", "", "highest")),
+    ("And the coldest?", "Which room is the warmest?", ("room", "", "coldest")),
+])
+def test_current_room_measurement_followup_grammar(asked, prior_question, expected):
+    query = facts.follow_up(asked, facts.requested(prior_question))
+    assert query and (query.kind, query.subject, query.change) == expected
+
+
+@pytest.mark.parametrize(("asked", "prior_question"), [
+    ("And bedroom yesterday?", "What's the humidity in the kitchen?"),
+    ("And the bedroom tomorrow?", "What's the humidity in the kitchen?"),
+    ("And turn the fan on?", "What's the humidity in the kitchen?"),
+    ("And the bedroom or living room?", "What's the humidity in the kitchen?"),
+    ("And the coldest?", "Which room is most humid?"),
+    ("And the lowest?", "What's the humidity difference between kitchen and bedroom?"),
+    ("And the highest yesterday?", "Which room is least humid?"),
+])
+def test_current_measurement_followup_never_infers_other_measure_past_or_action(asked, prior_question):
+    assert facts.follow_up(asked, facts.requested(prior_question)) is None
+
+
+async def test_local_room_measurement_followups_read_fresh_reports(hass, conditions):
+    rooms = area_registry.async_get(hass)
+    bedroom = rooms.async_get_or_create("Bedroom")
+    sensor(hass, bedroom, "sensor.bedroom_humidity")
+    sensor(hass, bedroom, "sensor.bedroom_temperature")
+    report(hass, "sensor.bedroom_humidity", 52)
+    report(hass, "sensor.bedroom_temperature", 19, "temperature", "°C")
+    reply, _, cid = await conditions.turn(BOTH, context=conditions.context)
+    assert "43.5%" in reply
+    report(hass, "sensor.bedroom_humidity", 53)
+    reply, _, cid = await conditions.turn("And the bedroom?", context=conditions.context, cid=cid)
+    assert "53%" in reply and "19°C" in reply
+    conditions.provider.assert_not_awaited()
+    reply, _, cid = await conditions.turn("Which room is the most humid?", context=conditions.context)
+    assert "Bedroom" in reply and "53%" in reply
+    report(hass, HUM, 42)
+    reply, _, cid = await conditions.turn("And the lowest?", context=conditions.context, cid=cid)
+    assert "Kitchen" in reply and "42%" in reply
+    conditions.provider.assert_not_awaited()
+    reply, _, cid = await conditions.turn("Which room is warmest?", context=conditions.context)
+    assert "Kitchen" in reply and "21.2°C" in reply
+    report(hass, "sensor.bedroom_temperature", 17.5, "temperature", "°C")
+    reply, _, cid = await conditions.turn("And the coldest?", context=conditions.context, cid=cid)
+    assert "Bedroom" in reply and "17.5°C" in reply
+    conditions.provider.assert_not_awaited()
+
+
+async def test_local_humidity_followup_preserves_private_room(hass, conditions):
+    bedroom = area_registry.async_get(hass).async_get_or_create("Bedroom")
+    sensor(hass, bedroom, "sensor.bedroom_humidity")
+    report(hass, "sensor.bedroom_humidity", 99)
+    conditions.rt.profiles.for_area = lambda found: {"private": True} if found == bedroom.id else None
+    _, _, cid = await conditions.turn(ASK, context=conditions.context)
+    reply, _, _ = await conditions.turn("And the bedroom?", context=conditions.context, cid=cid)
+    assert "don't have a usable humidity reading" in reply and "99" not in reply
+    conditions.provider.assert_not_awaited()
+
+
+async def test_local_room_followup_needs_same_recent_conversation(hass, conditions, freezer):
+    bedroom = area_registry.async_get(hass).async_get_or_create("Bedroom")
+    sensor(hass, bedroom, "sensor.bedroom_humidity")
+    report(hass, "sensor.bedroom_humidity", 87)
+    _, _, cid = await conditions.turn(ASK, context=conditions.context)
+    reply, _, _ = await conditions.turn("And the bedroom?", "Please ask the complete question.",
+                                         context=conditions.context, device="other_speaker")
+    assert "87%" not in reply
+    _, _, cid = await conditions.turn(ASK, context=conditions.context)
+    freezer.tick(timedelta(minutes=3))
+    report(hass, "sensor.bedroom_humidity", 87)
+    reply, _, _ = await conditions.turn("And the bedroom?", "Please ask the complete question.",
+                                         context=conditions.context, cid=cid)
+    assert "87%" not in reply

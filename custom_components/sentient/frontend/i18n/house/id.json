@@ -2709,5 +2709,8 @@
  "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Jawaban lokal, klarifikasi berdasarkan ruangan, dan pengujian mandiri menggunakan bukti yang lebih andal.",
  "Local humidity comparisons use verified room readings.": "Perbandingan kelembapan lokal menggunakan bacaan ruangan yang terverifikasi.",
  "Conversation corrections and action follow-through stay with the matching request.": "Koreksi percakapan dan tindak lanjut tindakan tetap terkait dengan permintaan yang sesuai.",
- "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Penggunaan memori hanya dihitung saat informasi diberikan, dan pencarian riwayat yang gagal menahan jawaban yang tidak pasti."
+ "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Penggunaan memori hanya dihitung saat informasi diberikan, dan pencarian riwayat yang gagal menahan jawaban yang tidak pasti.",
+ "Current room readings and comparisons support local follow-ups, and device state questions can target rooms or floors.": "Bacaan dan perbandingan ruangan saat ini mendukung pertanyaan lanjutan lokal, dan pertanyaan status perangkat dapat dibatasi ke ruangan atau lantai.",
+ "Historical replies are held back when evidence clearly contradicts the requested device or period.": "Jawaban riwayat ditahan jika bukti jelas bertentangan dengan perangkat atau periode yang diminta.",
+ "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Permintaan lelucon, ejaan, dan aritmetika yang berdiri sendiri dapat menggunakan lebih sedikit alat rumah."
 }

@@ -2709,5 +2709,8 @@
  "Local answers, room-aware clarification and self-tests use more reliable evidence.": "A helyi válaszok, a helyiséghez kötött pontosítások és az öntesztek megbízhatóbb bizonyítékokat használnak.",
  "Local humidity comparisons use verified room readings.": "A helyi páratartalom-összehasonlítás ellenőrzött szobai méréseket használ.",
  "Conversation corrections and action follow-through stay with the matching request.": "A beszélgetések javításai és a műveletek követése a megfelelő kéréshez kapcsolódnak.",
- "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "A memóriahasználat csak a felkínált adatoknál számít, a sikertelen előzménykeresés pedig visszatartja a bizonytalan válaszokat."
+ "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "A memóriahasználat csak a felkínált adatoknál számít, a sikertelen előzménykeresés pedig visszatartja a bizonytalan válaszokat.",
+ "Current room readings and comparisons support local follow-ups, and device state questions can target rooms or floors.": "Az aktuális szobai mérések és összehasonlítások támogatják a helyi követő kérdéseket, az eszközállapotok pedig szobákra vagy emeletekre szűkíthetők.",
+ "Historical replies are held back when evidence clearly contradicts the requested device or period.": "Az előzményekre vonatkozó válaszokat visszatartja, ha a bizonyítékok egyértelműen ellentmondanak a kért eszköznek vagy időszaknak.",
+ "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Az önálló vicc-, helyesírási és számítási kérések kevesebb háztartási eszközt használhatnak."
 }

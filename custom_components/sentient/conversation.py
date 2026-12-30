@@ -401,9 +401,25 @@ class BackedUpAgent(conversation.ConversationEntity):
                 from .self_check import historical_lookup
 
                 turn_meta["history_tool_seen"] = True
+                wrong_scope = False
                 if historical_lookup(content):
-                    turn_meta["looked_up"] = True
-                if (checker := turn_meta.get("checker")) is not None:
+                    # Compare the typed result with the original request, not
+                    # the second-look instruction. Only a clear mismatch
+                    # blocks this successful generic historical lookup.
+                    if name == "sentient_history" and (request := turn_meta.get("history_request")):
+                        from homeassistant.util import dt as dt_util
+
+                        from .history_scope import mismatched, requested
+
+                        try:
+                            if "named_history" not in turn_meta:
+                                turn_meta["named_history"] = requested(self.hass, *request)
+                            wrong_scope = mismatched(self.hass, turn_meta["named_history"], tool_payload(content), dt_util.utcnow())
+                        except Exception:  # noqa: BLE001 - an unknown scope is not a proved mismatch
+                            _LOGGER.debug("Couldn't compare the historical receipt scope", exc_info=True)
+                    if not wrong_scope:
+                        turn_meta["looked_up"] = True
+                if not wrong_scope and (checker := turn_meta.get("checker")) is not None:
                     payload = tool_payload(content)
                     checker.told(payload, looked=payload.get("response_type") != "action_done" and not (
                         name.startswith("Hass") and not name.startswith("HassGet")))
@@ -973,6 +989,14 @@ class BackedUpAgent(conversation.ConversationEntity):
             except Exception:  # noqa: BLE001 - measuring must never get in the way of an answer
                 pass
         from .fact_check import CONF_FACT_CHECK, DEFAULT as FACT_CHECK, Checker
+        from .self_check import CONF_SELF_CHECK, DEFAULT as SELF_CHECK
+
+        if not synthetic and self._options().get(CONF_SELF_CHECK, SELF_CHECK):
+            from homeassistant.util import dt as dt_util
+
+            # Resolve the named entity only if the provider actually uses a
+            # generic history tool. Local answers do not pay for this check.
+            turn_meta["history_request"] = (user_input.text, dt_util.utcnow())
 
         if not synthetic and self._options().get(CONF_FACT_CHECK, FACT_CHECK):
             turn_meta["checker"] = Checker(user_input.text or "")

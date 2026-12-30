@@ -336,6 +336,8 @@ class Question:
     window: str = ""  # the words, so a follow-up works out its own dates
     other: str = ""
     current: bool = False
+    scope: str = ""  # an explicit current room/floor list; never inferred from context
+    preposition: str = ""
 
 
 def _change(verb: str | None) -> str:
@@ -426,6 +428,12 @@ def _comparison(core: str) -> Question | None:
 
 
 def _core(core: str, when: str) -> Question | None:
+    from .scoped_states import requested as state_list
+
+    if (scoped := state_list(core)) is not None:
+        kind, want, mode, scope, preposition = scoped
+        return None if when else Question("list", kind, want, other=mode, current=True,
+                                          scope=scope, preposition=preposition)
     if match := _ALL.fullmatch(core):
         change = _change(match["verb"])
         if when or (match["kind"] == "lights") != (change in ("on", "off")):
@@ -541,11 +549,56 @@ _LAST_TIME = re.compile(r"when was (?:the last (?:time|one)|that|the most recent
 _THAN = re.compile(r"(?:is|was) (?:that|it) (?P<how>more|less|fewer|longer|shorter)(?: often)?")
 
 
+_EXTREME_FOLLOWUP = re.compile(
+    r"(?:and what about|and how about|what about|how about|and) (?:the )?"
+    r"(?P<level>highest|lowest|most humid|least humid|warmest|hottest|coldest|coolest)(?: room)?"
+    r"(?: right now| now| at the moment)?"
+)
+_CONDITION_FOLLOWUP = re.compile(
+    r"(?:and what about|and how about|what about|how about|and) (?:in )?(?:the )?"
+    r"(?P<name>[\w' ]{1,40}?)(?: right now| now| at the moment)?"
+)
+_FOLLOW_COMMAND = re.compile(
+    r"\b(?:turn|switch|set|start|stop|open|close|shut|lock|unlock|raise|lower|change|tell|show|play)\b"
+)
+
+
 def follow_up(text: str, prior: Question) -> Question | None:
     """A short question that only makes sense after *prior*."""
     asked = clean(text)
-    if not 0 < len(asked) <= 90 or prior.kind in ("room_conditions", "humidity_compare", "thermostat_target", "thermostat_activity", "current_power", "room_air", "motion_last", "light_brightness", "media_report", "named_humidity", "named_current"):
-        return None  # only explicit named current conditions, not a carried request for a different measure
+    if prior.kind == "list" and prior.scope:
+        from .scoped_states import follow_scope
+
+        if requested(asked) is None and (place := follow_scope(asked, prior)) is not None:
+            return replace(prior, scope=place[0], preposition=place[1])
+        return None  # never turn an earlier room/floor aggregate into an unscoped device query
+    if not 0 < len(asked) <= 90:
+        return None
+    if prior.kind in ("room_conditions", "humidity_compare", "room", "room_range"):
+        # Carry only a current measurement category, never the earlier reading or
+        # device. The caller already enforces session, owner and privacy scope;
+        # async_answer resolves and rechecks the named room and fresh sensor.
+        if requested(asked) is not None:
+            return None  # an explicit new question always wins
+        if prior.kind == "room_conditions":
+            if (match := _CONDITION_FOLLOWUP.fullmatch(asked)):
+                name = match["name"]
+                if (name not in _PRONOUN | {"here", "this room", "that room", "outside", "upstairs", "downstairs"}
+                        and not (_NOT_A_NAME.search(name) or _CONDITION_TIME.search(name)
+                                 or _FOLLOW_COMMAND.search(name) or len(name.split()) > 4 or _split(name) != (name, ""))):
+                    return replace(prior, subject=name)
+            return None
+        if (match := _EXTREME_FOLLOWUP.fullmatch(asked)):
+            level = match["level"]
+            if prior.kind == "humidity_compare" and prior.change in ("highest", "lowest"):
+                if level in ("highest", "most humid", "lowest", "least humid"):
+                    return Question("humidity_compare", change="highest" if level in ("highest", "most humid") else "lowest",
+                                    current=True)
+            if prior.kind in ("room", "room_range") and level in ("warmest", "hottest", "coldest", "coolest"):
+                return Question("room", change=level, current=True)
+        return None
+    if prior.kind in ("thermostat_target", "thermostat_activity", "current_power", "room_air", "motion_last", "light_brightness", "media_report", "named_humidity", "named_current"):
+        return None
     if match := _THAN.fullmatch(re.sub(r" than (?:it was )?yesterday$", "", asked)):
         if not asked.endswith("yesterday") or prior.kind not in ("count", "did", "long", "more", "longer") or prior.window != "today":
             return None
@@ -555,6 +608,8 @@ def follow_up(text: str, prior: Question) -> Question | None:
     if _LAST_TIME.fullmatch(asked):
         return Question("last", prior.subject, prior.change) if prior.kind in ("count", "did", "last", "more") else None
     whole = requested(asked)
+    if whole is not None and whole.kind == "list" and whole.scope:
+        return None  # a new explicit scope never inherits an earlier device or history
     if whole is not None and whole.kind in ("room_conditions", "humidity_compare", "thermostat_target", "thermostat_activity", "current_power", "room_air", "motion_last", "light_brightness", "media_report", "named_humidity", "named_current"):
         return None  # an explicit new reading is not a continuation of an earlier history/count question
     if whole is not None and whole.subject in _PRONOUN:
@@ -1366,6 +1421,9 @@ async def async_answer(hass, rt, q: Question, context, device_id=None, satellite
                 and history_origin(options, context, device_id, satellite_id, hass=hass))
 
     if not allowed():
+        if q.kind == "list" and q.scope and options.get(CONF_HOUSEHOLD_FACTS, DEFAULT):
+            return ("I can't share those device readings here." if private_history(rt, device_id, satellite_id=satellite_id)
+                    else "Please sign in to Home Assistant to check those device readings.")
         if (q.kind in ("room", "room_range") or q.kind == "warmer" and q.change == "difference") and options.get(CONF_HOUSEHOLD_FACTS, DEFAULT):
             return ("I can't share that room temperature comparison here." if private_history(rt, device_id, satellite_id=satellite_id)
                     else "Please sign in to Home Assistant to compare room temperatures.")
@@ -1392,7 +1450,12 @@ async def async_answer(hass, rt, q: Question, context, device_id=None, satellite
     readable = await _entity_read_permission(hass, context)
     now = dt_util.utcnow()
     if q.kind == "list":
-        said = _answer_list(hass, rt, q, readable)
+        if q.scope:
+            from .scoped_states import answer as scoped_state_answer
+
+            said = scoped_state_answer(hass, rt, q, readable, now)
+        else:
+            said = _answer_list(hass, rt, q, readable)
     elif q.kind == "motion_last":
         said = await motion_history.answer(hass, rt, q.subject, q.change, readable, now, context, allowed)
     elif q.kind == "room_air":
