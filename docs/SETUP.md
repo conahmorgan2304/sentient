@@ -191,7 +191,11 @@ On by default, all under *Brain & system → Mind*:
   two weeks.
 - **Check back on things** — follow-ups voices set, and watches that run out closed off out loud.
 - **Curiosity** — at most one question a day, answers saved as memories.
-- **Overnight reflection** — one AI call a night (time is a setting); new memories, morning
+- **Overnight reflection** — one scheduled attempt each local day (time is a setting); after a
+  restart or temporary contention, an explicitly enabled reflection may start up to 30 minutes
+  late, only within the configured quiet hours and on the same day. A saved day marker prevents
+  duplicate scheduled calls after a failure or restart; an interrupted attempt is not retried.
+  New memories, morning
   thoughts and a question.
 
 ## 8. Phones

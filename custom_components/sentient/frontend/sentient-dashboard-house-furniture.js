@@ -169,6 +169,21 @@ export const FURNITURE = {
   kitchenbin:["Kitchen bin", .36, .36, (w,d)=>{const r=Math.min(w,d)*.46,x=w/2,z=d*.46;return [
     tin(x,z,r*.94,0,.06,.9,GLASS),tin(x,z,r,.06,.61,1.2,STEEL,.94),tin(x,z,r,.61,.65,.86,GLASS),
     bit(w*.3,.045,d*.88,w*.7,.075,d,1.2,STEEL)];}],
+  cattree:["Cat tree", .6, .65, (w,d)=>{
+    const r=Math.min(w,d), post=(x,z,y0,y1)=>tin(w*x,d*z,r*.065,y0,y1,1.1,OAK);
+    return [box(0,0,0,w,.055,d,.9,CLOTH),post(.22,.22,.055,.48),post(.78,.74,.055,.48),
+      box(w*.08,.48,d*.06,w*.92,.54,d*.92,1.05,LINEN),post(.22,.22,.54,.99),post(.76,.7,.54,.84),
+      box(w*.48,.84,d*.48,w*.98,.9,d*.98,.95,LINEN),box(w*.04,.99,d*.03,w*.57,1.06,d*.58,1.25,CLOTH),
+      bit(w*.04,1.06,d*.03,w*.57,1.17,d*.12,1.12,CLOTH),bit(w*.04,1.06,d*.12,w*.13,1.17,d*.58,1.12,CLOTH)];
+  }],
+  officechair:["Office chair", .65, .65, (w,d)=>{
+    const cx=w/2,cz=d/2,r=Math.min(w,d);
+    return [box(w*.08,.07,d*.44,w*.92,.11,d*.56,.8,STEEL),box(w*.44,.07,d*.08,w*.56,.11,d*.92,.8,STEEL),
+      ...[[.11,.5],[.89,.5],[.5,.11],[.5,.89]].map(([x,z])=>tin(w*x,d*z,r*.055,0,.085,.8,GLASS)),
+      tin(cx,cz,r*.095,.11,.44,1.15,STEEL),box(w*.14,.44,d*.18,w*.86,.53,d*.83,1.12,CLOTH),
+      box(w*.17,.51,d*.06,w*.83,.99,d*.2,1,CLOTH),bit(w*.23,.58,d*.04,w*.77,.91,d*.06,1.2,STEEL),
+      ...[.05,.86].flatMap(x=>[box(w*x,.53,d*.42,w*(x+.09),.67,d*.53,.9,STEEL),box(w*x,.67,d*.28,w*(x+.09),.72,d*.69,1.1,CLOTH)])];
+  }],
   /* things that switch on: small ones stand on whatever is under them (settle) */
   kettle:["Kettle", .2, .24, (w, d) => { const r = Math.min(w, d) * .42; return [tin(w / 2, d / 2, r * 1.05, 0, .025, .8, GLASS), tin(w / 2, d / 2, r, .025, .2, 1.3, STEEL, .78), tin(w / 2, d / 2, r * .74, .2, .215, 1, GLASS), tin(w / 2, d / 2, r * .16, .215, .235, 1, GLASS),
     bit(w / 2 - .012, .05, d / 2 - r * 1.5, w / 2 + .012, .2, d / 2 - r * 1.28, .9, GLASS), bit(w / 2 - .012, .19, d / 2 - r * 1.5, w / 2 + .012, .21, d / 2 - r * .6, .9, GLASS), bit(w / 2 - .018, .15, d / 2 + r * .7, w / 2 + .018, .185, d / 2 + r * 1.2, 1.3, STEEL)]; }],

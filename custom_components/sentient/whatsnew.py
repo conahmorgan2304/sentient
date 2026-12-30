@@ -15,6 +15,12 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.30.0": [
+        "Add a barbecue, rotary washing line, sun lounger, water butt, cat tree and office chair to the house model.",
+        "Overnight reflection catches up within its quiet window after a restart, without repeating a scheduled AI request.",
+        "Automatic integration reloads require newly verified recovery evidence; missing readings never count as success.",
+        "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.",
+    ],
     "2.29.0": [
         "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.",
         "Local AI learning can compare real single-language briefings without replacing the spoken answer.",

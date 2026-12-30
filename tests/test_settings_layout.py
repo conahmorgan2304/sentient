@@ -62,3 +62,24 @@ def test_media_player_voice_is_visible_without_expanding_settings():
     voice = next(s for s in SECTIONS["voice"] if "tts_entity" in s["names"])
     assert voice["open"]
     assert "speakers" in voice["names"]
+
+
+def test_voice_backup_dependencies_are_presentation_only():
+    from custom_components.sentient.const import FIXED_SETTINGS
+    from custom_components.sentient.websocket import _fine_tune
+
+    expected = {
+        "speech_hears_backup": "home_speech",
+        "speech_speaks_backup": "home_speech",
+        "speech_speaks_backup_voice": "home_speech",
+        "instant_command_kinds": "local_commands",
+        "voice_slow_seconds": "voice_run_health",
+    }
+    assert {name: DEPENDS[name] for name in expected} == expected
+    assert not set(expected) & FIXED_SETTINGS
+    assert not set(expected.values()) & FIXED_SETTINGS
+    assert not {"speech_hears", "speech_speaks"} & DEPENDS.keys()
+    sections = _fine_tune("voicebackup")["sections"]
+    assert {"speech_hears", "speech_speaks", "home_speech"} <= set(sections[0]["names"])
+    assert sections[0]["open"] and not sections[1]["open"]
+    assert set(sections[1]["names"]) == {key for key in expected if key.startswith("speech_")}

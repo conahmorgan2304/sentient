@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.util import dt as dt_util
 from homeassistant.util.yaml import load_yaml
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
@@ -76,26 +76,42 @@ async def test_it_gives_up_when_restarting_doesnt_help(hass: HomeAssistant, free
     assert any("still isn't right" in line for line in (rt.health.async_check(), rt.health.describe())[1])
 
 
-@pytest.mark.parametrize("mode,worked,acts", [("auto", 2, True), ("auto", 1, False), ("ask", 5, False), ("off", 5, False)])
-async def test_by_itself_only_when_chosen_and_proven(hass: HomeAssistant, freezer, mode, worked, acts):
+@pytest.mark.parametrize("mode,worked,verified,acts", [
+    ("auto", 9, 2, True), ("auto", 2, None, False), ("auto", 5, 1, False),
+    ("ask", 5, 5, False), ("off", 5, 5, False),
+])
+async def test_by_itself_only_when_chosen_and_proven(hass: HomeAssistant, freezer, mode, worked, verified, acts):
     rt = (await _setup(hass, self_repair=mode)).runtime_data
     entry = await _broken(hass, rt)
-    rt.self_repair.record[entry.entry_id] = {"worked": worked, "failed": 0, "failed_running": 0, "tries": []}
+    record = rt.self_repair.record[entry.entry_id] = {"worked": worked, "failed": 0, "failed_running": 0, "tries": []}
+    if verified is not None:
+        record["verified_worked"] = verified
+    summary = rt.self_repair.summary()
+    assert summary["worked"] == worked
+    assert summary["verified_worked"] == (verified or 0)
+    assert summary["historical_worked_without_verification"] == worked - (verified or 0)
+    assert summary["verified_required_per_integration"] == 2
     with await _reload(hass, freezer, entry, True) as reload:
         _look(rt, freezer)
         await hass.async_block_till_done(wait_background_tasks=True)
         assert reload.await_count == acts
     assert len(rt.ideas.open) == (0 if acts or mode == "off" else 1)
     if acts:
-        assert "by itself" in str(rt.timeline.items)
+        assert "by itself, because it has worked 2 times before" in str(rt.timeline.items)
         await _settle(hass, freezer)
+        assert record["worked"] == worked + 1
+        assert record["verified_worked"] == verified + 1
+    elif mode == "auto" and verified is None:
+        assert "worked" not in rt.ideas.listing()[0]["because"]
+        assert record["worked"] == worked
+        assert "verified_worked" not in record
 
 
 @pytest.mark.parametrize("domain", ["lock", "alarm_control_panel", "siren"])
 async def test_locks_and_alarms_are_only_reported(hass: HomeAssistant, freezer, domain):
     rt = (await _setup(hass, self_repair="auto")).runtime_data
     entry = await _broken(hass, rt, entity_domain=domain)
-    rt.self_repair.record[entry.entry_id] = {"worked": 9, "tries": []}
+    rt.self_repair.record[entry.entry_id] = {"worked": 9, "verified_worked": 9, "tries": []}
     with await _reload(hass, freezer, entry, True) as reload:
         _look(rt, freezer)
         await hass.async_block_till_done(wait_background_tasks=True)
@@ -186,3 +202,81 @@ async def test_an_edit_that_doesnt_load_is_put_back(hass: HomeAssistant, tmp_pat
         assert "put it back" in out["error"] and await hass.async_add_executor_job(load_yaml, path) == [PORCH]
     finally:
         patcher.stop()
+
+
+@pytest.mark.parametrize(("readings", "outcome"), [
+    (["on", "on", "unknown"], "helped"),
+    (["on", "unknown", "unavailable"], "unverified"),
+    (["unknown", "unknown", "unknown"], "unverified"),
+    (["restored", "assumed", "stale"], "unverified"),
+    (["missing", "missing", "missing"], "unverified"),
+    (["already_back", "already_back", "unknown"], "unverified"),
+    (["unavailable", "unavailable", "unknown"], "did not help"),
+    (["unavailable", "unavailable", "on"], "did not help"),
+    (["replaced", "unknown", "on"], "unverified"),
+    (["link_off", "unknown", "unavailable"], "did not help"),
+    (["incidental", "unknown", "unavailable"], "did not help"),
+])
+async def test_reload_only_learns_from_fresh_same_source_device_readings(hass, freezer, readings, outcome):
+    rt = (await _setup(hass)).runtime_data
+    entry = await _broken(hass, rt)
+    entry.mock_state(hass, ConfigEntryState.LOADED)
+    entry.supports_unload = True
+    rt.self_repair.record[entry.entry_id] = {"worked": 3, "verified_worked": 1, "tries": []}
+    devices, entities, links, incidental = [], [], {}, {}
+    for i, reading in enumerate(readings):
+        device = dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, identifiers={("plugs", f"device{i}")})
+        entity = er.async_get(hass).async_get_or_create("switch", "plugs", f"plug{i}", config_entry=entry, device_id=device.id)
+        devices.append(device.id)
+        entities.append(entity)
+        hass.states.async_set(entity.entity_id, "on" if reading in ("stale", "already_back") else "unavailable")
+        if reading == "link_off":
+            link = er.async_get(hass).async_get_or_create("binary_sensor", "plugs", f"connection{i}", config_entry=entry, device_id=device.id)
+            links[i] = link.entity_id
+            hass.states.async_set(link.entity_id, "off", {"device_class": "connectivity"})
+        if reading == "incidental":
+            sensor = er.async_get(hass).async_get_or_create("sensor", "plugs", f"incidental{i}", config_entry=entry, device_id=device.id)
+            incidental[i] = sensor.entity_id
+            hass.states.async_set(sensor.entity_id, "20")
+    async def reload(_entry_id):
+        return True
+    with patch.object(rt.self_repair, "_offline", return_value={entry.entry_id: devices}), patch.object(
+        hass.config_entries, "async_reload", AsyncMock(side_effect=reload)
+    ) as call:
+        _look(rt, freezer)
+        [idea] = rt.ideas.listing()
+        # The waiting suggestion has stale device metadata; the actual fault must replace it.
+        rt.ideas.open[0]["data"]["devices"] = ["obsolete-device"]
+        assert (await rt.ideas.async_answer(idea["id"], True))["changed"]
+        call.assert_awaited_once_with(entry.entry_id)
+        assert rt.ideas.done[-1]["data"]["devices"] == devices
+        freezer.tick(timedelta(seconds=1))
+        for i, (entity, reading) in enumerate(zip(entities, readings, strict=True)):
+            if reading == "missing":
+                hass.states.async_remove(entity.entity_id)
+            elif reading == "stale":
+                pass
+            elif reading == "already_back":
+                hass.states.async_set(entity.entity_id, "on")
+            elif reading == "replaced":
+                er.async_get(hass).async_remove(entity.entity_id)
+                replacement = er.async_get(hass).async_get_or_create("switch", "plugs", "replacement", config_entry=entry,
+                                                                      device_id=devices[i])
+                hass.states.async_set(replacement.entity_id, "on")
+            elif reading in ("restored", "assumed"):
+                hass.states.async_set(entity.entity_id, "on", {"restored" if reading == "restored" else "assumed_state": True})
+            elif reading == "link_off":
+                hass.states.async_set(entity.entity_id, "on")
+                hass.states.async_set(links[i], "off", {"device_class": "connectivity"})
+            elif reading == "incidental":
+                hass.states.async_set(entity.entity_id, "unavailable")
+                hass.states.async_set(incidental[i], "21")
+            else:
+                hass.states.async_set(entity.entity_id, reading)
+        await _settle(hass, freezer)
+    assert rt.ideas.done[-1]["outcome"] == outcome
+    rec = rt.self_repair.record[entry.entry_id]
+    assert rec["worked"] == 3 + int(outcome == "helped")
+    assert rec["verified_worked"] == 1 + int(outcome == "helped")
+    assert rec.get("failed", 0) == int(outcome == "did not help")
+    assert rec.get("failed_running", 0) == int(outcome == "did not help")

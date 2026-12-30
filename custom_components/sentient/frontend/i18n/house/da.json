@@ -2498,5 +2498,17 @@
  "No clear straight span found for this fence.": "Der blev ikke fundet et frit, lige stykke til dette hegn.",
  "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.": "Forhåndsvis og placér dekorative hegn ved frie, hævede havekanter, så porte og trapper holdes fri i modellen.",
  "Local AI learning can compare real single-language briefings without replacing the spoken answer.": "Lokal AI-læring kan sammenligne reelle orienteringer på ét sprog uden at erstatte det talte svar.",
- "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "Grupperede kameragennemgange vedhæfter ikke længere et uvedkommende hændelsesbillede eller klip som bevis for hele resuméet."
+ "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "Grupperede kameragennemgange vedhæfter ikke længere et uvedkommende hændelsesbillede eller klip som bevis for hele resuméet.",
+ "{a} of {b} devices confirmed recovered": "{a} af {b} enheder bekræftet genoprettet",
+ "{a} of {b} devices confirmed unavailable": "{a} af {b} enheder bekræftet utilgængelige",
+ "Barbecue": "Grill",
+ "Rotary washing line": "Roterende tørrestativ",
+ "Sun lounger": "Solstol",
+ "Water butt": "Regnvandstønde",
+ "Cat tree": "Kradsetræ til kat",
+ "Office chair": "Kontorstol",
+ "Add a barbecue, rotary washing line, sun lounger, water butt, cat tree and office chair to the house model.": "Tilføj grill, roterende tørrestativ, solstol, regnvandstønde, kradsetræ til kat og kontorstol til husmodellen.",
+ "Overnight reflection catches up within its quiet window after a restart, without repeating a scheduled AI request.": "Nattens refleksion indhenter arbejdet inden for den stille periode efter en genstart uden at gentage en planlagt AI-anmodning.",
+ "Automatic integration reloads require newly verified recovery evidence; missing readings never count as success.": "Automatisk genindlæsning af integrationer kræver nyligt bekræftede beviser for genopretning; manglende målinger tæller aldrig som succes.",
+ "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "Stemmeindstillinger skjuler valg kun til reservebrug og diagnostik, indtil den tilhørende funktion aktiveres, og bevarer gemte værdier."
 }

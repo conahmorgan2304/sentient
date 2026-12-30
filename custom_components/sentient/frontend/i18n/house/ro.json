@@ -2498,5 +2498,17 @@
  "No clear straight span found for this fence.": "Nu s-a găsit o porțiune dreaptă liberă pentru acest gard.",
  "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.": "Previzualizează și amplasează garduri decorative lângă marginile înălțate libere ale grădinii, lăsând porțile și scările neobstrucționate în model.",
  "Local AI learning can compare real single-language briefings without replacing the spoken answer.": "Învățarea AI locală poate compara informări reale într-o singură limbă fără să înlocuiască răspunsul rostit.",
- "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "Evaluările grupate ale camerelor nu mai atașează miniatura sau clipul unui eveniment fără legătură ca dovadă pentru întregul rezumat."
+ "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "Evaluările grupate ale camerelor nu mai atașează miniatura sau clipul unui eveniment fără legătură ca dovadă pentru întregul rezumat.",
+ "{a} of {b} devices confirmed recovered": "Restabilire confirmată pentru {a} din {b} dispozitive",
+ "{a} of {b} devices confirmed unavailable": "Indisponibilitate confirmată pentru {a} din {b} dispozitive",
+ "Barbecue": "Grătar",
+ "Rotary washing line": "Uscător de rufe rotativ",
+ "Sun lounger": "Șezlong",
+ "Water butt": "Butoi pentru apă de ploaie",
+ "Cat tree": "Ansamblu de cățărat pentru pisici",
+ "Office chair": "Scaun de birou",
+ "Add a barbecue, rotary washing line, sun lounger, water butt, cat tree and office chair to the house model.": "Adaugă un grătar, un uscător de rufe rotativ, un șezlong, un butoi pentru apă de ploaie, un ansamblu de cățărat pentru pisici și un scaun de birou în modelul casei.",
+ "Overnight reflection catches up within its quiet window after a restart, without repeating a scheduled AI request.": "Reflecția nocturnă recuperează sarcinile în intervalul său liniștit după o repornire, fără să repete o solicitare AI programată.",
+ "Automatic integration reloads require newly verified recovery evidence; missing readings never count as success.": "Reîncărcările automate ale integrărilor necesită dovezi de recuperare nou verificate; măsurătorile lipsă nu sunt niciodată considerate un succes.",
+ "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "Setările vocale ascund opțiunile exclusiv de rezervă și diagnosticare până la activarea funcției asociate, păstrând valorile salvate."
 }

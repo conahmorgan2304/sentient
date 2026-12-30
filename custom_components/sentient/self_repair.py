@@ -13,8 +13,8 @@ Two kinds of fault that used to be only reported, or not noticed at all:
 Automations whose last runs all ended in an error, and faults with no safe remedy, go to House health in plain words.
 
 Setting "Fix its own problems" (Settings → Mind): *off*; *ask first* (the default: each remedy waits for a yes); *by
-itself once proven* (an integration is reloaded without asking once a reload has worked for it twice; automations are
-always asked about). Anything with a lock, alarm, siren or valve in it is never touched, only reported. Switching it off
+itself once proven* (an integration is reloaded without asking once a reload has verifiably worked for it twice;
+automations are always asked about). Anything with a lock, alarm, siren or valve in it is never touched, only reported. Switching it off
 clears waiting remedies; what worked before is kept.
 """
 
@@ -28,7 +28,7 @@ import re
 from typing import Any, Callable
 
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import STATE_UNAVAILABLE
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.event import async_call_later, async_track_time_interval
@@ -262,7 +262,9 @@ class SelfRepair:
             if not self._may_try(entry_id):
                 continue
             rec = self.record.get(entry_id, {})
-            worked = rec.get("worked", 0)
+            # Earlier versions could count unknown/restored readings as recovery.
+            # Keep their historical totals, but never use them as permission.
+            worked = rec.get("verified_worked", 0)
             data = {"entry_id": entry_id, "title": title, "devices": fault["devices"]}
             size = len(dr.async_entries_for_config_entry(dr.async_get(self.hass), entry_id))
             if self.mode == "auto" and (self.ideas.freedom is None or self.ideas.level("repair_reload") == "do") and worked >= PROVEN and not rec.get("failed_running") and size <= BIG:
@@ -286,10 +288,23 @@ class SelfRepair:
         entry = self.hass.config_entries.async_get_entry(entry_id)
         if not self.enabled:
             return {"error": "Fixing its own problems is switched off"}
-        if entry is None or entry_id not in self.faults():
+        fault = self.faults().get(entry_id)
+        if entry is None or fault is None:
             return {"error": f"{data['title']} has come right by itself, so there was nothing to do"}
         if self._off_limits(entry_id) or entry_id in self._checks:
             return {"error": f"I can't restart {data['title']} now"}
+        # A waiting suggestion may describe an older set of offline devices. Judge only
+        # the fault that actually prompted the approved reload, and bind its sources.
+        devices = list(dict.fromkeys(fault["devices"]))
+        data["devices"] = devices
+        started = dt_util.utcnow()
+        sources = {}
+        for device in devices:
+            source = self._sources(entry_id, device)
+            # Health may still list a device that came back while the idea was pending.
+            # An unknown or already readable starting state cannot prove a recovery.
+            before = self._back(entry_id, device, source, datetime.min.replace(tzinfo=started.tzinfo))
+            sources[device] = source if before is False else ()
         rec = self.record.setdefault(entry_id, {"worked": 0, "failed": 0, "failed_running": 0, "tries": []})
         rec["tries"] = [*(rec.get("tries") or []), dt_util.utcnow().isoformat()][-10:]
         rec["title"] = data["title"]
@@ -303,39 +318,84 @@ class SelfRepair:
         @callback
         def _look(_now: datetime) -> None:
             self._checks.pop(entry_id, None)
-            self._judge(entry_id, data["title"], data.get("devices") or [])
+            self._judge(entry_id, data["title"], sources, started)
 
         self._checks[entry_id] = async_call_later(self.hass, CHECK_AFTER, _look)
         n = data.get("by_itself")
         return {"note": (f"by itself, because it has worked {n} times before" if n else "you said yes") + "; checking it in three minutes"}
 
-    def _back(self, device_id: str) -> bool:
-        """Any of the device's own entities has a reading again."""
-        states = [self.hass.states.get(e.entity_id) for e in er.async_entries_for_device(er.async_get(self.hass), device_id)
-                  if e.entity_category is None]
-        return any(s is not None and s.state != STATE_UNAVAILABLE for s in states)
+    def _entities(self, entry_id: str, device_id: str) -> list:
+        return [e for e in er.async_entries_for_device(er.async_get(self.hass), device_id)
+                if e.config_entry_id == entry_id and not e.disabled_by and e.domain != "update"]
+
+    def _sources(self, entry_id: str, device_id: str) -> tuple:
+        return tuple(sorted((e.id, e.unique_id, e.platform) for e in self._entities(entry_id, device_id)))
+
+    def _back(self, entry_id: str, device_id: str, source: tuple, started: datetime) -> bool | None:
+        """True/false only from a genuine reading from the same device after the reload began."""
+        from .health import PRIMARY_DOMAINS
+
+        if not source or self._sources(entry_id, device_id) != source:
+            return None
+        entries = self._entities(entry_id, device_id)
+        now = dt_util.utcnow()
+
+        def fresh(state):
+            return (state is not None and started < state.last_reported <= now
+                    and not state.attributes.get("restored") and not state.attributes.get("assumed_state"))
+
+        # Like House health, an explicit lost connection overrides a cached reading,
+        # and the main entity takes priority over incidental cloud/diagnostic sensors.
+        states = [(e, self.hass.states.get(e.entity_id)) for e in entries]
+        connections = [s for e, s in states if e.domain == "binary_sensor" and (
+            (e.device_class or e.original_device_class) == "connectivity"
+            or (s is not None and s.attributes.get("device_class") == "connectivity"))]
+        if any(fresh(s) and s.state == "off" for s in connections):
+            return False
+        if any(not fresh(s) or s.state != "on" for s in connections):
+            return None
+        mains = [s for e, s in states if e.entity_category is None and e.domain in PRIMARY_DOMAINS]
+        judged = mains or [s for e, s in states if e.entity_category is None]
+        if any(fresh(s) and s.state not in (STATE_UNKNOWN, STATE_UNAVAILABLE, "") for s in judged):
+            return True
+        if judged and all(fresh(s) and s.state == STATE_UNAVAILABLE for s in judged):
+            return False
+        return None
 
     @callback
-    def _judge(self, entry_id: str, title: str, devices: list[str]) -> bool:
+    def _judge(self, entry_id: str, title: str, sources: dict[str, tuple], started: datetime) -> bool | None:
         entry = self.hass.config_entries.async_get_entry(entry_id)
-        if entry is None:
-            return False
-        back = sum(1 for d in devices if self._back(d))
-        worked = entry.state is ConfigEntryState.LOADED and (not devices or back * 2 > len(devices))
+        devices = len(sources)
+        back = down = 0
+        worked = None
+        why = f"I couldn't verify whether the repair to {title} held."
+        if entry is not None and entry.state is ConfigEntryState.LOADED:
+            results = [self._back(entry_id, device, source, started) for device, source in sources.items()]
+            back = results.count(True)
+            down = results.count(False)
+            if not devices or back * 2 > devices:
+                worked = True
+                why = f"{back} of {devices} devices confirmed recovered" if devices else "it's running again"
+            elif (devices - down) * 2 <= devices:
+                # Even all unknown devices recovering could not change the majority.
+                worked = False
+                why = f"{down} of {devices} devices confirmed unavailable"
+        elif entry is not None and entry.state is ConfigEntryState.SETUP_ERROR:
+            worked = False
+            why = "it still won't start"
+
         rec = self.record.setdefault(entry_id, {"worked": 0, "failed": 0, "failed_running": 0, "tries": []})
-        if worked:
+        if worked is True:
             rec["worked"] = rec.get("worked", 0) + 1
+            rec["verified_worked"] = rec.get("verified_worked", 0) + 1
             rec["failed_running"] = 0
-            why = f"{back} of {len(devices)} devices are back" if devices else "it's running again"
-        else:
+        elif worked is False:
             rec["failed"] = rec.get("failed", 0) + 1
             rec["failed_running"] = rec.get("failed_running", 0) + 1
-            why = (f"only {back} of {len(devices)} devices came back" if entry.state is ConfigEntryState.LOADED
-                   else "it still won't start")
         self._save()
         item = next((d for d in reversed(self.ideas.done) if d["id"] == f"repair:reload:{entry_id}" and d["outcome"] is None), None)
         if item is not None:
-            self.ideas.settle(item, "helped" if worked else "did not help", why)
+            self.ideas.settle(item, "helped" if worked is True else "did not help" if worked is False else "unverified", why)
         rt = self._rt()
         if rt is not None and getattr(rt, "health", None) is not None:
             rt.health.async_check()
@@ -464,8 +524,13 @@ class SelfRepair:
         return [*self._gave_up, *self._advice] if self.enabled else []
 
     def summary(self) -> dict[str, Any]:
+        worked = sum(r.get("worked", 0) for r in self.record.values())
+        verified = sum(r.get("verified_worked", 0) for r in self.record.values())
         return {"mode": self.mode,
-                "worked": sum(r.get("worked", 0) for r in self.record.values()),
+                "worked": worked,
+                "verified_worked": verified,
+                "historical_worked_without_verification": worked - verified,
+                "verified_required_per_integration": PROVEN,
                 "failed": sum(r.get("failed", 0) for r in self.record.values()),
                 "last_look": self.last_look.isoformat() if self.last_look else None}
 

@@ -458,3 +458,222 @@ async def test_without_upkeep_nothing_is_corrected(reflection):
         await obj.async_reflect()
     assert 'outdated' not in seen['data']['structure'] and f'[{said.id}]' not in seen['data']['instructions']
     assert rt.memory.get(said.id).text == 'The window cleaner comes on Tuesdays'
+
+
+async def test_overdue_reflection_after_real_reload_runs_once_and_records_before_dispatch(hass, freezer):
+    from tests.test_brain import _setup
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to("2026-12-30T04:24:00+00:00")
+    entry = await _setup(hass, reflection=True, reflection_time="04:30:00",
+                         quiet_start="21:00:00", quiet_end="08:00:00")
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    freezer.move_to("2026-12-30T04:31:05+00:00")
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    obj = entry.runtime_data.reflection
+
+    async def service(*args):
+        # Read from the real atomic store before any provider dispatch.
+        assert await obj._schedule_store.async_load() == {"day": "2026-12-30"}
+        return {"data": {}}
+
+    with patch.object(obj, "_material", return_value=(["Yesterday's recorded event"], [])), \
+            patch("custom_components.sentient.reflection.async_generate", AsyncMock(side_effect=service)) as ai:
+        obj._tick(dt_util.now())
+        obj._tick(dt_util.now())
+        await obj._scheduled_task
+        assert obj.last is not None
+        ai.assert_awaited_once()
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        freezer.move_to("2026-12-30T04:32:05+00:00")
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        restored = entry.runtime_data.reflection
+        # Even if the successful result was not persisted (or was forgotten),
+        # the actual scheduled attempt is already committed.
+        restored.last = None
+        restored._tick(dt_util.now())
+        assert restored._scheduled_task is None
+        ai.assert_awaited_once()
+
+
+@pytest.mark.parametrize("failure", ["provider_error", "interrupted", "privacy_during_marker"])
+async def test_reflection_schedule_does_not_replay_failed_or_interrupted_attempt_after_reload(hass, freezer, failure):
+    from tests.test_brain import _setup
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to("2026-12-30T04:30:05+00:00")
+    entry = await _setup(hass, reflection=True, reflection_time="04:30:00",
+                         quiet_start="21:00:00", quiet_end="08:00:00")
+    rt = entry.runtime_data
+    obj = rt.reflection
+    dispatched = asyncio.Event()
+
+    async def service(*args):
+        assert await obj._schedule_store.async_load() == {"day": "2026-12-30"}
+        dispatched.set()
+        if failure == "provider_error":
+            raise RuntimeError("provider down")
+        await asyncio.Future()
+
+    actual_save = obj._schedule_store.async_save
+
+    async def save(data):
+        await actual_save(data)
+        if failure == "privacy_during_marker":
+            rt.speech._privacy_generation += 1
+
+    with patch.object(obj, "_material", return_value=(["Yesterday's recorded event"], [])), \
+            patch.object(obj._schedule_store, "async_save", side_effect=save), \
+            patch("custom_components.sentient.reflection.async_generate", AsyncMock(side_effect=service)) as ai:
+        obj._tick(dt_util.now())
+        task = obj._scheduled_task
+        if failure == "interrupted":
+            await asyncio.wait_for(dispatched.wait(), 3)
+            obj.async_stop()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+        else:
+            await task
+        assert obj.last is None
+        expected = int(failure != "privacy_during_marker")
+        assert ai.await_count == expected
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        freezer.move_to("2026-12-30T04:32:05+00:00")
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        restored = entry.runtime_data.reflection
+        restored._tick(dt_util.now())
+        assert restored._scheduled_task is None
+        assert ai.await_count == expected
+
+
+@pytest.mark.parametrize("when,setting,quiet_start,quiet_end,eligible", [
+    ("2026-12-30T04:29:59+00:00", True, "21:00:00", "08:00:00", False),
+    ("2026-12-30T04:30:05+00:00", True, "21:00:00", "08:00:00", True),
+    ("2026-12-30T04:45:05+00:00", True, "21:00:00", "08:00:00", True),
+    ("2026-12-30T05:00:00+00:00", True, "21:00:00", "08:00:00", True),
+    ("2026-12-30T05:00:05+00:00", True, "21:00:00", "08:00:00", False),
+    ("2026-12-30T04:45:05+00:00", False, "21:00:00", "08:00:00", False),
+    ("2026-12-30T04:45:05+00:00", None, "21:00:00", "08:00:00", False),
+    ("2026-12-30T04:45:05+00:00", True, "21:00:00", "04:40:00", False),
+    ("2026-12-30T04:45:05+00:00", True, "04:40:00", "08:00:00", False),
+    ("2026-12-30T04:45:05+00:00", True, "00:00:00", "00:00:00", False),
+    # Keep the original minute for an explicitly configured non-quiet time.
+    ("2026-12-30T04:30:05+00:00", True, "05:00:00", "06:00:00", True),
+])
+async def test_reflection_catchup_uses_same_day_explicit_quiet_window(hass, reflection, freezer,
+                                                              when, setting, quiet_start, quiet_end, eligible):
+    await hass.config.async_set_time_zone("Europe/London")
+    obj, rt = reflection
+    if setting is not None:
+        rt.options["reflection"] = setting
+    rt.options.update(reflection_time="04:30:00", quiet_start=quiet_start, quiet_end=quiet_end)
+    obj._schedule_ready = True
+    freezer.move_to(when)
+    assert (obj._due(dt_util.now()) is not None) is eligible
+
+
+async def test_reflection_marker_blocks_repeated_dst_hour_and_backward_clock(hass, reflection, freezer):
+    from datetime import date
+    await hass.config.async_set_time_zone("Europe/London")
+    obj, rt = reflection
+    rt.options.update(reflection=True, reflection_time="01:30:00", quiet_start="21:00:00", quiet_end="08:00:00")
+    obj._schedule_ready = True
+    freezer.move_to("2026-10-25T00:30:05+00:00")  # first 01:30 BST
+    assert obj._due(dt_util.now()) == date(2026, 10, 25)
+    obj._scheduled_day = date(2026, 10, 25)
+    freezer.move_to("2026-10-25T01:30:05+00:00")  # second 01:30 GMT
+    assert obj._due(dt_util.now()) is None
+    freezer.move_to("2026-10-24T00:30:05+00:00")  # wall clock moved back a day
+    assert obj._due(dt_util.now()) is None
+    freezer.move_to("2026-10-26T01:30:05+00:00")
+    assert obj._due(dt_util.now()) == date(2026, 10, 26)
+
+
+async def test_scheduled_reflection_defers_for_voice_guest_and_resource_headroom(hass, freezer):
+    from tests.test_brain import _setup
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to("2026-12-30T04:31:05+00:00")
+    entry = await _setup(hass, reflection=True, reflection_time="04:30:00",
+                         quiet_start="21:00:00", quiet_end="08:00:00")
+    rt = entry.runtime_data
+    obj = rt.reflection
+    with patch.object(obj, "_material", return_value=(["Yesterday's recorded event"], [])), \
+            patch("custom_components.sentient.reflection.async_generate", AsyncMock(return_value={"data": {}})) as ai, \
+            patch("custom_components.sentient.background_trial.resources_ready", return_value=False) as resources:
+        obj._tick(dt_util.now())
+        assert obj._scheduled_task is None
+        resources.return_value = True
+        with rt.ai.foreground_turn():
+            obj._tick(dt_util.now())
+            assert obj._scheduled_task is None
+        rt.speech.guest_mode = True
+        obj._tick(dt_util.now())
+        assert obj._scheduled_task is None
+        rt.speech.guest_mode = False
+        ai.assert_not_awaited()
+        assert await obj._schedule_store.async_load() is None
+        obj._tick(dt_util.now())
+        await obj._scheduled_task
+        ai.assert_awaited_once()
+
+
+@pytest.mark.parametrize("failure", ["load", "write"])
+async def test_uncertain_reflection_marker_blocks_schedule_not_manual_work(hass, freezer, failure):
+    from tests.test_brain import _setup
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to("2026-12-30T04:31:05+00:00")
+    entry = await _setup(hass, reflection=True, reflection_time="04:30:00",
+                         quiet_start="21:00:00", quiet_end="08:00:00")
+    obj = entry.runtime_data.reflection
+    with patch.object(obj, "_material", return_value=(["Yesterday's recorded event"], [])), \
+            patch("custom_components.sentient.reflection.async_generate", AsyncMock(return_value={"data": {}})) as ai:
+        if failure == "load":
+            with patch.object(obj._schedule_store, "async_load", side_effect=OSError("unreadable")):
+                await obj._load_schedule()
+            obj._tick(dt_util.now())
+            assert obj._scheduled_task is None
+        else:
+            with patch.object(obj._schedule_store, "async_save", side_effect=OSError("disk full")):
+                obj._tick(dt_util.now())
+                await obj._scheduled_task
+        assert not obj._schedule_ready
+        ai.assert_not_awaited()
+        freezer.move_to("2026-12-30T04:32:05+00:00")
+        obj._tick(dt_util.now())
+        ai.assert_not_awaited()
+        assert obj.last is None
+        await obj.async_reflect()
+        ai.assert_awaited_once()
+
+
+async def test_catchup_quiet_end_during_marker_write_prevents_dispatch(hass, freezer):
+    from tests.test_brain import _setup
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to("2026-12-30T04:31:05+00:00")
+    entry = await _setup(hass, reflection=True, reflection_time="04:30:00",
+                         quiet_start="21:00:00", quiet_end="04:32:00")
+    obj = entry.runtime_data.reflection
+    actual_save = obj._schedule_store.async_save
+
+    async def save(data):
+        await actual_save(data)
+        freezer.move_to("2026-12-30T04:32:05+00:00")
+
+    with patch.object(obj._schedule_store, "async_save", side_effect=save), \
+            patch.object(obj, "_material", return_value=(["Yesterday's recorded event"], [])), \
+            patch("custom_components.sentient.reflection.async_generate", AsyncMock(return_value={"data": {}})) as ai:
+        obj._tick(dt_util.now())
+        await obj._scheduled_task
+        ai.assert_not_awaited()
+    assert obj.last is None
+    assert await obj._schedule_store.async_load() == {"day": "2026-12-30"}
+
+
+async def test_reflection_does_not_catch_up_yesterday_after_midnight(hass, reflection, freezer):
+    await hass.config.async_set_time_zone("Europe/London")
+    obj, rt = reflection
+    rt.options.update(reflection=True, reflection_time="23:55:00", quiet_start="21:00:00", quiet_end="08:00:00")
+    obj._schedule_ready = True
+    freezer.move_to("2026-12-30T00:05:00+00:00")
+    assert obj._due(dt_util.now()) is None

@@ -74,3 +74,36 @@ async def test_one_tap_wizard_fills_suggestions_but_never_over_a_choice(hass: Ho
     assert opts["ai_task_entity"] == "ai_task.other"  # already chosen: kept
     assert "speakers" in res["filled"] and "ai_task_entity" not in res["filled"]
     assert not opts.get("wizard_done")  # the person still hears the test line and finishes
+
+
+async def test_voice_visibility_preserves_stored_values_and_optional_switches(hass, hass_ws_client):
+    existing = {
+        "speech_hears": "stt.main", "speech_speaks": "tts.main",
+        "speech_hears_backup": "stt.local", "speech_speaks_backup": "tts.local",
+        "speech_speaks_backup_voice": "saved voice",
+        "instant_command_kinds": ["heating", "volume"], "voice_slow_seconds": 7,
+    }
+    switches = {"home_speech": False, "local_commands": False, "voice_run_health": False}
+    entry = await _setup(hass, options={**existing, **switches})
+    ws = await hass_ws_client(hass)
+    async def read(number):
+        await ws.send_json({"id": number, "type": "sentient/settings"})
+        result = (await ws.receive_json())["result"]
+        fields = {f["name"] for g in result["groups"] for f in g["schema"]}
+        assert set(existing) | set(switches) <= fields
+        assert all(result["data"][k] == v for k, v in existing.items())
+        return result["data"]
+
+    values = await read(1)
+    assert all(values[k] is False for k in switches)
+    for number, on in ((2, True), (5, False), (8, True)):
+        await ws.send_json({"id": number, "type": "sentient/settings/save", "group": "voicebackup",
+                            "data": {"home_speech": on}})
+        assert (await ws.receive_json())["success"]
+        await ws.send_json({"id": number + 1, "type": "sentient/settings/save", "group": "voice",
+                            "data": {"local_commands": on, "voice_run_health": on}})
+        assert (await ws.receive_json())["success"]
+        await hass.async_block_till_done()
+        values = await read(number + 2)
+        assert all(values[k] is on for k in switches)
+        assert all(entry.options[k] == v for k, v in existing.items())
