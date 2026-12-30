@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.19.0": [
+        "Ask what a thermostat is set to and receive a verified local answer without a cloud request.",
+        "Inspect the retained timeline evidence behind an unconfirmed device request; local AI memory tidying gains more independent checks.",
+        "Create precise garden levels, choose which level to edit and add more decorative garden objects.",
+    ],
     "2.18.0": [
         "Inspect device dependencies and compare repair checks before and after a suggested fix.",
         "See which local AI jobs have passed evidence checks, and plan battery replacements from daily readings.",

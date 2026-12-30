@@ -152,8 +152,30 @@ class TaskInbox:
                     source = self._investigation_source(row, user)
                     if not source or self._binding(source) != row["binding"]:
                         continue
-            result.append({k: v for k, v in row.items() if k not in {"owner", "room", "binding", "periods"}})
+            item = {k: v for k, v in row.items() if k not in {"owner", "room", "binding", "periods", "timeline_anchor"}}
+            if row.get("timeline_anchor") and self.timeline_anchor(row["id"], user):
+                item["timeline_context_available"] = True
+            result.append(item)
         return result
+
+    def timeline_anchor(self, key, user):
+        """Return only the exact, still-retained record from this owner's receipt."""
+        from .investigation import request_anchor, unconfirmed_requests
+
+        row = self._rows.get(key)
+        if (not self.visible() or not self.investigations_on() or not user or not user.is_active
+                or not user.is_admin or user.system_generated or row is None or row["owner"] != user.id
+                or row.get("kind") != "investigation" or row.get("question") not in ("availability", "availability_history")
+                or row["status"] not in ("finished", "incomplete") or not row.get("timeline_anchor")
+                or dt_util.utcnow() - _time(row["requested_at"]) >= RETENTION):
+            return None
+        source = self._investigation_source(row, user)
+        if not source or self._binding(source) != row["binding"]:
+            return None
+        start, end = _time(row.get("window_start") or row["requested_at"]), _time(row["window_end"])
+        matches = [event for _, event in unconfirmed_requests(source.entity, start, end, self.entry.runtime_data.timeline)
+                   if event.get("time") == row["timeline_anchor"]["time"] and request_anchor(event) == row["timeline_anchor"]]
+        return matches[0] if len(matches) == 1 else None
 
     def _save(self):
         # Older Home Assistant versions call the save function from a thread.
@@ -520,6 +542,14 @@ class TaskInbox:
                            ended_at=now.isoformat())
         if receipt["status"] in ("finished", "incomplete") and isinstance(row.get("summary"), str):
             receipt["summary"] = row["summary"][:800]
+            anchor = row.get("timeline_anchor")
+            if row["question"] in ("availability", "availability_history") and isinstance(anchor, dict):
+                at = _time(anchor.get("time"))
+                begin = _time(receipt.get("window_start")) or start
+                digest = anchor.get("digest")
+                if (at is not None and begin <= at < end and isinstance(digest, str)
+                        and len(digest) == 64 and all(c in "0123456789abcdef" for c in digest)):
+                    receipt["timeline_anchor"] = {"time": anchor["time"], "digest": digest}
         return True
 
     async def _start_investigation(self, owner, question, subject, hours):
@@ -640,6 +670,7 @@ class TaskInbox:
             if user is None or not current():
                 return
             start, end = _time(row.get("window_start") or row["requested_at"]), _time(row["window_end"])
+            anchor = None
             if row["question"] in ("availability", "availability_history"):
                 source = source_for(user)
                 if source is None:
@@ -670,8 +701,9 @@ class TaskInbox:
                     summary += f" Latest unavailable report at {room_heating_history._clock(proof['unavailable'][-1])}."
                 if proof["observed"]:
                     summary += f" Latest usable report at {room_heating_history._clock(proof['observed'][-1])}."
-                summary += investigation.availability_context(source.entity, start, end, records, rt.timeline,
-                                                               proof["unavailable"])
+                context, anchor = investigation.availability_context(source.entity, start, end, records, rt.timeline,
+                                                                     proof["unavailable"])
+                summary += context
             else:
                 plan = investigation.Plan("electricity", "electricity use", "window", ("Energy dashboard grid import",))
                 request = SimpleNamespace(context=Context(user_id=user.id), device_id=None, satellite_id=None)
@@ -696,7 +728,8 @@ class TaskInbox:
                 if dt_util.utcnow() > deadline:
                     self._end(key, "expired")
                 else:
-                    self._end(key, status, checkpoint=2, summary=summary[:800])
+                    self._end(key, status, checkpoint=2, summary=summary[:800],
+                              **({"timeline_anchor": anchor} if anchor else {}))
         except asyncio.CancelledError:
             raise
         except Exception:  # no provider strings, credentials or raw evidence in a task receipt

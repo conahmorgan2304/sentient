@@ -2379,5 +2379,22 @@
  "Editor files only. Templates and indirect effects are not verified.": "Vain editoritiedostot. Mallineita ja epäsuoria vaikutuksia ei ole vahvistettu.",
  "Inspect device dependencies and compare repair checks before and after a suggested fix.": "Tarkastele laitteiden riippuvuuksia ja vertaa korjaustarkistuksia ennen ehdotettua korjausta ja sen jälkeen.",
  "See which local AI jobs have passed evidence checks, and plan battery replacements from daily readings.": "Katso, mitkä paikallisen tekoälyn tehtävät ovat läpäisseet näyttöön perustuvat tarkistukset, ja suunnittele paristojen vaihdot päivittäisten lukemien perusteella.",
- "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Jaa sisähuoneet toisiinsa liittyviin osiin ja muotoile syvennyksiä siirtämättä kiinteitä varusteita."
+ "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Jaa sisähuoneet toisiinsa liittyviin osiin ja muotoile syvennyksiä siirtämättä kiinteitä varusteita.",
+ "Select garden level": "Valitse puutarhan taso",
+ "Place a level precisely": "Sijoita taso tarkasti",
+ "Choose a connected section of this outline and set its height. You can still edit its corners afterwards.": "Valitse yhtenäinen osa tästä ääriviivasta ja aseta sen korkeus. Voit muokata kulmia myöhemmin.",
+ "Side of the outline": "Ääriviivan sivu",
+ "Front": "Etu",
+ "Left": "Vasen",
+ "Right": "Oikea",
+ "Share of its width or depth (%)": "Osuus leveydestä tai syvyydestä (%)",
+ "New ground height (m)": "Uusi maanpinnan korkeus (m)",
+ "Add level": "Lisää taso",
+ "Choose a connected section and a valid height between −3 and 3 metres.": "Valitse yhtenäinen osa ja kelvollinen korkeus −3 ja 3 metrin väliltä.",
+ "Stone wall": "Kivimuuri",
+ "Raised flower planter": "Korotettu kukkalaatikko",
+ "Wheelie bin": "Pyörällinen jäteastia",
+ "Ask what a thermostat is set to and receive a verified local answer without a cloud request.": "Kysy, mihin lämpötilaan termostaatti on asetettu, ja saat paikallisesti varmennetun vastauksen ilman pilvipalvelupyyntöä.",
+ "Inspect the retained timeline evidence behind an unconfirmed device request; local AI memory tidying gains more independent checks.": "Tarkastele vahvistamattoman laitepyynnön taustalla olevia aikajanalle tallennettuja tietoja; paikallisen tekoälyn muistin siistimiseen lisätään riippumattomia tarkistuksia.",
+ "Create precise garden levels, choose which level to edit and add more decorative garden objects.": "Luo puutarhaan tarkat korkeustasot, valitse muokattava taso ja lisää uusia koriste-esineitä."
 }

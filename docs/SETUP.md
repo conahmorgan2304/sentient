@@ -305,7 +305,14 @@ decision agreements, independent local guards and administrator reviews separate
 A story's two answers now pass through the same existing check against each
 recorded moment (length, unsupported claimed actions and figures absent from the
 record). A fault write-up's two answers go through the existing strict local
-draft check (the exact source file shown and syntactically valid Python). These
+draft check (the exact source file shown and syntactically valid Python).
+A weekly memory tidy's proposals are checked against the input snapshot for
+strict known IDs, a bounded number of removals, no overlapping operations or
+pinned changes, and an identical retained memory with the same metadata for
+each proposed removal. A rewritten sentence is not independently proven by
+this check; a failed guard means the proposal is unverified, not necessarily
+wrong, and an empty proposal may be safe but not useful. The comparison
+does not modify memory. These
 checks do not ask either model again and never change the served answer. Check
 results are retained only as bounded, anonymous pass/fail metadata for the
 current 14-day comparison window and provider/reasoning profile. Changing the model behind the same Home Assistant entity may not

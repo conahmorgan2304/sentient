@@ -2379,5 +2379,22 @@
  "Editor files only. Templates and indirect effects are not verified.": "Только файлы редактора. Шаблоны и косвенные эффекты не проверены.",
  "Inspect device dependencies and compare repair checks before and after a suggested fix.": "Проверяйте зависимости устройств и сравнивайте результаты проверки ремонта до и после предлагаемого исправления.",
  "See which local AI jobs have passed evidence checks, and plan battery replacements from daily readings.": "Узнавайте, какие задачи локального ИИ прошли проверку доказательств, и планируйте замену батареек по ежедневным показаниям.",
- "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Разделяйте внутренние помещения на соединённые части, чтобы создавать ниши и углубления без перемещения установленного оборудования."
+ "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Разделяйте внутренние помещения на соединённые части, чтобы создавать ниши и углубления без перемещения установленного оборудования.",
+ "Select garden level": "Выбрать уровень сада",
+ "Place a level precisely": "Точно разместить уровень",
+ "Choose a connected section of this outline and set its height. You can still edit its corners afterwards.": "Выберите связанную часть этого контура и задайте её высоту. Углы можно отредактировать и позже.",
+ "Side of the outline": "Сторона контура",
+ "Front": "Спереди",
+ "Left": "Слева",
+ "Right": "Справа",
+ "Share of its width or depth (%)": "Доля ширины или глубины (%)",
+ "New ground height (m)": "Новая высота грунта (м)",
+ "Add level": "Добавить уровень",
+ "Choose a connected section and a valid height between −3 and 3 metres.": "Выберите связанную часть и допустимую высоту от −3 до 3 метров.",
+ "Stone wall": "Каменная стена",
+ "Raised flower planter": "Приподнятая цветочница",
+ "Wheelie bin": "Мусорный бак на колёсах",
+ "Ask what a thermostat is set to and receive a verified local answer without a cloud request.": "Спросите, какая температура задана на термостате, и получите проверенный локальный ответ без обращения к облаку.",
+ "Inspect the retained timeline evidence behind an unconfirmed device request; local AI memory tidying gains more independent checks.": "Изучите сохранённые на шкале времени свидетельства о неподтверждённом запросе к устройству; упорядочивание памяти локальным ИИ получает дополнительные независимые проверки.",
+ "Create precise garden levels, choose which level to edit and add more decorative garden objects.": "Создавайте точные уровни высоты сада, выбирайте уровень для редактирования и добавляйте больше садовых декоративных объектов."
 }

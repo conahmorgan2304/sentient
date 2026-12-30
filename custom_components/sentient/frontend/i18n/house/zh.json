@@ -2379,5 +2379,22 @@
  "Editor files only. Templates and indirect effects are not verified.": "仅编辑器文件。未验证模板及间接影响。",
  "Inspect device dependencies and compare repair checks before and after a suggested fix.": "检查设备依赖关系，并比较建议修复前后的检查结果。",
  "See which local AI jobs have passed evidence checks, and plan battery replacements from daily readings.": "查看哪些本地 AI 任务已通过证据核验，并根据每日读数规划电池更换。",
- "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "将室内房间分成相连的区域，形成壁龛和凹处，无需移动固定设施。"
+ "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "将室内房间分成相连的区域，形成壁龛和凹处，无需移动固定设施。",
+ "Select garden level": "选择花园高度区域",
+ "Place a level precisely": "精确放置高度区域",
+ "Choose a connected section of this outline and set its height. You can still edit its corners afterwards.": "选择此轮廓内相连的区域并设置其高度，之后仍可编辑角点。",
+ "Side of the outline": "轮廓的方向",
+ "Front": "前",
+ "Left": "左",
+ "Right": "右",
+ "Share of its width or depth (%)": "宽度或深度的占比 (%)",
+ "New ground height (m)": "新地面高度（米）",
+ "Add level": "添加高度区域",
+ "Choose a connected section and a valid height between −3 and 3 metres.": "请选择相连的区域和 −3 至 3 米之间的有效高度。",
+ "Stone wall": "石墙",
+ "Raised flower planter": "高架花槽",
+ "Wheelie bin": "带轮垃圾桶",
+ "Ask what a thermostat is set to and receive a verified local answer without a cloud request.": "询问恒温器设定的温度，无需发出云端请求即可获得经过验证的本地答案。",
+ "Inspect the retained timeline evidence behind an unconfirmed device request; local AI memory tidying gains more independent checks.": "查看时间线中为未确认的设备请求保留的证据；本地 AI 的记忆整理增加了更多独立检查。",
+ "Create precise garden levels, choose which level to edit and add more decorative garden objects.": "创建精确的花园高度层级、选择要编辑的层级，并添加更多花园装饰物件。"
 }

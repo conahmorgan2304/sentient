@@ -2379,5 +2379,22 @@
  "Editor files only. Templates and indirect effects are not verified.": "Chỉ các tệp trình chỉnh sửa. Mẫu và hiệu ứng gián tiếp chưa được xác minh.",
  "Inspect device dependencies and compare repair checks before and after a suggested fix.": "Kiểm tra các phụ thuộc của thiết bị và so sánh kết quả kiểm tra sửa chữa trước và sau phương án khắc phục được đề xuất.",
  "See which local AI jobs have passed evidence checks, and plan battery replacements from daily readings.": "Xem những tác vụ AI cục bộ nào đã vượt qua kiểm tra bằng chứng và lập kế hoạch thay pin dựa trên số liệu hằng ngày.",
- "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Chia các phòng trong nhà thành những phần nối liền để tạo hốc và khoảng lõm mà không di chuyển các thiết bị cố định."
+ "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Chia các phòng trong nhà thành những phần nối liền để tạo hốc và khoảng lõm mà không di chuyển các thiết bị cố định.",
+ "Select garden level": "Chọn cao độ của vườn",
+ "Place a level precisely": "Đặt cao độ chính xác",
+ "Choose a connected section of this outline and set its height. You can still edit its corners afterwards.": "Chọn một phần liền mạch của đường viền này và đặt độ cao. Bạn vẫn có thể sửa các góc sau đó.",
+ "Side of the outline": "Cạnh đường viền",
+ "Front": "Trước",
+ "Left": "Trái",
+ "Right": "Phải",
+ "Share of its width or depth (%)": "Tỉ lệ chiều rộng hoặc chiều sâu (%)",
+ "New ground height (m)": "Độ cao mặt đất mới (m)",
+ "Add level": "Thêm cao độ",
+ "Choose a connected section and a valid height between −3 and 3 metres.": "Chọn một phần liền mạch và độ cao hợp lệ từ −3 đến 3 mét.",
+ "Stone wall": "Tường đá",
+ "Raised flower planter": "Bồn hoa nâng cao",
+ "Wheelie bin": "Thùng rác có bánh xe",
+ "Ask what a thermostat is set to and receive a verified local answer without a cloud request.": "Hỏi bộ điều nhiệt đang được đặt ở mức nhiệt độ nào và nhận câu trả lời đã được xác minh ngay trên hệ thống cục bộ mà không cần gửi yêu cầu lên đám mây.",
+ "Inspect the retained timeline evidence behind an unconfirmed device request; local AI memory tidying gains more independent checks.": "Xem bằng chứng được lưu trên dòng thời gian về yêu cầu đối với thiết bị chưa được xác nhận; việc sắp xếp bộ nhớ bằng AI cục bộ có thêm các bước kiểm tra độc lập.",
+ "Create precise garden levels, choose which level to edit and add more decorative garden objects.": "Tạo các tầng cao độ chính xác cho khu vườn, chọn tầng cần chỉnh sửa và thêm nhiều vật trang trí sân vườn hơn."
 }

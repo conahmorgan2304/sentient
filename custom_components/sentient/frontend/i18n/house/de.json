@@ -2379,5 +2379,22 @@
  "Editor files only. Templates and indirect effects are not verified.": "Nur Editor-Dateien. Vorlagen und indirekte Auswirkungen sind nicht geprüft.",
  "Inspect device dependencies and compare repair checks before and after a suggested fix.": "Prüfe Geräteabhängigkeiten und vergleiche Reparaturprüfungen vor und nach einer vorgeschlagenen Korrektur.",
  "See which local AI jobs have passed evidence checks, and plan battery replacements from daily readings.": "Sieh, welche lokalen KI-Aufgaben die Belegprüfung bestanden haben, und plane Batteriewechsel anhand der täglichen Messwerte.",
- "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Teile Innenräume in verbundene Abschnitte, um Nischen und Rücksprünge zu formen, ohne Einbauten zu verschieben."
+ "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Teile Innenräume in verbundene Abschnitte, um Nischen und Rücksprünge zu formen, ohne Einbauten zu verschieben.",
+ "Select garden level": "Gartenebene auswählen",
+ "Place a level precisely": "Ebene präzise platzieren",
+ "Choose a connected section of this outline and set its height. You can still edit its corners afterwards.": "Wähle einen zusammenhängenden Abschnitt dieses Umrisses und stelle seine Höhe ein. Seine Ecken lassen sich danach weiter bearbeiten.",
+ "Side of the outline": "Seite des Umrisses",
+ "Front": "Vorne",
+ "Left": "Links",
+ "Right": "Rechts",
+ "Share of its width or depth (%)": "Anteil der Breite oder Tiefe (%)",
+ "New ground height (m)": "Neue Geländehöhe (m)",
+ "Add level": "Ebene hinzufügen",
+ "Choose a connected section and a valid height between −3 and 3 metres.": "Wähle einen zusammenhängenden Abschnitt und eine gültige Höhe zwischen −3 und 3 Metern.",
+ "Stone wall": "Steinmauer",
+ "Raised flower planter": "Erhöhter Blumenkasten",
+ "Wheelie bin": "Mülltonne",
+ "Ask what a thermostat is set to and receive a verified local answer without a cloud request.": "Fragen Sie, auf welche Temperatur ein Thermostat eingestellt ist, und erhalten Sie eine lokal überprüfte Antwort ohne Cloud-Anfrage.",
+ "Inspect the retained timeline evidence behind an unconfirmed device request; local AI memory tidying gains more independent checks.": "Prüfen Sie die gespeicherten Belege in der Zeitleiste für eine unbestätigte Geräteanfrage; die lokale KI-Speicherbereinigung erhält weitere unabhängige Prüfungen.",
+ "Create precise garden levels, choose which level to edit and add more decorative garden objects.": "Erstellen Sie präzise Höhenebenen im Garten, wählen Sie die zu bearbeitende Ebene und fügen Sie weitere Gartendekorationen hinzu."
 }

@@ -532,3 +532,44 @@ test("House inbox queues historical availability with the selected exact device 
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 });
+
+test("House receipt opens exact retained timeline anchor and Back returns to House", {
+  skip: !chromium && !process.env.CI && "playwright isn't installed",
+}, async () => {
+  const fixture = JSON.parse(fs.readFileSync(FIXTURES[1], "utf8"));
+  Object.assign(fixture.answers.find(row => row.request.type === "sentient/heating").result, {task_inbox:true});
+  const browser = await chromium.launch();
+  try {
+    const {page, errors} = await openPage(browser, fixture, true);
+    await page.evaluate(() => {
+      const hass = window.__hass, original = hass.callWS.bind(hass);
+      const stamp = "2026-12-29T10:00:00Z";
+      hass.callWS = msg => {
+        if (msg.type === "sentient/tasks/inbox") return Promise.resolve({background_investigations:true, receipts:[
+          {id:"owner-receipt",kind:"investigation",question:"availability_history",subject:"Meter",status:"finished",
+           requested_at:stamp,summary:"One unconfirmed request",timeline_context_available:true},
+          {id:"expired-anchor",kind:"investigation",question:"availability",subject:"Other meter",status:"finished",
+           requested_at:stamp,summary:"Retained summary, evidence expired"},
+        ]});
+        if (msg.type === "sentient/timeline/context") {
+          window.__receiptReplay = msg;
+          return Promise.resolve({from:stamp,to:stamp,anchor_start:stamp,anchor_end:stamp,evidence:[],
+            items:[{time:stamp,kind:"health",text:"Exact device request",anchor:true},
+              {time:stamp,kind:"health",text:"Nearby unrelated request"}],total:2});
+        }
+        return original(msg);
+      };
+      window.__panel._show("house", true);
+    });
+    await page.waitForFunction(() => window.__panel.shadowRoot.querySelector('[data-act="taskcontext"][data-id="owner-receipt"]'));
+    assert.equal(await page.evaluate(() => window.__panel.shadowRoot.querySelectorAll('[data-act="taskcontext"]').length),1);
+    assert.ok(await tap(page,"taskcontext"));
+    await page.waitForFunction(() => window.__panel.shadowRoot.querySelector(".context-anchor")?.textContent.includes("Exact device request"));
+    assert.deepEqual(await page.evaluate(()=>window.__receiptReplay),{type:"sentient/timeline/context",receipt_id:"owner-receipt"});
+    assert.equal(await page.evaluate(()=>window.__panel.shadowRoot.querySelectorAll(".context-anchor").length),1);
+    assert.ok(await tap(page,"tlcontextback"));
+    assert.equal(await page.evaluate(()=>window.__panel._view),"house");
+    assert.equal(await page.evaluate(()=>window.__panel.shadowRoot.getElementById("tlcontext").textContent),"");
+    assert.deepEqual(errors,[]);
+  } finally { await browser.close(); }
+});

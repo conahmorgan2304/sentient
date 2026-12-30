@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.19.0
+
+- **Local heating facts:** exact current thermostat target questions use the uniquely named or configured thermostat's recent authorised reading, including valid target ranges and off mode. Ambiguous, stale, private or unavailable readings are not guessed; this does not infer current room temperature or actual heating activity. No cloud request or device action.
+- **Granite readiness:** the existing learning-only memory-tidy comparison also checks both proposals against the same original memory evidence. Only known identifiers, protected-memory rules, bounded removals and unchanged duplicate evidence can pass the conservative guard. A semantic rewrite remains unproved; no trial response can change memory or be promoted automatically.
+- **3D garden:** place raised or lowered sections precisely by side, percentage of the selected outline and exact height. Disconnected cuts are rejected without changing the existing plan. Select overlapping levels independently. Added decorative stone walls, raised flower planters and wheelie bins; not device controls or structural wall/routing evidence.
+- **Investigation evidence:** open the exact retained unconfirmed-request record behind an administrative device investigation from its private task receipt, with a highlighted anchor in the existing nearby Timeline view. Return to the receipt directly. The link is omitted when the source is missing, ambiguous, expired or no longer permitted; the record is not proof that it caused an outage. No model call or device action.
+
 ## 2.18.0
 
 - **Capability and dependency inspection:** the existing Setup Doctor can inspect an exact entity, its registered device, area and integration, Assist exposure and related configuration references. Explicitly configured sensors that cannot be read are identified without silently choosing a different sensor. Literal references are distinguished from possible registry matches; dynamic or indirect references remain unknown. Private entities, state values and configuration secrets are not disclosed by the inspection. Nothing is changed.

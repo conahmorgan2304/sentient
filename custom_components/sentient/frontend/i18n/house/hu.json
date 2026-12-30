@@ -2379,5 +2379,22 @@
  "Editor files only. Templates and indirect effects are not verified.": "Csak szerkesztőfájlok. A sablonok és közvetett hatások nincsenek ellenőrizve.",
  "Inspect device dependencies and compare repair checks before and after a suggested fix.": "Vizsgálja meg az eszközök függőségeit, és hasonlítsa össze a javítási ellenőrzéseket a javasolt javítás előtt és után.",
  "See which local AI jobs have passed evidence checks, and plan battery replacements from daily readings.": "Nézze meg, mely helyi AI-feladatok mentek át a bizonyítékok ellenőrzésén, és tervezze meg az elemcseréket a napi mérések alapján.",
- "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Ossza a belső helyiségeket összekapcsolt részekre, hogy fülkéket és beugrókat alakíthasson ki a berendezések elmozdítása nélkül."
+ "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Ossza a belső helyiségeket összekapcsolt részekre, hogy fülkéket és beugrókat alakíthasson ki a berendezések elmozdítása nélkül.",
+ "Select garden level": "Kerti szint kiválasztása",
+ "Place a level precisely": "Szint pontos elhelyezése",
+ "Choose a connected section of this outline and set its height. You can still edit its corners afterwards.": "Válasszon összefüggő részt ebből a körvonalból, és állítsa be a magasságát. Később a sarkait is szerkesztheti.",
+ "Side of the outline": "A körvonal oldala",
+ "Front": "Elöl",
+ "Left": "Bal",
+ "Right": "Jobb",
+ "Share of its width or depth (%)": "Szélesség vagy mélység aránya (%)",
+ "New ground height (m)": "Új terepmagasság (m)",
+ "Add level": "Szint hozzáadása",
+ "Choose a connected section and a valid height between −3 and 3 metres.": "Válasszon összefüggő részt és −3 és 3 méter közötti érvényes magasságot.",
+ "Stone wall": "Kőfal",
+ "Raised flower planter": "Magasított virágláda",
+ "Wheelie bin": "Kerekes szemetes",
+ "Ask what a thermostat is set to and receive a verified local answer without a cloud request.": "Kérdezze meg, milyen hőmérsékletre van állítva a termosztát, és kapjon ellenőrzött helyi választ felhőkérés nélkül.",
+ "Inspect the retained timeline evidence behind an unconfirmed device request; local AI memory tidying gains more independent checks.": "Tekintse meg a nem megerősített eszközkérés mögött megőrzött idővonali bizonyítékokat; a helyi MI memóriarendezése további független ellenőrzésekkel bővül.",
+ "Create precise garden levels, choose which level to edit and add more decorative garden objects.": "Hozzon létre pontos kerti magassági szinteket, válassza ki a szerkesztendő szintet, és adjon hozzá további kerti dísztárgyakat."
 }

@@ -192,10 +192,49 @@ async def test_past_device_investigation_fixed_window_and_private_correlated_rec
         # Only the exact device is included; no raw actor or request details.
         assert "1 unconfirmed request timestamps" in finished["summary"]
         assert "PRIVATE" not in finished["summary"]
+        assert finished["timeline_context_available"] is True and "timeline_anchor" not in finished
         assert ledger.await_args.args[1:] == (entity, (now - timedelta(hours=1)).timestamp(), now.timestamp())
+    # Simulate a retained source surviving shutdown: Timeline uses delayed
+    # writes, independently of the synchronously persisted task receipt.
+    from custom_components.sentient.storage import async_flush_pending
+
+    await async_flush_pending([rt.timeline._store])
     await hass.config_entries.async_reload(entry.entry_id)
     stored = (await _call(ws, 3, "list"))["receipts"][0]
     assert stored["id"] == job["id"] and stored["summary"] == finished["summary"]
+    assert stored["timeline_context_available"] is True
+
+    request = {"type": "sentient/timeline/context", "receipt_id": job["id"]}
+    await ws.send_json({"id": 4, **request})
+    replay = await ws.receive_json()
+    assert replay["success"], replay
+    assert [row["text"] for row in replay["result"]["items"] if row.get("anchor")] == ["PRIVATE actor detail"]
+    assert any(row["text"] == "Other device" and not row.get("anchor") for row in replay["result"]["items"])
+    assert "digest" not in str(replay["result"])
+
+    # Another administrator still cannot use the owner's private receipt.
+    from homeassistant.auth.const import GROUP_ID_ADMIN
+    from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+
+    other = await hass.auth.async_create_user("Other admin", group_ids=[GROUP_ID_ADMIN])
+    other_token = await hass.auth.async_create_refresh_token(other, "http://example.com")
+    other_ws = await hass_ws_client(hass, hass.auth.async_create_access_token(other_token))
+    await other_ws.send_json({"id": 1, **request})
+    assert not (await other_ws.receive_json())["success"]
+    rt = entry.runtime_data
+    rt.speech.guest_mode = True
+    await ws.send_json({"id": 5, **request})
+    assert not (await ws.receive_json())["success"]
+    rt.speech.guest_mode = False
+    async_expose_entity(hass, "conversation", entity, False)
+    await ws.send_json({"id": 6, **request})
+    assert not (await ws.receive_json())["success"]
+    async_expose_entity(hass, "conversation", entity, True)
+    selected = next(row for row in rt.timeline.items if row.get("entity_id") == entity and row.get("decision", {}).get("kind") == "request_evidence")
+    selected["text"] = "Replacement at the same timestamp"
+    assert "timeline_context_available" not in (await _call(ws, 7, "list"))["receipts"][0]
+    await ws.send_json({"id": 8, **request})
+    assert not (await ws.receive_json())["success"]
     # Forgetting the historical window must also remove the receipt made later.
     assert entry.runtime_data.task_inbox.forget(now - timedelta(minutes=50), (now - timedelta(minutes=20)).timestamp()) == 1
-    assert (await _call(ws, 4, "list"))["receipts"] == []
+    assert (await _call(ws, 9, "list"))["receipts"] == []

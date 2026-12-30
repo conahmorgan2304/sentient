@@ -2379,5 +2379,22 @@
  "Editor files only. Templates and indirect effects are not verified.": "Pouze soubory editoru. Šablony a nepřímé účinky nejsou ověřeny.",
  "Inspect device dependencies and compare repair checks before and after a suggested fix.": "Prozkoumejte závislosti zařízení a porovnejte kontroly oprav před navrženou opravou a po ní.",
  "See which local AI jobs have passed evidence checks, and plan battery replacements from daily readings.": "Zjistěte, které úlohy místní AI prošly kontrolou důkazů, a naplánujte výměny baterií podle denních měření.",
- "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Rozdělte vnitřní místnosti na spojené části a vytvořte výklenky bez přesouvání vybavení."
+ "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Rozdělte vnitřní místnosti na spojené části a vytvořte výklenky bez přesouvání vybavení.",
+ "Select garden level": "Vybrat úroveň zahrady",
+ "Place a level precisely": "Přesně umístit úroveň",
+ "Choose a connected section of this outline and set its height. You can still edit its corners afterwards.": "Vyberte souvislou část tohoto obrysu a nastavte její výšku. Rohy můžete později upravit.",
+ "Side of the outline": "Strana obrysu",
+ "Front": "Vpředu",
+ "Left": "Vlevo",
+ "Right": "Vpravo",
+ "Share of its width or depth (%)": "Podíl šířky nebo hloubky (%)",
+ "New ground height (m)": "Nová výška terénu (m)",
+ "Add level": "Přidat úroveň",
+ "Choose a connected section and a valid height between −3 and 3 metres.": "Vyberte souvislou část a platnou výšku mezi −3 a 3 metry.",
+ "Stone wall": "Kamenná zeď",
+ "Raised flower planter": "Vyvýšený květináč",
+ "Wheelie bin": "Popelnice na kolečkách",
+ "Ask what a thermostat is set to and receive a verified local answer without a cloud request.": "Zeptejte se, na jakou teplotu je nastaven termostat, a získejte ověřenou místní odpověď bez dotazu do cloudu.",
+ "Inspect the retained timeline evidence behind an unconfirmed device request; local AI memory tidying gains more independent checks.": "Prohlédněte si uchované důkazy na časové ose k nepotvrzenému požadavku na zařízení; úklid paměti místní AI získává další nezávislé kontroly.",
+ "Create precise garden levels, choose which level to edit and add more decorative garden objects.": "Vytvářejte přesné výškové úrovně zahrady, vybírejte úroveň k úpravě a přidávejte další zahradní dekorace."
 }

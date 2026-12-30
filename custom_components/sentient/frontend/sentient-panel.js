@@ -3384,6 +3384,7 @@
               : details[row.reason] ? T(details[row.reason]) : "";
             const timing = row.ended_at || row.requested_at;
             return `<div class="r" data-task-receipt="${esc(row.id)}"><b class="wrap">${investigation ? esc(question) + " · " : ""}${esc(T(states[row.status]))} · ${esc(timing ? day(timing) + " " + hm(timing) : "")}${interval ? `<small>${esc(interval)}</small>` : ""}${detail ? `<small>${esc(detail)}</small>` : ""}</b>
+              ${row.timeline_context_available ? `<button class="btn sm ghost" data-act="taskcontext" data-id="${esc(row.id)}">${esc(T("REVIEW TIMELINE"))}</button>` : ""}
               ${resume ? `<button class="btn sm ghost" data-act="taskresume" data-id="${esc(row.id)}">${esc(T("Resume"))}</button>` : ""}
               <button class="btn sm ghost" data-act="${row.status === "pending" ? "taskcancel" : "taskdismiss"}" data-id="${esc(row.id)}">${esc(T(row.status === "pending" ? "Cancel" : "Dismiss"))}</button></div>`;
           }).join("") || `<div class="hint">${esc(T("No task receipts yet."))}</div>`}
@@ -4191,17 +4192,17 @@
       if (this._view === "timeline" && !this._tlContext) this._drawTimeline();
     }
 
-    async _openTimelineContext(id, incident) {
+    async _openTimelineContext(id, incident, task = false) {
       const { guest, key } = this._innerScope();
       if (!id || guest || !this._hass.user?.is_admin) return;
-      const context = this._tlContext = { scope: key, incident, returning: incident ? "security" : "timeline" };
+      const context = this._tlContext = { scope: key, incident, returning: task ? "house" : incident ? "security" : "timeline" };
       if (this._view !== "timeline") this._show("timeline", true);
       else this._drawTimelineContext();
       const current = () => this.isConnected && this._tlContext === context && this._view === "timeline"
         && this._innerScope().key === key;
       try {
         const result = await this._hass.callWS({ type: "sentient/timeline/context",
-          ...(incident ? { incident_id: id } : { item_time: id }) });
+          ...(task ? { receipt_id: id } : incident ? { incident_id: id } : { item_time: id }) });
         if (!current()) return;
         if (!Array.isArray(result?.evidence) || !Array.isArray(result?.items)) context.failed = true;
         else context.result = result;
@@ -4227,7 +4228,7 @@
       }
       const { evidence, items, total } = context.result;
       const date = (iso) => new Date(iso).toLocaleString(LOCALE);
-      const row = (e, mark) => `<div class="r"><ha-icon icon="mdi:${mark ? "shield-search" : "clock-outline"}"></ha-icon><b class="wrap">
+      const row = (e, mark) => `<div class="r${e.anchor ? " context-anchor" : ""}"${e.anchor ? ' aria-current="true"' : ""}><ha-icon icon="mdi:${mark ? "shield-search" : "clock-outline"}"></ha-icon><b class="wrap">
         ${esc(e.text)}<small>${esc(date(e.time))}${e.detail ? " · " + esc(e.detail) : ""}${mark && e.source ? " · " + esc(this._hass.states?.[e.source]?.attributes?.friendly_name || String(e.source).replace(/^[a-z_]+\./, "").replace(/_/g, " ")) : ""}</small>
         ${mark ? `<small>${esc(e.status === "observed" ? "OBSERVED" : e.status === "inferred" ? "INFERRED" : "UNKNOWN")}</small>` :
           e.occurrence ? `<small>${esc(e.occurrence === "first" ? "FIRST RECORD" : "LAST RECORD")}</small>` : ""}</b></div>`;
@@ -4243,7 +4244,7 @@
     _closeTimelineContext() {
       const back = this._tlContext?.returning;
       this._tlContext = null;
-      if (back === "security") this._show("security", true);
+      if (back === "security" || back === "house") this._show(back, true);
       else this._openTimeline();
     }
 
@@ -4783,6 +4784,7 @@
       else if (act === "incidentreview") this._incidentReview(id, el.dataset.value);
       else if (act === "incidentcontext" || act === "tlcontext") this._openTimelineContext(id, act === "incidentcontext");
       else if (act === "tlcontextback") this._closeTimelineContext();
+      else if (act === "taskcontext") this._openTimelineContext(id, false, true);
       else if (act === "routereview") this._routeReviewAction(el.dataset.value, id);
       else if (act === "backgroundreview") this._backgroundReviewAction(el.dataset.value, id);
       else if (act === "routecal" || act === "routecalstatus" || act === "routecalreset")
@@ -5762,7 +5764,7 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
 .filters button b{font-weight:700;color:#7fefff;margin-left:4px} .filters button.on{color:#041016;background:#00fff7;border-color:#00fff7} .filters button.on b{color:#041016}
 .day{font-size:10px;font-weight:700;letter-spacing:.3em;color:#00fff7;margin:16px 0 8px;padding-bottom:6px;border-bottom:1px solid rgba(0,255,247,.18)}
 .tli{display:grid;grid-template-columns:48px 30px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 4px;position:relative}
-.tli.focus{background:rgba(0,255,247,.08);outline:1px solid rgba(0,255,247,.45);border-radius:10px}
+.tli.focus,.context-anchor{background:rgba(0,255,247,.08);outline:1px solid rgba(0,255,247,.45);border-radius:10px}
 .tli .tm{font-size:11px;font-weight:700;color:rgba(150,220,235,.74);text-align:right}
 .tli .dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid rgba(0,255,247,.35);background:rgba(0,255,247,.06)}
 .tli .dot ha-icon{--mdc-icon-size:15px;color:#00fff7}

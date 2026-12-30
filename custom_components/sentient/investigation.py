@@ -4,6 +4,8 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass
 from datetime import timedelta
+from hashlib import sha256
+import json
 import math
 import re
 from statistics import median
@@ -201,6 +203,25 @@ def availability_records(read, start, end):
     }
 
 
+def unconfirmed_requests(entity, start, end, timeline):
+    """Only typed unconfirmed requests for this exact device and half-open window."""
+    for row in timeline.items if timeline is not None else ():
+        if (row.get("entity_id") != entity or row.get("kind") != "health"
+                or not isinstance(decision := row.get("decision"), dict)
+                or decision.get("kind") != "request_evidence"):
+            continue
+        when = scoped_history._timed(row.get("time"))
+        if when and start <= when < end:
+            yield when, row
+
+
+def request_anchor(row):
+    # Store a digest rather than duplicating the private request text/metadata in
+    # another store. A replacement row at the same timestamp cannot be used.
+    value = {key: row.get(key) for key in ("time", "kind", "entity_id", "text", "detail", "decision")}
+    return {"time": row["time"], "digest": sha256(json.dumps(value, sort_keys=True, default=str).encode()).hexdigest()}
+
+
 def availability_context(entity, start, end, records, timeline, offline=()):
     """Independent signals for the exact device only; no actor or raw action detail."""
     from .numeric import finite_float
@@ -219,15 +240,14 @@ def availability_context(entity, start, end, records, timeline, offline=()):
         text = " House ledger was unavailable."
     else:
         text = f" House ledger retained {len(attributed)} attributed change timestamps."
-    failed = set()
-    for row in timeline.items if timeline is not None else ():
-        if (row.get("entity_id") != entity or row.get("kind") != "health"
-                or not isinstance(decision := row.get("decision"), dict)
-                or decision.get("kind") != "request_evidence"):
-            continue
-        when = scoped_history._timed(row.get("time"))
-        if when and start <= when < end:
-            failed.add(when)
+    requests = list(unconfirmed_requests(entity, start, end, timeline))
+    failed = {when for when, _ in requests}
+    anchor = None
+    if failed:
+        newest = max(failed)
+        latest = [row for when, row in requests if when == newest]
+        if len(latest) == 1:  # a timestamp shared by several requests is not an exact anchor
+            anchor = request_anchor(latest[0])
     if timeline is None:
         text += " Sentient Timeline was unavailable."
     else:
@@ -237,7 +257,7 @@ def availability_context(entity, start, end, records, timeline, offline=()):
     if offline:
         near = sum(any(abs((when - gap).total_seconds()) <= 300 for gap in offline) for when in failed)
         text += f" {near} unconfirmed request timestamps were within five minutes of an unavailable report."
-    return text + " Missing records do not prove no requests were made, and timing cannot establish the cause of an outage."
+    return text + " Missing records do not prove no requests were made, and timing cannot establish the cause of an outage.", anchor
 
 
 async def _availability(hass, rt, plan, permit, readable):

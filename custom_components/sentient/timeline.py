@@ -386,7 +386,7 @@ class Timeline:
         recent.sort(key=lambda record: record[0], reverse=True)
         return [item for _, item in recent[:limit]]
 
-    def context_window(self, start: datetime, end: datetime, limit: int = 200) -> dict[str, Any]:
+    def context_window(self, start: datetime, end: datetime, limit: int = 200, *, anchor_item=None) -> dict[str, Any]:
         """Read retained records around a moment or incident, never infer unrecorded activity.
 
         A held remark can have a first and last occurrence; only those two timestamps
@@ -407,12 +407,13 @@ class Timeline:
                     "time": stamp, "kind": item["kind"], "text": item["text"],
                     **({"detail": item["detail"]} if item.get("detail") else {}),
                     **({"occurrence": occurrence} if occurrence else {}),
+                    **({"anchor": True} if item is anchor_item and stamp == item.get("time") else {}),
                 }))
         # Keep those nearest the selected moment/incident when the store contains
         # too many rows. The caller is told the number omitted, not a clean bill
         # of health for the window.
         count = len(rows)
-        rows.sort(key=lambda row: max(start - row[0], row[0] - end, timedelta(0)))
+        rows.sort(key=lambda row: (not row[1].get("anchor"), max(start - row[0], row[0] - end, timedelta(0))))
         rows = sorted(rows[:limit], key=lambda row: row[0])
         return {
             "from": before.isoformat(), "to": after.isoformat(),

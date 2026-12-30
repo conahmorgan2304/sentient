@@ -193,6 +193,21 @@ export function split(points, p, q) {
   return two.filter((part) => part.length > 2 && Math.abs(part.reduce((sum, [x, z], i) => { const [X, Z] = part[(i + 1) % part.length]; return sum + x * Z - X * z; }, 0)) > 1e-6);
 }
 
+/* Make one precise level inside the outline. A concave garden can give disconnected
+   halves: reject a bridged/retraced cut rather than add ground in an empty recess. */
+export function gardenSection(room, side, portion) {
+  if (!room?.out || !["N", "E", "S", "W"].includes(side) || !Number.isFinite(portion) || portion < .05 || portion > .95) return null;
+  const [x0,z0,x1,z1] = room.r, across = "EW".includes(side), axis = across ? 0 : 1, far = "ES".includes(side);
+  const lo = room.r[axis], hi = room.r[axis+2], at = lo+(hi-lo)*(far ? 1-portion : portion);
+  const line = across ? [[at,z0],[at,z1]] : [[x0,at],[x1,at]];
+  const points = cornersOf(room);
+  const part = split(points,...line).find((piece) => piece.every((p) => far ? p[axis] >= at-1e-6 : p[axis] <= at+1e-6));
+  if (!part) return null;
+  const w = x1-x0, d = z1-z0;
+  if (!validOutline(part.map(([x,z]) => [(x-x0)/w,(z-z0)/d]))) return null;
+  return part;
+}
+
 /* Every line where one thing meets another: a garden's edge, a wall of the house, the side of a raised bed. `left` and `right` are
    what is on each side, or null where nothing is; `out` points from left to right. */
 function ledgesOf(areas, inside, owner) {

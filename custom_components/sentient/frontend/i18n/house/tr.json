@@ -2379,5 +2379,22 @@
  "Editor files only. Templates and indirect effects are not verified.": "Yalnızca düzenleyici dosyaları. Şablonlar ve dolaylı etkiler doğrulanmadı.",
  "Inspect device dependencies and compare repair checks before and after a suggested fix.": "Cihaz bağımlılıklarını inceleyin ve önerilen bir düzeltmeden önceki ve sonraki onarım kontrollerini karşılaştırın.",
  "See which local AI jobs have passed evidence checks, and plan battery replacements from daily readings.": "Hangi yerel yapay zekâ görevlerinin kanıt kontrollerini geçtiğini görün ve günlük ölçümlerden pil değişimlerini planlayın.",
- "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Sabit donanımları taşımadan girinti ve nişler oluşturmak için iç odaları birbirine bağlı bölümlere ayırın."
+ "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Sabit donanımları taşımadan girinti ve nişler oluşturmak için iç odaları birbirine bağlı bölümlere ayırın.",
+ "Select garden level": "Bahçe seviyesini seç",
+ "Place a level precisely": "Seviyeyi hassas yerleştir",
+ "Choose a connected section of this outline and set its height. You can still edit its corners afterwards.": "Bu sınırın bağlantılı bir bölümünü seçin ve yüksekliğini ayarlayın. Köşelerini daha sonra da düzenleyebilirsiniz.",
+ "Side of the outline": "Sınırın tarafı",
+ "Front": "Ön",
+ "Left": "Sol",
+ "Right": "Sağ",
+ "Share of its width or depth (%)": "Genişlik veya derinlik payı (%)",
+ "New ground height (m)": "Yeni zemin yüksekliği (m)",
+ "Add level": "Seviye ekle",
+ "Choose a connected section and a valid height between −3 and 3 metres.": "Bağlantılı bir bölüm ve −3 ile 3 metre arasında geçerli bir yükseklik seçin.",
+ "Stone wall": "Taş duvar",
+ "Raised flower planter": "Yükseltilmiş çiçeklik",
+ "Wheelie bin": "Tekerlekli çöp kutusu",
+ "Ask what a thermostat is set to and receive a verified local answer without a cloud request.": "Termostatın hangi sıcaklığa ayarlandığını sorun ve buluta istek göndermeden yerel olarak doğrulanmış bir yanıt alın.",
+ "Inspect the retained timeline evidence behind an unconfirmed device request; local AI memory tidying gains more independent checks.": "Onaylanmamış bir cihaz isteğinin arkasındaki zaman çizelgesinde saklanan kanıtları inceleyin; yerel yapay zekâ ile bellek düzenleme daha fazla bağımsız denetim kazanıyor.",
+ "Create precise garden levels, choose which level to edit and add more decorative garden objects.": "Bahçede hassas yükseklik seviyeleri oluşturun, düzenlenecek seviyeyi seçin ve daha fazla dekoratif bahçe nesnesi ekleyin."
 }

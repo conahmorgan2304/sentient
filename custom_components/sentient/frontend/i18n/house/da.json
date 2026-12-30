@@ -2379,5 +2379,22 @@
  "Editor files only. Templates and indirect effects are not verified.": "Kun editorfiler. Skabeloner og indirekte virkninger er ikke verificeret.",
  "Inspect device dependencies and compare repair checks before and after a suggested fix.": "Undersøg enhedernes afhængigheder, og sammenlign reparationskontroller før og efter en foreslået rettelse.",
  "See which local AI jobs have passed evidence checks, and plan battery replacements from daily readings.": "Se, hvilke lokale AI-opgaver der har bestået evidenskontrollen, og planlæg batteriskift ud fra daglige målinger.",
- "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Del indendørs rum i sammenhængende sektioner for at forme nicher og indhak uden at flytte installationer."
+ "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Del indendørs rum i sammenhængende sektioner for at forme nicher og indhak uden at flytte installationer.",
+ "Select garden level": "Vælg havens niveau",
+ "Place a level precisely": "Placér et niveau præcist",
+ "Choose a connected section of this outline and set its height. You can still edit its corners afterwards.": "Vælg en sammenhængende del af omridset, og indstil højden. Du kan stadig redigere hjørnerne bagefter.",
+ "Side of the outline": "Side af omridset",
+ "Front": "Foran",
+ "Left": "Venstre",
+ "Right": "Højre",
+ "Share of its width or depth (%)": "Andel af bredde eller dybde (%)",
+ "New ground height (m)": "Ny jordhøjde (m)",
+ "Add level": "Tilføj niveau",
+ "Choose a connected section and a valid height between −3 and 3 metres.": "Vælg en sammenhængende del og en gyldig højde mellem −3 og 3 meter.",
+ "Stone wall": "Stenmur",
+ "Raised flower planter": "Hævet blomsterkasse",
+ "Wheelie bin": "Affaldsbeholder med hjul",
+ "Ask what a thermostat is set to and receive a verified local answer without a cloud request.": "Spørg, hvilken temperatur termostaten er indstillet til, og få et verificeret lokalt svar uden en cloudforespørgsel.",
+ "Inspect the retained timeline evidence behind an unconfirmed device request; local AI memory tidying gains more independent checks.": "Se de bevarede beviser på tidslinjen bag en ubekræftet enhedsanmodning; den lokale AI-oprydning i hukommelsen får flere uafhængige kontroller.",
+ "Create precise garden levels, choose which level to edit and add more decorative garden objects.": "Opret præcise haveniveauer, vælg det niveau, der skal redigeres, og tilføj flere dekorative havegenstande."
 }

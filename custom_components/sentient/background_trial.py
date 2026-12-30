@@ -46,7 +46,7 @@ LOCAL_FAULT_MAX_PROMPT = 12000  # bounded generic source and redacted counts, ne
 TRIAL_CHECK = ContextVar("sentient_trial_evidence_check", default=None)
 READINESS_SAMPLES = 20
 READINESS_REVIEWS = 5
-GUARDED_FAMILIES = {"the story of the day", "write up a fault"}
+GUARDED_FAMILIES = {"the story of the day", "write up a fault", "tidy memory"}
 DECISION_FAMILIES = {"worth saying?", "tomorrow"}
 
 

@@ -2379,5 +2379,22 @@
  "Editor files only. Templates and indirect effects are not verified.": "Doar fișierele editorului. Șabloanele și efectele indirecte nu sunt verificate.",
  "Inspect device dependencies and compare repair checks before and after a suggested fix.": "Inspectează dependențele dispozitivelor și compară verificările de reparare înainte și după o remediere propusă.",
  "See which local AI jobs have passed evidence checks, and plan battery replacements from daily readings.": "Vezi ce sarcini AI locale au trecut verificările dovezilor și planifică înlocuirea bateriilor pe baza citirilor zilnice.",
- "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Împarte camerele interioare în secțiuni unite pentru a crea nișe și retrageri fără a muta obiectele fixe."
+ "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Împarte camerele interioare în secțiuni unite pentru a crea nișe și retrageri fără a muta obiectele fixe.",
+ "Select garden level": "Selectează nivelul grădinii",
+ "Place a level precisely": "Plasează precis un nivel",
+ "Choose a connected section of this outline and set its height. You can still edit its corners afterwards.": "Alege o secțiune continuă a acestui contur și stabilește înălțimea. Poți edita colțurile și ulterior.",
+ "Side of the outline": "Partea conturului",
+ "Front": "Față",
+ "Left": "Stânga",
+ "Right": "Dreapta",
+ "Share of its width or depth (%)": "Proporție din lățime sau adâncime (%)",
+ "New ground height (m)": "Noua înălțime a terenului (m)",
+ "Add level": "Adaugă nivel",
+ "Choose a connected section and a valid height between −3 and 3 metres.": "Alege o secțiune continuă și o înălțime validă între −3 și 3 metri.",
+ "Stone wall": "Zid de piatră",
+ "Raised flower planter": "Jardinieră înălțată",
+ "Wheelie bin": "Pubelă cu roți",
+ "Ask what a thermostat is set to and receive a verified local answer without a cloud request.": "Întrebați la ce temperatură este setat termostatul și primiți un răspuns local verificat fără o solicitare în cloud.",
+ "Inspect the retained timeline evidence behind an unconfirmed device request; local AI memory tidying gains more independent checks.": "Consultați dovezile păstrate în cronologie pentru o solicitare neconfirmată către un dispozitiv; organizarea memoriei de către IA locală beneficiază de mai multe verificări independente.",
+ "Create precise garden levels, choose which level to edit and add more decorative garden objects.": "Creați niveluri precise în grădină, alegeți nivelul de editat și adăugați mai multe obiecte decorative."
 }

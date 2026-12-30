@@ -22,14 +22,14 @@ from homeassistant.helpers import area_registry, entity_registry
 from homeassistant.util import dt as dt_util
 
 from . import room_heating_history as heating
-from .const import CONF_OUTDOOR_AREAS
+from .const import CONF_HEATING_ENTITIES, CONF_OUTDOOR_AREAS
 from .door_history import WRAPPERS, active_recorder, history_origin
 from .entity_names import text_aliases
 from .evidence import visible_for_monitoring
 from .numeric import finite_float, percentage
 from .presence import area_of
 from .request_evidence import privacy_stamp
-from .temperature import CELSIUS, FAHRENHEIT, display_unit, from_celsius, to_celsius
+from .temperature import CELSIUS, FAHRENHEIT, display_unit, from_celsius, ha_unit, to_celsius
 from .voice_id import private_history
 from .voice_locale import clean
 
@@ -223,6 +223,19 @@ _ROOM_CONDITION = re.compile(
     r"|how humid is (?:it in )?(?:the )?(?P<how>[\w' ]{1,40}?))"
     r"(?: right now| now| at the moment)?"
 )
+# A thermostat target is not a room reading or actual heating activity. Keep
+# this grammar narrow: no commands, hypothetical settings or unnamed pronouns.
+_TARGET_TEMP = re.compile(
+    r"(?:(?P<lead>what (?:is|temperature is|temp is|degrees is)|how high is) (?:(?:the|my|our) )?"
+    r"(?P<name>[\w' ]{1,48}?) set (?:to|at)"
+    r"|what is (?:the )?(?:target temperature|temperature setting) (?:of|for|on) (?:the )?(?P<target>[\w' ]{1,48}?))"
+    r"(?: right now| now| at the moment)?"
+)
+_CLIMATE_WORD = re.compile(r"\b(?:heating|heater|thermostat|boiler|radiator|air conditioning)\b")
+_OTHER_SETTING = re.compile(r"\b(?:schedule|timer|program|automation|preset|mode|profile|brightness|volume)\b")
+_GENERIC_HEATING = frozenset({"heating", "central heating", "thermostat", "boiler"})
+_ROOM_HEATING = re.compile(r"(?:heating|thermostat) in (?:the )?(?P<room>[\w' ]{1,40})")
+
 _CONDITION_TIME = re.compile(r"\b(?:tomorrow|next|later|earlier|before|after|usually|average|forecast)\b")
 _TEMP_AT = re.compile(rf"(?:what|how (?:warm|cold|hot)) was (?:the (?:temperature|temp) (?:in|of) )?(?:the )?(?P<name>[\w' ]{{1,40}}?)(?: temperature)? at (?P<at>{_CLOCK})")
 _TEMP_GOT = re.compile(r"how (?P<how>cold|cool|warm|hot) (?:did|has) (?:the )?(?P<name>[\w' ]{1,40}?) (?:get|got|gotten)(?: to)?")
@@ -238,7 +251,7 @@ _PRONOUN = {"it", "that", "that one", "this", "they", "them"}
 
 @dataclass(frozen=True, slots=True)
 class Question:
-    kind: str  # count, last, did, long, more, longer, warmer, room, temp_at, temp_low, temp_high, list
+    kind: str  # count, last, did, long, more, longer, warmer, room, temp_at, temp_low, temp_high, list, thermostat_target
     subject: str = ""
     change: str = ""  # on, off, open, closed
     window: str = ""  # the words, so a follow-up works out its own dates
@@ -344,6 +357,13 @@ def _core(core: str, when: str) -> Question | None:
         if when or (kind == "light") != (match["verb"] == "on"):
             return None
         return Question("list", kind, match["verb"], other="many" if match["many"] else "any" if match["any"] else "which")
+    if match := _TARGET_TEMP.fullmatch(core):
+        name = match["name"] or match["target"]
+        if (when or _CONDITION_TIME.search(name) or _OTHER_SETTING.search(name)
+                or name in _PRONOUN | {"here", "this room", "that room", "room", "house", "outside"}
+                or (match["lead"] in ("what is", "how high is") and not _CLIMATE_WORD.search(name))):
+            return None
+        return Question("thermostat_target", name, current=True)
     if match := _ROOM_CONDITION.fullmatch(core):
         name = match["name"] or match["how"]
         if (when or _CONDITION_TIME.search(name)
@@ -386,7 +406,7 @@ _THAN = re.compile(r"(?:is|was) (?:that|it) (?P<how>more|less|fewer|longer|short
 def follow_up(text: str, prior: Question) -> Question | None:
     """A short question that only makes sense after *prior*."""
     asked = clean(text)
-    if not 0 < len(asked) <= 90 or prior.kind == "room_conditions":
+    if not 0 < len(asked) <= 90 or prior.kind in ("room_conditions", "thermostat_target"):
         return None  # only explicit named current conditions, not a carried request for a different measure
     if match := _THAN.fullmatch(re.sub(r" than (?:it was )?yesterday$", "", asked)):
         if not asked.endswith("yesterday") or prior.kind not in ("count", "did", "long", "more", "longer") or prior.window != "today":
@@ -397,7 +417,7 @@ def follow_up(text: str, prior: Question) -> Question | None:
     if _LAST_TIME.fullmatch(asked):
         return Question("last", prior.subject, prior.change) if prior.kind in ("count", "did", "last", "more") else None
     whole = requested(asked)
-    if whole is not None and whole.kind == "room_conditions":
+    if whole is not None and whole.kind in ("room_conditions", "thermostat_target"):
         return None  # an explicit new reading is not a continuation of an earlier history/count question
     if whole is not None and whole.subject in _PRONOUN:
         if (whole.kind in _TEMPERATURES) != (prior.kind in _TEMPERATURES):
@@ -726,6 +746,84 @@ def _figure(value: float, unit: str) -> str:
     return f"{round(value, 1):g}{unit}"
 
 
+def _target_thermostat(hass, rt, name, readable):
+    """One configured generic/room thermostat, or a uniquely named climate entity."""
+    configured = rt.options.get(CONF_HEATING_ENTITIES) or ()
+    name = _label(name)
+    explicit = name in _GENERIC_HEATING or bool(_ROOM_HEATING.fullmatch(name))
+    if explicit and (not isinstance(configured, (list, tuple)) or not all(isinstance(eid, str) for eid in configured)):
+        return True, None
+    if name in _GENERIC_HEATING:
+        candidates = set(configured)
+    elif match := _ROOM_HEATING.fullmatch(name):
+        area = heating._named_area(hass, match["room"])
+        if area is None or heating._private_area(rt, area.id):
+            return True, None
+        candidates = {eid for eid in configured if area_of(hass, eid) == area.id}
+    else:
+        # Include registered climate entities with no live state in ambiguity
+        # checks, and detect duplicates before restricting access.
+        registry = entity_registry.async_get(hass)
+        candidates = set()
+        for entry in registry.entities.values():
+            if entry.domain != "climate":
+                continue
+            st = hass.states.get(entry.entity_id)
+            labels = {_label(label) for label in (entry.name, entry.original_name,
+                      st.name if st else None, *text_aliases(hass, entry)) if isinstance(label, str) and label}
+            if name in labels:
+                candidates.add(entry.entity_id)
+        candidates.update(st.entity_id for st in hass.states.async_all("climate")
+                          if registry.async_get(st.entity_id) is None and _label(st.name) == name)
+    if len(candidates) != 1:
+        return explicit or bool(candidates), None
+    entity = next(iter(candidates))
+    if heating._private_area(rt, area_of(hass, entity)):
+        return True, None
+    source = heating._source(hass, entity, "climate", readable)
+    return True, hass.states.get(source.entity) if source else None
+
+
+def _answer_thermostat_target(hass, rt, q, readable, now):
+    """Use only the recent reported setpoint in HA units, never imply heating is on."""
+    recognised, state = _target_thermostat(hass, rt, q.subject, readable)
+    if not recognised:
+        return None  # e.g. the temperature setting on a non-thermostat appliance
+    if state is None:
+        return "I can't identify one authorised thermostat for that request."
+    attrs = state.attributes
+    unavailable = "I don't have a recent usable target temperature reading for that thermostat."
+    if (state.state in DEAD or attrs.get("restored") or attrs.get("assumed_state")
+            or not timedelta(0) <= now - getattr(state, "last_reported", state.last_updated) <= heating.WARMING_STALE):
+        return unavailable
+    native, shown = ha_unit(hass), display_unit(hass, rt.options)
+
+    def target(key):
+        raw = attrs.get(key)
+        if isinstance(raw, bool):
+            return None
+        value = finite_float(raw)
+        if value is None or not -100 <= to_celsius(value, native) <= 100:
+            return None
+        # HA climate attributes use the installed system temperature unit.
+        # Reject an internally inconsistent report instead of clipping it.
+        low, high = finite_float(attrs.get("min_temp")), finite_float(attrs.get("max_temp"))
+        if low is not None and value < low or high is not None and value > high:
+            return None
+        return from_celsius(to_celsius(value, native), shown)
+
+    if state.state == "heat_cool":
+        low, high = target("target_temp_low"), target("target_temp_high")
+        if low is None or high is None or low > high:
+            return unavailable
+        return f"The thermostat last reported a target range of {_figure(low, shown)} to {_figure(high, shown)}."
+    value = target("temperature")
+    if value is None:
+        return unavailable
+    detail = " Its mode is off." if state.state == "off" else ""
+    return f"The thermostat last reported a target of {_figure(value, shown)}.{detail}"
+
+
 def room_sensor_candidates(hass, area, sensor_class) -> list[str]:
     """Potential current area measurements before exposure/permission filtering."""
     registry = entity_registry.async_get(hass)
@@ -996,6 +1094,8 @@ async def async_answer(hass, rt, q: Question, context, device_id=None, satellite
     now = dt_util.utcnow()
     if q.kind == "list":
         said = _answer_list(hass, rt, q, readable)
+    elif q.kind == "thermostat_target":
+        said = _answer_thermostat_target(hass, rt, q, readable, now)
     elif q.kind == "room_conditions":
         said = _answer_conditions(hass, rt, q, readable, now)
     elif q.kind in ("room", "room_range", "warmer", "temp_at", "temp_low", "temp_high"):
