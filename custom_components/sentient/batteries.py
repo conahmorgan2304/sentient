@@ -113,6 +113,8 @@ def _readings(hass, readable, *, name="", forecasts=(), exact=False):
                     report["battery_quantity"] = quantity
         if level is not None and (forecast := estimates.get(state.entity_id)):
             report["lasts"] = forecast["text"].split(": ", 1)[-1]
+            if forecast.get("source_unverified"):
+                report["drain_estimate_source_unverified"] = True
         results.append((level, report))
     if exact and matches != 1:
         return []

@@ -10,7 +10,7 @@ import { INDOORS, OUTDOORS } from "./sentient-dashboard-house-machines.js";
 import { COLOURS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual } from "./sentient-dashboard-house-furniture.js";
 import { candidates, canWork, choices, linksOf, metersOf, starters, sunAt } from "./sentient-dashboard-house-live.js";
 import { followed, inLens, lineUp, listen } from "./sentient-dashboard-house-people.js";
-import { MAX_CORNERS, validOutline, cornersOf, flightsOf, gardenSection, forgetGround, groundOf, holds, inShape, outlineOf, railsOf, sideAt, split, stepChoices, waysOf } from "./sentient-dashboard-house-ground.js";
+import { MAX_CORNERS, validOutline, cornersOf, flightsOf, gardenSection, forgetGround, groundOf, holds, inShape, outlineOf, railsOf, sideAt, split, stepChoices, waysOf, precisePieceSpot } from "./sentient-dashboard-house-ground.js";
 import { EDITOR_CSS, useFont } from "./sentient-dashboard-house-style.js";
 const KINDS = [
   ["kitchen", "Kitchen"],
@@ -400,6 +400,21 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     const run=openingRuns(P,r,o.side).find((w)=>current>=w.a&&current<=w.b);
     if(!value||!Number.isFinite(at)||at<0||at>1||!run||desired<run.a||desired>run.b||!fittedOpening(o,o.w,at)) return blockedOpening();
     act(()=>{o.at=at;});
+  }
+  // Only manual decorative floor pieces: ordinary live devices and the room's
+  // automatically arranged furniture keep their existing positioning workflow.
+  const precisePieceRooms=(o)=>P.items.includes(o)&&isFurniture(o)&&!canWork(o)&&!o.device&&!o.start&&o.kind!=="rug" ? here().filter(r=>!!r.out===OUTDOORS.includes(o.kind)) : [];
+  function pieceControls(o) {
+    const rooms=precisePieceRooms(o);
+    if(!rooms.length)return "";
+    const [x,z]=middle(o.r),room=rooms.findLast(r=>holds(r,x,z))||rooms[0],number=v=>+v.toFixed(3);
+    return `<details><summary>Position precisely</summary><p>Choose a room section or garden level, then measure from its left and top edges to the centre of the item.</p><div class="nums"><label>Room or garden level<select data-piece-room>${rooms.map((r,i)=>`<option value="${esc(r.id)}" ${r===room?"selected":""} data-no-i18n>${esc(label(r))}${r.of?" · "+(i+1):""}${r.out?" · "+signed(yardUp(r)):""}</option>`).join("")}</select></label><label>From left edge (m)<input data-piece-x inputmode="decimal" value="${number(x-room.r[0])}"></label><label>From top edge (m)<input data-piece-z inputmode="decimal" value="${number(z-room.r[1])}"></label></div><div class="row"><button data-e="placepiece">Place item</button></div></details>`;
+  }
+  function placePiece(o) {
+    const room=byId(q$("[data-piece-room]").value),text=(key)=>q$(key).value.trim().replace(",","."),x=text("[data-piece-x]"),z=text("[data-piece-z]"),
+      obstacles=[...standing(),...P.items.filter(q=>!isFurniture(q)),...P.stairs],r=x&&z&&precisePieceRooms(o).includes(room)&&precisePieceSpot(P,room,o,+x,+z,obstacles,room.out?ground():null);
+    if(!r) {state="The item needs a clear space within the selected room or level.";return tell();}
+    act(()=>{o.r=r;});
   }
   /* the blinds, curtains and garage doors the house may show */
   const blinds = () => (stock.covers || []).filter((c) => !P.hidden.includes(c.id));
@@ -1313,7 +1328,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         .join("")}</select></label><label>Contact sensor<select data-s="sensor">${o.inner ? '<option value="">None</option>' : `<option value="" ${(!o.sensor && !o.unwired) || o.auto ? "selected" : ""}>Find it by itself</option><option value="none" ${o.unwired ? "selected" : ""}>None</option>`}${stock.contacts.map((c) => `<option value="${esc(c.id)}" ${c.id === o.sensor && !o.auto ? "selected" : ""} data-no-i18n>${esc(c.name)}</option>`).join("")}</select></label></div>${o.auto ? `<p><span>Found by itself:</span> ${own(stock.contacts.find((c) => c.id === o.sensor)?.name)}</p>` : ""}<p>With a contact sensor, the house shows when it’s open.</p>${hangs(o)}${isLow(host(o.room)) ? "" : `<details><summary>Position along wall</summary><p>Measure from the left or top end of this room’s wall to the centre of the opening.</p><div class="nums"><label>Distance to centre (m)<input data-wall-position inputmode="decimal" value="${m2(o.at*wallLength(o))}"></label></div><div class="row"><button data-e="placeopening">Place opening</button></div></details>`}<div class="row">${bin("Remove")}</div>`;
     else if (sel.t === "item" && isFurniture(o)) {
       const flat = (o.turn >> 1) % 2;
-      h = `<p class="big">${FURNITURE[o.kind][0]}</p><div class="nums">${num(flat ? "d" : "w", "Wide", flat ? o.r[3] - o.r[1] : o.r[2] - o.r[0])}${num(flat ? "w" : "d", "Deep", flat ? o.r[2] - o.r[0] : o.r[3] - o.r[1])}</div>${worksWith(o)}${rules(deviceOf(o))}<div class="row"><button data-e="twist">Turn it</button><button data-e="twin">Add another</button>${bin("Remove")}</div>`;
+      h = `<p class="big">${FURNITURE[o.kind][0]}</p><div class="nums">${num(flat ? "d" : "w", "Wide", flat ? o.r[3] - o.r[1] : o.r[2] - o.r[0])}${num(flat ? "w" : "d", "Deep", flat ? o.r[2] - o.r[0] : o.r[3] - o.r[1])}</div>${worksWith(o)}${rules(deviceOf(o))}${pieceControls(o)}<div class="row"><button data-e="twist">Turn it</button><button data-e="twin">Add another</button>${bin("Remove")}</div>`;
     } else if (sel.t === "item" && o.kind === "steps")
       h = `<p class="big">Steps</p><p>Put them where higher and lower ground meet. They go up to the higher side by themselves.</p><div class="nums"><label>Shape<select data-s="bend">${LOOKS.steps.map(([k, n]) => `<option value="${k}" ${(o.bend || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Handrail<select data-s="rail">${LOOKS.rail.map(([k, n]) => `<option value="${k}" ${(o.rail || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label></div><div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${num("d", "Front to back", o.r[3] - o.r[1])}</div><div class="row">${o.bend ? `<button data-e="turnround">Turn them the other way</button>` : ""}${bin("Remove")}</div>`;
     else if (sel.t === "item")
@@ -2149,6 +2164,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
           reform(o, cornersOf(o), on);
         }),
       twist: () => act(() => turned(claim(o))),
+      placepiece: () => placePiece(o),
       twin: () => act(() => another(o.kind, o.r[2] - o.r[0], o.r[3] - o.r[1], o.turn)),
       usual: () =>
         act(() => {
@@ -2371,6 +2387,14 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       mark();
       P.outside = { ...P.outside, [x.dataset.brush]: { ...P.outside[x.dataset.brush], colour: x.value } };
       return commit();
+    }
+    if(x.dataset.pieceRoom!==undefined) {
+      const r=byId(x.value);
+      if(r&&precisePieceRooms(o).includes(r)) {
+        q$("[data-piece-x]").value=+((r.r[2]-r.r[0])/2).toFixed(3);
+        q$("[data-piece-z]").value=+((r.r[3]-r.r[1])/2).toFixed(3);
+      }
+      return;
     }
     if (x.dataset.stepChoice !== undefined) {
       if(!stepPicking) return;

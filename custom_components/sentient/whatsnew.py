@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.24.0": [
+        "Battery life estimates no longer inherit a different sensor’s old history; uncertain older readings stay labelled approximate.",
+        "Position decorative furniture precisely within rooms and garden levels, with clear-space and shape checks.",
+        "Session context uses a more compact representation without removing any instructions or remembered fields.",
+    ],
     "2.23.0": [
         "Appliance completion estimates now learn only from uninterrupted observed runs and do not inherit another device’s history.",
         "Saved Frigate review evidence is invalidated when later reports remove or replace its detection.",

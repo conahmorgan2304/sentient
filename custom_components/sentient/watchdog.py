@@ -60,8 +60,8 @@ def _days_ago(iso_day: str, today: datetime) -> int:
         return 9999
 
 
-def drain_rate(samples: list[list], newest_days: int, oldest_days: int, today: datetime) -> float | None:
-    """Net percent lost per day since the latest charge, replacement or large rebound."""
+def _discharge_window(samples: list[list], newest_days: int, oldest_days: int, today: datetime) -> list[tuple[int, float]]:
+    """Distinct daily readings since the last large rebound, newest reading last."""
     daily = {}
     for sample in samples:
         if not isinstance(sample, (list, tuple)) or len(sample) != 2:
@@ -75,7 +75,12 @@ def drain_rate(samples: list[list], newest_days: int, oldest_days: int, today: d
     for index, ((_, before), (_, after)) in enumerate(zip(window, window[1:]), start=1):
         if after - before >= BATTERY_REBOUND:
             start = index
-    window = window[start:]
+    return window[start:]
+
+
+def drain_rate(samples: list[list], newest_days: int, oldest_days: int, today: datetime) -> float | None:
+    """Net percent lost per day since the latest charge, replacement or large rebound."""
+    window = _discharge_window(samples, newest_days, oldest_days, today)
     if len(window) < 5 or (span := window[0][0] - window[-1][0]) < 4:
         return None
     return max(0.0, window[0][1] - window[-1][1]) / span
@@ -97,6 +102,8 @@ class Watchdog:
         self._rt = rt_getter
         self._store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.{entry_id}.watchdog")
         self.batteries: dict[str, list[list]] = {}  # entity -> [[day, level]]
+        self.battery_sources: dict[str, str | None] = {}
+        self.battery_legacy_days: dict[str, list[str]] = {}
         self.battery_plan_samples: dict[str, dict[str, Any]] = {}  # fresh-day evidence for existing battery rows
         self.battery_plans: dict[str, dict[str, Any]] = {}
         self.battery_plan_outcomes: dict[str, list[dict[str, Any]]] = {}
@@ -114,6 +121,7 @@ class Watchdog:
         data = await self._store.async_load() or {}
         for key in ("batteries", "heating", "drops", "fights", "cams", "battery_plans", "battery_plan_outcomes", "battery_plan_samples"):
             setattr(self, key, dict(data.get(key) or {}))
+        self._load_battery_sources(data)
         self.dropout_forecasts = DropoutForecasts(data.get("dropout_forecasts"))
         if not self.options.get("offline_cases", True):
             self.dropout_forecasts.clear()
@@ -134,7 +142,9 @@ class Watchdog:
 
     def _save(self) -> None:
         self._store.async_delay_save(lambda: {
-            "batteries": self.batteries, "heating": self.heating, "drops": self.drops,
+            "batteries": self.batteries, "battery_sources": self.battery_sources,
+            "battery_legacy_days": self.battery_legacy_days,
+            "heating": self.heating, "drops": self.drops,
             "fights": self.fights, "cams": self.cams,
             "battery_plans": self.battery_plans, "battery_plan_outcomes": self.battery_plan_outcomes,
             "battery_plan_samples": self.battery_plan_samples,
@@ -163,6 +173,9 @@ class Watchdog:
     @callback
     def _changed(self, event: Event) -> None:
         new, old = event.data.get("new_state"), event.data.get("old_state")
+        if (new is not None and new.domain == "sensor" and new.attributes.get("device_class") == "battery"
+                and new.entity_id in self.batteries):
+            self._battery_source_changed(new)
         if new is None or old is None or new.domain not in FIGHT_DOMAINS or new.state == old.state:
             return
         if new.state in ("unavailable", "unknown") or old.state in ("unavailable", "unknown"):
@@ -236,12 +249,24 @@ class Watchdog:
             if st.attributes.get("device_class") != "battery":
                 continue
             level = percentage(st.state, st.attributes.get("unit_of_measurement", "%"))
-            if level is None:
+            if (level is None or st.attributes.get("restored") or st.attributes.get("assumed_state")
+                    or not self._ensure_battery_source(st.entity_id)):
                 continue
             rows = [r for r in self.batteries.get(st.entity_id, [])
                     if isinstance(r, (list, tuple)) and len(r) == 2 and r[0] != day]
+            rows = self._after_battery_replacement(st, rows, dt_util.now())
             rows.append([day, level])
             self.batteries[st.entity_id] = rows[-60:]
+            older = set(self.battery_legacy_days.get(st.entity_id, ()))
+            if self.battery_sources.get(st.entity_id) is None:
+                older.add(day)
+            else:
+                older.discard(day)
+            older.intersection_update(row[0] for row in self.batteries[st.entity_id])
+            if older:
+                self.battery_legacy_days[st.entity_id] = sorted(older)
+            else:
+                self.battery_legacy_days.pop(st.entity_id, None)
         rt = self._rt()
         if rt is not None:
             for entity_id, zone in rt.heating.zones.items():
@@ -310,18 +335,36 @@ class Watchdog:
         out = []
         for entity_id, rows in self.batteries.items():
             st = self.hass.states.get(entity_id)
-            if st is None or st.attributes.get("device_class") != "battery":
+            if (st is None or st.attributes.get("device_class") != "battery"
+                    or st.attributes.get("restored") or st.attributes.get("assumed_state")):
                 continue
             level = percentage(st.state, st.attributes.get("unit_of_measurement", "%"))
-            if level is None:
+            source = self._battery_source(entity_id)
+            if level is None or not self._battery_history_matches(entity_id, source):
                 continue
-            rate = drain_rate([*rows, [today.date().isoformat(), level]], 0, 30, today)
+            rows = self._after_battery_replacement(st, rows, today)
+            legacy = self._battery_legacy_dates(entity_id, source, rows)
+            current_day = today.date().isoformat()
+            current_row = [current_day, level]
+            bound = source is not None and self.battery_sources.get(entity_id) == source
+            # Honour a rebound even if that reading came from the older, unbound history.
+            # Selecting bound rows first could accidentally discard the very evidence of a new cycle.
+            cycle = [[(today.date() - timedelta(days=age)).isoformat(), value]
+                     for age, value in _discharge_window([*rows, current_row], 0, 30, today)]
+            unverified = {row[0] for row in cycle if row[0] in legacy and row[0] != current_day}
+            known_rows = [row for row in cycle if row[0] not in unverified]
+            known_rate = drain_rate(known_rows, 0, 30, today) if bound else None
+            from_legacy = known_rate is None and (bool(unverified) or not bound)
+            rate = known_rate if known_rate is not None else drain_rate(cycle, 0, 30, today)
             if not rate:
                 continue
             days = level / rate
             if days <= within_days:
+                text = f"{st.name}: about {_when(days)} left ({round(level)}%)"
+                if from_legacy:
+                    text += " · older readings lack a verified source"
                 out.append({"entity_id": entity_id, "name": st.name, "level": round(level), "days": round(days),
-                            "text": f"{st.name}: about {_when(days)} left ({round(level)}%)"})
+                            "text": text, "source_unverified": from_legacy})
         return sorted(out, key=lambda b: b["days"])
 
     def _battery_source(self, entity_id: str) -> str | None:
@@ -330,6 +373,157 @@ class Watchdog:
             return None
         identity = (entry.id, entry.platform, entry.unique_id, entry.config_entry_id, entry.device_id)
         return hashlib.sha256(repr(identity).encode()).hexdigest()
+
+    @staticmethod
+    def _valid_battery_source(source: Any) -> bool:
+        return source is None or (isinstance(source, str) and len(source) == 64
+                                  and all(c in "0123456789abcdef" for c in source))
+
+    def _battery_evidence_sources(self, entity_id: str) -> set[str]:
+        samples, plan = self.battery_plan_samples.get(entity_id), self.battery_plans.get(entity_id)
+        outcomes = self.battery_plan_outcomes.get(entity_id)
+        evidence = [samples, plan, *(outcomes if isinstance(outcomes, list) else [])]
+        return {source for row in evidence if isinstance(row, dict) and (source := row.get("source")) is not None
+                and self._valid_battery_source(source)}
+
+    def _source_dates(self, entity_id: str, source: str | None) -> set[str]:
+        if source is None:
+            return set()
+        evidence = self.battery_plan_samples.get(entity_id)
+        if not isinstance(evidence, dict) or evidence.get("source") != source:
+            return set()
+        days = evidence.get("days")
+        return {day for day in days if isinstance(day, str)} if isinstance(days, list) else set()
+
+    def _battery_legacy_dates(self, entity_id: str, source: str | None, rows: list) -> set[str]:
+        if source is None or self.battery_sources.get(entity_id) != source:
+            return {row[0] for row in rows if isinstance(row, (list, tuple)) and len(row) == 2 and isinstance(row[0], str)}
+        return set(self.battery_legacy_days.get(entity_id, ()))
+
+    def _battery_history_matches(self, entity_id: str, current: str | None) -> bool:
+        old = self.battery_sources.get(entity_id)
+        if old is not None:
+            return current == old
+        # A pre-upgrade history can already contain an identifiable source from the
+        # threshold trial. Do not lend that data to a different or absent source.
+        sources = self._battery_evidence_sources(entity_id)
+        return not sources or current is not None and sources == {current}
+
+    def _bind_old_battery_rows(self, entity_id: str, current: str | None) -> None:
+        known = self._battery_evidence_sources(entity_id)
+        source = current or (next(iter(known)) if len(known) == 1 else None)
+        dates = self._source_dates(entity_id, source)
+        rows = self.batteries.get(entity_id, [])
+        if known - {source}:  # there is evidence that another source supplied part of this aggregate
+            rows = [row for row in rows if row[0] in dates]
+            self.batteries[entity_id] = rows
+        self.battery_sources[entity_id] = source
+        older = [row[0] for row in rows if row[0] not in dates]
+        if older:
+            self.battery_legacy_days[entity_id] = older[-60:]
+        else:
+            self.battery_legacy_days.pop(entity_id, None)
+
+    def _load_battery_sources(self, data: dict[str, Any]) -> None:
+        raw, older = data.get("battery_sources"), data.get("battery_legacy_days")
+        raw = raw if isinstance(raw, dict) else {}
+        older = older if isinstance(older, dict) else {}
+        self.battery_sources = {entity: source for entity, source in raw.items() if self._valid_battery_source(source)}
+        self.battery_legacy_days = {}
+        for entity_id, values in list(self.batteries.items()):
+            rows = [[row[0], level] for row in values[-60:] if isinstance(row, (list, tuple)) and len(row) == 2
+                    and isinstance(row[0], str) and (level := percentage(row[1])) is not None] if isinstance(values, list) else []
+            self.batteries[entity_id] = rows
+            if entity_id not in self.battery_sources:
+                self._bind_old_battery_rows(entity_id, self._battery_source(entity_id))
+                continue
+            days = older.get(entity_id)
+            if isinstance(days, list):
+                dates = {row[0] for row in rows}
+                retained = [day for day in days[-60:] if isinstance(day, str) and day in dates]
+                if retained:
+                    self.battery_legacy_days[entity_id] = retained
+            self._ensure_battery_source(entity_id)
+        if self.batteries and (raw != self.battery_sources or older != self.battery_legacy_days):
+            self._save()
+
+    def _ensure_battery_source(self, entity_id: str) -> bool:
+        current = self._battery_source(entity_id)
+        if entity_id not in self.battery_sources:
+            # A stable identity can follow an entity rename while the integration was unloaded.
+            former = next((entity for entity, source in self.battery_sources.items()
+                           if current is not None and source == current and self._battery_source(entity) != current), None)
+            if former is not None and entity_id not in self.batteries:
+                for history in (self.batteries, self.battery_legacy_days, self.battery_sources):
+                    if former in history:
+                        history[entity_id] = history.pop(former)
+            else:
+                self._bind_old_battery_rows(entity_id, current)
+        old = self.battery_sources.get(entity_id)
+        if current == old:
+            return True
+        if current is None:
+            return False  # registry source missing: retain but do not append unknown readings to its history
+        if old is None:
+            self._bind_old_battery_rows(entity_id, current)  # unknown legacy source, no proof of replacement
+        else:
+            # A different registry identity is proven. Keep only separately bound, fresh
+            # readings of the current source if the threshold learner has any from before migration.
+            dates = self._source_dates(entity_id, current)
+            self.batteries[entity_id] = [row for row in self.batteries.get(entity_id, []) if row[0] in dates]
+            self.battery_legacy_days.pop(entity_id, None)
+            self.battery_sources[entity_id] = current
+        return True
+
+    def _battery_source_changed(self, state) -> None:
+        """Reuse the existing state listener for a newly proven replacement, even before tomorrow."""
+        entity_id = state.entity_id
+        current = self._battery_source(entity_id)
+        old = self.battery_sources.get(entity_id)
+        changed = entity_id not in self.battery_sources or current is not None and old != current
+        if changed:
+            self._ensure_battery_source(entity_id)
+        now = dt_util.now()
+        replacement = self._battery_replacement_day(state, now)
+        plan = self.battery_plans.get(entity_id)
+        if self._valid_plan(plan) and (plan["source"] != current or replacement and replacement >= plan["start"]):
+            self._settle_battery_plan(entity_id, plan, "unverified")
+            changed = True
+        if replacement:
+            rows = self._after_battery_replacement(state, self.batteries.get(entity_id, []), now)
+            if rows != self.batteries.get(entity_id, []):
+                self.batteries[entity_id] = rows
+                retained = {row[0] for row in rows}
+                self.battery_legacy_days[entity_id] = [day for day in self.battery_legacy_days.get(entity_id, []) if day in retained]
+                changed = True
+        if changed:
+            self._save()
+
+    @staticmethod
+    def _battery_replacement_day(state, today: datetime) -> str | None:
+        """Only explicit replacement metadata on this exact source. Ignore invalid or future dates."""
+        value = state.attributes.get("battery_last_replaced") if state is not None else None
+        if not isinstance(value, str):
+            return None
+        try:
+            at = dt_util.parse_datetime(value)
+            if at is not None:
+                if at.tzinfo is None:
+                    at = at.replace(tzinfo=today.tzinfo)
+                if at > today:
+                    return None
+                date = dt_util.as_local(at).date()
+            else:
+                date = dt_util.parse_date(value)
+        except (ValueError, TypeError, OverflowError):
+            return None
+        return date.isoformat() if date is not None and date <= today.date() else None
+
+    def _after_battery_replacement(self, state, rows: list, today: datetime) -> list:
+        since = self._battery_replacement_day(state, today)
+        valid = [row for row in rows if isinstance(row, (list, tuple)) and len(row) == 2 and isinstance(row[0], str)]
+        # The replacement day itself may include the old battery's daily reading; don't reuse it.
+        return [row for row in valid if row[0] > since] if since else valid
 
     def _battery_threshold(self) -> float | None:
         if not self.options.get(CONF_BATTERY_FORECAST, True):
@@ -399,7 +593,11 @@ class Watchdog:
                 self._settle_battery_plan(entity_id, plan, "unverified")
                 continue
             due = dt_util.parse_date(plan["due"])
-            reading = self._battery_reading(self.hass.states.get(entity_id), now)
+            state = self.hass.states.get(entity_id)
+            reading = self._battery_reading(state, now)
+            if (replaced := self._battery_replacement_day(state, dt_util.now())) and replaced >= plan["start"]:
+                self._settle_battery_plan(entity_id, plan, "unverified")
+                continue
             if today > due:
                 self._settle_battery_plan(entity_id, plan, "unverified")
                 continue
@@ -426,10 +624,10 @@ class Watchdog:
                 continue
             state = self.hass.states.get(entity_id)
             reading = self._battery_reading(state, now)
-            if reading is None:
+            source = self._battery_source(entity_id)
+            if reading is None or not self._battery_history_matches(entity_id, source):
                 continue
             level, stamp = reading
-            source = self._battery_source(entity_id)
             evidence = self.battery_plan_samples.get(entity_id, {})
             if not isinstance(evidence, dict) or evidence.get("source") != source:
                 evidence = {}
@@ -441,8 +639,7 @@ class Watchdog:
             if entity_id in self.battery_plans or level < threshold or today.isoformat() not in days:
                 continue
             # Keep dates, not a duplicate battery history. Legacy/cached/replaced readings cannot train this plan.
-            verified_rows = [r for r in rows if isinstance(r, (list, tuple)) and len(r) == 2
-                             and isinstance(r[0], str) and r[0] in days]
+            verified_rows = [r for r in self._after_battery_replacement(state, rows, dt_util.now()) if r[0] in days]
             rate = drain_rate(verified_rows, 0, 30, dt_util.now())
             if rate is None:
                 continue
@@ -479,7 +676,9 @@ class Watchdog:
             state = self.hass.states.get(entity_id)
             reading = self._battery_reading(state, now)
             due = dt_util.parse_date(plan["due"])
+            replaced = self._battery_replacement_day(state, dt_util.now())
             if (reading is not None and threshold <= reading[0] < plan["level"] + BATTERY_REBOUND
+                    and (replaced is None or replaced < plan["start"])
                     and self._battery_source(entity_id) == plan["source"] and today <= due):
                 upcoming.append({"name": state.name, "level": round(reading[0]), "through": due.isoformat()})
         return {"threshold": threshold, "horizon_days": BATTERY_LOOKAHEAD_DAYS, "upcoming": upcoming[:6],
