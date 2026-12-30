@@ -140,7 +140,15 @@ FURNITURE = (  # as drawn by sentient-dashboard-house-furniture.js
     "woodfence", "picket", "gardenbench", "hutch", "footstool", "cot", "stonewall", "flowerplanter", "wheeliebin", "trampoline", "gardenswing", "shoerack", "coatstand", "laundrybasket", "kitchenbin",
     "metalrail", "hedge", "greenhouse", "picnictable", "barbecue", "rotaryline", "sunlounger", "waterbutt", "cattree", "officechair",
     "gardentree", "parasol", "gardenstorage", "compostbin", "wheelbarrow", "trellisarch", "littertray", "dressingtable",
-    "birdbath", "birdtable", "hosereel", "gardenslide", "clothesairer", "uprightpiano")
+    "birdbath", "birdtable", "hosereel", "gardenslide", "clothesairer", "uprightpiano",
+    "sidetable", "aquarium", "standingmirror", "workbench", "toolchest", "raisedplanter", "rabbitrun", "dogkennel", "sandpit", "gardenfountain")
+# Model-only colours of decorative outdoor pieces; not switches or light sources.
+_PAINTABLE_OUTDOOR = {
+    "woodfence", "picket", "metalrail", "stonewall", "gardenbench", "hutch", "flowerplanter",
+    "picnictable", "pergola", "gardenstorage", "trellisarch", "parasol", "sunlounger", "gardenswing",
+    "shed", "box", "wheeliebin", "compostbin", "birdtable", "birdbath",
+    "raisedplanter", "rabbitrun", "dogkennel", "sandpit",
+}
 _DECORATIVE_FENCE_HEIGHTS = {"woodfence": 1.5, "picket": .84, "metalrail": 1.24, "stonewall": .89}
 FLOORS = ("boards", "herringbone", "tiles", "checks", "hexagons", "carpet", "stripes", "marble", "plain", "photo")  # what a room's floor can be
 WALLS = ("plain", "stripes", "bricks", "panels", "tiles", "dots", "photo")
@@ -273,6 +281,19 @@ def clean_plan(plan: dict[str, Any], *, validate_outline: bool = True) -> dict[s
                     raise wrong
             if row.get("up") is not None:
                 room["up"] = number(row["up"], -3, 3)
+        if room.get("out") and "ground_colour" in row:
+            colour = row["ground_colour"]
+            if not isinstance(colour, str) or not _COLOUR.fullmatch(colour):
+                raise wrong
+            room["ground_colour"] = colour
+        if not room.get("out") and "exterior" in row:
+            exterior = row["exterior"]
+            if (not isinstance(exterior, dict) or any(side not in ("N", "S", "E", "W")
+                    or not isinstance(colour, str) or not _COLOUR.fullmatch(colour)
+                    for side, colour in exterior.items())):
+                raise wrong
+            if exterior:
+                room["exterior"] = dict(exterior)
         for part, kinds in (("floor", GROUND if room.get("out") else FLOORS), ("walls", WALLS)):  # what it is covered with: a pattern, a colour, or a photo
             look = row.get(part)
             if not look:
@@ -357,6 +378,10 @@ def clean_plan(plan: dict[str, Any], *, validate_outline: bool = True) -> dict[s
             height = number(row["height"], .2, 3)
             if height != _DECORATIVE_FENCE_HEIGHTS[item["kind"]]:
                 item["height"] = height
+        if item["kind"] in _PAINTABLE_OUTDOOR and "colour" in row:
+            if not isinstance(row["colour"], str) or not _COLOUR.fullmatch(row["colour"]):
+                raise wrong
+            item["colour"] = row["colour"]
         if row.get("undevice") and not row.get("device"):  # told to work with nothing, so nothing is looked for
             item["undevice"] = 1
         for key, allowed in (("device", _DEVICE), ("start", _START)):
@@ -427,6 +452,14 @@ def clean_plan(plan: dict[str, Any], *, validate_outline: bool = True) -> dict[s
             if not isinstance(look, dict) or not isinstance(look.get("colour"), str) or not _COLOUR.match(look["colour"]):
                 raise wrong
             painted[part] = {"colour": look["colour"], **({"is": one_of(look.get("is", "plain"), OUTSIDE)} if part == "walls" else {})}
+        if "roof_sides" in outside:
+            sides = outside["roof_sides"]
+            if (not isinstance(sides, dict) or any(side not in ("N", "S")
+                    or not isinstance(colour, str) or not _COLOUR.fullmatch(colour)
+                    for side, colour in sides.items())):
+                raise wrong
+            if sides:
+                painted["roof_sides"] = dict(sides)
         if solar := outside.get("solar"):  # which side of the roof has solar panels on it
             if not isinstance(solar, dict):
                 raise wrong

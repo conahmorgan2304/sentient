@@ -4,14 +4,17 @@
  * along the walls, put the stairs, the lamps and the garden things where they are. Nothing is kept until Save, which sends the
  * layout to Sentient's own settings; every screen showing the house view then draws the new one.
  */
-import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lensesOf, lookDown, pairContacts, pairCovers, picture, pictureOf, seenAt, sightOf, wallsOf, roomSplit, applyRoomSplit, roomJoin, applyRoomJoin, openingRuns, openingSlots, openingObstacles, styleOpeningFit, roomPartClear, measuredRoomPart, measuredRoomEdge, applyMeasuredRoomEdge, measuredGardenGate } from "./sentient-dashboard-house-plan.js";
+import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lensesOf, lookDown, pairContacts, pairCovers, picture, pictureOf, seenAt, sightOf, wallsOf, exteriorSide, roomSplit, applyRoomSplit, roomJoin, applyRoomJoin, openingRuns, openingSlots, openingObstacles, styleOpeningFit, roomPartClear, measuredRoomPart, measuredRoomEdge, applyMeasuredRoomEdge, measuredGardenGate } from "./sentient-dashboard-house-plan.js";
 import { BLINDS, DOORS, isGarage, swatch } from "./sentient-dashboard-house-blinds.js";
-import { INDOORS, OUTDOORS } from "./sentient-dashboard-house-machines.js";
-import { COLOURS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual, FENCE_HEIGHTS, fenceHeight, validFenceHeight } from "./sentient-dashboard-house-furniture.js";
+import { OUTDOORS } from "./sentient-dashboard-house-machines.js";
+import { COLOURS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual, FENCE_HEIGHTS, fenceHeight, validFenceHeight, PAINTABLE_OUTDOOR, validPaint, itemPaint, itemBlockPaint, gardenPaint } from "./sentient-dashboard-house-furniture.js";
 import { candidates, canWork, choices, linksOf, metersOf, starters, sunAt } from "./sentient-dashboard-house-live.js";
 import { followed, inLens, calibrationFit, calibrationMark, listen } from "./sentient-dashboard-house-people.js";
 import { MAX_CORNERS, validOutline, cornersOf, flightsOf, gardenSection, gardenInset, forgetGround, groundOf, holds, inShape, outlineOf, railsOf, sideAt, split, stepChoices, stepTransitions, measuredStep, stepEditSite, edgeFenceChoices, measuredFenceWithin, waysOf, precisePieceSpot, preciseSizedPieceSpot, measuredGardenCorner, applyMeasuredGardenCorner } from "./sentient-dashboard-house-ground.js";
 import { EDITOR_CSS, useFont } from "./sentient-dashboard-house-style.js";
+import { CATEGORIES, itemsFor } from "./sentient-dashboard-house-catalogue.js";
+import { NEW_DECOR } from "./sentient-dashboard-house-decor.js";
+import { t } from "./sentient-i18n.js";
 const KINDS = [
   ["kitchen", "Kitchen"],
   ["dining", "Dining room"],
@@ -28,7 +31,7 @@ const KINDS = [
 const ADD = [
   ["stairs", "Stairs", 0.9, 2],
   ["shed", "Shed", 1.8, 1.4],
-  ["round", "Trampoline", 2.4, 2.4],
+  ["round", "Simple trampoline", 2.4, 2.4],
   ["pond", "Pond", 0.9, 0.9],
   ["box", "Box", 1, 0.6],
   ["steps", "Steps", 1, 0.75],
@@ -91,8 +94,6 @@ const LOOKS = {
     ["both", "Front and back"],
   ],
 };
-/* furniture that is only there to be switched, in a list of its own */
-const APPLIANCES = ["kettle", "coffee", "microwave", "toaster", "purifier", "diffuser", "fan", "heater", "floorlamp", "tablelamp", "speaker", "vacuum", "tree", ...INDOORS];
 const MODES = [
     ["rooms", "Rooms"],
     ["doors", "Doors and windows"],
@@ -111,10 +112,10 @@ const copy = (v) => JSON.parse(JSON.stringify(v)),
 /* what is kept: the plan's own fields, and where a lamp or a thing was put by hand */
 const KEEP = {
   floors: ["id", "name"],
-  rooms: ["id", "name", "f", "r", "kind", "area", "of", "turn", "hub", "out", "own", "floor", "walls", "shape", "up"],
+  rooms: ["id", "name", "f", "r", "kind", "area", "of", "turn", "hub", "out", "own", "floor", "walls", "shape", "up", "exterior", "ground_colour"],
   openings: ["id", "name", "room", "side", "at", "w", "door", "gate", "inner", "sensor", "unwired", "style", "blind", "shade", "cover", "uncover"],
   stairs: ["id", "f", "r", "up", "leg"],
-  items: ["id", "name", "kind", "f", "r", "turn", "device", "undevice", "start", "bend", "turned", "rail", "height"],
+  items: ["id", "name", "kind", "f", "r", "turn", "device", "undevice", "start", "bend", "turned", "rail", "height", "colour"],
 };
 const layer = (o) => (o.kind === "rug" ? 0 : SMALL.includes(o.kind) || ["hood", "aircon", "panel", "smoke"].includes(o.kind) ? 2 : 1); // a rug lies under the rest, a kettle stands on them
 const isCamera = (o) => o?.wide !== undefined;
@@ -155,6 +156,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   let P,
     f = 0,
     mode = "rooms",
+    catalogueReturnMode = null,
     sel = null,
     swap = false,
     cornerRoom = null,
@@ -326,7 +328,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       height = q$("[data-level-height]").value.trim().replace(",","."),
       up = +height, points = percent && gardenSection(r,side,+percent/100);
     const part={id:"n"+uid(),name:r.name,f,r:[...r.r],kind:"garden",of:base(r).id,out:1,up:+up.toFixed(2),
-      ...(r.floor && {floor:{...r.floor}})};
+      ...(r.floor && {floor:{...r.floor}}), ...(validPaint(r.ground_colour)&&{ground_colour:r.ground_colour})};
     if (P.rooms.length>=60 || !points || !height || !Number.isFinite(up) || up < -3 || up > 3 || !reform(part,points,{dots:[],gates:[]})) {
       state="Choose a connected section and a valid height between −3 and 3 metres.";
       return tell();
@@ -356,7 +358,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     const floor=LOOKS.ground.some(([k])=>k===finish&&k!=="photo")?{is:finish}:r.floor?{...r.floor}:undefined;
     act(()=>{
       const id="n"+uid();
-      P.rooms.push({id,name:r.name,f,r:box,kind:"garden",of:base(r).id,out:1,up:+up.toFixed(2),...(floor&&{floor})});
+      P.rooms.push({id,name:r.name,f,r:box,kind:"garden",of:base(r).id,out:1,up:+up.toFixed(2),...(floor&&{floor}),...(!finish&&validPaint(r.ground_colour)&&{ground_colour:r.ground_colour})});
       sel={t:"room",id};chosenCorner=null;
     });
   }
@@ -1053,24 +1055,29 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       rs = here(),
       cur = find(sel);
     const plot = (r, c) => (r.out ? `<path d="M${cornersOf(r).map(([x, z]) => `${X(x).toFixed(1)} ${Y(z).toFixed(1)}`).join("L")}Z" class="${c}"/>` : box(r.r, c));
-    for (const r of [...rs].sort((a, b) => (b.out || 0) - (a.out || 0) || (a.out ? (a.of ? 1 : 0) - (b.of ? 1 : 0) : 0) || (a === cur) - (b === cur)))
+    for (const r of [...rs].sort((a, b) => (b.out || 0) - (a.out || 0) || (a.out ? (a.of ? 1 : 0) - (b.of ? 1 : 0) : 0) || (a === cur) - (b === cur))) {
       h += plot(
         r,
         `rm${r.out && yardUp(r) ? (yardUp(r) > 0 ? " high" : " low") : ""}${r.out ? " out" : ""}${bad.has(r) ? " bad" : ""}${cur && base(cur) === base(r) && sel.t === "room" ? (r === cur ? " sel" : " kin") : ""}`,
       );
+      const colour=r.out&&gardenPaint(r,base(r));
+      if(colour&&!bad.has(r))h+=`<path d="M${cornersOf(r).map(([x,z])=>`${X(x).toFixed(1)} ${Y(z).toFixed(1)}`).join("L")}Z" fill="${colour}" opacity=".25" pointer-events="none" data-ground-preview="${esc(r.id)}"/>`;
+    }
     const things1 = mode === "things",
       dress = mode === "furniture",
       pictured = things1 && isCamera(cur) ? groundPicture(cur) : ""; // under everything but the floors, so the plan can be read over it
     h += pictured;
     svg.classList.toggle("lining", !!pictured);
     for (const o of standing().sort((a, b) => layer(a) - layer(b))) {
-      let d = "";
+      let d = "", painted = "";
       for (const q of blocksOf(o).sort((a, b) => a[4] - b[4])) {
         if (q.bit && Math.max(q[3] - q[0], q[5] - q[2]) < 0.12) continue; // a handle is a speck from up here
         if (q.round === 1) {
           const [x, z] = q.about ? swing([(q[0] + q[3]) / 2, (q[2] + q[5]) / 2], q.about) : [(q[0] + q[3]) / 2, (q[2] + q[5]) / 2],
             r = ((q[3] - q[0]) / 2) * s;
-          d += `<path d="M${(X(x) - r).toFixed(1)} ${Y(z).toFixed(1)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2 * r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2 * r).toFixed(1)} 0Z"/>`;
+          const shape=`<path d="M${(X(x) - r).toFixed(1)} ${Y(z).toFixed(1)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2 * r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2 * r).toFixed(1)} 0Z"/>`;
+          d += shape;
+          if(itemBlockPaint(o,q))painted+=shape;
           continue;
         }
         const c = [
@@ -1079,9 +1086,12 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
           [q[3], q[5]],
           [q[0], q[5]],
         ].map((p) => (q.about ? swing(p, q.about) : p));
-        d += `<path d="M${c.map(([x, z]) => `${X(x).toFixed(1)} ${Y(z).toFixed(1)}`).join("L")}Z"/>`;
+        const shape=`<path d="M${c.map(([x, z]) => `${X(x).toFixed(1)} ${Y(z).toFixed(1)}`).join("L")}Z"/>`;
+        d += shape;
+        if(itemBlockPaint(o,q))painted+=shape;
       }
       h += `<g class="fu${dress ? " live" : ""}${cur?.id === o.id ? " sel" : ""}">${d}</g>`;
+      if(painted)h+=`<g fill="${itemPaint(o)}" opacity=".35" pointer-events="none" data-item-preview="${esc(o.id)}">${painted}</g>`;
     }
     for (const o of P.items)
       if (o.f === f && !isFurniture(o)) {
@@ -1091,6 +1101,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
           o.kind === "round" || o.kind === "pond"
             ? `<circle cx="${X((a + c) / 2)}" cy="${Y((b + d) / 2)}" r="${(Math.min(c - a, d - b) / 2) * s}" class="${k}"/>`
             : box(o.r, k);
+        if(itemPaint(o))h+=box(o.r,"",`fill="${itemPaint(o)}" opacity=".35" pointer-events="none" data-item-preview="${esc(o.id)}"`);
         if (o.kind === "steps") {
           const flight = ground().flights.find((q) => q.id === o.id) || waysOf(o)[0],
             at = ([x, z]) => `${X(x)} ${Y(z)}`,
@@ -1124,6 +1135,9 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     let w = "";
     for (const q of wallsOf(P, f)) w += q.o === "x" ? `M${X(q.a)} ${Y(q.c)}H${X(q.b)}` : `M${X(q.c)} ${Y(q.a)}V${Y(q.b)}`;
     h += `<path d="${w}" class="wall"/>`;
+    for(const q of wallsOf(P,f)){const side=exteriorSide(q),colour=q.rooms[0]?.exterior?.[side];if(side&&validPaint(colour))
+      h+=`<path d="${q.o==="x"?`M${X(q.a)} ${Y(q.c)}H${X(q.b)}`:`M${X(q.c)} ${Y(q.a)}V${Y(q.b)}`}" stroke="${colour}" stroke-width="3" fill="none" pointer-events="none" data-exterior-preview="${esc(q.rooms[0].id)}-${side}"/>`;}
+
     for (const o of P.openings) {
       const r = host(o.room);
       if (r.f !== f) continue;
@@ -1330,11 +1344,13 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   let looksOpen = false;
   function covers(r) {
     if (r.out) {
-      const now = r.floor;
+      const main=base(r), now=r.floor, look=now||main.floor,
+        kind=look?.is||"grass", colour=gardenPaint(r,main)||look?.colour||COLOURS.ground[kind]||COLOURS.ground.grass;
       return `<div class="nums"><label>Ground<select data-cover="floor"><option value="">${r.of ? "Same as the rest" : "Grass"}</option>${LOOKS.ground
         .filter(([k]) => r.of || k !== "grass")
         .map(([k, n]) => `<option value="${k}" ${now?.is === k ? "selected" : ""}>${n}</option>`)
-        .join("")}</select></label>${!now || now.is === "grass" ? "" : now.is === "photo" ? (now.photo ? num("floor", "How wide the photo is (m)", now.size || 1) : "") : `<label>Colour<input type="color" data-paint="floor" value="${now.colour || COLOURS.ground[now.is]}"></label>`}</div>${now?.is === "photo" ? '<div class="row"><button data-photo="floor">Choose a photo</button></div>' : ""}`;
+        .join("")}</select></label>${kind === "photo" ? (now?.photo ? num("floor", "How wide the photo is (m)", now.size || 1) : "") : `<label>Colour<input type="color" data-ground-tint value="${colour}"></label>`}</div>${kind!=="photo"&&(r.ground_colour||now?.colour)?'<div class="row"><button data-reset-ground>As it was</button></div>':""}${now?.is === "photo" ? '<div class="row"><button data-photo="floor">Choose a photo</button></div>' : ""}`;
+
     }
     if (r.of) return "";
     return `<details class="looks" ${looksOpen ? "open" : ""}><summary>Floor and walls</summary>${[
@@ -1348,12 +1364,21 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       .join("")}<p>For a photo, stand square to the wall or look straight down at the floor. It is kept in your own Home Assistant and repeats across the surface.</p></details>`;
   }
   /* the outside of the shut house: what its walls are made of, and the colours of the walls, the roof and the doors */
+  const SIDES = {N:"Front",S:"Back",W:"Left",E:"Right"};
+  const outsideSides = (r) => [...new Set(wallsOf(P,r.f).filter(w=>w.outer&&w.rooms[0]===r).map(exteriorSide))];
+  const wallColours = (r) => {
+    const sides = outsideSides(r), fallback = P.outside?.walls?.colour || COLOURS.outside.plain;
+    if (!sides.length) return "";
+    return `<p>Exterior wall colours</p><div class="nums">${sides.map(side=>`<div><label>${SIDES[side]}<input type="color" data-exterior-wall="${side}" value="${r.exterior?.[side]||fallback}"></label>${r.exterior?.[side]?`<button data-reset-wall="${side}">As it was</button>`:""}</div>`).join("")}</div>`;
+  };
+  const itemColours = (item) => PAINTABLE_OUTDOOR.has(item.kind) ?
+    `<div class="nums"><label>Colour<input type="color" data-item-tint value="${itemPaint(item)||COLOURS.outside.boards}"></label></div>${itemPaint(item)?'<div class="row"><button data-reset-item>As it was</button></div>':""}`:"";
   let paintOpen = false;
   function outsides() {
     const now = P.outside || {},
       tick = (part, name) =>
         `<label class="tick"><input type="checkbox" data-coat="${part}" ${now[part] ? "checked" : ""}><span>${name}</span></label>${now[part] ? `<label>Colour<input type="color" data-brush="${part}" value="${now[part].colour}"></label>` : ""}`;
-    return `<details class="paint" ${paintOpen ? "open" : ""}><summary>Outside of the house</summary><p>What the house looks like while it is shut.</p><div class="nums"><label>Walls<select data-coat="walls"><option value="">As it was</option>${LOOKS.outside.map(([k, n]) => `<option value="${k}" ${now.walls?.is === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>${now.walls ? `<label>Colour<input type="color" data-brush="walls" value="${now.walls.colour}"></label>` : ""}</div>${tick("roof", "Colour the roof")}${tick("doors", "Colour the outside doors")}<div class="nums"><label>Solar panels on the roof<select data-solar>${LOOKS.solar.map(([k, n]) => `<option value="${k}" ${(now.solar?.side || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label></div></details>`;
+    return `<details class="paint" ${paintOpen ? "open" : ""}><summary>Outside of the house</summary><p>What the house looks like while it is shut.</p><div class="nums"><label>Walls<select data-coat="walls"><option value="">As it was</option>${LOOKS.outside.map(([k, n]) => `<option value="${k}" ${now.walls?.is === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>${now.walls ? `<label>Colour<input type="color" data-brush="walls" value="${now.walls.colour}"></label>` : ""}</div>${tick("roof", "Colour the roof")}<p>Roof colours</p><div class="nums">${["N","S"].map(side=>`<div><label>${SIDES[side]}<input type="color" data-roof-tint="${side}" value="${now.roof_sides?.[side]||now.roof?.colour||COLOURS.outside.roof}"></label>${now.roof_sides?.[side]?`<button data-reset-roof="${side}">As it was</button>`:""}</div>`).join("")}</div>${tick("doors", "Colour the outside doors")}<div class="nums"><label>Solar panels on the roof<select data-solar>${LOOKS.solar.map(([k, n]) => `<option value="${k}" ${(now.solar?.side || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label></div></details>`;
   }
   /* a photo is made square and small here first, then kept in Home Assistant's own picture store */
   async function photo(r, part) {
@@ -1488,8 +1513,49 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     return `<p id="e-marks" data-line="${esc(markLine(o))}"><span>${markLine(o)}</span></p>${notes[m.notice] ? `<p role="status">${notes[m.notice]}</p>` : ""}${sum.results.map(lens).join("")}<div class="row">${sum.set ? '<button data-e="better" class="go">Use the better angle</button>' : ""}${m.rows.length ? '<button data-e="unmark">Forget the last spot</button>' : ""}<button data-e="stood">Stop marking spots</button></div>`;
   }
 
+  // Search/category choices are local to this editor visit, never saved in a layout.
+  const catalogueState = {
+    furniture:{category:"living",previous:"living",query:""},
+    things:{category:"structures",previous:"structures",query:""},
+  };
+  const catalogueResults = () => {
+    const state = catalogueState[mode];
+    const rows = itemsFor(ADD, {mode, hasGarden:here().some(r=>r.out),
+      category:state.category, query:state.query, translate:name=>t(hass,name)});
+    return rows.length ? `<p class="catalogue-count" role="status"><span>Items found</span>: <b data-no-i18n>${rows.length}</b></p>` + rows.map(({kind,name,w,d})=>`<button type="button" data-add="${esc(kind)}">${picture("plus")}<span>${esc(name)}<small data-no-i18n>${m2(w)} × ${m2(d)} m</small></span></button>`).join("")
+      : '<p role="status">No matching items</p>';
+  };
+  const catalogue = () => {
+    const state = catalogueState[mode];
+    return `<div class="catalogue"><div class="catalogue-tools"><label>Category<select data-catalogue-category>
+      ${[["all","All items"],...CATEGORIES].map(([id,name])=>`<option value="${id}" ${id===state.category?"selected":""}>${name}</option>`).join("")}</select></label>
+      <label>Search<input type="search" data-catalogue-query maxlength="80" autocomplete="off" enterkeyhint="search" aria-controls="e-catalogue-results" value="${esc(state.query)}"></label>
+      <button type="button" data-e="catalogue-clear" class="ghost" ${state.query?"":"disabled"}>Clear</button></div>
+      <div id="e-catalogue-results" class="catalogue-results">${catalogueResults()}</div></div>`;
+  };
+  function refreshCatalogue() {
+    const state=catalogueState[mode],results=q$("#e-catalogue-results");
+    if (!state||!results) return;
+    q$("[data-catalogue-category]").value=state.category;
+    q$("[data-e=catalogue-clear]").disabled=!state.query;
+    results.innerHTML=catalogueResults();
+  }
+  function clearCatalogue() {
+    const state=catalogueState[mode],input=q$("[data-catalogue-query]");
+    if (!state||!input) return;
+    state.query="";state.category=state.previous;
+    input.value="";refreshCatalogue();
+  }
+
   function panel() {
     if (!on) return;
+    // The native details toggle event is queued, not synchronous. Read the
+    // current disclosure state before replacing its DOM: a quick next edit can
+    // redraw the panel before the old element's toggle event is delivered.
+    paintOpen = q$("details.paint")?.open ?? paintOpen;
+    looksOpen = q$("details.looks")?.open ?? looksOpen;
+    listed = q$("details.show")?.open ?? listed;
+    litOpen = q$("details.lit")?.open ?? litOpen;
     insetPreview=null;roomPartPreview=null;gardenCornerPreview=null;gardenGatePreview=null;piecePreview=null;
     if (marking && sel?.id !== marking.id) stopMarking();
     const o = find(sel);
@@ -1512,15 +1578,9 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         doors: () =>
           `<p>Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.</p><div class="row"><button data-e="door">Add a door</button><button data-e="window">Add a window</button><button data-e="gate">Add a gate</button>${P.items.some((q) => q.f === f && q.kind === "shed") ? '<button data-e="sheddoor">Add a shed door</button>' : ""}</div>${!wants("blinds") ? "" : `<p>Tap a window to add a blind, curtains or shutters to it, or to take them off.</p>${bare().length ? `<p>Put a blind in the house:</p><div class="row">${bare().map((c) => `<button data-fit="${esc(c.id)}">${picture(c.kind === "curtain" ? "curtains" : "blind")}${own(c.name)}</button>`).join("")}</div>` : ""}`}`,
         furniture: () =>
-          `<p>Tap a piece, then drag it where it goes, or add another.</p>${[
-            ["Appliances, lamps and speakers", APPLIANCES],
-            ["Furniture", Object.keys(FURNITURE).filter((k) => !APPLIANCES.includes(k) && !OUTDOORS.includes(k))],
-            ["For the garden", OUTDOORS],
-          ]
-            .map(([t, all]) => `<h3>${t}</h3><div class="row add">${all.map((k) => `<button data-add="${k}">${picture("plus")}<span>${FURNITURE[k][0]}</span></button>`).join("")}</div>`)
-            .join("")}`,
+          `<p>Tap a piece, then drag it where it goes, or add another.</p>${catalogue()}`,
         things: () =>
-          `<p>Drag a light, a plug, a camera, the stairs or anything in the garden.</p><div class="row">${ADD.filter(([k]) => k !== "steps" || here().some((r) => r.out)).map(([k, n]) => `<button data-add="${k}">${picture("plus")}<span>${n}</span></button>`).join("")}</div>${unlit.length ? `<p>Put a light in the house:</p><div class="row">${unlit.map((c) => `<button data-hang="${esc(c.id)}">${picture("bulb")}${own(c.name)}</button>`).join("")}</div>` : ""}${loose.length ? `<p>Put a camera on the house:</p><div class="row">${loose.map((c) => `<button data-watch="${esc(c.id)}">${picture("camera")}${own(c.name)}</button>`).join("")}</div>` : ""}<details class="show" ${listed ? "open" : ""}><summary><span>Choose what the house shows</span><span id="e-hidden" ${P.hidden.length ? "" : "hidden"}> · <span>Hidden:</span> <b data-no-i18n>${P.hidden.length}</b></span></summary><p>Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.</p>${showable()}</details>`,
+          `<p>Drag a light, a plug, a camera, the stairs or anything in the garden.</p>${catalogue()}${unlit.length ? `<p>Put a light in the house:</p><div class="row">${unlit.map((c) => `<button data-hang="${esc(c.id)}">${picture("bulb")}${own(c.name)}</button>`).join("")}</div>` : ""}${loose.length ? `<p>Put a camera on the house:</p><div class="row">${loose.map((c) => `<button data-watch="${esc(c.id)}">${picture("camera")}${own(c.name)}</button>`).join("")}</div>` : ""}<details class="show" ${listed ? "open" : ""}><summary><span>Choose what the house shows</span><span id="e-hidden" ${P.hidden.length ? "" : "hidden"}> · <span>Hidden:</span> <b data-no-i18n>${P.hidden.length}</b></span></summary><p>Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.</p>${showable()}</details>`,
       }[mode]();
     else if (sel.t === "room" && o.out) {
       const [a, b, c, d] = o.r,
@@ -1534,18 +1594,18 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     } else if (sel.t === "room") {
       const [a, b, c, d] = o.r,
         mains = P.rooms.filter((r) => !r.of && r !== o && r.f === o.f && !r.out);
-      h = `${o.of ? `<p class="big">${own(label(o))}</p>` : named(o.name, "Name")}<div class="nums">${num("w", "Across", c - a)}${num("d", "Front to back", d - b)}${o.of ? "" : `<label>Home Assistant area<select data-s="area"><option value="">None</option>${areas.map(([id, n]) => `<option value="${esc(id)}" ${id === o.area ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label>`}<label>Furnished as<select data-s="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === o.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Part of<select data-s="of"><option value="">A room of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div><div class="row"><button data-e="swap">Swap with another room</button>${P.rooms.length < 60 && roomPartSpot(o) ? '<button data-e="roompart">Add a room part</button>' : ""}${canSplitIndoor(o,0) ? '<button data-e="splitx">Split left and right</button>' : ""}${canSplitIndoor(o,1) ? '<button data-e="splitz">Split front and back</button>' : ""}${o.own ? '<button data-e="usual">Put the usual furniture back</button>' : o.kind === "none" || o.out ? "" : '<button data-e="turn">Turn the furniture</button>'}${bin("Remove")}</div><p>Split a room into joined sections, then move their edges to shape alcoves and recesses. The join stays open; cuts avoid doors and windows.</p>${measuredPartControls(o)}${measuredEdgeControls(o)}${joinControls(o)}<label class="tick"><input type="checkbox" data-s="follow" ${follow ? "checked" : ""}><span>The room on the other side of a wall moves with it</span></label>${covers(o)}${lightsHere(base(o))}`;
+      h = `${o.of ? `<p class="big">${own(label(o))}</p>` : named(o.name, "Name")}<div class="nums">${num("w", "Across", c - a)}${num("d", "Front to back", d - b)}${o.of ? "" : `<label>Home Assistant area<select data-s="area"><option value="">None</option>${areas.map(([id, n]) => `<option value="${esc(id)}" ${id === o.area ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label>`}<label>Furnished as<select data-s="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === o.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Part of<select data-s="of"><option value="">A room of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div><div class="row"><button data-e="swap">Swap with another room</button>${P.rooms.length < 60 && roomPartSpot(o) ? '<button data-e="roompart">Add a room part</button>' : ""}${canSplitIndoor(o,0) ? '<button data-e="splitx">Split left and right</button>' : ""}${canSplitIndoor(o,1) ? '<button data-e="splitz">Split front and back</button>' : ""}${o.own ? '<button data-e="usual">Put the usual furniture back</button>' : o.kind === "none" || o.out ? "" : '<button data-e="turn">Turn the furniture</button>'}${bin("Remove")}</div><p>Split a room into joined sections, then move their edges to shape alcoves and recesses. The join stays open; cuts avoid doors and windows.</p>${measuredPartControls(o)}${measuredEdgeControls(o)}${joinControls(o)}<label class="tick"><input type="checkbox" data-s="follow" ${follow ? "checked" : ""}><span>The room on the other side of a wall moves with it</span></label>${covers(o)}${wallColours(o)}${lightsHere(base(o))}`;
     } else if (sel.t === "door")
       h = `${named(o.name, "Name")}<div class="nums">${num("o", "Width", o.w)}<label>Type<select data-s="door">${doorTypes(o)
         .map(([k, n, now]) => `<option value="${k}" ${now ? "selected" : ""}>${n}</option>`)
         .join("")}</select></label><label>Contact sensor<select data-s="sensor">${o.inner ? '<option value="">None</option>' : `<option value="" ${(!o.sensor && !o.unwired) || o.auto ? "selected" : ""}>Find it by itself</option><option value="none" ${o.unwired ? "selected" : ""}>None</option>`}${stock.contacts.map((c) => `<option value="${esc(c.id)}" ${c.id === o.sensor && !o.auto ? "selected" : ""} data-no-i18n>${esc(c.name)}</option>`).join("")}</select></label></div>${o.auto ? `<p><span>Found by itself:</span> ${own(stock.contacts.find((c) => c.id === o.sensor)?.name)}</p>` : ""}<p>With a contact sensor, the house shows when it’s open.</p>${hangs(o)}${isLow(host(o.room)) ? gardenGateControls(o) : `<details><summary>Position along wall</summary><p>Measure from the left or top end of this room’s wall to the centre of the opening.</p><div class="nums"><label>Distance to centre (m)<input data-wall-position inputmode="decimal" value="${m2(o.at*wallLength(o))}"></label></div><div class="row"><button data-e="placeopening">Place opening</button></div></details>`}<div class="row">${bin("Remove")}</div>`;
     else if (sel.t === "item" && isFurniture(o)) {
       const flat = (o.turn >> 1) % 2;
-      h = `<p class="big">${FURNITURE[o.kind][0]}</p><div class="nums">${num(flat ? "d" : "w", "Wide", flat ? o.r[3] - o.r[1] : o.r[2] - o.r[0])}${num(flat ? "w" : "d", "Deep", flat ? o.r[2] - o.r[0] : o.r[3] - o.r[1])}</div>${worksWith(o)}${rules(deviceOf(o))}${pieceControls(o)}${fenceHeightControls(o)}<div class="row"><button data-e="twist">Turn it</button><button data-e="twin">Add another</button>${bin("Remove")}</div>`;
+      h = `<p class="big">${FURNITURE[o.kind][0]}</p><div class="nums">${num(flat ? "d" : "w", "Wide", flat ? o.r[3] - o.r[1] : o.r[2] - o.r[0])}${num(flat ? "w" : "d", "Deep", flat ? o.r[2] - o.r[0] : o.r[3] - o.r[1])}</div>${worksWith(o)}${rules(deviceOf(o))}${pieceControls(o)}${fenceHeightControls(o)}${itemColours(o)}<div class="row"><button data-e="twist">Turn it</button><button data-e="twin">Add another</button>${bin("Remove")}</div>`;
     } else if (sel.t === "item" && o.kind === "steps")
       h = `<p class="big">Steps</p><p>Put them where higher and lower ground meet. They go up to the higher side by themselves.</p><div class="nums"><label>Shape<select data-s="bend">${LOOKS.steps.map(([k, n]) => `<option value="${k}" ${(o.bend || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Handrail<select data-s="rail">${LOOKS.rail.map(([k, n]) => `<option value="${k}" ${(o.rail || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label></div><div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${num("d", "Front to back", o.r[3] - o.r[1])}</div><div class="row">${o.bend ? `<button data-e="turnround">Turn them the other way</button>` : ""}${bin("Remove")}</div>${stepEditControls(o)}`;
     else if (sel.t === "item")
-      h = `${named(o.name, "Name")}<div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${o.kind === "round" || o.kind === "pond" ? "" : num("d", "Front to back", o.r[3] - o.r[1])}</div>${worksWith(o)}${rules(deviceOf(o))}${pieceControls(o)}<div class="row">${bin("Remove")}</div>`;
+      h = `${named(o.name, "Name")}<div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${o.kind === "round" || o.kind === "pond" ? "" : num("d", "Front to back", o.r[3] - o.r[1])}</div>${worksWith(o)}${rules(deviceOf(o))}${pieceControls(o)}${itemColours(o)}<div class="row">${bin("Remove")}</div>`;
     else if (sel.t === "stairs")
       h = `<p class="big">Stairs</p><p>The arrow points the way up.</p>${(() => {
         const leg = flightsOf(P.stairs).find((q) => q.whole === o)?.leg;
@@ -1559,6 +1619,8 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       h = `<p class="big">${own(o.name)}</p><p>Drag it to where it hangs. Tick every room it lights: it glows in all of them, and tapping any of them switches it.</p>${roomsLit(o)}${rules(o.id)}<div class="row"><button data-e="hide">Hide it from the house</button></div>`;
     else
       h = `<p class="big">${own(o.name)}</p><p>Drag it to where it really is, in any room on this floor.</p>${rules(o.id)}<div class="row"><button data-e="hide">Hide it from the house</button></div>`;
+    if (o && catalogueState[mode] && !swap)
+      h = '<div class="row"><button type="button" data-e="catalogue-back">Back to catalogue</button></div>' + h;
     if (bad.length && !swap)
       h =
         `<p class="warnline"><span>These rooms overlap:</span> ${own(
@@ -1842,16 +1904,21 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     }
     return null;
   }
-  function thingSpot(w, d, outside) {
+  function thingSpot(w, d, outside, strict=false, kind="") {
     const h = here(),
-      ground = h.filter((r) => !!r.out === outside),
+      roomsOnGround = h.filter((r) => !!r.out === outside),
       taken = [...P.items.filter((q) => !isFurniture(q)), ...standing().filter((q) => q.kind !== "rug"), ...P.stairs]
         .filter((q) => q.f === f)
         .map((q) => q.r)
         .concat(outside ? h.filter((r) => !r.out).map((r) => r.r) : []),
-      [cx, cz] = centre();
+      [cx, cz] = centre(),
+      obstacles=strict?[...standing(),...P.items.filter(q=>!isFurniture(q)),...P.stairs]:[],
+      survey=strict&&outside?ground():null,
+      ledges=survey?.ledges(),
+      G=survey?{...survey,ledges:()=>ledges}:null,
+      probeId=Symbol("catalogue placement");
     let best, closest = Infinity;
-    for (const room of ground) {
+    for (const room of roomsOnGround) {
       const [a, b, x1, z1] = room.r, outline = room.shape && cornersOf(room);
       for (let x = a + 0.1; x + w <= x1; x += 0.25) {
         for (let z = b + 0.1; z + d <= z1; z += 0.25) {
@@ -1860,12 +1927,14 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
           if (distance >= closest) continue;
           if (outline && ![[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]], [mx, mz]].every((p) => inShape(outline, ...p))) continue;
           if (taken.some((q) => laps(q, r))) continue;
-          best = r;
+          const allowed=strict?precisePieceSpot(P,room,{id:probeId,kind,f,r},mx-room.r[0],mz-room.r[1],obstacles,G):r;
+          if(!allowed)continue;
+          best = allowed;
           closest = distance;
         }
       }
     }
-    return best || boxAt(cx - w / 2, cz - d / 2, w, d);
+    return best || (strict?null:boxAt(cx - w / 2, cz - d / 2, w, d));
   }
   /* what hangs on a wall goes on the nearest one, its back to it, and a hood goes over the cooker */
   function onWall(kind, w, d) {
@@ -1889,7 +1958,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     const cooks = ["kettle", "coffee", "microwave", "toaster", "mixer"].includes(kind) && standing().some((q) => q.kind === "worktop"),
       small = standing().filter((q) => SMALL.includes(q.kind)),
       spots = standing()
-        .filter((q) => (cooks ? q.kind === "worktop" : ["cabinet", "table", "desk", "bedside", "drawers", "low", "bookcase", "worktop"].includes(q.kind)))
+        .filter((q) => (cooks ? q.kind === "worktop" : ["cabinet", "table", "desk", "bedside", "drawers", "low", "bookcase", "worktop", "sidetable", "workbench"].includes(q.kind)))
         .flatMap(({ r: [a, b, c, e] }) => {
           const out = [];
           for (let x = a + 0.04; x + w <= c - 0.02; x += 0.12) for (let z = b + 0.04; z + d <= e - 0.02; z += 0.12) out.push(boxAt(x, z, w, d));
@@ -2220,8 +2289,17 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if (!b || b.disabled) return;
     const x = b.dataset,
       o = find(sel);
+    if (x.resetWall && sel?.t==="room" && !o.out && outsideSides(o).includes(x.resetWall))
+      return act(()=>{ delete o.exterior?.[x.resetWall]; if(o.exterior&&!Object.keys(o.exterior).length)delete o.exterior; });
+    if (x.resetRoof && ["N","S"].includes(x.resetRoof))
+      return act(()=>{ delete P.outside?.roof_sides?.[x.resetRoof]; if(P.outside?.roof_sides&&!Object.keys(P.outside.roof_sides).length)delete P.outside.roof_sides; if(P.outside&&!Object.keys(P.outside).length)delete P.outside; });
+    if (x.resetGround!==undefined && sel?.t==="room" && o.out)
+      return act(()=>{delete o.ground_colour;if(o.floor)delete o.floor.colour;});
+    if (x.resetItem!==undefined && sel?.t==="item" && PAINTABLE_OUTDOOR.has(o.kind))
+      return act(()=>{delete o.colour;});
     if (x.joinSection) return joinIndoor(o,byId(x.joinSection));
     if (x.mode) {
+      catalogueReturnMode=null;
       mode = x.mode;
       sel = null;
       swap = false;
@@ -2229,6 +2307,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       return draw();
     }
     if (x.f) {
+      catalogueReturnMode=null;
       f = +x.f;
       sel = null;
       swap = false;
@@ -2282,9 +2361,22 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         P.cameras.push({ ...stock.cameras.find((q) => q.id === x.watch), ...SIGHT, room: r.id, p: place(r, c), set: 1 });
         sel = { t: "camera", id: x.watch };
       });
+    if (x.e==="catalogue-clear") return clearCatalogue();
+    if (x.e==="catalogue-back") {
+      if(catalogueReturnMode) mode=catalogueReturnMode;
+      catalogueReturnMode=null; sel=null; panel(); draw();
+      q$("[data-catalogue-category]")?.focus({preventScroll:true});
+      return;
+    }
     if (x.add)
       return act(() => {
-        if (Object.hasOwn(FURNITURE, x.add)) return another(x.add, FURNITURE[x.add][1], FURNITURE[x.add][2]);
+        if (Object.hasOwn(FURNITURE, x.add)) {
+          const from=mode;
+          if (another(x.add,FURNITURE[x.add][1],FURNITURE[x.add][2])) {
+            catalogueReturnMode=from; mode="furniture";
+          }
+          return;
+        }
         const [k, n, w, d] = ADD.find((a) => a[0] === x.add),
           r = (k === "steps" && stepSpot(w, d)) || thingSpot(w, d, k !== "stairs" && here().some((q) => q.out)),
           id = "x" + uid();
@@ -2448,7 +2540,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       twist: () => act(() => turned(claim(o))),
       "preview-piece": () => placePiece(o,true),
       placepiece: () => placePiece(o),
-      twin: () => act(() => another(o.kind, o.r[2] - o.r[0], o.r[3] - o.r[1], o.turn,o.height)),
+      twin: () => act(() => another(o.kind, o.r[2] - o.r[0], o.r[3] - o.r[1], o.turn,o.height,itemPaint(o))),
       usual: () =>
         act(() => {
           const gone = furnitureIn(o);
@@ -2535,17 +2627,22 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     })[x.e]?.();
   }
   /* another piece of furniture, in the first clear spot near the middle of the view. The room it lands in keeps what it has. */
-  const another = (kind, w, d, turn, height) => {
+  const another = (kind, w, d, turn, height, colour) => {
     const hung = turn === undefined && onWall(kind, w, d);
     if (hung) turn = hung.turn;
-    const r = hung?.r || (SMALL.includes(kind) && onTop(kind, w, d)) || thingSpot(w, d, OUTDOORS.includes(kind) && here().some((q) => q.out)),
-      room = here().find((q) => !q.out && within(q.r, middle(r))),
-      first = room && usual(room)[0];
+    const strict=NEW_DECOR.includes(kind), outdoor=OUTDOORS.includes(kind);
+    const r = hung?.r || (SMALL.includes(kind) && onTop(kind, w, d)) || thingSpot(w, d, outdoor && (strict||here().some(q=>q.out)),strict,kind);
+    if(!r){state="The item needs a clear space within the selected room or level.";tell();return false;}
+    const room = here().find((q) => !q.out && within(q.r, middle(r))),
+      defaults = room ? usual(room) : [],
+      first = defaults[0];
+    if(P.items.length+defaults.length>=400){state="Too many items";tell();return false;}
     if (first) claim(first);
     else if (room) room.own = 1;
     const id = "x" + uid();
-    P.items.push({ id, kind, f, r, ...(turn && { turn }), ...(validFenceHeight(kind,height)&&height!==FENCE_HEIGHTS[kind]&&{height}) });
+    P.items.push({ id, kind, f, r, ...(turn && { turn }), ...(validFenceHeight(kind,height)&&height!==FENCE_HEIGHTS[kind]&&{height}), ...(PAINTABLE_OUTDOOR.has(kind)&&validPaint(colour)&&{colour}) });
     sel = { t: "item", id };
+    return true;
   };
   const usable = (p) =>
     p.floors.length > 0 &&
@@ -2575,6 +2672,13 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   function typed(e) {
     const x = e.target,
       o = find(sel);
+    if(x.dataset.catalogueQuery!==undefined&&catalogueState[mode]){
+      const state=catalogueState[mode];
+      if(!state.query&&x.value){state.previous=state.category;state.category="all";}
+      state.query=x.value;
+      if(!state.query)state.category=state.previous;
+      refreshCatalogue();return;
+    }
     if(["pieceRoom","pieceX","pieceZ","pieceW","pieceD"].some(k=>x.dataset[k]!==undefined)) {
       if(piecePreview){piecePreview=null;draw();}
       // A new room selection is handled by chosen() below to set its centre.
@@ -2600,6 +2704,11 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   function chosen(e) {
     const x = e.target,
       o = find(sel);
+    if(x.dataset.catalogueCategory!==undefined&&catalogueState[mode]){
+      const state=catalogueState[mode];
+      state.category=state.previous=x.value;state.query="";
+      q$("[data-catalogue-query]").value="";refreshCatalogue();return;
+    }
     if(["pieceRoom","pieceX","pieceZ","pieceW","pieceD"].some(k=>x.dataset[k]!==undefined)) {
       if(piecePreview){piecePreview=null;draw();}
       // A new room selection is handled by chosen() below to set its centre.
@@ -2666,6 +2775,14 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       o.shade = x.value;
       return commit();
     }
+    if (x.dataset.exteriorWall && sel?.t==="room" && !o.out && outsideSides(o).includes(x.dataset.exteriorWall) && validPaint(x.value))
+      return act(()=>{o.exterior={...o.exterior,[x.dataset.exteriorWall]:x.value};});
+    if (x.dataset.roofTint && ["N","S"].includes(x.dataset.roofTint) && validPaint(x.value))
+      return act(()=>{P.outside={...P.outside,roof_sides:{...P.outside?.roof_sides,[x.dataset.roofTint]:x.value}};});
+    if (x.dataset.groundTint!==undefined && sel?.t==="room" && o.out && validPaint(x.value))
+      return act(()=>{o.ground_colour=x.value;});
+    if (x.dataset.itemTint!==undefined && sel?.t==="item" && PAINTABLE_OUTDOOR.has(o.kind) && validPaint(x.value))
+      return act(()=>{o.colour=x.value;});
     if (x.dataset.paint) {
       mark();
       o[x.dataset.paint] = { ...o[x.dataset.paint], colour: x.value };
@@ -2846,7 +2963,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if (!!o.out !== (k === "garden")) {
       // indoors there is no shape or height, and a floor isn't ground
       for (const r of [o, ...P.rooms.filter((q) => q.of === o.id)]) {
-        for (const key of ["shape", "up", "floor", "walls"]) delete r[key];
+        for (const key of ["shape", "up", "floor", "walls", "exterior", "ground_colour"]) delete r[key];
         if (k === "garden") r.out = 1;
         else delete r.out;
       }
@@ -2893,6 +3010,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   el.onkeydown = (e) => {
     e.stopPropagation();
     if (e.key === "Enter" && e.target.tagName === "INPUT") e.target.blur();
+    if (e.key === "Escape" && e.target.matches?.("[data-catalogue-query]")) {e.preventDefault();clearCatalogue();return;}
     if (e.key === "Escape") leave();
   };
   const watch = new ResizeObserver(() => draw());

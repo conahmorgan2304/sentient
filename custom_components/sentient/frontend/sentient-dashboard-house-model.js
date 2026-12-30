@@ -1,11 +1,11 @@
 /* The house view's model. Turns a plan into a lit scale model. Light is worked out once, when the plan loads: how much of each lamp reaches each
    point, with soft shadows, through doorways and windows. After that a lamp changing is one number, so it costs a tablet nothing. */
 import { T } from "./vendor/three-r170.js";
-import { FLAT, hostOf, inFront, isGate, isLow, lensesOf, lookDown, sightOf, spotsOf, wallsOf } from "./sentient-dashboard-house-plan.js";
+import { FLAT, hostOf, inFront, isGate, isLow, lensesOf, lookDown, sightOf, spotsOf, wallsOf, exteriorSide } from "./sentient-dashboard-house-plan.js";
 import { flightsOf, groundOf, outlineOf, railsOf, sideAt } from "./sentient-dashboard-house-ground.js";
 import { isGlass, letsThrough } from "./sentient-dashboard-house-blinds.js";
 import { OUTDOORS, sketch, work } from "./sentient-dashboard-house-machines.js";
-import { COLOURS, EIGHTH, STUFF, blocksOf, isFurniture, standing, swing, usual } from "./sentient-dashboard-house-furniture.js";
+import { COLOURS, EIGHTH, STUFF, blocksOf, isFurniture, standing, swing, usual, validPaint, itemPaint, itemBlockPaint, gardenPaint } from "./sentient-dashboard-house-furniture.js";
 export const H = 2.4,
   CUT = 1.05,
   SILL = 0.72,
@@ -162,7 +162,7 @@ export function buildFloor(home, f, uni) {
   };
   const boxes = [
     ...rooms.flatMap((q) => usual(q).flatMap((piece) => blocksOf(piece).map((b) => Object.assign(b, { q })))),
-    ...items.filter(isFurniture).flatMap((piece) => blocksOf(piece).map((b) => Object.assign(b, { q: at(piece.r), bright: OUTDOORS.includes(piece.kind) }))),
+    ...items.filter(isFurniture).flatMap((piece) => blocksOf(piece).map((b) => Object.assign(b, { q: at(piece.r), bright: OUTDOORS.includes(piece.kind), paint:itemBlockPaint(piece,b) }))),
   ];
   for (const s of stairs) {
     for (let i = 0; i < STEPS; i++) {
@@ -197,7 +197,7 @@ export function buildFloor(home, f, uni) {
     if (s.kind === "shed" || s.kind === "box") {
       const [a, b, c, d] = s.r,
         y = s.y || 0;
-      boxes.push(Object.assign([a, y, b, c, y + (s.kind === "shed" ? 1.15 : 0.7), d, 0.85, s.kind === "shed" ? 2 : 1], { q: at(s.r) }));
+      boxes.push(Object.assign([a, y, b, c, y + (s.kind === "shed" ? 1.15 : 0.7), d, 0.85, s.kind === "shed" ? 2 : 1], { q: at(s.r), paint:itemPaint(s) }));
     }
   for (const s of items)
     for (const piece of yardPiece(s)) {
@@ -223,7 +223,12 @@ export function buildFloor(home, f, uni) {
   const mainOf = (room) => home.rooms.find((q) => q.id === room.of) || room,
     looks = {
       floor: (room) => coverOf(mainOf(room).floor, FLOORS, COLOURS.floor),
-      ground: (room) => coverOf(room.floor || mainOf(room).floor, GROUND, COLOURS.ground),
+      ground: (room) => {
+        const main = mainOf(room), look = room.floor || main.floor, paint = gardenPaint(room,main);
+        // Keep the original grass shader for old plans unless an explicit override is chosen.
+        return paint ? coverOf({...look,is:look?.is || "grass",colour:paint},GROUND,COLOURS.ground)
+          : look?.is === "grass" ? null : coverOf(look,GROUND,COLOURS.ground);
+      },
       walls: (room) => coverOf(mainOf(room).walls, WALLS, COLOURS.walls),
     };
   /* surfaces, cut fine enough to carry their own light */
@@ -389,7 +394,11 @@ export function buildFloor(home, f, uni) {
     face([a, q.out ? -0.007 : 0, b], [1, 0, 0], [0, 0, 1], c - a, d - b, q.out ? 0.16 : 0.1, [0, 1, 0], 1, look ? look.code : q.out ? 3 : wood[q.kind] ? 1 : 2, q);
     tint = [0, 0, 0, 0];
   }
-  for (const b of boxes) b.round ? round(b, b.q) : b.drop ? sloping(b) : block(b, b.bit ? 9 : 0.16, -(b[7] || 0), b.q, 1, b.about);
+  for (const b of boxes) {
+    if (b.paint) tint = paintOf(b.paint).concat(1);
+    b.round ? round(b, b.q) : b.drop ? sloping(b) : block(b, b.bit ? 9 : 0.16, -(b[7] || 0), b.q, 1, b.about);
+    tint = [0,0,0,0];
+  }
   for (const s of ground.flights.filter((q) => !q.way))
     for (let i = 0; i < s.count; i++) {
       const rise = Math.max(0.04, (s.high - s.up) / s.count),
@@ -948,11 +957,12 @@ export function buildFloor(home, f, uni) {
     void main(){ vec3 alb=vM*vS; float amb=1.;
       if(vK>.5&&vK<1.5){ float r=floor(vP.x/.17); float j=fract(vP.z/1.3+h1(vec2(r,3.))); float gap=smoothstep(0.,.05,fract(vP.x/.17))*smoothstep(0.,.012,j); alb=mix(vec3(.30,.27,.25),vec3(.40,.35,.31),h1(vec2(r,floor(vP.z/1.3+h1(vec2(r,3.))))))*(.55+.45*gap); }
       else if(vK>1.5&&vK<2.5){ vec2 g=abs(fract(vP.xz/.42)-.5); alb=vec3(.36,.40,.42)*(1.-.4*smoothstep(.47,.49,max(g.x,g.y))); }
-      else if(vK>2.5&&vK<3.5){ float n=h1(floor(vP.xz*14.)); alb=mix(vec3(.13,.21,.18),vec3(.2,.3,.24),n); amb=1.25;
+      else if(vK>2.5&&vK<3.5){ float n=h1(floor(vP.xz*14.)); alb=vC.a>.5?vC.rgb*(.82+.3*n):mix(vec3(.13,.21,.18),vec3(.2,.3,.24),n); amb=1.25;
         if(uRain>.01) for(int k=0;k<3;k++){ float fk=float(k); vec2 q=vP.xz*1.25+fk*vec2(3.7,9.1); vec2 c=floor(q); float ph=h1(c+fk); float t=fract(uT*.75+ph); vec2 o=vec2(h1(c+t-fract(t)+1.),h1(c+7.))*.6+.2; float d=length(fract(q)-o); alb+=vec3(.25,.6,.7)*uRain*smoothstep(.035,0.,abs(d-t*.34))*(1.-t)*.9; } }
       else if(vK>3.5&&vK<4.5) alb=vec3(.34,.39,.42);
       else if(vK>4.5&&vK<5.5) alb=vec3(0.);
       else if(vK>9.5) alb=cover();
+      else if(vK<.5&&vC.a>.5) alb=vC.rgb*vS;
       vec3 c=alb*vI*4.6; c+=alb*vec3(.03,.18,.23)*uAmb*amb*(.25+.75*vO)*(vN.y>.5?1.:.75);
       if(vK>4.5&&vK<5.5) c=vec3(0.,.42,.44); if(vK>5.5&&vK<9.5) c=vec3(.0,.035,.045)*(vN.y>.5?1.:1.8);
       if(vN.y>.5&&(vK>.5&&vK<3.5||vK>9.5)){ c=mix(c,vR.rgb*(.30+.35*vO)+c*.45,vR.a); }
@@ -1003,17 +1013,19 @@ export function shellOf(home, f, uni, F) {
     P = [],
     N = [],
     K = [],
+    Paint = [],
     I = [],
     line = [],
     t = 0.12,
     L = (a, b, al = 0.9, w = 2.2, c = CY) => line.push([a, b, c, al, w]),
     rm = (id) => home.rooms.find((q) => q.id === id);
-  const quad = (p, n, k, r) => {
+  const quad = (p, n, k, r, paint = [0,0,0,0]) => {
     const i = P.length / 3;
     for (const q of p) {
       P.push(...q);
       N.push(...n);
       K.push(k, r);
+      Paint.push(...paint);
     }
     I.push(i, i + 1, i + 2);
     if (p.length > 3) I.push(i, i + 2, i + 3);
@@ -1036,14 +1048,16 @@ export function shellOf(home, f, uni, F) {
       k = s.c + sg * t,
       p = (u, y, e = 0) => (x ? [u, y, k + sg * e] : [k + sg * e, y, u]),
       n = x ? [0, 0, sg] : [sg, 0, 0],
-      slot = F.slot.get(s.rooms[0].id);
+      slot = F.slot.get(s.rooms[0].id),
+      colour = s.rooms[0].exterior?.[exteriorSide(s)],
+      paint = validPaint(colour) ? [...paintOf(colour),OUTSIDE[home.outside?.walls?.is] || 1] : [0,0,0,0];
     // where the ground outside is lower than the floor, the wall goes down to it
     const foot = ground.uneven ? Math.min(0, ...[0.02, 0.25, 0.5, 0.75, 0.98].map((u) => ground.at(...(x ? [s.a + (s.b - s.a) * u, k + sg * 0.1] : [k + sg * 0.1, s.a + (s.b - s.a) * u])))) : 0;
     const A = s.a - t,
       B = s.b + t,
       mine = holes.filter((h) => h.ns === x && Math.abs(h.k - s.c) < 0.03 && h.m > s.a && h.m < s.b).sort((a, b) => a.m - b.m);
     let u = A;
-    const wall = (a, b, y0, y1) => b - a > 0.001 && quad([p(a, y0), p(b, y0), p(b, y1), p(a, y1)], n, 0, slot);
+    const wall = (a, b, y0, y1) => b - a > 0.001 && quad([p(a, y0), p(b, y0), p(b, y1), p(a, y1)], n, 0, slot, paint);
     for (const h of mine) {
       const a = Math.max(u, h.m - h.o.w / 2),
         b = Math.min(B, h.m + h.o.w / 2),
@@ -1099,7 +1113,8 @@ export function shellOf(home, f, uni, F) {
       h = H + RIDGE,
       m = (b + d) / 2,
       l = Math.hypot(h - y, m - b),
-      n = [(m - b) / l, (h - y) / l];
+      n = [(m - b) / l, (h - y) / l],
+      roofPaint = (side) => validPaint(home.outside?.roof_sides?.[side]) ? [...paintOf(home.outside.roof_sides[side]),1] : [0,0,0,0];
     quad(
       [
         [a, y, b],
@@ -1110,6 +1125,7 @@ export function shellOf(home, f, uni, F) {
       [0, n[0], -n[1]],
       2,
       0,
+      roofPaint("N"),
     );
     quad(
       [
@@ -1121,6 +1137,7 @@ export function shellOf(home, f, uni, F) {
       [0, n[0], n[1]],
       2,
       0,
+      roofPaint("S"),
     );
     for (const [x, s] of [
       [a + e, -1],
@@ -1166,6 +1183,7 @@ export function shellOf(home, f, uni, F) {
   g.setAttribute("position", new T.Float32BufferAttribute(P, 3));
   g.setAttribute("normal", new T.Float32BufferAttribute(N, 3));
   g.setAttribute("aK", new T.Float32BufferAttribute(K, 2));
+  g.setAttribute("aPaint", new T.Float32BufferAttribute(Paint,4));
   g.setIndex(I);
   const { walls, roof, doors } = home.outside || {},
     painted = Object.fromEntries(
@@ -1181,13 +1199,13 @@ export function shellOf(home, f, uni, F) {
     new T.ShaderMaterial({
       side: T.DoubleSide,
       uniforms: u,
-      vertexShader: `attribute vec2 aK; uniform vec3 uW[${ROOMS}]; varying vec3 vP,vN,vW; varying float vK; void main(){ vP=position; vN=normal; vK=aK.x; vW=uW[int(aK.y+.5)]; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-      fragmentShader: `varying vec3 vP,vN,vW; varying float vK; uniform float uCut; uniform vec3 uSun,uWay; uniform vec4 uWalls,uRoof,uDoors;
+      vertexShader: `attribute vec2 aK; attribute vec4 aPaint; varying vec4 vPaint; uniform vec3 uW[${ROOMS}]; varying vec3 vP,vN,vW; varying float vK; void main(){ vP=position; vN=normal; vK=aK.x; vPaint=aPaint; vW=uW[int(aK.y+.5)]; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+      fragmentShader: `varying vec3 vP,vN,vW; varying vec4 vPaint; varying float vK; uniform float uCut; uniform vec3 uSun,uWay; uniform vec4 uWalls,uRoof,uDoors;
       float h1(vec2 p){ return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5); }
-      vec3 made(){ vec2 p=vec2(abs(vN.x)>.5?vP.z:vP.x,vP.y); vec3 c=uWalls.rgb;
-        if(uWalls.w<1.5) return c*(.96+.06*h1(floor(p*40.)));
-        if(uWalls.w<2.5){ float r=floor(p.y/.1); vec2 q=vec2(p.x/.3+mod(r,2.)*.5,p.y/.1),g=abs(fract(q)-.5); return c*(.74+.5*h1(floor(q)))*(1.-.5*max(smoothstep(.45,.485,g.x),smoothstep(.36,.46,g.y))); }
-        if(uWalls.w<3.5){ float r=floor(p.y/.24); vec2 q=vec2(p.x/(.34+.2*h1(vec2(r,1.)))+h1(vec2(r,5.)),p.y/.24),g=abs(fract(q)-.5); return c*(.68+.55*h1(floor(q)))*(1.-.5*max(smoothstep(.46,.49,g.x),smoothstep(.44,.48,g.y))); }
+      vec3 made(vec4 paint){ vec2 p=vec2(abs(vN.x)>.5?vP.z:vP.x,vP.y); vec3 c=paint.rgb;
+        if(paint.w<1.5) return c*(.96+.06*h1(floor(p*40.)));
+        if(paint.w<2.5){ float r=floor(p.y/.1); vec2 q=vec2(p.x/.3+mod(r,2.)*.5,p.y/.1),g=abs(fract(q)-.5); return c*(.74+.5*h1(floor(q)))*(1.-.5*max(smoothstep(.45,.485,g.x),smoothstep(.36,.46,g.y))); }
+        if(paint.w<3.5){ float r=floor(p.y/.24); vec2 q=vec2(p.x/(.34+.2*h1(vec2(r,1.)))+h1(vec2(r,5.)),p.y/.24),g=abs(fract(q)-.5); return c*(.68+.55*h1(floor(q)))*(1.-.5*max(smoothstep(.46,.49,g.x),smoothstep(.44,.48,g.y))); }
         return c*(.55+.45*smoothstep(0.,.18,fract(p.y/.16)))*(.9+.16*h1(vec2(floor(p.y/.16),2.))); }
       void main(){ if(vP.y>uCut) discard; float lit=.62+.38*abs(vN.x)+.25*max(0.,vN.z); vec3 c=vec3(.004,.030,.040)*lit*(1.-.35*smoothstep(0.,2.4,vP.y))*2.1;
       if(vK>.5&&vK<1.5){ float y=max(0.,(vP.y-.9)/1.15); c=vec3(.004,.05,.062)*(.6+.8*y)+vW*(.62+.5*(1.-y)); }
@@ -1195,8 +1213,9 @@ export function shellOf(home, f, uni, F) {
       else if(vK>2.5&&vK<3.5) c=vec3(.006,.058,.070);
       else if(vK>4.5) c=vec3(.004,.020,.062)*(vN.z>0.?1.6:1.);
       else if(vK>3.5) c=vec3(.003,.024,.032);
-      if(vK<.5&&uWalls.w>.5) c=made()*lit*.62*(1.-.25*smoothstep(0.,2.4,vP.y));
-      else if(vK>1.5&&vK<2.5&&uRoof.w>.5) c=uRoof.rgb*(vN.z>0.?.7:.5)*(.72+.5*smoothstep(.5,.4,abs(fract(vP.y/.17)-.5)));
+      vec4 wallPaint=vPaint.w>.5?vPaint:uWalls;
+      if(vK<.5&&wallPaint.w>.5) c=made(wallPaint)*lit*.62*(1.-.25*smoothstep(0.,2.4,vP.y));
+      else if(vK>1.5&&vK<2.5&&(vPaint.w>.5||uRoof.w>.5)) c=(vPaint.w>.5?vPaint.rgb:uRoof.rgb)*(vN.z>0.?.7:.5)*(.72+.5*smoothstep(.5,.4,abs(fract(vP.y/.17)-.5)));
       else if(vK>2.5&&vK<3.5&&uDoors.w>.5) c=uDoors.rgb*.8;
       if(vK<.5||vK>1.5) c+=vec3(.05,.075,.08)*uSun*max(0.,dot(vN,uWay))*(vK>4.5?1.5:vK>1.5&&vK<2.5?.55+.45*smoothstep(.5,.4,abs(fract(vP.y/.17)-.5)):1.);
       float d=uCut-vP.y; c+=vec3(.35,1.,1.)*(smoothstep(.05,.0,d)+.35*exp(-d*9.)); c=pow(1.-exp(-c*1.5),vec3(.82)); gl_FragColor=vec4(c,1.); }`,
