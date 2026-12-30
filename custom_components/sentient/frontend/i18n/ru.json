@@ -2008,5 +2008,9 @@
  "Synthetic local fixtures": "Синтетические локальные тесты",
  "Today and tomorrow": "Сегодня и завтра",
  "Uncertain changes must be retained": "Неопределённые изменения следует сохранять",
- "Waste and collection words": "Слова об отходах и вывозе"
+ "Waste and collection words": "Слова об отходах и вывозе",
+ "Familiarity: {a} of today's changes": "Привычность: {a} сегодняшних изменений",
+ "Forecasts of reported openings (learning only)": "Прогнозы зарегистрированных открываний (только обучение)",
+ "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "Только отчёты датчиков: {a} проверенных интервалов · {b} ожидают проверки · по {c} мин",
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} верных прогнозов · {b} ложных тревог · {c} пропущенных открываний · {d} верно предсказанных тихих интервалов · {e} непроверенных"
 }

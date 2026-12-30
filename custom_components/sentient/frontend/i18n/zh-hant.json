@@ -2008,5 +2008,9 @@
  "Synthetic local fixtures": "合成本機測試案例",
  "Today and tomorrow": "今天與明天",
  "Uncertain changes must be retained": "必須保留不確定的變更",
- "Waste and collection words": "垃圾與收運詞彙"
+ "Waste and collection words": "垃圾與收運詞彙",
+ "Familiarity: {a} of today's changes": "熟悉程度：今日變化的 {a}",
+ "Forecasts of reported openings (learning only)": "已回報的開啟預測（僅供學習）",
+ "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "僅限感測器回報：{a} 個已驗證時段 · {b} 個待驗證 · 每段 {c} 分鐘",
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} 次命中 · {b} 次誤報 · {c} 次漏報開啟 · {d} 個正確預測為無開啟的時段 · {e} 個未驗證"
 }

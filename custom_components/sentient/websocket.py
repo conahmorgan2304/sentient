@@ -1113,6 +1113,8 @@ async def ws_brain(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None
             "situations", "situation_book", "beliefs", "voice", "by_themselves", "trust",
         )}
         status["prediction"] = {k: v for k, v in status["prediction"].items() if k != "surprises"}
+    if not connection.user.is_admin or entry.runtime_data.speech.guest_mode:
+        status.pop("forward_openings", None)
     if connection.user.is_admin and (rules := getattr(entry.runtime_data, "rules", None)) is not None:
         if (outcomes := rules.outcomes.summary()) is not None:
             status["rule_outcomes"] = outcomes

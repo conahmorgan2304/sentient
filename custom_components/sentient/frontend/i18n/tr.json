@@ -2008,5 +2008,9 @@
  "Synthetic local fixtures": "Sentetik yerel test örnekleri",
  "Today and tomorrow": "Bugün ve yarın",
  "Uncertain changes must be retained": "Belirsiz değişiklikler korunmalıdır",
- "Waste and collection words": "Atık ve toplama kelimeleri"
+ "Waste and collection words": "Atık ve toplama kelimeleri",
+ "Familiarity: {a} of today's changes": "Aşinalık: bugünkü değişikliklerin {a} kadarı",
+ "Forecasts of reported openings (learning only)": "Bildirilen açılma tahminleri (yalnızca öğrenme)",
+ "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "Yalnızca sensör bildirimleri: {a} doğrulanmış aralık · {b} bekliyor · her biri {c} dk",
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} isabet · {b} yanlış alarm · {c} kaçırılan açılma · {d} doğru tahmin edilen sakin aralık · {e} doğrulanmamış"
 }

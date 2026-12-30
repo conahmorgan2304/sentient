@@ -2008,5 +2008,9 @@
  "Synthetic local fixtures": "Syntetyczne lokalne przypadki testowe",
  "Today and tomorrow": "Dzisiaj i jutro",
  "Uncertain changes must be retained": "Niepewne zmiany należy zachować",
- "Waste and collection words": "Słowa dotyczące odpadów i odbioru"
+ "Waste and collection words": "Słowa dotyczące odpadów i odbioru",
+ "Familiarity: {a} of today's changes": "Znajomość: {a} dzisiejszych zmian",
+ "Forecasts of reported openings (learning only)": "Prognozy zgłoszonych otwarć (tylko nauka)",
+ "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "Tylko raporty czujników: {a} zweryfikowanych przedziałów · {b} oczekujących · po {c} min",
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} trafień · {b} fałszywych alarmów · {c} pominięć · {d} prawidłowo przewidzianych spokojnych przedziałów · {e} niezweryfikowanych"
 }

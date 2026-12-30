@@ -2008,5 +2008,9 @@
  "Synthetic local fixtures": "Συνθετικά τοπικά δοκιμαστικά παραδείγματα",
  "Today and tomorrow": "Σήμερα και αύριο",
  "Uncertain changes must be retained": "Οι αβέβαιες αλλαγές πρέπει να διατηρούνται",
- "Waste and collection words": "Λέξεις για απορρίμματα και συλλογή"
+ "Waste and collection words": "Λέξεις για απορρίμματα και συλλογή",
+ "Familiarity: {a} of today's changes": "Οικειότητα: {a} των σημερινών αλλαγών",
+ "Forecasts of reported openings (learning only)": "Προβλέψεις αναφερόμενων ανοιγμάτων (μόνο μάθηση)",
+ "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "Μόνο αναφορές αισθητήρων: {a} επαληθευμένα διαστήματα · {b} εκκρεμούν · {c} λεπτά το καθένα",
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} επιτυχίες · {b} ψευδείς συναγερμοί · {c} ανοιγμάτων που διέφυγαν · {d} σωστά ήσυχα · {e} ανεπιβεβαίωτα"
 }

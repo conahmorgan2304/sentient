@@ -8,12 +8,14 @@ half-life), so new habits take over and a holiday doesn't rewrite the house.
 It also learns what usually comes before what ("the back door, then the gate"), so it can tell when a
 familiar sequence is broken.
 
-The **prediction score** is the share of the day's household changes it expected: what people did (lights,
+The historical **familiarity score** (formerly called prediction score) is the share of the day's household changes it expected: what people did (lights,
 switches, the heating, doors and windows, comings and goings), once per burst, leaving out Home Assistant's own
 automations, Sentient's changes, settings and diagnostics, and devices that change many times a day by themselves
 (a screensaver, a speaker's LED ring). Everything is still learned from for surprise. That number rising week on
 week is how Sentient shows it understands the house better. (Up to 1.44.3 it counted every change, about 17,000 a
 day in a real house, and sat at 99% whatever happened.)
+
+Prospective contact-opening predictions and their observed outcomes are separate (`opening_forecasts.py`).
 
 Warm-up reads the last three weeks from Home Assistant's own history once, so it is useful on day one. Plain
 counting, no AI. Switch: "Expectations and surprise" (Settings → Memory & learning).
@@ -26,6 +28,8 @@ from typing import Any
 
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
+
+from .opening_forecasts import OpeningForecasts
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -66,12 +70,14 @@ class Expectations:
         self.scores: dict[str, dict[str, Any]] = {}  # day -> known, expected, surprises
         self.warmed = False
         self.last_day: str | None = None
+        self.forward_openings = OpeningForecasts()
         self._scored_at: dict[str, float] = {}  # entity -> when it last counted towards today's score
 
     # ----- saving -----------------------------------------------------------------------------
     def dump(self) -> dict[str, Any]:
         return {"counts": self.counts, "days": self.days, "pairs": self.pairs, "singles": self.singles,
-                "scores": self.scores, "score_version": SCORE_VERSION, "warmed": self.warmed, "last_day": self.last_day}
+                "scores": self.scores, "score_version": SCORE_VERSION, "warmed": self.warmed, "last_day": self.last_day,
+                "forward_openings": self.forward_openings.dump()}
 
     def load(self, data: dict[str, Any] | None) -> None:
         data = data or {}
@@ -82,6 +88,7 @@ class Expectations:
         self.scores = dict(data.get("scores") or {}) if data.get("score_version") == SCORE_VERSION else {}
         self.warmed = bool(data.get("warmed"))
         self.last_day = data.get("last_day")
+        self.forward_openings.load(data.get("forward_openings"))
 
     def merge(self, past: "Expectations") -> None:
         """Add what a warm-up learned from history to what has been learned live."""

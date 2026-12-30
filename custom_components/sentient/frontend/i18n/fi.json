@@ -2008,5 +2008,9 @@
  "Synthetic local fixtures": "Synteettiset paikalliset testitapaukset",
  "Today and tomorrow": "Tänään ja huomenna",
  "Uncertain changes must be retained": "Epävarmat muutokset on säilytettävä",
- "Waste and collection words": "Jätteisiin ja keräykseen liittyvät sanat"
+ "Waste and collection words": "Jätteisiin ja keräykseen liittyvät sanat",
+ "Familiarity: {a} of today's changes": "Tuttuus: {a} tämän päivän muutoksista",
+ "Forecasts of reported openings (learning only)": "Ilmoitettujen avausten ennusteet (vain oppiminen)",
+ "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "Vain anturien ilmoitukset: {a} vahvistettua jaksoa · {b} odottaa · kukin {c} min",
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} osumaa · {b} väärää hälytystä · {c} ennustamatta jäänyttä avausta · {d} oikein hiljaista · {e} vahvistamatonta"
 }

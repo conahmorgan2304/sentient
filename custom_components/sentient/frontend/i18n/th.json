@@ -2008,5 +2008,9 @@
  "Synthetic local fixtures": "กรณีทดสอบภายในเครื่องแบบสังเคราะห์",
  "Today and tomorrow": "วันนี้และพรุ่งนี้",
  "Uncertain changes must be retained": "ต้องเก็บการเปลี่ยนแปลงที่ไม่แน่นอนไว้",
- "Waste and collection words": "คำเกี่ยวกับขยะและการเก็บ"
+ "Waste and collection words": "คำเกี่ยวกับขยะและการเก็บ",
+ "Familiarity: {a} of today's changes": "ความคุ้นเคย: {a} ของการเปลี่ยนแปลงวันนี้",
+ "Forecasts of reported openings (learning only)": "การพยากรณ์การเปิดที่เซ็นเซอร์รายงาน (เพื่อเรียนรู้เท่านั้น)",
+ "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "รายงานจากเซ็นเซอร์เท่านั้น: ตรวจสอบแล้ว {a} ช่วง · รอตรวจสอบ {b} ช่วง · ช่วงละ {c} นาที",
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "ทำนายถูก {a} ครั้ง · แจ้งเตือนผิด {b} ครั้ง · พลาดการเปิด {c} ครั้ง · ทำนายช่วงเงียบถูก {d} ช่วง · ยังไม่ยืนยัน {e} ช่วง"
 }

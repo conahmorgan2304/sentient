@@ -2728,5 +2728,6 @@
  "Reflexes explains why requests do or do not teach a shortcut.": "ระบบรีเฟล็กซ์อธิบายว่าทำไมคำขอจึงสอนหรือไม่สอนทางลัด",
  "Mind compares verified self-tests and shows why shadow learning is waiting.": "Mind เปรียบเทียบการทดสอบตัวเองที่ตรวจสอบแล้วและแสดงเหตุผลที่การเรียนรู้ในโหมดเงายังรออยู่",
  "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "การเล่นเหตุการณ์กล้องย้อนหลังแสดงการตรวจจับเดิมและการทบทวนแยกกัน และตอบคณิตศาสตร์ง่าย ๆ ในเครื่องได้",
- "Local AI can test more kinds of work, and a game no longer interrupts unrelated requests from another speaker.": "AI ในเครื่องสามารถทดสอบงานได้หลายประเภทขึ้น และเกมจะไม่รบกวนคำขอที่ไม่เกี่ยวข้องจากลำโพงตัวอื่นอีกต่อไป"
+ "Local AI can test more kinds of work, and a game no longer interrupts unrelated requests from another speaker.": "AI ในเครื่องสามารถทดสอบงานได้หลายประเภทขึ้น และเกมจะไม่รบกวนคำขอที่ไม่เกี่ยวข้องจากลำโพงตัวอื่นอีกต่อไป",
+ "Mind measures predictions made before an event, and repairs only gain trust after a lasting, verified recovery.": "Mind วัดผลการคาดการณ์ที่เกิดขึ้นก่อนเหตุการณ์ และการซ่อมแซมจะได้รับความไว้วางใจเมื่อมีการฟื้นตัวอย่างต่อเนื่องและผ่านการยืนยันแล้วเท่านั้น"
 }

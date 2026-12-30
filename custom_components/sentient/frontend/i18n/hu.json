@@ -2008,5 +2008,9 @@
  "Synthetic local fixtures": "Szintetikus helyi tesztesetek",
  "Today and tomorrow": "Ma és holnap",
  "Uncertain changes must be retained": "A bizonytalan változásokat meg kell őrizni",
- "Waste and collection words": "Hulladékkal és elszállítással kapcsolatos szavak"
+ "Waste and collection words": "Hulladékkal és elszállítással kapcsolatos szavak",
+ "Familiarity: {a} of today's changes": "Ismerősség: a mai változások {a}-a",
+ "Forecasts of reported openings (learning only)": "Jelentett nyitások előrejelzése (csak tanulás)",
+ "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "Csak érzékelőjelentések: {a} ellenőrzött időszak · {b} függőben · egyenként {c} perc",
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} találat · {b} téves riasztás · {c} elmulasztott nyitás · {d} helyesen nyugodt · {e} nem ellenőrzött"
 }

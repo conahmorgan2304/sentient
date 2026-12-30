@@ -2008,5 +2008,9 @@
  "Synthetic local fixtures": "Cazuri de test locale sintetice",
  "Today and tomorrow": "Astăzi și mâine",
  "Uncertain changes must be retained": "Modificările incerte trebuie păstrate",
- "Waste and collection words": "Cuvinte despre deșeuri și colectare"
+ "Waste and collection words": "Cuvinte despre deșeuri și colectare",
+ "Familiarity: {a} of today's changes": "Familiaritate: {a} dintre schimbările de astăzi",
+ "Forecasts of reported openings (learning only)": "Prognoze ale deschiderilor raportate (doar învățare)",
+ "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "Doar rapoartele senzorilor: {a} intervale verificate · {b} în așteptare · câte {c} min",
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} prognoze corecte · {b} alarme false · {c} deschideri ratate · {d} intervale liniștite prezise corect · {e} neverificate"
 }

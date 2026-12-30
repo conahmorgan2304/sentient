@@ -2008,5 +2008,9 @@
  "Synthetic local fixtures": "Синтетичні локальні тести",
  "Today and tomorrow": "Сьогодні й завтра",
  "Uncertain changes must be retained": "Невизначені зміни слід зберігати",
- "Waste and collection words": "Слова про відходи та вивезення"
+ "Waste and collection words": "Слова про відходи та вивезення",
+ "Familiarity: {a} of today's changes": "Звичність: {a} сьогоднішніх змін",
+ "Forecasts of reported openings (learning only)": "Прогнози зареєстрованих відчинень (лише навчання)",
+ "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "Лише звіти датчиків: {a} перевірених інтервалів · {b} очікують · по {c} хв",
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} правильних прогнозів · {b} хибних тривог · {c} пропущених відчинень · {d} правильно передбачених тихих інтервалів · {e} неперевірених"
 }

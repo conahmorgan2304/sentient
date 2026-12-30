@@ -2008,5 +2008,9 @@
  "Synthetic local fixtures": "Synthetische lokale testgevallen",
  "Today and tomorrow": "Vandaag en morgen",
  "Uncertain changes must be retained": "Onzekere wijzigingen moeten behouden blijven",
- "Waste and collection words": "Woorden over afval en inzameling"
+ "Waste and collection words": "Woorden over afval en inzameling",
+ "Familiarity: {a} of today's changes": "Vertrouwdheid: {a} van de veranderingen van vandaag",
+ "Forecasts of reported openings (learning only)": "Voorspellingen van gemelde openingen (alleen leren)",
+ "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "Alleen sensormeldingen: {a} geverifieerde tijdvakken · {b} in afwachting · elk {c} min",
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} treffers · {b} valse alarmen · {c} gemiste openingen · {d} correct rustig · {e} niet geverifieerd"
 }

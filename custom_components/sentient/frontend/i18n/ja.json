@@ -2008,5 +2008,9 @@
  "Synthetic local fixtures": "合成ローカルテストケース",
  "Today and tomorrow": "今日と明日",
  "Uncertain changes must be retained": "不確かな変更は保持する必要がある",
- "Waste and collection words": "ごみと収集に関する用語"
+ "Waste and collection words": "ごみと収集に関する用語",
+ "Familiarity: {a} of today's changes": "慣れの度合い：今日の変化の{a}",
+ "Forecasts of reported openings (learning only)": "報告された開閉センサーの開放予測（学習のみ）",
+ "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "センサー報告のみ：検証済み{a}区間 · 確認待ち{b}区間 · 各{c}分",
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "的中{a}件 · 誤報{b}件 · 開放の見逃し{c}件 · 開放なしの予測的中{d}件 · 未検証{e}件"
 }

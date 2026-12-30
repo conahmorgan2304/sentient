@@ -2008,5 +2008,9 @@
  "Synthetic local fixtures": "Syntetiska lokala testfall",
  "Today and tomorrow": "I dag och i morgon",
  "Uncertain changes must be retained": "Osäkra ändringar måste bevaras",
- "Waste and collection words": "Ord om avfall och hämtning"
+ "Waste and collection words": "Ord om avfall och hämtning",
+ "Familiarity: {a} of today's changes": "Igenkänning: {a} av dagens förändringar",
+ "Forecasts of reported openings (learning only)": "Prognoser för rapporterade öppningar (endast inlärning)",
+ "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "Endast sensorrapporter: {a} verifierade tidsfönster · {b} väntande · {c} min vardera",
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} träffar · {b} falsklarm · {c} missade öppningar · {d} korrekt tysta · {e} ej verifierade"
 }

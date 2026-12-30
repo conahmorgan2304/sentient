@@ -2008,5 +2008,9 @@
  "Synthetic local fixtures": "أمثلة اختبار محلية اصطناعية",
  "Today and tomorrow": "اليوم وغداً",
  "Uncertain changes must be retained": "يجب الاحتفاظ بالتغييرات غير المؤكدة",
- "Waste and collection words": "كلمات النفايات والجمع"
+ "Waste and collection words": "كلمات النفايات والجمع",
+ "Familiarity: {a} of today's changes": "مدى الألفة: {a} من تغييرات اليوم",
+ "Forecasts of reported openings (learning only)": "توقعات فتح الأبواب والنوافذ المبلّغ عنه (للتعلم فقط)",
+ "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "تقارير المستشعرات فقط: {a} فترات متحقق منها · {b} قيد الانتظار · {c} دقيقة لكل فترة",
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} توقعات صحيحة للفتح · {b} إنذارات خاطئة · {c} حالات فتح فائتة · {d} فترات هادئة متوقعة بشكل صحيح · {e} غير متحقق منها"
 }

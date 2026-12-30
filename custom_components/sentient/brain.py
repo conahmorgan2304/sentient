@@ -185,6 +185,8 @@ class Brain:
                                     "restart, and nothing from that period can be saved meanwhile.", "privacy")
         saved = await self.db.call(lambda c: {k: self.db.get_kv(c, k) for k in ("expectations", "outcomes", "cases", "counters")})
         self.expect.load(saved.get("expectations"))
+        for start, end in unfinished:
+            self.expect.forward_openings.forget(float(start), float(end))
         self.outcomes = saved.get("outcomes") or {"good": [], "bad": []}
         if (self.outcomes.get("v") or 0) < OUTCOMES_VERSION:
             # 1.5.0 counted a script finishing as being "put straight back", and up to 1.44.3 a device coming back
@@ -213,10 +215,13 @@ class Brain:
             async_track_time_change(self.hass, self._nightly, hour=4, minute=40, second=0),
             async_track_time_interval(self.hass, self._every_ten, timedelta(minutes=10)),
             self.hass.bus.async_listen(EVENT_STATE_CHANGED, self._satellite, event_filter=self._is_satellite),
+            self.hass.bus.async_listen(EVENT_STATE_CHANGED, self._opening_forecast_change,
+                                       event_filter=self._is_pending_opening),
         ]
-        from .const import EVENT_NOTICED
+        from .const import EVENT_MODE_CHANGED, EVENT_NOTICED
         from .timeline import EVENT_TIMELINE
 
+        self._unsubs.append(self.hass.bus.async_listen(EVENT_MODE_CHANGED, self._opening_forecast_mode))
         self._unsubs.append(self.hass.bus.async_listen(EVENT_NOTICED, self._noticed))
         self._unsubs.append(self.hass.bus.async_listen(EVENT_TIMELINE, self._timeline))
         self._background(self.async_sync_memories(), "sentient memory copy")
@@ -229,6 +234,8 @@ class Brain:
             await self.ledger.async_start()
         elif self.ledger.enabled:
             await self.ledger.async_stop()
+        if not self._opening_forecasts_enabled():
+            self.expect.forward_openings.pause()
         if self.on(CONF_EXPECTATIONS) and not self.expect.warmed and not self.warming:
             from homeassistant.helpers.start import async_at_started
 
@@ -271,6 +278,7 @@ class Brain:
         was_started, self.started = self.started, False
         self._cancel_warm()
         self.voice.clear()
+        self.expect.forward_openings.pause()
         for unsub in self._unsubs:
             unsub()
         self._unsubs = []
@@ -324,6 +332,7 @@ class Brain:
             for row in [r for r in self.ledger.recent if start <= r["ts"] <= end]:
                 self.ledger.recent.remove(row)
         self._remarks = [(t, e) for t, e in self._remarks if t < start]
+        self.expect.forward_openings.forget(start, end)
         return dropped
 
     async def async_finish_forget(self) -> dict[str, Any]:
@@ -378,6 +387,29 @@ class Brain:
             from .storage import async_flush_pending
 
             await async_flush_pending([outcome_store])
+
+    # ----- forward contact forecasts ----------------------------------------------------------
+    def _opening_forecasts_enabled(self) -> bool:
+        speech = getattr(self._rt(), "speech", None)
+        return bool(self.started and self.hass.is_running and self.ledger and self.ledger.enabled
+                    and self.on(CONF_EXPECTATIONS) and not getattr(speech, "guest_mode", False))
+
+    @callback
+    def _opening_forecast_mode(self, event: Event) -> None:
+        if event.data.get("guest_mode"):
+            self.expect.forward_openings.pause()
+
+    @callback
+    def _is_pending_opening(self, data: Any) -> bool:
+        return data.get("entity_id") in self.expect.forward_openings.pending
+
+    @callback
+    def _opening_forecast_change(self, event: Event) -> None:
+        if not self._opening_forecasts_enabled():
+            self.expect.forward_openings.pause()
+            return
+        self.expect.forward_openings.observe(self.hass, event.data["entity_id"], event.data.get("old_state"),
+                                             event.data.get("new_state"), event.time_fired.timestamp())
 
     # ----- every change -----------------------------------------------------------------------
     def _score(self, row: dict[str, Any]) -> float | None:
@@ -1068,6 +1100,12 @@ class Brain:
 
     @callback
     def _every_ten(self, _now: datetime) -> None:
+        try:
+            self.expect.forward_openings.tick(self.hass, self.expect, _now.timestamp(),
+                                              enabled=self._opening_forecasts_enabled())
+        except Exception:  # noqa: BLE001 - a forecast must not stop ordinary Brain maintenance
+            self.expect.forward_openings.pause()
+            _LOGGER.debug("Opening forecast check failed", exc_info=True)
         self._background(self._tick(), "sentient brain save")
 
     async def _tick(self) -> None:
@@ -1232,7 +1270,8 @@ class Brain:
         return {
             "ledger_on": bool(self.ledger and self.ledger.enabled), "expectations_on": self.on(CONF_EXPECTATIONS),
             "gating": self.gating, "warming": self.warming, "search": "full-text" if self.db.fts else "words",
-            "prediction": self.expect.score(), "trend": self.expect.trend(),
+            "prediction": {**self.expect.score(), "kind": "retrospective_familiarity"}, "trend": self.expect.trend(),
+            "forward_openings": self.expect.forward_openings.report(dt_util.utcnow().timestamp()),
             "outcome": {"good": good, "bad": bad, "percent": round(100 * good / (good + bad)) if good + bad else None},
             "independence": {"ai_calls": calls, "without_ai": saved,
                              "percent": round(100 * saved / (saved + calls)) if calls is not None and saved + calls else None},
