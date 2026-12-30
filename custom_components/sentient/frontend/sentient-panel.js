@@ -3988,7 +3988,7 @@
       const scenes = camera.scenes || [];
       const match = (row) => `<div class="r"><b class="wrap">${esc(T(row.label))} · ${esc(day(row.at) + " " + hm(row.at))}
           <small data-no-i18n>${esc(row.event)} · ${esc(T(row.evidence.replaceAll("_", " ")))}</small></b>
-          ${row.clip_reported ? `<button class="btn sm ghost" data-act="visualplay" data-id="${esc(row.event)}">${esc(T("Play clip"))}</button>` : ""}</div>`;
+          ${row.clip_reported && row.proof ? `<button class="btn sm ghost" data-act="visualplay" data-id="${esc(row.event)}">${esc(T("Play clip"))}</button>` : ""}</div>`;
       return this._h(esc(T("Search retained visual evidence")), "")
         + `<div class="row lh"><label>${esc(T("Camera"))} <select id="visualsearchcamera">${cameras.map((row) =>
           `<option value="${esc(row.id)}"${row.id === last.camera ? " selected" : ""}>${esc(row.name)}</option>`).join("")}</select></label>
@@ -4012,8 +4012,8 @@
       let request;
       if (event) {
         const item = this._visualMatches?.events?.find((row) => row.event === event);
-        if (!item || !confirmT("Play this exact recording?")) return;
-        request = { ...this._lastVisualSearch, event, observed_at: item.at, confirmed: true,
+        if (!item?.proof || !confirmT("Play this exact recording?")) return;
+        request = { ...this._lastVisualSearch, event, observed_at: item.at, proof: item.proof, confirmed: true,
           ios: /iPad|iPhone|iPod/.test(navigator.userAgent) };
       } else {
         request = { camera: this._$("visualsearchcamera").value, object: this._$("visualsearchobject").value,
@@ -4031,7 +4031,8 @@
             this._clipHost(T(request.object || "Play clip"));
             this._mountClips([{ clip: result.path }], true);
           }
-          if (result.error) this._visualMatches = { ...this._visualMatches, error: result.error };
+          if (result.error) this._visualMatches = { ...this._visualMatches, error: result.error,
+            ...(result.search_again ? { events: [] } : {}) };
         } else {
           this._lastVisualSearch = request;
           this._visualMatches = result;

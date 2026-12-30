@@ -792,3 +792,23 @@ def test_six_practical_decorative_pieces_round_trip_without_device_links():
         ],
     }
     assert clean_plan(plan) == plan
+
+
+def test_diagonal_decorative_fence_uses_existing_eighth_turn_layout():
+    plan = {
+        "floors": [{"id": "f0", "name": "Ground"}],
+        "rooms": [
+            {"id": "home", "name": "House", "f": 0, "r": [0, -3, 8, 0], "kind": "none"},
+            {"id": "yard", "name": "Garden", "f": 0, "r": [0, 0, 8, 8], "kind": "garden", "out": 1},
+            {"id": "high", "name": "Garden", "f": 0, "r": [0, 0, 8, 8], "kind": "garden", "out": 1, "of": "yard", "up": .8,
+             "shape": [[0, 0], [1, 1], [0, 1]]},
+        ],
+        "openings": [{"id": "gate", "name": "Gate", "room": "yard", "side": "E", "at": .75,
+                      "w": 1, "door": 1, "gate": 1, "sensor": "binary_sensor.back"}],
+        "stairs": [], "items": [
+            {"id": "metal", "kind": "metalrail", "f": 0, "r": [-.436, 1.476, 3.169, 1.596], "turn": 1},
+            {"id": "wood", "kind": "woodfence", "f": 0, "r": [1.476, 4.831, 1.616, 8.436], "turn": 3},
+        ],
+        "places": {"camera.gate": {"room": "yard", "p": [1, .75], "h": 2.4, "wide": 90, "far": 5, "aim": 270}},
+    }
+    assert clean_plan(plan) == plan

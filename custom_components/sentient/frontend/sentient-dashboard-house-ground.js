@@ -367,7 +367,7 @@ export function stepChoices(home, f, main, G = groundOf(home,f)) {
    Retain ordinary item geometry and leave the existing stairs and gates open. */
 export function edgeFenceChoices(home,room,depth,obstacles=[...home.items,...(home.stairs||[])],G=groundOf(home,room?.f)) {
   if(!room?.out||!home.rooms.includes(room)||!Number.isFinite(depth)||depth<.1||depth>1||home.items.length>=400) return [];
-  const ledges=G.ledges(), result=[], seen=new Set(), fixed=obstacles.filter(q=>q.f===room.f&&q.kind!=="rug");
+  const ledges=G.ledges(), result=[], seen=new Set(), fixed=obstacles.filter(q=>q.f===room.f&&q.kind!=="rug"), gates=[];
   // Keep a clearance rectangle around each real mapped gate, even when a
   // legacy plan put a gate on an internal level rather than the outer fence.
   for(const o of home.openings||[]) {
@@ -375,35 +375,49 @@ export function edgeFenceChoices(home,room,depth,obstacles=[...home.items,...(ho
     if(!host||!o.door||!["N","S","E","W"].includes(o.side)) continue;
     const along="NS".includes(o.side)?0:1, at=host.r[along]+o.at*(host.r[along+2]-host.r[along]), side=sideAt(host,o.side,at), r=[];
     r[along]=at-o.w/2-.3;r[along+2]=at+o.w/2+.3;r[1-along]=side-.45;r[3-along]=side+.45;
-    fixed.push({id:Symbol(),f:room.f,r});
+    const centre=[];centre[along]=at;centre[1-along]=side;
+    // The saved cardinal gate position can lie on a slanting fence. Use a
+    // conservative square for diagonal spans so a gate's whole width is clear.
+    const half=Math.max(.45,o.w/2+.3),square=[centre[0]-half,centre[1]-half,centre[0]+half,centre[1]+half];
+    gates.push({straight:{id:Symbol(),f:room.f,r},diagonal:{id:Symbol(),f:room.f,r:square}});
   }
-  const occupied=fixed.map(q=>{const p=footprint(q.r,q.turn||0);return [0,1,0,1].map((i,k)=>Math[k<2?"min":"max"](...p.map(v=>v[i])));});
-  const geometry={owner:G.owner,ledges:()=>ledges};
+  const geometry={owner:G.owner,ledges:()=>ledges}, dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
   for(const e of ledges) {
     const high=e.left?.room===room?e.left:e.right?.room===room?e.right:null, low=high===e.left?e.right:e.left;
     if(!high||!low?.room||high.step||low.step||high.main!==low.main||high.up-low.up<=.05) continue;
-    const along=Math.abs(e.to[0]-e.from[0])>Math.abs(e.to[1]-e.from[1])?0:1, cross=1-along;
-    if(Math.abs(e.to[cross]-e.from[cross])>=.002) continue;
-    const min=Math.min(e.from[along],e.to[along])+.25,max=Math.max(e.from[along],e.to[along])-.25;
-    const pos=(e.from[cross]+e.to[cross])/2+(high===e.left?-1:1)*Math.sign(e.out[cross])*(depth/2+.06);
-    // Subtract occupied ranges conservatively before checking each complete
-    // footprint. Padding preserves the approaches to steps and gates.
+    const dx=e.to[0]-e.from[0], dz=e.to[1]-e.from[1], along=Math.abs(dx)>Math.abs(dz)?0:1;
+    const cardinal=Math.min(Math.abs(dx),Math.abs(dz))<.002, diagonal=!cardinal&&Math.abs(Math.abs(dx)-Math.abs(dz))<.002;
+    if(!cardinal&&!diagonal) continue;   // an arbitrary angle cannot be saved as an eighth-turn
+    const slope=dx*dz>0?1:-1, u=diagonal?[Math.SQRT1_2,slope*Math.SQRT1_2]:along===0?[1,0]:[0,1];
+    let v=[-u[1],u[0]];
+    if(dot(v,e.out)*(high===e.left?-1:1)<0) v=v.map(n=>-n);
+    const startU=dot(e.from,u),endU=dot(e.to,u),min=Math.min(startU,endU)+.25,max=Math.max(startU,endU)-.25;
+    const pos=(dot(e.from,v)+dot(e.to,v))/2+depth/2+.06;
+    const clear=[...fixed,...gates.map(g=>diagonal?g.diagonal:g.straight)];
+    // Project the actual rotated obstacle footprint onto the ledge's axes.
+    // Cardinal spans retain the existing intervals and clearances.
+    const occupied=clear.map(q=>{
+      const corners=footprint(q.r,q.turn||0),us=corners.map(p=>dot(p,u)),vs=corners.map(p=>dot(p,v));
+      return [Math.min(...us),Math.min(...vs),Math.max(...us),Math.max(...vs)];
+    });
     let spans=max-min>=.6?[[min,max]]:[];
     for(const b of occupied) {
-      if(b[cross]-.1>=pos+depth/2||b[cross+2]+.1<=pos-depth/2) continue;
-      const a=b[along]-.15,c=b[along+2]+.15;
+      if(b[1]-.1>=pos+depth/2||b[3]+.1<=pos-depth/2) continue;
+      const a=b[0]-.15,c=b[2]+.15;
       spans=spans.flatMap(([lo,hi])=>c<=lo||a>=hi?[[lo,hi]]:[[lo,Math.min(hi,a)],[Math.max(lo,c),hi]].filter(([x,y])=>y-x>=.6));
     }
     for(const [lo,hi] of spans) {
       const n=Math.ceil((hi-lo)/4);
       for(let i=0;i<n;i++) {
-        const start=lo+(hi-lo)*i/n,end=lo+(hi-lo)*(i+1)/n,r=[];
-        r[along]=start;r[along+2]=end;r[cross]=pos-depth/2;r[cross+2]=pos+depth/2;
-        const box=r.map(v=>+v.toFixed(3)), turn=along===0?0:2, key=box.join();
+        const start=lo+(hi-lo)*i/n,end=lo+(hi-lo)*(i+1)/n,mid=(start+end)/2,length=end-start,
+          centre=[mid*u[0]+pos*v[0],mid*u[1]+pos*v[1]],turn=diagonal?(slope===1?1:3):along===0?0:2;
+        const width=turn<2?length:depth,height=turn<2?depth:length;
+        const box=[centre[0]-width/2,centre[1]-height/2,centre[0]+width/2,centre[1]+height/2].map(n=>+n.toFixed(3)),key=box.join()+":"+turn;
         if(seen.has(key)) continue;
         const middle=[(box[0]+box[2])/2-room.r[0],(box[1]+box[3])/2-room.r[1]];
-        if(!precisePieceSpot(home,room,{id:Symbol(),f:room.f,r:box,turn},...middle,fixed,geometry)) continue;
-        result.push({r:box,turn,length:+(end-start).toFixed(2),from:e.from,to:e.to});
+        const placed=precisePieceSpot(home,room,{id:Symbol(),f:room.f,r:box,turn},...middle,clear,geometry);
+        if(!placed) continue;
+        result.push({r:placed,turn,length:+length.toFixed(2),from:e.from,to:e.to});
         seen.add(key);
         if(result.length>=24) return result;
       }
@@ -451,8 +465,14 @@ export function flightsOf(stairs) {
 const SQ = .25, BODY = .2, CLIMB = 9, FENCE = 40, EDGING = 2, UNDER = ["steps", "pergola", "gardenlight", "mower", "rug", "leak"];
 export function footpaths(home, f = 0, gates = []) {
   const ground = groundOf(home, f), rooms = home.rooms.filter((room) => !room.out && room.f === f).map((room) => room.r);
-  const things = home.items.filter((item) => item.f === f && !UNDER.includes(item.kind)).map((item) => item.r);
-  const blocked = (x, z) => [...rooms, ...things].some(([a, b, c, d]) => x > a - BODY && x < c + BODY && z > b - BODY && z < d + BODY);
+  const things=home.items.filter(item=>item.f===f&&!UNDER.includes(item.kind)), oddFence=item=>item.turn%2&&["woodfence","picket","metalrail","stonewall"].includes(item.kind);
+  const solid=[...rooms,...things.filter(item=>!oddFence(item)).map(item=>item.r)];
+  const angled=things.filter(oddFence).map(({r})=>({r,x:(r[0]+r[2])/2,z:(r[1]+r[3])/2}));
+  const inside=(x,z,[a,b,c,d])=>x>a-BODY&&x<c+BODY&&z>b-BODY&&z<d+BODY;
+  // An odd-turn fence is drawn with an eighth-turn around its centre. Apply
+  // the inverse turn before the existing walk-replay obstruction test, rather
+  // than treating its unturned saved box as the fence. Other items are unchanged.
+  const blocked=(x,z)=>solid.some(r=>inside(x,z,r))||angled.some(q=>inside(q.x+(x-q.x+z-q.z)*Math.SQRT1_2,q.z+(z-q.z-x+q.x)*Math.SQRT1_2,q.r));
   const yardAt = (x, z) => ground.yards.findLast((yard) => inShape(yard.points, x, z));
   const fenced = new Set(gates.map(([x, z]) => ground.yards.find((yard) => [[.3, 0], [-.3, 0], [0, .3], [0, -.3]].some(([dx, dz]) => inShape(yard.points, x + dx, z + dz)))?.main).filter(Boolean));
   const edging = (x, z) => ground.flights.some(({shape, way, r:[a, b, c, d], points}) => {   // on a flight, but along the side of it

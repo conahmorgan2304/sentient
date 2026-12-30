@@ -689,6 +689,53 @@ class Appliances:
             _LOGGER.debug("Appliance remark not said: %s", err)
 
     # ----- reading -----------------------------------------------------------------------
+    def voice_evidence(self, entity_id: str) -> dict[str, Any]:
+        """Read-only evidence for one watched source, separate from retained run status.
+
+        A power decrease, disconnection, pending settle, or lost continuity
+        does not establish a completed cycle. Forecasts do not establish current
+        operation; the source's own recent state does.
+        """
+        now = dt_util.utcnow()
+        source = self._source(entity_id)
+        result: dict[str, Any] = {"activity": "unverified", "start_verified": False}
+        if entity_id not in self._watching() or source is None or not self._history_matches(entity_id):
+            return result
+        # A historical finish is meaningful only on the same registered source
+        # with an observed, continuous run (minutes=None is unverified).
+        if self.history_sources.get(entity_id) == source and (last := self.last.get(entity_id)):
+            ended = dt_util.parse_datetime(str(last.get("ended") or ""))
+            minutes = finite_float(last.get("minutes"))
+            if ended is not None and ended.tzinfo is not None and ended <= now and minutes is not None and minutes > 0:
+                result["last_finished_at"] = ended.isoformat()
+        state = self.hass.states.get(entity_id)
+        if (state is None or state.attributes.get("restored") or state.attributes.get("assumed_state")
+                or not timedelta(0) <= now - state.last_reported <= timedelta(minutes=15)):
+            return result
+        if self._is_power(state):
+            unit = state.attributes.get("unit_of_measurement")
+            watts = self._watts(state) if unit in ("W", "kW") else None
+            if watts is None or finite_float(watts) is None or watts < 0:
+                return result
+            result["activity"] = "active" if self._working(state) else "low_power"
+        else:
+            status = _plain(state.state)
+            # Unknown custom states and switches being energised are not proof
+            # that an appliance is operating. Explicit reported actions only.
+            if status in {"paused", "pause"} or entity_id in self._paused:
+                result["activity"] = "paused"
+            elif status in {"running", "cleaning", "washing", "drying", "heating", "cooking", "rinsing",
+                            "spinning", "brewing", "working", "returning", "mopping"} or (
+                    state.domain == "binary_sensor" and state.attributes.get("device_class") == "running" and status == "on"):
+                result["activity"] = "active"
+            elif status in RESTING and state.domain not in ("switch", "input_boolean"):
+                result["activity"] = "resting"
+        result["start_verified"] = bool(
+            result["activity"] == "active" and self.history_sources.get(entity_id) == source
+            and entity_id in self.running and entity_id not in self._uncertain_run
+            and entity_id not in self._low and entity_id not in self._paused)
+        return result
+
     def listing(self) -> list[dict[str, Any]]:
         out = []
         now = dt_util.utcnow()

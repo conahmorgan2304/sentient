@@ -4,15 +4,22 @@
 //
 //   NODE_OPTIONS="--require ./tests/shard.cjs" TEST_SHARD=1/6 node --test --test-concurrency=1 tests/*.test.cjs
 //
-// Each file's tests are dealt in the order they're written: 1st to one machine, 2nd to the next, and so on. So a new
+// Normally each file's tests are dealt in the order they're written: 1st to one machine, 2nd to the next, and so on. So a new
 // test always lands on exactly one machine with nothing to keep up to date, and the same test at two screen sizes goes
-// to two machines. Without TEST_SHARD, every test runs.
+// to two machines. A measured heavy test can have an exact six-machine assignment; its index is still dealt.
+// Without TEST_SHARD, every test runs.
 const Module = require("node:module");
 const {basename} = require("node:path");
 
 /** Which machine (1 to total) runs a file's test number `index` (from 0). Files start at different machines. */
-function machineFor(file, index, total) {
-  const start = [...basename(file)].reduce((sum, letter) => sum + letter.charCodeAt(0), 0);
+function machineFor(file, index, total, name) {
+  const filename = basename(file);
+  // Hosted Release runs 52653880892 through 52661502362: shard 2 consistently
+  // finished last. This test cost 57–78 seconds. Moving only it to shard 1
+  // balances the existing six runners without changing any neighbouring index.
+  if (total === 6 && filename === "frontend_dashboard.test.cjs"
+      && name === "dashboard follows Sentient settings in different homes and keeps native feeds mounted") return 1;
+  const start = [...filename].reduce((sum, letter) => sum + letter.charCodeAt(0), 0);
   return (start + index) % total + 1;
 }
 
@@ -27,7 +34,7 @@ function parse(text) {
 function dealt(test, file, {machine, total}) {
   let index = 0;
   const mine = new Proxy(test, {
-    apply: (target, self, args) => machineFor(file, index++, total) === machine ? Reflect.apply(target, self, args) : Promise.resolve(),
+    apply: (target, self, args) => machineFor(file, index++, total, args[0]) === machine ? Reflect.apply(target, self, args) : Promise.resolve(),
     get: (target, key) => key === "test" || key === "default" ? mine : Reflect.get(target, key),
   });
   return mine;

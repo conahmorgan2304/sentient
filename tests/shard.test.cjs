@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const {join} = require("node:path");
 const {spawnSync} = require("node:child_process");
-const {parse} = require("./shard.cjs");
+const {machineFor, parse} = require("./shard.cjs");
 
 const shard = join(__dirname, "shard.cjs");
 
@@ -39,4 +39,37 @@ test("each test runs on exactly one machine, however it is imported, and a failu
 test("a machine number that makes no sense stops the run", () => {
   assert.deepEqual(parse("2/6"), {machine:2, total:6});
   for (const wrong of ["0/6", "7/6", "6", "a/b", "1/0", ""]) assert.throws(() => parse(wrong), /TEST_SHARD/);
+});
+
+
+test("only the measured six-shard dashboard test moves, retaining its index and failures", () => {
+  const filename = "frontend_dashboard.test.cjs";
+  const title = "dashboard follows Sentient settings in different homes and keeps native feeds mounted";
+  assert.equal(machineFor(filename, 0, 6), 2, "the default modulo assignment was shard 2");
+  assert.equal(machineFor(filename, 0, 6, title), 1);
+  assert.equal(machineFor(filename, 0, 6, "renamed test"), 2);
+  assert.equal(machineFor("other_dashboard.test.cjs", 0, 6, title),
+    machineFor("other_dashboard.test.cjs", 0, 6), "another file with the same title does not move");
+  for (const total of [1, 3, 9]) assert.equal(machineFor(filename, 0, total, title), machineFor(filename, 0, total));
+  const dir = fs.mkdtempSync(join(os.tmpdir(), "shard-balance-"));
+  try {
+    const file = join(dir, filename);
+    fs.writeFileSync(file, `const test = require("node:test");
+      test(${JSON.stringify(title)}, () => { throw new Error("intentional failure"); });
+      test("neighbour", () => {});
+      test("next neighbour", () => {});`);
+    const watched = [title, "neighbour", "next neighbour"].sort();
+    // The existing generic subprocess test above covers unsharded mode and
+    // all other runner counts; exercise the exact override on all six here.
+    const total = 6;
+    const runs = Array.from({length: total}, (_, i) => run([file], `${i + 1}/${total}`));
+    assert.deepEqual(runs.flatMap(r => r.names).filter(name => watched.includes(name)).sort(), watched);
+    const assigned = machineFor(filename, 0, total, title) - 1;
+    assert.notEqual(runs[assigned].status, 0, "the moved failing test must still fail its runner");
+    assert.equal(runs.filter(r => r.status !== 0).length, 1);
+    assert.ok(runs[machineFor(filename, 1, total) - 1].names.includes("neighbour"));
+    assert.ok(runs[machineFor(filename, 2, total) - 1].names.includes("next neighbour"));
+  } finally {
+    fs.rmSync(dir, {recursive: true, force: true});
+  }
 });

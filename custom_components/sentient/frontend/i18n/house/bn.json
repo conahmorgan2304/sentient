@@ -2510,5 +2510,8 @@
  "Add a barbecue, rotary washing line, sun lounger, water butt, cat tree and office chair to the house model.": "বাড়ির মডেলে বারবিকিউ, ঘূর্ণনযোগ্য কাপড় শুকানোর স্ট্যান্ড, রোদ পোহানোর চেয়ার, বৃষ্টির জল রাখার ড্রাম, বিড়ালের ওঠার গাছ এবং অফিস চেয়ার যুক্ত করুন।",
  "Overnight reflection catches up within its quiet window after a restart, without repeating a scheduled AI request.": "রিস্টার্টের পরে রাতের পর্যালোচনা নির্ধারিত শান্ত সময়ের মধ্যেই বাকি কাজ সারে, নির্ধারিত AI অনুরোধ পুনরায় না পাঠিয়ে।",
  "Automatic integration reloads require newly verified recovery evidence; missing readings never count as success.": "স্বয়ংক্রিয় ইন্টিগ্রেশন রিলোডের জন্য নতুনভাবে যাচাই করা পুনরুদ্ধারের প্রমাণ প্রয়োজন; অনুপস্থিত রিডিং কখনো সাফল্য হিসেবে গণ্য হয় না।",
- "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "ভয়েস সেটিংস সংশ্লিষ্ট ফিচার সক্রিয় না হওয়া পর্যন্ত শুধু ব্যাকআপ ও ডায়াগনস্টিক অপশন লুকিয়ে রাখে, সেভ করা মান বজায় রেখে।"
+ "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "ভয়েস সেটিংস সংশ্লিষ্ট ফিচার সক্রিয় না হওয়া পর্যন্ত শুধু ব্যাকআপ ও ডায়াগনস্টিক অপশন লুকিয়ে রাখে, সেভ করা মান বজায় রেখে।",
+ "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "বাগানের নির্ভুল তির্যক উঁচু প্রান্ত বরাবর সাজানো বেড়া দিন, যার পূর্বরূপ ও রিপ্লে আঁকা কোণের সঙ্গে মেলে।",
+ "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "গৃহস্থালি যন্ত্রের প্রশ্ন সাম্প্রতিক পর্যবেক্ষিত কার্যকলাপ, অনিশ্চিত রিডিং ও যাচাই করা নথিভুক্ত সমাপ্তিকে আলাদা করে।",
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "ক্যামেরার প্রমাণ প্লেব্যাকের উৎস মূল অনুসন্ধানের উৎসের সঙ্গে মিলতে হবে, নইলে Sentient আবার অনুসন্ধান করতে বলে।"
 }

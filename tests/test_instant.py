@@ -187,7 +187,18 @@ def _families(hass, rt, *, bins=None, items=None, appliances=(), watches=()):
 
     rt.bins = SimpleNamespace(calendars=lambda: ["calendar.bins"] if bins is not ... else [],
                               async_collection_tomorrow=AsyncMock(return_value=bins if bins is not ... else None))
-    rt.appliances = SimpleNamespace(listing=lambda: list(appliances))
+    # Synthetic formatting fixtures stand in for verified, registered sources.
+    # The event-driven voice evidence is exercised in test_appliance_voice.py.
+    for item in appliances:
+        entity = item["entity_id"]
+        er.async_get(hass).async_get_or_create("sensor", "test", entity, suggested_object_id=entity.split(".")[1])
+        hass.states.async_set(entity, "running" if item["running"] else "idle")
+        async_expose_entity(hass, "conversation", entity, True)
+    def voice_evidence(entity):
+        item = next(a for a in appliances if a["entity_id"] == entity)
+        return {"activity": "active" if item["running"] else "resting",
+                "start_verified": item["running"], "last_finished_at": item.get("last_finished_at")}
+    rt.appliances = SimpleNamespace(listing=lambda: list(appliances), voice_evidence=voice_evidence)
     rt.watches = SimpleNamespace(watches=lambda: list(watches))
     if items is not None:
         hass.states.async_set("todo.shopping_list", "2", {"friendly_name": "Shopping list"})
@@ -215,7 +226,7 @@ async def test_household_families_answer_from_the_house(hass: HomeAssistant) -> 
     assert await ask("What's on the shopping list?") == "The Shopping list has milk and eggs."
     assert await ask("Has the washing machine finished?") == (
         "The washing machine is still running, since 14:10, and is usually done about 15:20.")
-    assert await ask("Is the dishwasher done?") == "The dishwasher isn't running. It last finished Mon 21:40."
+    assert await ask("Is the dishwasher done?") == "The dishwasher last reported resting, but I can't confirm a completed run."
     assert await ask("What are you keeping an eye on?") == "I'm keeping an eye on the back door left open."
     rt.watches = SimpleNamespace(watches=[SimpleNamespace(what="tell me when the back door closes", kind="watch")])
     assert await ask("What are you keeping an eye on?") == "I'll tell you when the back door closes."
@@ -232,8 +243,8 @@ async def test_household_families_only_answer_when_they_know(hass: HomeAssistant
     ask = lambda t: async_answer(hass, rt, t, None)  # noqa: E731
     assert await ask("Which bin goes out tomorrow?") == "There's no bin collection on the calendar for tomorrow."
     assert await ask("What's on the shopping list?") == "The Shopping list is empty."
-    assert await ask("Has the oven finished?") is None  # never seen a run: can't say
-    assert await ask("Has the washer finished?") is None  # two could be meant
+    assert await ask("Has the oven finished?") == "The oven last reported resting, but I can't confirm a completed run."
+    assert await ask("Has the washer finished?") == "I can't identify one authorised appliance for that request."
     assert await ask("Has the kettle finished?") is None  # not a watched appliance
     assert await ask("What's on the garden list?") is None  # no such list: the AI can ask
     assert await ask("What are you keeping an eye on?") == "I'm not keeping an eye on anything at the moment."
@@ -306,7 +317,7 @@ async def test_when_did_an_appliance_finish_is_answered_from_the_record(hass: Ho
     for question in ("When did the kettle finish?", "when did the kettle last finish", "When has the kettle finished?",
                      "When did the kettle stop?"):
         assert await async_answer(hass, rt, question, None) == (
-            "The kettle isn't running. It last finished at 18:40 today."), question
+            "The kettle last finished at 18:40 today."), question
     assert await async_answer(hass, rt, "When did the film finish?", None) is None  # not a watched appliance
 
 

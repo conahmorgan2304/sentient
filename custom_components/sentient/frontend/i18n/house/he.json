@@ -2510,5 +2510,8 @@
  "Add a barbecue, rotary washing line, sun lounger, water butt, cat tree and office chair to the house model.": "הוסיפו מנגל, מתקן כביסה מסתובב, מיטת שיזוף, חבית מי גשם, עץ טיפוס לחתול וכיסא משרדי למודל הבית.",
  "Overnight reflection catches up within its quiet window after a restart, without repeating a scheduled AI request.": "הרהור הלילה משלים את העבודה בחלון השקט שלו לאחר הפעלה מחדש, בלי לחזור על בקשת בינה מלאכותית מתוזמנת.",
  "Automatic integration reloads require newly verified recovery evidence; missing readings never count as success.": "טעינה מחדש אוטומטית של אינטגרציות מחייבת ראיות התאוששות שאומתו מחדש; מדידות חסרות אינן נחשבות להצלחה לעולם.",
- "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "הגדרות הקול מסתירות אפשרויות המיועדות לגיבוי בלבד ולאבחון עד להפעלת התכונה הקשורה, תוך שמירה על הערכים השמורים."
+ "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "הגדרות הקול מסתירות אפשרויות המיועדות לגיבוי בלבד ולאבחון עד להפעלת התכונה הקשורה, תוך שמירה על הערכים השמורים.",
+ "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "הצב גדרות דקורטיביות לאורך קצוות מוגבהים אלכסוניים מדויקים בגינה, עם תצוגה מקדימה ושחזור התואמים לזווית המצוירת.",
+ "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "שאלות על מכשירים מבדילות בין פעילות שנוטרה לאחרונה, קריאות לא ודאיות וסיומי פעולה מתועדים ומאומתים.",
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "השמעת ראיות מצלמה חייבת להתאים למקור החיפוש המקורי, אחרת Sentient מבקש ממך לחפש שוב."
 }

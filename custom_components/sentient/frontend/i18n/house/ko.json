@@ -2510,5 +2510,8 @@
  "Add a barbecue, rotary washing line, sun lounger, water butt, cat tree and office chair to the house model.": "집 모델에 바비큐 그릴, 회전식 빨래 건조대, 선베드, 빗물 저장통, 캣타워와 사무용 의자를 추가하세요.",
  "Overnight reflection catches up within its quiet window after a restart, without repeating a scheduled AI request.": "야간 성찰은 재시작 이후 조용한 시간대 안에 밀린 작업을 처리하며 예정된 AI 요청을 반복하지 않습니다.",
  "Automatic integration reloads require newly verified recovery evidence; missing readings never count as success.": "자동 통합 재로드에는 새로 검증된 복구 증거가 필요합니다. 누락된 측정값은 결코 성공으로 계산되지 않습니다.",
- "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "음성 설정은 관련 기능이 활성화될 때까지 백업 전용 및 진단 옵션을 숨기며 저장된 값은 유지합니다."
+ "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "음성 설정은 관련 기능이 활성화될 때까지 백업 전용 및 진단 옵션을 숨기며 저장된 값은 유지합니다.",
+ "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "정원의 정확한 대각형 높은 가장자리를 따라 장식용 울타리를 배치하고 그려진 각도에 맞게 미리보기와 재생을 표시합니다.",
+ "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "가전제품 질문은 최근 모니터링 활동, 불확실한 측정값, 검증된 기록상 완료를 구분합니다.",
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "카메라 증거 재생은 원래 검색 출처와 일치해야 하며, 그렇지 않으면 Sentient가 다시 검색하도록 요청합니다."
 }
