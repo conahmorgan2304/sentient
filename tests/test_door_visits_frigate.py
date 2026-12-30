@@ -141,3 +141,46 @@ async def test_one_summary_is_not_attributed_to_two_possible_visits(
     assert list(visitors.log) == before
     schedule.assert_not_called()
     save.assert_not_called()
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+async def test_delayed_summary_updates_the_exact_visit_not_a_newer_caller(hass, freezer, legacy):
+    entry = await _frigate_house(hass)
+    rt = entry.runtime_data
+    older = {"time": dt_util.utcnow().isoformat(), "summary_pending": True, "kind": "unknown",
+             "description": "someone at the door", "parcel": False}
+    rt.visitors.log.appendleft(older)
+    rt.visitors._save()
+    await hass.async_block_till_done()
+    old_row = next(row for row in rt.timeline.items if row["kind"] == "visitor")
+    freezer.tick(timedelta(seconds=60))
+    newer = {"time": dt_util.utcnow().isoformat(), "kind": "visitor",
+             "description": "a person in a red coat", "parcel": False}
+    rt.visitors.log.appendleft(newer)
+    rt.visitors._save()
+    await hass.async_block_till_done()
+    new_row = next(row for row in rt.timeline.items if row["kind"] == "visitor")
+    assert old_row is not new_row
+    assert old_row["visit_time"] == older["time"] and new_row["visit_time"] == newer["time"]
+    if legacy:
+        old_row.pop("visit_time")
+        new_row.pop("visit_time")
+    before_new = dict(new_row)
+    with patch.object(rt.notifier, "door_update") as update:
+        rt.visitors.summary_arrived({"time": older["time"], "camera": "doorbell",
+                                    "summary": "A delivery driver left a parcel.", "kind": "delivery"})
+        assert older["kind"] == "delivery" and older["parcel"]
+        assert new_row == before_new
+        if legacy:
+            assert old_row["text"] == "someone at the door"
+            assert update.call_args.args[0] is None
+        else:
+            assert old_row["text"] == "delivery driver left a parcel" or old_row["text"] == "a delivery driver left a parcel"
+            assert update.call_args.args[0] is old_row
+            # Relabelling keeps the exact newer visitor and nearby independent
+            # security evidence rather than erasing it by timestamp alone.
+            rt.timeline.passing("Gate: not announced", "a different observation")
+            pending = next(row for row in rt.timeline.items if row.get("passing") == "unsaid")
+            assert rt.timeline.relabel_household_visit(older)
+            assert old_row["kind"] == "noticed" and new_row == before_new and pending in rt.timeline.items
+    assert newer["kind"] == "visitor" and not newer["parcel"]

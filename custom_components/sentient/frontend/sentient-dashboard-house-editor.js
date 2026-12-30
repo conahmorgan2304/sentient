@@ -225,12 +225,24 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     signed = (v) => `${v < 0 ? "−" : "+"}${m2(Math.abs(v))} m`;
   /* everything that stands on a garden stays where it is while its corners move */
   const standingOn = (r) => ({
+    box: [...r.r],
     // Hidden pieces retain their saved primary and secondary positions too.
     // They may be shown again after the garden's bounding box has changed.
-    dots: [...P.lamps.flatMap(dotsOf), ...P.things, ...P.cameras, ...Object.values(P.stash).flatMap(dotsOf)].filter((d) => d.room === r.id).map((d) => [d, spot(d)]),
-    gates: P.openings.filter((o) => o.room === r.id).map((o) => [o, wallOf(r, o.side, o.at).m]),
+    dots: [...P.lamps.flatMap(dotsOf), ...P.things, ...P.cameras, ...Object.values(P.stash).flatMap(dotsOf)].filter((d) => d.room === r.id).map((d) => [d, spot(d), [...d.p]]),
+    gates: P.openings.filter((o) => o.room === r.id).map((o) => [o, wallOf(r, o.side, o.at).m, o.at]),
   });
-  function reform(r, points, { dots, gates }) {
+  function restoreStanding(r, {box, dots, gates}) {
+    const changed=(i)=>!box||r.r[i]!==box[i]||r.r[i+2]!==box[i+2];
+    const fraction=(m,i)=>+clamp((m-r.r[i])/(r.r[i+2]-r.r[i]),0,1).toFixed(4);
+    // Keep the unchanged coordinate bit-for-bit, including the original value
+    // if an edge is dragged out and then back. Clamp only to the new bounds.
+    for (const [q, point, original] of dots) q.p=point.map((m,i)=>changed(i)?fraction(m,i):original[i]);
+    for (const [o,m,at] of gates) {
+      const i="NS".includes(o.side)?0:1;
+      o.at=changed(i)?fraction(m,i):at;
+    }
+  }
+  function reform(r, points, on) {
     const [a, b, c, d] = [0, 1, 0, 1].map((i, k) => Number(Math[k < 2 ? "min" : "max"](...points.map((p) => p[i])).toFixed(3)));
     if (c - a < MIN || d - b < MIN || [a,b,c,d].some((v) => Math.abs(v)>200)) return false;
     const shape = points.map(([x,z]) => [(x-a)/(c-a),(z-b)/(d-b)].map((v) => +clamp(v,0,1).toFixed(4)));
@@ -238,11 +250,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     r.r = [a,b,c,d];
     r.shape = shape;
     if (r.shape.length === 4 && r.shape.every((p) => p.every((v) => v < 0.001 || v > 0.999)) && new Set(r.shape.map((p) => p.map(Math.round).join())).size === 4) delete r.shape;
-    for (const [q, [x, z]] of dots) q.p = [(x - a) / (c - a), (z - b) / (d - b)].map((v) => +clamp(v, 0, 1).toFixed(3));
-    for (const [o, m] of gates) {
-      const [lo, hi] = "NS".includes(o.side) ? [a, c] : [b, d];
-      o.at = +clamp((m - lo) / (hi - lo), 0, 1).toFixed(4);
-    }
+    restoreStanding(r,on);
     return true;
   }
   /* a corner in line with its neighbours isn't one */
@@ -752,14 +760,19 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   const reach = (list, v) => {
     for (const [q, j, c] of list) q.r[j] = +(j < 2 ? Math.min(c, v) : Math.max(c, v)).toFixed(3);
   };
+  // A measured or dragged edge can extend an adjoining garden too. Capture
+  // the original physical positions before either boundary is touched.
+  const gardensStanding = (set, nearby) => [...new Set([...set,...nearby].map(([q])=>q).filter(q=>q.out))].map(q=>[q,standingOn(q)]);
+  const restoreGardens = (saved) => { for (const [q,on] of saved) restoreStanding(q,on); };
   function resize(r, ax, to) {
     const a = group(r, ax),
       b = group(r, ax + 2),
       useFar = b.length < 2 || a.length > 1,
       set = useFar ? b : a,
-      y = yards(set);
+      y = yards(set), planted=gardensStanding(set,y);
     moveEdge(set, useFar ? r.r[ax] + to : r.r[ax + 2] - to);
     reach(y, set[0][0].r[set[0][1]]);
+    restoreGardens(planted);
   } // grow into free space first, so the next room keeps its size
   const reshape = (o, w, d) => {
     const x = (o.r[0] + o.r[2]) / 2,
@@ -1813,6 +1826,9 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       if (sel.t === "room") {
         d.set ??= group(o, d.i);
         d.yards ??= yards(d.set);
+        // One snapshot per gesture, not per frame: a temporarily shortened edge
+        // must not lose a fitting's original position when dragged back out.
+        d.planted ??= gardensStanding(d.set,d.yards);
         const g = pull(
           v,
           ax,
@@ -1821,6 +1837,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         if (g != null) guide = [[ax, g]];
         moveEdge(d.set, g ?? snap5(v));
         reach(d.yards, o.r[d.i]);
+        restoreGardens(d.planted);
       } else {
         const low = d.i < 2,
           n = snap5(v);

@@ -52,7 +52,9 @@ def test_the_question_is_given_the_tool(text):
 @pytest.fixture
 async def house(recorder_mock, hass, hass_admin_user, freezer):
     """A sensor on a hub with three others, a lamp on another integration, and a smart plug."""
-    freezer.move_to("2026-03-04 12:00:00+00:00")
+    # Recorder has already started in its fixture; moving the frozen clock backwards
+    # used to make the test's evidence predate the actual Recorder run.
+    freezer.tick(timedelta(minutes=20))
     hub, other = MockConfigEntry(domain="hub", title="Hub"), MockConfigEntry(domain="wifi", title="Wi-Fi things")
     for entry in (hub, other):
         entry.add_to_hass(hass)
@@ -174,9 +176,10 @@ async def test_with_no_pattern_it_says_it_doesnt_know(house):
     assert "battery" in house.said[0]  # and what it wasn't
 
 
-async def test_never_offline_is_said_plainly(house):
+async def test_never_offline_is_said_plainly(hass, house):
     await house.tool(action="start", device="porch")
     await house.on(24 * 7 + 1)
+    hass.states.async_set("light.porch", "on", {"friendly_name": "Porch"})  # genuine end-of-week report
     await house.look()
     assert len(house.said) == 1 and "hasn't gone offline" in house.said[0]
 
@@ -199,6 +202,7 @@ async def test_the_hub_is_named_and_a_restart_waits_for_a_yes_then_is_checked_fo
     await house.look()
     assert not house.said
     await house.on(25)
+    hass.states.async_set("light.porch", "on", {"friendly_name": "Porch"})  # genuine end-of-week report
     await house.look()
     assert len(house.said) == 1 and "week" in house.said[0] and "hasn't gone offline" in house.said[0]
     assert house.rt.ideas.done[-1]["outcome"] == "helped"
@@ -308,3 +312,124 @@ async def test_the_tool_uses_nothing_home_assistant_is_dropping(hass, house):
     await house.tool(action="start", device="porch")
     siblings, others, *_ = Reader(hass, house.rt.offline_cases.cases[0]).around()
     assert len(siblings) == 3 and others == ["light.lamp"]
+
+
+def test_unknown_time_cannot_extend_or_bridge_confirmed_outages():
+    assert gaps([(0, "on"), (100, "unavailable"), (105, "unknown"), (1200, "on")], 1300) == []
+    assert gaps([(0, "on"), (100, "unavailable"), (200, "unknown"), (210, "on"),
+                 (220, "unavailable"), (300, "on")], 350) == [(100, 200), (220, 300)]
+
+
+@pytest.mark.parametrize("history", [None, []])
+async def test_missing_repair_history_is_neutral_not_success_or_failure(hass, house, history):
+    for _ in range(4):
+        await house.on(7)
+        await house.away("porch", "hall", "loft", "shed")
+    await house.tool(action="start", device="porch")
+    [idea] = house.rt.ideas.open
+    with patch.object(hass.config_entries, "async_reload", AsyncMock(return_value=True)):
+        await house.tool(IdeasTool(), action="yes", id=idea["id"])
+        assert (await house.tool(IdeasTool(), yes=True, action="yes", id=idea["id"], confirm=True))["changed"]
+    hass.states.async_set("light.porch", "unknown", {"friendly_name": "Porch"})
+    await house.on(24 * 7 + 1)
+    with patch("custom_components.sentient.offline_cases.Reader.drops", AsyncMock(return_value=history)), \
+         patch.object(house.rt.ideas.freedom, "good") as good, patch.object(house.rt.ideas.freedom, "bad") as bad:
+        await house.look()
+        await house.look()
+        good.assert_not_called()
+        bad.assert_not_called()
+    case = house.rt.offline_cases.cases[0]
+    assert case["state"] == "unverified"
+    assert house.rt.ideas.done[-1]["outcome"] == "unverified"
+    assert len(house.said) == 1 and "couldn't verify" in house.said[0]
+
+
+@pytest.mark.parametrize("endpoint", ["unknown", "stale", "restored", "legacy", "replaced"])
+async def test_real_recorder_cannot_confirm_unsupported_repair_end(hass, house, endpoint):
+    await house.tool(action="start", device="porch")
+    await house.tool(action="fixed", device="porch")
+    case = house.rt.offline_cases.cases[0]
+    if endpoint == "unknown":
+        hass.states.async_set("light.porch", "unknown", {"friendly_name": "Porch"})
+    elif endpoint == "legacy":
+        case.pop("fixed_source")
+    elif endpoint == "replaced":
+        er.async_get(hass).async_update_entity("light.porch", new_unique_id="new_porch")
+        await house.away("porch")  # not the source that was repaired
+    await house.on(24 * 7 + 1)
+    if endpoint in ("restored", "legacy", "replaced"):
+        hass.states.async_set("light.porch", "on", {"friendly_name": "Porch", "restored": endpoint == "restored"})
+    await house.look()
+    assert case["state"] == "unverified"
+    assert len(house.said) == 1 and "couldn't verify" in house.said[0]
+
+
+async def test_confirmed_recurrence_is_preserved_even_with_other_unknown_coverage(hass, house):
+    await house.tool(action="start", device="porch")
+    await house.tool(action="fixed", device="porch")
+    await house.on(3)
+    hass.states.async_set("light.porch", "unknown", {"friendly_name": "Porch"})
+    await house.on(3)
+    await house.away("porch", minutes=20)
+    await house.look()
+    assert house.rt.offline_cases.cases[0]["state"] == "came_back"
+    assert len(house.said) == 1 and "again" in house.said[0]
+
+
+async def test_unknown_tail_cannot_turn_brief_blip_into_repair_failure(hass, house):
+    await house.tool(action="start", device="porch")
+    await house.tool(action="fixed", device="porch")
+    await house.on(3)
+    hass.states.async_set("light.porch", "unavailable", {"friendly_name": "Porch"})
+    await house.on(5 / 3600)
+    hass.states.async_set("light.porch", "unknown", {"friendly_name": "Porch"})
+    await house.on(24 * 7)
+    await house.look()
+    assert house.rt.offline_cases.cases[0]["state"] == "unverified"
+    assert len(house.said) == 1 and "couldn't verify" in house.said[0]
+
+
+async def test_recorder_restart_inside_gap_cannot_prove_repair_failure(hass, house):
+    await house.tool(action="start", device="porch")
+    await house.tool(action="fixed", device="porch")
+    await house.on(3)
+    during = dt_util.utcnow().timestamp() + 600
+    await house.away("porch", minutes=20)
+    with patch("custom_components.sentient.offline_cases._starts", return_value=[during]):
+        await house.look()
+        assert not house.said
+        await house.on(24 * 7)
+        hass.states.async_set("light.porch", "on", {"friendly_name": "Porch"})
+        await house.look()
+    assert house.rt.offline_cases.cases[0]["state"] == "unverified"
+    assert len(house.said) == 1 and "couldn't verify" in house.said[0]
+
+
+async def test_retention_shorter_than_repair_window_is_unverified_even_with_live_end(hass, house):
+    from homeassistant.components.recorder import get_instance
+
+    await house.tool(action="start", device="porch")
+    await house.tool(action="fixed", device="porch")
+    recorder = get_instance(hass)
+    await house.on(24 * 7 + 1)
+    hass.states.async_set("light.porch", "on", {"friendly_name": "Porch"})
+    with patch.object(recorder, "auto_purge", True), patch.object(recorder, "keep_days", 2):
+        await house.look()
+    assert house.rt.offline_cases.cases[0]["state"] == "unverified"
+    assert len(house.said) == 1 and "couldn't verify" in house.said[0]
+
+
+async def test_stopped_case_does_not_learn_from_inflight_history(house):
+    await house.tool(action="start", device="porch")
+    await house.tool(action="fixed", device="porch")
+    case = house.rt.offline_cases.cases[0]
+    await house.on(24 * 7 + 1)
+
+    async def stopped(*_):
+        house.rt.offline_cases.stop(case)
+        return [{"start": dt_util.utcnow().timestamp() - 100, "end": dt_util.utcnow().timestamp()}]
+
+    with patch("custom_components.sentient.offline_cases.Reader.drops", side_effect=stopped):
+        await house.look()
+    assert not house.rt.offline_cases.cases
+    assert not house.said and case["report"] is None

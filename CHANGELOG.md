@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.27.0
+
+- **Visitor evidence:** bind delayed descriptions and household relabels to one original retained visitor record, not the newest nearby timestamp. Ambiguous legacy matches abstain and independent passing observations remain intact.
+- **Live Timeline:** reload the bounded authoritative history when an existing record changes, using a separate invalidation signal rather than sending a new event to alert or learning consumers. Preserve filters, scroll and ordinary active replay; on privacy forget clear stale records and replay before fetching. Group held records by their latest recorded occurrence and show the first record separately.
+- **AI cache provenance:** bind exact cache keys and persisted source markers to the actual selected provider; reject older source-unverified results rather than presenting backup answers as primary. Matching eligible repeats reuse the correct provider's answer, with no additional dispatch or false savings count for a cache hit. A recovered primary can make a legitimate new request.
+- **Garden measurements:** preserve explicit camera, light, gate and other fitting positions while resizing garden edges numerically, dragging or extending adjoining boundaries. Capture a drag once, preserving unchanged coordinates and restoring the original position when a temporarily shortened edge returns. Existing clamp policy applies only where needed.
+
+- **Repair learning:** a repaired device is marked held only when its actual bound registry source, continuously recorded usable history and recent matching endpoint support the no-drop observation. Missing, partial, stale, changed or legacy-unbound evidence becomes an explicitly unverified neutral result at the existing deadline, never a learned success or failure. Confirmed recurrences keep their existing failure path. No extra polling, model call or repair execution.
+
 ## 2.26.0
 
 - **Paired automation rehearsal:** compare the original editor-managed automation and its proposed revision against one fixed, bounded retained-history sample. Confirm the original fingerprint, current permissions and exact sources before and after sampling; keep hypothetical trigger moments, blocked conditions, unknown evidence and retained outcomes separate. Do not execute either rule or claim a historical revision, device success or certified improvement. Existing confirmation and undo remain.

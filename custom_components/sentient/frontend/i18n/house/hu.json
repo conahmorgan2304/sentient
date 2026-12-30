@@ -452,6 +452,8 @@
  "I couldn't verify that event on the shared calendars for the next 31 days.": "Nem tudtam ellenőrizni azt az eseményt a következő 31 nap közös naptáraiban.",
  "I couldn't verify the camera's detection history for that period.": "Nem tudtam ellenőrizni a kamera észlelési előzményeit arra az időszakra.",
  "I couldn't verify the date on the calendar.": "Nem tudtam ellenőrizni a dátumot a naptárban.",
+ "I couldn't verify whether the repair to {a} held.": "Nem tudtam ellenőrizni, hogy {a} javítása bevált-e.",
+ "I couldn't verify whether {a} went offline.": "Nem tudtam ellenőrizni, hogy {a} offline állapotba került-e.",
  "I couldn't verify {a} switched off": "Nem tudtam ellenőrizni, hogy {a} kikapcsolt",
  "I didn't do it: one of those devices is no longer one the voice can control.": "Nem csináltam meg: az egyik eszköz már nem vezérelhető hanggal.",
  "I didn't do it: one of those devices is on the never-touch list.": "Nem csináltam meg: az egyik eszköz a Soha ne nyúljon hozzá listán van.",
@@ -989,6 +991,7 @@
  "The reading voice failed {a} times in the last day and I read in the usual voice instead — it may be slow or not work on that speaker": "A felolvasó hang az elmúlt napban {a}-szor hibázott, és a szokásos hangon olvastam — lehet, hogy lassú, vagy azon a hangszórón nem működik",
  "The recorded decision does not give me a specific reason.": "A rögzített döntés nem ad meg konkrét okot.",
  "The recorded devices are not currently accessible.": "A rögzített eszközök most nem érhetők el.",
+ "The records or the current connection reading are incomplete.": "A feljegyzések vagy az aktuális kapcsolati adat hiányosak.",
  "The reflection returned an invalid result; nothing was kept": "Az átgondolás érvénytelen eredményt adott; semmi sem maradt meg",
  "The request did not finish. I cannot confirm whether it happened, and I haven't retried it. Please check the device.": "A kérés nem fejeződött be. Nem tudom megerősíteni, hogy megtörtént-e, és nem próbáltam újra. Ellenőrizd az eszközt.",
  "The requested state was reported by {a} device(s).": "A kért állapotot {a} eszköz jelezte.",
@@ -2256,6 +2259,7 @@
  "Stone": "Kő",
  "Boards": "Deszkák",
  "Ground": "Talaj",
+ "Outcome unverified: {a}": "Eredmény ellenőrizetlen: {a}",
  "Outside of the house": "A ház külseje",
  "What the house looks like while it is shut.": "Így néz ki a ház, amikor zárva van.",
  "Colour the roof": "Tető színezése",
@@ -2470,5 +2474,8 @@
  "Join rectangular sections": "Téglalap alakú részek egyesítése",
  "Join adjacent rectangular room sections again without moving fittings or furniture.": "Egyesítse újra a szomszédos téglalap alakú szobarészeket a berendezések és bútorok mozgatása nélkül.",
  "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "Az automatizálás módosításának előnézete azonos megőrzött előzményeken hasonlítja össze a két szabályt, külön jelölve az ismeretlen bizonyítékokat.",
- "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Kérdezze meg, valóban működik-e a fűtés; a helyi AI-próbák száma most a ténylegesen elküldött feladatokat tükrözi."
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Kérdezze meg, valóban működik-e a fűtés; a helyi AI-próbák száma most a ténylegesen elküldött feladatokat tükrözi.",
+ "Keep fixed camera, light and gate positions when changing garden dimensions.": "A kert méreteinek módosításakor őrizze meg a kamerák, lámpák és kapuk rögzített helyét.",
+ "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "A késői látogatói összefoglalók a megfelelő látogatáshoz maradnak kapcsolva, az idővonal pedig frissíti a megváltozott bizonyítékokat.",
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "Az AI-válaszok gyorsítótára megőrzi a tényleges szolgáltatót, és a javításokból tanulás elkülöníti a hiányzó bizonyítékokat a sikertől."
 }

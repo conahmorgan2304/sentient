@@ -452,6 +452,8 @@
  "I couldn't verify that event on the shared calendars for the next 31 days.": "Ik kon die afspraak niet bevestigen in de gedeelde agenda's voor de komende 31 dagen.",
  "I couldn't verify the camera's detection history for that period.": "Ik kon de detectiegeschiedenis van de camera voor die periode niet bevestigen.",
  "I couldn't verify the date on the calendar.": "Ik kon de datum in de agenda niet bevestigen.",
+ "I couldn't verify whether the repair to {a} held.": "Ik kon niet verifiëren of de reparatie van {a} standhield.",
+ "I couldn't verify whether {a} went offline.": "Ik kon niet verifiëren of {a} offline ging.",
  "I couldn't verify {a} switched off": "Ik kon niet bevestigen dat {a} uit is",
  "I didn't do it: one of those devices is no longer one the voice can control.": "Ik heb het niet gedaan: een van die apparaten kan niet meer met de stem worden bediend.",
  "I didn't do it: one of those devices is on the never-touch list.": "Ik heb het niet gedaan: een van die apparaten staat op de lijst Nooit aanraken.",
@@ -989,6 +991,7 @@
  "The reading voice failed {a} times in the last day and I read in the usual voice instead — it may be slow or not work on that speaker": "De voorleesstem faalde het afgelopen etmaal {a} keer en ik las in de gewone stem voor — die is misschien traag of werkt niet op die speaker",
  "The recorded decision does not give me a specific reason.": "De vastgelegde beslissing geeft geen specifieke reden.",
  "The recorded devices are not currently accessible.": "De vastgelegde apparaten zijn nu niet bereikbaar.",
+ "The records or the current connection reading are incomplete.": "De registraties of de actuele verbindingsmeting zijn onvolledig.",
  "The reflection returned an invalid result; nothing was kept": "De reflectie gaf een ongeldig resultaat; er is niets bewaard",
  "The request did not finish. I cannot confirm whether it happened, and I haven't retried it. Please check the device.": "Het verzoek is niet voltooid. Ik kan niet bevestigen of het is gebeurd en heb het niet opnieuw geprobeerd. Controleer het apparaat.",
  "The requested state was reported by {a} device(s).": "De gevraagde status werd gemeld door {a} apparaat/apparaten.",
@@ -2256,6 +2259,7 @@
  "Stone": "Steen",
  "Boards": "Planken",
  "Ground": "Grond",
+ "Outcome unverified: {a}": "Resultaat niet geverifieerd: {a}",
  "Outside of the house": "Buitenkant van het huis",
  "What the house looks like while it is shut.": "Hoe het huis eruitziet als het dicht is.",
  "Colour the roof": "Kleur het dak",
@@ -2470,5 +2474,8 @@
  "Join rectangular sections": "Rechthoekige delen samenvoegen",
  "Join adjacent rectangular room sections again without moving fittings or furniture.": "Voeg aangrenzende rechthoekige kamerdelen weer samen zonder installaties of meubels te verplaatsen.",
  "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "Voorbeelden van automatiseringswijzigingen vergelijken beide regels met dezelfde bewaarde geschiedenis en scheiden onbekend bewijs.",
- "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Vraag of de verwarming daadwerkelijk actief is; de telling van lokale AI-proeven weerspiegelt nu werkelijk verzonden taken."
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Vraag of de verwarming daadwerkelijk actief is; de telling van lokale AI-proeven weerspiegelt nu werkelijk verzonden taken.",
+ "Keep fixed camera, light and gate positions when changing garden dimensions.": "Behoud de vaste posities van camera’s, verlichting en poorten bij het wijzigen van de afmetingen van de tuin.",
+ "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "Late bezoekerssamenvattingen blijven gekoppeld aan het juiste bezoek en de tijdlijn werkt gewijzigd bewijsmateriaal bij.",
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "De cache voor AI-antwoorden bewaart de werkelijke leverancier en leren van reparaties onderscheidt ontbrekend bewijs van succes."
 }

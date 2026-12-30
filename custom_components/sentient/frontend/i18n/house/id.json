@@ -452,6 +452,8 @@
  "I couldn't verify that event on the shared calendars for the next 31 days.": "Saya tidak bisa memastikan acara itu di kalender bersama untuk 31 hari ke depan.",
  "I couldn't verify the camera's detection history for that period.": "Saya tidak bisa memastikan riwayat deteksi kamera untuk periode itu.",
  "I couldn't verify the date on the calendar.": "Saya tidak bisa memastikan tanggal di kalender.",
+ "I couldn't verify whether the repair to {a} held.": "Saya tidak dapat memverifikasi apakah perbaikan {a} bertahan.",
+ "I couldn't verify whether {a} went offline.": "Saya tidak dapat memverifikasi apakah {a} mengalami putus koneksi.",
  "I couldn't verify {a} switched off": "Saya tidak bisa memastikan {a} sudah mati",
  "I didn't do it: one of those devices is no longer one the voice can control.": "Saya tidak melakukannya: salah satu perangkat tersebut tidak lagi dapat dikontrol oleh suara.",
  "I didn't do it: one of those devices is on the never-touch list.": "Saya tidak melakukannya: salah satu perangkat tersebut ada dalam daftar yang tidak pernah disentuh.",
@@ -989,6 +991,7 @@
  "The reading voice failed {a} times in the last day and I read in the usual voice instead — it may be slow or not work on that speaker": "Suara membaca gagal {a} kali pada hari terakhir dan saya malah membaca dengan suara biasa — mungkin lambat atau tidak berfungsi pada speaker tersebut",
  "The recorded decision does not give me a specific reason.": "Keputusan yang tercatat tidak memberi saya alasan spesifik.",
  "The recorded devices are not currently accessible.": "Perangkat yang direkam saat ini tidak dapat diakses.",
+ "The records or the current connection reading are incomplete.": "Catatan atau bacaan koneksi saat ini tidak lengkap.",
  "The reflection returned an invalid result; nothing was kept": "Refleksi memberikan hasil yang tidak valid; tidak ada yang disimpan",
  "The request did not finish. I cannot confirm whether it happened, and I haven't retried it. Please check the device.": "Permintaan tidak selesai. Saya tidak bisa memastikan apakah itu terjadi dan tidak mencoba lagi. Silakan periksa perangkat.",
  "The requested state was reported by {a} device(s).": "Status yang diminta dilaporkan oleh perangkat {a}).",
@@ -2256,6 +2259,7 @@
  "Stone": "Batu",
  "Boards": "Papan",
  "Ground": "Permukaan",
+ "Outcome unverified: {a}": "Hasil belum terverifikasi: {a}",
  "Outside of the house": "Bagian luar rumah",
  "What the house looks like while it is shut.": "Tampilan rumah saat tertutup.",
  "Colour the roof": "Warnai atap",
@@ -2470,5 +2474,8 @@
  "Join rectangular sections": "Gabungkan bagian persegi panjang",
  "Join adjacent rectangular room sections again without moving fittings or furniture.": "Gabungkan kembali bagian ruangan persegi panjang yang bersebelahan tanpa memindahkan perlengkapan atau furnitur.",
  "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "Pratinjau perubahan otomasi membandingkan kedua aturan terhadap riwayat tersimpan yang sama, dengan memisahkan bukti yang tidak diketahui.",
- "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Tanyakan apakah pemanas benar-benar aktif; jumlah uji coba AI lokal kini mencerminkan tugas yang benar-benar dikirim."
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Tanyakan apakah pemanas benar-benar aktif; jumlah uji coba AI lokal kini mencerminkan tugas yang benar-benar dikirim.",
+ "Keep fixed camera, light and gate positions when changing garden dimensions.": "Pertahankan posisi tetap kamera, lampu, dan gerbang saat mengubah ukuran taman.",
+ "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "Ringkasan pengunjung yang terlambat tetap terkait dengan kunjungan yang tepat, dan Linimasa memperbarui bukti yang berubah.",
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "Cache jawaban AI menyimpan penyedia sebenarnya, dan pembelajaran perbaikan membedakan bukti yang tidak tersedia dari keberhasilan."
 }

@@ -452,6 +452,8 @@
  "I couldn't verify that event on the shared calendars for the next 31 days.": "No he podido comprobar ese evento en los calendarios compartidos de los próximos 31 días.",
  "I couldn't verify the camera's detection history for that period.": "No he podido comprobar el historial de detección de la cámara para ese periodo.",
  "I couldn't verify the date on the calendar.": "No he podido comprobar la fecha en el calendario.",
+ "I couldn't verify whether the repair to {a} held.": "No pude verificar si la reparación de {a} se mantuvo.",
+ "I couldn't verify whether {a} went offline.": "No pude verificar si {a} se desconectó.",
  "I couldn't verify {a} switched off": "No he podido comprobar que {a} se apagara",
  "I didn't do it: one of those devices is no longer one the voice can control.": "No lo hice: uno de esos dispositivos ya no se puede controlar por voz.",
  "I didn't do it: one of those devices is on the never-touch list.": "No lo hice: uno de esos dispositivos está en la lista No tocar nunca.",
@@ -989,6 +991,7 @@
  "The reading voice failed {a} times in the last day and I read in the usual voice instead — it may be slow or not work on that speaker": "La voz de lectura falló {a} veces en el último día y leí con la voz habitual — puede que sea lenta o no funcione en ese altavoz",
  "The recorded decision does not give me a specific reason.": "La decisión registrada no da un motivo concreto.",
  "The recorded devices are not currently accessible.": "Los dispositivos registrados no están accesibles ahora mismo.",
+ "The records or the current connection reading are incomplete.": "Los registros o la lectura actual de conexión están incompletos.",
  "The reflection returned an invalid result; nothing was kept": "La reflexión devolvió un resultado no válido; no se guardó nada",
  "The request did not finish. I cannot confirm whether it happened, and I haven't retried it. Please check the device.": "La solicitud no terminó. No puedo confirmar si ocurrió y no la he reintentado. Revisa el dispositivo.",
  "The requested state was reported by {a} device(s).": "El estado pedido lo indicaron {a} dispositivo(s).",
@@ -2256,6 +2259,7 @@
  "Stone": "Piedra",
  "Boards": "Tablas",
  "Ground": "Suelo",
+ "Outcome unverified: {a}": "Resultado sin verificar: {a}",
  "Outside of the house": "Exterior de la casa",
  "What the house looks like while it is shut.": "El aspecto de la casa mientras está cerrada.",
  "Colour the roof": "Colorear el tejado",
@@ -2470,5 +2474,8 @@
  "Join rectangular sections": "Unir secciones rectangulares",
  "Join adjacent rectangular room sections again without moving fittings or furniture.": "Vuelve a unir secciones rectangulares contiguas de una habitación sin mover instalaciones ni muebles.",
  "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "Las vistas previas de cambios de automatizaciones comparan ambas reglas con el mismo historial conservado y separan los datos desconocidos.",
- "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Pregunta si la calefacción está realmente activa; el recuento de pruebas de IA local refleja ahora las tareas realmente enviadas."
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Pregunta si la calefacción está realmente activa; el recuento de pruebas de IA local refleja ahora las tareas realmente enviadas.",
+ "Keep fixed camera, light and gate positions when changing garden dimensions.": "Mantén las posiciones fijas de cámaras, luces y portones cuando cambies las dimensiones del jardín.",
+ "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "Los resúmenes tardíos de visitantes siguen vinculados a la visita correcta y la Cronología actualiza las evidencias modificadas.",
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "La caché de respuestas de IA conserva el proveedor real y el aprendizaje de reparaciones distingue la falta de evidencias de los éxitos."
 }

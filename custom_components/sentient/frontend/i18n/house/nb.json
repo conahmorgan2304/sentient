@@ -452,6 +452,8 @@
  "I couldn't verify that event on the shared calendars for the next 31 days.": "Jeg kunne ikke bekrefte den avtalen i de delte kalenderne for de neste 31 dagene.",
  "I couldn't verify the camera's detection history for that period.": "Jeg kunne ikke bekrefte kameraets gjenkjenningshistorikk for den perioden.",
  "I couldn't verify the date on the calendar.": "Jeg kunne ikke bekrefte datoen i kalenderen.",
+ "I couldn't verify whether the repair to {a} held.": "Jeg kunne ikke bekrefte om reparasjonen av {a} holdt.",
+ "I couldn't verify whether {a} went offline.": "Jeg kunne ikke bekrefte om {a} gikk frakoblet.",
  "I couldn't verify {a} switched off": "Jeg kunne ikke bekrefte at {a} er slått av",
  "I didn't do it: one of those devices is no longer one the voice can control.": "Jeg gjorde det ikke: en av disse enhetene er ikke lenger en som stemmen kan kontrollere.",
  "I didn't do it: one of those devices is on the never-touch list.": "Jeg gjorde det ikke: en av disse enhetene er på listen over aldri berøring.",
@@ -989,6 +991,7 @@
  "The reading voice failed {a} times in the last day and I read in the usual voice instead — it may be slow or not work on that speaker": "Lesestemmen mislyktes {a} ganger den siste dagen, og jeg leste med vanlig stemme i stedet — det kan være treg eller ikke fungerer på den høyttaleren",
  "The recorded decision does not give me a specific reason.": "Det protokollerte vedtaket gir meg ingen spesifikk grunn.",
  "The recorded devices are not currently accessible.": "De innspilte enhetene er for øyeblikket ikke tilgjengelige.",
+ "The records or the current connection reading are incomplete.": "Registreringene eller den aktuelle tilkoblingsmålingen er ufullstendige.",
  "The reflection returned an invalid result; nothing was kept": "Refleksjonen returnerte et ugyldig resultat; ingenting ble beholdt",
  "The request did not finish. I cannot confirm whether it happened, and I haven't retried it. Please check the device.": "Forespørselen ble ikke fullført. Jeg kan ikke bekrefte om det skjedde, og har ikke prøvd på nytt. Sjekk enheten.",
  "The requested state was reported by {a} device(s).": "Den forespurte tilstanden ble rapportert av {a}-enheter).",
@@ -2256,6 +2259,7 @@
  "Stone": "Stein",
  "Boards": "Kledning",
  "Ground": "Underlag",
+ "Outcome unverified: {a}": "Resultat ubekreftet: {a}",
  "Outside of the house": "Utsiden av huset",
  "What the house looks like while it is shut.": "Slik ser huset ut når det er lukket.",
  "Colour the roof": "Farg taket",
@@ -2470,5 +2474,8 @@
  "Join rectangular sections": "Slå sammen rektangulære seksjoner",
  "Join adjacent rectangular room sections again without moving fittings or furniture.": "Slå sammen tilstøtende rektangulære romseksjoner igjen uten å flytte inventar eller møbler.",
  "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "Forhåndsvisningen av automatiseringsendringer sammenligner begge reglene med samme lagrede historikk og skiller ut ukjente bevis.",
- "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Spør om varmen faktisk er aktiv; telling av lokale KI-forsøk gjenspeiler nå oppgaver som faktisk er sendt."
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Spør om varmen faktisk er aktiv; telling av lokale KI-forsøk gjenspeiler nå oppgaver som faktisk er sendt.",
+ "Keep fixed camera, light and gate positions when changing garden dimensions.": "Behold faste posisjoner for kameraer, lys og porter når hagens mål endres.",
+ "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "Forsinkede besøkssammendrag forblir knyttet til riktig besøk, og tidslinjen oppdaterer endrede bevis.",
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "Hurtigbufferen for KI-svar beholder den faktiske leverandøren, og reparasjonslæring skiller manglende bevis fra suksess."
 }

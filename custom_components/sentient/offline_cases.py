@@ -12,6 +12,7 @@ A cause is given only when it fits at least three drop-outs and seven in ten of 
 evidence, or after the week it says plainly that it doesn't know and what it ruled out. Plain rules, no AI, nothing
 switched. When an integration is to blame, restarting it is put forward as an idea that waits for an administrator's yes.
 After that, or after somebody says they've fixed it, it watches for a week and says once whether the fault came back.
+A missing history or an unreadable end state is unverified, never a successful or failed repair.
 
 Everything it needs is in its own small store and the recorder, so restarts don't matter. Settings → Mind: "Find out why
 devices drop off" (on by default; it does nothing until asked). Off: open cases stop and everything it kept is removed.
@@ -39,6 +40,7 @@ from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
 from .const import DOMAIN
+from .door_history import active_recorder
 from .llm_api import _exposed, _household_private, _runtime, _Tool
 
 _LOGGER = logging.getLogger(__name__)
@@ -64,19 +66,52 @@ _SIGNAL = re.compile(r"link.?quality|\blqi\b|_lqi|rssi|signal", re.I)
 
 # ----- the evidence, worked out from plain rows -------------------------------------------------
 def gaps(rows: list[tuple[float, str]], end: float) -> list[tuple[float, float]]:
-    """When it was away. Back for under a minute is still away; away for under a minute isn't."""
+    """Confirmed unavailable intervals; unknown time cannot extend or bridge an outage."""
     out: list[list[float]] = []
     since: float | None = None
+    unknown_between = False
     for at, state in [*rows, (end, "")]:
         if state == STATE_UNAVAILABLE:
             since = at if since is None else since
-        elif since is not None and state != "unknown":
-            if out and since - out[-1][1] < BLIP:
+            continue
+        if since is not None:
+            if out and not unknown_between and since - out[-1][1] < BLIP:
                 out[-1][1] = at
             else:
                 out.append([since, at])
             since = None
+            unknown_between = False
+        if state == "unknown":
+            unknown_between = True
     return [(a, b) for a, b in out if b - a >= BLIP]
+
+
+def _covered(rows: list[tuple[float, str]], start: float, end: float) -> bool:
+    """Require a usable start anchor, and no unknown portion of the observation interval."""
+    if start >= end:
+        return False
+    anchor = next((state for at, state in reversed(rows) if at <= start), None)
+    return anchor not in (None, "", "unknown", STATE_UNAVAILABLE) and not any(
+        state in ("", "unknown") for at, state in rows if start < at <= end)
+
+
+def _source(hass: HomeAssistant, entity: str, device_id: str) -> tuple[str | None, ...] | None:
+    """A registry rename may preserve the source; another entity on the same device does not."""
+    entry = er.async_get(hass).async_get(entity)
+    if entry is None or entry.disabled_by or entry.device_id != device_id:
+        return None
+    return (entry.id, entry.unique_id, entry.platform, entry.config_entry_id, entry.device_id)
+
+
+def _live_end(state, rows, now: datetime) -> bool:
+    if (state is None or not rows or state.state in ("unknown", STATE_UNAVAILABLE)
+            or state.attributes.get("restored") or state.attributes.get("assumed_state")):
+        return False
+    reported = getattr(state, "last_reported", state.last_updated)
+    # A cached on-state is not a week of evidence. Require a readable report at
+    # the end of the existing look interval and agreement with the actual recorded tail.
+    return (now - LOOK_EVERY <= reported <= dt_util.utcnow()
+            and state.last_changed <= now and state.state == rows[-1][1])
 
 
 def explain(drops: list[dict[str, Any]], zone: Any) -> dict[str, Any]:
@@ -147,6 +182,10 @@ class Reader:
         self.hass, self.case = hass, case
         self.entities, self.devices = er.async_get(hass), dr.async_get(hass)
         self.device = self.devices.async_get(case["device_id"])
+        self.covered = False
+        self.own_rows: list[tuple[float, str]] = []
+        self.recorder = None
+        self.run = None
 
     def main(self, device_id: str) -> str | None:
         """The entity a device is judged by: what it does, before what it reports about itself."""
@@ -182,13 +221,13 @@ class Reader:
                 signal = (entry.entity_id, "dbm" if unit == "dbm" else "lqi")
         return siblings, others, plugs, battery, signal
 
-    async def rows(self, entities: list[str], start: datetime, end: datetime) -> dict[str, list[tuple[float, str]]]:
+    async def rows(self, entities: list[str], start: datetime, end: datetime, *, own: bool = False) -> dict[str, list[tuple[float, str]]]:
         from homeassistant.components.recorder import get_instance, history
 
         if not entities:
             return {}
         read = partial(history.get_significant_states, self.hass, start, end, entities, include_start_time_state=True,
-                       significant_changes_only=False, minimal_response=True, no_attributes=True)
+                       significant_changes_only=False, minimal_response=not own, no_attributes=not own)
         async with asyncio.timeout(120):
             found = await get_instance(self.hass).async_add_executor_job(read)
         return {entity: [self._row(r) for r in rows] for entity, rows in found.items()}
@@ -196,21 +235,49 @@ class Reader:
     @staticmethod
     def _row(row: Any) -> tuple[float, str]:
         if isinstance(row, dict):
-            when = row["last_changed"]
-            return (dt_util.parse_datetime(when) if isinstance(when, str) else when).timestamp(), str(row["state"])
-        return row.last_changed.timestamp(), row.state
+            when = row.get("last_updated") or row["last_changed"]
+            attrs = row.get("attributes") or {}
+            state = "unknown" if attrs.get("restored") or attrs.get("assumed_state") else str(row["state"])
+            return (dt_util.parse_datetime(when) if isinstance(when, str) else when).timestamp(), state
+        state = "unknown" if row.attributes.get("restored") or row.attributes.get("assumed_state") else row.state
+        return row.last_updated.timestamp(), state
 
     async def drops(self, start: datetime, end: datetime) -> list[dict[str, Any]] | None:
         """Every time it was away, each with what was going on. None when the records can't be read."""
         from homeassistant.components.recorder import get_instance
 
-        siblings, others, plugs, battery, signal = self.around()
-        mine = (await self.rows([self.case["entity"]], start, end)).get(self.case["entity"])
-        if mine is None:
+        recorder = active_recorder(self.hass, self.case["entity"])
+        if recorder is None:
             return None
-        away = gaps(mine, end.timestamp())
+        run = recorder.recorder_runs_manager.recording_start
+        mine = (await self.rows([self.case["entity"]], start, end, own=True)).get(self.case["entity"])
+        if not mine:
+            return None
+        self.own_rows = mine  # Recorder already returned chronological observations (including equal timestamps).
+        self.recorder, self.run = recorder, run
+        # For a repair the existing two-hour rejoin grace is excluded; for an
+        # ordinary watch, absence refers to the week since the person asked, not the
+        # older history gathered to explain earlier incidents.
+        coverage_start = start + timedelta(seconds=REJOIN) if self.case["state"] == "checking" else dt_util.parse_datetime(self.case["asked"])
+        # A synthetic start anchor can survive a purge. It isn't proof of the
+        # missing days if Recorder's configured retention is shorter than this window.
+        retained = not recorder.auto_purge or end - coverage_start <= timedelta(days=recorder.keep_days)
+        self.covered = bool(retained and run and run <= coverage_start and
+                            recorder is active_recorder(self.hass, self.case["entity"])
+                            and run == recorder.recorder_runs_manager.recording_start
+                            and _covered(self.own_rows, coverage_start.timestamp(), end.timestamp()))
+        # A final unavailable record is not a confirmed continuing outage if the
+        # current state is missing, unknown/restored or disagrees with that record.
+        terminal = end.timestamp()
+        if self.own_rows[-1][1] == STATE_UNAVAILABLE:
+            state = self.hass.states.get(self.case["entity"])
+            if (state is None or state.state != STATE_UNAVAILABLE or state.attributes.get("restored")
+                    or state.attributes.get("assumed_state") or not run or run.timestamp() > self.own_rows[-1][0]):
+                terminal = min(terminal, self.own_rows[-1][0])
+        away = gaps(self.own_rows, terminal)
         if not away:
             return []
+        siblings, others, plugs, battery, signal = self.around()
         near = await self.rows([*siblings, *others], start, end)
         went = {e: [a for a, _ in gaps(rows, end.timestamp())] for e, rows in near.items()}
         switched = {e: [at for (at, state), (_, was) in zip(rows[1:], rows) if state == "off" and was == "on"]
@@ -223,6 +290,11 @@ class Reader:
                  if offs and sum(any(0 <= a - off <= PLUG_BEFORE for a in begun) for off in offs) >= SHARE * len(offs)}
         out = []
         for at, back in away:
+            # An unavailable anchor on one Recorder run and recovery in another
+            # cannot prove how long the device was away across that recording gap.
+            if any(at < started < back for started in starts):
+                self.covered = False
+                continue
             def gone(group: list[str]) -> int:
                 return sum(any(abs(t - at) <= TOGETHER for t in went.get(e, ())) for e in group)
 
@@ -302,7 +374,8 @@ class OfflineCases:
             return {"error": f"I'm already looking into {MAX_OPEN}. Stop one of those first."}
         now = dt_util.utcnow()
         case = {"id": uuid4().hex, "device_id": device_id, "entity": entity, "name": name, "asked": now.isoformat(),
-                "since": (now - LOOK_BACK).isoformat(), "state": "watching", "drops": [], "report": None, "told": False}
+                "since": (now - LOOK_BACK).isoformat(), "state": "watching", "drops": [], "report": None, "told": False,
+                "source": _source(self.hass, entity, device_id)}
         self.cases = [c for c in self.cases if c["device_id"] != device_id] + [case]
         async with self._lock:
             await self._look_at(case, now)
@@ -312,7 +385,8 @@ class OfflineCases:
 
     def fixed(self, case: dict[str, Any], how: str) -> None:
         """Somebody, or a restart they agreed to, has put it right: see whether it holds."""
-        case.update(state="checking", fixed=dt_util.utcnow().isoformat(), how=how, before=len(case["drops"]), report=None, told=False)
+        case.update(state="checking", fixed=dt_util.utcnow().isoformat(), how=how, before=len(case["drops"]), report=None, told=False,
+                    fixed_source=_source(self.hass, case["entity"], case["device_id"]))
         self._save()
 
     def stop(self, case: dict[str, Any]) -> None:
@@ -333,35 +407,94 @@ class OfflineCases:
                     await self._tell(case, now)
             self._save()
 
+    def _unverified(self, case: dict[str, Any], checking: bool) -> None:
+        name = case["name"]
+        if checking:
+            self._finish(case, "unverified", f"I couldn't verify whether the repair to {name} held. The records or the current connection reading are incomplete.")
+            self._settle_idea(case, "unverified")
+        else:
+            self._finish(case, "unverified", f"I couldn't verify whether {name} went offline. The records or the current connection reading are incomplete.")
+
+    def _settle_idea(self, case: dict[str, Any], outcome: str) -> None:
+        item = next((d for d in self.ideas.done if d["kind"] == "offline_reload" and d["data"].get("case") == case["id"]), None)
+        if item is not None and item["outcome"] is None:
+            self.ideas.settle(item, outcome, case["report"])
+
+    def _matching_source(self, case: dict[str, Any], expected: Any) -> str | None:
+        if not isinstance(expected, (list, tuple)) or len(expected) != 5:
+            return None  # legacy open cases have no verified source; never give them a success/failure verdict
+        entity, device_id = case["entity"], case["device_id"]
+        if _source(self.hass, entity, device_id) == tuple(expected):
+            return entity
+        # A rename is fine only if the same complete registry identity can be found.
+        return next((entry.entity_id for entry in er.async_entries_for_device(er.async_get(self.hass), device_id)
+                     if _source(self.hass, entry.entity_id, device_id) == tuple(expected)), None)
+
     async def _look_at(self, case: dict[str, Any], now: datetime) -> None:
-        reader = Reader(self.hass, case)
-        if reader.device is None:
-            return self._finish(case, "unknown", f"{case['name']} isn't in Home Assistant any more, so I've stopped looking into it.")
-        if (state := self.hass.states.get(case["entity"])) is None and (other := reader.main(case["device_id"])):
-            case["entity"] = other  # renamed since
         checking = case["state"] == "checking"
         since = dt_util.parse_datetime(case["fixed"] if checking else case["since"])
+        deadline = since + WATCH_FOR if checking else dt_util.parse_datetime(case["asked"]) + WATCH_FOR
+        expected = case.get("fixed_source" if checking else "source")
+        reader = Reader(self.hass, case)
+        if reader.device is None:
+            self._finish(case, "unknown", f"{case['name']} isn't in Home Assistant any more, so I've stopped looking into it.")
+            if checking:
+                self._settle_idea(case, "unverified")
+            return
+        entity = self._matching_source(case, expected)
+        if entity is None:
+            if now >= deadline:
+                self._unverified(case, checking)
+            return
+        case["entity"] = entity
         try:
             found = await reader.drops(since, now)
-        except Exception:  # noqa: BLE001 - busy or still starting: the next look reads the same days again
+        except Exception:  # noqa: BLE001 - busy or still starting: try again until the same deadline
             _LOGGER.debug("Sentient couldn't read the records for an offline device", exc_info=True)
-            return None
-        if found is None and state is None:
-            return None
-        found = found or []
+            found = None
+        # Do not score a history lookup which finished after a source replacement or
+        # a newer repair/check began.
+        if (not any(current is case for current in self.cases)
+                or case["state"] != ("checking" if checking else "watching")
+                or dt_util.parse_datetime(case["fixed"] if checking else case["since"]) != since):
+            return
+        if self._matching_source(case, expected) != entity:
+            if now >= deadline:
+                self._unverified(case, checking)
+            return
+        if found is None:
+            if now >= deadline:
+                self._unverified(case, checking)
+            return
+        end_evidence = (reader.covered and reader.recorder is active_recorder(self.hass, entity)
+                        and reader.run == reader.recorder.recorder_runs_manager.recording_start
+                        and _live_end(self.hass.states.get(entity), reader.own_rows, now))
         if checking:
-            fixed = since.timestamp()  # already away when it was seen to: only counts if it doesn't come back
-            return self._check(case, [d for d in found if d["end"] > fixed + REJOIN
-                                      and (d["start"] <= fixed + STARTING or not d.get("restart"))], now)
-        # days the recorder has since cleared away are kept from the earlier looks
+            fixed = since.timestamp()
+            again = [d for d in found if d["end"] > fixed + REJOIN
+                     and (d["start"] <= fixed + STARTING or not d.get("restart"))]
+            # A confirmed recurrence is positive evidence even if other parts of the
+            # week weren't recorded. Absence of a recurrence needs the full supported window.
+            if again:
+                self._check(case, again, now)
+            elif now >= deadline:
+                if end_evidence:
+                    self._check(case, [], now)
+                else:
+                    self._unverified(case, True)
+            return
+        # Keep previously observed drops even when Recorder has since purged those days.
         oldest = found[0]["start"] if found else float("inf")
         case["drops"] = [d for d in case["drops"] if d["start"] < oldest - 1] + found
         why = explain(case["drops"], dt_util.get_default_time_zone())
         if why["cause"]:
             self._finish(case, "answered", self._say(case, why, reader), why["cause"])
-        elif now - dt_util.parse_datetime(case["asked"]) >= WATCH_FOR:
-            self._finish(case, "unknown", self._say_unknown(case, reader))
-        return None
+        elif now >= deadline:
+            asked = dt_util.parse_datetime(case["asked"]).timestamp()
+            if any(d["start"] >= asked and not d.get("restart") for d in case["drops"]) or end_evidence:
+                self._finish(case, "unknown", self._say_unknown(case, reader))
+            else:
+                self._unverified(case, False)
 
     def _finish(self, case: dict[str, Any], state: str, report: str, cause: str | None = None) -> None:
         case.update(state=state, report=report, cause=cause)
@@ -424,9 +557,7 @@ class OfflineCases:
             self._finish(case, "held", f"{name} hasn't gone offline in the week since {how}. It went {_times(case['before'])} before that, so that looks to have fixed it.")
         else:
             return
-        item = next((d for d in self.ideas.done if d["kind"] == "offline_reload" and d["data"].get("case") == case["id"]), None)
-        if item is not None and item["outcome"] is None:
-            self.ideas.settle(item, "helped" if case["state"] == "held" else "did not help", case["report"])
+        self._settle_idea(case, "helped" if case["state"] == "held" else "did not help")
 
     async def _tell(self, case: dict[str, Any], now: datetime) -> None:
         """Out loud, once. When nobody can be told now (quiet hours, guests) the next look tries again."""

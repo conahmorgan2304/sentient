@@ -452,6 +452,8 @@
  "I couldn't verify that event on the shared calendars for the next 31 days.": "향후 31일간 공유 캘린더에서 그 일정을 확인하지 못했습니다.",
  "I couldn't verify the camera's detection history for that period.": "그 기간의 카메라 감지 기록을 확인하지 못했습니다.",
  "I couldn't verify the date on the calendar.": "캘린더의 날짜를 확인하지 못했습니다.",
+ "I couldn't verify whether the repair to {a} held.": "{a}의 수리가 지속됐는지 확인할 수 없었습니다.",
+ "I couldn't verify whether {a} went offline.": "{a}가 오프라인이 됐는지 확인할 수 없었습니다.",
  "I couldn't verify {a} switched off": "{a}이(가) 꺼졌는지 확인하지 못했습니다",
  "I didn't do it: one of those devices is no longer one the voice can control.": "내가 한 게 아닙니다. 그 장치 중 하나가 더 이상 음성으로 제어할 수 없는 장치입니다.",
  "I didn't do it: one of those devices is on the never-touch list.": "나는 하지 않았습니다. 그 장치 중 하나가 절대 접촉 금지 목록에 있습니다.",
@@ -989,6 +991,7 @@
  "The reading voice failed {a} times in the last day and I read in the usual voice instead — it may be slow or not work on that speaker": "지난 날 읽기 음성이 {a}번 실패했고 대신 평소 음성으로 읽었습니다. 해당 스피커에서는 느리거나 작동하지 않을 수 있습니다",
  "The recorded decision does not give me a specific reason.": "기록된 결정은 나에게 구체적인 이유를 제공하지 않습니다.",
  "The recorded devices are not currently accessible.": "녹음된 장치에 현재 접근할 수 없습니다.",
+ "The records or the current connection reading are incomplete.": "기록 또는 현재 연결 측정값이 불완전합니다.",
  "The reflection returned an invalid result; nothing was kept": "리플렉션이 잘못된 결과를 반환했습니다. 아무것도 지켜지지 않았어",
  "The request did not finish. I cannot confirm whether it happened, and I haven't retried it. Please check the device.": "요청이 끝나지 않았어요. 실행됐는지 확인할 수 없고 다시 시도하지 않았어요. 기기를 확인해 주세요.",
  "The requested state was reported by {a} device(s).": "요청된 상태가 {a} 장치에 의해 보고되었습니다).",
@@ -2256,6 +2259,7 @@
  "Stone": "돌",
  "Boards": "나무판",
  "Ground": "바닥",
+ "Outcome unverified: {a}": "결과 미확인: {a}",
  "Outside of the house": "집 외부",
  "What the house looks like while it is shut.": "집이 닫혀 있을 때의 모습입니다.",
  "Colour the roof": "지붕에 색 넣기",
@@ -2470,5 +2474,8 @@
  "Join rectangular sections": "직사각형 구역 합치기",
  "Join adjacent rectangular room sections again without moving fittings or furniture.": "설비나 가구를 옮기지 않고 인접한 직사각형 방 구역을 다시 합치세요.",
  "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "자동화 수정 미리보기는 동일한 보관 기록으로 두 규칙을 비교하고 확인되지 않은 증거를 구분합니다.",
- "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "난방이 실제로 작동 중인지 물어보세요. 로컬 AI 시험 횟수는 이제 실제로 전송된 작업을 반영합니다."
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "난방이 실제로 작동 중인지 물어보세요. 로컬 AI 시험 횟수는 이제 실제로 전송된 작업을 반영합니다.",
+ "Keep fixed camera, light and gate positions when changing garden dimensions.": "정원의 크기를 변경할 때 고정된 카메라, 조명 및 출입문의 위치를 유지합니다.",
+ "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "늦게 도착한 방문자 요약은 올바른 방문에 연결되며 타임라인은 변경된 증거를 새로 고칩니다.",
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "AI 답변 캐시는 실제 제공업체를 보존하며 복구 학습은 증거 부족과 성공을 구분합니다."
 }

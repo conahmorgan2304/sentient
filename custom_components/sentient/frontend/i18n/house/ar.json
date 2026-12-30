@@ -452,6 +452,8 @@
  "I couldn't verify that event on the shared calendars for the next 31 days.": "لم أتمكن من التحقق من هذا الحدث في التقاويم المشتركة للأيام الـ31 القادمة.",
  "I couldn't verify the camera's detection history for that period.": "لم أتمكن من التحقق من سجل اكتشاف الكاميرا لتلك الفترة.",
  "I couldn't verify the date on the calendar.": "لم أتمكن من التحقق من التاريخ في التقويم.",
+ "I couldn't verify whether the repair to {a} held.": "لم أتمكن من التحقق مما إذا كان إصلاح {a} قد صمد.",
+ "I couldn't verify whether {a} went offline.": "لم أتمكن من التحقق مما إذا كان {a} قد انقطع.",
  "I couldn't verify {a} switched off": "لم أتمكن من التحقق من إطفاء {a}",
  "I didn't do it: one of those devices is no longer one the voice can control.": "لم أفعل ذلك: لم يعد أحد هذه الأجهزة هو الجهاز الذي يمكن التحكم فيه بواسطة الصوت.",
  "I didn't do it: one of those devices is on the never-touch list.": "لم أفعل ذلك: أحد هذه الأجهزة موجود في قائمة عدم اللمس مطلقًا.",
@@ -989,6 +991,7 @@
  "The reading voice failed {a} times in the last day and I read in the usual voice instead — it may be slow or not work on that speaker": "فشل صوت القراءة في {a} مرات في اليوم الأخير وأقرأ بالصوت المعتاد بدلاً من ذلك — قد يكون بطيئًا أو لا يعمل على مكبر الصوت هذا",
  "The recorded decision does not give me a specific reason.": "القرار المسجل لا يعطيني سببًا محددًا.",
  "The recorded devices are not currently accessible.": "الأجهزة المسجلة لا يمكن الوصول إليها حاليا.",
+ "The records or the current connection reading are incomplete.": "السجلات أو قراءة الاتصال الحالية غير مكتملة.",
  "The reflection returned an invalid result; nothing was kept": "أعاد الانعكاس نتيجة غير صالحة؛ لم يتم الاحتفاظ بأي شيء",
  "The request did not finish. I cannot confirm whether it happened, and I haven't retried it. Please check the device.": "لم يكتمل الطلب. لا أستطيع تأكيد ما إذا كان قد حدث ولم أعد المحاولة. يرجى التحقق من الجهاز.",
  "The requested state was reported by {a} device(s).": "تم الإبلاغ عن الحالة المطلوبة بواسطة جهاز (أجهزة) {a}).",
@@ -2256,6 +2259,7 @@
  "Stone": "حجر",
  "Boards": "ألواح خشب",
  "Ground": "الأرض",
+ "Outcome unverified: {a}": "النتيجة غير مؤكدة: {a}",
  "Outside of the house": "خارج المنزل",
  "What the house looks like while it is shut.": "شكل المنزل وهو مغلق.",
  "Colour the roof": "تلوين السقف",
@@ -2470,5 +2474,8 @@
  "Join rectangular sections": "دمج الأقسام المستطيلة",
  "Join adjacent rectangular room sections again without moving fittings or furniture.": "ادمج مجدداً أقسام الغرف المستطيلة المتجاورة دون تحريك التجهيزات أو الأثاث.",
  "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "تُقارن معاينة تعديل الأتمتة القاعدتين باستخدام السجل المحفوظ نفسه، مع فصل الأدلة غير المعروفة.",
- "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "اسأل إن كانت التدفئة تعمل بالفعل؛ وتعكس أعداد تجارب الذكاء الاصطناعي المحلي الآن الطلبات المرسلة فعلياً."
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "اسأل إن كانت التدفئة تعمل بالفعل؛ وتعكس أعداد تجارب الذكاء الاصطناعي المحلي الآن الطلبات المرسلة فعلياً.",
+ "Keep fixed camera, light and gate positions when changing garden dimensions.": "احتفظ بمواضع الكاميرات والأضواء والبوابات الثابتة عند تغيير أبعاد الحديقة.",
+ "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "تظل ملخصات الزوار المتأخرة مرتبطة بالزيارة الصحيحة، ويحدّث المخطط الزمني الأدلة المتغيرة.",
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "تحتفظ ذاكرة إجابات الذكاء الاصطناعي المؤقتة بالمزوّد الفعلي، ويفصل تعلّم الإصلاح بين غياب الأدلة والنجاح."
 }

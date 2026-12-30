@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.27.0": [
+        "Keep fixed camera, light and gate positions when changing garden dimensions.",
+        "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.",
+        "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.",
+    ],
     "2.26.0": [
         "Join adjacent rectangular room sections again without moving fittings or furniture.",
         "Automation edit previews compare both rules against the same retained history, separating unknown evidence.",

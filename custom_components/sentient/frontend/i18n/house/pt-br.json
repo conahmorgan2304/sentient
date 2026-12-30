@@ -452,6 +452,8 @@
  "I couldn't verify that event on the shared calendars for the next 31 days.": "Não consegui confirmar esse evento nas agendas compartilhadas dos próximos 31 dias.",
  "I couldn't verify the camera's detection history for that period.": "Não consegui confirmar o histórico de detecção da câmera nesse período.",
  "I couldn't verify the date on the calendar.": "Não consegui confirmar a data na agenda.",
+ "I couldn't verify whether the repair to {a} held.": "Não consegui verificar se o reparo de {a} se manteve.",
+ "I couldn't verify whether {a} went offline.": "Não consegui verificar se {a} ficou offline.",
  "I couldn't verify {a} switched off": "Não consegui confirmar que {a} desligou",
  "I didn't do it: one of those devices is no longer one the voice can control.": "Não fui eu: um desses dispositivos não é mais aquele que a voz pode controlar.",
  "I didn't do it: one of those devices is on the never-touch list.": "Não fui eu: um desses dispositivos está na lista de nunca tocar.",
@@ -989,6 +991,7 @@
  "The reading voice failed {a} times in the last day and I read in the usual voice instead — it may be slow or not work on that speaker": "A voz de leitura falhou {a} vezes no último dia e eu li na voz normal — pode ser lento ou não funcionar naquele alto-falante",
  "The recorded decision does not give me a specific reason.": "A decisão registrada não me dá um motivo específico.",
  "The recorded devices are not currently accessible.": "Os dispositivos gravados não estão acessíveis no momento.",
+ "The records or the current connection reading are incomplete.": "Os registros ou a leitura atual da conexão estão incompletos.",
  "The reflection returned an invalid result; nothing was kept": "A reflexão retornou um resultado inválido; nada foi guardado",
  "The request did not finish. I cannot confirm whether it happened, and I haven't retried it. Please check the device.": "O pedido não terminou. Não consigo confirmar se aconteceu e não tentei de novo. Verifique o dispositivo.",
  "The requested state was reported by {a} device(s).": "O estado solicitado foi relatado pelo(s) dispositivo(s) {a}).",
@@ -2256,6 +2259,7 @@
  "Stone": "Pedra",
  "Boards": "Tábuas",
  "Ground": "Solo",
+ "Outcome unverified: {a}": "Resultado não verificado: {a}",
  "Outside of the house": "Exterior da casa",
  "What the house looks like while it is shut.": "A aparência da casa quando está fechada.",
  "Colour the roof": "Colorir o telhado",
@@ -2470,5 +2474,8 @@
  "Join rectangular sections": "Unir seções retangulares",
  "Join adjacent rectangular room sections again without moving fittings or furniture.": "Una novamente seções retangulares adjacentes de um cômodo sem mover instalações ou móveis.",
  "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "As prévias de alterações nas automações comparam ambas as regras com o mesmo histórico armazenado, separando as evidências desconhecidas.",
- "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Pergunte se o aquecimento está realmente ativo; a contagem de testes da IA local agora reflete as tarefas efetivamente enviadas."
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Pergunte se o aquecimento está realmente ativo; a contagem de testes da IA local agora reflete as tarefas efetivamente enviadas.",
+ "Keep fixed camera, light and gate positions when changing garden dimensions.": "Mantenha as posições fixas de câmeras, luzes e portões ao alterar as dimensões do jardim.",
+ "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "Resumos tardios de visitantes permanecem vinculados à visita correta, e a Linha do Tempo atualiza as evidências alteradas.",
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "O cache das respostas da IA mantém o provedor real, e o aprendizado de reparos distingue a falta de evidências do sucesso."
 }

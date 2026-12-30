@@ -189,9 +189,13 @@ class Ideas:
     def settle(self, item: dict[str, Any], outcome: str, why: str) -> None:
         """What came of something that was done, once it could be told."""
         item["outcome"] = outcome
-        if self.freedom is not None:
-            (self.freedom.good if outcome == "helped" else self.freedom.bad)(item["kind"], why)
-        self._note(f"{'It helped' if outcome == 'helped' else 'It did not help'}: {item['change'][0].lower()}{item['change'][1:]}", why)
+        if outcome == "unverified":
+            # Missing evidence is neither success nor failure, and cannot train autonomy.
+            self._note(f"Outcome unverified: {item['change'][0].lower()}{item['change'][1:]}", why)
+        else:
+            if self.freedom is not None:
+                (self.freedom.good if outcome == "helped" else self.freedom.bad)(item["kind"], why)
+            self._note(f"{'It helped' if outcome == 'helped' else 'It did not help'}: {item['change'][0].lower()}{item['change'][1:]}", why)
         self._save()
 
     def results(self) -> dict[str, int]:

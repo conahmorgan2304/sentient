@@ -452,6 +452,8 @@
  "I couldn't verify that event on the shared calendars for the next 31 days.": "Je n'ai pas pu vérifier cet événement dans les agendas partagés des 31 prochains jours.",
  "I couldn't verify the camera's detection history for that period.": "Je n'ai pas pu vérifier l'historique de détection de la caméra pour cette période.",
  "I couldn't verify the date on the calendar.": "Je n'ai pas pu vérifier la date dans l'agenda.",
+ "I couldn't verify whether the repair to {a} held.": "Je n'ai pas pu vérifier si la réparation de {a} a tenu.",
+ "I couldn't verify whether {a} went offline.": "Je n'ai pas pu vérifier si {a} s'est déconnecté.",
  "I couldn't verify {a} switched off": "Je n'ai pas pu vérifier que {a} est éteint",
  "I didn't do it: one of those devices is no longer one the voice can control.": "Je ne l'ai pas fait : l'un de ces appareils ne peut plus être commandé par la voix.",
  "I didn't do it: one of those devices is on the never-touch list.": "Je ne l'ai pas fait : l'un de ces appareils est dans la liste Ne jamais toucher.",
@@ -989,6 +991,7 @@
  "The reading voice failed {a} times in the last day and I read in the usual voice instead — it may be slow or not work on that speaker": "La voix de lecture a échoué {a} fois ces dernières 24 heures et j'ai lu avec la voix habituelle — elle est peut-être lente ou ne fonctionne pas sur ce haut-parleur",
  "The recorded decision does not give me a specific reason.": "La décision enregistrée ne donne pas de raison précise.",
  "The recorded devices are not currently accessible.": "Les appareils enregistrés ne sont pas accessibles actuellement.",
+ "The records or the current connection reading are incomplete.": "Les enregistrements ou la lecture actuelle de la connexion sont incomplets.",
  "The reflection returned an invalid result; nothing was kept": "La réflexion a renvoyé un résultat non valide ; rien n'a été conservé",
  "The request did not finish. I cannot confirm whether it happened, and I haven't retried it. Please check the device.": "La demande n'a pas abouti. Je ne peux pas confirmer qu'elle a eu lieu et je n'ai pas réessayé. Vérifiez l'appareil.",
  "The requested state was reported by {a} device(s).": "L'état demandé a été signalé par {a} appareil(s).",
@@ -2256,6 +2259,7 @@
  "Stone": "Pierre",
  "Boards": "Bardage en bois",
  "Ground": "Sol",
+ "Outcome unverified: {a}": "Résultat non vérifié : {a}",
  "Outside of the house": "Extérieur de la maison",
  "What the house looks like while it is shut.": "L’aspect de la maison quand elle est fermée.",
  "Colour the roof": "Colorer le toit",
@@ -2470,5 +2474,8 @@
  "Join rectangular sections": "Réunir les sections rectangulaires",
  "Join adjacent rectangular room sections again without moving fittings or furniture.": "Réunissez à nouveau des sections rectangulaires adjacentes sans déplacer les équipements ni les meubles.",
  "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "L’aperçu des modifications d’automatisation compare les deux règles au même historique conservé, en isolant les éléments inconnus.",
- "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Demandez si le chauffage fonctionne réellement ; les compteurs d’essais de l’IA locale reflètent désormais les tâches effectivement envoyées."
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Demandez si le chauffage fonctionne réellement ; les compteurs d’essais de l’IA locale reflètent désormais les tâches effectivement envoyées.",
+ "Keep fixed camera, light and gate positions when changing garden dimensions.": "Conservez les positions fixes des caméras, des éclairages et des portails lors de la modification des dimensions du jardin.",
+ "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "Les résumés tardifs des visiteurs restent associés à la bonne visite, et la chronologie actualise les éléments modifiés.",
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "Le cache des réponses de l’IA conserve le fournisseur réel, et l’apprentissage des réparations distingue l’absence de preuves du succès."
 }

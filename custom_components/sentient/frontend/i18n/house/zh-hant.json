@@ -452,6 +452,8 @@
  "I couldn't verify that event on the shared calendars for the next 31 days.": "我無法在未來 31 天的共享日曆中確認該事件。",
  "I couldn't verify the camera's detection history for that period.": "我無法確認該時段攝像頭的檢測記錄。",
  "I couldn't verify the date on the calendar.": "我無法確認日曆上的日期。",
+ "I couldn't verify whether the repair to {a} held.": "我無法確認 {a} 的修復是否持續有效。",
+ "I couldn't verify whether {a} went offline.": "我無法確認 {a} 是否曾離線。",
  "I couldn't verify {a} switched off": "我無法確認 {a} 已關閉",
  "I didn't do it: one of those devices is no longer one the voice can control.": "我沒有這樣做：這些設備之一不再是語音可以控制的。",
  "I didn't do it: one of those devices is on the never-touch list.": "我沒有這樣做：其中一個設備位於永不接觸清單中。",
@@ -989,6 +991,7 @@
  "The reading voice failed {a} times in the last day and I read in the usual voice instead — it may be slow or not work on that speaker": "閱讀聲音在最後一天失敗了 {a} 次，我改為用通常的聲音閱讀 — 它可能很慢或在該揚聲器上不起作用",
  "The recorded decision does not give me a specific reason.": "記錄的決定沒有給我具體的理由。",
  "The recorded devices are not currently accessible.": "目前無法存取已記錄的設備。",
+ "The records or the current connection reading are incomplete.": "記錄或目前的連線讀數不完整。",
  "The reflection returned an invalid result; nothing was kept": "反射回傳無效結果；什麼都沒有保留",
  "The request did not finish. I cannot confirm whether it happened, and I haven't retried it. Please check the device.": "請求未完成。我無法確認是否已發生，也沒有重試。請檢查裝置。",
  "The requested state was reported by {a} device(s).": "請求的狀態由 {a} 設備報告).",
@@ -2256,6 +2259,7 @@
  "Stone": "石材",
  "Boards": "木板",
  "Ground": "地面",
+ "Outcome unverified: {a}": "結果未驗證：{a}",
  "Outside of the house": "房屋外觀",
  "What the house looks like while it is shut.": "房屋闔上時的樣子。",
  "Colour the roof": "為屋頂上色",
@@ -2470,5 +2474,8 @@
  "Join rectangular sections": "合併矩形區域",
  "Join adjacent rectangular room sections again without moving fittings or furniture.": "重新合併相鄰的矩形房間區域，無需移動設備或家具。",
  "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "自動化編輯預覽會根據同一份保留的歷史記錄比較兩條規則，並區分未知證據。",
- "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "詢問暖氣是否實際運作；本機 AI 試驗計數現已反映實際派送的工作。"
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "詢問暖氣是否實際運作；本機 AI 試驗計數現已反映實際派送的工作。",
+ "Keep fixed camera, light and gate positions when changing garden dimensions.": "更改花園尺寸時，保留固定攝影機、燈光和閘門的位置。",
+ "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "延遲到達的訪客摘要仍與正確的到訪記錄相連，時間軸會重新整理已變更的證據。",
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "AI 回答快取會保留實際供應商，維修學習會區分缺少證據與成功。"
 }

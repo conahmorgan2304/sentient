@@ -452,6 +452,8 @@
  "I couldn't verify that event on the shared calendars for the next 31 days.": "Не удалось проверить это событие в общих календарях на ближайший 31 день.",
  "I couldn't verify the camera's detection history for that period.": "Не удалось проверить историю обнаружений камеры за этот период.",
  "I couldn't verify the date on the calendar.": "Не удалось проверить дату в календаре.",
+ "I couldn't verify whether the repair to {a} held.": "Не удалось проверить, помог ли ремонт {a} надолго.",
+ "I couldn't verify whether {a} went offline.": "Не удалось проверить, отключался ли {a}.",
  "I couldn't verify {a} switched off": "Не удалось подтвердить, что {a} выключено",
  "I didn't do it: one of those devices is no longer one the voice can control.": "Я этого не делал: одним из этих устройств больше не может управлять голос.",
  "I didn't do it: one of those devices is on the never-touch list.": "Я этого не делал: одно из этих устройств внесено в список запрещенных к использованию.",
@@ -989,6 +991,7 @@
  "The reading voice failed {a} times in the last day and I read in the usual voice instead — it may be slow or not work on that speaker": "Голос чтения не работал {a} раз за последний день, и вместо этого я читаю обычным голосом — он может быть медленным или не работать на этом динамике",
  "The recorded decision does not give me a specific reason.": "Записанное решение не дает мне конкретной причины.",
  "The recorded devices are not currently accessible.": "Записанные устройства в настоящее время недоступны.",
+ "The records or the current connection reading are incomplete.": "Записи или текущее показание соединения неполны.",
  "The reflection returned an invalid result; nothing was kept": "Отражение вернуло неверный результат; ничего не сохранилось",
  "The request did not finish. I cannot confirm whether it happened, and I haven't retried it. Please check the device.": "Запрос не завершился. Я не могу подтвердить, выполнен ли он, и не повторял попытку. Проверьте устройство.",
  "The requested state was reported by {a} device(s).": "Запрошенное состояние было сообщено устройством(ами) {a}).",
@@ -2256,6 +2259,7 @@
  "Stone": "Камень",
  "Boards": "Доски",
  "Ground": "Покрытие",
+ "Outcome unverified: {a}": "Результат не подтверждён: {a}",
  "Outside of the house": "Дом снаружи",
  "What the house looks like while it is shut.": "Как дом выглядит, пока он закрыт.",
  "Colour the roof": "Цвет крыши",
@@ -2470,5 +2474,8 @@
  "Join rectangular sections": "Объединить прямоугольные части",
  "Join adjacent rectangular room sections again without moving fittings or furniture.": "Вновь объединяйте соседние прямоугольные части комнаты, не перемещая оборудование и мебель.",
  "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "Предпросмотр изменений автоматизаций сравнивает оба правила на одной сохранённой истории, отделяя неизвестные данные.",
- "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Спросите, действительно ли работает отопление; счётчики испытаний локального ИИ теперь отражают реально отправленные задания."
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Спросите, действительно ли работает отопление; счётчики испытаний локального ИИ теперь отражают реально отправленные задания.",
+ "Keep fixed camera, light and gate positions when changing garden dimensions.": "Сохраняйте фиксированные положения камер, светильников и ворот при изменении размеров сада.",
+ "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "Запоздалые сводки о посетителях остаются привязанными к нужному визиту, а хронология обновляет изменившиеся данные.",
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "Кэш ответов ИИ сохраняет фактического поставщика, а обучение на исправлениях отделяет отсутствие доказательств от успеха."
 }

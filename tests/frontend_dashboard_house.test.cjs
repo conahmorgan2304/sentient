@@ -2684,3 +2684,71 @@ test("on a tablet join sections explicitly and retain saved contacts furniture a
   await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
   await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,shown);
 }));
+
+test("measured irregular garden resize keeps fittings, gates and a raised level in place",async()=>withPage({width:1024,height:768},async({page,open})=>{
+  await open(true);
+  const camera={room:"yard",p:[.5,.4123],h:2.4,wide:90,far:5,aim:180,tilt:45,lenses:"beside",aim2:90,wide2:75,tilt2:35},
+    plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"Living room",f:0,r:[-4,-2,4,2],kind:"none"},
+      {id:"yard",name:"Garden",f:0,r:[-4,2,4,12],kind:"garden",out:1,shape:[[0,0],[1,0],[1,1],[.5,1],[.5,.75],[0,.75]]},
+      {id:"level",name:"Garden",f:0,r:[1,8,4,12],kind:"garden",out:1,of:"yard",up:.4}],
+      openings:[{id:"gate",name:"Gate",room:"yard",side:"S",at:.75,w:1,door:1,gate:1,sensor:"binary_sensor.back"}],
+      stairs:[],items:[{id:"bench",kind:"gardenbench",f:0,r:[-2,4,-.5,4.5]}],hidden:["camera.hidden","light.salotto"],
+      places:{"camera.hidden":camera,"camera.visible":camera,"light.salotto":{room:"home",p:[.5,.5],area:"salotto",also:[{room:"yard",p:[.5,.4123]}]}}};
+  await page.evaluate(plan=>{const states={...card._hass.states};for(const id of ["camera.hidden","camera.visible"])states[id]={entity_id:id,state:"idle",attributes:{friendly_name:id}};card.hass={...card._hass,states};settings.house={plan};settings.sentient_dashboard_cameras=["camera.hidden","camera.visible"];card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const at=async(x,z)=>{const b=await ed.locator("svg.board").boundingBox(),n=await peek();return [b.x+n.ox+x*n.s,b.y+n.oy+z*n.s];};
+  const before=(await peek()).plan;await page.mouse.click(...await at(0,3));
+  const size=async(key,value)=>{const v=ed.locator(`[data-v="${key}"]`);await v.fill(value);await v.press("Tab");};
+  await size("w","10");
+  const after=(await peek()).plan;
+  assert.deepEqual(after.rooms[1].r,[-4,2,6,12]);assert.deepEqual(after.rooms[1].shape,before.rooms[1].shape);
+  assert.deepEqual(after.rooms[2],before.rooms[2]);assert.deepEqual(after.items,before.items);assert.deepEqual(after.hidden,before.hidden);
+  for(const id of ["camera.hidden","camera.visible"]) assert.deepEqual(after.places[id],{...before.places[id],p:[.4,.4123]});
+  assert.deepEqual(after.places["light.salotto"],{...before.places["light.salotto"],also:[{room:"yard",p:[.4,.4123]}]});
+  assert.deepEqual(after.openings[0],{...before.openings[0],at:.6});
+  await ed.locator("[data-e=undo]").click();assert.deepEqual((await peek()).plan,before);
+  await ed.locator("[data-e=redo]").click();assert.deepEqual((await peek()).plan,after);
+  await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,after);
+  await page.mouse.click(...await at(0,3));await size("d","4");
+  const shorter=(await peek()).plan;
+  // The old physical point is 4.123m from the top; only this axis needs clamping.
+  assert.deepEqual(shorter.places["camera.hidden"].p,[.4,1]);assert.deepEqual(shorter.places["camera.visible"].p,[.4,1]);assert.equal(shorter.openings[0].at,.6);
+}));
+
+test("rectangle garden edge drag restores original fittings after a temporary shrink",async()=>withPage({width:1024,height:768},async({page,open})=>{
+  await open(true);
+  const camera={room:"yard",p:[.75,.4],h:2.4,wide:90,far:5,aim:180},
+    plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"Living room",f:0,r:[-4,-2,4,2],kind:"none"},{id:"yard",name:"Garden",f:0,r:[-4,2,4,12],kind:"garden",out:1}],
+      openings:[{id:"gate",name:"Gate",room:"yard",side:"S",at:.75,w:1,door:1,gate:1}],stairs:[],items:[],
+      hidden:["camera.hidden"],places:{"camera.hidden":camera,"camera.visible":camera}};
+  await page.evaluate(plan=>{const states={...card._hass.states};for(const id of ["camera.hidden","camera.visible"])states[id]={entity_id:id,state:"idle",attributes:{friendly_name:id}};card.hass={...card._hass,states};settings.house={plan};settings.sentient_dashboard_cameras=["camera.hidden","camera.visible"];card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const at=async(x,z)=>{const b=await ed.locator("svg.board").boundingBox(),n=await peek();return [b.x+n.ox+x*n.s,b.y+n.oy+z*n.s];};
+  await page.mouse.click(...await at(0,3));const before=(await peek()).plan;
+  const from=await at(4,7),inward=await at(1,7),outward=await at(6,7);await page.mouse.move(...from);await page.mouse.down();
+  await page.mouse.move(...inward,{steps:4});let mid=(await peek()).plan;
+  assert.deepEqual(mid.rooms[1].r,[-4,2,1,12]);assert.deepEqual(mid.places["camera.hidden"].p,[1,.4]);assert.equal(mid.openings[0].at,1);
+  await page.mouse.move(...outward,{steps:5});await page.mouse.up();
+  const after=(await peek()).plan;
+  assert.deepEqual(after.rooms[1].r,[-4,2,6,12]);for(const id of ["camera.hidden","camera.visible"])assert.deepEqual(after.places[id],{...before.places[id],p:[.6,.4]});assert.deepEqual(after.openings[0],{...before.openings[0],at:.6});
+  await ed.locator("[data-e=undo]").click();assert.deepEqual((await peek()).plan,before);await ed.locator("[data-e=redo]").click();assert.deepEqual((await peek()).plan,after);
+  await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,after);
+}));
+
+test("automatic adjoining garden extension keeps its existing camera and gate position",async()=>withPage({width:1024,height:768},async({page,open})=>{
+  await open(true);
+  const camera={room:"yard",p:[.5,.5],h:2.4,wide:90,far:5,aim:180},
+    plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"Living room",f:0,r:[-4,-2,4,2],kind:"none"},{id:"yard",name:"Garden",f:0,r:[4,-2,10,2],kind:"garden",out:1}],
+      openings:[{id:"gate",name:"Gate",room:"yard",side:"S",at:.5,w:1,door:1,gate:1}],stairs:[],items:[],
+      hidden:["camera.hidden"],places:{"camera.hidden":camera,"camera.visible":camera}};
+  await page.evaluate(plan=>{const states={...card._hass.states};for(const id of ["camera.hidden","camera.visible"])states[id]={entity_id:id,state:"idle",attributes:{friendly_name:id}};card.hass={...card._hass,states};settings.house={plan};settings.sentient_dashboard_cameras=["camera.hidden","camera.visible"];card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const at=async(x,z)=>{const b=await ed.locator("svg.board").boundingBox(),n=await peek();return [b.x+n.ox+x*n.s,b.y+n.oy+z*n.s];};
+  const before=(await peek()).plan;await page.mouse.click(...await at(0,0));
+  const width=ed.locator('[data-v="w"]');await width.fill("6");await width.press("Tab");
+  const after=(await peek()).plan;
+  assert.deepEqual(after.rooms[0].r,[-4,-2,2,2]);assert.deepEqual(after.rooms[1].r,[2,-2,10,2]);
+  for(const id of ["camera.hidden","camera.visible"])assert.deepEqual(after.places[id],{...before.places[id],p:[.625,.5]});assert.deepEqual(after.openings[0],{...before.openings[0],at:.625});
+  await ed.locator("[data-e=undo]").click();assert.deepEqual((await peek()).plan,before);await ed.locator("[data-e=redo]").click();assert.deepEqual((await peek()).plan,after);
+  await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,after);
+}));

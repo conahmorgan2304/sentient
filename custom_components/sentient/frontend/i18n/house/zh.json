@@ -452,6 +452,8 @@
  "I couldn't verify that event on the shared calendars for the next 31 days.": "我无法在未来 31 天的共享日历中确认该事件。",
  "I couldn't verify the camera's detection history for that period.": "我无法确认该时段摄像头的检测记录。",
  "I couldn't verify the date on the calendar.": "我无法确认日历上的日期。",
+ "I couldn't verify whether the repair to {a} held.": "我无法确认 {a} 的修复是否持续有效。",
+ "I couldn't verify whether {a} went offline.": "我无法确认 {a} 是否曾离线。",
  "I couldn't verify {a} switched off": "我无法确认 {a} 已关闭",
  "I didn't do it: one of those devices is no longer one the voice can control.": "我没有这样做：这些设备之一不再是语音可以控制的。",
  "I didn't do it: one of those devices is on the never-touch list.": "我没有这样做：其中一个设备位于永不接触列表中。",
@@ -989,6 +991,7 @@
  "The reading voice failed {a} times in the last day and I read in the usual voice instead — it may be slow or not work on that speaker": "阅读声音在最后一天失败了 {a} 次，我改为用通常的声音阅读 — 它可能很慢或在该扬声器上不起作用",
  "The recorded decision does not give me a specific reason.": "记录的决定没有给我具体的理由。",
  "The recorded devices are not currently accessible.": "目前无法访问已记录的设备。",
+ "The records or the current connection reading are incomplete.": "记录或当前的连接读数不完整。",
  "The reflection returned an invalid result; nothing was kept": "反射返回无效结果；什么都没有保留",
  "The request did not finish. I cannot confirm whether it happened, and I haven't retried it. Please check the device.": "请求未完成。我无法确认是否已发生，也没有重试。请检查设备。",
  "The requested state was reported by {a} device(s).": "请求的状态由 {a} 设备报告).",
@@ -2256,6 +2259,7 @@
  "Stone": "石材",
  "Boards": "木板",
  "Ground": "地面",
+ "Outcome unverified: {a}": "结果未验证：{a}",
  "Outside of the house": "房屋外观",
  "What the house looks like while it is shut.": "房屋合上时的样子。",
  "Colour the roof": "给屋顶上色",
@@ -2470,5 +2474,8 @@
  "Join rectangular sections": "合并矩形区域",
  "Join adjacent rectangular room sections again without moving fittings or furniture.": "重新合并相邻的矩形房间区域，无需移动设备或家具。",
  "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "自动化编辑预览根据同一份保留的历史记录比较两条规则，并区分未知证据。",
- "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "询问供暖是否实际运行；本地 AI 试验计数现在反映实际发送的任务。"
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "询问供暖是否实际运行；本地 AI 试验计数现在反映实际发送的任务。",
+ "Keep fixed camera, light and gate positions when changing garden dimensions.": "更改花园尺寸时，保留固定摄像头、灯光和大门的位置。",
+ "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "延迟到达的访客摘要仍与正确的到访记录相关联，时间线会刷新已变化的证据。",
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "AI 回答缓存保留实际供应商，维修学习会区分缺少证据和成功。"
 }
