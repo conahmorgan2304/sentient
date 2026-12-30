@@ -2758,7 +2758,7 @@
  "The closed 3D house no longer has a gap between floors.": "A zárt 3D házban már nincs rés a szintek között.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "A kapcsolókból átalakított lámpák mostantól duplaszámlálás nélkül szerepelnek a szobák és szintek világítási számaiban.",
  "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "A zárt 3D-ház homlokzata folytonos, a szobai bemondások és a tétlen hangszórók vezérlése megbízhatóbb.",
- "Granite": "Gránit",
+ "Granite floor": "Gránit",
  "Interior wall finishes": "Belső falfelületek",
  "Room wall finish": "A szoba falburkolata",
  "Two-tone": "Kétszínű",

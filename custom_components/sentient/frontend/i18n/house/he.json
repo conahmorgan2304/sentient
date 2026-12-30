@@ -2758,7 +2758,7 @@
  "The closed 3D house no longer has a gap between floors.": "בבית התלת-ממדי הסגור אין עוד רווח בין הקומות.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "אורות שהומרו ממתגים נכללים כעת בספירת האורות בחדרים ובקומות ללא ספירה כפולה.",
  "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "לבית התלת־ממדי הסגור יש חזית רציפה, והודעות בחדרים ובקרת רמקולים שאינם פעילים אמינות יותר.",
- "Granite": "גרניט",
+ "Granite floor": "גרניט",
  "Interior wall finishes": "גימורי קירות פנים",
  "Room wall finish": "גימור קירות החדר",
  "Two-tone": "דו־גוני",

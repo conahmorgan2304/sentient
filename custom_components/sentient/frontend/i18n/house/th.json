@@ -2758,7 +2758,7 @@
  "The closed 3D house no longer has a gap between floors.": "บ้าน 3D แบบปิดไม่มีช่องว่างระหว่างชั้นอีกต่อไป",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "ไฟที่แปลงมาจากสวิตช์จะถูกรวมในการนับไฟตามห้องและชั้นโดยไม่นับซ้ำ",
  "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "บ้านสามมิติแบบปิดมีผนังภายนอกต่อเนื่องกัน และการประกาศในห้องกับการควบคุมลำโพงที่ไม่ได้เล่นเสียงมีความน่าเชื่อถือขึ้น",
- "Granite": "หินแกรนิต",
+ "Granite floor": "หินแกรนิต",
  "Interior wall finishes": "การตกแต่งผนังภายใน",
  "Room wall finish": "การตกแต่งผนังห้อง",
  "Two-tone": "สองสี",

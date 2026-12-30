@@ -48,7 +48,7 @@ const LOOKS = {
     ["carpet", "Carpet"],
     ["stripes", "Stripes"],
     ["marble", "Marble"],
-    ["granite", "Granite"],
+    ["granite", "Granite floor"],
     ["plain", "Plain"],
     ["photo", "Your own photo"],
   ],

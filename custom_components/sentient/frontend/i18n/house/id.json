@@ -2758,7 +2758,7 @@
  "The closed 3D house no longer has a gap between floors.": "Rumah 3D yang tertutup tidak lagi memiliki celah antarlantai.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Lampu yang dikonversi dari sakelar kini dihitung di ruangan dan lantai tanpa dihitung dua kali.",
  "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Rumah 3D yang tertutup memiliki fasad yang menyatu, dan pengumuman ruangan serta kontrol pengeras suara yang tidak aktif lebih andal.",
- "Granite": "Granit",
+ "Granite floor": "Granit",
  "Interior wall finishes": "Finishing dinding interior",
  "Room wall finish": "Finishing dinding ruangan",
  "Two-tone": "Dua warna",

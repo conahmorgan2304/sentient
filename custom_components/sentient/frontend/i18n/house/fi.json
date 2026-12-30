@@ -2758,7 +2758,7 @@
  "The closed 3D house no longer has a gap between floors.": "Suljetussa 3D-talossa ei enää ole rakoa kerrosten välissä.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Kytkimistä valoiksi muunnetut laitteet lasketaan nyt huoneiden ja kerrosten valoihin ilman kaksoislaskentaa.",
  "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Suljetun 3D-talon julkisivu on yhtenäinen, ja huonekuulutukset sekä käyttämättömien kaiuttimien ohjaus ovat luotettavampia.",
- "Granite": "Graniitti",
+ "Granite floor": "Graniitti",
  "Interior wall finishes": "Sisäseinien pinnat",
  "Room wall finish": "Huoneen seinäpinta",
  "Two-tone": "Kaksivärinen",

@@ -2758,7 +2758,7 @@
  "The closed 3D house no longer has a gap between floors.": "閉合的 3D 房屋樓層之間不再有縫隙。",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "由開關轉換的燈光現在會納入房間和樓層的燈光數量，且不會重複計數。",
  "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "封閉的 3D 房屋具有連續的外牆，房間廣播和閒置揚聲器控制也更可靠。",
- "Granite": "花崗岩",
+ "Granite floor": "花崗岩",
  "Interior wall finishes": "內牆飾面",
  "Room wall finish": "房間牆面飾面",
  "Two-tone": "雙色",

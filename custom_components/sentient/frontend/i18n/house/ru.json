@@ -2758,7 +2758,7 @@
  "The closed 3D house no longer has a gap between floors.": "В закрытом 3D-доме больше нет зазора между этажами.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Светильники, преобразованные из выключателей, теперь учитываются в комнатах и на этажах без двойного подсчёта.",
  "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "У закрытого 3D-дома теперь цельный фасад, а объявления в комнатах и управление неактивными динамиками стали надёжнее.",
- "Granite": "Гранит",
+ "Granite floor": "Гранит",
  "Interior wall finishes": "Отделка внутренних стен",
  "Room wall finish": "Отделка стен комнаты",
  "Two-tone": "Двухцветная",

@@ -2758,7 +2758,7 @@
  "The closed 3D house no longer has a gap between floors.": "Det stängda 3D-huset har inte längre en glipa mellan våningarna.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Lampor som omvandlats från strömbrytare räknas nu med per rum och våning utan dubbelräkning.",
  "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Det stängda 3D-huset har en sammanhängande fasad, och rumsmeddelanden och styrning av inaktiva högtalare är mer tillförlitliga.",
- "Granite": "Granit",
+ "Granite floor": "Granit",
  "Interior wall finishes": "Invändiga väggytor",
  "Room wall finish": "Rummets väggyta",
  "Two-tone": "Tvåfärgad",

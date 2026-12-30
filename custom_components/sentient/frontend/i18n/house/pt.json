@@ -2758,7 +2758,7 @@
  "The closed 3D house no longer has a gap between floors.": "A casa 3D fechada já não tem uma abertura entre os pisos.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Luzes convertidas a partir de interruptores são agora incluídas na contagem por divisão e piso, sem contagem dupla.",
  "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "A casa 3D fechada tem uma fachada contínua, e os anúncios nas divisões e os controlos de altifalantes inativos são mais fiáveis.",
- "Granite": "Granito",
+ "Granite floor": "Granito",
  "Interior wall finishes": "Acabamentos das paredes interiores",
  "Room wall finish": "Acabamento das paredes da divisão",
  "Two-tone": "Bicolor",

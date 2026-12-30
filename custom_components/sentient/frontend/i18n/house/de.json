@@ -2758,7 +2758,7 @@
  "The closed 3D house no longer has a gap between floors.": "Das geschlossene 3D-Haus hat keine Lücke mehr zwischen den Stockwerken.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Aus Schaltern umgewandelte Lichter werden bei Raum- und Stockwerkszählungen ohne Doppelzählung berücksichtigt.",
  "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Das geschlossene 3D-Haus hat eine durchgehende Fassade; Raumansagen und die Bedienung inaktiver Lautsprecher sind zuverlässiger.",
- "Granite": "Granit",
+ "Granite floor": "Granit",
  "Interior wall finishes": "Innenwandgestaltung",
  "Room wall finish": "Wandgestaltung des Raums",
  "Two-tone": "Zweifarbig",

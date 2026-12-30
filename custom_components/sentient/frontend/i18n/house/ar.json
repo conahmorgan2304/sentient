@@ -2758,7 +2758,7 @@
  "The closed 3D house no longer has a gap between floors.": "لم يعد هناك فراغ بين طوابق المنزل ثلاثي الأبعاد المغلق.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "تُحتسب الآن المصابيح المحوّلة من المفاتيح ضمن أعداد إضاءة الغرف والطوابق دون عدّها مرتين.",
  "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "المنزل ثلاثي الأبعاد المغلق الآن بواجهة متصلة، وأصبحت إعلانات الغرف والتحكم في مكبرات الصوت الخاملة أكثر موثوقية.",
- "Granite": "جرانيت",
+ "Granite floor": "جرانيت",
  "Interior wall finishes": "تشطيبات الجدران الداخلية",
  "Room wall finish": "تشطيب جدران الغرفة",
  "Two-tone": "بلونين",

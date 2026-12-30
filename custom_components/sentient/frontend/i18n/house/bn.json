@@ -2758,7 +2758,7 @@
  "The closed 3D house no longer has a gap between floors.": "বন্ধ 3D বাড়ির তলাগুলির মধ্যে আর ফাঁক নেই।",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "সুইচ থেকে রূপান্তরিত আলো এখন ঘর ও তলার আলো গণনায় অন্তর্ভুক্ত, তবে দুবার গণনা করা হয় না।",
  "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "বন্ধ 3D বাড়ির বাইরের দেয়াল এখন অবিচ্ছিন্ন এবং ঘরে কথা বলা ও নিষ্ক্রিয় স্পিকার নিয়ন্ত্রণ আরও নির্ভরযোগ্য।",
- "Granite": "গ্রানাইট",
+ "Granite floor": "গ্রানাইট",
  "Interior wall finishes": "ভিতরের দেয়ালের ফিনিশ",
  "Room wall finish": "ঘরের দেয়ালের ফিনিশ",
  "Two-tone": "দুই রঙা",

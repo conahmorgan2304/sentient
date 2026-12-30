@@ -2758,7 +2758,7 @@
  "The closed 3D house no longer has a gap between floors.": "Uzavřený 3D dům už nemá mezery mezi podlažími.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Světla převedená ze spínačů se nyní započítávají do místností a podlaží bez dvojího započtení.",
  "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Uzavřený 3D dům má souvislou fasádu a hlášení v místnostech i ovládání nečinných reproduktorů jsou spolehlivější.",
- "Granite": "Žula",
+ "Granite floor": "Žula",
  "Interior wall finishes": "Povrchové úpravy vnitřních stěn",
  "Room wall finish": "Úprava stěn místnosti",
  "Two-tone": "Dvoubarevné",
