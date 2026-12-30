@@ -971,3 +971,36 @@ async def test_remote_history_response_is_bound_to_the_source_at_dispatch(hass, 
             remote_rows = visits.call_args.args[0]
             assert remote_rows[0]["origin"] == origin(old_binding)
             assert "origin" not in result[0] and "frigate.invalid" not in str(result)
+
+
+async def test_detector_rejection_and_household_correction_are_not_positive_history(hass, aioclient_mock):
+    from homeassistant.helpers import entity_registry as er
+
+    obj, _, rt = setup(hass)
+    config = MockConfigEntry(domain="frigate", data={"url": "http://frigate:5000"})
+    config.add_to_hass(hass)
+    hass.states.async_remove("camera.garden")
+    er.async_get(hass).async_get_or_create(
+        "camera", "frigate", f"{config.entry_id}:camera:garden", config_entry=config,
+        suggested_object_id="garden",
+    )
+    hass.states.async_set("camera.garden", "idle", {"friendly_name": "Garden camera"})
+    rt.incidents = SimpleNamespace(add=Mock(), enabled=False)
+    rejected = event(id="rejected", false_positive=True)
+    corrected = event(id="corrected", false_positive=False)
+    obj.ingest(rejected, config)
+    rt.incidents.add.assert_not_called()
+    obj.ingest(corrected, config)
+    rt.incidents.add.assert_called_once()
+    obj.feedback("corrected", "cat")
+    assert obj.items["rejected"]["false_positive"] is True
+    assert obj.items["corrected"]["label"] == "person"
+    assert obj.items["corrected"]["feedback"]["value"] == "cat"
+    since = corrected["start_time"] - 30
+    assert obj.activity("garden", since, label="person") == []
+    aioclient_mock.get("http://frigate:5000/api/events", json=[rejected, corrected])
+    assert await obj.async_activity("camera.garden", since, "person") == (None, None)
+    obj.feedback("corrected", "clear")
+    visits, source = await obj.async_activity("camera.garden", since, "person")
+    assert source == "Sentient's retained Frigate events"
+    assert [v["ids"] for v in visits] == [["corrected"]]

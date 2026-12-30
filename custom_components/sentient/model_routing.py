@@ -8,6 +8,7 @@ provider because successful text jobs do not establish those capabilities.
 from __future__ import annotations
 
 import hashlib
+import json
 import math
 from collections import deque
 from typing import Any
@@ -103,6 +104,45 @@ def provider_pair(options):
     return None
 
 
+# Configured models and their inference settings, never arbitrary provider
+# config or credentials. Persist only an opaque hash of the selected metadata.
+_MODEL_KEYS = frozenset({"model", "model_id", "model_name", "chat_model", "ai_task_model",
+                        "url", "host", "port", "base_url", "endpoint", "think",
+                        "reasoning_effort", "num_ctx", "context_length", "temperature",
+                        "top_p", "max_tokens", "max_output_tokens"})
+
+
+def provider_fingerprints(hass, options):
+    """Best-effort identity of the configured pair, without network or model calls."""
+    from homeassistant.helpers import entity_registry
+
+    result = {}
+    pair = provider_pair(options)
+    if not pair:
+        return result
+    registry = entity_registry.async_get(hass)
+    for provider in pair:
+        entry = registry.async_get(provider)
+        cfg = hass.config_entries.async_get_entry(entry.config_entry_id) if entry and entry.config_entry_id else None
+        if cfg is None:
+            continue
+        sub = cfg.subentries.get(entry.config_subentry_id) if entry.config_subentry_id else None
+        # A deleted subentry is not evidence of the previous model.
+        if entry.config_subentry_id and sub is None:
+            continue
+
+        def selected(data):
+            return {key: value for key, value in data.items()
+                    if key in _MODEL_KEYS and (type(value) in (str, int, bool) or
+                                                type(value) is float and math.isfinite(value))}
+
+        data = [entry.platform, entry.config_entry_id, entry.config_subentry_id,
+                selected(cfg.data), selected(cfg.options), selected(sub.data) if sub else {}]
+        result[provider] = hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False,
+                                                       separators=(",", ":")).encode()).hexdigest()
+    return result
+
+
 LOW_THINKING_ENTITY = "ai_routing_low_thinking_entity"
 LOW_THINKING_HINT = "ai_routing_low_thinking_hint"
 
@@ -154,7 +194,7 @@ def _valid_rows(rows, limit):
                  maxlen=limit)
 
 
-def saved_observations(options, by_entity, by_family, last_seen, now):
+def saved_observations(options, by_entity, by_family, last_seen, now, identities=None):
     """Persist only bounded service metadata for the two opted-in providers."""
     pair = provider_pair(options)
     if not pair:
@@ -171,10 +211,11 @@ def saved_observations(options, by_entity, by_family, last_seen, now):
                          for kind in sorted(PERSISTED_FAMILIES) if (provider, kind) in by_family},
         }
     return {"providers": list(pair), "samples": providers,
+            **({"provider_identities": {p: identities[p] for p in pair if p in identities}} if identities else {}),
             **({"reasoning_profile": key} if (key := reasoning_profile(options)) else {})}
 
 
-def restore_observations(options, stored, now):
+def restore_observations(options, stored, now, identities=None):
     """Never apply samples from another pair, malformed data or an old trial."""
     pair = provider_pair(options)
     entities, families, seen = {}, {}, {}
@@ -182,7 +223,14 @@ def restore_observations(options, stored, now):
             or stored.get("reasoning_profile") != reasoning_profile(options)
             or not isinstance(stored.get("samples"), dict)):
         return entities, families, seen
+    previous = stored.get("provider_identities")
+    previous = previous if isinstance(previous, dict) else {}
+    identities = identities or {}
     for provider in pair:
+        # Preserve the unchanged provider's calibration; a known identity
+        # switch (including losing metadata) invalidates only its evidence.
+        if previous.get(provider) != identities.get(provider):
+            continue
         row = stored["samples"].get(provider)
         if not isinstance(row, dict):
             continue

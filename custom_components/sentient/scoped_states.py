@@ -35,9 +35,9 @@ _UNSAFE = re.compile(
 )
 _MODES = {"are any": "any", "are all": "all", "which": "which", "what": "which", "how many": "many"}
 _DIRECTIONS = {"upstairs", "up stairs", "downstairs", "down stairs"}
-_DOORS = {"door", "garage_door", "opening"}
+_DOORS = {"door", "garage_door"}
 _WINDOWS = {"window"}
-_CONTACTS = _DOORS | _WINDOWS
+_CONTACTS = _DOORS | _WINDOWS | {"opening"}
 _NUMBERS = "zero one two three four five six seven eight nine ten".split()
 
 
@@ -79,7 +79,10 @@ def follow_scope(text: str, prior) -> tuple[str, str] | None:
 
 
 def _key(label) -> str:
-    return clean(label).removeprefix("the ") if isinstance(label, str) else ""
+    key = clean(label).removeprefix("the ") if isinstance(label, str) else ""
+    # Only these exact positional synonyms are equivalent; registry collisions
+    # must still be detected before choosing a floor.
+    return key.replace(" ", "") if key in _DIRECTIONS else key
 
 
 @dataclass(frozen=True, slots=True)
@@ -136,6 +139,23 @@ def _names(names: list[str]) -> str:
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
 
+def _contact_kind(classes, labels):
+    """Generic opening contacts need explicit, unambiguous device wording."""
+    if not classes & _CONTACTS:
+        return None
+    doors, windows = bool(classes & _DOORS), bool(classes & _WINDOWS)
+    if classes - _CONTACTS or doors and windows:
+        return "uncertain"
+    if "opening" in classes:
+        words = {word for label in labels if isinstance(label, str) for word in clean(label).split()}
+        named_door, named_window = bool(words & {"door", "doors"}), bool(words & {"window", "windows"})
+        if named_door and named_window or doors and named_window or windows and named_door:
+            return "uncertain"
+        doors |= named_door
+        windows |= named_window
+    return "door" if doors else "window" if windows else "uncertain"
+
+
 def answer(hass, rt, q, readable, now) -> str:
     place = resolve(hass, rt, q.scope, q.preposition)
     if place is None:
@@ -158,12 +178,17 @@ def answer(hass, rt, q, readable, now) -> str:
                 or any(attrs.get(key) for key in ("entity_id", "group_members", "is_group"))):
             continue  # wrappers/diagnostics may duplicate real devices
         classes = {entry.device_class, entry.original_device_class, attrs.get("device_class")} - {None}
-        if wanted_classes is not None and not classes & wanted_classes:
-            continue
         entity = entry.entity_id
         device = devices.async_get(entry.device_id) if entry.device_id else None
         labels = (entity, entry.name, entry.original_name, state.name if state is not None else None,
                   getattr(device, "name", None), getattr(device, "name_by_user", None), *text_aliases(hass, entry))
+        if wanted_classes is not None:
+            contact = _contact_kind(classes, labels)
+            if contact == "uncertain":
+                incomplete = True  # An unnamed/conflicting opening cannot prove all shut.
+                continue
+            if contact != q.subject:
+                continue
         if (entry.disabled_by or entry.hidden_by or not readable(entity) or not _exposed(hass, entity)
                 or _private_area(rt, area_of(hass, entity)) or device and _private_area(rt, device.area_id)
                 or any(sensitive_reading(clean(label)) for label in labels if isinstance(label, str))):
@@ -171,8 +196,8 @@ def answer(hass, rt, q, readable, now) -> str:
             continue  # no names or individual readings from inaccessible devices
         if (state is None or not visible_for_monitoring(state, True)
                 or any(attrs.get(key) for key in ("restored", "assumed_state"))
-                or wanted_classes is not None and (attrs.get("device_class") not in wanted_classes
-                                                    or bool(classes - wanted_classes))
+                or wanted_classes is not None and (attrs.get("device_class") not in wanted_classes | {"opening"}
+                                                    or bool(classes - (wanted_classes | {"opening"})))
                 or not timedelta(0) <= now - state.last_reported <= MAX_CURRENT_AGE
                 or state.state not in ("on", "off")):
             incomplete = True

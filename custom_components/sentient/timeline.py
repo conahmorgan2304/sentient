@@ -36,7 +36,6 @@ from .rule_outcomes import KEEP_ROWS as KEEP_RULE_OUTCOMES, retained as retained
 
 STORAGE_VERSION = 1
 KEEP = 2000
-SAME_PASSING = timedelta(minutes=2)  # the door, the gate and the doorbell within this: one person coming or going
 KEEP_LIGHTS = 400  # motion lights were over half of the old 400, and pushed the rest out after a day and a half
 FULL_DETAIL = timedelta(days=3)  # after this an entry keeps what happened and why, not each speaker's receipts
 BULKY = ("evidence_detail", "deliveries")
@@ -140,19 +139,12 @@ class Timeline:
 
     @callback
     def passing(self, text: str, detail: str, *, household: bool = False) -> None:
-        """Someone coming or going, told once: the door, the gate and the doorbell all see the same person.
-        26 Dec, live: 17 "not announced" lines in a day, some beside the line that already said who it was."""
-        now = dt_util.utcnow()
-        for item in list(self.items)[:30]:
-            when = dt_util.parse_datetime(item.get("time") or "")
-            if when is None or now - when > SAME_PASSING:
-                break
-            if item.get("passing"):
-                if household and item["passing"] != "household":  # says more than "not announced"
-                    item.update(text=text, detail=detail, passing="household")
-                    self._save()
-                    self.changed()
-                return
+        """Retain each observed passing notice, even if another camera fired nearby.
+
+        A nearby door opening or camera sighting is not an identity or shared event ID.
+        Announce/Visitors already suppress duplicate deliveries at their own sources;
+        the timeline must not silently drop distinct evidence or relabel it as household.
+        """
         self.add("noticed", text, detail, passing="household" if household else "unsaid")
 
     @callback
@@ -277,7 +269,7 @@ class Timeline:
         who = f"{visit['name']} — " if visit.get("name") else ""
         self.add(
             "visitor", f"{who}{visit.get('description') or 'Someone at the door'}", visit.get("kind"),
-            parcel=bool(visit.get("parcel_left")) or None, visit_time=visit.get("time"),
+            parcel=bool(visit.get("parcel_left")) or None, visit_time=visit.get("time"), feature="visitors",
         )
 
     def relabel_household_visit(self, visit: dict) -> bool:

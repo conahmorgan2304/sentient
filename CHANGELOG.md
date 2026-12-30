@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.43.8
+
+- **Evidence privacy:** filter sensitive and private target readings before they enter the conversational house picture. Rank only permitted memory candidates.
+- **Learning reliability:** assess beliefs from matching recorded changes rather than the latest global sample; unobserved days do not count as contradictions.
+- **Live camera evidence and timeline:** retain independent passing observations, exclude corrected false positives from positive person evidence, and retire invalid or stale tracks.
+- **Local room and floor questions:** recognise exact upstairs/downstairs spelling variants; classify generic contacts only with unambiguous door or window evidence.
+- **Exact camera counts:** report distinct Frigate person-detection event records for an exact rolling time window, with incomplete coverage labelled as a lower bound; no claim of unique people or extra vision request.
+- **Memory retrieval:** retrieve exact and narrowly related terms together from the permitted scope instead of waiting for the exact search to fail.
+- **Local AI readiness:** record bounded per-family opportunities, deferrals and comparison outcomes, bind provider evidence to its configured model identity, and yield ordinary optional local work to foreground speech and measured resource pressure. Old unbound calibration will need revalidation; no automatic paid calibration or changed serving threshold.
+- **Feature health:** count successful background house learning and scenario previews; visitor logs remain a working feature when spoken visitor announcements are turned off.
+
 ## 2.43.7
 
 - **Local measurement follow-ups:** carry only the current measurement category into another exact room, or request the opposite temperature/humidity extreme in the same recent conversation. Resolve fresh authorised readings again; do not carry prior values, act on devices or reinterpret an explicit new question.

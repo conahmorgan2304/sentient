@@ -178,7 +178,13 @@ async def test_failed_local_route_recovery_does_not_retry_same_job_as_trial(hass
         return {"data": "A device was unavailable."}
 
     hass.services.async_register("ai_task", "generate_data", service, supports_response=SupportsResponse.ONLY)
-    result = await rt.upkeep.async_digest(owner="same-user")
+    from contextlib import nullcontext
+
+    # p95 is an admission criterion, not a deadline. Simulate the actual
+    # no-result watchdog without waiting its full production duration.
+    with (patch("custom_components.sentient.background_trial.NO_RESULT_WATCHDOG_SECONDS", 0.05)
+          if failure == "timeout" else nullcontext()):
+        result = await rt.upkeep.async_digest(owner="same-user")
     await hass.async_block_till_done(wait_background_tasks=True)
     assert result["digest"] == "A device was unavailable."
     assert calls == [("Sentient: daily digest", "ai_task.local"), ("Sentient: daily digest", "ai_task.cloud")]
@@ -198,8 +204,6 @@ async def test_failed_local_route_recovery_does_not_retry_same_job_as_trial(hass
     assert bool(recovery) == (failure == "timeout")
     # The model's HA request was interrupted only in the timeout case.
     # A distinct trial remains eligible after that bounded recovery period.
-    from contextlib import nullcontext
-
     with patch("custom_components.sentient.background_trial.monotonic", return_value=recovery + 1) if recovery else nullcontext():
         await rt.upkeep.async_digest(owner="same-user")
         await finish(rt.ai)
@@ -238,7 +242,17 @@ async def test_interrupted_local_route_shares_recovery_before_another_local_runn
         return {"data": "A device was unavailable."}
 
     hass.services.async_register("ai_task", "generate_data", service, supports_response=SupportsResponse.ONLY)
-    first = asyncio.create_task(rt.upkeep.async_digest(owner="same-user"))
+
+    async def run_first():
+        from contextlib import nullcontext
+
+        # Exercise the real stall watchdog rather than letting CI wait for
+        # the production ten-minute safety boundary.
+        with (patch("custom_components.sentient.background_trial.NO_RESULT_WATCHDOG_SECONDS", 0.05)
+              if interruption == "timeout" else nullcontext()):
+            return await rt.upkeep.async_digest(owner="same-user")
+
+    first = asyncio.create_task(run_first())
     try:
         await asyncio.wait_for(entered.wait(), 2)
         if interruption == "cancel":
@@ -274,3 +288,26 @@ async def test_interrupted_local_route_shares_recovery_before_another_local_runn
         if not first.done():
             first.cancel()
             await asyncio.gather(first, return_exceptions=True)
+
+async def test_background_digest_can_take_longer_than_admission_p95_without_cloud_retry(hass):
+    rt = await ready(hass)
+    rt.options["ai_routing_max_p95_ms"] = 500
+    rt.timeline.add("health", "A device was unavailable.")
+    for entity in ("ai_task.cloud", "ai_task.local"):
+        for _ in range(20):
+            rt.ai._record_outcome({"entity_id": entity, "task_name": "Sentient routing calibration"}, True, 100)
+    calls = []
+
+    async def service(call):
+        calls.append(call.data["entity_id"])
+        await asyncio.sleep(0.6)  # exceeds p95, but returns before the actual watchdog
+        return {"data": "A device was unavailable."}
+
+    hass.services.async_register("ai_task", "generate_data", service, supports_response=SupportsResponse.ONLY)
+    with patch("custom_components.sentient.background_trial.NO_RESULT_WATCHDOG_SECONDS", 2.0):
+        result = await rt.upkeep.async_digest(owner="same-user")
+    assert result["digest"] == "A device was unavailable."
+    assert calls == ["ai_task.local"]
+    assert rt.ai.describe()["routing_usage"]["today"]["routed_fallbacks"] == 0
+    assert rt.ai.describe()["routing_usage"]["today"]["replaced"] == 1
+    assert not rt.ai.background_trial.recovery_until

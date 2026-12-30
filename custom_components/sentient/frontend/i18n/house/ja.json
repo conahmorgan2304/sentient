@@ -2712,5 +2712,8 @@
  "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "記憶の使用は情報が提示された場合のみ計上され、履歴の取得に失敗した場合は不確かな回答を保留します。",
  "Current room readings and comparisons support local follow-ups, and device state questions can target rooms or floors.": "現在の部屋の測定値と比較はローカルでの追加質問に対応し、機器の状態を部屋や階ごとに尋ねられます。",
  "Historical replies are held back when evidence clearly contradicts the requested device or period.": "証拠が要求された機器や期間と明確に矛盾する場合、履歴に関する回答を保留します。",
- "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "単独の冗談、つづり、計算の依頼では、家庭用ツールを減らせます。"
+ "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "単独の冗談、つづり、計算の依頼では、家庭用ツールを減らせます。",
+ "Private readings stay private, and missing observations no longer disprove a learned pattern.": "非公開の測定値は非公開のまま保持され、観測の欠落だけで学習済みのパターンが否定されることはなくなりました。",
+ "Camera tracking and the timeline preserve distinct observations and corrections.": "カメラの追跡とタイムラインは個別の観測と訂正を保持します。",
+ "Local floor and window questions use more reliable evidence.": "階や窓についてのローカルな質問には、より信頼性の高い証拠を使用します。"
 }

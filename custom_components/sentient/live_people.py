@@ -77,23 +77,27 @@ class LivePeople:
         """One message about somebody. *shown*: they are where the household wants to hear about people."""
         if not self.on:
             return self.clear()
-        if not isinstance(data, dict) or data.get("label") != "person" or data.get("false_positive") is True or not isinstance(data.get("id"), str):
+        if not isinstance(data, dict) or data.get("label") != "person" or not isinstance(data.get("id"), str):
             return None
         who, was = data["id"], self._people.get(data["id"])
-        if over or not shown:
+        if was is not None and was["camera"] != f"camera.{camera}":
+            return None  # the same ID must not retire a track on another camera
+        if over or not shown or data.get("false_positive") is True:
             if was is not None:
                 del self._people[who]
-                self._tell({**was, "over": True, **({} if shown else {"hidden": True})})
+                self._tell({**was, "over": True, **({} if shown and data.get("false_positive") is not True else {"hidden": True})})
             return None
         size = self.sizes.get(str(data.get("camera")))
         if (found := foot(data, size)) is None:
             return None
         at, when = found
         now = time.time()
-        when = min(now, when) if when and now - when < LOST else now
+        if when is None or not now - LOST < when <= now + 30:
+            return None  # a stale or undated frame cannot show where somebody is now
+        when = min(now, when)
         if was is not None and when < was["when"]:
             return None  # a late message doesn't walk anybody backwards
-        for other in [k for k, row in self._people.items() if now - row["heard"] > LOST]:
+        for other in [k for k, row in self._people.items() if now - row["when"] >= LOST]:
             del self._people[other]
         if was is None and len(self._people) >= MOST:
             return None
@@ -126,7 +130,7 @@ class LivePeople:
         page = object()
         self._pages[page] = (send, can_read)
         now = time.time()
-        send({"people": [self._said(row) for row in self._people.values() if now - row["heard"] <= LOST and can_read(row["camera"])]})
+        send({"people": [self._said(row) for row in self._people.values() if now - row["when"] < LOST and can_read(row["camera"])]})
         return lambda: self._pages.pop(page, None) and None
 
     def stop(self) -> None:

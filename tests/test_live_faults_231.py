@@ -204,7 +204,7 @@ async def test_no_parcel_picture_when_the_household_went_in_or_out(hass: HomeAss
     assert _tasks(calls) == [LOOK, LOOK] and entry.runtime_data.visitors.parcel_waiting is False
 
 
-async def test_one_line_for_one_person_coming_or_going(hass: HomeAssistant, freezer) -> None:
+async def test_nearby_passing_observations_retain_their_own_evidence(hass: HomeAssistant, freezer) -> None:
     timeline = Timeline(hass, "t")
     timeline.passing("Doorbell: not announced", "the door had just opened")
     freezer.tick(timedelta(seconds=45))
@@ -212,10 +212,17 @@ async def test_one_line_for_one_person_coming_or_going(hass: HomeAssistant, free
     timeline.passing("Someone from the house came or went by the front door", "not a visitor", household=True)
     freezer.tick(timedelta(seconds=30))
     timeline.passing("Gate: not announced", "the door had just opened")
-    assert [i["text"] for i in timeline.items] == ["Someone from the house came or went by the front door"]
+    assert [(i["text"], i["passing"]) for i in timeline.items] == [
+        ("Gate: not announced", "unsaid"),
+        ("Someone from the house came or went by the front door", "household"),
+        ("Gate: not announced", "unsaid"),
+        ("Doorbell: not announced", "unsaid"),
+    ]
+    assert timeline.items[1]["detail"] == "not a visitor"
+    assert timeline.items[3]["time"] != timeline.items[0]["time"]
     freezer.tick(timedelta(minutes=5))
     timeline.passing("Gate: not announced", "the door had just opened")
-    assert len(timeline.items) == 2
+    assert len(timeline.items) == 5
 
 
 async def test_a_visit_found_to_be_the_household_keeps_unbound_passing_evidence(hass: HomeAssistant) -> None:

@@ -11,6 +11,7 @@ from contextvars import ContextVar
 from inspect import isawaitable
 from collections import deque
 from copy import deepcopy
+from datetime import timedelta
 from time import monotonic
 
 from homeassistant.const import EVENT_STATE_CHANGED
@@ -32,6 +33,19 @@ DEFAULT_DAILY_LIMIT = 0  # adaptive, no fixed count limit
 MAX_CONFIGURED_DAILY_LIMIT = 1000
 MAX_PROMPT = 6000
 MAX_FIELDS = 24
+OPPORTUNITY_DAYS = 14
+# Stable, content-free counters. Every family is bounded even if a caller
+# supplies an unexpected reason; no prompt, entity ID or speech is retained.
+SKIP_REASONS = frozenset({
+    "attachments", "other_provider", "alternative_already_attempted", "same_provider",
+    "invalid_reference", "long_prompt", "alternative_unavailable", "trial_limit",
+    "provider_recovery", "busy_or_voice_active", "camera_headroom_unknown_or_busy",
+    "stale_source", "interrupted_by_voice", "interrupted_by_resources_or_context",
+    "no_result_watchdog", "queued_context_or_resources", "cancelled_before_dispatch",
+    "provider_failed",
+})
+OPPORTUNITY_COUNTERS = frozenset({"considered", "dispatched", "recorded_results",
+                                   "valid", "paired_checks", "paired_passed"})
 # AI Task exposes a single blocking result, not a token/progress heartbeat. A generous
 # no-result watchdog is the only portable way to release a stuck trial; it is
 # not the foreground provider's latency target or a per-job completion deadline.
@@ -172,6 +186,23 @@ def decision(kind, schema, value):
 
 def resources_ready(hass, rt):
     """Use existing passive Frigate readings; do not poll."""
+    # Reuse Home Assistant's own passive System Monitor entities, where
+    # installed. A configured but stale/unknown sensor is not headroom.
+    from .health_score import LOAD_KEYS, LOAD_STALE, _host_sensor, host_load_sources
+    from homeassistant.helpers import entity_registry
+
+    sources = host_load_sources(hass)
+    registry = entity_registry.async_get(hass)
+    keys = {entry.translation_key for entity in sources if (entry := registry.async_get(entity)) is not None}
+    now = dt_util.utcnow()
+    for key, ceiling in zip(LOAD_KEYS, (80, 85), strict=True):
+        if key not in keys:
+            continue  # optional System Monitor integration may not exist
+        reading = _host_sensor(hass, key, sources)
+        if reading is None or not 0 <= (now - reading[2]).total_seconds() <= LOAD_STALE.total_seconds():
+            return False
+        if not 0 <= reading[0] < ceiling:
+            return False
     if not hass.config_entries.async_entries("frigate"):
         return True
     monitor = getattr(rt, "frigate_health", None)
@@ -184,7 +215,9 @@ def resources_ready(hass, rt):
             return False
     reading = monitor.load_reading()
     load = finite_float(reading.get("load")) if isinstance(reading, dict) else None
-    return load is None or load < 70
+    # A fresh FPS report without a usable load report cannot establish
+    # the headroom of a shared Frigate/AI machine.
+    return load is not None and 0 <= load < 70
 
 
 class BackgroundTrial:
@@ -197,6 +230,8 @@ class BackgroundTrial:
         # expiry of the underlying comparison alone is not a quality recovery.
         self.quality_holds = {}
         self.skips = {}
+        self.opportunities = {}
+        self.active_kind = None
         self.day = ""
         self.attempts = 0
         self.task = None
@@ -214,10 +249,66 @@ class BackgroundTrial:
         self.quality_holds.clear()
         self.review.clear()
         self.skips.clear()
+        self.opportunities.clear()
         self.day, self.attempts = "", 0
 
-    def skip(self, reason):
+    def _profile(self):
+        key = profile(self.owner.options)
+        identities = getattr(self.owner, "_provider_identities", None)
+        return [*key, identities] if key and identities else key
+
+    def _dates(self):
+        today = dt_util.now().date()
+        return [(today - timedelta(days=i)).isoformat() for i in range(OPPORTUNITY_DAYS)]
+
+    def _trim_opportunities(self):
+        allowed = set(self._dates())
+        self.opportunities = {d: rows for d, rows in self.opportunities.items() if d in allowed}
+
+    def _count(self, kind, counter):
+        if kind not in JOBS or counter not in OPPORTUNITY_COUNTERS | SKIP_REASONS:
+            return
+        self._trim_opportunities()
+        row = self.opportunities.setdefault(self._dates()[0], {}).setdefault(kind, {})
+        row[counter] = min(10000, row.get(counter, 0) + 1)
+
+    def skip(self, reason, kind=None):
+        if reason not in SKIP_REASONS:
+            return
         self.skips[reason] = min(10000, self.skips.get(reason, 0) + 1)
+        self._count(kind or self.active_kind, reason)
+        self.owner._save()
+
+    def _opportunity_report(self):
+        self._trim_opportunities()
+
+        def aggregate(days):
+            by_job = {}
+            for rows in days:
+                for kind, row in rows.items():
+                    out = by_job.setdefault(kind, {})
+                    for key, value in row.items():
+                        out[key] = out.get(key, 0) + value
+            return {kind: {**{k: row.get(k, 0) for k in sorted(OPPORTUNITY_COUNTERS)},
+                           "skipped_by_reason": {k: row[k] for k in sorted(SKIP_REASONS) if row.get(k)}}
+                    for kind, row in sorted(by_job.items())}
+
+        return {"window_days": OPPORTUNITY_DAYS, "scope": "completed_provider_responses",
+                "today": aggregate([self.opportunities.get(self._dates()[0], {})]),
+                "retained": aggregate(self.opportunities.values())}
+
+    def _restore_opportunities(self, value):
+        if not isinstance(value, dict):
+            return
+        for day in self._dates():
+            rows = value.get(day)
+            if not isinstance(rows, dict):
+                continue
+            clean = {kind: {k: v for k, v in rows[kind].items()
+                            if k in OPPORTUNITY_COUNTERS | SKIP_REASONS and type(v) is int and 0 < v <= 10000}
+                     for kind in JOBS & rows.keys() if isinstance(rows[kind], dict)}
+            if clean:
+                self.opportunities[day] = clean
 
     def _roll(self):
         today = dt_util.now().date().isoformat()
@@ -248,7 +339,7 @@ class BackgroundTrial:
         the existing service reliability and cost rules still decide routing.
         """
         self._roll()
-        if not profile(self.owner.options):
+        if not self._profile():
             return
         reviewed = self.review.saved()
         for kind in QUALITY_ROUTED_FAMILIES:
@@ -283,18 +374,20 @@ class BackgroundTrial:
         return "guard_failed" if "guard_failed" in holds else ("review_rejected" if holds else None)
 
     def saved(self):
-        key = profile(self.owner.options)
+        key = self._profile()
         if not key:
             return None
         self._sync_quality_holds()
+        self._trim_opportunities()
         return {"profile": key, "day": self.day, "attempts": self.attempts,
                 "quality_holds": {kind: dict(holds) for kind, holds in self.quality_holds.items()},
+                "opportunities": deepcopy(self.opportunities),
                 "rows": {kind: list(rows) for kind, rows in self.rows.items()},
                 "reviews": self.review.saved(),
                 "checks": {kind: list(rows) for kind, rows in self.checks.items()}}
 
     def restore(self, value):
-        key = profile(self.owner.options)
+        key = self._profile()
         if not key or not isinstance(value, dict) or value.get("profile") != key:
             return
         # Earlier releases could compare the selected smart provider against
@@ -303,6 +396,7 @@ class BackgroundTrial:
         # Preserve real dispatch totals and all other job families.
         permitted = JOBS - SMART_FAMILIES if key[3] == key[1] else JOBS
         self.review.restore(value.get("reviews"), permitted)
+        self._restore_opportunities(value.get("opportunities"))
         now = dt_util.utcnow().timestamp()
         holds = value.get("quality_holds")
         if isinstance(holds, dict):
@@ -350,7 +444,7 @@ class BackgroundTrial:
         """Show evidence gaps, never authority. A local guard is not semantic proof."""
         self._sync_quality_holds()
         reviewed = self.review.saved()
-        key = profile(self.owner.options)
+        key = self._profile()
         result = []
         for kind in sorted(JOBS):
             rows = list(self.rows.get(kind, ()))
@@ -393,7 +487,7 @@ class BackgroundTrial:
         return result
 
     def report(self):
-        if not profile(self.owner.options):
+        if not self._profile():
             return {"enabled": False}
         self._roll()
         jobs = []
@@ -404,7 +498,8 @@ class BackgroundTrial:
                          "p95_ms": stats([(row[1], row[3]) for row in rows], minimum=1)["p95_ms"],
                          "watchdog_ms": NO_RESULT_WATCHDOG_SECONDS * 1000})
         return {"enabled": True, "attempts_today": self.attempts, "daily_limit": daily_limit(self.owner.options), "jobs": jobs,
-                "skips": dict(self.skips), "serving": False, "readiness": self.readiness()}
+                "skips": dict(self.skips), "serving": False, "readiness": self.readiness(),
+                "opportunities": self._opportunity_report()}
 
     async def async_fault_draft(self, rt, data, current, validate):
         """One real local-only draft. Share the alternative slot with all trials.
@@ -532,26 +627,31 @@ class BackgroundTrial:
         """
         owner = self.owner
         options = owner.options
-        key, kind = profile(options), family(data)
-        if not key or not kind or data.get("attachments") or not isinstance(data.get("entity_id"), str):
-            return
-        if data["entity_id"] not in (key[0], key[1], key[3]):
+        key, kind = self._profile(), family(data)
+        if not key or not kind:
             return
         from .llm_api import _runtime
         rt = _runtime(owner.hass)
         if rt is None or rt.ai is not owner or rt.speech.guest_mode:
+            return
+        self._count(kind, "considered")
+        if data.get("attachments"):
+            self.skip("attachments", kind)
+            return
+        if data.get("entity_id") not in (key[0], key[1], key[3]):
+            self.skip("other_provider", kind)
             return
         if alternative_attempted:
             # The normal route already tried this exact alternative before
             # recovering through the primary. Its failure was measured there.
             # Retrying it as a fresh comparison wastes local time and obscures
             # the original failure (including a timed-out runner).
-            self.skip("alternative_already_attempted")
+            self.skip("alternative_already_attempted", kind)
             return
         if data["entity_id"] == key[1]:
             # A routed or explicitly selected local answer is already the
             # alternative's work. A second request is not an independent trial.
-            self.skip("same_provider")
+            self.skip("same_provider", kind)
             return
         schema = original_structure if isinstance(original_structure, dict) else data.get("structure")
         result = response.get("data") if isinstance(response, dict) else None
@@ -567,30 +667,30 @@ class BackgroundTrial:
             return valid_output(schema, value)
 
         if not valid_format(result):
-            self.skip("invalid_reference")
+            self.skip("invalid_reference", kind)
             return
         prompt = data.get("instructions")
         hint = low_thinking_hint(options)
         if not isinstance(prompt, str) or len(prompt) + len(hint) + 1 > MAX_PROMPT:
-            self.skip("long_prompt")
+            self.skip("long_prompt", kind)
             return
         state = owner.hass.states.get(key[1])
         if state is None or state.state == "unavailable":
-            self.skip("alternative_unavailable")
+            self.skip("alternative_unavailable", kind)
             return
         self._roll()
         limit = daily_limit(options)
         if owner.capped or (limit and self.attempts >= limit):
-            self.skip("trial_limit")
+            self.skip("trial_limit", kind)
             return
         if self.recovery_until and monotonic() < self.recovery_until:
-            self.skip("provider_recovery")
+            self.skip("provider_recovery", kind)
             return
         if owner._background_busy() or getattr(owner, "_routing_calibrating", False):
-            self.skip("busy_or_voice_active")
+            self.skip("busy_or_voice_active", kind)
             return
         if not resources_ready(owner.hass, rt):
-            self.skip("camera_headroom_unknown_or_busy")
+            self.skip("camera_headroom_unknown_or_busy", kind)
             return
         # The caller's optional guard holds the reference transiently while
         # checking the pair. Only an explicit admin review can retain either
@@ -606,7 +706,7 @@ class BackgroundTrial:
                 return False
 
         if not evidence_ready():
-            self.skip("stale_source")
+            self.skip("stale_source", kind)
             return
         review_token = self.review.claim()
         review_reference = deepcopy(result) if review_token or verifier else None
@@ -621,16 +721,23 @@ class BackgroundTrial:
         dispatched = False
 
         def current():
-            return (owner.options is options and profile(options) == key and _runtime(owner.hass) is rt
+            return (owner.options is options and self._profile() == key and _runtime(owner.hass) is rt
                     and not rt.speech.guest_mode and stamp == (owner._generation,
                         getattr(rt.speech, "_privacy_generation", 0), getattr(rt.speech, "_guest_generation", 0))
-                    and evidence_ready())
+                    and evidence_ready() and identity_current())
+
+        def identity_current():
+            from .model_routing import provider_fingerprints
+
+            known = getattr(owner, "_provider_identities", None)
+            return known is None or provider_fingerprints(owner.hass, options) == known
 
         async def compare():
             nonlocal dispatched
             # The event loop might have started a voice turn before this task ran.
             if (not current() or owner._voice_active() or getattr(owner, "_routing_calibrating", False)
                     or not resources_ready(owner.hass, rt)):
+                self.skip("queued_context_or_resources", kind)
                 return
             # A queued comparison consumes neither an attempt nor a daily
             # allowance. Recheck at execution, including a midnight rollover
@@ -638,14 +745,14 @@ class BackgroundTrial:
             self._roll()
             limit = daily_limit(options)
             if owner.capped or (limit and self.attempts >= limit):
-                self.skip("trial_limit")
+                self.skip("trial_limit", kind)
                 return
             if self.recovery_until and monotonic() < self.recovery_until:
-                self.skip("provider_recovery")
+                self.skip("provider_recovery", kind)
                 return
             state = owner.hass.states.get(key[1])
             if state is None or state.state == "unavailable":
-                self.skip("alternative_unavailable")
+                self.skip("alternative_unavailable", kind)
                 return
             started = monotonic()
             valid = False
@@ -658,7 +765,7 @@ class BackgroundTrial:
                 state = event.data.get("new_state")
                 if (state is not None and state.entity_id.startswith("assist_satellite.")
                         and state.state in {"listening", "processing", "responding"}):
-                    self.skip("interrupted_by_voice")
+                    self.skip("interrupted_by_voice", kind)
                     self.cancel()
 
             unsubscribe = owner.hass.bus.async_listen(EVENT_STATE_CHANGED, interrupt)
@@ -669,7 +776,7 @@ class BackgroundTrial:
                 while True:
                     await asyncio.sleep(RESOURCE_POLL_SECONDS)
                     if not current() or owner._voice_active() or not resources_ready(owner.hass, rt):
-                        self.skip("interrupted_by_resources_or_context")
+                        self.skip("interrupted_by_resources_or_context", kind)
                         self.cancel()
                         return
 
@@ -677,6 +784,7 @@ class BackgroundTrial:
             try:
                 owner._roll()
                 self.attempts += 1
+                self._count(kind, "dispatched")
                 dispatched = True
                 owner.service_attempts += 1
                 owner.note_routing_usage("trial_calls", job=kind)
@@ -697,9 +805,10 @@ class BackgroundTrial:
                         agrees = (decision(kind, schema, value) == reference
                                   and primary_check is True and candidate_check is True)
             except TimeoutError:
-                self.skip("no_result_watchdog")
+                self.skip("no_result_watchdog", kind)
                 self.recovery_until = monotonic() + RECOVERY_SECONDS
             except Exception:  # noqa: BLE001 -- never change normal provider health or retry on another AI
+                self.skip("provider_failed", kind)
                 self.recovery_until = monotonic() + RECOVERY_SECONDS
             finally:
                 unsubscribe()
@@ -710,9 +819,15 @@ class BackgroundTrial:
                 if review_token:
                     self.review.finish(review_token, kind, prompt, review_reference, value, valid, agrees)
                 stamp_completed = dt_util.utcnow().timestamp()
+                self._count(kind, "recorded_results")
+                if valid:
+                    self._count(kind, "valid")
                 self.rows.setdefault(kind, deque(maxlen=KEEP)).append(
                     (stamp_completed, valid, agrees, min(MAX_TRIAL_MS, round((monotonic() - started) * 1000))))
                 if type(primary_check) is bool and type(candidate_check) is bool:
+                    self._count(kind, "paired_checks")
+                    if primary_check and candidate_check:
+                        self._count(kind, "paired_passed")
                     self.checks.setdefault(kind, deque(maxlen=KEEP)).append(
                         (stamp_completed, primary_check, candidate_check))
                 owner._save()
@@ -725,6 +840,7 @@ class BackgroundTrial:
                 self.review.abandon(review_token)
             raise
         self.task = task
+        self.active_kind = kind
 
         def done(completed):
             if review_token and (completed.cancelled() or not current()):
@@ -733,6 +849,9 @@ class BackgroundTrial:
                 self.review.abandon(review_token)
             if self.task is completed:
                 self.task = None
+                self.active_kind = None
+                if completed.cancelled() and not dispatched and current():
+                    self.skip("cancelled_before_dispatch", kind)
                 owner._routing_alternative_busy = False
                 if completed.cancelled() and dispatched:
                     self.recovery_until = monotonic() + RECOVERY_SECONDS

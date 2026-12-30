@@ -27,7 +27,7 @@ KEEP_DAYS = 35
 FEATURES: dict[str, tuple[str, str | None, str, tuple[str, ...], tuple[str, ...]]] = {
     "briefings": ("Briefings", "briefings", "briefing", ("sentient_briefing",), ("briefing",)),
     "welcome": ("Welcome home", "welcome_home", "noticing", (), ("welcome",)),
-    "visitors": ("Visitors at the door", "announce_visitors", "door", ("sentient_visitors",), ("visitors", "parcel")),
+    "visitors": ("Visitors at the door", "door_camera", "door", ("sentient_visitors",), ("visitors", "parcel")),
     "offers": ("Offers", None, "offers", ("sentient_accept_offer",), ("offer",)),
     "alarms": ("Alarms and announcements", None, "alarms", ("sentient_alarm",), ("alarm", "announce")),
     "routines": ("Learned routines", "suggest_routines", "noticing", ("sentient_routines", "sentient_adopt_routine"), ("learning",)),
@@ -143,14 +143,38 @@ class Usage:
             return True if feature not in ("cheap_power",) else bool(self.options.get("price_entity"))
         return bool(self.options.get(key))
 
+    def _model_activity(self, feature):
+        """One existing successful local learning receipt, not an inferred run count."""
+        if feature != "house_model" or not self.options.get("house_model"):
+            return None
+        model = getattr(self._rt(), "house_model", None)
+        if model is None or model.problem or not model.has_learned_evidence():
+            return None
+        at = dt_util.parse_datetime(model.learned_at or "")
+        if at is not None and at.tzinfo is not None and at <= dt_util.utcnow():
+            return dt_util.as_local(at).date().isoformat()
+        return None
+
+    def _usage_since(self, feature, cutoff, observed=None):
+        used = sum(n.get(feature, 0) for d, n in self.days.items() if d >= cutoff)
+        # When upgrading, an extant learning receipt proves at least one run
+        # even if the old usage tracker never counted it. Never count twice.
+        if observed and observed >= cutoff and not self.days.get(observed, {}).get(feature):
+            used += 1
+        return used
+
+    def _last_activity(self, feature, observed=None):
+        return max(self.last.get(feature) or "", observed or "") or None
+
     def report(self) -> dict[str, Any]:
         month = (dt_util.now() - timedelta(days=30)).date().isoformat()
         rows = []
         for feature, (name, key, page, _tools, _sources) in FEATURES.items():
-            used = sum(n.get(feature, 0) for d, n in self.days.items() if d >= month)
+            observed = self._model_activity(feature)
+            used = self._usage_since(feature, month, observed)
             on = self._on(feature)
             rows.append({"id": feature, "name": name, "on": on, "page": page, "used_this_month": used,
-                         "last_used": self.last.get(feature), "setting": key})
+                         "last_used": self._last_activity(feature, observed), "setting": key})
         return {
             "used": [r for r in rows if r["on"] and r["used_this_month"]],
             "never": [r for r in rows if r["on"] and not r["used_this_month"]],
@@ -187,9 +211,10 @@ class Usage:
         rows = []
         for feature, (name, key, page, _tools, _sources) in FEATURES.items():
             on = self._on(feature)
-            used = sum(n.get(feature, 0) for d, n in self.days.items() if d >= week)
+            observed = self._model_activity(feature)
+            used = self._usage_since(feature, week, observed)
             ai = by_feature.get(feature, 0)
-            last = self.last.get(feature)
+            last = self._last_activity(feature, observed)
             if not on:
                 status, why = "off", ""
             elif failing and ai:

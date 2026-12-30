@@ -2712,5 +2712,8 @@
  "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "記憶使用僅在提供資訊時才計算，歷史查詢失敗會暫緩不確定的回覆。",
  "Current room readings and comparisons support local follow-ups, and device state questions can target rooms or floors.": "目前的房間讀數和比較支援本機追問，裝置狀態查詢也能限定在房間或樓層。",
  "Historical replies are held back when evidence clearly contradicts the requested device or period.": "如果證據明顯與所詢問的裝置或期間矛盾，歷史回覆會暫緩。",
- "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "獨立的笑話、拼字和算術請求可以使用較少的家庭工具。"
+ "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "獨立的笑話、拼字和算術請求可以使用較少的家庭工具。",
+ "Private readings stay private, and missing observations no longer disprove a learned pattern.": "私人讀數仍保持私密，缺少觀測不再被視為推翻已學習的模式。",
+ "Camera tracking and the timeline preserve distinct observations and corrections.": "攝影機追蹤和時間軸保留獨立的觀測及更正。",
+ "Local floor and window questions use more reliable evidence.": "關於樓層和窗戶的本機問題使用更可靠的證據。"
 }

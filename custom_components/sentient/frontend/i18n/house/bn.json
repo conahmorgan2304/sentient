@@ -2712,5 +2712,8 @@
  "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "স্মৃতি উপস্থাপন করা হলেই তার ব্যবহার গণনা করা হয় এবং ব্যর্থ ইতিহাস অনুসন্ধান অনিশ্চিত উত্তর আটকে রাখে।",
  "Current room readings and comparisons support local follow-ups, and device state questions can target rooms or floors.": "বর্তমান ঘরের রিডিং ও তুলনা স্থানীয় অনুসরণ প্রশ্ন সমর্থন করে এবং ডিভাইসের অবস্থা নির্দিষ্ট ঘর ও তলা অনুযায়ী জানা যায়।",
  "Historical replies are held back when evidence clearly contradicts the requested device or period.": "প্রাপ্ত প্রমাণে চাওয়া ডিভাইস বা সময়ের সঙ্গে স্পষ্ট অমিল থাকলে ইতিহাসভিত্তিক উত্তর আটকে রাখা হয়।",
- "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "স্বতন্ত্র কৌতুক, বানান ও পাটিগণিতের অনুরোধে কম গৃহস্থালি টুল ব্যবহার করা যায়।"
+ "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "স্বতন্ত্র কৌতুক, বানান ও পাটিগণিতের অনুরোধে কম গৃহস্থালি টুল ব্যবহার করা যায়।",
+ "Private readings stay private, and missing observations no longer disprove a learned pattern.": "ব্যক্তিগত রিডিং গোপন থাকে, আর অনুপস্থিত পর্যবেক্ষণ শেখা কোনও ধারা ভুল প্রমাণ করে না।",
+ "Camera tracking and the timeline preserve distinct observations and corrections.": "ক্যামেরা ট্র্যাকিং ও টাইমলাইন পৃথক পর্যবেক্ষণ ও সংশোধন ধরে রাখে।",
+ "Local floor and window questions use more reliable evidence.": "তলা ও জানালা সম্পর্কে স্থানীয় প্রশ্ন আরও নির্ভরযোগ্য প্রমাণ ব্যবহার করে।"
 }

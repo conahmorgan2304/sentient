@@ -258,3 +258,84 @@ def test_the_context_is_short_lines_not_json():
     assert '- changed: binary_sensor.back_door "on" → "off"' in text
     assert 'treat with care: sensor.x (stale)' in text
     assert '{' not in text and 'source' not in text
+
+
+
+async def test_target_private_area_and_sensitive_reading_never_enter_remote_snapshot(hass):
+    from homeassistant.helpers import area_registry as ar, entity_registry as er
+
+    obj, rt = engine(hass)
+    registry = er.async_get(hass)
+    private = ar.async_get(hass).async_get_or_create("Private study")
+    public = ar.async_get(hass).async_get_or_create("Public hall")
+    readings = [
+        ("private_temperature", private.id, "Private temperature", "17", "19"),
+        ("public_temperature", public.id, "Public temperature", "20", "21"),
+        ("access_code", public.id, "Access code", "1111", "SYNTHETIC_SECRET"),
+    ]
+    ids = {}
+    for key, area, name, old, new in readings:
+        ent = registry.async_get_or_create("sensor", "test", key, suggested_object_id=key)
+        registry.async_update_entity(ent.entity_id, area_id=area)
+        ids[key] = ent.entity_id
+        hass.states.async_set(ent.entity_id, old, {"friendly_name": name})
+    rt.profiles = SimpleNamespace(for_device=lambda _: None, for_area=lambda _: None)
+    with patch("custom_components.sentient.house_context.async_should_expose", return_value=True):
+        obj.configure()
+        for key, area, name, old, new in readings:
+            hass.states.async_set(ids[key], new, {"friendly_name": name})
+        await hass.async_block_till_done()
+        assert ids["private_temperature"] in obj.changes  # was public when cached
+        rt.profiles.for_area = lambda area: {"private":True} if area == private.id else None
+        data = await obj.snapshot(Context(), request="House temperature access code")
+        seen = {r["entity_id"] for r in data["current_readings"]}
+        changed = {r["entity_id"] for r in data["recent_changes"]}
+        assert seen == changed == {ids["public_temperature"]}
+        assert "SYNTHETIC_SECRET" not in prompt(data)
+        assert ids["access_code"] not in obj.changes
+        assert ids["private_temperature"] not in seen
+    obj.stop()
+
+
+
+async def test_target_metadata_and_permission_rechecked_after_cache(hass):
+    from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from homeassistant.auth.permissions.const import POLICY_READ
+
+    obj, rt = engine(hass)
+    private = ar.async_get(hass).async_get_or_create("Private study")
+    public = ar.async_get(hass).async_get_or_create("Public hall")
+    config = MockConfigEntry(domain="test")
+    config.add_to_hass(hass)
+    devs, entities = dr.async_get(hass), er.async_get(hass)
+    device = devs.async_get_or_create(config_entry_id=config.entry_id, identifiers={("test", "private")})
+    devs.async_update_device(device.id, area_id=private.id)
+    proxy = entities.async_get_or_create("sensor", "test", "proxy", suggested_object_id="proxy", device_id=device.id)
+    entities.async_update_entity(proxy.entity_id, area_id=public.id)
+    regular = entities.async_get_or_create("sensor", "test", "public", suggested_object_id="ordinary")
+    entities.async_update_entity(regular.entity_id, area_id=public.id)
+    hidden = entities.async_get_or_create("sensor", "test", "hidden", suggested_object_id="temperature_hidden")
+    entities.async_update_entity(hidden.entity_id, area_id=public.id, hidden_by=er.RegistryEntryHider.USER)
+    for entry in (proxy, regular, hidden):
+        hass.states.async_set(entry.entity_id, "17", {"friendly_name":"Temperature"})
+    rt.profiles = SimpleNamespace(for_device=lambda _: None,
+                                  for_area=lambda area: {"private": True} if area == private.id else None)
+    allowed = True
+    user = SimpleNamespace(is_active=True, permissions=SimpleNamespace(check_entity=lambda eid, policy: allowed))
+    with patch("custom_components.sentient.house_context.async_should_expose", return_value=True), \
+            patch.object(type(hass.auth), "async_get_user", new=AsyncMock(return_value=user)):
+        obj.configure()
+        data = await obj.snapshot(Context(user_id="fixture"), request="Temperature")
+        assert {r["entity_id"] for r in data["current_readings"]} == {regular.entity_id}
+        hass.states.async_set(regular.entity_id, "19", {"friendly_name":"Temperature"})
+        await hass.async_block_till_done()
+        assert regular.entity_id in obj.changes
+        allowed = False
+        data = await obj.snapshot(Context(user_id="fixture"), request="Temperature")
+        assert not data["current_readings"] and not data["recent_changes"]
+        allowed = True
+        entities.async_update_entity(regular.entity_id, aliases={"Access code"})
+        data = await obj.snapshot(Context(user_id="fixture"), request="Temperature")
+        assert not data["current_readings"] and not data["recent_changes"]
+    obj.stop()

@@ -2712,5 +2712,8 @@
  "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Использование памяти учитывается только при предоставлении сведений, а неудачные запросы к истории задерживают сомнительные ответы.",
  "Current room readings and comparisons support local follow-ups, and device state questions can target rooms or floors.": "Текущие показания и сравнения комнат поддерживают локальные уточняющие вопросы, а состояние устройств можно запрашивать по комнатам или этажам.",
  "Historical replies are held back when evidence clearly contradicts the requested device or period.": "Ответы об истории откладываются, если данные явно противоречат запрошенному устройству или периоду.",
- "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Самостоятельные запросы на шутку, правописание и арифметику могут использовать меньше инструментов дома."
+ "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Самостоятельные запросы на шутку, правописание и арифметику могут использовать меньше инструментов дома.",
+ "Private readings stay private, and missing observations no longer disprove a learned pattern.": "Личные показания остаются конфиденциальными, а отсутствие наблюдений больше не опровергает изученную закономерность.",
+ "Camera tracking and the timeline preserve distinct observations and corrections.": "Отслеживание камер и хронология сохраняют отдельные наблюдения и исправления.",
+ "Local floor and window questions use more reliable evidence.": "Локальные вопросы об этажах и окнах используют более надёжные сведения."
 }

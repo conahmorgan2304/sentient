@@ -222,6 +222,35 @@ class Database:
         return [dict(r) for r in conn.execute(sql, [*args, limit])]
 
     @staticmethod
+    def belief_rows(conn: sqlite3.Connection, entity: str, state: str,
+                    start: float, end: float):
+        """Stream exact candidate changes for one belief, not a capped global sample."""
+        cursor = conn.execute(
+            "SELECT entity, name, old, new, ts FROM ledger WHERE entity = ? AND new = ? "
+            "AND ts >= ? AND ts < ? AND cause = 'device' "
+            "AND old NOT IN ('unavailable', 'unknown') ORDER BY ts",
+            (entity, state, start, end),
+        )
+        return (dict(row) for row in cursor)
+
+    @staticmethod
+    def belief_candidates(conn: sqlite3.Connection, start: float, end: float,
+                          domains: tuple[str, ...], chosen: list[str]):
+        """Stream only eligible device changes for formation; telemetry cannot use up a row cap."""
+        where = [f"domain IN ({','.join('?' for _ in domains)})"]
+        args = list(domains)
+        if chosen:
+            where.append(f"entity IN ({','.join('?' for _ in chosen)})")
+            args.extend(chosen)
+        cursor = conn.execute(
+            "SELECT entity, name, old, new, ts FROM ledger WHERE ts >= ? AND ts < ? "
+            "AND cause = 'device' AND old NOT IN ('unavailable', 'unknown') "
+            "AND new NOT IN ('unavailable', 'unknown') AND (" + " OR ".join(where) + ")",
+            (start, end, *args),
+        )
+        return (dict(row) for row in cursor)
+
+    @staticmethod
     def first_change(conn: sqlite3.Connection) -> float | None:
         """When the oldest change still kept in full was recorded."""
         return conn.execute("SELECT MIN(ts) FROM ledger").fetchone()[0]

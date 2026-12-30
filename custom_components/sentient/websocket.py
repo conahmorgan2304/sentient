@@ -1172,6 +1172,8 @@ async def ws_house_scenario(hass, connection, msg):
         result = {"error": error} if error else {}
     else:
         result = house_scenario.simulate(hass, rt, msg)
+        if "error" not in result and current():
+            rt.usage.hit("house_model")
         if msg["record"] and "error" not in result:
             if not house_scenario.record(hass, rt, result, msg.get("room")):
                 result["record_warning"] = "Choose a learned room with one to four available temperature sensors to save a baseline."

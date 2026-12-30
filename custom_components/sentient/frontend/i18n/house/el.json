@@ -2712,5 +2712,8 @@
  "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Η χρήση μνήμης καταμετράται μόνο όταν παρέχεται η πληροφορία και οι αποτυχημένες αναζητήσεις ιστορικού συγκρατούν αβέβαιες απαντήσεις.",
  "Current room readings and comparisons support local follow-ups, and device state questions can target rooms or floors.": "Οι τρέχουσες μετρήσεις και συγκρίσεις δωματίων υποστηρίζουν τοπικές επόμενες ερωτήσεις, και οι καταστάσεις συσκευών μπορούν να περιοριστούν σε δωμάτια ή ορόφους.",
  "Historical replies are held back when evidence clearly contradicts the requested device or period.": "Οι απαντήσεις για το ιστορικό συγκρατούνται όταν τα στοιχεία αντιφάσκουν σαφώς με τη ζητούμενη συσκευή ή περίοδο.",
- "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Τα αυτοτελή αιτήματα για αστεία, ορθογραφία και αριθμητικές πράξεις μπορούν να χρησιμοποιούν λιγότερα εργαλεία του σπιτιού."
+ "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Τα αυτοτελή αιτήματα για αστεία, ορθογραφία και αριθμητικές πράξεις μπορούν να χρησιμοποιούν λιγότερα εργαλεία του σπιτιού.",
+ "Private readings stay private, and missing observations no longer disprove a learned pattern.": "Οι ιδιωτικές μετρήσεις παραμένουν ιδιωτικές και οι ελλείπουσες παρατηρήσεις δεν διαψεύδουν πλέον ένα μαθημένο μοτίβο.",
+ "Camera tracking and the timeline preserve distinct observations and corrections.": "Η παρακολούθηση μέσω καμερών και το χρονολόγιο διατηρούν ξεχωριστές παρατηρήσεις και διορθώσεις.",
+ "Local floor and window questions use more reliable evidence.": "Οι τοπικές ερωτήσεις για ορόφους και παράθυρα χρησιμοποιούν πιο αξιόπιστα στοιχεία."
 }

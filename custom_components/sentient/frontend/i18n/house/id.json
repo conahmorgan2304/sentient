@@ -2712,5 +2712,8 @@
  "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Penggunaan memori hanya dihitung saat informasi diberikan, dan pencarian riwayat yang gagal menahan jawaban yang tidak pasti.",
  "Current room readings and comparisons support local follow-ups, and device state questions can target rooms or floors.": "Bacaan dan perbandingan ruangan saat ini mendukung pertanyaan lanjutan lokal, dan pertanyaan status perangkat dapat dibatasi ke ruangan atau lantai.",
  "Historical replies are held back when evidence clearly contradicts the requested device or period.": "Jawaban riwayat ditahan jika bukti jelas bertentangan dengan perangkat atau periode yang diminta.",
- "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Permintaan lelucon, ejaan, dan aritmetika yang berdiri sendiri dapat menggunakan lebih sedikit alat rumah."
+ "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Permintaan lelucon, ejaan, dan aritmetika yang berdiri sendiri dapat menggunakan lebih sedikit alat rumah.",
+ "Private readings stay private, and missing observations no longer disprove a learned pattern.": "Pembacaan pribadi tetap bersifat pribadi, dan pengamatan yang hilang tidak lagi menyangkal pola yang dipelajari.",
+ "Camera tracking and the timeline preserve distinct observations and corrections.": "Pelacakan kamera dan linimasa menyimpan pengamatan terpisah beserta koreksinya.",
+ "Local floor and window questions use more reliable evidence.": "Pertanyaan lokal tentang lantai dan jendela menggunakan bukti yang lebih andal."
 }

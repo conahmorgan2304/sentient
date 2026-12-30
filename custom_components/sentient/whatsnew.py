@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.43.8": [
+        "Private readings stay private, and missing observations no longer disprove a learned pattern.",
+        "Camera tracking and the timeline preserve distinct observations and corrections.",
+        "Local floor and window questions use more reliable evidence.",
+    ],
     "2.43.7": [
         "Current room readings and comparisons support local follow-ups, and device state questions can target rooms or floors.",
         "Historical replies are held back when evidence clearly contradicts the requested device or period.",

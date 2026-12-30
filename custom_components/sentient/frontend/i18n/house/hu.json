@@ -2712,5 +2712,8 @@
  "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "A memóriahasználat csak a felkínált adatoknál számít, a sikertelen előzménykeresés pedig visszatartja a bizonytalan válaszokat.",
  "Current room readings and comparisons support local follow-ups, and device state questions can target rooms or floors.": "Az aktuális szobai mérések és összehasonlítások támogatják a helyi követő kérdéseket, az eszközállapotok pedig szobákra vagy emeletekre szűkíthetők.",
  "Historical replies are held back when evidence clearly contradicts the requested device or period.": "Az előzményekre vonatkozó válaszokat visszatartja, ha a bizonyítékok egyértelműen ellentmondanak a kért eszköznek vagy időszaknak.",
- "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Az önálló vicc-, helyesírási és számítási kérések kevesebb háztartási eszközt használhatnak."
+ "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Az önálló vicc-, helyesírási és számítási kérések kevesebb háztartási eszközt használhatnak.",
+ "Private readings stay private, and missing observations no longer disprove a learned pattern.": "A privát mérések bizalmasak maradnak, és a hiányzó megfigyelések már nem cáfolnak meg egy tanult mintát.",
+ "Camera tracking and the timeline preserve distinct observations and corrections.": "A kamerakövetés és az idővonal megőrzi a különálló megfigyeléseket és javításokat.",
+ "Local floor and window questions use more reliable evidence.": "Az emeletekkel és ablakokkal kapcsolatos helyi kérdések megbízhatóbb bizonyítékokat használnak."
 }

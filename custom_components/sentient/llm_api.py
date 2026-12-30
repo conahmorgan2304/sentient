@@ -5042,6 +5042,18 @@ class SentientAPI(llm.API):
         pinned, most used and newest. *pinned_only*: for a look at a camera or the calendar, where a stored fact could
         pass for what's there now. Guests never bring the pinned ones up by just asking for a light. *pool*: with people
         profiles on, the only ones this person may have."""
+        # Legacy speaker-aware memory used to select/limit from every
+        # person's memories and filter only afterwards. Scope the candidate
+        # population before ranking so an inaccessible pinned memory cannot
+        # crowd out an authorised answer. A profile scope supplied by the
+        # caller remains authoritative and is never broadened.
+        if pool is None:
+            from .voice_id import speaker_scope
+
+            candidates = rt.memory.items
+            eligible = speaker_scope(self.hass, rt.options, candidates)
+            if eligible is not candidates:
+                pool = eligible
         if pool is not None and not relevant:  # everything at once would bring up personal things nobody asked about
             pool = [m for m in pool if not m.person or m.level == "everyday"]
         if hasattr(rt.memory, "always"):

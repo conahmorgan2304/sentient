@@ -317,3 +317,26 @@ async def test_recall_alternative_queries_credit_each_returned_memory_once(hass:
         assert remembered.hits == 3
     finally:
         TURN.reset(token)
+
+
+
+async def test_legacy_hidden_pinned_memory_cannot_consume_only_prompt_slot(hass, monkeypatch):
+    from types import SimpleNamespace
+    from custom_components.sentient import voice_id
+
+    rt = (await _setup(hass, focused_tools=True, speaker_memories=True, voice_id=True,
+                       prompt_memories=1)).runtime_data
+    rt.options["prompt_memories"] = 1
+    monkeypatch.setattr(voice_id, "enabled", lambda *_: True)
+    shared = rt.memory.add("The spare blankets are stored in the hallway cupboard.")
+    hidden = rt.memory.add("Sam prefers peppermint tea.", "preference", owner="sam")
+    rt.memory.pin(hidden.id)
+    query = "Where are the spare blankets stored?"
+    assert hidden in rt.memory.for_prompt(query, 1, strict=True, count=False)
+    token = voice_id.current_speaker.set(SimpleNamespace(display_name="Alex", share_name=True))
+    try:
+        said = await _prompt(hass, query)
+    finally:
+        voice_id.current_speaker.reset(token)
+    assert shared.text in said
+    assert hidden.text not in said and hidden.hits == 0
