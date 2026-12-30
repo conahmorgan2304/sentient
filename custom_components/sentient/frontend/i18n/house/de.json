@@ -2557,5 +2557,18 @@
  "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor kann die bestätigte kürzliche Nutzung von Frigate ausschließlich über MQTT erkennen, ohne eine alte gespeicherte Nachricht als Ausfall zu werten.",
  "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "Identische kürzlich gestellte Anfragen nach einer schriftlichen Zusammenfassung können das gespeicherte Ergebnis wiederverwenden, wenn Belege und Anbieter weiterhin übereinstimmen.",
  "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "Aktuelle Hinweise auf anhaltenden Wasserfluss haben Vorrang vor älteren Leckmustern; bei gleichrangigen Nächten wird der tatsächliche Median verwendet.",
- "Appliance run progress unverified: ": "Gerätefortschritt nicht bestätigt: "
+ "Appliance run progress unverified: ": "Gerätefortschritt nicht bestätigt: ",
+ "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "Nachweise für übersprungene Ansagen werden nur für aktivierte Regeln aufbewahrt und bei unsicherer Quelle gelöscht.",
+ "Failed historical lookups remain visible in reliability history after a restart.": "Fehlgeschlagene Verlaufsabfragen bleiben nach einem Neustart im Zuverlässigkeitsverlauf sichtbar.",
+ "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "Türbereichsprüfungen mit mehreren Zonen warten, bis alle konfigurierten Zonen frei sind, bevor Kosten für eine Paketsuche anfallen.",
+ "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "Dauerhafte Einstellungsänderungen per Sprache erfordern einen angemeldeten Administrator und eine separate, an die ursprüngliche Anfrage gebundene Bestätigung.",
+ "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "Zeige eine Vorschau der genauen Maße einer einzelnen Gartenecke an, ohne vorhandene Ausstattung oder andere Ebenen zu verschieben.",
+ "Shared camera stills expire automatically, and forgetting recent activity invalidates unfinished captures.": "Geteilte Kamerastandbilder laufen automatisch ab; das Vergessen jüngster Aktivitäten macht noch nicht abgeschlossene Aufnahmen ungültig.",
+ "Position this garden corner precisely": "Diese Gartenecke genau platzieren",
+ "Measure from the current left and top edges to this corner. Use negative values beyond those edges. Leave mapped levels, gates and fittings clear.": "Messen Sie von der aktuellen linken und oberen Kante bis zu dieser Ecke. Verwenden Sie außerhalb dieser Kanten negative Werte. Halten Sie eingezeichnete Ebenen, Tore und Einbauten frei.",
+ "Preview garden corner": "Vorschau der Gartenecke",
+ "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Wählen Sie eine gültige Gartenecke, die vorhandene Ebenen, Tore und Einbauten freihält.",
+ "Turn on {a}? It's off now.": "{a} einschalten? Es ist derzeit ausgeschaltet.",
+ "Turn off {a}? It's on now.": "{a} ausschalten? Es ist derzeit eingeschaltet.",
+ "The setting change is queued, not saved yet.": "Die Einstellungsänderung steht in der Warteschlange und ist noch nicht gespeichert."
 }

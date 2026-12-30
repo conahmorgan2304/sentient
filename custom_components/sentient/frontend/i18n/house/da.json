@@ -2557,5 +2557,18 @@
  "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor kan genkende verificeret, nylig Frigate-brug udelukkende via MQTT uden at betragte en gammel bevaret besked som et nedbrud.",
  "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "Identiske nylige anmodninger om et skriftligt resumé kan genbruge det bevarede resultat, hvis belæg og udbyder stadig matcher.",
  "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "Nylige beviser på vedvarende vandstrøm har forrang for ældre lækagemønstre, og nætter med samme værdi bruger den faktiske median.",
- "Appliance run progress unverified: ": "Apparatets forløb ikke bekræftet: "
+ "Appliance run progress unverified: ": "Apparatets forløb ikke bekræftet: ",
+ "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "Dokumentation for udeladte meddelelser gemmes kun for aktiverede regler og ryddes, når en kilde bliver usikker.",
+ "Failed historical lookups remain visible in reliability history after a restart.": "Mislykkede opslag i historiske data forbliver synlige i pålidelighedshistorikken efter en genstart.",
+ "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "Kontrol af flere zoner ved døren venter, til alle konfigurerede zoner er tomme, før der bruges penge på at lede efter en pakke.",
+ "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "Varige indstillingsændringer med stemmen kræver en administrator, der er logget ind, og en særskilt bekræftelse knyttet til den oprindelige anmodning.",
+ "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "Se en forhåndsvisning af præcise mål for et enkelt havehjørne uden at flytte eksisterende inventar eller andre niveauer.",
+ "Shared camera stills expire automatically, and forgetting recent activity invalidates unfinished captures.": "Delte kamerastillbilleder udløber automatisk, og sletning af nylig aktivitet gør uafsluttede optagelser ugyldige.",
+ "Position this garden corner precisely": "Placér dette havehjørne præcist",
+ "Measure from the current left and top edges to this corner. Use negative values beyond those edges. Leave mapped levels, gates and fittings clear.": "Mål fra de nuværende venstre og øverste kanter til dette hjørne. Brug negative værdier uden for disse kanter. Hold kortlagte niveauer, låger og inventar fri.",
+ "Preview garden corner": "Vis havehjørnet",
+ "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Vælg et gyldigt havehjørne, der holder eksisterende niveauer, låger og inventar fri.",
+ "Turn on {a}? It's off now.": "Slå {a} til? Den er slået fra nu.",
+ "Turn off {a}? It's on now.": "Slå {a} fra? Den er slået til nu.",
+ "The setting change is queued, not saved yet.": "Ændringen er sat i kø og er endnu ikke gemt."
 }

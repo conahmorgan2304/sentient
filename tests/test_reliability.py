@@ -412,10 +412,56 @@ async def test_kept_notes_are_judged_again_with_todays_rules(hass: HomeAssistant
         {"time": now, "asked": "Has anyone been to the shed today?", "tools": [],
          "problems": [{"kind": "no_evidence", "detail": "no relevant historical tool was used"}]},
     ]
-    assert rel.rejudge() == 2
+    assert rel.rejudge() == 1
     assert [r["asked"] for r in rel.records] == ["Can you watch for cars?", "What did the person look like at 6:14?",
                                                  "Has anyone been to the shed today?"]
-    assert [p["kind"] for p in rel.records[1]["problems"]] == ["tool_failed"]  # only the stale note goes
+    # A stored tool name doesn't establish that the historical lookup worked.
+    assert [p["kind"] for p in rel.records[1]["problems"]] == ["no_evidence", "tool_failed"]
+
+
+
+@pytest.mark.parametrize("tool", [
+    {"tool_name": "sentient_history", "tool_result": {"error": "recorder unavailable"}},
+    {"tool_name": "recall_snapshot", "tool_result": {"response_type": "error", "data": {"snapshot": "unavailable"}}},
+])
+async def test_restart_never_converts_failed_history_tool_name_into_evidence(hass, tool):
+    from custom_components.sentient.reliability import Reliability
+
+    before = Reliability(hass, "failed_history_restart", {})
+    await before.async_start()
+    ask = "When was the front door last opened?"
+    before.asked("failed", ask)
+    before.tool("failed", tool)
+    before.answered("failed", "It was at two yesterday.")
+    before.asked("valid", ask)
+    before.tool("valid", {"tool_name": "sentient_history", "tool_result": {"changes": []}})
+    before.answered("valid", "There were no recorded changes.")
+    summary = before.summary()
+    assert summary["turns"] == 2 and summary["clean_turns"] == 1
+    assert {row["kind"]: row["count"] for row in summary["counts"]} == {"no_evidence": 1, "tool_failed": 1}
+    await before._store.async_save(before._saved())
+    after = Reliability(hass, "failed_history_restart", {})
+    await after.async_start()
+    assert after.summary() == summary  # real startup rejudge and retained Mind counts
+    assert after.rejudge() == 0
+
+
+async def test_restart_does_not_rejudge_a_question_whose_historical_clause_was_truncated(hass):
+    from custom_components.sentient.reliability import Reliability
+
+    before = Reliability(hass, "truncated_history_restart", {})
+    question = "I would appreciate a careful description of the house and the devices, " + "please " * 12 + "Did anyone come yesterday?"
+    before.asked("long", question)
+    before.answered("long", "Nobody came yesterday.")
+    assert before.records[0]["asked"].endswith("…")
+    assert before.records[0]["problems"][0]["kind"] == "no_evidence"
+    summary = before.summary()
+    await before._store.async_save(before._saved())
+    after = Reliability(hass, "truncated_history_restart", {})
+    await after.async_start()
+    assert after.summary() == summary
+    assert after.rejudge() == 0
+
 
 
 def test_displaying_a_camera_feed_is_not_offering_physical_work() -> None:

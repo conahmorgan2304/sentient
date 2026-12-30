@@ -2557,5 +2557,18 @@
  "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor 可辨識近期已驗證的僅透過 MQTT 使用 Frigate 的情況，而不會把舊的保留訊息視為服務中斷。",
  "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "近期相同的文字摘要請求，在證據和提供者仍相符時可重複使用已保留的結果。",
  "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "近期持續水流的證據優先於舊的漏水模式，而數值相同的夜晚使用實際中位數。",
- "Appliance run progress unverified: ": "裝置運作進度尚未驗證："
+ "Appliance run progress unverified: ": "裝置運作進度尚未驗證：",
+ "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "僅保留已啟用規則的播報略過依據，並在來源變得不確定時清除。",
+ "Failed historical lookups remain visible in reliability history after a restart.": "歷史查詢失敗的記錄在重新啟動後仍會顯示於可靠性歷史中。",
+ "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "多區域門前檢查會等待所有已設定區域清空後，再付費查看是否有包裹。",
+ "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "透過語音進行永久設定變更需要已登入的管理員，以及與原始請求綁定的獨立確認。",
+ "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "預覽花園單一角點的精確尺寸，無須移動現有設施或其他高度層。",
+ "Shared camera stills expire automatically, and forgetting recent activity invalidates unfinished captures.": "共享的攝影機靜態影像會自動到期，忘記近期活動會使未完成的拍攝失效。",
+ "Position this garden corner precisely": "精確定位此庭園角落",
+ "Measure from the current left and top edges to this corner. Use negative values beyond those edges. Leave mapped levels, gates and fittings clear.": "從目前的左邊緣和上邊緣測量至此角落。超出這些邊緣時使用負值。請保留已繪製的地面高度區域、門及設備的淨空。",
+ "Preview garden corner": "預覽庭園角落",
+ "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "選擇有效的庭園角落，確保現有地面高度區域、門及設備不受阻礙。",
+ "Turn on {a}? It's off now.": "要開啟{a}嗎？目前已關閉。",
+ "Turn off {a}? It's on now.": "要關閉{a}嗎？目前已開啟。",
+ "The setting change is queued, not saved yet.": "設定變更已排入佇列，尚未儲存。"
 }

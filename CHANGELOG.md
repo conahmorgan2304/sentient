@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.36.0
+
+- **Precise garden corners:** preview measured offsets for the selected corner of an existing garden outline, with validation before applying. Protect existing levels, mapped openings and fittings; reject invalid crossing or blocked shapes rather than moving other objects.
+- **Settings confirmation:** persistent voice-setting changes require an active signed-in administrator and a separate explicit confirmation bound to the originating request, current settings and conversation. Revalidate at save time and only record successful completion when it is verified; ordinary device control is unchanged.
+- **WebRTC still retention:** expire successful shared frames after their existing ten-second reuse window and failed visits after their existing back-off. Forget recent and successful unload invalidate cached/in-flight generations, prevent old waiters receiving forgotten captures, and preserve same-camera single flight.
+- **Multi-zone doorstep checks:** cancel a pending parcel look when any configured occupancy zone reopens or becomes uncertain. Every configured zone must be explicitly clear at dispatch and the evidence must remain the same for acceptance. Existing settle time, bell path, ordinary cooldown and separate later visits remain.
+- **Reliability history:** rejudge old evidence failures only when an intact recorded question no longer requires historical evidence under current classification. A failed or ambiguous tool name cannot clear its own evidence failure on restart.
+- **Announcement skip-source evidence:** retain observed openings only for active configured skip bindings, prune removed or changed bindings, and invalidate marks on unavailable, unknown, restored or assumed reports. Expired evidence cannot suppress an announcement; the existing genuine gate, doorstep grace and independent doorbell press behaviour remain.
+
 ## 2.35.0
 
 - **House model catalogue:** eight additional static decorative objects: ornamental garden tree, parasol, storage box, compost bin, wheelbarrow, trellis arch, litter tray and dressing table. Existing scenes and device mappings remain unchanged; each can be rotated, resized and placed on measured garden levels without new animation or control.

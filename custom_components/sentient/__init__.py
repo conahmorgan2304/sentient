@@ -247,6 +247,7 @@ class SentientRuntime:
     personal: Any = None
     account_memory: Any = None
     ground_control: Any = None
+    voice_setting_offers: dict = field(default_factory=dict)  # one read-back per authenticated conversation
     automation_pending: dict = field(default_factory=dict)  # automations read back, waiting for a yes in a later turn
     telegram_pending: dict = field(default_factory=dict)
     outside_read: dict = field(default_factory=dict)  # conversation -> the turn outside text was last read in
@@ -1121,6 +1122,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: SentientConfigEntry) ->
 
     from .language import clear_translations
     from .camwake import clear as clear_camera_wakes
+    from .live_frame import clear as clear_live_frames
     from .llm_api import OPENINGS_KEY
 
     runtime = entry.runtime_data
@@ -1140,6 +1142,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: SentientConfigEntry) ->
         return False
 
     clear_camera_wakes(hass)
+    clear_live_frames(hass)
     hass.data.pop(OPENINGS_KEY, None)
     runtime.ai.invalidate_requests()
     runtime.ai.clear_repair()

@@ -2557,5 +2557,18 @@
  "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor, eski bir saklanan mesajı kesinti olarak değerlendirmeden yalnızca MQTT üzerinden doğrulanmış yakın tarihli Frigate kullanımını tanıyabilir.",
  "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "Yakın zamanda yapılan aynı yazılı özet talepleri, kanıtlar ve sağlayıcı hâlâ eşleşiyorsa saklanan sonucu yeniden kullanabilir.",
  "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "Yakın tarihli sürekli su akışı kanıtları eski sızıntı kalıplarına göre önceliklidir; eşit gecelerde gerçek medyan kullanılır.",
- "Appliance run progress unverified: ": "Cihaz çalışma ilerlemesi doğrulanmadı: "
+ "Appliance run progress unverified: ": "Cihaz çalışma ilerlemesi doğrulanmadı: ",
+ "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "Atlanan duyuruların kanıtları yalnızca etkin kurallar için saklanır ve kaynak belirsizleştiğinde temizlenir.",
+ "Failed historical lookups remain visible in reliability history after a restart.": "Başarısız geçmiş sorguları yeniden başlatıldıktan sonra da güvenilirlik geçmişinde görünür.",
+ "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "Kapı önündeki çok bölgeli kontroller, paket araması için harcama yapmadan önce yapılandırılan tüm bölgelerin boşalmasını bekler.",
+ "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "Sesle kalıcı ayar değişiklikleri için oturum açmış bir yönetici ve ilk isteğe bağlı ayrı bir onay gerekir.",
+ "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "Mevcut donanımı veya diğer seviyeleri taşımadan bahçedeki tek bir köşenin hassas ölçülerini önizleyin.",
+ "Shared camera stills expire automatically, and forgetting recent activity invalidates unfinished captures.": "Paylaşılan kamera anlık görüntülerinin süresi otomatik olarak dolar ve yakın geçmişteki etkinliklerin unutulması tamamlanmamış görüntü yakalamaları geçersiz kılar.",
+ "Position this garden corner precisely": "Bu bahçe köşesini hassas konumlandır",
+ "Measure from the current left and top edges to this corner. Use negative values beyond those edges. Leave mapped levels, gates and fittings clear.": "Mevcut sol ve üst kenarlardan bu köşeye kadar ölçün. Bu kenarların ötesinde negatif değerler kullanın. Haritalanmış seviyeleri, kapıları ve donanımları açık bırakın.",
+ "Preview garden corner": "Bahçe köşesini ön izle",
+ "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Mevcut seviyeleri, kapıları ve donanımları açık bırakan geçerli bir bahçe köşesi seçin.",
+ "Turn on {a}? It's off now.": "{a} açılsın mı? Şu anda kapalı.",
+ "Turn off {a}? It's on now.": "{a} kapatılsın mı? Şu anda açık.",
+ "The setting change is queued, not saved yet.": "Ayar değişikliği sıraya alındı, henüz kaydedilmedi."
 }

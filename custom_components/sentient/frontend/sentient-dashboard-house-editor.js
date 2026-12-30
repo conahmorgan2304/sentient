@@ -10,7 +10,7 @@ import { INDOORS, OUTDOORS } from "./sentient-dashboard-house-machines.js";
 import { COLOURS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual } from "./sentient-dashboard-house-furniture.js";
 import { candidates, canWork, choices, linksOf, metersOf, starters, sunAt } from "./sentient-dashboard-house-live.js";
 import { followed, inLens, lineUp, listen } from "./sentient-dashboard-house-people.js";
-import { MAX_CORNERS, validOutline, cornersOf, flightsOf, gardenSection, gardenInset, forgetGround, groundOf, holds, inShape, outlineOf, railsOf, sideAt, split, stepChoices, edgeFenceChoices, waysOf, precisePieceSpot } from "./sentient-dashboard-house-ground.js";
+import { MAX_CORNERS, validOutline, cornersOf, flightsOf, gardenSection, gardenInset, forgetGround, groundOf, holds, inShape, outlineOf, railsOf, sideAt, split, stepChoices, edgeFenceChoices, waysOf, precisePieceSpot, measuredGardenCorner, applyMeasuredGardenCorner } from "./sentient-dashboard-house-ground.js";
 import { EDITOR_CSS, useFont } from "./sentient-dashboard-house-style.js";
 const KINDS = [
   ["kitchen", "Kitchen"],
@@ -163,6 +163,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     fencePicking = null,
     insetPreview = null,
     roomPartPreview = null,
+    gardenCornerPreview = null,
     follow = true,
     undo = [],
     redo = [],
@@ -357,6 +358,20 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       sel={t:"room",id};chosenCorner=null;
     });
   }
+  function measuredCornerControls(o) {
+    if(chosenCorner?.id!==o.id)return "";
+    const p=cornersOf(o)[chosenCorner.index];if(!p)return "";
+    return `<details><summary>Position this garden corner precisely</summary><p>Measure from the current left and top edges to this corner. Use negative values beyond those edges. Leave mapped levels, gates and fittings clear.</p><div class="nums"><label>From left edge (m)<input data-garden-corner="x" inputmode="decimal" value="${+(p[0]-o.r[0]).toFixed(3)}"></label><label>From top edge (m)<input data-garden-corner="z" inputmode="decimal" value="${+(p[1]-o.r[1]).toFixed(3)}"></label></div><div class="row"><button data-e="preview-corner">Preview garden corner</button><button data-e="apply-corner">Apply measurements</button></div></details>`;
+  }
+  function preciseGardenCorner(o,preview) {
+    const number=key=>{const v=q$(`[data-garden-corner="${key}"]`)?.value.trim().replace(",",".");return v?+v:NaN;},
+      x=number("x"),z=number("z"),index=chosenCorner?.id===o.id?chosenCorner.index:-1;
+    gardenCornerPreview=null;
+    const edit=measuredGardenCorner(P,o,index,x,z);
+    if(!edit){state="Choose a valid garden corner that keeps existing levels, gates and fittings clear.";tell();return draw();}
+    if(preview){gardenCornerPreview={...o,r:edit.r,shape:edit.shape};fit=true;state=dirty()?"Not saved yet":"";tell();return draw();}
+    act(()=>{applyMeasuredGardenCorner(P,o,index,x,z);chosenCorner=null;fit=true;});
+  }
   function levelControls(r) {
     const levels = here().filter((q)=>q.out && base(q)===base(r));
     const select = levels.length>1 ? `<label>Select garden level<select data-level-host>${levels.map((q,i)=>`<option value="${esc(q.id)}" ${q===r?"selected":""} data-no-i18n>${q.of ? i+" · " : esc(q.name)+" · "}${signed(yardUp(q))}</option>`).join("")}</select></label>` : "";
@@ -507,7 +522,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
 
   /* ---------- Keeping it ---------- */
   const mark = () => {
-    insetPreview=null;roomPartPreview=null;
+    insetPreview=null;roomPartPreview=null;gardenCornerPreview=null;
     if(fencePicking) fencePicking.index=null;
     before ??= JSON.stringify(P);
   };
@@ -838,7 +853,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
 
   /* ---------- Drawing ---------- */
   function frame() {
-    const floor = P.rooms.filter((r) => r.f === f),
+    const floor = [...P.rooms.filter((r) => r.f === f), ...(gardenCornerPreview?[gardenCornerPreview]:[])],
       house = [...floor.filter((r) => !r.out), ...(roomPartPreview ? [{r:roomPartPreview.r}] : [])],
       end = Math.max(...house.map((r) => r.r[3])),
       all =
@@ -1088,6 +1103,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     q$("[data-e=fit]").hidden = fit;
     const step=stepPicking?.choices[stepPicking.index];
     if(step&&mode==="rooms"&&cur?.id===stepPicking.id) g+=box(step.r,"it sel",'data-step-preview="" style="stroke-dasharray:5 3;pointer-events:none"');
+    if(gardenCornerPreview&&mode==="rooms"&&cur?.id===gardenCornerPreview.id) g+='<g data-garden-corner-preview="" style="stroke-dasharray:5 3;pointer-events:none">'+plot(gardenCornerPreview,"it sel")+'</g>';
     if(roomPartPreview&&mode==="rooms"&&cur?.id===roomPartPreview.id) g+=box(roomPartPreview.r,"it sel",'data-roompart-preview="" style="stroke-dasharray:5 3;pointer-events:none"');
     if(insetPreview&&mode==="rooms"&&cur?.id===insetPreview.id) g+=box(insetPreview.r,"it sel",'data-inset-preview="" style="stroke-dasharray:5 3;pointer-events:none"');
     const fence=fencePicking?.choices[fencePicking.index];
@@ -1357,7 +1373,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
 
   function panel() {
     if (!on) return;
-    insetPreview=null;roomPartPreview=null;
+    insetPreview=null;roomPartPreview=null;gardenCornerPreview=null;
     if (marking && sel?.id !== marking.id) stopMarking();
     const o = find(sel);
     if (cornerRoom !== o?.id || mode !== "rooms") cornerRoom = null;
@@ -1397,7 +1413,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         o.of
           ? ""
           : `<div class="nums"><label>Home Assistant area<select data-s="area"><option value="">None</option>${areas.map(([id, n]) => `<option value="${esc(id)}" ${id === o.area ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label><label>Furnished as<select data-s="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === o.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>`
-      }${mains.length ? `<div class="nums"><label>Part of<select data-s="of"><option value="">A garden of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div>` : ""}${levelControls(o)}${stepControls(o)}${fenceControls(o)}${o.of ? "" : lightsHere(base(o))}`;
+      }${mains.length ? `<div class="nums"><label>Part of<select data-s="of"><option value="">A garden of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div>` : ""}${measuredCornerControls(o)}${levelControls(o)}${stepControls(o)}${fenceControls(o)}${o.of ? "" : lightsHere(base(o))}`;
     } else if (sel.t === "room") {
       const [a, b, c, d] = o.r,
         mains = P.rooms.filter((r) => !r.of && r !== o && r.f === o.f && !r.out);
@@ -2272,6 +2288,8 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         if (!spot || P.rooms.length >= 60) return;
         addRoomPart(o,spot);
       },
+      "preview-corner": () => preciseGardenCorner(o,true),
+      "apply-corner": () => preciseGardenCorner(o,false),
       "preview-roomedge": () => preciseRoomEdge(o,true),
       "apply-roomedge": () => preciseRoomEdge(o,false),
       "preview-roompart": () => preciseRoomPart(o,true),
@@ -2423,6 +2441,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   function typed(e) {
     const x = e.target,
       o = find(sel);
+    if (x.dataset.gardenCorner!==undefined) {if(gardenCornerPreview){gardenCornerPreview=null;draw();}return;}
     if (x.dataset.roompart!==undefined) {if(roomPartPreview){roomPartPreview=null;draw();}return;}
     if (x.dataset.inset!==undefined) { if(insetPreview){insetPreview=null;draw();} return; }
     if (x.dataset.floor !== undefined) {
@@ -2439,6 +2458,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   function chosen(e) {
     const x = e.target,
       o = find(sel);
+    if (x.dataset.gardenCorner!==undefined) {if(gardenCornerPreview){gardenCornerPreview=null;draw();}return;}
     if (x.dataset.roompart!==undefined) {if(roomPartPreview){roomPartPreview=null;draw();}return;}
     if (x.dataset.inset!==undefined) { if(insetPreview){insetPreview=null;draw();} return; }
     if (x.dataset.floor !== undefined) {

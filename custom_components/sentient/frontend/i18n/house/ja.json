@@ -2557,5 +2557,18 @@
  "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctorは古い保持メッセージを障害とみなさず、MQTTのみを使用するFrigateの最近の確認済み利用を認識できます。",
  "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "証拠とプロバイダーが変わらなければ、同一の最近の文章による要約リクエストで保持済みの結果を再利用できます。",
  "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "最近の持続的な水流の証拠は古い漏水パターンより優先され、同点の夜には実際の中央値を使用します。",
- "Appliance run progress unverified: ": "家電の運転進捗は未確認: "
+ "Appliance run progress unverified: ": "家電の運転進捗は未確認: ",
+ "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "アナウンスを省略した根拠は有効なルールについてのみ保持され、情報源が不確かになった場合は消去されます。",
+ "Failed historical lookups remain visible in reliability history after a restart.": "過去の情報の検索に失敗した記録は、再起動後も信頼性履歴に表示されます。",
+ "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "複数ゾーンの玄関確認では、設定済みのすべてのゾーンが無人になるまで、荷物の有料確認を行いません。",
+ "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "音声による永続的な設定変更には、ログイン済みの管理者と元の要求にひも付いた個別の確認が必要です。",
+ "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "既存の設備やほかの高さの区画を移動せず、庭の個別の角の正確な寸法をプレビューできます。",
+ "Shared camera stills expire automatically, and forgetting recent activity invalidates unfinished captures.": "共有されたカメラの静止画は自動的に期限切れとなり、最近の活動を忘れると未完了の撮影は無効になります。",
+ "Position this garden corner precisely": "この庭の角を正確に配置",
+ "Measure from the current left and top edges to this corner. Use negative values beyond those edges. Leave mapped levels, gates and fittings clear.": "現在の左端と上端からこの角まで測ります。それらの端より外側は負の値を使ってください。登録済みの地面の段差、門、設備を塞がないでください。",
+ "Preview garden corner": "庭の角をプレビュー",
+ "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "既存の地面の段差、門、設備を塞がない、有効な庭の角を選んでください。",
+ "Turn on {a}? It's off now.": "{a}をオンにしますか？現在はオフです。",
+ "Turn off {a}? It's on now.": "{a}をオフにしますか？現在はオンです。",
+ "The setting change is queued, not saved yet.": "設定の変更は待機中で、まだ保存されていません。"
 }

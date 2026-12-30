@@ -2557,5 +2557,18 @@
  "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor tunnistaa varmennetun viimeaikaisen Frigaten käytön pelkän MQTT:n kautta tulkitsematta vanhaa säilytettyä viestiä käyttökatkoksi.",
  "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "Samanlaiset viimeaikaiset kirjallisen yhteenvedon pyynnöt voivat käyttää säilytettyä tulosta uudelleen, kun näyttö ja palveluntarjoaja edelleen täsmäävät.",
  "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "Tuore näyttö jatkuvasta veden virtauksesta ohittaa vanhat vuotokuviot, ja tasatilanteessa öiden osalta käytetään todellista mediaania.",
- "Appliance run progress unverified: ": "Laitteen ohjelman etenemistä ei ole vahvistettu: "
+ "Appliance run progress unverified: ": "Laitteen ohjelman etenemistä ei ole vahvistettu: ",
+ "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "Kuulutusten ohittamisen todisteet säilytetään vain käytössä oleville säännöille ja poistetaan, kun lähteen luotettavuus on epävarma.",
+ "Failed historical lookups remain visible in reliability history after a restart.": "Epäonnistuneet historiatietojen haut näkyvät luotettavuushistoriassa myös uudelleenkäynnistyksen jälkeen.",
+ "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "Usean ovialueen tarkistus odottaa, että kaikki määritetyt alueet ovat vapaita, ennen maksullista paketin etsintää.",
+ "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "Pysyvät asetusten muutokset puheella edellyttävät sisäänkirjautunutta järjestelmänvalvojaa ja alkuperäiseen pyyntöön sidottua erillistä vahvistusta.",
+ "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "Esikatsele yksittäisen puutarhan kulman tarkkoja mittoja siirtämättä nykyisiä kalusteita tai muita tasoja.",
+ "Shared camera stills expire automatically, and forgetting recent activity invalidates unfinished captures.": "Jaetut kameran pysäytyskuvat vanhenevat automaattisesti, ja viimeaikaisen toiminnan unohtaminen mitätöi keskeneräiset kuvaukset.",
+ "Position this garden corner precisely": "Sijoita tämä puutarhan kulma tarkasti",
+ "Measure from the current left and top edges to this corner. Use negative values beyond those edges. Leave mapped levels, gates and fittings clear.": "Mittaa nykyisistä vasemmasta ja yläreunasta tähän kulmaan. Käytä negatiivisia arvoja reunojen ulkopuolella. Jätä kartalle merkityt tasot, portit ja kiinteät varusteet vapaiksi.",
+ "Preview garden corner": "Esikatsele puutarhan kulmaa",
+ "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Valitse kelvollinen puutarhan kulma, joka pitää nykyiset tasot, portit ja kiinteät varusteet vapaina.",
+ "Turn on {a}? It's off now.": "Otetaanko {a} käyttöön? Se on nyt pois käytöstä.",
+ "Turn off {a}? It's on now.": "Poistetaanko {a} käytöstä? Se on nyt käytössä.",
+ "The setting change is queued, not saved yet.": "Asetuksen muutos on jonossa, eikä sitä ole vielä tallennettu."
 }

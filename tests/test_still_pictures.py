@@ -219,3 +219,122 @@ async def test_the_spots_page_is_told(hass: HomeAssistant, tmp_path, hass_ws_cli
         with patch(GRAB, return_value=image):
             await ws.send_json({"id": i, "type": "sentient/spots/picture", "camera": "camera.front"})
             assert (await ws.receive_json())["result"] == {"usable": usable, "picture": None}
+
+async def test_live_frame_expires_without_another_request(hass: HomeAssistant, monkeypatch):
+    monkeypatch.setattr(live_frame, "KEEP", 0.01)
+    with patch.object(live_frame, "_async_grab", return_value=b"private frame"):
+        assert await live_frame.async_live_frame(hass, "camera.front") == b"private frame"
+        await asyncio.sleep(0.05)
+        assert not hass.data.get(live_frame._CACHE)
+
+
+async def test_forget_removes_completed_live_frame(hass: HomeAssistant, tmp_path):
+    from custom_components.sentient.privacy import forget_recent
+
+    rt, _ = await _setup(hass, tmp_path)
+    with patch.object(live_frame, "_async_grab", return_value=b"private frame"):
+        await live_frame.async_live_frame(hass, "camera.front")
+        forget_recent(rt)
+        assert not hass.data.get(live_frame._CACHE)
+
+
+async def test_failed_live_frame_cooldown_expires_and_retries(hass: HomeAssistant, monkeypatch):
+    monkeypatch.setattr(live_frame, "REST", 0.02)
+    with patch.object(live_frame, "_async_grab", side_effect=[HomeAssistantError("offline"), b"new frame"]) as grab:
+        for _ in range(2):
+            with pytest.raises(HomeAssistantError, match="No picture"):
+                await live_frame.async_live_frame(hass, "camera.front")
+        assert grab.await_count == 1
+        await asyncio.sleep(0.05)
+        assert not hass.data.get(live_frame._CACHE)
+        assert await live_frame.async_live_frame(hass, "camera.front") == b"new frame"
+        assert grab.await_count == 2
+
+
+@pytest.mark.parametrize("operation", ["forget", "unload"])
+async def test_inflight_live_frame_cannot_survive_invalidation(hass: HomeAssistant, tmp_path, operation):
+    from custom_components.sentient.privacy import forget_recent
+
+    rt, _ = await _setup(hass, tmp_path)
+    begun, cancelled, release = asyncio.Event(), asyncio.Event(), asyncio.Event()
+    calls = 0
+
+    async def grab(_hass, _camera):
+        nonlocal calls
+        calls += 1
+        if calls > 1:
+            return b"new frame"
+        begun.set()
+        try:
+            await asyncio.Event().wait()
+        except asyncio.CancelledError:
+            cancelled.set()
+            # Some camera integrations may finish already-started work despite cancellation.
+            await release.wait()
+            return b"forgotten frame"
+
+    with patch.object(live_frame, "_async_grab", grab):
+        first = asyncio.create_task(live_frame.async_live_frame(hass, "camera.front"))
+        await begun.wait()
+        second = asyncio.create_task(live_frame.async_live_frame(hass, "camera.front"))
+        await asyncio.sleep(0)
+        assert calls == 1
+        if operation == "forget":
+            forget_recent(rt)
+        else:
+            entry = hass.config_entries.async_entries(DOMAIN)[0]
+            assert await hass.config_entries.async_unload(entry.entry_id)
+        await cancelled.wait()
+        assert not hass.data.get(live_frame._CACHE)
+        if operation == "forget":
+            assert await live_frame.async_live_frame(hass, "camera.front") == b"new frame"
+        release.set()
+        for waiter in (first, second):
+            with pytest.raises(HomeAssistantError, match="invalidated"):
+                await waiter
+        if operation == "forget":
+            assert await live_frame.async_live_frame(hass, "camera.front") == b"new frame"
+            assert calls == 2
+        else:
+            assert not hass.data.get(live_frame._CACHE)
+            assert calls == 1
+
+
+async def test_live_frame_caller_cancel_preserves_shared_visit(hass: HomeAssistant):
+    started, release = asyncio.Event(), asyncio.Event()
+    async def grab(_hass, _camera):
+        started.set()
+        await release.wait()
+        return b"frame"
+
+    with patch.object(live_frame, "_async_grab", side_effect=grab) as capture:
+        first = asyncio.create_task(live_frame.async_live_frame(hass, "camera.front"))
+        await started.wait()
+        second = asyncio.create_task(live_frame.async_live_frame(hass, "camera.front"))
+        await asyncio.sleep(0)
+        first.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await first
+        release.set()
+        assert await second == b"frame"
+        assert capture.await_count == 1
+
+
+async def test_unload_removes_completed_live_frame(hass: HomeAssistant, tmp_path):
+    await _setup(hass, tmp_path)
+    with patch.object(live_frame, "_async_grab", return_value=b"private frame"):
+        assert await live_frame.async_live_frame(hass, "camera.front") == b"private frame"
+        entry = hass.config_entries.async_entries(DOMAIN)[0]
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        assert not hass.data.get(live_frame._CACHE)
+
+
+async def test_late_expiry_cannot_remove_replacement_frame(hass: HomeAssistant):
+    with patch.object(live_frame, "_async_grab", side_effect=[b"old", b"new"]):
+        assert await live_frame.async_live_frame(hass, "camera.front") == b"old"
+        stale = hass.data[live_frame._CACHE]["camera.front"]
+        # Model an event-loop timer delayed past the expiry before the next look.
+        stale["done"] -= live_frame.KEEP + 1
+        assert await live_frame.async_live_frame(hass, "camera.front") == b"new"
+        live_frame._expire(hass, "camera.front", stale)
+        assert await live_frame.async_live_frame(hass, "camera.front") == b"new"

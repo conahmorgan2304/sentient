@@ -2557,5 +2557,18 @@
  "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor kan känna igen verifierad, nylig Frigate-användning enbart via MQTT utan att tolka ett gammalt bevarat meddelande som ett avbrott.",
  "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "Identiska nyliga förfrågningar om en skriftlig sammanfattning kan återanvända det bevarade resultatet när belägg och leverantör fortfarande stämmer.",
  "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "Nyliga bevis på ihållande vattenflöde har företräde framför äldre läckagemönster, och nätter med lika värde använder den faktiska medianen.",
- "Appliance run progress unverified: ": "Apparatens förlopp ej verifierat: "
+ "Appliance run progress unverified: ": "Apparatens förlopp ej verifierat: ",
+ "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "Underlag för överhoppade meddelanden sparas endast för aktiverade regler och rensas när en källa blir osäker.",
+ "Failed historical lookups remain visible in reliability history after a restart.": "Misslyckade historiksökningar förblir synliga i tillförlitlighetshistoriken efter en omstart.",
+ "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "Kontroller av flera zoner vid dörren väntar tills alla konfigurerade zoner är fria innan pengar används för att leta efter ett paket.",
+ "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "Bestående inställningsändringar via röst kräver en inloggad administratör och en separat bekräftelse som hör till den ursprungliga begäran.",
+ "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "Förhandsgranska exakta mått för ett enskilt trädgårdshörn utan att flytta befintlig inredning eller andra nivåer.",
+ "Shared camera stills expire automatically, and forgetting recent activity invalidates unfinished captures.": "Delade stillbilder från kameror upphör automatiskt att gälla, och om den senaste aktiviteten glöms blir oavslutade bildtagningar ogiltiga.",
+ "Position this garden corner precisely": "Placera detta trädgårdshörn exakt",
+ "Measure from the current left and top edges to this corner. Use negative values beyond those edges. Leave mapped levels, gates and fittings clear.": "Mät från den nuvarande vänstra och övre kanten till hörnet. Använd negativa värden utanför kanterna. Håll kartlagda nivåer, grindar och inredning fria.",
+ "Preview garden corner": "Förhandsgranska trädgårdshörnet",
+ "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Välj ett giltigt trädgårdshörn som håller befintliga nivåer, grindar och inredning fria.",
+ "Turn on {a}? It's off now.": "Slå på {a}? Den är av nu.",
+ "Turn off {a}? It's on now.": "Slå av {a}? Den är på nu.",
+ "The setting change is queued, not saved yet.": "Ändringen ligger i kö och har ännu inte sparats."
 }

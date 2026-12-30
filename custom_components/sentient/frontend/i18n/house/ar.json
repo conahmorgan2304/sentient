@@ -2557,5 +2557,18 @@
  "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "يمكن لطبيب الإعداد التعرف على استخدام Frigate الحديث والمتحقق منه عبر MQTT فقط دون اعتبار رسالة قديمة محتفظ بها انقطاعاً للخدمة.",
  "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "يمكن للطلبات الحديثة المتطابقة للملخص المكتوب إعادة استخدام النتيجة المحتفظ بها نفسها عندما تتطابق الأدلة والمزوّد.",
  "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "تُعطى الأولوية للأدلة الحديثة على تدفق المياه المستمر مقارنة بأنماط التسرب القديمة، وتستخدم الليالي المتعادلة الوسيط الحقيقي.",
- "Appliance run progress unverified: ": "تقدّم دورة الجهاز غير مؤكد: "
+ "Appliance run progress unverified: ": "تقدّم دورة الجهاز غير مؤكد: ",
+ "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "لا تُحتفظ بأدلة تخطّي الإعلانات إلا للقواعد المفعّلة، وتُمسح عندما يصبح المصدر غير مؤكد.",
+ "Failed historical lookups remain visible in reliability history after a restart.": "تظل عمليات البحث السابقة الفاشلة ظاهرة في سجل الموثوقية بعد إعادة التشغيل.",
+ "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "تنتظر فحوص عتبة الباب متعددة المناطق حتى تصبح جميع المناطق المهيّأة خالية قبل إنفاق تكلفة البحث عن طرد.",
+ "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "تتطلب تغييرات الإعدادات الدائمة بالصوت مسؤولاً مسجّل الدخول وتأكيداً منفصلاً مرتبطاً بالطلب الأصلي.",
+ "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "معاينة القياسات الدقيقة لزاوية منفردة في الحديقة دون تحريك التجهيزات الموجودة أو المستويات الأخرى.",
+ "Shared camera stills expire automatically, and forgetting recent activity invalidates unfinished captures.": "تنتهي صلاحية لقطات الكاميرات المشتركة تلقائياً، ويؤدي نسيان النشاط الأخير إلى إبطال عمليات الالتقاط غير المكتملة.",
+ "Position this garden corner precisely": "اضبط موضع زاوية الحديقة بدقة",
+ "Measure from the current left and top edges to this corner. Use negative values beyond those edges. Leave mapped levels, gates and fittings clear.": "قِس من الحافتين اليسرى والعليا الحاليتين إلى هذه الزاوية. استخدم قيماً سالبة خارج هاتين الحافتين. اترك المستويات المرسومة والبوابات والتجهيزات خالية.",
+ "Preview garden corner": "معاينة زاوية الحديقة",
+ "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "اختر زاوية صالحة للحديقة تُبقي المستويات والبوابات والتجهيزات الموجودة خالية من العوائق.",
+ "Turn on {a}? It's off now.": "هل تريد تشغيل {a}؟ إنه متوقف الآن.",
+ "Turn off {a}? It's on now.": "هل تريد إيقاف {a}؟ إنه يعمل الآن.",
+ "The setting change is queued, not saved yet.": "تم وضع تغيير الإعداد في قائمة الانتظار، ولم يُحفظ بعد."
 }

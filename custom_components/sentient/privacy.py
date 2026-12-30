@@ -91,6 +91,7 @@ async def async_forget_recent(rt: Any, hours: float = 48) -> dict[str, Any]:
 def forget_recent(rt: Any, hours: float = 48, *, _registered: bool = False,
                   _since: Any = None, _until: float | None = None) -> dict[str, int]:
     from .language import clear_translations
+    from .live_frame import clear as clear_live_frames
 
     # During restart recovery, replay exactly the originally requested period;
     # do not erase activity created after the user asked to forget.
@@ -103,6 +104,7 @@ def forget_recent(rt: Any, hours: float = 48, *, _registered: bool = False,
         return when < since or (_until is not None and when.timestamp() > _until)
 
     clear_translations(rt.ai)
+    clear_live_frames(rt.speech.hass)
     if house_context := getattr(rt, "house_context", None):
         house_context.clear()
     if control := getattr(rt, "control", None):

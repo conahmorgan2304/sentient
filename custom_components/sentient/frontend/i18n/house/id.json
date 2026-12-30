@@ -2557,5 +2557,18 @@
  "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor dapat mengenali penggunaan Frigate terbaru yang terverifikasi melalui MQTT saja tanpa menganggap pesan lama yang dipertahankan sebagai gangguan.",
  "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "Permintaan ringkasan tertulis terbaru yang identik dapat menggunakan kembali hasil yang disimpan jika bukti dan penyedia masih cocok.",
  "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "Bukti terbaru aliran air berkelanjutan diprioritaskan dibanding pola kebocoran lama, dan malam dengan nilai sama menggunakan median yang sebenarnya.",
- "Appliance run progress unverified: ": "Kemajuan siklus perangkat belum terverifikasi: "
+ "Appliance run progress unverified: ": "Kemajuan siklus perangkat belum terverifikasi: ",
+ "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "Bukti pengumuman yang dilewati hanya disimpan untuk aturan yang diaktifkan dan dihapus ketika sumber menjadi tidak pasti.",
+ "Failed historical lookups remain visible in reliability history after a restart.": "Pencarian riwayat yang gagal tetap terlihat dalam riwayat keandalan setelah dimulai ulang.",
+ "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "Pemeriksaan beberapa zona di depan pintu menunggu semua zona yang dikonfigurasi kosong sebelum mengeluarkan biaya untuk mencari paket.",
+ "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "Perubahan pengaturan permanen melalui suara memerlukan administrator yang telah masuk dan konfirmasi terpisah yang terkait dengan permintaan asli.",
+ "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "Pratinjau ukuran tepat satu sudut taman tanpa memindahkan perlengkapan yang sudah ada atau tingkat lainnya.",
+ "Shared camera stills expire automatically, and forgetting recent activity invalidates unfinished captures.": "Gambar diam kamera yang dibagikan kedaluwarsa secara otomatis, dan melupakan aktivitas terbaru membatalkan pengambilan gambar yang belum selesai.",
+ "Position this garden corner precisely": "Posisikan sudut taman ini dengan tepat",
+ "Measure from the current left and top edges to this corner. Use negative values beyond those edges. Leave mapped levels, gates and fittings clear.": "Ukur dari tepi kiri dan atas saat ini ke sudut ini. Gunakan nilai negatif di luar tepi tersebut. Sisakan tingkat terpetakan, gerbang, dan perlengkapan tetap bebas.",
+ "Preview garden corner": "Pratinjau sudut taman",
+ "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Pilih sudut taman yang valid dan menjaga tingkat, gerbang, serta perlengkapan yang sudah ada tetap bebas.",
+ "Turn on {a}? It's off now.": "Aktifkan {a}? Saat ini nonaktif.",
+ "Turn off {a}? It's on now.": "Nonaktifkan {a}? Saat ini aktif.",
+ "The setting change is queued, not saved yet.": "Perubahan pengaturan sedang dalam antrean, belum disimpan."
 }

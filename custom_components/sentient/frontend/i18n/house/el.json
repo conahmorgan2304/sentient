@@ -2557,5 +2557,18 @@
  "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Το Setup Doctor μπορεί να αναγνωρίζει επαληθευμένη πρόσφατη χρήση του Frigate μόνο μέσω MQTT χωρίς να θεωρεί παλιό διατηρημένο μήνυμα ως διακοπή λειτουργίας.",
  "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "Πανομοιότυπα πρόσφατα αιτήματα γραπτής σύνοψης μπορούν να επαναχρησιμοποιούν το διατηρημένο αποτέλεσμα όταν τα στοιχεία και ο πάροχος παραμένουν ίδια.",
  "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "Τα πρόσφατα στοιχεία συνεχούς ροής νερού προηγούνται παλαιότερων μοτίβων διαρροής, ενώ στις ισόπαλες νύχτες χρησιμοποιείται η πραγματική διάμεσος.",
- "Appliance run progress unverified: ": "Μη επαληθευμένη πρόοδος λειτουργίας συσκευής: "
+ "Appliance run progress unverified: ": "Μη επαληθευμένη πρόοδος λειτουργίας συσκευής: ",
+ "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "Τα στοιχεία παράλειψης ανακοινώσεων διατηρούνται μόνο για ενεργούς κανόνες και διαγράφονται όταν μια πηγή γίνεται αβέβαιη.",
+ "Failed historical lookups remain visible in reliability history after a restart.": "Οι αποτυχημένες αναζητήσεις ιστορικού παραμένουν ορατές στο ιστορικό αξιοπιστίας μετά από επανεκκίνηση.",
+ "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "Οι έλεγχοι πολλών ζωνών στην είσοδο περιμένουν να αδειάσουν όλες οι διαμορφωμένες ζώνες πριν επιβαρυνθούν με κόστος αναζήτησης δέματος.",
+ "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "Οι μόνιμες αλλαγές ρυθμίσεων μέσω φωνής απαιτούν συνδεδεμένο διαχειριστή και χωριστή επιβεβαίωση που συνδέεται με το αρχικό αίτημα.",
+ "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "Δείτε προεπισκόπηση ακριβών διαστάσεων για μια μεμονωμένη γωνία του κήπου χωρίς να μετακινήσετε υπάρχοντα αντικείμενα ή άλλα επίπεδα.",
+ "Shared camera stills expire automatically, and forgetting recent activity invalidates unfinished captures.": "Οι κοινοποιημένες στατικές εικόνες κάμερας λήγουν αυτόματα και η διαγραφή πρόσφατης δραστηριότητας ακυρώνει τις ημιτελείς λήψεις.",
+ "Position this garden corner precisely": "Τοποθετήστε με ακρίβεια αυτή τη γωνία κήπου",
+ "Measure from the current left and top edges to this corner. Use negative values beyond those edges. Leave mapped levels, gates and fittings clear.": "Μετρήστε από την τρέχουσα αριστερή και επάνω πλευρά έως αυτή τη γωνία. Χρησιμοποιήστε αρνητικές τιμές έξω από αυτά τα όρια. Αφήστε ελεύθερα τα χαρτογραφημένα επίπεδα, τις πύλες και τα εξαρτήματα.",
+ "Preview garden corner": "Προεπισκόπηση γωνίας κήπου",
+ "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Επιλέξτε έγκυρη γωνία κήπου που διατηρεί ελεύθερα τα υπάρχοντα επίπεδα, τις πύλες και τα εξαρτήματα.",
+ "Turn on {a}? It's off now.": "Να ενεργοποιήσω το {a}; Είναι απενεργοποιημένο τώρα.",
+ "Turn off {a}? It's on now.": "Να απενεργοποιήσω το {a}; Είναι ενεργοποιημένο τώρα.",
+ "The setting change is queued, not saved yet.": "Η αλλαγή ρύθμισης βρίσκεται σε αναμονή και δεν έχει αποθηκευτεί ακόμα."
 }

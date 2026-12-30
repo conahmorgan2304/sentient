@@ -2557,5 +2557,18 @@
  "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor יכול לזהות שימוש עדכני ומאומת ב-Frigate דרך MQTT בלבד, בלי לפרש הודעה ישנה שנשמרה כהפסקת שירות.",
  "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "בקשות עדכניות וזהות לסיכום כתוב יכולות לעשות שימוש חוזר בתוצאה השמורה כל עוד הראיות והספק תואמים.",
  "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "ראיות עדכניות לזרימת מים מתמשכת מקבלות עדיפות על דפוסי דליפה ישנים, ולילות עם ערכים שווים משתמשים בחציון האמיתי.",
- "Appliance run progress unverified: ": "התקדמות מחזור המכשיר לא אומתה: "
+ "Appliance run progress unverified: ": "התקדמות מחזור המכשיר לא אומתה: ",
+ "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "ראיות לדילוג על הודעות נשמרות רק עבור כללים פעילים ונמחקות כשהמקור נעשה לא ודאי.",
+ "Failed historical lookups remain visible in reliability history after a restart.": "חיפושים כושלים בנתוני עבר נשארים גלויים בהיסטוריית האמינות לאחר הפעלה מחדש.",
+ "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "בדיקות מרובות אזורים ליד הדלת ממתינות עד שכל האזורים שהוגדרו פנויים לפני הוצאת כסף על חיפוש חבילה.",
+ "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "שינויים קבועים בהגדרות באמצעות הקול דורשים מנהל מערכת מחובר ואישור נפרד המקושר לבקשה המקורית.",
+ "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "הציגו תצוגה מקדימה של מידות מדויקות לפינה בודדת בגינה בלי להזיז פריטים קיימים או מפלסים אחרים.",
+ "Shared camera stills expire automatically, and forgetting recent activity invalidates unfinished captures.": "תמונות מצלמה משותפות פגות אוטומטית, ושכחת פעילות אחרונה מבטלת צילומים שטרם הושלמו.",
+ "Position this garden corner precisely": "מיקום מדויק של פינת הגינה הזאת",
+ "Measure from the current left and top edges to this corner. Use negative values beyond those edges. Leave mapped levels, gates and fittings clear.": "מדדו מהקצה השמאלי והעליון הנוכחיים עד לפינה הזאת. השתמשו בערכים שליליים מעבר לקצוות אלה. השאירו מפלסים ממופים, שערים ומתקנים פנויים.",
+ "Preview garden corner": "תצוגה מקדימה של פינת הגינה",
+ "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "בחרו פינת גינה תקינה המשאירה מפלסים, שערים ומתקנים קיימים פנויים.",
+ "Turn on {a}? It's off now.": "להפעיל את {a}? כרגע הוא כבוי.",
+ "Turn off {a}? It's on now.": "לכבות את {a}? כרגע הוא מופעל.",
+ "The setting change is queued, not saved yet.": "שינוי ההגדרה ממתין בתור ועדיין לא נשמר."
 }

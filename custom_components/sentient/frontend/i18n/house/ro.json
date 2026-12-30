@@ -2557,5 +2557,18 @@
  "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor poate recunoaște utilizarea recentă și verificată a Frigate exclusiv prin MQTT, fără a interpreta un mesaj vechi reținut ca întrerupere.",
  "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "Solicitările recente identice de rezumate scrise pot reutiliza rezultatul păstrat când dovezile și furnizorul încă se potrivesc.",
  "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "Dovezile recente privind fluxul susținut de apă au prioritate față de modelele vechi de scurgeri, iar nopțile la egalitate folosesc mediana reală.",
- "Appliance run progress unverified: ": "Progresul ciclului aparatului nu a fost verificat: "
+ "Appliance run progress unverified: ": "Progresul ciclului aparatului nu a fost verificat: ",
+ "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "Dovezile privind anunțurile omise sunt păstrate doar pentru regulile activate și șterse când o sursă devine incertă.",
+ "Failed historical lookups remain visible in reliability history after a restart.": "Căutările istorice eșuate rămân vizibile în istoricul de fiabilitate după o repornire.",
+ "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "Verificările mai multor zone din fața ușii așteaptă eliberarea tuturor zonelor configurate înainte de a cheltui pentru căutarea unui colet.",
+ "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "Modificările permanente ale setărilor prin voce necesită un administrator autentificat și o confirmare separată legată de solicitarea inițială.",
+ "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "Previzualizați măsurătorile precise pentru un singur colț al grădinii, fără a muta amenajările existente sau alte niveluri.",
+ "Shared camera stills expire automatically, and forgetting recent activity invalidates unfinished captures.": "Imaginile statice partajate de la camere expiră automat, iar uitarea activității recente invalidează capturile nefinalizate.",
+ "Position this garden corner precisely": "Amplasați precis acest colț al grădinii",
+ "Measure from the current left and top edges to this corner. Use negative values beyond those edges. Leave mapped levels, gates and fittings clear.": "Măsurați de la marginile actuale din stânga și de sus până la acest colț. Folosiți valori negative dincolo de aceste margini. Lăsați libere nivelurile desenate, porțile și elementele existente.",
+ "Preview garden corner": "Previzualizați colțul grădinii",
+ "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Alegeți un colț valid al grădinii care să lase libere nivelurile, porțile și elementele existente.",
+ "Turn on {a}? It's off now.": "Activez {a}? Acum este dezactivat.",
+ "Turn off {a}? It's on now.": "Dezactivez {a}? Acum este activat.",
+ "The setting change is queued, not saved yet.": "Modificarea setării este în așteptare și nu a fost salvată încă."
 }

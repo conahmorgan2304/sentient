@@ -251,3 +251,149 @@ async def test_reconfiguration_discards_an_inflight_visitor_look(hass):
         release.set()
     await hass.async_block_till_done()
     assert not visitors.log and not visitors.parcel_waiting
+
+
+SECOND_ZONE = "binary_sensor.second_doorstep"
+
+
+async def _multi_house(hass):
+    for entity in (ZONE, SECOND_ZONE, DOOR):
+        hass.states.async_set(entity, "off")
+    return await _setup(hass, doorstep_sensors=[ZONE, SECOND_ZONE], zone_door_sensors=[DOOR], zone_visits=False)
+
+
+async def test_multizone_reoccupation_cancels_paid_look_until_all_clear(hass, freezer):
+    entry = await _multi_house(hass)
+    rt = entry.runtime_data
+    calls = _ai(hass, [PRESENT])
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    await _state(hass, ZONE, "on")
+    await _state(hass, ZONE, "off")
+    await _advance(hass, freezer, 3)
+    # The original clear observation is no longer true; don't look at a
+    # parcel someone might still be carrying on the second zone.
+    await _state(hass, SECOND_ZONE, "on")
+    await _advance(hass, freezer, 8)
+    assert not _tasks(calls) and not rt.visitors.parcel_waiting and not said
+    await _state(hass, SECOND_ZONE, "off")
+    await _advance(hass, freezer, 9)
+    assert not _tasks(calls)
+    await _advance(hass, freezer, 2)
+    assert _tasks(calls) == ["Sentient: anything left on the doorstep?"]
+    assert rt.ai.counts["doorbell"] == 1
+    assert rt.visitors.parcel_waiting and len(said) == 1
+
+
+@pytest.mark.parametrize("lost", ["unknown", "unavailable"])
+async def test_multizone_unknown_sensor_cannot_prove_a_departure_or_trigger_paid_look(hass, freezer, lost):
+    entry = await _multi_house(hass)
+    calls = _ai(hass, [PRESENT])
+    await _state(hass, ZONE, "on")
+    await _state(hass, ZONE, "off")
+    await _advance(hass, freezer, 3)
+    await _state(hass, SECOND_ZONE, lost)
+    await _advance(hass, freezer, 8)
+    assert not _tasks(calls) and not entry.runtime_data.visitors.parcel_waiting
+    await _state(hass, SECOND_ZONE, "off")  # recovery is not observed departure
+    await _advance(hass, freezer, 11)
+    assert not _tasks(calls)
+    await _state(hass, ZONE, "on")
+    await _state(hass, ZONE, "off")
+    await _advance(hass, freezer, 11)
+    assert _tasks(calls) == ["Sentient: anything left on the doorstep?"]
+    assert entry.runtime_data.visitors.parcel_waiting
+
+
+async def test_multizone_ring_during_queued_departure_uses_only_its_own_delivery_check(hass, freezer):
+    entry = await _multi_house(hass)
+    calls = _ai(hass, [DELIVERY, PRESENT])
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    await _state(hass, ZONE, "on")
+    await _state(hass, ZONE, "off")
+    await _advance(hass, freezer, 3)
+    await _state(hass, BELL, "on")
+    assert _tasks(calls) == ["Sentient: who's at the door"]  # no delay for first doorbell look
+    await _advance(hass, freezer, 11)
+    assert _tasks(calls) == ["Sentient: who's at the door"] and not said
+    await _advance(hass, freezer, 180)
+    assert _tasks(calls) == ["Sentient: who's at the door", "Sentient: parcel left?"]
+    assert entry.runtime_data.visitors.log[0]["parcel_left"] and len(said) == 1
+
+
+async def test_multizone_new_visit_after_existing_cooldown_has_its_own_look(hass, freezer):
+    entry = await _multi_house(hass)
+    calls = _ai(hass, [{"parcel_left": False}, PRESENT])
+    await _state(hass, ZONE, "on")
+    await _state(hass, ZONE, "off")
+    await _advance(hass, freezer, 11)
+    assert len(_tasks(calls)) == 1 and not entry.runtime_data.visitors.parcel_waiting
+    # A genuinely later visit must still get its own fresh evidence. No
+    # new cross-visit cooldown or reuse of an empty previous picture.
+    await _advance(hass, freezer, 121)
+    await _state(hass, SECOND_ZONE, "on")
+    await _state(hass, SECOND_ZONE, "off")
+    await _advance(hass, freezer, 11)
+    assert len(_tasks(calls)) == 2 and entry.runtime_data.visitors.parcel_waiting
+
+
+async def test_multizone_inflight_look_discarded_on_reoccupation(hass, freezer):
+    entry = await _multi_house(hass)
+    visitors = entry.runtime_data.visitors
+    started, release = asyncio.Event(), asyncio.Event()
+    calls = []
+    said = async_mock_service(hass, "assist_satellite", "announce")
+
+    async def generate(call):
+        calls.append(call)
+        started.set()
+        await release.wait()
+        return {"data": PRESENT}
+
+    hass.services.async_register("ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY)
+    await _state(hass, ZONE, "on")
+    await _state(hass, ZONE, "off")
+    freezer.tick(timedelta(seconds=11))
+    async_fire_time_changed(hass)
+    try:
+        await asyncio.wait_for(started.wait(), 2)
+        hass.states.async_set(SECOND_ZONE, "on")
+        await asyncio.sleep(0)
+        await asyncio.sleep(0)
+    finally:
+        release.set()
+    await hass.async_block_till_done()
+    assert len(_tasks(calls)) == 1
+    assert not visitors.parcel_waiting and not visitors.log and not said
+
+
+@pytest.mark.parametrize("attr", ["restored", "assumed_state"])
+@pytest.mark.parametrize("when", ["before", "during"])
+async def test_multizone_uncertain_off_does_not_prove_clear_or_resurrect_departure(hass, freezer, attr, when):
+    entry = await _multi_house(hass)
+    calls = _ai(hass, [PRESENT])
+
+    async def report(state, attrs=None):
+        hass.states.async_set(SECOND_ZONE, state, attrs or {})
+        await hass.async_block_till_done()
+
+    if when == "before":
+        await report("off", {attr: True})
+    await _state(hass, ZONE, "on")
+    await _state(hass, ZONE, "off")
+    if when == "during":
+        await _advance(hass, freezer, 3)
+        await report("off", {attr: True})  # attribute-only loss of confidence
+    await report("off")  # genuine OFF alone is not a departure
+    await _advance(hass, freezer, 11)
+    assert not _tasks(calls) and not entry.runtime_data.visitors.parcel_waiting
+
+    await report("on", {attr: True})
+    await report("off")  # uncertain old ON cannot establish a departure
+    await _advance(hass, freezer, 11)
+    assert not _tasks(calls)
+
+    await report("on")
+    await report("off")
+    await _advance(hass, freezer, 11)
+    assert _tasks(calls) == ["Sentient: anything left on the doorstep?"]
+    assert entry.runtime_data.visitors.parcel_waiting

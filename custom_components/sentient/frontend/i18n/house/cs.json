@@ -2557,5 +2557,18 @@
  "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor dokáže rozpoznat ověřené nedávné používání Frigate pouze přes MQTT, aniž by starou uchovanou zprávu považoval za výpadek.",
  "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "Totožné nedávné požadavky na písemný souhrn mohou znovu použít uchovaný výsledek, pokud stále souhlasí důkazy a poskytovatel.",
  "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "Nedávné důkazy o trvalém průtoku vody mají přednost před staršími vzorci úniků; při shodných nocích se používá skutečný medián.",
- "Appliance run progress unverified: ": "Průběh běhu spotřebiče neověřen: "
+ "Appliance run progress unverified: ": "Průběh běhu spotřebiče neověřen: ",
+ "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "Doklady o vynechání oznámení se uchovávají pouze pro aktivní pravidla a mažou se, jakmile je zdroj nejistý.",
+ "Failed historical lookups remain visible in reliability history after a restart.": "Neúspěšná vyhledávání historických údajů zůstávají po restartu viditelná v historii spolehlivosti.",
+ "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "Kontroly více zón před dveřmi čekají, až budou všechny nastavené zóny volné, než se zaplatí za hledání zásilky.",
+ "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "Trvalé změny nastavení hlasem vyžadují přihlášeného správce a samostatné potvrzení svázané s původním požadavkem.",
+ "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "Zobrazte náhled přesných rozměrů jednotlivého rohu zahrady bez přesunutí stávajícího vybavení nebo jiných úrovní.",
+ "Shared camera stills expire automatically, and forgetting recent activity invalidates unfinished captures.": "Platnost sdílených snímků z kamer automaticky vyprší a zapomenutí nedávné aktivity zneplatní nedokončené snímání.",
+ "Position this garden corner precisely": "Přesně umístit tento roh zahrady",
+ "Measure from the current left and top edges to this corner. Use negative values beyond those edges. Leave mapped levels, gates and fittings clear.": "Měřte od současného levého a horního okraje k tomuto rohu. Za těmito okraji používejte záporné hodnoty. Nezakrývejte zakreslené úrovně, branky ani vybavení.",
+ "Preview garden corner": "Náhled rohu zahrady",
+ "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Zvolte platný roh zahrady, který ponechá stávající úrovně, branky i vybavení volné.",
+ "Turn on {a}? It's off now.": "Zapnout {a}? Nyní je vypnuto.",
+ "Turn off {a}? It's on now.": "Vypnout {a}? Nyní je zapnuto.",
+ "The setting change is queued, not saved yet.": "Změna nastavení je ve frontě, zatím není uložena."
 }

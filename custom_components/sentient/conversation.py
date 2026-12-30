@@ -1183,6 +1183,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                                                or bool(SECURITY_OFFER.search(text))),
                          defer=lambda text: bool(explicit_completion(text) or (
                              unchecked and not (TURN.get(None) or {}).get("looked_up"))
+                             or bool((TURN.get(None) or {}).get("voice_setting_receipt"))
                              or self._doubtful(user_input, text, log)),
                          suppress=lambda: bool((TURN.get(None) or {}).get("camera_checked"))) as watch:
             result = await self._async_process_impl(user_input)
@@ -1765,6 +1766,18 @@ class BackedUpAgent(conversation.ConversationEntity):
             current_request.reset(token)
             turn_flags.reset(ftoken)
             voice_id.current_speaker.reset(stoken)
+        if (setting_receipt := (TURN.get(None) or {}).get("voice_setting_receipt")) is not None:
+            from .voice_settings import spoken as setting_spoken
+
+            if result.response.response_type != intent.IntentResponseType.ERROR:
+                text = await setting_spoken(self.hass, setting_receipt, self._reply_language(user_input) or user_input.language)
+                self._replace_reply(result, spoken_text(result.response), text)
+                result.continue_conversation = bool(setting_receipt.get("waiting"))
+                proposal = setting_receipt.get("proposal")
+                if (proposal is not None and result.conversation_id == proposal.scope[0]
+                        and user_input.context.id == proposal.context_id):
+                    proposal.presented = True
+                flags["local_action_reply"] = True  # already rendered in the house language
         if flags.get("hand_off"):
             # a story (or anything long) is now playing on this speaker: say the one line and stop listening, so
             # the satellite isn't waiting for an answer over the top of it and no "anything else?" is added
@@ -1939,6 +1952,13 @@ class BackedUpAgent(conversation.ConversationEntity):
         draft = (getattr(self._entry.runtime_data, "telegram_pending", None) or {}).get(
             (f"{key[2]}|{key[1]}", conversation_id))
         if draft is not None and draft.until > monotonic():
+            return True
+        # A settings read-back is scoped to this same signed-in principal and
+        # origin; the tool independently verifies the exact next user turn.
+        setting_offer = getattr(self._entry.runtime_data, "voice_setting_offers", {}).get(
+            (conversation_id, key[2], key[1], user_input.satellite_id))
+        if (setting_offer is not None and setting_offer.presented and setting_offer.expires > monotonic()
+                and self._last_said(user_input) == setting_offer.read_back):
             return True
         parts = sentences(question)
         last = parts[-1] if parts else ""

@@ -15,6 +15,14 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.36.0": [
+        "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.",
+        "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.",
+        "Shared camera stills expire automatically, and forgetting recent activity invalidates unfinished captures.",
+        "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.",
+        "Failed historical lookups remain visible in reliability history after a restart.",
+        "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.",
+    ],
     "2.35.0": [
         "Eight new decorative garden and household objects, including a tree, parasol, storage box, compost bin, wheelbarrow, trellis arch, litter tray and dressing table.",
         "Recorded counts must match the day named in a reply, not just the right device.",
