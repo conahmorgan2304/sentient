@@ -2757,5 +2757,21 @@
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "คำแนะนำเรื่องสภาพอากาศใช้ข้อมูลเซ็นเซอร์สำหรับสัตว์ที่กำหนดไว้ และคำเตือนเรื่องอากาศจะจำช่วงเวลารอหลังรีสตาร์ต",
  "The closed 3D house no longer has a gap between floors.": "บ้าน 3D แบบปิดไม่มีช่องว่างระหว่างชั้นอีกต่อไป",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "ไฟที่แปลงมาจากสวิตช์จะถูกรวมในการนับไฟตามห้องและชั้นโดยไม่นับซ้ำ",
- "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "บ้านสามมิติแบบปิดมีผนังภายนอกต่อเนื่องกัน และการประกาศในห้องกับการควบคุมลำโพงที่ไม่ได้เล่นเสียงมีความน่าเชื่อถือขึ้น"
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "บ้านสามมิติแบบปิดมีผนังภายนอกต่อเนื่องกัน และการประกาศในห้องกับการควบคุมลำโพงที่ไม่ได้เล่นเสียงมีความน่าเชื่อถือขึ้น",
+ "Granite": "หินแกรนิต",
+ "Interior wall finishes": "การตกแต่งผนังภายใน",
+ "Room wall finish": "การตกแต่งผนังห้อง",
+ "Two-tone": "สองสี",
+ "Checker border": "ขอบลายตารางหมากรุก",
+ "Wooden border": "ขอบไม้",
+ "Horizontal metallic stripes": "แถบโลหะแนวนอน",
+ "Gaming pixels": "พิกเซลเกม",
+ "Upper colour": "สีด้านบน",
+ "Lower colour": "สีด้านล่าง",
+ "Accent colour": "สีเน้น",
+ "Same as the room": "เหมือนกับห้อง",
+ "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "ปรับแต่งผนังภายในแต่ละด้าน เพิ่มขอบตกแต่ง และเลือกสีเฟอร์นิเจอร์ภายใน บันได และพื้นหินแกรนิต",
+ "Wall": "ผนัง",
+ "Stair finish": "วัสดุปิดผิวบันได",
+ "The half landing uses the upper flight’s finish.": "ชานพักกลางใช้วัสดุปิดผิวเดียวกับบันไดช่วงบน"
 }

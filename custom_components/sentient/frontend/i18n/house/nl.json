@@ -2757,5 +2757,21 @@
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Weeradviezen gebruiken ingestelde diermetingen en luchtwaarschuwingen onthouden hun wachttijd na een herstart.",
  "The closed 3D house no longer has a gap between floors.": "Het gesloten 3D-huis heeft geen opening meer tussen de verdiepingen.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Van schakelaars omgezette lampen worden nu meegeteld per kamer en verdieping zonder dubbeltelling.",
- "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Het gesloten 3D-huis heeft een doorlopende gevel en kameraankondigingen en de bediening van inactieve luidsprekers zijn betrouwbaarder."
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Het gesloten 3D-huis heeft een doorlopende gevel en kameraankondigingen en de bediening van inactieve luidsprekers zijn betrouwbaarder.",
+ "Granite": "Graniet",
+ "Interior wall finishes": "Binnenwandafwerkingen",
+ "Room wall finish": "Wandafwerking van de kamer",
+ "Two-tone": "Tweekleurig",
+ "Checker border": "Geblokte sierrand",
+ "Wooden border": "Houten sierrand",
+ "Horizontal metallic stripes": "Horizontale metallic strepen",
+ "Gaming pixels": "Gamepixels",
+ "Upper colour": "Bovenste kleur",
+ "Lower colour": "Onderste kleur",
+ "Accent colour": "Accentkleur",
+ "Same as the room": "Zoals de kamer",
+ "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "Pas afzonderlijke binnenwanden aan, voeg decoratieve randen toe en kies kleuren voor binnenmeubels, trappen en granieten vloeren.",
+ "Wall": "Wand",
+ "Stair finish": "Trapafwerking",
+ "The half landing uses the upper flight’s finish.": "Het tussenbordes krijgt de afwerking van de bovenste trapvlucht."
 }

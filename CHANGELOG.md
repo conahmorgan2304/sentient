@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.44.7
+
+- **3D interior:** customise walls independently, with two-tone and decorative borders, textured stripe and gaming patterns; colour indoor furniture and appliance bodies, stair finishes and granite floors. Keep existing plans, geometry, device links and exterior styling intact unless specifically edited.
+
 ## 2.44.6
 
 - **3D exterior:** hide redundant slab outlines behind the closed shell and remove coincident wall-edge strokes while keeping real stepped ledges. Use continuous wall shading and material coordinates across floors; preserve open floor outlines.

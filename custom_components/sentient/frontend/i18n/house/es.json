@@ -2757,5 +2757,21 @@
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Los consejos meteorológicos usan las lecturas de animales configuradas y los avisos de aire recuerdan su intervalo de espera tras reiniciar.",
  "The closed 3D house no longer has a gap between floors.": "La casa 3D cerrada ya no tiene un hueco entre plantas.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Las luces convertidas desde interruptores se incluyen ahora en los recuentos por habitación y planta sin contarlas dos veces.",
- "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "La casa 3D cerrada tiene una fachada continua, y los anuncios en habitaciones y el control de altavoces inactivos son más fiables."
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "La casa 3D cerrada tiene una fachada continua, y los anuncios en habitaciones y el control de altavoces inactivos son más fiables.",
+ "Granite": "Granito",
+ "Interior wall finishes": "Acabados de paredes interiores",
+ "Room wall finish": "Acabado de paredes de la habitación",
+ "Two-tone": "Bicolor",
+ "Checker border": "Cenefa de damero",
+ "Wooden border": "Cenefa de madera",
+ "Horizontal metallic stripes": "Rayas metálicas horizontales",
+ "Gaming pixels": "Píxeles de videojuegos",
+ "Upper colour": "Color superior",
+ "Lower colour": "Color inferior",
+ "Accent colour": "Color de acento",
+ "Same as the room": "Igual que la habitación",
+ "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "Personaliza paredes interiores por separado, añade cenefas decorativas y elige colores para muebles, escaleras y suelos de granito.",
+ "Wall": "Pared",
+ "Stair finish": "Acabado de la escalera",
+ "The half landing uses the upper flight’s finish.": "El descansillo intermedio usa el acabado del tramo superior."
 }

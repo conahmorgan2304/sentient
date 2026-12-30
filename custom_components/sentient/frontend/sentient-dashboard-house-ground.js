@@ -676,6 +676,13 @@ export const finely = (way, step) => way.flatMap((p, i) => {
 });
 
 /* ---------- The stairs indoors ---------- */
+export const STAIR_FINISH_COLOURS = {carpet:"#b0b2b6",wood:"#503324"};
+/* Only an explicitly selected finish alters the existing stairs. */
+export function stairFinish(row) {
+  const look=row?.finish;
+  if(!look||!Object.hasOwn(STAIR_FINISH_COLOURS,look.is))return null;
+  return {is:look.is,colour:typeof look.colour==="string"&&/^#[0-9a-f]{6}$/.test(look.colour)?look.colour:STAIR_FINISH_COLOURS[look.is]};
+}
 /* Two flights side by side, going opposite ways, are one staircase with a half landing between them: the first goes up to the landing
    and the second goes on from there. Which is first: what was said in the layout (leg), or else the one drawn first. The lower floor
    shows the first and the landing, the floor above the second. leg 0: one flight, all the way up. */

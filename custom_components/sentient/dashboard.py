@@ -149,9 +149,21 @@ _PAINTABLE_OUTDOOR = {
     "shed", "box", "wheeliebin", "compostbin", "birdtable", "birdbath",
     "raisedplanter", "rabbitrun", "dogkennel", "sandpit",
 }
+# Indoor colour is only a decorative model-body override; the renderer keeps
+# appliance screens, knobs, handles, metal/glass trim and working indicators.
+_PAINTABLE_INDOOR = {
+    "sofa", "corner", "armchair", "footstool", "officechair", "low", "tv", "bookcase", "cabinet", "table", "chair",
+    "worktop", "sink", "cooker", "fridge", "washer", "bed", "bunk", "bedside", "wardrobe", "drawers", "desk", "cot",
+    "bath", "shower", "basin", "toilet", "radiator", "rug", "plant", "kettle", "coffee", "microwave", "toaster",
+    "purifier", "diffuser", "fan", "heater", "speaker", "vacuum", "kitchenbin", "shoerack", "coatstand", "laundrybasket",
+    "cattree", "littertray", "uprightpiano", "dressingtable", "dishwasher", "oven", "hood", "mixer", "winecooler",
+    "fireplace", "stove", "boiler", "aircon", "dehumidifier", "hoover", "console", "sidetable", "aquarium",
+    "standingmirror", "workbench", "toolchest",
+}
 _DECORATIVE_FENCE_HEIGHTS = {"woodfence": 1.5, "picket": .84, "metalrail": 1.24, "stonewall": .89}
-FLOORS = ("boards", "herringbone", "tiles", "checks", "hexagons", "carpet", "stripes", "marble", "plain", "photo")  # what a room's floor can be
-WALLS = ("plain", "stripes", "bricks", "panels", "tiles", "dots", "photo")
+FLOORS = ("boards", "herringbone", "tiles", "checks", "hexagons", "carpet", "stripes", "marble", "granite", "plain", "photo")  # what a room's floor can be
+WALLS = ("plain", "stripes", "bricks", "panels", "tiles", "dots", "photo", "twotone", "checkerborder", "woodborder", "metalstripes", "gaming")
+_WALL_ACCENTS = {"twotone", "checkerborder", "woodborder", "metalstripes", "gaming"}
 GROUND = ("grass", "paving", "blocks", "decking", "gravel", "asphalt", "soil", "photo")  # what a garden's ground can be
 OUTSIDE = ("plain", "bricks", "stone", "boards")  # what the outside walls can be made of
 BLINDS = ("roller", "venetian", "vertical", "roman", "curtains", "shutters")  # what can hang at a window or a glass door
@@ -294,6 +306,26 @@ def clean_plan(plan: dict[str, Any], *, validate_outline: bool = True) -> dict[s
                 raise wrong
             if exterior:
                 room["exterior"] = dict(exterior)
+        if not room.get("out") and "wall_sides" in row:
+            sides = row["wall_sides"]
+            if not isinstance(sides, dict):
+                raise wrong
+            kept_sides = {}
+            for side, look in sides.items():
+                if side not in ("N", "E", "S", "W") or not isinstance(look, dict):
+                    raise wrong
+                finish = {"is": one_of(look.get("is"), tuple(k for k in WALLS if k != "photo"))}
+                for key in ("colour", "accent"):
+                    if key not in look:
+                        continue
+                    if key == "accent" and finish["is"] not in _WALL_ACCENTS:
+                        raise wrong
+                    if not isinstance(look[key], str) or not _COLOUR.fullmatch(look[key]):
+                        raise wrong
+                    finish[key] = look[key]
+                kept_sides[side] = finish
+            if kept_sides:
+                room["wall_sides"] = kept_sides
         for part, kinds in (("floor", GROUND if room.get("out") else FLOORS), ("walls", WALLS)):  # what it is covered with: a pattern, a colour, or a photo
             look = row.get(part)
             if not look:
@@ -306,6 +338,12 @@ def clean_plan(plan: dict[str, Any], *, validate_outline: bool = True) -> dict[s
                     if not isinstance(look[key], str) or not allowed.match(look[key]):
                         raise wrong
                     kept_look[key] = look[key]
+            if part == "walls" and kept_look["is"] in _WALL_ACCENTS:
+                for key in ("colour", "accent"):
+                    if key in look:
+                        if not isinstance(look[key], str) or not _COLOUR.fullmatch(look[key]):
+                            raise wrong
+                        kept_look[key] = look[key]
             if look.get("size") is not None:  # how many metres one photo covers before it repeats
                 kept_look["size"] = number(look["size"], 0.2, 20)
             room[part] = kept_look
@@ -354,10 +392,25 @@ def clean_plan(plan: dict[str, Any], *, validate_outline: bool = True) -> dict[s
             elif row.get("uncover"):
                 opening["uncover"] = 1
         openings.append(opening)
-    stairs = [{"id": row["id"], "f": floor(row.get("f")), "r": box(row.get("r")),
-               "up": one_of(row.get("up"), ("N", "E", "S", "W")),
-               # of two flights with a half landing between them: which one this is
-               **({"leg": one_of(row["leg"], (1, 2))} if row.get("leg") else {})} for row in rows("stairs")]
+    stairs = []
+    for row in rows("stairs"):
+        stair = {"id": row["id"], "f": floor(row.get("f")), "r": box(row.get("r")),
+                 "up": one_of(row.get("up"), ("N", "E", "S", "W")),
+                 # of two flights with a half landing between them: which one this is
+                 **({"leg": one_of(row["leg"], (1, 2))} if row.get("leg") else {})}
+        if "finish" in row:
+            finish = row["finish"]
+            if not isinstance(finish, dict):
+                raise wrong
+            material = one_of(finish.get("is"), ("carpet", "wood"))
+            kept_finish = {"is": material}
+            if "colour" in finish:
+                colour = finish["colour"]
+                if not isinstance(colour, str) or not _COLOUR.fullmatch(colour):
+                    raise wrong
+                kept_finish["colour"] = colour
+            stair["finish"] = kept_finish
+        stairs.append(stair)
     items = []
     for row in rows("items"):
         item = {"id": row["id"], "kind": one_of(row.get("kind"), ITEM_KINDS + FURNITURE), "f": floor(row.get("f")), "r": box(row.get("r"))}
@@ -378,7 +431,7 @@ def clean_plan(plan: dict[str, Any], *, validate_outline: bool = True) -> dict[s
             height = number(row["height"], .2, 3)
             if height != _DECORATIVE_FENCE_HEIGHTS[item["kind"]]:
                 item["height"] = height
-        if item["kind"] in _PAINTABLE_OUTDOOR and "colour" in row:
+        if item["kind"] in (_PAINTABLE_OUTDOOR | _PAINTABLE_INDOOR) and "colour" in row:
             if not isinstance(row["colour"], str) or not _COLOUR.fullmatch(row["colour"]):
                 raise wrong
             item["colour"] = row["colour"]

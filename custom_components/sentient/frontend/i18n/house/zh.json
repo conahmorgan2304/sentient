@@ -2757,5 +2757,21 @@
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "天气建议使用已配置的动物相关读数，空气警告在重新启动后仍会记住等待间隔。",
  "The closed 3D house no longer has a gap between floors.": "闭合的 3D 房屋楼层之间不再有缝隙。",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "由开关转换的灯光现在会计入房间和楼层的灯光数量，且不会重复计数。",
- "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "封闭的 3D 房屋具有连续的外墙，房间播报和空闲扬声器控制也更可靠。"
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "封闭的 3D 房屋具有连续的外墙，房间播报和空闲扬声器控制也更可靠。",
+ "Granite": "花岗岩",
+ "Interior wall finishes": "内墙饰面",
+ "Room wall finish": "房间墙面饰面",
+ "Two-tone": "双色",
+ "Checker border": "棋盘格腰线",
+ "Wooden border": "木质腰线",
+ "Horizontal metallic stripes": "水平金属光泽条纹",
+ "Gaming pixels": "游戏像素",
+ "Upper colour": "上部颜色",
+ "Lower colour": "下部颜色",
+ "Accent colour": "强调色",
+ "Same as the room": "与房间相同",
+ "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "自定义单独的内墙、添加装饰腰线，并为室内家具、楼梯和花岗岩地板选择颜色。",
+ "Wall": "墙壁",
+ "Stair finish": "楼梯饰面",
+ "The half landing uses the upper flight’s finish.": "中间平台使用上段楼梯的饰面。"
 }

@@ -2757,5 +2757,21 @@
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Lời khuyên thời tiết dựa trên dữ liệu động vật đã cấu hình, và cảnh báo không khí ghi nhớ thời gian chờ sau khi khởi động lại.",
  "The closed 3D house no longer has a gap between floors.": "Ngôi nhà 3D đóng không còn khe hở giữa các tầng.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Đèn chuyển đổi từ công tắc nay được tính theo phòng và tầng mà không bị đếm hai lần.",
- "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Ngôi nhà 3D khép kín có mặt ngoài liền mạch, thông báo trong phòng và điều khiển loa đang rảnh đáng tin cậy hơn."
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Ngôi nhà 3D khép kín có mặt ngoài liền mạch, thông báo trong phòng và điều khiển loa đang rảnh đáng tin cậy hơn.",
+ "Granite": "Đá granite",
+ "Interior wall finishes": "Hoàn thiện tường nội thất",
+ "Room wall finish": "Hoàn thiện tường phòng",
+ "Two-tone": "Hai tông màu",
+ "Checker border": "Viền caro",
+ "Wooden border": "Viền gỗ",
+ "Horizontal metallic stripes": "Sọc kim loại ngang",
+ "Gaming pixels": "Pixel trò chơi",
+ "Upper colour": "Màu phía trên",
+ "Lower colour": "Màu phía dưới",
+ "Accent colour": "Màu nhấn",
+ "Same as the room": "Giống căn phòng",
+ "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "Tuỳ chỉnh từng tường nội thất, thêm viền trang trí và chọn màu cho đồ nội thất, cầu thang và sàn đá granite.",
+ "Wall": "Tường",
+ "Stair finish": "Vật liệu hoàn thiện cầu thang",
+ "The half landing uses the upper flight’s finish.": "Chiếu nghỉ giữa dùng vật liệu của vế thang phía trên."
 }

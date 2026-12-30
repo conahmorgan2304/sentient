@@ -2757,5 +2757,21 @@
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Hava durumu önerileri yapılandırılmış hayvan okumalarını kullanır, hava kalitesi uyarıları yeniden başlatmadan sonra bekleme süresini hatırlar.",
  "The closed 3D house no longer has a gap between floors.": "Kapalı 3B evde artık katlar arasında boşluk yok.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Anahtarlardan dönüştürülen ışıklar artık oda ve kat ışık sayımlarına iki kez sayılmadan dahil ediliyor.",
- "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Kapalı 3B evin dış cephesi kesintisiz, oda anonsları ve boşta olan hoparlör kontrolleri daha güvenilir."
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Kapalı 3B evin dış cephesi kesintisiz, oda anonsları ve boşta olan hoparlör kontrolleri daha güvenilir.",
+ "Granite": "Granit",
+ "Interior wall finishes": "İç duvar kaplamaları",
+ "Room wall finish": "Odanın duvar kaplaması",
+ "Two-tone": "İki renkli",
+ "Checker border": "Damalı bordür",
+ "Wooden border": "Ahşap bordür",
+ "Horizontal metallic stripes": "Yatay metalik çizgiler",
+ "Gaming pixels": "Oyun pikselleri",
+ "Upper colour": "Üst renk",
+ "Lower colour": "Alt renk",
+ "Accent colour": "Vurgu rengi",
+ "Same as the room": "Odayla aynı",
+ "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "İç duvarları ayrı ayrı özelleştirin, dekoratif bordürler ekleyin ve iç mekân mobilyaları, merdivenler ve granit zeminler için renk seçin.",
+ "Wall": "Duvar",
+ "Stair finish": "Merdiven kaplaması",
+ "The half landing uses the upper flight’s finish.": "Ara sahanlık üst merdiven kolunun kaplamasını kullanır."
 }

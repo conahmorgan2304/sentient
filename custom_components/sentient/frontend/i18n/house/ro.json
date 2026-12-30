@@ -2757,5 +2757,21 @@
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Sfaturile meteo folosesc citirile configurate pentru animale, iar avertizările privind aerul păstrează intervalul de așteptare după repornire.",
  "The closed 3D house no longer has a gap between floors.": "Casa 3D închisă nu mai are un spațiu gol între etaje.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Luminile convertite din întrerupătoare sunt acum incluse în numărătoarea pe camere și etaje, fără dublă numărare.",
- "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Casa 3D închisă are o fațadă continuă, iar anunțurile în camere și comenzile difuzoarelor inactive sunt mai fiabile."
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Casa 3D închisă are o fațadă continuă, iar anunțurile în camere și comenzile difuzoarelor inactive sunt mai fiabile.",
+ "Granite": "Granit",
+ "Interior wall finishes": "Finisaje pentru pereți interiori",
+ "Room wall finish": "Finisajul pereților camerei",
+ "Two-tone": "Bicolor",
+ "Checker border": "Bordură în carouri",
+ "Wooden border": "Bordură din lemn",
+ "Horizontal metallic stripes": "Dungi metalice orizontale",
+ "Gaming pixels": "Pixeli de joc",
+ "Upper colour": "Culoare superioară",
+ "Lower colour": "Culoare inferioară",
+ "Accent colour": "Culoare de accent",
+ "Same as the room": "La fel ca în cameră",
+ "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "Personalizează fiecare perete interior, adaugă borduri decorative și alege culorile mobilierului, scărilor și podelelor din granit.",
+ "Wall": "Perete",
+ "Stair finish": "Finisajul scării",
+ "The half landing uses the upper flight’s finish.": "Podestul intermediar folosește finisajul rampei superioare."
 }

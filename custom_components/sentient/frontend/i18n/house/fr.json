@@ -2757,5 +2757,21 @@
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Les conseils météo utilisent les relevés configurés pour les animaux, et les alertes sur l’air conservent leur délai après un redémarrage.",
  "The closed 3D house no longer has a gap between floors.": "La maison 3D fermée n’a plus d’espace vide entre les étages.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Les lumières converties à partir d'interrupteurs sont désormais comptées dans les pièces et les étages sans double comptage.",
- "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "La maison 3D fermée a une façade continue, et les annonces dans les pièces et les commandes des enceintes inactives sont plus fiables."
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "La maison 3D fermée a une façade continue, et les annonces dans les pièces et les commandes des enceintes inactives sont plus fiables.",
+ "Granite": "Granit",
+ "Interior wall finishes": "Revêtements muraux intérieurs",
+ "Room wall finish": "Revêtement mural de la pièce",
+ "Two-tone": "Bicolore",
+ "Checker border": "Frise damier",
+ "Wooden border": "Frise en bois",
+ "Horizontal metallic stripes": "Rayures métalliques horizontales",
+ "Gaming pixels": "Pixels de jeu vidéo",
+ "Upper colour": "Couleur du haut",
+ "Lower colour": "Couleur du bas",
+ "Accent colour": "Couleur d’accentuation",
+ "Same as the room": "Comme la pièce",
+ "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "Personnalisez chaque mur intérieur, ajoutez des frises décoratives et choisissez les couleurs des meubles, des escaliers et des sols en granit.",
+ "Wall": "Mur",
+ "Stair finish": "Revêtement de l’escalier",
+ "The half landing uses the upper flight’s finish.": "Le palier intermédiaire reprend le revêtement de la volée supérieure."
 }

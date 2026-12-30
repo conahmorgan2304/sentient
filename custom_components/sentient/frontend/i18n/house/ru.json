@@ -2757,5 +2757,21 @@
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Советы о погоде учитывают настроенные показания датчиков для животных, а предупреждения о воздухе сохраняют интервал ожидания после перезапуска.",
  "The closed 3D house no longer has a gap between floors.": "В закрытом 3D-доме больше нет зазора между этажами.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Светильники, преобразованные из выключателей, теперь учитываются в комнатах и на этажах без двойного подсчёта.",
- "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "У закрытого 3D-дома теперь цельный фасад, а объявления в комнатах и управление неактивными динамиками стали надёжнее."
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "У закрытого 3D-дома теперь цельный фасад, а объявления в комнатах и управление неактивными динамиками стали надёжнее.",
+ "Granite": "Гранит",
+ "Interior wall finishes": "Отделка внутренних стен",
+ "Room wall finish": "Отделка стен комнаты",
+ "Two-tone": "Двухцветная",
+ "Checker border": "Шахматный бордюр",
+ "Wooden border": "Деревянный бордюр",
+ "Horizontal metallic stripes": "Горизонтальные металлические полосы",
+ "Gaming pixels": "Игровые пиксели",
+ "Upper colour": "Верхний цвет",
+ "Lower colour": "Нижний цвет",
+ "Accent colour": "Акцентный цвет",
+ "Same as the room": "Как в комнате",
+ "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "Настраивайте отдельные внутренние стены, добавляйте декоративные бордюры и выбирайте цвета мебели, лестниц и гранитных полов.",
+ "Wall": "Стена",
+ "Stair finish": "Отделка лестницы",
+ "The half landing uses the upper flight’s finish.": "Промежуточная площадка использует отделку верхнего марша."
 }

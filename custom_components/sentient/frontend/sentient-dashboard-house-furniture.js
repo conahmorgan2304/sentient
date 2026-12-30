@@ -15,6 +15,7 @@ const [, OAK, DARK, CLOTH, LINEN, QUILT, WHITE, STEEL, GLASS, LEAF, CLAY, BRIGHT
 /* A block: [x0, y0, z0, x1, y1, z1, shade, stuff]. `bit` is a small detail: no glowing edge of its own, and no shadow worth
    working out. `round` 1 stands up like a tin, `round` 2 faces forwards like a dial; `top` is how wide a tin is at its top. */
 const box = (x0, y0, z0, x1, y1, z1, shade = 1, stuff = 0) => [x0, y0, z0, x1, y1, z1, shade, stuff];
+const body = (block) => Object.assign(block, {paintBody:1});
 const bit = (...block) => Object.assign(box(...block), {bit:1});
 const tin = (x, z, r, y0, y1, shade = 1, stuff = 0, top = 1) => Object.assign(box(x - r, y0, z - r, x + r, y1, z + r, shade, stuff), {round:1, top, bit:1});
 const dial = (x, y, r, z0, z1, shade = 1, stuff = 0) => Object.assign(box(x - r, y - r, z0, x + r, y + r, z1, shade, stuff), {round:2, bit:1});
@@ -90,10 +91,10 @@ export const FURNITURE = {
   sink:["Sink", .8, .6, (w, d) => [...unit(w, d), ...doors(w, .12, .84, d - .04, 1, WHITE), bit(w * .08, .9, d * .2, w * .92, .908, d * .9, 1.25, STEEL), bit(w * .13, .908, d * .27, w * .58, .911, d * .84, .4, STEEL),
     ...[0, 1, 2, 3].map((i) => bit(w * (.65 + i * .06), .908, d * .3, w * (.65 + i * .06) + .012, .914, d * .82, .7, STEEL)), tin(w * .355, d * .55, .025, .911, .914, 1.5, STEEL),
     tin(w * .36, d * .14, .022, .9, 1.14, 1.5, STEEL), bit(w * .36 - .014, 1.12, d * .14, w * .36 + .014, 1.148, d * .48, 1.5, STEEL), bit(w * .36 - .014, 1.06, d * .48 - .028, w * .36 + .014, 1.12, d * .48, 1.5, STEEL), bit(w * .36 + .03, .96, d * .12, w * .36 + .09, .98, d * .16, 1.4, STEEL)]],
-  cooker:["Cooker", .6, .6, (w, d) => [box(0, .05, 0, w, .88, d - .03, 1.1, STEEL), bit(.03, 0, .03, w - .03, .05, d - .08, .5, GLASS), box(0, .88, 0, w, .905, d, 1.2, GLASS), bit(.05, .2, d - .03, w - .05, .68, d - .01, 1.2, GLASS), bit(.09, .27, d - .01, w - .09, .58, d - .006, .8, CLAY),
+  cooker:["Cooker", .6, .6, (w, d) => [body(box(0, .05, 0, w, .88, d - .03, 1.1, STEEL)), bit(.03, 0, .03, w - .03, .05, d - .08, .5, GLASS), box(0, .88, 0, w, .905, d, 1.2, GLASS), bit(.05, .2, d - .03, w - .05, .68, d - .01, 1.2, GLASS), bit(.09, .27, d - .01, w - .09, .58, d - .006, .8, CLAY),
     bit(.07, .69, d - .01, w - .07, .71, d + .025, 1.6, STEEL), ...[.16, .32, .5, .68, .84].map((x) => dial(w * x, .79, .026, d - .03, d + .012, .9, GLASS)),
     ...[[.27, .3, .085], [.73, .3, .11], [.27, .72, .11], [.73, .72, .085]].flatMap(([x, z, r]) => [tin(w * x, d * z, r * Math.min(1, w / .6), .905, .912, 1.2, STEEL), tin(w * x, d * z, r * .78 * Math.min(1, w / .6), .912, .914, 1.6, GLASS)])]],
-  fridge:["Fridge freezer", .6, .65, (w, d) => [box(0, .03, 0, w, 1.4, d - .06, .8, STEEL), box(.005, .05, d - .06, w - .005, .54, d - .01, 1.15, WHITE), box(.005, .56, d - .06, w - .005, 1.395, d - .01, 1.15, WHITE), bit(.03, 0, .04, w - .03, .03, d - .09, .5, GLASS),
+  fridge:["Fridge freezer", .6, .65, (w, d) => [body(box(0, .03, 0, w, 1.4, d - .06, .8, STEEL)), box(.005, .05, d - .06, w - .005, .54, d - .01, 1.15, WHITE), box(.005, .56, d - .06, w - .005, 1.395, d - .01, 1.15, WHITE), bit(.03, 0, .04, w - .03, .03, d - .09, .5, GLASS),
     bit(w * .84, .64, d - .01, w * .89, 1.02, d + .03, 1.3, STEEL), bit(w * .84, .27, d - .01, w * .89, .5, d + .03, 1.3, STEEL), bit(w * .3, .98, d - .01, w * .56, 1.2, d - .003, 1.1, GLASS), bit(w * .34, 1.13, d - .003, w * .52, 1.17, d, 1.2, BRIGHT),
     bit(.02, 1.4, .02, w - .02, 1.412, d - .1, 1.1, WHITE)]],
   washer:["Washing machine", .6, .6, (w, d) => [box(0, .02, 0, w, .86, d - .03, 1, WHITE), bit(.01, .72, d - .03, w - .01, .85, d - .018, .95, STEEL), bit(w * .06, .745, d - .018, w * .34, .83, d - .008, 1.15, WHITE), dial(w * .52, .787, .036, d - .018, d + .012, 1.3, STEEL), bit(w * .66, .76, d - .018, w * .92, .815, d - .012, 1.2, GLASS), bit(w * .69, .775, d - .012, w * .82, .8, d - .009, 1.2, BRIGHT),
@@ -168,7 +169,7 @@ export const FURNITURE = {
       ...[.15,.75].map(u=>bit(w*u,.43,d*.945,w*(u+.1),.47,d*.99,.8,DARK)),bit(w*.08,.56,d*.09,w*.92,.565,d*.91,.92,LINEN)];
   }],
   kitchenbin:["Kitchen bin", .36, .36, (w,d)=>{const r=Math.min(w,d)*.46,x=w/2,z=d*.46;return [
-    tin(x,z,r*.94,0,.06,.9,GLASS),tin(x,z,r,.06,.61,1.2,STEEL,.94),tin(x,z,r,.61,.65,.86,GLASS),
+    tin(x,z,r*.94,0,.06,.9,GLASS),body(tin(x,z,r,.06,.61,1.2,STEEL,.94)),tin(x,z,r,.61,.65,.86,GLASS),
     bit(w*.3,.045,d*.88,w*.7,.075,d,1.2,STEEL)];}],
   cattree:["Cat tree", .6, .65, (w,d)=>{
     const r=Math.min(w,d), post=(x,z,y0,y1)=>tin(w*x,d*z,r*.065,y0,y1,1.1,OAK);
@@ -215,13 +216,13 @@ export const FURNITURE = {
     box(w*.22,.75,d*.04,w*.78,1.32,d*.13,1.1,OAK),bit(w*.25,.79,d*.13,w*.75,1.29,d*.15,1.4,STEEL),
     bit(w*.8,.75,d*.22,w*.94,.81,d*.55,1.05,LINEN)]],
   /* things that switch on: small ones stand on whatever is under them (settle) */
-  kettle:["Kettle", .2, .24, (w, d) => { const r = Math.min(w, d) * .42; return [tin(w / 2, d / 2, r * 1.05, 0, .025, .8, GLASS), tin(w / 2, d / 2, r, .025, .2, 1.3, STEEL, .78), tin(w / 2, d / 2, r * .74, .2, .215, 1, GLASS), tin(w / 2, d / 2, r * .16, .215, .235, 1, GLASS),
+  kettle:["Kettle", .2, .24, (w, d) => { const r = Math.min(w, d) * .42; return [tin(w / 2, d / 2, r * 1.05, 0, .025, .8, GLASS), body(tin(w / 2, d / 2, r, .025, .2, 1.3, STEEL, .78)), tin(w / 2, d / 2, r * .74, .2, .215, 1, GLASS), tin(w / 2, d / 2, r * .16, .215, .235, 1, GLASS),
     bit(w / 2 - .012, .05, d / 2 - r * 1.5, w / 2 + .012, .2, d / 2 - r * 1.28, .9, GLASS), bit(w / 2 - .012, .19, d / 2 - r * 1.5, w / 2 + .012, .21, d / 2 - r * .6, .9, GLASS), bit(w / 2 - .018, .15, d / 2 + r * .7, w / 2 + .018, .185, d / 2 + r * 1.2, 1.3, STEEL)]; }],
-  coffee:["Coffee machine", .28, .36, (w, d) => [bit(0, 0, 0, w, .04, d, .9, GLASS), bit(0, .04, 0, w, .34, d * .48, 1, GLASS), bit(0, .25, d * .48, w, .34, d * .92, 1.1, GLASS), bit(w * .1, .34, d * .1, w * .9, .355, d * .85, 1.3, STEEL), bit(w * .42, .2, d * .62, w * .58, .25, d * .74, 1.4, STEEL),
+  coffee:["Coffee machine", .28, .36, (w, d) => [bit(0, 0, 0, w, .04, d, .9, GLASS), body(bit(0, .04, 0, w, .34, d * .48, 1, GLASS)), body(bit(0, .25, d * .48, w, .34, d * .92, 1.1, GLASS)), bit(w * .1, .34, d * .1, w * .9, .355, d * .85, 1.3, STEEL), bit(w * .42, .2, d * .62, w * .58, .25, d * .74, 1.4, STEEL),
     tin(w / 2, d * .68, .035, .045, .12, 1.2, WHITE), bit(w * .1, .04, d * .52, w * .9, .046, d * .95, 1.3, STEEL), bit(w * .2, .28, d * .92, w * .8, .315, d * .925, 1.2, BRIGHT)]],
-  microwave:["Microwave", .5, .36, (w, d) => [box(0, .01, 0, w, .29, d - .02, 1, STEEL), bit(.02, .03, d - .02, w * .74, .27, d - .008, 1, GLASS), bit(w * .76, .03, d - .02, w - .015, .27, d - .01, 1.1, GLASS), bit(w * .79, .21, d - .01, w - .04, .25, d - .006, 1.2, BRIGHT),
+  microwave:["Microwave", .5, .36, (w, d) => [body(box(0, .01, 0, w, .29, d - .02, 1, STEEL)), bit(.02, .03, d - .02, w * .74, .27, d - .008, 1, GLASS), bit(w * .76, .03, d - .02, w - .015, .27, d - .01, 1.1, GLASS), bit(w * .79, .21, d - .01, w - .04, .25, d - .006, 1.2, BRIGHT),
     dial(w * .875, .12, .03, d - .01, d + .012, 1.3, STEEL), bit(w * .71, .05, d - .008, w * .73, .25, d + .015, 1.4, STEEL)]],
-  toaster:["Toaster", .3, .2, (w, d) => [bit(.01, 0, .01, w - .01, .02, d - .01, .7, GLASS), bit(0, .02, 0, w, .19, d, 1.2, STEEL), bit(w * .12, .19, d * .22, w * .88, .194, d * .4, .6, GLASS), bit(w * .12, .19, d * .6, w * .88, .194, d * .78, .6, GLASS), bit(w, .11, d * .42, w + .025, .135, d * .58, 1, GLASS)]],
+  toaster:["Toaster", .3, .2, (w, d) => [bit(.01, 0, .01, w - .01, .02, d - .01, .7, GLASS), body(bit(0, .02, 0, w, .19, d, 1.2, STEEL)), bit(w * .12, .19, d * .22, w * .88, .194, d * .4, .6, GLASS), bit(w * .12, .19, d * .6, w * .88, .194, d * .78, .6, GLASS), bit(w, .11, d * .42, w + .025, .135, d * .58, 1, GLASS)]],
   purifier:["Air purifier", .28, .28, (w, d) => { const r = Math.min(w, d) / 2; return [tin(w / 2, d / 2, r * .94, 0, .03, .7, GLASS), tin(w / 2, d / 2, r, .03, .5, 1.1, WHITE, .94), ...[.08, .15, .22, .29].map((y) => tin(w / 2, d / 2, r * 1.012, y, y + .02, .75, STEEL)), tin(w / 2, d / 2, r * .94, .5, .53, 1.2, WHITE), tin(w / 2, d / 2, r * .72, .53, .535, .8, GLASS), tin(w / 2, d / 2, r * .2, .535, .545, 1.3, STEEL)]; }],
   diffuser:["Air diffuser", .16, .16, (w, d) => { const r = Math.min(w, d) / 2; return [tin(w / 2, d / 2, r, 0, .035, 1, OAK), tin(w / 2, d / 2, r * .98, .035, .11, 1.1, WHITE, .8), tin(w / 2, d / 2, r * .78, .11, .18, 1.15, WHITE, .3), tin(w / 2, d / 2, r * .12, .18, .185, .7, GLASS)]; }],
   fan:["Fan", .42, .42, (w, d) => { const s = Math.min(w, d), y = .92, r = s * .46; return [tin(w / 2, d / 2, s * .4, 0, .03, 1, WHITE), tin(w / 2, d / 2, .018, .03, .78, 1.2, STEEL), bit(w / 2 - .045, .76, d * .3, w / 2 + .045, .84, d * .6, 1, WHITE), dial(w / 2, y, .055, d * .28, d * .62, 1, WHITE), dial(w / 2, y, r, d * .5, d * .515, .35, STEEL), dial(w / 2, y, .035, d * .62, d * .7, 1.4, STEEL)]; }],
@@ -230,11 +231,11 @@ export const FURNITURE = {
   floorlamp:["Floor lamp", .36, .36, (w, d) => { const r = Math.min(w, d) / 2; return [tin(w / 2, d / 2, r * .72, 0, .025, 1, GLASS), tin(w / 2, d / 2, .013, .025, 1.05, 1.2, STEEL), tin(w / 2, d / 2, r, 1.02, 1.28, 1.35, LINEN, .66)]; }],
   tablelamp:["Table lamp", .24, .24, (w, d) => lamp(w / 2, d / 2, 0, Math.min(w, d) / .22)],
   speaker:["Speaker", .16, .16, (w, d) => { const r = Math.min(w, d) / 2; return [tin(w / 2, d / 2, r * .96, 0, .012, .7, GLASS), tin(w / 2, d / 2, r, .012, r * 2, 1.2, CLOTH), tin(w / 2, d / 2, r * .95, r * 2, r * 2 + .012, 1, GLASS), tin(w / 2, d / 2, r * .3, r * 2 + .012, r * 2 + .016, 1.4, STEEL)]; }],
-  vacuum:["Robot vacuum", .36, .46, (w, d) => { const r = Math.min(w / 2, d * .38); return [bit(w * .2, 0, 0, w * .8, .14, d * .14, 1, WHITE), bit(w * .2, 0, d * .14, w * .8, .012, d * .4, .8, GLASS), tin(w / 2, d - r, r, .012, .085, 1, GLASS), tin(w / 2, d - r, r * .92, .085, .09, 1.1, WHITE), tin(w / 2, d - r, r * .26, .09, .108, 1.2, STEEL)]; }],
+  vacuum:["Robot vacuum", .36, .46, (w, d) => { const r = Math.min(w / 2, d * .38); return [bit(w * .2, 0, 0, w * .8, .14, d * .14, 1, WHITE), bit(w * .2, 0, d * .14, w * .8, .012, d * .4, .8, GLASS), body(tin(w / 2, d - r, r, .012, .085, 1, GLASS)), tin(w / 2, d - r, r * .92, .085, .09, 1.1, WHITE), tin(w / 2, d - r, r * .26, .09, .108, 1.2, STEEL)]; }],
   tree:["Christmas tree", .9, .9, (w, d) => { const r = Math.min(w, d) / 2, at = (k, y0, y1, top, shade) => tin(w / 2, d / 2, r * k, y0, y1, shade, LEAF, top); return [tin(w / 2, d / 2, r * .3, 0, .16, 1, RED, 1.2), tin(w / 2, d / 2, .035, .14, .3, 1, DARK),
     at(1, .26, .6, .42, .8), at(.8, .5, .84, .4, .95), at(.6, .74, 1.06, .34, 1.1), at(.38, .97, 1.3, .06, 1.25), tin(w / 2, d / 2, .035, 1.3, 1.36, 1.6, GOLD, .3)]; }],
 };
-Object.assign(FURNITURE, machines({box, bit, tin, dial, split, legs, STUFF:{OAK, DARK, CLOTH, LINEN, QUILT, WHITE, STEEL, GLASS, LEAF, CLAY, BRIGHT, WATER, STONE, RED, GOLD}}));
+Object.assign(FURNITURE, machines({box, bit, tin, dial, split, legs, body, STUFF:{OAK, DARK, CLOTH, LINEN, QUILT, WHITE, STEEL, GLASS, LEAF, CLAY, BRIGHT, WATER, STONE, RED, GOLD}}));
 Object.assign(FURNITURE, decor({box, bit, tin, STUFF:{OAK, DARK, CLOTH, LINEN, WHITE, STEEL, GLASS, LEAF, CLAY, WATER, STONE, RED, GOLD}}));
 /* What a small thing can stand on, and how high that is. Settling gives each one the height of whatever is under its middle. */
 const TOP = {sidetable:.56, workbench:.94, worktop:.9, sink:.9, table:.75, low:.39, drawers:.83, cabinet:.84, desk:.735, bedside:.505, tv:.43, bookcase:1.3, washer:.875, fridge:1.41, wardrobe:1.42, dishwasher:.875, winecooler:.875, fireplace:.99};
@@ -265,6 +266,7 @@ export function blocksOf({kind, r:[a, b, c, d], turn = 0, y = 0, height}) {
   return FURNITURE[kind][3](w, h).map((from) => {
     const [x0, y0, z0, x1, y1, z1, shade, stuff] = from, q = quarter([x0, z0, x1, z1], k, w, h), block = [a + q[0], y0 * scale + y, b + q[1], a + q[2], y1 * scale + y, b + q[3], shade, stuff];
     if (from.bit) block.bit = 1;
+    if (from.paintBody) block.paintBody = 1;
     if (from.round) Object.assign(block, {round:from.round, top:from.top ?? 1, face:FACES[(k + (from.side || 0)) % 4]});
     if (from.drop) Object.assign(block, {drop:from.drop, flat:from.flat, face:FACES[k]});
     if (turn % 2) block.about = [(a + c) / 2, (b + d) / 2];
@@ -330,11 +332,13 @@ export function usual(room) {
 }
 
 /* The colour each floor and wall covering has until another is chosen. */
+// Room finishes with a second editable colour; the border itself stays recognisable.
+export const WALL_ACCENTS = {twotone:"#56708a", checkerborder:"#343a40", woodborder:"#78604b", metalstripes:"#606972", gaming:"#418fe8"};
 export const COLOURS = {
-  floor:{boards:"#8f6a48", herringbone:"#a07a52", tiles:"#8f9a9e", checks:"#a9b3b6", hexagons:"#7f949c", carpet:"#6f7f8c", stripes:"#6d7f8a", marble:"#b9bec0", plain:"#7c868b", photo:"#ffffff"},
+  floor:{boards:"#8f6a48", herringbone:"#a07a52", tiles:"#8f9a9e", checks:"#a9b3b6", hexagons:"#7f949c", carpet:"#6f7f8c", stripes:"#6d7f8a", marble:"#b9bec0", granite:"#404348", plain:"#7c868b", photo:"#ffffff"},
   ground:{grass:"#3f7a4c", paving:"#8d9599", blocks:"#8b6a58", decking:"#7d5c40", gravel:"#9a958a", asphalt:"#6b747c", soil:"#5a4636", photo:"#ffffff"},
   outside:{plain:"#c9c2b2", bricks:"#a8553c", stone:"#8f8a80", boards:"#8a6b4a", roof:"#4a4f5c", doors:"#2f6fb0"},
-  walls:{plain:"#7a8a90", stripes:"#6f8791", bricks:"#93523c", panels:"#7d8a8a", tiles:"#8fa3a8", dots:"#7b8794", photo:"#ffffff"},
+  walls:{plain:"#7a8a90", stripes:"#6f8791", bricks:"#93523c", panels:"#7d8a8a", tiles:"#8fa3a8", dots:"#7b8794", photo:"#ffffff", twotone:"#ece8df", checkerborder:"#ece8df", woodborder:"#ece8df", metalstripes:"#a8b0b8", gaming:"#17365c"},
 };
 
 
@@ -346,11 +350,40 @@ export const PAINTABLE_OUTDOOR = new Set([
   "shed","box","wheeliebin","compostbin","birdtable","birdbath",
   "raisedplanter","rabbitrun","dogkennel","sandpit",
 ]);
+// Indoor overrides are deliberately per kind and per body material. A
+// steel fridge casing and a steel handle do not share the same paint role;
+// ambiguous casing parts are explicitly marked above/in machines().
+const INDOOR_BODY = {
+  sofa:[CLOTH], corner:[CLOTH], armchair:[CLOTH], footstool:[CLOTH], officechair:[CLOTH],
+  low:[OAK], tv:[OAK,DARK], bookcase:[OAK], cabinet:[OAK], table:[OAK], chair:[OAK,CLOTH],
+  worktop:[WHITE,STONE], sink:[WHITE,STONE], cooker:[], fridge:[WHITE], washer:[WHITE],
+  bed:[OAK], bunk:[OAK], bedside:[OAK], wardrobe:[OAK], drawers:[OAK], desk:[OAK,WHITE], cot:[OAK],
+  bath:[WHITE], shower:[WHITE], basin:[WHITE], toilet:[WHITE], radiator:[WHITE], rug:[QUILT], plant:[CLAY],
+  kettle:[], coffee:[], microwave:[], toaster:[], purifier:[WHITE], diffuser:[WHITE], fan:[WHITE], heater:[WHITE],
+  speaker:[CLOTH], vacuum:[WHITE], kitchenbin:[], shoerack:[OAK], coatstand:[OAK], laundrybasket:[CLOTH,OAK],
+  cattree:[CLOTH,LINEN], littertray:[CLOTH], uprightpiano:[OAK,DARK], dressingtable:[OAK,WHITE],
+  dishwasher:[], oven:[WHITE], hood:[STEEL], mixer:[WHITE], winecooler:[], fireplace:[STONE], stove:[],
+  boiler:[WHITE], aircon:[WHITE], dehumidifier:[WHITE], hoover:[RED], console:[],
+  sidetable:[OAK], aquarium:[DARK,OAK], standingmirror:[OAK,DARK], workbench:[OAK], toolchest:[RED],
+};
+export const PAINTABLE_INDOOR = new Set(Object.keys(INDOOR_BODY));
+export const paintableItem = (kind) => PAINTABLE_OUTDOOR.has(kind) || PAINTABLE_INDOOR.has(kind);
 export const validPaint = (colour) => typeof colour === "string" && /^#[0-9a-f]{6}$/.test(colour);
-export const itemPaint = (item) => PAINTABLE_OUTDOOR.has(item.kind) && validPaint(item.colour) ? item.colour : null;
+export const itemPaint = (item) => paintableItem(item.kind) && validPaint(item.colour) ? item.colour : null;
+const indoorBody = (item, block) => PAINTABLE_INDOOR.has(item.kind)
+  && (block.paintBody || INDOOR_BODY[item.kind].includes(block[7] || 0));
+export function itemDefaultPaint(item) {
+  // The picker starts near the original body's shader colour, not the
+  // unrelated outdoor timber swatch. Nothing is stored until it is edited.
+  if (!PAINTABLE_INDOOR.has(item.kind)) return COLOURS.outside.boards;
+  const material = blocksOf(item).find(block => indoorBody(item, block))?.[7] || 0;
+  return "#" + STUFF[material].map(c => Math.round(255*Math.pow(Math.max(0,Math.min(1,(c-.02)/.66)),1/1.9)).toString(16).padStart(2,"0")).join("");
+}
 export function itemBlockPaint(item, block) {
   const material=block[7]||0, paint=itemPaint(item);
-  if(!paint||[GLASS,LEAF,BRIGHT,WATER].includes(material))return null;
+  if(!paint)return null;
+  if(PAINTABLE_INDOOR.has(item.kind))return indoorBody(item,block)?paint:null;
+  if([GLASS,LEAF,BRIGHT,WATER].includes(material))return null;
   // Keep recognisable mesh, roof, sand, soil and foliage details of the new
   // structures. Their timber/planter body is the painted surface.
   if(["raisedplanter","rabbitrun","dogkennel","sandpit"].includes(item.kind)&&![OAK,CLAY].includes(material))return null;

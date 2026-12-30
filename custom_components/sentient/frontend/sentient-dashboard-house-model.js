@@ -1,11 +1,11 @@
 /* The house view's model. Turns a plan into a lit scale model. Light is worked out once, when the plan loads: how much of each lamp reaches each
    point, with soft shadows, through doorways and windows. After that a lamp changing is one number, so it costs a tablet nothing. */
 import { T } from "./vendor/three-r170.js";
-import { FLAT, hostOf, inFront, isGate, isLow, lensesOf, lookDown, sightOf, spotsOf, wallsOf, exteriorSide } from "./sentient-dashboard-house-plan.js";
-import { flightsOf, groundOf, outlineOf, railsOf, sideAt } from "./sentient-dashboard-house-ground.js";
+import { FLAT, hostOf, inFront, isGate, isLow, lensesOf, lookDown, sightOf, spotsOf, wallsOf, exteriorSide, roomWallSide } from "./sentient-dashboard-house-plan.js";
+import { flightsOf, groundOf, outlineOf, railsOf, sideAt, stairFinish } from "./sentient-dashboard-house-ground.js";
 import { isGlass, letsThrough } from "./sentient-dashboard-house-blinds.js";
 import { OUTDOORS, sketch, work } from "./sentient-dashboard-house-machines.js";
-import { COLOURS, EIGHTH, STUFF, blocksOf, isFurniture, standing, swing, usual, validPaint, itemPaint, itemBlockPaint, gardenPaint } from "./sentient-dashboard-house-furniture.js";
+import { COLOURS, WALL_ACCENTS, EIGHTH, STUFF, blocksOf, isFurniture, standing, swing, usual, validPaint, itemPaint, itemBlockPaint, gardenPaint } from "./sentient-dashboard-house-furniture.js";
 export const H = 2.4,
   CUT = 1.05,
   SILL = 0.72,
@@ -73,15 +73,19 @@ function yardPiece({ kind, r: [a, b, c, d] }) {
 }
 
 /* What a floor or a wall can be covered with, in the shader's own codes, and the colour each one has until another is chosen. */
-export const FLOORS = { boards: 10, herringbone: 11, tiles: 12, checks: 13, hexagons: 14, carpet: 15, stripes: 16, marble: 17, plain: 18, photo: 30 },
+export const FLOORS = { boards: 10, herringbone: 11, tiles: 12, checks: 13, hexagons: 14, carpet: 15, stripes: 16, marble: 17, plain: 18, granite: 19, photo: 30 },
   GROUND = { grass: 3, paving: 12, blocks: 21, decking: 10, gravel: 15, asphalt: 15, soil: 18, photo: 30 },
-  WALLS = { plain: 18, stripes: 20, bricks: 21, panels: 22, tiles: 23, dots: 24, photo: 30 };
+  WALLS = { plain: 18, stripes: 20, bricks: 21, panels: 22, tiles: 23, dots: 24, twotone:25, checkerborder:26, woodborder:27, metalstripes:28, gaming:29, photo: 30 };
 export const CELLS = 4; // photos share one picture, this many across and down
 /* {is, colour, photo, size} as the shader takes it: a code, and a colour or a photo's place and size. */
 function coverOf(look, codes, colours) {
   if (!look || !codes[look.is] || (look.is === "photo" && look.cell === undefined)) return null;
   if (look.is === "photo") return { code: codes.photo, tint: [look.cell % CELLS, Math.floor(look.cell / CELLS), look.size || 1, look.tall || 1] };
-  return { code: codes[look.is], tint: paintOf(look.colour || colours[look.is]).concat(1) };
+  const colour = validPaint(look.colour) ? look.colour : colours[look.is];
+  const accent = WALL_ACCENTS[look.is];
+  // Preserve existing vertex layout: the fourth colour component carries the
+  // second RGB for these five covers only. It is constant on each wall face.
+  return { code: codes[look.is], tint: paintOf(colour).concat(accent ? parseInt((validPaint(look.accent)?look.accent:accent).slice(1),16) : 1) };
 }
 // the screen's own colours, as the light works with them, and never so bright that a lit room washes out
 const paintOf = (colour) => {
@@ -102,11 +106,28 @@ const COVERS = `
       if(vK<16.5) return c*(mod(floor(p.x/.26),2.)<.5?1.12:.55);
       if(vK<17.5){ float n=sin(p.x*3.1+sin(p.y*2.3)*1.7+sin(p.x*7.+p.y*5.)*.5); return c*(1.05-.55*smoothstep(.12,0.,abs(n))-.12*h1(floor(p/.8)))*(1.-.3*smoothstep(.492,.498,max(abs(fract(p.x/.8)-.5),abs(fract(p.y/.8)-.5)))); }
       if(vK<18.5) return c;
+      if(vK<19.5){ float grain=h1(floor(p*95.)),stone=h1(floor(p*29.)); return c*(.68+.45*grain+.23*stone)+vec3(.075,.078,.082)*smoothstep(.86,.98,grain)*(.35+.65*stone); }
       if(vK<20.5) return c*(mod(floor(p.x/.12),2.)<.5?1.12:.62);
       if(vK<21.5){ float r=floor(p.y/.09); vec2 q=vec2(p.x/.24+mod(r,2.)*.5,p.y/.09); vec2 g=abs(fract(q)-.5); return c*(.74+.5*h1(floor(q)))*(1.-.55*max(smoothstep(.45,.485,g.x),smoothstep(.36,.45,g.y))); }
       if(vK<22.5){ vec2 g=abs(vec2(fract(p.x/.6)-.5,p.y/1.05-.5)); float e=max(g.x-.4,g.y-.36); return c*(1.+.5*smoothstep(.035,.0,abs(e))*(p.y>.5?1.:-.6)); }
       if(vK<23.5){ vec2 g=abs(fract(p/.15)-.5); return c*(.95+.12*h1(floor(p/.15)))*(1.-.45*smoothstep(.45,.48,max(g.x,g.y))); }
-      vec2 q=p/.2; q.x+=mod(floor(q.y),2.)*.5; return mix(c,min(vec3(.66),c*2.4+.05),smoothstep(.2,.15,length(fract(q)-.5))); }`;
+      if(vK<24.5){ vec2 q=p/.2; q.x+=mod(floor(q.y),2.)*.5; return mix(c,min(vec3(.66),c*2.4+.05),smoothstep(.2,.15,length(fract(q)-.5))); }
+      float packedRGB=clamp(floor(vC.w+.5),0.,16777215.);
+      vec3 accent=.02+.66*pow(vec3(floor(packedRGB/65536.),mod(floor(packedRGB/256.),256.),mod(packedRGB,256.))/255.,vec3(1.9));
+      vec3 two=mix(accent,c,step(.58,p.y));
+      if(vK<25.5) return two;
+      if(vK<26.5){ float check=mod(floor(p.x/.10)+floor((p.y-.52)/.08),2.); return p.y>.52&&p.y<.68?mix(vec3(.025),vec3(.68),check):two; }
+      if(vK<27.5){ float grain=.76+.24*sin(p.x*23.+sin(p.y*71.)); return p.y>.55&&p.y<.64?vec3(.28,.14,.063)*grain:two; }
+      if(vK<28.5){ float stripe=mod(floor(p.y/.14),2.); return mix(c,accent,stripe)*(.93+.07*h1(floor(p*65.))); }
+      // An original 3x5 pixel alphabet spells GAME OVER in a repeating
+      // arcade banner. No images, extra textures, animation or game logos.
+      p.x*=abs(vN.x)>.5?-vN.x:vN.z;
+      vec2 cell=mod(floor(p/.035),vec2(40.,15.));
+      float letter=floor(cell.x/4.), column=mod(cell.x,4.), row=cell.y-4.;
+      float mask=letter==0.?31567.:letter==1.?23530.:letter==2.?23549.:letter==3.||letter==7.?29391.:letter==5.?31599.:letter==6.?11117.:letter==8.?23275.:0.;
+      float pixel=column<3.&&row>=0.&&row<5.?mod(floor(mask/exp2((4.-row)*3.+column)),2.):0.;
+      float trace=step(.9,fract(p.y/.16))*.22+.18*step(.88,fract(p.x/.22));
+      return mix(c,accent,clamp(pixel*.9+trace,0.,.95)); }`;
 export const NO_PICTURE = new T.DataTexture(new Uint8Array([120, 120, 120, 255]), 1, 1);
 NO_PICTURE.needsUpdate = true;
 
@@ -164,18 +185,19 @@ export function buildFloor(home, f, uni) {
     ...rooms.flatMap((q) => usual(q).flatMap((piece) => blocksOf(piece).map((b) => Object.assign(b, { q })))),
     ...items.filter(isFurniture).flatMap((piece) => blocksOf(piece).map((b) => Object.assign(b, { q: at(piece.r), bright: OUTDOORS.includes(piece.kind), paint:itemBlockPaint(piece,b) }))),
   ];
+  const stairCover = s => coverOf(stairFinish(s), {carpet:FLOORS.carpet,wood:FLOORS.boards}, {});
   for (const s of stairs) {
     for (let i = 0; i < STEPS; i++) {
       const [a, b, c, d] = step(s, i);
-      boxes.push(Object.assign([a, 0, b, c, (s.leg ? 0.075 : 0.12) * (i + 1), d, 1.1], { q: at(s.whole.r) }));
+      boxes.push(Object.assign([a, 0, b, c, (s.leg ? 0.075 : 0.12) * (i + 1), d, 1.1], { q: at(s.whole.r), finish:stairCover(s) }));
     }
     if (!s.leg) continue;
     // the half landing, and the first steps of the flight that goes on from it, as far up as the walls are drawn
     const on = flights.find((q) => q.leg === 2 && q.first === s.whole);
-    boxes.push(Object.assign([s.landing[0], 0.56, s.landing[1], s.landing[2], 0.68, s.landing[3], 1.1], { q: at(s.whole.r) }));
+    boxes.push(Object.assign([s.landing[0], 0.56, s.landing[1], s.landing[2], 0.68, s.landing[3], 1.1], { q: at(s.whole.r), finish:stairCover(on) }));
     for (let i = 0; i < 4; i++) {
       const [a, b, c, d] = step(on, i);
-      boxes.push(Object.assign([a, 0.56 + 0.09 * i, b, c, 0.68 + 0.09 * (i + 1), d, 1.1], { q: at(on.whole.r) }));
+      boxes.push(Object.assign([a, 0.56 + 0.09 * i, b, c, 0.68 + 0.09 * (i + 1), d, 1.1], { q: at(on.whole.r), finish:stairCover(on) }));
     }
   }
   /* the top of the stairs: a hollow in this floor, with the flight that comes up into it from the floor below or from its half landing */
@@ -188,7 +210,7 @@ export function buildFloor(home, f, uni) {
     const { r } = s.well,
       put = ([a, b, c, d], y0, y1) => {
         const e = [Math.max(a, r[0]), Math.max(b, r[1]), Math.min(c, r[2]), Math.min(d, r[3])];
-        if (e[2] - e[0] > 0.02 && e[3] - e[1] > 0.02) boxes.push(Object.assign([e[0], y0, e[1], e[2], y1, e[3], 1.1], { q: s.well }));
+        if (e[2] - e[0] > 0.02 && e[3] - e[1] > 0.02) boxes.push(Object.assign([e[0], y0, e[1], e[2], y1, e[3], 1.1], { q: s.well, finish:stairCover(s) }));
       };
     for (let i = 0; i < STEPS; i++) put(step(s, i), -HOLLOW, -HOLLOW + (HOLLOW * (i + 1)) / STEPS - 0.004);
     if (s.leg) put(s.landing, -HOLLOW, -HOLLOW + 0.02);
@@ -229,7 +251,7 @@ export function buildFloor(home, f, uni) {
         return paint ? coverOf({...look,is:look?.is || "grass",colour:paint},GROUND,COLOURS.ground)
           : look?.is === "grass" ? null : coverOf(look,GROUND,COLOURS.ground);
       },
-      walls: (room) => coverOf(mainOf(room).walls, WALLS, COLOURS.walls),
+      walls: (room, wall) => coverOf(room.wall_sides?.[roomWallSide(wall,room)] || mainOf(room).walls, WALLS, COLOURS.walls),
     };
   /* surfaces, cut fine enough to carry their own light */
   const P = [],
@@ -395,8 +417,9 @@ export function buildFloor(home, f, uni) {
     tint = [0, 0, 0, 0];
   }
   for (const b of boxes) {
-    if (b.paint) tint = paintOf(b.paint).concat(1);
-    b.round ? round(b, b.q) : b.drop ? sloping(b) : block(b, b.bit ? 9 : 0.16, -(b[7] || 0), b.q, 1, b.about);
+    if (b.finish) tint = b.finish.tint;
+    else if (b.paint) tint = paintOf(b.paint).concat(1);
+    b.round ? round(b, b.q) : b.drop ? sloping(b) : block(b, b.bit ? 9 : 0.16, b.finish?.code ?? -(b[7] || 0), b.q, 1, b.about);
     tint = [0,0,0,0];
   }
   for (const s of ground.flights.filter((q) => !q.way))
@@ -440,7 +463,7 @@ export function buildFloor(home, f, uni) {
           const [low, high] = x ? [1, 3] : [0, 2];
           return s.rooms.find((one) => (one.r[low] + one.r[high]) / 2 > s.c === up);
         },
-        papers = [facing(false), facing(true)].map((one) => one && looks.walls(one));
+        papers = [facing(false), facing(true)].map((one) => one && looks.walls(one,s));
       if (!papers[0] && !papers[1]) block(bx, 0.15, 4, q, 0);
       else {
         for (const [up, look, room] of [

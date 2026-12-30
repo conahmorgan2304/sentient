@@ -2757,5 +2757,21 @@
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Поради щодо погоди використовують налаштовані показання датчиків для тварин, а попередження про повітря зберігають інтервал очікування після перезапуску.",
  "The closed 3D house no longer has a gap between floors.": "У закритому 3D-будинку більше немає проміжку між поверхами.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Світильники, перетворені з вимикачів, тепер враховуються в кімнатах і на поверхах без подвійного підрахунку.",
- "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Закритий 3D-будинок має суцільний фасад, а оголошення в кімнатах і керування неактивними динаміками стали надійнішими."
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Закритий 3D-будинок має суцільний фасад, а оголошення в кімнатах і керування неактивними динаміками стали надійнішими.",
+ "Granite": "Граніт",
+ "Interior wall finishes": "Оздоблення внутрішніх стін",
+ "Room wall finish": "Оздоблення стін кімнати",
+ "Two-tone": "Двоколірне",
+ "Checker border": "Шаховий бордюр",
+ "Wooden border": "Дерев’яний бордюр",
+ "Horizontal metallic stripes": "Горизонтальні металеві смуги",
+ "Gaming pixels": "Ігрові пікселі",
+ "Upper colour": "Верхній колір",
+ "Lower colour": "Нижній колір",
+ "Accent colour": "Акцентний колір",
+ "Same as the room": "Як у кімнаті",
+ "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "Налаштовуйте окремі внутрішні стіни, додавайте декоративні бордюри й вибирайте кольори меблів, сходів і гранітних підлог.",
+ "Wall": "Стіна",
+ "Stair finish": "Оздоблення сходів",
+ "The half landing uses the upper flight’s finish.": "Проміжний майданчик має оздоблення верхнього маршу."
 }

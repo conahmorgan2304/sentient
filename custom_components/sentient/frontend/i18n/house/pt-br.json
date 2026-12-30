@@ -2757,5 +2757,21 @@
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Os conselhos meteorológicos usam leituras configuradas para animais e os avisos de ar mantêm o intervalo de espera após reiniciar.",
  "The closed 3D house no longer has a gap between floors.": "A casa 3D fechada não tem mais uma lacuna entre os andares.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Luzes convertidas de interruptores agora entram na contagem por cômodo e andar, sem contagem dupla.",
- "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "A casa 3D fechada tem uma fachada contínua, e os anúncios nos cômodos e os controles de alto-falantes inativos são mais confiáveis."
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "A casa 3D fechada tem uma fachada contínua, e os anúncios nos cômodos e os controles de alto-falantes inativos são mais confiáveis.",
+ "Granite": "Granito",
+ "Interior wall finishes": "Acabamentos de paredes internas",
+ "Room wall finish": "Acabamento das paredes do cômodo",
+ "Two-tone": "Bicolor",
+ "Checker border": "Faixa xadrez",
+ "Wooden border": "Faixa de madeira",
+ "Horizontal metallic stripes": "Listras metálicas horizontais",
+ "Gaming pixels": "Pixels de jogos",
+ "Upper colour": "Cor superior",
+ "Lower colour": "Cor inferior",
+ "Accent colour": "Cor de destaque",
+ "Same as the room": "Igual ao cômodo",
+ "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "Personalize cada parede interna, adicione faixas decorativas e escolha as cores dos móveis, escadas e pisos de granito.",
+ "Wall": "Parede",
+ "Stair finish": "Acabamento da escada",
+ "The half landing uses the upper flight’s finish.": "O patamar intermediário usa o acabamento do lance superior."
 }

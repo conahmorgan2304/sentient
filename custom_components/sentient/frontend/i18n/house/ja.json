@@ -2757,5 +2757,21 @@
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "天気の助言は設定済みの動物用センサーの値に基づき、空気の警告は再起動後も再通知までの間隔を記憶します。",
  "The closed 3D house no longer has a gap between floors.": "閉じた3D住宅の階と階の間に隙間がなくなりました。",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "スイッチから変換された照明も、部屋や階ごとの照明数に重複なく含まれるようになりました。",
- "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "閉じた3Dハウスの外壁が連続し、部屋へのアナウンスと待機中のスピーカー操作の信頼性が向上しました。"
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "閉じた3Dハウスの外壁が連続し、部屋へのアナウンスと待機中のスピーカー操作の信頼性が向上しました。",
+ "Granite": "御影石",
+ "Interior wall finishes": "内壁の仕上げ",
+ "Room wall finish": "部屋の壁の仕上げ",
+ "Two-tone": "ツートン",
+ "Checker border": "市松模様のボーダー",
+ "Wooden border": "木製ボーダー",
+ "Horizontal metallic stripes": "横向きのメタリックストライプ",
+ "Gaming pixels": "ゲーム風ピクセル",
+ "Upper colour": "上部の色",
+ "Lower colour": "下部の色",
+ "Accent colour": "アクセント色",
+ "Same as the room": "部屋と同じ",
+ "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "内壁を一面ずつカスタマイズし、装飾ボーダーを追加し、室内家具、階段、御影石の床の色を選べます。",
+ "Wall": "壁",
+ "Stair finish": "階段の仕上げ",
+ "The half landing uses the upper flight’s finish.": "中間の踊り場には上側の階段と同じ仕上げが使われます。"
 }

@@ -2757,5 +2757,21 @@
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Sääneuvot käyttävät määritettyjä eläinten mittauksia, ja ilmanlaatuvaroitukset muistavat odotusajan uudelleenkäynnistyksen jälkeen.",
  "The closed 3D house no longer has a gap between floors.": "Suljetussa 3D-talossa ei enää ole rakoa kerrosten välissä.",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Kytkimistä valoiksi muunnetut laitteet lasketaan nyt huoneiden ja kerrosten valoihin ilman kaksoislaskentaa.",
- "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Suljetun 3D-talon julkisivu on yhtenäinen, ja huonekuulutukset sekä käyttämättömien kaiuttimien ohjaus ovat luotettavampia."
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Suljetun 3D-talon julkisivu on yhtenäinen, ja huonekuulutukset sekä käyttämättömien kaiuttimien ohjaus ovat luotettavampia.",
+ "Granite": "Graniitti",
+ "Interior wall finishes": "Sisäseinien pinnat",
+ "Room wall finish": "Huoneen seinäpinta",
+ "Two-tone": "Kaksivärinen",
+ "Checker border": "Ruutureunus",
+ "Wooden border": "Puureunus",
+ "Horizontal metallic stripes": "Vaakasuuntaiset metalliraidat",
+ "Gaming pixels": "Pelipikselit",
+ "Upper colour": "Yläosan väri",
+ "Lower colour": "Alaosan väri",
+ "Accent colour": "Korostusväri",
+ "Same as the room": "Sama kuin huoneessa",
+ "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "Mukauta yksittäisiä sisäseiniä, lisää koristeellisia reunuksia ja valitse värit sisäkalusteille, portaille ja graniittilattioille.",
+ "Wall": "Seinä",
+ "Stair finish": "Portaiden pintamateriaali",
+ "The half landing uses the upper flight’s finish.": "Välitasanteessa käytetään ylemmän porrasjakson pintamateriaalia."
 }

@@ -2757,5 +2757,21 @@
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "मौसम की सलाह कॉन्फ़िगर की गई पशु रीडिंग का उपयोग करती है और हवा की चेतावनियाँ रीस्टार्ट के बाद भी अपना प्रतीक्षा समय याद रखती हैं।",
  "The closed 3D house no longer has a gap between floors.": "बंद 3D घर में अब मंज़िलों के बीच कोई फ़ासला नहीं है।",
  "Lights converted from switches are now included in room and floor light counts without counting them twice.": "स्विच से बदली गई लाइटें अब कमरों और मंज़िलों की गिनती में शामिल हैं, बिना दो बार गिने।",
- "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "बंद 3D घर की बाहरी दीवारें अब लगातार जुड़ी हैं और कमरे में घोषणा व निष्क्रिय स्पीकर नियंत्रण अधिक विश्वसनीय हैं।"
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "बंद 3D घर की बाहरी दीवारें अब लगातार जुड़ी हैं और कमरे में घोषणा व निष्क्रिय स्पीकर नियंत्रण अधिक विश्वसनीय हैं।",
+ "Granite": "ग्रेनाइट",
+ "Interior wall finishes": "अंदरूनी दीवारों की सजावट",
+ "Room wall finish": "कमरे की दीवारों की सजावट",
+ "Two-tone": "दो रंगों वाला",
+ "Checker border": "चेकदार बॉर्डर",
+ "Wooden border": "लकड़ी का बॉर्डर",
+ "Horizontal metallic stripes": "क्षैतिज धातुई धारियाँ",
+ "Gaming pixels": "गेमिंग पिक्सेल",
+ "Upper colour": "ऊपरी रंग",
+ "Lower colour": "निचला रंग",
+ "Accent colour": "अलग उभार वाला रंग",
+ "Same as the room": "कमरे जैसा",
+ "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "प्रत्येक अंदरूनी दीवार को सजाएँ, सजावटी बॉर्डर जोड़ें और अंदर के फर्नीचर, सीढ़ियों और ग्रेनाइट फर्श के रंग चुनें।",
+ "Wall": "दीवार",
+ "Stair finish": "सीढ़ियों की सतह",
+ "The half landing uses the upper flight’s finish.": "बीच का लैंडिंग ऊपरी सीढ़ियों की ही सतह का उपयोग करता है।"
 }
