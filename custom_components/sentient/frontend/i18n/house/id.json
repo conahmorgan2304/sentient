@@ -2477,5 +2477,15 @@
  "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Tanyakan apakah pemanas benar-benar aktif; jumlah uji coba AI lokal kini mencerminkan tugas yang benar-benar dikirim.",
  "Keep fixed camera, light and gate positions when changing garden dimensions.": "Pertahankan posisi tetap kamera, lampu, dan gerbang saat mengubah ukuran taman.",
  "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "Ringkasan pengunjung yang terlambat tetap terkait dengan kunjungan yang tepat, dan Linimasa memperbarui bukti yang berubah.",
- "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "Cache jawaban AI menyimpan penyedia sebenarnya, dan pembelajaran perbaikan membedakan bukti yang tidak tersedia dari keberhasilan."
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "Cache jawaban AI menyimpan penyedia sebenarnya, dan pembelajaran perbaikan membedakan bukti yang tidak tersedia dari keberhasilan.",
+ "Place an inset garden level": "Tempatkan level taman di bagian dalam",
+ "Measure a rectangle inside this garden level for a raised or lower area, or a patio at the same height. Leave space around the edges and other levels.": "Ukur persegi panjang di dalam level taman ini untuk area yang lebih tinggi atau rendah, atau teras dengan ketinggian sama. Sisakan ruang di sekitar tepi dan level lainnya.",
+ "Width (m)": "Lebar (m)",
+ "Depth (m)": "Kedalaman (m)",
+ "Preview level": "Pratinjau level",
+ "Choose a rectangle entirely inside the visible garden level, away from other levels and stairs, with a height between −3 and 3 metres.": "Pilih persegi panjang yang sepenuhnya berada di dalam level taman yang terlihat, jauh dari level lain dan tangga, dengan ketinggian antara −3 dan 3 meter.",
+ "Place measured inset garden levels and patios, with independent heights and ground finishes.": "Tempatkan level dan teras di bagian dalam taman dengan ukuran terukur, ketinggian, dan lapisan permukaan yang independen.",
+ "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "Suhu ruangan saat ini menggunakan satu sensor resmi dengan pembacaan terkini, meskipun pembacaan lain yang bertentangan tersembunyi atau tidak tersedia.",
+ "House Health refreshes current processor and memory load without repeating the full house check.": "Kesehatan Rumah memperbarui beban prosesor dan memori terkini tanpa mengulangi pemeriksaan seluruh rumah.",
+ "Same as the rest": "Sama seperti bagian lainnya"
 }

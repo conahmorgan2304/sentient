@@ -1962,5 +1962,16 @@
  "Insufficient independent evidence": "স্বাধীন প্রমাণ অপর্যাপ্ত",
  "More consistent reviews needed": "আরও সামঞ্জস্যপূর্ণ পর্যালোচনা প্রয়োজন",
  "Checked and reviewed, not proven accurate": "পরীক্ষিত ও পর্যালোচিত, সঠিকতা প্রমাণিত নয়",
- "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} বাস্তব তুলনা; স্থানীয় পরীক্ষা মূল {d}/{e}, বিকল্প {f}/{e}; গ্রহণযোগ্য পর্যালোচনা {g}/{h}। {i}"
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} বাস্তব তুলনা; স্থানীয় পরীক্ষা মূল {d}/{e}, বিকল্প {f}/{e}; গ্রহণযোগ্য পর্যালোচনা {g}/{h}। {i}",
+ "last reported load −{a}": "সর্বশেষ জানানো লোড −{a}",
+ "Processor last reported at {a}% (reading is stale)": "প্রসেসরের সর্বশেষ রিডিং {a}% (পুরোনো রিডিং)",
+ "Processor at {a}% right now": "প্রসেসর এখন {a}%",
+ "Usually passes; if it stays high, look at what's busy (camera detection, a loop).": "সাধারণত কমে যায়; বেশি থাকলে কোন কাজ ব্যস্ত রাখছে দেখুন (ক্যামেরা শনাক্তকরণ, লুপ)।",
+ "Memory last reported at {a}% (reading is stale)": "মেমরির সর্বশেষ রিডিং {a}% (পুরোনো রিডিং)",
+ "Memory at {a}% right now": "মেমরি এখন {a}%",
+ "Usually passes; if it stays high, restart the busiest app or add-on.": "সাধারণত কমে যায়; বেশি থাকলে সবচেয়ে ব্যস্ত অ্যাপ বা অ্যাড-অন পুনরায় চালু করুন।",
+ "processor (no usable System Monitor reading)": "প্রসেসর (ব্যবহারযোগ্য System Monitor রিডিং নেই)",
+ "memory (no usable System Monitor reading)": "মেমরি (ব্যবহারযোগ্য System Monitor রিডিং নেই)",
+ "processor (last reported reading is stale)": "প্রসেসর (সর্বশেষ রিডিং পুরোনো)",
+ "memory (last reported reading is stale)": "মেমরি (সর্বশেষ রিডিং পুরোনো)"
 }

@@ -119,3 +119,134 @@ async def test_a_repair_is_named_as_a_person_would_read_it(hass: HomeAssistant) 
                           translation_key="radio_slow")
     causes = sorted(d["cause"] for d in house_score(hass, _health(), {}, now)["neglect"] if d["kind"] == "repair")
     assert causes == ["A repair for zha: radio slow", "vacuum needs you to sign in again"]
+
+
+async def test_load_score_follows_real_monitor_samples_without_full_health_checks(hass, freezer):
+    from unittest.mock import patch
+
+    from custom_components.sentient.const import EVENT_HEALTH_CHANGED, EVENT_HEALTH_SCORE_CHANGED
+    from custom_components.sentient.health import LOAD_REFRESH_DELAY
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+    _host(hass, "processor_use", "100", "processor_use")
+    _host(hass, "memory_use_percent", "50", "memory_use")
+    _host(hass, "disk_use_percent", "90", "disk_use")
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN, data={"persona": "Nova", "speakers": []},
+                            options={"health_score": True})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    health = entry.runtime_data.health
+    entity = next(s.entity_id for s in hass.states.async_all("sensor") if "issues" in s.attributes)
+    def shown():
+        return hass.states.get(entity).attributes["score"]
+    assert shown()["score"] == 87
+    assert health._load_report_unsub is None
+    assert shown()["load_points"] == 5 and shown()["neglect_points"] == 8
+    full_events, score_events = [], []
+    unsubscribe = hass.bus.async_listen(EVENT_HEALTH_CHANGED, full_events.append)
+    score_unsubscribe = hass.bus.async_listen(EVENT_HEALTH_SCORE_CHANGED, score_events.append)
+
+    async def settle():
+        await hass.async_block_till_done()
+        freezer.tick(timedelta(seconds=LOAD_REFRESH_DELAY + 1))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+
+    with patch.object(health, "async_check", wraps=health.async_check) as full_check:
+        # A genuine initial high reading counts immediately and is not suppressed.
+        hass.states.async_set("sensor.processor_use", "100")
+        await settle()
+        assert shown()["score"] == 87 and not score_events
+        hass.states.async_set("sensor.unrelated", "14")
+        await settle()
+        assert not score_events
+        # Both relevant sensors change in the same reporting burst: one score update.
+        hass.states.async_set("sensor.processor_use", "14")
+        hass.states.async_set("sensor.memory_use", "92")
+        await settle()
+        assert shown()["score"] == 91 and shown()["load_points"] == 1
+        assert shown()["neglect_points"] == 8
+        assert len(score_events) == 1
+        hass.states.async_set("sensor.memory_use", "50")
+        await settle()
+        assert shown()["score"] == 92 and len(score_events) == 2
+        hass.states.async_set("sensor.processor_use", "100")
+        await settle()
+        assert shown()["score"] == 87 and len(score_events) == 3
+        hass.states.async_set("sensor.processor_use", "unavailable")
+        await settle()
+        assert shown()["score"] == 92 and "processor (no usable System Monitor reading)" in shown()["not_measured"]
+        assert len(score_events) == 4
+        assert not full_events and not full_check.called
+        # An in-flight refresh cannot publish after the feature is disabled.
+        hass.states.async_set("sensor.processor_use", "100")
+        await hass.async_block_till_done()
+        health.options["health_score"] = False
+        await settle()
+        assert len(score_events) == 4
+    unsubscribe()
+    score_unsubscribe()
+
+
+async def test_stale_high_measurement_remains_deducted_and_fresh_same_value_recovers_label(hass, freezer):
+    from custom_components.sentient.health import LOAD_REFRESH_DELAY
+    from custom_components.sentient.health_score import LOAD_STALE
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+    _host(hass, "processor_use", "100", "processor_use")
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN, data={"persona": "Nova", "speakers": []},
+                            options={"health_score": True})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    health = entry.runtime_data.health
+    freezer.tick(LOAD_STALE + timedelta(seconds=1))
+    health.async_check()
+    assert health.score["score"] == 95
+    assert "reading is stale" in health.score["load"][0]["cause"]
+    assert "processor (last reported reading is stale)" in health.score["not_measured"]
+    assert health._load_reports == ("sensor.processor_use",)
+    assert health._load_report_unsub is not None
+    # Same-value System Monitor report is a genuine fresh observation.
+    hass.states.async_set("sensor.processor_use", "100", {"friendly_name": "processor use"})
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(seconds=LOAD_REFRESH_DELAY + 1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert health.score["score"] == 95
+    assert "right now" in health.score["load"][0]["cause"]
+    assert "processor (last reported reading is stale)" not in health.score["not_measured"]
+    assert health._load_report_unsub is None
+    # Cancel both subscriptions and an already queued callback on stop.
+    hass.states.async_set("sensor.processor_use", "14")
+    await hass.async_block_till_done()
+    health.async_stop()
+    freezer.tick(timedelta(seconds=LOAD_REFRESH_DELAY + 1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert health.score["score"] == 95
+    assert health._load_pending is None and health._load_unsub is None and health._load_report_unsub is None
+
+
+async def test_stale_low_load_is_not_measured_not_verified(hass, freezer):
+    from custom_components.sentient.health_score import LOAD_STALE
+
+    _host(hass, "processor_use", "14", "processor_use")
+    _host(hass, "memory_use_percent", "50", "memory_use")
+    freezer.tick(LOAD_STALE + timedelta(seconds=1))
+    result = house_score(hass, _health(), {})
+    assert result["score"] == 100 and not result["load"]
+    assert "processor (last reported reading is stale)" in result["not_measured"]
+    assert "memory (last reported reading is stale)" in result["not_measured"]
+
+
+async def test_only_selected_stale_sensor_gets_same_value_subscription(hass, freezer):
+    from custom_components.sentient.health_score import LOAD_STALE, host_load_sources, stale_load_sources
+    _host(hass, "processor_use", "100", "processor_high")
+    freezer.tick(LOAD_STALE + timedelta(seconds=1))
+    _host(hass, "processor_use", "14", "processor_low")
+    sources = host_load_sources(hass)
+    score = house_score(hass, _health(), {})
+    assert score["score"] == 95
+    assert stale_load_sources(hass, score, sources) == ("sensor.processor_high",)

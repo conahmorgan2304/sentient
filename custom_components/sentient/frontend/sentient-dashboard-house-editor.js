@@ -10,7 +10,7 @@ import { INDOORS, OUTDOORS } from "./sentient-dashboard-house-machines.js";
 import { COLOURS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual } from "./sentient-dashboard-house-furniture.js";
 import { candidates, canWork, choices, linksOf, metersOf, starters, sunAt } from "./sentient-dashboard-house-live.js";
 import { followed, inLens, lineUp, listen } from "./sentient-dashboard-house-people.js";
-import { MAX_CORNERS, validOutline, cornersOf, flightsOf, gardenSection, forgetGround, groundOf, holds, inShape, outlineOf, railsOf, sideAt, split, stepChoices, waysOf, precisePieceSpot } from "./sentient-dashboard-house-ground.js";
+import { MAX_CORNERS, validOutline, cornersOf, flightsOf, gardenSection, gardenInset, forgetGround, groundOf, holds, inShape, outlineOf, railsOf, sideAt, split, stepChoices, waysOf, precisePieceSpot } from "./sentient-dashboard-house-ground.js";
 import { EDITOR_CSS, useFont } from "./sentient-dashboard-house-style.js";
 const KINDS = [
   ["kitchen", "Kitchen"],
@@ -160,6 +160,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     cornerRoom = null,
     chosenCorner = null,
     stepPicking = null,
+    insetPreview = null,
     follow = true,
     undo = [],
     redo = [],
@@ -331,11 +332,34 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       chosenCorner=null;
     });
   }
+  function insetControls(r) {
+    if(P.rooms.length>=60) return "";
+    const w=r.r[2]-r.r[0],d=r.r[3]-r.r[1],number=(v)=>+v.toFixed(3);
+    const wide=Math.min(2,w*.5),deep=Math.min(2,d*.5);
+    return `<details><summary>Place an inset garden level</summary><p>Measure a rectangle inside this garden level for a raised or lower area, or a patio at the same height. Leave space around the edges and other levels.</p><div class="nums"><label>From left edge (m)<input data-inset="x" inputmode="decimal" value="${number((w-wide)/2)}"></label><label>From top edge (m)<input data-inset="z" inputmode="decimal" value="${number((d-deep)/2)}"></label><label>Width (m)<input data-inset="w" inputmode="decimal" value="${number(wide)}"></label><label>Depth (m)<input data-inset="d" inputmode="decimal" value="${number(deep)}"></label><label>New ground height (m)<input data-inset="up" inputmode="decimal" value="${yardUp(r)}"></label><label>Ground<select data-inset="ground"><option value="">Same as the rest</option>${LOOKS.ground.filter(([k])=>k!=="photo").map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}</select></label></div><div class="row"><button data-e="preview-inset">Preview level</button><button data-e="add-inset">Add level</button></div></details>`;
+  }
+  function insetLevel(r,preview) {
+    const number=(key)=>{const v=q$(`[data-inset="${key}"]`).value.trim().replace(",",".");return v?+v:NaN;};
+    const x=number("x"),z=number("z"),w=number("w"),d=number("d"),up=number("up"),finish=q$('[data-inset="ground"]').value;
+    insetPreview=null;
+    const box=Number.isFinite(up)&&up>=-3&&up<=3&&gardenInset(P,r,x,z,w,d,ground());
+    if(!box) {
+      state="Choose a rectangle entirely inside the visible garden level, away from other levels and stairs, with a height between −3 and 3 metres.";
+      tell();return draw();
+    }
+    if(preview) {insetPreview={id:r.id,r:box};state=dirty()?"Not saved yet":"";tell();return draw();}
+    const floor=LOOKS.ground.some(([k])=>k===finish&&k!=="photo")?{is:finish}:r.floor?{...r.floor}:undefined;
+    act(()=>{
+      const id="n"+uid();
+      P.rooms.push({id,name:r.name,f,r:box,kind:"garden",of:base(r).id,out:1,up:+up.toFixed(2),...(floor&&{floor})});
+      sel={t:"room",id};chosenCorner=null;
+    });
+  }
   function levelControls(r) {
     const levels = here().filter((q)=>q.out && base(q)===base(r));
     const select = levels.length>1 ? `<label>Select garden level<select data-level-host>${levels.map((q,i)=>`<option value="${esc(q.id)}" ${q===r?"selected":""} data-no-i18n>${q.of ? i+" · " : esc(q.name)+" · "}${signed(yardUp(q))}</option>`).join("")}</select></label>` : "";
     const add = P.rooms.length<60 ? `<details><summary>Place a level precisely</summary><p>Choose a connected section of this outline and set its height. You can still edit its corners afterwards.</p><div class="nums"><label>Side of the outline<select data-level-side><option value="N">Front</option><option value="S">Back</option><option value="W">Left</option><option value="E">Right</option></select></label><label>Share of its width or depth (%)<input type="number" min="5" max="95" step="1" data-level-percent value="50"></label><label>New ground height (m)<input type="number" min="-3" max="3" step="0.05" data-level-height value="${nextLevel(r)}"></label></div><div class="row"><button data-e="precise-level">Add level</button></div></details>` : "";
-    return select+add;
+    return select+add+insetControls(r);
   }
   function stepControls(r) {
     if (P.items.length>=400 || (!here().some((q)=>q.out&&base(q)===base(r)&&yardUp(q)!==yardUp(r))&&!stepPicking)) return "";
@@ -460,6 +484,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
 
   /* ---------- Keeping it ---------- */
   const mark = () => {
+    insetPreview=null;
     before ??= JSON.stringify(P);
   };
   function commit() {
@@ -1032,6 +1057,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     q$("[data-e=fit]").hidden = fit;
     const step=stepPicking?.choices[stepPicking.index];
     if(step&&mode==="rooms"&&cur?.id===stepPicking.id) g+=box(step.r,"it sel",'data-step-preview="" style="stroke-dasharray:5 3;pointer-events:none"');
+    if(insetPreview&&mode==="rooms"&&cur?.id===insetPreview.id) g+=box(insetPreview.r,"it sel",'data-inset-preview="" style="stroke-dasharray:5 3;pointer-events:none"');
     svg.innerHTML = `${h}${g}<text x="${W / 2}" y="17" class="way">Front of the house</text><text x="${W / 2}" y="${V - 8}" class="way">Back of the house</text>`;
   }
 
@@ -1294,6 +1320,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
 
   function panel() {
     if (!on) return;
+    insetPreview=null;
     if (marking && sel?.id !== marking.id) stopMarking();
     const o = find(sel);
     if (cornerRoom !== o?.id || mode !== "rooms") cornerRoom = null;
@@ -2150,6 +2177,8 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         panel();
       },
       "precise-level": () => preciseLevel(o),
+      "preview-inset": () => insetLevel(o,true),
+      "add-inset": () => insetLevel(o,false),
       part: () => {
         act(() => { if (!addPart(o)) state = "That isn’t a house layout."; });
       },
@@ -2323,6 +2352,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   function typed(e) {
     const x = e.target,
       o = find(sel);
+    if (x.dataset.inset!==undefined) { if(insetPreview){insetPreview=null;draw();} return; }
     if (x.dataset.floor !== undefined) {
       mark();
       P.floors[f].name = x.value.trim() || "Floor";
@@ -2337,6 +2367,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   function chosen(e) {
     const x = e.target,
       o = find(sel);
+    if (x.dataset.inset!==undefined) { if(insetPreview){insetPreview=null;draw();} return; }
     if (x.dataset.floor !== undefined) {
       commit();
       return (floors(), panel());

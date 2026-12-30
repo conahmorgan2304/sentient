@@ -1962,5 +1962,16 @@
  "Insufficient independent evidence": "Dovezi independente insuficiente",
  "More consistent reviews needed": "Sunt necesare mai multe evaluări consecvente",
  "Checked and reviewed, not proven accurate": "Verificat și evaluat, acuratețe nedovedită",
- "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} comparații reale; verificări locale {d}/{e} original, {f}/{e} alternativă; evaluări acceptate {g}/{h}. {i}"
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} comparații reale; verificări locale {d}/{e} original, {f}/{e} alternativă; evaluări acceptate {g}/{h}. {i}",
+ "last reported load −{a}": "ultima sarcină raportată −{a}",
+ "Processor last reported at {a}% (reading is stale)": "Procesor raportat ultima dată la {a}% (citire veche)",
+ "Processor at {a}% right now": "Procesor la {a}% acum",
+ "Usually passes; if it stays high, look at what's busy (camera detection, a loop).": "De obicei trece; dacă sarcina rămâne ridicată, verifică ce ocupă procesorul (detecție cameră, buclă).",
+ "Memory last reported at {a}% (reading is stale)": "Memorie raportată ultima dată la {a}% (citire veche)",
+ "Memory at {a}% right now": "Memorie la {a}% acum",
+ "Usually passes; if it stays high, restart the busiest app or add-on.": "De obicei trece; dacă sarcina rămâne ridicată, repornește aplicația sau extensia cea mai solicitată.",
+ "processor (no usable System Monitor reading)": "procesor (nicio citire utilă System Monitor)",
+ "memory (no usable System Monitor reading)": "memorie (nicio citire utilă System Monitor)",
+ "processor (last reported reading is stale)": "procesor (ultima citire este veche)",
+ "memory (last reported reading is stale)": "memorie (ultima citire este veche)"
 }

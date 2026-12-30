@@ -5,8 +5,10 @@ Assistant already has: House health's own problems (devices offline, batteries l
 list, the Backup integration's last successful automatic backup, and System Monitor's processor, memory and disk use
 when those sensors exist. Anything it can't measure is listed as not measured and costs nothing.
 
-Short-term load (processor and memory use right now) is kept apart from accumulated neglect (everything else), so
-a busy minute is never confused with a house that needs looking after. Grace periods: a device must be offline for
+Short-term load (processor and memory readings) is kept apart from accumulated neglect (everything else), so
+a busy minute is never confused with a house that needs looking after. Load is refreshed from monitor state changes;
+a reading older than two minutes is marked stale, retaining any last high deduction until a fresh reading or explicit
+unavailable state arrives. Grace periods: a device must be offline for
 an hour first (a day if it runs on batteries), an update must have waited a week. Exceptions: House health's ignore
 list, and repairs ignored in Home Assistant, cost nothing. The score is rounded down, so 100 means nothing at all.
 
@@ -35,22 +37,82 @@ UPDATE_GRACE = timedelta(days=7)
 BACKUP_STALE = timedelta(days=3)
 BACKUP_VERY_STALE = timedelta(days=7)
 CAPS = {"offline": 15, "battery": 5, "update": 5, "repair": 16}
+LOAD_KEYS = ("processor_use", "memory_use_percent")
+LOAD_UNMEASURED = ("processor (no usable System Monitor reading)", "memory (no usable System Monitor reading)",
+                   "processor (last reported reading is stale)", "memory (last reported reading is stale)")
+LOAD_STALE = timedelta(minutes=2)
 
 
-def _host_sensor(hass: HomeAssistant, key: str) -> tuple[float, str] | None:
+def _host_sensor(hass: HomeAssistant, key: str, sources: tuple[str, ...] | None = None) -> tuple[float, str, datetime, str] | None:
     """System Monitor's reading for a measure (disk: the fullest one), with its name."""
-    best: tuple[float, str] | None = None
-    for entry in er.async_get(hass).entities.values():
-        if entry.platform != "systemmonitor" or entry.translation_key != key or entry.disabled_by:
+    best: tuple[float, str, datetime, str] | None = None
+    registry = er.async_get(hass)
+    entries = registry.entities.values() if sources is None else (registry.async_get(entity) for entity in sources)
+    for entry in entries:
+        if entry is None or entry.platform != "systemmonitor" or entry.translation_key != key or entry.disabled_by:
             continue
         st = hass.states.get(entry.entity_id)
         try:
             value = float(st.state) if st is not None else math.nan
         except ValueError:
             continue
-        if math.isfinite(value) and (best is None or value > best[0]):
-            best = (value, st.name)
+        if math.isfinite(value) and (best is None or (value, st.last_reported) > (best[0], best[2])):
+            best = (value, st.name, st.last_reported, st.entity_id)
     return best
+
+
+def host_load_sources(hass: HomeAssistant) -> tuple[str, ...]:
+    """Only registered, enabled System Monitor processor/memory sensors."""
+    return tuple(sorted(entry.entity_id for entry in er.async_get(hass).entities.values()
+                        if entry.platform == "systemmonitor" and entry.translation_key in LOAD_KEYS
+                        and not entry.disabled_by))
+
+
+def stale_load_sources(hass: HomeAssistant, score: dict[str, Any], sources: tuple[str, ...]) -> tuple[str, ...]:
+    """Subscribe to unchanged readings only while their measure is stale."""
+    stale = {key for key, label in zip(LOAD_KEYS, LOAD_UNMEASURED[2:]) if label in score["not_measured"]}
+    if not stale:
+        return ()
+    return tuple(sorted(reading[3] for key in stale if (reading := _host_sensor(hass, key, sources)) is not None))
+
+
+def _load(hass: HomeAssistant, sources: tuple[str, ...] | None = None,
+          now: datetime | None = None) -> tuple[list[dict], list[str]]:
+    load, unmeasured = [], []
+    now = now or dt_util.utcnow()
+    if (cpu := _host_sensor(hass, LOAD_KEYS[0], sources)) is None:
+        unmeasured.append(LOAD_UNMEASURED[0])
+    else:
+        stale = now - cpu[2] > LOAD_STALE
+        if stale:
+            unmeasured.append(LOAD_UNMEASURED[2])
+        if cpu[0] > 80:
+            load.append({"kind": "processor", "points": round(min(5.0, (cpu[0] - 80) / 4), 1),
+                         "cause": f"Processor last reported at {cpu[0]:.0f}% (reading is stale)" if stale else f"Processor at {cpu[0]:.0f}% right now",
+                         "fix": "Usually passes; if it stays high, look at what's busy (camera detection, a loop)."})
+    if (mem := _host_sensor(hass, LOAD_KEYS[1], sources)) is None:
+        unmeasured.append(LOAD_UNMEASURED[1])
+    else:
+        stale = now - mem[2] > LOAD_STALE
+        if stale:
+            unmeasured.append(LOAD_UNMEASURED[3])
+        if mem[0] > 90:
+            load.append({"kind": "memory", "points": round(min(5.0, (mem[0] - 90) / 2), 1),
+                         "cause": f"Memory last reported at {mem[0]:.0f}% (reading is stale)" if stale else f"Memory at {mem[0]:.0f}% right now",
+                         "fix": "Usually passes; if it stays high, restart the busiest app or add-on."})
+    return load, unmeasured
+
+
+def refresh_load(hass: HomeAssistant, score: dict[str, Any], sources: tuple[str, ...]) -> dict[str, Any]:
+    """Replace transient load only; retain the last checked neglect evidence."""
+    load, missing = _load(hass, sources)
+    not_measured = [item for item in score["not_measured"] if item not in LOAD_UNMEASURED]
+    # Keep the full-check ordering, including the final database note.
+    index = len(not_measured) - 1 if not_measured and not_measured[-1] == "database size (no sensor in Home Assistant)" else len(not_measured)
+    not_measured[index:index] = missing
+    lost = sum(d["points"] for d in score["neglect"] + load)
+    return {**score, "score": max(0, math.floor(100 - lost)) if lost else 100, "load": load,
+            "load_points": round(sum(d["points"] for d in load), 1), "not_measured": not_measured}
 
 
 def _last_backup(hass: HomeAssistant) -> tuple[bool, datetime | None]:
@@ -95,7 +157,6 @@ def house_score(hass: HomeAssistant, health: Any, options: dict[str, Any], now: 
     now = now or dt_util.utcnow()
     ignore = health_ignore_entities(hass, options)
     neglect: list[dict[str, Any]] = []
-    load: list[dict[str, Any]] = []
     not_measured: list[str] = []
     totals: dict[str, float] = {}
 
@@ -156,16 +217,8 @@ def house_score(hass: HomeAssistant, health: Any, options: dict[str, Any], now: 
         take(neglect, "disk", 15, f"Disk is {disk[0]:.0f}% full", "Free space: old backups, recordings or the database.")
     elif disk[0] > 85:
         take(neglect, "disk", 8, f"Disk is {disk[0]:.0f}% full", "Free space before it fills.")
-    if (cpu := _host_sensor(hass, "processor_use")) is None:
-        not_measured.append("processor (no System Monitor processor sensor)")
-    elif cpu[0] > 80:
-        take(load, "processor", min(5.0, (cpu[0] - 80) / 4), f"Processor at {cpu[0]:.0f}% right now",
-             "Usually passes; if it stays high, look at what's busy (camera detection, a loop).")
-    if (mem := _host_sensor(hass, "memory_use_percent")) is None:
-        not_measured.append("memory (no System Monitor memory sensor)")
-    elif mem[0] > 90:
-        take(load, "memory", min(5.0, (mem[0] - 90) / 2), f"Memory at {mem[0]:.0f}% right now",
-             "Usually passes; if it stays high, restart the busiest app or add-on.")
+    load, unmeasured = _load(hass, now=now)
+    not_measured.extend(unmeasured)
     not_measured.append("database size (no sensor in Home Assistant)")
 
     lost = sum(d["points"] for d in neglect + load)

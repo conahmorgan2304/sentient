@@ -1962,5 +1962,16 @@
  "Insufficient independent evidence": "أدلة مستقلة غير كافية",
  "More consistent reviews needed": "يلزم مزيد من المراجعات المتسقة",
  "Checked and reviewed, not proven accurate": "تم الفحص والمراجعة، ولم تثبت الدقة",
- "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} مقارنات فعلية؛ فحوص محلية {d}/{e} الأصلي، {f}/{e} البديل؛ المراجعات {g}/{h} مقبولة. {i}"
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} مقارنات فعلية؛ فحوص محلية {d}/{e} الأصلي، {f}/{e} البديل؛ المراجعات {g}/{h} مقبولة. {i}",
+ "last reported load −{a}": "آخر حمل مسجّل −{a}",
+ "Processor last reported at {a}% (reading is stale)": "آخر قراءة للمعالج بلغت {a}% (قراءة قديمة)",
+ "Processor at {a}% right now": "المعالج الآن عند {a}%",
+ "Usually passes; if it stays high, look at what's busy (camera detection, a loop).": "عادةً ما ينخفض؛ إذا ظل مرتفعًا، فتحقق مما يشغل المعالج (كشف الكاميرا أو حلقة تكرار).",
+ "Memory last reported at {a}% (reading is stale)": "آخر قراءة للذاكرة بلغت {a}% (قراءة قديمة)",
+ "Memory at {a}% right now": "الذاكرة الآن عند {a}%",
+ "Usually passes; if it stays high, restart the busiest app or add-on.": "عادةً ما ينخفض؛ إذا ظل مرتفعًا، فأعد تشغيل التطبيق أو الإضافة الأكثر انشغالًا.",
+ "processor (no usable System Monitor reading)": "المعالج (لا قراءة صالحة من System Monitor)",
+ "memory (no usable System Monitor reading)": "الذاكرة (لا قراءة صالحة من System Monitor)",
+ "processor (last reported reading is stale)": "المعالج (آخر قراءة قديمة)",
+ "memory (last reported reading is stale)": "الذاكرة (آخر قراءة قديمة)"
 }

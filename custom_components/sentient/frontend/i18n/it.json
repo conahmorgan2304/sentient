@@ -1962,5 +1962,16 @@
  "Insufficient independent evidence": "Prove indipendenti insufficienti",
  "More consistent reviews needed": "Occorrono più valutazioni concordi",
  "Checked and reviewed, not proven accurate": "Controllato e valutato, accuratezza non dimostrata",
- "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} confronti reali; controlli locali {d}/{e} originale, {f}/{e} alternativa; valutazioni accettate {g}/{h}. {i}"
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} confronti reali; controlli locali {d}/{e} originale, {f}/{e} alternativa; valutazioni accettate {g}/{h}. {i}",
+ "last reported load −{a}": "ultimo carico rilevato −{a}",
+ "Processor last reported at {a}% (reading is stale)": "Ultimo utilizzo rilevato del processore: {a}% (lettura obsoleta)",
+ "Processor at {a}% right now": "Processore al {a}% adesso",
+ "Usually passes; if it stays high, look at what's busy (camera detection, a loop).": "Di solito passa; se resta alto, controlla cosa impegna il processore (rilevamento delle telecamere, un ciclo).",
+ "Memory last reported at {a}% (reading is stale)": "Ultimo utilizzo rilevato della memoria: {a}% (lettura obsoleta)",
+ "Memory at {a}% right now": "Memoria al {a}% adesso",
+ "Usually passes; if it stays high, restart the busiest app or add-on.": "Di solito passa; se resta alto, riavvia l’app o il componente aggiuntivo più impegnato.",
+ "processor (no usable System Monitor reading)": "processore (nessuna lettura System Monitor utilizzabile)",
+ "memory (no usable System Monitor reading)": "memoria (nessuna lettura System Monitor utilizzabile)",
+ "processor (last reported reading is stale)": "processore (ultima lettura obsoleta)",
+ "memory (last reported reading is stale)": "memoria (ultima lettura obsoleta)"
 }

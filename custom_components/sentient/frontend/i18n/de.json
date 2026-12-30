@@ -1962,5 +1962,16 @@
  "Insufficient independent evidence": "Unzureichende unabhängige Belege",
  "More consistent reviews needed": "Weitere übereinstimmende Bewertungen erforderlich",
  "Checked and reviewed, not proven accurate": "Geprüft und bewertet, Genauigkeit nicht belegt",
- "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} echte Vergleiche; lokale Prüfungen {d}/{e} Original, {f}/{e} Alternative; akzeptierte Bewertungen {g}/{h}. {i}"
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} echte Vergleiche; lokale Prüfungen {d}/{e} Original, {f}/{e} Alternative; akzeptierte Bewertungen {g}/{h}. {i}",
+ "last reported load −{a}": "zuletzt gemeldete Auslastung −{a}",
+ "Processor last reported at {a}% (reading is stale)": "Prozessor zuletzt mit {a}% gemeldet (Messwert veraltet)",
+ "Processor at {a}% right now": "Prozessor derzeit bei {a}%",
+ "Usually passes; if it stays high, look at what's busy (camera detection, a loop).": "Geht meist vorbei; bleibt die Auslastung hoch, prüfe, was viel Rechenleistung beansprucht (Kameraerkennung, Schleife).",
+ "Memory last reported at {a}% (reading is stale)": "Speicher zuletzt mit {a}% gemeldet (Messwert veraltet)",
+ "Memory at {a}% right now": "Speicher derzeit bei {a}%",
+ "Usually passes; if it stays high, restart the busiest app or add-on.": "Geht meist vorbei; bleibt die Auslastung hoch, starte die am stärksten ausgelastete App oder das Add-on neu.",
+ "processor (no usable System Monitor reading)": "Prozessor (kein nutzbarer System Monitor-Messwert)",
+ "memory (no usable System Monitor reading)": "Speicher (kein nutzbarer System Monitor-Messwert)",
+ "processor (last reported reading is stale)": "Prozessor (letzter Messwert veraltet)",
+ "memory (last reported reading is stale)": "Speicher (letzter Messwert veraltet)"
 }

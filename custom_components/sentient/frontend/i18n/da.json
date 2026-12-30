@@ -1962,5 +1962,16 @@
  "Insufficient independent evidence": "Utilstrækkelige uafhængige beviser",
  "More consistent reviews needed": "Flere ensartede vurderinger kræves",
  "Checked and reviewed, not proven accurate": "Kontrolleret og vurderet, nøjagtighed ikke påvist",
- "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} faktiske sammenligninger; lokale kontroller {d}/{e} original, {f}/{e} alternativ; godkendte vurderinger {g}/{h}. {i}"
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} faktiske sammenligninger; lokale kontroller {d}/{e} original, {f}/{e} alternativ; godkendte vurderinger {g}/{h}. {i}",
+ "last reported load −{a}": "senest rapporterede belastning −{a}",
+ "Processor last reported at {a}% (reading is stale)": "Processor sidst rapporteret til {a}% (forældet måling)",
+ "Processor at {a}% right now": "Processor på {a}% lige nu",
+ "Usually passes; if it stays high, look at what's busy (camera detection, a loop).": "Går normalt over; hvis belastningen fortsat er høj, se hvad der er travlt (kameradetektion, en løkke).",
+ "Memory last reported at {a}% (reading is stale)": "Hukommelse sidst rapporteret til {a}% (forældet måling)",
+ "Memory at {a}% right now": "Hukommelse på {a}% lige nu",
+ "Usually passes; if it stays high, restart the busiest app or add-on.": "Går normalt over; hvis belastningen fortsat er høj, genstart den travleste app eller tilføjelse.",
+ "processor (no usable System Monitor reading)": "processor (ingen brugbar System Monitor-måling)",
+ "memory (no usable System Monitor reading)": "hukommelse (ingen brugbar System Monitor-måling)",
+ "processor (last reported reading is stale)": "processor (seneste måling er forældet)",
+ "memory (last reported reading is stale)": "hukommelse (seneste måling er forældet)"
 }

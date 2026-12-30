@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.28.0
+
+- **Measured inset garden levels and patios:** preview and place an independently raised, lowered or same-height rectangular area with its own ground finish inside a chosen garden level. Validate the entire footprint and required inset margin against concave outlines, other levels, buildings and stairs. Use existing garden section schema, saved layout, corner editor, staircase options and rendering; no new automatic ground or device changes.
+- **Current room temperatures:** use the same recent authorised ambient-sensor resolver as other local room conditions. Respect explicit selection, source and area bindings, aliases and display units; refuse private, stale, restored, assumed, unavailable or ambiguous sources rather than silently selecting another sensor or passing unverified details to AI. Existing unknown-room routing and optional setting remain.
+- **House Health live load:** refresh current registered System Monitor processor and memory readings separately from the full five-minute health check, coalescing state changes and retaining previously assessed neglect. Preserve real high-load deductions; stale readings are explicitly unmeasured, and a last high value remains labelled stale until a fresh reading. Distinct score-only event avoids triggering repair/alert/watchdog side effects. No new polling or setting.
+
 ## 2.27.0
 
 - **Visitor evidence:** bind delayed descriptions and household relabels to one original retained visitor record, not the newest nearby timestamp. Ambiguous legacy matches abstain and independent passing observations remain intact.

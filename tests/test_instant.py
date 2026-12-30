@@ -158,9 +158,12 @@ async def test_direct_readings_respect_signed_in_user_permissions(hass: HomeAssi
     user = SimpleNamespace(is_active=True, permissions=SimpleNamespace(check_entity=lambda *_: False))
     with patch.object(hass.auth, "async_get_user", AsyncMock(return_value=user)):
         context = Context(user_id="limited")
-        for question in ("Is the kitchen light on?", "How warm is it in the bedroom?",
-                         "What's the temperature outside?", "What's on my calendar today?"):
+        for question in ("Is the kitchen light on?", "What's the temperature outside?", "What's on my calendar today?"):
             assert await async_answer(hass, rt, question, context) is None
+        # A recognised room with no authorised usable source is answered
+        # locally without revealing the value or prompting the model to guess.
+        assert await async_answer(hass, rt, "How warm is it in the bedroom?", context) == (
+            "I don't have a recent usable temperature reading for that room.")
         assert "is shut" not in (await async_answer(hass, rt, "Lock the back door", context) or "")
 
 

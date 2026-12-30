@@ -2477,5 +2477,15 @@
  "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Chiedi se il riscaldamento è effettivamente in funzione; i conteggi delle prove dell’IA locale riflettono ora le attività realmente inviate.",
  "Keep fixed camera, light and gate positions when changing garden dimensions.": "Mantieni le posizioni fisse di telecamere, luci e cancelli quando modifichi le dimensioni del giardino.",
  "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "I riepiloghi tardivi dei visitatori restano associati alla visita corretta e la cronologia aggiorna le evidenze modificate.",
- "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "La cache delle risposte dell’IA conserva il fornitore effettivo e l’apprendimento delle riparazioni distingue le evidenze mancanti dai successi."
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "La cache delle risposte dell’IA conserva il fornitore effettivo e l’apprendimento delle riparazioni distingue le evidenze mancanti dai successi.",
+ "Place an inset garden level": "Posiziona un livello interno del giardino",
+ "Measure a rectangle inside this garden level for a raised or lower area, or a patio at the same height. Leave space around the edges and other levels.": "Misura un rettangolo all’interno di questo livello per una zona rialzata o ribassata, oppure una terrazza alla stessa altezza. Lascia spazio intorno ai bordi e agli altri livelli.",
+ "Width (m)": "Larghezza (m)",
+ "Depth (m)": "Profondità (m)",
+ "Preview level": "Anteprima del livello",
+ "Choose a rectangle entirely inside the visible garden level, away from other levels and stairs, with a height between −3 and 3 metres.": "Scegli un rettangolo interamente dentro il livello visibile del giardino, lontano dagli altri livelli e dalle scale, con un’altezza compresa fra −3 e 3 metri.",
+ "Place measured inset garden levels and patios, with independent heights and ground finishes.": "Posiziona livelli interni del giardino e terrazze con misure precise, altezze e rivestimenti indipendenti.",
+ "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "Le temperature attuali delle stanze utilizzano un sensore autorizzato con una lettura recente, anche se altre letture contrastanti sono nascoste o non disponibili.",
+ "House Health refreshes current processor and memory load without repeating the full house check.": "Lo stato di salute della casa aggiorna il carico corrente del processore e della memoria senza ripetere il controllo completo.",
+ "Same as the rest": "Come il resto"
 }

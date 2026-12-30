@@ -2477,5 +2477,15 @@
  "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "שאלו אם החימום פועל בפועל; ספירת ניסויי הבינה המלאכותית המקומית משקפת עכשיו משימות שנשלחו בפועל.",
  "Keep fixed camera, light and gate positions when changing garden dimensions.": "שמרו על המיקומים הקבועים של מצלמות, תאורה ושערים בעת שינוי מידות הגינה.",
  "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "סיכומי מבקרים שמגיעים באיחור נשארים משויכים לביקור הנכון, וציר הזמן מעדכן ראיות שהשתנו.",
- "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "מטמון תשובות הבינה המלאכותית שומר על הספק בפועל, ולמידת התיקונים מבדילה בין ראיות חסרות להצלחה."
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "מטמון תשובות הבינה המלאכותית שומר על הספק בפועל, ולמידת התיקונים מבדילה בין ראיות חסרות להצלחה.",
+ "Place an inset garden level": "הוספת מפלס פנימי בגינה",
+ "Measure a rectangle inside this garden level for a raised or lower area, or a patio at the same height. Leave space around the edges and other levels.": "מדדו מלבן בתוך מפלס הגינה הזה לאזור מוגבה או מונמך, או לרחבה באותו הגובה. השאירו מרווח סביב הקצוות והמפלסים האחרים.",
+ "Width (m)": "רוחב (מ׳)",
+ "Depth (m)": "עומק (מ׳)",
+ "Preview level": "תצוגה מקדימה של המפלס",
+ "Choose a rectangle entirely inside the visible garden level, away from other levels and stairs, with a height between −3 and 3 metres.": "בחרו מלבן שנמצא כולו בתוך מפלס הגינה הגלוי, הרחק ממפלסים אחרים ומדרגות, בגובה שבין −3 ל־3 מטרים.",
+ "Place measured inset garden levels and patios, with independent heights and ground finishes.": "הציבו מפלסים פנימיים ורחבות מדודות בגינה עם גבהים וגימורי קרקע עצמאיים.",
+ "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "טמפרטורות החדרים הנוכחיות משתמשות בחיישן מורשה אחד עם מדידה עדכנית, גם כאשר קריאות סותרות אחרות מוסתרות או לא זמינות.",
+ "House Health refreshes current processor and memory load without repeating the full house check.": "בריאות הבית מעדכנת את עומס המעבד והזיכרון הנוכחי בלי לחזור על בדיקת הבית המלאה.",
+ "Same as the rest": "כמו השאר"
 }

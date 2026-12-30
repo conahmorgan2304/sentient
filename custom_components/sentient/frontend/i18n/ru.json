@@ -1962,5 +1962,16 @@
  "Insufficient independent evidence": "Недостаточно независимых доказательств",
  "More consistent reviews needed": "Нужно больше согласованных оценок",
  "Checked and reviewed, not proven accurate": "Проверено и оценено, точность не доказана",
- "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} реальных сравнений; локальные проверки {d}/{e} оригинал, {f}/{e} альтернатива; принятые оценки {g}/{h}. {i}"
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} реальных сравнений; локальные проверки {d}/{e} оригинал, {f}/{e} альтернатива; принятые оценки {g}/{h}. {i}",
+ "last reported load −{a}": "последняя зарегистрированная нагрузка −{a}",
+ "Processor last reported at {a}% (reading is stale)": "Последняя нагрузка процессора {a}% (показание устарело)",
+ "Processor at {a}% right now": "Загрузка процессора сейчас {a}%",
+ "Usually passes; if it stays high, look at what's busy (camera detection, a loop).": "Обычно проходит; если нагрузка остаётся высокой, проверьте, что занимает процессор (обнаружение камерой, цикл).",
+ "Memory last reported at {a}% (reading is stale)": "Последняя загрузка памяти {a}% (показание устарело)",
+ "Memory at {a}% right now": "Загрузка памяти сейчас {a}%",
+ "Usually passes; if it stays high, restart the busiest app or add-on.": "Обычно проходит; если нагрузка остаётся высокой, перезапустите самое загруженное приложение или дополнение.",
+ "processor (no usable System Monitor reading)": "процессор (нет пригодных показаний System Monitor)",
+ "memory (no usable System Monitor reading)": "память (нет пригодных показаний System Monitor)",
+ "processor (last reported reading is stale)": "процессор (последнее показание устарело)",
+ "memory (last reported reading is stale)": "память (последнее показание устарело)"
 }

@@ -1962,5 +1962,16 @@
  "Insufficient independent evidence": "Nem elegendő független bizonyíték",
  "More consistent reviews needed": "További egybehangzó értékelések szükségesek",
  "Checked and reviewed, not proven accurate": "Ellenőrizve és értékelve, pontosság nem bizonyított",
- "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} valós összehasonlítás; helyi ellenőrzés {d}/{e} eredeti, {f}/{e} alternatíva; elfogadott értékelések {g}/{h}. {i}"
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} valós összehasonlítás; helyi ellenőrzés {d}/{e} eredeti, {f}/{e} alternatíva; elfogadott értékelések {g}/{h}. {i}",
+ "last reported load −{a}": "utoljára jelentett terhelés −{a}",
+ "Processor last reported at {a}% (reading is stale)": "Processzor utoljára {a}%-on (elavult mérés)",
+ "Processor at {a}% right now": "Processzor jelenleg {a}%-on",
+ "Usually passes; if it stays high, look at what's busy (camera detection, a loop).": "Általában elmúlik; ha magas marad, nézd meg, mi terheli a processzort (kameraészlelés, ciklus).",
+ "Memory last reported at {a}% (reading is stale)": "Memória utoljára {a}%-on (elavult mérés)",
+ "Memory at {a}% right now": "Memória jelenleg {a}%-on",
+ "Usually passes; if it stays high, restart the busiest app or add-on.": "Általában elmúlik; ha magas marad, indítsd újra a legterheltebb alkalmazást vagy bővítményt.",
+ "processor (no usable System Monitor reading)": "processzor (nincs használható System Monitor-mérés)",
+ "memory (no usable System Monitor reading)": "memória (nincs használható System Monitor-mérés)",
+ "processor (last reported reading is stale)": "processzor (az utolsó mérés elavult)",
+ "memory (last reported reading is stale)": "memória (az utolsó mérés elavult)"
 }

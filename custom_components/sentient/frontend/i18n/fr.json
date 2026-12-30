@@ -1962,5 +1962,16 @@
  "Insufficient independent evidence": "Preuves indépendantes insuffisantes",
  "More consistent reviews needed": "Davantage d’évaluations concordantes nécessaires",
  "Checked and reviewed, not proven accurate": "Contrôlé et évalué, exactitude non démontrée",
- "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a} : {b}/{c} comparaisons réelles ; contrôles locaux {d}/{e} original, {f}/{e} alternative ; évaluations acceptées {g}/{h}. {i}"
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a} : {b}/{c} comparaisons réelles ; contrôles locaux {d}/{e} original, {f}/{e} alternative ; évaluations acceptées {g}/{h}. {i}",
+ "last reported load −{a}": "dernière charge signalée −{a}",
+ "Processor last reported at {a}% (reading is stale)": "Dernière utilisation signalée du processeur : {a}% (mesure ancienne)",
+ "Processor at {a}% right now": "Processeur à {a}% actuellement",
+ "Usually passes; if it stays high, look at what's busy (camera detection, a loop).": "Cela passe généralement ; si la charge reste élevée, vérifiez ce qui occupe le processeur (détection par caméra, boucle).",
+ "Memory last reported at {a}% (reading is stale)": "Dernière utilisation signalée de la mémoire : {a}% (mesure ancienne)",
+ "Memory at {a}% right now": "Mémoire à {a}% actuellement",
+ "Usually passes; if it stays high, restart the busiest app or add-on.": "Cela passe généralement ; si la charge reste élevée, redémarrez l’application ou le module complémentaire le plus actif.",
+ "processor (no usable System Monitor reading)": "processeur (aucune mesure System Monitor exploitable)",
+ "memory (no usable System Monitor reading)": "mémoire (aucune mesure System Monitor exploitable)",
+ "processor (last reported reading is stale)": "processeur (dernière mesure ancienne)",
+ "memory (last reported reading is stale)": "mémoire (dernière mesure ancienne)"
 }

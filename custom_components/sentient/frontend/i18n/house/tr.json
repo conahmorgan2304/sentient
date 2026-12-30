@@ -2477,5 +2477,15 @@
  "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Isıtmanın gerçekte çalışıp çalışmadığını sorun; yerel AI deneme sayıları artık gerçekten gönderilen görevleri yansıtır.",
  "Keep fixed camera, light and gate positions when changing garden dimensions.": "Bahçe ölçüleri değiştiğinde sabit kamera, ışık ve kapı konumlarını koruyun.",
  "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "Geç gelen ziyaretçi özetleri doğru ziyarete bağlı kalır ve Zaman Çizelgesi değişen kanıtları yeniler.",
- "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "AI yanıt önbelleği gerçek sağlayıcıyı korur ve onarım öğrenimi eksik kanıtı başarıdan ayırır."
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "AI yanıt önbelleği gerçek sağlayıcıyı korur ve onarım öğrenimi eksik kanıtı başarıdan ayırır.",
+ "Place an inset garden level": "Bahçe içinde bir seviye yerleştir",
+ "Measure a rectangle inside this garden level for a raised or lower area, or a patio at the same height. Leave space around the edges and other levels.": "Yükseltilmiş veya alçaltılmış bir alan ya da aynı yükseklikte veranda için bu bahçe seviyesi içinde bir dikdörtgen ölçün. Kenarların ve diğer seviyelerin çevresinde boşluk bırakın.",
+ "Width (m)": "Genişlik (m)",
+ "Depth (m)": "Derinlik (m)",
+ "Preview level": "Seviye önizlemesi",
+ "Choose a rectangle entirely inside the visible garden level, away from other levels and stairs, with a height between −3 and 3 metres.": "Tamamı görünür bahçe seviyesinin içinde, diğer seviyeler ve merdivenlerden uzak, yüksekliği −3 ile 3 metre arasında bir dikdörtgen seçin.",
+ "Place measured inset garden levels and patios, with independent heights and ground finishes.": "Ölçülü iç bahçe seviyeleri ve verandaları bağımsız yükseklikler ve zemin kaplamalarıyla yerleştirin.",
+ "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "Güncel oda sıcaklıkları, diğer çelişkili ölçümler gizli veya kullanılamaz olsa bile yakın zamanda ölçüm yapan tek bir yetkili sensörü kullanır.",
+ "House Health refreshes current processor and memory load without repeating the full house check.": "Ev Sağlığı, tüm ev kontrolünü tekrarlamadan güncel işlemci ve bellek yükünü yeniler.",
+ "Same as the rest": "Geri kalanıyla aynı"
 }

@@ -1962,5 +1962,16 @@
  "Insufficient independent evidence": "独立した証拠が不十分",
  "More consistent reviews needed": "一致するレビューがさらに必要",
  "Checked and reviewed, not proven accurate": "チェックとレビュー済み、正確性は未証明",
- "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}：実際の比較 {b}/{c}、ローカルチェック 元の回答 {d}/{e}、代替 {f}/{e}、承認されたレビュー {g}/{h}。{i}"
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}：実際の比較 {b}/{c}、ローカルチェック 元の回答 {d}/{e}、代替 {f}/{e}、承認されたレビュー {g}/{h}。{i}",
+ "last reported load −{a}": "最後に報告された負荷 −{a}",
+ "Processor last reported at {a}% (reading is stale)": "プロセッサの最終報告値 {a}%（古い測定値）",
+ "Processor at {a}% right now": "現在のプロセッサ使用率 {a}%",
+ "Usually passes; if it stays high, look at what's busy (camera detection, a loop).": "通常は解消します。高い状態が続く場合は、処理負荷の原因（カメラ検出、ループなど）を確認してください。",
+ "Memory last reported at {a}% (reading is stale)": "メモリの最終報告値 {a}%（古い測定値）",
+ "Memory at {a}% right now": "現在のメモリ使用率 {a}%",
+ "Usually passes; if it stays high, restart the busiest app or add-on.": "通常は解消します。高い状態が続く場合は、最も負荷の高いアプリまたはアドオンを再起動してください。",
+ "processor (no usable System Monitor reading)": "プロセッサ（有効な System Monitor の測定値なし）",
+ "memory (no usable System Monitor reading)": "メモリ（有効な System Monitor の測定値なし）",
+ "processor (last reported reading is stale)": "プロセッサ（最終報告値が古い）",
+ "memory (last reported reading is stale)": "メモリ（最終報告値が古い）"
 }

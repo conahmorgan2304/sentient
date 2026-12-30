@@ -2477,5 +2477,15 @@
  "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Спросите, действительно ли работает отопление; счётчики испытаний локального ИИ теперь отражают реально отправленные задания.",
  "Keep fixed camera, light and gate positions when changing garden dimensions.": "Сохраняйте фиксированные положения камер, светильников и ворот при изменении размеров сада.",
  "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "Запоздалые сводки о посетителях остаются привязанными к нужному визиту, а хронология обновляет изменившиеся данные.",
- "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "Кэш ответов ИИ сохраняет фактического поставщика, а обучение на исправлениях отделяет отсутствие доказательств от успеха."
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "Кэш ответов ИИ сохраняет фактического поставщика, а обучение на исправлениях отделяет отсутствие доказательств от успеха.",
+ "Place an inset garden level": "Разместить внутренний уровень сада",
+ "Measure a rectangle inside this garden level for a raised or lower area, or a patio at the same height. Leave space around the edges and other levels.": "Отмерьте прямоугольник внутри этого уровня сада для приподнятого или пониженного участка либо террасы на той же высоте. Оставьте место у краёв и других уровней.",
+ "Width (m)": "Ширина (м)",
+ "Depth (m)": "Глубина (м)",
+ "Preview level": "Предпросмотр уровня",
+ "Choose a rectangle entirely inside the visible garden level, away from other levels and stairs, with a height between −3 and 3 metres.": "Выберите прямоугольник целиком внутри видимого уровня сада, в стороне от других уровней и лестниц, с высотой от −3 до 3 метров.",
+ "Place measured inset garden levels and patios, with independent heights and ground finishes.": "Размещайте внутренние уровни сада и террасы с точными размерами, независимыми высотами и покрытиями.",
+ "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "Текущая температура помещения использует один разрешённый датчик со свежим показанием, даже если другие противоречивые показания скрыты или недоступны.",
+ "House Health refreshes current processor and memory load without repeating the full house check.": "Состояние дома обновляет текущую нагрузку процессора и памяти без повторной полной проверки дома.",
+ "Same as the rest": "Как и остальная часть"
 }

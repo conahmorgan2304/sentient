@@ -1962,5 +1962,16 @@
  "Insufficient independent evidence": "स्वतंत्र साक्ष्य अपर्याप्त",
  "More consistent reviews needed": "और सुसंगत समीक्षाएँ चाहिए",
  "Checked and reviewed, not proven accurate": "जाँच और समीक्षा हुई, सटीकता सिद्ध नहीं",
- "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} वास्तविक तुलनाएँ; स्थानीय जाँच मूल {d}/{e}, विकल्प {f}/{e}; स्वीकृत समीक्षाएँ {g}/{h}। {i}"
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} वास्तविक तुलनाएँ; स्थानीय जाँच मूल {d}/{e}, विकल्प {f}/{e}; स्वीकृत समीक्षाएँ {g}/{h}। {i}",
+ "last reported load −{a}": "अंतिम दर्ज लोड −{a}",
+ "Processor last reported at {a}% (reading is stale)": "प्रोसेसर की अंतिम रीडिंग {a}% (पुरानी रीडिंग)",
+ "Processor at {a}% right now": "प्रोसेसर अभी {a}% पर है",
+ "Usually passes; if it stays high, look at what's busy (camera detection, a loop).": "आमतौर पर कम हो जाता है; अधिक बना रहे तो देखें प्रोसेसर किस काम में व्यस्त है (कैमरा पहचान, लूप)।",
+ "Memory last reported at {a}% (reading is stale)": "मेमोरी की अंतिम रीडिंग {a}% (पुरानी रीडिंग)",
+ "Memory at {a}% right now": "मेमोरी अभी {a}% पर है",
+ "Usually passes; if it stays high, restart the busiest app or add-on.": "आमतौर पर कम हो जाता है; अधिक बना रहे तो सबसे व्यस्त ऐप या ऐड-ऑन पुनः शुरू करें।",
+ "processor (no usable System Monitor reading)": "प्रोसेसर (उपयोग योग्य System Monitor रीडिंग नहीं)",
+ "memory (no usable System Monitor reading)": "मेमोरी (उपयोग योग्य System Monitor रीडिंग नहीं)",
+ "processor (last reported reading is stale)": "प्रोसेसर (अंतिम रीडिंग पुरानी)",
+ "memory (last reported reading is stale)": "मेमोरी (अंतिम रीडिंग पुरानी)"
 }

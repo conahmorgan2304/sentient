@@ -1962,5 +1962,16 @@
  "Insufficient independent evidence": "אין מספיק ראיות עצמאיות",
  "More consistent reviews needed": "נדרשות יותר סקירות עקביות",
  "Checked and reviewed, not proven accurate": "נבדק ונסקר, הדיוק לא הוכח",
- "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} השוואות בפועל; בדיקות מקומיות {d}/{e} מקור, {f}/{e} חלופה; סקירות מאושרות {g}/{h}. {i}"
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} השוואות בפועל; בדיקות מקומיות {d}/{e} מקור, {f}/{e} חלופה; סקירות מאושרות {g}/{h}. {i}",
+ "last reported load −{a}": "עומס אחרון שדווח −{a}",
+ "Processor last reported at {a}% (reading is stale)": "המעבד דווח לאחרונה ב־{a}% (קריאה ישנה)",
+ "Processor at {a}% right now": "המעבד כעת ב־{a}%",
+ "Usually passes; if it stays high, look at what's busy (camera detection, a loop).": "לרוב חולף; אם העומס נשאר גבוה, בדקו מה מעסיק את המעבד (זיהוי מצלמה, לולאה).",
+ "Memory last reported at {a}% (reading is stale)": "הזיכרון דווח לאחרונה ב־{a}% (קריאה ישנה)",
+ "Memory at {a}% right now": "הזיכרון כעת ב־{a}%",
+ "Usually passes; if it stays high, restart the busiest app or add-on.": "לרוב חולף; אם העומס נשאר גבוה, הפעילו מחדש את היישום או התוסף העמוס ביותר.",
+ "processor (no usable System Monitor reading)": "מעבד (אין קריאה שימושית מ־System Monitor)",
+ "memory (no usable System Monitor reading)": "זיכרון (אין קריאה שימושית מ־System Monitor)",
+ "processor (last reported reading is stale)": "מעבד (הקריאה האחרונה ישנה)",
+ "memory (last reported reading is stale)": "זיכרון (הקריאה האחרונה ישנה)"
 }

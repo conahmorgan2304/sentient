@@ -2477,5 +2477,15 @@
  "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "पूछें कि हीटिंग सच में चल रही है या नहीं; स्थानीय AI परीक्षणों की गिनती अब वास्तव में भेजे गए काम दिखाती है।",
  "Keep fixed camera, light and gate positions when changing garden dimensions.": "बगीचे के आयाम बदलते समय कैमरे, लाइट और गेट की तय जगह बनाए रखें।",
  "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "देर से आने वाले आगंतुक सारांश सही मुलाकात से जुड़े रहते हैं और टाइमलाइन बदले हुए प्रमाण अपडेट करती है।",
- "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "AI उत्तरों का कैश वास्तविक प्रदाता को सुरक्षित रखता है और मरम्मत से सीखना लापता प्रमाण को सफलता से अलग करता है।"
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "AI उत्तरों का कैश वास्तविक प्रदाता को सुरक्षित रखता है और मरम्मत से सीखना लापता प्रमाण को सफलता से अलग करता है।",
+ "Place an inset garden level": "बगीचे के भीतर एक स्तर रखें",
+ "Measure a rectangle inside this garden level for a raised or lower area, or a patio at the same height. Leave space around the edges and other levels.": "ऊँचे या नीचे क्षेत्र या समान ऊँचाई के आँगन के लिए इस बगीचे के स्तर के भीतर आयत मापें। किनारों और अन्य स्तरों के चारों ओर जगह छोड़ें।",
+ "Width (m)": "चौड़ाई (मी)",
+ "Depth (m)": "गहराई (मी)",
+ "Preview level": "स्तर का पूर्वावलोकन",
+ "Choose a rectangle entirely inside the visible garden level, away from other levels and stairs, with a height between −3 and 3 metres.": "दिखाई देने वाले बगीचे के स्तर के पूरी तरह अंदर, अन्य स्तरों और सीढ़ियों से दूर −3 और 3 मीटर के बीच ऊँचाई वाला आयत चुनें।",
+ "Place measured inset garden levels and patios, with independent heights and ground finishes.": "स्वतंत्र ऊँचाई और सतह की सज्जा वाले मापे हुए आंतरिक बगीचे स्तर और आँगन रखें।",
+ "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "वर्तमान कमरे का तापमान एक हालिया अधिकृत सेंसर से लिया जाता है, भले ही अन्य परस्पर विरोधी रीडिंग छिपी हों या उपलब्ध न हों।",
+ "House Health refreshes current processor and memory load without repeating the full house check.": "घर की स्थिति पूरी घर जाँच दोहराए बिना मौजूदा प्रोसेसर और मेमोरी लोड अपडेट करती है।",
+ "Same as the rest": "बाकी हिस्से जैसा"
 }

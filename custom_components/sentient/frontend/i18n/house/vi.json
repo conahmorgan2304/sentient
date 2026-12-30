@@ -2477,5 +2477,15 @@
  "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Hỏi xem hệ thống sưởi có thực sự hoạt động không; số lần thử AI cục bộ hiện phản ánh các tác vụ thực sự được gửi.",
  "Keep fixed camera, light and gate positions when changing garden dimensions.": "Giữ nguyên vị trí cố định của camera, đèn và cổng khi thay đổi kích thước khu vườn.",
  "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "Bản tóm tắt khách đến muộn vẫn được gắn với đúng lượt ghé thăm và Dòng thời gian làm mới bằng chứng đã thay đổi.",
- "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "Bộ nhớ đệm câu trả lời AI lưu nhà cung cấp thực tế, và quá trình học sửa chữa phân biệt thiếu bằng chứng với thành công."
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "Bộ nhớ đệm câu trả lời AI lưu nhà cung cấp thực tế, và quá trình học sửa chữa phân biệt thiếu bằng chứng với thành công.",
+ "Place an inset garden level": "Đặt một tầng sân vườn phía trong",
+ "Measure a rectangle inside this garden level for a raised or lower area, or a patio at the same height. Leave space around the edges and other levels.": "Đo một hình chữ nhật bên trong tầng vườn này cho khu vực cao hơn hoặc thấp hơn, hoặc sân hiên cùng độ cao. Chừa khoảng trống quanh mép và các tầng khác.",
+ "Width (m)": "Chiều rộng (m)",
+ "Depth (m)": "Chiều sâu (m)",
+ "Preview level": "Xem trước tầng",
+ "Choose a rectangle entirely inside the visible garden level, away from other levels and stairs, with a height between −3 and 3 metres.": "Chọn hình chữ nhật nằm hoàn toàn trong tầng vườn đang hiển thị, cách xa các tầng khác và cầu thang, với độ cao từ −3 đến 3 mét.",
+ "Place measured inset garden levels and patios, with independent heights and ground finishes.": "Đặt các tầng bên trong vườn và sân hiên theo kích thước đo được, với độ cao và lớp phủ mặt đất riêng biệt.",
+ "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "Nhiệt độ phòng hiện tại sử dụng một cảm biến được phép có số đo gần đây, ngay cả khi các số đo mâu thuẫn khác bị ẩn hoặc không khả dụng.",
+ "House Health refreshes current processor and memory load without repeating the full house check.": "Tình trạng nhà cập nhật tải bộ xử lý và bộ nhớ hiện tại mà không lặp lại kiểm tra toàn bộ ngôi nhà.",
+ "Same as the rest": "Giống phần còn lại"
 }

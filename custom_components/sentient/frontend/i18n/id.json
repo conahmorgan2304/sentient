@@ -1962,5 +1962,16 @@
  "Insufficient independent evidence": "Bukti independen tidak mencukupi",
  "More consistent reviews needed": "Perlu lebih banyak tinjauan yang konsisten",
  "Checked and reviewed, not proven accurate": "Diperiksa dan ditinjau, akurasi belum terbukti",
- "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} perbandingan nyata; pemeriksaan lokal {d}/{e} asli, {f}/{e} alternatif; tinjauan diterima {g}/{h}. {i}"
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} perbandingan nyata; pemeriksaan lokal {d}/{e} asli, {f}/{e} alternatif; tinjauan diterima {g}/{h}. {i}",
+ "last reported load −{a}": "beban terakhir yang dilaporkan −{a}",
+ "Processor last reported at {a}% (reading is stale)": "Prosesor terakhir dilaporkan pada {a}% (pembacaan sudah lama)",
+ "Processor at {a}% right now": "Prosesor sekarang pada {a}%",
+ "Usually passes; if it stays high, look at what's busy (camera detection, a loop).": "Biasanya berlalu; jika tetap tinggi, periksa apa yang membebani prosesor (deteksi kamera, perulangan).",
+ "Memory last reported at {a}% (reading is stale)": "Memori terakhir dilaporkan pada {a}% (pembacaan sudah lama)",
+ "Memory at {a}% right now": "Memori sekarang pada {a}%",
+ "Usually passes; if it stays high, restart the busiest app or add-on.": "Biasanya berlalu; jika tetap tinggi, mulai ulang aplikasi atau add-on tersibuk.",
+ "processor (no usable System Monitor reading)": "prosesor (tidak ada pembacaan System Monitor yang dapat digunakan)",
+ "memory (no usable System Monitor reading)": "memori (tidak ada pembacaan System Monitor yang dapat digunakan)",
+ "processor (last reported reading is stale)": "prosesor (pembacaan terakhir sudah lama)",
+ "memory (last reported reading is stale)": "memori (pembacaan terakhir sudah lama)"
 }

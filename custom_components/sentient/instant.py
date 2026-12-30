@@ -122,36 +122,27 @@ def _one_entity(hass: HomeAssistant, name: str) -> Any | None:
     return found[0] if len(found) == 1 else None
 
 
-def _not_the_room(st: Any) -> bool:
-    from .glance import _chip
+def _room_temperature(hass: HomeAssistant, rt: Any, room: str, readable: Callable[[str], bool]) -> str | None:
+    """The same explicit or unique fresh room source as current comfort facts."""
+    from . import household_facts as facts, room_heating_history as heating
+    from .temperature import display_unit
+    from .voice_locale import clean
 
-    return _chip(st)
-
-
-def _room_temperature(hass: HomeAssistant, room: str, readable: Callable[[str], bool]) -> str | None:
-    from .presence import area_of
-
-    area = ar.async_get(hass).async_get_area_by_name(room.strip())
+    name = clean(room).removeprefix("the ")
+    area = heating._named_area(hass, name)
+    unavailable = "I don't have a recent usable temperature reading for that room."
     if area is None:
-        return None
-    chosen = getattr(area, "temperature_entity_id", None)
-    readings = []
-    for st in hass.states.async_all("sensor"):
-        if st.attributes.get("device_class") != "temperature" or not (readable(st.entity_id) and _exposed(hass, st.entity_id)):
-            continue
-        if (chosen and st.entity_id == chosen) or (not chosen and area_of(hass, st.entity_id) == area.id
-                                                   and not _not_the_room(st)):
-            try:
-                value = float(st.state)
-                if math.isfinite(value):
-                    readings.append((st, value))
-            except (TypeError, ValueError):
-                continue
-    if len(readings) != 1:
-        return None  # none, or several that might disagree: the AI can weigh them up
-    st, value = readings[0]
-    unit = st.attributes.get("unit_of_measurement") or ha_unit(hass)
-    return f"It's {value:g}{unit} in the {area.name}."
+        # A known but ambiguous area must not be handed over for guessing.
+        # Unrecognised names (including a floor rather than a room) stay on
+        # the existing clarification route.
+        known = any(name in {clean(label).removeprefix("the ") for label in (item.name, *item.aliases)}
+                    for item in ar.async_get(hass).async_list_areas())
+        return unavailable if known else None
+    unit = display_unit(hass, getattr(rt, "options", {}) or {})
+    value = facts._temperature_now(hass, rt, area, readable, dt_util.utcnow(), unit, max_age=heating.WARMING_STALE)
+    if value is None:
+        return unavailable
+    return f"It's {round(value, 1):g}{unit} in the {area.name}."
 
 
 def _outside(hass: HomeAssistant, options: dict[str, Any], readable: Callable[[str], bool]) -> str | None:
@@ -517,7 +508,7 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
             return _say_state(st, m.group("want").casefold())
         if m := ROOM_TEMP.match(text):
             room = m.group("a") or m.group("b") or ""
-            return None if room.casefold() in ("outside", "it outside") else _room_temperature(hass, room, readable)
+            return None if room.casefold() in ("outside", "it outside") else _room_temperature(hass, rt, room, readable)
         if guest:
             return None
         if (language or "en").lower().partition("-")[0] == "en":

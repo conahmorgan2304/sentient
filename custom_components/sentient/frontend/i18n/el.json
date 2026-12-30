@@ -1962,5 +1962,16 @@
  "Insufficient independent evidence": "Ανεπαρκή ανεξάρτητα στοιχεία",
  "More consistent reviews needed": "Απαιτούνται περισσότερες συνεπείς αξιολογήσεις",
  "Checked and reviewed, not proven accurate": "Ελέγχθηκε και αξιολογήθηκε, χωρίς αποδεδειγμένη ακρίβεια",
- "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} πραγματικές συγκρίσεις· τοπικοί έλεγχοι {d}/{e} αρχικό, {f}/{e} εναλλακτικό· αποδεκτές αξιολογήσεις {g}/{h}. {i}"
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} πραγματικές συγκρίσεις· τοπικοί έλεγχοι {d}/{e} αρχικό, {f}/{e} εναλλακτικό· αποδεκτές αξιολογήσεις {g}/{h}. {i}",
+ "last reported load −{a}": "τελευταίο καταγεγραμμένο φορτίο −{a}",
+ "Processor last reported at {a}% (reading is stale)": "Τελευταία καταγεγραμμένη χρήση επεξεργαστή {a}% (παλιά μέτρηση)",
+ "Processor at {a}% right now": "Χρήση επεξεργαστή τώρα {a}%",
+ "Usually passes; if it stays high, look at what's busy (camera detection, a loop).": "Συνήθως περνάει· αν παραμένει υψηλή, δείτε τι απασχολεί τον επεξεργαστή (ανίχνευση κάμερας, βρόχος).",
+ "Memory last reported at {a}% (reading is stale)": "Τελευταία καταγεγραμμένη χρήση μνήμης {a}% (παλιά μέτρηση)",
+ "Memory at {a}% right now": "Χρήση μνήμης τώρα {a}%",
+ "Usually passes; if it stays high, restart the busiest app or add-on.": "Συνήθως περνάει· αν παραμένει υψηλή, επανεκκινήστε την πιο απασχολημένη εφαρμογή ή πρόσθετο.",
+ "processor (no usable System Monitor reading)": "επεξεργαστής (καμία αξιοποιήσιμη μέτρηση System Monitor)",
+ "memory (no usable System Monitor reading)": "μνήμη (καμία αξιοποιήσιμη μέτρηση System Monitor)",
+ "processor (last reported reading is stale)": "επεξεργαστής (παλιά τελευταία μέτρηση)",
+ "memory (last reported reading is stale)": "μνήμη (παλιά τελευταία μέτρηση)"
 }
