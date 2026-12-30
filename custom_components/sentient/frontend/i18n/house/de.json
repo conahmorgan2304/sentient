@@ -2697,5 +2697,6 @@
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Durchläufe ohne Text: {a} mit gemeldeter Sprachaktivität · {b} ohne aufgezeichnetes Aktivitätsereignis · {c} unbekannt",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Bestätigte Erinnerungen behalten ihre richtige Gültigkeitsdauer, und ähnliche, aber unterschiedliche Fakten bleiben getrennt.",
  "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Mehr Gerätestatusfragen und direkte Wetter-Nachfragen werden lokal beantwortet, und der Sprachstatus zeigt Aktivitätsnachweise für Durchläufe ohne Text.",
- "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Optionale Heizszenarien per Sprache: Mit einer exakten Formulierung die gewählten Zonentemperaturen statt eines Zeitplans einstellen."
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Optionale Heizszenarien per Sprache: Mit einer exakten Formulierung die gewählten Zonentemperaturen statt eines Zeitplans einstellen.",
+ "Drawn camera spots use a more reliable answer format.": "Eingezeichnete Kamerabereiche verwenden ein zuverlässigeres Antwortformat."
 }

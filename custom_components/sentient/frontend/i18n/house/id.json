@@ -2697,5 +2697,6 @@
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Proses tanpa teks: {a} dengan aktivitas suara yang dilaporkan · {b} tanpa peristiwa aktivitas tercatat · {c} tidak diketahui",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Ingatan yang dikonfirmasi mempertahankan masa berlaku yang benar, dan fakta serupa tetapi berbeda tetap terpisah.",
  "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Lebih banyak pertanyaan status perangkat dan pertanyaan lanjutan cuaca langsung dijawab secara lokal, dan Kesehatan Suara menampilkan bukti aktivitas pada proses tanpa teks.",
- "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Skenario pemanasan suara opsional: ucapkan frasa yang tepat untuk mengatur suhu zona pilihan Anda tanpa jadwal waktu."
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Skenario pemanasan suara opsional: ucapkan frasa yang tepat untuk mengatur suhu zona pilihan Anda tanpa jadwal waktu.",
+ "Drawn camera spots use a more reliable answer format.": "Area kamera yang digambar menggunakan format jawaban yang lebih andal."
 }

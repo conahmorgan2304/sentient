@@ -2697,5 +2697,6 @@
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "बिना टेक्स्ट वाले रन: {a} में आवाज़ की गतिविधि दर्ज हुई · {b} में गतिविधि का इवेंट दर्ज नहीं हुआ · {c} अज्ञात",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "पुष्ट स्मृतियाँ अपनी सही अवधि बनाए रखती हैं और मिलते-जुलते लेकिन अलग तथ्य अलग रहते हैं।",
  "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "अधिक डिवाइस स्थिति प्रश्नों और तुरंत बाद के मौसम प्रश्नों का स्थानीय उत्तर मिलता है, और वॉइस हेल्थ बिना टेक्स्ट वाले रन में गतिविधि का प्रमाण दिखाता है।",
- "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "वैकल्पिक आवाज़ वाले हीटिंग परिदृश्य: समय-सारणी के बजाय सटीक वाक्य बोलकर चुने हुए ज़ोन का तापमान तय करें।"
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "वैकल्पिक आवाज़ वाले हीटिंग परिदृश्य: समय-सारणी के बजाय सटीक वाक्य बोलकर चुने हुए ज़ोन का तापमान तय करें।",
+ "Drawn camera spots use a more reliable answer format.": "कैमरे में चिह्नित क्षेत्रों के लिए अधिक विश्वसनीय उत्तर प्रारूप इस्तेमाल होता है।"
 }

@@ -16,6 +16,7 @@ from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
     "2.43.3": [
+        "Drawn camera spots use a more reliable answer format.",
         "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.",
     ],
     "2.43.2": [

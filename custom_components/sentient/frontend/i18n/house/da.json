@@ -2697,5 +2697,6 @@
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Kørsler uden tekst: {a} med registreret taleaktivitet · {b} uden registreret aktivitetshændelse · {c} ukendte",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Bekræftede minder bevarer deres korrekte levetid, og lignende men forskellige fakta holdes adskilt.",
  "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Flere spørgsmål om enhedstilstand og umiddelbare vejrspørgsmål besvares lokalt, og stemmestatus viser aktivitetsevidens for kørsler uden tekst.",
- "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Valgfrie stemmestyrede varmescenarier: sig en præcis sætning for at indstille temperaturen i dine valgte zoner i stedet for at bruge en tidsplan."
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Valgfrie stemmestyrede varmescenarier: sig en præcis sætning for at indstille temperaturen i dine valgte zoner i stedet for at bruge en tidsplan.",
+ "Drawn camera spots use a more reliable answer format.": "Tegnede kameraområder bruger et mere pålideligt svarformat."
 }

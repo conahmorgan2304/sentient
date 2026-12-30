@@ -2697,5 +2697,6 @@
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "লেখা ছাড়া রান: {a}টিতে কণ্ঠস্বরের সক্রিয়তা রিপোর্ট হয়েছে · {b}টিতে সক্রিয়তার ঘটনা রেকর্ড হয়নি · {c}টি অজানা",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "নিশ্চিত স্মৃতি সঠিক মেয়াদ ধরে রাখে এবং অনুরূপ কিন্তু ভিন্ন তথ্য আলাদা থাকে।",
  "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "আরও ডিভাইসের অবস্থার প্রশ্ন ও ঠিক পরের আবহাওয়ার প্রশ্নের উত্তর স্থানীয়ভাবে দেওয়া হয়, এবং ভয়েস হেলথ লেখাহীন রানের সক্রিয়তার প্রমাণ দেখায়।",
- "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "ঐচ্ছিক ভয়েস হিটিং দৃশ্য: সময়সূচির বদলে সঠিক বাক্য বলে নির্বাচিত জোনের তাপমাত্রা নির্ধারণ করুন।"
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "ঐচ্ছিক ভয়েস হিটিং দৃশ্য: সময়সূচির বদলে সঠিক বাক্য বলে নির্বাচিত জোনের তাপমাত্রা নির্ধারণ করুন।",
+ "Drawn camera spots use a more reliable answer format.": "ক্যামেরায় আঁকা এলাকাগুলিতে আরও নির্ভরযোগ্য উত্তর বিন্যাস ব্যবহার করা হয়।"
 }

@@ -2697,5 +2697,6 @@
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Uitvoeringen zonder tekst: {a} met gemelde spraakactiviteit · {b} zonder vastgelegde activiteitsgebeurtenis · {c} onbekend",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Bevestigde herinneringen behouden hun juiste geldigheidsduur en soortgelijke maar verschillende feiten blijven gescheiden.",
  "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Meer apparaatstatusvragen en directe vervolgvragen over het weer worden lokaal beantwoord, en spraakgezondheid toont activiteitsbewijs voor uitvoeringen zonder tekst.",
- "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Optionele spraakverwarmingsscenario’s: spreek een exacte zin uit om de temperaturen van gekozen zones in te stellen in plaats van een tijdschema."
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Optionele spraakverwarmingsscenario’s: spreek een exacte zin uit om de temperaturen van gekozen zones in te stellen in plaats van een tijdschema.",
+ "Drawn camera spots use a more reliable answer format.": "Ingetekende cameragebieden gebruiken een betrouwbaarder antwoordformaat."
 }

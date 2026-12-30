@@ -2697,5 +2697,6 @@
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Metinsiz çalıştırmalar: {a} ses etkinliği bildirilen · {b} etkinlik olayı kaydedilmemiş · {c} bilinmeyen",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Doğrulanmış anılar doğru geçerlilik süresini korur, benzer ancak farklı bilgiler ayrı tutulur.",
  "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Daha fazla cihaz durumu sorusu ve hemen ardından gelen hava durumu soruları yerel olarak yanıtlanır, Ses sağlığı metinsiz çalıştırmalarda etkinlik kanıtını gösterir.",
- "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "İsteğe bağlı sesli ısıtma senaryoları: zamanlı program yerine tam bir ifade söyleyerek seçtiğiniz bölgelerin sıcaklığını ayarlayın."
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "İsteğe bağlı sesli ısıtma senaryoları: zamanlı program yerine tam bir ifade söyleyerek seçtiğiniz bölgelerin sıcaklığını ayarlayın.",
+ "Drawn camera spots use a more reliable answer format.": "Çizilen kamera alanları daha güvenilir bir yanıt biçimi kullanır."
 }

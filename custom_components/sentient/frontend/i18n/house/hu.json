@@ -2697,5 +2697,6 @@
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Szöveg nélküli futások: {a} jelentett hangaktivitással · {b} rögzített aktivitási esemény nélkül · {c} ismeretlen",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "A megerősített emlékek megőrzik megfelelő érvényességüket, a hasonló, de különböző tények pedig külön maradnak.",
  "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Több eszközállapot-kérdés és közvetlen időjárási visszakérdezés helyben kap választ, a hangállapot pedig megmutatja a szöveg nélküli futások aktivitási adatait.",
- "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Opcionális hangvezérelt fűtési helyzetek: időzítés helyett egy pontos mondattal állítsa be a kiválasztott zónák hőmérsékletét."
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Opcionális hangvezérelt fűtési helyzetek: időzítés helyett egy pontos mondattal állítsa be a kiválasztott zónák hőmérsékletét.",
+ "Drawn camera spots use a more reliable answer format.": "A kijelölt kameraterületek megbízhatóbb válaszformátumot használnak."
 }

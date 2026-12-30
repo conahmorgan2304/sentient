@@ -77,6 +77,16 @@ def observation(value: object) -> str:
     ) else ""
 
 
+def spot_answer_value(value: object) -> object:
+    """Read the one structured observation field, or a legacy provider's plain text.
+
+    Never turn a boolean, nested object or conflicting extra fields into evidence.
+    """
+    if isinstance(value, dict):
+        return value["answer"] if set(value) == {"answer"} else None
+    return value
+
+
 def missing_interpretation(value: object, *, structured: bool = False) -> bool:
     """Only missing output warrants a retry. An unreadable view already has an answer."""
     if structured:

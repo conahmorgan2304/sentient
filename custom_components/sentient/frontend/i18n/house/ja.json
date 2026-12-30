@@ -2697,5 +2697,6 @@
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "テキストなしの実行: 音声活動の報告あり {a} 件 · 活動イベントの記録なし {b} 件 · 不明 {c} 件",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "確認された記憶は正しい有効期間を保ち、似ていても異なる事実は別々に保持されます。",
  "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "より多くの機器の状態質問と直後の天気の追加質問にローカルで回答し、音声ヘルスはテキストなしの実行の活動記録を表示します。",
- "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "オプションの音声暖房シナリオ：時間指定スケジュールの代わりに、正確なフレーズを発話して選択したゾーンの温度を設定できます。"
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "オプションの音声暖房シナリオ：時間指定スケジュールの代わりに、正確なフレーズを発話して選択したゾーンの温度を設定できます。",
+ "Drawn camera spots use a more reliable answer format.": "カメラ上で指定した範囲には、より信頼性の高い回答形式が使われます。"
 }
