@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.43.9
+
+- **Reflexes:** identify why candidates fail and count already-local commands separately; accept a verified native read-only state check before a single exact off action. Remains learning-only.
+- **Root-cause investigations:** clarify ambiguous names, retrieve nearby preceding permitted evidence and distinguish recorded links from time correlation and unknown causes.
+- **Learning evidence:** compare matching independently graded household self-test questions across versions, explicitly showing gaps and regressions without claiming a causal improvement.
+- **Shadow remark diagnostics:** count reviewed opportunities, insufficient observations, ineligible changes and invalid provider outcomes separately; do not treat a failed answer as evidence that nothing was worth saying.
+- **Camera forensics:** review an exact retained detection alongside original detector metadata, correction and nearby context; never infer identity or suppress alerts from time proximity.
+- **3D calibration:** separate distinct marked points from repeated taps and reserve a check point to assess a proposed angle separately from its fitting points.
+- **Local arithmetic:** answer narrowly recognised standalone English arithmetic with exact bounded rational calculations or clearly labelled rounding, without an AI call. Preserve game, ongoing conversation, routine and due-social contexts.
+- **Conversation measurements:** count observed main, backup and native agent dispatches and AI Task service attempts, and distinguish observed HA-assembled text from estimated schema sizes. These are not direct API billing or token counters.
+
 ## 2.43.8
 
 - **Evidence privacy:** filter sensitive and private target readings before they enter the conversational house picture. Rank only permitted memory candidates.

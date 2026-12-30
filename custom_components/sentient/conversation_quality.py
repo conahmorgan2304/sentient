@@ -30,6 +30,65 @@ KEEP = 300  # turns
 MIN_TURNS = 10  # before rates are shown
 SAVE_DELAY = 60
 CORRECTION_WINDOW = timedelta(seconds=90)
+# Numeric receipt fields only; never keep an agent ID, prompt or tool name.
+ATTEMPTS = ("main", "backup", "native", "ai_task")
+INPUT = ("samples", "system_chars", "chat_chars", "schema_chars")
+
+
+def dispatch_meter() -> dict[str, int]:
+    return dict.fromkeys((*ATTEMPTS, *INPUT), 0)
+
+
+def note_dispatch(kind: str, *, native: bool = False) -> None:
+    """Count wrapper/service attempts, not model-internal messages, tokens or billing."""
+    meta = TURN.get(None)
+    if meta is not None and meta.get("meter_open") and kind in ("main", "backup", "ai_task"):
+        from .selftest import ACTIVE
+
+        meter = meta.get("dispatch_meter")
+        if meter is not None and not ACTIVE.get():
+            meter[kind] += 1
+            if native and kind != "ai_task":
+                meter["native"] += 1  # subset of main/backup, not an extra attempt
+
+
+def note_assembled(log) -> bool:
+    """HA's assembled chat input at its official provided-data notification.
+
+    Text lengths are observed; schema size is an estimate. No tool results,
+    thinking, media, provider serialisation, internal retries or token counts.
+    """
+    meta = TURN.get(None)
+    if meta is None or not meta.get("meter_open") or (meter := meta.get("dispatch_meter")) is None:
+        return False
+    from .selftest import ACTIVE
+
+    if ACTIVE.get():
+        return False
+    content = log.content
+    if not content or log.llm_input_provided_index != len(content) or content[0].role != "system":
+        return False
+    system, api = content[0].content, log.llm_api
+    if not isinstance(system, str) or not system:
+        return False
+    from .llm_api import tool_chars
+
+    chat = sum(len(row.content) for row in content[1:] if row.role in ("user", "assistant")
+               and isinstance(row.content, str))
+    schema = tool_chars(api.tools) if api is not None else 0
+    meter["samples"] += 1
+    meter["system_chars"] += len(system)
+    meter["chat_chars"] += chat
+    meter["schema_chars"] += schema
+    return True
+
+
+def _dispatch_row(value):
+    if (not isinstance(value, dict) or not all(type(value.get(k)) is int and value[k] >= 0 for k in (*ATTEMPTS, *INPUT))
+            or value["native"] > value["main"] + value["backup"]
+            or value["samples"] > value["main"] + value["backup"] - value["native"]):
+        return None
+    return {k: value[k] for k in (*ATTEMPTS, *INPUT)}
 
 
 @dataclass(frozen=True)
@@ -161,7 +220,7 @@ class ConversationQuality:
                tool_chars: int | None = None, tools: int | None = None, misheard: bool = False,
                prompt_same_chars: int | None = None, link: TurnLink | None = None,
                identity: tuple | None = None, conversation_id: str | None = None,
-               result_id: str | None = None) -> dict[str, Any]:
+               result_id: str | None = None, dispatch: dict[str, int] | None = None) -> dict[str, Any]:
         kind = classify(text)
         offered = list(memories or [])
         turn = {"time": dt_util.utcnow().isoformat(), "carried": bool(carried), "kind": kind,
@@ -181,6 +240,8 @@ class ConversationQuality:
                 "misheard": bool(misheard),
                 # 19 Dec: how much of the prompt was word for word the last turn's (an AI service can reuse that)
                 "prompt_same_chars": prompt_same_chars if isinstance(prompt_same_chars, int) else None}
+        if (measured := _dispatch_row(dispatch)) is not None:
+            turn["dispatch"] = measured
         sigs = signatures(reply)
         if sigs and not error:
             since = (dt_util.utcnow() - __import__("datetime").timedelta(hours=REPEAT_HOURS)).isoformat()
@@ -244,11 +305,36 @@ def _speed(turns: list[dict[str, Any]]) -> dict[str, Any]:
         return round(median(values)) if len(values) >= MIN_TURNS else None
 
     instant = [t for t in turns if t.get("instant")]
-    by_ai = [t for t in turns if not t.get("instant")]
-    return {"instant_answers": len(instant), "instant_ms": mid([t.get("ms") for t in instant]),
-            "ai_ms": mid([t.get("ms") for t in by_ai]), "prompt_chars": mid([t.get("prompt_chars") for t in by_ai]),
-            "tool_chars": mid([t.get("tool_chars") for t in by_ai]), "tools": mid([t.get("tools") for t in by_ai]),
-            "prompt_same": share([(t.get("prompt_same_chars"), t.get("prompt_chars")) for t in by_ai])}
+    # Historical rows cannot establish that the agent was called. Preserve
+    # their API-only size estimates for backward compatibility, not routing.
+    measured = [(t, d) for t in turns if (d := _dispatch_row(t.get("dispatch"))) is not None]
+    by_ai = [t for t in turns if not t.get("instant") and (t.get("dispatch") is None or
+             ((d := _dispatch_row(t.get("dispatch"))) is not None and d["main"] + d["backup"] > d["native"]))]
+    speed = {"instant_answers": len(instant), "instant_ms": mid([t.get("ms") for t in instant]),
+             "ai_ms": None, "prompt_chars": mid([t.get("prompt_chars") for t in by_ai]),
+             "tool_chars": mid([t.get("tool_chars") for t in by_ai]), "tools": mid([t.get("tools") for t in by_ai]),
+             "prompt_same": share([(t.get("prompt_same_chars"), t.get("prompt_chars")) for t in by_ai])}
+    if not measured:
+        return speed
+    nonnative = lambda d: d["main"] + d["backup"] - d["native"]  # noqa: E731
+    without = [(t, d) for t, d in measured if nonnative(d) == 0 and d["ai_task"] == 0]
+    with_ai = [(t, d) for t, d in measured if nonnative(d) > 0 or d["ai_task"] > 0]
+    complete = [d for _, d in measured if nonnative(d) and d["samples"] == nonnative(d)]
+    speed["dispatch"] = {
+        "turns": len(measured), "total_turns": len(turns), "without_ai_dispatch": len(without),
+        "without_agent": sum(d["main"] + d["backup"] == 0 for _, d in measured),
+        "main_attempts": sum(d["main"] for _, d in measured), "backup_attempts": sum(d["backup"] for _, d in measured),
+        "native_attempts": sum(d["native"] for _, d in measured), "ai_task_attempts": sum(d["ai_task"] for _, d in measured),
+        "without_ms": mid([t.get("ms") for t, _ in without if not t.get("error")]),
+        "with_ms": mid([t.get("ms") for t, _ in with_ai if not t.get("error")]),
+        "input_samples": sum(d["samples"] for _, d in measured),
+        "input_possible": sum(nonnative(d) for _, d in measured), "complete_input_turns": len(complete),
+        "system_chars": mid([d["system_chars"] for d in complete]),
+        "chat_chars": mid([d["chat_chars"] for d in complete]),
+        "schema_chars": mid([d["schema_chars"] for d in complete]),
+    }
+    speed["ai_ms"] = speed["dispatch"]["with_ms"]  # accurate new rows only
+    return speed
 
 
 def share(pairs: list[tuple[Any, Any]]) -> float | None:

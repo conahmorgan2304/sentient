@@ -1984,5 +1984,17 @@
  "Speakers": "Loa",
  "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "So sánh cần năm cặp ngày cách nhau 14 ngày trong lịch sử thô của Recorder.",
  "Choose a cumulative heating kWh sensor and a comparison date.": "Chọn cảm biến kWh tích luỹ của hệ thống sưởi và ngày so sánh.",
- "No task receipts yet.": "Chưa có bản ghi nhiệm vụ nào."
+ "No task receipts yet.": "Chưa có bản ghi nhiệm vụ nào.",
+ "Compares the same questions across versions; not proof of learning or general accuracy.": "So sánh cùng câu hỏi giữa các phiên bản; không chứng minh khả năng học hay độ chính xác chung.",
+ "Paired self-test evidence": "Bằng chứng tự kiểm tra theo cặp",
+ "{a} matched · {b} comparable · {c} unverified (need {d})": "{a} trùng khớp · {b} có thể so sánh · {c} chưa xác minh (cần {d})",
+ "{a} passed before · {b} passed after · {c} improved · {d} regressed": "{a} đạt trước · {b} đạt sau · {c} cải thiện · {d} giảm",
+ "Remark checks in {a} days: {b} considered": "Kiểm tra nhận xét trong {a} ngày: {b} đã xem xét",
+ "{a} need more history · {b} unusual · {c} eligible · {d} invalid or failed AI results": "{a} cần thêm lịch sử · {b} bất thường · {c} đủ điều kiện · {d} kết quả AI không hợp lệ hoặc thất bại",
+ "Move to a different spot before marking again.": "Di chuyển đến vị trí khác trước khi đánh dấu lại.",
+ "Mark a spot on the drawn garden.": "Đánh dấu một vị trí trong khu vườn đã vẽ.",
+ "Separate check spot:": "Điểm kiểm tra riêng:",
+ "The check spot was not used to fit the angles.": "Điểm kiểm tra không được dùng để điều chỉnh các góc.",
+ "The proposed angle made the check spot worse.": "Góc đề xuất làm tăng sai số tại điểm kiểm tra.",
+ "Five spots for a separate check.": "Năm điểm để kiểm tra riêng."
 }

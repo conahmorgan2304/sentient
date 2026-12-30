@@ -174,6 +174,7 @@ class WriteUps:
         self._generation = 0  # forget must invalidate in-flight results too
         self.settled: dict[str, dict[str, str]] = {}  # fault id -> {time, how, version}: answered now, or dismissed
         self.last_test: dict[str, Any] = {}  # bounded digest/grade evidence, never raw questions
+        self.test_history: list[dict[str, Any]] = []  # latest completed test per observed version
 
     @property
     def enabled(self) -> bool:
@@ -184,15 +185,20 @@ class WriteUps:
         self.items = [i for i in data.get("items") or [] if isinstance(i, dict) and i.get("id")]
         self.settled = dict(data.get("settled") or {})
         self.last_test = dict(data.get("last_test") or {})
+        from .learning_effectiveness import retain_selftests
+
+        saved = data.get("test_history") or []
+        self.test_history = retain_selftests([*(saved if isinstance(saved, list) else []), self.last_test],
+                                             now=dt_util.utcnow())
         self.configure()
 
     def configure(self) -> None:
-        if not self.enabled and (self.items or self.settled or self.last_test):
+        if not self.enabled and (self.items or self.settled or self.last_test or self.test_history):
             self.clear()
 
     def clear(self) -> None:
         self._generation += 1
-        self.items, self.settled, self.last_test = [], {}, {}
+        self.items, self.settled, self.last_test, self.test_history = [], {}, {}, []
         self._save()
 
     def record_selftest(self, results: list[dict[str, Any]], when: str) -> None:
@@ -200,12 +206,15 @@ class WriteUps:
         if not self._allowed(self._rt()):
             return
         from .repair_lab import snapshot
+        from .learning_effectiveness import retain_selftests
 
         self.last_test = snapshot(results, when, self._version())
+        self.test_history = retain_selftests([*self.test_history, self.last_test], now=dt_util.utcnow())
         self._save()
 
     def _save(self) -> None:
-        self._store.async_delay_save(lambda: {"items": self.items, "settled": self.settled, "last_test": self.last_test}, 2)
+        self._store.async_delay_save(lambda: {"items": self.items, "settled": self.settled, "last_test": self.last_test,
+                                              "test_history": self.test_history}, 2)
 
     def dismiss(self, item_id: str) -> bool:
         if not any(i["id"] == item_id for i in self.items):

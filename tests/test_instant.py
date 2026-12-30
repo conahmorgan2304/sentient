@@ -216,7 +216,7 @@ def test_instant_answers_and_prompt_size_are_measured() -> None:
         q.record(text="tell me a joke", reply=f"Joke {n}.", carried=False, asked_back=False, error=False, ms=2400,
                  prompt_chars=6000)
     speed = q.summary()["speed"]
-    assert speed == {"instant_answers": 10, "instant_ms": 40, "ai_ms": 2400, "prompt_chars": 6000,
+    assert speed == {"instant_answers": 10, "instant_ms": 40, "ai_ms": None, "prompt_chars": 6000,
                      "tool_chars": None, "tools": None, "prompt_same": None}
 
 

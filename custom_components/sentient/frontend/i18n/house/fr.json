@@ -2715,5 +2715,17 @@
  "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Les demandes autonomes de blagues, d’orthographe et de calcul peuvent utiliser moins d’outils domestiques.",
  "Private readings stay private, and missing observations no longer disprove a learned pattern.": "Les relevés privés restent privés et les observations manquantes ne réfutent plus un comportement appris.",
  "Camera tracking and the timeline preserve distinct observations and corrections.": "Le suivi des caméras et la chronologie conservent les observations distinctes et les corrections.",
- "Local floor and window questions use more reliable evidence.": "Les questions locales sur les étages et les fenêtres s’appuient sur des données plus fiables."
+ "Local floor and window questions use more reliable evidence.": "Les questions locales sur les étages et les fenêtres s’appuient sur des données plus fiables.",
+ "New checks: {a} already handled locally · {b} busy": "Nouvelles vérifications : {a} déjà traitées localement · {b} occupées",
+ "Skipped wording: {a} questions, timed or long · {b} negated or combined · {c} not a clear off request": "Formulations ignorées : {a} questions, programmées ou longues · {b} négatives ou combinées · {c} pas de demande d’arrêt claire",
+ "Unsupported details: {a} provider retry or fallback · {b} extra or unknown tool · {c} service, target or dispatch mismatch · {d} extra device change": "Détails des tentatives non prises en charge : {a} nouvel essai ou fournisseur de secours · {b} outil supplémentaire ou inconnu · {c} service, cible ou exécution non concordants · {d} changement d’appareil supplémentaire",
+ "Observed dispatches: {a}/{b} turns measured · {c} without a non-native agent or AI task": "Envois observés : {a}/{b} tours mesurés · {c} sans agent non natif ni tâche IA",
+ "Agent attempts: {a} main · {b} backup · {c} native Home Assistant included · {d} AI-task attempts (not API requests)": "Tentatives d’agents : {a} principales · {b} de secours · dont {c} Home Assistant natif · {d} tentatives de tâches IA (pas des requêtes API)",
+ "Typical completed turn: {a} ms without these AI dispatches · {b} ms with them": "Tour terminé typique : {a} ms sans ces envois IA · {b} ms avec eux",
+ "HA input: {a}/{b} non-native attempts measured · {c} complete turns": "Entrée HA : {a}/{b} tentatives non natives mesurées · {c} tours complets",
+ "Typical complete turn: {a} system text characters · {b} chat text characters · about {c} tool schema characters (not tokens or billing; excludes tool results and media)": "Tour complet typique : {a} caractères de texte système · {b} caractères de conversation · environ {c} caractères de schéma d’outils (ni jetons ni facturation ; hors résultats d’outils et médias)",
+ "Sentient API only: {a} prompt characters · about {b} tool schema characters": "API Sentient uniquement : {a} caractères d’instructions · environ {b} caractères de schéma d’outils",
+ "Reflexes explains why requests do or do not teach a shortcut.": "Les réflexes expliquent pourquoi une demande enseigne ou non un raccourci.",
+ "Mind compares verified self-tests and shows why shadow learning is waiting.": "L’Esprit compare les autotests vérifiés et indique pourquoi l’apprentissage en mode observation attend.",
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "La relecture des caméras distingue la détection d'origine de sa vérification, et les calculs simples peuvent être traités localement."
 }

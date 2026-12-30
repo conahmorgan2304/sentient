@@ -1984,5 +1984,17 @@
  "Speakers": "स्पीकर",
  "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "तुलना के लिए Recorder के मूल इतिहास में 14 दिनों के अंतर वाले पाँच दिन-युग्म चाहिए।",
  "Choose a cumulative heating kWh sensor and a comparison date.": "हीटिंग की संचयी kWh खपत वाला सेंसर और तुलना की तारीख चुनें।",
- "No task receipts yet.": "अभी तक कार्यों का कोई रिकॉर्ड नहीं है।"
+ "No task receipts yet.": "अभी तक कार्यों का कोई रिकॉर्ड नहीं है।",
+ "Compares the same questions across versions; not proof of learning or general accuracy.": "संस्करणों में समान प्रश्नों की तुलना करता है; यह सीखने या सामान्य सटीकता का प्रमाण नहीं है।",
+ "Paired self-test evidence": "युग्मित स्व-परीक्षण के प्रमाण",
+ "{a} matched · {b} comparable · {c} unverified (need {d})": "{a} मेल खाए · {b} तुलनीय · {c} असत्यापित ({d} आवश्यक)",
+ "{a} passed before · {b} passed after · {c} improved · {d} regressed": "पहले {a} सफल · बाद में {b} सफल · {c} सुधरे · {d} बिगड़े",
+ "Remark checks in {a} days: {b} considered": "{a} दिनों में टिप्पणी जाँच: {b} विचारित",
+ "{a} need more history · {b} unusual · {c} eligible · {d} invalid or failed AI results": "{a} को और इतिहास चाहिए · {b} असामान्य · {c} योग्य · {d} अमान्य या विफल AI परिणाम",
+ "Move to a different spot before marking again.": "फिर से चिह्नित करने से पहले किसी अलग स्थान पर जाएँ।",
+ "Mark a spot on the drawn garden.": "बनाए गए बगीचे में कोई स्थान चिह्नित करें।",
+ "Separate check spot:": "अलग जाँच बिंदु:",
+ "The check spot was not used to fit the angles.": "जाँच बिंदु का उपयोग कोणों को समायोजित करने में नहीं किया गया।",
+ "The proposed angle made the check spot worse.": "प्रस्तावित कोण ने जाँच बिंदु की त्रुटि बढ़ा दी।",
+ "Five spots for a separate check.": "अलग जाँच के लिए पाँच बिंदु।"
 }

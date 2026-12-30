@@ -2715,5 +2715,17 @@
  "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "獨立的笑話、拼字和算術請求可以使用較少的家庭工具。",
  "Private readings stay private, and missing observations no longer disprove a learned pattern.": "私人讀數仍保持私密，缺少觀測不再被視為推翻已學習的模式。",
  "Camera tracking and the timeline preserve distinct observations and corrections.": "攝影機追蹤和時間軸保留獨立的觀測及更正。",
- "Local floor and window questions use more reliable evidence.": "關於樓層和窗戶的本機問題使用更可靠的證據。"
+ "Local floor and window questions use more reliable evidence.": "關於樓層和窗戶的本機問題使用更可靠的證據。",
+ "New checks: {a} already handled locally · {b} busy": "新增檢查：{a} 已在本機處理 · {b} 忙碌",
+ "Skipped wording: {a} questions, timed or long · {b} negated or combined · {c} not a clear off request": "略過的表述：{a} 問題、定時或過長 · {b} 否定或複合指令 · {c} 並非明確的關閉要求",
+ "Unsupported details: {a} provider retry or fallback · {b} extra or unknown tool · {c} service, target or dispatch mismatch · {d} extra device change": "不支援的嘗試詳細資料：{a} 供應商重試或備援 · {b} 額外或未知工具 · {c} 服務、目標或派送不符 · {d} 額外裝置變更",
+ "Observed dispatches: {a}/{b} turns measured · {c} without a non-native agent or AI task": "觀察到的派送：已測量 {a}/{b} 個對話輪次 · {c} 個沒有非原生代理或 AI 工作",
+ "Agent attempts: {a} main · {b} backup · {c} native Home Assistant included · {d} AI-task attempts (not API requests)": "代理嘗試：主要 {a} · 備援 {b} · 其中原生 Home Assistant {c} · AI 工作嘗試 {d}（不是 API 請求數）",
+ "Typical completed turn: {a} ms without these AI dispatches · {b} ms with them": "典型已完成輪次：沒有這些 AI 派送 {a} 毫秒 · 有派送 {b} 毫秒",
+ "HA input: {a}/{b} non-native attempts measured · {c} complete turns": "HA 輸入：已測量 {a}/{b} 次非原生嘗試 · {c} 個完整輪次",
+ "Typical complete turn: {a} system text characters · {b} chat text characters · about {c} tool schema characters (not tokens or billing; excludes tool results and media)": "典型完整輪次：系統文字 {a} 字元 · 聊天文字 {b} 字元 · 工具結構約 {c} 字元（不是權杖或計費；不含工具結果和媒體）",
+ "Sentient API only: {a} prompt characters · about {b} tool schema characters": "僅 Sentient API：提示文字 {a} 字元 · 工具結構約 {b} 字元",
+ "Reflexes explains why requests do or do not teach a shortcut.": "反射功能解釋請求為何能夠或不能教會捷徑。",
+ "Mind compares verified self-tests and shows why shadow learning is waiting.": "Mind 比較已驗證的自我測試，並說明影子學習為何仍在等待。",
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "攝影機回放將原始偵測和審核結果分開顯示，簡單的數學問題可在本機回答。"
 }

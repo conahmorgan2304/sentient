@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.43.9": [
+        "Reflexes explains why requests do or do not teach a shortcut.",
+        "Mind compares verified self-tests and shows why shadow learning is waiting.",
+        "Camera replay shows the original detection and review separately, and simple maths can be answered locally.",
+    ],
     "2.43.8": [
         "Private readings stay private, and missing observations no longer disprove a learned pattern.",
         "Camera tracking and the timeline preserve distinct observations and corrections.",

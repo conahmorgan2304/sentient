@@ -3522,6 +3522,7 @@ def ws_timeline(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
 @websocket_api.websocket_command({
     vol.Required("type"): "sentient/timeline/context",
     vol.Exclusive("incident_id", "anchor"): vol.All(str, vol.Length(min=1, max=100)),
+    vol.Exclusive("event_id", "anchor"): vol.All(str, vol.Length(min=1, max=100)),
     vol.Exclusive("item_time", "anchor"): vol.All(str, vol.Length(min=1, max=100)),
     vol.Optional("item_key"): vol.All(str, vol.Length(min=64, max=64)),
     vol.Exclusive("receipt_id", "anchor"): vol.All(str, vol.Length(min=1, max=100)),
@@ -3543,8 +3544,16 @@ async def ws_timeline_context(hass: HomeAssistant, connection, msg: dict[str, An
             or user is None or not user.is_active or not user.is_admin):
         connection.send_error(msg["id"], "private", "Replay unavailable")
         return
-    evidence = []
+    from homeassistant.auth.permissions.const import POLICY_READ
+
+    evidence, camera_evidence = [], []
     anchor = anchor_time = None
+
+    def event_record(event_id, camera=None):
+        record = rt.security_events.forensic_event(event_id, camera)
+        if record and user.permissions.check_entity(record["camera"], POLICY_READ):
+            return record
+        return None
     if "item_key" in msg and "item_time" not in msg:
         connection.send_error(msg["id"], "invalid", "Choose a timeline record")
         return
@@ -3565,6 +3574,23 @@ async def ws_timeline_context(hass: HomeAssistant, connection, msg: dict[str, An
             for row in incident.get("evidence", [])[-50:]
         ]
         evidence.sort(key=lambda row: row.get("time", ""))
+        seen_events = set()
+        for row in incident.get("evidence", [])[-50:]:
+            event_id, camera = row.get("event_id"), row.get("source")
+            if (not isinstance(camera, str) or not camera.startswith("camera.")
+                    or not isinstance(event_id, str) or (camera, event_id) in seen_events):
+                continue
+            seen_events.add((camera, event_id))
+            if record := event_record(event_id, camera):
+                camera_evidence.append({**record, "link": "incident_record"})
+    elif "event_id" in msg:
+        record = event_record(msg["event_id"])
+        if record is None:
+            connection.send_error(msg["id"], "not_found", "That event is no longer available")
+            return
+        start = dt_util.parse_datetime(record["start"])
+        end = dt_util.parse_datetime(record["end"]) if record["end"] else start
+        camera_evidence.append({**record, "link": "selected_record"})
     elif "receipt_id" in msg:
         anchor = rt.task_inbox.timeline_anchor(msg["receipt_id"], user)
         if anchor is None:
@@ -3583,6 +3609,11 @@ async def ws_timeline_context(hass: HomeAssistant, connection, msg: dict[str, An
             return
         anchor = matches[0]
         start = end = dt_util.parse_datetime(anchor_time)
+        # A recorded link is a camera/time candidate, not proof the alert and event depict the same person.
+        if (anchor.get("event_link") == "camera/time candidate" and isinstance(anchor.get("camera"), str)
+                and isinstance(anchor.get("event_id"), str)
+                and (record := event_record(anchor["event_id"], anchor["camera"]))):
+            camera_evidence.append({**record, "link": "camera_time_candidate"})
     else:
         connection.send_error(msg["id"], "invalid", "Choose an incident or a timeline record")
         return
@@ -3591,7 +3622,7 @@ async def ws_timeline_context(hass: HomeAssistant, connection, msg: dict[str, An
         connection.send_error(msg["id"], "invalid", "The record has an invalid time")
         return
     result = rt.timeline.context_window(start, end, anchor_item=anchor, anchor_time=anchor_time)
-    connection.send_result(msg["id"], {**result, "evidence": evidence})
+    connection.send_result(msg["id"], {**result, "evidence": evidence, "camera_evidence": camera_evidence})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "sentient/digest", vol.Optional("hours", default=24): vol.Coerce(float)})

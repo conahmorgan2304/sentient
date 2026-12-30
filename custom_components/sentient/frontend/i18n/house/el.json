@@ -2715,5 +2715,17 @@
  "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Τα αυτοτελή αιτήματα για αστεία, ορθογραφία και αριθμητικές πράξεις μπορούν να χρησιμοποιούν λιγότερα εργαλεία του σπιτιού.",
  "Private readings stay private, and missing observations no longer disprove a learned pattern.": "Οι ιδιωτικές μετρήσεις παραμένουν ιδιωτικές και οι ελλείπουσες παρατηρήσεις δεν διαψεύδουν πλέον ένα μαθημένο μοτίβο.",
  "Camera tracking and the timeline preserve distinct observations and corrections.": "Η παρακολούθηση μέσω καμερών και το χρονολόγιο διατηρούν ξεχωριστές παρατηρήσεις και διορθώσεις.",
- "Local floor and window questions use more reliable evidence.": "Οι τοπικές ερωτήσεις για ορόφους και παράθυρα χρησιμοποιούν πιο αξιόπιστα στοιχεία."
+ "Local floor and window questions use more reliable evidence.": "Οι τοπικές ερωτήσεις για ορόφους και παράθυρα χρησιμοποιούν πιο αξιόπιστα στοιχεία.",
+ "New checks: {a} already handled locally · {b} busy": "Νέοι έλεγχοι: {a} ήδη διεκπεραιωμένοι τοπικά · {b} σε εξέλιξη",
+ "Skipped wording: {a} questions, timed or long · {b} negated or combined · {c} not a clear off request": "Παραλειφθείσες διατυπώσεις: {a} ερωτήσεις, χρονισμένες ή μεγάλες · {b} αρνητικές ή σύνθετες · {c} όχι σαφές αίτημα απενεργοποίησης",
+ "Unsupported details: {a} provider retry or fallback · {b} extra or unknown tool · {c} service, target or dispatch mismatch · {d} extra device change": "Λεπτομέρειες μη υποστηριζόμενων προσπαθειών: {a} επανάληψη ή εναλλακτικός πάροχος · {b} πρόσθετο ή άγνωστο εργαλείο · {c} ασυμφωνία υπηρεσίας, στόχου ή αποστολής · {d} πρόσθετη αλλαγή συσκευής",
+ "Observed dispatches: {a}/{b} turns measured · {c} without a non-native agent or AI task": "Παρατηρημένες αποστολές: μετρήθηκαν {a}/{b} γύροι · {c} χωρίς μη εγγενή πράκτορα ή εργασία ΤΝ",
+ "Agent attempts: {a} main · {b} backup · {c} native Home Assistant included · {d} AI-task attempts (not API requests)": "Προσπάθειες πρακτόρων: {a} κύριες · {b} εφεδρικές · από αυτές {c} εγγενές Home Assistant · {d} προσπάθειες εργασιών ΤΝ (όχι αιτήματα API)",
+ "Typical completed turn: {a} ms without these AI dispatches · {b} ms with them": "Τυπικός ολοκληρωμένος γύρος: {a} ms χωρίς αυτές τις αποστολές ΤΝ · {b} ms με αυτές",
+ "HA input: {a}/{b} non-native attempts measured · {c} complete turns": "Είσοδος HA: μετρήθηκαν {a}/{b} μη εγγενείς προσπάθειες · {c} πλήρεις γύροι",
+ "Typical complete turn: {a} system text characters · {b} chat text characters · about {c} tool schema characters (not tokens or billing; excludes tool results and media)": "Τυπικός πλήρης γύρος: {a} χαρακτήρες κειμένου συστήματος · {b} χαρακτήρες συνομιλίας · περίπου {c} χαρακτήρες σχήματος εργαλείων (όχι tokens ή χρέωση· χωρίς αποτελέσματα εργαλείων και πολυμέσα)",
+ "Sentient API only: {a} prompt characters · about {b} tool schema characters": "Μόνο Sentient API: {a} χαρακτήρες προτροπής · περίπου {b} χαρακτήρες σχήματος εργαλείων",
+ "Reflexes explains why requests do or do not teach a shortcut.": "Τα αντανακλαστικά εξηγούν γιατί ένα αίτημα διδάσκει ή δεν διδάσκει μια συντόμευση.",
+ "Mind compares verified self-tests and shows why shadow learning is waiting.": "Ο νους συγκρίνει επαληθευμένους αυτοελέγχους και δείχνει γιατί η μάθηση σε λειτουργία σκιάς περιμένει.",
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "Η αναπαραγωγή της κάμερας δείχνει χωριστά την αρχική ανίχνευση και την αξιολόγηση, ενώ απλά μαθηματικά μπορούν να απαντηθούν τοπικά."
 }

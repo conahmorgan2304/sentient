@@ -61,6 +61,29 @@ def describe(row: dict[str, Any]) -> str:
     return f"{row.get('name') or row['entity']}: {row.get('old')} to {row.get('new')}, by {by}"
 
 
+def evidence_attribution(row: dict[str, Any]) -> dict[str, str]:
+    """Ledger attribution is evidence of a reported origin, not causal proof."""
+    cause, who = row.get("cause"), str(row.get("who") or "")
+    if "matched by time" in who.casefold():
+        origin = CAUSE_WORDS.get(cause, "an earlier request")
+        return {"kind": "time_correlated", "summary":
+                f"An earlier request from {origin} matched by time only; it may be related, but the cause is unverified."}
+    if cause in ("sentient", "voice", "person", "automation", "script"):
+        origin = CAUSE_WORDS[cause]
+        return {"kind": "recorded_link", "summary": f"The ledger attributes this report to {origin}"
+                + (f" ({who})" if who else "") + "; this is not independent proof of physical causation."}
+    if cause == "home_assistant":
+        return {"kind": "context_only", "summary":
+                "A Home Assistant context was recorded, but the exact cause is not established."}
+    return {"kind": "unknown", "summary":
+            "No linked Home Assistant request was recorded; the cause is not established."}
+
+
+def describe_evidence(row: dict[str, Any]) -> str:
+    return (f"{row.get('name') or row['entity']}: {row.get('old')} to {row.get('new')}. "
+            + evidence_attribution(row)["summary"])
+
+
 class Ledger:
     def __init__(self, hass: HomeAssistant, db: Any, own: Any = None) -> None:
         self.hass = hass
@@ -280,6 +303,10 @@ class Ledger:
     async def async_changes(self, **kwargs: Any) -> list[dict[str, Any]]:
         await self.async_flush()
         return await self.db.call(lambda conn: self.db.changes(conn, **kwargs))
+
+    async def async_cause_window(self, **kwargs: Any) -> list[dict[str, Any]]:
+        await self.async_flush()
+        return await self.db.call(lambda conn: self.db.cause_window(conn, **kwargs))
 
     async def async_preceding(self, entities: list[str], before: float) -> list[dict[str, Any]]:
         """One last recorded transition per named entity strictly before a rehearsal window.

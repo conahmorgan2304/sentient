@@ -2715,5 +2715,17 @@
  "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Samostatné žádosti o vtip, hláskování a výpočet mohou využívat méně nástrojů domácnosti.",
  "Private readings stay private, and missing observations no longer disprove a learned pattern.": "Soukromé údaje zůstávají soukromé a chybějící pozorování už nevyvracejí naučený vzorec.",
  "Camera tracking and the timeline preserve distinct observations and corrections.": "Sledování kamer a časová osa zachovávají jednotlivá pozorování a opravy.",
- "Local floor and window questions use more reliable evidence.": "Místní otázky o podlažích a oknech využívají spolehlivější důkazy."
+ "Local floor and window questions use more reliable evidence.": "Místní otázky o podlažích a oknech využívají spolehlivější důkazy.",
+ "New checks: {a} already handled locally · {b} busy": "Nové kontroly: {a} již vyřešeno místně · {b} zaneprázdněno",
+ "Skipped wording: {a} questions, timed or long · {b} negated or combined · {c} not a clear off request": "Přeskočené formulace: {a} otázky, časované či dlouhé · {b} záporné či kombinované · {c} nejasný požadavek na vypnutí",
+ "Unsupported details: {a} provider retry or fallback · {b} extra or unknown tool · {c} service, target or dispatch mismatch · {d} extra device change": "Podrobnosti nepodporovaných pokusů: {a} opakování či náhradní poskytovatel · {b} další nebo neznámý nástroj · {c} nesoulad služby, cíle či odeslání · {d} další změna zařízení",
+ "Observed dispatches: {a}/{b} turns measured · {c} without a non-native agent or AI task": "Pozorovaná odeslání: změřeno {a}/{b} konverzačních tahů · {c} bez jiného než nativního agenta či úlohy AI",
+ "Agent attempts: {a} main · {b} backup · {c} native Home Assistant included · {d} AI-task attempts (not API requests)": "Pokusy agentů: {a} hlavní · {b} záložní · z toho {c} nativní Home Assistant · {d} pokusů o úlohy AI (nikoliv požadavky API)",
+ "Typical completed turn: {a} ms without these AI dispatches · {b} ms with them": "Typický dokončený tah: {a} ms bez těchto odeslání AI · {b} ms s nimi",
+ "HA input: {a}/{b} non-native attempts measured · {c} complete turns": "Vstup HA: změřeno {a}/{b} nenativních pokusů · {c} úplných tahů",
+ "Typical complete turn: {a} system text characters · {b} chat text characters · about {c} tool schema characters (not tokens or billing; excludes tool results and media)": "Typický úplný tah: {a} znaků systémového textu · {b} znaků chatu · přibližně {c} znaků schématu nástrojů (nikoliv tokeny či vyúčtování; bez výsledků nástrojů a médií)",
+ "Sentient API only: {a} prompt characters · about {b} tool schema characters": "Pouze Sentient API: {a} znaků promptu · přibližně {b} znaků schématu nástrojů",
+ "Reflexes explains why requests do or do not teach a shortcut.": "Reflexy vysvětlují, proč požadavek naučí nebo nenaučí zkratku.",
+ "Mind compares verified self-tests and shows why shadow learning is waiting.": "Mysl porovnává ověřené sebetesty a ukazuje, proč stínové učení čeká.",
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "Přehrání z kamery ukazuje původní detekci a kontrolu odděleně a jednoduché výpočty lze zodpovědět místně."
 }

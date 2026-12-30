@@ -1984,5 +1984,17 @@
  "Speakers": "Kaiuttimet",
  "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "Vertailu tarvitsee Recorderin raakahistoriasta viisi päiväparia, joiden päivien välillä on 14 päivää.",
  "Choose a cumulative heating kWh sensor and a comparison date.": "Valitse lämmityksen kumulatiivinen kWh-anturi ja vertailupäivä.",
- "No task receipts yet.": "Ei vielä tehtävälokeja."
+ "No task receipts yet.": "Ei vielä tehtävälokeja.",
+ "Compares the same questions across versions; not proof of learning or general accuracy.": "Vertaa samoja kysymyksiä eri versioissa; ei todista oppimista tai yleistä tarkkuutta.",
+ "Paired self-test evidence": "Parittaisten itsetestien näyttö",
+ "{a} matched · {b} comparable · {c} unverified (need {d})": "{a} vastaavaa · {b} vertailukelpoista · {c} varmistamatonta (tarvitaan {d})",
+ "{a} passed before · {b} passed after · {c} improved · {d} regressed": "{a} läpäisi ennen · {b} läpäisi jälkeen · {c} parani · {d} heikkeni",
+ "Remark checks in {a} days: {b} considered": "Huomautusten tarkistukset {a} päivän aikana: {b} arvioitu",
+ "{a} need more history · {b} unusual · {c} eligible · {d} invalid or failed AI results": "{a} tarvitsee lisää historiaa · {b} epätavallista · {c} soveltuvaa · {d} virheellistä tai epäonnistunutta tekoälytulosta",
+ "Move to a different spot before marking again.": "Siirry toiseen paikkaan ennen seuraavaa merkintää.",
+ "Mark a spot on the drawn garden.": "Merkitse kohta piirretyssä puutarhassa.",
+ "Separate check spot:": "Erillinen tarkistuspiste:",
+ "The check spot was not used to fit the angles.": "Tarkistuspistettä ei käytetty kulmien sovittamiseen.",
+ "The proposed angle made the check spot worse.": "Ehdotettu kulma kasvatti tarkistuspisteen virhettä.",
+ "Five spots for a separate check.": "Viisi pistettä erillistä tarkistusta varten."
 }

@@ -485,6 +485,8 @@ class Noticer:
                 record.update(time=dt_util.now().isoformat(), changes=[], result='cancelled')
                 return record
             record["result"] = f"error: {err}"
+            if self.brain is not None:
+                self.brain.gate_outcome(record, None)
             _LOGGER.warning("Sentient could not decide about %s: %s", record["changes"], err)
             self._hold_while_down(changes)
             return record
@@ -514,12 +516,18 @@ class Noticer:
                 selected = topics[choice]
             else:
                 record["result"] = "held: no valid topic choice"
+                if self.brain is not None:
+                    self.brain.gate_outcome(record, None)
                 return record  # not evidence of a quiet decision; never retry
             selected_ids = {c.entity_id for c in selected}
             record["selected_entities"] = sorted(selected_ids)
             record["selected_change_indices"] = [i for i, c in enumerate(changes) if c.entity_id in selected_ids]
         if self.brain is not None:
-            self.brain.gate_outcome(record, speak)  # evidence for whether skipping the usual is safe
+            # A malformed answer, missing message, or contradictory quiet
+            # choice is not evidence that the AI chose to stay quiet.
+            explicit_quiet = (decision.get("speak") is False and decision.get("question") is not True
+                              and (topics is None or decision.get("topic_id") in (None, "")))
+            self.brain.gate_outcome(record, True if speak else False if explicit_quiet else None)
         if speak and contradicts(message, selected):
             record["result"] = "held: said something had finished, but it had only just started"
             record["message"] = decision.get("message")

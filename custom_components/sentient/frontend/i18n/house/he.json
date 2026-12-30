@@ -2715,5 +2715,17 @@
  "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "בקשות עצמאיות לבדיחות, איות וחשבון יכולות להשתמש בפחות כלים של הבית.",
  "Private readings stay private, and missing observations no longer disprove a learned pattern.": "נתוני מדידה פרטיים נשארים פרטיים, ותצפיות חסרות אינן מפריכות עוד דפוס שנלמד.",
  "Camera tracking and the timeline preserve distinct observations and corrections.": "מעקב המצלמות וציר הזמן שומרים תצפיות נפרדות ותיקונים.",
- "Local floor and window questions use more reliable evidence.": "שאלות מקומיות על קומות וחלונות משתמשות בראיות אמינות יותר."
+ "Local floor and window questions use more reliable evidence.": "שאלות מקומיות על קומות וחלונות משתמשות בראיות אמינות יותר.",
+ "New checks: {a} already handled locally · {b} busy": "בדיקות חדשות: {a} כבר טופלו מקומית · {b} עסוקות",
+ "Skipped wording: {a} questions, timed or long · {b} negated or combined · {c} not a clear off request": "ניסוחים שדולגו: {a} שאלות, מתוזמנות או ארוכות · {b} שליליות או משולבות · {c} לא בקשת כיבוי ברורה",
+ "Unsupported details: {a} provider retry or fallback · {b} extra or unknown tool · {c} service, target or dispatch mismatch · {d} extra device change": "פרטי ניסיונות שאינם נתמכים: {a} ניסיון חוזר או ספק חלופי · {b} כלי נוסף או לא מוכר · {c} אי־התאמה בשירות, ביעד או בשליחה · {d} שינוי נוסף במכשיר",
+ "Observed dispatches: {a}/{b} turns measured · {c} without a non-native agent or AI task": "שליחות שנצפו: {a}/{b} סבבים נמדדו · {c} ללא סוכן שאינו מובנה או משימת AI",
+ "Agent attempts: {a} main · {b} backup · {c} native Home Assistant included · {d} AI-task attempts (not API requests)": "ניסיונות סוכן: {a} ראשיים · {b} גיבוי · מתוכם {c} Home Assistant מובנה · {d} ניסיונות משימת AI (לא בקשות API)",
+ "Typical completed turn: {a} ms without these AI dispatches · {b} ms with them": "סבב שהושלם בדרך כלל: {a} מילישניות בלי שליחות AI אלו · {b} מילישניות איתן",
+ "HA input: {a}/{b} non-native attempts measured · {c} complete turns": "קלט HA: ‏{a}/{b} ניסיונות לא מובנים נמדדו · {c} סבבים מלאים",
+ "Typical complete turn: {a} system text characters · {b} chat text characters · about {c} tool schema characters (not tokens or billing; excludes tool results and media)": "סבב מלא טיפוסי: {a} תווי טקסט מערכת · {b} תווי טקסט צ'אט · כ־{c} תווי סכמת כלים (לא אסימונים או חיוב; ללא תוצאות כלים ומדיה)",
+ "Sentient API only: {a} prompt characters · about {b} tool schema characters": "Sentient API בלבד: {a} תווי הנחיה · כ־{b} תווי סכמת כלים",
+ "Reflexes explains why requests do or do not teach a shortcut.": "הרפלקסים מסבירים מדוע בקשות מלמדות או אינן מלמדות קיצור דרך.",
+ "Mind compares verified self-tests and shows why shadow learning is waiting.": "התודעה משווה בדיקות עצמיות מאומתות ומראה מדוע הלמידה במצב צל ממתינה.",
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "השמעת אירועי המצלמה מציגה את הזיהוי המקורי ואת הבדיקה בנפרד, ואפשר לענות מקומית על חשבון פשוט."
 }

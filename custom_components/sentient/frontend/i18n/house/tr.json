@@ -2715,5 +2715,17 @@
  "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Bağımsız şaka, yazım ve aritmetik istekleri daha az ev aracı kullanabilir.",
  "Private readings stay private, and missing observations no longer disprove a learned pattern.": "Özel ölçümler gizli kalır ve eksik gözlemler artık öğrenilmiş bir örüntüyü çürütmez.",
  "Camera tracking and the timeline preserve distinct observations and corrections.": "Kamera takibi ve zaman çizelgesi ayrı gözlemleri ve düzeltmeleri korur.",
- "Local floor and window questions use more reliable evidence.": "Katlar ve pencerelerle ilgili yerel sorular daha güvenilir kanıt kullanır."
+ "Local floor and window questions use more reliable evidence.": "Katlar ve pencerelerle ilgili yerel sorular daha güvenilir kanıt kullanır.",
+ "New checks: {a} already handled locally · {b} busy": "Yeni kontroller: {a} zaten yerel olarak işlendi · {b} meşgul",
+ "Skipped wording: {a} questions, timed or long · {b} negated or combined · {c} not a clear off request": "Atlanan ifadeler: {a} sorular, zamanlanmış veya uzun · {b} olumsuz veya birleşik · {c} net bir kapatma isteği değil",
+ "Unsupported details: {a} provider retry or fallback · {b} extra or unknown tool · {c} service, target or dispatch mismatch · {d} extra device change": "Desteklenmeyen girişimlerin ayrıntıları: {a} sağlayıcı yeniden denemesi veya yedek sağlayıcı · {b} ek veya bilinmeyen araç · {c} hizmet, hedef veya gönderim uyuşmazlığı · {d} ek cihaz değişikliği",
+ "Observed dispatches: {a}/{b} turns measured · {c} without a non-native agent or AI task": "Gözlemlenen çağrılar: {a}/{b} konuşma turu ölçüldü · {c} yerleşik olmayan aracı veya yapay zekâ görevi olmadan",
+ "Agent attempts: {a} main · {b} backup · {c} native Home Assistant included · {d} AI-task attempts (not API requests)": "Aracı denemeleri: {a} ana · {b} yedek · bunların {c} tanesi yerleşik Home Assistant · {d} yapay zekâ görevi denemesi (API isteği değil)",
+ "Typical completed turn: {a} ms without these AI dispatches · {b} ms with them": "Tipik tamamlanan tur: bu yapay zekâ çağrıları olmadan {a} ms · bunlarla {b} ms",
+ "HA input: {a}/{b} non-native attempts measured · {c} complete turns": "HA girdisi: {a}/{b} yerleşik olmayan deneme ölçüldü · {c} tam tur",
+ "Typical complete turn: {a} system text characters · {b} chat text characters · about {c} tool schema characters (not tokens or billing; excludes tool results and media)": "Tipik tam tur: {a} sistem metni karakteri · {b} sohbet metni karakteri · yaklaşık {c} araç şeması karakteri (jeton veya faturalandırma değil; araç sonuçları ve medya hariç)",
+ "Sentient API only: {a} prompt characters · about {b} tool schema characters": "Yalnızca Sentient API: {a} istem karakteri · yaklaşık {b} araç şeması karakteri",
+ "Reflexes explains why requests do or do not teach a shortcut.": "Refleksler, isteklerin neden bir kısayol öğrettiğini veya öğretmediğini açıklar.",
+ "Mind compares verified self-tests and shows why shadow learning is waiting.": "Zihin, doğrulanmış öz testleri karşılaştırır ve gölge öğrenmenin neden beklediğini gösterir.",
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "Kamera oynatımı, orijinal algılamayı ve incelemeyi ayrı ayrı gösterir; basit matematik yerel olarak yanıtlanabilir."
 }

@@ -1984,5 +1984,17 @@
  "Speakers": "স্পিকার",
  "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "তুলনার জন্য Recorder-এর মূল ইতিহাসে ১৪ দিন ব্যবধানে পাঁচ জোড়া দিন প্রয়োজন।",
  "Choose a cumulative heating kWh sensor and a comparison date.": "গরম করার ক্রমবর্ধমান kWh সেন্সর এবং একটি তুলনার তারিখ বেছে নিন।",
- "No task receipts yet.": "এখনও কোনও কাজের রেকর্ড নেই।"
+ "No task receipts yet.": "এখনও কোনও কাজের রেকর্ড নেই।",
+ "Compares the same questions across versions; not proof of learning or general accuracy.": "সংস্করণগুলিতে একই প্রশ্ন তুলনা করে; এটি শেখা বা সাধারণ নির্ভুলতার প্রমাণ নয়।",
+ "Paired self-test evidence": "জোড়াভিত্তিক স্বপরীক্ষার প্রমাণ",
+ "{a} matched · {b} comparable · {c} unverified (need {d})": "{a} মিলেছে · {b} তুলনাযোগ্য · {c} যাচাই হয়নি (প্রয়োজন {d})",
+ "{a} passed before · {b} passed after · {c} improved · {d} regressed": "আগে {a} উত্তীর্ণ · পরে {b} উত্তীর্ণ · {c} উন্নত · {d} অবনতি",
+ "Remark checks in {a} days: {b} considered": "{a} দিনে মন্তব্য পরীক্ষা: {b} বিবেচিত",
+ "{a} need more history · {b} unusual · {c} eligible · {d} invalid or failed AI results": "{a} আরও ইতিহাস দরকার · {b} অস্বাভাবিক · {c} যোগ্য · {d} অবৈধ বা ব্যর্থ AI ফল",
+ "Move to a different spot before marking again.": "আবার চিহ্নিত করার আগে অন্য জায়গায় যান।",
+ "Mark a spot on the drawn garden.": "আঁকা বাগানে একটি জায়গা চিহ্নিত করুন।",
+ "Separate check spot:": "আলাদা যাচাইয়ের স্থান:",
+ "The check spot was not used to fit the angles.": "কোণ ঠিক করতে যাচাইয়ের স্থানটি ব্যবহার করা হয়নি।",
+ "The proposed angle made the check spot worse.": "প্রস্তাবিত কোণ যাচাইয়ের স্থানে ত্রুটি বাড়িয়েছে।",
+ "Five spots for a separate check.": "আলাদা যাচাইয়ের জন্য পাঁচটি স্থান।"
 }

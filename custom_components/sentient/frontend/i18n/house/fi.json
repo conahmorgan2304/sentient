@@ -2715,5 +2715,17 @@
  "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Itsenäiset vitsi-, oikeinkirjoitus- ja laskupyynnöt voivat käyttää vähemmän kodin työkaluja.",
  "Private readings stay private, and missing observations no longer disprove a learned pattern.": "Yksityiset mittaustiedot pysyvät yksityisinä, eivätkä puuttuvat havainnot enää kumoa opittua kaavaa.",
  "Camera tracking and the timeline preserve distinct observations and corrections.": "Kameraseuranta ja aikajana säilyttävät erilliset havainnot ja korjaukset.",
- "Local floor and window questions use more reliable evidence.": "Paikalliset kerroksia ja ikkunoita koskevat kysymykset käyttävät luotettavampaa näyttöä."
+ "Local floor and window questions use more reliable evidence.": "Paikalliset kerroksia ja ikkunoita koskevat kysymykset käyttävät luotettavampaa näyttöä.",
+ "New checks: {a} already handled locally · {b} busy": "Uudet tarkistukset: {a} jo hoidettu paikallisesti · {b} varattu",
+ "Skipped wording: {a} questions, timed or long · {b} negated or combined · {c} not a clear off request": "Ohitetut ilmaukset: {a} kysymykset, ajastetut tai pitkät · {b} kielletyt tai yhdistetyt · {c} ei selkeä sammutuspyyntö",
+ "Unsupported details: {a} provider retry or fallback · {b} extra or unknown tool · {c} service, target or dispatch mismatch · {d} extra device change": "Ei-tuettujen yritysten tiedot: {a} palveluntarjoajan uusi yritys tai varavaihtoehto · {b} ylimääräinen tai tuntematon työkalu · {c} palvelu, kohde tai lähetys ei täsmää · {d} ylimääräinen laitemuutos",
+ "Observed dispatches: {a}/{b} turns measured · {c} without a non-native agent or AI task": "Havaitut kutsut: {a}/{b} keskusteluvuoroa mitattu · {c} ilman muuta kuin sisäistä agenttia tai tekoälytehtävää",
+ "Agent attempts: {a} main · {b} backup · {c} native Home Assistant included · {d} AI-task attempts (not API requests)": "Agenttiyritykset: {a} ensisijaisia · {b} vara-agentteja · näistä {c} sisäistä Home Assistantia · {d} tekoälytehtäväyrityksiä (ei API-pyyntöjä)",
+ "Typical completed turn: {a} ms without these AI dispatches · {b} ms with them": "Tyypillinen päättynyt vuoro: {a} ms ilman näitä tekoälykutsuja · {b} ms niiden kanssa",
+ "HA input: {a}/{b} non-native attempts measured · {c} complete turns": "HA-syöte: {a}/{b} ei-sisäistä yritystä mitattu · {c} täydellistä vuoroa",
+ "Typical complete turn: {a} system text characters · {b} chat text characters · about {c} tool schema characters (not tokens or billing; excludes tool results and media)": "Tyypillinen täydellinen vuoro: {a} merkkiä järjestelmätekstiä · {b} merkkiä keskustelutekstiä · noin {c} merkkiä työkaluskeemaa (ei tokeneita tai laskutusta; ei työkalutuloksia eikä mediaa)",
+ "Sentient API only: {a} prompt characters · about {b} tool schema characters": "Vain Sentient API: {a} kehotteen merkkiä · noin {b} työkaluskeeman merkkiä",
+ "Reflexes explains why requests do or do not teach a shortcut.": "Refleksit selittävät, miksi pyyntö opettaa oikopolun tai ei.",
+ "Mind compares verified self-tests and shows why shadow learning is waiting.": "Mieli vertailee varmennettuja itsetestejä ja näyttää, miksi varjotilassa oppiminen odottaa.",
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "Kameran toisto näyttää alkuperäisen havainnon ja tarkistuksen erikseen, ja yksinkertaisiin laskuihin voi vastata paikallisesti."
 }

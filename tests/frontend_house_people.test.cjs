@@ -156,3 +156,36 @@ test("standing on a few known spots finds the camera's real angles", async () =>
   const low = lineUp({...set, lenses:"above", aim2:10, tilt2:44, wide2:100}, stood.map((row) => ({...row, at:[row.at[0], .5 + row.at[1] / 2], ratio:18 / 16})), [0, 0], flat, ["aim2", "tilt2", "wide2"]);
   assert(!low.set || !("aim" in low.set), "the other lens keeps its own");
 });
+
+test("camera calibration rejects repeat taps on the same spot or image and non-garden taps", async () => {
+  const {calibrationMark} = await load("people");
+  const camera={aim:180,tilt:44,wide:100,h:3,far:8};
+  const outdoors=(x,z)=>x>=-3&&x<=3&&z>=1&&z<=8;
+  const row={feet:[.3,.4],ratio:9/16,seenAt:10};
+  assert.equal(calibrationMark(camera,[],row,[0,0],outdoors).reason,"outside");
+  assert.equal(calibrationMark(camera,[],{...row,feet:[.3,1]},[0,2],outdoors).reason,"edge");
+  const first=calibrationMark(camera,[],row,[0,2],outdoors).row;
+  assert.deepEqual(first.p,[0,2]);
+  assert.equal(calibrationMark(camera,[first],row,[2,5],outdoors).reason,"repeat");
+  assert.equal(calibrationMark(camera,[first],{...row,feet:[.6,.7],seenAt:20},[0.1,2.1],outdoors).reason,"repeat");
+  assert.equal(calibrationMark(camera,[first],{...row,feet:[.301,.4],seenAt:20},[2,5],outdoors).reason,"repeat");
+  assert(calibrationMark(camera,[first],{...row,feet:[.6,.7],seenAt:20},[2,5],outdoors).row);
+});
+
+test("five distinct marks reserve one check point and never offer an angle that worsens that point", async () => {
+  const {seenAt} = await load("plan"), {calibrationFit,outBy} = await load("people");
+  const real={aim:187,tilt:52,wide:96,h:3,far:8}, camera={aim:180,tilt:44,wide:100,h:3,far:8};
+  const seen=seenAt(real,9/16);
+  const rows=[[-2,3],[1.5,2.5],[0,5],[2.5,6],[-1.5,6.5]].map(p=>({at:seen(...p),ratio:9/16,p}));
+  const fit=calibrationFit(camera,rows,[0,0],flat);
+  assert(fit.set && fit.after<fit.before && fit.checkAfter<fit.checkBefore);
+  assert.equal(fit.checkAfter,outBy({...camera,...fit.set},rows.slice(-1),[0,0],flat)[0]);
+  const prior=calibrationFit(camera,rows.slice(0,-1),[0,0],flat);
+  assert.deepEqual(fit.set,prior.set,"withheld mark must never change fitted angles");
+  assert.equal(prior.checkAfter,undefined);
+  const original=seenAt(camera,9/16);
+  const conflict=[...rows.slice(0,-1),{...rows.at(-1),at:original(...rows.at(-1).p)}];
+  const blocked=calibrationFit(camera,conflict,[0,0],flat);
+  assert(blocked.blocked && blocked.set===null && blocked.checkAfter>blocked.checkBefore+.15);
+  assert.deepEqual(camera,{aim:180,tilt:44,wide:100,h:3,far:8},"no calibration changes without accepting");
+});

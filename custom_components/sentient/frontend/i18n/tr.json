@@ -1984,5 +1984,17 @@
  "Speakers": "Hoparlörler",
  "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "Karşılaştırma için Recorder'ın ham geçmişinde aralarında 14 gün bulunan beş gün çifti gerekir.",
  "Choose a cumulative heating kWh sensor and a comparison date.": "Isıtmanın birikimli kWh tüketim sensörünü ve bir karşılaştırma tarihi seçin.",
- "No task receipts yet.": "Henüz görev kaydı yok."
+ "No task receipts yet.": "Henüz görev kaydı yok.",
+ "Compares the same questions across versions; not proof of learning or general accuracy.": "Aynı soruları sürümler arasında karşılaştırır; öğrenmenin veya genel doğruluğun kanıtı değildir.",
+ "Paired self-test evidence": "Eşleştirilmiş öz test kanıtı",
+ "{a} matched · {b} comparable · {c} unverified (need {d})": "{a} eşleşti · {b} karşılaştırılabilir · {c} doğrulanmadı ({d} gerekli)",
+ "{a} passed before · {b} passed after · {c} improved · {d} regressed": "{a} önce başarılı · {b} sonra başarılı · {c} iyileşti · {d} kötüleşti",
+ "Remark checks in {a} days: {b} considered": "{a} günde açıklama kontrolleri: {b} değerlendirildi",
+ "{a} need more history · {b} unusual · {c} eligible · {d} invalid or failed AI results": "{a} daha fazla geçmiş gerekli · {b} olağandışı · {c} uygun · {d} geçersiz veya başarısız AI sonucu",
+ "Move to a different spot before marking again.": "Tekrar işaretlemeden önce başka bir noktaya gidin.",
+ "Mark a spot on the drawn garden.": "Çizilmiş bahçede bir nokta işaretleyin.",
+ "Separate check spot:": "Ayrı kontrol noktası:",
+ "The check spot was not used to fit the angles.": "Kontrol noktası açıları ayarlamak için kullanılmadı.",
+ "The proposed angle made the check spot worse.": "Önerilen açı kontrol noktasındaki hatayı artırdı.",
+ "Five spots for a separate check.": "Ayrı kontrol için beş nokta."
 }

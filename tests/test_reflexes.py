@@ -290,7 +290,7 @@ async def test_learned_reflexes_survive_a_restart_and_clearing_forgets_them(hass
                              reflexes=again, speech=SimpleNamespace(_remark_store=None, _delivery_store=None),
                              sessions=SimpleNamespace(memory=SimpleNamespace(store=None)))
         await privacy.async_flush_forgotten(rt)
-        assert hass_storage["sentient.entry.reflexes"]["data"] == {"learned": [], "would_match": 0, "agreed": 0, "eligibility": dict.fromkeys(reflexes.OUTCOMES, 0)}
+        assert hass_storage["sentient.entry.reflexes"]["data"] == {"learned": [], "would_match": 0, "agreed": 0, "eligibility": dict.fromkeys(reflexes.OUTCOMES, 0), "details": dict.fromkeys(reflexes.DETAILS, 0)}
 
 
 async def test_real_assist_eligibility_explains_blocked_and_missing_evidence(hass, assist):
@@ -301,6 +301,11 @@ async def test_real_assist_eligibility_explains_blocked_and_missing_evidence(has
     # interaction. These turns actually use the configured provider.
     await turn("Hello there", "Hello.", device=device, satellite=satellite)
     provider.assert_awaited_once()
+    assert shadow.eligibility["not_candidate"] == 1
+    assert shadow.details["not_off_request"] == 1
+    hass.states.async_set(LAMP, "on", {"friendly_name": NAME})
+    await turn("Kill the Desk Lamp", "I'm sorry, I couldn't do that.", device=device, satellite=satellite)
+    provider.assert_awaited_once()
     assert shadow.eligibility["no_action"] == 1
     # Deliberately omit a room-bound satellite.
     await turn("Hello there", "Hello.")
@@ -308,7 +313,7 @@ async def test_real_assist_eligibility_explains_blocked_and_missing_evidence(has
     assert shadow.eligibility["no_room"] == 1
     await turn("What is on the desk?", "I don't know.", device=device, satellite=satellite)
     provider.assert_awaited_once()
-    assert shadow.eligibility["not_candidate"] == 1
+    assert shadow.eligibility["not_candidate"] == 2
     # An already-off named target cannot supply an on-to-off receipt.
     hass.states.async_set(LAMP, "off", {"friendly_name": NAME})
     await turn("Turn off the Desk Lamp", "It is already off.", device=device, satellite=satellite)
@@ -319,7 +324,7 @@ async def test_real_assist_eligibility_explains_blocked_and_missing_evidence(has
     assert shadow.eligibility["unverified"] == 1
     assert not shadow.pending and not shadow.learned
     assert len(calls) == 1
-    assert sum(shadow.eligibility.values()) == 5
+    assert sum(shadow.eligibility.values()) == 6
 
 
 async def test_private_guest_and_switch_do_not_record_aggregate(hass, assist):
@@ -379,7 +384,8 @@ async def test_privacy_clear_during_preflight_abstains(hass, assist):
     assert not any(shadow.eligibility.values())
 
 
-async def test_native_homeassistant_wrapper_observes_real_assist_turn(hass, assist):
+@pytest.mark.parametrize("state_read", [False, True])
+async def test_native_homeassistant_wrapper_observes_real_assist_turn(hass, assist, state_read):
     """HA itself dispatches a generic turn_off and then one exact light service."""
     from homeassistant.components import conversation
     from homeassistant.components.conversation.chat_log import AssistantContent, current_chat_log
@@ -411,6 +417,13 @@ async def test_native_homeassistant_wrapper_observes_real_assist_turn(hass, assi
         tool = llm.NamespacedTool("intent", llm.IntentTool("HassTurnOff", handler))
         api.tools = [tool]
         log.llm_api = api
+        if state_read:
+            reader = next(h for h in intent.async_get(hass) if h.intent_type == "HassGetState")
+            read = llm.NamespacedTool("intent", llm.IntentTool("HassGetState", reader))
+            api.tools.append(read)
+            async for _ in log.async_add_assistant_content(AssistantContent(
+                    agent_id=agent, tool_calls=[llm.ToolInput(read.name, {"name": NAME, "domain": ["light"]})])):
+                pass
         async for _ in log.async_add_assistant_content(AssistantContent(
                 agent_id=agent, tool_calls=[llm.ToolInput(tool.name, {"name": NAME, "domain": ["light"]})])):
             pass
@@ -504,3 +517,111 @@ async def test_maturation_timer_is_cancelled_on_correction_or_privacy_clear(hass
         assert shadow.summary()["learned"] == 0
         assert not hass_storage["sentient.entry.reflexes"]["data"]["learned"]
         shadow.async_stop()
+
+
+@pytest.mark.parametrize(('words', 'detail'), [
+    ('Do not turn the desk lamp off', 'negated_or_combined'),
+    ("Don't kill the light", 'negated_or_combined'),
+    ('Kill the light and turn on the TV', 'negated_or_combined'),
+    ('Kill the light in five minutes', 'question_or_length'),
+    ('Hello there', 'not_off_request'),
+    ('What time is it?', 'question_or_length'),
+    ('Turn it off', 'negated_or_combined'),
+    ('Kill the livingroom light please', None),
+    ('Lights out in here', None),
+])
+def test_eligible_off_wording_is_explicitly_bounded(words, detail):
+    assert reflexes.candidate_detail(words) == detail
+
+
+async def test_explicit_kill_livingroom_light_is_bound_to_exact_target_and_matures(hass, assist):
+    turn, rounds, calls, _, _, rt = assist
+    device, satellite = _room(hass, 'Livingroom')
+    words = 'Kill the livingroom light please'
+    hass.states.async_set(LAMP, 'on', {'friendly_name': 'Livingroom light'})
+    assert reflexes.request_target(hass, words) == LAMP
+    clock = SimpleNamespace(now=1_000_000.0)
+    with patch.object(reflexes, '_now', lambda: clock.now):
+        await turn(words, [power(LAMP, 'turn_off')], 'The livingroom light is off.', device=device, satellite=satellite)
+        assert 1 <= rounds.await_count <= 2 and len(calls) == 1
+        shadow = reflexes.of(rt)
+        assert shadow.summary()['pending'] == 1 and shadow.eligibility['verified'] == 1
+        clock.now += reflexes.CORRECTION_WINDOW + 1
+        assert shadow.summary()['learned'] == 1
+        hass.states.async_set(LAMP, 'on', {'friendly_name': 'Livingroom light'})
+        await turn(words, [power(LAMP, 'turn_off')], 'The livingroom light is off.', device=device, satellite=satellite)
+        assert 1 <= rounds.await_count <= 2 and len(calls) == 2
+        assert shadow.summary()['agreed'] == 1
+
+
+async def test_local_known_off_is_counted_but_never_taught(hass, assist):
+    turn, rounds, calls, _, _, rt = assist
+    device, satellite = _room(hass, 'Study')
+    rt.options.update(local_commands=True, voice_undo=False)
+    hass.states.async_set(LAMP, 'on', {'friendly_name': NAME})
+    await turn('Turn off the Desk Lamp', device=device, satellite=satellite)
+    rounds.assert_not_awaited()
+    assert len(calls) == 1
+    shadow = reflexes.of(rt)
+    assert shadow.summary()['details']['local_known_off'] == 1
+    assert shadow.summary()['learned'] == shadow.summary()['pending'] == shadow.eligibility['verified'] == 0
+
+
+async def test_private_target_and_group_are_not_learned(hass, assist):
+    turn, rounds, calls, _, _, rt = assist
+    from homeassistant.helpers import entity_registry
+
+    device, satellite = _room(hass, 'Study')
+    private = area_registry.async_get(hass).async_create('Private study')
+    hass.states.async_remove(LAMP)
+    item = entity_registry.async_get(hass).async_get_or_create('light', 'test', 'privacy-lamp', suggested_object_id='desk_lamp')
+    assert item.entity_id == LAMP
+    entity_registry.async_get(hass).async_update_entity(LAMP, area_id=private.id)
+    rt.profiles.for_area = lambda area: {'private': True} if area == private.id else None
+    req = SimpleNamespace(language='en', device_id=device, satellite_id=satellite, context=Context())
+    hass.states.async_set(LAMP, 'on', {'friendly_name': NAME})
+    assert not await reflexes.allowed_action(hass, rt, req, LAMP)
+    rt.profiles.for_area = lambda _: None
+    hass.states.async_set(LAMP, 'on', {'friendly_name': NAME, 'entity_id': ['light.other']})
+    assert not await reflexes.allowed_action(hass, rt, req, LAMP)
+
+
+def test_anonymous_detail_counters_report_first_rejection_only():
+    shadow = reflexes.Reflexes()
+    obs = shadow.start('room', 'Kill the dog lamp')
+    obs.provider(main=True)
+    obs.tool_result('some_unknown_tool')
+    obs.tool_result('sentient_control')
+    obs.provider(main=False)
+    shadow.finish(obs, verified=False)
+    assert shadow.summary()['eligibility']['unsupported'] == 1
+    assert shadow.summary()['details']['unsupported_tool'] == 1
+    assert sum(shadow.details.values()) == 1
+    assert 'some_unknown_tool' not in repr(shadow._data())
+
+
+async def test_legacy_learning_store_preserves_data_and_adds_only_aggregate_details(hass, hass_storage):
+    clock = SimpleNamespace(now=1_000_000.0)
+    record = {'room': 'study', 'key': 'existing-hash', 'target': LAMP, 'at': clock.now - 30}
+    hass_storage['sentient.entry.reflexes'] = {'version': 1, 'minor_version': 1, 'key': 'sentient.entry.reflexes',
+                                             'data': {'learned': [record], 'would_match': 3, 'agreed': 2,
+                                                      'eligibility': {'verified': 4, 'unsupported': 2}}}
+    with patch.object(reflexes, '_now', lambda: clock.now):
+        shadow = reflexes.Reflexes(hass, 'entry')
+        await shadow.async_load()
+        assert shadow.learned[('study', 'existing-hash')] == (LAMP, clock.now - 30)
+        assert shadow.summary()['eligibility']['verified'] == 4
+        assert shadow.summary()['eligibility']['unsupported'] == 2
+        assert shadow.summary()['details'] == dict.fromkeys(reflexes.DETAILS, 0)
+        assert totals(shadow.summary()) == {'learned': 1, 'would_match': 3, 'agreed': 2}
+
+
+async def test_unbound_slang_with_incidental_device_word_is_not_learned(hass, assist):
+    *_, rt = assist
+    device, satellite = _room(hass, 'Study')
+    req = SimpleNamespace(text='Kill the person by the light', language='en', device_id=device,
+                          satellite_id=satellite, context=Context())
+    assert await reflexes.async_start(hass, rt, req, fresh=True) is None
+    assert reflexes.of(rt).summary()['details']['not_off_request'] == 1
+    req.text = 'Kill the light at my desk'
+    assert await reflexes.async_start(hass, rt, req, fresh=True) is not None

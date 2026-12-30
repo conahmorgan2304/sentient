@@ -433,6 +433,9 @@ class AIGate:
         return price if price is not None and not isinstance(value, bool) and 0 <= price <= 100 else None
 
     async def _async_service(self, data):
+        from .conversation_quality import note_dispatch
+
+        note_dispatch("ai_task")  # only an active voice-turn scope, never a background task without one
         if (attempts := TEXT_JOB_ATTEMPTS.get()) is not None:
             attempts.append(data.get("entity_id"))
         return await self.hass.services.async_call(
@@ -1041,6 +1044,9 @@ async def async_generate(hass: HomeAssistant, data: dict[str, Any], timeout: flo
         return await g.async_call(data, timeout, retry_busy=retry_busy)
     try:
         async with asyncio.timeout(timeout):
+            from .conversation_quality import note_dispatch
+
+            note_dispatch("ai_task")
             return await hass.services.async_call(
                 "ai_task", "generate_data", _structured(data), blocking=True, return_response=True
             ) or {}

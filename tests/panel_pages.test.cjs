@@ -792,3 +792,51 @@ test("House heating card reports when voice scenarios pause timed heating", { sk
     await browser.close();
   }
 });
+
+test("Security camera forensic replay opens the exact event on a phone and returns to Security", {
+  skip: !chromium && !process.env.CI && "playwright isn't installed",
+}, async () => {
+  const fixture = JSON.parse(fs.readFileSync(FIXTURES[1], "utf8"));
+  const mind = fixture.answers.find(row => row.request.type === "sentient/mind/details").result;
+  Object.assign(mind, {security_incidents:[], security_visits:[{
+    id:"visit-one", ids:["event-first","event-second"], camera:"garden", labels:["person"], zones:[],
+    start:1767103200, end:1767103210, alerts:[], limits:"Not proof of one person.",
+  }]});
+  const browser = await chromium.launch();
+  try {
+    for (const admin of [true,false]) {
+      const {page, errors} = await openPage(browser, fixture, admin);
+      await page.setViewportSize({width:390,height:844});
+      await page.evaluate(() => {
+        const hass = window.__hass, original = hass.callWS.bind(hass);
+        hass.callWS = msg => {
+          if (msg.type !== "sentient/timeline/context") return original(msg);
+          window.__forensicReplay = msg;
+          return Promise.resolve({anchor_start:"2026-12-29T10:15:00Z", anchor_end:"2026-12-29T10:15:00Z",
+            from:"2026-12-29T10:00:00Z", to:"2026-12-29T10:30:00Z", evidence:[], items:[], total:0,
+            camera_evidence:[{camera:"camera.garden", label:"person", detector_status:"rejected", review:"cat",
+              start:"2026-12-29T10:15:00Z", reviewed_at:"2026-12-29T10:16:00Z", link:"selected_record"}]});
+        };
+        window.__panel._show("security", true);
+      });
+      await settle(page);
+      if (admin) {
+        const review = page.locator('[data-act="eventcontext"][data-id="event-second"]');
+        await page.locator("#minc.card.fold > .h").click();
+        await review.waitFor({state:"visible"});
+        await review.click();
+        await page.waitForFunction(() => window.__panel.shadowRoot.getElementById("tlcontext").textContent.includes("Checked and reviewed, not proven accurate"));
+        assert.deepEqual(await page.evaluate(()=>window.__forensicReplay), {type:"sentient/timeline/context",event_id:"event-second"});
+        const text = await page.locator("#tlcontext").textContent();
+        assert.match(text,/person.*Rejected/s);
+        assert.match(text,/Correction: cat/s);
+        await page.locator('#tlcontext [data-act="tlcontextback"]').click();
+        assert.equal(await page.evaluate(()=>window.__panel._view),"security");
+      } else {
+        assert.equal(await page.locator('[data-act="eventcontext"]').count(),0);
+      }
+      assert.deepEqual(errors,[]);
+      await page.close();
+    }
+  } finally {await browser.close();}
+});

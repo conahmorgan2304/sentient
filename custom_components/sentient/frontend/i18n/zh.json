@@ -1984,5 +1984,17 @@
  "Speakers": "扬声器",
  "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "比较需要 Recorder 原始历史记录中相隔 14 天的五对日期。",
  "Choose a cumulative heating kWh sensor and a comparison date.": "选择累计供暖用电量（kWh）传感器及比较日期。",
- "No task receipts yet.": "暂无任务记录。"
+ "No task receipts yet.": "暂无任务记录。",
+ "Compares the same questions across versions; not proof of learning or general accuracy.": "比较不同版本的相同问题；并不证明学习或整体准确度。",
+ "Paired self-test evidence": "配对自我测试证据",
+ "{a} matched · {b} comparable · {c} unverified (need {d})": "{a} 项匹配 · {b} 项可比较 · {c} 项未验证（需要 {d} 项）",
+ "{a} passed before · {b} passed after · {c} improved · {d} regressed": "先前通过 {a} 项 · 之后通过 {b} 项 · 改善 {c} 项 · 退步 {d} 项",
+ "Remark checks in {a} days: {b} considered": "{a} 天内的发言检查：已考虑 {b} 项",
+ "{a} need more history · {b} unusual · {c} eligible · {d} invalid or failed AI results": "{a} 项需要更多历史 · {b} 项异常 · {c} 项符合资格 · {d} 项无效或失败的 AI 结果",
+ "Move to a different spot before marking again.": "再次标记前，请移至另一个位置。",
+ "Mark a spot on the drawn garden.": "在绘制的花园中标记一个位置。",
+ "Separate check spot:": "单独检查点：",
+ "The check spot was not used to fit the angles.": "检查点未用于调整角度。",
+ "The proposed angle made the check spot worse.": "建议的角度增大了检查点的误差。",
+ "Five spots for a separate check.": "五个位置可进行额外检查。"
 }

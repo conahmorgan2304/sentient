@@ -2715,5 +2715,17 @@
  "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Cererile independente de glume, ortografie și calcule pot folosi mai puține instrumente ale casei.",
  "Private readings stay private, and missing observations no longer disprove a learned pattern.": "Citirile private rămân private, iar observațiile lipsă nu mai infirmă un tipar învățat.",
  "Camera tracking and the timeline preserve distinct observations and corrections.": "Urmărirea prin camere și cronologia păstrează observațiile distincte și corecturile.",
- "Local floor and window questions use more reliable evidence.": "Întrebările locale despre etaje și ferestre folosesc dovezi mai fiabile."
+ "Local floor and window questions use more reliable evidence.": "Întrebările locale despre etaje și ferestre folosesc dovezi mai fiabile.",
+ "New checks: {a} already handled locally · {b} busy": "Verificări noi: {a} deja rezolvate local · {b} ocupate",
+ "Skipped wording: {a} questions, timed or long · {b} negated or combined · {c} not a clear off request": "Formulări omise: {a} întrebări, temporizate sau lungi · {b} negative sau combinate · {c} fără cerere clară de oprire",
+ "Unsupported details: {a} provider retry or fallback · {b} extra or unknown tool · {c} service, target or dispatch mismatch · {d} extra device change": "Detalii ale încercărilor neacceptate: {a} reîncercare sau furnizor de rezervă · {b} instrument suplimentar sau necunoscut · {c} nepotrivire de serviciu, țintă sau trimitere · {d} modificare suplimentară a dispozitivului",
+ "Observed dispatches: {a}/{b} turns measured · {c} without a non-native agent or AI task": "Trimiteri observate: {a}/{b} runde măsurate · {c} fără agent nenativ sau sarcină IA",
+ "Agent attempts: {a} main · {b} backup · {c} native Home Assistant included · {d} AI-task attempts (not API requests)": "Încercări de agenți: {a} principal · {b} rezervă · dintre care {c} Home Assistant nativ · {d} încercări de sarcini IA (nu cereri API)",
+ "Typical completed turn: {a} ms without these AI dispatches · {b} ms with them": "Rundă finalizată tipică: {a} ms fără aceste trimiteri IA · {b} ms cu ele",
+ "HA input: {a}/{b} non-native attempts measured · {c} complete turns": "Intrare HA: {a}/{b} încercări nenative măsurate · {c} runde complete",
+ "Typical complete turn: {a} system text characters · {b} chat text characters · about {c} tool schema characters (not tokens or billing; excludes tool results and media)": "Rundă completă tipică: {a} caractere text de sistem · {b} caractere text de chat · aproximativ {c} caractere schemă de instrumente (nu tokenuri sau facturare; fără rezultate ale instrumentelor și media)",
+ "Sentient API only: {a} prompt characters · about {b} tool schema characters": "Doar API Sentient: {a} caractere prompt · aproximativ {b} caractere schemă de instrumente",
+ "Reflexes explains why requests do or do not teach a shortcut.": "Reflexele explică de ce o solicitare învață sau nu o comandă rapidă.",
+ "Mind compares verified self-tests and shows why shadow learning is waiting.": "Mintea compară autotestele verificate și arată de ce învățarea în modul umbră așteaptă.",
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "Redarea camerelor arată separat detecția originală și verificarea, iar calculele simple pot primi răspuns local."
 }

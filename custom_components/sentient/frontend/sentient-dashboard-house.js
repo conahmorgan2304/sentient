@@ -2527,7 +2527,11 @@ export function createHouse(app) {
       if (alarms.some((id) => before[id]?.state !== after[id]?.state)) mindDanger();
       watchDoors(before, after); heard(); hearPeople();
       if (people.some((id) => after[id]?.state === "home" && before[id] && before[id].state !== "home")) { clearTimeout(arriving); arriving = setTimeout(() => { if (showing) cameHome(); }, 8000); }   // once Home Assistant has written it down
-      if ( ![...minded, ...alarms].some((id) => before[id] !== after[id]) && !((lens === "power" || focus) && meters.some(({id}) => before[id] !== after[id]))) return;
+      // Weather is drawn even when the configured weather entity isn't among the rooms' devices.
+      // Resolve it from the current profile, since a profile update can change it without rebuilding the house.
+      const weatherId = list(profile().weather)[0];
+      const weatherChanged = live() && wants("weather") && weatherId && before[weatherId] !== after[weatherId];
+      if (!weatherChanged && ![...minded, ...alarms].some((id) => before[id] !== after[id]) && !((lens === "power" || focus) && meters.some(({id}) => before[id] !== after[id]))) return;
       for (const id of waiting.keys()) if (before[id] !== after[id]) waiting.delete(id);
       if (past) for (const id of Object.keys(past)) if (before[id]?.state !== after[id]?.state && after[id]) past[id].push([Date.now(), after[id].state]);
       stale = 1;

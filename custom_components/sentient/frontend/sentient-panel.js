@@ -363,7 +363,7 @@
         <div class="page" id="mp" hidden><div id="aiwarn2" class="warnbar" role="status" hidden></div><div id="mbrain" class="card brain"><div id="mbtop"></div><div id="mmap" class="mmap" hidden><div id="mmapc" class="mmapc"></div><div id="mmapl"></div><div id="mmapt" class="mmapt" role="status" hidden></div></div><div id="mbinfo"></div></div>
           <div class="lanes ov3">
             <section class="lane" aria-label="Thinking"><div class="lt">THINKING</div><div id="minner" class="card" hidden></div><div id="mthink" class="card"></div><div id="mmg" class="card mg" hidden></div><div id="mlater" class="card" hidden></div></section>
-            <section class="lane" aria-label="Learning"><div class="lt">LEARNING</div><div id="mlearn" class="card" hidden></div><div id="mhouse" class="card" hidden></div><div id="mreflex" class="card" hidden></div><div id="mknow" class="card" hidden></div><div id="mcheck" class="card" hidden></div><div id="mgoals" class="card" hidden></div></section>
+            <section class="lane" aria-label="Learning"><div class="lt">LEARNING</div><div id="mlearn" class="card" hidden></div><div id="mpairedtest" class="card" hidden></div><div id="mhouse" class="card" hidden></div><div id="mreflex" class="card" hidden></div><div id="mknow" class="card" hidden></div><div id="mcheck" class="card" hidden></div><div id="mgoals" class="card" hidden></div></section>
             <section class="lane" aria-label="How it's doing"><div class="lt">HOW IT'S DOING</div><div id="mself" class="card" hidden></div><div id="mvoice" class="card"></div><div id="mquiz" class="card" hidden></div><div id="mrel" class="card" hidden></div><div id="mupd" class="card" hidden></div><div id="mdeliv" class="card"></div><div id="mai" class="card"></div></section>
           </div></div>
         <div class="page" id="hp" hidden><div id="rooms" class="card rooms" hidden></div>
@@ -1005,7 +1005,17 @@
         this._speakerRunsRow(mind.voice_runs),
         ...(mind.voice_timing_enabled && (mind.conversation_quality || {}).turns ? [(() => {
           const q = mind.conversation_quality, pct = (r) => r == null ? "" : ` (${Math.round(r * 100)}%)`;
-          return `<div class="r"><ha-icon icon="mdi:chat-processing-outline"></ha-icon><b class="wrap">How conversations go<small>${esc(q.turns)} turns · ${esc(q.follow_ups)} follow-ups, ${esc(q.carried_on)} carried on from the last one · ${esc(q.follow_ups_needing_clarification)} needed asking which${esc(pct(q.clarification_rate))} · ${esc(q.answers_corrected)} answers corrected${esc(pct(q.correction_rate))}${q.misheard ? " · " + esc(q.misheard) + " half-heard, asked again" : ""}${q.median_ms != null ? " · typically " + esc(q.median_ms) + " ms" : ""}${q.speed && q.speed.instant_answers ? ` · ${esc(q.speed.instant_answers)} answered instantly${q.speed.instant_ms != null ? " (" + esc(q.speed.instant_ms) + " ms, against " + esc(q.speed.ai_ms ?? "?") + " ms by the AI)" : ""}` : ""}${q.speed && q.speed.prompt_chars != null ? " · the voice reads about " + esc(Math.round((q.speed.prompt_chars + (q.speed.tool_chars || 0)) / 6)) + " words a turn" + (q.speed.tool_chars != null ? " (" + esc(Math.round(q.speed.tool_chars / 6)) + " of them describing " + esc(q.speed.tools ?? "?") + " tools)" : " of instructions") : ""}${q.speed && q.speed.prompt_same != null ? " · " + esc(Math.round(q.speed.prompt_same * 100)) + "% of the prompt opening matched on comparable turns (not a cache hit measure)" : ""}</small></b><u>MEASURED</u></div>`
+          const speed = q.speed || {}, dispatch = speed.dispatch;
+          const speedLine = (template, ...values) => `<small>${esc(sentence(template, ...values))}</small>`;
+          const dispatchRows = dispatch ?
+            speedLine("Observed dispatches: {a}/{b} turns measured · {c} without a non-native agent or AI task", dispatch.turns, dispatch.total_turns, dispatch.without_ai_dispatch) +
+            speedLine("Agent attempts: {a} main · {b} backup · {c} native Home Assistant included · {d} AI-task attempts (not API requests)", dispatch.main_attempts, dispatch.backup_attempts, dispatch.native_attempts, dispatch.ai_task_attempts) +
+            (dispatch.without_ms != null || dispatch.with_ms != null ? speedLine("Typical completed turn: {a} ms without these AI dispatches · {b} ms with them", dispatch.without_ms ?? "—", dispatch.with_ms ?? "—") : "") +
+            (dispatch.input_possible ? speedLine("HA input: {a}/{b} non-native attempts measured · {c} complete turns", dispatch.input_samples, dispatch.input_possible, dispatch.complete_input_turns) : "") :
+            speedLine("Observed dispatches: {a}/{b} turns measured · {c} without a non-native agent or AI task", 0, q.turns, "—");
+          const inputRows = dispatch?.system_chars != null ? speedLine("Typical complete turn: {a} system text characters · {b} chat text characters · about {c} tool schema characters (not tokens or billing; excludes tool results and media)", dispatch.system_chars, dispatch.chat_chars, dispatch.schema_chars) :
+            speed.prompt_chars != null ? speedLine("Sentient API only: {a} prompt characters · about {b} tool schema characters", speed.prompt_chars, speed.tool_chars ?? "—") : "";
+          return `<div class="r"><ha-icon icon="mdi:chat-processing-outline"></ha-icon><b class="wrap">How conversations go<small>${esc(q.turns)} turns · ${esc(q.follow_ups)} follow-ups, ${esc(q.carried_on)} carried on from the last one · ${esc(q.follow_ups_needing_clarification)} needed asking which${esc(pct(q.clarification_rate))} · ${esc(q.answers_corrected)} answers corrected${esc(pct(q.correction_rate))}${q.misheard ? " · " + esc(q.misheard) + " half-heard, asked again" : ""}${q.median_ms != null ? " · typically " + esc(q.median_ms) + " ms" : ""}${q.speed && q.speed.prompt_same != null ? " · " + esc(Math.round(q.speed.prompt_same * 100)) + "% of the prompt opening matched on comparable turns (not a cache hit measure)" : ""}</small>${dispatchRows}${inputRows}</b><u>MEASURED</u></div>`
             + (q.memory && q.memory.turns_with_memories ? `<div class="r"><ha-icon icon="mdi:brain"></ha-icon><b class="wrap">Memory word-match indicators<small>${esc(q.memory.turns_with_one_on_topic)} times a memory given to the voice was on the subject asked, ${esc(q.memory.turns_using_one)} times some memory words appeared in the answer${q.memory.use_rate != null ? ` (${Math.round(q.memory.use_rate * 100)}%)` : ""} · searched for more ${esc(q.memory.had_to_search)} times · corrected ${esc(q.memory.corrected)} times · word overlap is not proof of correct recall</small></b><u>INDICATOR</u></div>` : "");
         })()] : []),
         ...(mind.voice_timing_enabled ? (mind.voice_timings || []).slice(0, 5).map((t) => `<div class="r"><ha-icon icon="mdi:timer-outline"></ha-icon><b class="wrap">Voice response · ${esc(t.total_ms)} ms<small>${esc(t.outcome)} · ${t.listen ? "LISTEN" : "STOP"}</small><details><summary>Where time went</summary>${Object.entries(t.stages_ms || {}).map(([k,v]) => `<small>${esc(k.replaceAll("_", " "))}: ${esc(v)} ms</small>`).join("")}<small>Stages can overlap. Agent time includes tools. Microphone capture and final pipeline TTS/playback are not measured.</small></details></b><u>${hm(t.time)}</u></div>`) : []),
@@ -1134,12 +1144,20 @@
       }
       R("mupd").hidden = !updateRow;
       paint(R("mupd"), updateRow ? this._h("UPDATES", "") + updateRow : "");
+      const paired = privateDetails ? mind.learning_effectiveness?.before_after_comparison : null;
+      R("mpairedtest").hidden = paired?.metric !== "paired_selftest_pass_fraction";
+      paint(R("mpairedtest"), paired?.metric === "paired_selftest_pass_fraction" ? this._pairedSelfTest(paired) : "");
       const reflexes = privateDetails && mind.shadow_reflexes;
       R("mreflex").hidden = !reflexes;
-      const eligibility = reflexes?.eligibility;
+      const eligibility = reflexes?.eligibility, details = reflexes?.details;
+      const detailCount = (...keys) => keys.reduce((total, key) => total + (Number.isSafeInteger(details?.[key]) && details[key] >= 0 ? details[key] : 0), 0);
+      const detailRows = details ?
+        `<small>${esc(sentence("New checks: {a} already handled locally · {b} busy", detailCount("local_known_off"), detailCount("busy")))}</small>` +
+        `<small>${esc(sentence("Skipped wording: {a} questions, timed or long · {b} negated or combined · {c} not a clear off request", detailCount("question_or_length"), detailCount("negated_or_combined"), detailCount("not_off_request")))}</small>` +
+        `<small>${esc(sentence("Unsupported details: {a} provider retry or fallback · {b} extra or unknown tool · {c} service, target or dispatch mismatch · {d} extra device change", detailCount("provider_fallback", "provider_repeated"), detailCount("multiple_tools", "unsupported_tool"), detailCount("unsupported_service", "invalid_target", "wrong_target", "multiple_dispatches", "wrapper_mismatch"), detailCount("additional_state_change")))}</small>` : "";
       paint(R("mreflex"), reflexes ? this._h("REFLEXES", "LEARNING ONLY") +
         `<div class="r"><ha-icon icon="mdi:flash-outline"></ha-icon><b class="wrap">${esc(sentence("{a} learned · {b} would have matched · {c} agreed", reflexes.learned, reflexes.would_match, reflexes.agreed))}</b></div>` +
-        (eligibility ? `<div class="r"><ha-icon icon="mdi:clipboard-check-outline"></ha-icon><b class="wrap">${esc(sentence("AI-path checks since reset: {a} verified receipts · {b} waiting for correction window", eligibility.verified, reflexes.pending))}<small>${esc(sentence("{a} no room · {b} not eligible · {c} corrected · {d} safety or state check", eligibility.no_room, eligibility.not_candidate, eligibility.corrected, eligibility.preflight))}</small><small>${esc(sentence("{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result", eligibility.no_action, eligibility.unsupported, eligibility.unverified))}</small></b></div>` : "") : "");
+        (eligibility ? `<div class="r"><ha-icon icon="mdi:clipboard-check-outline"></ha-icon><b class="wrap">${esc(sentence("AI-path checks since reset: {a} verified receipts · {b} waiting for correction window", eligibility.verified, reflexes.pending))}<small>${esc(sentence("{a} no room · {b} not eligible · {c} corrected · {d} safety or state check", eligibility.no_room, eligibility.not_candidate, eligibility.corrected, eligibility.preflight))}</small><small>${esc(sentence("{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result", eligibility.no_action, eligibility.unsupported, eligibility.unverified))}</small>${detailRows}</b></div>` : "") : "");
       if (this._view === "mind") this._loadInner();
       this._drawBrainStrip(mind, ai);
       this._drawAppliances(mind.appliances || []);
@@ -3209,6 +3227,8 @@
       if ((p.surprises || []).length) rows.push(`<div class="r warn"><ha-icon icon="mdi:alert-decagram-outline"></ha-icon><b class="wrap">Surprises today<small data-no-i18n>${esc(p.surprises.slice(-3).map((x) => sentence(T("{a} {b} at {c}"), x.name || x.entity, stateLabel(this._hass, x.entity, x.new), hm(x.ts * 1000))).join(" · "))}</small></b></div>`);
       rings.push(`<div class="lg">${ring(o.percent)}<b class="wrap">${esc(sentence("Reactions: {a} went well", pct(o.percent)))}<small>${esc(sentence("{a} acted on", o.good || 0))} · ${esc(sentence("{a} put straight back (30 days)", o.bad || 0))}</small></b></div>`);
       rings.push(`<div class="lg">${ring(ind.percent)}<b class="wrap">${esc(sentence("Without the AI: {a}", pct(ind.percent)))}<small>${esc(sentence("{a} saved today", ind.without_ai || 0))} · ${esc(sentence("{a} AI calls", ind.ai_calls ?? "?"))}${b.gating === "watch" && b.would_skip ? ` · ${esc(sentence("skipping the usual would save {a}", b.would_skip))}` : ""}${b.gating === "watch" && b.gating_evidence?.quiet_percent != null ? ` · ${esc(sentence("the AI stayed quiet about {a} of them", pct(b.gating_evidence.quiet_percent)))}` : ""}</small></b></div>`);
+      const gr = b.gating_evidence?.reasons;
+      if (gr && b.gating === "watch") rows.push(`<div class="r"><ha-icon icon="mdi:clipboard-search-outline"></ha-icon><b class="wrap">${esc(sentence(T("Remark checks in {a} days: {b} considered"), b.gating_evidence.reason_days, gr.considered))}<small>${esc(sentence(T("{a} need more history · {b} unusual · {c} eligible · {d} invalid or failed AI results"), gr.insufficient_history, gr.not_usual, gr.eligible, gr.unverified_result))}</small></b></div>`);
       const ab = b.answered_by || {}, abt = ab.turns || {}, abj = ab.jobs || {};
       if ((abt.rules || 0) + (abt.main || 0) + (abt.backup || 0) + (abj.usual || 0) + (abj.strong || 0)) rows.push(`<div class="r"><ha-icon icon="mdi:account-voice"></ha-icon><b class="wrap">${esc(sentence("Who answered in the last {a} days", ab.days || 7))}<small>${esc(sentence("voice: {a} by Sentient's own rules, {b} by the main agent, {c} by the backup", abt.rules || 0, abt.main || 0, abt.backup || 0))} · ${esc(sentence("background jobs: {a} by the usual AI, {b} by the stronger AI", abj.usual || 0, abj.strong || 0))}</small></b></div>`);
       rows.push(`<div class="r"><ha-icon icon="mdi:database-clock-outline"></ha-icon><b class="wrap">${b.ledger_on ? esc(sentence("House ledger: {a} changes", (b.ledger || 0).toLocaleString(LOCALE))) : "House ledger: off"}<small>${esc(sentence("{a} switched by themselves this week", b.unexplained_week || 0))} · ${esc(sentence("search: {a}", b.search))}${b.recall_misses ? ` · ${esc(sentence("{a} found nothing today", b.recall_misses))}` : ""}</small></b></div>`);
@@ -4459,14 +4479,14 @@
       }
     }
 
-    async _openTimelineContext(id, incident, task = false, itemKey = null) {
+    async _openTimelineContext(id, incident, task = false, itemKey = null, cameraEvent = false) {
       const { guest, key } = this._innerScope();
       if (!id || guest || !this._hass.user?.is_admin) return;
       if (this._tlTimer || this._tlRequest) this._tlDirty = true;
       clearTimeout(this._tlTimer);
       this._tlTimer = this._tlRequest = null;
       const opener = this.shadowRoot?.activeElement;
-      const context = this._tlContext = { scope: key, incident, returning: task ? "house" : incident ? "security" : "timeline",
+      const context = this._tlContext = { scope: key, incident, cameraEvent, returning: task ? "house" : (incident || cameraEvent) ? "security" : "timeline",
         scroll: this.scrollTop, opener: opener?.dataset.act === "tlcontext" ? controlKey(opener) : null };
       if (this._view !== "timeline") this._show("timeline", true);
       else this._drawTimelineContext();
@@ -4475,7 +4495,7 @@
         && this._innerScope().key === key;
       try {
         const result = await this._hass.callWS({ type: "sentient/timeline/context",
-          ...(task ? { receipt_id: id } : incident ? { incident_id: id } : { item_time: id, ...(itemKey ? { item_key: itemKey } : {}) }) });
+          ...(task ? { receipt_id: id } : incident ? { incident_id: id } : cameraEvent ? { event_id: id } : { item_time: id, ...(itemKey ? { item_key: itemKey } : {}) }) });
         if (!current()) return;
         if (!Array.isArray(result?.evidence) || !Array.isArray(result?.items)) context.failed = true;
         else context.result = result;
@@ -4499,15 +4519,27 @@
         paint(panel, header + `<div class="e" role="status">${context.failed ? "REPLAY UNAVAILABLE" : "LOADING…"}</div>`);
         return;
       }
-      const { evidence, items, total } = context.result;
+      const { evidence, items, total, camera_evidence } = context.result;
       const date = (iso) => new Date(iso).toLocaleString(LOCALE);
       const row = (e, mark) => `<div class="r${e.anchor ? " context-anchor" : ""}"${e.anchor ? ' aria-current="true"' : ""}><ha-icon icon="mdi:${mark ? "shield-search" : "clock-outline"}"></ha-icon><b class="wrap">
         ${esc(e.text)}<small>${esc(date(e.time))}${e.detail ? " · " + esc(e.detail) : ""}${mark && e.source ? " · " + esc(this._hass.states?.[e.source]?.attributes?.friendly_name || String(e.source).replace(/^[a-z_]+\./, "").replace(/_/g, " ")) : ""}</small>
         ${mark ? `<small>${esc(e.status === "observed" ? "OBSERVED" : e.status === "inferred" ? "INFERRED" : "UNKNOWN")}</small>` :
           e.occurrence ? `<small>${esc(e.occurrence === "first" ? "FIRST RECORD" : "LAST RECORD")}</small>` : ""}</b></div>`;
+      const cameraRecords = Array.isArray(camera_evidence) ? camera_evidence : [];
+      const reviewNames = {useful:"Good catch", not_useful:"Ignored", false_positive:"Not a person", cat:"cat"};
+      const detectorNames = {reported:"OBSERVED", rejected:"Rejected", unknown:"unknown"};
+      const cameraRecord = (record) => `<div class="r"><ha-icon icon="mdi:cctv"></ha-icon><b class="wrap">
+        ${esc(this._hass.states?.[record.camera]?.attributes?.friendly_name || String(record.camera || "").replace(/^camera\./, "").replace(/_/g, " "))}
+        <small>${esc(T("retained detector metadata"))} · ${esc(T(record.label || "unknown"))} · ${esc(T(detectorNames[record.detector_status] || "unknown"))}</small>
+        <small>${esc(date(record.start))}${record.end ? " – " + esc(date(record.end)) : ""}</small>
+        <small>${esc(T("Correction"))}: ${esc(T(reviewNames[record.review] || "unknown"))}${record.reviewed_at ? " · " + esc(date(record.reviewed_at)) : ""}</small>
+        <small>${esc(T(record.review ? "Checked and reviewed, not proven accurate" : "Insufficient independent evidence"))}</small>
+        ${record.link === "camera_time_candidate" ? '<small>' + esc(T("Close in time does not mean connected.")) + '</small>' : ""}
+        </b></div>`;
       paint(panel, header + `<b>${esc(date(context.result.anchor_start))}${context.result.anchor_start !== context.result.anchor_end ? " – " + esc(date(context.result.anchor_end)) : ""}</b><div class="hint">${esc(date(context.result.from))} – ${esc(date(context.result.to))}</div>
         <div class="hint">Retained records only. Missing records do not mean nothing happened.</div>
         ${context.incident ? this._h("INCIDENT EVIDENCE", "") + (evidence.map(e => row(e, true)).join("") || '<div class="e">NO RECORDS RETAINED</div>') : ""}
+        ${cameraRecords.length || context.cameraEvent ? this._h(esc(T("retained detector metadata")), "") + (cameraRecords.map(cameraRecord).join("") || '<div class="e">NO RECORDS RETAINED</div>') : ""}
         ${this._h("NEARBY TIMELINE RECORDS", `${items.length}/${total}`)}
         <div class="hint">Close in time does not mean connected.</div>
         ${total > items.length ? '<div class="hint">More records were omitted.</div>' : ""}
@@ -4717,6 +4749,7 @@
       const covered = this._incidentEvents || new Set();  // already on an incident's card (drawn first)
       const visits = (mind.security_visits || []).filter((v) => !(v.ids || []).some((id) => covered.has(id))).slice(0, 12);
       const feedbackOn = !!mind.security_event_feedback_enabled && !!this._hass.user?.is_admin;
+      const canReplay = !!this._hass.user?.is_admin && this._st("guest_mode")?.state !== "on" && !mind.guest_mode;
       this._securityFeedbackReplies ||= new Map();
       for (const key of this._securityFeedbackReplies.keys()) {
         if (!visits.some(v => v.id === key) || !feedbackOn) this._securityFeedbackReplies.delete(key);
@@ -4738,11 +4771,14 @@
         const where = (v.zones || []).length ? `In ${v.zones.map(zoneName).join(", ")}` : "Not in a zone";
         const count = (v.ids || []).length > 1 ? ` · ${v.ids.length} events` : "";
         const clipTitle = `${v.camera.replace(/_/g, " ").toUpperCase()} · ${when}`;
+        const eventLinks = canReplay ? (v.ids || []).slice(0, 20).map((id, index) =>
+          `<button class="btn sm ghost" data-act="eventcontext" data-id="${esc(id)}">${esc(T("REVIEW TIMELINE"))}${(v.ids || []).length > 1 ? " " + (index + 1) : ""}</button>`).join("") : "";
+
         const pic = v.snapshot ? `<a class="evthumb" data-act="clip" data-kind="picture" data-id="${esc(v.snapshot)}" data-text="${esc(clipTitle)}" aria-label="${esc(T("Show the picture"))}"><img loading="lazy" alt="" src="${esc(v.snapshot)}"></a>` : '<ha-icon icon="mdi:cctv"></ha-icon>';
         const buttons = !feedbackOn ? "" : feedback
           ? `<div>${action("clear", "UNDO")}</div>`
           : `<div>${action("useful", "GOOD CATCH")}${action("false_positive", "NOT A PERSON")}${action("not_useful", "IGNORE")}</div>`;
-        return `<div class="r ev">${pic}<b class="wrap">${esc(v.camera.replace(/_/g, " ").toUpperCase())} · ${esc(when)} · ${esc((v.labels || []).join(", ").toUpperCase())}<small>${esc(where)}${esc(count)}</small>${v.analysis ? `<small>AI INFERENCE · ${esc(v.analysis.summary)}</small>` : ""}<details><summary>Evidence and alert reasons</summary>${(v.alerts || []).map(a => `<small>${esc(a.reason)} · ${esc(a.text)}<br>${esc(a.link)}</small>`).join("")}<small>${esc(v.limits)}</small></details>${feedback ? `<small role="status">Marked ${esc(said[feedback.value] || feedback.value)}${ack?.incidents ? " · counted as a reviewed false detection" : ""}</small>` : ""}${v.clip ? `<button class="btn sm ghost" data-act="clip" data-id="${esc(v.clip)}" data-visit="${esc(v.id)}" data-text="${esc(clipTitle)}">CLIP</button>` : ""}${buttons}${pending ? '<small role="status">Saving event feedback…</small>' : ""}${error ? `<small role="alert">${esc(error)}</small>` : ""}</b></div>`;
+        return `<div class="r ev">${pic}<b class="wrap">${esc(v.camera.replace(/_/g, " ").toUpperCase())} · ${esc(when)} · ${esc((v.labels || []).join(", ").toUpperCase())}<small>${esc(where)}${esc(count)}</small>${v.analysis ? `<small>AI INFERENCE · ${esc(v.analysis.summary)}</small>` : ""}<details><summary>Evidence and alert reasons</summary>${(v.alerts || []).map(a => `<small>${esc(a.reason)} · ${esc(a.text)}<br>${esc(a.link)}</small>`).join("")}<small>${esc(v.limits)}</small></details>${eventLinks ? ((v.ids || []).length > 4 ? this._fold("event-replay-" + v.id, "REVIEW TIMELINE", eventLinks) : `<div>${eventLinks}</div>`) : ""}${canReplay && (v.ids || []).length > 20 ? `<small>${esc(T("More records were omitted."))}</small>` : ""}${feedback ? `<small role="status">Marked ${esc(said[feedback.value] || feedback.value)}${ack?.incidents ? " · counted as a reviewed false detection" : ""}</small>` : ""}${v.clip ? `<button class="btn sm ghost" data-act="clip" data-id="${esc(v.clip)}" data-visit="${esc(v.id)}" data-text="${esc(clipTitle)}">CLIP</button>` : ""}${buttons}${pending ? '<small role="status">Saving event feedback…</small>' : ""}${error ? `<small role="alert">${esc(error)}</small>` : ""}</b></div>`;
       };
       const marked = (v) => {
         const ack = this._securityFeedbackReplies.get(v.id);
@@ -5013,6 +5049,20 @@
       this._render();
     }
 
+    // Only same-question, independently graded tests in two retained versions are compared.
+    _pairedSelfTest(paired) {
+      const counts = sentence(T("{a} matched · {b} comparable · {c} unverified (need {d})"),
+        paired.matched_questions ?? 0, paired.comparable_pairs ?? 0, paired.unverified_pairs ?? 0, paired.minimum_pairs ?? "—");
+      const versions = paired.before_version && paired.after_version
+        ? `<small data-no-i18n>${esc(paired.before_version)} → ${esc(paired.after_version)}</small>` : "";
+      const evidence = paired.measured === true
+        ? sentence(T("{a} passed before · {b} passed after · {c} improved · {d} regressed"),
+          paired.before_passed, paired.after_passed, paired.improved_pairs, paired.regressed_pairs)
+        : T("More real comparisons needed");
+      return this._h(T("Paired self-test evidence"), "") +
+        `<div class="r"><ha-icon icon="mdi:clipboard-check-outline"></ha-icon><b class="wrap">${esc(counts)}${versions}<small>${esc(evidence)}</small><small>${esc(T("Compares the same questions across versions; not proof of learning or general accuracy."))}</small></b></div>`;
+    }
+
     // the overnight question set: last night's score, each question, and how the score has moved
     _questionsCard(quiz) {
       const when = (t) => t ? new Date(t).toLocaleString(LOCALE, { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "";
@@ -5109,6 +5159,7 @@
       }
       else if (act === "incidentreview") this._incidentReview(id, el.dataset.value);
       else if (act === "incidentcontext" || act === "tlcontext") this._openTimelineContext(id, act === "incidentcontext", false, el.dataset.value);
+      else if (act === "eventcontext") this._openTimelineContext(id, false, false, null, true);
       else if (act === "tlcontextback") this._closeTimelineContext();
       else if (act === "taskcontext") this._openTimelineContext(id, false, true);
       else if (act === "routereview") this._routeReviewAction(el.dataset.value, id);

@@ -9,7 +9,7 @@ import { BLINDS, DOORS, isGarage, swatch } from "./sentient-dashboard-house-blin
 import { INDOORS, OUTDOORS } from "./sentient-dashboard-house-machines.js";
 import { COLOURS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual, FENCE_HEIGHTS, fenceHeight, validFenceHeight } from "./sentient-dashboard-house-furniture.js";
 import { candidates, canWork, choices, linksOf, metersOf, starters, sunAt } from "./sentient-dashboard-house-live.js";
-import { followed, inLens, lineUp, listen } from "./sentient-dashboard-house-people.js";
+import { followed, inLens, calibrationFit, calibrationMark, listen } from "./sentient-dashboard-house-people.js";
 import { MAX_CORNERS, validOutline, cornersOf, flightsOf, gardenSection, gardenInset, forgetGround, groundOf, holds, inShape, outlineOf, railsOf, sideAt, split, stepChoices, stepTransitions, measuredStep, stepEditSite, edgeFenceChoices, measuredFenceWithin, waysOf, precisePieceSpot, preciseSizedPieceSpot, measuredGardenCorner, applyMeasuredGardenCorner } from "./sentient-dashboard-house-ground.js";
 import { EDITOR_CSS, useFont } from "./sentient-dashboard-house-style.js";
 const KINDS = [
@@ -1444,13 +1444,10 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   /* each lens is lined up from the spots in its own part of the picture */
   const byLens = (o, rows) => lensesOf(o).map((lens, i) => ({ keys: i ? ["aim2", "tilt2", "wide2"] : ["aim", "tilt", "wide"], rows: rows.filter((row) => (inLens(o, row.at, row.ratio || 9 / 16).lens.part?.join() || "") === (lens.part?.join() || "")) }));
   function advice(o) {
-    const { rows } = marking,
-      G = ground(),
-      lifted = { ...o, lift: G.at(...spot(o)) },
-      sums = byLens(lifted, rows).filter((q) => q.rows.length > 1).map((q) => lineUp(lifted, q.rows, spot(o), G.at, q.keys));
-    if (!sums.length) return null;
-    const mean = (k) => sums.reduce((v, q) => v + q[k], 0) / sums.length;
-    return { before: mean("before"), after: mean("after"), set: sums.some((q) => q.set) ? Object.assign({}, ...sums.map((q) => q.set)) : null };
+    const { rows } = marking, G = ground(), from = spot(o),
+      lifted = { ...o, lift: G.at(...from) },
+      results = byLens(lifted, rows).map(q => calibrationFit(lifted, q.rows, from, G.at, q.keys));
+    return {results, set:results.some(q=>q.set) ? Object.assign({},...results.map(q=>q.set)) : null};
   }
   const feetOf = (o) => watchers.feet(o.id);
   function markLine(o) {
@@ -1467,9 +1464,14 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     }
   }
   function markAt(o, p) {
-    const { row } = feetOf(o);
-    if (!row || inLens(o, row.feet, row.ratio || 9 / 16).at[1] >= 0.985) return;
-    marking.rows.push({ at: row.feet, ratio: row.ratio, p });
+    const {row} = feetOf(o), G = ground();
+    const result = calibrationMark(o, marking.rows, row, p, (x,z) => {
+      const owner = G.owner(x,z);
+      return !!owner && !owner.house;
+    });
+    marking.notice = result.reason;
+    if (!result.row) return;
+    marking.rows.push(result.row);
     if (marking.rows.length > 12) marking.rows.shift();
   }
   function standOutside(o) {
@@ -1477,7 +1479,13 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     const m = marks(o);
     if (!m) return `<p>For the live figure to stand in the right place, stand on a few spots outside and tap each one here.</p><div class="row"><button data-e="stand">Line it up by standing outside</button></div>`;
     const sum = advice(o);
-    return `<p id="e-marks" data-line="${esc(markLine(o))}"><span>${markLine(o)}</span></p><p><span>Spots marked:</span> ${own(m.rows.length)}</p>${sum ? `<p><span>Now out by about:</span> ${own(m2(sum.before) + " m")}</p>${sum.set ? `<p><span>With a better angle:</span> ${own(m2(sum.after) + " m")}</p>` : "<p>These angles already fit the spots you marked.</p>"}` : "<p>Mark at least two spots, as far apart as you can. Four or more is better.</p>"}<div class="row">${sum?.set ? '<button data-e="better" class="go">Use the better angle</button>' : ""}${m.rows.length ? '<button data-e="unmark">Forget the last spot</button>' : ""}<button data-e="stood">Stop marking spots</button></div>`;
+    const notes = {repeat:"Move to a different spot before marking again.", outside:"Mark a spot on the drawn garden."};
+    const lens = (q,i) => `<div class="nums"><p>${sum.results.length > 1 ? `<span>Lenses in its picture</span> ${own(i+1)} · ` : ""}<span>Spots marked:</span> ${own(q.count)}</p></div>
+      ${q.before === undefined ? "<p>Mark at least two spots, as far apart as you can. Four or more is better.</p>" : `<p><span>Now out by about:</span> ${own(m2(q.before) + " m")}</p>
+      ${q.set || q.blocked ? `<p><span>With a better angle:</span> ${own(m2(q.after) + " m")}</p>` : "<p>Not verified</p>"}
+      ${q.checkBefore === undefined ? "<p>Not verified</p><p>Five spots for a separate check.</p>" : `<p><span>Separate check spot:</span> ${own(m2(q.checkBefore) + " m → " + m2(q.checkAfter) + " m")}</p><p>The check spot was not used to fit the angles.</p>`}
+      ${q.blocked ? "<p>The proposed angle made the check spot worse.</p>" : ""}`}`;
+    return `<p id="e-marks" data-line="${esc(markLine(o))}"><span>${markLine(o)}</span></p>${notes[m.notice] ? `<p role="status">${notes[m.notice]}</p>` : ""}${sum.results.map(lens).join("")}<div class="row">${sum.set ? '<button data-e="better" class="go">Use the better angle</button>' : ""}${m.rows.length ? '<button data-e="unmark">Forget the last spot</button>' : ""}<button data-e="stood">Stop marking spots</button></div>`;
   }
 
   function panel() {
@@ -2501,6 +2509,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       },
       unmark: () => {
         marking?.rows.pop();
+        if (marking) marking.notice = null;
         panel();
         draw();
       },

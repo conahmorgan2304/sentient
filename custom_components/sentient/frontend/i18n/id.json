@@ -1984,5 +1984,17 @@
  "Speakers": "Pengeras suara",
  "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "Perbandingan membutuhkan lima pasang hari yang berjarak 14 hari dalam riwayat mentah Recorder.",
  "Choose a cumulative heating kWh sensor and a comparison date.": "Pilih sensor kWh pemanasan kumulatif dan tanggal perbandingan.",
- "No task receipts yet.": "Belum ada catatan tugas."
+ "No task receipts yet.": "Belum ada catatan tugas.",
+ "Compares the same questions across versions; not proof of learning or general accuracy.": "Membandingkan pertanyaan yang sama antarversi; bukan bukti pembelajaran atau akurasi umum.",
+ "Paired self-test evidence": "Bukti uji mandiri berpasangan",
+ "{a} matched · {b} comparable · {c} unverified (need {d})": "{a} cocok · {b} dapat dibandingkan · {c} belum terverifikasi (perlu {d})",
+ "{a} passed before · {b} passed after · {c} improved · {d} regressed": "{a} lulus sebelumnya · {b} lulus sesudahnya · {c} membaik · {d} memburuk",
+ "Remark checks in {a} days: {b} considered": "Pemeriksaan komentar dalam {a} hari: {b} dipertimbangkan",
+ "{a} need more history · {b} unusual · {c} eligible · {d} invalid or failed AI results": "{a} perlu lebih banyak riwayat · {b} tidak biasa · {c} memenuhi syarat · {d} hasil AI tidak valid atau gagal",
+ "Move to a different spot before marking again.": "Pindah ke tempat lain sebelum menandai lagi.",
+ "Mark a spot on the drawn garden.": "Tandai titik di taman yang digambar.",
+ "Separate check spot:": "Titik pemeriksaan terpisah:",
+ "The check spot was not used to fit the angles.": "Titik pemeriksaan tidak digunakan untuk menyesuaikan sudut.",
+ "The proposed angle made the check spot worse.": "Sudut yang diusulkan menambah kesalahan di titik pemeriksaan.",
+ "Five spots for a separate check.": "Lima titik untuk pemeriksaan terpisah."
 }

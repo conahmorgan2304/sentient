@@ -1984,5 +1984,17 @@
  "Speakers": "רמקולים",
  "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "ההשוואה דורשת חמישה זוגות ימים בהפרש של 14 ימים בהיסטוריה הגולמית של Recorder.",
  "Choose a cumulative heating kWh sensor and a comparison date.": "בחרו חיישן צריכת חימום מצטברת בקוט״ש ותאריך להשוואה.",
- "No task receipts yet.": "עדיין אין רשומות משימות."
+ "No task receipts yet.": "עדיין אין רשומות משימות.",
+ "Compares the same questions across versions; not proof of learning or general accuracy.": "משווה אותן שאלות בין גרסאות; אינו מוכיח למידה או דיוק כללי.",
+ "Paired self-test evidence": "ראיות מבדיקות עצמיות מזווגות",
+ "{a} matched · {b} comparable · {c} unverified (need {d})": "{a} תואמות · {b} ניתנות להשוואה · {c} לא אומתו (נדרשות {d})",
+ "{a} passed before · {b} passed after · {c} improved · {d} regressed": "{a} עברו לפני · {b} עברו אחרי · {c} השתפרו · {d} הורעו",
+ "Remark checks in {a} days: {b} considered": "בדיקות הערות ב-{a} ימים: {b} נבחנו",
+ "{a} need more history · {b} unusual · {c} eligible · {d} invalid or failed AI results": "{a} זקוקות להיסטוריה נוספת · {b} חריגות · {c} מתאימות · {d} תוצאות AI לא תקינות או כושלות",
+ "Move to a different spot before marking again.": "יש לעבור לנקודה אחרת לפני סימון נוסף.",
+ "Mark a spot on the drawn garden.": "יש לסמן נקודה בגינה המשורטטת.",
+ "Separate check spot:": "נקודת בדיקה נפרדת:",
+ "The check spot was not used to fit the angles.": "נקודת הבדיקה לא שימשה להתאמת הזוויות.",
+ "The proposed angle made the check spot worse.": "הזווית המוצעת הגדילה את השגיאה בנקודת הבדיקה.",
+ "Five spots for a separate check.": "חמש נקודות לבדיקה נפרדת."
 }

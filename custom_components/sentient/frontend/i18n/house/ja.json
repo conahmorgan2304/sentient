@@ -2715,5 +2715,17 @@
  "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "単独の冗談、つづり、計算の依頼では、家庭用ツールを減らせます。",
  "Private readings stay private, and missing observations no longer disprove a learned pattern.": "非公開の測定値は非公開のまま保持され、観測の欠落だけで学習済みのパターンが否定されることはなくなりました。",
  "Camera tracking and the timeline preserve distinct observations and corrections.": "カメラの追跡とタイムラインは個別の観測と訂正を保持します。",
- "Local floor and window questions use more reliable evidence.": "階や窓についてのローカルな質問には、より信頼性の高い証拠を使用します。"
+ "Local floor and window questions use more reliable evidence.": "階や窓についてのローカルな質問には、より信頼性の高い証拠を使用します。",
+ "New checks: {a} already handled locally · {b} busy": "新しい確認: {a} ローカルで処理済み · {b} 処理中",
+ "Skipped wording: {a} questions, timed or long · {b} negated or combined · {c} not a clear off request": "見送った文言: {a} 質問、時刻指定または長文 · {b} 否定または複合指示 · {c} 明確なオフ要求ではない",
+ "Unsupported details: {a} provider retry or fallback · {b} extra or unknown tool · {c} service, target or dispatch mismatch · {d} extra device change": "未対応の試行の詳細: {a} プロバイダーの再試行または代替 · {b} 追加または不明なツール · {c} サービス、対象または実行の不一致 · {d} 追加のデバイス変更",
+ "Observed dispatches: {a}/{b} turns measured · {c} without a non-native agent or AI task": "観測した呼び出し: {a}/{b} ターンを測定 · {c} は非ネイティブエージェントやAIタスクなし",
+ "Agent attempts: {a} main · {b} backup · {c} native Home Assistant included · {d} AI-task attempts (not API requests)": "エージェントの試行: メイン {a} · バックアップ {b} · うちネイティブHome Assistant {c} · AIタスクの試行 {d} (APIリクエスト数ではない)",
+ "Typical completed turn: {a} ms without these AI dispatches · {b} ms with them": "完了ターンの代表値: これらのAI呼び出しなし {a} ms · あり {b} ms",
+ "HA input: {a}/{b} non-native attempts measured · {c} complete turns": "HA入力: 非ネイティブ試行 {a}/{b} を測定 · 完全なターン {c}",
+ "Typical complete turn: {a} system text characters · {b} chat text characters · about {c} tool schema characters (not tokens or billing; excludes tool results and media)": "完全なターンの代表値: システムテキスト {a} 文字 · チャットテキスト {b} 文字 · ツールスキーマ約 {c} 文字 (トークンや課金ではない。ツール結果とメディアは除く)",
+ "Sentient API only: {a} prompt characters · about {b} tool schema characters": "Sentient APIのみ: プロンプト {a} 文字 · ツールスキーマ約 {b} 文字",
+ "Reflexes explains why requests do or do not teach a shortcut.": "反射機能は、リクエストからショートカットを学習する場合としない場合の理由を説明します。",
+ "Mind compares verified self-tests and shows why shadow learning is waiting.": "Mind は検証済みのセルフテストを比較し、シャドー学習が待機している理由を表示します。",
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "カメラの再生では元の検出と確認結果を分けて表示し、簡単な計算にはローカルで回答できます。"
 }

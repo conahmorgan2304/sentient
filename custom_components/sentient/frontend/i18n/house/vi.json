@@ -2715,5 +2715,17 @@
  "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Các yêu cầu độc lập về chuyện cười, chính tả và tính toán có thể dùng ít công cụ gia đình hơn.",
  "Private readings stay private, and missing observations no longer disprove a learned pattern.": "Các chỉ số riêng tư vẫn được bảo mật, và việc thiếu quan sát không còn bác bỏ một mẫu đã học.",
  "Camera tracking and the timeline preserve distinct observations and corrections.": "Theo dõi qua camera và dòng thời gian giữ lại các quan sát riêng biệt và các chỉnh sửa.",
- "Local floor and window questions use more reliable evidence.": "Các câu hỏi cục bộ về tầng và cửa sổ sử dụng bằng chứng đáng tin cậy hơn."
+ "Local floor and window questions use more reliable evidence.": "Các câu hỏi cục bộ về tầng và cửa sổ sử dụng bằng chứng đáng tin cậy hơn.",
+ "New checks: {a} already handled locally · {b} busy": "Kiểm tra mới: {a} đã xử lý cục bộ · {b} đang bận",
+ "Skipped wording: {a} questions, timed or long · {b} negated or combined · {c} not a clear off request": "Cách nói bị bỏ qua: {a} câu hỏi, hẹn giờ hoặc dài · {b} phủ định hoặc kết hợp · {c} không phải yêu cầu tắt rõ ràng",
+ "Unsupported details: {a} provider retry or fallback · {b} extra or unknown tool · {c} service, target or dispatch mismatch · {d} extra device change": "Chi tiết lần thử không được hỗ trợ: {a} thử lại hoặc dùng nhà cung cấp dự phòng · {b} công cụ bổ sung hoặc không xác định · {c} dịch vụ, mục tiêu hoặc gửi lệnh không khớp · {d} thay đổi thiết bị bổ sung",
+ "Observed dispatches: {a}/{b} turns measured · {c} without a non-native agent or AI task": "Lượt gửi đã quan sát: đo {a}/{b} lượt hội thoại · {c} không có tác nhân không tích hợp hoặc tác vụ AI",
+ "Agent attempts: {a} main · {b} backup · {c} native Home Assistant included · {d} AI-task attempts (not API requests)": "Lần thử tác nhân: {a} chính · {b} dự phòng · trong đó {c} Home Assistant tích hợp · {d} lần thử tác vụ AI (không phải yêu cầu API)",
+ "Typical completed turn: {a} ms without these AI dispatches · {b} ms with them": "Lượt đã hoàn thành điển hình: {a} ms khi không có các lượt gửi AI này · {b} ms khi có",
+ "HA input: {a}/{b} non-native attempts measured · {c} complete turns": "Đầu vào HA: đo {a}/{b} lần thử không tích hợp · {c} lượt đầy đủ",
+ "Typical complete turn: {a} system text characters · {b} chat text characters · about {c} tool schema characters (not tokens or billing; excludes tool results and media)": "Lượt đầy đủ điển hình: {a} ký tự văn bản hệ thống · {b} ký tự trò chuyện · khoảng {c} ký tự lược đồ công cụ (không phải token hay hóa đơn; không gồm kết quả công cụ và phương tiện)",
+ "Sentient API only: {a} prompt characters · about {b} tool schema characters": "Chỉ API Sentient: {a} ký tự prompt · khoảng {b} ký tự lược đồ công cụ",
+ "Reflexes explains why requests do or do not teach a shortcut.": "Phản xạ giải thích vì sao yêu cầu dạy hoặc không dạy một lối tắt.",
+ "Mind compares verified self-tests and shows why shadow learning is waiting.": "Mind so sánh các bài tự kiểm tra đã được xác minh và cho biết vì sao học ở chế độ quan sát đang chờ.",
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "Phát lại camera hiển thị riêng lần phát hiện ban đầu và đánh giá, đồng thời có thể trả lời phép tính đơn giản tại chỗ."
 }

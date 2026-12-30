@@ -1984,5 +1984,17 @@
  "Speakers": "Haut-parleurs",
  "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "La comparaison nécessite cinq paires de jours espacés de 14 jours dans l’historique brut de Recorder.",
  "Choose a cumulative heating kWh sensor and a comparison date.": "Choisissez un capteur cumulatif de chauffage en kWh et une date de comparaison.",
- "No task receipts yet.": "Aucun compte rendu de tâche pour le moment."
+ "No task receipts yet.": "Aucun compte rendu de tâche pour le moment.",
+ "Compares the same questions across versions; not proof of learning or general accuracy.": "Compare les mêmes questions entre versions ; ne prouve ni l’apprentissage ni la précision générale.",
+ "Paired self-test evidence": "Résultats d’autotests appariés",
+ "{a} matched · {b} comparable · {c} unverified (need {d})": "{a} correspondances · {b} comparables · {c} non vérifiés ({d} nécessaires)",
+ "{a} passed before · {b} passed after · {c} improved · {d} regressed": "{a} réussites avant · {b} réussites après · {c} améliorations · {d} régressions",
+ "Remark checks in {a} days: {b} considered": "Vérifications de remarques sur {a} jours : {b} examinées",
+ "{a} need more history · {b} unusual · {c} eligible · {d} invalid or failed AI results": "{a} nécessitent plus d’historique · {b} inhabituelles · {c} admissibles · {d} résultats IA invalides ou échoués",
+ "Move to a different spot before marking again.": "Déplacez-vous vers un autre point avant de marquer à nouveau.",
+ "Mark a spot on the drawn garden.": "Marquez un point dans le jardin dessiné.",
+ "Separate check spot:": "Point de contrôle distinct :",
+ "The check spot was not used to fit the angles.": "Le point de contrôle n’a pas été utilisé pour ajuster les angles.",
+ "The proposed angle made the check spot worse.": "L’angle proposé a augmenté l’erreur au point de contrôle.",
+ "Five spots for a separate check.": "Cinq points pour un contrôle distinct."
 }

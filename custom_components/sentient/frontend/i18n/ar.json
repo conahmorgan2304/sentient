@@ -1984,5 +1984,17 @@
  "Speakers": "مكبرات الصوت",
  "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "تحتاج المقارنة إلى خمسة أزواج من الأيام تفصل بين كل زوج 14 يومًا في السجل الخام لـ Recorder.",
  "Choose a cumulative heating kWh sensor and a comparison date.": "اختر مستشعرًا تراكميًا لاستهلاك التدفئة بالكيلوواط ساعة وتاريخًا للمقارنة.",
- "No task receipts yet.": "لا توجد سجلات للمهام بعد."
+ "No task receipts yet.": "لا توجد سجلات للمهام بعد.",
+ "Compares the same questions across versions; not proof of learning or general accuracy.": "يقارن الأسئلة نفسها بين الإصدارات؛ ولا يثبت التعلم أو الدقة العامة.",
+ "Paired self-test evidence": "أدلة الاختبار الذاتي المقارن",
+ "{a} matched · {b} comparable · {c} unverified (need {d})": "{a} متطابقة · {b} قابلة للمقارنة · {c} غير متحقق منها (يلزم {d})",
+ "{a} passed before · {b} passed after · {c} improved · {d} regressed": "{a} ناجحة سابقًا · {b} ناجحة لاحقًا · {c} تحسنت · {d} تراجعت",
+ "Remark checks in {a} days: {b} considered": "فحوص الملاحظات خلال {a} أيام: {b} قيد النظر",
+ "{a} need more history · {b} unusual · {c} eligible · {d} invalid or failed AI results": "{a} تحتاج إلى سجل إضافي · {b} غير معتادة · {c} مؤهلة · {d} نتائج ذكاء اصطناعي غير صالحة أو فاشلة",
+ "Move to a different spot before marking again.": "انتقل إلى مكان مختلف قبل وضع علامة مرة أخرى.",
+ "Mark a spot on the drawn garden.": "ضع علامة على نقطة في الحديقة المرسومة.",
+ "Separate check spot:": "نقطة تحقق منفصلة:",
+ "The check spot was not used to fit the angles.": "لم تُستخدم نقطة التحقق لضبط الزوايا.",
+ "The proposed angle made the check spot worse.": "زادت الزاوية المقترحة خطأ نقطة التحقق.",
+ "Five spots for a separate check.": "خمس نقاط لإجراء تحقق منفصل."
 }

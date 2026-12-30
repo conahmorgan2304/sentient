@@ -1984,5 +1984,17 @@
  "Speakers": "Hangszórók",
  "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "Az összehasonlításhoz öt, egymástól 14 napra lévő nappár szükséges a Recorder nyers előzményeiben.",
  "Choose a cumulative heating kWh sensor and a comparison date.": "Válasszon egy összesített fűtési kWh-érzékelőt és egy összehasonlítási dátumot.",
- "No task receipts yet.": "Még nincsenek feladatbejegyzések."
+ "No task receipts yet.": "Még nincsenek feladatbejegyzések.",
+ "Compares the same questions across versions; not proof of learning or general accuracy.": "Ugyanazokat a kérdéseket hasonlítja össze a verziók között; nem bizonyítja a tanulást vagy az általános pontosságot.",
+ "Paired self-test evidence": "Párosított öntesztek bizonyítékai",
+ "{a} matched · {b} comparable · {c} unverified (need {d})": "{a} egyező · {b} összehasonlítható · {c} nem ellenőrzött ({d} szükséges)",
+ "{a} passed before · {b} passed after · {c} improved · {d} regressed": "{a} korábban sikeres · {b} később sikeres · {c} javult · {d} romlott",
+ "Remark checks in {a} days: {b} considered": "Megjegyzések ellenőrzése {a} nap alatt: {b} mérlegelve",
+ "{a} need more history · {b} unusual · {c} eligible · {d} invalid or failed AI results": "{a} több előzményt igényel · {b} szokatlan · {c} alkalmas · {d} érvénytelen vagy sikertelen AI-eredmény",
+ "Move to a different spot before marking again.": "Újabb jelölés előtt menjen egy másik helyre.",
+ "Mark a spot on the drawn garden.": "Jelöljön meg egy pontot a megrajzolt kertben.",
+ "Separate check spot:": "Külön ellenőrzési pont:",
+ "The check spot was not used to fit the angles.": "Az ellenőrzési pontot nem használtuk a szögek illesztéséhez.",
+ "The proposed angle made the check spot worse.": "A javasolt szög növelte az ellenőrzési pont hibáját.",
+ "Five spots for a separate check.": "Öt pont szükséges a külön ellenőrzéshez."
 }

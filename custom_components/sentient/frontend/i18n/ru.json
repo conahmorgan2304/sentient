@@ -1984,5 +1984,17 @@
  "Speakers": "Динамики",
  "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "Для сравнения нужны пять пар дней с интервалом в 14 дней в необработанной истории Recorder.",
  "Choose a cumulative heating kWh sensor and a comparison date.": "Выберите датчик накопленного расхода электроэнергии на отопление в кВт·ч и дату сравнения.",
- "No task receipts yet.": "Записей о выполнении задач пока нет."
+ "No task receipts yet.": "Записей о выполнении задач пока нет.",
+ "Compares the same questions across versions; not proof of learning or general accuracy.": "Сравнивает одни и те же вопросы между версиями; не доказывает обучение или общую точность.",
+ "Paired self-test evidence": "Результаты парных самопроверок",
+ "{a} matched · {b} comparable · {c} unverified (need {d})": "{a} совпали · {b} сопоставимы · {c} не проверены (нужно {d})",
+ "{a} passed before · {b} passed after · {c} improved · {d} regressed": "{a} успешных до · {b} успешных после · {c} улучшились · {d} ухудшились",
+ "Remark checks in {a} days: {b} considered": "Проверки замечаний за {a} дней: рассмотрено {b}",
+ "{a} need more history · {b} unusual · {c} eligible · {d} invalid or failed AI results": "{a} требуют больше истории · {b} необычных · {c} подходящих · {d} недействительных или неудачных результатов ИИ",
+ "Move to a different spot before marking again.": "Перейдите в другое место перед следующей отметкой.",
+ "Mark a spot on the drawn garden.": "Отметьте точку в нарисованном саду.",
+ "Separate check spot:": "Отдельная контрольная точка:",
+ "The check spot was not used to fit the angles.": "Контрольная точка не использовалась для подгонки углов.",
+ "The proposed angle made the check spot worse.": "Предлагаемый угол увеличил ошибку в контрольной точке.",
+ "Five spots for a separate check.": "Пять точек для отдельной проверки."
 }

@@ -2715,5 +2715,17 @@
  "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "يمكن أن تستخدم طلبات النكات والتهجئة والحساب المستقلة أدوات منزلية أقل.",
  "Private readings stay private, and missing observations no longer disprove a learned pattern.": "تبقى القراءات الخاصة سرية، ولم تعد الملاحظات المفقودة تنفي نمطاً تم تعلمه.",
  "Camera tracking and the timeline preserve distinct observations and corrections.": "يحافظ تتبع الكاميرات والسجل الزمني على الملاحظات والتصحيحات المنفصلة.",
- "Local floor and window questions use more reliable evidence.": "تستخدم الأسئلة المحلية عن الطوابق والنوافذ أدلة أكثر موثوقية."
+ "Local floor and window questions use more reliable evidence.": "تستخدم الأسئلة المحلية عن الطوابق والنوافذ أدلة أكثر موثوقية.",
+ "New checks: {a} already handled locally · {b} busy": "الفحوصات الجديدة: {a} عولجت محليًا بالفعل · {b} مشغولة",
+ "Skipped wording: {a} questions, timed or long · {b} negated or combined · {c} not a clear off request": "صياغات تم تجاوزها: {a} أسئلة أو طلبات مؤقتة أو طويلة · {b} منفية أو مركبة · {c} ليست طلب إيقاف واضحًا",
+ "Unsupported details: {a} provider retry or fallback · {b} extra or unknown tool · {c} service, target or dispatch mismatch · {d} extra device change": "تفاصيل الحالات غير المدعومة: {a} إعادة محاولة المزود أو الانتقال إلى بديل · {b} أداة إضافية أو غير معروفة · {c} عدم تطابق الخدمة أو الهدف أو الإرسال · {d} تغيير إضافي في جهاز",
+ "Observed dispatches: {a}/{b} turns measured · {c} without a non-native agent or AI task": "الإرسالات المرصودة: {a}/{b} من المحادثات قِيست · {c} دون وكيل غير أصلي أو مهمة ذكاء اصطناعي",
+ "Agent attempts: {a} main · {b} backup · {c} native Home Assistant included · {d} AI-task attempts (not API requests)": "محاولات الوكلاء: {a} رئيسية · {b} احتياطية · {c} منها Home Assistant الأصلي · {d} محاولات مهام الذكاء الاصطناعي (ليست طلبات API)",
+ "Typical completed turn: {a} ms without these AI dispatches · {b} ms with them": "المحادثة المكتملة عادةً: {a} مللي ثانية دون هذه الإرسالات · {b} مللي ثانية معها",
+ "HA input: {a}/{b} non-native attempts measured · {c} complete turns": "مدخلات HA: قِيست {a}/{b} من المحاولات غير الأصلية · {c} محادثات مكتملة",
+ "Typical complete turn: {a} system text characters · {b} chat text characters · about {c} tool schema characters (not tokens or billing; excludes tool results and media)": "المحادثة الكاملة عادةً: {a} حرفًا في نص النظام · {b} حرفًا في نص المحادثة · نحو {c} حرفًا في مخطط الأدوات (ليست رموزًا أو فواتير؛ تستثني نتائج الأدوات والوسائط)",
+ "Sentient API only: {a} prompt characters · about {b} tool schema characters": "واجهة Sentient API فقط: {a} حرفًا في التعليمات · نحو {b} حرفًا في مخطط الأدوات",
+ "Reflexes explains why requests do or do not teach a shortcut.": "توضح المنعكسات لماذا تعلّم الطلب اختصاراً أو لم يتعلمه.",
+ "Mind compares verified self-tests and shows why shadow learning is waiting.": "يقارن العقل الاختبارات الذاتية الموثقة ويوضح لماذا ينتظر التعلم في وضع الظل.",
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "يعرض سجل الكاميرا الكشف الأصلي والمراجعة بشكل منفصل، ويمكن الإجابة عن الحساب البسيط محلياً."
 }

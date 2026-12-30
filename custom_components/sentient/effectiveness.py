@@ -13,7 +13,7 @@ def report(*, cognitive: dict[str, Any] | None = None,
            voice_timings: list[dict[str, Any]] | None = None,
            before: dict[str, Any] | None = None,
            after: dict[str, Any] | None = None,
-           metric: str = "completion_rate") -> dict[str, Any]:
+           metric: str = "completion_rate", selftest_history: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     cognitive = cognitive or {}
     intents = intents or {}
     successful = sum(1 for item in (voice_timings or [])[-20:]
@@ -24,9 +24,14 @@ def report(*, cognitive: dict[str, Any] | None = None,
     checked = int(cognitive.get("tracked_incidents") or 0)
     intents_seen = int(intents.get("intents_seen") or 0)
     conflict_count = int(intents.get("potential_conflicts") or 0)
-    from .learning_effectiveness import compare
+    from .learning_effectiveness import compare, compare_selftests
 
-    observed_comparison = compare(before or {}, after or {}, metric=metric)
+    if before is not None or after is not None:
+        observed_comparison = compare(before or {}, after or {}, metric=metric)
+    else:
+        from homeassistant.util import dt as dt_util
+
+        observed_comparison = compare_selftests(selftest_history or [], now=dt_util.utcnow())
     return {
         "before_after_comparison": observed_comparison,
         "mode": "evidence_only",

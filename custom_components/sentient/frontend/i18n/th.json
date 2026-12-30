@@ -1984,5 +1984,17 @@
  "Speakers": "ลำโพง",
  "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "การเปรียบเทียบต้องใช้วันที่ห้าคู่ซึ่งห่างกันคู่ละ 14 วันในประวัติดิบของ Recorder",
  "Choose a cumulative heating kWh sensor and a comparison date.": "เลือกเซ็นเซอร์ kWh สะสมของระบบทำความร้อนและวันที่เปรียบเทียบ",
- "No task receipts yet.": "ยังไม่มีบันทึกงาน"
+ "No task receipts yet.": "ยังไม่มีบันทึกงาน",
+ "Compares the same questions across versions; not proof of learning or general accuracy.": "เปรียบเทียบคำถามเดียวกันระหว่างรุ่น ไม่ใช่หลักฐานของการเรียนรู้หรือความแม่นยำทั่วไป",
+ "Paired self-test evidence": "หลักฐานการทดสอบตนเองแบบจับคู่",
+ "{a} matched · {b} comparable · {c} unverified (need {d})": "ตรงกัน {a} · เปรียบเทียบได้ {b} · ยังไม่ยืนยัน {c} (ต้องการ {d})",
+ "{a} passed before · {b} passed after · {c} improved · {d} regressed": "ผ่านก่อนหน้า {a} · ผ่านภายหลัง {b} · ดีขึ้น {c} · แย่ลง {d}",
+ "Remark checks in {a} days: {b} considered": "การตรวจสอบข้อสังเกตใน {a} วัน: พิจารณา {b}",
+ "{a} need more history · {b} unusual · {c} eligible · {d} invalid or failed AI results": "ต้องการประวัติเพิ่ม {a} · ผิดปกติ {b} · เข้าเกณฑ์ {c} · ผล AI ไม่ถูกต้องหรือล้มเหลว {d}",
+ "Move to a different spot before marking again.": "ย้ายไปยังจุดอื่นก่อนทำเครื่องหมายอีกครั้ง",
+ "Mark a spot on the drawn garden.": "ทำเครื่องหมายจุดในสวนที่วาดไว้",
+ "Separate check spot:": "จุดตรวจสอบแยกต่างหาก:",
+ "The check spot was not used to fit the angles.": "ไม่ได้ใช้จุดตรวจสอบเพื่อปรับมุม",
+ "The proposed angle made the check spot worse.": "มุมที่เสนอทำให้ความคลาดเคลื่อนที่จุดตรวจสอบเพิ่มขึ้น",
+ "Five spots for a separate check.": "ใช้ห้าจุดสำหรับการตรวจสอบแยกต่างหาก"
 }

@@ -196,3 +196,48 @@ export function lineUp(camera, rows, from, ground, keys = ["aim", "tilt", "wide"
   if (after > before - .05) return {before, after:before, set:null};
   return {before, after, set:Object.fromEntries(use.map((key, i) => [key, i ? Math.round(best[key] * 2) / 2 : (Math.round(best[key]) % 360 + 360) % 360]))};
 }
+
+
+/* A tap needs a distinct physical spot AND a distinct observation in this lens.
+   Repeated taps on one frame must not increase the apparent amount of evidence. */
+export function calibrationMark(camera, rows, frame, p, outdoors) {
+  if (!frame || !Array.isArray(frame.feet) || frame.feet.length !== 2
+      || !frame.feet.every(v => Number.isFinite(v) && v >= 0 && v <= 1))
+    return {reason:"no_frame"};
+  if (!Array.isArray(p) || p.length !== 2 || !p.every(Number.isFinite) || !outdoors(...p))
+    return {reason:"outside"};
+  const {lens, at} = inLens(camera, frame.feet, frame.ratio || 9 / 16);
+  if (at[1] >= EDGE) return {reason:"edge"};
+  const key = lens.part?.join() || "";
+  for (const old of rows) {
+    const before = inLens(camera, old.at, old.ratio || 9 / 16);
+    if ((before.lens.part?.join() || "") !== key) continue;
+    if (Math.hypot(old.p[0] - p[0], old.p[1] - p[1]) < .5
+        || Math.hypot(before.at[0] - at[0], before.at[1] - at[1]) < .025
+        || (Number.isFinite(frame.seenAt) && frame.seenAt === old.seenAt))
+      return {reason:"repeat"};
+  }
+  return {row:{at:[...frame.feet],ratio:frame.ratio,p:[...p],seenAt:frame.seenAt}};
+}
+
+/* At five or more distinct points, reserve the last as a check, not as training.
+   A check within the same camera/session is useful but not independent validation of the system. */
+export function calibrationFit(camera, rows, from, ground, keys = ["aim","tilt","wide"]) {
+  if (rows.length < 2) return {count:rows.length};
+  const withheld = rows.length >= 5 ? rows.slice(-1) : [];
+  const fitted = withheld.length ? rows.slice(0,-1) : rows;
+  const result = lineUp(camera, fitted, from, ground, keys);
+  const candidate = {...camera,...(result.set || {})};
+  const mean = (one, points) => outBy(one, points, from, ground).reduce((sum,v) => sum+v,0)/points.length;
+  const out = {count:rows.length,before:mean(camera,fitted),after:mean(candidate,fitted),set:result.set};
+  if (withheld.length) {
+    out.checkBefore = mean(camera,withheld);
+    out.checkAfter = mean(candidate,withheld);
+    // Don't offer a fit which makes the reserved point materially worse.
+    if (out.set && out.checkAfter > out.checkBefore + .15) {
+      out.set = null;
+      out.blocked = true;
+    }
+  }
+  return out;
+}

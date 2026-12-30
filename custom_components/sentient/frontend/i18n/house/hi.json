@@ -2715,5 +2715,17 @@
  "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "स्वतंत्र चुटकुलों, वर्तनी और अंकगणित के अनुरोधों में कम घरेलू टूल उपयोग हो सकते हैं।",
  "Private readings stay private, and missing observations no longer disprove a learned pattern.": "निजी रीडिंग निजी रहती हैं, और अनुपलब्ध अवलोकन अब सीखे गए पैटर्न को गलत साबित नहीं करते।",
  "Camera tracking and the timeline preserve distinct observations and corrections.": "कैमरा ट्रैकिंग और टाइमलाइन अलग-अलग अवलोकनों और सुधारों को सुरक्षित रखते हैं।",
- "Local floor and window questions use more reliable evidence.": "मंजिलों और खिड़कियों के बारे में स्थानीय सवाल अधिक विश्वसनीय साक्ष्य इस्तेमाल करते हैं।"
+ "Local floor and window questions use more reliable evidence.": "मंजिलों और खिड़कियों के बारे में स्थानीय सवाल अधिक विश्वसनीय साक्ष्य इस्तेमाल करते हैं।",
+ "New checks: {a} already handled locally · {b} busy": "नई जाँचें: {a} पहले ही स्थानीय रूप से पूरी · {b} व्यस्त",
+ "Skipped wording: {a} questions, timed or long · {b} negated or combined · {c} not a clear off request": "छोड़े गए कथन: {a} प्रश्न, समयबद्ध या लंबे · {b} निषेधात्मक या संयुक्त · {c} बंद करने का स्पष्ट अनुरोध नहीं",
+ "Unsupported details: {a} provider retry or fallback · {b} extra or unknown tool · {c} service, target or dispatch mismatch · {d} extra device change": "असमर्थित प्रयासों का विवरण: {a} प्रदाता का पुनः प्रयास या विकल्प · {b} अतिरिक्त या अज्ञात टूल · {c} सेवा, लक्ष्य या प्रेषण में मेल नहीं · {d} अतिरिक्त डिवाइस परिवर्तन",
+ "Observed dispatches: {a}/{b} turns measured · {c} without a non-native agent or AI task": "देखे गए प्रेषण: {a}/{b} संवाद चरण मापे गए · {c} गैर-मूल एजेंट या AI कार्य के बिना",
+ "Agent attempts: {a} main · {b} backup · {c} native Home Assistant included · {d} AI-task attempts (not API requests)": "एजेंट प्रयास: {a} मुख्य · {b} बैकअप · इनमें {c} मूल Home Assistant · {d} AI कार्य प्रयास (API अनुरोध नहीं)",
+ "Typical completed turn: {a} ms without these AI dispatches · {b} ms with them": "सामान्य पूरा चरण: इन AI प्रेषणों के बिना {a} मि.से. · इनके साथ {b} मि.से.",
+ "HA input: {a}/{b} non-native attempts measured · {c} complete turns": "HA इनपुट: {a}/{b} गैर-मूल प्रयास मापे गए · {c} पूरे चरण",
+ "Typical complete turn: {a} system text characters · {b} chat text characters · about {c} tool schema characters (not tokens or billing; excludes tool results and media)": "सामान्य पूर्ण चरण: सिस्टम टेक्स्ट के {a} अक्षर · चैट टेक्स्ट के {b} अक्षर · टूल स्कीमा के लगभग {c} अक्षर (टोकन या बिलिंग नहीं; टूल परिणाम और मीडिया शामिल नहीं)",
+ "Sentient API only: {a} prompt characters · about {b} tool schema characters": "केवल Sentient API: प्रॉम्प्ट के {a} अक्षर · टूल स्कीमा के लगभग {b} अक्षर",
+ "Reflexes explains why requests do or do not teach a shortcut.": "रिफ्लेक्स बताते हैं कि कोई अनुरोध शॉर्टकट क्यों सिखाता है या नहीं।",
+ "Mind compares verified self-tests and shows why shadow learning is waiting.": "माइंड सत्यापित स्व-परीक्षणों की तुलना करता है और बताता है कि शैडो लर्निंग क्यों प्रतीक्षा कर रही है।",
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "कैमरा रीप्ले मूल पहचान और समीक्षा को अलग दिखाता है, और सरल गणित का स्थानीय उत्तर दिया जा सकता है।"
 }

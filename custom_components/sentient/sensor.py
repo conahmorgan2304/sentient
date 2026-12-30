@@ -630,7 +630,8 @@ def mind_learning(rt) -> dict[str, Any]:
     last = rt.reflection.last or {}
     return {
         "incident_review_quality": rt.incidents.reviewed_outcomes(),
-        "learning_effectiveness": learning_report(cognitive=cognitive, intents=intents, voice_timings=timings),
+        "learning_effectiveness": learning_report(cognitive=cognitive, intents=intents, voice_timings=timings,
+                                                  selftest_history=getattr(getattr(rt, "writeups", None), "test_history", [])),
         "security_review_quality": (_security_review_quality(rt) if rt.security_events.on("security_event_feedback")
                                     else {}),
         "cognitive_shadow": cognitive,  # never authorises alerts

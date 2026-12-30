@@ -2715,5 +2715,17 @@
  "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Самостійні запити на жарти, правопис та арифметику можуть використовувати менше домашніх інструментів.",
  "Private readings stay private, and missing observations no longer disprove a learned pattern.": "Приватні показники залишаються приватними, а відсутні спостереження більше не спростовують вивчену закономірність.",
  "Camera tracking and the timeline preserve distinct observations and corrections.": "Відстеження камер і часова шкала зберігають окремі спостереження та виправлення.",
- "Local floor and window questions use more reliable evidence.": "Локальні запитання про поверхи й вікна використовують надійніші докази."
+ "Local floor and window questions use more reliable evidence.": "Локальні запитання про поверхи й вікна використовують надійніші докази.",
+ "New checks: {a} already handled locally · {b} busy": "Нові перевірки: {a} вже оброблено локально · {b} зайнято",
+ "Skipped wording: {a} questions, timed or long · {b} negated or combined · {c} not a clear off request": "Пропущені формулювання: {a} запитання, заплановані або довгі · {b} заперечні або комбіновані · {c} немає чіткого прохання вимкнути",
+ "Unsupported details: {a} provider retry or fallback · {b} extra or unknown tool · {c} service, target or dispatch mismatch · {d} extra device change": "Подробиці непідтримуваних спроб: {a} повтор або резервний постачальник · {b} додатковий або невідомий інструмент · {c} невідповідність служби, цілі або надсилання · {d} додаткова зміна пристрою",
+ "Observed dispatches: {a}/{b} turns measured · {c} without a non-native agent or AI task": "Спостережені виклики: виміряно {a}/{b} ходів діалогу · {c} без стороннього агента або завдання ШІ",
+ "Agent attempts: {a} main · {b} backup · {c} native Home Assistant included · {d} AI-task attempts (not API requests)": "Спроби агентів: {a} основний · {b} резервний · з них {c} вбудований Home Assistant · {d} спроб завдань ШІ (не запити API)",
+ "Typical completed turn: {a} ms without these AI dispatches · {b} ms with them": "Типовий завершений хід: {a} мс без цих викликів ШІ · {b} мс із ними",
+ "HA input: {a}/{b} non-native attempts measured · {c} complete turns": "Вхід HA: виміряно {a}/{b} спроб сторонніх агентів · {c} повних ходів",
+ "Typical complete turn: {a} system text characters · {b} chat text characters · about {c} tool schema characters (not tokens or billing; excludes tool results and media)": "Типовий повний хід: {a} символів системного тексту · {b} символів чату · близько {c} символів схеми інструментів (не токени чи оплата; без результатів інструментів і медіа)",
+ "Sentient API only: {a} prompt characters · about {b} tool schema characters": "Лише API Sentient: {a} символів промпту · близько {b} символів схеми інструментів",
+ "Reflexes explains why requests do or do not teach a shortcut.": "Рефлекси пояснюють, чому запит навчає або не навчає скороченій команді.",
+ "Mind compares verified self-tests and shows why shadow learning is waiting.": "Розум порівнює перевірені самотести й показує, чому навчання в тіньовому режимі чекає.",
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "Відтворення з камер показує окремо початкове виявлення й оцінку, а прості обчислення можна виконувати локально."
 }
