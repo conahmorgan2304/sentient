@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.25.0": [
+        "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.",
+        "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.",
+        "Keep hidden cameras and light positions in place when reshaping a garden.",
+    ],
     "2.24.0": [
         "Battery life estimates no longer inherit a different sensor’s old history; uncertain older readings stay labelled approximate.",
         "Position decorative furniture precisely within rooms and garden levels, with clear-space and shape checks.",

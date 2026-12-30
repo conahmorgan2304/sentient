@@ -1749,7 +1749,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                     _LOGGER.debug("Sentient could not start a shadow reflex observation", exc_info=True)
             result = await self._recoverable_turn(user_input)
             if observation is not None and meta.get("corrected"):
-                reflexes.of(rt).pause(observation.key[0])
+                reflexes.corrected(rt, user_input, observation, options=options,
+                                   unchanged=self._history_generation() == privacy)
             elif observation is not None:
                 try:
                     await reflexes.async_finish(

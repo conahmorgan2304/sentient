@@ -2459,5 +2459,11 @@
  "Position decorative furniture precisely within rooms and garden levels, with clear-space and shape checks.": "खाली जगह और आकार की जाँच के साथ सजावटी फर्नीचर को कमरों और बगीचे के स्तरों पर सटीक स्थान दें।",
  "Session context uses a more compact representation without removing any instructions or remembered fields.": "सत्र संदर्भ अब किसी निर्देश या याद रखे गए फ़ील्ड को हटाए बिना अधिक संक्षिप्त रूप में प्रस्तुत होता है।",
  "Frigate review: {a}": "Frigate समीक्षा: {a}",
- "Saved review for the matched event, not a new clip look · after: {a}": "मेल खाने वाली घटना की सहेजी गई समीक्षा, क्लिप को नए सिरे से देखना नहीं · बाद में: {a}"
+ "Saved review for the matched event, not a new clip look · after: {a}": "मेल खाने वाली घटना की सहेजी गई समीक्षा, क्लिप को नए सिरे से देखना नहीं · बाद में: {a}",
+ "AI-path checks since reset: {a} verified receipts · {b} waiting for correction window": "रीसेट के बाद एआई-पथ की जाँच: {a} सत्यापित रसीदें · {b} सुधार की समय-सीमा की प्रतीक्षा में",
+ "{a} no room · {b} not eligible · {c} corrected · {d} safety or state check": "{a} कमरा नहीं · {b} पात्र नहीं · {c} सुधारे गए · {d} सुरक्षा या स्थिति जाँच",
+ "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "{a} कोई कार्रवाई नहीं · {b} असमर्थित या अनेक कार्रवाइयाँ/टूल · {c} असत्यापित परिणाम",
+ "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "Reflexes दिखाता है कि एआई-पथ की सीखने संबंधी जाँचें क्यों पात्र थीं या नहीं, और सत्यापित रसीदों को सीखे गए शॉर्टकट से अलग रखता है।",
+ "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "पूछें कि नाम से बताए गए कमरे के गति सेंसर ने आखिरी बार कब गति दर्ज की, यह अनुमान लगाए बिना कि वहाँ कौन था।",
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "बगीचे का आकार बदलते समय छिपे हुए कैमरों और रोशनी की स्थितियाँ बनाए रखें।"
 }

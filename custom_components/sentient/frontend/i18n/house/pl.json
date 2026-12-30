@@ -2459,5 +2459,11 @@
  "Position decorative furniture precisely within rooms and garden levels, with clear-space and shape checks.": "Ustawiaj dekoracyjne meble precyzyjnie w pomieszczeniach i na różnych poziomach ogrodu, z kontrolą wolnej przestrzeni i kształtu.",
  "Session context uses a more compact representation without removing any instructions or remembered fields.": "Kontekst sesji korzysta z bardziej zwartej reprezentacji bez usuwania instrukcji ani zapamiętanych pól.",
  "Frigate review: {a}": "Analiza Frigate: {a}",
- "Saved review for the matched event, not a new clip look · after: {a}": "Zapisana analiza pasującego zdarzenia, a nie ponowne obejrzenie nagrania · po: {a}"
+ "Saved review for the matched event, not a new clip look · after: {a}": "Zapisana analiza pasującego zdarzenia, a nie ponowne obejrzenie nagrania · po: {a}",
+ "AI-path checks since reset: {a} verified receipts · {b} waiting for correction window": "Kontrole ścieżki AI od wyzerowania: {a} potwierdzonych wyników · {b} oczekuje na koniec okresu korekty",
+ "{a} no room · {b} not eligible · {c} corrected · {d} safety or state check": "{a} bez pomieszczenia · {b} niekwalifikujące się · {c} skorygowane · {d} kontrola bezpieczeństwa lub stanu",
+ "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "{a} bez działania · {b} nieobsługiwane lub liczne działania/narzędzia · {c} niezweryfikowany wynik",
+ "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "Refleksy pokazują, dlaczego kontrole uczenia na ścieżce AI spełniły wymogi lub nie, oddzielając zweryfikowane wyniki od wyuczonych skrótów.",
+ "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "Zapytaj, kiedy czujnik ruchu w pomieszczeniu wskazanym z nazwy ostatnio zarejestrował ruch, bez zgadywania, kto tam był.",
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "Zachowaj położenie ukrytych kamer i świateł podczas zmiany kształtu ogrodu."
 }

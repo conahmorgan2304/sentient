@@ -2459,5 +2459,11 @@
  "Position decorative furniture precisely within rooms and garden levels, with clear-space and shape checks.": "จัดวางเฟอร์นิเจอร์ตกแต่งภายในห้องและตามระดับต่าง ๆ ของสวนได้อย่างแม่นยำ พร้อมตรวจสอบพื้นที่ว่างและรูปทรง",
  "Session context uses a more compact representation without removing any instructions or remembered fields.": "บริบทของเซสชันใช้รูปแบบที่กระชับขึ้น โดยไม่ตัดคำสั่งหรือข้อมูลในช่องที่จดจำไว้ออก",
  "Frigate review: {a}": "การตรวจสอบ Frigate: {a}",
- "Saved review for the matched event, not a new clip look · after: {a}": "การตรวจสอบที่บันทึกไว้สำหรับเหตุการณ์ที่ตรงกัน ไม่ใช่การดูคลิปใหม่ · หลัง: {a}"
+ "Saved review for the matched event, not a new clip look · after: {a}": "การตรวจสอบที่บันทึกไว้สำหรับเหตุการณ์ที่ตรงกัน ไม่ใช่การดูคลิปใหม่ · หลัง: {a}",
+ "AI-path checks since reset: {a} verified receipts · {b} waiting for correction window": "การตรวจสอบเส้นทาง AI ตั้งแต่รีเซ็ต: ยืนยันผลแล้ว {a} รายการ · รอสิ้นสุดช่วงแก้ไข {b} รายการ",
+ "{a} no room · {b} not eligible · {c} corrected · {d} safety or state check": "ไม่พบห้อง {a} · ไม่เข้าเกณฑ์ {b} · แก้ไขแล้ว {c} · ตรวจสอบความปลอดภัยหรือสถานะ {d}",
+ "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "ไม่มีการดำเนินการ {a} · การดำเนินการ/เครื่องมือที่ไม่รองรับหรือหลายรายการ {b} · ผลที่ยังไม่ยืนยัน {c}",
+ "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "รีเฟล็กซ์แสดงเหตุผลว่าการตรวจสอบการเรียนรู้บนเส้นทาง AI เข้าเกณฑ์หรือไม่ โดยแยกผลที่ยืนยันแล้วออกจากทางลัดที่เรียนรู้",
+ "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "ถามว่าเซ็นเซอร์ตรวจจับการเคลื่อนไหวในห้องที่ระบุชื่อบันทึกการเคลื่อนไหวครั้งล่าสุดเมื่อใด โดยไม่คาดเดาว่าใครอยู่ที่นั่น",
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "คงตำแหน่งกล้องที่ซ่อนและไฟไว้เมื่อปรับรูปทรงสวน"
 }

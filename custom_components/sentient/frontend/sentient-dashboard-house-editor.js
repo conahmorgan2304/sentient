@@ -225,7 +225,9 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     signed = (v) => `${v < 0 ? "−" : "+"}${m2(Math.abs(v))} m`;
   /* everything that stands on a garden stays where it is while its corners move */
   const standingOn = (r) => ({
-    dots: [...P.lamps.flatMap(dotsOf), ...P.things, ...P.cameras].filter((d) => d.room === r.id).map((d) => [d, spot(d)]),
+    // Hidden pieces retain their saved primary and secondary positions too.
+    // They may be shown again after the garden's bounding box has changed.
+    dots: [...P.lamps.flatMap(dotsOf), ...P.things, ...P.cameras, ...Object.values(P.stash).flatMap(dotsOf)].filter((d) => d.room === r.id).map((d) => [d, spot(d)]),
     gates: P.openings.filter((o) => o.room === r.id).map((o) => [o, wallOf(r, o.side, o.at).m]),
   });
   function reform(r, points, { dots, gates }) {

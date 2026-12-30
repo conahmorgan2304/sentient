@@ -2459,5 +2459,11 @@
  "Position decorative furniture precisely within rooms and garden levels, with clear-space and shape checks.": "Coloca muebles decorativos con precisión dentro de las habitaciones y los niveles del jardín, con comprobaciones de espacio libre y forma.",
  "Session context uses a more compact representation without removing any instructions or remembered fields.": "El contexto de la sesión utiliza una representación más compacta sin eliminar instrucciones ni campos recordados.",
  "Frigate review: {a}": "Revisión de Frigate: {a}",
- "Saved review for the matched event, not a new clip look · after: {a}": "Revisión guardada del evento coincidente, no un nuevo visionado del clip · después de: {a}"
+ "Saved review for the matched event, not a new clip look · after: {a}": "Revisión guardada del evento coincidente, no un nuevo visionado del clip · después de: {a}",
+ "AI-path checks since reset: {a} verified receipts · {b} waiting for correction window": "Comprobaciones de la ruta de IA desde el reinicio de contadores: {a} comprobantes verificados · {b} en espera del plazo de corrección",
+ "{a} no room · {b} not eligible · {c} corrected · {d} safety or state check": "{a} sin habitación · {b} no aptos · {c} corregidos · {d} comprobación de seguridad o estado",
+ "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "{a} sin acción · {b} acciones/herramientas no compatibles o múltiples · {c} resultado sin verificar",
+ "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "Reflejos muestra por qué las comprobaciones de aprendizaje de la ruta de IA cumplían o no los requisitos, separando los comprobantes verificados de los atajos aprendidos.",
+ "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "Pregunta cuándo registró movimiento por última vez el sensor de una habitación identificada por su nombre, sin adivinar quién estaba allí.",
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "Conserva las cámaras ocultas y las posiciones de las luces al cambiar la forma de un jardín."
 }

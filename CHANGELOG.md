@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.25.0
+
+- **Reflexes learning evidence:** show administrator-only bounded anonymous aggregate reasons why actual AI-path Assist learning checks qualify or do not. Separate verified receipts, pending correction window and learned shortcuts; never retain text, identities, entities, rooms or timestamps in the counters. Existing privacy/guest/disable/clear gates apply and no trial is promoted or served. No extra model or service call.
+- **Last recorded motion:** answer an exact named motion sensor or unambiguous room question from a bounded adjacent Recorder off-to-on state transition, within the current binding/Recorder run and up to seven days. Unknown/unavailable crossings, capped histories, private/ambiguous/unexposed or revoked evidence remain unverified. Sensor changes are not proof of physical motion, identity, occupancy or absence. No model or device action.
+- **Hidden 3D fittings:** retain hidden primary and secondary camera/light placements when changing a garden outline, using the existing world-coordinate capture and clamp semantics. Preserve hidden flags, camera lenses, associations, undo and reveal behaviour; no new schema or rendering work.
+
 ## 2.24.0
 
 - **Battery depletion estimates:** bind retained percentages to current registry source and replacement cycle, preserving confirmed same-source renames and rebounds. Do not transfer an old slope to a proven different device or after an explicit valid replacement date. Older unbound history is labelled approximate until sufficient verified samples exist. Actual charge and current low-battery alerts remain.

@@ -2459,5 +2459,11 @@
  "Position decorative furniture precisely within rooms and garden levels, with clear-space and shape checks.": "Точно розміщуйте декоративні меблі в кімнатах і на рівнях саду з перевіркою вільного простору та форми.",
  "Session context uses a more compact representation without removing any instructions or remembered fields.": "Контекст сеансу має компактніше представлення без видалення інструкцій або запам’ятованих полів.",
  "Frigate review: {a}": "Перевірка Frigate: {a}",
- "Saved review for the matched event, not a new clip look · after: {a}": "Збережена перевірка відповідної події, а не новий перегляд запису · після: {a}"
+ "Saved review for the matched event, not a new clip look · after: {a}": "Збережена перевірка відповідної події, а не новий перегляд запису · після: {a}",
+ "AI-path checks since reset: {a} verified receipts · {b} waiting for correction window": "Перевірки шляху ШІ після скидання: {a} підтверджених результатів · {b} очікують завершення періоду виправлення",
+ "{a} no room · {b} not eligible · {c} corrected · {d} safety or state check": "{a} без кімнати · {b} не відповідають вимогам · {c} виправлено · {d} перевірка безпеки або стану",
+ "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "{a} без дії · {b} непідтримувані або кілька дій/інструментів · {c} неперевірений результат",
+ "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "Рефлекси показують, чому перевірки навчання на шляху ШІ відповідали вимогам чи ні, відокремлюючи підтверджені результати від вивчених швидких команд.",
+ "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "Запитайте, коли датчик руху в кімнаті, зазначеній за назвою, востаннє зафіксував рух, не здогадуючись, хто там був.",
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "Зберігайте розташування прихованих камер та світильників під час зміни форми саду."
 }

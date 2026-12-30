@@ -1056,8 +1056,10 @@
       paint(R("mupd"), updateRow ? this._h("UPDATES", "") + updateRow : "");
       const reflexes = privateDetails && mind.shadow_reflexes;
       R("mreflex").hidden = !reflexes;
+      const eligibility = reflexes?.eligibility;
       paint(R("mreflex"), reflexes ? this._h("REFLEXES", "LEARNING ONLY") +
-        `<div class="r"><ha-icon icon="mdi:flash-outline"></ha-icon><b class="wrap">${esc(sentence("{a} learned · {b} would have matched · {c} agreed", reflexes.learned, reflexes.would_match, reflexes.agreed))}</b></div>` : "");
+        `<div class="r"><ha-icon icon="mdi:flash-outline"></ha-icon><b class="wrap">${esc(sentence("{a} learned · {b} would have matched · {c} agreed", reflexes.learned, reflexes.would_match, reflexes.agreed))}</b></div>` +
+        (eligibility ? `<div class="r"><ha-icon icon="mdi:clipboard-check-outline"></ha-icon><b class="wrap">${esc(sentence("AI-path checks since reset: {a} verified receipts · {b} waiting for correction window", eligibility.verified, reflexes.pending))}<small>${esc(sentence("{a} no room · {b} not eligible · {c} corrected · {d} safety or state check", eligibility.no_room, eligibility.not_candidate, eligibility.corrected, eligibility.preflight))}</small><small>${esc(sentence("{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result", eligibility.no_action, eligibility.unsupported, eligibility.unverified))}</small></b></div>` : "") : "");
       if (this._view === "mind") this._loadInner();
       this._drawBrainStrip(mind, ai);
       this._drawAppliances(mind.appliances || []);

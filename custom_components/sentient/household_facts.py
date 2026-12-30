@@ -21,7 +21,7 @@ from typing import Any
 from homeassistant.helpers import area_registry, entity_registry
 from homeassistant.util import dt as dt_util
 
-from . import power_facts, room_air_facts, room_heating_history as heating
+from . import motion_history, power_facts, room_air_facts, room_heating_history as heating
 from .const import CONF_HEATING_ENTITIES, CONF_OUTDOOR_AREAS
 from .door_history import WRAPPERS, active_recorder, history_origin
 from .entity_names import text_aliases
@@ -255,6 +255,12 @@ _ROOM_AIR = re.compile(
     rf"|how much (?P<amount>{_CO2}|{_PM25}) is (?:there )?in (?:the )?(?P<room>[\w' ]{{1,40}}?))"
     r"(?: right now| now| at the moment)?"
 )
+# A last verified motion detection, not a claim about who was there or occupancy.
+_MOTION_LAST = re.compile(
+    r"(?:when|what time) (?:was motion last detected in|was the last motion detected in|"
+    r"was the last motion detection in|did motion last occur in) (?:the )?(?P<room>[\w' ]{1,40}?)"
+    r"|(?:when|what time) did (?:the )?(?P<sensor>[\w' ]{1,48}?) last detect motion"
+)
 _CONDITION_TIME = re.compile(r"\b(?:tomorrow|next|later|earlier|before|after|usually|average|forecast)\b")
 _TEMP_AT = re.compile(rf"(?:what|how (?:warm|cold|hot)) was (?:the (?:temperature|temp) (?:in|of) )?(?:the )?(?P<name>[\w' ]{{1,40}}?)(?: temperature)? at (?P<at>{_CLOCK})")
 _TEMP_GOT = re.compile(r"how (?P<how>cold|cool|warm|hot) (?:did|has) (?:the )?(?P<name>[\w' ]{1,40}?) (?:get|got|gotten)(?: to)?")
@@ -376,6 +382,12 @@ def _core(core: str, when: str) -> Question | None:
         if when or (kind == "light") != (match["verb"] == "on"):
             return None
         return Question("list", kind, match["verb"], other="many" if match["many"] else "any" if match["any"] else "which")
+    if match := _MOTION_LAST.fullmatch(core):
+        name = match["room"] or match["sensor"]
+        if (when or _CONDITION_TIME.search(name)
+                or name in _PRONOUN | {"here", "this room", "that room", "room", "house", "outside"}):
+            return None
+        return Question("motion_last", name, "room" if match["room"] else "sensor", current=True)
     if match := _ROOM_AIR.fullmatch(core):
         name = match["name"] or match["room"]
         measure = match["measure"] or match["amount"]
@@ -436,7 +448,7 @@ _THAN = re.compile(r"(?:is|was) (?:that|it) (?P<how>more|less|fewer|longer|short
 def follow_up(text: str, prior: Question) -> Question | None:
     """A short question that only makes sense after *prior*."""
     asked = clean(text)
-    if not 0 < len(asked) <= 90 or prior.kind in ("room_conditions", "thermostat_target", "current_power", "room_air"):
+    if not 0 < len(asked) <= 90 or prior.kind in ("room_conditions", "thermostat_target", "current_power", "room_air", "motion_last"):
         return None  # only explicit named current conditions, not a carried request for a different measure
     if match := _THAN.fullmatch(re.sub(r" than (?:it was )?yesterday$", "", asked)):
         if not asked.endswith("yesterday") or prior.kind not in ("count", "did", "long", "more", "longer") or prior.window != "today":
@@ -447,7 +459,7 @@ def follow_up(text: str, prior: Question) -> Question | None:
     if _LAST_TIME.fullmatch(asked):
         return Question("last", prior.subject, prior.change) if prior.kind in ("count", "did", "last", "more") else None
     whole = requested(asked)
-    if whole is not None and whole.kind in ("room_conditions", "thermostat_target", "current_power", "room_air"):
+    if whole is not None and whole.kind in ("room_conditions", "thermostat_target", "current_power", "room_air", "motion_last"):
         return None  # an explicit new reading is not a continuation of an earlier history/count question
     if whole is not None and whole.subject in _PRONOUN:
         if (whole.kind in _TEMPERATURES) != (prior.kind in _TEMPERATURES):
@@ -1130,6 +1142,8 @@ async def async_answer(hass, rt, q: Question, context, device_id=None, satellite
                 and history_origin(options, context, device_id, satellite_id, hass=hass))
 
     if not allowed():
+        if q.kind == "motion_last" and options.get(CONF_HOUSEHOLD_FACTS, DEFAULT):
+            return motion_history.PRIVATE if private_history(rt, device_id, satellite_id=satellite_id) else "Please sign in to Home Assistant to look up motion history."
         return None
     from .llm_api import _entity_read_permission
 
@@ -1137,6 +1151,8 @@ async def async_answer(hass, rt, q: Question, context, device_id=None, satellite
     now = dt_util.utcnow()
     if q.kind == "list":
         said = _answer_list(hass, rt, q, readable)
+    elif q.kind == "motion_last":
+        said = await motion_history.answer(hass, rt, q.subject, q.change, readable, now, context, allowed)
     elif q.kind == "room_air":
         said = room_air_facts.answer(hass, rt, q.subject, q.change, readable, now)
     elif q.kind == "current_power":

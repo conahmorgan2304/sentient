@@ -2459,5 +2459,11 @@
  "Position decorative furniture precisely within rooms and garden levels, with clear-space and shape checks.": "Posiziona con precisione gli arredi decorativi nelle stanze e sui vari livelli del giardino, con verifiche dello spazio libero e della forma.",
  "Session context uses a more compact representation without removing any instructions or remembered fields.": "Il contesto della sessione utilizza una rappresentazione più compatta senza eliminare istruzioni o campi memorizzati.",
  "Frigate review: {a}": "Verifica Frigate: {a}",
- "Saved review for the matched event, not a new clip look · after: {a}": "Verifica salvata dell’evento corrispondente, non una nuova visione del filmato · dopo: {a}"
+ "Saved review for the matched event, not a new clip look · after: {a}": "Verifica salvata dell’evento corrispondente, non una nuova visione del filmato · dopo: {a}",
+ "AI-path checks since reset: {a} verified receipts · {b} waiting for correction window": "Controlli del percorso IA dal ripristino: {a} riscontri verificati · {b} in attesa della fine del periodo di correzione",
+ "{a} no room · {b} not eligible · {c} corrected · {d} safety or state check": "{a} senza stanza · {b} non idonei · {c} corretti · {d} controllo di sicurezza o stato",
+ "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "{a} nessuna azione · {b} azioni/strumenti non supportati o multipli · {c} risultato non verificato",
+ "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "I riflessi mostrano perché i controlli di apprendimento del percorso IA erano idonei o meno, separando i riscontri verificati dalle scorciatoie apprese.",
+ "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "Chiedi quando il sensore di movimento di una stanza indicata per nome ha rilevato l’ultimo movimento, senza indovinare chi fosse presente.",
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "Mantieni in posizione le telecamere nascoste e le luci quando modifichi la forma di un giardino."
 }

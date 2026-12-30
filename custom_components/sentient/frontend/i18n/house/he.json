@@ -2459,5 +2459,11 @@
  "Position decorative furniture precisely within rooms and garden levels, with clear-space and shape checks.": "מקמו ריהוט דקורטיבי במדויק בתוך חדרים ובמפלסי הגינה, תוך בדיקת השטח הפנוי והצורה.",
  "Session context uses a more compact representation without removing any instructions or remembered fields.": "הקשר של ההפעלה משתמש בייצוג קומפקטי יותר בלי להסיר הוראות או שדות שנשמרו בזיכרון.",
  "Frigate review: {a}": "בדיקת Frigate: {a}",
- "Saved review for the matched event, not a new clip look · after: {a}": "בדיקה שמורה של האירוע התואם, ולא צפייה חדשה בקליפ · אחרי: {a}"
+ "Saved review for the matched event, not a new clip look · after: {a}": "בדיקה שמורה של האירוע התואם, ולא צפייה חדשה בקליפ · אחרי: {a}",
+ "AI-path checks since reset: {a} verified receipts · {b} waiting for correction window": "בדיקות מסלול הבינה המלאכותית מאז האיפוס: {a} אישורים מאומתים · {b} ממתינים לסיום חלון התיקון",
+ "{a} no room · {b} not eligible · {c} corrected · {d} safety or state check": "{a} ללא חדר · {b} לא מתאימים · {c} תוקנו · {d} בדיקת בטיחות או מצב",
+ "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "{a} ללא פעולה · {b} פעולות או כלים לא נתמכים או מרובים · {c} תוצאה לא מאומתת",
+ "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "רפלקסים מציגים מדוע בדיקות הלמידה במסלול הבינה המלאכותית התאימו או לא התאימו, ומפרידים בין אישורים מאומתים לקיצורי דרך שנלמדו.",
+ "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "שאלו מתי חיישן התנועה בחדר שצוין בשמו רשם תנועה בפעם האחרונה, בלי לנחש מי היה שם.",
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "שמרו על מיקומן של מצלמות מוסתרות ושל תאורה בעת שינוי צורת הגינה."
 }

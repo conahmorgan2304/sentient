@@ -33,6 +33,11 @@ MAX_KEYS = 96
 CORRECTION_WINDOW = 120.0
 EXPIRY = 7 * 86400.0
 SAVE_DELAY = 10
+COUNT_LIMIT = 999_999
+# Lifetime aggregate counts since the learning setting was cleared. No
+# per-turn records, words, target IDs, rooms, user IDs or timestamps here.
+OUTCOMES = ("no_room", "not_candidate", "corrected", "preflight",
+            "no_action", "unsupported", "unverified", "verified")
 # What the AI may look at while doing it; anything else in the turn makes it a different kind of request.
 READ_ONLY_TOOLS = frozenset({"GetLiveContext", "GetDateTime", "sentient_session", "sentient_devices"})
 CONTROL_TOOLS = frozenset({"sentient_control", "HassTurnOff"})
@@ -108,6 +113,7 @@ class Observation:
     unexpected: bool = False
     dispatch_id: str | None = None
     confirmed: bool = False
+    counted: bool = False
 
     def provider(self, *, main: bool) -> None:
         self.provider_rounds += 1
@@ -160,6 +166,7 @@ class Reflexes:
         self.learned: OrderedDict[tuple[str, str], tuple[str, float]] = OrderedDict()
         self.recent: OrderedDict[str, tuple[tuple[str, str], float]] = OrderedDict()
         self.would_match = self.agreed = self.epoch = 0
+        self.eligibility = dict.fromkeys(OUTCOMES, 0)
         self._store = Store(hass, 1, f"{DOMAIN}.{entry_id}.reflexes") if hass is not None and entry_id else None
 
     async def async_load(self) -> None:
@@ -176,10 +183,16 @@ class Reflexes:
                 self.learned[key] = (target, at)
         self.would_match = int(data.get("would_match") or 0)
         self.agreed = int(data.get("agreed") or 0)
+        counts = data.get("eligibility")
+        if isinstance(counts, dict):
+            for reason in OUTCOMES:
+                value = counts.get(reason)
+                if type(value) is int and value >= 0:
+                    self.eligibility[reason] = min(value, COUNT_LIMIT)
 
     def _data(self) -> dict:
         return {"learned": [{"room": k[0], "key": k[1], "target": v[0], "at": v[1]} for k, v in self.learned.items()],
-                "would_match": self.would_match, "agreed": self.agreed}
+                "would_match": self.would_match, "agreed": self.agreed, "eligibility": dict(self.eligibility)}
 
     def _save(self, delay: float = SAVE_DELAY) -> None:
         if self._store is not None:
@@ -193,6 +206,7 @@ class Reflexes:
         self.learned.clear()
         self.recent.clear()
         self.would_match = self.agreed = 0
+        self.eligibility = dict.fromkeys(OUTCOMES, 0)
         self.epoch += 1
         self._save(0)  # switched off, guest mode or a privacy clear: nothing learned is kept
 
@@ -231,9 +245,20 @@ class Reflexes:
         return Observation(key, target, learned is not None, self.epoch,
                            learned_target=learned[0] if learned is not None else None)
 
-    def finish(self, turn: Observation, *, verified: bool) -> None:
-        if turn.epoch != self.epoch or turn.provider_rounds == 0:
+    def count(self, reason: str) -> None:
+        if reason in self.eligibility and self.eligibility[reason] < COUNT_LIMIT:
+            self.eligibility[reason] += 1
+            self._save()
+
+    def finish(self, turn: Observation, *, verified: bool, preflight_rejected=False) -> None:
+        if turn.epoch != self.epoch or turn.provider_rounds == 0 or turn.counted:
             return
+        turn.counted = True
+        # One terminal outcome per observed turn, independent of the match
+        # statistics. A receipt is not a learned reflex during the correction window.
+        reason = ("verified" if verified else "unsupported" if turn.unexpected else
+                  "no_action" if turn.dispatch_id is None else "preflight" if preflight_rejected else "unverified")
+        self.count(reason)
         same = verified and turn.target == turn.learned_target
         if turn.would_match:
             self.would_match += 1
@@ -247,9 +272,10 @@ class Reflexes:
         if turn.would_match or verified:
             self._save()
 
-    def summary(self) -> dict[str, int]:
+    def summary(self) -> dict:
         self._advance(_now())
-        return {"learned": len(self.learned), "would_match": self.would_match, "agreed": self.agreed}
+        return {"learned": len(self.learned), "would_match": self.would_match, "agreed": self.agreed,
+                "pending": len(self.pending), "eligibility": dict(self.eligibility)}
 
 
 def of(rt) -> Reflexes:
@@ -260,32 +286,50 @@ def of(rt) -> Reflexes:
 
 
 async def async_start(hass, rt, request, *, fresh: bool) -> Observation | None:
-    if not allowed_turn(rt, request) or not (room := room_of(hass, request)):
+    if not allowed_turn(rt, request):
+        return None
+    shadow = of(rt)
+    if not (room := room_of(hass, request)):
+        shadow.count("no_room")
         return None
     if classify(request.text) in ("adjustment", "correction") or UNDO.fullmatch(request.text.strip()):
-        if (shadow := getattr(rt, "reflexes", None)) is not None:
-            shadow.pause(room)
+        shadow.count("corrected")
+        shadow.pause(room)
         return None
     if not fresh or not candidate(request.text):
+        shadow.count("not_candidate")
         return None
-    options = rt.options
+    options, epoch = rt.options, shadow.epoch
     # Words that name one light or fan say up front what to expect; any other wording is learned from what the
     # AI switched off, checked the same way when the turn ends.
+    rejected = False
     if (target := request_target(hass, request.text)) is not None:
         state = hass.states.get(target)
-        if state is None or state.state != "on" or not await allowed_action(hass, rt, request, target):
-            return None
-    if rt.options is not options or room_of(hass, request) != room or request_target(hass, request.text) != target:
+        rejected = state is None or state.state != "on" or not await allowed_action(hass, rt, request, target)
+    if (rt.options is not options or shadow.epoch != epoch or not allowed_turn(rt, request)
+            or room_of(hass, request) != room or request_target(hass, request.text) != target):
         return None
-    return of(rt).start(room, request.text, target)
+    if rejected:
+        shadow.count("preflight")
+        return None
+    return shadow.start(room, request.text, target)
+
+
+def corrected(rt, request, observation: Observation, *, options, unchanged: bool) -> None:
+    shadow = of(rt)
+    if (unchanged and rt.options is options and observation.epoch == shadow.epoch
+            and not observation.counted and observation.provider_rounds and allowed_turn(rt, request)):
+        observation.counted = True
+        shadow.count("corrected")
+    shadow.pause(observation.key[0])  # existing correction behaviour
 
 
 async def async_finish(hass, rt, request, result, observation: Observation, *, options, unchanged: bool) -> None:
     if not unchanged or rt.options is not options or not allowed_turn(rt, request):
         return
     state = hass.states.get(observation.target) if observation.target else None
-    verified = bool(observation.verified and state is not None and state.state == "off"
-                    and not result.continue_conversation and result.response.response_type != intent.IntentResponseType.ERROR
-                    and await allowed_action(hass, rt, request, observation.target))
+    confirmed = bool(observation.verified and state is not None and state.state == "off"
+                     and not result.continue_conversation and result.response.response_type != intent.IntentResponseType.ERROR)
+    permitted = await allowed_action(hass, rt, request, observation.target) if confirmed else False
     if rt.options is options and room_of(hass, request) == observation.key[0] and allowed_turn(rt, request):
-        of(rt).finish(observation, verified=verified)
+        of(rt).finish(observation, verified=confirmed and permitted, preflight_rejected=confirmed and not permitted)

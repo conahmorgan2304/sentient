@@ -2459,5 +2459,11 @@
  "Position decorative furniture precisely within rooms and garden levels, with clear-space and shape checks.": "在房間和花園的不同高度層級精確擺放裝飾家具，並檢查淨空和形狀。",
  "Session context uses a more compact representation without removing any instructions or remembered fields.": "工作階段上下文採用更精簡的表示方式，不移除任何指示或已記憶的欄位。",
  "Frigate review: {a}": "Frigate 審查：{a}",
- "Saved review for the matched event, not a new clip look · after: {a}": "相符事件的已儲存審查結果，並非重新檢視片段 · 之後：{a}"
+ "Saved review for the matched event, not a new clip look · after: {a}": "相符事件的已儲存審查結果，並非重新檢視片段 · 之後：{a}",
+ "AI-path checks since reset: {a} verified receipts · {b} waiting for correction window": "重設後的 AI 路徑檢查：{a} 筆已驗證結果 · {b} 筆等待修正期限結束",
+ "{a} no room · {b} not eligible · {c} corrected · {d} safety or state check": "{a} 未指定房間 · {b} 不符合資格 · {c} 已修正 · {d} 安全或狀態檢查",
+ "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "{a} 無動作 · {b} 不支援或多個動作／工具 · {c} 未驗證結果",
+ "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "反射功能會顯示 AI 路徑的學習檢查為何符合或不符合資格，並將已驗證的結果與已學習的捷徑分開。",
+ "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "詢問指定房間的動作感測器最後一次記錄動作的時間，而不猜測當時誰在場。",
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "重新調整花園形狀時，保留隱藏的攝影機和燈光位置。"
 }

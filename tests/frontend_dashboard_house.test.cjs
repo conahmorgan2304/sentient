@@ -2568,3 +2568,44 @@ test("precise furniture placement preserves 45 degree rotation and does not expo
   const saved=(await peek()).plan;assert.equal(saved.items[0].turn,1);assert.deepEqual(saved.items[0].r,[4.975,2.04,5.825,2.36]);assert.deepEqual(saved.items[1],old.items[1]);
   await page.mouse.click(...await at(1.2,.6));assert.equal(await ed.locator("[data-piece-room]").count(),0,"live device-bound furniture stays on its ordinary workflow");
 }));
+
+test("garden corner changes preserve visible and hidden cameras and a hidden light's secondary position",async()=>withPage({width:1024,height:768},async({page,open})=>{
+  await open(true);
+  const hiddenCamera={room:"yard",p:[.5,.4],h:2.4,wide:90,far:5,aim:180,tilt:45,lenses:"beside",aim2:90,wide2:75,tilt2:35},
+    hiddenLight={room:"home",p:[.5,.5],area:"salotto",also:[{room:"yard",p:[.5,.4]}]},
+    plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"Living room",f:0,r:[-4,-2,4,2],kind:"none"},{id:"yard",name:"Garden",f:0,r:[-4,2,4,12],kind:"garden",out:1}],openings:[],stairs:[],items:[],hidden:["camera.hidden","light.salotto"],places:{"camera.hidden":hiddenCamera,"camera.visible":{room:"yard",p:[.5,.4],h:2.4,wide:90,far:5,aim:180},"light.salotto":hiddenLight}};
+  await page.evaluate(plan=>{const states={...card._hass.states};for(const id of ["camera.hidden","camera.visible"])states[id]={entity_id:id,state:"idle",attributes:{friendly_name:id}};card.hass={...card._hass,states};settings.house={plan};settings.sentient_dashboard_cameras=["camera.hidden","camera.visible"];card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const at=async(x,z)=>{const board=await ed.locator("svg.board").boundingBox(),n=await peek();return [board.x+n.ox+x*n.s,board.y+n.oy+z*n.s];};
+  const world=(p,spot)=>{const r=p.rooms.find(r=>r.id===spot.room).r;return [r[0]+spot.p[0]*(r[2]-r[0]),r[1]+spot.p[1]*(r[3]-r[1])];};
+  const before=(await peek()).plan;
+  assert.deepEqual(world(before,before.places["camera.hidden"]),[0,6]);assert.deepEqual(world(before,before.places["camera.visible"]),[0,6]);assert.deepEqual(world(before,before.places["light.salotto"].also[0]),[0,6]);
+  await page.mouse.click(...await at(0,3));await ed.locator("[data-e=corners]").click();
+  const a=await at(-4,12),b=await at(-6,12);await page.mouse.move(...a);await page.mouse.down();await page.mouse.move(...b,{steps:5});await page.mouse.up();
+  const after=(await peek()).plan;assert.deepEqual(after.rooms[1].r,[-6,2,4,12]);assert.deepEqual(after.hidden,before.hidden);
+  assert.deepEqual(after.places["camera.hidden"],{...before.places["camera.hidden"],p:[.6,.4]});
+  assert.deepEqual(after.places["camera.visible"],{...before.places["camera.visible"],p:[.6,.4]});
+  assert.deepEqual(after.places["light.salotto"],{...before.places["light.salotto"],also:[{room:"yard",p:[.6,.4]}]});
+  await ed.locator("[data-e=undo]").click();assert.deepEqual((await peek()).plan,before);
+  await ed.locator("[data-e=redo]").click();assert.deepEqual((await peek()).plan,after);
+  await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,after);
+  await ed.locator("[data-mode=things]").click();await ed.locator("details.show summary").click();
+  assert.equal(await ed.locator('[data-show="camera.hidden"]').isChecked(),false);assert.equal(await ed.locator('[data-show="light.salotto"]').isChecked(),false);
+  await ed.locator('[data-show="camera.hidden"]').check();await ed.locator('[data-show="light.salotto"]').check();
+  const shown=(await peek()).plan;assert(!shown.hidden?.includes("camera.hidden")&&!shown.hidden?.includes("light.salotto"));
+  assert.deepEqual(shown.places["camera.hidden"],after.places["camera.hidden"]);assert.deepEqual(shown.places["light.salotto"],after.places["light.salotto"]);
+  assert.deepEqual(world(shown,shown.places["camera.hidden"]),[0,6]);assert.deepEqual(world(shown,shown.places["camera.visible"]),[0,6]);assert.deepEqual(world(shown,shown.places["light.salotto"].also[0]),[0,6]);
+  await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,shown);
+}));
+
+test("when a removed garden corner leaves a fitting outside the box hidden and visible positions clamp alike",async()=>withPage({width:1024,height:768},async({page,open})=>{
+  await open(true);
+  const camera={room:"yard",p:[.1,.5],aim:180,h:2.4,wide:90,far:5},plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"Living room",f:0,r:[-4,-2,4,2],kind:"none"},{id:"yard",name:"Garden",f:0,r:[-6,2,4,12],kind:"garden",out:1,shape:[[.2,0],[1,0],[1,1],[.2,1],[0,.5]]}],openings:[],stairs:[],items:[],hidden:["camera.hidden"],places:{"camera.hidden":camera,"camera.visible":camera}};
+  await page.evaluate(plan=>{const states={...card._hass.states};for(const id of ["camera.hidden","camera.visible"])states[id]={entity_id:id,state:"idle",attributes:{friendly_name:id}};card.hass={...card._hass,states};settings.house={plan};settings.sentient_dashboard_cameras=["camera.hidden","camera.visible"];card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const at=async(x,z)=>{const board=await ed.locator("svg.board").boundingBox(),n=await peek();return [board.x+n.ox+x*n.s,board.y+n.oy+z*n.s];};
+  await page.mouse.click(...await at(0,3));await page.mouse.click(...await at(-6,7));await ed.locator("[data-e=dropcorner]").click();
+  const after=(await peek()).plan;assert.deepEqual(after.rooms[1].r,[-4,2,4,12]);assert.deepEqual(after.places["camera.hidden"].p,[0,.5]);assert.deepEqual(after.places["camera.visible"].p,[0,.5]);assert.deepEqual(after.hidden,["camera.hidden"]);
+}));
