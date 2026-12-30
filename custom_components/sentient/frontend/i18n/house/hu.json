@@ -2557,5 +2557,18 @@
  "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "A Setup Doctor felismeri a Frigate igazolt, közelmúltbeli, kizárólag MQTT-alapú használatát anélkül, hogy egy régi megőrzött üzenetet kiesésnek tekintene.",
  "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "Az azonos, közelmúltbeli írásos összefoglaló-kérések újra felhasználhatják a megőrzött eredményt, ha a bizonyítékok és a szolgáltató továbbra is egyeznek.",
  "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "A közelmúltbeli tartós vízáramlás bizonyítékai elsőbbséget élveznek a régi szivárgási mintákkal szemben, az azonos értékű éjszakáknál pedig a valódi mediánt használja.",
- "Appliance run progress unverified: ": "A készülék működésének előrehaladása nem ellenőrzött: "
+ "Appliance run progress unverified: ": "A készülék működésének előrehaladása nem ellenőrzött: ",
+ "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "Az értesítések kihagyásának bizonyítékai csak az engedélyezett szabályokhoz maradnak meg, és törlődnek, ha a forrás bizonytalanná válik.",
+ "Failed historical lookups remain visible in reliability history after a restart.": "A sikertelen előzménykeresések újraindítás után is láthatók a megbízhatósági előzményekben.",
+ "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "A többzónás bejárati ellenőrzések megvárják, amíg minden beállított zóna szabaddá válik, mielőtt fizetős csomagkeresés történik.",
+ "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "A hanggal végzett tartós beállításmódosításokhoz bejelentkezett rendszergazda és az eredeti kéréshez kötött külön megerősítés szükséges.",
+ "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "Tekintse meg egyetlen kerti sarok pontos méreteinek előnézetét a meglévő berendezések vagy más szintek elmozdítása nélkül.",
+ "Shared camera stills expire automatically, and forgetting recent activity invalidates unfinished captures.": "A megosztott kameraállóképek automatikusan lejárnak, a közelmúltbeli tevékenység elfelejtése pedig érvényteleníti a befejezetlen felvételeket.",
+ "Position this garden corner precisely": "A kert ezen sarkának pontos elhelyezése",
+ "Measure from the current left and top edges to this corner. Use negative values beyond those edges. Leave mapped levels, gates and fittings clear.": "Mérjen a jelenlegi bal és felső széltől ehhez a sarokhoz. A széleken túl használjon negatív értékeket. Hagyja szabadon a feltérképezett szinteket, kapukat és szerelvényeket.",
+ "Preview garden corner": "Kertsarok előnézete",
+ "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Válasszon érvényes kertsarkot, amely szabadon hagyja a meglévő szinteket, kapukat és szerelvényeket.",
+ "Turn on {a}? It's off now.": "Bekapcsoljam ezt: {a}? Jelenleg ki van kapcsolva.",
+ "Turn off {a}? It's on now.": "Kikapcsoljam ezt: {a}? Jelenleg be van kapcsolva.",
+ "The setting change is queued, not saved yet.": "A beállítás módosítása sorban áll, még nincs mentve."
 }

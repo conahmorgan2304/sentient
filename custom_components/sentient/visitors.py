@@ -25,7 +25,7 @@ import re
 from typing import TYPE_CHECKING, Any, Callable
 
 from homeassistant.const import EVENT_STATE_CHANGED, STATE_OFF, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
-from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.storage import Store
@@ -116,6 +116,7 @@ class Visitors:
         self._unsubs: list = []
         self._doorstep_last: datetime | None = None
         self._doorstep_timer: Callable[[], None] | None = None
+        self._legacy_occupancy_revision = 0  # multi-zone clear evidence is transient
         self._zone_last: datetime | None = None
         self._door_opened: datetime | None = None
         self._visit: _DoorstepVisit | None = None
@@ -151,6 +152,7 @@ class Visitors:
         self._visit_timer = None
         self._last = self._zone_last = self._doorstep_last = self._door_opened = None
         self._doorstep_timer = None
+        self._legacy_occupancy_revision += 1
         for cancel in self._timers:
             cancel()
         self._timers.clear()
@@ -256,9 +258,17 @@ class Visitors:
     @callback
     def _on_state_changed(self, event: Event[EventStateChangedData]) -> None:
         new, old = event.data["new_state"], event.data["old_state"]
-        if old is None or not self.camera:
+        if not self.camera:
             return
         doorstep = self.doorstep
+        if len(doorstep) > 1 and event.data["entity_id"] in doorstep and (
+                not self._legacy_report_known(old) or not self._legacy_report_known(new)):
+            # A restored/assumed or missing report is not observed occupancy.
+            # Invalidate even attribute-only changes and apparent recoveries.
+            self._legacy_zone_changed()
+            return
+        if old is None:
+            return
         single_zone = len(doorstep) == 1 and old.entity_id in doorstep
         if (new is None or new.state in (STATE_UNAVAILABLE, STATE_UNKNOWN) or old.state == STATE_UNAVAILABLE
                 or (single_zone and old.state == STATE_UNKNOWN)):
@@ -277,9 +287,11 @@ class Visitors:
                 self._zone_changed(new.entity_id, new.state == STATE_ON)
             return
         if new.entity_id in doorstep:
+            if new.state != old.state:
+                self._legacy_zone_changed()
             if new.state == STATE_ON and old.state != STATE_ON:
                 self._zone_entered(new.entity_id)
-            elif old.state == STATE_ON and new.state != STATE_ON:
+            elif old.state == STATE_ON and new.state == STATE_OFF:
                 self._doorstep_visit_ended()
             return
         if new.entity_id not in self.triggers:
@@ -449,6 +461,32 @@ class Visitors:
 
     # ----- doorstep visits without the bell -------------------------------------
     @callback
+    def _legacy_zone_changed(self) -> None:
+        """The last all-clear observation cannot survive a returned/unknown person."""
+        self._legacy_occupancy_revision += 1
+        if self._doorstep_timer in self._timers:
+            cancel = self._doorstep_timer
+            cancel()
+            self._timers.discard(cancel)
+        self._doorstep_timer = None
+
+    @staticmethod
+    def _legacy_report_known(state: State | None) -> bool:
+        return (state is not None and state.state in (STATE_ON, STATE_OFF)
+                and not state.attributes.get("restored") and not state.attributes.get("assumed_state"))
+
+    def _legacy_clear(self, revision: int) -> bool:
+        # Only an unchanged observation of every configured zone being clear
+        # justifies this scheduled, un-rung look; never infer from unavailable.
+        return (revision == self._legacy_occupancy_revision and len(self.doorstep) > 1
+                and all(self._legacy_report_known(state := self.hass.states.get(entity)) and state.state == STATE_OFF
+                        for entity in self.doorstep))
+
+    def _legacy_departure_current(self, revision: int) -> bool:
+        return (self._legacy_clear(revision)
+                and (self._last is None or dt_util.utcnow() - self._last >= RANG_RECENTLY))
+
+    @callback
     def _doorstep_visit_ended(self) -> None:
         if not self._parcel_alerts() or self._doorstep_timer in self._timers:
             return
@@ -457,14 +495,18 @@ class Visitors:
             return
         if self._last and now - self._last < RANG_RECENTLY:
             return  # the bell rang: that visit has its own parcel check
-        if any((st := self.hass.states.get(e)) and st.state == STATE_ON for e in self.doorstep):
-            return  # someone's still there
-        self._doorstep_timer = self._schedule(DOORSTEP_SETTLE, self.async_doorstep_check)
+        revision = self._legacy_occupancy_revision
+        if not self._legacy_clear(revision):
+            return  # someone's still there, or a sensor does not prove it is clear
+        self._doorstep_timer = self._schedule(
+            DOORSTEP_SETTLE, lambda: self.async_doorstep_check(legacy_revision=revision))
 
-    async def async_doorstep_check(self, visit: _DoorstepVisit | None = None) -> bool | None:
+    async def async_doorstep_check(self, visit: _DoorstepVisit | None = None, *,
+                                   legacy_revision: int | None = None) -> bool | None:
         """Look once for an unrung parcel delivery; None means we have no fresh answer."""
         if (self._busy or not self.camera or not self._parcel_alerts() or (visit is not None and (
                 not self._current(visit) or visit.rang or visit.looked or visit.left is None or not self._zone_clear()))
+                or (legacy_revision is not None and not self._legacy_departure_current(legacy_revision))
                 or self._household_passing(visit) or not self.watches.spend("doorbell")):
             return None
         if visit is not None:
@@ -496,6 +538,7 @@ class Visitors:
         there = result.get("parcel_left")
         if (generation != self._generation or stamp != self._stamp() or not self._parcel_alerts()
                 or (visit is not None and (not self._current(visit) or not self._zone_clear()))
+                or (legacy_revision is not None and not self._legacy_departure_current(legacy_revision))
                 or not isinstance(there, bool)):
             return None
         was = self.parcel_waiting

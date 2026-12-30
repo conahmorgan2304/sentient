@@ -3253,3 +3253,109 @@ test("eight decorative additions bake lightweight finite geometry at different a
   assert.deepEqual(linksOf({states:{},entities:{}},{things:[],lamps:[],climate:[]},placed),[]);
   console.log("Eight new objects baked vertices:",vertices);
 });
+
+test("measured garden corner uses saved precision and protects other levels, gates and hidden fittings",async()=>{
+  const {measuredGardenCorner,applyMeasuredGardenCorner,cornersOf,sideAt}=await module$("ground");
+  const base={id:"yard",f:0,out:1,r:[0,0,10,10]},level={id:"high",f:0,out:1,of:"yard",up:.65,r:[1,1,9,9],shape:[[0,0],[1,0],[1,1],[.5,1],[.5,.5],[0,.5]]},
+    other={id:"lower",f:0,out:1,of:"yard",up:-.3,r:[6.5,6.5,7.5,7.5]},
+    gate={id:"gate",room:"high",side:"N",at:.7,w:.8,door:1,gate:1,sensor:"binary_sensor.gate"},
+    camera={room:"high",p:[.1,.1],aim:90,lenses:"beside",aim2:180},light={room:"yard",p:[.1,.1],also:[{room:"high",p:[.8,.3]}]},
+    home={rooms:[base,level,other],openings:[gate],items:[{id:"chair",kind:"chair",f:0,r:[7,2,7.5,2.5]}],stairs:[],stash:{"camera.hidden":camera,"light.hidden":light}};
+  const before=structuredClone(home),edit=measuredGardenCorner(home,level,4,4.237,3.417);
+  assert(edit);assert.deepEqual(home,before);assert.deepEqual(edit.r,level.r);
+  assert.deepEqual(edit.shape[4],[.5296,.4271]);assert(applyMeasuredGardenCorner(home,level,4,4.237,3.417));
+  assert.deepEqual(home.rooms[0],before.rooms[0]);assert.deepEqual(home.rooms[2],before.rooms[2]);assert.deepEqual(home.openings,before.openings);assert.deepEqual(home.stash,before.stash);
+  assert(Math.hypot(...cornersOf(level)[4].map((v,k)=>v-[5.237,4.417][k]))<.001);
+  for(const [x,z] of [[4,8],[NaN,2],[9,9],[4.2368,3.4168],[-3,-3]])assert.equal(measuredGardenCorner(home,level,4,x,z),null);
+
+  const old=before.rooms[1],testHome={...before,rooms:[before.rooms[0],old,before.rooms[2]]};
+  for(const blocked of [
+    {...testHome,rooms:[...testHome.rooms,{id:"sibling",out:1,f:0,of:"yard",up:.2,r:[3,4.8,3.3,4.95]}]},
+    {...testHome,rooms:[...testHome.rooms,{id:"house",f:0,r:[3,4.8,3.3,4.95]}]},
+    {...testHome,items:[{id:"pot",kind:"plant",f:0,r:[3,4.8,3.3,4.95]}]},
+    {...testHome,stairs:[{id:"steps",f:0,r:[3,4.8,3.3,4.95]}]},
+    {...testHome,stash:{"camera.edge":{room:"yard",p:[.31,.49]}}},
+    {...testHome,openings:[...before.openings,{id:"gate2",room:"high",side:"S",at:.25,w:.8,door:1,gate:1}]},
+  ]){
+    const snapshot=structuredClone(blocked);assert.equal(applyMeasuredGardenCorner(blocked,old,4,4.237,3.417),false);assert.deepEqual(blocked,snapshot);
+  }
+  // The child must remain inside a concave parent's outline, including its
+  // complete edges, not merely the new vertex.
+  const concave={id:"yard",f:0,out:1,r:[0,0,10,10],shape:[[0,0],[1,0],[1,1],[.6,1],[.6,.5],[.4,.5],[.4,1],[0,1]]},
+    small={id:"child",of:"yard",out:1,f:0,r:[1,1,3,8]},hc={rooms:[concave,small],openings:[],stairs:[],items:[]};
+  assert.equal(measuredGardenCorner(hc,small,2,6,7),null,"vertex inside opposite arm is not permission to cross the hole");
+  // Moving an extreme corner changes the saved box. Preserve every physical
+  // dot and gate coordinate after rebasing, including hidden secondary dots.
+  const outer={id:"outer",f:0,out:1,r:[0,0,8,8]},camera2={room:"outer",p:[.75,.75],aim:270,lenses:"beside",aim2:90},
+    light2={room:"outer",p:[.7,.65],also:[{room:"outer",p:[.85,.8]}]},
+    gate2={id:"g2",room:"outer",side:"S",at:.75,w:.6,door:1,gate:1,sensor:"binary_sensor.back"},
+    h2={rooms:[outer],openings:[gate2],stairs:[],items:[],stash:{"camera.hidden":camera2,"light.hidden":light2}};
+  assert(applyMeasuredGardenCorner(h2,outer,0,-.237,-.417));assert.deepEqual(outer.r,[-.237,-.417,8,8]);
+  const physical=d=>d.p.map((v,k)=>outer.r[k]+v*(outer.r[k+2]-outer.r[k]));
+  for(const [d,expected] of [[camera2,[6,6]],[light2,[5.6,5.2]],[light2.also[0],[6.8,6.4]]])assert(Math.hypot(...physical(d).map((v,k)=>v-expected[k]))<.002);
+  const m=outer.r[0]+gate2.at*(outer.r[2]-outer.r[0]);assert(Math.abs(m-6)<.002);assert.equal(sideAt(outer,"S",m),8);assert.equal(gate2.sensor,"binary_sensor.back");
+  assert.equal(camera2.aim2,90);
+});
+
+test("on a tablet preview an exact garden corner on a raised level, reject invalid input and reopen",async()=>withPage({width:1024,height:768},async({page,open})=>{
+  await open(true);
+  const base={id:"yard",name:"Garden",f:0,kind:"garden",out:1,r:[0,0,10,10]},level={id:"high",name:"Garden",kind:"garden",f:0,out:1,of:"yard",up:.65,r:[1,1,9,9],shape:[[0,0],[1,0],[1,1],[.5,1],[.5,.5],[0,.5]],floor:{is:"decking"}},
+    plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"house",name:"House",f:0,r:[0,-3,10,0],kind:"none"},base,level,
+      {id:"lower",name:"Garden",kind:"garden",f:0,out:1,of:"yard",up:-.3,r:[6.5,6.5,7.5,7.5]}],
+      openings:[{id:"gate",name:"Gate",room:"high",side:"N",at:.7,w:.8,door:1,gate:1,sensor:"binary_sensor.back"}],stairs:[],items:[],
+      places:{"camera.hidden":{room:"high",p:[.1,.1],h:2.4,wide:90,far:5,aim:180,lenses:"beside",aim2:90,wide2:75,tilt2:35},
+        "light.hidden":{room:"house",p:[.1,.1],also:[{room:"high",p:[.8,.3]}]}},hidden:["camera.hidden","light.hidden"]};
+  await page.evaluate(plan=>{settings.house={plan};card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const at=async(x,z)=>{const b=await ed.locator("svg.board").boundingBox(),n=await peek();return [b.x+n.ox+x*n.s,b.y+n.oy+z*n.s];};
+  await page.mouse.click(...await at(2,2));await ed.locator("[data-level-host]").selectOption("high");
+  await page.mouse.click(...await at(5,5));assert.equal((await peek()).sel.id,"high");
+  const before=(await peek()).plan;
+  await ed.locator("summary").filter({hasText:"Position this garden corner precisely"}).click();
+  const x=ed.locator('[data-garden-corner="x"]'),z=ed.locator('[data-garden-corner="z"]');
+  await x.fill("4.237");await z.fill("3.417");await ed.locator("[data-e=preview-corner]").click();
+  assert.equal(await ed.locator("[data-garden-corner-preview]").count(),1);assert.deepEqual((await peek()).plan,before);
+  assert.equal(await ed.locator("[data-e=save]").isDisabled(),true);
+  await x.fill("4");await z.fill("8");assert.equal(await ed.locator("[data-garden-corner-preview]").count(),0);
+  await ed.locator("[data-e=apply-corner]").click();assert.deepEqual((await peek()).plan,before);
+  await x.fill("4.237");await z.fill("3.417");await ed.locator("[data-e=preview-corner]").click();assert.equal(await ed.locator("[data-garden-corner-preview]").count(),1);
+  await ed.locator("[data-e=apply-corner]").click();
+  const after=(await peek()).plan,high=after.rooms.find(r=>r.id==="high");
+  assert.deepEqual(high.shape[4],[.5296,.4271]);assert.equal(high.up,.65);assert.deepEqual(high.floor,before.rooms.find(r=>r.id==="high").floor);
+  assert.deepEqual(after.rooms.filter(r=>r.id!=="high"),before.rooms.filter(r=>r.id!=="high"));assert.deepEqual(after.openings,before.openings);assert.deepEqual(after.places,before.places);assert.deepEqual(after.hidden,before.hidden);
+  await ed.locator("[data-e=undo]").click();assert.deepEqual((await peek()).plan,before);
+  await ed.locator("[data-e=redo]").click();assert.deepEqual((await peek()).plan,after);
+  await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,after);
+}));
+
+test("on a tablet a measured exterior garden corner rebases but does not move saved hidden placements or gate",async()=>withPage({width:1024,height:768},async({page,open})=>{
+  await open(true);
+  const garden={id:"yard",name:"Garden",f:0,kind:"garden",out:1,r:[0,0,8,8]},
+    plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"house",name:"House",f:0,r:[0,9,8,12],kind:"none"},garden],
+      openings:[{id:"gate",name:"Gate",room:"yard",side:"S",at:.75,w:.6,door:1,gate:1,sensor:"binary_sensor.back"}],items:[],stairs:[],
+      places:{"camera.hidden":{room:"yard",p:[.75,.75],h:2.4,wide:90,far:5,aim:180,lenses:"beside",aim2:90,wide2:75,tilt2:35},
+        "light.hidden":{room:"house",p:[.7,.65],also:[{room:"yard",p:[.85,.8]}]}},hidden:["camera.hidden","light.hidden"]};
+  await page.evaluate(plan=>{settings.house={plan};card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const at=async(x,z)=>{const b=await ed.locator("svg.board").boundingBox(),n=await peek();return [b.x+n.ox+x*n.s,b.y+n.oy+z*n.s];};
+  await page.mouse.click(...await at(4,7.7));assert.equal((await peek()).sel.id,"yard");await ed.locator("[data-e=corners]").click();await page.mouse.click(...await at(0,0));
+  assert.equal((await peek()).sel.id,"yard");
+  const corner=ed.locator("summary").filter({hasText:"Position this garden corner precisely"});assert.equal(await corner.count(),1);
+  await corner.click();
+  const before=(await peek()).plan;
+  await ed.locator('[data-garden-corner="x"]').fill("-.237");await ed.locator('[data-garden-corner="z"]').fill("-.417");await ed.locator("[data-e=preview-corner]").click();
+  const preview=ed.locator("[data-garden-corner-preview]");assert.equal(await preview.count(),1);assert.deepEqual((await peek()).plan,before);
+  const pb=await preview.boundingBox(),bb=await ed.locator("svg.board").boundingBox();assert(pb.x>=bb.x&&pb.y>=bb.y&&pb.x+pb.width<=bb.x+bb.width&&pb.y+pb.height<=bb.y+bb.height);
+  await ed.locator("[data-e=apply-corner]").click();
+  const after=(await peek()).plan;assert.deepEqual(after.rooms.find(r=>r.id==="yard").r,[-.237,-.417,8,8]);
+  const physical=(p,d)=>{const r=p.rooms.find(q=>q.id===d.room).r;return d.p.map((v,k)=>r[k]+v*(r[k+2]-r[k]));},
+    {sideAt}=await module$("ground"),gatePoint=p=>{const o=p.openings[0],r=p.rooms.find(q=>q.id===o.room),m=r.r[0]+o.at*(r.r[2]-r.r[0]);return [m,sideAt(r,o.side,m)];};
+  for(const [prior,next] of [[before.places["camera.hidden"],after.places["camera.hidden"]],[before.places["light.hidden"],after.places["light.hidden"]],
+    [before.places["light.hidden"].also[0],after.places["light.hidden"].also[0]]])assert(Math.hypot(...physical(before,prior).map((v,k)=>v-physical(after,next)[k]))<.002);
+  assert(Math.hypot(...gatePoint(before).map((v,k)=>v-gatePoint(after)[k]))<.002);assert.equal(after.openings[0].sensor,"binary_sensor.back");
+  assert.equal(after.places["camera.hidden"].aim2,90);assert.deepEqual(after.hidden,before.hidden);
+  await ed.locator("[data-e=undo]").click();assert.deepEqual((await peek()).plan,before);await ed.locator("[data-e=redo]").click();assert.deepEqual((await peek()).plan,after);
+  await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,after);
+}));

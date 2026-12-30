@@ -2557,5 +2557,18 @@
  "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "সেটআপ ডক্টর সম্প্রতি যাচাই করা শুধু MQTT-নির্ভর Frigate ব্যবহার চিনতে পারে, পুরোনো সংরক্ষিত বার্তাকে সংযোগবিচ্ছিন্নতা না ভেবে।",
  "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "সাম্প্রতিক অভিন্ন লিখিত সারসংক্ষেপের অনুরোধে প্রমাণ ও প্রদানকারী একই থাকলে আগের সংরক্ষিত ফলাফল আবার ব্যবহার করা যায়।",
  "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "সাম্প্রতিক স্থায়ী জলপ্রবাহের প্রমাণ পুরোনো লিকের ধরণের চেয়ে অগ্রাধিকার পায়, আর সমমানের রাতের জন্য প্রকৃত মধ্যক ব্যবহৃত হয়।",
- "Appliance run progress unverified: ": "যন্ত্রের চলমান কাজের অগ্রগতি যাচাই করা হয়নি: "
+ "Appliance run progress unverified: ": "যন্ত্রের চলমান কাজের অগ্রগতি যাচাই করা হয়নি: ",
+ "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "ঘোষণা বাদ দেওয়ার প্রমাণ কেবল সক্রিয় নিয়মের জন্য রাখা হয় এবং উৎস অনিশ্চিত হলে মুছে ফেলা হয়।",
+ "Failed historical lookups remain visible in reliability history after a restart.": "পুনরায় চালুর পরেও ব্যর্থ অতীত-তথ্য অনুসন্ধান নির্ভরযোগ্যতার ইতিহাসে দেখা যায়।",
+ "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "দরজার সামনে একাধিক অঞ্চলের পরীক্ষা পার্সেল খোঁজার খরচ করার আগে সব নির্ধারিত অঞ্চল খালি হওয়া পর্যন্ত অপেক্ষা করে।",
+ "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "কণ্ঠে স্থায়ী সেটিংস পরিবর্তনের জন্য সাইন ইন করা প্রশাসক এবং মূল অনুরোধের সঙ্গে যুক্ত পৃথক নিশ্চিতকরণ প্রয়োজন।",
+ "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "বিদ্যমান উপকরণ বা অন্য স্তর না সরিয়ে বাগানের একটি নির্দিষ্ট কোণের সঠিক পরিমাপের পূর্বরূপ দেখুন।",
+ "Shared camera stills expire automatically, and forgetting recent activity invalidates unfinished captures.": "শেয়ার করা ক্যামেরার স্থিরচিত্র স্বয়ংক্রিয়ভাবে মেয়াদ হারায় এবং সাম্প্রতিক কার্যকলাপ ভুলে গেলে অসমাপ্ত ছবি তোলা বাতিল হয়।",
+ "Position this garden corner precisely": "বাগানের এই কোণ নির্ভুলভাবে বসান",
+ "Measure from the current left and top edges to this corner. Use negative values beyond those edges. Leave mapped levels, gates and fittings clear.": "বর্তমান বাম এবং ওপরের প্রান্ত থেকে এই কোণ পর্যন্ত মাপুন। ওই প্রান্তের বাইরে ঋণাত্মক মান ব্যবহার করুন। চিহ্নিত স্তর, গেট ও ফিটিং খালি রাখুন।",
+ "Preview garden corner": "বাগানের কোণের পূর্বরূপ",
+ "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "এমন বৈধ বাগানের কোণ বেছে নিন যাতে বিদ্যমান স্তর, গেট ও ফিটিং বাধামুক্ত থাকে।",
+ "Turn on {a}? It's off now.": "{a} চালু করব? এখন এটি বন্ধ।",
+ "Turn off {a}? It's on now.": "{a} বন্ধ করব? এখন এটি চালু।",
+ "The setting change is queued, not saved yet.": "সেটিংসের পরিবর্তনটি অপেক্ষমাণ, এখনও সংরক্ষিত হয়নি।"
 }

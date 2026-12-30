@@ -851,3 +851,24 @@ def test_eight_new_decorative_items_round_trip_at_separate_garden_levels():
         ],
     }
     assert clean_plan(plan) == plan
+
+
+def test_measured_garden_corner_round_trip_preserves_height_and_hidden_fittings():
+    plan = {
+        "floors": [{"id": "f0", "name": "Ground"}],
+        "rooms": [
+            {"id": "home", "name": "House", "f": 0, "r": [0, -3, 10, 0], "kind": "none"},
+            {"id": "yard", "name": "Garden", "f": 0, "r": [0, 0, 10, 10], "kind": "garden", "out": 1},
+            {"id": "high", "name": "Garden", "f": 0, "r": [1, 1, 9, 9], "kind": "garden", "out": 1,
+             "of": "yard", "up": .65, "shape": [[0, 0], [1, 0], [1, 1], [.5, 1], [.5296, .4271], [0, .5]],
+             "floor": {"is": "decking"}},
+        ],
+        "openings": [{"id": "gate", "name": "Gate", "room": "high", "side": "N", "at": .7,
+                      "w": .8, "door": 1, "gate": 1, "sensor": "binary_sensor.back"}],
+        "stairs": [], "items": [],
+        "places": {"camera.hidden": {"room": "high", "p": [.1, .1], "h": 2.4, "wide": 90, "far": 5,
+                                     "aim": 180, "lenses": "beside", "aim2": 90, "wide2": 75, "tilt2": 35},
+                   "light.hidden": {"room": "home", "p": [.1, .1], "also": [{"room": "high", "p": [.8, .3]}]}},
+        "hidden": ["camera.hidden", "light.hidden"],
+    }
+    assert clean_plan(plan) == plan

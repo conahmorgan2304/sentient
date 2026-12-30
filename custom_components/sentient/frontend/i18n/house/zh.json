@@ -2557,5 +2557,18 @@
  "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor 可以识别最近已验证的仅通过 MQTT 使用 Frigate 的情况，而不会将旧的保留消息视为服务中断。",
  "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "近期相同的文字摘要请求，在证据和提供商仍匹配时可以重复使用已保留的结果。",
  "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "近期持续水流的证据优先于旧的漏水模式，数值相同的夜晚采用真实中位数。",
- "Appliance run progress unverified: ": "设备运行进度尚未验证："
+ "Appliance run progress unverified: ": "设备运行进度尚未验证：",
+ "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "仅保留已启用规则的播报跳过依据，并在来源变得不确定时清除。",
+ "Failed historical lookups remain visible in reliability history after a restart.": "历史查询失败的记录在重启后仍显示于可靠性历史中。",
+ "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "多区域门前检查会等待所有已配置区域空闲后，再付费查看是否有包裹。",
+ "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "通过语音进行永久性设置更改需要已登录的管理员，以及与原始请求绑定的独立确认。",
+ "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "预览花园单个角点的精确尺寸，无需移动现有设施或其他高度层。",
+ "Shared camera stills expire automatically, and forgetting recent activity invalidates unfinished captures.": "共享的摄像头静态图像会自动过期，忘记近期活动会使未完成的拍摄失效。",
+ "Position this garden corner precisely": "精确定位此庭院角落",
+ "Measure from the current left and top edges to this corner. Use negative values beyond those edges. Leave mapped levels, gates and fittings clear.": "从当前左边缘和上边缘测量至此角落。超出这些边缘时使用负值。请保持已绘制的地面高度区域、门及设施畅通。",
+ "Preview garden corner": "预览庭院角落",
+ "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "请选择有效的庭院角落，确保现有地面高度区域、门及设施不受阻碍。",
+ "Turn on {a}? It's off now.": "要开启{a}吗？目前已关闭。",
+ "Turn off {a}? It's on now.": "要关闭{a}吗？目前已开启。",
+ "The setting change is queued, not saved yet.": "设置更改已排队，尚未保存。"
 }

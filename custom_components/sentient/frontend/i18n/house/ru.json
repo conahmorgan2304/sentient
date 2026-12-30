@@ -2557,5 +2557,18 @@
  "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor распознаёт подтверждённое недавнее использование Frigate только через MQTT, не принимая старое сохранённое сообщение за сбой.",
  "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "Идентичные недавние запросы письменного обзора могут повторно использовать сохранённый результат, если данные и поставщик не изменились.",
  "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "Недавние подтверждения непрерывного потока воды имеют приоритет над старыми признаками утечек, а для ночей с равными значениями используется настоящая медиана.",
- "Appliance run progress unverified: ": "Ход работы прибора не подтверждён: "
+ "Appliance run progress unverified: ": "Ход работы прибора не подтверждён: ",
+ "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "Сведения о пропущенных объявлениях сохраняются только для включённых правил и удаляются, когда источник становится неопределённым.",
+ "Failed historical lookups remain visible in reliability history after a restart.": "Неудачные запросы к истории остаются видимыми в журнале надёжности после перезапуска.",
+ "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "Проверки нескольких зон у двери ждут, пока все настроенные зоны освободятся, прежде чем тратить средства на поиск посылки.",
+ "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "Для постоянного изменения настроек голосом требуется вошедший в систему администратор и отдельное подтверждение, связанное с исходным запросом.",
+ "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "Просматривайте точные размеры отдельного угла сада, не перемещая существующие предметы и другие уровни.",
+ "Shared camera stills expire automatically, and forgetting recent activity invalidates unfinished captures.": "Срок действия общих снимков с камер истекает автоматически, а забывание недавней активности аннулирует незавершённые снимки.",
+ "Position this garden corner precisely": "Точно разместить этот угол сада",
+ "Measure from the current left and top edges to this corner. Use negative values beyond those edges. Leave mapped levels, gates and fittings clear.": "Измеряйте расстояние от текущей левой и верхней границ до этого угла. За этими границами используйте отрицательные значения. Не перекрывайте нанесённые на план уровни, ворота и оборудование.",
+ "Preview garden corner": "Предпросмотр угла сада",
+ "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Выберите допустимый угол сада, который не перекрывает существующие уровни, ворота и оборудование.",
+ "Turn on {a}? It's off now.": "Включить {a}? Сейчас параметр выключен.",
+ "Turn off {a}? It's on now.": "Выключить {a}? Сейчас параметр включён.",
+ "The setting change is queued, not saved yet.": "Изменение настройки поставлено в очередь и ещё не сохранено."
 }

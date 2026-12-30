@@ -97,6 +97,55 @@ async def test_gate_announcement_through_quiet_hours_but_not_after_the_back_door
     assert len(said) == 1
 
 
+async def test_only_configured_skip_openings_are_retained_and_removed_binding_is_forgotten(hass, freezer):
+    freezer.move_to(dt_util.as_utc(_t(21, 15, 0)))
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    announce = rt.announcements
+    lists = rt.lists["announce"]
+    for name in ("back_door", "side_door", "motion", "other"):
+        hass.states.async_set(f"binary_sensor.{name}", "off")
+    await hass.async_block_till_done()
+    item = lists.upsert({"name": "Gate", "entity": "binary_sensor.gate", "skip_entity": "binary_sensor.back_door",
+                        "skip_seconds": 90, "messages": "Gate opened."})
+    for name in ("side_door", "motion", "other", "back_door"):
+        hass.states.async_set(f"binary_sensor.{name}", "on")
+    await hass.async_block_till_done()
+    assert set(announce._opened) == {"binary_sensor.back_door"}
+    lists.update(item["id"], skip_entity="binary_sensor.side_door")
+    assert announce._opened == {}
+    hass.states.async_set("binary_sensor.side_door", "off")
+    hass.states.async_set("binary_sensor.side_door", "on")
+    await hass.async_block_till_done()
+    assert set(announce._opened) == {"binary_sensor.side_door"}
+    lists.update(item["id"], enabled=False)
+    assert announce._opened == {} and announce._skip_sources == {}
+
+
+@pytest.mark.parametrize("bad_state, attributes", [
+    ("unavailable", {}), ("unknown", {}), ("on", {"restored": True}), ("on", {"assumed_state": True}),
+])
+async def test_uncertain_skip_source_cannot_suppress_gate(hass, freezer, bad_state, attributes):
+    freezer.move_to(dt_util.as_utc(_t(21, 15, 0)))
+    hass.states.async_set("binary_sensor.gate", "off")
+    hass.states.async_set("binary_sensor.back_door", "off")
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    rt.lists["announce"].upsert({"name": "Gate", "entity": "binary_sensor.gate",
+        "messages": "Gate opened.", "skip_entity": "binary_sensor.back_door", "skip_seconds": 90})
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    hass.states.async_set("binary_sensor.back_door", "on")
+    await hass.async_block_till_done()
+    assert "binary_sensor.back_door" in rt.announcements._opened
+    freezer.tick(timedelta(seconds=1))
+    hass.states.async_set("binary_sensor.back_door", bad_state, attributes)
+    await hass.async_block_till_done()
+    assert "binary_sensor.back_door" not in rt.announcements._opened
+    hass.states.async_set("binary_sensor.gate", "on")
+    await hass.async_block_till_done()
+    assert [c.data["message"] for c in said] == ["Gate opened."]
+
+
 async def test_gate_is_judged_by_when_the_back_door_opened_not_whether_it_is_open(hass: HomeAssistant, freezer) -> None:
     """Live 5 Dec: back door opened 06:55:18 (shut 06:55:25), gate 06:56:17 — 59 s later — was announced."""
     freezer.move_to(dt_util.as_utc(_t(21, 15, 0)))

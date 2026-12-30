@@ -2557,5 +2557,18 @@
  "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor kan gjenkjenne bekreftet, nylig Frigate-bruk kun via MQTT uten å tolke en gammel bevart melding som et driftsavbrudd.",
  "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "Identiske nylige forespørsler om et skriftlig sammendrag kan gjenbruke det bevarte resultatet når belegg og leverandør fortsatt samsvarer.",
  "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "Nylige bevis på vedvarende vannstrøm har prioritet over eldre lekkasjemønstre, og netter med lik verdi bruker den faktiske medianen.",
- "Appliance run progress unverified: ": "Apparatets forløp ikke bekreftet: "
+ "Appliance run progress unverified: ": "Apparatets forløp ikke bekreftet: ",
+ "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "Dokumentasjon på utelatte kunngjøringer beholdes bare for aktiverte regler og slettes når en kilde blir usikker.",
+ "Failed historical lookups remain visible in reliability history after a restart.": "Mislykkede oppslag i historiske data forblir synlige i pålitelighetshistorikken etter en omstart.",
+ "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "Kontroll av flere soner ved døren venter til alle konfigurerte soner er tomme før det brukes penger på å lete etter en pakke.",
+ "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "Varige innstillingsendringer via tale krever en innlogget administrator og en separat bekreftelse knyttet til den opprinnelige forespørselen.",
+ "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "Forhåndsvis nøyaktige mål for et enkelt hagehjørne uten å flytte eksisterende inventar eller andre nivåer.",
+ "Shared camera stills expire automatically, and forgetting recent activity invalidates unfinished captures.": "Delte stillbilder fra kameraer utløper automatisk, og når nylig aktivitet glemmes, blir ufullførte opptak ugyldige.",
+ "Position this garden corner precisely": "Plasser dette hagehjørnet nøyaktig",
+ "Measure from the current left and top edges to this corner. Use negative values beyond those edges. Leave mapped levels, gates and fittings clear.": "Mål fra nåværende venstre og øvre kant til dette hjørnet. Bruk negative verdier utenfor kantene. Hold kartlagte nivåer, porter og innredning frie.",
+ "Preview garden corner": "Forhåndsvis hagehjørnet",
+ "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Velg et gyldig hagehjørne som holder eksisterende nivåer, porter og innredning frie.",
+ "Turn on {a}? It's off now.": "Slå på {a}? Det er av nå.",
+ "Turn off {a}? It's on now.": "Slå av {a}? Det er på nå.",
+ "The setting change is queued, not saved yet.": "Endringen er lagt i kø og er ikke lagret ennå."
 }

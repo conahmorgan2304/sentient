@@ -2557,5 +2557,18 @@
  "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor पुराने सहेजे गए संदेश को सेवा बंद होना माने बिना केवल MQTT के जरिए Frigate का हाल का सत्यापित उपयोग पहचान सकता है।",
  "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "एक जैसी हाल की लिखित सारांश अनुरोधों में प्रमाण और प्रदाता समान रहने पर सहेजा गया परिणाम फिर इस्तेमाल हो सकता है।",
  "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "हाल के लगातार जल प्रवाह के प्रमाण को पुराने रिसाव पैटर्न से प्राथमिकता मिलती है, और बराबर रातों में वास्तविक माध्यिका इस्तेमाल होती है।",
- "Appliance run progress unverified: ": "उपकरण के चक्र की प्रगति की पुष्टि नहीं हुई: "
+ "Appliance run progress unverified: ": "उपकरण के चक्र की प्रगति की पुष्टि नहीं हुई: ",
+ "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "घोषणा छोड़ने के प्रमाण केवल सक्रिय नियमों के लिए रखे जाते हैं और स्रोत अनिश्चित होने पर मिटा दिए जाते हैं।",
+ "Failed historical lookups remain visible in reliability history after a restart.": "पुनः प्रारंभ करने के बाद भी असफल ऐतिहासिक खोजें विश्वसनीयता के इतिहास में दिखाई देती हैं।",
+ "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "दरवाज़े के पास कई क्षेत्रों की जाँच पार्सल ढूँढने पर खर्च करने से पहले सभी निर्धारित क्षेत्रों के खाली होने की प्रतीक्षा करती है।",
+ "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "आवाज़ से स्थायी सेटिंग बदलने के लिए साइन इन किया हुआ व्यवस्थापक और मूल अनुरोध से जुड़ी अलग पुष्टि आवश्यक है।",
+ "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "मौजूदा सामान या अन्य स्तरों को हटाए बिना बगीचे के किसी एक कोने के सटीक माप का पूर्वावलोकन करें।",
+ "Shared camera stills expire automatically, and forgetting recent activity invalidates unfinished captures.": "साझा की गई कैमरा तस्वीरें अपने आप समाप्त हो जाती हैं और हाल की गतिविधि भूलने पर अधूरे कैप्चर अमान्य हो जाते हैं।",
+ "Position this garden corner precisely": "बगीचे के इस कोने को सटीक रखें",
+ "Measure from the current left and top edges to this corner. Use negative values beyond those edges. Leave mapped levels, gates and fittings clear.": "वर्तमान बाएँ और ऊपर वाले किनारों से इस कोने तक मापें। इन किनारों से बाहर ऋणात्मक मान इस्तेमाल करें। नक्शे वाले स्तर, गेट और फिक्स्चर खुले रखें।",
+ "Preview garden corner": "बगीचे के कोने का पूर्वावलोकन",
+ "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "बगीचे का ऐसा सही कोना चुनें जो मौजूदा स्तरों, गेटों और फिक्स्चर को बाधामुक्त रखे।",
+ "Turn on {a}? It's off now.": "{a} चालू कर दूँ? अभी यह बंद है।",
+ "Turn off {a}? It's on now.": "{a} बंद कर दूँ? अभी यह चालू है।",
+ "The setting change is queued, not saved yet.": "सेटिंग में बदलाव कतार में है, अभी सहेजा नहीं गया है।"
 }

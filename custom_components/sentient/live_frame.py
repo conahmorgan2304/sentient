@@ -21,6 +21,7 @@ from homeassistant.exceptions import HomeAssistantError
 _LOGGER = logging.getLogger(__name__)
 REQUIREMENT = "aiortc>=1.14.0"
 _CACHE = "sentient_live_frames"
+_GENERATION = "sentient_live_frame_generation"
 WITHIN = 25  # seconds for the whole visit: signalling, connecting and the first whole frame
 KEEP = 10  # seconds a frame is shared: a change check and the look after it are one visit
 REST = 20  # seconds before trying again after a failure
@@ -28,13 +29,25 @@ REST = 20  # seconds before trying again after a failure
 
 async def async_live_frame(hass: HomeAssistant, camera: str) -> bytes:
     """A JPEG of what the camera's live stream shows now; raises HomeAssistantError if there's none to be had."""
+    generation = hass.data.get(_GENERATION)
     cache = hass.data.setdefault(_CACHE, {})
     row = cache.get(camera)
-    if row is None or (row["done"] is not None and monotonic() - row["done"] > (REST if row["failed"] else KEEP)):
-        row = cache[camera] = {"done": None, "failed": False}
+    if row is not None and row["done"] is not None and monotonic() - row["done"] > (REST if row["failed"] else KEEP):
+        _expire(hass, camera, row)
+        cache = hass.data.setdefault(_CACHE, {})
+        row = None
+    if row is None:
+        row = cache[camera] = {"done": None, "failed": False, "invalidated": False, "expiry": None}
         row["task"] = hass.async_create_background_task(_async_visit(hass, camera, row), f"sentient live frame {camera}")
     # a caller that gives up doesn't end the visit: whoever asks next can still use the frame
-    frame = await asyncio.shield(row["task"])
+    try:
+        frame = await asyncio.shield(row["task"])
+    except asyncio.CancelledError:
+        if asyncio.current_task().cancelling() or generation is hass.data.get(_GENERATION):
+            raise
+        raise HomeAssistantError("Live camera picture was invalidated") from None
+    if generation is not hass.data.get(_GENERATION):
+        raise HomeAssistantError("Live camera picture was invalidated")
     if frame is None:
         raise HomeAssistantError(f"No picture could be taken from the live video of {camera}")
     return frame
@@ -43,13 +56,45 @@ async def async_live_frame(hass: HomeAssistant, camera: str) -> bytes:
 async def _async_visit(hass: HomeAssistant, camera: str, row: dict) -> bytes | None:
     try:
         async with asyncio.timeout(WITHIN):
-            return await _async_grab(hass, camera)
+            frame = await _async_grab(hass, camera)
+            return None if row["invalidated"] else frame
     except Exception as err:  # noqa: BLE001 - said once here; every caller then reports that it couldn't look
         row["failed"] = True
         _LOGGER.warning("Couldn't take a picture from the live video of %s: %s", camera, err or type(err).__name__)
         return None
     finally:
         row["done"] = monotonic()
+        # A completed Task owns the frame bytes, so evict the whole row even
+        # when nobody asks for another picture. Forgotten/replaced rows
+        # must not remove or repopulate a newer visit.
+        if hass.data.get(_CACHE, {}).get(camera) is row:
+            row["expiry"] = asyncio.get_running_loop().call_later(
+                REST if row["failed"] else KEEP, _expire, hass, camera, row)
+
+
+@callback
+def _expire(hass: HomeAssistant, camera: str, row: dict) -> None:
+    if (expiry := row.get("expiry")) is not None:
+        expiry.cancel()
+        row["expiry"] = None
+    cache = hass.data.get(_CACHE)
+    if cache is not None and cache.get(camera) is row:
+        cache.pop(camera)
+        if not cache:
+            hass.data.pop(_CACHE, None)
+
+
+@callback
+def clear(hass: HomeAssistant) -> None:
+    """Drop cached images and invalidate all existing visits and waiters."""
+    hass.data[_GENERATION] = object()
+    for row in hass.data.pop(_CACHE, {}).values():
+        row["invalidated"] = True
+        if (expiry := row.get("expiry")) is not None:
+            expiry.cancel()
+            row["expiry"] = None
+        if not row["task"].done():
+            row["task"].cancel()
 
 
 async def _async_library(hass: HomeAssistant):

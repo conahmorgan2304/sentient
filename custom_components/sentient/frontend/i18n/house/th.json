@@ -2557,5 +2557,18 @@
  "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor สามารถรับรู้การใช้ Frigate ผ่าน MQTT เท่านั้นที่ได้รับการยืนยันเมื่อไม่นานมานี้ โดยไม่ถือว่าข้อความเก่าที่เก็บไว้เป็นการขัดข้อง",
  "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "คำขอสรุปเป็นลายลักษณ์อักษรที่เหมือนกันและเกิดขึ้นเมื่อไม่นานมานี้สามารถใช้ผลลัพธ์ที่เก็บไว้ซ้ำได้ เมื่อหลักฐานและผู้ให้บริการยังตรงกัน",
  "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "หลักฐานการไหลของน้ำอย่างต่อเนื่องล่าสุดมีความสำคัญเหนือรูปแบบการรั่วเก่า และคืนที่มีค่าเท่ากันจะใช้ค่ามัธยฐานจริง",
- "Appliance run progress unverified: ": "ยังไม่ได้ยืนยันความคืบหน้าการทำงานของอุปกรณ์: "
+ "Appliance run progress unverified: ": "ยังไม่ได้ยืนยันความคืบหน้าการทำงานของอุปกรณ์: ",
+ "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "หลักฐานการข้ามประกาศจะเก็บไว้เฉพาะกฎที่เปิดใช้และถูกล้างเมื่อแหล่งข้อมูลไม่แน่นอน",
+ "Failed historical lookups remain visible in reliability history after a restart.": "การค้นหาข้อมูลย้อนหลังที่ล้มเหลวยังคงปรากฏในประวัติความน่าเชื่อถือหลังรีสตาร์ต",
+ "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "การตรวจสอบบริเวณหน้าประตูหลายโซนจะรอให้ทุกโซนที่กำหนดว่างก่อนเสียค่าใช้จ่ายในการค้นหาพัสดุ",
+ "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "การเปลี่ยนการตั้งค่าแบบถาวรด้วยเสียงต้องใช้ผู้ดูแลระบบที่เข้าสู่ระบบแล้วและการยืนยันแยกต่างหากที่เชื่อมโยงกับคำขอเดิม",
+ "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "ดูตัวอย่างขนาดที่แม่นยำของมุมสวนแต่ละมุมโดยไม่ย้ายสิ่งติดตั้งเดิมหรือระดับอื่น",
+ "Shared camera stills expire automatically, and forgetting recent activity invalidates unfinished captures.": "ภาพนิ่งจากกล้องที่แชร์จะหมดอายุโดยอัตโนมัติ และการลืมกิจกรรมล่าสุดจะทำให้การจับภาพที่ยังไม่เสร็จสิ้นเป็นโมฆะ",
+ "Position this garden corner precisely": "วางมุมสวนนี้อย่างแม่นยำ",
+ "Measure from the current left and top edges to this corner. Use negative values beyond those edges. Leave mapped levels, gates and fittings clear.": "วัดจากขอบซ้ายและขอบบนปัจจุบันถึงมุมนี้ ใช้ค่าลบเมื่ออยู่นอกขอบดังกล่าว เว้นระดับพื้นที่ที่ทำแผนที่ ประตู และสิ่งติดตั้งให้โล่ง",
+ "Preview garden corner": "ดูตัวอย่างมุมสวน",
+ "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "เลือกมุมสวนที่ถูกต้องโดยไม่กีดขวางระดับพื้นที่ ประตู และสิ่งติดตั้งเดิม",
+ "Turn on {a}? It's off now.": "เปิด {a} ไหม ขณะนี้ปิดอยู่",
+ "Turn off {a}? It's on now.": "ปิด {a} ไหม ขณะนี้เปิดอยู่",
+ "The setting change is queued, not saved yet.": "การเปลี่ยนการตั้งค่าอยู่ในคิวและยังไม่ได้บันทึก"
 }

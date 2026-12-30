@@ -2054,7 +2054,8 @@ class SettingsTool(_Tool):
         "Sentient's own settings by voice, never devices: 'is curiosity on?', 'turn off the camera pop-ups', 'switch "
         "on instant answers'. Call with find (their words) to get the matching switches and whether each is on. To "
         "change one, call with setting and turn ('on' or 'off'): you get read_back; say it to them and ask. Only after "
-        "a clear yes, call again with the same setting and turn and confirmed true. If a setting isn't found, it can "
+        "a clear yes by a signed-in administrator in the next user turn, call again with the same setting and turn and confirmed true. "
+        "An approved save is queued, not yet saved. If a setting isn't found, it can "
         "only be changed on the Settings page: say so."
     )
     parameters = vol.Schema({
@@ -2085,25 +2086,8 @@ class SettingsTool(_Tool):
         if key not in vs.switches():
             found = await vs.async_find(hass, options, key)
             return {"error": "That setting can't be changed by voice.", "did_you_mean": found}
-        if getattr(rt.speech, "guest_mode", False) or not await _can_manage_house(hass, llm_context):
-            return {"error": "Only the household can change Sentient's settings, and not in guest mode."}
-        want = turn == "on"
         name = (await vs.async_labels(hass)).get(key) or key.replace("_", " ")
-        now = vs.is_on(options, key)
-        if now == want:
-            return {"setting": key, "name": name, "on": now, "note": f"It's already {turn}; nothing to change."}
-        if not args.get("confirmed") or not vs.offered(key, want):
-            vs.offer(key, want)
-            return {"read_back": f"Turn {turn} {name}? It's {'on' if now else 'off'} now.",
-                    "next": "Ask them. Only after a clear yes, call again with the same setting and turn and "
-                            "confirmed true."}
-        vs.schedule_save(hass, entries[0], key, want)
-        if want:
-            rt.timeline.add("voice", f"{name}: turned on by voice", "Sentient setting changed by voice")
-        else:
-            rt.timeline.add("voice", f"{name}: turned off by voice", "Sentient setting changed by voice")
-        return {"done": True, "setting": key, "name": name, "on": want,
-                "note": "Saved; it takes effect in a moment, the same as saving on the Settings page."}
+        return await vs.change(hass, rt, entries[0], llm_context, key, turn == "on", name, bool(args.get("confirmed")))
 
 
 class ManualTool(_Tool):

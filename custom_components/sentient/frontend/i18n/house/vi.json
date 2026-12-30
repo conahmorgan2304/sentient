@@ -2557,5 +2557,18 @@
  "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor có thể nhận biết việc sử dụng Frigate gần đây đã được xác minh chỉ qua MQTT mà không coi thông báo cũ được giữ lại là sự cố.",
  "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "Các yêu cầu tóm tắt bằng văn bản giống nhau gần đây có thể dùng lại kết quả được giữ lại nếu bằng chứng và nhà cung cấp vẫn khớp.",
  "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "Bằng chứng gần đây về dòng nước liên tục được ưu tiên hơn các mẫu rò rỉ cũ, và những đêm có giá trị bằng nhau sử dụng trung vị thực.",
- "Appliance run progress unverified: ": "Chưa xác minh tiến độ chu trình thiết bị: "
+ "Appliance run progress unverified: ": "Chưa xác minh tiến độ chu trình thiết bị: ",
+ "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "Bằng chứng bỏ qua thông báo chỉ được giữ cho các quy tắc đã bật và bị xoá khi nguồn trở nên không chắc chắn.",
+ "Failed historical lookups remain visible in reliability history after a restart.": "Các truy vấn lịch sử thất bại vẫn hiển thị trong lịch sử độ tin cậy sau khi khởi động lại.",
+ "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "Kiểm tra nhiều vùng trước cửa chờ đến khi mọi vùng đã cấu hình đều trống trước khi tốn chi phí tìm kiện hàng.",
+ "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "Việc thay đổi cài đặt lâu dài bằng giọng nói yêu cầu quản trị viên đã đăng nhập và một xác nhận riêng gắn với yêu cầu ban đầu.",
+ "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "Xem trước kích thước chính xác của một góc vườn riêng lẻ mà không di chuyển các vật dụng hiện có hoặc các cao độ khác.",
+ "Shared camera stills expire automatically, and forgetting recent activity invalidates unfinished captures.": "Ảnh tĩnh camera được chia sẻ tự động hết hạn và việc quên hoạt động gần đây sẽ vô hiệu hoá các lượt chụp chưa hoàn tất.",
+ "Position this garden corner precisely": "Đặt góc vườn này chính xác",
+ "Measure from the current left and top edges to this corner. Use negative values beyond those edges. Leave mapped levels, gates and fittings clear.": "Đo từ cạnh trái và cạnh trên hiện tại đến góc này. Dùng giá trị âm bên ngoài các cạnh đó. Giữ các cao độ đã vẽ, cổng và thiết bị cố định thông thoáng.",
+ "Preview garden corner": "Xem trước góc vườn",
+ "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Chọn một góc vườn hợp lệ, không cản trở các cao độ, cổng và thiết bị cố định hiện có.",
+ "Turn on {a}? It's off now.": "Bật {a}? Hiện đang tắt.",
+ "Turn off {a}? It's on now.": "Tắt {a}? Hiện đang bật.",
+ "The setting change is queued, not saved yet.": "Thay đổi cài đặt đang chờ xử lý và chưa được lưu."
 }

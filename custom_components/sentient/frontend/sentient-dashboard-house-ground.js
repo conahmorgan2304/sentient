@@ -86,6 +86,104 @@ export function rectOverlapsOutline(rect, outline) {
 export function rectOverlapsPiece(rect,piece) {
   return rectOverlapsOutline(rect,footprint(piece.r,piece.turn||0));
 }
+// Small, bounded polygon checks for a single measured corner. Swept
+// triangles cover all change to the two incident edges, without sampling a
+// whole garden or changing the renderer's ordinary geometry.
+const vector=(a,b)=>[b[0]-a[0],b[1]-a[1]];
+const cross=(a,b)=>a[0]*b[1]-a[1]*b[0];
+const turns=(a,b,c)=>cross(vector(a,b),vector(a,c));
+const boundary=(ring,p)=>ring.some((a,i)=>{
+  const b=ring[(i+1)%ring.length],len=Math.hypot(...vector(a,b));
+  return len>0&&Math.abs(turns(a,b,p))/len<1e-6&&p.every((v,k)=>v>=Math.min(a[k],b[k])-1e-6&&v<=Math.max(a[k],b[k])+1e-6);
+});
+const strict=(ring,p)=>!boundary(ring,p)&&inShape(ring,...p);
+const overlapsTriangle=(triangle,ring)=>{
+  const mid=[0,1].map(k=>triangle.reduce((n,p)=>n+p[k],0)/3);
+  const midpoints=ring=>ring.map((p,i)=>p.map((v,k)=>(v+ring[(i+1)%ring.length][k])/2));
+  return strict(ring,mid)||[...triangle,...midpoints(triangle)].some(p=>strict(ring,p))
+    ||[...ring,...midpoints(ring)].some(p=>strict(triangle,p))
+    ||triangle.some((a,i)=>ring.some((b,j)=>{
+      const c=triangle[(i+1)%3],d=ring[(j+1)%ring.length],u=turns(a,c,b),v=turns(a,c,d),w=turns(b,d,a),x=turns(b,d,c);
+      return (u>1e-8&&v< -1e-8||u< -1e-8&&v>1e-8)&&(w>1e-8&&x< -1e-8||w< -1e-8&&x>1e-8);
+    }));
+};
+function edgeInside(ring,a,b) {
+  if(!inClosed(ring,a)||!inClosed(ring,b))return false;
+  const v=vector(a,b),length=v[0]**2+v[1]**2,steps=[0,1];
+  if(length<1e-12)return true;
+  for(let i=0;i<ring.length;i++){
+    const p=ring[i],q=ring[(i+1)%ring.length],w=vector(p,q),d=vector(a,p),den=cross(v,w);
+    if(Math.abs(den)>1e-10){
+      const t=cross(d,w)/den,u=cross(d,v)/den;
+      if(t>0&&t<1&&u>=-1e-8&&u<=1+1e-8)steps.push(t);
+    }else if(Math.abs(cross(d,v))<1e-8){
+      for(const end of [p,q]){const t=(vector(a,end)[0]*v[0]+vector(a,end)[1]*v[1])/length;if(t>0&&t<1)steps.push(t);}
+    }
+  }
+  steps.sort((a,b)=>a-b);
+  return steps.slice(1).every((t,i)=>inClosed(ring,a.map((p,k)=>p+v[k]*(t+steps[i])/2)));
+}
+
+/* Position an existing garden corner using measured offsets. Use the actual
+   four-decimal saved outline and leave all other levels and fittings alone.
+   Refuse ambiguous/occupied boundary changes rather than move or hide them. */
+export function measuredGardenCorner(home,room,index,x,z) {
+  if(!room?.out||!home.rooms.includes(room)||!Number.isInteger(index)||![x,z].every(Number.isFinite))return null;
+  const old=cornersOf(room),n=old.length;
+  if(index<0||index>=n)return null;
+  const points=old.map((p,i)=>i===index?[room.r[0]+x,room.r[1]+z]:p);
+  const r=[0,1,0,1].map((k,i)=>+Math[i<2?"min":"max"](...points.map(p=>p[k])).toFixed(3));
+  if(r.some(v=>Math.abs(v)>200)||r[2]-r[0]<.6-1e-8||r[3]-r[1]<.6-1e-8||r[2]-r[0]>40||r[3]-r[1]>40)return null;
+  const shape=points.map(p=>p.map((v,k)=>+Math.max(0,Math.min(1,(v-r[k])/(r[k+2]-r[k]))).toFixed(4)));
+  if(!validOutline(shape))return null;
+  const revised={...room,r,shape},next=cornersOf(revised);
+  if(next.some((p,i)=>Math.hypot(...vector(points[i],p))>.004)||Math.hypot(...vector(old[index],next[index]))<.0005)return null;
+  const base=room.of&&home.rooms.find(q=>q.id===room.of&&q.out&&q.f===room.f);
+  if(room.of&&!base)return null;
+  if(base){const outline=cornersOf(base);if(next.some((p,i)=>!edgeInside(outline,p,next[(i+1)%n])))return null;}
+  const moved=next[index],swept=[[old[(index+n-1)%n],old[index],moved],[old[index],moved,old[(index+1)%n]]]
+    .filter(p=>Math.abs(turns(...p))>1e-8);
+  if(!swept.length)return null;
+  const hits=outline=>swept.some(t=>overlapsTriangle(t,outline)),
+    near=p=>swept.some(t=>inClosed(t,p)),sameFloor=q=>q.f===room.f;
+  if(home.rooms.some(q=>q!==room&&q!==base&&sameFloor(q)&&hits(cornersOf(q)))
+      ||[...home.items,...home.stairs].some(q=>sameFloor(q)&&hits(footprint(q.r,q.turn||0))))return null;
+  const hosts=new Map(home.rooms.filter(sameFloor).map(q=>[q.id,q])),dots=[],gates=[];
+  const live=[...(home.lamps||[]),...(home.things||[]),...(home.cameras||[])];
+  for(const root of [...live,...Object.values(home.stash||{})])for(const d of [root,...(root.also||[])]){
+    const host=hosts.get(d.room);if(!host)continue;
+    const p=d.p.map((v,k)=>host.r[k]+v*(host.r[k+2]-host.r[k]));
+    if(near(p))return null;
+    if(host===room){
+      if(!inClosed(next,p)||p.some((v,k)=>v<r[k]-1e-8||v>r[k+2]+1e-8))return null;
+      const offset=p.map((v,k)=>r[k]===room.r[k]&&r[k+2]===room.r[k+2]?d.p[k]:+((v-r[k])/(r[k+2]-r[k])).toFixed(4));
+      dots.push({root,d,p:offset,live:live.includes(root)});
+    }
+  }
+  for(const o of home.openings||[]){
+    const host=hosts.get(o.room);
+    if(!host?.out)continue;
+    const axis="NS".includes(o.side)?0:1,m=host.r[axis]+o.at*(host.r[axis+2]-host.r[axis]),off=sideAt(host,o.side,m),width=o.w/2+.05,rect=[];
+    rect[axis]=m-width;rect[axis+2]=m+width;rect[1-axis]=off-.05;rect[3-axis]=off+.05;
+    if(hits(footprint(rect)))return null;
+    if(host===room){
+      const at=r[axis]===room.r[axis]&&r[axis+2]===room.r[axis+2]?o.at:+((m-r[axis])/(r[axis+2]-r[axis])).toFixed(4),
+        position=r[axis]+at*(r[axis+2]-r[axis]);
+      if(at<0||at>1||m-o.w/2<r[axis]-1e-8||m+o.w/2>r[axis+2]+1e-8
+          ||[-o.w/2,0,o.w/2].some(d=>Math.abs(sideAt(revised,o.side,position+d)-sideAt(host,o.side,m+d))>.003))return null;
+      gates.push({o,at});
+    }
+  }
+  return {r,shape,dots,gates};
+}
+export function applyMeasuredGardenCorner(home,room,index,x,z) {
+  const edit=measuredGardenCorner(home,room,index,x,z);if(!edit)return false;
+  room.r=edit.r;room.shape=edit.shape;
+  for(const {o,at} of edit.gates)o.at=at;
+  for(const {root,d,p,live} of edit.dots){d.p=p;if(live)root.set=1;}
+  return true;
+}
+
 export function precisePieceSpot(home, room, piece, x, z, obstacles=[], G=room?.out?groundOf(home,room.f):null) {
   if(!room||room.f!==piece.f||!Number.isFinite(x)||!Number.isFinite(z))return null;
   const w=piece.r[2]-piece.r[0],d=piece.r[3]-piece.r[1],cx=room.r[0]+x,cz=room.r[1]+z,turn=piece.turn||0;

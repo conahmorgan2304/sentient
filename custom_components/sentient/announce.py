@@ -25,6 +25,7 @@ from .announcement_routing import eligible, exclusions, speaker_area
 from .const import CONF_SPEECH_DELIVERY_HISTORY
 from .items import Items
 from .kinds import variant
+from .numeric import finite_float
 from .request_evidence import privacy_stamp
 from .shortcuts import async_run_actions
 
@@ -58,6 +59,7 @@ class Announcements:
         # dropping out, starts it again, so a door open for ages looked just opened and hid the gate (23 Dec). If nobody
         # saw it open, the announcement is said.
         self._opened: dict[str, datetime] = {}
+        self._skip_sources: dict[str, float] = {}
         self._skipped: dict[str, Any] = {}  # when a sighting was last left unsaid, so the timeline notes it once
         self._waiting: dict[str, Any] = {}  # sightings waiting to see whether the skip door opens: item id -> when seen
         self._unsub_wait: dict[str, Any] = {}
@@ -87,13 +89,28 @@ class Announcements:
             unsub()
         self._unsub_wait.clear()
         self._waiting.clear()
+        self._opened.clear()
+        self._skip_sources.clear()
         if self._resubscribe in self.items.listeners:
             self.items.listeners.remove(self._resubscribe)
 
     @callback
     def _resubscribe(self) -> None:
-        """Listen for the events the announcements use (e.g. doorbell_pressed)."""
-        wanted = {str(i["event_type"]).strip() for i in self.items.enabled() if str(i.get("event_type") or "").strip()}
+        """Listen for configured events and retain only configured skip-source openings."""
+        enabled = self.items.enabled()
+        skips: dict[str, float] = {}
+        for item in enabled:
+            entity = item.get("skip_entity")
+            if isinstance(entity, str) and entity:
+                seconds = min(600.0, max(0.0, finite_float(item.get("skip_seconds")) or 0.0))
+                # A sighting may precede its skip contact and wait for grace.
+                skips[entity] = max(skips.get(entity, 0.0), seconds, SIGHTING_GRACE + DOOR_LAG.total_seconds())
+        now = dt_util.utcnow()
+        self._opened = {source: opened for source, opened in self._opened.items()
+                        if source in skips and self._skip_sources.get(source) == skips[source]
+                        and timedelta(0) <= now - opened <= timedelta(seconds=skips[source])}
+        self._skip_sources = skips
+        wanted = {str(i["event_type"]).strip() for i in enabled if str(i.get("event_type") or "").strip()}
         for et in list(self._event_unsubs):
             if et not in wanted:
                 self._event_unsubs.pop(et)()
@@ -110,11 +127,17 @@ class Announcements:
     def _changed(self, event: Event) -> None:
         entity_id = event.data.get("entity_id")
         new, old = event.data.get("new_state"), event.data.get("old_state")
-        if (
-            new is not None and old is not None and new.state in OPEN_STATES and old.state not in OPEN_STATES
-            and old.state not in ("unavailable", "unknown")
-        ):
-            self._opened[entity_id] = dt_util.utcnow()
+        if entity_id in self._skip_sources:
+            def observed(state):
+                return (state is not None and state.state not in ("unavailable", "unknown")
+                        and not state.attributes.get("restored") and not state.attributes.get("assumed_state"))
+
+            if not observed(new) or not observed(old):
+                # A disconnect, restored or assumed state breaks continuity.
+                # Never suppress a real announcement on earlier evidence from it.
+                self._opened.pop(entity_id, None)
+            elif new.state in OPEN_STATES and old.state not in OPEN_STATES:
+                self._opened[entity_id] = dt_util.utcnow()
         for item in self.items.enabled():
             if not item.get("event_type") and item.get("entity") == entity_id and fired(new, old, item.get("to_state")):
                 self._fire(item)
@@ -164,9 +187,14 @@ class Announcements:
             st = self.hass.states.get(skip)
             opened = self._opened.get(skip)  # seen opening; see __init__
             why = None
+            if (opened is not None and (st is None or st.state in ("unavailable", "unknown")
+                    or st.attributes.get("restored") or st.attributes.get("assumed_state")
+                    or not timedelta(0) <= now - opened <= timedelta(seconds=self._skip_sources.get(skip, 0.0)))):
+                self._opened.pop(skip, None)
+                opened = None
             if st is not None and opened is not None and (
                 opened - seen <= DOOR_LAG if opened >= seen
-                else now - opened <= timedelta(seconds=float(item.get("skip_seconds") or 0))
+                else now - opened <= timedelta(seconds=min(600.0, max(0.0, finite_float(item.get("skip_seconds")) or 0.0)))
             ):
                 why = f"{st.name} had just opened — someone coming or going"
             if why:

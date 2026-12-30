@@ -1,6 +1,10 @@
 """Sentient's own settings by voice: found by name, read back, changed only after a yes."""
 
 from datetime import timedelta
+from unittest.mock import patch
+
+import pytest
+from tests.test_guarded_command_reply import assist  # noqa: F401
 
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.helpers import llm
@@ -32,23 +36,104 @@ async def test_found_by_name_and_read_out(hass: HomeAssistant):
     assert "instant_answers" not in [s["setting"] for s in out["settings"]]
 
 
-async def test_changed_only_after_the_read_back_and_a_yes(hass: HomeAssistant):
+async def test_no_direct_mutation_without_real_conversation(hass, hass_admin_user):
     entry = await _setup(hass)
-    api = await _api(hass)
-    early = await _call(api, setting="tablet_popups", turn="on", confirmed=True)  # no read-back yet
-    assert early["read_back"] == "Turn on Camera pop-ups on tablets? It's off now."
-    voice_settings._offered.clear()
-    out = await _call(api, setting="tablet_popups", turn="on")
-    assert "read_back" in out and "tablet_popups" not in entry.options
-    done = await _call(api, setting="tablet_popups", turn="on", confirmed=True)
-    assert done["done"] is True and done["on"] is True
-    assert not entry.options.get("tablet_popups")  # saved just after the reply, not mid-turn
+    for user_id in (None, hass_admin_user.id):
+        api = await _api(hass, user_id)
+        for confirm in (False, True):
+            out = await _call(api, setting="tablet_popups", turn="on", confirmed=confirm)
+            assert out["reason"] == "not_allowed"
+    assert not entry.options.get("tablet_popups") and not entry.runtime_data.voice_setting_offers
+
+
+def setting(confirm=False):
+    return llm.ToolInput("sentient_settings", {"setting": "tablet_popups", "turn": "on", "confirmed": confirm})
+
+
+async def _setup_voice(assist, hass):
+    turn, rounds, calls, behaviour, expose, rt = assist
+    rt.options.update(voice_settings=True, focused_tools=False)
+    return turn, rt, hass.config_entries.async_loaded_entries(DOMAIN)[0]
+
+
+@pytest.mark.parametrize("assist", [DOMAIN], indirect=True)
+async def test_real_assist_same_turn_and_later_verified_save(assist, hass, hass_admin_user):
+    turn, rt, entry = await _setup_voice(assist, hass)
+    context = lambda: Context(user_id=hass_admin_user.id)
+    said, listen, cid = await turn("Turn on the Sentient setting camera pop-ups", [setting()],
+                                  [setting(True)], "Done, I saved it.", context=context())
+    assert said == "Turn on Camera pop-ups on tablets? It's off now."
+    assert listen and len(rt.voice_setting_offers) == 1
+    assert not entry.options.get("tablet_popups")
+    # Different conversation cannot consume it.
+    said, _, _ = await turn("Yes", [setting(True)], "Done, I saved it.", context=context())
+    assert said != voice_settings.QUEUED
+    assert not entry.options.get("tablet_popups")
+    # A genuine later user approval can queue one save.
+    said, listen, _ = await turn("Yes", [setting(True)], "Done, I saved it.", cid=cid, context=context())
+    assert said == voice_settings.QUEUED
+    assert not listen and not entry.options.get("tablet_popups")
+    assert not any("turned on by voice" in i["text"] for i in rt.timeline.items)
     async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=2))
     await hass.async_block_till_done()
     assert entry.options["tablet_popups"] is True and entry.runtime_data.options["tablet_popups"] is True
-    assert any("Camera pop-ups on tablets: turned on by voice" in i["text"] for i in entry.runtime_data.timeline.items)
-    again = await _call(await _api(hass), setting="tablet_popups", turn="on")
-    assert "already on" in again["note"]
+    assert any("Camera pop-ups on tablets: turned on by voice" in i["text"] for i in rt.timeline.items)
+
+
+@pytest.mark.parametrize("assist", [DOMAIN], indirect=True)
+async def test_real_assist_unsigned_and_unapproved_yes(assist, hass):
+    turn, rt, entry = await _setup_voice(assist, hass)
+    said, _, _ = await turn("Turn on the Sentient setting camera pop-ups", [setting()], [setting(True)],
+                            "Done, I saved it.")
+    assert said == voice_settings.ADMIN
+    assert not rt.voice_setting_offers
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=2))
+    await hass.async_block_till_done()
+    assert not entry.options.get("tablet_popups")
+
+
+@pytest.mark.parametrize("assist", [DOMAIN], indirect=True)
+async def test_real_assist_offer_cannot_be_consumed_by_other_principal_or_device(
+        assist, hass, hass_admin_user, hass_owner_user):
+    turn, rt, entry = await _setup_voice(assist, hass)
+    _, _, cid = await turn("Turn on the Sentient setting camera pop-ups", [setting()], "Read-back.",
+                            context=Context(user_id=hass_admin_user.id))
+    for context, device in ((Context(user_id=hass_owner_user.id), "test_speaker"),
+                            (Context(user_id=hass_admin_user.id), "other_speaker")):
+        said, _, _ = await turn("Yes", [setting(True)], "Done, I saved it.", cid=cid,
+                                context=context, device=device)
+        assert said != voice_settings.QUEUED
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=2))
+    await hass.async_block_till_done()
+    assert not entry.options.get("tablet_popups")
+
+
+@pytest.mark.parametrize("assist", [DOMAIN], indirect=True)
+async def test_real_assist_confirmation_must_be_plain_yes(assist, hass, hass_admin_user):
+    turn, rt, entry = await _setup_voice(assist, hass)
+    context = lambda: Context(user_id=hass_admin_user.id)
+    _, _, cid = await turn("Turn on the Sentient setting camera pop-ups", [setting()], "I am asking first.",
+                            context=context())
+    said, _, _ = await turn("Maybe later", [setting(True)], "Done, I saved it.", cid=cid, context=context())
+    assert said != voice_settings.QUEUED
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=2))
+    await hass.async_block_till_done()
+    assert not entry.options.get("tablet_popups")
+
+
+@pytest.mark.parametrize("assist", [DOMAIN], indirect=True)
+async def test_queued_save_rechecks_authority(assist, hass, hass_admin_user):
+    turn, rt, entry = await _setup_voice(assist, hass)
+    context = lambda: Context(user_id=hass_admin_user.id)
+    _, _, cid = await turn("Turn on the Sentient setting camera pop-ups", [setting()], "I am asking first.",
+                            context=context())
+    said, _, _ = await turn("Yes", [setting(True)], "Done, I saved it.", cid=cid, context=context())
+    assert said == voice_settings.QUEUED
+    with patch.object(hass.auth, "async_get_user", return_value=None):
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=2))
+        await hass.async_block_till_done()
+    assert not entry.options.get("tablet_popups")
+    assert not any("turned on by voice" in i["text"] for i in rt.timeline.items)
 
 
 async def test_safety_and_privacy_settings_stay_on_the_settings_page(hass: HomeAssistant):
@@ -64,10 +149,10 @@ async def test_safety_and_privacy_settings_stay_on_the_settings_page(hass: HomeA
 async def test_guests_and_non_admins_cant_change_settings(hass: HomeAssistant, hass_read_only_user):
     entry = await _setup(hass)
     out = await _call(await _api(hass, hass_read_only_user.id), setting="tablet_popups", turn="on")
-    assert out["error"].startswith("Only the household")
+    assert out["reason"] == "not_allowed"
     entry.runtime_data.speech.guest_mode = True
     out = await _call(await _api(hass), setting="tablet_popups", turn="on")
-    assert out["error"].startswith("Only the household")
+    assert out["reason"] == "not_allowed"
     # reading is fine for anyone
     assert (await _call(await _api(hass), find="pop-ups"))["settings"]
 

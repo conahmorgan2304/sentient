@@ -519,16 +519,18 @@ class Reliability:
             self._save()
 
     def rejudge(self) -> int:
-        """Look again at kept "answered about the past without looking" notes with today's rules, so a checker fix
-        counts on the Mind page straight away rather than after 7 days. Only that note is judged again, from the
-        question and the tool names kept; any other problem in the turn stands. Returns how many were cleared."""
+        """Reassess a kept historical-evidence note only when its full question no longer needs history.
+
+        The short retained records contain tool names, not receipts. A named lookup can have failed or returned
+        unavailable data; it is never proof of evidence on restart. A truncated question cannot be reclassified
+        safely either. All other problems stand, and ambiguous old notes expire normally."""
         cleared = 0
         for record in list(self.records):
             problems = record.get("problems") or []
             if not any(p.get("kind") == "no_evidence" for p in problems):
                 continue
-            if needs_evidence(record.get("asked", "")) and not any(
-                    is_evidence(t) and t != "sentient_evidence" for t in record.get("tools") or []):
+            asked = record.get("asked")
+            if not isinstance(asked, str) or not asked.strip() or asked.endswith("…") or needs_evidence(asked):
                 continue
             record["problems"] = [p for p in problems if p.get("kind") != "no_evidence"]
             cleared += 1
