@@ -502,9 +502,8 @@ class BackgroundTrial:
                  getattr(rt.speech, "_guest_generation", 0))
         job = {"entity_id": key[1], "task_name": f"Sentient: background trial {kind}",
                "instructions": f"{prompt}\n{hint}" if hint else prompt, "structure": deepcopy(data["structure"])}
-        self.attempts += 1
         owner._routing_alternative_busy = True
-        owner._save()
+        dispatched = False
 
         def current():
             return (owner.options is options and profile(options) == key and _runtime(owner.hass) is rt
@@ -512,9 +511,25 @@ class BackgroundTrial:
                         getattr(rt.speech, "_privacy_generation", 0), getattr(rt.speech, "_guest_generation", 0)))
 
         async def compare():
+            nonlocal dispatched
             # The event loop might have started a voice turn before this task ran.
             if (not current() or owner._voice_active() or getattr(owner, "_routing_calibrating", False)
                     or not resources_ready(owner.hass, rt)):
+                return
+            # A queued comparison consumes neither an attempt nor a daily
+            # allowance. Recheck at execution, including a midnight rollover
+            # or another ordinary job using the last budget slot.
+            self._roll()
+            limit = daily_limit(options)
+            if owner.capped or (limit and self.attempts >= limit):
+                self.skip("trial_limit")
+                return
+            if self.recovery_until and monotonic() < self.recovery_until:
+                self.skip("provider_recovery")
+                return
+            state = owner.hass.states.get(key[1])
+            if state is None or state.state == "unavailable":
+                self.skip("alternative_unavailable")
                 return
             started = monotonic()
             valid = False
@@ -545,6 +560,8 @@ class BackgroundTrial:
             watcher = asyncio.create_task(watch_resources())
             try:
                 owner._roll()
+                self.attempts += 1
+                dispatched = True
                 owner.service_attempts += 1
                 owner.note_routing_usage("trial_calls")
                 owner._record_call(job)
@@ -580,7 +597,7 @@ class BackgroundTrial:
                 owner._save()
 
         try:
-            task = owner.hass.async_create_background_task(compare(), "sentient background AI trial")
+            task = owner.hass.async_create_background_task(compare(), "sentient background AI trial", eager_start=False)
         except Exception:
             owner._routing_alternative_busy = False
             if review_token:
@@ -596,7 +613,7 @@ class BackgroundTrial:
             if self.task is completed:
                 self.task = None
                 owner._routing_alternative_busy = False
-                if completed.cancelled():
+                if completed.cancelled() and dispatched:
                     self.recovery_until = monotonic() + RECOVERY_SECONDS
             if not completed.cancelled():
                 completed.exception()

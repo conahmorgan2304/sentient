@@ -2465,5 +2465,10 @@
  "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "{a} ingen handling · {b} ikke understøttede eller flere handlinger/værktøjer · {c} uverificeret resultat",
  "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "Reflekser viser, hvorfor AI-stiens læringskontroller var egnede eller ikke, med verificerede kvitteringer adskilt fra indlærte genveje.",
  "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "Spørg, hvornår bevægelsessensoren i et navngivet rum sidst registrerede bevægelse, uden at gætte på, hvem der var der.",
- "Keep hidden cameras and light positions in place when reshaping a garden.": "Bevar skjulte kameraer og lysplaceringer, når haven får ny form."
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "Bevar skjulte kameraer og lysplaceringer, når haven får ny form.",
+ "Choose an adjoining section to join without moving its fittings.": "Vælg en tilstødende sektion, som skal samles uden at flytte dens inventar.",
+ "Join rectangular sections": "Saml rektangulære sektioner",
+ "Join adjacent rectangular room sections again without moving fittings or furniture.": "Saml tilstødende rektangulære rumsektioner igen uden at flytte inventar eller møbler.",
+ "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "Forhåndsvisning af automatiseringsændringer sammenligner begge regler med samme gemte historik og adskiller ukendte oplysninger.",
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Spørg, om varmen faktisk er aktiv; optælling af lokale AI-forsøg afspejler nu reelt afsendte opgaver."
 }

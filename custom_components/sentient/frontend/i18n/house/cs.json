@@ -2465,5 +2465,10 @@
  "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "{a} bez akce · {b} nepodporované či vícenásobné akce/nástroje · {c} neověřený výsledek",
  "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "Reflexy ukazují, proč kontroly učení na cestě AI splnily či nesplnily podmínky, a oddělují ověřená potvrzení od naučených zkratek.",
  "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "Zeptejte se, kdy pohybový senzor v místnosti zadané názvem naposledy zaznamenal pohyb, bez hádání, kdo tam byl.",
- "Keep hidden cameras and light positions in place when reshaping a garden.": "Při změně tvaru zahrady zachovejte umístění skrytých kamer a světel."
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "Při změně tvaru zahrady zachovejte umístění skrytých kamer a světel.",
+ "Choose an adjoining section to join without moving its fittings.": "Vyberte sousední část ke spojení, aniž byste přesouvali její vybavení.",
+ "Join rectangular sections": "Spojit obdélníkové části",
+ "Join adjacent rectangular room sections again without moving fittings or furniture.": "Znovu spojte sousední obdélníkové části místnosti bez přesouvání vybavení či nábytku.",
+ "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "Náhled úprav automatizace porovnává obě pravidla na stejné uchované historii a odděluje neznámé důkazy.",
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Zeptejte se, zda topení skutečně běží; počty zkoušek místní AI nyní odpovídají skutečně odeslaným úlohám."
 }

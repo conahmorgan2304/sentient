@@ -2465,5 +2465,10 @@
  "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "{a} geen actie · {b} niet-ondersteunde of meerdere acties/hulpmiddelen · {c} ongeverifieerd resultaat",
  "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "Reflexen toont waarom leercontroles op de AI-route wel of niet voldeden, waarbij geverifieerde bevestigingen apart staan van aangeleerde snelkoppelingen.",
  "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "Vraag wanneer de bewegingssensor in een bij naam genoemde kamer voor het laatst beweging registreerde, zonder te gokken wie er was.",
- "Keep hidden cameras and light positions in place when reshaping a garden.": "Behoud de posities van verborgen camera’s en lampen bij het aanpassen van de vorm van een tuin."
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "Behoud de posities van verborgen camera’s en lampen bij het aanpassen van de vorm van een tuin.",
+ "Choose an adjoining section to join without moving its fittings.": "Kies een aangrenzend deel om samen te voegen zonder de inrichting te verplaatsen.",
+ "Join rectangular sections": "Rechthoekige delen samenvoegen",
+ "Join adjacent rectangular room sections again without moving fittings or furniture.": "Voeg aangrenzende rechthoekige kamerdelen weer samen zonder installaties of meubels te verplaatsen.",
+ "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "Voorbeelden van automatiseringswijzigingen vergelijken beide regels met dezelfde bewaarde geschiedenis en scheiden onbekend bewijs.",
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Vraag of de verwarming daadwerkelijk actief is; de telling van lokale AI-proeven weerspiegelt nu werkelijk verzonden taken."
 }

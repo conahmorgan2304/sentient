@@ -169,7 +169,7 @@ class AutomationCare:
         return {"error": "These are made when they're asked for"}
 
     # ----- before the yes ---------------------------------------------------------------------
-    async def async_preview(self, config: dict[str, Any], item_id: str | None = None) -> dict[str, Any]:
+    async def async_preview(self, config: dict[str, Any], item_id: str | None = None, *, original=None, permit=None) -> dict[str, Any]:
         """What to say with the read-back: a clash, and how it would have gone lately."""
         if not self.enabled:
             return {}
@@ -195,8 +195,26 @@ class AutomationCare:
                 _LOGGER.debug("Sentient: couldn't map automation dependencies", exc_info=True)
         if "dependency_impact" not in out:
             out["dependency_unchecked"] = "The dependency preview could not be completed. Do not claim there are no other dependencies."
-        from .rehearse import async_rehearse
+        from .rehearse import async_paired_rehearse, async_rehearse
 
+        if original is not None:
+            from .automation_review import _find
+            from .skills import automation_fingerprint
+
+            if (rows is None or item_id is None or permit is None
+                    or (current := _find(rows, item_id)) is None
+                    or automation_fingerprint(current) != automation_fingerprint(original)):
+                paired = {"status": "unverified", "reason": "The exact original editor revision could not be confirmed."}
+            else:
+                paired = await async_paired_rehearse(
+                    self.hass, getattr(getattr(self._rt(), "brain", None), "ledger", None), original, config, permit)
+            if paired["status"] != "observed_hypotheticals":
+                return {**out, "paired_rehearsal": paired, "not_rehearsed": paired["reason"]}
+            return {**out, "paired_rehearsal": paired,
+                    "rehearsal": paired["limits"],
+                    "say_rehearsal": ("Compare the original and proposed hypothetical runs, blocked and unknown conditions and "
+                                      "unclear outcomes from the shared historical sample in one short sentence. Do not claim a "
+                                      "real run, device success or certified improvement.")}
         tried = await async_rehearse(self.hass, getattr(getattr(self._rt(), "brain", None), "ledger", None), config)
         return {**out, **({"rehearsal": tried["says"], "say_rehearsal": "Say this in one short sentence with the read-back."}
                           if tried["ok"] else {"not_rehearsed": tried["why"]})}

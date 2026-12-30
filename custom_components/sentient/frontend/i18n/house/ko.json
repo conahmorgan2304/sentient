@@ -2465,5 +2465,10 @@
  "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "동작 없음 {a}건 · 미지원 또는 여러 동작/도구 {b}건 · 미확인 결과 {c}건",
  "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "리플렉스가 AI 경로 학습 점검이 조건을 충족했는지와 그 이유를 표시하고 확인된 증거를 학습된 단축 명령과 구분합니다.",
  "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "이름으로 지정한 방의 동작 센서가 마지막으로 움직임을 기록한 시점을 그곳에 누가 있었는지 추측하지 않고 물어보세요.",
- "Keep hidden cameras and light positions in place when reshaping a garden.": "정원의 모양을 변경할 때 숨겨진 카메라와 조명의 위치를 유지합니다."
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "정원의 모양을 변경할 때 숨겨진 카메라와 조명의 위치를 유지합니다.",
+ "Choose an adjoining section to join without moving its fittings.": "설비를 옮기지 않고 합칠 인접 구역을 선택하세요.",
+ "Join rectangular sections": "직사각형 구역 합치기",
+ "Join adjacent rectangular room sections again without moving fittings or furniture.": "설비나 가구를 옮기지 않고 인접한 직사각형 방 구역을 다시 합치세요.",
+ "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "자동화 수정 미리보기는 동일한 보관 기록으로 두 규칙을 비교하고 확인되지 않은 증거를 구분합니다.",
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "난방이 실제로 작동 중인지 물어보세요. 로컬 AI 시험 횟수는 이제 실제로 전송된 작업을 반영합니다."
 }

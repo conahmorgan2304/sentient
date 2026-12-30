@@ -2465,5 +2465,10 @@
  "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "ไม่มีการดำเนินการ {a} · การดำเนินการ/เครื่องมือที่ไม่รองรับหรือหลายรายการ {b} · ผลที่ยังไม่ยืนยัน {c}",
  "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "รีเฟล็กซ์แสดงเหตุผลว่าการตรวจสอบการเรียนรู้บนเส้นทาง AI เข้าเกณฑ์หรือไม่ โดยแยกผลที่ยืนยันแล้วออกจากทางลัดที่เรียนรู้",
  "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "ถามว่าเซ็นเซอร์ตรวจจับการเคลื่อนไหวในห้องที่ระบุชื่อบันทึกการเคลื่อนไหวครั้งล่าสุดเมื่อใด โดยไม่คาดเดาว่าใครอยู่ที่นั่น",
- "Keep hidden cameras and light positions in place when reshaping a garden.": "คงตำแหน่งกล้องที่ซ่อนและไฟไว้เมื่อปรับรูปทรงสวน"
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "คงตำแหน่งกล้องที่ซ่อนและไฟไว้เมื่อปรับรูปทรงสวน",
+ "Choose an adjoining section to join without moving its fittings.": "เลือกส่วนที่ติดกันเพื่อรวมโดยไม่ย้ายอุปกรณ์ที่ติดตั้งไว้",
+ "Join rectangular sections": "รวมส่วนสี่เหลี่ยมผืนผ้า",
+ "Join adjacent rectangular room sections again without moving fittings or furniture.": "รวมส่วนห้องสี่เหลี่ยมผืนผ้าที่อยู่ติดกันอีกครั้งโดยไม่ย้ายอุปกรณ์หรือเฟอร์นิเจอร์",
+ "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "ตัวอย่างการแก้ไขระบบอัตโนมัติเปรียบเทียบกฎทั้งสองกับประวัติที่เก็บไว้ชุดเดียวกัน โดยแยกหลักฐานที่ไม่ทราบออก",
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "ถามว่าเครื่องทำความร้อนทำงานจริงหรือไม่ จำนวนการทดลอง AI ในเครื่องจะแสดงงานที่ส่งจริงแล้ว"
 }

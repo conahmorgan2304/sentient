@@ -232,6 +232,12 @@ _TARGET_TEMP = re.compile(
     r"(?: right now| now| at the moment)?"
 )
 _CLIMATE_WORD = re.compile(r"\b(?:heating|heater|thermostat|boiler|radiator|air conditioning)\b")
+# Current HVAC activity is distinct from the enabled mode or a setpoint.
+_HEAT_ACTIVITY = re.compile(
+    r"is (?:(?:the|my|our) )?(?P<name>[\w' ]{1,48}?) "
+    r"(?:(?:actually|actively|currently|really) )?(?P<action>heating|running)"
+    r"(?: right now| now| at the moment)?"
+)
 _OTHER_SETTING = re.compile(r"\b(?:schedule|timer|program|automation|preset|mode|profile|brightness|volume)\b")
 _GENERIC_HEATING = frozenset({"heating", "central heating", "thermostat", "boiler"})
 _ROOM_HEATING = re.compile(r"(?:heating|thermostat) in (?:the )?(?P<room>[\w' ]{1,40})")
@@ -399,6 +405,13 @@ def _core(core: str, when: str) -> Question | None:
         if when or _CONDITION_TIME.search(name) or name in power_facts._GENERIC:
             return None
         return Question("current_power", name, current=True)
+    if match := _HEAT_ACTIVITY.fullmatch(core):
+        name = match["name"]
+        if (when or _CONDITION_TIME.search(name) or _OTHER_SETTING.search(name)
+                or name in _PRONOUN | {"here", "this room", "that room", "room", "house", "outside"}
+                or not _CLIMATE_WORD.search(name)):
+            return None
+        return Question("thermostat_activity", name, current=True)
     if match := _TARGET_TEMP.fullmatch(core):
         name = match["name"] or match["target"]
         if (when or _CONDITION_TIME.search(name) or _OTHER_SETTING.search(name)
@@ -448,7 +461,7 @@ _THAN = re.compile(r"(?:is|was) (?:that|it) (?P<how>more|less|fewer|longer|short
 def follow_up(text: str, prior: Question) -> Question | None:
     """A short question that only makes sense after *prior*."""
     asked = clean(text)
-    if not 0 < len(asked) <= 90 or prior.kind in ("room_conditions", "thermostat_target", "current_power", "room_air", "motion_last"):
+    if not 0 < len(asked) <= 90 or prior.kind in ("room_conditions", "thermostat_target", "thermostat_activity", "current_power", "room_air", "motion_last"):
         return None  # only explicit named current conditions, not a carried request for a different measure
     if match := _THAN.fullmatch(re.sub(r" than (?:it was )?yesterday$", "", asked)):
         if not asked.endswith("yesterday") or prior.kind not in ("count", "did", "long", "more", "longer") or prior.window != "today":
@@ -459,7 +472,7 @@ def follow_up(text: str, prior: Question) -> Question | None:
     if _LAST_TIME.fullmatch(asked):
         return Question("last", prior.subject, prior.change) if prior.kind in ("count", "did", "last", "more") else None
     whole = requested(asked)
-    if whole is not None and whole.kind in ("room_conditions", "thermostat_target", "current_power", "room_air", "motion_last"):
+    if whole is not None and whole.kind in ("room_conditions", "thermostat_target", "thermostat_activity", "current_power", "room_air", "motion_last"):
         return None  # an explicit new reading is not a continuation of an earlier history/count question
     if whole is not None and whole.subject in _PRONOUN:
         if (whole.kind in _TEMPERATURES) != (prior.kind in _TEMPERATURES):
@@ -879,6 +892,56 @@ def _answer_thermostat_target(hass, rt, q, readable, now):
     return f"The thermostat last reported a target of {_figure(value, shown)}.{detail}"
 
 
+# Restrict positive activity and negative idle/cooling/off reports to coherent
+# HA mode/action pairs. A contradictory report can't establish heating.
+_HEAT_MODES = {"heat", "heat_cool", "auto"}
+_ACTION_MODES = {
+    "heating": _HEAT_MODES,
+    "preheating": _HEAT_MODES,
+    "cooling": {"cool", "heat_cool", "auto"},
+    "idle": _HEAT_MODES | {"cool", "dry", "fan_only"},
+    "off": _HEAT_MODES | {"off", "cool", "dry", "fan_only"},
+}
+
+
+def _answer_thermostat_activity(hass, rt, q, readable, now):
+    """A fresh thermostat activity report, not a claim of measured heat output."""
+    recognised, state = _target_thermostat(hass, rt, q.subject, readable)
+    if not recognised:
+        return None
+    unavailable = "I don't have a recent usable heating activity report for that thermostat."
+    if state is None:
+        return "I can't identify one authorised thermostat for that request."
+    from homeassistant.helpers import device_registry
+    from .evidence import sensitive_reading
+
+    entry = entity_registry.async_get(hass).async_get(state.entity_id)
+    device = device_registry.async_get(hass).async_get(entry.device_id) if entry and entry.device_id else None
+    labels = (state.name, state.entity_id, getattr(entry, "name", None),
+              getattr(entry, "original_name", None), getattr(device, "name", None),
+              getattr(device, "name_by_user", None), *text_aliases(hass, entry))
+    if ((device and heating._private_area(rt, device.area_id))
+            or any(sensitive_reading(clean(label)) for label in labels if isinstance(label, str))):
+        return "I can't identify one authorised thermostat for that request."
+    attrs = state.attributes
+    if (state.state in DEAD or attrs.get("restored") or attrs.get("assumed_state")
+            or not timedelta(0) <= now - getattr(state, "last_reported", state.last_updated) <= heating.WARMING_STALE):
+        return unavailable
+    action = attrs.get("hvac_action")
+    if not isinstance(action, str) or state.state not in _ACTION_MODES.get(action, ()):
+        return unavailable
+    if action == "heating":
+        return "The thermostat last reported actively heating."
+    if action == "preheating":
+        return "The thermostat last reported preheating. That doesn't confirm active heating."
+    if action == "cooling":
+        return "The thermostat last reported cooling, not heating."
+    if action == "idle":
+        return "The thermostat last reported being idle, not actively heating."
+    detail = " Its mode is off." if state.state == "off" else " Its mode is still enabled."
+    return "The thermostat last reported its activity was off." + detail
+
+
 def room_sensor_candidates(hass, area, sensor_class) -> list[str]:
     """Potential current area measurements before exposure/permission filtering."""
     registry = entity_registry.async_get(hass)
@@ -1142,6 +1205,10 @@ async def async_answer(hass, rt, q: Question, context, device_id=None, satellite
                 and history_origin(options, context, device_id, satellite_id, hass=hass))
 
     if not allowed():
+        if q.kind == "thermostat_activity" and options.get(CONF_HOUSEHOLD_FACTS, DEFAULT):
+            # Use the same origin/privacy rules as other native household facts.
+            return ("I can't share that heating activity reading here." if private_history(rt, device_id, satellite_id=satellite_id)
+                    else "Please sign in to Home Assistant to check that heating activity.")
         if q.kind == "motion_last" and options.get(CONF_HOUSEHOLD_FACTS, DEFAULT):
             return motion_history.PRIVATE if private_history(rt, device_id, satellite_id=satellite_id) else "Please sign in to Home Assistant to look up motion history."
         return None
@@ -1157,6 +1224,8 @@ async def async_answer(hass, rt, q: Question, context, device_id=None, satellite
         said = room_air_facts.answer(hass, rt, q.subject, q.change, readable, now)
     elif q.kind == "current_power":
         said = power_facts.answer(hass, rt, q.subject, readable, now)
+    elif q.kind == "thermostat_activity":
+        said = _answer_thermostat_activity(hass, rt, q, readable, now)
     elif q.kind == "thermostat_target":
         said = _answer_thermostat_target(hass, rt, q, readable, now)
     elif q.kind == "room_conditions":

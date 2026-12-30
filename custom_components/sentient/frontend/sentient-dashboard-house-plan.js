@@ -6,7 +6,7 @@
  *
  * Metres. x runs left to right, z from the front of the house (-) to the back (+). Shared by the view and the editor.
  */
-import {settle} from "./sentient-dashboard-house-furniture.js";
+import {settle, usual} from "./sentient-dashboard-house-furniture.js";
 import {forgetGround, groundOf} from "./sentient-dashboard-house-ground.js";
 export const PARTS = ["floors", "rooms", "openings", "stairs", "items"];
 const copy = (value) => JSON.parse(JSON.stringify(value));
@@ -198,6 +198,71 @@ export function applyRoomSplit(home, room, axis, id, furniture = []) {
   room.r = first;
   home.rooms.push(part);
   return part;
+}
+
+/* Join only a pair whose union is exactly one rectangle, on the same floor and
+   in the same room. The main room keeps its identity and its area. Do not absorb
+   separately configured sections or turn a legacy opening on a seam into a hole
+   on a different wall. The geometry check never mutates the existing layout. */
+export function roomJoin(home, first, second) {
+  if (!first || !second || first === second || first.out || second.out || first.shape || second.shape
+    || first.f !== second.f || !same(first,second) || !home.rooms.includes(first) || !home.rooms.includes(second)) return null;
+  const main = partOf(home,first), keep = second === main ? second : first, lose = keep === first ? second : first;
+  if (main.of || main.out || main.kind === "well" || keep.kind === "well" || main.f !== first.f || !lose.of || lose.kind !== "none" || lose.area || lose.hub || lose.turn
+    || home.rooms.some((r)=>r.of===lose.id)) return null;
+  for (const key of ["floor","walls"]) {
+    const effective=keep[key]||main[key];
+    if (lose[key] && Object.keys({...lose[key],...effective}).some((k)=>lose[key][k] !== effective?.[k])) return null;
+  }
+  const eq=(a,b)=>Math.abs(a-b)<1e-8, a=first.r, b=second.r;
+  const axis=[0,1].find((i)=>eq(a[1-i],b[1-i]) && eq(a[3-i],b[3-i]) && (eq(a[i+2],b[i]) || eq(b[i+2],a[i])));
+  if (axis===undefined) return null;
+  const r=a.map((v,i)=>Math[i<2?"min":"max"](v,b[i]));
+  if (home.rooms.some((other)=>other!==first&&other!==second&&!other.out&&other.f===first.f
+    && Math.min(r[2],other.r[2])-Math.max(r[0],other.r[0])>1e-8
+    && Math.min(r[3],other.r[3])-Math.max(r[1],other.r[1])>1e-8)) return null;
+  const merged={...keep,r}, rooms=home.rooms.filter((q)=>q!==lose).map((q)=>q===keep?merged:q), next={...home,rooms};
+  const oldWalls=wallsOf(home,first.f), newWalls=wallsOf(next,first.f), openings=[];
+  for (const o of home.openings.filter((o)=>o.room===keep.id||o.room===lose.id)) {
+    const host=o.room===keep.id?keep:lose, edge={N:1,E:2,S:3,W:0}[o.side], along="NS".includes(o.side)?0:1;
+    // The old wall position must remain an exterior edge of the merged
+    // rectangle, even when it is shared with another, unrelated room.
+    if (!eq(host.r[edge],r[edge])) return null;
+    const centre=host.r[along]+(host.r[along+2]-host.r[along])*o.at;
+    const at=+((centre-r[along])/(r[along+2]-r[along])).toFixed(4), after=r[along]+(r[along+2]-r[along])*at;
+    const fits=(plan,room,walls,m)=>openingRuns(plan,room,o.side,walls).some((w)=>m-o.w/2>=w.a-1e-7&&m+o.w/2<=w.b+1e-7);
+    if (!fits(home,host,oldWalls,centre)||!fits(next,merged,newWalls,after)) return null;
+    openings.push([o,at]);
+  }
+  const furniture=usual(keep);
+  if(home.items.length+furniture.length>400) return null;
+  return {keep,lose,r,openings,furniture};
+}
+
+/* The editor supplies unique IDs for any usual furniture converted into saved
+   pieces. Its existing absolute coordinates are retained, not regenerated. */
+export function applyRoomJoin(home, first, second, ids=[]) {
+  const join=roomJoin(home,first,second);
+  if(!join||ids.length!==join.furniture.length||new Set(ids).size!==ids.length||ids.some(id=>home.items.some(q=>q.id===id))) return null;
+  const {keep,lose,r,openings,furniture}=join;
+  const live=[...(home.lamps||[]),...(home.things||[]),...(home.cameras||[])];
+  for(const d of [...live,...Object.values(home.stash||{})]) {
+    for(const spot of [d,...(d.also||[])]) {
+      if(spot.room!==keep.id&&spot.room!==lose.id) continue;
+      const old=spot.room===keep.id?keep.r:lose.r;
+      spot.room=keep.id;
+      spot.p=spot.p.map((v,i)=>+((old[i]+v*(old[i+2]-old[i])-r[i])/(r[i+2]-r[i])).toFixed(4));
+      if(live.includes(d)) d.set=1;
+    }
+  }
+  for(const [o,at] of openings) {o.room=keep.id;o.at=at;}
+  // Even an empty automatic arrangement must not generate new furniture in the
+  // enlarged space. The existing "Put the usual furniture back" remains available.
+  if (keep.kind!=="none"||lose.own) keep.own=1;
+  home.items.push(...furniture.map((q,i)=>({...q,id:ids[i]})));
+  keep.r=r;
+  home.rooms=home.rooms.filter(q=>q!==lose);
+  return keep;
 }
 
 /* Which side of its room a stretch of wall is, and how far along that side a point on it comes. */
