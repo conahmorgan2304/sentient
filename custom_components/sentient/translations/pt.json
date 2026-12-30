@@ -220,6 +220,8 @@
           "room_heating_history": "Histórico de aquecimento da divisão no Assist",
           "preheat": "Aquecer antes de as pessoas acordarem",
           "heating_schedule": "Horário de aquecimento (definido no separador Casa)",
+          "heating_scenarios": "Cenários de aquecimento por voz",
+          "heating_scenario_targets": "Temperaturas dos cenários",
           "comfort_temp": "Temperatura de pré-aquecimento",
           "inside_sensors": "Sensores de movimento interiores",
           "weekly_report": "Relatório semanal",
@@ -734,6 +736,8 @@
           "room_heating_history": "Desativado por predefinição. O Assist em inglês com sessão iniciada pode descrever registos conservados de temperatura e do termóstato de uma divisão indicada esta manhã ou ontem de manhã. Escolha um termóstato nas zonas de aquecimento e um sensor de temperatura nas definições da área do Home Assistant. Sem controlo do aquecimento nem histórico adicional.",
           "preheat": "Ligar o aquecimento mais cedo para estar à temperatura habitual quando as pessoas normalmente se levantam. Um termóstato com o seu próprio horário volta a ele depois, e um que esteja desligado fica desligado.",
           "heating_schedule": "Ligado: os horários de aquecimento criados no separador Casa funcionam (um termóstato numa temperatura, ou desligado, a uma hora nos dias escolhidos), e só nos termóstatos aí escolhidos. Desligado: nenhum funciona e o horário fica oculto; as horas que guardaste mantêm-se e voltam a funcionar quando isto voltar a ser ligado.",
+          "heating_scenarios": "Opcional, desativado por predefinição. Suspende horários e pré-aquecimento do Sentient; os horários guardados retomam ao desativar. Alterações manuais, regras de segurança, outras automatizações e horários dos termóstatos continuam ativos.",
+          "heating_scenario_targets": "Adicione uma linha por zona de aquecimento escolhida, em °C. Repita exatamente a mesma frase falada para várias zonas. Só são alterados termóstatos de aquecimento selecionados e disponíveis. As regras de confirmação continuam válidas.",
           "comfort_temp": "Opcional: a temperatura a atingir. Deixa vazio para usar a que costuma ter durante o dia.",
           "inside_sensors": "Opcional: que sensores de movimento significam que está alguém dentro. Deixa vazio para usar os que estão nos mesmos pisos que as colunas (os sensores do jardim e das câmaras não contam). Usado para a vigia noturna e as horas de levantar.",
           "weekly_report": "Ao domingo à noite, pôr na cronologia o que a casa aprendeu e notou esta semana (enviado para os telemóveis se as sínteses forem).",
@@ -1127,6 +1131,9 @@
           "morning_briefing_quiet": "Desligado: quem está a pé antes de acabarem as horas de silêncio recebe o resumo quando acabam, a primeira vez que é visto a mexer-se (nas divisões do resumo da manhã, se escolhidas), e tudo o que ficou retido durante a noite é incluído. Ligado: é dado assim que é visto a pé, mesmo nas horas de silêncio, só na coluna dessa divisão."
         }
       }
+    },
+    "error": {
+      "invalid_heating_scenarios": "Adicione uma linha por zona de aquecimento escolhida, em °C. Repita exatamente a mesma frase falada para várias zonas. Só são alterados termóstatos de aquecimento selecionados e disponíveis. As regras de confirmação continuam válidas."
     }
   },
   "entity": {
@@ -1428,6 +1435,13 @@
         "off": "Desligado",
         "ask": "Perguntar primeiro",
         "auto": "Reparar se já resultou antes"
+      }
+    },
+    "heating_scenario_row": {
+      "options": {
+        "phrase": "Frase falada exata",
+        "entity_id": "Termóstato",
+        "temperature": "Alvo (°C)"
       }
     }
   },

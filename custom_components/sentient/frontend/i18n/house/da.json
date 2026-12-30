@@ -454,6 +454,7 @@
  "I couldn't find a matching unfinished discussion from this device and user in the last 24 hours. What would you like to discuss?": "Jeg kunne ikke finde en matchende uafsluttet diskussion fra denne enhed og bruger inden for de sidste 24 timer. Hvad vil du gerne diskutere?",
  "I couldn't get a cropped snapshot. No full camera frame was sent.": "Jeg kunne ikke få et beskåret snapshot. Det fulde kamerabillede blev ikke sendt.",
  "I couldn't match your voice to a profile this time.": "Jeg kunne ikke matche din stemme med en profil denne gang.",
+ "I couldn't safely apply that heating scenario. No temperatures were changed.": "Jeg kunne ikke anvende varmescenariet sikkert. Ingen temperaturer blev ændret.",
  "I couldn't tell what was on that camera.": "Jeg kunne ikke se, hvad der var på det kamera.",
  "I couldn't verify playback.": "Jeg kunne ikke bekræfte afspilningen.",
  "I couldn't verify that event on the shared calendars for the next 31 days.": "Jeg kunne ikke bekræfte den begivenhed i de delte kalendere for de næste 31 dage.",
@@ -483,6 +484,7 @@
  "I sent the request to {a} device(s), but haven't verified the result.": "Jeg sendte anmodningen til {a}-enhed(er), men har ikke bekræftet resultatet.",
  "I still need an exact device name or temperature. Please start again with the full request.": "Jeg mangler stadig et nøjagtigt enhedsnavn eller temperatur. Start venligst igen med den fulde anmodning.",
  "I stopped the downstairs bedtime check.": "Jeg har stoppet sengetidstjekket nedenunder.",
+ "I stopped before sending the rest of the requests.": "Jeg stoppede før de resterende anmodninger blev sendt.",
  "I stopped tracking downstairs bedtime. Any lights already switched off will stay off.": "Jeg holdt op med at spore sengetid nedenunder. Ethvert lys, der allerede er slukket, forbliver slukket.",
  "I tried to {a}, but it didn't work.": "Jeg prøvede at {a}, men det virkede ikke.",
  "I was curious and it seemed a good moment to ask": "Jeg var nysgerrig, og det virkede som et godt øjeblik at spørge",
@@ -706,6 +708,7 @@
  "Play clip now works on iPhones.": "Afspilning af klip virker nu på iPhones.",
  "Playback is unconfirmed after a timeout": "Afspilning ikke bekræftet efter timeout",
  "Please make a fresh request before confirming an action.": "Indgiv venligst en ny anmodning, før du bekræfter en handling.",
+ "Please finish the current request before asking for that heating scenario.": "Afslut den aktuelle anmodning, før du beder om varmescenariet.",
  "Please start a fresh discussion.": "Start venligst en ny diskussion.",
  "Polish light-off replies use verified results, and written sensor alerts follow the house language.": "Polske svar ved slukning af lys bruger bekræftede resultater, og skriftlige sensoralarmer følger hjemmets sprog.",
  "Polish wording fixes from a native speaker.": "Rettelser af polske formuleringer fra en indfødt taler.",
@@ -893,6 +896,7 @@
  "That didn't work.": "Det virkede ikke.",
  "That doesn't look like a Sentient backup ({a})": "Det ligner ikke en sikkerhedskopi fra Sentient ({a})",
  "That heating programme no longer exists": "Det varmeprogram findes ikke længere",
+ "That heating scenario needs confirmation. Please ask for the individual temperatures explicitly.": "Varmescenariet kræver bekræftelse. Bed udtrykkeligt om de enkelte temperaturer.",
  "That heating time is gone": "Det varmetidspunkt findes ikke længere",
  "That isn't a time": "Det er ikke et tidspunkt",
  "That offer changed or is no longer allowed; please ask again": "Dette tilbud ændrede sig eller er ikke længere tilladt; spørg venligst igen",
@@ -2692,5 +2696,6 @@
  "I can't see any vehicles in the drawn area.": "Jeg kan ikke se nogen køretøjer i det indtegnede område.",
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Kørsler uden tekst: {a} med registreret taleaktivitet · {b} uden registreret aktivitetshændelse · {c} ukendte",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Bekræftede minder bevarer deres korrekte levetid, og lignende men forskellige fakta holdes adskilt.",
- "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Flere spørgsmål om enhedstilstand og umiddelbare vejrspørgsmål besvares lokalt, og stemmestatus viser aktivitetsevidens for kørsler uden tekst."
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Flere spørgsmål om enhedstilstand og umiddelbare vejrspørgsmål besvares lokalt, og stemmestatus viser aktivitetsevidens for kørsler uden tekst.",
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Valgfrie stemmestyrede varmescenarier: sig en præcis sætning for at indstille temperaturen i dine valgte zoner i stedet for at bruge en tidsplan."
 }

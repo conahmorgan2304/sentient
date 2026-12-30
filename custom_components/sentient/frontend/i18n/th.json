@@ -440,6 +440,7 @@
  "HEATING NEXT": "เครื่องทำความร้อนต่อไป",
  "HEATING PERIODS · BETWEEN THEM IT HOLDS THE NIGHT TEMPERATURE": "ระยะเวลาการทำความร้อน · ระหว่างนั้นจะมีอุณหภูมิกลางคืน",
  "HEATING SCHEDULE IS OFF": "ตารางการทำความร้อนปิดอยู่",
+ "Voice heating scenarios active; timed heating paused.": "ฉากทำความร้อนด้วยเสียงเปิดใช้งาน การทำความร้อนตามเวลาหยุดชั่วคราว",
  "HEATING SCHEDULE IS OFF ·": "ตารางการทำความร้อนปิดอยู่ ·",
  "HELD BACK": "รั้งไว้",
  "HERE": "ที่นี่",

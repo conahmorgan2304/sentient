@@ -454,6 +454,7 @@
  "I couldn't find a matching unfinished discussion from this device and user in the last 24 hours. What would you like to discuss?": "Tôi không thể tìm thấy cuộc thảo luận chưa hoàn thành phù hợp từ thiết bị này và người dùng trong 24 giờ qua. Bạn muốn thảo luận điều gì?",
  "I couldn't get a cropped snapshot. No full camera frame was sent.": "Tôi không lấy được ảnh đã cắt. Không gửi toàn bộ khung hình camera.",
  "I couldn't match your voice to a profile this time.": "Lần này tôi không thể khớp giọng nói của bạn với hồ sơ.",
+ "I couldn't safely apply that heating scenario. No temperatures were changed.": "Tôi không thể áp dụng kịch bản sưởi đó một cách an toàn. Không có nhiệt độ nào được thay đổi.",
  "I couldn't tell what was on that camera.": "Tôi không nhận ra có gì trên camera đó.",
  "I couldn't verify playback.": "Tôi không thể xác minh việc phát nhạc.",
  "I couldn't verify that event on the shared calendars for the next 31 days.": "Tôi không xác minh được sự kiện đó trên các lịch chung trong 31 ngày tới.",
@@ -483,6 +484,7 @@
  "I sent the request to {a} device(s), but haven't verified the result.": "Tôi đã gửi yêu cầu tới (các) thiết bị {a} nhưng chưa xác minh kết quả.",
  "I still need an exact device name or temperature. Please start again with the full request.": "Tôi vẫn cần tên thiết bị hoặc nhiệt độ chính xác. Vui lòng bắt đầu lại với yêu cầu đầy đủ.",
  "I stopped the downstairs bedtime check.": "Tôi đã dừng kiểm tra giờ ngủ ở tầng dưới.",
+ "I stopped before sending the rest of the requests.": "Tôi đã dừng trước khi gửi các yêu cầu còn lại.",
  "I stopped tracking downstairs bedtime. Any lights already switched off will stay off.": "Tôi đã ngừng theo dõi giờ đi ngủ ở tầng dưới. Mọi đèn đã tắt sẽ tắt.",
  "I tried to {a}, but it didn't work.": "Tôi đã thử {a} nhưng không được.",
  "I was curious and it seemed a good moment to ask": "Tôi tò mò và có vẻ như đây là thời điểm thích hợp để hỏi",
@@ -706,6 +708,7 @@
  "Play clip now works on iPhones.": "Phát clip giờ đã dùng được trên iPhone.",
  "Playback is unconfirmed after a timeout": "Chưa xác nhận phát sau khi hết thời gian chờ",
  "Please make a fresh request before confirming an action.": "Vui lòng thực hiện yêu cầu mới trước khi xác nhận hành động.",
+ "Please finish the current request before asking for that heating scenario.": "Hãy hoàn thành yêu cầu hiện tại trước khi yêu cầu kịch bản sưởi đó.",
  "Please start a fresh discussion.": "Hãy bắt đầu một cuộc thảo luận mới.",
  "Polish light-off replies use verified results, and written sensor alerts follow the house language.": "Câu trả lời bằng tiếng Ba Lan khi tắt đèn dựa trên kết quả đã xác minh, còn cảnh báo cảm biến dạng văn bản dùng ngôn ngữ của nhà.",
  "Polish wording fixes from a native speaker.": "Sửa cách diễn đạt tiếng Ba Lan từ một người bản ngữ.",
@@ -893,6 +896,7 @@
  "That didn't work.": "Điều đó không hiệu quả.",
  "That doesn't look like a Sentient backup ({a})": "Đó không giống bản sao lưu Sentient ({a})",
  "That heating programme no longer exists": "Chương trình sưởi đó không còn nữa",
+ "That heating scenario needs confirmation. Please ask for the individual temperatures explicitly.": "Kịch bản sưởi đó cần xác nhận. Vui lòng yêu cầu rõ từng nhiệt độ.",
  "That heating time is gone": "Giờ sưởi đó không còn nữa",
  "That isn't a time": "Đó không phải là thời gian",
  "That offer changed or is no longer allowed; please ask again": "Ưu đãi đó đã thay đổi hoặc không còn được phép; vui lòng hỏi lại",
@@ -2692,5 +2696,6 @@
  "I can't see any vehicles in the drawn area.": "Tôi không thấy xe nào trong vùng đã khoanh.",
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Lượt chạy không có văn bản: {a} có báo cáo hoạt động giọng nói · {b} không ghi nhận sự kiện hoạt động · {c} chưa rõ",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Các ghi nhớ đã xác nhận giữ đúng thời hạn, và các thông tin tương tự nhưng khác nhau được giữ riêng biệt.",
- "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Nhiều câu hỏi trạng thái thiết bị và câu hỏi tiếp nối ngay về thời tiết được trả lời cục bộ, và tình trạng giọng nói hiển thị bằng chứng hoạt động cho lượt chạy không có văn bản."
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Nhiều câu hỏi trạng thái thiết bị và câu hỏi tiếp nối ngay về thời tiết được trả lời cục bộ, và tình trạng giọng nói hiển thị bằng chứng hoạt động cho lượt chạy không có văn bản.",
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Kịch bản sưởi bằng giọng nói tuỳ chọn: nói chính xác cụm từ để đặt nhiệt độ các vùng đã chọn thay vì dùng lịch theo giờ."
 }

@@ -454,6 +454,7 @@
  "I couldn't find a matching unfinished discussion from this device and user in the last 24 hours. What would you like to discuss?": "Az elmúlt 24 órában nem találtam egyező befejezetlen beszélgetést erről az eszközről és felhasználótól. Miről szeretnél beszélni?",
  "I couldn't get a cropped snapshot. No full camera frame was sent.": "Nem sikerült kivágott pillanatképet készítenem. A teljes kameraképet nem küldtem el.",
  "I couldn't match your voice to a profile this time.": "Ezúttal nem tudtam profilhoz kötni a hangodat.",
+ "I couldn't safely apply that heating scenario. No temperatures were changed.": "Nem tudtam biztonságosan alkalmazni ezt a fűtési helyzetet. Egyetlen hőmérséklet sem változott.",
  "I couldn't tell what was on that camera.": "Nem tudtam megállapítani, mi volt azon a kamerán.",
  "I couldn't verify playback.": "Nem tudtam ellenőrizni a lejátszást.",
  "I couldn't verify that event on the shared calendars for the next 31 days.": "Nem tudtam ellenőrizni azt az eseményt a következő 31 nap közös naptáraiban.",
@@ -483,6 +484,7 @@
  "I sent the request to {a} device(s), but haven't verified the result.": "Elküldtem a kérést {a} eszköznek, de az eredményt nem ellenőriztem.",
  "I still need an exact device name or temperature. Please start again with the full request.": "Még mindig kell egy pontos eszköznév vagy hőmérséklet. Kezdd újra a teljes kéréssel.",
  "I stopped the downstairs bedtime check.": "Leállítottam a földszinti lefekvési ellenőrzést.",
+ "I stopped before sending the rest of the requests.": "A többi kérés elküldése előtt megálltam.",
  "I stopped tracking downstairs bedtime. Any lights already switched off will stay off.": "Abbahagytam a földszinti lefekvés követését. A már lekapcsolt lámpák kikapcsolva maradnak.",
  "I tried to {a}, but it didn't work.": "Megpróbáltam: {a}, de nem sikerült.",
  "I was curious and it seemed a good moment to ask": "Kíváncsi voltam, és jó pillanatnak tűnt megkérdezni",
@@ -706,6 +708,7 @@
  "Play clip now works on iPhones.": "A klip lejátszása mostantól iPhone-on is működik.",
  "Playback is unconfirmed after a timeout": "Lejátszás nem megerősített időtúllépés után",
  "Please make a fresh request before confirming an action.": "Művelet megerősítése előtt adj új kérést.",
+ "Please finish the current request before asking for that heating scenario.": "Fejezze be az aktuális kérést, mielőtt ezt a fűtési helyzetet kéri.",
  "Please start a fresh discussion.": "Kezdj új beszélgetést.",
  "Polish light-off replies use verified results, and written sensor alerts follow the house language.": "A világítás lekapcsolására adott lengyel válaszok ellenőrzött eredményeken alapulnak, az írásos érzékelőriasztások pedig az otthon nyelvét követik.",
  "Polish wording fixes from a native speaker.": "Lengyel megfogalmazási javítások egy anyanyelvi felhasználótól.",
@@ -893,6 +896,7 @@
  "That didn't work.": "Ez nem sikerült.",
  "That doesn't look like a Sentient backup ({a})": "Ez nem tűnik Sentient biztonsági mentésnek ({a})",
  "That heating programme no longer exists": "Ez a fűtési program már nem létezik",
+ "That heating scenario needs confirmation. Please ask for the individual temperatures explicitly.": "Ehhez a fűtési helyzethez megerősítés szükséges. Kérje külön, egyértelműen az egyes hőmérsékleteket.",
  "That heating time is gone": "Az a fűtési időpont már nincs meg",
  "That isn't a time": "Ez nem időpont",
  "That offer changed or is no longer allowed; please ask again": "Ez az ajánlat megváltozott vagy már nem engedélyezett; kérdezz újra",
@@ -2692,5 +2696,6 @@
  "I can't see any vehicles in the drawn area.": "Nem látok járművet a berajzolt területen.",
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Szöveg nélküli futások: {a} jelentett hangaktivitással · {b} rögzített aktivitási esemény nélkül · {c} ismeretlen",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "A megerősített emlékek megőrzik megfelelő érvényességüket, a hasonló, de különböző tények pedig külön maradnak.",
- "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Több eszközállapot-kérdés és közvetlen időjárási visszakérdezés helyben kap választ, a hangállapot pedig megmutatja a szöveg nélküli futások aktivitási adatait."
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Több eszközállapot-kérdés és közvetlen időjárási visszakérdezés helyben kap választ, a hangállapot pedig megmutatja a szöveg nélküli futások aktivitási adatait.",
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Opcionális hangvezérelt fűtési helyzetek: időzítés helyett egy pontos mondattal állítsa be a kiválasztott zónák hőmérsékletét."
 }

@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.43.3": [
+        "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.",
+    ],
     "2.43.2": [
         "Confirmed memories keep their correct lifetime and similar but different facts stay separate.",
         "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.",

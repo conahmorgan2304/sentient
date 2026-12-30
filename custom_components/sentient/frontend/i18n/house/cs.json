@@ -454,6 +454,7 @@
  "I couldn't find a matching unfinished discussion from this device and user in the last 24 hours. What would you like to discuss?": "Za posledních 24 hodin se mi nepodařilo najít odpovídající nedokončenou diskuzi tohoto zařízení a uživatele. O čem byste chtěli diskutovat?",
  "I couldn't get a cropped snapshot. No full camera frame was sent.": "Nepodařilo se mi získat výřez snímku. Celý snímek z kamery nebyl odeslán.",
  "I couldn't match your voice to a profile this time.": "Tentokrát se mi tvůj hlas nepodařilo přiřadit k profilu.",
+ "I couldn't safely apply that heating scenario. No temperatures were changed.": "Tento scénář vytápění se nepodařilo bezpečně použít. Žádná teplota se nezměnila.",
  "I couldn't tell what was on that camera.": "Nepoznal jsem, co bylo na té kameře.",
  "I couldn't verify playback.": "Nepodařilo se mi ověřit přehrávání.",
  "I couldn't verify that event on the shared calendars for the next 31 days.": "Nepodařilo se mi ověřit tu událost ve sdílených kalendářích na příštích 31 dní.",
@@ -483,6 +484,7 @@
  "I sent the request to {a} device(s), but haven't verified the result.": "Odeslal jsem požadavek na zařízení {a}, ale výsledek jsem neověřil.",
  "I still need an exact device name or temperature. Please start again with the full request.": "Ještě potřebuji přesný název zařízení nebo teplotu. Začněte prosím znovu s celou žádostí.",
  "I stopped the downstairs bedtime check.": "Zastavil jsem kontrolu večerky v přízemí.",
+ "I stopped before sending the rest of the requests.": "Zastavil jsem se před odesláním zbývajících požadavků.",
  "I stopped tracking downstairs bedtime. Any lights already switched off will stay off.": "Přestal jsem dole sledovat čas ke spaní. Všechna již vypnutá světla zůstanou zhasnutá.",
  "I tried to {a}, but it didn't work.": "Zkoušel jsem {a}, ale nefungovalo to.",
  "I was curious and it seemed a good moment to ask": "Byl jsem zvědavý a zdálo se, že je vhodná chvíle se zeptat",
@@ -706,6 +708,7 @@
  "Play clip now works on iPhones.": "Přehrání klipu nyní funguje i na iPhonech.",
  "Playback is unconfirmed after a timeout": "Přehrání nepotvrzeno po vypršení času",
  "Please make a fresh request before confirming an action.": "Před potvrzením akce prosím podejte novou žádost.",
+ "Please finish the current request before asking for that heating scenario.": "Než požádáte o scénář vytápění, dokončete aktuální požadavek.",
  "Please start a fresh discussion.": "Začněte prosím novou diskuzi.",
  "Polish light-off replies use verified results, and written sensor alerts follow the house language.": "Polské odpovědi na vypnutí světla vycházejí z ověřeného výsledku a psaná upozornění čidel se řídí jazykem domácnosti.",
  "Polish wording fixes from a native speaker.": "Opravy polských formulací od rodilého mluvčího.",
@@ -893,6 +896,7 @@
  "That didn't work.": "To se nepovedlo.",
  "That doesn't look like a Sentient backup ({a})": "Tohle nevypadá jako záloha Sentient ({a})",
  "That heating programme no longer exists": "Ten topný program už neexistuje",
+ "That heating scenario needs confirmation. Please ask for the individual temperatures explicitly.": "Tento scénář vytápění vyžaduje potvrzení. Požádejte výslovně o jednotlivé teploty.",
  "That heating time is gone": "Ten čas topení už neexistuje",
  "That isn't a time": "To není čas",
  "That offer changed or is no longer allowed; please ask again": "Tato nabídka se změnila nebo již není povolena; prosím zeptej se znovu",
@@ -2692,5 +2696,6 @@
  "I can't see any vehicles in the drawn area.": "Ve vyznačené oblasti nevidím žádná vozidla.",
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Běhy bez textu: {a} s hlášenou hlasovou aktivitou · {b} bez zaznamenané události aktivity · {c} neznámých",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Potvrzené vzpomínky si zachovávají správnou platnost a podobná, ale odlišná fakta zůstávají oddělená.",
- "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Více dotazů na stav zařízení a bezprostředních dotazů na počasí se zodpovídá lokálně a stav hlasu ukazuje důkazy aktivity u běhů bez textu."
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Více dotazů na stav zařízení a bezprostředních dotazů na počasí se zodpovídá lokálně a stav hlasu ukazuje důkazy aktivity u běhů bez textu.",
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Volitelné hlasové scénáře vytápění: vyslovte přesnou frázi pro nastavení zvolených teplot zón místo časového plánu."
 }

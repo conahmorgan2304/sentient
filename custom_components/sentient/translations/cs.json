@@ -220,6 +220,8 @@
           "room_heating_history": "Historie vytápění místnosti v Assist",
           "preheat": "Zahřejte se, než lidé vstanou",
           "heating_schedule": "Plán vytápění (nastavuje se na záložce Dům)",
+          "heating_scenarios": "Hlasové scénáře vytápění",
+          "heating_scenario_targets": "Teploty scénářů",
           "comfort_temp": "Teplota zahřívání",
           "inside_sensors": "Pohybové senzory uvnitř",
           "weekly_report": "Týdenní zpráva",
@@ -734,6 +736,8 @@
           "room_heating_history": "Ve výchozím stavu vypnuto. Přihlášený anglický Assist může popsat uchované údaje o teplotě a termostatu v jedné pojmenované místnosti dnes nebo včera ráno. Vyberte jeden termostat v zónách vytápění a teplotní senzor v nastavení oblasti Home Assistant. Bez ovládání vytápění či další historie.",
           "preheat": "Začněte topení brzy, aby bylo v době, kdy lidé normálně vstávají, na obvyklou teplotu. Termostat s vlastním programem se poté nasadí zpět a ten, který je vypnutý, zůstane vypnutý.",
           "heating_schedule": "Zapnuto: běží časy vytápění nastavené na záložce Dům (termostat nastavený na teplotu nebo vypnutý v čase ve zvolené dny) a pouze na termostatech, které jsou zde zvolené. Vypnuto: žádné spuštění a plán je skrytý; časy, které jsi uložili, jsou zachovány a po opětovném zapnutí se spustí znovu.",
+          "heating_scenarios": "Volitelné, ve výchozím stavu vypnuto. Pozastaví časové plány vytápění a předehřev Sentient; uložené plány se po vypnutí obnoví. Ruční změny, bezpečnostní pravidla, jiné automatizace a plány termostatů zůstávají v platnosti.",
+          "heating_scenario_targets": "Přidejte řádek pro každou zvolenou topnou zónu, v °C. Pro více zón zopakujte stejnou přesnou vyslovenou frázi. Mění se pouze vybrané dostupné topné termostaty. Pravidla potvrzení nadále platí.",
           "comfort_temp": "Volitelné: teplota, na kterou se má zahřát. Nech prázdné, abyste mohli použít ten, na který je obvykle během dne nastaven.",
           "inside_sensors": "Volitelné: která pohybová čidla znamenají, že je někdo uvnitř. Nech prázdné, chceš-li použít reproduktory ve stejných patrech (zahradní a kamerové senzory se nepočítají). Používá se pro noční hlídky a časy vstávání.",
           "weekly_report": "V neděli večer dejte na časovou osu toho, co se dům dozvěděl a všiml si toho tento týden (zašlete na telefony).",
@@ -1127,6 +1131,9 @@
           "morning_briefing_quiet": "Vypnuto: někdo, kdo je vzhůru, než skončí klidná hodina, dostane instruktáž, jakmile skončí, když je poprvé spatřen v pohybu (v ranních zasedacích místnostech, je-li vybráno), a vše, co bylo přes noc uloženo, se do něj složí. Zapnuto: je dáno, jakmile jsou vidět, dokonce i v tichých hodinách, pouze z reproduktoru v dané místnosti."
         }
       }
+    },
+    "error": {
+      "invalid_heating_scenarios": "Přidejte řádek pro každou zvolenou topnou zónu, v °C. Pro více zón zopakujte stejnou přesnou vyslovenou frázi. Mění se pouze vybrané dostupné topné termostaty. Pravidla potvrzení nadále platí."
     }
   },
   "entity": {
@@ -1428,6 +1435,13 @@
         "off": "Vypnuto",
         "ask": "Nejdřív se zeptat",
         "auto": "Opravit, pokud to už dříve pomohlo"
+      }
+    },
+    "heating_scenario_row": {
+      "options": {
+        "phrase": "Přesná vyslovená fráze",
+        "entity_id": "Termostat",
+        "temperature": "Cíl (°C)"
       }
     }
   },

@@ -507,3 +507,31 @@ test("Settings search finds a translated page name without accents", options, ()
   assert.equal(await page.locator('#snav [data-id="checks"]').count(), 1);
   assert.deepEqual(errors, []);
 }));
+
+test("voice heating scenarios expose exact target rows only when enabled and retain them when disabled", options, () => inPage(async (browser) => {
+  const { page, errors } = await openSettings(browser);
+  await act(page, "goto", "heating");
+  const visible = () => page.evaluate(() => [...window.__panel.shadowRoot.querySelectorAll("ha-form")].some(f =>
+    f.schema?.some(row => row.name === "heating_scenario_targets")));
+  await page.waitForFunction(() => [...window.__panel.shadowRoot.querySelectorAll("ha-form")].some(f =>
+    f.schema?.some(row => row.name === "heating_scenarios")));
+  assert.equal(await visible(), false);
+  await page.evaluate(() => window.__edit("heating_scenarios", true));
+  await page.waitForFunction(() => [...window.__panel.shadowRoot.querySelectorAll("ha-form")].some(f =>
+    f.schema?.some(row => row.name === "heating_scenario_targets")));
+  const row = [{phrase:"Good morning", entity_id:"climate.heating", temperature:20}];
+  await page.evaluate(r => window.__edit("heating_scenario_targets", r), row);
+  await page.locator('.savebar [data-act="save"]').click();
+  await page.waitForFunction(() => /SAVED/.test(window.__panel.shadowRoot.getElementById("status").textContent));
+  assert.deepEqual(await page.evaluate(() => window.__saves.at(-1).data), {heating_scenarios:true, heating_scenario_targets:row});
+  await page.evaluate(() => window.__edit("heating_scenarios", false));
+  assert.equal(await visible(), false);
+  await page.locator('.savebar [data-act="save"]').click();
+  await page.waitForFunction(() => /SAVED/.test(window.__panel.shadowRoot.getElementById("status").textContent));
+  assert.deepEqual(await page.evaluate(() => window.__saves.at(-1).data), {heating_scenarios:false});
+  await page.evaluate(() => window.__edit("heating_scenarios", true));
+  await page.waitForFunction(() => [...window.__panel.shadowRoot.querySelectorAll("ha-form")].some(f =>
+    f.schema?.some(row => row.name === "heating_scenario_targets")));
+  assert.deepEqual(await page.evaluate(() => window.__panel._draft.heating_scenario_targets), row);
+  assert.deepEqual(errors, []);
+}));

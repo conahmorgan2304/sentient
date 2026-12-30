@@ -220,6 +220,8 @@
           "room_heating_history": "Rumvarmehistorik i Assist",
           "preheat": "Varm op, før folk er oppe",
           "heating_schedule": "Opvarmningsplan (indstillet på fanen Hus)",
+          "heating_scenarios": "Stemmestyrede varmescenarier",
+          "heating_scenario_targets": "Scenarietemperaturer",
           "comfort_temp": "Opvarmningstemperatur",
           "inside_sensors": "Bevægelsessensorer indeni",
           "weekly_report": "Ugentlig rapport",
@@ -734,6 +736,8 @@
           "room_heating_history": "Slået fra som standard. Engelsk Assist med login kan beskrive bevarede temperatur- og termostatmålinger for ét navngivet rum i morges eller i går morges. Vælg én termostat under varmezoner og en temperaturføler i Home Assistants områdeindstillinger. Ingen varmestyring eller ekstra historik.",
           "preheat": "Start opvarmningen tidligt, så den er på den sædvanlige temperatur, når folk normalt står op. En termostat med eget skema sættes på igen bagefter, og en, der er slukket, er slukket.",
           "heating_schedule": "Til: opvarmningstiderne lavet på fanen Hus kører (en termostat indstillet til en temperatur, eller slukket, ad gangen på valgte dage), og kun på de termostater, der er valgt der. Fra: ingen kører, og tidsplanen er skjult; de tider, du har gemt, gemmes og køres igen, når denne tændes igen.",
+          "heating_scenarios": "Valgfrit, slået fra som standard. Sætter Sentients varmeplaner og forvarmning på pause; gemte planer genoptages, når det slås fra. Manuelle ændringer, sikkerhedsregler, andre automatiseringer og termostatplaner gælder fortsat.",
+          "heating_scenario_targets": "Tilføj en række pr. valgt varmezone, i °C. Gentag præcis samme talte sætning for flere zoner. Kun valgte, tilgængelige varmetermostater ændres. Bekræftelsesregler gælder fortsat.",
           "comfort_temp": "Valgfrit: temperaturen at varme op til. Lad være tom for at bruge den, den normalt er indstillet til i løbet af dagen.",
           "inside_sensors": "Valgfrit: hvilke bevægelsessensorer betyder, at nogen er indeni. Lad være tomme for at bruge dem på samme etager som højttalerne (have- og kamerasensorer tæller ikke med). Bruges til nattevagt og stå op.",
           "weekly_report": "Søndag aften skal du sætte det, som huset har lært og bemærket i denne uge på tidslinjen (sendes til telefoner, hvis fordøjelser er).",
@@ -1127,6 +1131,9 @@
           "morning_briefing_quiet": "Slukket: nogen, der er på farten, inden de stille timer slutter, får briefingen, når de er overstået, første gang de ses i bevægelse (i morgenbriefinglokalerne, hvis det vælges), og alt, der opbevares natten over, bliver foldet ind i det. On: den gives, så snart de bliver set op, selv i stille timer, på netop det rums højttaler."
         }
       }
+    },
+    "error": {
+      "invalid_heating_scenarios": "Tilføj en række pr. valgt varmezone, i °C. Gentag præcis samme talte sætning for flere zoner. Kun valgte, tilgængelige varmetermostater ændres. Bekræftelsesregler gælder fortsat."
     }
   },
   "entity": {
@@ -1428,6 +1435,13 @@
         "off": "Slukket",
         "ask": "Spørg mig først",
         "auto": "Ret det, hvis det har virket før"
+      }
+    },
+    "heating_scenario_row": {
+      "options": {
+        "phrase": "Præcis talt sætning",
+        "entity_id": "Termostat",
+        "temperature": "Mål (°C)"
       }
     }
   },

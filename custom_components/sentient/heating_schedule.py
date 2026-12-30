@@ -25,7 +25,7 @@ from .const import (
     CONF_HEATING_REVERT,
     CONF_HEATING_REVERT_DAY,
     CONF_HEATING_REVERT_NIGHT,
-    CONF_HEATING_SCHEDULE,
+    CONF_HEATING_SCHEDULE, CONF_HEATING_SCENARIOS,
     CONF_NEVER_ENTITIES,
     DEFAULT_HEATING_NIGHT_TEMP,
     DEFAULT_HEATING_REVERT_DAY,
@@ -60,7 +60,7 @@ def wake_mode(state: Any) -> str | None:
 
 
 def enabled(options: dict[str, Any]) -> bool:
-    return bool(options.get(CONF_HEATING_SCHEDULE, False))
+    return bool(options.get(CONF_HEATING_SCHEDULE, False)) and not options.get(CONF_HEATING_SCENARIOS, False)
 
 
 def bounds(hass: HomeAssistant | None) -> tuple[float, float]:

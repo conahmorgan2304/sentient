@@ -220,6 +220,8 @@
           "room_heating_history": "Storico del riscaldamento della stanza in Assist",
           "preheat": "Scalda prima che le persone si alzino",
           "heating_schedule": "Programmazione del riscaldamento (impostata nella scheda Casa)",
+          "heating_scenarios": "Scenari di riscaldamento vocali",
+          "heating_scenario_targets": "Temperature degli scenari",
           "comfort_temp": "Temperatura di preriscaldamento",
           "inside_sensors": "Sensori di movimento interni",
           "weekly_report": "Rapporto settimanale",
@@ -734,6 +736,8 @@
           "room_heating_history": "Disattivato per impostazione predefinita. Assist in inglese con accesso effettuato può descrivere i dati conservati di temperatura e termostato di una stanza indicata questa mattina o ieri mattina. Scegli un termostato nelle zone di riscaldamento e un sensore di temperatura nelle impostazioni dell’area di Home Assistant. Nessun controllo del riscaldamento o storico aggiuntivo.",
           "preheat": "Avvia il riscaldamento in anticipo così è alla temperatura abituale quando le persone di solito si alzano. Un termostato con un proprio programma viene poi rimesso su di esso, e uno spento resta spento.",
           "heating_schedule": "Attivato: gli orari del riscaldamento creati nella scheda Casa vengono eseguiti (un termostato a una temperatura, o spento, a un orario nei giorni scelti), e solo sui termostati scelti lì. Disattivato: nessuno viene eseguito e il programma è nascosto; gli orari salvati restano e ripartono quando lo riattivi.",
+          "heating_scenarios": "Facoltativo, disattivato per impostazione predefinita. Sospende i programmi orari di Sentient e il preriscaldamento; i programmi salvati riprendono alla disattivazione. Modifiche manuali, regole di sicurezza, altre automazioni e orari dei termostati restano attivi.",
+          "heating_scenario_targets": "Aggiungi una riga per zona di riscaldamento selezionata, in °C. Ripeti la stessa frase pronunciata esatta per più zone. Vengono modificati solo i termostati di riscaldamento selezionati e disponibili. Le regole di conferma restano valide.",
           "comfort_temp": "Facoltativo: la temperatura da raggiungere. Lascia vuoto per usare quella a cui è di solito impostato durante il giorno.",
           "inside_sensors": "Facoltativo: quali sensori di movimento indicano che c'è qualcuno dentro. Lascia vuoto per usare quelli sugli stessi piani degli altoparlanti (i sensori del giardino e delle telecamere non contano). Usato per la guardia notturna e gli orari di risveglio.",
           "weekly_report": "La domenica sera, metti nella cronologia ciò che la casa ha imparato e notato questa settimana (inviato ai telefoni se lo sono le sintesi).",
@@ -1127,6 +1131,9 @@
           "morning_briefing_quiet": "Disattivato: chi è in piedi prima della fine delle ore di silenzio riceve il riepilogo quando sono finite, la prima volta che viene visto muoversi (nelle stanze del riepilogo mattutino, se scelte), e tutto ciò che è stato trattenuto durante la notte viene incluso. Attivato: viene dato appena lo si vede in piedi, anche nelle ore di silenzio, solo sull'altoparlante di quella stanza."
         }
       }
+    },
+    "error": {
+      "invalid_heating_scenarios": "Aggiungi una riga per zona di riscaldamento selezionata, in °C. Ripeti la stessa frase pronunciata esatta per più zone. Vengono modificati solo i termostati di riscaldamento selezionati e disponibili. Le regole di conferma restano valide."
     }
   },
   "entity": {
@@ -1428,6 +1435,13 @@
         "off": "Disattivato",
         "ask": "Chiedimi prima",
         "auto": "Ripara se ha già funzionato"
+      }
+    },
+    "heating_scenario_row": {
+      "options": {
+        "phrase": "Frase pronunciata esatta",
+        "entity_id": "Termostato",
+        "temperature": "Obiettivo (°C)"
       }
     }
   },

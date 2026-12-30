@@ -374,7 +374,7 @@ def _names(names: list[str]) -> tuple[str, str]:
 
 
 async def async_run_jobs(hass: HomeAssistant, control: Any, todo: list[Job], context: Context,
-                         language: str | None, *, followthrough: Any = None) -> dict[str, Any] | None:
+                         language: str | None, *, followthrough: Any = None, before_dispatch=None) -> dict[str, Any] | None:
     """Check, send and confirm what *todo* asks. None means "not for here", and nothing was sent.
 
     Returns {"text", "status", "entities", "name", "watched"}: status True only when every device reported the change;
@@ -392,8 +392,22 @@ async def async_run_jobs(hass: HomeAssistant, control: Any, todo: list[Job], con
         return None
     if _must_ask(control, actions, all(job.agreed for job in todo)):
         return None
+    if before_dispatch is not None and not before_dispatch():
+        return None
     calls, raised = [], set()
+    interrupted = False
     for job in todo:
+        if before_dispatch is not None:
+            # The first full preflight prevents a partial invalid plan; re-check
+            # permissions and current facts just before each individual dispatch.
+            try:
+                await control.validate([job.action], context)
+            except (ValueError, TypeError):
+                interrupted = True
+                break
+            if not before_dispatch() or _must_ask(control, [job.action], job.agreed):
+                interrupted = True
+                break
         domain = job.entity_id.split(".", 1)[0]
         service = job.action["action"]
         data = {"entity_id": job.entity_id, **{k: v for k, v in job.action.items() if k not in ("entity_id", "action")}}
@@ -404,6 +418,8 @@ async def async_run_jobs(hass: HomeAssistant, control: Any, todo: list[Job], con
             _LOGGER.debug("Sentient: local command for %s did not return cleanly", job.entity_id, exc_info=True)
             raised.add(job.entity_id)
         calls.append(verify.Call(job.entity_id, expected(domain, service, data), time.monotonic()))
+    if not calls:
+        return None
     settled = await verify.async_settle(hass, calls, slow=followthrough.slow() if followthrough is not None else ())
     outcomes = {o["entity_id"]: o for o in settled}
     for outcome in verify.failures(settled):
@@ -436,12 +452,14 @@ async def async_run_jobs(hass: HomeAssistant, control: Any, todo: list[Job], con
             judged = outcome or {"entity_id": job.entity_id, "want": call.want, "status": False,
                                  "offline": now is None or now.state in ("unavailable", "unknown"), "name": name}
             lines.append(verify.honest_line(judged, language))
-    if len(todo) > 1 and all(done):
+    if not interrupted and len(todo) > 1 and all(done) and all(j.kind == "power" and j.value == todo[0].value for j in todo):
         a, b = _names(names)
         text = phrases.label(ALL_ON if todo[0].value == "on" else ALL_OFF, language).format(a=a, b=b)
     else:
         text = " ".join(lines)
-    return {"text": text, "status": True if all(done) else False, "entities": [j.entity_id for j in todo],
+    if interrupted:
+        text += " " + phrases.label("I stopped before sending the rest of the requests.", language)
+    return {"text": text, "status": not interrupted and all(done), "entities": [j.entity_id for j in todo[:len(calls)]],
             "name": names[0] if len(names) == 1 else None,
             "watched": [o["entity_id"] for o in settled if o.get("watched")]}
 

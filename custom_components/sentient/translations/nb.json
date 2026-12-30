@@ -220,6 +220,8 @@
           "room_heating_history": "Romvarmehistorikk i Assist",
           "preheat": "Varm opp før folk er oppe",
           "heating_schedule": "Oppvarmingsplan (sett på fanen Hus)",
+          "heating_scenarios": "Stemmestyrte varmescenarioer",
+          "heating_scenario_targets": "Scenariotemperaturer",
           "comfort_temp": "Oppvarmingstemperatur",
           "inside_sensors": "Bevegelsessensorer inne",
           "weekly_report": "Ukentlig rapport",
@@ -734,6 +736,8 @@
           "room_heating_history": "Av som standard. Innlogget engelsk Assist kan beskrive bevarte temperatur- og termostatmeldinger for ett navngitt rom i morges eller i går morges. Velg én termostat i varmesonene og en temperaturføler i Home Assistants områdeinnstillinger. Ingen varmestyring eller ekstra historikk.",
           "preheat": "Start oppvarmingen tidlig, så den er på vanlig temperatur når folk vanligvis står opp. En termostat med egen tidsplan settes tilbake på den etterpå, og en som er slått av blir slått av.",
           "heating_schedule": "På: oppvarmingstidene som er laget på fanen Hus kjører (en termostat satt til en temperatur, eller av, om gangen på valgte dager), og kun på termostatene som er valgt der. Av: ingen kjører og tidsplanen er skjult; tidene du har lagret beholdes og kjøres igjen når denne slås på igjen.",
+          "heating_scenarios": "Valgfritt, av som standard. Pauser Sentients varmeplaner og forvarming; lagrede planer gjenopptas når funksjonen slås av. Manuelle endringer, sikkerhetsregler, andre automatiseringer og termostatplaner gjelder fortsatt.",
+          "heating_scenario_targets": "Legg til én rad per valgt varmesone, i °C. Gjenta nøyaktig samme talte frase for flere soner. Bare valgte, tilgjengelige varmetermostater endres. Bekreftelsesreglene gjelder fortsatt.",
           "comfort_temp": "Valgfritt: temperaturen å varme opp til. La stå tomt for å bruke den den vanligvis er satt til i løpet av dagen.",
           "inside_sensors": "Valgfritt: hvilke bevegelsessensorer betyr at noen er inne. La stå tomt for å bruke de i samme etasjer som høyttalerne (hage- og kamerasensorer teller ikke). Brukes til nattevakt og stå opp tider.",
           "weekly_report": "På søndagskvelder, legg det huset lærte og la merke til denne uken på tidslinjen (sendes til telefoner hvis sammendrag er).",
@@ -1127,6 +1131,9 @@
           "morning_briefing_quiet": "Av: noen som er på farten før stille timer slutter, får orienteringen når de er over, første gang de blir sett i bevegelse (i morgenbriefingrommene, hvis valgt), og alt som holdes over natten brettes inn i det. På: den gis så snart de blir sett opp, selv i stille timer, på akkurat det rommets høyttaler."
         }
       }
+    },
+    "error": {
+      "invalid_heating_scenarios": "Legg til én rad per valgt varmesone, i °C. Gjenta nøyaktig samme talte frase for flere soner. Bare valgte, tilgjengelige varmetermostater endres. Bekreftelsesreglene gjelder fortsatt."
     }
   },
   "entity": {
@@ -1428,6 +1435,13 @@
         "off": "Av",
         "ask": "Spør meg først",
         "auto": "Rett det hvis det har virket før"
+      }
+    },
+    "heating_scenario_row": {
+      "options": {
+        "phrase": "Nøyaktig talt frase",
+        "entity_id": "Termostat",
+        "temperature": "Mål (°C)"
       }
     }
   },

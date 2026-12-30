@@ -454,6 +454,7 @@
  "I couldn't find a matching unfinished discussion from this device and user in the last 24 hours. What would you like to discuss?": "لم أتمكن من العثور على مناقشة متطابقة غير مكتملة من هذا الجهاز والمستخدم خلال الـ 24 ساعة الماضية. ماذا تريد أن تناقش?",
  "I couldn't get a cropped snapshot. No full camera frame was sent.": "لم أتمكن من الحصول على لقطة مقتصة. لم تُرسَل صورة الكاميرا الكاملة.",
  "I couldn't match your voice to a profile this time.": "لم أتمكن من مطابقة صوتك مع الملف الشخصي هذه المرة.",
+ "I couldn't safely apply that heating scenario. No temperatures were changed.": "لم أتمكن من تطبيق سيناريو التدفئة بأمان. لم تتغير أي درجة حرارة.",
  "I couldn't tell what was on that camera.": "لم أستطع معرفة ما كان في تلك الكاميرا.",
  "I couldn't verify playback.": "لم أتمكن من التحقق من التشغيل.",
  "I couldn't verify that event on the shared calendars for the next 31 days.": "لم أتمكن من التحقق من هذا الحدث في التقاويم المشتركة للأيام الـ31 القادمة.",
@@ -483,6 +484,7 @@
  "I sent the request to {a} device(s), but haven't verified the result.": "لقد أرسلت الطلب إلى جهاز (أجهزة) {a}، لكن لم أتحقق من النتيجة.",
  "I still need an exact device name or temperature. Please start again with the full request.": "ما زلت بحاجة إلى اسم الجهاز أو درجة الحرارة بالضبط. يرجى البدء مرة أخرى بالطلب الكامل.",
  "I stopped the downstairs bedtime check.": "أوقفت فحص وقت النوم في الطابق السفلي.",
+ "I stopped before sending the rest of the requests.": "توقفت قبل إرسال الطلبات المتبقية.",
  "I stopped tracking downstairs bedtime. Any lights already switched off will stay off.": "توقفت عن تتبع وقت النوم في الطابق السفلي. ستبقى أي أضواء مطفأة بالفعل مطفأة.",
  "I tried to {a}, but it didn't work.": "حاولت {a}، لكنه لم ينجح.",
  "I was curious and it seemed a good moment to ask": "لقد كنت فضوليًا ويبدو أن هذه هي اللحظة المناسبة لطرح السؤال",
@@ -706,6 +708,7 @@
  "Play clip now works on iPhones.": "يعمل «تشغيل المقطع» الآن على أجهزة آيفون.",
  "Playback is unconfirmed after a timeout": "لم يُؤكد التشغيل بعد انتهاء المهلة",
  "Please make a fresh request before confirming an action.": "يرجى تقديم طلب جديد قبل تأكيد الإجراء.",
+ "Please finish the current request before asking for that heating scenario.": "يرجى إنهاء الطلب الحالي قبل طلب سيناريو التدفئة.",
  "Please start a fresh discussion.": "يرجى بدء مناقشة جديدة.",
  "Polish light-off replies use verified results, and written sensor alerts follow the house language.": "تستند ردود إطفاء الأضواء بالبولندية إلى النتائج المؤكدة، وتتبع تنبيهات المستشعر المكتوبة لغة المنزل.",
  "Polish wording fixes from a native speaker.": "تصحيحات للصياغة البولندية من متحدث أصلي.",
@@ -893,6 +896,7 @@
  "That didn't work.": "هذا لم ينجح.",
  "That doesn't look like a Sentient backup ({a})": "لا يبدو هذا نسخة احتياطية من Sentient ({a})",
  "That heating programme no longer exists": "لم يعد برنامج التدفئة هذا موجودًا",
+ "That heating scenario needs confirmation. Please ask for the individual temperatures explicitly.": "يتطلب سيناريو التدفئة تأكيداً. يرجى طلب درجات الحرارة الفردية صراحةً.",
  "That heating time is gone": "لم يعد وقت التدفئة هذا موجودًا",
  "That isn't a time": "هذا ليس وقتًا",
  "That offer changed or is no longer allowed; please ask again": "لقد تغير هذا العرض أو لم يعد مسموحًا به؛ من فضلك اسأل مرة أخرى",
@@ -2692,5 +2696,6 @@
  "I can't see any vehicles in the drawn area.": "لا أرى أي مركبات في المنطقة المحددة.",
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "محاولات بلا نص: {a} أُبلغ فيها عن نشاط صوتي · {b} لم يُسجّل فيها حدث نشاط · {c} غير معروفة",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "تحتفظ الذكريات المؤكدة بمدة صلاحيتها الصحيحة، وتبقى الحقائق المتشابهة والمختلفة منفصلة.",
- "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "تتم الإجابة محلياً عن المزيد من أسئلة حالة الأجهزة وأسئلة الطقس التالية مباشرة، وتعرض صحة الصوت أدلة النشاط للمحاولات بلا نص."
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "تتم الإجابة محلياً عن المزيد من أسئلة حالة الأجهزة وأسئلة الطقس التالية مباشرة، وتعرض صحة الصوت أدلة النشاط للمحاولات بلا نص.",
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "سيناريوهات تدفئة صوتية اختيارية: قل عبارة محددة لضبط درجات الحرارة في المناطق التي اخترتها بدلاً من استخدام جدول زمني."
 }

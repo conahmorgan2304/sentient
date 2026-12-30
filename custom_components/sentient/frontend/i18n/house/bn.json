@@ -454,6 +454,7 @@
  "I couldn't find a matching unfinished discussion from this device and user in the last 24 hours. What would you like to discuss?": "আমি গত 24 ঘন্টায় এই ডিভাইস এবং ব্যবহারকারীর থেকে একটি মিলিত অসমাপ্ত আলোচনা খুঁজে পাইনি৷ তুমি কি আলোচনা করতে চান?",
  "I couldn't get a cropped snapshot. No full camera frame was sent.": "কাটা ছবি পাওয়া যায়নি। ক্যামেরার পুরো ছবি পাঠানো হয়নি।",
  "I couldn't match your voice to a profile this time.": "আমি এই সময় একটি প্রোফাইলের সাথে তোমার ভয়েস মেলাতে পারে না.",
+ "I couldn't safely apply that heating scenario. No temperatures were changed.": "হিটিং দৃশ্যটি নিরাপদে প্রয়োগ করতে পারিনি। কোনো তাপমাত্রা বদলায়নি।",
  "I couldn't tell what was on that camera.": "ওই ক্যামেরায় কী ছিল তা আমি বুঝতে পারিনি।",
  "I couldn't verify playback.": "প্লেব্যাক নিশ্চিত করতে পারিনি।",
  "I couldn't verify that event on the shared calendars for the next 31 days.": "আগামী ৩১ দিনের শেয়ার করা ক্যালেন্ডারে ওই ইভেন্ট যাচাই করতে পারিনি।",
@@ -483,6 +484,7 @@
  "I sent the request to {a} device(s), but haven't verified the result.": "আমি অনুরোধটি {a} ডিভাইসে পাঠিয়েছি, কিন্তু ফলাফল যাচাই করিনি.",
  "I still need an exact device name or temperature. Please start again with the full request.": "আমার এখনও একটি সঠিক ডিভাইসের নাম বা তাপমাত্রা প্রয়োজন। সম্পূর্ণ অনুরোধের সাথে আবার শুরু করো.",
  "I stopped the downstairs bedtime check.": "আমি নিচতলার ঘুমের সময়ের পরীক্ষা থামিয়েছি।",
+ "I stopped before sending the rest of the requests.": "বাকি অনুরোধ পাঠানোর আগে থেমে গেছি।",
  "I stopped tracking downstairs bedtime. Any lights already switched off will stay off.": "আমি নিচে শোবার সময় ট্র্যাক করা বন্ধ. ইতিমধ্যে বন্ধ করা কোনো লাইট বন্ধ থাকবে.",
  "I tried to {a}, but it didn't work.": "আমি {a} করার চেষ্টা করেছি, কিন্তু এটি কাজ করেনি.",
  "I was curious and it seemed a good moment to ask": "আমি কৌতূহলী ছিলাম এবং জিজ্ঞাসা করার জন্য এটি একটি ভাল মুহূর্ত বলে মনে হয়েছিল",
@@ -706,6 +708,7 @@
  "Play clip now works on iPhones.": "আইফোনে এখন «ক্লিপ চালান» কাজ করে।",
  "Playback is unconfirmed after a timeout": "টাইমআউটের পরও প্লেব্যাক নিশ্চিত হয়নি",
  "Please make a fresh request before confirming an action.": "একটি কর্ম নিশ্চিত করার আগে একটি নতুন অনুরোধ করো.",
+ "Please finish the current request before asking for that heating scenario.": "হিটিং দৃশ্য চাওয়ার আগে বর্তমান অনুরোধ শেষ করুন।",
  "Please start a fresh discussion.": "একটি নতুন আলোচনা শুরু করো.",
  "Polish light-off replies use verified results, and written sensor alerts follow the house language.": "পোলিশ ভাষায় আলো বন্ধ করার উত্তর যাচাই করা ফলাফলের ওপর নির্ভর করে, আর লিখিত সেন্সর সতর্কতা বাড়ির ভাষায় দেখানো হয়।",
  "Polish wording fixes from a native speaker.": "একজন স্থানীয় ভাষাভাষীর কাছ থেকে পোলিশ শব্দচয়নের সংশোধন।",
@@ -893,6 +896,7 @@
  "That didn't work.": "যে কাজ করেনি.",
  "That doesn't look like a Sentient backup ({a})": "এটা Sentient-এর ব্যাকআপ বলে মনে হচ্ছে না ({a})",
  "That heating programme no longer exists": "ওই হিটিং প্রোগ্রাম আর নেই",
+ "That heating scenario needs confirmation. Please ask for the individual temperatures explicitly.": "হিটিং দৃশ্যের জন্য নিশ্চিতকরণ প্রয়োজন। আলাদা তাপমাত্রাগুলো স্পষ্ট করে বলুন।",
  "That heating time is gone": "ওই হিটিং সময় আর নেই",
  "That isn't a time": "এটা কোনো সময় নয়",
  "That offer changed or is no longer allowed; please ask again": "সেই অফারটি পরিবর্তিত হয়েছে বা আর অনুমোদিত নয়; আবার জিজ্ঞেস করো",
@@ -2692,5 +2696,6 @@
  "I can't see any vehicles in the drawn area.": "আঁকা এলাকার মধ্যে কোনও গাড়ি দেখতে পাচ্ছি না।",
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "লেখা ছাড়া রান: {a}টিতে কণ্ঠস্বরের সক্রিয়তা রিপোর্ট হয়েছে · {b}টিতে সক্রিয়তার ঘটনা রেকর্ড হয়নি · {c}টি অজানা",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "নিশ্চিত স্মৃতি সঠিক মেয়াদ ধরে রাখে এবং অনুরূপ কিন্তু ভিন্ন তথ্য আলাদা থাকে।",
- "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "আরও ডিভাইসের অবস্থার প্রশ্ন ও ঠিক পরের আবহাওয়ার প্রশ্নের উত্তর স্থানীয়ভাবে দেওয়া হয়, এবং ভয়েস হেলথ লেখাহীন রানের সক্রিয়তার প্রমাণ দেখায়।"
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "আরও ডিভাইসের অবস্থার প্রশ্ন ও ঠিক পরের আবহাওয়ার প্রশ্নের উত্তর স্থানীয়ভাবে দেওয়া হয়, এবং ভয়েস হেলথ লেখাহীন রানের সক্রিয়তার প্রমাণ দেখায়।",
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "ঐচ্ছিক ভয়েস হিটিং দৃশ্য: সময়সূচির বদলে সঠিক বাক্য বলে নির্বাচিত জোনের তাপমাত্রা নির্ধারণ করুন।"
 }

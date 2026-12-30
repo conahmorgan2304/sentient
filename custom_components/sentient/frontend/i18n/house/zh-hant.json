@@ -454,6 +454,7 @@
  "I couldn't find a matching unfinished discussion from this device and user in the last 24 hours. What would you like to discuss?": "我在過去 24 小時內找不到此設備和用戶的匹配的未完成討論。您想討論什麼?",
  "I couldn't get a cropped snapshot. No full camera frame was sent.": "我沒能取得裁切後的快照。未傳送完整的攝影機畫面。",
  "I couldn't match your voice to a profile this time.": "這次我無法將你的聲音與個人資料匹配。",
+ "I couldn't safely apply that heating scenario. No temperatures were changed.": "無法安全套用該暖氣情境。未變更任何溫度。",
  "I couldn't tell what was on that camera.": "我看不出該攝影機拍到了什麼。",
  "I couldn't verify playback.": "我無法確認是否已播放。",
  "I couldn't verify that event on the shared calendars for the next 31 days.": "我無法在未來 31 天的共享日曆中確認該事件。",
@@ -483,6 +484,7 @@
  "I sent the request to {a} device(s), but haven't verified the result.": "我向 {a} 設備發送了請求，但尚未驗證結果。",
  "I still need an exact device name or temperature. Please start again with the full request.": "我仍然需要準確的設備名稱或溫度。請重新開始完整的請求。",
  "I stopped the downstairs bedtime check.": "我已停止樓下的就寢檢查。",
+ "I stopped before sending the rest of the requests.": "我在傳送其餘要求前停止了。",
  "I stopped tracking downstairs bedtime. Any lights already switched off will stay off.": "我不再追蹤樓下的就寢時間。所有已關閉的燈都將保持關閉狀態。",
  "I tried to {a}, but it didn't work.": "我嘗試了{a}，但沒有成功。",
  "I was curious and it seemed a good moment to ask": "我很好奇，現在似乎是問問題的好時機",
@@ -706,6 +708,7 @@
  "Play clip now works on iPhones.": "「播放片段」現在可在 iPhone 上使用。",
  "Playback is unconfirmed after a timeout": "超時後仍未確認播放",
  "Please make a fresh request before confirming an action.": "請在確認操作之前提出新的請求。",
+ "Please finish the current request before asking for that heating scenario.": "請先完成目前的要求，再要求該暖氣情境。",
  "Please start a fresh discussion.": "請開始新的討論。",
  "Polish light-off replies use verified results, and written sensor alerts follow the house language.": "波蘭語的關燈回覆依據已確認的結果，感測器文字警示則使用住家的語言。",
  "Polish wording fixes from a native speaker.": "來自母語使用者的波蘭語措辭修正。",
@@ -893,6 +896,7 @@
  "That didn't work.": "那不起作用。",
  "That doesn't look like a Sentient backup ({a})": "這看起來不像 Sentient 備份（{a}）",
  "That heating programme no longer exists": "該供暖方案已不存在",
+ "That heating scenario needs confirmation. Please ask for the individual temperatures explicitly.": "該暖氣情境需要確認。請明確要求各個溫度。",
  "That heating time is gone": "該供暖時間已不存在",
  "That isn't a time": "這不是時間",
  "That offer changed or is no longer allowed; please ask again": "此優惠已更改或不再允許；請再問一次",
@@ -2692,5 +2696,6 @@
  "I can't see any vehicles in the drawn area.": "我在劃定區域內沒有看到車輛。",
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "無文字執行：{a} 次回報有語音活動 · {b} 次未記錄活動事件 · {c} 次未知",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "已確認的記憶保留正確的有效期，相似但不同的事實會分開保存。",
- "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "更多裝置狀態問題及緊接著的天氣追問可在本機回答，語音健康會顯示無文字執行的活動記錄。"
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "更多裝置狀態問題及緊接著的天氣追問可在本機回答，語音健康會顯示無文字執行的活動記錄。",
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "選用語音暖氣情境：說出準確詞句即可設定選定區域的溫度，不必使用定時排程。"
 }

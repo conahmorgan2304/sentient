@@ -454,6 +454,7 @@
  "I couldn't find a matching unfinished discussion from this device and user in the last 24 hours. What would you like to discuss?": "Δεν μπόρεσα να βρω αντίστοιχη ημιτελή συζήτηση από αυτήν τη συσκευή και τον χρήστη τις τελευταίες 24 ώρες. Τι θα θέλατε να συζητήσουμε?",
  "I couldn't get a cropped snapshot. No full camera frame was sent.": "Δεν μπόρεσα να λάβω περικομμένο στιγμιότυπο. Δεν στάλθηκε ολόκληρη η εικόνα της κάμερας.",
  "I couldn't match your voice to a profile this time.": "Αυτή τη φορά δεν μπόρεσα να ταιριάξω τη φωνή σου με ένα προφίλ.",
+ "I couldn't safely apply that heating scenario. No temperatures were changed.": "Δεν μπόρεσα να εφαρμόσω με ασφάλεια το σενάριο θέρμανσης. Δεν άλλαξε καμία θερμοκρασία.",
  "I couldn't tell what was on that camera.": "Δεν κατάλαβα τι υπήρχε σε αυτή την κάμερα.",
  "I couldn't verify playback.": "Δεν μπόρεσα να επιβεβαιώσω την αναπαραγωγή.",
  "I couldn't verify that event on the shared calendars for the next 31 days.": "Δεν μπόρεσα να επιβεβαιώσω αυτό το συμβάν στα κοινόχρηστα ημερολόγια των επόμενων 31 ημερών.",
@@ -483,6 +484,7 @@
  "I sent the request to {a} device(s), but haven't verified the result.": "Έστειλα το αίτημα στις συσκευές {a}, αλλά δεν έχω επαληθεύσει το αποτέλεσμα.",
  "I still need an exact device name or temperature. Please start again with the full request.": "Χρειάζομαι ακόμα ένα ακριβές όνομα συσκευής ή θερμοκρασία. Ξεκίνα ξανά με το πλήρες αίτημα.",
  "I stopped the downstairs bedtime check.": "Σταμάτησα τον έλεγχο ώρας ύπνου στο ισόγειο.",
+ "I stopped before sending the rest of the requests.": "Σταμάτησα πριν στείλω τα υπόλοιπα αιτήματα.",
  "I stopped tracking downstairs bedtime. Any lights already switched off will stay off.": "Σταμάτησα να παρακολουθώ την ώρα του ύπνου στον κάτω όροφο. Τυχόν φώτα που έχουν ήδη σβήσει θα παραμείνουν σβηστά.",
  "I tried to {a}, but it didn't work.": "Προσπάθησα να {a}, αλλά δεν λειτούργησε.",
  "I was curious and it seemed a good moment to ask": "Ήμουν περίεργος και μου φάνηκε καλή στιγμή να ρωτήσω",
@@ -706,6 +708,7 @@
  "Play clip now works on iPhones.": "Η αναπαραγωγή κλιπ λειτουργεί πλέον και στα iPhone.",
  "Playback is unconfirmed after a timeout": "Η αναπαραγωγή δεν επιβεβαιώθηκε μετά από λήξη χρόνου",
  "Please make a fresh request before confirming an action.": "Κάντε ένα νέο αίτημα πριν επιβεβαιώσετε μια ενέργεια.",
+ "Please finish the current request before asking for that heating scenario.": "Ολοκληρώστε το τρέχον αίτημα πριν ζητήσετε το σενάριο θέρμανσης.",
  "Please start a fresh discussion.": "Παρακαλώ ξεκίνα μια νέα συζήτηση.",
  "Polish light-off replies use verified results, and written sensor alerts follow the house language.": "Οι πολωνικές απαντήσεις για το σβήσιμο των φώτων βασίζονται σε επιβεβαιωμένα αποτελέσματα, ενώ οι γραπτές ειδοποιήσεις των αισθητήρων ακολουθούν τη γλώσσα του σπιτιού.",
  "Polish wording fixes from a native speaker.": "Διορθώσεις διατύπωσης στα πολωνικά από φυσικό ομιλητή.",
@@ -893,6 +896,7 @@
  "That didn't work.": "Αυτό δεν λειτούργησε.",
  "That doesn't look like a Sentient backup ({a})": "Αυτό δεν μοιάζει με αντίγραφο ασφαλείας του Sentient ({a})",
  "That heating programme no longer exists": "Αυτό το πρόγραμμα θέρμανσης δεν υπάρχει πια",
+ "That heating scenario needs confirmation. Please ask for the individual temperatures explicitly.": "Το σενάριο θέρμανσης χρειάζεται επιβεβαίωση. Ζητήστε ρητά τις επιμέρους θερμοκρασίες.",
  "That heating time is gone": "Αυτή η ώρα θέρμανσης δεν υπάρχει πια",
  "That isn't a time": "Αυτό δεν είναι ώρα",
  "That offer changed or is no longer allowed; please ask again": "Αυτή η προσφορά άλλαξε ή δεν επιτρέπεται πλέον. ρώτησε ξανά",
@@ -2692,5 +2696,6 @@
  "I can't see any vehicles in the drawn area.": "Δεν βλέπω οχήματα στη σχεδιασμένη περιοχή.",
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Εκτελέσεις χωρίς κείμενο: {a} με αναφερόμενη φωνητική δραστηριότητα · {b} χωρίς καταγεγραμμένο συμβάν δραστηριότητας · {c} άγνωστες",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Οι επιβεβαιωμένες αναμνήσεις διατηρούν τη σωστή διάρκεια ισχύος τους και παρόμοια αλλά διαφορετικά γεγονότα παραμένουν χωριστά.",
- "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Περισσότερες ερωτήσεις κατάστασης συσκευών και άμεσες επόμενες ερωτήσεις για τον καιρό απαντώνται τοπικά και η υγεία φωνής δείχνει στοιχεία δραστηριότητας για εκτελέσεις χωρίς κείμενο."
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Περισσότερες ερωτήσεις κατάστασης συσκευών και άμεσες επόμενες ερωτήσεις για τον καιρό απαντώνται τοπικά και η υγεία φωνής δείχνει στοιχεία δραστηριότητας για εκτελέσεις χωρίς κείμενο.",
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Προαιρετικά φωνητικά σενάρια θέρμανσης: πείτε μια ακριβή φράση για να ορίσετε τις θερμοκρασίες των επιλεγμένων ζωνών αντί για χρονοδιάγραμμα."
 }

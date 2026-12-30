@@ -1633,6 +1633,18 @@ class BackedUpAgent(conversation.ConversationEntity):
             if (enabled := await self._house_heating_enabled(user_input, options, privacy)) is not None:
                 self._carry.pop(owner, None)
                 return enabled
+        # A configured exact phrase is an explicit heating request, never an AI guess
+        # or a time trigger. A matched but blocked scenario must not fall through to AI.
+        from .heating_scenarios import targets as scenario_targets, BUSY as SCENARIO_BUSY, REFUSED as SCENARIO_REFUSED
+
+        if not (explicit or synthetic) and (scenario := scenario_targets(options, user_input.text)) is not None:
+            if (cautious or changed_speaker or foreign_session or self._guest() or (TURN.get(None) or {}).get("overheard")
+                    or voice_id.private_history(rt, user_input.device_id)):
+                return await self._localise_result(self._plain_reply(user_input, SCENARIO_REFUSED), user_input)
+            if history_busy or pending_alarm in getattr(rt, "alarm_confirmations", {}):
+                return await self._localise_result(self._plain_reply(user_input, SCENARIO_BUSY), user_input)
+            self._carry.pop(owner, None)
+            return await self._heating_scenario(user_input, options, privacy, scenario)
         if not (explicit or synthetic or cautious or changed_speaker or foreign_session or busy
                 or pending_alarm in getattr(rt, "alarm_confirmations", {})
                 or voice_id.private_history(rt, user_input.device_id)):
@@ -2302,7 +2314,24 @@ class BackedUpAgent(conversation.ConversationEntity):
                             if pending["turn"] >= session.turn or pending["expires"] <= dt_util.utcnow():
                                 return self._reply(user_input, session, "That confirmation has expired; please ask again")
                             return self._reply(user_input, session, complete(), session.active)
-                        result = await rt.control.confirm(session, user_input.context)
+                        if (scenario := session.pending.get("heating_scenario")) is not None:
+                            from . import heating_scenarios as scenarios
+                            original, rows = scenario
+                            if (self._guest() or private_history(rt, user_input.device_id)
+                                    or scenarios.targets(opts, original) != rows
+                                    or scenarios.safety_holds(rt, rows)
+                                    or not scenarios.jobs(self.hass, opts, rows)):
+                                session.pending = None
+                                session.question = ""
+                                return self._reply(user_input, session, scenarios.REFUSED)
+                            result = await rt.control.confirm(
+                                session, user_input.context,
+                                before_dispatch=lambda: self._options() is opts and not self._guest()
+                                and not private_history(rt, user_input.device_id)
+                                and scenarios.targets(opts, original) == rows and not scenarios.safety_holds(rt, rows)
+                                and bool(scenarios.jobs(self.hass, opts, rows)))
+                        else:
+                            result = await rt.control.confirm(session, user_input.context)
                         session.question = ""
                         return self._reply(user_input, session, self._action_text(result), session.active)
                     session.pending = None  # a rejection, correction or topic change invalidates the old plan
@@ -3235,6 +3264,79 @@ class BackedUpAgent(conversation.ConversationEntity):
             "voice", text, "Done by Sentient without the AI; the speaker's own report was checked.",
             evidence="verified" if confirmed else "attempted")
         return self._instant_reply(user_input, text)
+
+    async def _heating_scenario(self, user_input, options, privacy, rows):
+        """Apply only the user's saved targets, preserving existing confirmation rules."""
+        from homeassistant.auth.permissions.const import POLICY_READ
+        from . import heating_scenarios as scenarios
+        from .conversation_quality import TURN
+        from .local_commands import async_run_jobs, _must_ask
+        from .voice_id import private_history
+
+        rt = self._entry.runtime_data
+        def reply(text):
+            return self._plain_reply(user_input, text)
+
+        if not rows or not (user_input.context.user_id or (TURN.get(None) or {}).get("assist_pipeline")):
+            return await self._localise_result(reply(scenarios.REFUSED), user_input)
+        if user_id := user_input.context.user_id:
+            user = await self.hass.auth.async_get_user(user_id)
+            if user is None or not user.is_active or not all(user.permissions.check_entity(e, POLICY_READ) for e, _ in rows):
+                return await self._localise_result(reply(scenarios.REFUSED), user_input)
+
+        def current():
+            return (self._options() is options and self._history_generation() == privacy and not self._guest()
+                    and not private_history(rt, user_input.device_id)
+                    and scenarios.targets(options, user_input.text) == rows
+                    and not scenarios.safety_holds(rt, rows)
+                    and bool(scenarios.jobs(self.hass, options, rows)))
+
+        todo = scenarios.jobs(self.hass, options, rows)
+        if not todo or not current():
+            return await self._localise_result(reply(scenarios.REFUSED), user_input)
+        actions = [j.action for j in todo]
+        try:
+            await rt.control.validate(actions, user_input.context)
+        except (ValueError, TypeError):
+            return await self._localise_result(reply(scenarios.REFUSED), user_input)
+        if not current():
+            return await self._localise_result(reply(scenarios.REFUSED), user_input)
+        if _must_ask(rt.control, actions, all(j.agreed for j in todo)):
+            # Reuse the existing guarded confirmation machinery. Do not invent a
+            # confirmation that can be accepted outside a live authorised session.
+            if not options.get(CONF_GUARDED) or not self._guarded_configuration():
+                return await self._localise_result(reply(scenarios.CONFIRM_DIRECT), user_input)
+            session = rt.sessions.get(user_input)
+            async with session.lock:
+                if session.pending or session.clarification or session.closed or not current():
+                    return await self._localise_result(reply(scenarios.BUSY), user_input)
+                session.running = True
+                token = current_session.set(session)
+                try:
+                    rt.sessions.begin(session, user_input.text, self._reply_language(user_input))
+                    session.authorised = True
+                    session.command_turn = True
+                    result = await rt.control.propose(session, actions, user_input.context, before_dispatch=current)
+                    if result.get("status") == "awaiting_confirmation":
+                        session.pending["heating_scenario"] = (user_input.text, rows)
+                        return await self._localise_result(self._reply(user_input, session, result["question"], True), user_input)
+                    return await self._localise_result(self._reply(user_input, session, self._action_text(result)), user_input)
+                finally:
+                    session.authorised = False
+                    current_session.reset(token)
+                    session.running = False
+        outcome = await async_run_jobs(self.hass, rt.control, todo, user_input.context,
+                                       self._reply_language(user_input) or user_input.language,
+                                       followthrough=getattr(rt, "followthrough", None), before_dispatch=current)
+        if outcome is None:
+            return await self._localise_result(reply(scenarios.REFUSED), user_input)
+        if (meta := TURN.get(None)) is not None:
+            meta["instant"] = True
+        if self._history_generation() != privacy or self._guest() or private_history(rt, user_input.device_id):
+            return reply(outcome["text"])
+        rt.timeline.add("voice", outcome["text"], "Configured heating scenario, verified from thermostat reports.",
+                        evidence="verified" if outcome["status"] else "attempted")
+        return self._instant_reply(user_input, outcome["text"])
 
     async def _local_command(self, user_input, options, privacy):
         """A plain command for named devices (on/off, a brightness, a heating temperature, several at once), done

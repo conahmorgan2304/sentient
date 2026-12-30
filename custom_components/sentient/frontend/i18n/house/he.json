@@ -454,6 +454,7 @@
  "I couldn't find a matching unfinished discussion from this device and user in the last 24 hours. What would you like to discuss?": "לא הצלחתי למצוא דיון לא גמור תואם מהמכשיר ומהמשתמש הזה ב-24 השעות האחרונות. על מה תרצה לדון?",
  "I couldn't get a cropped snapshot. No full camera frame was sent.": "לא הצלחתי לקבל תמונה חתוכה. לא נשלחה תמונה מלאה מהמצלמה.",
  "I couldn't match your voice to a profile this time.": "לא הצלחתי להתאים את הקול שלך לפרופיל הפעם.",
+ "I couldn't safely apply that heating scenario. No temperatures were changed.": "לא הצלחתי להפעיל בבטחה את תרחיש החימום. לא שונו טמפרטורות.",
  "I couldn't tell what was on that camera.": "לא הצלחתי להבין מה היה במצלמה הזאת.",
  "I couldn't verify playback.": "לא הצלחתי לאמת את הנגינה.",
  "I couldn't verify that event on the shared calendars for the next 31 days.": "לא הצלחתי לאמת את האירוע הזה ביומנים המשותפים ל-31 הימים הבאים.",
@@ -483,6 +484,7 @@
  "I sent the request to {a} device(s), but haven't verified the result.": "שלחתי את הבקשה למכשיר(ים) של {a}, אך לא אימתתי את התוצאה.",
  "I still need an exact device name or temperature. Please start again with the full request.": "אני עדיין צריך שם או טמפרטורה מדויקת של המכשיר. אנא התחל שוב עם הבקשה המלאה.",
  "I stopped the downstairs bedtime check.": "עצרתי את בדיקת השינה בקומה התחתונה.",
+ "I stopped before sending the rest of the requests.": "עצרתי לפני שליחת יתר הבקשות.",
  "I stopped tracking downstairs bedtime. Any lights already switched off will stay off.": "הפסקתי לעקוב אחר שעת השינה למטה. כל האורות שכבר כבויים יישארו כבויים.",
  "I tried to {a}, but it didn't work.": "ניסיתי {a}, אבל זה לא עבד.",
  "I was curious and it seemed a good moment to ask": "הייתי סקרן וזה נראה לי רגע טוב לשאול",
@@ -706,6 +708,7 @@
  "Play clip now works on iPhones.": "הפעלת הקליפ פועלת עכשיו גם באייפון.",
  "Playback is unconfirmed after a timeout": "ההשמעה לא אושרה אחרי פסק זמן",
  "Please make a fresh request before confirming an action.": "אנא שלח בקשה חדשה לפני אישור פעולה.",
+ "Please finish the current request before asking for that heating scenario.": "סיימו את הבקשה הנוכחית לפני בקשת תרחיש החימום.",
  "Please start a fresh discussion.": "נא לפתוח דיון חדש.",
  "Polish light-off replies use verified results, and written sensor alerts follow the house language.": "תשובות בפולנית לכיבוי אורות מבוססות על תוצאות מאומתות, והתרעות חיישנים כתובות מוצגות בשפת הבית.",
  "Polish wording fixes from a native speaker.": "תיקוני ניסוח בפולנית מדובר ילידי.",
@@ -893,6 +896,7 @@
  "That didn't work.": "זה לא עבד.",
  "That doesn't look like a Sentient backup ({a})": "זה לא נראה כמו גיבוי של Sentient ({a})",
  "That heating programme no longer exists": "תוכנית החימום הזו כבר לא קיימת",
+ "That heating scenario needs confirmation. Please ask for the individual temperatures explicitly.": "תרחיש החימום דורש אישור. בקשו במפורש את הטמפרטורות בנפרד.",
  "That heating time is gone": "שעת החימום הזו כבר לא קיימת",
  "That isn't a time": "זו לא שעה",
  "That offer changed or is no longer allowed; please ask again": "הצעה זו השתנתה או אינה מותרת עוד; בבקשה תשאל שוב",
@@ -2692,5 +2696,6 @@
  "I can't see any vehicles in the drawn area.": "לא נראים כלי רכב באזור המסומן.",
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "הרצות ללא טקסט: {a} עם דיווח על פעילות קולית · {b} ללא אירוע פעילות מתועד · {c} לא ידועות",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "זיכרונות שאומתו שומרים על משך התוקף הנכון, ועובדות דומות אך שונות נשמרות בנפרד.",
- "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "יותר שאלות על מצב מכשירים ושאלות המשך מיידיות על מזג האוויר נענות מקומית, ובריאות הקול מציגה עדויות לפעילות בהרצות ללא טקסט."
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "יותר שאלות על מצב מכשירים ושאלות המשך מיידיות על מזג האוויר נענות מקומית, ובריאות הקול מציגה עדויות לפעילות בהרצות ללא טקסט.",
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "תרחישי חימום קוליים אופציונליים: אמרו משפט מדויק לקביעת הטמפרטורות באזורים שבחרתם במקום להשתמש בלוח זמנים."
 }

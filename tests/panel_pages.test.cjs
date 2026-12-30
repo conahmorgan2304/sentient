@@ -776,3 +776,19 @@ test("Security media drilldown honours exact backend links and clears stale sele
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 });
+
+test("House heating card reports when voice scenarios pause timed heating", { skip: !chromium && !process.env.CI && "playwright isn't installed" }, async () => {
+  const fixture = JSON.parse(fs.readFileSync(FIXTURES[1], "utf8"));
+  assert.equal(fixture.answers.find(row => row.request.type === "sentient/heating").result.scenario_mode, true);
+  const browser = await chromium.launch();
+  try {
+    const { page, errors } = await openPage(browser, fixture, true);
+    await page.evaluate(() => window.__panel._show("house", true));
+    await page.waitForFunction(() => window.__panel.shadowRoot.getElementById("heat")?.textContent.includes("Voice heating scenarios active; timed heating paused."));
+    assert.equal(await page.locator('#heat [data-act="prognew"]').count(), 0);
+    assert.equal(await page.locator('#heat [data-act="goto"][data-id="heating"]').count(), 1);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});

@@ -220,6 +220,8 @@
           "room_heating_history": "Historia ogrzewania pomieszczenia w Assist",
           "preheat": "Nagrzewaj przed wstaniem domowników",
           "heating_schedule": "Harmonogram ogrzewania (ustawiany na karcie Dom)",
+          "heating_scenarios": "Scenariusze ogrzewania głosem",
+          "heating_scenario_targets": "Temperatury scenariuszy",
           "comfort_temp": "Temperatura nagrzewania",
           "inside_sensors": "Czujniki ruchu w środku",
           "weekly_report": "Raport tygodniowy",
@@ -734,6 +736,8 @@
           "room_heating_history": "Domyślnie wyłączone. Po zalogowaniu anglojęzyczny Assist może opisać zachowane dane temperatury i termostatu jednego wskazanego pomieszczenia z dzisiejszego lub wczorajszego rana. Wybierz jeden termostat w strefach ogrzewania i czujnik temperatury w ustawieniach obszaru Home Assistant. Bez sterowania ogrzewaniem i dodatkowej historii.",
           "preheat": "Włączaj ogrzewanie wcześniej, by było ciepło, zanim ludzie zwykle wstają. Termostat z własnym harmonogramem jest potem do niego przywracany, a wyłączony zostaje wyłączony.",
           "heating_schedule": "Wł.: działają godziny ogrzewania ustawione na karcie Dom (termostat na daną temperaturę lub wyłączony, o danej porze w wybrane dni), i tylko na wybranych tam termostatach. Wył.: żadne nie działają, a harmonogram jest ukryty; zapisane godziny zostają i znów działają po włączeniu.",
+          "heating_scenarios": "Opcjonalne, domyślnie wyłączone. Wstrzymuje harmonogramy ogrzewania i wstępne nagrzewanie Sentient; zapisane harmonogramy wznawiają się po wyłączeniu. Zmiany ręczne, reguły bezpieczeństwa, inne automatyzacje i harmonogramy termostatów pozostają aktywne.",
+          "heating_scenario_targets": "Dodaj wiersz dla każdej wybranej strefy grzewczej, z temperaturą w °C. Powtórz dokładnie tę samą wypowiadaną frazę dla kilku stref. Zmieniane są tylko wybrane, dostępne termostaty grzewcze. Reguły potwierdzania nadal obowiązują.",
           "comfort_temp": "Opcjonalnie: temperatura nagrzania. Zostaw puste, by użyć tej, na którą zwykle jest ustawiony w ciągu dnia.",
           "inside_sensors": "Opcjonalnie: które czujniki ruchu oznaczają, że ktoś jest w środku. Zostaw puste, by użyć tych na tych samych piętrach co głośniki (czujniki ogrodowe i kamer się nie liczą). Używane do nocnej straży i godzin wstawania.",
           "weekly_report": "W niedzielne wieczory umieść na osi czasu, czego dom się nauczył i co zauważył w tym tygodniu (wysyłane na telefony, jeśli streszczenia są).",
@@ -1127,6 +1131,9 @@
           "morning_briefing_quiet": "Wył.: ktoś, kto wstał przed końcem godzin ciszy, dostaje podsumowanie po ich zakończeniu, przy pierwszym zauważonym ruchu (w pokojach porannego podsumowania, jeśli wybrano), a wszystko zachowane w nocy jest do niego dołączane. Wł.: jest podawane, gdy tylko ktoś zostanie zauważony na nogach, nawet w godzinach ciszy, tylko na głośniku tego pokoju."
         }
       }
+    },
+    "error": {
+      "invalid_heating_scenarios": "Dodaj wiersz dla każdej wybranej strefy grzewczej, z temperaturą w °C. Powtórz dokładnie tę samą wypowiadaną frazę dla kilku stref. Zmieniane są tylko wybrane, dostępne termostaty grzewcze. Reguły potwierdzania nadal obowiązują."
     }
   },
   "entity": {
@@ -1428,6 +1435,13 @@
         "off": "Wył.",
         "ask": "Najpierw zapytaj",
         "auto": "Napraw, jeśli wcześniej to zadziałało"
+      }
+    },
+    "heating_scenario_row": {
+      "options": {
+        "phrase": "Dokładna wypowiadana fraza",
+        "entity_id": "Termostat",
+        "temperature": "Cel (°C)"
       }
     }
   },

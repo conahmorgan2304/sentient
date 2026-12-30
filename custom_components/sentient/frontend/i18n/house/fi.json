@@ -454,6 +454,7 @@
  "I couldn't find a matching unfinished discussion from this device and user in the last 24 hours. What would you like to discuss?": "En löytänyt vastaavaa keskeneräistä keskustelua tältä laitteelta ja käyttäjältä viimeisen 24 tunnin aikana. Mistä haluaisit keskustella?",
  "I couldn't get a cropped snapshot. No full camera frame was sent.": "En saanut rajattua kuvaa. Koko kamerakuvaa ei lähetetty.",
  "I couldn't match your voice to a profile this time.": "En pystynyt yhdistämään ääntäsi profiiliin tällä kertaa.",
+ "I couldn't safely apply that heating scenario. No temperatures were changed.": "Lämmitystilannetta ei voitu ottaa turvallisesti käyttöön. Lämpötiloja ei muutettu.",
  "I couldn't tell what was on that camera.": "En pystynyt kertomaan, mitä kamerassa oli.",
  "I couldn't verify playback.": "En voinut vahvistaa toistoa.",
  "I couldn't verify that event on the shared calendars for the next 31 days.": "En voinut vahvistaa tapahtumaa jaetuista kalentereista seuraavalle 31 päivälle.",
@@ -483,6 +484,7 @@
  "I sent the request to {a} device(s), but haven't verified the result.": "Lähetin pyynnön {a} laitteelle, mutta en ole varmistanut tulosta.",
  "I still need an exact device name or temperature. Please start again with the full request.": "Tarvitsen silti laitteen tarkan nimen tai lämpötilan. Aloita uudelleen täydellä pyynnöllä.",
  "I stopped the downstairs bedtime check.": "Lopetin alakerran nukkumaanmenon tarkistuksen.",
+ "I stopped before sending the rest of the requests.": "Pysähdyin ennen jäljellä olevien pyyntöjen lähettämistä.",
  "I stopped tracking downstairs bedtime. Any lights already switched off will stay off.": "Lopetin alakerran nukkumaanmenoajan seuraamisen. Kaikki jo sammutetut valot jäävät pois päältä.",
  "I tried to {a}, but it didn't work.": "Yritin {a}:tä, mutta se ei toiminut.",
  "I was curious and it seemed a good moment to ask": "Olin utelias ja tuntui hyvältä hetkeltä kysyä",
@@ -706,6 +708,7 @@
  "Play clip now works on iPhones.": "Klipin toisto toimii nyt iPhonella.",
  "Playback is unconfirmed after a timeout": "Toisto vahvistamatta aikakatkaisun jälkeen",
  "Please make a fresh request before confirming an action.": "Tee uusi pyyntö ennen toiminnon vahvistamista.",
+ "Please finish the current request before asking for that heating scenario.": "Viimeistele nykyinen pyyntö ennen lämmitystilanteen pyytämistä.",
  "Please start a fresh discussion.": "Aloita uusi keskustelu.",
  "Polish light-off replies use verified results, and written sensor alerts follow the house language.": "Puolankieliset vastaukset valojen sammuttamiseen perustuvat vahvistettuun tulokseen, ja kirjoitetut anturihälytykset noudattavat kodin kieltä.",
  "Polish wording fixes from a native speaker.": "Puolankielisten sanamuotojen korjauksia äidinkieliseltä käyttäjältä.",
@@ -893,6 +896,7 @@
  "That didn't work.": "Se ei toiminut.",
  "That doesn't look like a Sentient backup ({a})": "Tuo ei näytä Sentientin varmuuskopiolta ({a})",
  "That heating programme no longer exists": "Lämmitysohjelmaa ei enää ole",
+ "That heating scenario needs confirmation. Please ask for the individual temperatures explicitly.": "Lämmitystilanne vaatii vahvistuksen. Pyydä yksittäiset lämpötilat erikseen.",
  "That heating time is gone": "Sitä lämmitysaikaa ei enää ole",
  "That isn't a time": "Tuo ei ole kellonaika",
  "That offer changed or is no longer allowed; please ask again": "Tarjous on muuttunut tai se ei ole enää sallittu; kysy uudelleen",
@@ -2692,5 +2696,6 @@
  "I can't see any vehicles in the drawn area.": "En näe piirretyllä alueella ajoneuvoja.",
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Tekstittömät ajot: {a} ilmoitetulla puheaktiivisuudella · {b} ilman tallennettua aktiivisuustapahtumaa · {c} tuntematonta",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Vahvistetut muistot säilyttävät oikean voimassaoloaikansa, ja samankaltaiset mutta erilaiset tiedot pidetään erillään.",
- "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Useampiin laitteiden tilakysymyksiin ja välittömiin sään jatkokysymyksiin vastataan paikallisesti, ja puhetoiminnon tila näyttää aktiivisuustiedot tekstittömistä ajoista."
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Useampiin laitteiden tilakysymyksiin ja välittömiin sään jatkokysymyksiin vastataan paikallisesti, ja puhetoiminnon tila näyttää aktiivisuustiedot tekstittömistä ajoista.",
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Valinnaiset puheohjatut lämmitystilanteet: sano tarkka lause asettaaksesi valittujen alueiden lämpötilat aikataulun sijaan."
 }

@@ -166,7 +166,7 @@ from .const import (
     CONF_NIGHT_WATCH_ANNOUNCE,
     CONF_NIGHT_WATCH_ENTITIES,
     CONF_NIGHT_WATCH_SPEAKERS,
-    CONF_HEATING_SCHEDULE,
+    CONF_HEATING_SCHEDULE, CONF_HEATING_SCENARIOS, CONF_HEATING_SCENARIO_TARGETS,
     CONF_HEATING_GRAPH,
     CONF_ROOMS_VIEW,
     CONF_OUTDOOR_AREAS,
@@ -793,6 +793,14 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Optional("heating_burn_kw", **d("heating_burn_kw")): selector.NumberSelector(
                 selector.NumberSelectorConfig(min=0, max=60, step=.1, unit_of_measurement="kW", mode=selector.NumberSelectorMode.BOX)),
             vol.Required(CONF_HEATING_SCHEDULE, **d(CONF_HEATING_SCHEDULE, False)): selector.BooleanSelector(),
+            vol.Required(CONF_HEATING_SCENARIOS, **d(CONF_HEATING_SCENARIOS, False)): selector.BooleanSelector(),
+            vol.Optional(CONF_HEATING_SCENARIO_TARGETS, **d(CONF_HEATING_SCENARIO_TARGETS, [])): selector.ObjectSelector(
+                selector.ObjectSelectorConfig(multiple=True, label_field="phrase", description_field="entity_id", translation_key="heating_scenario_row", fields={
+                    "phrase": {"required": True, "label": "Exact spoken phrase", "selector": {"text": {}}},
+                    "entity_id": {"required": True, "label": "Thermostat", "selector": {"entity": {"domain": ["climate"]}}},
+                    "temperature": {"required": True, "label": "Target (°C)", "selector": {"number": {
+                        "min": MIN_TEMP, "max": MAX_TEMP, "step": .5, "mode": "box", "unit_of_measurement": "°C"}}},
+                })),
             vol.Required(CONF_HEATING_GRAPH, **d(CONF_HEATING_GRAPH, True)): selector.BooleanSelector(),
             vol.Required(CONF_WARMING_CHECK, **d(CONF_WARMING_CHECK, False)): selector.BooleanSelector(),
             vol.Required(CONF_HEATING_NIGHT_TEMP, **degrees(CONF_HEATING_NIGHT_TEMP, DEFAULT_HEATING_NIGHT_TEMP)):
@@ -1488,7 +1496,14 @@ class SentientOptionsFlow(OptionsFlow):
         schema = vol.Schema({m: v for m, v in schema.schema.items() if str(m) not in FIXED_SETTINGS})
         schema = self._clearable_schema(schema, _speech_schema({}), settings_in_unit(current, unit))
         if user_input is not None:
-            return self._save_page(schema, settings_to_celsius(user_input, unit, current))
+            from .heating_scenarios import configuration_valid
+
+            converted = settings_to_celsius(user_input, unit, current)
+            if converted.get(CONF_HEATING_SCENARIOS) and not configuration_valid({**current, **converted}):
+                return self.async_show_form(step_id="settings", data_schema=self.add_suggested_values_to_schema(schema, user_input),
+                                            errors={"base": "invalid_heating_scenarios"},
+                                            description_placeholders={"night_temperature_range": night_temperature_range(unit)})
+            return self._save_page(schema, converted)
         self._temperature_unit = unit
         self._health_ignore_baseline = list(current.get(CONF_HEALTH_IGNORE) or [])
         return self.async_show_form(step_id="settings", data_schema=schema,

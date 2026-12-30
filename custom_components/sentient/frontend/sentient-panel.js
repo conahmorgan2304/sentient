@@ -3422,7 +3422,9 @@
         if ((h.schedules || []).length) html += `<div class="hint">${h.schedules.length} OLDER SINGLE HEATING TIME${h.schedules.length > 1 ? "S" : ""} STILL RUN · ` + h.schedules.map((x) => `${esc(x.time)} ${esc(x.what)} <a class="lnk" data-act="heatdel" data-id="${esc(x.id)}">REMOVE</a>`).join(" · ") + "</div>";
         if (h.admin && h.zones.length) html += `<div class="row"><button class="btn sm" data-act="prognew">+ NEW SCHEDULE</button></div>`;
       } else {
-        html += `<div class="hint">HEATING SCHEDULE IS OFF · <a class="lnk" data-act="goto" data-id="heating">TURN IT ON IN SETTINGS</a></div>`;
+        const status = h.scenario_mode ? "Voice heating scenarios active; timed heating paused." : "HEATING SCHEDULE IS OFF";
+        const link = h.scenario_mode ? "SETTINGS" : "TURN IT ON IN SETTINGS";
+        html += `<div class="hint">${status}${h.scenario_mode && !h.admin ? "" : ` · <a class="lnk" data-act="goto" data-id="heating">${link}</a>`}</div>`;
       }
       const up = [h.usually_up && h.usually_up.weekdays && `UP ${h.usually_up.weekdays} WEEKDAYS`, h.warm_by && h.warm_by.weekdays && `WARM BY ${h.warm_by.weekdays}`].filter(Boolean).join(" · ");
       if (up) html += `<div class="hint">${esc(up)}</div>`;

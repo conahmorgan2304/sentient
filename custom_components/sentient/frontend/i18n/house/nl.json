@@ -454,6 +454,7 @@
  "I couldn't find a matching unfinished discussion from this device and user in the last 24 hours. What would you like to discuss?": "Ik vond geen passend onafgemaakt gesprek van dit apparaat en deze gebruiker in de afgelopen 24 uur. Waarover wil je praten?",
  "I couldn't get a cropped snapshot. No full camera frame was sent.": "Ik kon geen bijgesneden momentopname krijgen. Er is geen volledig camerabeeld verstuurd.",
  "I couldn't match your voice to a profile this time.": "Je stem kon deze keer niet aan een profiel worden gekoppeld.",
+ "I couldn't safely apply that heating scenario. No temperatures were changed.": "Ik kon dat verwarmingsscenario niet veilig toepassen. Er zijn geen temperaturen gewijzigd.",
  "I couldn't tell what was on that camera.": "Ik kon niet zien wat er op die camera was.",
  "I couldn't verify playback.": "Ik kon het afspelen niet bevestigen.",
  "I couldn't verify that event on the shared calendars for the next 31 days.": "Ik kon die afspraak niet bevestigen in de gedeelde agenda's voor de komende 31 dagen.",
@@ -483,6 +484,7 @@
  "I sent the request to {a} device(s), but haven't verified the result.": "Ik heb het verzoek naar {a} apparaat/apparaten gestuurd, maar het resultaat niet gecontroleerd.",
  "I still need an exact device name or temperature. Please start again with the full request.": "Ik heb nog een exacte apparaatnaam of temperatuur nodig. Begin opnieuw met het hele verzoek.",
  "I stopped the downstairs bedtime check.": "Ik heb de bedtijdcontrole beneden gestopt.",
+ "I stopped before sending the rest of the requests.": "Ik ben gestopt voordat ik de overige verzoeken verstuurde.",
  "I stopped tracking downstairs bedtime. Any lights already switched off will stay off.": "Ik volg beneden naar bed niet meer. Lampen die al uit zijn, blijven uit.",
  "I tried to {a}, but it didn't work.": "Ik probeerde {a}, maar het lukte niet.",
  "I was curious and it seemed a good moment to ask": "Ik was nieuwsgierig en het leek een goed moment om het te vragen",
@@ -706,6 +708,7 @@
  "Play clip now works on iPhones.": "Clip afspelen werkt nu ook op iPhones.",
  "Playback is unconfirmed after a timeout": "Afspelen onbevestigd na een time-out",
  "Please make a fresh request before confirming an action.": "Doe eerst een nieuw verzoek voordat je een actie bevestigt.",
+ "Please finish the current request before asking for that heating scenario.": "Rond het huidige verzoek af voordat je om dat verwarmingsscenario vraagt.",
  "Please start a fresh discussion.": "Begin een nieuw gesprek.",
  "Polish light-off replies use verified results, and written sensor alerts follow the house language.": "Poolse antwoorden bij het uitschakelen van lampen gebruiken bevestigde resultaten, en geschreven sensormeldingen volgen de huistaal.",
  "Polish wording fixes from a native speaker.": "Correcties van Poolse bewoordingen door een moedertaalspreker.",
@@ -893,6 +896,7 @@
  "That didn't work.": "Dat werkte niet.",
  "That doesn't look like a Sentient backup ({a})": "Dat lijkt geen Sentient-back-up ({a})",
  "That heating programme no longer exists": "Dat verwarmingsprogramma bestaat niet meer",
+ "That heating scenario needs confirmation. Please ask for the individual temperatures explicitly.": "Dat verwarmingsscenario vereist bevestiging. Vraag expliciet om de afzonderlijke temperaturen.",
  "That heating time is gone": "Die verwarmingstijd bestaat niet meer",
  "That isn't a time": "Dat is geen tijd",
  "That offer changed or is no longer allowed; please ask again": "Dat aanbod is veranderd of niet meer toegestaan; vraag het opnieuw",
@@ -2692,5 +2696,6 @@
  "I can't see any vehicles in the drawn area.": "Ik zie geen voertuigen in het ingetekende gebied.",
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Uitvoeringen zonder tekst: {a} met gemelde spraakactiviteit · {b} zonder vastgelegde activiteitsgebeurtenis · {c} onbekend",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Bevestigde herinneringen behouden hun juiste geldigheidsduur en soortgelijke maar verschillende feiten blijven gescheiden.",
- "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Meer apparaatstatusvragen en directe vervolgvragen over het weer worden lokaal beantwoord, en spraakgezondheid toont activiteitsbewijs voor uitvoeringen zonder tekst."
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Meer apparaatstatusvragen en directe vervolgvragen over het weer worden lokaal beantwoord, en spraakgezondheid toont activiteitsbewijs voor uitvoeringen zonder tekst.",
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Optionele spraakverwarmingsscenario’s: spreek een exacte zin uit om de temperaturen van gekozen zones in te stellen in plaats van een tijdschema."
 }

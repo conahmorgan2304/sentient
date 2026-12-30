@@ -454,6 +454,7 @@
  "I couldn't find a matching unfinished discussion from this device and user in the last 24 hours. What would you like to discuss?": "過去 24 時間以内に、このデバイスとユーザーから一致する未完了のディスカッションが見つかりませんでした。何を話したいですか?",
  "I couldn't get a cropped snapshot. No full camera frame was sent.": "切り出したスナップショットを取得できませんでした。カメラの全画面画像は送信していません。",
  "I couldn't match your voice to a profile this time.": "今回はあなたの声をプロフィールに一致させることができませんでした。",
+ "I couldn't safely apply that heating scenario. No temperatures were changed.": "暖房シナリオを安全に適用できませんでした。温度は変更されていません。",
  "I couldn't tell what was on that camera.": "そのカメラに何が映っているかわかりませんでした。",
  "I couldn't verify playback.": "再生を確認できませんでした。",
  "I couldn't verify that event on the shared calendars for the next 31 days.": "今後31日間の共有カレンダーでその予定を確認できませんでした。",
@@ -483,6 +484,7 @@
  "I sent the request to {a} device(s), but haven't verified the result.": "リクエストを {a} デバイスに送信しましたが、結果を確認していません。",
  "I still need an exact device name or temperature. Please start again with the full request.": "正確なデバイス名または温度が必要です。リクエスト全体をもう一度開始してください。",
  "I stopped the downstairs bedtime check.": "1階の就寝チェックを止めました。",
+ "I stopped before sending the rest of the requests.": "残りのリクエストを送信する前に停止しました。",
  "I stopped tracking downstairs bedtime. Any lights already switched off will stay off.": "私は階下の就寝時間を追跡するのをやめました。すでに消灯されている照明は消灯したままになります。",
  "I tried to {a}, but it didn't work.": "{a}を試してみましたが、うまくいきませんでした。",
  "I was curious and it seemed a good moment to ask": "興味があったので聞いてみるのが良いタイミングだと思いました",
@@ -706,6 +708,7 @@
  "Play clip now works on iPhones.": "「クリップを再生」がiPhoneでも使えるようになりました。",
  "Playback is unconfirmed after a timeout": "タイムアウト後も再生を確認できません",
  "Please make a fresh request before confirming an action.": "アクションを確認する前に、新たにリクエストを行ってください。",
+ "Please finish the current request before asking for that heating scenario.": "暖房シナリオを依頼する前に現在のリクエストを完了してください。",
  "Please start a fresh discussion.": "新たな議論を始めてください。",
  "Polish light-off replies use verified results, and written sensor alerts follow the house language.": "ポーランド語で照明を消す指示への応答は確認済みの結果に基づき、センサーの通知文は家の言語に従います。",
  "Polish wording fixes from a native speaker.": "ネイティブ話者によるポーランド語の表現の修正。",
@@ -893,6 +896,7 @@
  "That didn't work.": "それはうまくいきませんでした。",
  "That doesn't look like a Sentient backup ({a})": "Sentient のバックアップではないようです({a})",
  "That heating programme no longer exists": "その暖房プログラムはもうありません",
+ "That heating scenario needs confirmation. Please ask for the individual temperatures explicitly.": "その暖房シナリオには確認が必要です。各温度を明示して依頼してください。",
  "That heating time is gone": "その暖房時刻はもうありません",
  "That isn't a time": "時刻ではありません",
  "That offer changed or is no longer allowed; please ask again": "そのオファーは変更されたか、許可されなくなりました。もう一度質問してください",
@@ -2692,5 +2696,6 @@
  "I can't see any vehicles in the drawn area.": "指定範囲内に車両は見当たりません。",
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "テキストなしの実行: 音声活動の報告あり {a} 件 · 活動イベントの記録なし {b} 件 · 不明 {c} 件",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "確認された記憶は正しい有効期間を保ち、似ていても異なる事実は別々に保持されます。",
- "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "より多くの機器の状態質問と直後の天気の追加質問にローカルで回答し、音声ヘルスはテキストなしの実行の活動記録を表示します。"
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "より多くの機器の状態質問と直後の天気の追加質問にローカルで回答し、音声ヘルスはテキストなしの実行の活動記録を表示します。",
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "オプションの音声暖房シナリオ：時間指定スケジュールの代わりに、正確なフレーズを発話して選択したゾーンの温度を設定できます。"
 }

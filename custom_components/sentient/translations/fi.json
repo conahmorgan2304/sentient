@@ -220,6 +220,8 @@
           "room_heating_history": "Huoneen lämmityshistoria Assistissa",
           "preheat": "Lämmittele ennen kuin ihmiset heräävät",
           "heating_schedule": "Lämmitysaikataulu (asetetaan Talo-välilehdellä)",
+          "heating_scenarios": "Puheohjatut lämmitystilanteet",
+          "heating_scenario_targets": "Tilanteiden lämpötilat",
           "comfort_temp": "Lämpenemislämpötila",
           "inside_sensors": "Liiketunnistimet sisällä",
           "weekly_report": "Viikkoraportti",
@@ -734,6 +736,8 @@
           "room_heating_history": "Oletuksena pois käytöstä. Sisäänkirjautunut englanninkielinen Assist voi kuvata yhden nimetyn huoneen säilyneitä lämpötila- ja termostaattitietoja tältä tai eiliseltä aamulta. Valitse yksi termostaatti lämmitysvyöhykkeistä ja lämpötila-anturi Home Assistantin alueasetuksista. Ei lämmityksen ohjausta tai lisähistoriaa.",
           "preheat": "Aloita lämmitys ajoissa, jotta se on normaalilämpötilassa siihen mennessä, kun ihmiset normaalisti nousevat ylös. Termostaatti, jossa on oma aikataulu, laitetaan sen jälkeen takaisin päälle ja pois päältä kytketty jätetään pois päältä.",
           "heating_schedule": "Päällä: Talo-välilehdellä tehdyt lämmitysajat (termostaatti asetettu lämpötilaan tai pois päältä, kerrallaan valittuina päivinä) ja vain siellä valituilla termostaateilla. Pois päältä: ei suorita ja aikataulu on piilotettu; tallentamasi ajat säilyvät ja toimivat uudelleen, kun tämä kytketään takaisin päälle.",
+          "heating_scenarios": "Valinnainen, oletuksena pois. Keskeyttää Sentientin lämmitysaikataulut ja esilämmityksen; tallennetut aikataulut jatkuvat, kun toiminto poistetaan käytöstä. Käsisäädöt, turvallisuussäännöt, muut automaatiot ja termostaattien aikataulut pysyvät voimassa.",
+          "heating_scenario_targets": "Lisää rivi kullekin valitulle lämmitysalueelle, lämpötila °C. Toista täsmälleen sama puhuttu lause usealle alueelle. Vain valittuja käytettävissä olevia lämmitystermostaatteja muutetaan. Vahvistussäännöt pysyvät voimassa.",
           "comfort_temp": "Valinnainen: lämpötila, johon lämmitetään. Jätä tyhjäksi, jos haluat käyttää sitä, johon se tavallisesti on asetettu päivällä.",
           "inside_sensors": "Valinnainen: mitkä liiketunnistimet tarkoittavat jonkun sisällä. Jätä tyhjäksi, jos haluat käyttää kaiuttimien kanssa samoissa kerroksissa olevia kaiuttimia (puutarha- ja kameraantureita ei lasketa). Käytetään yövartiointiin ja herätysaikaan.",
           "weekly_report": "Laita sunnuntai-iltaisin aikajanalle, mitä talo oppi ja huomasi tällä viikolla (lähetetään puhelimiin, jos tiivistelmiä on).",
@@ -1127,6 +1131,9 @@
           "morning_briefing_quiet": "Pois päältä: joku ylhäällä ennen hiljaisten tuntien päättymistä saa tiedotuksen, kun se on ohi, kun hänet nähdään ensimmäistä kertaa liikkeessä (aamun tiedotushuoneissa, jos se on valittu), ja kaikki yön yli pidetyt taitetaan siihen. Päällä: se annetaan heti, kun ne näkyvät, jopa hiljaisina aikoina, vain huoneen kaiuttimesta."
         }
       }
+    },
+    "error": {
+      "invalid_heating_scenarios": "Lisää rivi kullekin valitulle lämmitysalueelle, lämpötila °C. Toista täsmälleen sama puhuttu lause usealle alueelle. Vain valittuja käytettävissä olevia lämmitystermostaatteja muutetaan. Vahvistussäännöt pysyvät voimassa."
     }
   },
   "entity": {
@@ -1428,6 +1435,13 @@
         "off": "Pois",
         "ask": "Kysy ensin",
         "auto": "Korjaa, jos se on toiminut ennenkin"
+      }
+    },
+    "heating_scenario_row": {
+      "options": {
+        "phrase": "Tarkka puhuttu lause",
+        "entity_id": "Termostaatti",
+        "temperature": "Tavoite (°C)"
       }
     }
   },
