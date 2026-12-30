@@ -2379,5 +2379,22 @@
  "Editor files only. Templates and indirect effects are not verified.": "Tylko pliki edytora. Szablony i skutki pośrednie nie są zweryfikowane.",
  "Inspect device dependencies and compare repair checks before and after a suggested fix.": "Sprawdzaj zależności urządzeń i porównuj wyniki kontroli naprawy przed proponowaną poprawką i po niej.",
  "See which local AI jobs have passed evidence checks, and plan battery replacements from daily readings.": "Sprawdzaj, które zadania lokalnej AI przeszły weryfikację dowodów, oraz planuj wymianę baterii na podstawie codziennych odczytów.",
- "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Dziel pomieszczenia na połączone części, aby tworzyć wnęki bez przestawiania zamontowanego wyposażenia."
+ "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Dziel pomieszczenia na połączone części, aby tworzyć wnęki bez przestawiania zamontowanego wyposażenia.",
+ "Select garden level": "Wybierz poziom ogrodu",
+ "Place a level precisely": "Umieść poziom precyzyjnie",
+ "Choose a connected section of this outline and set its height. You can still edit its corners afterwards.": "Wybierz spójną część tego obrysu i ustaw jej wysokość. Później nadal możesz edytować narożniki.",
+ "Side of the outline": "Strona obrysu",
+ "Front": "Przód",
+ "Left": "Lewo",
+ "Right": "Prawo",
+ "Share of its width or depth (%)": "Udział szerokości lub głębokości (%)",
+ "New ground height (m)": "Nowa wysokość terenu (m)",
+ "Add level": "Dodaj poziom",
+ "Choose a connected section and a valid height between −3 and 3 metres.": "Wybierz spójną część i prawidłową wysokość od −3 do 3 metrów.",
+ "Stone wall": "Kamienny mur",
+ "Raised flower planter": "Podwyższona donica na kwiaty",
+ "Wheelie bin": "Kosz na śmieci na kółkach",
+ "Ask what a thermostat is set to and receive a verified local answer without a cloud request.": "Zapytaj, na jaką temperaturę ustawiony jest termostat, i otrzymaj zweryfikowaną odpowiedź lokalną bez zapytania do chmury.",
+ "Inspect the retained timeline evidence behind an unconfirmed device request; local AI memory tidying gains more independent checks.": "Sprawdź zachowane na osi czasu dowody dotyczące niepotwierdzonego żądania do urządzenia; porządkowanie pamięci przez lokalną AI zyskuje kolejne niezależne kontrole.",
+ "Create precise garden levels, choose which level to edit and add more decorative garden objects.": "Twórz precyzyjne poziomy wysokości ogrodu, wybieraj poziom do edycji i dodawaj więcej dekoracyjnych obiektów ogrodowych."
 }

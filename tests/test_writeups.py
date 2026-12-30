@@ -223,9 +223,14 @@ def _checked_question(question, *, key="light", right=True, outcome="correct", e
             "expected": expected, "answer": answer, "tool_errors": {}}
 
 
-async def test_repair_lab_compares_only_retained_faults_and_independently_graded_tests(hass, hass_ws_client, freezer):
+@pytest.mark.parametrize("advance", [timedelta(hours=1), timedelta(hours=7, minutes=30), timedelta(hours=16)])
+async def test_repair_lab_compares_only_retained_faults_and_independently_graded_tests(hass, hass_ws_client, freezer, advance):
     question = "Is the porch light on?"
-    rt = await _house(hass, [_row(question, ago=n) for n in (1, 2)])
+    rt = await _house(hass, [_row(question, ago=n) for n in (1, 2)], learn_skills=False, reflection=False)
+    # This test runs the write-up explicitly. Advancing the clock must not
+    # launch the independently scheduled thinker (which learns skills and
+    # writes up faults via the same AI function) while checking a passive read.
+    rt.thinker.async_stop()
     rt.writeups.record_selftest([_checked_question(question, right=False, outcome="incorrect_answer")],
                                  (dt_util.utcnow() - timedelta(hours=1)).isoformat())
     with patch.object(SelfTest, "async_again", AsyncMock(return_value=None)), \
@@ -236,7 +241,7 @@ async def test_repair_lab_compares_only_retained_faults_and_independently_graded
     assert before["selftest_before"]["failed"] == 1 and before["selftest_after"] is None
     assert before["recurrences_observed"] == 0 and before["repair_applied"] is None
     ws = await hass_ws_client(hass)
-    freezer.tick(timedelta(hours=1))
+    freezer.tick(advance)
     rt.reliability.records.insert(0, _row(question, ago=0))
     rt.writeups.record_selftest([_checked_question(question),
                                  _checked_question("Is another light on?"),

@@ -2379,5 +2379,22 @@
  "Editor files only. Templates and indirect effects are not verified.": "Μόνο αρχεία επεξεργαστή. Τα πρότυπα και οι έμμεσες επιδράσεις δεν έχουν επαληθευτεί.",
  "Inspect device dependencies and compare repair checks before and after a suggested fix.": "Ελέγξτε τις εξαρτήσεις των συσκευών και συγκρίνετε τους ελέγχους επισκευής πριν και μετά από μια προτεινόμενη διόρθωση.",
  "See which local AI jobs have passed evidence checks, and plan battery replacements from daily readings.": "Δείτε ποιες τοπικές εργασίες AI πέρασαν τους ελέγχους τεκμηρίωσης και προγραμματίστε την αντικατάσταση μπαταριών με βάση τις καθημερινές μετρήσεις.",
- "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Χωρίστε τα εσωτερικά δωμάτια σε ενωμένα τμήματα για να σχηματίσετε εσοχές χωρίς να μετακινήσετε τα εξαρτήματά τους."
+ "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Χωρίστε τα εσωτερικά δωμάτια σε ενωμένα τμήματα για να σχηματίσετε εσοχές χωρίς να μετακινήσετε τα εξαρτήματά τους.",
+ "Select garden level": "Επιλέξτε επίπεδο κήπου",
+ "Place a level precisely": "Τοποθέτηση επιπέδου με ακρίβεια",
+ "Choose a connected section of this outline and set its height. You can still edit its corners afterwards.": "Επιλέξτε ένα ενιαίο τμήμα αυτού του περιγράμματος και ορίστε το ύψος του. Μπορείτε να επεξεργαστείτε τις γωνίες του αργότερα.",
+ "Side of the outline": "Πλευρά περιγράμματος",
+ "Front": "Εμπρός",
+ "Left": "Αριστερά",
+ "Right": "Δεξιά",
+ "Share of its width or depth (%)": "Ποσοστό πλάτους ή βάθους (%)",
+ "New ground height (m)": "Νέο ύψος εδάφους (m)",
+ "Add level": "Προσθήκη επιπέδου",
+ "Choose a connected section and a valid height between −3 and 3 metres.": "Επιλέξτε ενιαίο τμήμα και έγκυρο ύψος μεταξύ −3 και 3 μέτρων.",
+ "Stone wall": "Πέτρινος τοίχος",
+ "Raised flower planter": "Υπερυψωμένη ζαρντινιέρα",
+ "Wheelie bin": "Τροχήλατος κάδος",
+ "Ask what a thermostat is set to and receive a verified local answer without a cloud request.": "Ρωτήστε σε ποια θερμοκρασία έχει ρυθμιστεί ο θερμοστάτης και λάβετε επαληθευμένη τοπική απάντηση χωρίς αίτημα στο cloud.",
+ "Inspect the retained timeline evidence behind an unconfirmed device request; local AI memory tidying gains more independent checks.": "Εξετάστε τα αποθηκευμένα στοιχεία στο χρονολόγιο για ένα ανεπιβεβαίωτο αίτημα συσκευής· η τακτοποίηση μνήμης από την τοπική τεχνητή νοημοσύνη αποκτά περισσότερους ανεξάρτητους ελέγχους.",
+ "Create precise garden levels, choose which level to edit and add more decorative garden objects.": "Δημιουργήστε ακριβή υψομετρικά επίπεδα στον κήπο, επιλέξτε ποιο θα επεξεργαστείτε και προσθέστε περισσότερα διακοσμητικά αντικείμενα."
 }

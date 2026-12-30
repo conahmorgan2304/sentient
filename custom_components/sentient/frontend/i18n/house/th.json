@@ -2379,5 +2379,22 @@
  "Editor files only. Templates and indirect effects are not verified.": "เฉพาะไฟล์ตัวแก้ไข ไม่ได้ตรวจสอบเทมเพลตและผลกระทบทางอ้อม",
  "Inspect device dependencies and compare repair checks before and after a suggested fix.": "ตรวจสอบการพึ่งพาระหว่างอุปกรณ์และเปรียบเทียบผลการตรวจสอบก่อนและหลังการแก้ไขที่แนะนำ",
  "See which local AI jobs have passed evidence checks, and plan battery replacements from daily readings.": "ดูว่างาน AI ในเครื่องใดผ่านการตรวจสอบหลักฐานแล้ว และวางแผนเปลี่ยนแบตเตอรี่จากค่าที่อ่านได้ในแต่ละวัน",
- "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "แบ่งห้องภายในเป็นส่วนที่เชื่อมกันเพื่อสร้างซอกและช่องเว้าโดยไม่ต้องย้ายอุปกรณ์ที่ติดตั้งอยู่"
+ "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "แบ่งห้องภายในเป็นส่วนที่เชื่อมกันเพื่อสร้างซอกและช่องเว้าโดยไม่ต้องย้ายอุปกรณ์ที่ติดตั้งอยู่",
+ "Select garden level": "เลือกระดับสวน",
+ "Place a level precisely": "วางระดับอย่างแม่นยำ",
+ "Choose a connected section of this outline and set its height. You can still edit its corners afterwards.": "เลือกส่วนที่ต่อเนื่องของเส้นขอบนี้และกำหนดความสูง คุณยังแก้ไขมุมได้ในภายหลัง",
+ "Side of the outline": "ด้านของเส้นขอบ",
+ "Front": "หน้า",
+ "Left": "ซ้าย",
+ "Right": "ขวา",
+ "Share of its width or depth (%)": "สัดส่วนความกว้างหรือความลึก (%)",
+ "New ground height (m)": "ความสูงของพื้นใหม่ (ม.)",
+ "Add level": "เพิ่มระดับ",
+ "Choose a connected section and a valid height between −3 and 3 metres.": "เลือกส่วนที่ต่อเนื่องและความสูงที่ถูกต้องระหว่าง −3 ถึง 3 เมตร",
+ "Stone wall": "กำแพงหิน",
+ "Raised flower planter": "กระบะดอกไม้ยกสูง",
+ "Wheelie bin": "ถังขยะมีล้อ",
+ "Ask what a thermostat is set to and receive a verified local answer without a cloud request.": "ถามว่าตั้งอุณหภูมิเทอร์โมสตัทไว้เท่าไร แล้วรับคำตอบที่ตรวจสอบแล้วในเครื่องโดยไม่ต้องส่งคำขอไปยังคลาวด์",
+ "Inspect the retained timeline evidence behind an unconfirmed device request; local AI memory tidying gains more independent checks.": "ตรวจสอบหลักฐานที่เก็บไว้ในไทม์ไลน์เกี่ยวกับคำขอควบคุมอุปกรณ์ที่ยังไม่ได้รับการยืนยัน การจัดระเบียบหน่วยความจำด้วย AI ในเครื่องมีการตรวจสอบอิสระเพิ่มขึ้น",
+ "Create precise garden levels, choose which level to edit and add more decorative garden objects.": "สร้างระดับความสูงของสวนได้อย่างแม่นยำ เลือกระดับที่ต้องการแก้ไข และเพิ่มวัตถุตกแต่งสวนได้มากขึ้น"
 }

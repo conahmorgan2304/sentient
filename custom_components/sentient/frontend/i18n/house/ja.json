@@ -2379,5 +2379,22 @@
  "Editor files only. Templates and indirect effects are not verified.": "エディターファイルのみ。テンプレートや間接的な影響は未確認です。",
  "Inspect device dependencies and compare repair checks before and after a suggested fix.": "デバイスの依存関係を調べ、提案された修正の前後で修復チェックの結果を比較できます。",
  "See which local AI jobs have passed evidence checks, and plan battery replacements from daily readings.": "ローカルAIのどの処理が証拠の確認に合格したかを確認し、毎日の測定値から電池交換を計画できます。",
- "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "設備を動かさずに室内をつながった区画に分け、くぼみを作れます。"
+ "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "設備を動かさずに室内をつながった区画に分け、くぼみを作れます。",
+ "Select garden level": "庭の高さ区画を選択",
+ "Place a level precisely": "高さ区画を正確に配置",
+ "Choose a connected section of this outline and set its height. You can still edit its corners afterwards.": "この輪郭のつながった部分を選び、高さを設定します。後から角を編集することもできます。",
+ "Side of the outline": "輪郭の側",
+ "Front": "前",
+ "Left": "左",
+ "Right": "右",
+ "Share of its width or depth (%)": "幅または奥行きの割合（%）",
+ "New ground height (m)": "新しい地面の高さ（m）",
+ "Add level": "高さ区画を追加",
+ "Choose a connected section and a valid height between −3 and 3 metres.": "つながった部分と −3〜3 メートルの有効な高さを選択してください。",
+ "Stone wall": "石の壁",
+ "Raised flower planter": "高床式花壇",
+ "Wheelie bin": "キャスター付きごみ箱",
+ "Ask what a thermostat is set to and receive a verified local answer without a cloud request.": "サーモスタットの設定温度を尋ねると、クラウドへのリクエストなしで検証済みのローカル回答が得られます。",
+ "Inspect the retained timeline evidence behind an unconfirmed device request; local AI memory tidying gains more independent checks.": "未確認のデバイス要求についてタイムラインに保存された証拠を確認できます。ローカルAIによるメモリ整理にも独立した検証が追加されました。",
+ "Create precise garden levels, choose which level to edit and add more decorative garden objects.": "庭の高さレベルを正確に設定し、編集するレベルを選び、庭の装飾アイテムをさらに追加できます。"
 }

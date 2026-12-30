@@ -2379,5 +2379,22 @@
  "Editor files only. Templates and indirect effects are not verified.": "Alleen editorbestanden. Sjablonen en indirecte effecten zijn niet geverifieerd.",
  "Inspect device dependencies and compare repair checks before and after a suggested fix.": "Bekijk afhankelijkheden van apparaten en vergelijk reparatiecontroles voor en na een voorgestelde oplossing.",
  "See which local AI jobs have passed evidence checks, and plan battery replacements from daily readings.": "Bekijk welke lokale AI-taken de bewijscontroles hebben doorstaan en plan batterijvervangingen op basis van dagelijkse metingen.",
- "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Verdeel kamers binnen in verbonden delen om nissen en uitsparingen te vormen zonder vaste onderdelen te verplaatsen."
+ "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Verdeel kamers binnen in verbonden delen om nissen en uitsparingen te vormen zonder vaste onderdelen te verplaatsen.",
+ "Select garden level": "Tuinniveau selecteren",
+ "Place a level precisely": "Een niveau nauwkeurig plaatsen",
+ "Choose a connected section of this outline and set its height. You can still edit its corners afterwards.": "Kies een aaneengesloten deel van deze omtrek en stel de hoogte in. Je kunt de hoeken daarna nog aanpassen.",
+ "Side of the outline": "Zijde van de omtrek",
+ "Front": "Voor",
+ "Left": "Links",
+ "Right": "Rechts",
+ "Share of its width or depth (%)": "Aandeel van breedte of diepte (%)",
+ "New ground height (m)": "Nieuwe grondhoogte (m)",
+ "Add level": "Niveau toevoegen",
+ "Choose a connected section and a valid height between −3 and 3 metres.": "Kies een aaneengesloten deel en een geldige hoogte tussen −3 en 3 meter.",
+ "Stone wall": "Stenen muur",
+ "Raised flower planter": "Verhoogde bloemenbak",
+ "Wheelie bin": "Rolcontainer",
+ "Ask what a thermostat is set to and receive a verified local answer without a cloud request.": "Vraag op welke temperatuur de thermostaat is ingesteld en ontvang een lokaal geverifieerd antwoord zonder cloudverzoek.",
+ "Inspect the retained timeline evidence behind an unconfirmed device request; local AI memory tidying gains more independent checks.": "Bekijk het bewaarde bewijs op de tijdlijn achter een onbevestigd apparaatverzoek; het opruimen van het geheugen door lokale AI krijgt meer onafhankelijke controles.",
+ "Create precise garden levels, choose which level to edit and add more decorative garden objects.": "Maak nauwkeurige hoogteniveaus in de tuin, kies welk niveau je wilt bewerken en voeg meer decoratieve tuinobjecten toe."
 }

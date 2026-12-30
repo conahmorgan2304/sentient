@@ -2379,5 +2379,22 @@
  "Editor files only. Templates and indirect effects are not verified.": "ملفات المحرر فقط. القوالب والتأثيرات غير المباشرة غير متحقق منها.",
  "Inspect device dependencies and compare repair checks before and after a suggested fix.": "افحص تبعيات الأجهزة وقارن نتائج التحقق من الإصلاح قبل الإصلاح المقترح وبعده.",
  "See which local AI jobs have passed evidence checks, and plan battery replacements from daily readings.": "تعرّف على مهام الذكاء الاصطناعي المحلي التي اجتازت التحقق من الأدلة وخطط لاستبدال البطاريات استنادًا إلى القراءات اليومية.",
- "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "قسّم الغرف الداخلية إلى أقسام متصلة لتشكيل التجاويف دون تحريك التجهيزات."
+ "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "قسّم الغرف الداخلية إلى أقسام متصلة لتشكيل التجاويف دون تحريك التجهيزات.",
+ "Select garden level": "اختر مستوى الحديقة",
+ "Place a level precisely": "ضع المستوى بدقة",
+ "Choose a connected section of this outline and set its height. You can still edit its corners afterwards.": "اختر قسمًا متصلًا من هذا المخطط وحدد ارتفاعه. يمكنك تعديل زواياه لاحقًا.",
+ "Side of the outline": "جانب المخطط",
+ "Front": "الأمام",
+ "Left": "اليسار",
+ "Right": "اليمين",
+ "Share of its width or depth (%)": "نسبة العرض أو العمق (%)",
+ "New ground height (m)": "ارتفاع الأرض الجديد (م)",
+ "Add level": "أضف مستوى",
+ "Choose a connected section and a valid height between −3 and 3 metres.": "اختر قسمًا متصلًا وارتفاعًا صالحًا بين −3 و3 أمتار.",
+ "Stone wall": "جدار حجري",
+ "Raised flower planter": "حوض زهور مرتفع",
+ "Wheelie bin": "حاوية نفايات بعجلات",
+ "Ask what a thermostat is set to and receive a verified local answer without a cloud request.": "اسأل عن درجة الحرارة المضبوطة على منظم الحرارة واحصل على إجابة محلية موثوقة دون طلب سحابي.",
+ "Inspect the retained timeline evidence behind an unconfirmed device request; local AI memory tidying gains more independent checks.": "اطّلع على الأدلة المحفوظة في المخطط الزمني وراء طلب جهاز غير مؤكد؛ ويحصل تنظيم ذاكرة الذكاء الاصطناعي المحلي على المزيد من الفحوص المستقلة.",
+ "Create precise garden levels, choose which level to edit and add more decorative garden objects.": "أنشئ مستويات دقيقة للحديقة، واختر المستوى المطلوب تعديله، وأضف المزيد من عناصر تزيين الحديقة."
 }

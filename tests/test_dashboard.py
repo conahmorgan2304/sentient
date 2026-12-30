@@ -349,7 +349,7 @@ def test_house_layout_keeps_furniture_and_the_room_it_belongs_to():
 
 
 def test_house_layout_preserves_new_furniture_room_part_and_a_concave_garden():
-    furniture = ["woodfence", "picket", "gardenbench", "hutch", "footstool", "cot"]
+    furniture = ["woodfence", "picket", "gardenbench", "hutch", "footstool", "cot", "stonewall", "flowerplanter", "wheeliebin"]
     items = [{"id": f"new{i}", "kind": kind, "f": 0, "r": [0, 4, 1, 5], "turn": 1}
              for i, kind in enumerate(furniture)]
     garden = {**HOUSE_PLAN["rooms"][2], "shape": [[0, 0], [1, 0], [.8, .5], [1, 1], [0, 1]]}
@@ -659,3 +659,19 @@ async def test_house_layout_is_saved_by_administrators_only(
     assert (await save(admin, None, revision))["success"]  # back to the layout made from the rooms
     await hass.async_block_till_done()
     assert CONF_DASHBOARD_HOUSE_PLAN not in entry.options
+
+
+def test_precise_garden_levels_keep_the_original_outline_and_gate():
+    plan = {
+        "floors": [{"id": "f0", "name": "Ground"}],
+        "rooms": [
+            {"id": "home", "name": "Living room", "f": 0, "r": [-4, -2, 4, 2], "kind": "none"},
+            {"id": "yard", "name": "Garden", "f": 0, "r": [-4, 2, 4, 12], "kind": "garden", "out": 1,
+             "shape": [[0, 0], [1, 0], [1, 1], [.65, 1], [.65, .3], [.35, .3], [.35, 1], [0, 1]]},
+            {"id": "raised", "name": "Garden", "f": 0, "r": [-4, 2, 4, 4], "kind": "garden", "out": 1, "of": "yard", "up": .4},
+            {"id": "lowered", "name": "Garden", "f": 0, "r": [1.6, 2, 4, 12], "kind": "garden", "out": 1, "of": "yard", "up": -.8},
+        ],
+        "openings": [{"id": "gate", "name": "Gate", "room": "yard", "side": "E", "at": .75, "w": 1, "door": 1, "gate": 1}],
+        "stairs": [], "items": [], "places": {"camera.gate": {"room": "yard", "p": [1, .75], "h": 2.4, "wide": 90, "far": 5, "aim": 270}},
+    }
+    assert clean_plan(plan) == plan

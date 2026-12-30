@@ -2379,5 +2379,22 @@
  "Editor files only. Templates and indirect effects are not verified.": "僅編輯器檔案。未驗證範本及間接影響。",
  "Inspect device dependencies and compare repair checks before and after a suggested fix.": "檢查裝置相依關係，並比較建議修復前後的檢查結果。",
  "See which local AI jobs have passed evidence checks, and plan battery replacements from daily readings.": "查看哪些本機 AI 工作已通過證據核驗，並根據每日讀數規劃電池更換。",
- "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "將室內房間分成相連的區域，形成壁龕和凹處，無需移動固定設施。"
+ "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "將室內房間分成相連的區域，形成壁龕和凹處，無需移動固定設施。",
+ "Select garden level": "選擇花園高度區域",
+ "Place a level precisely": "精確放置高度區域",
+ "Choose a connected section of this outline and set its height. You can still edit its corners afterwards.": "選擇此輪廓內相連的區域並設定其高度，之後仍可編輯角點。",
+ "Side of the outline": "輪廓的方向",
+ "Front": "前",
+ "Left": "左",
+ "Right": "右",
+ "Share of its width or depth (%)": "寬度或深度的占比 (%)",
+ "New ground height (m)": "新地面高度（米）",
+ "Add level": "新增高度區域",
+ "Choose a connected section and a valid height between −3 and 3 metres.": "請選擇相連的區域和 −3 至 3 公尺之間的有效高度。",
+ "Stone wall": "石牆",
+ "Raised flower planter": "高架花槽",
+ "Wheelie bin": "帶輪垃圾桶",
+ "Ask what a thermostat is set to and receive a verified local answer without a cloud request.": "詢問恆溫器設定的溫度，無須向雲端發出請求即可取得經驗證的本機答案。",
+ "Inspect the retained timeline evidence behind an unconfirmed device request; local AI memory tidying gains more independent checks.": "檢視時間軸中針對未確認裝置要求所保留的證據；本機 AI 的記憶整理功能新增更多獨立檢查。",
+ "Create precise garden levels, choose which level to edit and add more decorative garden objects.": "建立精確的花園高度層級、選擇要編輯的層級，並新增更多花園裝飾物件。"
 }

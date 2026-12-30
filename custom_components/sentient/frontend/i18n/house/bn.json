@@ -2379,5 +2379,22 @@
  "Editor files only. Templates and indirect effects are not verified.": "শুধু এডিটরের ফাইল। টেমপ্লেট ও পরোক্ষ প্রভাব যাচাই করা হয়নি।",
  "Inspect device dependencies and compare repair checks before and after a suggested fix.": "ডিভাইসগুলোর নির্ভরতা পরীক্ষা করুন এবং প্রস্তাবিত সমাধানের আগে ও পরে মেরামতের যাচাই তুলনা করুন।",
  "See which local AI jobs have passed evidence checks, and plan battery replacements from daily readings.": "স্থানীয় AI-এর কোন কাজগুলো প্রমাণ যাচাইয়ে উত্তীর্ণ হয়েছে দেখুন এবং দৈনিক রিডিং থেকে ব্যাটারি বদলের পরিকল্পনা করুন।",
- "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "স্থায়ী সরঞ্জাম না সরিয়ে ঘরকে সংযুক্ত অংশে ভাগ করে খোপ ও কুলুঙ্গি তৈরি করুন।"
+ "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "স্থায়ী সরঞ্জাম না সরিয়ে ঘরকে সংযুক্ত অংশে ভাগ করে খোপ ও কুলুঙ্গি তৈরি করুন।",
+ "Select garden level": "বাগানের স্তর নির্বাচন করুন",
+ "Place a level precisely": "নির্ভুলভাবে স্তর বসান",
+ "Choose a connected section of this outline and set its height. You can still edit its corners afterwards.": "এই সীমানার একটি সংযুক্ত অংশ বেছে নিয়ে উচ্চতা নির্ধারণ করুন। পরে কোণগুলোও সম্পাদনা করতে পারবেন।",
+ "Side of the outline": "সীমানার দিক",
+ "Front": "সামনে",
+ "Left": "বামে",
+ "Right": "ডানে",
+ "Share of its width or depth (%)": "প্রস্থ বা গভীরতার অংশ (%)",
+ "New ground height (m)": "নতুন ভূমির উচ্চতা (মি)",
+ "Add level": "স্তর যোগ করুন",
+ "Choose a connected section and a valid height between −3 and 3 metres.": "একটি সংযুক্ত অংশ এবং −3 থেকে 3 মিটারের মধ্যে বৈধ উচ্চতা বেছে নিন।",
+ "Stone wall": "পাথরের দেয়াল",
+ "Raised flower planter": "উঁচু ফুলের টব",
+ "Wheelie bin": "চাকাওয়ালা ময়লার পাত্র",
+ "Ask what a thermostat is set to and receive a verified local answer without a cloud request.": "থার্মোস্ট্যাটে কত তাপমাত্রা সেট করা আছে জিজ্ঞাসা করুন এবং ক্লাউডে অনুরোধ না পাঠিয়েই স্থানীয়ভাবে যাচাই করা উত্তর পান।",
+ "Inspect the retained timeline evidence behind an unconfirmed device request; local AI memory tidying gains more independent checks.": "নিশ্চিত না হওয়া ডিভাইস অনুরোধের পেছনে টাইমলাইনে সংরক্ষিত প্রমাণ দেখুন; স্থানীয় এআইয়ের মেমরি গোছানোর কাজে আরও স্বাধীন যাচাই যোগ হয়েছে।",
+ "Create precise garden levels, choose which level to edit and add more decorative garden objects.": "বাগানের নির্ভুল স্তর তৈরি করুন, কোন স্তরটি সম্পাদনা করবেন তা বেছে নিন এবং আরও সাজসজ্জার সামগ্রী যোগ করুন।"
 }

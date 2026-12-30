@@ -206,3 +206,16 @@ async def test_context_websocket_selected_incident_only_and_private(hass, hass_w
     other = await hass_ws_client(hass, hass.auth.async_create_access_token(refresh))
     await other.send_json({"id": 1, **request})
     assert not (await other.receive_json())["success"]
+
+
+async def test_context_window_preserves_exact_anchor_when_timestamps_tie(hass):
+    timeline = Timeline(hass, "test")
+    now = dt_util.utcnow()
+    stamp = now.isoformat()
+    for i in range(250):
+        timeline.items.append({"time": stamp, "kind": "noticed", "text": f"Nearby {i}"})
+    selected = {"time": stamp, "kind": "health", "text": "Exact request"}
+    timeline.items.append(selected)
+    replay = timeline.context_window(now, now, anchor_item=selected, limit=2)
+    assert replay["total"] == 251 and len(replay["items"]) == 2
+    assert [row["text"] for row in replay["items"] if row.get("anchor")] == ["Exact request"]

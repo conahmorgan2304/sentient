@@ -10,7 +10,7 @@ import { INDOORS, OUTDOORS } from "./sentient-dashboard-house-machines.js";
 import { COLOURS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual } from "./sentient-dashboard-house-furniture.js";
 import { candidates, canWork, choices, linksOf, metersOf, starters, sunAt } from "./sentient-dashboard-house-live.js";
 import { followed, inLens, lineUp, listen } from "./sentient-dashboard-house-people.js";
-import { MAX_CORNERS, validOutline, cornersOf, flightsOf, forgetGround, groundOf, holds, inShape, outlineOf, railsOf, sideAt, split, waysOf } from "./sentient-dashboard-house-ground.js";
+import { MAX_CORNERS, validOutline, cornersOf, flightsOf, gardenSection, forgetGround, groundOf, holds, inShape, outlineOf, railsOf, sideAt, split, waysOf } from "./sentient-dashboard-house-ground.js";
 import { EDITOR_CSS, useFont } from "./sentient-dashboard-house-style.js";
 const KINDS = [
   ["kitchen", "Kitchen"],
@@ -301,6 +301,30 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       }
     }
     return false;
+  }
+  const nextLevel = (r) => +clamp(yardUp(r) <= -2.6 ? yardUp(r)+.4 : yardUp(r)-.4,-3,3).toFixed(2);
+  function preciseLevel(r) {
+    const side = q$("[data-level-side]").value,
+      percent = q$("[data-level-percent]").value.trim().replace(",","."),
+      height = q$("[data-level-height]").value.trim().replace(",","."),
+      up = +height, points = percent && gardenSection(r,side,+percent/100);
+    const part={id:"n"+uid(),name:r.name,f,r:[...r.r],kind:"garden",of:base(r).id,out:1,up:+up.toFixed(2),
+      ...(r.floor && {floor:{...r.floor}})};
+    if (P.rooms.length>=60 || !points || !height || !Number.isFinite(up) || up < -3 || up > 3 || !reform(part,points,{dots:[],gates:[]})) {
+      state="Choose a connected section and a valid height between −3 and 3 metres.";
+      return tell();
+    }
+    act(() => {
+      P.rooms.push(part);
+      sel={t:"room",id:part.id};
+      chosenCorner=null;
+    });
+  }
+  function levelControls(r) {
+    const levels = here().filter((q)=>q.out && base(q)===base(r));
+    const select = levels.length>1 ? `<label>Select garden level<select data-level-host>${levels.map((q,i)=>`<option value="${esc(q.id)}" ${q===r?"selected":""} data-no-i18n>${q.of ? i+" · " : esc(q.name)+" · "}${signed(yardUp(q))}</option>`).join("")}</select></label>` : "";
+    const add = P.rooms.length<60 ? `<details><summary>Place a level precisely</summary><p>Choose a connected section of this outline and set its height. You can still edit its corners afterwards.</p><div class="nums"><label>Side of the outline<select data-level-side><option value="N">Front</option><option value="S">Back</option><option value="W">Left</option><option value="E">Right</option></select></label><label>Share of its width or depth (%)<input type="number" min="5" max="95" step="1" data-level-percent value="50"></label><label>New ground height (m)<input type="number" min="-3" max="3" step="0.05" data-level-height value="${nextLevel(r)}"></label></div><div class="row"><button data-e="precise-level">Add level</button></div></details>` : "";
+    return select+add;
   }
   /* new steps go where higher and lower ground meet: against the middle of the longest such edge without any */
   function stepSpot(w, d) {
@@ -1243,7 +1267,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         o.of
           ? ""
           : `<div class="nums"><label>Home Assistant area<select data-s="area"><option value="">None</option>${areas.map(([id, n]) => `<option value="${esc(id)}" ${id === o.area ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label><label>Furnished as<select data-s="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === o.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>`
-      }${mains.length ? `<div class="nums"><label>Part of<select data-s="of"><option value="">A garden of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div>` : ""}${o.of ? "" : lightsHere(base(o))}`;
+      }${mains.length ? `<div class="nums"><label>Part of<select data-s="of"><option value="">A garden of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div>` : ""}${levelControls(o)}${o.of ? "" : lightsHere(base(o))}`;
     } else if (sel.t === "room") {
       const [a, b, c, d] = o.r,
         mains = P.rooms.filter((r) => !r.of && r !== o && r.f === o.f && !r.out);
@@ -2034,6 +2058,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         floors();
         panel();
       },
+      "precise-level": () => preciseLevel(o),
       part: () => {
         act(() => { if (!addPart(o)) state = "That isn’t a house layout."; });
       },
@@ -2300,6 +2325,11 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       mark();
       P.outside = { ...P.outside, [x.dataset.brush]: { ...P.outside[x.dataset.brush], colour: x.value } };
       return commit();
+    }
+    if (x.dataset.levelHost !== undefined) {
+      const r=byId(x.value);
+      if (r?.out && r.f===f && base(r)===base(o)) { sel={t:"room",id:r.id}; panel(); draw(); }
+      return;
     }
     if (x.dataset.s === "follow") {
       follow = x.checked;

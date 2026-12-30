@@ -2379,5 +2379,22 @@
  "Editor files only. Templates and indirect effects are not verified.": "Hanya berkas editor. Templat dan efek tidak langsung belum diverifikasi.",
  "Inspect device dependencies and compare repair checks before and after a suggested fix.": "Periksa ketergantungan perangkat dan bandingkan pemeriksaan perbaikan sebelum dan sesudah perbaikan yang disarankan.",
  "See which local AI jobs have passed evidence checks, and plan battery replacements from daily readings.": "Lihat tugas AI lokal yang telah lolos pemeriksaan bukti dan rencanakan penggantian baterai dari pembacaan harian.",
- "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Bagi ruangan dalam rumah menjadi bagian yang tersambung untuk membentuk ceruk tanpa memindahkan perlengkapan tetap."
+ "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Bagi ruangan dalam rumah menjadi bagian yang tersambung untuk membentuk ceruk tanpa memindahkan perlengkapan tetap.",
+ "Select garden level": "Pilih tingkat taman",
+ "Place a level precisely": "Tempatkan tingkat dengan tepat",
+ "Choose a connected section of this outline and set its height. You can still edit its corners afterwards.": "Pilih bagian yang tersambung dari garis bentuk ini dan atur ketinggiannya. Sudutnya masih dapat diedit nanti.",
+ "Side of the outline": "Sisi garis bentuk",
+ "Front": "Depan",
+ "Left": "Kiri",
+ "Right": "Kanan",
+ "Share of its width or depth (%)": "Bagian lebar atau kedalaman (%)",
+ "New ground height (m)": "Tinggi tanah baru (m)",
+ "Add level": "Tambah tingkat",
+ "Choose a connected section and a valid height between −3 and 3 metres.": "Pilih bagian yang tersambung dan tinggi yang valid antara −3 dan 3 meter.",
+ "Stone wall": "Dinding batu",
+ "Raised flower planter": "Pot bunga tinggi",
+ "Wheelie bin": "Tempat sampah beroda",
+ "Ask what a thermostat is set to and receive a verified local answer without a cloud request.": "Tanyakan suhu yang disetel pada termostat dan dapatkan jawaban lokal yang terverifikasi tanpa permintaan ke cloud.",
+ "Inspect the retained timeline evidence behind an unconfirmed device request; local AI memory tidying gains more independent checks.": "Periksa bukti yang tersimpan di lini masa terkait permintaan perangkat yang belum terkonfirmasi; penataan memori oleh AI lokal mendapatkan lebih banyak pemeriksaan independen.",
+ "Create precise garden levels, choose which level to edit and add more decorative garden objects.": "Buat tingkatan taman yang presisi, pilih tingkat yang ingin diedit, dan tambahkan lebih banyak benda dekoratif."
 }

@@ -2266,3 +2266,79 @@ test("on a tablet split a room, shape a recess, and save and reopen its joined s
   await page.evaluate(()=>{edit();}); await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
   assert.deepEqual((await peek()).plan.rooms,saved.rooms); assert.deepEqual((await peek()).plan.openings,saved.openings); assert.deepEqual((await peek()).plan.places,saved.places);
 }));
+
+test("precise garden sections stay inside a concave outline and reject disconnected halves", async () => {
+  const {gardenSection,validOutline,inShape} = await module$("ground");
+  const room={out:1,r:[-4,2,4,12],shape:[[0,0],[1,0],[1,1],[.65,1],[.65,.3],[.35,.3],[.35,1],[0,1]]};
+  assert.equal(gardenSection(room,"S",.5),null,"a cut cannot join the two legs of the U over its gap");
+  const north=gardenSection(room,"N",.2), east=gardenSection(room,"E",.3), west=gardenSection(room,"W",.3);
+  for (const part of [north,east,west]) { assert(part);assert(validOutline(part));assert(!inShape(part,0,9)); }
+  assert(Math.abs(Math.min(...east.map(p=>p[0]))-1.6)<1e-8);assert.equal(Math.max(...east.map(p=>p[0])),4);
+  assert.equal(Math.max(...north.map(p=>p[1])),4);
+  assert.equal(gardenSection(room,"N",1),null);assert.equal(gardenSection(room,"W",NaN),null);
+});
+
+test("on a tablet choose precise raised and lower garden sections, switch levels and reopen", async () => withPage({width:1024,height:768}, async ({page,open}) => {
+  await open(true);
+  const plan={floors:[{id:"f0",name:"Ground"}],rooms:[
+    {id:"home",name:"Living room",f:0,r:[-4,-2,4,2],kind:"none"},
+    {id:"yard",name:"Garden",f:0,r:[-4,2,4,12],kind:"garden",out:1,shape:[[0,0],[1,0],[1,1],[.65,1],[.65,.3],[.35,.3],[.35,1],[0,1]],floor:{is:"gravel"}}],
+    openings:[{id:"gate",name:"Gate",room:"yard",side:"E",at:.75,w:1,door:1,gate:1}],stairs:[],items:[],places:{}};
+  await page.evaluate((plan)=>{settings.house={plan};card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());
+  await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const board=await ed.locator("svg.board").boundingBox(),now=await peek();
+  await page.mouse.click(board.x+now.ox,board.y+now.oy+4*now.s);
+  const settings=ed.locator("details").filter({has:page.locator("[data-level-side]")});
+  const openLevel=()=>settings.locator("summary").click();
+  const add=async(side,percent,height)=>{await ed.locator("[data-level-side]").selectOption(side);await ed.locator("[data-level-percent]").fill(percent);await ed.locator("[data-level-height]").fill(height);await ed.locator("[data-e=precise-level]").click();};
+  const original=(await peek()).plan;
+  await openLevel(); await add("S","50",".4");
+  assert.deepEqual((await peek()).plan,original,"disconnected level must not alter the garden or gate");
+  assert.match(await ed.locator("#e-state").textContent(),/Choose a connected section/);
+  await add("N","20",".4");
+  let saved=(await peek()).plan, raised=saved.rooms.at(-1);
+  assert.deepEqual(raised.r,[-4,2,4,4]);assert.equal(raised.up,.4);assert.equal(raised.floor.is,"gravel");assert.equal(raised.of,"yard");
+  await ed.locator("[data-level-host]").selectOption("yard");await openLevel();await add("E","30","-.8");
+  saved=(await peek()).plan;const lowered=saved.rooms.at(-1);
+  assert.deepEqual(lowered.r,[1.6,2,4,12]);assert.equal(lowered.up,-.8);assert.equal(lowered.of,"yard");
+  const {groundOf}=await module$("ground"),ground=groundOf(saved,0);
+  assert.equal(ground.at(0,3),.4);assert.equal(ground.at(3,9),-.8);assert.equal(ground.owner(0,9),null);assert.equal(ground.at(-3,9),0);
+  assert.deepEqual(saved.openings,original.openings);
+  await ed.locator("[data-level-host]").selectOption(raised.id);
+  assert.equal(await ed.locator("[data-v=up]").inputValue(),"0.4");
+  await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  assert.deepEqual((await peek()).plan.rooms,saved.rooms);assert.deepEqual((await peek()).plan.openings,saved.openings);
+}));
+
+test("new decorative garden objects have bounded static geometry and cannot be operated as devices", async () => {
+  const {FURNITURE,blocksOf}=await module$("furniture"),{OUTDOORS}=await module$("machines"),{canWork}=await module$("live");
+  for(const kind of ["stonewall","flowerplanter","wheeliebin"]) {
+    assert(OUTDOORS.includes(kind));assert.equal(canWork({kind}),false);
+    for(const turn of [0,1,2,4,6]) {
+      const [_,w,d]=FURNITURE[kind],blocks=blocksOf({kind,r:[0,0,w,d],turn});
+      assert(blocks.length>1&&blocks.length<50);
+      assert(blocks.every(b=>b.every(Number.isFinite)&&b[0]<b[3]&&b[1]<b[4]&&b[2]<b[5]));
+    }
+  }
+});
+
+test("on a tablet place and rotate a stone wall, planter and wheelie bin then reopen", async () => withPage({width:1024,height:768}, async ({page,open})=>{
+  await open(true);
+  const plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"Living room",f:0,r:[-4,-2,4,2],kind:"none"},{id:"yard",name:"Garden",f:0,r:[-4,2,4,12],kind:"garden",out:1,shape:[[0,0],[1,0],[1,1],[.65,1],[.65,.3],[.35,.3],[.35,1],[0,1]]}],openings:[],stairs:[],items:[],places:{}};
+  await page.evaluate((plan)=>{settings.house={plan};card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());
+  await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const {holds}=await module$("ground");
+  for (const kind of ["stonewall","flowerplanter","wheeliebin"]) {
+    await ed.locator("[data-mode=furniture]").click(); await ed.locator("[data-add="+kind+"]").click();
+    const {plan}=await peek(),item=plan.items.at(-1);assert.equal(item.kind,kind);assert.equal(item.device,undefined);
+    assert(holds(plan.rooms[1],(item.r[0]+item.r[2])/2,(item.r[1]+item.r[3])/2));
+    await ed.locator("[data-e=twist]").click();assert.notEqual((await peek()).plan.items.at(-1).turn,item.turn);
+  }
+  const expected=(await peek()).plan.items;
+  await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  assert.deepEqual((await peek()).plan.items,expected);
+}));

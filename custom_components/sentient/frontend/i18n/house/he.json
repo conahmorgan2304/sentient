@@ -2379,5 +2379,22 @@
  "Editor files only. Templates and indirect effects are not verified.": "קובצי העורך בלבד. תבניות והשפעות עקיפות לא אומתו.",
  "Inspect device dependencies and compare repair checks before and after a suggested fix.": "בדקו תלויות בין מכשירים והשוו בדיקות תיקון לפני ואחרי תיקון מוצע.",
  "See which local AI jobs have passed evidence checks, and plan battery replacements from daily readings.": "ראו אילו משימות בינה מלאכותית מקומית עברו בדיקות ראיות ותכננו החלפות סוללות לפי קריאות יומיות.",
- "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "חלקו חדרים פנימיים למקטעים מחוברים כדי ליצור גומחות ושקעים בלי להזיז אביזרים קבועים."
+ "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "חלקו חדרים פנימיים למקטעים מחוברים כדי ליצור גומחות ושקעים בלי להזיז אביזרים קבועים.",
+ "Select garden level": "בחירת מפלס הגינה",
+ "Place a level precisely": "מיקום מפלס במדויק",
+ "Choose a connected section of this outline and set its height. You can still edit its corners afterwards.": "בחרו מקטע רציף מתוך המתאר הזה וקבעו את גובהו. ניתן לערוך את פינותיו בהמשך.",
+ "Side of the outline": "צד המתאר",
+ "Front": "קדימה",
+ "Left": "שמאל",
+ "Right": "ימין",
+ "Share of its width or depth (%)": "חלק מהרוחב או העומק (%)",
+ "New ground height (m)": "גובה קרקע חדש (מ׳)",
+ "Add level": "הוספת מפלס",
+ "Choose a connected section and a valid height between −3 and 3 metres.": "בחרו מקטע רציף וגובה תקין בין −3 ל־3 מטרים.",
+ "Stone wall": "קיר אבן",
+ "Raised flower planter": "אדנית פרחים מוגבהת",
+ "Wheelie bin": "פח אשפה עם גלגלים",
+ "Ask what a thermostat is set to and receive a verified local answer without a cloud request.": "שאלו לאיזו טמפרטורה מכוון התרמוסטט וקבלו תשובה מקומית מאומתת ללא בקשה לענן.",
+ "Inspect the retained timeline evidence behind an unconfirmed device request; local AI memory tidying gains more independent checks.": "בדקו את הראיות שנשמרו בציר הזמן מאחורי בקשה לא מאומתת למכשיר; סידור הזיכרון בידי הבינה המלאכותית המקומית מקבל בדיקות עצמאיות נוספות.",
+ "Create precise garden levels, choose which level to edit and add more decorative garden objects.": "צרו מפלסי גינה מדויקים, בחרו איזה מפלס לערוך והוסיפו פריטי נוי נוספים לגינה."
 }

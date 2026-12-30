@@ -2379,5 +2379,22 @@
  "Editor files only. Templates and indirect effects are not verified.": "Fichiers de l’éditeur uniquement. Les modèles et effets indirects ne sont pas vérifiés.",
  "Inspect device dependencies and compare repair checks before and after a suggested fix.": "Examinez les dépendances des appareils et comparez les contrôles de réparation avant et après une correction proposée.",
  "See which local AI jobs have passed evidence checks, and plan battery replacements from daily readings.": "Découvrez quelles tâches d’IA locale ont passé les contrôles des preuves et planifiez le remplacement des piles à partir des relevés quotidiens.",
- "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Divisez les pièces intérieures en sections reliées pour former des alcôves et des renfoncements sans déplacer les éléments installés."
+ "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "Divisez les pièces intérieures en sections reliées pour former des alcôves et des renfoncements sans déplacer les éléments installés.",
+ "Select garden level": "Sélectionner le niveau du jardin",
+ "Place a level precisely": "Placer un niveau avec précision",
+ "Choose a connected section of this outline and set its height. You can still edit its corners afterwards.": "Choisissez une section continue de ce contour et définissez sa hauteur. Vous pourrez encore modifier ses angles ensuite.",
+ "Side of the outline": "Côté du contour",
+ "Front": "Avant",
+ "Left": "Gauche",
+ "Right": "Droite",
+ "Share of its width or depth (%)": "Part de la largeur ou profondeur (%)",
+ "New ground height (m)": "Nouvelle hauteur du terrain (m)",
+ "Add level": "Ajouter un niveau",
+ "Choose a connected section and a valid height between −3 and 3 metres.": "Choisissez une section continue et une hauteur valide entre −3 et 3 mètres.",
+ "Stone wall": "Mur en pierre",
+ "Raised flower planter": "Jardinière surélevée",
+ "Wheelie bin": "Poubelle à roulettes",
+ "Ask what a thermostat is set to and receive a verified local answer without a cloud request.": "Demandez à quelle température le thermostat est réglé et obtenez une réponse locale vérifiée sans requête dans le cloud.",
+ "Inspect the retained timeline evidence behind an unconfirmed device request; local AI memory tidying gains more independent checks.": "Consultez les éléments conservés dans la chronologie au sujet d’une demande d’appareil non confirmée ; le rangement de la mémoire par l’IA locale bénéficie de contrôles indépendants supplémentaires.",
+ "Create precise garden levels, choose which level to edit and add more decorative garden objects.": "Créez des niveaux de jardin précis, choisissez le niveau à modifier et ajoutez davantage d’objets décoratifs."
 }

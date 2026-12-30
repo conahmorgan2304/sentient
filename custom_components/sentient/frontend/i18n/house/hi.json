@@ -2379,5 +2379,22 @@
  "Editor files only. Templates and indirect effects are not verified.": "केवल संपादक फ़ाइलें। टेम्पलेट और अप्रत्यक्ष प्रभाव सत्यापित नहीं हैं।",
  "Inspect device dependencies and compare repair checks before and after a suggested fix.": "उपकरणों की निर्भरताएँ जाँचें और सुझाए गए सुधार से पहले तथा बाद के मरम्मत परीक्षणों की तुलना करें।",
  "See which local AI jobs have passed evidence checks, and plan battery replacements from daily readings.": "देखें कि स्थानीय AI के कौन-से काम साक्ष्य जाँच में सफल रहे और दैनिक रीडिंग से बैटरी बदलने की योजना बनाएँ।",
- "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "स्थायी उपकरण हटाए बिना अंदरूनी कमरों को जुड़े हिस्सों में बाँटकर आले और खाँचे बनाएँ।"
+ "Split indoor rooms into joined sections to shape alcoves and recesses without moving fittings.": "स्थायी उपकरण हटाए बिना अंदरूनी कमरों को जुड़े हिस्सों में बाँटकर आले और खाँचे बनाएँ।",
+ "Select garden level": "बगीचे का स्तर चुनें",
+ "Place a level precisely": "सटीक स्तर रखें",
+ "Choose a connected section of this outline and set its height. You can still edit its corners afterwards.": "इस रूपरेखा का जुड़ा हुआ हिस्सा चुनें और उसकी ऊँचाई तय करें। बाद में उसके कोने भी बदल सकते हैं।",
+ "Side of the outline": "रूपरेखा की दिशा",
+ "Front": "सामने",
+ "Left": "बाएँ",
+ "Right": "दाएँ",
+ "Share of its width or depth (%)": "चौड़ाई या गहराई का हिस्सा (%)",
+ "New ground height (m)": "नई ज़मीन की ऊँचाई (मी)",
+ "Add level": "स्तर जोड़ें",
+ "Choose a connected section and a valid height between −3 and 3 metres.": "एक जुड़ा हुआ हिस्सा और −3 से 3 मीटर के बीच मान्य ऊँचाई चुनें।",
+ "Stone wall": "पत्थर की दीवार",
+ "Raised flower planter": "ऊँचा फूलों का गमला",
+ "Wheelie bin": "पहियों वाला कूड़ादान",
+ "Ask what a thermostat is set to and receive a verified local answer without a cloud request.": "पूछें कि थर्मोस्टैट किस तापमान पर सेट है और क्लाउड अनुरोध के बिना स्थानीय रूप से सत्यापित जवाब पाएँ।",
+ "Inspect the retained timeline evidence behind an unconfirmed device request; local AI memory tidying gains more independent checks.": "किसी उपकरण के अपुष्ट अनुरोध के पीछे टाइमलाइन में सुरक्षित साक्ष्य देखें; स्थानीय एआई द्वारा मेमोरी को व्यवस्थित करने के लिए और स्वतंत्र जाँचें जोड़ी गई हैं।",
+ "Create precise garden levels, choose which level to edit and add more decorative garden objects.": "बगीचे के सटीक स्तर बनाएँ, संपादित करने के लिए स्तर चुनें और सजावट की अधिक वस्तुएँ जोड़ें।"
 }

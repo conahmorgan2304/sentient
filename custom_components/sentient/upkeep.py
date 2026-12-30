@@ -12,6 +12,7 @@
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 from copy import deepcopy
 from datetime import datetime, timedelta
 import logging
@@ -25,6 +26,7 @@ from homeassistant.util import dt as dt_util
 
 from .language import language_name, looks_english, spoken_language, write_in, written_language
 from .ai import AIUnavailable, async_generate
+from .background_trial import CONF_BACKGROUND_TRIAL, evidence_check
 from .const import (
     personality_line,
     CONF_AI_TASK_ENTITY,
@@ -58,6 +60,61 @@ TIDY_MIN_MEMORIES = 8
 TIDY_MAX_SHARE = 1 / 3
 _OPEN_STATES = {"on", "open", "opening", "unlocked"}
 _OPENABLE_CLASSES = {"window", "door", "garage_door", "opening", "lock"}
+
+
+def tidy_evidence_check(items):
+    """A narrow, read-only proof of duplicate proposals, not a judgement of meaning.
+
+    Freeze the input before the ordinary tidy can edit it. Compare all memory
+    metadata (including attribution, provenance, expiry, usage and tags), not
+    just wording. Unsupported rewrites/removals are unproved, not necessarily
+    wrong. An empty proposal is safe but does not establish useful learning.
+    """
+    records = {}
+    for item in items:
+        row = item.as_dict()
+        records[row.pop("id")] = row
+    budget = max(1, int(len(items) * TIDY_MAX_SHARE))
+
+    def ids(raw):
+        parts = [part.strip() for part in raw.split(",")]
+        return (parts if all(part in records and re.fullmatch(r"[0-9a-f]{6,}", part) for part in parts)
+                and len(set(parts)) == len(parts) else None)
+
+    def check(answer):
+        if not isinstance(answer, dict) or not set(answer) <= {"remove", "merge"}:
+            return False
+        remove, merge = (answer.get(key) for key in ("remove", "merge"))
+        if any(value is not None and not isinstance(value, str) for value in (remove, merge)):
+            return False
+        removed, mentioned = set(), set()
+        for line in (merge or "").splitlines():
+            if not line.strip():
+                continue
+            left, marker, right = line.partition("=>")
+            group = ids(left)
+            if not marker or not group or len(group) < 2 or mentioned.intersection(group):
+                return False
+            keeper = records[group[0]]
+            if any(records[mid]["pinned"] or records[mid] != keeper for mid in group):
+                return False
+            if (" ".join(right.strip().strip('"').split()) != keeper["text"]):
+                return False
+            mentioned.update(group)
+            removed.update(group[1:])
+        if (remove or "").strip():
+            group = ids(remove)
+            if not group or mentioned.intersection(group) or any(records[mid]["pinned"] for mid in group):
+                return False
+            removed.update(group)
+        if len(removed) > budget:
+            return False
+        # Every proposed dropped ID must have an identical survivor after all
+        # operations, not another member of a group that also disappears.
+        return all(any(other not in removed and row == records[mid]
+                       for other, row in records.items()) for mid in removed)
+
+    return check
 
 
 def overtaken(hass: HomeAssistant, text: str, kept: str | None) -> bool:
@@ -867,23 +924,28 @@ class Upkeep:
             return self.last_tidy
         listing = "\n".join(f"{m.id}: {m.text} ({m.category}){' *' if getattr(m, 'pinned', False) else ''}" for m in items)
         pinned = {m.id for m in items if getattr(m, "pinned", False)}
-        reply = await self._ai(
-            "Sentient: tidy memory",
-            "These are a household's long-term memories (id: text (category)). Tidy them carefully:\n"
-            "- remove: ids that are exact or near duplicates of another, nonsense, or clearly out of date;\n"
-            "- merge: groups that say the same thing in parts, written as 'id1,id2 => one combined sentence', "
-            "one group per line;\n"
-            "- contradictions (\"bins on Thursday\" and later \"bins moved to Friday\"): merge them the same way, the "
-            "newer one (later in the list) winning, into one sentence that's true now.\n"
-            "Keep everything else. When unsure, keep it. Never invent facts. Pinned ones (marked *) are never "
-            "removed.\n\n" + listing,
-            {
-                "remove": {"description": "Comma-separated ids to remove, or empty", "required": False,
-                           "selector": {"text": {}}},
-                "merge": {"description": "Lines of 'id1,id2 => combined sentence', or empty", "required": False,
-                          "selector": {"text": {"multiline": True}}},
-            },
-        )
+        # Only capture a proof snapshot when the existing learn-only trial is
+        # enabled; this extra metadata is never sent to either model or persisted.
+        guard = (evidence_check("tidy memory", tidy_evidence_check(items))
+                 if rt.options.get(CONF_BACKGROUND_TRIAL) else nullcontext())
+        with guard:
+            reply = await self._ai(
+                "Sentient: tidy memory",
+                "These are a household's long-term memories (id: text (category)). Tidy them carefully:\n"
+                "- remove: ids that are exact or near duplicates of another, nonsense, or clearly out of date;\n"
+                "- merge: groups that say the same thing in parts, written as 'id1,id2 => one combined sentence', "
+                "one group per line;\n"
+                "- contradictions (\"bins on Thursday\" and later \"bins moved to Friday\"): merge them the same way, the "
+                "newer one (later in the list) winning, into one sentence that's true now.\n"
+                "Keep everything else. When unsure, keep it. Never invent facts. Pinned ones (marked *) are never "
+                "removed.\n\n" + listing,
+                {
+                    "remove": {"description": "Comma-separated ids to remove, or empty", "required": False,
+                               "selector": {"text": {}}},
+                    "merge": {"description": "Lines of 'id1,id2 => combined sentence', or empty", "required": False,
+                              "selector": {"text": {"multiline": True}}},
+                },
+            )
         if not current():
             return {"skipped": "memory changed while tidying; nothing was changed"}
         reply = reply if isinstance(reply, dict) else {}
