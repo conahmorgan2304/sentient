@@ -2432,5 +2432,7 @@
  "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.": "בדיקות האוטומציות מבחינות בין טריגרים שתועדו לבין עקבות ביצוע שנשמרו לאחר סיום, ומסמנות ראיות חסרות או שהשתנו.",
  "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.": "מענה מקומי לשאלות על ההספק החשמלי המדויק של מכשירים, ושימוש חוזר בסיכומי Frigate תואמים ומאומתים בבדיקות רקע מתאימות.",
  "Preview and place garden steps at clear height transitions, and add a trampoline and garden swing.": "תצוגה מקדימה והצבה של מדרגות בגינה במעברים ברורים בין גבהים, והוספת טרמפולינה ונדנדת גינה.",
- "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "תרמוסטטים שמדווחים על ערך מוגדר אחד במצב חימום וקירור מספקים כעת באופן מקומי את הקריאה הנכונה של טמפרטורת היעד."
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "תרמוסטטים שמדווחים על ערך מוגדר אחד במצב חימום וקירור מספקים כעת באופן מקומי את הקריאה הנכונה של טמפרטורת היעד.",
+ "Frigate review: {a}": "בדיקת Frigate: {a}",
+ "Saved review for the matched event, not a new clip look · after: {a}": "בדיקה שמורה של האירוע התואם, ולא צפייה חדשה בקליפ · אחרי: {a}"
 }

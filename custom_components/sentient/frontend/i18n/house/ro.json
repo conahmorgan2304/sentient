@@ -2432,5 +2432,7 @@
  "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.": "Verificările automatizărilor fac distincția între declanșările înregistrate și urmele păstrate ale execuțiilor încheiate și semnalează dovezile incomplete sau modificate.",
  "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.": "Răspunde local la întrebările despre puterea electrică exactă a aparatelor și reutilizează rezumatele Frigate verificate și corespunzătoare în verificările eligibile din fundal.",
  "Preview and place garden steps at clear height transitions, and add a trampoline and garden swing.": "Previzualizează și amplasează trepte de grădină la diferențele clare de nivel și adaugă o trambulină și un leagăn de grădină.",
- "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Termostatele care raportează o singură setare în modul de încălzire și răcire furnizează acum local valoarea corectă a temperaturii țintă."
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Termostatele care raportează o singură setare în modul de încălzire și răcire furnizează acum local valoarea corectă a temperaturii țintă.",
+ "Frigate review: {a}": "Verificare Frigate: {a}",
+ "Saved review for the matched event, not a new clip look · after: {a}": "Verificarea salvată pentru evenimentul corespunzător, nu o nouă vizionare a clipului · după: {a}"
 }

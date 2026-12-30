@@ -2432,5 +2432,7 @@
  "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.": "自动化检查会区分已记录的触发事件与保留的已结束执行跟踪，并标明不完整或已变化的证据。",
  "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.": "在本地回答关于家电具体用电功率的问题，并在符合条件的后台检查中重复使用已验证且匹配的 Frigate 摘要。",
  "Preview and place garden steps at clear height transitions, and add a trampoline and garden swing.": "在花园明确的高度落差处预览并放置台阶，并添加蹦床和花园秋千。",
- "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "在制热与制冷模式下仅报告单一设定值的温控器，现在可在本地提供正确的目标温度读数。"
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "在制热与制冷模式下仅报告单一设定值的温控器，现在可在本地提供正确的目标温度读数。",
+ "Frigate review: {a}": "Frigate 审查：{a}",
+ "Saved review for the matched event, not a new clip look · after: {a}": "匹配事件的已保存审查结果，并非重新查看片段 · 之后：{a}"
 }

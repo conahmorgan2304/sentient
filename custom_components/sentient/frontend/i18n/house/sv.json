@@ -2432,5 +2432,7 @@
  "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.": "Automationsgranskningar skiljer mellan registrerade utlösningar och sparade spår från avslutade körningar och markerar ofullständiga eller ändrade belägg.",
  "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.": "Besvara exakta frågor om apparaters effekt lokalt och återanvänd verifierade, matchande Frigate-sammanfattningar vid lämpliga bakgrundsgranskningar.",
  "Preview and place garden steps at clear height transitions, and add a trampoline and garden swing.": "Förhandsgranska och placera trädgårdstrappsteg vid tydliga nivåskillnader och lägg till en studsmatta och en trädgårdsgunga.",
- "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Termostater som rapporterar ett enda börvärde i värme- och kylläget ger nu rätt lokal avläsning av måltemperaturen."
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Termostater som rapporterar ett enda börvärde i värme- och kylläget ger nu rätt lokal avläsning av måltemperaturen.",
+ "Frigate review: {a}": "Frigate-granskning: {a}",
+ "Saved review for the matched event, not a new clip look · after: {a}": "Sparad granskning av den matchande händelsen, inte en ny granskning av klippet · efter: {a}"
 }

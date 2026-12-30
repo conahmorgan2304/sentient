@@ -2432,5 +2432,7 @@
  "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.": "Automatiseringscontroles maken onderscheid tussen geregistreerde triggers en bewaarde traces van beëindigde uitvoeringen en wijzen op onvolledig of veranderd bewijsmateriaal.",
  "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.": "Beantwoord exacte vragen over het vermogen van apparaten lokaal en hergebruik geverifieerde bijpassende Frigate-samenvattingen voor geschikte achtergrondcontroles.",
  "Preview and place garden steps at clear height transitions, and add a trampoline and garden swing.": "Bekijk en plaats tuintreden bij duidelijke hoogteverschillen en voeg een trampoline en een tuinschommel toe.",
- "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Thermostaten die in de verwarmings- en koelmodus één instelwaarde melden, geven nu lokaal de juiste doeltemperatuur weer."
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Thermostaten die in de verwarmings- en koelmodus één instelwaarde melden, geven nu lokaal de juiste doeltemperatuur weer.",
+ "Frigate review: {a}": "Frigate-beoordeling: {a}",
+ "Saved review for the matched event, not a new clip look · after: {a}": "Opgeslagen beoordeling van de overeenkomende gebeurtenis, geen nieuwe inspectie van het fragment · na: {a}"
 }

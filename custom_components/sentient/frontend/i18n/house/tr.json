@@ -2432,5 +2432,7 @@
  "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.": "Otomasyon incelemeleri, kaydedilen tetiklemeleri saklanan sona ermiş çalışma izlerinden ayırır ve eksik ya da değişmiş kanıtları işaretler.",
  "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.": "Cihazların tam elektrik gücüyle ilgili soruları yerel olarak yanıtlayın ve uygun arka plan incelemelerinde doğrulanmış, eşleşen Frigate özetlerini yeniden kullanın.",
  "Preview and place garden steps at clear height transitions, and add a trampoline and garden swing.": "Belirgin yükseklik geçişlerinde bahçe basamaklarını önizleyip yerleştirin ve bir trambolin ile bahçe salıncağı ekleyin.",
- "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Isıtma ve soğutma modunda tek bir ayar bildiren termostatlar artık doğru hedef sıcaklık değerini yerel olarak sağlıyor."
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Isıtma ve soğutma modunda tek bir ayar bildiren termostatlar artık doğru hedef sıcaklık değerini yerel olarak sağlıyor.",
+ "Frigate review: {a}": "Frigate incelemesi: {a}",
+ "Saved review for the matched event, not a new clip look · after: {a}": "Eşleşen olay için kaydedilmiş inceleme, klibin yeniden incelenmesi değil · sonra: {a}"
 }

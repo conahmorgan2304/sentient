@@ -2432,5 +2432,7 @@
  "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.": "Việc rà soát tự động hoá phân biệt các lần kích hoạt đã ghi nhận và dấu vết lưu lại của các lượt chạy đã kết thúc, đồng thời đánh dấu bằng chứng chưa đầy đủ hoặc đã thay đổi.",
  "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.": "Trả lời cục bộ các câu hỏi về công suất điện chính xác của thiết bị và dùng lại các bản tóm tắt Frigate phù hợp đã được xác minh cho các lần rà soát nền đủ điều kiện.",
  "Preview and place garden steps at clear height transitions, and add a trampoline and garden swing.": "Xem trước và đặt bậc thềm trong vườn ở những chỗ chuyển độ cao rõ ràng, đồng thời thêm bạt nhún và xích đu sân vườn.",
- "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Bộ điều nhiệt báo cáo một giá trị cài đặt duy nhất ở chế độ sưởi và làm mát nay cung cấp chính xác số đo nhiệt độ mục tiêu ngay trên hệ thống cục bộ."
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Bộ điều nhiệt báo cáo một giá trị cài đặt duy nhất ở chế độ sưởi và làm mát nay cung cấp chính xác số đo nhiệt độ mục tiêu ngay trên hệ thống cục bộ.",
+ "Frigate review: {a}": "Đánh giá Frigate: {a}",
+ "Saved review for the matched event, not a new clip look · after: {a}": "Đánh giá đã lưu cho sự kiện khớp, không phải lượt xem lại clip mới · sau: {a}"
 }

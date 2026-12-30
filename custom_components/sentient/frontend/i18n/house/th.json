@@ -2432,5 +2432,7 @@
  "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.": "การตรวจสอบระบบอัตโนมัติแยกเหตุการณ์ทริกเกอร์ที่บันทึกไว้จากร่องรอยการดำเนินงานที่สิ้นสุดแล้วและยังเก็บอยู่ พร้อมระบุเมื่อหลักฐานไม่ครบถ้วนหรือมีการเปลี่ยนแปลง",
  "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.": "ตอบคำถามเกี่ยวกับกำลังไฟฟ้าที่แน่นอนของเครื่องใช้ไฟฟ้าในระบบภายใน และนำสรุป Frigate ที่ตรงกันและผ่านการตรวจสอบกลับมาใช้ในการตรวจสอบเบื้องหลังที่เข้าเงื่อนไข",
  "Preview and place garden steps at clear height transitions, and add a trampoline and garden swing.": "ดูตัวอย่างและวางขั้นบันไดในสวนตรงจุดที่ระดับความสูงเปลี่ยนชัดเจน พร้อมเพิ่มแทรมโพลีนและชิงช้าสวน",
- "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "เทอร์โมสตัทที่รายงานค่าตั้งเดียวในโหมดทำความร้อนและทำความเย็น ตอนนี้สามารถให้ค่าอุณหภูมิเป้าหมายที่ถูกต้องในระบบภายในได้แล้ว"
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "เทอร์โมสตัทที่รายงานค่าตั้งเดียวในโหมดทำความร้อนและทำความเย็น ตอนนี้สามารถให้ค่าอุณหภูมิเป้าหมายที่ถูกต้องในระบบภายในได้แล้ว",
+ "Frigate review: {a}": "การตรวจสอบ Frigate: {a}",
+ "Saved review for the matched event, not a new clip look · after: {a}": "การตรวจสอบที่บันทึกไว้สำหรับเหตุการณ์ที่ตรงกัน ไม่ใช่การดูคลิปใหม่ · หลัง: {a}"
 }

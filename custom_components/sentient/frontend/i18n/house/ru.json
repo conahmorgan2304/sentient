@@ -2432,5 +2432,7 @@
  "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.": "При проверке автоматизаций записанные срабатывания отделяются от сохранённых трасс завершившихся выполнений, а неполные или изменившиеся данные отмечаются.",
  "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.": "Локальные ответы на точные вопросы о потребляемой мощности приборов и повторное использование проверенных соответствующих сводок Frigate для подходящих фоновых проверок.",
  "Preview and place garden steps at clear height transitions, and add a trampoline and garden swing.": "Предварительный просмотр и размещение садовых ступеней в местах явного перепада высоты, а также добавление батута и садовых качелей.",
- "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Термостаты, сообщающие одну уставку в режиме нагрева и охлаждения, теперь локально предоставляют правильное значение целевой температуры."
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Термостаты, сообщающие одну уставку в режиме нагрева и охлаждения, теперь локально предоставляют правильное значение целевой температуры.",
+ "Frigate review: {a}": "Проверка Frigate: {a}",
+ "Saved review for the matched event, not a new clip look · after: {a}": "Сохранённая проверка соответствующего события, а не новый просмотр записи · после: {a}"
 }

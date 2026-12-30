@@ -2432,5 +2432,7 @@
  "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.": "As revisões de automatizações distinguem os acionamentos registados dos rastos guardados de execuções terminadas e assinalam evidências incompletas ou alteradas.",
  "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.": "Responda localmente a perguntas sobre a potência elétrica exata dos aparelhos e reutilize os resumos correspondentes e verificados do Frigate nas revisões em segundo plano elegíveis.",
  "Preview and place garden steps at clear height transitions, and add a trampoline and garden swing.": "Pré-visualize e coloque degraus no jardim em transições claras de altura e adicione um trampolim e um baloiço de jardim.",
- "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Os termóstatos que comunicam uma única definição no modo de aquecimento e arrefecimento fornecem agora a leitura local correta da temperatura pretendida."
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Os termóstatos que comunicam uma única definição no modo de aquecimento e arrefecimento fornecem agora a leitura local correta da temperatura pretendida.",
+ "Frigate review: {a}": "Análise do Frigate: {a}",
+ "Saved review for the matched event, not a new clip look · after: {a}": "Análise guardada do evento correspondente, não uma nova visualização do clipe · depois de: {a}"
 }

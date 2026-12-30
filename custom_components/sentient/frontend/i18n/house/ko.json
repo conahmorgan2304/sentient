@@ -2432,5 +2432,7 @@
  "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.": "자동화 검토에서 기록된 트리거와 보존된 종료 실행 추적을 구분하고 증거가 불완전하거나 변경된 경우 표시합니다.",
  "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.": "가전제품의 정확한 소비 전력에 관한 질문에 로컬로 답변하고 조건을 충족하는 백그라운드 검토에서 검증된 일치 Frigate 요약을 재사용합니다.",
  "Preview and place garden steps at clear height transitions, and add a trampoline and garden swing.": "정원의 높이 차이가 뚜렷한 곳에 계단을 미리 보고 배치하며 트램펄린과 정원용 그네를 추가합니다.",
- "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "냉난방 모드에서 단일 설정값을 보고하는 온도 조절기에서 이제 정확한 목표 온도를 로컬로 읽을 수 있습니다."
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "냉난방 모드에서 단일 설정값을 보고하는 온도 조절기에서 이제 정확한 목표 온도를 로컬로 읽을 수 있습니다.",
+ "Frigate review: {a}": "Frigate 검토: {a}",
+ "Saved review for the matched event, not a new clip look · after: {a}": "일치하는 이벤트의 저장된 검토이며, 클립을 새로 확인한 결과가 아닙니다 · 이후: {a}"
 }

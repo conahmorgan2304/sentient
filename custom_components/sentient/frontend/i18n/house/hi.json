@@ -2432,5 +2432,7 @@
  "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.": "ऑटोमेशन की समीक्षाएँ दर्ज किए गए ट्रिगर और सुरक्षित रखे गए समाप्त रन के ट्रेस में अंतर करती हैं तथा अधूरे या बदले हुए प्रमाण को चिह्नित करती हैं।",
  "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.": "उपकरणों की सटीक विद्युत शक्ति से जुड़े सवालों के जवाब स्थानीय रूप से दें और उपयुक्त पृष्ठभूमि समीक्षाओं के लिए सत्यापित, मेल खाते Frigate सारांश दोबारा इस्तेमाल करें।",
  "Preview and place garden steps at clear height transitions, and add a trampoline and garden swing.": "बगीचे में ऊँचाई के स्पष्ट बदलावों पर सीढ़ियों का पूर्वावलोकन कर उन्हें लगाएँ और एक ट्रैम्पोलिन तथा बगीचे का झूला जोड़ें।",
- "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "हीट-कूल मोड में केवल एक सेटिंग बताने वाले थर्मोस्टैट अब स्थानीय रूप से सही लक्ष्य तापमान की रीडिंग देते हैं।"
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "हीट-कूल मोड में केवल एक सेटिंग बताने वाले थर्मोस्टैट अब स्थानीय रूप से सही लक्ष्य तापमान की रीडिंग देते हैं।",
+ "Frigate review: {a}": "Frigate समीक्षा: {a}",
+ "Saved review for the matched event, not a new clip look · after: {a}": "मेल खाने वाली घटना की सहेजी गई समीक्षा, क्लिप को नए सिरे से देखना नहीं · बाद में: {a}"
 }
