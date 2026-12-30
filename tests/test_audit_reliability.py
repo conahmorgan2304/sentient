@@ -307,15 +307,22 @@ async def test_mind_snapshot_query_does_not_return_private_diagnostics(hass, has
 
     entry = await _setup(hass)
     snapshot = {"id": "latest", "camera": "entrance", "label": "person", "start": 1,
-                "has_snapshot": True, "private_detail": "discard"}
+                "has_snapshot": True, "snapshot": "/api/frigate/notifications/latest/thumbnail.jpg",
+                "private_detail": "discard"}
     with patch.object(entry.runtime_data.security_events, "recent", return_value=[
-            {**snapshot, "id": "parked", "parked": True}, snapshot]):
+            {**snapshot, "id": "parked", "parked": True},
+            {**snapshot, "id": "blocked", "snapshot": None}, snapshot]):
         client = await hass_ws_client(hass)
         await client.send_json_auto_id({"type": "sentient/mind/details", "snapshot_only": True})
         result = await client.receive_json()
     assert result["success"]
     assert result["result"] == {"security_events": [{key: value for key, value in snapshot.items()
                                                      if key != "private_detail"}]}
+    with patch.object(entry.runtime_data.security_events, "recent", return_value=[
+            {**snapshot, "snapshot": None}]):
+        await client.send_json_auto_id({"type": "sentient/mind/details", "snapshot_only": True})
+        result = await client.receive_json()
+    assert result["success"] and result["result"] == {"security_events": []}
 
 
 def test_failed_sentient_action_is_not_evidence():

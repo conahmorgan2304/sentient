@@ -267,6 +267,10 @@ def forget_recent(rt: Any, hours: float = 48, *, _registered: bool = False,
     gone["memories"] = len(recent)
 
     rt.speech._privacy_generation += 1
+    # Pending answer shows already check this generation. Dismiss those
+    # delivered before forgetting too, using the Sentient-only close protocol.
+    if (shows := getattr(rt, "show_answers", None)) is not None:
+        shows.close()
     if (tasks := getattr(rt, "household_tasks", None)) is not None:
         tasks.clear()
     for attr in ("_recent", "_remarks", "_delivered_recent", "_subjects"):

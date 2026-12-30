@@ -1027,9 +1027,9 @@ def ws_mind_details(hass: HomeAssistant, connection, msg: dict[str, Any]) -> Non
     rt = entry.runtime_data
     if msg.get("snapshot_only"):
         snapshot = next((event for event in rt.security_events.recent()
-                         if event.get("has_snapshot") and not event.get("parked")), None)
+                         if event.get("snapshot") and not event.get("parked")), None)
         connection.send_result(msg["id"], {"security_events": [
-            {key: snapshot[key] for key in ("id", "camera", "label", "start", "has_snapshot")}
+            {key: snapshot[key] for key in ("id", "camera", "label", "start", "has_snapshot", "snapshot")}
         ] if snapshot else []})
         return
     from .sensor import mind_authority, mind_reliability, mind_self_test
@@ -1492,7 +1492,7 @@ def ws_clips(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
         connection.send_result(msg["id"], {"on": False, "items": []})
         return
     connection.send_result(msg["id"], {"on": cw.enabled, "via": cw.via, "skipped": cw.skipped,
-                                       "items": cw.recent(None, 72)[:30]})
+                                       "items": cw.page_items()})
 
 
 def _current(entry) -> dict[str, Any]:
@@ -2292,9 +2292,8 @@ async def ws_get_settings(hass: HomeAssistant, connection, msg: dict[str, Any]) 
             "helpers": helpers,
             "selector": selector_texts,
             "categories": MEMORY_CATEGORIES,
-            "depends": {**DEPENDS, **({key: CONF_HYBRID_AI_ROUTING for key in (
-                "ai_routing_alternative", "ai_routing_primary_cost", "ai_routing_alternative_cost", "ai_routing_max_p95_ms"
-            )} if options.get(CONF_HYBRID_AI_ROUTING) and not options.get("ai_routing_enabled") else {})},
+            "depends": DEPENDS,
+            "depends_any": DEPENDS_ANY,
         },
     )
 
@@ -2483,8 +2482,7 @@ DEPENDS: dict[str, str] = {
     "manuals_pages": CONF_MANUALS,
     "manuals_local_ocr": CONF_MANUALS,
     **{k: "memory_semantic_enabled" for k in ("memory_semantic_url", "memory_semantic_model")},
-    **{k: "ai_routing_enabled" for k in ("ai_routing_background_trial", "ai_routing_local_fault_drafts", "ai_routing_alternative", "ai_routing_primary_cost",
-                                           "ai_routing_alternative_cost", "ai_routing_max_p95_ms",
+    **{k: "ai_routing_enabled" for k in ("ai_routing_background_trial", "ai_routing_local_fault_drafts",
                                            "ai_routing_low_thinking_entity", "ai_routing_low_thinking_hint")},
     "ai_routing_background_trial_daily_limit": "ai_routing_background_trial",
     "cognitive_shadow": CONF_INCIDENTS,
@@ -2526,6 +2524,15 @@ DEPENDS: dict[str, str] = {
     **{k: "screen" for k in ("screen_actions", "screen_clear_actions")},
     **{k: "alexa_skill" for k in ("alexa_wait", "alexa_late_answers")},
     "self_adjust": "self_check",
+}
+
+
+# Presentation only: both existing routing features use these same settings.
+# The form must consider the unsaved draft, not the switches at the last read.
+DEPENDS_ANY: dict[str, list[str]] = {
+    key: ["ai_routing_enabled", CONF_HYBRID_AI_ROUTING] for key in (
+        "ai_routing_alternative", "ai_routing_primary_cost", "ai_routing_alternative_cost", "ai_routing_max_p95_ms",
+    )
 }
 
 

@@ -19,7 +19,7 @@ import re
 from typing import Any
 
 from homeassistant.const import EVENT_STATE_CHANGED
-from homeassistant.core import Context, Event, HomeAssistant, callback
+from homeassistant.core import Context, Event, HomeAssistant, State, callback
 from homeassistant.helpers import area_registry as ar, entity_registry as er
 from homeassistant.util import dt as dt_util
 
@@ -49,7 +49,8 @@ def _named(name: str, said: list[str]) -> bool:
 class Guard:
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
-        self._before: dict[str, tuple[str, datetime]] = {}  # entity -> (state before its last change, when)
+        # The exact reported states and source, not just the previous power value.
+        self._before: dict[str, tuple[str, datetime, State, tuple | None, bool]] = {}
         self._unsub = None
         self.context = Context()  # Sentient's own put-backs
         self.last: dict[str, dict[str, Any]] = {}  # conversation id or device id -> the last voice switch
@@ -69,10 +70,20 @@ class Guard:
         new, old = event.data.get("new_state"), event.data.get("old_state")
         if new is None or old is None or new.domain not in DOMAINS or old.state == new.state:
             return
-        self._before[new.entity_id] = (old.state, dt_util.utcnow())
+        self._before[new.entity_id] = (old.state, dt_util.utcnow(), new, self._source(new.entity_id),
+                                       self._reported(old) and self._reported(new))
         if len(self._before) > 300:
             cutoff = dt_util.utcnow() - RECENT
             self._before = {k: v for k, v in self._before.items() if v[1] > cutoff}
+
+    def _source(self, entity_id: str) -> tuple | None:
+        entry = er.async_get(self.hass).async_get(entity_id)
+        return (entry.id, entry.platform, entry.unique_id, entry.config_entry_id, entry.device_id) if entry else None
+
+    @staticmethod
+    def _reported(state: State) -> bool:
+        return (state.state in ("on", "off") and not state.attributes.get("restored")
+                and not state.attributes.get("assumed_state"))
 
     def _is_setting(self, entity_id: str) -> bool:
         """How something is set up, rather than a thing in the house: Sentient's own switches and devices' settings."""
@@ -110,15 +121,17 @@ class Guard:
         return out
 
     @callback
-    def note(self, keys: list[str], targets: list[dict[str, Any]]) -> None:
+    def note(self, keys: list[str], targets: list[dict[str, Any]], *, context: Context | None = None) -> None:
         """A voice just switched these: remember what they were before, so 'no, the other one' can undo it."""
         now = dt_util.utcnow()
         before = {}
         for t in targets:
             eid = str(t.get("id", "")) if isinstance(t, dict) and t.get("type") == "entity" else ""
             was = self._before.get(eid)
-            if eid.split(".")[0] in DOMAINS and was is not None and now - was[1] <= RECENT and was[0] in ("on", "off"):
-                before[eid] = was[0]
+            if (eid.split(".")[0] in DOMAINS and was is not None and now - was[1] <= RECENT
+                    and was[4] and self.hass.states.get(eid) is was[2] and self._source(eid) == was[3]
+                    and (context is None or context.id in (was[2].context.id, was[2].context.parent_id))):
+                before[eid] = (was[0], was[2], was[3])
         if not before:
             return
         action = {"time": now, "before": before}
@@ -139,9 +152,12 @@ class Guard:
         from .own import own_context
 
         restored = []
-        for entity_id, state in action["before"].items():
+        for entity_id, (state, after, source) in action["before"].items():
             st = self.hass.states.get(entity_id)
-            if st is None or st.state == state or st.state not in ("on", "off"):
+            # HA replaces the State object on a meaningful update. Its exact
+            # identity includes the observed context, attributes and timestamp;
+            # even a later off/on cycle returning to the same value is not ours.
+            if (st is not after or not self._reported(st) or st.state == state or self._source(entity_id) != source):
                 continue
             try:
                 await self.hass.services.async_call(

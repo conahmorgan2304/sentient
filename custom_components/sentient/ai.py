@@ -469,6 +469,7 @@ class AIGate:
             )
         proposal = {}
         routed_retry = False
+        routed_dispatched = False
         if "entity_id" not in data and (ai := self.options.get(CONF_AI_TASK_ENTITY)):
             self.expire_routing_observations()
             from .model_routing import choose
@@ -537,7 +538,7 @@ class AIGate:
         fallback_counted = False
 
         async def attempt(retry=False):
-            nonlocal fallback_counted
+            nonlocal fallback_counted, routed_dispatched
             price = None
             if not synthetic:
                 self._roll()
@@ -550,6 +551,8 @@ class AIGate:
                     fallback_counted = True
                     self.note_routing_usage("routed_fallbacks")
                 self._save()
+            if proposal.get("switched") and not routed_retry:
+                routed_dispatched = True
             result = await self._async_service(request())
             if (price is not None and day == self.day and current()
                     and isinstance(result, dict) and result.get("data") is not None):
@@ -571,7 +574,13 @@ class AIGate:
                     response = await attempt()
                     if not isinstance(response, dict) or not isinstance(response.get("data"), str) or not response["data"].strip():
                         raise HomeAssistantError("The alternative returned no text")
+            except asyncio.CancelledError:
+                if routed_dispatched:
+                    self._recover_interrupted_alternative()
+                raise
             except Exception as err:  # noqa: BLE001
+                if routed_dispatched and isinstance(err, TimeoutError):
+                    self._recover_interrupted_alternative()
                 if not current():
                     raise AIUnavailable("AI settings or privacy changed; response discarded") from err
                 self._record_outcome(data, False, round((monotonic() - started_at) * 1000),
@@ -634,10 +643,20 @@ class AIGate:
             # Optional structured trials only observe the completed ordinary job.
             # They cannot hold up or replace its answer, or affect provider health.
             try:
-                self.background_trial.consider(data, response, original_structure)
+                self.background_trial.consider(data, response, original_structure,
+                                               alternative_attempted=routed_retry)
             except Exception:  # noqa: BLE001 -- the comparison must never break the real job
                 _LOGGER.debug("Could not start a background AI comparison")
         return response or {}
+
+    def _recover_interrupted_alternative(self) -> None:
+        # Cancelling HA's request does not establish that the underlying model
+        # stopped. Use the same bounded recovery guard as learning and drafts
+        # before dispatching another optional job to the local provider.
+        from .background_trial import RECOVERY_SECONDS
+
+        self.background_trial.recovery_until = max(self.background_trial.recovery_until,
+                                                   monotonic() + RECOVERY_SECONDS)
 
     def _backup(self, usual: str | None) -> str | None:
         """The backup AI Task, when one is chosen, is there and isn't the one about to be asked anyway."""

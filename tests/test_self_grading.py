@@ -79,7 +79,8 @@ async def test_a_wrong_answer_is_logged_and_becomes_a_lesson(hass: HomeAssistant
 
     with patch("custom_components.sentient.grading._states_at", side_effect=states_at):
         result = await async_grade(hass, rt)
-    assert result["checked"] == 2
+    assert result["checked"] == result["attempted"] == 2
+    assert result["confirmed_wrong"] == 1 and result["unverified"] == 0
     assert [w["entity_id"] for w in result["wrong"]] == ["binary_sensor.back_door"]
     record = rt.reliability.records[0]
     assert record["problems"] == [{"kind": "wrong_state", "detail": "Back door sensor was on, not off"}]
@@ -91,6 +92,8 @@ async def test_a_wrong_answer_is_logged_and_becomes_a_lesson(hass: HomeAssistant
     with patch("custom_components.sentient.grading._states_at", side_effect=states_at):
         again = await async_grade(hass, rt)
     assert again["wrong"] == [] and len(rt.reliability.records) == 1  # the same night checked twice counts once
+    assert again["confirmed_wrong"] == 1  # deduplication is not a pass
+    assert rt.timeline.add.call_args.args[1] == "Self-grading: 1 right, 1 wrong, 0 not verified"
 
 
 async def test_a_device_still_catching_up_is_not_a_mistake(hass: HomeAssistant, rt) -> None:
@@ -102,6 +105,8 @@ async def test_a_device_still_catching_up_is_not_a_mistake(hass: HomeAssistant, 
     with patch("custom_components.sentient.grading._states_at", side_effect=states_at):
         result = await async_grade(hass, rt)
     assert result["wrong"] == [] and not rt.reliability.records
+    assert result["checked"] == 0 and result["unverified"] == 2
+    assert rt.timeline.add.call_args.args[1] == "Self-grading: 0 right, 0 wrong, 2 not verified"
 
 
 async def test_nothing_when_off(hass: HomeAssistant, rt) -> None:
@@ -110,3 +115,43 @@ async def test_nothing_when_off(hass: HomeAssistant, rt) -> None:
     rt.options["self_grading"] = True
     rt.reliability.options = {"reliability_log": False}
     assert "skipped" in await async_grade(hass, rt)
+
+
+@pytest.mark.parametrize("observation", [("on", None), ("on", "unknown"), ("on", "unavailable"),
+                                        ("on", "opening"), ("opening", "opening"), ("on", "off"), ("off", "on")])
+async def test_incomplete_or_changing_observations_are_neither_pass_nor_lesson(hass, rt, observation):
+    with patch("custom_components.sentient.grading._states_at", return_value={
+        "binary_sensor.back_door": observation, "light.kitchen": ("on", "on"),
+    }):
+        result = await async_grade(hass, rt)
+    assert result["checked"] == 1 and result["unverified"] == 1 and result["confirmed_wrong"] == 0
+    assert not result["wrong"] and not rt.memory.items and not rt.reliability.records
+    assert rt.timeline.add.call_args.args[1] == "Self-grading: 1 right, 0 wrong, 1 not verified"
+
+
+async def test_recorder_read_failure_is_unverified(hass, rt):
+    with patch("custom_components.sentient.grading._states_at", side_effect=RuntimeError("recorder not ready")):
+        result = await async_grade(hass, rt)
+    assert result["checked"] == 0 and result["unverified"] == 2 and not rt.memory.items
+    assert rt.timeline.add.call_args.args[1] == "Self-grading: 0 right, 0 wrong, 2 not verified"
+
+
+@pytest.mark.parametrize("without_offset", [False, True])
+async def test_unsettled_or_unqualified_time_cannot_be_queried_as_history(hass, rt, without_offset):
+    now = (dt_util.utcnow().replace(tzinfo=None) if without_offset else dt_util.utcnow()).isoformat()
+    for episode in rt.conversations.recent.return_value:
+        for turn in episode["turns"]:
+            if "at" in turn:
+                turn["at"] = now
+    with patch("custom_components.sentient.grading._states_at") as read:
+        result = await async_grade(hass, rt)
+    read.assert_not_awaited()
+    assert result["checked"] == 0 and result["unverified"] == 2 and not rt.memory.items
+
+
+async def test_self_grading_outcome_has_a_local_translation(hass):
+    from custom_components.sentient.phrases import async_load, translate
+
+    await async_load(hass, "pl")
+    assert translate("Self-grading: 1 right, 2 wrong, 3 not verified", "pl") == (
+        "Samoocena: 1 poprawnych, 2 błędnych, 3 niezweryfikowanych")

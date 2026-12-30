@@ -488,3 +488,98 @@ def test_exact_rolling_person_scope(question, matched):
     from custom_components.sentient.security_voice import rolling_person_request
 
     assert rolling_person_request(question) == matched
+
+
+@pytest.mark.parametrize("lookup", ["spot", "parent", "whole_camera"])
+@pytest.mark.parametrize("seen", [True, False])
+async def test_drawn_spot_rolling_history_is_not_proof_of_inside(
+        hass, hass_admin_user, assist, aioclient_mock, lookup, seen):
+    from homeassistant.core import Context
+    from homeassistant.helpers import entity_registry as er
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    turn, _, actions, _, expose, rt = assist
+    rt.options.update(instant_answers=False, security_event_evidence=True)
+    config = MockConfigEntry(domain="frigate", data={"url": "http://frigate:5000"})
+    config.add_to_hass(hass)
+    er.async_get(hass).async_get_or_create("camera", "frigate", f"{config.entry_id}:camera:garden",
+                                         config_entry=config, suggested_object_id="garden")
+    expose(CAMERA, "Driveway camera" if lookup == "whole_camera" else "Garden camera")
+    rt.spots.set(CAMERA, "The driveway", [0.2, 0.2, 0.4, 0.4], aliases="drive")
+    now = dt_util.utcnow().timestamp()
+    # Only camera-wide evidence exists, explicitly labelled outside the outline.
+    aioclient_mock.get("http://frigate:5000/api/events", json=([
+        {"id": "road-event", "label": "person", "camera": "garden", "start_time": now - 600,
+         "end_time": now - 590, "zones": ["road"], "has_snapshot": True}
+    ] if seen else []))
+    tools = [llm.ToolInput("sentient_camera_activity", {"camera": "Driveway" if lookup == "spot" else CAMERA,
+                                                       "hours": 2, "label": "person"})]
+    with patch.object(rt.security_events, "cameras", return_value={"garden"}):
+        target = "driveway camera" if lookup == "whole_camera" else "driveway"
+        said, _, _ = await turn(f"Was anyone seen on the {target} in the last two hours?", tools,
+                                 "Someone was on the driveway." if seen else "Nobody was on the driveway.",
+                                 context=Context(user_id=hass_admin_user.id))
+    if lookup == "whole_camera":
+        assert said.startswith("The Driveway camera saw")
+        assert "drawn spot" not in said
+    else:
+        assert "camera-wide records" in said and "couldn't verify the drawn spot" in said
+        assert ("recorded a person detection" in said if seen else "returned no person detections" in said)
+    assert not actions
+    assert len([c for c in aioclient_mock.mock_calls if c[1].path == "/api/events"]) == 1
+
+
+@pytest.mark.parametrize("seen", [True, False])
+def test_spot_receipt_keeps_scope_when_checker_has_no_original_request(seen):
+    receipt = {**EMPTY, "spot": "The driveway", "visits": [{"seen": ["person"], "zones": ["road"]}] if seen else []}
+    said = checked_history_reply("Wrong area.", [{"tool_name": "sentient_camera_activity", "tool_result": receipt}],
+                                 required=True)
+    assert "camera-wide records" in said and "couldn't verify the drawn spot" in said
+
+
+def test_named_spot_scope_rejects_wrong_camera_and_snapshot_prose():
+    from custom_components.sentient.security_voice import SPOT_HISTORY_UNVERIFIED
+
+    scope = {"expected_spots": {(CAMERA, "The driveway")}, "required": True}
+    wrong = {"tool_name": "frigate_query", "tool_result": {**SCOPE, "camera_id": "camera.other", "count": 1}}
+    assert checked_history_reply("A person on the driveway.", [wrong], **scope) == SPOT_HISTORY_UNVERIFIED
+    description = {"tool_name": "sentient_security_event", "tool_result": {
+        "camera_id": CAMERA, "event_id": "road-event", "source": "recorded event snapshot", "description": "Someone was on the road."}}
+    assert checked_history_reply("A person on the driveway.", [description], **scope) == SPOT_HISTORY_UNVERIFIED
+
+
+@pytest.mark.parametrize("question,spot_expected", [
+    ("Was anyone seen on the driveway camera in the last two hours?", False),
+    ("Was anyone seen on camera.garden in the last two hours?", False),
+    ("Was anyone seen on the drive in the last two hours?", True),
+    ("Was anyone seen on the driveway in the last two hours on the driveway camera?", True),
+])
+async def test_spot_scope_distinguishes_exact_camera_name_and_spot_alias(hass, question, spot_expected):
+    from custom_components.sentient.security_voice import named_history_spots
+    from custom_components.sentient.spots import Spots
+
+    hass.states.async_set(CAMERA, "idle", {"friendly_name": "Driveway camera"})
+    spots = Spots(hass, "test", {})
+    spots.set(CAMERA, "The driveway", [0.2, 0.2, 0.4, 0.4], aliases="drive")
+    assert named_history_spots(hass, spots, question) == (
+        {(CAMERA, "The driveway")} if spot_expected else set())
+
+
+async def test_exact_calendar_spot_does_not_fall_back_to_same_named_camera(hass, hass_admin_user, assist):
+    from homeassistant.core import Context
+    from unittest.mock import AsyncMock
+    from custom_components.sentient.security_voice import SPOT_HISTORY_UNVERIFIED
+
+    turn, provider, actions, _, expose, rt = assist
+    rt.options.update(instant_answers=True, security_event_evidence=True)
+    expose(CAMERA, "Driveway")
+    rt.spots.set(CAMERA, "The driveway", [0.2, 0.2, 0.4, 0.4])
+    read = AsyncMock()
+    with patch.object(rt.security_events, "cameras", return_value={"garden"}), \
+            patch.object(rt.security_events, "async_activity", read):
+        said, _, _ = await turn("Was anyone seen on the driveway yesterday?", context=Context(user_id=hass_admin_user.id))
+    assert said == SPOT_HISTORY_UNVERIFIED
+    read.assert_not_awaited()
+    provider.assert_not_awaited()
+    assert not actions

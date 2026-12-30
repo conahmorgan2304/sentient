@@ -110,6 +110,7 @@ async def test_undo_rechecks_manual_change_during_permission_lookup(hass):
     hass.states.async_set('light.lamp', 'on')
     session.undo = [{'entity_id': 'light.lamp', 'before': before,
                      'after': snapshot(hass.states.get('light.lamp')),
+                     'after_state': hass.states.get('light.lamp'), 'source': None,
                      'expires': dt_util.utcnow() + timedelta(minutes=1)}]
     calls = async_mock_service(hass, 'light', 'turn_off')
     async def validate(*args):

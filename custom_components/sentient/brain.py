@@ -410,14 +410,16 @@ class Brain:
             self._background(self._unexplained(row), "sentient unexplained change")
         if self.on(CONF_REACTIONS):
             self._reaction(row)
-        if (row.get("surprise") or 0) >= 0.6 and row["domain"] == "binary_sensor" and self.ledger is not None:
+        if ((row.get("surprise") or 0) >= 0.6 and row["domain"] == "binary_sensor" and self.ledger is not None
+                and row.get("reported") is True and row["old"] == "off" and row["new"] == "on"):
             st = self.hass.states.get(row["entity"])
             if st is not None and st.attributes.get("device_class") in ("door", "garage_door", "opening", "window"):
                 missing = self.expect.broken_sequence(row, self.ledger.recent_rows(row["ts"] - 120))
                 if missing and (rt := self._rt()) is not None:
                     first = missing.split("=")[0]
                     first_name = self.hass.states.get(first).name if self.hass.states.get(first) else first
-                    rt.timeline.add("noticed", f"{row.get('name')} opened without {first_name} first, which is unusual for this time.",
+                    rt.timeline.add("noticed", f"{row.get('name')} reported opening, with no matching {first_name} change recorded "
+                                    "in the previous two minutes. This is unusual for this time.",
                                     "broken routine", entity_id=row["entity"],
                                     decision={"kind": "broken_sequence", "usual_first": missing, "surprise": row["surprise"], "ai_used": False})
 

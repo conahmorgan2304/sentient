@@ -677,3 +677,39 @@ async def test_reflection_does_not_catch_up_yesterday_after_midnight(hass, refle
     obj._schedule_ready = True
     freezer.move_to("2026-12-30T00:05:00+00:00")
     assert obj._due(dt_util.now()) is None
+
+
+@pytest.mark.parametrize("smart", ["ai_task.local", "ai_task.smart"])
+async def test_reflection_trial_never_compares_an_explicit_provider_to_itself(hass, freezer, smart):
+    from tests.test_background_trial import options
+    from tests.test_brain import _setup
+    from homeassistant.core import SupportsResponse
+
+    entry = await _setup(hass, **options(smart_ai_task=smart))
+    rt = entry.runtime_data
+    for provider in ("ai_task.main", "ai_task.local", "ai_task.smart"):
+        hass.states.async_set(provider, "idle")
+    calls = []
+
+    async def generate(call):
+        calls.append((call.data["task_name"], call.data["entity_id"]))
+        return {"data": {}}
+
+    hass.services.async_register("ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY)
+    with patch.object(rt.reflection, "_material", return_value=(["Yesterday a light turned on"], [])):
+        result = await rt.reflection.async_reflect()
+        await hass.async_block_till_done(wait_background_tasks=True)
+    trial = rt.ai.background_trial
+    assert calls[0] == ("Sentient: overnight reflection", smart)
+    assert "skipped" not in result and "error" not in result
+    assert rt.ai.counts["overnight"] == 1
+    status = trial.report()
+    row = next(row for row in status["readiness"] if row["job"] == "overnight reflection")
+    if smart == "ai_task.local":
+        assert len(calls) == rt.ai.service_attempts == 1
+        assert trial.skips["same_provider"] == 1
+        assert not status["jobs"] and status["attempts_today"] == 0 and row["reason"] == "same_provider"
+    else:
+        assert calls[1:] == [("Sentient: background trial overnight reflection", "ai_task.local")]
+        assert rt.ai.service_attempts == 2 and status["attempts_today"] == 1 and row["samples"] == 1
+    assert not row["eligible_to_serve"] and not status["serving"]

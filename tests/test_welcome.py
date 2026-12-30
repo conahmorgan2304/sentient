@@ -2,6 +2,8 @@
 
 from datetime import timedelta
 
+import pytest
+
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed, async_mock_service
@@ -142,3 +144,136 @@ async def test_a_short_trip_is_still_not_a_welcome(hass: HomeAssistant, freezer)
     await hass.async_block_till_done()
     assert welcome._last is None
     welcome.async_stop()
+
+
+async def _welcome_house(hass):
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN, data=OPTIONS)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    hass.states.async_set("assist_satellite.kitchen", "idle")
+    return entry.runtime_data
+
+
+async def _advance_welcome(hass, freezer, seconds):
+    freezer.tick(timedelta(seconds=seconds))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+
+
+@pytest.mark.parametrize("loss", ["not_home", "unknown", "unavailable", "restored", "assumed_state", "disabled", "guest_cycle"])
+async def test_unverified_arrival_is_not_a_paid_welcome_after_settle(hass, freezer, loss):
+    rt = await _welcome_house(hass)
+    calls = []
+    said = async_mock_service(hass, "assist_satellite", "announce")
+
+    async def generate(call):
+        calls.append(call)
+        return {"data": "Welcome back. The washer finished."}
+
+    hass.services.async_register("ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY)
+    hass.states.async_set("person.sam", "not_home")
+    freezer.tick(timedelta(minutes=30))
+    rt.timeline.add("watch", "The washer finished.")
+    hass.states.async_set("person.sam", "home")
+    await hass.async_block_till_done()
+    await _advance_welcome(hass, freezer, 30)
+    if loss == "disabled":
+        rt.welcome.async_stop()
+    elif loss == "guest_cycle":
+        from custom_components.sentient.switch import set_guest_mode
+
+        entry = hass.config_entries.async_entries(DOMAIN)[0]
+        set_guest_mode(hass, entry, True)
+        set_guest_mode(hass, entry, False)
+    elif loss in {"restored", "assumed_state"}:
+        hass.states.async_set("person.sam", "home", {loss: True})
+        await hass.async_block_till_done()
+        hass.states.async_set("person.sam", "home")  # re-reported home is not a fresh arrival
+    else:
+        hass.states.async_set("person.sam", loss)
+    await hass.async_block_till_done()
+    await _advance_welcome(hass, freezer, 50)
+    assert not calls and not said and rt.ai.counts.get("welcome", 0) == 0
+
+
+async def test_later_genuine_arrival_still_gets_own_full_settle_when_first_leaves(hass, freezer):
+    rt = await _welcome_house(hass)
+    calls = []
+    said = async_mock_service(hass, "assist_satellite", "announce")
+
+    async def generate(call):
+        calls.append(call)
+        return {"data": "Welcome back. The washer finished."}
+
+    hass.services.async_register("ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY)
+    for person in ("person.sam", "person.alex"):
+        hass.states.async_set(person, "not_home")
+    freezer.tick(timedelta(minutes=30))
+    rt.timeline.add("watch", "The washer finished.")
+    hass.states.async_set("person.sam", "home")
+    await hass.async_block_till_done()
+    await _advance_welcome(hass, freezer, 30)
+    hass.states.async_set("person.alex", "home")
+    await hass.async_block_till_done()
+    hass.states.async_set("person.sam", "not_home")
+    await hass.async_block_till_done()
+    await _advance_welcome(hass, freezer, 50)  # first arrival's timer would now fire
+    assert not calls and not said
+    await _advance_welcome(hass, freezer, 30)  # second's own 75 second settle
+    assert len(calls) == len(said) == 1 and rt.ai.counts["welcome"] == 1
+
+
+async def test_arrivals_together_still_generate_one_welcome(hass, freezer):
+    rt = await _welcome_house(hass)
+    calls = []
+    said = async_mock_service(hass, "assist_satellite", "announce")
+
+    async def generate(call):
+        calls.append(call)
+        return {"data": "Welcome back. The washer finished."}
+
+    hass.services.async_register("ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY)
+    for person in ("person.sam", "person.alex"):
+        hass.states.async_set(person, "not_home")
+    freezer.tick(timedelta(minutes=30))
+    rt.timeline.add("watch", "The washer finished.")
+    hass.states.async_set("person.sam", "home")
+    hass.states.async_set("person.alex", "home")
+    await hass.async_block_till_done()
+    await _advance_welcome(hass, freezer, 80)
+    await _advance_welcome(hass, freezer, 80)
+    assert len(calls) == len(said) == 1
+
+
+async def test_departure_during_welcome_ai_reply_discards_obsolete_announcement(hass, freezer):
+    import asyncio
+
+    rt = await _welcome_house(hass)
+    entered, release = asyncio.Event(), asyncio.Event()
+    calls = []
+    said = async_mock_service(hass, "assist_satellite", "announce")
+
+    async def generate(call):
+        calls.append(call)
+        entered.set()
+        await release.wait()
+        return {"data": "Welcome back. The washer finished."}
+
+    hass.services.async_register("ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY)
+    hass.states.async_set("person.sam", "not_home")
+    freezer.tick(timedelta(minutes=30))
+    rt.timeline.add("watch", "The washer finished.")
+    hass.states.async_set("person.sam", "home")
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(seconds=80))
+    async_fire_time_changed(hass)
+    try:
+        await asyncio.wait_for(entered.wait(), 2)
+        hass.states.async_set("person.sam", "not_home")
+        await asyncio.sleep(0)
+        await asyncio.sleep(0)
+    finally:
+        release.set()
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert len(calls) == 1 and not said

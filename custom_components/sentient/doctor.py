@@ -171,7 +171,57 @@ def _satellite_pipeline(hass: HomeAssistant, speaker: str, preferred: Any) -> An
     return matches[0] if len(matches) == 1 else None
 
 
-def check(hass: HomeAssistant, rt: Any, found: dict[str, bool] | None = None) -> list[dict[str, str]]:
+def _ai_task_row(hass: HomeAssistant, task: str | None, readable) -> dict[str, str]:
+    """Check the route Generate Data actually uses, not just any ai_task state.
+
+    A successful state check is configuration evidence only; the Doctor never
+    sends a generation request to test connectivity.
+    """
+    fix = "Settings → Brain → choose a working AI task entity."
+    default = not task
+    if default:
+        try:
+            from homeassistant.components.ai_task.const import AITaskEntityFeature, DATA_COMPONENT, DATA_PREFERENCES
+        except ImportError:  # older or incomplete Home Assistant, no verified preferred route
+            preferences = None
+        else:
+            preferences = hass.data.get(DATA_PREFERENCES)
+        if preferences is None or not hasattr(preferences, "gen_data_entity_id"):
+            if not hass.states.async_entity_ids("ai_task"):
+                return _row("AI", "AI task entity", "warn", "No AI task entity — cameras, briefings and summaries can't use the AI.",
+                            "Add one with your AI integration (Google, OpenAI…), then pick it in Settings → Brain.")
+            return _row("AI", "AI task entity", "warn", "Home Assistant's default AI task could not be verified.", fix)
+        task = preferences.gen_data_entity_id
+        if not task:
+            if not hass.states.async_entity_ids("ai_task"):
+                return _row("AI", "AI task entity", "warn", "No AI task entity — cameras, briefings and summaries can't use the AI.",
+                            "Add one with your AI integration (Google, OpenAI…), then pick it in Settings → Brain.")
+            return _row("AI", "AI task entity", "warn", "No default data-generating AI task is selected.", fix)
+        if not isinstance(task, str) or not task.startswith("ai_task.") or not readable(task):
+            return _row("AI", "AI task entity", "warn", "Home Assistant's default AI task could not be verified.", fix)
+        # HA Generate Data resolves the exact preferred entity from the loaded
+        # component and requires the data-generation feature (not images alone).
+        component = hass.data.get(DATA_COMPONENT)
+        getter = getattr(component, "get_entity", None)
+        if not callable(getter):
+            return _row("AI", "AI task entity", "warn", "Home Assistant's default AI task could not be verified.", fix)
+        entity = getter(task)
+        if entity is None:
+            return _row("AI", "AI task entity", "bad", f"{task} isn't available — camera looks, briefings and summaries need it.", fix)
+        if not ((getattr(entity, "supported_features", 0) or 0) & AITaskEntityFeature.GENERATE_DATA):
+            return _row("AI", "AI task entity", "bad", f"{_name(hass, task)} cannot generate data.", fix)
+    state = hass.states.get(task)
+    if state is None or state.state == "unavailable":
+        return _row("AI", "AI task entity", "bad", f"{task} isn't available — camera looks, briefings and summaries need it.", fix)
+    if state.state == "unknown":
+        # AI Task state is its last activity, not its connectivity. A newly
+        # added provider has no timestamp until Generate Data is attempted.
+        return _row("AI", "AI task entity", "warn", task,
+                    "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.")
+    return _row("AI", "AI task entity", "ok", f"Home Assistant's default: {_name(hass, task)}" if default else _name(hass, task))
+
+
+def check(hass: HomeAssistant, rt: Any, found: dict[str, bool] | None = None, *, readable=lambda _entity: True) -> list[dict[str, str]]:
     from .conversation import find_ai_agent
 
     opts = rt.options
@@ -197,20 +247,7 @@ def check(hass: HomeAssistant, rt: Any, found: dict[str, bool] | None = None) ->
         row = _row("Repair suggestions", advice.name, "warn", advice.detail, advice.next_check)
         row["code"] = advice.code
         out.append(row)
-    task = opts.get(CONF_AI_TASK_ENTITY)
-    if task and ((st := hass.states.get(task)) is None or st.state == "unavailable"):
-        out.append(_row("AI", "AI task entity", "bad", f"{task} isn't available — camera looks, briefings and summaries need it.",
-                        "Settings → Brain → choose a working AI task entity."))
-    elif task and st.state == "unknown":
-        # AI Task state is its last activity, not its connectivity. A newly
-        # added provider has no timestamp until Generate Data is attempted.
-        out.append(_row("AI", "AI task entity", "warn", task,
-                        "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant."))
-    elif not task and not hass.states.async_entity_ids("ai_task"):
-        out.append(_row("AI", "AI task entity", "warn", "No AI task entity — cameras, briefings and summaries can't use the AI.",
-                        "Add one with your AI integration (Google, OpenAI…), then pick it in Settings → Brain."))
-    else:
-        out.append(_row("AI", "AI task entity", "ok", _name(hass, task) if task else "Home Assistant's default."))
+    out.append(_ai_task_row(hass, opts.get(CONF_AI_TASK_ENTITY), readable))
 
     # --- the voice pipeline ------------------------------------------------------------------
     try:
@@ -369,7 +406,7 @@ async def _offline_rows(hass: HomeAssistant, rt: Any, readable=lambda _entity: T
 async def async_check(hass: HomeAssistant, rt: Any, readable=lambda _entity: True) -> dict[str, Any]:
     paths = folders(rt)
     found = await hass.async_add_executor_job(lambda: {k: bool(p and os.path.isdir(p)) for k, p in paths.items()})
-    rows = check(hass, rt, found)
+    rows = check(hass, rt, found, readable=readable)
     from . import outage, voice_id
 
     if voice_id.enabled(hass, rt.options):  # nothing about voice recognition appears unless it is installed and switched on

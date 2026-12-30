@@ -824,7 +824,7 @@
       const cl = this._clips || { on: false, items: [] };
       const clipIc = { delivery: "mdi:package-variant-closed", visitor: "mdi:account", household: "mdi:home-account", "passer-by": "mdi:walk", animal: "mdi:paw", vehicle: "mdi:car", suspicious: "mdi:alert-outline", nothing: "mdi:minus" };
       R("clipc").hidden = !cl.on && !(cl.items || []).length;
-      paint(R("clipc"), this._h("CLIPS WATCHED", `${(cl.items || []).length}`) + ((cl.items || []).slice(0, 12).map((c) => `<div class="r"><ha-icon icon="${esc(clipIc[c.kind] || "mdi:filmstrip-box")}"></ha-icon><b class="wrap">${esc(c.local)} · ${esc(c.camera.replace(/_/g, " ").toUpperCase())} — ${esc(c.summary)}${c.whose ? ` <i>(probably ${esc(c.whose)})</i>` : ""}</b>${c.event ? `<button class="btn sm ghost" data-act="clip" data-id="/api/frigate/notifications/${encodeURIComponent(c.event)}/clip.mp4" data-text="${esc(c.camera.replace(/_/g, " ").toUpperCase())} · ${esc(c.local)}">PLAY</button>` : ""}</div>`).join("")
+      paint(R("clipc"), this._h("CLIPS WATCHED", `${(cl.items || []).length}`) + ((cl.items || []).slice(0, 12).map((c) => `<div class="r"><ha-icon icon="${esc(clipIc[c.kind] || "mdi:filmstrip-box")}"></ha-icon><b class="wrap">${esc(c.local)} · ${esc(c.camera.replace(/_/g, " ").toUpperCase())} — ${esc(c.summary)}${c.whose ? ` <i>(probably ${esc(c.whose)})</i>` : ""}</b>${c.event_bound === true && c.clip === `/api/frigate/notifications/${encodeURIComponent(c.event)}/clip.mp4` ? `<button class="btn sm ghost" data-act="clip" data-id="${esc(c.clip)}" data-text="${esc(c.camera.replace(/_/g, " ").toUpperCase())} · ${esc(c.local)}">PLAY</button>` : ""}</div>`).join("")
         || `<div class="e">NOTHING WATCHED YET${Object.keys(cl.skipped || {}).length ? " · SKIPPED: " + Object.entries(cl.skipped).map(([k, v]) => `${v} ${esc(k).toUpperCase()}`).join(", ") : " · IT WRITES HERE WHEN THE CAMERAS SEE SOMEONE"}</div>`));
 
       // routines
@@ -1635,17 +1635,13 @@
         }
         const S = this._settings;
         // a setting that only matters while another is on stays hidden until it is (its value is kept)
-        const dep = S.depends || {};
         const groupNames = new Set(g.schema.map((f) => f.name));
-        const visible = (d, name) => {
-          // A child cannot be visible when its grandparent is off, even if the hidden parent retains its on value.
-          const seen = new Set([name]);
-          while (dep[name] && groupNames.has(dep[name])) {
-            name = dep[name];
-            if (seen.has(name) || !d[name]) return false;
-            seen.add(name);
-          }
-          return true;
+        const visible = (d, name, seen = new Set()) => {
+          // An enabled parent still needs its own ancestors; for shared fields
+          // either visible enabled parent is sufficient. Values remain in the draft.
+          if (seen.has(name)) return false;
+          const parents = this._settingParents(name).filter(p => groupNames.has(p));
+          return !parents.length || parents.some(p => d[p] && visible(d, p, new Set([...seen, name])));
         };
         const shown = (d, schema) => schema.filter((f) => visible(d, f.name));
         // the longest pages fold into sections; anything a section doesn't name goes in a last "More" section
@@ -1842,16 +1838,24 @@
       for (const b of bar.querySelectorAll('[data-act="save"],[data-act="reset"]')) b.disabled = !on;
     }
 
+    _settingParents(name) {
+      const S = this._settings || {};
+      const any = S.depends_any?.[name], parent = S.depends?.[name];
+      return Array.isArray(any) ? any : parent ? [parent] : [];
+    }
+
     // Open the section a setting is in, bring it into view and light it for a moment. Home Assistant's form draws its
-    // rows a moment after it is given them, so this waits for the row; a setting hidden until another is on shows that one.
+    // rows a moment after it is given them, so this waits for the row; for a hidden setting show a visible parent.
     async _revealField(name) {
       const forms = this._forms || [];
       let form = forms.find((f) => f.schema.some((x) => x.name === name));
-      const dep = this._settings.depends || {}, seen = new Set([name]);
-      while (!form && dep[name] && !seen.has(dep[name])) {
-        name = dep[name];
+      const seen = new Set([name]), pending = [...this._settingParents(name)];
+      while (!form && pending.length) {
+        name = pending.shift();
+        if (seen.has(name)) continue;
         seen.add(name);
         form = forms.find((f) => f.schema.some((x) => x.name === name));
+        if (!form) pending.push(...this._settingParents(name));
       }
       if (!form) return;
       const box = form.closest("details.sec");
@@ -3824,9 +3828,30 @@
       this._labelTimer = setTimeout(() => { if (current()) status.replaceChildren(); }, 15000);
     }
 
+    _securityMedia(mind) {
+      // Availability flags describe what Frigate reported; only the exact
+      // media paths returned by the current backend authorise a preview.
+      const rows = new Map();
+      for (const event of mind.security_events || []) {
+        if (typeof event.id !== "string" || typeof event.camera !== "string" || !Number.isFinite(event.start)) continue;
+        const base = "/api/frigate/notifications/" + encodeURIComponent(event.id) + "/";
+        const path = (value) => typeof value === "string" && value.startsWith(base) ? value : null;
+        const snapshot = path(event.snapshot), clip = path(event.clip);
+        if (snapshot || clip) rows.set(event.id, { ...event, snapshot, clip,
+          key: JSON.stringify([event.id, event.camera, event.start, snapshot, clip]) });
+      }
+      return rows;
+    }
+
     _drawSecTimeline(mind) {
       const el = this._$("sectl");
       if (!el) return;
+      const media = this._secMedia = this._securityMedia(mind);
+      const selected = media.get(this._secSnap);
+      if (!selected || selected.key !== this._secSnapKey) this._secSnap = this._secSnapKey = null;
+      if (this._visualPlayback?.securityEventKey && ![...media.values()].some(row => row.key === this._visualPlayback.securityEventKey)) {
+        this._clearVisualPlayback();  // only this Security drilldown's player
+      }
       const hours = this._tlHours || 3, now = Date.now(), from = now - hours * 3600e3;
       const incidents = (mind.security_incidents || []).filter((i) => new Date(i.end || i.start).getTime() >= from);
       const lanes = new Map(), dots = [], links = [];
@@ -3839,7 +3864,12 @@
           if (t < from) continue;
           if (!lanes.has(e.source)) lanes.set(e.source, lanes.size);
           const label = (e.text.match(/reported (\w+)/i) || [])[1] || "motion";
-          const d = { t, lane: lanes.get(e.source), label: label.toLowerCase(), id: e.event_id, inc: inc.id };
+          const row = media.get(e.event_id);
+          const sameCamera = row && e.source === "camera." + row.camera;
+          // A reused event ID cannot turn an older incident into a new recording.
+          const start = row?.start * 1000, end = (row?.end ?? row?.start) * 1000;
+          const sameMoment = sameCamera && t >= start - 2000 && t <= end + 2000;
+          const d = { t, lane: lanes.get(e.source), label: label.toLowerCase(), id: sameMoment ? row.id : null, inc: inc.id };
           dots.push(d);
           if (prev && prev.lane !== d.lane) links.push([prev, d]);
           prev = d;
@@ -3863,16 +3893,18 @@
         + `<div class="tchips">${[1, 3, 6, 12].map((hh) => `<a class="tchip${hh === hours ? " on" : ""}" data-act="sectlh" data-id="${hh}">${hh}H</a>`).join("")}</div>`
         + (dots.length ? `<div class="tlw"><div class="tlnames">${labels}</div><div class="tlplot" style="height:${H}px">${svg}</div></div><div class="tlleg">${legend}<span><b>—</b> SAME INCIDENT, ANOTHER CAMERA</span></div>`
           : '<div class="e">NO RECORDS RETAINED</div>')
-        + (this._secSnap ? `<div class="snapbig"><img alt="" src="/api/frigate/notifications/${encodeURIComponent(this._secSnap)}/thumbnail.jpg"><button class="btn sm ghost" data-act="clip" data-id="/api/frigate/notifications/${encodeURIComponent(this._secSnap)}/clip.mp4">PLAY CLIP</button><a class="x" data-act="secsnap" data-id="">✕</a></div>` : ""));
+        + (this._secSnap && selected ? `<div class="snapbig">${selected.snapshot ? `<img alt="" src="${esc(selected.snapshot)}">` : ""}
+          ${selected.clip ? `<button class="btn sm ghost" data-act="clip" data-id="${esc(selected.clip)}" data-sec-event="${esc(selected.key)}">PLAY CLIP</button>` : ""}
+          <a class="x" data-act="secsnap" data-id="">✕</a></div>` : ""));
     }
 
     _drawSnaps(mind) {
       const el = this._$("snaps");
       if (!el) return;
-      const evs = (mind.security_events || []).filter((e) => e.has_snapshot && !e.parked).slice(0, 8);
+      const evs = [...this._securityMedia(mind).values()].filter((e) => e.snapshot && !e.parked).slice(0, 8);
       el.hidden = !evs.length;
-      if (!evs.length) return;
-      paint(el, this._h("LATEST SNAPSHOTS", `${evs.length}`) + `<div class="sgrid">${evs.map((e) => `<a class="sg" data-act="secsnap" data-id="${esc(e.id)}"><img loading="lazy" alt="" src="/api/frigate/notifications/${encodeURIComponent(e.id)}/thumbnail.jpg"><span>${esc(e.camera.replace(/_/g, " ").toUpperCase())} · ${esc(e.label.toUpperCase())} · ${esc(new Date(e.start * 1000).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" }))}</span></a>`).join("")}</div>`);
+      if (!evs.length) { el.replaceChildren(); return; }
+      paint(el, this._h("LATEST SNAPSHOTS", `${evs.length}`) + `<div class="sgrid">${evs.map((e) => `<a class="sg" data-act="secsnap" data-id="${esc(e.id)}"><img loading="lazy" alt="" src="${esc(e.snapshot)}"><span>${esc(e.camera.replace(/_/g, " ").toUpperCase())} · ${esc(e.label.toUpperCase())} · ${esc(new Date(e.start * 1000).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" }))}</span></a>`).join("")}</div>`);
     }
 
     // ---------- the player: every clip and picture opens in it, with a button, Escape and Back to close it ----------
@@ -4930,7 +4962,13 @@
       if (act.startsWith("layout")) { this._layoutAction(act, id, el.dataset.dir); return; }
       if (act === "jump") { this._jump(id); return; }
       if (act === "checkupdates") this._checkUpdates();
-      else if (act === "clip") this._openClip(id, text, el.dataset.kind, el.dataset.visit);
+      else if (act === "clip") {
+        const key = el.dataset.secEvent;
+        if (!key || [...(this._secMedia?.values() || [])].some(row => row.key === key && row.clip === id)) {
+          this._openClip(id, text, el.dataset.kind, el.dataset.visit);
+          if (key && this._visualPlayback) this._visualPlayback.securityEventKey = key;
+        }
+      }
       else if (act === "clipclose") this._closeClip();
       else if (act === "frigatelabels") this._loadFrigateLabels();
       else if (act === "securityfeedback") this._securityFeedback(id, el.dataset.value);
@@ -4982,7 +5020,12 @@
       }
       else if (act === "livefollow") { this._liveFollow = this._liveFollow === false ? true : false; this._render(); }
       else if (act === "sectlh") { this._tlHours = +id; this._render(); }
-      else if (act === "secsnap") { this._secSnap = id || null; this._render(); }
+      else if (act === "secsnap") {
+        const selected = this._view === "security" && this._secMedia?.get(id);
+        this._secSnap = selected ? selected.id : null;
+        this._secSnapKey = selected ? selected.key : null;
+        this._render();
+      }
       else if (act === "taskstart") this._loadTaskInbox("start");
       else if (act === "taskinvestigate") {
         const room = this._$("taskroom")?.value.trim();

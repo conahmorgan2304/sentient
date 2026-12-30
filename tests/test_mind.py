@@ -5,6 +5,8 @@ from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+import pytest
+
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er, llm
 from homeassistant.util import dt as dt_util
@@ -1095,3 +1097,65 @@ async def test_foresight_schedule_does_not_dispatch_after_privacy_change_during_
         obj._tick(dt_util.now())
         await hass.async_block_till_done(wait_background_tasks=True)
         assert not ai and not said
+
+
+@pytest.mark.parametrize('reading', ['missing', 'unknown', 'unavailable', 'restored', 'assumed_state', 'nan', 'inf', 'bad'])
+async def test_scheduled_device_followup_never_claims_unverified_outcome(hass, freezer, reading):
+    entry = await _setup(hass)
+    sensor = 'sensor.test_temperature'
+    attrs = {'friendly_name': 'Test temperature', 'unit_of_measurement': '°C'}
+    hass.states.async_set(sensor, '18', attrs)
+    said = async_mock_service(hass, 'assist_satellite', 'announce')
+    api = await llm.async_get_api(hass, DOMAIN, llm.LLMContext(platform='t', context=None, language='en', assistant=None, device_id=None))
+    out = await api.async_call_tool(llm.ToolInput(tool_name='sentient_follow_up', tool_args={
+        'minutes': 1, 'about': 'the room warming', 'entity': sensor, 'above': 20,
+        'if_done': 'The room is warm.', 'if_not': 'The room is still cold.',
+    }))
+    assert out['follow_up']['about'] == 'the room warming'
+    if reading == 'missing':
+        hass.states.async_remove(sensor)
+    elif reading in ('restored', 'assumed_state'):
+        hass.states.async_set(sensor, '22', {**attrs, reading: True})
+    else:
+        hass.states.async_set(sensor, reading, attrs)
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(minutes=2))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert len(said) == 1
+    assert "couldn't verify" in said[0].data['message']
+    assert 'The room is warm.' not in said[0].data['message'] and 'The room is still cold.' not in said[0].data['message']
+    item = next(i for i in entry.runtime_data.timeline.items if i['kind'] == 'loop')
+    assert item['detail'] == 'follow-up · not verified'
+    assert not entry.runtime_data.loops.items
+
+
+@pytest.mark.parametrize('case,expected,detail', [
+    ('done', 'The room is warm.', 'follow-up · done'),
+    ('not_done', 'The room is still cold.', 'follow-up · not done'),
+    ('reminder', 'Remember the appointment.', 'follow-up'),
+    ('reported', 'The room warming: current reading — Test temperature is 21 °C.', 'follow-up'),
+    ('invalid_bound', "I couldn't verify the room warming from the device's reported state.", 'follow-up · not verified'),
+    ('invalid_report', "I couldn't verify the room warming from the device's reported state.", 'follow-up · not verified'),
+])
+async def test_followup_keeps_genuine_comparison_and_plain_reminder_semantics(hass, freezer, case, expected, detail):
+    entry = await _setup(hass)
+    sensor = 'sensor.test_temperature'
+    hass.states.async_set(sensor, '18' if case == 'not_done' else 'nan' if case == 'invalid_report' else '21',
+                          {'friendly_name': 'Test temperature', 'unit_of_measurement': '°C'})
+    said = async_mock_service(hass, 'assist_satellite', 'announce')
+    args = {'minutes': 1, 'about': 'the room warming', 'entity': sensor, 'above': 20,
+            'if_done': 'The room is warm.', 'if_not': 'The room is still cold.'}
+    if case == 'reminder':
+        args = {'minutes': 1, 'about': 'the appointment', 'if_done': 'Remember the appointment.'}
+    elif case in ('reported', 'invalid_report'):
+        args.pop('above')
+    elif case == 'invalid_bound':
+        args['above'] = float('nan')
+    await hass.services.async_call(DOMAIN, 'follow_up', args, blocking=True, return_response=True)
+    freezer.tick(timedelta(minutes=2))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert len(said) == 1 and said[0].data['message'] == expected
+    item = next(i for i in entry.runtime_data.timeline.items if i['kind'] == 'loop')
+    assert item['detail'] == detail

@@ -373,3 +373,30 @@ async def test_signed_in_assist_uses_a_cross_boundary_detection_only_as_a_compet
 def older_routes_alone(monkeypatch):
     """These cover the older exact lookups with "Counts and times from the records" switched off."""
     monkeypatch.setattr("custom_components.sentient.household_facts.DEFAULT", False)
+
+
+@pytest.mark.parametrize("status", ["off", "unavailable"])
+async def test_actual_long_quiet_gate_can_supply_first_crossing(
+    recorder_mock, hass, camera_home, hass_admin_user, freezer, status,
+):
+    turn, provider, rt = camera_home
+    _configure(rt)
+    start = dt_util.utcnow()
+    freezer.move_to(start + timedelta(seconds=1))
+    _contact(hass, status)
+    await async_wait_recording_done(hass)
+    opened = start + timedelta(days=8)
+    freezer.move_to(opened)
+    _contact(hass, "on")
+    await async_wait_recording_done(hass)
+    rt.security_events.items = {"near": _detection(opened, 20)}
+    freezer.move_to(opened + timedelta(minutes=30))
+    said, _, _ = await turn(ASK, context=Context(user_id=hass_admin_user.id))
+    if status == "off":
+        assert "Recorder shows the contact opened" in said
+        assert "That order could fit an entry" in said
+        assert "contact history is incomplete" not in said
+    else:
+        assert "couldn't verify a contact opening" in said
+        assert "That order could fit" not in said
+    provider.assert_not_awaited()

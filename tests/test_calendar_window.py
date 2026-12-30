@@ -89,3 +89,106 @@ async def test_briefing_and_calendar_consumers_reject_next_week(hass: HomeAssist
     with patch.object(type(rt.bins), "calendars", return_value=["calendar.family"]):
         assert await rt.bins.async_collection_tomorrow() is None
     assert await rt.alarms._fill_calendar("{tomorrow:calendar.family}", dt_util.now()) == "Tomorrow"
+
+
+@pytest.mark.parametrize("unread", [None, {"error": "private provider detail"}, {"events": None},
+                                    {"events": [None, {"start": "bad-date"}]}])
+async def test_partial_calendar_response_keeps_evidence_and_warns_without_private_details(hass, freezer, unread):
+    from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+    from homeassistant.setup import async_setup_component
+    from custom_components.sentient.calendar_window import INCOMPLETE_CALENDARS
+    from custom_components.sentient.instant import async_answer
+
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to("2026-11-26T08:00:00+00:00")
+    assert await async_setup_component(hass, "homeassistant", {})
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN, data={
+        "persona": "Nova", "briefing_sections": ["calendar"], "instant_answers": True,
+        "briefing_calendars": ["calendar.family", "calendar.second", "calendar.private"], "calendar_clashes": True,
+    })
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    rt = entry.runtime_data
+    for entity_id in ("calendar.family", "calendar.second", "calendar.private"):
+        hass.states.async_set(entity_id, "off")
+        async_expose_entity(hass, "conversation", entity_id, entity_id != "calendar.private")
+    events = [
+        {"summary": "Appointment", "start": "2026-11-26T12:00:00+00:00", "end": "2026-11-26T13:00:00+00:00"},
+        {"summary": "Visit", "start": "2026-11-26T12:30:00+00:00", "end": "2026-11-26T13:30:00+00:00"},
+        {"summary": "Outside window", "start": "2026-12-03", "end": "2026-12-04"},
+    ]
+    calls = []
+
+    async def get_events(call):
+        calls.append(call.data["entity_id"])
+        result = {"calendar.family": {"events": events}, "calendar.private": {"events": [
+            {"summary": "Secret", "start": "2026-11-26", "end": "2026-11-27"}]}}
+        if unread is not None:
+            result["calendar.second"] = unread
+        return result
+
+    hass.services.async_register("calendar", "get_events", get_events, supports_response=SupportsResponse.ONLY)
+    readable = lambda cal: cal != "calendar.private"  # noqa: E731
+    calendars = ["calendar.family", "calendar.second"]
+    facts = await gather_briefing(hass, rt, readable=readable)
+    assert facts["calendar_coverage"] == "partial" and facts["calendar_note"] == INCOMPLETE_CALENDARS
+    assert len(facts["calendar_next_24h"]) == 2 and len(facts["calendar_clashes"]) == 1
+    assert INCOMPLETE_CALENDARS in plain_briefing(facts)
+    found = await async_calendar_events(hass, calendars, days=1)
+    assert found["coverage"] == "partial" and found["note"] == INCOMPLETE_CALENDARS
+    assert [e["what"] for e in found["events"]] == ["Appointment", "Visit"]
+    clashes = await async_calendar_clashes(hass, calendars)
+    assert clashes["coverage"] == "partial" and len(clashes["clashes"]) == 1
+    reply = await async_answer(hass, rt, "What's on my calendar today?", None)
+    assert "Appointment" in reply and INCOMPLETE_CALENDARS in reply
+    assert len(calls) == 4 and all(set(ids) == set(calendars) for ids in calls)
+    assert not any(secret in str((facts, found, clashes, reply)) for secret in
+                   ("Secret", "calendar.private", "private provider detail", "calendar.second"))
+
+    # Even with no known events or clashes, the incomplete result must not say all clear.
+    events.clear()
+    reply = await async_answer(hass, rt, "What's on my calendar today?", None)
+    assert reply == INCOMPLETE_CALENDARS
+    clashes = await async_calendar_clashes(hass, calendars)
+    assert clashes["clashes"] == [] and clashes["coverage"] == "partial" and clashes["note"] == INCOMPLETE_CALENDARS
+
+
+async def test_empty_calendar_response_is_distinct_from_no_usable_response(hass, freezer):
+    from custom_components.sentient.calendar_window import INCOMPLETE_CALENDARS
+    from custom_components.sentient.phrases import async_load, translate
+
+    result = {}
+    calls = []
+
+    async def get_events(call):
+        calls.append(call.data)
+        return result
+
+    hass.services.async_register("calendar", "get_events", get_events, supports_response=SupportsResponse.ONLY)
+    calendars = ["calendar.family"]
+    missing = await async_calendar_events(hass, calendars, days=1)
+    assert missing["events"] == [] and missing["coverage"] == "unavailable" and missing["note"] == INCOMPLETE_CALENDARS
+    result["calendar.family"] = {"events": []}
+    empty = await async_calendar_events(hass, calendars, days=1)
+    assert empty["events"] == [] and empty["coverage"] == "complete" and empty["note"] == "Nothing on in that time."
+    assert len(calls) == 2
+    # A malformed row must not discard a good row from the same calendar.
+    now = dt_util.now()
+    result["calendar.family"] = {"events": [
+        {"summary": "Known event", "start": (now + timedelta(minutes=10)).isoformat(),
+         "end": (now + timedelta(minutes=20)).isoformat()},
+        {"summary": "Broken date", "start": "bad"},
+    ]}
+    partial = await async_calendar_events(hass, calendars, days=1)
+    assert partial["coverage"] == "partial" and [e["what"] for e in partial["events"]] == ["Known event"]
+
+    async def failed(call):
+        raise RuntimeError("private error detail")
+
+    hass.services.async_register("calendar", "get_events", failed, supports_response=SupportsResponse.ONLY)
+    unavailable = await async_calendar_clashes(hass, calendars)
+    assert unavailable["coverage"] == "unavailable" and unavailable["note"] == INCOMPLETE_CALENDARS
+    assert "private error detail" not in str(unavailable)
+    await async_load(hass, "pl")
+    assert translate(INCOMPLETE_CALENDARS, "pl") != INCOMPLETE_CALENDARS

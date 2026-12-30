@@ -175,7 +175,7 @@ async def test_effect_undo_skips_unsafe_restores(hass, case):
 
     async def turn_on(call):
         restore_on.append(call.data)
-        hass.states.async_set(ENTITY, 'on', {**attrs, 'effect': call.data['effect']})
+        hass.states.async_set(ENTITY, 'on', {**attrs, 'effect': call.data['effect']}, context=call.context)
 
     hass.services.async_register('light', 'turn_on', turn_on)
     restore_off = async_mock_service(hass, 'light', 'turn_off')

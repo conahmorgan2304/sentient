@@ -295,3 +295,29 @@ async def test_room_heating_history_setting_roundtrip(hass, hass_ws_client):
         assert (await ws.receive_json())["success"]
         await hass.async_block_till_done()
         assert entry.runtime_data.options["room_heating_history"] is value
+
+
+async def test_shared_ai_routing_dependencies_do_not_depend_on_saved_switches(hass, hass_ws_client):
+    shared = {"ai_routing_alternative": "ai_task.local", "ai_routing_primary_cost": 1.5,
+              "ai_routing_alternative_cost": 0.05, "ai_routing_max_p95_ms": 7000}
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN, options={
+        **shared, "ai_routing_enabled": False, "hybrid_ai_routing": False,
+    })
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    ws = await hass_ws_client(hass)
+    for index, update in enumerate(({}, {"hybrid_ai_routing": True}, {"ai_routing_enabled": True},
+                                    {"hybrid_ai_routing": False}, {"ai_routing_enabled": False}), 1):
+        if update:
+            await ws.send_json({"id": index * 2, "type": "sentient/settings/save", "group": "door", "data": update})
+            assert (await ws.receive_json())["success"]
+            await hass.async_block_till_done()
+        await ws.send_json({"id": index * 2 + 1, "type": "sentient/settings"})
+        result = (await ws.receive_json())["result"]
+        assert {key: result["depends_any"][key] for key in shared} == {
+            key: ["ai_routing_enabled", "hybrid_ai_routing"] for key in shared}
+        assert not set(shared) & result["depends"].keys()
+        assert {k: result["data"][k] for k in shared} == shared
+        assert {k: entry.options[k] for k in shared} == shared
+        assert not result["data"]["hybrid_ai_use_candidate"]  # presentation never grants serving authority

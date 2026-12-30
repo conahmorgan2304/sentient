@@ -37,6 +37,7 @@ from .const import (
     EVENT_WATCH_EXPIRED,
     PRIORITY_LOW,
 )
+from .numeric import finite_float
 from .presence import area_of, is_presence
 
 _LOGGER = logging.getLogger(__name__)
@@ -338,27 +339,33 @@ class Loops:
 
         self._timers[item["id"]] = async_track_point_in_utc_time(self.hass, _due, when)
 
-    def outcome(self, item: dict[str, Any]) -> tuple[bool | None, str]:
-        """(worked?, what to say). None when there's nothing to check, just a reminder to look."""
+    def outcome(self, item: dict[str, Any]) -> tuple[str, str]:
+        """A spoken reminder, genuine reading, verified condition, or unverified check."""
         entity = item.get("entity")
-        st = self.hass.states.get(entity) if entity else None
-        if st is None:
-            return None, item.get("if_done") or item["about"]
-        ok = True
-        try:
-            if item.get("state") is not None:
-                ok = st.state.lower() == str(item["state"]).lower()
-            if item.get("above") is not None:
-                ok = ok and float(st.state) >= float(item["above"])
-            if item.get("below") is not None:
-                ok = ok and float(st.state) <= float(item["below"])
-        except (TypeError, ValueError):
-            ok = False
+        if not entity:
+            return "reminder", item.get("if_done") or item["about"]
+        st = self.hass.states.get(entity)
+        unverified = "unverified", f"I couldn't verify {item['about']} from the device's reported state."
+        if (st is None or st.state in ("unknown", "unavailable")
+                or st.attributes.get("restored") or st.attributes.get("assumed_state")):
+            return unverified
+        wanted, above, below = item.get("state"), item.get("above"), item.get("below")
         unit = st.attributes.get("unit_of_measurement") or ""
+        value = finite_float(st.state)
+        if not st.state.strip() or (unit and value is None):
+            return unverified
         now = f"{st.name} is {st.state}{(' ' + unit) if unit else ''}"
+        if wanted is None and above is None and below is None:
+            return "reported", f"{item['about']}: current reading — {now}."
+        ok = wanted is None or st.state.lower() == str(wanted).lower()
+        if above is not None or below is not None:
+            lo, hi = finite_float(above), finite_float(below)
+            if value is None or (above is not None and lo is None) or (below is not None and hi is None):
+                return unverified
+            ok = ok and (lo is None or value >= lo) and (hi is None or value <= hi)
         if ok:
-            return True, item.get("if_done") or f"{item['about']}: done — {now}."
-        return False, item.get("if_not") or f"{item['about']}: not yet — {now}."
+            return "done", item.get("if_done") or f"{item['about']}: done — {now}."
+        return "not_done", item.get("if_not") or f"{item['about']}: not yet — {now}."
 
     async def async_check(self, item_id: str) -> None:
         item = self.items.pop(item_id, None)
@@ -366,8 +373,10 @@ class Loops:
         rt = self._rt()
         if item is None or rt is None:
             return
-        worked, text = self.outcome(item)
-        rt.timeline.add("loop", text, "follow-up" + ("" if worked is None else (" · done" if worked else " · not done")))
+        outcome, text = self.outcome(item)
+        detail = {"done": "follow-up · done", "not_done": "follow-up · not done",
+                  "unverified": "follow-up · not verified"}.get(outcome, "follow-up")
+        rt.timeline.add("loop", text, detail)
         await self.async_tell(text, item.get("speaker"))
 
     async def async_tell(self, text: str, speaker: str | None = None) -> None:

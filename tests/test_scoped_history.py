@@ -7,12 +7,12 @@ from zoneinfo import ZoneInfo
 import pytest
 from freezegun import api as frozen_time
 from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
-from homeassistant.components.recorder import get_instance, history
+from homeassistant.components.recorder import get_instance
 from homeassistant.core import Context, EVENT_CALL_SERVICE
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
 
-from custom_components.sentient import scoped_history
+from custom_components.sentient import door_history, scoped_history
 from custom_components.sentient.focus import current_request
 from custom_components.sentient.llm_api import UnifiedEvidenceTool
 from tests.test_camera_reply_rewind import CAMERA, camera_home  # noqa: F401
@@ -68,7 +68,7 @@ async def test_real_assist_read_uses_exact_recorder_and_ledger_sources_without_m
     provider.assert_awaited_once()
     rt.options["unified_evidence"] = True
     with (patch.object(rt.brain.ledger, "async_flush", new_callable=AsyncMock) as flush,
-          patch.object(history, "state_changes_during_period", wraps=history.state_changes_during_period) as read):
+          patch.object(door_history, "_read_actual_contacts", wraps=door_history._read_actual_contacts) as read):
         spoken, listen, _ = await turn(QUESTION, context=context)
         flush.assert_not_called()
         read.assert_called_once()

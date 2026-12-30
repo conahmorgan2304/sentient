@@ -153,3 +153,124 @@ async def test_exact_digest_reuse_requires_current_routing_choice_not_previous_p
     await rt.upkeep.async_digest(owner="same-user")
     assert len(calls) == 2 and rt.ai.service_attempts == 2
     assert rt.ai.describe()["routing_usage"]["today"]["replaced"] == replaced
+
+
+@pytest.mark.parametrize("failure", ["empty", "error", "timeout"])
+async def test_failed_local_route_recovery_does_not_retry_same_job_as_trial(hass, failure):
+    from tests.test_background_trial import finish
+
+    rt = await ready(hass)
+    rt.options["ai_routing_max_p95_ms"] = 500
+    rt.timeline.add("health", "A device was unavailable.")
+    for entity in ("ai_task.cloud", "ai_task.local"):
+        for _ in range(20):
+            rt.ai._record_outcome({"entity_id": entity, "task_name": "Sentient routing calibration"}, True, 100)
+    calls = []
+
+    async def service(call):
+        calls.append((call.data["task_name"], call.data["entity_id"]))
+        if len(calls) == 1:
+            if failure == "error":
+                raise HomeAssistantError("Connection lost")
+            if failure == "timeout":
+                await asyncio.sleep(10)
+            return {"data": ""}
+        return {"data": "A device was unavailable."}
+
+    hass.services.async_register("ai_task", "generate_data", service, supports_response=SupportsResponse.ONLY)
+    result = await rt.upkeep.async_digest(owner="same-user")
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert result["digest"] == "A device was unavailable."
+    assert calls == [("Sentient: daily digest", "ai_task.local"), ("Sentient: daily digest", "ai_task.cloud")]
+    assert rt.ai.service_attempts == 2 and rt.ai.counts["upkeep"] == 1
+    assert rt.ai.background_trial.skips["alternative_already_attempted"] == 1
+    assert rt.ai.background_trial.report()["attempts_today"] == 0
+    assert not rt.ai.background_trial.report()["jobs"]
+    usage = rt.ai.describe()["routing_usage"]["today"]
+    assert usage["routed_fallbacks"] == 1 and usage["trial_calls"] == usage["replaced"] == 0
+
+    # A later distinct ordinary cloud job, where routing didn't try the
+    # alternative, still supplies a real learn-only comparison.
+    for _ in range(12):
+        rt.ai._record_outcome({"entity_id": "ai_task.local", "task_name": "Sentient: daily digest"}, False, 100)
+    rt.timeline.add("health", "Another device was unavailable.")
+    recovery = rt.ai.background_trial.recovery_until
+    assert bool(recovery) == (failure == "timeout")
+    # The model's HA request was interrupted only in the timeout case.
+    # A distinct trial remains eligible after that bounded recovery period.
+    from contextlib import nullcontext
+
+    with patch("custom_components.sentient.background_trial.monotonic", return_value=recovery + 1) if recovery else nullcontext():
+        await rt.upkeep.async_digest(owner="same-user")
+        await finish(rt.ai)
+    assert calls[-2:] == [("Sentient: daily digest", "ai_task.cloud"),
+                          ("Sentient: background trial daily digest", "ai_task.local")]
+    assert rt.ai.background_trial.report()["attempts_today"] == 1 and row(rt)["samples"] == 1
+
+
+@pytest.mark.parametrize("interruption", ["timeout", "cancel"])
+async def test_interrupted_local_route_shares_recovery_before_another_local_runner(
+        hass, interruption):
+    rt = await ready(hass)
+    rt.options["ai_routing_max_p95_ms"] = 500 if interruption == "timeout" else 30000
+    rt.timeline.add("health", "The first device was unavailable.")
+    # One failure cannot disqualify an otherwise well-measured provider.
+    for entity in ("ai_task.cloud", "ai_task.local"):
+        for _ in range(100):
+            rt.ai._record_outcome({"entity_id": entity, "task_name": "Sentient routing calibration"}, True, 100)
+    release, entered = asyncio.Event(), asyncio.Event()
+    remote = None
+    calls = []
+
+    async def service(call):
+        nonlocal remote
+        entity = call.data["entity_id"]
+        calls.append(entity)
+        if entity == "ai_task.local":
+            if remote is None:
+                # An external provider can continue computing after HA stops
+                # waiting. Shield represents that separate runner.
+                remote = asyncio.create_task(release.wait())
+                entered.set()
+                await asyncio.shield(remote)
+            else:
+                assert remote.done(), "must not start another local job while the cancelled runner may still be working"
+        return {"data": "A device was unavailable."}
+
+    hass.services.async_register("ai_task", "generate_data", service, supports_response=SupportsResponse.ONLY)
+    first = asyncio.create_task(rt.upkeep.async_digest(owner="same-user"))
+    try:
+        await asyncio.wait_for(entered.wait(), 2)
+        if interruption == "cancel":
+            first.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await first
+            assert calls == ["ai_task.local"]
+        else:
+            await first
+            assert calls == ["ai_task.local", "ai_task.cloud"]
+        assert remote and not remote.done()
+        recovery = rt.ai.background_trial.recovery_until
+        assert recovery > 0 and not rt.ai._routing_alternative_busy
+        rt.timeline.add("health", "Another device was unavailable.")
+        await rt.upkeep.async_digest(owner="same-user")
+        await hass.async_block_till_done()
+        assert calls == (["ai_task.local", "ai_task.cloud"] if interruption == "cancel"
+                         else ["ai_task.local", "ai_task.cloud", "ai_task.cloud"])
+        assert not rt.ai.background_trial.report()["jobs"]
+        assert rt.ai.background_trial.skips.get("provider_recovery") == 1
+
+        release.set()
+        await remote
+        rt.timeline.add("health", "A third device was unavailable.")
+        with patch("custom_components.sentient.ai.monotonic", return_value=recovery + 1), \
+                patch("custom_components.sentient.background_trial.monotonic", return_value=recovery + 1):
+            await rt.upkeep.async_digest(owner="same-user")
+        assert calls[-1] == "ai_task.local"  # measured routing becomes eligible again
+    finally:
+        release.set()
+        if remote is not None:
+            await remote
+        if not first.done():
+            first.cancel()
+            await asyncio.gather(first, return_exceptions=True)

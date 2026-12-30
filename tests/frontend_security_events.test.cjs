@@ -175,13 +175,13 @@ test('an incident card shows its camera picture, says what its stage means and a
   assert.match(visits, /ev9/);
 });
 
-test('the screen card loads only the latest snapshot and supports older Mind sensors', async () => {
+test('the screen card loads only an authorised latest snapshot and never invents one', async () => {
   let ScreenCard;
   vm.runInNewContext(fs.readFileSync('custom_components/sentient/frontend/sentient-screen-card.js', 'utf8'), {
     HTMLElement: class {}, customElements: { get: () => null, define: (_, cls) => { ScreenCard = cls; } },
     window: {},
   });
-  const item = { id: 'new-snapshot', camera: 'entrance', label: 'person', start: 1700000000, has_snapshot: true };
+  const item = { id: 'new-snapshot', camera: 'entrance', label: 'person', start: 1700000000, has_snapshot: true, snapshot: '/api/frigate/notifications/new-snapshot/thumbnail.jpg' };
   const card = new ScreenCard();
   card.setConfig({});
   card._st = (name) => name === 'mind' ? { attributes: { security_events: [{ ...item, id: 'old-snapshot' }] } } : undefined;
@@ -192,13 +192,27 @@ test('the screen card loads only the latest snapshot and supports older Mind sen
     calls.push(msg);
     return msg.snapshot_only ? { security_events: [item] } : {};
   } };
-  assert.match(card._idle(), /old-snapshot\/thumbnail.jpg/);
+  assert.doesNotMatch(card._idle(), /thumbnail.jpg/);
   card._loadToday();
   await Promise.resolve();
   assert.equal(calls[0].type, 'sentient/mind/details');
   assert.equal(calls[0].snapshot_only, true);
   assert.match(card._idle(), /new-snapshot\/thumbnail.jpg/);
   assert.doesNotMatch(card._idle(), /old-snapshot\/thumbnail.jpg/);
+
+  // Missing paths and mismatched event IDs must never create an image request.
+  card._securityEvents = [{ ...item, id: 'blocked', snapshot: null }, { ...item, id: 'wrong' }];
+  assert.doesNotMatch(card._idle(), /thumbnail.jpg/);
+  const pending = [];
+  card._hass.callWS = msg => msg.snapshot_only
+    ? new Promise((resolve, reject) => pending.push({ resolve, reject })) : Promise.resolve({});
+  card._loadToday();
+  card._loadToday();
+  pending[1].reject(new Error('permission revoked'));
+  await Promise.resolve();
+  pending[0].resolve({ security_events: [item] });
+  await Promise.resolve();
+  assert.doesNotMatch(card._idle(), /thumbnail.jpg/);
 });
 
 test('route reviews show exact observations and submit only the displayed token', async () => {

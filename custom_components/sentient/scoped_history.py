@@ -97,7 +97,7 @@ async def _recorder_rows(hass, entity, end, limit_from=None):
     begin = max(run, end - LOOKBACK, limit_from or end - LOOKBACK)
     if begin >= end:
         return recorder, run, None
-    rows = await read_contact_history(hass, recorder, entity, begin, end)
+    rows = await read_contact_history(hass, recorder, entity, begin, end, True)
     return recorder, run, rows
 
 

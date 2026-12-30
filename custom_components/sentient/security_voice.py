@@ -467,6 +467,21 @@ def named_history_cameras(hass, text):
                      for camera in _camera_matches(hass, phrase, exact_only=True))
 
 
+def named_history_spots(hass, spots, text):
+    """Drawn areas named in the question, not words used as an explicit camera name."""
+    if not spots or not text:
+        return frozenset()
+    from .spots import _key
+
+    words = " " + _key(re.sub(r"\bcamera\.[a-z0-9_]+\b", " ", text, flags=re.I)) + " "
+    for phrase, _ in sorted(_spoken_history_cameras(hass, text), key=lambda row: -len(row[0])):
+        words = words.replace(f" {phrase} ", " ")
+    matches = [(name, spot["camera"], spot["name"]) for key, spot in spots.spots.items()
+               for name in spots._names(key, spot) if name and f" {name} " in words]
+    return frozenset((camera, title) for name, camera, title in matches
+                     if not any(name != longer and f" {name} " in f" {longer} " for longer, _, _ in matches))
+
+
 def named_history_hours(text):
     """Use an exact rolling window only when one was explicitly stated."""
     match = re.search(r"\b(?:last|past) (\d{1,3}) hours?\b", text, re.I)
@@ -487,6 +502,7 @@ def stated_history_hours(text):
 
 
 HISTORY_UNVERIFIED = "I couldn't verify the camera's detection history for that period."
+SPOT_HISTORY_UNVERIFIED = "I couldn't verify the drawn spot's history separately from the camera's whole view."
 
 
 # Only a complete single-camera person question is answered without the AI.
@@ -742,6 +758,10 @@ async def yesterday_person_reply(hass, rt, incoming, current):
 
     if not private_allowed():
         return HISTORY_UNVERIFIED
+    if named_history_spots(hass, rt.spots, incoming.text):
+        # This exact-calendar path has no spot-specific history; a matching
+        # camera name cannot be used to answer about the drawn outline.
+        return SPOT_HISTORY_UNVERIFIED
     now = dt_util.now()
     since, before = yesterday_window(now)
     if rolling:
@@ -804,7 +824,7 @@ async def yesterday_person_reply(hass, rt, incoming, current):
 
 
 def checked_history_reply(answer, results, *, required=False, expected_cameras=(), expected_hours=None,
-                          requires_calendar_window=False, asked=None):
+                          requires_calendar_window=False, asked=None, expected_spots=()):
     """Do not use provider prose as evidence, even after a successful lookup."""
     from .camera_reply import camera_clarification
     from .reliability import _tool_outcome, tool_payload
@@ -818,7 +838,12 @@ def checked_history_reply(answer, results, *, required=False, expected_cameras=(
     if requires_calendar_window:
         # The provider's history tools currently prove rolling hours only.
         # Never use one of those receipts or a standalone snapshot for a date.
-        return HISTORY_UNVERIFIED
+        return SPOT_HISTORY_UNVERIFIED if expected_spots else HISTORY_UNVERIFIED
+    if expected_spots:
+        spot_cameras = {camera for camera, _ in expected_spots}
+        if len(expected_spots) != 1 or (expected_cameras and set(expected_cameras) != spot_cameras):
+            return SPOT_HISTORY_UNVERIFIED
+        expected_cameras = spot_cameras
     latest = {}
     descriptions = []
     for content in results:
@@ -838,7 +863,8 @@ def checked_history_reply(answer, results, *, required=False, expected_cameras=(
             descriptions.append(payload)
     if not latest and not required:
         return answer
-    if len(descriptions) == 1 and not any(error for _, error in latest.values()):
+    if len(descriptions) == 1 and not expected_spots and not any(
+            tool_payload(content).get("spot") for content, _ in latest.values()) and not any(error for _, error in latest.values()):
         return "The recorded snapshot description says: " + descriptions[0]["description"].strip()[:600]
     if not latest and (camera_clarification(answer) or re.fullmatch(
             r"(?:please (?:choose|select|name)|which) (?:a |the )?(?:recording|event|snapshot)[.?]?", answer.strip(), re.I)):
@@ -875,9 +901,10 @@ def checked_history_reply(answer, results, *, required=False, expected_cameras=(
                       and (label is None or label in seen) for visit in visits)):
             proofs.append((scope, bool(visits), source, payload))
     if not proofs or len({(scope, seen) for scope, seen, _, _ in proofs}) != 1:
-        return HISTORY_UNVERIFIED
+        return SPOT_HISTORY_UNVERIFIED if expected_spots else HISTORY_UNVERIFIED
 
     (camera, hours, label), seen, source, payload = proofs[0]
+    spot_limited = bool(expected_spots) or any(p.get("spot") for _, _, _, p in proofs)
     camera_name = payload.get("camera") or camera.removeprefix("camera.").replace("_", " ")
     if not isinstance(camera_name, str):
         camera_name = camera
@@ -893,6 +920,13 @@ def checked_history_reply(answer, results, *, required=False, expected_cameras=(
             {item for visit in visits for item in visit["seen"]})[:8]
         if who_request(asked) and "person" in things:
             things = ["person"]
+        if spot_limited:
+            detection = "a person detection" if things == ["person"] else "detections of " + _and_words([_a(thing) for thing in things])
+            result = (f"{subject} recorded {detection} {period} in the camera-wide records. "
+                      "I couldn't verify the drawn spot.")
+            if who_request(asked) and things == ["person"]:
+                result += " A detection doesn't establish who it was."
+            return result
         result = f"{subject} saw {_and_words([_a(thing) for thing in things])} {period}."
         # Visits are newest first; quote a recorded start, not when a person
         # necessarily arrived. A bare external count doesn't carry a time.
@@ -903,6 +937,10 @@ def checked_history_reply(answer, results, *, required=False, expected_cameras=(
         if who_request(asked) and things == ["person"]:
             result += " A detection shows someone was there, not who it was."
         return result
+    if spot_limited:
+        kind = f"{label.replace('_', ' ')} " if label else ""
+        return (f"{subject} returned no {kind}detections {period} in the camera-wide records. "
+                "I couldn't verify the drawn spot.")
     missing = {"person": "no people", None: "nothing"}.get(label) or f"no {_plural(label)}"
     return f"{subject} saw {missing} {period}."
 
@@ -1051,11 +1089,9 @@ class CameraActivityTool(_Tool):
         spots = getattr(rt, "spots", None)
         # Only an exact spot name may stand in for a camera. A conflicting camera alias
         # must be clarified before using a different source.
-        if not matched and not asked.strip().casefold().startswith("camera.") and spots is not None and (key := spots.find_any(asked)):
-            candidate = spots.spots[key]
-            if candidate["name"].strip().casefold() == asked.strip().casefold().removeprefix("the "):
-                spot = candidate
-                camera = spot["camera"]
+        if not matched and not asked.strip().casefold().startswith("camera.") and spots is not None and (key := spots.find_exact(asked)):
+            spot = spots.spots[key]
+            camera = spot["camera"]
         couldnt = ("Say you couldn't check this camera's record. If a separate source successfully checked "
                    "the same camera, label and period, attribute the result to that source. Otherwise don't say nobody was seen.")
         if camera is None:

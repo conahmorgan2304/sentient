@@ -279,7 +279,8 @@ class BackedUpAgent(conversation.ConversationEntity):
         from .conversation_quality import TURN
         from .focus import turn_flags
         from .reliability import action_succeeded, tool_payload
-        from .security_voice import camera_history_request, checked_calendar_period, named_history_cameras, stated_history_hours
+        from .security_voice import (camera_history_request, checked_calendar_period, named_history_cameras,
+                                     named_history_spots, stated_history_hours)
         from .voice_actions import POWER_INTENTS, TRACK_INTENTS, acting_results
         from .voice_id import private_history
 
@@ -297,6 +298,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                 question = flags.get("camera_history_question", user_input.text)
                 flags["camera_history_scope"] = {
                     "expected_cameras": named_history_cameras(self.hass, question),
+                    "expected_spots": named_history_spots(self.hass, getattr(getattr(self._entry, "runtime_data", None), "spots", None), question),
                     "expected_hours": stated_history_hours(question),
                     "requires_calendar_window": checked_calendar_period(question),
                 }
@@ -2831,15 +2833,27 @@ class BackedUpAgent(conversation.ConversationEntity):
                     return result
         plain = spoken_text(response)
         from .focus import turn_flags
-        from .security_voice import checked_history_reply
+        from .security_voice import (checked_history_reply, checked_calendar_period, named_history_cameras,
+                                     named_history_spots, stated_history_hours)
 
         flags = turn_flags.get() or {}
         # An incidental history lookup cannot supersede a live receipt. Keep
         # the normal checks on offers and claims of completed actions.
         history_results = () if flags.get("camera_reply_text") else flags.get("camera_history_results", ())
+        history_scope = flags.get("camera_history_scope", {})
+        if history_results and "expected_spots" not in history_scope:
+            # A provider may use history even when the initial wording did not
+            # match the history grammar. The named outline still limits the answer.
+            question = flags.get("camera_history_question", user_input.text)
+            if spots := named_history_spots(self.hass, getattr(getattr(self._entry, "runtime_data", None), "spots", None), question):
+                history_scope = {"expected_cameras": named_history_cameras(self.hass, question),
+                                 "expected_hours": stated_history_hours(question),
+                                 "requires_calendar_window": checked_calendar_period(question),
+                                 "expected_spots": spots}
         history_reply = checked_history_reply(plain, history_results,
-                                              required=bool(flags.get("camera_history_required")),
-                                              asked=user_input.text, **flags.get("camera_history_scope", {}))
+                                              required=bool(flags.get("camera_history_required") or
+                                                            (history_results and history_scope.get("expected_spots"))),
+                                              asked=user_input.text, **history_scope)
         from .voice_receipts import health_claim, recorded_display, screen_claim, system_status, wants_question
         from .sessions import ends_in_question
 
@@ -3236,7 +3250,7 @@ class BackedUpAgent(conversation.ConversationEntity):
         if (guard := getattr(getattr(rt, "conversations", None), "guard", None)) is not None:
             # "No, the other one" can switch it back, as it can after the AI's own call
             guard.note([result.conversation_id or "", user_input.device_id or ""],
-                       [{"type": "entity", "id": entity_id} for entity_id in entity_ids])
+                       [{"type": "entity", "id": entity_id} for entity_id in entity_ids], context=user_input.context)
         return result
 
     async def _recover_track_reply(self, user_input, attempt):

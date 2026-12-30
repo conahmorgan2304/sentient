@@ -844,3 +844,59 @@ async def test_sequence_watch_rechecks_exposure_before_speaking(hass, freezer, h
         async_fire_time_changed(hass, dt_util.utcnow())
         await hass.async_block_till_done()
     assert not said and watch not in manager.watches
+
+
+@pytest.mark.parametrize('flag', ['restored', 'assumed_state'])
+@pytest.mark.parametrize('placeholder_step', [0, 1, 2])
+@pytest.mark.parametrize('side', ['before', 'after'])
+async def test_sequence_watch_cannot_count_placeholder_edge(hass, freezer, flag, placeholder_step, side):
+    entry = await _setup(hass)
+    manager = entry.runtime_data.watches
+    manager.configure_reminders({**manager.options, 'sequence_watches': True})
+    said = async_mock_service(hass, 'assist_satellite', 'announce')
+    sensors = [f'binary_sensor.step{n}' for n in range(3)]
+    for index, eid in enumerate(sensors):
+        hass.states.async_set(eid, 'off', {flag: True} if index == placeholder_step and side == 'before' else {})
+    await hass.async_block_till_done()
+    result = await hass.services.async_call(
+        DOMAIN, 'watch_sequence', {'what': 'Observed sequence', 'sequence': sensors, 'seconds': 20},
+        blocking=True, return_response=True,
+    )
+    assert result['kind'] == 'sequence'
+    for index, eid in enumerate(sensors):
+        if index == placeholder_step:
+            hass.states.async_set(eid, 'on', {flag: True} if side == 'after' else {})
+        elif index < 2:
+            hass.states.async_set(eid, 'on')
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(seconds=21))
+    async_fire_time_changed(hass, dt_util.utcnow())
+    await hass.async_block_till_done()
+    if placeholder_step == 2:
+        assert len(said) == 1 and "couldn't verify the last step" in said[0].data['message']
+    else:
+        assert not said  # the earlier steps were never fully observed
+
+
+async def test_sequence_watch_accepts_a_later_genuine_edge_after_placeholder(hass, freezer):
+    entry = await _setup(hass)
+    manager = entry.runtime_data.watches
+    manager.configure_reminders({**manager.options, 'sequence_watches': True})
+    said = async_mock_service(hass, 'assist_satellite', 'announce')
+    sensors = ['binary_sensor.trigger', 'binary_sensor.final']
+    for eid in sensors:
+        hass.states.async_set(eid, 'off')
+    await hass.async_block_till_done()
+    manager.add_sequence('Observed pair', sensors, 20, 1)
+    hass.states.async_set(sensors[0], 'on')
+    hass.states.async_set(sensors[1], 'on', {'restored': True})
+    await hass.async_block_till_done()
+    assert manager._sequence_windows  # the placeholder must not prematurely close the window
+    hass.states.async_set(sensors[1], 'off')
+    hass.states.async_set(sensors[1], 'on')
+    await hass.async_block_till_done()
+    assert not manager._sequence_windows
+    freezer.tick(timedelta(seconds=21))
+    async_fire_time_changed(hass, dt_util.utcnow())
+    await hass.async_block_till_done()
+    assert not said

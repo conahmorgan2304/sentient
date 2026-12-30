@@ -802,6 +802,56 @@ class Appliances:
             and entity_id not in self._low and entity_id not in self._paused)
         return result
 
+    def voice_targets(self) -> list[dict[str, str]]:
+        """Names of configured sources, including missing ones, before access/forecast checks.
+
+        Unlike the broad automatic discovery fallback, a requested completion
+        estimate must not substitute an unselected appliance for a removed
+        configured source. Names are read independently of stored forecasts.
+        """
+        selected = self.options.get(CONF_APPLIANCES)
+        if selected and (not isinstance(selected, (list, tuple)) or not all(isinstance(entity, str) for entity in selected)):
+            return []
+        entities = dict.fromkeys(selected) if selected else self.watched()
+        registry = er.async_get(self.hass)
+        targets = []
+        for entity in entities:
+            state, entry = self.hass.states.get(entity), registry.async_get(entity)
+            name = (state.name if state else getattr(entry, "name", None) or getattr(entry, "original_name", None)
+                    or entity.partition(".")[2].replace("_", " "))
+            targets.append({"entity_id": entity, "name": self._friendly(entity, name)})
+        return targets
+
+    def voice_completion_estimate(self, entity_id: str) -> dict[str, Any] | None:
+        """A current rough forecast from verified comparable runs, never a promise.
+
+        The existing forecast excludes shorter cycles. For direct voice ETA
+        requests also require observed same-source samples (not migrated legacy
+        aggregates) and the same fresh, continuously observed activity evidence
+        as current appliance status. Reading does not train or score a forecast.
+        """
+        verified = self.voice_evidence(entity_id)
+        if not verified["start_verified"] or len(self.duration_samples(entity_id)) < MIN_FORECAST_RUNS:
+            return None
+        start = dt_util.parse_datetime(str(self.running.get(entity_id) or ""))
+        now = dt_util.utcnow()
+        if start is None or start.tzinfo is None or not start <= now:
+            return None
+        elapsed = (now - start).total_seconds() / 60
+        estimate = self._forecast(entity_id, self.hass.states.get(entity_id), elapsed)
+        minutes = finite_float(estimate.get("forecast_minutes"))
+        samples = estimate.get("forecast_samples")
+        if (estimate.get("forecast_status") != "estimated" or minutes is None or minutes <= elapsed
+                or type(samples) is not int or samples < MIN_FORECAST_RUNS):
+            return None
+        try:
+            finish = start + timedelta(minutes=minutes)
+        except (OverflowError, ValueError):
+            return None
+        if finish <= now:
+            return None
+        return {"finish_at": finish, "remaining_seconds": (finish - now).total_seconds(), "samples": samples}
+
     def listing(self) -> list[dict[str, Any]]:
         out = []
         now = dt_util.utcnow()

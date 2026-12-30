@@ -180,13 +180,16 @@ async def _calendar(hass: HomeAssistant, when: str, readable: Callable[[str], bo
         found = await async_calendar_events(hass, calendars, days, window=windows.get(when, "upcoming"))
     if "error" in found:
         return None
+    from .calendar_window import INCOMPLETE_CALENDARS
+
     events = found.get("events") or []
+    incomplete = found.get("coverage") in {"partial", "unavailable"}
     label = "for the rest of today" if when == "the rest of today" else when
     if not events:
-        return f"There's nothing on your calendar {label}."
+        return INCOMPLETE_CALENDARS if incomplete else f"There's nothing on your calendar {label}."
     said = [f"{e.get('what') or 'something'}, {e.get('when')}" for e in events[:4]]
     more = f", and {len(events) - 4} more" if len(events) > 4 else ""
-    return f"On your calendar {label}: " + "; ".join(said) + more + "."
+    return f"On your calendar {label}: " + "; ".join(said) + more + "." + (f" {INCOMPLETE_CALENDARS}" if incomplete else "")
 
 
 async def _scheduled_event(hass: HomeAssistant, match: re.Match, readable: Callable[[str], bool]) -> str | None:
@@ -206,11 +209,14 @@ async def _scheduled_event(hass: HomeAssistant, match: re.Match, readable: Calla
     if "error" in found:
         return "I couldn't verify the date on the calendar."
     matches = [event for event in found["events"] if terms <= _words(str(event.get("what") or ""))]
+    from .calendar_window import INCOMPLETE_CALENDARS
+
+    incomplete = found.get("coverage") in {"partial", "unavailable"}
     if not matches:
-        return "I couldn't verify that event on the shared calendars for the next 31 days."
+        return INCOMPLETE_CALENDARS if incomplete else "I couldn't verify that event on the shared calendars for the next 31 days."
     listed = [f"{event['what']}, {event['when']}" for event in matches[:4]]
     remainder = f", and {len(matches) - 4} more" if len(matches) > 4 else ""
-    return "The current calendar shows " + "; ".join(listed) + remainder + "."
+    return "The current calendar shows " + "; ".join(listed) + remainder + "." + (f" {INCOMPLETE_CALENDARS}" if incomplete else "")
 
 
 LOCK = re.compile(r"^(?:(?:can|could|would|will) you |please |hey \w+,? )*(?P<verb>lock|unlock)(?: up)? (?P<what>(?:the |my |our )?[\w' -]{2,40}?)(?: for me| please| now)?[?.!]*$",
@@ -249,6 +255,16 @@ APPLIANCE = re.compile(r"^\s*(?:has|is) (?:the )?(?P<name>[\w' -]{2,30}?) (?:fin
 # Live 7 Dec: "when did the kettle finish?" went to the AI, which said "ten past six" (it was 18:40).
 APPLIANCE_WHEN = re.compile(r"^\s*when (?:did|has) (?:the )?(?P<name>[\w' -]{2,30}?) (?:last )?(?:finish|finished|stop|"
                             r"stopped|end|ended|get done)(?: last)?\s*[?.!]*\s*$", re.I)
+# Future completion estimates are intentionally different from recorded finish times.
+APPLIANCE_ETA = re.compile(
+    r"^\s*(?:(?:when|what time) will (?:the )?(?P<when>[\w' -]{2,48}?) (?:finish|end|be (?:done|finished))"
+    r"|how long (?:until|till) (?:the )?(?P<until>[\w' -]{2,48}?) (?:finishes|ends|is (?:done|finished))"
+    r"|how (?:long|much time) (?:has|does) (?:the )?(?P<left>[\w' -]{2,48}?) (?:got|have) left"
+    r"|how much longer will (?:the )?(?P<longer>[\w' -]{2,48}?) take)\s*[?.!]*\s*$", re.I)
+_ETA_BAD_NAME = re.compile(r"\b(?:and|or|not|never|if|when|after|before|tomorrow|yesterday|next|then|all|every)\b")
+_ETA_GENERIC = {"it", "this", "that", "this one", "that one", "they", "them", "appliance", "machine"}
+_ETA_UNKNOWN = "I don't have a reliable completion estimate for that appliance."
+_ETA_REPLY = "Based on {a} comparable verified runs, I estimate about {b} left, finishing {c}."
 WATCHING = re.compile(r"^\s*what (?:are you|is sentient|things are you) (?:keeping an eye on|watching(?: out)?(?: for)?|"
                       r"monitoring|looking out for)(?: (?:right )?now| at the moment)?\s*[?.!]*\s*$", re.I)
 LIST_LIMIT = 10
@@ -301,7 +317,7 @@ def _said_when(item: dict[str, Any]) -> str:
     return f"on {local.strftime('%A')} at {clock}"
 
 
-def _appliance(hass: HomeAssistant, rt: Any, name: str, readable: Callable[[str], bool], *, when: bool = False,
+def _appliance(hass: HomeAssistant, rt: Any, name: str, readable: Callable[[str], bool], *, when: bool = False, estimate: bool = False,
                evidence: dict[str, bool] | None = None) -> str | None:
     from homeassistant.helpers import device_registry, entity_registry
     from .entity_names import text_aliases
@@ -317,12 +333,13 @@ def _appliance(hass: HomeAssistant, rt: Any, name: str, readable: Callable[[str]
     registry = entity_registry.async_get(hass)
     wanted = clean(name).removeprefix("the ")
     found = []
-    for item in appliances.listing():
+    for item in (appliances.voice_targets() if estimate else appliances.listing()):
         entity = item["entity_id"]
         entry = registry.async_get(entity)
         labels = [item["name"], getattr(entry, "name", None), getattr(entry, "original_name", None),
                   entity, *text_aliases(hass, entry)]
-        if wanted and any(f" {wanted} " in f" {clean(label).removeprefix('the ')} " for label in labels if isinstance(label, str)):
+        names = {clean(label).removeprefix("the ") for label in labels if isinstance(label, str)}
+        if wanted and (wanted in names if estimate else any(f" {wanted} " in f" {label} " for label in names)):
             found.append((item, entry))
     if not found:
         return None  # unknown appliance name retains the existing clarification route
@@ -341,6 +358,24 @@ def _appliance(hass: HomeAssistant, rt: Any, name: str, readable: Callable[[str]
             or state is not None and any(state.attributes.get(k) for k in ("entity_id", "group_members", "is_group"))
             or any(sensitive_reading(clean(label)) for label in labels if isinstance(label, str))):
         return refusal
+    if estimate:
+        from math import ceil
+
+        forecast = appliances.voice_completion_estimate(entity)
+        if forecast is None:
+            return _ETA_UNKNOWN
+        finished = dt_util.as_local(forecast["finish_at"])
+        today = dt_util.now().date()
+        if finished.date() == today:
+            day = "today"
+        elif (finished.date() - today).days == 1:
+            day = "tomorrow"
+        else:
+            day = finished.strftime("on %d %B")
+        clock = f"at {finished:%H:%M} {day}"
+        minutes = ceil(forecast["remaining_seconds"] / 60)
+        duration = f"{minutes} {'minute' if minutes == 1 else 'minutes'}"
+        return _ETA_REPLY.format(a=forecast["samples"], b=duration, c=clock)
     verified = appliances.voice_evidence(entity)
     title = f"The {item['name'].lower()}"
     last = verified.get("last_finished_at")
@@ -411,6 +446,13 @@ async def household_answer(hass: HomeAssistant, rt: Any, text: str, context: Con
         return await _list(hass, m.group("name"), context, readable)
     if WATCHING.match(text):
         return _watching(rt)
+    if m := APPLIANCE_ETA.fullmatch(text):
+        from .voice_locale import clean
+
+        name = clean(m["when"] or m["until"] or m["left"] or m["longer"])
+        if name not in _ETA_GENERIC and not _ETA_BAD_NAME.search(name):
+            return _appliance(hass, rt, name, readable, estimate=True)
+        return None
     if m := APPLIANCE_WHEN.match(text):
         return _appliance(hass, rt, m.group("name"), readable, when=True, evidence=evidence)
     if m := APPLIANCE.match(text):

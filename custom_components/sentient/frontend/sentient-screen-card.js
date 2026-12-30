@@ -61,20 +61,33 @@
     _loadToday() {
       if (!this._hass) return;
       this._todayAt = Date.now();
+      const request = (this._snapshotRequest || 0) + 1;
+      this._snapshotRequest = request;
       this._hass.callWS({ type: "sentient/mind/details", snapshot_only: true }).then((r) => {
+        if (request !== this._snapshotRequest) return;
         this._securityEvents = r.security_events || [];
         this._draw();
       }, () => {
-        if (this._securityEvents) {
-          this._securityEvents = undefined;
-          this._draw();
-        }
+        if (request !== this._snapshotRequest) return;
+        this._securityEvents = [];
+        this._draw();
       });
       this._hass.callWS({ type: "sentient/today" }).then((r) => { this._today = r; this._sig = ""; this.hass = this._hass; }, () => {});
     }
-    disconnectedCallback() { clearInterval(this._clock); clearInterval(this._cam); clearInterval(this._todayTimer); }
+    disconnectedCallback() {
+      clearInterval(this._clock); clearInterval(this._cam); clearInterval(this._todayTimer);
+      this._snapshotRequest = (this._snapshotRequest || 0) + 1;
+      this._securityEvents = [];
+      this._todayAt = 0;
+    }
 
     set hass(h) {
+      if (this._hass && (this._hass.connection !== h.connection || this._hass.user?.id !== h.user?.id)) {
+        this._snapshotRequest = (this._snapshotRequest || 0) + 1;
+        this._securityEvents = [];
+        this._todayAt = 0;
+        this._sig = null;
+      }
       this._hass = h;
       if (!this.shadowRoot) this._build();
       if (!this._todayAt) this._loadToday();
@@ -225,10 +238,12 @@
       const hz = ((t.heating || {}).zones || [])[0];
       if (hz && hz.now != null) tiles.splice(1, 0, { icon: hz.action === "heating" ? "mdi:radiator" : "mdi:thermometer", val: `${Math.round(hz.now * 10) / 10}°`, label: hz.state === "off" ? "INSIDE · HEATING OFF" : "INSIDE · " + "SET {a}°".replace("{a}", hz.target ?? "–"), cls: hz.action === "heating" ? "warm" : "" });
       const nh = (t.heating || {}).next;
-      const ev = (this._securityEvents || mind.security_events || []).find((e) => e.has_snapshot && !e.parked);
+      // A recorded flag or old sensor attribute is not current permission to fetch media.
+      const ev = (this._securityEvents || []).find((e) => e.snapshot && !e.parked &&
+        e.snapshot === `/api/frigate/notifications/${encodeURIComponent(e.id)}/thumbnail.jpg`);
       const people = (t.people || []);
       const side = (ev || people.length || nh) ? `<div class="side">
-          ${ev ? `<div class="seen"><img alt="" src="/api/frigate/notifications/${encodeURIComponent(ev.id)}/thumbnail.jpg"><span>LAST SEEN · ${esc(String(ev.camera).replace(/_/g, " ").toUpperCase())} · ${esc(String(ev.label).toUpperCase())} · ${esc(new Date(ev.start * 1000).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" }))}</span></div>` : ""}
+          ${ev ? `<div class="seen"><img alt="" src="${esc(ev.snapshot)}"><span>LAST SEEN · ${esc(String(ev.camera).replace(/_/g, " ").toUpperCase())} · ${esc(String(ev.label).toUpperCase())} · ${esc(new Date(ev.start * 1000).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" }))}</span></div>` : ""}
           ${people.length ? `<div class="ppl">${people.map((p) => `<span class="${p.home ? "home" : ""}">${esc(p.name.toUpperCase())} · ${p.home ? "HOME" : "OUT"}</span>`).join("")}</div>` : ""}
           ${nh ? `<div class="row dim"><ha-icon icon="mdi:radiator"></ha-icon><b>Heating ${nh.what === "on" ? "on to " + esc(nh.temp) + "°" : "off"}</b><u>${dayHm(nh.time)}</u></div>` : ""}
         </div>` : "";

@@ -747,7 +747,11 @@ class WatchManager:
         if entity_id not in watch.sequence or now >= watch.until_dt:
             return
         window = self._sequence_windows.get(watch.id)
-        edge = old is not None and old.state == "off" and new is not None and new.state == STATE_ON
+        # A restored/assumed value, or recovery from one, cannot establish
+        # the ordered off-to-on observation the watch requires.
+        old_reported = self._reported(old) and old.state in {STATE_ON, "off"}
+        new_reported = self._reported(new) and new.state in {STATE_ON, "off"}
+        edge = old_reported and old.state == "off" and new_reported and new.state == STATE_ON
         if window is None:
             if not edge or entity_id != watch.sequence[0]:
                 return
@@ -755,7 +759,7 @@ class WatchManager:
             if deadline >= watch.until_dt:
                 return
             window = SequenceWindow(deadline, privacy_stamp(self.runtime), gap=any(
-                (st := self.hass.states.get(eid)) is None or st.state not in {"on", "off"}
+                not self._reported(st := self.hass.states.get(eid)) or st.state not in {"on", "off"}
                 for eid in watch.sequence
             ))
             window.observations.append((entity_id, now))
@@ -775,7 +779,7 @@ class WatchManager:
             return
         if now >= window.deadline:
             return
-        if new is None or new.state not in {STATE_ON, "off"}:
+        if not old_reported or not new_reported:
             window.gap = True
         if edge and entity_id == watch.sequence[window.steps_seen]:
             window.steps_seen += 1
@@ -820,29 +824,39 @@ class WatchManager:
                 if watch.kind == KIND_SEQUENCE and 2 <= len(watch.sequence) <= 5:
                     self._sequence_edge(watch, event.data["entity_id"], event.data["old_state"],
                                         new, event.time_fired)
-        if new is None or new.state in _IGNORED:
-            return
+        # A gap breaks a continuous observation, even if the sensor comes back
+        # reporting the same value before the original timer expires.
         old = event.data["old_state"]
-        entity_id = new.entity_id
+        entity_id = event.data["entity_id"]
+        reported = self._reported(new)
         for watch in list(self._watches.values()):
             if watch.kind == KIND_STATE and watch.entity_id == entity_id:
-                met = self._state_met(watch, new)
+                met = reported and self._state_met(watch, new)
                 if watch.hold_minutes:
                     if not met:
-                        self._held.discard(watch.id)  # a new stretch can fire again (repeating watches)
+                        # Only an observed contrary value re-arms an already
+                        # fired repeating watch: a gap isn't proof of a new stretch.
+                        if reported:
+                            self._held.discard(watch.id)
                         if (unsub := self._holds.pop(watch.id, None)) is not None:
-                            unsub()  # it changed back before the time was up
+                            unsub()  # the duration is no longer verifiable
                     elif watch.id not in self._holds and watch.id not in self._held:
                         self._hold(watch)
                 elif met and not (old is not None and self._state_met(watch, old)):
                     self.hass.async_create_task(self._async_fire(watch, None, new))
-            elif watch.kind == KIND_CAMERA and entity_id in watch.triggers and new.state == STATE_ON:
+            elif new is not None and watch.kind == KIND_CAMERA and entity_id in watch.triggers and new.state == STATE_ON:
                 if old is None or old.state != STATE_ON:
                     self.hass.async_create_task(self._async_check_camera(watch))
 
     @staticmethod
+    def _reported(state: State | None) -> bool:
+        """A current reported value, rather than missing or restored evidence."""
+        return (state is not None and state.state not in _IGNORED
+                and not state.attributes.get("restored") and not state.attributes.get("assumed_state"))
+
+    @staticmethod
     def _state_met(watch: Watch, state: State) -> bool:
-        if state.state in _IGNORED:
+        if not WatchManager._reported(state):
             return False
         if watch.to_state is not None:
             return state.state.lower() == watch.to_state.lower()
@@ -886,7 +900,7 @@ class WatchManager:
         from .rules import state_word
 
         state = self.hass.states.get(watch.only_if)
-        if state is None or state.state in _IGNORED:
+        if not self._reported(state):
             return None
         want = state_word(watch.only_if_state or "on")
         return state.state.lower() == want.lower()

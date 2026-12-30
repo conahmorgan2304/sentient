@@ -21,7 +21,7 @@ from typing import Any
 from homeassistant.helpers import area_registry, entity_registry
 from homeassistant.util import dt as dt_util
 
-from . import motion_history, power_facts, room_air_facts, room_heating_history as heating
+from . import current_facts, humidity_facts, light_facts, media_facts, motion_history, power_facts, room_air_facts, room_heating_history as heating
 from .const import CONF_HEATING_ENTITIES, CONF_OUTDOOR_AREAS
 from .door_history import WRAPPERS, active_recorder, history_origin
 from .entity_names import text_aliases
@@ -215,6 +215,24 @@ _ROOM_RANGE = re.compile(
     r"(?: and (?:what is(?: the)?(?: temperature)? difference(?: between them)?|by how much|how much (?:warmer|colder)))?"
 )
 _HOTTEST = {"warmest", "hottest"}
+# Explicit electrical current sensor readings, not a device power estimate.
+_NAMED_CURRENT = re.compile(
+    r"(?:what is (?:the )?(?P<direct>[\w' ]{1,48}? current sensor) (?:reading|reporting)"
+    r"|what is (?:the )?(?:electrical |electric )?current(?: reading)? (?:from|of|on) (?:the )?(?P<source>[\w' ]{1,48}? current sensor)"
+    r"|what is (?:the )?(?:current )?reading (?:from|of) (?:the )?(?P<reading>[\w' ]{1,48}? current sensor)"
+    r"|how many (?:amps|amperes) is (?:the )?(?P<how>[\w' ]{1,48}? current sensor) (?:reading|reporting))"
+    r"(?: right now| now| at the moment)?"
+)
+# A named humidity sensor is different from a room's authoritative selected
+# sensor. "In the kitchen" remains the existing room query.
+_NAMED_HUMIDITY = re.compile(
+    r"(?:what is (?:the )?(?P<direct>[\w' ]{1,48}? humidity sensor) (?:reading|reporting)"
+    r"|what is (?:the )?(?:current )?(?:relative )?humidity(?: reading| level)? (?:from|on) (?:the )?(?P<source>[\w' ]{1,48}? sensor)"
+    r"|what is (?:the )?(?:current )?(?:relative )?humidity(?: reading| level)? of (?:the )?(?P<of>[\w' ]{1,48}? sensor)"
+    r"|what is (?:the )?(?:current )?reading (?:from|of) (?:the )?(?P<reading>[\w' ]{1,48}? humidity sensor)"
+    r"|what humidity is (?:the )?(?P<how>[\w' ]{1,48}? humidity sensor) (?:reading|reporting))"
+    r"(?: right now| now| at the moment)?"
+)
 # Current indoor comfort readings, not a diagnosis of air quality or a forecast.
 _ROOM_CONDITION = re.compile(
     r"(?:what (?:is|are) (?:the )?(?:current )?"
@@ -249,6 +267,20 @@ _POWER_READING = re.compile(
     r"|what is (?:the )?(?:current )?power(?: (?:draw|reading|usage|consumption))? (?:of|for|on) "
     r"(?:(?:the|my|our) )?(?P<of>[\w' ]{1,48}?)"
     r"|what is (?:(?:the|my|our) )?(?P<own>[\w' ]{1,48}?)'s (?:current )?power(?: (?:draw|reading|usage|consumption))?)"
+    r"(?: right now| now| at the moment)?"
+)
+# Exact playback reports; an enabled/buffering player is not active playback.
+_MEDIA_REPORT = re.compile(
+    r"(?:is (?:(?:the|my|our) )?(?P<status>[\w' ]{1,48}?) (?:(?:currently|actually|still) )?playing(?: anything)?"
+    r"|what is (?:currently )?playing (?:on|through) (?:(?:the|my|our) )?(?P<title>[\w' ]{1,48}?))"
+    r"(?: right now| now| at the moment)?"
+)
+# A reported dimmer setting, not a request to change it or a lux measurement.
+_LIGHT_BRIGHTNESS = re.compile(
+    r"(?:what is (?:the )?(?:current )?brightness(?: setting| level)? (?:of|for|on) (?:the )?(?P<of>[\w' ]{1,48}?)"
+    r"|what is (?:the )?(?P<own>[\w' ]{1,48}?)'s (?:current )?brightness(?: setting| level)?"
+    r"|what (?:percentage )?brightness is (?:the )?(?P<set>[\w' ]{1,48}?) (?:set to|set at|at)"
+    r"|how bright is (?:the )?(?P<how>[\w' ]{1,48}?))"
     r"(?: right now| now| at the moment)?"
 )
 # Specific current reports only: CO2 and PM2.5 are different measurements;
@@ -400,6 +432,16 @@ def _core(core: str, when: str) -> Question | None:
         if when or _CONDITION_TIME.search(name) or name in _PRONOUN | {"here", "this room", "that room", "room", "house", "outside"}:
             return None
         return Question("room_air", name, "both" if " and " in measure else "co2" if re.fullmatch(_CO2, measure) else "pm25", current=True)
+    if match := _MEDIA_REPORT.fullmatch(core):
+        name = match["status"] or match["title"]
+        if when or _CONDITION_TIME.search(name) or name in media_facts.GENERIC:
+            return None
+        return Question("media_report", name, "title" if match["title"] else "status", current=True)
+    if match := _LIGHT_BRIGHTNESS.fullmatch(core):
+        name = match["of"] or match["own"] or match["set"] or match["how"]
+        if when or _CONDITION_TIME.search(name) or name in light_facts.GENERIC:
+            return None
+        return Question("light_brightness", name, current=True)
     if match := _POWER_READING.fullmatch(core):
         name = match["draw"] or match["of"] or match["own"]
         if when or _CONDITION_TIME.search(name) or name in power_facts._GENERIC:
@@ -419,6 +461,18 @@ def _core(core: str, when: str) -> Question | None:
                 or (match["lead"] in ("what is", "how high is") and not _CLIMATE_WORD.search(name))):
             return None
         return Question("thermostat_target", name, current=True)
+    if match := _NAMED_CURRENT.fullmatch(core):
+        name = next(value for value in match.groups() if value)
+        if (when or _CONDITION_TIME.search(name)
+                or current_facts.sensor_name(name) in current_facts.GENERIC):
+            return None
+        return Question("named_current", name, current=True)
+    if match := _NAMED_HUMIDITY.fullmatch(core):
+        name = next(value for value in match.groups() if value)
+        if (when or _CONDITION_TIME.search(name)
+                or humidity_facts.sensor_name(name) in humidity_facts.GENERIC):
+            return None
+        return Question("named_humidity", name, current=True)
     if match := _ROOM_CONDITION.fullmatch(core):
         name = match["name"] or match["how"]
         if (when or _CONDITION_TIME.search(name)
@@ -461,7 +515,7 @@ _THAN = re.compile(r"(?:is|was) (?:that|it) (?P<how>more|less|fewer|longer|short
 def follow_up(text: str, prior: Question) -> Question | None:
     """A short question that only makes sense after *prior*."""
     asked = clean(text)
-    if not 0 < len(asked) <= 90 or prior.kind in ("room_conditions", "thermostat_target", "thermostat_activity", "current_power", "room_air", "motion_last"):
+    if not 0 < len(asked) <= 90 or prior.kind in ("room_conditions", "thermostat_target", "thermostat_activity", "current_power", "room_air", "motion_last", "light_brightness", "media_report", "named_humidity", "named_current"):
         return None  # only explicit named current conditions, not a carried request for a different measure
     if match := _THAN.fullmatch(re.sub(r" than (?:it was )?yesterday$", "", asked)):
         if not asked.endswith("yesterday") or prior.kind not in ("count", "did", "long", "more", "longer") or prior.window != "today":
@@ -472,7 +526,7 @@ def follow_up(text: str, prior: Question) -> Question | None:
     if _LAST_TIME.fullmatch(asked):
         return Question("last", prior.subject, prior.change) if prior.kind in ("count", "did", "last", "more") else None
     whole = requested(asked)
-    if whole is not None and whole.kind in ("room_conditions", "thermostat_target", "thermostat_activity", "current_power", "room_air", "motion_last"):
+    if whole is not None and whole.kind in ("room_conditions", "thermostat_target", "thermostat_activity", "current_power", "room_air", "motion_last", "light_brightness", "media_report", "named_humidity", "named_current"):
         return None  # an explicit new reading is not a continuation of an earlier history/count question
     if whole is not None and whole.subject in _PRONOUN:
         if (whole.kind in _TEMPERATURES) != (prior.kind in _TEMPERATURES):
@@ -1241,6 +1295,14 @@ async def async_answer(hass, rt, q: Question, context, device_id=None, satellite
             # Use the same origin/privacy rules as other native household facts.
             return ("I can't share that heating activity reading here." if private_history(rt, device_id, satellite_id=satellite_id)
                     else "Please sign in to Home Assistant to check that heating activity.")
+        if q.kind == "named_current" and options.get(CONF_HOUSEHOLD_FACTS, DEFAULT):
+            return current_facts.PRIVATE if private_history(rt, device_id, satellite_id=satellite_id) else current_facts.SIGNED_OUT
+        if q.kind == "named_humidity" and options.get(CONF_HOUSEHOLD_FACTS, DEFAULT):
+            return humidity_facts.PRIVATE if private_history(rt, device_id, satellite_id=satellite_id) else humidity_facts.SIGNED_OUT
+        if q.kind == "media_report" and options.get(CONF_HOUSEHOLD_FACTS, DEFAULT):
+            return media_facts.PRIVATE if private_history(rt, device_id, satellite_id=satellite_id) else media_facts.SIGNED_OUT
+        if q.kind == "light_brightness" and options.get(CONF_HOUSEHOLD_FACTS, DEFAULT):
+            return light_facts.PRIVATE if private_history(rt, device_id, satellite_id=satellite_id) else light_facts.SIGNED_OUT
         if q.kind == "motion_last" and options.get(CONF_HOUSEHOLD_FACTS, DEFAULT):
             return motion_history.PRIVATE if private_history(rt, device_id, satellite_id=satellite_id) else "Please sign in to Home Assistant to look up motion history."
         return None
@@ -1254,6 +1316,14 @@ async def async_answer(hass, rt, q: Question, context, device_id=None, satellite
         said = await motion_history.answer(hass, rt, q.subject, q.change, readable, now, context, allowed)
     elif q.kind == "room_air":
         said = room_air_facts.answer(hass, rt, q.subject, q.change, readable, now)
+    elif q.kind == "named_current":
+        said = current_facts.answer(hass, rt, q.subject, readable, now)
+    elif q.kind == "named_humidity":
+        said = humidity_facts.answer(hass, rt, q.subject, readable, now)
+    elif q.kind == "media_report":
+        said = media_facts.answer(hass, rt, q.subject, q.change, readable, now)
+    elif q.kind == "light_brightness":
+        said = light_facts.answer(hass, rt, q.subject, readable, now)
     elif q.kind == "current_power":
         said = power_facts.answer(hass, rt, q.subject, readable, now)
     elif q.kind == "thermostat_activity":

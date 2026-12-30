@@ -673,3 +673,69 @@ test("Timeline refreshes corrected rows once per burst without losing filter, sc
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 });
+
+
+test("Security media drilldown honours exact backend links and clears stale selections", {
+  skip: !chromium && !process.env.CI && "playwright isn't installed",
+}, async () => {
+  const fixture = JSON.parse(fs.readFileSync(FIXTURES[1], "utf8"));
+  const details = fixture.answers.find(a => a.request.type === "sentient/mind/details").result;
+  const now = Date.now(), time = offset => new Date(now - offset).toISOString();
+  const snap = id => "/api/frigate/notifications/" + id + "/thumbnail.jpg";
+  const clip = id => "/api/frigate/notifications/" + id + "/clip.mp4";
+  const event = (id, offset, fields) => ({ id, camera:"gate", label:"person", start:(now-offset)/1000,
+    end:(now-offset+1000)/1000, has_snapshot:true, has_clip:true, snapshot:null, clip:null, ...fields });
+  details.security_events = [
+    event("blocked", 60000, {}),
+    event("snapshot-only", 120000, {snapshot:snap("snapshot-only")}),
+    event("clip-only", 180000, {clip:clip("clip-only")}),
+    event("replacement-id", 240000, {snapshot:snap("replacement-id")}),
+  ];
+  details.security_visits = [];
+  const evidence = (source, id, offset) => ({ source, time:time(offset), text:"Frigate reported person", event_id:id });
+  details.security_incidents = [{ id:"incident", start:time(3600000), end:time(60000), sources:["camera.gate","camera.other"],
+    link:"Time correlation", evidence:[
+      evidence("camera.gate","blocked",60000),
+      evidence("camera.gate","snapshot-only",120000),
+      evidence("camera.gate","clip-only",180000),
+      evidence("camera.gate","replacement-id",3600000), // old incident, new same-ID recording
+      evidence("camera.other","snapshot-only",120000), // same ID but wrong camera
+      evidence("camera.gate","unknown",240000), // no exact current event record
+    ] }];
+  const browser = await chromium.launch();
+  try {
+    const { page, errors } = await openPage(browser, fixture, true);
+    await page.evaluate(() => window.__panel._show("security", true));
+    await page.waitForFunction(() => window.__panel._mindDetails?.security_events?.[0]?.id === "blocked");
+    const links = () => page.evaluate(() => {
+      const root = window.__panel.shadowRoot;
+      return { dots:root.querySelectorAll("#sectl .tld").length,
+        clickable:[...root.querySelectorAll("#sectl .tld[data-act=secsnap]")].map(el=>el.dataset.id).sort(),
+        snapshots:[...root.querySelectorAll("#snaps img")].map(el=>el.getAttribute("src")),
+        preview:root.querySelector("#sectl .snapbig img")?.getAttribute("src") || null,
+        play:root.querySelector("#sectl .snapbig [data-act=clip]")?.dataset.id || null };
+    });
+    const initial = await links();
+    assert.equal(initial.dots, 6);  // no evidence or incident removed
+    assert.deepEqual(initial.clickable, ["clip-only","snapshot-only"]);
+    assert.deepEqual(initial.snapshots, [snap("snapshot-only"),snap("replacement-id")]);
+    await page.locator("#snaps [data-id=snapshot-only]").evaluate(el => el.click());
+    assert.equal((await links()).preview, snap("snapshot-only"));
+    assert.equal((await links()).play, null);
+    await page.locator("#sectl .tld[data-id=clip-only]").evaluate(el => el.click());
+    assert.equal((await links()).preview, null);
+    assert.equal((await links()).play, clip("clip-only"));
+    await page.locator("#sectl .snapbig [data-act=clip]").evaluate(el => el.click());
+    assert.ok(await page.evaluate(() => window.__panel._visualPlayback?.securityEventKey));
+    await page.evaluate(() => {
+      const p=window.__panel;
+      p._mindDetails.security_events = p._mindDetails.security_events.map(row => ({...row, snapshot:null, clip:null}));
+      p._render();
+    });
+    await page.waitForFunction(() => !window.__panel.shadowRoot.querySelector("#sectl .snapbig")
+      && !window.__panel.shadowRoot.querySelector("#clipv"));
+    assert.deepEqual(await links(), {dots:6, clickable:[], snapshots:[], preview:null, play:null});
+    assert.equal(await page.evaluate(() => window.__panel._secSnap), null);
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+});

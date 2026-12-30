@@ -169,7 +169,7 @@ async def lookup(hass, rt, incoming, request):
         run = recorder.recorder_runs_manager.recording_start
         begin = max(run, end - LOOKBACK)
         if begin < end:
-            rows = await read_contact_history(hass, recorder, contact, begin, end)
+            rows = await read_contact_history(hass, recorder, contact, begin, end, True)
     if private():
         return PRIVATE
     user = await hass.auth.async_get_user(user_id)

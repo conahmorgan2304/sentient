@@ -122,7 +122,7 @@ async def _states_at(hass: HomeAssistant, entity_ids: list[str], when: datetime)
 
 
 async def async_grade(hass: HomeAssistant, rt: Any, hours: float = 24) -> dict[str, Any]:
-    """Check the last day's replies. Returns {'checked': n, 'wrong': [...], 'lessons': [...]}."""
+    """Check the last day's replies with two settled observations; report missing evidence separately."""
     if not rt.options.get(CONF_SELF_GRADING) or not rt.reliability.enabled:
         return {"skipped": "self-grading or the reliability log is off"}
     candidates = _candidates(hass)
@@ -139,14 +139,31 @@ async def async_grade(hass: HomeAssistant, rt: Any, hours: float = 24) -> dict[s
             for entity_id, expected in claims(hass, turn.get("text") or "", candidates):
                 statements.append((when, ep.get("room"), asked, turn["text"], entity_id, expected))
     wrong, lessons = [], []
+    checked = confirmed_wrong = unverified = 0
     for when, room, asked, said, entity_id, expected in statements:
+        # Recorder history for a future observation cannot corroborate a claim.
+        if when.tzinfo is None or when + SETTLE > dt_util.utcnow():
+            unverified += 1
+            continue
         try:
             then, later = (await _states_at(hass, [entity_id], when)).get(entity_id, (None, None))
         except Exception as err:  # noqa: BLE001 - no recorder, no grading
             _LOGGER.debug("Couldn't grade %s: %s", entity_id, err)
+            unverified += 1
             continue
-        if then in (None, "unavailable", "unknown") or then == expected or later == expected:
+        # These are observations, not guesses about a physical state. A
+        # missing, changing or transitional report cannot establish a settled
+        # contradiction, nor can it establish that the voice was right.
+        domain = entity_id.partition(".")[0]
+        stable = ({"open", "closed"} if domain == "cover" else {"locked", "unlocked"} if domain == "lock"
+                  else {"on", "off"} if domain in ("binary_sensor", "light", "switch", "fan") else set())
+        if then not in stable or then != later or expected not in stable:
+            unverified += 1
             continue
+        checked += 1
+        if then == expected:
+            continue
+        confirmed_wrong += 1
         state = hass.states.get(entity_id)
         name = state.name if state is not None else entity_id
         kind = "open or closed" if entity_id.split(".", 1)[0] in ("binary_sensor", "cover") else _WORDS.get(expected, "on or off")
@@ -161,10 +178,13 @@ async def async_grade(hass: HomeAssistant, rt: Any, hours: float = 24) -> dict[s
                     lessons.append(memory.text)
             except ValueError:
                 pass
-    result = {"checked": len(statements), "wrong": wrong, "lessons": lessons}
+    result = {"attempted": len(statements), "checked": checked, "confirmed_wrong": confirmed_wrong,
+              "unverified": unverified, "wrong": wrong, "lessons": lessons}
     if statements:
-        rt.timeline.add("mind", f"Checked {len(statements)} thing{'s' if len(statements) != 1 else ''} the voice said: "
-                        + (f"{len(wrong)} wrong" if wrong else "all right"), "grading its own answers")
+        # Existing reliability records are deduplicated; that does not make
+        # a confirmed mistake right on a repeat check.
+        rt.timeline.add("mind", f"Self-grading: {checked - confirmed_wrong} right, {confirmed_wrong} wrong, "
+                        f"{unverified} not verified", "grading its own answers")
     return result
 
 

@@ -224,3 +224,28 @@ test("a sentence is translated whole or left alone, never half and half", async 
   for (const text of ["Okay, I'll put the kettle on.", "I have a suggestion. Shall I turn the lamp off earlier?",
     "I've turned on the lamp. The goblin is dancing."]) assert.equal(m.translate(text, d), text);
 });
+
+test("broken routine notices localise the reported-observation wording", async () => {
+  const m = await import(path.join(ROOT, "custom_components/sentient/frontend/sentient-i18n.js"));
+  const key = "{a} reported opening, with no matching {b} change recorded in the previous two minutes. This is unusual for this time.";
+  const first = "TestSensorA123", second = "TestSensorB456";
+  const input = key.replace("{a}", first).replace("{b}", second);
+  for (const lang of LANGS) {
+    const house = JSON.parse(fs.readFileSync(path.join(DIR, "house", lang + ".json"), "utf8"));
+    const out = m.translate(input, m.compile({}, house));
+    const expected = house[key].replace("{a}", first).replace("{b}", second);
+    assert.equal(out, expected, lang);
+    assert.notEqual(out, input, lang);
+  }
+});
+
+test("follow-up outcome wording localises unverified and current readings", async () => {
+  const m = await import(path.join(ROOT, "custom_components/sentient/frontend/sentient-i18n.js"));
+  const keys = ["I couldn't verify {a} from the device's reported state.", "{a}: current reading — {b}.", "follow-up · not verified"];
+  for (const lang of LANGS) {
+    const house = JSON.parse(fs.readFileSync(path.join(DIR, "house", lang + ".json"), "utf8"));
+    const d = m.compile({}, house);
+    const fill = (s) => s.replace("{a}", "TestSubjectA123").replace("{b}", "TestReadingB456");
+    for (const key of keys) assert.equal(m.translate(fill(key), d), fill(house[key]), `${lang}: ${key}`);
+  }
+});

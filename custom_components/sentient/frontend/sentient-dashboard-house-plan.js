@@ -182,6 +182,56 @@ export function applyMeasuredRoomEdge(home,room,side,delta) {
   return true;
 }
 
+/* A measured outdoor gate uses a complete straight run of the fence that the
+   house actually draws. No new diagonal or height-transition representation:
+   reject unsupported spans and let the user deliberately choose a clear one. */
+export function measuredGardenGate(home,opening,distance,width) {
+  const host=home.rooms.find(q=>q.id===opening?.room);
+  if(!host?.out||!isGate(opening,host)||!home.openings.includes(opening)
+      ||!["N","E","S","W"].includes(opening.side)||![distance,width].every(Number.isFinite)||width<.4||width>5)return null;
+  forgetGround(home); // The editor may have changed a level since preview.
+  const side=opening.side,axis="NS".includes(side)?0:1,len=host.r[axis+2]-host.r[axis],
+    at=+(distance/len).toFixed(4),w=+width.toFixed(3),centre=host.r[axis]+at*len,lo=centre-w/2-.05,hi=centre+w/2+.05,
+    off=sideAt(host,side,centre),G=groundOf(home,host.f),normal="NW".includes(side)?-1:1;
+  if(at<0||at>1||lo<host.r[axis]-1e-8||hi>host.r[axis+2]+1e-8||!Number.isFinite(off)
+      ||(!G.uneven&&side===(inFront(home,host)?"S":"N")))return null;
+  const runs=[];
+  for(const e of G.ledges()){
+    const own=e.left?.id===host.id?e.left:e.right?.id===host.id?e.right:null,
+      other=own===e.left?e.right:e.left;
+    if(!own||own.step||own.house||other&&(other.house||other.step||other.main===own.main||Math.abs(other.up-own.up)>.015))continue;
+    const direction=e.out[1-axis]*(own===e.left?1:-1);
+    if(direction*normal<.99||Math.abs(e.from[1-axis]-e.to[1-axis])>.002
+        ||Math.abs(e.from[1-axis]-off)>.002||Math.abs(e.to[1-axis]-off)>.002)continue;
+    runs.push([Math.min(e.from[axis],e.to[axis]),Math.max(e.from[axis],e.to[axis])]);
+  }
+  const merged=[];
+  for(const run of runs.sort((a,b)=>a[0]-b[0])){
+    const last=merged.at(-1);
+    if(last&&run[0]<=last[1]+1e-6)last[1]=Math.max(last[1],run[1]);else merged.push(run);
+  }
+  if(!merged.some(([a,b])=>lo>=a-1e-8&&hi<=b+1e-8))return null;
+  // A sideAt boundary can switch to a more distant fence at a concave
+  // vertex. Check both endpoints, every intervening vertex and interval.
+  const cuts=[lo,hi,...cornersOf(host).map(p=>p[axis]).filter(v=>v>lo&&v<hi)].sort((a,b)=>a-b);
+  const samples=[...cuts,...cuts.slice(1).map((v,i)=>(v+cuts[i])/2)];
+  if(samples.some(v=>Math.abs(sideAt(host,side,v)-off)>.002))return null;
+  const p=(v,n=0)=>axis===0?[v,off+n]:[off+n,v],lift=G.owner(...p(centre,-normal*.05))?.up;
+  if(!Number.isFinite(lift)||samples.some(v=>{const q=G.owner(...p(v,-normal*.05));return q?.id!==host.id||q.step||Math.abs(q.up-lift)>.001;}))return null;
+  const clear=[];clear[axis]=lo;clear[axis+2]=hi;clear[1-axis]=off-.15;clear[3-axis]=off+.15;
+  if([...home.items,...home.stairs].some(q=>q.f===host.f&&rectOverlapsPiece(clear,q)))return null;
+  for(const o of home.openings){
+    if(o===opening)continue;
+    const r=home.rooms.find(q=>q.id===o.room);
+    if(!r?.out||r.f!==host.f)continue;
+    const along="NS".includes(o.side)?0:1,m=r.r[along]+o.at*(r.r[along+2]-r.r[along]),k=sideAt(r,o.side,m),rect=[];
+    rect[along]=m-o.w/2-.05;rect[along+2]=m+o.w/2+.05;rect[1-along]=k-.15;rect[3-along]=k+.15;
+    if(rectOverlapsPiece(clear,{r:rect}))return null;
+  }
+  const rect=[];rect[axis]=centre-w/2;rect[axis+2]=centre+w/2;rect[1-axis]=off-.035;rect[3-axis]=off+.035;
+  return {at,w,rect,lift};
+}
+
 /* Available centre intervals for an opening of the requested width. Keep clear of
    every other opening on the same physical wall, even if attached to its other room. */
 export function openingSlots(home, room, side, width, ignore, walls = wallsOf(home, room.f), obstacles = openingObstacles(home,room.f,ignore)) {

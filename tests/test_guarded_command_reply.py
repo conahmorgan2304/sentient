@@ -1466,3 +1466,31 @@ async def test_non_text_name_on_unrelated_entity_does_not_break_guarded_action(
     assert said == reply and not listen
     assert [call.data["entity_id"] for call in calls] == [entity]
     provider.assert_awaited_once()
+
+
+@pytest.mark.parametrize('case', ['manual_target', 'manual_then_owned', 'owned_then_manual', 'restored', 'assumed_state', 'contextless'])
+async def test_guarded_undo_does_not_capture_an_independent_manual_write(hass, assist, case):
+    turn, rounds, calls, _, _, rt = assist
+
+    async def change(call):
+        calls.append(call)
+        attrs = {'friendly_name': NAME, 'brightness': 190}
+        manual = Context(user_id='person')
+        if case == 'manual_then_owned':
+            # A manual update changed the baseline before this dispatch reported its target.
+            hass.states.async_set(LAMP, 'off', {'friendly_name': NAME, 'brightness': 80}, context=manual)
+        elif case == 'owned_then_manual':
+            hass.states.async_set(LAMP, 'on', {'friendly_name': NAME, 'brightness': 100}, context=call.context)
+        elif case in ('restored', 'assumed_state'):
+            attrs[case] = True
+        context = manual if case in ('manual_target', 'owned_then_manual') else Context() if case == 'contextless' else call.context
+        hass.states.async_set(LAMP, 'on', attrs, context=context)
+
+    hass.services.async_register('light', 'turn_on', change)
+    said, _, cid = await turn('Turn on the Desk Lamp', [power()])
+    assert said == 'Home Assistant reports that Desk Lamp is on.'
+    assert len(calls) == 1
+    session, = [session for key, session in rt.sessions.items.items() if key[0] == cid]
+    assert not session.undo
+    await turn('Undo that', cid=cid)
+    assert len(calls) == 1 and hass.states.get(LAMP).state == 'on'
