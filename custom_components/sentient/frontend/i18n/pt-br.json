@@ -1980,5 +1980,9 @@
  "Armed alarms": "Alarmes armados",
  "Linked record unavailable.": "O registro vinculado não está disponível.",
  "May be reported offline again by {a}; {b} of {c} observed recovery intervals ended within 24 hours": "Pode ser relatado como offline novamente até {a}; {b} dos {c} intervalos observados após a recuperação terminaram em até 24 horas",
- "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "Avisos anteriores verificados deste dispositivo: {a} recorrências, {b} alarmes falsos"
+ "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "Avisos anteriores verificados deste dispositivo: {a} recorrências, {b} alarmes falsos",
+ "Speakers": "Alto-falantes",
+ "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "A comparação exige cinco pares de dias separados por 14 dias no histórico bruto do Recorder.",
+ "Choose a cumulative heating kWh sensor and a comparison date.": "Escolha um sensor de kWh acumulados do aquecimento e uma data de comparação.",
+ "No task receipts yet.": "Ainda não há registros de tarefas."
 }

@@ -1980,5 +1980,9 @@
  "Armed alarms": "Alarm bersenjata",
  "Linked record unavailable.": "Catatan yang ditautkan tidak tersedia.",
  "May be reported offline again by {a}; {b} of {c} observed recovery intervals ended within 24 hours": "Mungkin kembali dilaporkan luring paling lambat {a}; {b} dari {c} interval yang diamati setelah pemulihan berakhir dalam 24 jam",
- "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "Peringatan sebelumnya yang diperiksa untuk perangkat ini: {a} pengulangan, {b} alarm palsu"
+ "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "Peringatan sebelumnya yang diperiksa untuk perangkat ini: {a} pengulangan, {b} alarm palsu",
+ "Speakers": "Pengeras suara",
+ "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "Perbandingan membutuhkan lima pasang hari yang berjarak 14 hari dalam riwayat mentah Recorder.",
+ "Choose a cumulative heating kWh sensor and a comparison date.": "Pilih sensor kWh pemanasan kumulatif dan tanggal perbandingan.",
+ "No task receipts yet.": "Belum ada catatan tugas."
 }

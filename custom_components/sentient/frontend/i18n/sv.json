@@ -1980,5 +1980,9 @@
  "Armed alarms": "Tillkopplade larm",
  "Linked record unavailable.": "Den länkade posten är inte tillgänglig.",
  "May be reported offline again by {a}; {b} of {c} observed recovery intervals ended within 24 hours": "Kan rapporteras som frånkopplad igen senast {a}; {b} av {c} observerade intervall efter återställning avslutades inom 24 timmar",
- "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "Tidigare kontrollerade varningar för den här enheten: {a} upprepningar, {b} falsklarm"
+ "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "Tidigare kontrollerade varningar för den här enheten: {a} upprepningar, {b} falsklarm",
+ "Speakers": "Högtalare",
+ "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "Jämförelsen kräver fem dagpar med 14 dagars mellanrum i Recorders råhistorik.",
+ "Choose a cumulative heating kWh sensor and a comparison date.": "Välj en kumulativ kWh-sensor för uppvärmning och ett jämförelsedatum.",
+ "No task receipts yet.": "Inga uppgiftskvittenser ännu."
 }

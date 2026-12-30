@@ -1980,5 +1980,9 @@
  "Armed alarms": "Alarme armate",
  "Linked record unavailable.": "Înregistrarea asociată nu este disponibilă.",
  "May be reported offline again by {a}; {b} of {c} observed recovery intervals ended within 24 hours": "Poate fi raportat din nou offline până la {a}; {b} dintre cele {c} intervale observate după restabilire s-au încheiat în 24 de ore",
- "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "Avertismente anterioare verificate pentru acest dispozitiv: {a} repetări, {b} alarme false"
+ "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "Avertismente anterioare verificate pentru acest dispozitiv: {a} repetări, {b} alarme false",
+ "Speakers": "Difuzoare",
+ "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "Comparația necesită cinci perechi de zile la distanță de 14 zile în istoricul brut al Recorder.",
+ "Choose a cumulative heating kWh sensor and a comparison date.": "Alegeți un senzor cumulativ de kWh pentru încălzire și o dată pentru comparație.",
+ "No task receipts yet.": "Nu există încă înregistrări ale sarcinilor."
 }

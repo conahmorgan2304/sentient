@@ -1980,5 +1980,9 @@
  "Armed alarms": "已布防的警報",
  "Linked record unavailable.": "連結的記錄無法使用。",
  "May be reported offline again by {a}; {b} of {c} observed recovery intervals ended within 24 hours": "可能在 {a} 前再次被回報為離線；觀察到的 {c} 次恢復後間隔中，有 {b} 次於 24 小時內結束",
- "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "此裝置先前已驗證的警告：{a} 次復發，{b} 次誤報"
+ "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "此裝置先前已驗證的警告：{a} 次復發，{b} 次誤報",
+ "Speakers": "揚聲器",
+ "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "比較需要 Recorder 原始歷史記錄中相隔 14 天的五對日期。",
+ "Choose a cumulative heating kWh sensor and a comparison date.": "選擇累計暖氣用電量（kWh）感測器及比較日期。",
+ "No task receipts yet.": "尚無任務記錄。"
 }

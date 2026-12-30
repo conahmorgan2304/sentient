@@ -1980,5 +1980,9 @@
  "Armed alarms": "警戒中のアラーム",
  "Linked record unavailable.": "リンク先の記録を利用できません。",
  "May be reported offline again by {a}; {b} of {c} observed recovery intervals ended within 24 hours": "{a} までに再びオフラインと報告される可能性。観測した復旧後の間隔 {c} 件中 {b} 件は24時間以内に終了",
- "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "このデバイスの過去の確認済み警告：再発 {a}、誤警報 {b}"
+ "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "このデバイスの過去の確認済み警告：再発 {a}、誤警報 {b}",
+ "Speakers": "スピーカー",
+ "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "比較には、Recorder の未加工の履歴に14日間隔の5組の日付が必要です。",
+ "Choose a cumulative heating kWh sensor and a comparison date.": "暖房の累積 kWh センサーと比較日を選択してください。",
+ "No task receipts yet.": "タスクの記録はまだありません。"
 }

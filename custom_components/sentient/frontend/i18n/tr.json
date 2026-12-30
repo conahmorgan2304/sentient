@@ -1980,5 +1980,9 @@
  "Armed alarms": "Kurulu alarmlar",
  "Linked record unavailable.": "Bağlantıdaki kayıt kullanılamıyor.",
  "May be reported offline again by {a}; {b} of {c} observed recovery intervals ended within 24 hours": "{a} tarihine kadar yeniden çevrimdışı olarak bildirilebilir; gözlemlenen {c} kurtarma sonrası aralığın {b} tanesi 24 saat içinde sona erdi",
- "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "Bu cihaz için kontrol edilen önceki uyarılar: {a} tekrar, {b} yanlış alarm"
+ "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "Bu cihaz için kontrol edilen önceki uyarılar: {a} tekrar, {b} yanlış alarm",
+ "Speakers": "Hoparlörler",
+ "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "Karşılaştırma için Recorder'ın ham geçmişinde aralarında 14 gün bulunan beş gün çifti gerekir.",
+ "Choose a cumulative heating kWh sensor and a comparison date.": "Isıtmanın birikimli kWh tüketim sensörünü ve bir karşılaştırma tarihi seçin.",
+ "No task receipts yet.": "Henüz görev kaydı yok."
 }
