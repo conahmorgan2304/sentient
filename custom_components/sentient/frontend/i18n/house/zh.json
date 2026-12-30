@@ -2756,5 +2756,6 @@
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "房间广播会显示传送状态，有关门、窗和灯光的回答会使用更可靠的读数。",
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "天气建议使用已配置的动物相关读数，空气警告在重新启动后仍会记住等待间隔。",
  "The closed 3D house no longer has a gap between floors.": "闭合的 3D 房屋楼层之间不再有缝隙。",
- "Lights converted from switches are now included in room and floor light counts without counting them twice.": "由开关转换的灯光现在会计入房间和楼层的灯光数量，且不会重复计数。"
+ "Lights converted from switches are now included in room and floor light counts without counting them twice.": "由开关转换的灯光现在会计入房间和楼层的灯光数量，且不会重复计数。",
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "封闭的 3D 房屋具有连续的外墙，房间播报和空闲扬声器控制也更可靠。"
 }

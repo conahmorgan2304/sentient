@@ -2756,5 +2756,6 @@
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "Aankondigingen in kamers tonen hun bezorgstatus en antwoorden over deuren, ramen en verlichting gebruiken betrouwbaardere metingen.",
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Weeradviezen gebruiken ingestelde diermetingen en luchtwaarschuwingen onthouden hun wachttijd na een herstart.",
  "The closed 3D house no longer has a gap between floors.": "Het gesloten 3D-huis heeft geen opening meer tussen de verdiepingen.",
- "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Van schakelaars omgezette lampen worden nu meegeteld per kamer en verdieping zonder dubbeltelling."
+ "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Van schakelaars omgezette lampen worden nu meegeteld per kamer en verdieping zonder dubbeltelling.",
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Het gesloten 3D-huis heeft een doorlopende gevel en kameraankondigingen en de bediening van inactieve luidsprekers zijn betrouwbaarder."
 }

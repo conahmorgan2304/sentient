@@ -2756,5 +2756,6 @@
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "Anunțurile în camere afișează starea livrării, iar răspunsurile despre uși, ferestre și lumini folosesc citiri mai fiabile.",
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Sfaturile meteo folosesc citirile configurate pentru animale, iar avertizările privind aerul păstrează intervalul de așteptare după repornire.",
  "The closed 3D house no longer has a gap between floors.": "Casa 3D închisă nu mai are un spațiu gol între etaje.",
- "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Luminile convertite din întrerupătoare sunt acum incluse în numărătoarea pe camere și etaje, fără dublă numărare."
+ "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Luminile convertite din întrerupătoare sunt acum incluse în numărătoarea pe camere și etaje, fără dublă numărare.",
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Casa 3D închisă are o fațadă continuă, iar anunțurile în camere și comenzile difuzoarelor inactive sunt mai fiabile."
 }

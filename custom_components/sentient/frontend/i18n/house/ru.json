@@ -2756,5 +2756,6 @@
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "Объявления в комнатах показывают статус доставки, а ответы о дверях, окнах и освещении используют более надёжные показания.",
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Советы о погоде учитывают настроенные показания датчиков для животных, а предупреждения о воздухе сохраняют интервал ожидания после перезапуска.",
  "The closed 3D house no longer has a gap between floors.": "В закрытом 3D-доме больше нет зазора между этажами.",
- "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Светильники, преобразованные из выключателей, теперь учитываются в комнатах и на этажах без двойного подсчёта."
+ "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Светильники, преобразованные из выключателей, теперь учитываются в комнатах и на этажах без двойного подсчёта.",
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "У закрытого 3D-дома теперь цельный фасад, а объявления в комнатах и управление неактивными динамиками стали надёжнее."
 }

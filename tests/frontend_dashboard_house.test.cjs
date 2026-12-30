@@ -1240,7 +1240,7 @@ test("the weather, the time of year and heat getting out are only what is really
 });
 
 /* the same home with music in the kitchen, a voice in the living room, a smoke alarm, and Sentient's own sensors */
-const busy = async (page, off = []) => {
+const busy = async (page, off = [], waitBaked = true) => {
   await alive(page, off);
   await page.evaluate(() => {
     const stamp = new Date().toISOString(), states = {...card._hass.states}, entities = {...card._hass.entities};
@@ -1273,7 +1273,7 @@ const busy = async (page, off = []) => {
   });
   await page.waitForFunction(() => card._settings.settings.house.tariff);
   await page.locator("[data-house]").click();
-  await page.waitForFunction(() => card._house?.showing && card._house.inspect().baked);
+  await page.waitForFunction((bake) => card._house?.showing && (!bake || card._house.inspect().baked),waitBaked);
 };
 const PARTS = ["checks", "troubles", "points", "weather", "seasons", "music", "moods", "closer", "idle", "notes", "safety", "routines", "talk", "guests", "why", "story"];
 const middle = (page, selector) => page.evaluate((selector) => { const b = inHouse(selector).getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }, selector);
@@ -4286,7 +4286,7 @@ test("the actual WebGL shaders visibly recolour the selected shell and outdoor m
 for (const [device,size] of [["tablet",{width:1024,height:768}],["phone",{width:390,height:844}]]) test(`room words are sent with the visible button on ${device} touch`, async () => withPage(size, async ({page,open}) => {
   page.setDefaultTimeout(90_000);
   await open(true);
-  await busy(page);
+  await busy(page,[],false);
   await page.evaluate(() => inHouse("[data-fold]").click());
   await page.evaluate(() => inHouse('[data-look][aria-label="Living room"]').click());
   const input=page.locator('[name=say]');
@@ -4328,7 +4328,7 @@ test("closed exterior joins the storeys without a gap on "+name,async()=>withPag
       uLow:{value:new T.Vector2(-1,.1)},uPic:{value:NO_PICTURE}};
     const scene=new T.Scene(),cam=new T.OrthographicCamera(-5,5,4,-4,.1,100);
     const floors=home.floors.map((_,i)=>{const F=buildFloor(home,i,uni),S=shellOf(home,i,uni,F);
-      S.mesh.position.y=i*STOREY;S.u.uCut.value=10;scene.add(S.mesh);return S;});
+      S.mesh.position.y=i*STOREY;S.u.uCut.value=10;scene.add(S.mesh);return {...S,F};});
     const [a,b,c,d]=home.rooms[0].r, x=(a+c)/2;
     cam.position.set(x,3,b-15);cam.lookAt(x,3,d);
     renderer.render(scene,cam);
@@ -4338,16 +4338,63 @@ test("closed exterior joins the storeys without a gap on "+name,async()=>withPag
       recessed=read(a+4,(H+STOREY)/2,b+1);
     const upper=floors[1].mesh.geometry.attributes.position.array, A=floors[1].mesh.geometry.attributes.aK.array;
     let foot=Infinity;for(let i=0;i<A.length/2;i++)if(A[i*2]===0)foot=Math.min(foot,upper[i*3+1]);
+    // Render the same shell lines and floor base as the actual dashboard.
+    for(const [i,S] of floors.entries()){
+      S.F.group.position.y=i*STOREY;
+      S.lines.position.y=i*STOREY;S.u.uLine.value=1;S.F.u.uShell.value=1;
+      scene.add(S.F.group,S.lines);
+    }
+    renderer.render(scene,cam);
+    const seam=Array.from({length:17},(_,i)=>read(a+1,H-.2+i*.025,b-.13));
     const shot=renderer.domElement.toDataURL("image/png");
+    const ledge=read(a+4,H,b-.13);
+    for(const S of floors)scene.remove(S.F.group,S.lines);
     // The same shell is hidden by the real cutaway rendering path once floors are open.
     floors[1].mesh.visible=false;floors[0].mesh.visible=false;renderer.render(scene,cam);
     const open=read(a+1,(H+STOREY)/2,b);
-    renderer.dispose();return {gap,wall,recessed,foot,open,shot,H,STOREY};
+    renderer.dispose();return {gap,wall,recessed,foot,open,shot,seam,ledge,H,STOREY};
   },plan);
   if(process.env.SHOTS)await fs.writeFile(join(process.env.SHOTS,"storey-"+name+".png"),Buffer.from(result.shot.split(",")[1],"base64"));
   assert(result.wall.some(v=>v>30),"sample the actual painted wall");
   assert(result.gap.some(v=>v>30),JSON.stringify(result.gap));
   assert(result.recessed.some(v=>v>30),"stepped-back upper floor also closes the slab gap");
+  assert(result.seam.every(([r,g,b])=>Math.max(g,b)-r<24&&r>30),JSON.stringify(result.seam));
+  assert(Math.max(...result.seam.map(p=>p[0]))-Math.min(...result.seam.map(p=>p[0]))<22,"continuous wall shading");
+  assert(result.ledge[1]-result.ledge[0]>30,"a real stepped ledge retains its outline");
   assert(Math.abs(result.foot-(result.H-result.STOREY))<1e-5,"upper shell fills exactly the storey separation");
   assert.deepEqual(result.open,[0,0,0],"hidden shell leaves the intentional open floor view clear");
 },touch));
+
+test("room announcement survives a live room redraw between pressing and releasing Send", async () => withPage({width:1024,height:768}, async ({page,open}) => {
+  page.setDefaultTimeout(90_000);
+  await open(true);
+  await busy(page,[],false);
+  await page.evaluate(() => inHouse("[data-fold]").click());
+  await page.evaluate(() => inHouse('[data-look][aria-label="Living room"]').click());
+  const input=page.locator('[name=say]'),button=page.locator('[data-say] button');
+  await input.fill("Tea is ready");
+  await button.scrollIntoViewIfNeeded();
+  const bounds=await button.boundingBox();
+  await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
+  await page.mouse.down();
+  await page.evaluate(() => {
+    window.pressedSend=inHouse('[data-say] button');
+    put("media_player.lounge","playing");
+  });
+  await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(()=>pressedSend.isConnected),true,"must not replace a pressed Send button");
+  await page.mouse.up();
+  await page.waitForFunction(()=>sent.some(x=>x.type==="sentient/house/say"));
+  assert.deepEqual(await page.evaluate(()=>sent.splice(0)),[{type:"sentient/house/say",area:"salotto",text:"Tea is ready"}]);
+}));
+
+test("a speaker with an empty or idle queue opens details, active media still pauses or resumes", async () => {
+  const {tapOf,speakerTap} = await module$("live");
+  const link={id:"media_player.kitchen_speaker",kind:"speaker"}, can={supported_features:7796287};
+  assert.equal(tapOf(link,"idle",can,false),"info");
+  assert.equal(tapOf(link,"on",can,false),"info");
+  assert.equal(tapOf(link,"playing",can,true),"pause");
+  assert.equal(tapOf(link,"paused",can,false),"play");
+  assert.equal(speakerTap("paused",{supported_features:1}),"info");
+  assert.equal(speakerTap("unavailable",can),"info");
+});

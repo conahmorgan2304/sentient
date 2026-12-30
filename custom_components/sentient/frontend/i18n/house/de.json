@@ -2756,5 +2756,6 @@
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "Raumansagen zeigen ihren Zustellstatus, und Antworten zu Türen, Fenstern und Lichtern nutzen zuverlässigere Messwerte.",
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Wetterhinweise nutzen konfigurierte Tiermesswerte, und Luftwarnungen behalten ihre Wartezeit nach einem Neustart bei.",
  "The closed 3D house no longer has a gap between floors.": "Das geschlossene 3D-Haus hat keine Lücke mehr zwischen den Stockwerken.",
- "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Aus Schaltern umgewandelte Lichter werden bei Raum- und Stockwerkszählungen ohne Doppelzählung berücksichtigt."
+ "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Aus Schaltern umgewandelte Lichter werden bei Raum- und Stockwerkszählungen ohne Doppelzählung berücksichtigt.",
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Das geschlossene 3D-Haus hat eine durchgehende Fassade; Raumansagen und die Bedienung inaktiver Lautsprecher sind zuverlässiger."
 }

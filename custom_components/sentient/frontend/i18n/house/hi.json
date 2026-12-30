@@ -2756,5 +2756,6 @@
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "कमरों में घोषणाएँ अपनी डिलीवरी की स्थिति दिखाती हैं, और दरवाज़ों, खिड़कियों व लाइटों के जवाब अधिक विश्वसनीय रीडिंग का उपयोग करते हैं।",
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "मौसम की सलाह कॉन्फ़िगर की गई पशु रीडिंग का उपयोग करती है और हवा की चेतावनियाँ रीस्टार्ट के बाद भी अपना प्रतीक्षा समय याद रखती हैं।",
  "The closed 3D house no longer has a gap between floors.": "बंद 3D घर में अब मंज़िलों के बीच कोई फ़ासला नहीं है।",
- "Lights converted from switches are now included in room and floor light counts without counting them twice.": "स्विच से बदली गई लाइटें अब कमरों और मंज़िलों की गिनती में शामिल हैं, बिना दो बार गिने।"
+ "Lights converted from switches are now included in room and floor light counts without counting them twice.": "स्विच से बदली गई लाइटें अब कमरों और मंज़िलों की गिनती में शामिल हैं, बिना दो बार गिने।",
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "बंद 3D घर की बाहरी दीवारें अब लगातार जुड़ी हैं और कमरे में घोषणा व निष्क्रिय स्पीकर नियंत्रण अधिक विश्वसनीय हैं।"
 }

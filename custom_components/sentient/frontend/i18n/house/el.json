@@ -2756,5 +2756,6 @@
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "Οι ανακοινώσεις δωματίων δείχνουν την κατάσταση παράδοσης και οι απαντήσεις για πόρτες, παράθυρα και φώτα χρησιμοποιούν πιο αξιόπιστες ενδείξεις.",
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Οι συμβουλές καιρού χρησιμοποιούν τις διαμορφωμένες ενδείξεις για ζώα και οι προειδοποιήσεις αέρα θυμούνται το διάστημα αναμονής μετά την επανεκκίνηση.",
  "The closed 3D house no longer has a gap between floors.": "Το κλειστό τρισδιάστατο σπίτι δεν έχει πλέον κενό μεταξύ ορόφων.",
- "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Τα φώτα που προέρχονται από διακόπτες περιλαμβάνονται πλέον στις μετρήσεις δωματίων και ορόφων χωρίς διπλή καταμέτρηση."
+ "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Τα φώτα που προέρχονται από διακόπτες περιλαμβάνονται πλέον στις μετρήσεις δωματίων και ορόφων χωρίς διπλή καταμέτρηση.",
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Το κλειστό τρισδιάστατο σπίτι έχει ενιαία πρόσοψη και οι ανακοινώσεις στα δωμάτια και ο χειρισμός ανενεργών ηχείων είναι πιο αξιόπιστα."
 }
