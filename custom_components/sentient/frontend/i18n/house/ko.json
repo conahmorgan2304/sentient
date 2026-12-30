@@ -2477,5 +2477,15 @@
  "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "난방이 실제로 작동 중인지 물어보세요. 로컬 AI 시험 횟수는 이제 실제로 전송된 작업을 반영합니다.",
  "Keep fixed camera, light and gate positions when changing garden dimensions.": "정원의 크기를 변경할 때 고정된 카메라, 조명 및 출입문의 위치를 유지합니다.",
  "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "늦게 도착한 방문자 요약은 올바른 방문에 연결되며 타임라인은 변경된 증거를 새로 고칩니다.",
- "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "AI 답변 캐시는 실제 제공업체를 보존하며 복구 학습은 증거 부족과 성공을 구분합니다."
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "AI 답변 캐시는 실제 제공업체를 보존하며 복구 학습은 증거 부족과 성공을 구분합니다.",
+ "Place an inset garden level": "정원 내부에 단 배치",
+ "Measure a rectangle inside this garden level for a raised or lower area, or a patio at the same height. Leave space around the edges and other levels.": "이 정원 단 안에 높거나 낮은 구역 또는 같은 높이의 테라스를 위한 직사각형을 측정하세요. 가장자리와 다른 단 주변에 여유 공간을 남기세요.",
+ "Width (m)": "너비 (m)",
+ "Depth (m)": "깊이 (m)",
+ "Preview level": "단 미리보기",
+ "Choose a rectangle entirely inside the visible garden level, away from other levels and stairs, with a height between −3 and 3 metres.": "보이는 정원 단 안에 완전히 들어가며 다른 단 및 계단과 떨어지고 높이가 −3~3m인 직사각형을 선택하세요.",
+ "Place measured inset garden levels and patios, with independent heights and ground finishes.": "정확한 치수로 정원 내부 단과 테라스를 배치하고 각각의 높이와 지면 마감재를 따로 지정하세요.",
+ "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "현재 실내 온도는 다른 상충하는 측정값이 숨겨져 있거나 사용할 수 없어도 최근 측정값이 있는 승인된 센서 하나를 사용합니다.",
+ "House Health refreshes current processor and memory load without repeating the full house check.": "집 상태는 집 전체 점검을 반복하지 않고 현재 프로세서와 메모리 부하를 갱신합니다.",
+ "Same as the rest": "나머지와 동일"
 }

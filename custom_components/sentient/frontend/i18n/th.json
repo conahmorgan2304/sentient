@@ -1962,5 +1962,16 @@
  "Insufficient independent evidence": "หลักฐานอิสระไม่เพียงพอ",
  "More consistent reviews needed": "ต้องการการประเมินที่สอดคล้องกันเพิ่มเติม",
  "Checked and reviewed, not proven accurate": "ตรวจสอบและประเมินแล้ว แต่ยังไม่พิสูจน์ความถูกต้อง",
- "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: การเปรียบเทียบจริง {b}/{c}; การตรวจในเครื่อง ต้นฉบับ {d}/{e}, ทางเลือก {f}/{e}; การประเมินที่ยอมรับ {g}/{h}. {i}"
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: การเปรียบเทียบจริง {b}/{c}; การตรวจในเครื่อง ต้นฉบับ {d}/{e}, ทางเลือก {f}/{e}; การประเมินที่ยอมรับ {g}/{h}. {i}",
+ "last reported load −{a}": "ภาระที่รายงานล่าสุด −{a}",
+ "Processor last reported at {a}% (reading is stale)": "โปรเซสเซอร์รายงานล่าสุด {a}% (ค่าเก่า)",
+ "Processor at {a}% right now": "โปรเซสเซอร์ขณะนี้ {a}%",
+ "Usually passes; if it stays high, look at what's busy (camera detection, a loop).": "มักลดลงเอง หากยังสูงให้ตรวจสอบว่าโปรเซสเซอร์กำลังทำงานอะไรอยู่ (การตรวจจับกล้อง การวนซ้ำ)",
+ "Memory last reported at {a}% (reading is stale)": "หน่วยความจำรายงานล่าสุด {a}% (ค่าเก่า)",
+ "Memory at {a}% right now": "หน่วยความจำขณะนี้ {a}%",
+ "Usually passes; if it stays high, restart the busiest app or add-on.": "มักลดลงเอง หากยังสูงให้รีสตาร์ทแอปหรือส่วนเสริมที่ทำงานหนักที่สุด",
+ "processor (no usable System Monitor reading)": "โปรเซสเซอร์ (ไม่มีค่า System Monitor ที่ใช้ได้)",
+ "memory (no usable System Monitor reading)": "หน่วยความจำ (ไม่มีค่า System Monitor ที่ใช้ได้)",
+ "processor (last reported reading is stale)": "โปรเซสเซอร์ (ค่าที่รายงานล่าสุดเก่าแล้ว)",
+ "memory (last reported reading is stale)": "หน่วยความจำ (ค่าที่รายงานล่าสุดเก่าแล้ว)"
 }

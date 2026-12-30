@@ -1962,5 +1962,16 @@
  "Insufficient independent evidence": "Otillräckliga oberoende belägg",
  "More consistent reviews needed": "Fler samstämmiga bedömningar behövs",
  "Checked and reviewed, not proven accurate": "Kontrollerat och bedömt, noggrannhet inte bevisad",
- "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} verkliga jämförelser; lokala kontroller {d}/{e} original, {f}/{e} alternativ; godkända bedömningar {g}/{h}. {i}"
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} verkliga jämförelser; lokala kontroller {d}/{e} original, {f}/{e} alternativ; godkända bedömningar {g}/{h}. {i}",
+ "last reported load −{a}": "senast rapporterad belastning −{a}",
+ "Processor last reported at {a}% (reading is stale)": "Processorn senast rapporterad till {a}% (inaktuellt mätvärde)",
+ "Processor at {a}% right now": "Processorn på {a}% just nu",
+ "Usually passes; if it stays high, look at what's busy (camera detection, a loop).": "Går vanligtvis över; om belastningen förblir hög, kontrollera vad som är upptaget (kameradetektering, en loop).",
+ "Memory last reported at {a}% (reading is stale)": "Minnet senast rapporterat till {a}% (inaktuellt mätvärde)",
+ "Memory at {a}% right now": "Minnet på {a}% just nu",
+ "Usually passes; if it stays high, restart the busiest app or add-on.": "Går vanligtvis över; om belastningen förblir hög, starta om den mest belastade appen eller tillägget.",
+ "processor (no usable System Monitor reading)": "processor (inget användbart System Monitor-mätvärde)",
+ "memory (no usable System Monitor reading)": "minne (inget användbart System Monitor-mätvärde)",
+ "processor (last reported reading is stale)": "processor (senaste mätvärdet inaktuellt)",
+ "memory (last reported reading is stale)": "minne (senaste mätvärdet inaktuellt)"
 }

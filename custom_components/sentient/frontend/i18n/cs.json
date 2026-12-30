@@ -1962,5 +1962,16 @@
  "Insufficient independent evidence": "Nedostatek nezávislých důkazů",
  "More consistent reviews needed": "Potřeba více shodných hodnocení",
  "Checked and reviewed, not proven accurate": "Zkontrolováno a hodnoceno, přesnost neprokázána",
- "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} skutečných porovnání; místní kontroly {d}/{e} původní, {f}/{e} alternativní; schválená hodnocení {g}/{h}. {i}"
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} skutečných porovnání; místní kontroly {d}/{e} původní, {f}/{e} alternativní; schválená hodnocení {g}/{h}. {i}",
+ "last reported load −{a}": "poslední hlášené zatížení −{a}",
+ "Processor last reported at {a}% (reading is stale)": "Poslední hlášené zatížení procesoru {a}% (zastaralý údaj)",
+ "Processor at {a}% right now": "Zatížení procesoru nyní {a}%",
+ "Usually passes; if it stays high, look at what's busy (camera detection, a loop).": "Obvykle odezní; pokud zůstává vysoké, zjistěte, co procesor vytěžuje (detekce kamerou, smyčka).",
+ "Memory last reported at {a}% (reading is stale)": "Poslední hlášené využití paměti {a}% (zastaralý údaj)",
+ "Memory at {a}% right now": "Využití paměti nyní {a}%",
+ "Usually passes; if it stays high, restart the busiest app or add-on.": "Obvykle odezní; pokud zůstává vysoké, restartujte nejvytíženější aplikaci nebo doplněk.",
+ "processor (no usable System Monitor reading)": "procesor (žádný použitelný údaj System Monitor)",
+ "memory (no usable System Monitor reading)": "paměť (žádný použitelný údaj System Monitor)",
+ "processor (last reported reading is stale)": "procesor (poslední údaj je zastaralý)",
+ "memory (last reported reading is stale)": "paměť (poslední údaj je zastaralý)"
 }

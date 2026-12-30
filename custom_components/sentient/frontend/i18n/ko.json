@@ -1962,5 +1962,16 @@
  "Insufficient independent evidence": "독립적인 증거 부족",
  "More consistent reviews needed": "일관된 검토가 더 필요함",
  "Checked and reviewed, not proven accurate": "검사 및 검토 완료, 정확성 미입증",
- "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: 실제 비교 {b}/{c}; 로컬 검사 원본 {d}/{e}, 대안 {f}/{e}; 승인 검토 {g}/{h}. {i}"
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: 실제 비교 {b}/{c}; 로컬 검사 원본 {d}/{e}, 대안 {f}/{e}; 승인 검토 {g}/{h}. {i}",
+ "last reported load −{a}": "마지막 보고 부하 −{a}",
+ "Processor last reported at {a}% (reading is stale)": "프로세서 마지막 보고 {a}% (오래된 측정값)",
+ "Processor at {a}% right now": "현재 프로세서 사용률 {a}%",
+ "Usually passes; if it stays high, look at what's busy (camera detection, a loop).": "보통 해소됩니다. 계속 높으면 무엇이 프로세서를 점유하는지 확인하세요(카메라 감지, 반복 루프).",
+ "Memory last reported at {a}% (reading is stale)": "메모리 마지막 보고 {a}% (오래된 측정값)",
+ "Memory at {a}% right now": "현재 메모리 사용률 {a}%",
+ "Usually passes; if it stays high, restart the busiest app or add-on.": "보통 해소됩니다. 계속 높으면 가장 바쁜 앱이나 애드온을 다시 시작하세요.",
+ "processor (no usable System Monitor reading)": "프로세서 (사용 가능한 System Monitor 측정값 없음)",
+ "memory (no usable System Monitor reading)": "메모리 (사용 가능한 System Monitor 측정값 없음)",
+ "processor (last reported reading is stale)": "프로세서 (마지막 측정값이 오래됨)",
+ "memory (last reported reading is stale)": "메모리 (마지막 측정값이 오래됨)"
 }

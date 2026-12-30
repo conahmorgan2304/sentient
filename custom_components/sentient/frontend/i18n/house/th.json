@@ -2477,5 +2477,15 @@
  "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "ถามว่าเครื่องทำความร้อนทำงานจริงหรือไม่ จำนวนการทดลอง AI ในเครื่องจะแสดงงานที่ส่งจริงแล้ว",
  "Keep fixed camera, light and gate positions when changing garden dimensions.": "รักษาตำแหน่งกล้อง ไฟ และประตูรั้วแบบติดตั้งถาวรเมื่อเปลี่ยนขนาดสวน",
  "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "สรุปผู้มาเยือนที่มาล่าช้ายังคงเชื่อมโยงกับการเยือนที่ถูกต้อง และไทม์ไลน์จะอัปเดตหลักฐานที่เปลี่ยนไป",
- "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "แคชคำตอบ AI เก็บผู้ให้บริการที่ใช้จริงไว้ และการเรียนรู้การซ่อมแซมแยกหลักฐานที่ขาดหายออกจากความสำเร็จ"
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "แคชคำตอบ AI เก็บผู้ให้บริการที่ใช้จริงไว้ และการเรียนรู้การซ่อมแซมแยกหลักฐานที่ขาดหายออกจากความสำเร็จ",
+ "Place an inset garden level": "วางระดับพื้นที่ภายในสวน",
+ "Measure a rectangle inside this garden level for a raised or lower area, or a patio at the same height. Leave space around the edges and other levels.": "วัดสี่เหลี่ยมผืนผ้าภายในระดับสวนนี้เพื่อสร้างพื้นที่ยกสูงหรือต่ำลง หรือลานที่ระดับความสูงเดิม เว้นพื้นที่รอบขอบและระดับอื่น ๆ",
+ "Width (m)": "ความกว้าง (ม.)",
+ "Depth (m)": "ความลึก (ม.)",
+ "Preview level": "แสดงตัวอย่างระดับ",
+ "Choose a rectangle entirely inside the visible garden level, away from other levels and stairs, with a height between −3 and 3 metres.": "เลือกสี่เหลี่ยมผืนผ้าที่อยู่ภายในระดับสวนที่มองเห็นทั้งหมด ห่างจากระดับอื่นและบันได โดยมีความสูงระหว่าง −3 ถึง 3 เมตร",
+ "Place measured inset garden levels and patios, with independent heights and ground finishes.": "วางระดับพื้นที่ภายในสวนและลานตามขนาดที่วัดไว้ โดยกำหนดความสูงและวัสดุพื้นได้แยกกัน",
+ "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "อุณหภูมิห้องปัจจุบันใช้เซ็นเซอร์ที่ได้รับอนุญาตหนึ่งตัวซึ่งมีข้อมูลล่าสุด แม้ว่าค่าที่ขัดแย้งจากตัวอื่นจะถูกซ่อนหรือไม่พร้อมใช้งาน",
+ "House Health refreshes current processor and memory load without repeating the full house check.": "สุขภาพบ้านอัปเดตภาระโปรเซสเซอร์และหน่วยความจำปัจจุบันโดยไม่ตรวจสอบบ้านทั้งหมดซ้ำ",
+ "Same as the rest": "เหมือนส่วนที่เหลือ"
 }

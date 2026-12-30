@@ -735,3 +735,23 @@ def test_joined_rectangular_sections_round_trip_keeps_links_and_room_identity():
         "hidden": ["camera.hidden", "light.living"],
     }
     assert clean_plan(plan) == plan
+
+
+def test_inset_garden_levels_and_same_height_patio_preserve_existing_layout():
+    plan = {
+        "floors": [{"id": "f0", "name": "Ground"}],
+        "rooms": [
+            {"id": "home", "name": "House", "f": 0, "r": [0, -3, 10, 0], "kind": "none"},
+            {"id": "yard", "name": "Garden", "f": 0, "r": [0, 0, 10, 10], "kind": "garden", "out": 1,
+             "shape": [[0, 0], [1, 0], [1, 1], [.65, 1], [.65, .3], [.35, .3], [.35, 1], [0, 1]]},
+            {"id": "raised", "name": "Garden", "f": 0, "r": [.5, 4, 2.5, 6], "kind": "garden", "out": 1, "of": "yard", "up": .75,
+             "floor": {"is": "decking"}},
+            {"id": "patio", "name": "Garden", "f": 0, "r": [7, 4, 9, 6], "kind": "garden", "out": 1, "of": "yard", "up": 0,
+             "floor": {"is": "paving"}},
+        ],
+        "openings": [{"id": "gate", "name": "Gate", "room": "yard", "side": "E", "at": .75,
+                      "w": 1, "door": 1, "gate": 1, "sensor": "binary_sensor.back"}],
+        "stairs": [], "items": [],
+        "places": {"camera.gate": {"room": "yard", "p": [1, .75], "h": 2.4, "wide": 90, "far": 5, "aim": 270}},
+    }
+    assert clean_plan(plan) == plan

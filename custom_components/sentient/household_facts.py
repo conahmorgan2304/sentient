@@ -943,12 +943,30 @@ def _answer_thermostat_activity(hass, rt, q, readable, now):
 
 
 def room_sensor_candidates(hass, area, sensor_class) -> list[str]:
-    """Potential current area measurements before exposure/permission filtering."""
+    """Potential ambient area measurements before permission or availability filtering."""
+    from .glance import CHIP_WORDS, _chip
+
     registry = entity_registry.async_get(hass)
-    return [s.entity_id for s in hass.states.async_all("sensor")
-            if s.attributes.get("device_class") == sensor_class
-            and area_of(hass, s.entity_id) == area.id
-            and not getattr(registry.async_get(s.entity_id), "entity_category", None)]
+    found = []
+    for entry in registry.entities.values():
+        if (entry.domain != "sensor" or entry.entity_category
+                or area_of(hass, entry.entity_id) != area.id):
+            continue
+        state = hass.states.get(entry.entity_id)
+        classes = (entry.device_class, entry.original_device_class,
+                   state.attributes.get("device_class") if state else None)
+        if sensor_class not in classes:
+            continue
+        # Preserve the existing instant room-temperature exclusion for internal
+        # device/chip/appliance readings. A missing registry-known ambient
+        # sensor still counts for ambiguity, even without a current state.
+        if sensor_class == "temperature":
+            names = " ".join(str(value or "") for value in (entry.entity_id, entry.name, entry.original_name))
+            words = names.lower().replace(".", " ").replace("_", " ").split()
+            if any(word in CHIP_WORDS for word in words) or state is not None and _chip(state):
+                continue
+        found.append(entry.entity_id)
+    return found
 
 
 def _current_room_sensor(hass, rt, area, readable, now, sensor_class, *, max_age=STALE_READING):
@@ -965,7 +983,21 @@ def _current_room_sensor(hass, rt, area, readable, now, sensor_class, *, max_age
         source = (heating._source(hass, candidates[0], "sensor", readable, sensor_class=sensor_class)
                   if len(candidates) == 1 else None)
     state = hass.states.get(source.entity) if source else None
-    if state is None or state.attributes.get("restored"):
+    if state is None or state.attributes.get("restored") or state.attributes.get("assumed_state"):
+        return None
+    # Entity-specific area overrides must not expose readings from a private
+    # device area. Use only the existing authorised source, never a substitute.
+    from homeassistant.helpers import device_registry
+    from .evidence import sensitive_reading
+
+    entry = entity_registry.async_get(hass).async_get(state.entity_id)
+    device = device_registry.async_get(hass).async_get(entry.device_id) if entry and entry.device_id else None
+    labels = (state.name, state.entity_id, getattr(entry, "name", None),
+              getattr(entry, "original_name", None), getattr(device, "name", None),
+              getattr(device, "name_by_user", None), *text_aliases(hass, entry))
+    if (heating._private_area(rt, area_of(hass, state.entity_id))
+            or device and heating._private_area(rt, device.area_id)
+            or any(sensitive_reading(clean(label)) for label in labels if isinstance(label, str))):
         return None
     if not timedelta(0) <= now - getattr(state, "last_reported", state.last_updated) <= max_age:
         return None

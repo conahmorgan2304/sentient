@@ -2477,5 +2477,15 @@
  "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Kysy, onko lämmitys todella käynnissä; paikallisten tekoälykokeiden määrät perustuvat nyt todellisiin lähetettyihin tehtäviin.",
  "Keep fixed camera, light and gate positions when changing garden dimensions.": "Säilytä kameroiden, valojen ja porttien kiinteät sijainnit puutarhan mittoja muutettaessa.",
  "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "Viivästyneet vierailuyhteenvedot pysyvät oikeassa vierailussa, ja aikajana päivittää muuttuneet havainnot.",
- "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "Tekoälyvastausten välimuisti säilyttää todellisen tarjoajan, ja korjauksista oppiminen erottaa puuttuvat todisteet onnistumisista."
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "Tekoälyvastausten välimuisti säilyttää todellisen tarjoajan, ja korjauksista oppiminen erottaa puuttuvat todisteet onnistumisista.",
+ "Place an inset garden level": "Sijoita puutarhan sisäinen taso",
+ "Measure a rectangle inside this garden level for a raised or lower area, or a patio at the same height. Leave space around the edges and other levels.": "Mittaa suorakulmio tämän puutarhatason sisälle kohotetulle tai madalletulle alueelle tai samankorkuiselle terassille. Jätä tilaa reunoille ja muiden tasojen ympärille.",
+ "Width (m)": "Leveys (m)",
+ "Depth (m)": "Syvyys (m)",
+ "Preview level": "Esikatsele tasoa",
+ "Choose a rectangle entirely inside the visible garden level, away from other levels and stairs, with a height between −3 and 3 metres.": "Valitse suorakulmio kokonaan näkyvän puutarhatason sisältä, erilleen muista tasoista ja portaista, korkeudelle −3–3 metriä.",
+ "Place measured inset garden levels and patios, with independent heights and ground finishes.": "Sijoita mitoitettuja puutarhan sisäisiä tasoja ja terasseja, joilla on omat korkeudet ja pintamateriaalit.",
+ "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "Huoneiden nykyiset lämpötilat perustuvat yhteen hyväksyttyyn anturiin, jolla on tuore mittaus, vaikka muut ristiriitaiset lukemat olisivat piilossa tai poissa käytöstä.",
+ "House Health refreshes current processor and memory load without repeating the full house check.": "Talon kuntonäkymä päivittää prosessorin ja muistin nykyisen kuormituksen toistamatta koko talon tarkastusta.",
+ "Same as the rest": "Sama kuin muualla"
 }

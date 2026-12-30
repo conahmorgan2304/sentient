@@ -2477,5 +2477,15 @@
  "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Zeptejte se, zda topení skutečně běží; počty zkoušek místní AI nyní odpovídají skutečně odeslaným úlohám.",
  "Keep fixed camera, light and gate positions when changing garden dimensions.": "Při změně rozměrů zahrady zachovejte pevné polohy kamer, světel a bran.",
  "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "Pozdě doručené souhrny návštěvníků zůstávají přiřazené ke správné návštěvě a časová osa obnovuje změněné důkazy.",
- "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "Mezipaměť odpovědí AI uchovává skutečného poskytovatele a učení oprav rozlišuje chybějící důkazy od úspěchu."
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "Mezipaměť odpovědí AI uchovává skutečného poskytovatele a učení oprav rozlišuje chybějící důkazy od úspěchu.",
+ "Place an inset garden level": "Umístit vnitřní zahradní úroveň",
+ "Measure a rectangle inside this garden level for a raised or lower area, or a patio at the same height. Leave space around the edges and other levels.": "Vyměřte obdélník uvnitř této úrovně pro vyvýšené či snížené místo nebo terasu ve stejné výšce. Ponechte prostor kolem okrajů a ostatních úrovní.",
+ "Width (m)": "Šířka (m)",
+ "Depth (m)": "Hloubka (m)",
+ "Preview level": "Náhled úrovně",
+ "Choose a rectangle entirely inside the visible garden level, away from other levels and stairs, with a height between −3 and 3 metres.": "Vyberte obdélník celý uvnitř viditelné zahradní úrovně, mimo ostatní úrovně a schody, s výškou od −3 do 3 metrů.",
+ "Place measured inset garden levels and patios, with independent heights and ground finishes.": "Umístěte vyměřené vnitřní zahradní úrovně a terasy s vlastní výškou a povrchem.",
+ "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "Aktuální teploty místností používají jeden schválený senzor s čerstvým údajem, i když jsou ostatní rozporné údaje skryté nebo nedostupné.",
+ "House Health refreshes current processor and memory load without repeating the full house check.": "Stav domu obnovuje aktuální vytížení procesoru a paměti bez opakování kompletní kontroly domu.",
+ "Same as the rest": "Stejné jako zbytek"
 }

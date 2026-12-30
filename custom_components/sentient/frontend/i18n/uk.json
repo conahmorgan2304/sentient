@@ -1962,5 +1962,16 @@
  "Insufficient independent evidence": "Недостатньо незалежних доказів",
  "More consistent reviews needed": "Потрібно більше узгоджених оцінок",
  "Checked and reviewed, not proven accurate": "Перевірено й оцінено, точність не доведена",
- "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} реальних порівнянь; локальні перевірки {d}/{e} оригінал, {f}/{e} альтернатива; прийняті оцінки {g}/{h}. {i}"
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} реальних порівнянь; локальні перевірки {d}/{e} оригінал, {f}/{e} альтернатива; прийняті оцінки {g}/{h}. {i}",
+ "last reported load −{a}": "останнє зареєстроване навантаження −{a}",
+ "Processor last reported at {a}% (reading is stale)": "Останнє навантаження процесора {a}% (показання застаріло)",
+ "Processor at {a}% right now": "Завантаження процесора зараз {a}%",
+ "Usually passes; if it stays high, look at what's busy (camera detection, a loop).": "Зазвичай минає; якщо навантаження залишається високим, перевірте, що займає процесор (виявлення камерою, цикл).",
+ "Memory last reported at {a}% (reading is stale)": "Останнє завантаження пам’яті {a}% (показання застаріло)",
+ "Memory at {a}% right now": "Завантаження пам’яті зараз {a}%",
+ "Usually passes; if it stays high, restart the busiest app or add-on.": "Зазвичай минає; якщо навантаження залишається високим, перезапустіть найбільш завантажений застосунок або додаток.",
+ "processor (no usable System Monitor reading)": "процесор (немає придатних показань System Monitor)",
+ "memory (no usable System Monitor reading)": "пам’ять (немає придатних показань System Monitor)",
+ "processor (last reported reading is stale)": "процесор (останнє показання застаріле)",
+ "memory (last reported reading is stale)": "пам’ять (останнє показання застаріле)"
 }

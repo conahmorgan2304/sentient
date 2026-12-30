@@ -1962,5 +1962,16 @@
  "Insufficient independent evidence": "独立证据不足",
  "More consistent reviews needed": "需要更多一致的审核",
  "Checked and reviewed, not proven accurate": "已检查和审核，准确性尚未证实",
- "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}：真实比较 {b}/{c}；本地检查 原始 {d}/{e}、替代 {f}/{e}；接受审核 {g}/{h}。{i}"
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}：真实比较 {b}/{c}；本地检查 原始 {d}/{e}、替代 {f}/{e}；接受审核 {g}/{h}。{i}",
+ "last reported load −{a}": "最近报告的负载 −{a}",
+ "Processor last reported at {a}% (reading is stale)": "处理器最近报告为 {a}%（读数已过时）",
+ "Processor at {a}% right now": "处理器当前为 {a}%",
+ "Usually passes; if it stays high, look at what's busy (camera detection, a loop).": "通常会恢复；若持续偏高，请检查哪些任务占用处理器（摄像头检测、循环）。",
+ "Memory last reported at {a}% (reading is stale)": "内存最近报告为 {a}%（读数已过时）",
+ "Memory at {a}% right now": "内存当前为 {a}%",
+ "Usually passes; if it stays high, restart the busiest app or add-on.": "通常会恢复；若持续偏高，请重新启动最繁忙的应用或附加组件。",
+ "processor (no usable System Monitor reading)": "处理器（无可用的 System Monitor 读数）",
+ "memory (no usable System Monitor reading)": "内存（无可用的 System Monitor 读数）",
+ "processor (last reported reading is stale)": "处理器（最近报告的读数已过时）",
+ "memory (last reported reading is stale)": "内存（最近报告的读数已过时）"
 }

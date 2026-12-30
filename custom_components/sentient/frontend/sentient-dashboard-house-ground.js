@@ -92,6 +92,26 @@ export function precisePieceSpot(home, room, piece, x, z, obstacles=[], G=room?.
   return r;
 }
 
+/* A measured inset patio or level occupies only the selected visible garden.
+   Its complete rectangle (with a small inset margin) must fit, including
+   concave edges, and it must not cover another level, the house or a staircase. */
+export function gardenInset(home,room,x,z,w,d,G=groundOf(home,room?.f)) {
+  if(!room?.out||!home.rooms.includes(room)||home.rooms.length>=60||![x,z,w,d].every(Number.isFinite)||x<0||z<0||w<.6||d<.6) return null;
+  const a=room.r[0]+x,b=room.r[1]+z,r=[a,b,a+w,b+d].map(v=>+v.toFixed(3));
+  if(r.some(v=>Math.abs(v)>200)||r[2]-r[0]<.6-1e-8||r[3]-r[1]<.6-1e-8) return null;
+  // Keep the perimeter (and its gates) outside this inset operation. Exact
+  // sections that touch an outside border are already supported by gardenSection.
+  const border=.04, clear=r.map((v,i)=>v+(i<2?-border:border)), points=footprint(clear), outline=cornersOf(room);
+  if(!points.every(p=>inClosed(outline,p))||outline.some((a,i)=>cutsPiece(a,outline[(i+1)%outline.length],clear,0))) return null;
+  const overlaps=q=>q.f===room.f&&q.r[0]<clear[2]&&q.r[2]>clear[0]&&q.r[1]<clear[3]&&q.r[3]>clear[1];
+  if(home.rooms.some(q=>!q.out&&overlaps(q))||[...(home.stairs||[]),...home.items.filter(q=>q.kind==="steps")].some(overlaps)) return null;
+  // Owner samples reject covering another area entirely; testing every ledge
+  // against the rectangle also catches a small island wholly inside it.
+  const middle=[(r[0]+r[2])/2,(r[1]+r[3])/2];
+  if(![middle,...points].every(p=>G.owner(...p)?.id===room.id)||G.ledges().some(e=>cutsPiece(e.from,e.to,clear,0))) return null;
+  return r;
+}
+
 /* Where the fence on one side of a garden runs, m metres along the plan: the furthest edge that way. */
 export function sideAt(host, side, m) {
   const flat = "NS".includes(side), far = "SE".includes(side), box = host.r[{N:1, S:3, W:0, E:2}[side]];

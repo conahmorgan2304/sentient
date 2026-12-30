@@ -1962,5 +1962,16 @@
  "Insufficient independent evidence": "Không đủ bằng chứng độc lập",
  "More consistent reviews needed": "Cần thêm đánh giá nhất quán",
  "Checked and reviewed, not proven accurate": "Đã kiểm tra và đánh giá, chưa chứng minh độ chính xác",
- "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} so sánh thực tế; kiểm tra cục bộ {d}/{e} gốc, {f}/{e} thay thế; đánh giá được chấp nhận {g}/{h}. {i}"
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} so sánh thực tế; kiểm tra cục bộ {d}/{e} gốc, {f}/{e} thay thế; đánh giá được chấp nhận {g}/{h}. {i}",
+ "last reported load −{a}": "tải được báo cáo gần nhất −{a}",
+ "Processor last reported at {a}% (reading is stale)": "Mức sử dụng bộ xử lý được báo cáo gần nhất: {a}% (số đo đã cũ)",
+ "Processor at {a}% right now": "Bộ xử lý đang ở mức {a}%",
+ "Usually passes; if it stays high, look at what's busy (camera detection, a loop).": "Thường sẽ giảm; nếu vẫn cao, hãy kiểm tra tác vụ đang chiếm bộ xử lý (phát hiện qua camera, vòng lặp).",
+ "Memory last reported at {a}% (reading is stale)": "Mức sử dụng bộ nhớ được báo cáo gần nhất: {a}% (số đo đã cũ)",
+ "Memory at {a}% right now": "Bộ nhớ đang ở mức {a}%",
+ "Usually passes; if it stays high, restart the busiest app or add-on.": "Thường sẽ giảm; nếu vẫn cao, hãy khởi động lại ứng dụng hoặc tiện ích bổ sung bận nhất.",
+ "processor (no usable System Monitor reading)": "bộ xử lý (không có số đo System Monitor dùng được)",
+ "memory (no usable System Monitor reading)": "bộ nhớ (không có số đo System Monitor dùng được)",
+ "processor (last reported reading is stale)": "bộ xử lý (số đo gần nhất đã cũ)",
+ "memory (last reported reading is stale)": "bộ nhớ (số đo gần nhất đã cũ)"
 }

@@ -14,10 +14,10 @@ from datetime import datetime, timedelta
 from typing import Any, Callable
 
 from homeassistant.const import STATE_UNAVAILABLE
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.event import async_call_later, async_track_state_change_event, async_track_state_report_event, async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
@@ -28,10 +28,12 @@ from .const import (
     DEFAULT_BATTERY_THRESHOLD,
     DOMAIN,
     EVENT_HEALTH_CHANGED,
+    EVENT_HEALTH_SCORE_CHANGED,
 )
 
 OFFLINE_AFTER = timedelta(minutes=10)
 CHECK_EVERY = timedelta(minutes=5)
+LOAD_REFRESH_DELAY = 2
 SETTLING = timedelta(minutes=15)  # after starting, a problem not seen yet may only be not read yet
 LOOK_BACK = timedelta(days=7)  # an entity that hasn't had a real reading in this long isn't evidence
 RECHECK = timedelta(hours=6)
@@ -104,6 +106,11 @@ class HouseHealth:
         self._fired_issues: list[dict[str, Any]] = []
         self._ignored_devices: set[str] = set()
         self._unsub = None
+        self._load_sources: tuple[str, ...] = ()
+        self._load_unsub = None
+        self._load_report_unsub = None
+        self._load_reports: tuple[str, ...] = ()
+        self._load_pending = None
         self._never: dict[str, datetime] = {}  # entity -> until when it counts as "never has a reading"
         self._checked: dict[str, datetime] = {}  # entity -> when its history was last looked at
         self._went_off: dict[str, datetime] = {}  # entity -> when it last lost a real reading (from history)
@@ -159,9 +166,92 @@ class HouseHealth:
 
     @callback
     def async_stop(self) -> None:
+        self._stop_load_watch()
         if self._unsub:
             self._unsub()
             self._unsub = None
+
+    @callback
+    def _stop_load_watch(self) -> None:
+        if self._load_unsub is not None:
+            self._load_unsub()
+            self._load_unsub = None
+        if self._load_report_unsub is not None:
+            self._load_report_unsub()
+            self._load_report_unsub = None
+        self._load_reports = ()
+        if self._load_pending is not None:
+            self._load_pending()
+            self._load_pending = None
+        self._load_sources = ()
+
+    @callback
+    def _sync_load_watch(self) -> None:
+        # Discover sources at the existing full check, not on unrelated states.
+        from .health_score import host_load_sources
+
+        if self._unsub is None or not self.options.get("health_score"):
+            self._stop_load_watch()
+            return
+        sources = host_load_sources(self.hass)
+        if sources == self._load_sources:
+            return
+        self._stop_load_watch()
+        self._load_sources = sources
+        if sources:
+            self._load_unsub = async_track_state_change_event(self.hass, sources, self._load_changed)
+
+    @callback
+    def _sync_load_reports(self) -> None:
+        from .health_score import stale_load_sources
+
+        sources = (stale_load_sources(self.hass, self.score, self._load_sources)
+                   if self.score is not None and self.options.get("health_score") and self._unsub is not None else ())
+        if sources == self._load_reports:
+            return
+        if self._load_report_unsub is not None:
+            self._load_report_unsub()
+            self._load_report_unsub = None
+        self._load_reports = sources
+        if sources:
+            self._load_report_unsub = async_track_state_report_event(self.hass, sources, self._load_reported)
+
+    @callback
+    def _load_changed(self, event: Event) -> None:
+        if self._unsub is None or not self.options.get("health_score") or self.score is None:
+            return
+        old, new = event.data.get("old_state"), event.data.get("new_state")
+        if old is not None and new is not None and old.state == new.state:
+            # A report that restores a stale reading can keep the same value.
+            if not any("reading is stale" in item for item in self.score.get("not_measured", ())):
+                return
+        if self._load_pending is None:
+            self._load_pending = async_call_later(self.hass, LOAD_REFRESH_DELAY, self._refresh_load)
+
+    @callback
+    def _load_reported(self, event: Event) -> None:
+        # Same-value reports only matter if a previous full check marked a
+        # reading stale. Normally these do not recalculate the score.
+        if self.score is not None and any("reading is stale" in item for item in self.score.get("not_measured", ())):
+            self._load_changed(event)
+
+    @callback
+    def _refresh_load(self, _now: datetime) -> None:
+        self._load_pending = None
+        if self._unsub is None or not self.options.get("health_score") or self.score is None:
+            return
+        from .health_score import refresh_load
+
+        # Score-only updates must not awaken offline recovery, Timeline or
+        # self-repair. They consume EVENT_HEALTH_CHANGED for real health checks.
+        try:
+            score = refresh_load(self.hass, self.score, self._load_sources)
+        except Exception:  # noqa: BLE001 - optional score does not affect House health checks
+            return
+        if score != self.score:
+            self.score = score
+            self._sync_load_reports()
+            self.hass.bus.async_fire(EVENT_HEALTH_SCORE_CHANGED)
 
     @callback
     def _tick(self, _now: datetime) -> None:
@@ -390,6 +480,7 @@ class HouseHealth:
             self._store.async_delay_save(lambda: {"dismissed": self.dismissed}, 1)
         issues = [i for i in issues if self.key(i) not in self.dismissed]
         score = None
+        self._sync_load_watch()
         if self.options.get("health_score"):
             from .health_score import house_score
 
@@ -425,6 +516,7 @@ class HouseHealth:
                                         if i["kind"] == "offline" and i["device_id"] in resumed_devices],
                 }
             )
+        self._sync_load_reports()
         return issues
 
     async def _async_verify(self, entity_ids: list[str]) -> None:

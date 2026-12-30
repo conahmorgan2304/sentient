@@ -2477,5 +2477,15 @@
  "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "詢問暖氣是否實際運作；本機 AI 試驗計數現已反映實際派送的工作。",
  "Keep fixed camera, light and gate positions when changing garden dimensions.": "更改花園尺寸時，保留固定攝影機、燈光和閘門的位置。",
  "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "延遲到達的訪客摘要仍與正確的到訪記錄相連，時間軸會重新整理已變更的證據。",
- "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "AI 回答快取會保留實際供應商，維修學習會區分缺少證據與成功。"
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "AI 回答快取會保留實際供應商，維修學習會區分缺少證據與成功。",
+ "Place an inset garden level": "在花園內部放置地面層",
+ "Measure a rectangle inside this garden level for a raised or lower area, or a patio at the same height. Leave space around the edges and other levels.": "在此花園地面層內量出一個矩形，作為較高或較低的區域，或相同高度的露台。請在邊緣和其他地面層周圍保留空間。",
+ "Width (m)": "寬度（公尺）",
+ "Depth (m)": "深度（公尺）",
+ "Preview level": "預覽地面層",
+ "Choose a rectangle entirely inside the visible garden level, away from other levels and stairs, with a height between −3 and 3 metres.": "選擇完全位於可見花園地面層內的矩形，遠離其他地面層和階梯，高度介於 −3 至 3 公尺。",
+ "Place measured inset garden levels and patios, with independent heights and ground finishes.": "放置尺寸經測量的花園內部地面層和露台，分別設定高度與地面材質。",
+ "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "即使其他衝突的讀數已隱藏或無法使用，當前室溫仍使用一個有近期讀數的已授權感測器。",
+ "House Health refreshes current processor and memory load without repeating the full house check.": "房屋健康狀態會重新整理目前的處理器和記憶體負載，而無需重複完整的房屋檢查。",
+ "Same as the rest": "與其餘部分相同"
 }

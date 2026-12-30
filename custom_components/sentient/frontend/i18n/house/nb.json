@@ -2477,5 +2477,15 @@
  "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Spør om varmen faktisk er aktiv; telling av lokale KI-forsøk gjenspeiler nå oppgaver som faktisk er sendt.",
  "Keep fixed camera, light and gate positions when changing garden dimensions.": "Behold faste posisjoner for kameraer, lys og porter når hagens mål endres.",
  "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "Forsinkede besøkssammendrag forblir knyttet til riktig besøk, og tidslinjen oppdaterer endrede bevis.",
- "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "Hurtigbufferen for KI-svar beholder den faktiske leverandøren, og reparasjonslæring skiller manglende bevis fra suksess."
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "Hurtigbufferen for KI-svar beholder den faktiske leverandøren, og reparasjonslæring skiller manglende bevis fra suksess.",
+ "Place an inset garden level": "Plasser et indre hagenivå",
+ "Measure a rectangle inside this garden level for a raised or lower area, or a patio at the same height. Leave space around the edges and other levels.": "Mål et rektangel innenfor dette hagenivået til et høyere eller lavere område, eller en terrasse i samme høyde. La det være plass rundt kantene og andre nivåer.",
+ "Width (m)": "Bredde (m)",
+ "Depth (m)": "Dybde (m)",
+ "Preview level": "Forhåndsvis nivå",
+ "Choose a rectangle entirely inside the visible garden level, away from other levels and stairs, with a height between −3 and 3 metres.": "Velg et rektangel helt innenfor det synlige hagenivået, unna andre nivåer og trapper, med en høyde mellom −3 og 3 meter.",
+ "Place measured inset garden levels and patios, with independent heights and ground finishes.": "Plasser oppmålte indre hagenivåer og terrasser med egne høyder og overflater.",
+ "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "Gjeldende romtemperaturer bruker én godkjent sensor med en nylig måling, selv når andre motstridende målinger er skjult eller utilgjengelige.",
+ "House Health refreshes current processor and memory load without repeating the full house check.": "Husets helsetilstand oppdaterer gjeldende prosessor- og minnebelastning uten å gjenta hele hussjekken.",
+ "Same as the rest": "Som resten"
 }

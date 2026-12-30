@@ -59,6 +59,38 @@
   // Interpolate the English template before the shadow-root translation pass.
   const sentence = (template, ...values) => template.replace(/\{([a-z])\}/g, (_, slot) => values[slot.charCodeAt(0) - 97] ?? "");
   const confirmT = (s) => window.confirm(T(s));
+  // House health's device names, reasons and fixes may contain user-defined
+  // text. Translate only the exact System Monitor wording and numeric slot.
+  const healthLoad = (row) => {
+    let cause = row.cause, fix = row.fix, stale = false;
+    if (row.kind === "processor") {
+      const last = /^Processor last reported at (\d+)% \(reading is stale\)$/.exec(cause);
+      const current = /^Processor at (\d+)% right now$/.exec(cause);
+      if (last) { stale = true; cause = sentence(T("Processor last reported at {a}% (reading is stale)"), last[1]); }
+      else if (current) cause = sentence(T("Processor at {a}% right now"), current[1]);
+      if ((last || current) && fix === "Usually passes; if it stays high, look at what's busy (camera detection, a loop).")
+        fix = T("Usually passes; if it stays high, look at what's busy (camera detection, a loop).");
+    } else if (row.kind === "memory") {
+      const last = /^Memory last reported at (\d+)% \(reading is stale\)$/.exec(cause);
+      const current = /^Memory at (\d+)% right now$/.exec(cause);
+      if (last) { stale = true; cause = sentence(T("Memory last reported at {a}% (reading is stale)"), last[1]); }
+      else if (current) cause = sentence(T("Memory at {a}% right now"), current[1]);
+      if ((last || current) && fix === "Usually passes; if it stays high, restart the busiest app or add-on.")
+        fix = T("Usually passes; if it stays high, restart the busiest app or add-on.");
+    }
+    return { ...row, cause, fix, stale };
+  };
+  const healthMissing = (label) => {
+    switch (label) {
+      case "processor (no System Monitor processor sensor)":
+      case "processor (no usable System Monitor reading)": return T("processor (no usable System Monitor reading)");
+      case "memory (no System Monitor memory sensor)":
+      case "memory (no usable System Monitor reading)": return T("memory (no usable System Monitor reading)");
+      case "processor (last reported reading is stale)": return T("processor (last reported reading is stale)");
+      case "memory (last reported reading is stale)": return T("memory (last reported reading is stale)");
+      default: return label;
+    }
+  };
   const CLIP_MAX_BYTES = 64 * 1024 * 1024;
   async function wholeClip(path, signal) {
     const response = await fetch(path, { signal, redirect: "error", cache: "no-store" });
@@ -274,14 +306,14 @@
       if (this._i18nUpdate) {
         const changed = previous !== [I18N.languageOf(hass), I18N.houseText(hass)].join();
         const updated = this._i18nUpdate(hass);
-        if (changed) updated.then(() => { if (this._view === "mind") this._drawBrain(); });
+        if (changed) updated.then(() => { if (this._view === "mind") this._drawBrain(); else if (this._view === "overview") this._render(); });
         return;
       }
       if (this._i18nLoading || isEnglish(hass)) return;
       this._i18nLoading = import(I18N_URL).then((m) => {
         I18N = m;
         this._i18nUpdate = m.attach(this.shadowRoot, this._hass);
-        m.prepare(this._hass).then(() => { if (this._view === "mind") this._drawBrain(); });
+        m.prepare(this._hass).then(() => { if (this._view === "mind") this._drawBrain(); else if (this._view === "overview") this._render(); });
       }, () => {});  // no translations: the page stays in English
     }
 
@@ -882,8 +914,13 @@
         + (updates.length ? `<div class="r"><ha-icon icon="mdi:package-up"></ha-icon><b>${updates.length} update${updates.length > 1 ? "s" : ""} waiting · ${esc(updates.slice(0, 3).join(", "))}</b></div>` : "");
       // the explained score (Settings → House health), when it's on: every point taken off names its cause and fix
       const sc = this._attr("health", "score", null);
-      const taken = sc ? [...(sc.neglect || []), ...(sc.load || [])] : [];
-      const scoreBlock = sc ? `<details class="hscore"><summary>${esc(sentence("Health score {a}", sc.score))} · ${esc(sentence("neglect −{a}", sc.neglect_points || 0))} · ${esc(sentence("load right now −{a}", sc.load_points || 0))}</summary>${taken.map((d) => `<div class="r ${["processor", "memory"].includes(d.kind) ? "" : "warn"}"><b class="wrap" data-no-i18n>−${esc(d.points)} ${esc(d.cause)}<small>${esc(d.fix)}</small></b></div>`).join("") || `<div class="e">${esc(sentence("Nothing taken off"))}</div>`}${(sc.not_measured || []).length ? `<small class="hsn">${esc(sentence("Not measured: {a}", sc.not_measured.join(", ")))}</small>` : ""}</details>` : "";
+      const loads = (sc?.load || []).map(healthLoad);
+      const taken = sc ? [...(sc.neglect || []), ...loads] : [];
+      const missing = sc?.not_measured || [];
+      const staleLoad = loads.some((d) => d.stale) || missing.some((label) =>
+        label === "processor (last reported reading is stale)" || label === "memory (last reported reading is stale)");
+      const loadLabel = staleLoad ? T("last reported load −{a}") : T("load right now −{a}");
+      const scoreBlock = sc ? `<details class="hscore"><summary data-no-i18n>${esc(sentence(T("Health score {a}"), sc.score))} · ${esc(sentence(T("neglect −{a}"), sc.neglect_points || 0))} · ${esc(sentence(loadLabel, sc.load_points || 0))}</summary>${taken.map((d) => `<div class="r ${["processor", "memory"].includes(d.kind) ? "" : "warn"}"><b class="wrap" data-no-i18n>−${esc(d.points)} ${esc(d.cause)}<small>${esc(d.fix)}</small></b></div>`).join("") || `<div class="e">${esc(sentence("Nothing taken off"))}</div>`}${missing.length ? `<small class="hsn" data-no-i18n>${esc(sentence(T("Not measured: {a}"), missing.map(healthMissing).join(", ")))}</small>` : ""}</details>` : "";
       const batteryPlan = this._hass.user?.is_admin && !this._st("mind")?.attributes?.guest_mode
         && this._st("guest_mode")?.state !== "on" ? this._batteryPlanning(this._mindDetails?.battery_planning)
           + this._dropoutPlanning(this._mindDetails?.dropout_planning) : "";

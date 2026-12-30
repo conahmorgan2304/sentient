@@ -1962,5 +1962,16 @@
  "Insufficient independent evidence": "Riittämätön riippumaton näyttö",
  "More consistent reviews needed": "Tarvitaan lisää yhtäpitäviä arvioita",
  "Checked and reviewed, not proven accurate": "Tarkistettu ja arvioitu, tarkkuutta ei todistettu",
- "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} todellista vertailua; paikalliset tarkistukset {d}/{e} alkuperäinen, {f}/{e} vaihtoehto; hyväksytyt arviot {g}/{h}. {i}"
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} todellista vertailua; paikalliset tarkistukset {d}/{e} alkuperäinen, {f}/{e} vaihtoehto; hyväksytyt arviot {g}/{h}. {i}",
+ "last reported load −{a}": "viimeksi ilmoitettu kuormitus −{a}",
+ "Processor last reported at {a}% (reading is stale)": "Suorittimen viimeksi ilmoitettu käyttöaste {a}% (vanhentunut lukema)",
+ "Processor at {a}% right now": "Suorittimen käyttöaste nyt {a}%",
+ "Usually passes; if it stays high, look at what's busy (camera detection, a loop).": "Menee yleensä ohi; jos kuormitus pysyy korkeana, tarkista mikä kuormittaa suoritinta (kameratunnistus, silmukka).",
+ "Memory last reported at {a}% (reading is stale)": "Muistin viimeksi ilmoitettu käyttöaste {a}% (vanhentunut lukema)",
+ "Memory at {a}% right now": "Muistin käyttöaste nyt {a}%",
+ "Usually passes; if it stays high, restart the busiest app or add-on.": "Menee yleensä ohi; jos kuormitus pysyy korkeana, käynnistä kuormittavin sovellus tai lisäosa uudelleen.",
+ "processor (no usable System Monitor reading)": "suoritin (ei käyttökelpoista System Monitor -lukemaa)",
+ "memory (no usable System Monitor reading)": "muisti (ei käyttökelpoista System Monitor -lukemaa)",
+ "processor (last reported reading is stale)": "suoritin (viimeksi ilmoitettu lukema vanhentunut)",
+ "memory (last reported reading is stale)": "muisti (viimeksi ilmoitettu lukema vanhentunut)"
 }

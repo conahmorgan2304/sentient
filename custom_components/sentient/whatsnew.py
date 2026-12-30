@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.28.0": [
+        "Place measured inset garden levels and patios, with independent heights and ground finishes.",
+        "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.",
+        "House Health refreshes current processor and memory load without repeating the full house check.",
+    ],
     "2.27.0": [
         "Keep fixed camera, light and gate positions when changing garden dimensions.",
         "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.",

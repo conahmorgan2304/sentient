@@ -1962,5 +1962,16 @@
  "Insufficient independent evidence": "獨立證據不足",
  "More consistent reviews needed": "需要更多一致的審查",
  "Checked and reviewed, not proven accurate": "已檢查及審查，準確性尚未證實",
- "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}：實際比較 {b}/{c}；本機檢查 原始 {d}/{e}、替代 {f}/{e}；接受審查 {g}/{h}。{i}"
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}：實際比較 {b}/{c}；本機檢查 原始 {d}/{e}、替代 {f}/{e}；接受審查 {g}/{h}。{i}",
+ "last reported load −{a}": "最近回報的負載 −{a}",
+ "Processor last reported at {a}% (reading is stale)": "處理器最近回報為 {a}%（讀數已過時）",
+ "Processor at {a}% right now": "處理器目前為 {a}%",
+ "Usually passes; if it stays high, look at what's busy (camera detection, a loop).": "通常會恢復；若持續偏高，請檢查哪些工作佔用處理器（攝影機偵測、迴圈）。",
+ "Memory last reported at {a}% (reading is stale)": "記憶體最近回報為 {a}%（讀數已過時）",
+ "Memory at {a}% right now": "記憶體目前為 {a}%",
+ "Usually passes; if it stays high, restart the busiest app or add-on.": "通常會恢復；若持續偏高，請重新啟動最忙碌的應用程式或附加元件。",
+ "processor (no usable System Monitor reading)": "處理器（無可用的 System Monitor 讀數）",
+ "memory (no usable System Monitor reading)": "記憶體（無可用的 System Monitor 讀數）",
+ "processor (last reported reading is stale)": "處理器（最近回報的讀數已過時）",
+ "memory (last reported reading is stale)": "記憶體（最近回報的讀數已過時）"
 }

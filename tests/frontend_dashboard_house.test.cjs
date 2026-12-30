@@ -2752,3 +2752,61 @@ test("automatic adjoining garden extension keeps its existing camera and gate po
   await ed.locator("[data-e=undo]").click();assert.deepEqual((await peek()).plan,before);await ed.locator("[data-e=redo]").click();assert.deepEqual((await peek()).plan,after);
   await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,after);
 }));
+
+test("inset garden levels require their whole rectangle on one visible level and render a same-height patio",async()=>{
+  const {gardenInset,groundOf}=await module$("ground"),{buildFloor}=await module$("model");
+  const room={id:"yard",name:"Garden",f:0,r:[0,0,10,10],kind:"garden",out:1,shape:[[0,0],[1,0],[1,1],[.65,1],[.65,.3],[.35,.3],[.35,1],[0,1]]};
+  const home={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"House",f:0,r:[0,-3,10,0],kind:"none"},room],items:[],openings:[],stairs:[],lamps:[],things:[],cameras:[],contacts:[]};
+  assert.deepEqual(gardenInset(home,room,.5,4,2,2),[.5,4,2.5,6]);
+  assert.equal(gardenInset(home,room,2,4,4,2),null,"the middle of the U is not garden");
+  assert.equal(gardenInset(home,room,1,1,8,8),null,"all corners can be inside while a gap cuts the footprint");
+  assert.equal(gardenInset(home,room,0,4,2,2),null,"leave perimeter and gate ownership untouched");
+  assert.equal(gardenInset(home,room,.5,4,.2,2),null);assert.equal(gardenInset(home,room,.5,4,Infinity,2),null);
+  const raised={id:"patio",name:"Garden",f:0,r:[.5,4,2.5,6],kind:"garden",out:1,of:"yard",up:.75,floor:{is:"decking"}},
+    island={id:"island",name:"Garden",f:0,r:[1.3,4.8,1.9,5.4],kind:"garden",out:1,of:"yard",up:.2};
+  const withIsland={...home,rooms:[...home.rooms,island]};assert.equal(gardenInset(withIsland,room,.5,4,2,2),null,"a wholly internal existing level also prevents covering it");
+  const withSteps={...home,items:[{id:"steps",kind:"steps",f:0,r:[1.3,4.8,1.9,5.4]}]};
+  assert.equal(gardenInset(withSteps,room,.5,4,2,2),null);
+  const withHouse={...home,rooms:[...home.rooms,{id:"extra",f:0,r:[1,5,2,6],kind:"none"}]};assert.equal(gardenInset(withHouse,room,.5,4,2,2),null);
+  const modified={...home,rooms:[...home.rooms,raised]},G=groundOf(modified,0);
+  assert.deepEqual([G.at(1.5,5),G.at(.2,5),G.owner(5,5)],[.75,0,null]);assert.equal(G.ledges().filter(e=>e.left?.id==="patio"||e.right?.id==="patio").length,4);
+  assert.deepEqual(gardenInset(modified,raised,.3,.3,1,1),[.8,4.3,1.8,5.3],"a new level can be inside a selected existing level");
+  assert.equal(gardenInset(modified,room,.6,4.1,1,1),null,"not on the selected base where a higher visible level owns it");
+  // A same-height patio is not another floor or a duplicate surface: each ground
+  // cell has one owner, and the existing renderer uses the patio material code.
+  const flat={...home,rooms:[...home.rooms,{...raised,up:0}]},F=groundOf(flat,0),model=buildFloor(flat,0,{}),P=model.mesh.geometry.attributes.position.array,A=model.mesh.geometry.attributes.aA.array;
+  assert.equal(F.at(1.5,5),0);assert.equal(F.owner(1.5,5).id,"patio");
+  const area=(points)=>Math.abs(points.reduce((sum,[x,z],i)=>{const [u,v]=points[(i+1)%points.length];return sum+x*v-u*z;},0))/2;
+  assert(Math.abs(F.cells(.16).filter(c=>c.area.id==="patio").reduce((sum,c)=>sum+area(c.points),0)-4)<.01);
+  let decking=0,grass=0;
+  for(let i=0;i<P.length/3;i++) if(Math.abs(P[3*i+1]+.007)<.001) {
+    if(P[3*i]>.51&&P[3*i]<2.49&&P[3*i+2]>4.01&&P[3*i+2]<5.99&&A[4*i+1]===10) decking++;
+    if(P[3*i]>.1&&P[3*i]<.4&&P[3*i+2]>4.01&&P[3*i+2]<5.99&&A[4*i+1]===3) grass++;
+  }
+  assert(decking>0&&grass>0,"actual baked ground mesh contains the patio finish and surrounding grass");assert(P.every(Number.isFinite));
+});
+
+test("on a tablet preview and add a measured inset patio or raised garden level without changing surrounding terrain",async()=>withPage({width:1024,height:768},async({page,open})=>{
+  await open(true);
+  const plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"House",f:0,r:[0,-3,10,0],kind:"none"},
+    {id:"yard",name:"Garden",f:0,r:[0,0,10,10],kind:"garden",out:1,shape:[[0,0],[1,0],[1,1],[.65,1],[.65,.3],[.35,.3],[.35,1],[0,1]]}],
+    openings:[{id:"gate",name:"Gate",room:"yard",side:"E",at:.75,w:1,door:1,gate:1,sensor:"binary_sensor.back"}],stairs:[],items:[],places:{}};
+  await page.evaluate(plan=>{settings.house={plan};card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const at=async(x,z)=>{const b=await ed.locator("svg.board").boundingBox(),n=await peek();return [b.x+n.ox+x*n.s,b.y+n.oy+z*n.s];};
+  const before=(await peek()).plan;await page.mouse.click(...await at(1,1));
+  const inset=ed.locator("details").filter({has:page.locator("[data-inset]")}),openInset=()=>inset.locator("summary").click();
+  const fill=async(x,z,w,d,up,ground)=>{for(const [k,v] of Object.entries({x,z,w,d,up}))await ed.locator(`[data-inset="${k}"]`).fill(String(v));await ed.locator('[data-inset="ground"]').selectOption(ground);};
+  await openInset();await fill(2,4,4,2,.75,"decking");await ed.locator("[data-e=preview-inset]").click();assert.equal(await ed.locator("[data-inset-preview]").count(),0);await ed.locator("[data-e=add-inset]").click();assert.deepEqual((await peek()).plan,before);
+  await fill(.5,4,2,2,0,"decking");await ed.locator("[data-e=preview-inset]").click();assert.equal(await ed.locator("[data-inset-preview]").count(),1);assert.deepEqual((await peek()).plan,before);
+  await ed.locator('[data-inset="up"]').fill(".75");assert.equal(await ed.locator("[data-inset-preview]").count(),0);
+  await ed.locator("[data-e=preview-inset]").click();await ed.locator("[data-e=add-inset]").click();
+  const raised=(await peek()).plan,part=raised.rooms.at(-1);
+  assert.deepEqual(part.r,[.5,4,2.5,6]);assert.equal(part.up,.75);assert.equal(part.of,"yard");assert.deepEqual(part.floor,{is:"decking"});
+  assert.deepEqual(raised.rooms.slice(0,2),before.rooms);assert.deepEqual(raised.openings,before.openings);
+  await ed.locator("[data-e=undo]").click();assert.deepEqual((await peek()).plan,before);await ed.locator("[data-e=redo]").click();assert.deepEqual((await peek()).plan,raised);
+  await page.mouse.click(...await at(8,1));await openInset();await fill(7,4,2,2,0,"paving");await ed.locator("[data-e=preview-inset]").click();assert.equal(await ed.locator("[data-inset-preview]").count(),1);await ed.locator("[data-e=add-inset]").click();
+  const after=(await peek()).plan,patio=after.rooms.at(-1),{groundOf}=await module$("ground");assert.deepEqual(patio.r,[7,4,9,6]);assert.equal(patio.up,0);assert.deepEqual(patio.floor,{is:"paving"});
+  const G=groundOf(after,0);assert.deepEqual([G.at(1.5,5),G.at(8,5),G.owner(5,5)],[.75,0,null]);assert.equal(G.owner(8,5).id,patio.id);
+  await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,after);
+}));

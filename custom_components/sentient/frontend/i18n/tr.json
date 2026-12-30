@@ -1962,5 +1962,16 @@
  "Insufficient independent evidence": "Bağımsız kanıt yetersiz",
  "More consistent reviews needed": "Daha fazla tutarlı inceleme gerekli",
  "Checked and reviewed, not proven accurate": "Kontrol edildi ve incelendi, doğruluğu kanıtlanmadı",
- "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} gerçek karşılaştırma; yerel kontroller {d}/{e} özgün, {f}/{e} alternatif; kabul edilen incelemeler {g}/{h}. {i}"
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} gerçek karşılaştırma; yerel kontroller {d}/{e} özgün, {f}/{e} alternatif; kabul edilen incelemeler {g}/{h}. {i}",
+ "last reported load −{a}": "son bildirilen yük −{a}",
+ "Processor last reported at {a}% (reading is stale)": "İşlemci son olarak %{a} bildirildi (ölçüm eski)",
+ "Processor at {a}% right now": "İşlemci şu anda %{a}",
+ "Usually passes; if it stays high, look at what's busy (camera detection, a loop).": "Genellikle geçer; yüksek kalırsa işlemciyi neyin meşgul ettiğine bakın (kamera algılama, döngü).",
+ "Memory last reported at {a}% (reading is stale)": "Bellek son olarak %{a} bildirildi (ölçüm eski)",
+ "Memory at {a}% right now": "Bellek şu anda %{a}",
+ "Usually passes; if it stays high, restart the busiest app or add-on.": "Genellikle geçer; yüksek kalırsa en yoğun uygulamayı veya eklentiyi yeniden başlatın.",
+ "processor (no usable System Monitor reading)": "işlemci (kullanılabilir System Monitor ölçümü yok)",
+ "memory (no usable System Monitor reading)": "bellek (kullanılabilir System Monitor ölçümü yok)",
+ "processor (last reported reading is stale)": "işlemci (son bildirilen ölçüm eski)",
+ "memory (last reported reading is stale)": "bellek (son bildirilen ölçüm eski)"
 }

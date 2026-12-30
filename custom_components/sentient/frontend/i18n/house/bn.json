@@ -2477,5 +2477,15 @@
  "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "হিটিং সত্যিই চলছে কি না জিজ্ঞেস করুন; স্থানীয় AI পরীক্ষার সংখ্যা এখন বাস্তবে পাঠানো অনুরোধ দেখায়।",
  "Keep fixed camera, light and gate positions when changing garden dimensions.": "বাগানের মাপ বদলানোর সময় স্থির ক্যামেরা, আলো ও গেটের অবস্থান বজায় রাখুন।",
  "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "দেরিতে আসা দর্শনার্থীর সারাংশ সঠিক ভিজিটের সঙ্গে যুক্ত থাকে এবং টাইমলাইন পরিবর্তিত প্রমাণ হালনাগাদ করে।",
- "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "AI উত্তরের ক্যাশে প্রকৃত সেবাদাতা সংরক্ষিত থাকে এবং মেরামত শেখার সময় প্রমাণের অভাবকে সাফল্য থেকে পৃথক রাখা হয়।"
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "AI উত্তরের ক্যাশে প্রকৃত সেবাদাতা সংরক্ষিত থাকে এবং মেরামত শেখার সময় প্রমাণের অভাবকে সাফল্য থেকে পৃথক রাখা হয়।",
+ "Place an inset garden level": "বাগানের অভ্যন্তরীণ স্তর স্থাপন করুন",
+ "Measure a rectangle inside this garden level for a raised or lower area, or a patio at the same height. Leave space around the edges and other levels.": "এই স্তরের ভেতরে উঁচু বা নিচু জায়গা কিংবা একই উচ্চতার প্যাটিওর জন্য একটি আয়তক্ষেত্র মাপুন। প্রান্ত ও অন্যান্য স্তরের চারপাশে জায়গা রাখুন।",
+ "Width (m)": "প্রস্থ (মি)",
+ "Depth (m)": "গভীরতা (মি)",
+ "Preview level": "স্তরের পূর্বরূপ",
+ "Choose a rectangle entirely inside the visible garden level, away from other levels and stairs, with a height between −3 and 3 metres.": "দৃশ্যমান বাগানের স্তরের সম্পূর্ণ ভেতরে, অন্য স্তর ও সিঁড়ি থেকে দূরে −3 থেকে 3 মিটার উচ্চতার একটি আয়তক্ষেত্র বেছে নিন।",
+ "Place measured inset garden levels and patios, with independent heights and ground finishes.": "স্বতন্ত্র উচ্চতা ও মাটির আবরণসহ মাপা অভ্যন্তরীণ বাগানের স্তর ও প্যাটিও স্থাপন করুন।",
+ "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "বর্তমান ঘরের তাপমাত্রা একটি সাম্প্রতিক অনুমোদিত সেন্সর থেকে আসে, এমনকি অন্য বিরোধী রিডিং লুকানো বা অনুপলব্ধ থাকলেও।",
+ "House Health refreshes current processor and memory load without repeating the full house check.": "বাড়ির স্বাস্থ্য পূর্ণাঙ্গ বাড়ি পরীক্ষা পুনরায় না করেই বর্তমান প্রসেসর ও মেমরির চাপ হালনাগাদ করে।",
+ "Same as the rest": "বাকির মতোই"
 }

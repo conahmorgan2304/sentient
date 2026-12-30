@@ -1962,5 +1962,16 @@
  "Insufficient independent evidence": "Onvoldoende onafhankelijk bewijs",
  "More consistent reviews needed": "Meer consistente beoordelingen nodig",
  "Checked and reviewed, not proven accurate": "Gecontroleerd en beoordeeld, nauwkeurigheid niet bewezen",
- "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} echte vergelijkingen; lokale controles {d}/{e} origineel, {f}/{e} alternatief; geaccepteerde beoordelingen {g}/{h}. {i}"
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} echte vergelijkingen; lokale controles {d}/{e} origineel, {f}/{e} alternatief; geaccepteerde beoordelingen {g}/{h}. {i}",
+ "last reported load −{a}": "laatst gemelde belasting −{a}",
+ "Processor last reported at {a}% (reading is stale)": "Processor laatst gemeld op {a}% (verouderde meting)",
+ "Processor at {a}% right now": "Processor nu op {a}%",
+ "Usually passes; if it stays high, look at what's busy (camera detection, a loop).": "Gaat meestal over; blijft de belasting hoog, controleer wat druk bezig is (cameradetectie, een lus).",
+ "Memory last reported at {a}% (reading is stale)": "Geheugen laatst gemeld op {a}% (verouderde meting)",
+ "Memory at {a}% right now": "Geheugen nu op {a}%",
+ "Usually passes; if it stays high, restart the busiest app or add-on.": "Gaat meestal over; blijft de belasting hoog, herstart de drukste app of add-on.",
+ "processor (no usable System Monitor reading)": "processor (geen bruikbare System Monitor-meting)",
+ "memory (no usable System Monitor reading)": "geheugen (geen bruikbare System Monitor-meting)",
+ "processor (last reported reading is stale)": "processor (laatste meting is verouderd)",
+ "memory (last reported reading is stale)": "geheugen (laatste meting is verouderd)"
 }

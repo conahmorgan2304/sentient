@@ -1962,5 +1962,16 @@
  "Insufficient independent evidence": "Niewystarczające niezależne dowody",
  "More consistent reviews needed": "Potrzeba więcej zgodnych ocen",
  "Checked and reviewed, not proven accurate": "Sprawdzone i ocenione, poprawność nieudowodniona",
- "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} rzeczywistych porównań; kontrole lokalne {d}/{e} oryginał, {f}/{e} alternatywa; zaakceptowane oceny {g}/{h}. {i}"
+ "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}": "{a}: {b}/{c} rzeczywistych porównań; kontrole lokalne {d}/{e} oryginał, {f}/{e} alternatywa; zaakceptowane oceny {g}/{h}. {i}",
+ "last reported load −{a}": "ostatnio zgłoszone obciążenie −{a}",
+ "Processor last reported at {a}% (reading is stale)": "Ostatnio zgłoszone użycie procesora: {a}% (nieaktualny odczyt)",
+ "Processor at {a}% right now": "Bieżące użycie procesora: {a}%",
+ "Usually passes; if it stays high, look at what's busy (camera detection, a loop).": "Zwykle mija; jeśli obciążenie pozostaje wysokie, sprawdź, co zajmuje procesor (detekcja kamer, pętla).",
+ "Memory last reported at {a}% (reading is stale)": "Ostatnio zgłoszone użycie pamięci: {a}% (nieaktualny odczyt)",
+ "Memory at {a}% right now": "Bieżące użycie pamięci: {a}%",
+ "Usually passes; if it stays high, restart the busiest app or add-on.": "Zwykle mija; jeśli obciążenie pozostaje wysokie, uruchom ponownie najbardziej obciążoną aplikację lub dodatek.",
+ "processor (no usable System Monitor reading)": "procesor (brak użytecznego odczytu System Monitor)",
+ "memory (no usable System Monitor reading)": "pamięć (brak użytecznego odczytu System Monitor)",
+ "processor (last reported reading is stale)": "procesor (ostatni odczyt jest nieaktualny)",
+ "memory (last reported reading is stale)": "pamięć (ostatni odczyt jest nieaktualny)"
 }

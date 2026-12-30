@@ -2477,5 +2477,15 @@
  "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Vraag of de verwarming daadwerkelijk actief is; de telling van lokale AI-proeven weerspiegelt nu werkelijk verzonden taken.",
  "Keep fixed camera, light and gate positions when changing garden dimensions.": "Behoud de vaste posities van camera’s, verlichting en poorten bij het wijzigen van de afmetingen van de tuin.",
  "Late visitor summaries stay attached to the right visit, and Timeline refreshes changed evidence.": "Late bezoekerssamenvattingen blijven gekoppeld aan het juiste bezoek en de tijdlijn werkt gewijzigd bewijsmateriaal bij.",
- "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "De cache voor AI-antwoorden bewaart de werkelijke leverancier en leren van reparaties onderscheidt ontbrekend bewijs van succes."
+ "AI answer caches retain the actual provider, and repair learning separates missing evidence from success.": "De cache voor AI-antwoorden bewaart de werkelijke leverancier en leren van reparaties onderscheidt ontbrekend bewijs van succes.",
+ "Place an inset garden level": "Een binnenniveau in de tuin plaatsen",
+ "Measure a rectangle inside this garden level for a raised or lower area, or a patio at the same height. Leave space around the edges and other levels.": "Meet een rechthoek binnen dit tuinniveau voor een verhoogd of verlaagd gedeelte, of een terras op dezelfde hoogte. Laat ruimte rond de randen en andere niveaus.",
+ "Width (m)": "Breedte (m)",
+ "Depth (m)": "Diepte (m)",
+ "Preview level": "Niveau bekijken",
+ "Choose a rectangle entirely inside the visible garden level, away from other levels and stairs, with a height between −3 and 3 metres.": "Kies een rechthoek volledig binnen het zichtbare tuinniveau, uit de buurt van andere niveaus en trappen, met een hoogte tussen −3 en 3 meter.",
+ "Place measured inset garden levels and patios, with independent heights and ground finishes.": "Plaats nauwkeurig gemeten binnenniveaus en terrassen in de tuin met eigen hoogtes en grondafwerkingen.",
+ "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "Actuele kamertemperaturen gebruiken één geautoriseerde sensor met een recente meting, zelfs als andere tegenstrijdige metingen verborgen of niet beschikbaar zijn.",
+ "House Health refreshes current processor and memory load without repeating the full house check.": "Woninggezondheid ververst de huidige processor- en geheugenbelasting zonder de volledige woningcontrole te herhalen.",
+ "Same as the rest": "Zoals de rest"
 }

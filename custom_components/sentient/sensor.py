@@ -18,7 +18,7 @@ from homeassistant.const import EVENT_CORE_CONFIG_UPDATE
 
 from .const import CONF_LIVE_VOICE_CHECK, EVENT_MODE_CHANGED
 from . import SentientConfigEntry
-from .const import DOMAIN, EVENT_CLIP_WATCHED, EVENT_HELD, EVENT_MEMORY_CHANGED, EVENT_HEALTH_CHANGED, EVENT_NOTICED, EVENT_ROUTINES_CHANGED, EVENT_SPOKE, EVENT_VISITOR, EVENT_WATCH_CHANGED
+from .const import DOMAIN, EVENT_CLIP_WATCHED, EVENT_HELD, EVENT_MEMORY_CHANGED, EVENT_HEALTH_CHANGED, EVENT_HEALTH_SCORE_CHANGED, EVENT_NOTICED, EVENT_ROUTINES_CHANGED, EVENT_SPOKE, EVENT_VISITOR, EVENT_WATCH_CHANGED
 
 
 async def async_setup_entry(
@@ -317,6 +317,7 @@ class HealthSensor(_Base):
 
     async def async_added_to_hass(self) -> None:
         self.async_on_remove(self.hass.bus.async_listen(EVENT_HEALTH_CHANGED, self._changed))
+        self.async_on_remove(self.hass.bus.async_listen(EVENT_HEALTH_SCORE_CHANGED, self._changed))
 
     @callback
     def _changed(self, _event: Event) -> None:
