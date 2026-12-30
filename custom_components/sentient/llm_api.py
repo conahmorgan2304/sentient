@@ -4263,6 +4263,7 @@ class SentientAPI(llm.API):
 
     async def async_get_api_instance(self, llm_context: llm.LLMContext) -> llm.APIInstance:
         conversation_id = None
+        chat = None
         try:
             from homeassistant.components.conversation.chat_log import current_chat_log
 
@@ -4339,9 +4340,23 @@ class SentientAPI(llm.API):
             if rt.options.get("automation_review") and await _signed_in_admin(self.hass, llm_context):
                 tools.extend((ReviewAutomationTool(), EditAutomationTool()))
         if rt is not None and rt.options.get("focused_tools") and getattr(rt, "focus", None) is not None:
-            from .focus import current_request
+            from .focus import current_request, standalone_small_chat
+            from .conversation_quality import TURN
+            from .sessions import current_session
 
-            wanted = rt.focus.tools_for(current_request.get(), conversation_id, available={t.name for t in tools})
+            available = {t.name for t in tools}
+            # Check the real provider log/session before slimming the already
+            # focused tools. A bare matching phrase in a running conversation
+            # may be a game move, task or a reply to the house, not fresh chat.
+            try:
+                simple_chat = standalone_small_chat(
+                    current_request.get(), log=chat, session=current_session.get(), meta=TURN.get(None) or {},
+                    rt=rt, available=available, language=llm_context.language,
+                )
+            except Exception:  # noqa: BLE001 - an optional size reduction must never break the request
+                simple_chat = False
+            wanted = rt.focus.tools_for(current_request.get(), conversation_id, available=available,
+                                        standalone_chat=simple_chat)
             if wanted is not None:
                 if rt.shortcuts.items:
                     # 22 Dec, live: a skill had been learned and agreed to, but asking for it matched another topic, so

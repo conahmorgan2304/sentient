@@ -2709,5 +2709,8 @@
  "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Paikalliset vastaukset, huonekohtaiset tarkennukset ja itsetestit käyttävät luotettavampaa näyttöä.",
  "Local humidity comparisons use verified room readings.": "Paikalliset kosteusvertailut käyttävät huoneiden vahvistettuja mittauksia.",
  "Conversation corrections and action follow-through stay with the matching request.": "Keskustelun korjaukset ja toimintojen seuranta pysyvät oikean pyynnön yhteydessä.",
- "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Muistin käyttö lasketaan vain, kun tieto tarjotaan, ja epäonnistuneet historiahaut pidättävät epävarmat vastaukset."
+ "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Muistin käyttö lasketaan vain, kun tieto tarjotaan, ja epäonnistuneet historiahaut pidättävät epävarmat vastaukset.",
+ "Current room readings and comparisons support local follow-ups, and device state questions can target rooms or floors.": "Nykyiset huonemittaukset ja vertailut tukevat paikallisia jatkokysymyksiä, ja laitteiden tilaa voi kysyä huoneittain tai kerroksittain.",
+ "Historical replies are held back when evidence clearly contradicts the requested device or period.": "Historiaan liittyvä vastaus pidätetään, jos näyttö on selvästi ristiriidassa pyydetyn laitteen tai ajanjakson kanssa.",
+ "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Itsenäiset vitsi-, oikeinkirjoitus- ja laskupyynnöt voivat käyttää vähemmän kodin työkaluja."
 }

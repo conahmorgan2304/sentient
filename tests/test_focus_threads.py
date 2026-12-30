@@ -197,3 +197,129 @@ def test_a_new_named_topic_after_yes_does_not_inherit_everything() -> None:
     focus.tools_for("Is anyone at the gate?", "c1")
     # a fresh, fully named request on another topic still narrows, as before
     assert "sentient_camera_activity" not in focus.tools_for("Turn the heating up to 20 degrees", "c1")
+
+
+
+async def test_standalone_simple_chat_has_real_prompt_savings(hass):
+    """Compare the actual API schema and prompt before/after, without a provider call."""
+    from unittest.mock import patch
+    from custom_components.sentient.llm_api import tool_chars
+    from custom_components.sentient.focus import SMALL_CHAT_TOOLS
+
+    await _setup(hass, ask_later=True)
+    for asked in ("Tell me a joke", "How do you spell rhythm?", "What is 2+2?", "What is 27 ÷ 3?", "What is two plus two?"):
+        with patch("custom_components.sentient.focus.standalone_small_chat", return_value=False):
+            baseline = await _api(hass, asked)
+        compact = await _api(hass, asked)
+        old, new = {t.name for t in baseline.tools}, {t.name for t in compact.tools}
+        assert new == old & SMALL_CHAT_TOOLS, (asked, new)
+        assert {"sentient_session", "sentient_recall", "sentient_correction", "sentient_ask_later"} <= new
+        assert tool_chars(compact.tools) < tool_chars(baseline.tools) * .5
+        assert len(compact.api_prompt) <= len(baseline.api_prompt)
+        assert "sentient_correction" in compact.api_prompt
+        print(f"{asked}: {len(old)}->{len(new)} tools, {tool_chars(baseline.tools)}->{tool_chars(compact.tools)} "
+              f"tool chars, {len(baseline.api_prompt)}->{len(compact.api_prompt)} prompt chars")
+
+
+async def test_small_chat_never_changes_ambiguous_and_household_routes(hass):
+    from unittest.mock import patch
+
+    await _setup(hass, ask_later=True)
+    for asked in (
+        "Tell me another joke", "Tell me a riddle", "What is the capital of France?",
+        "What is 21 degrees", "What is 27 divided by 3?", "How do you spell camera?", "What does chest pain mean?",
+        "How is the heating?", "Did the gate open earlier?", "Remember to tell me a joke",
+        "Tell me a joke and turn the heating on", "Yes please", "What about the shed?",
+        "Ask me a question", "What is 2+2? And is the front door open?", "What is my phone number?",
+    ):
+        with patch("custom_components.sentient.focus.standalone_small_chat", return_value=False):
+            baseline = await _api(hass, asked)
+        actual = await _api(hass, asked)
+        assert {t.name for t in actual.tools} == {t.name for t in baseline.tools}, asked
+
+
+async def test_small_chat_keeps_context_game_routine_and_pending_questions(hass):
+    from unittest.mock import patch
+    from types import SimpleNamespace
+    from homeassistant.components.conversation.chat_log import current_chat_log
+    from custom_components.sentient.conversation_quality import TURN
+    from custom_components.sentient.sessions import current_session, VoiceSession
+    from homeassistant.util import dt as dt_util
+
+    entry = await _setup(hass, ask_later=True, games=True)
+    rt = entry.runtime_data
+    asked = "Tell me a joke"
+    with patch("custom_components.sentient.focus.standalone_small_chat", return_value=False):
+        old = {t.name for t in (await _api(hass, asked)).tools}
+
+    def assert_old(api):
+        assert {t.name for t in api.tools} >= old
+
+    # Existing provider history prevents slimming even if the current words
+    # exactly match a simple request.
+    prior = SimpleNamespace(conversation_id="prior", content=[
+        SimpleNamespace(role="user", content="Can we play a game?"),
+        SimpleNamespace(role="assistant", content="What shall we play?"),
+        SimpleNamespace(role="user", content=asked)])
+    token = current_chat_log.set(prior)
+    try:
+        assert_old(await _api(hass, asked))
+    finally:
+        current_chat_log.reset(token)
+    token = TURN.set({"carried": True})
+    try:
+        assert_old(await _api(hass, asked))
+    finally:
+        TURN.reset(token)
+    token = current_session.set(VoiceSession("prior", (None, None, None), dt_util.utcnow(), turn=2))
+    try:
+        assert_old(await _api(hass, asked))
+    finally:
+        current_session.reset(token)
+
+    # The same exact words can name a user-authored routine, so don't slim.
+    rt.shortcuts.upsert({"name": "Tell me a joke"})
+    assert_old(await _api(hass, asked))
+    rt.shortcuts.items.clear()
+
+    rt.speech._questions["assist_satellite.kitchen"] = {"question": "An earlier ask-first question"}
+    assert_old(await _api(hass, asked))
+    rt.speech._questions.clear()
+
+    assert rt.games.enabled
+    rt.games.save_game("Twenty questions")
+    assert rt.games.start("Twenty questions") is not None and rt.games.active is not None
+    names = {t.name for t in (await _api(hass, asked)).tools}
+    assert old <= names and {"sentient_game_set", "sentient_game_log"} <= names
+
+
+async def test_due_social_followup_is_still_offered_in_small_chat(hass, freezer):
+    entry = await _setup(hass, ask_later=True)
+    entry.runtime_data.threads.add("How did the trip go?", "the trip", 1)
+    freezer.tick(timedelta(hours=2))
+    api = await _api(hass, "Tell me a joke")
+    assert "sentient_ask_later" in {t.name for t in api.tools}
+    assert "How did the trip go?" in api.api_prompt
+
+
+
+async def test_real_first_provider_turn_is_eligible_for_small_chat(hass):
+    from homeassistant.components.conversation.chat_log import async_get_chat_log
+    from homeassistant.helpers import chat_session
+    from homeassistant.util import dt as dt_util
+    from custom_components.sentient.sessions import current_session, VoiceSession
+    from custom_components.sentient.focus import SMALL_CHAT_TOOLS
+    from tests.test_voice_sessions_control import request
+
+    await _setup(hass, ask_later=True)
+    asked = "Tell me a joke"
+    incoming = request(asked, cid=None, device=None)
+    with chat_session.async_get_chat_session(hass, None) as session, async_get_chat_log(hass, session, incoming) as log:
+        session_token = current_session.set(VoiceSession(log.conversation_id, (None, None, None),
+                                                        dt_util.utcnow(), turn=1))
+        try:
+            api = await _api(hass, asked)
+            assert {t.name for t in api.tools} <= SMALL_CHAT_TOOLS
+            assert "sentient_session" in {t.name for t in api.tools}
+        finally:
+            current_session.reset(session_token)

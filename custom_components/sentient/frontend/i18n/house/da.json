@@ -2709,5 +2709,8 @@
  "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Lokale svar, rumbevidst afklaring og selvtest bruger mere pålidelige oplysninger.",
  "Local humidity comparisons use verified room readings.": "Lokale sammenligninger af luftfugtighed bruger verificerede rumaflæsninger.",
  "Conversation corrections and action follow-through stay with the matching request.": "Rettelser i samtalen og opfølgning på handlinger knyttes til den tilsvarende anmodning.",
- "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Hukommelsesbrug tælles kun, når oplysningerne gives videre, og mislykkede historikopslag holder usikre svar tilbage."
+ "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Hukommelsesbrug tælles kun, når oplysningerne gives videre, og mislykkede historikopslag holder usikre svar tilbage.",
+ "Current room readings and comparisons support local follow-ups, and device state questions can target rooms or floors.": "Aktuelle rumaflæsninger og sammenligninger understøtter lokale opfølgende spørgsmål, og enhedsstatus kan afgrænses til rum eller etager.",
+ "Historical replies are held back when evidence clearly contradicts the requested device or period.": "Historiske svar holdes tilbage, når beviserne tydeligt ikke stemmer med den ønskede enhed eller periode.",
+ "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Selvstændige anmodninger om vittigheder, stavning og regnestykker kan bruge færre husværktøjer."
 }

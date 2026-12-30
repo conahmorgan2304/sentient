@@ -1,0 +1,265 @@
+"""Scoped read-only status: real Assist pipeline, registry scopes, no provider or service call."""
+from datetime import timedelta
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import pytest
+from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+from homeassistant.core import Context, EVENT_CALL_SERVICE
+from homeassistant.helpers import area_registry, device_registry, entity_registry, floor_registry
+
+from custom_components.sentient import household_facts as facts
+from tests.test_guarded_command_reply import assist  # noqa: F401
+from tests.test_history_origin import registered_speaker  # noqa: F401
+
+
+def device(hass, area, eid, value, name, cls=None, *, expose=True, platform="test", device_id=None, **attrs):
+    domain, object_id = eid.split(".")
+    registry = entity_registry.async_get(hass)
+    entry = registry.async_get_or_create(domain, platform, eid, suggested_object_id=object_id,
+                                         original_device_class=cls, device_id=device_id)
+    registry.async_update_entity(entry.entity_id, area_id=area.id if area else None)
+    async_expose_entity(hass, "conversation", entry.entity_id, expose)
+    if value is not None:
+        hass.states.async_set(entry.entity_id, value, {"friendly_name": name, "device_class": cls, **attrs})
+    return entry.entity_id
+
+
+@pytest.fixture
+async def home(hass, assist, hass_admin_user):
+    turn, provider, actions, _, _, rt = assist
+    rt.options.update(household_facts=True, instant_answers=True, history_from_speakers=True)
+    floors, areas = floor_registry.async_get(hass), area_registry.async_get(hass)
+    down = floors.async_create("Ground floor", level=0, aliases={"Lower floor"})
+    up = floors.async_create("First floor", level=1, aliases={"Bedrooms"})
+    kitchen = areas.async_create("Kitchen", floor_id=down.floor_id, aliases={"Cookroom"})
+    lounge = areas.async_create("Living room", floor_id=down.floor_id)
+    bed = areas.async_create("Bedroom", floor_id=up.floor_id)
+    landing = areas.async_create("Landing", floor_id=up.floor_id)
+    garden = areas.async_create("Garden", floor_id=down.floor_id)
+    rt.options["outdoor_areas"] = [garden.id]
+    device(hass, kitchen, "light.kitchen_main", "on", "Kitchen ceiling")
+    device(hass, kitchen, "light.kitchen_task", "off", "Kitchen task")
+    device(hass, lounge, "light.lounge_main", "on", "Lounge lamp")
+    device(hass, bed, "light.bed_main", "on", "Bed light")
+    device(hass, landing, "light.landing_main", "off", "Landing light")
+    device(hass, garden, "light.outdoor", "on", "Garden light")
+    device(hass, garden, "binary_sensor.outdoor", "on", "Garden window", "window")
+    device(hass, kitchen, "binary_sensor.kitchen_window", "on", "Kitchen window", "window")
+    device(hass, lounge, "binary_sensor.lounge_window", "off", "Lounge window", "window")
+    device(hass, bed, "binary_sensor.bed_window", "off", "Bedroom window", "window")
+    device(hass, landing, "binary_sensor.landing_window", "off", "Landing window", "window")
+    return SimpleNamespace(turn=turn, provider=provider, actions=actions, rt=rt, down=down, up=up,
+                           kitchen=kitchen, lounge=lounge, bed=bed, landing=landing,
+                           context=Context(user_id=hass_admin_user.id))
+
+
+@pytest.mark.parametrize(("text", "mode", "scope"), [
+    ("Are any lights on upstairs?", "any", "upstairs"),
+    ("Which windows are open downstairs?", "which", "downstairs"),
+    ("How many lights are on in the kitchen?", "many", "kitchen"),
+    ("Are all windows shut upstairs?", "all", "upstairs"),
+    ("Are all lights off on the first floor right now?", "all", "first floor"),
+    ("Which doors are closed in the kitchen at the moment?", "which", "kitchen"),
+    ("How many lights are on right now in the kitchen?", "many", "kitchen"),
+])
+def test_exact_scope_grammar(text, mode, scope):
+    q = facts.requested(text)
+    assert q and q.kind == "list" and q.other == mode and q.scope == scope and q.current
+    assert facts.follow_up("and yesterday?", q) is None
+    assert facts.follow_up("How many times did it open today?", q) is None
+    earlier = facts.requested("How many times did the back door open today?")
+    assert facts.follow_up("And " + text, earlier) is None
+
+
+@pytest.mark.parametrize("text", [
+    "Don't tell me which windows are open downstairs",
+    "Are any lights not on upstairs?",
+    "Which windows are open downstairs and shut them?",
+    "How many lights are on in the kitchen then turn them off?",
+    "How many lights are on in the kitchen turn them off?",
+    "Are all windows shut upstairs or downstairs?",
+    "Are all lights on upstairs tomorrow?",
+    "How many lights were on in the kitchen yesterday?",
+    "Turn off all windows downstairs",
+    "Are all lights open downstairs?",
+    "Which rooms are warmest upstairs?",
+])
+def test_scope_grammar_does_not_capture_other_requests(text):
+    assert facts.requested(text) is None
+
+
+async def ask(h, text, **kwargs):
+    said, _, _ = await h.turn(text, context=kwargs.pop("context", h.context), **kwargs)
+    h.provider.assert_not_awaited()
+    assert not h.actions
+    return said
+
+
+async def test_real_assist_uses_only_explicit_room_and_floor(hass, home, registered_speaker):
+    h = home
+    calls = []
+    stop = hass.bus.async_listen(EVENT_CALL_SERVICE, calls.append)
+    assert await ask(h, "Are any lights on upstairs?") == "Yes. One light upstairs reports on: Bed light."
+    assert await ask(h, "Which windows are open downstairs?") == "One window downstairs reports open: Kitchen window."
+    assert await ask(h, "How many lights are on in the kitchen?") == "One light in the Kitchen reports on."
+    assert await ask(h, "Are all windows shut upstairs?") == "Yes. Both registered windows upstairs report closed."
+    assert await ask(h, "Are all lights off on the first floor?") == "No. One light on the First floor reports on: Bed light."
+    assert await ask(h, "How many lights are off in the Cookroom?") == "One light in the Kitchen reports off."
+    assert await ask(h, "Which windows are closed on the Bedrooms?") == (
+        "Two windows on the First floor report closed: Bedroom window and Landing window.")
+    assert await ask(h, "How many lights are on on the Lower floor?") == "Two lights on the Ground floor report on."
+    device_id, satellite, _ = registered_speaker
+    assert await ask(h, "Are any lights on upstairs?", context=Context(), device=device_id, satellite=satellite) == (
+        "Yes. One light upstairs reports on: Bed light.")
+    assert not calls
+    stop()
+
+
+async def test_all_closed_is_never_claimed_with_unknown_or_stale_reading(hass, home, freezer):
+    h = home
+    for state, extra in (("unknown", {}), ("unavailable", {}), ("off", {"restored": True}),
+                         ("off", {"assumed_state": True}), ("off", {"device_class": "lock"})):
+        attrs = {"friendly_name": "Bedroom window", "device_class": "window", **extra}
+        hass.states.async_set("binary_sensor.bed_window", state, attrs)
+        answer = await ask(h, "Are all windows shut upstairs?")
+        assert not answer.startswith("Yes") and "can't verify all" in answer
+        assert "Bedroom window" not in answer
+    hass.states.async_set("binary_sensor.bed_window", "off", {"friendly_name": "Bedroom window", "device_class": "window"})
+    freezer.tick(timedelta(minutes=31))
+    # Only the landing sent a fresh report, even if the value didn't change.
+    hass.states.async_set("binary_sensor.landing_window", "off", {"friendly_name": "Landing window", "device_class": "window"})
+    answer = await ask(h, "Are all windows shut upstairs?")
+    assert not answer.startswith("Yes") and "can't verify all" in answer
+    hass.states.async_set("binary_sensor.bed_window", "off", {"friendly_name": "Bedroom window", "device_class": "window"})
+    assert await ask(h, "Are all windows shut upstairs?") == "Yes. Both registered windows upstairs report closed."
+
+
+async def test_hidden_unexposed_missing_and_private_are_never_disclosed(hass, home):
+    h = home
+    reg = entity_registry.async_get(hass)
+    hidden = device(hass, h.bed, "binary_sensor.hidden_window", "on", "Hidden secret window", "window")
+    reg.async_update_entity(hidden, hidden_by=entity_registry.RegistryEntryHider.USER)
+    device(hass, h.bed, "binary_sensor.unexposed_window", "on", "Unexposed window", "window", expose=False)
+    device(hass, h.bed, "binary_sensor.missing_window", None, "Missing window", "window")
+    answer = await ask(h, "Are all windows shut upstairs?")
+    assert not answer.startswith("Yes") and "can't verify all" in answer
+    for label in ("Hidden secret", "Unexposed", "Missing"):
+        assert label not in answer
+    answer = await ask(h, "Which windows are open upstairs?")
+    assert answer.startswith("None of the windows I can verify") and "can't verify all" in answer
+    h.rt.profiles.for_area = lambda area: {"private": True} if area == h.bed.id else None
+    assert await ask(h, "Which windows are open in the bedroom?") == "I can't share readings for that room."
+    answer = await ask(h, "Are all windows shut upstairs?")
+    assert not answer.startswith("Yes") and "can't verify all" in answer and "Bedroom" not in answer
+
+
+async def test_scoped_state_respects_actual_entity_read_permission(hass, home):
+    from homeassistant.auth.permissions.const import POLICY_READ
+
+    h = home
+    user = await hass.auth.async_get_user(h.context.user_id)
+    with patch.object(type(user.permissions), "check_entity", autospec=True,
+                      side_effect=lambda _self, eid, policy: eid != "binary_sensor.bed_window" if policy == POLICY_READ else True):
+        answer = await ask(h, "Are all windows shut upstairs?")
+    assert not answer.startswith("Yes") and "can't verify all" in answer and "Bedroom window" not in answer
+
+
+async def test_scope_collisions_never_broaden_to_any_other_device(hass, home):
+    h = home
+    floors, areas = floor_registry.async_get(hass), area_registry.async_get(hass)
+    expected = "I can't identify that room or floor unambiguously. Please name one room or floor explicitly."
+    assert await ask(h, "How many lights are on in the garage?") == expected
+    floors.async_create("Kitchen", level=3)
+    assert await ask(h, "How many lights are on in the kitchen?") == expected
+    areas.async_create("Another cook room", aliases={"Cookroom"})
+    assert await ask(h, "How many lights are on in the Cookroom?") == expected
+    floors.async_create("Duplicate level", level=1)
+    assert await ask(h, "Are any lights on upstairs?") == expected
+
+
+async def test_group_wrappers_and_unrelated_domains_are_not_counted(hass, home):
+    h = home
+    device(hass, h.kitchen, "light.kitchen_group", "on", "Kitchen group", platform="group")
+    device(hass, h.kitchen, "light.kitchen_wrapper", "on", "Another group", entity_id=["light.kitchen_main"])
+    device(hass, h.kitchen, "binary_sensor.motion", "on", "Motion", "motion")
+    device(hass, h.kitchen, "binary_sensor.bolt", "on", "Bolt", "lock")
+    assert await ask(h, "How many lights are on in kitchen?") == "One light in the Kitchen reports on."
+    assert await ask(h, "Which windows are open in kitchen?") == "One window in the Kitchen reports open: Kitchen window."
+
+
+async def test_floor_coverage_includes_real_device_area_and_never_assumes_missing_floor_level(hass, home):
+    h = home
+    reg, devices = entity_registry.async_get(hass), device_registry.async_get(hass)
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    config = MockConfigEntry(domain="test")
+    config.add_to_hass(hass)
+    physical = devices.async_get_or_create(config_entry_id=config.entry_id, identifiers={("test", "actual light")})
+    devices.async_update_device(physical.id, area_id=h.kitchen.id)
+    device(hass, None, "light.device_area_only", "on", "Another light", device_id=physical.id)
+    assert await ask(h, "How many lights are on in kitchen?") == "Two lights in the Kitchen report on."
+    devices.async_update_device(physical.id, area_id=h.bed.id)
+    reg.async_update_entity("light.device_area_only", area_id=h.kitchen.id)
+    h.rt.profiles.for_area = lambda area: {"private": True} if area == h.bed.id else None
+    answer = await ask(h, "How many lights are on in kitchen?")
+    assert answer.startswith("At least one light") and "can't verify all" in answer and "Another light" not in answer
+    floor_registry.async_get(hass).async_create("Unlevelled")
+    assert (await ask(h, "Are any lights on upstairs?")).startswith("I can't identify that room or floor")
+
+
+async def test_empty_scope_and_unapproved_speaker_are_handled_locally(hass, home, registered_speaker):
+    h = home
+    area_registry.async_get(hass).async_create("Empty room")
+    assert await ask(h, "How many lights are on in the Empty room?") == "I don't have usable light readings in the Empty room right now."
+    h.rt.options["history_from_speakers"] = False
+    device_id, satellite, _ = registered_speaker
+    assert await ask(h, "Which windows are open downstairs?", context=Context(), device=device_id, satellite=satellite) == (
+        "Please sign in to Home Assistant to check those device readings.")
+
+
+
+async def test_positional_floor_scope_includes_all_known_above_ground_levels(hass, home):
+    h = home
+    floors, areas = floor_registry.async_get(hass), area_registry.async_get(hass)
+    top = floors.async_create("Second floor", level=2)
+    basement = floors.async_create("Basement", level=-1)
+    attic = areas.async_create("Attic room", floor_id=top.floor_id)
+    storage = areas.async_create("Cellar storage", floor_id=basement.floor_id)
+    device(hass, attic, "light.attic_main", "on", "Attic light")
+    device(hass, storage, "light.cellar_main", "on", "Cellar light")
+    assert await ask(h, "Which lights are on upstairs?") == "Two lights upstairs report on: Attic light and Bed light."
+    assert await ask(h, "How many lights are on downstairs?") == "Two lights downstairs report on."
+
+
+async def test_partial_positive_result_is_a_lower_bound_not_exact_count(hass, home):
+    h = home
+    hass.states.async_set("binary_sensor.bed_window", "on", {"friendly_name": "Bedroom window", "device_class": "window"})
+    device(hass, h.landing, "binary_sensor.unknown_window", "unavailable", "Unavailable window", "window")
+    answer = await ask(h, "How many windows are open upstairs?")
+    assert answer == "At least one window upstairs reports open. I can't verify all devices in that scope."
+    answer = await ask(h, "Are all windows shut upstairs?")
+    assert answer.startswith("No. One window upstairs reports open: Bedroom window.") and "can't verify all" in answer
+
+
+@pytest.mark.parametrize("asked", [
+    "And yesterday?", "And turn them off?", "And the other one?",
+    "And upstairs or downstairs?", "And which windows are closed upstairs?",
+    "How many times did it open today?",
+])
+def test_scope_followup_does_not_repurpose_other_requests(asked):
+    prior = facts.requested("Which windows are open downstairs?")
+    assert facts.follow_up(asked, prior) is None
+
+
+async def test_scoped_local_followup_rechecks_new_floor_or_room(hass, home):
+    reply, _, cid = await home.turn("Which windows are open downstairs?", context=home.context)
+    assert "Kitchen window" in reply
+    reply, _, cid = await home.turn("And upstairs?", context=home.context, cid=cid)
+    assert reply == "None of the windows I can verify upstairs report open."
+    home.provider.assert_not_awaited()
+    hass.states.async_set("binary_sensor.bed_window", "on",
+                          {"friendly_name": "Bedroom window", "device_class": "window"})
+    reply, _, cid = await home.turn("And in the bedroom?", context=home.context, cid=cid)
+    assert reply == "One window in the Bedroom reports open: Bedroom window."
+    home.provider.assert_not_awaited()
+    assert not home.actions

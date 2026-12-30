@@ -2709,5 +2709,8 @@
  "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Câu trả lời cục bộ, làm rõ theo phòng và tự kiểm tra sử dụng bằng chứng đáng tin cậy hơn.",
  "Local humidity comparisons use verified room readings.": "So sánh độ ẩm cục bộ sử dụng số đo phòng đã được xác minh.",
  "Conversation corrections and action follow-through stay with the matching request.": "Việc sửa nội dung hội thoại và theo dõi hành động luôn gắn với yêu cầu tương ứng.",
- "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Việc sử dụng bộ nhớ chỉ được tính khi thông tin được cung cấp, và truy vấn lịch sử thất bại sẽ giữ lại câu trả lời chưa chắc chắn."
+ "Memory use is counted only when offered, and failed history lookups hold back uncertain replies.": "Việc sử dụng bộ nhớ chỉ được tính khi thông tin được cung cấp, và truy vấn lịch sử thất bại sẽ giữ lại câu trả lời chưa chắc chắn.",
+ "Current room readings and comparisons support local follow-ups, and device state questions can target rooms or floors.": "Số đo và so sánh phòng hiện tại hỗ trợ câu hỏi tiếp nối cục bộ, còn trạng thái thiết bị có thể được truy vấn theo phòng hoặc tầng.",
+ "Historical replies are held back when evidence clearly contradicts the requested device or period.": "Câu trả lời về lịch sử được giữ lại khi bằng chứng rõ ràng mâu thuẫn với thiết bị hoặc khoảng thời gian được yêu cầu.",
+ "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Các yêu cầu độc lập về chuyện cười, chính tả và tính toán có thể dùng ít công cụ gia đình hơn."
 }

@@ -3,7 +3,7 @@
 A cheap model answers better and faster with a dozen tools than with forty, and the tools' descriptions are most of
 what it reads each turn. Plain word matching, no AI. Memory, corrections, "why" and follow-ups are always included.
 A plain device command ("turn the kitchen light off") gets only what a command can need, since Home Assistant's own
-tools do the work; chat ("tell me a joke") gets the always-on ones; anything that doesn't clearly match a topic gets
+tools do the work; most chat gets the always-on ones, while strictly standalone simple chat needs even fewer; anything that doesn't clearly match a topic gets
 every tool but the specialists (books, recipes, parties, rules…), which come in when their own words are said. The
 topics picked for a conversation carry on to its next turn, so a bare "yes" or "the kitchen" still has the tools the
 question before it needed, and a "yes" with nothing before it gets everything.
@@ -68,6 +68,56 @@ CHAT = re.compile(
     r"[.!? ]*$",
     re.I)
 GAME_TOOLS = {"sentient_game", "sentient_game_set", "sentient_game_log"}
+
+# CHAT above is intentionally broad for normal focus, not proof that a request
+# is independent of the house. Only exact, self-contained wording gets this
+# smaller tool set; never arbitrary "what is..." or a riddle/game.
+_CHAT_NUMBER = r"[+-]?\d{1,9}(?:\.\d{1,4})?"
+_CHAT_NUMBER_WORD = (r"(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
+                     r"thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)")
+_CHAT_OPERAND = rf"(?:{_CHAT_NUMBER}|{_CHAT_NUMBER_WORD})"
+SMALL_CHAT = re.compile(
+    r"(?:tell me a joke|give me a joke|(?:say|tell me) something funny|"
+    r"how (?:do you|to) spell [a-z]{1,35}|"
+    rf"what(?:'s| is) {_CHAT_OPERAND} (?:plus|minus|times|multiplied by|divided by|[+*/×÷x-]) {_CHAT_OPERAND}|"
+    rf"what(?:'s| is) {_CHAT_NUMBER}[+*/×÷-]{_CHAT_NUMBER})"
+    r"[.!? ]*$", re.I)
+SMALL_CHAT_TOOLS = {
+    # Preserve the conversation policy, standing preferences, due social
+    # follow-ups and the option to check an unsure answer. Other tools are
+    # still advertised normally on the next explicit request.
+    "sentient_session", "sentient_recall", "sentient_correction",
+    "sentient_remember", "sentient_ask_later", "sentient_search",
+}
+
+
+def standalone_small_chat(text, *, log, session, meta, rt, available, language):
+    """Reduce only an explicit English request with no evidence of an ongoing task."""
+    if not text or not SMALL_CHAT.fullmatch(text.strip()) or not (language or "").lower().startswith("en"):
+        return False
+    if any(meta.get(key) for key in ("carried", "carry_kind", "overheard", "voice_id_block")):
+        return False
+    if log is not None:
+        turns = [item for item in log.content if getattr(item, "role", "") != "system"]
+        if (len(turns) != 1 or getattr(turns[0], "role", "") != "user"
+                or getattr(turns[0], "content", None) != text):
+            return False
+    if session is not None and (session.turn > 1 or any(getattr(session, name, None) for name in (
+            "pending", "question", "clarification", "correction", "follow_up_context", "resume_context", "resumed_from",
+            "investigation", "request_evidence", "native_evidence"))):
+        return False
+    if ("sentient_game_set" in available or getattr(getattr(rt, "teacher", None), "lesson", None)
+            or getattr(rt, "alarm_confirmations", None) or getattr(rt.speech, "_questions", None)):
+        return False
+    # A routine/alias may be literally named "Tell me a joke". Retain the old
+    # route for every possible whole-word match, even if more than one fits.
+    from .shortcuts import _norm
+
+    want = _norm(text)
+    if any(name and (f" {name} " in f" {want} " or f" {want} " in f" {name} ")
+           for item in rt.shortcuts.items.values() for name in item.names()):
+        return False
+    return True
 
 PERSONAL_ZONE_REQUEST = (
     r"\b(?:remind|notify|alert|tell|let) me\b[^.!?]*\b(?:when|once|next time)\b[^.!?]*"
@@ -240,13 +290,14 @@ class Focus:
         self._last: OrderedDict[str, set[str]] = OrderedDict()
 
     def tools_for(self, text: str | None, conversation_id: str | None = None,
-                  available: "set[str] | None" = None) -> set[str] | None:
+                  available: "set[str] | None" = None, *, standalone_chat: bool = False) -> set[str] | None:
         """The tool names to offer, or None for every tool.
 
         Given the names of the tools there are (``available``), a request that matches no topic gets every one of
-        them but the specialists, chat gets just the always-on ones, and a story game in play keeps its tools.
+        them but the specialists, ordinary chat gets the always-on ones, and a story game in play keeps its tools.
+        The API can additionally identify a proven standalone simple chat request; those get only its essentials.
         """
-        wanted = self._wanted(text, conversation_id)
+        wanted = self._wanted(text, conversation_id, standalone_chat=standalone_chat)
         if available is None:
             return None if wanted is _UNMATCHED else wanted
         if wanted is _UNMATCHED:
@@ -255,7 +306,7 @@ class Focus:
             wanted = set(wanted) | GAME_TOOLS  # a game is on: "turn left" or "stop the game" still reaches it
         return wanted
 
-    def _wanted(self, text: str | None, conversation_id: str | None):
+    def _wanted(self, text: str | None, conversation_id: str | None, *, standalone_chat: bool = False):
         if not text:
             return None
         topics = {name for name, (words, _tools) in TOPICS.items() if words.search(text)}
@@ -278,6 +329,8 @@ class Focus:
                 return None  # a bare "yes" with nothing remembered before it: it could be to anything, so everything
             if COMMAND.search(text):
                 return set(COMMAND_TOOLS)  # "turn the kitchen light off": Home Assistant's own tools do that
+            if standalone_chat and not before and SMALL_CHAT.fullmatch(text.strip()):
+                return set(SMALL_CHAT_TOOLS)
             if CHAT.search(text.strip()):
                 return set(ALWAYS)  # "tell me a joke": nothing of the house is needed
             return _UNMATCHED  # nothing clearly matched: don't guess, offer everything but the specialists
