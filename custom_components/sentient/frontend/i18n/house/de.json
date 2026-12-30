@@ -2751,5 +2751,6 @@
  "Too many items": "Zu viele Gegenstände",
  "Exterior wall colours": "Farben der Aussenwände",
  "Roof colours": "Dachfarben",
- "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Gestalten Sie Außenwände, Dach und Garten farblich und finden Sie weitere Gegenstände im durchsuchbaren Objektkatalog."
+ "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Gestalten Sie Außenwände, Dach und Garten farblich und finden Sie weitere Gegenstände im durchsuchbaren Objektkatalog.",
+ "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Einfache Terminübersichten und Befehle für namentlich benannte Leuchten mit Rückgängig-Funktion können jetzt lokal ohne KI-Anfrage verarbeitet werden."
 }

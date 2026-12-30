@@ -2751,5 +2751,6 @@
  "Too many items": "物品太多",
  "Exterior wall colours": "外牆顏色",
  "Roof colours": "屋頂顏色",
- "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "為外牆、屋頂和花園選擇顏色，並在可搜尋的物品目錄中找到更多物件。"
+ "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "為外牆、屋頂和花園選擇顏色，並在可搜尋的物品目錄中找到更多物件。",
+ "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "簡單的行程簡報和支援復原的指定燈具指令現在可在本機處理，無需呼叫AI。"
 }

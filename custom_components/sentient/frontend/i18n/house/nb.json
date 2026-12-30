@@ -2751,5 +2751,6 @@
  "Too many items": "For mange gjenstander",
  "Exterior wall colours": "Farger på yttervegger",
  "Roof colours": "Takfarger",
- "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Mal yttervegger, tak og hage, og finn flere gjenstander i den søkbare katalogen."
+ "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Mal yttervegger, tak og hage, og finn flere gjenstander i den søkbare katalogen.",
+ "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Enkle kalenderoppsummeringer og navngitte lyskommandoer med Angre kan nå håndteres lokalt uten en KI-forespørsel."
 }

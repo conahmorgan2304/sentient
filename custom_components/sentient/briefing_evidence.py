@@ -24,6 +24,29 @@ _SENTENCE = re.compile(r".+?(?:[.!?;]+(?=\s|$)|$)", re.S)
 _EVENT = re.compile(r"^(?P<title>.+) \((?P<when>[^()]*)\)$")
 
 
+def ready_calendar_facts(facts: dict[str, Any]) -> dict[str, Any]:
+    """Prepare factual calendar/reminder clauses without doing date maths.
+
+    The original gathered facts remain untouched for the evidence checker.
+    Only recognise the exact formats gather_briefing supplies; unexpected rows
+    remain verbatim. A local model can copy a ready clause rather than assemble
+    one from nested data or turn a reminder into an appointment.
+    """
+    result = dict(facts)
+    if isinstance(events := facts.get("calendar_next_24h"), list):
+        result["calendar_next_24h"] = [
+            f'{match["title"]} is {match["when"]}.' if isinstance(item, str) and (match := _EVENT.fullmatch(item))
+            else item for item in events
+        ]
+    if isinstance(reminders := facts.get("reminders_today"), list):
+        prepared = []
+        for item in reminders:
+            title, sep, when = item.rpartition(" at ") if isinstance(item, str) else ("", "", "")
+            prepared.append(f"The reminder for {title} is at {when}." if sep and title and when else item)
+        result["reminders_today"] = prepared
+    return result
+
+
 def _clock(text: str) -> set[int]:
     values = set()
     for match in _CLOCK.finditer(text):
@@ -40,6 +63,72 @@ def _clock(text: str) -> set[int]:
 
 def _days(text: str) -> set[str]:
     return {m.casefold() for m in _DAY.findall(text)}
+
+
+# describe_when supplies this exact local-day/start/end format. Keep each
+# clock associated with its own day rather than comparing independent sets
+# (which would allow tomorrow's end time to be used today).
+_TIMED_EVENT = re.compile(
+    r"^(?P<day>today|tomorrow|yesterday)(?: at)? (?P<start>\d{2}:\d{2})"
+    r"(?: until (?:(?P<end_day>today|tomorrow|yesterday) )?(?P<end>\d{2}:\d{2}))?$", re.I)
+
+
+def _event_clock_pairs(when: str) -> set[tuple[str, int]] | None:
+    match = _TIMED_EVENT.fullmatch(when)
+    if not match:
+        return None
+    start, end = _clock(match["start"]), _clock(match["end"] or "")
+    if len(start) != 1 or (match["end"] and len(end) != 1):
+        return None
+    day = match["day"].casefold()
+    pairs = {(day, clock) for clock in start}
+    pairs.update(((match["end_day"] or day).casefold(), clock) for clock in end)
+    return pairs
+
+
+
+def deterministic_schedule_briefing(facts: dict[str, Any]) -> str | None:
+    """Speak a wholly grounded, short English schedule without a model.
+
+    Only use this when the entire selected content is a known calendar or
+    reminder briefing. Unknown rows, other household sections and lengthy
+    briefings still need the ordinary path. Never infer an all-clear.
+    """
+    if set(facts) - {"calendar_next_24h", "calendar_coverage",
+                     "calendar_note", "reminders_today"}:
+        return None
+    coverage = facts.get("calendar_coverage")
+    if coverage not in ("complete", "partial", None):
+        return None
+    events = facts.get("calendar_next_24h", [])
+    reminders = facts.get("reminders_today", [])
+    if not isinstance(events, list) or not isinstance(reminders, list):
+        return None
+    if events and coverage is None:
+        return None
+    if facts.get("calendar_note") and coverage != "partial":
+        return None
+    clauses = []
+    for item in events:
+        match = _EVENT.fullmatch(item) if isinstance(item, str) else None
+        if not match:
+            return None
+        when = match["when"]
+        if (_event_clock_pairs(when) is None
+                and not re.fullmatch(r"(?:today|tomorrow|yesterday)(?: to (?:today|tomorrow|yesterday))?, all day", when, re.I)):
+            return None
+        clauses.append(f'{match["title"]} is {when}.')
+    for item in reminders:
+        title, sep, when = item.rpartition(" at ") if isinstance(item, str) else ("", "", "")
+        if not sep or not title or len(_clock(when)) != 1 or _days(when) != {"today"}:
+            return None
+        clauses.append(f"The reminder for {title} is at {when}.")
+    if coverage == "partial":
+        clauses.append("The calendar check is incomplete.")
+    # Retain all gathered schedule content or do not use the short path at all.
+    if not 1 <= len(clauses) <= 4:
+        return None
+    return " ".join(clauses)
 
 
 def _contains(text: str, title: str) -> bool:
@@ -108,7 +197,13 @@ def check(text: str, facts: dict[str, Any]) -> bool | None:
             # event was intended or compare days/times if they are unstated.
             comparable = [w for w in matching if (not clocks or _clock(w)) and (not days or _days(w))]
             if comparable:
-                if not any((not clocks or clocks <= _clock(w)) and (not days or days <= _days(w)) for w in comparable):
+                def matches(when):
+                    pairs = _event_clock_pairs(when)
+                    if pairs is not None and clocks and days:
+                        return (next(iter(days)), next(iter(clocks))) in pairs
+                    return (not clocks or clocks <= _clock(when)) and (not days or days <= _days(when))
+
+                if not any(matches(w) for w in comparable):
                     return False
                 checked = True
                 calendar_claim = True

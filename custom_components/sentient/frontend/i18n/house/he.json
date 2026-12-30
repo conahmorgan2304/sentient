@@ -2751,5 +2751,6 @@
  "Too many items": "יותר מדי פריטים",
  "Exterior wall colours": "צבעי הקירות החיצוניים",
  "Roof colours": "צבעי הגג",
- "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "צבעו את הקירות החיצוניים, הגג והגינה ומצאו חפצים נוספים בקטלוג הפריטים הניתן לחיפוש."
+ "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "צבעו את הקירות החיצוניים, הגג והגינה ומצאו חפצים נוספים בקטלוג הפריטים הניתן לחיפוש.",
+ "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "ניתן כעת לטפל מקומית בסיכומי לוח זמנים פשוטים ובפקודות לתאורה בשם עם ביטול פעולה, ללא בקשה לבינה מלאכותית."
 }

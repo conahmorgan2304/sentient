@@ -2751,5 +2751,6 @@
  "Too many items": "Πάρα πολλά αντικείμενα",
  "Exterior wall colours": "Χρώματα εξωτερικών τοίχων",
  "Roof colours": "Χρώματα στέγης",
- "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Χρωματίστε τους εξωτερικούς τοίχους, τη στέγη και τον κήπο και βρείτε περισσότερα αντικείμενα στον κατάλογο με δυνατότητα αναζήτησης."
+ "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Χρωματίστε τους εξωτερικούς τοίχους, τη στέγη και τον κήπο και βρείτε περισσότερα αντικείμενα στον κατάλογο με δυνατότητα αναζήτησης.",
+ "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Οι απλές ενημερώσεις προγράμματος και οι εντολές για συγκεκριμένα φώτα με αναίρεση μπορούν πλέον να εκτελούνται τοπικά χωρίς αίτημα τεχνητής νοημοσύνης."
 }

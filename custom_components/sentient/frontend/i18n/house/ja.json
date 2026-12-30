@@ -2751,5 +2751,6 @@
  "Too many items": "アイテムが多すぎます",
  "Exterior wall colours": "外壁の色",
  "Roof colours": "屋根の色",
- "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "外壁、屋根、庭を好みの色に変更し、検索できるアイテムカタログでさらに多くの物を見つけられます。"
+ "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "外壁、屋根、庭を好みの色に変更し、検索できるアイテムカタログでさらに多くの物を見つけられます。",
+ "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "簡単な予定の概要と名前を指定した照明の操作（元に戻す機能付き）を、AIリクエストなしでローカル処理できるようになりました。"
 }

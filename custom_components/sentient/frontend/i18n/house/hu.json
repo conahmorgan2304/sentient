@@ -2751,5 +2751,6 @@
  "Too many items": "Túl sok tárgy",
  "Exterior wall colours": "Külső falak színei",
  "Roof colours": "Tetőszínek",
- "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Fesse át a külső falakat, a tetőt és a kertet, és keressen további tárgyakat a kereshető katalógusban."
+ "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Fesse át a külső falakat, a tetőt és a kertet, és keressen további tárgyakat a kereshető katalógusban.",
+ "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Az egyszerű naptári összefoglalók és a név szerint megadott lámpák visszavonható parancsai már helyben, MI-kérés nélkül kezelhetők."
 }

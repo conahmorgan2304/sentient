@@ -1435,6 +1435,7 @@
  "Side table",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.",
  "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.",
+ "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.",
  "Simple trampoline",
  "Since-yesterday questions use the correct local midnight when the clocks change.",
  "Skipped wording: {a} questions, timed or long · {b} negated or combined · {c} not a clear off request",

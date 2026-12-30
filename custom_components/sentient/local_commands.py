@@ -264,6 +264,48 @@ def request(hass: HomeAssistant, text: str) -> tuple[str, str] | None:
     return entity_id, power
 
 
+# Exact, standalone light commands that can use the existing guarded session
+# and its receipt-backed undo. Never broaden an alias, room or plural request.
+_GUARDED_POWER_UNSAFE = re.compile(r"\b(?:no|not|never|don['’]?t|except|instead|unless|if|all|both|later|tomorrow|tonight)\b", re.I)
+_GENERIC_LIGHT = {"light", "lights", "lamp", "lamps", "it", "this", "that"}
+
+
+def guarded_light_request(hass: HomeAssistant, rt, text: str):
+    """A single explicitly named registered light, or None. No new control authority."""
+    from homeassistant.helpers import entity_registry
+
+    from .door_history import WRAPPERS
+    from .instant import _one_entity
+    from .voice_locale import clean
+
+    if not isinstance(text, str) or not 0 < len(text) <= 120 or _GUARDED_POWER_UNSAFE.search(text):
+        return None
+    raw = text.strip(" .!?")
+    # A trailing courtesy is fine. Multiple clauses or an aside are not a
+    # standalone guarded action, even if the generic local parser is lenient.
+    raw = re.sub(r", (?=(?:please|thanks|thank you|cheers)$)", " ", raw, flags=re.I)
+    if any(mark in raw for mark in (";", ",", "\n", ".", "!", "?")):
+        return None
+    said = plainly(text)
+    match = power_request(said)
+    if match is None or match["power"] not in ("on", "off") or clean(match["target"]) in _GENERIC_LIGHT:
+        return None
+    named = request(hass, said)
+    if named is None or not named[0].startswith("light."):
+        return None
+    # The ordinary parser already proves an exposed exact name/alias. Also
+    # reject hidden, unavailable or missing registered collisions, private
+    # rooms/devices, sensitive names and groups using the current-state resolver.
+    state = _one_entity(hass, rt, match["target"])
+    if state is None or state.entity_id != named[0] or state.state not in ("on", "off"):
+        return None
+    entry = entity_registry.async_get(hass).async_get(state.entity_id)
+    if entry is None or entry.platform in WRAPPERS or entry.entity_category:
+        return None
+    binding = (entry.id, entry.platform, entry.unique_id, entry.config_entry_id, entry.device_id)
+    return state.entity_id, named[1], binding
+
+
 def _power_job(hass: HomeAssistant, entity_id: str | None, power: str) -> Job | None:
     state = hass.states.get(entity_id) if entity_id else None
     if state is None or power not in LANE.get(state.domain, ()) or state.state not in ("on", "off"):

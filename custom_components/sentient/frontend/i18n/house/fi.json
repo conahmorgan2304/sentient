@@ -2751,5 +2751,6 @@
  "Too many items": "Liikaa esineitä",
  "Exterior wall colours": "Ulkoseinien värit",
  "Roof colours": "Katon värit",
- "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Maalaa ulkoseinät, katto ja puutarha ja löydä lisää esineitä haettavasta esineluettelosta."
+ "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Maalaa ulkoseinät, katto ja puutarha ja löydä lisää esineitä haettavasta esineluettelosta.",
+ "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Yksinkertaiset aikataulukatsaukset ja nimettyjen valojen kumottavat komennot voidaan nyt käsitellä paikallisesti ilman tekoälypyyntöä."
 }
