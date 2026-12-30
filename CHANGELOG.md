@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.44.1
+
+- **Repair evidence:** require two same-fault, same-configuration and same-source sustained recoveries before trust can rise; invalidate evidence on recurrence or a changed configuration. Existing confirmation and protected-device safeguards remain.
+- **Opening forecasts:** score pre-event forecasts against later verified contact transitions: hits, misses, false alarms, correctly quiet windows and unverified results. Distinguish this from retrospective household familiarity.
+- **Mind:** show prospective forecast evidence and pending windows without claiming certainty, identifying people or issuing additional alerts.
+
 ## 2.44.0
 
 - **Local AI:** share admission for explicit and backup requests using the same known runner, preserve actual failures and watchdog handling, and do not retry in the cloud solely because of contention.

@@ -2008,5 +2008,9 @@
  "Synthetic local fixtures": "কৃত্রিম স্থানীয় পরীক্ষার উদাহরণ",
  "Today and tomorrow": "আজ ও আগামীকাল",
  "Uncertain changes must be retained": "অনিশ্চিত পরিবর্তন রাখতে হবে",
- "Waste and collection words": "বর্জ্য ও সংগ্রহের শব্দ"
+ "Waste and collection words": "বর্জ্য ও সংগ্রহের শব্দ",
+ "Familiarity: {a} of today's changes": "পরিচিতি: আজকের পরিবর্তনের {a}",
+ "Forecasts of reported openings (learning only)": "রিপোর্ট করা খোলার পূর্বাভাস (শুধু শেখার জন্য)",
+ "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "কেবল সেন্সরের রিপোর্ট: {a} যাচাই করা সময়সীমা · {b} অপেক্ষমাণ · প্রতিটি {c} মিনিট",
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} সঠিক পূর্বাভাস · {b} ভুল সতর্কতা · {c} বাদ পড়া ঘটনা · {d} সঠিকভাবে শান্ত · {e} অযাচাইকৃত"
 }

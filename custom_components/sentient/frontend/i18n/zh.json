@@ -2008,5 +2008,9 @@
  "Synthetic local fixtures": "合成本地测试案例",
  "Today and tomorrow": "今天和明天",
  "Uncertain changes must be retained": "必须保留不确定的变更",
- "Waste and collection words": "垃圾与收集词汇"
+ "Waste and collection words": "垃圾与收集词汇",
+ "Familiarity: {a} of today's changes": "熟悉程度：今日变化的 {a}",
+ "Forecasts of reported openings (learning only)": "已报告的开启预测（仅供学习）",
+ "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "仅限传感器报告：{a} 个已验证时段 · {b} 个待验证 · 每段 {c} 分钟",
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} 次命中 · {b} 次误报 · {c} 次漏报开启 · {d} 个正确预测为无开启的时段 · {e} 个未验证"
 }

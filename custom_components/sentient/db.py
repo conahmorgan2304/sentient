@@ -372,9 +372,16 @@ class Database:
     def set_kv(conn: sqlite3.Connection, key: str, value: Any) -> None:
         conn.execute("INSERT OR REPLACE INTO kv (key, value) VALUES (?, ?)", (key, json.dumps(value, default=str)))
 
-    @staticmethod
-    def set_kv_text(conn: sqlite3.Connection, key: str, text: str) -> None:
+    def set_kv_text(self, conn: sqlite3.Connection, key: str, text: str) -> None:
         """Already serialised (in the event loop, so nothing changes while it's written)."""
+        if key == "expectations" and self.forgotten:
+            from .opening_forecasts import forget_dump
+
+            model = json.loads(text)
+            for start, end, scope in self.forgotten:
+                if scope == "all":
+                    forget_dump(model.get("forward_openings"), start, end)
+            text = json.dumps(model)
         conn.execute("INSERT OR REPLACE INTO kv (key, value) VALUES (?, ?)", (key, text))
 
     def reconcile_fact_copies(self, conn: sqlite3.Connection, live_refs: set[str]) -> int:
@@ -401,6 +408,14 @@ class Database:
         from . import life
 
         gone["life_days"] = life.forget(conn, start, end)
+        # The new forecast receipts are timestamped observations. Delete their
+        # overlapping windows before clearing the durable forget request.
+        model = self.get_kv(conn, "expectations")
+        if isinstance(model, dict) and "forward_openings" in model:
+            from .opening_forecasts import forget_dump
+
+            forget_dump(model["forward_openings"], start, end)
+            self.set_kv(conn, "expectations", model)
         for kind in ("conversation", "timeline"):
             refs = [r[0] for r in conn.execute("SELECT ref, ts FROM memories WHERE kind = ?", (kind,))
                     if (t := _epoch(r[1])) is not None and start <= t <= end]

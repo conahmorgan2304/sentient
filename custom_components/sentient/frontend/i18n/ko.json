@@ -2008,5 +2008,9 @@
  "Synthetic local fixtures": "합성 로컬 테스트 사례",
  "Today and tomorrow": "오늘과 내일",
  "Uncertain changes must be retained": "불확실한 변경 사항은 유지해야 함",
- "Waste and collection words": "쓰레기와 수거 관련 단어"
+ "Waste and collection words": "쓰레기와 수거 관련 단어",
+ "Familiarity: {a} of today's changes": "익숙함: 오늘 변화의 {a}",
+ "Forecasts of reported openings (learning only)": "보고된 열림 예측 (학습 전용)",
+ "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "센서 보고만 사용: 검증된 구간 {a}개 · 대기 {b}개 · 각 {c}분",
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "적중 {a}회 · 오경보 {b}회 · 놓친 열림 {c}회 · 조용함 예측 적중 {d}회 · 미검증 {e}회"
 }

@@ -3212,7 +3212,7 @@
       }
     }
 
-    // HOW I'M LEARNING: how much of the day it expected, how its remarks and actions landed, AI calls saved
+    // HOW I'M LEARNING: retrospective familiarity, prospective opening forecasts, outcomes and AI calls saved
     _drawBrain() {
       const el = this._$("mlearn");
       if (!el) return;
@@ -3223,13 +3223,24 @@
       const p = b.prediction || {}, o = b.outcome || {}, ind = b.independence || {};
       const rings = [];
       const ring = (v) => `<span class="ring" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/>${v ? `<circle class="v" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="${Math.min(100, v)} 100"/>` : ""}</svg><i>${v == null ? "—" : `${v}<small>%</small>`}</i></span>`;
-      // how well it saw each day coming, day by day
+      // retrospective familiarity, day by day (not a forward prediction score)
       const days = (b.trend || []).map((t) => t.percent).filter((v) => v != null);
       const low = Math.min(...days), tall = Math.max(8, Math.max(...days) - low);
       const spot = (v, i) => `${(i / (days.length - 1) * 100).toFixed(1)} ${(34 - (v - low) / tall * 28).toFixed(1)}`;
       const trend = days.length > 2 ? `<div class="ltrend" aria-hidden="true"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path class="a" d="M0 40L${days.map(spot).join("L")}L100 40Z"/><path class="l" d="M${days.map(spot).join("L")}"/></svg><i style="top:${(34 - (days.at(-1) - low) / tall * 28) / 40 * 100}%"></i></div>` : "";
       const rows = [];
-      rings.push(`<div class="lg">${ring(p.percent)}<b class="wrap">${esc(sentence("Expected {a} of today's changes", pct(p.percent)))}<small>${b.warming ? "warming up from history…" : `${esc(sentence("{a} judged", p.judged || 0))}${(b.trend || []).length > 1 ? ` · ${esc(sentence("{a}% → {b}% over {c} days", b.trend[0].percent, b.trend[b.trend.length - 1].percent, b.trend.length))}` : ""}`}</small></b></div>`);
+      rings.push(`<div class="lg">${ring(p.percent)}<b class="wrap">${esc(sentence(T("Familiarity: {a} of today's changes"), pct(p.percent)))}<small>${b.warming ? "warming up from history…" : `${esc(sentence("{a} judged", p.judged || 0))}${(b.trend || []).length > 1 ? ` · ${esc(sentence("{a}% → {b}% over {c} days", b.trend[0].percent, b.trend[b.trend.length - 1].percent, b.trend.length))}` : ""}`}</small></b></div>`);
+      const f = b.forward_openings;
+      if (this._hass?.user?.is_admin && !this._innerScope().guest && b.expectations_on && b.ledger_on
+          && f?.kind === "reported_contact_openings" && f.outcomes) {
+        const count = (v) => Number.isSafeInteger(v) && v >= 0 ? v : 0;
+        const [hit, falseAlarm, miss, clear, unverified] = ["hit", "false_alarm", "miss", "clear", "unverified"].map((k) => count(f.outcomes[k]));
+        const info = sentence(T("Sensor reports only: {a} verified windows · {b} pending · {c} min each"),
+          hit + falseAlarm + miss + clear, count(f.pending), count(f.horizon_minutes));
+        const outcomes = sentence(T("{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified"),
+          hit, falseAlarm, miss, clear, unverified);
+        rows.push(`<div class="r" data-opening-forecasts><ha-icon icon="mdi:chart-timeline-variant"></ha-icon><b class="wrap" data-no-i18n>${esc(T("Forecasts of reported openings (learning only)"))}<small>${esc(info)}<br>${esc(outcomes)}</small></b></div>`);
+      }
       if ((p.surprises || []).length) rows.push(`<div class="r warn"><ha-icon icon="mdi:alert-decagram-outline"></ha-icon><b class="wrap">Surprises today<small data-no-i18n>${esc(p.surprises.slice(-3).map((x) => sentence(T("{a} {b} at {c}"), x.name || x.entity, stateLabel(this._hass, x.entity, x.new), hm(x.ts * 1000))).join(" · "))}</small></b></div>`);
       rings.push(`<div class="lg">${ring(o.percent)}<b class="wrap">${esc(sentence("Reactions: {a} went well", pct(o.percent)))}<small>${esc(sentence("{a} acted on", o.good || 0))} · ${esc(sentence("{a} put straight back (30 days)", o.bad || 0))}</small></b></div>`);
       rings.push(`<div class="lg">${ring(ind.percent)}<b class="wrap">${esc(sentence("Without the AI: {a}", pct(ind.percent)))}<small>${esc(sentence("{a} saved today", ind.without_ai || 0))} · ${esc(sentence("{a} AI calls", ind.ai_calls ?? "?"))}${b.gating === "watch" && b.would_skip ? ` · ${esc(sentence("skipping the usual would save {a}", b.would_skip))}` : ""}${b.gating === "watch" && b.gating_evidence?.quiet_percent != null ? ` · ${esc(sentence("the AI stayed quiet about {a} of them", pct(b.gating_evidence.quiet_percent)))}` : ""}</small></b></div>`);

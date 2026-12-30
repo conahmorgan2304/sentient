@@ -2728,5 +2728,6 @@
  "Reflexes explains why requests do or do not teach a shortcut.": "Refleksit selittävät, miksi pyyntö opettaa oikopolun tai ei.",
  "Mind compares verified self-tests and shows why shadow learning is waiting.": "Mieli vertailee varmennettuja itsetestejä ja näyttää, miksi varjotilassa oppiminen odottaa.",
  "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "Kameran toisto näyttää alkuperäisen havainnon ja tarkistuksen erikseen, ja yksinkertaisiin laskuihin voi vastata paikallisesti.",
- "Local AI can test more kinds of work, and a game no longer interrupts unrelated requests from another speaker.": "Paikallinen tekoäly voi testata useampia tehtävätyyppejä, eikä peli enää häiritse toisesta kaiuttimesta tulevia asiaankuulumattomia pyyntöjä."
+ "Local AI can test more kinds of work, and a game no longer interrupts unrelated requests from another speaker.": "Paikallinen tekoäly voi testata useampia tehtävätyyppejä, eikä peli enää häiritse toisesta kaiuttimesta tulevia asiaankuulumattomia pyyntöjä.",
+ "Mind measures predictions made before an event, and repairs only gain trust after a lasting, verified recovery.": "Mind mittaa ennen tapahtumaa tehtyjä ennusteita, ja korjaukset saavat luottamusta vasta pysyvän, varmennetun palautumisen jälkeen."
 }

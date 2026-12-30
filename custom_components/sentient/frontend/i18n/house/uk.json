@@ -2728,5 +2728,6 @@
  "Reflexes explains why requests do or do not teach a shortcut.": "Рефлекси пояснюють, чому запит навчає або не навчає скороченій команді.",
  "Mind compares verified self-tests and shows why shadow learning is waiting.": "Розум порівнює перевірені самотести й показує, чому навчання в тіньовому режимі чекає.",
  "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "Відтворення з камер показує окремо початкове виявлення й оцінку, а прості обчислення можна виконувати локально.",
- "Local AI can test more kinds of work, and a game no longer interrupts unrelated requests from another speaker.": "Локальний ШІ може тестувати більше типів завдань, а гра більше не перериває сторонні запити з іншої колонки."
+ "Local AI can test more kinds of work, and a game no longer interrupts unrelated requests from another speaker.": "Локальний ШІ може тестувати більше типів завдань, а гра більше не перериває сторонні запити з іншої колонки.",
+ "Mind measures predictions made before an event, and repairs only gain trust after a lasting, verified recovery.": "Mind вимірює прогнози, зроблені до події, а виправлення здобувають довіру лише після стійкого перевіреного відновлення."
 }

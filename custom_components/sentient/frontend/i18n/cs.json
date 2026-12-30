@@ -2008,5 +2008,9 @@
  "Synthetic local fixtures": "Syntetické místní testy",
  "Today and tomorrow": "Dnes a zítra",
  "Uncertain changes must be retained": "Nejisté změny je třeba zachovat",
- "Waste and collection words": "Slova o odpadu a svozu"
+ "Waste and collection words": "Slova o odpadu a svozu",
+ "Familiarity: {a} of today's changes": "Známé změny: {a} dnešních změn",
+ "Forecasts of reported openings (learning only)": "Předpovědi hlášených otevření (pouze učení)",
+ "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "Pouze hlášení senzorů: {a} ověřených intervalů · {b} čeká · každý {c} min",
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} správných předpovědí · {b} falešných poplachů · {c} zmeškaných otevření · {d} správně klidných · {e} neověřených"
 }

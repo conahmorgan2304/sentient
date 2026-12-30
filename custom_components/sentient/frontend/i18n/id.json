@@ -2008,5 +2008,9 @@
  "Synthetic local fixtures": "Contoh uji lokal sintetis",
  "Today and tomorrow": "Hari ini dan besok",
  "Uncertain changes must be retained": "Perubahan yang tidak pasti harus dipertahankan",
- "Waste and collection words": "Kata tentang sampah dan pengumpulan"
+ "Waste and collection words": "Kata tentang sampah dan pengumpulan",
+ "Familiarity: {a} of today's changes": "Keakraban: {a} dari perubahan hari ini",
+ "Forecasts of reported openings (learning only)": "Prakiraan pembukaan yang dilaporkan (hanya belajar)",
+ "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "Hanya laporan sensor: {a} periode terverifikasi · {b} tertunda · masing-masing {c} menit",
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} prakiraan tepat · {b} alarm palsu · {c} pembukaan terlewat · {d} benar-benar tenang sesuai prakiraan · {e} tidak terverifikasi"
 }

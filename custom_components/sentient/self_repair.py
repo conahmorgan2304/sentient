@@ -13,7 +13,7 @@ Two kinds of fault that used to be only reported, or not noticed at all:
 Automations whose last runs all ended in an error, and faults with no safe remedy, go to House health in plain words.
 
 Setting "Fix its own problems" (Settings → Mind): *off*; *ask first* (the default: each remedy waits for a yes); *by
-itself once proven* (an integration is reloaded without asking once a reload has verifiably worked for it twice;
+itself once proven* (the same fault on an unchanged integration must have two verified, sustained recoveries;
 automations are always asked about). Anything with a lock, alarm, siren or valve in it is never touched, only reported. Switching it off
 clears waiting remedies; what worked before is kept.
 """
@@ -23,6 +23,7 @@ from __future__ import annotations
 from copy import deepcopy
 from datetime import datetime, timedelta
 from difflib import SequenceMatcher
+import hashlib
 import logging
 import re
 from typing import Any, Callable
@@ -46,6 +47,9 @@ DEFAULT_SELF_REPAIR = "ask"
 SETTLE = timedelta(minutes=20)  # after Sentient starts, integrations are still coming up
 FAULT_FOR = timedelta(minutes=30)  # a fault this old isn't going to sort itself out
 CHECK_AFTER = 180  # seconds after a reload before judging it
+PROOF_AFTER = 900  # seconds after reload before it can earn permission
+PROOF_MAX = 8  # bounded, recent receipts only
+PROOF_AGE = timedelta(days=90)
 RETRY_AFTER = timedelta(hours=1)
 MAX_A_DAY = 2
 PROVEN = 2  # reloads that worked before it does one by itself
@@ -103,6 +107,7 @@ class SelfRepair:
         self._advice: list[dict[str, Any]] = []  # automations: found when it looks
         self._gave_up: list[dict[str, Any]] = []  # integrations a reload doesn't help
         self._checks: dict[str, Any] = {}  # config entry -> cancels the check after a reload
+        self._recovery: dict[str, tuple] = {}  # provisional proofs awaiting revalidation; never persisted
         self._unsubs: list[Callable[[], None]] = []
         self._started = dt_util.utcnow()
         self.last_look: datetime | None = None
@@ -139,6 +144,7 @@ class SelfRepair:
         for cancel in self._checks.values():
             cancel()
         self._checks.clear()
+        self._recovery.clear()
 
     @callback
     def configure(self) -> None:
@@ -147,6 +153,7 @@ class SelfRepair:
             self.ideas.drop(KINDS)
             self._advice, self._gave_up = [], []
             self._seen.clear()
+            self._recovery.clear()  # do not earn permission while disabled
 
     def _save(self) -> None:
         self._store.async_delay_save(lambda: {
@@ -199,17 +206,84 @@ class SelfRepair:
         for entry in self.hass.config_entries.async_entries():
             if entry.domain == DOMAIN or entry.disabled_by or entry.source == "ignore":
                 continue
-            down = offline.get(entry.entry_id, [])
+            down = list(dict.fromkeys(offline.get(entry.entry_id, [])))
             if entry.state is ConfigEntryState.SETUP_ERROR:
                 if any(True for _ in entry.async_get_active_flows(self.hass, {"reauth"})):
                     continue  # it's waiting for a sign-in: a reload can't help
+                kind = "setup_error" + (f":{entry.reason}" if entry.reason else "")
                 why = "it failed to start, and Home Assistant doesn't try that again by itself"
             elif entry.state is ConfigEntryState.LOADED and len(down) >= DROPPED_TOGETHER and entry.supports_unload:
+                kind = "devices_offline"
                 why = f"{len(down)} of its devices dropped off together"
             else:
                 continue
-            out[entry.entry_id] = {"entry": entry, "why": why, "devices": down}
+            out[entry.entry_id] = {"entry": entry, "why": why, "devices": down, "kind": kind}
         return out
+
+    def _scope(self, entry: Any, kind: str, devices: list[str]) -> str | None:
+        """Bind authorisation to a fault, config revision and registry identities, not an entry ID alone."""
+        revision = getattr(entry, "modified_at", None)
+        if not isinstance(revision, datetime):
+            return None  # older/unknown metadata cannot confer automatic authority
+        registry = er.async_get(self.hass)
+        inventory = sorted((e.id, e.entity_id, e.unique_id, e.platform, e.device_id or "",
+                            str(e.disabled_by or ""))
+                           for e in er.async_entries_for_config_entry(registry, entry.entry_id))
+        key = (entry.entry_id, entry.domain, revision.isoformat(), kind, tuple(sorted(devices)), inventory)
+        return hashlib.sha256(repr(key).encode()).hexdigest()
+
+    def _receipts(self, entry_id: str) -> list[dict[str, str]]:
+        now = dt_util.utcnow()
+        rows = self.record.get(entry_id, {}).get("repair_proof", [])
+        receipts = []
+        if isinstance(rows, list):
+            for row in rows[-PROOF_MAX:]:
+                if not isinstance(row, dict) or not isinstance(row.get("scope"), str) or not isinstance(row.get("at"), str):
+                    continue
+                try:
+                    at = dt_util.parse_datetime(row["at"])
+                except ValueError:
+                    continue
+                if at is not None and at.tzinfo is not None and now - PROOF_AGE <= at <= now:
+                    receipts.append({"scope": row["scope"], "at": row["at"]})
+        return receipts
+
+    def _qualified(self, entry_id: str, scope: str | None) -> int:
+        if scope is None:
+            return 0
+        return len({r["at"] for r in self._receipts(entry_id) if r["scope"] == scope})
+
+    def _reject_proof(self, entry_id: str, scope: str | None) -> None:
+        if scope is not None:
+            rec = self.record.get(entry_id, {})
+            if "repair_proof" in rec:
+                rec["repair_proof"] = [r for r in self._receipts(entry_id) if r["scope"] != scope]
+                self._save()
+
+    def _can_auto(self, entry_id: str, scope: str | None) -> bool:
+        from .ask_label import labelled
+        from .never import never_list
+
+        protected = labelled(self.hass, self.options) | never_list(self.hass)
+        entry_entities = er.async_entries_for_config_entry(er.async_get(self.hass), entry_id)
+        return (self.mode == "auto" and (self.ideas.freedom is None or self.ideas.level("repair_reload") == "do")
+                and self._qualified(entry_id, scope) >= PROVEN
+                and not self.record.get(entry_id, {}).get("failed_running")
+                and self._may_try(entry_id) and not self._off_limits(entry_id)
+                and not any(e.entity_id in protected for e in entry_entities)
+                and len(dr.async_entries_for_config_entry(dr.async_get(self.hass), entry_id)) <= BIG)
+
+    def _check_recovery(self, entry_id: str, recovery: tuple, *, final: bool) -> bool:
+        scope, kind, sources, started, recheck = recovery
+        entry = self.hass.config_entries.async_get_entry(entry_id)
+        if (entry is None or entry.state is not ConfigEntryState.LOADED or self._off_limits(entry_id)
+                or self._scope(entry, kind, list(sources)) != scope):
+            return False
+        results = [self._back(entry_id, device, source, recheck if final else started)
+                   for device, source in sources.items()]
+        # At the later checkpoint all originally affected devices must have a further genuine reading.
+        # Before it, a known relapse immediately invalidates the pending proof.
+        return all(r is True for r in results) if final else not any(r is False for r in results)
 
     def _off_limits(self, entry_id: str) -> bool:
         return any(sensitive(self.hass, e.entity_id)
@@ -239,6 +313,10 @@ class SelfRepair:
         if not self.enabled or self._settling():
             return
         now = dt_util.utcnow()
+        for entry_id, recovery in list(self._recovery.items()):
+            if not self._check_recovery(entry_id, recovery, final=False):
+                self._recovery.pop(entry_id, None)
+                self._reject_proof(entry_id, recovery[0])
         faults = self.faults()
         self._seen = {k: v for k, v in self._seen.items() if k in faults}
         gave_up, wanted = [], set()
@@ -261,13 +339,12 @@ class SelfRepair:
             wanted.add(idea)
             if not self._may_try(entry_id):
                 continue
-            rec = self.record.get(entry_id, {})
-            # Earlier versions could count unknown/restored readings as recovery.
-            # Keep their historical totals, but never use them as permission.
-            worked = rec.get("verified_worked", 0)
+            scope = self._scope(fault["entry"], fault["kind"], fault["devices"])
+            # Historical counters still describe the outcome of past reloads, but carry no authority.
+            worked = self._qualified(entry_id, scope)
             data = {"entry_id": entry_id, "title": title, "devices": fault["devices"]}
-            size = len(dr.async_entries_for_config_entry(dr.async_get(self.hass), entry_id))
-            if self.mode == "auto" and (self.ideas.freedom is None or self.ideas.level("repair_reload") == "do") and worked >= PROVEN and not rec.get("failed_running") and size <= BIG:
+            if self._can_auto(entry_id, scope):
+                data["scope"] = scope
                 self.hass.async_create_background_task(self._by_itself(idea, title, fault["why"], worked, data),
                                                        "sentient self-repair reload")
                 continue
@@ -291,12 +368,16 @@ class SelfRepair:
         fault = self.faults().get(entry_id)
         if entry is None or fault is None:
             return {"error": f"{data['title']} has come right by itself, so there was nothing to do"}
-        if self._off_limits(entry_id) or entry_id in self._checks:
+        if self._off_limits(entry_id) or not self._may_try(entry_id):
             return {"error": f"I can't restart {data['title']} now"}
         # A waiting suggestion may describe an older set of offline devices. Judge only
         # the fault that actually prompted the approved reload, and bind its sources.
         devices = list(dict.fromkeys(fault["devices"]))
         data["devices"] = devices
+        kind = fault["kind"]
+        scope = self._scope(entry, kind, devices)
+        if data.get("by_itself") and (scope != data.get("scope") or not self._can_auto(entry_id, scope)):
+            return {"error": "The repair no longer has matching permission and evidence; ask before restarting"}
         started = dt_util.utcnow()
         sources = {}
         for device in devices:
@@ -305,6 +386,8 @@ class SelfRepair:
             # An unknown or already readable starting state cannot prove a recovery.
             before = self._back(entry_id, device, source, datetime.min.replace(tzinfo=started.tzinfo))
             sources[device] = source if before is False else ()
+        if data.get("by_itself") and any(not source for source in sources.values()):
+            return {"error": "The offline devices could not all be verified; ask before restarting"}
         rec = self.record.setdefault(entry_id, {"worked": 0, "failed": 0, "failed_running": 0, "tries": []})
         rec["tries"] = [*(rec.get("tries") or []), dt_util.utcnow().isoformat()][-10:]
         rec["title"] = data["title"]
@@ -318,7 +401,25 @@ class SelfRepair:
         @callback
         def _look(_now: datetime) -> None:
             self._checks.pop(entry_id, None)
-            self._judge(entry_id, data["title"], sources, started)
+            worked = self._judge(entry_id, data["title"], sources, started)
+            recovery = (scope, kind, sources, started, dt_util.utcnow())
+            if (scope is not None and self.enabled and worked is True
+                    and self._check_recovery(entry_id, recovery, final=False)
+                    and all(self._back(entry_id, d, src, started) is True for d, src in sources.items())):
+                self._recovery[entry_id] = recovery
+                self._checks[entry_id] = async_call_later(self.hass, PROOF_AFTER - CHECK_AFTER, _prove)
+            else:
+                self._reject_proof(entry_id, scope)
+
+        @callback
+        def _prove(_now: datetime) -> None:
+            self._checks.pop(entry_id, None)
+            recovery = self._recovery.pop(entry_id, None)
+            if recovery is not None and self.enabled and self._check_recovery(entry_id, recovery, final=True):
+                rec["repair_proof"] = [*self._receipts(entry_id), {"scope": scope, "at": dt_util.utcnow().isoformat()}][-PROOF_MAX:]
+                self._save()
+            else:
+                self._reject_proof(entry_id, scope)
 
         self._checks[entry_id] = async_call_later(self.hass, CHECK_AFTER, _look)
         n = data.get("by_itself")
@@ -531,6 +632,8 @@ class SelfRepair:
                 "verified_worked": verified,
                 "historical_worked_without_verification": worked - verified,
                 "verified_required_per_integration": PROVEN,
+                "qualified_recoveries": sum(len(self._receipts(k)) for k in self.record),
+                "qualification_pending": len(self._recovery),
                 "failed": sum(r.get("failed", 0) for r in self.record.values()),
                 "last_look": self.last_look.isoformat() if self.last_look else None}
 

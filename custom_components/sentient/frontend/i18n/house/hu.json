@@ -2728,5 +2728,6 @@
  "Reflexes explains why requests do or do not teach a shortcut.": "A reflexek megmagyarázzák, miért tanít vagy nem tanít egy kérés gyorsparancsot.",
  "Mind compares verified self-tests and shows why shadow learning is waiting.": "A Mind összehasonlítja az ellenőrzött önteszteket, és megmutatja, miért vár az árnyékmódú tanulás.",
  "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "A kameravisszajátszás külön mutatja az eredeti észlelést és a felülvizsgálatot, az egyszerű számításokra pedig helyben válaszolhat.",
- "Local AI can test more kinds of work, and a game no longer interrupts unrelated requests from another speaker.": "A helyi MI többféle feladatot tesztelhet, és egy játék már nem zavarja meg a másik hangszóróról érkező, független kéréseket."
+ "Local AI can test more kinds of work, and a game no longer interrupts unrelated requests from another speaker.": "A helyi MI többféle feladatot tesztelhet, és egy játék már nem zavarja meg a másik hangszóróról érkező, független kéréseket.",
+ "Mind measures predictions made before an event, and repairs only gain trust after a lasting, verified recovery.": "A Mind méri az esemény előtt készült előrejelzéseket, a javítások pedig csak tartós, ellenőrzött helyreállítás után nyernek bizalmat."
 }

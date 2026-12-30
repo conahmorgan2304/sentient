@@ -2008,5 +2008,9 @@
  "Synthetic local fixtures": "Ca kiểm thử cục bộ tổng hợp",
  "Today and tomorrow": "Hôm nay và ngày mai",
  "Uncertain changes must be retained": "Phải giữ lại các thay đổi chưa chắc chắn",
- "Waste and collection words": "Từ ngữ về rác và thu gom"
+ "Waste and collection words": "Từ ngữ về rác và thu gom",
+ "Familiarity: {a} of today's changes": "Mức độ quen thuộc: {a} các thay đổi hôm nay",
+ "Forecasts of reported openings (learning only)": "Dự báo các lần mở được báo cáo (chỉ học)",
+ "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "Chỉ dựa vào báo cáo cảm biến: {a} khoảng đã xác minh · {b} đang chờ · mỗi khoảng {c} phút",
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} dự báo đúng · {b} cảnh báo sai · {c} lần mở bị bỏ lỡ · {d} khoảng yên tĩnh dự báo đúng · {e} chưa xác minh"
 }

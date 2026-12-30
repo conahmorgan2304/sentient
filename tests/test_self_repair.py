@@ -77,10 +77,10 @@ async def test_it_gives_up_when_restarting_doesnt_help(hass: HomeAssistant, free
 
 
 @pytest.mark.parametrize("mode,worked,verified,acts", [
-    ("auto", 9, 2, True), ("auto", 2, None, False), ("auto", 5, 1, False),
+    ("auto", 9, 2, False), ("auto", 2, None, False), ("auto", 5, 1, False),
     ("ask", 5, 5, False), ("off", 5, 5, False),
 ])
-async def test_by_itself_only_when_chosen_and_proven(hass: HomeAssistant, freezer, mode, worked, verified, acts):
+async def test_legacy_repair_counts_never_authorise_a_reload(hass: HomeAssistant, freezer, mode, worked, verified, acts):
     rt = (await _setup(hass, self_repair=mode)).runtime_data
     entry = await _broken(hass, rt)
     record = rt.self_repair.record[entry.entry_id] = {"worked": worked, "failed": 0, "failed_running": 0, "tries": []}
@@ -96,15 +96,105 @@ async def test_by_itself_only_when_chosen_and_proven(hass: HomeAssistant, freeze
         await hass.async_block_till_done(wait_background_tasks=True)
         assert reload.await_count == acts
     assert len(rt.ideas.open) == (0 if acts or mode == "off" else 1)
-    if acts:
+    assert record["worked"] == worked
+    if mode == "auto":
+        assert "worked" not in rt.ideas.listing()[0]["because"]
+
+
+async def _qualify(hass, freezer):
+    freezer.tick(timedelta(minutes=13))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+
+async def test_two_sustained_matching_repairs_earn_permission(hass, freezer):
+    rt = (await _setup(hass, self_repair="auto")).runtime_data
+    entry = await _broken(hass, rt)
+    for trial in range(2):
+        entry.mock_state(hass, ConfigEntryState.SETUP_ERROR)
+        freezer.tick(timedelta(days=1))  # respect retry limits
+        _look(rt, freezer)
+        with await _reload(hass, freezer, entry, True) as reload:
+            await hass.async_block_till_done(wait_background_tasks=True)
+            reload.assert_not_awaited()
+            assert (await rt.ideas.async_answer(rt.ideas.open[0]["id"], True))["changed"]
+            await _settle(hass, freezer)
+            assert rt.self_repair.summary()["qualified_recoveries"] == trial
+            assert rt.self_repair.summary()["qualification_pending"] == 1
+            await _qualify(hass, freezer)
+            assert rt.self_repair.summary()["qualified_recoveries"] == trial + 1
+    entry.mock_state(hass, ConfigEntryState.SETUP_ERROR)
+    freezer.tick(timedelta(days=1))
+    with await _reload(hass, freezer, entry, True) as reload:
+        _look(rt, freezer)
+        await hass.async_block_till_done(wait_background_tasks=True)
+        reload.assert_awaited_once_with(entry.entry_id)
         assert "by itself, because it has worked 2 times before" in str(rt.timeline.items)
         await _settle(hass, freezer)
-        assert record["worked"] == worked + 1
-        assert record["verified_worked"] == verified + 1
-    elif mode == "auto" and verified is None:
-        assert "worked" not in rt.ideas.listing()[0]["because"]
-        assert record["worked"] == worked
-        assert "verified_worked" not in record
+    assert rt.self_repair.record[entry.entry_id]["verified_worked"] == 3
+
+
+@pytest.mark.parametrize("change", ["config", "fault", "source", "disabled", "expired", "duplicate", "ask_first", "never"])
+async def test_matching_proof_is_revalidated_before_reload(hass, freezer, change):
+    rt = (await _setup(hass, self_repair="auto")).runtime_data
+    entry = await _broken(hass, rt)
+    repair = rt.self_repair
+    scope = repair._scope(entry, "setup_error", [])
+    now = dt_util.utcnow()
+    at = now - timedelta(days=2)
+    record = repair.record[entry.entry_id] = {"worked": 2, "verified_worked": 2, "repair_proof": [
+        {"scope": scope, "at": at.isoformat()}, {"scope": scope, "at": (at + timedelta(days=1)).isoformat()}]}
+    if change == "config":
+        freezer.tick(timedelta(seconds=1))
+        hass.config_entries.async_update_entry(entry, options={"test": True})
+    elif change == "source":
+        er.async_get(hass).async_get_or_create("switch", "plugs", "another", config_entry=entry)
+    elif change == "fault":
+        record["repair_proof"] = [{**r, "scope": repair._scope(entry, "devices_offline", [])} for r in record["repair_proof"]]
+    elif change == "disabled":
+        repair.options = {**repair.options, "self_repair": "ask"}
+    elif change == "expired":
+        freezer.tick(timedelta(days=91))
+    elif change == "duplicate":
+        record["repair_proof"][1] = record["repair_proof"][0].copy()
+    elif change == "ask_first":
+        from homeassistant.helpers import label_registry as lr
+
+        label = lr.async_get(hass).async_create("Sentient: ask first")
+        entity = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)[0]
+        er.async_get(hass).async_update_entity(entity.entity_id, labels={label.label_id})
+        repair.options = {**repair.options, "ask_first_by_label": True}
+    elif change == "never":
+        from custom_components.sentient.const import CONF_NEVER_ENTITIES
+
+        entity = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)[0]
+        rt.options = {**rt.options, CONF_NEVER_ENTITIES: [entity.entity_id]}
+    with await _reload(hass, freezer, entry, True) as reload:
+        result = await repair._do_reload({"entry_id": entry.entry_id, "title": "Plugs", "devices": [],
+                                         "by_itself": 2, "scope": scope})
+        assert "error" in result
+        reload.assert_not_awaited()
+
+
+async def test_relapse_before_revalidation_invalidates_matching_proof(hass, freezer):
+    rt = (await _setup(hass, self_repair="auto")).runtime_data
+    entry = await _broken(hass, rt)
+    repair = rt.self_repair
+    scope = repair._scope(entry, "setup_error", [])
+    rec = repair.record[entry.entry_id] = {"worked": 1, "verified_worked": 1, "repair_proof": [
+        {"scope": scope, "at": (dt_util.utcnow() - timedelta(days=1)).isoformat()}]}
+    _look(rt, freezer)
+    with await _reload(hass, freezer, entry, True):
+        assert (await rt.ideas.async_answer(rt.ideas.open[0]["id"], True))["changed"]
+        await _settle(hass, freezer)
+        assert repair.summary()["qualification_pending"] == 1
+        entry.mock_state(hass, ConfigEntryState.SETUP_ERROR)
+        repair.look_at_integrations()
+        entry.mock_state(hass, ConfigEntryState.LOADED)
+        await _qualify(hass, freezer)
+    assert rec["verified_worked"] == 2  # operational history remains
+    assert repair.summary()["qualified_recoveries"] == 0
+    assert repair.summary()["qualification_pending"] == 0
 
 
 @pytest.mark.parametrize("domain", ["lock", "alarm_control_panel", "siren"])
@@ -280,3 +370,41 @@ async def test_reload_only_learns_from_fresh_same_source_device_readings(hass, f
     assert rec["verified_worked"] == 1 + int(outcome == "helped")
     assert rec.get("failed", 0) == int(outcome == "did not help")
     assert rec.get("failed_running", 0) == int(outcome == "did not help")
+
+
+@pytest.mark.parametrize("late", ["all_fresh", "stale", "relapse"])
+async def test_device_proof_requires_further_readings_from_all_recovered_devices(hass, freezer, late):
+    rt = (await _setup(hass)).runtime_data
+    entry = await _broken(hass, rt)
+    entry.mock_state(hass, ConfigEntryState.LOADED)
+    entry.supports_unload = True
+    repair = rt.self_repair
+    devices = []
+    entities = []
+    for i in range(3):
+        device = dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, identifiers={("plugs", f"device{i}")})
+        entity = er.async_get(hass).async_get_or_create("switch", "plugs", f"device{i}", config_entry=entry, device_id=device.id)
+        devices.append(device.id)
+        entities.append(entity.entity_id)
+        hass.states.async_set(entity.entity_id, "unavailable")
+    with patch.object(repair, "_offline", return_value={entry.entry_id: devices}), patch.object(
+        hass.config_entries, "async_reload", AsyncMock(return_value=True)
+    ) as reload:
+        _look(rt, freezer)
+        assert (await rt.ideas.async_answer(rt.ideas.open[0]["id"], True))["changed"]
+        reload.assert_awaited_once_with(entry.entry_id)
+        freezer.tick(timedelta(seconds=1))
+        for entity in entities:
+            hass.states.async_set(entity, "on")
+        await _settle(hass, freezer)
+        assert repair.summary()["qualification_pending"] == 1
+        freezer.tick(timedelta(seconds=30))
+        for i, entity in enumerate(entities):
+            if late != "stale" or i != 0:
+                hass.states.async_set(entity, "unavailable" if late == "relapse" and i == 0 else "off")
+        if late == "relapse":
+            repair.look_at_integrations()
+            hass.states.async_set(entities[0], "on")
+        await _qualify(hass, freezer)
+    assert repair.summary()["qualified_recoveries"] == int(late == "all_fresh")
+    assert repair.summary()["qualification_pending"] == 0

@@ -137,7 +137,8 @@ test("in Polish, every page opens and every word the page writes is translated",
     });
     assert.ok(mind.includes("Home Assistant Voice (nasłuchuje poleceń) o 10:20"), mind);
     assert.ok(mind.includes("Ledy nad zlewem sam przechodzi w stan wyłączone około 19:00"), mind);
-    assert.ok(mind.includes("Przewidziałem 89% dzisiejszych zmian"), mind);
+    assert.ok(mind.includes("Znajomość: 89% dzisiejszych zmian"), mind);
+    assert.ok(!mind.includes("Przewidziałem 89% dzisiejszych zmian"), "Retrospective familiarity must not be labelled as a prediction");
     await page.close();
     // pictures (camera thumbnails, icons) point at Home Assistant's own addresses, which this test page doesn't serve
     assert.deepEqual(errors.filter((e) => !e.includes("Failed to load resource")), [], "errors on the page in Polish");
