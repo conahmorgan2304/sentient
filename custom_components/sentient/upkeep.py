@@ -208,7 +208,7 @@ async def gather_briefing(hass: HomeAssistant, rt: SentientRuntime, *, readable=
         return {"briefings": "turned off in Sentient's settings"}
     want = set(opts.get(CONF_BRIEFING_SECTIONS) or DEFAULT_BRIEFING_SECTIONS)
     now = dt_util.now()
-    from .calendar_window import local_midnight, window_events
+    from .calendar_window import INCOMPLETE_CALENDARS, local_midnight, response_events
 
     tomorrow = dt_util.as_utc(local_midnight(now, 1))
     out: dict[str, Any] = {}
@@ -371,18 +371,21 @@ async def gather_briefing(hass: HomeAssistant, rt: SentientRuntime, *, readable=
                 {"start_date_time": now.isoformat(), "end_date_time": end.isoformat()},
                 target={"entity_id": calendars}, blocking=True, return_response=True,
             )
-            raw = [ev for cal, data in (resp or {}).items() if cal in calendars
-                   for ev in (data or {}).get("events", [])]
-            for ev in window_events(raw, now, end):
-                try:
-                    when = describe_when(ev, now.date())
-                except (TypeError, ValueError, AttributeError):
-                    continue
-                events.append(f"{ev.get('summary') or 'Event'} ({when})")
-                if len(str(ev.get("start"))) != 10:
-                    timed.append(ev)
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.debug("Briefing could not read calendars: %s", err)
+        except Exception:  # noqa: BLE001
+            resp = None
+        found, coverage = response_events(resp, calendars, now, end)
+        for _, ev in found:
+            try:
+                when = describe_when(ev, now.date())
+            except (TypeError, ValueError, OverflowError):
+                coverage = "partial"
+                continue
+            events.append(f"{ev.get('summary') or 'Event'} ({when})")
+            if len(str(ev.get("start"))) != 10:
+                timed.append(ev)
+        out["calendar_coverage"] = coverage
+        if coverage != "complete":
+            out["calendar_note"] = INCOMPLETE_CALENDARS
         if events:
             out["calendar_next_24h"] = events[:8]
         if opts.get("calendar_clashes") and timed:
@@ -409,6 +412,8 @@ def plain_briefing(facts: dict[str, Any], language: str | None = None) -> str:
     out: list[str] = []
     if weather := facts.get("weather"):
         out.append(f"It's {weather} out.")
+    if note := facts.get("calendar_note"):
+        out.append(note)
     if reminders := facts.get("reminders_today"):
         out.append("Reminders today: " + "; ".join(reminders[:3]) + ".")
     if open_now := facts.get("open_now"):
@@ -987,6 +992,7 @@ class Upkeep:
                 "anything empty; no lists, no IDs, no forms of address. Mention system readings (computer "
                 "temperature, disk, memory) only when they're listed as problems, never as small talk. "
                 "Calendar appointments and clashes must come only from the current calendar facts. "
+                "If calendar_note is given, say the calendar check is incomplete; never infer an empty diary or no clashes. "
                 "Keep each event\'s stated date and time, never infer that tomorrow means today. "
                 "A reminder's time is when it fires, not when its subject happens. "
                 "A routine marked as a habit only is what usually happens, never a schedule: say 'usually'. "

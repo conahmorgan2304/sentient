@@ -533,3 +533,54 @@ async def test_other_scalar_families_and_invalid_plain_references_never_dispatch
     assert gate.background_trial.report()["skips"]["invalid_reference"] == 1
     assert gate.service_attempts == 0
     await gate.async_flush()
+
+
+async def test_guarded_notice_cannot_get_agreement_credit_when_headroom_blocks_verification(hass):
+    from custom_components.sentient.background_trial import evidence_check
+
+    gate, rt = setup(hass)
+    headroom = True
+    guard_called = False
+
+    async def service(data):
+        nonlocal headroom
+        if data["entity_id"] == "ai_task.local":
+            headroom = False  # candidate finished as resource telemetry turned busy
+        return PRIMARY
+
+    def check(_value):
+        nonlocal guard_called
+        guard_called = True
+        return True
+
+    with patch("custom_components.sentient.llm_api._runtime", return_value=rt), \
+            patch.object(gate, "_async_service", new=AsyncMock(side_effect=service)), \
+            patch("custom_components.sentient.background_trial.resources_ready", side_effect=lambda *_: headroom):
+        with evidence_check("worth saying?", check):
+            assert await gate.async_call(JOB) == PRIMARY
+        await finish(gate)
+    [job] = gate.background_trial.report()["jobs"]
+    assert job["valid"] == job["samples"] == 1 and job["agreed"] == 0
+    assert not guard_called and not gate.background_trial.checks
+
+
+def test_old_smart_local_self_comparisons_are_not_restored_as_independent_evidence(hass):
+    from collections import deque
+    from homeassistant.util import dt as dt_util
+
+    gate, _ = setup(hass, smart_ai_task="ai_task.local")
+    old = gate.background_trial
+    stamp = dt_util.utcnow().timestamp()
+    for kind in ("overnight reflection", "write up a fault", "worth saying?"):
+        old.rows[kind] = deque([(stamp, True, None, 1000)])
+        old.checks[kind] = deque([(stamp, True, True)])
+        old.review.rows[kind] = deque([(stamp, "accept")])
+    old.day = dt_util.now().date().isoformat()
+    old.attempts = 3
+    restored = BackgroundTrial(gate)
+    restored.restore(json.loads(json.dumps(old.saved())))
+    assert set(restored.rows) == set(restored.checks) == set(restored.review.rows) == {"worth saying?"}
+    # Those actual earlier dispatches still happened, even though the samples
+    # cannot establish independent evidence.
+    assert restored.attempts == 3
+    assert next(r for r in restored.readiness() if r["job"] == "write up a fault")["reason"] == "same_provider"

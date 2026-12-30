@@ -29,7 +29,8 @@ async def test_correction_preserves_original_goal_and_targets(correction):
     assert session.correction is None
 
 
-async def test_guarded_correction_acknowledges_prior_action_and_waits(hass):
+@pytest.mark.parametrize('proven_dispatch', [True, False])
+async def test_guarded_correction_acknowledges_prior_action_and_waits(hass, proven_dispatch):
     obj, rt = agent(hass, {'conversation_sessions': True, 'voice_unlock': True, 'guarded_control': True,
                            'voice_undo': True, 'voice_agent': 'conversation.ai'})
     for eid in ['light.kitchen', 'light.landing']:
@@ -37,7 +38,9 @@ async def test_guarded_correction_acknowledges_prior_action_and_waits(hass):
     calls = []
     async def change(call):
         calls.append(call.data['entity_id'])
-        hass.states.async_set(call.data['entity_id'], 'off')
+        # A reported state alone does not prove the action was ours to undo.
+        hass.states.async_set(call.data['entity_id'], 'off',
+                              context=call.context if proven_dispatch else Context())
     hass.services.async_register('light', 'turn_off', change)
     async def model(_agent, user_input):
         eid = 'light.landing' if user_input.text.startswith('No') else 'light.kitchen'
@@ -47,7 +50,10 @@ async def test_guarded_correction_acknowledges_prior_action_and_waits(hass):
         await obj.async_process(request('Turn off the kitchen light'))
         result = await obj.async_process(request('No, I meant the landing'))
         text = result.response.speech['plain']['speech']
-        assert 'kitchen: requested state reported' in text and 'undo that' in text
+        assert 'kitchen: requested state reported' in text
+        assert ('undo that' in text) is proven_dispatch
+        if not proven_dispatch:
+            assert 'I have not restored the earlier devices' in text
         assert 'Shall I turn off landing?' in text
         assert calls == ['light.kitchen']
         await obj.async_process(request('yes'))
@@ -79,7 +85,7 @@ async def test_undo_offer_cancels_replacement_and_preserves_manual_changes(hass)
     hass.states.async_set('light.kitchen', 'on')
     hass.states.async_set('light.landing', 'on')
     async def off(call):
-        hass.states.async_set(call.data['entity_id'], 'off')
+        hass.states.async_set(call.data['entity_id'], 'off', context=call.context)
     hass.services.async_register('light', 'turn_off', off)
     restores = async_mock_service(hass, 'light', 'turn_on')
     async def model(_agent, user_input):

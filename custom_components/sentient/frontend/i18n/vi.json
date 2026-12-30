@@ -1974,5 +1974,8 @@
  "processor (no usable System Monitor reading)": "bộ xử lý (không có số đo System Monitor dùng được)",
  "memory (no usable System Monitor reading)": "bộ nhớ (không có số đo System Monitor dùng được)",
  "processor (last reported reading is stale)": "bộ xử lý (số đo gần nhất đã cũ)",
- "memory (last reported reading is stale)": "bộ nhớ (số đo gần nhất đã cũ)"
+ "memory (last reported reading is stale)": "bộ nhớ (số đo gần nhất đã cũ)",
+ "Locks to check": "Khoá cần kiểm tra",
+ "Armed alarms": "Báo động đã được kích hoạt",
+ "Linked record unavailable.": "Không truy cập được bản ghi được liên kết."
 }

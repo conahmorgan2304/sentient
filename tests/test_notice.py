@@ -872,3 +872,70 @@ async def test_news_another_part_has_told_is_not_told_again(hass: HomeAssistant,
     await rt.noticer.async_consider([rain])
     await hass.async_block_till_done()
     assert len(calls) == 2 and "binary_sensor.bedroom" in rt.rain.said  # and now the rain warning leaves it
+
+
+@pytest.mark.parametrize("scenario, expected, agreement", [
+    ("valid", (True, True), 1),
+    ("both_unknown", (False, False), 0),
+    ("candidate_unknown", (True, False), 0),
+    ("candidate_acted", (True, False), 0),
+    ("candidate_wrong_room", (True, False), 0),
+    ("candidate_contradicts", (True, False), 0),
+    ("both_silent_stale_topic", (False, False), 0),
+])
+async def test_grouped_notice_trial_independently_checks_original_batch_without_serving(
+        hass, freezer, scenario, expected, agreement):
+    import re
+    from homeassistant.helpers import area_registry as ar
+    from tests.test_background_trial import options
+
+    rt = await _group_setup(hass)
+    ar.async_get(hass).async_create("Bedroom")
+    rt.options.update(options())
+    hass.states.async_set("ai_task.main", "idle")
+    hass.states.async_set("ai_task.local", "idle")
+    calls = []
+    said = async_mock_service(hass, "assist_satellite", "announce")
+
+    async def generate(call):
+        task = call.data["task_name"]
+        calls.append(task)
+        observations = call.data["instructions"].split("This just happened:\n", 1)[1].split("\n\nDecide", 1)[0]
+        topics = dict(re.findall(r"^Topic ([a-f0-9]+-\d+):\n((?:- [^\n]+\n?)+)", observations, flags=re.M))
+        choice = _washer_choice(topics)["topic_id"]
+        if scenario == "both_unknown" or (scenario == "candidate_unknown" and "background trial" in task):
+            choice = "not from this batch"
+        door = next(k for k, v in topics.items() if "Back door" in v)
+        message = "The washing cycle has finished."
+        speak = True
+        if scenario == "both_silent_stale_topic":
+            speak = False
+        if "background trial" in task:
+            if scenario == "candidate_acted":
+                message = "I've switched the washing machine off."
+            elif scenario == "candidate_wrong_room":
+                message = "The Bedroom washing has finished."
+            elif scenario == "candidate_contradicts":
+                choice = door
+        return {"data": {"speak": speak, "message": message, "question": False, "topic_id": choice}}
+
+    hass.services.async_register("ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY)
+    await _group_changes(hass, freezer)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert calls == ["Sentient: worth saying?", "Sentient: background trial worth saying?"]
+    assert rt.ai.service_attempts == 2 and rt.ai.counts["noticing"] == 1
+    trial = rt.ai.background_trial
+    report = trial.report()
+    [job] = report["jobs"]
+    assert job["samples"] == job["valid"] == job["decisions"] == 1
+    assert job["agreed"] == agreement and not report["serving"]
+    assert trial.checks["worth saying?"][-1][1:] == expected
+    readiness = next(row for row in report["readiness"] if row["job"] == "worth saying?")
+    assert readiness["checks"] == 1 and not readiness["eligible_to_serve"]
+    assert readiness["reason"] == ("more_comparisons" if all(expected) else "guard_failed")
+    if scenario == "both_unknown":
+        assert rt.noticer.decisions[0]["result"] == "held: no valid topic choice" and not said
+    elif scenario == "both_silent_stale_topic":
+        assert rt.noticer.decisions[0]["result"] == "stayed quiet" and not said
+    else:
+        assert len(said) == 1 and said[0].data["message"] == "The washing cycle has finished."

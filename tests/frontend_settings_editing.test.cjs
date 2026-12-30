@@ -442,3 +442,68 @@ test("voice backup and diagnostics show only relevant controls, retaining hidden
   assert.deepEqual(errors, []);
   await page.close();
 }));
+
+
+test("shared AI provider settings follow either routing switch in the unsaved draft", options, () => inPage(async (browser) => {
+  const fixture = recorded("defaults");
+  const shared = {ai_routing_alternative:"ai_task.local", ai_routing_primary_cost:1.5,
+    ai_routing_alternative_cost:0.05, ai_routing_max_p95_ms:7000};
+  const fields = Object.keys(shared);
+  const settings = fixture.answers.find(a => a.request.type === "sentient/settings").result;
+  Object.assign(settings.data, shared, {ai_routing_enabled:false, hybrid_ai_routing:false});
+  const { page, errors } = await openSettings(browser, {fixture});
+  const has = name => page.evaluate(name => window.__panel._forms.some(f => f.schema.some(x => x.name === name)), name);
+  const visible = async expected => {
+    for (const field of fields) assert.equal(await has(field), expected, field);
+  };
+  const edit = (name, value) => page.evaluate(([name,value]) => window.__edit(name,value), [name,value]);
+  const save = async () => {
+    await page.locator('.savebar [data-act="save"]').click();
+    await page.waitForFunction(() => /SAVED/.test(window.__panel.shadowRoot.getElementById("status").textContent));
+  };
+  await act(page, "goto", "door");
+  await page.waitForFunction(() => window.__panel._forms?.length);
+  await visible(false);
+  await edit("hybrid_ai_routing", true);
+  await visible(true); // must work without saving or enabling background routing
+  assert.deepEqual(await page.evaluate(fields => Object.fromEntries(fields.map(k => [k,window.__panel._draft[k]])), fields), shared);
+  await save();
+  await edit("ai_routing_enabled", true);
+  await visible(true);
+  await edit("ai_routing_enabled", false);
+  await visible(true); // disabling background leaves a hybrid-only draft usable
+  await edit("ai_routing_enabled", true);
+  await edit("hybrid_ai_routing", false);
+  await visible(true); // background-only
+  await save();
+  await edit("ai_routing_enabled", false);
+  await visible(false);
+  await save();
+  await page.evaluate(() => { window.__panel._show("overview", true); window.__panel._show("settings", true); });
+  await page.waitForFunction(() => window.__panel._settings && window.__panel._group === "home");
+  await page.locator("#sfind").fill("Alternative AI");
+  await page.locator('#snav [data-field="ai_routing_alternative"]').click();
+  await page.waitForFunction(() => window.__panel._group === "door" &&
+    [...window.__panel.shadowRoot.querySelectorAll("ha-form>div")].some(el => el.schema.name === "ai_routing_enabled" && el.getBoundingClientRect().height > 0));
+  await visible(false);
+  assert.equal(await page.evaluate(() => window.__panel._draft.ai_routing_enabled),false);
+  assert.equal(await page.evaluate(() => window.__panel._draft.hybrid_ai_routing),false);
+  await edit("hybrid_ai_routing", true);
+  await visible(true);
+  assert.deepEqual(await page.evaluate(fields => Object.fromEntries(fields.map(k => [k,window.__panel._draft[k]])), fields), shared);
+  assert.deepEqual(await page.evaluate(() => window.__saves.map(s => s.data)), [
+    {hybrid_ai_routing:true}, {ai_routing_enabled:true, hybrid_ai_routing:false}, {ai_routing_enabled:false}]);
+  assert.deepEqual(errors, []);
+}));
+
+test("Settings search finds a translated page name without accents", options, () => inPage(async (browser) => {
+  const {page,errors} = await openPage(browser, recorded(), true, "fr");
+  await page.locator('[data-view="settings"]').click();
+  const search = page.getByRole("searchbox", {name:"Rechercher un réglage…"});
+  await search.waitFor();
+  await search.fill("camera checks");
+  assert.equal(await page.locator('#snav [data-id="checks"]').count(), 1);
+  await search.fill("verifications camera");
+  assert.equal(await page.locator('#snav [data-id="checks"]').count(), 1);
+  assert.deepEqual(errors, []);
+}));

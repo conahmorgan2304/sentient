@@ -13,6 +13,7 @@ One AI call per clip, counted on the meter. Off by default.
 from __future__ import annotations
 
 import asyncio
+from hashlib import sha256
 import logging
 import uuid
 from pathlib import Path
@@ -23,7 +24,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util import dt as dt_util
 
 from .language import write_in_line
-from .ai import async_generate
+from .ai import async_generate, gate
 from .numeric import finite_float
 from .frigate_source import camera_source, origin
 from .media import read_media
@@ -44,6 +45,7 @@ class Clips:
         self._stopped = False
         self._generation = 0
         self._busy: set[str] = set()
+        self._exact_clip_receipt: tuple | None = None
 
     async def async_start(self) -> None:
         self._stopped = False
@@ -54,6 +56,7 @@ class Clips:
 
     def invalidate(self) -> None:
         self._generation += 1
+        self._exact_clip_receipt = None
 
     def _stamp(self) -> tuple:
         rt = self._rt()
@@ -101,7 +104,7 @@ class Clips:
         return {**events[0], "camera": self.camera_name(camera)}
 
     async def async_save_clip(self, event_id: str, camera: str, span: tuple[float, float] | None = None,
-                              name: str | None = None) -> str | None:
+                              name: str | None = None, *, fingerprint: list[str] | None = None) -> str | None:
         """Download the clip into local media; the media-source id for the AI task, or None."""
         from .security_events import safe_id
 
@@ -117,6 +120,8 @@ class Clips:
                 if resp.status != 200:
                     return None
                 data = await read_media(resp, MAX_BYTES)
+            native_h264 = bool(fingerprint is not None and data and b"avc1" in data[:400_000] and b"hev1" not in data[:400_000]
+                               and b"hvc1" not in data[:400_000])
             if data and (b"hev1" in data[:400_000] or b"hvc1" in data[:400_000]) and span:
                 # H.265, which the AI can't read: Frigate's own small H.264 preview of the same moments instead
                 async with session.get(f"{url}/api/{binding[2] if binding else self.camera_name(camera)}/start/{int(span[0])}/end/{int(span[1]) + 1}/preview.mp4") as resp:
@@ -129,6 +134,8 @@ class Clips:
             folder = Path(local) / "sentient"
             folder.mkdir(parents=True, exist_ok=True)
             (folder / name).write_bytes(data)
+            if fingerprint is not None and native_h264:
+                fingerprint.append(sha256(data).hexdigest())
 
         await self.hass.async_add_executor_job(write)
         return f"media-source://media_source/local/sentient/{name}"
@@ -257,28 +264,90 @@ class Clips:
                                  "clip", evidence="inferred", when=when, event_id=event["id"])
             return {"what_happened": answer, "when": when.strftime("%H:%M"), "label": event.get("label"),
                     "event_id": event["id"], "coverage_seconds": min(end - start, MAX_SECONDS)}
-        if rt is not None and not rt.watches.spend("clips", force=force):
+        from .selftest import ACTIVE
+        from .clipwatch import MAX_SECONDS
+
+        # Without an earlier structured analysis, an explicit generic question
+        # keeps its ordinary prompt. Reuse only the very same original media
+        # and exact provider request, not a claim about similar-looking clips.
+        def prompt():
+            return (question or "Watch this short home security clip.") + (
+                " In one or two short spoken sentences, say what the person, animal or vehicle actually did — "
+                "e.g. 'A delivery driver left a parcel by the door and went.' Describe only what's visible; no "
+                "guesses at names, no camera names, IDs or times.") + write_in_line(self.hass, self.options, spoken=True)
+
+        instructions = prompt()
+        language = language_profile(self.hass, self.options)
+        source = camera_source(self.hass, camera)
+        owner = gate(self.hass)
+
+        def receipt_key():
+            if (ACTIVE.get() or shared is None or not shared.enabled or not current() or not source
+                    or not provider or owner is None or owner is not gate(self.hass)
+                    or owner.fails_in_row or getattr(rt.speech, "guest_mode", False)
+                    or not (state := self.hass.states.get(provider)) or state.state in ("unknown", "unavailable")
+                    or not isinstance(question, str) or question.strip().casefold() not in {"what happened", "what happened?"}
+                    or len(self.hass.config_entries.async_entries("frigate")) != 1
+                    or event.get("has_clip") is not True or not event.get("end_time")
+                    or event.get("camera") != self.camera_name(camera)
+                    or not (start < end <= dt_util.utcnow().timestamp() and end - start <= MAX_SECONDS)):
+                return None
+            if (language_profile(self.hass, self.options) != language or camera_source(self.hass, camera) != source
+                    or provider != (self.options.get(CONF_SMART_AI) or self.options.get(CONF_AI_TASK_ENTITY))):
+                return None
+            from .security_events import CONF_EVENT_EVIDENCE
+
+            events = getattr(rt, "security_events", None)
+            row = events.items.get(event["id"]) if events is not None and events.on(CONF_EVENT_EVIDENCE) else None
+            zones = event.get("entered_zones") or event.get("zones") or []
+            if not isinstance(zones, list) or not all(isinstance(zone, str) for zone in zones):
+                return None
+            if (not row or row.get("origin") != origin(source) or row.get("camera") != self.camera_name(camera)
+                    or row.get("start") != start or row.get("end") != end or row.get("label") != event.get("label")
+                    or row.get("has_clip") is not True or sorted(row.get("zones") or []) != sorted(zones)):
+                return None
+            if not events.in_scope(row):
+                return None
+            return (self._stamp(), source, camera, event["id"], start, end, event.get("label"),
+                    tuple(sorted(row.get("zones") or [])), provider, language, instructions)
+
+        key = receipt_key()
+        cached = self._exact_clip_receipt
+        if cached is not None and (key != cached[0] or not 0 <= (dt_util.utcnow() - cached[1]).total_seconds() < 3600):
+            self._exact_clip_receipt = cached = None
+        # Only defer budget debit for a compatible candidate. Missing/changed
+        # footage still follows the usual cost limit before inference.
+        if cached is None and rt is not None and not rt.watches.spend("clips", force=force):
             return {"skipped": "daily AI limit reached"}
         name = f"clip_{self.camera_name(camera)}_{uuid.uuid4().hex}.mp4"
         keep = bool(self.options.get(CONF_CLIP_KEEP))
+        fingerprint: list[str] = []
+        matched = False
+        before = None
         try:
-            media = await self.async_save_clip(event["id"], camera, (start, end), name=name)
+            media = await self.async_save_clip(event["id"], camera, (start, end), name=name,
+                                               **({"fingerprint": fingerprint} if key is not None else {}))
             if not current():
                 return {"skipped": "event clip context changed"}
             if media is None:
                 return {"error": "the clip isn't available"}
-            data: dict[str, Any] = {
-                "task_name": "Sentient: what happened",
-                "instructions": (question or "Watch this short home security clip.") + (
-                    " In one or two short spoken sentences, say what the person, animal or vehicle actually did — "
-                    "e.g. 'A delivery driver left a parcel by the door and went.' Describe only what's visible; no "
-                    "guesses at names, no camera names, IDs or times."),
-                "attachments": [{"media_content_id": media, "media_content_type": "video/mp4"}],
-            }
-            if ai := self.options.get(CONF_SMART_AI) or self.options.get(CONF_AI_TASK_ENTITY):
-                data["entity_id"] = ai
-            data["instructions"] += write_in_line(self.hass, self.options, spoken=True)
-            response = await async_generate(self.hass, data)
+            if (cached is not None and fingerprint == [cached[2]] and key == receipt_key()
+                    and self._exact_clip_receipt is cached):
+                matched = True
+                shared.hits += 1
+                response = {"data": cached[3]}
+            else:
+                if cached is not None and rt is not None and not rt.watches.spend("clips", force=force):
+                    return {"skipped": "daily AI limit reached"}
+                data: dict[str, Any] = {
+                    "task_name": "Sentient: what happened", "instructions": prompt(),
+                    "attachments": [{"media_content_id": media, "media_content_type": "video/mp4"}],
+                }
+                if ai := self.options.get(CONF_SMART_AI) or self.options.get(CONF_AI_TASK_ENTITY):
+                    data["entity_id"] = ai
+                if key is not None and key == receipt_key() and fingerprint:
+                    before = (owner.day, owner.service_attempts, owner.backup_today, owner._generation)
+                response = await async_generate(self.hass, data)
         except Exception as err:  # noqa: BLE001
             return {"error": str(err)}
         finally:
@@ -290,6 +359,14 @@ class Clips:
         if not isinstance(answer, str) or not answer.strip():
             return {"error": "no clip description returned"}
         answer = answer.strip()
+        if (before is not None and len(answer) <= 1200 and key == receipt_key()
+                and before == (owner.day, owner.service_attempts - 1, owner.backup_today, owner._generation)):
+            self._exact_clip_receipt = (key, dt_util.utcnow(), fingerprint[0], answer)
+        if matched:
+            if key != receipt_key() or self._exact_clip_receipt is not cached:
+                return {"skipped": "event clip context changed"}
+            return {"what_happened": answer, "when": when.strftime("%H:%M"), "label": event.get("label"),
+                    "event_id": event["id"], "source": "saved matching clip analysis"}
         self.last = {"camera": camera, "event": event["id"], "answer": answer, "time": when.isoformat()}
         if rt is not None and getattr(rt, "incidents", None) is not None:
             rt.incidents.add(camera if camera.startswith("camera.") else f"camera.{camera}", answer,

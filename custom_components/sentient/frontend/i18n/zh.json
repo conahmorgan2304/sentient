@@ -1974,5 +1974,8 @@
  "processor (no usable System Monitor reading)": "处理器（无可用的 System Monitor 读数）",
  "memory (no usable System Monitor reading)": "内存（无可用的 System Monitor 读数）",
  "processor (last reported reading is stale)": "处理器（最近报告的读数已过时）",
- "memory (last reported reading is stale)": "内存（最近报告的读数已过时）"
+ "memory (last reported reading is stale)": "内存（最近报告的读数已过时）",
+ "Locks to check": "待检查的门锁",
+ "Armed alarms": "已布防的警报",
+ "Linked record unavailable.": "链接的记录不可用。"
 }

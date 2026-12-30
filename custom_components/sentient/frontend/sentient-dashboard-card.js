@@ -342,9 +342,9 @@
     .stage.portrait .camera-deck.visible{left:40px;right:40px}
     .stage.portrait .camera-deck.page-feeds{left:20px;right:auto;width:728px;max-height:560px}
     .stage.portrait.vision-page .deep-page{left:20px;top:640px}
-    /* phones held upright: the page scrolls instead of shrinking to fit. The orb leads, the tiles sit in two columns
+    /* On small screens the page scrolls instead of shrinking to fit. The orb leads, the tiles sit in two columns
        at their usual size, the panels follow at full width, and the views and quick controls stay in reach. */
-    .stage.phone{width:340px;height:var(--tall,700px);display:flex;flex-direction:column;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}
+    .stage.phone{width:var(--phone-width,340px);height:var(--tall,700px);display:flex;flex-direction:column;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}
     .stage.phone::-webkit-scrollbar{display:none}
     .stage.phone.popup{overflow:hidden}
     .stage.phone>*{flex:none}
@@ -352,13 +352,13 @@
     .stage.phone .top{position:sticky;top:0;left:auto;right:auto;order:-1;z-index:2;padding:6px;gap:4px;background:#060c13f5;border-bottom:1px solid #1a4451}
     .stage.phone .brand>ha-icon,.stage.phone .top time{display:none}
     .stage.phone .navs{flex:1;margin:0;gap:4px}
-    .stage.phone :is(.navs,.dock) button{flex:1 1 0;min-width:0;min-height:44px;padding:5px 1px;flex-direction:column;justify-content:center;gap:3px;letter-spacing:0;line-height:1.1;text-align:center;font-size:calc(9px * var(--sentient-dash-text-scale,1))}
+    .stage.phone :is(.navs,.dock) button{flex:1 1 0;min-width:0;min-height:44px;padding:5px 1px;flex-direction:column;justify-content:center;gap:3px;letter-spacing:0;line-height:1.1;text-align:center;font-size:calc(10px * var(--sentient-dash-text-scale,1))}
     .stage.phone :is(.navs,.dock) ha-icon{--mdc-icon-size:18px}
     .stage.phone .cluster{position:relative;left:0;top:0;width:auto;height:auto;padding-top:398px;overflow:clip}
-    .stage.phone .holo{left:-280px;top:-197px}
-    .stage.phone .wires{inset:auto;left:0;top:0;width:340px;height:398px}
-    .stage.phone .fallback{left:18px;top:31px}
-    .stage.phone .core{left:170px;top:183px}
+    .stage.phone .holo{left:calc(50% - 450px);top:-197px}
+    .stage.phone .wires{inset:auto;left:calc(50% - 170px);top:0;width:340px;height:398px}
+    .stage.phone .fallback{left:calc(50% - 152px);top:31px}
+    .stage.phone .core{left:50%;top:183px}
     .stage.phone .status{top:350px}
     .stage.phone .status small{max-width:300px}
     .stage.phone .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 12px 12px}
@@ -422,6 +422,20 @@
     .stage.phone .top{height:auto}
     .stage.phone .navs{position:static;transform:none;padding:0;border:0;background:none}
     .stage.phone .tile{position:relative;left:auto!important;top:auto!important}
+    .stage.compact .top{flex-wrap:wrap}
+    .stage.compact .top .chips{display:none}
+    .stage.compact .top :is(.navs,.strip){flex:1 0 min(100%,320px);width:auto;margin:0}
+    .stage.compact .top .strip .si{min-height:44px}
+    .stage.compact .top .strip .si span{font-size:10px;letter-spacing:0}
+    .stage.compact :is(.tile,.status) small{font-size:calc(10px * var(--sentient-dash-text-scale,1))}
+    .stage.compact-wide .cluster{padding-top:0;min-height:262px}
+    .stage.compact-wide .tiles{margin:12px 12px 12px calc(50% + 6px)}
+    .stage.compact-wide .holo{width:585px;height:494px;left:calc(25% - 292.5px);top:-128px}
+    .stage.compact-wide .wires{width:221px;height:259px;left:calc(25% - 110.5px)}
+    .stage.compact-wide .fallback{width:198px;height:198px;left:calc(25% - 99px);top:20px}
+    .stage.compact-wide .fallback::before{width:75px;height:75px}
+    .stage.compact-wide .core{left:25%;top:119px;width:101px;height:101px}
+    .stage.compact-wide .status{left:25%;top:231px}
   `;
 
   class SentientDashboard extends HTMLElement {
@@ -653,15 +667,19 @@
       // a screen taller than it is wide gets the upright layout; the house's own screen decides, nothing to set
       const portrait = height > width;
       this._stage.classList.toggle("portrait", portrait);
-      // An upright phone is too narrow to shrink the whole picture into, so its page is laid out to scroll instead.
-      const phone = portrait && width < PHONE.below;
+      const compact = !portrait && height < 560;
+      const compactWide = compact && width >= 640;
+      this._stage.classList.toggle("compact", compact);
+      this._stage.classList.toggle("compact-wide", compactWide);
+      const phone = compact || (portrait && width < PHONE.below);
       if (this._phone !== phone) {
         this._phone = phone;
         this._stage.classList.toggle("phone", phone);
         this._stage.scrollTop = this._scrolled = 0;
       }
       const [w, h] = portrait ? [STAGE.height, STAGE.width] : [STAGE.width, STAGE.height];
-      const scale = phone ? width/PHONE.width : Math.min(width/w, height/h);
+      const scale = compact ? Math.min(1, width/PHONE.width) : phone ? width/PHONE.width : Math.min(width/w, height/h);
+      this._stage.style.setProperty("--phone-width", (compact ? width/scale : PHONE.width) + "px");
       this._stage.style.setProperty("--tall", height/scale + "px");
       this._stage.style.setProperty("--scale", scale);
       this._fitText(scale);
@@ -669,7 +687,7 @@
       // It covers the whole ring of tiles whichever way up the screen is; a phone has only the orb and its timer rings.
       const wires = this._wires?.canvas;
       if (wires) {
-        const density = Math.min(3, scale * (window.devicePixelRatio || 1));
+        const density = Math.min(3, scale * (window.devicePixelRatio || 1) * (compactWide ? .65 : 1));
         const [cw, ch] = (phone ? [PHONE.width, PHONE.hero] : [STAGE.width, STAGE.height]).map((size) => Math.round(size * density));
         if (wires.width !== cw || wires.height !== ch) {wires.width = cw; wires.height = ch;}
       }
@@ -1299,8 +1317,9 @@
     }
     // An arc round the orb for each running Echo timer: amber and shrinking, red once it has run out.
     _drawTimers(ctx) {
+      const compactWide = this._stage.classList.contains("compact-wide");
       for (const [index, timer] of (this._timers || []).slice(0, 4).entries()) {
-        const radius = (this._phone ? 132 : 176) + 11 * index;
+        const radius = compactWide ? 120 + 15 * index : (this._phone ? 132 : 176) + 11 * index;
         const share = Math.max(0, Math.min(1, timer.left / Math.max(1, timer.total)));
         const colour = timer.left <= 0 ? "255,75,92" : "255,190,85";
         ctx.lineCap = "round";
@@ -1317,7 +1336,7 @@
         ctx.stroke();
         ctx.shadowBlur = 0;
         ctx.fillStyle = `rgb(${colour})`;
-        ctx.font = "700 9px Roboto,system-ui,sans-serif";
+        ctx.font = `700 ${compactWide ? 16 : 9}px Roboto,system-ui,sans-serif`;
         ctx.textAlign = "left";
         ctx.fillText(`${timer.name.toUpperCase()} ${Math.floor(timer.left / 60)}:${String(timer.left % 60).padStart(2, "0")}`, STAGE.x + 6, STAGE.y - radius - 4);
       }

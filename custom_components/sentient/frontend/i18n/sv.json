@@ -1974,5 +1974,8 @@
  "processor (no usable System Monitor reading)": "processor (inget användbart System Monitor-mätvärde)",
  "memory (no usable System Monitor reading)": "minne (inget användbart System Monitor-mätvärde)",
  "processor (last reported reading is stale)": "processor (senaste mätvärdet inaktuellt)",
- "memory (last reported reading is stale)": "minne (senaste mätvärdet inaktuellt)"
+ "memory (last reported reading is stale)": "minne (senaste mätvärdet inaktuellt)",
+ "Locks to check": "Lås att kontrollera",
+ "Armed alarms": "Tillkopplade larm",
+ "Linked record unavailable.": "Den länkade posten är inte tillgänglig."
 }

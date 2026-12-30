@@ -236,7 +236,10 @@ class Ledger:
                 cause, who = asked[1], f"{asked[2] or CAUSE_WORDS.get(asked[1], asked[1])} (reported by the device later; matched by time)"
             row = {"ts": new.last_changed.timestamp(), "entity": new.entity_id, "name": new.name,
                    "domain": new.domain, "area": self._area(new.entity_id), "old": old.state, "new": new.state,
-                   "cause": cause, "who": who, "surprise": None}
+                   "cause": cause, "who": who, "surprise": None,
+                   # Live observation proof only; the existing raw ledger schema is unchanged.
+                   "reported": not any(st.attributes.get("restored") or st.attributes.get("assumed_state")
+                                       for st in (old, new))}
             if self.score is not None:
                 row["surprise"] = self.score(row)
             self.record(row)

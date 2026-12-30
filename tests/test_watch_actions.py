@@ -4,6 +4,8 @@ import asyncio
 from datetime import timedelta
 from types import SimpleNamespace
 
+import pytest
+
 from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.helpers import llm
@@ -438,3 +440,71 @@ async def test_accepted_but_no_report_and_still_on(hass: HomeAssistant) -> None:
     hass.services.async_register("light", "turn_off", reports_on)
     out = await _carry(hass, seconds=0.6)
     assert out["said"] == "The hall light is still on."
+
+
+@pytest.mark.parametrize("gap", ["unavailable", "unknown", "removed", "restored", "assumed_state"])
+async def test_duration_watch_cannot_bridge_source_gap(hass, gap):
+    from unittest.mock import patch
+
+    entry, api, switched, said = await _setup(hass)
+    args = {"what": "back door left open", "entity": "back door", "to_state": "on", "for_minutes": 10,
+            "then_do": STEP, "confirmed": True}
+    await api.async_call_tool(llm.ToolInput(tool_name="sentient_watch", tool_args=args))
+    start = dt_util.utcnow()
+    hass.states.async_set("binary_sensor.back_door", "on")
+    await hass.async_block_till_done()
+    if gap == "removed":
+        hass.states.async_remove("binary_sensor.back_door")
+    elif gap in {"restored", "assumed_state"}:
+        hass.states.async_set("binary_sensor.back_door", "on", {gap: True})
+    else:
+        hass.states.async_set("binary_sensor.back_door", gap)
+    await hass.async_block_till_done()
+    with patch.object(dt_util, "utcnow", return_value=start + timedelta(minutes=9)):
+        hass.states.async_set("binary_sensor.back_door", "on")
+        await hass.async_block_till_done()
+    async_fire_time_changed(hass, start + timedelta(minutes=11))
+    await hass.async_block_till_done()
+    assert not switched and not said
+    async_fire_time_changed(hass, start + timedelta(minutes=20))
+    await hass.async_block_till_done()
+    assert len(switched) == 1
+
+
+@pytest.mark.parametrize("flag", ["restored", "assumed_state"])
+async def test_reminder_does_not_act_on_a_placeholder_condition(hass, flag):
+    entry, api, switched, said = await _setup(hass)
+    args = {"at": "23:00", "only_if": "back door", "only_if_is": "on", "then_do": STEP,
+            "message": "The back door's still open.", "confirmed": True}
+    await api.async_call_tool(llm.ToolInput(tool_name="sentient_remind", tool_args=args))
+    watches = entry.runtime_data.watches
+    hass.states.async_set("binary_sensor.back_door", "on", {"friendly_name": "Back door", flag: True})
+    await watches._async_fire(watches.watches[0], None, None)
+    await hass.async_block_till_done()
+    assert not switched and not watches.watches
+    assert "I couldn't check" in said[-1].data["message"]
+
+
+async def test_already_fired_repeat_requires_observed_contrary_state(hass):
+    entry, api, switched, said = await _setup(hass)
+    args = {"what": "back door left open", "entity": "back door", "to_state": "on", "for_minutes": 10,
+            "repeat": True, "message": "The back door's been open ten minutes."}
+    await api.async_call_tool(llm.ToolInput(tool_name="sentient_watch", tool_args=args))
+    hass.states.async_set("binary_sensor.back_door", "on")
+    await hass.async_block_till_done()
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=11))
+    await hass.async_block_till_done()
+    watch = entry.runtime_data.watches.watches[0]
+    assert watch.fired == 1
+    hass.states.async_set("binary_sensor.back_door", "unavailable")
+    hass.states.async_set("binary_sensor.back_door", "on")
+    await hass.async_block_till_done()
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=20))
+    await hass.async_block_till_done()
+    assert watch.fired == 1
+    hass.states.async_set("binary_sensor.back_door", "off")
+    hass.states.async_set("binary_sensor.back_door", "on")
+    await hass.async_block_till_done()
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=30))
+    await hass.async_block_till_done()
+    assert watch.fired == 2

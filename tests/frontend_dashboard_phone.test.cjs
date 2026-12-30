@@ -129,3 +129,31 @@ test("upright tablets draw the lines at full sharpness and the weather chart kee
     assert.deepEqual(cut, []);
   });
 });
+
+test("a short landscape phone keeps the orb, views and quick controls at a usable scale", async () => {
+  await withDashboard({width:844,height:390}, async (page) => {
+    const layout = await page.evaluate(() => {
+      const {shadowRoot, _stage} = card;
+      const nav = shadowRoot.querySelector(".navs"), dock = shadowRoot.querySelector(".dock");
+      const box = el => el.getBoundingClientRect();
+      const core = box(shadowRoot.querySelector(".core"));
+      const tile = box(shadowRoot.querySelector(".tile"));
+      return {
+        width:Math.round(box(_stage).width),
+        scrolls:_stage.scrollHeight > _stage.clientHeight,
+        sideways:_stage.scrollWidth > _stage.clientWidth,
+        orbAndTile:core.right < tile.left && Math.max(core.bottom,tile.bottom) <= box(dock).top,
+        buttons:[...nav.querySelectorAll("button:not([hidden])"), ...dock.querySelectorAll("button:not([hidden])")]
+          .every(el => box(el).height >= 44 && box(el).width >= 44 && box(el).bottom <= innerHeight),
+      };
+    });
+    assert.deepEqual(layout, {width:844,scrolls:true,sideways:false,orbAndTile:true,buttons:true});
+    await page.locator('.navs [data-page="weather"]').click();
+    await page.locator(".deep-page .chart").first().waitFor();
+    await page.locator('.navs [data-page="home"]').click();
+    await page.locator('[data-group="lights"]').click();
+    await page.getByRole("button", {name:"Close", exact:true}).click();
+    await page.setViewportSize({width:1280,height:768});
+    await page.waitForFunction(() => !card._stage.classList.contains("phone"));
+  });
+});

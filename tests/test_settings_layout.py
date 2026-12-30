@@ -2,7 +2,7 @@
 import re
 from pathlib import Path
 
-from custom_components.sentient.websocket import DEPENDS, GROUPS, SECTIONS
+from custom_components.sentient.websocket import DEPENDS, DEPENDS_ANY, GROUPS, SECTIONS
 
 PANEL = Path(__file__).parents[1] / "custom_components/sentient/frontend/sentient-panel.js"
 
@@ -83,3 +83,15 @@ def test_voice_backup_dependencies_are_presentation_only():
     assert {"speech_hears", "speech_speaks", "home_speech"} <= set(sections[0]["names"])
     assert sections[0]["open"] and not sections[1]["open"]
     assert set(sections[1]["names"]) == {key for key in expected if key.startswith("speech_")}
+
+
+def test_shared_routing_controls_have_two_editable_parents_on_their_own_page():
+    from custom_components.sentient.const import FIXED_SETTINGS
+
+    page_of = {k: g[0] for g in GROUPS for k in g[4]}
+    shared = {"ai_routing_alternative", "ai_routing_primary_cost", "ai_routing_alternative_cost", "ai_routing_max_p95_ms"}
+    assert set(DEPENDS_ANY) == shared and not shared & DEPENDS.keys()
+    for child, parents in DEPENDS_ANY.items():
+        assert parents == ["ai_routing_enabled", "hybrid_ai_routing"]
+        assert not {child, *parents} & FIXED_SETTINGS
+        assert {page_of[child], *(page_of[p] for p in parents)} == {"door"}

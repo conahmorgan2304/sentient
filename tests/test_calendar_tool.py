@@ -49,7 +49,7 @@ def test_when_is_worked_out_in_words() -> None:
     assert describe_when(timed, begins.date()) == f"today at {begins:%H:%M} until {begins + timedelta(minutes=45):%H:%M}"
 
 
-async def _setup(hass: HomeAssistant, freezer, *, timeline=False):
+async def _setup(hass: HomeAssistant, freezer, *, timeline=False, options=None):
     freezer.move_to("2026-11-16T08:00:00+00:00")
     await hass.config.async_set_time_zone("Europe/London")
     assert await async_setup_component(hass, "homeassistant", {})
@@ -81,7 +81,7 @@ async def _setup(hass: HomeAssistant, freezer, *, timeline=False):
     if timeline:
         hass.states.async_set("calendar.llm_vision_timeline", "off", {"friendly_name": "LLM Vision Timeline"})
         async_expose_entity(hass, "conversation", "calendar.llm_vision_timeline", True)
-    entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN, data=OPTIONS)
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN, data={**OPTIONS, **(options or {})})
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
@@ -169,3 +169,57 @@ async def test_calendar_tool_does_not_fetch_exposed_but_unreadable_calendars(has
         result = await api.async_call_tool(llm.ToolInput(tool_name="sentient_calendar", tool_args={}))
     assert result["events"] == []
     assert not asked
+
+
+async def test_partial_calendar_tools_keep_known_events_and_clashes_within_read_permissions(hass, freezer):
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock, patch
+
+    from homeassistant.core import Context
+
+    from custom_components.sentient.calendar_window import INCOMPLETE_CALENDARS
+
+    shared = ["calendar.mine", "calendar.second"]
+    configured = [*shared, "calendar.private", "calendar.unreadable"]
+    await _setup(hass, freezer, options={"calendar_clashes": True, "briefing_calendars": configured})
+    for entity_id in ("calendar.second", "calendar.unreadable"):
+        hass.states.async_set(entity_id, "off", {"friendly_name": entity_id.split(".")[1]})
+        async_expose_entity(hass, "conversation", entity_id, True)
+    calls = []
+    events = [
+        {"summary": "Dentist", "start": "2026-11-16T10:00:00+00:00", "end": "2026-11-16T11:00:00+00:00"},
+        {"summary": "School run", "start": "2026-11-16T10:30:00+00:00", "end": "2026-11-16T11:30:00+00:00"},
+    ]
+
+    async def get_events(call):
+        calls.append(call.data["entity_id"])
+        # Even if the provider supplies unrequested results, none may escape.
+        return {"calendar.mine": {"events": events}, "calendar.second": {"error": "secret provider failure"},
+                "calendar.private": {"events": [{**events[0], "summary": "Secret private event"}]},
+                "calendar.unreadable": {"events": [{**events[1], "summary": "Secret unreadable event"}]}}
+
+    hass.services.async_register("calendar", "get_events", get_events, supports_response=SupportsResponse.ONLY)
+    user = SimpleNamespace(is_active=True, permissions=SimpleNamespace(
+        check_entity=lambda entity_id, _: entity_id != "calendar.unreadable"))
+    with patch.object(hass.auth, "async_get_user", AsyncMock(return_value=user)):
+        api = await llm.async_get_api(hass, DOMAIN, llm.LLMContext(
+            platform="t", context=Context(user_id="limited"), language="en", assistant=None, device_id=None,
+        ))
+        assert {"sentient_calendar", "sentient_calendar_clashes"} <= {tool.name for tool in api.tools}
+        found = await api.async_call_tool(llm.ToolInput(tool_name="sentient_calendar", tool_args={"days": 1}))
+        assert found["coverage"] == "partial" and found["note"] == INCOMPLETE_CALENDARS
+        assert [e["what"] for e in found["events"]] == ["Dentist", "School run"]
+        clashes = await api.async_call_tool(llm.ToolInput(tool_name="sentient_calendar_clashes", tool_args={}))
+        assert clashes["coverage"] == "partial" and clashes["note"] == INCOMPLETE_CALENDARS
+        assert [(c["first"], c["second"], c["minutes"]) for c in clashes["clashes"]] == [("Dentist", "School run", 30)]
+        named = await api.async_call_tool(llm.ToolInput(tool_name="sentient_calendar", tool_args={
+            "calendar": "My calendar", "days": 1,
+        }))
+        assert named["coverage"] == "complete" and "note" not in named
+        assert named["events"] == found["events"]
+        for calendar in ("calendar.private", "calendar.unreadable"):
+            denied = await api.async_call_tool(llm.ToolInput(tool_name="sentient_calendar", tool_args={"calendar": calendar}))
+            assert "error" in denied and not denied["events"]
+    assert len(calls) == 3 and all(set(ids) == set(shared) for ids in calls[:2]) and calls[2] == ["calendar.mine"]
+    assert not any(hidden in str((found, clashes, named)) for hidden in
+                   ("Secret", "secret provider failure", "calendar.private", "calendar.unreadable", "calendar.second"))

@@ -64,7 +64,13 @@ async def house(recorder_mock, hass, assist, rooms, freezer):  # noqa: F811
     turn, provider, _, _, _, rt = assist
     rt.options.update(LIVE)
     await live_through(hass, freezer)
+    frigate = MockConfigEntry(domain="frigate", data={"url": "http://original.invalid"})
+    frigate.add_to_hass(hass)
     for camera, name in ((DOOR, "Front door camera"), (GATE, "Gate")):
+        slug = camera.removeprefix("camera.")
+        registered = er.async_get(hass).async_get_or_create("camera", "frigate", f"{frigate.entry_id}:camera:{slug}",
+                                                          config_entry=frigate, suggested_object_id=slug)
+        assert registered.entity_id == camera
         hass.states.async_set(camera, "idle", {"friendly_name": name})
         async_expose_entity(hass, "conversation", camera, True)
     rt.options.update(door_camera=DOOR, clip_cameras=[DOOR, GATE])
@@ -83,7 +89,7 @@ async def house(recorder_mock, hass, assist, rooms, freezer):  # noqa: F811
         await hass.async_block_till_done(wait_background_tasks=True)
         return said, "ai" if provider.await_count else "local"
 
-    return SimpleNamespace(rt=rt, visit=visit, ask=ask, shows=rt.show_answers, rooms=rooms)
+    return SimpleNamespace(rt=rt, visit=visit, ask=ask, shows=rt.show_answers, rooms=rooms, frigate=frigate)
 
 
 # --- reading the question ---------------------------------------------------------------------------------------------
@@ -488,3 +494,149 @@ async def test_heating_controlled_from_another_room_is_told_but_only_blamed_when
     said, _ = await house.ask("Why was the bedroom cold last night?")
     assert "eating was off while that happened" in said
     assert ("likeliest reason" in said) is chosen
+
+
+async def test_forget_closes_a_previous_answer_on_the_tablet(hass, house, hass_ws_client):
+    """A real privacy command must dismiss an already-delivered Sentient show."""
+    house.visit(18, "09:12", "A driver left a parcel", "one")
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "sentient/show/subscribe", "names": ["Hallway"],
+                                   "ids": [], "wall": True, "visible": True})
+    assert (await client.receive_json())["success"]
+    said, route = await house.ask("Who came to the door today?")
+    assert route == "local" and "parcel" in said
+    delivered = (await client.receive_json())["event"]
+    assert delivered["show"]["steps"][0]["event"] == "one"
+    await client.send_json_auto_id({"type": "sentient/privacy/forget", "hours": 48})
+    dismissed = await client.receive_json()
+    assert dismissed.get("event") == {"close": True}
+    result = await client.receive_json()
+    assert result["success"] and not result["result"]["forgot"].get("database_error")
+    assert not house.rt.visitors.log and not house.rt.clipwatch.items
+    await client.close()
+
+
+async def test_forget_closes_each_screen_and_discards_a_pending_answer(hass, house, rooms, hass_admin_user):
+    import asyncio
+    from custom_components.sentient.privacy import async_forget_recent
+    from unittest.mock import patch
+
+    first = Page(hass, hass_admin_user, names=["hallway"])
+    other = Page(hass, hass_admin_user, names=["upstairs"])
+    origin = sa.Origin(Context(), rooms.device, rooms.satellite)
+    began, ready = asyncio.Event(), asyncio.Event()
+    stale = sa.Show("Previous visit", [{"event": "old", "text": "Forgotten information"}], {DOOR})
+
+    async def pending(*_):
+        began.set()
+        await ready.wait()
+        return stale
+
+    with patch.object(house.shows, "_visits", side_effect=pending):
+        request = asyncio.create_task(house.shows.async_answer(sa.Ask("visits", "today", "door"), origin))
+        await began.wait()
+        gone = await async_forget_recent(house.rt)
+        assert not gone.get("database_error")
+        assert first.sent == other.sent == [{"close": True}]
+        ready.set()
+        assert await request is None
+    assert not first.shows and not other.shows
+    # Fresh explicit answers can still be shown; forgetting is not a display disable.
+    assert house.shows.send(sa.Show("A new reading", [{"text": "New information"}], {DOOR}), origin)
+    assert first.shows[0]["title"] == "A new reading" and not other.shows
+
+
+@pytest.mark.parametrize("source_change", ["none", "url", "unknown", "second_server"])
+@pytest.mark.parametrize("record_kind", ["clipwatch", "retained_event"])
+async def test_tablet_visit_does_not_play_record_from_another_frigate_source(
+        hass, house, hass_admin_user, source_change, record_kind):
+    from unittest.mock import AsyncMock, patch
+    from custom_components.sentient.frigate_source import camera_source, origin
+
+    config = house.frigate
+    binding = camera_source(hass, DOOR)
+    assert binding is not None
+    house.visit(18, "09:12", "A driver left a parcel", "same-id" if record_kind == "clipwatch" else None)
+    if record_kind == "clipwatch":
+        house.rt.clipwatch.items[0]["origin"] = origin(binding)
+    else:
+        events = house.rt.security_events
+        events.options["security_event_evidence"] = True
+        when = at(18, "09:12").timestamp()
+        events.ingest({"id": "same-id", "camera": "front_door", "label": "person",
+                       "start_time": when, "end_time": when + 5, "has_clip": True}, config)
+        assert events.items["same-id"]["origin"] == origin(binding)
+
+    if source_change == "url":
+        hass.config_entries.async_update_entry(config, data={"url": "http://replacement.invalid"})
+    elif source_change == "unknown":
+        hass.config_entries.async_update_entry(config, data={})
+    elif source_change == "second_server":
+        MockConfigEntry(domain="frigate", data={"url": "http://other.invalid"}).add_to_hass(hass)
+    page = Page(hass, hass_admin_user, names=["hallway"])
+    # This test is about retained evidence. Never fetch another recording.
+    with patch.object(house.rt.security_events, "async_activity", AsyncMock(return_value=(None, None))):
+        await house.ask("Who came to the door today?")
+    assert bool(page.shows) is (source_change == "none")
+    if page.shows:
+        assert page.shows[0]["steps"][0]["event"] == "same-id"
+    assert house.rt.visitors.log  # old textual records are not deleted
+
+
+async def test_legacy_tablet_clip_does_not_override_known_conflicting_source(hass, house, hass_admin_user):
+    from custom_components.sentient.frigate_source import origin
+
+    house.visit(18, "09:12", "A driver left a parcel", "same-id")
+    legacy = house.rt.clipwatch.items[0]
+    assert "origin" not in legacy
+    assert house.shows.visits(DOOR, at(18, "08:00"), at(18, "13:00"))[0]["event"] == "same-id"
+    house.rt.clipwatch.items.append({**legacy, "origin": origin((house.frigate.entry_id, "http://old.invalid", "front_door"))})
+    assert house.shows.visits(DOOR, at(18, "08:00"), at(18, "13:00"))[0]["event"] is None
+    assert "origin" not in legacy  # no retroactive attempt to assign a source
+
+
+@pytest.mark.parametrize("change", [False, True])
+async def test_tablet_sighting_does_not_rebind_after_history_lookup(hass, house, hass_admin_user, monkeypatch, change):
+    from unittest.mock import AsyncMock
+
+    sightings(house, monkeypatch, (17, "21:15", "g1", {}))
+    original = house.rt.security_events.async_activity
+
+    async def read(*args, **kwargs):
+        found = await original(*args, **kwargs)
+        if change:
+            hass.config_entries.async_update_entry(house.frigate, data={"url": "http://replacement.invalid"})
+        return found
+
+    reader = AsyncMock(side_effect=read)
+    monkeypatch.setattr(house.rt.security_events, "async_activity", reader)
+    page = Page(hass, hass_admin_user, names=["hallway"])
+    await house.ask("Who was at the gate last night?")
+    assert bool(page.shows) is not change
+    reader.assert_awaited()
+
+
+@pytest.mark.parametrize("change", [False, True])
+async def test_deferred_cached_lookup_only_plays_current_recorded_source(hass, house, rooms, change):
+    from custom_components.sentient.frigate_source import origin
+
+    binding = house.shows._proxy_source(DOOR)
+    house.visit(18, "09:12", "A driver left a parcel", "same-id")
+    house.rt.clipwatch.items[0]["origin"] = origin(binding)
+    found = {"already_watched": [{"event_id": "same-id", "what": "A driver left a parcel."}]}
+    if change:
+        hass.config_entries.async_update_entry(house.frigate, data={"url": "http://replacement.invalid"})
+    requested = sa.Origin(Context(), rooms.device, rooms.satellite)
+    result = await house.shows._clips(DOOR, found, requested, binding)
+    assert bool(result) is not change
+    if change:
+        # A new deferred call cannot reuse an earlier cached result merely
+        # because its own request began after the server was replaced.
+        current = house.shows._proxy_source(DOOR)
+        assert await house.shows._clips(DOOR, found, requested, current) is None
+        # The replacement source could legitimately reuse the identifier,
+        # but a previously returned summary belongs to its original record.
+        house.rt.clipwatch.items[0].update(origin=origin(current), summary="A different visit.")
+        assert await house.shows._clips(DOOR, found, requested, current) is None
+    else:
+        assert result.steps[0]["event"] == "same-id"

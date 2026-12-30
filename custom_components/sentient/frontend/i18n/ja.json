@@ -1974,5 +1974,8 @@
  "processor (no usable System Monitor reading)": "プロセッサ（有効な System Monitor の測定値なし）",
  "memory (no usable System Monitor reading)": "メモリ（有効な System Monitor の測定値なし）",
  "processor (last reported reading is stale)": "プロセッサ（最終報告値が古い）",
- "memory (last reported reading is stale)": "メモリ（最終報告値が古い）"
+ "memory (last reported reading is stale)": "メモリ（最終報告値が古い）",
+ "Locks to check": "確認が必要な錠",
+ "Armed alarms": "警戒中のアラーム",
+ "Linked record unavailable.": "リンク先の記録を利用できません。"
 }

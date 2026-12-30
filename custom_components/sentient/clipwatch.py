@@ -1178,13 +1178,44 @@ class ClipWatch:
             (exact if item["event_bound"] else grouped).add(key)
         return grouped - exact
 
+    def media_event(self, item):
+        """A retained review may name an exact event without proving the current proxy source."""
+        from .frigate_source import camera_source, origin
+        from .security_events import safe_id
+
+        event, camera = exact_event_id(item), item.get("camera")
+        entries = self.hass.config_entries.async_entries("frigate")
+        if not event or not safe_id(camera) or len(entries) != 1 or entries[0].disabled_by:
+            return None
+        fingerprint = origin(camera_source(self.hass, camera))
+        if not fingerprint:
+            return None
+        if item.get("origin") is not None:
+            return event if item["origin"] == fingerprint else None
+        # Old exact single-source rows may remain useful, but conflicting retained
+        # evidence must never be used to assign them to a new source.
+        events = getattr(self._rt(), "security_events", None)
+        if events is not None and (known := events.items.get(event)) is not None and (
+                known.get("camera") != camera or known.get("origin") not in (None, fingerprint)):
+            return None
+        if any(i.get("event_bound") is True and i.get("event") == event and (
+                i.get("camera") != camera or i.get("origin") not in (None, fingerprint))
+               for i in self.items):
+            return None
+        return event
+
+    def page_items(self, hours: float = 72) -> list[dict[str, Any]]:
+        """Return the recorded words with a playback link only when the proxy can be bound."""
+        return [{**i, "clip": clip_link(event, i["camera"], None) if (event := self.media_event(i)) else None}
+                for i in self.recent(None, hours)[:30]]
+
     def summaries(self, hours: float = 24) -> dict[str, Any]:
         """What the summaries sensor shows: the newest summary per camera and the last ten, for dashboards and
         automations (in place of helpers an outside camera-AI automation used to fill). Never who it probably was:
         a dashboard is seen by guests too."""
         def shown(i: dict[str, Any]) -> dict[str, Any]:
             out = {k: i.get(k) for k in ("time", "local", "camera", "summary", "kind", "worth", "threat")}  # threat is None when nothing rated it
-            if ev := exact_event_id(i):
+            if ev := self.media_event(i):
                 out["thumbnail"] = f"/api/frigate/notifications/{ev}/thumbnail.jpg"
             return out
 

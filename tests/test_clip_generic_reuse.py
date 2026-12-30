@@ -118,3 +118,69 @@ async def test_explicit_generic_clip_question_reuses_only_complete_compatible_ev
             assert model.await_count == initial_calls + 1 and rt.clip_analysis.hits == 0
             fetch.assert_awaited_once()
         video.assert_awaited_once()
+
+
+@pytest.mark.parametrize("change", ["none", "bytes", "preview", "provider", "language", "guest", "privacy",
+                                    "scope", "expiry", "backup", "custom"])
+async def test_cold_generic_clip_repeats_only_reuse_exact_original_bytes(hass, freezer, aioclient_mock, tmp_path, change):
+    entry = await _setup(hass, ai_task_entity="ai_task.main", share_clip_analysis=True, event_clips=True,
+                         security_event_evidence=True, clip_cameras=["camera.garden"])
+    rt = entry.runtime_data
+    source = MockConfigEntry(domain="frigate", data={"url": "http://frigate:5000"})
+    source.add_to_hass(hass)
+    hass.states.async_set("camera.garden", "idle")
+    hass.states.async_set("ai_task.main", "idle")
+    hass.states.async_set("ai_task.other", "idle")
+    hass.config.media_dirs = {"local": str(tmp_path)}
+    raw = event()
+    rt.security_events.ingest(raw, source)
+    aioclient_mock.get("http://frigate:5000/api/events", json=[raw])
+    clip_url = f"http://frigate:5000/api/events/{raw['id']}/clip.mp4"
+    original = b"test original mp4 avc1 identical bytes"
+    if change == "preview":
+        original = b"hvc1 source"
+        aioclient_mock.get(f"http://frigate:5000/api/garden/start/{int(raw['start_time'])}/end/{int(raw['end_time']) + 1}/preview.mp4",
+                          content=b"avc1 preview")
+    aioclient_mock.get(clip_url, content=original)
+    if change == "backup":
+        rt.options["backup_ai_task"] = "ai_task.other"
+    attempts = 0
+
+    async def model(data):
+        nonlocal attempts
+        attempts += 1
+        if change == "backup" and attempts == 1:
+            raise RuntimeError("primary failed")
+        return {"data": "Someone walked past."}
+
+    with patch.object(rt.ai, "_async_service", AsyncMock(side_effect=model)) as service:
+        first = await rt.clips.async_what_happened("camera.garden", question="what happened?", force=True)
+        assert first["what_happened"] == "Someone walked past."
+        first_calls = 2 if change == "backup" else 1
+        assert service.await_count == first_calls
+        if change == "bytes":
+            aioclient_mock.clear_requests()
+            aioclient_mock.get("http://frigate:5000/api/events", json=[raw])
+            aioclient_mock.get(clip_url, content=b"same event avc1 updated bytes")
+        if change == "provider":
+            rt.options["smart_ai_task"] = "ai_task.other"
+        if change == "language":
+            rt.options["speak_house_language"] = True
+            hass.config.language = "fr"
+        if change == "guest":
+            rt.speech.guest_mode = True
+        if change == "privacy":
+            rt.speech._privacy_generation += 1
+        if change == "scope":
+            rt.options["security_event_evidence"] = False
+        if change == "expiry":
+            freezer.tick(timedelta(hours=1, seconds=1))
+        second = await rt.clips.async_what_happened(
+            "camera.garden", question="What was the person wearing?" if change == "custom" else "what happened?", force=True)
+        if change == "none":
+            assert second == {**first, "source": "saved matching clip analysis"}
+            assert service.await_count == 1 and rt.ai.counts["clips"] == 1 and rt.clip_analysis.hits == 1
+        else:
+            assert second.get("what_happened") == "Someone walked past.", second
+            assert service.await_count == first_calls + 1 and rt.ai.counts["clips"] == 2
+            assert rt.clip_analysis.hits == 0

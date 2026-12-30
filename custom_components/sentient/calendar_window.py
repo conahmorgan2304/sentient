@@ -62,3 +62,40 @@ def window_events(events: Any, start: datetime, end: datetime) -> list[dict[str,
             kept.append((first, event))
     kept.sort(key=lambda pair: pair[0])
     return [event for _, event in kept]
+
+
+INCOMPLETE_CALENDARS = "I couldn't check all the shared calendars."
+
+
+def response_events(response: Any, calendars: list[str], start: datetime, end: datetime) -> tuple[list[tuple[str, dict]], str]:
+    """Keep usable responses from requested calendars, without calling missing results empty.
+
+    Missing/failed/malformed calendar results or invalid rows leave incomplete
+    coverage; out-of-window valid events are not evidence of a gap. Never
+    report identities or errors from calendars that were not requested.
+    """
+    found = []
+    usable = False
+    complete = True
+    for cal in dict.fromkeys(calendars):
+        data = response.get(cal) if isinstance(response, dict) else None
+        if not isinstance(data, dict) or not isinstance(data.get("events"), list):
+            complete = False
+            continue
+        valid = []
+        for event in data["events"]:
+            begins = event_start(event.get("start")) if isinstance(event, dict) else None
+            finishes = event_start(event.get("end")) if begins is not None else None
+            if (begins is None or (event.get("end") and finishes is None)
+                    or (finishes is not None and dt_util.as_utc(finishes) < dt_util.as_utc(begins))):
+                complete = False
+                continue
+            valid.append(event)
+        failed = bool(data.get("error"))
+        if failed:
+            complete = False
+        if valid or (not data["events"] and not failed):
+            usable = True
+        found.extend((cal, event) for event in window_events(valid, start, end))
+    found.sort(key=lambda pair: dt_util.as_utc(event_start(pair[1]["start"])))
+    return found, "complete" if complete else "partial" if usable else "unavailable"

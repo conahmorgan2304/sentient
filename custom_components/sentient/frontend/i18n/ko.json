@@ -1974,5 +1974,8 @@
  "processor (no usable System Monitor reading)": "프로세서 (사용 가능한 System Monitor 측정값 없음)",
  "memory (no usable System Monitor reading)": "메모리 (사용 가능한 System Monitor 측정값 없음)",
  "processor (last reported reading is stale)": "프로세서 (마지막 측정값이 오래됨)",
- "memory (last reported reading is stale)": "메모리 (마지막 측정값이 오래됨)"
+ "memory (last reported reading is stale)": "메모리 (마지막 측정값이 오래됨)",
+ "Locks to check": "확인이 필요한 잠금장치",
+ "Armed alarms": "경계 설정된 경보",
+ "Linked record unavailable.": "연결된 기록을 사용할 수 없습니다."
 }

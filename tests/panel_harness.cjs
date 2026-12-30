@@ -46,7 +46,10 @@ async function openPage(browser, fixture, admin, lang = "en") {
     const dir = path.dirname(PANEL);
     await page.route("http://sentient.test/**", (route) => {
       const url = new URL(route.request().url());
-      if (url.pathname === "/") return route.fulfill({ contentType: "text/html", body: "<!doctype html><html><body></body></html>" });
+      if (url.pathname === "/") return route.fulfill({ contentType: "text/html", body: '<!doctype html><html><head><link rel="icon" href="data:,"></head><body></body></html>' });
+      if (url.pathname === "/sentient_static/logo.png") {
+        return route.fulfill({ contentType: "image/png", body: fs.readFileSync(path.join(dir, "../brand/logo.png")) });
+      }
       const file = path.join(dir, url.pathname.replace(/^\/sentient_frontend\/(?:v-[0-9a-f]+\/)?/, ""));
       if (!url.pathname.startsWith("/sentient_frontend/") || !file.startsWith(dir) || !fs.existsSync(file)) return route.fulfill({ status: 404, body: "" });
       return route.fulfill({ contentType: file.endsWith(".js") ? "text/javascript" : "application/json", body: fs.readFileSync(file) });

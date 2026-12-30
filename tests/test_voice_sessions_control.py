@@ -129,7 +129,7 @@ async def test_undo_restores_light_settings_but_skips_external_changes(hass):
         calls.append(call)
         attrs = {'brightness': round(call.data.get('brightness_pct', 0) * 2.55) if 'brightness_pct' in call.data else call.data.get('brightness'),
                  'color_mode': 'rgb', 'rgb_color': call.data.get('rgb_color', [1, 2, 3])}
-        hass.states.async_set('light.lamp', 'on', attrs)
+        hass.states.async_set('light.lamp', 'on', attrs, context=call.context)
     hass.services.async_register('light', 'turn_on', light)
     with patch('custom_components.sentient.control.async_should_expose', return_value=True):
         result = await control.propose(session, [{'entity_id': 'light.lamp', 'action': 'turn_on', 'brightness_pct': 80, 'rgb_color': [5, 6, 7]}], Context())
@@ -246,7 +246,7 @@ async def test_undo_combines_light_changes_within_one_turn(hass):
     calls = []
     async def change(call):
         calls.append(call)
-        hass.states.async_set(call.data['entity_id'], 'on' if call.service == 'turn_on' else 'off')
+        hass.states.async_set(call.data['entity_id'], 'on' if call.service == 'turn_on' else 'off', context=call.context)
     hass.services.async_register('light', 'turn_on', change)
     hass.services.async_register('light', 'turn_off', change)
     with patch('custom_components.sentient.control.async_should_expose', return_value=True):

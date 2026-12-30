@@ -4,13 +4,13 @@
  * along the walls, put the stairs, the lamps and the garden things where they are. Nothing is kept until Save, which sends the
  * layout to Sentient's own settings; every screen showing the house view then draws the new one.
  */
-import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lensesOf, lookDown, pairContacts, pairCovers, picture, pictureOf, seenAt, sightOf, wallsOf, roomSplit, applyRoomSplit, roomJoin, applyRoomJoin, openingRuns, openingSlots, openingObstacles, styleOpeningFit, roomPartClear, measuredRoomPart, measuredRoomEdge, applyMeasuredRoomEdge } from "./sentient-dashboard-house-plan.js";
+import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lensesOf, lookDown, pairContacts, pairCovers, picture, pictureOf, seenAt, sightOf, wallsOf, roomSplit, applyRoomSplit, roomJoin, applyRoomJoin, openingRuns, openingSlots, openingObstacles, styleOpeningFit, roomPartClear, measuredRoomPart, measuredRoomEdge, applyMeasuredRoomEdge, measuredGardenGate } from "./sentient-dashboard-house-plan.js";
 import { BLINDS, DOORS, isGarage, swatch } from "./sentient-dashboard-house-blinds.js";
 import { INDOORS, OUTDOORS } from "./sentient-dashboard-house-machines.js";
-import { COLOURS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual } from "./sentient-dashboard-house-furniture.js";
+import { COLOURS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual, FENCE_HEIGHTS, fenceHeight, validFenceHeight } from "./sentient-dashboard-house-furniture.js";
 import { candidates, canWork, choices, linksOf, metersOf, starters, sunAt } from "./sentient-dashboard-house-live.js";
 import { followed, inLens, lineUp, listen } from "./sentient-dashboard-house-people.js";
-import { MAX_CORNERS, validOutline, cornersOf, flightsOf, gardenSection, gardenInset, forgetGround, groundOf, holds, inShape, outlineOf, railsOf, sideAt, split, stepChoices, edgeFenceChoices, waysOf, precisePieceSpot, measuredGardenCorner, applyMeasuredGardenCorner } from "./sentient-dashboard-house-ground.js";
+import { MAX_CORNERS, validOutline, cornersOf, flightsOf, gardenSection, gardenInset, forgetGround, groundOf, holds, inShape, outlineOf, railsOf, sideAt, split, stepChoices, stepTransitions, measuredStep, stepEditSite, edgeFenceChoices, measuredFenceWithin, waysOf, precisePieceSpot, measuredGardenCorner, applyMeasuredGardenCorner } from "./sentient-dashboard-house-ground.js";
 import { EDITOR_CSS, useFont } from "./sentient-dashboard-house-style.js";
 const KINDS = [
   ["kitchen", "Kitchen"],
@@ -114,7 +114,7 @@ const KEEP = {
   rooms: ["id", "name", "f", "r", "kind", "area", "of", "turn", "hub", "out", "own", "floor", "walls", "shape", "up"],
   openings: ["id", "name", "room", "side", "at", "w", "door", "gate", "inner", "sensor", "unwired", "style", "blind", "shade", "cover", "uncover"],
   stairs: ["id", "f", "r", "up", "leg"],
-  items: ["id", "name", "kind", "f", "r", "turn", "device", "undevice", "start", "bend", "turned", "rail"],
+  items: ["id", "name", "kind", "f", "r", "turn", "device", "undevice", "start", "bend", "turned", "rail", "height"],
 };
 const layer = (o) => (o.kind === "rug" ? 0 : SMALL.includes(o.kind) || ["hood", "aircon", "panel", "smoke"].includes(o.kind) ? 2 : 1); // a rug lies under the rest, a kettle stands on them
 const isCamera = (o) => o?.wide !== undefined;
@@ -122,7 +122,7 @@ const planOf = (P) => ({
   ...Object.fromEntries(
     Object.entries(KEEP).map(([part, keys]) => [
       part,
-      P[part].map((row) => Object.fromEntries(keys.filter((k) => row[k] !== undefined && row[k] !== "" && !(k === "sensor" && row.auto) && !(k === "cover" && row.coverAuto)).map((k) => [k, row[k]]))), // a sensor found by itself isn't saved: it is found again
+      P[part].map((row) => Object.fromEntries(keys.filter((k) => row[k] !== undefined && row[k] !== "" && !(k === "sensor" && row.auto) && !(k === "cover" && row.coverAuto) && !(k==="height"&&(!validFenceHeight(row.kind,row.height)||row.height===FENCE_HEIGHTS[row.kind]))).map((k) => [k, row[k]]))), // a sensor found by itself isn't saved: it is found again
     ]),
   ),
   ...(P.hidden.length && { hidden: P.hidden }),
@@ -164,6 +164,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     insetPreview = null,
     roomPartPreview = null,
     gardenCornerPreview = null,
+    gardenGatePreview = null,
     follow = true,
     undo = [],
     redo = [],
@@ -381,9 +382,53 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   function stepControls(r) {
     if (P.items.length>=400 || (!here().some((q)=>q.out&&base(q)===base(r)&&yardUp(q)!==yardUp(r))&&!stepPicking)) return "";
     if (stepPicking?.id!==r.id) return '<div class="row"><button data-e="choose-step">Choose where to add steps</button></div>';
-    stepPicking.choices=stepChoices(P,f,base(r).id,ground());
-    stepPicking.index=null;
-    return stepPicking.choices.length ? `<p>Choose a clear straight transition between two ground levels. The plan previews the stairs.</p><label>Staircase position<select data-step-choice><option value="">Choose a transition</option>${stepPicking.choices.map((q,i)=>`<option value="${i}" data-no-i18n>${i+1} · ${signed(q.low)} → ${signed(q.high)}</option>`).join("")}</select></label><div class="row"><button data-e="place-step" disabled>Add stairs here</button><button data-e="cancel-step">Cancel</button></div>` : '<p>No clear straight transition found. You can position steps manually.</p><div class="row"><button data-e="cancel-step">Cancel</button></div>';
+    const G=ground(),main=base(r).id;
+    stepPicking.choices=stepChoices(P,f,main,G);
+    stepPicking.transitions=stepTransitions(P,f,main,G);
+    stepPicking.index=null;stepPicking.transition=null;stepPicking.measured=null;
+    const automatic=stepPicking.choices.length ? `<p>Choose a clear straight transition between two ground levels. The plan previews the stairs.</p><label>Staircase position<select data-step-choice><option value="">Choose a transition</option>${stepPicking.choices.map((q,i)=>`<option value="${i}" data-no-i18n>${i+1} · ${signed(q.low)} → ${signed(q.high)}</option>`).join("")}</select></label><div class="row"><button data-e="place-step" disabled>Add stairs here</button></div>` : `<p>${stepPicking.transitions.length?"No automatic staircase position found. Try measured placement.":"No clear straight transition found. You can position steps manually."}</p>`;
+    return automatic+measuredStepControls(false)+'<div class="row"><button data-e="cancel-step">Cancel</button></div>';
+  }
+  function measuredStepControls(editing) {
+    return stepPicking.transitions.length?`<details><summary>${editing?"Reposition steps precisely":"Place steps precisely"}</summary><p>Choose a transition, measure from its left or top end to the centre of the stairs, then set their width and depth. This only edits the model.</p><label>Staircase transition<select data-measured-step="transition"><option value="">Choose a transition</option>${stepPicking.transitions.map((q,i)=>`<option value="${i}" data-no-i18n>${i+1} · ${signed(q.low)} → ${signed(q.high)} · ${m2(q.length)} m</option>`).join("")}</select></label><div class="nums"><label>Distance to centre (m)<input data-measured-step="distance" inputmode="decimal" value="0"></label><label>Width (m)<input data-measured-step="width" inputmode="decimal" value="1"></label><label>Depth (m)<input data-measured-step="depth" inputmode="decimal" value="1"></label></div><div class="row"><button data-e="preview-measured-step">Preview steps</button><button data-e="place-measured-step">${editing?"Apply measurements":"Add stairs here"}</button></div></details>`:"";
+  }
+  function stepEditControls(o) {
+    if(o.bend||o.turned)return "";
+    if(!stepPicking?.editing)return '<div class="row"><button data-e="choose-step-edit">Reposition steps precisely</button></div>';
+    const site=stepEditSite(P,f,o);
+    stepPicking.transitions=site?stepTransitions(site.model,f,site.main,site.G):[];
+    stepPicking.choices=[];stepPicking.index=null;stepPicking.transition=null;stepPicking.measured=null;
+    return (stepPicking.transitions.length?measuredStepControls(true):'<p>No clear straight transition found. You can position steps manually.</p>')+'<div class="row"><button data-e="cancel-step">Cancel</button></div>';
+  }
+  function preciseStep(preview) {
+    const editing=stepPicking?.editing, r=editing?find(sel):byId(stepPicking?.id),edge=stepPicking?.transitions?.[stepPicking.transition],
+      number=key=>{const v=q$(`[data-measured-step="${key}"]`)?.value.trim().replace(",",".");return v?+v:NaN;};
+    if(!r||!stepPicking||r.id!==stepPicking.id)return;
+    stepPicking.measured=null;
+    const site=editing?stepEditSite(P,f,r):{model:P,main:base(r).id,G:ground()},
+      choice=edge&&site&&measuredStep(site.model,f,site.main,edge.key,number("distance"),number("width"),number("depth"),site.G);
+    if(!choice){state="Choose a clear measured staircase that stays on the same two garden levels.";tell();return draw();}
+    if(preview){stepPicking.measured=choice;state=dirty()?"Not saved yet":"";tell();return draw();}
+    act(()=>{
+      if(editing)r.r=choice.r;
+      else {
+        const id="x"+uid();P.items.push({id,name:"Steps",kind:"steps",f,r:choice.r});mode="things";sel={t:"item",id};
+      }
+      stepPicking=null;
+    });
+  }
+  function chooseMeasuredStep(index) {
+    if(!stepPicking)return;
+    stepPicking.transition=index===""?null:+index;stepPicking.measured=null;stepPicking.index=null;
+    const select=q$("[data-step-choice]");if(select)select.value="";
+    const auto=q$("[data-e=place-step]");if(auto)auto.disabled=true;
+    const edge=stepPicking.transitions[stepPicking.transition];
+    if(edge){
+      q$('[data-measured-step="distance"]').value=+(edge.length/2).toFixed(3);
+      q$('[data-measured-step="width"]').value=+Math.min(1,edge.length-.1).toFixed(3);
+      q$('[data-measured-step="depth"]').value=Math.max(.75,Math.round((edge.high-edge.low)/.17)*.25);
+    }
+    draw();
   }
   function placeStep() {
     const choice=stepPicking?.choices[stepPicking.index];
@@ -395,24 +440,54 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       mode="things";sel={t:"item",id};stepPicking=null;
     });
   }
-  const FENCE_KINDS=["woodfence","picket","metalrail","stonewall"];
+  const FENCE_KINDS=Object.keys(FENCE_HEIGHTS);
+  function fenceHeightControls(o) {
+    if(!Object.hasOwn(FENCE_HEIGHTS,o.kind))return "";
+    return `<p>Decorative model height only; this does not assess real fence safety.</p><div class="nums"><label>Fence height (m)<input data-fence-height inputmode="decimal" value="${fenceHeight(o)}"></label></div><div class="row"><button data-e="set-fence-height">Apply height</button><button data-e="reset-fence-height">Reset height</button></div>`;
+  }
+  function setFenceHeight(o,reset=false) {
+    if(!Object.hasOwn(FENCE_HEIGHTS,o.kind))return;
+    const text=q$("[data-fence-height]")?.value.trim().replace(",","."),height=reset?FENCE_HEIGHTS[o.kind]:text?+text:NaN;
+    if(!validFenceHeight(o.kind,height)){state="Choose a fence height between 0.2 and 3 metres.";return tell();}
+    act(()=>{
+      const piece=claim(o),value=+height.toFixed(3);
+      if(value===FENCE_HEIGHTS[o.kind])delete piece.height;else piece.height=value;
+    });
+  }
   const fenceChoices=(r,kind)=>edgeFenceChoices(P,r,FURNITURE[kind][2],[...standing(),...P.items.filter(q=>!isFurniture(q)),...P.stairs],ground());
   function fenceControls(r) {
     if(P.items.length>=400||!here().some(q=>q.out&&base(q)===base(r)&&yardUp(q)<yardUp(r))) return "";
     if(fencePicking?.id!==r.id) return '<div class="row"><button data-e="choose-fence">Place a fence beside a raised edge</button></div>';
     fencePicking.choices=fenceChoices(r,fencePicking.kind);
-    fencePicking.index=null;
+    fencePicking.index=null;fencePicking.measured=null;
     const type=`<label>Fence type<select data-fence-kind>${FENCE_KINDS.map(k=>`<option value="${k}" ${k===fencePicking.kind?"selected":""}>${FURNITURE[k][0]}</option>`).join("")}</select></label>`;
-    return `<p>Choose a clear straight span on the higher level. The plan previews the decorative fence, leaving stairs and gates clear.</p>${type}${fencePicking.choices.length?`<label>Fence position<select data-fence-choice><option value="">Choose a span</option>${fencePicking.choices.map((q,i)=>`<option value="${i}" data-no-i18n>${i+1} · ${m2(q.length)} m</option>`).join("")}</select></label><div class="row"><button data-e="place-fence" disabled>Place fence here</button></div>`:"<p>No clear straight span found for this fence.</p>"}<div class="row"><button data-e="cancel-fence">Cancel</button></div>`;
+    return `<p>Choose a clear straight span on the higher level. The plan previews the decorative fence, leaving stairs and gates clear.</p>${type}${fencePicking.choices.length?`<label>Fence position<select data-fence-choice><option value="">Choose a span</option>${fencePicking.choices.map((q,i)=>`<option value="${i}" data-no-i18n>${i+1} · ${m2(q.length)} m</option>`).join("")}</select></label><div class="row"><button data-e="place-fence" disabled>Place fence here</button></div><details><summary>Place a shorter fence precisely</summary><p>Measure from the left end of the clear span (top end for a vertical fence) to the centre of the fence.</p><div class="nums"><label>Distance to centre (m)<input data-measured-fence="distance" inputmode="decimal" value="" disabled></label><label>Length (m)<input data-measured-fence="length" inputmode="decimal" value="" disabled></label></div><div class="row"><button data-e="preview-measured-fence" disabled>Preview fence</button><button data-e="place-measured-fence" disabled>Apply measurements</button></div></details>`:"<p>No clear straight span found for this fence.</p>"}<div class="row"><button data-e="cancel-fence">Cancel</button></div>`;
   }
-  function placeFence() {
+  function clearMeasuredFence() {
+    if(!fencePicking)return;
+    fencePicking.measured=null;
+    const button=q$("[data-e=place-fence]");if(button)button.disabled=!fencePicking.choices[fencePicking.index];
+  }
+  function placeFence(measured=false,preview=false) {
     const choice=fencePicking?.choices[fencePicking.index],r=byId(fencePicking?.id),kind=fencePicking?.kind;
     if(!choice||!r||!FENCE_KINDS.includes(kind)||P.items.length>=400) return;
     const fresh=fenceChoices(r,kind).find(q=>q.turn===choice.turn&&q.r.every((v,i)=>v===choice.r[i]));
     if(!fresh) {panel();draw();return;}
+    let fit=fresh;
+    if(measured){
+      const number=key=>{const text=q$(`[data-measured-fence="${key}"]`).value.trim().replace(",",".");return text?+text:NaN;};
+      clearMeasuredFence();
+      fit=measuredFenceWithin(fresh,number("distance"),number("length"));
+      if(fit){
+        const [x,z]=middle(fit.r),obstacles=[...standing(),...P.items.filter(q=>!isFurniture(q)),...P.stairs];
+        if(!precisePieceSpot(P,r,{id:Symbol(),f,r:fit.r,turn:fit.turn},x-r.r[0],z-r.r[1],obstacles,ground()))fit=null;
+      }
+      if(!fit){state="Choose a shorter fence that fits inside the selected clear span.";tell();return draw();}
+      if(preview){fencePicking.measured=fit;q$("[data-e=place-fence]").disabled=true;state=dirty()?"Not saved yet":"";tell();return draw();}
+    }
     act(()=>{
       const id="i"+uid();
-      P.items.push({id,kind,f,r:fresh.r,...(fresh.turn&&{turn:fresh.turn})});
+      P.items.push({id,kind,f,r:fit.r,...(fit.turn&&{turn:fit.turn})});
       mode="furniture";sel={t:"item",id};fencePicking=null;
     });
   }
@@ -473,6 +548,18 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if(!value||!Number.isFinite(at)||at<0||at>1||!run||desired<run.a||desired>run.b||!fittedOpening(o,o.w,at)) return blockedOpening();
     act(()=>{o.at=at;});
   }
+  function gardenGateControls(o) {
+    const r=host(o.room);if(!r?.out||!isGate(o,r))return "";
+    return `<details><summary>Position garden gate precisely</summary><p>Measure along the chosen garden side from its left or top edge to the centre of the gate. Use a clear straight fence run; this only edits the model.</p><div class="nums"><label>Distance to centre (m)<input data-garden-gate="distance" inputmode="decimal" value="${+(o.at*wallLength(o)).toFixed(3)}"></label><label>Width (m)<input data-garden-gate="width" inputmode="decimal" value="${o.w}"></label></div><div class="row"><button data-e="preview-gate">Preview gate</button><button data-e="apply-gate">Place opening</button></div></details>`;
+  }
+  function preciseGardenGate(o,preview) {
+    const number=key=>{const v=q$(`[data-garden-gate="${key}"]`)?.value.trim().replace(",",".");return v?+v:NaN;},
+      distance=number("distance"),width=number("width"),fitGate=measuredGardenGate(P,o,distance,width);
+    gardenGatePreview=null;
+    if(!fitGate){state="Choose a clear straight gate span on one garden level, away from corners, other gates and obstructions.";tell();return draw();}
+    if(preview){gardenGatePreview={id:o.id,r:fitGate.rect};fit=true;state=dirty()?"Not saved yet":"";tell();return draw();}
+    act(()=>{o.at=fitGate.at;o.w=fitGate.w;fit=true;});
+  }
   // Only manual decorative floor pieces: ordinary live devices and the room's
   // automatically arranged furniture keep their existing positioning workflow.
   const precisePieceRooms=(o)=>P.items.includes(o)&&isFurniture(o)&&!canWork(o)&&!o.device&&!o.start&&o.kind!=="rug" ? here().filter(r=>!!r.out===OUTDOORS.includes(o.kind)) : [];
@@ -480,7 +567,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     const rooms=precisePieceRooms(o);
     if(!rooms.length)return "";
     const [x,z]=middle(o.r),room=rooms.findLast(r=>holds(r,x,z))||rooms[0],number=v=>+v.toFixed(3);
-    return `<details><summary>Position precisely</summary><p>Choose a room section or garden level, then measure from its left and top edges to the centre of the item.</p><div class="nums"><label>Room or garden level<select data-piece-room>${rooms.map((r,i)=>`<option value="${esc(r.id)}" ${r===room?"selected":""} data-no-i18n>${esc(label(r))}${r.of?" · "+(i+1):""}${r.out?" · "+signed(yardUp(r)):""}</option>`).join("")}</select></label><label>From left edge (m)<input data-piece-x inputmode="decimal" value="${number(x-room.r[0])}"></label><label>From top edge (m)<input data-piece-z inputmode="decimal" value="${number(z-room.r[1])}"></label></div><div class="row"><button data-e="placepiece">Place item</button></div></details>`;
+    return `<details><summary>Position precisely</summary><p>Choose a room section or garden level, then measure from its left and top edges to the centre of the item.</p>${OUTDOORS.includes(o.kind)?"":"<p>Furniture can cross a joined section of the same room if its entire footprint fits.</p>"}<div class="nums"><label>Room or garden level<select data-piece-room>${rooms.map((r,i)=>`<option value="${esc(r.id)}" ${r===room?"selected":""} data-no-i18n>${esc(label(r))}${r.of?" · "+(i+1):""}${r.out?" · "+signed(yardUp(r)):""}</option>`).join("")}</select></label><label>From left edge (m)<input data-piece-x inputmode="decimal" value="${number(x-room.r[0])}"></label><label>From top edge (m)<input data-piece-z inputmode="decimal" value="${number(z-room.r[1])}"></label></div><div class="row"><button data-e="placepiece">Place item</button></div></details>`;
   }
   function placePiece(o) {
     const room=byId(q$("[data-piece-room]").value),text=(key)=>q$(key).value.trim().replace(",","."),x=text("[data-piece-x]"),z=text("[data-piece-z]"),
@@ -522,8 +609,9 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
 
   /* ---------- Keeping it ---------- */
   const mark = () => {
-    insetPreview=null;roomPartPreview=null;gardenCornerPreview=null;
-    if(fencePicking) fencePicking.index=null;
+    insetPreview=null;roomPartPreview=null;gardenCornerPreview=null;gardenGatePreview=null;
+    if(fencePicking) {fencePicking.index=null;fencePicking.measured=null;}
+    if(stepPicking) stepPicking.measured=null;
     before ??= JSON.stringify(P);
   };
   function commit() {
@@ -1101,15 +1189,18 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if (cur && sel.t === "camera" && marks(cur)) for (const [i, row] of marks(cur).rows.entries()) g += `<g transform="translate(${X(row.p[0]).toFixed(1)} ${Y(row.p[1]).toFixed(1)})" class="stood"><circle r="11"/><text y="4.5" data-no-i18n>${i + 1}</text></g>`;
     if (Number.isFinite(P.north) && mode === "rooms" && wants("sun")) g += compass(W - 46, V - 58);
     q$("[data-e=fit]").hidden = fit;
-    const step=stepPicking?.choices[stepPicking.index];
-    if(step&&mode==="rooms"&&cur?.id===stepPicking.id) g+=box(step.r,"it sel",'data-step-preview="" style="stroke-dasharray:5 3;pointer-events:none"');
+    const step=stepPicking?.measured||stepPicking?.choices[stepPicking.index];
+    const edge=stepPicking?.transitions?.[stepPicking.transition];
+    if(edge&&mode===(stepPicking.editing?"things":"rooms")&&cur?.id===stepPicking.id)g+=`<path d="M${X(edge.from[0])} ${Y(edge.from[1])}L${X(edge.to[0])} ${Y(edge.to[1])}" class="guide" data-step-transition-preview="" style="pointer-events:none"/>`;
+    if(step&&mode===(stepPicking.editing?"things":"rooms")&&cur?.id===stepPicking.id) g+=box(step.r,"it sel",'data-step-preview="" style="stroke-dasharray:5 3;pointer-events:none"');
+    if(gardenGatePreview&&mode==="doors"&&cur?.id===gardenGatePreview.id) g+=box(gardenGatePreview.r,"it sel",'data-garden-gate-preview="" style="stroke-dasharray:5 3;pointer-events:none"');
     if(gardenCornerPreview&&mode==="rooms"&&cur?.id===gardenCornerPreview.id) g+='<g data-garden-corner-preview="" style="stroke-dasharray:5 3;pointer-events:none">'+plot(gardenCornerPreview,"it sel")+'</g>';
     if(roomPartPreview&&mode==="rooms"&&cur?.id===roomPartPreview.id) g+=box(roomPartPreview.r,"it sel",'data-roompart-preview="" style="stroke-dasharray:5 3;pointer-events:none"');
     if(insetPreview&&mode==="rooms"&&cur?.id===insetPreview.id) g+=box(insetPreview.r,"it sel",'data-inset-preview="" style="stroke-dasharray:5 3;pointer-events:none"');
-    const fence=fencePicking?.choices[fencePicking.index];
+    const fence=fencePicking?.measured||fencePicking?.choices[fencePicking.index];
     if(fence&&mode==="rooms"&&cur?.id===fencePicking.id) {
       const [x,z]=middle(fence.r),rotation=fence.turn%2?` transform="rotate(45 ${X(x)} ${Y(z)})"`:"";
-      g+=box(fence.r,"it sel",'data-fence-preview="" style="stroke-dasharray:5 3;pointer-events:none"'+rotation);
+      g+=box(fence.r,"it sel",'data-fence-preview="" '+(fencePicking.measured?'data-measured-fence-preview="" ':'')+'style="stroke-dasharray:5 3;pointer-events:none"'+rotation);
     }
     svg.innerHTML = `${h}${g}<text x="${W / 2}" y="17" class="way">Front of the house</text><text x="${W / 2}" y="${V - 8}" class="way">Back of the house</text>`;
   }
@@ -1373,12 +1464,12 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
 
   function panel() {
     if (!on) return;
-    insetPreview=null;roomPartPreview=null;gardenCornerPreview=null;
+    insetPreview=null;roomPartPreview=null;gardenCornerPreview=null;gardenGatePreview=null;
     if (marking && sel?.id !== marking.id) stopMarking();
     const o = find(sel);
     if (cornerRoom !== o?.id || mode !== "rooms") cornerRoom = null;
     if (chosenCorner?.id !== o?.id || mode !== "rooms") chosenCorner = null;
-    if(stepPicking?.id!==o?.id||mode!=="rooms") stepPicking=null;
+    if(stepPicking?.id!==o?.id||mode!==(stepPicking?.editing?"things":"rooms")) stepPicking=null;
     if(fencePicking?.id!==o?.id||mode!=="rooms") fencePicking=null;
     const [loose, unlit] = [
         [stock.cameras, P.cameras],
@@ -1421,12 +1512,12 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     } else if (sel.t === "door")
       h = `${named(o.name, "Name")}<div class="nums">${num("o", "Width", o.w)}<label>Type<select data-s="door">${doorTypes(o)
         .map(([k, n, now]) => `<option value="${k}" ${now ? "selected" : ""}>${n}</option>`)
-        .join("")}</select></label><label>Contact sensor<select data-s="sensor">${o.inner ? '<option value="">None</option>' : `<option value="" ${(!o.sensor && !o.unwired) || o.auto ? "selected" : ""}>Find it by itself</option><option value="none" ${o.unwired ? "selected" : ""}>None</option>`}${stock.contacts.map((c) => `<option value="${esc(c.id)}" ${c.id === o.sensor && !o.auto ? "selected" : ""} data-no-i18n>${esc(c.name)}</option>`).join("")}</select></label></div>${o.auto ? `<p><span>Found by itself:</span> ${own(stock.contacts.find((c) => c.id === o.sensor)?.name)}</p>` : ""}<p>With a contact sensor, the house shows when it’s open.</p>${hangs(o)}${isLow(host(o.room)) ? "" : `<details><summary>Position along wall</summary><p>Measure from the left or top end of this room’s wall to the centre of the opening.</p><div class="nums"><label>Distance to centre (m)<input data-wall-position inputmode="decimal" value="${m2(o.at*wallLength(o))}"></label></div><div class="row"><button data-e="placeopening">Place opening</button></div></details>`}<div class="row">${bin("Remove")}</div>`;
+        .join("")}</select></label><label>Contact sensor<select data-s="sensor">${o.inner ? '<option value="">None</option>' : `<option value="" ${(!o.sensor && !o.unwired) || o.auto ? "selected" : ""}>Find it by itself</option><option value="none" ${o.unwired ? "selected" : ""}>None</option>`}${stock.contacts.map((c) => `<option value="${esc(c.id)}" ${c.id === o.sensor && !o.auto ? "selected" : ""} data-no-i18n>${esc(c.name)}</option>`).join("")}</select></label></div>${o.auto ? `<p><span>Found by itself:</span> ${own(stock.contacts.find((c) => c.id === o.sensor)?.name)}</p>` : ""}<p>With a contact sensor, the house shows when it’s open.</p>${hangs(o)}${isLow(host(o.room)) ? gardenGateControls(o) : `<details><summary>Position along wall</summary><p>Measure from the left or top end of this room’s wall to the centre of the opening.</p><div class="nums"><label>Distance to centre (m)<input data-wall-position inputmode="decimal" value="${m2(o.at*wallLength(o))}"></label></div><div class="row"><button data-e="placeopening">Place opening</button></div></details>`}<div class="row">${bin("Remove")}</div>`;
     else if (sel.t === "item" && isFurniture(o)) {
       const flat = (o.turn >> 1) % 2;
-      h = `<p class="big">${FURNITURE[o.kind][0]}</p><div class="nums">${num(flat ? "d" : "w", "Wide", flat ? o.r[3] - o.r[1] : o.r[2] - o.r[0])}${num(flat ? "w" : "d", "Deep", flat ? o.r[2] - o.r[0] : o.r[3] - o.r[1])}</div>${worksWith(o)}${rules(deviceOf(o))}${pieceControls(o)}<div class="row"><button data-e="twist">Turn it</button><button data-e="twin">Add another</button>${bin("Remove")}</div>`;
+      h = `<p class="big">${FURNITURE[o.kind][0]}</p><div class="nums">${num(flat ? "d" : "w", "Wide", flat ? o.r[3] - o.r[1] : o.r[2] - o.r[0])}${num(flat ? "w" : "d", "Deep", flat ? o.r[2] - o.r[0] : o.r[3] - o.r[1])}</div>${worksWith(o)}${rules(deviceOf(o))}${pieceControls(o)}${fenceHeightControls(o)}<div class="row"><button data-e="twist">Turn it</button><button data-e="twin">Add another</button>${bin("Remove")}</div>`;
     } else if (sel.t === "item" && o.kind === "steps")
-      h = `<p class="big">Steps</p><p>Put them where higher and lower ground meet. They go up to the higher side by themselves.</p><div class="nums"><label>Shape<select data-s="bend">${LOOKS.steps.map(([k, n]) => `<option value="${k}" ${(o.bend || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Handrail<select data-s="rail">${LOOKS.rail.map(([k, n]) => `<option value="${k}" ${(o.rail || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label></div><div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${num("d", "Front to back", o.r[3] - o.r[1])}</div><div class="row">${o.bend ? `<button data-e="turnround">Turn them the other way</button>` : ""}${bin("Remove")}</div>`;
+      h = `<p class="big">Steps</p><p>Put them where higher and lower ground meet. They go up to the higher side by themselves.</p><div class="nums"><label>Shape<select data-s="bend">${LOOKS.steps.map(([k, n]) => `<option value="${k}" ${(o.bend || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Handrail<select data-s="rail">${LOOKS.rail.map(([k, n]) => `<option value="${k}" ${(o.rail || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label></div><div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${num("d", "Front to back", o.r[3] - o.r[1])}</div><div class="row">${o.bend ? `<button data-e="turnround">Turn them the other way</button>` : ""}${bin("Remove")}</div>${stepEditControls(o)}`;
     else if (sel.t === "item")
       h = `${named(o.name, "Name")}<div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${o.kind === "round" || o.kind === "pond" ? "" : num("d", "Front to back", o.r[3] - o.r[1])}</div>${worksWith(o)}${rules(deviceOf(o))}<div class="row">${bin("Remove")}</div>`;
     else if (sel.t === "stairs")
@@ -1732,17 +1823,23 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         .filter((q) => q.f === f)
         .map((q) => q.r)
         .concat(outside ? h.filter((r) => !r.out).map((r) => r.r) : []),
-      c = [];
+      [cx, cz] = centre();
+    let best, closest = Infinity;
     for (const room of ground) {
       const [a, b, x1, z1] = room.r, outline = room.shape && cornersOf(room);
-      for (let x = a + 0.1; x + w <= x1; x += 0.25)
+      for (let x = a + 0.1; x + w <= x1; x += 0.25) {
         for (let z = b + 0.1; z + d <= z1; z += 0.25) {
           const r = boxAt(x, z, w, d);
-          if ((!outline || [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]], middle(r)].every((p) => inShape(outline, ...p))) && !taken.some((q) => laps(q, r))) c.push(r);
+          const [mx, mz] = middle(r), distance = Math.hypot(mx - cx, mz - cz);
+          if (distance >= closest) continue;
+          if (outline && ![[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]], [mx, mz]].every((p) => inShape(outline, ...p))) continue;
+          if (taken.some((q) => laps(q, r))) continue;
+          best = r;
+          closest = distance;
         }
+      }
     }
-    const m = centre();
-    return nearest(c, m) || boxAt(m[0] - w / 2, m[1] - d / 2, w, d);
+    return best || boxAt(cx - w / 2, cz - d / 2, w, d);
   }
   /* what hangs on a wall goes on the nearest one, its back to it, and a hood goes over the cooker */
   function onWall(kind, w, d) {
@@ -2295,11 +2392,16 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       "preview-roompart": () => preciseRoomPart(o,true),
       "add-roompart": () => preciseRoomPart(o,false),
       "choose-step": () => { const top=q$("#e-panel").scrollTop;fencePicking=null;stepPicking={id:o.id,choices:[],index:null};panel();q$("#e-panel").scrollTop=top;draw(); },
+      "choose-step-edit": () => { const top=q$("#e-panel").scrollTop;stepPicking={id:o.id,editing:true,choices:[],index:null};panel();q$("#e-panel").scrollTop=top;draw(); },
       "cancel-step": () => {stepPicking=null;panel();draw();},
       "place-step": placeStep,
+      "preview-measured-step": () => preciseStep(true),
+      "place-measured-step": () => preciseStep(false),
       "choose-fence": () => { const top=q$("#e-panel").scrollTop;stepPicking=null;fencePicking={id:o.id,kind:"metalrail",choices:[],index:null};panel();q$("#e-panel").scrollTop=top;draw(); },
       "cancel-fence": () => {fencePicking=null;panel();draw();},
-      "place-fence": placeFence,
+      "place-fence": () => placeFence(),
+      "preview-measured-fence": () => placeFence(true,true),
+      "place-measured-fence": () => placeFence(true),
       steps: () =>
         act(() => {
           const id = "x" + uid();
@@ -2315,9 +2417,11 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
           chosenCorner = null;
           reform(o, cornersOf(o), on);
         }),
+      "set-fence-height": () => setFenceHeight(o),
+      "reset-fence-height": () => setFenceHeight(o,true),
       twist: () => act(() => turned(claim(o))),
       placepiece: () => placePiece(o),
-      twin: () => act(() => another(o.kind, o.r[2] - o.r[0], o.r[3] - o.r[1], o.turn)),
+      twin: () => act(() => another(o.kind, o.r[2] - o.r[0], o.r[3] - o.r[1], o.turn,o.height)),
       usual: () =>
         act(() => {
           const gone = furnitureIn(o);
@@ -2348,6 +2452,8 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         q$("[data-name]")?.select();
       },
       placeopening: () => preciseOpening(o),
+      "preview-gate": () => preciseGardenGate(o,true),
+      "apply-gate": () => preciseGardenGate(o,false),
       door: () => opening(1),
       window: () => opening(0),
       gate: () => {
@@ -2401,7 +2507,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     })[x.e]?.();
   }
   /* another piece of furniture, in the first clear spot near the middle of the view. The room it lands in keeps what it has. */
-  const another = (kind, w, d, turn) => {
+  const another = (kind, w, d, turn, height) => {
     const hung = turn === undefined && onWall(kind, w, d);
     if (hung) turn = hung.turn;
     const r = hung?.r || (SMALL.includes(kind) && onTop(kind, w, d)) || thingSpot(w, d, OUTDOORS.includes(kind) && here().some((q) => q.out)),
@@ -2410,7 +2516,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if (first) claim(first);
     else if (room) room.own = 1;
     const id = "x" + uid();
-    P.items.push({ id, kind, f, r, ...(turn && { turn }) });
+    P.items.push({ id, kind, f, r, ...(turn && { turn }), ...(validFenceHeight(kind,height)&&height!==FENCE_HEIGHTS[kind]&&{height}) });
     sel = { t: "item", id };
   };
   const usable = (p) =>
@@ -2419,7 +2525,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     p.floors.every((q, i) => q.name && p.rooms.some((r) => r.f === i && !r.out)) &&
     [...p.rooms, ...p.stairs, ...p.items].every((q) => q.r?.length === 4 && q.r.every(Number.isFinite) && p.floors[q.f]) &&
     p.rooms.every((r) => !r.shape || validOutline(r.shape)) &&
-    p.items.every((o) => ADD.some(([k]) => k === o.kind) || isFurniture(o)) &&
+    p.items.every((o) => (ADD.some(([k]) => k === o.kind) || isFurniture(o))&&(!Object.hasOwn(FENCE_HEIGHTS,o.kind)||o.height===undefined||validFenceHeight(o.kind,o.height))) &&
     p.openings.every((o) => hostOf(p, o.room) && "NESW".includes(o.side) && Number.isFinite(o.at + o.w));
   const added = (row) =>
     act(() => {
@@ -2441,6 +2547,9 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   function typed(e) {
     const x = e.target,
       o = find(sel);
+    if(x.dataset.measuredFence!==undefined){if(fencePicking?.measured){clearMeasuredFence();draw();}return;}
+    if (x.dataset.measuredStep!==undefined) {if(stepPicking?.measured){stepPicking.measured=null;draw();}return;}
+    if (x.dataset.gardenGate!==undefined) {if(gardenGatePreview){gardenGatePreview=null;draw();}return;}
     if (x.dataset.gardenCorner!==undefined) {if(gardenCornerPreview){gardenCornerPreview=null;draw();}return;}
     if (x.dataset.roompart!==undefined) {if(roomPartPreview){roomPartPreview=null;draw();}return;}
     if (x.dataset.inset!==undefined) { if(insetPreview){insetPreview=null;draw();} return; }
@@ -2458,6 +2567,9 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   function chosen(e) {
     const x = e.target,
       o = find(sel);
+    if(x.dataset.measuredFence!==undefined){if(fencePicking?.measured){clearMeasuredFence();draw();}return;}
+    if (x.dataset.measuredStep!==undefined) {if(x.dataset.measuredStep==="transition")return chooseMeasuredStep(x.value);if(stepPicking?.measured){stepPicking.measured=null;draw();}return;}
+    if (x.dataset.gardenGate!==undefined) {if(gardenGatePreview){gardenGatePreview=null;draw();}return;}
     if (x.dataset.gardenCorner!==undefined) {if(gardenCornerPreview){gardenCornerPreview=null;draw();}return;}
     if (x.dataset.roompart!==undefined) {if(roomPartPreview){roomPartPreview=null;draw();}return;}
     if (x.dataset.inset!==undefined) { if(insetPreview){insetPreview=null;draw();} return; }
@@ -2561,13 +2673,20 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     }
     if(x.dataset.fenceChoice!==undefined) {
       if(!fencePicking) return;
-      fencePicking.index=x.value===""?null:+x.value;
-      q$("[data-e=place-fence]").disabled=!fencePicking.choices[fencePicking.index];
+      fencePicking.index=x.value===""?null:+x.value;fencePicking.measured=null;
+      const choice=fencePicking.choices[fencePicking.index],distance=q$('[data-measured-fence="distance"]'),length=q$('[data-measured-fence="length"]');
+      q$("[data-e=place-fence]").disabled=!choice;
+      for(const input of [distance,length,q$("[data-e=preview-measured-fence]"),q$("[data-e=place-measured-fence]")])input.disabled=!choice;
+      if(choice){
+        const axis=choice.turn<2?0:1,total=choice.r[axis+2]-choice.r[axis];
+        distance.value=+(total/2).toFixed(3);length.value=+Math.max(.6,Math.min(1.8,total-.01)).toFixed(3);
+      }
       return draw();
     }
     if (x.dataset.stepChoice !== undefined) {
       if(!stepPicking) return;
-      stepPicking.index=x.value===""?null:+x.value;
+      stepPicking.index=x.value===""?null:+x.value;stepPicking.transition=null;stepPicking.measured=null;
+      const measured=q$('[data-measured-step="transition"]');if(measured)measured.value="";
       q$("[data-e=place-step]").disabled=!stepPicking.choices[stepPicking.index];
       return draw();
     }

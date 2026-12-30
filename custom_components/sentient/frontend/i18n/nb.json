@@ -1974,5 +1974,8 @@
  "processor (no usable System Monitor reading)": "prosessor (ingen brukbar System Monitor-måling)",
  "memory (no usable System Monitor reading)": "minne (ingen brukbar System Monitor-måling)",
  "processor (last reported reading is stale)": "prosessor (sist rapporterte måling er utdatert)",
- "memory (last reported reading is stale)": "minne (sist rapporterte måling er utdatert)"
+ "memory (last reported reading is stale)": "minne (sist rapporterte måling er utdatert)",
+ "Locks to check": "Låser som må sjekkes",
+ "Armed alarms": "Tilkoblede alarmer",
+ "Linked record unavailable.": "Den lenkede oppføringen er ikke tilgjengelig."
 }

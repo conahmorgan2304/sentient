@@ -69,11 +69,11 @@ function cutsPiece(a,b,r,turn) {
   }
   return hi-lo>1e-8;
 }
-function footprintsOverlap(a,b) {
+function footprintsOverlap(a,b,tolerance=.03) {
   // A separating axis from either rectangle is sufficient; touching and the
   // existing editor's 3 cm tolerance are not an overlap.
   const axes=[a,b].flatMap((p)=>p.slice(0,2).map((v,i)=>{const q=p[i+1],dx=q[0]-v[0],dz=q[1]-v[1],len=Math.hypot(dx,dz);return [-dz/len,dx/len];}));
-  return axes.every((axis)=>{const u=a.map(p=>p[0]*axis[0]+p[1]*axis[1]),v=b.map(p=>p[0]*axis[0]+p[1]*axis[1]);return Math.min(Math.max(...u),Math.max(...v))-Math.max(Math.min(...u),Math.min(...v))>.03;});
+  return axes.every((axis)=>{const u=a.map(p=>p[0]*axis[0]+p[1]*axis[1]),v=b.map(p=>p[0]*axis[0]+p[1]*axis[1]);return Math.min(Math.max(...u),Math.max(...v))-Math.max(Math.min(...u),Math.min(...v))>tolerance;});
 }
 /* A measured indoor extension must not cover mapped outdoor ground, even
    when only a narrow concave edge crosses it. Use the actual outline and
@@ -184,13 +184,42 @@ export function applyMeasuredGardenCorner(home,room,index,x,z) {
   return true;
 }
 
+/* Indoor parts of the same room are one floor surface, with no wall
+   along a joined seam. Partition the rotated footprint's bounding box at
+   every rectangular part edge: each cell is wholly covered or empty.
+   Test the actual rotated footprint against every empty cell, even a
+   narrow notch entirely between its corners. Existing outdoor handling
+   and the furniture collision tolerance remain separate. */
+function joinedRoomFits(home,room,corners,centre) {
+  if(room.out||room.shape||!inClosed(cornersOf(room),centre))return false;
+  const same=q=>!q.out&&!q.shape&&q.f===room.f&&(q.of||q.id)===(room.of||room.id),
+    parts=home.rooms.filter(same);
+  if(parts.length<2||!parts.includes(room))return false;
+  const limits=[0,1,0,1].map((k,i)=>Math[i<2?"min":"max"](...corners.map(p=>p[k]))),
+    near=q=>q.r[0]<limits[2]&&q.r[2]>limits[0]&&q.r[1]<limits[3]&&q.r[3]>limits[1],
+    local=parts.filter(near),
+    covered=p=>local.some(q=>p[0]>=q.r[0]&&p[0]<=q.r[2]&&p[1]>=q.r[1]&&p[1]<=q.r[3]);
+  if(!corners.every(covered))return false;
+  // A malformed overlapping old plan must not establish a new placement
+  // across an unrelated room. Nothing about a saved layout is rewritten.
+  if(home.rooms.some(q=>!q.out&&q.f===room.f&&!same(q)&&near(q)&&footprintsOverlap(corners,footprint(q.r),1e-6)))return false;
+  const cuts=[0,1].map(k=>[...new Set([limits[k],limits[k+2],...local.flatMap(q=>[q.r[k],q.r[k+2]]).filter(v=>v>limits[k]&&v<limits[k+2])])].sort((a,b)=>a-b));
+  for(let i=1;i<cuts[0].length;i++)for(let j=1;j<cuts[1].length;j++){
+    const r=[cuts[0][i-1],cuts[1][j-1],cuts[0][i],cuts[1][j]],
+      mid=[(r[0]+r[2])/2,(r[1]+r[3])/2];
+    if(!covered(mid)&&footprintsOverlap(corners,footprint(r),1e-6))return false;
+  }
+  return true;
+}
+
 export function precisePieceSpot(home, room, piece, x, z, obstacles=[], G=room?.out?groundOf(home,room.f):null) {
   if(!room||room.f!==piece.f||!Number.isFinite(x)||!Number.isFinite(z))return null;
   const w=piece.r[2]-piece.r[0],d=piece.r[3]-piece.r[1],cx=room.r[0]+x,cz=room.r[1]+z,turn=piece.turn||0;
   const r=[cx-w/2,cz-d/2,cx+w/2,cz+d/2].map(v=>+v.toFixed(3));
   if(!r.every(v=>Number.isFinite(v)&&Math.abs(v)<=200)||w<=0||d<=0)return null;
   const corners=footprint(r,turn),outline=cornersOf(room),centre=[(r[0]+r[2])/2,(r[1]+r[3])/2];
-  if(!corners.every(p=>inClosed(outline,p))||outline.some((a,i)=>cutsPiece(a,outline[(i+1)%outline.length],r,turn)))return null;
+  if((!corners.every(p=>inClosed(outline,p))||outline.some((a,i)=>cutsPiece(a,outline[(i+1)%outline.length],r,turn)))
+      &&!joinedRoomFits(home,room,corners,centre))return null;
   if(G) {
     const samples=[centre,...corners.map(p=>p.map((v,i)=>centre[i]+(v-centre[i])*.99))];
     // A higher/lower part can lie over the selected main garden. Do not place
@@ -471,6 +500,82 @@ export function stepChoices(home, f, main, G = groundOf(home,f)) {
   return result;
 }
 
+/* Actual straight height transitions, even if the three automatic
+   staircase centres are occupied. Stable keys are recomputed at placement. */
+export function stepTransitions(home,f,main,G=groundOf(home,f)) {
+  return G.ledges().flatMap(edge=>{
+    const {from,to,left,right}=edge;
+    if(!left?.room||!right?.room||left.step||right.step||left.house||right.house
+        ||left.main!==main||right.main!==main||Math.abs(left.up-right.up)<=.05
+        ||Math.min(Math.abs(to[0]-from[0]),Math.abs(to[1]-from[1]))>.002)return [];
+    const low=left.up<right.up?left:right,high=low===left?right:left,
+      across=Math.abs(edge.out[1])>Math.abs(edge.out[0])?0:1,along=1-across,
+      sign=(low===left?-1:1)*Math.sign(edge.out[along]),ends=[from,to].sort((a,b)=>a[across]-b[across]),
+      length=ends[1][across]-ends[0][across];
+    if(length<.7)return [];
+    const key=JSON.stringify([ends,low.id,high.id,low.up,high.up,sign]);
+    return [{key,from:ends[0],to:ends[1],low:low.up,high:high.up,lowId:low.id,highId:high.id,across,along,sign,length}];
+  }).sort((a,b)=>b.length-a.length||a.key.localeCompare(b.key)).slice(0,60);
+}
+
+/* Place a measured straight flight against a real height transition. This
+   is the same saved steps box used by the renderer, not a stair design or
+   safety assessment. Validate the actual direction it will choose. */
+export function measuredStep(home,f,main,key,distance,width,depth,G) {
+  if(home.items.length>=400||![distance,width,depth].every(Number.isFinite)||width<.6||width>4||depth<.6||depth>6)return null;
+  if(!G){forgetGround(home);G=groundOf(home,f);}
+  const edge=stepTransitions(home,f,main,G).find(q=>q.key===key);if(!edge)return null;
+  const {across,along,sign,from,length,low,high,lowId,highId}=edge,
+    centre=from[across]+distance,pos=from[along],lo=centre-width/2,hi=centre+width/2;
+  if(distance-width/2<.05-1e-8||distance+width/2>length-.05+1e-8)return null;
+  const box=[];box[across]=lo;box[across+2]=hi;box[along]=Math.min(pos,pos+sign*depth);box[along+2]=Math.max(pos,pos+sign*depth);
+  const r=box.map(v=>+v.toFixed(3));
+  if(r.some(v=>Math.abs(v)>200)||r[across+2]-r[across]<.6-1e-8||r[along+2]-r[along]<.6-1e-8)return null;
+  const clear=[...r];clear[along]-=.12;clear[along+2]+=.12;
+  if([...home.items,...(home.stairs||[])].some(q=>q.f===f&&rectOverlapsPiece(clear,q)))return null;
+  for(const o of home.openings||[]){
+    const host=home.rooms.find(q=>q.id===o.room&&q.out&&q.f===f);if(!host||!o.door)continue;
+    const axis="NS".includes(o.side)?0:1,m=host.r[axis]+o.at*(host.r[axis+2]-host.r[axis]),off=sideAt(host,o.side,m),b=[];
+    b[axis]=m-o.w/2-.05;b[axis+2]=m+o.w/2+.05;b[1-axis]=off-.15;b[3-axis]=off+.15;
+    if(rectOverlapsPiece(clear,{r:b}))return null;
+  }
+  const ledges=G.ledges(),point=(u,v)=>{const p=[];p[across]=u;p[along]=pos+sign*v;return p;};
+  // The full approach and landing rectangles must remain in their respective
+  // levels. Other ledges inside either rectangle invalidate even a concave
+  // notch between the corner samples.
+  const section=(a,b,id,up)=>{
+    const p=point(r[across],a),q=point(r[across+2],b),
+      rect=[Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.max(p[0],q[0]),Math.max(p[1],q[1])],
+      inset=rect.map((v,i)=>v+(i<2?.005:-.005)),
+      samples=[...footprint(inset),[(p[0]+q[0])/2,(p[1]+q[1])/2]];
+    return samples.every(p=>{const o=G.owner(...p);return o?.id===id&&!o.step&&!o.house&&o.up===up;})
+      &&!ledges.some(e=>cutsPiece(e.from,e.to,inset,0));
+  };
+  if(!section(0,depth+.12,lowId,low)||!section(-.12,0,highId,high))return null;
+  // Exactly match the renderer's largest actual height change and direction;
+  // a narrower span must not accidentally select a different rise.
+  const rise=waysOf({r}).map(way=>{
+    const heights=[-.12,.12].map(off=>{
+      const met=[.2,.5,.8].map(u=>G.owner(...way.spot(off<0?0:1,u,off))).filter(Boolean).map(o=>o.up);
+      return met.length?+(met.reduce((sum,v)=>sum+v,0)/met.length).toFixed(4):low;
+    });
+    return {way,low:heights[0],high:heights[1]};
+  }).sort((a,b)=>b.high-b.low-a.high+a.low)[0];
+  if(rise.low!==low||rise.high!==high||rise.way.line!==(along===0?"x":"z"))return null;
+  return {r,low,high,from:edge.from,to:edge.to};
+}
+
+/* Reposition a selected existing straight flight without its own raised
+   geometry or footprint blocking inspection of the underlying land. Keep
+   every other item, staircase and opening in the normal validation path. */
+export function stepEditSite(home,f,item) {
+  if(item?.kind!=="steps"||item.f!==f||item.bend||item.turned||!home.items.includes(item))return null;
+  const model={...home,items:home.items.filter(q=>q!==item)},G=groundOf(model,f),
+    centre=[(item.r[0]+item.r[2])/2,(item.r[1]+item.r[3])/2],owner=G.owner(...centre);
+  if(!owner?.room||owner.house||owner.step||!owner.main)return null;
+  return {model,G,main:owner.main};
+}
+
 /* Furniture fence spans on the higher side of an actual straight internal
    garden ledge. This is a drawing aid, not a recommendation about safe fencing.
    Retain ordinary item geometry and leave the existing stairs and gates open. */
@@ -533,6 +638,23 @@ export function edgeFenceChoices(home,room,depth,obstacles=[...home.items,...(ho
     }
   }
   return result;
+}
+
+/* Shorten a freshly validated clear fence span without moving away from
+   its actual ledge. Distance is measured from the leftmost end (topmost
+   for a vertical span), along the drawn fence. A small inset absorbs the
+   saved millimetre rounding; the original full span is still available. */
+export function measuredFenceWithin(span,distance,length) {
+  if(!span||![0,1,2,3].includes(span.turn)||![distance,length].every(Number.isFinite)||length<.6||length>4)return null;
+  const {r,turn}=span,axis=turn<2?0:1,total=r[axis+2]-r[axis];
+  if(distance-length/2<.003||distance+length/2>total-.003)return null;
+  const u=turn===0?[1,0]:turn===1?[Math.SQRT1_2,Math.SQRT1_2]:turn===2?[0,1]:[Math.SQRT1_2,-Math.SQRT1_2],
+    shift=distance-total/2,centre=[(r[0]+r[2])/2+u[0]*shift,(r[1]+r[3])/2+u[1]*shift],
+    dims=[r[2]-r[0],r[3]-r[1]];
+  dims[axis]=length;
+  const box=centre.map((v,i)=>v-dims[i]/2).concat(centre.map((v,i)=>v+dims[i]/2)).map(v=>+v.toFixed(3));
+  if(box.some(v=>Math.abs(v)>200)||box[axis+2]-box[axis]<.6-1e-8)return null;
+  return {...span,r:box,length:+length.toFixed(3)};
 }
 
 /* A way over the ground with a point every `step` metres, so a line along it can go up and down with it. */

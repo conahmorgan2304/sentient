@@ -49,6 +49,47 @@ OWNER_QUESTION = re.compile(
 _GENERIC = {"a", "an", "the", "car", "vehicle", "dark", "light", "small", "large", "big", "only", "one"}
 _COLOURS = {"black", "blue", "brown", "gold", "green", "grey", "orange", "pink", "purple", "red", "silver", "white", "yellow"}
 _UNCERTAIN = re.compile(r"\b(?:and|or|possibly|maybe|probably|appears|looks like|not|unclear|unknown)\b", re.I)
+VEHICLE_MATCH = "The visible details match the saved vehicle."
+VEHICLE_NOT_VERIFIED = "I couldn't verify a match for that vehicle in the drawn area."
+NO_VEHICLES = "I can't see any vehicles in the drawn area."
+VEHICLE_CLARIFY = "Which vehicle do you mean? Please ask again with its colour and type."
+
+
+def vehicle_task():
+    """Describe vehicles independently of any saved names or descriptions."""
+    return {
+        "instructions": (
+            "Look only inside the drawn area of this camera image. Everything outside it is blacked out. "
+            "Count the cars, vans and trucks parked inside the outline, ignoring vehicles beyond it. "
+            "Give one comma-separated description per parked vehicle using clearly visible colour and body type. "
+            "Include a make or model only if clearly identifiable. Count a partly visible vehicle only if you can "
+            "recognise the vehicle and tell its colour. Use English vehicle descriptions for local matching. "
+            "Never infer an owner. Set unsure if the area is unreadable, obstructed or not shown, including a "
+            "dark, frozen, offline or interior view. A count of zero requires a clear view of the drawn area."
+        ),
+        "structure": {
+            "cars": {"description": "Number of vehicles parked inside the drawn area", "required": True,
+                     "selector": {"number": {"min": 0, "max": 10}}},
+            "description": {"description": "Visible details per vehicle, comma-separated; empty if none",
+                            "required": False, "selector": {"text": {}}},
+            "unsure": {"description": "The drawn area cannot be reliably assessed", "required": False,
+                       "selector": {"boolean": {}}},
+        },
+    }
+
+
+def vehicle_observation(data) -> tuple[int, str] | None:
+    """Return only a usable count with optional independently visible details."""
+    from .numeric import finite_float
+
+    if not isinstance(data, dict) or data.get("unsure") not in (None, False, "false", "no"):
+        return None
+    count = data.get("cars")
+    if isinstance(count, bool) or (number := finite_float(count)) is None or not 0 <= number <= 10 or not number.is_integer():
+        return None
+    description = data.get("description")
+    details = " ".join(description.split()).strip(" .") if isinstance(description, str) else ""
+    return (int(number), details) if number or not details else None
 
 
 async def async_owner_answer(hass, rt, context, device_id, *, private=False) -> str:
@@ -119,7 +160,42 @@ def known_cars(options: dict[str, Any]) -> list[tuple[str, str]]:
     return out
 
 
+def saved_driver(options, owner: str) -> str | None:
+    """Require one exact name with enough distinguishing words; never repair a name by similarity."""
+    from .voice_locale import clean
+
+    matches = [(name, details) for name, details in known_cars(options) if clean(name) == owner]
+    if len(matches) == 1 and len(_vehicle_words(matches[0][1])) >= 2:
+        return matches[0][0]
+    return None
+
+
+def vehicle_answer(cars: int, description: str, owner: str, known: list[tuple[str, str]]) -> str:
+    if not cars:
+        return NO_VEHICLES
+    if owner in _owners(cars, description, known):
+        # A less specific saved description cannot identify a vehicle when another saved entry
+        # includes all the same details and would require additional distinguishing evidence.
+        needed = next(_vehicle_words(details) for name, details in known if name == owner)
+        if not any(needed <= _vehicle_words(details) for name, details in known if name != owner):
+            return VEHICLE_MATCH
+    return VEHICLE_NOT_VERIFIED
+
+
 _CAR_WORDS = re.compile(r"\b(?:cars?|vans?|vehicles?|lorry|truck|trailer|drive(?:way)?|parked)\b", re.I)
+_VEHICLE = r"(?:cars?|vans?|trucks?|lorr(?:y|ies)|vehicles?)"
+_OWNER_WORDS = re.compile(
+    rf"\b(?:who owns|owner of)\b[^?]*\b{_VEHICLE}\b|"
+    rf"\b{_VEHICLE}\b[^?]*\b(?:belongs? to|owned by)\b|"
+    rf"\bwhose (?:[\w-]+ ){{0,2}}{_VEHICLE}\b|"
+    r"^(?:please )?(?:is|are|does|do you see|can you see|describe (?:if|whether)|check (?:if|whether)) "
+    rf"(?:still )?(?:[\w-]+['’]s|my|your|our|his|her|their) (?:[\w-]+ ){{0,2}}{_VEHICLE}\b",
+    re.I,
+)
+
+
+def asks_for_vehicle_owner(text: str) -> bool:
+    return bool(_OWNER_WORDS.search(text.strip()))
 
 
 def cars_context(options: dict[str, Any], question: str) -> str:
@@ -153,6 +229,7 @@ class Drive:
         self._pending = None
         self._last_look = None
         self._last_source = None
+        self._vehicle_record = None  # last clear, source-bound observation produced by this runtime
         self._same = 0  # looks in a row that found nothing new
         self.skipped = 0  # looks saved because the picture hadn't changed
         self._triggers: set[str] = set()
@@ -278,6 +355,8 @@ class Drive:
             record(CROP_FAILED)
             return {"error": "No drive spot: draw one called 'drive' on the camera that can see it"}
         source = _source(spot)
+        source_entry = er.async_get(self.hass).async_get(spot["camera"])
+        scope = (source_entry.id if source_entry is not None else None, stamp)
         same_source = source == self.state.get("source")
         now = dt_util.utcnow()
         if not force and source == self._last_source and self._last_look and now - self._last_look < self.cooldown():
@@ -355,6 +434,7 @@ class Drive:
             self._same = self._same + 1 if cars == before else 0
             self.state = {"cars": cars, "description": description, "checked": now.isoformat(), "source": source,
                           "changed": now.isoformat() if cars != before else self.state.get("changed")}
+            self._vehicle_record = (self.state, scope) if vehicle_observation(result) is not None else None
             if before is not None and cars != before:
                 if cars > before:
                     came = whose - had if cars == before + 1 and len(had) == before and had <= whose else set()
@@ -370,7 +450,7 @@ class Drive:
                 rt.timeline.add("drive", text, f"{cars} on the drive", evidence_detail=proof)
                 recorded_change = True
         if not recorded_change:
-            record(CROP_FRESH)
+            record(CROP_NO_ANSWER if unsure else CROP_FRESH)
         if fingerprint and not unsure:
             self.state["fingerprint"] = fingerprint
         self._store.async_delay_save(lambda: {"state": self.state}, 2)
@@ -380,6 +460,23 @@ class Drive:
     def known(self) -> list[tuple[str, str]]:
         """[(whose, what it looks like)] from the settings: one 'Sam: dark grey hatchback' per line."""
         return known_cars(self.options)
+
+    def recent_vehicle_record(self):
+        """Reuse only a recent clear observation for the current outline, between activity checks."""
+        from .camera_reply import fresh_since
+        from .request_evidence import privacy_stamp
+
+        row = self.state
+        spot = self.spot()
+        if self._vehicle_record is None or self._vehicle_record[0] is not row or spot is None:
+            return None
+        entry = er.async_get(self.hass).async_get(spot["camera"])
+        scope = (entry.id if entry is not None else None, privacy_stamp(self._rt()))
+        checked = dt_util.parse_datetime(row.get("checked") or "")
+        if (checked is not None and checked == self._last_look and fresh_since(checked)
+                and scope == self._vehicle_record[1] and row.get("source") == _source(spot)
+                and not row.get("unclear") and not self._pending and not self._moving()):
+            return row
 
     def cooldown(self) -> timedelta:
         return min(MAX_COOLDOWN, COOLDOWN * (2 ** min(self._same, 6)))

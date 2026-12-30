@@ -690,7 +690,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     curiosity = Curiosity(hass, entry.entry_id, options, get_rt)
     reflection = Reflection(hass, entry.entry_id, options, get_rt)
     drive = Drive(hass, entry.entry_id, options, get_rt)
-    foresight = Foresight(hass, options, get_rt)
+    foresight = Foresight(hass, entry.entry_id, options, get_rt)
     sleep = Sleep(hass, entry.entry_id, options, get_rt)
     learner.woke_on = sleep.woke_on
     appliances = Appliances(hass, entry.entry_id, options, get_rt)

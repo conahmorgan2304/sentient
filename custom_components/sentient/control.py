@@ -12,6 +12,7 @@ from homeassistant.components.homeassistant.exposed_entities import async_should
 from homeassistant.const import EVENT_CALL_SERVICE
 from homeassistant.core import Context, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError, Unauthorized
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util import dt as dt_util
 
@@ -411,21 +412,22 @@ class Control:
                 dispatched = True
                 if session.recovery_record:
                     session.recovery_record['rows'][index]['dispatched'] = True
-                state, status, light_service_error = await self._call_and_readback(a, data, prior_state, context)
+                receipt = {}
+                state, status, light_service_error = await self._call_and_readback(a, data, prior_state, context, receipt=receipt)
                 outcome = {'entity_id': eid, 'status': status}
                 if light_service_error and status != 'verified':
                     outcome.update(dispatched=dispatched, service_error=True,
                                    reason='The light change could not be confirmed after a service error' if status == 'attempted'
                                    else 'The light service failed and the requested change was not confirmed')
                 outcomes.append(outcome)
-                if status == 'verified' and domain == 'light' and before['state'] in ('on', 'off') and self.options.get(CONF_UNDO):
+                if status == 'verified' and receipt and self.options.get(CONF_UNDO):
                     previous = next((r for r in session.undo if r['entity_id'] == eid), None)
                     effect_requested = 'effect' in a
-                    if previous and previous['after'] == before:
+                    if previous and self._undo_current(previous, prior_state) and previous['source'] == receipt['source']:
                         before = previous['before']
                         effect_requested = effect_requested or previous.get('effect_requested', False)
                     session.undo = [r for r in session.undo if r['entity_id'] != eid]
-                    session.undo.append({'entity_id': eid, 'before': before, 'after': snapshot(state),
+                    session.undo.append({'entity_id': eid, 'before': before, 'after': snapshot(state), **receipt,
                                          'effect_requested': effect_requested,
                                          'expires': dt_util.utcnow() + timedelta(minutes=5)})
                 if light_service_error:
@@ -457,7 +459,21 @@ class Control:
             self._recheck_later(session, scope, actions, result)
         return result
 
-    async def _call_and_readback(self, action, data, before, context):
+    @staticmethod
+    def _reported_light(state):
+        return (state is not None and state.state in ('on', 'off') and not state.attributes.get('restored')
+                and not state.attributes.get('assumed_state'))
+
+    def _light_source(self, eid):
+        entry = er.async_get(self.hass).async_get(eid)
+        return (entry.id, entry.platform, entry.unique_id, entry.config_entry_id, entry.device_id) if entry else None
+
+    def _undo_current(self, record, state):
+        return (self._reported_light(state) and record.get('after_state') is state
+                and self._light_source(record['entity_id']) == record.get('source')
+                and snapshot(state) == record['after'])
+
+    async def _call_and_readback(self, action, data, before, context, *, receipt=None):
         """Call once, then allow state propagation briefly."""
         eid, op = action['entity_id'], action['action']
         domain = before.domain
@@ -472,6 +488,11 @@ class Control:
         if domain in RUN_DOMAINS:
             return await self._call_run(eid, op, before, service_context)
 
+        # Undo can restore only a change proven to belong to this dispatch.
+        # The ordinary result still reports what the device says now.
+        source = self._light_source(eid) if domain == 'light' else None
+        undo_chain = before if domain == 'light' and self._reported_light(before) else None
+
         @callback
         def observe_dispatch(event):
             nonlocal started
@@ -480,8 +501,13 @@ class Control:
 
         @callback
         def observe_light_change(event):
-            nonlocal report
+            nonlocal report, undo_chain
             old, new = event.data['old_state'], event.data['new_state']
+            if (undo_chain is not None and old is undo_chain and self._reported_light(new)
+                    and new.context.id == service_context.id and new.last_updated > before.last_updated):
+                undo_chain = new
+            else:
+                undo_chain = None  # another writer or gap broke the original observation chain
             # A metadata update can carry the service context even when an unrelated change reached the target.
             if (new is not None and old is not None and old.state not in ('unknown', 'unavailable')
                     and new.context.id == service_context.id and new.last_updated > before.last_updated
@@ -514,10 +540,18 @@ class Control:
                 # Advisory only: a later motion/auto-off intent may oppose this request.
                 if (intents := getattr(self, 'intents', None)) is not None:
                     intents.observe(eid, op, 'guarded_voice')
+            if receipt is not None and domain == 'light':
+                # HA may queue state listeners until the current service handler
+                # yields. Let those notifications arrive before taking a receipt.
+                await asyncio.sleep(0)
             for poll in range(11):
                 state = self.hass.states.get(eid)
                 matches = target_reached(state, action, exact_brightness=service_error)
                 if matches and (not service_error or state is report):
+                    if (receipt is not None and domain == 'light' and state is undo_chain and state is not before
+                            and not target_reached(before, action, exact_brightness=True)
+                            and source == self._light_source(eid)):
+                        receipt.update(after_state=state, source=source)
                     return state, 'verified', service_error
                 if poll < 10:
                     await asyncio.sleep(0.1)
@@ -613,7 +647,7 @@ class Control:
             for record in records:
                 eid = record['entity_id']
                 state = self.hass.states.get(eid)
-                if record['expires'] < dt_util.utcnow() or state is None or snapshot(state) != record['after']:
+                if record['expires'] < dt_util.utcnow() or not self._undo_current(record, state):
                     outcomes.append({'entity_id': eid, 'status': 'skipped', 'reason': 'expired or changed since the action'})
                     continue
                 before = record['before']
@@ -643,7 +677,7 @@ class Control:
                     if session.closed or session.clarification or not session.authorised or not session.running:
                         outcomes.append({'entity_id': eid, 'status': 'skipped', 'reason': 'conversation no longer authorised'})
                         break
-                    if record['expires'] < dt_util.utcnow() or state is None or snapshot(state) != record['after']:
+                    if record['expires'] < dt_util.utcnow() or not self._undo_current(record, state):
                         outcomes.append({'entity_id': eid, 'status': 'skipped', 'reason': 'expired or changed since the action'})
                         continue
                     async with asyncio.timeout(10):

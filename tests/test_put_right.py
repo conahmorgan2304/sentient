@@ -2,6 +2,8 @@
 
 from datetime import timedelta
 
+import pytest
+
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import llm
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
@@ -75,3 +77,51 @@ async def test_everything_off_leaves_settings_as_they_were(hass: HomeAssistant) 
     # named, or the only thing switched: it was meant
     assert guard.mistakes("turn off the lights and guest mode", [targets[0], targets[3]]) == []
     assert guard.mistakes("stop talking on the echoes", [targets[3]]) == []
+
+
+@pytest.mark.parametrize("change", ["brightness", "cycle", "replacement", "restored", "assumed_state"])
+async def test_undo_preserves_manual_same_on_change(hass: HomeAssistant, change) -> None:
+    from homeassistant.core import Context
+    from homeassistant.helpers import entity_registry as er
+
+    registry = er.async_get(hass)
+    if change == "replacement":
+        registry.async_get_or_create("light", "test", "old", suggested_object_id="ceiling")
+    hass.states.async_set("light.ceiling", "off", {"friendly_name": "Ceiling light"})
+    entry = await _setup(hass)
+    guard = entry.runtime_data.conversations.guard
+    hass.states.async_set("light.ceiling", "on", {"friendly_name": "Ceiling light", "brightness": 100}, context=Context())
+    await hass.async_block_till_done()
+    guard.note(["conv1", "sat1"], [{"type": "entity", "id": "light.ceiling"}])
+    if change == "replacement":
+        registry.async_remove("light.ceiling")
+        registry.async_get_or_create("light", "test", "new", suggested_object_id="ceiling")
+    else:
+        attrs = {"friendly_name": "Ceiling light", "brightness": 100}
+        if change == "cycle":
+            hass.states.async_set("light.ceiling", "off", attrs, context=Context(user_id="person"))
+        elif change == "brightness":
+            attrs["brightness"] = 170
+        else:
+            attrs[change] = True
+        hass.states.async_set("light.ceiling", "on", attrs, context=Context(user_id="person"))
+    await hass.async_block_till_done()
+    off = async_mock_service(hass, "homeassistant", "turn_off")
+    api = await _api(hass)
+    out = await api.async_call_tool(llm.ToolInput(tool_name="sentient_undo_last", tool_args={}))
+    assert out["undone"] == [] and not off
+
+
+async def test_native_guard_note_rejects_unrelated_report_before_receipt(hass: HomeAssistant) -> None:
+    from homeassistant.core import Context
+
+    hass.states.async_set("light.ceiling", "off")
+    entry = await _setup(hass)
+    guard = entry.runtime_data.conversations.guard
+    request = Context()
+    hass.states.async_set("light.ceiling", "on", context=Context(user_id="person"))
+    await hass.async_block_till_done()
+    guard.note(["sat1"], [{"type": "entity", "id": "light.ceiling"}], context=request)
+    off = async_mock_service(hass, "homeassistant", "turn_off")
+    out = await (await _api(hass)).async_call_tool(llm.ToolInput(tool_name="sentient_undo_last", tool_args={}))
+    assert out["undone"] == [] and not off

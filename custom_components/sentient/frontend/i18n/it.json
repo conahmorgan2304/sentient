@@ -1974,5 +1974,8 @@
  "processor (no usable System Monitor reading)": "processore (nessuna lettura System Monitor utilizzabile)",
  "memory (no usable System Monitor reading)": "memoria (nessuna lettura System Monitor utilizzabile)",
  "processor (last reported reading is stale)": "processore (ultima lettura obsoleta)",
- "memory (last reported reading is stale)": "memoria (ultima lettura obsoleta)"
+ "memory (last reported reading is stale)": "memoria (ultima lettura obsoleta)",
+ "Locks to check": "Serrature da controllare",
+ "Armed alarms": "Allarmi inseriti",
+ "Linked record unavailable.": "La voce collegata non è disponibile."
 }

@@ -18,7 +18,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import CONF_IGNORE_CAMERAS
 from .cognitive_coordinator import opening_precedes_detection
-from .door_history import MAX_ROWS, TIMEOUT, active_recorder, transitions
+from .door_history import MAX_ROWS, TIMEOUT, active_recorder, recorded_state_query, transitions
 from .entry_investigation import _admin, _permitted, configured as entry_pair
 from .evidence import visible_for_monitoring
 from .numeric import finite_float
@@ -108,19 +108,11 @@ def _read_route_history(hass, entity, run, start, end):
     boundary. Use its mapped schema here to retain the real last_changed for
     the live-tail check, even if a detector has been steady for many days.
     """
-    from sqlalchemy import select
-    from homeassistant.components.recorder.db_schema import (
-        SHARED_ATTR_OR_LEGACY_ATTRIBUTES, StateAttributes, States, StatesMeta,
-    )
+    from homeassistant.components.recorder.db_schema import States
     from homeassistant.helpers.recorder import session_scope
 
     run_ts, start_ts, end_ts = run.timestamp(), start.timestamp(), end.timestamp()
-    query = (select(States.state, States.last_changed_ts, States.last_updated_ts,
-                    States.attributes_id, SHARED_ATTR_OR_LEGACY_ATTRIBUTES)
-             .select_from(States)
-             .join(StatesMeta, StatesMeta.metadata_id == States.metadata_id)
-             .outerjoin(StateAttributes, StateAttributes.attributes_id == States.attributes_id)
-             .where(StatesMeta.entity_id == entity, States.last_updated_ts >= run_ts))
+    query = recorded_state_query(entity, run)
     with session_scope(hass=hass, read_only=True) as session:
         baseline = session.execute(query.where(States.last_updated_ts < start_ts)
                                    .order_by(States.last_updated_ts.desc(), States.state_id.desc()).limit(2)).all()

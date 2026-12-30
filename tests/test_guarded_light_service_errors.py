@@ -13,7 +13,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry, llm
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed, async_mock_service
 
 from custom_components.sentient.control import RECHECK_AFTER, Control
 from custom_components.sentient.conversation import BackedUpAgent
@@ -216,3 +216,27 @@ async def test_light_exception_stops_remaining_targets_even_with_a_report(hass, 
     assert [row['status'] for row in result['actions']] == ['verified', status, 'not_started']
     assert result['assessment']['state'] == 'partial'
     assert RAW_ERROR not in str(result)
+
+
+async def test_guarded_undo_refuses_changed_registry_source_with_same_state(hass):
+    from homeassistant.helpers import entity_registry as er
+
+    _, session = active()
+    registry = er.async_get(hass)
+    entity = registry.async_get_or_create('light', 'test', 'original', suggested_object_id=LAMP.split('.')[1])
+    assert entity.entity_id == LAMP
+    hass.states.async_set(LAMP, 'off')
+    async def turn_on(call):
+        hass.states.async_set(LAMP, 'on', context=call.context)
+
+    hass.services.async_register('light', 'turn_on', turn_on)
+    off = async_mock_service(hass, 'light', 'turn_off')
+    control = Control(hass, {'voice_undo': True}, Mock())
+    with patch('custom_components.sentient.control.async_should_expose', return_value=True):
+        result = await control.propose(session, [{'entity_id': LAMP, 'action': 'turn_on'}], Context())
+        assert result['actions'][0]['status'] == 'verified' and session.undo
+        observed = hass.states.get(LAMP)
+        registry.async_update_entity(LAMP, new_unique_id='replacement')
+        assert hass.states.get(LAMP) is observed  # no changed-state shortcut can justify the refusal
+        out = await control.undo(session, Context())
+    assert out['undo'][0]['status'] == 'skipped' and not off

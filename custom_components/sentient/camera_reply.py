@@ -20,6 +20,7 @@ CACHE_PREFIX = "This observation comes from an earlier camera image. "
 _MAX_FRESH = timedelta(minutes=1)
 _NO_OBSERVATION = re.compile(
     r"^(?:unconfirmed|unknown|unavailable|n/?a)\b|"
+    r"^(?:none|null)[ .!?]*$|^no (?:usable )?(?:answer|interpretation|observation)\b|"
     r"^(?:sorry[, ]+)?(?:i (?:can(?:not|'t)|could(?: not|n't)|am unable to)|as an ai)\b|"
     r"^no (?:camera )?(?:feed|stream|image|snapshot|picture) (?:is |was )?(?:available|provided|supplied|attached)\b|"
     r"^(?:the )?(?:camera|feed|stream|image|snapshot) (?:is |was |seems |appears )?(?:not (?:available|connected)|"
@@ -71,9 +72,16 @@ def observation(value: object) -> str:
         return ""
     answer = " ".join(value.split())
     plain = answer.replace("’", "'")
-    return answer if 0 < len(answer) <= 1500 and (
+    return answer if len(answer) <= 1500 and any(c.isalnum() for c in answer) and (
         not _NO_OBSERVATION.match(plain) or _SCOPED_NEGATIVE.fullmatch(plain) or _not_in_view(plain)
     ) else ""
+
+
+def missing_interpretation(value: object, *, structured: bool = False) -> bool:
+    """Only missing output warrants a retry. An unreadable view already has an answer."""
+    if structured:
+        return value is None or value == {} or isinstance(value, str) and not value.strip()
+    return not isinstance(value, str) or not any(c.isalnum() for c in value)
 
 
 @dataclass
@@ -84,6 +92,9 @@ class CameraCheck:
     kind: str = "camera"
     proof: str = CAMERA_FAILED
     answer: str = ""
+    answer_label: bool = False
+    spot_name: str | None = None
+    spot_order: int | None = None
 
     def usable(self) -> bool:
         return self.current is None or self.current()
@@ -91,12 +102,13 @@ class CameraCheck:
     def text(self, *, disclose: bool = True, language=None) -> str:
         if not disclose or not self.usable():
             return phrases.label(CAMERA_CHANGED, language)
+        answer = phrases.label(self.answer, language) if self.answer_label else self.answer
         if self.proof in (CROP_CACHED, CAMERA_CACHED):
-            if self.answer:
-                return phrases.label(CACHE_PREFIX, language) + self.answer
+            if answer:
+                return phrases.label(CACHE_PREFIX, language) + answer
             return phrases.label(CAMERA_NO_ANSWER, language)
         if self.proof in (CROP_FRESH, CAMERA_FRESH):
-            return self.answer or phrases.label(CAMERA_NO_ANSWER, language)
+            return answer or phrases.label(CAMERA_NO_ANSWER, language)
         return phrases.label(self.proof, language)
 
     def bind(self, camera, current, *, crop=False):
@@ -119,18 +131,23 @@ def mark_voice_check():
 async def verified_reply(hass, rt, incoming, checks, language=None):
     """Recheck the camera scope at speech time, after the conversational provider has finished."""
     from .llm_api import _entity_read_permission, _exposed
+    from .drive import VEHICLE_CLARIFY
     from .request_evidence import privacy_stamp, remember
     from .voice_id import private_history
 
     stamp = privacy_stamp(rt)
     await phrases.async_load(hass, language)
     readable = await _entity_read_permission(hass, incoming.context)
-    private = private_history(rt, incoming.device_id) or privacy_stamp(rt) != stamp
+    private = private_history(rt, incoming.device_id, satellite_id=incoming.satellite_id) or privacy_stamp(rt) != stamp
     replies = []
-    for check in checks:
+    # Parallel tool calls may start in a different order from the question.
+    # Keep each multi-spot observation bound to its own name and question order.
+    for check in sorted(checks, key=lambda r: r.spot_order if r.spot_order is not None else len(checks)):
         allowed = not private and (check.camera is None or readable(check.camera) and _exposed(hass, check.camera))
         text = check.text(disclose=allowed, language=language)
-        if allowed and check.camera and check.usable() and len(checks) == 1:
+        if check.spot_name and allowed and check.usable():
+            text = f"{check.spot_name}: {text}"
+        if allowed and check.camera and check.usable() and len(checks) == 1 and check.proof != VEHICLE_CLARIFY:
             remember(rt, incoming.device_id, check.kind, check.proof, (check.camera,), stamp)
         if text not in replies:
             replies.append(text)
@@ -150,6 +167,7 @@ def camera_clarification(text: str) -> bool:
 def explicit_image_request(text: str, spots=None) -> bool:
     """A direct inspection needs a live-look receipt even when the model chose history."""
     from .clarification import _camera_request, rabbit_now
+    from .spot_questions import mentioned, spot_request
 
     if rabbit_now(text):
         return True
@@ -158,6 +176,12 @@ def explicit_image_request(text: str, spots=None) -> bool:
         return True
     # Only an exact name or alias, never "check the battery at the gate".
     if target and spots is not None and spots.find_exact(target):
+        return True
+    if spot_request(text, spots) is not None:
+        return True
+    if mentioned(text, spots) and re.match(
+            r"^(?:describe|can you see|do you see|is there|are there|what (?:is visible|can you see|do you see))\b",
+            text.strip(), re.I):
         return True
     return bool(re.match(r"^(?:can you see|(?:is|are) there|what (?:is visible|can you see|do you see))\b"
                          r"[^?]*\b(?:camera|snapshot)\b", text.strip(), re.I))

@@ -7,7 +7,8 @@ three of seven speaker runs ended with no words after 1.5 to 3.8 seconds of spee
 Home Assistant keeps its last ten runs of each voice pipeline (Settings → Voice assistants → Debug), with a
 timestamp on every step. When a speaker goes back to idle, Sentient reads the runs that finished since it last
 looked and keeps only how long each step took, how many words were heard (a count, never the words), whether it was
-answered on the spot, and how it ended. No audio, no words. Nothing is read on a timer: only when a speaker finishes.
+answered on the spot, and how it ended. No audio, no words. A no-text run also retains whether a voice activity event was recorded, without guessing why
+there was no transcription. Nothing is read on a timer: only when a speaker finishes.
 
 What it gives:
 - the Mind page: how long after you stop talking the reply starts, which step is slowest, per speaker, by day;
@@ -100,6 +101,10 @@ def parse_run(events: list[Any]) -> dict[str, Any] | None:
         # how long the microphone was open: for a run that heard nothing, how long it listened before giving up
         "listened_ms": _ms(t.get("stt-start"), t.get("stt-end") or t.get("error") or t.get("run-end")),
     }
+    if outcome == "no_words":
+        # A VAD event is evidence of detected activity, not proof it was the person speaking.
+        # Absence of an event does not prove silence: some pipelines may not emit one.
+        row["voice_activity_reported"] = "stt-vad-start" in first or "stt-vad-end" in first
     if outcome == "answered":
         audio = streaming_at or t.get("tts-end") or t.get("intent-end")
         row.update({
@@ -248,6 +253,13 @@ class VoiceRuns:
         return [r for r in self.runs if r["time"] >= since]
 
     @staticmethod
+    def _miss_evidence(rows: list[dict[str, Any]]) -> dict[str, int]:
+        misses = [r.get("voice_activity_reported") for r in rows if r["outcome"] == "no_words"]
+        return {"activity_reported": sum(v is True for v in misses),
+                "no_event_recorded": sum(v is False for v in misses),
+                "unknown": sum(v is not True and v is not False for v in misses)}
+
+    @staticmethod
     def _stats(rows: list[dict[str, Any]], slow: int) -> dict[str, Any]:
         answered = [r for r in rows if r["outcome"] == "answered"]
         waits = [r.get("wait_ms") for r in answered]
@@ -256,6 +268,7 @@ class VoiceRuns:
         return {
             "runs": len(rows), "answered": len(answered),
             "no_words": sum(r["outcome"] == "no_words" for r in rows),
+            "miss_evidence": VoiceRuns._miss_evidence(rows),
             "errors": sum(r["outcome"] == "error" for r in rows),
             "median_ms": _median(waits), "p90_ms": _p90(waits),
             "slow": sum(isinstance(w, (int, float)) and w > slow for w in waits),
@@ -277,7 +290,8 @@ class VoiceRuns:
             rows = [r for r in recent if (r.get("satellite") or "") == sat]
             stats = self._stats(rows, slow)
             out["speakers"][sat or "other"] = {"name": self._name(sat or None), "runs": stats["runs"],
-                                               "no_words": stats["no_words"], "median_ms": stats["median_ms"],
+                                               "no_words": stats["no_words"], "miss_evidence": stats["miss_evidence"],
+                                               "median_ms": stats["median_ms"],
                                                "slow": stats["slow"], "slowest_stage": stats["slowest_stage"]}
         days = []
         today = dt_util.as_local(dt_util.utcnow()).date()
@@ -296,8 +310,8 @@ class VoiceRuns:
         full = self.summary()
         if not full:
             return {}
-        return {k: full[k] for k in ("runs", "no_words", "median_ms", "slow", "slow_ms", "slowest_stage")} | {
-            "speakers": {k: {x: v[x] for x in ("runs", "no_words", "median_ms", "slow")} for k, v in full["speakers"].items()}}
+        return {k: full[k] for k in ("runs", "no_words", "miss_evidence", "median_ms", "slow", "slow_ms", "slowest_stage")} | {
+            "speakers": {k: {x: v[x] for x in ("runs", "no_words", "miss_evidence", "median_ms", "slow")} for k, v in full["speakers"].items()}}
 
     def issues(self) -> list[dict[str, Any]]:
         """House health: a speaker that keeps hearing nothing, or whose replies are slower than the setting."""
@@ -313,6 +327,7 @@ class VoiceRuns:
             missed = sum(r["outcome"] == "no_words" for r in last)
             if missed >= MISS_MIN and missed * 2 >= len(last):
                 out.append({"kind": "voice", "name": name, "entity_id": sat, "since": last[0]["time"],
+                            "miss_evidence": self._miss_evidence(last),
                             "text": f"{name} heard no words in {missed} of its last {len(last)} runs: check its "
                                     "microphone, or the wake word may be going off by itself"})
                 continue

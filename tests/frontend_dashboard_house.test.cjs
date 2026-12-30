@@ -230,7 +230,7 @@ test("a camera is on the house only where it was put, and sees as far as the wal
 });
 
 const types = {js:"text/javascript", json:"application/json", woff2:"font/woff2"};
-async function withPage(size, run) {
+async function withPage(size, run, hasTouch = false) {
   const asked = [];
   const server = createServer(async (req, res) => {
     const path = req.url.split("?")[0];
@@ -246,7 +246,7 @@ async function withPage(size, run) {
   try {
     browser = await chromium.launch({args:["--no-sandbox", "--disable-dev-shm-usage"],
       ...(process.env.SENTIENT_DASHBOARD_CHROMIUM && {executablePath:process.env.SENTIENT_DASHBOARD_CHROMIUM})});
-    const page = await browser.newPage({viewport:size, reducedMotion:"reduce"});   // software drawing is slow; without the glides it is one picture per step
+    const page = await browser.newPage({viewport:size, reducedMotion:"reduce", hasTouch});   // software drawing is slow; without the glides it is one picture per step
     page.setDefaultTimeout(40_000);   // the model is drawn in software here
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
@@ -3359,3 +3359,419 @@ test("on a tablet a measured exterior garden corner rebases but does not move sa
   await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
   await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,after);
 }));
+
+test("decorative fence height changes only local vertical blocks under every turn, never ground or route footprints",async()=>{
+  const {blocksOf,FENCE_HEIGHTS,fenceHeight,validFenceHeight}=await module$("furniture"),{footpaths,edgeFenceChoices}=await module$("ground");
+  const kinds=Object.keys(FENCE_HEIGHTS);
+  assert.deepEqual(FENCE_HEIGHTS,{woodfence:1.5,picket:.84,metalrail:1.24,stonewall:.89});
+  for(const kind of kinds)for(const turn of [0,1,2,3,4,5,6,7]){
+    const item={id:"fence",kind,f:0,r:[1,2,3,2.2],turn,y:.75};
+    const old=blocksOf(item);assert.equal(fenceHeight(item),FENCE_HEIGHTS[kind]);
+    assert.deepEqual(blocksOf({...item,height:FENCE_HEIGHTS[kind]}),old,"default mesh is bit-for-bit identical");
+    for(const height of [.2,.63,1.89,3]){
+      const blocks=blocksOf({...item,height});assert.equal(blocks.length,old.length);
+      assert(Math.abs(Math.min(...blocks.map(b=>b[1]))-(.75+(Math.min(...old.map(b=>b[1]))-.75)*height/FENCE_HEIGHTS[kind]))<1e-8);
+      assert(Math.abs(Math.max(...blocks.map(b=>b[4]))-(.75+height))<1e-8);
+      for(const [i,b] of blocks.entries()){
+        for(const k of [0,2,3,5,6,7])assert.equal(b[k],old[i][k]);assert.deepEqual(b.about,old[i].about);assert.equal(b.bit,old[i].bit);
+        assert(Math.abs(b[1]-(.75+(old[i][1]-.75)*height/FENCE_HEIGHTS[kind]))<1e-8);
+      }
+    }
+    for(const height of [NaN,Infinity,.19,3.01,"2",null]){assert.equal(validFenceHeight(kind,height),false);assert.deepEqual(blocksOf({...item,height}),old);}
+  }
+  const chair={kind:"chair",r:[0,0,1,1]};assert.deepEqual(blocksOf({...chair,height:3}),blocksOf(chair));assert.equal(validFenceHeight("chair",3),false);
+  const base={id:"yard",f:0,out:1,r:[0,0,8,8]},raised={id:"high",f:0,out:1,of:"yard",up:.75,r:[0,4,8,8]},
+    r=[1,4.06,4,4.18],fence={id:"f",kind:"metalrail",f:0,r,turn:0},home={rooms:[base,raised],items:[fence],openings:[],stairs:[]},tall={...home,items:[{...fence,height:2.6}]};
+  assert.deepEqual(edgeFenceChoices(home,raised,.12),edgeFenceChoices(tall,raised,.12));
+  for(const [a,b] of [[[2,3],[2,5]],[[.5,4.5],[6,4.5]]])assert.deepEqual(footpaths(home,0)(a,b),footpaths(tall,0)(a,b));
+});
+
+test("custom decorative fence height is reflected in the baked raised-ground mesh without extra model blocks",async()=>{
+  const {buildFloor}=await module$("model"),{squeeze}=await module$("plan");
+  const home={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"Living room",f:0,r:[0,0,8,4],kind:"none"},
+    {id:"yard",name:"Garden",f:0,out:1,kind:"garden",r:[0,4,8,12]},{id:"high",name:"Garden",f:0,out:1,kind:"garden",of:"yard",up:.75,r:[0,7,8,12]}],
+    openings:[],items:[{id:"f",kind:"woodfence",f:0,r:[2,8,5,8.14],turn:1}],stairs:[],lamps:[],things:[],cameras:[],contacts:[],places:{}};
+  const old=squeeze(structuredClone(home)),next=squeeze(structuredClone({...home,items:[{...home.items[0],height:2.6}]}));
+  assert.equal(old.items[0].lift,.75);assert.equal(next.items[0].lift,.75);
+  const a=buildFloor(old,0,{}).mesh.geometry.attributes.position.array,b=buildFloor(next,0,{}).mesh.geometry.attributes.position.array;
+  // The existing mesh baker can subdivide visible faces differently when
+  // their height changes. Procedural block count stays constant; bound the
+  // resulting mesh variation and inspect the actual rotated fence footprint.
+  assert(Math.abs(a.length-b.length)/3<512);
+  const r=old.items[0].r,cx=(r[0]+r[2])/2,cz=(r[1]+r[3])/2;
+  const top=vertices=>{
+    let highest=-Infinity;
+    for(let i=0;i<vertices.length;i+=3){
+      const x=cx+(vertices[i]-cx+vertices[i+2]-cz)*Math.SQRT1_2,z=cz+(vertices[i+2]-cz-vertices[i]+cx)*Math.SQRT1_2;
+      if(x>=r[0]-.001&&x<=r[2]+.001&&z>=r[1]-.001&&z<=r[3]+.001)highest=Math.max(highest,vertices[i+1]);
+    }
+    return highest;
+  };
+  assert(Math.abs(top(b)-3.35)<.001);assert(Math.abs(top(a)-2.25)<.001);
+  console.log("Baked fence mesh vertex variation:",(b.length-a.length)/3,"physical tops",top(a),top(b));
+});
+
+test("on a tablet set reset duplicate and reopen four decorative fence heights without moving the plan",async()=>withPage({width:1024,height:768},async({page,open})=>{
+  await open(true);
+  const kinds=["woodfence","picket","metalrail","stonewall"],heights=[2.6,.4,1.6,.65],
+    plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"house",name:"House",f:0,r:[0,0,12,4],kind:"none"},
+      {id:"yard",name:"Garden",f:0,out:1,kind:"garden",r:[0,4,12,14]},
+      {id:"high",name:"Garden",f:0,out:1,kind:"garden",of:"yard",up:.75,r:[0,6,12,14]}],
+      openings:[],stairs:[],items:kinds.map((kind,i)=>({id:"f"+i,kind,f:0,r:[.55+2.7*i,6.2,2.35+2.7*i,6.4],turn:i%2})),places:{}};
+  await page.evaluate(plan=>{settings.house={plan};card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  await ed.locator("[data-mode=furniture]").click();const at=async(x,z)=>{const b=await ed.locator("svg.board").boundingBox(),n=await peek();return [b.x+n.ox+x*n.s,b.y+n.oy+z*n.s];};
+  const before=(await peek()).plan,{FENCE_HEIGHTS}=await module$("furniture");
+  for(const [i,kind] of kinds.entries()){
+    await page.mouse.click(...await at(1.45+i*2.7,6.3));assert.equal((await peek()).sel.id,"f"+i);
+    const input=ed.locator("[data-fence-height]");assert.equal(+(await input.inputValue()),FENCE_HEIGHTS[kind]);
+    await input.fill("3.1");await ed.locator("[data-e=set-fence-height]").click();assert.equal((await peek()).plan.items[i].height,undefined);
+    await input.fill(String(heights[i]));await ed.locator("[data-e=set-fence-height]").click();assert.equal((await peek()).plan.items[i].height,heights[i]);
+    assert.deepEqual((await peek()).plan.items[i].r,before.items[i].r);
+  }
+  const saved=(await peek()).plan;assert.deepEqual(saved.rooms,before.rooms);assert.deepEqual(saved.openings,before.openings);
+  await ed.locator("[data-e=reset-fence-height]").click();assert.equal((await peek()).plan.items[3].height,undefined);
+  await ed.locator("[data-e=undo]").click();assert.deepEqual((await peek()).plan,saved);
+  await ed.locator("[data-e=redo]").click();assert.equal((await peek()).plan.items[3].height,undefined);
+  await ed.locator("[data-e=undo]").click();await page.mouse.click(...await at(9.55,6.3));
+  await ed.locator("[data-e=twin]").click();const copied=(await peek()).plan.items.at(-1);assert.equal(copied.height,.65);assert.equal(copied.device,undefined);
+  await ed.locator("[data-e=undo]").click();assert.deepEqual((await peek()).plan,saved);
+  await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,saved);
+  await ed.locator("[data-mode=furniture]").click();await page.mouse.click(...await at(1.45,6.3));
+  assert.equal(+(await ed.locator("[data-fence-height]").inputValue()),2.6);
+}));
+
+test("measured garden gate requires full actual straight fence span and rejects occupied or uneven edges",async()=>{
+  const {measuredGardenGate}=await module$("plan"),{sideAt}=await module$("ground");
+  const house={id:"house",f:0,r:[0,-3,8,0]},yard={id:"yard",f:0,out:1,r:[0,0,8,8],shape:[[0,0],[1,0],[1,1],[.5,1],[.5,.5],[0,.5]],up:.5},
+    gate={id:"gate",room:"yard",side:"S",at:.475,w:1,door:1,gate:1,sensor:"binary_sensor.gate"},
+    home={rooms:[house,yard],items:[],stairs:[],openings:[gate]};
+  const before=structuredClone(home);
+  assert.deepEqual([3.3,3.8,4.3].map(x=>sideAt(yard,"S",x)),[4,4,8],"old nominal span crosses a real corner");
+  assert.equal(measuredGardenGate(home,gate,3.8,1),null);
+  const fit=measuredGardenGate(home,gate,2,1);assert.deepEqual(fit,{at:.25,w:1,rect:[1.5,3.965,2.5,4.035],lift:.5});
+  assert.deepEqual(measuredGardenGate(home,gate,5.5,1),{at:.6875,w:1,rect:[5,7.965,6,8.035],lift:.5});
+  assert.equal(measuredGardenGate(home,gate,4.5,1),null,"5cm end clearance remains");
+  assert.deepEqual(home,before);
+  for(const [distance,width] of [[0,1],[8,1],[-1,1],[2,.39],[2,5.01],[NaN,1],[2,Infinity]])assert.equal(measuredGardenGate(home,gate,distance,width),null);
+  for(const [key,row] of [["items",{id:"rail",kind:"metalrail",f:0,r:[1.6,3.95,2.4,4.05]}],
+    ["stairs",{id:"steps",f:0,r:[1.6,3.5,2.4,4.3]}],
+    ["items",{id:"rotated",kind:"woodfence",f:0,r:[.8,3.4,2.8,3.5],turn:1}]]){
+    const blocked={...home,[key]:[row]};assert.equal(measuredGardenGate(blocked,gate,2,1),null);
+  }
+  const sameSide={...gate,id:"other",at:.33,w:.6};
+  assert.equal(measuredGardenGate({...home,openings:[gate,sameSide]},gate,2,1),null);
+  assert(measuredGardenGate({...home,openings:[gate,sameSide]},gate,5.5,1));
+  const other={id:"otherYard",f:0,out:1,r:[0,4,4,6],up:1};
+  assert.equal(measuredGardenGate({...home,rooms:[house,yard,other]},gate,2,1),null,"different-level neighbour cannot carry a straight gate");
+  // The preview is not a cached decision: the selected level may be covered
+  // by a different raised level before the next validation.
+  home.rooms.push({id:"cover",f:0,out:1,of:"yard",r:[1,3,3,4],up:.9});
+  assert.equal(measuredGardenGate(home,gate,2,1),null);home.rooms.pop();assert(measuredGardenGate(home,gate,2,1));
+  home.rooms.push({...other,up:.5});
+  assert(measuredGardenGate(home,gate,2,1),"a clear equal-height fence between separate gardens is drawn");
+  const neighbourGate={id:"otherGate",room:"otherYard",side:"N",at:.5,w:.8,door:1,gate:1};
+  home.openings.push(neighbourGate);assert.equal(measuredGardenGate(home,gate,2,1),null,"other host's gate on the same physical fence is protected");
+  const flat={id:"yard",f:0,out:1,r:[0,0,8,8]},straight={...home,rooms:[house,flat],openings:[gate]};
+  assert(measuredGardenGate(straight,gate,2,1));gate.side="N";assert.equal(measuredGardenGate(straight,gate,2,1),null,"no fence is drawn on the house-facing flat side");
+  const slope={...yard,shape:[[0,0],[1,0],[0,1]]};gate.side="S";
+  assert.equal(measuredGardenGate({...home,rooms:[house,slope],openings:[gate]},gate,2,1),null,"no unsupported diagonal gate representation");
+});
+
+test("on a tablet preview and repair a linked garden gate spanning a concave corner safely",async()=>withPage({width:1024,height:768},async({page,open})=>{
+  await open(true);
+  const plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"house",name:"House",f:0,r:[0,-3,8,0],kind:"none"},
+    {id:"yard",name:"Garden",f:0,out:1,kind:"garden",r:[0,0,8,2.5],shape:[[0,0],[1,0],[1,1],[.5,1],[.5,.5],[0,.5]],up:.5}],
+    openings:[{id:"gate",room:"yard",name:"Back gate",side:"S",at:.475,w:1,door:1,gate:1,sensor:"binary_sensor.back",style:"french"}],
+    stairs:[],items:[],places:{}};
+  await page.evaluate(plan=>{settings.house={plan};card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  await ed.locator("[data-mode=doors]").click();const at=async(x,z)=>{const b=await ed.locator("svg.board").boundingBox(),n=await peek();return [b.x+n.ox+x*n.s,b.y+n.oy+z*n.s];};
+  await page.mouse.click(...await at(3.8,1.25));assert.equal((await peek()).sel.id,"gate");
+  const before=(await peek()).plan;
+  await ed.locator("summary").filter({hasText:"Position garden gate precisely"}).click();
+  const distance=ed.locator('[data-garden-gate="distance"]'),width=ed.locator('[data-garden-gate="width"]');
+  assert.equal(+(await distance.inputValue()),3.8);
+  await ed.locator("[data-e=preview-gate]").click();assert.equal(await ed.locator("[data-garden-gate-preview]").count(),0);assert.deepEqual((await peek()).plan,before);
+  await distance.fill("2");await width.fill("1.1");await ed.locator("[data-e=preview-gate]").click();
+  assert.equal(await ed.locator("[data-garden-gate-preview]").count(),1);assert.deepEqual((await peek()).plan,before);assert.equal(await ed.locator("[data-e=save]").isDisabled(),true);
+  await distance.fill("3.8");assert.equal(await ed.locator("[data-garden-gate-preview]").count(),0);await ed.locator("[data-e=apply-gate]").click();assert.deepEqual((await peek()).plan,before);
+  await distance.fill("2");await ed.locator("[data-e=preview-gate]").click();await ed.locator("[data-e=apply-gate]").click();
+  const after=(await peek()).plan;assert.deepEqual(after.openings[0],{...before.openings[0],at:.25,w:1.1});assert.deepEqual(after.rooms,before.rooms);assert.deepEqual(after.items,before.items);
+  await ed.locator("[data-e=undo]").click();assert.deepEqual((await peek()).plan,before);await ed.locator("[data-e=redo]").click();assert.deepEqual((await peek()).plan,after);
+  await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  assert.deepEqual((await peek()).plan,after);
+}));
+
+test("measured garden staircase fits a clear actual transition even when all automatic choices are occupied",async()=>{
+  const {groundOf,stepChoices,stepTransitions,measuredStep}=await module$("ground");
+  const house={id:"home",f:0,r:[0,-3,8,0]},yard={id:"yard",out:1,f:0,r:[0,0,8,8]},high={id:"high",out:1,f:0,of:"yard",up:.6,r:[0,4,8,8]},
+    pots=[2,4,6].map((x,i)=>({id:"pot"+i,kind:"flowerplanter",f:0,r:[x-.15,3.3,x+.15,3.7]})),
+    home={rooms:[house,yard,high],items:pots,stairs:[],openings:[]};
+  assert.equal(stepChoices(home,0,"yard").length,0);
+  const transitions=stepTransitions(home,0,"yard");assert.equal(transitions.length,1);const {key}=transitions[0],before=structuredClone(home);
+  const choice=measuredStep(home,0,"yard",key,3.05,.85,1.2);
+  assert.deepEqual(choice,{r:[2.625,2.8,3.475,4],low:0,high:.6,from:[0,4],to:[8,4]});assert.deepEqual(home,before);
+  const next={...home,items:[...pots,{id:"steps",f:0,kind:"steps",r:choice.r}]},flight=groundOf(next,0).flights.find(q=>q.id==="steps");
+  assert.equal(flight.up,0);assert.equal(flight.high,.6);assert.equal(flight.line,"z");
+  for(const [offset,width,depth] of [[2,.85,1.2],[.4,.85,1.2],[3.05,.59,1.2],[3.05,.85,.59],[3.05,4.01,1.2],[3.05,.85,6.01],[NaN,1,1],[3.05,Infinity,1]])assert.equal(measuredStep(home,0,"yard",key,offset,width,depth),null);
+  for(const [column,row] of [["items",{id:"fence",kind:"woodfence",f:0,r:[2.9,3.35,3.2,3.45]}],
+    ["items",{id:"rail",kind:"metalrail",f:0,r:[2.1,2.3,4.1,2.4],turn:1}],
+    ["stairs",{id:"steps",f:0,r:[2.9,2.85,3.2,3.1]}]]){
+    const blocked={...home,[column]:[...home[column],row]};assert.equal(measuredStep(blocked,0,"yard",key,3.05,.85,1.2),null);
+  }
+  const gate={id:"gate",room:"high",side:"N",at:3.05/8,w:.8,door:1,gate:1};
+  assert.equal(measuredStep({...home,openings:[gate]},0,"yard",key,3.05,.85,1.2),null);
+  // An inset missing patch crosses the lower approach, though the full
+  // transition remains present and the requested centre itself is valid.
+  const notched={...yard,shape:[[0,0],[.35,0],[.35,.43],[.45,.43],[.45,0],[1,0],[1,1],[0,1]]},
+    gap={...home,rooms:[house,notched,high]};
+  assert.equal(measuredStep(gap,0,"yard",key,3.05,.85,1.2),null);
+  const separate={...home,rooms:[house,yard,{...high,of:undefined}]};assert.deepEqual(stepTransitions(separate,0,"yard"),[]);
+  const diagonal={...home,rooms:[house,yard,{...high,r:[0,0,8,8],shape:[[0,0],[1,1],[0,1]]}]};assert.deepEqual(stepTransitions(diagonal,0,"yard"),[]);
+  // Fresh revalidation invalidates a selected key if the height changes.
+  high.up=.9;assert.equal(measuredStep(home,0,"yard",key,3.05,.85,1.2),null);high.up=.6;
+  for(const [r,expected,line] of [[[0,0,8,4],[2.625,4,3.475,5.2],"z"],[[4,0,8,8],[2.8,2.625,4,3.475],"x"],[[0,0,4,8],[4,2.625,5.2,3.475],"x"]]){
+    const model={rooms:[yard,{...high,r}],items:[],stairs:[],openings:[]},e=stepTransitions(model,0,"yard")[0],
+      measured=measuredStep(model,0,"yard",e.key,3.05,.85,1.2);assert.deepEqual(measured.r,expected);
+    const actual=groundOf({...model,items:[{id:"steps",kind:"steps",f:0,r:measured.r}]},0).flights[0];assert.equal(actual.high,.6);assert.equal(actual.up,0);assert.equal(actual.line,line);
+  }
+});
+
+test("on a tablet preview measured staircase between raised garden levels when presets are blocked",async()=>withPage({width:1024,height:768},async({page,open})=>{
+  await open(true);
+  const plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"House",f:0,r:[0,-3,8,0],kind:"none"},
+    {id:"yard",name:"Garden",f:0,out:1,kind:"garden",r:[0,0,8,8]},
+    {id:"high",name:"Garden",f:0,out:1,kind:"garden",of:"yard",up:.6,r:[0,4,8,8]}],
+    items:[2,4,6].map((x,i)=>({id:"pot"+i,kind:"flowerplanter",f:0,r:[x-.15,3.3,x+.15,3.7]})),openings:[],stairs:[],places:{}};
+  await page.evaluate(plan=>{settings.house={plan};card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const at=async(x,z)=>{const b=await ed.locator("svg.board").boundingBox(),n=await peek();return [b.x+n.ox+x*n.s,b.y+n.oy+z*n.s];};
+  await page.mouse.click(...await at(3,1));await ed.locator("[data-e=choose-step]").click();
+  const before=(await peek()).plan;assert.equal(await ed.locator("[data-step-choice]").count(),0);
+  await ed.locator("summary").filter({hasText:"Place steps precisely"}).click();
+  await ed.locator('[data-measured-step="transition"]').selectOption("0");assert.equal(await ed.locator("[data-step-transition-preview]").count(),1);
+  const distance=ed.locator('[data-measured-step="distance"]'),width=ed.locator('[data-measured-step="width"]'),depth=ed.locator('[data-measured-step="depth"]');
+  await distance.fill("3.05");await width.fill(".85");await depth.fill("1.2");
+  await ed.locator("[data-e=preview-measured-step]").click();assert.equal(await ed.locator("[data-step-preview]").count(),1);
+  assert.deepEqual((await peek()).plan,before);assert.equal(await ed.locator("[data-e=save]").isDisabled(),true);
+  await distance.fill("2");assert.equal(await ed.locator("[data-step-preview]").count(),0);
+  await ed.locator("[data-e=place-measured-step]").click();assert.deepEqual((await peek()).plan,before);
+  await distance.fill("3.05");await ed.locator("[data-e=preview-measured-step]").click();assert.equal(await ed.locator("[data-step-preview]").count(),1);
+  await ed.locator("[data-e=place-measured-step]").click();
+  const after=(await peek()).plan,steps=after.items.at(-1);assert.equal(steps.kind,"steps");assert.deepEqual(steps.r,[2.625,2.8,3.475,4]);
+  assert.deepEqual(after.rooms,before.rooms);assert.deepEqual(after.items.slice(0,-1),before.items);assert.equal(steps.device,undefined);
+  const {groundOf}=await module$("ground"),actual=groundOf(after,0).flights.find(q=>q.id===steps.id);assert.equal(actual.up,0);assert.equal(actual.high,.6);
+  await ed.locator("[data-e=undo]").click();assert.deepEqual((await peek()).plan,before);
+  await ed.locator("[data-e=redo]").click();assert.deepEqual((await peek()).plan,after);
+  await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,after);
+}));
+
+test("reposition measured existing garden staircase on a tablet without losing its handrail",async()=>withPage({width:1024,height:768},async({page,open})=>{
+  await open(true);
+  const plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"House",f:0,r:[0,-3,8,0],kind:"none"},
+    {id:"yard",name:"Garden",f:0,out:1,kind:"garden",r:[0,0,8,8]},
+    {id:"high",name:"Garden",f:0,out:1,kind:"garden",of:"yard",up:.6,r:[0,4,8,8]}],
+    items:[{id:"pot",kind:"flowerplanter",f:0,r:[1.85,3.3,2.15,3.7]},
+      {id:"steps",name:"Steps",kind:"steps",f:0,r:[2.625,2.8,3.475,4],rail:"both"}],openings:[],stairs:[],places:{}};
+  await page.evaluate(plan=>{settings.house={plan};card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const at=async(x,z)=>{const b=await ed.locator("svg.board").boundingBox(),n=await peek();return [b.x+n.ox+x*n.s,b.y+n.oy+z*n.s];};
+  await ed.locator("[data-mode=things]").click();await page.mouse.click(...await at(3.05,3.4));
+  const before=(await peek()).plan;
+  await ed.locator("[data-e=choose-step-edit]").click();await ed.locator("summary").filter({hasText:"Reposition steps precisely"}).click();
+  await ed.locator('[data-measured-step="transition"]').selectOption("0");
+  const distance=ed.locator('[data-measured-step="distance"]'),width=ed.locator('[data-measured-step="width"]'),depth=ed.locator('[data-measured-step="depth"]');
+  await distance.fill("2");await width.fill(".85");await depth.fill("1.2");
+  await ed.locator("[data-e=preview-measured-step]").click();assert.equal(await ed.locator("[data-step-preview]").count(),0);
+  await ed.locator("[data-e=place-measured-step]").click();assert.deepEqual((await peek()).plan,before);
+  await distance.fill("3.05");await ed.locator("[data-e=preview-measured-step]").click();assert.equal(await ed.locator("[data-step-preview]").count(),1); // the existing flight does not block itself
+  assert.deepEqual((await peek()).plan,before);
+  await distance.fill("5");assert.equal(await ed.locator("[data-step-preview]").count(),0);
+  await ed.locator("[data-e=preview-measured-step]").click();assert.equal(await ed.locator("[data-step-preview]").count(),1);
+  await ed.locator("[data-e=place-measured-step]").click();
+  const after=(await peek()).plan;
+  assert.deepEqual(after,{...before,items:[before.items[0],{...before.items[1],r:[4.575,2.8,5.425,4]}]});
+  const {groundOf,stepEditSite}=await module$("ground"),actual=groundOf(after,0).flights.find(q=>q.id==="steps");assert.equal(actual.up,0);assert.equal(actual.high,.6);
+  assert.equal(stepEditSite(after,0,{...after.items[1]}),null);
+  const curved={...after,items:[{...after.items[1],bend:"curved"}]};assert.equal(stepEditSite(curved,0,curved.items[0]),null);
+  await ed.locator("[data-e=undo]").click();assert.deepEqual((await peek()).plan,before);
+  await ed.locator("[data-e=redo]").click();assert.deepEqual((await peek()).plan,after);
+  await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,after);
+}));
+
+const STAGE27_INDOOR=["clothesairer","uprightpiano"],STAGE27_OUTDOOR=["birdbath","birdtable","hosereel","gardenslide"];
+test("six garden and home objects have finite bounded static models under every turn",async()=>{
+  const {FURNITURE,blocksOf,isFurniture}=await module$("furniture"),{INDOORS,OUTDOORS,BURNS}=await module$("machines"),{canWork}=await module$("live");
+  for(const kind of [...STAGE27_INDOOR,...STAGE27_OUTDOOR]){
+    const [name,w,d]=FURNITURE[kind];assert(name);assert(isFurniture({kind}));assert.equal(OUTDOORS.includes(kind),STAGE27_OUTDOOR.includes(kind));
+    assert(!INDOORS.includes(kind)&&!BURNS.includes(kind)&&!canWork({kind}),kind);
+    for(const [width,depth] of [[w,d],[.1,.1],[6,3],[.1,6],[6,.1]])for(const turn of [0,1,2,3,4,5,6,7]){
+      const blocks=blocksOf({kind,r:[0,0,width,depth],turn});
+      assert(blocks.length>=6&&blocks.length<=18,kind);
+      assert(blocks.every(b=>b.every(Number.isFinite)&&b[0]>=-1e-6&&b[1]>=-1e-6&&b[2]>=-1e-6&&b[3]<=width+1e-6&&b[5]<=depth+1e-6&&b[0]<b[3]&&b[1]<b[4]&&b[2]<b[5]),kind);
+      if(turn%2)assert(blocks.every(b=>b.about?.every(Number.isFinite)));
+    }
+  }
+});
+
+for(const [group,kinds,out] of [["indoor",STAGE27_INDOOR,false],["garden bird fittings",STAGE27_OUTDOOR.slice(0,2),true],["garden hose and slide",STAGE27_OUTDOOR.slice(2),true]]){
+  test(`on a tablet place rotate resize and reopen the stage27 ${group} decorative objects`,async()=>withPage({width:1024,height:768},async({page,open})=>{
+    await open(true);
+    const plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"Living room",f:0,r:[0,0,12,6],kind:"none"},
+      {id:"yard",name:"Garden",f:0,r:[0,6,12,20],kind:"garden",out:1},
+      {id:"patio",name:"Garden",f:0,r:[0,9,12,17],kind:"garden",out:1,of:"yard",up:.75,shape:[[0,0],[1,0],[1,1],[.65,1],[.65,.6],[.35,.6],[.35,1],[0,1]]}],openings:[],items:[],stairs:[],places:{}};
+    await page.evaluate(plan=>{settings.house={plan};card.remove();edit();},plan);
+    const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+    const {groundOf,precisePieceSpot}=await module$("ground");
+    for(const [i,kind] of kinds.entries()){
+      await ed.locator("[data-mode=furniture]").click();await ed.locator("[data-add="+kind+"]").click();
+      const current=(await peek()).plan.items.at(-1);assert.equal(current.kind,kind);assert.equal(current.device,undefined);
+      assert.equal(await ed.locator("[data-s=device]").count(),0);assert.equal(await ed.locator("[data-s=start]").count(),0);
+      await ed.locator("[data-e=twist]").click();
+      const rotated=(await peek()).plan.items.at(-1);assert.notEqual(rotated.turn,current.turn);
+      const wider=+(rotated.r[2]-rotated.r[0]+.1).toFixed(3),width=ed.locator('[data-v="w"]');await width.fill(String(wider));await width.press("Tab");
+      const measured=ed.locator("details").filter({has:page.locator("[data-piece-room]")});await measured.locator("summary").click();
+      await ed.locator("[data-piece-room]").selectOption(out?"patio":"home");
+      const x=2+i*3,z=2.5;
+      await ed.locator("[data-piece-x]").fill(String(x));await ed.locator("[data-piece-z]").fill(String(z));await ed.locator("[data-e=placepiece]").click();
+      const now=(await peek()).plan,item=now.items.at(-1),host=now.rooms.find(r=>r.id===(out?"patio":"home"));
+      assert(Math.abs(item.r[2]-item.r[0]-wider)<.002);assert.equal(item.turn,rotated.turn);
+      assert(Math.abs((item.r[0]+item.r[2])/2-host.r[0]-x)<.002);assert(Math.abs((item.r[1]+item.r[3])/2-host.r[1]-z)<.002);
+      const G=out?groundOf(now,0):null;assert.deepEqual(precisePieceSpot(now,host,item,x,z,now.items,G),item.r);
+      if(out)assert.equal(G.at(host.r[0]+x,host.r[1]+z),.75);
+    }
+    const expected=(await peek()).plan;await ed.locator("[data-e=undo]").click();assert.notDeepEqual((await peek()).plan,expected);await ed.locator("[data-e=redo]").click();assert.deepEqual((await peek()).plan,expected);
+    await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,expected);
+  }));
+}
+
+test("six garden and home additions bake lightweight finite geometry at different actual garden heights",async()=>{
+  const {FURNITURE}=await module$("furniture"),{buildFloor}=await module$("model"),{linksOf}=await module$("live"),{squeeze}=await module$("plan");
+  const home={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"Living room",f:0,r:[0,0,18,6],kind:"none"},
+    {id:"yard",name:"Garden",f:0,r:[0,6,18,20],kind:"garden",out:1},
+    {id:"patio",name:"Garden",f:0,r:[0,10,18,16],kind:"garden",out:1,of:"yard",up:.75}],openings:[],items:[],stairs:[],lamps:[],things:[],cameras:[],contacts:[],places:{}};
+  for(const [kinds,z] of [[STAGE27_INDOOR,1],[STAGE27_OUTDOOR.slice(0,2),7],[STAGE27_OUTDOOR.slice(2),11]])for(const [i,kind] of kinds.entries()){
+    const [,w,d]=FURNITURE[kind],x=.5+i*3.2;home.items.push({id:kind,kind,f:0,r:[x,z,x+w,z+d],turn:1});
+  }
+  const placed=squeeze(structuredClone(home));for(const item of placed.items)assert.equal(item.lift,STAGE27_OUTDOOR.slice(2).includes(item.kind)?.75:0);
+  const old=buildFloor({...placed,items:[]},0,{}),fresh=buildFloor(placed,0,{}),before=old.mesh.geometry.attributes.position.array,after=fresh.mesh.geometry.attributes.position.array;
+  const vertices=(after.length-before.length)/3;assert(vertices>0&&vertices<12000);assert(after.every(Number.isFinite));
+  assert.deepEqual(linksOf({states:{},entities:{}},{things:[],lamps:[],climate:[]},placed),[]);
+  console.log("Six stage27 objects baked vertices:",vertices);
+});
+
+test("measured shorter fence stays inside the selected fresh cardinal or diagonal clear span",async()=>{
+  const {edgeFenceChoices,measuredFenceWithin,groundOf,precisePieceSpot}=await module$("ground");
+  const low={id:"yard",f:0,out:1,kind:"garden",r:[0,0,8,8]};
+  for(const [turn,extra] of [[0,{r:[0,4,8,8]}],[2,{r:[4,0,8,8]}],[1,{r:[0,0,8,8],shape:[[0,0],[1,1],[0,1]]}],[3,{r:[0,0,8,8],shape:[[0,1],[1,0],[1,1]]}]]){
+    const high={...low,id:"high",of:"yard",up:.8,...extra},home={rooms:[low,high],items:[],stairs:[],openings:[]},
+      span=edgeFenceChoices(home,high,.12).find(q=>q.turn===turn&&q.length>2),fit=measuredFenceWithin(span,1.1,1.8);
+    assert(fit,turn);assert.equal(fit.turn,turn);
+    const axis=turn<2?0:1;assert(Math.abs(fit.r[axis+2]-fit.r[axis]-1.8)<.0011);
+    assert(Math.abs((fit.r[3-axis]-fit.r[1-axis])-.12)<.0011);
+    const [x,z]=[(fit.r[0]+fit.r[2])/2,(fit.r[1]+fit.r[3])/2];
+    assert.deepEqual(precisePieceSpot(home,high,{id:"f",f:0,r:fit.r,turn},x-high.r[0],z-high.r[1],[],groundOf(home,0)),fit.r);
+    assert.equal(measuredFenceWithin(span,.9,1.8),null);assert.equal(measuredFenceWithin(span,span.length-.3,1.8),null);
+    assert.equal(measuredFenceWithin(span,1,5),null);assert.equal(measuredFenceWithin(span,1,NaN),null);
+    const blocked={...home,items:[{id:"block",f:0,r:fit.r,turn,kind:"metalrail"}]};
+    assert(!edgeFenceChoices(blocked,high,.12).some(q=>q.turn===span.turn&&q.r.every((v,i)=>v===span.r[i])));
+  }
+});
+
+test("on a tablet preview a shorter measured diagonal fence and save exact panel length",async()=>withPage({width:1024,height:768},async({page,open})=>{
+  await open(true);
+  const plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"House",f:0,r:[0,-3,8,0],kind:"none"},
+    {id:"yard",name:"Garden",f:0,out:1,kind:"garden",r:[0,0,8,8]},
+    {id:"high",name:"Garden",f:0,out:1,kind:"garden",of:"yard",up:.8,r:[0,0,8,8],shape:[[0,1],[1,0],[1,1]]}],openings:[],items:[],stairs:[],places:{}};
+  await page.evaluate(plan=>{settings.house={plan};card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const at=async(x,z)=>{const b=await ed.locator("svg.board").boundingBox(),n=await peek();return [b.x+n.ox+x*n.s,b.y+n.oy+z*n.s];};
+  const before=(await peek()).plan;await page.mouse.click(...await at(4,.5));await ed.locator("[data-level-host]").selectOption("high");
+  await ed.locator("[data-e=choose-fence]").click();await ed.locator("[data-fence-choice]").selectOption("2");
+  await ed.locator("summary").filter({hasText:"Place a shorter fence precisely"}).click();
+  const distance=ed.locator('[data-measured-fence="distance"]'),length=ed.locator('[data-measured-fence="length"]');
+  await distance.fill(".5");await length.fill("1.8");await ed.locator("[data-e=preview-measured-fence]").click();
+  assert.equal(await ed.locator("[data-measured-fence-preview]").count(),0);
+  await ed.locator("[data-e=place-measured-fence]").click();assert.deepEqual((await peek()).plan,before);
+  await distance.fill("1.1");await ed.locator("[data-e=preview-measured-fence]").click();
+  assert.match(await ed.locator("[data-measured-fence-preview]").getAttribute("transform"),/^rotate\(45 /);assert.equal(await ed.locator("[data-e=place-fence]").isDisabled(),true);assert.deepEqual((await peek()).plan,before);
+  await length.fill("1.7");assert.equal(await ed.locator("[data-measured-fence-preview]").count(),0);assert.equal(await ed.locator("[data-e=place-fence]").isDisabled(),false);
+  await length.fill("1.8");await ed.locator("[data-e=preview-measured-fence]").click();await ed.locator("[data-e=place-measured-fence]").click();
+  const after=(await peek()).plan,fence=after.items[0];assert.equal(fence.turn,3);assert.equal(fence.kind,"metalrail");
+  assert(Math.abs(fence.r[3]-fence.r[1]-1.8)<.0011);assert.deepEqual(after.rooms,before.rooms);assert.deepEqual(after.openings,before.openings);
+  await ed.locator("[data-e=undo]").click();assert.deepEqual((await peek()).plan,before);await ed.locator("[data-e=redo]").click();assert.deepEqual((await peek()).plan,after);
+  await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,after);
+}));
+
+test("precise furniture can cross a same-room join but not a notch, gap, another room or floor",async()=>{
+  const {precisePieceSpot}=await module$("ground"),main={id:"main",f:0,r:[0,0,4,4]},part={id:"part",of:"main",f:0,r:[4,.75,7,3.25]},
+    home={rooms:[main,part],items:[]},sofa={id:"s",f:0,r:[0,0,2,1],turn:0};
+  assert.deepEqual(precisePieceSpot(home,main,sofa,3.9,2),[2.9,1.5,4.9,2.5]);
+  assert.deepEqual(precisePieceSpot(home,part,sofa,.1,1.25),[3.1,1.5,5.1,2.5]);
+  const turned={...sofa,turn:1};assert.deepEqual(precisePieceSpot(home,main,turned,4,2),[3,1.5,5,2.5]);
+  assert.equal(precisePieceSpot(home,main,turned,4,1.2),null);
+  assert.equal(precisePieceSpot({...home,rooms:[main,{...part,of:"other"}]},main,sofa,3.9,2),null);
+  assert.equal(precisePieceSpot({...home,rooms:[main,{...part,f:1}]},main,sofa,3.9,2),null);
+  assert.equal(precisePieceSpot({...home,rooms:[main,{...part,r:[4.005,1,7,3]}]},main,sofa,3.9,2),null,"a narrow gap is not a join");
+  const notched={...home,rooms:[main,{...part,r:[4,1,7,1.9]},{...part,id:"right",r:[4,2.1,7,3]}]};
+  assert.equal(precisePieceSpot(notched,main,sofa,3.9,2),null,"all four corners are supported but a notch under the middle is not");
+  assert.equal(precisePieceSpot(home,main,sofa,3.9,2,[{id:"chair",f:0,r:[4.3,1.8,5,2.4]}]),null);
+  assert.equal(precisePieceSpot({...home,rooms:[main,part,{id:"other",f:0,r:[4.4,1,6,3]}]},main,sofa,3.9,2),null);
+});
+
+test("on a tablet position a decorative sofa across a joined room seam and save",async()=>withPage({width:1024,height:768},async({page,open})=>{
+  await open(true);
+  const plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"main",name:"Living room",f:0,r:[0,0,4,4],kind:"none"},
+    {id:"part",name:"Living room",f:0,r:[4,.75,7,3.25],of:"main",kind:"none"}],
+    openings:[],stairs:[],places:{},items:[{id:"sofa",kind:"sofa",f:0,r:[.5,1.5,2.5,2.5],turn:1},
+      {id:"tv",kind:"tv",f:0,r:[.5,.1,1.9,.5],device:"media_player.salotto"}]};
+  await page.evaluate(plan=>{settings.house={plan};card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const at=async(x,z)=>{const b=await ed.locator("svg.board").boundingBox(),n=await peek();return [b.x+n.ox+x*n.s,b.y+n.oy+z*n.s];};
+  await ed.locator("[data-mode=furniture]").click();await page.mouse.click(...await at(1.5,2));
+  const before=(await peek()).plan,det=ed.locator("details").filter({has:page.locator("[data-piece-room]")});await det.locator("summary").click();
+  const place=async(x,z)=>{await ed.locator("[data-piece-x]").fill(x);await ed.locator("[data-piece-z]").fill(z);await ed.locator("[data-e=placepiece]").click();};
+  await place("4","1.2");assert.deepEqual((await peek()).plan,before);assert.match(await ed.locator("#e-state").textContent(),/clear space/);
+  await place("4","2");const after=(await peek()).plan;assert.deepEqual(after.items[0],{...before.items[0],r:[3,1.5,5,2.5]});
+  assert.deepEqual(after.items[1],before.items[1]);assert.deepEqual(after.rooms,before.rooms);assert.deepEqual(after.openings,before.openings);
+  await ed.locator("[data-e=undo]").click();assert.deepEqual((await peek()).plan,before);await ed.locator("[data-e=redo]").click();assert.deepEqual((await peek()).plan,after);
+  await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,after);
+}));
+
+test("a phone can add, undo and reopen an object beside the notch in a large garden", async () => withPage({width:390,height:844}, async ({page,open}) => {
+  await open(true);
+  const plan = {
+    floors:[{id:"f0",name:"Ground"}],
+    rooms:[
+      {id:"yard",name:"Garden",f:0,r:[-20,-20,20,20],kind:"garden",out:1,
+        shape:[[0,0],[1,0],[1,1],[.65,1],[.65,.4],[.35,.4],[.35,1],[0,1]]},
+      {id:"terrace",name:"Terrace",f:0,r:[-12,-12,-6,-6],kind:"garden",out:1,of:"yard",up:.75},
+    ],
+    openings:[],items:[],stairs:[],places:{},
+  };
+  await page.evaluate(plan => {settings.house={plan};card.remove();edit();}, plan);
+  const ed = page.locator(".house-editor"), peek = () => page.evaluate(() => document.querySelector(".house-editor").editor.peek());
+  await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
+  await ed.locator("[data-mode=furniture]").tap();
+  await ed.locator("[data-add=birdbath]").tap();
+  const placed = (await peek()).plan, item = placed.items[0];
+  assert.equal(placed.items.length, 1);
+  assert.equal(item.kind, "birdbath");
+  assert.ok(item.r[3] <= -4 && item.r[3] > -4.25, "the item fits on the nearest side of the notch");
+  assert.ok(Math.abs((item.r[0] + item.r[2]) / 2) <= .125, "the item is near the centre of the editor");
+  await ed.locator("[data-e=undo]").tap();
+  assert.equal((await peek()).plan.items.length, 0);
+  await ed.locator("[data-e=redo]").tap();
+  assert.deepEqual((await peek()).plan, placed);
+  if (process.env.SHOTS) await page.screenshot({path:join(process.env.SHOTS,"house-editor-phone.png")});
+  await ed.locator("[data-e=save]").tap();
+  await page.waitForFunction(() => window.saved && !document.querySelector(".house-editor"));
+  await page.evaluate(() => {edit();});
+  await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
+  assert.deepEqual((await peek()).plan, placed);
+}, true));

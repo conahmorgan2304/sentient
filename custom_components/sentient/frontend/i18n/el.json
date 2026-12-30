@@ -1974,5 +1974,8 @@
  "processor (no usable System Monitor reading)": "επεξεργαστής (καμία αξιοποιήσιμη μέτρηση System Monitor)",
  "memory (no usable System Monitor reading)": "μνήμη (καμία αξιοποιήσιμη μέτρηση System Monitor)",
  "processor (last reported reading is stale)": "επεξεργαστής (παλιά τελευταία μέτρηση)",
- "memory (last reported reading is stale)": "μνήμη (παλιά τελευταία μέτρηση)"
+ "memory (last reported reading is stale)": "μνήμη (παλιά τελευταία μέτρηση)",
+ "Locks to check": "Κλειδαριές για έλεγχο",
+ "Armed alarms": "Οπλισμένοι συναγερμοί",
+ "Linked record unavailable.": "Η συνδεδεμένη καταχώριση δεν είναι διαθέσιμη."
 }

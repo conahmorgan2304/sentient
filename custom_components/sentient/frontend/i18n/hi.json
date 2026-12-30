@@ -1974,5 +1974,8 @@
  "processor (no usable System Monitor reading)": "प्रोसेसर (उपयोग योग्य System Monitor रीडिंग नहीं)",
  "memory (no usable System Monitor reading)": "मेमोरी (उपयोग योग्य System Monitor रीडिंग नहीं)",
  "processor (last reported reading is stale)": "प्रोसेसर (अंतिम रीडिंग पुरानी)",
- "memory (last reported reading is stale)": "मेमोरी (अंतिम रीडिंग पुरानी)"
+ "memory (last reported reading is stale)": "मेमोरी (अंतिम रीडिंग पुरानी)",
+ "Locks to check": "जाँचने वाले ताले",
+ "Armed alarms": "सक्रिय सुरक्षा अलार्म",
+ "Linked record unavailable.": "लिंक किया गया रिकॉर्ड उपलब्ध नहीं है।"
 }

@@ -1974,5 +1974,8 @@
  "processor (no usable System Monitor reading)": "işlemci (kullanılabilir System Monitor ölçümü yok)",
  "memory (no usable System Monitor reading)": "bellek (kullanılabilir System Monitor ölçümü yok)",
  "processor (last reported reading is stale)": "işlemci (son bildirilen ölçüm eski)",
- "memory (last reported reading is stale)": "bellek (son bildirilen ölçüm eski)"
+ "memory (last reported reading is stale)": "bellek (son bildirilen ölçüm eski)",
+ "Locks to check": "Kontrol edilecek kilitler",
+ "Armed alarms": "Kurulu alarmlar",
+ "Linked record unavailable.": "Bağlantıdaki kayıt kullanılamıyor."
 }

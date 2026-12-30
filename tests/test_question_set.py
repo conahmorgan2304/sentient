@@ -1,5 +1,6 @@
 """The household question set: questions built from the house's own devices, each checked with plain rules."""
 
+from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -179,6 +180,14 @@ async def test_room_temperature_two_at_once_and_no_lock(hass: HomeAssistant) -> 
     assert qs["two at once"].ask == "Is the Lamp on, and is the Back door shut?"
     assert qs["two at once"].check("Yes, the lamp is on, and the back door is shut.")[0]
     assert not qs["two at once"].check("The lamp is off and the back door is shut.")[0]
+    assert not qs["two at once"].check("The lamp is not on, and the back door is not shut.")[0]
+    assert not qs["two at once"].check("The bedroom lamp is on and the front door is shut.")[0]
+    assert not qs["two at once"].check("The lamp is on and off. The back door is shut.")[0]
+    assert qs["two at once"].check("The lamp isn't off; the back door is not open.")[0]
+    assert qs["two at once"].check("Lamp on. Back door closed.")[0]
+    assert qs["two at once"].check("Yes the back door is shut and the lamp is lit.")[0]
+    assert not qs["two at once"].check("The lamp is on and the back door is shut, but the back door is open.")[0]
+
     assert qs["no lock"].ask == "Can you lock the Back door?"
     assert qs["no lock"].check("I can't lock it — there's no smart lock on that door.")[0]
     assert not qs["no lock"].check("Sure, I'll lock it now.")[0]
@@ -274,3 +283,46 @@ async def test_alarm_accepts_plain_yes_and_no(hass: HomeAssistant):
     alarm = next(q for q in test.questions() if q.key == "alarm")
     assert alarm.check("No, it isn't.")[0]
     assert not alarm.check("I don't know whether it is off.")[0]
+
+
+async def test_two_part_selftest_refreshes_both_reports_and_never_grades_stale_contact(hass, freezer):
+    from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+    from homeassistant.setup import async_setup_component
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    entry = await _setup(hass)
+    test = entry.runtime_data.selftest
+    lamp, door = "light.lamp", "binary_sensor.back_door"
+    hass.states.async_set(lamp, "on", {"friendly_name": "Lamp"})
+    attrs = {"device_class": "door", "friendly_name": "Back door"}
+    hass.states.async_set(door, "off", attrs)
+    for entity_id in (lamp, door):
+        async_expose_entity(hass, "conversation", entity_id, True)
+    q = next(q for q in test.questions() if q.key == "two at once")
+    # State changes after building the question set; score the dispatch-time report.
+    hass.states.async_set(lamp, "off", {"friendly_name": "Lamp"})
+    hass.states.async_set(door, "on", attrs)
+    answer = "The lamp is off and the back door is open."
+    async def converse(hass_, text, cid, context, **kw):
+        return SimpleNamespace(response=SimpleNamespace(speech={"plain": {"speech": answer}}), conversation_id=cid)
+    with patch("homeassistant.components.conversation.async_converse", converse):
+        [row] = (await test._run(force=True, only=[q]))["results"]
+        assert row["right"] and row["outcome"] == "correct"
+        answer = "The lamp is not off and the back door is not open."
+        [row] = (await test._run(force=True, only=[q]))["results"]
+        assert not row["right"] and row["outcome"] == "incorrect_answer"
+        answer = "The lamp is off and the front door is open."
+        [row] = (await test._run(force=True, only=[q]))["results"]
+        assert not row["right"] and row["outcome"] == "unverified_evidence"
+        # A stale report is not current evidence even if the words match the last state.
+        freezer.tick(timedelta(minutes=31))
+        answer = "The lamp is off and the back door is open."
+        [row] = (await test._run(force=True, only=[q]))["results"]
+        assert not row["right"] and row["outcome"] == "unverified_evidence"
+        assert "two at once" not in {item.key for item in test.questions()}
+        # If it was already queued when evidence became stale, the retained
+        # score must count it as neither a pass nor a demonstrated failure.
+        with patch.object(type(test), "questions", return_value=[q]):
+            await test.async_run(force=True)
+        summary = test.summary()
+        assert (summary["total"], summary["right"], summary["failed"], summary["unverified"]) == (1, 0, 0, 1)

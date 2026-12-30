@@ -17,7 +17,7 @@ import re
 
 from collections import deque
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 import logging
 from typing import TYPE_CHECKING, Any
@@ -718,6 +718,38 @@ class Noticer:
             }
         if ai_entity := self.options.get(CONF_AI_TASK_ENTITY):
             data["entity_id"] = ai_entity
-        response = await async_generate(self.hass, data)
+        from .background_trial import evidence_check, profile
+
+        if profile(self.options):
+            # A comparison is about the same original changes, not what the
+            # sensors happen to report after a slow local answer. Capture only
+            # the already available batch and the room names. The normal
+            # result still goes through all its existing live speech guards.
+            frozen = [replace(change) for change in changes]
+            choices = {key: [replace(change) for change in group] for key, group in topics.items()} if multi else {}
+            areas = [area.name for area in ar.async_get(self.hass).async_list_areas()]
+
+            def check(value):
+                if value.get("speak") is False:
+                    return value.get("question") is not True and (not choices or value.get("topic_id") in (None, ""))
+                message = value.get("message")
+                if not isinstance(message, str) or not message.strip():
+                    return False
+                if choices:
+                    choice = value.get("topic_id")
+                    if not isinstance(choice, str) or choice not in choices:
+                        return False
+                    selected = choices[choice]
+                else:
+                    selected = frozen
+                # Existing deterministic English checks, not a judgement of
+                # whether an announcement is useful or factually complete.
+                return not (contradicts(message, selected) or claims_it_acted(message)
+                            or wrong_room(message, selected, areas))
+
+            with evidence_check("worth saying?", check):
+                response = await async_generate(self.hass, data)
+        else:
+            response = await async_generate(self.hass, data)
         result = (response or {}).get("data") or {}
         return result if isinstance(result, dict) else {}

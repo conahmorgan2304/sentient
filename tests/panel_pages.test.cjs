@@ -14,6 +14,29 @@ const FIXTURES = ["defaults", "all_on"].map((n) => path.join(ROOT, "build/panel"
 let chromium;
 try { ({ chromium } = require("playwright")); } catch (_) { chromium = null; }
 
+test("Voice Health retains the warning and displays recorded voice activity separately", { skip: !chromium && !process.env.CI }, async () => {
+  const fixture = JSON.parse(fs.readFileSync(FIXTURES[1], "utf8"));
+  const health = Object.values(fixture.states).find((state) => state.attributes?.issues);
+  assert.ok(health, "house health fixture missing");
+  health.attributes.issues = [{ kind: "voice", name: "Kitchen", entity_id: "assist_satellite.kitchen",
+    text: "Kitchen heard no words in 3 of its last 4 runs: check its microphone, or the wake word may be going off by itself",
+    miss_evidence: { activity_reported: 1, no_event_recorded: 1, unknown: 1 } }];
+  const browser = await chromium.launch();
+  try {
+    const { page, errors } = await openPage(browser, fixture, true);
+    await page.evaluate(() => window.__panel._show("overview", true));
+    await settle(page);
+    const healthCard = page.locator("#health");
+    // The original warning remains; the activity detail is evidence, not a fault classification.
+    await healthCard.getByText("Kitchen heard no words in 3 of its last 4 runs:", { exact: false }).waitFor();
+    assert.equal(await healthCard.locator("[data-voice-miss-detail]").textContent(),
+      "No-text runs: 1 with voice activity reported · 1 with no activity event recorded · 1 unknown");
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});
+
 for (const file of FIXTURES) {
   const name = path.basename(file, ".json");
   test(`every tab, Settings page and editor opens (${name})`, { skip: !chromium && !process.env.CI && "playwright isn't installed" }, async () => {
@@ -39,6 +62,8 @@ for (const file of FIXTURES) {
           if (view === "mind" && name === "all_on") {
             await page.waitForFunction(() => window.__panel.shadowRoot.textContent.includes(
               "88% of the prompt opening matched on comparable turns (not a cache hit measure)"));
+            await page.waitForFunction(() => window.__panel.shadowRoot.textContent.includes(
+              "No-text runs: 1 with voice activity reported · 1 with no activity event recorded · 1 unknown"));
             for (const id of ["mrel", "mquiz", "mknow", "mlearn"]) {
               await page.waitForFunction((key) => {
                 const card = window.__panel.shadowRoot.getElementById(key);
@@ -491,7 +516,9 @@ test("Timeline review opens retained context, returns to normal list and hides c
         await page.evaluate(() => {
           const hass = window.__hass;
           const original = hass.callWS.bind(hass);
+          window.__replayListReads = 0;
           hass.callWS = msg => {
+            if (msg.type === "sentient/timeline") window.__replayListReads++;
             if (msg.type !== "sentient/timeline/context") return original(msg);
             window.__contextRequest = msg;
             return Promise.resolve({from: msg.item_time, to: msg.item_time,
@@ -502,16 +529,22 @@ test("Timeline review opens retained context, returns to normal list and hides c
         });
         const selectedKey = await page.evaluate(() => window.__panel.shadowRoot.querySelector('[data-act="tlcontext"]').dataset.value);
         assert.equal(selectedKey.length, 64);
-        assert.ok(await tap(page, "tlcontext"));
+        const review = page.locator('#tllist [data-act="tlcontext"]').first();
+        await review.focus();
+        await page.keyboard.press("Enter");
         await page.waitForFunction(() => window.__panel.shadowRoot.getElementById("tlcontext").textContent.includes("Retained nearby record"));
         assert.equal(await page.evaluate(() => window.__contextRequest.type), "sentient/timeline/context");
         assert.equal(await page.evaluate(() => window.__contextRequest.item_key), selectedKey);
         assert.equal(await page.evaluate(() => window.__panel.shadowRoot.querySelector(".context-anchor[aria-current=true] b").textContent.includes("Selected record")), true);
         assert.equal(await page.evaluate(() => window.__panel.shadowRoot.getElementById("tllist").hidden), true);
-        assert.ok(await tap(page, "tlcontextback"));
+        const back = page.locator('#tlcontext [data-act="tlcontextback"]');
+        assert.equal(await back.evaluate(el => el.getRootNode().activeElement === el), true);
+        await page.keyboard.press("Enter");
         assert.equal(await page.evaluate(() => window.__panel.shadowRoot.getElementById("tlcontext").hidden), true);
         assert.equal(await page.evaluate(() => window.__panel.shadowRoot.getElementById("tllist").hidden), false);
         assert.equal(await page.evaluate(() => window.__panel.shadowRoot.getElementById("tlcontext").textContent), "");
+        assert.equal(await review.evaluate(el => el.getRootNode().activeElement === el), true);
+        assert.equal(await page.evaluate(() => window.__replayListReads), 0);
       } else {
         assert.equal(await page.evaluate(() => Boolean(window.__panel.shadowRoot.querySelector('[data-act="tlcontext"]'))), false);
       }
@@ -670,6 +703,76 @@ test("Timeline refreshes corrected rows once per burst without losing filter, sc
     await page.waitForFunction(() => window.__panel.shadowRoot.getElementById("tlcontext").hidden
       && !window.__panel.shadowRoot.getElementById("tllist").textContent.includes("Rain expected"));
     await page.waitForFunction(() => window.__tlRequests === 4 && !window.__panel._tlRequest);
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+});
+
+
+test("Security media drilldown honours exact backend links and clears stale selections", {
+  skip: !chromium && !process.env.CI && "playwright isn't installed",
+}, async () => {
+  const fixture = JSON.parse(fs.readFileSync(FIXTURES[1], "utf8"));
+  const details = fixture.answers.find(a => a.request.type === "sentient/mind/details").result;
+  const now = Date.now(), time = offset => new Date(now - offset).toISOString();
+  const snap = id => "/api/frigate/notifications/" + id + "/thumbnail.jpg";
+  const clip = id => "/api/frigate/notifications/" + id + "/clip.mp4";
+  const event = (id, offset, fields) => ({ id, camera:"gate", label:"person", start:(now-offset)/1000,
+    end:(now-offset+1000)/1000, has_snapshot:true, has_clip:true, snapshot:null, clip:null, ...fields });
+  details.security_events = [
+    event("blocked", 60000, {}),
+    event("snapshot-only", 120000, {snapshot:snap("snapshot-only")}),
+    event("clip-only", 180000, {clip:clip("clip-only")}),
+    event("replacement-id", 240000, {snapshot:snap("replacement-id")}),
+  ];
+  details.security_visits = [];
+  const evidence = (source, id, offset) => ({ source, time:time(offset), text:"Frigate reported person", event_id:id });
+  details.security_incidents = [{ id:"incident", start:time(3600000), end:time(60000), sources:["camera.gate","camera.other"],
+    link:"Time correlation", evidence:[
+      evidence("camera.gate","blocked",60000),
+      evidence("camera.gate","snapshot-only",120000),
+      evidence("camera.gate","clip-only",180000),
+      evidence("camera.gate","replacement-id",3600000), // old incident, new same-ID recording
+      evidence("camera.other","snapshot-only",120000), // same ID but wrong camera
+      evidence("camera.gate","unknown",240000), // no exact current event record
+    ] }];
+  const browser = await chromium.launch();
+  try {
+    const { page, errors } = await openPage(browser, fixture, true);
+    await page.evaluate(() => window.__panel._show("security", true));
+    await page.waitForFunction(() => window.__panel._mindDetails?.security_events?.[0]?.id === "blocked");
+    const links = () => page.evaluate(() => {
+      const root = window.__panel.shadowRoot;
+      return { dots:root.querySelectorAll("#sectl .tld").length,
+        clickable:[...root.querySelectorAll("#sectl .tld[data-act=secsnap]")].map(el=>el.dataset.id).sort(),
+        snapshots:[...root.querySelectorAll("#snaps img")].map(el=>el.getAttribute("src")),
+        preview:root.querySelector("#sectl .snapbig img")?.getAttribute("src") || null,
+        play:root.querySelector("#sectl .snapbig [data-act=clip]")?.dataset.id || null };
+    });
+    const initial = await links();
+    assert.equal(initial.dots, 6);  // no evidence or incident removed
+    assert.deepEqual(initial.clickable, ["clip-only","snapshot-only"]);
+    assert.deepEqual(initial.snapshots, [snap("snapshot-only"),snap("replacement-id")]);
+    await page.locator("#snaps [data-id=snapshot-only]").evaluate(el => el.click());
+    assert.equal((await links()).preview, snap("snapshot-only"));
+    assert.equal((await links()).play, null);
+    await page.locator("#sectl .tld[data-id=clip-only]").evaluate(el => el.click());
+    assert.equal((await links()).preview, null);
+    assert.equal((await links()).play, clip("clip-only"));
+    const play = page.locator("#sectl .snapbig [data-act=clip]");
+    const box = await play.boundingBox(), preview = await play.locator("xpath=../..").boundingBox();
+    assert.ok(box.height >= 44 && box.y >= preview.y && box.y + box.height <= preview.y + preview.height);
+    assert.equal(await play.evaluate(el => el.getRootNode().activeElement === el), true);
+    await play.click();
+    assert.ok(await page.evaluate(() => window.__panel._visualPlayback?.securityEventKey));
+    await page.evaluate(() => {
+      const p=window.__panel;
+      p._mindDetails.security_events = p._mindDetails.security_events.map(row => ({...row, snapshot:null, clip:null}));
+      p._render();
+    });
+    await page.waitForFunction(() => !window.__panel.shadowRoot.querySelector("#sectl .snapbig")
+      && !window.__panel.shadowRoot.querySelector("#clipv"));
+    assert.deepEqual(await links(), {dots:6, clickable:[], snapshots:[], preview:null, play:null});
+    assert.equal(await page.evaluate(() => window.__panel._secSnap), null);
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 });

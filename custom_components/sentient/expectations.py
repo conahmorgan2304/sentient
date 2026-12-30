@@ -53,7 +53,8 @@ def bucket(ts: float) -> tuple[int, int]:
 
 
 def judged(row: dict[str, Any]) -> bool:
-    return row.get("domain") in DISCRETE and row.get("new") not in DEAD and row.get("old") not in DEAD
+    return (row.get("domain") in DISCRETE and row.get("new") not in DEAD and row.get("old") not in DEAD
+            and row.get("reported") is not False)
 
 
 class Expectations:
@@ -168,7 +169,8 @@ class Expectations:
         usual = self.usual_before(row["entity"], row["new"])
         if usual is None or usual[1] < 0.6:
             return None
-        happened = {f"{r['entity']}={r['new']}" for r in before if row["ts"] - r["ts"] <= SEQUENCE_SECONDS}
+        happened = {f"{r['entity']}={r['new']}" for r in before
+                    if judged(r) and 0 <= row["ts"] - r["ts"] <= SEQUENCE_SECONDS}
         return None if usual[0] in happened else usual[0]
 
     def observe(self, row: dict[str, Any], before: list[dict[str, Any]], scored: bool = True) -> float | None:

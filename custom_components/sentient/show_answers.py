@@ -35,6 +35,7 @@ from homeassistant.util import dt as dt_util
 from . import household_facts as facts, room_heating_history as heating
 from .const import CONF_HEATING_ENTITIES, CONF_OUTDOOR_AREAS, DOMAIN
 from .door_history import history_origin
+from .frigate_source import camera_source, origin as source_origin
 from .numeric import finite_float
 from .offline_cases import entry_ids
 from .presence import area_of
@@ -418,23 +419,49 @@ class ShowAnswers:
             return door
         return camera_named(self.hass, place)
 
+    def _proxy_source(self, camera: str) -> tuple | None:
+        """The tablet's notification proxy does not select a Frigate server."""
+        entries = self.hass.config_entries.async_entries("frigate")
+        return camera_source(self.hass, camera) if len(entries) == 1 and not entries[0].disabled_by else None
+
+    def _retained_source_matches(self, row, event, camera, source) -> bool:
+        """Keep older single-source records only when no retained evidence conflicts."""
+        fingerprint = source_origin(source)
+        if row.get("origin") is not None:
+            return row["origin"] == fingerprint
+        rt = self._rt()
+        name = rt.clips.camera_name(camera)
+        events = getattr(rt, "security_events", None)
+        if events is not None and (known := events.items.get(event)) is not None and (
+                known.get("camera") != name or known.get("origin") not in (None, fingerprint)):
+            return False
+        return not any(i.get("event_bound") is True and i.get("event") == event and (
+            i.get("camera") != name or i.get("origin") not in (None, fingerprint))
+            for i in rt.clipwatch.items)
+
     def _seen(self, camera: str) -> list[dict[str, Any]]:
         """What the clip watch wrote about this camera, oldest first, with the clip it was about."""
         rt = self._rt()
         name = rt.clips.camera_name(camera)
         from .clipwatch import exact_event_id
 
-        return [{**i, "at": at} for i in reversed(rt.clipwatch.items) if i.get("camera") == name and exact_event_id(i)
+        if not (source := self._proxy_source(camera)):
+            return []
+        return [{**i, "at": at} for i in reversed(rt.clipwatch.items) if i.get("camera") == name
+                and (event := exact_event_id(i)) and self._retained_source_matches(i, event, camera, source)
                 and (at := dt_util.parse_datetime(i["time"]))]
 
     def _clip(self, camera: str, at: datetime, used: set[str]) -> str | None:
         """The clip of a visit to the door: the nearest in time that hasn't been given to another visit."""
         rt = self._rt()
+        if not (source := self._proxy_source(camera)):
+            return None
         near = [(abs(i["at"] - at), i["event"]) for i in self._seen(camera) if abs(i["at"] - at) <= CLIP_NEAR]
         if not near and (events := getattr(rt, "security_events", None)) is not None:
             name = rt.clips.camera_name(camera)
             near = [(gap, row["id"]) for row in events.items.values()
                     if row["camera"] == name and row.get("label") == "person" and (row.get("has_clip") or row.get("has_snapshot"))
+                    and self._retained_source_matches(row, row["id"], camera, source) and events.in_scope(row)
                     and (gap := abs(dt_util.utc_from_timestamp(row["start"]) - at)) <= CLIP_NEAR]
         found = next((event for _, event in sorted(near) if event not in used), None)
         if found:
@@ -461,7 +488,7 @@ class ShowAnswers:
         from .security_voice import _camera_readable
 
         camera = self._camera(ask.place)
-        if not camera or not await _camera_readable(self.hass, origin.context, camera):
+        if not camera or not await _camera_readable(self.hass, origin.context, camera) or not self._proxy_source(camera):
             return None
         found = self.visits(camera, win.start, win.end) if ask.kind == "visits" and camera == self._rt().visitors.camera else [
             {"at": i["at"], "words": i["summary"].rstrip("."), "event": i["event"]} for i in self._seen(camera)
@@ -494,8 +521,11 @@ class ShowAnswers:
         events = getattr(self._rt(), "security_events", None)
         if events is None or not events.tracking or not _history_camera_source(self.hass, events, camera, ask.place):
             return None
+        binding = self._proxy_source(camera)
+        if binding is None:
+            return None
         read, _ = await events.async_activity(camera, win.start.timestamp(), "person", before=win.end.timestamp())
-        if not await _camera_readable(self.hass, origin.context, camera):
+        if not await _camera_readable(self.hass, origin.context, camera) or self._proxy_source(camera) != binding:
             return None
         found = [v for v in reversed(read or []) if (v.get("feedback") or {}).get("value") not in NOT_PERSON]
         if not found:
@@ -664,7 +694,7 @@ class ShowAnswers:
     @callback
     def beside_fact(self, question: facts.Question, said: str, origin: Origin, *, wait: int | None = None) -> None:
         """A chart for an answer household_facts.py has just given. The answer never waits for it."""
-        if question.kind in ("list", "warmer", "room", "room_range", "room_conditions", "thermostat_target", "thermostat_activity", "current_power", "room_air", "motion_last") or question.kind in ("count", "did", "last") and not origin.asked:
+        if question.kind in ("list", "warmer", "room", "room_range", "room_conditions", "thermostat_target", "thermostat_activity", "current_power", "room_air", "motion_last", "light_brightness", "media_report", "named_humidity", "named_current") or question.kind in ("count", "did", "last") and not origin.asked:
             return  # nothing to draw, or one time or number that the words say better
         if self.screen(origin) is not None:
             self._later(lambda: self._fact(question, said, origin), origin, wait)
@@ -689,8 +719,8 @@ class ShowAnswers:
             self._later(lambda: self._fact(question, None, origin), origin, WAIT_AI)
         elif tool == "visitors":
             self._later(lambda: self._log(origin), origin, WAIT_AI)
-        elif tool == "clip":
-            self._later(lambda: self._clips(args["camera"], found, origin), origin, WAIT_AI)
+        elif tool == "clip" and (binding := self._proxy_source(args["camera"])):
+            self._later(lambda: self._clips(args["camera"], found, origin, binding), origin, WAIT_AI)
 
     def _later(self, make, origin: Origin, wait: int | None) -> None:
         rt = self._rt()
@@ -711,16 +741,18 @@ class ShowAnswers:
         now = dt_util.utcnow()
         return await self._visits(Ask("visits", "today"), facts.window("today", now), now, origin)
 
-    async def _clips(self, camera: str, found: dict[str, Any], origin: Origin) -> Show | None:
+    async def _clips(self, camera: str, found: dict[str, Any], origin: Origin, binding: tuple) -> Show | None:
         from .security_voice import _camera_readable
 
-        if not await _camera_readable(self.hass, origin.context, camera):
+        if not await _camera_readable(self.hass, origin.context, camera) or self._proxy_source(camera) != binding:
             return None
-        rows = [r for r in found.get("already_watched") or [] if r.get("event_id")][:3]
         known = {i["event"]: i for i in self._seen(camera)}
+        # A saved lookup can finish before the deferred show begins.
+        rows = [r for r in found.get("already_watched") or [] if r.get("event_id") in known
+                and r.get("what") == known[r["event_id"]].get("summary")][:3]
         if rows:
             steps = [{"event": r["event_id"], "text": r["what"], "camera": camera,
-                      **({"at": _iso(known[r["event_id"]]["at"])} if r["event_id"] in known else {})} for r in reversed(rows)]
+                      "at": _iso(known[r["event_id"]]["at"])} for r in reversed(rows)]
         elif event := found.get("event_id"):
             steps = [{"event": event, "text": str(found.get("what_happened") or ""), "camera": camera}]
         else:

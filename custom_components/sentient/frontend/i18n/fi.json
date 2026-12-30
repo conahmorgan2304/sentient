@@ -1974,5 +1974,8 @@
  "processor (no usable System Monitor reading)": "suoritin (ei käyttökelpoista System Monitor -lukemaa)",
  "memory (no usable System Monitor reading)": "muisti (ei käyttökelpoista System Monitor -lukemaa)",
  "processor (last reported reading is stale)": "suoritin (viimeksi ilmoitettu lukema vanhentunut)",
- "memory (last reported reading is stale)": "muisti (viimeksi ilmoitettu lukema vanhentunut)"
+ "memory (last reported reading is stale)": "muisti (viimeksi ilmoitettu lukema vanhentunut)",
+ "Locks to check": "Tarkistettavat lukot",
+ "Armed alarms": "Kytketyt hälytykset",
+ "Linked record unavailable.": "Linkitetty tietue ei ole saatavilla."
 }

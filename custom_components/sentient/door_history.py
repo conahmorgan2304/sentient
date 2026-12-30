@@ -5,7 +5,9 @@ import asyncio
 from dataclasses import dataclass
 from datetime import datetime, time, timedelta
 from functools import partial
+import json
 import re
+from types import SimpleNamespace
 
 from homeassistant.helpers import area_registry, device_registry, entity_registry, floor_registry
 from homeassistant.util import dt as dt_util
@@ -13,6 +15,7 @@ from homeassistant.util import dt as dt_util
 from .entity_names import text_aliases
 from .evidence import visible_for_monitoring
 from .llm_api import _entity_read_permission, _exposed
+from .numeric import finite_float
 from .request_evidence import privacy_stamp
 from .voice_id import private_history
 from .voice_locale import clean
@@ -120,25 +123,34 @@ def transitions(rows, start: datetime, through: datetime, current=None, *, outsi
     last_time = None
     for row in rows[:MAX_ROWS]:
         when = row.last_changed
-        if when.tzinfo is None or when > through or (last_time is not None and when < last_time):
+        # Raw Recorder rows carry an actual observation time and distinguish a
+        # change from an attribute-only record; older callers keep their existing
+        # state-change semantics. Neither a lookback boundary nor a later
+        # attribute update is an opening time.
+        actual = getattr(row, "transition_evidence", None)
+        seen = row.last_updated if actual is not None else when
+        if (when.tzinfo is None or seen.tzinfo is None or seen > through or when > seen
+                or (last_time is not None and seen < last_time)):
             previous = None
             reasons.add("invalid_order")
             continue
-        last_time = when
+        last_time = seen
         # Recorder can return repeated/attribute-only rows. A restored or
         # unavailable state breaks the chain, including unknown→open recovery.
         good = (row.state in VALID and not row.attributes.get("restored")
                 and not row.attributes.get("assumed_state"))
-        if when < start:
+        if seen < start:
             before_window = good
         else:
             if not good:
                 reasons.add("unusable_contact_state")
             elif previous is None:
                 reasons.add("unverified_transition")
-            if (previous is not None and good and previous.state != row.state
-                    and when > previous.last_changed):
-                changes.append((when, row.state))
+            if previous is not None and good and previous.state != row.state:
+                if actual is False or when < start or when <= previous.last_changed:
+                    reasons.add("unverified_transition")
+                else:
+                    changes.append((when, row.state))
         usable |= good
         previous = row if good else None
     if not before_window:
@@ -172,15 +184,102 @@ def active_recorder(hass, entity):
     return None
 
 
-async def read_contact_history(hass, recorder, entity, start, end):
-    """Read at most one bounded slice of state history from Recorder."""
+def recorded_state_query(entity, run):
+    """Mapped Recorder state/attribute query shared with strict route learning."""
+    from sqlalchemy import select
+    from homeassistant.components.recorder.db_schema import (
+        SHARED_ATTR_OR_LEGACY_ATTRIBUTES, StateAttributes, States, StatesMeta,
+    )
+
+    return (select(States.state, States.last_changed_ts, States.last_updated_ts,
+                   States.attributes_id, SHARED_ATTR_OR_LEGACY_ATTRIBUTES)
+            .select_from(States)
+            .join(StatesMeta, StatesMeta.metadata_id == States.metadata_id)
+            .outerjoin(StateAttributes, StateAttributes.attributes_id == States.attributes_id)
+            .where(StatesMeta.entity_id == entity, States.last_updated_ts >= run.timestamp()))
+
+
+def _read_actual_contacts(hass, entity, run, start, end):
+    """Read a genuine prior observation and bounded updates in one read session.
+
+    The HA history API rewrites a synthetic start state's timestamp. Instead
+    retain the real last_changed/last_updated and never use attribute updates
+    or ambiguous timestamps as a physical transition. Missing starts are
+    partial evidence, not a reason to discard later provable crossings.
+    """
+    from homeassistant.components.recorder.db_schema import States
+    from homeassistant.helpers.recorder import session_scope
+
+    run_ts, start_ts, end_ts = run.timestamp(), start.timestamp(), end.timestamp()
+    query = recorded_state_query(entity, run)
+    with session_scope(hass=hass, read_only=True) as session:
+        baseline = session.execute(query.where(States.last_updated_ts < start_ts)
+                                   .order_by(States.last_updated_ts.desc(), States.state_id.desc()).limit(2)).all()
+        updates = session.execute(query.where(States.last_updated_ts >= start_ts, States.last_updated_ts <= end_ts)
+                                  .order_by(States.last_updated_ts, States.state_id).limit(MAX_ROWS + 1)).all()
+    prior = baseline[:1] if baseline and (len(baseline) == 1
+                                         or baseline[0].last_updated_ts != baseline[1].last_updated_ts) else []
+    records = [*prior, *updates]
+    counts = {}
+    for row in records:
+        counts[row.last_updated_ts] = counts.get(row.last_updated_ts, 0) + 1
+    rows = []
+    for row in records:
+        updated = finite_float(row.last_updated_ts)
+        changed = finite_float(row.last_changed_ts if row.last_changed_ts is not None else updated)
+        if updated is None or changed is None or not run_ts <= updated <= end_ts:
+            return None
+        # A state first recorded after a Recorder reset but carrying an older
+        # last_changed is not a trustworthy start or crossing in this run.
+        attributed = json.loads(row.attributes) if row.attributes is not None else {}
+        if not isinstance(attributed, dict):
+            attributed = {}
+        good = (run_ts <= changed <= updated and counts[row.last_updated_ts] == 1
+                and (row.attributes_id is None or row.attributes is not None)
+                and attributed.get("device_class") in CONTACT_CLASSES
+                and not attributed.get("restored") and not attributed.get("assumed_state"))
+        # Invalid evidence breaks adjacency without creating a new transition.
+        # The timestamp remains an actual Recorder observation, never a query
+        # boundary or an invented event.
+        rows.append(SimpleNamespace(state=(row.state or "") if good else "unknown",
+                                    last_changed=dt_util.utc_from_timestamp(changed if good else updated),
+                                    last_updated=dt_util.utc_from_timestamp(updated),
+                                    attributes=attributed if good else {},
+                                    transition_evidence=bool(good and changed == updated)))
+    return rows
+
+
+async def read_contact_history(hass, recorder, entity, start, end, actual_prior=False):
+    """Read one bounded slice; exact contact transitions can use a real prior row."""
     from homeassistant.components.recorder import history
 
-    query = partial(history.state_changes_during_period, hass, start, end, entity,
-                    limit=MAX_ROWS + 1, include_start_time_state=False)
+    if actual_prior:
+        run = recorder.recorder_runs_manager.recording_start
+        if run is None:
+            return None
+        registry = entity_registry.async_get(hass)
+
+        def current_binding():
+            entry = registry.async_get(entity)
+            return (entry.id, entry.unique_id, entry.platform, entry.config_entry_id,
+                    entry.device_id, entry.created_at) if entry is not None else None
+
+        binding = current_binding()
+        # A known re-registration cannot borrow a previous entity's baseline,
+        # even when its identifier and device class happen to be unchanged.
+        if binding is not None:
+            run = max(run, binding[-1])
+        query = partial(_read_actual_contacts, hass, entity, run, start, end)
+    else:
+        # Retain the established semantics of motion and historical camera
+        # sensor evidence, which use different source/registration windows.
+        query = partial(history.state_changes_during_period, hass, start, end, entity,
+                        limit=MAX_ROWS + 1, include_start_time_state=False)
     try:
         async with asyncio.timeout(TIMEOUT):
             result = await recorder.async_add_executor_job(query)
+        if actual_prior:
+            return result if current_binding() == binding else None
         return result.get(entity, ())
     except Exception:  # Recorder may be starting, disconnected or busy.
         return None
@@ -222,7 +321,7 @@ async def lookup(hass, rt, incoming, request: tuple[bool, str]) -> str:
     run = recorder.recorder_runs_manager.recording_start
     lower = max(now - LOOKBACK, run)
     start = day if is_count else lower
-    rows = await read_contact_history(hass, recorder, entity, lower, now)
+    rows = await read_contact_history(hass, recorder, entity, lower, now, True)
     # A permission, target, or privacy change during a read invalidates it.
     readable = await _entity_read_permission(hass, context)
     current = contact_target(hass, name)

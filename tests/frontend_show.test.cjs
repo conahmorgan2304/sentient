@@ -195,3 +195,48 @@ test("fits a phone and a tablet either way up", async () => {
     }
   }
 });
+
+
+test("a server close while a private answer is touch-held stops it without touching the live feed", async () => {
+  kiosk = KIOSK;
+  const clip = await fs.readFile(join(__dirname, "fixtures/clip.mp4"));
+  await page.route("**/private-recording.mp4", (route) => route.fulfill({contentType:"video/mp4", body:clip}));
+  await page.route("**/independent-live.mp4", (route) => route.fulfill({contentType:"video/mp4", body:clip}));
+  await load();
+  await page.evaluate(async () => {
+    const live = Object.assign(document.createElement("video"), {id:"independent-live", src:"/independent-live.mp4", muted:true, loop:true});
+    document.body.append(live);
+    await live.play();
+    push({show:{title:"Previous visit", steps:[{text:"A private recorded visit", clip:"/private-recording.mp4", seconds:60}]}});
+  });
+  await page.waitForFunction(() => {
+    const clip = document.querySelector("sentient-show")?.shadowRoot.querySelector(".stage video");
+    return clip?.readyState >= 2 && !clip.paused;
+  });
+  await page.locator("sentient-show .stage").click();  // kept open for manual exploration
+  await page.evaluate(() => {
+    window.privateVideo = document.querySelector("sentient-show").shadowRoot.querySelector(".stage video");
+    push({close:true});  // same message dispatched by Forget Recent and guest mode
+  });
+  assert.equal(await page.locator("sentient-show").count(), 0);
+  const state = await page.evaluate(() => ({
+    showing: sentientShow.showing, stopped: privateVideo.paused, source: privateVideo.getAttribute("src"),
+    live: !document.getElementById("independent-live").paused, kioskReleased: woken.at(-1) === false,
+  }));
+  assert.deepEqual(state, {showing:null, stopped:true, source:null, live:true, kioskReleased:true});
+  await page.waitForTimeout(200);
+  assert.equal(await page.locator("sentient-show").count(), 0);
+});
+
+test("a server close during tablet wake never builds a forgotten show", async () => {
+  kiosk = KIOSK + `window.kioskSatellite.screenOn = () => new Promise((done) => { window.finishWake = done; });`;
+  await load();
+  await page.evaluate((show) => push({show}), visits);
+  await page.waitForFunction(() => window.finishWake);
+  await page.evaluate(() => { push({close:true}); finishWake(); });
+  await page.waitForTimeout(200);
+  assert.equal(await page.locator("sentient-show").count(), 0);
+  assert.equal(await page.evaluate(() => sentientShow.showing), null);
+  assert.equal(await page.evaluate(() => woken.at(-1)), false);
+  assert.deepEqual(fetched, []);
+});

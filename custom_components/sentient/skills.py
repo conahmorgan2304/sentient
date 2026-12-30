@@ -26,7 +26,7 @@ from typing import Any
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.util import dt as dt_util
 
-from .calendar_window import event_start, local_midnight, window_events
+from .calendar_window import INCOMPLETE_CALENDARS, event_start, local_midnight, response_events
 
 CONF_EMAIL = "email_read"
 CONF_CALENDAR_CLASHES = "calendar_clashes"
@@ -116,16 +116,12 @@ async def async_calendar_clashes(hass: HomeAssistant, calendars: list[str], hour
             "calendar", "get_events", {"entity_id": calendars, "start_date_time": now.isoformat(),
                                        "end_date_time": end.isoformat()},
             blocking=True, return_response=True)
-    except Exception as err:  # noqa: BLE001
-        return {"error": f"Couldn't read the calendars: {err}"}
-    events = []
-    for cal, data in (response or {}).items():
-        if cal not in calendars:
-            continue
-        for e in window_events((data or {}).get("events", []), now, end):
-            if len(str(e.get("start"))) != 10:
-                events.append({**e, "calendar": cal})
-    return {"clashes": find_clashes(events), "events": len(events), "hours": hours, "window_end": end.isoformat()}
+    except Exception:  # noqa: BLE001
+        response = None
+    found, coverage = response_events(response, calendars, now, end)
+    events = [{**e, "calendar": cal} for cal, e in found if len(str(e.get("start"))) != 10]
+    return {"clashes": find_clashes(events), "events": len(events), "hours": hours, "window_end": end.isoformat(),
+            "coverage": coverage, **({"note": INCOMPLETE_CALENDARS} if coverage != "complete" else {})}
 
 
 def _day(d: Any, today: Any) -> str:
@@ -183,25 +179,23 @@ async def async_calendar_events(
                 "calendar", "get_events", {"entity_id": calendars, "start_date_time": lower.isoformat(),
                                            "end_date_time": end.isoformat()},
                 blocking=True, return_response=True)
-    except Exception as err:  # noqa: BLE001
-        return {"error": f"Couldn't read the calendars: {err}"}
+    except Exception:  # noqa: BLE001
+        response = None
     today = now.date()
     out = []
-    for cal, data in (response or {}).items():
-        if cal not in calendars:
-            continue
+    found, coverage = response_events(response, calendars, lower, end)
+    for cal, e in found:
         st = hass.states.get(cal)
-        for e in window_events((data or {}).get("events", []), lower, end):
-            try:
-                when = describe_when(e, today)
-            except (TypeError, ValueError):
-                continue
-            out.append({"sort": dt_util.as_utc(event_start(e["start"])), "calendar": st.name if st else cal, "what": e.get("summary"),
-                        "when": when, **({"where": e["location"]} if e.get("location") else {})})
-    out.sort(key=lambda e: e.pop("sort"))
+        try:
+            when = describe_when(e, today)
+        except (TypeError, ValueError, OverflowError):
+            coverage = "partial"
+            continue
+        out.append({"calendar": st.name if st else cal, "what": e.get("summary"),
+                    "when": when, **({"where": e["location"]} if e.get("location") else {})})
     return {"today": f"{now:%A} {now.day} {now:%B}", "days": days, "window_start": lower.isoformat(), "window_end": end.isoformat(), "limited_to_days": days, "events": out,
-            **({"window": window} if window != "upcoming" else {}),
-            **({} if out else {"note": "Nothing on in that time."})}
+            "coverage": coverage, **({"window": window} if window != "upcoming" else {}),
+            **({"note": INCOMPLETE_CALENDARS} if coverage != "complete" else {} if out else {"note": "Nothing on in that time."})}
 
 
 # ----- security check ------------------------------------------------------------------------

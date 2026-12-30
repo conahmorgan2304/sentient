@@ -708,6 +708,8 @@ def test_precise_decoration_coordinates_round_trip_without_changing_linked_devic
         ],
     }
     assert clean_plan(plan) == plan
+    across_join = {**plan, "items": [{**plan["items"][0], "r": [3.575, 2.04, 4.425, 2.36]}, plan["items"][1]]}
+    assert clean_plan(across_join) == across_join
 
 
 def test_joined_rectangular_sections_round_trip_keeps_links_and_room_identity():
@@ -773,6 +775,8 @@ def test_decorative_edge_fence_round_trip_keeps_levels_staircase_and_gate():
         ], "places": {},
     }
     assert clean_plan(plan) == plan
+    shorter = {**plan, "items": [plan["items"][0], {**plan["items"][1], "r": [4.95, 4.06, 6.75, 4.31]}]}
+    assert clean_plan(shorter) == shorter
 
 
 def test_six_practical_decorative_pieces_round_trip_without_device_links():
@@ -870,5 +874,82 @@ def test_measured_garden_corner_round_trip_preserves_height_and_hidden_fittings(
                                      "aim": 180, "lenses": "beside", "aim2": 90, "wide2": 75, "tilt2": 35},
                    "light.hidden": {"room": "home", "p": [.1, .1], "also": [{"room": "high", "p": [.8, .3]}]}},
         "hidden": ["camera.hidden", "light.hidden"],
+    }
+    assert clean_plan(plan) == plan
+
+
+def test_decorative_fence_height_round_trip_and_old_defaults():
+    kinds = ("woodfence", "picket", "metalrail", "stonewall")
+    plan = {
+        "floors": [{"id": "f0", "name": "Ground"}],
+        "rooms": [{"id": "home", "name": "House", "f": 0, "r": [0, 0, 12, 4], "kind": "none"},
+                  {"id": "yard", "name": "Garden", "f": 0, "r": [0, 4, 12, 14], "kind": "garden", "out": 1}],
+        "openings": [], "stairs": [], "places": {},
+        "items": [{"id": kind, "kind": kind, "f": 0, "r": [i, 5, i + .8, 5.15], "turn": 1}
+                  for i, kind in enumerate(kinds)],
+    }
+    assert clean_plan(plan) == plan
+    for i, height in enumerate((.2, .6, 1.987, 3)):
+        plan["items"][i]["height"] = height
+    assert clean_plan(plan) == plan
+    plan["items"][0]["height"] = 1.5
+    assert "height" not in clean_plan(plan)["items"][0]
+    for invalid in (None, True, "1.2", float("nan"), float("inf"), .19, 3.01):
+        plan["items"][0]["height"] = invalid
+        with pytest.raises(ValueError):
+            clean_plan(plan)
+    plan["items"][0] = {"id": "chair", "kind": "chair", "f": 0, "r": [0, 0, .5, .5], "height": 2}
+    assert "height" not in clean_plan(plan)["items"][0]
+
+
+def test_measured_linked_garden_gate_round_trip_keeps_original_sensor_style_and_height():
+    plan = {
+        "floors": [{"id": "f0", "name": "Ground"}],
+        "rooms": [
+            {"id": "house", "name": "House", "f": 0, "r": [0, -3, 8, 0], "kind": "none"},
+            {"id": "yard", "name": "Garden", "f": 0, "r": [0, 0, 8, 8], "kind": "garden",
+             "out": 1, "up": .5, "shape": [[0, 0], [1, 0], [1, 1], [.5, 1], [.5, .5], [0, .5]]},
+        ],
+        "openings": [{"id": "gate", "name": "Back gate", "room": "yard", "side": "S", "at": .25,
+                      "w": 1.1, "door": 1, "gate": 1, "sensor": "binary_sensor.back", "style": "french"}],
+        "stairs": [], "items": [], "places": {},
+    }
+    assert clean_plan(plan) == plan
+
+
+def test_measured_garden_staircase_round_trip_keeps_exact_geometry_and_rail():
+    plan = {
+        "floors": [{"id": "f0", "name": "Ground"}],
+        "rooms": [
+            {"id": "home", "name": "House", "f": 0, "r": [0, -3, 8, 0], "kind": "none"},
+            {"id": "yard", "name": "Garden", "f": 0, "r": [0, 0, 8, 8], "kind": "garden", "out": 1},
+            {"id": "high", "name": "Garden", "f": 0, "r": [0, 4, 8, 8], "kind": "garden", "out": 1,
+             "of": "yard", "up": .6},
+        ],
+        "openings": [], "stairs": [], "places": {},
+        "items": [{"id": "steps", "name": "Steps", "kind": "steps", "f": 0,
+                   "r": [2.625, 2.8, 3.475, 4], "rail": "both"}],
+    }
+    assert clean_plan(plan) == plan
+
+    moved = {**plan, "items": [{**plan["items"][0], "r": [4.575, 2.8, 5.425, 4]}]}
+    assert clean_plan(moved) == moved
+
+
+def test_six_stage27_decorative_items_round_trip_at_separate_garden_levels():
+    kinds = ("clothesairer", "uprightpiano", "birdbath", "birdtable", "hosereel", "gardenslide")
+    plan = {
+        "floors": [{"id": "f0", "name": "Ground"}],
+        "rooms": [
+            {"id": "home", "name": "House", "f": 0, "r": [0, 0, 14, 6], "kind": "none"},
+            {"id": "yard", "name": "Garden", "f": 0, "r": [0, 6, 14, 20], "kind": "garden", "out": 1},
+            {"id": "patio", "name": "Garden", "f": 0, "r": [0, 9, 14, 16], "kind": "garden", "out": 1,
+             "of": "yard", "up": .75, "floor": {"is": "decking"}},
+        ],
+        "openings": [], "stairs": [], "places": {},
+        "items": [
+            {"id": kind, "kind": kind, "f": 0, "r": [i, z, i + .7, z + .7], "turn": 1}
+            for i, kind in enumerate(kinds) for z in [1 if i < 2 else 7 if i < 5 else 10]
+        ],
     }
     assert clean_plan(plan) == plan

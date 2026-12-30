@@ -698,17 +698,18 @@ async def test_a_door_opening_without_its_usual_partner_is_noted(hass: HomeAssis
     hass.states.async_set("binary_sensor.gate", "off", {"device_class": "door", "friendly_name": "Gate"})
     hass.states.async_set("binary_sensor.back_door", "off", {"device_class": "door", "friendly_name": "Back door"})
     await hass.async_block_till_done()
+    learned_hour = (dt_util.now().hour + 12) % 24
     for day in range(1, 12):
-        door, gate = _row("binary_sensor.back_door", "on", _at(day, 8)), _row("binary_sensor.gate", "on", _at(day, 8, 1))
+        door, gate = _row("binary_sensor.back_door", "on", _at(day, learned_hour)), _row("binary_sensor.gate", "on", _at(day, learned_hour, 1))
         brain.expect.learn_sequence(door, [])
         brain.expect.learn_sequence(gate, [door])
-        brain.expect.learn("binary_sensor.gate", "on", _at(day, 8, 1))
+        brain.expect.learn("binary_sensor.gate", "on", gate["ts"])
     brain.expect.days = [11, 11]
     hass.states.async_set("binary_sensor.gate", "on", {"device_class": "door", "friendly_name": "Gate"})
     await hass.async_block_till_done()
     item = next((i for i in entry.runtime_data.timeline.items if i.get("detail") == "broken routine"), None)
-    if dt_util.now().hour not in (7, 8, 9):
-        assert item is not None and "without Back door first" in item["text"]
+    assert item is not None and "Gate reported opening" in item["text"]
+    assert "no matching Back door change recorded in the previous two minutes" in item["text"]
 
 
 async def test_case_memory_never_reuses_fresh_jobs_and_privacy_clears_it(hass: HomeAssistant):
@@ -1547,3 +1548,59 @@ async def test_final_save_failure_still_closes_the_database(hass: HomeAssistant)
     with patch.object(brain, "async_save", side_effect=OSError("test storage full")), pytest.raises(OSError):
         await brain.async_stop()
     assert brain.db._conn is None
+
+
+@pytest.mark.parametrize('case', ['closing', 'restored', 'assumed_state', 'recovering'])
+async def test_broken_opening_notice_requires_a_genuine_opening(hass, case):
+    entry = await _setup(hass)
+    brain = entry.runtime_data.brain
+    attrs = {'device_class': 'door', 'friendly_name': 'Gate'}
+    prior = 'on' if case == 'closing' else 'off'
+    after = 'off' if case == 'closing' else 'on'
+    hass.states.async_set('binary_sensor.gate', prior, {**attrs, **({'restored': True} if case == 'recovering' else {})})
+    hass.states.async_set('binary_sensor.back_door', 'off', {'device_class': 'door', 'friendly_name': 'Back door'})
+    await hass.async_block_till_done()
+    learned_hour = (dt_util.now().hour + 12) % 24
+    for day in range(1, 12):
+        door = _row('binary_sensor.back_door', 'on', _at(day, learned_hour))
+        gate = _row('binary_sensor.gate', after, _at(day, learned_hour, 1), old=prior)
+        brain.expect.learn_sequence(door, [])
+        brain.expect.learn_sequence(gate, [door])
+        brain.expect.learn('binary_sensor.gate', after, gate['ts'])
+    brain.expect.days = [11, 11]
+    if case in ('restored', 'assumed_state'):
+        attrs[case] = True
+    hass.states.async_set('binary_sensor.gate', after, attrs)
+    await hass.async_block_till_done()
+    assert not any(i.get('detail') == 'broken routine' for i in entry.runtime_data.timeline.items)
+
+
+@pytest.mark.parametrize('prior', ['reported', 'restored', 'assumed_state', 'recovery'])
+async def test_broken_opening_notice_distinguishes_prior_record_evidence(hass, prior):
+    entry = await _setup(hass)
+    brain = entry.runtime_data.brain
+    door_attrs = {'device_class': 'door', 'friendly_name': 'Back door'}
+    gate_attrs = {'device_class': 'door', 'friendly_name': 'Gate'}
+    hass.states.async_set('binary_sensor.back_door', 'unavailable' if prior == 'recovery' else 'off', door_attrs)
+    hass.states.async_set('binary_sensor.gate', 'off', gate_attrs)
+    await hass.async_block_till_done()
+    hour = (dt_util.now().hour + 12) % 24
+    for day in range(1, 12):
+        door = _row('binary_sensor.back_door', 'on', _at(day, hour))
+        gate = _row('binary_sensor.gate', 'on', _at(day, hour, 1))
+        brain.expect.learn_sequence(door, [])
+        brain.expect.learn_sequence(gate, [door])
+        brain.expect.learn('binary_sensor.gate', 'on', gate['ts'])
+    brain.expect.days = [11, 11]
+    if prior in ('restored', 'assumed_state'):
+        door_attrs[prior] = True
+    hass.states.async_set('binary_sensor.back_door', 'on', door_attrs)
+    await hass.async_block_till_done()
+    hass.states.async_set('binary_sensor.gate', 'on', gate_attrs)
+    await hass.async_block_till_done()
+    items = [i for i in entry.runtime_data.timeline.items if i.get('detail') == 'broken routine']
+    if prior == 'reported':
+        assert not items
+    else:
+        assert len(items) == 1 and 'no matching Back door change recorded' in items[0]['text']
+        assert 'without Back door' not in items[0]['text']

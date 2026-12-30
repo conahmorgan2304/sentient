@@ -15,6 +15,74 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.43.2": [
+        "Confirmed memories keep their correct lifetime and similar but different facts stay separate.",
+        "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.",
+        "Camera spot checks stick to the question and the drawn area, even if the first reply is empty.",
+    ],
+    "2.43.1": [
+        "Dashboard controls stay within reach when a phone is held sideways.",
+        "Settings search finds translated page names even without accents.",
+        "Security clips play without a thumbnail, and expired Timeline links leave search usable.",
+    ],
+    "2.43.0": [
+        "Precisely placed furniture can cross the joined sections of the same room when its whole footprint fits.",
+        "Ask for an exact named current sensor's electrical reading in amps without asking the AI.",
+        "The Clips Watched page and sensor summaries only offer playback for recordings linked to the current source.",
+        "Scheduled follow-ups say when the device's condition could not be verified instead of guessing the outcome.",
+        "Welcome-home AI waits for a genuine settled arrival and discards obsolete replies.",
+        "Shared AI provider settings stay visible when either background routing or hybrid mode is enabled in the current form.",
+    ],
+    "2.42.0": [
+        "Choose the measured position and length of a shorter fence panel along a verified raised garden edge.",
+        "Ask for the current reading of an exact named humidity sensor without an unnecessary AI request.",
+        "Tablet Screen Card snapshots follow authorised evidence links and clear old images when that evidence is no longer available.",
+        "Unusual opening notices require a genuine sensor opening and distinguish missing records from proof that nothing happened.",
+        "Interrupted local AI work uses the existing recovery interval to avoid overlapping inference.",
+        "Setup Doctor checks the actual preferred background AI entity instead of assuming any available entity is the default.",
+    ],
+    "2.41.0": [
+        "Add a bird bath, bird table, garden hose reel, slide, clothes airer and upright piano to the 3D house.",
+        "Ask when a named appliance will finish using its verified past runs and current reports, without an extra AI request.",
+        "Security snapshots and timeline clips use only recording links supplied by the current backend.",
+        "Sequence watches do not count restored or assumed sensor readings as genuine events.",
+        "A failed local background request is not immediately repeated as a learning comparison after cloud recovery.",
+        "The two-device self-test checks the named devices and the actual meaning of their reported states.",
+    ],
+    "2.40.0": [
+        "Reposition an existing straight garden staircase precisely without losing its handrail or identity.",
+        "Ask whether a named media player is playing or what is playing using its current authorised report, without asking the AI.",
+        "Retained camera playback checks the recording source before showing a clip on a tablet.",
+        "Undo only restores a light when Sentient can prove its guarded action caused the reported change.",
+        "Background AI trials no longer compare a provider with itself or award it independent evidence.",
+        "Self-grading separates correct, wrong and unverified answers, and learns only from settled recorder evidence.",
+    ],
+    "2.39.0": [
+        "Preview measured garden steps along an actual level transition when automatic placement cannot find room.",
+        "Ask for an exact named dimmer's reported brightness without an unnecessary AI request.",
+        "Ordinary voice undo protects newer device changes instead of restoring an obsolete state.",
+        "Forgetting recent activity closes already-open Sentient answer cards but leaves independent live camera feeds alone.",
+        "Local announcement trials must agree with the actual retained observations, not simply match each other's mistakes.",
+        "Additional tests verify calendar coverage and access permissions.",
+    ],
+    "2.38.0": [
+        "Preview the exact centre and width of an existing garden gate against its actual fence edge.",
+        "Door history can use a genuine earlier Recorder reading when a contact has been quiet for a long time.",
+        "Named camera spots now clearly distinguish whole-camera history from evidence of the drawn area itself.",
+        "Duration watches require continuous reported evidence, and uncertain readings cannot satisfy an action condition.",
+        "An identical recent historical video question can reuse a verified result when the recording bytes and provider still match.",
+        "Calendar answers and briefings distinguish an empty calendar from incomplete or unavailable coverage.",
+    ],
+    "2.37.1": [
+        "A clearer Security page and searchable Timeline.",
+    ],
+    "2.37.0": [
+        "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.",
+        "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.",
+        "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.",
+        "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.",
+        "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.",
+    ],
     "2.36.0": [
         "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.",
         "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.",

@@ -46,8 +46,10 @@ LOCAL_FAULT_MAX_PROMPT = 12000  # bounded generic source and redacted counts, ne
 TRIAL_CHECK = ContextVar("sentient_trial_evidence_check", default=None)
 READINESS_SAMPLES = 20
 READINESS_REVIEWS = 5
-GUARDED_FAMILIES = {"the story of the day", "write up a fault", "tidy memory", "related words for memories", "daily digest"}
+GUARDED_FAMILIES = {"worth saying?", "the story of the day", "write up a fault", "tidy memory", "related words for memories", "daily digest"}
 DECISION_FAMILIES = {"worth saying?", "tomorrow"}
+# These callers explicitly select smart_ai_task ahead of the ordinary provider.
+SMART_FAMILIES = {"overnight reflection", "write up a fault"}
 
 
 @contextmanager
@@ -242,12 +244,17 @@ class BackgroundTrial:
         key = profile(self.owner.options)
         if not key or not isinstance(value, dict) or value.get("profile") != key:
             return
-        self.review.restore(value.get("reviews"), JOBS)
+        # Earlier releases could compare the selected smart provider against
+        # itself when it was also configured as the trial alternative. Those
+        # two caller families have no independent comparison in that profile.
+        # Preserve real dispatch totals and all other job families.
+        permitted = JOBS - SMART_FAMILIES if key[3] == key[1] else JOBS
+        self.review.restore(value.get("reviews"), permitted)
         now = dt_util.utcnow().timestamp()
         if value.get("day") == dt_util.now().date().isoformat() and type(value.get("attempts")) is int:
             self.day, self.attempts = value["day"], max(0, value["attempts"])
         for kind, rows in (value.get("rows") or {}).items() if isinstance(value.get("rows"), dict) else ():
-            if kind not in JOBS or not isinstance(rows, list):
+            if kind not in permitted or not isinstance(rows, list):
                 continue
             clean = []
             for row in rows[-KEEP:]:
@@ -262,7 +269,7 @@ class BackgroundTrial:
                 self.rows[kind] = deque(clean, maxlen=KEEP)
 
         for kind, rows in (value.get("checks") or {}).items() if isinstance(value.get("checks"), dict) else ():
-            if kind not in GUARDED_FAMILIES or not isinstance(rows, list):
+            if kind not in permitted or kind not in GUARDED_FAMILIES or not isinstance(rows, list):
                 continue
             clean = []
             for row in rows[-KEEP:]:
@@ -280,6 +287,7 @@ class BackgroundTrial:
         """Show evidence gaps, never authority. A local guard is not semantic proof."""
         self._roll()
         reviewed = self.review.saved()
+        key = profile(self.owner.options)
         result = []
         for kind in sorted(JOBS):
             rows = list(self.rows.get(kind, ()))
@@ -291,12 +299,14 @@ class BackgroundTrial:
             primary_passed = sum(row[1] for row in checks)
             candidate_passed = sum(row[2] for row in checks)
             accepted = sum(row[1] == "accept" for row in reviews)
-            if valid < len(rows):
+            if key and key[3] == key[1] and kind in SMART_FAMILIES:
+                reason = "same_provider"
+            elif valid < len(rows):
                 reason = "format_failed"
-            elif agreed < len(decisions):
-                reason = "decision_disagreement"
             elif candidate_passed < len(checks) or primary_passed < len(checks):
                 reason = "guard_failed"
+            elif agreed < len(decisions):
+                reason = "decision_disagreement"
             elif len(rows) < READINESS_SAMPLES:
                 reason = "more_comparisons"
             elif kind in DECISION_FAMILIES and len(decisions) < READINESS_SAMPLES:
@@ -447,7 +457,7 @@ class BackgroundTrial:
                 self.task = None
                 owner._routing_alternative_busy = False
 
-    def consider(self, data, response, original_structure=None):
+    def consider(self, data, response, original_structure=None, *, alternative_attempted=False):
         """After the chosen provider answered, optionally start a bounded comparison.
 
         Never hold the caller for the alternative; its result cannot be served.
@@ -455,12 +465,25 @@ class BackgroundTrial:
         owner = self.owner
         options = owner.options
         key, kind = profile(options), family(data)
-        if (not key or not kind or data.get("attachments") or not isinstance(data.get("entity_id"), str)
-                or data["entity_id"] not in (key[0], key[3])):
+        if not key or not kind or data.get("attachments") or not isinstance(data.get("entity_id"), str):
+            return
+        if data["entity_id"] not in (key[0], key[1], key[3]):
             return
         from .llm_api import _runtime
         rt = _runtime(owner.hass)
         if rt is None or rt.ai is not owner or rt.speech.guest_mode:
+            return
+        if alternative_attempted:
+            # The normal route already tried this exact alternative before
+            # recovering through the primary. Its failure was measured there.
+            # Retrying it as a fresh comparison wastes local time and obscures
+            # the original failure (including a timed-out runner).
+            self.skip("alternative_already_attempted")
+            return
+        if data["entity_id"] == key[1]:
+            # A routed or explicitly selected local answer is already the
+            # alternative's work. A second request is not an independent trial.
+            self.skip("same_provider")
             return
         schema = original_structure if isinstance(original_structure, dict) else data.get("structure")
         result = response.get("data") if isinstance(response, dict) else None
@@ -595,11 +618,16 @@ class BackgroundTrial:
                     answer = await owner._async_service(job)
                 value = answer.get("data") if isinstance(answer, dict) else None
                 valid = valid_format(value)
-                if valid and reference is not None:
+                if valid and reference is not None and verifier is None:
                     agrees = decision(kind, schema, value) == reference
                 if valid and verifier and current() and resources_ready(owner.hass, rt) and not owner._voice_active():
                     primary_check = await checked(verifier, review_reference)
                     candidate_check = await checked(verifier, value)
+                    if reference is not None:
+                        # Two identical decisions that fail the caller's
+                        # independent evidence guard are not usable agreement.
+                        agrees = (decision(kind, schema, value) == reference
+                                  and primary_check is True and candidate_check is True)
             except TimeoutError:
                 self.skip("no_result_watchdog")
                 self.recovery_until = monotonic() + RECOVERY_SECONDS

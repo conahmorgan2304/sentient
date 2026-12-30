@@ -31,7 +31,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .language import write_in_line
-from .ai import async_generate
+from .ai import TEXT_JOB_ATTEMPTS, async_generate
 from .drive import cars_context
 from .numeric import finite_float
 from .storage import async_flush_pending
@@ -74,6 +74,8 @@ DEFAULT_CAMERA_HOURS = 2
 MAX_HOURS = 24 * 7
 _TRIGGER_CLASSES = {"motion", "occupancy", "presence"}
 PREFILTER_CHANGED = 0.06  # share of the picture that must look different before the AI is asked again
+SPOT_RETRY_WINDOW = timedelta(seconds=8)
+SPOT_RETRY_TIMEOUT = 5
 _IGNORED = {STATE_UNAVAILABLE, STATE_UNKNOWN}
 _FRESH_IMAGE = re.compile(
     r"\b(?:now|currently|at the moment|(?:fresh|live|latest|current) (?:image|snapshot|view|feed)|"
@@ -747,7 +749,11 @@ class WatchManager:
         if entity_id not in watch.sequence or now >= watch.until_dt:
             return
         window = self._sequence_windows.get(watch.id)
-        edge = old is not None and old.state == "off" and new is not None and new.state == STATE_ON
+        # A restored/assumed value, or recovery from one, cannot establish
+        # the ordered off-to-on observation the watch requires.
+        old_reported = self._reported(old) and old.state in {STATE_ON, "off"}
+        new_reported = self._reported(new) and new.state in {STATE_ON, "off"}
+        edge = old_reported and old.state == "off" and new_reported and new.state == STATE_ON
         if window is None:
             if not edge or entity_id != watch.sequence[0]:
                 return
@@ -755,7 +761,7 @@ class WatchManager:
             if deadline >= watch.until_dt:
                 return
             window = SequenceWindow(deadline, privacy_stamp(self.runtime), gap=any(
-                (st := self.hass.states.get(eid)) is None or st.state not in {"on", "off"}
+                not self._reported(st := self.hass.states.get(eid)) or st.state not in {"on", "off"}
                 for eid in watch.sequence
             ))
             window.observations.append((entity_id, now))
@@ -775,7 +781,7 @@ class WatchManager:
             return
         if now >= window.deadline:
             return
-        if new is None or new.state not in {STATE_ON, "off"}:
+        if not old_reported or not new_reported:
             window.gap = True
         if edge and entity_id == watch.sequence[window.steps_seen]:
             window.steps_seen += 1
@@ -820,29 +826,39 @@ class WatchManager:
                 if watch.kind == KIND_SEQUENCE and 2 <= len(watch.sequence) <= 5:
                     self._sequence_edge(watch, event.data["entity_id"], event.data["old_state"],
                                         new, event.time_fired)
-        if new is None or new.state in _IGNORED:
-            return
+        # A gap breaks a continuous observation, even if the sensor comes back
+        # reporting the same value before the original timer expires.
         old = event.data["old_state"]
-        entity_id = new.entity_id
+        entity_id = event.data["entity_id"]
+        reported = self._reported(new)
         for watch in list(self._watches.values()):
             if watch.kind == KIND_STATE and watch.entity_id == entity_id:
-                met = self._state_met(watch, new)
+                met = reported and self._state_met(watch, new)
                 if watch.hold_minutes:
                     if not met:
-                        self._held.discard(watch.id)  # a new stretch can fire again (repeating watches)
+                        # Only an observed contrary value re-arms an already
+                        # fired repeating watch: a gap isn't proof of a new stretch.
+                        if reported:
+                            self._held.discard(watch.id)
                         if (unsub := self._holds.pop(watch.id, None)) is not None:
-                            unsub()  # it changed back before the time was up
+                            unsub()  # the duration is no longer verifiable
                     elif watch.id not in self._holds and watch.id not in self._held:
                         self._hold(watch)
                 elif met and not (old is not None and self._state_met(watch, old)):
                     self.hass.async_create_task(self._async_fire(watch, None, new))
-            elif watch.kind == KIND_CAMERA and entity_id in watch.triggers and new.state == STATE_ON:
+            elif new is not None and watch.kind == KIND_CAMERA and entity_id in watch.triggers and new.state == STATE_ON:
                 if old is None or old.state != STATE_ON:
                     self.hass.async_create_task(self._async_check_camera(watch))
 
     @staticmethod
+    def _reported(state: State | None) -> bool:
+        """A current reported value, rather than missing or restored evidence."""
+        return (state is not None and state.state not in _IGNORED
+                and not state.attributes.get("restored") and not state.attributes.get("assumed_state"))
+
+    @staticmethod
     def _state_met(watch: Watch, state: State) -> bool:
-        if state.state in _IGNORED:
+        if not WatchManager._reported(state):
             return False
         if watch.to_state is not None:
             return state.state.lower() == watch.to_state.lower()
@@ -886,7 +902,7 @@ class WatchManager:
         from .rules import state_word
 
         state = self.hass.states.get(watch.only_if)
-        if state is None or state.state in _IGNORED:
+        if not self._reported(state):
             return None
         want = state_word(watch.only_if_state or "on")
         return state.state.lower() == want.lower()
@@ -1106,7 +1122,7 @@ class WatchManager:
 
     async def async_look(self, camera: str, question: str, spot: str | None = None, *,
                          readable=None, target_entity: str | None = None, fresh: bool = False,
-                         receipt=None, allowed=None, language=None) -> dict[str, Any]:
+                         receipt=None, allowed=None, language=None, vehicle_owner: str | None = None) -> dict[str, Any]:
         """One on-demand look through a camera: 'what's going on in the garden?'.
 
         A spot named in the question (or by another name for it — "the drive", "the driveway")
@@ -1128,7 +1144,10 @@ class WatchManager:
             raise HomeAssistantError(f"I can't find a camera called '{camera}'")
         if readable is not None and not readable(entity_id):
             raise HomeAssistantError("That camera is not available to this conversation")
-        from .camera_reply import CAMERA_CACHED, CAMERA_FRESH, CAMERA_NO_ANSWER, fresh_since, observation
+        from .camera_reply import (CAMERA_CACHED, CAMERA_FRESH, CAMERA_NO_ANSWER, fresh_since,
+                                   missing_interpretation, observation)
+        from .drive import (VEHICLE_CLARIFY, VEHICLE_NOT_VERIFIED, asks_for_vehicle_owner, known_cars, saved_driver, vehicle_answer,
+                            vehicle_observation, vehicle_task)
         from .request_evidence import (CROP_CACHED, CROP_FAILED, CROP_FRESH, CROP_NO_ANSWER, log_drive, privacy_stamp)
         from .spots import SpotUnavailable, _key, outline_of
 
@@ -1138,9 +1157,9 @@ class WatchManager:
         stamp = privacy_stamp(rt)
         drive = getattr(rt, "drive", None)
         drive_spot = drive.spot() if drive is not None else None
-        is_drive = bool(look_spot and (_key(look_spot) in ("drive", "driveway")
-                        or (drive_spot and drive_spot["camera"] == entity_id
-                            and _key(drive_spot["name"]) == _key(look_spot))))
+        configured_drive = bool(look_spot and drive_spot and drive_spot["camera"] == entity_id
+                                and _key(drive_spot["name"]) == _key(look_spot))
+        is_drive = bool(look_spot and (_key(look_spot) in ("drive", "driveway") or configured_drive))
 
         from homeassistant.helpers import entity_registry
 
@@ -1173,6 +1192,27 @@ class WatchManager:
         if not current():
             raise HomeAssistantError("Camera access or settings changed; please ask again")
 
+        if vehicle_owner is None and look_spot and asks_for_vehicle_owner(question):
+            # Complex or rephrased ownership questions have no exact local owner binding.
+            vehicle_owner = ""
+        driver = None
+        if vehicle_owner is not None:
+            if not drawn:
+                record(CROP_FAILED)
+                return {"error": CROP_FAILED}
+            if (driver := saved_driver(options, vehicle_owner)) is None:
+                if receipt is not None:
+                    receipt.proof = VEHICLE_CLARIFY
+                return {"clarification": VEHICLE_CLARIFY}
+            if configured_drive and not asks_for_fresh_image(question) and (row := drive.recent_vehicle_record()):
+                answer = vehicle_answer(row["cars"], row.get("description") or "", driver, known_cars(options))
+                if answer != VEHICLE_NOT_VERIFIED:
+                    if receipt is not None:
+                        receipt.answer, receipt.answer_label = answer, True
+                        receipt.current = lambda: current() and drive.recent_vehicle_record() is row
+                    record(CROP_CACHED)
+                    return {"answer": answer, "source": "cached camera interpretation", "spot": look_spot}
+
         if language and language.lower().split("-")[0] != "en":
             from .language import language_name
 
@@ -1181,7 +1221,7 @@ class WatchManager:
         # the outline is part of the question: a redrawn spot never reuses an answer about the old one
         key = (entity_id, spot or "", " ".join(question.lower().split()).strip(" ?.!"), drawn)
         minutes = float(self.options.get(CONF_LOOK_CACHE, DEFAULT_LOOK_CACHE) or 0)
-        if (not (fresh or asks_for_fresh_image(question)) and minutes > 0
+        if (driver is None and not (fresh or asks_for_fresh_image(question)) and minutes > 0
                 and (hit := self._looks.get(key)) and timedelta(0) <= dt_util.utcnow() - hit[0] < timedelta(minutes=minutes)
                 and (answer := observation(hit[1].get("answer")))):
             if receipt is not None:
@@ -1218,46 +1258,73 @@ class WatchManager:
                 "through the camera: never say 'image', 'photo', 'picture' or 'frame'. "
                 "If the image cannot substantiate an observation, reply with just UNCONFIRMED. "
                 "Do not guess why the feed or image might be missing."
+                + (" Only assess objects inside the drawn outline; everything outside it is blacked out. "
+                   "Never infer an owner or identity from appearance." if look_spot else "")
                 + (" Only the saved outdoor driveway is relevant. Report visible vehicles, their colour and body type. "
                    "Never infer a vehicle's make, model or owner from saved household information. If this is not a "
                    "readable outdoor driveway view, including a car interior, reply UNCONFIRMED."
-                   if is_drive else cars_context(self.options, question))
+                   if is_drive else "" if look_spot else cars_context(self.options, question))
             ),
             "attachments": [attachment],
         }
+        if driver is not None:
+            data = {"task_name": "Sentient look: vehicles in the drawn area", "attachments": [attachment], **vehicle_task()}
         if ai_entity := self.options.get(CONF_AI_TASK_ENTITY):
             data["entity_id"] = ai_entity
         if not current():
             raise HomeAssistantError('Camera request changed while preparing; please ask again')
+        no_answer = CROP_NO_ANSWER if look_spot else CAMERA_NO_ANSWER
         if receipt is not None:
-            receipt.proof = CROP_NO_ANSWER if look_spot else CAMERA_NO_ANSWER
+            receipt.proof = no_answer
         self.spend("question", force=True)  # someone asked, so always look; it still counts towards today's total
         self._save()
+        attempts: list[str | None] = []
+        attempt_token = TEXT_JOB_ATTEMPTS.set(attempts) if look_spot else None
         try:
-            response = await async_generate(self.hass, data, retry_busy=False) if receipt else await async_generate(self.hass, data)
+            if look_spot or receipt is not None:
+                response = await async_generate(self.hass, data, retry_busy=False)
+            else:
+                response = await async_generate(self.hass, data)
+            result = response.get("data") if isinstance(response, dict) else None
+            if (look_spot and len(attempts) <= 1 and missing_interpretation(result, structured=driver is not None)
+                    and current() and timedelta(0) <= dt_util.utcnow() - requested_at <= SPOT_RETRY_WINDOW):
+                # The first call gave no interpretation. Retry the existing attachment just once,
+                # without a camera fetch, wider view, busy retry or provider failover.
+                self.spend("question", force=True)
+                self._save()
+                response = await async_generate(self.hass, data, timeout=SPOT_RETRY_TIMEOUT,
+                                                retry_busy=False, isolated_provider=True)
+                result = response.get("data") if isinstance(response, dict) else None
         except HomeAssistantError:
-            record(CROP_NO_ANSWER if look_spot else CAMERA_NO_ANSWER)
+            record(no_answer)
             raise
+        finally:
+            if attempt_token is not None:
+                TEXT_JOB_ATTEMPTS.reset(attempt_token)
         if not current():
             raise HomeAssistantError('Camera request was invalidated; please ask again')
-        state = self.hass.states.get(entity_id)
-        answer = observation(response.get("data")) if isinstance(response, dict) and fresh_since(requested_at) else ""
-        answer = camera_voice(answer)
+        answer = ""
+        if fresh_since(requested_at):
+            if driver is None:
+                answer = camera_voice(observation(result))
+            elif (vehicles := vehicle_observation(result)) is not None:
+                answer = vehicle_answer(*vehicles, driver, known_cars(options))
         if is_drive and re.search(r"\b(?:steering wheel|car interior|interior of (?:a|the) car|belonging to|owned by)\b", answer, re.I):
             answer = ""  # an interior or inferred owner isn't driveway evidence
-        if receipt is not None and answer:
-            receipt.answer = answer
+        if not answer:
+            record(no_answer)
+            return {"error": no_answer}
+        if receipt is not None:
+            receipt.answer, receipt.answer_label = answer, driver is not None
             receipt.current = lambda: current() and fresh_since(requested_at)
+        state = self.hass.states.get(entity_id)
         out = {"camera": state.name, "answer": answer,
                "source": "interpretation of a newly requested camera image",
                "image_requested_at": requested_at.isoformat()}
-        if spot:
-            out["spot"] = spot
         if look_spot:
-            record(CROP_FRESH if answer else CROP_NO_ANSWER)
-        else:
-            record(CAMERA_FRESH if answer else CAMERA_NO_ANSWER)
-        if answer:
+            out["spot"] = look_spot
+        record(CROP_FRESH if look_spot else CAMERA_FRESH)
+        if driver is None:
             now = dt_util.utcnow()
             self._looks = {k: v for k, v in self._looks.items() if now - v[0] < timedelta(minutes=30)}
             self._looks[key] = (requested_at, out)

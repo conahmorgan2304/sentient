@@ -279,7 +279,8 @@ class BackedUpAgent(conversation.ConversationEntity):
         from .conversation_quality import TURN
         from .focus import turn_flags
         from .reliability import action_succeeded, tool_payload
-        from .security_voice import camera_history_request, checked_calendar_period, named_history_cameras, stated_history_hours
+        from .security_voice import (camera_history_request, checked_calendar_period, named_history_cameras,
+                                     named_history_spots, stated_history_hours)
         from .voice_actions import POWER_INTENTS, TRACK_INTENTS, acting_results
         from .voice_id import private_history
 
@@ -290,6 +291,7 @@ class BackedUpAgent(conversation.ConversationEntity):
         history_results = []
         if flags is not None:
             flags["camera_language"] = self._reply_language(user_input) or user_input.language
+            flags["camera_satellite"] = user_input.satellite_id
             flags["camera_history_required"] = history_required
             flags["camera_history_results"] = history_results
             flags.pop("verified_house_status", None)
@@ -297,6 +299,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                 question = flags.get("camera_history_question", user_input.text)
                 flags["camera_history_scope"] = {
                     "expected_cameras": named_history_cameras(self.hass, question),
+                    "expected_spots": named_history_spots(self.hass, getattr(getattr(self._entry, "runtime_data", None), "spots", None), question),
                     "expected_hours": stated_history_hours(question),
                     "requires_calendar_window": checked_calendar_period(question),
                 }
@@ -969,6 +972,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                 if (misheard := self._misheard(user_input, synthetic, from_assist)) is not None:
                     turn_meta["grounding_outcome"] = "misheard"
                     turn_meta["misheard"] = True
+                    self._public_topic.pop((user_input.device_id, user_input.satellite_id, user_input.context.user_id), None)
                     result = self._plain_reply(user_input, misheard)
                 else:
                     if self._overheard(user_input, synthetic, from_assist):
@@ -1287,6 +1291,15 @@ class BackedUpAgent(conversation.ConversationEntity):
         minutes = min(float(options.get(CONF_CARRY_ON_MINUTES) or 0), MAX_CARRY_ON_MINUTES)
         speaker = user_input.satellite_id or user_input.device_id
         now = dt_util.utcnow()
+        # An intervening request (including a command or any early local
+        # answer) consumes the public topic. Keep a per-turn marker so a
+        # slow earlier answer cannot recreate it after a later request.
+        public = self._public_topic.pop(owner, None)
+        public_turn = ("", now, options, privacy)
+        if minutes and speaker and not self._guest():
+            self._public_topic[owner] = public_turn
+            if len(self._public_topic) > 100:
+                self._public_topic.pop(next(iter(self._public_topic)))
         self._carry = {key: value for key, value in self._carry.items()
                        if minutes and value[2] is options and value[3] == privacy
                        and 0 <= (now - value[1]).total_seconds() < minutes * 60}
@@ -1632,6 +1645,41 @@ class BackedUpAgent(conversation.ConversationEntity):
             if (done := await self._local_command(user_input, options, privacy)) is not None:
                 self._carry.pop(owner, None)
                 return done
+        if not (explicit or synthetic) and (user_input.language or "en").lower().replace("_", "-").split("-")[0] == "en":
+            from .spot_questions import async_answer as spot_answer, spot_request
+
+            private_spot = (cautious or changed_speaker or foreign_session or voice_id.private_history(
+                rt, user_input.device_id, satellite_id=user_input.satellite_id))
+            spot_busy = history_busy or pending_alarm in getattr(rt, "alarm_confirmations", {})
+            if private_spot or spot_busy:
+                if spot_request(user_input.text, getattr(rt, "spots", None)) is not None:
+                    if not private_spot:
+                        return self._plain_reply(user_input, history_wait)
+                    from . import phrases
+                    from .camera_reply import CAMERA_CHANGED
+
+                    language = self._reply_language(user_input) or user_input.language
+                    await phrases.async_load(self.hass, language)
+                    return self._plain_reply(user_input, phrases.label(CAMERA_CHANGED, language))
+            else:
+                if found := await spot_answer(
+                        self.hass, rt, user_input.text, user_input.context, user_input.device_id,
+                        self._reply_language(user_input) or user_input.language,
+                        current=lambda: self._options() is options and self._history_generation() == privacy,
+                        satellite_id=user_input.satellite_id):
+                    if (meta := TURN.get(None)) is not None:
+                        meta["grounding_outcome"] = "camera_inspection"
+                    said, receipt = found
+                    reply = self._instant_reply(user_input, said)
+                    if receipt is not None and options.get(CONF_SESSIONS) and sessions is not None:
+                        # so "how do you know?" is answered from the look, as after "check the driveway"
+                        from .request_evidence import RequestEvidence, privacy_stamp
+
+                        kept = sessions.items.get((reply.conversation_id, *owner))
+                        if kept is not None and not (kept.closed or kept.forgotten or kept.running):
+                            kept.request_evidence = RequestEvidence(
+                                receipt.kind, receipt.proof, (receipt.camera,), privacy_stamp(rt), dt_util.utcnow())
+                    return reply
         if not explicit and options.get(CONF_SESSIONS) and options.get('automatic_language'):
             session = self._entry.runtime_data.sessions.get(user_input)
             known_end = is_conversation_end(user_input.text, session.question, self._options().get(CONF_PERSONA) or DEFAULT_PERSONA,
@@ -1651,12 +1699,19 @@ class BackedUpAgent(conversation.ConversationEntity):
             from .selftest import ENGLISH_ASK
 
             asked = user_input.text.removesuffix(" " + ENGLISH_ASK) if synthetic else user_input.text
-            public = self._public_topic.pop(owner, None)
-            if (public and minutes and speaker and not synthetic and not self._guest()
+            weather_followup = False
+            if (public and public[0] and minutes and speaker and not synthetic and not self._guest()
                     and public[2] is options and public[3] == privacy
-                    and 0 <= (now - public[1]).total_seconds() < minutes * 60
-                    and normalise(asked).strip("?.!").casefold() in ("what about now", "and now")):
-                asked = public[0]  # only canonical public questions, no previous answer, identity or permissions
+                    and 0 <= (now - public[1]).total_seconds() < minutes * 60):
+                follow = normalise(asked).strip("?.!").casefold()
+                if follow in ("what about now", "and now"):
+                    asked = public[0]  # only canonical public questions, no previous answer, identity or permissions
+                elif (public[0] == "What's the weather?"
+                      and not (cautious or changed_speaker or foreign_session or busy or history_busy
+                               or pending_alarm in getattr(rt, "alarm_confirmations", {}))
+                      and (day := re.fullmatch(r"(?:and|what about) (today|tomorrow)", follow))):
+                    asked = f"What's the weather like {day[1]}?"
+                    weather_followup = True
             if said := await instant_answer(self.hass, self._entry.runtime_data, asked, user_input.context,
                                             user_input.device_id, public_only=cautious or changed_speaker,
                                             last_reply=self._last_said(user_input) if SAID.match(asked) else "",
@@ -1668,14 +1723,16 @@ class BackedUpAgent(conversation.ConversationEntity):
                             voice_session.clarification = None
                             voice_session.question = voice_session.missing_detail = ""
                 # Store only a canonical intent, irrespective of whose voice was recognised.
-                if minutes and speaker and not synthetic and not self._guest():
-                    for pattern, topic in ((TIME, "What time is it?"), (DATE, "What date is it?"),
-                                           (OUTSIDE, "What's the temperature outside?"), (WEATHER, "What's the weather?")):
-                        if pattern.fullmatch(asked):
-                            self._public_topic[owner] = (topic, now, options, privacy)
-                            if len(self._public_topic) > 100:
-                                self._public_topic.pop(next(iter(self._public_topic)))
-                            break
+                if (minutes and speaker and not synthetic and not self._guest()
+                        and self._public_topic.get(owner) is public_turn):
+                    if weather_followup:
+                        self._public_topic[owner] = ("What's the weather?", now, options, privacy)
+                    else:
+                        for pattern, topic in ((TIME, "What time is it?"), (DATE, "What date is it?"),
+                                               (OUTSIDE, "What's the temperature outside?"), (WEATHER, "What's the weather?")):
+                            if pattern.fullmatch(asked):
+                                self._public_topic[owner] = (topic, now, options, privacy)
+                                break
                 # straight from the house, no AI: the clock, the weather, one device's state, Sentient's own records
                 if not synthetic and (brain := getattr(self._entry.runtime_data, "brain", None)) is not None:
                     brain.count("local")
@@ -1684,29 +1741,6 @@ class BackedUpAgent(conversation.ConversationEntity):
                 if (meta := TURN.get(None)) is not None:
                     meta["instant"] = True
                 return await self._localise_result(self._instant_reply(user_input, said), user_input)
-        if not (explicit or synthetic or cautious or changed_speaker or foreign_session or history_busy
-                or pending_alarm in getattr(rt, "alarm_confirmations", {})
-                or voice_id.private_history(rt, user_input.device_id)
-                or (user_input.language or "en").lower().replace("_", "-").split("-")[0] != "en"):
-            from .spot_questions import async_answer as spot_answer
-
-            if found := await spot_answer(
-                    self.hass, rt, user_input.text, user_input.context, user_input.device_id,
-                    self._reply_language(user_input) or user_input.language,
-                    current=lambda: self._options() is options and self._history_generation() == privacy):
-                if (meta := TURN.get(None)) is not None:
-                    meta["grounding_outcome"] = "camera_inspection"
-                said, receipt = found
-                reply = self._instant_reply(user_input, said)
-                if receipt is not None and options.get(CONF_SESSIONS) and sessions is not None:
-                    # so "how do you know?" is answered from the look, as after "check the driveway"
-                    from .request_evidence import RequestEvidence, privacy_stamp
-
-                    kept = sessions.items.get((reply.conversation_id, *owner))
-                    if kept is not None and not (kept.closed or kept.forgotten or kept.running):
-                        kept.request_evidence = RequestEvidence(
-                            receipt.kind, receipt.proof, (receipt.camera,), privacy_stamp(rt), dt_util.utcnow())
-                return reply
         from .focus import current_request, turn_flags
         from .lists import SHOW, async_handle as handle_list, async_reply as list_reply
         from .voice_id import private_history
@@ -2831,15 +2865,27 @@ class BackedUpAgent(conversation.ConversationEntity):
                     return result
         plain = spoken_text(response)
         from .focus import turn_flags
-        from .security_voice import checked_history_reply
+        from .security_voice import (checked_history_reply, checked_calendar_period, named_history_cameras,
+                                     named_history_spots, stated_history_hours)
 
         flags = turn_flags.get() or {}
         # An incidental history lookup cannot supersede a live receipt. Keep
         # the normal checks on offers and claims of completed actions.
         history_results = () if flags.get("camera_reply_text") else flags.get("camera_history_results", ())
+        history_scope = flags.get("camera_history_scope", {})
+        if history_results and "expected_spots" not in history_scope:
+            # A provider may use history even when the initial wording did not
+            # match the history grammar. The named outline still limits the answer.
+            question = flags.get("camera_history_question", user_input.text)
+            if spots := named_history_spots(self.hass, getattr(getattr(self._entry, "runtime_data", None), "spots", None), question):
+                history_scope = {"expected_cameras": named_history_cameras(self.hass, question),
+                                 "expected_hours": stated_history_hours(question),
+                                 "requires_calendar_window": checked_calendar_period(question),
+                                 "expected_spots": spots}
         history_reply = checked_history_reply(plain, history_results,
-                                              required=bool(flags.get("camera_history_required")),
-                                              asked=user_input.text, **flags.get("camera_history_scope", {}))
+                                              required=bool(flags.get("camera_history_required") or
+                                                            (history_results and history_scope.get("expected_spots"))),
+                                              asked=user_input.text, **history_scope)
         from .voice_receipts import health_claim, recorded_display, screen_claim, system_status, wants_question
         from .sessions import ends_in_question
 
@@ -3236,7 +3282,7 @@ class BackedUpAgent(conversation.ConversationEntity):
         if (guard := getattr(getattr(rt, "conversations", None), "guard", None)) is not None:
             # "No, the other one" can switch it back, as it can after the AI's own call
             guard.note([result.conversation_id or "", user_input.device_id or ""],
-                       [{"type": "entity", "id": entity_id} for entity_id in entity_ids])
+                       [{"type": "entity", "id": entity_id} for entity_id in entity_ids], context=user_input.context)
         return result
 
     async def _recover_track_reply(self, user_input, attempt):
@@ -3390,9 +3436,18 @@ class BackedUpAgent(conversation.ConversationEntity):
             return self._plain_reply(user_input, phrases.label("I couldn't confirm the whole request.", lang), failed=True)
         rt_local = getattr(self._entry, "runtime_data", None)
         from .local_answers import async_answer as local_answer
+        from .voice_id import private_history
 
+        # The same private-room/guest restriction as native instant answers.
+        # Failure to resolve the room must not allow household history through.
+        try:
+            private = private_history(rt_local, user_input.device_id, satellite_id=user_input.satellite_id)
+        except Exception:  # noqa: BLE001 - cannot establish privacy
+            private = True
         # A few everyday questions Home Assistant's own agent can't answer come straight from the house, no AI.
-        local = await local_answer(self.hass, rt_local, user_input.text, user_input.context)
+        lookup = {}
+        local = await local_answer(self.hass, rt_local, user_input.text, user_input.context,
+                                   evidence=lookup, private=private)
         if local:
             if rt_local is not None:
                 from .cognitive import decision
@@ -3406,6 +3461,16 @@ class BackedUpAgent(conversation.ConversationEntity):
                 from homeassistant.components.conversation.chat_log import current_chat_log
 
                 if (log := current_chat_log.get()) is not None:
+                    try:
+                        records = getattr(rt_local, "conversations", None)
+                        reliability = getattr(records, "reliability", None)
+                        if lookup.get("from_records") and reliability is not None and log.conversation_id in records._ours:
+                            if not private_history(rt_local, user_input.device_id, satellite_id=user_input.satellite_id):
+                                # The chat listener judges synchronously when the answer is appended.
+                                # Credit only a proven local lookup on this existing recorded turn.
+                                reliability.from_records(log.conversation_id)
+                    except Exception:  # noqa: BLE001 - the existing reply must still be logged/spoken
+                        _LOGGER.debug("Couldn't mark the offline lookup evidence", exc_info=True)
                     log.async_add_assistant_content_without_tools(
                         conversation.AssistantContent(agent_id=self.entity_id, content=local))
             except Exception as err:  # noqa: BLE001

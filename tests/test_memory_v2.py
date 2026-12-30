@@ -215,3 +215,76 @@ async def test_check_up_live_14_dec_heater_pairs(hass: HomeAssistant):
     found = {(p["kind"], frozenset((p["newer"]["id"], p["older"]["id"]))) for p in store.review()}
     assert ("conflict", frozenset((none.id, ten.id))) in found
     assert len([f for f in found if none.id in f[1]]) == 2  # Conah's and Kayleigh's, not the one-off
+
+
+async def test_human_confirmation_never_inherits_a_guesses_expiry(hass, freezer):
+    """A fact someone confirms must not vanish because it started as an overnight guess."""
+    freezer.move_to("2026-11-30T12:00:00Z")
+    store = MemoryStore(hass, "confirmed-guess")
+    guess = store.add("The garden gate is blue", source="reflection")
+    assert guess.expires == "2027-01-29"
+    freezer.move_to("2026-12-20T12:00:00Z")
+    confirmed = store.add("The garden gate is blue", source="conversation", origin="explicit")
+    assert confirmed.id == guess.id
+    assert confirmed.basis == "said" and confirmed.expires is None
+    freezer.move_to("2027-03-01T12:00:00Z")
+    assert confirmed in store.matching("What colour is the garden gate?")
+    assert store.prune_expired() == []
+
+
+async def test_reflection_repeat_does_not_extend_an_explicit_expiry(hass, freezer):
+    """A dated event or temporary situation cannot become a sixty-day fact."""
+    freezer.move_to("2026-11-30T12:00:00Z")
+    store = MemoryStore(hass, "dated-guess")
+    store.time_aware = True
+    dated = store.add("The boiler engineer is coming on Thursday", source="reflection")
+    temporary = store.add("The garden shed is out of bounds for two weeks", source="reflection")
+    assert dated.expires == "2026-12-04" and temporary.expires == "2026-12-15"
+    freezer.move_to("2026-12-02T12:00:00Z")
+    assert store.add(dated.text, source="reflection").expires == "2026-12-04"
+    assert store.add(temporary.text, source="reflection").expires == "2026-12-15"
+    confirmed = store.add(dated.text, source="settings")
+    assert confirmed.id == dated.id and confirmed.expires == "2026-12-04"
+    freezer.move_to("2026-12-16T12:00:00Z")
+    assert {m.id for m in store.prune_expired()} == {dated.id, temporary.id}
+
+
+async def test_nightly_duplicate_cleanup_never_drops_a_different_owner_or_place(hass):
+    """High word overlap is not proof of identical meaning; changing one name or room can matter."""
+    store = MemoryStore(hass, "ambiguous-facts")
+    first = store.add("The blue hatchback usually parked on the drive belongs to Alex", source="service")
+    second = store.add("The blue hatchback usually parked on the drive belongs to Sam", source="conversation")
+    hall = store.add("The spare rechargeable emergency torch is always kept in the hallway cupboard", source="service")
+    shed = store.add("The spare rechargeable emergency torch is always kept in the garden cupboard", source="conversation")
+    assert store.merge_duplicates() == []
+    assert {m.id for m in store.items} == {first.id, second.id, hall.id, shed.id}
+    # These are candidates for human review, not enough evidence to discard either.
+    pairs = {frozenset((row["newer"]["id"], row["older"]["id"])) for row in store.review()}
+    assert frozenset((first.id, second.id)) in pairs
+    assert frozenset((hall.id, shed.id)) in pairs
+
+
+async def test_nightly_duplicate_cleanup_preserves_corrections_and_privacy_levels(hass):
+    store = MemoryStore(hass, "scope-duplicates")
+    fact = store.add("Do not guess the gate latch state", "fact", source="service")
+    correction = store.add(fact.text, "correction", source="conversation")
+    private_scope = store.add("Alex likes Earl Grey tea", "fact", source="service", person="alex", level="personal")
+    everyday_scope = store.add(private_scope.text, "preference", source="conversation",
+                               person="alex", level="everyday")
+    assert store.merge_duplicates() == []
+    assert {m.id for m in store.items} == {fact.id, correction.id, private_scope.id, everyday_scope.id}
+
+
+async def test_nightly_duplicate_cleanup_leaves_conflicting_values_for_review(hass):
+    store = MemoryStore(hass, "conflicting-values")
+    permission = store.add("The old porch light is allowed to turn on automatically")
+    store.pin(permission.id)
+    prohibition = store.add("The old porch light is not allowed to turn on automatically")
+    old_temp = store.add("The hallway radiator is comfortable at 20 degrees")
+    store.pin(old_temp.id)
+    new_temp = store.add("The hallway radiator is comfortable at 21 degrees")
+    assert store.merge_duplicates() == []
+    assert {m.id for m in store.items} == {permission.id, prohibition.id, old_temp.id, new_temp.id}
+    pairs = {frozenset((row["newer"]["id"], row["older"]["id"])): row["kind"] for row in store.review()}
+    assert pairs[frozenset((permission.id, prohibition.id))] == "conflict"
+    assert pairs[frozenset((old_temp.id, new_temp.id))] == "conflict"

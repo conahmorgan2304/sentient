@@ -461,3 +461,43 @@ async def test_legacy_grouped_incident_link_is_hidden_only_with_matching_provena
     assert clip["event_id"] == (None if change == "none" else "ev1")
     assert actual["event_id"] == "ev1"
     assert incident["evidence"] == before  # no historical data migration or mutation
+
+
+@pytest.mark.parametrize("case", ["current", "grouped", "legacy_grouped", "other_source", "ambiguous", "disabled",
+                                 "legacy_exact", "legacy_conflict"])
+async def test_retained_clip_media_is_authorised_for_current_proxy(hass, tmp_path, hass_ws_client, case):
+    from custom_components.sentient.frigate_source import camera_source, origin
+
+    entry = await _setup(hass, tmp_path, **WATCH)
+    rt = entry.runtime_data
+    fingerprint = origin(camera_source(hass, "gate"))
+    item = {"camera": "gate", "event": "ev1", "event_bound": True,
+            "time": dt_util.utcnow().isoformat(), "summary": "Words retained.", "origin": fingerprint}
+    rt.clipwatch.items = [item]
+    if case == "grouped":
+        item["event_bound"] = False
+    elif case == "legacy_grouped":
+        item.pop("event_bound")
+    elif case == "other_source":
+        item["origin"] = "old-source"
+    elif case == "ambiguous":
+        MockConfigEntry(domain="frigate", data={"url": "http://another:5000"}).add_to_hass(hass)
+    elif case == "disabled":
+        await hass.config_entries.async_set_disabled_by(
+            hass.config_entries.async_entries("frigate")[0].entry_id, ConfigEntryDisabler.USER)
+    elif case in ("legacy_exact", "legacy_conflict"):
+        item.pop("origin")
+        if case == "legacy_conflict":
+            rt.clipwatch.items.append({**item, "origin": "old-source"})
+    usable = case in ("current", "legacy_exact")
+    result = rt.clipwatch.summaries()["recent"][0]
+    assert result["summary"] == "Words retained."
+    assert result.get("thumbnail") == ("/api/frigate/notifications/ev1/thumbnail.jpg" if usable else None)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "sentient/clips"})
+    result = await client.receive_json()
+    assert result["success"]
+    row = result["result"]["items"][0]
+    assert row["summary"] == "Words retained."
+    assert row["clip"] == ("/api/frigate/notifications/ev1/clip.mp4" if usable else None)
+    assert "clip" not in item  # a read-time link, never stored or assigned as new provenance

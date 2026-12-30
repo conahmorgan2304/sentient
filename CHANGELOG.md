@@ -1,5 +1,88 @@
 # Changelog
 
+## 2.43.2
+
+- **Reliable memory.** Confirmation removes guess-only expiry. Repeated temporary and dated facts keep their original expiry. Automatic duplicate cleanup does not erase distinct facts about people or places, different privacy levels or conflicting values based on word overlap.
+- **Local speech.** Exact unambiguous room and device-alias status queries and immediate public weather follow-ups use authorised Home Assistant evidence without another model request. Stale context, unavailable readings and ambiguity fall back safely.
+- **Voice Health evidence.** No-text runs distinguish recorded voice activity, no recorded activity event and unknown historical evidence in House Health and Mind. Existing warning counts, settings and privacy rules remain unchanged.
+
+- **Camera spots.** Use the request's wording and exact drawn area. A missing interpretation can prompt one short retry using the same cropped image. The reply reports when the crop could not be prepared or interpreted. Separate spots on one camera can each be checked once per request.
+- **Vehicle questions.** Ask for the vehicle's colour and type if the transcribed owner is ambiguous. Compare visible details with saved descriptions locally and identify any use of an earlier check in the reply. An unclear driveway image is recorded as an unsuccessful check.
+
+## 2.43.1
+
+- The **3D house editor** finds the same nearest empty starting point for new objects while using less time and memory on large plans.
+- The **dashboard** uses a scrolling layout on short landscape screens with readable navigation, quick controls and the live orb.
+- **Settings** search accepts translated page names and Latin text typed without accents.
+- **Security** clips with no thumbnail have visible playback controls. **Timeline** notification links handle shared timestamps and show when their record is unavailable. Returning from replay restores the list and refreshes it when needed.
+
+## 2.43.0
+
+- **Joined-room furniture:** allow precise decorative furniture placement across adjoining sections of the same room and floor when the complete rotated footprint is covered by their exact rectangular union. Reject gaps, notches, other rooms and obstacles. Existing reference measurements, outdoor and device-bound placement, undo and saved layouts remain.
+- **Exact electrical current:** read a named authorised current sensor directly when its recent registered report has the correct device class and amperes or milliamperes. Distinguish electrical current from power and energy, preserve ordinary command and broad question routes, and refuse uncertain or private evidence. No additional model or service call.
+- **Clips Watched source proof:** retain historical summary text, but offer playback and thumbnails only for an exact linked recording from an unambiguous current Frigate source. Grouped first-detection IDs, replaced sources and conflicting legacy evidence cannot create media links. No new recording request.
+- **Scheduled follow-up evidence:** use a separate unverified outcome for missing, unavailable, unknown, restored, assumed or nonfinite readings rather than the configured successful or unsuccessful condition sentence. Genuine comparisons and plain reminders keep their existing behaviour. No retries or new actions.
+- **Settled welcome:** require a genuine current arrival throughout the existing settle window before requesting a welcome-home summary. Ignore invalidated arrivals and discard an obsolete in-flight result; a later genuine second arrival gets its own window and a valid group retains one welcome. Manual welcome remains unchanged.
+- **Shared AI settings:** keep the existing four provider/cost/latency controls visible when either background routing or hybrid mode is enabled in the current unsaved form; hide only when both are off. Search and save/reopen respect the same dependency without changing values or enabling anything automatically.
+
+## 2.42.0
+
+- **Measured fence panels:** choose the precise length and centre within an existing verified raised-edge span, including supported cardinal and diagonal edges. Preview and revalidate clearance and the original ground span before applying, retain normal full-span placement and avoid changing other objects. Decorative only, not a physical safety assessment.
+- **Exact named humidity readings:** use the recent authorised report for an explicitly named humidity sensor with the correct device class and percentage unit. Do not substitute the area's preferred sensor, expose a hidden sensor or guess when the source is missing or ambiguous. Ordinary room queries retain their existing selected-source behaviour; no model request.
+- **Tablet Screen Card:** use only an authorised current recording thumbnail path returned by the backend. A flag alone cannot create the image URL; failure clears the old display and a delayed response cannot restore revoked evidence. The normal refresh cadence is unchanged.
+- **Unusual opening evidence:** report only a genuine observed closed-to-open contact transition, never a closing, restored or assumed reading. Exclude placeholder steps from the learned expectation, retain genuine observations, and distinguish no matching prior record from a claimed physical absence.
+- **Interrupted local inference:** when a routed local request times out or is cancelled, use the existing short recovery interval to avoid starting optional local work while the first completion is uncertain. Completed empty or failed responses do not impose recovery; normal provider and offline backup remain unchanged.
+- **Setup Doctor's default AI task:** validate Home Assistant's actual preferred data-generating task when no Sentient task is explicitly selected. Distinguish missing, incompatible, unavailable and valid defaults without guessing, configuring providers or making a model request. Existing explicit selection takes priority.
+
+## 2.41.0
+
+- **Six new model objects:** bird bath, bird table, freestanding garden hose reel, children's garden slide, indoor clothes airer and upright piano. Lightweight static shapes use the normal placement, rotation and sizing controls, save and reopen unchanged, and follow the ground level. No device links, sound, animation or physical safety claim.
+- **Named appliance completion estimates:** answer exact questions about when a registered appliance will finish using its fresh active report, continuously observed start and at least three comparable verified same-source past runs. Label the estimate, refuse missing, interrupted, paused, stale, overrun, disputed or private evidence, and make no extra model or action request.
+- **Security media links:** use only the current backend's returned links for the exact event, camera and time. Nonplayable events stay visible without invented thumbnails or Play buttons; revoking/removing evidence closes only its own selected preview and recording player.
+- **Sequence watches:** restored and assumed readings do not count as real binary sensor transitions. Incomplete evidence cannot assert earlier steps or suppress a missing final step; a later genuinely observed edge can still complete the sequence. Existing permissions and notifications are unchanged.
+- **No repeated failed local background request:** after a measured local routing failure and successful ordinary cloud recovery, do not retry that same local provider as the learning-only comparison for the same logical job. Separate later eligible comparisons remain enabled; no extra cap or cloud request.
+- **Compound self-test evidence:** verify each of the two exact named devices and its reported state, respecting negation and explicit contradictions. Refresh both usable reports at dispatch; ambiguous, stale, unavailable or hidden evidence is unverified rather than a pass. No new model request or authority.
+
+## 2.40.0
+
+- **Measured stair repositioning:** select a real same-garden level transition and preview an existing straight staircase's new centre, width and depth, excluding only that flight from clearance validation. Preserve its identity, style, handrail and every unrelated object; invalidate stale previews and retain undo, redo and saved layout support. The model does not establish physical safety.
+- **Current media reports:** answer exact named-player playback and current title questions from fresh authorised Home Assistant evidence without a model request. Distinguish playing, paused, buffering, idle and other states; withhold private, unclear, stale or unsafe metadata, and never fetch audio or expose media identifiers.
+- **Tablet recording source:** retain historical text but reject known replaced or ambiguous Frigate sources before issuing a notification-proxy playback link. Recheck after awaiting sightings and before sending deferred displays. Compatible single-source legacy evidence remains subject to conflict checks. No extra media or AI request.
+- **Guarded light undo provenance:** require a continuous dispatch-owned sequence of genuine reports, current source registration and exact post-action state before an undo receipt is eligible. A successful service coinciding with another writer's action cannot justify reversing it. Preserve honest readback and all existing permission checks.
+- **Independent background trials:** skip a comparison if the normal job already used its own alternative provider; remove previously saved self-comparison evidence for affected smart-task families while preserving real attempts and unrelated trials. Learning-only operation remains.
+- **Honest self-grading:** require two settled, matching usable Recorder observations before checking a voice statement or learning a correction. Separate unverified results from correct and confirmed wrong statements, even when the same correction is already recorded. No additional history or AI calls.
+
+## 2.39.0
+
+- **Measured garden stairs:** choose an actual same-garden level transition, centre, width and depth, preview, and revalidate the complete approach and landing before placement. Existing automatic placement and handrail controls remain. This is decorative model geometry, not a physical staircase safety assessment.
+- **Exact reported dimmer brightness:** answer unambiguous named-light brightness questions without a model request using the current authorised dimming report. Refuse stale, unavailable, off, assumed, private or ambiguous evidence rather than claiming a measured room illumination. Ordinary commands and unrelated questions retain their routes.
+- **Ordinary undo:** a legacy correction is scoped to the exact original observed post-action state and current registry source. An intervening manual change, changed brightness, replacement, or uncertain reading cannot justify restoring an obsolete state. Existing guarded undo and automatic action policy remain independent.
+- **Forget recent display lifecycle:** dismiss active Sentient answer cards on connected displays, including manual touch-held playback, and invalidate pending forgotten shows through the existing privacy generation. Independent live camera feeds are unaffected. Offline browsers cannot be guaranteed immediate dismissal.
+- **Local notice-trial evidence:** compare both normal and alternative announcement decisions with the exact frozen original topic IDs and the existing narrow deterministic production guards. Matching invented, contradictory or unverified choices do not earn agreement credit or readiness. Ordinary speech, existing learning-only settings and provider requests remain unchanged.
+- **Calendar permission regression:** test the actual signed-in calendar and clash tools with partial responses, known events and overlaps, access-filtered calendars and provider-supplied extra data. Existing successful results and protection of private calendars remain.
+
+## 2.38.0
+
+- **Measured linked garden gates:** preview the exact centre and width of an existing linked gate along its actual straight, same-height fence run. Reject crossed corners, blocked spans or discontinuities and keep the gate's identity, sensor and style unchanged. No automatic plan rewrite or physical safety claim.
+- **Genuine quiet-contact baselines:** use the actual retained Recorder row before a bounded lookback for exact contact-transition questions, with current Recorder-run and source-registration binding. Distinguish report time from genuine state-change time and reject tied, restored, assumed or otherwise unusable evidence. Do not invent a crossing at the lookup boundary or join across genuine gaps.
+- **Drawn camera spot history:** retain the user’s named spot scope even when the provider selects its parent camera. Whole-camera detections, including empty results, cannot verify activity inside the drawn region. Explicit whole-camera questions and live crop-only checks remain distinct.
+- **Continuous watch evidence:** unavailable, unknown, removed, restored and assumed states invalidate a pending duration watch and an uncertain action condition. A fresh genuine report starts a new full hold window; a reporting gap alone cannot re-arm an already-fired repeat. Existing genuine completions and owner-approved action settings remain.
+- **Exact recent historical clip reuse:** a bounded volatile receipt for an identical generic clip question is eligible only after the original H.264 recording bytes, retained event/source, time, zones, settings, language, privacy and healthy named provider match. Preview, altered, unrelated, expired and backup results are not interchangeable. Reuse does not create an extra model request or duplicate logical job.
+- **Calendar coverage:** retain successfully returned events and known clashes, but explicitly distinguish incomplete or unavailable selected-readable calendars from a genuinely empty complete result. Malformed/missing responses cannot produce an all-clear; unrequested/private calendar details are not disclosed. No extra calendar service or model call.
+
+## 2.37.1
+
+- **Security command centre:** compact live perimeter and alarm summary with accessible status tiles, clear unknown readings and shortcuts to the existing evidence cards. The existing camera list, live views, incident review and layout remain.
+- **Timeline:** searchable retained history, prominent category counts, day headers, readable event cards and touch-friendly replay controls. Search is local to the already authorised records and does not dispatch AI or query additional history. Filters and privacy controls remain intact.
+
+## 2.37.0
+
+- **Decorative fence height:** select a custom height between 0.2 and 3 metres for the existing wooden, picket, metal railing and stone wall models. Old plans retain exact defaults; the new height scales the local model above its actual ground level without moving the footprint, gates or adjacent items. This is decorative rendering, not a physical safety or route assessment.
+- **Camera alert source continuity:** revalidate the exact recording, camera and source after a recorded look returns. A changed or ambiguous event cannot suppress the original sensor alert or carry old AI analysis onto a replacement event. Existing urgent, armed, household and quiet-hour safeguards remain; no new capture or AI call.
+- **Persistent authority settings:** require the Settings page for switches that grant new persistent execution rights, outside access or private sharing. Authorised signed-in administrators can still read their status by voice, and existing values, ordinary device actions, convenience settings and local AI trials remain unchanged.
+- **Foresight scheduling:** a durable date-only attempted marker is committed before the scheduled evening AI request, so restarting or correcting the clock within the same minute cannot repeat the paid request. Manual requests remain separate; no new catch-up, schedule or provider call.
+- **Local offline evidence:** recognise a fallback answer backed directly by the retained visitor-log read or an exact verified same-source appliance finish receipt, without inventing a tool receipt or treating an uncertain, private, unverified or unsupported response as proven. Apply the existing native private-room and guest limits to fallback replies so private visitor contents are withheld; permission-filtered status remains available. Other failed-tool and action checks remain independent.
+
 ## 2.36.0
 
 - **Precise garden corners:** preview measured offsets for the selected corner of an existing garden outline, with validation before applying. Protect existing levels, mapped openings and fittings; reject invalid crossing or blocked shapes rather than moving other objects.

@@ -9,11 +9,12 @@ timeline written by the AI. No names, nothing in quiet hours (unless "welcome un
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 import logging
 from typing import Any, Callable
 
-from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
 from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_call_later
@@ -21,6 +22,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .language import write_in
+from .request_evidence import privacy_stamp
 from .ai import async_generate
 from .const import (
     DOMAIN, CONF_WELCOME, CONF_WELCOME_MIN_AWAY, CONF_WELCOME_PEOPLE, CONF_WELCOME_UNTIL, DEFAULT_WELCOME_MIN_AWAY,
@@ -34,6 +36,15 @@ ONCE_PER = timedelta(minutes=10)
 NOTABLE = ["visitor", "watch", "health"]
 
 
+@dataclass
+class _Arrival:
+    entity: str
+    since: datetime
+    arrived: datetime
+    stamp: tuple[int, int]
+    valid: bool = True
+
+
 class Welcome:
     def __init__(self, hass: HomeAssistant, options: dict[str, Any], rt_getter: Callable[[], Any], entry_id: str | None = None) -> None:
         self.hass = hass
@@ -42,6 +53,8 @@ class Welcome:
         self._unsub = None
         self._last: datetime | None = None
         self._pending = None
+        self._arrivals: dict[str, _Arrival] = {}
+        self._active: _Arrival | None = None
         # when each person actually left: a restart resets a tracker's last_changed, so "away since" can't be
         # read from the state alone (someone out all evening looked away for ten minutes after an update)
         self.left: dict[str, str] = {}
@@ -76,6 +89,16 @@ class Welcome:
         if self._unsub:
             self._unsub()
             self._unsub = None
+        if self._pending:
+            self._pending()
+            self._pending = None
+        for arrival in self._arrivals.values():
+            arrival.valid = False
+        if self._arrivals:
+            self._last = None  # the delayed welcome was never dispatched
+        self._arrivals.clear()
+        if self._active is not None:
+            self._active.valid = False
 
     @property
     def min_away(self) -> timedelta:
@@ -91,17 +114,85 @@ class Welcome:
         now = dt_util.now().time()
         return bool(until and now.hour >= 12 and now < until)
 
+    @staticmethod
+    def _known(state: State | None) -> bool:
+        return (state is not None and state.state not in ("unknown", "unavailable")
+                and not state.attributes.get("restored") and not state.attributes.get("assumed_state"))
+
+    def _arrival_current(self, arrival: _Arrival) -> bool:
+        people = self.options.get(CONF_WELCOME_PEOPLE) or []
+        state = self.hass.states.get(arrival.entity)
+        return (arrival.valid and self.options.get(CONF_WELCOME) and self._unsub is not None
+                and (arrival.entity in people if people else arrival.entity.startswith("person."))
+                and self._known(state) and state.state == "home" and state.last_changed == arrival.arrived
+                and privacy_stamp(self._rt()) == arrival.stamp)
+
+    @callback
+    def _invalidate_arrival(self, entity: str) -> None:
+        if self._active is not None and self._active.entity == entity:
+            self._active.valid = False
+        if (arrival := self._arrivals.pop(entity, None)) is None:
+            return
+        arrival.valid = False
+        if self._pending is not None:
+            self._pending()
+            self._pending = None
+        if self._arrivals:
+            self._schedule_arrival()
+        else:
+            self._last = None  # no genuine welcome yet: don't suppress a later arrival
+
+    @callback
+    def _schedule_arrival(self) -> None:
+        if self._pending is not None or not self._arrivals:
+            return
+        first = min(a.arrived for a in self._arrivals.values())
+        delay = max(0.0, SETTLE_SECONDS - (dt_util.utcnow() - first).total_seconds())
+        self._pending = async_call_later(self.hass, delay, self._settled)
+
+    @callback
+    def _settled(self, _now: datetime) -> None:
+        self._pending = None
+        self._arrivals = {entity: a for entity, a in self._arrivals.items() if self._arrival_current(a)}
+        if not self._arrivals:
+            self._last = None
+            return
+        first = min(self._arrivals.values(), key=lambda a: a.arrived)
+        if (dt_util.utcnow() - first.arrived).total_seconds() < SETTLE_SECONDS:
+            self._schedule_arrival()
+            return
+        # Arriving together still produces just one welcome, based on a
+        # tracker that really stayed home throughout the settle.
+        self._arrivals.clear()
+        self._active = first
+        self._last = first.arrived
+
+        async def deliver():
+            try:
+                result = await self.async_welcome(first.since, current=lambda: self._arrival_current(first))
+                if result.get("reason") == "arrival changed" and self._active is first:
+                    self._last = None
+            finally:
+                if self._active is first:
+                    self._active = None
+
+        self.hass.async_create_background_task(deliver(), "sentient_welcome")
+
     @callback
     def _changed(self, event: Event[EventStateChangedData]) -> None:
         old, new = event.data["old_state"], event.data["new_state"]
-        if old is None or new is None:
+        entity_id = event.data["entity_id"]
+        if not self._known(old) or not self._known(new):
+            # Losing reliable source evidence, even with an attribute-only
+            # change, cannot be repaired by a later unqualified home report.
+            self._invalidate_arrival(entity_id)
             return
-        entity_id = new.entity_id
-        if old.state == "home" and new.state not in ("home", "unknown", "unavailable"):
+        if old.state == "home" and new.state != "home":
+            self._invalidate_arrival(entity_id)
             self.left[entity_id] = new.last_changed.isoformat()  # gone out: remember when, across restarts
             self._save()
             return
-        if new.state != "home" or old.state in ("home", "unknown", "unavailable"):
+        if new.state != "home" or old.state == "home":
             return
         away_since = old.last_changed
         if (left := dt_util.parse_datetime(self.left.pop(entity_id, "") or "")) is not None:
@@ -109,17 +200,18 @@ class Welcome:
             self._save()
         if dt_util.utcnow() - away_since < self.min_away:
             return
-        if self._last and dt_util.utcnow() - self._last < ONCE_PER:
-            return  # someone else just got the welcome — arriving together
-        self._last = dt_util.utcnow()
+        if self._active is not None:
+            return
+        if not self._arrivals and self._last and dt_util.utcnow() - self._last < ONCE_PER:
+            return
+        if not self._arrivals:
+            self._last = dt_util.utcnow()
+        self._arrivals[entity_id] = _Arrival(entity_id, away_since, new.last_changed, privacy_stamp(self._rt()))
+        self._schedule_arrival()
 
-        @callback
-        def _go(_now: datetime) -> None:
-            self.hass.async_create_background_task(self.async_welcome(away_since), "sentient_welcome")
-
-        async_call_later(self.hass, SETTLE_SECONDS, _go)
-
-    async def async_welcome(self, since: datetime) -> dict[str, Any]:
+    async def async_welcome(self, since: datetime, *, current: Callable[[], bool] | None = None) -> dict[str, Any]:
+        if current is not None and not current():
+            return {"spoken": False, "reason": "arrival changed"}
         rt = self._rt()
         speech = rt.speech
         if speech.guest_mode or (speech.quiet_now() and not self._evening_allowed()):
@@ -155,5 +247,7 @@ class Welcome:
                     message = text
             except Exception as err:  # noqa: BLE001 - a plain welcome is fine
                 _LOGGER.debug("Welcome summary failed: %s", err)
+        if current is not None and not current():
+            return {"spoken": False, "reason": "arrival changed"}
         result = await speech.async_say(message, "normal", source="welcome")
         return result.as_dict()

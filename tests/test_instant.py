@@ -3,6 +3,8 @@
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
+import pytest
+
 from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar, entity_registry as er
@@ -67,6 +69,123 @@ async def test_the_agent_answers_without_the_ai_and_keeps_the_conversation(hass:
         assert log.content[-1].content == "Yes, the Kitchen light is on."
         await obj.async_process(request("Turn it off", cid=result.conversation_id))
         ai.assert_awaited_once()
+
+
+async def _qualified_house(hass):
+    rt = await _house(hass)
+    kitchen = ar.async_get(hass).async_get_or_create("Kitchen")
+    annex = ar.async_get(hass).async_get_or_create("Annex")
+    ar.async_get(hass).async_update(annex.id, aliases={"Extension"})
+    registry = er.async_get(hass)
+    hass.states.async_remove("light.kitchen_light")
+    hass.states.async_remove("light.kitchen_lamp")
+    for name, area, aliases in (
+        ("kitchen_light", kitchen, {"Big light"}),
+        ("kitchen_lamp", kitchen, {"Reading lamp"}),
+        ("annex_lamp", annex, {"Floor lamp"}),
+    ):
+        entry = registry.async_get_or_create("light", "test", name, suggested_object_id=name)
+        registry.async_update_entity(entry.entity_id, area_id=area.id, aliases=aliases)
+        async_expose_entity(hass, "conversation", entry.entity_id, True)
+    hass.states.async_set("light.kitchen_light", "on", {"friendly_name": "Kitchen light"})
+    hass.states.async_set("light.kitchen_lamp", "off", {"friendly_name": "Kitchen lamp"})
+    hass.states.async_set("light.annex_lamp", "on", {"friendly_name": "Annex lamp"})
+    return rt, kitchen, annex
+
+
+async def test_exact_room_and_alias_questions_bypass_the_ai(hass):
+    rt, _kitchen, _annex = await _qualified_house(hass)
+    obj, _ = agent(hass, rt.options)
+    with patch.object(obj, "_async_process_legacy", AsyncMock(return_value=response("model reply"))) as ai:
+        for question, expected in (
+            ("Is the big light on?", "Yes, the Kitchen light is on."),
+            ("Is the lamp in the kitchen on?", "No, the Kitchen lamp is off."),
+            ("Is the reading lamp on in the kitchen right now?", "No, the Kitchen lamp is off."),
+            ("Is the light in the extension on.", "Yes, the Annex lamp is on."),
+            ("Is the floor lamp still off?", "No, the Annex lamp is on."),
+        ):
+            result = await obj.async_process(request(question, cid=None))
+            assert result.response.speech["plain"]["speech"] == expected
+        ai.assert_not_awaited()
+        # Use the current report, not a cached answer.
+        hass.states.async_set("light.annex_lamp", "off", {"friendly_name": "Annex lamp"})
+        result = await obj.async_process(request("Is the floor lamp on?", cid=None))
+        assert result.response.speech["plain"]["speech"] == "No, the Annex lamp is off."
+        ai.assert_not_awaited()
+
+
+async def test_qualified_questions_do_not_guess_or_cross_scope(hass):
+    rt, kitchen, annex = await _qualified_house(hass)
+    ask = lambda text: async_answer(hass, rt, text, None)  # noqa: E731
+    for question in ("Is the light in the kitchen on?", "Is the lamp on?", "Is the lamp in the garden on?",
+                     "Is it on in the kitchen?", "Is the floor lamp in the kitchen on?",
+                     "Is the lamp in the kitchen on and the fan off?", "Turn the light in the annex on"):
+        assert await ask(question) is None
+    # Even an unexposed second matching light means a generic type is ambiguous.
+    async_expose_entity(hass, "conversation", "light.kitchen_light", False)
+    assert await ask("Is the light in the kitchen on?") is None
+    assert await ask("Is the big light on?") is None
+    registry = er.async_get(hass)
+    registry.async_update_entity("light.kitchen_lamp", aliases={"Floor lamp"})
+    assert await ask("Is the floor lamp on?") is None
+    assert await ask("Is the floor lamp in the kitchen on?") == "No, the Kitchen lamp is off."
+    ar.async_get(hass).async_update(kitchen.id, aliases={"Extension"})
+    assert await ask("Is the light in the extension on?") is None
+    rt.profiles = SimpleNamespace(for_area=lambda area: {"private": True} if area == annex.id else {})
+    assert await ask("Is the lamp in the annex on?") is None
+
+
+async def test_qualified_questions_require_current_authorised_source(hass):
+    from homeassistant.core import Context
+
+    rt, _kitchen, _annex = await _qualified_house(hass)
+    ask = lambda text: async_answer(hass, rt, text, None)  # noqa: E731
+    context = Context(user_id="limited")
+    user = SimpleNamespace(is_active=True, permissions=SimpleNamespace(check_entity=lambda *_: False))
+    with patch.object(hass.auth, "async_get_user", AsyncMock(return_value=user)):
+        assert await async_answer(hass, rt, "Is the lamp in the annex on?", context) is None
+    registry = er.async_get(hass)
+    registry.async_update_entity("light.annex_lamp", aliases={"Access token"})
+    assert await ask("Is the lamp in the annex on?") is None
+    registry.async_update_entity("light.annex_lamp", aliases={"Floor lamp"})
+    for flags in ({"assumed_state": True}, {"restored": True}, {"entity_id": ["light.kitchen_lamp"]}):
+        hass.states.async_set("light.annex_lamp", "on", {"friendly_name": "Annex lamp", **flags})
+        assert await ask("Is the floor lamp on?") is None
+    hass.states.async_set("light.annex_lamp", "unavailable", {"friendly_name": "Annex lamp"})
+    assert "isn't reporting" in (await ask("Is the floor lamp on?") or "")
+    registry.async_update_entity("light.annex_lamp", hidden_by=er.RegistryEntryHider.USER)
+    assert await ask("Is the floor lamp on?") is None
+
+
+async def test_qualified_query_rejects_missing_duplicate(hass):
+    rt, _kitchen, annex = await _qualified_house(hass)
+    ask = lambda text: async_answer(hass, rt, text, None)  # noqa: E731
+    assert await ask("Is the light in the annex on?") == "Yes, the Annex lamp is on."
+    registry = er.async_get(hass)
+    missing = registry.async_get_or_create("light", "test", "other_annex", suggested_object_id="other_annex")
+    registry.async_update_entity(missing.entity_id, area_id=annex.id, aliases={"Floor lamp"})
+    assert hass.states.get(missing.entity_id) is None
+    assert await ask("Is the light in the annex on?") is None
+    assert await ask("Is the floor lamp on?") is None
+
+
+
+@pytest.mark.parametrize(("domain", "state"), [("binary_sensor", "on"), ("cover", "open"), ("lock", "locked")])
+async def test_other_state_domains_are_ambiguity_only_not_power_answers(hass, domain, state):
+    rt, _kitchen, annex = await _qualified_house(hass)
+    ask = lambda text: async_answer(hass, rt, text, None)  # noqa: E731
+    registry = er.async_get(hass)
+    entry = registry.async_get_or_create(domain, "test", "device", suggested_object_id="other_device")
+    registry.async_update_entity(entry.entity_id, area_id=annex.id, aliases={"Floor lamp"})
+    hass.states.async_set(entry.entity_id, state, {"friendly_name": "Other device"})
+    async_expose_entity(hass, "conversation", entry.entity_id, True)
+
+    # The earlier state path did not directly answer these on/off domains.
+    assert await ask("Is the other device on?") is None
+    # Do not select the lamp just because only its domain has an on/off answer.
+    assert await ask("Is the floor lamp on?") is None
+    assert await ask("Is the floor lamp in the annex on?") is None
+    assert await ask("Is the back door open?") == "No, the Back door is closed."
 
 
 async def test_polish_weather_and_device_state_need_no_provider(hass):
@@ -179,6 +298,98 @@ async def test_follow_up_after_instant_answer_keeps_the_subject(hass):
         second = await obj.async_process(request("And tomorrow?", cid=first.conversation_id, device=None))
     assert second.response.speech["plain"]["speech"].startswith("The kitchen is 19°C.")
     assert "What's the weather?" in ai.call_args.args[0].extra_system_prompt
+
+
+async def test_adjacent_public_weather_followups_use_the_local_forecast(hass):
+    from tests.test_everyday_requests import _daily
+
+    await _house(hass)
+    _daily(hass)
+    obj, _ = agent(hass, {"instant_answers": True, "conversation_sessions": True,
+                          "contextual_followups": True, "carry_on_minutes": 3})
+    with patch.object(obj, "_async_process_legacy", AsyncMock(return_value=response("model reply"))) as ai:
+        first = await obj.async_process(request("What's the weather?"))
+        assert first.response.speech["plain"]["speech"] == "It's 6°C outside and cloudy."
+        second = await obj.async_process(request("And tomorrow?", cid=first.conversation_id))
+        assert second.response.speech["plain"]["speech"] == (
+            "Tomorrow will be partly cloudy, with a high of 14 degrees and a low of 12.")
+        today = await obj.async_process(request("What about today?", cid=second.conversation_id))
+        assert today.response.speech["plain"]["speech"] == (
+            "Today's forecast is cloudy, with a high of 8 degrees and a low of 3.")
+        ai.assert_not_awaited()
+
+
+async def test_weather_topic_does_not_survive_another_turn_or_room(hass):
+    from tests.test_everyday_requests import _daily
+
+    await _house(hass)
+    _daily(hass)
+    obj, _ = agent(hass, {"instant_answers": True, "carry_on_minutes": 3})
+    with patch.object(obj, "_async_process_legacy", AsyncMock(return_value=response("model reply"))) as ai:
+        await obj.async_process(request("What's the weather?"))
+        await obj.async_process(request("Is the kitchen lamp on?"))
+        result = await obj.async_process(request("And tomorrow?"))
+        assert result.response.speech["plain"]["speech"] == "model reply"
+        assert ai.await_count == 1
+        await obj.async_process(request("What's the weather?"))
+        result = await obj.async_process(request("And tomorrow?", device="elsewhere"))
+        assert result.response.speech["plain"]["speech"] == "model reply"
+        assert ai.await_count == 2
+        # A misheard intervening request exits before normal local processing.
+        await obj.async_process(request("What's the weather?"))
+        with patch.object(obj, "_misheard", return_value="Could you repeat that?"):
+            await obj.async_process(request("Unclear speech"))
+        result = await obj.async_process(request("And tomorrow?"))
+        assert result.response.speech["plain"]["speech"] == "model reply"
+        assert ai.await_count == 3
+
+
+async def test_weather_topic_does_not_cross_privacy_or_missing_forecast(hass):
+    from tests.test_everyday_requests import _daily
+
+    await _house(hass)
+    _daily(hass)
+    obj, rt = agent(hass, {"instant_answers": True, "carry_on_minutes": 3})
+    with patch.object(obj, "_async_process_legacy", AsyncMock(return_value=response("model reply"))) as ai:
+        await obj.async_process(request("What's the weather?"))
+        rt.speech = SimpleNamespace(_privacy_generation=1, guest_mode=False)
+        result = await obj.async_process(request("And tomorrow?"))
+        assert result.response.speech["plain"]["speech"] == "model reply"
+        assert ai.await_count == 1
+        await obj.async_process(request("What's the weather?"))
+        hass.services.async_remove("weather", "get_forecasts")
+        result = await obj.async_process(request("And tomorrow?"))
+        assert result.response.speech["plain"]["speech"] == "model reply"
+        assert ai.await_count == 2
+
+
+async def test_late_weather_answer_cannot_restore_an_old_topic(hass):
+    import asyncio
+
+    from custom_components.sentient.instant import async_answer as real_answer
+    from tests.test_everyday_requests import _daily
+
+    await _house(hass)
+    _daily(hass)
+    obj, _ = agent(hass, {"instant_answers": True, "carry_on_minutes": 3})
+    waiting, release = asyncio.Event(), asyncio.Event()
+
+    async def slow_answer(*args, **kwargs):
+        if args[2] == "What's the weather?":
+            waiting.set()
+            await release.wait()
+        return await real_answer(*args, **kwargs)
+
+    with patch("custom_components.sentient.instant.async_answer", slow_answer), \
+            patch.object(obj, "_async_process_legacy", AsyncMock(return_value=response("model reply"))) as ai:
+        old = asyncio.create_task(obj.async_process(request("What's the weather?")))
+        await waiting.wait()
+        await obj.async_process(request("Is the kitchen lamp on?"))
+        release.set()
+        await old
+        result = await obj.async_process(request("And tomorrow?"))
+        assert result.response.speech["plain"]["speech"] == "model reply"
+        ai.assert_awaited_once()
 
 
 # ----- Friday plan step 6, stage A: bins, lists, appliances and watches ---------------------------------------------

@@ -360,6 +360,21 @@ class MemoryStore:
     def _guess_until(day: date) -> str:
         return (day + timedelta(days=GUESS_DAYS)).isoformat()
 
+    def _specific_expiry(self, memory: Memory) -> str | None:
+        """The expiry due to the wording, separate from the lifetime of an unconfirmed guess.
+
+        Anchor relative dates and durations to the day this memory was first saved. An identical
+        overnight inference does not prove that a dated event has moved or a duration has restarted.
+        """
+        made = dt_util.parse_datetime(memory.created)
+        day = dt_util.as_local(made).date() if made else dt_util.now().date()
+        expires = expiry_for(memory.text, day)
+        if expires is None and self.time_aware and memory.category != "correction":
+            expires, once = temporary_expiry(memory.text, day)
+            if once and memory.category not in ("fact", "note"):
+                expires = None
+        return expires
+
     def apply_guess_expiry(self) -> None:
         """Guesses saved before they could fade get the same stretch, counted from the day they were made."""
         for memory in self._items:
@@ -454,12 +469,19 @@ class MemoryStore:
             if existing.category == category and identity and self.live(existing) and _identity(existing.text) == identity:
                 # A repeated inference must not rewrite an explicit fact, or make old facts look new.
                 if origin == "explicit" or (source and source != "reflection" and existing.source in (None, "reflection")):
+                    if existing.basis == "guess" and source != "reflection":
+                        # A person has now told us this: remove only the guess's lifetime, never the
+                        # expiry intrinsic to a dated or temporary fact.
+                        existing.expires = self._specific_expiry(existing)
                     existing.source = source
                     existing.origin = origin
                     self._save()
-                if source == "reflection" and existing.source == "reflection" and existing.expires and not existing.pinned:
-                    existing.expires = self._guess_until(dt_util.now().date())  # still being worked out: it lasts another stretch
-                    self._save()
+                if source == "reflection" and existing.basis == "guess" and existing.expires:
+                    # Only an undated, unconfirmed guess earns another stretch.
+                    expires = self._specific_expiry(existing) or self._guess_until(dt_util.now().date())
+                    if existing.expires != expires:
+                        existing.expires = expires
+                        self._save()
                 return existing
         if len(self._items) >= MEMORY_MAX_ITEMS:
             candidates = [m for m in self._items if not m.pinned and m.level != "private"]
@@ -583,29 +605,26 @@ class MemoryStore:
         return True
 
     def merge_duplicates(self) -> list[str]:
-        """Nightly, plain rules: memories that say the same thing (the same words, or nearly all the same words)
-        become one. The one kept is the pinned one, else the best known (confirmed, told, said, then a guess),
-        else the older; it takes the other's use count and links within the same owner's memories. Two pinned ones that aren't word for
-        word the same, and corrections against facts, are left to the check-up. Returns what was dropped."""
+        """Nightly, plain rules: only wording-equivalent memories become one.
+
+        Differing words, including names and places, may change the meaning even when nearly every word
+        overlaps. Those, corrections filed as ordinary facts and different privacy levels are
+        left to the check-up. Keep a pinned item if possible, then the best known
+        (confirmed, told, said, then guess), then the older; take the other's uses and links within
+        the same owner's memories. Returns what was dropped."""
         dropped: list[str] = []
         for _ in range(20):
             pair = None
             items = [m for m in self.items if self.live(m)]
+            identities = {m.id: _identity(m.text) for m in items}
             for i, a in enumerate(items):
-                wa = _words(a.text)
                 for b in items[i + 1:]:
-                    if _whose(a) != _whose(b):
+                    if (_whose(a) != _whose(b) or a.level != b.level
+                            or self._pair(a, b) in self.reviewed
+                            or (a.category != b.category and "correction" in (a.category, b.category))):
                         continue
-                    if self._pair(a, b) in self.reviewed:
+                    if not identities[a.id] or identities[a.id] != identities[b.id]:
                         continue
-                    same = _identity(a.text) == _identity(b.text)
-                    wb = _words(b.text)
-                    close = bool(wa and wb) and len(wa & wb) / len(wa | wb) >= 0.75
-                    if not (same or (close and not (a.pinned and b.pinned)
-                                     and (a.category == b.category or "correction" not in (a.category, b.category)))):
-                        continue
-                    if _subject(a.text) == _subject(b.text) and _identity(a.text) != _identity(b.text):
-                        continue  # "bins on Thursday" / "bins on Friday": a conflict for a person, not a duplicate
                     pair = (a, b)
                     break
                 if pair:

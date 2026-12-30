@@ -128,3 +128,34 @@ test("a visit's clips play one after another, in a player that closes every way 
     await browser.close();
   }
 });
+
+test("Clips Watched plays only a source-authorised exact event, retaining unbound review text", {
+  skip: !chromium && !process.env.CI && "playwright isn't installed",
+}, async () => {
+  const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, "../build/panel/all_on.json"), "utf8"));
+  const { openPage } = require("./panel_harness.cjs");
+  const row = { camera: "gate", summary: "Retained words", local: "Mon 13:00", event_bound: true };
+  const url = (id) => `/api/frigate/notifications/${id}/clip.mp4`;
+  fixture.answers.find(a => a.request.type === "sentient/clips").result = { on: true, items: [
+    { ...row, event: "grouped", event_bound: false, clip: url("grouped"), summary: "Grouped review retained" },
+    { ...row, event: "stale", clip: null },
+    { ...row, event: "mismatch", clip: url("another") },
+    { ...row, event: "allowed", clip: url("allowed") },
+  ] };
+  const browser = await chromium.launch();
+  try {
+    const { page, errors } = await openPage(browser, fixture, true);
+    await page.waitForFunction(() => window.__panel._clips?.items?.length === 4);
+    const card = page.locator("#clipc");
+    assert.match(await card.textContent(), /Grouped review retained/);
+    assert.deepEqual(await card.locator("[data-act=clip]").evaluateAll(els => els.map(e => e.dataset.id)), [url("allowed")]);
+    const open = await page.evaluate(() => {
+      const p = window.__panel;
+      p._openClip = (path) => { window.openedClip = path; };
+      p.shadowRoot.querySelector("#clipc [data-act=clip]").click();
+      return window.openedClip;
+    });
+    assert.equal(open, url("allowed"));
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+});

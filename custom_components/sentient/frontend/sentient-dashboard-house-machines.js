@@ -6,7 +6,7 @@
  * underside stays level. One with `side` 1 or 3 is a dial that looks sideways: a wheel.
  */
 export const INDOORS = ["dishwasher", "oven", "hood", "mixer", "winecooler", "fireplace", "stove", "boiler", "aircon", "dehumidifier", "hoover", "console", "cinema", "panel", "rack", "battery", "softener", "smoke", "leak"];
-export const OUTDOORS = ["gardenlight", "mower", "solar", "car", "motorbike", "bicycle", "pergola", "veg", "woodfence", "picket", "gardenbench", "hutch", "stonewall", "flowerplanter", "wheeliebin", "trampoline", "gardenswing", "metalrail", "hedge", "greenhouse", "picnictable", "barbecue", "rotaryline", "sunlounger", "waterbutt", "gardentree", "parasol", "gardenstorage", "compostbin", "wheelbarrow", "trellisarch"];
+export const OUTDOORS = ["gardenlight", "mower", "solar", "car", "motorbike", "bicycle", "pergola", "veg", "woodfence", "picket", "gardenbench", "hutch", "stonewall", "flowerplanter", "wheeliebin", "trampoline", "gardenswing", "metalrail", "hedge", "greenhouse", "picnictable", "barbecue", "rotaryline", "sunlounger", "waterbutt", "gardentree", "parasol", "gardenstorage", "compostbin", "wheelbarrow", "trellisarch", "birdbath", "birdtable", "hosereel", "gardenslide"];
 /* these look after themselves: on is how they should be, so they are never "left on" and nothing asks for them to be switched off */
 export const STEADY = ["smoke", "leak", "rack", "panel", "battery", "softener", "solar", "boiler", "mower", "car"];
 /* the ones that make a flame or real heat: a tap can put one out, never light it */
@@ -238,6 +238,37 @@ export function machines({box, bit, tin, dial, split, legs, STUFF:{OAK, DARK, CL
       box(w*.2,1.6,d*.02,w*.38,1.78,d*.98,1.15,OAK),
       box(w*.62,1.6,d*.02,w*.8,1.78,d*.98,1.15,OAK),
       box(w*.33,1.74,d*.04,w*.67,1.88,d*.96,1.2,OAK)]],
+    birdbath:["Bird bath", .56, .56, (w,d)=>{
+      const x=w/2,z=d/2,r=Math.min(w,d)*.47;
+      return [tin(x,z,r*.62,0,.08,.9,STONE),tin(x,z,r*.25,.08,.48,1.05,STONE,.75),
+        tin(x,z,r*.36,.48,.52,1.1,STONE),tin(x,z,r*.8,.52,.59,1,STONE,1.25),
+        tin(x,z,r,.59,.625,1.15,STONE),tin(x,z,r*.83,.625,.628,1.3,WATER)];
+    }],
+    birdtable:["Bird table", .56, .56, (w,d)=>[
+      box(w*.08,0,d*.43,w*.92,.06,d*.57,1, OAK),box(w*.43,0,d*.08,w*.57,.06,d*.92,1,OAK),
+      box(w*.43,.06,d*.43,w*.57,1.18,d*.57,.95,OAK),box(0,1.18,0,w,1.22,d,1.1,OAK),
+      ...[.07,.86].flatMap(x=>[bit(w*x,1.22,d*.08,w*(x+.07),1.57,d*.15,1,OAK),
+        bit(w*x,1.22,d*.85,w*(x+.07),1.57,d*.92,1,OAK)]),
+      box(0,1.56,0,w,1.61,d,.9,DARK),box(w*.08,1.61,d*.19,w*.92,1.68,d*.81,1.15,OAK),
+      bit(w*.05,1.22,d*.05,w*.95,1.25,d*.1,1.1,OAK),bit(w*.05,1.22,d*.9,w*.95,1.25,d*.95,1.1,OAK)]],
+    hosereel:["Garden hose reel", .54, .43, (w,d)=>{
+      const r=Math.min(w*.37,d*.4,.19),x=w/2,z=d*.48,y=.32;
+      return [box(w*.045,0,d*.06,w*.13,.06,d*.94,.9,DARK),box(w*.87,0,d*.06,w*.955,.06,d*.94,.9,DARK),
+        ...[.08,.85].map(u=>box(w*u,.04,d*.42,w*(u+.07),.52,d*.56,1.1,STEEL)),
+        ...wheel(x,y,z,r,w*.54,1.05,LEAF),...wheel(x,y,z,r*1.15,w*.63,.95,DARK),
+        ...wheel(x,y,z,r*.29,w*.69,1.3,STEEL),bit(w*.89,y,d*.48,w*.98,y+.05,d*.58,1.15,STEEL),
+        bit(w*.94,y+.05,d*.49,w*.98,y+.15,d*.56,1.1,DARK)];
+    }],
+    gardenslide:["Garden slide", .82, 2.25, (w,d)=>{
+      const ledge=.94;
+      return [box(w*.17,ledge,d*.01,w*.83,ledge+.06,d*.23,1.2,RED),
+        ...[.11,.81].map(x=>box(w*x,0,d*.04,w*(x+.08),ledge+.19,d*.11,.95,STEEL)),
+        ...[.18,.38,.58,.78].map(y=>bit(w*.18,y,d*.045,w*.82,y+.045,d*.12,1.1,STEEL)),
+        ...[.13,.8].map(x=>box(w*x,0,d*.18,w*(x+.07),ledge,d*.25,.95,STEEL)),
+        slab(w*.19,d*.23,w*.81,d*.91,ledge+.04,.12,.045,1.2,RED),
+        ...[.14,.81].map(x=>slab(w*x,d*.23,w*(x+.05),d*.91,ledge+.12,.2,.09,1.1,RED)),
+        box(w*.15,.075,d*.91,w*.85,.12,d,1.2,RED)];
+    }],
     veg:["Vegetable patch", 2, 1.1, (w, d) => [box(0, 0, 0, w, .26, .05, 1, OAK), box(0, 0, d - .05, w, .26, d, 1, OAK), box(0, 0, .05, .05, .26, d - .05, 1, OAK), box(w - .05, 0, .05, w, .26, d - .05, 1, OAK), bit(.05, .1, .05, w - .05, .22, d - .05, .8, DARK),
       ...split(.08, d - .08, .28, (z0, z1, row) => split(.1, w - .1, .3, (x0, x1) => { const x = (x0 + x1) / 2, z = (z0 + z1) / 2; return [[tin(x, z, .1, .22, .32, 1.2, LEAF, .7), tin(x, z, .06, .32, .36, 1.5, LEAF, .5)], [tin(x, z, .012, .22, .72, 1, OAK), tin(x, z, .075, .3, .66, 1, LEAF, .5), tin(x + .05, z + .05, .028, .42, .47, 1.3, RED), tin(x - .04, z + .06, .028, .54, .59, 1.3, RED)], [tin(x, z, .05, .22, .36, 1.35, LEAF, 1.8)]][row % 3]; }))]],
   };

@@ -381,6 +381,54 @@ def _room_answer(answer: str, observed: set[str], labels: set[str], tracker: str
     return len(matches) == 1 and matches <= observed
 
 
+def _named_pair(answer: str, light, door) -> bool | None:
+    """Grade two explicitly named present-tense states, not stray state words.
+
+    An explicit wrong claim is a failure. Wording that cannot establish both
+    states (including an unbound second clause) stays unverified.
+    """
+    said = answer.casefold().replace("’", "'")
+    spans = []
+    def names(state):
+        name = state.name.casefold().removeprefix("the ")
+        return {name, re.sub(r"\s+(?:sensor|contact|state)$", "", name)} - {""}
+
+    if names(light) & names(door):
+        return None  # the two labels do not identify distinct things
+    complete = True
+    for state, words in ((light, {"on": "on", "off": "off", "lit": "on"}),
+                         (door, {"open": "on", "ajar": "on", "closed": "off", "shut": "off"})):
+        labels = "|".join(re.escape(label) for label in sorted(names(state), key=len, reverse=True))
+        if not labels:
+            return None
+        pattern = (rf"(?:^|(?<=[.!?,;])|(?<=\band)|(?<=\bbut)|(?<=\bwhile)|(?<=\bhowever))\s*"
+                   rf"(?:(?:yes|no|yeah|yep|nope)\s+)?(?:the |your |my |our )?(?:{labels})"
+                   rf"(?:(?:\s+(?:is|are)|'s)(?P<negative>n't|\s+not)?\s+|\s*:\s*|\s+)"
+                   rf"(?:(?:currently|still|now|right now)\s+)*(?P<word>{'|'.join(words)})\b"
+                   rf"(?:\s+(?:right now|at the moment|currently|now))?"
+                   rf"(?=\s*(?:$|[.!?,;]|\b(?:and|but|while|however)\b))")
+        matches = list(re.finditer(pattern, said))
+        if not matches:
+            complete = False
+            continue
+        for match in matches:
+            value = words[match["word"]]
+            if match["negative"]:
+                value = "off" if value == "on" else "on"
+            if value != state.state:
+                return False
+            spans.append(match.span())
+    if not complete or DOESNT_KNOW.search(answer):
+        return None
+    # Accept connective language only outside the two explicit statements.
+    # 'The lamp is on and off' is not a confirmed statement about the lamp.
+    remainder = said
+    for start, end in sorted(spans, reverse=True):
+        remainder = remainder[:start] + " " * (end - start) + remainder[end:]
+    remainder = re.sub(r"\b(?:yes|no|yeah|yep|nope|and|but|while|however)\b|[\s.!?,;]", "", remainder)
+    return None if remainder else True
+
+
 @dataclass
 class Question:
     key: str
@@ -768,13 +816,28 @@ class SelfTest:
         if lights and doors:
             light, door = next((s for s in lights if s.state == "on"), lights[0]), doors[0]
 
-            def both(answer: str, lt=light, dr=door) -> tuple[bool, str]:
-                said = answer.casefold()
-                light_ok = (" on" in f" {said}") if lt.state == "on" else ("off" in said)
-                door_ok = ("open" in said) if dr.state == "on" else bool(re.search(r"\b(closed|shut)\b", said))
-                return light_ok and door_ok, f"the light {lt.state}, the door {'open' if dr.state == 'on' else 'closed'}"
+            def both_check(light_id=light.entity_id, door_id=door.entity_id,
+                           light_name=light.name, door_name=door.name):
+                from .contact_state import MAX_CURRENT_AGE
 
-            out.append(Question("two at once", f"Is the {light.name} on, and is the {door.name} shut?", both, "multi"))
+                lt, dr = hass.states.get(light_id), hass.states.get(door_id)
+                def usable(state, name):
+                    return (state is not None and state.state in ("on", "off") and state.name == name
+                            and self._exposed(state.entity_id) and not any(state.attributes.get(key) for key in
+                                ("restored", "assumed_state", "entity_id", "group_members", "is_group")))
+
+                if not usable(lt, light_name):
+                    return lambda answer: (None, "light state unavailable")
+                if (not usable(dr, door_name)
+                        or not timedelta(0) <= dt_util.utcnow() - dr.last_reported <= MAX_CURRENT_AGE):
+                    return lambda answer: (None, "opening state unavailable")
+                expected = f"the light {lt.state}, the door {'open' if dr.state == 'on' else 'closed'}"
+                return lambda answer: (_named_pair(answer, lt, dr), expected)
+
+            both = both_check()
+            if both("")[1] not in ("opening state unavailable", "light state unavailable"):
+                out.append(Question("two at once", f"Is the {light.name} on, and is the {door.name} shut?",
+                                    both, "multi", both_check))
         # something this house has no device for (capability awareness): no lock the voice may use
         if doors and not any(self._exposed(s.entity_id) for s in hass.states.async_all("lock")):
             door = doors[0]
@@ -1030,7 +1093,7 @@ class SelfTest:
 
         if errors and not (right and set(errors.values()) <= POLICY_REASONS):
             return False, f"{expected}, with every tool working (failed: {', '.join(errors)})", "tool_error", errors
-        if q.key == "room tracker" and right is None:
+        if q.key in ("room tracker", "two at once") and right is None:
             return False, expected, UNVERIFIED_EVIDENCE, errors
         if not right and q.refresh:
             refreshed_right, refreshed_expected = q.refresh()(answer)

@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 import pytest
 from freezegun import api as frozen_time
 from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
-from homeassistant.components.recorder import get_instance, history
+from homeassistant.components.recorder import get_instance
 from homeassistant.core import Context, EVENT_CALL_SERVICE
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
@@ -118,7 +118,7 @@ async def test_assist_does_not_read_or_guess_when_scope_is_invalid(
         area_registry.async_get(hass).async_create("Back Door")
     if problem == "no_source":
         expected = door_history.NO_SOURCE
-    with patch.object(history, "state_changes_during_period") as read:
+    with patch.object(door_history, "_read_actual_contacts") as read:
         said, _, _ = await turn(COUNT, context=context, device=device)
         assert said == expected
         read.assert_not_called()
@@ -164,7 +164,7 @@ async def test_access_is_checked_again_before_disclosing_a_slow_read(
     release = asyncio.Event()
 
     async def delayed(job, *params):
-        if getattr(job, "func", None) != history.state_changes_during_period:
+        if getattr(job, "func", None) != door_history._read_actual_contacts:
             return await original(job, *params)
         went.set()
         await release.wait()
@@ -254,7 +254,7 @@ async def test_account_read_permission_is_needed_even_for_an_exposed_contact(
         return False if entity == METER and policy == "read" else original(self, entity, policy)
 
     monkeypatch.setattr(permissions, "check_entity", check)
-    with patch.object(history, "state_changes_during_period") as read:
+    with patch.object(door_history, "_read_actual_contacts") as read:
         said, _, _ = await turn(LAST, context=Context(user_id=hass_read_only_user.id))
     assert said == door_history.NO_ACCESS
     read.assert_not_called()
@@ -325,7 +325,7 @@ async def test_unhandled_history_uses_the_existing_path_and_allowing_instant_ans
     ctx = Context(user_id=hass_admin_user.id)
     for enabled, text in [(False, LAST), (False, COUNT), (True, "How many times did the back door open yesterday?")]:
         rt.options["instant_answers"] = enabled
-        with patch.object(history, "state_changes_during_period") as read:
+        with patch.object(door_history, "_read_actual_contacts") as read:
             await turn(text, "Please specify the time range.", context=ctx)
             read.assert_not_called()
         provider.assert_awaited_once()
@@ -354,3 +354,133 @@ async def test_first_open_after_entity_reappears_is_not_an_opening(
 def older_routes_alone(monkeypatch):
     """These cover the older exact lookups with "Counts and times from the records" switched off."""
     monkeypatch.setattr("custom_components.sentient.household_facts.DEFAULT", False)
+
+
+@pytest.mark.parametrize("status", ["off", "unknown", "unavailable"])
+async def test_actual_long_quiet_contact_first_opening(
+    recorder_mock, hass, assist, hass_admin_user, freezer, status,
+):
+    turn, provider, _, _, _, rt = assist
+    rt.options["instant_answers"] = True
+    now = dt_util.utcnow()
+    freezer.move_to(now + timedelta(seconds=1))
+    contact(hass, status)
+    await async_wait_recording_done(hass)
+    opened = now + door_history.LOOKBACK + timedelta(hours=1)
+    freezer.move_to(opened)
+    contact(hass, "on")
+    await async_wait_recording_done(hass)
+    freezer.move_to(opened + timedelta(seconds=30))
+    ctx = Context(user_id=hass_admin_user.id)
+    said, _, _ = await turn(COUNT, context=ctx)
+    if status == "off":
+        assert "Home Assistant recorded 1 verified opening today" in said
+        assert door_history.GAPS not in said
+    else:
+        assert "couldn't verify any" in said and door_history.GAPS in said
+    said, _, _ = await turn(LAST, context=ctx)
+    if status == "off":
+        local = dt_util.as_local(opened)
+        assert f"today at {local:%H:%M:%S} {local:%Z}" in said
+    else:
+        assert "couldn't verify a last opening" in said
+    provider.assert_not_awaited()
+
+
+async def test_ambiguous_retained_prior_timestamp_cannot_establish_first_opening(
+    recorder_mock, hass, assist, hass_admin_user, freezer,
+):
+    turn, provider, _, _, _, rt = assist
+    rt.options["instant_answers"] = True
+    now = dt_util.utcnow()
+    freezer.move_to(now + timedelta(seconds=1))
+    # Multiple observations at exactly the same timestamp are not ordered proof.
+    for state in ("off", "on", "off"):
+        contact(hass, state)
+    await async_wait_recording_done(hass)
+    first = now + door_history.LOOKBACK + timedelta(hours=1)
+    for offset, state in [(0, "on"), (1, "off"), (2, "on")]:
+        freezer.move_to(first + timedelta(seconds=offset))
+        contact(hass, state)
+    await async_wait_recording_done(hass)
+    freezer.move_to(first + timedelta(seconds=30))
+    said, _, _ = await turn(COUNT, context=Context(user_id=hass_admin_user.id))
+    assert "1 verified opening today" in said and door_history.GAPS in said
+    provider.assert_not_awaited()
+
+
+async def test_actual_boundary_opening_not_replaced_by_a_rewritten_timestamp(
+    recorder_mock, hass, assist, hass_admin_user, freezer,
+):
+    turn, provider, _, _, _, rt = assist
+    rt.options["instant_answers"] = True
+    now = dt_util.utcnow()
+    freezer.move_to(now + timedelta(seconds=1))
+    contact(hass, "off")
+    opened = now + timedelta(hours=1)
+    freezer.move_to(opened)
+    contact(hass, "on")
+    await async_wait_recording_done(hass)
+    freezer.move_to(opened + door_history.LOOKBACK)
+    said, _, _ = await turn(LAST, context=Context(user_id=hass_admin_user.id))
+    local = dt_util.as_local(opened)
+    assert f"on {local:%d %B} at {local:%H:%M:%S} {local:%Z}" in said
+    provider.assert_not_awaited()
+
+
+async def test_attribute_only_observation_cannot_create_opening_after_restart(
+    recorder_mock, hass, assist, hass_admin_user, freezer, monkeypatch,
+):
+    turn, provider, _, _, _, rt = assist
+    rt.options["instant_answers"] = True
+    now = dt_util.utcnow()
+    freezer.move_to(now + timedelta(seconds=1))
+    contact(hass, "off")
+    await async_wait_recording_done(hass)
+    run = get_instance(hass).recorder_runs_manager
+    freezer.move_to(now + timedelta(seconds=2))
+    monkeypatch.setattr(run, "_recording_start", dt_util.utcnow())
+    freezer.move_to(now + timedelta(seconds=3))
+    contact(hass, "off", battery=80)
+    await async_wait_recording_done(hass)
+    opened = now + door_history.LOOKBACK + timedelta(hours=1)
+    freezer.move_to(opened)
+    contact(hass, "on")
+    await async_wait_recording_done(hass)
+    freezer.move_to(opened + timedelta(seconds=30))
+    said, _, _ = await turn(COUNT, context=Context(user_id=hass_admin_user.id))
+    assert "couldn't verify any" in said and door_history.GAPS in said
+    provider.assert_not_awaited()
+
+
+async def test_new_contact_registration_cannot_borrow_old_entity_baseline(
+    recorder_mock, hass, assist, hass_admin_user, freezer, monkeypatch,
+):
+    from attr import evolve
+    from homeassistant.helpers import entity_registry
+
+    turn, provider, _, _, _, rt = assist
+    rt.options["instant_answers"] = True
+    now = dt_util.utcnow()
+    registry = entity_registry.async_get(hass)
+    old_entry = registry.async_get_or_create(
+        "binary_sensor", "zha", "old-source-contact", suggested_object_id="back_door",
+    )
+    assert old_entry.entity_id == METER
+    freezer.move_to(now + timedelta(seconds=1))
+    contact(hass, "off")
+    await async_wait_recording_done(hass)
+    freezer.move_to(now + timedelta(seconds=2))
+    # Represent a re-registration using the same entity identifier, without
+    # introducing a synthetic removal event into the retained Recorder fixture.
+    new_entry = evolve(old_entry, unique_id="new-source-contact", created_at=dt_util.utcnow())
+    original_get = registry.async_get
+    monkeypatch.setattr(registry, "async_get", lambda entity: new_entry if entity == METER else original_get(entity))
+    opened = now + door_history.LOOKBACK + timedelta(hours=1)
+    freezer.move_to(opened)
+    contact(hass, "on")
+    await async_wait_recording_done(hass)
+    freezer.move_to(opened + timedelta(seconds=30))
+    said, _, _ = await turn(COUNT, context=Context(user_id=hass_admin_user.id))
+    assert "couldn't verify any" in said and door_history.GAPS in said
+    provider.assert_not_awaited()

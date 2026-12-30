@@ -5,6 +5,8 @@ from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+import pytest
+
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er, llm
 from homeassistant.util import dt as dt_util
@@ -996,3 +998,164 @@ async def test_curiosity_asks_about_one_device_once_a_fortnight(hass: HomeAssist
     assert cur.wonder("What is the Living Room speaker playing at 6am for?")
     freezer.tick(timedelta(days=15))
     assert cur.wonder("Was the living room heater turned on manually at around five to three this morning?")
+
+
+async def test_foresight_schedule_does_not_repeat_paid_lookup_after_restart_and_clock_rollback(hass, freezer, hass_storage):
+    local = dt_util.now().replace(hour=19, minute=29, second=59, microsecond=0)
+    freezer.move_to(local)
+    entry = await _setup(hass, foresight=True, foresight_time="19:30", briefing_weather="weather.home")
+    hass.states.async_set("weather.home", "sunny")
+
+    async def forecasts(call):
+        tomorrow = (dt_util.now() + timedelta(days=1)).replace(hour=12)
+        return {"weather.home": {"forecast": [{"datetime": tomorrow.isoformat(), "templow": -2}]}}
+
+    hass.services.async_register("weather", "get_forecasts", forecasts, supports_response=SupportsResponse.ONLY)
+
+    async def generate(call):
+        calls.append(call)
+        # The HA test storage fixture records the checked write and separately
+        # memoises the last load on each Store instance.
+        markers.append(hass_storage[entry.runtime_data.foresight._schedule_store.key]["data"])
+        return {"data": {"speak": False}}
+
+    calls = []
+    markers = []
+    hass.services.async_register("ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY)
+    freezer.move_to(local + timedelta(seconds=11))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert len([c for c in calls if c.data["task_name"] == "Sentient: tomorrow"]) == 1
+    await hass.config_entries.async_unload(entry.entry_id)
+    freezer.move_to(local)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    freezer.move_to(local + timedelta(seconds=11))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert len([c for c in calls if c.data["task_name"] == "Sentient: tomorrow"]) == 1
+
+    # Manual requests remain fresh and are not counted as another scheduled run.
+    await entry.runtime_data.foresight.async_look_ahead(speak=False)
+    assert len([c for c in calls if c.data["task_name"] == "Sentient: tomorrow"]) == 2
+
+    freezer.move_to(local + timedelta(days=1, seconds=11))
+    # A whole-day jump bypasses HA's intermediate minute timers in the test
+    # harness. Exercise the next day's actual scheduled callback directly.
+    obj = entry.runtime_data.foresight
+    assert obj._due(dt_util.now()) == dt_util.now().date(), (obj._scheduled_day, obj._schedule_ready)
+    obj._tick(dt_util.now())
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert len([c for c in calls if c.data["task_name"] == "Sentient: tomorrow"]) == 3, (obj._scheduled_day, obj.last, entry.runtime_data.ai.counts)
+    assert markers == [{"day": local.date().isoformat()}, {"day": local.date().isoformat()},
+                       {"day": dt_util.now().date().isoformat()}]
+
+
+async def test_foresight_schedule_fails_closed_on_uncertain_write_without_disabling_manual(hass, freezer):
+    from unittest.mock import AsyncMock
+
+    local = dt_util.now().replace(hour=19, minute=29, second=59, microsecond=0)
+    freezer.move_to(local)
+    entry = await _setup(hass, foresight=True, foresight_time="19:30")
+    obj = entry.runtime_data.foresight
+    ai = _ai(hass, {"speak": True, "message": "Frost tomorrow."})
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    with patch.object(obj, "gather", AsyncMock(return_value={"tomorrow": "Tuesday", "weather": {"templow": -2}})), \
+            patch.object(obj._schedule_store, "async_save", side_effect=OSError("disk full")):
+        freezer.move_to(local + timedelta(seconds=11))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert not ai and not said
+        assert not obj._schedule_ready
+        await obj.async_look_ahead(speak=False)
+        assert len(ai) == 1 and not said
+
+
+async def test_foresight_schedule_does_not_dispatch_after_privacy_change_during_marker(hass, freezer):
+    from unittest.mock import AsyncMock
+
+    local = dt_util.now().replace(hour=19, minute=29, second=59, microsecond=0)
+    freezer.move_to(local)
+    entry = await _setup(hass, foresight=True, foresight_time="19:30")
+    rt = entry.runtime_data
+    obj = rt.foresight
+    ai = _ai(hass, {"speak": True, "message": "Frost tomorrow."})
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    actual_save = obj._schedule_store.async_save
+
+    async def save(data):
+        await actual_save(data)
+        rt.speech._privacy_generation += 1
+
+    with patch.object(obj, "gather", AsyncMock(return_value={"tomorrow": "Tuesday", "weather": {"templow": -2}})), \
+            patch.object(obj._schedule_store, "async_save", side_effect=save):
+        freezer.move_to(local + timedelta(seconds=11))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert not ai and not said
+        assert await obj._schedule_store.async_load() == {"day": dt_util.now().date().isoformat()}
+        obj._tick(dt_util.now())
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert not ai and not said
+
+
+@pytest.mark.parametrize('reading', ['missing', 'unknown', 'unavailable', 'restored', 'assumed_state', 'nan', 'inf', 'bad'])
+async def test_scheduled_device_followup_never_claims_unverified_outcome(hass, freezer, reading):
+    entry = await _setup(hass)
+    sensor = 'sensor.test_temperature'
+    attrs = {'friendly_name': 'Test temperature', 'unit_of_measurement': '°C'}
+    hass.states.async_set(sensor, '18', attrs)
+    said = async_mock_service(hass, 'assist_satellite', 'announce')
+    api = await llm.async_get_api(hass, DOMAIN, llm.LLMContext(platform='t', context=None, language='en', assistant=None, device_id=None))
+    out = await api.async_call_tool(llm.ToolInput(tool_name='sentient_follow_up', tool_args={
+        'minutes': 1, 'about': 'the room warming', 'entity': sensor, 'above': 20,
+        'if_done': 'The room is warm.', 'if_not': 'The room is still cold.',
+    }))
+    assert out['follow_up']['about'] == 'the room warming'
+    if reading == 'missing':
+        hass.states.async_remove(sensor)
+    elif reading in ('restored', 'assumed_state'):
+        hass.states.async_set(sensor, '22', {**attrs, reading: True})
+    else:
+        hass.states.async_set(sensor, reading, attrs)
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(minutes=2))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert len(said) == 1
+    assert "couldn't verify" in said[0].data['message']
+    assert 'The room is warm.' not in said[0].data['message'] and 'The room is still cold.' not in said[0].data['message']
+    item = next(i for i in entry.runtime_data.timeline.items if i['kind'] == 'loop')
+    assert item['detail'] == 'follow-up · not verified'
+    assert not entry.runtime_data.loops.items
+
+
+@pytest.mark.parametrize('case,expected,detail', [
+    ('done', 'The room is warm.', 'follow-up · done'),
+    ('not_done', 'The room is still cold.', 'follow-up · not done'),
+    ('reminder', 'Remember the appointment.', 'follow-up'),
+    ('reported', 'The room warming: current reading — Test temperature is 21 °C.', 'follow-up'),
+    ('invalid_bound', "I couldn't verify the room warming from the device's reported state.", 'follow-up · not verified'),
+    ('invalid_report', "I couldn't verify the room warming from the device's reported state.", 'follow-up · not verified'),
+])
+async def test_followup_keeps_genuine_comparison_and_plain_reminder_semantics(hass, freezer, case, expected, detail):
+    entry = await _setup(hass)
+    sensor = 'sensor.test_temperature'
+    hass.states.async_set(sensor, '18' if case == 'not_done' else 'nan' if case == 'invalid_report' else '21',
+                          {'friendly_name': 'Test temperature', 'unit_of_measurement': '°C'})
+    said = async_mock_service(hass, 'assist_satellite', 'announce')
+    args = {'minutes': 1, 'about': 'the room warming', 'entity': sensor, 'above': 20,
+            'if_done': 'The room is warm.', 'if_not': 'The room is still cold.'}
+    if case == 'reminder':
+        args = {'minutes': 1, 'about': 'the appointment', 'if_done': 'Remember the appointment.'}
+    elif case in ('reported', 'invalid_report'):
+        args.pop('above')
+    elif case == 'invalid_bound':
+        args['above'] = float('nan')
+    await hass.services.async_call(DOMAIN, 'follow_up', args, blocking=True, return_response=True)
+    freezer.tick(timedelta(minutes=2))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert len(said) == 1 and said[0].data['message'] == expected
+    item = next(i for i in entry.runtime_data.timeline.items if i['kind'] == 'loop')
+    assert item['detail'] == detail
