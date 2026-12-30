@@ -15,6 +15,7 @@
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "在 3D 房屋中，正在繪製路線的人不會再同時顯示為站在攝影機的視野裡。",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "背景 AI 試驗在資源允許時執行，並設有避免卡住的監控機制。0 表示沒有固定的每日上限。",
  "Structured background AI is learning only; its answers are not used.": "結構化背景 AI 僅學習；不使用它的回答。",
+ "Background AI is learning only; its answers are not used.": "背景 AI 僅學習；不使用它的回答。",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}：{b}/{c} 個有效格式，{d}/{e} 個一致決策，p95 {f} 毫秒",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "語音衛星啟用時，背景 AI 會沿用原有供應商，並且一次只啟動一項替代工作。",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "如果漏收 MQTT 訊息，Sentient 會重用現有的 Frigate 事件摘要，避免不必要的 AI 呼叫。",
@@ -2487,5 +2488,15 @@
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "放置尺寸經測量的花園內部地面層和露台，分別設定高度與地面材質。",
  "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "即使其他衝突的讀數已隱藏或無法使用，當前室溫仍使用一個有近期讀數的已授權感測器。",
  "House Health refreshes current processor and memory load without repeating the full house check.": "房屋健康狀態會重新整理目前的處理器和記憶體負載，而無需重複完整的房屋檢查。",
- "Same as the rest": "與其餘部分相同"
+ "Same as the rest": "與其餘部分相同",
+ "Place a fence beside a raised edge": "在較高的邊緣旁放置圍欄",
+ "Fence type": "圍欄類型",
+ "Choose a clear straight span on the higher level. The plan previews the decorative fence, leaving stairs and gates clear.": "在較高的地面層選擇一段無障礙的直線區域。平面圖會預覽裝飾圍欄，並讓階梯與閘門保持暢通。",
+ "Fence position": "圍欄位置",
+ "Choose a span": "選擇區段",
+ "Place fence here": "在此放置圍欄",
+ "No clear straight span found for this fence.": "未找到適合此圍欄的無障礙直線區段。",
+ "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.": "預覽並在花園無障礙的較高邊緣旁放置裝飾圍欄，讓模型中的閘門和階梯保持暢通。",
+ "Local AI learning can compare real single-language briefings without replacing the spoken answer.": "本機 AI 學習可比較實際的單一語言簡報，而不會替換語音回答。",
+ "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "分組攝影機回顧不再將無關事件的縮圖或影片片段附加為整份摘要的證據。"
 }

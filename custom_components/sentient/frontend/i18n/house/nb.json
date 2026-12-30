@@ -15,6 +15,7 @@
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "I 3D-huset vises ikke lenger en person som får ruten sin tegnet, samtidig stående i et kameras synsfelt.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "KI-prøver i bakgrunnen kjører når ressursene tillater det, med vern mot fastlåsing. 0 betyr ingen fast dagsgrense.",
  "Structured background AI is learning only; its answers are not used.": "Strukturert KI i bakgrunnen lærer bare; svarene brukes ikke.",
+ "Background AI is learning only; its answers are not used.": "KI i bakgrunnen lærer bare; svarene brukes ikke.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} gyldige formater, {d}/{e} like beslutninger, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "Bakgrunns-KI bruker den vanlige leverandøren når en talesatellitt er aktiv, og starter bare én alternativ oppgave om gangen.",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient gjenbruker et eksisterende Frigate-sammendrag hvis MQTT-meldingen ikke kom frem, slik at et unødvendig KI-kall unngås.",
@@ -2487,5 +2488,15 @@
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "Plasser oppmålte indre hagenivåer og terrasser med egne høyder og overflater.",
  "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "Gjeldende romtemperaturer bruker én godkjent sensor med en nylig måling, selv når andre motstridende målinger er skjult eller utilgjengelige.",
  "House Health refreshes current processor and memory load without repeating the full house check.": "Husets helsetilstand oppdaterer gjeldende prosessor- og minnebelastning uten å gjenta hele hussjekken.",
- "Same as the rest": "Som resten"
+ "Same as the rest": "Som resten",
+ "Place a fence beside a raised edge": "Plasser et gjerde ved en hevet kant",
+ "Fence type": "Gjerdetype",
+ "Choose a clear straight span on the higher level. The plan previews the decorative fence, leaving stairs and gates clear.": "Velg en fri, rett strekning på det høyere nivået. Planen viser det dekorative gjerdet og holder trapper og porter fri.",
+ "Fence position": "Gjerdets plassering",
+ "Choose a span": "Velg en strekning",
+ "Place fence here": "Plasser gjerdet her",
+ "No clear straight span found for this fence.": "Fant ingen fri, rett strekning for dette gjerdet.",
+ "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.": "Forhåndsvis og plasser dekorative gjerder ved frie, hevede hagekanter, slik at porter og trapper holdes fri i modellen.",
+ "Local AI learning can compare real single-language briefings without replacing the spoken answer.": "Lokal KI-læring kan sammenligne reelle orienteringer på ett språk uten å erstatte det muntlige svaret.",
+ "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "Grupperte kameragjennomganger legger ikke lenger ved miniatyrbilder eller klipp fra en uvedkommende hendelse som bevis for hele sammendraget."
 }

@@ -15,6 +15,7 @@
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "In het 3D-huis wordt iemand van wie de route wordt getekend niet langer ook stilstaand in het beeld van een camera getoond.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Achtergrond-AI-proeven draaien wanneer er genoeg middelen zijn, met beveiliging tegen vastlopen. 0 betekent geen vaste daglimiet.",
  "Structured background AI is learning only; its answers are not used.": "Gestructureerde achtergrond-AI leert alleen; de antwoorden worden niet gebruikt.",
+ "Background AI is learning only; its answers are not used.": "Achtergrond-AI leert alleen; de antwoorden worden niet gebruikt.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} geldige formaten, {d}/{e} overeenkomende beslissingen, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "Achtergrond-AI gebruikt de gebruikelijke provider wanneer een spraaksatelliet actief is en start slechts één alternatieve taak tegelijk.",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient hergebruikt een bestaande Frigate-samenvatting als het MQTT-bericht is gemist, zodat een onnodige AI-aanroep wordt vermeden.",
@@ -2487,5 +2488,15 @@
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "Plaats nauwkeurig gemeten binnenniveaus en terrassen in de tuin met eigen hoogtes en grondafwerkingen.",
  "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "Actuele kamertemperaturen gebruiken één geautoriseerde sensor met een recente meting, zelfs als andere tegenstrijdige metingen verborgen of niet beschikbaar zijn.",
  "House Health refreshes current processor and memory load without repeating the full house check.": "Woninggezondheid ververst de huidige processor- en geheugenbelasting zonder de volledige woningcontrole te herhalen.",
- "Same as the rest": "Zoals de rest"
+ "Same as the rest": "Zoals de rest",
+ "Place a fence beside a raised edge": "Een hek naast een verhoogde rand plaatsen",
+ "Fence type": "Type hek",
+ "Choose a clear straight span on the higher level. The plan previews the decorative fence, leaving stairs and gates clear.": "Kies een vrije rechte strook op het hogere niveau. De plattegrond toont een voorbeeld van het decoratieve hek en houdt trappen en poorten vrij.",
+ "Fence position": "Positie van het hek",
+ "Choose a span": "Kies een strook",
+ "Place fence here": "Plaats het hek hier",
+ "No clear straight span found for this fence.": "Geen vrije rechte strook gevonden voor dit hek.",
+ "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.": "Bekijk een voorbeeld van decoratieve hekken en plaats ze naast vrije verhoogde tuinranden, zodat poorten en trappen in het model vrij blijven.",
+ "Local AI learning can compare real single-language briefings without replacing the spoken answer.": "Leren met lokale AI kan echte eentalige briefings vergelijken zonder het gesproken antwoord te vervangen.",
+ "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "Gegroepeerde camerabeoordelingen voegen niet langer een miniatuur of clip van een niet-gerelateerde gebeurtenis toe als bewijs voor de hele samenvatting."
 }

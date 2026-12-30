@@ -464,7 +464,17 @@ class BackgroundTrial:
             return
         schema = original_structure if isinstance(original_structure, dict) else data.get("structure")
         result = response.get("data") if isinstance(response, dict) else None
-        if not valid_output(schema, result):
+        # A one-language briefing legitimately asks for plain text, while
+        # a split spoken/written briefing asks for a structured pair. Neither
+        # a string nor a matching structure is evidence of factual accuracy.
+        plain_briefing = kind == "briefing" and original_structure is None and data.get("structure") is None
+
+        def valid_format(value):
+            if plain_briefing:
+                return isinstance(value, str) and bool(value.strip()) and len(value) <= 6000
+            return valid_output(schema, value)
+
+        if not valid_format(result):
             self.skip("invalid_reference")
             return
         prompt = data.get("instructions")
@@ -501,7 +511,9 @@ class BackgroundTrial:
         stamp = (owner._generation, getattr(rt.speech, "_privacy_generation", 0),
                  getattr(rt.speech, "_guest_generation", 0))
         job = {"entity_id": key[1], "task_name": f"Sentient: background trial {kind}",
-               "instructions": f"{prompt}\n{hint}" if hint else prompt, "structure": deepcopy(data["structure"])}
+               "instructions": f"{prompt}\n{hint}" if hint else prompt}
+        if not plain_briefing:
+            job["structure"] = deepcopy(data["structure"])
         owner._routing_alternative_busy = True
         dispatched = False
 
@@ -569,7 +581,7 @@ class BackgroundTrial:
                 async with asyncio.timeout(NO_RESULT_WATCHDOG_SECONDS):
                     answer = await owner._async_service(job)
                 value = answer.get("data") if isinstance(answer, dict) else None
-                valid = valid_output(schema, value)
+                valid = valid_format(value)
                 if valid and reference is not None:
                     agrees = decision(kind, schema, value) == reference
                 if valid and verifier and current() and resources_ready(owner.hass, rt) and not owner._voice_active():

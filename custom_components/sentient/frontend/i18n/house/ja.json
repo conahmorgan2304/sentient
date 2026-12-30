@@ -15,6 +15,7 @@
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "3Dの家で、経路が描かれている人が、同時にカメラの視野内に立っている姿でも表示されることはなくなりました。",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "バックグラウンドAIの試行はリソースに余裕があるときに実行し、停止防止の監視機能を備えています。0は固定の日次上限なしを意味します。",
  "Structured background AI is learning only; its answers are not used.": "構造化バックグラウンド AI は学習のみを行い、回答は使用されません。",
+ "Background AI is learning only; its answers are not used.": "バックグラウンド AI は学習のみを行い、回答は使用されません。",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} 有効な形式、{d}/{e} 判断一致、p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "音声サテライトが動作中はバックグラウンド AI が通常のプロバイダーを使用し、代替タスクは一度に一つだけ開始します。",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "MQTT メッセージを受信できなかった場合、Sentient は既存の Frigate レビューの要約を再利用し、不要な AI 呼び出しを避けます。",
@@ -2487,5 +2488,15 @@
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "高さと地面仕上げを個別に設定できる、寸法指定の庭内区画やテラスを配置します。",
  "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "現在の室温は、矛盾する他の測定値が非表示または利用不可でも、最近の測定を持つ許可済みセンサー1つを使用します。",
  "House Health refreshes current processor and memory load without repeating the full house check.": "家の状態チェックは家全体のチェックを繰り返さずに、現在のプロセッサーとメモリーの負荷を更新します。",
- "Same as the rest": "他の部分と同じ"
+ "Same as the rest": "他の部分と同じ",
+ "Place a fence beside a raised edge": "高くなった縁のそばにフェンスを配置",
+ "Fence type": "フェンスの種類",
+ "Choose a clear straight span on the higher level. The plan previews the decorative fence, leaving stairs and gates clear.": "高い段の空いている直線区間を選びます。階段や門をふさがない装飾フェンスを平面図でプレビューします。",
+ "Fence position": "フェンスの位置",
+ "Choose a span": "区間を選択",
+ "Place fence here": "ここにフェンスを配置",
+ "No clear straight span found for this fence.": "このフェンスを配置できる空いた直線区間が見つかりません。",
+ "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.": "庭の空いている高い縁に装飾フェンスをプレビューして配置し、モデル内の門や階段をふさがないようにします。",
+ "Local AI learning can compare real single-language briefings without replacing the spoken answer.": "ローカルAIの学習では、音声回答を置き換えずに実際の単一言語の案内を比較できます。",
+ "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "カメラのグループレビューでは、無関係なイベントのサムネイルや動画を要約全体の証拠として添付しなくなりました。"
 }

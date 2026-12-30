@@ -15,6 +15,7 @@
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "3D 집에서 경로가 그려지는 사람이 더 이상 카메라 시야에 서 있는 모습으로 함께 표시되지 않습니다.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "백그라운드 AI 시험은 리소스가 허용할 때 실행되며 멈춤 방지 기능이 있습니다. 0은 고정된 일일 한도가 없음을 뜻합니다.",
  "Structured background AI is learning only; its answers are not used.": "구조화 백그라운드 AI는 학습만 하며 응답은 사용되지 않습니다.",
+ "Background AI is learning only; its answers are not used.": "백그라운드 AI는 학습만 하며 응답은 사용되지 않습니다.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} 유효한 형식, {d}/{e} 일치한 결정, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "음성 위성 기기가 활성화되어 있으면 백그라운드 AI는 평소 제공자를 사용하며, 대체 작업은 한 번에 하나만 시작합니다.",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "MQTT 메시지를 놓친 경우 Sentient는 기존 Frigate 검토 요약을 재사용하여 불필요한 AI 호출을 방지합니다.",
@@ -2487,5 +2488,15 @@
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "정확한 치수로 정원 내부 단과 테라스를 배치하고 각각의 높이와 지면 마감재를 따로 지정하세요.",
  "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "현재 실내 온도는 다른 상충하는 측정값이 숨겨져 있거나 사용할 수 없어도 최근 측정값이 있는 승인된 센서 하나를 사용합니다.",
  "House Health refreshes current processor and memory load without repeating the full house check.": "집 상태는 집 전체 점검을 반복하지 않고 현재 프로세서와 메모리 부하를 갱신합니다.",
- "Same as the rest": "나머지와 동일"
+ "Same as the rest": "나머지와 동일",
+ "Place a fence beside a raised edge": "높은 가장자리 옆에 울타리 배치",
+ "Fence type": "울타리 종류",
+ "Choose a clear straight span on the higher level. The plan previews the decorative fence, leaving stairs and gates clear.": "높은 단에서 비어 있는 직선 구간을 선택하세요. 도면은 계단과 출입문을 비워 둔 장식용 울타리를 미리 보여 줍니다.",
+ "Fence position": "울타리 위치",
+ "Choose a span": "구간 선택",
+ "Place fence here": "여기에 울타리 배치",
+ "No clear straight span found for this fence.": "이 울타리를 놓을 수 있는 빈 직선 구간이 없습니다.",
+ "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.": "정원의 비어 있는 높은 가장자리 옆에 장식용 울타리를 미리 보고 배치하여 모델의 출입문과 계단을 막지 않습니다.",
+ "Local AI learning can compare real single-language briefings without replacing the spoken answer.": "로컬 AI 학습은 음성 답변을 대체하지 않고 실제 단일 언어 브리핑을 비교할 수 있습니다.",
+ "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "그룹 카메라 검토는 더 이상 관련 없는 이벤트의 썸네일이나 영상 클립을 전체 요약의 증거로 첨부하지 않습니다."
 }

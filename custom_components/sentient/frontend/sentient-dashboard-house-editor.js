@@ -10,7 +10,7 @@ import { INDOORS, OUTDOORS } from "./sentient-dashboard-house-machines.js";
 import { COLOURS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual } from "./sentient-dashboard-house-furniture.js";
 import { candidates, canWork, choices, linksOf, metersOf, starters, sunAt } from "./sentient-dashboard-house-live.js";
 import { followed, inLens, lineUp, listen } from "./sentient-dashboard-house-people.js";
-import { MAX_CORNERS, validOutline, cornersOf, flightsOf, gardenSection, gardenInset, forgetGround, groundOf, holds, inShape, outlineOf, railsOf, sideAt, split, stepChoices, waysOf, precisePieceSpot } from "./sentient-dashboard-house-ground.js";
+import { MAX_CORNERS, validOutline, cornersOf, flightsOf, gardenSection, gardenInset, forgetGround, groundOf, holds, inShape, outlineOf, railsOf, sideAt, split, stepChoices, edgeFenceChoices, waysOf, precisePieceSpot } from "./sentient-dashboard-house-ground.js";
 import { EDITOR_CSS, useFont } from "./sentient-dashboard-house-style.js";
 const KINDS = [
   ["kitchen", "Kitchen"],
@@ -160,6 +160,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     cornerRoom = null,
     chosenCorner = null,
     stepPicking = null,
+    fencePicking = null,
     insetPreview = null,
     follow = true,
     undo = [],
@@ -378,6 +379,27 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       mode="things";sel={t:"item",id};stepPicking=null;
     });
   }
+  const FENCE_KINDS=["woodfence","picket","metalrail","stonewall"];
+  const fenceChoices=(r,kind)=>edgeFenceChoices(P,r,FURNITURE[kind][2],[...standing(),...P.items.filter(q=>!isFurniture(q)),...P.stairs],ground());
+  function fenceControls(r) {
+    if(P.items.length>=400||!here().some(q=>q.out&&base(q)===base(r)&&yardUp(q)<yardUp(r))) return "";
+    if(fencePicking?.id!==r.id) return '<div class="row"><button data-e="choose-fence">Place a fence beside a raised edge</button></div>';
+    fencePicking.choices=fenceChoices(r,fencePicking.kind);
+    fencePicking.index=null;
+    const type=`<label>Fence type<select data-fence-kind>${FENCE_KINDS.map(k=>`<option value="${k}" ${k===fencePicking.kind?"selected":""}>${FURNITURE[k][0]}</option>`).join("")}</select></label>`;
+    return `<p>Choose a clear straight span on the higher level. The plan previews the decorative fence, leaving stairs and gates clear.</p>${type}${fencePicking.choices.length?`<label>Fence position<select data-fence-choice><option value="">Choose a span</option>${fencePicking.choices.map((q,i)=>`<option value="${i}" data-no-i18n>${i+1} · ${m2(q.length)} m</option>`).join("")}</select></label><div class="row"><button data-e="place-fence" disabled>Place fence here</button></div>`:"<p>No clear straight span found for this fence.</p>"}<div class="row"><button data-e="cancel-fence">Cancel</button></div>`;
+  }
+  function placeFence() {
+    const choice=fencePicking?.choices[fencePicking.index],r=byId(fencePicking?.id),kind=fencePicking?.kind;
+    if(!choice||!r||!FENCE_KINDS.includes(kind)||P.items.length>=400) return;
+    const fresh=fenceChoices(r,kind).find(q=>q.turn===choice.turn&&q.r.every((v,i)=>v===choice.r[i]));
+    if(!fresh) {panel();draw();return;}
+    act(()=>{
+      const id="i"+uid();
+      P.items.push({id,kind,f,r:fresh.r,...(fresh.turn&&{turn:fresh.turn})});
+      mode="furniture";sel={t:"item",id};fencePicking=null;
+    });
+  }
   /* new steps go where higher and lower ground meet: against the middle of the longest such edge without any */
   function stepSpot(w, d) {
     const G = ground(),
@@ -485,6 +507,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   /* ---------- Keeping it ---------- */
   const mark = () => {
     insetPreview=null;
+    if(fencePicking) fencePicking.index=null;
     before ??= JSON.stringify(P);
   };
   function commit() {
@@ -1058,6 +1081,8 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     const step=stepPicking?.choices[stepPicking.index];
     if(step&&mode==="rooms"&&cur?.id===stepPicking.id) g+=box(step.r,"it sel",'data-step-preview="" style="stroke-dasharray:5 3;pointer-events:none"');
     if(insetPreview&&mode==="rooms"&&cur?.id===insetPreview.id) g+=box(insetPreview.r,"it sel",'data-inset-preview="" style="stroke-dasharray:5 3;pointer-events:none"');
+    const fence=fencePicking?.choices[fencePicking.index];
+    if(fence&&mode==="rooms"&&cur?.id===fencePicking.id) g+=box(fence.r,"it sel",'data-fence-preview="" style="stroke-dasharray:5 3;pointer-events:none"');
     svg.innerHTML = `${h}${g}<text x="${W / 2}" y="17" class="way">Front of the house</text><text x="${W / 2}" y="${V - 8}" class="way">Back of the house</text>`;
   }
 
@@ -1326,6 +1351,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if (cornerRoom !== o?.id || mode !== "rooms") cornerRoom = null;
     if (chosenCorner?.id !== o?.id || mode !== "rooms") chosenCorner = null;
     if(stepPicking?.id!==o?.id||mode!=="rooms") stepPicking=null;
+    if(fencePicking?.id!==o?.id||mode!=="rooms") fencePicking=null;
     const [loose, unlit] = [
         [stock.cameras, P.cameras],
         [stock.lamps, P.lamps],
@@ -1359,7 +1385,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         o.of
           ? ""
           : `<div class="nums"><label>Home Assistant area<select data-s="area"><option value="">None</option>${areas.map(([id, n]) => `<option value="${esc(id)}" ${id === o.area ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label><label>Furnished as<select data-s="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === o.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>`
-      }${mains.length ? `<div class="nums"><label>Part of<select data-s="of"><option value="">A garden of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div>` : ""}${levelControls(o)}${stepControls(o)}${o.of ? "" : lightsHere(base(o))}`;
+      }${mains.length ? `<div class="nums"><label>Part of<select data-s="of"><option value="">A garden of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div>` : ""}${levelControls(o)}${stepControls(o)}${fenceControls(o)}${o.of ? "" : lightsHere(base(o))}`;
     } else if (sel.t === "room") {
       const [a, b, c, d] = o.r,
         mains = P.rooms.filter((r) => !r.of && r !== o && r.f === o.f && !r.out);
@@ -2034,7 +2060,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       mark();
       setNum(k, k === "wide" || k === "wide2" || k === "north" ? v + d * 5 : ["tilt", "aim", "tilt2", "aim2"].includes(k) ? v + d * 2 : Math.round((v + d * (k === "far" ? 0.5 : 0.1)) * 20) / 20);
       commit();
-      if(stepPicking) {panel();return draw();}
+      if(stepPicking||fencePicking) {panel();return draw();}
       const i = q$(`[data-v=${k}]`);
       if (k === "north") {
         panel();
@@ -2208,9 +2234,12 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
           fit = true;
         });
       },
-      "choose-step": () => { const top=q$("#e-panel").scrollTop;stepPicking={id:o.id,choices:[],index:null};panel();q$("#e-panel").scrollTop=top;draw(); },
+      "choose-step": () => { const top=q$("#e-panel").scrollTop;fencePicking=null;stepPicking={id:o.id,choices:[],index:null};panel();q$("#e-panel").scrollTop=top;draw(); },
       "cancel-step": () => {stepPicking=null;panel();draw();},
       "place-step": placeStep,
+      "choose-fence": () => { const top=q$("#e-panel").scrollTop;stepPicking=null;fencePicking={id:o.id,kind:"metalrail",choices:[],index:null};panel();q$("#e-panel").scrollTop=top;draw(); },
+      "cancel-fence": () => {fencePicking=null;panel();draw();},
+      "place-fence": placeFence,
       steps: () =>
         act(() => {
           const id = "x" + uid();
@@ -2460,6 +2489,17 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         q$("[data-piece-z]").value=+((r.r[3]-r.r[1])/2).toFixed(3);
       }
       return;
+    }
+    if(x.dataset.fenceKind!==undefined) {
+      if(!fencePicking||!FENCE_KINDS.includes(x.value)) return;
+      const top=q$("#e-panel").scrollTop;
+      fencePicking.kind=x.value;panel();q$("#e-panel").scrollTop=top;return draw();
+    }
+    if(x.dataset.fenceChoice!==undefined) {
+      if(!fencePicking) return;
+      fencePicking.index=x.value===""?null:+x.value;
+      q$("[data-e=place-fence]").disabled=!fencePicking.choices[fencePicking.index];
+      return draw();
     }
     if (x.dataset.stepChoice !== undefined) {
       if(!stepPicking) return;

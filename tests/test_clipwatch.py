@@ -12,6 +12,7 @@ import pytest
 from homeassistant.config_entries import ConfigEntryDisabler
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.helpers import llm
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
 
 from custom_components.sentient.const import DOMAIN
@@ -369,3 +370,94 @@ async def test_check_now_reads_frigates_summary_for_every_chosen_camera(hass: Ho
     assert set(out["cameras"]) == {"gate", "front_door"}
     assert out["cameras"]["front_door"] == {"skipped": "no Frigate summary"}
     assert entry.runtime_data.clipwatch.items[0]["summary"].startswith("A van stopped at the gate")
+
+
+@pytest.mark.parametrize("detections", [["ev1"], ["ev1", "ev2"], []])
+async def test_review_summary_uses_exact_event_links_only(hass, tmp_path, detections):
+    from custom_components.sentient.incidents import public_evidence
+    from tests.test_popups import _tablet
+
+    hass.states.async_set("camera.gate", "idle", {"friendly_name": "Gate"})
+    entry = await _setup(hass, tmp_path, **WATCH, clip_source="frigate", clip_notify="all",
+                         clip_whose=True, security_incidents=True, tablet_popups=True)
+    rt = entry.runtime_data
+    ai = _ai(hass, {})
+    phone = async_mock_service(hass, "notify", "mobile_app_my_phone")
+    tablet = _tablet(hass)
+    raw = json.loads(_review(metadata={"shortSummary": "A person walked past the gate",
+                                      "potential_threat_level": 0}).payload)["after"]
+    raw.update(start_time=dt_util.utcnow().timestamp() - 20, end_time=dt_util.utcnow().timestamp() - 8)
+    raw["data"]["detections"] = detections
+    with patch.object(rt.visitors, "summary_arrived") as visitor:
+        result = await rt.clipwatch.async_watch(raw, frigate_summary=True)
+        await hass.async_block_till_done()
+    item = result["recorded"]
+    assert not ai and len(phone) == len(tablet) == 1
+    exact = len(detections) == 1
+    expected = "/api/frigate/notifications/ev1/thumbnail.jpg" if exact else ""
+    assert item["event_bound"] is exact and item["event"] == ("ev1" if exact else None)
+    assert tablet[0].data["image"] == expected
+    assert phone[0].data["data"].get("image", "") == expected
+    assert ("actions" in phone[0].data["data"]) is exact
+    assert rt.clipwatch.summaries()["recent"][0].get("thumbnail", "") == expected
+    assert rt.screen.cards[0]["camera"] == ("camera.gate" if exact else None)
+    assert next(row for row in rt.timeline.items if row["kind"] == "clip").get("event") == item["event"]
+    evidence = next(row for incident in rt.incidents.items for row in incident["evidence"] if row["kind"] == "clip")
+    assert evidence.get("event_id") == item["event"]
+    assert evidence.get("_review_id") == (None if exact else "rev1")
+    assert "_review_id" not in public_evidence(evidence)
+    if exact:
+        visitor.assert_called_once_with(item)
+    else:
+        visitor.assert_not_called()
+        before = sum(len(i["evidence"]) for i in rt.incidents.items)
+        rt.incidents.add("camera.gate", item["summary"], "clip", evidence="inferred",
+                         when=dt_util.utcnow(), review_id="rev1")
+        assert sum(len(i["evidence"]) for i in rt.incidents.items) == before
+
+        # Older persisted summaries had a first event ID even when unbound.
+        # Replaying their notification or reading their sensor must not revive it.
+        item["event"] = "ev1"
+        rt.clipwatch._notify(item, item["summary"])
+        await hass.async_block_till_done()
+        assert phone[-1].data["data"].get("image", "") == "" and "actions" not in phone[-1].data["data"]
+        assert "thumbnail" not in rt.clipwatch.summaries()["recent"][0]
+        item.pop("event_bound")
+        assert "thumbnail" not in rt.clipwatch.summaries()["recent"][0]
+
+
+@pytest.mark.parametrize("change", ["none", "exact_competitor", "other_source", "unverified", "other_time", "other_text"])
+async def test_legacy_grouped_incident_link_is_hidden_only_with_matching_provenance(hass, tmp_path, change):
+    from custom_components.sentient.frigate_source import camera_source, origin
+
+    entry = await _setup(hass, tmp_path, **WATCH, security_incidents=True)
+    rt = entry.runtime_data
+    when = dt_util.utcnow() - timedelta(seconds=20)
+    camera = "camera.gate"
+    legacy = {"camera": "gate", "time": when.isoformat(), "event": "ev1",
+              "summary": "A grouped review.", "event_bound": False,
+              "origin": origin(camera_source(hass, camera))}
+    rt.clipwatch.items = [legacy]
+    if change == "exact_competitor":
+        rt.clipwatch.items.append({**legacy, "event_bound": True})
+    elif change == "other_source":
+        legacy["origin"] = "0" * 64
+    elif change == "unverified":
+        legacy.pop("origin")
+    elif change == "other_time":
+        legacy["time"] = (when - timedelta(seconds=1)).isoformat()
+    elif change == "other_text":
+        legacy["summary"] = "Different description."
+    # Reproduce the previous on-disk shape: first event ID erroneously stored
+    # on a grouped clip's inferred incident row. Separate genuine detection
+    # evidence for that event must still be available.
+    incident = rt.incidents.add(camera, "A grouped review.", "clip", evidence="inferred", when=when, event_id="ev1")
+    rt.incidents.add(camera, "Person reported", "event", when=when, event_id="ev1")
+    before = [dict(e) for e in incident["evidence"]]
+    evidence = rt.incidents.recent()[0]["evidence"]
+    clip = next(row for row in evidence if row["kind"] == "clip")
+    actual = next(row for row in evidence if row["kind"] == "event")
+    assert clip["text"] == "A grouped review."
+    assert clip["event_id"] == (None if change == "none" else "ev1")
+    assert actual["event_id"] == "ev1"
+    assert incident["evidence"] == before  # no historical data migration or mutation

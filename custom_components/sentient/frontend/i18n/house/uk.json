@@ -15,6 +15,7 @@
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "У 3D-будинку людину, чий шлях малюється, більше не показано водночас і нерухомою в полі зору камери.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Фонові випробування ШІ виконуються за наявності ресурсів із захистом від зависання. 0 означає відсутність фіксованого денного ліміту.",
  "Structured background AI is learning only; its answers are not used.": "Структурований фоновий ШІ лише навчається; його відповіді не використовуються.",
+ "Background AI is learning only; its answers are not used.": "Фоновий ШІ лише навчається; його відповіді не використовуються.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} правильних форматів, {d}/{e} узгоджених рішень, p95 {f} мс",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "Фоновий ШІ використовує звичного постачальника, поки голосовий супутник активний, і запускає лише одне альтернативне завдання одночасно.",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient повторно використовує наявний опис події Frigate, якщо повідомлення MQTT не надійшло, уникаючи зайвого виклику ШІ.",
@@ -2487,5 +2488,15 @@
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "Розміщуйте виміряні внутрішні рівні саду й тераси з окремими висотами та покриттями.",
  "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "Поточна температура кімнати використовує один дозволений датчик зі свіжим показанням, навіть якщо інші суперечливі показання приховані або недоступні.",
  "House Health refreshes current processor and memory load without repeating the full house check.": "Стан здоров’я будинку оновлює поточне навантаження процесора й пам’яті без повторної повної перевірки будинку.",
- "Same as the rest": "Так само, як решта"
+ "Same as the rest": "Так само, як решта",
+ "Place a fence beside a raised edge": "Розмістити огорожу поруч із підвищеним краєм",
+ "Fence type": "Тип огорожі",
+ "Choose a clear straight span on the higher level. The plan previews the decorative fence, leaving stairs and gates clear.": "Виберіть вільну пряму ділянку на вищому рівні. План показує попередній вигляд декоративної огорожі, залишаючи сходи й ворота вільними.",
+ "Fence position": "Положення огорожі",
+ "Choose a span": "Виберіть ділянку",
+ "Place fence here": "Розмістити огорожу тут",
+ "No clear straight span found for this fence.": "Не знайдено вільної прямої ділянки для цієї огорожі.",
+ "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.": "Переглядайте та розміщуйте декоративні огорожі поруч із вільними підвищеними краями саду, залишаючи ворота й сходи у моделі незаблокованими.",
+ "Local AI learning can compare real single-language briefings without replacing the spoken answer.": "Навчання локального ШІ може порівнювати реальні одномовні зведення, не замінюючи голосову відповідь.",
+ "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "Згруповані огляди камер більше не прикріплюють мініатюру чи відеокліп непов’язаної події як доказ для всього зведення."
 }

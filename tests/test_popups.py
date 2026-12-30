@@ -105,7 +105,12 @@ async def test_an_old_or_ordinary_summary(hass: HomeAssistant):
     now = dt_util.utcnow().isoformat()
     assert shown.clip({"time": now, "camera": "gate", "summary": "A van stopped.", "kind": "visitor", "threat": 0})
     await hass.async_block_till_done()
-    assert hallway[0].data["type"] == "info" and hallway[0].data["image"] == "/api/camera_proxy/camera.gate"
+    assert hallway[0].data["type"] == "info" and hallway[0].data["image"] == ""
+    # Legacy grouped rows retained their first detection ID. It is not a link.
+    assert shown.clip({"time": now, "camera": "gate", "summary": "Two people passed.",
+                       "kind": "visitor", "event": "ev1", "event_bound": False})
+    await hass.async_block_till_done()
+    assert hallway[-1].data["image"] == ""
     assert not Popups(hass, {}, lambda: None).clip({"time": now, "camera": "gate", "summary": "A van."})
 
 

@@ -15,6 +15,7 @@
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "ในบ้าน 3 มิติ คนที่กำลังวาดเส้นทางให้จะไม่แสดงเป็นภาพยืนอยู่ในมุมมองกล้องพร้อมกันอีกต่อไป",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "การทดลอง AI เบื้องหลังทำงานเมื่อทรัพยากรเอื้ออำนวย พร้อมระบบป้องกันการค้าง 0 หมายถึงไม่มีขีดจำกัดรายวันตายตัว",
  "Structured background AI is learning only; its answers are not used.": "AI เบื้องหลังแบบมีโครงสร้างกำลังเรียนรู้เท่านั้น ไม่ได้นำคำตอบไปใช้",
+ "Background AI is learning only; its answers are not used.": "AI เบื้องหลังกำลังเรียนรู้เท่านั้น ไม่ได้นำคำตอบไปใช้",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: รูปแบบถูกต้อง {b}/{c}, การตัดสินใจตรงกัน {d}/{e}, p95 {f} มิลลิวินาที",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "AI เบื้องหลังใช้ผู้ให้บริการเดิมเมื่ออุปกรณ์เสียงกำลังทำงาน และเริ่มงานทางเลือกเพียงครั้งละหนึ่งงาน",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient นำสรุปการตรวจสอบ Frigate ที่มีอยู่กลับมาใช้หากพลาดข้อความ MQTT เพื่อหลีกเลี่ยงการเรียก AI โดยไม่จำเป็น",
@@ -2487,5 +2488,15 @@
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "วางระดับพื้นที่ภายในสวนและลานตามขนาดที่วัดไว้ โดยกำหนดความสูงและวัสดุพื้นได้แยกกัน",
  "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "อุณหภูมิห้องปัจจุบันใช้เซ็นเซอร์ที่ได้รับอนุญาตหนึ่งตัวซึ่งมีข้อมูลล่าสุด แม้ว่าค่าที่ขัดแย้งจากตัวอื่นจะถูกซ่อนหรือไม่พร้อมใช้งาน",
  "House Health refreshes current processor and memory load without repeating the full house check.": "สุขภาพบ้านอัปเดตภาระโปรเซสเซอร์และหน่วยความจำปัจจุบันโดยไม่ตรวจสอบบ้านทั้งหมดซ้ำ",
- "Same as the rest": "เหมือนส่วนที่เหลือ"
+ "Same as the rest": "เหมือนส่วนที่เหลือ",
+ "Place a fence beside a raised edge": "วางรั้วข้างขอบพื้นที่ยกสูง",
+ "Fence type": "ประเภทรั้ว",
+ "Choose a clear straight span on the higher level. The plan previews the decorative fence, leaving stairs and gates clear.": "เลือกช่วงตรงที่ว่างบนระดับที่สูงกว่า แผนจะแสดงตัวอย่างรั้วตกแต่งโดยไม่กีดขวางบันไดและประตูรั้ว",
+ "Fence position": "ตำแหน่งรั้ว",
+ "Choose a span": "เลือกช่วง",
+ "Place fence here": "วางรั้วที่นี่",
+ "No clear straight span found for this fence.": "ไม่พบช่วงตรงที่ว่างสำหรับรั้วนี้",
+ "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.": "ดูตัวอย่างและวางรั้วตกแต่งข้างขอบสวนที่ยกสูงและว่าง โดยไม่กีดขวางประตูรั้วและบันไดในโมเดล",
+ "Local AI learning can compare real single-language briefings without replacing the spoken answer.": "การเรียนรู้ของ AI ในเครื่องสามารถเปรียบเทียบรายงานสรุปจริงในภาษาเดียวได้โดยไม่แทนที่คำตอบแบบเสียง",
+ "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "การตรวจสอบกล้องแบบกลุ่มจะไม่แนบภาพขนาดย่อหรือคลิปจากเหตุการณ์ที่ไม่เกี่ยวข้องเป็นหลักฐานของบทสรุปทั้งหมดอีกต่อไป"
 }

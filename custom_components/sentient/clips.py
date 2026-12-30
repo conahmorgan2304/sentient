@@ -152,7 +152,9 @@ class Clips:
         if len(entries) <= 1 and rt is not None and since is None and event_id is None and not question and (cw := getattr(rt, "clipwatch", None)) is not None and cw.enabled \
                 and self.camera_name(camera) in cw.cameras() and (seen := [row for row in cw.recent(self.camera_name(camera), 12)
                                     if not entries or row.get("origin") == origin(binding)]):
-            return {"already_watched": [{"when": i["local"], "what": i["summary"], "event_id": i.get("event") if i.get("event_bound", True) else None, **({"probably": i["whose"]} if i.get("whose") else {})}
+            from .clipwatch import exact_event_id
+
+            return {"already_watched": [{"when": i["local"], "what": i["summary"], "event_id": exact_event_id(i), **({"probably": i["whose"]} if exact_event_id(i) and i.get("whose") else {})}
                                         for i in seen[:8]],
                     "note": "Clips from this camera in the last 12 hours, newest first. Say only what's asked."}
         if not current():

@@ -145,6 +145,14 @@ def _summary(review: dict[str, Any]) -> str:
     return words.strip() if isinstance(words, str) else ""
 
 
+def exact_event_id(item):
+    """An explicit single-event binding, not a review's arbitrary first detection."""
+    from .security_events import safe_id
+
+    event = item.get("event")
+    return event if item.get("event_bound") is True and safe_id(event) else None
+
+
 def _plain(name: str) -> str:
     return name.strip().replace("_", " ").casefold()
 
@@ -696,7 +704,12 @@ class ClipWatch:
         detections = data.get("detections") or []
         if not isinstance(detections, list):
             return {"error": "invalid clip metadata"}
-        event = detections[0] if detections else None
+        from .security_events import safe_id
+
+        # A grouped review describes a camera/time span, not the first
+        # detection's clip or identity. Keep its own review ID for dedup.
+        event_bound = len(detections) == 1 and safe_id(detections[0])
+        event = detections[0] if event_bound else None
         rt = self._rt()
         if frigate_summary:
             meta = data.get("metadata") or {}
@@ -713,7 +726,7 @@ class ClipWatch:
                 self._sorting.add(key)
                 try:
                     answer.update(await self._second_look(camera, start, end, event, summary, kind, current, now,
-                                                          alone=len(detections) == 1))
+                                                          alone=event_bound))
                 finally:
                     self._sorting.discard(key)
         else:
@@ -740,7 +753,7 @@ class ClipWatch:
                         limited = True
                         self._skip("budget")
                         return None
-                    return await self._ask_ai(camera, a, b, event, current)
+                    return await self._ask_ai(camera, a, b, event, current, **({} if event_bound else {"identity": False}))
 
                 if metadata and metadata["end"] is not None:
                     from .clip_analysis import language_profile
@@ -769,7 +782,7 @@ class ClipWatch:
             self._last[camera] = now
         if not isinstance(answer, dict) or not isinstance(answer.get("summary"), str) or not answer["summary"].strip():
             return {"error": "no answer"}
-        result = self._record(camera, start, event, review.get("id"), answer, event_bound=len(detections) == 1, cover=cover and not frigate_summary)
+        result = self._record(camera, start, event, review.get("id"), answer, event_bound=event_bound, cover=cover and not frigate_summary)
         if post_alert_signature and not force:
             self._remember_post_alert_review(post_alert_signature, result["recorded"], stamp)
         return result
@@ -790,13 +803,14 @@ class ClipWatch:
         self._looked[camera] = now
         try:
             async with asyncio.timeout(SECOND_LOOK_WITHIN):
-                seen = await self._ask_ai(camera, start, end, event, current, note=note)
+                seen = await self._ask_ai(camera, start, end, event, current, note=note,
+                                          **({} if alone else {"identity": False}))
         except Exception as err:  # noqa: BLE001 - the note stands without it
             _LOGGER.debug("Sentient couldn't take a second look at %s: %s", camera, err)
             return {}
         if not isinstance(seen, dict) or seen.get("kind") not in KINDS:
             return {}
-        if seen.get("whose"):
+        if alone and seen.get("whose"):
             if kind == "suspicious" and not (seen.get("recognised") and alone):
                 return {"whose": seen["whose"]}  # a look alone, or someone with them: the warning stands
             return {"kind": "household", "whose": seen["whose"], "worth": False}
@@ -1056,13 +1070,15 @@ class ClipWatch:
     def _record(self, camera: str, start: float, event: str | None, review_id: str | None,
                 answer: dict[str, Any], *, event_bound: bool = True, cover: bool = False) -> dict[str, Any]:
         from .frigate_source import camera_source, origin
+        from .security_events import safe_id
 
         when = dt_util.utc_from_timestamp(start) if start else dt_util.utcnow()
         kind = answer.get("kind") if answer.get("kind") in KINDS else "visitor"
         summary = str(answer.get("summary")).strip().rstrip(".") + "."
         item = {"time": when.isoformat(), "camera": camera, "summary": summary, "kind": kind,
-                "worth": answer.get("worth") is True, "whose": answer.get("whose"), "event": event, "review": review_id,
-                "event_bound": event_bound}
+                "worth": answer.get("worth") is True, "whose": answer.get("whose") if event_bound else None,
+                "event": event if event_bound else None, "review": review_id, "event_bound": event_bound}
+        event = exact_event_id(item)
         if binding := camera_source(self.hass, camera):
             item["origin"] = origin(binding)
         if cover:
@@ -1079,13 +1095,14 @@ class ClipWatch:
         if (rt := self._rt()) is not None:
             rt.timeline.add("clip", text + who, "clip watched", camera=camera, event=event)
             if getattr(rt, "incidents", None) is not None:
-                rt.incidents.add(f"camera.{camera}", summary, "clip", evidence="inferred", when=when, event_id=event or review_id)
+                rt.incidents.add(f"camera.{camera}", summary, "clip", evidence="inferred", when=when, event_id=event,
+                                 **({"review_id": review_id} if event is None and safe_id(review_id) else {}))
             if getattr(rt, "security_events", None) is not None and event and event_bound:
                 rt.security_events.analysis(event, camera, answer)
         self._notify(item, text + who)
         if rt is not None and (popups := getattr(rt, "popups", None)) is not None:
             popups.clip(item)
-        if rt is not None and (visitors := getattr(rt, "visitors", None)) is not None:
+        if event and rt is not None and (visitors := getattr(rt, "visitors", None)) is not None:
             visitors.summary_arrived(item)  # a door visit waiting for Frigate's description of it
         return {"recorded": item}
 
@@ -1099,7 +1116,7 @@ class ClipWatch:
             return
         persona = self.options.get(CONF_PERSONA) or DEFAULT_PERSONA
         data: dict[str, Any] = {"tag": f"sentient-clip-{item['camera']}"}
-        if ev := item.get("event"):
+        if ev := exact_event_id(item):
             data["image"] = f"/api/frigate/notifications/{ev}/thumbnail.jpg"
             data["actions"] = [{"action": "URI", "title": "Play clip", "uri": clip_link(ev, item["camera"], None)}]
         msg = {"title": f"{persona} · {pretty(item['camera'])}", "message": text, "data": data}
@@ -1115,7 +1132,7 @@ class ClipWatch:
                         or item["camera"] not in self.cameras()):
                     return
                 payload = msg
-                if event := item.get("event"):  # each phone gets the clip link its own system can play
+                if event := exact_event_id(item):  # each phone gets the clip link its own system can play
                     action = {**msg["data"]["actions"][0], "uri": clip_link(event, item["camera"], app_platform(self.hass, app))}
                     payload = {**msg, "data": {**msg["data"], "actions": [action]}}
                 try:
@@ -1136,13 +1153,38 @@ class ClipWatch:
                 out.append({**i, "local": dt_util.as_local(dt_util.parse_datetime(i["time"])).strftime("%a %H:%M")})
         return out
 
+    def legacy_unbound_incident_keys(self):
+        """Identify old public incident links known to be from a grouped review.
+
+        Match the complete recorded tuple and current camera source. An exact
+        single-event row with the same tuple takes precedence. Never guess
+        provenance for old rows which predate the source/binding metadata.
+        """
+        from .frigate_source import camera_source, origin
+        from .security_events import safe_id
+
+        grouped, exact, sources = set(), set(), {}
+        for item in self.items:
+            camera, event = item.get("camera"), item.get("event")
+            stamp, summary = item.get("time"), item.get("summary")
+            if (not safe_id(camera) or not safe_id(event) or not isinstance(stamp, str)
+                    or not isinstance(summary, str) or type(item.get("event_bound")) is not bool):
+                continue
+            if camera not in sources:
+                sources[camera] = origin(camera_source(self.hass, camera))
+            if not sources[camera] or item.get("origin") != sources[camera]:
+                continue
+            key = (f"camera.{camera}", stamp, event, summary[:600])
+            (exact if item["event_bound"] else grouped).add(key)
+        return grouped - exact
+
     def summaries(self, hours: float = 24) -> dict[str, Any]:
         """What the summaries sensor shows: the newest summary per camera and the last ten, for dashboards and
         automations (in place of helpers an outside camera-AI automation used to fill). Never who it probably was:
         a dashboard is seen by guests too."""
         def shown(i: dict[str, Any]) -> dict[str, Any]:
             out = {k: i.get(k) for k in ("time", "local", "camera", "summary", "kind", "worth", "threat")}  # threat is None when nothing rated it
-            if ev := i.get("event"):
+            if ev := exact_event_id(i):
                 out["thumbnail"] = f"/api/frigate/notifications/{ev}/thumbnail.jpg"
             return out
 

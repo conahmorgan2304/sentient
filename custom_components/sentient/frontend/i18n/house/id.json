@@ -15,6 +15,7 @@
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "Di rumah 3D, orang yang jalurnya digambar tidak lagi ditampilkan juga berdiri di pandangan kamera.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Uji AI latar berjalan saat sumber daya memungkinkan, dengan pengaman agar tidak macet. 0 berarti tidak ada batas harian tetap.",
  "Structured background AI is learning only; its answers are not used.": "AI latar belakang terstruktur hanya belajar; jawabannya tidak digunakan.",
+ "Background AI is learning only; its answers are not used.": "AI latar belakang hanya belajar; jawabannya tidak digunakan.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} format valid, {d}/{e} keputusan cocok, p95 {f} md",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "AI latar belakang tetap menggunakan penyedia biasa saat satelit suara aktif, dan hanya memulai satu tugas alternatif dalam satu waktu.",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient menggunakan kembali ringkasan tinjauan Frigate yang sudah ada jika pesan MQTT terlewat, sehingga menghindari panggilan AI yang tidak perlu.",
@@ -2487,5 +2488,15 @@
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "Tempatkan level dan teras di bagian dalam taman dengan ukuran terukur, ketinggian, dan lapisan permukaan yang independen.",
  "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "Suhu ruangan saat ini menggunakan satu sensor resmi dengan pembacaan terkini, meskipun pembacaan lain yang bertentangan tersembunyi atau tidak tersedia.",
  "House Health refreshes current processor and memory load without repeating the full house check.": "Kesehatan Rumah memperbarui beban prosesor dan memori terkini tanpa mengulangi pemeriksaan seluruh rumah.",
- "Same as the rest": "Sama seperti bagian lainnya"
+ "Same as the rest": "Sama seperti bagian lainnya",
+ "Place a fence beside a raised edge": "Tempatkan pagar di samping tepi yang lebih tinggi",
+ "Fence type": "Jenis pagar",
+ "Choose a clear straight span on the higher level. The plan previews the decorative fence, leaving stairs and gates clear.": "Pilih bagian lurus yang bebas pada level lebih tinggi. Denah menampilkan pratinjau pagar dekoratif sambil membiarkan tangga dan gerbang tetap bebas.",
+ "Fence position": "Posisi pagar",
+ "Choose a span": "Pilih bagian",
+ "Place fence here": "Tempatkan pagar di sini",
+ "No clear straight span found for this fence.": "Tidak ditemukan bagian lurus yang bebas untuk pagar ini.",
+ "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.": "Pratinjau dan tempatkan pagar dekoratif di samping tepi taman yang lebih tinggi dan bebas, dengan gerbang serta tangga tetap tidak terhalang pada model.",
+ "Local AI learning can compare real single-language briefings without replacing the spoken answer.": "Pembelajaran AI lokal dapat membandingkan pengarahan nyata dalam satu bahasa tanpa mengganti jawaban lisan.",
+ "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "Ulasan kamera yang dikelompokkan tidak lagi melampirkan gambar mini atau klip peristiwa yang tidak terkait sebagai bukti seluruh ringkasan."
 }

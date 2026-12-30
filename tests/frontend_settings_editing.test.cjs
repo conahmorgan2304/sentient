@@ -321,6 +321,7 @@ test("learn-only background trial is visible and checking its counts sends no te
   await page.locator('[data-act="routecalstatus"]').click();
   const status = page.locator('#routingcalstatus');
   await page.waitForFunction(() => window.__panel.shadowRoot.getElementById('routingcalstatus').textContent.includes('learning only'));
+  assert.match(await status.textContent(), /Background AI is learning only; its answers are not used\./);
   assert.match(await status.textContent(), /2\/∞/);
   assert.match(await status.textContent(), /1\/2 valid formats, 1\/2 decisions agreed, p95 17399 ms/);
   assert.match(await status.textContent(), /the story of the day: 5\/20 real comparisons; local checks 4\/4 original, 3\/4 alternative; reviews 0\/0 accepted. Format, decision or local evidence check failed/);

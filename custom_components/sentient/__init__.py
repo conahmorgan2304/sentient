@@ -773,6 +773,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     incidents = Incidents(hass, entry.entry_id, options)
     incidents.on_authority = lambda text: timeline.add("mind", text, "cognitive core")
     incidents.faces = faces  # a face Frigate named is evidence of who it was, for the core's judgement
+    incidents.clipwatch = clipwatch
     await incidents.async_start()
     entry.async_on_unload(incidents.async_stop)
     from .focus import Focus

@@ -15,6 +15,7 @@
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "Ve 3D domě se osoba, jejíž cesta se kreslí, už neukazuje zároveň jako stojící v záběru kamery.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Zkoušky AI na pozadí běží, když to prostředky dovolí, s pojistkou proti zamrznutí. 0 znamená bez pevného denního limitu.",
  "Structured background AI is learning only; its answers are not used.": "Strukturovaná AI na pozadí se pouze učí; její odpovědi se nepoužívají.",
+ "Background AI is learning only; its answers are not used.": "AI na pozadí se pouze učí; její odpovědi se nepoužívají.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} platných formátů, {d}/{e} shodných rozhodnutí, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "AI na pozadí používá běžného poskytovatele, když je hlasový satelit aktivní, a spouští vždy jen jednu alternativní úlohu.",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Pokud zpráva MQTT nedorazí, Sentient znovu použije existující souhrn události Frigate a vyhne se zbytečnému volání AI.",
@@ -2487,5 +2488,15 @@
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "Umístěte vyměřené vnitřní zahradní úrovně a terasy s vlastní výškou a povrchem.",
  "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "Aktuální teploty místností používají jeden schválený senzor s čerstvým údajem, i když jsou ostatní rozporné údaje skryté nebo nedostupné.",
  "House Health refreshes current processor and memory load without repeating the full house check.": "Stav domu obnovuje aktuální vytížení procesoru a paměti bez opakování kompletní kontroly domu.",
- "Same as the rest": "Stejné jako zbytek"
+ "Same as the rest": "Stejné jako zbytek",
+ "Place a fence beside a raised edge": "Umístit plot vedle vyvýšeného okraje",
+ "Fence type": "Typ plotu",
+ "Choose a clear straight span on the higher level. The plan previews the decorative fence, leaving stairs and gates clear.": "Vyberte volný rovný úsek na vyšší úrovni. Plán zobrazí náhled dekorativního plotu a ponechá schody a brány průchodné.",
+ "Fence position": "Poloha plotu",
+ "Choose a span": "Vyberte úsek",
+ "Place fence here": "Umístit plot sem",
+ "No clear straight span found for this fence.": "Pro tento plot nebyl nalezen volný rovný úsek.",
+ "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.": "Zobrazte náhled a umístěte dekorativní ploty vedle volných vyvýšených okrajů zahrady tak, aby brány a schody zůstaly v modelu průchodné.",
+ "Local AI learning can compare real single-language briefings without replacing the spoken answer.": "Učení místní AI může porovnávat skutečné jednojazyčné přehledy, aniž by nahrazovalo mluvenou odpověď.",
+ "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "Seskupené přehledy kamer již nepřikládají miniaturu nebo klip nesouvisející události jako důkaz celého souhrnu."
 }

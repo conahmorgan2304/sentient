@@ -4682,7 +4682,7 @@
         const readiness = (trial?.readiness || []).map(row => sentence(T("{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}"),
           row.job, row.samples, row.target, row.primary_passed, row.checks, row.candidate_passed, row.accepted, row.reviewed,
           T(readinessReason[row.reason] || "Insufficient independent evidence")));
-        const trialText = trial?.enabled ? " · " + T("Structured background AI is learning only; its answers are not used.") + ` ${trial.attempts_today}/${trial.daily_limit || "∞"}` +
+        const trialText = trial?.enabled ? " · " + T("Background AI is learning only; its answers are not used.") + ` ${trial.attempts_today}/${trial.daily_limit || "∞"}` +
           (trialRows.length ? " " + trialRows.join("; ") : "") +
           (readiness.length ? " · " + readiness.join(" · ") : "") : "";
         target.textContent = (status.job_penalties_reset ? "ALTERNATIVE JOB PENALTIES RESET · " : "") +

@@ -41,10 +41,13 @@ class Run:
         self.speaker: list[str] = []
         self.phone: list[str] = []
         self.timeline: list[str] = []
+        self.providers: list[str | None] = []
+        self.trial: dict = {}
+        self.usage: dict = {}
 
 
 async def scheduled_briefing(hass: HomeAssistant, freezer, options: dict, reply, *, house="it", speaker=True,
-                             urgent=False) -> Run:
+                             urgent=False, local_reply=None) -> Run:
     """Drive the real scheduled entry point (the time-of-day check), not async_speak_briefing directly."""
     hass.config.language = house
     freezer.move_to(dt_util.as_utc(dt_util.now().replace(hour=7, minute=30, second=0, microsecond=0)))
@@ -54,6 +57,9 @@ async def scheduled_briefing(hass: HomeAssistant, freezer, options: dict, reply,
     await hass.async_block_till_done()
     hass.states.async_set("assist_satellite.kitchen", "idle")
     hass.states.async_set("notify.phone", "unknown")
+    if local_reply is not None:
+        hass.states.async_set("ai_task.cloud", "idle")
+        hass.states.async_set("ai_task.local", "idle")
     announce = async_mock_service(hass, "assist_satellite", "announce")
     notify = async_mock_service(hass, "notify", "send_message")
     run = Run()
@@ -64,6 +70,9 @@ async def scheduled_briefing(hass: HomeAssistant, freezer, options: dict, reply,
             return {"conversation_id": "x", "data": IT}
         run.prompts.append(call.data["instructions"])
         run.structures.append(call.data.get("structure"))
+        run.providers.append(call.data.get("entity_id"))
+        if local_reply is not None and call.data.get("entity_id") == "ai_task.local":
+            return {"data": local_reply}
         if reply is None:
             raise HomeAssistantError("no model")
         return {"conversation_id": "x", "data": reply}
@@ -83,6 +92,9 @@ async def scheduled_briefing(hass: HomeAssistant, freezer, options: dict, reply,
     run.speaker = [c.data["message"] for c in announce]
     run.phone = [c.data["message"] for c in notify]
     run.timeline = [i["text"] for i in rt.timeline.items if i.get("kind") in ("said", "held")]
+    if local_reply is not None:
+        run.trial = rt.ai.background_trial.report()
+        run.usage = rt.ai.describe()["routing_usage"]["today"]
     return run
 
 
@@ -186,3 +198,45 @@ async def test_the_phone_gets_the_written_text_of_an_urgent_briefing(hass, freez
     run = await scheduled_briefing(hass, freezer, {"speak_house_language": False}, {"spoken": EN, "written": IT},
                                    urgent=True)
     assert run.speaker == [EN] and run.timeline == [IT] and run.phone == [IT]
+
+
+async def test_plain_english_scheduled_briefing_compares_local_text_but_never_serves_it(hass, freezer):
+    options = {"speak_house_language": True, "ai_task_entity": "ai_task.cloud", "ai_routing_enabled": True,
+               "ai_routing_alternative": "ai_task.local", "ai_routing_alternative_cost": 0,
+               "ai_routing_background_trial": True}
+    run = await scheduled_briefing(hass, freezer, options, EN, house="en",
+                                   local_reply="A differently worded candidate.")
+    assert run.speaker == run.timeline == [EN]
+    assert run.providers == ["ai_task.cloud", "ai_task.local"]
+    assert run.prompts[0] == run.prompts[1]
+    assert run.structures == [None, None]
+    assert run.trial["attempts_today"] == 1 and run.usage["trial_calls"] == 1
+    assert run.usage["replaced"] == 0 and not run.trial["serving"]
+    job = next(row for row in run.trial["readiness"] if row["job"] == "briefing")
+    assert job["samples"] == job["valid"] == 1 and job["checks"] == job["decisions"] == 0
+    assert not job["eligible_to_serve"]
+
+
+async def test_plain_italian_scheduled_briefing_keeps_only_the_real_provider_reply(hass, freezer):
+    options = {"speak_house_language": True, "ai_task_entity": "ai_task.cloud", "ai_routing_enabled": True,
+               "ai_routing_alternative": "ai_task.local", "ai_routing_alternative_cost": 0,
+               "ai_routing_background_trial": True}
+    run = await scheduled_briefing(hass, freezer, options, IT, house="it",
+                                   local_reply="Una risposta alternativa.")
+    assert run.speaker == run.timeline == [IT]
+    assert run.providers == ["ai_task.cloud", "ai_task.local"]
+    assert run.prompts[0] == run.prompts[1] and "in Italian" in run.prompts[0]
+    assert run.structures == [None, None]
+    assert run.trial["jobs"][0]["valid"] == 1 and not run.trial["serving"]
+
+
+async def test_split_language_scheduled_briefing_retains_structured_validation(hass, freezer):
+    options = {"speak_house_language": False, "ai_task_entity": "ai_task.cloud", "ai_routing_enabled": True,
+               "ai_routing_alternative": "ai_task.local", "ai_routing_alternative_cost": 0,
+               "ai_routing_background_trial": True}
+    run = await scheduled_briefing(hass, freezer, options, {"spoken": EN, "written": IT}, house="it",
+                                   local_reply={"spoken": "Candidate speech", "written": "Testo alternativo"})
+    assert run.speaker == [EN] and run.timeline == [IT]
+    assert run.providers == ["ai_task.cloud", "ai_task.local"]
+    assert run.prompts[0] == run.prompts[1] and run.structures[0] == run.structures[1]
+    assert run.trial["jobs"][0]["valid"] == 1 and run.trial["jobs"][0]["decisions"] == 0
