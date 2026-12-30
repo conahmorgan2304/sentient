@@ -1671,10 +1671,15 @@ class HistoryTool(_Tool):
                 return {"error": f"No single room called '{a.get('what') or ''}' with a temperature sensor."}
             from .household_facts import window
 
-            if (span := window(period.strip().casefold(), dt_util.utcnow())) is not None:
-                a["hours"] = (dt_util.utcnow() - span.start).total_seconds() / 3600
+            span = window(period.strip().casefold(), dt_util.utcnow())
+            if span is None:
+                return {"error": f"Can't read '{period}' as a time. Use today, yesterday, this morning, last night, this week, "
+                                 "since 15:00, between 09:00 and 17:00, on Monday or in the last 3 hours."}
+            # The ledger fallback must observe both ends of a named window, not
+            # read from its start until now (e.g. yesterday plus today).
+            a["bounds"] = (span.start.timestamp(), span.end.timestamp())
         return await brain.async_history(a.get("what"), min(float(a["hours"]), 24 * 90), a.get("cause"), a.get("changed_to"),
-                                         allowed=readable, summary=a.get("summary"))
+                                         allowed=readable, summary=a.get("summary"), **({"bounds": a["bounds"]} if "bounds" in a else {}))
 
 
 class RootCauseTool(_Tool):

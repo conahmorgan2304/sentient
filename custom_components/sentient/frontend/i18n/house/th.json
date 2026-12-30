@@ -1,4 +1,5 @@
 {
+ "History questions keep to the requested period and recognise room temperature names without an extra retry.": "คำถามเกี่ยวกับประวัติจะใช้เฉพาะช่วงเวลาที่ขอ และรู้จักชื่ออุณหภูมิห้องโดยไม่ต้องลองใหม่",
  "No default data-generating AI task is selected.": "ยังไม่ได้เลือกงาน AI เริ่มต้นสำหรับสร้างข้อมูล",
  "Home Assistant's default AI task could not be verified.": "ไม่สามารถตรวจสอบงาน AI เริ่มต้นของ Home Assistant ได้",
  "{a} cannot generate data.": "{a} ไม่สามารถสร้างข้อมูลได้",

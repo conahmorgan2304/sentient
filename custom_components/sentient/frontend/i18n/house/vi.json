@@ -1,4 +1,5 @@
 {
+ "History questions keep to the requested period and recognise room temperature names without an extra retry.": "Câu hỏi về lịch sử chỉ xét khoảng thời gian được yêu cầu và nhận ra tên nhiệt độ phòng mà không cần thử lại.",
  "No default data-generating AI task is selected.": "Chưa chọn tác vụ AI mặc định để tạo dữ liệu.",
  "Home Assistant's default AI task could not be verified.": "Không thể xác minh tác vụ AI mặc định của Home Assistant.",
  "{a} cannot generate data.": "{a} không thể tạo dữ liệu.",

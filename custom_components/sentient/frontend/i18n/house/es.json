@@ -1,4 +1,5 @@
 {
+ "History questions keep to the requested period and recognise room temperature names without an extra retry.": "Las consultas del historial respetan el periodo solicitado y reconocen los nombres de temperatura de las habitaciones sin otro intento.",
  "No default data-generating AI task is selected.": "No se ha seleccionado una tarea de IA predeterminada para generar datos.",
  "Home Assistant's default AI task could not be verified.": "No se ha podido verificar la tarea de IA predeterminada de Home Assistant.",
  "{a} cannot generate data.": "{a} no puede generar datos.",

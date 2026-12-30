@@ -1,4 +1,5 @@
 {
+ "History questions keep to the requested period and recognise room temperature names without an extra retry.": "ইতিহাসের প্রশ্নগুলি অনুরোধ করা সময়সীমার মধ্যেই থাকে এবং আবার চেষ্টা না করেই ঘরের তাপমাত্রার নাম চিনতে পারে।",
  "No default data-generating AI task is selected.": "ডেটা তৈরির জন্য কোনো ডিফল্ট AI টাস্ক নির্বাচন করা হয়নি।",
  "Home Assistant's default AI task could not be verified.": "Home Assistant-এর ডিফল্ট AI টাস্ক যাচাই করা যায়নি।",
  "{a} cannot generate data.": "{a} ডেটা তৈরি করতে পারে না।",

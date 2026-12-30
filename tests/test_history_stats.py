@@ -7,6 +7,7 @@ from homeassistant.util import dt as dt_util
 
 from custom_components.sentient.history_stats import spell, tally
 from tests.test_brain import _setup
+from tests.test_guarded_command_reply import assist  # noqa: F401
 
 
 @pytest.fixture(autouse=True)
@@ -116,3 +117,60 @@ async def test_changes_are_filtered_before_the_newest_are_picked(hass: HomeAssis
     assert [c["entity_id"] for c in out["changes"]] == ["light.hall"]
     out = await rt.brain.async_history(None, 24, changed_to="ON")
     assert [c["entity_id"] for c in out["changes"]] == ["light.hall"]
+
+
+async def test_named_history_period_does_not_include_today(hass, hass_admin_user, assist):
+    from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+    from homeassistant.core import Context
+    from homeassistant.helpers import llm
+    from custom_components.sentient.llm_api import HistoryTool
+
+    _, _, _, _, _, rt = assist
+    midnight = dt_util.start_of_local_day().timestamp()
+    yesterday = dt_util.start_of_local_day(dt_util.as_local(dt_util.utcnow()).date() - timedelta(days=1)).timestamp()
+    hass.states.async_set("light.hall", "on", {"friendly_name": "Hall light"})
+    async_expose_entity(hass, "conversation", "light.hall", True)
+    await _record(rt, [row("light.hall", yesterday - 10, "off", "on"),
+                       row("light.hall", yesterday + 60, "on", "off"),
+                       row("light.hall", yesterday + 120, "off", "on"),
+                       row("light.hall", yesterday + 180, "on", "off"),
+                       row("light.hall", midnight, "off", "on"),
+                       row("light.hall", midnight + 60, "on", "off")])
+    context = llm.LLMContext(platform="test", context=Context(user_id=hass_admin_user.id),
+                             language="en", assistant="conversation", device_id=None)
+    async def tool(**args):
+        return await HistoryTool().async_call(hass, llm.ToolInput(
+            "sentient_history", {"hours": 24, **args}), context)
+
+    found = await tool(period="yesterday", cause="person")
+    assert len(found["changes"]) == 3
+    assert all(change["when"].startswith(dt_util.as_local(dt_util.utc_from_timestamp(yesterday)).strftime("%a %d %b"))
+               for change in found["changes"])
+    assert "error" in await tool(period="a while back")
+    # A historical aggregate must not add today's activity or stretch to the
+    # current time based on the current light state.
+    total = await tool(period="yesterday", summary="most_used")
+    assert total["most_often"][0]["times_on"] == 1
+    assert total["longest_on"][0]["time_on"] == "2 min"
+
+
+async def test_named_usage_uses_recorded_end_not_live_state(hass):
+    rt = (await _setup(hass)).runtime_data
+    end = dt_util.utcnow().timestamp() - 3600
+    start = end - 1800
+    hass.states.async_set("light.hall", "off", {"friendly_name": "Hall light"})
+    hass.states.async_set("light.now_on", "on", {"friendly_name": "Now on"})
+    await _record(rt, [
+        row("light.hall", start - 60, "on", "off"),
+        row("light.hall", start, "off", "on"),
+        row("light.hall", end, "on", "off"),
+        row("light.now_on", end + 60, "off", "on"),
+    ])
+    found = await rt.brain.async_history("light.hall", summary="totals", bounds=(start, end))
+    assert found["devices"][0]["times_on"] == 1
+    assert found["devices"][0]["time_on"] == "30 min"
+    missing = await rt.brain.async_history("light.now_on", summary="totals", bounds=(start, end))
+    assert missing["devices"] == [] and "current states were not used" in missing["record_scope"]
+    explicit = await rt.brain.async_history("light.hall", bounds=(start, end))
+    assert len(explicit["changes"]) == 1
+    assert explicit["changes"][0]["to"] == "on"

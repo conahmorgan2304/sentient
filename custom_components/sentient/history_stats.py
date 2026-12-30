@@ -107,11 +107,22 @@ def _counts_as_device(hass: HomeAssistant, entity_id: str) -> bool:
 
 
 async def async_usage(hass: HomeAssistant, ledger: Any, summary: str, entities: list[str] | None, hours: float,
-                      allowed: Callable[[str], bool], what: str | None = None) -> dict[str, Any]:
+                      allowed: Callable[[str], bool], what: str | None = None, *,
+                      bounds: tuple[float, float] | None = None) -> dict[str, Any]:
     """Answer a "how much" question. *entities* None means the whole house."""
     now = dt_util.utcnow().timestamp()
-    hours = min(max(1.0, hours), MAX_DAYS * 24)
-    start = now - hours * 3600
+    until = None
+    if bounds is not None:
+        from math import nextafter
+
+        start, now = max(bounds[0], now - MAX_DAYS * 86400), min(bounds[1], now)
+        if now <= start:
+            return {"error": "The requested time is outside the retained house ledger."}
+        hours = (now - start) / 3600
+        until = nextafter(now, float("-inf"))
+    else:
+        hours = min(max(1.0, hours), MAX_DAYS * 24)
+        start = now - hours * 3600
     if entities is not None:
         entities = [e for e in entities if allowed(e) and e.split(".", 1)[0] in COUNTABLE]
         if len(entities) > 1:
@@ -125,19 +136,28 @@ async def async_usage(hass: HomeAssistant, ledger: Any, summary: str, entities: 
     if first is None:
         return {"error": "The house ledger hasn't recorded anything yet."}
     earliest = start - hours * 3600 if summary == "compare" else start
-    rows = await ledger.async_changes(entities=entities, domains=None if entities else list(USED), since=earliest, limit=ROWS)
+    rows = await ledger.async_changes(entities=entities, domains=None if entities else list(USED), since=earliest,
+                                      until=until, limit=ROWS)
     cut = rows[-1]["ts"] if len(rows) >= ROWS else None  # the oldest of what could be read
     rows = [r for r in reversed(rows) if entities is not None or (allowed(r["entity"]) and _counts_as_device(hass, r["entity"]))]
     begins = max(first, cut or 0)
-    on_now = {r["entity"]: (st is None or st.state in DEAD or busy(st.state))
-              for r in rows for st in (hass.states.get(r["entity"]),)}
+    if bounds is not None:
+        # Today's state is not evidence of the state at yesterday's end.
+        on_now = {r["entity"]: busy(r["new"]) for r in rows}
+    else:
+        on_now = {r["entity"]: (st is None or st.state in DEAD or busy(st.state))
+                  for r in rows for st in (hass.states.get(r["entity"]),)}
     out: dict[str, Any] = {"summary": summary, "period": _period(max(start, begins), now),
                            "counting": "a use is it coming on, opening or starting to play"}
+    if bounds is not None:
+        out["record_scope"] = "Only recorded changes in the requested period are included. Devices without records may be missing; current states were not used."
+        if begins >= now:
+            return {"error": "The house ledger has no records that far back.", "period": _period(start, now)}
     if begins > earliest + 3600:
         out["record_starts"] = dt_util.as_local(dt_util.utc_from_timestamp(begins)).strftime("%a %d %b %H:%M")
         out["limits"] = "The record doesn't go back as far as was asked. Say the period it does cover."
     current = tally([r for r in rows if r["ts"] >= start], max(start, begins), now, on_now)
-    if entities is not None:  # on the whole time and never touched is an answer too
+    if entities is not None and bounds is None:  # current-state extrapolation is never used for a named historical window
         for e in entities:
             st = hass.states.get(e)
             if e not in current and st is not None:

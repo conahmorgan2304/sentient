@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.44.8": [
+        "History questions keep to the requested period and recognise room temperature names without an extra retry.",
+    ],
     "2.44.7": [
         "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.",
     ],
