@@ -1667,11 +1667,33 @@ test("somebody comes home and one tap plays what happened: the house as it was, 
   assert.deepEqual([(await look()).story, await page.evaluate(() => heardAudio.some((one) => one.playing))], [null, false]);
 }));
 
+test("configured live weather changes repaint the sky without waiting for a minute or device change", async () => withPage({width:900, height:650}, async ({page, open}) => {
+  await page.clock.setFixedTime(new Date("2026-12-27T12:00:00Z"));
+  await open(true);
+  await alive(page);
+  await page.waitForFunction(() => card._settings.settings.house.tariff);
+  await page.locator("[data-house]").click();
+  await page.waitForFunction(() => card._house?.showing);
+  const weather = cloud_coverage => page.evaluate(cloud_coverage => {
+    const id = "weather.home";
+    card._profile.weather = [id];
+    card.hass = {...card._hass, states:{...card._hass.states, [id]:{entity_id:id,state:"partlycloudy",
+      attributes:{friendly_name:"Home",temperature:4,cloud_coverage},last_changed:new Date().toISOString()}}};
+  }, cloud_coverage);
+  await weather(0);
+  await page.waitForFunction(() => Number(inHouse(".sun").style.opacity) > .3 && !inHouse(".clouds").children.length);
+  await weather(95);
+  await page.waitForFunction(() => inHouse(".clouds").children.length > 0);
+  await weather(0);
+  await page.waitForFunction(() => !inHouse(".clouds").children.length);
+}));
+
 test("the sun, the moon and the clouds are in the sky as they are, and only round the shut house", async () => withPage({width:1280, height:800}, async ({page, open}) => {
   await open(true);
   await busy(page);
   const sky = (iso, state, cloud) => page.evaluate(([iso, state, cloud]) => {
-    window.realNow ??= Date.now; const ahead = Date.parse(iso) - realNow(); Date.now = () => realNow() + ahead;
+    // Freeze the simulated clock: a weather-only update within this minute must repaint on its own.
+    Date.now = () => Date.parse(iso);
     const id = "weather.home"; card._profile.weather = [id];
     card.hass = {...card._hass, config:{...card._hass.config, latitude:51.5, longitude:-.1}, states:{...card._hass.states, [id]:{entity_id:id, state, attributes:{friendly_name:"Home", temperature:4, cloud_coverage:cloud}, last_changed:new Date().toISOString()}}};
   }, [iso, state, cloud]);
