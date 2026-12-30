@@ -185,6 +185,11 @@ async def test_record_what_the_page_is_told(hass: HomeAssistant, hass_ws_client,
         if wait:
             row.update(heard_ms=300, think_ms=wait - 500, voice_ms=200, wait_ms=wait, local=n == 1, continued=False)
         rt.voice_runs.runs.append(row)
+    for n, activity in enumerate((True, False)):
+        rt.voice_runs.runs.append({"id": f"diagnostic-{n}", "time": (base - timedelta(minutes=5 - n)).isoformat(),
+                                   "satellite": "assist_satellite.kitchen", "outcome": "no_words",
+                                   "error": None, "words": 0, "listened_ms": 3000,
+                                   "voice_activity_reported": activity})
     rt.announcements.items.upsert({"name": "Kitchen window", "entity": "binary_sensor.kitchen_window",
                                    "through_quiet": False, "room_exclusions_enabled": True,
                                    "room_exclusions": [ar.async_get(hass).async_get_area_by_name("Kitchen").id]})

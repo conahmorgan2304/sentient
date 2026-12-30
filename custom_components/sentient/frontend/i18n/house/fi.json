@@ -2684,5 +2684,13 @@
  "A clearer Security page and searchable Timeline.": "Selkeämpi turvallisuussivu ja haettava aikajana.",
  "Dashboard controls stay within reach when a phone is held sideways.": "Kojelaudan säätimet pysyvät ulottuvilla, kun puhelinta käytetään vaakasuunnassa.",
  "Settings search finds translated page names even without accents.": "Asetusten haku löytää käännetyt sivunimet myös ilman tarkkeita.",
- "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Turvaleikkeet voi toistaa ilman pikkukuvaa, eivätkä vanhentuneet aikajanan linkit estä hakua."
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Turvaleikkeet voi toistaa ilman pikkukuvaa, eivätkä vanhentuneet aikajanan linkit estä hakua.",
+ "Camera spot checks stick to the question and the drawn area, even if the first reply is empty.": "Kameran rajatun kohteen tarkistus pysyy kysymyksessä ja piirretyllä alueella, vaikka ensimmäinen vastaus olisi tyhjä.",
+ "Which vehicle do you mean? Please ask again with its colour and type.": "Mitä ajoneuvoa tarkoitat? Kysy uudelleen ja kerro sen väri ja tyyppi.",
+ "The visible details match the saved vehicle.": "Näkyvät tuntomerkit vastaavat ajoneuvon tallennettua kuvausta.",
+ "I couldn't verify a match for that vehicle in the drawn area.": "En voinut varmistaa, että piirretyllä alueella olisi kuvausta vastaava ajoneuvo.",
+ "I can't see any vehicles in the drawn area.": "En näe piirretyllä alueella ajoneuvoja.",
+ "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Tekstittömät ajot: {a} ilmoitetulla puheaktiivisuudella · {b} ilman tallennettua aktiivisuustapahtumaa · {c} tuntematonta",
+ "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Vahvistetut muistot säilyttävät oikean voimassaoloaikansa, ja samankaltaiset mutta erilaiset tiedot pidetään erillään.",
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Useampiin laitteiden tilakysymyksiin ja välittömiin sään jatkokysymyksiin vastataan paikallisesti, ja puhetoiminnon tila näyttää aktiivisuustiedot tekstittömistä ajoista."
 }

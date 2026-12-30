@@ -2684,5 +2684,13 @@
  "A clearer Security page and searchable Timeline.": "Une page de sécurité plus claire et une chronologie avec recherche.",
  "Dashboard controls stay within reach when a phone is held sideways.": "Les commandes du tableau de bord restent à portée de main sur un téléphone tenu à l’horizontale.",
  "Settings search finds translated page names even without accents.": "La recherche dans les réglages trouve les noms de pages traduits même sans accents.",
- "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Les clips de sécurité restent lisibles sans vignette, et les liens expirés de la chronologie ne bloquent pas la recherche."
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Les clips de sécurité restent lisibles sans vignette, et les liens expirés de la chronologie ne bloquent pas la recherche.",
+ "Camera spot checks stick to the question and the drawn area, even if the first reply is empty.": "Les vérifications par caméra restent limitées à la question et à la zone délimitée, même si la première réponse est vide.",
+ "Which vehicle do you mean? Please ask again with its colour and type.": "De quel véhicule parles-tu ? Pose à nouveau la question en précisant sa couleur et son type.",
+ "The visible details match the saved vehicle.": "Les détails visibles correspondent à la description enregistrée du véhicule.",
+ "I couldn't verify a match for that vehicle in the drawn area.": "Je n’ai pas pu confirmer qu’un véhicule correspondant à la description se trouvait dans la zone délimitée.",
+ "I can't see any vehicles in the drawn area.": "Je ne vois aucun véhicule dans la zone délimitée.",
+ "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Exécutions sans texte : {a} avec activité vocale signalée · {b} sans événement d’activité enregistré · {c} inconnues",
+ "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Les souvenirs confirmés conservent leur durée de validité correcte, et les faits similaires mais différents restent distincts.",
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Davantage de questions sur l’état des appareils et de suivis météo immédiats reçoivent une réponse locale, et l’état de la voix indique les traces d’activité pour les exécutions sans texte."
 }

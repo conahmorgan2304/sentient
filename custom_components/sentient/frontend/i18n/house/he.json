@@ -2684,5 +2684,13 @@
  "A clearer Security page and searchable Timeline.": "דף אבטחה ברור יותר וציר זמן שניתן לחפש בו.",
  "Dashboard controls stay within reach when a phone is held sideways.": "פקדי לוח המחוונים נשארים בהישג יד כשהטלפון במצב אופקי.",
  "Settings search finds translated page names even without accents.": "החיפוש בהגדרות מוצא שמות דפים מתורגמים גם ללא סימנים דיאקריטיים.",
- "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "אפשר להפעיל קטעי אבטחה בלי תמונה ממוזערת, וקישורים שפג תוקפם בציר הזמן אינם חוסמים את החיפוש."
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "אפשר להפעיל קטעי אבטחה בלי תמונה ממוזערת, וקישורים שפג תוקפם בציר הזמן אינם חוסמים את החיפוש.",
+ "Camera spot checks stick to the question and the drawn area, even if the first reply is empty.": "בדיקות של אזורים במצלמה נצמדות לשאלה ולאזור המסומן, גם כשהתשובה הראשונה ריקה.",
+ "Which vehicle do you mean? Please ask again with its colour and type.": "לאיזה רכב הכוונה? אפשר לשאול שוב ולציין את הצבע וסוג הרכב.",
+ "The visible details match the saved vehicle.": "הפרטים הנראים תואמים לתיאור השמור של הרכב.",
+ "I couldn't verify a match for that vehicle in the drawn area.": "לא הצלחתי לאמת שיש באזור המסומן רכב שתואם לתיאור.",
+ "I can't see any vehicles in the drawn area.": "לא נראים כלי רכב באזור המסומן.",
+ "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "הרצות ללא טקסט: {a} עם דיווח על פעילות קולית · {b} ללא אירוע פעילות מתועד · {c} לא ידועות",
+ "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "זיכרונות שאומתו שומרים על משך התוקף הנכון, ועובדות דומות אך שונות נשמרות בנפרד.",
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "יותר שאלות על מצב מכשירים ושאלות המשך מיידיות על מזג האוויר נענות מקומית, ובריאות הקול מציגה עדויות לפעילות בהרצות ללא טקסט."
 }

@@ -2684,5 +2684,13 @@
  "A clearer Security page and searchable Timeline.": "Πιο σαφής σελίδα ασφάλειας και χρονολόγιο με αναζήτηση.",
  "Dashboard controls stay within reach when a phone is held sideways.": "Τα χειριστήρια του πίνακα ελέγχου παραμένουν εύκολα προσβάσιμα όταν το τηλέφωνο είναι οριζόντιο.",
  "Settings search finds translated page names even without accents.": "Η αναζήτηση στις Ρυθμίσεις βρίσκει μεταφρασμένα ονόματα σελίδων ακόμη και χωρίς τόνους.",
- "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Τα κλιπ ασφαλείας παίζουν χωρίς μικρογραφία και οι ληγμένοι σύνδεσμοι του χρονολογίου δεν εμποδίζουν την αναζήτηση."
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Τα κλιπ ασφαλείας παίζουν χωρίς μικρογραφία και οι ληγμένοι σύνδεσμοι του χρονολογίου δεν εμποδίζουν την αναζήτηση.",
+ "Camera spot checks stick to the question and the drawn area, even if the first reply is empty.": "Οι έλεγχοι σημείων με κάμερα περιορίζονται στην ερώτηση και στη σχεδιασμένη περιοχή, ακόμη κι αν η πρώτη απάντηση είναι κενή.",
+ "Which vehicle do you mean? Please ask again with its colour and type.": "Ποιο όχημα εννοείς; Ρώτησε ξανά αναφέροντας το χρώμα και τον τύπο του.",
+ "The visible details match the saved vehicle.": "Τα ορατά χαρακτηριστικά ταιριάζουν με την αποθηκευμένη περιγραφή του οχήματος.",
+ "I couldn't verify a match for that vehicle in the drawn area.": "Δεν μπόρεσα να επιβεβαιώσω ότι στη σχεδιασμένη περιοχή υπάρχει όχημα που ταιριάζει με την περιγραφή.",
+ "I can't see any vehicles in the drawn area.": "Δεν βλέπω οχήματα στη σχεδιασμένη περιοχή.",
+ "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Εκτελέσεις χωρίς κείμενο: {a} με αναφερόμενη φωνητική δραστηριότητα · {b} χωρίς καταγεγραμμένο συμβάν δραστηριότητας · {c} άγνωστες",
+ "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Οι επιβεβαιωμένες αναμνήσεις διατηρούν τη σωστή διάρκεια ισχύος τους και παρόμοια αλλά διαφορετικά γεγονότα παραμένουν χωριστά.",
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Περισσότερες ερωτήσεις κατάστασης συσκευών και άμεσες επόμενες ερωτήσεις για τον καιρό απαντώνται τοπικά και η υγεία φωνής δείχνει στοιχεία δραστηριότητας για εκτελέσεις χωρίς κείμενο."
 }

@@ -2684,5 +2684,13 @@
  "A clearer Security page and searchable Timeline.": "Halaman keamanan lebih jelas dan lini waktu yang dapat dicari.",
  "Dashboard controls stay within reach when a phone is held sideways.": "Kontrol dasbor tetap mudah dijangkau saat ponsel dipegang mendatar.",
  "Settings search finds translated page names even without accents.": "Pencarian di Pengaturan menemukan nama halaman yang diterjemahkan meski tanpa aksen.",
- "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Klip keamanan bisa diputar tanpa gambar mini, dan tautan linimasa yang kedaluwarsa tidak menghalangi pencarian."
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Klip keamanan bisa diputar tanpa gambar mini, dan tautan linimasa yang kedaluwarsa tidak menghalangi pencarian.",
+ "Camera spot checks stick to the question and the drawn area, even if the first reply is empty.": "Pemeriksaan area kamera tetap mengikuti pertanyaan dan batas area yang digambar, meskipun jawaban pertama kosong.",
+ "Which vehicle do you mean? Please ask again with its colour and type.": "Kendaraan mana yang Anda maksud? Silakan tanya lagi dengan menyebutkan warna dan jenisnya.",
+ "The visible details match the saved vehicle.": "Ciri-ciri yang terlihat cocok dengan deskripsi kendaraan yang tersimpan.",
+ "I couldn't verify a match for that vehicle in the drawn area.": "Saya tidak dapat memastikan ada kendaraan yang cocok dengan deskripsi di area yang digambar.",
+ "I can't see any vehicles in the drawn area.": "Saya tidak melihat kendaraan di area yang digambar.",
+ "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Proses tanpa teks: {a} dengan aktivitas suara yang dilaporkan · {b} tanpa peristiwa aktivitas tercatat · {c} tidak diketahui",
+ "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Ingatan yang dikonfirmasi mempertahankan masa berlaku yang benar, dan fakta serupa tetapi berbeda tetap terpisah.",
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Lebih banyak pertanyaan status perangkat dan pertanyaan lanjutan cuaca langsung dijawab secara lokal, dan Kesehatan Suara menampilkan bukti aktivitas pada proses tanpa teks."
 }

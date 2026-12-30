@@ -2684,5 +2684,13 @@
  "A clearer Security page and searchable Timeline.": "O pagină de securitate mai clară și o cronologie cu căutare.",
  "Dashboard controls stay within reach when a phone is held sideways.": "Comenzile panoului de control rămân la îndemână când telefonul este ținut orizontal.",
  "Settings search finds translated page names even without accents.": "Căutarea din Setări găsește numele traduse ale paginilor chiar și fără diacritice.",
- "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Clipurile de securitate pot fi redate fără miniatură, iar linkurile expirate din cronologie nu blochează căutarea."
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Clipurile de securitate pot fi redate fără miniatură, iar linkurile expirate din cronologie nu blochează căutarea.",
+ "Camera spot checks stick to the question and the drawn area, even if the first reply is empty.": "Verificările prin cameră rămân în limitele întrebării și ale zonei delimitate, chiar dacă primul răspuns este gol.",
+ "Which vehicle do you mean? Please ask again with its colour and type.": "La ce vehicul te referi? Întreabă din nou și precizează-i culoarea și tipul.",
+ "The visible details match the saved vehicle.": "Detaliile vizibile se potrivesc cu descrierea salvată a vehiculului.",
+ "I couldn't verify a match for that vehicle in the drawn area.": "Nu am putut confirma că în zona delimitată există un vehicul care se potrivește cu descrierea.",
+ "I can't see any vehicles in the drawn area.": "Nu văd vehicule în zona delimitată.",
+ "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Rulări fără text: {a} cu activitate vocală raportată · {b} fără eveniment de activitate înregistrat · {c} necunoscute",
+ "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Amintirile confirmate își păstrează perioada corectă de valabilitate, iar faptele similare dar diferite rămân separate.",
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Mai multe întrebări despre starea dispozitivelor și întrebări imediate despre vreme primesc răspuns local, iar starea funcției vocale arată dovezile activității în rulările fără text."
 }

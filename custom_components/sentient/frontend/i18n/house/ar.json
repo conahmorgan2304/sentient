@@ -2684,5 +2684,13 @@
  "A clearer Security page and searchable Timeline.": "صفحة أمان أوضح وخط زمني قابل للبحث.",
  "Dashboard controls stay within reach when a phone is held sideways.": "تبقى أدوات لوحة التحكم سهلة الوصول عند استخدام الهاتف أفقياً.",
  "Settings search finds translated page names even without accents.": "يعثر البحث في الإعدادات على أسماء الصفحات المترجمة حتى من دون علامات النبر.",
- "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "تظل مقاطع الأمان قابلة للتشغيل من دون صورة مصغرة، ولا تعطل روابط الخط الزمني المنتهية البحث."
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "تظل مقاطع الأمان قابلة للتشغيل من دون صورة مصغرة، ولا تعطل روابط الخط الزمني المنتهية البحث.",
+ "Camera spot checks stick to the question and the drawn area, even if the first reply is empty.": "تلتزم عمليات فحص مواضع الكاميرا بالسؤال والمنطقة المحددة، حتى لو كان الرد الأول فارغًا.",
+ "Which vehicle do you mean? Please ask again with its colour and type.": "أي مركبة تقصد؟ يُرجى إعادة السؤال مع ذكر لونها ونوعها.",
+ "The visible details match the saved vehicle.": "تتطابق التفاصيل الظاهرة مع وصف المركبة المحفوظ.",
+ "I couldn't verify a match for that vehicle in the drawn area.": "لم أتمكن من التحقق من وجود مركبة تطابق الوصف في المنطقة المحددة.",
+ "I can't see any vehicles in the drawn area.": "لا أرى أي مركبات في المنطقة المحددة.",
+ "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "محاولات بلا نص: {a} أُبلغ فيها عن نشاط صوتي · {b} لم يُسجّل فيها حدث نشاط · {c} غير معروفة",
+ "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "تحتفظ الذكريات المؤكدة بمدة صلاحيتها الصحيحة، وتبقى الحقائق المتشابهة والمختلفة منفصلة.",
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "تتم الإجابة محلياً عن المزيد من أسئلة حالة الأجهزة وأسئلة الطقس التالية مباشرة، وتعرض صحة الصوت أدلة النشاط للمحاولات بلا نص."
 }

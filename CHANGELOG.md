@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.43.2
+
+- **Reliable memory.** Confirmation removes guess-only expiry. Repeated temporary and dated facts keep their original expiry. Automatic duplicate cleanup does not erase distinct facts about people or places, different privacy levels or conflicting values based on word overlap.
+- **Local speech.** Exact unambiguous room and device-alias status queries and immediate public weather follow-ups use authorised Home Assistant evidence without another model request. Stale context, unavailable readings and ambiguity fall back safely.
+- **Voice Health evidence.** No-text runs distinguish recorded voice activity, no recorded activity event and unknown historical evidence in House Health and Mind. Existing warning counts, settings and privacy rules remain unchanged.
+
+- **Camera spots.** Use the request's wording and exact drawn area. A missing interpretation can prompt one short retry using the same cropped image. The reply reports when the crop could not be prepared or interpreted. Separate spots on one camera can each be checked once per request.
+- **Vehicle questions.** Ask for the vehicle's colour and type if the transcribed owner is ambiguous. Compare visible details with saved descriptions locally and identify any use of an earlier check in the reply. An unclear driveway image is recorded as an unsuccessful check.
+
 ## 2.43.1
 
 - The **3D house editor** finds the same nearest empty starting point for new objects while using less time and memory on large plans.

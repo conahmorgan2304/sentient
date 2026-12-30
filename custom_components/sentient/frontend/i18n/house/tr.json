@@ -2684,5 +2684,13 @@
  "A clearer Security page and searchable Timeline.": "Daha anlaşılır güvenlik sayfası ve aranabilir zaman çizelgesi.",
  "Dashboard controls stay within reach when a phone is held sideways.": "Telefon yatay tutulduğunda kontrol panelindeki düğmelere kolayca erişilebilir.",
  "Settings search finds translated page names even without accents.": "Ayarlar araması, çevrilmiş sayfa adlarını aksan işaretleri olmadan da bulur.",
- "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Güvenlik klipleri küçük resim olmadan oynatılabilir ve süresi dolmuş zaman çizelgesi bağlantıları aramayı engellemez."
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Güvenlik klipleri küçük resim olmadan oynatılabilir ve süresi dolmuş zaman çizelgesi bağlantıları aramayı engellemez.",
+ "Camera spot checks stick to the question and the drawn area, even if the first reply is empty.": "Kamera kontrolleri, ilk yanıt boş olsa bile soruya ve çizilen alana bağlı kalır.",
+ "Which vehicle do you mean? Please ask again with its colour and type.": "Hangi aracı kastediyorsunuz? Lütfen aracın rengini ve türünü belirterek yeniden sorun.",
+ "The visible details match the saved vehicle.": "Görünen ayrıntılar, aracın kayıtlı açıklamasıyla eşleşiyor.",
+ "I couldn't verify a match for that vehicle in the drawn area.": "Çizilen alanda açıklamayla eşleşen bir araç olduğunu doğrulayamadım.",
+ "I can't see any vehicles in the drawn area.": "Çizilen alanda araç göremiyorum.",
+ "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Metinsiz çalıştırmalar: {a} ses etkinliği bildirilen · {b} etkinlik olayı kaydedilmemiş · {c} bilinmeyen",
+ "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Doğrulanmış anılar doğru geçerlilik süresini korur, benzer ancak farklı bilgiler ayrı tutulur.",
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Daha fazla cihaz durumu sorusu ve hemen ardından gelen hava durumu soruları yerel olarak yanıtlanır, Ses sağlığı metinsiz çalıştırmalarda etkinlik kanıtını gösterir."
 }

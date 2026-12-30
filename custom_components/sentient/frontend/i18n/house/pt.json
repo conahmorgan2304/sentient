@@ -2684,5 +2684,13 @@
  "A clearer Security page and searchable Timeline.": "Página de segurança mais clara e linha temporal pesquisável.",
  "Dashboard controls stay within reach when a phone is held sideways.": "Os controlos do painel continuam acessíveis quando o telemóvel está na horizontal.",
  "Settings search finds translated page names even without accents.": "A pesquisa nas Definições encontra nomes de páginas traduzidos mesmo sem acentos.",
- "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Os clipes de segurança podem ser reproduzidos sem miniatura e as ligações expiradas da cronologia não impedem a pesquisa."
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Os clipes de segurança podem ser reproduzidos sem miniatura e as ligações expiradas da cronologia não impedem a pesquisa.",
+ "Camera spot checks stick to the question and the drawn area, even if the first reply is empty.": "As verificações da câmara respeitam a pergunta e a área delimitada, mesmo que a primeira resposta esteja vazia.",
+ "Which vehicle do you mean? Please ask again with its colour and type.": "A que veículo te referes? Volta a perguntar, indicando a cor e o tipo.",
+ "The visible details match the saved vehicle.": "Os pormenores visíveis correspondem à descrição guardada do veículo.",
+ "I couldn't verify a match for that vehicle in the drawn area.": "Não consegui confirmar se há um veículo que corresponda à descrição na área delimitada.",
+ "I can't see any vehicles in the drawn area.": "Não vejo veículos na área delimitada.",
+ "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Execuções sem texto: {a} com atividade vocal reportada · {b} sem eventos de atividade registados · {c} desconhecidas",
+ "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "As memórias confirmadas mantêm a duração correta e os factos semelhantes mas diferentes permanecem separados.",
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Mais perguntas sobre o estado dos dispositivos e perguntas de seguimento imediatas sobre o tempo são respondidas localmente, e a saúde da voz mostra provas de atividade em execuções sem texto."
 }

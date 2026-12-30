@@ -2684,5 +2684,13 @@
  "A clearer Security page and searchable Timeline.": "更清晰的安全页面与可搜索的时间线。",
  "Dashboard controls stay within reach when a phone is held sideways.": "手机横屏时，仪表板的控件仍然易于操作。",
  "Settings search finds translated page names even without accents.": "在设置中搜索时，即使省略重音符号，也能找到已翻译的页面名称。",
- "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "即使没有缩略图也能播放安防片段，过期的时间线链接也不会妨碍搜索。"
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "即使没有缩略图也能播放安防片段，过期的时间线链接也不会妨碍搜索。",
+ "Camera spot checks stick to the question and the drawn area, even if the first reply is empty.": "即使第一次没有得到回答，摄像头检查也会按照原问题，只查看划定的区域。",
+ "Which vehicle do you mean? Please ask again with its colour and type.": "你指的是哪辆车？请带上车辆颜色和类型再问一次。",
+ "The visible details match the saved vehicle.": "可见特征与保存的车辆描述相符。",
+ "I couldn't verify a match for that vehicle in the drawn area.": "我无法确认划定区域内有符合描述的车辆。",
+ "I can't see any vehicles in the drawn area.": "我在划定区域内没有看到车辆。",
+ "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "无文本运行：{a} 次报告有语音活动 · {b} 次未记录活动事件 · {c} 次未知",
+ "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "已确认的记忆保留正确的有效期，相似但不同的事实会分开保存。",
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "更多设备状态问题和紧接着的天气追问可在本地回答，语音健康会显示无文本运行的活动记录。"
 }

@@ -6,7 +6,7 @@ A cheap model still takes two or three seconds a turn. Plenty of what's asked ne
 * "What's the temperature outside?" / "How cold is it outside?" — the weather the house already uses;
 * "What's the weather like tomorrow?" / "Will it rain today?" — the same weather's daily forecast;
 * "What did you say?" — its own last words here;
-* "Is the kitchen light on?" / "Is the back door open?" — one device, named exactly, that voice may use;
+* "Is the kitchen light on?" / "Is the back door open?" — one device, named exactly or by its alias, optionally in a named room, that voice may use;
 * "How warm is it in the bedroom?" — the room's own temperature sensor (or its thermostat's reading);
 * "When's my next alarm?", "Did anyone come round?", "Is the house locked up?" — Sentient's own records;
 * "What's on my calendar this week?" / "Have I got anything on tomorrow?" — the calendars shared with the voice.
@@ -42,7 +42,7 @@ TIME = re.compile(r"^\s*(?:what(?:'s| is) the time|what time is it)(?: (?:now|pl
 OUTSIDE = re.compile(r"^\s*(?:what(?:'s| is) the (?:temperature|temp)|how (?:cold|warm|hot) is it)(?: like)? outside"
                      r"(?: (?:now|today|right now))?\s*\??\s*$", re.I)
 STATE = re.compile(r"^\s*(?:is|are) (?:the )?(?P<name>[\w' -]{2,40}?) (?:still |currently )?(?P<want>on|off|open|closed|shut|"
-                   r"locked|unlocked)(?: (?:now|right now|at the moment))?\s*\??\s*$", re.I)
+                   r"locked|unlocked)(?: (?:now|right now|at the moment))?\s*[?.!]?\s*$", re.I)
 ROOM_TEMP = re.compile(r"^\s*(?:what(?:'s| is) the (?:temperature|temp) in (?:the )?(?P<a>[\w' -]{2,30}?)|how (?:warm|cold|hot) "
                        r"is (?:it in )?(?:the )?(?P<b>[\w' -]{2,30}?))(?: (?:now|right now))?\s*\??\s*$", re.I)
 CALENDAR = re.compile(r"^\s*(?:(?P<past>what was on)|what(?:['’]s| is) on|(?:have|has) (?:i|we) got anything(?: on)?|do (?:i|we) have anything(?: on)?|"
@@ -113,19 +113,99 @@ def _say_state(st, want: str, language: str | None = None) -> str | None:
     return f"{'Yes' if yes else 'No'}, the {st.name} is {now}."
 
 
-def _one_entity(hass: HomeAssistant, name: str) -> Any | None:
-    """The single exposed entity whose name is exactly this (or 'the <area> <name>'); None if none or several."""
-    wanted = " ".join(name.casefold().removeprefix("the ").split())
+POWER_DOMAINS = ("light", "switch", "fan", "input_boolean", "media_player", "climate", "vacuum")
+# These cannot establish an on/off answer, but a coincident name is still
+# ambiguous. Keep them in candidate resolution, not in the answer domain.
+_STATE_CANDIDATE_DOMAINS = (*POWER_DOMAINS, "binary_sensor", "cover", "lock")
+_GENERIC_POWER_NAMES = {name: name for name in ("light", "switch", "fan", "vacuum")}
+_POWER_NAME_IN_ROOM = re.compile(r"(?P<name>.+?) in (?:the )?(?P<room>.+)")
+_POWER_AFTER_ROOM = re.compile(
+    r"^\s*is (?:the )?(?P<name>[\w' -]{2,40}?) (?:still |currently )?(?P<want>on|off)"
+    r" in (?:the )?(?P<room>[\w' -]{2,40}?)(?: (?:now|right now|at the moment))?\s*[?.!]?\s*$", re.I,
+)
+_UNSCOPED_NAMES = {"it", "this", "that", "them", "those", "all", "everything"}
+
+
+def _one_entity(hass: HomeAssistant, rt: Any, name: str, room: str | None = None) -> Any | None:
+    """Resolve one exact state query, including a registered alias or explicitly named room.
+
+    No fuzzy matching, no inference from the satellite's room, and no selection
+    between several devices. Restrict state scans to applicable domains.
+    """
+    from homeassistant.helpers import device_registry, entity_registry, floor_registry
+
+    from .entity_names import text_aliases
+    from .evidence import sensitive_reading
+    from .presence import area_of
+    from .room_heating_history import _named_area, _private_area
+    from .voice_locale import clean
+
+    def key(value: str) -> str:
+        return clean(value).removeprefix("the ")
+
+    wanted = key(name)
+    if room is None and (qualified := _POWER_NAME_IN_ROOM.fullmatch(wanted)):
+        wanted, room = qualified["name"], qualified["room"]
+    if wanted in _UNSCOPED_NAMES:
+        return None
+    area = _named_area(hass, key(room)) if room else None
+    if room and area is None:
+        return None
+
+    if area is None and any(wanted == key(label) for item in (
+            *ar.async_get(hass).async_list_areas(), *floor_registry.async_get(hass).async_list_floors())
+            for label in (item.name, *item.aliases)):
+        return None  # an area/floor name is not proof of a single device
+
+    registry = entity_registry.async_get(hass)
+    room_names = {key(label) for label in (area.name, *area.aliases)} if area else set()
+
+    def matches(entity: str, domain: str, labels: list) -> bool:
+        if area is not None and area_of(hass, entity) != area.id:
+            return False
+        names = {key(label) for label in labels if isinstance(label, str)}
+        if area is not None:
+            # Both "Kitchen lamp" and "Lamp" may be the registered name.
+            names |= {label.removeprefix(prefix + " ") for label in names for prefix in room_names
+                      if label.startswith(prefix + " ")}
+            # A room's generic "light" means one light, not an arbitrary
+            # member or group in a room containing several lights.
+            if wanted in _GENERIC_POWER_NAMES and domain == _GENERIC_POWER_NAMES[wanted]:
+                return True
+        return wanted in names
+
     found = []
-    for st in hass.states.async_all():
-        if st.domain not in ("light", "switch", "fan", "lock", "cover", "binary_sensor", "media_player", "climate",
-                             "vacuum", "input_boolean"):
+    states = hass.states.async_all(_STATE_CANDIDATE_DOMAINS)
+    present = {st.entity_id for st in states}
+    for st in states:
+        if area is not None and area_of(hass, st.entity_id) != area.id:
             continue
-        names = {" ".join((st.name or "").casefold().split()),
-                 st.entity_id.split(".", 1)[1].replace("_", " ")}
-        if wanted in names and _exposed(hass, st.entity_id):
-            found.append(st)
-    return found[0] if len(found) == 1 else None
+        entry = registry.async_get(st.entity_id)
+        labels = [st.name, st.entity_id.split(".", 1)[1].replace("_", " "), *text_aliases(hass, entry)]
+        if matches(st.entity_id, st.domain, labels):
+            found.append((st, entry, labels))
+    if len(found) != 1:
+        return None
+    # A second registered candidate with no current state is still a
+    # collision. Do not select a different device just because it is online.
+    for entry in registry.entities.values():
+        if entry.domain not in _STATE_CANDIDATE_DOMAINS or entry.entity_id in present:
+            continue
+        labels = [entry.name, entry.original_name, entry.entity_id.split(".", 1)[1].replace("_", " "),
+                  *text_aliases(hass, entry)]
+        if matches(entry.entity_id, entry.domain, labels):
+            return None
+
+    st, entry, labels = found[0]
+    device = device_registry.async_get(hass).async_get(entry.device_id) if entry and entry.device_id else None
+    if (st.domain not in POWER_DOMAINS or not _exposed(hass, st.entity_id)
+            or entry is not None and (entry.disabled_by or entry.hidden_by)
+            or _private_area(rt, area_of(hass, st.entity_id))
+            or device is not None and _private_area(rt, device.area_id)
+            or any(sensitive_reading(key(label)) for label in labels if isinstance(label, str))
+            or any(st.attributes.get(attr) for attr in ("assumed_state", "restored", "entity_id", "group_members", "is_group"))):
+        return None
+    return st
 
 
 def _room_temperature(hass: HomeAssistant, rt: Any, room: str, readable: Callable[[str], bool]) -> str | None:
@@ -600,7 +680,7 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
             return None
         if english and not guest and (m := SAID.match(text)):
             return _said(hass, rt, device_id, last_reply, bool(m["did"]))
-        if m := STATE.match(text):
+        if m := _POWER_AFTER_ROOM.fullmatch(text) or STATE.fullmatch(text):
             want = m.group("want").casefold()
             if language and language.lower().split("-")[0] != "en":
                 from .phrases import async_load
@@ -610,7 +690,7 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
                 from .contact_state import answer as opening_answer
 
                 return opening_answer(hass, rt, m.group("name"), want, readable, language)
-            st = _one_entity(hass, m.group("name"))
+            st = _one_entity(hass, rt, m.group("name"), m.groupdict().get("room"))
             if st is None or not readable(st.entity_id):
                 return None
             return _say_state(st, want, language if language and language.lower().split("-")[0] != "en" else None)

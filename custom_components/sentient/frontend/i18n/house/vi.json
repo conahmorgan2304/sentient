@@ -2684,5 +2684,13 @@
  "A clearer Security page and searchable Timeline.": "Trang bảo mật rõ ràng hơn và dòng thời gian có thể tìm kiếm.",
  "Dashboard controls stay within reach when a phone is held sideways.": "Các nút điều khiển trên bảng điều khiển vẫn dễ chạm khi cầm điện thoại ngang.",
  "Settings search finds translated page names even without accents.": "Tìm kiếm trong Cài đặt tìm được tên trang đã dịch ngay cả khi không gõ dấu.",
- "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Có thể phát clip an ninh khi không có ảnh thu nhỏ và các liên kết dòng thời gian đã hết hạn không cản trở tìm kiếm."
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Có thể phát clip an ninh khi không có ảnh thu nhỏ và các liên kết dòng thời gian đã hết hạn không cản trở tìm kiếm.",
+ "Camera spot checks stick to the question and the drawn area, even if the first reply is empty.": "Khi kiểm tra một khu vực bằng camera, hệ thống vẫn bám sát câu hỏi và vùng đã khoanh, kể cả khi phản hồi đầu tiên trống.",
+ "Which vehicle do you mean? Please ask again with its colour and type.": "Bạn muốn hỏi về xe nào? Hãy hỏi lại và cho biết màu sắc cùng loại xe.",
+ "The visible details match the saved vehicle.": "Các đặc điểm nhìn thấy khớp với mô tả đã lưu của xe.",
+ "I couldn't verify a match for that vehicle in the drawn area.": "Tôi chưa xác minh được có xe nào khớp với mô tả trong vùng đã khoanh hay không.",
+ "I can't see any vehicles in the drawn area.": "Tôi không thấy xe nào trong vùng đã khoanh.",
+ "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Lượt chạy không có văn bản: {a} có báo cáo hoạt động giọng nói · {b} không ghi nhận sự kiện hoạt động · {c} chưa rõ",
+ "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Các ghi nhớ đã xác nhận giữ đúng thời hạn, và các thông tin tương tự nhưng khác nhau được giữ riêng biệt.",
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Nhiều câu hỏi trạng thái thiết bị và câu hỏi tiếp nối ngay về thời tiết được trả lời cục bộ, và tình trạng giọng nói hiển thị bằng chứng hoạt động cho lượt chạy không có văn bản."
 }

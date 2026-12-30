@@ -2684,5 +2684,13 @@
  "A clearer Security page and searchable Timeline.": "セキュリティページが見やすくなり、タイムラインを検索できます。",
  "Dashboard controls stay within reach when a phone is held sideways.": "スマートフォンを横向きにしてもダッシュボードの操作ボタンに手が届きます。",
  "Settings search finds translated page names even without accents.": "設定の検索では、アクセント記号を省いても翻訳されたページ名が見つかります。",
- "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "サムネイルがなくても防犯クリップを再生でき、期限切れのタイムラインリンクが検索を妨げることもありません。"
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "サムネイルがなくても防犯クリップを再生でき、期限切れのタイムラインリンクが検索を妨げることもありません。",
+ "Camera spot checks stick to the question and the drawn area, even if the first reply is empty.": "カメラで指定エリアを確認するときは、最初の回答が空でも、質問の内容と描いた範囲に沿って確認します。",
+ "Which vehicle do you mean? Please ask again with its colour and type.": "どの車両のことですか？色と車種を添えてもう一度聞いてください。",
+ "The visible details match the saved vehicle.": "見えている特徴は、保存された車両の説明と一致します。",
+ "I couldn't verify a match for that vehicle in the drawn area.": "指定範囲内に説明と一致する車両があるか確認できませんでした。",
+ "I can't see any vehicles in the drawn area.": "指定範囲内に車両は見当たりません。",
+ "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "テキストなしの実行: 音声活動の報告あり {a} 件 · 活動イベントの記録なし {b} 件 · 不明 {c} 件",
+ "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "確認された記憶は正しい有効期間を保ち、似ていても異なる事実は別々に保持されます。",
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "より多くの機器の状態質問と直後の天気の追加質問にローカルで回答し、音声ヘルスはテキストなしの実行の活動記録を表示します。"
 }

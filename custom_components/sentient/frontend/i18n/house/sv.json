@@ -2684,5 +2684,13 @@
  "A clearer Security page and searchable Timeline.": "En tydligare säkerhetssida och en sökbar tidslinje.",
  "Dashboard controls stay within reach when a phone is held sideways.": "Kontrollerna på instrumentpanelen finns inom räckhåll när mobilen hålls vågrätt.",
  "Settings search finds translated page names even without accents.": "Sökningen i Inställningar hittar översatta sidnamn även utan accenttecken.",
- "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Säkerhetsklipp kan spelas upp utan miniatyrbild, och utgångna tidslinjelänkar hindrar inte sökningen."
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Säkerhetsklipp kan spelas upp utan miniatyrbild, och utgångna tidslinjelänkar hindrar inte sökningen.",
+ "Camera spot checks stick to the question and the drawn area, even if the first reply is empty.": "Kamerakontroller håller sig till frågan och det inritade området, även om det första svaret är tomt.",
+ "Which vehicle do you mean? Please ask again with its colour and type.": "Vilket fordon menar du? Fråga igen och ange färg och typ.",
+ "The visible details match the saved vehicle.": "De synliga detaljerna stämmer överens med fordonets sparade beskrivning.",
+ "I couldn't verify a match for that vehicle in the drawn area.": "Jag kunde inte bekräfta att ett fordon i det inritade området stämmer med beskrivningen.",
+ "I can't see any vehicles in the drawn area.": "Jag ser inga fordon i det inritade området.",
+ "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Körningar utan text: {a} med rapporterad talaktivitet · {b} utan registrerad aktivitetshändelse · {c} okända",
+ "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Bekräftade minnen behåller rätt giltighetstid och liknande men olika fakta hålls åtskilda.",
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Fler frågor om enhetstillstånd och omedelbara följdfrågor om vädret besvaras lokalt, och rösthälsan visar aktivitetsbevis för körningar utan text."
 }

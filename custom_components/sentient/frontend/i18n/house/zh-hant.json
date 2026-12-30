@@ -2684,5 +2684,13 @@
  "A clearer Security page and searchable Timeline.": "更清晰的安全頁面與可搜尋的時間軸。",
  "Dashboard controls stay within reach when a phone is held sideways.": "手機橫放時，儀表板的控制項仍然方便操作。",
  "Settings search finds translated page names even without accents.": "在設定中搜尋時，即使省略重音符號，也能找到已翻譯的頁面名稱。",
- "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "即使沒有縮圖也能播放安全片段，過期的時間軸連結也不會妨礙搜尋。"
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "即使沒有縮圖也能播放安全片段，過期的時間軸連結也不會妨礙搜尋。",
+ "Camera spot checks stick to the question and the drawn area, even if the first reply is empty.": "即使第一次沒有收到回答，攝影機檢查仍會依照原本的問題，只查看劃定的區域。",
+ "Which vehicle do you mean? Please ask again with its colour and type.": "你指的是哪一輛車？請加上車輛的顏色和類型再問一次。",
+ "The visible details match the saved vehicle.": "看得見的特徵與儲存的車輛描述相符。",
+ "I couldn't verify a match for that vehicle in the drawn area.": "我無法確認劃定區域內有符合描述的車輛。",
+ "I can't see any vehicles in the drawn area.": "我在劃定區域內沒有看到車輛。",
+ "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "無文字執行：{a} 次回報有語音活動 · {b} 次未記錄活動事件 · {c} 次未知",
+ "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "已確認的記憶保留正確的有效期，相似但不同的事實會分開保存。",
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "更多裝置狀態問題及緊接著的天氣追問可在本機回答，語音健康會顯示無文字執行的活動記錄。"
 }

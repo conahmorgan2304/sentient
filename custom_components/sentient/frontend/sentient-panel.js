@@ -63,6 +63,8 @@
   };
   // Interpolate the English template before the shadow-root translation pass.
   const sentence = (template, ...values) => template.replace(/\{([a-z])\}/g, (_, slot) => values[slot.charCodeAt(0) - 97] ?? "");
+  const voiceMissDetail = (missed) => missed
+    ? `<small data-no-i18n data-voice-miss-detail>${esc(sentence(T("No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown"), missed.activity_reported, missed.no_event_recorded, missed.unknown))}</small>` : "";
   const confirmT = (s) => window.confirm(T(s));
   // House health's device names, reasons and fixes may contain user-defined
   // text. Translate only the exact System Monitor wording and numeric slot.
@@ -937,7 +939,7 @@
         : i.kind === "duplicate" ? `<div class="r warn"><ha-icon icon="mdi:content-duplicate"></ha-icon><b class="wrap">${esc(i.text)}</b>${this._hass.user && this._hass.user.is_admin ? `<button class="hx" data-act="hdupe" data-id="${esc(i.device_id)}" data-name="${esc(i.name)}" title="Disable the empty copy" aria-label="Disable the empty copy of ${esc(i.name)}"><ha-icon icon="mdi:eye-off-outline"></ha-icon></button>` : ""}</div>`
         : i.kind === "stuck" ? `<div class="r warn"><ha-icon icon="mdi:motion-sensor-off"></ha-icon><b>${esc(i.name)}</b><u>${i.on ? "STUCK ON" : "NOTHING SINCE " + ago(i.since)}</u></div>`
         : i.kind === "wiring" ? `<div class="r warn"><ha-icon icon="mdi:link-variant-off"></ha-icon><b class="wrap">${esc(i.name)}</b><u>${i.gone ? "NO LONGER EXISTS" : "OFFLINE"}</u></div>`
-        : i.text ? `<div class="r warn"><ha-icon icon="mdi:alert-circle-outline"></ha-icon><b class="wrap">${esc(i.text)}</b></div>`
+        : i.text ? `<div class="r warn"><ha-icon icon="mdi:alert-circle-outline"></ha-icon><b class="wrap">${esc(i.text)}${i.kind === "voice" ? voiceMissDetail(i.miss_evidence) : ""}</b></div>`
         : `<div class="r warn"><ha-icon icon="mdi:battery-alert-variant-outline"></ha-icon><b>${esc(i.name)}</b><u>${i.level == null ? "LOW" : i.level + "%"}</u></div>`).replace(/<\/div>$/, `${clear(i)}</div>`)).join("")
         + (updates.length ? `<div class="r"><ha-icon icon="mdi:package-up"></ha-icon><b>${updates.length} update${updates.length > 1 ? "s" : ""} waiting · ${esc(updates.slice(0, 3).join(", "))}</b></div>` : "");
       // the explained score (Settings → House health), when it's on: every point taken off names its cause and fix
@@ -4663,7 +4665,10 @@
         stage || "",
       ].filter(Boolean).map(esc).join(" · ");
       const warn = v.no_words * 3 >= v.runs || v.slow * 3 >= Math.max(1, v.runs - v.no_words);
-      const speakers = Object.entries(v.speakers || {}).map(([, s]) => `<small>${esc(s.name || "")} · ${esc(`${s.runs} runs`)}${s.median_ms != null ? " · " + esc(`usually ${sec(s.median_ms)} s`) : ""}${s.no_words ? " · " + esc(`${s.no_words} heard no words`) : ""}</small>`).join("");
+      const speakers = Object.values(v.speakers || {}).map((s) => {
+        const evidence = s.no_words ? voiceMissDetail(s.miss_evidence) : "";
+        return `<small>${esc(s.name || "")} · ${esc(`${s.runs} runs`)}${s.median_ms != null ? " · " + esc(`usually ${sec(s.median_ms)} s`) : ""}${s.no_words ? " · " + esc(`${s.no_words} heard no words`) : ""}</small>${evidence}`;
+      }).join("");
       const days = (v.days || []).filter((d) => d.runs);
       const top = Math.max(1, ...days.map((d) => d.median_ms || 0));
       const chart = days.length > 1 ? `<small>Last 7 days</small><span class="vrbars">${days.map((d) => `<i class="${d.median_ms > v.slow_ms ? "a" : ""}" style="height:${Math.max(8, Math.round((d.median_ms || 0) / top * 100))}%"></i>`).join("")}</span>` : "";

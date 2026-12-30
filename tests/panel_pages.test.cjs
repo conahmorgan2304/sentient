@@ -14,6 +14,29 @@ const FIXTURES = ["defaults", "all_on"].map((n) => path.join(ROOT, "build/panel"
 let chromium;
 try { ({ chromium } = require("playwright")); } catch (_) { chromium = null; }
 
+test("Voice Health retains the warning and displays recorded voice activity separately", { skip: !chromium && !process.env.CI }, async () => {
+  const fixture = JSON.parse(fs.readFileSync(FIXTURES[1], "utf8"));
+  const health = Object.values(fixture.states).find((state) => state.attributes?.issues);
+  assert.ok(health, "house health fixture missing");
+  health.attributes.issues = [{ kind: "voice", name: "Kitchen", entity_id: "assist_satellite.kitchen",
+    text: "Kitchen heard no words in 3 of its last 4 runs: check its microphone, or the wake word may be going off by itself",
+    miss_evidence: { activity_reported: 1, no_event_recorded: 1, unknown: 1 } }];
+  const browser = await chromium.launch();
+  try {
+    const { page, errors } = await openPage(browser, fixture, true);
+    await page.evaluate(() => window.__panel._show("overview", true));
+    await settle(page);
+    const healthCard = page.locator("#health");
+    // The original warning remains; the activity detail is evidence, not a fault classification.
+    await healthCard.getByText("Kitchen heard no words in 3 of its last 4 runs:", { exact: false }).waitFor();
+    assert.equal(await healthCard.locator("[data-voice-miss-detail]").textContent(),
+      "No-text runs: 1 with voice activity reported · 1 with no activity event recorded · 1 unknown");
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});
+
 for (const file of FIXTURES) {
   const name = path.basename(file, ".json");
   test(`every tab, Settings page and editor opens (${name})`, { skip: !chromium && !process.env.CI && "playwright isn't installed" }, async () => {
@@ -39,6 +62,8 @@ for (const file of FIXTURES) {
           if (view === "mind" && name === "all_on") {
             await page.waitForFunction(() => window.__panel.shadowRoot.textContent.includes(
               "88% of the prompt opening matched on comparable turns (not a cache hit measure)"));
+            await page.waitForFunction(() => window.__panel.shadowRoot.textContent.includes(
+              "No-text runs: 1 with voice activity reported · 1 with no activity event recorded · 1 unknown"));
             for (const id of ["mrel", "mquiz", "mknow", "mlearn"]) {
               await page.waitForFunction((key) => {
                 const card = window.__panel.shadowRoot.getElementById(key);

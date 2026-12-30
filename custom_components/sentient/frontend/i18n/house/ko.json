@@ -2684,5 +2684,13 @@
  "A clearer Security page and searchable Timeline.": "더 명확한 보안 페이지와 검색 가능한 타임라인.",
  "Dashboard controls stay within reach when a phone is held sideways.": "휴대전화를 가로로 들었을 때도 대시보드 버튼을 쉽게 누를 수 있습니다.",
  "Settings search finds translated page names even without accents.": "설정에서 악센트 기호 없이도 번역된 페이지 이름을 검색할 수 있습니다.",
- "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "미리보기 이미지 없이도 보안 영상을 재생할 수 있고, 만료된 타임라인 링크가 검색을 막지 않습니다."
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "미리보기 이미지 없이도 보안 영상을 재생할 수 있고, 만료된 타임라인 링크가 검색을 막지 않습니다.",
+ "Camera spot checks stick to the question and the drawn area, even if the first reply is empty.": "카메라로 지정 구역을 확인할 때 첫 답변이 비어 있어도 질문과 그려 둔 구역을 기준으로 확인합니다.",
+ "Which vehicle do you mean? Please ask again with its colour and type.": "어떤 차량을 말씀하시나요? 색상과 차량 종류를 포함해 다시 물어보세요.",
+ "The visible details match the saved vehicle.": "눈에 보이는 특징이 저장된 차량 설명과 일치합니다.",
+ "I couldn't verify a match for that vehicle in the drawn area.": "지정 구역에 설명과 일치하는 차량이 있는지 확인하지 못했습니다.",
+ "I can't see any vehicles in the drawn area.": "지정 구역에 차량이 보이지 않습니다.",
+ "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "텍스트 없는 실행: 음성 활동 보고 {a}회 · 활동 이벤트 기록 없음 {b}회 · 알 수 없음 {c}회",
+ "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "확인된 기억은 올바른 유효 기간을 유지하며 비슷하지만 다른 사실은 구분하여 보관합니다.",
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "더 많은 기기 상태 질문과 바로 이어지는 날씨 후속 질문에 로컬로 답하고 음성 상태는 텍스트 없는 실행의 활동 증거를 표시합니다."
 }

@@ -2684,5 +2684,13 @@
  "A clearer Security page and searchable Timeline.": "Een duidelijkere beveiligingspagina en doorzoekbare tijdlijn.",
  "Dashboard controls stay within reach when a phone is held sideways.": "De dashboardknoppen blijven binnen handbereik als je de telefoon horizontaal houdt.",
  "Settings search finds translated page names even without accents.": "Zoeken in Instellingen vindt vertaalde paginanamen ook zonder accenten.",
- "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Beveiligingsclips zijn afspeelbaar zonder miniatuur en verlopen tijdlijnlinks blokkeren het zoeken niet."
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Beveiligingsclips zijn afspeelbaar zonder miniatuur en verlopen tijdlijnlinks blokkeren het zoeken niet.",
+ "Camera spot checks stick to the question and the drawn area, even if the first reply is empty.": "Cameracontroles houden zich aan de vraag en het ingetekende gebied, ook als het eerste antwoord leeg is.",
+ "Which vehicle do you mean? Please ask again with its colour and type.": "Welk voertuig bedoel je? Stel de vraag opnieuw en noem de kleur en het type.",
+ "The visible details match the saved vehicle.": "De zichtbare kenmerken komen overeen met de opgeslagen voertuigbeschrijving.",
+ "I couldn't verify a match for that vehicle in the drawn area.": "Ik kon niet bevestigen dat er in het ingetekende gebied een voertuig staat dat aan de beschrijving voldoet.",
+ "I can't see any vehicles in the drawn area.": "Ik zie geen voertuigen in het ingetekende gebied.",
+ "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Uitvoeringen zonder tekst: {a} met gemelde spraakactiviteit · {b} zonder vastgelegde activiteitsgebeurtenis · {c} onbekend",
+ "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Bevestigde herinneringen behouden hun juiste geldigheidsduur en soortgelijke maar verschillende feiten blijven gescheiden.",
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Meer apparaatstatusvragen en directe vervolgvragen over het weer worden lokaal beantwoord, en spraakgezondheid toont activiteitsbewijs voor uitvoeringen zonder tekst."
 }

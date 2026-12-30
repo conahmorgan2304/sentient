@@ -2684,5 +2684,13 @@
  "A clearer Security page and searchable Timeline.": "আরও পরিষ্কার নিরাপত্তা পৃষ্ঠা ও অনুসন্ধানযোগ্য সময়রেখা।",
  "Dashboard controls stay within reach when a phone is held sideways.": "ফোন আড়াআড়ি ধরলেও ড্যাশবোর্ডের নিয়ন্ত্রণগুলি হাতের নাগালে থাকে।",
  "Settings search finds translated page names even without accents.": "স্বরচিহ্ন ছাড়াও সেটিংস অনুসন্ধানে অনূদিত পৃষ্ঠার নাম পাওয়া যায়।",
- "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "থাম্বনেইল ছাড়াও নিরাপত্তার ক্লিপ চালানো যায়, আর মেয়াদোত্তীর্ণ টাইমলাইন লিঙ্ক অনুসন্ধান আটকে দেয় না।"
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "থাম্বনেইল ছাড়াও নিরাপত্তার ক্লিপ চালানো যায়, আর মেয়াদোত্তীর্ণ টাইমলাইন লিঙ্ক অনুসন্ধান আটকে দেয় না।",
+ "Camera spot checks stick to the question and the drawn area, even if the first reply is empty.": "ক্যামেরার নির্দিষ্ট জায়গা পরীক্ষা করার সময় প্রথম উত্তর খালি হলেও প্রশ্ন ও আঁকা এলাকার মধ্যেই পরীক্ষা সীমাবদ্ধ থাকে।",
+ "Which vehicle do you mean? Please ask again with its colour and type.": "কোন গাড়িটির কথা বলছেন? রং ও ধরন উল্লেখ করে আবার জিজ্ঞেস করুন।",
+ "The visible details match the saved vehicle.": "দৃশ্যমান বৈশিষ্ট্যগুলি গাড়িটির সংরক্ষিত বর্ণনার সঙ্গে মেলে।",
+ "I couldn't verify a match for that vehicle in the drawn area.": "আঁকা এলাকার মধ্যে বর্ণনার সঙ্গে মেলে এমন গাড়ি আছে কি না, যাচাই করতে পারিনি।",
+ "I can't see any vehicles in the drawn area.": "আঁকা এলাকার মধ্যে কোনও গাড়ি দেখতে পাচ্ছি না।",
+ "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "লেখা ছাড়া রান: {a}টিতে কণ্ঠস্বরের সক্রিয়তা রিপোর্ট হয়েছে · {b}টিতে সক্রিয়তার ঘটনা রেকর্ড হয়নি · {c}টি অজানা",
+ "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "নিশ্চিত স্মৃতি সঠিক মেয়াদ ধরে রাখে এবং অনুরূপ কিন্তু ভিন্ন তথ্য আলাদা থাকে।",
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "আরও ডিভাইসের অবস্থার প্রশ্ন ও ঠিক পরের আবহাওয়ার প্রশ্নের উত্তর স্থানীয়ভাবে দেওয়া হয়, এবং ভয়েস হেলথ লেখাহীন রানের সক্রিয়তার প্রমাণ দেখায়।"
 }

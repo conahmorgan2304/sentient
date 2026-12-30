@@ -2684,5 +2684,13 @@
  "A clearer Security page and searchable Timeline.": "Более понятная страница безопасности и поиск по ленте событий.",
  "Dashboard controls stay within reach when a phone is held sideways.": "Элементы управления на панели остаются под рукой, когда телефон повёрнут горизонтально.",
  "Settings search finds translated page names even without accents.": "Поиск в настройках находит переведённые названия страниц даже без диакритических знаков.",
- "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Записи с камер можно воспроизвести без миниатюры, а устаревшие ссылки в хронологии не мешают поиску."
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Записи с камер можно воспроизвести без миниатюры, а устаревшие ссылки в хронологии не мешают поиску.",
+ "Camera spot checks stick to the question and the drawn area, even if the first reply is empty.": "При проверке по камере учитываются исходный вопрос и отмеченная область, даже если первый ответ пустой.",
+ "Which vehicle do you mean? Please ask again with its colour and type.": "Какую машину вы имеете в виду? Повторите вопрос, указав её цвет и тип.",
+ "The visible details match the saved vehicle.": "Видимые признаки совпадают с сохранённым описанием машины.",
+ "I couldn't verify a match for that vehicle in the drawn area.": "Не удалось подтвердить, что в отмеченной области есть машина, подходящая под описание.",
+ "I can't see any vehicles in the drawn area.": "В отмеченной области машин не видно.",
+ "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Запуски без текста: {a} с зарегистрированной голосовой активностью · {b} без записи события активности · {c} неизвестно",
+ "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Подтверждённые воспоминания сохраняют правильный срок действия, а похожие, но разные факты хранятся отдельно.",
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "На большее число вопросов о состоянии устройств и непосредственные уточнения о погоде даются локальные ответы, а состояние голосовой функции показывает признаки активности при запусках без текста."
 }

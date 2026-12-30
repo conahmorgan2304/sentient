@@ -2684,5 +2684,13 @@
  "A clearer Security page and searchable Timeline.": "Áttekinthetőbb biztonsági oldal és kereshető idővonal.",
  "Dashboard controls stay within reach when a phone is held sideways.": "A vezérlőpult kezelőszervei fekvő helyzetben tartott telefonon is elérhetők maradnak.",
  "Settings search finds translated page names even without accents.": "A Beállítások keresője ékezetek nélkül is megtalálja a lefordított oldalneveket.",
- "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "A biztonsági klipek előnézeti kép nélkül is lejátszhatók, a lejárt idővonalhivatkozások pedig nem akadályozzák a keresést."
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "A biztonsági klipek előnézeti kép nélkül is lejátszhatók, a lejárt idővonalhivatkozások pedig nem akadályozzák a keresést.",
+ "Camera spot checks stick to the question and the drawn area, even if the first reply is empty.": "A kamerás ellenőrzés az eredeti kérdésre és a berajzolt területre szorítkozik akkor is, ha az első válasz üres.",
+ "Which vehicle do you mean? Please ask again with its colour and type.": "Melyik járműre gondolsz? Kérdezd meg újra a színét és a típusát megadva.",
+ "The visible details match the saved vehicle.": "A látható részletek egyeznek a jármű mentett leírásával.",
+ "I couldn't verify a match for that vehicle in the drawn area.": "Nem tudtam megerősíteni, hogy a berajzolt területen van a leírásnak megfelelő jármű.",
+ "I can't see any vehicles in the drawn area.": "Nem látok járművet a berajzolt területen.",
+ "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Szöveg nélküli futások: {a} jelentett hangaktivitással · {b} rögzített aktivitási esemény nélkül · {c} ismeretlen",
+ "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "A megerősített emlékek megőrzik megfelelő érvényességüket, a hasonló, de különböző tények pedig külön maradnak.",
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Több eszközállapot-kérdés és közvetlen időjárási visszakérdezés helyben kap választ, a hangállapot pedig megmutatja a szöveg nélküli futások aktivitási adatait."
 }

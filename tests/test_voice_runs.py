@@ -66,8 +66,23 @@ def test_a_streamed_reply_starts_when_the_voice_starts_speaking():
 def test_a_run_that_heard_nothing():
     row = parse_run(heard_nothing(dt_util.utcnow()))
     assert row["outcome"] == "no_words" and row["words"] == 0 and row["error"] is None
-    assert row["listened_ms"] == 3400
+    assert row["listened_ms"] == 3400 and row["voice_activity_reported"] is True
     assert "wait_ms" not in row
+
+
+def test_no_activity_event_is_not_proof_of_a_follow_up_or_a_fault():
+    now = dt_util.utcnow()
+    # Both are no-text runs; no wake stage is not evidence of a follow-up.
+    events = _events(now, ("stt-start", 0.0),
+                     ("error", 3.0, {"code": "stt-no-text-recognized"}), ("run-end", 3.0))
+    row = parse_run(events)
+    assert row["outcome"] == "no_words" and row["voice_activity_reported"] is False
+    # Some pipelines report an end without a start; that still indicates reported activity.
+    events = _events(now, ("stt-start", 0.0), ("stt-vad-end", 1.2),
+                     ("error", 3.0, {"code": "stt-no-text-recognized"}), ("run-end", 3.0))
+    row = parse_run(events)
+    assert row["outcome"] == "no_words" and row["voice_activity_reported"] is True
+    assert "conversation_id" not in row and "audio" not in row
 
 
 def test_unfinished_and_non_listening_runs_are_left():
@@ -144,6 +159,23 @@ async def test_a_speaker_that_keeps_hearing_nothing_shows_in_house_health(hass: 
     rt.health.async_check()
     assert any(i["kind"] == "voice" for i in rt.health.issues)
     assert any("heard no words in 3 of its last 4 runs" in line for line in rt.health.describe())
+
+
+async def test_no_text_diagnostic_separates_reported_activity_without_suppressing_misses(hass: HomeAssistant):
+    runs = VoiceRuns(hass, None, lambda: {}, None)
+    now = dt_util.utcnow()
+    with_activity = parse_run(heard_nothing(now - timedelta(minutes=1)))
+    no_event = parse_run(_events(now - timedelta(minutes=2), ("stt-start", 0.0),
+                                 ("error", 3.0, {"code": "stt-no-text-recognized"}), ("run-end", 3.0)))
+    old = {k: v for k, v in with_activity.items() if k != "voice_activity_reported"}
+    runs.runs.extend([parse_run(answered(now - timedelta(minutes=3))), no_event, with_activity, old])
+    expected = {"activity_reported": 1, "no_event_recorded": 1, "unknown": 1}
+    assert runs.summary()["miss_evidence"] == expected
+    assert runs.summary()["speakers"][SAT]["miss_evidence"] == expected
+    assert runs.compact()["speakers"][SAT]["miss_evidence"] == expected
+    assert runs.summary()["no_words"] == 3
+    issue = runs.issues()[0]
+    assert issue["miss_evidence"] == expected and "heard no words in 3 of its last 4 runs" in issue["text"]
 
 
 async def test_slow_replies_against_the_setting(hass: HomeAssistant):

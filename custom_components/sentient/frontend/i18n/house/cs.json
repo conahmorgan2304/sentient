@@ -2684,5 +2684,13 @@
  "A clearer Security page and searchable Timeline.": "Přehlednější stránka zabezpečení a prohledávatelná časová osa.",
  "Dashboard controls stay within reach when a phone is held sideways.": "Ovládací prvky přehledu zůstanou na dosah i při otočení telefonu na šířku.",
  "Settings search finds translated page names even without accents.": "Vyhledávání v nastavení najde přeložené názvy stránek i bez diakritiky.",
- "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Bezpečnostní klipy lze přehrát i bez náhledu a neplatné odkazy v časové ose nebrání vyhledávání."
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "Bezpečnostní klipy lze přehrát i bez náhledu a neplatné odkazy v časové ose nebrání vyhledávání.",
+ "Camera spot checks stick to the question and the drawn area, even if the first reply is empty.": "Při kontrole místa kamerou se držím zadané otázky a vyznačené oblasti, i když je první odpověď prázdná.",
+ "Which vehicle do you mean? Please ask again with its colour and type.": "Které vozidlo máte na mysli? Zeptejte se znovu a uveďte jeho barvu a typ.",
+ "The visible details match the saved vehicle.": "Viditelné znaky odpovídají uloženému popisu vozidla.",
+ "I couldn't verify a match for that vehicle in the drawn area.": "Nepodařilo se mi ověřit, zda je ve vyznačené oblasti vozidlo odpovídající popisu.",
+ "I can't see any vehicles in the drawn area.": "Ve vyznačené oblasti nevidím žádná vozidla.",
+ "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Běhy bez textu: {a} s hlášenou hlasovou aktivitou · {b} bez zaznamenané události aktivity · {c} neznámých",
+ "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Potvrzené vzpomínky si zachovávají správnou platnost a podobná, ale odlišná fakta zůstávají oddělená.",
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Více dotazů na stav zařízení a bezprostředních dotazů na počasí se zodpovídá lokálně a stav hlasu ukazuje důkazy aktivity u běhů bez textu."
 }

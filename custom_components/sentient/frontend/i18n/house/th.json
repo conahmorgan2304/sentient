@@ -2684,5 +2684,13 @@
  "A clearer Security page and searchable Timeline.": "หน้าความปลอดภัยที่ชัดเจนขึ้นและไทม์ไลน์ที่ค้นหาได้",
  "Dashboard controls stay within reach when a phone is held sideways.": "ปุ่มควบคุมบนแดชบอร์ดยังแตะได้สะดวกเมื่อถือโทรศัพท์แนวนอน",
  "Settings search finds translated page names even without accents.": "การค้นหาในการตั้งค่าพบชื่อหน้าที่แปลแล้วแม้ไม่พิมพ์เครื่องหมายกำกับเสียง",
- "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "เล่นคลิปความปลอดภัยได้แม้ไม่มีภาพขนาดย่อ และลิงก์ไทม์ไลน์ที่หมดอายุไม่ขัดขวางการค้นหา"
+ "Security clips play without a thumbnail, and expired Timeline links leave search usable.": "เล่นคลิปความปลอดภัยได้แม้ไม่มีภาพขนาดย่อ และลิงก์ไทม์ไลน์ที่หมดอายุไม่ขัดขวางการค้นหา",
+ "Camera spot checks stick to the question and the drawn area, even if the first reply is empty.": "การตรวจจุดด้วยกล้องจะยึดตามคำถามและพื้นที่ที่วาดไว้ แม้คำตอบแรกจะว่างเปล่า",
+ "Which vehicle do you mean? Please ask again with its colour and type.": "หมายถึงรถคันไหน โปรดถามใหม่โดยระบุสีและประเภทรถ",
+ "The visible details match the saved vehicle.": "รายละเอียดที่มองเห็นตรงกับคำอธิบายรถที่บันทึกไว้",
+ "I couldn't verify a match for that vehicle in the drawn area.": "ฉันยืนยันไม่ได้ว่ามีรถที่ตรงกับคำอธิบายในพื้นที่ที่วาดไว้",
+ "I can't see any vehicles in the drawn area.": "ฉันไม่เห็นรถในพื้นที่ที่วาดไว้",
+ "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "การทำงานที่ไม่มีข้อความ: {a} ครั้งที่รายงานกิจกรรมเสียง · {b} ครั้งที่ไม่มีเหตุการณ์กิจกรรมบันทึกไว้ · {c} ครั้งที่ไม่ทราบ",
+ "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "ความทรงจำที่ได้รับการยืนยันจะคงระยะเวลาที่ถูกต้อง และข้อมูลที่คล้ายกันแต่ต่างกันจะแยกเก็บไว้",
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "คำถามสถานะอุปกรณ์และคำถามต่อเนื่องเรื่องสภาพอากาศทันทีสามารถตอบได้ในระบบมากขึ้น และสถานะเสียงแสดงหลักฐานกิจกรรมสำหรับการทำงานที่ไม่มีข้อความ"
 }
