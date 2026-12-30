@@ -16,6 +16,7 @@ from tests.test_guarded_command_reply import assist  # noqa: F401
 CONTACT="binary_sensor.back_door"
 LOCK="lock.back_door"
 OPEN="Is the back door open?"
+STILL_OPEN="Is the back door still open?"
 SHUT="Is the back door shut?"
 LOCKED="Is the back door locked?"
 UNLOCKED="Is the back door unlocked?"
@@ -50,6 +51,7 @@ async def test_contact_does_not_answer_bolt_questions_and_fresh_aperture_unchang
         (LOCKED,"I can't tell whether it's locked. The Back door last reported closed."),
         (UNLOCKED,"I can't tell whether it's unlocked. The Back door last reported closed."),
         (OPEN,"No, the Back door is closed."),
+        (STILL_OPEN,"No, the Back door is closed."),
         (SHUT,"Yes, the Back door is closed."),
     ):
         before=perf_counter()
@@ -148,6 +150,15 @@ async def test_older_event_driven_report_and_unknown_name(hass,opening,freezer):
     freezer.tick(timedelta(minutes=31))
     said,_,_=await h.turn(SHUT,context=h.context)
     assert said=="The Back door last reported closed. I can't confirm its current state."
+    said,_,_=await h.turn(STILL_OPEN,context=h.context)
+    assert said=="The Back door last reported closed. I can't confirm its current state."
+    # An unchanged current report refreshes the evidence without fabricating
+    # a physical opening or closing event.
+    before=hass.states.get(CONTACT).last_changed
+    entity(hass,CONTACT)
+    assert hass.states.get(CONTACT).last_changed==before
+    said,_,_=await h.turn(STILL_OPEN,context=h.context)
+    assert said=="No, the Back door is closed."
     said,_,_=await h.turn(LOCKED,context=h.context)
     assert said=="The Back door last reported locked. I can't confirm its current state."
     h.provider.assert_not_awaited()
