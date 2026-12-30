@@ -2703,5 +2703,8 @@
  "Room navigation buttons stay responsive while the 3D house updates.": "3D 房屋更新时，房间导航按钮仍能正常操作。",
  "Ask several exact current questions together, or follow up with another room's temperature.": "一次询问多个精确的当前状态问题，或接着询问另一个房间的温度。",
  "Background learning holds inaccurate local jobs back and counts actual substitutions; connection forecasts require majority evidence.": "后台学习会暂缓不准确的本地任务并统计实际替代次数；连接预测需要多数观测证据支持。",
- "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "自动化检查会确认关联设备的变化，装饰物品则可在放置前设定尺寸并预览。"
+ "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "自动化检查会确认关联设备的变化，装饰物品则可在放置前设定尺寸并预览。",
+ "Reflexes learn verified light-off commands and save them after the correction window.": "反射功能学习已验证的关灯指令，并在纠正期限过后保存。",
+ "Briefings check precise calendar claims, and AI usage shows replacements by job.": "简报核对明确的日历信息，AI 使用量按任务显示实际替换次数。",
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "本地回答、按房间澄清和自我测试使用更可靠的证据。"
 }

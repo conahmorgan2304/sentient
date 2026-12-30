@@ -2703,5 +2703,8 @@
  "Room navigation buttons stay responsive while the 3D house updates.": "ปุ่มนำทางในห้องยังตอบสนองได้ขณะบ้าน 3 มิติกำลังอัปเดต",
  "Ask several exact current questions together, or follow up with another room's temperature.": "ถามคำถามที่เจาะจงเกี่ยวกับสถานะปัจจุบันหลายข้อพร้อมกัน หรือถามต่อเกี่ยวกับอุณหภูมิในอีกห้องหนึ่ง",
  "Background learning holds inaccurate local jobs back and counts actual substitutions; connection forecasts require majority evidence.": "การเรียนรู้เบื้องหลังจะระงับงานท้องถิ่นที่ไม่แม่นยำและนับการแทนที่จริง การคาดการณ์การเชื่อมต่อต้องมีหลักฐานส่วนใหญ่สนับสนุน",
- "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "การตรวจสอบระบบอัตโนมัติจะตรวจสอบการเปลี่ยนแปลงอุปกรณ์ที่เชื่อมโยง และสามารถกำหนดขนาดและดูตัวอย่างของตกแต่งก่อนจัดวางได้"
+ "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "การตรวจสอบระบบอัตโนมัติจะตรวจสอบการเปลี่ยนแปลงอุปกรณ์ที่เชื่อมโยง และสามารถกำหนดขนาดและดูตัวอย่างของตกแต่งก่อนจัดวางได้",
+ "Reflexes learn verified light-off commands and save them after the correction window.": "รีเฟล็กซ์เรียนรู้คำสั่งปิดไฟที่ตรวจสอบแล้วและบันทึกไว้หลังพ้นช่วงเวลาแก้ไข",
+ "Briefings check precise calendar claims, and AI usage shows replacements by job.": "การสรุปข้อมูลตรวจสอบข้อความเกี่ยวกับปฏิทินที่เฉพาะเจาะจง และการใช้งาน AI แสดงการแทนที่ตามงาน",
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "คำตอบในเครื่อง การขอรายละเอียดตามห้อง และการทดสอบตนเองใช้หลักฐานที่เชื่อถือได้มากขึ้น"
 }

@@ -2703,5 +2703,8 @@
  "Room navigation buttons stay responsive while the 3D house updates.": "Tombol navigasi ruangan tetap responsif saat rumah 3D diperbarui.",
  "Ask several exact current questions together, or follow up with another room's temperature.": "Ajukan beberapa pertanyaan tepat tentang keadaan saat ini sekaligus, atau lanjutkan dengan suhu ruangan lain.",
  "Background learning holds inaccurate local jobs back and counts actual substitutions; connection forecasts require majority evidence.": "Pembelajaran latar belakang menahan tugas lokal yang tidak akurat dan menghitung penggantian nyata; perkiraan koneksi memerlukan bukti mayoritas.",
- "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Tinjauan otomatisasi memeriksa perubahan perangkat yang terkait, dan ukuran barang dekoratif dapat ditentukan serta dipratinjau sebelum ditempatkan."
+ "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Tinjauan otomatisasi memeriksa perubahan perangkat yang terkait, dan ukuran barang dekoratif dapat ditentukan serta dipratinjau sebelum ditempatkan.",
+ "Reflexes learn verified light-off commands and save them after the correction window.": "Refleks mempelajari perintah mematikan lampu yang terverifikasi dan menyimpannya setelah periode koreksi.",
+ "Briefings check precise calendar claims, and AI usage shows replacements by job.": "Ringkasan memeriksa klaim kalender yang spesifik, dan penggunaan AI menampilkan penggantian per tugas.",
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Jawaban lokal, klarifikasi berdasarkan ruangan, dan pengujian mandiri menggunakan bukti yang lebih andal."
 }

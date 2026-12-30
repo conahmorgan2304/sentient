@@ -49,7 +49,7 @@ READINESS_REVIEWS = 5
 QUALITY_RECOVERY_SAMPLES = 5
 # Only the ordinary plain-text background jobs can currently be auto-routed.
 QUALITY_ROUTED_FAMILIES = frozenset({"briefing", "daily digest"})
-GUARDED_FAMILIES = {"worth saying?", "the story of the day", "write up a fault", "tidy memory", "related words for memories", "daily digest"}
+GUARDED_FAMILIES = {"briefing", "worth saying?", "the story of the day", "write up a fault", "tidy memory", "related words for memories", "daily digest"}
 DECISION_FAMILIES = {"worth saying?", "tomorrow"}
 # These callers explicitly select smart_ai_task ahead of the ordinary provider.
 SMART_FAMILIES = {"overnight reflection", "write up a fault"}

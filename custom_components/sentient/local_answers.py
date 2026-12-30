@@ -45,6 +45,11 @@ _VISIT_RECEIPT = re.compile(
 _LOG_RECEIPT = re.compile(
     r"^(?:(?:has|have) (?:anyone|anybody|someone) been (?:logged|recorded) at the door|"
     r"(?:what(?:'s| is) in|what does) the visitor log(?: say)?)(?: today)?[?.!]*$", re.I)
+# Explicit present-day polar log question; not an assertion that the log covers every actual visit.
+_VISITOR_POLAR_LOG = re.compile(
+    r"(?:according to the visitor log(?: only)?(?: \(not camera motion or person detections\))?,? )?"
+    r"has (?:any visitor|anyone|anybody) been (?:recorded|logged) at the (?:front )?door"
+    r"(?: since local midnight)? today[?.!]*$", re.I)
 LEAD = "My AI isn't answering right now, so this is straight from the house: "
 
 
@@ -120,6 +125,15 @@ def _visitors(rt: Any, *, empty_ok: bool = True, question: str = "",
     if visitors is None:
         return None
     today = visitors.today()
+    if _VISITOR_POLAR_LOG.fullmatch(" ".join(question.split())):
+        count = sum(not v.get("household") and v.get("kind") not in ("nobody", "household") for v in today)
+        if evidence is not None:
+            lines = visitors.summary(limit=min(3, len(today))) if today else []
+            if _visitor_receipt(visitors, today, lines, question):
+                evidence["from_records"] = True
+        if count:
+            return f"Yes, the visitor log records {count} {'visit' if count == 1 else 'visits'} today."
+        return "No, no visitors have been recorded in the visitor log today."
     if not today:
         # an empty log only means nobody rang or was logged: with the AI there, let it check the cameras rather than
         # say "nobody" (live 14 Dec, front door)

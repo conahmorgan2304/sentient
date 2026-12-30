@@ -203,6 +203,14 @@ _LONG = re.compile(rf"how long (?P<aux>was|were|has|have|did) {_NAME}(?: been| s
 _MORE = re.compile(rf"(?:was|were|has|have|did|is) {_NAME}(?: been| come| go)?(?: {_VERB})? (?P<how>more(?: often| times)?|less(?: often)?|fewer times|longer|for longer)")
 _COMPARE = re.compile(r"compare (?:the )?(?P<name>[\w' ]{1,48}?) (?P<noun>openings|closings)")
 _WARMER = re.compile(r"(?P<which>which )?is (?:the )?(?P<name>[\w' ]{1,40}?) (?P<how>warmer|hotter|colder|cooler) than (?:the )?(?P<other>[\w' ]{1,40}?)(?: right now| now)?")
+_ROOM_DIFFERENCE = re.compile(
+    r"what is (?:the )?temperature difference between (?:the )?(?P<a>[\w' ]{1,40}?) and (?:the )?(?P<b>[\w' ]{1,40}?)"
+    r"(?: right now| now| at the moment)?"
+)
+_ROOM_DIFFERENCE_HOW = re.compile(
+    r"how much (?:warmer|hotter|colder|cooler) is (?:the )?(?P<a>[\w' ]{1,40}?) than (?:the )?(?P<b>[\w' ]{1,40}?)"
+    r"(?: right now| now| at the moment)?"
+)
 _EXTREME_ROOM = re.compile(r"(?:which|what)(?: is|'s)?(?: the)? (?P<swap>(?:coldest|coolest|warmest|hottest) )?room(?: in the house)?(?: is)?(?: the)?"
                            r"(?P<how> ?(?:coldest|coolest|warmest|hottest))?(?: right now| now| at the moment)?")
 # A frequent two-part question: extrema and their measured spread, not two AI lookups.
@@ -480,6 +488,10 @@ def _core(core: str, when: str) -> Question | None:
             return None
         measure = "both" if "temperature" in (match["measure"] or "") else "humidity"
         return Question("room_conditions", name, measure, current=True)
+    if match := _ROOM_DIFFERENCE.fullmatch(core) or _ROOM_DIFFERENCE_HOW.fullmatch(core):
+        if when or any(_CONDITION_TIME.search(match[key]) for key in ("a", "b")):
+            return None
+        return Question("warmer", match["a"], "difference", other=match["b"], current=True)
     if match := _WARMER.fullmatch(core):
         return None if when else Question("warmer", match["name"], match["how"], other=match["other"], current=bool(match["which"]))
     if (match := _ROOM_RANGE.fullmatch(core)) and not when:
@@ -1122,7 +1134,13 @@ async def _answer_room(hass, rt, q: Question, readable, now: datetime) -> str | 
         found = [(round(value, 1), area.name) for area in areas if area.id not in outdoor
                  and (value := _temperature_now(hass, rt, area, readable, now, unit)) is not None]
         if len(found) < 2:
-            return None
+            # Exact comparison: asking a model cannot fill in missing, private,
+            # stale or ambiguous temperature evidence.
+            if not found:
+                return "I don't have any usable room temperature readings to compare right now."
+            value, name = found[0]
+            return (f"I only have a usable temperature reading for {name}, at {_figure(value, unit)}. "
+                    "I can't compare rooms right now.")
         found.sort()
         cold, warm = found[0][0], found[-1][0]
         if q.kind == "room_range":
@@ -1146,19 +1164,26 @@ async def _answer_room(hass, rt, q: Question, readable, now: datetime) -> str | 
         return (f"Of the rooms I can read, {tied[0]} is the {q.change}, at {_figure(value, unit)}. "
                 f"Next is {other} at {_figure(second, unit)}.")
     area = heating._named_area(hass, _label(q.subject))
-    if area is None or heating._private_area(rt, area.id):
+    if area is None:
         return None
+    if heating._private_area(rt, area.id):
+        return ("I don't have usable temperature readings for both rooms to compare them right now."
+                if q.kind == "warmer" and q.change == "difference" else None)
     if q.kind == "warmer":
         other = heating._named_area(hass, _label(q.other))
         if other is None or other.id == area.id:
             return None
         a, b = (_temperature_now(hass, rt, room, readable, now, unit) for room in (area, other))
         if a is None or b is None:
+            if q.change == "difference":
+                return "I don't have usable temperature readings for both rooms to compare them right now."
             return None
         a, b = round(a, 1), round(b, 1)
         words = f"{area.name} is {_figure(a, unit)} and {other.name} is {_figure(b, unit)}."
         if a == b:
             return f"They're the same: both {_figure(a, unit)}."
+        if q.change == "difference":
+            return f"{words} {(area if a > b else other).name} is {_figure(abs(a - b), unit)} warmer."
         if q.current:
             return f"{(area if (a > b) == (q.change in ('warmer', 'hotter')) else other).name} is {q.change}. {words}"
         return f"{'Yes' if (a > b) == (q.change in ('warmer', 'hotter')) else 'No'}. {words}"
@@ -1291,6 +1316,9 @@ async def async_answer(hass, rt, q: Question, context, device_id=None, satellite
                 and history_origin(options, context, device_id, satellite_id, hass=hass))
 
     if not allowed():
+        if (q.kind in ("room", "room_range") or q.kind == "warmer" and q.change == "difference") and options.get(CONF_HOUSEHOLD_FACTS, DEFAULT):
+            return ("I can't share that room temperature comparison here." if private_history(rt, device_id, satellite_id=satellite_id)
+                    else "Please sign in to Home Assistant to compare room temperatures.")
         if q.kind == "thermostat_activity" and options.get(CONF_HOUSEHOLD_FACTS, DEFAULT):
             # Use the same origin/privacy rules as other native household facts.
             return ("I can't share that heating activity reading here." if private_history(rt, device_id, satellite_id=satellite_id)

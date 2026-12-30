@@ -1534,16 +1534,22 @@ class BackedUpAgent(conversation.ConversationEntity):
                 said = await door_lookup(self.hass, rt, user_input, door_query)
                 if not self._not_ours(said):
                     return self._plain_reply(user_input, said)
-        if (options.get("instant_answers") and not (explicit or synthetic)
-                and ((TURN.get(None) or {}).get("assist_pipeline") or user_input.context.user_id)):
+        from .selftest import camera_trial
+
+        trial = camera_trial(user_input) if synthetic and not explicit else None
+        if (options.get("instant_answers") and not explicit
+                and (trial or (not synthetic and ((TURN.get(None) or {}).get("assist_pipeline")
+                                                  or user_input.context.user_id)))):
             from .security_voice import (HISTORY_UNVERIFIED, rabbit_history_reply, rolling_person_request,
                                          yesterday_person_reply, yesterday_person_request)
             from .clarification import rabbit_history
 
             language = user_input.language or "en"
             english = all(code.lower().split("-")[0] == "en" for code in (language, self._reply_language(user_input) or language))
-            if english and (yesterday_person_request(user_input.text) or rolling_person_request(user_input.text)
-                            or rabbit_history(user_input.text)):
+            history_input = replace(user_input, text=trial.question) if trial else user_input
+            if (english and (rolling_person_request(history_input.text) if trial else
+                             (yesterday_person_request(user_input.text) or rolling_person_request(user_input.text)
+                              or rabbit_history(user_input.text)))):
                 if changed_speaker or foreign_session:
                     return self._plain_reply(user_input, history_fresh)
                 if history_busy or pending_alarm in getattr(rt, "alarm_confirmations", {}):
@@ -1552,6 +1558,9 @@ class BackedUpAgent(conversation.ConversationEntity):
                     return self._plain_reply(user_input, HISTORY_UNVERIFIED)
                 lookup = rabbit_history_reply if rabbit_history(user_input.text) else yesterday_person_reply
                 still_current = lambda: self._history_generation() == privacy  # noqa: E731
+                if trial:
+                    # No real conversation history, session or action authority is created.
+                    return self._plain_reply(user_input, await lookup(self.hass, rt, history_input, still_current))
                 if sessions is None or not options.get(CONF_SESSIONS):
                     return self._plain_reply(user_input, await lookup(self.hass, rt, user_input, still_current))
                 history_session = sessions.get(user_input)
@@ -1709,7 +1718,7 @@ class BackedUpAgent(conversation.ConversationEntity):
         if not explicit and options.get("instant_answers"):
             from .instant import (DATE, OUTSIDE, ROOM_TEMP, ROOM_TOPIC, SAID, TIME, WEATHER,
                                   async_answer as instant_answer, compound_questions, current_questions, room_followup)
-            from .selftest import ENGLISH_ASK
+            from .selftest import ENGLISH_ASK, pair_trial
 
             asked = user_input.text.removesuffix(" " + ENGLISH_ASK) if synthetic else user_input.text
             weather_followup = False
@@ -1719,8 +1728,8 @@ class BackedUpAgent(conversation.ConversationEntity):
             # pending turn. Both requested and spoken language must be English.
             rt = self._entry.runtime_data
             reply_language = self._reply_language(user_input) or user_input.language
-            compound_allowed = not (synthetic or cautious or changed_speaker or foreign_session or busy or history_busy
-                                    or pending_alarm in getattr(rt, "alarm_confirmations", {})
+            compound_allowed = not ((synthetic and not pair_trial(user_input)) or cautious or changed_speaker
+                                    or foreign_session or busy or history_busy or pending_alarm in getattr(rt, "alarm_confirmations", {})
                                     or voice_id.private_history(rt, user_input.device_id, satellite_id=user_input.satellite_id))
             compound_allowed = compound_allowed and all(
                 (code or "en").lower().replace("_", "-").split("-")[0] == "en"
@@ -2306,6 +2315,47 @@ class BackedUpAgent(conversation.ConversationEntity):
                     return self._reply(user_input, session,
                         "Guarded control needs a supported AI agent with only Sentient guarded selected under Control Home Assistant. "
                         "Use this Sentient with backup agent in your Assist pipeline.")
+                # Resolve explicit room-relative light power against the registered
+                # speaking device, never against a stale clarification list.
+                from .clarification import (DEVICE_NAME_QUESTION, candidates, hold_unresolved_device,
+                                            room_light_ids, room_light_request)
+                if (guarded and clarification_enabled(opts) and not self._is_selftest(user_input)
+                        and (user_input.language or "en").split("-")[0].lower() == "en"
+                        and (room_request := room_light_request(user_input.text))):
+                    from homeassistant.helpers import area_registry as ar
+                    from .voice_locale import clean
+
+                    power, qualifier = room_request
+                    known_room = any(qualifier.removeprefix("the ") in
+                                     {clean(name) for name in (area.name, *area.aliases)}
+                                     for area in ar.async_get(self.hass).async_list_areas())
+                    # Known explicitly named locations retain the regular route.
+                    # Unknown locations receive a neutral request for the name.
+                    if qualifier == "here" or not known_room:
+                        session.pending = session.clarification = session.follow_up_context = None
+                        session.entities.clear()
+                        ids = room_light_ids(self.hass, user_input.device_id) if qualifier == "here" else []
+                        readable = await candidates(self.hass, ids, user_input.context)
+                        actions = [{"entity_id": eid, "action": f"turn_{power}"} for eid in ids]
+                        if (len(ids) != 1 or len(readable) != 1 or self._guest() or cautious_turn(opts)
+                                or private_history(rt, user_input.device_id)):
+                            hold_unresolved_device(session)
+                            return self._reply(user_input, session, DEVICE_NAME_QUESTION)
+                        def still_scoped():
+                            return (self._options() is opts and not self._guest() and not cautious_turn(opts)
+                                    and not private_history(rt, user_input.device_id)
+                                    and room_light_ids(self.hass, user_input.device_id) == ids)
+
+                        result = await rt.control.propose(session, actions, user_input.context,
+                                                          before_dispatch=still_scoped)
+                        session.command_turn = True
+                        if result.get("status") == "awaiting_confirmation":
+                            return self._reply(user_input, session, result["question"], True)
+                        session.question = ""
+                        outcomes = result.get("actions", [])
+                        if len(outcomes) == 1 and outcomes[0]["status"] == "verified":
+                            return self._reply(user_input, session, f"{readable[0]['name']} is {power}.")
+                        return self._reply(user_input, session, self._action_text(result))
                 from .action_recovery import enabled as recovery_enabled, requested as recovery_requested, inspect as inspect_action
                 from .local_composition import run as run_composition
 

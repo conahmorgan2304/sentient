@@ -41,6 +41,37 @@ _LOGGER = logging.getLogger(__name__)
 
 ACTIVE = ContextVar("sentient_selftest", default=False)
 
+
+@dataclass
+class CameraTrial:
+    """One internal diagnostic's authority and evidence, never given to the model."""
+    parent_id: str
+    camera_id: str
+    question: str
+    seen: bool | None = None
+    attempted: bool = False
+
+
+CAMERA_TRIAL: ContextVar[CameraTrial | None] = ContextVar("sentient_camera_trial", default=None)
+PAIR_TRIAL: ContextVar[tuple[str, str] | None] = ContextVar("sentient_pair_trial", default=None)
+
+
+def pair_trial(incoming) -> bool:
+    """Only the internal runner's two named current-state questions."""
+    return (ACTIVE.get() and not incoming.context.user_id and not incoming.device_id and not incoming.satellite_id
+            and PAIR_TRIAL.get() == (incoming.context.parent_id,
+                                     incoming.text.removesuffix(" " + ENGLISH_ASK)))
+
+
+def camera_trial(incoming) -> CameraTrial | None:
+    trial = CAMERA_TRIAL.get()
+    if (trial is not None and ACTIVE.get()
+            and incoming.context.parent_id == trial.parent_id
+            and not incoming.context.user_id and not incoming.device_id and not incoming.satellite_id
+            and incoming.text.removesuffix(" " + ENGLISH_ASK) == trial.question):
+        return trial
+    return None
+
 RUN_AT = (3, 25)  # quiet hours, after the overnight think
 # The question is already English and Home Assistant is asked for English, but the answer's own language is the
 # agent's choice: a German agent answered German and every English word list marked it wrong (issue #235). So the
@@ -388,9 +419,12 @@ def _named_pair(answer: str, light, door) -> bool | None:
     states (including an unbound second clause) stays unverified.
     """
     said = answer.casefold().replace("’", "'")
+    said = re.sub(r"(?<=s)'(?= )", "", said)
     spans = []
     def names(state):
-        name = state.name.casefold().removeprefix("the ")
+        name = state.name.casefold().replace("’", "'").removeprefix("the ")
+        # A plural possessive apostrophe after s does not identify a different device.
+        name = re.sub(r"(?<=s)'(?= )", "", name)
         return {name, re.sub(r"\s+(?:sensor|contact|state)$", "", name)} - {""}
 
     if names(light) & names(door):
@@ -450,6 +484,7 @@ class SelfTest:
         self.hass = hass
         self.options = options
         self._rt = rt_getter
+        self._entry_id = entry_id
         self._store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.{entry_id}.selftest")
         self.last: dict[str, Any] = {}  # {time, results: [{key, question, answer, right, expected, tools}]}
         self._unsub = None
@@ -868,7 +903,16 @@ class SelfTest:
 
     # ----- running ------------------------------------------------------------------------
     def agent(self) -> str | None:
-        return self.options.get(CONF_VOICE_AGENT) or self.options.get(CONF_CHAT_AGENT)
+        from homeassistant.helpers import entity_registry as er
+
+        # Exercise the route people actually use, including instant answers,
+        # guarded replies and the fallback agent rather than the raw provider.
+        configured = self.options.get(CONF_VOICE_AGENT) or self.options.get(CONF_CHAT_AGENT)
+        if not configured:
+            return None
+        registry = er.async_get(self.hass)
+        entity = registry.async_get_entity_id("conversation", DOMAIN, f"{self._entry_id}_voice")
+        return entity if entity and self.hass.states.get(entity) is not None else configured
 
     async def async_run(self, force: bool = False) -> dict[str, Any]:
         if self._running:
@@ -926,6 +970,9 @@ class SelfTest:
             # the exact text sent, or the house's own question would be logged as a person talking
             text = f"{q.ask} {ENGLISH_ASK}"
             token = ACTIVE.set(True)
+            trial = CameraTrial(self.context.id, q.camera_id, q.ask) if q.camera_id else None
+            camera_token = CAMERA_TRIAL.set(trial)
+            pair_token = PAIR_TRIAL.set((self.context.id, q.ask) if q.key == "two at once" else None)
             rt.conversations.testing = text
             results_seen: list[dict[str, Any]] = []
             conversation_failed = False
@@ -959,12 +1006,15 @@ class SelfTest:
                 if conversation_failed:
                     results_seen = [c for seen in rt.conversations.test_tools.values() for c in seen]
                     tools = sorted({_tool_name(c) for c in results_seen} | set(self._tools_used(cid)))
+                PAIR_TRIAL.reset(pair_token)
+                CAMERA_TRIAL.reset(camera_token)
                 ACTIVE.reset(token)
                 rt.conversations.testing = None
                 rt.conversations.test_tools.clear()
             if getattr(speech, "guest_mode", False) or generation != getattr(speech, "_guest_generation", None):
                 return {"skipped": "guest mode changed during the self-test"}
-            right, expected, outcome, errors = self._grade(q, check, answer, tools, results_seen, conversation_failed)
+            right, expected, outcome, errors = self._grade(q, check, answer, tools, results_seen, conversation_failed,
+                                                           local_camera=trial)
             # Camera and reminder detail stays on the Mind page. Provider errors are kept as fixed codes.
             results.append({"key": q.key, "kind": q.kind, "question": q.ask, "answer": answer[:200],
                             "right": right, "expected": expected, "outcome": outcome, "tools": tools,
@@ -1029,7 +1079,7 @@ class SelfTest:
 
         return stop
 
-    def _grade(self, q, check, answer, tools, results_seen, conversation_failed):
+    def _grade(self, q, check, answer, tools, results_seen, conversation_failed, *, local_camera=None):
         from .conversations import SENTIENT_ACTIONS
         from .reliability import explicit_completion
         right, expected = check(answer)
@@ -1060,10 +1110,14 @@ class SelfTest:
             errors = {**{name: reason for name, reason in errors.items() if name not in CAMERA_TOOLS},
                       **camera_failures}
             evidence = {seen for seen, _, _ in receipts if seen is not None}
+            if local_camera is not None and local_camera.seen is not None:
+                evidence.add(local_camera.seen)
             unavailable = {"camera_access", "camera_not_configured", "evidence_disabled", "evidence_unavailable"}
             if len(evidence) > 1 or any(conflict for _, _, conflict in receipts):
                 return False, expected, "conflicting_evidence", errors
             if not evidence:
+                if local_camera is not None and local_camera.attempted:
+                    return False, expected, "failed_evidence_retrieval", errors
                 camera_errors = set(camera_failures.values())
                 if camera_errors:
                     if (camera_errors <= unavailable and set(errors) <= CAMERA_TOOLS

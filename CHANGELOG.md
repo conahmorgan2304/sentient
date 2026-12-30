@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.43.5
+
+- **Reflexes:** recognise a single exact native Home Assistant light/fan turn-off wrapper and its verified leaf action under the same context, rather than treating the wrapper as a second action. Mature and save the first uncorrected receipt after the correction window even if there is no second request. Clear, guest and correction cancellation remain enforced; learning-only, no new action authority.
+- **Briefing evidence:** check explicit calendar and reminder titles, clock times and days, and reject unsupported all-clear statements when calendar coverage is incomplete. Use the existing factual fallback for clear contradictions; ambiguous or split-language comparisons are not treated as independently proven. The factual check can hold back an inaccurate alternative provider in the background trial.
+- **AI routing transparency:** show actual attributed request replacements and extra comparison calls by job in the existing AI status check, with billing uncertainty explicit and no additional model request.
+
+- **Local temperature comparisons:** answer explicit comparisons and differences between two rooms from fresh authorised reports, including ties and missing readings. Do not send a known lack of reliable extrema evidence to a model.
+- **Room-aware voice clarification:** recover a misheard light command with a neutral clarification; resolve “in here” only to a single authorised light in the actual satellite area. Never widen a command to the house or retain an unrelated pending choice.
+- **Self-test:** use actual guarded Assist routes for current compound state questions, recent camera history and visitor counts. Distinguish missing or revoked evidence from a failure; never grant extra access or perform actions.
+
 ## 2.43.4
 
 - **Local conversation:** answer two or three independently recognised current questions together, with one fresh permission check and no service actions or model calls. A failed clause returns the entire original request to the existing agent. Immediate room-temperature follow-ups carry only the question category, within the existing scoped conversation protections.

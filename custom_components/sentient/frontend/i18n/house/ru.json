@@ -2703,5 +2703,8 @@
  "Room navigation buttons stay responsive while the 3D house updates.": "Кнопки навигации по комнатам остаются активными во время обновления 3D-дома.",
  "Ask several exact current questions together, or follow up with another room's temperature.": "Задавайте сразу несколько точных вопросов о текущем состоянии или уточняйте температуру в другой комнате.",
  "Background learning holds inaccurate local jobs back and counts actual substitutions; connection forecasts require majority evidence.": "Фоновое обучение приостанавливает неточные локальные задачи и считает реальные замены; прогнозы подключения требуют подтверждения большинством наблюдений.",
- "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "При проверке автоматизаций учитываются связанные изменения устройств, а размеры декоративных предметов можно задать и предварительно просмотреть перед размещением."
+ "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "При проверке автоматизаций учитываются связанные изменения устройств, а размеры декоративных предметов можно задать и предварительно просмотреть перед размещением.",
+ "Reflexes learn verified light-off commands and save them after the correction window.": "Рефлексы запоминают подтверждённые команды выключения света и сохраняют их после периода для исправлений.",
+ "Briefings check precise calendar claims, and AI usage shows replacements by job.": "Сводки проверяют конкретные утверждения о календаре, а использование ИИ показывает замены по задачам.",
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Локальные ответы, уточнения с учётом комнаты и самопроверки используют более надёжные данные."
 }

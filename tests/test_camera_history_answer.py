@@ -583,3 +583,73 @@ async def test_exact_calendar_spot_does_not_fall_back_to_same_named_camera(hass,
     read.assert_not_awaited()
     provider.assert_not_awaited()
     assert not actions
+
+
+@pytest.mark.parametrize("case", ["seen", "empty", "revoked", "unavailable"])
+async def test_real_selftest_runs_same_exact_camera_lookup_without_model(hass, assist, case):
+    from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+
+    _, provider, actions, _, expose, rt = assist
+    rt.options["instant_answers"] = True
+    rt.security_events.options["security_event_evidence"] = True
+    expose(CAMERA, "Garden camera")
+    visits = [{"labels": ["person"]}] if case in ("seen", "revoked") else []
+    test = rt.selftest
+
+    async def read(camera, since, label, *, before):
+        assert camera == CAMERA and label == "person" and before - since == 7200
+        if case == "revoked":
+            async_expose_entity(hass, "conversation", CAMERA, False)
+        return (None, None) if case == "unavailable" else (visits, "Frigate event history")
+
+    with (patch.object(rt.security_events, "cameras", return_value={"garden"}),
+          patch.object(rt.security_events, "activity", return_value=visits),
+          patch.object(rt.security_events, "async_activity", side_effect=read) as lookup):
+        q = next(q for q in test.household_questions(rt) if q.key == "camera")
+        result = await test._run(force=True, only=[q])
+    row, = result["results"]
+    lookup.assert_awaited_once()
+    provider.assert_not_awaited()
+    assert not actions
+    if case in ("seen", "empty"):
+        assert row["right"] and row["outcome"] == "correct_with_evidence", row
+        assert "local_camera_history" not in row["tools"]  # no fabricated provider result
+    else:
+        assert not row["right"]
+        assert row["answer"] == HISTORY_UNVERIFIED
+
+
+@pytest.mark.parametrize("count", [0, 1, 3])
+async def test_real_visitor_log_selftest_is_polar_and_ignores_non_visits(hass, assist, count):
+    _, provider, actions, _, _, rt = assist
+    rt.options["instant_answers"] = True
+    test = rt.selftest
+    rows = [{"kind": "person", "description": "Visitor with no suspicious intent"}] * count + [
+        {"kind": "nobody", "description": "No one present"},
+        {"kind": "household", "description": "Household member"},
+    ]
+    with (patch.object(type(rt.visitors), "camera", "camera.front_door"),
+          patch.object(rt.visitors, "today", return_value=rows)):
+        q = next(q for q in test.household_questions(rt) if q.key == "visitors")
+        result = await test._run(force=True, only=[q])
+    row, = result["results"]
+    assert row["right"], row
+    assert row["answer"].startswith("Yes," if count else "No,")
+    assert "suspicious" not in row["answer"]
+    provider.assert_not_awaited()
+    assert not actions
+
+
+async def test_two_named_current_states_use_compound_path_in_actual_selftest(hass, assist):
+    _, provider, actions, _, expose, rt = assist
+    rt.options["instant_answers"] = True
+    expose("light.girls_light", "Girls light")
+    hass.states.async_set("light.girls_light", "on", {"friendly_name": "Girls light"})
+    expose("binary_sensor.front_door", "Front door")
+    hass.states.async_set("binary_sensor.front_door", "off", {"friendly_name": "Front door", "device_class": "door"})
+    q = next(q for q in rt.selftest.household_questions(rt) if q.key == "two at once")
+    row, = (await rt.selftest._run(force=True, only=[q]))["results"]
+    assert row["right"] and row["outcome"] == "correct", row
+    assert "Girls light is on" in row["answer"] and "Front door is closed" in row["answer"], row
+    provider.assert_not_awaited()
+    assert not actions

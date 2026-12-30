@@ -2703,5 +2703,8 @@
  "Room navigation buttons stay responsive while the 3D house updates.": "לחצני הניווט בחדרים נשארים פעילים בזמן עדכון הבית בתלת־ממד.",
  "Ask several exact current questions together, or follow up with another room's temperature.": "שאלו כמה שאלות מדויקות על המצב הנוכחי יחד, או המשיכו בשאלה על הטמפרטורה בחדר אחר.",
  "Background learning holds inaccurate local jobs back and counts actual substitutions; connection forecasts require majority evidence.": "למידה ברקע מעכבת משימות מקומיות לא מדויקות וסופרת החלפות בפועל; תחזיות חיבור דורשות תמיכה של רוב התצפיות.",
- "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "סקירת אוטומציות בודקת שינויי מכשירים מקושרים, וניתן לקבוע את גודל פריטי הקישוט ולצפות בהם לפני הצבתם."
+ "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "סקירת אוטומציות בודקת שינויי מכשירים מקושרים, וניתן לקבוע את גודל פריטי הקישוט ולצפות בהם לפני הצבתם.",
+ "Reflexes learn verified light-off commands and save them after the correction window.": "הרפלקסים לומדים פקודות מאומתות לכיבוי תאורה ושומרים אותן לאחר חלון התיקון.",
+ "Briefings check precise calendar claims, and AI usage shows replacements by job.": "התדריכים בודקים טענות מדויקות על לוח השנה, והשימוש ב-AI מציג החלפות לפי משימה.",
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "תשובות מקומיות, בירורים לפי החדר ובדיקות עצמיות משתמשים בראיות אמינות יותר."
 }

@@ -241,6 +241,7 @@ async def test_unavailable_light_is_not_counted_as_off(hass, house):
 
 @pytest.mark.parametrize("text", [
     "Which room is the warmest, which is the coldest, and what's the difference?",
+    "Which room is the warmest and which is the coldest right now, and what's the difference?",
     "Which rooms are the coldest and warmest and by how much?",
     "What are the warmest and coldest rooms now?",
 ])
@@ -268,8 +269,9 @@ async def test_room_extrema_ties_and_unavailable_rooms(hass, house):
     result, how, _, _ = await said(house, "Which rooms are warmest and coldest?")
     assert how == "local" and "2 rooms with usable readings" in result and "no measured difference" in result
     put(hass, KIT_TEMP, "20", restored=True)
-    _, how, _, _ = await said(house, "Which rooms are warmest and coldest?")
-    assert how == "ai"
+    result, how, _, _ = await said(house, "Which rooms are warmest and coldest?")
+    assert how == "local" and "only have a usable temperature reading for Living room" in result
+    assert "can't compare rooms" in result
 
 
 async def test_room_extrema_exclude_private_and_hidden_choice(hass, house):
@@ -287,8 +289,9 @@ async def test_room_extrema_exclude_private_and_hidden_choice(hass, house):
     entities.async_update_entity(hidden.entity_id, area_id=kitchen.id)
     hass.states.async_set(hidden.entity_id, "30", {"device_class": "temperature", "unit_of_measurement": "°C"})
     async_expose_entity(hass, "conversation", hidden.entity_id, False)
-    _, how, _, _ = await said(house, "Which rooms are warmest and coldest?")
-    assert how == "ai"
+    result, how, _, _ = await said(house, "Which rooms are warmest and coldest?")
+    assert how == "local" and "only have a usable temperature reading for Living room" in result
+    assert "Kitchen" not in result and "Bedroom" not in result
 
 
 async def test_room_extrema_exclude_configured_outside_areas(hass, house):
@@ -332,5 +335,77 @@ async def test_room_extrema_exclude_configured_outside_areas(hass, house):
     house.rt.options[CONF_OUTDOOR_AREAS] = outside + [
         areas.async_get_area_by_name(room).id for room in ("Bedroom", "Living room")
     ]
-    assert await facts.async_answer(hass, house.rt, facts.requested(question), house.where["context"],
-                                    house.where["device"], house.where["satellite"]) is None
+    result, how, _, _ = await said(house, question)
+    assert how == "local" and "only have a usable temperature reading for Kitchen" in result
+    assert "can't compare rooms" in result
+
+
+async def test_room_extrema_no_usable_readings_stays_local(hass, house):
+    from tests.household_day import BED_TEMP, KIT_TEMP, LIV_TEMP
+
+    for entity in (BED_TEMP, KIT_TEMP, LIV_TEMP):
+        put(hass, entity, "unavailable")
+    result, how, _, _ = await said(house, "Which room is the warmest and which is the coldest right now, and what's the difference?")
+    assert how == "local" and "don't have any usable room temperature readings" in result
+
+
+@pytest.mark.parametrize("question", ["What's the temperature difference between the kitchen and the bedroom?",
+                                     "What is the temperature difference between bedroom and kitchen right now?",
+                                     "How much warmer is the bedroom than the kitchen?"])
+async def test_pairwise_room_temperature_difference_without_ai(hass, house, question):
+    result, how, _, _ = await said(house, question)
+    assert how == "local" and "Kitchen is 1.5°C warmer" in result and "21°C" in result and "19.5°C" in result
+
+
+async def test_pairwise_room_temperature_difference_equal_or_unavailable(hass, house):
+    from tests.household_day import BED_TEMP
+
+    question = "What is the temperature difference between the kitchen and bedroom?"
+    put(hass, BED_TEMP, 21)
+    result, how, _, _ = await said(house, question)
+    assert how == "local" and "the same" in result and "21°C" in result
+    put(hass, BED_TEMP, "unavailable")
+    result, how, _, _ = await said(house, question)
+    assert how == "local" and "don't have usable temperature readings for both rooms" in result
+
+
+@pytest.mark.parametrize("text", ["What is the temperature difference between the kitchen and bedroom yesterday?",
+                                   "What's the temperature difference between the kitchen and bedroom and turn on heating",
+                                   "What's the difference between the kitchen and bedroom?",
+                                   "What's the temperature difference between the kitchen and bedroom tomorrow?"])
+def test_room_difference_does_not_capture_other_requests(text):
+    assert facts.requested(text) is None
+
+
+async def test_pairwise_private_room_temperature_stays_private(hass, house):
+    bedroom = area_registry.async_get(hass).async_get_area_by_name("Bedroom")
+    house.rt.profiles.for_area = lambda found: {"private": True} if found == bedroom.id else None
+    for question in ("What's the temperature difference between bedroom and kitchen?",
+                     "What's the temperature difference between kitchen and bedroom?"):
+        result, how, _, _ = await said(house, question)
+        assert how == "local" and "don't have usable temperature readings for both rooms" in result
+        assert "19.5" not in result
+
+
+async def test_room_range_does_not_send_unapproved_speaker_query_to_ai(house):
+    house.rt.options["history_from_speakers"] = False
+    result, how, _, _ = await said(house, "Which rooms are warmest and coldest?")
+    assert how == "local" and "sign in" in result
+
+
+async def test_room_range_rejects_stale_readings(hass, house):
+    from tests.household_day import KIT_TEMP
+
+    house.freezer.move_to(dt_util.utcnow() + facts.STALE_READING + timedelta(minutes=1))
+    put(hass, KIT_TEMP, 22)
+    result, how, _, _ = await said(house, "Which rooms are warmest and coldest?")
+    assert how == "local" and "only have a usable temperature reading for Kitchen" in result and "22°C" in result
+    assert "Bedroom" not in result and "Living room" not in result
+
+
+async def test_pairwise_difference_respects_temperature_unit(house):
+    from custom_components.sentient.const import CONF_TEMPERATURE_UNIT
+
+    house.rt.options[CONF_TEMPERATURE_UNIT] = "fahrenheit"
+    result, how, _, _ = await said(house, "What is the temperature difference between bedroom and kitchen?")
+    assert how == "local" and "Kitchen is 2.7°F warmer" in result and "69.8°F" in result and "67.1°F" in result

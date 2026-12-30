@@ -15,6 +15,8 @@ import re
 import time
 
 from homeassistant.auth.permissions.const import POLICY_READ
+from homeassistant.core import callback
+from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers import device_registry as dr, intent
 from homeassistant.helpers.storage import Store
 
@@ -112,6 +114,8 @@ class Observation:
     tools_seen: int = 0
     unexpected: bool = False
     dispatch_id: str | None = None
+    wrapper_id: str | None = None
+    wrapper_target: str | None = None
     confirmed: bool = False
     counted: bool = False
 
@@ -133,10 +137,24 @@ class Observation:
         entity = data.get("entity_id") if isinstance(data, dict) else None
         if isinstance(entity, list) and len(entity) == 1:
             entity = entity[0]
-        if (self.dispatch_id is not None or domain not in DOMAINS
-                or event.data.get("service") != "turn_off" or not isinstance(data, dict)
-                or set(data) != {"entity_id"} or not isinstance(entity, str) or entity.partition(".")[0] != domain
+        if (self.dispatch_id is not None or event.data.get("service") != "turn_off"
+                or not isinstance(data, dict) or set(data) != {"entity_id"}
+                or not isinstance(entity, str) or entity.partition(".")[0] not in DOMAINS
                 or (self.target is not None and entity != self.target)):
+            self.unexpected = True
+            return
+        # HassTurnOff calls homeassistant.turn_off, which forwards to the
+        # domain's service under the same context. Only the single exact
+        # leaf call counts as a dispatch; the wrapper alone proves nothing.
+        if domain == "homeassistant":
+            if self.wrapper_id is not None:
+                self.unexpected = True
+                return
+            self.wrapper_id, self.wrapper_target = event.context.id, entity
+            return
+        if (domain != entity.partition(".")[0]
+                or (self.wrapper_id is not None and
+                    (self.wrapper_id != event.context.id or self.wrapper_target != entity))):
             self.unexpected = True
             return
         self.target = entity
@@ -168,6 +186,8 @@ class Reflexes:
         self.would_match = self.agreed = self.epoch = 0
         self.eligibility = dict.fromkeys(OUTCOMES, 0)
         self._store = Store(hass, 1, f"{DOMAIN}.{entry_id}.reflexes") if hass is not None and entry_id else None
+        self._hass = hass
+        self._cancel_maturation = None
 
     async def async_load(self) -> None:
         if self._store is None:
@@ -198,10 +218,31 @@ class Reflexes:
         if self._store is not None:
             self._store.async_delay_save(self._data, delay)
 
+    def _cancel_timer(self) -> None:
+        if self._cancel_maturation is not None:
+            self._cancel_maturation()
+            self._cancel_maturation = None
+
+    def _arm_maturation(self) -> None:
+        self._cancel_timer()
+        if self._store is None or not self.pending:
+            return
+        due = min(at for _, at in self.pending.values()) + CORRECTION_WINDOW
+        self._cancel_maturation = async_call_later(self._hass, max(0, due - _now()), self._mature)
+
+    @callback
+    def _mature(self, _when) -> None:
+        self._cancel_maturation = None
+        self._advance(_now())
+        self._arm_maturation()
+
     def async_stop(self) -> None:
+        self._cancel_timer()
+        self._advance(_now())
         self._save(0)
 
     def clear(self) -> None:
+        self._cancel_timer()
         self.pending.clear()
         self.learned.clear()
         self.recent.clear()
@@ -218,21 +259,27 @@ class Reflexes:
             rows.popitem(last=False)
 
     def _advance(self, now: float) -> None:
+        changed = False
         for key, (target, at) in list(self.pending.items()):
             if now - at >= CORRECTION_WINDOW:
                 self.pending.pop(key, None)
                 if now - at < EXPIRY:
                     self._keep(self.learned, key, (target, at))
+                    changed = True
         for key, (_, at) in list(self.learned.items()):
             if now - at >= EXPIRY:
                 self.learned.pop(key, None)
+                changed = True
         for room, (_, at) in list(self.recent.items()):
             if now - at > CORRECTION_WINDOW:
                 self.recent.pop(room, None)
+        if changed:
+            self._save()
 
     def pause(self, room: str) -> None:
         if (recent := self.recent.pop(room, None)) is not None and _now() - recent[1] <= CORRECTION_WINDOW:
             self.pending.pop(recent[0], None)
+            self._arm_maturation()
             if self.learned.pop(recent[0], None) is not None:
                 self._save()
         self.epoch += 1  # a late receipt from an overlapping turn cannot re-learn this correction
@@ -269,6 +316,7 @@ class Reflexes:
             if turn.would_match and not same:
                 self.learned.pop(turn.key, None)  # the reflex would have switched off the wrong thing
             self._keep(self.learned if same else self.pending, turn.key, (turn.target, now))
+            self._arm_maturation()
         if turn.would_match or verified:
             self._save()
 

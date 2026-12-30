@@ -2703,5 +2703,8 @@
  "Room navigation buttons stay responsive while the 3D house updates.": "Τα κουμπιά πλοήγησης στα δωμάτια παραμένουν λειτουργικά όσο ενημερώνεται το τρισδιάστατο σπίτι.",
  "Ask several exact current questions together, or follow up with another room's temperature.": "Κάντε πολλές συγκεκριμένες ερωτήσεις για την τρέχουσα κατάσταση μαζί ή συνεχίστε με τη θερμοκρασία άλλου δωματίου.",
  "Background learning holds inaccurate local jobs back and counts actual substitutions; connection forecasts require majority evidence.": "Η εκμάθηση στο παρασκήνιο αναστέλλει ανακριβείς τοπικές εργασίες και μετρά τις πραγματικές αντικαταστάσεις· οι προβλέψεις σύνδεσης απαιτούν πλειοψηφική υποστήριξη από τα δεδομένα.",
- "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Οι έλεγχοι αυτοματισμών εξετάζουν τις συνδεδεμένες αλλαγές συσκευών και τα διακοσμητικά αντικείμενα μπορούν να διαστασιολογηθούν και να προεπισκοπηθούν πριν τοποθετηθούν."
+ "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Οι έλεγχοι αυτοματισμών εξετάζουν τις συνδεδεμένες αλλαγές συσκευών και τα διακοσμητικά αντικείμενα μπορούν να διαστασιολογηθούν και να προεπισκοπηθούν πριν τοποθετηθούν.",
+ "Reflexes learn verified light-off commands and save them after the correction window.": "Τα αντανακλαστικά μαθαίνουν επαληθευμένες εντολές σβησίματος φώτων και τις αποθηκεύουν μετά το περιθώριο διόρθωσης.",
+ "Briefings check precise calendar claims, and AI usage shows replacements by job.": "Οι ενημερώσεις ελέγχουν συγκεκριμένες δηλώσεις για το ημερολόγιο και η χρήση AI δείχνει αντικαταστάσεις ανά εργασία.",
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Οι τοπικές απαντήσεις, οι διευκρινίσεις ανά δωμάτιο και οι αυτοέλεγχοι χρησιμοποιούν πιο αξιόπιστα στοιχεία."
 }

@@ -2703,5 +2703,8 @@
  "Room navigation buttons stay responsive while the 3D house updates.": "Các nút điều hướng phòng vẫn phản hồi trong khi ngôi nhà 3D được cập nhật.",
  "Ask several exact current questions together, or follow up with another room's temperature.": "Hỏi cùng lúc nhiều câu hỏi chính xác về trạng thái hiện tại hoặc hỏi tiếp về nhiệt độ của phòng khác.",
  "Background learning holds inaccurate local jobs back and counts actual substitutions; connection forecasts require majority evidence.": "Học nền giữ lại các tác vụ cục bộ không chính xác và đếm các lần thay thế thực tế; dự báo kết nối cần bằng chứng từ phần lớn quan sát.",
- "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Đánh giá tự động hoá kiểm tra thay đổi thiết bị được liên kết, và đồ trang trí có thể được chỉnh kích thước và xem trước khi đặt."
+ "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Đánh giá tự động hoá kiểm tra thay đổi thiết bị được liên kết, và đồ trang trí có thể được chỉnh kích thước và xem trước khi đặt.",
+ "Reflexes learn verified light-off commands and save them after the correction window.": "Phản xạ học các lệnh tắt đèn đã được xác minh và lưu chúng sau thời gian cho phép sửa.",
+ "Briefings check precise calendar claims, and AI usage shows replacements by job.": "Bản tin kiểm tra các thông tin cụ thể về lịch, và mức sử dụng AI hiển thị các lượt thay thế theo tác vụ.",
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Câu trả lời cục bộ, làm rõ theo phòng và tự kiểm tra sử dụng bằng chứng đáng tin cậy hơn."
 }

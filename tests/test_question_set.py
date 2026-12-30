@@ -326,3 +326,14 @@ async def test_two_part_selftest_refreshes_both_reports_and_never_grades_stale_c
             await test.async_run(force=True)
         summary = test.summary()
         assert (summary["total"], summary["right"], summary["failed"], summary["unverified"]) == (1, 0, 0, 1)
+
+
+def test_named_pair_accepts_plural_possessive_but_still_checks_both_states():
+    from custom_components.sentient.selftest import _named_pair
+
+    light = SimpleNamespace(name="Girls light", state="on")
+    door = SimpleNamespace(name="Front door", state="off")
+    assert _named_pair("The girls’ light is on and the front door is shut.", light, door) is True
+    assert _named_pair("The girls' light is off and the front door is shut.", light, door) is False
+    assert _named_pair("The girls’ light is on and the back door is shut.", light, door) is None
+    assert _named_pair("The girls’ light is on and the front door is shut, but the front door is open.", light, door) is False
