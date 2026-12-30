@@ -2711,6 +2711,9 @@ class LookTool(_Tool):
                 # been checked, so do not attach a failure to a later success.
                 return {"error": "Use the camera named in this request."}
             receipt = CameraCheck()
+            if len(scoped) > 1:
+                receipt.spot_name = spot
+                receipt.spot_order = next((i for i, item in enumerate(scoped) if item["name"] == spot), None)
             if flags is not None:
                 mark_voice_check()
                 checks = flags.setdefault("camera_checks", {})

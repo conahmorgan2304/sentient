@@ -263,20 +263,32 @@ async def test_rephrased_owner_question_is_not_delegated_to_freeform_vision(hass
     worker.assert_not_awaited()
 
 
-async def test_two_named_crops_on_one_camera_are_distinct_checks(hass, parking):
+@pytest.mark.parametrize("order", [("Amber Bay", "East Walk"), ("East Walk", "Amber Bay")])
+@pytest.mark.parametrize("same_result", [False, True])
+async def test_two_named_crops_on_one_camera_are_distinct_checks(hass, parking, order, same_result):
     turn, _, rt = parking
     rt.spots.set(CAMERA, "East Walk", [0.1, 0.1, 0.4, 0.5], aliases="Side Walk")
     worker = vision(hass, "")
-    worker.side_effect = [{"data": "One car is visible."}, {"data": "One parcel is visible."}]
+
+    async def answer(call):
+        instructions = call.data["instructions"]
+        if 'drawn spot "Amber Bay"' in instructions:
+            return {"data": "No person is visible." if same_result else "One car is visible."}
+        assert 'drawn spot "East Walk"' in instructions
+        return {"data": "No person is visible." if same_result else "One parcel is visible."}
+
+    worker.side_effect = answer
 
     def check(spot):
         return llm.ToolInput("sentient_look", {"spot": spot, "question": PROVIDER_QUESTION})
 
     asked = "Describe the car in Amber Bay and the parcel by East Walk."
     with snapshot() as fetch:
-        said, _, cid = await turn(asked, [look(), check("Amber Bay"), check("East Walk"), check("Side Walk")],
+        said, _, cid = await turn(asked, [look(), *(check(name) for name in order), check("Side Walk")],
                                   "The parcel is beside a car.")
-    assert said == "One car is visible. One parcel is visible."
+    expected = ("Amber Bay: No person is visible. East Walk: No person is visible." if same_result
+                else "Amber Bay: One car is visible. East Walk: One parcel is visible.")
+    assert said == expected
     assert fetch.await_count == worker.await_count == 2
     for call in worker.await_args_list:
         assert asked in call.args[0].data["instructions"]

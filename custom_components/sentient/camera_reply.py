@@ -93,6 +93,8 @@ class CameraCheck:
     proof: str = CAMERA_FAILED
     answer: str = ""
     answer_label: bool = False
+    spot_name: str | None = None
+    spot_order: int | None = None
 
     def usable(self) -> bool:
         return self.current is None or self.current()
@@ -138,9 +140,13 @@ async def verified_reply(hass, rt, incoming, checks, language=None):
     readable = await _entity_read_permission(hass, incoming.context)
     private = private_history(rt, incoming.device_id, satellite_id=incoming.satellite_id) or privacy_stamp(rt) != stamp
     replies = []
-    for check in checks:
+    # Parallel tool calls may start in a different order from the question.
+    # Keep each multi-spot observation bound to its own name and question order.
+    for check in sorted(checks, key=lambda r: r.spot_order if r.spot_order is not None else len(checks)):
         allowed = not private and (check.camera is None or readable(check.camera) and _exposed(hass, check.camera))
         text = check.text(disclose=allowed, language=language)
+        if check.spot_name and allowed and check.usable():
+            text = f"{check.spot_name}: {text}"
         if allowed and check.camera and check.usable() and len(checks) == 1 and check.proof != VEHICLE_CLARIFY:
             remember(rt, incoming.device_id, check.kind, check.proof, (check.camera,), stamp)
         if text not in replies:
