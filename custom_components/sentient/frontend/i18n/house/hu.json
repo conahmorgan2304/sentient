@@ -2528,5 +2528,19 @@
  "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Válasszon szabad, csatlakozó, érvényes méretű részt, távol a meglévő nyílásoktól és feltérképezett területektől.",
  "Preview and place precisely measured joined room sections without moving existing fittings.": "Tekintse meg és helyezze el pontosan méretezett összekapcsolt szobarészeket a meglévő szerelvények mozgatása nélkül.",
  "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Az ajtókra vonatkozó kérdések megkülönböztetik a nyitásérzékelő által jelzett nyitott vagy csukott állapotot a zár ellenőrzött állapotától.",
- "Camera history refuses old results when the recording source changes during a request.": "A kameraelőzmények elvetik a régi eredményeket, ha a felvételi forrás a kérés közben megváltozik."
+ "Camera history refuses old results when the recording source changes during a request.": "A kameraelőzmények elvetik a régi eredményeket, ha a felvételi forrás a kérés közben megváltozik.",
+ "Resize a joined section precisely": "Csatlakozó rész pontos átméretezése",
+ "Choose one wall and move it outwards (positive) or inwards (negative). Other sections and fittings stay in place.": "Válasszon egy falat, és mozgassa kifelé (pozitív) vagy befelé (negatív). A többi rész és szerelvény a helyén marad.",
+ "Wall movement (m)": "Fal elmozdítása (m)",
+ "Apply measurements": "Méretek alkalmazása",
+ "Choose a clear wall movement that keeps this section joined and all fittings in place.": "Válasszon akadálymentes falmozgást, amely megtartja a rész kapcsolatát és az összes szerelvényt a helyén.",
+ "A recorded enable reversed the approved stop": "Egy rögzített bekapcsolás visszafordította a jóváhagyott kikapcsolást",
+ "Not enough verified evidence to judge the stopped automation": "Nincs elegendő ellenőrzött bizonyíték a leállított automatizálás értékeléséhez",
+ "The automation is currently off; its effect is unverified": "Az automatizálás jelenleg ki van kapcsolva; a hatása nem ellenőrzött",
+ "The automation is currently on; its effect is unverified": "Az automatizálás jelenleg be van kapcsolva; a hatása nem ellenőrzött",
+ "Preview precisely resizing a joined room section from one chosen edge without moving existing fittings.": "Tekintse meg, hogyan méretezhető át pontosan egy csatlakozó helyiségrész a kiválasztott él mentén a meglévő berendezések elmozdítása nélkül.",
+ "Local AI learning can compare written daily digests without replacing the ordinary result.": "A helyi AI tanulás közben összehasonlíthatja az írott napi összefoglalókat a szokásos eredmény lecserélése nélkül.",
+ "Timeline replay opens the exact selected record rather than another event at the same time.": "Az idővonal visszajátszása pontosan a kiválasztott bejegyzést nyitja meg, nem pedig egy ugyanakkor történt másik eseményt.",
+ "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "Az elemekről szóló válaszok elutasítják a feltételezett mérési értékeket, és tiszteletben tartják a privát vagy rejtett eszközöket; a hiányzó előzmények nem bizonyítják, hogy egy automatizálás kikapcsolva maradt.",
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "A tegnap óta eltelt időre vonatkozó kérdések óraátállításkor is a megfelelő helyi éjfélt használják."
 }

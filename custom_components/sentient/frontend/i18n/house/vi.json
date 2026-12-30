@@ -2528,5 +2528,19 @@
  "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Chọn phần nối liền trống có kích thước hợp lệ, tránh các ô cửa và khu vực đã vẽ hiện có.",
  "Preview and place precisely measured joined room sections without moving existing fittings.": "Xem trước và đặt các phần phòng nối liền có kích thước chính xác mà không di chuyển thiết bị cố định hiện có.",
  "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Các câu hỏi về cửa phân biệt trạng thái mở hoặc đóng do cảm biến tiếp xúc báo cáo với trạng thái khóa đã được xác minh.",
- "Camera history refuses old results when the recording source changes during a request.": "Lịch sử camera từ chối kết quả cũ nếu nguồn ghi hình thay đổi trong quá trình yêu cầu."
+ "Camera history refuses old results when the recording source changes during a request.": "Lịch sử camera từ chối kết quả cũ nếu nguồn ghi hình thay đổi trong quá trình yêu cầu.",
+ "Resize a joined section precisely": "Đổi kích thước phần nối liền chính xác",
+ "Choose one wall and move it outwards (positive) or inwards (negative). Other sections and fittings stay in place.": "Chọn một bức tường và di chuyển ra ngoài (số dương) hoặc vào trong (số âm). Các phần khác và thiết bị cố định vẫn giữ nguyên vị trí.",
+ "Wall movement (m)": "Dịch chuyển tường (m)",
+ "Apply measurements": "Áp dụng kích thước",
+ "Choose a clear wall movement that keeps this section joined and all fittings in place.": "Chọn cách dịch chuyển tường không vướng vật cản, giữ phần này nối liền và mọi thiết bị cố định ở nguyên vị trí.",
+ "A recorded enable reversed the approved stop": "Một lần bật được ghi lại đã đảo ngược thao tác dừng được phê duyệt",
+ "Not enough verified evidence to judge the stopped automation": "Không đủ bằng chứng đã xác minh để đánh giá tự động hóa đã dừng",
+ "The automation is currently off; its effect is unverified": "Tự động hóa hiện đang tắt; chưa xác minh được tác động",
+ "The automation is currently on; its effect is unverified": "Tự động hóa hiện đang bật; chưa xác minh được tác động",
+ "Preview precisely resizing a joined room section from one chosen edge without moving existing fittings.": "Xem trước việc thay đổi chính xác kích thước một phần phòng nối liền từ một cạnh đã chọn mà không di chuyển các thiết bị và đồ đạc hiện có.",
+ "Local AI learning can compare written daily digests without replacing the ordinary result.": "AI cục bộ trong quá trình học có thể so sánh bản tóm tắt hằng ngày bằng văn bản mà không thay thế kết quả thông thường.",
+ "Timeline replay opens the exact selected record rather than another event at the same time.": "Phát lại dòng thời gian mở đúng bản ghi đã chọn thay vì một sự kiện khác xảy ra cùng lúc.",
+ "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "Câu trả lời về pin không dùng số liệu giả định và tôn trọng các thiết bị riêng tư hoặc bị ẩn; việc thiếu lịch sử không chứng minh được một tự động hóa vẫn tắt.",
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "Các câu hỏi về khoảng thời gian từ hôm qua sử dụng đúng thời điểm nửa đêm địa phương khi đồng hồ đổi giờ."
 }

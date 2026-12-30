@@ -2528,5 +2528,19 @@
  "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Виберіть вільну приєднану частину з допустимими розмірами, поза наявними прорізами й нанесеними на план ділянками.",
  "Preview and place precisely measured joined room sections without moving existing fittings.": "Переглядайте й розміщуйте точно виміряні з’єднані частини кімнат, не переміщуючи наявне обладнання.",
  "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Запитання про двері розрізняють повідомлений контактним датчиком стан відчинено чи зачинено та перевірений стан замка.",
- "Camera history refuses old results when the recording source changes during a request.": "Історія камер відхиляє старі результати, якщо джерело запису змінюється під час запиту."
+ "Camera history refuses old results when the recording source changes during a request.": "Історія камер відхиляє старі результати, якщо джерело запису змінюється під час запиту.",
+ "Resize a joined section precisely": "Точно змінити розмір з’єднаної частини",
+ "Choose one wall and move it outwards (positive) or inwards (negative). Other sections and fittings stay in place.": "Виберіть одну стіну й перемістіть її назовні (додатне значення) або всередину (від’ємне значення). Інші частини й обладнання залишаться на місці.",
+ "Wall movement (m)": "Зміщення стіни (м)",
+ "Apply measurements": "Застосувати розміри",
+ "Choose a clear wall movement that keeps this section joined and all fittings in place.": "Виберіть вільне зміщення стіни, за якого частина залишиться з’єднаною, а все обладнання — на місці.",
+ "A recorded enable reversed the approved stop": "Записане увімкнення скасувало схвалене вимкнення",
+ "Not enough verified evidence to judge the stopped automation": "Недостатньо перевірених даних для оцінювання вимкненої автоматизації",
+ "The automation is currently off; its effect is unverified": "Автоматизація зараз вимкнена; її ефект не підтверджено",
+ "The automation is currently on; its effect is unverified": "Автоматизація зараз увімкнена; її ефект не підтверджено",
+ "Preview precisely resizing a joined room section from one chosen edge without moving existing fittings.": "Попередньо перегляньте точну зміну розміру приєднаної частини кімнати від вибраного краю без переміщення наявного обладнання.",
+ "Local AI learning can compare written daily digests without replacing the ordinary result.": "Локальний ШІ під час навчання може порівнювати письмові щоденні звіти, не замінюючи звичайний результат.",
+ "Timeline replay opens the exact selected record rather than another event at the same time.": "Відтворення часової шкали відкриває саме вибраний запис, а не іншу подію, що відбулася у той самий час.",
+ "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "Відповіді щодо батарей відхиляють припущені показники й поважають приватні або приховані пристрої; відсутність історії не доводить, що автоматизація залишалася вимкненою.",
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "У запитаннях про події від учора під час переведення годинників використовується правильна місцева північ."
 }

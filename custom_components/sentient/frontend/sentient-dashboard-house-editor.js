@@ -4,7 +4,7 @@
  * along the walls, put the stairs, the lamps and the garden things where they are. Nothing is kept until Save, which sends the
  * layout to Sentient's own settings; every screen showing the house view then draws the new one.
  */
-import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lensesOf, lookDown, pairContacts, pairCovers, picture, pictureOf, seenAt, sightOf, wallsOf, roomSplit, applyRoomSplit, roomJoin, applyRoomJoin, openingRuns, openingSlots, openingObstacles, styleOpeningFit, roomPartClear, measuredRoomPart } from "./sentient-dashboard-house-plan.js";
+import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lensesOf, lookDown, pairContacts, pairCovers, picture, pictureOf, seenAt, sightOf, wallsOf, roomSplit, applyRoomSplit, roomJoin, applyRoomJoin, openingRuns, openingSlots, openingObstacles, styleOpeningFit, roomPartClear, measuredRoomPart, measuredRoomEdge, applyMeasuredRoomEdge } from "./sentient-dashboard-house-plan.js";
 import { BLINDS, DOORS, isGarage, swatch } from "./sentient-dashboard-house-blinds.js";
 import { INDOORS, OUTDOORS } from "./sentient-dashboard-house-machines.js";
 import { COLOURS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual } from "./sentient-dashboard-house-furniture.js";
@@ -1401,7 +1401,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     } else if (sel.t === "room") {
       const [a, b, c, d] = o.r,
         mains = P.rooms.filter((r) => !r.of && r !== o && r.f === o.f && !r.out);
-      h = `${o.of ? `<p class="big">${own(label(o))}</p>` : named(o.name, "Name")}<div class="nums">${num("w", "Across", c - a)}${num("d", "Front to back", d - b)}${o.of ? "" : `<label>Home Assistant area<select data-s="area"><option value="">None</option>${areas.map(([id, n]) => `<option value="${esc(id)}" ${id === o.area ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label>`}<label>Furnished as<select data-s="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === o.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Part of<select data-s="of"><option value="">A room of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div><div class="row"><button data-e="swap">Swap with another room</button>${P.rooms.length < 60 && roomPartSpot(o) ? '<button data-e="roompart">Add a room part</button>' : ""}${canSplitIndoor(o,0) ? '<button data-e="splitx">Split left and right</button>' : ""}${canSplitIndoor(o,1) ? '<button data-e="splitz">Split front and back</button>' : ""}${o.own ? '<button data-e="usual">Put the usual furniture back</button>' : o.kind === "none" || o.out ? "" : '<button data-e="turn">Turn the furniture</button>'}${bin("Remove")}</div><p>Split a room into joined sections, then move their edges to shape alcoves and recesses. The join stays open; cuts avoid doors and windows.</p>${measuredPartControls(o)}${joinControls(o)}<label class="tick"><input type="checkbox" data-s="follow" ${follow ? "checked" : ""}><span>The room on the other side of a wall moves with it</span></label>${covers(o)}${lightsHere(base(o))}`;
+      h = `${o.of ? `<p class="big">${own(label(o))}</p>` : named(o.name, "Name")}<div class="nums">${num("w", "Across", c - a)}${num("d", "Front to back", d - b)}${o.of ? "" : `<label>Home Assistant area<select data-s="area"><option value="">None</option>${areas.map(([id, n]) => `<option value="${esc(id)}" ${id === o.area ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label>`}<label>Furnished as<select data-s="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === o.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Part of<select data-s="of"><option value="">A room of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div><div class="row"><button data-e="swap">Swap with another room</button>${P.rooms.length < 60 && roomPartSpot(o) ? '<button data-e="roompart">Add a room part</button>' : ""}${canSplitIndoor(o,0) ? '<button data-e="splitx">Split left and right</button>' : ""}${canSplitIndoor(o,1) ? '<button data-e="splitz">Split front and back</button>' : ""}${o.own ? '<button data-e="usual">Put the usual furniture back</button>' : o.kind === "none" || o.out ? "" : '<button data-e="turn">Turn the furniture</button>'}${bin("Remove")}</div><p>Split a room into joined sections, then move their edges to shape alcoves and recesses. The join stays open; cuts avoid doors and windows.</p>${measuredPartControls(o)}${measuredEdgeControls(o)}${joinControls(o)}<label class="tick"><input type="checkbox" data-s="follow" ${follow ? "checked" : ""}><span>The room on the other side of a wall moves with it</span></label>${covers(o)}${lightsHere(base(o))}`;
     } else if (sel.t === "door")
       h = `${named(o.name, "Name")}<div class="nums">${num("o", "Width", o.w)}<label>Type<select data-s="door">${doorTypes(o)
         .map(([k, n, now]) => `<option value="${k}" ${now ? "selected" : ""}>${n}</option>`)
@@ -1658,6 +1658,18 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       const room=applyRoomJoin(P,o,other,join.furniture.map((_,i)=>`i${uid()}${i.toString(36)}`));
       if(room) sel={t:"room",id:room.id};
     });
+  }
+  function measuredEdgeControls(o) {
+    if(!o.of||o.out||o.kind!=="none")return "";
+    return `<details><summary>Resize a joined section precisely</summary><p>Choose one wall and move it outwards (positive) or inwards (negative). Other sections and fittings stay in place.</p><div class="nums"><label>Side of the outline<select data-roompart="edge"><option value="N">Front</option><option value="S">Back</option><option value="W">Left</option><option value="E">Right</option></select></label><label>Wall movement (m)<input data-roompart="delta" inputmode="decimal" value="0.5"></label></div><div class="row"><button data-e="preview-roomedge">Preview room part</button><button data-e="apply-roomedge">Apply measurements</button></div></details>`;
+  }
+  function preciseRoomEdge(o,preview) {
+    const side=q$('[data-roompart="edge"]')?.value,value=q$('[data-roompart="delta"]')?.value.trim().replace(",","."),
+      delta=value?+value:NaN,edit=measuredRoomEdge(P,o,side,delta);
+    roomPartPreview=null;
+    if(!edit){state="Choose a clear wall movement that keeps this section joined and all fittings in place.";tell();return draw();}
+    if(preview){roomPartPreview={id:o.id,r:edit.r};fit=true;state=dirty()?"Not saved yet":"";tell();return draw();}
+    act(()=>{applyMeasuredRoomEdge(P,o,side,delta);fit=true;});
   }
   function measuredPartControls(o) {
     if(P.rooms.length>=60||o.out)return "";
@@ -2260,6 +2272,8 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         if (!spot || P.rooms.length >= 60) return;
         addRoomPart(o,spot);
       },
+      "preview-roomedge": () => preciseRoomEdge(o,true),
+      "apply-roomedge": () => preciseRoomEdge(o,false),
       "preview-roompart": () => preciseRoomPart(o,true),
       "add-roompart": () => preciseRoomPart(o,false),
       "choose-step": () => { const top=q$("#e-panel").scrollTop;fencePicking=null;stepPicking={id:o.id,choices:[],index:null};panel();q$("#e-panel").scrollTop=top;draw(); },

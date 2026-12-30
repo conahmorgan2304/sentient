@@ -56,7 +56,11 @@
   let LOCALE = "en-GB", I18N = null, HASS = null;
   const isEnglish = (h) => /^en(-|$)/i.test(String((h && ((h.locale && h.locale.language) || h.language)) || "en"));
   const T = (s) => (I18N && HASS ? I18N.t(HASS, s) : s);
-  const trialJobLabel = (job) => job === "related words for memories" ? T("Related words for memories") : job;
+  const trialJobLabel = (job) => {
+    if (job === "related words for memories") return T("Related words for memories");
+    if (job === "daily digest") return T("Daily digest");
+    return job;
+  };
   // Interpolate the English template before the shadow-root translation pass.
   const sentence = (template, ...values) => template.replace(/\{([a-z])\}/g, (_, slot) => values[slot.charCodeAt(0) - 97] ?? "");
   const confirmT = (s) => window.confirm(T(s));
@@ -4350,7 +4354,7 @@
       }
     }
 
-    async _openTimelineContext(id, incident, task = false) {
+    async _openTimelineContext(id, incident, task = false, itemKey = null) {
       const { guest, key } = this._innerScope();
       if (!id || guest || !this._hass.user?.is_admin) return;
       clearTimeout(this._tlTimer);
@@ -4362,7 +4366,7 @@
         && this._innerScope().key === key;
       try {
         const result = await this._hass.callWS({ type: "sentient/timeline/context",
-          ...(task ? { receipt_id: id } : incident ? { incident_id: id } : { item_time: id }) });
+          ...(task ? { receipt_id: id } : incident ? { incident_id: id } : { item_time: id, ...(itemKey ? { item_key: itemKey } : {}) }) });
         if (!current()) return;
         if (!Array.isArray(result?.evidence) || !Array.isArray(result?.items)) context.failed = true;
         else context.result = result;
@@ -4462,7 +4466,7 @@
         const [icon, label] = KIND[i.kind] || ["mdi:circle-small", i.kind.toUpperCase()];
         const focus = i.time === (this._tlFocus || this._tlFocusDone);
         html += `<div class="tli k-${esc(i.kind)}${focus ? " focus" : ""}"${focus ? ' id="tlfocus"' : ""}><span class="tm">${hm(activity)}</span><span class="dot"><ha-icon icon="${esc(icon)}"></ha-icon></span>
-          <div class="tx"><b>${esc(i.text)}</b>${i.detail ? `<i>${esc(i.detail)}</i>` : ""}${activity !== i.time ? `<i>${esc(T("FIRST RECORD"))}: ${esc(new Date(i.time).toLocaleString(LOCALE))}</i>` : ""}${i.evidence_detail ? `<i>${esc(i.evidence_detail)}</i>` : ""}${i.analysis ? `<i>AI review: ${esc(i.analysis)}</i>` : ""}${i.why ? `<i>Why: ${esc(i.why)}</i>` : ""}${i.phoned ? `<i>Sent to phones: ${esc(i.phoned)}</i>` : ""}</div><span class="tl-end"><s>${esc(label)}</s>${allowReplay ? `<button class="btn sm ghost" data-act="tlcontext" data-id="${esc(activity)}" aria-label="REVIEW TIMELINE" title="REVIEW TIMELINE"><ha-icon icon="mdi:history"></ha-icon></button>` : ""}</span></div>`;
+          <div class="tx"><b>${esc(i.text)}</b>${i.detail ? `<i>${esc(i.detail)}</i>` : ""}${activity !== i.time ? `<i>${esc(T("FIRST RECORD"))}: ${esc(new Date(i.time).toLocaleString(LOCALE))}</i>` : ""}${i.evidence_detail ? `<i>${esc(i.evidence_detail)}</i>` : ""}${i.analysis ? `<i>AI review: ${esc(i.analysis)}</i>` : ""}${i.why ? `<i>Why: ${esc(i.why)}</i>` : ""}${i.phoned ? `<i>Sent to phones: ${esc(i.phoned)}</i>` : ""}</div><span class="tl-end"><s>${esc(label)}</s>${allowReplay ? `<button class="btn sm ghost" data-act="tlcontext" data-id="${esc(activity)}" data-value="${esc(i.replay_key || "")}" aria-label="REVIEW TIMELINE" title="REVIEW TIMELINE"><ha-icon icon="mdi:history"></ha-icon></button>` : ""}</span></div>`;
       }
       this._$("tllist").innerHTML = this._tlError
         ? `<div class="e" role="status">The history couldn't be read last time, so this may be old</div>${html}`
@@ -4943,7 +4947,7 @@
         if (el.parentElement?.open) open.delete(id); else open.add(id);
       }
       else if (act === "incidentreview") this._incidentReview(id, el.dataset.value);
-      else if (act === "incidentcontext" || act === "tlcontext") this._openTimelineContext(id, act === "incidentcontext");
+      else if (act === "incidentcontext" || act === "tlcontext") this._openTimelineContext(id, act === "incidentcontext", false, el.dataset.value);
       else if (act === "tlcontextback") this._closeTimelineContext();
       else if (act === "taskcontext") this._openTimelineContext(id, false, true);
       else if (act === "routereview") this._routeReviewAction(el.dataset.value, id);

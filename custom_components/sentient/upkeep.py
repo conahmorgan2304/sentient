@@ -159,6 +159,19 @@ def tag_source(memory):
     return row
 
 
+def digest_evidence_check(lines):
+    """Only check unsupported figures and claimed door actions, not meaning."""
+    from .story import _CLAIMED, _FIGURE
+
+    figures = set(_FIGURE.findall("\n".join(lines)))
+
+    def check(answer):
+        return (isinstance(answer, str) and bool(answer.strip()) and len(answer) <= 6000
+                and set(_FIGURE.findall(answer)) <= figures and not _CLAIMED.search(answer))
+
+    return check
+
+
 def overtaken(hass: HomeAssistant, text: str, kept: str | None) -> bool:
     """A thought that names a device which has changed since it was written is out of date: leave it out."""
     since = dt_util.parse_datetime(kept or "")
@@ -679,7 +692,10 @@ class Upkeep:
         current = self._work_guard(rt)
         if not current():
             return {'skipped': 'digest is no longer active'}
-        items = list(reversed(rt.timeline.since(hours, ["said", "held", "visitor", "watch", "light", "health", "mode", "energy", "meter", "critical"], 150)))
+        def collect():
+            return list(reversed(rt.timeline.since(hours, ["said", "held", "visitor", "watch", "light", "health", "mode", "energy", "meter", "critical"], 150)))
+
+        items = collect()
         if not items:
             text = "A quiet day — nothing to report."
         else:
@@ -687,14 +703,23 @@ class Upkeep:
             for i in items:
                 when = dt_util.as_local(dt_util.parse_datetime(i["time"])).strftime("%H:%M")
                 lines.append(f"{when} [{i['kind']}] {i['text']}" + (f" ({i['detail']})" if i.get("detail") else ""))
-            result = await self._ai(
-                "Sentient: daily digest",
-                "Summarise this home's log in three or four short, friendly sentences for the family: "
-                "visitors, anything that went wrong or needs doing, notable things said. Skip routine "
-                f"chatter and repeated items. Plain sentences in {write_in(self.hass, rt.options, spoken=False)}, no lists, no entity IDs. "
-                "Never say or imply the house is or was empty. " + personality_line(rt.options) + "\n\n" + "\n".join(lines),
-                None,
-            )
+            guard = nullcontext()
+            if rt.options.get(CONF_BACKGROUND_TRIAL):
+                snapshot = deepcopy(items)
+
+                def evidence_current():
+                    return current() and collect() == snapshot
+
+                guard = evidence_check("daily digest", digest_evidence_check(lines), current=evidence_current)
+            with guard:
+                result = await self._ai(
+                    "Sentient: daily digest",
+                    "Summarise this home's log in three or four short, friendly sentences for the family: "
+                    "visitors, anything that went wrong or needs doing, notable things said. Skip routine "
+                    f"chatter and repeated items. Plain sentences in {write_in(self.hass, rt.options, spoken=False)}, no lists, no entity IDs. "
+                    "Never say or imply the house is or was empty. " + personality_line(rt.options) + "\n\n" + "\n".join(lines),
+                    None,
+                )
             if not current():
                 return {'skipped': 'digest changed while waiting; nothing was published'}
             text = result.strip() if isinstance(result, str) else ''

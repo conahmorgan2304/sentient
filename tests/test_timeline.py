@@ -251,3 +251,70 @@ async def test_corrections_signal_reload_without_replaying_new_record_side_effec
         assert changed[-1] == {"forgotten": True} and len(created) == 2
     finally:
         tl.async_stop()
+
+
+async def test_direct_replay_selects_clicked_record_and_latest_held_occurrence(hass, hass_ws_client, hass_read_only_user, freezer):
+    from tests.test_phase3 import _setup
+
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    now = dt_util.utcnow()
+    stamp = now.isoformat()
+    rt.timeline.items.clear()
+    for i in range(250):
+        rt.timeline.items.append({"time": stamp, "kind": "noticed", "text": f"Simultaneous record {i}"})
+    selected = {"time": (now - timedelta(hours=1)).isoformat(), "last": stamp, "kind": "held",
+                "text": "Selected retry", "detail": "held back: two attempts",
+                "announcement_route": {"private": "not in the visible fingerprint"}}
+    rt.timeline.items.append(selected)
+    ws = await hass_ws_client(hass)
+    await ws.send_json({"id": 1, "type": "sentient/timeline", "hours": 72, "limit": 1000})
+    listed = (await ws.receive_json())["result"]["items"]
+    clicked = next(row for row in listed if row["text"] == selected["text"])
+    assert len(clicked["replay_key"]) == 64 and "announcement_route" not in clicked
+    assert clicked["replay_key"] == rt.timeline.replay_key(selected)
+    assert clicked["replay_key"] != next(row["replay_key"] for row in listed if row is not clicked)
+    req = {"type": "sentient/timeline/context", "item_time": stamp}
+    await ws.send_json({"id": 2, **req})
+    assert not (await ws.receive_json())["success"]  # timestamp alone is ambiguous
+    await ws.send_json({"id": 3, **req, "item_key": clicked["replay_key"]})
+    data = (await ws.receive_json())["result"]
+    assert data["total"] == 251 and len(data["items"]) == 200
+    anchor, = [row for row in data["items"] if row.get("anchor")]
+    assert anchor["text"] == "Selected retry" and anchor["time"] == stamp and anchor["occurrence"] == "last"
+    assert "announcement_route" not in anchor
+    # The old occurrence is also real and can be selected exactly, but replay
+    # around the latest retry must not invent intervening occurrences.
+    await ws.send_json({"id": 4, "type": req["type"], "item_time": selected["time"], "item_key": clicked["replay_key"]})
+    data = (await ws.receive_json())["result"]
+    assert data["items"][0]["anchor"] and data["items"][0]["occurrence"] == "first"
+    selected["announcement_route"] = {"new": "private hidden metadata"}
+    assert rt.timeline.replay_key(selected) == clicked["replay_key"]
+    selected["detail"] = "corrected retained record"
+    await ws.send_json({"id": 5, **req, "item_key": clicked["replay_key"]})
+    assert not (await ws.receive_json())["success"]  # stale or replaced row
+    # Even two exactly identical rows are not a unique anchor.
+    rt.timeline.items.append(dict(selected))
+    await ws.send_json({"id": 6, **req, "item_key": rt.timeline.replay_key(selected)})
+    assert not (await ws.receive_json())["success"]
+    refresh = await hass.auth.async_create_refresh_token(hass_read_only_user, client_id="https://test.example")
+    other = await hass_ws_client(hass, hass.auth.async_create_access_token(refresh))
+    await other.send_json({"id": 1, "type": "sentient/timeline", "hours": 72, "limit": 1000})
+    visible = await other.receive_json()
+    if visible["success"]:
+        assert all("replay_key" not in row for row in visible["result"]["items"])
+    await other.send_json({"id": 2, **req, "item_key": rt.timeline.replay_key(selected)})
+    assert not (await other.receive_json())["success"]
+    rt.speech.guest_mode = True
+    await ws.send_json({"id": 7, **req, "item_key": rt.timeline.replay_key(selected)})
+    assert not (await ws.receive_json())["success"]
+    rt.speech.guest_mode = False
+    rt.timeline.items.pop()  # restore a unique corrected row
+    assert rt.timeline.items[-1] is selected
+    # Losing the account can also invalidate this websocket's authentication.
+    # Check last, after all legitimate requests are finished.
+    from unittest.mock import AsyncMock, patch
+
+    with patch.object(hass.auth, "async_get_user", AsyncMock(return_value=None)):
+        await ws.send_json({"id": 8, **req, "item_key": rt.timeline.replay_key(selected)})
+        assert not (await ws.receive_json())["success"]

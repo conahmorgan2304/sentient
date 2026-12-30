@@ -2528,5 +2528,19 @@
  "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "বিদ্যমান দরজা-জানালা ও চিহ্নিত জায়গা থেকে দূরে বৈধ মাপের খালি সংযুক্ত অংশ বেছে নিন।",
  "Preview and place precisely measured joined room sections without moving existing fittings.": "বিদ্যমান ফিটিং না সরিয়ে নির্ভুল মাপে সংযুক্ত ঘরের অংশের পূর্বরূপ দেখুন ও বসান।",
  "Door questions distinguish a reported open or shut contact from a verified lock reading.": "দরজা সম্পর্কে প্রশ্নে কন্ট্যাক্ট সেন্সরের জানানো খোলা বা বন্ধ অবস্থা এবং যাচাই করা তালার অবস্থার পার্থক্য বোঝানো হয়।",
- "Camera history refuses old results when the recording source changes during a request.": "অনুরোধের সময় রেকর্ডিংয়ের উৎস বদলে গেলে ক্যামেরার ইতিহাস পুরোনো ফলাফল প্রত্যাখ্যান করে।"
+ "Camera history refuses old results when the recording source changes during a request.": "অনুরোধের সময় রেকর্ডিংয়ের উৎস বদলে গেলে ক্যামেরার ইতিহাস পুরোনো ফলাফল প্রত্যাখ্যান করে।",
+ "Resize a joined section precisely": "সংযুক্ত অংশের মাপ নির্ভুলভাবে বদলান",
+ "Choose one wall and move it outwards (positive) or inwards (negative). Other sections and fittings stay in place.": "একটি দেয়াল বেছে বাইরে (ধনাত্মক) বা ভেতরে (ঋণাত্মক) সরান। অন্য অংশ ও ফিটিং যথাস্থানে থাকবে।",
+ "Wall movement (m)": "দেয়াল সরানো (মি)",
+ "Apply measurements": "মাপ প্রয়োগ করুন",
+ "Choose a clear wall movement that keeps this section joined and all fittings in place.": "এমন বাধাহীনভাবে দেয়াল সরান যাতে অংশটি সংযুক্ত ও সব ফিটিং যথাস্থানে থাকে।",
+ "A recorded enable reversed the approved stop": "নথিভুক্ত পুনরায় চালু করার ফলে অনুমোদিত বন্ধটি ফিরে গেছে",
+ "Not enough verified evidence to judge the stopped automation": "বন্ধ করা অটোমেশনটি মূল্যায়নের জন্য পর্যাপ্ত যাচাইকৃত প্রমাণ নেই",
+ "The automation is currently off; its effect is unverified": "অটোমেশনটি বর্তমানে বন্ধ; এর প্রভাব যাচাই করা হয়নি",
+ "The automation is currently on; its effect is unverified": "অটোমেশনটি বর্তমানে চালু; এর প্রভাব যাচাই করা হয়নি",
+ "Preview precisely resizing a joined room section from one chosen edge without moving existing fittings.": "বিদ্যমান সরঞ্জাম না সরিয়ে পছন্দের একটি প্রান্ত থেকে সংযুক্ত ঘরের অংশের আকার নির্ভুলভাবে বদলানোর পূর্বরূপ দেখুন।",
+ "Local AI learning can compare written daily digests without replacing the ordinary result.": "স্থানীয় AI শেখার সময় স্বাভাবিক ফলাফল না বদলিয়ে লিখিত দৈনিক সারাংশ তুলনা করতে পারে।",
+ "Timeline replay opens the exact selected record rather than another event at the same time.": "টাইমলাইন রিপ্লে একই সময়ের অন্য ঘটনা নয়, ঠিক নির্বাচিত রেকর্ডটি খোলে।",
+ "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "ব্যাটারি-সংক্রান্ত উত্তর অনুমানভিত্তিক রিডিং প্রত্যাখ্যান করে এবং ব্যক্তিগত বা লুকানো ডিভাইসের গোপনীয়তা রক্ষা করে; ইতিহাস না থাকলে কোনো অটোমেশন বন্ধ ছিল বলে প্রমাণ হয় না।",
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "ঘড়ির সময় বদলালে গতকাল থেকে সংক্রান্ত প্রশ্নে সঠিক স্থানীয় মধ্যরাত ব্যবহার করা হয়।"
 }

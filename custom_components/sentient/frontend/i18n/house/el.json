@@ -2528,5 +2528,19 @@
  "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Επιλέξτε ελεύθερο ενωμένο τμήμα με έγκυρες διαστάσεις, μακριά από υπάρχοντα ανοίγματα και χαρτογραφημένες περιοχές.",
  "Preview and place precisely measured joined room sections without moving existing fittings.": "Κάντε προεπισκόπηση και τοποθετήστε ενωμένα τμήματα δωματίων με ακριβείς μετρήσεις, χωρίς να μετακινήσετε υπάρχοντα εξαρτήματα.",
  "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Οι ερωτήσεις για πόρτες διακρίνουν την ένδειξη ανοικτού ή κλειστού αισθητήρα επαφής από την επαληθευμένη ένδειξη κλειδαριάς.",
- "Camera history refuses old results when the recording source changes during a request.": "Το ιστορικό κάμερας απορρίπτει παλιά αποτελέσματα όταν η πηγή καταγραφής αλλάζει κατά τη διάρκεια ενός αιτήματος."
+ "Camera history refuses old results when the recording source changes during a request.": "Το ιστορικό κάμερας απορρίπτει παλιά αποτελέσματα όταν η πηγή καταγραφής αλλάζει κατά τη διάρκεια ενός αιτήματος.",
+ "Resize a joined section precisely": "Αλλάξτε με ακρίβεια το μέγεθος ενωμένου τμήματος",
+ "Choose one wall and move it outwards (positive) or inwards (negative). Other sections and fittings stay in place.": "Επιλέξτε έναν τοίχο και μετακινήστε τον προς τα έξω (θετικό) ή προς τα μέσα (αρνητικό). Τα άλλα τμήματα και εξαρτήματα παραμένουν στη θέση τους.",
+ "Wall movement (m)": "Μετακίνηση τοίχου (m)",
+ "Apply measurements": "Εφαρμογή διαστάσεων",
+ "Choose a clear wall movement that keeps this section joined and all fittings in place.": "Επιλέξτε ελεύθερη μετακίνηση τοίχου που διατηρεί το τμήμα ενωμένο και όλα τα εξαρτήματα στη θέση τους.",
+ "A recorded enable reversed the approved stop": "Μια καταγεγραμμένη ενεργοποίηση αντέστρεψε την εγκεκριμένη απενεργοποίηση",
+ "Not enough verified evidence to judge the stopped automation": "Δεν υπάρχουν αρκετά επαληθευμένα στοιχεία για την αξιολόγηση του απενεργοποιημένου αυτοματισμού",
+ "The automation is currently off; its effect is unverified": "Ο αυτοματισμός είναι τώρα απενεργοποιημένος· η επίδρασή του δεν έχει επαληθευτεί",
+ "The automation is currently on; its effect is unverified": "Ο αυτοματισμός είναι τώρα ενεργοποιημένος· η επίδρασή του δεν έχει επαληθευτεί",
+ "Preview precisely resizing a joined room section from one chosen edge without moving existing fittings.": "Δείτε σε προεπισκόπηση την ακριβή αλλαγή μεγέθους ενός ενωμένου τμήματος δωματίου από μία επιλεγμένη πλευρά, χωρίς να μετακινήσετε τα υπάρχοντα στοιχεία.",
+ "Local AI learning can compare written daily digests without replacing the ordinary result.": "Η τοπική τεχνητή νοημοσύνη μπορεί κατά την εκμάθηση να συγκρίνει γραπτές ημερήσιες συνόψεις χωρίς να αντικαθιστά το κανονικό αποτέλεσμα.",
+ "Timeline replay opens the exact selected record rather than another event at the same time.": "Η αναπαραγωγή του χρονολογίου ανοίγει ακριβώς την επιλεγμένη καταχώριση και όχι ένα άλλο συμβάν της ίδιας ώρας.",
+ "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "Οι απαντήσεις για τις μπαταρίες απορρίπτουν υποθετικές μετρήσεις και σέβονται τις ιδιωτικές ή κρυφές συσκευές· η έλλειψη ιστορικού δεν αποδεικνύει ότι ένας αυτοματισμός παρέμεινε απενεργοποιημένος.",
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "Οι ερωτήσεις για το διάστημα από χθες χρησιμοποιούν τα σωστά τοπικά μεσάνυχτα όταν αλλάζει η ώρα."
 }

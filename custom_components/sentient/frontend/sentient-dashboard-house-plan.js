@@ -119,6 +119,69 @@ export function measuredRoomPart(home,room,side,offset,width,depth) {
   return r;
 }
 
+/* Move exactly one edge of an existing joined child section, without
+   dragging its neighbours along. All physical fittings must remain supported;
+   a fitting on the moving wall, overlapping mapped area or disconnected part
+   is refused rather than silently moved. Preview and apply share this check. */
+export function measuredRoomEdge(home,room,side,delta) {
+  if(!room?.of||room.out||room.shape||room.kind!=="none"||!home.rooms.includes(room)
+      ||!["N","E","S","W"].includes(side)||!Number.isFinite(delta)||Math.abs(delta)>20||!delta)return null;
+  const main=partOf(home,room);
+  if(main===room||main.out||main.f!==room.f)return null;
+  const i={N:1,E:2,S:3,W:0}[side],axis=i%2,old=room.r,r=[...old];
+  r[i]=+(old[i]+(i<2?-delta:delta)).toFixed(4);
+  if(r[i]===old[i]||r.some(v=>Math.abs(v)>200)||r[2]-r[0]<.6-1e-8||r[3]-r[1]<.6-1e-8||r[2]-r[0]>20||r[3]-r[1]>20)return null;
+  const strip=[...old];strip[axis]=Math.min(r[i],old[i]);strip[axis+2]=Math.max(r[i],old[i]);
+  const sameFloor=q=>q.f===room.f;
+  if(home.rooms.some(q=>q!==room&&sameFloor(q)&&rectOverlapsOutline(r,cornersOf(q)))
+      ||[...home.stairs,...home.items].some(q=>sameFloor(q)&&rectOverlapsPiece(strip,q))
+      ||!roomPartClear(strip,openingObstacles(home,room.f,undefined,true)))return null;
+  const revised={...room,r},rooms=home.rooms.map(q=>q===room?revised:q),next={...home,rooms},
+    family=rooms.filter(q=>sameFloor(q)&&same(q,revised)&&!q.out),seen=new Set([main.id]);
+  const touches=(a,b)=>[0,1].some(k=>{
+    const lo=Math.min(a.r[k+2],b.r[k+2])-Math.max(a.r[k],b.r[k]);
+    const sameWall=(u,v)=>Math.abs(u-v)<.03&&Math.round(u*20)===Math.round(v*20);
+    return lo>.04&&(sameWall(a.r[1-k],b.r[3-k])||sameWall(a.r[3-k],b.r[1-k]));
+  });
+  for(let changed=true;changed;){
+    changed=false;
+    for(const q of family)if(!seen.has(q.id)&&family.some(other=>seen.has(other.id)&&touches(q,other))){seen.add(q.id);changed=true;}
+  }
+  if(family.some(q=>!seen.has(q.id)))return null;
+  const oldWalls=wallsOf(home,room.f),newWalls=wallsOf(next,room.f),openings=[],dots=[];
+  for(const o of home.openings){
+    const host=home.rooms.find(q=>q.id===o.room);
+    if(!host||host.out||!sameFloor(host))continue;
+    const along="NS".includes(o.side)?0:1,centre=host.r[along]+o.at*(host.r[along+2]-host.r[along]);
+    const supports=(plan,h,walls,m)=>openingRuns(plan,h,o.side,walls).some(w=>w.a<=m-o.w/2+1e-7&&w.b>=m+o.w/2-1e-7);
+    const moved=host===room,newHost=moved?revised:host;
+    if(moved&&o.side===side)return null;
+    const at=moved&&along===axis?+((centre-r[along])/(r[along+2]-r[along])).toFixed(4):o.at,
+      point=newHost.r[along]+at*(newHost.r[along+2]-newHost.r[along]);
+    if(moved&&(at<0||at>1)||((moved||supports(home,host,oldWalls,centre))&&!supports(next,newHost,newWalls,point)))return null;
+    if(moved&&at!==o.at)openings.push({o,at});
+  }
+  const live=[...(home.lamps||[]),...(home.things||[]),...(home.cameras||[])];
+  for(const root of [...live,...Object.values(home.stash||{})])for(const d of [root,...(root.also||[])]){
+    if(d.room!==room.id)continue;
+    const point=old[axis]+d.p[axis]*(old[axis+2]-old[axis]);
+    // A point on the moving wall is left untouched, not detached into the
+    // interior. Nor may a contraction strand a point outside the section.
+    if(Math.abs(point-old[i])<.03||point<r[axis]-1e-8||point>r[axis+2]+1e-8)return null;
+    const p=d.p.map((v,k)=>k===axis?+((point-r[k])/(r[k+2]-r[k])).toFixed(4):v);
+    dots.push({root,d,p,live:live.includes(root)});
+  }
+  return {r,openings,dots};
+}
+export function applyMeasuredRoomEdge(home,room,side,delta) {
+  const edit=measuredRoomEdge(home,room,side,delta);
+  if(!edit)return false;
+  room.r=edit.r;
+  for(const {o,at} of edit.openings)o.at=at;
+  for(const {root,d,p,live} of edit.dots){d.p=p;if(live)root.set=1;}
+  return true;
+}
+
 /* Available centre intervals for an opening of the requested width. Keep clear of
    every other opening on the same physical wall, even if attached to its other room. */
 export function openingSlots(home, room, side, width, ignore, walls = wallsOf(home, room.f), obstacles = openingObstacles(home,room.f,ignore)) {

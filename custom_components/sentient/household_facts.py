@@ -140,7 +140,7 @@ def _window(match: re.Match, now: datetime) -> Window | None:
         return cut(start, end, words)
     if since := match["since"]:
         if since == "yesterday":
-            return cut(midnight - timedelta(days=1), now)
+            return cut(_at(today - timedelta(days=1), time.min, zone), now)
         if since == "this morning":
             return cut(midnight, now)
         clock = _clock(since)

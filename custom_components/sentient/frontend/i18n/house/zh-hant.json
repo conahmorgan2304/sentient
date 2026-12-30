@@ -2528,5 +2528,19 @@
  "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "選擇尺寸有效且空曠的相連區段，避開現有開口和已繪製區域。",
  "Preview and place precisely measured joined room sections without moving existing fittings.": "預覽並放置精確測量的相連房間區段，無需移動現有設備。",
  "Door questions distinguish a reported open or shut contact from a verified lock reading.": "門的相關問題會區分接觸式感應器回報的開關狀態與已驗證的門鎖狀態。",
- "Camera history refuses old results when the recording source changes during a request.": "若請求期間錄影來源發生變更，攝影機歷史紀錄會拒絕舊結果。"
+ "Camera history refuses old results when the recording source changes during a request.": "若請求期間錄影來源發生變更，攝影機歷史紀錄會拒絕舊結果。",
+ "Resize a joined section precisely": "精確調整相連區段的大小",
+ "Choose one wall and move it outwards (positive) or inwards (negative). Other sections and fittings stay in place.": "選擇一面牆並向外（正值）或向內（負值）移動。其他區段和設備保持原位。",
+ "Wall movement (m)": "牆壁移動距離（m）",
+ "Apply measurements": "套用尺寸",
+ "Choose a clear wall movement that keeps this section joined and all fittings in place.": "選擇不受阻礙的牆壁移動方式，確保此區段仍相連且所有設備保持原位。",
+ "A recorded enable reversed the approved stop": "記錄到的一次啟用撤銷了已獲批准的停用",
+ "Not enough verified evidence to judge the stopped automation": "沒有足夠的已驗證證據來評估已停用的自動化",
+ "The automation is currently off; its effect is unverified": "自動化目前已關閉；效果尚未驗證",
+ "The automation is currently on; its effect is unverified": "自動化目前已啟用；效果尚未驗證",
+ "Preview precisely resizing a joined room section from one chosen edge without moving existing fittings.": "從選定的一側邊緣預覽精確調整相連房間區段的大小，而不移動現有設備及家具。",
+ "Local AI learning can compare written daily digests without replacing the ordinary result.": "本機 AI 在學習時可以比較書面每日摘要，而不取代原本的結果。",
+ "Timeline replay opens the exact selected record rather than another event at the same time.": "時間軸重播會開啟確切選取的記錄，而不是同一時間的另一項事件。",
+ "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "電池相關回答會拒絕臆測的讀數，並尊重私人或隱藏裝置；缺少歷史記錄不能證明自動化一直處於停用狀態。",
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "時鐘調整時，關於昨天以來的問題會使用正確的當地午夜作為起點。"
 }

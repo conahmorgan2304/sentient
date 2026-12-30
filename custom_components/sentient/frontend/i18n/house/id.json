@@ -2528,5 +2528,19 @@
  "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "Pilih bagian terhubung yang bebas dengan ukuran valid, jauh dari bukaan dan area terpetakan yang sudah ada.",
  "Preview and place precisely measured joined room sections without moving existing fittings.": "Pratinjau dan tempatkan bagian ruangan terhubung dengan ukuran tepat tanpa memindahkan perlengkapan yang sudah ada.",
  "Door questions distinguish a reported open or shut contact from a verified lock reading.": "Pertanyaan tentang pintu membedakan status terbuka atau tertutup dari sensor kontak dengan pembacaan kunci yang terverifikasi.",
- "Camera history refuses old results when the recording source changes during a request.": "Riwayat kamera menolak hasil lama jika sumber rekaman berubah selama permintaan berlangsung."
+ "Camera history refuses old results when the recording source changes during a request.": "Riwayat kamera menolak hasil lama jika sumber rekaman berubah selama permintaan berlangsung.",
+ "Resize a joined section precisely": "Ubah ukuran bagian terhubung dengan tepat",
+ "Choose one wall and move it outwards (positive) or inwards (negative). Other sections and fittings stay in place.": "Pilih satu dinding dan geser ke luar (positif) atau ke dalam (negatif). Bagian dan perlengkapan lainnya tetap di tempat.",
+ "Wall movement (m)": "Pergeseran dinding (m)",
+ "Apply measurements": "Terapkan ukuran",
+ "Choose a clear wall movement that keeps this section joined and all fittings in place.": "Pilih pergeseran dinding yang bebas hambatan agar bagian ini tetap terhubung dan semua perlengkapan tetap di tempatnya.",
+ "A recorded enable reversed the approved stop": "Pengaktifan yang tercatat membatalkan penghentian yang disetujui",
+ "Not enough verified evidence to judge the stopped automation": "Tidak cukup bukti terverifikasi untuk menilai otomatisasi yang dihentikan",
+ "The automation is currently off; its effect is unverified": "Otomatisasi sedang nonaktif; dampaknya belum terverifikasi",
+ "The automation is currently on; its effect is unverified": "Otomatisasi sedang aktif; dampaknya belum terverifikasi",
+ "Preview precisely resizing a joined room section from one chosen edge without moving existing fittings.": "Pratinjau perubahan ukuran bagian ruangan yang tersambung secara tepat dari satu tepi pilihan tanpa memindahkan perlengkapan yang ada.",
+ "Local AI learning can compare written daily digests without replacing the ordinary result.": "Pembelajaran AI lokal dapat membandingkan ringkasan harian tertulis tanpa menggantikan hasil biasa.",
+ "Timeline replay opens the exact selected record rather than another event at the same time.": "Pemutaran ulang linimasa membuka tepat catatan yang dipilih, bukan peristiwa lain pada waktu yang sama.",
+ "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "Jawaban baterai menolak hasil pengukuran asumsi dan menghormati perangkat privat atau tersembunyi; riwayat yang tidak tersedia tidak membuktikan bahwa otomatisasi tetap nonaktif.",
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "Pertanyaan tentang kejadian sejak kemarin menggunakan tengah malam lokal yang tepat saat jam berubah."
 }

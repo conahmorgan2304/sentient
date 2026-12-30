@@ -312,11 +312,13 @@ test("learn-only background trial is visible and checking its counts sends no te
       return { primary: { samples: 20, success_rate: 1, p95_ms: 7000 }, alternative: { samples: 20, success_rate: 1, p95_ms: 6000 },
         background_trial: { enabled: true, attempts_today: 2, daily_limit: 0, serving: false,
           jobs: [{ job: "worth saying?", samples: 2, valid: 1, decisions: 2, agreed: 1, p95_ms: 17399 },
-            { job: "related words for memories", samples: 1, valid: 1, decisions: 0, agreed: 0, p95_ms: 5500 }],
+            { job: "related words for memories", samples: 1, valid: 1, decisions: 0, agreed: 0, p95_ms: 5500 },
+            { job: "daily digest", samples: 1, valid: 1, decisions: 0, agreed: 0, p95_ms: 6000 }],
           readiness: [
             {job:"the story of the day", samples:5, target:20, primary_passed:4, checks:4, candidate_passed:3, accepted:0, reviewed:0, reason:"guard_failed", eligible_to_serve:false},
             {job:"briefing", samples:0, target:20, primary_passed:0, checks:0, candidate_passed:0, accepted:0, reviewed:0, reason:"more_comparisons", eligible_to_serve:false},
-            {job:"related words for memories", samples:1, target:20, primary_passed:1, checks:1, candidate_passed:1, accepted:0, reviewed:0, reason:"more_comparisons", eligible_to_serve:false}
+            {job:"related words for memories", samples:1, target:20, primary_passed:1, checks:1, candidate_passed:1, accepted:0, reviewed:0, reason:"more_comparisons", eligible_to_serve:false},
+            {job:"daily digest", samples:1, target:20, primary_passed:1, checks:1, candidate_passed:0, accepted:0, reviewed:0, reason:"guard_failed", eligible_to_serve:false}
           ] } };
     };
   });
@@ -330,6 +332,8 @@ test("learn-only background trial is visible and checking its counts sends no te
   assert.match(await status.textContent(), /briefing: 0\/20 real comparisons;.*More real comparisons needed/);
   assert.match(await status.textContent(), /Related words for memories: 1\/1 valid formats, 0\/0 decisions agreed/);
   assert.match(await status.textContent(), /Related words for memories: 1\/20 real comparisons; local checks 1\/1 original, 1\/1 alternative/);
+  assert.match(await status.textContent(), /Daily digest: 1\/1 valid formats, 0\/0 decisions agreed/);
+  assert.match(await status.textContent(), /Daily digest: 1\/20 real comparisons; local checks 1\/1 original, 0\/1 alternative/);
   assert.deepEqual(await page.evaluate(() => window.__trialCalls.map(c => c.action)), ["status"]);
   assert.deepEqual(errors, []);
 }));

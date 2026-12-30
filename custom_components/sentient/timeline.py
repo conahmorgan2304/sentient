@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from collections import Counter, deque
 from datetime import datetime, timedelta
+from hashlib import sha256
+import json
 from typing import Any
 
 from homeassistant.core import Event, HomeAssistant, callback
@@ -408,7 +410,14 @@ class Timeline:
         recent.sort(key=lambda record: record[0], reverse=True)
         return [item for _, item in recent[:limit]]
 
-    def context_window(self, start: datetime, end: datetime, limit: int = 200, *, anchor_item=None) -> dict[str, Any]:
+    @staticmethod
+    def replay_key(item: dict[str, Any]) -> str:
+        """Identify the exact displayed record without adding another store or private data."""
+        visible = {key: value for key, value in item.items() if key != "announcement_route"}
+        return sha256(json.dumps(visible, sort_keys=True, default=str).encode()).hexdigest()
+
+    def context_window(self, start: datetime, end: datetime, limit: int = 200, *, anchor_item=None,
+                       anchor_time=None) -> dict[str, Any]:
         """Read retained records around a moment or incident, never infer unrecorded activity.
 
         A held remark can have a first and last occurrence; only those two timestamps
@@ -417,6 +426,7 @@ class Timeline:
         before = start - timedelta(minutes=15)
         after = min(end + timedelta(minutes=15), dt_util.utcnow())
         rows = []
+        anchor_stamp = anchor_time or (anchor_item or {}).get("time")
         for item in self.items:
             times = [(item.get("time"), "first" if item["kind"] == "held" and item.get("last") else None)]
             if item["kind"] == "held" and item.get("last") and item["last"] != item["time"]:
@@ -429,7 +439,7 @@ class Timeline:
                     "time": stamp, "kind": item["kind"], "text": item["text"],
                     **({"detail": item["detail"]} if item.get("detail") else {}),
                     **({"occurrence": occurrence} if occurrence else {}),
-                    **({"anchor": True} if item is anchor_item and stamp == item.get("time") else {}),
+                    **({"anchor": True} if item is anchor_item and stamp == anchor_stamp else {}),
                 }))
         # Keep those nearest the selected moment/incident when the store contains
         # too many rows. The caller is told the number omitted, not a clean bill

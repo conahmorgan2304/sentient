@@ -2528,5 +2528,19 @@
  "Choose a clear joined section with valid measurements, away from existing openings and mapped areas.": "اختر قسماً متصلاً خالياً بقياسات صالحة، بعيداً عن الفتحات والمناطق المرسومة الموجودة.",
  "Preview and place precisely measured joined room sections without moving existing fittings.": "عاين الأقسام المتصلة للغرف وضعها بقياسات دقيقة دون تحريك التجهيزات الموجودة.",
  "Door questions distinguish a reported open or shut contact from a verified lock reading.": "تميّز الأسئلة عن الأبواب بين حالة الفتح أو الإغلاق التي يبلغ عنها حساس التلامس وقراءة القفل المتحقق منها.",
- "Camera history refuses old results when the recording source changes during a request.": "يرفض سجل الكاميرا النتائج القديمة إذا تغيّر مصدر التسجيل أثناء الطلب."
+ "Camera history refuses old results when the recording source changes during a request.": "يرفض سجل الكاميرا النتائج القديمة إذا تغيّر مصدر التسجيل أثناء الطلب.",
+ "Resize a joined section precisely": "غيّر حجم القسم المتصل بدقة",
+ "Choose one wall and move it outwards (positive) or inwards (negative). Other sections and fittings stay in place.": "اختر جداراً واحداً وحرّكه إلى الخارج (موجب) أو إلى الداخل (سالب). تبقى الأقسام والتجهيزات الأخرى في مكانها.",
+ "Wall movement (m)": "حركة الجدار (م)",
+ "Apply measurements": "تطبيق القياسات",
+ "Choose a clear wall movement that keeps this section joined and all fittings in place.": "اختر حركة جدار خالية من العوائق تبقي هذا القسم متصلاً وجميع التجهيزات في مكانها.",
+ "A recorded enable reversed the approved stop": "أعاد تفعيل مسجّل الأتمتة بعد إيقافها المعتمد",
+ "Not enough verified evidence to judge the stopped automation": "لا توجد أدلة مؤكدة كافية لتقييم الأتمتة المتوقفة",
+ "The automation is currently off; its effect is unverified": "الأتمتة متوقفة حاليًا؛ لم يتم التحقق من أثرها",
+ "The automation is currently on; its effect is unverified": "الأتمتة مفعّلة حاليًا؛ لم يتم التحقق من أثرها",
+ "Preview precisely resizing a joined room section from one chosen edge without moving existing fittings.": "عاين تغيير حجم قسم متصل من الغرفة بدقة من الحافة التي تختارها، دون تحريك التجهيزات الموجودة.",
+ "Local AI learning can compare written daily digests without replacing the ordinary result.": "يمكن لتعلّم الذكاء الاصطناعي المحلي مقارنة الملخصات اليومية المكتوبة دون استبدال النتيجة المعتادة.",
+ "Timeline replay opens the exact selected record rather than another event at the same time.": "تفتح إعادة تشغيل المخطط الزمني السجل المحدد بدقة بدلاً من حدث آخر وقع في الوقت نفسه.",
+ "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "ترفض إجابات البطارية القراءات المفترضة وتحترم الأجهزة الخاصة أو المخفية؛ ولا يثبت غياب السجل أن إجراءً آلياً ظل متوقفاً.",
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "تستخدم الأسئلة عن الفترة منذ أمس منتصف الليل المحلي الصحيح عند تغيير الساعة."
 }
