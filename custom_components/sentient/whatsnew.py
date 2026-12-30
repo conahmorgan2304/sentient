@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.22.0": [
+        "Ask why an exact automation did not run and see its current setting, latest recorded trigger and retained trace evidence.",
+        "Read exact named-room CO2 and fine-particle sensor readings locally, without guessing what the air is like.",
+        "Add shoe racks, coat stands, laundry baskets, kitchen bins, metal rail fences, hedges, greenhouses and picnic tables to the 3D house.",
+    ],
     "2.21.0": [
         "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.",
         "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.",

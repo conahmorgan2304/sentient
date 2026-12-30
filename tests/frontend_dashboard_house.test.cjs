@@ -2440,6 +2440,45 @@ test("garden play furniture can be added and saved without becoming device contr
   const expected=(await peek()).plan.items;await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan.items,expected);
 }));
 
+test("eight extra catalogue pieces stay bounded at different sizes and are purely decorative", async()=>{
+  const {FURNITURE,blocksOf}=await module$("furniture"),{OUTDOORS}=await module$("machines"),{canWork}=await module$("live");
+  const indoors=["shoerack","coatstand","laundrybasket","kitchenbin"],outdoors=["metalrail","hedge","greenhouse","picnictable"];
+  for(const kind of [...indoors,...outdoors]) {
+    assert.equal(OUTDOORS.includes(kind),outdoors.includes(kind));assert.equal(canWork({kind}),false);
+    const [name,w,d]=FURNITURE[kind];assert(name);
+    for(const [width,depth] of [[w,d],[.1,.1],[6,3]]) for(const turn of [0,2,4,6]) {
+      const r=[0,0,width,depth],blocks=blocksOf({kind,r,turn});assert(blocks.length>=3&&blocks.length<=40,kind);
+      assert(blocks.every(b=>b.every(Number.isFinite)&&b[0]>=-1e-6&&b[2]>=-1e-6&&b[3]<=width+1e-6&&b[5]<=depth+1e-6&&b[0]<b[3]&&b[1]<b[4]&&b[2]<b[5]),kind);
+    }
+  }
+});
+
+for(const [group,kinds,out] of [["interior",["shoerack","coatstand","laundrybasket","kitchenbin"],false],["garden",["metalrail","hedge","greenhouse","picnictable"],true]]) {
+  test(`on a tablet place and reopen the four new ${group} catalogue pieces`,async()=>withPage({width:1024,height:768},async({page,open})=>{
+    await open(true);
+    const plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"Living room",f:0,r:[0,0,8,6],kind:"none"},{id:"yard",name:"Garden",f:0,r:[0,6,8,16],kind:"garden",out:1}],openings:[],items:[],stairs:[],places:{}};
+    await page.evaluate((plan)=>{settings.house={plan};card.remove();edit();},plan);
+    const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+    for(const kind of kinds){
+      await ed.locator("[data-mode=furniture]").click(); await ed.locator("[data-add="+kind+"]").click();
+      const o=(await peek()).plan.items.at(-1),room=plan.rooms[out?1:0];assert.equal(o.kind,kind);assert.equal(o.device,undefined);assert.equal(await ed.locator("[data-s=device]").count(),0);
+      assert(o.r[0]>=room.r[0]&&o.r[1]>=room.r[1]&&o.r[2]<=room.r[2]&&o.r[3]<=room.r[3],kind);
+      await ed.locator("[data-e=twist]").click();assert.notEqual((await peek()).plan.items.at(-1).turn,o.turn);
+    }
+    const expected=(await peek()).plan.items;await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan.items,expected);
+  }));
+}
+
+test("the eight new pieces bake into finite model geometry without new controls", async()=>{
+  const {FURNITURE}=await module$("furniture"),{buildFloor}=await module$("model"),{linksOf}=await module$("live");
+  const indoors=["shoerack","coatstand","laundrybasket","kitchenbin"],outdoors=["metalrail","hedge","greenhouse","picnictable"];
+  const home={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"Living room",r:[0,0,10,6],f:0,kind:"none"},{id:"yard",name:"Garden",r:[0,6,10,14],f:0,kind:"garden",out:1}],openings:[],stairs:[],items:[],lamps:[],things:[],cameras:[],contacts:[],places:{}};
+  for(const [kinds,z] of [[indoors,1],[outdoors,8]]) for(const [i,kind] of kinds.entries()){const [,w,d]=FURNITURE[kind],x=.5+i*2.4;home.items.push({id:kind,kind,f:0,r:[x,z,x+w,z+d]});}
+  const before=buildFloor({...home,items:[]},0,{}),after=buildFloor(home,0,{}),a=before.mesh.geometry.attributes.position.array,b=after.mesh.geometry.attributes.position.array;
+  assert(b.length>a.length);assert(b.length-a.length<150000,"static objects do not add unbounded geometry");assert(b.every(Number.isFinite));
+  assert.deepEqual(linksOf({states:{},entities:{}},{things:[],lamps:[],climate:[]},home),[]);
+});
+
 test("a wider door style grows only as far as its real wall and other openings allow", async()=>{
   const {styleOpeningFit,openingSlots}=await module$("plan");
   const room={id:"r",f:0,r:[0,0,4,2.592]},neighbour={id:"n",f:0,r:[0,2.592,4,4.692]},o={id:"wide",room:"r",side:"W",at:.5,w:1.4},garage={id:"garage",room:"n",side:"W",at:.5,w:2.4};

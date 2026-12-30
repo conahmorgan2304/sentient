@@ -77,6 +77,11 @@ class Reading:
     pairs: deque = field(default_factory=lambda: deque(maxlen=20))  # did it match the fumes sensor plus fresh air?
 
 
+def fumes_match_values(value: float, fumes: float | None) -> bool | None:
+    """The existing numeric proxy clue, without making any claim of direct sensing."""
+    return FRESH[0] <= value - fumes <= FRESH[1] if fumes is not None and fumes >= FUMES_COUNT else None
+
+
 def _fumes_match(hass: HomeAssistant, entity_id: str, value: float) -> bool | None:
     """Whether a carbon dioxide reading is just the same device's fumes reading plus fresh air; None if it can't be told."""
     registry = er.async_get(hass)
@@ -86,9 +91,9 @@ def _fumes_match(hass: HomeAssistant, entity_id: str, value: float) -> bool | No
     for other in er.async_entries_for_device(registry, entry.device_id):
         state = hass.states.get(other.entity_id)
         if state is not None and state.attributes.get("device_class") in FUMES:
-            fumes = finite_float(state.state)
-            if fumes is not None and fumes >= FUMES_COUNT:
-                return FRESH[0] <= value - fumes <= FRESH[1]
+            match = fumes_match_values(value, finite_float(state.state))
+            if match is not None:
+                return match
     return None
 
 
