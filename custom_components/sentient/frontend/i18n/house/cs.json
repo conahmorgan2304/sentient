@@ -2727,5 +2727,6 @@
  "Sentient API only: {a} prompt characters · about {b} tool schema characters": "Pouze Sentient API: {a} znaků promptu · přibližně {b} znaků schématu nástrojů",
  "Reflexes explains why requests do or do not teach a shortcut.": "Reflexy vysvětlují, proč požadavek naučí nebo nenaučí zkratku.",
  "Mind compares verified self-tests and shows why shadow learning is waiting.": "Mysl porovnává ověřené sebetesty a ukazuje, proč stínové učení čeká.",
- "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "Přehrání z kamery ukazuje původní detekci a kontrolu odděleně a jednoduché výpočty lze zodpovědět místně."
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "Přehrání z kamery ukazuje původní detekci a kontrolu odděleně a jednoduché výpočty lze zodpovědět místně.",
+ "Local AI can test more kinds of work, and a game no longer interrupts unrelated requests from another speaker.": "Místní AI může testovat více druhů úloh a hra již nepřerušuje nesouvisející požadavky z jiného reproduktoru."
 }

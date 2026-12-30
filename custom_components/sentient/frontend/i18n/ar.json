@@ -1996,5 +1996,17 @@
  "Separate check spot:": "نقطة تحقق منفصلة:",
  "The check spot was not used to fit the angles.": "لم تُستخدم نقطة التحقق لضبط الزوايا.",
  "The proposed angle made the check spot worse.": "زادت الزاوية المقترحة خطأ نقطة التحقق.",
- "Five spots for a separate check.": "خمس نقاط لإجراء تحقق منفصل."
+ "Five spots for a separate check.": "خمس نقاط لإجراء تحقق منفصل.",
+ "Everyday kitchen words": "كلمات المطبخ اليومية",
+ "Exact redundant memories": "ذكريات مكررة مطابقة",
+ "Household tool words": "كلمات أدوات المنزل",
+ "Incomplete calendar coverage": "تغطية التقويم غير المكتملة",
+ "Keep pinned and unique facts": "الاحتفاظ بالحقائق المثبتة والفريدة",
+ "RUN SELECTED LOCAL TEST": "تشغيل الاختبار المحلي المحدد",
+ "Reminder and appointment distinction": "التمييز بين التذكير والموعد",
+ "Run one selected made-up example through the configured local alternative only. No household data, primary AI request or production permission.": "شغّل مثالاً خيالياً محدداً باستخدام البديل المحلي المُعد فقط. بلا بيانات منزلية أو طلب للذكاء الأساسي أو إذن للاستخدام الفعلي.",
+ "Synthetic local fixtures": "أمثلة اختبار محلية اصطناعية",
+ "Today and tomorrow": "اليوم وغداً",
+ "Uncertain changes must be retained": "يجب الاحتفاظ بالتغييرات غير المؤكدة",
+ "Waste and collection words": "كلمات النفايات والجمع"
 }

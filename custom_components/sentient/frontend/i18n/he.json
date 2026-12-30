@@ -1996,5 +1996,17 @@
  "Separate check spot:": "נקודת בדיקה נפרדת:",
  "The check spot was not used to fit the angles.": "נקודת הבדיקה לא שימשה להתאמת הזוויות.",
  "The proposed angle made the check spot worse.": "הזווית המוצעת הגדילה את השגיאה בנקודת הבדיקה.",
- "Five spots for a separate check.": "חמש נקודות לבדיקה נפרדת."
+ "Five spots for a separate check.": "חמש נקודות לבדיקה נפרדת.",
+ "Everyday kitchen words": "מילים יומיומיות במטבח",
+ "Exact redundant memories": "זיכרונות כפולים זהים",
+ "Household tool words": "מילים על כלי בית",
+ "Incomplete calendar coverage": "כיסוי לוח שנה חלקי",
+ "Keep pinned and unique facts": "שמירת עובדות מוצמדות וייחודיות",
+ "RUN SELECTED LOCAL TEST": "הפעלת הבדיקה המקומית שנבחרה",
+ "Reminder and appointment distinction": "הבחנה בין תזכורת לפגישה",
+ "Run one selected made-up example through the configured local alternative only. No household data, primary AI request or production permission.": "הריצו דוגמה בדויה אחת שנבחרה רק באמצעות החלופה המקומית שהוגדרה. ללא נתוני בית, פנייה לבינה הראשית או הרשאת שימוש בייצור.",
+ "Synthetic local fixtures": "מקרי בדיקה מקומיים סינתטיים",
+ "Today and tomorrow": "היום ומחר",
+ "Uncertain changes must be retained": "יש לשמור שינויים לא ודאיים",
+ "Waste and collection words": "מילים על פסולת ואיסוף"
 }

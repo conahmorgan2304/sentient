@@ -1996,5 +1996,17 @@
  "Separate check spot:": "Titik pemeriksaan terpisah:",
  "The check spot was not used to fit the angles.": "Titik pemeriksaan tidak digunakan untuk menyesuaikan sudut.",
  "The proposed angle made the check spot worse.": "Sudut yang diusulkan menambah kesalahan di titik pemeriksaan.",
- "Five spots for a separate check.": "Lima titik untuk pemeriksaan terpisah."
+ "Five spots for a separate check.": "Lima titik untuk pemeriksaan terpisah.",
+ "Everyday kitchen words": "Kata sehari-hari dapur",
+ "Exact redundant memories": "Ingatan duplikat persis",
+ "Household tool words": "Kata tentang alat rumah tangga",
+ "Incomplete calendar coverage": "Cakupan kalender tidak lengkap",
+ "Keep pinned and unique facts": "Simpan fakta yang disematkan dan unik",
+ "RUN SELECTED LOCAL TEST": "JALANKAN UJI LOKAL TERPILIH",
+ "Reminder and appointment distinction": "Perbedaan pengingat dan janji temu",
+ "Run one selected made-up example through the configured local alternative only. No household data, primary AI request or production permission.": "Jalankan satu contoh rekaan yang dipilih hanya melalui alternatif lokal yang dikonfigurasi. Tanpa data rumah tangga, permintaan AI utama, atau izin produksi.",
+ "Synthetic local fixtures": "Contoh uji lokal sintetis",
+ "Today and tomorrow": "Hari ini dan besok",
+ "Uncertain changes must be retained": "Perubahan yang tidak pasti harus dipertahankan",
+ "Waste and collection words": "Kata tentang sampah dan pengumpulan"
 }

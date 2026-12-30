@@ -808,8 +808,9 @@ def ws_health_disable_copy(hass: HomeAssistant, connection, msg: dict[str, Any])
 
 @websocket_api.websocket_command({
     vol.Required("type"): "sentient/ai/routing/calibrate",
-    vol.Optional("action", default="status"): vol.In(["status", "run", "reset_jobs"]),
+    vol.Optional("action", default="status"): vol.In(["status", "run", "reset_jobs", "fixture_status", "fixture_run"]),
     vol.Optional("provider", default="alternative"): vol.In(["primary", "alternative"]),
+    vol.Optional("fixture_id"): vol.All(str, vol.Length(min=1, max=40)),
 })
 @websocket_api.require_admin
 @websocket_api.async_response
@@ -840,6 +841,31 @@ async def ws_ai_routing_calibrate(hass: HomeAssistant, connection, msg: dict[str
             or not isinstance(primary, str) or not isinstance(secondary, str)
             or not primary.startswith("ai_task.") or not secondary.startswith("ai_task.")):
         connection.send_error(msg["id"], "not_configured", "Set up both AI routing providers first")
+        return
+
+    if msg["action"] in ("fixture_status", "fixture_run"):
+        # Explicit, synthetic rehearsal of one known local Ollama candidate.
+        # No automatic loop, paid reference, production observations or tools.
+        if msg["provider"] != "alternative":
+            connection.send_error(msg["id"], "invalid_target", "Fixtures use only the configured local alternative")
+            return
+        lab = ai.background_trial.fixture_lab
+        if msg["action"] == "fixture_run":
+            result = await lab.async_run(rt, msg.get("fixture_id"))
+            if result["status"] in ("unknown_fixture", "local_candidate_required",
+                                    "local_candidate_unavailable", "private", "budget"):
+                messages = {
+                    "unknown_fixture": "Select a known synthetic fixture",
+                    "local_candidate_required": "Configure and enable a zero-estimate local Ollama trial candidate",
+                    "local_candidate_unavailable": "The configured local candidate is unavailable",
+                    "private": "Synthetic rehearsal is unavailable in this mode",
+                    "budget": "Sentient's configured AI budget is exhausted",
+                }
+                connection.send_error(msg["id"], result["status"], messages[result["status"]])
+                return
+            connection.send_result(msg["id"], {"fixture_run": result, "fixture_lab": lab.report()})
+        else:
+            connection.send_result(msg["id"], {"fixture_lab": lab.report()})
         return
 
     target = primary if msg["provider"] == "primary" else secondary

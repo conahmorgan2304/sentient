@@ -2727,5 +2727,6 @@
  "Sentient API only: {a} prompt characters · about {b} tool schema characters": "Hanya Sentient API: {a} karakter prompt · sekitar {b} karakter skema alat",
  "Reflexes explains why requests do or do not teach a shortcut.": "Refleks menjelaskan mengapa permintaan mengajarkan pintasan atau tidak.",
  "Mind compares verified self-tests and shows why shadow learning is waiting.": "Mind membandingkan pengujian mandiri yang terverifikasi dan menunjukkan mengapa pembelajaran mode bayangan sedang menunggu.",
- "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "Pemutaran ulang kamera menampilkan deteksi asli dan ulasan secara terpisah, dan hitungan sederhana dapat dijawab secara lokal."
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "Pemutaran ulang kamera menampilkan deteksi asli dan ulasan secara terpisah, dan hitungan sederhana dapat dijawab secara lokal.",
+ "Local AI can test more kinds of work, and a game no longer interrupts unrelated requests from another speaker.": "AI lokal dapat menguji lebih banyak jenis pekerjaan, dan permainan tidak lagi mengganggu permintaan yang tidak terkait dari speaker lain."
 }

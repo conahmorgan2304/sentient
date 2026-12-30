@@ -2727,5 +2727,6 @@
  "Sentient API only: {a} prompt characters · about {b} tool schema characters": "Csak Sentient API: {a} promptkarakter · körülbelül {b} eszközséma-karakter",
  "Reflexes explains why requests do or do not teach a shortcut.": "A reflexek megmagyarázzák, miért tanít vagy nem tanít egy kérés gyorsparancsot.",
  "Mind compares verified self-tests and shows why shadow learning is waiting.": "A Mind összehasonlítja az ellenőrzött önteszteket, és megmutatja, miért vár az árnyékmódú tanulás.",
- "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "A kameravisszajátszás külön mutatja az eredeti észlelést és a felülvizsgálatot, az egyszerű számításokra pedig helyben válaszolhat."
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "A kameravisszajátszás külön mutatja az eredeti észlelést és a felülvizsgálatot, az egyszerű számításokra pedig helyben válaszolhat.",
+ "Local AI can test more kinds of work, and a game no longer interrupts unrelated requests from another speaker.": "A helyi MI többféle feladatot tesztelhet, és egy játék már nem zavarja meg a másik hangszóróról érkező, független kéréseket."
 }

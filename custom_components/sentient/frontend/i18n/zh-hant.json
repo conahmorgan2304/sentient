@@ -1996,5 +1996,17 @@
  "Separate check spot:": "獨立檢查點：",
  "The check spot was not used to fit the angles.": "檢查點未用於調整角度。",
  "The proposed angle made the check spot worse.": "建議的角度增大了檢查點的誤差。",
- "Five spots for a separate check.": "五個位置可進行額外檢查。"
+ "Five spots for a separate check.": "五個位置可進行額外檢查。",
+ "Everyday kitchen words": "日常廚房詞彙",
+ "Exact redundant memories": "完全重複的記憶",
+ "Household tool words": "家用工具詞彙",
+ "Incomplete calendar coverage": "日曆涵蓋不完整",
+ "Keep pinned and unique facts": "保留已釘選與獨特的事實",
+ "RUN SELECTED LOCAL TEST": "執行所選本機測試",
+ "Reminder and appointment distinction": "區分提醒與約會",
+ "Run one selected made-up example through the configured local alternative only. No household data, primary AI request or production permission.": "僅透過已設定的本機替代模型執行一個選定的虛構範例。不使用家庭資料、不向主要 AI 發出請求，也不授予正式使用權限。",
+ "Synthetic local fixtures": "合成本機測試案例",
+ "Today and tomorrow": "今天與明天",
+ "Uncertain changes must be retained": "必須保留不確定的變更",
+ "Waste and collection words": "垃圾與收運詞彙"
 }

@@ -2727,5 +2727,6 @@
  "Sentient API only: {a} prompt characters · about {b} tool schema characters": "Sentient API בלבד: {a} תווי הנחיה · כ־{b} תווי סכמת כלים",
  "Reflexes explains why requests do or do not teach a shortcut.": "הרפלקסים מסבירים מדוע בקשות מלמדות או אינן מלמדות קיצור דרך.",
  "Mind compares verified self-tests and shows why shadow learning is waiting.": "התודעה משווה בדיקות עצמיות מאומתות ומראה מדוע הלמידה במצב צל ממתינה.",
- "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "השמעת אירועי המצלמה מציגה את הזיהוי המקורי ואת הבדיקה בנפרד, ואפשר לענות מקומית על חשבון פשוט."
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "השמעת אירועי המצלמה מציגה את הזיהוי המקורי ואת הבדיקה בנפרד, ואפשר לענות מקומית על חשבון פשוט.",
+ "Local AI can test more kinds of work, and a game no longer interrupts unrelated requests from another speaker.": "הבינה המלאכותית המקומית יכולה לבדוק יותר סוגי משימות, ומשחק כבר אינו מפריע לבקשות שאינן קשורות אליו מרמקול אחר."
 }

@@ -2727,5 +2727,6 @@
  "Sentient API only: {a} prompt characters · about {b} tool schema characters": "শুধু Sentient API: প্রম্পটে {a} অক্ষর · টুল স্কিমায় প্রায় {b} অক্ষর",
  "Reflexes explains why requests do or do not teach a shortcut.": "রিফ্লেক্সেস ব্যাখ্যা করে কেন কোনও অনুরোধ শর্টকাট শেখায় বা শেখায় না।",
  "Mind compares verified self-tests and shows why shadow learning is waiting.": "মাইন্ড যাচাইকৃত স্ব-পরীক্ষা তুলনা করে এবং শ্যাডো লার্নিং কেন অপেক্ষা করছে তা দেখায়।",
- "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "ক্যামেরা রিপ্লে মূল শনাক্তকরণ ও পর্যালোচনা আলাদাভাবে দেখায়, আর সাধারণ গণিতের উত্তর স্থানীয়ভাবে দেওয়া যায়।"
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "ক্যামেরা রিপ্লে মূল শনাক্তকরণ ও পর্যালোচনা আলাদাভাবে দেখায়, আর সাধারণ গণিতের উত্তর স্থানীয়ভাবে দেওয়া যায়।",
+ "Local AI can test more kinds of work, and a game no longer interrupts unrelated requests from another speaker.": "স্থানীয় এআই আরও ধরনের কাজ পরীক্ষা করতে পারে, আর একটি গেম অন্য স্পিকার থেকে আসা অসম্পর্কিত অনুরোধে বাধা দেয় না।"
 }

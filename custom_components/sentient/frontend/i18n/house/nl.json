@@ -2727,5 +2727,6 @@
  "Sentient API only: {a} prompt characters · about {b} tool schema characters": "Alleen Sentient API: {a} prompttekens · circa {b} tekens tool-schema",
  "Reflexes explains why requests do or do not teach a shortcut.": "Reflexen leggen uit waarom een verzoek wel of geen snelkoppeling aanleert.",
  "Mind compares verified self-tests and shows why shadow learning is waiting.": "Mind vergelijkt geverifieerde zelftests en laat zien waarom schaduwleren wacht.",
- "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "Camera-afspelen toont de oorspronkelijke detectie en beoordeling afzonderlijk; eenvoudige berekeningen kunnen lokaal worden beantwoord."
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "Camera-afspelen toont de oorspronkelijke detectie en beoordeling afzonderlijk; eenvoudige berekeningen kunnen lokaal worden beantwoord.",
+ "Local AI can test more kinds of work, and a game no longer interrupts unrelated requests from another speaker.": "Lokale AI kan meer soorten taken testen, en een spel onderbreekt niet langer ongerelateerde verzoeken via een andere luidspreker."
 }

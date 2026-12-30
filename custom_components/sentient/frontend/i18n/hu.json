@@ -1996,5 +1996,17 @@
  "Separate check spot:": "Külön ellenőrzési pont:",
  "The check spot was not used to fit the angles.": "Az ellenőrzési pontot nem használtuk a szögek illesztéséhez.",
  "The proposed angle made the check spot worse.": "A javasolt szög növelte az ellenőrzési pont hibáját.",
- "Five spots for a separate check.": "Öt pont szükséges a külön ellenőrzéshez."
+ "Five spots for a separate check.": "Öt pont szükséges a külön ellenőrzéshez.",
+ "Everyday kitchen words": "Hétköznapi konyhai szavak",
+ "Exact redundant memories": "Pontosan ismétlődő emlékek",
+ "Household tool words": "Háztartási eszközök szavai",
+ "Incomplete calendar coverage": "Hiányos naptárlefedettség",
+ "Keep pinned and unique facts": "A rögzített és egyedi tények megőrzése",
+ "RUN SELECTED LOCAL TEST": "KIVÁLASZTOTT HELYI TESZT FUTTATÁSA",
+ "Reminder and appointment distinction": "Emlékeztető és találkozó megkülönböztetése",
+ "Run one selected made-up example through the configured local alternative only. No household data, primary AI request or production permission.": "Futtasson egy kiválasztott kitalált példát kizárólag a beállított helyi alternatívával. Háztartási adatok, elsődleges AI-kérés és éles használati engedély nélkül.",
+ "Synthetic local fixtures": "Szintetikus helyi tesztesetek",
+ "Today and tomorrow": "Ma és holnap",
+ "Uncertain changes must be retained": "A bizonytalan változásokat meg kell őrizni",
+ "Waste and collection words": "Hulladékkal és elszállítással kapcsolatos szavak"
 }

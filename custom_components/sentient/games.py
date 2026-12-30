@@ -49,6 +49,9 @@ class Games:
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry_id}.games")
         self.games: dict[str, dict[str, Any]] = {}
         self._active: dict[str, Any] | None = None  # {"game": id, "since": iso, "last": iso}
+        # Runtime-only source and generation; never write a device/account/session ID to game storage.
+        self._origin: str | None = None
+        self._generation = 0
 
     @property
     def enabled(self) -> bool:
@@ -58,6 +61,8 @@ class Games:
         data = await self._store.async_load() or {}
         self.games = {gid: g for gid, g in (data.get("games") or {}).items() if isinstance(g, dict)}
         self._active = data.get("active") if isinstance(data.get("active"), dict) else None
+        self._origin = None
+        self._generation += 1
 
     @callback
     def async_stop(self) -> None:
@@ -125,6 +130,8 @@ class Games:
         del self.games[game_id]
         if self._active and self._active.get("game") == game_id:
             self._active = None
+            self._origin = None
+            self._generation += 1
         self._save()
         return True
 
@@ -180,6 +187,8 @@ class Games:
         if game is None:
             return False
         game["entries"], game["log"] = [], []
+        if self._active and self._active.get("game") == game_id:
+            self._generation += 1
         self._save()
         return True
 
@@ -197,23 +206,64 @@ class Games:
         last = dt_util.parse_datetime(self._active.get("last") or "")
         if game is None or last is None or dt_util.utcnow() - last > timedelta(hours=IDLE_HOURS):
             self._active = None
+            self._origin = None
+            self._generation += 1
             self._save()
             return None
         return game
 
-    def start(self, name: str) -> dict[str, Any] | None:
+    def scope(self, origin: str | None, language: str | None) -> bool:
+        """Only two known, different device origins can be separated.
+
+        Unknown/legacy/dashboard origins and unclassified languages retain the
+        established shared-house game behaviour.
+        """
+        return bool(self.active and self._origin and origin and self._origin != origin
+                    and (language or "").lower().startswith("en"))
+
+    def explicit_request(self, text: str) -> set[str]:
+        """Recognise direct English game management, never a bare assent."""
+        text = " ".join((text or "").lower().replace("’", "'").strip(" .?!").split())
+        text = re.sub(r"^(?:can|could|would) (?:you|we) (?:please )?|^i (?:want|would like) to ", "", text)
+        if text in ("what games are there", "what games can we play", "list games"):
+            return {"list"}
+        if re.fullmatch(r"(?:please )?(?:make|create) (?:a |the )?(?:story )?game(?: about .+)?", text):
+            return {"new", "template"}
+        names = [r"(?:the |our |my |a )?(?:story )?game", *(re.escape(g["name"].lower()) for g in self.games.values())]
+        for name in names:
+            if re.fullmatch(rf"(?:please )?(?:restart|start) (?:the )?{name} (?:again|over)(?: please)?", text):
+                return {"restart"}
+            if re.fullmatch(rf"(?:please )?restart (?:the )?{name}(?: please)?", text):
+                return {"restart"}
+            if re.fullmatch(rf"(?:please )?stop (?:the )?{name}(?: please)?", text):
+                return {"stop"}
+            if re.fullmatch(rf"(?:please )?(?:carry on(?: with)?|go back to|continue|resume|join|rejoin|let'?s play|play|start) (?:the )?{name}(?: game)?(?: please)?", text):
+                return {"start"}
+        return set()
+
+    @property
+    def generation(self) -> int:
+        # Resolve expiry before comparing a bearer capability.
+        self.active
+        return self._generation
+
+    def start(self, name: str, *, origin: str | None = None) -> dict[str, Any] | None:
         game = self.find(name)
         if game is None or not self.enabled:
             return None
         now = dt_util.utcnow().isoformat()
         game["plays"] = int(game.get("plays") or 0) + (0 if self._active and self._active.get("game") == game["id"] else 1)
         self._active = {"game": game["id"], "since": now, "last": now}
+        self._origin = origin
+        self._generation += 1
         self._save()
         return game
 
     def stop(self) -> dict[str, Any] | None:
         game = self.active
         self._active = None
+        self._origin = None
+        self._generation += 1
         self._save()
         return game
 
@@ -226,14 +276,15 @@ class Games:
                 out[kind] = rows
         return out
 
-    def prompt_lines(self) -> list[str]:
+    def prompt_lines(self, *, include_active: bool = True) -> list[str]:
         """What the game master is told while a game is on; nothing at all otherwise."""
         if not self.enabled:
             return []
-        game = self.active
+        game = self.active if include_active else None
         if game is None:
             return ["Story games are played out loud here. For \"let's play\", \"start a game\" or \"what games are there\" "
-                    "call sentient_game; never make up a game's progress yourself."]
+                    "call sentient_game; for 'carry on with the game', call start without a name to resume the active game. "
+                    "Never make up a game's progress yourself."]
         lines = [f"A story game is being played: \"{game['name']}\". You are its game master until it is stopped "
                  "(\"stop the game\" -> sentient_game stop).",
                  *([f"Setting: {game['setting']}"] if game.get("setting") else []),

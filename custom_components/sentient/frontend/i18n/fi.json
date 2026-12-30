@@ -1996,5 +1996,17 @@
  "Separate check spot:": "Erillinen tarkistuspiste:",
  "The check spot was not used to fit the angles.": "Tarkistuspistettä ei käytetty kulmien sovittamiseen.",
  "The proposed angle made the check spot worse.": "Ehdotettu kulma kasvatti tarkistuspisteen virhettä.",
- "Five spots for a separate check.": "Viisi pistettä erillistä tarkistusta varten."
+ "Five spots for a separate check.": "Viisi pistettä erillistä tarkistusta varten.",
+ "Everyday kitchen words": "Arkipäivän keittiösanat",
+ "Exact redundant memories": "Täsmälleen toistuvat muistot",
+ "Household tool words": "Kodinkoneiden ja työkalujen sanat",
+ "Incomplete calendar coverage": "Puutteellinen kalenterikattavuus",
+ "Keep pinned and unique facts": "Säilytä kiinnitetyt ja ainutlaatuiset tiedot",
+ "RUN SELECTED LOCAL TEST": "SUORITA VALITTU PAIKALLINEN TESTI",
+ "Reminder and appointment distinction": "Muistutuksen ja tapaamisen erottaminen",
+ "Run one selected made-up example through the configured local alternative only. No household data, primary AI request or production permission.": "Suorita yksi valittu keksitty esimerkki vain määritetyllä paikallisella vaihtoehdolla. Ei kotitalouden tietoja, ensisijaisen tekoälyn pyyntöä eikä tuotantolupaa.",
+ "Synthetic local fixtures": "Synteettiset paikalliset testitapaukset",
+ "Today and tomorrow": "Tänään ja huomenna",
+ "Uncertain changes must be retained": "Epävarmat muutokset on säilytettävä",
+ "Waste and collection words": "Jätteisiin ja keräykseen liittyvät sanat"
 }

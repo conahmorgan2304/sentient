@@ -1996,5 +1996,17 @@
  "Separate check spot:": "Ξεχωριστό σημείο ελέγχου:",
  "The check spot was not used to fit the angles.": "Το σημείο ελέγχου δεν χρησιμοποιήθηκε για την προσαρμογή των γωνιών.",
  "The proposed angle made the check spot worse.": "Η προτεινόμενη γωνία αύξησε το σφάλμα στο σημείο ελέγχου.",
- "Five spots for a separate check.": "Πέντε σημεία για ξεχωριστό έλεγχο."
+ "Five spots for a separate check.": "Πέντε σημεία για ξεχωριστό έλεγχο.",
+ "Everyday kitchen words": "Καθημερινές λέξεις κουζίνας",
+ "Exact redundant memories": "Ακριβώς πλεονάζουσες μνήμες",
+ "Household tool words": "Λέξεις για οικιακά εργαλεία",
+ "Incomplete calendar coverage": "Ελλιπής κάλυψη ημερολογίου",
+ "Keep pinned and unique facts": "Διατήρηση καρφιτσωμένων και μοναδικών στοιχείων",
+ "RUN SELECTED LOCAL TEST": "ΕΚΤΕΛΕΣΗ ΕΠΙΛΕΓΜΕΝΗΣ ΤΟΠΙΚΗΣ ΔΟΚΙΜΗΣ",
+ "Reminder and appointment distinction": "Διάκριση υπενθύμισης και ραντεβού",
+ "Run one selected made-up example through the configured local alternative only. No household data, primary AI request or production permission.": "Εκτελέστε ένα επιλεγμένο φανταστικό παράδειγμα μόνο μέσω της ρυθμισμένης τοπικής εναλλακτικής. Χωρίς δεδομένα νοικοκυριού, αίτημα στην κύρια AI ή άδεια παραγωγής.",
+ "Synthetic local fixtures": "Συνθετικά τοπικά δοκιμαστικά παραδείγματα",
+ "Today and tomorrow": "Σήμερα και αύριο",
+ "Uncertain changes must be retained": "Οι αβέβαιες αλλαγές πρέπει να διατηρούνται",
+ "Waste and collection words": "Λέξεις για απορρίμματα και συλλογή"
 }

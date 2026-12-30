@@ -1996,5 +1996,17 @@
  "Separate check spot:": "จุดตรวจสอบแยกต่างหาก:",
  "The check spot was not used to fit the angles.": "ไม่ได้ใช้จุดตรวจสอบเพื่อปรับมุม",
  "The proposed angle made the check spot worse.": "มุมที่เสนอทำให้ความคลาดเคลื่อนที่จุดตรวจสอบเพิ่มขึ้น",
- "Five spots for a separate check.": "ใช้ห้าจุดสำหรับการตรวจสอบแยกต่างหาก"
+ "Five spots for a separate check.": "ใช้ห้าจุดสำหรับการตรวจสอบแยกต่างหาก",
+ "Everyday kitchen words": "คำศัพท์ในครัวประจำวัน",
+ "Exact redundant memories": "ความทรงจำซ้ำที่เหมือนกันทุกประการ",
+ "Household tool words": "คำเกี่ยวกับเครื่องมือในบ้าน",
+ "Incomplete calendar coverage": "ข้อมูลปฏิทินไม่ครบถ้วน",
+ "Keep pinned and unique facts": "เก็บข้อเท็จจริงที่ปักหมุดและไม่ซ้ำ",
+ "RUN SELECTED LOCAL TEST": "รันการทดสอบภายในเครื่องที่เลือก",
+ "Reminder and appointment distinction": "ความแตกต่างระหว่างการเตือนและการนัดหมาย",
+ "Run one selected made-up example through the configured local alternative only. No household data, primary AI request or production permission.": "รันตัวอย่างสมมติที่เลือกหนึ่งรายการผ่านทางเลือกภายในเครื่องที่กำหนดไว้เท่านั้น ไม่มีข้อมูลครัวเรือน คำขอถึง AI หลัก หรือสิทธิ์ใช้งานจริง",
+ "Synthetic local fixtures": "กรณีทดสอบภายในเครื่องแบบสังเคราะห์",
+ "Today and tomorrow": "วันนี้และพรุ่งนี้",
+ "Uncertain changes must be retained": "ต้องเก็บการเปลี่ยนแปลงที่ไม่แน่นอนไว้",
+ "Waste and collection words": "คำเกี่ยวกับขยะและการเก็บ"
 }

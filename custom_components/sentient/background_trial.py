@@ -18,7 +18,7 @@ from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import callback
 from homeassistant.util import dt as dt_util
 
-from .background_review import BackgroundReview
+from .background_review import BackgroundReview, evidence_window
 from .model_routing import low_thinking_hint, provider_pair, reasoning_profile, stats
 from .numeric import finite_float
 
@@ -237,6 +237,9 @@ class BackgroundTrial:
         self.task = None
         self.recovery_until = 0.0
         self.review = BackgroundReview(owner.hass)
+        from .background_fixtures import BackgroundFixtureLab
+
+        self.fixture_lab = BackgroundFixtureLab(owner)
 
     def cancel(self):
         if self.task is not None and not self.task.done():
@@ -248,14 +251,18 @@ class BackgroundTrial:
         self.checks.clear()
         self.quality_holds.clear()
         self.review.clear()
+        self.fixture_lab.clear()
         self.skips.clear()
         self.opportunities.clear()
         self.day, self.attempts = "", 0
 
     def _profile(self):
         key = profile(self.owner.options)
-        identities = getattr(self.owner, "_provider_identities", None)
-        return [*key, identities] if key and identities else key
+        identities = getattr(self.owner, "_provider_identities", None) or {}
+        # Backup responses are not comparisons. Only the candidate and its
+        # possible reference providers define the trial evidence.
+        relevant = {p: value for p, value in identities.items() if key and p in (key[0], key[1], key[3])}
+        return [*key, relevant] if key and relevant else key
 
     def _dates(self):
         today = dt_util.now().date()
@@ -317,7 +324,7 @@ class BackgroundTrial:
         now = dt_util.utcnow().timestamp()
         for collection in (self.rows, self.checks):
             for kind in list(collection):
-                collection[kind] = deque((row for row in collection[kind] if 0 <= now - row[0] <= KEEP_SECONDS), maxlen=KEEP)
+                collection[kind] = deque((row for row in collection[kind] if 0 <= now - row[0] <= evidence_window(kind)), maxlen=KEEP)
                 if not collection[kind]:
                     collection.pop(kind)
         # Guard measurements belong to the same retained comparison, not old
@@ -344,8 +351,9 @@ class BackgroundTrial:
         reviewed = self.review.saved()
         for kind in QUALITY_ROUTED_FAMILIES:
             holds = self.quality_holds.get(kind, {})
-            checks = list(self.checks.get(kind, ()))
-            reviews = reviewed.get(kind, ())
+            now = dt_util.utcnow().timestamp()
+            checks = [row for row in self.checks.get(kind, ()) if 0 <= now - row[0] <= KEEP_SECONDS]
+            reviews = [row for row in reviewed.get(kind, ()) if 0 <= now - row[0] <= KEEP_SECONDS]
             guard_failure = max((stamp for stamp, primary, candidate in checks if primary and not candidate), default=None)
             rejected = max((stamp for stamp, verdict in reviews if verdict == "reject"), default=None)
             for reason, latest in (("guard_failed", guard_failure), ("review_rejected", rejected)):
@@ -382,6 +390,7 @@ class BackgroundTrial:
         return {"profile": key, "day": self.day, "attempts": self.attempts,
                 "quality_holds": {kind: dict(holds) for kind, holds in self.quality_holds.items()},
                 "opportunities": deepcopy(self.opportunities),
+                "fixture_lab": self.fixture_lab.saved(),
                 "rows": {kind: list(rows) for kind, rows in self.rows.items()},
                 "reviews": self.review.saved(),
                 "checks": {kind: list(rows) for kind, rows in self.checks.items()}}
@@ -397,6 +406,7 @@ class BackgroundTrial:
         permitted = JOBS - SMART_FAMILIES if key[3] == key[1] else JOBS
         self.review.restore(value.get("reviews"), permitted)
         self._restore_opportunities(value.get("opportunities"))
+        self.fixture_lab.restore(value.get("fixture_lab"))
         now = dt_util.utcnow().timestamp()
         holds = value.get("quality_holds")
         if isinstance(holds, dict):
@@ -419,7 +429,7 @@ class BackgroundTrial:
                     continue
                 stamp, valid, agrees, ms = row
                 stamp = finite_float(stamp)
-                if (stamp is not None and 0 <= now - stamp <= KEEP_SECONDS and type(valid) is bool
+                if (stamp is not None and 0 <= now - stamp <= evidence_window(kind) and type(valid) is bool
                         and (agrees is None or type(agrees) is bool) and type(ms) is int and 0 <= ms <= MAX_TRIAL_MS):
                     clean.append((stamp, valid, agrees, ms))
             if clean:
@@ -434,7 +444,7 @@ class BackgroundTrial:
                     continue
                 stamp, primary, candidate = row
                 stamp = finite_float(stamp)
-                if (stamp is not None and 0 <= now - stamp <= KEEP_SECONDS
+                if (stamp is not None and 0 <= now - stamp <= evidence_window(kind)
                         and type(primary) is bool and type(candidate) is bool):
                     clean.append((stamp, primary, candidate))
             if clean:
@@ -444,6 +454,7 @@ class BackgroundTrial:
         """Show evidence gaps, never authority. A local guard is not semantic proof."""
         self._sync_quality_holds()
         reviewed = self.review.saved()
+        fixtures = {row["job"]: row for row in self.fixture_lab.report()["families"]}
         key = self._profile()
         result = []
         for kind in sorted(JOBS):
@@ -482,6 +493,11 @@ class BackgroundTrial:
                            "valid": valid, "decisions": len(decisions), "agreed": agreed,
                            "checks": len(checks), "primary_passed": primary_passed, "candidate_passed": candidate_passed,
                            "reviewed": len(reviews), "accepted": accepted, "review_target": READINESS_REVIEWS,
+                           "readiness_window_days": evidence_window(kind) // 86400,
+                           "routing_quality_window_days": KEEP_SECONDS // 86400,
+                           "fixture_passed": fixtures.get(kind, {}).get("passed", 0),
+                           "fixture_target": fixtures.get(kind, {}).get("target", 0),
+                           "fixture_production_credit": False,
                            "reason": reason, "routing_quality_hold": bool(self.quality_holds.get(kind)),
                            "eligible_to_serve": False})
         return result
@@ -499,7 +515,8 @@ class BackgroundTrial:
                          "watchdog_ms": NO_RESULT_WATCHDOG_SECONDS * 1000})
         return {"enabled": True, "attempts_today": self.attempts, "daily_limit": daily_limit(self.owner.options), "jobs": jobs,
                 "skips": dict(self.skips), "serving": False, "readiness": self.readiness(),
-                "opportunities": self._opportunity_report()}
+                "opportunities": self._opportunity_report(),
+                "fixture_lab": self.fixture_lab.report()}
 
     async def async_fault_draft(self, rt, data, current, validate):
         """One real local-only draft. Share the alternative slot with all trials.
@@ -735,7 +752,9 @@ class BackgroundTrial:
         async def compare():
             nonlocal dispatched
             # The event loop might have started a voice turn before this task ran.
-            if (not current() or owner._voice_active() or getattr(owner, "_routing_calibrating", False)
+            if not current():
+                return  # forget/guest/settings changed: do not recreate cleared counters
+            if (owner._voice_active() or getattr(owner, "_routing_calibrating", False)
                     or not resources_ready(owner.hass, rt)):
                 self.skip("queued_context_or_resources", kind)
                 return
@@ -775,7 +794,10 @@ class BackgroundTrial:
                 # the existing camera telemetry becomes busy or the house begins another voice turn. No network polling.
                 while True:
                     await asyncio.sleep(RESOURCE_POLL_SECONDS)
-                    if not current() or owner._voice_active() or not resources_ready(owner.hass, rt):
+                    if not current():
+                        self.cancel()
+                        return
+                    if owner._voice_active() or not resources_ready(owner.hass, rt):
                         self.skip("interrupted_by_resources_or_context", kind)
                         self.cancel()
                         return

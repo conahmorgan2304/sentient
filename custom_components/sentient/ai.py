@@ -142,7 +142,16 @@ class AIGate:
         if data.get("background_structured_trial") and not self.background_trial.saved():
             self._save()
         if self.options.get(CONF_HYBRID_AI_ROUTING):
-            self.hybrid.restore(data.get("hybrid_text_jobs"))
+            stored_hybrid = data.get("hybrid_text_jobs")
+            previous_identity = data.get("hybrid_provider_identities")
+            previous_identity = previous_identity if isinstance(previous_identity, dict) else {}
+            if isinstance(stored_hybrid, list):
+                permitted = [row for row in stored_hybrid if isinstance(row, list) and len(row) == 3
+                             and isinstance(row[0], str)
+                             and previous_identity.get(row[0]) == self._provider_identities.get(row[0])]
+                self.hybrid.restore(permitted)
+                if permitted != stored_hybrid:
+                    self._save()
         elif data.get("hybrid_text_jobs"):
             self._save()
         if self.options.get("voice_timing_diagnostics"):
@@ -191,7 +200,11 @@ class AIGate:
             **({"routing_observations": routing} if routing else {}),
             "language_phrases": saved_phrases(self),
             "routing_usage": self.routing_usage.saved(),
-            **({"hybrid_text_jobs": self.hybrid.saved()} if self.options.get(CONF_HYBRID_AI_ROUTING) else {}),
+            **({"hybrid_text_jobs": self.hybrid.saved(),
+                "hybrid_provider_identities": {p: value for p, value in (self._provider_identities or {}).items()
+                                               if p in (self.options.get(CONF_AI_TASK_ENTITY),
+                                                        self.options.get("ai_routing_alternative"))}}
+               if self.options.get(CONF_HYBRID_AI_ROUTING) else {}),
             "voice_timings": self.voice_timings.describe() if self.options.get("voice_timing_diagnostics") else [],
             "service_attempts": self.service_attempts, "retry_attempts": self.retry_attempts,
             "estimated_attempts": self.estimated_attempts, "estimated_cost": self.estimated_cost,
@@ -361,7 +374,7 @@ class AIGate:
 
     def refresh_provider_identities(self):
         """Drop evidence only for a changed configured model; no network probing."""
-        from .model_routing import provider_fingerprints
+        from .model_routing import provider_fingerprints, provider_pair
 
         current = provider_fingerprints(self.hass, self.options)
         previous, self._provider_identities = self._provider_identities, current
@@ -379,8 +392,11 @@ class AIGate:
         # A comparison belongs to the pair, and need not be re-run on the
         # paid provider merely because the local model changed.
         self.invalidate_requests()
-        self.background_trial.clear()
-        self.hybrid.clear()
+        pair = set(provider_pair(self.options) or ())
+        if changed & (pair | {self.options.get(CONF_SMART_AI)}):
+            self.background_trial.clear()
+        if changed & pair:
+            self.hybrid.clear()
         self._last_route = {"switched": False, "reason": "provider_identity_changed"}
         self._save()
 
@@ -507,6 +523,9 @@ class AIGate:
         def ready():
             return current() and not self._voice_active() and self._alternative_headroom()
 
+        if self._background_busy() or self.background_trial.recovery_until > monotonic() or not ready():
+            raise _AlternativeDeferred("Local background AI is busy; deferred")
+
         async def run():
             nonlocal dispatched
             if not ready():
@@ -545,6 +564,10 @@ class AIGate:
         watcher = asyncio.create_task(watch())
         try:
             return await task
+        except TimeoutError:
+            if dispatched:
+                self._recover_interrupted_alternative()
+            raise
         except asyncio.CancelledError as err:
             if dispatched:
                 self._recover_interrupted_alternative()
@@ -559,6 +582,23 @@ class AIGate:
             if self._routed_text_task is task:
                 self._routed_text_task = None
                 self._routing_alternative_busy = False
+
+    def _local_background_target(self, data):
+        """Only known background families on the same configured alternative runner."""
+        from .background_trial import family
+        from .model_routing import shares_alternative_runner
+
+        return (family(data) is not None and not data.get("attachments")
+                and shares_alternative_runner(self.hass, self.options, data.get("entity_id")))
+
+    @staticmethod
+    def _background_watchdog(timeout):
+        from .background_trial import NO_RESULT_WATCHDOG_SECONDS
+
+        # TIMEOUT is the ordinary AI Task default; it is not a deep
+        # background job completion deadline. Preserve explicit shorter
+        # caller deadlines, and do not turn calibration latency into one.
+        return NO_RESULT_WATCHDOG_SECONDS if timeout == TIMEOUT else min(timeout, NO_RESULT_WATCHDOG_SECONDS)
 
     async def async_call(self, data: dict[str, Any], timeout: float = TIMEOUT, *, retry_busy=True,
                          isolated_provider=False) -> dict[str, Any]:
@@ -584,6 +624,7 @@ class AIGate:
         from .background_trial import family as background_family
 
         background_job = background_family(data)
+        explicit_local = (not synthetic and not isolated_provider and self._local_background_target(data))
         proposal = {}
         quality_deferred = False
         routed_retry = False
@@ -699,9 +740,7 @@ class AIGate:
                 # Calibration p95 is a selection criterion, not the deadline
                 # for routine background work. Honour an explicit caller
                 # timeout; otherwise use the existing no-result watchdog.
-                from .background_trial import NO_RESULT_WATCHDOG_SECONDS
-
-                local_limit = (NO_RESULT_WATCHDOG_SECONDS if background_job and timeout == TIMEOUT
+                local_limit = (self._background_watchdog(timeout) if background_job
                                else min(timeout, float(options.get("ai_routing_max_p95_ms") or 4000) / 1000))
                 response = await self._managed_routed_text(attempt, local_limit, current)
                 if not isinstance(response, dict) or not isinstance(response.get("data"), str) or not response["data"].strip():
@@ -737,31 +776,39 @@ class AIGate:
         # "Backup AI" (works without the cloud): another AI Task, a local one usually, answers when the usual one
         # doesn't. While the usual one is failing it goes first, and the usual one is tried again every few minutes.
         backup = None if synthetic or isolated_provider else self._backup(data.get("entity_id"))
-        if backup and not routed_retry and self.failing and monotonic() - self._usual_tried < BACKUP_FIRST_FOR:
+        if backup and not explicit_local and not routed_retry and self.failing and monotonic() - self._usual_tried < BACKUP_FIRST_FOR:
             try:
                 return await self._call_backup(data, backup, timeout, current, started_at, cases)
+            except _AlternativeDeferred:
+                raise
             except AIUnavailable:
                 if not current():
                     raise
         try:
-            async with asyncio.timeout(timeout):
-                try:
-                    response = await attempt(retry=routed_retry)
-                except Exception as err:  # noqa: BLE001
-                    if synthetic or isolated_provider or not retry_busy or not busy(err):
-                        raise
-                    if not current():
-                        raise AIUnavailable('AI settings or privacy changed; retry cancelled') from err
-                    await asyncio.sleep(RETRY_AFTER)
-                    if not current():
-                        raise AIUnavailable('AI settings or privacy changed; retry cancelled')
-                    response = await attempt(retry=True)
-                if response is not None and not isinstance(response, dict):
-                    raise HomeAssistantError('The AI service returned an invalid response format')
+            if explicit_local:
+                response = await self._managed_routed_text(attempt, self._background_watchdog(timeout), current)
+            else:
+                async with asyncio.timeout(timeout):
+                    try:
+                        response = await attempt(retry=routed_retry)
+                    except Exception as err:  # noqa: BLE001
+                        if synthetic or isolated_provider or not retry_busy or not busy(err):
+                            raise
+                        if not current():
+                            raise AIUnavailable('AI settings or privacy changed; retry cancelled') from err
+                        await asyncio.sleep(RETRY_AFTER)
+                        if not current():
+                            raise AIUnavailable('AI settings or privacy changed; retry cancelled')
+                        response = await attempt(retry=True)
+            if response is not None and not isinstance(response, dict):
+                raise HomeAssistantError('The AI service returned an invalid response format')
+        except _AlternativeDeferred:
+            raise
         except Exception as err:  # noqa: BLE001 - every failure means "use the plain version"
             if current() and not synthetic and not isolated_provider:
-                self.failed(err)
-                self._usual_tried = monotonic()
+                if not explicit_local:
+                    self.failed(err)
+                    self._usual_tried = monotonic()
                 self._record_outcome(data, False, round((monotonic() - started_at) * 1000))
                 if backup and not isinstance(err, AIUnavailable):
                     return await self._call_backup(data, backup, timeout, current, monotonic(), cases)
@@ -769,7 +816,8 @@ class AIGate:
         if not current():
             raise AIUnavailable("AI settings or privacy changed; response discarded")
         if not synthetic and not isolated_provider:
-            self.ok()
+            if not explicit_local:
+                self.ok()
             self._record_outcome(data, True, round((monotonic() - started_at) * 1000))
             if cases is not None:
                 cases.case_put(data, response)
@@ -811,17 +859,28 @@ class AIGate:
             return remembered
         # A backup dispatch is another actual AI service call, whether it
         # answers or fails. It is not another logical job or a busy retry.
-        self._roll()
-        day = self.day
-        price = self._estimated_price(job)
-        self.service_attempts += 1
-        self._record_call(job)
-        self._save()
+        day = price = None
+
+        async def dispatch():
+            nonlocal day, price
+            self._roll()
+            day = self.day
+            price = self._estimated_price(job)
+            self.service_attempts += 1
+            self._record_call(job)
+            self._save()
+            return await self._async_service(job)
+
         try:
-            async with asyncio.timeout(timeout):
-                response = await self._async_service(job)
+            if self._local_background_target(job):
+                response = await self._managed_routed_text(dispatch, self._background_watchdog(timeout), current)
+            else:
+                async with asyncio.timeout(timeout):
+                    response = await dispatch()
             if response is not None and not isinstance(response, dict):
                 raise HomeAssistantError('The AI service returned an invalid response format')
+        except _AlternativeDeferred:
+            raise
         except Exception as err:  # noqa: BLE001
             if current():
                 self._record_outcome(job, False, round((monotonic() - started_at) * 1000))

@@ -2727,5 +2727,6 @@
  "Sentient API only: {a} prompt characters · about {b} tool schema characters": "Tylko API Sentient: {a} znaków promptu · około {b} znaków schematu narzędzi",
  "Reflexes explains why requests do or do not teach a shortcut.": "Refleksy wyjaśniają, dlaczego polecenia uczą lub nie uczą skrótu.",
  "Mind compares verified self-tests and shows why shadow learning is waiting.": "Umysł porównuje zweryfikowane autotesty i pokazuje, dlaczego uczenie w trybie obserwacji czeka.",
- "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "Odtwarzanie nagrań pokazuje osobno pierwotne wykrycie i ocenę, a na proste obliczenia można odpowiadać lokalnie."
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "Odtwarzanie nagrań pokazuje osobno pierwotne wykrycie i ocenę, a na proste obliczenia można odpowiadać lokalnie.",
+ "Local AI can test more kinds of work, and a game no longer interrupts unrelated requests from another speaker.": "Lokalna sztuczna inteligencja może testować więcej rodzajów zadań, a gra nie zakłóca już niezwiązanych z nią poleceń z innego głośnika."
 }

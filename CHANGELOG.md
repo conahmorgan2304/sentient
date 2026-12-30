@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.44.0
+
+- **Local AI:** share admission for explicit and backup requests using the same known runner, preserve actual failures and watchdog handling, and do not retry in the cloud solely because of contention.
+- **Background trials:** retain aggregate evidence for rare jobs and add an administrator-only local fixture lab that never promotes synthetic results into live authority.
+- **Games:** scope active game context to known voice devices, allow explicit cross-device continuation and reject stale game tools. Preserve shared behaviour for unknown and legacy sources.
+
 ## 2.43.9
 
 - **Reflexes:** identify why candidates fail and count already-local commands separately; accept a verified native read-only state check before a single exact off action. Remains learning-only.

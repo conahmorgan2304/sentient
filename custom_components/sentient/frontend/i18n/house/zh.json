@@ -2727,5 +2727,6 @@
  "Sentient API only: {a} prompt characters · about {b} tool schema characters": "仅 Sentient API：提示词 {a} 字符 · 工具模式约 {b} 字符",
  "Reflexes explains why requests do or do not teach a shortcut.": "反射功能解释请求为何能够或不能教会快捷操作。",
  "Mind compares verified self-tests and shows why shadow learning is waiting.": "Mind 比较已验证的自检，并说明影子学习为何仍在等待。",
- "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "摄像头回放将原始检测和审核结果分开显示，简单的数学问题可在本地回答。"
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "摄像头回放将原始检测和审核结果分开显示，简单的数学问题可在本地回答。",
+ "Local AI can test more kinds of work, and a game no longer interrupts unrelated requests from another speaker.": "本地AI可以测试更多类型的任务，游戏不再干扰来自另一台扬声器的无关请求。"
 }
