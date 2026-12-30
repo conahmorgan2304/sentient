@@ -176,16 +176,15 @@ async def test_reviewing_an_incident_on_the_page_reports_the_events_it_marked(ha
 async def test_the_voice_can_say_who_has_been_to_a_spot_today(hass):
     """14 Nov: fed the rabbits at 12:50 (seven person events in the Garden zone); asked at 13:08, the voice took a
     live picture and said nobody had been. It needs the camera's record, by camera, room or named spot."""
-    from types import SimpleNamespace
-
     from homeassistant.helpers import llm
 
     from custom_components.sentient.security_voice import CameraActivityTool
+    from custom_components.sentient.spots import Spots
     from tests.test_security_events import context
 
     events, _cache, rt = setup(hass)
-    rt.spots = SimpleNamespace(spots={"rabbit pen": {"name": "rabbit pen", "camera": "camera.garden"}},
-                               find_any=lambda text: "rabbit pen" if "rabbit" in text.lower() else None)
+    rt.spots = Spots(hass, "test", rt.options)
+    rt.spots.spots["rabbit pen"] = {"name": "rabbit pen", "camera": "camera.garden", "box": [0.1, 0.1, 0.9, 0.9]}
     for n, ago in enumerate((1500, 1470, 1440, 1400)):  # one visit, about 25 minutes ago
         events.ingest(at(ago, id=f"feed.{n}", zones=["Garden"]))
     events.ingest(at(30000, id="old.cat", label="cat", zones=["Garden"]))  # over eight hours ago

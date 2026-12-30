@@ -68,9 +68,14 @@ def test_a_thought_never_says_a_device_did_it_by_itself(text, claims) -> None:
 def test_a_summary_with_no_threat_level_still_has_the_key(hass: HomeAssistant) -> None:
     from custom_components.sentient.clipwatch import ClipWatch
 
-    row = {"camera": "gate", "summary": "A van passed.", "kind": "vehicle"}
-    out = ClipWatch.summaries(SimpleNamespace(recent=Mock(return_value=[row])))
+    from homeassistant.util import dt as dt_util
+
+    watcher = ClipWatch(hass, "test", {}, lambda: None)
+    watcher.items = [{"time": dt_util.utcnow().isoformat(), "camera": "gate",
+                      "summary": "A van passed.", "kind": "vehicle"}]
+    out = watcher.summaries()
     assert out["latest"]["gate"]["threat"] is None and "threat" in out["recent"][0]
+    assert "thumbnail" not in out["recent"][0]  # no proven source-bound event
 
 
 # ----- translations -------------------------------------------------------------------------------------------------
