@@ -7,7 +7,7 @@
 import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lensesOf, lookDown, pairContacts, pairCovers, picture, pictureOf, seenAt, sightOf, wallsOf, roomSplit, applyRoomSplit, roomJoin, applyRoomJoin, openingRuns, openingSlots, openingObstacles, styleOpeningFit, roomPartClear, measuredRoomPart, measuredRoomEdge, applyMeasuredRoomEdge } from "./sentient-dashboard-house-plan.js";
 import { BLINDS, DOORS, isGarage, swatch } from "./sentient-dashboard-house-blinds.js";
 import { INDOORS, OUTDOORS } from "./sentient-dashboard-house-machines.js";
-import { COLOURS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual } from "./sentient-dashboard-house-furniture.js";
+import { COLOURS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual, FENCE_HEIGHTS, fenceHeight, validFenceHeight } from "./sentient-dashboard-house-furniture.js";
 import { candidates, canWork, choices, linksOf, metersOf, starters, sunAt } from "./sentient-dashboard-house-live.js";
 import { followed, inLens, lineUp, listen } from "./sentient-dashboard-house-people.js";
 import { MAX_CORNERS, validOutline, cornersOf, flightsOf, gardenSection, gardenInset, forgetGround, groundOf, holds, inShape, outlineOf, railsOf, sideAt, split, stepChoices, edgeFenceChoices, waysOf, precisePieceSpot, measuredGardenCorner, applyMeasuredGardenCorner } from "./sentient-dashboard-house-ground.js";
@@ -114,7 +114,7 @@ const KEEP = {
   rooms: ["id", "name", "f", "r", "kind", "area", "of", "turn", "hub", "out", "own", "floor", "walls", "shape", "up"],
   openings: ["id", "name", "room", "side", "at", "w", "door", "gate", "inner", "sensor", "unwired", "style", "blind", "shade", "cover", "uncover"],
   stairs: ["id", "f", "r", "up", "leg"],
-  items: ["id", "name", "kind", "f", "r", "turn", "device", "undevice", "start", "bend", "turned", "rail"],
+  items: ["id", "name", "kind", "f", "r", "turn", "device", "undevice", "start", "bend", "turned", "rail", "height"],
 };
 const layer = (o) => (o.kind === "rug" ? 0 : SMALL.includes(o.kind) || ["hood", "aircon", "panel", "smoke"].includes(o.kind) ? 2 : 1); // a rug lies under the rest, a kettle stands on them
 const isCamera = (o) => o?.wide !== undefined;
@@ -122,7 +122,7 @@ const planOf = (P) => ({
   ...Object.fromEntries(
     Object.entries(KEEP).map(([part, keys]) => [
       part,
-      P[part].map((row) => Object.fromEntries(keys.filter((k) => row[k] !== undefined && row[k] !== "" && !(k === "sensor" && row.auto) && !(k === "cover" && row.coverAuto)).map((k) => [k, row[k]]))), // a sensor found by itself isn't saved: it is found again
+      P[part].map((row) => Object.fromEntries(keys.filter((k) => row[k] !== undefined && row[k] !== "" && !(k === "sensor" && row.auto) && !(k === "cover" && row.coverAuto) && !(k==="height"&&(!validFenceHeight(row.kind,row.height)||row.height===FENCE_HEIGHTS[row.kind]))).map((k) => [k, row[k]]))), // a sensor found by itself isn't saved: it is found again
     ]),
   ),
   ...(P.hidden.length && { hidden: P.hidden }),
@@ -395,7 +395,20 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       mode="things";sel={t:"item",id};stepPicking=null;
     });
   }
-  const FENCE_KINDS=["woodfence","picket","metalrail","stonewall"];
+  const FENCE_KINDS=Object.keys(FENCE_HEIGHTS);
+  function fenceHeightControls(o) {
+    if(!Object.hasOwn(FENCE_HEIGHTS,o.kind))return "";
+    return `<p>Decorative model height only; this does not assess real fence safety.</p><div class="nums"><label>Fence height (m)<input data-fence-height inputmode="decimal" value="${fenceHeight(o)}"></label></div><div class="row"><button data-e="set-fence-height">Apply height</button><button data-e="reset-fence-height">Reset height</button></div>`;
+  }
+  function setFenceHeight(o,reset=false) {
+    if(!Object.hasOwn(FENCE_HEIGHTS,o.kind))return;
+    const text=q$("[data-fence-height]")?.value.trim().replace(",","."),height=reset?FENCE_HEIGHTS[o.kind]:text?+text:NaN;
+    if(!validFenceHeight(o.kind,height)){state="Choose a fence height between 0.2 and 3 metres.";return tell();}
+    act(()=>{
+      const piece=claim(o),value=+height.toFixed(3);
+      if(value===FENCE_HEIGHTS[o.kind])delete piece.height;else piece.height=value;
+    });
+  }
   const fenceChoices=(r,kind)=>edgeFenceChoices(P,r,FURNITURE[kind][2],[...standing(),...P.items.filter(q=>!isFurniture(q)),...P.stairs],ground());
   function fenceControls(r) {
     if(P.items.length>=400||!here().some(q=>q.out&&base(q)===base(r)&&yardUp(q)<yardUp(r))) return "";
@@ -1424,7 +1437,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         .join("")}</select></label><label>Contact sensor<select data-s="sensor">${o.inner ? '<option value="">None</option>' : `<option value="" ${(!o.sensor && !o.unwired) || o.auto ? "selected" : ""}>Find it by itself</option><option value="none" ${o.unwired ? "selected" : ""}>None</option>`}${stock.contacts.map((c) => `<option value="${esc(c.id)}" ${c.id === o.sensor && !o.auto ? "selected" : ""} data-no-i18n>${esc(c.name)}</option>`).join("")}</select></label></div>${o.auto ? `<p><span>Found by itself:</span> ${own(stock.contacts.find((c) => c.id === o.sensor)?.name)}</p>` : ""}<p>With a contact sensor, the house shows when it’s open.</p>${hangs(o)}${isLow(host(o.room)) ? "" : `<details><summary>Position along wall</summary><p>Measure from the left or top end of this room’s wall to the centre of the opening.</p><div class="nums"><label>Distance to centre (m)<input data-wall-position inputmode="decimal" value="${m2(o.at*wallLength(o))}"></label></div><div class="row"><button data-e="placeopening">Place opening</button></div></details>`}<div class="row">${bin("Remove")}</div>`;
     else if (sel.t === "item" && isFurniture(o)) {
       const flat = (o.turn >> 1) % 2;
-      h = `<p class="big">${FURNITURE[o.kind][0]}</p><div class="nums">${num(flat ? "d" : "w", "Wide", flat ? o.r[3] - o.r[1] : o.r[2] - o.r[0])}${num(flat ? "w" : "d", "Deep", flat ? o.r[2] - o.r[0] : o.r[3] - o.r[1])}</div>${worksWith(o)}${rules(deviceOf(o))}${pieceControls(o)}<div class="row"><button data-e="twist">Turn it</button><button data-e="twin">Add another</button>${bin("Remove")}</div>`;
+      h = `<p class="big">${FURNITURE[o.kind][0]}</p><div class="nums">${num(flat ? "d" : "w", "Wide", flat ? o.r[3] - o.r[1] : o.r[2] - o.r[0])}${num(flat ? "w" : "d", "Deep", flat ? o.r[2] - o.r[0] : o.r[3] - o.r[1])}</div>${worksWith(o)}${rules(deviceOf(o))}${pieceControls(o)}${fenceHeightControls(o)}<div class="row"><button data-e="twist">Turn it</button><button data-e="twin">Add another</button>${bin("Remove")}</div>`;
     } else if (sel.t === "item" && o.kind === "steps")
       h = `<p class="big">Steps</p><p>Put them where higher and lower ground meet. They go up to the higher side by themselves.</p><div class="nums"><label>Shape<select data-s="bend">${LOOKS.steps.map(([k, n]) => `<option value="${k}" ${(o.bend || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Handrail<select data-s="rail">${LOOKS.rail.map(([k, n]) => `<option value="${k}" ${(o.rail || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label></div><div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${num("d", "Front to back", o.r[3] - o.r[1])}</div><div class="row">${o.bend ? `<button data-e="turnround">Turn them the other way</button>` : ""}${bin("Remove")}</div>`;
     else if (sel.t === "item")
@@ -2315,9 +2328,11 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
           chosenCorner = null;
           reform(o, cornersOf(o), on);
         }),
+      "set-fence-height": () => setFenceHeight(o),
+      "reset-fence-height": () => setFenceHeight(o,true),
       twist: () => act(() => turned(claim(o))),
       placepiece: () => placePiece(o),
-      twin: () => act(() => another(o.kind, o.r[2] - o.r[0], o.r[3] - o.r[1], o.turn)),
+      twin: () => act(() => another(o.kind, o.r[2] - o.r[0], o.r[3] - o.r[1], o.turn,o.height)),
       usual: () =>
         act(() => {
           const gone = furnitureIn(o);
@@ -2401,7 +2416,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     })[x.e]?.();
   }
   /* another piece of furniture, in the first clear spot near the middle of the view. The room it lands in keeps what it has. */
-  const another = (kind, w, d, turn) => {
+  const another = (kind, w, d, turn, height) => {
     const hung = turn === undefined && onWall(kind, w, d);
     if (hung) turn = hung.turn;
     const r = hung?.r || (SMALL.includes(kind) && onTop(kind, w, d)) || thingSpot(w, d, OUTDOORS.includes(kind) && here().some((q) => q.out)),
@@ -2410,7 +2425,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if (first) claim(first);
     else if (room) room.own = 1;
     const id = "x" + uid();
-    P.items.push({ id, kind, f, r, ...(turn && { turn }) });
+    P.items.push({ id, kind, f, r, ...(turn && { turn }), ...(validFenceHeight(kind,height)&&height!==FENCE_HEIGHTS[kind]&&{height}) });
     sel = { t: "item", id };
   };
   const usable = (p) =>
@@ -2419,7 +2434,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     p.floors.every((q, i) => q.name && p.rooms.some((r) => r.f === i && !r.out)) &&
     [...p.rooms, ...p.stairs, ...p.items].every((q) => q.r?.length === 4 && q.r.every(Number.isFinite) && p.floors[q.f]) &&
     p.rooms.every((r) => !r.shape || validOutline(r.shape)) &&
-    p.items.every((o) => ADD.some(([k]) => k === o.kind) || isFurniture(o)) &&
+    p.items.every((o) => (ADD.some(([k]) => k === o.kind) || isFurniture(o))&&(!Object.hasOwn(FENCE_HEIGHTS,o.kind)||o.height===undefined||validFenceHeight(o.kind,o.height))) &&
     p.openings.every((o) => hostOf(p, o.room) && "NESW".includes(o.side) && Number.isFinite(o.at + o.w));
   const added = (row) =>
     act(() => {

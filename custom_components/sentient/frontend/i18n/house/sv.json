@@ -2570,5 +2570,16 @@
  "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Välj ett giltigt trädgårdshörn som håller befintliga nivåer, grindar och inredning fria.",
  "Turn on {a}? It's off now.": "Slå på {a}? Den är av nu.",
  "Turn off {a}? It's on now.": "Slå av {a}? Den är på nu.",
- "The setting change is queued, not saved yet.": "Ändringen ligger i kö och har ännu inte sparats."
+ "The setting change is queued, not saved yet.": "Ändringen ligger i kö och har ännu inte sparats.",
+ "Change this setting on the Settings page.": "Ändra den här inställningen på sidan Inställningar.",
+ "Decorative model height only; this does not assess real fence safety.": "Endast den dekorativa modellens höjd; detta bedömer inte det verkliga staketets säkerhet.",
+ "Fence height (m)": "Stakethöjd (m)",
+ "Apply height": "Tillämpa höjd",
+ "Reset height": "Återställ höjd",
+ "Choose a fence height between 0.2 and 3 metres.": "Välj en stakethöjd mellan 0,2 och 3 meter.",
+ "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.": "Ställ in den dekorativa höjden på befintliga trädgårdsstaket och murar utan att ändra deras grundyta eller gamla layouter.",
+ "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "Kameravarningar bevarar sina ursprungliga sensorbevis om inspelningen eller källan ändras under AI-analysen.",
+ "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "Inställningar som ger ytterligare enhetsstyrning, extern åtkomst eller delning av privata uppgifter kan bara ändras på sidan Inställningar.",
+ "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "Schemalagd framförhållning upprepar inte en AI-förfrågan efter omstart eller klockkorrigering samma dag.",
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Offlinesvar som stöds direkt av sparade besöksuppgifter räknas inte längre som ogrundade gissningar."
 }

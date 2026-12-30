@@ -430,6 +430,24 @@ class SecurityEvents:
             return None
         return self.ingest(data, config_entry)
 
+    def _match_candidates(self, camera, moment, binding, source_required):
+        return [r for r in self.items.values() if r["camera"] == camera and r["label"] == "person"
+                and r["start"] <= moment + 2 and (r["end"] is None or r["end"] >= moment - 2)
+                and r["start"] >= moment - 300 and (not source_required or r.get("origin") == origin(binding))]
+
+    def match_current(self, camera, when, recorded):
+        """A snapshot result may only describe the same uniquely matched, current source event."""
+        if not self.on(CONF_EVENT_EVIDENCE):
+            return False
+        camera = camera.removeprefix("camera.")
+        binding = camera_source(self.hass, camera)
+        if not binding or recorded.get("origin") != origin(binding):
+            return False
+        found = self._match_candidates(camera, when.timestamp(), binding, True)
+        return (len(found) == 1 and found[0].get("has_snapshot") is True
+                and all(found[0].get(key) == recorded.get(key)
+                        for key in ("id", "camera", "start", "origin")))
+
     async def async_match(self, camera, when):
         if not self.on(CONF_EVENT_EVIDENCE):
             return None
@@ -442,9 +460,7 @@ class SecurityEvents:
             return None
 
         def candidates():
-            return [r for r in self.items.values() if r["camera"] == camera and r["label"] == "person"
-                    and r["start"] <= moment + 2 and (r["end"] is None or r["end"] >= moment - 2)
-                    and r["start"] >= moment - 300 and (not entries or r.get("origin") == origin(binding))]
+            return self._match_candidates(camera, moment, binding, bool(entries))
 
         found = candidates()
         if not found:

@@ -872,3 +872,27 @@ def test_measured_garden_corner_round_trip_preserves_height_and_hidden_fittings(
         "hidden": ["camera.hidden", "light.hidden"],
     }
     assert clean_plan(plan) == plan
+
+
+def test_decorative_fence_height_round_trip_and_old_defaults():
+    kinds = ("woodfence", "picket", "metalrail", "stonewall")
+    plan = {
+        "floors": [{"id": "f0", "name": "Ground"}],
+        "rooms": [{"id": "home", "name": "House", "f": 0, "r": [0, 0, 12, 4], "kind": "none"},
+                  {"id": "yard", "name": "Garden", "f": 0, "r": [0, 4, 12, 14], "kind": "garden", "out": 1}],
+        "openings": [], "stairs": [], "places": {},
+        "items": [{"id": kind, "kind": kind, "f": 0, "r": [i, 5, i + .8, 5.15], "turn": 1}
+                  for i, kind in enumerate(kinds)],
+    }
+    assert clean_plan(plan) == plan
+    for i, height in enumerate((.2, .6, 1.987, 3)):
+        plan["items"][i]["height"] = height
+    assert clean_plan(plan) == plan
+    plan["items"][0]["height"] = 1.5
+    assert "height" not in clean_plan(plan)["items"][0]
+    for invalid in (None, True, "1.2", float("nan"), float("inf"), .19, 3.01):
+        plan["items"][0]["height"] = invalid
+        with pytest.raises(ValueError):
+            clean_plan(plan)
+    plan["items"][0] = {"id": "chair", "kind": "chair", "f": 0, "r": [0, 0, .5, .5], "height": 2}
+    assert "height" not in clean_plan(plan)["items"][0]

@@ -3359,3 +3359,85 @@ test("on a tablet a measured exterior garden corner rebases but does not move sa
   await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
   await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,after);
 }));
+
+test("decorative fence height changes only local vertical blocks under every turn, never ground or route footprints",async()=>{
+  const {blocksOf,FENCE_HEIGHTS,fenceHeight,validFenceHeight}=await module$("furniture"),{footpaths,edgeFenceChoices}=await module$("ground");
+  const kinds=Object.keys(FENCE_HEIGHTS);
+  assert.deepEqual(FENCE_HEIGHTS,{woodfence:1.5,picket:.84,metalrail:1.24,stonewall:.89});
+  for(const kind of kinds)for(const turn of [0,1,2,3,4,5,6,7]){
+    const item={id:"fence",kind,f:0,r:[1,2,3,2.2],turn,y:.75};
+    const old=blocksOf(item);assert.equal(fenceHeight(item),FENCE_HEIGHTS[kind]);
+    assert.deepEqual(blocksOf({...item,height:FENCE_HEIGHTS[kind]}),old,"default mesh is bit-for-bit identical");
+    for(const height of [.2,.63,1.89,3]){
+      const blocks=blocksOf({...item,height});assert.equal(blocks.length,old.length);
+      assert(Math.abs(Math.min(...blocks.map(b=>b[1]))-(.75+(Math.min(...old.map(b=>b[1]))-.75)*height/FENCE_HEIGHTS[kind]))<1e-8);
+      assert(Math.abs(Math.max(...blocks.map(b=>b[4]))-(.75+height))<1e-8);
+      for(const [i,b] of blocks.entries()){
+        for(const k of [0,2,3,5,6,7])assert.equal(b[k],old[i][k]);assert.deepEqual(b.about,old[i].about);assert.equal(b.bit,old[i].bit);
+        assert(Math.abs(b[1]-(.75+(old[i][1]-.75)*height/FENCE_HEIGHTS[kind]))<1e-8);
+      }
+    }
+    for(const height of [NaN,Infinity,.19,3.01,"2",null]){assert.equal(validFenceHeight(kind,height),false);assert.deepEqual(blocksOf({...item,height}),old);}
+  }
+  const chair={kind:"chair",r:[0,0,1,1]};assert.deepEqual(blocksOf({...chair,height:3}),blocksOf(chair));assert.equal(validFenceHeight("chair",3),false);
+  const base={id:"yard",f:0,out:1,r:[0,0,8,8]},raised={id:"high",f:0,out:1,of:"yard",up:.75,r:[0,4,8,8]},
+    r=[1,4.06,4,4.18],fence={id:"f",kind:"metalrail",f:0,r,turn:0},home={rooms:[base,raised],items:[fence],openings:[],stairs:[]},tall={...home,items:[{...fence,height:2.6}]};
+  assert.deepEqual(edgeFenceChoices(home,raised,.12),edgeFenceChoices(tall,raised,.12));
+  for(const [a,b] of [[[2,3],[2,5]],[[.5,4.5],[6,4.5]]])assert.deepEqual(footpaths(home,0)(a,b),footpaths(tall,0)(a,b));
+});
+
+test("custom decorative fence height is reflected in the baked raised-ground mesh without extra model blocks",async()=>{
+  const {buildFloor}=await module$("model"),{squeeze}=await module$("plan");
+  const home={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"Living room",f:0,r:[0,0,8,4],kind:"none"},
+    {id:"yard",name:"Garden",f:0,out:1,kind:"garden",r:[0,4,8,12]},{id:"high",name:"Garden",f:0,out:1,kind:"garden",of:"yard",up:.75,r:[0,7,8,12]}],
+    openings:[],items:[{id:"f",kind:"woodfence",f:0,r:[2,8,5,8.14],turn:1}],stairs:[],lamps:[],things:[],cameras:[],contacts:[],places:{}};
+  const old=squeeze(structuredClone(home)),next=squeeze(structuredClone({...home,items:[{...home.items[0],height:2.6}]}));
+  assert.equal(old.items[0].lift,.75);assert.equal(next.items[0].lift,.75);
+  const a=buildFloor(old,0,{}).mesh.geometry.attributes.position.array,b=buildFloor(next,0,{}).mesh.geometry.attributes.position.array;
+  // The existing mesh baker can subdivide visible faces differently when
+  // their height changes. Procedural block count stays constant; bound the
+  // resulting mesh variation and inspect the actual rotated fence footprint.
+  assert(Math.abs(a.length-b.length)/3<512);
+  const r=old.items[0].r,cx=(r[0]+r[2])/2,cz=(r[1]+r[3])/2;
+  const top=vertices=>{
+    let highest=-Infinity;
+    for(let i=0;i<vertices.length;i+=3){
+      const x=cx+(vertices[i]-cx+vertices[i+2]-cz)*Math.SQRT1_2,z=cz+(vertices[i+2]-cz-vertices[i]+cx)*Math.SQRT1_2;
+      if(x>=r[0]-.001&&x<=r[2]+.001&&z>=r[1]-.001&&z<=r[3]+.001)highest=Math.max(highest,vertices[i+1]);
+    }
+    return highest;
+  };
+  assert(Math.abs(top(b)-3.35)<.001);assert(Math.abs(top(a)-2.25)<.001);
+  console.log("Baked fence mesh vertex variation:",(b.length-a.length)/3,"physical tops",top(a),top(b));
+});
+
+test("on a tablet set reset duplicate and reopen four decorative fence heights without moving the plan",async()=>withPage({width:1024,height:768},async({page,open})=>{
+  await open(true);
+  const kinds=["woodfence","picket","metalrail","stonewall"],heights=[2.6,.4,1.6,.65],
+    plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"house",name:"House",f:0,r:[0,0,12,4],kind:"none"},
+      {id:"yard",name:"Garden",f:0,out:1,kind:"garden",r:[0,4,12,14]},
+      {id:"high",name:"Garden",f:0,out:1,kind:"garden",of:"yard",up:.75,r:[0,6,12,14]}],
+      openings:[],stairs:[],items:kinds.map((kind,i)=>({id:"f"+i,kind,f:0,r:[.55+2.7*i,6.2,2.35+2.7*i,6.4],turn:i%2})),places:{}};
+  await page.evaluate(plan=>{settings.house={plan};card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  await ed.locator("[data-mode=furniture]").click();const at=async(x,z)=>{const b=await ed.locator("svg.board").boundingBox(),n=await peek();return [b.x+n.ox+x*n.s,b.y+n.oy+z*n.s];};
+  const before=(await peek()).plan,{FENCE_HEIGHTS}=await module$("furniture");
+  for(const [i,kind] of kinds.entries()){
+    await page.mouse.click(...await at(1.45+i*2.7,6.3));assert.equal((await peek()).sel.id,"f"+i);
+    const input=ed.locator("[data-fence-height]");assert.equal(+(await input.inputValue()),FENCE_HEIGHTS[kind]);
+    await input.fill("3.1");await ed.locator("[data-e=set-fence-height]").click();assert.equal((await peek()).plan.items[i].height,undefined);
+    await input.fill(String(heights[i]));await ed.locator("[data-e=set-fence-height]").click();assert.equal((await peek()).plan.items[i].height,heights[i]);
+    assert.deepEqual((await peek()).plan.items[i].r,before.items[i].r);
+  }
+  const saved=(await peek()).plan;assert.deepEqual(saved.rooms,before.rooms);assert.deepEqual(saved.openings,before.openings);
+  await ed.locator("[data-e=reset-fence-height]").click();assert.equal((await peek()).plan.items[3].height,undefined);
+  await ed.locator("[data-e=undo]").click();assert.deepEqual((await peek()).plan,saved);
+  await ed.locator("[data-e=redo]").click();assert.equal((await peek()).plan.items[3].height,undefined);
+  await ed.locator("[data-e=undo]").click();await page.mouse.click(...await at(9.55,6.3));
+  await ed.locator("[data-e=twin]").click();const copied=(await peek()).plan.items.at(-1);assert.equal(copied.height,.65);assert.equal(copied.device,undefined);
+  await ed.locator("[data-e=undo]").click();assert.deepEqual((await peek()).plan,saved);
+  await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,saved);
+  await ed.locator("[data-mode=furniture]").click();await page.mouse.click(...await at(1.45,6.3));
+  assert.equal(+(await ed.locator("[data-fence-height]").inputValue()),2.6);
+}));

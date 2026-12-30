@@ -2570,5 +2570,16 @@
  "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Mevcut seviyeleri, kapıları ve donanımları açık bırakan geçerli bir bahçe köşesi seçin.",
  "Turn on {a}? It's off now.": "{a} açılsın mı? Şu anda kapalı.",
  "Turn off {a}? It's on now.": "{a} kapatılsın mı? Şu anda açık.",
- "The setting change is queued, not saved yet.": "Ayar değişikliği sıraya alındı, henüz kaydedilmedi."
+ "The setting change is queued, not saved yet.": "Ayar değişikliği sıraya alındı, henüz kaydedilmedi.",
+ "Change this setting on the Settings page.": "Bu ayarı Ayarlar sayfasından değiştirin.",
+ "Decorative model height only; this does not assess real fence safety.": "Yalnızca dekoratif modelin yüksekliği; gerçek çitin güvenliğini değerlendirmez.",
+ "Fence height (m)": "Çit yüksekliği (m)",
+ "Apply height": "Yüksekliği uygula",
+ "Reset height": "Yüksekliği sıfırla",
+ "Choose a fence height between 0.2 and 3 metres.": "0,2 ile 3 metre arasında bir çit yüksekliği seçin.",
+ "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.": "Mevcut bahçe çitlerinin ve duvarlarının dekoratif yüksekliğini, zemindeki kapladıkları alanı veya eski yerleşimleri değiştirmeden ayarlayın.",
+ "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "AI analizi sırasında kayıt veya kaynak değişirse kamera uyarıları özgün sensör kanıtlarını korur.",
+ "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "Ek cihaz denetimi, dış erişim veya özel bilgilerin paylaşımına izin veren ayarlar yalnızca Ayarlar sayfasında değiştirilebilir.",
+ "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "Zamanlanmış öngörü, aynı gün yeniden başlatma veya saat düzeltmesi sonrasında AI isteğini yinelemez.",
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Saklanan ziyaretçi kayıtlarıyla doğrudan desteklenen çevrimdışı yanıtlar artık dayanaksız tahmin olarak sayılmaz."
 }

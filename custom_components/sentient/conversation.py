@@ -3390,9 +3390,18 @@ class BackedUpAgent(conversation.ConversationEntity):
             return self._plain_reply(user_input, phrases.label("I couldn't confirm the whole request.", lang), failed=True)
         rt_local = getattr(self._entry, "runtime_data", None)
         from .local_answers import async_answer as local_answer
+        from .voice_id import private_history
 
+        # The same private-room/guest restriction as native instant answers.
+        # Failure to resolve the room must not allow household history through.
+        try:
+            private = private_history(rt_local, user_input.device_id, satellite_id=user_input.satellite_id)
+        except Exception:  # noqa: BLE001 - cannot establish privacy
+            private = True
         # A few everyday questions Home Assistant's own agent can't answer come straight from the house, no AI.
-        local = await local_answer(self.hass, rt_local, user_input.text, user_input.context)
+        lookup = {}
+        local = await local_answer(self.hass, rt_local, user_input.text, user_input.context,
+                                   evidence=lookup, private=private)
         if local:
             if rt_local is not None:
                 from .cognitive import decision
@@ -3406,6 +3415,16 @@ class BackedUpAgent(conversation.ConversationEntity):
                 from homeassistant.components.conversation.chat_log import current_chat_log
 
                 if (log := current_chat_log.get()) is not None:
+                    try:
+                        records = getattr(rt_local, "conversations", None)
+                        reliability = getattr(records, "reliability", None)
+                        if lookup.get("from_records") and reliability is not None and log.conversation_id in records._ours:
+                            if not private_history(rt_local, user_input.device_id, satellite_id=user_input.satellite_id):
+                                # The chat listener judges synchronously when the answer is appended.
+                                # Credit only a proven local lookup on this existing recorded turn.
+                                reliability.from_records(log.conversation_id)
+                    except Exception:  # noqa: BLE001 - the existing reply must still be logged/spoken
+                        _LOGGER.debug("Couldn't mark the offline lookup evidence", exc_info=True)
                     log.async_add_assistant_content_without_tools(
                         conversation.AssistantContent(agent_id=self.entity_id, content=local))
             except Exception as err:  # noqa: BLE001

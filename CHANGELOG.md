@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.37.0
+
+- **Decorative fence height:** select a custom height between 0.2 and 3 metres for the existing wooden, picket, metal railing and stone wall models. Old plans retain exact defaults; the new height scales the local model above its actual ground level without moving the footprint, gates or adjacent items. This is decorative rendering, not a physical safety or route assessment.
+- **Camera alert source continuity:** revalidate the exact recording, camera and source after a recorded look returns. A changed or ambiguous event cannot suppress the original sensor alert or carry old AI analysis onto a replacement event. Existing urgent, armed, household and quiet-hour safeguards remain; no new capture or AI call.
+- **Persistent authority settings:** require the Settings page for switches that grant new persistent execution rights, outside access or private sharing. Authorised signed-in administrators can still read their status by voice, and existing values, ordinary device actions, convenience settings and local AI trials remain unchanged.
+- **Foresight scheduling:** a durable date-only attempted marker is committed before the scheduled evening AI request, so restarting or correcting the clock within the same minute cannot repeat the paid request. Manual requests remain separate; no new catch-up, schedule or provider call.
+- **Local offline evidence:** recognise a fallback answer backed directly by the retained visitor-log read or an exact verified same-source appliance finish receipt, without inventing a tool receipt or treating an uncertain, private, unverified or unsupported response as proven. Apply the existing native private-room and guest limits to fallback replies so private visitor contents are withheld; permission-filtered status remains available. Other failed-tool and action checks remain independent.
+
 ## 2.36.0
 
 - **Precise garden corners:** preview measured offsets for the selected corner of an existing garden outline, with validation before applying. Protect existing levels, mapped openings and fittings; reject invalid crossing or blocked shapes rather than moving other objects.

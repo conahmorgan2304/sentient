@@ -2570,5 +2570,16 @@
  "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Kies een geldige tuinhoek die bestaande niveaus, poorten en voorzieningen vrijhoudt.",
  "Turn on {a}? It's off now.": "{a} inschakelen? Het staat nu uit.",
  "Turn off {a}? It's on now.": "{a} uitschakelen? Het staat nu aan.",
- "The setting change is queued, not saved yet.": "De wijziging staat in de wachtrij en is nog niet opgeslagen."
+ "The setting change is queued, not saved yet.": "De wijziging staat in de wachtrij en is nog niet opgeslagen.",
+ "Change this setting on the Settings page.": "Wijzig deze instelling op de pagina Instellingen.",
+ "Decorative model height only; this does not assess real fence safety.": "Alleen de hoogte van het decoratieve model; dit beoordeelt niet de veiligheid van de echte omheining.",
+ "Fence height (m)": "Hoogte omheining (m)",
+ "Apply height": "Hoogte toepassen",
+ "Reset height": "Hoogte herstellen",
+ "Choose a fence height between 0.2 and 3 metres.": "Kies een omheiningshoogte tussen 0,2 en 3 meter.",
+ "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.": "Stel de decoratieve hoogte van bestaande tuinhekken en muren in zonder hun grondvlak of oude indelingen te wijzigen.",
+ "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "Camerawaarschuwingen behouden het oorspronkelijke sensorbewijs als de opname of bron tijdens de AI-analyse verandert.",
+ "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "Instellingen die extra apparaatbediening, externe toegang of het delen van privégegevens toestaan, kunnen alleen op de pagina Instellingen worden gewijzigd.",
+ "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "Geplande vooruitblik herhaalt geen AI-verzoek na een herstart of klokcorrectie op dezelfde dag.",
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Offline-antwoorden die rechtstreeks worden ondersteund door bewaarde bezoekersregistraties, tellen niet langer als ongefundeerde gissingen."
 }

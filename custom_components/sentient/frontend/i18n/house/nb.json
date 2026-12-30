@@ -2570,5 +2570,16 @@
  "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Velg et gyldig hagehjørne som holder eksisterende nivåer, porter og innredning frie.",
  "Turn on {a}? It's off now.": "Slå på {a}? Det er av nå.",
  "Turn off {a}? It's on now.": "Slå av {a}? Det er på nå.",
- "The setting change is queued, not saved yet.": "Endringen er lagt i kø og er ikke lagret ennå."
+ "The setting change is queued, not saved yet.": "Endringen er lagt i kø og er ikke lagret ennå.",
+ "Change this setting on the Settings page.": "Endre denne innstillingen på Innstillinger-siden.",
+ "Decorative model height only; this does not assess real fence safety.": "Kun høyden på den dekorative modellen; dette vurderer ikke sikkerheten til det virkelige gjerdet.",
+ "Fence height (m)": "Gjerdehøyde (m)",
+ "Apply height": "Bruk høyde",
+ "Reset height": "Tilbakestill høyde",
+ "Choose a fence height between 0.2 and 3 metres.": "Velg en gjerdehøyde mellom 0,2 og 3 meter.",
+ "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.": "Angi den dekorative høyden på eksisterende hagegjerder og murer uten å endre grunnflaten eller gamle planløsninger.",
+ "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "Kameravarsler beholder de opprinnelige sensorbevisene hvis opptaket eller kilden endres under AI-analysen.",
+ "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "Innstillinger som gir ekstra enhetsstyring, ekstern tilgang eller deling av private opplysninger, kan bare endres på Innstillinger-siden.",
+ "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "Planlagt fremsyn gjentar ikke en AI-forespørsel etter omstart eller korrigering av klokken samme dag.",
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Frakoblede svar som støttes direkte av bevarte besøksregistreringer, regnes ikke lenger som ubegrunnede gjetninger."
 }

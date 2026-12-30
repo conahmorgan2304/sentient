@@ -2570,5 +2570,16 @@
  "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "এমন বৈধ বাগানের কোণ বেছে নিন যাতে বিদ্যমান স্তর, গেট ও ফিটিং বাধামুক্ত থাকে।",
  "Turn on {a}? It's off now.": "{a} চালু করব? এখন এটি বন্ধ।",
  "Turn off {a}? It's on now.": "{a} বন্ধ করব? এখন এটি চালু।",
- "The setting change is queued, not saved yet.": "সেটিংসের পরিবর্তনটি অপেক্ষমাণ, এখনও সংরক্ষিত হয়নি।"
+ "The setting change is queued, not saved yet.": "সেটিংসের পরিবর্তনটি অপেক্ষমাণ, এখনও সংরক্ষিত হয়নি।",
+ "Change this setting on the Settings page.": "সেটিংস পৃষ্ঠায় এই সেটিং পরিবর্তন করুন।",
+ "Decorative model height only; this does not assess real fence safety.": "এটি শুধু সাজসজ্জার মডেলের উচ্চতা; বাস্তব বেড়ার নিরাপত্তা মূল্যায়ন করে না।",
+ "Fence height (m)": "বেড়ার উচ্চতা (মি)",
+ "Apply height": "উচ্চতা প্রয়োগ করুন",
+ "Reset height": "উচ্চতা আগের মতো করুন",
+ "Choose a fence height between 0.2 and 3 metres.": "০.২ থেকে ৩ মিটারের মধ্যে বেড়ার উচ্চতা বেছে নিন।",
+ "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.": "বিদ্যমান বাগানের বেড়া ও দেয়ালের আলংকারিক উচ্চতা বদলান, মাটিতে তাদের অবস্থান বা পুরোনো নকশা না বদলে।",
+ "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "এআই বিশ্লেষণ চলাকালে রেকর্ডিং বা উৎস বদলালে ক্যামেরা সতর্কতা তাদের মূল সেন্সর প্রমাণ ধরে রাখে।",
+ "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "অতিরিক্ত ডিভাইস নিয়ন্ত্রণ, বাহ্যিক প্রবেশাধিকার বা ব্যক্তিগত তথ্য ভাগ করার অনুমতি দেওয়া সেটিংস শুধু সেটিংস পৃষ্ঠায় পরিবর্তন করা যায়।",
+ "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "নির্ধারিত পূর্বানুমান একই দিনে পুনরায় চালু করা বা ঘড়ি সংশোধনের পর এআই অনুরোধ পুনরাবৃত্তি করে না।",
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "সংরক্ষিত দর্শনার্থীর রেকর্ডে সরাসরি সমর্থিত অফলাইন উত্তর আর প্রমাণহীন অনুমান হিসেবে গণ্য হয় না।"
 }

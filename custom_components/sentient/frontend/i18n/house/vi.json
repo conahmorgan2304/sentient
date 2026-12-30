@@ -2570,5 +2570,16 @@
  "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Chọn một góc vườn hợp lệ, không cản trở các cao độ, cổng và thiết bị cố định hiện có.",
  "Turn on {a}? It's off now.": "Bật {a}? Hiện đang tắt.",
  "Turn off {a}? It's on now.": "Tắt {a}? Hiện đang bật.",
- "The setting change is queued, not saved yet.": "Thay đổi cài đặt đang chờ xử lý và chưa được lưu."
+ "The setting change is queued, not saved yet.": "Thay đổi cài đặt đang chờ xử lý và chưa được lưu.",
+ "Change this setting on the Settings page.": "Hãy thay đổi cài đặt này trên trang Cài đặt.",
+ "Decorative model height only; this does not assess real fence safety.": "Chỉ là chiều cao mô hình trang trí; không đánh giá độ an toàn của hàng rào thực tế.",
+ "Fence height (m)": "Chiều cao hàng rào (m)",
+ "Apply height": "Áp dụng chiều cao",
+ "Reset height": "Đặt lại chiều cao",
+ "Choose a fence height between 0.2 and 3 metres.": "Chọn chiều cao hàng rào từ 0,2 đến 3 mét.",
+ "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.": "Đặt chiều cao trang trí cho hàng rào và tường vườn hiện có mà không thay đổi diện tích chiếm chỗ hoặc bố cục cũ.",
+ "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "Cảnh báo từ camera giữ nguyên bằng chứng cảm biến ban đầu nếu bản ghi hoặc nguồn thay đổi trong quá trình AI phân tích.",
+ "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "Chỉ có thể thay đổi cài đặt cấp thêm quyền điều khiển thiết bị, truy cập bên ngoài hoặc chia sẻ dữ liệu riêng tư trên trang Cài đặt.",
+ "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "Tính năng dự báo theo lịch không lặp lại yêu cầu AI sau khi khởi động lại hoặc điều chỉnh đồng hồ trong cùng ngày.",
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Câu trả lời ngoại tuyến được hồ sơ khách ghé thăm đã lưu trực tiếp xác nhận không còn bị tính là suy đoán thiếu căn cứ."
 }

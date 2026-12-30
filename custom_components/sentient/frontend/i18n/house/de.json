@@ -2570,5 +2570,16 @@
  "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Wählen Sie eine gültige Gartenecke, die vorhandene Ebenen, Tore und Einbauten freihält.",
  "Turn on {a}? It's off now.": "{a} einschalten? Es ist derzeit ausgeschaltet.",
  "Turn off {a}? It's on now.": "{a} ausschalten? Es ist derzeit eingeschaltet.",
- "The setting change is queued, not saved yet.": "Die Einstellungsänderung steht in der Warteschlange und ist noch nicht gespeichert."
+ "The setting change is queued, not saved yet.": "Die Einstellungsänderung steht in der Warteschlange und ist noch nicht gespeichert.",
+ "Change this setting on the Settings page.": "Ändere diese Einstellung auf der Einstellungsseite.",
+ "Decorative model height only; this does not assess real fence safety.": "Nur die Höhe des dekorativen Modells; die Sicherheit des tatsächlichen Zauns wird nicht bewertet.",
+ "Fence height (m)": "Zaunhöhe (m)",
+ "Apply height": "Höhe anwenden",
+ "Reset height": "Höhe zurücksetzen",
+ "Choose a fence height between 0.2 and 3 metres.": "Wählen Sie eine Zaunhöhe zwischen 0,2 und 3 Metern.",
+ "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.": "Stelle die dekorative Höhe vorhandener Gartenzäune und Mauern ein, ohne ihre Grundfläche oder alte Layouts zu verändern.",
+ "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "Kamerawarnungen behalten ihre ursprünglichen Sensordaten, wenn sich während der KI-Analyse die Aufzeichnung oder Quelle ändert.",
+ "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "Einstellungen, die zusätzliche Gerätesteuerung, externen Zugriff oder die Weitergabe privater Daten erlauben, können nur auf der Einstellungsseite geändert werden.",
+ "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "Die geplante Vorausschau wiederholt nach einem Neustart oder einer Uhrkorrektur am selben Tag keine KI-Anfrage.",
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Offline-Antworten, die direkt durch gespeicherte Besucheraufzeichnungen belegt sind, gelten nicht mehr als unbelegte Vermutungen."
 }

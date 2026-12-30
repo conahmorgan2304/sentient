@@ -301,7 +301,8 @@ def _said_when(item: dict[str, Any]) -> str:
     return f"on {local.strftime('%A')} at {clock}"
 
 
-def _appliance(hass: HomeAssistant, rt: Any, name: str, readable: Callable[[str], bool], *, when: bool = False) -> str | None:
+def _appliance(hass: HomeAssistant, rt: Any, name: str, readable: Callable[[str], bool], *, when: bool = False,
+               evidence: dict[str, bool] | None = None) -> str | None:
     from homeassistant.helpers import device_registry, entity_registry
     from .entity_names import text_aliases
     from .evidence import sensitive_reading
@@ -345,6 +346,10 @@ def _appliance(hass: HomeAssistant, rt: Any, name: str, readable: Callable[[str]
     last = verified.get("last_finished_at")
     finish = f"It last finished {_said_when({'last_finished_at': last})}." if last else ""
     if when:
+        if last and evidence is not None:
+            # voice_evidence has already checked the same registered source,
+            # a continuously observed finish and an actual historical timestamp.
+            evidence["from_records"] = True
         return f"{title} last finished {_said_when({'last_finished_at': last})}." if last else (
             "I don't have a verified recorded finish time for that appliance.")
     activity = verified.get("activity")
@@ -397,7 +402,8 @@ ASKED_FOR = re.compile(
 
 
 async def household_answer(hass: HomeAssistant, rt: Any, text: str, context: Context | None,
-                           readable: Callable[[str], bool]) -> str | None:
+                           readable: Callable[[str], bool], *,
+                           evidence: dict[str, bool] | None = None) -> str | None:
     """Bins, lists, appliances and watches from Sentient's own records, or None. Never for guests (callers check)."""
     if BINS.match(text):
         return await _bins(rt)
@@ -406,7 +412,7 @@ async def household_answer(hass: HomeAssistant, rt: Any, text: str, context: Con
     if WATCHING.match(text):
         return _watching(rt)
     if m := APPLIANCE_WHEN.match(text):
-        return _appliance(hass, rt, m.group("name"), readable, when=True)
+        return _appliance(hass, rt, m.group("name"), readable, when=True, evidence=evidence)
     if m := APPLIANCE.match(text):
         return _appliance(hass, rt, m.group("name"), readable)
     return None

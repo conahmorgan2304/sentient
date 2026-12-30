@@ -238,11 +238,17 @@ const quarter = ([x0, z0, x1, z1], k, w, h) => k === 1 ? [h - z1, x0, h - z0, x1
 
 /* The blocks of a piece where it stands: [x0, y0, z0, x1, y1, z1, shade, stuff], with what a block says about itself (bit, round,
    top, drop). One turned an odd eighth has `about`, the point its blocks are swung round by an eighth. `face` is the way a dial looks. */
+// Only decorative fence pieces have a user-set model height. Keep the
+// defaults exactly as drawn; this changes neither their footprint nor lift.
+export const FENCE_HEIGHTS={woodfence:1.5,picket:.84,metalrail:1.24,stonewall:.89};
+export const validFenceHeight=(kind,height)=>Object.hasOwn(FENCE_HEIGHTS,kind)&&Number.isFinite(height)&&height>=.2&&height<=3;
+export const fenceHeight=({kind,height})=>validFenceHeight(kind,height)?height:FENCE_HEIGHTS[kind];
 const FACES = [[0, 1], [-1, 0], [0, -1], [1, 0]];
-export function blocksOf({kind, r:[a, b, c, d], turn = 0, y = 0}) {
-  const k = (turn >> 1) % 4, w = k % 2 ? d - b : c - a, h = k % 2 ? c - a : d - b;
+export function blocksOf({kind, r:[a, b, c, d], turn = 0, y = 0, height}) {
+  const k = (turn >> 1) % 4, w = k % 2 ? d - b : c - a, h = k % 2 ? c - a : d - b,
+    scale=validFenceHeight(kind,height)?height/FENCE_HEIGHTS[kind]:1;
   return FURNITURE[kind][3](w, h).map((from) => {
-    const [x0, y0, z0, x1, y1, z1, shade, stuff] = from, q = quarter([x0, z0, x1, z1], k, w, h), block = [a + q[0], y0 + y, b + q[1], a + q[2], y1 + y, b + q[3], shade, stuff];
+    const [x0, y0, z0, x1, y1, z1, shade, stuff] = from, q = quarter([x0, z0, x1, z1], k, w, h), block = [a + q[0], y0 * scale + y, b + q[1], a + q[2], y1 * scale + y, b + q[3], shade, stuff];
     if (from.bit) block.bit = 1;
     if (from.round) Object.assign(block, {round:from.round, top:from.top ?? 1, face:FACES[(k + (from.side || 0)) % 4]});
     if (from.drop) Object.assign(block, {drop:from.drop, flat:from.flat, face:FACES[k]});

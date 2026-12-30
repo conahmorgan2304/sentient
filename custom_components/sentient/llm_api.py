@@ -2055,7 +2055,7 @@ class SettingsTool(_Tool):
         "on instant answers'. Call with find (their words) to get the matching switches and whether each is on. To "
         "change one, call with setting and turn ('on' or 'off'): you get read_back; say it to them and ask. Only after "
         "a clear yes by a signed-in administrator in the next user turn, call again with the same setting and turn and confirmed true. "
-        "An approved save is queued, not yet saved. If a setting isn't found, it can "
+        "An approved save is queued, not yet saved. A setting marked changeable_by_voice false can only be read; use the Settings page to change it. If a setting isn't found, it can "
         "only be changed on the Settings page: say so."
     )
     parameters = vol.Schema({
@@ -2080,10 +2080,16 @@ class SettingsTool(_Tool):
         options = {**entries[0].data, **entries[0].options}
         key, turn = args.get("setting"), args.get("turn")
         if not key or not turn:
-            found = await vs.async_find(hass, options, args.get("find") or key or "")
+            found = await vs.async_find(hass, options, args.get("find") or key or "",
+                                        read_authority=(await _signed_in_admin(hass, llm_context)
+                                                        and not _household_private(hass, llm_context)))
             return {"settings": found} if found else {
                 "settings": [], "note": "No setting by that name can be changed by voice; it's on the Settings page."}
         if key not in vs.switches():
+            if key in vs.PAGE_ONLY_AUTHORITY:
+                vs.receipt(vs.PAGE_ONLY)
+                return {"error": "That setting can't be changed by voice.",
+                        "note": "Use the Settings page to change this authority or privacy setting."}
             found = await vs.async_find(hass, options, key)
             return {"error": "That setting can't be changed by voice.", "did_you_mean": found}
         name = (await vs.async_labels(hass)).get(key) or key.replace("_", " ")

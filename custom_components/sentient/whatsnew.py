@@ -15,6 +15,13 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.37.0": [
+        "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.",
+        "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.",
+        "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.",
+        "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.",
+        "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.",
+    ],
     "2.36.0": [
         "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.",
         "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.",

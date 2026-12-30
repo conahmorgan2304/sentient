@@ -2570,5 +2570,16 @@
  "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "בחרו פינת גינה תקינה המשאירה מפלסים, שערים ומתקנים קיימים פנויים.",
  "Turn on {a}? It's off now.": "להפעיל את {a}? כרגע הוא כבוי.",
  "Turn off {a}? It's on now.": "לכבות את {a}? כרגע הוא מופעל.",
- "The setting change is queued, not saved yet.": "שינוי ההגדרה ממתין בתור ועדיין לא נשמר."
+ "The setting change is queued, not saved yet.": "שינוי ההגדרה ממתין בתור ועדיין לא נשמר.",
+ "Change this setting on the Settings page.": "שנו הגדרה זו בדף ההגדרות.",
+ "Decorative model height only; this does not assess real fence safety.": "גובה הדגם לקישוט בלבד; אין בכך הערכה של בטיחות הגדר האמיתית.",
+ "Fence height (m)": "גובה הגדר (מ׳)",
+ "Apply height": "החלת הגובה",
+ "Reset height": "איפוס גובה",
+ "Choose a fence height between 0.2 and 3 metres.": "בחרו גובה לגדר בין 0.2 ל-3 מטרים.",
+ "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.": "קבעו את גובה העיצוב של גדרות וקירות הגינה הקיימים בלי לשנות את שטחם על הקרקע או את התכניות הישנות.",
+ "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "התראות מצלמה שומרות את ראיות החיישנים המקוריות אם ההקלטה או המקור משתנים במהלך ניתוח הבינה המלאכותית.",
+ "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "הגדרות המעניקות שליטה נוספת במכשירים, גישה חיצונית או שיתוף מידע פרטי ניתנות לשינוי רק בדף ההגדרות.",
+ "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "חיזוי מתוזמן אינו חוזר על בקשת בינה מלאכותית לאחר הפעלה מחדש או תיקון שעון באותו יום.",
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "תשובות לא מקוונות הנתמכות ישירות ברישומי מבקרים שנשמרו אינן נחשבות עוד לניחושים חסרי בסיס."
 }

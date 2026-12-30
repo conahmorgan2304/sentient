@@ -2570,5 +2570,16 @@
  "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Выберите допустимый угол сада, который не перекрывает существующие уровни, ворота и оборудование.",
  "Turn on {a}? It's off now.": "Включить {a}? Сейчас параметр выключен.",
  "Turn off {a}? It's on now.": "Выключить {a}? Сейчас параметр включён.",
- "The setting change is queued, not saved yet.": "Изменение настройки поставлено в очередь и ещё не сохранено."
+ "The setting change is queued, not saved yet.": "Изменение настройки поставлено в очередь и ещё не сохранено.",
+ "Change this setting on the Settings page.": "Измените эту настройку на странице настроек.",
+ "Decorative model height only; this does not assess real fence safety.": "Только высота декоративной модели; безопасность реального ограждения не оценивается.",
+ "Fence height (m)": "Высота ограждения (м)",
+ "Apply height": "Применить высоту",
+ "Reset height": "Сбросить высоту",
+ "Choose a fence height between 0.2 and 3 metres.": "Выберите высоту ограждения от 0,2 до 3 метров.",
+ "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.": "Настраивайте декоративную высоту существующих садовых ограждений и стен, не меняя их занимаемую площадь и прежние планировки.",
+ "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "Оповещения камер сохраняют исходные данные датчиков, если во время анализа ИИ меняется запись или источник.",
+ "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "Настройки, предоставляющие дополнительные права управления устройствами, внешний доступ или передачу личных данных, можно менять только на странице настроек.",
+ "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "Запланированный прогноз не повторяет запрос к ИИ после перезапуска или корректировки часов в тот же день.",
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Ответы в автономном режиме, напрямую подтверждённые сохранёнными записями о посетителях, больше не считаются необоснованными догадками."
 }

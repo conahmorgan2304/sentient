@@ -2570,5 +2570,16 @@
  "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Pilih sudut taman yang valid dan menjaga tingkat, gerbang, serta perlengkapan yang sudah ada tetap bebas.",
  "Turn on {a}? It's off now.": "Aktifkan {a}? Saat ini nonaktif.",
  "Turn off {a}? It's on now.": "Nonaktifkan {a}? Saat ini aktif.",
- "The setting change is queued, not saved yet.": "Perubahan pengaturan sedang dalam antrean, belum disimpan."
+ "The setting change is queued, not saved yet.": "Perubahan pengaturan sedang dalam antrean, belum disimpan.",
+ "Change this setting on the Settings page.": "Ubah pengaturan ini di halaman Pengaturan.",
+ "Decorative model height only; this does not assess real fence safety.": "Hanya tinggi model dekoratif; ini tidak menilai keamanan pagar sebenarnya.",
+ "Fence height (m)": "Tinggi pagar (m)",
+ "Apply height": "Terapkan tinggi",
+ "Reset height": "Setel ulang tinggi",
+ "Choose a fence height between 0.2 and 3 metres.": "Pilih tinggi pagar antara 0,2 dan 3 meter.",
+ "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.": "Atur tinggi dekoratif pagar dan dinding taman yang sudah ada tanpa mengubah tapak atau tata letak lama.",
+ "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "Peringatan kamera mempertahankan bukti sensor aslinya jika rekaman atau sumber berubah selama analisis AI.",
+ "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "Pengaturan yang memberikan kendali perangkat tambahan, akses eksternal, atau berbagi informasi pribadi hanya dapat diubah di halaman Pengaturan.",
+ "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "Prakiraan terjadwal tidak mengulangi permintaan AI setelah dimulai ulang atau koreksi jam pada hari yang sama.",
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Jawaban luring yang didukung langsung oleh catatan pengunjung yang disimpan tidak lagi dihitung sebagai tebakan tanpa dasar."
 }

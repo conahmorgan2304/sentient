@@ -2570,5 +2570,16 @@
  "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "기존 높이 구역, 출입문 및 설비를 가리지 않는 유효한 정원 모서리를 선택하세요.",
  "Turn on {a}? It's off now.": "{a}을(를) 켤까요? 현재 꺼져 있습니다.",
  "Turn off {a}? It's on now.": "{a}을(를) 끌까요? 현재 켜져 있습니다.",
- "The setting change is queued, not saved yet.": "설정 변경이 대기 중이며 아직 저장되지 않았습니다."
+ "The setting change is queued, not saved yet.": "설정 변경이 대기 중이며 아직 저장되지 않았습니다.",
+ "Change this setting on the Settings page.": "이 설정은 설정 페이지에서 변경하세요.",
+ "Decorative model height only; this does not assess real fence safety.": "장식용 모델의 높이만 변경하며 실제 울타리 안전성을 평가하지 않습니다.",
+ "Fence height (m)": "울타리 높이(m)",
+ "Apply height": "높이 적용",
+ "Reset height": "높이 초기화",
+ "Choose a fence height between 0.2 and 3 metres.": "울타리 높이를 0.2~3미터 사이로 선택하세요.",
+ "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.": "기존 정원 울타리와 벽의 장식 높이를 지면 점유 범위나 이전 레이아웃을 변경하지 않고 설정할 수 있습니다.",
+ "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "AI 분석 도중 녹화 또는 소스가 변경되어도 카메라 경고는 원래 센서 증거를 유지합니다.",
+ "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "추가 기기 제어, 외부 접근 또는 개인 정보 공유를 허용하는 설정은 설정 페이지에서만 변경할 수 있습니다.",
+ "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "예약된 예측 기능은 같은 날 재시작하거나 시계를 보정한 후 AI 요청을 반복하지 않습니다.",
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "보존된 방문자 기록에 직접 근거한 오프라인 응답은 더 이상 근거 없는 추측으로 집계되지 않습니다."
 }

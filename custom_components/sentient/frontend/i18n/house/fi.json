@@ -2570,5 +2570,16 @@
  "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Valitse kelvollinen puutarhan kulma, joka pitää nykyiset tasot, portit ja kiinteät varusteet vapaina.",
  "Turn on {a}? It's off now.": "Otetaanko {a} käyttöön? Se on nyt pois käytöstä.",
  "Turn off {a}? It's on now.": "Poistetaanko {a} käytöstä? Se on nyt käytössä.",
- "The setting change is queued, not saved yet.": "Asetuksen muutos on jonossa, eikä sitä ole vielä tallennettu."
+ "The setting change is queued, not saved yet.": "Asetuksen muutos on jonossa, eikä sitä ole vielä tallennettu.",
+ "Change this setting on the Settings page.": "Muuta tätä asetusta Asetukset-sivulla.",
+ "Decorative model height only; this does not assess real fence safety.": "Vain koristemallin korkeus; tämä ei arvioi oikean aidan turvallisuutta.",
+ "Fence height (m)": "Aidan korkeus (m)",
+ "Apply height": "Käytä korkeutta",
+ "Reset height": "Palauta korkeus",
+ "Choose a fence height between 0.2 and 3 metres.": "Valitse aidan korkeus väliltä 0,2–3 metriä.",
+ "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.": "Aseta nykyisten puutarha-aitojen ja muurien koristeellinen korkeus muuttamatta niiden pohjapinta-alaa tai vanhoja pohjapiirroksia.",
+ "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "Kamerahälytykset säilyttävät alkuperäisen anturinäytön, jos tallenne tai lähde muuttuu tekoälyanalyysin aikana.",
+ "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "Lisälaitteiden ohjausoikeuksia, ulkoista käyttöoikeutta tai yksityisten tietojen jakamista myöntäviä asetuksia voi muuttaa vain Asetukset-sivulla.",
+ "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "Ajoitettu ennakointi ei toista tekoälypyyntöä uudelleenkäynnistyksen tai kellon korjauksen jälkeen samana päivänä.",
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Säilytettyihin vierailijatietoihin suoraan perustuvia offline-vastauksia ei enää lasketa perusteettomiksi arvauksiksi."
 }

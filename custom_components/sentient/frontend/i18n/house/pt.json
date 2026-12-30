@@ -2570,5 +2570,16 @@
  "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Escolha um canto do jardim válido que deixe livres os níveis, portões e elementos instalados existentes.",
  "Turn on {a}? It's off now.": "Ativar {a}? Está desativado agora.",
  "Turn off {a}? It's on now.": "Desativar {a}? Está ativado agora.",
- "The setting change is queued, not saved yet.": "A alteração da definição está em fila e ainda não foi guardada."
+ "The setting change is queued, not saved yet.": "A alteração da definição está em fila e ainda não foi guardada.",
+ "Change this setting on the Settings page.": "Altere esta definição na página Definições.",
+ "Decorative model height only; this does not assess real fence safety.": "Apenas a altura do modelo decorativo; isto não avalia a segurança da vedação real.",
+ "Fence height (m)": "Altura da vedação (m)",
+ "Apply height": "Aplicar altura",
+ "Reset height": "Repor altura",
+ "Choose a fence height between 0.2 and 3 metres.": "Escolha uma altura de vedação entre 0,2 e 3 metros.",
+ "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.": "Defina a altura decorativa das vedações e muros de jardim existentes sem alterar a área ocupada nem as disposições anteriores.",
+ "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "Os alertas de câmara conservam os dados originais dos sensores se a gravação ou a fonte mudar durante a análise por IA.",
+ "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "As definições que concedem controlo adicional de dispositivos, acesso externo ou partilha de dados privados só podem ser alteradas na página Definições.",
+ "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "A previsão agendada não repete um pedido à IA após um reinício ou correção do relógio no mesmo dia.",
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "As respostas offline diretamente fundamentadas nos registos de visitantes conservados deixam de contar como suposições sem fundamento."
 }

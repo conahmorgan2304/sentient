@@ -2570,5 +2570,16 @@
  "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "選擇有效的庭園角落，確保現有地面高度區域、門及設備不受阻礙。",
  "Turn on {a}? It's off now.": "要開啟{a}嗎？目前已關閉。",
  "Turn off {a}? It's on now.": "要關閉{a}嗎？目前已開啟。",
- "The setting change is queued, not saved yet.": "設定變更已排入佇列，尚未儲存。"
+ "The setting change is queued, not saved yet.": "設定變更已排入佇列，尚未儲存。",
+ "Change this setting on the Settings page.": "請在設定頁面變更此設定。",
+ "Decorative model height only; this does not assess real fence safety.": "僅調整裝飾模型高度；不會評估實際圍欄的安全性。",
+ "Fence height (m)": "圍欄高度（m）",
+ "Apply height": "套用高度",
+ "Reset height": "重設高度",
+ "Choose a fence height between 0.2 and 3 metres.": "請選擇介於 0.2 至 3 公尺的圍欄高度。",
+ "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.": "可設定現有花園圍欄和牆體的裝飾高度，而不改變其佔地範圍或舊佈局。",
+ "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "如果在 AI 分析期間錄影或來源發生變化，攝影機警報會保留原始感測器證據。",
+ "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "授予額外裝置控制權、外部存取權限或私人資訊分享權限的設定只能在設定頁面變更。",
+ "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "排程預判功能在同一天內重新啟動或校正時鐘後不會重複發出 AI 請求。",
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "由保留的訪客紀錄直接支持的離線回答不再被計為缺乏依據的猜測。"
 }

@@ -2570,5 +2570,16 @@
  "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Zvolte platný roh zahrady, který ponechá stávající úrovně, branky i vybavení volné.",
  "Turn on {a}? It's off now.": "Zapnout {a}? Nyní je vypnuto.",
  "Turn off {a}? It's on now.": "Vypnout {a}? Nyní je zapnuto.",
- "The setting change is queued, not saved yet.": "Změna nastavení je ve frontě, zatím není uložena."
+ "The setting change is queued, not saved yet.": "Změna nastavení je ve frontě, zatím není uložena.",
+ "Change this setting on the Settings page.": "Toto nastavení změňte na stránce Nastavení.",
+ "Decorative model height only; this does not assess real fence safety.": "Pouze výška dekorativního modelu; nejde o posouzení bezpečnosti skutečného plotu.",
+ "Fence height (m)": "Výška plotu (m)",
+ "Apply height": "Použít výšku",
+ "Reset height": "Obnovit výšku",
+ "Choose a fence height between 0.2 and 3 metres.": "Zvolte výšku plotu mezi 0,2 a 3 metry.",
+ "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.": "Nastavte dekorativní výšku stávajících zahradních plotů a zdí, aniž byste měnili jejich půdorys nebo staré návrhy.",
+ "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "Upozornění z kamer si zachovají původní údaje ze senzorů, pokud se během analýzy AI změní nahrávka nebo zdroj.",
+ "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "Nastavení, která udělují dodatečné ovládání zařízení, externí přístup nebo sdílení soukromých údajů, lze měnit pouze na stránce Nastavení.",
+ "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "Naplánovaný výhled neopakuje požadavek na AI po restartu nebo opravě hodin během téhož dne.",
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Offline odpovědi přímo podložené uchovanými záznamy o návštěvách se již nepočítají jako nepodložené odhady."
 }

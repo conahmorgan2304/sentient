@@ -9,8 +9,10 @@ on when someone turns up. Never with guests in.
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+import asyncio
+from datetime import date, datetime, timedelta
 import logging
+from pathlib import Path
 from typing import Any, Callable
 
 from homeassistant.core import HomeAssistant, callback
@@ -18,6 +20,8 @@ from homeassistant.helpers.event import async_track_time_change
 from homeassistant.util import dt as dt_util
 
 from .language import write_in
+from .request_evidence import privacy_stamp
+from .storage import RecoveryStore
 from .ai import AIUnavailable, async_generate
 from .const import (
     CONF_AI_TASK_ENTITY,
@@ -27,6 +31,7 @@ from .const import (
     CONF_FORESIGHT_TIME,
     CONF_HOUSE_RULES,
     DEFAULT_FORESIGHT_TIME,
+    DOMAIN,
     personality_line,
 )
 
@@ -52,33 +57,96 @@ def plain_heads_up(facts: dict[str, Any]) -> str:
     return " ".join(out)
 
 class Foresight:
-    def __init__(self, hass: HomeAssistant, options: dict[str, Any], rt_getter: Callable[[], Any]) -> None:
+    def __init__(self, hass: HomeAssistant, entry_id: str, options: dict[str, Any], rt_getter: Callable[[], Any]) -> None:
         self.hass = hass
         self.options = options
         self._rt = rt_getter
         self._unsub = None
+        self._schedule_store = RecoveryStore(hass, 1, f"{DOMAIN}.{entry_id}.foresight_schedule",
+                                             private=True, atomic_writes=True)
+        self._scheduled_day: date | None = None
+        self._schedule_ready = False
+        self._scheduled_task: asyncio.Task | None = None
+        self._stopped = False
         self.last: dict[str, Any] | None = None
 
     async def async_start(self) -> None:
+        self._stopped = False
+        await self._load_schedule()
         self._unsub = async_track_time_change(self.hass, self._tick, second=10)
 
     @callback
     def async_stop(self) -> None:
+        self._stopped = True
+        if self._scheduled_task is not None and not self._scheduled_task.done():
+            self._scheduled_task.cancel()
         if self._unsub:
             self._unsub()
             self._unsub = None
 
+    async def _load_schedule(self) -> None:
+        self._schedule_ready = False
+        self._scheduled_day = None
+
+        def existed():
+            path = Path(self._schedule_store.path)
+            return path.exists() or any(path.parent.glob(path.name + ".corrupt.*"))
+
+        try:
+            had_marker = await self.hass.async_add_executor_job(existed)
+            data = await self._schedule_store.async_load()
+            if data is None and not had_marker:
+                self._schedule_ready = True
+            elif isinstance(data, dict) and isinstance(data.get("day"), str):
+                day = date.fromisoformat(data["day"])
+                if day.isoformat() == data["day"]:
+                    self._scheduled_day, self._schedule_ready = day, True
+        except Exception:  # noqa: BLE001 - manual look-ahead remains available
+            _LOGGER.warning("Could not read the evening look-ahead schedule marker", exc_info=True)
+        if not self._schedule_ready:
+            _LOGGER.warning("Evening look-ahead scheduling is unavailable until its schedule marker can be read")
+
+    def _due(self, now: datetime) -> date | None:
+        if (self._stopped or not self._schedule_ready or not self.options.get(CONF_FORESIGHT, True)
+                or (self._scheduled_task is not None and not self._scheduled_task.done())):
+            return None
+        local = dt_util.as_local(now)
+        at = str(self.options.get(CONF_FORESIGHT_TIME) or DEFAULT_FORESIGHT_TIME)[:5]
+        if local.strftime("%H:%M") != at or (self._scheduled_day is not None and self._scheduled_day >= local.date()):
+            return None
+        return local.date()
+
     @callback
     def _tick(self, now: datetime) -> None:
-        if not self.options.get(CONF_FORESIGHT, True):
+        day = self._due(now)
+        rt = self._rt()
+        if day is None or rt is None or rt.speech.guest_mode:
             return
-        at = str(self.options.get(CONF_FORESIGHT_TIME) or DEFAULT_FORESIGHT_TIME)[:5]
-        if dt_util.as_local(now).strftime("%H:%M") == at:
-            self.hass.async_create_background_task(self._async_quietly(), "sentient_foresight")
+        self._scheduled_task = self.hass.async_create_background_task(
+            self._async_quietly(day, rt, self.options, privacy_stamp(rt)), "sentient_foresight", eager_start=False)
 
-    async def _async_quietly(self) -> None:
+    async def _async_quietly(self, day: date, rt: Any, options: dict[str, Any], stamp: tuple[int, int]) -> None:
+        def current():
+            return (not self._stopped and self._rt() is rt and self.options is options
+                    and rt.options is options and self.options.get(CONF_FORESIGHT, True)
+                    and not rt.speech.guest_mode and privacy_stamp(rt) == stamp
+                    and dt_util.now().date() == day)
+
         try:
-            await self.async_look_ahead()
+            at = str(options.get(CONF_FORESIGHT_TIME) or DEFAULT_FORESIGHT_TIME)[:5]
+            if not current() or dt_util.now().strftime("%H:%M") != at:
+                return
+            # A clock correction/repeated hour or restart must not repeat the
+            # scheduled paid request. Persist before any provider dispatch.
+            self._scheduled_day = day
+            try:
+                await self._schedule_store.async_save({"day": day.isoformat()})
+            except Exception:  # noqa: BLE001 - an uncertain write must not dispatch
+                self._schedule_ready = False
+                _LOGGER.warning("Could not save the evening look-ahead schedule marker", exc_info=True)
+                return
+            if current() and dt_util.now().strftime("%H:%M") == at:
+                await self.async_look_ahead(scheduled_current=current)
         except Exception as err:  # noqa: BLE001 - a missed evening is no loss
             _LOGGER.debug("Foresight skipped: %s", err)
 
@@ -154,11 +222,16 @@ class Foresight:
         speech = getattr(rt, "speech", None)
         return [t[:200] for t in speech.said_within(8)][:8] if hasattr(speech, "said_within") else []
 
-    async def async_look_ahead(self, speak: bool = True) -> dict[str, Any]:
+    async def async_look_ahead(self, speak: bool = True, *,
+                               scheduled_current: Callable[[], bool] | None = None) -> dict[str, Any]:
         rt = self._rt()
         if speak and rt.speech.guest_mode:
             return {"skipped": "guest mode"}
+        if scheduled_current is not None and not scheduled_current():
+            return {"skipped": "schedule changed"}
         facts = await self.gather()
+        if scheduled_current is not None and not scheduled_current():
+            return {"skipped": "schedule changed"}
         result: dict[str, Any] = {"time": dt_util.utcnow().isoformat(), "facts": facts, "said": None}
         if len(facts) <= 1:
             self.last = result
@@ -166,6 +239,8 @@ class Foresight:
         if speak and rt.speech.guest_mode:
             return {"skipped": "guest mode"}
         out = None if speak and rt.speech.quiet_now() else await self._ask_ai(rt, facts)
+        if scheduled_current is not None and not scheduled_current():
+            return {"skipped": "schedule changed"}
         if speak and rt.speech.guest_mode:
             return {"skipped": "guest mode"}
         if out is None:

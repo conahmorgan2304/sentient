@@ -5,7 +5,7 @@ Home Assistant's own backup agent already handles lights, heating, timers and th
 records, so they can be answered here, in plain words, before the request is handed to the backup agent.
 
 Only questions are answered (never anything that could be a command), only from data the person may see (the
-security check is filtered by their Home Assistant permissions), and in guest mode only the security question.
+security check is filtered by their Home Assistant permissions), and in guest mode or a private room only the security question.
 Switched off with "Answer common questions without the AI" (Settings → Voice backup).
 """
 from __future__ import annotations
@@ -36,6 +36,15 @@ VISITORS = re.compile(r"\b(anyone|anybody|someone)\b.*\b(come round|came round|b
 # the question is about the log itself ("according to the visitor log…", "has anyone been logged?"): an empty log is
 # then the answer, not a reason to look at the cameras (self-test 15 Dec, after 1.61.0 sent it all to the AI)
 VISITOR_LOG = re.compile(r"\b(visitor log|the log|logged|recorded)\b", re.I)
+# A receipt is narrower than the answer matcher: the offline log covers today,
+# not yesterday, an arbitrary time window, or every camera detection.
+_VISIT_RECEIPT = re.compile(
+    r"^(?:(?:did|has|have) (?:anyone|anybody|someone) (?:come round|been round|called round|"
+    r"come to the door|been to the door|knocked(?: at the door)?|rang(?: the (?:bell|doorbell))?|"
+    r"rung(?: the (?:bell|doorbell))?)|(?:were there any|any) visitors)(?: today)?[?.!]*$", re.I)
+_LOG_RECEIPT = re.compile(
+    r"^(?:(?:has|have) (?:anyone|anybody|someone) been (?:logged|recorded) at the door|"
+    r"(?:what(?:'s| is) in|what does) the visitor log(?: say)?)(?: today)?[?.!]*$", re.I)
 LEAD = "My AI isn't answering right now, so this is straight from the house: "
 
 
@@ -78,7 +87,35 @@ def _coming_up(rt: Any, question: str = "") -> str | None:
     return text[0].upper() + text[1:] + "."
 
 
-def _visitors(rt: Any, *, empty_ok: bool = True) -> str | None:
+def _visitor_receipt(visitors, today, lines, question: str) -> bool:
+    """Prove this answer used the actual requested day's records, not just a matching question."""
+    try:
+        text = " ".join(question.split())
+        log_question = bool(_LOG_RECEIPT.fullmatch(text))
+        if not (log_question or _VISIT_RECEIPT.fullmatch(text)):
+            return False
+        log = getattr(visitors, "log", None)
+        if log is None:
+            return False
+        if not today:
+            # A zero in the log is evidence about the log only, never proof of no real visitors.
+            return log_question and bool(getattr(visitors, "_unsubs", ()))  # the retained log has loaded
+        if len(today) > 3 or len(lines) != len(today):
+            return False  # the offline answer summarises at most three recent records
+        records = [row for row in log if not row.get("household")][:len(today)]
+        if records != today:
+            return False  # do not credit an older or unrelated summary
+        start, now = dt_util.start_of_local_day(), dt_util.utcnow()
+        return all((when := dt_util.parse_datetime(row.get("time") or "")) is not None
+                   and when.tzinfo is not None and start <= when <= now
+                   and isinstance(row.get("description"), str) and bool(row["description"].strip())
+                   for row in records)
+    except (AttributeError, TypeError, ValueError):
+        return False  # receipt failure doesn't change what the existing fallback can say
+
+
+def _visitors(rt: Any, *, empty_ok: bool = True, question: str = "",
+              evidence: dict[str, bool] | None = None) -> str | None:
     visitors = getattr(rt, "visitors", None)
     if visitors is None:
         return None
@@ -86,17 +123,24 @@ def _visitors(rt: Any, *, empty_ok: bool = True) -> str | None:
     if not today:
         # an empty log only means nobody rang or was logged: with the AI there, let it check the cameras rather than
         # say "nobody" (live 14 Dec, front door)
+        if empty_ok and evidence is not None and _visitor_receipt(visitors, today, [], question):
+            evidence["from_records"] = True
         return "nobody has been logged at the door today." if empty_ok else None
     lines = visitors.summary(limit=min(3, len(today)))
+    if evidence is not None and _visitor_receipt(visitors, today, lines, question):
+        evidence["from_records"] = True
     more = f" ({len(today)} visits today in all)" if len(today) > 3 else ""
     return "; ".join(lines) + more + "."
 
 
-async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context | None) -> str | None:
-    """A plain answer, or None to let the backup agent try."""
+async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context | None, *,
+                       evidence: dict[str, bool] | None = None, private: bool = False) -> str | None:
+    """A plain answer, or None; optionally return a proven local historical lookup receipt."""
+    if evidence is not None:
+        evidence.pop("from_records", None)
     if rt is None or not rt.options.get(CONF_OFFLINE_ANSWERS, True) or not is_question(text):
         return None
-    guest = bool(getattr(getattr(rt, "speech", None), "guest_mode", False))
+    guest = private or bool(getattr(getattr(rt, "speech", None), "guest_mode", False))
     try:
         if SECURITY.search(text):
             from .security import check_for_voice
@@ -108,18 +152,18 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
                 brain.count("local")
             return LEAD + body
         if guest:
-            return None  # alarms, reminders and visitors are household details
+            return None  # guest/private rooms: alarms, reminders and visitors are household details
         if COMING.search(text):
             body = _coming_up(rt, text)
         elif VISITORS.search(text):
-            body = _visitors(rt)
+            body = _visitors(rt, question=text, evidence=evidence)
         else:
             # the same household matchers as instant answers, so the two never drift apart
             from .instant import household_answer
             from .llm_api import _entity_read_permission
 
             body = await household_answer(hass, rt, " ".join(text.split()), context,
-                                          await _entity_read_permission(hass, context))
+                                          await _entity_read_permission(hass, context), evidence=evidence)
             if not body:
                 return None
     except Exception:  # noqa: BLE001 - a local answer is a bonus; never stop the backup agent from trying

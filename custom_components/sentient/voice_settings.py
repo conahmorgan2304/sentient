@@ -42,6 +42,18 @@ NOT_BY_VOICE = frozenset({
     "web_search", "email_read", "faces", "face_teach", "clip_whose", "update_checker", "auto_backup",
     "voice_settings",
 })
+
+# Feature gates that grant persistent execution authority, establish another
+# voice endpoint, expose retained camera/phone information, or permit private
+# information to be sent/retained. They require the Settings page; an existing
+# enabled feature and its individually authorised actions are unaffected.
+PAGE_ONLY_AUTHORITY = frozenset({
+    "automation_builder", "automation_review", "rules", "watch_actions", "goal_plans",
+    "voice_speed_restart", "offers_from_now_on", "earned_freedom",
+    "memory_semantic_enabled", "telegram_questions_speak", "alexa_skill",
+    "event_clips", "clip_watch", "clip_second_look", "clip_cover", "clip_keep", "rewind_voice",
+    "personal_find_phone", "personal_zones", "personal_departure",
+})
 _WORD = re.compile(r"[^\W_]+", re.UNICODE)
 _SKIP = {"the", "a", "an", "is", "are", "on", "off", "turn", "switch", "setting", "settings", "option", "feature",
          "sentient", "my", "your", "please", "can", "you", "of", "for", "to", "it", "that", "this"}
@@ -51,6 +63,7 @@ READ_OFF = "Turn off {a}? It's on now."
 QUEUED = "The setting change is queued, not saved yet."
 ADMIN = "Administrator access is required"
 CANCELLED = "Cancelled. No action was taken."
+PAGE_ONLY = "Change this setting on the Settings page."
 CHANGED = "Things have changed since I asked. No action was taken; please ask again."
 
 
@@ -68,8 +81,9 @@ class Offer:
     presented: bool = False
 
 
-def switches() -> list[str]:
-    """Every on/off setting that can be changed by voice."""
+def switches(*, read_authority: bool = False) -> list[str]:
+    """Voice-editable switches; signed-in administrators can also read protected gates."""
+
     from .const import FIXED_SETTINGS
     from .websocket import GROUPS, _all_fields
 
@@ -77,7 +91,8 @@ def switches() -> list[str]:
     keys = [k for g in GROUPS for k in g[4]]
     return [k for k in dict.fromkeys(keys)
             if k in fields and isinstance(fields[k][1], selector.BooleanSelector)
-            and k not in FIXED_SETTINGS and k not in NOT_BY_VOICE]
+            and k not in FIXED_SETTINGS and k not in NOT_BY_VOICE
+            and (read_authority or k not in PAGE_ONLY_AUTHORITY)]
 
 
 def _words(text: str) -> set[str]:
@@ -97,19 +112,22 @@ def is_on(options: dict[str, Any], key: str) -> bool:
     return bool(_with_defaults(options).get(key))
 
 
-async def async_find(hass: HomeAssistant, options: dict[str, Any], words: str) -> list[dict[str, Any]]:
+async def async_find(hass: HomeAssistant, options: dict[str, Any], words: str, *,
+                     read_authority: bool = False) -> list[dict[str, Any]]:
     """The switches whose name (or key) shares the most words with what was asked, best first."""
     labels = await async_labels(hass)
     asked = _words(words)
     scored = []
-    for key in switches():
+    for key in switches(read_authority=read_authority):
         name = labels.get(key) or key.replace("_", " ")
         have = _words(name) | _words(key.replace("_", " "))
         score = len(asked & have)
         if score:
             scored.append((-score, len(have), key, name))
     scored.sort()
-    return [{"setting": key, "name": name, "on": is_on(options, key)} for _s, _n, key, name in scored[:MAX_FOUND]]
+    return [{"setting": key, "name": name, "on": is_on(options, key),
+             **({"changeable_by_voice": False} if key in PAGE_ONLY_AUTHORITY else {})}
+            for _s, _n, key, name in scored[:MAX_FOUND]]
 
 
 def _scope(llm_context):

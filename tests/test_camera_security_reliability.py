@@ -454,7 +454,8 @@ def _daytime(hass, home="home", **extra):
     rt.sleep = SimpleNamespace(asleep=False)
     rt.recorded = {"id": "123.event", "_snapshot_used": True}  # Frigate's own event for it, and its picture
     rt.security_events = SimpleNamespace(on=lambda _: True, async_match=AsyncMock(side_effect=lambda *_: rt.recorded),
-                                         alert=Mock(), analysis=Mock(), async_snapshot=AsyncMock(return_value=None))
+                                         alert=Mock(), analysis=Mock(), async_snapshot=AsyncMock(return_value=None),
+                                         match_current=lambda _camera, _when, row: row is rt.recorded)
     return obj, rt
 
 
@@ -577,3 +578,71 @@ async def test_weighing_alert_considers_all_alarm_panels(hass):
     when = dt_util.utcnow()
     obj._said["binary_sensor.garden_person"] = [when - timedelta(minutes=1)] * 2
     assert obj._weigh(rt, "binary_sensor.garden_person", "camera.garden", "fence", when)["announce"]
+
+@pytest.mark.parametrize("change", ["none", "replaced_id", "ambiguous", "source", "unknown_source", "snapshot_removed"])
+@pytest.mark.parametrize("person", [False, True])
+@pytest.mark.parametrize("urgent", [False, True])
+async def test_look_first_cannot_use_replaced_recorded_event(hass, tmp_path, change, person, urgent):
+    from custom_components.sentient.security_events import SecurityEvents
+    from tests.test_security_events import event
+
+    obj, rt = _daytime(hass, security_event_evidence=True, clip_cameras=["camera.garden"])
+    if urgent:
+        hass.states.async_set("alarm_control_panel.house", "armed_away")
+    config = MockConfigEntry(domain="frigate", data={"url": "http://original.invalid"})
+    config.add_to_hass(hass)
+    events = rt.security_events = SecurityEvents(hass, "test", obj.options, lambda: rt)
+    raw = event()
+    events.ingest(raw, config)
+    photo = tmp_path / "snapshot.jpg"
+    photo.write_bytes(b"fixture")
+    fetch = AsyncMock(return_value=("media-source://snapshot.jpg", photo))
+
+    async def analyse(*_):
+        if urgent:
+            assert rt.timeline.add.call_args.kwargs["alert"]  # initial alert precedes AI
+        if change == "replaced_id":
+            events.items.pop(raw["id"])
+            events.ingest({**raw, "id": "replacement.event"}, config)
+        elif change == "ambiguous":
+            events.ingest({**raw, "id": "other.event"}, config)
+        elif change == "source":
+            hass.config_entries.async_update_entry(config, data={"url": "http://replacement.invalid"})
+            events.items.pop(raw["id"])
+            events.ingest(raw, config)
+        elif change == "unknown_source":
+            hass.config_entries.async_update_entry(config, data={})
+        elif change == "snapshot_removed":
+            events.ingest({**raw, "has_snapshot": False}, config)
+        return {"data": {"person": person, "description": "Old snapshot details"}}
+
+    with patch("custom_components.sentient.camsecurity.camera_for", return_value="camera.garden"), \
+            patch("custom_components.sentient.camsecurity.async_generate", side_effect=analyse) as ai, \
+            patch.object(events, "async_snapshot", fetch), \
+            patch("custom_components.sentient.security_events.async_get_clientsession") as client, \
+            patch.object(events, "async_match", wraps=events.async_match) as match:
+        obj._alert("binary_sensor.garden_person", "Person reported", "fence")
+        await asyncio.gather(*obj._tasks)
+        await hass.async_block_till_done()
+    client.assert_not_called()
+    match.assert_awaited_once()
+    ai.assert_awaited_once()
+    fetch.assert_awaited_once()
+    assert not photo.exists()
+    row = rt.timeline.add.call_args
+    if change == "none" and not person and not urgent:
+        assert row.args[0] == "noticed" and not row.kwargs.get("alert")
+    else:
+        assert row.args[0] == "security" and row.kwargs.get("alert")
+        if change == "none" and person:
+            if urgent:
+                assert rt.timeline.mark.call_args.kwargs["analysis"] == "Old snapshot details"
+            else:
+                assert row.kwargs["analysis"] == "Old snapshot details"
+            assert events.items[raw["id"]]["analysis"]["summary"] == "Old snapshot details"
+        elif change == "none" and urgent:
+            assert "unverified" in rt.timeline.mark.call_args.kwargs["analysis"]
+        else:
+            assert row.kwargs.get("analysis") is None
+            assert all("analysis" not in call.kwargs for call in rt.timeline.mark.call_args_list)
+            assert all(not event.get("analysis") for event in events.items.values())

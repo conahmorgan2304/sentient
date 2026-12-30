@@ -2570,5 +2570,16 @@
  "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "बगीचे का ऐसा सही कोना चुनें जो मौजूदा स्तरों, गेटों और फिक्स्चर को बाधामुक्त रखे।",
  "Turn on {a}? It's off now.": "{a} चालू कर दूँ? अभी यह बंद है।",
  "Turn off {a}? It's on now.": "{a} बंद कर दूँ? अभी यह चालू है।",
- "The setting change is queued, not saved yet.": "सेटिंग में बदलाव कतार में है, अभी सहेजा नहीं गया है।"
+ "The setting change is queued, not saved yet.": "सेटिंग में बदलाव कतार में है, अभी सहेजा नहीं गया है।",
+ "Change this setting on the Settings page.": "इस सेटिंग को सेटिंग्स पेज पर बदलें।",
+ "Decorative model height only; this does not assess real fence safety.": "केवल सजावटी मॉडल की ऊँचाई; यह असली बाड़ की सुरक्षा का आकलन नहीं करता।",
+ "Fence height (m)": "बाड़ की ऊँचाई (मी)",
+ "Apply height": "ऊँचाई लागू करें",
+ "Reset height": "ऊँचाई रीसेट करें",
+ "Choose a fence height between 0.2 and 3 metres.": "बाड़ की ऊँचाई 0.2 से 3 मीटर के बीच चुनें।",
+ "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.": "मौजूदा बगीचे की बाड़ और दीवारों की सजावटी ऊँचाई तय करें, उनके ज़मीन पर घेरे या पुराने लेआउट को बदले बिना।",
+ "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "यदि एआई विश्लेषण के दौरान रिकॉर्डिंग या स्रोत बदलता है, तो कैमरा अलर्ट अपने मूल सेंसर प्रमाण बनाए रखते हैं।",
+ "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "अतिरिक्त डिवाइस नियंत्रण, बाहरी पहुँच या निजी जानकारी साझा करने की अनुमति देने वाली सेटिंग्स केवल सेटिंग्स पेज पर बदली जा सकती हैं।",
+ "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "निर्धारित पूर्वानुमान उसी दिन रीस्टार्ट या घड़ी सुधार के बाद एआई अनुरोध नहीं दोहराता।",
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "सहेजे गए आगंतुक रिकॉर्ड से सीधे समर्थित ऑफलाइन उत्तर अब निराधार अनुमान नहीं माने जाते।"
 }

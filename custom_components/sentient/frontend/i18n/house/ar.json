@@ -2570,5 +2570,16 @@
  "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "اختر زاوية صالحة للحديقة تُبقي المستويات والبوابات والتجهيزات الموجودة خالية من العوائق.",
  "Turn on {a}? It's off now.": "هل تريد تشغيل {a}؟ إنه متوقف الآن.",
  "Turn off {a}? It's on now.": "هل تريد إيقاف {a}؟ إنه يعمل الآن.",
- "The setting change is queued, not saved yet.": "تم وضع تغيير الإعداد في قائمة الانتظار، ولم يُحفظ بعد."
+ "The setting change is queued, not saved yet.": "تم وضع تغيير الإعداد في قائمة الانتظار، ولم يُحفظ بعد.",
+ "Change this setting on the Settings page.": "غيّر هذا الإعداد في صفحة الإعدادات.",
+ "Decorative model height only; this does not assess real fence safety.": "ارتفاع النموذج للزينة فقط؛ لا يقيّم سلامة السياج الحقيقي.",
+ "Fence height (m)": "ارتفاع السياج (م)",
+ "Apply height": "تطبيق الارتفاع",
+ "Reset height": "إعادة ضبط الارتفاع",
+ "Choose a fence height between 0.2 and 3 metres.": "اختر ارتفاعاً للسياج بين 0.2 و3 أمتار.",
+ "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.": "اضبط الارتفاع الزخرفي لأسوار وجدران الحديقة الموجودة دون تغيير مساحتها على الأرض أو التخطيطات القديمة.",
+ "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "تحتفظ تنبيهات الكاميرا بأدلتها الأصلية من المستشعرات إذا تغير التسجيل أو المصدر أثناء تحليل الذكاء الاصطناعي.",
+ "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "لا يمكن تغيير الإعدادات التي تمنح تحكمًا إضافيًا في الأجهزة أو وصولًا خارجيًا أو مشاركة خاصة إلا في صفحة الإعدادات.",
+ "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "لا تكرر ميزة الاستشراف المجدولة طلبًا إلى الذكاء الاصطناعي بعد إعادة التشغيل أو تصحيح الساعة في اليوم نفسه.",
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "لم تعد الردود دون اتصال التي تدعمها مباشرة سجلات الزوار المحفوظة تُعد تخمينات بلا دليل."
 }

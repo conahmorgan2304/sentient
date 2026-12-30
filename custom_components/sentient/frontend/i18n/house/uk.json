@@ -2570,5 +2570,16 @@
  "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Виберіть допустимий кут саду, який не перекриває наявні рівні, ворота й обладнання.",
  "Turn on {a}? It's off now.": "Увімкнути {a}? Наразі параметр вимкнено.",
  "Turn off {a}? It's on now.": "Вимкнути {a}? Наразі параметр увімкнено.",
- "The setting change is queued, not saved yet.": "Зміну налаштування поставлено в чергу й ще не збережено."
+ "The setting change is queued, not saved yet.": "Зміну налаштування поставлено в чергу й ще не збережено.",
+ "Change this setting on the Settings page.": "Змініть це налаштування на сторінці налаштувань.",
+ "Decorative model height only; this does not assess real fence safety.": "Лише висота декоративної моделі; безпека справжньої огорожі не оцінюється.",
+ "Fence height (m)": "Висота огорожі (м)",
+ "Apply height": "Застосувати висоту",
+ "Reset height": "Скинути висоту",
+ "Choose a fence height between 0.2 and 3 metres.": "Виберіть висоту огорожі від 0,2 до 3 метрів.",
+ "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.": "Установлюйте декоративну висоту наявних садових огорож і стін, не змінюючи їхню площу на плані чи старі схеми.",
+ "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "Сповіщення камер зберігають початкові дані датчиків, якщо під час аналізу ШІ змінюється запис або джерело.",
+ "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "Налаштування, що надають додаткові права керування пристроями, зовнішній доступ або передавання приватних даних, можна змінювати лише на сторінці налаштувань.",
+ "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "Заплановане прогнозування не повторює запит до ШІ після перезапуску чи виправлення годинника того самого дня.",
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Автономні відповіді, безпосередньо підтверджені збереженими записами про відвідувачів, більше не вважаються необґрунтованими здогадами."
 }

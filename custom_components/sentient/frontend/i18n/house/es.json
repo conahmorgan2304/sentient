@@ -2570,5 +2570,16 @@
  "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Elige una esquina válida del jardín que deje libres los niveles, puertas y elementos instalados existentes.",
  "Turn on {a}? It's off now.": "¿Activar {a}? Ahora está desactivado.",
  "Turn off {a}? It's on now.": "¿Desactivar {a}? Ahora está activado.",
- "The setting change is queued, not saved yet.": "El cambio de configuración está en cola y aún no se ha guardado."
+ "The setting change is queued, not saved yet.": "El cambio de configuración está en cola y aún no se ha guardado.",
+ "Change this setting on the Settings page.": "Cambia este ajuste en la página de ajustes.",
+ "Decorative model height only; this does not assess real fence safety.": "Solo la altura del modelo decorativo; no evalúa la seguridad de la valla real.",
+ "Fence height (m)": "Altura de la valla (m)",
+ "Apply height": "Aplicar altura",
+ "Reset height": "Restablecer altura",
+ "Choose a fence height between 0.2 and 3 metres.": "Elige una altura de valla entre 0,2 y 3 metros.",
+ "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.": "Ajusta la altura decorativa de las vallas y muros del jardín existentes sin cambiar su superficie ocupada ni los diseños anteriores.",
+ "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "Las alertas de cámara conservan sus pruebas originales de los sensores si cambia la grabación o la fuente durante el análisis con IA.",
+ "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "Los ajustes que conceden control adicional de dispositivos, acceso externo o el uso compartido de datos privados solo se pueden cambiar en la página de ajustes.",
+ "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "La previsión programada no repite una solicitud a la IA tras un reinicio o una corrección del reloj dentro del mismo día.",
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Las respuestas sin conexión respaldadas directamente por los registros de visitas conservados ya no se cuentan como suposiciones sin fundamento."
 }

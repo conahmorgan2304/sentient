@@ -2570,5 +2570,16 @@
  "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Vælg et gyldigt havehjørne, der holder eksisterende niveauer, låger og inventar fri.",
  "Turn on {a}? It's off now.": "Slå {a} til? Den er slået fra nu.",
  "Turn off {a}? It's on now.": "Slå {a} fra? Den er slået til nu.",
- "The setting change is queued, not saved yet.": "Ændringen er sat i kø og er endnu ikke gemt."
+ "The setting change is queued, not saved yet.": "Ændringen er sat i kø og er endnu ikke gemt.",
+ "Change this setting on the Settings page.": "Skift denne indstilling på siden Indstillinger.",
+ "Decorative model height only; this does not assess real fence safety.": "Kun den dekorative models højde; dette vurderer ikke det virkelige hegns sikkerhed.",
+ "Fence height (m)": "Hegnshøjde (m)",
+ "Apply height": "Anvend højde",
+ "Reset height": "Nulstil højde",
+ "Choose a fence height between 0.2 and 3 metres.": "Vælg en hegnshøjde mellem 0,2 og 3 meter.",
+ "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.": "Indstil den dekorative højde på eksisterende havehegn og mure uden at ændre deres grundplan eller gamle indretninger.",
+ "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "Kameraadvarsler bevarer deres oprindelige sensordata, hvis optagelsen eller kilden ændres under AI-analysen.",
+ "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "Indstillinger, der giver yderligere enhedsstyring, ekstern adgang eller deling af private oplysninger, kan kun ændres på siden Indstillinger.",
+ "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "Planlagt fremsyn gentager ikke en AI-forespørgsel efter genstart eller urkorrektion samme dag.",
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Offline-svar, der er direkte underbygget af gemte besøgsregistreringer, tæller ikke længere som uunderbyggede gæt."
 }

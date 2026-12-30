@@ -996,3 +996,102 @@ async def test_curiosity_asks_about_one_device_once_a_fortnight(hass: HomeAssist
     assert cur.wonder("What is the Living Room speaker playing at 6am for?")
     freezer.tick(timedelta(days=15))
     assert cur.wonder("Was the living room heater turned on manually at around five to three this morning?")
+
+
+async def test_foresight_schedule_does_not_repeat_paid_lookup_after_restart_and_clock_rollback(hass, freezer, hass_storage):
+    local = dt_util.now().replace(hour=19, minute=29, second=59, microsecond=0)
+    freezer.move_to(local)
+    entry = await _setup(hass, foresight=True, foresight_time="19:30", briefing_weather="weather.home")
+    hass.states.async_set("weather.home", "sunny")
+
+    async def forecasts(call):
+        tomorrow = (dt_util.now() + timedelta(days=1)).replace(hour=12)
+        return {"weather.home": {"forecast": [{"datetime": tomorrow.isoformat(), "templow": -2}]}}
+
+    hass.services.async_register("weather", "get_forecasts", forecasts, supports_response=SupportsResponse.ONLY)
+
+    async def generate(call):
+        calls.append(call)
+        # The HA test storage fixture records the checked write and separately
+        # memoises the last load on each Store instance.
+        markers.append(hass_storage[entry.runtime_data.foresight._schedule_store.key]["data"])
+        return {"data": {"speak": False}}
+
+    calls = []
+    markers = []
+    hass.services.async_register("ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY)
+    freezer.move_to(local + timedelta(seconds=11))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert len([c for c in calls if c.data["task_name"] == "Sentient: tomorrow"]) == 1
+    await hass.config_entries.async_unload(entry.entry_id)
+    freezer.move_to(local)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    freezer.move_to(local + timedelta(seconds=11))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert len([c for c in calls if c.data["task_name"] == "Sentient: tomorrow"]) == 1
+
+    # Manual requests remain fresh and are not counted as another scheduled run.
+    await entry.runtime_data.foresight.async_look_ahead(speak=False)
+    assert len([c for c in calls if c.data["task_name"] == "Sentient: tomorrow"]) == 2
+
+    freezer.move_to(local + timedelta(days=1, seconds=11))
+    # A whole-day jump bypasses HA's intermediate minute timers in the test
+    # harness. Exercise the next day's actual scheduled callback directly.
+    obj = entry.runtime_data.foresight
+    assert obj._due(dt_util.now()) == dt_util.now().date(), (obj._scheduled_day, obj._schedule_ready)
+    obj._tick(dt_util.now())
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert len([c for c in calls if c.data["task_name"] == "Sentient: tomorrow"]) == 3, (obj._scheduled_day, obj.last, entry.runtime_data.ai.counts)
+    assert markers == [{"day": local.date().isoformat()}, {"day": local.date().isoformat()},
+                       {"day": dt_util.now().date().isoformat()}]
+
+
+async def test_foresight_schedule_fails_closed_on_uncertain_write_without_disabling_manual(hass, freezer):
+    from unittest.mock import AsyncMock
+
+    local = dt_util.now().replace(hour=19, minute=29, second=59, microsecond=0)
+    freezer.move_to(local)
+    entry = await _setup(hass, foresight=True, foresight_time="19:30")
+    obj = entry.runtime_data.foresight
+    ai = _ai(hass, {"speak": True, "message": "Frost tomorrow."})
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    with patch.object(obj, "gather", AsyncMock(return_value={"tomorrow": "Tuesday", "weather": {"templow": -2}})), \
+            patch.object(obj._schedule_store, "async_save", side_effect=OSError("disk full")):
+        freezer.move_to(local + timedelta(seconds=11))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert not ai and not said
+        assert not obj._schedule_ready
+        await obj.async_look_ahead(speak=False)
+        assert len(ai) == 1 and not said
+
+
+async def test_foresight_schedule_does_not_dispatch_after_privacy_change_during_marker(hass, freezer):
+    from unittest.mock import AsyncMock
+
+    local = dt_util.now().replace(hour=19, minute=29, second=59, microsecond=0)
+    freezer.move_to(local)
+    entry = await _setup(hass, foresight=True, foresight_time="19:30")
+    rt = entry.runtime_data
+    obj = rt.foresight
+    ai = _ai(hass, {"speak": True, "message": "Frost tomorrow."})
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    actual_save = obj._schedule_store.async_save
+
+    async def save(data):
+        await actual_save(data)
+        rt.speech._privacy_generation += 1
+
+    with patch.object(obj, "gather", AsyncMock(return_value={"tomorrow": "Tuesday", "weather": {"templow": -2}})), \
+            patch.object(obj._schedule_store, "async_save", side_effect=save):
+        freezer.move_to(local + timedelta(seconds=11))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert not ai and not said
+        assert await obj._schedule_store.async_load() == {"day": dt_util.now().date().isoformat()}
+        obj._tick(dt_util.now())
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert not ai and not said

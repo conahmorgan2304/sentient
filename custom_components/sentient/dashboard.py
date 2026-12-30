@@ -140,6 +140,7 @@ FURNITURE = (  # as drawn by sentient-dashboard-house-furniture.js
     "woodfence", "picket", "gardenbench", "hutch", "footstool", "cot", "stonewall", "flowerplanter", "wheeliebin", "trampoline", "gardenswing", "shoerack", "coatstand", "laundrybasket", "kitchenbin",
     "metalrail", "hedge", "greenhouse", "picnictable", "barbecue", "rotaryline", "sunlounger", "waterbutt", "cattree", "officechair",
     "gardentree", "parasol", "gardenstorage", "compostbin", "wheelbarrow", "trellisarch", "littertray", "dressingtable")
+_DECORATIVE_FENCE_HEIGHTS = {"woodfence": 1.5, "picket": .84, "metalrail": 1.24, "stonewall": .89}
 FLOORS = ("boards", "herringbone", "tiles", "checks", "hexagons", "carpet", "stripes", "marble", "plain", "photo")  # what a room's floor can be
 WALLS = ("plain", "stripes", "bricks", "panels", "tiles", "dots", "photo")
 GROUND = ("grass", "paving", "blocks", "decking", "gravel", "asphalt", "soil", "photo")  # what a garden's ground can be
@@ -349,6 +350,12 @@ def clean_plan(plan: dict[str, Any], *, validate_outline: bool = True) -> dict[s
                     item["rail"] = one_of(row["rail"], RAILS)
         elif row.get("turn"):
             item["turn"] = int(number(row["turn"], 0, 7))
+        # An optional visual height belongs only to the four decorative fence
+        # types. Original saved plans keep the same model and omit this field.
+        if item["kind"] in _DECORATIVE_FENCE_HEIGHTS and "height" in row:
+            height = number(row["height"], .2, 3)
+            if height != _DECORATIVE_FENCE_HEIGHTS[item["kind"]]:
+                item["height"] = height
         if row.get("undevice") and not row.get("device"):  # told to work with nothing, so nothing is looked for
             item["undevice"] = 1
         for key, allowed in (("device", _DEVICE), ("start", _START)):

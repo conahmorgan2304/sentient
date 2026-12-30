@@ -2570,5 +2570,16 @@
  "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Επιλέξτε έγκυρη γωνία κήπου που διατηρεί ελεύθερα τα υπάρχοντα επίπεδα, τις πύλες και τα εξαρτήματα.",
  "Turn on {a}? It's off now.": "Να ενεργοποιήσω το {a}; Είναι απενεργοποιημένο τώρα.",
  "Turn off {a}? It's on now.": "Να απενεργοποιήσω το {a}; Είναι ενεργοποιημένο τώρα.",
- "The setting change is queued, not saved yet.": "Η αλλαγή ρύθμισης βρίσκεται σε αναμονή και δεν έχει αποθηκευτεί ακόμα."
+ "The setting change is queued, not saved yet.": "Η αλλαγή ρύθμισης βρίσκεται σε αναμονή και δεν έχει αποθηκευτεί ακόμα.",
+ "Change this setting on the Settings page.": "Αλλάξτε αυτή τη ρύθμιση στη σελίδα Ρυθμίσεις.",
+ "Decorative model height only; this does not assess real fence safety.": "Μόνο το ύψος του διακοσμητικού μοντέλου· δεν αξιολογεί την ασφάλεια του πραγματικού φράχτη.",
+ "Fence height (m)": "Ύψος φράχτη (m)",
+ "Apply height": "Εφαρμογή ύψους",
+ "Reset height": "Επαναφορά ύψους",
+ "Choose a fence height between 0.2 and 3 metres.": "Επιλέξτε ύψος φράχτη μεταξύ 0,2 και 3 μέτρων.",
+ "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.": "Ορίστε το διακοσμητικό ύψος των υπαρχόντων φρακτών και τοίχων του κήπου χωρίς να αλλάξετε το αποτύπωμά τους στο έδαφος ή τις παλιές διατάξεις.",
+ "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "Οι ειδοποιήσεις κάμερας διατηρούν τα αρχικά στοιχεία των αισθητήρων αν αλλάξει η εγγραφή ή η πηγή κατά την ανάλυση με AI.",
+ "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "Οι ρυθμίσεις που παρέχουν πρόσθετο έλεγχο συσκευών, εξωτερική πρόσβαση ή κοινοποίηση ιδιωτικών δεδομένων αλλάζουν μόνο στη σελίδα Ρυθμίσεις.",
+ "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "Η προγραμματισμένη πρόβλεψη δεν επαναλαμβάνει αίτημα AI μετά από επανεκκίνηση ή διόρθωση του ρολογιού την ίδια ημέρα.",
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Οι απαντήσεις εκτός σύνδεσης που τεκμηριώνονται άμεσα από διατηρημένα αρχεία επισκεπτών δεν θεωρούνται πλέον ατεκμηρίωτες εικασίες."
 }

@@ -405,13 +405,18 @@ class CameraSecurity:
         try:
             if not self._valid(stamp, sensor):
                 return
-            local = dt_util.as_local(when or dt_util.utcnow())
+            when = when or dt_util.utcnow()
+            local = dt_util.as_local(when)
             camera = camera_for(self.hass, sensor)
             looked = None
             if camera and self._calm(rt, reason):
                 looked = await self._look_first(rt, camera, stamp, sensor, when)
                 if not self._valid(stamp, sensor):
                     return
+                if (looked is not None and looked[2].get("_snapshot_used") is True
+                        and not rt.security_events.match_current(camera, when, looked[2])):
+                    # Keep the sensor report; a stale result must not suppress it or trigger a second paid look.
+                    looked = (None, None, looked[2])
                 if (looked is not None and looked[0] is False and looked[2].get("_snapshot_used") is True
                         and self._calm(rt, reason)):
                     # Not an alert, and not counted as one: the next person reported there is looked at again.
@@ -541,7 +546,13 @@ class CameraSecurity:
             return
         events = getattr(rt, "security_events", None)
         event_mode = events is not None and events.on(CONF_EVENT_EVIDENCE)
-        event = await events.async_match(camera, when or dt_util.utcnow()) if event_mode else None
+        # A recorded picture checked before the alert belongs to that one
+        # event. A second asynchronous match could select a different event.
+        recorded = looked[2] if looked is not None else None
+        if recorded and recorded.get("_snapshot_used"):
+            event = recorded if event_mode and events.match_current(camera, when, recorded) else None
+        else:
+            event = await events.async_match(camera, when) if event_mode else None
         if not self._valid(stamp, sensor):
             return
         if event is not None:
@@ -555,7 +566,7 @@ class CameraSecurity:
             )
         if looked is not None:  # looked at before the alert went: what was seen is already on it
             seen, detail, recorded = looked
-            if event is not None and detail and seen is True and recorded and recorded.get("_snapshot_used"):
+            if event is not None and event is recorded and detail and seen is True and recorded.get("_snapshot_used"):
                 events.analysis(event["id"], camera, {"summary": detail})
             return
         if self.options.get(CONF_CAMSEC_DESCRIBE) and rt.watches.spend("security"):
@@ -563,6 +574,8 @@ class CameraSecurity:
                 seen, detail = await self._describe(camera, lambda: self._valid(stamp, sensor), event)
             else:
                 seen, detail = await self._describe(camera, lambda: self._valid(stamp, sensor))
+            if event and event.get("_snapshot_used") and not events.match_current(camera, when, event):
+                return  # the alert already went; do not add stale image evidence
             if seen is False:
                 detail = ("No person was visible in the matched event snapshot; the sensor detection is unverified."
                           if event and event.get("_snapshot_used") else

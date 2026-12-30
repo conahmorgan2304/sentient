@@ -2570,5 +2570,16 @@
  "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "既存の地面の段差、門、設備を塞がない、有効な庭の角を選んでください。",
  "Turn on {a}? It's off now.": "{a}をオンにしますか？現在はオフです。",
  "Turn off {a}? It's on now.": "{a}をオフにしますか？現在はオンです。",
- "The setting change is queued, not saved yet.": "設定の変更は待機中で、まだ保存されていません。"
+ "The setting change is queued, not saved yet.": "設定の変更は待機中で、まだ保存されていません。",
+ "Change this setting on the Settings page.": "この設定は設定ページで変更してください。",
+ "Decorative model height only; this does not assess real fence safety.": "装飾モデルの高さのみです。実際のフェンスの安全性を評価するものではありません。",
+ "Fence height (m)": "フェンスの高さ（m）",
+ "Apply height": "高さを適用",
+ "Reset height": "高さをリセット",
+ "Choose a fence height between 0.2 and 3 metres.": "フェンスの高さを0.2～3メートルから選んでください。",
+ "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.": "既存の庭のフェンスや壁の装飾上の高さを、地面上の占有範囲や以前のレイアウトを変えずに設定できます。",
+ "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "AI分析中に録画や情報源が変わっても、カメラの警告は元のセンサーの証拠を保持します。",
+ "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "追加の機器制御、外部アクセス、個人情報の共有を許可する設定は、設定ページでのみ変更できます。",
+ "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "予定された予測機能は、同じ日の再起動や時計の補正後にAIへの要求を繰り返しません。",
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "保存されている訪問者の記録によって直接裏付けられるオフラインの回答は、根拠のない推測と見なされなくなります。"
 }

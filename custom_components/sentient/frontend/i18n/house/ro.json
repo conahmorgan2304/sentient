@@ -2570,5 +2570,16 @@
  "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Alegeți un colț valid al grădinii care să lase libere nivelurile, porțile și elementele existente.",
  "Turn on {a}? It's off now.": "Activez {a}? Acum este dezactivat.",
  "Turn off {a}? It's on now.": "Dezactivez {a}? Acum este activat.",
- "The setting change is queued, not saved yet.": "Modificarea setării este în așteptare și nu a fost salvată încă."
+ "The setting change is queued, not saved yet.": "Modificarea setării este în așteptare și nu a fost salvată încă.",
+ "Change this setting on the Settings page.": "Modifică această setare pe pagina Setări.",
+ "Decorative model height only; this does not assess real fence safety.": "Doar înălțimea modelului decorativ; nu evaluează siguranța gardului real.",
+ "Fence height (m)": "Înălțimea gardului (m)",
+ "Apply height": "Aplicați înălțimea",
+ "Reset height": "Resetați înălțimea",
+ "Choose a fence height between 0.2 and 3 metres.": "Alegeți o înălțime a gardului între 0,2 și 3 metri.",
+ "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.": "Setează înălțimea decorativă a gardurilor și zidurilor de grădină existente fără a le modifica amprenta la sol sau planurile vechi.",
+ "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "Alertele camerelor păstrează dovezile originale de la senzori dacă înregistrarea sau sursa se schimbă în timpul analizei cu IA.",
+ "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "Setările care acordă control suplimentar al dispozitivelor, acces extern sau partajarea datelor private pot fi modificate numai pe pagina Setări.",
+ "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "Previziunea programată nu repetă o solicitare către IA după o repornire sau o corectare a ceasului în aceeași zi.",
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Răspunsurile offline susținute direct de înregistrările păstrate ale vizitatorilor nu mai sunt considerate presupuneri nefondate."
 }

@@ -2570,5 +2570,16 @@
  "Choose a valid garden corner that keeps existing levels, gates and fittings clear.": "Scegli un angolo del giardino valido che lasci liberi i livelli, i cancelli e gli elementi installati esistenti.",
  "Turn on {a}? It's off now.": "Attivare {a}? Al momento è disattivato.",
  "Turn off {a}? It's on now.": "Disattivare {a}? Al momento è attivato.",
- "The setting change is queued, not saved yet.": "La modifica dell'impostazione è in coda e non è ancora stata salvata."
+ "The setting change is queued, not saved yet.": "La modifica dell'impostazione è in coda e non è ancora stata salvata.",
+ "Change this setting on the Settings page.": "Modifica questa impostazione nella pagina Impostazioni.",
+ "Decorative model height only; this does not assess real fence safety.": "Solo altezza del modello decorativo; non valuta la sicurezza della recinzione reale.",
+ "Fence height (m)": "Altezza della recinzione (m)",
+ "Apply height": "Applica altezza",
+ "Reset height": "Ripristina altezza",
+ "Choose a fence height between 0.2 and 3 metres.": "Scegli un’altezza della recinzione tra 0,2 e 3 metri.",
+ "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.": "Imposta l’altezza decorativa di recinzioni e muri del giardino esistenti senza modificare il loro ingombro a terra o le vecchie planimetrie.",
+ "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "Gli avvisi delle telecamere conservano le prove originali dei sensori se la registrazione o la fonte cambia durante l’analisi con l’IA.",
+ "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "Le impostazioni che concedono ulteriore controllo dei dispositivi, accesso esterno o condivisione di dati privati possono essere modificate solo nella pagina Impostazioni.",
+ "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "La previsione programmata non ripete una richiesta all’IA dopo un riavvio o una correzione dell’orologio nello stesso giorno.",
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Le risposte offline supportate direttamente dai registri dei visitatori conservati non contano più come supposizioni prive di prove."
 }
