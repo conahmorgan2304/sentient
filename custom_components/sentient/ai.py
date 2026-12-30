@@ -18,6 +18,7 @@ from __future__ import annotations
 import asyncio
 from collections import deque
 from contextvars import ContextVar
+from contextlib import contextmanager
 from time import monotonic
 from datetime import timedelta
 import logging
@@ -112,6 +113,7 @@ class AIGate:
         self._routing_last_seen: dict[str, float] = {}
         self._last_route = {"switched": False, "reason": "default_provider"}
         self._routing_alternative_busy = False  # at most one automatic background job at a time
+        self._foreground_turns = 0  # concurrent real conversation entries; never persisted
         self.backup_today = 0  # jobs the backup AI Task answered today (the usual one didn't)
         self._usual_tried = 0.0  # monotonic time the usual AI was last tried while it was failing
 
@@ -401,8 +403,25 @@ class AIGate:
         return await self.hass.services.async_call(
             "ai_task", "generate_data", data, blocking=True, return_response=True)
 
+    @contextmanager
+    def foreground_turn(self):
+        """A real Assist conversation, even on clients without a satellite entity."""
+        self._foreground_turns += 1
+        try:
+            if self._foreground_turns == 1:
+                # Do not wait for the runner: only the managed, interruptible
+                # trial/draft may be cancelled, never the foreground provider.
+                trial = self.background_trial
+                task = trial.task
+                if task is not None and not task.done() and not task.cancelling():
+                    trial.skip("interrupted_by_voice")
+                    trial.cancel()
+            yield
+        finally:
+            self._foreground_turns -= 1
+
     def _voice_active(self):
-        return any(satellite.state in {"listening", "processing", "responding"}
+        return self._foreground_turns > 0 or any(satellite.state in {"listening", "processing", "responding"}
                    for satellite in self.hass.states.async_all("assist_satellite"))
 
     def _alternative_headroom(self):
@@ -613,7 +632,14 @@ class AIGate:
                            cases) -> dict[str, Any]:
         """One try on the backup AI Task. Its failure doesn't count against the usual one."""
         job = {**data, "entity_id": backup}
+        # A backup dispatch is another actual AI service call, whether it
+        # answers or fails. It is not another logical job or a busy retry.
+        self._roll()
+        day = self.day
+        price = self._estimated_price(job)
+        self.service_attempts += 1
         self._record_call(job)
+        self._save()
         try:
             async with asyncio.timeout(timeout):
                 response = await self._async_service(job)
@@ -627,6 +653,10 @@ class AIGate:
             raise AIUnavailable("AI settings or privacy changed; response discarded")
         self._roll()
         self.backup_today += 1
+        if (price is not None and day == self.day and isinstance(response, dict)
+                and response.get("data") is not None):
+            self.estimated_attempts += 1
+            self.estimated_cost += price
         self._record_outcome(job, True, round((monotonic() - started_at) * 1000))
         self._save()
         if cases is not None:

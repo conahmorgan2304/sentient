@@ -2444,6 +2444,9 @@
  "Read exact named-room CO2 and fine-particle sensor readings locally, without guessing what the air is like.": "이름으로 지정한 방의 CO2 및 미세입자 센서 측정값을 공기 상태를 추측하지 않고 로컬에서 정확히 읽습니다.",
  "Add shoe racks, coat stands, laundry baskets, kitchen bins, metal rail fences, hedges, greenhouses and picnic tables to the 3D house.": "3D 집에 신발 선반, 스탠드형 옷걸이, 빨래 바구니, 주방 쓰레기통, 금속 난간 울타리, 생울타리, 온실, 피크닉 테이블을 추가하세요.",
  "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "냉난방 모드에서 단일 설정값을 보고하는 온도 조절기에서 이제 정확한 목표 온도를 로컬로 읽을 수 있습니다.",
+ "Appliance completion estimates now learn only from uninterrupted observed runs and do not inherit another device’s history.": "가전제품의 완료 시간 예측은 이제 중단 없이 관찰된 작동 주기에서만 학습하고 다른 기기의 이력을 물려받지 않습니다.",
+ "Saved Frigate review evidence is invalidated when later reports remove or replace its detection.": "이후 보고에서 해당 감지가 삭제되거나 대체되면 저장된 Frigate 검토 증거가 무효화됩니다.",
+ "Optional local AI background work yields to active conversations, including typed and mobile Assist.": "선택 사항인 로컬 AI 백그라운드 작업은 텍스트 및 모바일 Assist를 포함한 진행 중인 대화에 우선권을 양보합니다.",
  "Frigate review: {a}": "Frigate 검토: {a}",
  "Saved review for the matched event, not a new clip look · after: {a}": "일치하는 이벤트의 저장된 검토이며, 클립을 새로 확인한 결과가 아닙니다 · 이후: {a}"
 }

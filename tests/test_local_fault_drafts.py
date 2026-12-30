@@ -171,3 +171,32 @@ async def test_unconfirmed_alternative_is_not_selected(hass, cost):
         assert await rt.writeups.async_look()
     assert service.await_count == 1 and service.await_args.args[0]["entity_id"] == PRIMARY
     assert not rt.writeups.listing()[0].get("local_draft")
+
+
+async def test_typed_conversation_cancels_real_fault_draft_without_cloud_retry(hass):
+    from tests.test_voice_sessions_control import agent, request, response
+
+    rt = await _ready(hass)
+    obj, agent_rt = agent(hass, rt.ai.options)
+    agent_rt.ai = rt.ai
+    started = asyncio.Event()
+
+    async def service(data):
+        assert data["entity_id"] == LOCAL
+        started.set()
+        await asyncio.Future()
+
+    async def process(user_input):
+        assert rt.ai._voice_active()
+        return response("Ready")
+
+    with patch.object(rt.ai, "_async_service", AsyncMock(side_effect=service)) as call, \
+            patch.object(obj, "_process_streaming_aware", side_effect=process):
+        draft = asyncio.create_task(rt.writeups.async_look())
+        await asyncio.wait_for(started.wait(), 2)
+        await obj.async_process(request("What is happening?"))
+        assert await asyncio.wait_for(draft, 2) is None
+        call.assert_awaited_once()
+    assert not rt.writeups.items
+    assert not rt.ai._voice_active() and not rt.ai._routing_alternative_busy
+    assert rt.ai.background_trial.recovery_until > 0

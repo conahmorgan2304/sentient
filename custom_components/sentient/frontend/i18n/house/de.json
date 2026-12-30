@@ -2444,6 +2444,9 @@
  "Read exact named-room CO2 and fine-particle sensor readings locally, without guessing what the air is like.": "Lies die CO2- und Feinstaubmesswerte eines genau benannten Raums lokal aus, ohne die Luftqualität zu erraten.",
  "Add shoe racks, coat stands, laundry baskets, kitchen bins, metal rail fences, hedges, greenhouses and picnic tables to the 3D house.": "Ergänze das 3D-Haus um Schuhregale, Garderobenständer, Wäschekörbe, Küchenabfalleimer, Metallzäune, Hecken, Gewächshäuser und Picknicktische.",
  "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Thermostate, die im Heiz- und Kühlmodus einen einzigen Sollwert melden, liefern nun lokal den korrekten Zieltemperaturwert.",
+ "Appliance completion estimates now learn only from uninterrupted observed runs and do not inherit another device’s history.": "Schätzungen zum Abschluss von Gerätevorgängen lernen jetzt nur aus lückenlos beobachteten Abläufen und übernehmen keine Verlaufsdaten anderer Geräte.",
+ "Saved Frigate review evidence is invalidated when later reports remove or replace its detection.": "Gespeicherte Nachweise aus Frigate-Auswertungen werden ungültig, wenn spätere Meldungen die zugehörige Erkennung entfernen oder ersetzen.",
+ "Optional local AI background work yields to active conversations, including typed and mobile Assist.": "Optionale lokale KI-Hintergrundaufgaben geben aktiven Unterhaltungen den Vorrang, auch bei Texteingaben und mobiler Assist-Nutzung.",
  "Frigate review: {a}": "Frigate-Auswertung: {a}",
  "Saved review for the matched event, not a new clip look · after: {a}": "Gespeicherte Auswertung des passenden Ereignisses, keine erneute Clipsichtung · nach: {a}"
 }

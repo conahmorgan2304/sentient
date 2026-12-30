@@ -258,7 +258,8 @@ async def test_a_gap_partway_through_is_the_same_run(hass, freezer, gap):
         hass.states.async_set(entity, "in_use")
         freezer.tick(timedelta(minutes=10))
         hass.states.async_set(entity, "program_ended")
-        assert app.runs[entity] == [30.0]
+        assert entity not in app.runs  # completion is still reported, but the interrupted duration is unverified
+        assert app.last[entity]["minutes"] is None
     finally:
         app.async_stop()
 

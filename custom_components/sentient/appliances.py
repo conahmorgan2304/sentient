@@ -143,6 +143,8 @@ class Appliances:
         self.forecast_errors: dict[str, list[float]] = {}
         self._start_forecasts: dict[str, StartForecast] = {}
         self.forecast_outcomes: dict[str, list[dict[str, Any]]] = {}
+        self.history_sources: dict[str, str | None] = {}
+        self.history_legacy: dict[str, dict[str, int]] = {}
         self._uncertain_run: set[str] = set()
         self._unsubs: list = []
         self._ready = False
@@ -166,7 +168,10 @@ class Appliances:
         data = await self._store.async_load() or {}
         if not self._unsubs or self._unsubs[0] is not listener:
             return
-        self.runs = {k: list(v) for k, v in (data.get("runs") or {}).items()}
+        saved_runs = data.get("runs")
+        self.runs = {entity: [value for raw in values[-KEEP_RUNS:]
+                              if (value := finite_float(raw)) is not None and value > 0]
+                     for entity, values in saved_runs.items() if isinstance(values, list)} if isinstance(saved_runs, dict) else {}
         self.running = dict(data.get("running") or {})
         saved_errors = data.get("forecast_errors") or {}
         self.forecast_errors = {
@@ -190,6 +195,7 @@ class Appliances:
         self.last = dict(data.get("last") or {})
         # "stuck" (1.12.9): the old "errors" counted every pause away from the dock (remote control), so they're dropped
         self.errors = {k: list(v) for k, v in (data.get("stuck") or {}).items()}
+        self._load_history_bindings(data)
         self._unsubs.append(async_track_time_interval(self.hass, self._tick, timedelta(minutes=1)))
         # anything that stopped while Home Assistant was off
         for entity_id in list(self.running):
@@ -218,6 +224,8 @@ class Appliances:
         self._store.async_delay_save(lambda: {"runs": self.runs, "running": self.running, "last": self.last,
                                                "stuck": self.errors, "forecast_errors": self.forecast_errors,
                                                "forecast_outcomes": self.forecast_outcomes,
+                                               "history_sources": self.history_sources,
+                                               "history_legacy": self.history_legacy,
                                                "pending_forecasts": {entity: asdict(forecast)
                                                                      for entity, forecast in self._start_forecasts.items()}}, 5)
 
@@ -291,10 +299,14 @@ class Appliances:
     @callback
     def _registry_changed(self, event: Event) -> None:
         data = event.data
-        former_id = data.get("old_entity_id")
-        for entity_id in (data.get("entity_id"), former_id):
-            if (forecast := self._start_forecasts.get(entity_id)) is not None and forecast.source != self._source(entity_id):
-                self._invalidate_forecast(entity_id)
+        former_id, entity_id = data.get("old_entity_id"), data.get("entity_id")
+        if former_id and entity_id and former_id in self.history_sources:
+            self._rename_history(former_id, entity_id)
+        for changed in (entity_id, former_id):
+            if changed and changed in self.history_sources:
+                self._ensure_history_source(changed)
+            if (forecast := self._start_forecasts.get(changed)) is not None and forecast.source != self._source(changed):
+                self._invalidate_forecast(changed)
         if self._handled is None:
             return
         if data["action"] == "update" and not former_id and not {"device_id", "disabled_by"} & data["changes"].keys():
@@ -345,9 +357,22 @@ class Appliances:
             return None
         return (getattr(device, "name_by_user", None) or getattr(device, "name", None) or "").strip() or None
 
-    def _durations(self, entity_id: str) -> list[float]:
+    def _all_durations(self, entity_id: str) -> list[float]:
+        if not self._history_matches(entity_id):
+            return []
         return [value for raw in self.runs.get(entity_id, ())[-KEEP_RUNS:]
                 if (value := finite_float(raw)) is not None and value > 0]
+
+    def duration_samples(self, entity_id: str) -> list[float]:
+        """Verified-source, observed start and end durations for wear comparisons."""
+        legacy = self.history_legacy.get(entity_id, {}).get("runs", 0)
+        return self._all_durations(entity_id)[legacy:]
+
+    def _durations(self, entity_id: str) -> list[float]:
+        # Retain earlier estimates during migration, explicitly labelled. Prefer observed
+        # uninterrupted durations as soon as there are enough; never train wear on legacy.
+        observed = self.duration_samples(entity_id)
+        return observed if len(observed) >= MIN_FORECAST_RUNS else self._all_durations(entity_id)
 
     def usual(self, entity_id: str) -> float | None:
         runs = self._durations(entity_id)
@@ -359,6 +384,109 @@ class Appliances:
             return None
         identity = (entry.id, entry.unique_id, entry.platform, entry.config_entry_id, entry.device_id)
         return hashlib.sha256(repr(identity).encode()).hexdigest()
+
+    def _history_matches(self, entity_id: str) -> bool:
+        # No binding yet (e.g. a new appliance) is not evidence of replacement.
+        return entity_id not in self.history_sources or self.history_sources[entity_id] == self._source(entity_id)
+
+    def _clear_learning(self, entity_id: str) -> None:
+        self._invalidate_forecast(entity_id)
+        self.runs.pop(entity_id, None)
+        self.forecast_errors.pop(entity_id, None)
+        self.history_legacy.pop(entity_id, None)
+        self.errors.pop(entity_id, None)  # a new appliance must not inherit old stuck incidents
+        self.last.pop(entity_id, None)
+        self._warned.discard(entity_id)
+
+    def _load_history_bindings(self, data: dict[str, Any]) -> None:
+        raw = data.get("history_sources")
+        self.history_sources = {entity: source for entity, source in raw.items() if _valid_source(source)} if isinstance(raw, dict) else {}
+        self.history_legacy = {}
+        old = data.get("history_legacy")
+        old = old if isinstance(old, dict) else {}
+        entities = set(self.runs) | self.forecast_errors.keys() | self.forecast_outcomes.keys() | self.running.keys() | self.errors.keys()
+        for entity in entities:
+            current = self._source(entity)
+            runs, errors = self.runs.get(entity, []), self.forecast_errors.get(entity, [])
+            if entity not in self.history_sources:
+                # Older releases did not bind their aggregate samples. Retain them, visibly
+                # marked legacy, except where the old outcome records prove a source changed.
+                seen = {row["source"] for row in self.forecast_outcomes.get(entity, []) if row.get("source") is not None}
+                if len(seen) > 1 or current is not None and seen and current not in seen:
+                    self._clear_learning(entity)
+                    self.history_sources[entity] = current
+                    continue
+                self.history_sources[entity] = current if current is not None else next(iter(seen), None)
+                self.history_legacy[entity] = {"runs": len(runs), "errors": len(errors)}
+            else:
+                counts = old.get(entity)
+                if isinstance(counts, dict):
+                    self.history_legacy[entity] = {
+                        key: min(len(values), max(0, counts.get(key, 0))) if type(counts.get(key)) is int else 0
+                        for key, values in (("runs", runs), ("errors", errors))}
+                self._ensure_history_source(entity)
+
+    def _ensure_history_source(self, entity_id: str) -> bool:
+        current = self._source(entity_id)
+        if entity_id not in self.history_sources:
+            # A registry rename can also happen while Sentient is unloaded. The same
+            # fingerprint on a new ID proves which old history may safely follow it.
+            if current is not None and (former := next((entity for entity, source in self.history_sources.items()
+                                                       if source == current and self._source(entity) != current), None)):
+                self._rename_history(former, entity_id)
+            else:
+                self.history_sources[entity_id] = current
+                self._save()
+            return True
+        old = self.history_sources[entity_id]
+        if old == current:
+            return True
+        if current is None:
+            # Registry removal is not proof of a replacement yet: keep old data hidden and
+            # invalidate the current run, so a later re-registration can prove the identity.
+            self._invalidate_forecast(entity_id)
+            return False
+        if old is None:
+            # No former registry identity: keep the old aggregate as explicitly unverified.
+            self._invalidate_forecast(entity_id)
+            self.history_legacy[entity_id] = {"runs": len(self.runs.get(entity_id, [])),
+                                             "errors": len(self.forecast_errors.get(entity_id, []))}
+        else:
+            self._clear_learning(entity_id)
+        self.history_sources[entity_id] = current
+        self._save()
+        return True
+
+    def _rename_history(self, former: str, entity_id: str) -> None:
+        source = self.history_sources[former]
+        if source is None or source != self._source(entity_id) or entity_id in self.history_sources:
+            return
+        # The registry's stable identity proves a rename, not a different appliance. A run
+        # in progress has lost continuity, but earlier completed samples can safely move.
+        self._invalidate_forecast(former)
+        for records in (self.history_sources, self.history_legacy, self.runs, self.forecast_errors,
+                        self.forecast_outcomes, self.errors, self.last):
+            if former in records:
+                records[entity_id] = records.pop(former)
+        if former in self.running and entity_id not in self.running:
+            self.running[entity_id] = self.running.pop(former)
+            self._uncertain_run.add(entity_id)
+        self._uncertain_run.discard(former)
+        self._warned.discard(former)
+        self._low.pop(former, None)
+        self._paused.pop(former, None)
+        self._save()
+
+    def _add_learning_sample(self, entity_id: str, values: dict[str, list[float]], kind: str,
+                             value: float, keep: int) -> None:
+        rows = values.setdefault(entity_id, [])
+        rows.append(value)
+        excess = max(0, len(rows) - keep)
+        del rows[:-keep]
+        if legacy := self.history_legacy.get(entity_id):
+            legacy[kind] = max(0, legacy.get(kind, 0) - excess)
+            if not any(legacy.values()):
+                self.history_legacy.pop(entity_id)
 
     def _record_outcome(self, entity_id: str, forecast: StartForecast, status: str) -> None:
         rows = self.forecast_outcomes.setdefault(entity_id, [])
@@ -421,11 +549,14 @@ class Appliances:
         if new is None or _plain(new.state) in IGNORED or new.entity_id not in self._watching():
             return
         entity_id, now = new.entity_id, dt_util.utcnow()
+        working = self._working(new)
+        source_ok = self._ensure_history_source(entity_id) if (
+            working or entity_id in self.running or entity_id in self.history_sources
+            or entity_id in self.runs or new.state.lower() in ERROR) else True
         if new.state.lower() in ERROR and (old is None or old.state.lower() not in ERROR):
             self._error(entity_id)
             self.hass.async_create_task(self._async_say(f"{self._friendly(new.entity_id, new.name)} seems to be stuck.", "stuck", entity_id),
                                         eager_start=False)
-        working = self._working(new)
         if new.domain == "vacuum" and new.state.lower() != "idle":
             self._paused.pop(entity_id, None)  # working again (same run) or back on its dock
         if working:
@@ -435,7 +566,7 @@ class Appliances:
                 self._warned.discard(entity_id)
                 self._uncertain_run.discard(entity_id)
                 # First seeing a device already running doesn't establish its start.
-                if not self._forecast_readable(old) or self._working(old) or not self._forecast_readable(new):
+                if not source_ok or not self._forecast_readable(old) or self._working(old) or not self._forecast_readable(new):
                     self._invalidate_forecast(entity_id)
                 elif (estimate := self.usual(entity_id)) is not None:
                     durations = self._durations(entity_id)
@@ -500,6 +631,8 @@ class Appliances:
                     "stuck", entity_id), eager_start=False)
 
     def _finish(self, entity_id: str, ended: datetime) -> None:
+        source_ok = self._ensure_history_source(entity_id)
+        verified = source_ok and entity_id not in self._uncertain_run
         start_id = self.running.pop(entity_id, "") or ""
         started = dt_util.parse_datetime(start_id)
         forecast = self._start_forecasts.pop(entity_id, None)
@@ -514,25 +647,27 @@ class Appliances:
         usual = self.usual(entity_id)
         actual_minutes = ran.total_seconds() / 60
         if forecast is not None:
-            if forecast.start != start_id or forecast.source != self._source(entity_id):
+            if not verified or forecast.start != start_id or forecast.source != self._source(entity_id):
+                verified = False
                 self._record_outcome(entity_id, forecast, "overrun" if forecast.overrun else "unverified")
             else:
                 # Score the prior forecast before adding the actual duration.
                 within = forecast.low <= round(actual_minutes, 1) <= forecast.high
                 self._record_outcome(entity_id, forecast, "within" if within else "outside")
-                errors = self.forecast_errors.setdefault(entity_id, [])
-                errors.append(round(abs(actual_minutes - forecast.estimate), 1))
-                del errors[:-KEEP_FORECAST_ERRORS]
-        self.runs.setdefault(entity_id, []).append(round(actual_minutes, 1))
-        del self.runs[entity_id][:-KEEP_RUNS]
-        self.last[entity_id] = {"ended": ended.isoformat(), "minutes": round(ran.total_seconds() / 60)}
+                self._add_learning_sample(entity_id, self.forecast_errors, "errors",
+                                          round(abs(actual_minutes - forecast.estimate), 1), KEEP_FORECAST_ERRORS)
+        if verified:
+            self._add_learning_sample(entity_id, self.runs, "runs", round(actual_minutes, 1), KEEP_RUNS)
+        # A finish still happened; an unknown start or interrupted run is not an elapsed-time sample.
+        self.last[entity_id] = {"ended": ended.isoformat(), "minutes": round(ran.total_seconds() / 60) if verified else None}
         self._save()
         st = self.hass.states.get(entity_id)
         name = self._friendly(entity_id, st.name if st else entity_id)
         rt = self._rt()
         if rt is not None:
             rt.timeline.add("appliance", f"{name} finished",
-                            f"ran {_mins(ran)}" + (f" (usually {_mins(usual)})" if usual else ""))
+                            f"ran {_mins(ran)}" + (f" (usually {_mins(usual)})" if usual else "")
+                            if verified else "finish reported; run duration not verified")
         # 26 Dec, live: a boiled kettle was announced most of an hour late
         self._stale_after[f"{name}'s finished."] = NEWS_HOURS if ran > LONG_RUN else SHORT_NEWS_HOURS
         self.hass.async_create_task(self._async_say(f"{name}'s finished.", "finished", entity_id), eager_start=False)
@@ -565,7 +700,11 @@ class Appliances:
                 "running": entity_id in self.running, "usual_minutes": round(usual) if usual else None,
                 "runs_seen": len(self._durations(entity_id)),
             }
-            if errors := self.forecast_errors.get(entity_id):
+            current_source = self._history_matches(entity_id)
+            legacy = self.history_legacy.get(entity_id, {})
+            if current_source and any(legacy.values()):
+                item["legacy_learning"] = dict(legacy)
+            if current_source and (errors := self.forecast_errors.get(entity_id)):
                 item["start_forecast_checks"] = len(errors)
                 item["start_forecast_mean_error_minutes"] = round(mean(errors), 1)
             if rows := self.forecast_outcomes.get(entity_id):
@@ -583,7 +722,7 @@ class Appliances:
                 if (minutes := estimate.pop("forecast_minutes", None)) is not None:
                     item["done_about"] = dt_util.as_local(start + timedelta(minutes=minutes)).strftime("%H:%M")
                 item.update(estimate)
-            if last := self.last.get(entity_id):
+            if current_source and (last := self.last.get(entity_id)):
                 item["last_finished"] = dt_util.as_local(dt_util.parse_datetime(last["ended"])).strftime("%a %H:%M")
                 item["last_finished_at"] = last["ended"]
             out.append(item)
@@ -597,6 +736,7 @@ class Appliances:
             f"{a['name']} since {a['started']}"
             + (f", estimated done about {a['done_about']} from {a['forecast_samples']} comparable runs"
                if a.get("done_about") else ", no reliable completion estimate")
+            + (", older run or error records could not be verified" if a.get("legacy_learning") else "")
             + (f" (start estimates missed by {a['start_forecast_mean_error_minutes']:g} min on average"
                f" across {a['start_forecast_checks']} checked runs)" if a.get("start_forecast_checks") else "")
             for a in busy

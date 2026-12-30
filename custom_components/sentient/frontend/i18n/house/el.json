@@ -2444,6 +2444,9 @@
  "Read exact named-room CO2 and fine-particle sensor readings locally, without guessing what the air is like.": "Διαβάστε τοπικά τις ακριβείς μετρήσεις αισθητήρων CO2 και λεπτών σωματιδίων σε δωμάτιο που ορίζετε ονομαστικά, χωρίς εικασίες για την ποιότητα του αέρα.",
  "Add shoe racks, coat stands, laundry baskets, kitchen bins, metal rail fences, hedges, greenhouses and picnic tables to the 3D house.": "Προσθέστε παπουτσοθήκες, καλόγερους, καλάθια απλύτων, κάδους κουζίνας, μεταλλικούς φράκτες με κάγκελα, φυτικούς φράκτες, θερμοκήπια και τραπέζια πικνίκ στο τρισδιάστατο σπίτι.",
  "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Οι θερμοστάτες που αναφέρουν μία μόνο ρύθμιση στη λειτουργία θέρμανσης και ψύξης παρέχουν πλέον τοπικά τη σωστή τιμή της θερμοκρασίας-στόχου.",
+ "Appliance completion estimates now learn only from uninterrupted observed runs and do not inherit another device’s history.": "Οι εκτιμήσεις ολοκλήρωσης των συσκευών μαθαίνουν πλέον μόνο από αδιάλειπτους κύκλους λειτουργίας που παρατηρήθηκαν και δεν κληρονομούν το ιστορικό άλλης συσκευής.",
+ "Saved Frigate review evidence is invalidated when later reports remove or replace its detection.": "Τα αποθηκευμένα στοιχεία αξιολόγησης του Frigate ακυρώνονται όταν μεταγενέστερες αναφορές αφαιρούν ή αντικαθιστούν τη σχετική ανίχνευση.",
+ "Optional local AI background work yields to active conversations, including typed and mobile Assist.": "Οι προαιρετικές τοπικές εργασίες τεχνητής νοημοσύνης στο παρασκήνιο δίνουν προτεραιότητα στις ενεργές συνομιλίες, συμπεριλαμβανομένου του γραπτού και του κινητού Assist.",
  "Frigate review: {a}": "Αξιολόγηση Frigate: {a}",
  "Saved review for the matched event, not a new clip look · after: {a}": "Αποθηκευμένη αξιολόγηση για το αντίστοιχο συμβάν, όχι νέα προβολή του κλιπ · μετά: {a}"
 }

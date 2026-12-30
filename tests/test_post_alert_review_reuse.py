@@ -15,7 +15,8 @@ CAMERA = "camera.gate"
 
 
 @pytest.mark.parametrize("change", ["none", "span", "long", "ongoing", "title", "threat", "multiple", "zones",
-                                    "hidden", "missing_clip", "identity", "sub_label", "verified_label", "uncertain", "conflict", "off",
+                                    "hidden", "missing_clip", "identity", "sub_label", "verified_label", "uncertain", "conflict", "removed_detection", "replaced_detection",
+                                    "stale_update", "other_camera", "other_source", "off",
                                     "expired", "invalidate", "privacy", "guest", "wrong_source", "source_changed", "coverage_changed", "unbound"])
 async def test_exact_review_enrichment_reuses_only_matching_finished_event(hass, tmp_path, freezer, aioclient_mock, change):
     hass.states.async_set(CAMERA, "idle", {"friendly_name": "Gate"})
@@ -60,8 +61,8 @@ async def test_exact_review_enrichment_reuses_only_matching_finished_event(hass,
     elif change == "uncertain":
         metadata["shortSummary"] = "A courier left a parcel and was lingering by the door"
 
-    def message(raw_review):
-        cw._message(SimpleNamespace(payload=json.dumps({"type": "genai", "after": raw_review})))
+    def message(raw_review, kind="genai"):
+        cw._message(SimpleNamespace(payload=json.dumps({"type": kind, "after": raw_review})))
 
     async def service(data):
         if data["task_name"] == "Sentient: clip watch":
@@ -92,6 +93,25 @@ async def test_exact_review_enrichment_reuses_only_matching_finished_event(hass,
             metadata["potential_threat_level"] = 2
             message(review)
             await hass.async_block_till_done()
+        elif change in {"removed_detection", "replaced_detection", "stale_update", "other_camera", "other_source"}:
+            # Same review identity can lose the original detection altogether.
+            # A partial or stale contradictory update still invalidates the
+            # proof; never allow a cached benign interpretation to override it.
+            corrected = {**review, "data": {**review["data"], "detections": []}}
+            if change == "removed_detection":
+                message(corrected, "end")
+            elif change == "replaced_detection":
+                corrected["data"]["detections"] = ["another.event"]
+                message(corrected)
+            elif change == "stale_update":
+                corrected["end_time"] = None
+                message(corrected, "update")
+            elif change == "other_camera":
+                message({**corrected, "camera": "other"})
+            else:
+                assert "skipped" in await cw.async_watch(
+                    {**corrected, "_sentient_origin": "wrong"}, frigate_summary=True)
+            await hass.async_block_till_done()
         elif change == "hidden":
             rt.options["security_event_hidden_zones"] = ["gate/Zone1"]
         elif change == "source_changed":
@@ -108,7 +128,7 @@ async def test_exact_review_enrichment_reuses_only_matching_finished_event(hass,
         elif change == "guest":
             rt.speech.guest_mode = True
 
-        if change == "none":
+        if change in {"none", "removed_detection", "replaced_detection", "stale_update", "other_camera", "other_source"}:
             # Real alert delivery first writes exactly one sensor alert and
             # schedules the background post-alert review for its matched event.
             await rt.camsec._async_alert(SENSOR, "Person reported", reason="night",
@@ -118,7 +138,8 @@ async def test_exact_review_enrichment_reuses_only_matching_finished_event(hass,
             assert len(alerts) == 1 and alerts[0]["event_id"] == raw["id"]
             # Another enrichment request for the identical event cannot
             # duplicate the timeline entry or send another AI call.
-            await rt.clips.async_after_alert(CAMERA, "Person reported", event_id=raw["id"])
+            if change in {"none", "other_camera", "other_source"}:
+                await rt.clips.async_after_alert(CAMERA, "Person reported", event_id=raw["id"])
         elif change == "unbound":
             with patch.object(rt.clips, "async_latest_event", AsyncMock(return_value=raw)):
                 await rt.clips.async_after_alert(CAMERA, "Person reported")
@@ -126,7 +147,7 @@ async def test_exact_review_enrichment_reuses_only_matching_finished_event(hass,
             await rt.clips.async_after_alert(CAMERA, "Person reported", stamp, event_id=raw["id"])
 
         reused = [row for row in rt.timeline.items if row.get("source") == "frigate_review_reuse"]
-        if change == "none":
+        if change in {"none", "other_camera", "other_source"}:
             assert len(reused) == 1 and "Frigate review: A courier left a parcel" in reused[0]["text"]
             assert "not a new clip look" in reused[0]["detail"]
             assert not reused[0].get("alert") and reused[0]["event_link"] == "camera/time candidate"

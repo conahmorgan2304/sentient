@@ -61,6 +61,8 @@ async def test_interrupted_run_never_scores_an_uncertain_outcome(hass, freezer, 
         freezer.tick(timedelta(minutes=40))
         hass.states.async_set(entity, "finished")
         assert entity not in app.forecast_errors
+        assert app.runs[entity] == [30, 40, 50]
+        assert app.last[entity]["minutes"] is None
         # A new, observed start recovers the ordinary estimator.
         hass.states.async_set(entity, "running")
         assert app.listing()[0]["forecast_status"] == "estimated"
@@ -90,10 +92,16 @@ async def test_first_seen_running_and_restart_do_not_claim_a_start(hass, freezer
         freezer.tick(timedelta(minutes=30))
         hass.states.async_set(entity, "finished")
         assert app.forecast_errors[entity] == [3, 5]
+        assert app.runs[entity] == [30, 40, 50]
+        assert current["legacy_learning"] == {"runs": 3, "errors": 2}
+        assert app.duration_samples(entity) == []
         hass.states.async_remove(entity)
         hass.states.async_set(entity, "running")
         assert app.listing()[0]["forecast_status"] == "unknown_progress"
         assert "done_about" not in app.listing()[0]
+        freezer.tick(timedelta(minutes=20))
+        hass.states.async_set(entity, "finished")
+        assert app.runs[entity] == [30, 40, 50]  # first seen already running, no new duration
     finally:
         app.async_stop()
 
@@ -110,6 +118,7 @@ async def test_restored_reading_invalidates_pending_forecast(hass, freezer):
         freezer.tick(timedelta(minutes=40))
         hass.states.async_set(entity, "finished", {"restored": True})
         assert entity not in app.forecast_errors
+        assert app.runs[entity] == [30, 40, 50]
     finally:
         app.async_stop()
 
@@ -219,6 +228,124 @@ async def test_coverage_does_not_transfer_when_source_replaced(hass, freezer, en
         freezer.tick(timedelta(minutes=40))
         hass.states.async_set(entity, "finished")
         assert "start_forecast_outcomes" not in app.listing()[0]
-        assert app.forecast_errors[entity] == [0.0]
+        assert entity not in app.forecast_errors
+        assert entity not in app.runs and app.listing()[0]["usual_minutes"] is None
+        hass.states.async_set(entity, "running")
+        assert app.listing()[0]["forecast_status"] == "learning"
+        freezer.tick(timedelta(minutes=25))
+        hass.states.async_set(entity, "finished")
+        assert app.runs[entity] == [25.0]
+    finally:
+        app.async_stop()
+
+
+async def test_legacy_history_preserved_but_observed_samples_take_over(hass, freezer, hass_storage, entity_registry):
+    entity = entity_registry.async_get_or_create("sensor", "test", "washer_legacy").entity_id
+    hass_storage["sentient.old_learning.appliances"] = {
+        "version": 1, "key": "sentient.old_learning.appliances",
+        "data": {"runs": {entity: [90, 100, 110]}, "forecast_errors": {entity: [20]}}}
+    hass.states.async_set(entity, "off")
+    app = Appliances(hass, "old_learning", {"appliances": [entity]}, lambda: None)
+    await app.async_start()
+    try:
+        assert app.listing()[0]["legacy_learning"] == {"runs": 3, "errors": 1}
+        assert app.listing()[0]["usual_minutes"] == 100
+        assert not app.duration_samples(entity)  # old records do not drive wear comparisons
+        for _ in range(3):
+            hass.states.async_set(entity, "running")
+            freezer.tick(timedelta(minutes=25))
+            hass.states.async_set(entity, "finished")
+        assert app.runs[entity] == [90, 100, 110, 25.0, 25.0, 25.0]
+        assert app.duration_samples(entity) == [25.0] * 3
+        assert app.listing()[0]["usual_minutes"] == 25
+        assert app.listing()[0]["legacy_learning"]["runs"] == 3
+    finally:
+        app.async_stop()
+
+
+async def test_migration_of_proven_replaced_source_does_not_inherit_learning(hass, hass_storage, entity_registry):
+    entity = entity_registry.async_get_or_create("sensor", "test", "old_washer").entity_id
+    hass.states.async_set(entity, "off")
+    original = Appliances(hass, "old_source", {"appliances": [entity]}, lambda: None)
+    old_source = original._source(entity)
+    entity_registry.async_update_entity(entity, new_unique_id="new_washer")
+    hass_storage["sentient.old_source.appliances"] = {
+        "version": 1, "key": "sentient.old_source.appliances",
+        "data": {"runs": {entity: [30, 40, 50]}, "forecast_errors": {entity: [3]},
+                 "forecast_outcomes": {entity: [{"status": "within", "source": old_source}]}}}
+    app = Appliances(hass, "old_source", {"appliances": [entity]}, lambda: None)
+    await app.async_start()
+    try:
+        assert not app.duration_samples(entity)
+        assert "start_forecast_checks" not in app.listing()[0]
+        assert app.listing()[0]["usual_minutes"] is None
+    finally:
+        app.async_stop()
+
+
+async def test_stable_registry_rename_moves_completed_history(hass, freezer, entity_registry):
+    entity = entity_registry.async_get_or_create("sensor", "test", "same_washer").entity_id
+    hass.states.async_set(entity, "off")
+    app = Appliances(hass, "rename_learning", {"appliances": [entity]}, lambda: None)
+    await app.async_start()
+    try:
+        hass.states.async_set(entity, "running")
+        freezer.tick(timedelta(minutes=25))
+        hass.states.async_set(entity, "finished")
+        new = entity_registry.async_update_entity(entity, new_entity_id="sensor.renamed_washer").entity_id
+        assert app.duration_samples(new) == [25]
+        assert entity not in app.runs
+    finally:
+        app.async_stop()
+
+
+async def test_bound_history_keeps_verified_samples_across_restart_but_not_interrupted_run(
+        hass, freezer, hass_storage, entity_registry):
+    entity = entity_registry.async_get_or_create("sensor", "test", "restart_washer").entity_id
+    app = Appliances(hass, "bound_restart", {"appliances": [entity]}, lambda: None)
+    source = app._source(entity)
+    start = (dt_util.utcnow() - timedelta(minutes=40)).isoformat()
+    hass_storage["sentient.bound_restart.appliances"] = {
+        "version": 1, "key": "sentient.bound_restart.appliances",
+        "data": {"runs": {entity: [30, 40, 50]}, "history_sources": {entity: source},
+                 "forecast_errors": {entity: [5]}, "running": {entity: start},
+                 "pending_forecasts": {entity: {"start": start, "estimate": 40, "low": 30,
+                                                "high": 50, "source": source, "overrun": False}}}}
+    hass.states.async_set(entity, "running")
+    await app.async_start()
+    try:
+        assert app.duration_samples(entity) == [30, 40, 50]
+        assert "legacy_learning" not in app.listing()[0]
+        freezer.tick(timedelta(minutes=15))
+        hass.states.async_set(entity, "finished")
+        assert app.duration_samples(entity) == [30, 40, 50]
+        assert app.forecast_errors[entity] == [5]
+        assert app.listing()[0]["start_forecast_outcomes"]["unverified"] == 1
+        assert app.last[entity]["minutes"] is None
+    finally:
+        app.async_stop()
+
+
+async def test_registry_rename_between_reloads_keeps_bound_history(hass, freezer, hass_storage, entity_registry):
+    former = entity_registry.async_get_or_create("sensor", "test", "rename_washer").entity_id
+    app = Appliances(hass, "rename_restart", {}, lambda: None)
+    source = app._source(former)
+    new = entity_registry.async_update_entity(former, new_entity_id="sensor.new_washer").entity_id
+    app.options["appliances"] = [new]
+    hass_storage["sentient.rename_restart.appliances"] = {
+        "version": 1, "key": "sentient.rename_restart.appliances",
+        "data": {"runs": {former: [30, 40, 50]}, "history_sources": {former: source},
+                 "forecast_errors": {former: [5]}}}
+    hass.states.async_set(new, "off")
+    await app.async_start()
+    try:
+        hass.states.async_set(new, "running")
+        assert app.listing()[0]["forecast_samples"] == 3
+        assert app.duration_samples(new) == [30, 40, 50]
+        assert app.forecast_errors[new] == [5]
+        freezer.tick(timedelta(minutes=40))
+        hass.states.async_set(new, "finished")
+        assert app.duration_samples(new) == [30, 40, 50, 40.0]
+        assert former not in app.runs
     finally:
         app.async_stop()

@@ -341,7 +341,7 @@ class ClipWatch:
             review = {**review, "_sentient_origin": origin(binding)}
         source = self._opt(CONF_CLIP_SOURCE, SOURCES)
         if source == "frigate":
-            if kind in {"genai", "end"}:
+            if kind in {"update", "genai", "end"}:
                 self._forget_conflicting_post_alert_review(review, self._post_alert_signature(review, binding))
             self._expect_summary(kind, review)
         if (kind == "end" and source == "sentient") or (kind == "genai" and source == "frigate"):
@@ -555,10 +555,19 @@ class ClipWatch:
         # A later conflicting report (even one held by the ordinary cooldown)
         # must not leave an old benign review eligible for reuse.
         events = (review.get("data") or {}).get("detections")
-        if isinstance(events, list):
-            for event in events:
-                if isinstance(event, str) and (proof := self._post_alert_reviews.get(event)) and proof.signature != signature:
-                    self._post_alert_reviews.pop(event, None)
+        # The review itself may have lost or replaced the original detection.
+        # A partial/corrected update cannot leave that old proof eligible. Scope
+        # the invalidation to the same camera and source: independent reviews
+        # can have identical IDs, especially after a server change.
+        review_id = review.get("id")
+        camera, source = review.get("camera"), review.get("_sentient_origin")
+        if not source:
+            return
+        for event, proof in list(self._post_alert_reviews.items()):
+            if (proof.signature[2:4] == (camera, source)
+                    and (proof.signature[1] == review_id or (isinstance(events, list) and event in events))
+                    and proof.signature != signature):
+                self._post_alert_reviews.pop(event, None)
 
     def _remember_post_alert_review(self, signature, item, stamp):
         from .security_events import CONF_EVENT_EVIDENCE

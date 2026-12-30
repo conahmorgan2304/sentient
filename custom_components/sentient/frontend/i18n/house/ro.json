@@ -2444,6 +2444,9 @@
  "Read exact named-room CO2 and fine-particle sensor readings locally, without guessing what the air is like.": "Citește local valorile exacte ale senzorilor de CO2 și particule fine dintr-o cameră indicată pe nume, fără a ghici calitatea aerului.",
  "Add shoe racks, coat stands, laundry baskets, kitchen bins, metal rail fences, hedges, greenhouses and picnic tables to the 3D house.": "Adaugă în casa 3D pantofare, cuiere de podea, coșuri de rufe, coșuri de gunoi de bucătărie, garduri metalice, garduri vii, sere și mese de picnic.",
  "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Termostatele care raportează o singură setare în modul de încălzire și răcire furnizează acum local valoarea corectă a temperaturii țintă.",
+ "Appliance completion estimates now learn only from uninterrupted observed runs and do not inherit another device’s history.": "Estimările de finalizare ale aparatelor învață acum numai din cicluri observate fără întreruperi și nu moștenesc istoricul altui dispozitiv.",
+ "Saved Frigate review evidence is invalidated when later reports remove or replace its detection.": "Dovezile salvate din verificările Frigate sunt invalidate atunci când rapoarte ulterioare elimină sau înlocuiesc detecția corespunzătoare.",
+ "Optional local AI background work yields to active conversations, including typed and mobile Assist.": "Sarcinile opționale de IA locală din fundal acordă prioritate conversațiilor active, inclusiv celor prin text și din Assist pe mobil.",
  "Frigate review: {a}": "Verificare Frigate: {a}",
  "Saved review for the matched event, not a new clip look · after: {a}": "Verificarea salvată pentru evenimentul corespunzător, nu o nouă vizionare a clipului · după: {a}"
 }

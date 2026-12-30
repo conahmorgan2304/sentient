@@ -948,7 +948,11 @@ class BackedUpAgent(conversation.ConversationEntity):
 
         member_token, personal_token = profiles.CURRENT.set(None), profiles.PERSONAL_TURN.set({})
         started = monotonic()
-        with manager as trace:
+        from .ai import AIGate
+
+        gate = getattr(rt, "ai", None)
+        foreground = gate.foreground_turn() if not synthetic and isinstance(gate, AIGate) else nullcontext()
+        with manager as trace, foreground:
             try:
                 if (misheard := self._misheard(user_input, synthetic, from_assist)) is not None:
                     turn_meta["grounding_outcome"] = "misheard"

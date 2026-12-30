@@ -91,3 +91,38 @@ async def test_the_wizard_suggests_a_local_ai_as_the_backup(hass: HomeAssistant)
         hass.states.async_set(entry.entity_id, "unknown")
     out = suggest(hass, {}, None)
     assert out["ai_task_entity"] == cloud.entity_id and out["backup_ai_task"] == local.entity_id
+
+
+@pytest.mark.parametrize("known_price", [False, True])
+async def test_backup_attempt_meter_counts_success_failure_and_backup_first(hass, known_price):
+    entry = await _setup(hass, ai_task_entity=USUAL, backup_ai_task=LOCAL,
+                         ai_routing_enabled=known_price,
+                         ai_routing_alternative=LOCAL, ai_routing_primary_cost=0.003,
+                         ai_routing_alternative_cost=0.0)
+    down = {USUAL}
+    calls = _providers(hass, down)
+    gate = entry.runtime_data.ai
+    with patch.object(ai_module, "monotonic", return_value=1000.0):
+        await gate.async_call(dict(JOB))
+        assert gate.service_attempts == 2 and gate.retry_attempts == 0
+        assert gate.describe()["cost_today"] == {
+            "estimated_attempts": int(known_price), "unknown_attempts": 2 - int(known_price),
+            "estimated_cost": 0.0 if known_price else None,
+        }
+        for i in range(2):
+            await gate.async_call({**JOB, "instructions": str(i)})
+        assert gate.failing and gate.service_attempts == len(calls) == 6
+        await gate.async_call({**JOB, "instructions": "backup first"})
+        assert calls[-1] == LOCAL and gate.service_attempts == len(calls) == 7
+        down.add(LOCAL)
+        with pytest.raises(AIUnavailable):
+            await gate.async_call({**JOB, "instructions": "both down"})
+    # Failed backup-first, failed usual, then an ordinary failed backup.
+    assert gate.service_attempts == len(calls) == 10
+    assert gate.retry_attempts == 0 and gate.backup_today == 4
+    assert gate.describe()["cost_today"] == {
+        "estimated_attempts": 4 * int(known_price), "unknown_attempts": 10 - 4 * int(known_price),
+        "estimated_cost": 0.0 if known_price else None,
+    }
+    assert gate.observed_performance()["billed_cost"] is None
+    assert gate.describe()["routing_usage"]["today"]["replaced"] == 0

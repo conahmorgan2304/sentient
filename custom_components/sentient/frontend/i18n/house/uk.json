@@ -2444,6 +2444,9 @@
  "Read exact named-room CO2 and fine-particle sensor readings locally, without guessing what the air is like.": "Зчитуйте локально точні показання датчиків CO2 та дрібних частинок у кімнаті, зазначеній за назвою, не здогадуючись про якість повітря.",
  "Add shoe racks, coat stands, laundry baskets, kitchen bins, metal rail fences, hedges, greenhouses and picnic tables to the 3D house.": "Додавайте до 3D-будинку полиці для взуття, підлогові вішалки, кошики для білизни, кухонні смітники, металеві огорожі, живоплоти, теплиці та столи для пікніка.",
  "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Термостати, які повідомляють одне задане значення в режимі нагрівання й охолодження, тепер локально надають правильне значення цільової температури.",
+ "Appliance completion estimates now learn only from uninterrupted observed runs and do not inherit another device’s history.": "Прогнози завершення роботи побутових приладів тепер навчаються лише на безперервно спостережуваних циклах і не успадковують історію іншого пристрою.",
+ "Saved Frigate review evidence is invalidated when later reports remove or replace its detection.": "Збережені докази з перевірок Frigate стають недійсними, коли пізніші звіти видаляють або замінюють відповідне виявлення.",
+ "Optional local AI background work yields to active conversations, including typed and mobile Assist.": "Необов’язкові фонові завдання локального ШІ надають пріоритет активним розмовам, зокрема через текстовий і мобільний Assist.",
  "Frigate review: {a}": "Перевірка Frigate: {a}",
  "Saved review for the matched event, not a new clip look · after: {a}": "Збережена перевірка відповідної події, а не новий перегляд запису · після: {a}"
 }

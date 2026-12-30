@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.23.0": [
+        "Appliance completion estimates now learn only from uninterrupted observed runs and do not inherit another device’s history.",
+        "Saved Frigate review evidence is invalidated when later reports remove or replace its detection.",
+        "Optional local AI background work yields to active conversations, including typed and mobile Assist.",
+    ],
     "2.22.0": [
         "Ask why an exact automation did not run and see its current setting, latest recorded trigger and retained trace evidence.",
         "Read exact named-room CO2 and fine-particle sensor readings locally, without guessing what the air is like.",

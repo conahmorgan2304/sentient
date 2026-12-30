@@ -2444,6 +2444,9 @@
  "Read exact named-room CO2 and fine-particle sensor readings locally, without guessing what the air is like.": "在本機讀取指定房間的二氧化碳及細懸浮微粒感測器的確切讀數，不猜測空氣品質。",
  "Add shoe racks, coat stands, laundry baskets, kitchen bins, metal rail fences, hedges, greenhouses and picnic tables to the 3D house.": "在 3D 房屋中加入鞋架、立式衣帽架、洗衣籃、廚房垃圾桶、金屬欄杆圍欄、樹籬、溫室和野餐桌。",
  "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "在暖氣與冷氣模式下僅回報單一設定值的溫控器，現在可以在本機提供正確的目標溫度讀數。",
+ "Appliance completion estimates now learn only from uninterrupted observed runs and do not inherit another device’s history.": "家電完成時間估算現在僅從無中斷的觀測運行週期中學習，不會沿用其他裝置的歷史記錄。",
+ "Saved Frigate review evidence is invalidated when later reports remove or replace its detection.": "若後續報告移除或取代相關偵測，先前儲存的 Frigate 審查證據將失效。",
+ "Optional local AI background work yields to active conversations, including typed and mobile Assist.": "選用的本機 AI 背景工作會優先讓進行中的對話使用資源，包括文字輸入和行動裝置上的 Assist。",
  "Frigate review: {a}": "Frigate 審查：{a}",
  "Saved review for the matched event, not a new clip look · after: {a}": "相符事件的已儲存審查結果，並非重新檢視片段 · 之後：{a}"
 }
