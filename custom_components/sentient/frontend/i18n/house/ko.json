@@ -2756,5 +2756,6 @@
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "방 안내 방송은 전달 상태를 표시하고, 문·창문·조명에 대한 답변은 더 신뢰할 수 있는 상태 정보를 사용합니다.",
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "날씨 조언은 설정된 동물 관련 측정값을 사용하고, 공기 경고는 재시작 후에도 대기 시간을 기억합니다.",
  "The closed 3D house no longer has a gap between floors.": "닫힌 3D 집의 층 사이에 더 이상 틈이 없습니다.",
- "Lights converted from switches are now included in room and floor light counts without counting them twice.": "스위치에서 변환된 조명이 이제 방과 층의 조명 수에 중복 없이 포함됩니다."
+ "Lights converted from switches are now included in room and floor light counts without counting them twice.": "스위치에서 변환된 조명이 이제 방과 층의 조명 수에 중복 없이 포함됩니다.",
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "닫힌 3D 집의 외벽이 이어지며 방 안내 방송과 대기 중인 스피커 제어의 안정성이 향상되었습니다."
 }

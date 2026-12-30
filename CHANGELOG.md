@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.44.6
+
+- **3D exterior:** hide redundant slab outlines behind the closed shell and remove coincident wall-edge strokes while keeping real stepped ledges. Use continuous wall shading and material coordinates across floors; preserve open floor outlines.
+- **3D room controls:** keep the announcement form mounted through a live redraw while Send is pressed, and keep one request in flight. Idle speakers open details instead of attempting to play an empty queue.
+
 ## 2.44.5
 
 - **Local room and floor lighting:** count an explicitly shared Switch as X light once using its own reported state and registered source link; exclude unshared screens and aggregate wrappers. Missing or conflicting evidence remains unverified.

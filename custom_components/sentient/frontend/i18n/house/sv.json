@@ -2756,5 +2756,6 @@
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "Rumsmeddelanden visar leveransstatus, och svar om dörrar, fönster och lampor använder mer tillförlitliga avläsningar.",
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Väderråd använder konfigurerade djuravläsningar, och luftvarningar minns väntetiden efter omstart.",
  "The closed 3D house no longer has a gap between floors.": "Det stängda 3D-huset har inte längre en glipa mellan våningarna.",
- "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Lampor som omvandlats från strömbrytare räknas nu med per rum och våning utan dubbelräkning."
+ "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Lampor som omvandlats från strömbrytare räknas nu med per rum och våning utan dubbelräkning.",
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Det stängda 3D-huset har en sammanhängande fasad, och rumsmeddelanden och styrning av inaktiva högtalare är mer tillförlitliga."
 }

@@ -13,7 +13,7 @@ import {T} from "./vendor/three-r170.js";
 import {areaIdOf, hostOf, houseOf, inFront, inventory, partOf, picture, pictureOf, spotsOf, squeeze, wallsOf} from "./sentient-dashboard-house-plan.js";
 import {cornersOf, finely, footpaths, holds, walkPast} from "./sentient-dashboard-house-ground.js";
 import {buildFloor, CELLS, CY, figures, sights, glows, H as WALL_HEIGHT, HEED, ICE, Lines, NO_PICTURE, outdoors, perform, pictures, RIDGE, screens, shellOf, STOREY} from "./sentient-dashboard-house-model.js";
-import {costOf, LAMPS as LAMP_KINDS, linksOf, load, metersOf, moonAt, outsideDoors, personSensor, piecesOf, powerOf, reel, roomAt, sunAt, sunColour, sunshine, sunWay, tapOf, visitsOf, working} from "./sentient-dashboard-house-live.js";
+import {costOf, LAMPS as LAMP_KINDS, linksOf, load, metersOf, moonAt, outsideDoors, personSensor, piecesOf, powerOf, reel, roomAt, sunAt, sunColour, sunshine, sunWay, speakerTap, tapOf, visitsOf, working} from "./sentient-dashboard-house-live.js";
 import {STEADY} from "./sentient-dashboard-house-machines.js";
 import {canColour, canDim, canTint, cloudPlaces, escaping, facing, handover, hazardsOf, HUES, inSky, leftOn, moodFor, MOODS, moonShape, musicOf, playersOf, roomFor, roomsSaid, scenesOf, seasonOf, sideOf, skyBand, skyOf, TINTS, troublesOf, waysOut} from "./sentient-dashboard-house-more.js";
 import {createStory, film, partWay, periodName, storySays, whySays, within} from "./sentient-dashboard-house-story.js";
@@ -1332,6 +1332,9 @@ export function createHouse(app) {
       F.u.uDim.value = F.c.d; F.group.visible = F.c.d > .01; F.group.renderOrder = F.f;
       const S = F.shell, slice = cut - F.f * STOREY;
       S.u.uCut.value = slice; S.mesh.visible = S.lines.visible = slice > .02;
+      // Upper floor plate outlines are for the opened model; in the closed
+      // shell they can shine through the wall because of the line depth bias.
+      F.u.uShell.value = S.mesh.visible ? 1 : 0;
       S.u.uLine.value = clamp(slice / (F.f === FL.length - 1 ? WALL_HEIGHT + RIDGE : WALL_HEIGHT), 0, 1) ** 2;
       F.u.uAmb.value = mix(F.u.uAmb.value, lens === "light" ? 1 : .7, k);
       const bright = sunDir?.done || F.u.uSun.value.x ? sunNow.strong * (lens === "light" || focus ? 1 : .35) : 0, sun = sunColour(Math.max(0, sunNow.up));
@@ -1844,9 +1847,9 @@ export function createHouse(app) {
   function roomMore() {   // the rest of a room's panel: how it looks, its music, and a word or a note in it
     if (!live() || focus.out && !lampsIn(focus).length) return "";
     const lamps = lampsIn(focus).filter((lamp) => !DOWN.includes(states()[lamp.id]?.state)), scenes = wants("moods") && !forGuests() ? scenesOf(hass(), focus) : [], row = speakerIn(focus), here = row && states()[row.id];
-    const away = [...playing.values()].filter((one) => one.room !== focus.id && handover(hass(), one, players, focus.id)), to = row && playing.has(focus.id) ? goesTo(row) : [], notes = notesIn(focus);
+    const away = [...playing.values()].filter((one) => one.room !== focus.id && handover(hass(), one, players, focus.id)), to = row && playing.has(focus.id) ? goesTo(row) : [], notes = notesIn(focus), mediaAction = speakerTap(here?.state,here?.attributes);
     return (wants("moods") && (lamps.some((lamp) => canDim(states()[lamp.id])) || scenes.length) ? `<div class="chips">${lamps.some((lamp) => canDim(states()[lamp.id])) ? MOODS.map(([key, name]) => `<button type="button" class="pill" data-mood="${key}">${name}</button>`).join("") : ""}${scenes.map((scene) => `<button type="button" class="pill" data-scene="${esc(scene.id)}">${own(scene.name)}</button>`).join("")}</div>` : "")
-      + (here ? `<div class="tune">${picture("music")}<p><b data-no-i18n>${esc(here.attributes?.media_title || row.name)}</b><small data-no-i18n>${esc(here.attributes?.media_artist || row.name)}</small></p><button type="button" class="round" data-sound="${esc(row.id)}" aria-label="${playing.has(focus.id) ? "Pause" : "Play"}">${picture(playing.has(focus.id) ? "pause" : "play")}</button>${Number.isFinite(here.attributes?.volume_level) ? `<input type="range" min="0" max="100" value="${Math.round(here.attributes.volume_level * 100)}" data-volume="${esc(row.id)}" aria-label="Volume">` : ""}</div>` : "")
+      + (here ? `<div class="tune">${picture("music")}<p><b data-no-i18n>${esc(here.attributes?.media_title || row.name)}</b><small data-no-i18n>${esc(here.attributes?.media_artist || row.name)}</small></p><button type="button" class="round" data-sound="${esc(row.id)}" aria-label="${mediaAction === "pause" ? "Pause" : mediaAction === "play" ? "Play" : "More details"}">${picture(mediaAction === "info" ? "speaker" : mediaAction)}</button>${Number.isFinite(here.attributes?.volume_level) ? `<input type="range" min="0" max="100" value="${Math.round(here.attributes.volume_level * 100)}" data-volume="${esc(row.id)}" aria-label="Volume">` : ""}</div>` : "")
       + (to.length ? `<div class="chips"><span>Move it to</span>${to.map((room) => `<button type="button" class="pill" data-sound-to="${esc(room.id)}">${own(room.name)}</button>`).join("")}</div>` : "")
       + (away.length && !playing.has(focus.id) ? `<div class="chips">${away.map((one) => `<button type="button" class="pill" data-bring="${esc(one.room)}">${picture("music")}<span>Bring the music here from</span> ${own(roomOf(one.room).name)}</button>`).join("")}</div>` : "")
       + (notes.length ? `<ul class="pins">${notes.map((item) => `<li>${picture("pin")}${own(item.text)}<button type="button" data-unpin="${esc(item.id)}" aria-label="${asked("n-" + item.id) ? "Tap again to confirm" : "Remove"}" class="${asked("n-" + item.id) ? "sure" : ""}">×</button></li>`).join("")}</ul>` : "")
@@ -1867,7 +1870,10 @@ export function createHouse(app) {
       + `<div class="chips"><button type="button" class="pill" data-card-info>More details</button>${canAsk() ? `<button type="button" class="pill" data-why="${esc(card)}" data-name="${esc(lamp.name)}">Why?</button>` : ""}<button type="button" class="pill" data-card="">Close</button></div>`;
   }
   const openCard = (id) => { card = id; const lamp = lampOf(id) || blindOf(id); $("card").setAttribute("aria-label", lamp?.name || ""); paint(); };
-  const typing = () => root.activeElement?.closest?.("#open form") && root.activeElement.value;
+  let roomFormPointer = null, roomFormRelease = 0;
+  const typing = () => sendingRoomSpeech || roomFormPointer !== null
+    || performance.now() < roomFormRelease
+    || Boolean(root.activeElement?.closest?.("#open form")?.querySelector("input")?.value);
   let panelOf = null, whyFilm = null;
   const drawn = {}, put = (id, html) => { if (drawn[id] === html) return false; $(id).innerHTML = drawn[id] = html; return true; };
   let holding = false;   // a slider under a finger isn't redrawn: it would be let go
@@ -2120,7 +2126,9 @@ export function createHouse(app) {
     else if (x.scene) { call("scene", "turn_on", {entity_id:x.scene}).catch(failed); fire("lights"); }
     else if (x.soundTo) { if (playing.has(focus?.id)) moveMusic(playing.get(focus.id), roomOf(x.soundTo)); }
     else if (x.bring) { if (playing.has(x.bring)) moveMusic(playing.get(x.bring), focus); }
-    else if (x.sound) { const on = states()[x.sound]?.state === "playing"; call("media_player", on ? "media_pause" : "media_play", {entity_id:x.sound}).catch(failed); fire("media"); }
+    else if (x.sound) { const state = states()[x.sound], what = speakerTap(state?.state,state?.attributes);
+      if (what === "info") return app.info(x.sound);
+      call("media_player", "media_" + what, {entity_id:x.sound}).catch(failed); fire("media"); }
     else if (x.unpin) surely("n-" + x.unpin, () => hass().callWS({type:"sentient/house/note/remove", note:x.unpin}).then(() => { known = known.filter((item) => item.id !== x.unpin); settleKnown(); paint(); }, failed));
     else if ("step" in x) { if (focus) stepIn(focus); }
     else if ("stepBack" in x) { near = false; layout(); paint(); }
@@ -2163,6 +2171,17 @@ export function createHouse(app) {
     }
     fire("lights"); paint();
   }
+  // A live state update between pointerdown and the native submit click
+  // must not replace the room form (especially when focus moves to Send).
+  root.addEventListener("pointerdown", (event) => {
+    roomFormPointer = event.target.closest?.("#open form") ? event.pointerId : null;
+    roomFormRelease = 0;
+  }, true);
+  for (const type of ["pointerup", "pointercancel", "pointerleave"]) root.addEventListener(type, (event) => {
+    if (roomFormPointer !== event.pointerId) return;
+    roomFormPointer = null;
+    roomFormRelease = type === "pointerup" ? performance.now() + 350 : 0;
+  }, true);
   root.addEventListener("submit", (event) => {
     const form = event.target;
     if (!("say" in form.dataset || "pin" in form.dataset)) return;
@@ -2185,7 +2204,10 @@ export function createHouse(app) {
         say(reply?.spoken === true && list(reply.speakers).length === 1
           ? "The speaker accepted the announcement. Playback wasn't verified."
           : ["room_quiet", "quiet_hours", "hushed"].includes(reply?.reason)
-            ? "Held back for quiet hours" : "Speaker delivery wasn't confirmed.", true);
+            ? "Held back for quiet hours"
+            : reply?.reason === "no_speaker" ? "No usable speech destination"
+            : reply?.reason === "delivery_timeout" ? "The speaker request timed out. I couldn't confirm playback, and I haven't retried it."
+            : "Speaker delivery wasn't confirmed.", true);
       }, () => { if (!gone) say("Speaker delivery wasn't confirmed.", true); })
         .finally(() => {
           sendingRoomSpeech = false;

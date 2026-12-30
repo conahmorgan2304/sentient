@@ -167,13 +167,22 @@ export function working(link, state, attributes, run) {
   }
   return state === "on";
 }
+/* Resume only a paused player with supported playback, never start an idle
+   speaker whose queue may be empty. An idle speaker opens its details. */
+export function speakerTap(state, attributes) {
+  const can = attributes?.supported_features;
+  if (["playing", "buffering"].includes(state) && (can == null || can & 1)) return "pause";
+  if (state === "paused" && (can == null || can & 16384)) return "play";
+  return "info";
+}
 /* What a tap on it does: "off", "on", "start" (something else turns it on), or "info" when nothing here can switch it. */
 export function tapOf(link, state, attributes, on) {
   const domain = domainOf(link.id), can = attributes?.supported_features || 0;
   if (BURNS.includes(link.kind) && !on) return "info";   // nobody should set a cooker or a fire going with a stray tap
   if (["rack", "softener", "battery", "car"].includes(link.kind)) return "info";   // nor stop the server
   if (domain === "lawn_mower") return DOWN.includes(state) ? "info" : on ? "park" : "mow";
-  if (link.kind === "speaker" || domain === "vacuum") return DOWN.includes(state) ? "info" : link.kind === "speaker" ? ["playing", "paused", "buffering", "idle", "on"].includes(state) ? on ? "pause" : "play" : "info" : on ? "dock" : "clean";
+  if (link.kind === "speaker") return speakerTap(state, attributes);
+  if (domain === "vacuum") return DOWN.includes(state) ? "info" : on ? "dock" : "clean";
   if (domain === "climate" && ["heater", ...AIRS, ...BURNS].includes(link.kind) && !DOWN.includes(state) && can & (on || state !== "off" ? CLIMATE_OFF : CLIMATE_ON)) return on || state !== "off" ? "off" : "on";
   if (["switch", "fan", "light", "input_boolean", "humidifier"].includes(domain) && !DOWN.includes(state)) return on ? "off" : "on";
   if (domain === "media_player" && !DOWN.includes(state) && can & (on ? CAN_OFF : CAN_ON)) return on ? "off" : "on";

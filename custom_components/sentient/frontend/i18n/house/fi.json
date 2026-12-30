@@ -2756,5 +2756,6 @@
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "Huonekuulutukset näyttävät toimitustilansa, ja ovia, ikkunoita ja valoja koskevat vastaukset käyttävät luotettavampia tilatietoja.",
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Sääneuvot käyttävät määritettyjä eläinten mittauksia, ja ilmanlaatuvaroitukset muistavat odotusajan uudelleenkäynnistyksen jälkeen.",
  "The closed 3D house no longer has a gap between floors.": "Suljetussa 3D-talossa ei enää ole rakoa kerrosten välissä.",
- "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Kytkimistä valoiksi muunnetut laitteet lasketaan nyt huoneiden ja kerrosten valoihin ilman kaksoislaskentaa."
+ "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Kytkimistä valoiksi muunnetut laitteet lasketaan nyt huoneiden ja kerrosten valoihin ilman kaksoislaskentaa.",
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Suljetun 3D-talon julkisivu on yhtenäinen, ja huonekuulutukset sekä käyttämättömien kaiuttimien ohjaus ovat luotettavampia."
 }

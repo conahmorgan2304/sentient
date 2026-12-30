@@ -420,7 +420,7 @@ export function buildFloor(home, f, uni) {
   }
   let part = 0;
   const line = [],
-    L = (a, b, c, al, w = 2) => line.push([a, b, c, al, w, part]);
+    L = (a, b, c, al, w = 2, slab = 0) => line.push([a, b, c, al, w, part, slab]);
   for (const s of walls) {
     const cuts = [[s.a, s.b, 0, CUT]];
     for (const h of s.holes) {
@@ -538,7 +538,7 @@ export function buildFloor(home, f, uni) {
         [c, y, d],
         [a, y, d],
       ];
-      p.forEach((q, i) => L(q, p[(i + 1) % 4], CY, al, w));
+      p.forEach((q, i) => L(q, p[(i + 1) % 4], CY, al, w, f > 0 ? 1 : 0));
     }
     for (const [x, z] of [
       [a, b],
@@ -546,7 +546,7 @@ export function buildFloor(home, f, uni) {
       [c, d],
       [a, d],
     ])
-      L([x, -0.2, z], [x, -0.015, z], CY, 0.5);
+      L([x, -0.2, z], [x, -0.015, z], CY, 0.5, 2, f > 0 ? 1 : 0);
   }
   part = 0;
   for (const { r: [a, b, c, d] } of hollows) L([a, 0, b], [c, 0, b], CY, 0.5), L([a, 0, d], [c, 0, d], CY, 0.5), L([a, 0, b], [a, 0, d], CY, 0.5), L([c, 0, b], [c, 0, d], CY, 0.5);
@@ -937,6 +937,7 @@ export function buildFloor(home, f, uni) {
     uR: { value: Array.from({ length: ROOMS }, () => new T.Vector4()) },
     uH: { value: new Float32Array(ROOMS) },
     uDim: { value: 1 },
+    uShell: { value: 0 },
     uAmb: { value: 1 },
     uPic: uni.uPic || { value: NO_PICTURE },
     uSun: { value: new T.Vector3() },
@@ -973,8 +974,8 @@ export function buildFloor(home, f, uni) {
     mesh = new T.Mesh(geo, mat);
   mesh.frustumCulled = false;
   group.add(mesh);
-  const still = new Lines(line.length + 4, uni, u.uDim);
-  for (const [a, b, c, al, w, which] of line) still.seg(a, b, c, al, w, 0, which);
+  const still = new Lines(line.length + 4, uni, u.uDim, u.uShell);
+  for (const [a, b, c, al, w, which, slab] of line) still.seg(a, b, c, al, w, 0, which, slab);
   still.end();
   group.add(still.mesh);
   const live = new Lines(1400, uni, u.uDim);
@@ -1031,6 +1032,14 @@ export function shellOf(home, f, uni, F) {
     if (p.length > 3) I.push(i, i + 2, i + 3);
   };
   const outer = wallsOf(home, f).filter((s) => s.outer),
+    below = f > 0 ? wallsOf(home, f - 1).filter((s) => s.outer) : [],
+    above = !top ? wallsOf(home, f + 1).filter((s) => s.outer) : [],
+    // Only the visible ledges need an outline. Subtract coincident wall runs
+    // from neighbouring storeys, including partial overlap on irregular plans.
+    exposed = (s, neighbours) => neighbours.reduce((runs, q) => {
+      if (s.o !== q.o || Math.abs(s.c - q.c) > .025 || exteriorSide(s) !== exteriorSide(q)) return runs;
+      return runs.flatMap(([a, b]) => q.b <= a || q.a >= b ? [[a,b]] : [[a,Math.min(b,q.a)],[Math.max(a,q.b),b]].filter(([u,v]) => v-u > .001));
+    }, [[s.a,s.b]]),
     ends = new Map(),
     holes = home.openings
       .filter((o) => !o.inner && rm(o.room)?.f === f && !rm(o.room).out)
@@ -1081,8 +1090,8 @@ export function shellOf(home, f, uni, F) {
       u = b;
     }
     wall(u, B, foot, H);
-    L(p(s.a, H, 0.01), p(s.b, H, 0.01), top ? 0.5 : 0.95, 2.4);
-    L(p(s.a, foot + 0.01, 0.01), p(s.b, foot + 0.01, 0.01), 0.55, 2);
+    for (const [a,b] of exposed(s,above)) L(p(a, H, 0.01), p(b, H, 0.01), top ? 0.5 : 0.95, 2.4);
+    for (const [a,b] of exposed(s,below)) L(p(a, foot + 0.01, 0.01), p(b, foot + 0.01, 0.01), 0.55, 2);
     for (const e of [s.a, s.b]) {
       const q = x ? [e, s.c] : [s.c, e],
         id = q.map((v) => Math.round(v * 20)).join(),
@@ -1199,28 +1208,28 @@ export function shellOf(home, f, uni, F) {
         ["uDoors", doors, 1],
       ].map(([k, look, how]) => [k, { value: look?.colour ? new T.Vector4(...paintOf(look.colour), how) : new T.Vector4(0, 0, 0, 0) }]),
     );
-  const u = { ...uni, uCut: { value: 0 }, uW: { value: Array.from({ length: ROOMS }, () => new T.Vector3()) }, uLine: { value: 0 }, uSun: { value: new T.Vector3() }, uWay: { value: new T.Vector3(0, -1, 0) }, ...painted };
+  const u = { ...uni, uCut: { value: 0 }, uWallY: { value: f * STOREY }, uWallHeight: { value: (home.floors.length - 1) * STOREY + H }, uW: { value: Array.from({ length: ROOMS }, () => new T.Vector3()) }, uLine: { value: 0 }, uSun: { value: new T.Vector3() }, uWay: { value: new T.Vector3(0, -1, 0) }, ...painted };
   const mesh = new T.Mesh(
     g,
     new T.ShaderMaterial({
       side: T.DoubleSide,
       uniforms: u,
       vertexShader: `attribute vec2 aK; attribute vec4 aPaint; varying vec4 vPaint; uniform vec3 uW[${ROOMS}]; varying vec3 vP,vN,vW; varying float vK; void main(){ vP=position; vN=normal; vK=aK.x; vPaint=aPaint; vW=uW[int(aK.y+.5)]; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-      fragmentShader: `varying vec3 vP,vN,vW; varying vec4 vPaint; varying float vK; uniform float uCut; uniform vec3 uSun,uWay; uniform vec4 uWalls,uRoof,uDoors;
+      fragmentShader: `varying vec3 vP,vN,vW; varying vec4 vPaint; varying float vK; uniform float uCut,uWallY,uWallHeight; uniform vec3 uSun,uWay; uniform vec4 uWalls,uRoof,uDoors;
       float h1(vec2 p){ return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5); }
-      vec3 made(vec4 paint){ vec2 p=vec2(abs(vN.x)>.5?vP.z:vP.x,vP.y); vec3 c=paint.rgb;
+      vec3 made(vec4 paint){ vec2 p=vec2(abs(vN.x)>.5?vP.z:vP.x,vP.y+uWallY); vec3 c=paint.rgb;
         if(paint.w<1.5) return c*(.96+.06*h1(floor(p*40.)));
         if(paint.w<2.5){ float r=floor(p.y/.1); vec2 q=vec2(p.x/.3+mod(r,2.)*.5,p.y/.1),g=abs(fract(q)-.5); return c*(.74+.5*h1(floor(q)))*(1.-.5*max(smoothstep(.45,.485,g.x),smoothstep(.36,.46,g.y))); }
         if(paint.w<3.5){ float r=floor(p.y/.24); vec2 q=vec2(p.x/(.34+.2*h1(vec2(r,1.)))+h1(vec2(r,5.)),p.y/.24),g=abs(fract(q)-.5); return c*(.68+.55*h1(floor(q)))*(1.-.5*max(smoothstep(.46,.49,g.x),smoothstep(.44,.48,g.y))); }
         return c*(.55+.45*smoothstep(0.,.18,fract(p.y/.16)))*(.9+.16*h1(vec2(floor(p.y/.16),2.))); }
-      void main(){ if(vP.y>uCut) discard; float lit=.62+.38*abs(vN.x)+.25*max(0.,vN.z); vec3 c=vec3(.004,.030,.040)*lit*(1.-.35*smoothstep(0.,2.4,vP.y))*2.1;
+      void main(){ if(vP.y>uCut) discard; float lit=.62+.38*abs(vN.x)+.25*max(0.,vN.z); float wallY=smoothstep(0.,uWallHeight,vP.y+uWallY); vec3 c=vec3(.004,.030,.040)*lit*(1.-.35*wallY)*2.1;
       if(vK>.5&&vK<1.5){ float y=max(0.,(vP.y-.9)/1.15); c=vec3(.004,.05,.062)*(.6+.8*y)+vW*(.62+.5*(1.-y)); }
       else if(vK>1.5&&vK<2.5){ float r=abs(fract(vP.y/.17)-.5); c=vec3(.004,.034,.044)*(vN.z>0.?1.35:.8)*(.72+.5*smoothstep(.5,.4,r)); }
       else if(vK>2.5&&vK<3.5) c=vec3(.006,.058,.070);
       else if(vK>4.5) c=vec3(.004,.020,.062)*(vN.z>0.?1.6:1.);
       else if(vK>3.5) c=vec3(.003,.024,.032);
       vec4 wallPaint=vPaint.w>.5?vPaint:uWalls;
-      if(vK<.5&&wallPaint.w>.5) c=made(wallPaint)*lit*.62*(1.-.25*smoothstep(0.,2.4,vP.y));
+      if(vK<.5&&wallPaint.w>.5) c=made(wallPaint)*lit*.62*(1.-.25*wallY);
       else if(vK>1.5&&vK<2.5&&(vPaint.w>.5||uRoof.w>.5)) c=(vPaint.w>.5?vPaint.rgb:uRoof.rgb)*(vN.z>0.?.7:.5)*(.72+.5*smoothstep(.5,.4,abs(fract(vP.y/.17)-.5)));
       else if(vK>2.5&&vK<3.5&&uDoors.w>.5) c=uDoors.rgb*.8;
       if(vK<.5||vK>1.5) c+=vec3(.05,.075,.08)*uSun*max(0.,dot(vN,uWay))*(vK>4.5?1.5:vK>1.5&&vK<2.5?.55+.45*smoothstep(.5,.4,abs(fract(vP.y/.17)-.5)):1.);
@@ -1236,7 +1245,7 @@ export function shellOf(home, f, uni, F) {
 
 /* crisp glowing lines, one draw call for the lot */
 export class Lines {
-  constructor(max, uni, dim) {
+  constructor(max, uni, dim, shell = { value: 0 }) {
     this.max = max;
     const g = (this.g = new T.InstancedBufferGeometry());
     g.setAttribute("position", new T.Float32BufferAttribute([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0], 3));
@@ -1245,7 +1254,7 @@ export class Lines {
       ["iA", 3],
       ["iB", 3],
       ["iC", 4],
-      ["iW", 3],
+      ["iW", 4],
     ])
       g.setAttribute(k, (this[k] = new T.InstancedBufferAttribute(new Float32Array(max * n), n)));
     this.mesh = new T.Mesh(
@@ -1258,9 +1267,9 @@ export class Lines {
         blendSrc: T.OneFactor,
         blendDst: T.OneFactor,
         side: T.DoubleSide,
-        uniforms: { ...uni, uDim: dim },
-        vertexShader: `attribute vec3 iA,iB; attribute vec4 iC; attribute vec3 iW; uniform vec2 uRes; uniform float uPx,uOut; varying float vS,vL,vQ; varying vec4 vC; varying float vF; varying vec3 vB;
-        void main(){ vec4 A=projectionMatrix*modelViewMatrix*vec4(iA,1.),B=projectionMatrix*modelViewMatrix*vec4(iB,1.); vec2 s=(B.xy/B.w-A.xy/A.w)*uRes; float l=length(s); vec2 d=l>1e-4?s/l:vec2(1.,0.),n=vec2(-d.y,d.x); vec4 P=mix(A,B,position.x); P.xy+=(n*position.y+d*(position.x*2.-1.)*.3)*iW.x*2.2*uPx/uRes*P.w; P.z-=.0006*P.w; gl_Position=P; vS=position.y; vL=position.x; vC=iC; vF=iW.y; vQ=iW.z<.5||iW.z>2.5?1.:iW.z<1.5?uOut:1.-uOut; vB=vec3(P.y,P.w,iW.z>2.5?1.:0.); }`,
+        uniforms: { ...uni, uDim: dim, uShell: shell },
+        vertexShader: `attribute vec3 iA,iB; attribute vec4 iC,iW; uniform vec2 uRes; uniform float uPx,uOut,uShell; varying float vS,vL,vQ; varying vec4 vC; varying float vF; varying vec3 vB;
+        void main(){ vec4 A=projectionMatrix*modelViewMatrix*vec4(iA,1.),B=projectionMatrix*modelViewMatrix*vec4(iB,1.); vec2 s=(B.xy/B.w-A.xy/A.w)*uRes; float l=length(s); vec2 d=l>1e-4?s/l:vec2(1.,0.),n=vec2(-d.y,d.x); vec4 P=mix(A,B,position.x); P.xy+=(n*position.y+d*(position.x*2.-1.)*.3)*iW.x*2.2*uPx/uRes*P.w; P.z-=.0006*P.w; gl_Position=P; vS=position.y; vL=position.x; vC=iC; vF=iW.y; vQ=(iW.z<.5||iW.z>2.5?1.:iW.z<1.5?uOut:1.-uOut)*(1.-iW.w*uShell); vB=vec3(P.y,P.w,iW.z>2.5?1.:0.); }`,
         fragmentShader: `varying float vS,vL,vF,vQ; varying vec4 vC; varying vec3 vB; uniform float uT,uDim; uniform vec2 uLow; void main(){ float d=abs(vS); float a=(smoothstep(.42,.16,d)+.22*pow(1.-d,2.))*vC.a*uDim; if(vF>.5) a*=.12+1.6*pow(max(0.,1.-abs(fract(vL-uT*vF)-.5)*2.6),3.); a*=vQ; if(vB.z>.5) a*=clamp((vB.x/vB.y-uLow.x)/uLow.y,0.,1.); gl_FragColor=vec4(vC.rgb*a+vec3(a*a*.18),0.); }`,
       }),
     );
@@ -1271,14 +1280,14 @@ export class Lines {
   start() {
     this.n = 0;
   }
-  seg(a, b, c = CY, al = 1, w = 2, flow = 0, part = 0) {
+  seg(a, b, c = CY, al = 1, w = 2, flow = 0, part = 0, slab = 0) {
     const i = this.n;
     if (i >= this.max) return;
     this.n++;
     this.iA.array.set(a, i * 3);
     this.iB.array.set(b, i * 3);
     this.iC.array.set([c[0], c[1], c[2], al], i * 4);
-    this.iW.array.set([w, flow, part], i * 3);
+    this.iW.array.set([w, flow, part, slab], i * 4);
   }
   path(p, c, al, w, flow, part) {
     for (let i = 1; i < p.length; i++) this.seg(p[i - 1], p[i], c, al, w, flow, part);

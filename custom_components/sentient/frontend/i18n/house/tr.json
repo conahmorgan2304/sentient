@@ -2756,5 +2756,6 @@
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "Oda duyuruları iletim durumunu gösterir; kapı, pencere ve ışıklarla ilgili yanıtlar daha güvenilir okumalar kullanır.",
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "Hava durumu önerileri yapılandırılmış hayvan okumalarını kullanır, hava kalitesi uyarıları yeniden başlatmadan sonra bekleme süresini hatırlar.",
  "The closed 3D house no longer has a gap between floors.": "Kapalı 3B evde artık katlar arasında boşluk yok.",
- "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Anahtarlardan dönüştürülen ışıklar artık oda ve kat ışık sayımlarına iki kez sayılmadan dahil ediliyor."
+ "Lights converted from switches are now included in room and floor light counts without counting them twice.": "Anahtarlardan dönüştürülen ışıklar artık oda ve kat ışık sayımlarına iki kez sayılmadan dahil ediliyor.",
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "Kapalı 3B evin dış cephesi kesintisiz, oda anonsları ve boşta olan hoparlör kontrolleri daha güvenilir."
 }

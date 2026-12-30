@@ -2756,5 +2756,6 @@
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.": "ঘরের ঘোষণা পৌঁছানোর অবস্থা দেখায়, আর দরজা, জানালা ও আলো সম্পর্কে উত্তর আরও নির্ভরযোগ্য রিডিং ব্যবহার করে।",
  "Weather advice uses configured animal readings, and air warnings remember their cooldown after a restart.": "আবহাওয়ার পরামর্শ কনফিগার করা প্রাণীর রিডিং ব্যবহার করে এবং পুনরায় চালুর পরেও বায়ু সতর্কতার বিরতি মনে রাখে।",
  "The closed 3D house no longer has a gap between floors.": "বন্ধ 3D বাড়ির তলাগুলির মধ্যে আর ফাঁক নেই।",
- "Lights converted from switches are now included in room and floor light counts without counting them twice.": "সুইচ থেকে রূপান্তরিত আলো এখন ঘর ও তলার আলো গণনায় অন্তর্ভুক্ত, তবে দুবার গণনা করা হয় না।"
+ "Lights converted from switches are now included in room and floor light counts without counting them twice.": "সুইচ থেকে রূপান্তরিত আলো এখন ঘর ও তলার আলো গণনায় অন্তর্ভুক্ত, তবে দুবার গণনা করা হয় না।",
+ "The closed 3D house has a continuous exterior, and room speech and idle speaker controls are more reliable.": "বন্ধ 3D বাড়ির বাইরের দেয়াল এখন অবিচ্ছিন্ন এবং ঘরে কথা বলা ও নিষ্ক্রিয় স্পিকার নিয়ন্ত্রণ আরও নির্ভরযোগ্য।"
 }
