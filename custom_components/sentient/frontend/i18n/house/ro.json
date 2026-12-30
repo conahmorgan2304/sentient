@@ -2420,5 +2420,6 @@
  "Model failure is different from internet loss: hearing and speaking may still work if the cloud is reachable.": "Eșecul modelului diferă de întreruperea internetului: ascultarea și vorbirea pot funcționa în continuare dacă furnizorul cloud este accesibil.",
  "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.": "Poziționează ușile și ferestrele cu precizie pe secțiuni reale de perete, evitând suprapunerile și îmbinările deschise ale camerelor.",
  "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.": "Doctorul configurării explică ce părți ale configurării vocale pot necesita internet și ce dispozitive ar putea risca o nouă întrerupere.",
- "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "Reutilizează dovezile complete și compatibile ale camerelor pentru întrebări neutre despre același clip scurt încheiat."
+ "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "Reutilizează dovezile complete și compatibile ale camerelor pentru întrebări neutre despre același clip scurt încheiat.",
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Termostatele care raportează o singură setare în modul de încălzire și răcire furnizează acum local valoarea corectă a temperaturii țintă."
 }

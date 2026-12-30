@@ -813,10 +813,23 @@ def _answer_thermostat_target(hass, rt, q, readable, now):
         return from_celsius(to_celsius(value, native), shown)
 
     if state.state == "heat_cool":
-        low, high = target("target_temp_low"), target("target_temp_high")
-        if low is None or high is None or low > high:
-            return unavailable
-        return f"The thermostat last reported a target range of {_figure(low, shown)} to {_figure(high, shown)}."
+        from homeassistant.components.climate.const import ClimateEntityFeature
+
+        features = attrs.get("supported_features")
+        scalar_only = (isinstance(features, int) and not isinstance(features, bool) and features >= 0
+                       and bool(features & ClimateEntityFeature.TARGET_TEMPERATURE)
+                       and not bool(features & ClimateEntityFeature.TARGET_TEMPERATURE_RANGE))
+        # Some integrations use heat_cool as an automatic mode but advertise
+        # only a scalar setting (e.g. feature mask 405). Only that declared
+        # capability and the absence of both range values permit using it.
+        if scalar_only:
+            if attrs.get("target_temp_low") is not None or attrs.get("target_temp_high") is not None:
+                return unavailable  # a contradictory/partial range is not a scalar report
+        else:
+            low, high = target("target_temp_low"), target("target_temp_high")
+            if low is None or high is None or low > high:
+                return unavailable
+            return f"The thermostat last reported a target range of {_figure(low, shown)} to {_figure(high, shown)}."
     value = target("temperature")
     if value is None:
         return unavailable

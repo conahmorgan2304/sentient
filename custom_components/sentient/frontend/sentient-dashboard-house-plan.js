@@ -100,6 +100,38 @@ export function openingSlots(home, room, side, width, ignore, walls = wallsOf(ho
   });
 }
 
+/* A wider door style used to grow to fit its wall. Retain that convenience, but
+   only within the same real wall run and without consuming another opening.
+   Prefer the requested width and move the centre as little as possible. */
+export function styleOpeningFit(home, room, opening, requested) {
+  const axis="NS".includes(opening.side)?0:1, start=room.r[axis], length=room.r[axis+2]-start,
+    centre=start+opening.at*length, walls=wallsOf(home,room.f), obstacles=openingObstacles(home,room.f,opening.id),
+    run=openingRuns(home,room,opening.side,walls).find((w)=>centre>=w.a&&centre<=w.b);
+  if(!run||!Number.isFinite(requested)||!Number.isFinite(opening.w)) return null;
+  const attempt=(width)=>{
+    const options=openingSlots(home,room,opening.side,width,opening.id,walls,obstacles)
+      .filter(([lo,hi])=>lo>=run.a&&hi<=run.b).flatMap(([lo,hi])=>{
+        // Saved offsets have four decimal places. Prefer a representable centre
+        // within the available interval, not one that rounds over its edge.
+        const low=Math.ceil((lo-start)/length*10000-1e-8), high=Math.floor((hi-start)/length*10000+1e-8);
+        if(low>high) return [];
+        const at=Math.max(low,Math.min(high,Math.round(opening.at*10000)))/10000;
+        return [{width,at}];
+      });
+    return options.sort((a,b)=>Math.abs(a.at-opening.at)-Math.abs(b.at-opening.at))[0]||null;
+  };
+  const wanted=Math.max(opening.w,Math.min(requested,5)), exact=attempt(wanted);
+  if(exact) return exact;
+  // No shrinking or silently applying a wider style to an opening that cannot
+  // grow at all. Search hundredths of a metre between its saved and ideal size.
+  let low=Math.ceil(opening.w*100+1e-8), high=Math.floor(wanted*100), best=null;
+  while(low<=high) {
+    const mid=Math.floor((low+high)/2), fit=attempt(mid/100);
+    if(fit) {best=fit;low=mid+1;} else high=mid-1;
+  }
+  return best;
+}
+
 /* Split a rectangular indoor section without changing the existing outline. A later wall
    edit can form an alcove or a stepped boundary. Each part shares the original room identity.
    Never cut through an opening: moving its host across a seam must retain its physical position. */

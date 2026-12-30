@@ -2420,5 +2420,6 @@
  "Model failure is different from internet loss: hearing and speaking may still work if the cloud is reachable.": "Mallin vika eroaa internetkatkosta: kuuntelu ja puhe voivat edelleen toimia, jos pilvipalvelu on tavoitettavissa.",
  "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.": "Sijoita ovet ja ikkunat tarkasti todellisiin seinäosuuksiin välttäen päällekkäisyydet ja avoimet huoneenosien liitokset.",
  "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.": "Asennustohtori kertoo, mitkä puheasetusten osat saattavat tarvita internetiä ja mitkä laitteet voivat olla uuden katkoksen vaarassa.",
- "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "Hyödynnä yhteensopivia, kattavia kamerahavaintoja uudelleen neutraaleissa kysymyksissä samasta päättyneestä lyhyestä videoleikkeestä."
+ "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "Hyödynnä yhteensopivia, kattavia kamerahavaintoja uudelleen neutraaleissa kysymyksissä samasta päättyneestä lyhyestä videoleikkeestä.",
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Termostaatit, jotka ilmoittavat lämmitys- ja jäähdytystilassa yhden asetusarvon, antavat nyt paikallisesti oikean tavoitelämpötilan lukeman."
 }

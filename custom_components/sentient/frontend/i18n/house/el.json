@@ -2420,5 +2420,6 @@
  "Model failure is different from internet loss: hearing and speaking may still work if the cloud is reachable.": "Η αποτυχία του μοντέλου διαφέρει από τη διακοπή διαδικτύου: η ακρόαση και η ομιλία ενδέχεται να λειτουργούν αν είναι προσβάσιμο το νέφος.",
  "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.": "Τοποθετήστε πόρτες και παράθυρα με ακρίβεια σε πραγματικά τμήματα τοίχου, αποφεύγοντας επικαλύψεις και ανοιχτές ενώσεις δωματίων.",
  "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.": "Ο γιατρός ρυθμίσεων εξηγεί ποια μέρη της φωνητικής διαμόρφωσης μπορεί να χρειάζονται διαδίκτυο και ποιες συσκευές κινδυνεύουν από νέα διακοπή.",
- "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "Χρησιμοποιήστε ξανά συμβατά, πλήρη στοιχεία από την κάμερα για ουδέτερες ερωτήσεις σχετικά με το ίδιο ολοκληρωμένο σύντομο βίντεο."
+ "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "Χρησιμοποιήστε ξανά συμβατά, πλήρη στοιχεία από την κάμερα για ουδέτερες ερωτήσεις σχετικά με το ίδιο ολοκληρωμένο σύντομο βίντεο.",
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Οι θερμοστάτες που αναφέρουν μία μόνο ρύθμιση στη λειτουργία θέρμανσης και ψύξης παρέχουν πλέον τοπικά τη σωστή τιμή της θερμοκρασίας-στόχου."
 }

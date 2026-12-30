@@ -2420,5 +2420,6 @@
  "Model failure is different from internet loss: hearing and speaking may still work if the cloud is reachable.": "모델 오류는 인터넷 중단과 다릅니다. 클라우드에 접속할 수 있다면 듣기와 말하기가 계속 작동할 수 있습니다.",
  "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.": "문과 창문을 실제 벽 구간에 정확히 배치하고 겹치거나 방이 열린 연결부에 놓이는 것을 방지하세요.",
  "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.": "설정 닥터가 음성 설정 중 인터넷이 필요할 수 있는 부분과 다시 장애가 발생할 위험이 있는 기기를 설명합니다.",
- "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "이미 끝난 동일한 짧은 영상에 대한 중립적인 질문에 호환되는 완전한 카메라 근거를 재사용하세요."
+ "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "이미 끝난 동일한 짧은 영상에 대한 중립적인 질문에 호환되는 완전한 카메라 근거를 재사용하세요.",
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "냉난방 모드에서 단일 설정값을 보고하는 온도 조절기에서 이제 정확한 목표 온도를 로컬로 읽을 수 있습니다."
 }

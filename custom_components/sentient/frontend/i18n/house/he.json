@@ -2420,5 +2420,6 @@
  "Model failure is different from internet loss: hearing and speaking may still work if the cloud is reachable.": "כשל במודל שונה מאובדן האינטרנט: ההאזנה והדיבור עשויים להמשיך אם הענן נגיש.",
  "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.": "מקמו דלתות וחלונות במדויק בקטעי קיר אמיתיים, ללא חפיפות או חיבורים פתוחים בין חלקי החדר.",
  "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.": "רופא ההגדרות מסביר אילו חלקים של הגדרת הקול עשויים להזדקק לאינטרנט ואילו מכשירים עלולים לסבול מהפסקה נוספת.",
- "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "השתמשו שוב בראיות מצלמה מלאות ותואמות לשאלות ניטרליות על אותו קטע קצר שהסתיים."
+ "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "השתמשו שוב בראיות מצלמה מלאות ותואמות לשאלות ניטרליות על אותו קטע קצר שהסתיים.",
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "תרמוסטטים שמדווחים על ערך מוגדר אחד במצב חימום וקירור מספקים כעת באופן מקומי את הקריאה הנכונה של טמפרטורת היעד."
 }

@@ -2420,5 +2420,6 @@
  "Model failure is different from internet loss: hearing and speaking may still work if the cloud is reachable.": "Modelfejl er ikke det samme som internetudfald: lytning og tale kan stadig fungere, hvis skyen er tilgængelig.",
  "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.": "Placér døre og vinduer præcist på virkelige vægafsnit, og undgå overlap og åbne rumforbindelser.",
  "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.": "Opsætningsdoktoren forklarer, hvilke dele af stemmeopsætningen der kan kræve internet, og hvilke enheder der risikerer et nyt udfald.",
- "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "Genbrug kompatible, komplette kamerabeviser til neutrale spørgsmål om det samme afsluttede korte klip."
+ "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "Genbrug kompatible, komplette kamerabeviser til neutrale spørgsmål om det samme afsluttede korte klip.",
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Termostater, der rapporterer én indstilling i varme-køle-tilstand, giver nu den korrekte lokale måltemperatur."
 }

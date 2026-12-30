@@ -1484,6 +1484,7 @@
  "There's no smart lock I can use, so that one needs doing by hand — the {a} is {b}.",
  "There's no smart lock I can use, so that one needs doing by hand.",
  "There's nothing on your calendar {a}.",
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.",
  "These need seeing to.",
  "These tests use made-up examples. Household improvements are unverified.",
  "Things have changed since I asked. No action was taken; please ask again.",

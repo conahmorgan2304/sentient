@@ -19,6 +19,7 @@ NOTES: dict[str, list[str]] = {
         "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.",
         "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.",
         "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.",
+        "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.",
     ],
     "2.19.0": [
         "Ask what a thermostat is set to and receive a verified local answer without a cloud request.",

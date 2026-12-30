@@ -2420,5 +2420,6 @@
  "Model failure is different from internet loss: hearing and speaking may still work if the cloud is reachable.": "Збій моделі відрізняється від втрати інтернету: слухання та мовлення можуть працювати, якщо хмара доступна.",
  "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.": "Точно розміщуйте двері та вікна на реальних ділянках стін, уникаючи перекриттів і відкритих стиків частин кімнат.",
  "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.": "Лікар налаштування пояснює, яким частинам голосової системи може знадобитися інтернет і яким пристроям загрожує повторний збій.",
- "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "Повторно використовуйте сумісні повні докази з камери для нейтральних запитань про той самий завершений короткий кліп."
+ "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "Повторно використовуйте сумісні повні докази з камери для нейтральних запитань про той самий завершений короткий кліп.",
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Термостати, які повідомляють одне задане значення в режимі нагрівання й охолодження, тепер локально надають правильне значення цільової температури."
 }

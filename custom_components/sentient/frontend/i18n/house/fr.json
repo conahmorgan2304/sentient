@@ -2420,5 +2420,6 @@
  "Model failure is different from internet loss: hearing and speaking may still work if the cloud is reachable.": "Une défaillance du modèle diffère d'une coupure Internet : l'écoute et la parole peuvent encore fonctionner si le cloud est accessible.",
  "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.": "Positionnez portes et fenêtres avec précision sur des sections de mur réelles, en évitant les chevauchements et les jonctions ouvertes entre pièces.",
  "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.": "Le docteur de configuration explique quelles parties de votre configuration vocale peuvent nécessiter Internet et quels appareils risquent une nouvelle panne.",
- "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "Réutilisez des éléments de preuve complets et compatibles issus des caméras pour les questions neutres portant sur le même clip court terminé."
+ "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "Réutilisez des éléments de preuve complets et compatibles issus des caméras pour les questions neutres portant sur le même clip court terminé.",
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Les thermostats qui signalent une seule consigne en mode chauffage et refroidissement fournissent désormais localement la valeur correcte de température cible."
 }

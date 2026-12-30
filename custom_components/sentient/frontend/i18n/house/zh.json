@@ -2420,5 +2420,6 @@
  "Model failure is different from internet loss: hearing and speaking may still work if the cloud is reachable.": "模型故障不同于互联网中断：如果云端仍可访问，听取和发声仍可能正常工作。",
  "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.": "将门窗精确放置在实际墙段上，避免重叠和房间开放的连接处。",
  "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.": "设置诊断会说明语音设置的哪些部分可能需要互联网，以及哪些设备可能面临再次中断的风险。",
- "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "针对同一段已结束的短视频提出中立问题时，复用兼容且完整的摄像头证据。"
+ "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "针对同一段已结束的短视频提出中立问题时，复用兼容且完整的摄像头证据。",
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "在制热与制冷模式下仅报告单一设定值的温控器，现在可在本地提供正确的目标温度读数。"
 }

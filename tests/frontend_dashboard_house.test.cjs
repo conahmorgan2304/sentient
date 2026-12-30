@@ -2399,3 +2399,46 @@ test("ordinary layout still adds doors and windows without crossing other openin
     assert(openingSlots(plan,r,o.side,o.w,o.id).some(([a,b])=>centre>=a-.001&&centre<=b+.001));
   }
 }));
+
+test("a wider door style grows only as far as its real wall and other openings allow", async()=>{
+  const {styleOpeningFit,openingSlots}=await module$("plan");
+  const room={id:"r",f:0,r:[0,0,4,2.592]},neighbour={id:"n",f:0,r:[0,2.592,4,4.692]},o={id:"wide",room:"r",side:"W",at:.5,w:1.4},garage={id:"garage",room:"n",side:"W",at:.5,w:2.4};
+  const home={rooms:[room,neighbour],openings:[o,garage]},before=structuredClone(home);
+  const fit=styleOpeningFit(home,room,o,2.4); assert(fit&&fit.width>=2&&fit.width<2.4&&fit.at<o.at);
+  assert(openingSlots(home,room,o.side,fit.width,o.id).some(([a,b])=>fit.at*2.592>=a&&fit.at*2.592<=b));
+  assert.deepEqual(home,before,"loaded overlapping legacy garage and original window are never rewritten by measuring the fit");
+  const open={rooms:[{id:"r",f:0,r:[0,0,4,4]}],openings:[{...o,at:.2}]};
+  const exact=styleOpeningFit(open,open.rooms[0],open.openings[0],2.4);assert.equal(exact.width,2.4);assert(exact.at>.2);
+  const short={rooms:[{id:"r",f:0,r:[0,0,4,.9]}],openings:[{...o,w:.8}]};
+  assert.equal(styleOpeningFit(short,short.rooms[0],short.openings[0],2.4),null,"no wider style when there is no room to expand at all");
+  const joined={rooms:[{id:"r",f:0,r:[0,0,4,4]},{id:"p",f:0,of:"r",r:[-2,1.3,0,4]}],openings:[{...o,at:.15,w:.8}]};
+  const small=styleOpeningFit(joined,joined.rooms[0],joined.openings[0],2.4);
+  assert(small&&small.width<1.3&&small.at*4+small.width/2<=1.25,"cannot widen across the open join");
+});
+
+test("covered house fixture widens sliding style safely and retains its blind and legacy garage", async()=>withPage({width:1280,height:800},async({page,open})=>{
+  await open(true);await alive(page);await covered(page);
+  await page.evaluate(()=>{for(const o of settings.house.plan.openings){delete o.blind;delete o.cover;}card.remove();edit();});
+  await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());
+  const original=(await peek()).plan,wide=original.openings.find(o=>o.id==="wide"),room=original.rooms.find(r=>r.id===wide.room),garage=original.openings.find(o=>o.id==="garage");
+  const board=await ed.locator("svg.board").boundingBox(),now=await peek();
+  await ed.locator("[data-mode=doors]").click();await page.mouse.click(board.x+now.ox+room.r[0]*now.s,board.y+now.oy+(room.r[1]+wide.at*(room.r[3]-room.r[1]))*now.s);
+  await ed.locator("[data-s=blind]").selectOption("venetian");await ed.locator("[data-s=cover]").selectOption("cover.back");
+  await ed.locator("[data-s=door]").selectOption("sliding");
+  const result=(await peek()).plan,after=result.openings.find(o=>o.id==="wide"),{openingSlots}=await module$("plan");
+  assert.deepEqual([after.door,after.style,after.blind,after.cover],[1,"sliding","venetian","cover.back"]);assert(after.w>=2&&after.w<2.4);
+  const centre=room.r[1]+after.at*(room.r[3]-room.r[1]);assert(openingSlots(result,room,"W",after.w,after.id).some(([a,b])=>centre>=a&&centre<=b));
+  assert.deepEqual(result.openings.find(o=>o.id==="garage"),garage);
+  await ed.locator("[data-e=undo]").click();assert.equal((await peek()).plan.openings.find(o=>o.id==="wide").w,wide.w);
+  await ed.locator("[data-e=redo]").click();await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  assert.deepEqual(await page.evaluate(()=>window.saved.plan.openings.find(o=>o.id==="wide")),after);
+}));
+
+test("a completely blocked wider door style leaves the original opening and sensor untouched", async()=>withPage({width:1024,height:768},async({page,open})=>{
+  await open(true);const plan={floors:[{id:"f",name:"Ground"}],rooms:[{id:"r",name:"Kitchen",f:0,r:[0,0,4,.9],kind:"none"}],openings:[{id:"o",name:"Back door",room:"r",side:"W",at:.5,w:.8,door:1,sensor:"binary_sensor.back"}],stairs:[],items:[],places:{}};
+  await page.evaluate(plan=>{settings.house={plan};card.remove();edit();},plan);const ed=page.locator(".house-editor");await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek()),original=(await peek()).plan,board=await ed.locator("svg.board").boundingBox(),now=await peek();
+  await ed.locator("[data-mode=doors]").click();await page.mouse.click(board.x+now.ox,board.y+now.oy+.45*now.s);await ed.locator("[data-s=door]").selectOption("sliding");
+  assert.deepEqual((await peek()).plan,original);assert.match(await ed.locator("#e-state").textContent(),/clear stretch of wall/);
+}));

@@ -2420,5 +2420,6 @@
  "Model failure is different from internet loss: hearing and speaking may still work if the cloud is reachable.": "মডেলের ব্যর্থতা ইন্টারনেট বিচ্ছিন্নতার থেকে আলাদা: ক্লাউড পৌঁছানো গেলে শোনা ও বলা কাজ করতে পারে।",
  "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.": "দরজা ও জানালা বাস্তব দেয়ালের অংশে নির্ভুলভাবে বসান, যাতে ওভারল্যাপ বা ঘরের খোলা সংযোগস্থল এড়ানো যায়।",
  "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.": "সেটআপ ডক্টর ব্যাখ্যা করে আপনার ভয়েস সেটআপের কোন অংশে ইন্টারনেট লাগতে পারে এবং কোন ডিভাইস আবার সংযোগ হারানোর ঝুঁকিতে রয়েছে।",
- "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "একই সম্পন্ন ছোট ক্লিপ সম্পর্কে নিরপেক্ষ প্রশ্নের জন্য সামঞ্জস্যপূর্ণ সম্পূর্ণ ক্যামেরা প্রমাণ পুনরায় ব্যবহার করুন।"
+ "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "একই সম্পন্ন ছোট ক্লিপ সম্পর্কে নিরপেক্ষ প্রশ্নের জন্য সামঞ্জস্যপূর্ণ সম্পূর্ণ ক্যামেরা প্রমাণ পুনরায় ব্যবহার করুন।",
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "হিট-কুল মোডে একটি মাত্র সেটিং জানানো থার্মোস্ট্যাট এখন স্থানীয়ভাবে সঠিক লক্ষ্য তাপমাত্রার রিডিং দেয়।"
 }

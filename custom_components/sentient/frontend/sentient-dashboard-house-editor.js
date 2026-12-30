@@ -4,7 +4,7 @@
  * along the walls, put the stairs, the lamps and the garden things where they are. Nothing is kept until Save, which sends the
  * layout to Sentient's own settings; every screen showing the house view then draws the new one.
  */
-import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lensesOf, lookDown, pairContacts, pairCovers, picture, pictureOf, seenAt, sightOf, wallsOf, roomSplit, applyRoomSplit, openingRuns, openingSlots, openingObstacles } from "./sentient-dashboard-house-plan.js";
+import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lensesOf, lookDown, pairContacts, pairCovers, picture, pictureOf, seenAt, sightOf, wallsOf, roomSplit, applyRoomSplit, openingRuns, openingSlots, openingObstacles, styleOpeningFit } from "./sentient-dashboard-house-plan.js";
 import { BLINDS, DOORS, isGarage, swatch } from "./sentient-dashboard-house-blinds.js";
 import { INDOORS, OUTDOORS } from "./sentient-dashboard-house-machines.js";
 import { COLOURS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual } from "./sentient-dashboard-house-furniture.js";
@@ -2421,12 +2421,16 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         return;
       }
       if (x.dataset.s === "door") {
-        o.door = x.value === "window" ? 0 : 1;
         const [, , wide] = DOORS.find(([k]) => k === x.value) || [];
+        if (wide && !isLow(host(o.room))) {
+          const fit=styleOpeningFit(P,host(o.room),o,wide);
+          if(!fit) return blockedOpening();
+          o.w=fit.width; o.at=fit.at;
+        }
+        o.door = x.value === "window" ? 0 : 1;
         if (wide) {
-          // one of these is wider than a plain door: it grows round its middle, as far as its wall allows
           o.style = x.value;
-          setNum("o", Math.max(o.w, wide));
+          if(isLow(host(o.room))) setNum("o", Math.max(o.w, wide));
         } else delete o.style;
         if (x.value === "window") delete o.gate;
         else o.gate = x.value === "gate" ? 1 : 0;

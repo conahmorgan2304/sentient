@@ -2420,5 +2420,6 @@
  "Model failure is different from internet loss: hearing and speaking may still work if the cloud is reachable.": "Lỗi mô hình khác với mất internet: nghe và nói vẫn có thể hoạt động nếu truy cập được đám mây.",
  "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.": "Đặt cửa ra vào và cửa sổ chính xác trên những đoạn tường thực tế, tránh chồng lấn và các mối nối phòng đang mở.",
  "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.": "Trình chẩn đoán thiết lập giải thích những phần nào trong cấu hình giọng nói có thể cần internet và thiết bị nào có nguy cơ gặp sự cố lần nữa.",
- "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "Tái sử dụng bằng chứng camera đầy đủ, tương thích cho các câu hỏi trung lập về cùng một đoạn video ngắn đã kết thúc."
+ "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "Tái sử dụng bằng chứng camera đầy đủ, tương thích cho các câu hỏi trung lập về cùng một đoạn video ngắn đã kết thúc.",
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Bộ điều nhiệt báo cáo một giá trị cài đặt duy nhất ở chế độ sưởi và làm mát nay cung cấp chính xác số đo nhiệt độ mục tiêu ngay trên hệ thống cục bộ."
 }

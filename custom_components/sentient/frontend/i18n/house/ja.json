@@ -2420,5 +2420,6 @@
  "Model failure is different from internet loss: hearing and speaking may still work if the cloud is reachable.": "モデルの障害とインターネット切断は異なります。クラウドに接続できれば、聞き取りと発話は動作する場合があります。",
  "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.": "ドアと窓を実際の壁の区間に正確に配置し、重なりや部屋の開いた接続部を避けられます。",
  "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.": "セットアップドクターが、音声設定のどの部分にインターネットが必要となる可能性があり、どのデバイスが再び停止するおそれがあるかを説明します。",
- "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "同じ録画済みの短いクリップに関する中立的な質問では、条件に合う完全なカメラの証拠を再利用します。"
+ "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "同じ録画済みの短いクリップに関する中立的な質問では、条件に合う完全なカメラの証拠を再利用します。",
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "暖房・冷房モードで単一の設定値を報告するサーモスタットから、正しい目標温度をローカルで読み取れるようになりました。"
 }

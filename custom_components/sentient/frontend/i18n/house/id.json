@@ -2420,5 +2420,6 @@
  "Model failure is different from internet loss: hearing and speaking may still work if the cloud is reachable.": "Kegagalan model berbeda dari hilangnya internet: mendengar dan berbicara masih dapat berfungsi jika cloud dapat dijangkau.",
  "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.": "Tempatkan pintu dan jendela secara tepat pada bagian dinding yang nyata, hindari tumpang tindih dan sambungan ruangan yang terbuka.",
  "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.": "Dokter Penyiapan menjelaskan bagian pengaturan suara yang mungkin memerlukan internet dan perangkat yang mungkin berisiko mengalami gangguan lagi.",
- "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "Gunakan kembali bukti kamera lengkap yang kompatibel untuk pertanyaan netral tentang klip pendek yang sama dan telah selesai."
+ "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "Gunakan kembali bukti kamera lengkap yang kompatibel untuk pertanyaan netral tentang klip pendek yang sama dan telah selesai.",
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Termostat yang melaporkan satu setelan dalam mode pemanasan dan pendinginan kini memberikan pembacaan suhu target lokal yang benar."
 }
