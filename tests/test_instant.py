@@ -12,6 +12,7 @@ from homeassistant.setup import async_setup_component
 
 from custom_components.sentient.instant import async_answer
 from tests.test_voice_sessions_control import agent, request, response
+from tests.test_guarded_command_reply import assist  # noqa: F401
 
 
 async def _house(hass: HomeAssistant):
@@ -551,3 +552,185 @@ def test_a_question_about_the_visitor_log_is_answered_from_an_empty_log():
     assert VISITORS.search(asked) and VISITOR_LOG.search(asked)
     assert VISITORS.search("Has anyone come round today?")
     assert not VISITOR_LOG.search("Has anyone come round today?")
+
+
+async def test_current_question_compound_from_assist(hass, freezer):
+    """All parts use fresh evidence and one local response, not AI or HA commands."""
+    from homeassistant.util import dt as dt_util
+
+    rt = await _house(hass)
+    obj, _ = agent(hass, rt.options)
+    with patch.object(obj, "_async_process_legacy", AsyncMock(return_value=response("model reply"))) as ai, \
+            patch.object(type(hass.services), "async_call", AsyncMock()) as service:
+        result = await obj.async_process(request("Is the kitchen light on and is the back door open?"))
+        assert result.response.speech["plain"]["speech"] == (
+            "Yes, the Kitchen light is on. No, the Back door is closed.")
+        assert not result.continue_conversation
+        hass.states.async_set("light.kitchen_light", "off", {"friendly_name": "Kitchen light"})
+        hass.states.async_set("sensor.bedroom_temp", "20.5", {"device_class": "temperature", "unit_of_measurement": "°C"})
+        result = await obj.async_process(request("Is the kitchen light on and how warm is it in the bedroom?"))
+        assert result.response.speech["plain"]["speech"] == (
+            "No, the Kitchen light is off. It's 20.5°C in the Bedroom.")
+        result = await obj.async_process(request("What time is it, and what day is it, and is the kitchen lamp off?"))
+        day = dt_util.now()
+        assert f"Today is {day:%A} {day.day} {day:%B %Y}." in result.response.speech["plain"]["speech"]
+        assert result.response.speech["plain"]["speech"].endswith("Yes, the Kitchen lamp is off.")
+        ai.assert_not_awaited()
+        service.assert_not_called()
+
+
+@pytest.mark.parametrize("question", (
+    "Is the kitchen light on and turn the kitchen lamp off",
+    "Turn the kitchen light off and is the back door open?",
+    "Is the kitchen light on and not is the kitchen lamp off?",
+    'Is the kitchen light on and is the "kitchen lamp" off?',
+    "Is the kitchen light on and is the kitchen lamp off and is the back door open and what time is it?",
+    "Is the kitchen light on and is the secret light off?",
+    "Is the kitchen light on and is the unknown light off?",
+))
+async def test_compound_never_gives_partial_or_invented_answers(hass, question):
+    rt = await _house(hass)
+    obj, _ = agent(hass, rt.options)
+    # No local command should execute as a side effect of ranking the questions.
+    with patch.object(obj, "_async_process_legacy", AsyncMock(return_value=response("model reply"))) as ai, \
+            patch.object(type(hass.services), "async_call", AsyncMock()) as service:
+        result = await obj.async_process(request(question))
+        assert result.response.speech["plain"]["speech"] == "model reply"
+        ai.assert_awaited_once()
+        assert ai.call_args.args[0].text == question
+        service.assert_not_called()
+
+
+async def test_compound_requires_fresh_unique_authorised_evidence(hass, freezer):
+    from datetime import timedelta
+
+    rt = await _house(hass)
+    obj, _ = agent(hass, rt.options)
+    question = "Is the kitchen light on and is the kitchen lamp off?"
+    with patch.object(obj, "_async_process_legacy", AsyncMock(return_value=response("model reply"))) as ai:
+        # A second matching registered alias (even unavailable) makes it ambiguous.
+        entry = er.async_get(hass).async_get_or_create("light", "test", "collision", suggested_object_id="collision")
+        er.async_get(hass).async_update_entity(entry.entity_id, aliases={"Kitchen lamp"})
+        assert (await obj.async_process(request(question))).response.speech["plain"]["speech"] == "model reply"
+        er.async_get(hass).async_remove(entry.entity_id)
+        freezer.tick(timedelta(minutes=31))
+        hass.states.async_set("light.kitchen_light", "off", {"friendly_name": "Kitchen light"})
+        assert (await obj.async_process(request(question))).response.speech["plain"]["speech"] == "model reply"
+        hass.states.async_set("light.kitchen_lamp", "unavailable", {"friendly_name": "Kitchen lamp"})
+        assert (await obj.async_process(request(question))).response.speech["plain"]["speech"] == "model reply"
+        hass.states.async_set("light.kitchen_lamp", "off", {"friendly_name": "Kitchen lamp"})
+        with patch("custom_components.sentient.llm_api._entity_read_permission",
+                   AsyncMock(return_value=lambda entity: entity != "light.kitchen_lamp")):
+            assert (await obj.async_process(request(question))).response.speech["plain"]["speech"] == "model reply"
+        result = await obj.async_process(request(question))
+        assert result.response.speech["plain"]["speech"] == "No, the Kitchen light is off. Yes, the Kitchen lamp is off."
+        assert ai.await_count == 4
+
+
+async def test_conjunction_in_registered_entity_name_is_not_split(hass):
+    rt = await _house(hass)
+    hass.states.async_set("light.salt_pepper", "on", {"friendly_name": "Salt and pepper"})
+    async_expose_entity(hass, "conversation", "light.salt_pepper", True)
+    obj, _ = agent(hass, rt.options)
+    with patch.object(obj, "_async_process_legacy", AsyncMock(return_value=response("model reply"))) as ai:
+        result = await obj.async_process(request("Is salt and pepper on?"))
+        assert result.response.speech["plain"]["speech"] == "Yes, the Salt and pepper is on."
+        ai.assert_not_awaited()
+
+
+async def test_adjacent_room_temperature_followup_reads_a_new_room(hass, freezer):
+    from datetime import timedelta
+
+    rt = await _house(hass)
+    kitchen = ar.async_get(hass).async_get_or_create("Kitchen")
+    entry = er.async_get(hass).async_get_or_create("sensor", "test", "kitchen_temp", suggested_object_id="kitchen_temp")
+    er.async_get(hass).async_update_entity(entry.entity_id, area_id=kitchen.id)
+    hass.states.async_set(entry.entity_id, "21", {"device_class": "temperature", "unit_of_measurement": "°C"})
+    async_expose_entity(hass, "conversation", entry.entity_id, True)
+    obj, runtime = agent(hass, {**rt.options, "carry_on_minutes": 3})
+    runtime.speech = rt.speech
+    question = "How warm is it in the bedroom?"
+    follow = "And in the kitchen?"
+    with patch.object(obj, "_async_process_legacy", AsyncMock(return_value=response("model reply"))) as ai:
+        assert (await obj.async_process(request(question))).response.speech["plain"]["speech"] == "It's 18.5°C in the Bedroom."
+        hass.states.async_set(entry.entity_id, "22", {"device_class": "temperature", "unit_of_measurement": "°C"})
+        assert (await obj.async_process(request(follow))).response.speech["plain"]["speech"] == "It's 22°C in the Kitchen."
+        assert (await obj.async_process(request("What about in the bedroom?"))).response.speech["plain"]["speech"] == "It's 18.5°C in the Bedroom."
+        ai.assert_not_awaited()
+        # No carry between rooms/satellites/users or across an intervening turn.
+        assert (await obj.async_process(request(follow, device="hallway"))).response.speech["plain"]["speech"] == "model reply"
+        await obj.async_process(request("Is the kitchen lamp on?"))
+        assert (await obj.async_process(request(follow))).response.speech["plain"]["speech"] == "model reply"
+        await obj.async_process(request(question))
+        freezer.tick(timedelta(minutes=4))
+        assert (await obj.async_process(request(follow))).response.speech["plain"]["speech"] == "model reply"
+        await obj.async_process(request(question))
+        async_expose_entity(hass, "conversation", entry.entity_id, False)
+        assert (await obj.async_process(request(follow))).response.speech["plain"]["speech"] == "model reply"
+        assert ai.await_count == 4
+
+
+async def test_compound_and_followup_use_real_assist_intent_stage(hass, assist):
+    """The same HA Assist entry stage used by satellites, with a mocked Ollama model."""
+    from tests.test_guarded_command_reply import LAMP, SWITCH
+
+    turn, rounds, calls, _, _, rt = assist
+    rt.options.update({"instant_answers": True, "carry_on_minutes": 3})
+    for name, value in (("Bedroom", "18.5"), ("Kitchen", "22")):
+        area = ar.async_get(hass).async_get_or_create(name)
+        entry = er.async_get(hass).async_get_or_create(
+            "sensor", "test", f"temp_{name}", suggested_object_id=f"temp_{name.lower()}")
+        er.async_get(hass).async_update_entity(entry.entity_id, area_id=area.id)
+        hass.states.async_set(entry.entity_id, value, {"device_class": "temperature", "unit_of_measurement": "°C"})
+        async_expose_entity(hass, "conversation", entry.entity_id, True)
+    hass.states.async_set(LAMP, "on", {"friendly_name": "Desk Lamp"})
+    hass.states.async_set(SWITCH, "off", {"friendly_name": "Test Switch"})
+    speech, listen, cid = await turn("Is the Desk Lamp on and is the Test Switch off?")
+    assert speech == "Yes, the Desk Lamp is on. Yes, the Test Switch is off." and not listen
+    rounds.assert_not_awaited()
+    assert not calls
+    speech, _, cid = await turn("How warm is it in the bedroom?", cid=cid)
+    assert speech == "It's 18.5°C in the Bedroom."
+    speech, _, _ = await turn("And in the kitchen?", cid=cid)
+    assert speech == "It's 22°C in the Kitchen."
+    rounds.assert_not_awaited()
+    assert not calls
+    rt.options["instant_answers"] = False
+    speech, _, _ = await turn("Is the Desk Lamp on and is the Test Switch off?", "Model answered both questions.")
+    assert speech == "Model answered both questions."
+    rounds.assert_awaited_once()
+    assert not calls
+
+
+async def test_compound_read_aborts_if_privacy_changes_during_permission_lookup(hass):
+    rt = await _house(hass)
+    obj, runtime = agent(hass, rt.options)
+    runtime.speech = rt.speech
+
+    async def permission(*_):
+        runtime.speech._privacy_generation = 1
+        return lambda _: True
+
+    with patch.object(obj, "_async_process_legacy", AsyncMock(return_value=response("model reply"))) as ai, \
+            patch("custom_components.sentient.llm_api._entity_read_permission", permission):
+        result = await obj.async_process(request("Is the kitchen light on and is the kitchen lamp off?"))
+        assert result.response.speech["plain"]["speech"] == "model reply"
+        ai.assert_awaited_once()
+
+
+async def test_room_followup_cannot_cross_voice_match(hass):
+    rt = await _house(hass)
+    kitchen = ar.async_get(hass).async_get_or_create("Kitchen")
+    entry = er.async_get(hass).async_get_or_create("sensor", "test", "kitchen_temp", suggested_object_id="kitchen_temp")
+    er.async_get(hass).async_update_entity(entry.entity_id, area_id=kitchen.id)
+    hass.states.async_set(entry.entity_id, "22", {"device_class": "temperature", "unit_of_measurement": "°C"})
+    async_expose_entity(hass, "conversation", entry.entity_id, True)
+    obj, _ = agent(hass, {**rt.options, "carry_on_minutes": 3, "voice_id": True})
+    with patch.object(obj, "_async_process_legacy", AsyncMock(return_value=response("model reply"))) as ai, \
+            patch("custom_components.sentient.voice_id.lookup",
+                  side_effect=[SimpleNamespace(speaker_id="first"), SimpleNamespace(speaker_id="second")]):
+        result = await obj.async_process(request("How warm is it in the bedroom?", cid="first"))
+        assert result.response.speech["plain"]["speech"] == "It's 18.5°C in the Bedroom."
+        result = await obj.async_process(request("And in the kitchen?", cid="second"))
+        assert result.response.speech["plain"]["speech"] == "model reply"
+        ai.assert_awaited_once()

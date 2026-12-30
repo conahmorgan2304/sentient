@@ -1978,5 +1978,11 @@
  "memory (last reported reading is stale)": "মেমরি (সর্বশেষ রিডিং পুরোনো)",
  "Locks to check": "যে তালাগুলি পরীক্ষা করতে হবে",
  "Armed alarms": "সক্রিয় অ্যালার্ম",
- "Linked record unavailable.": "লিঙ্ক করা রেকর্ডটি উপলব্ধ নেই।"
+ "Linked record unavailable.": "লিঙ্ক করা রেকর্ডটি উপলব্ধ নেই।",
+ "May be reported offline again by {a}; {b} of {c} observed recovery intervals ended within 24 hours": "{a} এর মধ্যে আবার অফলাইন বলে রিপোর্ট হতে পারে; পর্যবেক্ষণ করা {c}টি পুনরুদ্ধার-পরবর্তী ব্যবধানের মধ্যে {b}টি ২৪ ঘণ্টার মধ্যে শেষ হয়েছে",
+ "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "এই ডিভাইসের আগের যাচাই করা সতর্কতা: {a}টি পুনরাবৃত্তি, {b}টি মিথ্যা সতর্কতা",
+ "Speakers": "স্পিকার",
+ "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "তুলনার জন্য Recorder-এর মূল ইতিহাসে ১৪ দিন ব্যবধানে পাঁচ জোড়া দিন প্রয়োজন।",
+ "Choose a cumulative heating kWh sensor and a comparison date.": "গরম করার ক্রমবর্ধমান kWh সেন্সর এবং একটি তুলনার তারিখ বেছে নিন।",
+ "No task receipts yet.": "এখনও কোনও কাজের রেকর্ড নেই।"
 }

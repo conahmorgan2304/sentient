@@ -2539,6 +2539,92 @@ test("precise decoration placement checks the turned footprint, concave outline,
   assert.equal(precisePieceSpot(home,room,piece,NaN,2),null);
 });
 
+test("measured decoration size and position validate the new turned footprint",async()=>{
+  const {preciseSizedPieceSpot,groundOf}=await module$("ground");
+  const yard={id:"yard",f:0,out:1,r:[0,0,10,10],shape:[[0,0],[1,0],[1,1],[.55,1],[.55,.55],[.45,.55],[.45,1],[0,1]]},
+    lower={id:"lower",f:0,out:1,of:"yard",r:[0,0,3,3],up:-.5},
+    piece={id:"bench",f:0,kind:"gardenbench",r:[7.85,.71,9.15,1.29],turn:3},
+    home={rooms:[yard,lower],items:[piece]},G=groundOf(home,0),before=JSON.stringify(home);
+  const fit=(room,x,z,w,d,obstacles=home.items)=>preciseSizedPieceSpot(home,room,piece,x,z,w,d,.1,obstacles,G);
+  const expected=[1.2,.6,1.8,2.4];
+  assert.deepEqual(fit(lower,1.5,1.5,1.8,.6),expected,"quarter turn swaps saved box dimensions before eighth-turn footprint validation");
+  assert.equal(fit(yard,5,7,1.8,.6),null,"notch is not a clear placement");
+  assert.equal(fit(yard,2.9,1.5,1.8,.6),null,"the newly sized footprint crosses a level");
+  assert.equal(fit(lower,1.5,1.5,1.8,.6,[{id:"other",f:0,r:[1.6,1.6,2,2]}]),null);
+  for(const invalid of [0,.05,-.3,NaN,Infinity,401])assert.equal(fit(lower,1.5,1.5,invalid,.6),null);
+  assert.equal(JSON.stringify(home),before,"preview calculation must not mutate any part of the original plan");
+});
+
+test("desktop previews a newly sized decoration, checks its real footprint and saves one undoable change",async()=>withPage({width:1280,height:820},async({page,open})=>{
+  await open(true);
+  const plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"house",name:"Living room",f:0,r:[0,-3,10,0],kind:"none"},{id:"garden",name:"Garden",f:0,r:[0,0,10,10],kind:"garden",out:1,shape:[[0,0],[1,0],[1,1],[.55,1],[.55,.55],[.45,.55],[.45,1],[0,1]]},{id:"lower",name:"Garden",f:0,r:[0,0,3,3],kind:"garden",out:1,of:"garden",up:-.4}],openings:[],stairs:[],places:{},items:[{id:"bench",kind:"gardenbench",f:0,r:[7.85,.71,9.15,1.29],turn:3},{id:"planter",kind:"flowerplanter",f:0,r:[.1,.1,.5,.5]}]};
+  await page.evaluate(plan=>{settings.house={plan};card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());
+  await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  await ed.locator("[data-mode=furniture]").click();
+  const board=await ed.locator("svg.board").boundingBox(),n=await peek();
+  await page.mouse.click(board.x+n.ox+8.5*n.s,board.y+n.oy+n.s);
+  const det=ed.locator("details").filter({has:page.locator("[data-piece-room]")});await det.locator("summary").click();
+  const before=await peek(),set=async(x,z,w,d)=>{
+    await ed.locator("[data-piece-x]").fill(x);await ed.locator("[data-piece-z]").fill(z);
+    await ed.locator("[data-piece-w]").fill(w);await ed.locator("[data-piece-d]").fill(d);
+  };
+  await set("5","7","1.8",".6");await ed.locator("[data-e=preview-piece]").click();
+  assert.equal(await ed.locator("[data-piece-preview]").count(),0);assert.deepEqual((await peek()).plan,before.plan);
+  await ed.locator("[data-piece-room]").selectOption("lower");await set("1.5","1.5","1.8",".6");await ed.locator("[data-e=preview-piece]").click();
+  assert.equal(await ed.locator("[data-piece-preview]").count(),1);
+  assert.match(await ed.locator("[data-piece-preview]").getAttribute("transform"),/^rotate\(45 /);
+  assert.deepEqual((await peek()).plan,before.plan);assert.equal((await peek()).undo,before.undo);
+  assert.equal(await ed.locator("[data-e=save]").isEnabled(),false,"preview does not dirty the saved layout");
+  await ed.locator("[data-piece-w]").fill("0");assert.equal(await ed.locator("[data-piece-preview]").count(),0);
+  await ed.locator("[data-e=placepiece]").click();assert.deepEqual((await peek()).plan,before.plan);
+  await ed.locator("[data-piece-w]").fill("1.8");await ed.locator("[data-e=placepiece]").click();
+  const after=await peek();
+  assert.equal(after.undo,before.undo+1,"size and position are one editor change");
+  assert.deepEqual(after.plan.items[0],{...before.plan.items[0],r:[1.2,.6,1.8,2.4]});
+  assert.deepEqual(after.plan.items[1],before.plan.items[1]);assert.deepEqual(after.plan.rooms,before.plan.rooms);
+  await ed.locator("[data-e=undo]").click();assert.deepEqual((await peek()).plan,before.plan);
+  await ed.locator("[data-e=redo]").click();assert.deepEqual((await peek()).plan,after.plan);
+  await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  assert.deepEqual((await peek()).plan,after.plan);
+}));
+
+for(const [device,size] of [["tablet",{width:1024,height:768}],["phone",{width:390,height:844}]])test(`touch precisely previews and resizes unlinked garden structures and leaves mapped sheds alone on a ${device}`,async()=>withPage(size,async({page,open})=>{
+  await open(true);
+  const plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"house",name:"Living room",f:0,r:[0,-3,10,0],kind:"none"},{id:"garden",name:"Garden",f:0,r:[0,0,10,8],kind:"garden",out:1},{id:"lower",name:"Garden",f:0,r:[0,0,3,3],kind:"garden",out:1,of:"garden",up:-.4}],
+    openings:[{id:"shed-door",name:"Shed door",room:"shed",side:"S",at:.5,w:.7,door:1}],stairs:[],places:{},
+    items:[{id:"tramp",name:"Trampoline",kind:"round",f:0,r:[7,1,9,3]},{id:"shed",name:"Shed",kind:"shed",f:0,r:[6,5,9,7]},{id:"shed2",name:"Store shed",kind:"shed",f:0,r:[4,4,5.4,5.4]}]};
+  await page.evaluate(plan=>{settings.house={plan};card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());
+  await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const at=async(x,z)=>{const b=await ed.locator("svg.board").boundingBox(),n=await peek();return [b.x+n.ox+x*n.s,b.y+n.oy+z*n.s];};
+  await ed.locator("[data-mode=things]").tap();await page.touchscreen.tap(...await at(8,2));
+  const det=ed.locator("details").filter({has:page.locator("[data-piece-room]")});await det.locator("summary").tap();
+  const before=await peek();await ed.locator("[data-piece-room]").selectOption("lower");
+  await ed.locator("[data-piece-x]").fill("1.5");await ed.locator("[data-piece-z]").fill("1.5");await ed.locator("[data-piece-w]").fill("1.2");
+  assert.equal(await ed.locator("[data-piece-d]").count(),0,"a round structure uses one diameter");
+  await ed.locator("[data-e=preview-piece]").tap();
+  assert.equal(await ed.locator("[data-piece-preview]").count(),1);assert.deepEqual((await peek()).plan,before.plan);
+  await ed.locator("[data-e=placepiece]").tap();
+  const after=await peek();assert.deepEqual(after.plan.items[0],{...before.plan.items[0],r:[.9,.9,2.1,2.1]});
+  assert.deepEqual(after.plan.items[1],before.plan.items[1]);assert.deepEqual(after.plan.openings,before.plan.openings);
+  await page.touchscreen.tap(...await at(7.5,6));assert.equal((await peek()).sel.id,"shed");
+  assert.equal(await ed.locator("[data-piece-room]").count(),0,"a shed with mapped openings is deliberately excluded");
+  await page.touchscreen.tap(...await at(4.7,4.7));assert.equal((await peek()).sel.id,"shed2");
+  await det.locator("summary").tap();
+  await ed.locator("[data-piece-x]").fill("4.5");await ed.locator("[data-piece-z]").fill("1.5");
+  await ed.locator("[data-piece-w]").fill("1.6");await ed.locator("[data-piece-d]").fill("1.1");
+  await ed.locator("[data-e=preview-piece]").tap();assert.equal(await ed.locator("[data-piece-preview]").count(),1);
+  assert.deepEqual((await peek()).plan,after.plan);
+  await ed.locator("[data-e=placepiece]").tap();
+  const final=(await peek()).plan;assert.deepEqual(final.items[2],{...after.plan.items[2],r:[3.7,.95,5.3,2.05]});
+  assert.deepEqual(final.openings,after.plan.openings);assert.deepEqual(final.rooms,after.plan.rooms);
+  await ed.locator("[data-e=save]").tap();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  assert.deepEqual((await peek()).plan,final);
+},true));
+
 test("on a tablet precisely position outdoor decoration within a selected level and save", async()=>withPage({width:1024,height:768},async({page,open})=>{
   await open(true);
   const plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"house",name:"Living room",f:0,r:[0,-3,10,0],kind:"none"},{id:"garden",name:"Garden",f:0,r:[0,0,10,10],kind:"garden",out:1,shape:[[0,0],[1,0],[1,1],[.55,1],[.55,.55],[.45,.55],[.45,1],[0,1]]},{id:"lower",name:"Garden",f:0,r:[0,0,3,2],kind:"garden",out:1,of:"garden",up:-.4}],openings:[],stairs:[],places:{},items:[{id:"bench",kind:"gardenbench",f:0,r:[7.85,.71,9.15,1.29]},{id:"planter",kind:"flowerplanter",f:0,r:[.2,.2,1.4,.75]}]};
@@ -3775,3 +3861,45 @@ test("a phone can add, undo and reopen an object beside the notch in a large gar
   await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
   assert.deepEqual((await peek()).plan, placed);
 }, true));
+
+for (const [device, size] of [["phone", {width:390, height:844}], ["tablet", {width:1024, height:768}], ["desktop", {width:1280, height:820}]]) {
+  test(`room navigation works during live refresh on a ${device}`, async () => withPage(size, async ({page, open}) => {
+    // Keep the real house renderer; avoid drawing the separate animated orb.
+    await page.route("**/sentient-dashboard-holo.js*", (route) => route.abort());
+    await open(true);
+    await page.evaluate(() => card.shadowRoot.querySelector("[data-house]").click());
+    await page.waitForFunction(() => card._house?.showing && card._house.inspect().rooms.length > 0);
+    await page.evaluate(() => inHouse("[data-fold]").click());
+    await page.waitForFunction(() => !card._house.inspect().shut && inHouse(".tag.room"));
+    await page.evaluate(() => inHouse('.tag.room[aria-label="Kitchen"]').click());
+    await page.waitForFunction(() => card._house.inspect().focus === "Kitchen" && !inHouse("#open").hidden);
+    const activate = (selector) => device === "desktop" ? page.locator(selector).click() : page.locator(selector).tap();
+    // Change actual room data while a native press is in progress. Replacing the
+    // pressed DOM node before pointerup can lose the click on touch browsers.
+    const refreshDuringPress = async (selector, brightness) => {
+      await page.evaluate(({selector, brightness}) => {
+        const button = inHouse(selector), step = inHouse("[data-step]"), back = inHouse("[data-back]");
+        button.addEventListener("pointerdown", () => {
+          const hass = card._hass, light = hass.states["light.cucina"], before = inHouse("#open").innerHTML;
+          card.hass = {...hass, states:{...hass.states, "light.cucina":{...light, attributes:{...light.attributes, brightness}}}};
+          card._house.refresh();
+          window.navRefresh = {
+            detailsChanged: before !== inHouse("#open").innerHTML,
+            stable: step === inHouse("[data-step]") && back === inHouse("[data-back]") && button.isConnected,
+          };
+        }, {once:true});
+        window.navRefresh = null;
+      }, {selector, brightness});
+      await activate(selector);
+      assert.deepEqual(await page.evaluate(() => window.navRefresh), {detailsChanged:true, stable:true});
+    };
+    await refreshDuringPress("[data-step]", 128);
+    await page.waitForFunction(() => card._house.inspect().near && !inHouse("#out-of").hidden, null, {timeout:8000});
+    if (device === "desktop") await page.locator("[data-step-back]").press("Enter");
+    else await activate("[data-step-back]");
+    await page.waitForFunction(() => !card._house.inspect().near && !inHouse("#open").hidden, null, {timeout:8000});
+    await refreshDuringPress("[data-back]", 200);
+    await page.waitForFunction(() => card._house.inspect().focus === null && inHouse("#open").hidden, null, {timeout:8000});
+    assert.deepEqual(await page.evaluate(() => calls), [], "navigation is not a device command");
+  }, device !== "desktop"));
+}

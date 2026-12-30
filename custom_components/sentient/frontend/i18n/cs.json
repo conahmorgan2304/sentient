@@ -1978,5 +1978,11 @@
  "memory (last reported reading is stale)": "paměť (poslední údaj je zastaralý)",
  "Locks to check": "Zámky ke kontrole",
  "Armed alarms": "Aktivované alarmy",
- "Linked record unavailable.": "Odkazovaný záznam není dostupný."
+ "Linked record unavailable.": "Odkazovaný záznam není dostupný.",
+ "May be reported offline again by {a}; {b} of {c} observed recovery intervals ended within 24 hours": "Může být znovu hlášeno jako offline do {a}; {b} z {c} pozorovaných intervalů po obnovení skončilo do 24 hodin",
+ "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "Dřívější ověřená varování pro toto zařízení: {a} opakování, {b} planých poplachů",
+ "Speakers": "Reproduktory",
+ "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "Porovnání vyžaduje pět dvojic dnů vzdálených 14 dní v nezpracované historii Recorderu.",
+ "Choose a cumulative heating kWh sensor and a comparison date.": "Vyberte kumulativní snímač spotřeby vytápění v kWh a datum porovnání.",
+ "No task receipts yet.": "Zatím žádné záznamy o úlohách."
 }

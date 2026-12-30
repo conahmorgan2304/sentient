@@ -2493,6 +2493,7 @@
  "Measure a rectangle inside this garden level for a raised or lower area, or a patio at the same height. Leave space around the edges and other levels.": "Meet een rechthoek binnen dit tuinniveau voor een verhoogd of verlaagd gedeelte, of een terras op dezelfde hoogte. Laat ruimte rond de randen en andere niveaus.",
  "Width (m)": "Breedte (m)",
  "Depth (m)": "Diepte (m)",
+ "Preview item": "Objectvoorbeeld",
  "Preview level": "Niveau bekijken",
  "Choose a rectangle entirely inside the visible garden level, away from other levels and stairs, with a height between −3 and 3 metres.": "Kies een rechthoek volledig binnen het zichtbare tuinniveau, uit de buurt van andere niveaus en trappen, met een hoogte tussen −3 en 3 meter.",
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "Plaats nauwkeurig gemeten binnenniveaus en terrassen in de tuin met eigen hoogtes en grondafwerkingen.",
@@ -2698,5 +2699,9 @@
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Bevestigde herinneringen behouden hun juiste geldigheidsduur en soortgelijke maar verschillende feiten blijven gescheiden.",
  "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Meer apparaatstatusvragen en directe vervolgvragen over het weer worden lokaal beantwoord, en spraakgezondheid toont activiteitsbewijs voor uitvoeringen zonder tekst.",
  "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Optionele spraakverwarmingsscenario’s: spreek een exacte zin uit om de temperaturen van gekozen zones in te stellen in plaats van een tijdschema.",
- "Drawn camera spots use a more reliable answer format.": "Ingetekende cameragebieden gebruiken een betrouwbaarder antwoordformaat."
+ "Drawn camera spots use a more reliable answer format.": "Ingetekende cameragebieden gebruiken een betrouwbaarder antwoordformaat.",
+ "Room navigation buttons stay responsive while the 3D house updates.": "De navigatieknoppen voor kamers blijven werken terwijl het 3D-huis wordt bijgewerkt.",
+ "Ask several exact current questions together, or follow up with another room's temperature.": "Stel meerdere precieze vragen over de huidige toestand tegelijk, of vraag daarna naar de temperatuur in een andere kamer.",
+ "Background learning holds inaccurate local jobs back and counts actual substitutions; connection forecasts require majority evidence.": "Leren op de achtergrond houdt onnauwkeurige lokale taken tegen en telt echte vervangingen; verbindingsvoorspellingen vereisen bewijs uit de meerderheid van de waarnemingen.",
+ "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Bij automatiseringscontroles worden gekoppelde apparaatwijzigingen gecontroleerd; decoratieve voorwerpen kunnen vóór plaatsing op maat worden gemaakt en bekeken."
 }

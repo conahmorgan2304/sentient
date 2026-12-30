@@ -2493,6 +2493,7 @@
  "Measure a rectangle inside this garden level for a raised or lower area, or a patio at the same height. Leave space around the edges and other levels.": "วัดสี่เหลี่ยมผืนผ้าภายในระดับสวนนี้เพื่อสร้างพื้นที่ยกสูงหรือต่ำลง หรือลานที่ระดับความสูงเดิม เว้นพื้นที่รอบขอบและระดับอื่น ๆ",
  "Width (m)": "ความกว้าง (ม.)",
  "Depth (m)": "ความลึก (ม.)",
+ "Preview item": "ดูตัวอย่างวัตถุ",
  "Preview level": "แสดงตัวอย่างระดับ",
  "Choose a rectangle entirely inside the visible garden level, away from other levels and stairs, with a height between −3 and 3 metres.": "เลือกสี่เหลี่ยมผืนผ้าที่อยู่ภายในระดับสวนที่มองเห็นทั้งหมด ห่างจากระดับอื่นและบันได โดยมีความสูงระหว่าง −3 ถึง 3 เมตร",
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "วางระดับพื้นที่ภายในสวนและลานตามขนาดที่วัดไว้ โดยกำหนดความสูงและวัสดุพื้นได้แยกกัน",
@@ -2698,5 +2699,9 @@
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "ความทรงจำที่ได้รับการยืนยันจะคงระยะเวลาที่ถูกต้อง และข้อมูลที่คล้ายกันแต่ต่างกันจะแยกเก็บไว้",
  "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "คำถามสถานะอุปกรณ์และคำถามต่อเนื่องเรื่องสภาพอากาศทันทีสามารถตอบได้ในระบบมากขึ้น และสถานะเสียงแสดงหลักฐานกิจกรรมสำหรับการทำงานที่ไม่มีข้อความ",
  "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "ฉากทำความร้อนด้วยเสียงแบบเลือกใช้: พูดวลีที่ตรงกันเพื่อกำหนดอุณหภูมิของโซนที่เลือกแทนการใช้ตารางเวลา",
- "Drawn camera spots use a more reliable answer format.": "พื้นที่กล้องที่วาดไว้ใช้รูปแบบคำตอบที่เชื่อถือได้มากขึ้น"
+ "Drawn camera spots use a more reliable answer format.": "พื้นที่กล้องที่วาดไว้ใช้รูปแบบคำตอบที่เชื่อถือได้มากขึ้น",
+ "Room navigation buttons stay responsive while the 3D house updates.": "ปุ่มนำทางในห้องยังตอบสนองได้ขณะบ้าน 3 มิติกำลังอัปเดต",
+ "Ask several exact current questions together, or follow up with another room's temperature.": "ถามคำถามที่เจาะจงเกี่ยวกับสถานะปัจจุบันหลายข้อพร้อมกัน หรือถามต่อเกี่ยวกับอุณหภูมิในอีกห้องหนึ่ง",
+ "Background learning holds inaccurate local jobs back and counts actual substitutions; connection forecasts require majority evidence.": "การเรียนรู้เบื้องหลังจะระงับงานท้องถิ่นที่ไม่แม่นยำและนับการแทนที่จริง การคาดการณ์การเชื่อมต่อต้องมีหลักฐานส่วนใหญ่สนับสนุน",
+ "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "การตรวจสอบระบบอัตโนมัติจะตรวจสอบการเปลี่ยนแปลงอุปกรณ์ที่เชื่อมโยง และสามารถกำหนดขนาดและดูตัวอย่างของตกแต่งก่อนจัดวางได้"
 }

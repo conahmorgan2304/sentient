@@ -1978,5 +1978,11 @@
  "memory (last reported reading is stale)": "메모리 (마지막 측정값이 오래됨)",
  "Locks to check": "확인이 필요한 잠금장치",
  "Armed alarms": "경계 설정된 경보",
- "Linked record unavailable.": "연결된 기록을 사용할 수 없습니다."
+ "Linked record unavailable.": "연결된 기록을 사용할 수 없습니다.",
+ "May be reported offline again by {a}; {b} of {c} observed recovery intervals ended within 24 hours": "{a}까지 다시 오프라인으로 보고될 수 있음. 관찰된 복구 후 간격 {c}개 중 {b}개가 24시간 이내에 종료됨",
+ "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "이 기기의 이전 확인된 경고: 재발 {a}건, 오경보 {b}건",
+ "Speakers": "스피커",
+ "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "비교하려면 Recorder의 원시 기록에서 14일 간격으로 짝지어진 날짜 5쌍이 필요합니다.",
+ "Choose a cumulative heating kWh sensor and a comparison date.": "난방 누적 kWh 센서와 비교 날짜를 선택하세요.",
+ "No task receipts yet.": "아직 작업 기록이 없습니다."
 }

@@ -1978,5 +1978,11 @@
  "memory (last reported reading is stale)": "内存（最近报告的读数已过时）",
  "Locks to check": "待检查的门锁",
  "Armed alarms": "已布防的警报",
- "Linked record unavailable.": "链接的记录不可用。"
+ "Linked record unavailable.": "链接的记录不可用。",
+ "May be reported offline again by {a}; {b} of {c} observed recovery intervals ended within 24 hours": "可能在 {a} 前再次被报告为离线；观察到的 {c} 次恢复后间隔中，有 {b} 次在 24 小时内结束",
+ "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "此设备先前已验证的警告：{a} 次复发，{b} 次误报",
+ "Speakers": "扬声器",
+ "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "比较需要 Recorder 原始历史记录中相隔 14 天的五对日期。",
+ "Choose a cumulative heating kWh sensor and a comparison date.": "选择累计供暖用电量（kWh）传感器及比较日期。",
+ "No task receipts yet.": "暂无任务记录。"
 }

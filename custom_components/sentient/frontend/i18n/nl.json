@@ -1978,5 +1978,11 @@
  "memory (last reported reading is stale)": "geheugen (laatste meting is verouderd)",
  "Locks to check": "Sloten om te controleren",
  "Armed alarms": "Ingeschakelde alarmen",
- "Linked record unavailable.": "Het gekoppelde record is niet beschikbaar."
+ "Linked record unavailable.": "Het gekoppelde record is niet beschikbaar.",
+ "May be reported offline again by {a}; {b} of {c} observed recovery intervals ended within 24 hours": "Kan tegen {a} opnieuw als offline worden gemeld; {b} van {c} waargenomen intervallen na herstel eindigden binnen 24 uur",
+ "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "Eerdere gecontroleerde waarschuwingen voor dit apparaat: {a} herhalingen, {b} valse alarmen",
+ "Speakers": "Luidsprekers",
+ "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "De vergelijking vereist vijf dagparen met 14 dagen ertussen in de ruwe geschiedenis van Recorder.",
+ "Choose a cumulative heating kWh sensor and a comparison date.": "Kies een cumulatieve kWh-sensor voor verwarming en een vergelijkingsdatum.",
+ "No task receipts yet.": "Nog geen taakregistraties."
 }

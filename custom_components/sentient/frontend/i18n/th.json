@@ -1978,5 +1978,11 @@
  "memory (last reported reading is stale)": "หน่วยความจำ (ค่าที่รายงานล่าสุดเก่าแล้ว)",
  "Locks to check": "กลอนที่ต้องตรวจสอบ",
  "Armed alarms": "สัญญาณกันขโมยที่เปิดใช้งาน",
- "Linked record unavailable.": "ไม่สามารถเปิดบันทึกที่ลิงก์ไว้ได้"
+ "Linked record unavailable.": "ไม่สามารถเปิดบันทึกที่ลิงก์ไว้ได้",
+ "May be reported offline again by {a}; {b} of {c} observed recovery intervals ended within 24 hours": "อาจถูกรายงานว่าออฟไลน์อีกครั้งภายใน {a}; ช่วงเวลาหลังการกู้คืนที่สังเกตได้ {b} จาก {c} ช่วงสิ้นสุดภายใน 24 ชั่วโมง",
+ "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "คำเตือนก่อนหน้าที่ตรวจสอบแล้วสำหรับอุปกรณ์นี้: เกิดซ้ำ {a} ครั้ง แจ้งเตือนผิด {b} ครั้ง",
+ "Speakers": "ลำโพง",
+ "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "การเปรียบเทียบต้องใช้วันที่ห้าคู่ซึ่งห่างกันคู่ละ 14 วันในประวัติดิบของ Recorder",
+ "Choose a cumulative heating kWh sensor and a comparison date.": "เลือกเซ็นเซอร์ kWh สะสมของระบบทำความร้อนและวันที่เปรียบเทียบ",
+ "No task receipts yet.": "ยังไม่มีบันทึกงาน"
 }

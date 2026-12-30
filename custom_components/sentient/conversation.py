@@ -192,7 +192,7 @@ class BackedUpAgent(conversation.ConversationEntity):
         )
         self._turn_tasks: dict[tuple, asyncio.Task] = {}
         self.last_backup: str | None = None
-        self._public_topic: dict[tuple, tuple[str, Any, dict, tuple]] = {}
+        self._public_topic: dict[tuple, tuple[str, Any, dict, tuple, str | None]] = {}
         self._carry: dict[tuple, tuple[str, Any, dict, tuple, str | None]] = {}  # owner -> id, time, options, privacy, speaker
         self._facts_asked: dict[tuple, Any] = {}  # owner -> the last count or time asked about (household_facts.Followup)
         self._ours: dict[tuple, str | None] = {}  # conversation id and owner -> matched speaker
@@ -1295,7 +1295,8 @@ class BackedUpAgent(conversation.ConversationEntity):
         # answer) consumes the public topic. Keep a per-turn marker so a
         # slow earlier answer cannot recreate it after a later request.
         public = self._public_topic.pop(owner, None)
-        public_turn = ("", now, options, privacy)
+        speaker_id = getattr(matched_speaker, "speaker_id", None)
+        public_turn = ("", now, options, privacy, None)
         if minutes and speaker and not self._guest():
             self._public_topic[owner] = public_turn
             if len(self._public_topic) > 100:
@@ -1303,7 +1304,6 @@ class BackedUpAgent(conversation.ConversationEntity):
         self._carry = {key: value for key, value in self._carry.items()
                        if minutes and value[2] is options and value[3] == privacy
                        and 0 <= (now - value[1]).total_seconds() < minutes * 60}
-        speaker_id = getattr(matched_speaker, "speaker_id", None)
         previous_key = (user_input.conversation_id, *owner)
         last = self._carry.get(owner)
         changed_speaker = False
@@ -1707,16 +1707,33 @@ class BackedUpAgent(conversation.ConversationEntity):
                     result = self._plain_reply(user_input, "Okay.")
                 return await self._localise_result(result, user_input)
         if not explicit and options.get("instant_answers"):
-            from .instant import DATE, OUTSIDE, SAID, TIME, WEATHER, async_answer as instant_answer
+            from .instant import (DATE, OUTSIDE, ROOM_TEMP, ROOM_TOPIC, SAID, TIME, WEATHER,
+                                  async_answer as instant_answer, compound_questions, current_questions, room_followup)
             from .selftest import ENGLISH_ASK
 
             asked = user_input.text.removesuffix(" " + ENGLISH_ASK) if synthetic else user_input.text
             weather_followup = False
+            temperature_followup = False
+            # Keep the multi-question and room follow-up path behind the same
+            # instant-answer switch, but never take it during a restricted or
+            # pending turn. Both requested and spoken language must be English.
+            rt = self._entry.runtime_data
+            reply_language = self._reply_language(user_input) or user_input.language
+            compound_allowed = not (synthetic or cautious or changed_speaker or foreign_session or busy or history_busy
+                                    or pending_alarm in getattr(rt, "alarm_confirmations", {})
+                                    or voice_id.private_history(rt, user_input.device_id, satellite_id=user_input.satellite_id))
+            compound_allowed = compound_allowed and all(
+                (code or "en").lower().replace("_", "-").split("-")[0] == "en"
+                for code in (user_input.language, reply_language))
             if (public and public[0] and minutes and speaker and not synthetic and not self._guest()
                     and public[2] is options and public[3] == privacy
                     and 0 <= (now - public[1]).total_seconds() < minutes * 60):
                 follow = normalise(asked).strip("?.!").casefold()
-                if follow in ("what about now", "and now"):
+                if public[0] == ROOM_TOPIC:
+                    if compound_allowed and public[4] == speaker_id and (fresh := room_followup(asked)):
+                        asked = fresh
+                        temperature_followup = True
+                elif follow in ("what about now", "and now"):
                     asked = public[0]  # only canonical public questions, no previous answer, identity or permissions
                 elif (public[0] == "What's the weather?"
                       and not (cautious or changed_speaker or foreign_session or busy or history_busy
@@ -1724,10 +1741,25 @@ class BackedUpAgent(conversation.ConversationEntity):
                       and (day := re.fullmatch(r"(?:and|what about) (today|tomorrow)", follow))):
                     asked = f"What's the weather like {day[1]}?"
                     weather_followup = True
-            if said := await instant_answer(self.hass, self._entry.runtime_data, asked, user_input.context,
+            compound = compound_questions(asked) if compound_allowed else None
+            if compound or temperature_followup:
+                # Recheck the scope after the permission lookup. On failure
+                # pass the entire original utterance to the normal agent.
+                said = await current_questions(
+                    self.hass, rt, compound or (asked,), user_input.context,
+                    current=lambda: (self._options() is options and self._history_generation() == privacy
+                                     and (not minutes or not speaker or self._public_topic.get(owner) is public_turn)
+                                     and not (scoped_session and (scoped_session.running or scoped_session.pending
+                                                                  or scoped_session.clarification or scoped_session.resume_context))
+                                     and pending_alarm not in getattr(rt, "alarm_confirmations", {})
+                                     and not voice_id.private_history(rt, user_input.device_id,
+                                                                      satellite_id=user_input.satellite_id)))
+            else:
+                said = await instant_answer(self.hass, rt, asked, user_input.context,
                                             user_input.device_id, public_only=cautious or changed_speaker,
                                             last_reply=self._last_said(user_input) if SAID.match(asked) else "",
-                                            language=self._reply_language(user_input) or user_input.language):
+                                            language=reply_language)
+            if said:
                 if sessions is not None and (voice_session := sessions.items.get((user_input.conversation_id, *owner))):
                     async with voice_session.lock:
                         voice_session.camera_topic = None
@@ -1738,12 +1770,16 @@ class BackedUpAgent(conversation.ConversationEntity):
                 if (minutes and speaker and not synthetic and not self._guest()
                         and self._public_topic.get(owner) is public_turn):
                     if weather_followup:
-                        self._public_topic[owner] = ("What's the weather?", now, options, privacy)
+                        self._public_topic[owner] = ("What's the weather?", now, options, privacy, None)
+                    elif compound_allowed and not compound and ROOM_TEMP.fullmatch(asked) and said.startswith("It's "):
+                        # Carry only the category: the next room must be named
+                        # explicitly and its current evidence checked afresh.
+                        self._public_topic[owner] = (ROOM_TOPIC, now, options, privacy, speaker_id)
                     else:
                         for pattern, topic in ((TIME, "What time is it?"), (DATE, "What date is it?"),
                                                (OUTSIDE, "What's the temperature outside?"), (WEATHER, "What's the weather?")):
                             if pattern.fullmatch(asked):
-                                self._public_topic[owner] = (topic, now, options, privacy)
+                                self._public_topic[owner] = (topic, now, options, privacy, None)
                                 break
                 # straight from the house, no AI: the clock, the weather, one device's state, Sentient's own records
                 if not synthetic and (brain := getattr(self._entry.runtime_data, "brain", None)) is not None:

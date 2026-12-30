@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.43.4
+
+- **Local conversation:** answer two or three independently recognised current questions together, with one fresh permission check and no service actions or model calls. A failed clause returns the entire original request to the existing agent. Immediate room-temperature follow-ups carry only the question category, within the existing scoped conversation protections.
+- **Background AI quality:** while background learning is enabled, verified adverse evidence can hold back inaccurate local digest/briefing routes until later evidence improves. Existing eligibility and cost rules remain mandatory. Per-job counters distinguish real substitutions, shadow trials, fallbacks and deferrals, not actual bills. Turning learning off still clears its statistics.
+- **Connection forecasts:** require a strict majority of recorded intervals to support the forecast; evenly split observations abstain. The dashboard shows observed support and checked previous outcomes without implying calibrated probabilities.
+- **Automation repair review:** verify real device-state transitions linked to simple approved automation actions by exact run context rather than inferring success from a completed trace. Retain unknown outcomes when evidence is insufficient, and distinguish failed conditions.
+- **3D editor:** preview the exact size, centre and rotated footprint of eligible decorative pieces, including unlinked garden sheds and trampolines, before committing one undoable placement. Existing linked devices, stairs and room geometry remain protected.
+- **3D room navigation:** keep the Step inside and Back to the house touch targets mounted during live room updates; preserve keyboard navigation, scrolling and existing room controls.
+
 ## 2.43.3
 
 - **Drawn camera spots:** request a single structured visual answer first, retaining compatibility with plain-text responses and the same-crop retry and uncertainty safeguards. A real masked driveway image yielded usable structured output after free-text calls returned none. No additional image or wider view.

@@ -230,6 +230,17 @@ export function precisePieceSpot(home, room, piece, x, z, obstacles=[], G=room?.
   return r;
 }
 
+/* Size and place a decorative object in one operation, checking the new
+   footprint rather than temporarily resizing it at its previous position. */
+export function preciseSizedPieceSpot(home, room, piece, x, z, wide, deep, minimum, obstacles=[], G=room?.out?groundOf(home,room.f):null) {
+  if(![wide,deep,minimum].every(Number.isFinite)||minimum<.1||wide<minimum||deep<minimum||wide>400||deep>400)return null;
+  // Width/depth follow the model's own front, even if the saved rectangle
+  // has already been swapped for a quarter turn.
+  const flat=((piece.turn||0)>>1)%2, w=flat?deep:wide, d=flat?wide:deep;
+  const r=precisePieceSpot(home,room,{...piece,r:[0,0,w,d]},x,z,obstacles,G);
+  return r&&r[2]-r[0]>=minimum-1e-8&&r[3]-r[1]>=minimum-1e-8?r:null;
+}
+
 /* A measured inset patio or level occupies only the selected visible garden.
    Its complete rectangle (with a small inset margin) must fit, including
    concave edges, and it must not cover another level, the house or a staircase. */

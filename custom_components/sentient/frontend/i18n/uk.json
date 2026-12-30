@@ -1978,5 +1978,11 @@
  "memory (last reported reading is stale)": "пам’ять (останнє показання застаріле)",
  "Locks to check": "Замки для перевірки",
  "Armed alarms": "Активовані сигналізації",
- "Linked record unavailable.": "Запис за посиланням недоступний."
+ "Linked record unavailable.": "Запис за посиланням недоступний.",
+ "May be reported offline again by {a}; {b} of {c} observed recovery intervals ended within 24 hours": "До {a} може знову бути позначено як недоступний пристрій; {b} з {c} спостережуваних проміжків після відновлення завершилися протягом 24 годин",
+ "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "Перевірені попередні попередження для цього пристрою: {a} повторень, {b} хибних тривог",
+ "Speakers": "Динаміки",
+ "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "Для порівняння потрібні п’ять пар днів з інтервалом 14 днів у необробленій історії Recorder.",
+ "Choose a cumulative heating kWh sensor and a comparison date.": "Виберіть датчик накопиченого споживання опалення в кВт·год і дату порівняння.",
+ "No task receipts yet.": "Записів про завдання ще немає."
 }

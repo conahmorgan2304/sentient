@@ -17,6 +17,7 @@ import logging
 from typing import Any
 
 from homeassistant.config import AUTOMATION_CONFIG_PATH
+from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import entity_registry
 from homeassistant.helpers.event import async_track_time_interval
@@ -146,6 +147,9 @@ class AutomationCare:
     def __init__(self, hass: HomeAssistant, options: dict[str, Any], ideas: Any, rt_getter: Callable[[], Any]) -> None:
         self.hass, self._options, self.ideas, self._rt = hass, options, ideas, rt_getter
         self._unsub: list[Callable[[], None]] = []
+        from .automation_effects import Observations
+
+        self._effects = Observations()
         ideas.handle("automation_edit", self._never, self._put_back)
         ideas.handle("automation_new", self._never, self._take_away)
 
@@ -157,10 +161,12 @@ class AutomationCare:
     @callback
     def async_start(self) -> None:
         self._unsub = [self.hass.bus.async_listen("automation_triggered", self._ran),
+                       self.hass.bus.async_listen(EVENT_STATE_CHANGED, self._state_report),
                        async_track_time_interval(self.hass, self.async_look_back, timedelta(hours=6))]
 
     @callback
     def async_stop(self) -> None:
+        self._effects.clear()
         while self._unsub:
             self._unsub.pop()()
 
@@ -247,13 +253,15 @@ class AutomationCare:
     def changed(self, item_id: str, alias: str, before: dict[str, Any], after: dict[str, Any],
                 baseline: dict[str, Any] | None = None) -> dict[str, Any] | None:
         from .skills import automation_fingerprint
+        from .automation_effects import prepare
 
         if self.enabled:
             for item in self._waiting():
                 if item["data"].get("automation") == item_id:
                     item["outcome"] = "it was changed again"  # the week starts over with this one
             self.ideas.record("automation_edit", f"Changed the automation “{alias}”",
-                              {"automation": item_id, "ran": 0, "trace_review": {"before": baseline}},
+                              {"automation": item_id, "ran": 0, "trace_review": {"before": baseline,
+                               "device_evidence": prepare(self.hass, self._rt(), after)}},
                               {"automation": item_id, "config": deepcopy(before),
                                "fingerprint": automation_fingerprint({"id": item_id, **after})})
             return self.ideas.done[-1]
@@ -270,10 +278,12 @@ class AutomationCare:
     def made(self, item_id: str | None, alias: str, after: dict[str, Any],
              activation: dict[str, Any] | None = None) -> None:
         from .skills import automation_fingerprint
+        from .automation_effects import prepare
 
         if self.enabled and item_id:
             self.ideas.record("automation_new", f"Made the automation “{alias}”",
-                              {"automation": item_id, "ran": 0, "trace_review": {"before": None}},
+                              {"automation": item_id, "ran": 0, "trace_review": {"before": None,
+                               "device_evidence": prepare(self.hass, self._rt(), after)}},
                               {"automation": item_id, "fingerprint": automation_fingerprint({"id": item_id, **after})})
             self.activated(self.ideas.done[-1], activation or {})
 
@@ -315,11 +325,36 @@ class AutomationCare:
             if (review.get("loaded") is True and start is not None
                     and start <= event.time_fired < start + LOOK_BACK):
                 data["ran"] = data.get("ran", 0) + 1
+                if (effects := review.get("device_evidence")) is not None:
+                    from .automation_receipt import unique_loaded
+
+                    try:
+                        if unique_loaded(self.hass, item_id):
+                            self._effects.begin(self.hass, rt, item, event, effects, start + LOOK_BACK)
+                    except Exception:  # noqa: BLE001 - never lose existing trigger accounting
+                        _LOGGER.debug("Could not observe automation device targets", exc_info=True)
                 self.ideas._save()
+
+    @callback
+    def _state_report(self, event: Event) -> None:
+        # Most HA state events belong to unrelated devices. Do not scan ideas
+        # or resolve registry permissions unless their exact run context is pending.
+        if (new := event.data.get("new_state")) is None or new.context.id not in self._effects.pending:
+            return
+        rt = self._rt()
+        if not self.enabled or rt is None or rt.speech.guest_mode:
+            self._effects.clear()
+            return
+        try:
+            if self._effects.observe(self.hass, rt, event, self._waiting()):
+                self.ideas._save()
+        except Exception:  # noqa: BLE001 - state observation is optional
+            _LOGGER.debug("Could not verify automation device report", exc_info=True)
 
     async def async_look_back(self, _now: datetime | None = None) -> None:
         """Report retained observations a week on, not assumed successful device actions."""
         from .automation_receipt import describe, sample, unique_loaded, unknown
+        from . import automation_effects
         from .automation_review import async_read
         from .skills import automation_fingerprint
 
@@ -368,9 +403,13 @@ class AutomationCare:
             trigger_count = data.get("ran", 0) if review.get("loaded") is True and matched else None
             outcome = (f"Trigger events observed by Sentient: {trigger_count}; " if trigger_count is not None
                        else "trigger coverage not verified; ")
+            effects = review.get("device_evidence")
+            observed = automation_effects.summary(effects, bool(matched and effects and automation_effects.current(self.hass, rt, effects)))
+            review["device_result"] = observed
             outcome += (f"before: {describe(prior)}; after: {describe(after)}. "
                         "Only retained traces are counted. A finished trace does not establish that devices changed; "
                         "individual trace configuration revisions and complete week coverage are unverified.")
+            outcome += " " + automation_effects.describe(observed)
             item["outcome"] = outcome
             self.ideas._note(f"A week on: {item['change'][0].lower()}{item['change'][1:]}", outcome)
             self.ideas._save()

@@ -2493,6 +2493,7 @@
  "Measure a rectangle inside this garden level for a raised or lower area, or a patio at the same height. Leave space around the edges and other levels.": "이 정원 단 안에 높거나 낮은 구역 또는 같은 높이의 테라스를 위한 직사각형을 측정하세요. 가장자리와 다른 단 주변에 여유 공간을 남기세요.",
  "Width (m)": "너비 (m)",
  "Depth (m)": "깊이 (m)",
+ "Preview item": "항목 미리보기",
  "Preview level": "단 미리보기",
  "Choose a rectangle entirely inside the visible garden level, away from other levels and stairs, with a height between −3 and 3 metres.": "보이는 정원 단 안에 완전히 들어가며 다른 단 및 계단과 떨어지고 높이가 −3~3m인 직사각형을 선택하세요.",
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "정확한 치수로 정원 내부 단과 테라스를 배치하고 각각의 높이와 지면 마감재를 따로 지정하세요.",
@@ -2698,5 +2699,9 @@
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "확인된 기억은 올바른 유효 기간을 유지하며 비슷하지만 다른 사실은 구분하여 보관합니다.",
  "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "더 많은 기기 상태 질문과 바로 이어지는 날씨 후속 질문에 로컬로 답하고 음성 상태는 텍스트 없는 실행의 활동 증거를 표시합니다.",
  "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "선택형 음성 난방 시나리오: 시간표 대신 정확한 문구를 말해 선택한 구역의 온도를 설정합니다.",
- "Drawn camera spots use a more reliable answer format.": "카메라에서 지정한 영역은 더 신뢰할 수 있는 답변 형식을 사용합니다."
+ "Drawn camera spots use a more reliable answer format.": "카메라에서 지정한 영역은 더 신뢰할 수 있는 답변 형식을 사용합니다.",
+ "Room navigation buttons stay responsive while the 3D house updates.": "3D 집이 업데이트되는 동안에도 방 탐색 버튼이 정상적으로 작동합니다.",
+ "Ask several exact current questions together, or follow up with another room's temperature.": "현재 상태에 대한 여러 정확한 질문을 한 번에 하거나 다른 방의 온도를 이어서 물어보세요.",
+ "Background learning holds inaccurate local jobs back and counts actual substitutions; connection forecasts require majority evidence.": "백그라운드 학습은 부정확한 로컬 작업을 보류하고 실제 대체 횟수를 집계하며, 연결 예측에는 과반수의 관측 근거가 필요합니다.",
+ "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "자동화 검토는 연결된 기기의 변경을 확인하고, 장식품은 배치 전에 크기를 정하고 미리 볼 수 있습니다."
 }

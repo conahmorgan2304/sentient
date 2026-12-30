@@ -270,6 +270,7 @@ async def test_manual_editor_change_makes_later_trace_review_unknown(hass, house
     await rt.automation_care.async_look_back()
     review = record["data"]["trace_review"]
     assert not review["editor_fingerprint_verified"] and review["after"]["status"] == "unknown"
+    assert review["device_result"]["status"] == "unknown"
     assert "fingerprint differs" in review["after"]["reason"]
     assert "trigger coverage not verified" in record["outcome"]
     assert await saved() == rows
@@ -312,3 +313,138 @@ async def test_failed_reload_keeps_undo_but_does_not_claim_trace_verification(ha
     assert "reload was not verified" in record["outcome"]
     assert (await rt.ideas.async_undo())["changed"]
     assert await saved() == [ON, OFF]
+
+
+async def test_approved_edit_observes_exact_context_device_reports(hass, house, freezer):
+    from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+    from homeassistant.helpers import entity_registry
+
+    rt, say, saved = house
+    hass.states.async_remove(PORCH)  # fixture created an unregistered state; bind its exact ID first
+    entry = entity_registry.async_get(hass).async_get_or_create("light", "test", "porch", suggested_object_id="porch")
+    assert entry.entity_id == PORCH
+    async_expose_entity(hass, "conversation", PORCH, True)
+    hass.states.async_set(PORCH, "on")
+    await say(EditAutomationTool(), **EDIT)
+    assert (await say(EditAutomationTool(), yes=True, **EDIT, confirm=True))["saved"]
+    record = rt.ideas.done[-1]
+    review = record["data"]["trace_review"]
+    evidence = review["device_evidence"]
+    assert evidence["targets"][PORCH]["want"] == "off"
+    entity = next(s.entity_id for s in hass.states.async_all("automation") if s.attributes.get("id") == "porch_off")
+
+    calls = []
+    async def report_off(call):
+        calls.append(call)
+        hass.states.async_set(PORCH, "off", context=call.context)
+
+    hass.services.async_register("light", "turn_off", report_off)
+    freezer.tick(timedelta(seconds=1))
+    await hass.services.async_call("automation", "trigger", {"entity_id": entity}, blocking=True)
+    await hass.async_block_till_done()
+    assert len(calls) == 1
+    assert evidence["needed"] == 1 and evidence["matched"] == 1
+    # A no-op run finds the entity already correct. It does not prove a new change.
+    freezer.tick(timedelta(seconds=1))
+    await hass.services.async_call("automation", "trigger", {"entity_id": entity}, blocking=True)
+    await hass.async_block_till_done()
+    assert evidence["already"] == 1 and evidence["matched"] == 1
+
+    # A different context, even a child context, is not proof of this run's action.
+    hass.states.async_set(PORCH, "on")
+    await hass.async_block_till_done()
+    ctx = Context()
+    hass.bus.async_fire("automation_triggered", {"entity_id": entity}, context=ctx)
+    await hass.async_block_till_done()
+    hass.states.async_set(PORCH, "off", context=Context(parent_id=ctx.id))
+    await hass.async_block_till_done()
+    assert evidence["needed"] == 2 and evidence["matched"] == 1
+
+    # Unavailable and assumed/restored states do not establish a measured transition.
+    hass.states.async_set(PORCH, "unavailable")
+    await hass.async_block_till_done()
+    ctx2 = Context()
+    hass.bus.async_fire("automation_triggered", {"entity_id": entity}, context=ctx2)
+    await hass.async_block_till_done()
+    hass.states.async_set(PORCH, "off", context=ctx2)
+    await hass.async_block_till_done()
+    assert evidence["unknown_start"] == 1 and evidence["matched"] == 1
+
+    # A run link cannot survive its window, even with an exact context.
+    hass.states.async_set(PORCH, "on")
+    await hass.async_block_till_done()
+    aged = Context()
+    hass.bus.async_fire("automation_triggered", {"entity_id": entity}, context=aged)
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(minutes=6))
+    hass.states.async_set(PORCH, "off", context=aged)
+    await hass.async_block_till_done()
+    assert evidence["needed"] == 3 and evidence["matched"] == 1
+
+    # A restored/assumed start is not a device reading, and a restored report
+    # cannot verify a valid start. Subsequent privacy changes stop pending work.
+    hass.states.async_set(PORCH, "on", {"assumed_state": True})
+    await hass.async_block_till_done()
+    assumed = Context()
+    hass.bus.async_fire("automation_triggered", {"entity_id": entity}, context=assumed)
+    await hass.async_block_till_done()
+    hass.states.async_set(PORCH, "off", context=assumed)
+    await hass.async_block_till_done()
+    assert evidence["unknown_start"] == 2 and evidence["matched"] == 1
+
+    hass.states.async_set(PORCH, "on")
+    await hass.async_block_till_done()
+    restored = Context()
+    hass.bus.async_fire("automation_triggered", {"entity_id": entity}, context=restored)
+    hass.bus.async_fire("automation_triggered", {"entity_id": entity}, context=restored)
+    await hass.async_block_till_done()
+    hass.states.async_set(PORCH, "off", {"restored": True}, context=restored)
+    await hass.async_block_till_done()
+    assert evidence["needed"] == 4 and evidence["matched"] == 1
+
+    hass.states.async_set(PORCH, "on")
+    await hass.async_block_till_done()
+    private = Context()
+    hass.bus.async_fire("automation_triggered", {"entity_id": entity}, context=private)
+    await hass.async_block_till_done()
+    rt.speech.guest_mode = True
+    hass.states.async_set(PORCH, "off", context=private)
+    await hass.async_block_till_done()
+    rt.speech.guest_mode = False
+    assert evidence["needed"] == 5 and evidence["matched"] == 1
+    rt.automation_care.async_stop()
+    rt.thinker.async_stop()
+    freezer.tick(timedelta(days=7))
+    await hass.async_block_till_done()
+    before = await saved()
+    from unittest.mock import patch, AsyncMock
+
+    with patch.object(type(hass.services), "async_call", AsyncMock()) as dispatch:
+        await rt.automation_care.async_look_back()
+    dispatch.assert_not_awaited()
+    assert review["device_result"]["matched"] == 1
+    assert review["device_result"]["without_matching_report"] == 4
+    assert "1 matching state transition" in record["outcome"]
+    assert "not proven failures" in record["outcome"]
+    assert "do not prove physical operation" in record["outcome"]
+    assert await saved() == before
+
+
+async def test_real_failed_condition_trace_is_not_reported_as_unknown_or_success(hass, house, freezer):
+    from custom_components.sentient.automation_receipt import sample
+    from homeassistant.util import dt as dt_util
+
+    rt, say, _saved = house
+    args = {"automation": "Porch off", "changes": {"conditions": [{"condition": "state", "entity_id": PORCH, "state": "on"}]}}
+    await say(EditAutomationTool(), **args)
+    assert (await say(EditAutomationTool(), yes=True, **args, confirm=True))["saved"]
+    entity = next(s.entity_id for s in hass.states.async_all("automation") if s.attributes.get("id") == "porch_off")
+    hass.states.async_set(PORCH, "off")
+    freezer.tick(timedelta(seconds=1))
+    await hass.services.async_call("automation", "trigger", {"entity_id": entity, "skip_condition": False}, blocking=True)
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(seconds=1))
+    now = dt_util.utcnow()
+    evidence = sample(hass, "porch_off", now - timedelta(minutes=1), now)
+    assert evidence["conditions_blocked"] == 1
+    assert evidence["finished"] == 0 and evidence["errors"] == 0 and evidence["unverified"] == 0

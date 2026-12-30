@@ -1978,5 +1978,11 @@
  "memory (last reported reading is stale)": "hukommelse (seneste måling er forældet)",
  "Locks to check": "Låse til kontrol",
  "Armed alarms": "Tilkoblede alarmer",
- "Linked record unavailable.": "Den tilknyttede registrering er ikke tilgængelig."
+ "Linked record unavailable.": "Den tilknyttede registrering er ikke tilgængelig.",
+ "May be reported offline again by {a}; {b} of {c} observed recovery intervals ended within 24 hours": "Kan blive meldt offline igen inden {a}; {b} af {c} observerede intervaller efter genoprettelse sluttede inden for 24 timer",
+ "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "Tidligere kontrollerede advarsler for denne enhed: {a} gentagelser, {b} falske alarmer",
+ "Speakers": "Højttalere",
+ "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "Sammenligningen kræver fem par dage med 14 dages mellemrum i Recorders rå historik.",
+ "Choose a cumulative heating kWh sensor and a comparison date.": "Vælg en kumulativ kWh-sensor for opvarmning og en sammenligningsdato.",
+ "No task receipts yet.": "Ingen opgavekvitteringer endnu."
 }

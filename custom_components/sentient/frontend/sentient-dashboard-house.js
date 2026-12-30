@@ -63,7 +63,7 @@ export function createHouse(app) {
     <button id="clock" type="button" aria-label="Open"><b id="time" data-no-i18n></b><span id="date" data-no-i18n></span></button>
     <p id="voice" aria-live="polite"></p>
     <div id="sky"><b id="out" data-no-i18n></b><span id="next"></span></div>
-    <p id="state"></p><section id="shelf"></section><section id="open" hidden></section>
+    <p id="state"></p><section id="shelf"></section><section id="open" hidden><div class="chips" id="room-nav"><button type="button" class="pill back" data-back>Back to the house</button><button type="button" class="pill back" data-step hidden>Step inside</button></div><div id="room-content"></div></section>
     <footer><nav id="lens" aria-label="House">${LENSES.map(([key, name]) => `<button type="button" data-lens-to="${key}" aria-label="${name}">${picture(key)}<span>${name}</span></button>`).join("")}</nav>
       <form id="ask" autocomplete="off"><input id="q" type="text" enterkeyhint="send" maxlength="500" aria-label="Ask or tell Sentient something" placeholder="Ask or tell Sentient something"><button id="send" aria-label="Send">${picture("send")}</button></form>
       <div id="modes"><button type="button" data-quick="hush" hidden>${picture("hush")}<span>Hush</span></button><button type="button" data-quick="guest_mode" hidden>${picture("guest")}<span>Guest</span></button><button type="button" data-quick="security" hidden>${picture("alarm")}<span>Security</span></button><button type="button" id="flip" data-leave>${picture("grid")}<span>Dashboard</span></button><button type="button" id="foldw" data-fold>${picture("house")}<span>Open</span></button></div></footer>
@@ -1825,7 +1825,7 @@ export function createHouse(app) {
   function opened() {
     if (!focus) return "";
     const v = degrees(focus), age = moved(focus), lamps = lampsIn(focus), things = thingsIn(focus), mine = worksIn(focus), using = usage?.rooms.get(focus.id) || 0, seenHere = focusVisits(), notes = remembered().filter((item) => item.room === focus && !item.pinned);
-    return `<div class="chips"><button type="button" class="pill back" data-back>Back to the house</button>${wants("closer") && !focus.out ? `<button type="button" class="pill back" data-step>Step inside</button>` : ""}</div><div><h2 data-no-i18n>${esc(focus.name)}</h2><p class="temp">${v != null ? `<b data-no-i18n>${number(v)}°</b> ` : ""}${age == null ? "" : age < 1.5 ? "<span>Moving</span>" : age < NOW ? `<span>Last movement</span> <span>${span(age)} ago</span>` : ""}</p>${using >= .5 ? `<p class="using" style="--c:${css(effort(load(using)), .25)}">${picture("power")}<b data-no-i18n>${amount(using)}</b> ${priced(using)}</p>` : ""}${sunlit().includes(focus) ? `<p class="using sun">${picture("sun")}<span>The sun is shining in</span></p>` : ""}<small id="room-occupancy" data-no-i18n hidden></small></div>
+    return `<div><h2 data-no-i18n>${esc(focus.name)}</h2><p class="temp">${v != null ? `<b data-no-i18n>${number(v)}°</b> ` : ""}${age == null ? "" : age < 1.5 ? "<span>Moving</span>" : age < NOW ? `<span>Last movement</span> <span>${span(age)} ago</span>` : ""}</p>${using >= .5 ? `<p class="using" style="--c:${css(effort(load(using)), .25)}">${picture("power")}<b data-no-i18n>${amount(using)}</b> ${priced(using)}</p>` : ""}${sunlit().includes(focus) ? `<p class="using sun">${picture("sun")}<span>The sun is shining in</span></p>` : ""}<small id="room-occupancy" data-no-i18n hidden></small></div>
       ${mine.length ? `<div class="things">${mine.map((work) => { const on = isOn(work), run = runOf(work), more = on && run?.done_about ? `<small>${line("done about")} ${own(run.done_about)}</small>` : on && work.kind === "tv" && live() && states()[work.id]?.attributes?.media_title ? `<small>${own(states()[work.id].attributes.media_title)}</small>` : ""; return `<button type="button" class="${on ? "on" : ""}" data-press="${esc(work.piece)}" aria-pressed="${on}">${kindPicture(work)}<span>${own(work.name)}${more}</span></button>`; }).join("")}</div>` : ""}
       ${lamps.map((lamp) => dimmer(lamp, wants("moods"))).join("")}
       ${withCover().filter((opening) => whole(opening.room) === focus).map((opening) => `<div class="blinds"><p>${blindPicture(opening)}${own(opening.name)}<small>${blindSays(opening.cover)}</small></p>${blindTools(opening)}</div>`).join("")}
@@ -1902,7 +1902,9 @@ export function createHouse(app) {
     if (!holding) {
       if (put("shelf", shelf())) stills(true);
       $("open").hidden = !focus || near;
-      if ((panelOf !== focus || !typing()) && put("open", opened())) stills(true);   // words being typed here aren't wiped by a door opening
+      // Keep the navigation targets mounted while live room details change.
+      $("room-nav").querySelector("[data-step]").hidden = !focus || !!focus.out || !wants("closer");
+      if ((panelOf !== focus || !typing()) && put("room-content", opened())) stills(true);   // words being typed here aren't wiped by a door opening
       panelOf = focus;
       put("card", cardSays()); $("card").hidden = !drawn.card;
     }

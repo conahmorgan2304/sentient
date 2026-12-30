@@ -48,7 +48,7 @@ def sample(hass: HomeAssistant, item_id: str, start: datetime, end: datetime) ->
             return unknown("no retained trace metadata", start, end)
         if len(traces) > MAX_RETAINED:
             return unknown("too many retained traces to check safely", start, end)
-        counts = {"terminal": 0, "finished": 0, "errors": 0, "other": 0, "unverified": 0}
+        counts = {"terminal": 0, "finished": 0, "errors": 0, "other": 0, "conditions_blocked": 0, "unverified": 0}
         for run_id, trace in traces.items():
             # Only short metadata; never call as_extended_dict, as_dict or
             # async_get_trace, nor restore all of HA's trace store.
@@ -73,6 +73,8 @@ def sample(hass: HomeAssistant, item_id: str, start: datetime, end: datetime) ->
             execution = row.get("script_execution")
             if row.get("error") or execution == "error":
                 counts["errors"] += 1
+            elif execution == "failed_conditions":
+                counts["conditions_blocked"] += 1
             elif execution == "finished":
                 counts["finished"] += 1
             elif execution in ("aborted", "cancelled", "failed_single", "failed_max_runs", "disallowed_recursion_detected"):
@@ -92,4 +94,5 @@ def describe(value: dict[str, Any] | None) -> str:
         return "not verified (no reliable retained trace sample)" if value is None else f"not verified ({value.get('reason', 'no reliable retained trace sample')})"
     return (f"terminal traces: {value['terminal']}, marked finished: {value['finished']}, "
             f"errors: {value['errors']}, other stopped outcomes: {value['other']}, "
-            f"unverified records: {value['unverified']}")
+            + (f"blocked by conditions: {value['conditions_blocked']}, " if "conditions_blocked" in value else "")
+            + f"unverified records: {value['unverified']}")

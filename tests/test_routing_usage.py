@@ -94,3 +94,39 @@ def test_retention_and_estimates_are_conservative():
                                      "ai_task.main","ai_task.fast")
     assert not zero_estimate_replacement(_options(ai_task_entity="ai_task.main",ai_routing_alternative_cost=False),
                                          "ai_task.main","ai_task.fast")
+
+
+def test_family_receipts_are_private_bounded_and_do_not_infer_old_attribution():
+
+    usage = RoutingUsage()
+    usage.count("trial_calls", job="daily digest")
+    usage.count("quality_deferrals", job="daily digest")
+    usage.count("text_response", True, job="briefing")
+    usage.count("text_response", True, job="Private household question")
+    usage.count("fault_draft_calls")
+    usage.count("fault_draft", True)
+    report = usage.report()
+    assert report["today"]["replaced"] == 3  # one dynamic job is aggregate only
+    assert report["by_job"]["daily digest"]["today"]["replaced"] == 0
+    assert report["by_job"]["daily digest"]["today"]["trial_calls"] == 1
+    assert report["by_job"]["briefing"]["today"]["zero_estimate_replacements"] == 1
+    assert report["by_job"]["write up a fault"]["today"]["fault_draft"] == 1
+    stored = usage.saved()
+    assert "Private household question" not in str(stored)
+    fresh = RoutingUsage()
+    fresh.restore(stored)
+    assert fresh.report() == report
+
+    today = dt_util.now().date().isoformat()
+    fresh.restore({today: {"text_response": 2, "zero_estimate_replacements": 1, "by_job": {
+        "daily digest": {"text_response": 1, "zero_estimate_replacements": 999},
+        "briefing": {"text_response": 999, "zero_estimate_replacements": 999},
+        "Private question": {"text_response": 999}}}})
+    cleaned = fresh.report()
+    assert sum(row["today"]["replaced"] for row in cleaned["by_job"].values()) <= 2
+    assert sum(row["today"]["zero_estimate_replacements"] for row in cleaned["by_job"].values()) <= 1
+    assert "Private question" not in str(cleaned)
+    fresh.restore({today: {"text_response": 2, "trial_calls": 4}})
+    assert fresh.report()["by_job"] == {}  # do not invent a family for old totals
+    fresh.clear()
+    assert fresh.report()["by_job"] == {}

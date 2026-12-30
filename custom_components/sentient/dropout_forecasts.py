@@ -10,7 +10,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from statistics import median
 from typing import Any
 
 from .numeric import finite_float
@@ -139,11 +138,16 @@ class DropoutForecasts:
                     recovery = now
                     row["activity"] = now.timestamp()
                     if len(row["intervals"]) >= MIN_INTERVALS:
-                        # The preceding intervals are evidence; no new interval is added at forecast time.
-                        typical = median(row["intervals"])
-                        row["pending"] = {"through": (now + HORIZON).timestamp(),
-                                          "predicted": typical <= HORIZON.total_seconds(),
-                                          "samples": len(row["intervals"]), "typical_seconds": typical}
+                        # Count actual repeats within the forecast horizon. A median can hide a
+                        # split sample (e.g. ten minutes and 25 hours) and imply a repeat
+                        # despite only half the intervals supporting it. An even split is
+                        # inconclusive, not a warning or a forecast that the device will be clear.
+                        intervals = row["intervals"]
+                        within = sum(seconds <= HORIZON.total_seconds() for seconds in intervals)
+                        if 2 * within != len(intervals):
+                            row["pending"] = {"through": (now + HORIZON).timestamp(),
+                                              "predicted": 2 * within > len(intervals),
+                                              "samples": len(intervals), "within_horizon": within}
                     changed = True
                 status = observation.status
             self._seen[device] = _Seen(now, status, recovery, observation)
@@ -163,5 +167,11 @@ class DropoutForecasts:
                     and timedelta(0) <= now - seen.at <= MAX_GAP and now.timestamp() <= pending["through"]):
                 upcoming.append({"name": seen.observation.name,
                                  "through": datetime.fromtimestamp(pending["through"], now.tzinfo).isoformat(),
-                                 "samples": pending["samples"]})
+                                 "samples": pending["samples"],
+                                 "within_horizon": pending["within_horizon"],
+                                 # Only fully checked positive forecasts contribute here.
+                                 # Misses, clear forecasts and unknown outcomes aren't
+                                 # evidence that a previous warning was right or wrong.
+                                 "checked_hits": row["outcomes"].count("hit"),
+                                 "checked_false_alarms": row["outcomes"].count("false_alarm")})
         return {"upcoming": upcoming[:6], "outcomes": totals} if upcoming or any(totals.values()) else {}

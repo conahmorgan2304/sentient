@@ -584,3 +584,80 @@ def test_old_smart_local_self_comparisons_are_not_restored_as_independent_eviden
     # cannot establish independent evidence.
     assert restored.attempts == 3
     assert next(r for r in restored.readiness() if r["job"] == "write up a fault")["reason"] == "same_provider"
+
+
+def test_quality_hold_requires_independent_adverse_evidence_and_recovers_only_on_later_evidence(hass, freezer):
+    from collections import deque
+    from datetime import timedelta
+    from homeassistant.util import dt as dt_util
+    from custom_components.sentient.background_trial import KEEP_SECONDS, QUALITY_RECOVERY_SAMPLES
+
+    gate, _ = setup(hass)
+    trial = gate.background_trial
+    digest = {"task_name": "Sentient: daily digest"}
+    briefing = {"task_name": "Sentient: briefing"}
+    stamp = dt_util.utcnow().timestamp()
+    # Unsupported, invalid, missed and failed-guard references are not evidence
+    # that a correctly formatted candidate got the facts worse than the original.
+    trial.rows["daily digest"] = deque([(stamp - 3, False, None, 600000),
+                                       (stamp - 2, True, None, 100), (stamp - 1, True, None, 100)])
+    trial.checks["daily digest"] = deque([(stamp - 2, False, False)])
+    assert trial.routing_hold(digest) is None
+    assert not trial.quality_holds
+    trial.checks["daily digest"].append((stamp - 1, True, False))
+    assert trial.routing_hold(digest) == "guard_failed"
+    assert trial.routing_hold(briefing) is None
+    assert not next(r for r in trial.readiness() if r["job"] == "daily digest")["eligible_to_serve"]
+
+    stored = json.loads(json.dumps(trial.saved()))
+    restored = BackgroundTrial(gate)
+    restored.restore(stored)
+    assert restored.routing_hold(digest) == "guard_failed"
+    freezer.tick(timedelta(seconds=KEEP_SECONDS+1))
+    assert restored.routing_hold(digest) == "guard_failed"  # evidence ageing out is not recovery
+    assert not restored.rows
+    stamp = dt_util.utcnow().timestamp()
+    for i in range(QUALITY_RECOVERY_SAMPLES):
+        at = stamp - i
+        restored.rows.setdefault("daily digest", deque()).append((at, True, None, 100))
+        restored.checks.setdefault("daily digest", deque()).append((at, True, True))
+        assert restored.routing_hold(digest) == ("guard_failed" if i+1 < QUALITY_RECOVERY_SAMPLES else None)
+    assert not next(r for r in restored.readiness() if r["job"] == "daily digest")["eligible_to_serve"]
+
+    gate.options = {**gate.options, "ai_routing_alternative": "ai_task.new"}
+    changed = BackgroundTrial(gate)
+    changed.restore(stored)
+    assert changed.routing_hold(digest) is None  # never reuse previous provider's adverse evidence
+
+
+def test_administrator_rejection_holds_only_its_family_without_automatic_new_authority(hass, freezer):
+    from datetime import timedelta
+    from custom_components.sentient.background_trial import READINESS_REVIEWS
+
+    gate, _ = setup(hass)
+    trial = gate.background_trial
+    digest = {"task_name": "Sentient: daily digest"}
+    briefing = {"task_name": "Sentient: briefing"}
+
+    def review_verdict(verdict):
+        assert trial.review.arm("owner")
+        token = trial.review.claim()
+        trial.review.finish(token, "briefing", "private prompt", "reference", "candidate", True, None)
+        assert trial.review.act("owner", verdict, token)
+
+    review_verdict("unsure")
+    assert trial.routing_hold(briefing) is None
+    freezer.tick(timedelta(seconds=1))
+    review_verdict("reject")
+    assert trial.routing_hold(briefing) == "review_rejected"
+    assert trial.routing_hold(digest) is None
+    assert "private prompt" not in json.dumps(trial.saved())
+    # The existing review process remains explicit, never enables serving.
+    for i in range(READINESS_REVIEWS):
+        freezer.tick(timedelta(seconds=1))
+        review_verdict("accept")
+        assert trial.routing_hold(briefing) == ("review_rejected" if i+1 < READINESS_REVIEWS else None)
+    assert not trial.report()["serving"]
+    assert not next(r for r in trial.readiness() if r["job"] == "briefing")["eligible_to_serve"]
+    trial.clear()
+    assert not trial.quality_holds

@@ -46,6 +46,9 @@ LOCAL_FAULT_MAX_PROMPT = 12000  # bounded generic source and redacted counts, ne
 TRIAL_CHECK = ContextVar("sentient_trial_evidence_check", default=None)
 READINESS_SAMPLES = 20
 READINESS_REVIEWS = 5
+QUALITY_RECOVERY_SAMPLES = 5
+# Only the ordinary plain-text background jobs can currently be auto-routed.
+QUALITY_ROUTED_FAMILIES = frozenset({"briefing", "daily digest"})
 GUARDED_FAMILIES = {"worth saying?", "the story of the day", "write up a fault", "tidy memory", "related words for memories", "daily digest"}
 DECISION_FAMILIES = {"worth saying?", "tomorrow"}
 # These callers explicitly select smart_ai_task ahead of the ordinary provider.
@@ -189,6 +192,10 @@ class BackgroundTrial:
         self.owner = owner
         self.rows = {}
         self.checks = {}
+        # One adverse-evidence timestamp per reason and family, with no content.
+        # Retain the hold for this configured trial profile until evidence improves;
+        # expiry of the underlying comparison alone is not a quality recovery.
+        self.quality_holds = {}
         self.skips = {}
         self.day = ""
         self.attempts = 0
@@ -204,6 +211,7 @@ class BackgroundTrial:
         self.cancel()
         self.rows.clear()
         self.checks.clear()
+        self.quality_holds.clear()
         self.review.clear()
         self.skips.clear()
         self.day, self.attempts = "", 0
@@ -230,12 +238,57 @@ class BackgroundTrial:
                 self.checks.pop(kind)
         return now
 
+    def _sync_quality_holds(self):
+        """Negative evidence can veto a previously authorised route, never authorise one.
+
+        Only an independently checked original that passed and a candidate
+        that failed, or a real administrator rejection, establishes a hold.
+        Missing checks, interruptions, timeouts and format errors alone do not.
+        Require later good comparisons or reviews before releasing the hold;
+        the existing service reliability and cost rules still decide routing.
+        """
+        self._roll()
+        if not profile(self.owner.options):
+            return
+        reviewed = self.review.saved()
+        for kind in QUALITY_ROUTED_FAMILIES:
+            holds = self.quality_holds.get(kind, {})
+            checks = list(self.checks.get(kind, ()))
+            reviews = reviewed.get(kind, ())
+            guard_failure = max((stamp for stamp, primary, candidate in checks if primary and not candidate), default=None)
+            rejected = max((stamp for stamp, verdict in reviews if verdict == "reject"), default=None)
+            for reason, latest in (("guard_failed", guard_failure), ("review_rejected", rejected)):
+                if latest is not None:
+                    holds[reason] = max(latest, holds.get(reason, latest))
+            if "guard_failed" in holds and sum(
+                    primary and candidate and stamp > holds["guard_failed"]
+                    for stamp, primary, candidate in checks) >= QUALITY_RECOVERY_SAMPLES:
+                holds.pop("guard_failed")
+            if "review_rejected" in holds and sum(
+                    verdict == "accept" and stamp > holds["review_rejected"]
+                    for stamp, verdict in reviews) >= READINESS_REVIEWS:
+                holds.pop("review_rejected")
+            if holds:
+                self.quality_holds[kind] = holds
+            else:
+                self.quality_holds.pop(kind, None)
+
+    def routing_hold(self, data):
+        """Check only the existing background request, without calling a model."""
+        kind = family(data)
+        if kind not in QUALITY_ROUTED_FAMILIES or not profile(self.owner.options):
+            return None
+        self._sync_quality_holds()
+        holds = self.quality_holds.get(kind, {})
+        return "guard_failed" if "guard_failed" in holds else ("review_rejected" if holds else None)
+
     def saved(self):
         key = profile(self.owner.options)
         if not key:
             return None
-        self._roll()
+        self._sync_quality_holds()
         return {"profile": key, "day": self.day, "attempts": self.attempts,
+                "quality_holds": {kind: dict(holds) for kind, holds in self.quality_holds.items()},
                 "rows": {kind: list(rows) for kind, rows in self.rows.items()},
                 "reviews": self.review.saved(),
                 "checks": {kind: list(rows) for kind, rows in self.checks.items()}}
@@ -251,6 +304,16 @@ class BackgroundTrial:
         permitted = JOBS - SMART_FAMILIES if key[3] == key[1] else JOBS
         self.review.restore(value.get("reviews"), permitted)
         now = dt_util.utcnow().timestamp()
+        holds = value.get("quality_holds")
+        if isinstance(holds, dict):
+            for kind in QUALITY_ROUTED_FAMILIES & permitted:
+                if not isinstance(row := holds.get(kind), dict):
+                    continue
+                clean = {reason: stamp for reason in ("guard_failed", "review_rejected")
+                         if type(row.get(reason)) in (float, int)
+                         and (stamp := finite_float(row[reason])) is not None and 0 <= stamp <= now}
+                if clean:
+                    self.quality_holds[kind] = clean
         if value.get("day") == dt_util.now().date().isoformat() and type(value.get("attempts")) is int:
             self.day, self.attempts = value["day"], max(0, value["attempts"])
         for kind, rows in (value.get("rows") or {}).items() if isinstance(value.get("rows"), dict) else ():
@@ -285,7 +348,7 @@ class BackgroundTrial:
 
     def readiness(self):
         """Show evidence gaps, never authority. A local guard is not semantic proof."""
-        self._roll()
+        self._sync_quality_holds()
         reviewed = self.review.saved()
         key = profile(self.owner.options)
         result = []
@@ -301,6 +364,10 @@ class BackgroundTrial:
             accepted = sum(row[1] == "accept" for row in reviews)
             if key and key[3] == key[1] and kind in SMART_FAMILIES:
                 reason = "same_provider"
+            elif "guard_failed" in self.quality_holds.get(kind, {}):
+                reason = "guard_failed"
+            elif "review_rejected" in self.quality_holds.get(kind, {}):
+                reason = "more_reviews"
             elif valid < len(rows):
                 reason = "format_failed"
             elif candidate_passed < len(checks) or primary_passed < len(checks):
@@ -321,7 +388,8 @@ class BackgroundTrial:
                            "valid": valid, "decisions": len(decisions), "agreed": agreed,
                            "checks": len(checks), "primary_passed": primary_passed, "candidate_passed": candidate_passed,
                            "reviewed": len(reviews), "accepted": accepted, "review_target": READINESS_REVIEWS,
-                           "reason": reason, "eligible_to_serve": False})
+                           "reason": reason, "routing_quality_hold": bool(self.quality_holds.get(kind)),
+                           "eligible_to_serve": False})
         return result
 
     def report(self):
@@ -611,7 +679,7 @@ class BackgroundTrial:
                 self.attempts += 1
                 dispatched = True
                 owner.service_attempts += 1
-                owner.note_routing_usage("trial_calls")
+                owner.note_routing_usage("trial_calls", job=kind)
                 owner._record_call(job)
                 owner._save()
                 async with asyncio.timeout(NO_RESULT_WATCHDOG_SECONDS):

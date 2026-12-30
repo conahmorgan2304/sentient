@@ -1978,5 +1978,11 @@
  "memory (last reported reading is stale)": "pamięć (ostatni odczyt jest nieaktualny)",
  "Locks to check": "Zamki do sprawdzenia",
  "Armed alarms": "Uzbrojone alarmy",
- "Linked record unavailable.": "Wpis wskazany przez odnośnik jest niedostępny."
+ "Linked record unavailable.": "Wpis wskazany przez odnośnik jest niedostępny.",
+ "May be reported offline again by {a}; {b} of {c} observed recovery intervals ended within 24 hours": "Może zostać ponownie zgłoszone jako offline do {a}; {b} z {c} zaobserwowanych odstępów po odzyskaniu połączenia zakończyło się w ciągu 24 godzin",
+ "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "Wcześniejsze sprawdzone ostrzeżenia dla tego urządzenia: {a} powtórzeń, {b} fałszywych alarmów",
+ "Speakers": "Głośniki",
+ "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "Porównanie wymaga pięciu par dni oddalonych o 14 dni w surowej historii Rejestratora (Recorder).",
+ "Choose a cumulative heating kWh sensor and a comparison date.": "Wybierz czujnik skumulowanego zużycia energii przez ogrzewanie w kWh i datę porównania.",
+ "No task receipts yet.": "Nie ma jeszcze zapisów zadań."
 }

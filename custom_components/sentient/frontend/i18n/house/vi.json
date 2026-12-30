@@ -2493,6 +2493,7 @@
  "Measure a rectangle inside this garden level for a raised or lower area, or a patio at the same height. Leave space around the edges and other levels.": "Đo một hình chữ nhật bên trong tầng vườn này cho khu vực cao hơn hoặc thấp hơn, hoặc sân hiên cùng độ cao. Chừa khoảng trống quanh mép và các tầng khác.",
  "Width (m)": "Chiều rộng (m)",
  "Depth (m)": "Chiều sâu (m)",
+ "Preview item": "Xem trước vật thể",
  "Preview level": "Xem trước tầng",
  "Choose a rectangle entirely inside the visible garden level, away from other levels and stairs, with a height between −3 and 3 metres.": "Chọn hình chữ nhật nằm hoàn toàn trong tầng vườn đang hiển thị, cách xa các tầng khác và cầu thang, với độ cao từ −3 đến 3 mét.",
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "Đặt các tầng bên trong vườn và sân hiên theo kích thước đo được, với độ cao và lớp phủ mặt đất riêng biệt.",
@@ -2698,5 +2699,9 @@
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Các ghi nhớ đã xác nhận giữ đúng thời hạn, và các thông tin tương tự nhưng khác nhau được giữ riêng biệt.",
  "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Nhiều câu hỏi trạng thái thiết bị và câu hỏi tiếp nối ngay về thời tiết được trả lời cục bộ, và tình trạng giọng nói hiển thị bằng chứng hoạt động cho lượt chạy không có văn bản.",
  "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Kịch bản sưởi bằng giọng nói tuỳ chọn: nói chính xác cụm từ để đặt nhiệt độ các vùng đã chọn thay vì dùng lịch theo giờ.",
- "Drawn camera spots use a more reliable answer format.": "Các vùng khoanh trên camera sử dụng định dạng câu trả lời đáng tin cậy hơn."
+ "Drawn camera spots use a more reliable answer format.": "Các vùng khoanh trên camera sử dụng định dạng câu trả lời đáng tin cậy hơn.",
+ "Room navigation buttons stay responsive while the 3D house updates.": "Các nút điều hướng phòng vẫn phản hồi trong khi ngôi nhà 3D được cập nhật.",
+ "Ask several exact current questions together, or follow up with another room's temperature.": "Hỏi cùng lúc nhiều câu hỏi chính xác về trạng thái hiện tại hoặc hỏi tiếp về nhiệt độ của phòng khác.",
+ "Background learning holds inaccurate local jobs back and counts actual substitutions; connection forecasts require majority evidence.": "Học nền giữ lại các tác vụ cục bộ không chính xác và đếm các lần thay thế thực tế; dự báo kết nối cần bằng chứng từ phần lớn quan sát.",
+ "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Đánh giá tự động hoá kiểm tra thay đổi thiết bị được liên kết, và đồ trang trí có thể được chỉnh kích thước và xem trước khi đặt."
 }

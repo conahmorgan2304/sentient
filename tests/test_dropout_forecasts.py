@@ -48,6 +48,9 @@ async def test_health_check_learns_only_confirmed_recovery_intervals(
     plan = dog.dropout_planning()
     assert len(plan["upcoming"]) == 1 and plan["upcoming"][0]["samples"] == 2
     assert plan["upcoming"][0]["name"] == "Hall plug"
+    assert plan["upcoming"][0]["within_horizon"] == 2
+    assert plan["upcoming"][0]["checked_hits"] == 0
+    assert plan["upcoming"][0]["checked_false_alarms"] == 0
     assert not any(i["kind"] == "offline" for i in rt.health.issues)
     assert not any("recurrence" in i.get("text", "") for i in rt.health.issues)
     for idx, client in enumerate((admin, reader), 1):
@@ -122,3 +125,55 @@ def test_guest_pause_and_ignore_remove_predictive_evidence():
     assert dog.report(now + timedelta(minutes=5), set())["outcomes"]["unverified"] == 1
     dog.observe(now + timedelta(minutes=10), {}, {"device"})
     assert not dog.rows
+
+
+@pytest.mark.parametrize("intervals", [[600, 90000], [600, 1200, 90000, 100000]])
+def test_split_intervals_are_neither_warning_nor_clear_prediction(intervals):
+    """A split sample does not support either side; the next repeat is still learned."""
+    dog, now = _trial(dt_util.utcnow(), intervals)
+    assert "pending" not in dog.rows["device"]
+    assert not dog.report(now, set())
+    at = now + timedelta(minutes=5)
+    dog.observe(at, {"device": Observation("old", "offline", "Plug")}, set())
+    assert dog.rows["device"]["intervals"] == [*intervals, 300]
+    assert dog.rows["device"]["outcomes"] == []
+    at += timedelta(minutes=5)
+    dog.observe(at, {"device": Observation("old", "online", "Plug")}, set())
+    assert dog.report(at, set())["upcoming"][0]["within_horizon"] == len(intervals) // 2 + 1
+
+
+def test_forecast_support_and_warning_results_are_device_specific():
+    now = dt_util.utcnow()
+    dog = DropoutForecasts({
+        "a": {"source": "old", "activity": now.timestamp(), "intervals": [600, 86400, 100000],
+              "outcomes": ["hit", "false_alarm", "unverified", "miss", "clear"]},
+        "b": {"source": "second", "activity": now.timestamp(), "intervals": [600, 1200],
+              "outcomes": ["hit", "hit"]},
+    })
+    dog.observe(now, {"a": Observation("old", "offline", "Plug"),
+                      "b": Observation("second", "offline", "Lamp")}, set())
+    # Both devices have a confirmed recovery while retaining the prior evidence.
+    now += timedelta(minutes=5)
+    dog.observe(now, {"a": Observation("old", "online", "Plug"),
+                      "b": Observation("second", "online", "Lamp")}, set())
+    report = dog.report(now, set())
+    upcoming = {row["name"]: row for row in report["upcoming"]}
+    assert (upcoming["Plug"]["within_horizon"], upcoming["Plug"]["samples"]) == (2, 3)
+    assert (upcoming["Plug"]["checked_hits"], upcoming["Plug"]["checked_false_alarms"]) == (1, 1)
+    assert (upcoming["Lamp"]["checked_hits"], upcoming["Lamp"]["checked_false_alarms"]) == (2, 0)
+    assert report["outcomes"]["hit"] == 3 and report["outcomes"]["unverified"] == 1
+    assert "Lamp" not in [x["name"] for x in dog.report(now, {"b"})["upcoming"]]
+
+
+def test_expired_or_single_interval_evidence_cannot_forecast():
+    dog, now = _trial(dt_util.utcnow(), [600])
+    assert "pending" not in dog.rows["device"]
+    assert not dog.report(now, set())
+    now = dt_util.utcnow()
+    dog = DropoutForecasts({"device": {"source": "old", "activity": (now - timedelta(days=31)).timestamp(),
+                                        "intervals": [600, 1200], "outcomes": ["hit"]}})
+    dog.observe(now, {"device": Observation("old", "offline", "Plug")}, set())
+    at = now + timedelta(minutes=5)
+    dog.observe(at, {"device": Observation("old", "online", "Plug")}, set())
+    assert dog.rows["device"]["intervals"] == []
+    assert not dog.report(at, set())

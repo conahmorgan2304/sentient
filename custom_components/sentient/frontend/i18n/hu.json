@@ -1978,5 +1978,11 @@
  "memory (last reported reading is stale)": "memória (az utolsó mérés elavult)",
  "Locks to check": "Ellenőrizendő zárak",
  "Armed alarms": "Élesített riasztók",
- "Linked record unavailable.": "A hivatkozott bejegyzés nem érhető el."
+ "Linked record unavailable.": "A hivatkozott bejegyzés nem érhető el.",
+ "May be reported offline again by {a}; {b} of {c} observed recovery intervals ended within 24 hours": "{a} időpontig ismét offline állapotot jelezhet; a helyreállást követő {c} megfigyelt időközből {b} 24 órán belül véget ért",
+ "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "Az eszköz korábbi ellenőrzött figyelmeztetései: {a} ismétlődés, {b} téves riasztás",
+ "Speakers": "Hangszórók",
+ "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "Az összehasonlításhoz öt, egymástól 14 napra lévő nappár szükséges a Recorder nyers előzményeiben.",
+ "Choose a cumulative heating kWh sensor and a comparison date.": "Válasszon egy összesített fűtési kWh-érzékelőt és egy összehasonlítási dátumot.",
+ "No task receipts yet.": "Még nincsenek feladatbejegyzések."
 }
