@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.35.0
+
+- **House model catalogue:** eight additional static decorative objects: ornamental garden tree, parasol, storage box, compost bin, wheelbarrow, trellis arch, litter tray and dressing table. Existing scenes and device mappings remain unchanged; each can be rotated, resized and placed on measured garden levels without new animation or control.
+- **Counts grounded to the requested day:** explicit today/yesterday event-count claims match the named device and exact full retained history window. Correct totals remain supported only by matching complete periods; uncertain or conflicting windows do not validate the wrong day. Existing ordinary conversation and correct-corpus behaviour remain.
+- **Appliance run evidence:** pause and paused are not verified completions. Missing, disconnected, restored and stale reports cannot establish current operation or a new stuck warning; genuine finishes and explicit errors retain their existing lifecycle.
+- **Setup Doctor MQTT-only Frigate evidence:** recognise a genuine recently observed configured-camera feed through an enabled same-source MQTT subscription without requiring a Home Assistant Frigate entry. A retained or stale offline message alone still cannot assert a pipeline outage; newer positive evidence contradicts older failure and disabled/ignored integrations remain excluded.
+- **Avoid repeat AI cost for identical written digests:** a short-lived in-memory receipt can reuse the exact retained response only after normal routing selects the same provider and effective request, evidence, settings, requester and privacy state remain unchanged. Changed evidence, failure, backup, expiry or a forgotten result prevents reuse. No duplicated dispatch, trial, budget charge or Timeline row on a valid repeat.
+- **Water warning priorities:** use the true median of the recorded nights, prioritise fresh complete sustained or away-period flow over older patterns, and reject old hours as fresh burst or away evidence. Recent sustained windows select the newest qualifying consecutive complete readings, never an earlier stale run. Existing alerts remain observational and no meter or device is controlled.
+
 ## 2.34.0
 
 - **Measured room resizing:** preview a signed movement of one chosen edge of an existing joined rectangular section. Preserve stationary openings and fittings in world coordinates, reject detached sections, moved-wall fittings and overlapping mapped room or garden space; revalidate before applying, with ordinary undo, save and reopen.

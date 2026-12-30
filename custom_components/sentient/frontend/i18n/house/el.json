@@ -2542,5 +2542,20 @@
  "Local AI learning can compare written daily digests without replacing the ordinary result.": "Η τοπική τεχνητή νοημοσύνη μπορεί κατά την εκμάθηση να συγκρίνει γραπτές ημερήσιες συνόψεις χωρίς να αντικαθιστά το κανονικό αποτέλεσμα.",
  "Timeline replay opens the exact selected record rather than another event at the same time.": "Η αναπαραγωγή του χρονολογίου ανοίγει ακριβώς την επιλεγμένη καταχώριση και όχι ένα άλλο συμβάν της ίδιας ώρας.",
  "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "Οι απαντήσεις για τις μπαταρίες απορρίπτουν υποθετικές μετρήσεις και σέβονται τις ιδιωτικές ή κρυφές συσκευές· η έλλειψη ιστορικού δεν αποδεικνύει ότι ένας αυτοματισμός παρέμεινε απενεργοποιημένος.",
- "Since-yesterday questions use the correct local midnight when the clocks change.": "Οι ερωτήσεις για το διάστημα από χθες χρησιμοποιούν τα σωστά τοπικά μεσάνυχτα όταν αλλάζει η ώρα."
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "Οι ερωτήσεις για το διάστημα από χθες χρησιμοποιούν τα σωστά τοπικά μεσάνυχτα όταν αλλάζει η ώρα.",
+ "Ornamental garden tree": "Καλλωπιστικό δέντρο κήπου",
+ "Patio parasol": "Ομπρέλα βεράντας",
+ "Garden storage box": "Κουτί αποθήκευσης κήπου",
+ "Compost bin": "Κάδος κομποστοποίησης",
+ "Wheelbarrow": "Καρότσι κήπου",
+ "Garden trellis arch": "Αψίδα πέργκολας κήπου",
+ "Cat litter tray": "Αμμολεκάνη γάτας",
+ "Dressing table": "Τουαλέτα με καθρέφτη",
+ "Eight new decorative garden and household objects, including a tree, parasol, storage box, compost bin, wheelbarrow, trellis arch, litter tray and dressing table.": "Οκτώ νέα διακοσμητικά αντικείμενα κήπου και σπιτιού, όπως δέντρο, ομπρέλα, κουτί αποθήκευσης, κάδος κομποστοποίησης, καρότσι, δικτυωτή αψίδα, αμμολεκάνη και τουαλέτα με καθρέφτη.",
+ "Recorded counts must match the day named in a reply, not just the right device.": "Οι καταγεγραμμένες μετρήσεις πρέπει να αντιστοιχούν στην ημέρα που αναφέρεται στην απάντηση και όχι μόνο στη σωστή συσκευή.",
+ "Paused or disconnected appliances no longer look like completed or currently working runs without evidence.": "Οι συσκευές σε παύση ή αποσύνδεση δεν εμφανίζονται πλέον ως ολοκληρωμένοι ή ενεργοί κύκλοι χωρίς αποδείξεις.",
+ "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Το Setup Doctor μπορεί να αναγνωρίζει επαληθευμένη πρόσφατη χρήση του Frigate μόνο μέσω MQTT χωρίς να θεωρεί παλιό διατηρημένο μήνυμα ως διακοπή λειτουργίας.",
+ "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "Πανομοιότυπα πρόσφατα αιτήματα γραπτής σύνοψης μπορούν να επαναχρησιμοποιούν το διατηρημένο αποτέλεσμα όταν τα στοιχεία και ο πάροχος παραμένουν ίδια.",
+ "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "Τα πρόσφατα στοιχεία συνεχούς ροής νερού προηγούνται παλαιότερων μοτίβων διαρροής, ενώ στις ισόπαλες νύχτες χρησιμοποιείται η πραγματική διάμεσος.",
+ "Appliance run progress unverified: ": "Μη επαληθευμένη πρόοδος λειτουργίας συσκευής: "
 }

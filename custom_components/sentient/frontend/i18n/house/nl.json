@@ -2542,5 +2542,20 @@
  "Local AI learning can compare written daily digests without replacing the ordinary result.": "Leren met lokale AI kan schriftelijke dagoverzichten vergelijken zonder het gewone resultaat te vervangen.",
  "Timeline replay opens the exact selected record rather than another event at the same time.": "Bij het afspelen van de tijdlijn wordt exact de geselecteerde registratie geopend, in plaats van een andere gebeurtenis op hetzelfde tijdstip.",
  "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "Antwoorden over batterijen wijzen aangenomen meetwaarden af en respecteren privé- of verborgen apparaten; ontbrekende geschiedenis bewijst niet dat een automatisering uitgeschakeld bleef.",
- "Since-yesterday questions use the correct local midnight when the clocks change.": "Vragen over gebeurtenissen sinds gisteren gebruiken bij de tijdswisseling de juiste lokale middernacht."
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "Vragen over gebeurtenissen sinds gisteren gebruiken bij de tijdswisseling de juiste lokale middernacht.",
+ "Ornamental garden tree": "Sierboom voor de tuin",
+ "Patio parasol": "Terrasparasol",
+ "Garden storage box": "Tuinopbergbox",
+ "Compost bin": "Compostbak",
+ "Wheelbarrow": "Kruiwagen",
+ "Garden trellis arch": "Tuinboog met klimrek",
+ "Cat litter tray": "Kattenbak",
+ "Dressing table": "Kaptafel",
+ "Eight new decorative garden and household objects, including a tree, parasol, storage box, compost bin, wheelbarrow, trellis arch, litter tray and dressing table.": "Acht nieuwe decoratieve tuin- en huishoudelijke objecten, waaronder een boom, parasol, opbergbox, compostbak, kruiwagen, tuinboog met klimrek, kattenbak en kaptafel.",
+ "Recorded counts must match the day named in a reply, not just the right device.": "Geregistreerde aantallen moeten overeenkomen met de dag die in het antwoord wordt genoemd, niet alleen met het juiste apparaat.",
+ "Paused or disconnected appliances no longer look like completed or currently working runs without evidence.": "Gepauzeerde of losgekoppelde apparaten worden zonder bewijs niet langer weergegeven als voltooide of lopende cycli.",
+ "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor kan recent geverifieerd gebruik van Frigate uitsluitend via MQTT herkennen zonder een oud bewaard bericht als een storing te behandelen.",
+ "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "Identieke recente verzoeken om een geschreven samenvatting kunnen hetzelfde bewaarde resultaat hergebruiken als het bewijs en de provider nog overeenkomen.",
+ "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "Recent bewijs van aanhoudende waterstroming heeft voorrang op oudere lekkagepatronen; bij gelijk gerangschikte nachten wordt de werkelijke mediaan gebruikt.",
+ "Appliance run progress unverified: ": "Voortgang van apparaatcyclus niet geverifieerd: "
 }

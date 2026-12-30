@@ -2542,5 +2542,20 @@
  "Local AI learning can compare written daily digests without replacing the ordinary result.": "Yerel yapay zekâ öğrenirken yazılı günlük özetleri olağan sonucun yerine geçmeden karşılaştırabilir.",
  "Timeline replay opens the exact selected record rather than another event at the same time.": "Zaman çizelgesini yeniden oynatma, aynı saatteki başka bir olay yerine seçilen kaydı tam olarak açar.",
  "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "Pil yanıtları varsayılan ölçümleri reddeder ve özel veya gizli cihazlara saygı gösterir; geçmiş kayıtlarının bulunmaması bir otomasyonun kapalı kaldığını kanıtlamaz.",
- "Since-yesterday questions use the correct local midnight when the clocks change.": "Saatler değiştiğinde dünden bu yana olanlarla ilgili sorular doğru yerel gece yarısını esas alır."
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "Saatler değiştiğinde dünden bu yana olanlarla ilgili sorular doğru yerel gece yarısını esas alır.",
+ "Ornamental garden tree": "Süs bahçe ağacı",
+ "Patio parasol": "Teras şemsiyesi",
+ "Garden storage box": "Bahçe saklama sandığı",
+ "Compost bin": "Kompost kutusu",
+ "Wheelbarrow": "El arabası",
+ "Garden trellis arch": "Bahçe kafes kemeri",
+ "Cat litter tray": "Kedi kum kabı",
+ "Dressing table": "Makyaj masası",
+ "Eight new decorative garden and household objects, including a tree, parasol, storage box, compost bin, wheelbarrow, trellis arch, litter tray and dressing table.": "Ağaç, şemsiye, saklama sandığı, kompost kutusu, el arabası, kafes kemer, kedi kum kabı ve makyaj masası dâhil sekiz yeni dekoratif bahçe ve ev eşyası.",
+ "Recorded counts must match the day named in a reply, not just the right device.": "Kaydedilen sayılar yalnızca doğru cihaza değil, yanıtta belirtilen güne de uymalıdır.",
+ "Paused or disconnected appliances no longer look like completed or currently working runs without evidence.": "Duraklatılmış veya bağlantısı kesilmiş cihazlar artık kanıt olmadan tamamlanmış veya devam eden döngüler gibi görünmez.",
+ "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor, eski bir saklanan mesajı kesinti olarak değerlendirmeden yalnızca MQTT üzerinden doğrulanmış yakın tarihli Frigate kullanımını tanıyabilir.",
+ "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "Yakın zamanda yapılan aynı yazılı özet talepleri, kanıtlar ve sağlayıcı hâlâ eşleşiyorsa saklanan sonucu yeniden kullanabilir.",
+ "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "Yakın tarihli sürekli su akışı kanıtları eski sızıntı kalıplarına göre önceliklidir; eşit gecelerde gerçek medyan kullanılır.",
+ "Appliance run progress unverified: ": "Cihaz çalışma ilerlemesi doğrulanmadı: "
 }

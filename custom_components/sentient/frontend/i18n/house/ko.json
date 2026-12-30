@@ -2542,5 +2542,20 @@
  "Local AI learning can compare written daily digests without replacing the ordinary result.": "로컬 AI는 학습 중에 일반 결과를 대체하지 않고 서면 일일 요약을 비교할 수 있습니다.",
  "Timeline replay opens the exact selected record rather than another event at the same time.": "타임라인 재생은 같은 시각의 다른 이벤트가 아닌 정확히 선택한 기록을 엽니다.",
  "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "배터리 관련 답변은 추정한 측정값을 사용하지 않고 비공개 또는 숨겨진 기기를 존중합니다. 기록이 없다고 해서 자동화가 계속 꺼져 있었다고 증명할 수는 없습니다.",
- "Since-yesterday questions use the correct local midnight when the clocks change.": "시계가 바뀔 때도 어제부터의 일을 묻는 질문에는 올바른 현지 자정이 사용됩니다."
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "시계가 바뀔 때도 어제부터의 일을 묻는 질문에는 올바른 현지 자정이 사용됩니다.",
+ "Ornamental garden tree": "정원 관상수",
+ "Patio parasol": "테라스 파라솔",
+ "Garden storage box": "정원 수납함",
+ "Compost bin": "퇴비통",
+ "Wheelbarrow": "손수레",
+ "Garden trellis arch": "정원 격자 아치",
+ "Cat litter tray": "고양이 화장실",
+ "Dressing table": "화장대",
+ "Eight new decorative garden and household objects, including a tree, parasol, storage box, compost bin, wheelbarrow, trellis arch, litter tray and dressing table.": "나무, 파라솔, 수납함, 퇴비통, 손수레, 격자 아치, 고양이 화장실, 화장대를 포함한 정원 및 가정용 장식 아이템 8종을 추가했습니다.",
+ "Recorded counts must match the day named in a reply, not just the right device.": "기록된 횟수는 올바른 기기뿐 아니라 답변에서 명시한 날짜와 일치해야 합니다.",
+ "Paused or disconnected appliances no longer look like completed or currently working runs without evidence.": "일시 정지되거나 연결이 끊긴 가전제품은 증거 없이 완료되었거나 현재 작동 중인 실행으로 표시되지 않습니다.",
+ "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor은 이전에 유지된 메시지를 장애로 간주하지 않고 MQTT 전용 Frigate의 최근 검증된 사용을 인식할 수 있습니다.",
+ "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "증거와 제공자가 여전히 일치하면 최근 동일한 서면 요약 요청에 보존된 결과를 재사용할 수 있습니다.",
+ "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "최근 지속적인 물 흐름 증거가 과거 누수 패턴보다 우선하며, 값이 같은 밤에는 실제 중앙값을 사용합니다.",
+ "Appliance run progress unverified: ": "가전제품 작동 진행 상황 미확인: "
 }

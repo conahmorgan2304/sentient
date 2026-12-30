@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 import logging
+from statistics import median
 from typing import Any, Callable
 
 from homeassistant.core import HomeAssistant, callback
@@ -311,8 +312,7 @@ def _background(hours: dict[datetime, float]) -> tuple[float, int]:
         floors.append(min(values.values()))
     if not floors:
         return 0.0, 0
-    floors.sort()
-    return floors[len(floors) // 2], len(floors)
+    return median(floors), len(floors)
 
 
 def _background_loss(hours: dict[datetime, float]) -> dict[str, Any] | None:
@@ -334,10 +334,11 @@ def _leak(hours: dict[datetime, float], recent: list[dict[str, Any]], midnight: 
     last = meter_stats.last_full_hour(hours, now)
     if last is None:
         return None
+    hours = {hour: amount for hour, amount in hours.items() if hour <= last}
     medians = meter_stats.hour_of_day_median(hours, midnight)
     # a lot of water in one of the last hours: a burst pipe
     for hour in sorted(hours):
-        if hour > last or last - hour > timedelta(hours=2):
+        if last - hour > timedelta(hours=2) or now - (hour + timedelta(hours=1)) > timedelta(hours=RECENT_HOURS):
             continue
         change = hours[hour]
         median, _days = _usual(medians, hour.hour)
@@ -346,8 +347,21 @@ def _leak(hours: dict[datetime, float], recent: list[dict[str, Any]], midnight: 
     half = meter_stats.since(recent, now - timedelta(minutes=30))
     if half >= BURST["water"]:
         return {"reason": "burst", "litres": round(half, 1), "since": (now - timedelta(minutes=30)).isoformat()}
+    # A newly observed, sustained or away-period flow takes priority over
+    # yesterday's night pattern or a multi-night background estimate. The
+    # latest *complete* bucket must still be recent before calling it current.
+    recent_hour = timedelta(0) <= now - (last + timedelta(hours=1)) <= timedelta(hours=RECENT_HOURS)
+    if recent_hour:
+        current = [last - timedelta(hours=i) for i in (2, 1, 0)]
+        if all(hours.get(hour, 0.0) >= SUSTAINED_LITRES
+               and _usually_empty(medians, hour.hour, days_known) for hour in current):
+            return {"reason": "sustained", "litres_per_hour": round(hours[last], 1),
+                    "since": current[0].isoformat()}
+        if away and away.get("away") and away.get("since"):
+            if dt_util.as_utc(away["since"]) <= dt_util.as_utc(last) and hours[last] >= SUSTAINED_LITRES:
+                return {"reason": "away", "litres_per_hour": round(hours[last], 1), "since": last.isoformat()}
     # water through the night: nobody uses water then
-    night = _consecutive(hours, last - timedelta(hours=24), NIGHT_LITRES, 2, NIGHT_HOURS)
+    night = _consecutive(hours, now - timedelta(hours=24), NIGHT_LITRES, 2, NIGHT_HOURS)
     if night:
         usual, days = _usual(medians, night[0].hour)
         if not (days >= LEAK_DAYS and usual >= NIGHT_LITRES):
@@ -358,14 +372,19 @@ def _leak(hours: dict[datetime, float], recent: list[dict[str, Any]], midnight: 
     if background:
         return {"reason": "background", **background}
     # water hour after hour in hours the household normally leaves empty
-    sustained = _consecutive(hours, last - timedelta(hours=8), SUSTAINED_LITRES, 3)
-    if sustained and all(_usually_empty(medians, hour.hour, days_known) for hour in sustained):
-        return {"reason": "sustained", "litres_per_hour": round(hours[sustained[-1]], 1),
-                "since": sustained[0].isoformat()}
-    # water running with nobody home
-    if away and away.get("away") and away.get("since"):
-        if dt_util.as_utc(away["since"]) <= dt_util.as_utc(last) and hours.get(last, 0.0) >= SUSTAINED_LITRES:
-            return {"reason": "away", "litres_per_hour": round(hours[last], 1), "since": last.isoformat()}
+    if recent_hour:
+        # A later zero or missing reading does not erase a recently observed
+        # run. Check the newest eligible complete three-hour window first;
+        # an older, stale or ordinary-use window must not hide a newer one.
+        for offset in range(1, RECENT_HOURS + 1):
+            end = last - timedelta(hours=offset)
+            if now - (end + timedelta(hours=1)) > timedelta(hours=RECENT_HOURS):
+                break
+            sustained = [end - timedelta(hours=i) for i in (2, 1, 0)]
+            if all(hours.get(hour, 0.0) >= SUSTAINED_LITRES
+                   and _usually_empty(medians, hour.hour, days_known) for hour in sustained):
+                return {"reason": "sustained", "litres_per_hour": round(hours[end], 1),
+                        "since": sustained[0].isoformat()}
     return None
 
 

@@ -2542,5 +2542,20 @@
  "Local AI learning can compare written daily digests without replacing the ordinary result.": "ローカル AI は学習中に、通常の結果を置き換えずに日次の文章要約を比較できます。",
  "Timeline replay opens the exact selected record rather than another event at the same time.": "タイムラインの再生では、同時刻の別のイベントではなく、選択した記録そのものが開きます。",
  "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "バッテリーに関する回答は推測した測定値を使用せず、非公開または非表示のデバイスを尊重します。履歴がない場合、自動化が無効のままだったとは証明できません。",
- "Since-yesterday questions use the correct local midnight when the clocks change.": "時刻の切り替え時も、昨日からの出来事に関する質問では正しい現地時刻の午前0時を使用します。"
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "時刻の切り替え時も、昨日からの出来事に関する質問では正しい現地時刻の午前0時を使用します。",
+ "Ornamental garden tree": "庭の観賞用樹木",
+ "Patio parasol": "テラス用パラソル",
+ "Garden storage box": "庭用収納ボックス",
+ "Compost bin": "コンポスト容器",
+ "Wheelbarrow": "一輪車",
+ "Garden trellis arch": "庭用トレリスアーチ",
+ "Cat litter tray": "猫用トイレ",
+ "Dressing table": "ドレッサー",
+ "Eight new decorative garden and household objects, including a tree, parasol, storage box, compost bin, wheelbarrow, trellis arch, litter tray and dressing table.": "庭と室内に8種類の新しい装飾アイテムを追加：樹木、パラソル、収納ボックス、コンポスト容器、一輪車、トレリスアーチ、猫用トイレ、ドレッサー。",
+ "Recorded counts must match the day named in a reply, not just the right device.": "記録された回数は正しいデバイスだけでなく、回答で指定した日付にも一致する必要があります。",
+ "Paused or disconnected appliances no longer look like completed or currently working runs without evidence.": "一時停止中や切断された家電は、証拠なしに完了済みまたは稼働中のサイクルとして表示されなくなりました。",
+ "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctorは古い保持メッセージを障害とみなさず、MQTTのみを使用するFrigateの最近の確認済み利用を認識できます。",
+ "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "証拠とプロバイダーが変わらなければ、同一の最近の文章による要約リクエストで保持済みの結果を再利用できます。",
+ "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "最近の持続的な水流の証拠は古い漏水パターンより優先され、同点の夜には実際の中央値を使用します。",
+ "Appliance run progress unverified: ": "家電の運転進捗は未確認: "
 }

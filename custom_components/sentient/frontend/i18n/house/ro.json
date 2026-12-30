@@ -2542,5 +2542,20 @@
  "Local AI learning can compare written daily digests without replacing the ordinary result.": "AI locală poate compara în timpul învățării rezumatele zilnice scrise fără a înlocui rezultatul obișnuit.",
  "Timeline replay opens the exact selected record rather than another event at the same time.": "Redarea cronologiei deschide exact înregistrarea selectată, nu un alt eveniment petrecut la aceeași oră.",
  "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "Răspunsurile despre baterii resping valorile presupuse și respectă dispozitivele private sau ascunse; lipsa istoricului nu dovedește că o automatizare a rămas dezactivată.",
- "Since-yesterday questions use the correct local midnight when the clocks change.": "Întrebările despre perioada de ieri până acum folosesc miezul nopții local corect la schimbarea orei."
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "Întrebările despre perioada de ieri până acum folosesc miezul nopții local corect la schimbarea orei.",
+ "Ornamental garden tree": "Arbore ornamental de grădină",
+ "Patio parasol": "Umbrelă de terasă",
+ "Garden storage box": "Ladă de depozitare pentru grădină",
+ "Compost bin": "Recipient de compost",
+ "Wheelbarrow": "Roabă",
+ "Garden trellis arch": "Arc cu spalier pentru grădină",
+ "Cat litter tray": "Litieră pentru pisică",
+ "Dressing table": "Masă de toaletă",
+ "Eight new decorative garden and household objects, including a tree, parasol, storage box, compost bin, wheelbarrow, trellis arch, litter tray and dressing table.": "Opt obiecte decorative noi pentru grădină și casă, inclusiv arbore, umbrelă, ladă de depozitare, recipient de compost, roabă, arc cu spalier, litieră și masă de toaletă.",
+ "Recorded counts must match the day named in a reply, not just the right device.": "Numerele înregistrate trebuie să corespundă zilei menționate în răspuns, nu doar dispozitivului corect.",
+ "Paused or disconnected appliances no longer look like completed or currently working runs without evidence.": "Aparatele întrerupte temporar sau deconectate nu mai apar ca cicluri finalizate sau în desfășurare fără dovezi.",
+ "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor poate recunoaște utilizarea recentă și verificată a Frigate exclusiv prin MQTT, fără a interpreta un mesaj vechi reținut ca întrerupere.",
+ "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "Solicitările recente identice de rezumate scrise pot reutiliza rezultatul păstrat când dovezile și furnizorul încă se potrivesc.",
+ "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "Dovezile recente privind fluxul susținut de apă au prioritate față de modelele vechi de scurgeri, iar nopțile la egalitate folosesc mediana reală.",
+ "Appliance run progress unverified: ": "Progresul ciclului aparatului nu a fost verificat: "
 }

@@ -2542,5 +2542,20 @@
  "Local AI learning can compare written daily digests without replacing the ordinary result.": "Učení místní AI může porovnávat písemné denní souhrny, aniž by nahrazovalo běžný výsledek.",
  "Timeline replay opens the exact selected record rather than another event at the same time.": "Přehrávání časové osy otevře přesně vybraný záznam, nikoli jinou událost ze stejného času.",
  "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "Odpovědi o bateriích odmítají domnělé hodnoty a respektují soukromá či skrytá zařízení; chybějící historie nemůže prokázat, že automatizace zůstala vypnutá.",
- "Since-yesterday questions use the correct local midnight when the clocks change.": "Otázky týkající se doby od včerejška používají při změně času správnou místní půlnoc."
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "Otázky týkající se doby od včerejška používají při změně času správnou místní půlnoc.",
+ "Ornamental garden tree": "Okrasný zahradní strom",
+ "Patio parasol": "Slunečník na terasu",
+ "Garden storage box": "Zahradní úložný box",
+ "Compost bin": "Kompostér",
+ "Wheelbarrow": "Zahradní kolečko",
+ "Garden trellis arch": "Zahradní trelážový oblouk",
+ "Cat litter tray": "Kočičí toaleta",
+ "Dressing table": "Toaletní stolek",
+ "Eight new decorative garden and household objects, including a tree, parasol, storage box, compost bin, wheelbarrow, trellis arch, litter tray and dressing table.": "Osm nových dekorativních předmětů pro zahradu a domácnost: strom, slunečník, úložný box, kompostér, kolečko, trelážový oblouk, kočičí toaleta a toaletní stolek.",
+ "Recorded counts must match the day named in a reply, not just the right device.": "Zaznamenané počty musí odpovídat dni uvedenému v odpovědi, nejen správnému zařízení.",
+ "Paused or disconnected appliances no longer look like completed or currently working runs without evidence.": "Pozastavené nebo odpojené spotřebiče se již bez důkazů nezobrazují jako dokončené či právě běžící cykly.",
+ "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor dokáže rozpoznat ověřené nedávné používání Frigate pouze přes MQTT, aniž by starou uchovanou zprávu považoval za výpadek.",
+ "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "Totožné nedávné požadavky na písemný souhrn mohou znovu použít uchovaný výsledek, pokud stále souhlasí důkazy a poskytovatel.",
+ "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "Nedávné důkazy o trvalém průtoku vody mají přednost před staršími vzorci úniků; při shodných nocích se používá skutečný medián.",
+ "Appliance run progress unverified: ": "Průběh běhu spotřebiče neověřen: "
 }

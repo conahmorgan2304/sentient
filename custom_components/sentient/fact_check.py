@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from functools import lru_cache
 import re
 from typing import Any
@@ -68,6 +68,53 @@ _IN_A_ROW = re.compile(r"(?:\b\d+(?:, and |, | and ))+$")
 _SUBJECT_KEYS = ("device", "name", "friendly_name", "room", "camera", "area")
 _NOT_COUNTS = {"hours", "limit", "version", "id", "battery", "surprise", "confidence", "entity_id", "device_id", "port"}
 _COUNTED = re.compile(r"count|times|number|total|_used$|^all_")
+# Typed counts from household_facts.async_measure, not unrelated numeric
+# totals, visit-list sizes or broad ledger summaries.
+_DAY_COUNT = re.compile(r"^times_it_(?:opened|closed|came_on|went_off)$")
+_DAY_WORD = re.compile(r"\b(today|yesterday)\b(?! (?:morning|afternoon|evening|night)\b)", re.I)
+_EVENT_COUNT = re.compile(r"\b(?:times|once|twice|openings?|closings?)\b", re.I)
+_DAY_WINDOWS = {"today": ("today 00:00", "now"), "yesterday": ("yesterday 00:00", "today 00:00")}
+
+
+def _day_window(when, now):
+    """An exact retained full day (today so far), not just a date mentioned."""
+    if isinstance(when, str):
+        return when.strip().casefold() if when.strip().casefold() in _DAY_WINDOWS else None
+    if not isinstance(when, tuple) or len(when) != 2:
+        return None
+    local = dt_util.as_local(now)
+
+    def midnight(value):
+        text = " ".join(value.casefold().split())
+        if text in ("at 00:00", "today 00:00", "today at 00:00"):
+            return "today"
+        if text in ("yesterday 00:00", "yesterday at 00:00"):
+            return "yesterday"
+        parsed = dt_util.parse_datetime(text)
+        if parsed is not None and parsed.tzinfo is not None:
+            here = dt_util.as_local(parsed)
+            if (here.hour, here.minute, here.second, here.microsecond) == (0, 0, 0, 0):
+                if here.date() == local.date():
+                    return "today"
+                if here.date() == local.date() - timedelta(days=1):
+                    return "yesterday"
+        return None
+
+    start, end = when
+    first = midnight(start)
+    if first == "yesterday" and midnight(end) == "today":
+        return "yesterday"
+    if first == "today":
+        if end.strip().casefold() == "now":
+            return "today"
+        parsed = dt_util.parse_datetime(end)
+        if (parsed is not None and parsed.tzinfo is not None
+                and dt_util.as_local(parsed).date() == local.date()
+                and timedelta(0) <= now - parsed <= timedelta(minutes=1)):
+            return "today"
+    return None
+
+
 _BOUNDS = {"from", "to", "period", "record_starts", "hours"}  # what was asked for, not what happened...
 _ITS_OWN = {"from", "to"}  # ...except in one row of a list, or as a figure: when a visit began, what a room warmed from
 _MAY_COUNT = re.compile(r"\d|\b(?:once|twice|hour|midnight|noon|midday|half|quarter)", re.I)  # anything below can only match with one of these
@@ -169,6 +216,9 @@ class Evidence:
     counts: set[float] = field(default_factory=set)  # numbers the tool calls a count
     # {(what was counted, the time it covers): {device: its counts}}, and counts that are for no one device: for totals
     tally: dict[tuple[str, Any], dict[str, set[float]]] = field(default_factory=dict)
+    # Include missing bounds so a day-specific claim cannot borrow an
+    # unscoped count. Keep separate from the existing aggregate/totals logic.
+    day_counts: dict[tuple[str, str, Any], set[float]] = field(default_factory=dict)
     overall: set[float] = field(default_factory=set)
     partial: set[tuple[str, Any]] = field(default_factory=set)  # (device, time) with part of its record missing
     sizes: set[float] = field(default_factory=set)  # how long its lists are: only a guide when it gives no count
@@ -212,6 +262,11 @@ class Evidence:
         elif isinstance(value, (int, float)):
             for each in into:
                 each._number(float(value), key.lower())
+            if who is not None and _DAY_COUNT.fullmatch(key.lower()):
+                bucket = self.day_counts.setdefault((key.lower(), who, when), set())
+                number = float(value)
+                if number >= 0 and number.is_integer():
+                    bucket.add(number)
             if key.lower() not in _NOT_COUNTS and _COUNTED.search(key.lower()):
                 if who is None:
                     self.overall.add(float(value))
@@ -359,9 +414,137 @@ class Checker:
                 self._read.add(text)
                 self.background._text(text)
 
+    @staticmethod
+    def _day_for(sentence, counts, figure):
+        """Bind explicit days to counts, only when the clause order is clear."""
+        spoken = _digits(sentence).casefold()
+        days = [m for m in _DAY_WORD.finditer(spoken)
+                if not re.search(r"\b(?:since|before|after|until|from) $", spoken[:m.start()])]
+        events = sorted((f for f in counts if _EVENT_COUNT.search(f.said)), key=lambda f: f.start)
+        if not days or figure not in events:
+            return None
+        unique = tuple(dict.fromkeys(m[1] for m in days))
+        if len(unique) == 1:
+            return unique
+        if len(events) == 1 and _TOTAL.search(spoken):
+            return unique
+        if len(days) != 2:
+            return ()
+        if len(events) not in (2, 3):
+            return ()
+        pairs = list(zip(days, events[:2]))
+        ends = [max(m.end(), f.start + len(f.said)) for m, f in pairs]
+        begins = [min(m.start(), f.start) for m, f in pairs]
+        if ends[0] > begins[1] and not re.search(r"\brespectively\b", spoken):
+            return ()
+        if len(events) == 3:
+            last = events[-1]
+            if last.start < ends[1] or not _TOTAL.search(spoken[ends[1]:]):
+                return ()
+            if figure is last:
+                return unique
+        return (days[events.index(figure)][1],)
+
+    def _day_projection(self, days, now, *, lower_bound=False):
+        """Only non-conflicting typed records with the exact matching window."""
+        out = Evidence()
+        buckets = {}
+        incomplete = set()
+        for (key, who, when), values in self.evidence.day_counts.items():
+            day = _day_window(when, now)
+            if day not in days:
+                continue
+            scope = key, who, day
+            buckets.setdefault(scope, set()).update(values)
+            if (who, when) in self.evidence.partial:
+                incomplete.add(scope)
+        for (key, who, day), values in buckets.items():
+            if len(values) != 1 or not lower_bound and (key, who, day) in incomplete:
+                continue
+            value = next(iter(values))
+            about = out.about.setdefault(who, Evidence())
+            about.counts.add(value)
+            about.numbers.add(value)
+            out.counts.add(value)
+            out.numbers.add(value)
+            out.tally.setdefault((key, _DAY_WINDOWS[day]), {}).setdefault(who, set()).add(value)
+        return out
+
+    def _day_result(self, sentence, named, counts, figure, rough, total, now):
+        """True/False if exact history-day evidence governs this claim; None otherwise."""
+        subjects = {who for _, who, _ in self.evidence.day_counts}
+        if not subjects:
+            return None
+        # Do not apply the narrow measured-history rule to unrelated device or
+        # object counts in mixed replies. An unnamed count can use the single
+        # measured device, or a clearly stated aggregate of measured devices.
+        if named and not set(named) <= subjects:
+            return None
+        days = self._day_for(sentence, counts, figure)
+        if days is None:
+            return None
+        if not days:
+            return False
+        if not named:
+            asked = [who for who in subjects if re.search(rf"\b{re.escape(who)}\b", self._question)]
+            if len(asked) == 1:
+                named = asked
+            elif len(subjects) == 1:
+                named = list(subjects)
+            elif not total:
+                return False
+            # A sentence naming an unlooked-up device cannot borrow the
+            # sole device's history. Pronouns and terse count fragments are
+            # fine; an explicit different subject is not.
+            head = _name(sentence)
+            if (change := _DO.search(head)) and change.start() > 0:
+                subject = re.sub(r"\b(?:today|yesterday|has|have|had|was|were|is|been|only|also|last)\b", "", head[:change.start()]).strip()
+                if subject and subject not in {"it", "they", "that", "this", "there"} and not any(
+                        re.search(rf"\b{re.escape(who)}\b", subject) or "".join(who.split()) == "".join(subject.split())
+                        for who in subjects):
+                    return None if total else False
+        # A lower bound is supportable from a matching partial count, but
+        # never from the other day, a missing window or contradictory results.
+        lower_bound = bool(_AT_LEAST.search(sentence))
+        projection = self._day_projection(days, now, lower_bound=lower_bound)
+        if len(days) > 1:
+            # Explicit combined-day total must come from both adjacent
+            # complete records, not one day's equal-looking count.
+            if not total or lower_bound:
+                return False
+            wanted = named or list(subjects)
+            for key, _ in projection.tally:
+                rows = [projection.tally.get((key, _DAY_WINDOWS[day]), {}) for day in days]
+                if all(all(who in row for who in wanted) for row in rows):
+                    amount = sum(next(iter(row[who])) for row in rows for who in wanted)
+                    if amount in figure.values:
+                        return True
+            return False
+        if lower_bound and len(named) == 1:
+            pool = projection.about.get(named[0], Evidence()).counts
+            return bool(pool) and any(value <= n for value in figure.values for n in pool)
+        if len(named) > 1:
+            if any(name not in projection.about for name in named):
+                return False
+            return figure not in self._misplaced(sentence, named, counts, rough, total, now, evidence=projection)
+        if total and self._adds_up(sentence, named, counts, figure, evidence=projection):
+            return True
+        if len(named) == 1:
+            return projection.about.get(named[0], Evidence()).supports(figure, rough=rough, now=now)
+        return False
+
+    def day_bound(self, sentence, figure):
+        """Whether this exact history-day count is being checked, for a recheck."""
+        named = [name for name in self.evidence.about if len(name) > 2 and re.search(rf"\b{re.escape(name)}\b", _name(sentence))]
+        named = [name for name in named if not any(name != other and name in other for other in named)]
+        counts = [f for f in figures(sentence) if f.kind == "count"]
+        return self._day_result(sentence, named, counts, figure, bool(_ROUGH.search(sentence)),
+                                bool(_TOTAL.search(sentence)), dt_util.utcnow()) is not None
+
     def doubtful(self, sentence: str, now: datetime | None = None) -> list[Figure]:
         """The figures in *sentence* that nothing looked up supports."""
-        if not self.looked or _LEAVE.search(sentence) or not _STATES.search(sentence):
+        if not self.looked or _LEAVE.search(sentence) or (
+                not _STATES.search(sentence) and not (self.evidence.day_counts and _DAY_WORD.search(sentence))):
             return []
         now = now or dt_util.utcnow()
         low = _name(sentence)
@@ -375,6 +558,11 @@ class Checker:
             self.evidence.about[name].counts for name in named) else None
         for figure in stated:
             if figure.kind == "count":
+                day = self._day_result(sentence, named, counts, figure, rough, total, now)
+                if day is not None:
+                    if not day:
+                        out.append(figure)
+                    continue
                 if _AT_LEAST.search(sentence):
                     continue
                 if misplaced is not None:
@@ -399,16 +587,17 @@ class Checker:
             out.append(figure)
         return out
 
-    def _adds_up(self, sentence: str, named: list[str], counts: list[Figure], figure: Figure) -> bool:
+    def _adds_up(self, sentence: str, named: list[str], counts: list[Figure], figure: Figure, *, evidence=None) -> bool:
         """A stated total, with one device named or none. "The kitchen light came on 43 times in total" is about that light
         alone; "it came on 32 times, so 43 times in total" and "43 times, with the kitchen light" are about all of them."""
-        right = self.evidence.totals(named) if named else self.evidence.totals() | self.evidence.overall
-        if len(asked := {name for name in self.evidence.about if len(name) > 2 and re.search(rf"\b{re.escape(name)}\b", self._question)}) > 1:
-            right |= self.evidence.totals(asked)
+        evidence = self.evidence if evidence is None else evidence
+        right = evidence.totals(named) if named else evidence.totals() | evidence.overall
+        if len(asked := {name for name in evidence.about if len(name) > 2 and re.search(rf"\b{re.escape(name)}\b", self._question)}) > 1:
+            right |= evidence.totals(asked)
         if named and (counts[0] is not figure or min(self._places(sentence, named), default=(0,))[0] > figure.start):
-            right |= self.evidence.totals() | self.evidence.overall
+            right |= evidence.totals() | evidence.overall
             if len(counts) > 1 and counts[0] is figure:
-                right |= self.evidence.counts  # "it came on 32 times, so with the kitchen light that's 43 in total"
+                right |= evidence.counts  # "it came on 32 times, so with the kitchen light that's 43 in total"
         return any(value in right for value in figure.values)
 
     @staticmethod
@@ -417,20 +606,22 @@ class Checker:
         spoken = _digits(sentence).casefold()
         return sorted((m.start(), m.end(), name) for name in named for m in re.finditer(rf"\b{re.escape(_digits(name))}\b", spoken))
 
-    def _misplaced(self, sentence: str, named: list[str], counts: list[Figure], rough: bool, total: bool, now: datetime) -> list[Figure]:
+    def _misplaced(self, sentence: str, named: list[str], counts: list[Figure], rough: bool, total: bool, now: datetime,
+                   *, evidence=None) -> list[Figure]:
         """The counts in a sentence about several devices that aren't the count of the one they're said of, nor their total."""
+        evidence = self.evidence if evidence is None else evidence
         spoken, places = _digits(sentence).casefold(), self._places(sentence, named)
-        sums = self.evidence.totals(named) | (self.evidence.overall if total else set())
+        sums = evidence.totals(named) | (evidence.overall if total else set())
 
         def fits(figure: Figure, name: str) -> bool:
-            about = self.evidence.about[name]
+            about = evidence.about[name]
             return bool(about.counts) and about.supports(figure, rough=rough, now=now)
 
         def right(figure: Figure) -> bool:
             if total and any(value in sums for value in figure.values):
                 return True
             if _KINDS_OF_THING.search(figure.said):  # "2 lights": how many of them, not how often
-                return figure.values[0] == len(named) or self.evidence.supports(figure, rough=rough, now=now)
+                return figure.values[0] == len(named) or evidence.supports(figure, rough=rough, now=now)
             if not places:
                 return any(fits(figure, name) for name in named)
             after = _OF_ONE.match(spoken, figure.start + len(figure.said))
@@ -449,7 +640,7 @@ class Checker:
                 following = min((start for start, _, _ in places if start > figure.start), default=len(spoken))
                 these = [c for c in counts if together[-1][1] <= c.start < following]
                 if (row := _IN_A_ROW.search(spoken[:figure.start])) and len(numbers := re.findall(r"\d+", row[0])) + 1 == len(names):
-                    return all(float(n) in self.evidence.about[name].counts for n, name in zip(numbers, names)) and fits(figure, names[-1])
+                    return all(float(n) in evidence.about[name].counts for n, name in zip(numbers, names)) and fits(figure, names[-1])
                 if len(these) == len(names):  # "... came on 11 times and 32 times"
                     return fits(figure, names[these.index(figure)])
                 return not total and (any(value in sums for value in figure.values) or all(fits(figure, name) for name in names))
@@ -536,14 +727,17 @@ async def async_check(hass, checker: Checker, text: str, asked: str, ask, keep: 
             out.append(sentence)
             continue
         said = None
-        question = as_question(plain, asked, doubtful[0], checker.evidence.about)
+        day_bound = checker.day_bound(sentence, doubtful[0])
+        # One recheck cannot establish a compound multi-day statement.
+        question = (None if day_bound and len({m[1].casefold() for m in _DAY_WORD.finditer(sentence)}) > 1
+                    else as_question(plain, asked, doubtful[0], checker.evidence.about))
         if question is not None and question not in asked_already:
             asked_already.add(question)  # one different look, never a second go at the same one
             said = await ask(question)
             if said:
                 record = Checker(asked)
                 record.told(said)
-                if not record.doubtful(plain):
+                if not day_bound and not record.doubtful(plain):
                     out.append(sentence)  # the records agree with it after all
                     continue
         said = said or UNSURE[doubtful[0].kind]

@@ -831,3 +831,23 @@ def test_measured_room_part_round_trip_preserves_joined_identity_and_fittings():
         "hidden": ["camera.hidden"],
     }
     assert clean_plan(plan) == plan
+
+
+def test_eight_new_decorative_items_round_trip_at_separate_garden_levels():
+    kinds = ("littertray", "dressingtable", "gardentree", "parasol", "gardenstorage",
+             "compostbin", "wheelbarrow", "trellisarch")
+    plan = {
+        "floors": [{"id": "f0", "name": "Ground"}],
+        "rooms": [
+            {"id": "home", "name": "House", "f": 0, "r": [0, 0, 14, 6], "kind": "none"},
+            {"id": "yard", "name": "Garden", "f": 0, "r": [0, 6, 14, 20], "kind": "garden", "out": 1},
+            {"id": "patio", "name": "Garden", "f": 0, "r": [0, 9, 14, 16], "kind": "garden", "out": 1,
+             "of": "yard", "up": .75, "floor": {"is": "decking"}},
+        ],
+        "openings": [], "stairs": [], "places": {},
+        "items": [
+            {"id": kind, "kind": kind, "f": 0, "r": [i, z, i + .7, z + .7], "turn": 1}
+            for i, kind in enumerate(kinds) for z in [1 if i < 2 else 7 if i < 5 else 10]
+        ],
+    }
+    assert clean_plan(plan) == plan

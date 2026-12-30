@@ -138,7 +138,8 @@ FURNITURE = (  # as drawn by sentient-dashboard-house-furniture.js
     "dishwasher", "oven", "hood", "mixer", "winecooler", "fireplace", "stove", "boiler", "aircon", "dehumidifier", "hoover", "console", "cinema",
     "panel", "rack", "battery", "softener", "smoke", "leak", "gardenlight", "mower", "solar", "car", "motorbike", "bicycle", "pergola", "veg",
     "woodfence", "picket", "gardenbench", "hutch", "footstool", "cot", "stonewall", "flowerplanter", "wheeliebin", "trampoline", "gardenswing", "shoerack", "coatstand", "laundrybasket", "kitchenbin",
-    "metalrail", "hedge", "greenhouse", "picnictable", "barbecue", "rotaryline", "sunlounger", "waterbutt", "cattree", "officechair")
+    "metalrail", "hedge", "greenhouse", "picnictable", "barbecue", "rotaryline", "sunlounger", "waterbutt", "cattree", "officechair",
+    "gardentree", "parasol", "gardenstorage", "compostbin", "wheelbarrow", "trellisarch", "littertray", "dressingtable")
 FLOORS = ("boards", "herringbone", "tiles", "checks", "hexagons", "carpet", "stripes", "marble", "plain", "photo")  # what a room's floor can be
 WALLS = ("plain", "stripes", "bricks", "panels", "tiles", "dots", "photo")
 GROUND = ("grass", "paving", "blocks", "decking", "gravel", "asphalt", "soil", "photo")  # what a garden's ground can be

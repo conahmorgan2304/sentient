@@ -2542,5 +2542,20 @@
  "Local AI learning can compare written daily digests without replacing the ordinary result.": "AI ในเครื่องสามารถเปรียบเทียบสรุปรายวันแบบข้อความระหว่างการเรียนรู้ โดยไม่แทนที่ผลลัพธ์ตามปกติ",
  "Timeline replay opens the exact selected record rather than another event at the same time.": "การเล่นไทม์ไลน์ย้อนหลังจะเปิดบันทึกที่เลือกไว้อย่างเจาะจง แทนเหตุการณ์อื่นที่เกิดในเวลาเดียวกัน",
  "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "คำตอบเกี่ยวกับแบตเตอรี่จะไม่ใช้ค่าที่คาดเดาและเคารพอุปกรณ์ส่วนตัวหรือที่ซ่อนไว้ การไม่มีประวัติไม่สามารถพิสูจน์ได้ว่าระบบอัตโนมัติยังคงปิดอยู่",
- "Since-yesterday questions use the correct local midnight when the clocks change.": "คำถามเกี่ยวกับช่วงเวลาตั้งแต่เมื่อวานใช้เวลาเที่ยงคืนท้องถิ่นที่ถูกต้องเมื่อมีการปรับเวลา"
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "คำถามเกี่ยวกับช่วงเวลาตั้งแต่เมื่อวานใช้เวลาเที่ยงคืนท้องถิ่นที่ถูกต้องเมื่อมีการปรับเวลา",
+ "Ornamental garden tree": "ต้นไม้ประดับสวน",
+ "Patio parasol": "ร่มสนาม",
+ "Garden storage box": "กล่องเก็บของในสวน",
+ "Compost bin": "ถังปุ๋ยหมัก",
+ "Wheelbarrow": "รถเข็นล้อเดียว",
+ "Garden trellis arch": "ซุ้มระแนงสวน",
+ "Cat litter tray": "กระบะทรายแมว",
+ "Dressing table": "โต๊ะเครื่องแป้ง",
+ "Eight new decorative garden and household objects, including a tree, parasol, storage box, compost bin, wheelbarrow, trellis arch, litter tray and dressing table.": "เพิ่มของตกแต่งสวนและบ้านใหม่แปดรายการ ได้แก่ ต้นไม้ ร่มสนาม กล่องเก็บของ ถังปุ๋ยหมัก รถเข็นล้อเดียว ซุ้มระแนง กระบะทรายแมว และโต๊ะเครื่องแป้ง",
+ "Recorded counts must match the day named in a reply, not just the right device.": "จำนวนที่บันทึกต้องตรงกับวันที่ระบุในคำตอบ ไม่ใช่แค่อุปกรณ์ที่ถูกต้อง",
+ "Paused or disconnected appliances no longer look like completed or currently working runs without evidence.": "เครื่องใช้ที่หยุดชั่วคราวหรือขาดการเชื่อมต่อจะไม่ถูกแสดงเป็นรอบการทำงานที่เสร็จแล้วหรือกำลังทำงานโดยไม่มีหลักฐานอีกต่อไป",
+ "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor สามารถรับรู้การใช้ Frigate ผ่าน MQTT เท่านั้นที่ได้รับการยืนยันเมื่อไม่นานมานี้ โดยไม่ถือว่าข้อความเก่าที่เก็บไว้เป็นการขัดข้อง",
+ "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "คำขอสรุปเป็นลายลักษณ์อักษรที่เหมือนกันและเกิดขึ้นเมื่อไม่นานมานี้สามารถใช้ผลลัพธ์ที่เก็บไว้ซ้ำได้ เมื่อหลักฐานและผู้ให้บริการยังตรงกัน",
+ "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "หลักฐานการไหลของน้ำอย่างต่อเนื่องล่าสุดมีความสำคัญเหนือรูปแบบการรั่วเก่า และคืนที่มีค่าเท่ากันจะใช้ค่ามัธยฐานจริง",
+ "Appliance run progress unverified: ": "ยังไม่ได้ยืนยันความคืบหน้าการทำงานของอุปกรณ์: "
 }

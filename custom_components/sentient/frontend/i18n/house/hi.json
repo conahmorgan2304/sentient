@@ -2542,5 +2542,20 @@
  "Local AI learning can compare written daily digests without replacing the ordinary result.": "स्थानीय AI का सीखने वाला मोड सामान्य परिणाम को बदले बिना लिखित दैनिक सारांशों की तुलना कर सकता है।",
  "Timeline replay opens the exact selected record rather than another event at the same time.": "टाइमलाइन रीप्ले उसी समय की किसी दूसरी घटना के बजाय ठीक चुना हुआ रिकॉर्ड खोलता है।",
  "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "बैटरी से जुड़े उत्तर अनुमानित रीडिंग को अस्वीकार करते हैं और निजी या छिपे उपकरणों का सम्मान करते हैं; इतिहास का अभाव यह सिद्ध नहीं कर सकता कि कोई स्वचालन बंद रहा।",
- "Since-yesterday questions use the correct local midnight when the clocks change.": "घड़ियों का समय बदलने पर कल से संबंधित प्रश्नों में सही स्थानीय मध्यरात्रि का उपयोग होता है।"
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "घड़ियों का समय बदलने पर कल से संबंधित प्रश्नों में सही स्थानीय मध्यरात्रि का उपयोग होता है।",
+ "Ornamental garden tree": "बगीचे का सजावटी पेड़",
+ "Patio parasol": "आँगन की छतरी",
+ "Garden storage box": "बगीचे का भंडारण बक्सा",
+ "Compost bin": "खाद बनाने का डिब्बा",
+ "Wheelbarrow": "ठेला",
+ "Garden trellis arch": "बगीचे की जालीदार मेहराब",
+ "Cat litter tray": "बिल्ली का लिटर ट्रे",
+ "Dressing table": "ड्रेसिंग टेबल",
+ "Eight new decorative garden and household objects, including a tree, parasol, storage box, compost bin, wheelbarrow, trellis arch, litter tray and dressing table.": "बगीचे और घर के आठ नए सजावटी सामान, जिनमें पेड़, छतरी, भंडारण बक्सा, खाद का डिब्बा, ठेला, जालीदार मेहराब, लिटर ट्रे और ड्रेसिंग टेबल शामिल हैं।",
+ "Recorded counts must match the day named in a reply, not just the right device.": "रिकॉर्ड की गई गिनती उत्तर में बताए गए दिन से मिलनी चाहिए, सिर्फ सही डिवाइस से नहीं।",
+ "Paused or disconnected appliances no longer look like completed or currently working runs without evidence.": "रुके या डिस्कनेक्ट हुए उपकरण अब बिना प्रमाण पूरे हुए या चालू चक्रों की तरह नहीं दिखते।",
+ "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor पुराने सहेजे गए संदेश को सेवा बंद होना माने बिना केवल MQTT के जरिए Frigate का हाल का सत्यापित उपयोग पहचान सकता है।",
+ "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "एक जैसी हाल की लिखित सारांश अनुरोधों में प्रमाण और प्रदाता समान रहने पर सहेजा गया परिणाम फिर इस्तेमाल हो सकता है।",
+ "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "हाल के लगातार जल प्रवाह के प्रमाण को पुराने रिसाव पैटर्न से प्राथमिकता मिलती है, और बराबर रातों में वास्तविक माध्यिका इस्तेमाल होती है।",
+ "Appliance run progress unverified: ": "उपकरण के चक्र की प्रगति की पुष्टि नहीं हुई: "
 }

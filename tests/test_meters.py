@@ -315,6 +315,69 @@ async def test_a_slow_leak_is_found_in_the_background(hass: HomeAssistant, freez
     assert result["alerts"][0]["nights"] == 8
 
 
+async def test_current_away_flow_takes_priority_over_background_loss(hass: HomeAssistant, freezer) -> None:
+    freezer.move_to(at(21, 22) + timedelta(minutes=30))
+    leaking = {**USUAL, **litres({2: 2, 3: 2, 4: 2})}
+    today = {**leaking, **litres({20: 12})}
+    result = await report(hass, [meter()], {WATER: week(today, leaking)},
+                          away={"away": True, "since": at(18, 22)})
+    assert result["alerts"][0]["reason"] == "away"
+    assert result["alerts"][0]["litres_per_hour"] == 12.0
+    assert result["media"][0]["meters"][0]["background"]["litres_per_hour"] == 2.0
+
+
+async def test_current_sustained_flow_takes_priority_over_old_night_flow(hass: HomeAssistant, freezer) -> None:
+    freezer.move_to(at(21, 22) + timedelta(minutes=30))
+    past = litres({2: 2, 3: 2, 4: 2, 7: 30})
+    today = {**past, **litres({2: 6, 3: 6, 18: 10, 19: 11, 20: 12})}
+    result = await report(hass, [meter()], {WATER: week(today, past)})
+    assert result["alerts"][0]["reason"] == "sustained"
+    assert result["alerts"][0]["litres_per_hour"] == 12.0
+
+
+async def test_latest_recent_sustained_run_is_not_hidden_by_an_old_run(hass: HomeAssistant, freezer) -> None:
+    freezer.move_to(at(21, 22) + timedelta(minutes=30))
+    today = litres({12: 10, 13: 11, 14: 12, 16: 13, 17: 14, 18: 15, 19: 16, 20: 0})
+    past = litres({hour: 0 for hour in range(24)})
+    result = await report(hass, [meter()], {WATER: week(today, past)})
+    [alert] = result["alerts"]
+    assert alert["reason"] == "sustained" and alert["litres_per_hour"] == 16.0
+    assert alert["since"] == at(17, 22).isoformat()
+
+
+async def test_stale_run_and_incomplete_recent_run_do_not_alert(hass: HomeAssistant, freezer) -> None:
+    freezer.move_to(at(21, 22) + timedelta(minutes=30))
+    past = litres({hour: 0 for hour in range(24)})
+    for today in (litres({12: 10, 13: 11, 14: 12, 20: 0}),
+                  litres({12: 10, 13: 11, 14: 12, 17: 13, 19: 15, 20: 0}),
+                  litres({12: 10, 13: 11, 14: 12})):
+        result = await report(hass, [meter()], {WATER: week(today, past)})
+        assert result["alerts"] == []
+
+
+async def test_tied_background_nights_do_not_round_up_to_an_alert(hass: HomeAssistant, freezer) -> None:
+    freezer.move_to(at(21, 22) + timedelta(minutes=30))
+    found = {}
+    for offset, amount in enumerate((0.0, 0.0, 0.8, 0.8)):
+        found.update({at(hour, 22 - offset): amount for hour in (2, 3, 4)})
+    assert meters._background(found) == (0.4, 4)
+    assert meters._background_loss(found) is None
+
+
+async def test_old_hour_is_not_current_away_flow(hass: HomeAssistant, freezer) -> None:
+    freezer.move_to(at(21, 22) + timedelta(minutes=30))
+    old = {**litres({7: 10}), **litres({8: 20})}
+    result = await report(hass, [meter()], {WATER: week(old, old)},
+                          away={"away": True, "since": at(6, 22)})
+    assert not any(alert["reason"] == "away" for alert in result["alerts"])
+
+
+async def test_old_burst_is_not_a_fresh_burst_warning(hass: HomeAssistant, freezer) -> None:
+    freezer.move_to(at(21, 22) + timedelta(minutes=30))
+    result = await report(hass, [meter()], {WATER: week(litres({8: 250}), USUAL)})
+    assert not any(alert["reason"] == "burst" for alert in result["alerts"])
+
+
 async def test_a_nightly_shower_is_not_a_background_loss(hass: HomeAssistant, freezer) -> None:
     """Water in one night hour is somebody up, not a leak."""
     freezer.move_to(at(21, 22) + timedelta(minutes=30))

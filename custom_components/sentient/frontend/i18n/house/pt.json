@@ -2542,5 +2542,20 @@
  "Local AI learning can compare written daily digests without replacing the ordinary result.": "A aprendizagem da IA local pode comparar resumos diários escritos sem substituir o resultado habitual.",
  "Timeline replay opens the exact selected record rather than another event at the same time.": "A reprodução da cronologia abre exatamente o registo selecionado em vez de outro evento ocorrido à mesma hora.",
  "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "As respostas sobre baterias rejeitam leituras presumidas e respeitam dispositivos privados ou ocultos; a falta de histórico não prova que uma automatização permaneceu desativada.",
- "Since-yesterday questions use the correct local midnight when the clocks change.": "As perguntas sobre o que aconteceu desde ontem utilizam a meia-noite local correta quando a hora muda."
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "As perguntas sobre o que aconteceu desde ontem utilizam a meia-noite local correta quando a hora muda.",
+ "Ornamental garden tree": "Árvore ornamental de jardim",
+ "Patio parasol": "Guarda-sol de terraço",
+ "Garden storage box": "Arca de arrumação de jardim",
+ "Compost bin": "Compostor",
+ "Wheelbarrow": "Carrinho de mão",
+ "Garden trellis arch": "Arco de treliça de jardim",
+ "Cat litter tray": "Tabuleiro de areia para gatos",
+ "Dressing table": "Toucador",
+ "Eight new decorative garden and household objects, including a tree, parasol, storage box, compost bin, wheelbarrow, trellis arch, litter tray and dressing table.": "Oito novos objetos decorativos para jardim e casa, incluindo árvore, guarda-sol, arca, compostor, carrinho de mão, arco de treliça, tabuleiro de areia e toucador.",
+ "Recorded counts must match the day named in a reply, not just the right device.": "As contagens registadas devem corresponder ao dia referido na resposta, não apenas ao dispositivo correto.",
+ "Paused or disconnected appliances no longer look like completed or currently working runs without evidence.": "Os eletrodomésticos em pausa ou desligados já não são apresentados como ciclos concluídos ou em curso sem evidências.",
+ "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "O Setup Doctor pode reconhecer a utilização recente e verificada do Frigate apenas por MQTT sem tratar uma mensagem antiga retida como uma falha.",
+ "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "Pedidos recentes idênticos de resumo escrito podem reutilizar o mesmo resultado guardado quando as evidências e o fornecedor continuam a corresponder.",
+ "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "Evidências recentes de fluxo de água contínuo têm prioridade sobre padrões antigos de fuga, e noites empatadas utilizam a mediana real.",
+ "Appliance run progress unverified: ": "Progresso do ciclo do eletrodoméstico não verificado: "
 }
