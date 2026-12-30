@@ -2444,6 +2444,9 @@
  "Read exact named-room CO2 and fine-particle sensor readings locally, without guessing what the air is like.": "Adı belirtilen odadaki CO2 ve ince parçacık sensörlerinin kesin ölçümlerini, havanın kalitesini tahmin etmeden yerel olarak okuyun.",
  "Add shoe racks, coat stands, laundry baskets, kitchen bins, metal rail fences, hedges, greenhouses and picnic tables to the 3D house.": "3B eve ayakkabılıklar, ayaklı askılıklar, çamaşır sepetleri, mutfak çöp kutuları, metal korkuluklu çitler, bitkisel çitler, seralar ve piknik masaları ekleyin.",
  "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Isıtma ve soğutma modunda tek bir ayar bildiren termostatlar artık doğru hedef sıcaklık değerini yerel olarak sağlıyor.",
+ "Appliance completion estimates now learn only from uninterrupted observed runs and do not inherit another device’s history.": "Ev aletlerinin tamamlanma tahminleri artık yalnızca kesintisiz gözlemlenen çalışma döngülerinden öğreniyor ve başka bir cihazın geçmişini devralmıyor.",
+ "Saved Frigate review evidence is invalidated when later reports remove or replace its detection.": "Sonraki raporlar ilgili algılamayı kaldırdığında veya değiştirdiğinde kaydedilmiş Frigate inceleme kanıtları geçersiz kılınıyor.",
+ "Optional local AI background work yields to active conversations, including typed and mobile Assist.": "İsteğe bağlı yerel yapay zekâ arka plan işleri, yazılı ve mobil Assist dâhil etkin konuşmalara öncelik veriyor.",
  "Frigate review: {a}": "Frigate incelemesi: {a}",
  "Saved review for the matched event, not a new clip look · after: {a}": "Eşleşen olay için kaydedilmiş inceleme, klibin yeniden incelenmesi değil · sonra: {a}"
 }

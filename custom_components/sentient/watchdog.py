@@ -550,7 +550,8 @@ class Watchdog:
             return st.name if st else entity_id
 
         if rt is not None:
-            for entity_id, runs in rt.appliances.runs.items():
+            for entity_id in rt.appliances.runs:
+                runs = rt.appliances.duration_samples(entity_id)
                 if len(runs) >= 8:
                     recent, before = median(runs[-3:]), median(runs[:-3])
                     if recent >= before * SLOWER_BY and recent - before >= SLOWER_MIN:

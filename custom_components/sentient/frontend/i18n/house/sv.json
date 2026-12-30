@@ -2444,6 +2444,9 @@
  "Read exact named-room CO2 and fine-particle sensor readings locally, without guessing what the air is like.": "Läs exakta värden från CO2- och finpartikelsensorer i ett namngivet rum lokalt, utan att gissa hur luften är.",
  "Add shoe racks, coat stands, laundry baskets, kitchen bins, metal rail fences, hedges, greenhouses and picnic tables to the 3D house.": "Lägg till skohyllor, klädhängare på fot, tvättkorgar, kökssoptunnor, metallstaket, häckar, växthus och picknickbord i 3D-huset.",
  "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Termostater som rapporterar ett enda börvärde i värme- och kylläget ger nu rätt lokal avläsning av måltemperaturen.",
+ "Appliance completion estimates now learn only from uninterrupted observed runs and do not inherit another device’s history.": "Uppskattningar av när apparater blir klara lär sig nu endast från oavbrutet observerade körningar och ärver inte en annan enhets historik.",
+ "Saved Frigate review evidence is invalidated when later reports remove or replace its detection.": "Sparade underlag från Frigate-granskningar ogiltigförklaras när senare rapporter tar bort eller ersätter den tillhörande detekteringen.",
+ "Optional local AI background work yields to active conversations, including typed and mobile Assist.": "Valfria lokala AI-bakgrundsuppgifter lämnar företräde åt aktiva samtal, inklusive Assist via text och mobil.",
  "Frigate review: {a}": "Frigate-granskning: {a}",
  "Saved review for the matched event, not a new clip look · after: {a}": "Sparad granskning av den matchande händelsen, inte en ny granskning av klippet · efter: {a}"
 }

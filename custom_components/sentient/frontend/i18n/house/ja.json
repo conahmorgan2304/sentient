@@ -2444,6 +2444,9 @@
  "Read exact named-room CO2 and fine-particle sensor readings locally, without guessing what the air is like.": "名前で指定した部屋のCO2と微小粒子センサーの正確な測定値を、空気の状態を推測せずにローカルで読み取れます。",
  "Add shoe racks, coat stands, laundry baskets, kitchen bins, metal rail fences, hedges, greenhouses and picnic tables to the 3D house.": "3D住宅に靴棚、コートスタンド、洗濯かご、キッチンのごみ箱、金属製フェンス、生け垣、温室、ピクニックテーブルを追加できます。",
  "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "暖房・冷房モードで単一の設定値を報告するサーモスタットから、正しい目標温度をローカルで読み取れるようになりました。",
+ "Appliance completion estimates now learn only from uninterrupted observed runs and do not inherit another device’s history.": "家電の完了時刻の推定は、中断なく観測された運転サイクルだけから学習し、別の機器の履歴を引き継がなくなりました。",
+ "Saved Frigate review evidence is invalidated when later reports remove or replace its detection.": "後続の報告で該当する検出が削除または置き換えられた場合、保存済みのFrigateレビューの証拠は無効になります。",
+ "Optional local AI background work yields to active conversations, including typed and mobile Assist.": "オプションのローカルAIバックグラウンド処理は、テキスト入力やモバイル版Assistを含む進行中の会話を優先します。",
  "Frigate review: {a}": "Frigateレビュー：{a}",
  "Saved review for the matched event, not a new clip look · after: {a}": "一致するイベントの保存済みレビューであり、クリップを新たに確認した結果ではありません · 以降：{a}"
 }

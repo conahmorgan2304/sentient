@@ -2444,6 +2444,9 @@
  "Read exact named-room CO2 and fine-particle sensor readings locally, without guessing what the air is like.": "อ่านค่าที่แม่นยำจากเซ็นเซอร์ CO2 และอนุภาคละเอียดในห้องที่ระบุชื่อได้ในระบบภายใน โดยไม่คาดเดาคุณภาพอากาศ",
  "Add shoe racks, coat stands, laundry baskets, kitchen bins, metal rail fences, hedges, greenhouses and picnic tables to the 3D house.": "เพิ่มชั้นวางรองเท้า ราวแขวนเสื้อโค้ตแบบตั้งพื้น ตะกร้าผ้า ถังขยะครัว รั้วเหล็ก รั้วพุ่มไม้ เรือนกระจก และโต๊ะปิกนิกให้กับบ้าน 3 มิติ",
  "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "เทอร์โมสตัทที่รายงานค่าตั้งเดียวในโหมดทำความร้อนและทำความเย็น ตอนนี้สามารถให้ค่าอุณหภูมิเป้าหมายที่ถูกต้องในระบบภายในได้แล้ว",
+ "Appliance completion estimates now learn only from uninterrupted observed runs and do not inherit another device’s history.": "การประมาณเวลาทำงานเสร็จของเครื่องใช้ไฟฟ้าจะเรียนรู้เฉพาะจากรอบการทำงานที่สังเกตได้อย่างต่อเนื่องโดยไม่ขาดช่วง และจะไม่นำประวัติของอุปกรณ์อื่นมาใช้",
+ "Saved Frigate review evidence is invalidated when later reports remove or replace its detection.": "หลักฐานการตรวจสอบ Frigate ที่บันทึกไว้จะหมดความน่าเชื่อถือเมื่อรายงานในภายหลังลบหรือแทนที่การตรวจจับที่เกี่ยวข้อง",
+ "Optional local AI background work yields to active conversations, including typed and mobile Assist.": "งานเบื้องหลังของ AI ในระบบภายในที่เป็นตัวเลือกจะให้ความสำคัญกับการสนทนาที่กำลังดำเนินอยู่ รวมถึง Assist แบบพิมพ์และบนมือถือ",
  "Frigate review: {a}": "การตรวจสอบ Frigate: {a}",
  "Saved review for the matched event, not a new clip look · after: {a}": "การตรวจสอบที่บันทึกไว้สำหรับเหตุการณ์ที่ตรงกัน ไม่ใช่การดูคลิปใหม่ · หลัง: {a}"
 }

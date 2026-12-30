@@ -2444,6 +2444,9 @@
  "Read exact named-room CO2 and fine-particle sensor readings locally, without guessing what the air is like.": "Baca secara lokal pengukuran CO2 dan partikel halus yang tepat dari sensor di ruangan yang disebutkan namanya, tanpa menebak kualitas udara.",
  "Add shoe racks, coat stands, laundry baskets, kitchen bins, metal rail fences, hedges, greenhouses and picnic tables to the 3D house.": "Tambahkan rak sepatu, gantungan mantel berdiri, keranjang cucian, tempat sampah dapur, pagar besi, pagar tanaman, rumah kaca, dan meja piknik ke rumah 3D.",
  "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Termostat yang melaporkan satu setelan dalam mode pemanasan dan pendinginan kini memberikan pembacaan suhu target lokal yang benar.",
+ "Appliance completion estimates now learn only from uninterrupted observed runs and do not inherit another device’s history.": "Perkiraan waktu selesai peralatan kini hanya belajar dari siklus yang diamati tanpa gangguan dan tidak mewarisi riwayat perangkat lain.",
+ "Saved Frigate review evidence is invalidated when later reports remove or replace its detection.": "Bukti tinjauan Frigate yang tersimpan menjadi tidak valid ketika laporan selanjutnya menghapus atau mengganti deteksi terkait.",
+ "Optional local AI background work yields to active conversations, including typed and mobile Assist.": "Pekerjaan AI lokal opsional di latar belakang mengalah demi percakapan aktif, termasuk Assist melalui teks dan perangkat seluler.",
  "Frigate review: {a}": "Tinjauan Frigate: {a}",
  "Saved review for the matched event, not a new clip look · after: {a}": "Tinjauan tersimpan untuk peristiwa yang cocok, bukan pemeriksaan ulang klip · setelah: {a}"
 }

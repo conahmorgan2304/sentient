@@ -2444,6 +2444,9 @@
  "Read exact named-room CO2 and fine-particle sensor readings locally, without guessing what the air is like.": "Lue nimetyn huoneen tarkat CO2- ja pienhiukkasanturien lukemat paikallisesti arvailematta ilmanlaatua.",
  "Add shoe racks, coat stands, laundry baskets, kitchen bins, metal rail fences, hedges, greenhouses and picnic tables to the 3D house.": "Lisää 3D-taloon kenkätelineitä, naulakoita, pyykkikoreja, keittiön roska-astioita, metalliaitoja, pensasaitoja, kasvihuoneita ja piknikpöytiä.",
  "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Termostaatit, jotka ilmoittavat lämmitys- ja jäähdytystilassa yhden asetusarvon, antavat nyt paikallisesti oikean tavoitelämpötilan lukeman.",
+ "Appliance completion estimates now learn only from uninterrupted observed runs and do not inherit another device’s history.": "Kodinkoneiden valmistumisaika-arviot oppivat nyt vain keskeytyksettä havaituista käyttöjaksoista eivätkä peri toisen laitteen historiaa.",
+ "Saved Frigate review evidence is invalidated when later reports remove or replace its detection.": "Tallennettu Frigate-tarkastelun näyttö mitätöidään, jos myöhempi ilmoitus poistaa siihen liittyvän havainnon tai korvaa sen.",
+ "Optional local AI background work yields to active conversations, including typed and mobile Assist.": "Valinnaiset paikallisen tekoälyn taustatehtävät väistyvät aktiivisten keskustelujen tieltä, myös teksti- ja mobiili-Assistissa.",
  "Frigate review: {a}": "Frigate-tarkastelu: {a}",
  "Saved review for the matched event, not a new clip look · after: {a}": "Vastaavan tapahtuman tallennettu tarkastelu, ei klipin uusi katselu · jälkeen: {a}"
 }

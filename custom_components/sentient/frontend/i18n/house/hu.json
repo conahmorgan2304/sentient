@@ -2444,6 +2444,9 @@
  "Read exact named-room CO2 and fine-particle sensor readings locally, without guessing what the air is like.": "Olvasd ki helyben a név szerint megadott helyiség pontos CO2- és finomrészecske-érzékelőinek adatait anélkül, hogy találgatnád a levegő minőségét.",
  "Add shoe racks, coat stands, laundry baskets, kitchen bins, metal rail fences, hedges, greenhouses and picnic tables to the 3D house.": "Adj cipőtartókat, álló fogasokat, szennyeskosarakat, konyhai szemeteseket, fémrácsos kerítéseket, sövényeket, üvegházakat és piknikasztalokat a 3D házhoz.",
  "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "A fűtés-hűtés üzemmódban egyetlen beállított értéket jelentő termosztátok most helyben a helyes célhőmérsékletet adják meg.",
+ "Appliance completion estimates now learn only from uninterrupted observed runs and do not inherit another device’s history.": "A háztartási készülékek befejezési időbecslései most csak megszakítás nélkül megfigyelt ciklusokból tanulnak, és nem öröklik más eszközök előzményeit.",
+ "Saved Frigate review evidence is invalidated when later reports remove or replace its detection.": "A Frigate-ellenőrzések mentett bizonyítékai érvénytelenné válnak, ha egy későbbi jelentés eltávolítja vagy lecseréli a hozzájuk tartozó észlelést.",
+ "Optional local AI background work yields to active conversations, including typed and mobile Assist.": "Az opcionális helyi AI-háttérfeladatok átadják az elsőbbséget az aktív beszélgetéseknek, beleértve a gépelt és mobil Assist-használatot is.",
  "Frigate review: {a}": "Frigate-ellenőrzés: {a}",
  "Saved review for the matched event, not a new clip look · after: {a}": "Az egyező esemény mentett ellenőrzése, nem a klip újbóli megtekintése · utána: {a}"
 }

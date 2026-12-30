@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.23.0
+
+- **Appliance forecast reliability:** only continuously observed usable starts and completions can train duration and wear estimates. Verified history is tied to the actual registry source and preserved across a proven same-source rename/restart; a replacement device cannot inherit the wrong ETA or error history. Older unbound samples remain visibly approximate while new evidence is gathered. Existing finish acknowledgement and last activity remain, with interrupted duration unverified.
+- **Camera review invalidation:** revoke eligible saved Frigate proof when an update, end or AI review message for the same source-qualified camera/review removes or replaces its detection. Initial alert delivery remains unchanged; invalidated or ambiguous cached evidence follows the existing clip-review fallback.
+- **Foreground conversation priority:** track actual non-synthetic Assist conversations, including typed/mobile/browser clients that lack an active physical satellite. Managed optional local background trials or fault drafts yield immediately; primary speech and existing physical-satellite checks remain intact. No new provider call, fixed duration cap or settings.
+- **AI usage meter:** count every actual backup AI Task service attempt, including attempts after failed primary dispatch and backup-first routing, without double-counting logical jobs. Unknown or failed provider estimates remain unknown; measured requests are not a guarantee of billing or savings.
+
 ## 2.22.0
 
 - **Local automation diagnosis:** an exact signed-in administrator request can check the automation's current enabled setting, latest recorded trigger and retained terminal trace evidence in a requested time window. Missing, duplicate, private, unavailable or changed evidence stays unverified. Current configuration is not proof of its historical revision, and a trace is not proof of a device action. No new AI call, action payload, automation write or permission from voice recognition.

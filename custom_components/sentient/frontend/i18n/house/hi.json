@@ -2444,6 +2444,9 @@
  "Read exact named-room CO2 and fine-particle sensor readings locally, without guessing what the air is like.": "नाम से बताए गए कमरे के CO2 और सूक्ष्म कण सेंसर की सटीक रीडिंग स्थानीय रूप से पढ़ें, हवा की गुणवत्ता का अनुमान लगाए बिना।",
  "Add shoe racks, coat stands, laundry baskets, kitchen bins, metal rail fences, hedges, greenhouses and picnic tables to the 3D house.": "3D घर में जूतों के रैक, कोट स्टैंड, कपड़ों की टोकरियाँ, रसोई के कूड़ेदान, धातु की रेलिंग वाली बाड़, झाड़ियों की बाड़, ग्रीनहाउस और पिकनिक टेबल जोड़ें।",
  "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "हीट-कूल मोड में केवल एक सेटिंग बताने वाले थर्मोस्टैट अब स्थानीय रूप से सही लक्ष्य तापमान की रीडिंग देते हैं।",
+ "Appliance completion estimates now learn only from uninterrupted observed runs and do not inherit another device’s history.": "उपकरणों के काम पूरा होने के अनुमान अब केवल बिना रुकावट देखे गए संचालन चक्रों से सीखते हैं और किसी दूसरे उपकरण का इतिहास नहीं अपनाते।",
+ "Saved Frigate review evidence is invalidated when later reports remove or replace its detection.": "बाद की रिपोर्ट संबंधित पहचान को हटाती या बदलती हैं, तो Frigate की समीक्षा के सहेजे गए प्रमाण अमान्य हो जाते हैं।",
+ "Optional local AI background work yields to active conversations, including typed and mobile Assist.": "स्थानीय एआई के वैकल्पिक पृष्ठभूमि कार्य सक्रिय बातचीत को प्राथमिकता देते हैं, जिसमें टाइप करके और मोबाइल पर Assist का उपयोग भी शामिल है।",
  "Frigate review: {a}": "Frigate समीक्षा: {a}",
  "Saved review for the matched event, not a new clip look · after: {a}": "मेल खाने वाली घटना की सहेजी गई समीक्षा, क्लिप को नए सिरे से देखना नहीं · बाद में: {a}"
 }

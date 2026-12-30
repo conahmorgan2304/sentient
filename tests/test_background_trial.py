@@ -292,3 +292,102 @@ def test_readiness_never_promotes_even_clean_guarded_and_reviewed_samples(hass):
     assert restored.report()["readiness"] == trial.report()["readiness"]
     restored.clear()
     assert all(row["checks"] == 0 for row in restored.report()["readiness"])
+
+
+@pytest.mark.parametrize("synthetic", [False, True])
+async def test_typed_conversation_prioritises_real_turn_over_managed_trial(hass, synthetic):
+    from custom_components.sentient.selftest import ACTIVE
+    from tests.test_voice_sessions_control import agent, request, response
+
+    gate, _ = setup(hass)
+    obj, rt = agent(hass, gate.options)
+    rt.ai = gate
+    rt.speech = SimpleNamespace(guest_mode=False, _privacy_generation=0, _guest_generation=0)
+    started, release, entered, finish_turn = (asyncio.Event() for _ in range(4))
+
+    async def service(data):
+        if data["entity_id"] == "ai_task.main":
+            return PRIMARY
+        started.set()
+        await release.wait()
+        return MATCH
+
+    async def process(user_input):
+        assert user_input.satellite_id is None
+        assert gate._voice_active() is not synthetic
+        entered.set()
+        await finish_turn.wait()
+        return response("Ready")
+
+    with patch("custom_components.sentient.llm_api._runtime", return_value=rt), \
+            patch.object(gate, "_async_service", AsyncMock(side_effect=service)), \
+            patch.object(obj, "_process_streaming_aware", side_effect=process):
+        assert await gate.async_call(JOB) == PRIMARY
+        await asyncio.wait_for(started.wait(), 2)
+        trial = gate.background_trial.task
+        token = ACTIVE.set(synthetic)
+        try:
+            turn = asyncio.create_task(obj.async_process(request("How is the system?")))
+        finally:
+            ACTIVE.reset(token)
+        try:
+            await asyncio.wait_for(entered.wait(), 2)
+            if synthetic:
+                assert not trial.cancelling()
+                release.set()
+                await finish(gate)
+            else:
+                # Immediate cancellation, not the next resource poll.
+                await asyncio.wait_for(asyncio.gather(trial, return_exceptions=True), 2)
+                assert trial.cancelled() and gate.background_trial.recovery_until > 0
+                assert not gate.background_trial.report()["jobs"]
+                gate.background_trial.recovery_until = 0
+                # Even after a prior cancellation clears the slot, no new
+                # optional provider work can begin while the typed turn runs.
+                gate.background_trial.consider(JOB, PRIMARY)
+                assert gate.background_trial.task is None
+        finally:
+            release.set()
+            finish_turn.set()
+            await turn
+    assert not gate._voice_active()
+    assert not gate._routing_alternative_busy
+    await gate.async_flush()
+
+
+async def test_foreground_count_reentrant_concurrent_and_exception_safe(hass):
+    from tests.test_voice_sessions_control import agent, request, response
+
+    gate, _ = setup(hass)
+    obj, rt = agent(hass, gate.options)
+    rt.ai = gate
+    entered, release = asyncio.Event(), asyncio.Event()
+
+    async def process(user_input):
+        if user_input.text == "inner":
+            assert gate._foreground_turns == 2
+            raise RuntimeError("reply failed")
+        if user_input.text == "outer":
+            with pytest.raises(RuntimeError):
+                await obj.async_process(request("inner"))
+            assert gate._foreground_turns == 1
+            entered.set()
+            await release.wait()
+        else:
+            assert gate._foreground_turns == 2
+        return response("Ready")
+
+    with patch.object(obj, "_process_streaming_aware", side_effect=process):
+        outer = asyncio.create_task(obj.async_process(request("outer")))
+        await asyncio.wait_for(entered.wait(), 2)
+        await obj.async_process(request("another turn"))
+        assert gate._voice_active() and gate._foreground_turns == 1
+        outer.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await outer
+    assert not gate._voice_active() and gate._foreground_turns == 0
+    hass.states.async_set("assist_satellite.room", "responding")
+    assert gate._voice_active()
+    hass.states.async_set("assist_satellite.room", "idle")
+    assert not gate._voice_active()
+    await gate.async_flush()

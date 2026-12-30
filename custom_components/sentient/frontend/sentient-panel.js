@@ -2807,7 +2807,10 @@
         const counts = ["within", "outside", "overrun", "unverified"].map(k => outcomes?.[k]);
         const coverage = counts.every(n => Number.isInteger(n) && n >= 0) && counts.some(n => n > 0)
           ? `<small>${esc(sentence("Past start forecasts: {a} within prior range, {b} outside, {c} overrun only, {d} unverified", ...counts))}</small>` : "";
-        return `<div class="r${a.running ? " on" : " dim"}"><ha-icon icon="${esc(icon)}"></ha-icon><b${forecast || coverage ? ' class="wrap"' : ""}>${esc(a.name)}${forecast}${coverage}</b><u>${tag}</u></div>`;
+        const legacy = ["runs", "errors"].map(k => a.legacy_learning?.[k]);
+        const older = legacy.every(n => Number.isInteger(n) && n >= 0) && legacy.some(n => n > 0)
+          ? `<small>${esc(sentence("Older learning lacks verified source or continuity: {a} run durations, {b} forecast errors", ...legacy))}</small>` : "";
+        return `<div class="r${a.running ? " on" : " dim"}"><ha-icon icon="${esc(icon)}"></ha-icon><b${forecast || coverage || older ? ' class="wrap"' : ""}>${esc(a.name)}${forecast}${coverage}${older}</b><u>${tag}</u></div>`;
       }).join(""));
     }
 
