@@ -2421,5 +2421,18 @@
  "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.": "Posiziona porte e finestre con precisione su tratti di parete reali, evitando sovrapposizioni e giunzioni aperte tra sezioni di una stanza.",
  "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.": "Il Dottore della configurazione spiega quali parti del sistema vocale potrebbero richiedere Internet e quali dispositivi potrebbero rischiare un’altra interruzione.",
  "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "Riutilizza evidenze complete e compatibili della telecamera per domande neutre sullo stesso breve filmato concluso.",
- "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "I termostati che riportano un’unica impostazione in modalità riscaldamento e raffrescamento ora forniscono localmente la lettura corretta della temperatura obiettivo."
+ "Choose where to add steps": "Scegli dove aggiungere i gradini",
+ "Choose a clear straight transition between two ground levels. The plan previews the stairs.": "Scegli un passaggio rettilineo e libero tra due livelli del terreno. La planimetria mostra un’anteprima della scala.",
+ "Staircase position": "Posizione della scala",
+ "Choose a transition": "Scegli un passaggio",
+ "Add stairs here": "Aggiungi scala qui",
+ "No clear straight transition found. You can position steps manually.": "Nessun passaggio rettilineo libero trovato. Puoi posizionare i gradini manualmente.",
+ "Trampoline": "Trampolino elastico",
+ "Garden swing": "Altalena da giardino",
+ "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.": "Le verifiche delle automazioni distinguono gli avvii registrati dalle tracce conservate delle esecuzioni terminate e segnalano le prove incomplete o modificate.",
+ "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.": "Rispondere localmente alle domande sulla potenza elettrica esatta degli apparecchi e riutilizzare i riepiloghi Frigate corrispondenti e verificati per le verifiche in background compatibili.",
+ "Preview and place garden steps at clear height transitions, and add a trampoline and garden swing.": "Visualizzare in anteprima e posizionare gradini in giardino nei punti con dislivelli chiari, oltre ad aggiungere un trampolino elastico e un’altalena da giardino.",
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "I termostati che riportano un’unica impostazione in modalità riscaldamento e raffrescamento ora forniscono localmente la lettura corretta della temperatura obiettivo.",
+ "Frigate review: {a}": "Verifica Frigate: {a}",
+ "Saved review for the matched event, not a new clip look · after: {a}": "Verifica salvata dell’evento corrispondente, non una nuova visione del filmato · dopo: {a}"
 }

@@ -2421,5 +2421,18 @@
  "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.": "दरवाज़ों और खिड़कियों को वास्तविक दीवार के हिस्सों पर सटीक रूप से रखें, ताकि ओवरलैप और कमरे के खुले जोड़ से बचा जा सके।",
  "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.": "सेटअप डॉक्टर बताता है कि आपके वॉइस सेटअप के किन हिस्सों को इंटरनेट की आवश्यकता हो सकती है और किन उपकरणों के दोबारा बंद होने का जोखिम है।",
  "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "उसी समाप्त हो चुकी छोटी क्लिप के बारे में तटस्थ प्रश्नों के लिए संगत और पूर्ण कैमरा साक्ष्य का पुनः उपयोग करें।",
- "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "हीट-कूल मोड में केवल एक सेटिंग बताने वाले थर्मोस्टैट अब स्थानीय रूप से सही लक्ष्य तापमान की रीडिंग देते हैं।"
+ "Choose where to add steps": "सीढ़ियाँ कहाँ जोड़ें चुनें",
+ "Choose a clear straight transition between two ground levels. The plan previews the stairs.": "ज़मीन के दो स्तरों के बीच खाली और सीधा रास्ता चुनें। योजना सीढ़ियों का पूर्वावलोकन दिखाती है।",
+ "Staircase position": "सीढ़ियों की स्थिति",
+ "Choose a transition": "रास्ता चुनें",
+ "Add stairs here": "यहाँ सीढ़ियाँ जोड़ें",
+ "No clear straight transition found. You can position steps manually.": "कोई खाली सीधा रास्ता नहीं मिला। आप सीढ़ियाँ खुद रख सकते हैं।",
+ "Trampoline": "ट्रैंपोलिन",
+ "Garden swing": "बगीचे का झूला",
+ "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.": "ऑटोमेशन की समीक्षाएँ दर्ज किए गए ट्रिगर और सुरक्षित रखे गए समाप्त रन के ट्रेस में अंतर करती हैं तथा अधूरे या बदले हुए प्रमाण को चिह्नित करती हैं।",
+ "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.": "उपकरणों की सटीक विद्युत शक्ति से जुड़े सवालों के जवाब स्थानीय रूप से दें और उपयुक्त पृष्ठभूमि समीक्षाओं के लिए सत्यापित, मेल खाते Frigate सारांश दोबारा इस्तेमाल करें।",
+ "Preview and place garden steps at clear height transitions, and add a trampoline and garden swing.": "बगीचे में ऊँचाई के स्पष्ट बदलावों पर सीढ़ियों का पूर्वावलोकन कर उन्हें लगाएँ और एक ट्रैम्पोलिन तथा बगीचे का झूला जोड़ें।",
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "हीट-कूल मोड में केवल एक सेटिंग बताने वाले थर्मोस्टैट अब स्थानीय रूप से सही लक्ष्य तापमान की रीडिंग देते हैं।",
+ "Frigate review: {a}": "Frigate समीक्षा: {a}",
+ "Saved review for the matched event, not a new clip look · after: {a}": "मेल खाने वाली घटना की सहेजी गई समीक्षा, क्लिप को नए सिरे से देखना नहीं · बाद में: {a}"
 }

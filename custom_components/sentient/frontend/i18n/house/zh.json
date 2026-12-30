@@ -2421,5 +2421,18 @@
  "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.": "将门窗精确放置在实际墙段上，避免重叠和房间开放的连接处。",
  "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.": "设置诊断会说明语音设置的哪些部分可能需要互联网，以及哪些设备可能面临再次中断的风险。",
  "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "针对同一段已结束的短视频提出中立问题时，复用兼容且完整的摄像头证据。",
- "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "在制热与制冷模式下仅报告单一设定值的温控器，现在可在本地提供正确的目标温度读数。"
+ "Choose where to add steps": "选择添加台阶的位置",
+ "Choose a clear straight transition between two ground levels. The plan previews the stairs.": "在两个地面高度之间选择空闲的直线过渡段，平面图将预览台阶。",
+ "Staircase position": "楼梯位置",
+ "Choose a transition": "选择过渡段",
+ "Add stairs here": "在此添加楼梯",
+ "No clear straight transition found. You can position steps manually.": "未找到空闲的直线过渡段，可以手动放置台阶。",
+ "Trampoline": "蹦床",
+ "Garden swing": "花园秋千",
+ "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.": "自动化检查会区分已记录的触发事件与保留的已结束执行跟踪，并标明不完整或已变化的证据。",
+ "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.": "在本地回答关于家电具体用电功率的问题，并在符合条件的后台检查中重复使用已验证且匹配的 Frigate 摘要。",
+ "Preview and place garden steps at clear height transitions, and add a trampoline and garden swing.": "在花园明确的高度落差处预览并放置台阶，并添加蹦床和花园秋千。",
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "在制热与制冷模式下仅报告单一设定值的温控器，现在可在本地提供正确的目标温度读数。",
+ "Frigate review: {a}": "Frigate 审查：{a}",
+ "Saved review for the matched event, not a new clip look · after: {a}": "匹配事件的已保存审查结果，并非重新查看片段 · 之后：{a}"
 }

@@ -2314,7 +2314,7 @@ test("on a tablet choose precise raised and lower garden sections, switch levels
 
 test("new decorative garden objects have bounded static geometry and cannot be operated as devices", async () => {
   const {FURNITURE,blocksOf}=await module$("furniture"),{OUTDOORS}=await module$("machines"),{canWork}=await module$("live");
-  for(const kind of ["stonewall","flowerplanter","wheeliebin"]) {
+  for(const kind of ["stonewall","flowerplanter","wheeliebin","trampoline","gardenswing"]) {
     assert(OUTDOORS.includes(kind));assert.equal(canWork({kind}),false);
     for(const turn of [0,1,2,4,6]) {
       const [_,w,d]=FURNITURE[kind],blocks=blocksOf({kind,r:[0,0,w,d],turn});
@@ -2398,6 +2398,46 @@ test("ordinary layout still adds doors and windows without crossing other openin
     const centre=r.r[axis]+o.at*(r.r[axis+2]-r.r[axis]);
     assert(openingSlots(plan,r,o.side,o.w,o.id).some(([a,b])=>centre>=a-.001&&centre<=b+.001));
   }
+}));
+
+test("precise staircase choices are clear, join real heights, and do not overlap another staircase", async()=>{
+  const {stepChoices,groundOf}=await module$("ground");
+  const home={rooms:[{id:"home",f:0,r:[0,-3,8,0]},{id:"yard",f:0,out:1,r:[0,0,8,10]},{id:"lower",of:"yard",f:0,out:1,r:[0,5,8,10],up:-.8},{id:"raised",of:"yard",f:0,out:1,r:[0,0,8,2],up:.4}],items:[]};
+  const choices=stepChoices(home,0,"yard");assert(choices.some(c=>c.low===-.8&&c.high===0));assert(choices.some(c=>c.low===0&&c.high===.4));
+  const low=choices.find(c=>c.low===-.8),occupied={...home,items:[{id:"s",kind:"steps",f:0,r:low.r}]};
+  const flight=groundOf(occupied).flights[0];assert.deepEqual([flight.up,flight.high],[-.8,0]);
+  const next=stepChoices(occupied,0,"yard");assert(next.some(c=>c.low===-.8&&c.high===0));
+  assert(next.every(c=>!(c.r[0]<low.r[2]&&c.r[2]>low.r[0]&&c.r[1]<low.r[3]&&c.r[3]>low.r[1])));
+  const concave=structuredClone(home);concave.rooms[2].shape=[[0,0],[1,0],[1,1],[.65,1],[.65,.1],[.35,.1],[.35,1],[0,1]];
+  assert(!stepChoices(concave,0,"yard").some(c=>c.low===-.8&&c.r[0]<4&&c.r[2]>4&&c.r[3]>5.5),"the U-shaped gap cannot host steps across absent lower ground");
+  const blocked={...home,items:[{id:"x",kind:"stonewall",f:0,r:[0,4,8,8]}]};assert(!stepChoices(blocked,0,"yard").some(c=>c.low===-.8));
+  const separate={rooms:[{id:"a",f:0,out:1,r:[0,0,4,4]},{id:"b",f:0,out:1,r:[0,4,4,8],up:-.8}],items:[]};
+  assert.deepEqual(stepChoices(separate,0,"a"),[],"do not place stairs over a separate garden's potential fence");
+});
+
+test("on a tablet choose two different garden transitions, preview stairs and keep handrails", async()=>withPage({width:1024,height:768},async({page,open})=>{
+  await open(true);
+  const plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"Living room",f:0,r:[0,-3,8,0],kind:"none"},{id:"yard",name:"Garden",f:0,r:[0,0,8,10],kind:"garden",out:1},{id:"lower",name:"Garden",of:"yard",f:0,r:[0,5,8,10],kind:"garden",out:1,up:-.8},{id:"raised",name:"Garden",of:"yard",f:0,r:[0,0,8,2],kind:"garden",out:1,up:.4}],openings:[],items:[],stairs:[],places:{}};
+  await page.evaluate((plan)=>{settings.house={plan};card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());
+  await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const at=async(x,z)=>{const board=await ed.locator("svg.board").boundingBox(),now=await peek();return [board.x+now.ox+x*now.s,board.y+now.oy+z*now.s];};
+  const choose=async(match)=>{await ed.locator("[data-mode=rooms]").click();await page.mouse.click(...await at(4,3.5));await ed.locator("[data-e=choose-step]").click();const options=await ed.locator("[data-step-choice] option").allTextContents();const i=options.findIndex(v=>v.includes(match));assert(i>0);await ed.locator("[data-step-choice]").selectOption(String(i-1));assert.equal(await ed.locator("[data-step-preview]").count(),1);await ed.locator("[data-e=place-step]").click();};
+  await choose("−0.8 m → +0.0 m");await ed.locator("[data-s=rail]").selectOption("both");
+  await choose("+0.0 m → +0.4 m");
+  const saved=(await peek()).plan,{groundOf}=await module$("ground"),flights=groundOf(saved,0).flights;
+  assert.deepEqual(flights.map(f=>[f.up,f.high]),[[-.8,0],[0,.4]]);assert.equal(saved.items[0].rail,"both");
+  await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  assert.deepEqual((await peek()).plan.items,saved.items);
+}));
+
+test("garden play furniture can be added and saved without becoming device controls", async()=>withPage({width:1024,height:768},async({page,open})=>{
+  await open(true);const plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"Living room",f:0,r:[0,-3,8,0],kind:"none"},{id:"yard",name:"Garden",f:0,r:[0,0,8,10],kind:"garden",out:1}],openings:[],items:[],stairs:[],places:{}};
+  await page.evaluate((plan)=>{settings.house={plan};card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  for(const kind of ["trampoline","gardenswing"]){await ed.locator("[data-mode=furniture]").click();await ed.locator("[data-add="+kind+"]").click();const o=(await peek()).plan.items.at(-1);assert.equal(o.kind,kind);assert.equal(o.device,undefined);assert(o.r[1]>=0);}
+  const expected=(await peek()).plan.items;await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan.items,expected);
 }));
 
 test("a wider door style grows only as far as its real wall and other openings allow", async()=>{

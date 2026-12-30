@@ -2421,5 +2421,18 @@
  "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.": "Plasser dører og vinduer nøyaktig på faktiske veggseksjoner, og unngå overlapping og åpne romforbindelser.",
  "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.": "Oppsettsdoktoren forklarer hvilke deler av taleoppsettet som kan trenge internett, og hvilke enheter som kan risikere et nytt utfall.",
  "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "Gjenbruk kompatible, fullstendige kamerabevis for nøytrale spørsmål om det samme avsluttede korte klippet.",
- "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Termostater som rapporterer én innstilling i varme- og kjølemodus, gir nå riktig lokal avlesning av måltemperaturen."
+ "Choose where to add steps": "Velg hvor trappen skal være",
+ "Choose a clear straight transition between two ground levels. The plan previews the stairs.": "Velg en fri, rett overgang mellom to bakkenivåer. Planen forhåndsviser trappen.",
+ "Staircase position": "Trappeplassering",
+ "Choose a transition": "Velg en overgang",
+ "Add stairs here": "Legg til trapp her",
+ "No clear straight transition found. You can position steps manually.": "Ingen fri, rett overgang funnet. Du kan plassere trappen manuelt.",
+ "Trampoline": "Trampoline",
+ "Garden swing": "Hagehuske",
+ "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.": "Automatiseringsgjennomganger skiller mellom registrerte utløsninger og bevarte spor fra avsluttede kjøringer, og markerer ufullstendig eller endret dokumentasjon.",
+ "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.": "Besvar nøyaktige spørsmål om apparaters effekt lokalt, og gjenbruk verifiserte, samsvarende Frigate-sammendrag ved egnede bakgrunnsgjennomganger.",
+ "Preview and place garden steps at clear height transitions, and add a trampoline and garden swing.": "Forhåndsvis og plasser hagetrinn ved tydelige nivåforskjeller, og legg til en trampoline og en hagehuske.",
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Termostater som rapporterer én innstilling i varme- og kjølemodus, gir nå riktig lokal avlesning av måltemperaturen.",
+ "Frigate review: {a}": "Frigate-gjennomgang: {a}",
+ "Saved review for the matched event, not a new clip look · after: {a}": "Lagret gjennomgang av den samsvarende hendelsen, ikke en ny gjennomgang av klippet · etter: {a}"
 }

@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.21.0": [
+        "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.",
+        "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.",
+        "Preview and place garden steps at clear height transitions, and add a trampoline and garden swing.",
+    ],
     "2.20.0": [
         "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.",
         "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.",

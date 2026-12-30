@@ -349,7 +349,7 @@ def test_house_layout_keeps_furniture_and_the_room_it_belongs_to():
 
 
 def test_house_layout_preserves_new_furniture_room_part_and_a_concave_garden():
-    furniture = ["woodfence", "picket", "gardenbench", "hutch", "footstool", "cot", "stonewall", "flowerplanter", "wheeliebin"]
+    furniture = ["woodfence", "picket", "gardenbench", "hutch", "footstool", "cot", "stonewall", "flowerplanter", "wheeliebin", "trampoline", "gardenswing"]
     items = [{"id": f"new{i}", "kind": kind, "f": 0, "r": [0, 4, 1, 5], "turn": 1}
              for i, kind in enumerate(furniture)]
     garden = {**HOUSE_PLAN["rooms"][2], "shape": [[0, 0], [1, 0], [.8, .5], [1, 1], [0, 1]]}
@@ -673,5 +673,22 @@ def test_precise_garden_levels_keep_the_original_outline_and_gate():
         ],
         "openings": [{"id": "gate", "name": "Gate", "room": "yard", "side": "E", "at": .75, "w": 1, "door": 1, "gate": 1}],
         "stairs": [], "items": [], "places": {"camera.gate": {"room": "yard", "p": [1, .75], "h": 2.4, "wide": 90, "far": 5, "aim": 270}},
+    }
+    assert clean_plan(plan) == plan
+
+
+def test_staircase_selected_from_two_garden_transitions_keeps_its_handrails():
+    plan = {
+        "floors": [{"id": "f0", "name": "Ground"}],
+        "rooms": [
+            {"id": "home", "name": "Living room", "f": 0, "r": [0, -3, 8, 0], "kind": "none"},
+            {"id": "yard", "name": "Garden", "f": 0, "r": [0, 0, 8, 10], "kind": "garden", "out": 1},
+            {"id": "lower", "name": "Garden", "of": "yard", "f": 0, "r": [0, 5, 8, 10], "kind": "garden", "out": 1, "up": -.8},
+            {"id": "raised", "name": "Garden", "of": "yard", "f": 0, "r": [0, 0, 8, 2], "kind": "garden", "out": 1, "up": .4},
+        ],
+        "openings": [], "stairs": [], "places": {}, "items": [
+            {"id": "lowerstep", "name": "Steps", "f": 0, "kind": "steps", "r": [3.5, 5, 4.5, 6.25], "rail": "both"},
+            {"id": "upperstep", "name": "Steps", "f": 0, "kind": "steps", "r": [3.5, 2, 4.5, 2.75]},
+        ],
     }
     assert clean_plan(plan) == plan

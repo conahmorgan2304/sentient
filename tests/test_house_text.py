@@ -326,6 +326,8 @@ def test_every_timeline_line_is_in_the_catalogue() -> None:
     ("Is there anything else you'd like to know?", "Czy chcesz"),
     ("Heating schedule: Weekdays", "Harmonogram ogrzewania"),
     ("Dishwasher finished", "skończone"),
+    ("Frigate review: Qzv1", "Analiza Frigate"),
+    ("Saved review for the matched event, not a new clip look · after: Qzv1", "Zapisana analiza"),
 ])
 def test_spoken_and_written_lines_in_polish(text: str, has: str) -> None:
     out = phrases.translate(text, "pl") if phrases.load("pl") else text

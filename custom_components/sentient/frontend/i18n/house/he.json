@@ -2421,5 +2421,18 @@
  "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.": "מקמו דלתות וחלונות במדויק בקטעי קיר אמיתיים, ללא חפיפות או חיבורים פתוחים בין חלקי החדר.",
  "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.": "רופא ההגדרות מסביר אילו חלקים של הגדרת הקול עשויים להזדקק לאינטרנט ואילו מכשירים עלולים לסבול מהפסקה נוספת.",
  "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "השתמשו שוב בראיות מצלמה מלאות ותואמות לשאלות ניטרליות על אותו קטע קצר שהסתיים.",
- "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "תרמוסטטים שמדווחים על ערך מוגדר אחד במצב חימום וקירור מספקים כעת באופן מקומי את הקריאה הנכונה של טמפרטורת היעד."
+ "Choose where to add steps": "בחרו היכן להוסיף מדרגות",
+ "Choose a clear straight transition between two ground levels. The plan previews the stairs.": "בחרו מעבר ישר ופנוי בין שני מפלסי קרקע. התוכנית מציגה תצוגה מקדימה של המדרגות.",
+ "Staircase position": "מיקום המדרגות",
+ "Choose a transition": "בחרו מעבר",
+ "Add stairs here": "הוסיפו מדרגות כאן",
+ "No clear straight transition found. You can position steps manually.": "לא נמצא מעבר ישר ופנוי. תוכלו למקם את המדרגות ידנית.",
+ "Trampoline": "טרמפולינה",
+ "Garden swing": "נדנדת גינה",
+ "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.": "בדיקות האוטומציות מבחינות בין טריגרים שתועדו לבין עקבות ביצוע שנשמרו לאחר סיום, ומסמנות ראיות חסרות או שהשתנו.",
+ "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.": "מענה מקומי לשאלות על ההספק החשמלי המדויק של מכשירים, ושימוש חוזר בסיכומי Frigate תואמים ומאומתים בבדיקות רקע מתאימות.",
+ "Preview and place garden steps at clear height transitions, and add a trampoline and garden swing.": "תצוגה מקדימה והצבה של מדרגות בגינה במעברים ברורים בין גבהים, והוספת טרמפולינה ונדנדת גינה.",
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "תרמוסטטים שמדווחים על ערך מוגדר אחד במצב חימום וקירור מספקים כעת באופן מקומי את הקריאה הנכונה של טמפרטורת היעד.",
+ "Frigate review: {a}": "בדיקת Frigate: {a}",
+ "Saved review for the matched event, not a new clip look · after: {a}": "בדיקה שמורה של האירוע התואם, ולא צפייה חדשה בקליפ · אחרי: {a}"
 }

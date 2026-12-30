@@ -239,6 +239,61 @@ function ledgesOf(areas, inside, owner) {
   return ledges;
 }
 
+/* Candidate straight stairs on a real height change, computed only by the editor.
+   The flight stands on the lower level; its top meets the higher one. Reject any
+   footprint cut by another ledge (including an outside edge), or occupied by an item. */
+export function stepChoices(home, f, main, G = groundOf(home,f)) {
+  const ledges=G.ledges(), items=home.items.filter((item)=>item.f===f), result=[], seen=new Set();
+  const inside=(p,r)=>p.every((v,i)=>v>r[i]+.005&&v<r[i+2]-.005);
+  const crosses=({from,to},r)=>{
+    if(inside(from,r)||inside(to,r)) return true;
+    let lo=0,hi=1;
+    for(let i=0;i<2;i++) {
+      const a=r[i]+.005,b=r[i+2]-.005,delta=to[i]-from[i];
+      if(Math.abs(delta)<1e-8) { if(from[i]<=a||from[i]>=b) return false; continue; }
+      const p=(a-from[i])/delta,q=(b-from[i])/delta;
+      lo=Math.max(lo,Math.min(p,q));hi=Math.min(hi,Math.max(p,q));
+    }
+    return hi-lo>1e-6;
+  };
+  const options=ledges.filter(({left,right,from,to})=>left?.room&&right?.room&&!left.step&&!right.step&&
+    left.main===main&&right.main===main&&Math.abs(left.up-right.up)>.05&&
+    Math.min(Math.abs(to[0]-from[0]),Math.abs(to[1]-from[1]))<.002)
+    .map((edge)=>({...edge,long:Math.hypot(edge.to[0]-edge.from[0],edge.to[1]-edge.from[1])})).filter((edge)=>edge.long>=.7)
+    .sort((a,b)=>b.long-a.long);
+  for(const edge of options) {
+    const low=edge.left.up<edge.right.up?edge.left:edge.right, high=low===edge.left?edge.right:edge.left,
+      across=Math.abs(edge.out[1])>Math.abs(edge.out[0])?0:1, along=1-across,
+      sign=(low===edge.left?-1:1)*Math.sign(edge.out[along]),
+      width=Math.min(1,edge.long-.1), depth=Math.max(.75,Math.round((high.up-low.up)/.17)*.25),
+      round=(v)=>+v.toFixed(3);
+    for(const fraction of [.5,.25,.75]) {
+      const edgeOffset=edge.long*fraction;
+      if(edgeOffset<width/2+.05-1e-6||edge.long-edgeOffset<width/2+.05-1e-6) continue;
+      const mid=edge.from.map((v,i)=>v+(edge.to[i]-v)*fraction), pos=mid[along], centre=mid[across];
+      const r=Array(4);r[across]=centre-width/2;r[across+2]=centre+width/2;r[along]=Math.min(pos,pos+sign*depth);r[along+2]=Math.max(pos,pos+sign*depth);
+      const box=r.map(round), key=box.join(), clear=[...box];
+      clear[along]-=.12;clear[along+2]+=.12;
+      if(seen.has(key)||items.some((o)=>o.r[0]<clear[2]&&o.r[2]>clear[0]&&o.r[1]<clear[3]&&o.r[3]>clear[1])||ledges.some((q)=>crosses(q,box))) continue;
+      const point=(u,v)=>{const p=[];p[across]=centre+u*width;p[along]=pos+sign*v;return p;};
+      const same=(p,level)=>{const owner=G.owner(...p);return owner&&!owner.step&&!owner.house&&owner.up===level.up&&owner.main===level.main;};
+      if(![-.4,0,.4].every(u=>same(point(u,.12),low)&&same(point(u,depth+.12),low)&&same(point(u,-.12),high))) continue;
+      // The renderer selects the direction with the largest actual height change.
+      // Check that it will use this transition rather than a taller neighbouring one.
+      const rise=waysOf({r:box}).map((way)=>{
+        const depths=[-.12,.12].map((off)=>{
+          const heights=[.2,.5,.8].map((u)=>G.owner(...way.spot(off<0?0:1,u,off))).filter(Boolean).map((o)=>o.up);
+          return heights.length?+(heights.reduce((sum,v)=>sum+v,0)/heights.length).toFixed(4):low.up;
+        });return {way,low:depths[0],high:depths[1]};
+      }).sort((a,b)=>b.high-b.low-a.high+a.low)[0];
+      if(rise.low!==low.up||rise.high!==high.up||rise.way.line!==(along===0?"x":"z")) continue;
+      result.push({r:box,low:low.up,high:high.up,from:edge.from,to:edge.to});seen.add(key);
+      if(result.length>=24) return result;
+    }
+  }
+  return result;
+}
+
 /* A way over the ground with a point every `step` metres, so a line along it can go up and down with it. */
 export const finely = (way, step) => way.flatMap((p, i) => {
   if (!i) return [p];

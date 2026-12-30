@@ -187,10 +187,19 @@ class EditAutomationTool(_Tool):
                     **(await care.async_preview(config, item_id) if care is not None else {})}
         if why := _confirmed_automation(rt, llm_context, request):
             return {"error": why}
+        care = getattr(rt, "automation_care", None)
+        baseline = await care.async_before_edit(item_id, before) if care is not None else None
+        # The optional read may yield: recheck the original explicit approval and
+        # administrator/guest status before the existing fingerprint-guarded write.
+        if await _automation_account(hass, llm_context) is not rt:
+            return {"error": "The automation setup changed; read it back again."}
+        if why := _confirmed_automation(rt, llm_context, request):
+            return {"error": why}
         rt.automation_pending.pop(_owner(llm_context), None)
         await async_replace(hass, item_id, before, config)
-        care = getattr(rt, "automation_care", None)
+        receipt = care.changed(item_id, state.name, old, config, baseline) if care is not None else None
+        loaded = await async_activate(hass, item_id)
         if care is not None:
-            care.changed(item_id, state.name, old, config)
-        return {"saved": True, "id": item_id, **await async_activate(hass, item_id),
+            care.activated(receipt, loaded)
+        return {"saved": True, "id": item_id, **loaded,
                 **({"undo": "It can be put back exactly as it was: say 'put that change back'."} if care is not None and care.enabled else {})}

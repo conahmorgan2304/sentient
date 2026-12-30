@@ -2421,5 +2421,18 @@
  "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.": "Точно размещайте двери и окна на реальных участках стен, избегая наложений и открытых стыков частей комнаты.",
  "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.": "Доктор настройки объясняет, каким частям голосовой системы может потребоваться интернет и какие устройства рискуют снова потерять связь.",
  "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "Повторно используйте совместимые полные сведения с камеры для нейтральных вопросов о том же завершённом коротком клипе.",
- "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Термостаты, сообщающие одну уставку в режиме нагрева и охлаждения, теперь локально предоставляют правильное значение целевой температуры."
+ "Choose where to add steps": "Выбрать место для ступеней",
+ "Choose a clear straight transition between two ground levels. The plan previews the stairs.": "Выберите свободный прямой переход между двумя уровнями грунта. План покажет предварительный вид лестницы.",
+ "Staircase position": "Положение лестницы",
+ "Choose a transition": "Выбрать переход",
+ "Add stairs here": "Добавить лестницу здесь",
+ "No clear straight transition found. You can position steps manually.": "Свободный прямой переход не найден. Можно расположить ступени вручную.",
+ "Trampoline": "Батут",
+ "Garden swing": "Садовые качели",
+ "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.": "При проверке автоматизаций записанные срабатывания отделяются от сохранённых трасс завершившихся выполнений, а неполные или изменившиеся данные отмечаются.",
+ "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.": "Локальные ответы на точные вопросы о потребляемой мощности приборов и повторное использование проверенных соответствующих сводок Frigate для подходящих фоновых проверок.",
+ "Preview and place garden steps at clear height transitions, and add a trampoline and garden swing.": "Предварительный просмотр и размещение садовых ступеней в местах явного перепада высоты, а также добавление батута и садовых качелей.",
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Термостаты, сообщающие одну уставку в режиме нагрева и охлаждения, теперь локально предоставляют правильное значение целевой температуры.",
+ "Frigate review: {a}": "Проверка Frigate: {a}",
+ "Saved review for the matched event, not a new clip look · after: {a}": "Сохранённая проверка соответствующего события, а не новый просмотр записи · после: {a}"
 }

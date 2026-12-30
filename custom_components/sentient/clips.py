@@ -316,6 +316,26 @@ class Clips:
         await asyncio.sleep(SETTLE)
         if self._stopped or not self.enabled or stamp != self._stamp():
             return
+        rt = self._rt()
+        reuse = getattr(getattr(rt, "clipwatch", None), "post_alert_summary", None)
+        if event_id is not None and callable(reuse):
+            try:
+                summary = reuse(camera, event_id, started)
+            except Exception:  # noqa: BLE001 - uncertain reuse must not break the ordinary clip review
+                _LOGGER.debug("Couldn't establish the saved review's exact scope", exc_info=True)
+                summary = None
+            if summary:
+                if stamp == self._stamp() and not self._stopped and self.enabled:
+                    # Frigate's earlier inference is not a newly watched clip.
+                    # A second alert about the same event needn't duplicate this
+                    # enrichment row; its own initial alert remains untouched.
+                    if not any(item.get("source") == "frigate_review_reuse" and item.get("event_id") == event_id
+                               and item.get("camera") == self.camera_name(camera) for item in rt.timeline.items):
+                        rt.timeline.add("security", f"Frigate review: {summary}",
+                                        f"Saved review for the matched event, not a new clip look · after: {text[:80]}",
+                                        source="frigate_review_reuse", event_id=event_id, camera=self.camera_name(camera),
+                                        event_link="camera/time candidate")
+                return
         if event_id is not None:
             out = await self.async_what_happened(camera, since=started, event_id=event_id)
         else:

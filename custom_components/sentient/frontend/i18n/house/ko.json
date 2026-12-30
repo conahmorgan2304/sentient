@@ -2421,5 +2421,18 @@
  "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.": "문과 창문을 실제 벽 구간에 정확히 배치하고 겹치거나 방이 열린 연결부에 놓이는 것을 방지하세요.",
  "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.": "설정 닥터가 음성 설정 중 인터넷이 필요할 수 있는 부분과 다시 장애가 발생할 위험이 있는 기기를 설명합니다.",
  "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "이미 끝난 동일한 짧은 영상에 대한 중립적인 질문에 호환되는 완전한 카메라 근거를 재사용하세요.",
- "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "냉난방 모드에서 단일 설정값을 보고하는 온도 조절기에서 이제 정확한 목표 온도를 로컬로 읽을 수 있습니다."
+ "Choose where to add steps": "계단을 추가할 위치 선택",
+ "Choose a clear straight transition between two ground levels. The plan previews the stairs.": "두 지면 높이 사이의 비어 있는 직선 연결부를 선택하세요. 도면에 계단 미리보기가 표시됩니다.",
+ "Staircase position": "계단 위치",
+ "Choose a transition": "연결부 선택",
+ "Add stairs here": "여기에 계단 추가",
+ "No clear straight transition found. You can position steps manually.": "비어 있는 직선 연결부가 없습니다. 수동으로 계단을 배치할 수 있습니다.",
+ "Trampoline": "트램펄린",
+ "Garden swing": "정원 그네",
+ "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.": "자동화 검토에서 기록된 트리거와 보존된 종료 실행 추적을 구분하고 증거가 불완전하거나 변경된 경우 표시합니다.",
+ "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.": "가전제품의 정확한 소비 전력에 관한 질문에 로컬로 답변하고 조건을 충족하는 백그라운드 검토에서 검증된 일치 Frigate 요약을 재사용합니다.",
+ "Preview and place garden steps at clear height transitions, and add a trampoline and garden swing.": "정원의 높이 차이가 뚜렷한 곳에 계단을 미리 보고 배치하며 트램펄린과 정원용 그네를 추가합니다.",
+ "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "냉난방 모드에서 단일 설정값을 보고하는 온도 조절기에서 이제 정확한 목표 온도를 로컬로 읽을 수 있습니다.",
+ "Frigate review: {a}": "Frigate 검토: {a}",
+ "Saved review for the matched event, not a new clip look · after: {a}": "일치하는 이벤트의 저장된 검토이며, 클립을 새로 확인한 결과가 아닙니다 · 이후: {a}"
 }

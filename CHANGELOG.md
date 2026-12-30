@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.21.0
+
+- **Automation review receipts:** after an already confirmed edit, compare retained short trace metadata for the exact automation ID before and after the change. Check the current editor fingerprint, distinguish observed trigger events from retained terminal trace outcomes, and make unavailable, changed or incomplete evidence explicit. A completed trace is not proof of a successful device action or of the exact configuration revision used by that run; existing approval and undo are preserved.
+- **Measured appliance power:** answer exact current power questions locally from one authorised, fresh, unambiguous real power reading. Preserve units and reject unknown, stale, restored or ambiguous readings. No guessed aggregate, energy-total conversion, AI request or device action.
+- **Garden height transitions:** preview and place stairs at clear boundaries between selected high and low garden sections. Reject gaps, obstructions, third levels and overlapping steps, preserving existing manual/curved step controls and handrails. Added static trampoline and garden swing decorations.
+- **Background camera review:** if a completed exact Frigate review already supplies a compatible matching single-person event summary, the existing background post-alert enrichment can use that explicitly labelled saved review instead of another media AI request. Both existing opt-in controls must allow it, scope/source/privacy and bounded time must agree, and ambiguous, threatening, identity-bearing or second-look cases use the original review. Initial alert is unchanged. A Frigate summary is not a claim that Sentient watched every video frame or a guarantee of safety.
+
 ## 2.20.0
 
 - **3D door and window placement:** move an opening along a real solid wall section by distance, rather than a nominal rectangular edge. Reject placement in a joined-room opening, widths that do not fit and overlapping openings on either adjoining room. Existing saved layouts, sensor associations and garden/shed geometry stay unchanged unless explicitly edited. A wider door style grows within the greatest real clearance and minimally shifts its own centre when needed; a blocked conversion leaves the original opening intact.
