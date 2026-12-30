@@ -150,3 +150,16 @@ def test_joined_indoor_sections_keep_outer_door_and_camera_geometry() -> None:
     place = original["places"]["camera.room"]
     from math import radians
     assert after._reach(place, 4.5, 1.5, radians(270)) == before._reach(place, 4.5, 1.5, radians(270))
+
+
+def test_precisely_positioned_door_keeps_contact_and_correct_world_point() -> None:
+    plan = layout()
+    plan["rooms"][0]["r"] = [0, 0, 4, 3]
+    plan["rooms"].append({"id": "hallpart", "name": "Hall", "f": 0, "r": [4, 0, 6, 3], "kind": "none", "of": "hall"})
+    # From the room wall's left-hand end the opening's centre is now 2.4 m.
+    plan["openings"][0]["at"] = .6
+    lines = Sightlines(clean_plan(plan))
+    door = next(way for way in lines.ways if way.sensor == "binary_sensor.front")
+    assert (door.x, door.z) == (2.4, 0)
+    assert sum(way.sensor == "binary_sensor.front" for way in lines.ways) == 1
+    assert not any(not flat and at == 4 and start < 3 and end > 0 for flat, at, start, end in lines._walls)

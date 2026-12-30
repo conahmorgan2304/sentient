@@ -2342,3 +2342,60 @@ test("on a tablet place and rotate a stone wall, planter and wheelie bin then re
   await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
   assert.deepEqual((await peek()).plan.items,expected);
 }));
+
+test("openings fit the actual sections of joined walls and avoid neighbouring openings", async()=>{
+  const {openingRuns,openingSlots}=await module$("plan");
+  const main={id:"main",f:0,r:[0,0,4,4]},part={id:"part",of:"main",f:0,r:[4,2,6,4]},neighbour={id:"other",f:0,r:[0,-2,4,0]};
+  const home={rooms:[main,part,neighbour],openings:[{id:"otherdoor",room:"other",side:"S",at:.5,w:1},{id:"own",room:"main",side:"E",at:.25,w:.8}]};
+  assert.deepEqual(openingRuns(home,main,"E").map(w=>[w.a,w.b]),[[0,2]]);
+  assert.deepEqual(openingRuns(home,part,"W"),[],"the joined side is not a wall");
+  const near=(a,b)=>a.length===b.length&&a.every((pair,i)=>pair.every((v,k)=>Math.abs(v-b[i][k])<1e-8));
+  assert(near(openingSlots(home,main,"E",.8,"own"),[[.45,1.55]]));
+  assert.deepEqual(openingSlots(home,main,"E",.8),[],"another door cannot overlap the original on this short wall");
+  assert(near(openingSlots(home,main,"N",.8),[[.45,1.05],[2.95,3.55]]),"the neighbouring room's opening also occupies the shared wall");
+  assert.deepEqual(openingSlots(home,main,"E",3,"own"),[]);
+});
+
+test("on a tablet precisely position an opening on a split wall, reject the open join and keep its sensor", async()=>withPage({width:1024,height:768},async({page,open})=>{
+  await open(true);
+  const plan={floors:[{id:"f0",name:"Downstairs"}],rooms:[{id:"home",name:"Living room",f:0,r:[0,0,4,4],kind:"none"},{id:"part",name:"Living room",f:0,r:[4,2,6,4],kind:"none",of:"home"}],openings:[{id:"door",name:"Back door",room:"home",side:"E",at:.25,w:.8,door:1,sensor:"binary_sensor.back"}],stairs:[],items:[],places:{}};
+  await page.evaluate((plan)=>{settings.house={plan};card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());
+  await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const at=async(x,z)=>{const board=await ed.locator("svg.board").boundingBox(),now=await peek();return [board.x+now.ox+x*now.s,board.y+now.oy+z*now.s];};
+  await ed.locator("[data-mode=doors]").click();await page.mouse.click(...await at(4,1));
+  const precise=ed.locator("details").filter({has:page.locator("[data-wall-position]")});
+  await precise.locator("summary").click();await ed.locator("[data-wall-position]").fill("3");await ed.locator("[data-e=placeopening]").click();
+  assert.equal((await peek()).plan.openings[0].at,.25);assert.match(await ed.locator("#e-state").textContent(),/clear stretch of wall/);
+  await ed.locator("[data-wall-position]").fill("1.2");await ed.locator("[data-e=placeopening]").click();
+  let opening=(await peek()).plan.openings[0];assert.equal(opening.at,.3);assert.equal(opening.sensor,"binary_sensor.back");assert.equal(opening.room,"home");
+  await ed.locator("[data-v=o]").fill("3");await ed.locator("[data-v=o]").press("Tab");
+  opening=(await peek()).plan.openings[0];assert.equal(opening.w,.8,"wide opening would reach across the join");assert.equal(opening.at,.3);
+  await ed.locator("[data-e=undo]").click();assert.equal((await peek()).plan.openings[0].at,.25);
+  await ed.locator("[data-e=redo]").click();assert.equal((await peek()).plan.openings[0].at,.3);
+  // Drag towards the open seam: the editor may choose another wall, never leave a door in the open join.
+  const from=await at(4,1.2),to=await at(4,3.3);
+  await page.mouse.move(...from);await page.mouse.down();await page.mouse.move(...to,{steps:4});await page.mouse.up();
+  const {plan:moved}=await peek(), now=moved.openings[0],host=moved.rooms.find(r=>r.id===now.room),axis="NS".includes(now.side)?0:1;
+  const centre=host.r[axis]+now.at*(host.r[axis+2]-host.r[axis]);
+  const {openingSlots}=await module$("plan");assert(openingSlots(moved,host,now.side,now.w,now.id).some(([a,b])=>centre>=a-.001&&centre<=b+.001));
+  assert.equal(now.sensor,"binary_sensor.back");
+  await ed.locator("[data-e=undo]").click();assert.equal((await peek()).plan.openings[0].at,.3);
+  await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  assert.deepEqual((await peek()).plan.openings,[opening]);
+}));
+
+test("ordinary layout still adds doors and windows without crossing other openings", async()=>withPage({width:1024,height:768},async({page,open})=>{
+  await open(true);await page.evaluate(()=>{card.remove();edit();});
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());
+  await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const before=(await peek()).plan.openings.length,{openingSlots}=await module$("plan");
+  for (const [kind,i] of [["door",1],["window",2]]) {
+    await ed.locator("[data-mode=doors]").click();await ed.locator("[data-e="+kind+"]").click();
+    const {plan}=await peek(),o=plan.openings.at(-1),r=plan.rooms.find(r=>r.id===o.room),axis="NS".includes(o.side)?0:1;
+    assert.equal(plan.openings.length,before+i);assert.equal(Boolean(o.door),kind==="door");
+    const centre=r.r[axis]+o.at*(r.r[axis+2]-r.r[axis]);
+    assert(openingSlots(plan,r,o.side,o.w,o.id).some(([a,b])=>centre>=a-.001&&centre<=b+.001));
+  }
+}));

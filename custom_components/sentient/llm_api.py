@@ -1497,6 +1497,8 @@ class WhatHappenedTool(_Tool):
         if events is not None and event_stamp != events.stamp():
             return {"skipped": "Security event context changed; ask again"}
         out = await rt.clips.async_what_happened(camera, args.get("question"), force=True, **({"event_id": event_id} if event_id else {}))
+        if out.get("source") == "saved matching clip analysis" and not await allowed(hass, llm_context, camera):
+            return {"error": "That camera is no longer exposed or you do not have permission to read it"}
         if events is not None and event_stamp != events.stamp():
             return {"skipped": "Security event context changed; ask again"}
         if events is not None and out.get("event_id") in events.items:

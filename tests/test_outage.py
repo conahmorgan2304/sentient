@@ -143,11 +143,11 @@ async def test_switched_off_there_is_no_connection_check(hass) -> None:
 async def test_the_setup_doctor_says_what_stops_in_an_outage(hass) -> None:
     from custom_components.sentient.doctor import _offline_rows
 
-    pipeline = SimpleNamespace(stt_engine="stt.cloud", tts_engine="tts.cloud")
-
-    async def needs(_hass, entity_id):
-        return entity_id == "tts.cloud"
-
-    with patch("homeassistant.components.assist_pipeline.async_get_pipeline", return_value=pipeline), patch(CLOUD, needs):
+    pipeline = SimpleNamespace(stt_engine="stt.unknown", tts_engine="tts.cloud",
+                               conversation_engine="conversation.home_assistant")
+    with patch("homeassistant.components.assist_pipeline.async_get_pipeline", return_value=pipeline):
         row, = await _offline_rows(hass, SimpleNamespace(options={}))
-    assert "can't answer out loud in an outage" in row["detail"]
+    assert row["status"] == "info" and not row["offline"]["candidate"]
+    assert row["offline"]["stages"]["hearing"]["main"]["kind"] == "unknown"
+    assert row["offline"]["stages"]["speaking"]["main"]["kind"] == "cloud"
+    assert "have not been tested" in row["detail"]

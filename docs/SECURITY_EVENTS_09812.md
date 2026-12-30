@@ -7,7 +7,7 @@ Four optional Settings controls connect existing camera/security capabilities. A
 | Link security alerts to Frigate events | Camera security | Retain event IDs and metadata, link a unique camera/time candidate to an alert, use that event's snapshot where available, and review that exact event after the alert. |
 | Keep the security event in the conversation | Camera security | A selected event can be reused in follow-up questions within the same conversation, device/satellite and Home Assistant user context, for up to five minutes. |
 | Record feedback on camera events | Camera security | Admins can record useful, not useful, false positive or cat feedback, and clear it. Repeated reviewed person-detection corrections produce a camera-specific review suggestion. |
-| Reuse matching clip analyses | Event clips | The automatic review and event-clip services share compatible generic analyses of the same finished event. |
+| Reuse matching clip analyses | Event clips | The automatic review and event-clip services share compatible generic analyses of the same finished event. The exact generic question “What happened?” can also reuse a completed, structured neutral analysis of the whole short event span (not a preview) when source, provider, language and privacy context match. Specific questions and longer or incomplete footage still receive their original analysis. |
 
 ## Event evidence
 

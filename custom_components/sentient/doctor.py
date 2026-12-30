@@ -167,7 +167,8 @@ def _satellite_pipeline(hass: HomeAssistant, speaker: str, preferred: Any) -> An
         return None
     if state.state == OPTION_PREFERRED:
         return preferred
-    return next((p for p in async_get_pipelines(hass) if p.name == state.state), None)
+    matches = [p for p in async_get_pipelines(hass) if p.name == state.state]
+    return matches[0] if len(matches) == 1 else None
 
 
 def check(hass: HomeAssistant, rt: Any, found: dict[str, bool] | None = None) -> list[dict[str, str]]:
@@ -304,34 +305,73 @@ def check(hass: HomeAssistant, rt: Any, found: dict[str, bool] | None = None) ->
     return out
 
 
-async def _offline_rows(hass: HomeAssistant, rt: Any) -> list[dict[str, str]]:
-    """What each voice pipeline can't do while the internet is down. Worth knowing before it is."""
-    from .outage import cloud_parts
+async def _offline_rows(hass: HomeAssistant, rt: Any, readable=lambda _entity: True) -> list[dict[str, Any]]:
+    """Inspect the actual selected pipeline(s) on demand, without exercising them."""
+    from .offline_readiness import MAX_SPEAKERS, Inspector, allowed, config_candidate
+    from .request_evidence import privacy_stamp
 
+    options, stamp = rt.options, privacy_stamp(rt)
+
+    def current():
+        return (rt.options is options and privacy_stamp(rt) == stamp
+                and not getattr(getattr(rt, "speech", None), "guest_mode", False))
+
+    if not current():
+        return []
     try:
         from homeassistant.components.assist_pipeline import async_get_pipeline
 
-        pipeline = async_get_pipeline(hass)
+        preferred = async_get_pipeline(hass)
     except Exception:  # noqa: BLE001 - Assist may not be configured
-        return []
-    parts = await cloud_parts(hass, rt, pipeline)
-    if not parts:
-        return [_row("Voice", "Without the internet", "ok", "Hearing and speaking on the main voice pipeline aren't known "
-                     "to need the internet, so simple commands should carry on.")]
-    what = {("hearing",): "hear you", ("speaking",): "answer out loud"}.get(tuple(parts), "hear you or answer out loud")
-    return [_row("Voice", "Without the internet", "ok", f"The main voice pipeline uses the cloud, so your speakers can't {what} "
-                 "in an outage. Typed commands, switches and automations still work.",
-                 "Settings → Voice backup → Backup hearing and speaking.")]
+        preferred = None
+    inspector = Inspector(hass, rt, readable)
+    groups = [("Without the internet", preferred, [])]
+    speakers = list(dict.fromkeys(s for s in options.get(CONF_SPEAKERS, []) or []
+                                 if isinstance(s, str) and s.startswith("assist_satellite.")))
+    for speaker in speakers[:MAX_SPEAKERS]:
+        if not allowed(hass, rt, speaker, readable):
+            continue
+        try:
+            pipeline = _satellite_pipeline(hass, speaker, preferred)
+        except (ImportError, KeyError, RuntimeError):
+            pipeline = None
+        same = next((group for group in groups if pipeline is not None and
+                     (group[1] is pipeline or (getattr(pipeline, "id", None) and
+                      getattr(group[1], "id", None) == pipeline.id))), None)
+        if same:
+            same[2].append(speaker)
+        else:
+            groups.append((f"Without the internet · {speaker}", pipeline, [speaker]))
+    rows = []
+    for index, (title, pipeline, assigned) in enumerate(groups):
+        report = await inspector.pipeline(pipeline)
+        if not current():
+            return []
+        candidate = config_candidate(report)
+        row = _row("Voice", title, "info",
+                   "Configuration only. A real internet outage and audible playback have not been tested.",
+                   "" if candidate else "Settings → Voice backup → Backup hearing and speaking.")
+        row["code"] = "offline_readiness"
+        row["offline"] = {"stages": report, "speakers": assigned, "preferred": index == 0, "candidate": candidate,
+                          "limited": len(speakers) > MAX_SPEAKERS}
+        rows.append(row)
+    for row in rows:
+        info = row["offline"]
+        entities = list(info["speakers"])
+        for stage in (info["stages"] or {}).values():
+            for route in (stage["main"], stage["backup"]):
+                if route:
+                    entities.extend(route["path"])
+        if any(not allowed(hass, rt, entity, readable) for entity in entities):
+            return []  # permission or privacy changed during inspection
+    return rows if current() else []
 
-
-async def async_check(hass: HomeAssistant, rt: Any) -> dict[str, Any]:
+async def async_check(hass: HomeAssistant, rt: Any, readable=lambda _entity: True) -> dict[str, Any]:
     paths = folders(rt)
     found = await hass.async_add_executor_job(lambda: {k: bool(p and os.path.isdir(p)) for k, p in paths.items()})
     rows = check(hass, rt, found)
     from . import outage, voice_id
 
-    if rt.options.get(outage.CONF_WORK_OFFLINE, outage.DEFAULT):
-        rows += await _offline_rows(hass, rt)
     if voice_id.enabled(hass, rt.options):  # nothing about voice recognition appears unless it is installed and switched on
         rows += [_row("Voice", t, st, msg, fix) if fix else _row("Voice", t, st, msg)
                  for t, st, msg, fix in voice_id.health_rows(await voice_id.details(hass))]
@@ -365,5 +405,7 @@ async def async_check(hass: HomeAssistant, rt: Any) -> dict[str, Any]:
                                 "reads the whole document each time" if whole else ""),
                              "A scanned PDF has pictures of pages, not text: a PDF with text in it (most makers' "
                              "downloads) can be read page by page." if whole else ""))
+    if rt.options.get(outage.CONF_WORK_OFFLINE, outage.DEFAULT):
+        rows += await _offline_rows(hass, rt, readable)
     worst = "bad" if any(r["status"] == "bad" for r in rows) else "warn" if any(r["status"] == "warn" for r in rows) else "ok"
     return {"status": worst, "rows": rows}

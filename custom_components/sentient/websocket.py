@@ -1056,6 +1056,7 @@ def ws_mind_details(hass: HomeAssistant, connection, msg: dict[str, Any]) -> Non
 
     connection.send_result(msg["id"], {**details, **_mind_learning(entry),
         "battery_planning": rt.watchdog.battery_planning() if rt.options.get(CONF_BATTERY_FORECAST, True) else {},
+        "dropout_planning": rt.watchdog.dropout_planning() if rt.options.get("offline_cases", True) else {},
         "shadow_reflexes": reflexes(rt).summary() if rt.options.get(CONF_REFLEXES, REFLEXES_DEFAULT) else None,
         "route_learning_enabled": bool(rt.options.get(CONF_INCIDENTS) and rt.options.get("cognitive_route_learning")),
         "announcement_room_rules": announcement_rules(hass, rt.announcements.items, rt.options),
@@ -2571,7 +2572,18 @@ async def ws_doctor(hass: HomeAssistant, connection, msg: dict[str, Any]) -> Non
         return
     from .doctor import async_check
 
-    connection.send_result(msg["id"], await async_check(hass, entry.runtime_data))
+    from homeassistant.auth.permissions.const import POLICY_READ
+
+    if not connection.user.is_active:
+        connection.send_error(msg["id"], "unauthorized", "This account is not active")
+        return
+    report = await async_check(hass, entry.runtime_data,
+                               lambda entity: connection.user.is_admin and connection.user.is_active
+                               and connection.user.permissions.check_entity(entity, POLICY_READ))
+    if not connection.user.is_admin or not connection.user.is_active:
+        connection.send_error(msg["id"], "unauthorized", "This account is not authorised")
+        return
+    connection.send_result(msg["id"], report)
 
 
 @websocket_api.websocket_command({

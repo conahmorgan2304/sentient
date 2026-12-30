@@ -11,6 +11,15 @@ CONF_SHARED_CLIPS = "share_clip_analysis"
 KINDS = {"delivery", "visitor", "household", "passer-by", "animal", "vehicle", "suspicious", "nothing"}
 
 
+def language_profile(hass, options):
+    """Include the gate's optional spoken-language instruction as well as the clip's written language."""
+    from .language import selected_language, write_in_line
+
+    automatic = options.get("automatic_language") and options.get("speak_house_language")
+    return (write_in_line(hass, options, spoken=False), write_in_line(hass, options, spoken=True),
+            selected_language(hass, options) if automatic else None)
+
+
 class ClipAnalysis:
     def __init__(self, runtime):
         self.runtime = runtime
@@ -38,17 +47,39 @@ class ClipAnalysis:
             task.cancel()
         self._pending.clear()
 
-    async def analyse(self, camera, event, start, end, provider, profile, producer, *, source=None):
+    def _key(self, camera, event, start, end, provider, profile, source, language, stamp):
+        return (camera.removeprefix("camera."), event, start, end, provider or "", profile,
+                source, language, stamp)
+
+    def _prune(self):
+        now = dt_util.utcnow()
+        self._cache = {k: v for k, v in self._cache.items()
+                       if timedelta(0) <= now - v[0] < timedelta(hours=6)}
+
+    def _hit(self, key, *, require_full=False):
+        if key in self._cache and (not require_full or self._cache[key][2]):
+            self.hits += 1
+            return deepcopy(self._cache[key][1])
+        return None
+
+    def reuse(self, camera, event, start, end, provider, *, source, language):
+        """Reuse a completed neutral analysis only; a miss never starts another job."""
+        rt = self.runtime()
+        if not self.enabled or not source or not provider or getattr(getattr(rt, "speech", None), "guest_mode", False):
+            return None
+        self._prune()
+        return self._hit(self._key(camera, event, start, end, provider, "neutral", source, language, self.stamp()),
+                         require_full=True)
+
+    async def analyse(self, camera, event, start, end, provider, profile, producer, *, source=None, language=None):
         """Only identical event coverage/provider/privacy profiles may share an answer."""
         if not self.enabled:
             return await producer()
         stamp = self.stamp()
-        key = (camera.removeprefix("camera."), event, start, end, provider or "", profile, source, stamp)
-        now = dt_util.utcnow()
-        self._cache = {k: v for k, v in self._cache.items() if now - v[0] < timedelta(hours=6)}
-        if key in self._cache:
-            self.hits += 1
-            return deepcopy(self._cache[key][1])
+        key = self._key(camera, event, start, end, provider, profile, source, language, stamp)
+        self._prune()
+        if cached := self._hit(key):
+            return cached
         task = self._pending.get(key)
         if task is not None:
             self.joined += 1
@@ -68,7 +99,12 @@ class ClipAnalysis:
                           "worth": result.get("worth") is True}
                 if profile != "neutral" and isinstance(result.get("whose"), str):
                     answer["whose"] = result["whose"][:100]
-                self._cache[key] = (dt_util.utcnow(), answer)
+                # Exact-question reuse is narrower than the existing generic
+                # route: accept only a complete, structured neutral clip result,
+                # not a preview or a free-text provider fallback.
+                complete = (result.get("_full_neutral") is True and result.get("_clip_provider") == provider
+                            and result.get("_clip_language") == language)
+                self._cache[key] = (dt_util.utcnow(), answer, complete)
                 while len(self._cache) > 100:
                     self._cache.pop(next(iter(self._cache)))
                 return deepcopy(answer)

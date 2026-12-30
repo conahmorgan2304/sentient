@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.20.0": [
+        "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.",
+        "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.",
+        "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.",
+    ],
     "2.19.0": [
         "Ask what a thermostat is set to and receive a verified local answer without a cloud request.",
         "Inspect the retained timeline evidence behind an unconfirmed device request; local AI memory tidying gains more independent checks.",

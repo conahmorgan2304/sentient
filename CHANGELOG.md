@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.20.0
+
+- **3D door and window placement:** move an opening along a real solid wall section by distance, rather than a nominal rectangular edge. Reject placement in a joined-room opening, widths that do not fit and overlapping openings on either adjoining room. Existing saved layouts, sensor associations and garden/shed geometry stay unchanged unless explicitly edited.
+- **Exact saved camera evidence:** an exact neutral question about a finished short clip can use a verified compatible, complete retained clip analysis instead of a duplicate media request. Only an unambiguous matching source, scope, model/provider, language and privacy context qualify; genuine custom questions, partial or HEVC-preview evidence, synthetic/backup results and cache misses follow the existing path. Measured reuse is not a claim about billing.
+- **Connection recurrence:** learn from confirmed device outages and verified recoveries during the existing House Health check. After enough continuously observed recovery intervals, show a possible new outage report within 24 hours, with measured outcomes. Missing, stale, restored, restarted or private coverage cannot prove a clear outcome. Uses the existing Offline Cases control; no new polling, alerts, AI calls or actions.
+- **Offline voice readiness:** Setup Doctor explains the actual configured preferred and assigned satellite pipelines, speech recognition and synthesis, conversation provider and configured fallback. Separate a model failure from a complete internet outage and distinguish supported local candidates, unknown or remote providers and unavailable routes. Informational only, excluded from Doctor problem counts; no provider request, network probe, pipeline change or claim of tested audible offline operation.
+
 ## 2.19.0
 
 - **Local heating facts:** exact current thermostat target questions use the uniquely named or configured thermostat's recent authorised reading, including valid target ranges and off mode. Ambiguous, stale, private or unavailable readings are not guessed; this does not infer current room temperature or actual heating activity. No cloud request or device action.

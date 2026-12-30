@@ -594,10 +594,13 @@ class ClipWatch:
                     return await self._ask_ai(camera, a, b, event, current)
 
                 if metadata and metadata["end"] is not None:
+                    from .clip_analysis import language_profile
+
                     a, b = metadata["start"], min(metadata["end"], metadata["start"] + MAX_SECONDS)
                     answer = await shared.analyse(camera, event, a, b, self.options.get(CONF_AI_TASK_ENTITY),
                                                   "household" if self.options.get(CONF_CLIP_WHOSE) else "neutral",
-                                                  lambda: produce(a, b), source=binding)
+                                                  lambda: produce(a, b), source=binding,
+                                                  language=language_profile(self.hass, self.options))
                     start = a
                 else:
                     answer = await produce()
@@ -841,13 +844,25 @@ class ClipWatch:
                                      "selector": {"select": {"options": ["face", "look"]}}}
         if (lines := sightlines(self.options)) and (covers := lines.covers(f"camera.{camera.removeprefix('camera.')}")):
             instructions += f" The household's plan says this camera covers: {covers}. Use those names for places you can see."
-        instructions += write_in_line(self.hass, self.options, spoken=False)
+        from .clip_analysis import language_profile
+
+        wording = language_profile(self.hass, self.options)
+        instructions += wording[0]
         data: dict[str, Any] = {"task_name": "Sentient: clip watch", "instructions": instructions,
                                 "structure": structure, "attachments": attachments}
         if ai := provider or self.options.get(CONF_AI_TASK_ENTITY):
             data["entity_id"] = ai
         if current is not None and not current():
             return None
+        from .ai import gate
+        from .selftest import ACTIVE
+
+        owner = gate(self.hass)
+        # The gate may transparently fall back to its backup. Only certify
+        # this as the selected provider's analysis when no backup completed
+        # during the call. Concurrent backups or a day rollover conservatively
+        # prevent reuse rather than guessing which provider answered.
+        before = (owner.day, owner.backup_today, owner._generation) if owner is not None else None
         try:
             response = await async_generate(self.hass, data)
         except Exception:  # noqa: BLE001 - an extra picture the AI won't take: try the clip alone once
@@ -867,6 +882,22 @@ class ClipWatch:
                 answer["kind"] = "visitor"
         answer["recognised"] = recognised is not None
         answer["whose"] = recognised or named
+        # For exact generic-question reuse, record the actual media/schema
+        # path. A small HEVC preview or unstructured answer is not interchangeable
+        # with a full event clip, even though the ordinary review can use it.
+        selected_provider = (owner is not None and owner is gate(self.hass) and data.get("entity_id")
+                             and before == (owner.day, owner.backup_today, owner._generation))
+        answer["_full_neutral"] = (bool(selected_provider) and not ACTIVE.get()
+                                   and wording == language_profile(self.hass, self.options)
+                                   and not use_identity and not note and camera not in self.hevc
+                                   and len(attachments) == 1
+                                   and isinstance(answer.get("summary"), str)
+                                   and 0 < len(answer["summary"].strip()) <= 1200
+                                   and isinstance(answer.get("kind"), str) and answer["kind"] in KINDS
+                                   and type(answer.get("worth")) is bool)
+        if answer["_full_neutral"]:
+            answer["_clip_provider"] = data["entity_id"]
+            answer["_clip_language"] = wording
         return answer
 
     # ----- results ------------------------------------------------------------------------

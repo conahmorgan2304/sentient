@@ -66,6 +66,40 @@ export function wallsOf(home, floor) {
   return walls;
 }
 
+/* Actual wall runs that can host an opening, rather than nominal rectangle sides.
+   In a joined room a side may contain open space, or several different wall runs. */
+export function openingRuns(home, room, side, walls = wallsOf(home, room.f)) {
+  const flat = "NS".includes(side), off = room.r[{N:1,E:2,S:3,W:0}[side]];
+  return walls.filter((wall) => wall.o === (flat?"x":"z") && Math.abs(wall.c-off)<.03 && wall.rooms.some((r)=>r.id===room.id));
+}
+
+/* Precompute opening centres once during a drag, so a large house does not rescan
+   every device and room for each possible wall segment. */
+export function openingObstacles(home, floor, ignore) {
+  const rooms=new Map(home.rooms.map((r)=>[r.id,r]));
+  return home.openings.flatMap((o)=>{
+    const host=rooms.get(o.room);
+    if (o.id===ignore || !host || host.out || host.f!==floor) return [];
+    const axis="NS".includes(o.side)?0:1, off=host.r[{N:1,E:2,S:3,W:0}[o.side]];
+    return [{axis,off,centre:host.r[axis]+o.at*(host.r[axis+2]-host.r[axis]),width:o.w}];
+  });
+}
+
+/* Available centre intervals for an opening of the requested width. Keep clear of
+   every other opening on the same physical wall, even if attached to its other room. */
+export function openingSlots(home, room, side, width, ignore, walls = wallsOf(home, room.f), obstacles = openingObstacles(home,room.f,ignore)) {
+  if (!Number.isFinite(width) || width<=0 || !["N","E","S","W"].includes(side)) return [];
+  const axis = "NS".includes(side)?0:1, off = room.r[{N:1,E:2,S:3,W:0}[side]], margin = .05;
+  const blocked=obstacles.filter((o)=>axis===o.axis&&Math.abs(o.off-off)<.03).map((o)=>{
+    const half=(width+o.width)/2+margin;return [o.centre-half,o.centre+half];
+  });
+  return openingRuns(home,room,side,walls).flatMap((wall)=>{
+    let slots=[[wall.a+width/2+margin,wall.b-width/2-margin]].filter(([a,b])=>a<=b);
+    for (const [a,b] of blocked) slots=slots.flatMap(([lo,hi])=>b<=lo||a>=hi?[[lo,hi]]:[[lo,Math.min(hi,a)],[Math.max(lo,b),hi]].filter(([x,y])=>x<=y));
+    return slots;
+  });
+}
+
 /* Split a rectangular indoor section without changing the existing outline. A later wall
    edit can form an alcove or a stepped boundary. Each part shares the original room identity.
    Never cut through an opening: moving its host across a seam must retain its physical position. */
