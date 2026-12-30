@@ -4138,6 +4138,34 @@ test("outdoor paint changes only the intended baked surface materials, not geome
   assert(front&&roof,"only the selected exterior run and front roof slope receive their own colours");
 });
 
+test("exterior paint stays open when a change redraws before the native toggle event",async()=>withPage({width:900,height:1000},async({page,openLayout})=>{
+  await openLayout({floors:[{id:"f",name:"Ground"}],
+    rooms:[{id:"house",name:"House",f:0,r:[0,0,4,3],kind:"none"}],
+    openings:[],stairs:[],items:[],places:{}});
+  const ed=page.locator(".house-editor");
+  // A native details toggle notification is deferred to a later browser task.
+  // Open the actual disclosure and change its control before that notification,
+  // as can happen when the browser is busy rendering or localising the editor.
+  const state=await ed.evaluate(editor=>{
+    const root=editor.shadowRoot,details=root.querySelector("details.paint");
+    let notified=false;
+    details.addEventListener("toggle",()=>{notified=true;});
+    details.querySelector("summary").click();
+    const walls=details.querySelector("select[data-coat=walls]");
+    walls.value="bricks";
+    walls.dispatchEvent(new Event("change",{bubbles:true}));
+    return {notified, open:root.querySelector("details.paint").open,
+      walls:root.querySelector("select[data-coat=walls]").value};
+  });
+  assert.deepEqual(state,{notified:false,open:true,walls:"bricks"});
+  await ed.locator("input[data-coat=roof]").check();
+  assert.equal(await ed.locator("details.paint").evaluate(d=>d.open),true);
+  await ed.locator("details.paint summary").tap();
+  assert.equal(await ed.locator("details.paint").evaluate(d=>d.open),false);
+  await ed.locator("details.paint summary").tap();
+  assert.equal(await ed.locator("details.paint").evaluate(d=>d.open),true);
+},true));
+
 test("on a touch tablet paint and reopen exterior walls, roof slopes, irregular garden levels and a fence",async()=>withPage({width:900,height:1000},async({page,openLayout})=>{
   const plan={floors:[{id:"f",name:"Ground"}],
     rooms:[{id:"house",name:"House",f:0,r:[0,0,4,3],kind:"none"},

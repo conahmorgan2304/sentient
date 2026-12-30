@@ -1549,6 +1549,13 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
 
   function panel() {
     if (!on) return;
+    // The native details toggle event is queued, not synchronous. Read the
+    // current disclosure state before replacing its DOM: a quick next edit can
+    // redraw the panel before the old element's toggle event is delivered.
+    paintOpen = q$("details.paint")?.open ?? paintOpen;
+    looksOpen = q$("details.looks")?.open ?? looksOpen;
+    listed = q$("details.show")?.open ?? listed;
+    litOpen = q$("details.lit")?.open ?? litOpen;
     insetPreview=null;roomPartPreview=null;gardenCornerPreview=null;gardenGatePreview=null;piecePreview=null;
     if (marking && sel?.id !== marking.id) stopMarking();
     const o = find(sel);
