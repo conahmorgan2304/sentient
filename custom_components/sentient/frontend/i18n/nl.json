@@ -1974,5 +1974,7 @@
  "processor (no usable System Monitor reading)": "processor (geen bruikbare System Monitor-meting)",
  "memory (no usable System Monitor reading)": "geheugen (geen bruikbare System Monitor-meting)",
  "processor (last reported reading is stale)": "processor (laatste meting is verouderd)",
- "memory (last reported reading is stale)": "geheugen (laatste meting is verouderd)"
+ "memory (last reported reading is stale)": "geheugen (laatste meting is verouderd)",
+ "Locks to check": "Sloten om te controleren",
+ "Armed alarms": "Ingeschakelde alarmen"
 }

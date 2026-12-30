@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.37.1": [
+        "A clearer Security page and searchable Timeline.",
+    ],
     "2.37.0": [
         "Set the decorative height of existing garden fences and walls without changing their footprint or old layouts.",
         "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.",

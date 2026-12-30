@@ -2581,5 +2581,6 @@
  "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "Gli avvisi delle telecamere conservano le prove originali dei sensori se la registrazione o la fonte cambia durante l’analisi con l’IA.",
  "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "Le impostazioni che concedono ulteriore controllo dei dispositivi, accesso esterno o condivisione di dati privati possono essere modificate solo nella pagina Impostazioni.",
  "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "La previsione programmata non ripete una richiesta all’IA dopo un riavvio o una correzione dell’orologio nello stesso giorno.",
- "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Le risposte offline supportate direttamente dai registri dei visitatori conservati non contano più come supposizioni prive di prove."
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Le risposte offline supportate direttamente dai registri dei visitatori conservati non contano più come supposizioni prive di prove.",
+ "A clearer Security page and searchable Timeline.": "Una pagina Sicurezza più chiara e una cronologia ricercabile."
 }

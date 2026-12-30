@@ -365,7 +365,7 @@ export function situation(ctx) {
   const alarmAt = new Date(house?.attributes?.next_alarm || "");
   const ahead = alarmAt.getTime() - Date.now();
   if (ok(house) && Number.isFinite(ahead) && ahead > -60000 && ahead <= 18 * 3600000) {
-    rows.push(["mdi:alarm", "Morning alarm", `${alarmAt.toLocaleDateString(ctx.locale, {weekday:"short"})} ${clock(alarmAt, ctx.locale)}${house.attributes.warm_by_alarm ? " · warm by then" : ""}`, ""]);
+    rows.splice(alarm && !ctx.p.contacts.length ? 1 : 0, 0, ["mdi:alarm", "Morning alarm", `${alarmAt.toLocaleDateString(ctx.locale, {weekday:"short"})} ${clock(alarmAt, ctx.locale)}${house.attributes.warm_by_alarm ? " · warm by then" : ""}`, ""]);
   }
   if (ok(house)) rows.push(["mdi:home-heart", "House", String(house.state).replaceAll("_", " "), ""]);
   if (ok(room)) rows.push(["mdi:map-marker-radius-outline", "Likely room", String(room.state), ""]);

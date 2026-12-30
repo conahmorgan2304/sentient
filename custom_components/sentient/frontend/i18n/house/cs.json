@@ -2581,5 +2581,6 @@
  "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "Upozornění z kamer si zachovají původní údaje ze senzorů, pokud se během analýzy AI změní nahrávka nebo zdroj.",
  "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "Nastavení, která udělují dodatečné ovládání zařízení, externí přístup nebo sdílení soukromých údajů, lze měnit pouze na stránce Nastavení.",
  "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "Naplánovaný výhled neopakuje požadavek na AI po restartu nebo opravě hodin během téhož dne.",
- "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Offline odpovědi přímo podložené uchovanými záznamy o návštěvách se již nepočítají jako nepodložené odhady."
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Offline odpovědi přímo podložené uchovanými záznamy o návštěvách se již nepočítají jako nepodložené odhady.",
+ "A clearer Security page and searchable Timeline.": "Přehlednější stránka zabezpečení a prohledávatelná časová osa."
 }

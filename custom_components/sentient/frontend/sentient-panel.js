@@ -212,6 +212,7 @@
       if (this._tlScope && this._tlScope !== this._innerScope().key) {
         this._tlItems = [];
         this._tlRequest = this._tlContext = null;
+        if (this.shadowRoot) this._$("tlsearch").value = "";
         this._tlScope = this._innerScope().key;
         if (this._view === "timeline") {
           this._drawTimelineContext();
@@ -360,13 +361,17 @@
             <section class="lane" aria-label="Comfort"><div class="lt">COMFORT &amp; LIGHTS</div><div id="ins" class="card" hidden></div><div id="mlc" class="card" hidden></div><div id="hmg2" class="card mg" hidden></div></section>
           </div></div>
         <div class="page" id="scp" hidden>
+          <div id="sechero" class="card sec-hero"></div>
           <div class="lanes ov3">
             <section class="lane" aria-label="Live"><div class="lt">LIVE</div><div id="camc" class="card"></div><div id="live" class="card"></div><div id="sec2" class="card"></div></section>
             <section class="lane" aria-label="Linked events"><div class="lt">LINKED EVENTS</div><div id="sectl" class="card"></div><div id="snaps" class="card" hidden></div></section>
             <section class="lane" aria-label="Around the house"><div class="lt">AROUND THE HOUSE</div><div id="frigatehealth" class="card" hidden></div><div id="frigatelabels" class="card" hidden></div><div id="visit" class="card"></div><div id="smg" class="card mg" hidden></div><div id="minc" class="card" hidden></div><div id="clipc" class="card" hidden></div></section>
           </div></div>
         <div class="page tlp" id="tl" hidden><div class="card"><div class="h"><span class="t">TIMELINE</span><i></i><em id="tlcount"></em></div>
-          <div class="digest" id="tldig"></div><div class="filters" id="tlf"></div><div id="tllist"></div><div id="tlcontext" hidden></div></div></div>
+          <div class="digest" id="tldig"></div><div id="tltools" class="tl-tools">
+            <div class="tl-search find"><ha-icon icon="mdi:magnify"></ha-icon><input id="tlsearch" type="search" aria-label="Search" placeholder="Search" autocomplete="off"><button id="tlclear" class="btn sm ghost" disabled>CLEAR</button></div>
+            <div id="tlquick" class="tl-quick"></div>
+          </div><div class="filters" id="tlf"></div><div id="tllist"></div><div id="tlcontext" hidden></div></div></div>
         <div class="page set" id="set" hidden><nav class="card side" id="side"></nav><div class="card body" id="body"></div></div>
         <div class="wiz sheet" id="sheet" hidden><div class="card sheetc" role="dialog" aria-modal="true"><button class="wsx" data-act="tabpageclose" title="Close" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button><div id="sheetb" class="body"></div></div></div>
         <div class="foldbk" id="foldbk" data-act="foldclose" hidden></div><button class="wsx foldx" id="foldx" data-act="foldclose" title="Close" aria-label="Close" hidden><ha-icon icon="mdi:close"></ha-icon></button>
@@ -396,6 +401,12 @@
         this._show(b.dataset.view, true);
       }));
       this._$("askf").addEventListener("submit", (ev) => { ev.preventDefault(); this._ask(); });
+      this._$("tlsearch").addEventListener("input", () => this._drawTimeline());
+      this._$("tlclear").addEventListener("click", () => {
+        this._$("tlsearch").value = "";
+        this._drawTimeline();
+        this._$("tlsearch").focus();
+      });
       this.shadowRoot.addEventListener("click", (ev) => this._click(ev));
       this.shadowRoot.addEventListener("dragstart", (ev) => this._layoutDragStart(ev));
       this.shadowRoot.addEventListener("dragover", (ev) => this._layoutDragOver(ev));
@@ -2904,7 +2915,7 @@
       for (const st of Object.values(this._hass.states)) {
         const [d] = st.entity_id.split(".");
         const dc = st.attributes.device_class, name = st.attributes.friendly_name || st.entity_id;
-        const state = st.attributes.restored ? "unknown" : st.state;
+        const state = st.attributes.restored || st.attributes.assumed_state ? "unknown" : st.state;
         if (d === "binary_sensor" && ["door", "window", "garage_door", "opening"].includes(dc)) {
           openings++;
           if (state === "on") open.push({ name, icon: dc === "window" ? "mdi:window-open-variant" : "mdi:door-open" });
@@ -3836,7 +3847,7 @@
         const ev = [...inc.evidence].sort((a, b) => a.time.localeCompare(b.time));
         for (const e of ev) {
           const t = new Date(e.time).getTime();
-          if (t < from) continue;
+          if (!Number.isFinite(t) || t < from || t > now) continue;
           if (!lanes.has(e.source)) lanes.set(e.source, lanes.size);
           const label = (e.text.match(/reported (\w+)/i) || [])[1] || "motion";
           const d = { t, lane: lanes.get(e.source), label: label.toLowerCase(), id: e.event_id, inc: inc.id };
@@ -3860,7 +3871,7 @@
       const labels = [...lanes.keys()].map((src) => `<div style="top:${y(lanes.get(src)) - 7}px">${esc(name(src))}</div>`).join("");
       const legend = Object.entries({ person: "PERSON", car: "CAR", bicycle: "BIKE", motorcycle: "MOTORBIKE", cat: "ANIMAL" }).map(([k, v]) => `<span><i style="background:${col[k]}"></i>${v}</span>`).join("");
       paint(el, this._h("LINKED EVENTS", `${incidents.length} INCIDENT${incidents.length === 1 ? "" : "S"} · ${dots.length} SIGHTINGS`)
-        + `<div class="tchips">${[1, 3, 6, 12].map((hh) => `<a class="tchip${hh === hours ? " on" : ""}" data-act="sectlh" data-id="${hh}">${hh}H</a>`).join("")}</div>`
+        + `<div class="tchips">${[1, 3, 6, 12].map((hh) => `<button type="button" class="tchip${hh === hours ? " on" : ""}" aria-pressed="${hh === hours}" data-act="sectlh" data-id="${hh}">${hh}H</button>`).join("")}</div>`
         + (dots.length ? `<div class="tlw"><div class="tlnames">${labels}</div><div class="tlplot" style="height:${H}px">${svg}</div></div><div class="tlleg">${legend}<span><b>—</b> SAME INCIDENT, ANOTHER CAMERA</span></div>`
           : '<div class="e">NO RECORDS RETAINED</div>')
         + (this._secSnap ? `<div class="snapbig"><img alt="" src="/api/frigate/notifications/${encodeURIComponent(this._secSnap)}/thumbnail.jpg"><button class="btn sm ghost" data-act="clip" data-id="/api/frigate/notifications/${encodeURIComponent(this._secSnap)}/clip.mp4">PLAY CLIP</button><a class="x" data-act="secsnap" data-id="">✕</a></div>` : ""));
@@ -4132,6 +4143,29 @@
 
     _drawSecurity() {
       for (const id of ["sec", "sec2"]) this._drawSecurityInto(this._$(id));
+      if (this._view === "security") this._drawSecurityHero();
+    }
+
+    _drawSecurityHero() {
+      const el = this._$("sechero");
+      if (!el) return;
+      const { open, unlocked, alarms, unknown, openings, locks } = this._security();
+      const active = alarms.filter(a => ["triggered", "pending"].includes(a.state)).length;
+      const alarmCount = alarms.filter(a => a.state.startsWith("armed_")).length;
+      const issues = open.length + unlocked.length;
+      const known = openings + locks > 0 && !unknown.length;
+      const tone = active ? "danger" : issues || !known ? "attention" : "reported";
+      const status = active ? "ALARM ACTIVE" : issues ? `${issues} TO CHECK` : !known ? "UNCONFIRMED" : openings ? "ALL SHUT" : "LOCKS REPORT LOCKED";
+      const tile = (label, value, icon, state) =>
+        `<button type="button" class="sec-metric ${state}" data-act="jump" data-id="security:sec2" data-value="${esc(label)}"><ha-icon icon="mdi:${icon}"></ha-icon><span><b>${esc(value)}</b><small>${esc(T(label))}</small></span></button>`;
+      paint(el, `<div class="sec-status ${tone}"><div class="sec-shield"><ha-icon icon="mdi:${active ? "shield-alert-outline" : issues || !known ? "shield-half-full" : "shield-check-outline"}"></ha-icon></div>
+        <div><div class="sec-kicker">${esc(T("SECURITY"))}</div><strong>${esc(T(status))}</strong></div></div>
+        <div class="sec-metrics">
+        ${tile("Open", openings ? `${open.length}/${openings}` : "—", "door-open", open.length ? "attention" : "")}
+        ${tile("Locks to check", locks ? `${unlocked.length}/${locks}` : "—", "lock-open-variant-outline", unlocked.length ? "danger" : "")}
+        ${tile("STATUS UNKNOWN", openings + locks + alarms.length ? unknown.length : "—", "help-circle-outline", unknown.length || !known ? "attention" : "")}
+        ${tile("Armed alarms", alarms.length ? `${alarmCount}/${alarms.length}` : "—", "shield-lock-outline", active ? "danger" : "")}
+        </div>`);
     }
 
     _drawSecurityInto(el) {
@@ -4311,6 +4345,7 @@
         // fetched list, even while a new response is in flight.
         this._tlItems = [];
         this._tlRequest = this._tlContext = null;
+        this._$("tlsearch").value = "";
         if (this._view === "timeline") {
           this._drawTimelineContext();
           this._drawTimeline();
@@ -4382,7 +4417,7 @@
       if (!panel) return;
       const context = this._tlContext;
       panel.hidden = !context;
-      for (const id of ["tldig", "tlf", "tllist"]) this._$(id).hidden = Boolean(context);
+      for (const id of ["tldig", "tltools", "tlf", "tllist"]) this._$(id).hidden = Boolean(context);
       if (!context) { panel.replaceChildren(); return; }
       this._$("tlcount").textContent = "REVIEW TIMELINE";
       const header = '<div class="row"><button class="btn sm ghost" data-act="tlcontextback">BACK</button></div>';
@@ -4445,12 +4480,29 @@
         <button class="btn sm ghost" data-act="weekly">THIS WEEK</button>`;
       const allowReplay = this._hass.user?.is_admin && !this._innerScope().guest;
       const want = this._tlKind || "all";
-      const items = (this._tlItems || []).filter((i) => (want === "all" ? i !== dig : want === "phones" ? i.phoned : i.kind === want));
-      const phoned = (this._tlItems || []).filter((i) => i.phoned).length;
+      if (this._tlFocus) this._$("tlsearch").value = "";
+      const search = this._$("tlsearch").value.trim().toLocaleLowerCase(LOCALE);
+      const retained = this._tlItems || [];
+      const matching = retained.filter(i => !search || [i.text, i.detail, i.evidence_detail, i.analysis, i.why, i.phoned,
+        KIND[i.kind]?.[1], hm(i.kind === "held" && i.last ? i.last : i.time)].some(v => String(v ?? "").toLocaleLowerCase(LOCALE).includes(search)));
+      const items = matching.filter(i => want === "all" ? i !== dig : want === "phones" ? i.phoned : i.kind === want);
+      const phoned = matching.filter(i => i.phoned).length;
       const counts = {};
-      (this._tlItems || []).forEach((i) => { counts[i.kind] = (counts[i.kind] || 0) + 1; });
-      this._$("tlf").innerHTML = [["all", "ALL", (this._tlItems || []).length], ["phones", "SENT TO PHONES", phoned], ...Object.entries(KIND).map(([k, v]) => [k, v[1], counts[k] || 0])]
-        .map(([k, label, n]) => `<button class="${esc(k === want ? "on" : "")}" data-act="tlkind" data-id="${esc(k)}">${esc(label)} <b>${esc(n)}</b></button>`).join("");
+      matching.forEach((i) => { counts[i.kind] = (counts[i.kind] || 0) + 1; });
+      const all = matching.filter(i => i !== dig).length;
+      this._$("tlclear").disabled = !this._$("tlsearch").value;
+      const filter = (key, label, count, icon) =>
+        `<button type="button" class="${key === want ? "on" : ""}" aria-pressed="${key === want}" data-act="tlkind" data-id="${esc(key)}">${icon ? `<ha-icon icon="${esc(icon)}"></ha-icon>` : ""}<span>${esc(label)}</span><b>${esc(count)}</b></button>`;
+      paint(this._$("tlquick"), [
+        ["all", "ALL", all, "mdi:timeline-clock-outline"], ["security", "SECURITY", counts.security || 0, KIND.security[0]],
+        ["critical", "ALERT", counts.critical || 0, KIND.critical[0]], ["visitor", "VISITOR", counts.visitor || 0, KIND.visitor[0]],
+        ["health", "HEALTH", counts.health || 0, KIND.health[0]], ["phones", "SENT TO PHONES", phoned, "mdi:cellphone-message"]
+      ].map(([key, label, count, icon]) => filter(key, label, count, icon)).join(""));
+      const quickKeys = new Set(["security", "critical", "visitor", "health"]);
+      const filterScroll = this._$("tlf").scrollLeft;
+      paint(this._$("tlf"), [...Object.entries(KIND).filter(([key]) => !quickKeys.has(key)).map(([k,v]) => [k,v[1],counts[k] || 0,v[0]])]
+        .map(([k, label, n, icon]) => filter(k, label, n, icon)).join(""));
+      this._$("tlf").scrollLeft = filterScroll;
       this._$("tlcount").textContent = "LAST 3 DAYS";
       const dayName = (d) => {
         const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -4458,19 +4510,24 @@
         const diff = Math.round((today - that) / 864e5);
         return diff === 0 ? "TODAY" : diff === 1 ? "YESTERDAY" : that.toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long" }).toUpperCase();
       };
+      const dayCounts = new Map();
+      for (const i of items) {
+        const d = dayName(i.kind === "held" && i.last ? i.last : i.time);
+        dayCounts.set(d, (dayCounts.get(d) || 0) + 1);
+      }
       let last = "", html = "";
       for (const i of items) {
         const activity = i.kind === "held" && i.last ? i.last : i.time;
         const d = dayName(activity);
-        if (d !== last) { html += `<div class="day">${d}</div>`; last = d; }
+        if (d !== last) { html += `<div class="day"><ha-icon icon="mdi:calendar-blank-outline"></ha-icon><span>${esc(d)}</span><b>${dayCounts.get(d)}</b></div>`; last = d; }
         const [icon, label] = KIND[i.kind] || ["mdi:circle-small", i.kind.toUpperCase()];
         const focus = i.time === (this._tlFocus || this._tlFocusDone);
         html += `<div class="tli k-${esc(i.kind)}${focus ? " focus" : ""}"${focus ? ' id="tlfocus"' : ""}><span class="tm">${hm(activity)}</span><span class="dot"><ha-icon icon="${esc(icon)}"></ha-icon></span>
-          <div class="tx"><b>${esc(i.text)}</b>${i.detail ? `<i>${esc(i.detail)}</i>` : ""}${activity !== i.time ? `<i>${esc(T("FIRST RECORD"))}: ${esc(new Date(i.time).toLocaleString(LOCALE))}</i>` : ""}${i.evidence_detail ? `<i>${esc(i.evidence_detail)}</i>` : ""}${i.analysis ? `<i>AI review: ${esc(i.analysis)}</i>` : ""}${i.why ? `<i>Why: ${esc(i.why)}</i>` : ""}${i.phoned ? `<i>Sent to phones: ${esc(i.phoned)}</i>` : ""}</div><span class="tl-end"><s>${esc(label)}</s>${allowReplay ? `<button class="btn sm ghost" data-act="tlcontext" data-id="${esc(activity)}" data-value="${esc(i.replay_key || "")}" aria-label="REVIEW TIMELINE" title="REVIEW TIMELINE"><ha-icon icon="mdi:history"></ha-icon></button>` : ""}</span></div>`;
+          <div class="tx"><b>${esc(i.text)}</b>${i.detail ? `<i>${esc(i.detail)}</i>` : ""}${activity !== i.time ? `<i>${esc(T("FIRST RECORD"))}: ${esc(new Date(i.time).toLocaleString(LOCALE))}</i>` : ""}${i.evidence_detail ? `<i>${esc(i.evidence_detail)}</i>` : ""}${i.analysis ? `<i>AI review: ${esc(i.analysis)}</i>` : ""}${i.why ? `<i>Why: ${esc(i.why)}</i>` : ""}${i.phoned ? `<i>Sent to phones: ${esc(i.phoned)}</i>` : ""}</div><span class="tl-end"><s>${esc(label)}</s>${allowReplay ? `<button class="btn sm ghost" data-act="tlcontext" data-id="${esc(activity)}" data-value="${esc(i.replay_key || "")}" aria-label="REVIEW TIMELINE" title="REVIEW TIMELINE"><ha-icon icon="mdi:history"></ha-icon><span class="tl-replay-label">REVIEW TIMELINE</span></button>` : ""}</span></div>`;
       }
       this._$("tllist").innerHTML = this._tlError
         ? `<div class="e" role="status">The history couldn't be read last time, so this may be old</div>${html}`
-        : html || (want === "phones" ? '<div class="e">NOTHING SENT TO PHONES IN THE LAST 3 DAYS</div>' : '<div class="e">NOTHING YET · THE TIMELINE FILLS AS THE HOUSE SPEAKS, NOTICES AND ACTS</div>');
+        : html || (search ? '<div class="e">NOTHING MATCHES · TRY ANOTHER WORD</div>' : want === "phones" ? '<div class="e">NOTHING SENT TO PHONES IN THE LAST 3 DAYS</div>' : '<div class="e">NOTHING YET · THE TIMELINE FILLS AS THE HOUSE SPEAKS, NOTICES AND ACTS</div>');
       const spot = this._$("tlfocus");
       if (spot && this._tlFocus && this._tlItems) {
         this._tlFocusDone = this._tlFocus;
@@ -6148,6 +6205,26 @@ button.sat:hover{border-color:rgba(0,255,247,.6);background:rgba(0,255,247,.09)}
 @media (min-width: 1300px){ .hrow,.hgrid{grid-template-columns:repeat(4,minmax(0,1fr))} .hrow{grid-template-columns:repeat(3,minmax(0,1fr))} .hc{padding:10px 13px} .hc.deck{padding-bottom:21px} .hc i{-webkit-line-clamp:1} .hsec{margin:11px 2px 6px} .shist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px} .shist>.btn,.shist>.e{grid-column:1/-1} }
 @media (max-width: 720px){ .hgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} .hgrid .hc span i,.hrow .hc span i,.hgrid .hc .go{display:none} .hgrid .hc{padding:10px} .hgrid .hc.deck{padding-bottom:22px} .hgrid .hc b{font-size:13px} .hgrid .hc>ha-icon:first-child,.hrow .hc>ha-icon:first-child{padding:7px} .hrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px} .hrow .hc{flex-direction:column;gap:6px;padding:10px 6px;text-align:center} .hrow .hc b{font-size:12.5px} .hrow .hc .go{display:none} .brh .st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width: 720px){ .tabs{background:#040b14;border-color:rgba(0,255,247,.2);border-radius:0} .tabs button{padding:4px 0} .hclk{text-align:left} }
+
+/* Security command strip and Timeline history: local display only, no new polling. */
+#scp>.sec-hero{flex:none;display:flex;align-items:center;gap:16px;margin-bottom:12px;padding:12px 16px;border:1px solid rgba(0,255,247,.32);background:radial-gradient(ellipse at left,rgba(0,255,247,.12),transparent 48%),linear-gradient(110deg,#071622,#061018)}
+.sec-status{display:flex;align-items:center;gap:12px;min-width:180px;flex:1;color:#7fefff}.sec-status.attention{color:#ffbe55}.sec-status.danger{color:#ff7088}
+.sec-shield{width:58px;height:58px;flex:none;display:grid;place-items:center;border:1px solid currentColor;border-radius:17px;box-shadow:inset 0 0 18px rgba(0,255,247,.08)}.sec-shield ha-icon{--mdc-icon-size:35px}
+.sec-kicker{font-size:10px;letter-spacing:.17em;color:#9dc8d2;font-weight:700}.sec-status strong{display:block;font-size:17px;line-height:1.23;letter-spacing:.06em;margin-top:5px;overflow-wrap:anywhere}
+.sec-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex:3;min-width:0}.sec-metric{display:flex;align-items:center;gap:10px;min-width:0;min-height:58px;padding:9px 12px;text-align:left;border:1px solid rgba(0,255,247,.2);border-radius:12px;background:rgba(0,255,247,.035);color:#7fefff}.sec-metric.attention{color:#ffbe55;border-color:rgba(255,190,85,.45);background:rgba(255,190,85,.06)}.sec-metric.danger{color:#ff7088;border-color:rgba(255,112,136,.45);background:rgba(255,112,136,.06)}
+.sec-metric ha-icon{--mdc-icon-size:22px;flex:none}.sec-metric span{min-width:0}.sec-metric b{display:block;font-size:21px;line-height:1.05;font-variant-numeric:tabular-nums}.sec-metric small{display:block;margin-top:5px;font-size:10px;line-height:1.2;letter-spacing:.04em;text-transform:uppercase;color:#b6dce3;overflow-wrap:anywhere}
+.sec-metric:hover,.sec-metric:focus-visible{border-color:currentColor;outline:1px solid currentColor}
+#scp #sectl .tlw{padding:10px 8px;border-radius:12px;border:1px solid rgba(0,255,247,.14);background:linear-gradient(180deg,rgba(0,255,247,.04),transparent)}
+#scp #sectl .tchip{min-height:34px;min-width:44px;text-align:center} #scp #sectl .tchip:focus-visible{outline:2px solid #7fefff;outline-offset:2px}
+.tlp{max-width:1260px}.tlp>.card{padding:18px 20px}
+.tl-tools{margin:12px 0}.tl-search{display:flex;align-items:center;gap:9px;border:1px solid rgba(0,255,247,.3);border-radius:12px;padding:6px 9px;background:rgba(0,255,247,.04);margin-bottom:12px}.tl-search input{min-height:34px;flex:1;min-width:0}.tl-search:focus-within{border-color:#7fefff}.tl-search button{min-height:34px;flex:none}.tl-search button:disabled{opacity:.5;cursor:default}
+.tl-quick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.tl-quick button{display:grid;grid-template-columns:24px 1fr;align-items:center;gap:3px 8px;text-align:left;min-width:0;padding:10px;border:1px solid rgba(0,255,247,.22);border-radius:12px;background:rgba(0,255,247,.04);color:#b6dce3}.tl-quick ha-icon{grid-row:1/3;--mdc-icon-size:21px;color:#7fefff}.tl-quick b{grid-column:2;font-size:22px;font-variant-numeric:tabular-nums;line-height:1;color:#dffaff}.tl-quick span{font-size:10px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}.tl-quick button[data-id="critical"] ha-icon,.tl-quick button[data-id="security"] ha-icon{color:#ff7088}.tl-quick button[data-id="health"] ha-icon{color:#ffbe55}.tl-quick button[data-id="visitor"] ha-icon{color:#3dffa8}.tl-quick button.on{border-color:#00fff7;background:rgba(0,255,247,.14);box-shadow:inset 0 0 12px rgba(0,255,247,.08)}.tl-quick button:focus-visible,.tlp .filters button:focus-visible{outline:2px solid #7fefff;outline-offset:2px}
+.tlp .filters button{display:flex;align-items:center;gap:5px;min-height:35px;padding:6px 9px;white-space:nowrap}.tlp .filters button ha-icon{--mdc-icon-size:14px}.tlp .filters button b{margin-left:1px}
+.tlp .day{display:flex;align-items:center;gap:8px;letter-spacing:.13em;padding:10px;margin:15px 0 7px;border:1px solid rgba(0,255,247,.18);border-radius:10px;background:#071722}.tlp .day ha-icon{--mdc-icon-size:16px;flex:none}.tlp .day span{min-width:0;flex:1;overflow-wrap:anywhere}.tlp .day b{font-size:12px;letter-spacing:0;background:rgba(0,255,247,.1);padding:3px 8px;border-radius:10px}
+.tlp .tli{margin:4px 0;padding:10px 8px;border-radius:12px;background:rgba(0,255,247,.025);border:1px solid rgba(0,255,247,.07);align-items:start}.tlp .tli .tm{padding-top:6px}.tlp .tli .tx b{font-size:14px}.tlp .tli .tx i{font-size:12px;color:#a6c7d0}.tlp .tli.k-held,.tlp .tli.k-noticed{opacity:1}.tlp .tli.k-critical{border-color:rgba(255,112,136,.45);background:rgba(255,112,136,.065)}.tlp .tli.k-security{border-color:rgba(255,112,136,.2)}.tlp .tli.k-health{border-color:rgba(255,190,85,.2)}.tlp .tli.focus{border-color:#00fff7}.tlp .tl-end button{min-width:44px;min-height:44px;display:flex;align-items:center;gap:6px}.tl-replay-label{font-size:9px;letter-spacing:.02em;max-width:80px;overflow-wrap:anywhere}.tlp .tl-end{align-items:center;flex-wrap:wrap;justify-content:flex-end}
+@media(min-width:900px) and (min-height:520px){#scp>.sec-hero{margin:0;padding:9px 13px}.sec-shield{width:48px;height:48px}.sec-shield ha-icon{--mdc-icon-size:29px}.sec-metric{min-height:48px;padding:6px 10px}}
+@media(max-width:1000px){.sec-status{min-width:130px}.sec-hero{gap:10px}.sec-metric{padding:8px;gap:5px}.sec-metric ha-icon{--mdc-icon-size:18px}.tl-quick{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){#scp>.sec-hero{display:block;padding:10px}.sec-status{margin-bottom:10px}.sec-shield{width:42px;height:42px}.sec-shield ha-icon{--mdc-icon-size:26px}.sec-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.sec-metric{min-height:48px}.tlp>.card{padding:12px}.tl-quick{grid-template-columns:repeat(2,minmax(0,1fr))}.tlp .tli{padding:9px 5px;gap:6px}.tlp .tli .tx b{font-size:13px}.tlp .tli .tx i{font-size:11px}.tlp .tl-end button{min-width:42px}.tl-replay-label{display:none}}
 `;
   customElements.define("sentient-panel", SentientPanel);
 })();

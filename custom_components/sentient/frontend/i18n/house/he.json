@@ -2581,5 +2581,6 @@
  "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "התראות מצלמה שומרות את ראיות החיישנים המקוריות אם ההקלטה או המקור משתנים במהלך ניתוח הבינה המלאכותית.",
  "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "הגדרות המעניקות שליטה נוספת במכשירים, גישה חיצונית או שיתוף מידע פרטי ניתנות לשינוי רק בדף ההגדרות.",
  "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "חיזוי מתוזמן אינו חוזר על בקשת בינה מלאכותית לאחר הפעלה מחדש או תיקון שעון באותו יום.",
- "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "תשובות לא מקוונות הנתמכות ישירות ברישומי מבקרים שנשמרו אינן נחשבות עוד לניחושים חסרי בסיס."
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "תשובות לא מקוונות הנתמכות ישירות ברישומי מבקרים שנשמרו אינן נחשבות עוד לניחושים חסרי בסיס.",
+ "A clearer Security page and searchable Timeline.": "דף אבטחה ברור יותר וציר זמן שניתן לחפש בו."
 }

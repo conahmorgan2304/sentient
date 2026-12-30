@@ -2581,5 +2581,6 @@
  "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "Сповіщення камер зберігають початкові дані датчиків, якщо під час аналізу ШІ змінюється запис або джерело.",
  "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "Налаштування, що надають додаткові права керування пристроями, зовнішній доступ або передавання приватних даних, можна змінювати лише на сторінці налаштувань.",
  "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "Заплановане прогнозування не повторює запит до ШІ після перезапуску чи виправлення годинника того самого дня.",
- "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Автономні відповіді, безпосередньо підтверджені збереженими записами про відвідувачів, більше не вважаються необґрунтованими здогадами."
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Автономні відповіді, безпосередньо підтверджені збереженими записами про відвідувачів, більше не вважаються необґрунтованими здогадами.",
+ "A clearer Security page and searchable Timeline.": "Зрозуміліша сторінка безпеки та пошук у хронології."
 }

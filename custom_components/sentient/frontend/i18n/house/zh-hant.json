@@ -2581,5 +2581,6 @@
  "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "如果在 AI 分析期間錄影或來源發生變化，攝影機警報會保留原始感測器證據。",
  "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "授予額外裝置控制權、外部存取權限或私人資訊分享權限的設定只能在設定頁面變更。",
  "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "排程預判功能在同一天內重新啟動或校正時鐘後不會重複發出 AI 請求。",
- "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "由保留的訪客紀錄直接支持的離線回答不再被計為缺乏依據的猜測。"
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "由保留的訪客紀錄直接支持的離線回答不再被計為缺乏依據的猜測。",
+ "A clearer Security page and searchable Timeline.": "更清晰的安全頁面與可搜尋的時間軸。"
 }

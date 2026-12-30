@@ -2581,5 +2581,6 @@
  "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "A kamerariasztások megőrzik az eredeti érzékelői bizonyítékot, ha a felvétel vagy a forrás az MI-elemzés során megváltozik.",
  "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "A további eszközvezérlést, külső hozzáférést vagy személyes adatok megosztását engedélyező beállítások csak a Beállítások oldalon módosíthatók.",
  "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "Az ütemezett előrejelzés ugyanazon a napon újraindítás vagy órahelyesbítés után nem ismétli meg az MI-kérést.",
- "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "A megőrzött látogatói nyilvántartásokkal közvetlenül alátámasztott offline válaszok többé nem számítanak megalapozatlan találgatásnak."
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "A megőrzött látogatói nyilvántartásokkal közvetlenül alátámasztott offline válaszok többé nem számítanak megalapozatlan találgatásnak.",
+ "A clearer Security page and searchable Timeline.": "Áttekinthetőbb biztonsági oldal és kereshető idővonal."
 }

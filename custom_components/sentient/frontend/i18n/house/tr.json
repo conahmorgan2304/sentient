@@ -2581,5 +2581,6 @@
  "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "AI analizi sırasında kayıt veya kaynak değişirse kamera uyarıları özgün sensör kanıtlarını korur.",
  "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "Ek cihaz denetimi, dış erişim veya özel bilgilerin paylaşımına izin veren ayarlar yalnızca Ayarlar sayfasında değiştirilebilir.",
  "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "Zamanlanmış öngörü, aynı gün yeniden başlatma veya saat düzeltmesi sonrasında AI isteğini yinelemez.",
- "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Saklanan ziyaretçi kayıtlarıyla doğrudan desteklenen çevrimdışı yanıtlar artık dayanaksız tahmin olarak sayılmaz."
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Saklanan ziyaretçi kayıtlarıyla doğrudan desteklenen çevrimdışı yanıtlar artık dayanaksız tahmin olarak sayılmaz.",
+ "A clearer Security page and searchable Timeline.": "Daha anlaşılır güvenlik sayfası ve aranabilir zaman çizelgesi."
 }

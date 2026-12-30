@@ -2581,5 +2581,6 @@
  "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "Alertele camerelor păstrează dovezile originale de la senzori dacă înregistrarea sau sursa se schimbă în timpul analizei cu IA.",
  "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "Setările care acordă control suplimentar al dispozitivelor, acces extern sau partajarea datelor private pot fi modificate numai pe pagina Setări.",
  "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "Previziunea programată nu repetă o solicitare către IA după o repornire sau o corectare a ceasului în aceeași zi.",
- "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Răspunsurile offline susținute direct de înregistrările păstrate ale vizitatorilor nu mai sunt considerate presupuneri nefondate."
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Răspunsurile offline susținute direct de înregistrările păstrate ale vizitatorilor nu mai sunt considerate presupuneri nefondate.",
+ "A clearer Security page and searchable Timeline.": "O pagină de securitate mai clară și o cronologie cu căutare."
 }

@@ -2581,5 +2581,6 @@
  "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "Cảnh báo từ camera giữ nguyên bằng chứng cảm biến ban đầu nếu bản ghi hoặc nguồn thay đổi trong quá trình AI phân tích.",
  "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "Chỉ có thể thay đổi cài đặt cấp thêm quyền điều khiển thiết bị, truy cập bên ngoài hoặc chia sẻ dữ liệu riêng tư trên trang Cài đặt.",
  "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "Tính năng dự báo theo lịch không lặp lại yêu cầu AI sau khi khởi động lại hoặc điều chỉnh đồng hồ trong cùng ngày.",
- "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Câu trả lời ngoại tuyến được hồ sơ khách ghé thăm đã lưu trực tiếp xác nhận không còn bị tính là suy đoán thiếu căn cứ."
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Câu trả lời ngoại tuyến được hồ sơ khách ghé thăm đã lưu trực tiếp xác nhận không còn bị tính là suy đoán thiếu căn cứ.",
+ "A clearer Security page and searchable Timeline.": "Trang bảo mật rõ ràng hơn và dòng thời gian có thể tìm kiếm."
 }

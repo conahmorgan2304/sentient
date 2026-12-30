@@ -2581,5 +2581,6 @@
  "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "تحتفظ تنبيهات الكاميرا بأدلتها الأصلية من المستشعرات إذا تغير التسجيل أو المصدر أثناء تحليل الذكاء الاصطناعي.",
  "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "لا يمكن تغيير الإعدادات التي تمنح تحكمًا إضافيًا في الأجهزة أو وصولًا خارجيًا أو مشاركة خاصة إلا في صفحة الإعدادات.",
  "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "لا تكرر ميزة الاستشراف المجدولة طلبًا إلى الذكاء الاصطناعي بعد إعادة التشغيل أو تصحيح الساعة في اليوم نفسه.",
- "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "لم تعد الردود دون اتصال التي تدعمها مباشرة سجلات الزوار المحفوظة تُعد تخمينات بلا دليل."
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "لم تعد الردود دون اتصال التي تدعمها مباشرة سجلات الزوار المحفوظة تُعد تخمينات بلا دليل.",
+ "A clearer Security page and searchable Timeline.": "صفحة أمان أوضح وخط زمني قابل للبحث."
 }

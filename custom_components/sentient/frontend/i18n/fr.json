@@ -1974,5 +1974,7 @@
  "processor (no usable System Monitor reading)": "processeur (aucune mesure System Monitor exploitable)",
  "memory (no usable System Monitor reading)": "mémoire (aucune mesure System Monitor exploitable)",
  "processor (last reported reading is stale)": "processeur (dernière mesure ancienne)",
- "memory (last reported reading is stale)": "mémoire (dernière mesure ancienne)"
+ "memory (last reported reading is stale)": "mémoire (dernière mesure ancienne)",
+ "Locks to check": "Serrures à vérifier",
+ "Armed alarms": "Alarmes armées"
 }

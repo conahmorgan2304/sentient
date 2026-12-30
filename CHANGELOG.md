@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.37.1
+
+- **Security command centre:** compact live perimeter and alarm summary with accessible status tiles, clear unknown readings and shortcuts to the existing evidence cards. The existing camera list, live views, incident review and layout remain.
+- **Timeline:** searchable retained history, prominent category counts, day headers, readable event cards and touch-friendly replay controls. Search is local to the already authorised records and does not dispatch AI or query additional history. Filters and privacy controls remain intact.
+
 ## 2.37.0
 
 - **Decorative fence height:** select a custom height between 0.2 and 3 metres for the existing wooden, picket, metal railing and stone wall models. Old plans retain exact defaults; the new height scales the local model above its actual ground level without moving the footprint, gates or adjacent items. This is decorative rendering, not a physical safety or route assessment.

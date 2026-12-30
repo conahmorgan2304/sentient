@@ -2581,5 +2581,6 @@
  "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "Kamerahälytykset säilyttävät alkuperäisen anturinäytön, jos tallenne tai lähde muuttuu tekoälyanalyysin aikana.",
  "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "Lisälaitteiden ohjausoikeuksia, ulkoista käyttöoikeutta tai yksityisten tietojen jakamista myöntäviä asetuksia voi muuttaa vain Asetukset-sivulla.",
  "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "Ajoitettu ennakointi ei toista tekoälypyyntöä uudelleenkäynnistyksen tai kellon korjauksen jälkeen samana päivänä.",
- "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Säilytettyihin vierailijatietoihin suoraan perustuvia offline-vastauksia ei enää lasketa perusteettomiksi arvauksiksi."
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Säilytettyihin vierailijatietoihin suoraan perustuvia offline-vastauksia ei enää lasketa perusteettomiksi arvauksiksi.",
+ "A clearer Security page and searchable Timeline.": "Selkeämpi turvallisuussivu ja haettava aikajana."
 }

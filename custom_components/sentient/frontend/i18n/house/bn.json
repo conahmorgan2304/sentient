@@ -2581,5 +2581,6 @@
  "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "এআই বিশ্লেষণ চলাকালে রেকর্ডিং বা উৎস বদলালে ক্যামেরা সতর্কতা তাদের মূল সেন্সর প্রমাণ ধরে রাখে।",
  "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "অতিরিক্ত ডিভাইস নিয়ন্ত্রণ, বাহ্যিক প্রবেশাধিকার বা ব্যক্তিগত তথ্য ভাগ করার অনুমতি দেওয়া সেটিংস শুধু সেটিংস পৃষ্ঠায় পরিবর্তন করা যায়।",
  "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "নির্ধারিত পূর্বানুমান একই দিনে পুনরায় চালু করা বা ঘড়ি সংশোধনের পর এআই অনুরোধ পুনরাবৃত্তি করে না।",
- "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "সংরক্ষিত দর্শনার্থীর রেকর্ডে সরাসরি সমর্থিত অফলাইন উত্তর আর প্রমাণহীন অনুমান হিসেবে গণ্য হয় না।"
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "সংরক্ষিত দর্শনার্থীর রেকর্ডে সরাসরি সমর্থিত অফলাইন উত্তর আর প্রমাণহীন অনুমান হিসেবে গণ্য হয় না।",
+ "A clearer Security page and searchable Timeline.": "আরও পরিষ্কার নিরাপত্তা পৃষ্ঠা ও অনুসন্ধানযোগ্য সময়রেখা।"
 }

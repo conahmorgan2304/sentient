@@ -2581,5 +2581,6 @@
  "Camera alerts keep their original sensor evidence if the recording or source changes during AI analysis.": "Оповещения камер сохраняют исходные данные датчиков, если во время анализа ИИ меняется запись или источник.",
  "Settings that grant additional device control, external access or private sharing can only be changed on the Settings page.": "Настройки, предоставляющие дополнительные права управления устройствами, внешний доступ или передачу личных данных, можно менять только на странице настроек.",
  "Scheduled Foresight does not repeat an AI request after a restart or clock correction within the same day.": "Запланированный прогноз не повторяет запрос к ИИ после перезапуска или корректировки часов в тот же день.",
- "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Ответы в автономном режиме, напрямую подтверждённые сохранёнными записями о посетителях, больше не считаются необоснованными догадками."
+ "Offline replies directly supported by retained visitor records no longer count as unsupported guesses.": "Ответы в автономном режиме, напрямую подтверждённые сохранёнными записями о посетителях, больше не считаются необоснованными догадками.",
+ "A clearer Security page and searchable Timeline.": "Более понятная страница безопасности и поиск по ленте событий."
 }
