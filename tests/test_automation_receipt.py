@@ -58,3 +58,16 @@ def test_missing_ambiguous_and_incomplete_traces_are_not_success(hass):
     assert sample(hass, "porch", start, now)["status"] == "unknown"
     hass.states.async_set("automation.other", "off", {"id": "porch"})
     assert "ambiguous" in sample(hass, "porch", start, now)["reason"]
+
+
+def test_conditions_blocking_is_a_distinct_observed_outcome(hass):
+    now = dt_util.utcnow()
+    began = now - timedelta(minutes=10)
+    hass.states.async_set("automation.porch", "on", {"id": "porch"})
+    hass.data[DATA_TRACE] = {"automation.porch": {
+        "blocked": ShortTrace("blocked", began, began, execution="failed_conditions"),
+        "finished": ShortTrace("finished", began, began, execution="finished"),
+    }}
+    result = sample(hass, "porch", now - timedelta(hours=1), now)
+    assert result["conditions_blocked"] == 1
+    assert result["finished"] == 1 and result["other"] == 0 and result["unverified"] == 0

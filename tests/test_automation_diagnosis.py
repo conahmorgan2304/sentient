@@ -153,3 +153,17 @@ async def test_ordinary_why_still_uses_previous_route(hass, assist, hass_admin_u
                    context=Context(user_id=hass_admin_user.id))
     sample.assert_not_called()
     provider.assert_awaited_once()
+
+
+async def test_reports_actual_condition_block_without_guessing_which(hass, assist, hass_admin_user):
+    turn, provider, _, _, _, rt = assist
+    now = dt_util.utcnow()
+    began = now - timedelta(minutes=10)
+    configure(hass, rt)
+    hass.data[DATA_TRACE] = {"automation.porch": {
+        "blocked": ShortTrace("blocked", began, began, execution="failed_conditions"),
+    }}
+    said, _, _ = await turn(ASK, context=Context(user_id=hass_admin_user.id))
+    assert "1 run as blocked by conditions" in said
+    assert "why conditions failed" in said
+    provider.assert_not_awaited()

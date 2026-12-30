@@ -2493,6 +2493,7 @@
  "Measure a rectangle inside this garden level for a raised or lower area, or a patio at the same height. Leave space around the edges and other levels.": "Yükseltilmiş veya alçaltılmış bir alan ya da aynı yükseklikte veranda için bu bahçe seviyesi içinde bir dikdörtgen ölçün. Kenarların ve diğer seviyelerin çevresinde boşluk bırakın.",
  "Width (m)": "Genişlik (m)",
  "Depth (m)": "Derinlik (m)",
+ "Preview item": "Eşya önizlemesi",
  "Preview level": "Seviye önizlemesi",
  "Choose a rectangle entirely inside the visible garden level, away from other levels and stairs, with a height between −3 and 3 metres.": "Tamamı görünür bahçe seviyesinin içinde, diğer seviyeler ve merdivenlerden uzak, yüksekliği −3 ile 3 metre arasında bir dikdörtgen seçin.",
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "Ölçülü iç bahçe seviyeleri ve verandaları bağımsız yükseklikler ve zemin kaplamalarıyla yerleştirin.",
@@ -2699,5 +2700,8 @@
  "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Daha fazla cihaz durumu sorusu ve hemen ardından gelen hava durumu soruları yerel olarak yanıtlanır, Ses sağlığı metinsiz çalıştırmalarda etkinlik kanıtını gösterir.",
  "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "İsteğe bağlı sesli ısıtma senaryoları: zamanlı program yerine tam bir ifade söyleyerek seçtiğiniz bölgelerin sıcaklığını ayarlayın.",
  "Drawn camera spots use a more reliable answer format.": "Çizilen kamera alanları daha güvenilir bir yanıt biçimi kullanır.",
- "Room navigation buttons stay responsive while the 3D house updates.": "3B ev güncellenirken oda gezinme düğmeleri yanıt vermeye devam eder."
+ "Room navigation buttons stay responsive while the 3D house updates.": "3B ev güncellenirken oda gezinme düğmeleri yanıt vermeye devam eder.",
+ "Ask several exact current questions together, or follow up with another room's temperature.": "Mevcut durumla ilgili birden fazla kesin soruyu birlikte sorun veya başka bir odanın sıcaklığını sorarak devam edin.",
+ "Background learning holds inaccurate local jobs back and counts actual substitutions; connection forecasts require majority evidence.": "Arka plan öğrenimi hatalı yerel görevleri bekletir ve gerçek değiştirmeleri sayar; bağlantı tahminleri çoğunluk kanıtı gerektirir.",
+ "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Otomasyon incelemeleri bağlantılı cihaz değişikliklerini denetler ve dekoratif nesneler yerleştirilmeden önce boyutlandırılıp önizlenebilir."
 }

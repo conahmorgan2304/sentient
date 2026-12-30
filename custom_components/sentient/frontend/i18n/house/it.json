@@ -2493,6 +2493,7 @@
  "Measure a rectangle inside this garden level for a raised or lower area, or a patio at the same height. Leave space around the edges and other levels.": "Misura un rettangolo all’interno di questo livello per una zona rialzata o ribassata, oppure una terrazza alla stessa altezza. Lascia spazio intorno ai bordi e agli altri livelli.",
  "Width (m)": "Larghezza (m)",
  "Depth (m)": "Profondità (m)",
+ "Preview item": "Anteprima oggetto",
  "Preview level": "Anteprima del livello",
  "Choose a rectangle entirely inside the visible garden level, away from other levels and stairs, with a height between −3 and 3 metres.": "Scegli un rettangolo interamente dentro il livello visibile del giardino, lontano dagli altri livelli e dalle scale, con un’altezza compresa fra −3 e 3 metri.",
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "Posiziona livelli interni del giardino e terrazze con misure precise, altezze e rivestimenti indipendenti.",
@@ -2699,5 +2700,8 @@
  "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Più domande sullo stato dei dispositivi e domande immediate di seguito sul meteo ricevono una risposta locale, e lo stato della voce mostra le prove di attività nelle esecuzioni senza testo.",
  "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Scenari di riscaldamento vocali facoltativi: pronuncia una frase esatta per impostare le temperature delle zone scelte invece di usare un orario.",
  "Drawn camera spots use a more reliable answer format.": "Le aree tracciate sulla telecamera usano un formato di risposta più affidabile.",
- "Room navigation buttons stay responsive while the 3D house updates.": "I pulsanti di navigazione delle stanze restano reattivi mentre la casa 3D si aggiorna."
+ "Room navigation buttons stay responsive while the 3D house updates.": "I pulsanti di navigazione delle stanze restano reattivi mentre la casa 3D si aggiorna.",
+ "Ask several exact current questions together, or follow up with another room's temperature.": "Fai più domande precise sullo stato attuale insieme, oppure chiedi poi la temperatura di un'altra stanza.",
+ "Background learning holds inaccurate local jobs back and counts actual substitutions; connection forecasts require majority evidence.": "L'apprendimento in background trattiene i lavori locali imprecisi e conta le sostituzioni effettive; le previsioni di connessione richiedono prove a maggioranza.",
+ "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Le verifiche delle automazioni controllano le modifiche collegate dei dispositivi, e gli oggetti decorativi possono essere dimensionati e visualizzati in anteprima prima del posizionamento."
 }

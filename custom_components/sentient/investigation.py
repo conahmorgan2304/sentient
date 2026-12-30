@@ -217,6 +217,9 @@ async def _automation_diagnosis(hass, rt, plan, permit, readable):
     if trace and trace.get("status") == "observed":
         count = trace["terminal"]
         traces = f"The retained traces include {count} stopped runs: {trace['finished']} marked finished, {trace['errors']} with errors, and {trace['other']} other stopped outcomes."
+        if trace.get("conditions_blocked"):
+            blocked = trace["conditions_blocked"]
+            traces += f" Home Assistant marks {blocked} run{'s' if blocked != 1 else ''} as blocked by conditions."
         if trace["unverified"]:
             traces += f" Trace metadata or outcomes not verified: {trace['unverified']}."
     else:

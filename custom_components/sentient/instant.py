@@ -624,6 +624,81 @@ def _said(hass: HomeAssistant, rt: Any, device_id: str | None, last_reply: str, 
     return f"{'Yes' if did else 'At ' + last[0]}, I said: {last[1]}"
 
 
+# Read-only compound requests, deliberately not the command-composition path.
+# Every clause has to be an independent known question. No implicit targets,
+# broad pattern searches, writes, forecasts or other service calls.
+_COMPOUND_JOIN = re.compile(r"\s*,?\s+and\s+", re.I)
+_ROOM_FOLLOWUP = re.compile(r"(?:and|what about) in (?:the )?(?P<room>[\w' -]{2,30})[?]?", re.I)
+ROOM_TOPIC = "room_temperature"
+_COMPOUND_PATTERNS = (TIME, DATE, ROOM_TEMP, _POWER_AFTER_ROOM, STATE)
+
+
+def compound_questions(text: str) -> tuple[str, ...] | None:
+    """Recognise two or three independently answerable current questions."""
+    parts = tuple(part.strip() for part in _COMPOUND_JOIN.split(" ".join(text.split())))
+    if (2 <= len(parts) <= 3 and all(any(pattern.fullmatch(part) for pattern in _COMPOUND_PATTERNS)
+                                    for part in parts)):
+        return parts
+    return None
+
+
+def room_followup(text: str) -> str | None:
+    """A fresh, explicitly named room, never a carried entity or reading."""
+    if match := _ROOM_FOLLOWUP.fullmatch(" ".join(text.split())):
+        return f"How warm is it in {match['room']}?"
+    return None
+
+
+async def current_questions(hass, rt, questions, context, *, current) -> str | None:
+    """One permission lookup, then synchronous fresh readings; all or nothing.
+
+    Use the same exact target resolvers as standalone questions. An unavailable,
+    stale, ambiguous or unauthorised result never becomes a partial answer.
+    """
+    from datetime import timedelta
+
+    from .contact_state import MAX_CURRENT_AGE, answer as opening_answer
+    from .llm_api import _entity_read_permission, clock_words
+
+    try:
+        readable = await _entity_read_permission(hass, context)
+        if not current():
+            return None
+        now = dt_util.utcnow()
+        replies = []
+        for question in questions:
+            if TIME.fullmatch(question):
+                said = f"It's {clock_words(dt_util.as_local(now))}."
+            elif DATE.fullmatch(question):
+                day = dt_util.as_local(now)
+                said = f"Today is {day:%A} {day.day} {day:%B %Y}."
+            elif match := ROOM_TEMP.fullmatch(question):
+                room = match["a"] or match["b"] or ""
+                if room.casefold() in ("outside", "it outside"):
+                    return None
+                said = _room_temperature(hass, rt, room, readable)
+                if not said or not said.startswith("It's "):
+                    return None
+            elif match := _POWER_AFTER_ROOM.fullmatch(question) or STATE.fullmatch(question):
+                want = match["want"].casefold()
+                if want in OPENISH:
+                    said = opening_answer(hass, rt, match["name"], want, readable)
+                else:
+                    state = _one_entity(hass, rt, match["name"], match.groupdict().get("room"))
+                    if (state is None or not readable(state.entity_id)
+                            or not timedelta(0) <= now - state.last_reported <= MAX_CURRENT_AGE):
+                        return None
+                    said = _say_state(state, want)
+                if not said or not said.startswith(("Yes, ", "No, ")):
+                    return None
+            else:
+                return None
+            replies.append(said)
+        return " ".join(replies) if current() else None
+    except Exception:  # noqa: BLE001 - the original whole question remains available to AI
+        return None
+
+
 async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context | None,
                        device_id: str | None = None, *, public_only: bool = False,
                        language: str | None = None, last_reply: str = "") -> str | None:

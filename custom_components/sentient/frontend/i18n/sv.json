@@ -1978,5 +1978,7 @@
  "memory (last reported reading is stale)": "minne (senaste mätvärdet inaktuellt)",
  "Locks to check": "Lås att kontrollera",
  "Armed alarms": "Tillkopplade larm",
- "Linked record unavailable.": "Den länkade posten är inte tillgänglig."
+ "Linked record unavailable.": "Den länkade posten är inte tillgänglig.",
+ "May be reported offline again by {a}; {b} of {c} observed recovery intervals ended within 24 hours": "Kan rapporteras som frånkopplad igen senast {a}; {b} av {c} observerade intervall efter återställning avslutades inom 24 timmar",
+ "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "Tidigare kontrollerade varningar för den här enheten: {a} upprepningar, {b} falsklarm"
 }

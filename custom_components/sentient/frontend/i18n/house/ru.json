@@ -2493,6 +2493,7 @@
  "Measure a rectangle inside this garden level for a raised or lower area, or a patio at the same height. Leave space around the edges and other levels.": "Отмерьте прямоугольник внутри этого уровня сада для приподнятого или пониженного участка либо террасы на той же высоте. Оставьте место у краёв и других уровней.",
  "Width (m)": "Ширина (м)",
  "Depth (m)": "Глубина (м)",
+ "Preview item": "Предпросмотр предмета",
  "Preview level": "Предпросмотр уровня",
  "Choose a rectangle entirely inside the visible garden level, away from other levels and stairs, with a height between −3 and 3 metres.": "Выберите прямоугольник целиком внутри видимого уровня сада, в стороне от других уровней и лестниц, с высотой от −3 до 3 метров.",
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "Размещайте внутренние уровни сада и террасы с точными размерами, независимыми высотами и покрытиями.",
@@ -2699,5 +2700,8 @@
  "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "На большее число вопросов о состоянии устройств и непосредственные уточнения о погоде даются локальные ответы, а состояние голосовой функции показывает признаки активности при запусках без текста.",
  "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Необязательные голосовые сценарии отопления: произнесите точную фразу, чтобы установить температуры выбранных зон вместо расписания.",
  "Drawn camera spots use a more reliable answer format.": "Для отмеченных областей камеры используется более надёжный формат ответа.",
- "Room navigation buttons stay responsive while the 3D house updates.": "Кнопки навигации по комнатам остаются активными во время обновления 3D-дома."
+ "Room navigation buttons stay responsive while the 3D house updates.": "Кнопки навигации по комнатам остаются активными во время обновления 3D-дома.",
+ "Ask several exact current questions together, or follow up with another room's temperature.": "Задавайте сразу несколько точных вопросов о текущем состоянии или уточняйте температуру в другой комнате.",
+ "Background learning holds inaccurate local jobs back and counts actual substitutions; connection forecasts require majority evidence.": "Фоновое обучение приостанавливает неточные локальные задачи и считает реальные замены; прогнозы подключения требуют подтверждения большинством наблюдений.",
+ "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "При проверке автоматизаций учитываются связанные изменения устройств, а размеры декоративных предметов можно задать и предварительно просмотреть перед размещением."
 }

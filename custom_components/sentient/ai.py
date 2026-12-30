@@ -434,14 +434,14 @@ class AIGate:
         except Exception:  # noqa: BLE001 - optional health evidence must not block the normal provider
             return False
 
-    def note_routing_usage(self, kind, ordinary=None, alternative=None):
+    def note_routing_usage(self, kind, ordinary=None, alternative=None, *, job=None):
         from .routing_usage import REPLACEMENTS, zero_estimate_replacement
 
         if kind in REPLACEMENTS and (not ordinary or ordinary != self.options.get(CONF_AI_TASK_ENTITY)
                                      or alternative != self.options.get("ai_routing_alternative")
                                      or not alternative or alternative == ordinary):
             return
-        self.routing_usage.count(kind, zero_estimate_replacement(self.options, ordinary, alternative))
+        self.routing_usage.count(kind, zero_estimate_replacement(self.options, ordinary, alternative), job=job)
         self._save()
 
     def _background_busy(self):
@@ -467,7 +467,11 @@ class AIGate:
                 "Preserve JSON keys, required enum values, entity IDs, names and machine-readable output formats. "
                 "This applies only to user-facing prose, not classification labels or tool arguments."
             )
+        from .background_trial import family as background_family
+
+        background_job = background_family(data)
         proposal = {}
+        quality_deferred = False
         routed_retry = False
         routed_dispatched = False
         if "entity_id" not in data and (ai := self.options.get(CONF_AI_TASK_ENTITY)):
@@ -492,7 +496,13 @@ class AIGate:
                 target = ai
                 proposal = {"switched": False, "reason": "alternative_camera_headroom"}
                 if not synthetic:
-                    self.note_routing_usage("camera_headroom_deferrals")
+                    self.note_routing_usage("camera_headroom_deferrals", job=background_job)
+            if proposal.get("switched") and background_job and self.background_trial.routing_hold(data):
+                # Service success is not factual accuracy. Respect adverse
+                # evidence for this exact background family only.
+                target = ai
+                proposal = {"switched": False, "reason": "alternative_background_quality_hold"}
+                quality_deferred = True
             if not synthetic:
                 self._last_route = {"switched": bool(proposal.get("switched")),
                                     "reason": str(proposal.get("reason") or "")[:100]}
@@ -538,7 +548,7 @@ class AIGate:
         fallback_counted = False
 
         async def attempt(retry=False):
-            nonlocal fallback_counted, routed_dispatched
+            nonlocal fallback_counted, routed_dispatched, quality_deferred
             price = None
             if not synthetic:
                 self._roll()
@@ -549,7 +559,10 @@ class AIGate:
                 self._record_call(data)
                 if routed_retry and not fallback_counted:
                     fallback_counted = True
-                    self.note_routing_usage("routed_fallbacks")
+                    self.note_routing_usage("routed_fallbacks", job=background_job)
+                if quality_deferred:
+                    quality_deferred = False
+                    self.note_routing_usage("quality_deferrals", job=background_job)
                 self._save()
             if proposal.get("switched") and not routed_retry:
                 routed_dispatched = True
@@ -596,7 +609,8 @@ class AIGate:
                                      low_thinking=request() is not data)
                 if cases is not None:
                     cases.case_put(request(), response)
-                self.note_routing_usage("text_response", options[CONF_AI_TASK_ENTITY], data.get("entity_id"))
+                self.note_routing_usage("text_response", options[CONF_AI_TASK_ENTITY], data.get("entity_id"),
+                                        job=background_job)
                 return response
             finally:
                 self._routing_alternative_busy = False

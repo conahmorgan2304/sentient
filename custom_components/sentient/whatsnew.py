@@ -17,6 +17,9 @@ from .const import CONF_WHATS_NEW, DOMAIN
 NOTES: dict[str, list[str]] = {
     "2.43.4": [
         "Room navigation buttons stay responsive while the 3D house updates.",
+        "Ask several exact current questions together, or follow up with another room's temperature.",
+        "Background learning holds inaccurate local jobs back and counts actual substitutions; connection forecasts require majority evidence.",
+        "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.",
     ],
     "2.43.3": [
         "Drawn camera spots use a more reliable answer format.",

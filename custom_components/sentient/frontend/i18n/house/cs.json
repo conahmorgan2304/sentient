@@ -2493,6 +2493,7 @@
  "Measure a rectangle inside this garden level for a raised or lower area, or a patio at the same height. Leave space around the edges and other levels.": "Vyměřte obdélník uvnitř této úrovně pro vyvýšené či snížené místo nebo terasu ve stejné výšce. Ponechte prostor kolem okrajů a ostatních úrovní.",
  "Width (m)": "Šířka (m)",
  "Depth (m)": "Hloubka (m)",
+ "Preview item": "Náhled objektu",
  "Preview level": "Náhled úrovně",
  "Choose a rectangle entirely inside the visible garden level, away from other levels and stairs, with a height between −3 and 3 metres.": "Vyberte obdélník celý uvnitř viditelné zahradní úrovně, mimo ostatní úrovně a schody, s výškou od −3 do 3 metrů.",
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "Umístěte vyměřené vnitřní zahradní úrovně a terasy s vlastní výškou a povrchem.",
@@ -2699,5 +2700,8 @@
  "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Více dotazů na stav zařízení a bezprostředních dotazů na počasí se zodpovídá lokálně a stav hlasu ukazuje důkazy aktivity u běhů bez textu.",
  "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Volitelné hlasové scénáře vytápění: vyslovte přesnou frázi pro nastavení zvolených teplot zón místo časového plánu.",
  "Drawn camera spots use a more reliable answer format.": "Zakreslené oblasti kamery používají spolehlivější formát odpovědi.",
- "Room navigation buttons stay responsive while the 3D house updates.": "Tlačítka pro navigaci v místnostech zůstávají funkční i při aktualizaci 3D domu."
+ "Room navigation buttons stay responsive while the 3D house updates.": "Tlačítka pro navigaci v místnostech zůstávají funkční i při aktualizaci 3D domu.",
+ "Ask several exact current questions together, or follow up with another room's temperature.": "Položte několik přesných otázek na aktuální stav najednou nebo se následně zeptejte na teplotu v jiné místnosti.",
+ "Background learning holds inaccurate local jobs back and counts actual substitutions; connection forecasts require majority evidence.": "Učení na pozadí pozastaví nepřesné místní úlohy a počítá skutečná nahrazení; předpovědi připojení vyžadují většinovou podporu v datech.",
+ "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Kontroly automatizací ověřují související změny zařízení a dekorativní předměty lze před umístěním rozměřit a zobrazit v náhledu."
 }

@@ -1978,5 +1978,7 @@
  "memory (last reported reading is stale)": "memória (az utolsó mérés elavult)",
  "Locks to check": "Ellenőrizendő zárak",
  "Armed alarms": "Élesített riasztók",
- "Linked record unavailable.": "A hivatkozott bejegyzés nem érhető el."
+ "Linked record unavailable.": "A hivatkozott bejegyzés nem érhető el.",
+ "May be reported offline again by {a}; {b} of {c} observed recovery intervals ended within 24 hours": "{a} időpontig ismét offline állapotot jelezhet; a helyreállást követő {c} megfigyelt időközből {b} 24 órán belül véget ért",
+ "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "Az eszköz korábbi ellenőrzött figyelmeztetései: {a} ismétlődés, {b} téves riasztás"
 }

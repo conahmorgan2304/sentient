@@ -1978,5 +1978,7 @@
  "memory (last reported reading is stale)": "memoria (última lectura antigua)",
  "Locks to check": "Cerraduras que revisar",
  "Armed alarms": "Alarmas armadas",
- "Linked record unavailable.": "El registro enlazado no está disponible."
+ "Linked record unavailable.": "El registro enlazado no está disponible.",
+ "May be reported offline again by {a}; {b} of {c} observed recovery intervals ended within 24 hours": "Podría volver a notificarse sin conexión antes de {a}; {b} de {c} intervalos observados tras la recuperación terminaron en 24 horas",
+ "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "Avisos anteriores comprobados para este dispositivo: {a} repeticiones, {b} falsas alarmas"
 }

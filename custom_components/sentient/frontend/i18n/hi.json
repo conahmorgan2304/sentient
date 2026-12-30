@@ -1978,5 +1978,7 @@
  "memory (last reported reading is stale)": "मेमोरी (अंतिम रीडिंग पुरानी)",
  "Locks to check": "जाँचने वाले ताले",
  "Armed alarms": "सक्रिय सुरक्षा अलार्म",
- "Linked record unavailable.": "लिंक किया गया रिकॉर्ड उपलब्ध नहीं है।"
+ "Linked record unavailable.": "लिंक किया गया रिकॉर्ड उपलब्ध नहीं है।",
+ "May be reported offline again by {a}; {b} of {c} observed recovery intervals ended within 24 hours": "{a} तक फिर से ऑफ़लाइन होने की सूचना मिल सकती है; देखे गए {c} पुनर्प्राप्ति-अंतरालों में से {b} 24 घंटे के भीतर समाप्त हुए",
+ "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "इस उपकरण की पहले जाँची गई चेतावनियाँ: {a} पुनरावृत्तियाँ, {b} झूठे अलार्म"
 }

@@ -114,3 +114,67 @@ async def test_inflight_digest_comparison_review_discarded_after_source_correcti
     assert calls == ["ai_task.cloud", "ai_task.local"]
     assert row(rt)["samples"] == 0
     assert rt.ai.background_trial.review.report("admin")["pending"] is None
+
+
+async def test_known_bad_digest_stays_on_primary_even_after_service_calibration(hass):
+    """Fast valid-format text cannot override a real evidence-check failure."""
+    rt = await ready(hass)
+    rt.timeline.add("health", "The room was at 21 degrees.")
+    calls = []
+
+    async def service(call):
+        job = call.data
+        calls.append((job["task_name"], job["entity_id"]))
+        return {"data": "The room was at 21 degrees." if job["entity_id"] == "ai_task.cloud"
+                else "The room was at 99 degrees."}
+
+    hass.services.async_register("ai_task", "generate_data", service, supports_response=SupportsResponse.ONLY)
+    await rt.upkeep.async_digest()
+    await finish(rt.ai)
+    assert row(rt)["primary_passed"] == 1 and row(rt)["candidate_passed"] == 0
+    for provider in ("ai_task.cloud", "ai_task.local"):
+        for _ in range(24):
+            rt.ai._record_outcome({"entity_id": provider, "task_name": "Sentient routing calibration"}, True, 100)
+    rt.timeline.add("health", "The room was still at 21 degrees.")
+    calls.clear()
+    assert (await rt.upkeep.async_digest())["digest"] == "The room was at 21 degrees."
+    await finish(rt.ai)
+    assert calls == [("Sentient: daily digest", "ai_task.cloud"), ("Sentient: background trial daily digest", "ai_task.local")]
+    # This does not affect another family or grant new serving authority.
+    calls.clear()
+    await rt.ai.async_call({"task_name": "Sentient: briefing", "instructions": "A short fictional briefing."})
+    assert calls == [("Sentient: briefing", "ai_task.local")]
+    usage = rt.ai.describe()["routing_usage"]
+    assert usage["today"]["replaced"] == 1 and usage["today"]["trial_calls"] == 2
+    digest = usage["by_job"]["daily digest"]["today"]
+    briefing = usage["by_job"]["briefing"]["today"]
+    assert digest["quality_deferrals"] == 1 and digest["trial_calls"] == 2 and digest["replaced"] == 0
+    assert briefing["replaced"] == briefing["zero_estimate_replacements"] == 1
+    assert not usage["billed_savings_known"]
+
+
+@pytest.mark.parametrize("change", [{"ai_routing_background_trial": False},
+                                    {"ai_routing_alternative": "ai_task.new"}])
+async def test_quality_hold_is_cleared_when_trial_disabled_or_provider_changes(hass, change):
+    from collections import deque
+    from homeassistant.util import dt as dt_util
+
+    entry = await _setup(hass, ai_task_entity="ai_task.cloud", ai_routing_enabled=True,
+                         ai_routing_alternative="ai_task.local", ai_routing_alternative_cost=0,
+                         ai_routing_primary_cost=.01, ai_routing_background_trial=True)
+    trial = entry.runtime_data.ai.background_trial
+    stamp = dt_util.utcnow().timestamp()
+    trial.rows["daily digest"] = deque([(stamp, True, None, 100)])
+    trial.checks["daily digest"] = deque([(stamp, True, False)])
+    job = {"task_name": "Sentient: daily digest"}
+    assert trial.routing_hold(job) == "guard_failed"
+    hass.config_entries.async_update_entry(entry, options={**entry.options, **change})
+    await hass.async_block_till_done()
+    current = entry.runtime_data.ai.background_trial
+    assert current.routing_hold(job) is None
+    assert not current.quality_holds and not current.rows and not current.checks
+    saved = current.saved()
+    if "ai_routing_background_trial" in change:
+        assert saved is None
+    else:
+        assert saved["profile"][1] == "ai_task.new" and not saved["quality_holds"]

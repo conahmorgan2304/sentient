@@ -2493,6 +2493,7 @@
  "Measure a rectangle inside this garden level for a raised or lower area, or a patio at the same height. Leave space around the edges and other levels.": "এই স্তরের ভেতরে উঁচু বা নিচু জায়গা কিংবা একই উচ্চতার প্যাটিওর জন্য একটি আয়তক্ষেত্র মাপুন। প্রান্ত ও অন্যান্য স্তরের চারপাশে জায়গা রাখুন।",
  "Width (m)": "প্রস্থ (মি)",
  "Depth (m)": "গভীরতা (মি)",
+ "Preview item": "আইটেমের পূর্বরূপ",
  "Preview level": "স্তরের পূর্বরূপ",
  "Choose a rectangle entirely inside the visible garden level, away from other levels and stairs, with a height between −3 and 3 metres.": "দৃশ্যমান বাগানের স্তরের সম্পূর্ণ ভেতরে, অন্য স্তর ও সিঁড়ি থেকে দূরে −3 থেকে 3 মিটার উচ্চতার একটি আয়তক্ষেত্র বেছে নিন।",
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "স্বতন্ত্র উচ্চতা ও মাটির আবরণসহ মাপা অভ্যন্তরীণ বাগানের স্তর ও প্যাটিও স্থাপন করুন।",
@@ -2699,5 +2700,8 @@
  "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "আরও ডিভাইসের অবস্থার প্রশ্ন ও ঠিক পরের আবহাওয়ার প্রশ্নের উত্তর স্থানীয়ভাবে দেওয়া হয়, এবং ভয়েস হেলথ লেখাহীন রানের সক্রিয়তার প্রমাণ দেখায়।",
  "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "ঐচ্ছিক ভয়েস হিটিং দৃশ্য: সময়সূচির বদলে সঠিক বাক্য বলে নির্বাচিত জোনের তাপমাত্রা নির্ধারণ করুন।",
  "Drawn camera spots use a more reliable answer format.": "ক্যামেরায় আঁকা এলাকাগুলিতে আরও নির্ভরযোগ্য উত্তর বিন্যাস ব্যবহার করা হয়।",
- "Room navigation buttons stay responsive while the 3D house updates.": "3D বাড়ি আপডেট হওয়ার সময়ও ঘরে যাওয়ার বোতামগুলি কাজ করে।"
+ "Room navigation buttons stay responsive while the 3D house updates.": "3D বাড়ি আপডেট হওয়ার সময়ও ঘরে যাওয়ার বোতামগুলি কাজ করে।",
+ "Ask several exact current questions together, or follow up with another room's temperature.": "বর্তমান অবস্থা নিয়ে একসঙ্গে কয়েকটি নির্দিষ্ট প্রশ্ন করুন, অথবা অন্য ঘরের তাপমাত্রা জানতে চান।",
+ "Background learning holds inaccurate local jobs back and counts actual substitutions; connection forecasts require majority evidence.": "পটভূমির শেখার প্রক্রিয়া ভুল স্থানীয় কাজ আটকে রাখে ও প্রকৃত প্রতিস্থাপন গুনে রাখে; সংযোগের পূর্বাভাসে সংখ্যাগরিষ্ঠ প্রমাণ লাগে।",
+ "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "অটোমেশন পর্যালোচনা সংশ্লিষ্ট ডিভাইসের পরিবর্তন যাচাই করে এবং সাজসজ্জার জিনিস রাখার আগে আকার নির্ধারণ ও প্রিভিউ করা যায়।"
 }

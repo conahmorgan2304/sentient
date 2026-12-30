@@ -2868,8 +2868,20 @@
         ? `<small>${esc(sentence("24-hour forecasts checked against health reports: {a} repeated as predicted, {b} false alarms, {c} missed repeats, {d} correctly clear, {e} unverified", ...outcomes))}</small>` : "";
       const upcoming = (Array.isArray(plan.upcoming) ? plan.upcoming : []).slice(0, 6)
         .filter(row => row && typeof row.name === "string" && Number.isFinite(Date.parse(row.through))
-          && Number.isInteger(row.samples) && row.samples >= 2)
-        .map(row => `<small>${esc(row.name)} · ${esc(sentence("May be reported offline again by {a}, based on {b} observed recovery intervals", new Date(row.through).toLocaleString(LOCALE, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: HASS.config?.time_zone }), row.samples))}</small>`).join("");
+          && Number.isInteger(row.samples) && row.samples >= 2
+          && (row.within_horizon == null || Number.isInteger(row.within_horizon)
+            && row.within_horizon > row.samples / 2 && row.within_horizon <= row.samples))
+        .map(row => {
+          const through = new Date(row.through).toLocaleString(LOCALE, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: HASS.config?.time_zone });
+          // An older backend lacks the count. Keep its cautious description, never invent evidence.
+          const prediction = row.within_horizon == null
+            ? sentence("May be reported offline again by {a}, based on {b} observed recovery intervals", through, row.samples)
+            : sentence("May be reported offline again by {a}; {b} of {c} observed recovery intervals ended within 24 hours", through, row.within_horizon, row.samples);
+          const checked = [row.checked_hits, row.checked_false_alarms];
+          const evidence = checked.every(n => Number.isInteger(n) && n >= 0) && checked.some(n => n > 0)
+            ? " · " + sentence("Earlier warnings checked for this device: {a} repeats, {b} false alarms", ...checked) : "";
+          return `<small>${esc(row.name)} · ${esc(prediction)}${esc(evidence)}</small>`;
+        }).join("");
       return upcoming || results ? `<div class="r"><ha-icon icon="mdi:lan-pending"></ha-icon><b class="wrap">${esc(T("Reported connection recurrence"))}${upcoming}${results}</b></div>` : "";
     }
 

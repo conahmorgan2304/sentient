@@ -1978,5 +1978,7 @@
  "memory (last reported reading is stale)": "메모리 (마지막 측정값이 오래됨)",
  "Locks to check": "확인이 필요한 잠금장치",
  "Armed alarms": "경계 설정된 경보",
- "Linked record unavailable.": "연결된 기록을 사용할 수 없습니다."
+ "Linked record unavailable.": "연결된 기록을 사용할 수 없습니다.",
+ "May be reported offline again by {a}; {b} of {c} observed recovery intervals ended within 24 hours": "{a}까지 다시 오프라인으로 보고될 수 있음. 관찰된 복구 후 간격 {c}개 중 {b}개가 24시간 이내에 종료됨",
+ "Earlier warnings checked for this device: {a} repeats, {b} false alarms": "이 기기의 이전 확인된 경고: 재발 {a}건, 오경보 {b}건"
 }

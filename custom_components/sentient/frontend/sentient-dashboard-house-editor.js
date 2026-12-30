@@ -10,7 +10,7 @@ import { INDOORS, OUTDOORS } from "./sentient-dashboard-house-machines.js";
 import { COLOURS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual, FENCE_HEIGHTS, fenceHeight, validFenceHeight } from "./sentient-dashboard-house-furniture.js";
 import { candidates, canWork, choices, linksOf, metersOf, starters, sunAt } from "./sentient-dashboard-house-live.js";
 import { followed, inLens, lineUp, listen } from "./sentient-dashboard-house-people.js";
-import { MAX_CORNERS, validOutline, cornersOf, flightsOf, gardenSection, gardenInset, forgetGround, groundOf, holds, inShape, outlineOf, railsOf, sideAt, split, stepChoices, stepTransitions, measuredStep, stepEditSite, edgeFenceChoices, measuredFenceWithin, waysOf, precisePieceSpot, measuredGardenCorner, applyMeasuredGardenCorner } from "./sentient-dashboard-house-ground.js";
+import { MAX_CORNERS, validOutline, cornersOf, flightsOf, gardenSection, gardenInset, forgetGround, groundOf, holds, inShape, outlineOf, railsOf, sideAt, split, stepChoices, stepTransitions, measuredStep, stepEditSite, edgeFenceChoices, measuredFenceWithin, waysOf, precisePieceSpot, preciseSizedPieceSpot, measuredGardenCorner, applyMeasuredGardenCorner } from "./sentient-dashboard-house-ground.js";
 import { EDITOR_CSS, useFont } from "./sentient-dashboard-house-style.js";
 const KINDS = [
   ["kitchen", "Kitchen"],
@@ -165,6 +165,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     roomPartPreview = null,
     gardenCornerPreview = null,
     gardenGatePreview = null,
+    piecePreview = null,
     follow = true,
     undo = [],
     redo = [],
@@ -560,19 +561,32 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if(preview){gardenGatePreview={id:o.id,r:fitGate.rect};fit=true;state=dirty()?"Not saved yet":"";tell();return draw();}
     act(()=>{o.at=fitGate.at;o.w=fitGate.w;fit=true;});
   }
-  // Only manual decorative floor pieces: ordinary live devices and the room's
-  // automatically arranged furniture keep their existing positioning workflow.
-  const precisePieceRooms=(o)=>P.items.includes(o)&&isFurniture(o)&&!canWork(o)&&!o.device&&!o.start&&o.kind!=="rug" ? here().filter(r=>!!r.out===OUTDOORS.includes(o.kind)) : [];
+  // Only manual decorative floor pieces or unlinked legacy garden structures.
+  // A shed with a mapped opening keeps its normal movement workflow; its
+  // associated opening and any live devices must never be reconfigured here.
+  const gardenStructure=o=>["shed","round"].includes(o.kind)&&!P.openings.some(q=>q.room===o.id);
+  const precisePieceRooms=(o)=>P.items.includes(o)&&(isFurniture(o)||gardenStructure(o))&&!canWork(o)&&!o.device&&!o.start&&o.kind!=="rug"
+    ? here().filter(r=>!!r.out===(OUTDOORS.includes(o.kind)||gardenStructure(o))) : [];
   function pieceControls(o) {
     const rooms=precisePieceRooms(o);
     if(!rooms.length)return "";
-    const [x,z]=middle(o.r),room=rooms.findLast(r=>holds(r,x,z))||rooms[0],number=v=>+v.toFixed(3);
-    return `<details><summary>Position precisely</summary><p>Choose a room section or garden level, then measure from its left and top edges to the centre of the item.</p>${OUTDOORS.includes(o.kind)?"":"<p>Furniture can cross a joined section of the same room if its entire footprint fits.</p>"}<div class="nums"><label>Room or garden level<select data-piece-room>${rooms.map((r,i)=>`<option value="${esc(r.id)}" ${r===room?"selected":""} data-no-i18n>${esc(label(r))}${r.of?" · "+(i+1):""}${r.out?" · "+signed(yardUp(r)):""}</option>`).join("")}</select></label><label>From left edge (m)<input data-piece-x inputmode="decimal" value="${number(x-room.r[0])}"></label><label>From top edge (m)<input data-piece-z inputmode="decimal" value="${number(z-room.r[1])}"></label></div><div class="row"><button data-e="placepiece">Place item</button></div></details>`;
+    const [x,z]=middle(o.r),room=rooms.findLast(r=>holds(r,x,z))||rooms[0],number=v=>+v.toFixed(4),
+      flat=((o.turn||0)>>1)%2,wide=o.r[flat?3:2]-o.r[flat?1:0],deep=o.r[flat?2:3]-o.r[flat?0:1];
+    return `<details><summary>Position precisely</summary><p>Choose a room section or garden level, then measure from its left and top edges to the centre of the item.</p>${room.out?"":"<p>Furniture can cross a joined section of the same room if its entire footprint fits.</p>"}<div class="nums"><label>Room or garden level<select data-piece-room>${rooms.map((r,i)=>`<option value="${esc(r.id)}" ${r===room?"selected":""} data-no-i18n>${esc(label(r))}${r.of?" · "+(i+1):""}${r.out?" · "+signed(yardUp(r)):""}</option>`).join("")}</select></label><label>From left edge (m)<input data-piece-x inputmode="decimal" value="${number(x-room.r[0])}"></label><label>From top edge (m)<input data-piece-z inputmode="decimal" value="${number(z-room.r[1])}"></label><label>Width (m)<input data-piece-w inputmode="decimal" value="${number(wide)}"></label>${o.kind==="round"?"":`<label>Depth (m)<input data-piece-d inputmode="decimal" value="${number(deep)}"></label>`}</div><div class="row"><button data-e="preview-piece">Preview item</button><button data-e="placepiece">Place item</button></div></details>`;
   }
-  function placePiece(o) {
-    const room=byId(q$("[data-piece-room]").value),text=(key)=>q$(key).value.trim().replace(",","."),x=text("[data-piece-x]"),z=text("[data-piece-z]"),
-      obstacles=[...standing(),...P.items.filter(q=>!isFurniture(q)),...P.stairs],r=x&&z&&precisePieceRooms(o).includes(room)&&precisePieceSpot(P,room,o,+x,+z,obstacles,room.out?ground():null);
-    if(!r) {state="The item needs a clear space within the selected room or level.";return tell();}
+  function placePiece(o,preview=false) {
+    const room=byId(q$("[data-piece-room]")?.value),number=key=>{const text=q$(key)?.value.trim().replace(",",".");return text?+text:NaN;},
+      x=number("[data-piece-x]"),z=number("[data-piece-z]"),w=number("[data-piece-w]"),d=o.kind==="round"?w:number("[data-piece-d]");
+    piecePreview=null;
+    const obstacles=[...standing(),...P.items.filter(q=>!isFurniture(q)),...P.stairs],
+      flat=((o.turn||0)>>1)%2,wide=o.r[flat?3:2]-o.r[flat?1:0],deep=o.r[flat?2:3]-o.r[flat?0:1],
+      unchanged=Math.abs(w-wide)<.000051&&Math.abs(d-deep)<.000051,
+      G=room?.out?ground():null,
+      r=precisePieceRooms(o).includes(room)&&(unchanged
+        ? precisePieceSpot(P,room,o,x,z,obstacles,G)
+        : preciseSizedPieceSpot(P,room,o,x,z,w,d,least(o),obstacles,G));
+    if(!r) {state="The item needs a clear space within the selected room or level.";tell();return draw();}
+    if(preview){piecePreview={id:o.id,r,turn:o.turn||0};fit=true;state=dirty()?"Not saved yet":"";tell();return draw();}
     act(()=>{o.r=r;});
   }
   /* the blinds, curtains and garage doors the house may show */
@@ -609,7 +623,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
 
   /* ---------- Keeping it ---------- */
   const mark = () => {
-    insetPreview=null;roomPartPreview=null;gardenCornerPreview=null;gardenGatePreview=null;
+    insetPreview=null;roomPartPreview=null;gardenCornerPreview=null;gardenGatePreview=null;piecePreview=null;
     if(fencePicking) {fencePicking.index=null;fencePicking.measured=null;}
     if(stepPicking) stepPicking.measured=null;
     before ??= JSON.stringify(P);
@@ -1196,6 +1210,10 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if(gardenGatePreview&&mode==="doors"&&cur?.id===gardenGatePreview.id) g+=box(gardenGatePreview.r,"it sel",'data-garden-gate-preview="" style="stroke-dasharray:5 3;pointer-events:none"');
     if(gardenCornerPreview&&mode==="rooms"&&cur?.id===gardenCornerPreview.id) g+='<g data-garden-corner-preview="" style="stroke-dasharray:5 3;pointer-events:none">'+plot(gardenCornerPreview,"it sel")+'</g>';
     if(roomPartPreview&&mode==="rooms"&&cur?.id===roomPartPreview.id) g+=box(roomPartPreview.r,"it sel",'data-roompart-preview="" style="stroke-dasharray:5 3;pointer-events:none"');
+    if(piecePreview&&["furniture","things"].includes(mode)&&cur?.id===piecePreview.id) {
+      const [x,z]=middle(piecePreview.r),rotation=piecePreview.turn%2?` transform="rotate(45 ${X(x)} ${Y(z)})"`:"";
+      g+=box(piecePreview.r,"it sel",'data-piece-preview="" style="stroke-dasharray:5 3;pointer-events:none"'+rotation);
+    }
     if(insetPreview&&mode==="rooms"&&cur?.id===insetPreview.id) g+=box(insetPreview.r,"it sel",'data-inset-preview="" style="stroke-dasharray:5 3;pointer-events:none"');
     const fence=fencePicking?.measured||fencePicking?.choices[fencePicking.index];
     if(fence&&mode==="rooms"&&cur?.id===fencePicking.id) {
@@ -1464,7 +1482,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
 
   function panel() {
     if (!on) return;
-    insetPreview=null;roomPartPreview=null;gardenCornerPreview=null;gardenGatePreview=null;
+    insetPreview=null;roomPartPreview=null;gardenCornerPreview=null;gardenGatePreview=null;piecePreview=null;
     if (marking && sel?.id !== marking.id) stopMarking();
     const o = find(sel);
     if (cornerRoom !== o?.id || mode !== "rooms") cornerRoom = null;
@@ -1519,7 +1537,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     } else if (sel.t === "item" && o.kind === "steps")
       h = `<p class="big">Steps</p><p>Put them where higher and lower ground meet. They go up to the higher side by themselves.</p><div class="nums"><label>Shape<select data-s="bend">${LOOKS.steps.map(([k, n]) => `<option value="${k}" ${(o.bend || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Handrail<select data-s="rail">${LOOKS.rail.map(([k, n]) => `<option value="${k}" ${(o.rail || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label></div><div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${num("d", "Front to back", o.r[3] - o.r[1])}</div><div class="row">${o.bend ? `<button data-e="turnround">Turn them the other way</button>` : ""}${bin("Remove")}</div>${stepEditControls(o)}`;
     else if (sel.t === "item")
-      h = `${named(o.name, "Name")}<div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${o.kind === "round" || o.kind === "pond" ? "" : num("d", "Front to back", o.r[3] - o.r[1])}</div>${worksWith(o)}${rules(deviceOf(o))}<div class="row">${bin("Remove")}</div>`;
+      h = `${named(o.name, "Name")}<div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${o.kind === "round" || o.kind === "pond" ? "" : num("d", "Front to back", o.r[3] - o.r[1])}</div>${worksWith(o)}${rules(deviceOf(o))}${pieceControls(o)}<div class="row">${bin("Remove")}</div>`;
     else if (sel.t === "stairs")
       h = `<p class="big">Stairs</p><p>The arrow points the way up.</p>${(() => {
         const leg = flightsOf(P.stairs).find((q) => q.whole === o)?.leg;
@@ -2420,6 +2438,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       "set-fence-height": () => setFenceHeight(o),
       "reset-fence-height": () => setFenceHeight(o,true),
       twist: () => act(() => turned(claim(o))),
+      "preview-piece": () => placePiece(o,true),
       placepiece: () => placePiece(o),
       twin: () => act(() => another(o.kind, o.r[2] - o.r[0], o.r[3] - o.r[1], o.turn,o.height)),
       usual: () =>
@@ -2547,6 +2566,11 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   function typed(e) {
     const x = e.target,
       o = find(sel);
+    if(["pieceRoom","pieceX","pieceZ","pieceW","pieceD"].some(k=>x.dataset[k]!==undefined)) {
+      if(piecePreview){piecePreview=null;draw();}
+      // A new room selection is handled by chosen() below to set its centre.
+      if(x.dataset.pieceRoom===undefined)return;
+    }
     if(x.dataset.measuredFence!==undefined){if(fencePicking?.measured){clearMeasuredFence();draw();}return;}
     if (x.dataset.measuredStep!==undefined) {if(stepPicking?.measured){stepPicking.measured=null;draw();}return;}
     if (x.dataset.gardenGate!==undefined) {if(gardenGatePreview){gardenGatePreview=null;draw();}return;}
@@ -2567,6 +2591,11 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   function chosen(e) {
     const x = e.target,
       o = find(sel);
+    if(["pieceRoom","pieceX","pieceZ","pieceW","pieceD"].some(k=>x.dataset[k]!==undefined)) {
+      if(piecePreview){piecePreview=null;draw();}
+      // A new room selection is handled by chosen() below to set its centre.
+      if(x.dataset.pieceRoom===undefined)return;
+    }
     if(x.dataset.measuredFence!==undefined){if(fencePicking?.measured){clearMeasuredFence();draw();}return;}
     if (x.dataset.measuredStep!==undefined) {if(x.dataset.measuredStep==="transition")return chooseMeasuredStep(x.value);if(stepPicking?.measured){stepPicking.measured=null;draw();}return;}
     if (x.dataset.gardenGate!==undefined) {if(gardenGatePreview){gardenGatePreview=null;draw();}return;}
