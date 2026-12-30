@@ -2465,5 +2465,10 @@
  "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "{a} sem ação · {b} ações/ferramentas não suportadas ou múltiplas · {c} resultado não verificado",
  "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "Reflexos mostra por que motivo as verificações de aprendizagem no percurso de IA cumpriram ou não os requisitos, separando confirmações verificadas dos atalhos aprendidos.",
  "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "Pergunte quando o sensor de movimento de uma divisão identificada pelo nome registou movimento pela última vez, sem adivinhar quem lá estava.",
- "Keep hidden cameras and light positions in place when reshaping a garden.": "Mantenha as câmaras ocultas e as posições das luzes ao alterar a forma de um jardim."
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "Mantenha as câmaras ocultas e as posições das luzes ao alterar a forma de um jardim.",
+ "Choose an adjoining section to join without moving its fittings.": "Escolha uma secção adjacente para unir sem mover os seus equipamentos.",
+ "Join rectangular sections": "Unir secções retangulares",
+ "Join adjacent rectangular room sections again without moving fittings or furniture.": "Una novamente secções retangulares adjacentes de uma divisão sem mover instalações ou móveis.",
+ "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "As pré-visualizações de alterações de automatizações comparam ambas as regras com o mesmo histórico guardado, separando as evidências desconhecidas.",
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Pergunte se o aquecimento está efetivamente ativo; a contagem de testes da IA local reflete agora as tarefas efetivamente enviadas."
 }

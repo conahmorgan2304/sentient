@@ -2465,5 +2465,10 @@
  "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "{a} कोई कार्रवाई नहीं · {b} असमर्थित या अनेक कार्रवाइयाँ/टूल · {c} असत्यापित परिणाम",
  "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "Reflexes दिखाता है कि एआई-पथ की सीखने संबंधी जाँचें क्यों पात्र थीं या नहीं, और सत्यापित रसीदों को सीखे गए शॉर्टकट से अलग रखता है।",
  "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "पूछें कि नाम से बताए गए कमरे के गति सेंसर ने आखिरी बार कब गति दर्ज की, यह अनुमान लगाए बिना कि वहाँ कौन था।",
- "Keep hidden cameras and light positions in place when reshaping a garden.": "बगीचे का आकार बदलते समय छिपे हुए कैमरों और रोशनी की स्थितियाँ बनाए रखें।"
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "बगीचे का आकार बदलते समय छिपे हुए कैमरों और रोशनी की स्थितियाँ बनाए रखें।",
+ "Choose an adjoining section to join without moving its fittings.": "साज-सामान हटाए बिना जोड़ने के लिए पास वाला हिस्सा चुनें।",
+ "Join rectangular sections": "आयताकार हिस्सों को जोड़ें",
+ "Join adjacent rectangular room sections again without moving fittings or furniture.": "साज-सामान या फ़र्नीचर हटाए बिना पास-पास के आयताकार कमरे के हिस्सों को फिर जोड़ें।",
+ "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "ऑटोमेशन बदलाव का पूर्वावलोकन दोनों नियमों को उसी सहेजे गए इतिहास पर तुलना करता है और अज्ञात प्रमाण अलग रखता है।",
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "पूछें कि हीटिंग सच में चल रही है या नहीं; स्थानीय AI परीक्षणों की गिनती अब वास्तव में भेजे गए काम दिखाती है।"
 }

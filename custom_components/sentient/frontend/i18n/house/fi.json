@@ -2465,5 +2465,10 @@
  "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "{a} ei toimintoa · {b} tukemattomia tai useita toimintoja/työkaluja · {c} vahvistamaton tulos",
  "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "Refleksit näyttää, miksi tekoälypolun oppimistarkistukset kelpasivat tai eivät kelvanneet, ja erottaa vahvistetut kuittaukset opituista oikopoluista.",
  "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "Kysy, milloin nimetyn huoneen liikeanturi viimeksi havaitsi liikettä, arvailematta, kuka siellä oli.",
- "Keep hidden cameras and light positions in place when reshaping a garden.": "Säilytä piilotettujen kameroiden ja valaisimien sijainnit, kun muokkaat puutarhan muotoa."
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "Säilytä piilotettujen kameroiden ja valaisimien sijainnit, kun muokkaat puutarhan muotoa.",
+ "Choose an adjoining section to join without moving its fittings.": "Valitse viereinen osa yhdistettäväksi siirtämättä sen varusteita.",
+ "Join rectangular sections": "Yhdistä suorakulmaiset osat",
+ "Join adjacent rectangular room sections again without moving fittings or furniture.": "Yhdistä vierekkäiset suorakulmaiset huoneen osat uudelleen siirtämättä varusteita tai huonekaluja.",
+ "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "Automaation muokkauksen esikatselu vertaa molempia sääntöjä samaan tallennettuun historiaan ja erottaa tuntemattomat havainnot.",
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Kysy, onko lämmitys todella käynnissä; paikallisten tekoälykokeiden määrät perustuvat nyt todellisiin lähetettyihin tehtäviin."
 }

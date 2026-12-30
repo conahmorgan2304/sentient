@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.26.0": [
+        "Join adjacent rectangular room sections again without moving fittings or furniture.",
+        "Automation edit previews compare both rules against the same retained history, separating unknown evidence.",
+        "Ask if heating is actually active; local AI trial counts now reflect real dispatches.",
+    ],
     "2.25.0": [
         "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.",
         "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.",

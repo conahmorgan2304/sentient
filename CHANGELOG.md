@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.26.0
+
+- **Paired automation rehearsal:** compare the original editor-managed automation and its proposed revision against one fixed, bounded retained-history sample. Confirm the original fingerprint, current permissions and exact sources before and after sampling; keep hypothetical trigger moments, blocked conditions, unknown evidence and retained outcomes separate. Do not execute either rule or claim a historical revision, device success or certified improvement. Existing confirmation and undo remain.
+- **Actual heating activity:** answer exact current heating-activity questions locally from a fresh authorised thermostat HVAC-action report, distinguishing active heating from enabled, idle, cooling or off modes. Missing, inconsistent, private or stale reports remain unknown; a sensor report is not proof of physical heat. Ordinary mode and target answers remain.
+- **Granite trial accounting:** count optional background comparisons when the AI service is actually dispatched, not while queued. Recheck current day, budget, selection, privacy, foreground and resource eligibility before dispatch; cancelled undispatched work neither consumes allowance nor imposes a recovery delay. Dispatched attempts and recovery retain their existing meaning. No promotion, extra AI call or new setting.
+- **Join 3D room sections:** safely rejoin fully aligned same-room rectangular sections while preserving existing furniture, openings, sensor links and visible/hidden fittings in world coordinates. Reject nonrectangular, conflicting or blocked joins. Retain main room identity, undo, save and reopen, without migration or automatic changes.
+
 ## 2.25.0
 
 - **Reflexes learning evidence:** show administrator-only bounded anonymous aggregate reasons why actual AI-path Assist learning checks qualify or do not. Separate verified receipts, pending correction window and learned shortcuts; never retain text, identities, entities, rooms or timestamps in the counters. Existing privacy/guest/disable/clear gates apply and no trial is promoted or served. No extra model or service call.

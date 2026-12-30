@@ -2465,5 +2465,10 @@
  "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "{a} không có hành động · {b} hành động/công cụ không được hỗ trợ hoặc nhiều hơn một · {c} kết quả chưa xác minh",
  "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "Phản xạ cho biết vì sao các bước kiểm tra học tập trên tuyến AI đủ hoặc không đủ điều kiện, tách kết quả đã xác minh khỏi lối tắt đã học.",
  "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "Hỏi khi nào cảm biến chuyển động trong phòng được nêu tên lần cuối ghi nhận chuyển động, không phỏng đoán ai đã ở đó.",
- "Keep hidden cameras and light positions in place when reshaping a garden.": "Giữ nguyên vị trí camera ẩn và đèn khi thay đổi hình dạng khu vườn."
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "Giữ nguyên vị trí camera ẩn và đèn khi thay đổi hình dạng khu vườn.",
+ "Choose an adjoining section to join without moving its fittings.": "Chọn một phần liền kề để gộp mà không di chuyển các thiết bị đã lắp đặt.",
+ "Join rectangular sections": "Gộp các phần hình chữ nhật",
+ "Join adjacent rectangular room sections again without moving fittings or furniture.": "Gộp lại các phần phòng hình chữ nhật liền kề mà không di chuyển thiết bị hoặc đồ nội thất.",
+ "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "Bản xem trước chỉnh sửa tự động hóa so sánh cả hai quy tắc với cùng lịch sử đã lưu, tách riêng bằng chứng chưa biết.",
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Hỏi xem hệ thống sưởi có thực sự hoạt động không; số lần thử AI cục bộ hiện phản ánh các tác vụ thực sự được gửi."
 }

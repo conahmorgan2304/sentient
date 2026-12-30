@@ -391,3 +391,98 @@ async def test_foreground_count_reentrant_concurrent_and_exception_safe(hass):
     hass.states.async_set("assist_satellite.room", "idle")
     assert not gate._voice_active()
     await gate.async_flush()
+
+
+async def test_queued_trial_cancelled_before_dispatch_preserves_allowance_and_slot(hass):
+    from custom_components.sentient.background_trial import CONF_TRIAL_DAILY_LIMIT
+
+    gate, rt = setup(hass, **{CONF_TRIAL_DAILY_LIMIT: 1})
+    with patch("custom_components.sentient.llm_api._runtime", return_value=rt), \
+            patch.object(gate, "_async_service", AsyncMock(return_value=MATCH)) as call:
+        gate.background_trial.consider(JOB, PRIMARY)
+        assert gate.background_trial.task is not None
+        assert gate.background_trial.report()["attempts_today"] == 0
+        with gate.foreground_turn():
+            await finish(gate)
+            assert not gate._routing_alternative_busy
+        assert not gate.background_trial.recovery_until
+        assert gate.service_attempts == 0
+        assert gate.describe()["routing_usage"]["today"]["trial_calls"] == 0
+        call.assert_not_awaited()
+        gate.background_trial.consider(JOB, PRIMARY)
+        await finish(gate)
+        call.assert_awaited_once()
+    assert gate.background_trial.report()["attempts_today"] == gate.service_attempts == 1
+    assert gate.describe()["routing_usage"]["today"]["trial_calls"] == 1
+    await gate.async_flush()
+
+
+@pytest.mark.parametrize("race", ["budget", "provider", "satellite", "guest", "daily_limit"])
+async def test_trial_rechecks_eligibility_after_queue_before_dispatch(hass, race):
+    from custom_components.sentient.background_trial import CONF_TRIAL_DAILY_LIMIT
+
+    gate, rt = setup(hass, daily_ai_limit=1)
+    with patch("custom_components.sentient.llm_api._runtime", return_value=rt), \
+            patch.object(gate, "_async_service", AsyncMock(return_value=MATCH)) as call:
+        gate.background_trial.consider(JOB, PRIMARY)
+        if race == "budget":
+            assert gate.spend("ordinary job")
+        elif race == "provider":
+            hass.states.async_set("ai_task.local", "unavailable")
+        elif race == "satellite":
+            hass.states.async_set("assist_satellite.room", "listening")
+        elif race == "guest":
+            rt.speech.guest_mode = True
+        else:
+            # The caller can change limits without changing the provider pair.
+            gate.background_trial.attempts = 1
+            gate.options[CONF_TRIAL_DAILY_LIMIT] = 1
+        await finish(gate)
+        call.assert_not_awaited()
+    assert gate.background_trial.report()["attempts_today"] == int(race == "daily_limit")
+    assert gate.service_attempts == 0
+    assert gate.describe()["routing_usage"]["today"]["trial_calls"] == 0
+    assert gate.background_trial.task is None and not gate._routing_alternative_busy
+    await gate.async_flush()
+
+
+async def test_trial_counts_dispatch_on_current_day_not_queued_day(hass, freezer):
+    from datetime import timedelta
+    from custom_components.sentient.background_trial import CONF_TRIAL_DAILY_LIMIT
+
+    gate, rt = setup(hass, **{CONF_TRIAL_DAILY_LIMIT: 2})
+    with patch("custom_components.sentient.llm_api._runtime", return_value=rt), \
+            patch.object(gate, "_async_service", AsyncMock(return_value=MATCH)) as call:
+        gate.background_trial.consider(JOB, PRIMARY)
+        await finish(gate)
+        assert gate.background_trial.report()["attempts_today"] == 1
+        gate.background_trial.consider(JOB, PRIMARY)
+        freezer.tick(timedelta(days=1))
+        await finish(gate)
+        assert call.await_count == 2
+    assert gate.background_trial.report()["attempts_today"] == 1
+    assert gate.service_attempts == 1 and gate.describe()["routing_usage"]["today"]["trial_calls"] == 1
+    assert gate.background_trial.saved()["day"] == gate.day
+    await gate.async_flush()
+
+
+async def test_trial_cancelled_after_dispatch_keeps_attempt_and_recovery(hass):
+    gate, rt = setup(hass)
+    started = asyncio.Event()
+
+    async def service(data):
+        started.set()
+        await asyncio.Future()
+
+    with patch("custom_components.sentient.llm_api._runtime", return_value=rt), \
+            patch.object(gate, "_async_service", AsyncMock(side_effect=service)) as call:
+        gate.background_trial.consider(JOB, PRIMARY)
+        await started.wait()
+        with gate.foreground_turn():
+            await finish(gate)
+        call.assert_awaited_once()
+    assert gate.background_trial.report()["attempts_today"] == gate.service_attempts == 1
+    assert gate.describe()["routing_usage"]["today"]["trial_calls"] == 1
+    assert gate.background_trial.recovery_until > 0
+    assert not gate.background_trial.report()["jobs"] and not gate._routing_alternative_busy
+    await gate.async_flush()

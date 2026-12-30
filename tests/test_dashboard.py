@@ -708,3 +708,30 @@ def test_precise_decoration_coordinates_round_trip_without_changing_linked_devic
         ],
     }
     assert clean_plan(plan) == plan
+
+
+def test_joined_rectangular_sections_round_trip_keeps_links_and_room_identity():
+    plan = {
+        "floors": [{"id": "f0", "name": "Ground"}],
+        "rooms": [
+            {"id": "main", "name": "Living room", "f": 0, "r": [0, 0, 8, 4], "kind": "living", "area": "living", "own": 1},
+            {"id": "part", "name": "Living room", "f": 0, "r": [4, 4, 8, 7], "kind": "none", "of": "main"},
+            {"id": "hall", "name": "Hall", "f": 0, "r": [-4, 0, 0, 4], "kind": "none"},
+        ],
+        "openings": [
+            {"id": "door", "name": "Back door", "room": "main", "side": "E", "at": .5, "w": 1, "door": 1, "sensor": "binary_sensor.back"},
+            {"id": "window", "name": "Window", "room": "main", "side": "N", "at": .75, "w": 1, "blind": "roller", "cover": "cover.blind"},
+        ],
+        "stairs": [],
+        "items": [
+            {"id": "rack", "kind": "shoerack", "f": 0, "r": [6, 1, 7, 2]},
+            {"id": "tv", "kind": "tv", "f": 0, "r": [1, .4, 2.4, .8], "device": "media_player.living"},
+        ],
+        "places": {
+            "camera.hidden": {"room": "main", "p": [.75, .25], "h": 2.4, "wide": 90, "far": 5, "aim": 180,
+                              "lenses": "beside", "aim2": 90, "wide2": 75, "tilt2": 35},
+            "light.living": {"room": "hall", "p": [.5, .5], "area": "living", "also": [{"room": "main", "p": [.75, .75]}]},
+        },
+        "hidden": ["camera.hidden", "light.living"],
+    }
+    assert clean_plan(plan) == plan

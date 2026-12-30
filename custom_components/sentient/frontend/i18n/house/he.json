@@ -2465,5 +2465,10 @@
  "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "{a} ללא פעולה · {b} פעולות או כלים לא נתמכים או מרובים · {c} תוצאה לא מאומתת",
  "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "רפלקסים מציגים מדוע בדיקות הלמידה במסלול הבינה המלאכותית התאימו או לא התאימו, ומפרידים בין אישורים מאומתים לקיצורי דרך שנלמדו.",
  "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "שאלו מתי חיישן התנועה בחדר שצוין בשמו רשם תנועה בפעם האחרונה, בלי לנחש מי היה שם.",
- "Keep hidden cameras and light positions in place when reshaping a garden.": "שמרו על מיקומן של מצלמות מוסתרות ושל תאורה בעת שינוי צורת הגינה."
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "שמרו על מיקומן של מצלמות מוסתרות ושל תאורה בעת שינוי צורת הגינה.",
+ "Choose an adjoining section to join without moving its fittings.": "בחרו מקטע סמוך לאיחוד בלי להזיז את האביזרים שבו.",
+ "Join rectangular sections": "איחוד מקטעים מלבניים",
+ "Join adjacent rectangular room sections again without moving fittings or furniture.": "אחדו שוב מקטעים מלבניים סמוכים בחדר בלי להזיז אביזרים או רהיטים.",
+ "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "תצוגה מקדימה של עריכת אוטומציה משווה את שני הכללים מול אותה היסטוריה שנשמרה, ומפרידה ראיות לא ידועות.",
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "שאלו אם החימום פועל בפועל; ספירת ניסויי הבינה המלאכותית המקומית משקפת עכשיו משימות שנשלחו בפועל."
 }

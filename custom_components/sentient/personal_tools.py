@@ -166,7 +166,14 @@ class EditAutomationTool(_Tool):
         from .automation_review import async_read, async_replace, candidate, resolve
         from .skills import async_activate, async_check_automation, automation_fingerprint, describe_automation
 
+        from .request_evidence import privacy_stamp
+
         rt = await _automation_account(hass, llm_context)
+        options, stamp = rt.options, privacy_stamp(rt)
+        context = llm_context.context
+        user_id = context.user_id
+        owner = _owner(llm_context)
+        prior_pending = rt.automation_pending.get(owner)
         args = tool_input.tool_args
         state = resolve(hass, args["automation"])
         item_id = state.attributes.get("id")
@@ -180,11 +187,62 @@ class EditAutomationTool(_Tool):
         before = automation_fingerprint(old)
         request = {"edit": item_id, "original": before, "changes": args["changes"]}
         if not args["confirm"]:
-            _propose_automation(rt, llm_context, request)
+            from homeassistant.auth.permissions.const import POLICY_READ
+            from homeassistant.helpers import entity_registry
+
+            from .evidence import visible_for_monitoring
+            from .llm_api import _exposed
+            from .presence import area_of
+            from .room_heating_history import _private_area
+
             care = getattr(rt, "automation_care", None)
+            bindings = {}
+
+            def current_request_allowed():
+                return (_runtime(hass) is rt and rt.options is options and context.user_id == user_id
+                        and rt.options.get("automation_review") and privacy_stamp(rt) == stamp
+                        and rt.automation_pending.get(owner) is prior_pending
+                        and not _household_private(hass, llm_context))
+
+            async def permit(entities):
+                if not current_request_allowed() or care is None or not care.enabled:
+                    return False
+                user = await hass.auth.async_get_user(user_id)
+                if not current_request_allowed() or not care.enabled or not (user and user.is_active and user.is_admin):
+                    return False
+                registry = entity_registry.async_get(hass)
+                for entity in entities:
+                    entry, observed = registry.async_get(entity), hass.states.get(entity)
+                    if (not user.permissions.check_entity(entity, POLICY_READ) or not _exposed(hass, entity)
+                            or entry is None or entry.disabled_by or entry.hidden_by or observed is None
+                            or not visible_for_monitoring(observed, True) or _private_area(rt, area_of(hass, entity))
+                            or isinstance(observed.attributes.get("entity_id"), (list, tuple))):
+                        return False
+                    binding = (entry.id, entry.platform, entry.unique_id, entry.config_entry_id, entry.created_at)
+                    if bindings.setdefault(entity, binding) != binding:
+                        return False
+                return True
+
+            if not current_request_allowed():
+                return {"error": "The automation setup changed; read it back again."}
+            preview = await care.async_preview(config, item_id, original=old, permit=permit) if care is not None else {}
+            if await _automation_account(hass, llm_context) is not rt or not current_request_allowed():
+                return {"error": "The automation setup changed; read it back again."}
+            # An optional read must never re-establish a proposal after privacy
+            # was cleared, or disclose observations from an inaccessible source.
+            if (paired := preview.get("paired_rehearsal")) and paired.get("status") == "observed_hypotheticals":
+                from .skills import referenced_entities
+                try:
+                    latest = await async_read(hass, item_id)
+                except Exception:  # noqa: BLE001 - optional read, never expose raw file errors
+                    latest = None
+                if (latest is None or automation_fingerprint(latest) != before
+                        or not await permit(sorted(referenced_entities(old) | referenced_entities(config)))):
+                    return {"error": "The automation review access or editor revision changed; read it back again."}
+            _propose_automation(rt, llm_context, request)
             return {"automation": state.name, "changes": args["changes"],
                     "read_back": describe_automation(config), "next": "Read this back and end by asking 'Shall I save it?'. Save it only after a yes in their next turn.",
-                    **(await care.async_preview(config, item_id) if care is not None else {})}
+                    **preview}
         if why := _confirmed_automation(rt, llm_context, request):
             return {"error": why}
         care = getattr(rt, "automation_care", None)

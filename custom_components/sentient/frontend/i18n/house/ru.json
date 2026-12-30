@@ -2465,5 +2465,10 @@
  "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "{a} без действия · {b} неподдерживаемые или множественные действия/инструменты · {c} неподтверждённый результат",
  "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "Рефлексы показывают, почему проверки обучения на пути ИИ соответствовали условиям или нет, отделяя подтверждённые результаты от выученных быстрых команд.",
  "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "Спросите, когда датчик движения в указанной по имени комнате последний раз зарегистрировал движение, не гадая, кто там был.",
- "Keep hidden cameras and light positions in place when reshaping a garden.": "Сохраняйте расположение скрытых камер и светильников при изменении формы сада."
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "Сохраняйте расположение скрытых камер и светильников при изменении формы сада.",
+ "Choose an adjoining section to join without moving its fittings.": "Выберите соседнюю часть для объединения без перемещения её оборудования.",
+ "Join rectangular sections": "Объединить прямоугольные части",
+ "Join adjacent rectangular room sections again without moving fittings or furniture.": "Вновь объединяйте соседние прямоугольные части комнаты, не перемещая оборудование и мебель.",
+ "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "Предпросмотр изменений автоматизаций сравнивает оба правила на одной сохранённой истории, отделяя неизвестные данные.",
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Спросите, действительно ли работает отопление; счётчики испытаний локального ИИ теперь отражают реально отправленные задания."
 }

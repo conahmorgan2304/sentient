@@ -2465,5 +2465,10 @@
  "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "{a} χωρίς ενέργεια · {b} μη υποστηριζόμενες ή πολλαπλές ενέργειες/εργαλεία · {c} μη επαληθευμένο αποτέλεσμα",
  "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "Τα αντανακλαστικά δείχνουν γιατί οι έλεγχοι μάθησης στη διαδρομή AI πληρούσαν ή όχι τις προϋποθέσεις, διαχωρίζοντας τις επαληθευμένες αποδείξεις από τις συντομεύσεις που έμαθαν.",
  "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "Ρωτήστε πότε ο αισθητήρας κίνησης ενός ονομαστικά καθορισμένου δωματίου κατέγραψε τελευταία φορά κίνηση, χωρίς εικασίες για το ποιος βρισκόταν εκεί.",
- "Keep hidden cameras and light positions in place when reshaping a garden.": "Διατηρήστε τις κρυφές κάμερες και τις θέσεις φωτισμού στη θέση τους όταν αλλάζετε το σχήμα ενός κήπου."
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "Διατηρήστε τις κρυφές κάμερες και τις θέσεις φωτισμού στη θέση τους όταν αλλάζετε το σχήμα ενός κήπου.",
+ "Choose an adjoining section to join without moving its fittings.": "Επιλέξτε ένα γειτονικό τμήμα για συνένωση χωρίς να μετακινήσετε τον εξοπλισμό του.",
+ "Join rectangular sections": "Συνένωση ορθογώνιων τμημάτων",
+ "Join adjacent rectangular room sections again without moving fittings or furniture.": "Συνενώστε ξανά γειτονικά ορθογώνια τμήματα δωματίων χωρίς να μετακινείτε εξοπλισμό ή έπιπλα.",
+ "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "Η προεπισκόπηση επεξεργασίας αυτοματισμών συγκρίνει τους δύο κανόνες με το ίδιο αποθηκευμένο ιστορικό, διαχωρίζοντας τα άγνωστα στοιχεία.",
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "Ρωτήστε αν η θέρμανση λειτουργεί πραγματικά· οι μετρήσεις δοκιμών τοπικής AI αντικατοπτρίζουν πλέον τις εργασίες που αποστέλλονται πραγματικά."
 }

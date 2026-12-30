@@ -2609,3 +2609,78 @@ test("when a removed garden corner leaves a fitting outside the box hidden and v
   await page.mouse.click(...await at(0,3));await page.mouse.click(...await at(-6,7));await ed.locator("[data-e=dropcorner]").click();
   const after=(await peek()).plan;assert.deepEqual(after.rooms[1].r,[-4,2,4,12]);assert.deepEqual(after.places["camera.hidden"].p,[0,.5]);assert.deepEqual(after.places["camera.visible"].p,[0,.5]);assert.deepEqual(after.hidden,["camera.hidden"]);
 }));
+
+test("join rectangular sections safely preserves the shared room and all fitting coordinates",async()=>{
+  const {roomJoin,applyRoomJoin,wallsOf,partOf}=await module$("plan");
+  const {usual}=await module$("furniture");
+  const a={id:"home",name:"Living room",f:0,r:[0,0,4,4],kind:"living",area:"salotto",floor:{is:"boards"}},
+    b={id:"part",name:"Living room",f:0,r:[4,0,8,4],kind:"none",of:"home",floor:{is:"boards"}},
+    c={id:"other",name:"Living room",f:0,r:[4,4,8,7],kind:"none",of:"home"};
+  const home={rooms:[a,b,c],items:[{id:"rack",kind:"shoerack",f:0,r:[6,1,7,2]}],openings:[
+    {id:"front",room:"home",side:"N",at:.5,w:1,door:1,sensor:"binary_sensor.front"},
+    {id:"right",room:"part",side:"E",at:.5,w:1,door:1,sensor:"binary_sensor.back"},
+    {id:"window",room:"part",side:"N",at:.5,w:1,blind:"roller",cover:"cover.blind"},
+  ],lamps:[{id:"light.x",room:"part",p:[.5,.75],also:[{room:"otherRoom",p:[.5,.5]}]}],things:[{room:"home",p:[.5,.5]}],
+    cameras:[{id:"camera.x",room:"part",p:[1,.5],aim:180,h:2.4}],stash:{hidden:{room:"home",p:[.5,.4],also:[{room:"part",p:[.25,.75]}]}}};
+  const before=structuredClone(home),generated=usual(a);
+  assert(generated.length>0);assert.equal(roomJoin(home,a,c),null,"a partial edge cannot fill an L-shaped gap");
+  for(const change of [
+    p=>{p.rooms[1].f=1;},p=>delete p.rooms[1].of,p=>{p.rooms[1].kind="study";},
+    p=>{p.rooms[0].kind="well";},p=>{p.rooms[1].area="other";},p=>{p.rooms[1].floor={is:"tiles"};},p=>{p.rooms[1].r[0]=4.0001;},
+    p=>p.openings.push({id:"seam",room:"part",side:"W",at:.5,w:1}),
+    p=>p.rooms.push({id:"overlap",f:0,r:[1,1,2,2],kind:"none"}),
+  ]) {
+    const bad=structuredClone(before);change(bad);const unchanged=structuredClone(bad);
+    assert.equal(applyRoomJoin(bad,bad.rooms[0],bad.rooms[1],[]),null);assert.deepEqual(bad,unchanged);
+  }
+  const position=(p,d)=>{const r=p.rooms.find(q=>q.id===d.room).r;return d.p.map((v,i)=>r[i]+v*(r[i+2]-r[i]));};
+  const op=(p,o)=>{const r=p.rooms.find(q=>q.id===o.room).r,i="NS".includes(o.side)?0:1;return [r[i]+o.at*(r[i+2]-r[i]),r[{N:1,S:3,E:2,W:0}[o.side]]];};
+  const keep=applyRoomJoin(home,b,a,generated.map((q,i)=>"new"+i));
+  assert.equal(keep,a);assert.equal(keep.area,"salotto");assert.deepEqual(keep.r,[0,0,8,4]);assert.equal(keep.own,1);
+  assert.equal(partOf(home,c),keep);assert.equal(home.rooms.length,2);
+  assert.deepEqual(home.openings.map(o=>op(home,o)),before.openings.map(o=>op(before,o)));
+  assert.equal(home.openings[1].sensor,"binary_sensor.back");assert.equal(home.openings[2].cover,"cover.blind");
+  for(const key of ["lamps","things","cameras"]) assert.deepEqual(position(home,home[key][0]),position(before,before[key][0]));
+  assert.deepEqual(position(home,home.stash.hidden.also[0]),position(before,before.stash.hidden.also[0]));
+  assert.deepEqual(position(home,home.stash.hidden),position(before,before.stash.hidden));
+  assert.deepEqual(home.lamps[0].also,before.lamps[0].also);assert.equal(home.cameras[0].aim,180);assert.equal(home.lamps[0].set,1);
+  assert.deepEqual(home.items[0],before.items[0]);assert.deepEqual(home.items.slice(1).map(q=>q.r),generated.map(q=>q.r));assert.deepEqual(usual(keep),[]);
+  assert(!wallsOf(home,0).some(w=>w.o==="z"&&w.c===4&&w.a<4));
+  assert(!wallsOf(home,0).some(w=>w.o==="x"&&w.c===4&&w.a>=4));
+});
+
+test("on a tablet join sections explicitly and retain saved contacts furniture and hidden fittings",async()=>withPage({width:1024,height:768},async({page,open})=>{
+  await open(true);
+  const camera={room:"right",p:[.5,.25],h:2.4,wide:90,far:5,aim:180,tilt:45,lenses:"beside",aim2:90,wide2:75,tilt2:35},
+    plan={floors:[{id:"f0",name:"Ground"}],rooms:[
+      {id:"home",name:"Living room",f:0,r:[0,0,4,4],kind:"none",area:"salotto"},
+      {id:"right",name:"Living room",f:0,r:[4,0,8,4],kind:"none",of:"home"},
+      {id:"left",name:"Living room",f:0,r:[-4,0,0,4],kind:"none",of:"home"},
+      {id:"hall",name:"Hall",f:0,r:[-4,4,0,6],kind:"none"}],
+      openings:[{id:"front",name:"Front",room:"home",side:"N",at:.5,w:1,door:1,sensor:"binary_sensor.front"},{id:"back",name:"Back",room:"right",side:"E",at:.5,w:1,door:1,sensor:"binary_sensor.back"}],
+      stairs:[],items:[{id:"rack",kind:"shoerack",f:0,r:[6,1,7,2]}],
+      hidden:["camera.hidden","light.salotto"],places:{"camera.hidden":camera,"camera.visible":camera,"light.salotto":{room:"hall",p:[.5,.5],area:"salotto",also:[{room:"right",p:[.5,.75]}]}}};
+  await page.evaluate(plan=>{const states={...card._hass.states};for(const id of ["camera.hidden","camera.visible"])states[id]={entity_id:id,state:"idle",attributes:{friendly_name:id}};card.hass={...card._hass,states};settings.house={plan};settings.sentient_dashboard_cameras=["camera.hidden","camera.visible"];card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const at=async(x,z)=>{const b=await ed.locator("svg.board").boundingBox(),n=await peek();return [b.x+n.ox+x*n.s,b.y+n.oy+z*n.s];};
+  const before=(await peek()).plan;
+  await page.mouse.click(...await at(2,2));const join=ed.locator("details").filter({has:page.locator("[data-join-section]")});
+  await join.locator("summary").click();assert.equal(await ed.locator("[data-join-section]").count(),2);await ed.locator('[data-join-section="right"]').click();
+  const after=(await peek()).plan;
+  assert.deepEqual(after.rooms[0].r,[0,0,8,4]);assert.equal(after.rooms.length,3);assert.equal(after.rooms[1].id,"left");
+  assert.equal(after.openings[1].room,"home");assert.equal(after.openings[0].at,.25);assert.equal(after.openings[1].at,.5);
+  assert.equal(after.openings[1].sensor,before.openings[1].sensor);assert.deepEqual(after.items,before.items);
+  assert.deepEqual(after.hidden,before.hidden);
+  assert.deepEqual(after.places["camera.hidden"],{...before.places["camera.hidden"],room:"home",p:[.75,.25]});
+  assert.deepEqual(after.places["camera.visible"],{...before.places["camera.visible"],room:"home",p:[.75,.25]});
+  assert.deepEqual(after.places["light.salotto"],{...before.places["light.salotto"],also:[{room:"home",p:[.75,.75]}]});
+  await ed.locator("[data-e=undo]").click();assert.deepEqual((await peek()).plan,before);
+  await ed.locator("[data-e=redo]").click();assert.deepEqual((await peek()).plan,after);
+  await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,after);
+  await ed.locator("[data-mode=things]").click();await ed.locator("details.show summary").click();
+  await ed.locator('[data-show="camera.hidden"]').check();await ed.locator('[data-show="light.salotto"]').check();
+  const shown=(await peek()).plan;assert.deepEqual(shown.places["camera.hidden"],after.places["camera.hidden"]);assert.deepEqual(shown.places["light.salotto"],after.places["light.salotto"]);
+  await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,shown);
+}));

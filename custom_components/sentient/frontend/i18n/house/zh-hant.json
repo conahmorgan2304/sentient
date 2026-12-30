@@ -2465,5 +2465,10 @@
  "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "{a} 無動作 · {b} 不支援或多個動作／工具 · {c} 未驗證結果",
  "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "反射功能會顯示 AI 路徑的學習檢查為何符合或不符合資格，並將已驗證的結果與已學習的捷徑分開。",
  "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "詢問指定房間的動作感測器最後一次記錄動作的時間，而不猜測當時誰在場。",
- "Keep hidden cameras and light positions in place when reshaping a garden.": "重新調整花園形狀時，保留隱藏的攝影機和燈光位置。"
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "重新調整花園形狀時，保留隱藏的攝影機和燈光位置。",
+ "Choose an adjoining section to join without moving its fittings.": "選擇相鄰的區域，在不移動其設備的情況下合併。",
+ "Join rectangular sections": "合併矩形區域",
+ "Join adjacent rectangular room sections again without moving fittings or furniture.": "重新合併相鄰的矩形房間區域，無需移動設備或家具。",
+ "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "自動化編輯預覽會根據同一份保留的歷史記錄比較兩條規則，並區分未知證據。",
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "詢問暖氣是否實際運作；本機 AI 試驗計數現已反映實際派送的工作。"
 }

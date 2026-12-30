@@ -2465,5 +2465,10 @@
  "{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result": "操作なし {a} 件 · 未対応または複数の操作・ツール {b} 件 · 未確認の結果 {c} 件",
  "Reflexes shows why AI-path learning checks did or did not qualify, with verified receipts separate from learned shortcuts.": "リフレックスでは、AI経路の学習チェックが条件を満たしたかどうかとその理由を表示し、確認済みの結果を学習済みのショートカットと区別します。",
  "Ask when a named room’s motion sensor last recorded motion, without guessing who was there.": "名前で指定した部屋の人感センサーが最後に動きを記録した時刻を、そこにいた人物を推測せずに尋ねられます。",
- "Keep hidden cameras and light positions in place when reshaping a garden.": "庭の形状を変更しても、非表示のカメラと照明の位置を維持します。"
+ "Keep hidden cameras and light positions in place when reshaping a garden.": "庭の形状を変更しても、非表示のカメラと照明の位置を維持します。",
+ "Choose an adjoining section to join without moving its fittings.": "設備を移動せずに結合する隣接区画を選択します。",
+ "Join rectangular sections": "長方形の区画を結合",
+ "Join adjacent rectangular room sections again without moving fittings or furniture.": "設備や家具を移動せずに、隣接する長方形の部屋区画を再結合できます。",
+ "Automation edit previews compare both rules against the same retained history, separating unknown evidence.": "オートメーション編集のプレビューでは、同じ保存履歴で両方のルールを比較し、不明な証拠を分けて表示します。",
+ "Ask if heating is actually active; local AI trial counts now reflect real dispatches.": "暖房が実際に稼働中か尋ねられます。ローカルAIの試行回数は実際に送信したタスクを反映します。"
 }

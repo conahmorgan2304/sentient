@@ -19,6 +19,7 @@ from __future__ import annotations
 from bisect import bisect_left, bisect_right
 from collections.abc import Iterable
 from datetime import date, datetime, time, timedelta
+from math import isfinite
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -29,6 +30,8 @@ WANTED_WITHIN = 45 * 60
 AGAINST_WITHIN = 30 * 60
 ROWS = 100_000
 MAX_RUNS = 5000
+PAIR_ENTITIES = 32
+PAIR_NODES = 2000
 WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 # A "device" cause may be a hardware event or the device's own automation, not a person.
 PEOPLE = ("person", "voice")
@@ -293,7 +296,7 @@ def _verdict(entity_id: str, want: str, ts: float, history: History) -> str:
     return "unclear"
 
 
-def run(hass: HomeAssistant, config: dict[str, Any], history: History) -> dict[str, int]:
+def run(hass: HomeAssistant, config: dict[str, Any], history: History, *, paired=False) -> dict[str, int]:
     effects = _effects(config)
     for entity_id in effects:
         state = hass.states.get(entity_id)
@@ -304,12 +307,16 @@ def run(hass: HomeAssistant, config: dict[str, Any], history: History) -> dict[s
     if len(moments) > MAX_RUNS:
         raise CannotRehearse("it would run too often to go through")
     counts = {"runs": 0, "already": 0, "wanted": 0, "against": 0, "unclear": 0, "unknown_conditions": 0}
+    if paired:
+        counts.update(trigger_moments=len(moments), blocked_conditions=0)
     for ts in moments:
         passes = _all(_passes(hass, c, ts, history) for c in _list(config.get("conditions", config.get("condition"))))
         if passes is None:
             counts["unknown_conditions"] += 1
             continue
         if not passes:
+            if paired:
+                counts["blocked_conditions"] += 1
             continue
         counts["runs"] += 1
         verdicts = {_verdict(e, want, ts, history) for e, want in effects.items()}
@@ -371,3 +378,134 @@ async def async_rehearse(hass: HomeAssistant, ledger: Any, config: dict[str, Any
         return {"ok": False, "why": str(err)}
     covered = max(1, round((end - start) / 86400))
     return {"ok": True, **counts, "days": covered, "says": words(counts, covered)}
+
+
+def _pair_supported(config: dict[str, Any]) -> bool:
+    """Reject unsupported shapes even if no trigger moment reaches them.
+
+    This narrow comparison supports only the existing deterministic rehearsal
+    primitives. Never traverse an unbounded or templated configuration.
+    """
+    stack = [config]
+    nodes = 0
+    while stack:
+        value = stack.pop()
+        nodes += 1
+        if nodes + len(stack) > PAIR_NODES:
+            return False
+        if isinstance(value, dict):
+            if len(value) > PAIR_NODES - nodes - len(stack):
+                return False
+            if set(value) & {"device_id", "area_id", "label_id", "floor_id", "use_blueprint"}:
+                return False
+            stack.extend(value.values())
+        elif isinstance(value, list):
+            if len(value) > PAIR_NODES - nodes - len(stack):
+                return False
+            stack.extend(value)
+        elif isinstance(value, str) and any(mark in value for mark in ("{{", "{%", "{#")):
+            return False
+    try:
+        _effects(config)
+        triggers = _list(config.get("triggers", config.get("trigger")))
+        if not triggers:
+            return False
+        for trigger in triggers:
+            if not isinstance(trigger, dict):
+                return False
+            kind = trigger.get("trigger", trigger.get("platform"))
+            if kind not in ("state", "time", "sun"):
+                return False
+            if kind == "state":
+                if (not trigger.get("entity_id") or not ({"to", "from"} & trigger.keys())
+                        or not 0 <= _seconds(trigger.get("for")) < float("inf")):
+                    return False
+            elif kind == "time":
+                times = _list(trigger.get("at"))
+                if not times:
+                    return False
+                for at in times:
+                    _clock(at)
+            elif trigger.get("event") not in ("sunrise", "sunset") or not isfinite(_seconds(trigger.get("offset"))):
+                return False
+        conditions = list(_list(config.get("conditions", config.get("condition"))))
+        while conditions:
+            condition = conditions.pop()
+            if not isinstance(condition, dict):
+                return False
+            kind = condition.get("condition")
+            known = {"and": {"conditions"}, "or": {"conditions"}, "not": {"conditions"},
+                     "state": {"entity_id", "state", "match"}, "time": {"after", "before", "weekday"},
+                     "sun": {"after", "before", "after_offset", "before_offset"}}
+            if kind not in known or set(condition) - known[kind] - _NOTES - {"condition"}:
+                return False
+            if kind in ("and", "or", "not"):
+                conditions = conditions + _list(condition.get("conditions"))
+            elif kind == "state":
+                if (not condition.get("entity_id") or not _list(condition.get("state"))
+                        or condition.get("match", "all") not in ("all", "any")):
+                    return False
+            elif kind == "time":
+                if not any(condition.get(key) for key in ("after", "before", "weekday")):
+                    return False
+                for key in ("after", "before"):
+                    if condition.get(key):
+                        _clock(condition[key])
+            elif (not any(condition.get(key) for key in ("after", "before"))
+                  or any(condition.get(key) not in (None, "sunrise", "sunset") for key in ("after", "before"))
+                  or not all(isfinite(_seconds(condition.get(key))) for key in ("after_offset", "before_offset"))):
+                return False
+    except (CannotRehearse, TypeError, ValueError, KeyError):
+        return False
+    return True
+
+
+async def async_paired_rehearse(hass: HomeAssistant, ledger: Any, original: dict, proposed: dict, permit) -> dict:
+    """Apply two hypothetical configurations to exactly the same retained records.
+
+    The permission callback is checked before and after reading the union. It
+    denies hidden or private entities; an unsupported side never permits a
+    standalone comparison against a different sample.
+    """
+    def unavailable(reason):
+        return {"status": "unverified", "reason": reason}
+    if ledger is None or not ledger.enabled:
+        return unavailable("The house ledger is switched off.")
+    try:
+        if not _pair_supported(original) or not _pair_supported(proposed):
+            return unavailable("One configuration uses unsupported rehearsal rules.")
+        entities = sorted(_named(original) | _named(proposed))
+        if not entities or len(entities) > PAIR_ENTITIES:
+            return unavailable("The shared entity set is empty or too large to compare.")
+        if not await permit(entities):
+            return unavailable("The shared records are not accessible for this request.")
+        end = dt_util.utcnow().timestamp()
+        first = await ledger.async_first()
+        if first is None or end - first < 3 * 86400:
+            return unavailable("There is not enough recorded history yet.")
+        start = max(first, end - DAYS * 86400)
+        if not ledger.enabled or not await permit(entities):
+            return unavailable("The shared records are not accessible for this request.")
+        rows = await ledger.async_changes(entities=entities, since=start, until=end, limit=ROWS)
+        if len(rows) >= ROWS:
+            return unavailable("The shared record sample is too large to compare safely.")
+        if not ledger.enabled or not await permit(entities):
+            return unavailable("The shared records are not accessible for this request.")
+        baseline = await ledger.async_preceding(entities, start)
+        if not ledger.enabled or not await permit(entities):
+            return unavailable("The shared records are not accessible for this request.")
+        history = History(hass, [*baseline, *reversed(rows)], start, end)
+        before = run(hass, original, history, paired=True)
+        after = run(hass, proposed, history, paired=True)
+    except Exception:  # noqa: BLE001 - raw configuration/history exceptions must not be disclosed
+        return unavailable("One configuration or its shared recorded evidence could not be rehearsed safely.")
+    if not ledger.enabled:
+        return unavailable("The house ledger is switched off.")
+    return {"status": "observed_hypotheticals", "from": dt_util.utc_from_timestamp(start).isoformat(),
+            "through": dt_util.utc_from_timestamp(end).isoformat(),
+            "trigger_cutoff_exclusive": dt_util.utc_from_timestamp(end - WANTED_WITHIN).isoformat(),
+            "original": before, "proposed": after,
+            "limits": ("Both configurations were rehearsed against the same retained state changes, not actual historical revisions. "
+                       "Only supported trigger moments with settled conditions count as hypothetical runs; the final 45 minutes "
+                       "are excluded to allow outcome observations. Missing records may hide other runs. "
+                       "No automation was run, no device outcome is proved and no improvement is certified.")}
