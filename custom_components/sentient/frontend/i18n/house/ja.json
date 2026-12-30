@@ -2703,5 +2703,8 @@
  "Room navigation buttons stay responsive while the 3D house updates.": "3Dハウスの更新中も部屋の移動ボタンが反応するようになりました。",
  "Ask several exact current questions together, or follow up with another room's temperature.": "現在の状態について複数の正確な質問をまとめて尋ねたり、続いて別の部屋の温度を尋ねたりできます。",
  "Background learning holds inaccurate local jobs back and counts actual substitutions; connection forecasts require majority evidence.": "バックグラウンド学習は不正確なローカル処理を保留し、実際の代替処理を数えます。接続予測には過半数の観測による裏付けが必要です。",
- "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "自動化のレビューは関連付けられた機器の変化を確認し、装飾品は配置前にサイズを指定してプレビューできます。"
+ "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "自動化のレビューは関連付けられた機器の変化を確認し、装飾品は配置前にサイズを指定してプレビューできます。",
+ "Reflexes learn verified light-off commands and save them after the correction window.": "反射機能は確認済みの消灯指示を学習し、訂正期間が過ぎた後に保存します。",
+ "Briefings check precise calendar claims, and AI usage shows replacements by job.": "ブリーフィングは具体的なカレンダー情報を検証し、AI利用状況にタスク別の代替件数を表示します。",
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "ローカル回答、部屋を考慮した確認、自己テストがより信頼できる根拠を利用します。"
 }

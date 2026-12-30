@@ -2703,5 +2703,8 @@
  "Room navigation buttons stay responsive while the 3D house updates.": "Butoanele de navigare între camere rămân funcționale în timpul actualizării casei 3D.",
  "Ask several exact current questions together, or follow up with another room's temperature.": "Puneți mai multe întrebări exacte despre starea curentă deodată sau continuați cu temperatura din altă cameră.",
  "Background learning holds inaccurate local jobs back and counts actual substitutions; connection forecasts require majority evidence.": "Învățarea în fundal reține sarcinile locale inexacte și numără înlocuirile reale; prognozele conexiunii necesită sprijinul majorității observațiilor.",
- "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Verificările automatizărilor controlează schimbările asociate ale dispozitivelor, iar obiectele decorative pot fi dimensionate și previzualizate înainte de amplasare."
+ "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Verificările automatizărilor controlează schimbările asociate ale dispozitivelor, iar obiectele decorative pot fi dimensionate și previzualizate înainte de amplasare.",
+ "Reflexes learn verified light-off commands and save them after the correction window.": "Reflexele învață comenzile verificate de stingere a luminilor și le salvează după perioada de corectare.",
+ "Briefings check precise calendar claims, and AI usage shows replacements by job.": "Informările verifică afirmațiile precise despre calendar, iar utilizarea AI arată înlocuirile pe sarcină.",
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Răspunsurile locale, clarificările în funcție de cameră și autotestele folosesc dovezi mai fiabile."
 }

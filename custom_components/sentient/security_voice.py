@@ -740,7 +740,9 @@ async def rabbit_history_reply(hass, rt, incoming, current):
 async def yesterday_person_reply(hass, rt, incoming, current):
     from .door_history import history_origin
     from .voice_id import private_history
+    from .selftest import camera_trial
 
+    trial = camera_trial(incoming)
     events = rt.security_events
     context = incoming.context
     rolling = _rolling_person_target(incoming.text)
@@ -754,7 +756,8 @@ async def yesterday_person_reply(hass, rt, incoming, current):
         return (_runtime(hass) is rt and current()
                 and events.stamp() == stamp and events.tracking
                 and not private_history(rt, incoming.device_id, satellite_id=incoming.satellite_id)
-                and history_origin(rt.options, context, incoming.device_id, incoming.satellite_id, hass=hass))
+                and ((trial is not None and rolling is not None and rolling[1] == 2)
+                     or history_origin(rt.options, context, incoming.device_id, incoming.satellite_id, hass=hass)))
 
     if not private_allowed():
         return HISTORY_UNVERIFIED
@@ -795,12 +798,16 @@ async def yesterday_person_reply(hass, rt, incoming, current):
     if len(camera_ids) != 1:
         return HISTORY_UNVERIFIED
     camera = next(iter(camera_ids))
+    if trial is not None and camera != trial.camera_id:
+        return HISTORY_UNVERIFIED
 
     def authorised():
         return private_allowed() and _history_camera_source(hass, events, camera, target)
 
     if not authorised() or not await _camera_readable(hass, context, camera) or not authorised():
         return HISTORY_UNVERIFIED
+    if trial:
+        trial.attempted = True
     visits, source = await events.async_activity(camera, since, "person", before=before)
     if not authorised() or not await _camera_readable(hass, context, camera) or not authorised():
         return HISTORY_UNVERIFIED
@@ -809,16 +816,28 @@ async def yesterday_person_reply(hass, rt, incoming, current):
         return HISTORY_UNVERIFIED
     name = _camera_display_name(camera_state, camera)
     if visits:
-        _history_receipt(rt, incoming, f"I checked {name} in {source or 'the camera event record'} {period}.", (camera,))
+        if trial:
+            if (source in ("Sentient's retained Frigate events", "Frigate event history")
+                    and isinstance(visits, list) and all(isinstance(v, dict)
+                        and isinstance(v.get("labels"), (list, tuple)) and "person" in v["labels"] for v in visits)):
+                trial.seen = True
+        else:
+            _history_receipt(rt, incoming, f"I checked {name} in {source or 'the camera event record'} {period}.", (camera,))
         return f"{name} recorded a person detection {period}."
-    recorded_on = await _recorded_person_on(hass, rt, context, camera, since, before, authorised)
+    # The synthetic diagnostic is about the selected camera's records only.
+    # Do not expand the test's read scope to other entities.
+    recorded_on = await _recorded_person_on(hass, rt, context, camera, since, before, authorised) if not trial else False
     if not authorised() or not await _camera_readable(hass, context, camera) or not authorised():
         return HISTORY_UNVERIFIED
     if recorded_on:
-        _history_receipt(rt, incoming, f"I checked the configured person sensor for {name} in Home Assistant Recorder {period}.", (camera, recorded_on))
+        if not trial:
+            _history_receipt(rt, incoming, f"I checked the configured person sensor for {name} in Home Assistant Recorder {period}.", (camera, recorded_on))
         return f"Home Assistant recorded a person detection from {name} {period}."
     if visits == [] and source == "Frigate event history":
-        _history_receipt(rt, incoming, f"I checked {name} in Frigate event history {period}.", (camera,))
+        if trial:
+            trial.seen = False
+        else:
+            _history_receipt(rt, incoming, f"I checked {name} in Frigate event history {period}.", (camera,))
         return f"Frigate returned no person detections for {name} {period}."
     return HISTORY_UNVERIFIED
 

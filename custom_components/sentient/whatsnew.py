@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.43.5": [
+        "Reflexes learn verified light-off commands and save them after the correction window.",
+        "Briefings check precise calendar claims, and AI usage shows replacements by job.",
+        "Local answers, room-aware clarification and self-tests use more reliable evidence.",
+    ],
     "2.43.4": [
         "Room navigation buttons stay responsive while the 3D house updates.",
         "Ask several exact current questions together, or follow up with another room's temperature.",

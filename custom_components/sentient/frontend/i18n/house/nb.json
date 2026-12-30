@@ -2703,5 +2703,8 @@
  "Room navigation buttons stay responsive while the 3D house updates.": "Knappene for romnavigering fungerer også mens 3D-huset oppdateres.",
  "Ask several exact current questions together, or follow up with another room's temperature.": "Still flere presise spørsmål om nåværende tilstand samtidig, eller følg opp med temperaturen i et annet rom.",
  "Background learning holds inaccurate local jobs back and counts actual substitutions; connection forecasts require majority evidence.": "Bakgrunnslæring holder upresise lokale oppgaver tilbake og teller faktiske erstatninger; tilkoblingsprognoser krever støtte fra flertallet av observasjonene.",
- "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Gjennomgang av automatiseringer kontrollerer tilknyttede enhetsendringer, og dekorative gjenstander kan dimensjoneres og forhåndsvises før plassering."
+ "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Gjennomgang av automatiseringer kontrollerer tilknyttede enhetsendringer, og dekorative gjenstander kan dimensjoneres og forhåndsvises før plassering.",
+ "Reflexes learn verified light-off commands and save them after the correction window.": "Reflekser lærer bekreftede kommandoer om å slå av lys og lagrer dem etter rettelsesperioden.",
+ "Briefings check precise calendar claims, and AI usage shows replacements by job.": "Orienteringer kontrollerer presise kalenderopplysninger, og AI-bruken viser erstatninger per oppgave.",
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Lokale svar, rombaserte avklaringer og selvtester bruker mer pålitelige bevis."
 }

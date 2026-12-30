@@ -377,3 +377,130 @@ async def test_privacy_clear_during_preflight_abstains(hass, assist):
     with patch.object(reflexes, "allowed_action", revoked):
         assert await reflexes.async_start(hass, rt, req, fresh=True) is None
     assert not any(shadow.eligibility.values())
+
+
+async def test_native_homeassistant_wrapper_observes_real_assist_turn(hass, assist):
+    """HA itself dispatches a generic turn_off and then one exact light service."""
+    from homeassistant.components import conversation
+    from homeassistant.components.conversation.chat_log import AssistantContent, current_chat_log
+    from homeassistant.helpers import entity_registry, intent, llm
+    from custom_components.sentient.conversation import BackedUpAgent
+
+    turn, _, calls, _, expose, rt = assist
+    rt.options.update(guarded_control=False, quiet_verified_power=False)
+    hass.states.async_remove(LAMP)
+    item = entity_registry.async_get(hass).async_get_or_create("light", "test", "reflex-lamp",
+                                                               suggested_object_id="desk_lamp")
+    assert item.entity_id == LAMP
+    expose(LAMP, NAME)
+    hass.states.async_set(LAMP, "on", {"friendly_name": NAME})
+    device, satellite = _room(hass, "Study")
+
+    async def change(call):
+        calls.append(call)
+        assert call.data["entity_id"] == [LAMP]
+        hass.states.async_set(LAMP, "off", {"friendly_name": NAME}, context=call.context)
+
+    hass.services.async_register("light", "turn_off", change)
+
+    async def provider(agent, request):
+        log = current_chat_log.get()
+        api = await llm.async_get_api(hass, llm.LLM_API_ASSIST,
+                                      request.as_llm_context("google_generative_ai_conversation"))
+        handler = next(h for h in intent.async_get(hass) if h.intent_type == "HassTurnOff")
+        tool = llm.NamespacedTool("intent", llm.IntentTool("HassTurnOff", handler))
+        api.tools = [tool]
+        log.llm_api = api
+        async for _ in log.async_add_assistant_content(AssistantContent(
+                agent_id=agent, tool_calls=[llm.ToolInput(tool.name, {"name": NAME, "domain": ["light"]})])):
+            pass
+        await hass.async_block_till_done()
+        reply = intent.IntentResponse(language="en")
+        reply.async_set_speech("Done, the desk lamp's off.")
+        return conversation.ConversationResult(response=reply, conversation_id=request.conversation_id)
+
+    with patch.object(BackedUpAgent, "_converse", side_effect=provider):
+        speech, listen, _ = await turn("Kill the Desk Lamp please.", device=device, satellite=satellite)
+    assert "off" in speech and not listen and len(calls) == 1
+    assert hass.states.get(LAMP).state == "off"
+    shadow = reflexes.of(rt)
+    assert shadow.eligibility["verified"] == 1
+    assert shadow.eligibility["unsupported"] == 0
+    assert shadow.summary()["pending"] == 1
+
+
+async def test_first_reflex_matures_and_persists_without_another_turn(hass, hass_storage, freezer):
+    shadow = reflexes.Reflexes(hass, "entry")
+    with patch.object(reflexes, "_now", lambda: freezer.time_to_freeze.timestamp()):
+        await shadow.async_load()
+        _verified(shadow, "Kill the desk lamp", LAMP)
+        await _flush(hass, freezer)
+        assert hass_storage["sentient.entry.reflexes"]["data"]["learned"] == []
+        freezer.tick(timedelta(seconds=reflexes.CORRECTION_WINDOW + 1))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+        await _flush(hass, freezer)
+        # No turn, summary or manual promotion was required.
+        assert len(hass_storage["sentient.entry.reflexes"]["data"]["learned"]) == 1
+        again = reflexes.Reflexes(hass, "entry")
+        await again.async_load()
+        assert again.summary()["learned"] == 1
+        shadow.async_stop()
+        again.async_stop()
+
+
+@pytest.mark.parametrize("fault", ["wrapper_only", "different_context", "different_target", "extra_leaf",
+                                  "extra_wrapper", "group_wrapper", "timed_wrapper", "switch_wrapper",
+                                  "area_wrapper", "turn_on_wrapper", "wrong_order"])
+def test_native_wrapper_never_relaxes_single_exact_off_receipt(fault):
+    shadow = reflexes.Reflexes()
+    obs = shadow.start("room", "Kill my desk lamp", LAMP)
+    obs.provider(main=True)
+    obs.tool_result("HassTurnOff")
+    ctx = Context()
+    wrapper = {"domain": "homeassistant", "service": "turn_off", "service_data": {"entity_id": LAMP}}
+    leaf = {"domain": "light", "service": "turn_off", "service_data": {"entity_id": [LAMP]}}
+    if fault == "group_wrapper":
+        wrapper["service_data"]["entity_id"] = [LAMP, "light.other"]
+    elif fault == "switch_wrapper":
+        wrapper["service_data"]["entity_id"] = "switch.other"
+    elif fault == "area_wrapper":
+        wrapper["service_data"]["area_id"] = "room"
+    elif fault == "timed_wrapper":
+        wrapper["service_data"]["transition"] = 30
+    elif fault == "turn_on_wrapper":
+        wrapper["service"] = "turn_on"
+    if fault == "wrong_order":
+        obs.dispatched(SimpleNamespace(context=ctx, data=leaf))
+    obs.dispatched(SimpleNamespace(context=ctx, data=wrapper))
+    if fault == "extra_wrapper":
+        obs.dispatched(SimpleNamespace(context=ctx, data=wrapper))
+    if fault == "different_target":
+        leaf["service_data"]["entity_id"] = ["light.other"]
+    if fault != "wrapper_only":
+        obs.dispatched(SimpleNamespace(context=Context() if fault == "different_context" else ctx, data=leaf))
+    if fault == "extra_leaf":
+        obs.dispatched(SimpleNamespace(context=ctx, data=leaf))
+    obs.changed(SimpleNamespace(context=ctx, data={"entity_id": LAMP, "old_state": State(LAMP, "on"),
+                                                    "new_state": State(LAMP, "off")}))
+    assert not obs.verified
+
+
+@pytest.mark.parametrize("clear", [True, False])
+async def test_maturation_timer_is_cancelled_on_correction_or_privacy_clear(hass, hass_storage, freezer, clear):
+    shadow = reflexes.Reflexes(hass, "entry")
+    with patch.object(reflexes, "_now", lambda: freezer.time_to_freeze.timestamp()):
+        _verified(shadow, "Kill the desk lamp", LAMP)
+        assert shadow._cancel_maturation is not None
+        if clear:
+            shadow.clear()
+        else:
+            shadow.pause("room")
+        assert shadow._cancel_maturation is None
+        freezer.tick(timedelta(seconds=reflexes.CORRECTION_WINDOW + 1))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+        await _flush(hass, freezer)
+        assert shadow.summary()["learned"] == 0
+        assert not hass_storage["sentient.entry.reflexes"]["data"]["learned"]
+        shadow.async_stop()

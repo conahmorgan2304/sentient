@@ -2703,5 +2703,8 @@
  "Room navigation buttons stay responsive while the 3D house updates.": "A szobák közötti navigáció gombjai a 3D ház frissítése közben is működnek.",
  "Ask several exact current questions together, or follow up with another room's temperature.": "Tegyen fel több pontos kérdést az aktuális állapotról egyszerre, vagy kérdezzen rá egy másik szoba hőmérsékletére.",
  "Background learning holds inaccurate local jobs back and counts actual substitutions; connection forecasts require majority evidence.": "A háttérben futó tanulás visszatartja a pontatlan helyi feladatokat és számolja a tényleges helyettesítéseket; a kapcsolati előrejelzésekhez a megfigyelések többségének támogatása szükséges.",
- "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Az automatizálások felülvizsgálata ellenőrzi a kapcsolódó eszközváltozásokat, a dísztárgyak pedig elhelyezés előtt méretezhetők és előnézetben megtekinthetők."
+ "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Az automatizálások felülvizsgálata ellenőrzi a kapcsolódó eszközváltozásokat, a dísztárgyak pedig elhelyezés előtt méretezhetők és előnézetben megtekinthetők.",
+ "Reflexes learn verified light-off commands and save them after the correction window.": "A reflexek megtanulják az ellenőrzött lámpalekapcsolási parancsokat, és a javítási időablak után mentik őket.",
+ "Briefings check precise calendar claims, and AI usage shows replacements by job.": "A tájékoztatók ellenőrzik a pontos naptári állításokat, az MI-használat pedig feladatonként mutatja a helyettesítéseket.",
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "A helyi válaszok, a helyiséghez kötött pontosítások és az öntesztek megbízhatóbb bizonyítékokat használnak."
 }

@@ -2703,5 +2703,8 @@
  "Room navigation buttons stay responsive while the 3D house updates.": "تظل أزرار التنقل بين الغرف مستجيبة أثناء تحديث المنزل ثلاثي الأبعاد.",
  "Ask several exact current questions together, or follow up with another room's temperature.": "اطرح عدة أسئلة دقيقة عن الحالة الحالية معاً، أو تابع بالسؤال عن درجة حرارة غرفة أخرى.",
  "Background learning holds inaccurate local jobs back and counts actual substitutions; connection forecasts require majority evidence.": "يؤجل التعلم في الخلفية المهام المحلية غير الدقيقة ويحصي الاستبدالات الفعلية؛ وتتطلب توقعات الاتصال أدلة تؤيدها الأغلبية.",
- "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "تتحقق مراجعات الأتمتة من تغييرات الأجهزة المرتبطة، ويمكن تحديد حجم العناصر الزخرفية ومعاينتها قبل وضعها."
+ "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "تتحقق مراجعات الأتمتة من تغييرات الأجهزة المرتبطة، ويمكن تحديد حجم العناصر الزخرفية ومعاينتها قبل وضعها.",
+ "Reflexes learn verified light-off commands and save them after the correction window.": "تتعلم الانعكاسات أوامر إطفاء الأضواء التي تم التحقق منها وتحفظها بعد انتهاء مهلة التصحيح.",
+ "Briefings check precise calendar claims, and AI usage shows replacements by job.": "تتحقق الإحاطات من ادعاءات التقويم الدقيقة، ويعرض استخدام الذكاء الاصطناعي الاستبدالات حسب المهمة.",
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "تستخدم الإجابات المحلية والاستيضاحات المرتبطة بالغرفة والاختبارات الذاتية أدلة أكثر موثوقية."
 }

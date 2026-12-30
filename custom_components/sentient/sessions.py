@@ -45,7 +45,7 @@ COMMAND = re.compile(
     r"^(?:(?:please|can you|could you|would you|will you)[, ]+)*"
     r"(?:turn|switch|set|dim|brighten|open|close|lock|unlock|start|stop|pause|resume|"
     r"play|mute|unmute|increase|decrease|raise|lower|activate|deactivate|"
-    r"remind|announce|cancel|undo)\b", re.I)
+    r"remind|announce|cancel|undo|kill (?:(?:the|all) )?lights?)\b", re.I)
 INFORMATION = re.compile(
     r"^(?:(?:please|can you|could you|would you)[, ]+)*"
     r"(?:what|why|how|when|where|who|which|is|are|was|were|has|have|does|do|"

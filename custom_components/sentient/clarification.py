@@ -238,6 +238,48 @@ async def camera_turn(hass, session, watches, text, context, language, *, affirm
 
 
 
+# A narrow, explicit light-power request. "Kill the light in the air" does
+# not mean "in here": an unknown qualifier is never converted to a room.
+_ROOM_KILL = re.compile(r"kill (?:the )?lights? in (?P<room>[\w][\w '-]{0,79})")
+_HERE_POWER = (
+    re.compile(r"(?:turn|switch) (?P<power>on|off) (?:the )?lights? in here"),
+    re.compile(r"(?:turn|switch) (?:the )?lights? in here (?P<power>on|off)"),
+    re.compile(r"(?:turn|switch) (?:the )?lights? (?P<power>on|off) in here"),
+)
+
+
+def room_light_request(text):
+    """Return (power, qualifier) only for a complete English room-light command."""
+    from .local_commands import plainly
+
+    said = clean(plainly(text))
+    if match := _ROOM_KILL.fullmatch(said):
+        return "off", match["room"]
+    if match := next((m for pattern in _HERE_POWER if (m := pattern.fullmatch(said))), None):
+        return match["power"], "here"
+    return None
+
+
+def room_light_ids(hass, device_id):
+    """Only exposed, physical light entities in the speaking device's exact area.
+
+    Do not select a light group (it might operate lights in other rooms) or
+    choose by state, similarity, or proximity.
+    """
+    from homeassistant.helpers import device_registry as dr, entity_registry as er
+
+    device = dr.async_get(hass).async_get(device_id) if device_id else None
+    area_id = device.area_id if device else None
+    if not area_id or ar.async_get(hass).async_get_area(area_id) is None:
+        return []
+    registry = er.async_get(hass)
+    return sorted(state.entity_id for state in hass.states.async_all("light")
+                  if area_of(hass, state.entity_id) == area_id
+                  and async_should_expose(hass, "conversation", state.entity_id)
+                  and (entry := registry.async_get(state.entity_id)) is not None
+                  and entry.platform != "group" and "entity_id" not in state.attributes)
+
+
 def hold_unresolved_device(session):
     """A refusal marker, not a target/value selection or a resumable task."""
     session.pending = session.clarification_resolution = None

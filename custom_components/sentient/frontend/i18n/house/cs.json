@@ -2703,5 +2703,8 @@
  "Room navigation buttons stay responsive while the 3D house updates.": "Tlačítka pro navigaci v místnostech zůstávají funkční i při aktualizaci 3D domu.",
  "Ask several exact current questions together, or follow up with another room's temperature.": "Položte několik přesných otázek na aktuální stav najednou nebo se následně zeptejte na teplotu v jiné místnosti.",
  "Background learning holds inaccurate local jobs back and counts actual substitutions; connection forecasts require majority evidence.": "Učení na pozadí pozastaví nepřesné místní úlohy a počítá skutečná nahrazení; předpovědi připojení vyžadují většinovou podporu v datech.",
- "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Kontroly automatizací ověřují související změny zařízení a dekorativní předměty lze před umístěním rozměřit a zobrazit v náhledu."
+ "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "Kontroly automatizací ověřují související změny zařízení a dekorativní předměty lze před umístěním rozměřit a zobrazit v náhledu.",
+ "Reflexes learn verified light-off commands and save them after the correction window.": "Reflexy se učí ověřené příkazy k vypnutí světla a ukládají je po uplynutí doby na opravu.",
+ "Briefings check precise calendar claims, and AI usage shows replacements by job.": "Přehledy ověřují konkrétní tvrzení o kalendáři a využití AI ukazuje nahrazené požadavky podle úlohy.",
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Místní odpovědi, upřesnění podle místnosti a vlastní testy využívají spolehlivější důkazy."
 }

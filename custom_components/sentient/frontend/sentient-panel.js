@@ -4833,13 +4833,23 @@
         const readiness = (trial?.readiness || []).map(row => sentence(T("{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}"),
           trialJobLabel(row.job), row.samples, row.target, row.primary_passed, row.checks, row.candidate_passed, row.accepted, row.reviewed,
           T(readinessReason[row.reason] || "Insufficient independent evidence")));
+        // Per-family receipts are only populated when an actual dispatch
+        // was attributed. Do not infer which older aggregate calls belonged
+        // to a job, or report trial traffic as avoided provider calls.
+        const usageRows = Object.entries(status.routing_usage?.by_job || {}).flatMap(([job, usage]) => {
+          const recent = usage?.last_7_days, today = usage?.today;
+          if (!recent || !today || !(recent.replaced || recent.trial_calls)) return [];
+          return [trialJobLabel(job) + ": " + sentence(T("Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown."),
+            today.replaced, recent.replaced, recent.zero_estimate_replacements, recent.trial_calls)];
+        });
         const trialText = trial?.enabled ? " · " + T("Background AI is learning only; its answers are not used.") + ` ${trial.attempts_today}/${trial.daily_limit || "∞"}` +
           (trialRows.length ? " " + trialRows.join("; ") : "") +
           (readiness.length ? " · " + readiness.join(" · ") : "") : "";
         target.textContent = (status.job_penalties_reset ? "ALTERNATIVE JOB PENALTIES RESET · " : "") +
           detail("PRIMARY", status.primary) + " | " + detail("ALTERNATIVE", status.alternative) +
           (kinds.length ? " · BY KIND OF JOB: " + kinds.join("; ") : "") +
-          " · Pricing and answer quality require separate verification." + trialText;
+          " · Pricing and answer quality require separate verification." + trialText +
+          (usageRows.length ? " · " + usageRows.join(" · ") : "");
       } catch (error) {
         target.textContent = "CALIBRATION FAILED · " + String(error.message || error);
       } finally {

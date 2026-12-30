@@ -2703,5 +2703,8 @@
  "Room navigation buttons stay responsive while the 3D house updates.": "Os botões de navegação dos cômodos continuam respondendo enquanto a casa 3D é atualizada.",
  "Ask several exact current questions together, or follow up with another room's temperature.": "Faça várias perguntas precisas sobre o estado atual de uma vez ou pergunte em seguida sobre a temperatura de outro cômodo.",
  "Background learning holds inaccurate local jobs back and counts actual substitutions; connection forecasts require majority evidence.": "O aprendizado em segundo plano retém tarefas locais imprecisas e conta substituições reais; previsões de conexão exigem evidências majoritárias.",
- "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "As revisões de automações verificam mudanças vinculadas nos dispositivos, e itens decorativos podem ter seu tamanho e visualização definidos antes da colocação."
+ "Automation reviews check linked device changes, and decorative items can be sized and previewed before placement.": "As revisões de automações verificam mudanças vinculadas nos dispositivos, e itens decorativos podem ter seu tamanho e visualização definidos antes da colocação.",
+ "Reflexes learn verified light-off commands and save them after the correction window.": "Os reflexos aprendem comandos verificados para apagar luzes e os salvam após o período de correção.",
+ "Briefings check precise calendar claims, and AI usage shows replacements by job.": "Os briefings verificam informações específicas do calendário, e o uso de IA mostra as substituições por tarefa.",
+ "Local answers, room-aware clarification and self-tests use more reliable evidence.": "Respostas locais, esclarecimentos por cômodo e autotestes usam evidências mais confiáveis."
 }

@@ -319,7 +319,12 @@ test("learn-only background trial is visible and checking its counts sends no te
             {job:"briefing", samples:0, target:20, primary_passed:0, checks:0, candidate_passed:0, accepted:0, reviewed:0, reason:"more_comparisons", eligible_to_serve:false},
             {job:"related words for memories", samples:1, target:20, primary_passed:1, checks:1, candidate_passed:1, accepted:0, reviewed:0, reason:"more_comparisons", eligible_to_serve:false},
             {job:"daily digest", samples:1, target:20, primary_passed:1, checks:1, candidate_passed:0, accepted:0, reviewed:0, reason:"guard_failed", eligible_to_serve:false}
-          ] } };
+          ] },
+        routing_usage: { today: {replaced: 6}, last_7_days: {replaced: 9, trial_calls: 4},
+          by_job: {
+            "daily digest": { today: {replaced: 1}, last_7_days: {replaced: 2, trial_calls: 0, zero_estimate_replacements: 1}},
+            "the story of the day": { today: {replaced: 0}, last_7_days: {replaced: 0, trial_calls: 4, zero_estimate_replacements: 0}}
+          } } };
     };
   });
   await page.locator('[data-act="routecalstatus"]').click();
@@ -334,6 +339,9 @@ test("learn-only background trial is visible and checking its counts sends no te
   assert.match(await status.textContent(), /Related words for memories: 1\/20 real comparisons; local checks 1\/1 original, 1\/1 alternative/);
   assert.match(await status.textContent(), /Daily digest: 1\/1 valid formats, 0\/0 decisions agreed/);
   assert.match(await status.textContent(), /Daily digest: 1\/20 real comparisons; local checks 1\/1 original, 0\/1 alternative/);
+  assert.match(await status.textContent(), /Daily digest: Usual AI requests replaced: 1 today, 2 in 7 days \(1 zero-estimate\); 0 extra trial calls in 7 days\. Billing unknown\./);
+  assert.match(await status.textContent(), /the story of the day: Usual AI requests replaced: 0 today, 0 in 7 days \(0 zero-estimate\); 4 extra trial calls in 7 days\. Billing unknown\./);
+  assert.doesNotMatch(await status.textContent(), /briefing: Usual AI requests replaced/);
   assert.deepEqual(await page.evaluate(() => window.__trialCalls.map(c => c.action)), ["status"]);
   assert.deepEqual(errors, []);
 }));
