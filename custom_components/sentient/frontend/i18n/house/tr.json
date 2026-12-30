@@ -454,6 +454,7 @@
  "I couldn't find a matching unfinished discussion from this device and user in the last 24 hours. What would you like to discuss?": "Son 24 saat içinde bu cihaz ve kullanıcı arasında eşleşen, tamamlanmamış bir tartışma bulamadım. Neyi tartışmak istersiniz?",
  "I couldn't get a cropped snapshot. No full camera frame was sent.": "Kırpılmış görüntüyü alamadım. Kameranın tam karesi gönderilmedi.",
  "I couldn't match your voice to a profile this time.": "Bu sefer sesini bir profille eşleştiremedim.",
+ "I couldn't safely apply that heating scenario. No temperatures were changed.": "Bu ısıtma senaryosunu güvenli şekilde uygulayamadım. Hiçbir sıcaklık değiştirilmedi.",
  "I couldn't tell what was on that camera.": "O kamerada ne olduğunu anlayamadım.",
  "I couldn't verify playback.": "Oynatmayı doğrulayamadım.",
  "I couldn't verify that event on the shared calendars for the next 31 days.": "O etkinliği önümüzdeki 31 günün paylaşılan takvimlerinde doğrulayamadım.",
@@ -483,6 +484,7 @@
  "I sent the request to {a} device(s), but haven't verified the result.": "İsteği {a} cihazlarına gönderdim ancak sonucu doğrulamadım.",
  "I still need an exact device name or temperature. Please start again with the full request.": "Hala tam bir cihaz adına veya sıcaklığına ihtiyacım var. Lütfen isteğin tamamıyla yeniden başlayın.",
  "I stopped the downstairs bedtime check.": "Alt kattaki yatma saati kontrolünü durdurdum.",
+ "I stopped before sending the rest of the requests.": "Kalan istekleri göndermeden önce durdum.",
  "I stopped tracking downstairs bedtime. Any lights already switched off will stay off.": "Alt kattaki yatma saatini takip etmeyi bıraktım. Zaten kapalı olan ışıklar kapalı kalacak.",
  "I tried to {a}, but it didn't work.": "{a}'yi denedim ama işe yaramadı.",
  "I was curious and it seemed a good moment to ask": "Merak ediyordum ve sormak için iyi bir an gibi görünüyordu",
@@ -706,6 +708,7 @@
  "Play clip now works on iPhones.": "Klip oynatma artık iPhone'da da çalışıyor.",
  "Playback is unconfirmed after a timeout": "Zaman aşımından sonra oynatma doğrulanmadı",
  "Please make a fresh request before confirming an action.": "Bir işlemi onaylamadan önce lütfen yeni bir istekte bulunun.",
+ "Please finish the current request before asking for that heating scenario.": "Isıtma senaryosunu istemeden önce mevcut isteği tamamlayın.",
  "Please start a fresh discussion.": "Lütfen yeni bir tartışma başlat.",
  "Polish light-off replies use verified results, and written sensor alerts follow the house language.": "Işıkları kapatmaya yönelik Lehçe yanıtlar doğrulanmış sonuçlara dayanır, yazılı sensör uyarıları ise evin dilini kullanır.",
  "Polish wording fixes from a native speaker.": "Ana dili Lehçe olan bir kullanıcıdan Lehçe ifade düzeltmeleri.",
@@ -893,6 +896,7 @@
  "That didn't work.": "Bu işe yaramadı.",
  "That doesn't look like a Sentient backup ({a})": "Bu bir Sentient yedeğine benzemiyor ({a})",
  "That heating programme no longer exists": "O ısıtma programı artık yok",
+ "That heating scenario needs confirmation. Please ask for the individual temperatures explicitly.": "Bu ısıtma senaryosu onay gerektiriyor. Lütfen her sıcaklığı ayrı ayrı açıkça isteyin.",
  "That heating time is gone": "O ısıtma saati artık yok",
  "That isn't a time": "Bu bir saat değil",
  "That offer changed or is no longer allowed; please ask again": "Bu teklif değişti veya artık buna izin verilmiyor; lütfen tekrar sor",
@@ -2692,5 +2696,7 @@
  "I can't see any vehicles in the drawn area.": "Çizilen alanda araç göremiyorum.",
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Metinsiz çalıştırmalar: {a} ses etkinliği bildirilen · {b} etkinlik olayı kaydedilmemiş · {c} bilinmeyen",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Doğrulanmış anılar doğru geçerlilik süresini korur, benzer ancak farklı bilgiler ayrı tutulur.",
- "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Daha fazla cihaz durumu sorusu ve hemen ardından gelen hava durumu soruları yerel olarak yanıtlanır, Ses sağlığı metinsiz çalıştırmalarda etkinlik kanıtını gösterir."
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Daha fazla cihaz durumu sorusu ve hemen ardından gelen hava durumu soruları yerel olarak yanıtlanır, Ses sağlığı metinsiz çalıştırmalarda etkinlik kanıtını gösterir.",
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "İsteğe bağlı sesli ısıtma senaryoları: zamanlı program yerine tam bir ifade söyleyerek seçtiğiniz bölgelerin sıcaklığını ayarlayın.",
+ "Drawn camera spots use a more reliable answer format.": "Çizilen kamera alanları daha güvenilir bir yanıt biçimi kullanır."
 }

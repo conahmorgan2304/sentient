@@ -220,6 +220,8 @@
           "room_heating_history": "Assist'te oda ısıtma geçmişi",
           "preheat": "İnsanlar kalkmadan önce ısın",
           "heating_schedule": "Isıtma programı (Ev sekmesinde ayarlanır)",
+          "heating_scenarios": "Sesli ısıtma senaryoları",
+          "heating_scenario_targets": "Senaryo sıcaklıkları",
           "comfort_temp": "Isınma sıcaklığı",
           "inside_sensors": "İçerideki hareket sensörleri",
           "weekly_report": "Haftalık rapor",
@@ -734,6 +736,8 @@
           "room_heating_history": "Varsayılan olarak kapalı. Oturum açılmış İngilizce Assist, adı belirtilen bir odanın bu sabah veya dün sabah saklanan sıcaklık ve termostat bildirimlerini açıklayabilir. Isıtma bölgelerinde bir termostat ve Home Assistant alan ayarlarında bir sıcaklık sensörü seçin. Isıtma kontrolü veya ek geçmiş yoktur.",
           "preheat": "Isıtmayı erkenden başlat, böylece insanlar normalde uyandığında ortam normal sıcaklıkta olur. Daha sonra kendi programına sahip bir termostat tekrar takılır ve kapatılan termostat kapalı kalır.",
           "heating_schedule": "Açık: Ev sekmesinde yapılan ısıtma süreleri çalışır (bir termostat seçilen günlerde belirli bir sıcaklığa ayarlanmış veya kapalıdır) ve yalnızca orada seçilen termostatlarda çalışır. Kapalı: hiçbiri çalıştırılmaz ve program gizlenir; kaydettiğiniz zamanlar saklanır ve bu tekrar açıldığında tekrar çalıştırılır.",
+          "heating_scenarios": "İsteğe bağlı, varsayılan olarak kapalıdır. Sentient zamanlı ısıtma programlarını ve ön ısıtmayı duraklatır; kapatıldığında kayıtlı programlar devam eder. Manuel değişiklikler, güvenlik kuralları, diğer otomasyonlar ve termostat programları geçerlidir.",
+          "heating_scenario_targets": "Seçilen her ısıtma bölgesi için °C cinsinden bir satır ekleyin. Birden fazla bölge için aynı konuşma ifadesini aynen tekrarlayın. Yalnızca seçilmiş, kullanılabilir ısıtma termostatları değiştirilir. Onay kuralları geçerliliğini korur.",
           "comfort_temp": "İsteğe bağlı: Isınılacak sıcaklık. Genellikle gün içinde ayarlanmış olanı kullanmak için boş bırak.",
           "inside_sensors": "İsteğe bağlı: Hangi hareket sensörleri içeride birinin olduğu anlamına gelir. Hoparlörlerle aynı kattakileri kullanmak için boş bırak (bahçe ve kamera sensörleri sayılmaz). Gece nöbeti ve kalkma zamanlarında kullanılır.",
           "weekly_report": "Pazar akşamları, evin bu hafta öğrendiklerini ve fark ettiklerini zaman çizelgesine koyun (özetler varsa telefonlara gönderilir).",
@@ -1127,6 +1131,9 @@
           "morning_briefing_quiet": "Kapalı: Sessiz saatlerin bitiminden önce ayağa kalkan biri brifingi, brifing bittiğinde, ilk kez hareket ederken görüldüğünde alır (eğer seçilmişse, sabah brifing odalarında) ve gece boyunca saklanan her şey bunun içine katlanır. Açık: Sessiz saatlerde bile, görüldükleri anda yalnızca o odanın hoparlöründen verilir."
         }
       }
+    },
+    "error": {
+      "invalid_heating_scenarios": "Seçilen her ısıtma bölgesi için °C cinsinden bir satır ekleyin. Birden fazla bölge için aynı konuşma ifadesini aynen tekrarlayın. Yalnızca seçilmiş, kullanılabilir ısıtma termostatları değiştirilir. Onay kuralları geçerliliğini korur."
     }
   },
   "entity": {
@@ -1428,6 +1435,13 @@
         "off": "Kapalı",
         "ask": "Önce bana sor",
         "auto": "Daha önce işe yaradıysa onar"
+      }
+    },
+    "heating_scenario_row": {
+      "options": {
+        "phrase": "Tam konuşma ifadesi",
+        "entity_id": "Termostat",
+        "temperature": "Hedef (°C)"
       }
     }
   },

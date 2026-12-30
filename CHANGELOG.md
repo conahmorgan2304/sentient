@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.43.3
+
+- **Drawn camera spots:** request a single structured visual answer first, retaining compatibility with plain-text responses and the same-crop retry and uncertainty safeguards. A real masked driveway image yielded usable structured output after free-text calls returned none. No additional image or wider view.
+
+- **Voice heating scenarios:** optionally replace Sentient’s timed heating programmes and preheat with exact household-configured phrases and selected thermostat temperatures. Several zones can share one phrase. The local route checks device access, existing heating safety holds, temperature limits and ask-first rules; it never changes the HVAC mode or guesses a zone. Disable the mode to restore the retained timed programme. Off by default.
+
 ## 2.43.2
 
 - **Reliable memory.** Confirmation removes guess-only expiry. Repeated temporary and dated facts keep their original expiry. Automatic duplicate cleanup does not erase distinct facts about people or places, different privacy levels or conflicting values based on word overlap.

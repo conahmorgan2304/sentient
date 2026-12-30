@@ -454,6 +454,7 @@
  "I couldn't find a matching unfinished discussion from this device and user in the last 24 hours. What would you like to discuss?": "मुझे पिछले 24 घंटों में इस डिवाइस और उपयोगकर्ता से मेल खाती अधूरी चर्चा नहीं मिली। आप क्या चर्चा करना चाहते हैं?",
  "I couldn't get a cropped snapshot. No full camera frame was sent.": "मुझे क्रॉप किया गया स्नैपशॉट नहीं मिल सका। कैमरे की पूरी तस्वीर नहीं भेजी गई।",
  "I couldn't match your voice to a profile this time.": "इस बार मैं प्रोफ़ाइल से तुम्हारी आवाज़ का मिलान नहीं कर सका.",
+ "I couldn't safely apply that heating scenario. No temperatures were changed.": "मैं हीटिंग परिदृश्य को सुरक्षित रूप से लागू नहीं कर सका। कोई तापमान नहीं बदला।",
  "I couldn't tell what was on that camera.": "मैं समझ नहीं सका कि उस कैमरे पर क्या था।",
  "I couldn't verify playback.": "मैं प्लेबैक की पुष्टि नहीं कर सका।",
  "I couldn't verify that event on the shared calendars for the next 31 days.": "मैं अगले 31 दिनों के साझा कैलेंडरों में उस इवेंट की पुष्टि नहीं कर सका।",
@@ -483,6 +484,7 @@
  "I sent the request to {a} device(s), but haven't verified the result.": "मैंने {a} डिवाइस को अनुरोध भेजा है, लेकिन परिणाम सत्यापित नहीं किया है.",
  "I still need an exact device name or temperature. Please start again with the full request.": "मुझे अभी भी सटीक डिवाइस नाम या तापमान की आवश्यकता है। कृपया पूर्ण अनुरोध के साथ पुनः प्रारंभ करें.",
  "I stopped the downstairs bedtime check.": "मैंने नीचे की सोने के समय की जाँच रोक दी।",
+ "I stopped before sending the rest of the requests.": "बाकी अनुरोध भेजने से पहले मैं रुक गया।",
  "I stopped tracking downstairs bedtime. Any lights already switched off will stay off.": "मैंने सोने के समय नीचे नज़र रखना बंद कर दिया। पहले से बंद कोई भी लाइट बंद रहेगी.",
  "I tried to {a}, but it didn't work.": "मैंने {a} करने का प्रयास किया, लेकिन यह काम नहीं किया.",
  "I was curious and it seemed a good moment to ask": "मैं उत्सुक था और यह पूछने का एक अच्छा क्षण लग रहा था",
@@ -706,6 +708,7 @@
  "Play clip now works on iPhones.": "क्लिप चलाएँ अब iPhone पर भी काम करता है।",
  "Playback is unconfirmed after a timeout": "टाइमआउट के बाद प्लेबैक की पुष्टि नहीं हुई",
  "Please make a fresh request before confirming an action.": "कृपया किसी कार्रवाई की पुष्टि करने से पहले एक नया अनुरोध करें.",
+ "Please finish the current request before asking for that heating scenario.": "हीटिंग परिदृश्य माँगने से पहले वर्तमान अनुरोध पूरा करें।",
  "Please start a fresh discussion.": "कृपया नये सिरे से चर्चा शुरू करो.",
  "Polish light-off replies use verified results, and written sensor alerts follow the house language.": "पोलिश में बत्ती बंद करने के जवाब सत्यापित नतीजों पर आधारित हैं, और लिखित सेंसर अलर्ट घर की भाषा में दिखते हैं।",
  "Polish wording fixes from a native speaker.": "एक मूल वक्ता से पोलिश शब्दों में सुधार।",
@@ -893,6 +896,7 @@
  "That didn't work.": "वह काम नहीं आया.",
  "That doesn't look like a Sentient backup ({a})": "यह Sentient का बैकअप नहीं लगता ({a})",
  "That heating programme no longer exists": "वह हीटिंग प्रोग्राम अब मौजूद नहीं है",
+ "That heating scenario needs confirmation. Please ask for the individual temperatures explicitly.": "हीटिंग परिदृश्य के लिए पुष्टि चाहिए। कृपया अलग-अलग तापमान स्पष्ट रूप से कहें।",
  "That heating time is gone": "वह हीटिंग समय अब नहीं है",
  "That isn't a time": "यह कोई समय नहीं है",
  "That offer changed or is no longer allowed; please ask again": "वह प्रस्ताव बदल गया है या अब अनुमति नहीं है; कृपया दोबारा पूछो",
@@ -2692,5 +2696,7 @@
  "I can't see any vehicles in the drawn area.": "मुझे रेखांकित इलाके में कोई गाड़ी नहीं दिख रही है।",
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "बिना टेक्स्ट वाले रन: {a} में आवाज़ की गतिविधि दर्ज हुई · {b} में गतिविधि का इवेंट दर्ज नहीं हुआ · {c} अज्ञात",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "पुष्ट स्मृतियाँ अपनी सही अवधि बनाए रखती हैं और मिलते-जुलते लेकिन अलग तथ्य अलग रहते हैं।",
- "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "अधिक डिवाइस स्थिति प्रश्नों और तुरंत बाद के मौसम प्रश्नों का स्थानीय उत्तर मिलता है, और वॉइस हेल्थ बिना टेक्स्ट वाले रन में गतिविधि का प्रमाण दिखाता है।"
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "अधिक डिवाइस स्थिति प्रश्नों और तुरंत बाद के मौसम प्रश्नों का स्थानीय उत्तर मिलता है, और वॉइस हेल्थ बिना टेक्स्ट वाले रन में गतिविधि का प्रमाण दिखाता है।",
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "वैकल्पिक आवाज़ वाले हीटिंग परिदृश्य: समय-सारणी के बजाय सटीक वाक्य बोलकर चुने हुए ज़ोन का तापमान तय करें।",
+ "Drawn camera spots use a more reliable answer format.": "कैमरे में चिह्नित क्षेत्रों के लिए अधिक विश्वसनीय उत्तर प्रारूप इस्तेमाल होता है।"
 }

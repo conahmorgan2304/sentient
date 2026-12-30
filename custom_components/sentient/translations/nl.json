@@ -220,6 +220,8 @@
           "room_heating_history": "Verwarmingsgeschiedenis per kamer in Assist",
           "preheat": "Opwarmen voordat mensen op zijn",
           "heating_schedule": "Verwarmingsschema (ingesteld op het tabblad Huis)",
+          "heating_scenarios": "Spraakverwarmingsscenario’s",
+          "heating_scenario_targets": "Scenariotemperaturen",
           "comfort_temp": "Opwarmtemperatuur",
           "inside_sensors": "Bewegingssensoren binnen",
           "weekly_report": "Weekverslag",
@@ -734,6 +736,8 @@
           "room_heating_history": "Standaard uit. Aangemelde Engelstalige Assist kan bewaarde temperatuur- en thermostaatmeldingen voor één benoemde kamer van vanochtend of gisterochtend beschrijven. Kies één thermostaat bij de verwarmingszones en een temperatuursensor in de gebiedsinstellingen van Home Assistant. Geen verwarmingsbediening of extra geschiedenis.",
           "preheat": "De verwarming eerder starten, zodat het de gebruikelijke temperatuur is tegen de tijd dat mensen normaal opstaan. Een thermostaat met een eigen schema wordt daarna weer daarop gezet, en een die uit staat, blijft uit.",
           "heating_schedule": "Aan: de verwarmingstijden gemaakt op het tabblad Huis lopen (een thermostaat op een temperatuur of uit, op een tijd op gekozen dagen), en alleen op de daar gekozen thermostaten. Uit: geen enkele loopt en het schema is verborgen; de tijden die je hebt opgeslagen blijven bewaard en lopen weer als dit opnieuw wordt aangezet.",
+          "heating_scenarios": "Optioneel, standaard uit. Pauzeert de verwarmingsschema’s en het voorverwarmen van Sentient; opgeslagen schema’s worden hervat wanneer dit uit staat. Handmatige wijzigingen, veiligheidsregels, andere automatiseringen en thermostaatschema’s blijven actief.",
+          "heating_scenario_targets": "Voeg een rij per gekozen verwarmingszone toe, in °C. Herhaal exact dezelfde gesproken zin voor meerdere zones. Alleen geselecteerde, beschikbare verwarmingsthermostaten worden aangepast. Bevestigingsregels blijven gelden.",
           "comfort_temp": "Optioneel: de temperatuur om naar op te warmen. Leeg laten om de temperatuur te gebruiken waarop die overdag meestal staat.",
           "inside_sensors": "Optioneel: welke bewegingssensoren betekenen dat iemand binnen is. Leeg laten om die op dezelfde verdiepingen als de speakers te gebruiken (tuin- en camerasensoren tellen niet). Gebruikt voor de nachtwacht en opstatijden.",
           "weekly_report": "Op zondagavond op de tijdlijn zetten wat het huis deze week heeft geleerd en opgemerkt (naar telefoons gestuurd als overzichten dat worden).",
@@ -1127,6 +1131,9 @@
           "morning_briefing_quiet": "Uit: iemand die op is voordat de stille uren voorbij zijn, krijgt de samenvatting zodra ze voorbij zijn, de eerste keer dat die in beweging wordt gezien (in de kamers voor de ochtendsamenvatting, indien gekozen), en alles wat 's nachts is bewaard, wordt erin verwerkt. Aan: die wordt gegeven zodra iemand op wordt gezien, zelfs tijdens stille uren, alleen op de speaker van die kamer."
         }
       }
+    },
+    "error": {
+      "invalid_heating_scenarios": "Voeg een rij per gekozen verwarmingszone toe, in °C. Herhaal exact dezelfde gesproken zin voor meerdere zones. Alleen geselecteerde, beschikbare verwarmingsthermostaten worden aangepast. Bevestigingsregels blijven gelden."
     }
   },
   "entity": {
@@ -1428,6 +1435,13 @@
         "off": "Uit",
         "ask": "Eerst vragen",
         "auto": "Herstellen als dat eerder werkte"
+      }
+    },
+    "heating_scenario_row": {
+      "options": {
+        "phrase": "Exacte gesproken zin",
+        "entity_id": "Thermostaat",
+        "temperature": "Doel (°C)"
       }
     }
   },

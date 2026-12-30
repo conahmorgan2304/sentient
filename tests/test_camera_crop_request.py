@@ -322,3 +322,52 @@ async def test_unsure_background_drive_check_never_records_fresh_crop_proof(hass
     worker.assert_awaited_once()
     assert rt.timeline.since(1, ["drive_check"], 1)[0]["evidence_detail"] == CROP_NO_ANSWER
     assert rt.drive.recent_vehicle_record() is None
+
+
+@pytest.mark.parametrize("response,expected,calls", [
+    ({"answer": "A car is visible inside the masked outline."}, "A car is visible inside the masked outline.", 1),
+    ({"answer": "I can't see any cars from this camera right now."},
+     "I can't see any cars from this camera right now.", 1),
+    ({"answer": "UNCONFIRMED"}, CROP_NO_ANSWER, 1),
+    ({"answer": "I can't see the image from this camera right now."}, CROP_NO_ANSWER, 1),
+    ({"answer": True}, CROP_NO_ANSWER, 2),
+    ({"answer": ["One car."]}, CROP_NO_ANSWER, 2),
+    ({"answer": "One car.", "unsure": True}, CROP_NO_ANSWER, 2),
+    ({"answer": ""}, CROP_NO_ANSWER, 2),
+    ("One car is visible.", "One car is visible.", 1),
+])
+async def test_plain_cropped_questions_use_a_single_structured_observation(hass, parking, response, expected, calls):
+    turn, provider, _ = parking
+    worker = vision(hass, response)
+    with snapshot() as fetch:
+        said, _, _ = await turn("Is there a car on the drive?")
+    assert said == expected
+    provider.assert_not_awaited()
+    fetch.assert_awaited_once()
+    assert worker.await_count == calls
+    attachments = []
+    for call in worker.await_args_list:
+        data = call.args[0].data
+        assert set(data["structure"]) == {"answer"}
+        assert data["structure"]["answer"]["required"]
+        assert "drawn area" in data["structure"]["answer"]["description"]
+        attachments.append(data["attachments"])
+        assert data["attachments"][0]["media_content_id"].startswith(MASK_PREFIX)
+    assert all(attachment == attachments[0] for attachment in attachments)
+
+
+async def test_blank_structured_spot_retries_the_same_attachment_once(hass, parking):
+    turn, provider, _ = parking
+    worker = vision(hass, None)
+    worker.side_effect = [{"data": {"answer": ""}},
+                          {"data": {"answer": "A car is visible inside the masked outline."}}]
+    with snapshot() as fetch:
+        said, _, cid = await turn("Is there a car on the drive?")
+    assert said == "A car is visible inside the masked outline."
+    assert (await turn("How do you know?", cid=cid))[0] == CROP_FRESH
+    provider.assert_not_awaited()
+    fetch.assert_awaited_once()
+    assert worker.await_count == 2
+    first, second = [call.args[0].data for call in worker.await_args_list]
+    assert first["attachments"] == second["attachments"]
+    assert first["structure"] == second["structure"]

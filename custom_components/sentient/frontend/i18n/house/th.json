@@ -454,6 +454,7 @@
  "I couldn't find a matching unfinished discussion from this device and user in the last 24 hours. What would you like to discuss?": "ฉันไม่พบการสนทนาที่ยังไม่เสร็จสิ้นตรงกันจากอุปกรณ์นี้และผู้ใช้ในช่วง 24 ชั่วโมงที่ผ่านมา คุณต้องการจะหารือเกี่ยวกับอะไร?",
  "I couldn't get a cropped snapshot. No full camera frame was sent.": "ฉันไม่สามารถตัดภาพได้ จึงไม่ได้ส่งภาพเต็มจากกล้อง",
  "I couldn't match your voice to a profile this time.": "ฉันไม่สามารถจับคู่เสียงของคุณกับโปรไฟล์ได้ในครั้งนี้.",
+ "I couldn't safely apply that heating scenario. No temperatures were changed.": "ฉันไม่สามารถใช้ฉากทำความร้อนนั้นได้อย่างปลอดภัย ไม่มีการเปลี่ยนอุณหภูมิ",
  "I couldn't tell what was on that camera.": "ฉันบอกไม่ได้ว่าในกล้องนั้นมีอะไร",
  "I couldn't verify playback.": "ฉันยืนยันการเล่นไม่ได้",
  "I couldn't verify that event on the shared calendars for the next 31 days.": "ฉันยืนยันกิจกรรมนั้นในปฏิทินที่แชร์ในอีก 31 วันข้างหน้าไม่ได้",
@@ -483,6 +484,7 @@
  "I sent the request to {a} device(s), but haven't verified the result.": "ฉันส่งคำขอไปยังอุปกรณ์ {a} แต่ยังไม่ได้ตรวจสอบผลลัพธ์.",
  "I still need an exact device name or temperature. Please start again with the full request.": "ฉันยังต้องการชื่ออุปกรณ์หรืออุณหภูมิที่แน่นอน โปรดเริ่มต้นใหม่อีกครั้งด้วยคำขอทั้งหมด.",
  "I stopped the downstairs bedtime check.": "ฉันหยุดการตรวจเวลานอนชั้นล่างแล้ว",
+ "I stopped before sending the rest of the requests.": "ฉันหยุดก่อนส่งคำขอที่เหลือ",
  "I stopped tracking downstairs bedtime. Any lights already switched off will stay off.": "ฉันหยุดติดตามเวลานอนชั้นล่าง ไฟใดๆ ที่ดับไปแล้วก็จะดับอยู่.",
  "I tried to {a}, but it didn't work.": "ฉันพยายาม {a} แล้ว แต่มันไม่ทำงาน.",
  "I was curious and it seemed a good moment to ask": "ฉันอยากรู้อยากเห็นและดูเหมือนเป็นช่วงเวลาที่ดีที่จะถาม",
@@ -706,6 +708,7 @@
  "Play clip now works on iPhones.": "ตอนนี้ปุ่มเล่นคลิปใช้งานบน iPhone ได้แล้ว",
  "Playback is unconfirmed after a timeout": "ยังไม่ยืนยันการเล่นหลังหมดเวลา",
  "Please make a fresh request before confirming an action.": "โปรดส่งคำขอใหม่ก่อนที่จะยืนยันการดำเนินการ.",
+ "Please finish the current request before asking for that heating scenario.": "โปรดทำคำขอปัจจุบันให้เสร็จก่อนขอฉากทำความร้อนนั้น",
  "Please start a fresh discussion.": "กรุณาเริ่มการสนทนาใหม่.",
  "Polish light-off replies use verified results, and written sensor alerts follow the house language.": "คำตอบภาษาโปแลนด์สำหรับการปิดไฟอ้างอิงผลที่ยืนยันแล้ว และการแจ้งเตือนเซ็นเซอร์แบบข้อความใช้ภาษาของบ้าน",
  "Polish wording fixes from a native speaker.": "การแก้ไขถ้อยคำภาษาโปแลนด์จากเจ้าของภาษา",
@@ -893,6 +896,7 @@
  "That didn't work.": "นั่นไม่ได้ผล.",
  "That doesn't look like a Sentient backup ({a})": "ไม่เหมือนข้อมูลสำรองของ Sentient ({a})",
  "That heating programme no longer exists": "โปรแกรมทำความร้อนนั้นไม่มีแล้ว",
+ "That heating scenario needs confirmation. Please ask for the individual temperatures explicitly.": "ฉากทำความร้อนนั้นต้องมีการยืนยัน โปรดระบุอุณหภูมิแต่ละโซนอย่างชัดเจน",
  "That heating time is gone": "เวลาทำความร้อนนั้นไม่มีแล้ว",
  "That isn't a time": "นั่นไม่ใช่เวลา",
  "That offer changed or is no longer allowed; please ask again": "ข้อเสนอที่มีการเปลี่ยนแปลงหรือไม่ได้รับอนุญาตอีกต่อไป กรุณาถามอีกครั้ง",
@@ -2692,5 +2696,7 @@
  "I can't see any vehicles in the drawn area.": "ฉันไม่เห็นรถในพื้นที่ที่วาดไว้",
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "การทำงานที่ไม่มีข้อความ: {a} ครั้งที่รายงานกิจกรรมเสียง · {b} ครั้งที่ไม่มีเหตุการณ์กิจกรรมบันทึกไว้ · {c} ครั้งที่ไม่ทราบ",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "ความทรงจำที่ได้รับการยืนยันจะคงระยะเวลาที่ถูกต้อง และข้อมูลที่คล้ายกันแต่ต่างกันจะแยกเก็บไว้",
- "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "คำถามสถานะอุปกรณ์และคำถามต่อเนื่องเรื่องสภาพอากาศทันทีสามารถตอบได้ในระบบมากขึ้น และสถานะเสียงแสดงหลักฐานกิจกรรมสำหรับการทำงานที่ไม่มีข้อความ"
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "คำถามสถานะอุปกรณ์และคำถามต่อเนื่องเรื่องสภาพอากาศทันทีสามารถตอบได้ในระบบมากขึ้น และสถานะเสียงแสดงหลักฐานกิจกรรมสำหรับการทำงานที่ไม่มีข้อความ",
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "ฉากทำความร้อนด้วยเสียงแบบเลือกใช้: พูดวลีที่ตรงกันเพื่อกำหนดอุณหภูมิของโซนที่เลือกแทนการใช้ตารางเวลา",
+ "Drawn camera spots use a more reliable answer format.": "พื้นที่กล้องที่วาดไว้ใช้รูปแบบคำตอบที่เชื่อถือได้มากขึ้น"
 }

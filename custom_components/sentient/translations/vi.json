@@ -220,6 +220,8 @@
           "room_heating_history": "Lịch sử sưởi phòng trong Assist",
           "preheat": "Khởi động trước khi mọi người thức dậy",
           "heating_schedule": "Lịch sưởi ấm (đặt trên tab Nhà)",
+          "heating_scenarios": "Kịch bản sưởi bằng giọng nói",
+          "heating_scenario_targets": "Nhiệt độ kịch bản",
           "comfort_temp": "Nhiệt độ khởi động",
           "inside_sensors": "Cảm biến chuyển động bên trong",
           "weekly_report": "Báo cáo hàng tuần",
@@ -734,6 +736,8 @@
           "room_heating_history": "Mặc định tắt. Assist tiếng Anh đã đăng nhập có thể mô tả các báo cáo nhiệt độ và bộ điều nhiệt được lưu của một phòng được nêu tên vào sáng nay hoặc sáng hôm qua. Chọn một bộ điều nhiệt trong các vùng sưởi và cảm biến nhiệt độ trong cài đặt khu vực của Home Assistant. Không điều khiển hệ thống sưởi hay lưu thêm lịch sử.",
           "preheat": "Bắt đầu sưởi ấm sớm để nhiệt độ ở mức bình thường vào thời điểm mọi người thường thức dậy. Sau đó, bộ điều nhiệt có lịch trình riêng sẽ được bật lại và bộ điều nhiệt đã tắt sẽ bị tắt.",
           "heating_schedule": "Bật: thời gian sưởi ấm được thực hiện trên tab Nhà chạy (bộ điều nhiệt được đặt ở nhiệt độ hoặc tắt, tại một thời điểm vào những ngày đã chọn) và chỉ trên các bộ điều nhiệt được chọn ở đó. Tắt: không chạy và lịch trình bị ẩn; số lần bạn đã lưu sẽ được giữ lại và chạy lại khi tính năng này được bật lại.",
+          "heating_scenarios": "Tuỳ chọn, mặc định tắt. Tạm dừng lịch sưởi và làm nóng trước của Sentient; lịch đã lưu tiếp tục khi tắt tính năng. Thay đổi thủ công, quy tắc an toàn, tự động hoá khác và lịch bộ điều nhiệt vẫn áp dụng.",
+          "heating_scenario_targets": "Thêm một hàng cho mỗi vùng sưởi được chọn, theo °C. Lặp lại đúng cùng một cụm từ nói cho nhiều vùng. Chỉ thay đổi bộ điều nhiệt sưởi được chọn và đang khả dụng. Quy tắc xác nhận vẫn áp dụng.",
           "comfort_temp": "Tùy chọn: nhiệt độ để làm nóng. Để trống để sử dụng cái thường được đặt trong ngày.",
           "inside_sensors": "Tùy chọn: cảm biến chuyển động nào cho biết có người ở bên trong. Để trống để sử dụng những cái ở cùng tầng với loa (không tính cảm biến sân vườn và camera). Dùng để canh đêm và thức dậy.",
           "weekly_report": "Vào các tối Chủ Nhật, hãy đưa những gì cả nhà đã học được và chú ý trong tuần này lên dòng thời gian (gửi tới điện thoại nếu có thông báo).",
@@ -1127,6 +1131,9 @@
           "morning_briefing_quiet": "Tắt: ai đó thức dậy trước khi kết thúc giờ yên tĩnh sẽ nhận được bản tóm tắt sau khi họ kết thúc, lần đầu tiên họ được nhìn thấy đang di chuyển (trong phòng họp buổi sáng, nếu được chọn) và mọi thứ được giữ qua đêm sẽ được gấp vào đó. Bật: nó được phát ngay khi họ xuất hiện, ngay cả trong những giờ yên tĩnh, chỉ trên loa của căn phòng đó."
         }
       }
+    },
+    "error": {
+      "invalid_heating_scenarios": "Thêm một hàng cho mỗi vùng sưởi được chọn, theo °C. Lặp lại đúng cùng một cụm từ nói cho nhiều vùng. Chỉ thay đổi bộ điều nhiệt sưởi được chọn và đang khả dụng. Quy tắc xác nhận vẫn áp dụng."
     }
   },
   "entity": {
@@ -1428,6 +1435,13 @@
         "off": "Tắt",
         "ask": "Hỏi tôi trước",
         "auto": "Sửa nếu trước đây đã hiệu quả"
+      }
+    },
+    "heating_scenario_row": {
+      "options": {
+        "phrase": "Cụm từ nói chính xác",
+        "entity_id": "Bộ điều nhiệt",
+        "temperature": "Mục tiêu (°C)"
       }
     }
   },

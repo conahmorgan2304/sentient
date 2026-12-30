@@ -220,6 +220,8 @@
           "room_heating_history": "Rumsvärmehistorik i Assist",
           "preheat": "Värm upp innan folk är uppe",
           "heating_schedule": "Värmeschema (ställ in på fliken Hus)",
+          "heating_scenarios": "Röststyrda värmescenarier",
+          "heating_scenario_targets": "Scenariotemperaturer",
           "comfort_temp": "Uppvärmningstemperatur",
           "inside_sensors": "Rörelsesensorer inuti",
           "weekly_report": "Veckorapport",
@@ -734,6 +736,8 @@
           "room_heating_history": "Av som standard. Inloggad engelskspråkig Assist kan beskriva sparade temperatur- och termostatrapporter för ett namngivet rum från i morse eller i går morse. Välj en termostat i värmezonerna och en temperaturgivare i Home Assistants områdesinställningar. Ingen värmestyrning eller extra historik.",
           "preheat": "Starta uppvärmningen tidigt så att den har den vanliga temperaturen när folk normalt går upp. En termostat med eget schema sätts tillbaka på den efteråt, och en som är avstängd lämnas av.",
           "heating_schedule": "På: uppvärmningstiderna som gjorts på fliken Hus körs (en termostat inställd på en temperatur, eller av, åt gången på valda dagar), och endast på de termostater som valts där. Av: ingen körs och schemat är dolt; tiderna du har sparat sparas och körs igen när detta slås på igen.",
+          "heating_scenarios": "Valfritt, av som standard. Pausar Sentients värmescheman och förvärmning; sparade scheman återupptas när funktionen stängs av. Manuella ändringar, säkerhetsregler, andra automatiseringar och termostatscheman gäller fortfarande.",
+          "heating_scenario_targets": "Lägg till en rad per vald värmezon, i °C. Upprepa exakt samma talade fras för flera zoner. Endast valda, tillgängliga värmetermostater ändras. Bekräftelsereglerna gäller fortfarande.",
           "comfort_temp": "Valfritt: temperaturen att värma upp till. Lämna tomt för att använda den som den vanligtvis är inställd på under dagen.",
           "inside_sensors": "Valfritt: vilka rörelsesensorer betyder att någon är inne. Lämna tomt för att använda de på samma våningar som högtalarna (trädgårds- och kamerasensorer räknas inte). Används för nattvakt och gå upp tider.",
           "weekly_report": "På söndagskvällar, lägg det som huset lärt sig och märkte den här veckan på tidslinjen (skickas till telefoner om sammanfattningar är).",
@@ -1127,6 +1131,9 @@
           "morning_briefing_quiet": "Av: någon som är igång innan de tysta timmarna slutar får genomgången när de är över, första gången de ses röra sig (i morgongenomgångsrummen, om så väljs), och allt som hålls över natten viks in i det. På: den ges så snart de ses upp, även under tysta timmar, på just det rummets högtalare."
         }
       }
+    },
+    "error": {
+      "invalid_heating_scenarios": "Lägg till en rad per vald värmezon, i °C. Upprepa exakt samma talade fras för flera zoner. Endast valda, tillgängliga värmetermostater ändras. Bekräftelsereglerna gäller fortfarande."
     }
   },
   "entity": {
@@ -1428,6 +1435,13 @@
         "off": "Av",
         "ask": "Fråga mig först",
         "auto": "Laga om det har fungerat förut"
+      }
+    },
+    "heating_scenario_row": {
+      "options": {
+        "phrase": "Exakt talad fras",
+        "entity_id": "Termostat",
+        "temperature": "Mål (°C)"
       }
     }
   },

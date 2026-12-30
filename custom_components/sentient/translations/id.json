@@ -220,6 +220,8 @@
           "room_heating_history": "Riwayat pemanasan ruangan di Assist",
           "preheat": "Lakukan pemanasan sebelum orang bangun",
           "heating_schedule": "Jadwal pemanasan (diatur pada tab Rumah)",
+          "heating_scenarios": "Skenario pemanasan suara",
+          "heating_scenario_targets": "Suhu skenario",
           "comfort_temp": "Suhu pemanasan",
           "inside_sensors": "Sensor gerak di dalam",
           "weekly_report": "Laporan mingguan",
@@ -734,6 +736,8 @@
           "room_heating_history": "Nonaktif secara bawaan. Assist berbahasa Inggris yang sudah masuk dapat menjelaskan catatan suhu dan termostat yang tersimpan untuk satu ruangan bernama pagi ini atau kemarin pagi. Pilih satu termostat di zona pemanasan dan sensor suhu di pengaturan area Home Assistant. Tanpa pengendalian pemanasan atau riwayat tambahan.",
           "preheat": "Mulailah pemanasan lebih awal sehingga mencapai suhu normal pada saat orang biasanya bangun. Termostat dengan jadwalnya sendiri dipasang kembali setelahnya, dan termostat yang dimatikan akan dimatikan.",
           "heating_schedule": "Aktif: waktu pemanasan yang dilakukan pada tab Rumah yang dijalankan (termostat disetel ke suhu, atau dimatikan, pada waktu pada hari yang dipilih), dan hanya pada termostat yang dipilih di sana. Mati: tidak ada yang berjalan dan jadwal disembunyikan; waktu yang Kamu simpan disimpan dan dijalankan kembali saat ini diaktifkan kembali.",
+          "heating_scenarios": "Opsional, nonaktif secara default. Menjeda jadwal pemanasan dan pemanasan awal Sentient; jadwal tersimpan dilanjutkan saat fitur dimatikan. Perubahan manual, aturan keselamatan, otomatisasi lain dan jadwal termostat tetap berlaku.",
+          "heating_scenario_targets": "Tambahkan satu baris per zona pemanasan yang dipilih, dalam °C. Ulangi frasa lisan yang sama persis untuk beberapa zona. Hanya termostat pemanasan terpilih dan tersedia yang diubah. Aturan konfirmasi tetap berlaku.",
           "comfort_temp": "Opsional: suhu yang akan dihangatkan. Biarkan kosong untuk menggunakan yang biasanya disetel pada siang hari.",
           "inside_sensors": "Opsional: sensor gerak mana yang berarti ada seseorang di dalam. Biarkan kosong untuk menggunakan speaker yang berada di lantai yang sama dengan speaker (sensor taman dan kamera tidak dihitung). Digunakan untuk jaga malam dan waktu bangun.",
           "weekly_report": "Pada hari Minggu malam, masukkan apa yang dipelajari dan diperhatikan rumah minggu ini di timeline (dikirim ke telepon jika ada intisarinya).",
@@ -1127,6 +1131,9 @@
           "morning_briefing_quiet": "Mati: seseorang yang bangun sebelum jam tenang berakhir mendapatkan pengarahan setelah mereka selesai, pertama kali mereka terlihat bergerak (di ruang pengarahan pagi, jika dipilih), dan apa pun yang disimpan semalaman dimasukkan ke dalamnya. Aktif: diberikan segera setelah mereka terlihat, bahkan di jam tenang, hanya melalui speaker ruangan tersebut."
         }
       }
+    },
+    "error": {
+      "invalid_heating_scenarios": "Tambahkan satu baris per zona pemanasan yang dipilih, dalam °C. Ulangi frasa lisan yang sama persis untuk beberapa zona. Hanya termostat pemanasan terpilih dan tersedia yang diubah. Aturan konfirmasi tetap berlaku."
     }
   },
   "entity": {
@@ -1428,6 +1435,13 @@
         "off": "Mati",
         "ask": "Tanya saya dulu",
         "auto": "Perbaiki jika pernah berhasil"
+      }
+    },
+    "heating_scenario_row": {
+      "options": {
+        "phrase": "Frasa lisan persis",
+        "entity_id": "Termostat",
+        "temperature": "Target (°C)"
       }
     }
   },

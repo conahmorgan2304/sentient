@@ -220,6 +220,8 @@
           "room_heating_history": "Historique du chauffage par pièce dans Assist",
           "preheat": "Préchauffer avant le réveil",
           "heating_schedule": "Programme de chauffage (créé dans l’onglet Maison)",
+          "heating_scenarios": "Scénarios de chauffage vocaux",
+          "heating_scenario_targets": "Températures des scénarios",
           "comfort_temp": "Température de préchauffage",
           "inside_sensors": "Détecteurs de mouvement intérieurs",
           "weekly_report": "Rapport hebdomadaire",
@@ -734,6 +736,8 @@
           "room_heating_history": "Désactivé par défaut. Assist en anglais avec session ouverte peut décrire les relevés conservés de température et du thermostat d’une pièce nommée ce matin ou hier matin. Choisissez un thermostat dans les zones de chauffage et un capteur de température dans les réglages de la zone Home Assistant. Aucun contrôle du chauffage ni historique supplémentaire.",
           "preheat": "Démarre le chauffage à l’avance pour atteindre la température habituelle au moment du réveil. Les thermostats programmés retrouvent ensuite leur planning et ceux qui étaient éteints restent éteints.",
           "heating_schedule": "Activé : les horaires de chauffage créés dans l’onglet Maison s’exécutent (un thermostat réglé à une température, ou éteint, à une heure et certains jours), uniquement sur les thermostats choisis là-bas. Désactivé : aucun ne s’exécute et le programme est masqué ; les horaires enregistrés sont conservés et reprennent à la réactivation.",
+          "heating_scenarios": "Facultatif, désactivé par défaut. Suspend les programmes horaires et le préchauffage Sentient ; les programmes enregistrés reprennent à la désactivation. Les réglages manuels, les règles de sécurité et les autres automatisations ou horaires des thermostats restent actifs.",
+          "heating_scenario_targets": "Ajoutez une ligne par zone de chauffage choisie, en °C. Répétez exactement la même phrase prononcée pour plusieurs zones. Seuls les thermostats de chauffage sélectionnés et disponibles sont modifiés. Les confirmations restent obligatoires si nécessaires.",
           "comfort_temp": "Facultatif : température cible de préchauffage. Si vide : consigne habituelle en journée.",
           "inside_sensors": "Facultatif : détecteurs de mouvement indiquant une présence intérieure. Si vide : ceux des mêmes étages que les haut-parleurs, hors jardin et caméras. Utilisés pour la surveillance nocturne et les heures de réveil.",
           "weekly_report": "Chaque dimanche soir, ajoute à la chronologie les apprentissages et observations de la semaine, avec notification téléphonique si les résumés sont activés.",
@@ -1127,6 +1131,9 @@
           "morning_briefing_quiet": "Désactivé : quelqu’un de levé avant la fin des heures calmes reçoit le briefing une fois celles-ci passées, dès qu’on le voit bouger (dans les pièces choisies pour le briefing du matin, s’il y en a), et ce qui a été gardé pendant la nuit y est intégré. Activé : il est donné dès qu’on le voit levé, même pendant les heures calmes, sur le seul haut-parleur de cette pièce."
         }
       }
+    },
+    "error": {
+      "invalid_heating_scenarios": "Ajoutez une ligne par zone de chauffage choisie, en °C. Répétez exactement la même phrase prononcée pour plusieurs zones. Seuls les thermostats de chauffage sélectionnés et disponibles sont modifiés. Les confirmations restent obligatoires si nécessaires."
     }
   },
   "entity": {
@@ -1428,6 +1435,13 @@
         "off": "Désactivé",
         "ask": "Me demander d'abord",
         "auto": "Réparer si cela a déjà fonctionné"
+      }
+    },
+    "heating_scenario_row": {
+      "options": {
+        "phrase": "Phrase prononcée exacte",
+        "entity_id": "Thermostat",
+        "temperature": "Cible (°C)"
       }
     }
   },

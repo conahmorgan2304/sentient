@@ -220,6 +220,8 @@
           "room_heating_history": "Istoricul încălzirii camerei în Assist",
           "preheat": "Încălzește casa înainte să se trezească cineva",
           "heating_schedule": "Programul de încălzire (setat în fila Casă)",
+          "heating_scenarios": "Scenarii de încălzire vocală",
+          "heating_scenario_targets": "Temperaturile scenariilor",
           "comfort_temp": "Temperatura de încălzire",
           "inside_sensors": "Senzori de mișcare în interior",
           "weekly_report": "Raport săptămânal",
@@ -734,6 +736,8 @@
           "room_heating_history": "Dezactivat implicit. Assist în engleză, cu autentificare, poate descrie înregistrările păstrate de temperatură și termostat pentru o cameră numită, de azi sau de ieri dimineață. Alegeți un termostat în zonele de încălzire și un senzor de temperatură în setările zonei din Home Assistant. Fără control al încălzirii sau istoric suplimentar.",
           "preheat": "Începeți încălzirea devreme, astfel încât să fie la temperatura obișnuită până când oamenii se trezesc în mod normal. Un termostat cu program propriu este repus ulterior, iar unul care este oprit este oprit.",
           "heating_schedule": "Pornit: rulează timpii de încălzire realizati în fila Casă (un termostat setat la o temperatură, sau oprit, la un moment dat în zilele alese), și numai pe termostatele alese acolo. Off: niciunul nu rulează și programul este ascuns; orele pe care le-ai salvat sunt păstrate și rulate din nou când aceasta este reactivată.",
+          "heating_scenarios": "Opțional, dezactivat implicit. Suspendă programele de încălzire și preîncălzirea Sentient; programele salvate se reiau la dezactivare. Modificările manuale, regulile de siguranță, celelalte automatizări și programele termostatelor rămân active.",
+          "heating_scenario_targets": "Adăugați un rând pentru fiecare zonă de încălzire aleasă, în °C. Repetați exact aceeași frază rostită pentru mai multe zone. Se modifică doar termostatele de încălzire selectate și disponibile. Regulile de confirmare rămân valabile.",
           "comfort_temp": "Opțional: temperatura la care se încălzi. Lasă gol pentru a-l folosi pe cel la care este setat de obicei în timpul zilei.",
           "inside_sensors": "Opțional: ce senzori de mișcare înseamnă că este cineva înăuntru. Lasă gol pentru a le folosi pe cele de la aceleași etaje cu difuzoarele (senzorii de grădină și de cameră nu contează). Folosit pentru veghea de noapte și orele de trezire.",
           "weekly_report": "Duminică seara, puneți pe cronologie ceea ce a învățat și a observat în această săptămână (trimis la telefoane dacă sunt).",
@@ -1127,6 +1131,9 @@
           "morning_briefing_quiet": "Dezactivat: cineva treaz înainte de sfârşitul orelor de linişte primeşte informaţia odată ce s-a terminat, prima dată când este văzut în mişcare (în sălile de informare de dimineaţă, dacă este ales), şi orice lucru păstrat peste noapte este pliat în el. Pornit: este dat de îndată ce sunt văzuți sus, chiar și în orele de liniște, doar pe difuzorul acelei camere."
         }
       }
+    },
+    "error": {
+      "invalid_heating_scenarios": "Adăugați un rând pentru fiecare zonă de încălzire aleasă, în °C. Repetați exact aceeași frază rostită pentru mai multe zone. Se modifică doar termostatele de încălzire selectate și disponibile. Regulile de confirmare rămân valabile."
     }
   },
   "entity": {
@@ -1428,6 +1435,13 @@
         "off": "Oprit",
         "ask": "Întreabă-mă întâi",
         "auto": "Repară dacă a mai funcționat"
+      }
+    },
+    "heating_scenario_row": {
+      "options": {
+        "phrase": "Fraza rostită exactă",
+        "entity_id": "Termostat",
+        "temperature": "Țintă (°C)"
       }
     }
   },

@@ -454,6 +454,7 @@
  "I couldn't find a matching unfinished discussion from this device and user in the last 24 hours. What would you like to discuss?": "Nu am putut găsi o discuție neterminată potrivită de la acest dispozitiv și utilizator în ultimele 24 de ore. Ce ai vrea să discutăm?",
  "I couldn't get a cropped snapshot. No full camera frame was sent.": "Nu am putut obține o imagine decupată. Nu am trimis cadrul complet al camerei.",
  "I couldn't match your voice to a profile this time.": "Nu am putut potrivi vocea ta cu un profil de data aceasta.",
+ "I couldn't safely apply that heating scenario. No temperatures were changed.": "Nu am putut aplica în siguranță scenariul de încălzire. Nu s-a modificat nicio temperatură.",
  "I couldn't tell what was on that camera.": "Nu am putut spune ce era pe acea cameră.",
  "I couldn't verify playback.": "Nu am putut verifica redarea.",
  "I couldn't verify that event on the shared calendars for the next 31 days.": "Nu am putut verifica acel eveniment în calendarele partajate pentru următoarele 31 de zile.",
@@ -483,6 +484,7 @@
  "I sent the request to {a} device(s), but haven't verified the result.": "Am trimis solicitarea către dispozitive {a}, dar nu am verificat rezultatul.",
  "I still need an exact device name or temperature. Please start again with the full request.": "Mai am nevoie de un nume exact al dispozitivului sau de o temperatură. Te rog să începeți din nou cu solicitarea completă.",
  "I stopped the downstairs bedtime check.": "Am oprit verificarea de culcare de la parter.",
+ "I stopped before sending the rest of the requests.": "M-am oprit înainte de a trimite celelalte solicitări.",
  "I stopped tracking downstairs bedtime. Any lights already switched off will stay off.": "Am încetat să urmăresc ora de culcare la parter. Orice lumini deja stinse vor rămâne stinse.",
  "I tried to {a}, but it didn't work.": "Am încercat să {a}, dar nu a funcționat.",
  "I was curious and it seemed a good moment to ask": "Eram curioasă și mi s-a părut un moment bun să întreb",
@@ -706,6 +708,7 @@
  "Play clip now works on iPhones.": "Redarea clipului funcționează acum pe iPhone.",
  "Playback is unconfirmed after a timeout": "Redare neconfirmată după expirarea timpului",
  "Please make a fresh request before confirming an action.": "Te rog să faceți o nouă solicitare înainte de a confirma o acțiune.",
+ "Please finish the current request before asking for that heating scenario.": "Finalizați solicitarea curentă înainte de a cere scenariul de încălzire.",
  "Please start a fresh discussion.": "Te rog să începeți o nouă discuție.",
  "Polish light-off replies use verified results, and written sensor alerts follow the house language.": "Răspunsurile în poloneză la stingerea luminilor se bazează pe rezultate verificate, iar alertele scrise ale senzorilor urmează limba casei.",
  "Polish wording fixes from a native speaker.": "Corecturi de formulare în poloneză de la un vorbitor nativ.",
@@ -893,6 +896,7 @@
  "That didn't work.": "Asta nu a mers.",
  "That doesn't look like a Sentient backup ({a})": "Nu pare o copie de rezervă Sentient ({a})",
  "That heating programme no longer exists": "Acel program de încălzire nu mai există",
+ "That heating scenario needs confirmation. Please ask for the individual temperatures explicitly.": "Scenariul de încălzire necesită confirmare. Cereți explicit temperaturile individuale.",
  "That heating time is gone": "Acea oră de încălzire nu mai există",
  "That isn't a time": "Aceasta nu este o oră",
  "That offer changed or is no longer allowed; please ask again": "Acea ofertă s-a schimbat sau nu mai este permisă; te rog intreaba din nou",
@@ -2692,5 +2696,7 @@
  "I can't see any vehicles in the drawn area.": "Nu văd vehicule în zona delimitată.",
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Rulări fără text: {a} cu activitate vocală raportată · {b} fără eveniment de activitate înregistrat · {c} necunoscute",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Amintirile confirmate își păstrează perioada corectă de valabilitate, iar faptele similare dar diferite rămân separate.",
- "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Mai multe întrebări despre starea dispozitivelor și întrebări imediate despre vreme primesc răspuns local, iar starea funcției vocale arată dovezile activității în rulările fără text."
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Mai multe întrebări despre starea dispozitivelor și întrebări imediate despre vreme primesc răspuns local, iar starea funcției vocale arată dovezile activității în rulările fără text.",
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Scenarii opționale de încălzire vocală: rostiți o frază exactă pentru a seta temperaturile zonelor alese în locul unui program orar.",
+ "Drawn camera spots use a more reliable answer format.": "Zonele desenate pe camere folosesc un format de răspuns mai fiabil."
 }

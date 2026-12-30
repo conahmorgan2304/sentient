@@ -169,7 +169,7 @@ from .const import (
     CONF_NIGHT_WATCH_ANNOUNCE,
     CONF_NIGHT_WATCH_ENTITIES,
     CONF_NIGHT_WATCH_SPEAKERS,
-    CONF_HEATING_SCHEDULE,
+    CONF_HEATING_SCHEDULE, CONF_HEATING_SCENARIOS, CONF_HEATING_SCENARIO_TARGETS,
     CONF_HEATING_GRAPH,
     CONF_ROOMS_VIEW,
     CONF_OUTDOOR_AREAS,
@@ -414,7 +414,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
         CONF_FRIGATE_HEALTH, CONF_FRIGATE_LABELS,
     ]),
     ("heating", "Heating", "mdi:radiator", "Switches for the heating features. The thermostats, night temperature, comfort temperature, time limits and warm-by times, and the heating schedule, are on the House tab.", [
-        CONF_ROOM_HEATING_HISTORY, CONF_PREHEAT, CONF_HEATING_SCHEDULE, CONF_HEATING_GRAPH, CONF_HEATING_REVERT, "warming_check", "window_heating", "window_heating_minutes",
+        CONF_ROOM_HEATING_HISTORY, CONF_PREHEAT, CONF_HEATING_SCHEDULE, CONF_HEATING_SCENARIOS, CONF_HEATING_SCENARIO_TARGETS, CONF_HEATING_GRAPH, CONF_HEATING_REVERT, "warming_check", "window_heating", "window_heating_minutes",
         "heating_energy_sensor", "heating_measurement_date", "heating_energy_price_kwh", "heating_burn_kw", CONF_TASK_INBOX, CONF_BACKGROUND_INVESTIGATIONS,
     ]),
     ("heating_zones", "Heating zones", "mdi:radiator", "Which thermostats Sentient looks after, the comfort temperature, the time limit and when the house should be warm by. Shown on the House tab.", [
@@ -1420,7 +1420,7 @@ def ws_heating(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
         "conflicts": {p["id"]: why for p in progs if (why := programme_conflict(p, progs))},
         "next": ({**nxt, "night": night_temp(rt.options, hass)} if (nxt := next_change(progs, now)) else None) if enabled(rt.options) else None,
         "zones": zones, "warming_now": report["warming_now"], "usually_up": report["usually_up"], "warm_by": report["warm_by"],
-        "schedule_on": enabled(rt.options), "schedules": schedules, "min": bounds(hass)[0], "max": bounds(hass)[1],
+        "schedule_on": enabled(rt.options), "scenario_mode": bool(rt.options.get(CONF_HEATING_SCENARIOS)), "schedules": schedules, "min": bounds(hass)[0], "max": bounds(hass)[1],
         "night": night_temp(rt.options, hass),
         "graph": bool(rt.options.get(CONF_HEATING_GRAPH, True)),
         "ran": dict(getattr(rt.heat_prog, "ran", {}) or {}) if getattr(rt, "heat_prog", None) is not None else {},
@@ -2277,6 +2277,11 @@ async def ws_get_settings(hass: HomeAssistant, connection, msg: dict[str, Any]) 
     from .voice_id import status as voice_id_status
 
     for group in groups:
+        if group["id"] == "heating":
+            for field in group["schema"]:
+                if field["name"] == CONF_HEATING_SCENARIO_TARGETS:
+                    for name, spec in field["selector"]["object"]["fields"].items():
+                        spec["label"] = selector_texts.get(f"heating_scenario_row.options.{name}", spec["label"])
         if group["id"] == "voiceid":
             group["voice_id"] = voice_id_status(hass, options)
             if not group["voice_id"]["installed"]:
@@ -2454,6 +2459,7 @@ DEPENDS: dict[str, str] = {
     **{k: CONF_CAMSEC for k in ("camera_security_describe", "security_event_evidence", "security_conversation_context",
                                 "security_event_feedback", "security_coverage")},
     **{k: "heating_schedule" for k in ("heating_graph", "heating_revert")},
+    CONF_HEATING_SCENARIO_TARGETS: CONF_HEATING_SCENARIOS,
     "window_heating_minutes": "window_heating",
     **{k: "ready_tonight" for k in ("ready_tonight_lights", "ready_tonight_follow")},
     "routine_evidence": CONF_SUGGEST_ROUTINES,
@@ -3100,6 +3106,13 @@ async def ws_save_settings(hass: HomeAssistant, connection, msg: dict[str, Any])
     except vol.Invalid as err:
         connection.send_error(msg["id"], "invalid", str(err))
         return
+    if {CONF_HEATING_SCENARIOS, CONF_HEATING_SCENARIO_TARGETS} & msg["data"].keys():
+        from .heating_scenarios import configuration_valid
+
+        proposed = {**options, **{k: clean.get(k) for k in msg["data"] if k in (CONF_HEATING_SCENARIOS, CONF_HEATING_SCENARIO_TARGETS)}}
+        if proposed.get(CONF_HEATING_SCENARIOS) and not configuration_valid(proposed):
+            connection.send_error(msg["id"], "invalid", "Use a distinct complete spoken phrase, selected heating zones and one valid temperature per zone.")
+            return
     if CONF_PERSONA in clean:
         clean[CONF_PERSONA] = str(clean[CONF_PERSONA]).strip() or DEFAULT_PERSONA
     for marker in schema.schema:

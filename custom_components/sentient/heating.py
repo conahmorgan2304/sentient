@@ -36,7 +36,7 @@ from .const import (
     CONF_HEATING_LIMIT,
     DEFAULT_HEATING_LIMIT,
     CONF_LEARN_ENTITIES,
-    CONF_PREHEAT,
+    CONF_PREHEAT, CONF_HEATING_SCENARIOS,
     CONF_WARM_BY_WEEKDAYS,
     CONF_WARM_BY_WEEKENDS,
     DOMAIN,
@@ -526,7 +526,7 @@ class Heating:
 
     def report(self) -> dict[str, Any]:
         return {
-            "preheat": bool(self.options.get(CONF_PREHEAT)),
+            "preheat": bool(self.options.get(CONF_PREHEAT) and not self.options.get(CONF_HEATING_SCENARIOS)),
             "usually_up": {k: clock(v) for k, v in self.wake.items()},
             "warm_by": {
                 "weekdays": str(self.options.get(CONF_WARM_BY_WEEKDAYS) or "")[:5] or None,
@@ -571,7 +571,7 @@ class Heating:
             self._observe(entity_id, boost, self.hass.states.get(entity_id), now)
             if self._boosted.get(entity_id) is boost and now >= until:
                 self.hass.async_create_task(self._async_restore(entity_id, boost))
-        if not self.options.get(CONF_PREHEAT):
+        if not self.options.get(CONF_PREHEAT) or self.options.get(CONF_HEATING_SCENARIOS):
             return
         wake = self.wake_minute(local)
         if wake is None:
@@ -610,7 +610,7 @@ class Heating:
         if self._stopped or blocked(self.hass, entity_id):
             return False
         if boost.get('origin') == 'preheat':
-            return bool(self.options.get(CONF_PREHEAT)) and entity_id in self.entities
+            return bool(self.options.get(CONF_PREHEAT) and not self.options.get(CONF_HEATING_SCENARIOS)) and entity_id in self.entities
         if boost.get('origin') == 'limit':
             return (_num(self.options.get(CONF_HEATING_LIMIT, DEFAULT_HEATING_LIMIT)) or 0) > 0 and entity_id in (self.options.get(CONF_HEATING_ENTITIES) or [])
         return False  # old records lack the ownership evidence needed for a safe restore
@@ -755,7 +755,7 @@ class Heating:
             return (not self._stopped and self.options is options and self.options == values
                     and self._stamp() == stamp
                     and dt_util.utcnow() < dt_util.as_utc(local.replace(hour=wake // 60, minute=wake % 60, second=0, microsecond=0))
-                    and options.get(CONF_PREHEAT) and entity_id in self.entities and not blocked(self.hass, entity_id)
+                    and options.get(CONF_PREHEAT) and not options.get(CONF_HEATING_SCENARIOS) and entity_id in self.entities and not blocked(self.hass, entity_id)
                     and entity_id not in self._boosted and state is not None and state.state not in ('off', 'unknown', 'unavailable')
                     and self._controls(state) == before and comfort is not None and cur is not None and cur < comfort - delta_ha(self.hass, 0.3)
                     and before['temperature'] is not None and before['temperature'] < comfort - delta_ha(self.hass, 0.2)

@@ -454,6 +454,7 @@
  "I couldn't find a matching unfinished discussion from this device and user in the last 24 hours. What would you like to discuss?": "Мне не удалось найти подходящее незавершенное обсуждение от этого устройства и пользователя за последние 24 часа. Что бы ты хотели обсудить?",
  "I couldn't get a cropped snapshot. No full camera frame was sent.": "Не удалось получить обрезанный снимок. Полный кадр с камеры не отправлялся.",
  "I couldn't match your voice to a profile this time.": "На этот раз мне не удалось сопоставить твой голос с профилем.",
+ "I couldn't safely apply that heating scenario. No temperatures were changed.": "Не удалось безопасно применить сценарий отопления. Температуры не изменены.",
  "I couldn't tell what was on that camera.": "Я не смог понять, что было на этой камере.",
  "I couldn't verify playback.": "Не удалось подтвердить воспроизведение.",
  "I couldn't verify that event on the shared calendars for the next 31 days.": "Не удалось проверить это событие в общих календарях на ближайший 31 день.",
@@ -483,6 +484,7 @@
  "I sent the request to {a} device(s), but haven't verified the result.": "Я отправил запрос на устройства {a}, но не проверил результат.",
  "I still need an exact device name or temperature. Please start again with the full request.": "Мне все еще нужно точное имя устройства или температура. Пожалуйста, начните снова с полного запроса.",
  "I stopped the downstairs bedtime check.": "Я остановил проверку отбоя внизу.",
+ "I stopped before sending the rest of the requests.": "Я остановился, не отправив оставшиеся запросы.",
  "I stopped tracking downstairs bedtime. Any lights already switched off will stay off.": "Я перестал отслеживать время сна внизу. Любое освещение, которое уже выключено, останется выключенным.",
  "I tried to {a}, but it didn't work.": "Я попробовал {a}, но не получилось.",
  "I was curious and it seemed a good moment to ask": "Мне было любопытно, и, похоже, это был хороший момент, чтобы спросить",
@@ -706,6 +708,7 @@
  "Play clip now works on iPhones.": "Воспроизведение клипа теперь работает на iPhone.",
  "Playback is unconfirmed after a timeout": "Воспроизведение не подтверждено после тайм-аута",
  "Please make a fresh request before confirming an action.": "Прежде чем подтвердить действие, сделайте новый запрос.",
+ "Please finish the current request before asking for that heating scenario.": "Завершите текущий запрос, прежде чем запрашивать сценарий отопления.",
  "Please start a fresh discussion.": "Пожалуйста, начните новое обсуждение.",
  "Polish light-off replies use verified results, and written sensor alerts follow the house language.": "Ответы на польском при выключении света опираются на подтверждённые результаты, а письменные оповещения датчиков следуют языку дома.",
  "Polish wording fixes from a native speaker.": "Исправления польских формулировок от носителя языка.",
@@ -893,6 +896,7 @@
  "That didn't work.": "Это не сработало.",
  "That doesn't look like a Sentient backup ({a})": "Это не похоже на резервную копию Sentient ({a})",
  "That heating programme no longer exists": "Этой программы отопления больше нет",
+ "That heating scenario needs confirmation. Please ask for the individual temperatures explicitly.": "Этот сценарий отопления требует подтверждения. Запросите отдельные температуры явно.",
  "That heating time is gone": "Этого времени отопления больше нет",
  "That isn't a time": "Это не время",
  "That offer changed or is no longer allowed; please ask again": "Это предложение изменилось или больше не разрешено; пожалуйста, спроси еще раз",
@@ -2692,5 +2696,7 @@
  "I can't see any vehicles in the drawn area.": "В отмеченной области машин не видно.",
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Запуски без текста: {a} с зарегистрированной голосовой активностью · {b} без записи события активности · {c} неизвестно",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Подтверждённые воспоминания сохраняют правильный срок действия, а похожие, но разные факты хранятся отдельно.",
- "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "На большее число вопросов о состоянии устройств и непосредственные уточнения о погоде даются локальные ответы, а состояние голосовой функции показывает признаки активности при запусках без текста."
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "На большее число вопросов о состоянии устройств и непосредственные уточнения о погоде даются локальные ответы, а состояние голосовой функции показывает признаки активности при запусках без текста.",
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Необязательные голосовые сценарии отопления: произнесите точную фразу, чтобы установить температуры выбранных зон вместо расписания.",
+ "Drawn camera spots use a more reliable answer format.": "Для отмеченных областей камеры используется более надёжный формат ответа."
 }

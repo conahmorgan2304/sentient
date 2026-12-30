@@ -1145,7 +1145,7 @@ class WatchManager:
         if readable is not None and not readable(entity_id):
             raise HomeAssistantError("That camera is not available to this conversation")
         from .camera_reply import (CAMERA_CACHED, CAMERA_FRESH, CAMERA_NO_ANSWER, fresh_since,
-                                   missing_interpretation, observation)
+                                   missing_interpretation, observation, spot_answer_value)
         from .drive import (VEHICLE_CLARIFY, VEHICLE_NOT_VERIFIED, asks_for_vehicle_owner, known_cars, saved_driver, vehicle_answer,
                             vehicle_observation, vehicle_task)
         from .request_evidence import (CROP_CACHED, CROP_FAILED, CROP_FRESH, CROP_NO_ANSWER, log_drive, privacy_stamp)
@@ -1269,6 +1269,14 @@ class WatchManager:
         }
         if driver is not None:
             data = {"task_name": "Sentient look: vehicles in the drawn area", "attachments": [attachment], **vehicle_task()}
+        elif look_spot:
+            # Some vision providers return empty free text with a valid cropped
+            # attachment. A single explicit response field gives the same question
+            # a dependable output shape without another image or model request.
+            data["structure"] = {"answer": {
+                "description": "A brief visual observation answering the question using only the drawn area, or UNCONFIRMED.",
+                "required": True, "selector": {"text": {}},
+            }}
         if ai_entity := self.options.get(CONF_AI_TASK_ENTITY):
             data["entity_id"] = ai_entity
         if not current():
@@ -1286,6 +1294,8 @@ class WatchManager:
             else:
                 response = await async_generate(self.hass, data)
             result = response.get("data") if isinstance(response, dict) else None
+            if look_spot and driver is None:
+                result = spot_answer_value(result)
             if (look_spot and len(attempts) <= 1 and missing_interpretation(result, structured=driver is not None)
                     and current() and timedelta(0) <= dt_util.utcnow() - requested_at <= SPOT_RETRY_WINDOW):
                 # The first call gave no interpretation. Retry the existing attachment just once,
@@ -1295,6 +1305,8 @@ class WatchManager:
                 response = await async_generate(self.hass, data, timeout=SPOT_RETRY_TIMEOUT,
                                                 retry_busy=False, isolated_provider=True)
                 result = response.get("data") if isinstance(response, dict) else None
+                if driver is None:
+                    result = spot_answer_value(result)
         except HomeAssistantError:
             record(no_answer)
             raise

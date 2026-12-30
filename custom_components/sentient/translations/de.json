@@ -220,6 +220,8 @@
           "room_heating_history": "Raumheizungsverlauf in Assist",
           "preheat": "Aufheizen, bevor die Leute aufstehen",
           "heating_schedule": "Heizplan (auf dem Tab Haus eingestellt)",
+          "heating_scenarios": "Heizszenarien per Sprache",
+          "heating_scenario_targets": "Szenario-Temperaturen",
           "comfort_temp": "Aufheiztemperatur",
           "inside_sensors": "Bewegungsmelder drinnen",
           "weekly_report": "Wochenbericht",
@@ -734,6 +736,8 @@
           "room_heating_history": "Standardmässig aus. Angemeldetes englischsprachiges Assist kann gespeicherte Temperatur- und Thermostatmeldungen für einen benannten Raum von heute oder gestern Morgen beschreiben. Wähle ein Thermostat in den Heizzonen und einen Temperatursensor in den Bereichseinstellungen von Home Assistant. Keine Heizungssteuerung oder zusätzliche Historie.",
           "preheat": "Die Heizung früher starten, damit die übliche Temperatur erreicht ist, wenn die Leute normalerweise aufstehen. Ein Thermostat mit eigenem Zeitplan wird danach wieder darauf gesetzt, und ein ausgeschaltetes bleibt aus.",
           "heating_schedule": "An: Die auf dem Tab Haus erstellten Heizzeiten laufen (ein Thermostat auf eine Temperatur oder aus, zu einer Uhrzeit an gewählten Tagen), und nur auf den dort gewählten Thermostaten. Aus: Keine laufen und der Zeitplan ist ausgeblendet; die gespeicherten Zeiten bleiben erhalten und laufen wieder, wenn dies erneut eingeschaltet wird.",
+          "heating_scenarios": "Optional, standardmässig aus. Pausiert Sentients Heizzeitpläne und Vorheizen; gespeicherte Zeitpläne werden beim Ausschalten fortgesetzt. Manuelle Änderungen, Sicherheitsregeln, andere Automationen und Thermostat-Zeitpläne gelten weiterhin.",
+          "heating_scenario_targets": "Eine Zeile pro ausgewählter Heizzone mit Temperatur in °C hinzufügen. Dieselbe exakte gesprochene Formulierung für mehrere Zonen wiederholen. Nur ausgewählte, verfügbare Heizthermostate werden geändert. Bestätigungsregeln gelten weiterhin.",
           "comfort_temp": "Optional: die Temperatur, auf die aufgeheizt wird. Leer lassen, um die zu nutzen, auf die es tagsüber meist eingestellt ist.",
           "inside_sensors": "Optional: welche Bewegungsmelder bedeuten, dass jemand drinnen ist. Leer lassen, um die auf denselben Etagen wie die Lautsprecher zu nutzen (Garten- und Kamerasensoren zählen nicht). Genutzt für Nachtwache und Aufstehzeiten.",
           "weekly_report": "Sonntagabends auf die Zeitleiste setzen, was das Haus diese Woche gelernt und bemerkt hat (an Handys gesendet, wenn Tagesüberblicke es werden).",
@@ -1127,6 +1131,9 @@
           "morning_briefing_quiet": "Aus: Wer vor dem Ende der Ruhezeiten auf ist, bekommt die Zusammenfassung, sobald sie vorbei sind, beim ersten Mal, wenn er in Bewegung gesehen wird (in den Räumen für das Morgenzusammenfassung, falls gewählt), und alles über Nacht Zurückgehaltene wird eingefügt. An: Sie wird gegeben, sobald er wach gesehen wird, sogar in Ruhezeiten, nur auf dem Lautsprecher dieses Raums."
         }
       }
+    },
+    "error": {
+      "invalid_heating_scenarios": "Eine Zeile pro ausgewählter Heizzone mit Temperatur in °C hinzufügen. Dieselbe exakte gesprochene Formulierung für mehrere Zonen wiederholen. Nur ausgewählte, verfügbare Heizthermostate werden geändert. Bestätigungsregeln gelten weiterhin."
     }
   },
   "entity": {
@@ -1428,6 +1435,13 @@
         "off": "Aus",
         "ask": "Erst fragen",
         "auto": "Beheben, wenn es schon einmal geklappt hat"
+      }
+    },
+    "heating_scenario_row": {
+      "options": {
+        "phrase": "Exakte gesprochene Formulierung",
+        "entity_id": "Thermostat",
+        "temperature": "Ziel (°C)"
       }
     }
   },

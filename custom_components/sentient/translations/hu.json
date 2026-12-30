@@ -220,6 +220,8 @@
           "room_heating_history": "Szobafűtési előzmények az Assistban",
           "preheat": "Felfűtés, mielőtt felkelnek",
           "heating_schedule": "Fűtési ütemezés (a Ház lapon állítható)",
+          "heating_scenarios": "Hangvezérelt fűtési helyzetek",
+          "heating_scenario_targets": "Helyzetek hőmérsékletei",
           "comfort_temp": "Felfűtési hőmérséklet",
           "inside_sensors": "Belső mozgásérzékelők",
           "weekly_report": "Heti jelentés",
@@ -734,6 +736,8 @@
           "room_heating_history": "Alapértelmezés szerint kikapcsolva. A bejelentkezett angol nyelvű Assist leírhatja egy megnevezett szoba ma vagy tegnap reggeli megőrzött hőmérséklet- és termosztátjelentéseit. Válasszon egy termosztátot a fűtési zónákban és egy hőmérséklet-érzékelőt a Home Assistant területbeállításaiban. Nincs fűtésvezérlés vagy további előzmény.",
           "preheat": "Korábban indítja a fűtést, hogy a szokásos hőmérséklet legyen, mire az emberek általában felkelnek. A saját ütemezéssel rendelkező termosztátot utána visszaállítja arra, a kikapcsoltat pedig kikapcsolva hagyja.",
           "heating_schedule": "Bekapcsolva: a Ház lapon megadott fűtési időpontok lefutnak (egy termosztát egy hőmérsékletre vagy kikapcsolva, adott időben a kiválasztott napokon), és csak az ott kiválasztott termosztátokon. Kikapcsolva: egyik sem fut, és az ütemezés rejtve marad; az elmentett időpontok megmaradnak, és újra futnak, ha visszakapcsolod.",
+          "heating_scenarios": "Opcionális, alapból kikapcsolva. Szünetelteti a Sentient időzített fűtési programjait és előfűtését; kikapcsoláskor a mentett programok folytatódnak. A kézi módosítások, biztonsági szabályok, egyéb automatizálások és termosztátprogramok továbbra is működnek.",
+          "heating_scenario_targets": "Minden kiválasztott fűtési zónához adjon egy sort, °C-ban. Több zónához ismételje meg pontosan ugyanazt a kimondott mondatot. Csak a kiválasztott, elérhető fűtési termosztátok változnak. A megerősítési szabályok érvényben maradnak.",
           "comfort_temp": "Opcionális: a felfűtési hőmérséklet. Üresen a napközben szokásos beállítást használja.",
           "inside_sensors": "Opcionális: mely mozgásérzékelők jelentik azt, hogy valaki bent van. Üresen a hangszórókkal azonos szinteken lévőket használja (a kerti és kamerás érzékelők nem számítanak). Az éjszakai őrséghez és a felkelési időkhöz használja.",
           "weekly_report": "Vasárnap esténként az idővonalra teszi, mit tanult és vett észre a ház a héten (ha a napi összesítők mennek, a telefonokra is).",
@@ -1127,6 +1131,9 @@
           "morning_briefing_quiet": "Kikapcsolva: aki a csendes órák vége előtt már fent van, az összefoglalót azok után kapja, amikor először mozogni látja (a kiválasztott reggeli szobákban, ha vannak), és az éjszaka félretett üzenetek is belekerülnek. Bekapcsolva: rögtön elmondja, amint fent látja, csendes órákban is, csak annak a szobának a hangszóróján."
         }
       }
+    },
+    "error": {
+      "invalid_heating_scenarios": "Minden kiválasztott fűtési zónához adjon egy sort, °C-ban. Több zónához ismételje meg pontosan ugyanazt a kimondott mondatot. Csak a kiválasztott, elérhető fűtési termosztátok változnak. A megerősítési szabályok érvényben maradnak."
     }
   },
   "entity": {
@@ -1428,6 +1435,13 @@
         "off": "Ki",
         "ask": "Előbb kérdezzen meg",
         "auto": "Javítsa, ha korábban már bevált"
+      }
+    },
+    "heating_scenario_row": {
+      "options": {
+        "phrase": "Pontos kimondott mondat",
+        "entity_id": "Termosztát",
+        "temperature": "Cél (°C)"
       }
     }
   },

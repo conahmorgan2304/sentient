@@ -454,6 +454,7 @@
  "I couldn't find a matching unfinished discussion from this device and user in the last 24 hours. What would you like to discuss?": "No encontré una conversación sin terminar coincidente de este dispositivo y usuario en las últimas 24 horas. ¿De qué quieres hablar?",
  "I couldn't get a cropped snapshot. No full camera frame was sent.": "No pude obtener una captura recortada. No se envió ninguna imagen completa de la cámara.",
  "I couldn't match your voice to a profile this time.": "Esta vez no pude asociar tu voz a un perfil.",
+ "I couldn't safely apply that heating scenario. No temperatures were changed.": "No pude aplicar ese escenario de calefacción de forma segura. No se cambió ninguna temperatura.",
  "I couldn't tell what was on that camera.": "No pude saber qué había en esa cámara.",
  "I couldn't verify playback.": "No he podido confirmar la reproducción.",
  "I couldn't verify that event on the shared calendars for the next 31 days.": "No he podido comprobar ese evento en los calendarios compartidos de los próximos 31 días.",
@@ -483,6 +484,7 @@
  "I sent the request to {a} device(s), but haven't verified the result.": "Envié la petición a {a} dispositivo(s), pero no he verificado el resultado.",
  "I still need an exact device name or temperature. Please start again with the full request.": "Todavía necesito el nombre exacto de un dispositivo o una temperatura. Empieza de nuevo con la petición completa.",
  "I stopped the downstairs bedtime check.": "He parado la comprobación de la hora de dormir de abajo.",
+ "I stopped before sending the rest of the requests.": "Me detuve antes de enviar las solicitudes restantes.",
  "I stopped tracking downstairs bedtime. Any lights already switched off will stay off.": "He dejado de seguir la hora de dormir de abajo. Las luces ya apagadas seguirán apagadas.",
  "I tried to {a}, but it didn't work.": "Intenté {a}, pero no funcionó.",
  "I was curious and it seemed a good moment to ask": "Tenía curiosidad y parecía un buen momento para preguntar",
@@ -706,6 +708,7 @@
  "Play clip now works on iPhones.": "«Reproducir clip» ya funciona en los iPhone.",
  "Playback is unconfirmed after a timeout": "Reproducción sin confirmar tras agotarse el tiempo",
  "Please make a fresh request before confirming an action.": "Haz una petición nueva antes de confirmar una acción.",
+ "Please finish the current request before asking for that heating scenario.": "Termina la solicitud actual antes de pedir ese escenario de calefacción.",
  "Please start a fresh discussion.": "Empieza una conversación nueva.",
  "Polish light-off replies use verified results, and written sensor alerts follow the house language.": "Las respuestas en polaco al apagar una luz usan resultados verificados y las alertas escritas de sensores siguen el idioma de la casa.",
  "Polish wording fixes from a native speaker.": "Correcciones de redacción en polaco de un hablante nativo.",
@@ -893,6 +896,7 @@
  "That didn't work.": "Eso no funcionó.",
  "That doesn't look like a Sentient backup ({a})": "Eso no parece una copia de seguridad de Sentient ({a})",
  "That heating programme no longer exists": "Ese programa de calefacción ya no existe",
+ "That heating scenario needs confirmation. Please ask for the individual temperatures explicitly.": "Ese escenario de calefacción requiere confirmación. Pide explícitamente las temperaturas individuales.",
  "That heating time is gone": "Esa hora de calefacción ya no existe",
  "That isn't a time": "Eso no es una hora",
  "That offer changed or is no longer allowed; please ask again": "Esa oferta ha cambiado o ya no está permitida; vuelve a preguntar",
@@ -2692,5 +2696,7 @@
  "I can't see any vehicles in the drawn area.": "No veo ningún vehículo en la zona delimitada.",
  "No-text runs: {a} with voice activity reported · {b} with no activity event recorded · {c} unknown": "Ejecuciones sin texto: {a} con actividad de voz notificada · {b} sin eventos de actividad registrados · {c} desconocidas",
  "Confirmed memories keep their correct lifetime and similar but different facts stay separate.": "Los recuerdos confirmados conservan su vigencia correcta y los hechos similares pero diferentes se mantienen separados.",
- "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Más preguntas sobre estados de dispositivos y seguimientos meteorológicos inmediatos se responden localmente, y la salud de voz muestra evidencias de actividad en ejecuciones sin texto."
+ "More device status questions and immediate weather follow-ups are answered locally, and Voice Health shows activity evidence for no-text runs.": "Más preguntas sobre estados de dispositivos y seguimientos meteorológicos inmediatos se responden localmente, y la salud de voz muestra evidencias de actividad en ejecuciones sin texto.",
+ "Optional voice heating scenarios: say an exact phrase to set your chosen zone temperatures instead of using a timed schedule.": "Escenarios de calefacción por voz opcionales: di una frase exacta para ajustar las temperaturas de las zonas elegidas en vez de usar un horario.",
+ "Drawn camera spots use a more reliable answer format.": "Las zonas dibujadas de las cámaras usan un formato de respuesta más fiable."
 }

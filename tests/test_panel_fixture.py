@@ -152,11 +152,19 @@ async def test_record_what_the_page_is_told(hass: HomeAssistant, hass_ws_client,
     assert reply["success"], reply
     settings = reply["result"]
     for n, group in enumerate(settings["groups"], 501):
+        n *= 2  # reserve a preceding ID for the heating validation check
         flags = {f["name"]: True for f in group["schema"] if "boolean" in (f.get("selector") or {})}
         if not flags:
             continue
+        if group["id"] == "heating":
+            # Scenario mode requires a real selected thermostat target before it
+            # can pause the saved schedule. Exercise this validation as well.
+            await ws.send_json({"id": n - 1, "type": "sentient/settings/save", "group": "heating", "data": flags})
+            assert not (await ws.receive_json())["success"]
+            flags["heating_scenario_targets"] = [{"phrase": "Good morning", "entity_id": "climate.heating", "temperature": 20}]
         await ws.send_json({"id": n, "type": "sentient/settings/save", "group": group["id"], "data": flags})
-        assert (await ws.receive_json())["success"], group["id"]
+        saved = await ws.receive_json()
+        assert saved["success"], (group["id"], saved)
         await hass.async_block_till_done()
     ws = await hass_ws_client(hass)  # the entry reloaded; a fresh connection sees the new runtime
     from custom_components.sentient.conversation_quality import MIN_TURNS, of
