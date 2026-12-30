@@ -2510,5 +2510,8 @@
  "Add a barbecue, rotary washing line, sun lounger, water butt, cat tree and office chair to the house model.": "เพิ่มเตาบาร์บีคิว ราวตากผ้าแบบหมุน เก้าอี้นอนอาบแดด ถังเก็บน้ำฝน คอนโดแมว และเก้าอี้สำนักงานในโมเดลบ้าน",
  "Overnight reflection catches up within its quiet window after a restart, without repeating a scheduled AI request.": "การทบทวนช่วงกลางคืนจะตามเก็บงานภายในช่วงเวลาเงียบหลังรีสตาร์ต โดยไม่ส่งคำขอ AI ที่กำหนดเวลาไว้ซ้ำ",
  "Automatic integration reloads require newly verified recovery evidence; missing readings never count as success.": "การโหลดการผสานการทำงานใหม่โดยอัตโนมัติต้องมีหลักฐานการกู้คืนที่ได้รับการยืนยันใหม่ ค่าการวัดที่ขาดหายจะไม่นับเป็นความสำเร็จ",
- "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "การตั้งค่าเสียงซ่อนตัวเลือกสำหรับระบบสำรองและการวินิจฉัยเท่านั้นจนกว่าจะเปิดใช้ฟีเจอร์ที่เกี่ยวข้อง โดยยังคงค่าที่บันทึกไว้"
+ "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "การตั้งค่าเสียงซ่อนตัวเลือกสำหรับระบบสำรองและการวินิจฉัยเท่านั้นจนกว่าจะเปิดใช้ฟีเจอร์ที่เกี่ยวข้อง โดยยังคงค่าที่บันทึกไว้",
+ "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "วางรั้วตกแต่งตามขอบสวนยกสูงแนวทแยงที่แม่นยำ โดยให้ตัวอย่างและการเล่นซ้ำตรงกับมุมที่วาดไว้",
+ "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "คำถามเกี่ยวกับเครื่องใช้ไฟฟ้าแยกแยะกิจกรรมที่ตรวจสอบล่าสุด ค่าการวัดที่ไม่แน่นอน และการทำงานที่เสร็จสิ้นซึ่งมีการบันทึกและยืนยันแล้ว",
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "การเล่นหลักฐานจากกล้องต้องตรงกับแหล่งที่มาของการค้นหาเดิม มิฉะนั้น Sentient จะขอให้คุณค้นหาอีกครั้ง"
 }

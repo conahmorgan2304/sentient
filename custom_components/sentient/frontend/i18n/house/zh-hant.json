@@ -2510,5 +2510,8 @@
  "Add a barbecue, rotary washing line, sun lounger, water butt, cat tree and office chair to the house model.": "在房屋模型中新增烤肉爐、旋轉式曬衣架、日光躺椅、雨水收集桶、貓跳台和辦公椅。",
  "Overnight reflection catches up within its quiet window after a restart, without repeating a scheduled AI request.": "重新啟動後，夜間反思會在其安靜時段內補上未完成的工作，而不重複排程的 AI 請求。",
  "Automatic integration reloads require newly verified recovery evidence; missing readings never count as success.": "自動重新載入整合需要新驗證的恢復證據；缺少讀數絕不算成功。",
- "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "語音設定會隱藏僅供備援及診斷的選項，直到相關功能啟用，並保留已儲存的值。"
+ "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "語音設定會隱藏僅供備援及診斷的選項，直到相關功能啟用，並保留已儲存的值。",
+ "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "沿花園較高的精確對角線邊緣放置裝飾圍欄，讓預覽與重播符合繪製的角度。",
+ "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "家電相關問題會區分最新監測活動、不確定的讀數及已驗證的完成記錄。",
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "攝影機證據的播放必須符合原始搜尋來源，否則 Sentient 會要求您重新搜尋。"
 }

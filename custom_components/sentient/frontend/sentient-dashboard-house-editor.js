@@ -704,6 +704,13 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   const metres = ([x, y]) => [(x - ox) / s, (y - oy) / s];
   const inside = (r, [x, y]) => x > X(r[0]) && x < X(r[2]) && y > Y(r[1]) && y < Y(r[3]),
     size = (r) => (r[2] - r[0]) * (r[3] - r[1]);
+  const inPiece=(o,p)=>{
+    if(o.turn%2&&FENCE_KINDS.includes(o.kind)) {
+      const [x,z]=middle(o.r),cx=X(x),cz=Y(z);
+      p=[cx+(p[0]-cx+p[1]-cz)*Math.SQRT1_2,cz+(p[1]-cz-p[0]+cx)*Math.SQRT1_2];
+    }
+    return inside(o.r,p);
+  };
   function pick(e) {
     if (mode === "rooms") {
       const r = here()
@@ -725,7 +732,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     }
     if (mode === "furniture") {
       const o = standing()
-        .filter((q) => inside(q.r, e) || Math.hypot(X(middle(q.r)[0]) - e[0], Y(middle(q.r)[1]) - e[1]) < 14)
+        .filter((q) => inPiece(q,e) || Math.hypot(X(middle(q.r)[0]) - e[0], Y(middle(q.r)[1]) - e[1]) < 14)
         .sort((a, b) => (a.kind === "rug") - (b.kind === "rug") || size(a.r) - size(b.r))[0];
       return o && { t: "item", id: o.id };
     }
@@ -1082,7 +1089,10 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if(step&&mode==="rooms"&&cur?.id===stepPicking.id) g+=box(step.r,"it sel",'data-step-preview="" style="stroke-dasharray:5 3;pointer-events:none"');
     if(insetPreview&&mode==="rooms"&&cur?.id===insetPreview.id) g+=box(insetPreview.r,"it sel",'data-inset-preview="" style="stroke-dasharray:5 3;pointer-events:none"');
     const fence=fencePicking?.choices[fencePicking.index];
-    if(fence&&mode==="rooms"&&cur?.id===fencePicking.id) g+=box(fence.r,"it sel",'data-fence-preview="" style="stroke-dasharray:5 3;pointer-events:none"');
+    if(fence&&mode==="rooms"&&cur?.id===fencePicking.id) {
+      const [x,z]=middle(fence.r),rotation=fence.turn%2?` transform="rotate(45 ${X(x)} ${Y(z)})"`:"";
+      g+=box(fence.r,"it sel",'data-fence-preview="" style="stroke-dasharray:5 3;pointer-events:none"'+rotation);
+    }
     svg.innerHTML = `${h}${g}<text x="${W / 2}" y="17" class="way">Front of the house</text><text x="${W / 2}" y="${V - 8}" class="way">Back of the house</text>`;
   }
 
@@ -1774,7 +1784,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     const grip = kind === "edge" || kind === "corner",
       over = pick(p),
       // a part of a garden lies on the rest of it, so the one on top is the one meant
-      mine = (sel?.t === "room" ? mode === "rooms" && holds(o, ...metres(p)) && !(o.out && !o.of && over && byId(over.id)?.of === o.id) : sel?.t === "item" && inside(o.r, p)) && !swap;
+      mine = (sel?.t === "room" ? mode === "rooms" && holds(o, ...metres(p)) && !(o.out && !o.of && over && byId(over.id)?.of === o.id) : sel?.t === "item" && inPiece(o,p)) && !swap;
     const hit = grip || mine ? sel : over;
     if (!grip && hit && !swap && (hit.t !== "room" || hit.id === sel?.id)) {
       kind = "move";

@@ -1357,6 +1357,7 @@ def ws_visual_review(hass, connection, msg):
     vol.Optional("hours", default=24): vol.All(vol.Coerce(int), vol.Range(min=1, max=72)),
     vol.Optional("event"): vol.All(str, vol.Length(max=160)),
     vol.Optional("observed_at"): vol.All(str, vol.Length(max=48)),
+    vol.Optional("proof"): vol.All(str, vol.Length(min=1, max=80)),
     vol.Optional("confirmed", default=False): bool,
     vol.Optional("ios", default=False): bool,
 })

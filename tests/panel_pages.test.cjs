@@ -434,9 +434,12 @@ test("Visual evidence playback asks for the exact event and waits for playback",
       hass.callWS = (msg) => {
         if (msg.type !== "sentient/visual_evidence/search") return call(msg);
         window.__visualRequests.push(msg);
-        if (msg.confirmed) return Promise.resolve({ status: "accepted", path: "/api/frigate/notifications/event-one/clip.mp4" });
+        if (msg.confirmed) return Promise.resolve(window.__visualProofExpired
+          ? {error: "Search again to verify the recording.", search_again: true}
+          : { status: "accepted", path: "/api/frigate/notifications/event-one/clip.mp4" });
         return Promise.resolve({ semantic_search: "available", coverage: "Retained metadata", events: [
-          { event: "event-one", at: "2026-12-18T13:20:00Z", label: "package", evidence: "frigate_search_metadata", clip_reported: true },
+          { event: "event-one", at: "2026-12-18T13:20:00Z", label: "package", evidence: "frigate_search_metadata", clip_reported: true, proof: "opaque-search-proof" },
+          { event: "unbound-result", at: "2026-12-18T13:21:00Z", label: "package", evidence: "frigate_search_metadata", clip_reported: true },
         ] });
       };
       window.__panel._show("security", true);
@@ -445,6 +448,8 @@ test("Visual evidence playback asks for the exact event and waits for playback",
     await page.locator("#visualsearchscene").selectOption("driveway");
     assert.ok(await tap(page, "visualsearch"));
     await page.waitForFunction(() => window.__panel.shadowRoot.querySelector("[data-act=visualplay]"));
+    assert.equal(await page.evaluate(() => window.__panel.shadowRoot.querySelectorAll("[data-act=visualplay]").length), 1);
+    assert.equal(await page.evaluate(() => window.__panel.shadowRoot.getElementById("camc").textContent.includes("opaque-search-proof")), false);
     assert.ok(await tap(page, "visualplay"));
     assert.equal(await page.evaluate(() => window.__visualRequests.length), 1);
     await page.evaluate(() => { window.confirm = () => true; });
@@ -454,9 +459,16 @@ test("Visual evidence playback asks for the exact event and waits for playback",
     assert.equal(confirmed.event, "event-one");
     assert.equal(confirmed.scene, "driveway");
     assert.equal(confirmed.observed_at, "2026-12-18T13:20:00Z");
+    assert.equal(confirmed.proof, "opaque-search-proof");
     assert.equal(confirmed.confirmed, true);
     await page.evaluate(() => window.__panel.shadowRoot.querySelector("#visualclip").dispatchEvent(new Event("playing")));
     await page.waitForFunction(() => window.__panel.shadowRoot.querySelector("#visualplaystatus")?.textContent === "Playback started");
+    await page.evaluate(() => { window.__visualProofExpired = true; window.__panel._clearVisualPlayback(); });
+    assert.ok(await tap(page, "visualplay"));
+    await page.waitForFunction(() => window.__panel.shadowRoot.getElementById("camc").textContent.includes("Search again to verify the recording."));
+    assert.equal(await page.evaluate(() => window.__visualRequests.length), 3);
+    assert.equal(await page.evaluate(() => Boolean(window.__panel.shadowRoot.querySelector("[data-act=visualplay]"))), false);
+    assert.equal(await page.evaluate(() => window.__panel.shadowRoot.getElementById("visualsearchscene").value), "driveway");
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

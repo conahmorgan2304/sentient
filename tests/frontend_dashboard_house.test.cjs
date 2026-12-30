@@ -2832,7 +2832,7 @@ test("edge fence choices follow actual upper ledges and leave stair and gate int
   const sideways={...raised,r:[4,0,8,8]},vertical={...home,rooms:[home.rooms[0],base,sideways],items:[]};
   assert(edgeFenceChoices(vertical,sideways,.12).length>0);assert(edgeFenceChoices(vertical,sideways,.12).every(q=>q.turn===2&&q.r[2]-q.r[0]<.121));
   const angled={...raised,shape:[[0,0],[1,1],[0,1]]},diagonal={...home,rooms:[home.rooms[0],base,angled],items:[]};
-  assert.deepEqual(edgeFenceChoices(diagonal,angled,.12),[],"diagonal ledges require a different placement representation");
+  assert.deepEqual(edgeFenceChoices(diagonal,angled,.12),[],"non-45-degree diagonals require a different placement representation");
   assert.equal(edgeFenceChoices({...home,items:Array.from({length:400},()=>step)},raised,.12).length,0);
 });
 
@@ -2912,3 +2912,78 @@ test("six decorative additions bake a finite model on ordinary and raised garden
   assert.deepEqual(linksOf({states:{},entities:{}},{things:[],lamps:[],climate:[]},placed),[]);
   console.log("Six new objects baked vertices:",vertices);
 });
+
+test("exact eighth-turn garden fence ledges fit the selected high ground and preserve obstructions",async()=>{
+  const {edgeFenceChoices,groundOf,precisePieceSpot}=await module$("ground"),{swing}=await module$("furniture");
+  const yard={id:"yard",f:0,out:1,r:[0,0,8,8]},house={id:"home",f:0,r:[0,-3,8,0]},common={rooms:[house,yard],items:[],stairs:[],openings:[]};
+  for(const [shape,turn] of [[[[0,0],[1,1],[0,1]],1],[[[0,1],[1,0],[1,1]],3]]){
+    const high={id:"high",f:0,out:1,of:"yard",up:.8,r:[0,0,8,8],shape},home={...common,rooms:[...common.rooms,high]},G=groundOf(home,0);
+    const choices=edgeFenceChoices(home,high,.12);
+    assert.equal(choices.length,3);assert(choices.every(q=>q.turn===turn&&q.length<=4));
+    for(const q of choices){
+      const r=q.r,centre=[(r[0]+r[2])/2,(r[1]+r[3])/2],corners=[[r[0],r[1]],[r[2],r[1]],[r[2],r[3]],[r[0],r[3]]].map(p=>swing(p,centre));
+      assert(corners.every(p=>G.at(...p)===.8),"every actual rotated corner is on higher ground");
+      assert.deepEqual(precisePieceSpot(home,high,{id:"f",f:0,r,turn},...centre,[],G),r);
+    }
+    assert.deepEqual(edgeFenceChoices(home,yard,.12),[]);
+    const occupied={...home,items:[{id:"fence",kind:"metalrail",f:0,r:choices[1].r,turn}]};
+    assert(edgeFenceChoices(occupied,high,.12).every(q=>q.r.join()!==choices[1].r.join()),"existing rotated fence cannot be duplicated");
+  }
+  const high={id:"high",f:0,out:1,of:"yard",up:.8,r:[0,0,8,8],shape:[[0,0],[1,1],[0,1]]};
+  const gate={id:"gate",room:"high",side:"N",at:.5,w:1,door:1,gate:1},steps={id:"stairs",kind:"steps",f:0,r:[3.35,3.35,4.65,4.65],bend:"diagonal"};
+  for(const [items,openings] of [[[],[gate]],[[steps],[]],[[steps],[gate]]]){
+    const home={...common,rooms:[...common.rooms,high],items,openings},G=groundOf(home,0),choices=edgeFenceChoices(home,high,.12);
+    assert(choices.length>=2&&choices.length<=24);assert(choices.every(q=>q.turn===1));
+    for(const q of choices){
+      const r=q.r,centre=[(r[0]+r[2])/2,(r[1]+r[3])/2],corners=[[r[0],r[1]],[r[2],r[1]],[r[2],r[3]],[r[0],r[3]]].map(p=>swing(p,centre));
+      assert(corners.every(p=>G.at(...p)===.8));
+      const along=corners.map(([x,z])=>(x+z)*Math.SQRT1_2),outside=(lo,hi)=>Math.max(...along)<=lo*Math.SQRT2-.15+.002||Math.min(...along)>=hi*Math.SQRT2+.15-.002;
+      if(openings.length)assert(outside(3.2,4.8),"the projected diagonal gate clearance square plus 15cm margin remains clear");
+      if(items.length)assert(outside(3.35,4.65),"the projected mapped staircase bounds plus 15cm margin remain clear");
+    }
+  }
+  const arbitrary={...high,shape:[[0,0],[1,.6],[0,1]]};
+  // The only non-perimeter ledge is 8 by 4.8, not an eighth-turn.
+  assert.deepEqual(edgeFenceChoices({...common,rooms:[...common.rooms,arbitrary]},arbitrary,.12),[]);
+});
+
+test("visual walking replay uses the actual odd-turn decorative fence footprint and not its saved box",async()=>{
+  const {footpaths}=await module$("ground"),flat={rooms:[{id:"yard",f:0,out:1,r:[0,0,8,8]}],items:[]};
+  const f={id:"f",kind:"metalrail",f:0,r:[2.4,4.04,5.4,4.16],turn:1};
+  const clear=[[2.6,4.55],[2.6,3.8]],across=[[4.9,4.6],[4.4,5.1]],path=footpaths({...flat,items:[f]},0);
+  assert.deepEqual(path(...clear),clear,"avoid inventing an obstruction at the unrotated box");
+  assert.deepEqual(footpaths(flat,0)(...across),across);
+  const around=path(...across);assert(around.length>2,"the drawn diagonal fence obstructs the direct replay path");
+  const centre=[3.9,4.1];
+  for(let i=1;i<around.length;i++)for(let j=0;j<=100;j++){
+    const p=around[i-1].map((v,k)=>v+(around[i][k]-v)*j/100),x=centre[0]+(p[0]-centre[0]+p[1]-centre[1])*Math.SQRT1_2,z=centre[1]+(p[1]-centre[1]-p[0]+centre[0])*Math.SQRT1_2;
+    assert(!(x>2.4&&x<5.4&&z>4.04&&z<4.16),"no replay line crosses the actual fence");
+  }
+  const original=footpaths({...flat,items:[{...f,turn:0}]},0);
+  assert.notDeepEqual(original(...clear),clear,"existing cardinal replay footprint still blocks the straight path");
+});
+
+for(const [slope,shape,turn,index] of [[1,[[0,0],[1,1],[0,1]],1,"0"],[-1,[[0,1],[1,0],[1,1]],3,"2"]]){
+  test(`on a tablet preview and reopen an exact ${slope} diagonal fence then select its drawn end`,async()=>withPage({width:1024,height:768},async({page,open})=>{
+    await open(true);
+    const plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"House",f:0,r:[0,-3,8,0],kind:"none"},
+      {id:"yard",name:"Garden",f:0,out:1,kind:"garden",r:[0,0,8,8]},
+      {id:"high",name:"Garden",f:0,out:1,kind:"garden",of:"yard",up:.8,r:[0,0,8,8],shape}],openings:[],items:[],stairs:[],places:{}};
+    await page.evaluate(plan=>{settings.house={plan};card.remove();edit();},plan);
+    const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+    const at=async(x,z)=>{const b=await ed.locator("svg.board").boundingBox(),n=await peek();return [b.x+n.ox+x*n.s,b.y+n.oy+z*n.s];};
+    const before=(await peek()).plan;await page.mouse.click(...await at(4,.5));await ed.locator("[data-level-host]").selectOption("high");
+    await ed.locator("[data-e=choose-fence]").click();await ed.locator("[data-fence-choice]").selectOption(index);
+    const preview=ed.locator("[data-fence-preview]");assert.equal(await preview.count(),1);assert.match(await preview.getAttribute("transform"),/^rotate\(45 /);assert.deepEqual((await peek()).plan,before);
+    await ed.locator("[data-e=place-fence]").click();const after=(await peek()).plan,fence=after.items[0];
+    assert.equal(fence.turn,turn);assert.equal(fence.kind,"metalrail");assert.deepEqual(after.rooms,before.rooms);
+    await ed.locator("[data-e=undo]").click();assert.deepEqual((await peek()).plan,before);await ed.locator("[data-e=redo]").click();assert.deepEqual((await peek()).plan,after);
+    await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,after);
+    await ed.locator("[data-mode=furniture]").click();
+    const [x,z]=[(fence.r[0]+fence.r[2])/2,(fence.r[1]+fence.r[3])/2];
+    // The actual lower end is far outside the thin unrotated box and is not
+    // the centre target. Clicking there must select the drawn fence itself.
+    await page.mouse.click(...await at(x-slope,z-1));
+    assert.equal((await peek()).sel.id,fence.id);assert.equal(await ed.locator("[data-e=twist]").count(),1);
+  }));
+}

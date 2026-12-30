@@ -2510,5 +2510,8 @@
  "Add a barbecue, rotary washing line, sun lounger, water butt, cat tree and office chair to the house model.": "家のモデルにバーベキューグリル、回転式物干し、サンラウンジャー、雨水タンク、キャットタワー、オフィスチェアを追加します。",
  "Overnight reflection catches up within its quiet window after a restart, without repeating a scheduled AI request.": "夜間の振り返りは再起動後も静かな時間枠内で未処理の作業を補い、予定済みのAIリクエストを繰り返しません。",
  "Automatic integration reloads require newly verified recovery evidence; missing readings never count as success.": "インテグレーションの自動再読み込みには新たに検証された復旧の証拠が必要です。測定値がないことは成功と見なされません。",
- "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "音声設定は関連機能が有効になるまでバックアップ専用および診断の選択肢を非表示にし、保存済みの値を保持します。"
+ "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "音声設定は関連機能が有効になるまでバックアップ専用および診断の選択肢を非表示にし、保存済みの値を保持します。",
+ "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "庭の高くなった正確な斜めの縁に装飾フェンスを配置し、プレビューと再生を描画された角度に合わせます。",
+ "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "家電に関する質問では、最新の監視活動、不確かな測定値、確認済みの記録された完了を区別します。",
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "カメラ証拠の再生は元の検索ソースと一致する必要があり、一致しない場合はSentientが再検索を求めます。"
 }

@@ -88,6 +88,7 @@ class SecurityEvents:
         self.items = {}
         self._snapshot_locks: WeakValueDictionary[str, asyncio.Lock] = WeakValueDictionary()
         self._focus = {}
+        self._visual_search_proofs = {}  # bounded, short-lived playback confirmation; never persisted
         self._generation = 0
         self._stopped = False
         self._unsub = None
@@ -117,6 +118,7 @@ class SecurityEvents:
     def invalidate(self):
         self._generation += 1
         self._focus.clear()
+        self._visual_search_proofs.clear()
         self.lingering.clear()
 
     async def async_start(self):

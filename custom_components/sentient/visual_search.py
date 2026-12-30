@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 from datetime import timedelta
 import json
+from secrets import token_urlsafe
 
 from aiohttp import ClientError
 from homeassistant.auth.permissions.const import POLICY_READ
@@ -26,6 +27,8 @@ from .security_events import CONF_EVENT_EVIDENCE, normal_event, safe_id
 MAX_RESULTS = 8
 RETENTION = timedelta(days=7)
 MAX_BODY = 262144
+PROOF_AGE = timedelta(minutes=10)
+MAX_PROOFS = 128
 
 
 def _camera(hass, rt, user, entity):
@@ -102,6 +105,34 @@ def _result(row, scope, playback_route=True):
             "label": row["label"], "clip_reported": playback_route and row.get("has_clip") is True, "evidence": scope}
 
 
+def _proofs(rt):
+    """Prune a runtime-only store; never expose or persist source fingerprints."""
+    proofs = rt.security_events._visual_search_proofs
+    now = dt_util.utcnow()
+    for token, (issued, _) in list(proofs.items()):
+        if not timedelta(0) <= now - issued < PROOF_AGE:
+            proofs.pop(token, None)
+    return proofs
+
+
+def _issue_proof(rt, scope):
+    proofs = _proofs(rt)
+    token = token_urlsafe(24)
+    proofs[token] = (dt_util.utcnow(), scope)
+    while len(proofs) > MAX_PROOFS:
+        proofs.pop(next(iter(proofs)))
+    return token
+
+
+def _valid_proof(rt, token, scope):
+    saved = _proofs(rt).get(token) if isinstance(token, str) else None
+    return bool(saved and saved[1] == scope)
+
+
+def _search_again():
+    return {"error": "Search again to verify the recording.", "search_again": True}
+
+
 async def async_read(hass, rt, user, msg, current):
     entity, label = msg["camera"], msg["object"]
     binding = _camera(hass, rt, user, entity)
@@ -114,13 +145,16 @@ async def async_read(hass, rt, user, msg, current):
     url, upstream, _entry_id = binding
     camera = entity.removeprefix("camera.")
     stamp = privacy_stamp(rt)
+    event_stamp = rt.security_events.stamp()
+    query_scope = (user.id, entity, origin((_entry_id, url, upstream)), label, scene, msg["hours"], stamp, event_stamp)
     end = dt_util.utcnow()
     start = max(end - RETENTION, end - timedelta(hours=msg["hours"]))
 
     async def allowed():
         requester = await hass.auth.async_get_user(user.id)
         return (current() and requester is user and user.is_active and user.is_admin and not rt.speech.guest_mode
-                and stamp == privacy_stamp(rt) and _camera(hass, rt, user, entity) == binding
+                and stamp == privacy_stamp(rt) and event_stamp == rt.security_events.stamp()
+                and _camera(hass, rt, user, entity) == binding
                 and (not scene or scene == _scenes(hass, rt, entity, binding).get(scene.casefold())))
 
     # The existing HA notification path has no server selector. Only offer it
@@ -130,19 +164,38 @@ async def async_read(hass, rt, user, msg, current):
         if not msg["confirmed"]:
             return {"error": "Confirm the exact recording before opening it."}
         if not unique_playback or not safe_id(event):
-            return {"error": "That recording is unavailable."}
+            return _search_again()
+        proof = msg.get("proof")
+        proof_scope = (*query_scope, event, msg.get("observed_at"))
+        # A successful search confirms only its original server and exact
+        # query/result. A replacement server could legitimately have imported
+        # the same event ID and timestamp; never substitute it for this result.
+        if not _valid_proof(rt, proof, proof_scope):
+            return _search_again()
+        if not await allowed():
+            return {"error": "The recording is no longer authorised."}
+        if not _valid_proof(rt, proof, proof_scope) or len(hass.config_entries.async_entries("frigate")) != 1:
+            return _search_again()
         expected = dt_util.parse_datetime(msg.get("observed_at") or "")
         data = normal_event(await _get(hass, url, f"/api/events/{event}"))
+        if not _valid_proof(rt, proof, proof_scope):
+            return _search_again()
         if (not await allowed() or not data or data["id"] != event or data["camera"] != upstream
                 or expected is None or expected.tzinfo is None or dt_util.utc_from_timestamp(data["start"]) != expected):
             return {"error": "I couldn't verify the exact retained event."}
         data["camera"] = camera
         if not _retained(rt, data, camera, label, start.timestamp(), end.timestamp(), scene) or not data["has_clip"]:
             return {"error": "The verified event has no approved retained recording."}
+        if not _valid_proof(rt, proof, proof_scope) or len(hass.config_entries.async_entries("frigate")) != 1:
+            return _search_again()
         review = await _get(hass, url, f"/api/review/event/{event}")
+        if not _valid_proof(rt, proof, proof_scope):
+            return _search_again()
         if (not await allowed() or len(hass.config_entries.async_entries("frigate")) != 1
                 or not _retained(rt, data, camera, label, start.timestamp(), end.timestamp(), scene)):
             return {"error": "The recording is no longer authorised."}
+        if not _valid_proof(rt, proof, proof_scope):
+            return _search_again()
         review_data = review.get("data") if isinstance(review, dict) and review.get("camera") == upstream else None
         detections = review_data.get("detections") if isinstance(review_data, dict) else None
         reviewed = isinstance(detections, list) and event in detections
@@ -183,8 +236,14 @@ async def async_read(hass, rt, user, msg, current):
         if (event.get("origin") == origin((_entry_id, url, upstream))
                 and _retained(rt, event, camera, label, start.timestamp(), end.timestamp(), scene)):
             output.setdefault(event["id"], _result(event, "retained_detector_metadata", unique_playback))
-    return {"events": sorted(output.values(), key=lambda item: item["at"], reverse=True)[:MAX_RESULTS],
-            "from": start.isoformat(), "to": end.isoformat(),
+    results = sorted(output.values(), key=lambda item: item["at"], reverse=True)[:MAX_RESULTS]
+    unique_playback = len(hass.config_entries.async_entries("frigate")) == 1
+    for row in results:
+        if not unique_playback:
+            row["clip_reported"] = False
+        if row["clip_reported"]:
+            row["proof"] = _issue_proof(rt, (*query_scope, row["event"], row["at"]))
+    return {"events": results, "from": start.isoformat(), "to": end.isoformat(),
             "semantic_search": "available" if isinstance(search, list) else "unavailable",
             "detector_query": "available" if isinstance(detector, list) else "unavailable" if needs_detector else "not_needed",
             "coverage": "Retained detector and search metadata only. Missing results do not establish what was absent.",

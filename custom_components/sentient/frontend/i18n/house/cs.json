@@ -2510,5 +2510,8 @@
  "Add a barbecue, rotary washing line, sun lounger, water butt, cat tree and office chair to the house model.": "Přidejte do modelu domu gril, otočný sušák na prádlo, zahradní lehátko, sud na dešťovou vodu, kočičí škrabadlo a kancelářskou židli.",
  "Overnight reflection catches up within its quiet window after a restart, without repeating a scheduled AI request.": "Noční reflexe po restartu dožene úkoly během svého klidového období, aniž by opakovala naplánovaný požadavek AI.",
  "Automatic integration reloads require newly verified recovery evidence; missing readings never count as success.": "Automatické opětovné načtení integrací vyžaduje nově ověřený důkaz obnovení; chybějící údaje se nikdy nepočítají jako úspěch.",
- "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "Nastavení hlasu skrývá volby pouze pro zálohu a diagnostiku, dokud není příslušná funkce povolena, a zachovává uložené hodnoty."
+ "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "Nastavení hlasu skrývá volby pouze pro zálohu a diagnostiku, dokud není příslušná funkce povolena, a zachovává uložené hodnoty.",
+ "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "Umístěte dekorativní ploty podél přesných diagonálních vyvýšených okrajů zahrady; náhledy i přehrávání odpovídají nakreslenému úhlu.",
+ "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "Dotazy na spotřebiče rozlišují čerstvou sledovanou aktivitu, nejisté údaje a ověřená zaznamenaná dokončení.",
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Přehrávání důkazů z kamer musí odpovídat původnímu zdroji vyhledávání, jinak vás Sentient požádá o nové vyhledání."
 }

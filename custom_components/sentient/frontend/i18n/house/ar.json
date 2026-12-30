@@ -2510,5 +2510,8 @@
  "Add a barbecue, rotary washing line, sun lounger, water butt, cat tree and office chair to the house model.": "أضف شواية ومنشر غسيل دوّاراً وكرسي استلقاء شمسياً وبرميل مياه الأمطار وشجرة قطط وكرسي مكتب إلى نموذج المنزل.",
  "Overnight reflection catches up within its quiet window after a restart, without repeating a scheduled AI request.": "يستدرك التفكير الليلي العمل خلال فترته الهادئة بعد إعادة التشغيل، دون تكرار طلب ذكاء اصطناعي مجدول.",
  "Automatic integration reloads require newly verified recovery evidence; missing readings never count as success.": "تتطلب إعادة تحميل التكاملات تلقائياً أدلة تعافٍ متحققاً منها حديثاً؛ ولا تُحسب القراءات المفقودة نجاحاً أبداً.",
- "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "تخفي إعدادات الصوت الخيارات الخاصة بالنسخ الاحتياطي فقط والتشخيص حتى تُفعّل الميزة المرتبطة بها، مع الاحتفاظ بالقيم المحفوظة."
+ "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "تخفي إعدادات الصوت الخيارات الخاصة بالنسخ الاحتياطي فقط والتشخيص حتى تُفعّل الميزة المرتبطة بها، مع الاحتفاظ بالقيم المحفوظة.",
+ "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "ضع السياجات الزخرفية بمحاذاة حواف الحديقة المرتفعة ذات الزوايا القطرية الدقيقة، بحيث تتطابق المعاينة وإعادة العرض مع الزاوية المرسومة.",
+ "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "تميّز الأسئلة عن الأجهزة بين النشاط الحديث المراقَب والقراءات غير المؤكدة والانتهاءات المسجلة والمتحقق منها.",
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "يجب أن يتطابق تشغيل أدلة الكاميرا مع مصدر البحث الأصلي، وإلا يطلب منك Sentient البحث مجدداً."
 }

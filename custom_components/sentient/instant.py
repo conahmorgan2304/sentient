@@ -290,25 +290,73 @@ def _said_when(item: dict[str, Any]) -> str:
         return f"at {clock} today"
     if (today - local.date()).days == 1:
         return f"at {clock} yesterday"
+    if (today - local.date()).days >= 7:
+        return f"on {local.day} {local:%B} at {clock}"
     return f"on {local.strftime('%A')} at {clock}"
 
 
-def _appliance(rt: Any, name: str, readable: Callable[[str], bool]) -> str | None:
+def _appliance(hass: HomeAssistant, rt: Any, name: str, readable: Callable[[str], bool], *, when: bool = False) -> str | None:
+    from homeassistant.helpers import device_registry, entity_registry
+    from .entity_names import text_aliases
+    from .evidence import sensitive_reading
+    from .presence import area_of
+    from .room_heating_history import _private_area
+    from .door_history import WRAPPERS
+    from .voice_locale import clean
+
     appliances = getattr(rt, "appliances", None)
     if appliances is None:
         return None
-    want = " ".join(name.casefold().split())
-    found = [a for a in appliances.listing() if readable(a["entity_id"]) and want and (
-        want == a["name"].casefold() or want in a["name"].casefold())]
+    registry = entity_registry.async_get(hass)
+    wanted = clean(name).removeprefix("the ")
+    found = []
+    for item in appliances.listing():
+        entity = item["entity_id"]
+        entry = registry.async_get(entity)
+        labels = [item["name"], getattr(entry, "name", None), getattr(entry, "original_name", None),
+                  entity, *text_aliases(hass, entry)]
+        if wanted and any(f" {wanted} " in f" {clean(label).removeprefix('the ')} " for label in labels if isinstance(label, str)):
+            found.append((item, entry))
+    if not found:
+        return None  # unknown appliance name retains the existing clarification route
+    refusal = "I can't identify one authorised appliance for that request."
     if len(found) != 1:
-        return None  # none, or more than one could be meant
-    item = found[0]
-    if item["running"]:
-        return (f"The {item['name'].lower()} is still running, since {item['started']}"
-                + (f", and is usually done about {item['done_about']}." if item.get("done_about") else "."))
-    if item.get("last_finished"):
-        return f"The {item['name'].lower()} isn't running. It last finished {_said_when(item)}."
-    return None  # never seen a run: can't say it has finished
+        return refusal  # ambiguity is resolved before access filtering
+    item, entry = found[0]
+    entity = item["entity_id"]
+    state = hass.states.get(entity)
+    device = device_registry.async_get(hass).async_get(entry.device_id) if entry and entry.device_id else None
+    labels = (item["name"], entity, getattr(entry, "name", None), getattr(entry, "original_name", None),
+              getattr(device, "name", None), getattr(device, "name_by_user", None), *text_aliases(hass, entry))
+    if (entry is None or entry.disabled_by or entry.hidden_by or entry.platform in WRAPPERS
+            or not readable(entity) or not _exposed(hass, entity) or _private_area(rt, area_of(hass, entity))
+            or device and _private_area(rt, device.area_id)
+            or state is not None and any(state.attributes.get(k) for k in ("entity_id", "group_members", "is_group"))
+            or any(sensitive_reading(clean(label)) for label in labels if isinstance(label, str))):
+        return refusal
+    verified = appliances.voice_evidence(entity)
+    title = f"The {item['name'].lower()}"
+    last = verified.get("last_finished_at")
+    finish = f"It last finished {_said_when({'last_finished_at': last})}." if last else ""
+    if when:
+        return f"{title} last finished {_said_when({'last_finished_at': last})}." if last else (
+            "I don't have a verified recorded finish time for that appliance.")
+    activity = verified.get("activity")
+    if activity == "active":
+        if verified.get("start_verified") and item.get("started"):
+            return (f"{title} is still running, since {item['started']}"
+                    + (f", and is usually done about {item['done_about']}." if item.get("done_about") else "."))
+        return f"{title} last reported activity, but I can't verify when this run started."
+    if activity == "low_power":
+        if not item["running"] and finish:
+            return f"{title} last reported low power. {finish}"
+        return f"{title} last reported low power, but I can't confirm it's finished."
+    if activity == "paused":
+        return f"{title} last reported being paused. I can't confirm it's finished."
+    if activity == "resting":
+        return f"{title} isn't running. {finish}" if finish and not item["running"] else (
+            f"{title} last reported resting, but I can't confirm a completed run.")
+    return "I don't have a recent usable activity report for that appliance."
 
 
 def _watching(rt: Any) -> str | None:
@@ -351,8 +399,10 @@ async def household_answer(hass: HomeAssistant, rt: Any, text: str, context: Con
         return await _list(hass, m.group("name"), context, readable)
     if WATCHING.match(text):
         return _watching(rt)
-    if m := APPLIANCE.match(text) or APPLIANCE_WHEN.match(text):
-        return _appliance(rt, m.group("name"), readable)
+    if m := APPLIANCE_WHEN.match(text):
+        return _appliance(hass, rt, m.group("name"), readable, when=True)
+    if m := APPLIANCE.match(text):
+        return _appliance(hass, rt, m.group("name"), readable)
     return None
 
 

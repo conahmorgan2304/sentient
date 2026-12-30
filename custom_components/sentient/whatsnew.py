@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.31.0": [
+        "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.",
+        "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.",
+        "Camera evidence playback must match the original search source, or Sentient asks you to search again.",
+    ],
     "2.30.0": [
         "Add a barbecue, rotary washing line, sun lounger, water butt, cat tree and office chair to the house model.",
         "Overnight reflection catches up within its quiet window after a restart, without repeating a scheduled AI request.",

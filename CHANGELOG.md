@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.31.0
+
+- **Diagonal garden fences:** preview and place decorative fences along exact 45-degree raised edges as well as existing cardinal ledges. Use the existing rotation/footprint, projected gate and staircase clearance and bounded candidate lengths; reject unsupported arbitrary angles. Drawing, touch selection and visual replay obstacle checks match the actual drawn fence. No physical safety or route claim, new schema or automatic placement.
+- **Appliance voice status:** distinguish current fresh monitored activity, uncertain/pending/paused evidence and a confirmed recorded finish. Require the same registered watched source, recent authorised report, units and scope; unexposed, stale, replaced, private or ambiguous sources and lost readings cannot prove that a run is still happening or has finished. Explicit last-finish question may use a separately verified previous run. Existing monitoring and announcements unchanged; no extra AI or action.
+- **Visual evidence confirmation:** issue a bounded short-lived in-memory opaque proof for each search result and bind it to its exact camera/query/event/time/source and authorised scope. Require matching proof before reading metadata for playback confirmation, recheck current access and binding, and clear stale results with a search-again message. No credentials or source URL in proof, no silent retry or additional AI request; accepted confirmation does not verify actual client playback or the video's contents.
+
+- **Validation throughput:** move one measured long browser test from shard two to shard one in the existing six-way mode. Preserve the modulo index for all neighbours, keep every test assigned exactly once (including failures) and retain all release gates. Prior hosted timings model a shorter critical path; actual post-change timing is not yet measured. No runtime effect.
+
 ## 2.30.0
 
 - **Overnight reflection:** allow one bounded same-local-day catch-up after a restart, at most 30 minutes after the configured time and within its configured quiet window, only when reflection is explicitly enabled. Persist a date-only scheduled-attempt marker atomically before dispatch, fail closed if storage or current eligibility is uncertain, and preserve exact-time and manual paths. Voice, privacy, guest and resource protections remain; no new announcement or duplicate scheduled AI request.
