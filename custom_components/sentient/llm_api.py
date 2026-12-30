@@ -2273,7 +2273,32 @@ def _games(hass: HomeAssistant) -> Any:
     return games if games is not None and games.enabled else None
 
 
-class GameTool(_Tool):
+def _game_origin(hass: HomeAssistant, llm_context: llm.LLMContext) -> str | None:
+    """Only actual registered device IDs are a reliable cross-room origin."""
+    device_id = llm_context.device_id
+    return device_id if device_id and dr.async_get(hass).async_get(device_id) else None
+
+
+class _GameCapability:
+    """Turn-local game generation. A stale offered tool cannot edit another game."""
+
+    def __init__(self, games, generation: list[int], origin: str | None, *, other_origin: bool = False,
+                 explicit: set[str] | None = None):
+        self._game_instance = games
+        self._game_generation = generation
+        self._game_origin = origin
+        self._game_other_origin = other_origin
+        self._game_explicit = explicit or set()
+
+    def _current(self, games, hass, llm_context) -> bool:
+        return (games is self._game_instance and games.generation == self._game_generation[0]
+                and self._game_origin == _game_origin(hass, llm_context))
+
+    def _refresh(self, games):
+        self._game_generation[0] = games.generation
+
+
+class GameTool(_GameCapability, _Tool):
     acts = True
     name = "sentient_game"
     description = (
@@ -2301,8 +2326,14 @@ class GameTool(_Tool):
         if a["action"] == "list":
             return {"games": [{"name": g["name"], "setting": g["setting"], "playing": g["active"], "moves_made": len(g["log"])}
                               for g in games.listing()]}
+        if not self._current(games, hass, llm_context):
+            return {"error": "The game session changed. Ask again."}
+        if ((self._game_other_origin or games.scope(_game_origin(hass, llm_context), llm_context.language))
+                and a["action"] not in self._game_explicit):
+            return {"error": "Ask explicitly to carry on with or manage the game on this device."}
         if a["action"] == "stop":
             stopped = games.stop()
+            self._refresh(games)
             return {"stopped": stopped["name"] if stopped else None, "saved": True}
         if a["action"] == "template":
             try:
@@ -2311,27 +2342,30 @@ class GameTool(_Tool):
                     "rooms": a.get("rooms"), "helpers": a.get("helpers")})
             except ValueError as err:
                 return {"error": str(err)}
-            games.start(game["id"])
+            games.start(game["id"], origin=self._game_origin)
+            self._refresh(games)
             return {"created_and_started": game["name"], "memory": "set up with the rooms and cores; read it and begin in the starting room"}
         if a["action"] == "new":
             try:
                 game = games.save_game(a.get("game") or "", a.get("setting") or "", a.get("rules") or "")
             except ValueError as err:
                 return {"error": str(err)}
-            games.start(game["id"])
+            games.start(game["id"], origin=self._game_origin)
+            self._refresh(games)
             return {"created_and_started": game["name"], "memory": "empty, so set the scene and record where they are"}
         game = games.find(a.get("game")) if a.get("game") else (games.active or None)
         if game is None:
             return {"error": "which game?", "games": [g["name"] for g in games.listing()]}
         if a["action"] == "restart":
             games.restart(game["id"])
-        games.start(game["id"])
+        games.start(game["id"], origin=self._game_origin)
+        self._refresh(games)
         return {"started": game["name"], "restarted": a["action"] == "restart",
                 "memory": games.state(game) or "empty: a fresh start",
                 "story_so_far": [row["text"] for row in game["log"][-5:]]}
 
 
-class GameSetTool(_Tool):
+class GameSetTool(_GameCapability, _Tool):
     acts = True
     name = "sentient_game_set"
     description = (
@@ -2352,6 +2386,8 @@ class GameSetTool(_Tool):
         game = games.active if games is not None else None
         if game is None:
             return {"error": "no story game is being played"}
+        if not self._current(games, hass, llm_context) or games.scope(_game_origin(hass, llm_context), llm_context.language):
+            return {"error": "The game session changed. Ask to carry on with the game."}
         a = tool_input.tool_args
         if a.get("remove"):
             return {"removed": games.remove_entry(game["id"], a["key"], a["kind"])}
@@ -2362,7 +2398,7 @@ class GameSetTool(_Tool):
         return {"saved": f"{entry['key']}: {entry['value']}" if entry["value"] else entry["key"]}
 
 
-class GameLogTool(_Tool):
+class GameLogTool(_GameCapability, _Tool):
     acts = True
     name = "sentient_game_log"
     description = (
@@ -2378,6 +2414,8 @@ class GameLogTool(_Tool):
         game = games.active if games is not None else None
         if game is None:
             return {"error": "no story game is being played"}
+        if not self._current(games, hass, llm_context) or games.scope(_game_origin(hass, llm_context), llm_context.language):
+            return {"error": "The game session changed. Ask to carry on with the game."}
         try:
             games.log(game["id"], tool_input.tool_args["text"])
         except ValueError as err:
@@ -4279,6 +4317,13 @@ class SentientAPI(llm.API):
         from .teach import ShowMeTool
 
         rt0 = _runtime(self.hass)
+        from .focus import current_request
+
+        games = _games(self.hass)
+        game_origin = _game_origin(self.hass, llm_context) if games is not None else None
+        different_game_origin = bool(games and games.scope(game_origin, llm_context.language))
+        explicit_game = games.explicit_request(current_request.get() or self._asked()) if games is not None else set()
+        game_generation = [games.generation if games is not None else 0]
         music_tools = []
         if rt0 is not None and _music_on(self.hass):
             music_tools.append(MusicTool(transfer=bool(rt0.options.get(CONF_MUSIC_TRANSFER))
@@ -4293,8 +4338,10 @@ class SentientAPI(llm.API):
                  *([HouseGoalTool()] if rt0 is not None and rt0.options.get("goal_plans") and rt0.options.get("house_model") else []),
                  *([GoalTool()] if rt0 is not None and rt0.options.get("goals") else []),
                  *([BookTool()] if rt0 is not None and rt0.options.get("books") else []),
-                 *([GameTool()] if _games(self.hass) is not None else []),
-                 *([GameSetTool(), GameLogTool()] if _games(self.hass) is not None and _games(self.hass).active is not None else []),
+                 *([GameTool(games, game_generation, game_origin, other_origin=different_game_origin, explicit=explicit_game)]
+                   if games is not None else []),
+                 *([GameSetTool(games, game_generation, game_origin), GameLogTool(games, game_generation, game_origin)]
+                   if games is not None and games.active is not None and not different_game_origin else []),
                  *([RecipeTool()] if rt0 is not None and rt0.options.get("recipes") else []),
                  *([ReadyTonightTool()] if getattr(rt0, "tonight", None) is not None and rt0.tonight.enabled else []),
                  *([ListsTool()] if rt0 is not None and rt0.options.get("voice_lists", True) and bool(self.hass.states.async_entity_ids("todo")) else []),
@@ -4625,11 +4672,14 @@ class SentientAPI(llm.API):
         if getattr(rt, "books", None) is not None and rt.books.enabled and has("sentient_book"):
             lines.append("Books and stories are read by the house itself: for 'read' or 'play' a book or story, call "
                          "sentient_book — never recite, retell or invent its text in your reply.")
-        if (games := _games(self.hass)) is not None and (games.active is not None or has("sentient_game")):
-            start = len(lines)
-            lines.extend(games.prompt_lines())
-            if games.active is not None:  # a game in play changes every move
-                changing(start)
+        if (games := _games(self.hass)) is not None:
+            game_active_here = (games.active is not None and has("sentient_game_set", "sentient_game_log")
+                                and not games.scope(_game_origin(self.hass, llm_context), llm_context.language))
+            if game_active_here or has("sentient_game"):
+                start = len(lines)
+                lines.extend(games.prompt_lines(include_active=game_active_here))
+                if game_active_here:  # a game in play changes every move
+                    changing(start)
         if (getattr(rt, "goals", None) is not None and rt.goals.enabled and has("sentient_goal")
                 and (goal_line := rt.goals.prompt_line())):
             lines.append(goal_line)

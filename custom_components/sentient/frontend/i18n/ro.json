@@ -1996,5 +1996,17 @@
  "Separate check spot:": "Punct de verificare separat:",
  "The check spot was not used to fit the angles.": "Punctul de verificare nu a fost utilizat la ajustarea unghiurilor.",
  "The proposed angle made the check spot worse.": "Unghiul propus a mărit eroarea în punctul de verificare.",
- "Five spots for a separate check.": "Cinci puncte pentru o verificare separată."
+ "Five spots for a separate check.": "Cinci puncte pentru o verificare separată.",
+ "Everyday kitchen words": "Cuvinte uzuale din bucătărie",
+ "Exact redundant memories": "Amintiri exact redundante",
+ "Household tool words": "Cuvinte despre unelte casnice",
+ "Incomplete calendar coverage": "Acoperire incompletă a calendarului",
+ "Keep pinned and unique facts": "Păstrați faptele fixate și unice",
+ "RUN SELECTED LOCAL TEST": "RULAȚI TESTUL LOCAL SELECTAT",
+ "Reminder and appointment distinction": "Distincția dintre memento și programare",
+ "Run one selected made-up example through the configured local alternative only. No household data, primary AI request or production permission.": "Rulați un exemplu fictiv selectat numai prin alternativa locală configurată. Fără date ale gospodăriei, solicitare către IA principală sau permisiune de producție.",
+ "Synthetic local fixtures": "Cazuri de test locale sintetice",
+ "Today and tomorrow": "Astăzi și mâine",
+ "Uncertain changes must be retained": "Modificările incerte trebuie păstrate",
+ "Waste and collection words": "Cuvinte despre deșeuri și colectare"
 }

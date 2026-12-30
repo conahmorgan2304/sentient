@@ -2727,5 +2727,6 @@
  "Sentient API only: {a} prompt characters · about {b} tool schema characters": "Sentient APIのみ: プロンプト {a} 文字 · ツールスキーマ約 {b} 文字",
  "Reflexes explains why requests do or do not teach a shortcut.": "反射機能は、リクエストからショートカットを学習する場合としない場合の理由を説明します。",
  "Mind compares verified self-tests and shows why shadow learning is waiting.": "Mind は検証済みのセルフテストを比較し、シャドー学習が待機している理由を表示します。",
- "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "カメラの再生では元の検出と確認結果を分けて表示し、簡単な計算にはローカルで回答できます。"
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "カメラの再生では元の検出と確認結果を分けて表示し、簡単な計算にはローカルで回答できます。",
+ "Local AI can test more kinds of work, and a game no longer interrupts unrelated requests from another speaker.": "ローカルAIはより多くの種類の作業をテストでき、ゲームが別のスピーカーからの無関係なリクエストを妨げなくなりました。"
 }

@@ -1996,5 +1996,17 @@
  "Separate check spot:": "別の確認地点：",
  "The check spot was not used to fit the angles.": "確認地点は角度の調整には使用されませんでした。",
  "The proposed angle made the check spot worse.": "提案された角度では確認地点の誤差が増えました。",
- "Five spots for a separate check.": "別の確認には5地点が必要です。"
+ "Five spots for a separate check.": "別の確認には5地点が必要です。",
+ "Everyday kitchen words": "日常の台所用語",
+ "Exact redundant memories": "完全に重複する記憶",
+ "Household tool words": "家庭用具の用語",
+ "Incomplete calendar coverage": "不完全なカレンダー情報",
+ "Keep pinned and unique facts": "固定された事実と固有の事実を保持",
+ "RUN SELECTED LOCAL TEST": "選択したローカルテストを実行",
+ "Reminder and appointment distinction": "リマインダーと予定の区別",
+ "Run one selected made-up example through the configured local alternative only. No household data, primary AI request or production permission.": "選択した架空の例を設定済みのローカル代替機能のみで実行します。家庭データ、主要AIへの要求、本番利用の許可はありません。",
+ "Synthetic local fixtures": "合成ローカルテストケース",
+ "Today and tomorrow": "今日と明日",
+ "Uncertain changes must be retained": "不確かな変更は保持する必要がある",
+ "Waste and collection words": "ごみと収集に関する用語"
 }

@@ -615,7 +615,9 @@ def test_quality_hold_requires_independent_adverse_evidence_and_recovers_only_on
     assert restored.routing_hold(digest) == "guard_failed"
     freezer.tick(timedelta(seconds=KEEP_SECONDS+1))
     assert restored.routing_hold(digest) == "guard_failed"  # evidence ageing out is not recovery
-    assert not restored.rows
+    # Extended diagnostic retention cannot clear a routing quality hold:
+    # only later positive evidence in the original 14-day quality window can.
+    assert len(restored.rows["daily digest"]) == 3
     stamp = dt_util.utcnow().timestamp()
     for i in range(QUALITY_RECOVERY_SAMPLES):
         at = stamp - i

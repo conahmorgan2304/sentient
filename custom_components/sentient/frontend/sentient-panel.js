@@ -1669,7 +1669,13 @@
            <div class="row"><button class="btn sm ghost" data-act="backgroundreview" data-value="arm">${esc(T("REVIEW NEXT COMPARISON"))}</button>
            <button class="btn sm ghost" data-act="backgroundreview" data-value="status">${esc(T("CHECK"))}</button></div>
            <div id="backgroundreviewstatus" role="status"></div>
-           <div id="backgroundreviewcontent"></div>` : ""}</div>` : ""}
+           <div id="backgroundreviewcontent"></div>
+           <div class="vids"><b>${esc(T("Synthetic local fixtures"))}</b><br>
+             ${esc(T("Run one selected made-up example through the configured local alternative only. No household data, primary AI request or production permission."))}</div>
+           <div class="row"><button class="btn sm ghost" data-act="routefixturestatus">${esc(T("CHECK"))}</button>
+             <select id="routefixture" aria-label="${esc(T("Synthetic local fixtures"))}" disabled><option value="">${esc(T("None selected"))}</option></select>
+             <button class="btn sm ghost" data-act="routefixturerun" disabled>${esc(T("RUN SELECTED LOCAL TEST"))}</button></div>
+           <div class="vids" id="routefixturestatus" role="status"></div>` : ""}</div>` : ""}
         ${g.id === "games" ? '<div id="gamewrap" class="gamewrap"></div>' : ""}
         <div class="bar savebar"><span id="status" role="status"></span>${g.id === "safety" ? '<button class="btn ghost" data-act="critest">TEST ALERT</button>' : ""}${g.id === "reading" ? '<button class="btn ghost" data-act="stopread">STOP READING</button><button class="btn ghost" data-act="trytts">TRY THE VOICE</button>' : ""}<button class="btn ghost" data-act="reset" disabled>UNDO CHANGES</button><button class="btn" data-act="save" disabled>SAVE</button></div>`;
       this._draft = { ...this._settings.data };
@@ -4893,6 +4899,49 @@
       }
     }
 
+    async _routeFixtureAction(action) {
+      if (!this._hass.user?.is_admin || this._routingCalBusy) return;
+      const select = this._$("routefixture"), target = this._$("routefixturestatus");
+      if (!select || !target) return;
+      const run = this.shadowRoot.querySelector('[data-act="routefixturerun"]');
+      const chosen = select.value;
+      if (action === "fixture_run" && (!chosen || !run || run.disabled)) return;
+      this._routingCalBusy = true;
+      if (run) run.disabled = true;
+      select.disabled = true;
+      target.textContent = T("CHECKING…");
+      try {
+        const reply = await this._hass.callWS({type: "sentient/ai/routing/calibrate", action,
+          provider: "alternative", ...(action === "fixture_run" ? {fixture_id: chosen} : {})});
+        const lab = reply.fixture_lab;
+        if (!lab?.enabled) {
+          target.textContent = T("REPLAY UNAVAILABLE");
+          return;
+        }
+        const fixtures = Array.isArray(lab.fixtures) ? lab.fixtures : [];
+        select.replaceChildren(new Option(T("None selected"), ""));
+        for (const f of fixtures) {
+          if (typeof f.id !== "string" || typeof f.label !== "string") continue;
+          const mark = f.passed === true ? " ✓" : f.status === "failed" ? " ✕" : "";
+          select.add(new Option(T(f.label) + mark, f.id));
+        }
+        if (fixtures.some(f => f.id === chosen)) select.value = chosen;
+        select.disabled = false;
+        select.onchange = () => { if (run) run.disabled = this._routingCalBusy || !select.value; };
+        const passed = fixtures.filter(f => f.passed === true).length;
+        const state = reply.fixture_run?.status;
+        const result = state === "passed" ? T("DONE") : state === "failed" ? T("CHECK FAILED")
+          : state ? T("Not verified") : "";
+        target.textContent = (result ? result + " · " : "") + passed + "/" + fixtures.length + " " + T("checks passed")
+          + " · " + T("These tests use made-up examples. Household improvements are unverified.");
+      } catch (error) {
+        target.textContent = T("CALIBRATION FAILED ·") + " " + String(error.message || error);
+      } finally {
+        this._routingCalBusy = false;
+        if (run) run.disabled = select.disabled || !select.value;
+      }
+    }
+
     _routeReviewRows() {
       const result = this._routeReview;
       const button = (action, label, id = "") => `<button class="btn sm ghost" ${this._routeReviewBusy ? "disabled" : ""} data-act="routereview" data-value="${action}" data-id="${esc(id)}">${label}</button>`;
@@ -5166,6 +5215,8 @@
       else if (act === "backgroundreview") this._backgroundReviewAction(el.dataset.value, id);
       else if (act === "routecal" || act === "routecalstatus" || act === "routecalreset")
         this._routeCalibration(act === "routecal" ? "run" : act === "routecalreset" ? "reset_jobs" : "status", el.dataset.provider || "alternative");
+      else if (act === "routefixturestatus" || act === "routefixturerun")
+        this._routeFixtureAction(act === "routefixturerun" ? "fixture_run" : "fixture_status");
       else if (act === "refreshpanel") window.location.reload();
       else if (act === "voicecheck") {
         this._voiceCheckAction(id, el.dataset.run);

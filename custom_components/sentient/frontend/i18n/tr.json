@@ -1996,5 +1996,17 @@
  "Separate check spot:": "Ayrı kontrol noktası:",
  "The check spot was not used to fit the angles.": "Kontrol noktası açıları ayarlamak için kullanılmadı.",
  "The proposed angle made the check spot worse.": "Önerilen açı kontrol noktasındaki hatayı artırdı.",
- "Five spots for a separate check.": "Ayrı kontrol için beş nokta."
+ "Five spots for a separate check.": "Ayrı kontrol için beş nokta.",
+ "Everyday kitchen words": "Gündelik mutfak kelimeleri",
+ "Exact redundant memories": "Tamamen tekrarlanan anılar",
+ "Household tool words": "Ev aletleriyle ilgili kelimeler",
+ "Incomplete calendar coverage": "Eksik takvim kapsamı",
+ "Keep pinned and unique facts": "Sabitlenmiş ve benzersiz gerçekleri koru",
+ "RUN SELECTED LOCAL TEST": "SEÇİLİ YEREL TESTİ ÇALIŞTIR",
+ "Reminder and appointment distinction": "Hatırlatma ve randevu ayrımı",
+ "Run one selected made-up example through the configured local alternative only. No household data, primary AI request or production permission.": "Seçilen tek bir hayalî örneği yalnızca yapılandırılmış yerel alternatifle çalıştırın. Ev verisi, birincil AI isteği veya üretim izni yoktur.",
+ "Synthetic local fixtures": "Sentetik yerel test örnekleri",
+ "Today and tomorrow": "Bugün ve yarın",
+ "Uncertain changes must be retained": "Belirsiz değişiklikler korunmalıdır",
+ "Waste and collection words": "Atık ve toplama kelimeleri"
 }

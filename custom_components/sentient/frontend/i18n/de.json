@@ -1996,5 +1996,17 @@
  "Separate check spot:": "Separater Kontrollpunkt:",
  "The check spot was not used to fit the angles.": "Der Kontrollpunkt wurde nicht zur Anpassung der Winkel verwendet.",
  "The proposed angle made the check spot worse.": "Der vorgeschlagene Winkel verschlechterte die Abweichung am Kontrollpunkt.",
- "Five spots for a separate check.": "Fünf Punkte für eine separate Kontrolle."
+ "Five spots for a separate check.": "Fünf Punkte für eine separate Kontrolle.",
+ "Everyday kitchen words": "Alltägliche Küchenbegriffe",
+ "Exact redundant memories": "Exakt redundante Erinnerungen",
+ "Household tool words": "Begriffe zu Haushaltswerkzeugen",
+ "Incomplete calendar coverage": "Unvollständige Kalenderabdeckung",
+ "Keep pinned and unique facts": "Angeheftete und einzigartige Fakten behalten",
+ "RUN SELECTED LOCAL TEST": "AUSGEWÄHLTEN LOKALEN TEST STARTEN",
+ "Reminder and appointment distinction": "Unterscheidung zwischen Erinnerung und Termin",
+ "Run one selected made-up example through the configured local alternative only. No household data, primary AI request or production permission.": "Führe ein ausgewähltes erfundenes Beispiel nur über die konfigurierte lokale Alternative aus. Keine Haushaltsdaten, Anfrage an die primäre KI oder Freigabe für den Produktivbetrieb.",
+ "Synthetic local fixtures": "Synthetische lokale Testfälle",
+ "Today and tomorrow": "Heute und morgen",
+ "Uncertain changes must be retained": "Unsichere Änderungen müssen erhalten bleiben",
+ "Waste and collection words": "Begriffe zu Abfall und Abholung"
 }

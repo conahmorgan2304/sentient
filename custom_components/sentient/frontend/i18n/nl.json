@@ -1996,5 +1996,17 @@
  "Separate check spot:": "Afzonderlijk controlepunt:",
  "The check spot was not used to fit the angles.": "Het controlepunt is niet gebruikt om de hoeken af te stellen.",
  "The proposed angle made the check spot worse.": "De voorgestelde hoek vergrootte de afwijking bij het controlepunt.",
- "Five spots for a separate check.": "Vijf punten voor een afzonderlijke controle."
+ "Five spots for a separate check.": "Vijf punten voor een afzonderlijke controle.",
+ "Everyday kitchen words": "Dagelijkse keukenwoorden",
+ "Exact redundant memories": "Exact redundante herinneringen",
+ "Household tool words": "Woorden over huishoudelijk gereedschap",
+ "Incomplete calendar coverage": "Onvolledige kalenderdekking",
+ "Keep pinned and unique facts": "Vastgezette en unieke feiten behouden",
+ "RUN SELECTED LOCAL TEST": "GESELECTEERDE LOKALE TEST UITVOEREN",
+ "Reminder and appointment distinction": "Onderscheid tussen herinnering en afspraak",
+ "Run one selected made-up example through the configured local alternative only. No household data, primary AI request or production permission.": "Voer één geselecteerd verzonnen voorbeeld uitsluitend via het ingestelde lokale alternatief uit. Geen huishoudgegevens, verzoek aan de primaire AI of productietoestemming.",
+ "Synthetic local fixtures": "Synthetische lokale testgevallen",
+ "Today and tomorrow": "Vandaag en morgen",
+ "Uncertain changes must be retained": "Onzekere wijzigingen moeten behouden blijven",
+ "Waste and collection words": "Woorden over afval en inzameling"
 }

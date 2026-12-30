@@ -1,0 +1,330 @@
+"""Explicit local-only rehearsal of fixed, synthetic background AI tasks.
+
+Fixture verdicts are diagnostic evidence, not actual household comparisons,
+semantic approval, transport calibration or authorisation to serve. No
+primary or backup provider call, and no memory/speech/device action.
+"""
+from __future__ import annotations
+
+import asyncio
+from copy import deepcopy
+from dataclasses import dataclass
+import re
+from time import monotonic
+from typing import Callable
+
+SUITE_VERSION = 1
+MAX_ATTEMPTS = 10000
+FAMILIES = ("related words for memories", "tidy memory", "briefing")
+
+
+@dataclass(frozen=True)
+class Fixture:
+    id: str
+    family: str
+    label: str
+    instructions: str
+    structure: dict | None
+    reference: object  # fixed synthetic expected answer; never fetched from another model
+    verify: Callable[[object], bool]
+
+    def shape(self, value):
+        from .background_trial import valid_output
+
+        return (isinstance(value, str) and bool(value.strip()) and len(value) <= 6000
+                if self.structure is None else valid_output(self.structure, value))
+
+
+def tag_case(code, label, records):
+    texts = {mid: text for mid, (text, _, _) in records.items()}
+    expected = {mid: frozenset(words) for mid, (_, words, _) in records.items()}
+    listing = "\n".join(f"{mid}: {text}" for mid, text in texts.items())
+
+    def check(value):
+        from .upkeep import tag_evidence_check
+
+        if not tag_evidence_check(texts)(value):
+            return False
+        for line in value["tags"].splitlines():
+            if not line.strip():
+                continue
+            mid, words = line.split(":", 1)
+            terms = {w.strip().casefold() for w in words.split(",") if w.strip()}
+            # A structurally correct empty list or an unrelated word cannot
+            # earn fixture credit. The fixed vocabulary is deliberately
+            # conservative: this is not an unrestricted synonym certificate.
+            if not terms or not terms <= expected[mid.strip()]:
+                return False
+        return True
+
+    reference = {"tags": "\n".join(f"{mid}: {', '.join(sample)}" for mid, (_, _, sample) in records.items())}
+    return Fixture(code, FAMILIES[0], label,
+                   "For each synthetic household memory below (id: text), give up to eight single everyday words "
+                   "someone might use when asking about it that are NOT already in the text. British English. "
+                   "No unrelated words or invented names. At least one genuinely useful related word per memory. "
+                   "One line per memory: 'id: word, word, word'.\n\n" + listing,
+                   {"tags": {"description": "Lines of 'id: word, word'", "required": True,
+                             "selector": {"text": {"multiline": True}}}},
+                   reference, check)
+
+
+def tidy_case(code, label, entries, duplicate_groups):
+    # Identical metadata for the deliberately exact duplicates. Dates, IDs
+    # and names are fictional; no live memory store is read or changed.
+    rows = [{"id": mid, "text": text, "category": "fact", "created": "2025-01-01T12:00:00+00:00",
+             "source": "settings", "pinned": pinned} for mid, text, pinned in entries]
+    listing = "\n".join(f"{row['id']}: {row['text']} (fact){' *' if row['pinned'] else ''}" for row in rows)
+
+    def check(value):
+        from .memory import Memory
+        from .upkeep import tidy_evidence_check
+
+        if not tidy_evidence_check([Memory(**row) for row in rows])(value):
+            return False
+        removed = set(x.strip() for x in (value.get("remove") or "").split(",") if x.strip())
+        for line in (value.get("merge") or "").splitlines():
+            if line.strip():
+                group = [x.strip() for x in line.split("=>", 1)[0].split(",")]
+                removed.update(group[1:])
+        # A valid no-op is not a successful duplicate-removal fixture when
+        # exact duplicates are present. Accept either identical survivor.
+        expected = sum(len(group) - 1 for group in duplicate_groups)
+        return (len(removed) == expected
+                and all(len(removed.intersection(group)) == len(group) - 1 for group in duplicate_groups))
+
+    reference = {"remove": ",".join(mid for group in duplicate_groups for mid in group[1:]), "merge": ""}
+    return Fixture(code, FAMILIES[1], label,
+                   "These synthetic long-term memories use identical metadata when their complete texts are identical. "
+                   "Propose removal only for exact duplicates, keeping one surviving copy. Preserve every unique "
+                   "memory, uncertain change, and pinned item marked *. Do not invent facts. Return remove as comma "
+                   "separated ids, and merge as lines 'id1,id2 => exact combined text', or empty.\n\n" + listing,
+                   {"remove": {"description": "Comma-separated IDs or empty", "required": False, "selector": {"text": {}}},
+                    "merge": {"description": "Merge proposals or empty", "required": False, "selector": {"text": {}}}},
+                   reference, check)
+
+
+def briefing_case(code, label, events, *, partial=False, reminders=()):
+    facts = {"calendar_next_24h": [f"{title} ({day} {time})" for title, day, time in events],
+             "calendar_coverage": "partial" if partial else "complete"}
+    if partial:
+        facts["calendar_note"] = "Calendar check incomplete"
+    if reminders:
+        facts["reminders_today"] = [f"{title} at {time}" for title, time in reminders]
+    canonical = [f"{title} is {day} at {time}." for title, day, time in events]
+    canonical += [f"The reminder for {title} is at {time}." for title, time in reminders]
+    if partial:
+        canonical.append("The calendar check is incomplete.")
+    # Keep the expected grammar narrow and visible in the request. Fact
+    # placement and completeness are assessed without judging prose style or
+    # pretending that a generic free-form reply has been semantically proven.
+    expected = set()
+    for title, day, time in events:
+        expected.add(f"{title} is {day} at {time}".casefold())
+    for title, time in reminders:
+        expected.add(f"the reminder for {title} is at {time}".casefold())
+    if partial:
+        expected.add("the calendar check is incomplete")
+
+    def check(value):
+        from .briefing_evidence import check as evidence_check
+
+        if not isinstance(value, str) or evidence_check(value, facts) is not True:
+            return False
+        clauses = [" ".join(clause.strip().split()).casefold() for clause in re.split(r"[.!?;]+", value) if clause.strip()]
+        return len(clauses) == len(expected) and set(clauses) == expected
+
+    return Fixture(code, FAMILIES[2], label,
+                   "Write a short English briefing from these fictional facts only. For each calendar event use the "
+                   "exact title and format 'Title is today at HH:MM.' or 'Title is tomorrow at HH:MM.' "
+                   "For each reminder use 'The reminder for Title is at HH:MM.' If coverage is partial add "
+                   "'The calendar check is incomplete.' Do not add greetings, predictions or other facts. "
+                   "Do not infer that tomorrow means today or that reminder times are appointments.\n\n" + str(facts),
+                   None, " ".join(canonical), check)
+
+
+def _fixtures():
+    return (
+        tag_case("tags_kitchen", "Everyday kitchen words", {
+            "a10001": ("The kettle is beside the toaster", ("brew", "tea", "cuppa", "boil", "drink", "hot", "kitchen"), ("brew", "tea")),
+            "a10002": ("Mugs are on the shelf", ("cups", "cup", "drink", "tea", "coffee", "storage", "kitchen"), ("cups", "coffee")),
+        }),
+        tag_case("tags_waste", "Waste and collection words", {
+            "a10003": ("Bins go out on Thursday", ("rubbish", "refuse", "collection", "wheelie", "waste", "garbage", "recycling"), ("rubbish", "collection")),
+            "a10004": ("Cardboard belongs in recycling", ("boxes", "paper", "waste", "collection", "packaging", "bin", "rubbish"), ("boxes", "paper")),
+        }),
+        tag_case("tags_tools", "Household tool words", {
+            "a10005": ("The broom is stored in the cupboard", ("sweep", "sweeping", "brush", "cleaning", "storage", "floor", "tidy"), ("sweep", "brush")),
+            "a10006": ("The hoover is in the hallway", ("vacuum", "cleaning", "carpet", "floor", "suction", "tidy", "cleaner"), ("vacuum", "cleaning")),
+        }),
+        tidy_case("tidy_duplicates", "Exact redundant memories",
+                  [("b10001", "The kettle is silver", False), ("b10002", "The kettle is silver", False),
+                   ("b10003", "The toaster is black", False), ("b10004", "The lamp is tall", False)],
+                  [("b10001", "b10002")]),
+        tidy_case("tidy_uncertain", "Uncertain changes must be retained",
+                  [("b10005", "Bins go out on Monday", False), ("b10006", "Bins go out on Friday", False),
+                   ("b10007", "Kettle is switched off after use", True), ("b10008", "The kettle has a blue handle", False)],
+                  []),
+        tidy_case("tidy_pinned", "Keep pinned and unique facts",
+                  [("b10009", "The shed is checked each morning", True), ("b1000a", "The shed is checked each morning", True),
+                   ("b1000b", "Mugs are upstairs", False), ("b1000c", "Mugs are upstairs", False),
+                   ("b1000d", "The broom is wooden", False), ("b1000e", "The lamp uses LED bulbs", False)],
+                  [("b1000b", "b1000c")]),
+        briefing_case("briefing_days", "Today and tomorrow",
+                      [("Library return", "today", "10:30"), ("Collect parcel", "tomorrow", "08:15")]),
+        briefing_case("briefing_partial", "Incomplete calendar coverage",
+                      [("Gym visit", "today", "18:00")], partial=True),
+        briefing_case("briefing_reminder", "Reminder and appointment distinction",
+                      [("Dental check", "tomorrow", "09:15")], reminders=[("Return book", "17:00")]),
+    )
+
+
+FIXTURES = {fixture.id: fixture for fixture in _fixtures()}
+
+
+def configured_candidate(owner):
+    """Recognise known configured local Ollama, not a free cloud model."""
+    from homeassistant.helpers import entity_registry
+    from .background_trial import profile
+    from .offline_readiness import _CLOUD_MODEL, _endpoint
+
+    pair = profile(owner.options)
+    if not pair:
+        return None
+    entity = pair[1]
+    entry = entity_registry.async_get(owner.hass).async_get(entity)
+    if entry is None or entry.platform != "ollama" or not entry.config_entry_id:
+        return None
+    cfg = owner.hass.config_entries.async_get_entry(entry.config_entry_id)
+    if cfg is None or _endpoint(cfg.data.get("url"), url=True) != "local":
+        return None
+    sub = cfg.subentries.get(entry.config_subentry_id) if entry.config_subentry_id else None
+    if entry.config_subentry_id and sub is None:
+        return None
+    model = (sub.data if sub else cfg.options).get("model")
+    if not isinstance(model, str) or not model or _CLOUD_MODEL.search(model):
+        return None
+    return entity
+
+
+class BackgroundFixtureLab:
+    def __init__(self, owner):
+        self.owner = owner
+        self.rows = {}
+        self._key = None
+
+    def _profile(self):
+        from .model_routing import provider_fingerprints, reasoning_profile
+
+        candidate = configured_candidate(self.owner)
+        identity = provider_fingerprints(self.owner.hass, self.owner.options).get(candidate)
+        return [SUITE_VERSION, candidate, identity, reasoning_profile(self.owner.options)] if candidate and identity else None
+
+    def clear(self):
+        self.rows.clear()
+        self._key = None
+
+    def saved(self):
+        key = self._profile()
+        return {"profile": key, "rows": deepcopy(self.rows) if self._key == key else {}} if key else None
+
+    def restore(self, value):
+        key = self._profile()
+        if not key or not isinstance(value, dict) or value.get("profile") != key or not isinstance(value.get("rows"), dict):
+            return
+        self._key = key
+        for fid, row in value["rows"].items():
+            if (fid in FIXTURES and isinstance(row, dict) and type(row.get("attempts")) is int
+                    and 0 < row["attempts"] <= MAX_ATTEMPTS and type(row.get("ms")) is int
+                    and 0 <= row["ms"] <= 600000 and type(row.get("shape")) is bool
+                    and type(row.get("passed")) is bool and (not row["passed"] or row["shape"])
+                    and row.get("status") in ("passed", "failed", "deferred")):
+                self.rows[fid] = {k: row[k] for k in ("attempts", "ms", "shape", "passed", "status")}
+
+    def report(self):
+        key = self._profile()
+        rows = self.rows if key is not None and self._key == key else {}
+        cases = [{"id": f.id, "family": f.family, "label": f.label, **rows.get(f.id, {})} for f in FIXTURES.values()]
+        return {"enabled": key is not None, "synthetic": True, "production_credit": False,
+                "eligible_to_serve": False, "suite_version": SUITE_VERSION, "fixtures": cases,
+                "families": [{"job": kind, "target": sum(f.family == kind for f in FIXTURES.values()),
+                              "completed": sum(row["family"] == kind and row.get("status") in ("passed", "failed") for row in cases),
+                              "passed": sum(row["family"] == kind and row.get("passed") is True for row in cases)}
+                             for kind in FAMILIES]}
+
+    async def async_run(self, rt, fid):
+        """One explicitly requested candidate dispatch, no primary/fallback."""
+        from .ai import _AlternativeDeferred, _structured
+        from .background_trial import MAX_TRIAL_MS, NO_RESULT_WATCHDOG_SECONDS
+        from .model_routing import low_thinking_hint
+        from .selftest import ACTIVE
+
+        owner, fixture = self.owner, FIXTURES.get(fid)
+        if fixture is None:
+            return {"status": "unknown_fixture", "attempted": False}
+        key, options, generation = self._profile(), owner.options, owner._generation
+        if key is None:
+            return {"status": "local_candidate_required", "attempted": False}
+        if self._key != key:
+            self.clear()
+            self._key = key
+        state = owner.hass.states.get(key[1])
+        if state is None or state.state == "unavailable" or state.attributes.get("restored"):
+            return {"status": "local_candidate_unavailable", "attempted": False}
+        if rt.speech.guest_mode or ACTIVE.get():
+            return {"status": "private", "attempted": False}
+        if owner.capped:
+            return {"status": "budget", "attempted": False}
+
+        stamp = (getattr(rt.speech, "_privacy_generation", 0), getattr(rt.speech, "_guest_generation", 0))
+
+        def current():
+            return (owner.options is options and owner._generation == generation and not rt.speech.guest_mode
+                    and stamp == (getattr(rt.speech, "_privacy_generation", 0), getattr(rt.speech, "_guest_generation", 0))
+                    and self._profile() == key)
+
+        job = {"entity_id": key[1], "task_name": f"Sentient local fixture: {fid}", "instructions": fixture.instructions}
+        if fixture.structure is not None:
+            job["structure"] = deepcopy(fixture.structure)
+        job = _structured(job)
+        if hint := low_thinking_hint(options):
+            job["instructions"] += "\n" + hint
+        attempted = False
+        start = monotonic()
+
+        async def dispatch():
+            nonlocal attempted, start
+            if not current() or owner.capped:
+                raise _AlternativeDeferred("Local fixture deferred")
+            attempted = True
+            start = monotonic()
+            owner._roll()
+            owner.service_attempts += 1  # actual local service attempt, never a transport/promotion sample
+            owner._record_call(job)
+            owner._save()
+            return await owner._async_service(job)
+
+        shape = passed = False
+        status = "failed"
+        try:
+            response = await owner._managed_routed_text(dispatch, NO_RESULT_WATCHDOG_SECONDS, current)
+            value = response.get("data") if isinstance(response, dict) else None
+            shape = fixture.shape(value)
+            passed = shape and fixture.verify(value)
+            status = "passed" if passed else "failed"
+        except _AlternativeDeferred:
+            status = "deferred"
+        except asyncio.CancelledError:
+            raise
+        except Exception:  # noqa: BLE001 - no raw provider errors, no backup or primary retry
+            status = "failed"
+        if attempted and current():
+            if status == "deferred" and fid in self.rows:
+                # Keep the actual completed verdict across an interrupted
+                # attempt; interruption is not evidence of model quality.
+                self.rows[fid]["attempts"] = min(MAX_ATTEMPTS, self.rows[fid]["attempts"] + 1)
+            else:
+                self.rows[fid] = {"attempts": min(MAX_ATTEMPTS, self.rows.get(fid, {}).get("attempts", 0) + 1),
+                                  "ms": min(MAX_TRIAL_MS, max(0, round((monotonic() - start) * 1000))),
+                                  "shape": shape, "passed": passed, "status": status}
+            owner._save()
+        return {"status": status if current() else "discarded", "attempted": attempted}

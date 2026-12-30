@@ -1996,5 +1996,17 @@
  "Separate check spot:": "Samostatný kontrolní bod:",
  "The check spot was not used to fit the angles.": "Kontrolní bod nebyl použit k nastavení úhlů.",
  "The proposed angle made the check spot worse.": "Navržený úhel zhoršil odchylku kontrolního bodu.",
- "Five spots for a separate check.": "Pět bodů pro samostatnou kontrolu."
+ "Five spots for a separate check.": "Pět bodů pro samostatnou kontrolu.",
+ "Everyday kitchen words": "Běžná kuchyňská slova",
+ "Exact redundant memories": "Přesně duplicitní vzpomínky",
+ "Household tool words": "Slova o domácích nástrojích",
+ "Incomplete calendar coverage": "Neúplné pokrytí kalendáře",
+ "Keep pinned and unique facts": "Zachovat připnutá a jedinečná fakta",
+ "RUN SELECTED LOCAL TEST": "SPUSTIT VYBRANÝ MÍSTNÍ TEST",
+ "Reminder and appointment distinction": "Rozlišení připomenutí a schůzky",
+ "Run one selected made-up example through the configured local alternative only. No household data, primary AI request or production permission.": "Spusťte jeden vybraný smyšlený příklad pouze přes nastavenou místní alternativu. Bez údajů domácnosti, požadavku na hlavní AI či povolení produkčního provozu.",
+ "Synthetic local fixtures": "Syntetické místní testy",
+ "Today and tomorrow": "Dnes a zítra",
+ "Uncertain changes must be retained": "Nejisté změny je třeba zachovat",
+ "Waste and collection words": "Slova o odpadu a svozu"
 }

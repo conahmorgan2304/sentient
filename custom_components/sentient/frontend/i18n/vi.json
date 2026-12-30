@@ -1996,5 +1996,17 @@
  "Separate check spot:": "Điểm kiểm tra riêng:",
  "The check spot was not used to fit the angles.": "Điểm kiểm tra không được dùng để điều chỉnh các góc.",
  "The proposed angle made the check spot worse.": "Góc đề xuất làm tăng sai số tại điểm kiểm tra.",
- "Five spots for a separate check.": "Năm điểm để kiểm tra riêng."
+ "Five spots for a separate check.": "Năm điểm để kiểm tra riêng.",
+ "Everyday kitchen words": "Từ ngữ nhà bếp hằng ngày",
+ "Exact redundant memories": "Ký ức trùng lặp chính xác",
+ "Household tool words": "Từ ngữ về dụng cụ gia đình",
+ "Incomplete calendar coverage": "Phạm vi lịch không đầy đủ",
+ "Keep pinned and unique facts": "Giữ các dữ kiện đã ghim và duy nhất",
+ "RUN SELECTED LOCAL TEST": "CHẠY KIỂM THỬ CỤC BỘ ĐÃ CHỌN",
+ "Reminder and appointment distinction": "Phân biệt lời nhắc và cuộc hẹn",
+ "Run one selected made-up example through the configured local alternative only. No household data, primary AI request or production permission.": "Chạy một ví dụ hư cấu đã chọn chỉ qua phương án cục bộ đã cấu hình. Không có dữ liệu hộ gia đình, yêu cầu AI chính hoặc quyền sử dụng thực tế.",
+ "Synthetic local fixtures": "Ca kiểm thử cục bộ tổng hợp",
+ "Today and tomorrow": "Hôm nay và ngày mai",
+ "Uncertain changes must be retained": "Phải giữ lại các thay đổi chưa chắc chắn",
+ "Waste and collection words": "Từ ngữ về rác và thu gom"
 }

@@ -13,6 +13,16 @@ from homeassistant.util import dt as dt_util
 TTL = 3600
 KEEP = 30
 KEEP_SECONDS = 14 * 86400
+# Diagnostic aggregate evidence, not raw content or routing authority.
+# Twenty once-daily jobs cannot fit in two weeks, and weekly maintenance
+# needs at least twenty weeks. Quality-routing holds still use 14 days.
+READINESS_WINDOW_DAYS = {"tidy memory": 180, "related words for memories": 35, "briefing": 35,
+                         "daily digest": 35, "overnight reflection": 35, "tomorrow": 35}
+
+
+def evidence_window(kind):
+    return READINESS_WINDOW_DAYS.get(kind, 14) * 86400
+
 MAX_CONTENT = 18000
 VERDICTS = {"accept", "reject", "unsure"}
 
@@ -82,7 +92,7 @@ class BackgroundReview:
         now = dt_util.utcnow().timestamp()
         jobs = []
         for kind, rows in sorted(self.rows.items()):
-            rows = [row for row in rows if 0 <= now - row[0] <= KEEP_SECONDS]
+            rows = [row for row in rows if 0 <= now - row[0] <= evidence_window(kind)]
             if rows:
                 jobs.append({"job": kind, "reviewed": len(rows),
                              **{v: sum(row[1] == v for row in rows) for v in sorted(VERDICTS)}})
@@ -103,7 +113,7 @@ class BackgroundReview:
             return False
         now = dt_util.utcnow().timestamp()
         kind = self.pending["job"]
-        self.rows[kind] = deque((row for row in self.rows.get(kind, ()) if 0 <= now - row[0] <= KEEP_SECONDS),
+        self.rows[kind] = deque((row for row in self.rows.get(kind, ()) if 0 <= now - row[0] <= evidence_window(kind)),
                                 maxlen=KEEP)
         self.rows[kind].append((now, action))
         self.clear_pending()
@@ -111,7 +121,7 @@ class BackgroundReview:
 
     def saved(self):
         now = dt_util.utcnow().timestamp()
-        return {kind: [row for row in rows if 0 <= now - row[0] <= KEEP_SECONDS]
+        return {kind: [row for row in rows if 0 <= now - row[0] <= evidence_window(kind)]
                 for kind, rows in self.rows.items()}
 
     def restore(self, data, kinds):
@@ -122,7 +132,7 @@ class BackgroundReview:
             if kind not in kinds or not isinstance(rows, list):
                 continue
             valid = [tuple(row) for row in rows[-KEEP:] if isinstance(row, (list, tuple)) and len(row) == 2
-                     and type(row[0]) in (int, float) and 0 <= now - row[0] <= KEEP_SECONDS
+                     and type(row[0]) in (int, float) and 0 <= now - row[0] <= evidence_window(kind)
                      and isinstance(row[1], str) and row[1] in VERDICTS]
             if valid:
                 self.rows[kind] = deque(valid, maxlen=KEEP)

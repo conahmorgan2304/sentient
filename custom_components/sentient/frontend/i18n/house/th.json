@@ -2727,5 +2727,6 @@
  "Sentient API only: {a} prompt characters · about {b} tool schema characters": "เฉพาะ Sentient API: พรอมต์ {a} อักขระ · สคีมาเครื่องมือประมาณ {b} อักขระ",
  "Reflexes explains why requests do or do not teach a shortcut.": "ระบบรีเฟล็กซ์อธิบายว่าทำไมคำขอจึงสอนหรือไม่สอนทางลัด",
  "Mind compares verified self-tests and shows why shadow learning is waiting.": "Mind เปรียบเทียบการทดสอบตัวเองที่ตรวจสอบแล้วและแสดงเหตุผลที่การเรียนรู้ในโหมดเงายังรออยู่",
- "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "การเล่นเหตุการณ์กล้องย้อนหลังแสดงการตรวจจับเดิมและการทบทวนแยกกัน และตอบคณิตศาสตร์ง่าย ๆ ในเครื่องได้"
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "การเล่นเหตุการณ์กล้องย้อนหลังแสดงการตรวจจับเดิมและการทบทวนแยกกัน และตอบคณิตศาสตร์ง่าย ๆ ในเครื่องได้",
+ "Local AI can test more kinds of work, and a game no longer interrupts unrelated requests from another speaker.": "AI ในเครื่องสามารถทดสอบงานได้หลายประเภทขึ้น และเกมจะไม่รบกวนคำขอที่ไม่เกี่ยวข้องจากลำโพงตัวอื่นอีกต่อไป"
 }

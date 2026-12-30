@@ -2727,5 +2727,6 @@
  "Sentient API only: {a} prompt characters · about {b} tool schema characters": "Μόνο Sentient API: {a} χαρακτήρες προτροπής · περίπου {b} χαρακτήρες σχήματος εργαλείων",
  "Reflexes explains why requests do or do not teach a shortcut.": "Τα αντανακλαστικά εξηγούν γιατί ένα αίτημα διδάσκει ή δεν διδάσκει μια συντόμευση.",
  "Mind compares verified self-tests and shows why shadow learning is waiting.": "Ο νους συγκρίνει επαληθευμένους αυτοελέγχους και δείχνει γιατί η μάθηση σε λειτουργία σκιάς περιμένει.",
- "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "Η αναπαραγωγή της κάμερας δείχνει χωριστά την αρχική ανίχνευση και την αξιολόγηση, ενώ απλά μαθηματικά μπορούν να απαντηθούν τοπικά."
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "Η αναπαραγωγή της κάμερας δείχνει χωριστά την αρχική ανίχνευση και την αξιολόγηση, ενώ απλά μαθηματικά μπορούν να απαντηθούν τοπικά.",
+ "Local AI can test more kinds of work, and a game no longer interrupts unrelated requests from another speaker.": "Η τοπική τεχνητή νοημοσύνη μπορεί να δοκιμάζει περισσότερα είδη εργασιών και ένα παιχνίδι δεν διακόπτει πλέον άσχετα αιτήματα από άλλο ηχείο."
 }

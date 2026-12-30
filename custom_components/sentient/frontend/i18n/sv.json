@@ -1996,5 +1996,17 @@
  "Separate check spot:": "Separat kontrollpunkt:",
  "The check spot was not used to fit the angles.": "Kontrollpunkten användes inte för att anpassa vinklarna.",
  "The proposed angle made the check spot worse.": "Den föreslagna vinkeln ökade felet vid kontrollpunkten.",
- "Five spots for a separate check.": "Fem punkter för en separat kontroll."
+ "Five spots for a separate check.": "Fem punkter för en separat kontroll.",
+ "Everyday kitchen words": "Vardagliga köksord",
+ "Exact redundant memories": "Exakt redundanta minnen",
+ "Household tool words": "Ord om hushållsverktyg",
+ "Incomplete calendar coverage": "Ofullständig kalendertäckning",
+ "Keep pinned and unique facts": "Behåll fästa och unika fakta",
+ "RUN SELECTED LOCAL TEST": "KÖR VALT LOKALT TEST",
+ "Reminder and appointment distinction": "Skillnad mellan påminnelse och bokad tid",
+ "Run one selected made-up example through the configured local alternative only. No household data, primary AI request or production permission.": "Kör ett valt påhittat exempel enbart genom det konfigurerade lokala alternativet. Inga hushållsdata, begäran till primär AI eller produktionsbehörighet.",
+ "Synthetic local fixtures": "Syntetiska lokala testfall",
+ "Today and tomorrow": "I dag och i morgon",
+ "Uncertain changes must be retained": "Osäkra ändringar måste bevaras",
+ "Waste and collection words": "Ord om avfall och hämtning"
 }

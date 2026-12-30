@@ -121,7 +121,10 @@ def provider_fingerprints(hass, options):
     if not pair:
         return result
     registry = entity_registry.async_get(hass)
-    for provider in pair:
+    selected_providers = set(pair)
+    selected_providers.update(p for key in ("smart_ai_task", "backup_ai_task")
+                              if isinstance(p := options.get(key), str) and p.startswith("ai_task."))
+    for provider in sorted(selected_providers):
         entry = registry.async_get(provider)
         cfg = hass.config_entries.async_get_entry(entry.config_entry_id) if entry and entry.config_entry_id else None
         if cfg is None:
@@ -141,6 +144,40 @@ def provider_fingerprints(hass, options):
         result[provider] = hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False,
                                                        separators=(",", ":")).encode()).hexdigest()
     return result
+
+
+def shares_alternative_runner(hass, options, provider):
+    """Exact alternate or another Ollama entity on its known configured runner.
+
+    Do not infer locality/provider equivalence from friendly names or resolve
+    hostnames. Two models on one registered Ollama server use the same slot.
+    """
+    pair = provider_pair(options)
+    if not pair or not isinstance(provider, str) or not provider.startswith("ai_task."):
+        return False
+    if provider == pair[1]:
+        return True
+    from homeassistant.helpers import entity_registry
+
+    registry = entity_registry.async_get(hass)
+
+    def ollama_config(entity):
+        entry = registry.async_get(entity)
+        if entry is None or entry.platform != "ollama" or not entry.config_entry_id:
+            return None
+        return hass.config_entries.async_get_entry(entry.config_entry_id)
+
+    primary, other = ollama_config(pair[1]), ollama_config(provider)
+    if primary is None or other is None:
+        return False
+    if primary.entry_id == other.entry_id:
+        return True
+    endpoint = primary.data.get("url")
+    target = other.data.get("url")
+    # Distinct config entries can point to the same server. Exact known URL
+    # only; the path/password never becomes part of diagnostics or storage.
+    return (isinstance(endpoint, str) and bool(endpoint) and isinstance(target, str)
+            and endpoint.rstrip("/") == target.rstrip("/"))
 
 
 LOW_THINKING_ENTITY = "ai_routing_low_thinking_entity"

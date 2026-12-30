@@ -262,3 +262,113 @@ async def test_templates_are_hidden_when_story_games_are_off(hass: HomeAssistant
     assert "templates" not in (await client.receive_json())["result"]
     await client.send_json({"id": 2, "type": "sentient/games/edit", "op": "from_template", "template": "escape-the-house", "values": {"rooms": "Hall"}})
     assert (await client.receive_json())["success"] is False
+
+
+async def test_registered_satellite_game_scope_through_assist(hass: HomeAssistant):
+    """Real Assist routing, synthetic provider: another speaker's fresh chat is not a game move."""
+    from unittest.mock import patch
+    from homeassistant.components import conversation
+    from homeassistant.core import Context
+    from homeassistant.helpers import device_registry as dr, entity_registry as er
+    from custom_components.sentient.conversation import BackedUpAgent
+    from custom_components.sentient.llm_api import tool_chars
+    from tests.test_voice_sessions_control import response
+
+    from homeassistant.setup import async_setup_component
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    assert await async_setup_component(hass, "conversation", {})
+    provider = MockConfigEntry(domain="openai_conversation", options={"llm_hass_api": [DOMAIN]})
+    provider.add_to_hass(hass)
+    registry = er.async_get(hass)
+    provider_id = registry.async_get_or_create("conversation", provider.domain, "game-test", config_entry=provider).entity_id
+    entry = await _setup(hass, games=True, voice_agent=provider_id, focused_tools=True)
+    agent = registry.async_get_entity_id("conversation", DOMAIN, f"{entry.entry_id}_voice")
+    assert agent
+    devices = dr.async_get(hass)
+    kitchen = devices.async_get_or_create(config_entry_id=entry.entry_id, identifiers={("test", "kitchen")}, name="Kitchen").id
+    lounge = devices.async_get_or_create(config_entry_id=entry.entry_id, identifiers={("test", "lounge")}, name="Lounge").id
+    observed = []
+    receipts = []
+    game_name = "Escape the Cave"
+    distinctive = "Purple dragon, moonlit cave, hidden treasure"
+
+    async def run_model(self, chosen, user_input):
+        assert chosen == provider_id
+        ctx = llm.LLMContext(platform=provider.domain, context=user_input.context, language=user_input.language,
+                             assistant="conversation", device_id=user_input.device_id)
+        api = await llm.async_get_api(hass, DOMAIN, ctx)
+        observed.append(api)
+        asked = user_input.text
+        if asked == "Make a game about a cave":
+            result = await _call(api, "sentient_game", action="new", game=game_name, setting=distinctive)
+            receipts.append(result)
+        elif asked == "Take the key":
+            receipts.append(await _call(api, "sentient_game_set", kind="item", key="key", value="held"))
+        elif asked == "Can we carry on with the game please?":
+            assert "sentient_game" in _names(api)
+            assert "sentient_game_set" not in _names(api)
+            # Explicit rejoin cannot be stretched into permission to reset the game.
+            denied = await _call(api, "sentient_game", action="restart")
+            assert "error" in denied
+            receipts.append(await _call(api, "sentient_game", action="start"))
+        elif asked == "What is the weather like on Mars?":
+            # An unrelated unknown topic may still expose the management tool,
+            # but it has no active story and cannot stop or restart it.
+            if "sentient_game" in _names(api):
+                error = await _call(api, "sentient_game", action="stop")
+                assert "error" in error
+        elif asked == "Open the cave door":
+            receipts.append(await _call(api, "sentient_game_log", text="Opened the cave door"))
+        return response("Done")
+
+    async def ask(text, device):
+        return await conversation.async_converse(hass, text, None, Context(), language="en", agent_id=agent, device_id=device)
+
+    rt = entry.runtime_data
+    with patch.object(BackedUpAgent, "_converse", autospec=True, side_effect=run_model):
+        await ask("Make a game about a cave", kitchen)
+        assert receipts[-1]["created_and_started"] == game_name
+        # A new wake word and a new Assist session on the same speaker still play.
+        await ask("Take the key", kitchen)
+        kitchen_api = observed[-1]
+        assert distinctive in kitchen_api.api_prompt
+        assert receipts[-1]["saved"] == "key: held"
+        await ask("Tell me a joke", lounge)
+        chat = observed[-1]
+        assert distinctive not in chat.api_prompt and game_name not in chat.api_prompt
+        assert {"sentient_game_set", "sentient_game_log", "sentient_game"}.isdisjoint(_names(chat))
+        assert tool_chars(chat.tools) < tool_chars(kitchen_api.tools)
+        # Same exact question, same device and unchanged game state: measure
+        # the old global-game prompt against the scoped route, no provider.
+        with patch.object(rt.games, "scope", return_value=False):
+            await ask("Tell me a joke", lounge)
+        baseline = observed[-1]
+        assert distinctive in baseline.api_prompt and "sentient_game_set" in _names(baseline)
+        assert len(chat.api_prompt) < len(baseline.api_prompt)
+        assert tool_chars(chat.tools) < tool_chars(baseline.tools)
+        print(f"Same joke: {len(baseline.tools)}->{len(chat.tools)} tools, "
+              f"{tool_chars(baseline.tools)}->{tool_chars(chat.tools)} tool chars, "
+              f"{len(baseline.api_prompt)}->{len(chat.api_prompt)} prompt chars")
+        await ask("What is the weather like on Mars?", lounge)
+        assert distinctive not in observed[-1].api_prompt
+        assert rt.games.active["name"] == game_name
+        assert rt.games.active["entries"][0]["value"] == "held"
+        await ask("Can we carry on with the game please?", lounge)
+        assert receipts[-1]["memory"]["item"] == ["key: held"]
+        assert "error" in await _call(kitchen_api, "sentient_game_set", kind="note", key="stale", value="wrong")
+        assert "error" in await _call(kitchen_api, "sentient_game_log", text="Wrong room")
+        assert "error" in await _call(kitchen_api, "sentient_game", action="stop")
+        await ask("Open the cave door", lounge)
+        assert distinctive in observed[-1].api_prompt
+        assert receipts[-1]["logged"] is True
+        assert rt.games.active["log"][-1]["text"] == "Opened the cave door"
+    stored = str(rt.games._data())
+    assert kitchen not in stored and lounge not in stored
+    # Unknown source and non-English requests retain the established shared-house behaviour.
+    assert rt.games.scope(None, "en") is False
+    assert rt.games.scope(kitchen, "pl") is False
+    # A dashboard start retains the historical shared-house behaviour.
+    rt.games.start(game_name)
+    assert rt.games.scope(kitchen, "en") is False
+    assert rt.games.scope(lounge, "en") is False

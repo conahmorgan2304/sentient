@@ -1996,5 +1996,17 @@
  "Separate check spot:": "Отдельная контрольная точка:",
  "The check spot was not used to fit the angles.": "Контрольная точка не использовалась для подгонки углов.",
  "The proposed angle made the check spot worse.": "Предлагаемый угол увеличил ошибку в контрольной точке.",
- "Five spots for a separate check.": "Пять точек для отдельной проверки."
+ "Five spots for a separate check.": "Пять точек для отдельной проверки.",
+ "Everyday kitchen words": "Повседневные кухонные слова",
+ "Exact redundant memories": "Точно дублирующие воспоминания",
+ "Household tool words": "Слова о бытовых инструментах",
+ "Incomplete calendar coverage": "Неполное покрытие календаря",
+ "Keep pinned and unique facts": "Сохранить закреплённые и уникальные факты",
+ "RUN SELECTED LOCAL TEST": "ЗАПУСТИТЬ ВЫБРАННЫЙ ЛОКАЛЬНЫЙ ТЕСТ",
+ "Reminder and appointment distinction": "Различие между напоминанием и встречей",
+ "Run one selected made-up example through the configured local alternative only. No household data, primary AI request or production permission.": "Запустите один выбранный вымышленный пример только через настроенную локальную альтернативу. Без домашних данных, запроса к основному ИИ и разрешения на рабочее использование.",
+ "Synthetic local fixtures": "Синтетические локальные тесты",
+ "Today and tomorrow": "Сегодня и завтра",
+ "Uncertain changes must be retained": "Неопределённые изменения следует сохранять",
+ "Waste and collection words": "Слова об отходах и вывозе"
 }

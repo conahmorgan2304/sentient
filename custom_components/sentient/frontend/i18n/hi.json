@@ -1996,5 +1996,17 @@
  "Separate check spot:": "अलग जाँच बिंदु:",
  "The check spot was not used to fit the angles.": "जाँच बिंदु का उपयोग कोणों को समायोजित करने में नहीं किया गया।",
  "The proposed angle made the check spot worse.": "प्रस्तावित कोण ने जाँच बिंदु की त्रुटि बढ़ा दी।",
- "Five spots for a separate check.": "अलग जाँच के लिए पाँच बिंदु।"
+ "Five spots for a separate check.": "अलग जाँच के लिए पाँच बिंदु।",
+ "Everyday kitchen words": "रसोई के रोज़मर्रा के शब्द",
+ "Exact redundant memories": "बिल्कुल दोहराई गई यादें",
+ "Household tool words": "घरेलू औज़ारों के शब्द",
+ "Incomplete calendar coverage": "अधूरी कैलेंडर जानकारी",
+ "Keep pinned and unique facts": "पिन किए गए और अनूठे तथ्य रखें",
+ "RUN SELECTED LOCAL TEST": "चुना हुआ स्थानीय परीक्षण चलाएँ",
+ "Reminder and appointment distinction": "रिमाइंडर और अपॉइंटमेंट में अंतर",
+ "Run one selected made-up example through the configured local alternative only. No household data, primary AI request or production permission.": "केवल निर्धारित स्थानीय विकल्प से एक चुना हुआ काल्पनिक उदाहरण चलाएँ। घरेलू डेटा, मुख्य एआई अनुरोध या वास्तविक उपयोग की अनुमति नहीं।",
+ "Synthetic local fixtures": "कृत्रिम स्थानीय परीक्षण उदाहरण",
+ "Today and tomorrow": "आज और कल",
+ "Uncertain changes must be retained": "अनिश्चित बदलाव बनाए रखने चाहिए",
+ "Waste and collection words": "कचरे और संग्रह के शब्द"
 }

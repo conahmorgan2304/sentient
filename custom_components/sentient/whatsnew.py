@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.44.0": [
+        "Local AI can test more kinds of work, and a game no longer interrupts unrelated requests from another speaker.",
+    ],
     "2.43.9": [
         "Reflexes explains why requests do or do not teach a shortcut.",
         "Mind compares verified self-tests and shows why shadow learning is waiting.",
