@@ -2513,5 +2513,12 @@
  "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "تخفي إعدادات الصوت الخيارات الخاصة بالنسخ الاحتياطي فقط والتشخيص حتى تُفعّل الميزة المرتبطة بها، مع الاحتفاظ بالقيم المحفوظة.",
  "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "ضع السياجات الزخرفية بمحاذاة حواف الحديقة المرتفعة ذات الزوايا القطرية الدقيقة، بحيث تتطابق المعاينة وإعادة العرض مع الزاوية المرسومة.",
  "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "تميّز الأسئلة عن الأجهزة بين النشاط الحديث المراقَب والقراءات غير المؤكدة والانتهاءات المسجلة والمتحقق منها.",
- "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "يجب أن يتطابق تشغيل أدلة الكاميرا مع مصدر البحث الأصلي، وإلا يطلب منك Sentient البحث مجدداً."
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "يجب أن يتطابق تشغيل أدلة الكاميرا مع مصدر البحث الأصلي، وإلا يطلب منك Sentient البحث مجدداً.",
+ "Related words for memories": "كلمات مرتبطة بالذكريات",
+ "Add joined room sections without covering existing doors or windows.": "أضف أقساماً متصلة للغرف دون حجب الأبواب أو النوافذ الموجودة.",
+ "Local AI can learn from related-word memory comparisons without applying stale tags to edited memories.": "يمكن للذكاء الاصطناعي المحلي التعلم من مقارنات الذكريات ذات الكلمات المرتبطة دون تطبيق وسوم قديمة على الذكريات المعدّلة.",
+ "Motion lighting adaptations learn only from observed opportunities, not missing history.": "تتعلم تعديلات إضاءة الحركة من الفرص المرصودة فقط، لا من السجل المفقود.",
+ "Not enough verified motion-light evidence": "لا توجد أدلة مؤكدة كافية على إضاءة الحركة",
+ "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "رُصدت فرص لتفعيل وقت الهدوء خلال {a} أيام، دون تسجيل تراجع مطابق",
+ "Motion-light change reversed on {a} observed days": "رُصد التراجع عن تغيير إضاءة الحركة خلال {a} أيام"
 }

@@ -37,6 +37,7 @@ JOBS: dict[str, tuple[str, list[str], str, int]] = {
     "repair_reload": ("Restarting integrations that failed", IDEAS, "do", 3),
     "adapt_motion": ("Quiet times for its motion lights", IDEAS, "suggest", 3),
 }
+MOTION_PROOF_VERSION = 1
 ALWAYS_WAITS = {"repair_automation", "adapt_automation", "adapt_stop", "draft"}  # changes to automations
 
 
@@ -55,10 +56,26 @@ class Freedom:
     async def async_load(self) -> None:
         data = await self._store.async_load() or {}
         self.jobs = {}
+        migrated = False
         for job, rec in (data.get("jobs") or {}).items():
             if job in JOBS and isinstance(rec, dict) and rec.get("rung") in JOBS[job][1]:
-                self.jobs[job] = {"rung": rec["rung"], **{k: int(rec.get(k) or 0) for k in ("run", "good", "bad")},
-                                  "last": rec.get("last")}
+                saved = self.jobs[job] = {"rung": rec["rung"], **{k: int(rec.get(k) or 0) for k in ("run", "good", "bad")},
+                                          "last": rec.get("last")}
+                if job == "adapt_motion":
+                    if rec.get("motion_proof_version") != MOTION_PROOF_VERSION:
+                        # An empty history used to count as success. Old autonomy was
+                        # earned, never explicitly assigned; retain its history, not permission.
+                        saved["historical_learning"] = {k: saved[k] for k in ("rung", "run", "good", "bad", "last")}
+                        saved.update(rung=JOBS[job][2], run=0, last=None, verified_good=0,
+                                     motion_proof_version=MOTION_PROOF_VERSION)
+                        migrated = True
+                    else:
+                        saved["motion_proof_version"] = MOTION_PROOF_VERSION
+                        saved["verified_good"] = int(rec.get("verified_good") or 0)
+                        if "historical_learning" in rec:
+                            saved["historical_learning"] = rec["historical_learning"]
+        if migrated:
+            self._save()
 
     def _data(self) -> dict[str, Any]:
         return {"jobs": self.jobs}
@@ -67,7 +84,9 @@ class Freedom:
         await self._store.async_save(self._data())
 
     def _record(self, job: str) -> dict[str, Any]:
-        return self.jobs.setdefault(job, {"rung": JOBS[job][2], "run": 0, "good": 0, "bad": 0, "last": None})
+        return self.jobs.setdefault(job, {"rung": JOBS[job][2], "run": 0, "good": 0, "bad": 0, "last": None,
+                                          **({"motion_proof_version": MOTION_PROOF_VERSION, "verified_good": 0}
+                                             if job == "adapt_motion" else {})})
 
     # ----- where a job stands -----------------------------------------------------------------
     def limit(self, job: str) -> str:
@@ -97,6 +116,8 @@ class Freedom:
         rec, now = self._record(job), self.level(job)
         name, rungs, _start, needed = JOBS[job]
         rec["good"] += 1
+        if job == "adapt_motion":
+            rec["verified_good"] = rec.get("verified_good", 0) + 1
         rec["run"] += 1
         if rec["run"] >= needed and RUNGS.index(now) < RUNGS.index(self.limit(job)):
             rec["rung"] = rungs[rungs.index(now) + 1]
@@ -145,5 +166,7 @@ class Freedom:
             level, limit = self.level(job), self.limit(job)
             out.append({"job": job, "name": name, "level": level, "says": self._says(level), "limit": limit,
                         "good": rec.get("good", 0), "bad": rec.get("bad", 0),
-                        "to_go": None if level == limit else max(1, needed - rec.get("run", 0)), "last": rec.get("last")})
+                        "to_go": None if level == limit else max(1, needed - rec.get("run", 0)), "last": rec.get("last"),
+                        **({"verified_good": rec.get("verified_good", 0), "historical_learning": rec.get("historical_learning")}
+                           if job == "adapt_motion" else {})})
         return out

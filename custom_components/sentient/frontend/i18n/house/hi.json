@@ -2513,5 +2513,12 @@
  "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "वॉइस सेटिंग्स संबंधित सुविधा चालू होने तक केवल बैकअप और डायग्नोस्टिक विकल्प छिपाती हैं, सहेजे गए मान बनाए रखते हुए।",
  "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "बगीचे के सटीक तिरछे ऊँचे किनारों के साथ सजावटी बाड़ रखें, जिनका पूर्वावलोकन और रीप्ले खींचे गए कोण से मेल खाते हों।",
  "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "उपकरणों के प्रश्न हाल की निगरानी की गई गतिविधि, अनिश्चित रीडिंग और सत्यापित दर्ज समाप्तियों में अंतर करते हैं।",
- "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "कैमरे के प्रमाण का प्लेबैक मूल खोज स्रोत से मेल खाना चाहिए, अन्यथा Sentient आपको दोबारा खोजने को कहता है।"
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "कैमरे के प्रमाण का प्लेबैक मूल खोज स्रोत से मेल खाना चाहिए, अन्यथा Sentient आपको दोबारा खोजने को कहता है।",
+ "Related words for memories": "यादों के लिए संबंधित शब्द",
+ "Add joined room sections without covering existing doors or windows.": "मौजूदा दरवाज़ों या खिड़कियों को ढके बिना जुड़े हुए कमरे के हिस्से जोड़ें।",
+ "Local AI can learn from related-word memory comparisons without applying stale tags to edited memories.": "स्थानीय एआई संबंधित शब्दों वाली यादों की तुलना से सीख सकता है, बिना संपादित यादों पर पुराने टैग लगाने के।",
+ "Motion lighting adaptations learn only from observed opportunities, not missing history.": "गतिविधि आधारित रोशनी के बदलाव केवल देखे गए अवसरों से सीखते हैं, अनुपलब्ध इतिहास से नहीं।",
+ "Not enough verified motion-light evidence": "गतिविधि-आधारित प्रकाश के पर्याप्त सत्यापित प्रमाण नहीं हैं",
+ "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "{a} दिनों में शांत समय के अवसर देखे गए, उनसे मेल खाते बदलाव वापसी के रिकॉर्ड नहीं मिले",
+ "Motion-light change reversed on {a} observed days": "{a} निगरानी वाले दिनों में गतिविधि-आधारित प्रकाश का बदलाव वापस किया गया"
 }

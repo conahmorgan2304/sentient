@@ -2513,5 +2513,12 @@
  "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "語音設定會隱藏僅供備援及診斷的選項，直到相關功能啟用，並保留已儲存的值。",
  "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "沿花園較高的精確對角線邊緣放置裝飾圍欄，讓預覽與重播符合繪製的角度。",
  "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "家電相關問題會區分最新監測活動、不確定的讀數及已驗證的完成記錄。",
- "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "攝影機證據的播放必須符合原始搜尋來源，否則 Sentient 會要求您重新搜尋。"
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "攝影機證據的播放必須符合原始搜尋來源，否則 Sentient 會要求您重新搜尋。",
+ "Related words for memories": "記憶的關聯詞",
+ "Add joined room sections without covering existing doors or windows.": "新增相連的房間區段，而不遮擋現有的門窗。",
+ "Local AI can learn from related-word memory comparisons without applying stale tags to edited memories.": "本機 AI 可透過比較包含相關詞語的記憶來學習，而不會將過時標籤套用至已編輯的記憶。",
+ "Motion lighting adaptations learn only from observed opportunities, not missing history.": "動作感應照明的調整只會從已觀察到的機會學習，不會從缺失的歷史紀錄學習。",
+ "Not enough verified motion-light evidence": "沒有足夠的已驗證感應燈證據",
+ "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "在 {a} 天觀察到安靜時段的機會，沒有相應的反轉記錄",
+ "Motion-light change reversed on {a} observed days": "在 {a} 個觀察日內發現感應燈變更被撤銷"
 }

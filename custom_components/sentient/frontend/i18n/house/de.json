@@ -2513,5 +2513,12 @@
  "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "Die Spracheinstellungen verbergen reine Backup- und Diagnoseoptionen, bis die zugehörige Funktion aktiviert ist, und behalten gespeicherte Werte bei.",
  "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "Dekorative Zäune entlang exakt diagonaler erhöhter Gartenkanten platzieren, wobei Vorschau und Wiedergabe dem gezeichneten Winkel entsprechen.",
  "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "Fragen zu Geräten unterscheiden zwischen aktueller überwachter Aktivität, unsicheren Messwerten und überprüften aufgezeichneten Abschlüssen.",
- "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Die Wiedergabe von Kamerabelegen muss der ursprünglichen Suchquelle entsprechen, sonst bittet Sentient dich, erneut zu suchen."
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Die Wiedergabe von Kamerabelegen muss der ursprünglichen Suchquelle entsprechen, sonst bittet Sentient dich, erneut zu suchen.",
+ "Related words for memories": "Verwandte Wörter für Erinnerungen",
+ "Add joined room sections without covering existing doors or windows.": "Fügen Sie verbundene Raumabschnitte hinzu, ohne vorhandene Türen oder Fenster zu verdecken.",
+ "Local AI can learn from related-word memory comparisons without applying stale tags to edited memories.": "Die lokale KI kann aus Vergleichen von Erinnerungen mit verwandten Wörtern lernen, ohne bearbeiteten Erinnerungen veraltete Tags zuzuweisen.",
+ "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Anpassungen der Bewegungsbeleuchtung lernen nur aus beobachteten Gelegenheiten, nicht aus fehlendem Verlauf.",
+ "Not enough verified motion-light evidence": "Nicht genug bestätigte Daten zum Bewegungslicht",
+ "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Gelegenheiten für die Ruhezeit an {a} Tagen beobachtet, keine passenden Rücknahmen aufgezeichnet",
+ "Motion-light change reversed on {a} observed days": "Änderung des Bewegungslichts an {a} beobachteten Tagen rückgängig gemacht"
 }

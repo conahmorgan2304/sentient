@@ -2513,5 +2513,12 @@
  "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "Nastavení hlasu skrývá volby pouze pro zálohu a diagnostiku, dokud není příslušná funkce povolena, a zachovává uložené hodnoty.",
  "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "Umístěte dekorativní ploty podél přesných diagonálních vyvýšených okrajů zahrady; náhledy i přehrávání odpovídají nakreslenému úhlu.",
  "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "Dotazy na spotřebiče rozlišují čerstvou sledovanou aktivitu, nejisté údaje a ověřená zaznamenaná dokončení.",
- "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Přehrávání důkazů z kamer musí odpovídat původnímu zdroji vyhledávání, jinak vás Sentient požádá o nové vyhledání."
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Přehrávání důkazů z kamer musí odpovídat původnímu zdroji vyhledávání, jinak vás Sentient požádá o nové vyhledání.",
+ "Related words for memories": "Související slova pro vzpomínky",
+ "Add joined room sections without covering existing doors or windows.": "Přidávejte spojené části místností bez zakrytí stávajících dveří či oken.",
+ "Local AI can learn from related-word memory comparisons without applying stale tags to edited memories.": "Místní AI se může učit porovnáváním vzpomínek se souvisejícími slovy, aniž by upraveným vzpomínkám přiřazovala zastaralé štítky.",
+ "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Přizpůsobování osvětlení podle pohybu se učí pouze z pozorovaných příležitostí, nikoli z chybějící historie.",
+ "Not enough verified motion-light evidence": "Nedostatek ověřených údajů o světle s detekcí pohybu",
+ "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Příležitosti k dodržení klidové doby pozorovány po {a} dnů, bez odpovídajících zaznamenaných zrušení",
+ "Motion-light change reversed on {a} observed days": "Změna světla s detekcí pohybu vrácena v {a} pozorovaných dnech"
 }

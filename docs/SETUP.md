@@ -318,14 +318,17 @@ pinned changes, and an identical retained memory with the same metadata for
 each proposed removal. A rewritten sentence is not independently proven by
 this check; a failed guard means the proposal is unverified, not necessarily
 wrong, and an empty proposal may be safe but not useful. The comparison
-does not modify memory. These
+does not modify memory. Nightly related-word tagging also compares the exact
+frozen input IDs and up to eight distinct single words per memory (an explicit
+empty row is valid). The check cannot prove that words are useful synonyms;
+only the ordinary provider can apply tags, and only to a memory whose source
+has not changed. These
 checks do not ask either model again and never change the served answer. Check
 results are retained only as bounded, anonymous pass/fail metadata for the
 current 14-day comparison window and provider/reasoning profile. Changing the model behind the same Home Assistant entity may not
 change its profile; turn the trial off and back on after such a change to
-start the comparison evidence afresh. A single-language briefing is usually
-a free-text job, so it does not appear as an observed structured comparison
-unless it uses the structured spoken/written-language path.
+start the comparison evidence afresh. A single-language briefing is compared as bounded free text,
+and a split spoken/written-language briefing uses its existing structured format.
 
 The readiness view explains missing comparisons, failed formats or guards,
 disagreement, missing independent checks and missing consistent reviews. Twenty

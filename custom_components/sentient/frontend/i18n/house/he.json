@@ -2513,5 +2513,12 @@
  "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "הגדרות הקול מסתירות אפשרויות המיועדות לגיבוי בלבד ולאבחון עד להפעלת התכונה הקשורה, תוך שמירה על הערכים השמורים.",
  "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "הצב גדרות דקורטיביות לאורך קצוות מוגבהים אלכסוניים מדויקים בגינה, עם תצוגה מקדימה ושחזור התואמים לזווית המצוירת.",
  "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "שאלות על מכשירים מבדילות בין פעילות שנוטרה לאחרונה, קריאות לא ודאיות וסיומי פעולה מתועדים ומאומתים.",
- "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "השמעת ראיות מצלמה חייבת להתאים למקור החיפוש המקורי, אחרת Sentient מבקש ממך לחפש שוב."
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "השמעת ראיות מצלמה חייבת להתאים למקור החיפוש המקורי, אחרת Sentient מבקש ממך לחפש שוב.",
+ "Related words for memories": "מילים קשורות לזיכרונות",
+ "Add joined room sections without covering existing doors or windows.": "הוסיפו חלקי חדר מחוברים בלי לכסות דלתות או חלונות קיימים.",
+ "Local AI can learn from related-word memory comparisons without applying stale tags to edited memories.": "בינה מלאכותית מקומית יכולה ללמוד מהשוואת זיכרונות עם מילים קשורות בלי להחיל תגיות מיושנות על זיכרונות שנערכו.",
+ "Motion lighting adaptations learn only from observed opportunities, not missing history.": "התאמות לתאורה לפי תנועה לומדות רק מהזדמנויות שנצפו, לא מהיסטוריה חסרה.",
+ "Not enough verified motion-light evidence": "אין מספיק ראיות מאומתות לגבי תאורת תנועה",
+ "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "נצפו הזדמנויות לכיבוד שעות שקט ב-{a} ימים, ללא ביטולים תואמים שנרשמו",
+ "Motion-light change reversed on {a} observed days": "שינוי תאורת התנועה בוטל ב-{a} ימי תצפית"
 }

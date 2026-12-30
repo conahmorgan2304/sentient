@@ -338,7 +338,7 @@ class Timeline:
     @callback
     def _light(self, event: Event) -> None:
         d = event.data
-        self.add("light", f"{d.get('name')}: {d.get('what')}")
+        self.add("light", f"{d.get('name')}: {d.get('what')}", motion_proof=d.get("motion_proof"))
 
     @callback
     def _mode(self, event: Event) -> None:

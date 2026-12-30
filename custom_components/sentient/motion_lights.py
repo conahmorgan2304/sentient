@@ -19,6 +19,8 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, time, timedelta
+import hashlib
+import json
 import logging
 from typing import Any
 import uuid
@@ -329,7 +331,59 @@ class MotionLights:
             return sun.state == "below_horizon"
         return not is_up(self.hass)
 
-    def _note(self, rule: MotionRule, what: str) -> None:
+    def adaptation_scope(self, rule: MotionRule) -> str | None:
+        """Opaque fingerprint of a public, eligible motion rule and its current sources."""
+        try:
+            from homeassistant.helpers import device_registry as dr, entity_registry as er
+
+            from .ledger import CONF_LEDGER
+            from .never import blocked
+            from .presence import area_of
+            from .room_heating_history import _private_area
+
+            if (not rule.enabled or self.speech.guest_mode
+                    or not self.speech.options.get("background_thinker", True)
+                    or not self.speech.options.get(CONF_LEDGER, True) or blocked(self.hass, rule.light)):
+                return None
+            registry, devices = er.async_get(self.hass), dr.async_get(self.hass)
+            sources = []
+            for entity in sorted({rule.light, *rule.motion, *([rule.lux_sensor] if rule.lux_sensor else [])}):
+                entry = registry.async_get(entity)
+                device = devices.async_get(entry.device_id) if entry and entry.device_id else None
+                if (_private_area(self.speech, area_of(self.hass, entity))
+                        or (device and _private_area(self.speech, device.area_id))):
+                    return None
+                sources.append((entity, entry.id if entry else None, entry.unique_id if entry else None,
+                                entry.config_entry_id if entry else None))
+            settings = {k: v for k, v in asdict(rule).items() if k not in ("last", "last_time")}
+            scope = (settings, sources, self.night_start, self.night_end, self.hass.config.time_zone)
+            return hashlib.sha256(json.dumps(scope, sort_keys=True).encode()).hexdigest()
+        except Exception:  # noqa: BLE001 - learning must not change the existing motion-light action
+            _LOGGER.debug("Motion adaptation scope could not be verified", exc_info=True)
+            return None
+
+    def _adaptation_proof(self, rule: MotionRule, light, observed: bool, kind: str) -> dict | None:
+        """An actual motion transition with a genuine off reading, not a reconnect or another hold."""
+        try:
+            now = dt_util.utcnow()
+            if (not observed or light.state != STATE_OFF or light.attributes.get("restored")
+                    or light.attributes.get("assumed_state")
+                    or not timedelta(0) <= now - light.last_reported <= timedelta(hours=1)):
+                return None
+            if kind == "quiet":
+                if rule.only_dark and not self._dark(rule):
+                    return None  # it would have left the light off anyway
+                intents = getattr(self, "intents", None)
+                if (rule.protect_voice_override and intents is not None and
+                        intents.preview(rule.light, "turn_on", "motion_lights", when=now)["decision"] == "recommend_hold"):
+                    return None
+            scope = self.adaptation_scope(rule)
+            return {"scope": scope, "kind": kind} if scope else None
+        except Exception:  # noqa: BLE001 - a missing proof is a neutral outcome
+            _LOGGER.debug("Motion adaptation opportunity could not be verified", exc_info=True)
+            return None
+
+    def _note(self, rule: MotionRule, what: str, *, proof: dict | None = None) -> None:
         now = dt_util.utcnow()
         repeat = what.startswith("stayed off") and rule.last == what and rule.last_time and \
             now - (dt_util.parse_datetime(rule.last_time) or now) < timedelta(minutes=30)
@@ -340,7 +394,8 @@ class MotionLights:
         self._save()
         st = self.hass.states.get(rule.light)
         self.hass.bus.async_fire(
-            EVENT_MOTION_LIGHT, {"light": rule.light, "name": st.name if st else rule.light, "what": what}
+            EVENT_MOTION_LIGHT, {"light": rule.light, "name": st.name if st else rule.light, "what": what,
+                                 **({"motion_proof": proof} if proof else {})}
         )
 
     def _motion_now(self, rule: MotionRule) -> bool:
@@ -357,7 +412,10 @@ class MotionLights:
                 self._light_changed(rule, event)
             elif entity_id in rule.motion and rule.enabled:
                 if new.state == STATE_ON:
-                    self._on_motion(rule)
+                    old = event.data["old_state"]
+                    observed = bool(old is not None and old.state == STATE_OFF and not any(
+                        st.attributes.get("restored") or st.attributes.get("assumed_state") for st in (old, new)))
+                    self._on_motion(rule, observed=observed)
                 elif not self._motion_now(rule):
                     self._on_still(rule)
 
@@ -407,7 +465,7 @@ class MotionLights:
             unsub()
 
     @callback
-    def _on_motion(self, rule: MotionRule) -> None:
+    def _on_motion(self, rule: MotionRule, *, observed: bool = False) -> None:
         if rule.light in self.paused:
             return
         self._cancel_timer(rule.light)
@@ -426,7 +484,8 @@ class MotionLights:
             if light.state == STATE_ON:
                 self._off_during_quiet(rule)
             else:
-                self._note(rule, "stayed off: this light's quiet hours")
+                self._note(rule, "stayed off: this light's quiet hours",
+                           proof=self._adaptation_proof(rule, light, observed, "quiet"))
             return
         if rule.light in self._ours:
             if light.state == STATE_ON:
@@ -445,7 +504,7 @@ class MotionLights:
             note = f"on at {rule.night_brightness}% (late night)" if late else "on with motion"
             if back:
                 note += f" — back soon after going off, so waiting {self._wait(rule):g} min now"
-            self._note(rule, note)
+            self._note(rule, note, proof=self._adaptation_proof(rule, light, observed, "on"))
 
     def _came_back(self, rule: MotionRule) -> bool:
         """Movement soon after an auto-off stretches this light's wait; a long time off puts it back."""

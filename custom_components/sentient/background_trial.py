@@ -24,7 +24,7 @@ from .numeric import finite_float
 CONF_BACKGROUND_TRIAL = "ai_routing_background_trial"
 CONF_LOCAL_FAULT_DRAFTS = "ai_routing_local_fault_drafts"
 JOBS = frozenset({"worth saying?", "tomorrow", "overnight reflection", "the story of the day",
-                  "tidy memory", "write up a fault", "briefing"})
+                  "tidy memory", "write up a fault", "briefing", "related words for memories"})
 KEEP = 30
 KEEP_SECONDS = 14 * 86400
 CONF_TRIAL_DAILY_LIMIT = "ai_routing_background_trial_daily_limit"
@@ -46,14 +46,14 @@ LOCAL_FAULT_MAX_PROMPT = 12000  # bounded generic source and redacted counts, ne
 TRIAL_CHECK = ContextVar("sentient_trial_evidence_check", default=None)
 READINESS_SAMPLES = 20
 READINESS_REVIEWS = 5
-GUARDED_FAMILIES = {"the story of the day", "write up a fault", "tidy memory"}
+GUARDED_FAMILIES = {"the story of the day", "write up a fault", "tidy memory", "related words for memories"}
 DECISION_FAMILIES = {"worth saying?", "tomorrow"}
 
 
 @contextmanager
-def evidence_check(kind, check):
+def evidence_check(kind, check, *, current=None):
     """Supply an existing caller's local guard, never a field sent to a model."""
-    token = TRIAL_CHECK.set((kind, check))
+    token = TRIAL_CHECK.set((kind, check, current))
     try:
         yield
     finally:
@@ -503,9 +503,20 @@ class BackgroundTrial:
         # The caller's optional guard holds the reference transiently while
         # checking the pair. Only an explicit admin review can retain either
         # answer after the comparison, and even that stays in expiring RAM.
-        review_token = self.review.claim()
         evidence = TRIAL_CHECK.get()
         verifier = evidence[1] if evidence and evidence[0] == kind and kind in GUARDED_FAMILIES else None
+        source_current = evidence[2] if verifier else None
+
+        def evidence_ready():
+            try:
+                return source_current is None or source_current()
+            except Exception:  # noqa: BLE001 - stale/uncertain source cannot be compared
+                return False
+
+        if not evidence_ready():
+            self.skip("stale_source")
+            return
+        review_token = self.review.claim()
         review_reference = deepcopy(result) if review_token or verifier else None
         reference = decision(kind, schema, result)
         stamp = (owner._generation, getattr(rt.speech, "_privacy_generation", 0),
@@ -520,7 +531,8 @@ class BackgroundTrial:
         def current():
             return (owner.options is options and profile(options) == key and _runtime(owner.hass) is rt
                     and not rt.speech.guest_mode and stamp == (owner._generation,
-                        getattr(rt.speech, "_privacy_generation", 0), getattr(rt.speech, "_guest_generation", 0)))
+                        getattr(rt.speech, "_privacy_generation", 0), getattr(rt.speech, "_guest_generation", 0))
+                    and evidence_ready())
 
         async def compare():
             nonlocal dispatched

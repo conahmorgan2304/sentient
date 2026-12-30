@@ -2513,5 +2513,12 @@
  "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "Cài đặt giọng nói ẩn các lựa chọn chỉ dành cho dự phòng và chẩn đoán cho đến khi tính năng liên quan được bật, đồng thời giữ nguyên các giá trị đã lưu.",
  "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "Đặt hàng rào trang trí dọc theo mép vườn nâng cao có đường chéo chính xác, với bản xem trước và phát lại khớp với góc đã vẽ.",
  "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "Các câu hỏi về thiết bị gia dụng phân biệt hoạt động được giám sát gần đây, số đo không chắc chắn và việc hoàn tất đã được ghi lại và xác minh.",
- "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Phát lại bằng chứng từ camera phải khớp với nguồn tìm kiếm ban đầu, nếu không Sentient sẽ yêu cầu bạn tìm kiếm lại."
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Phát lại bằng chứng từ camera phải khớp với nguồn tìm kiếm ban đầu, nếu không Sentient sẽ yêu cầu bạn tìm kiếm lại.",
+ "Related words for memories": "Từ liên quan đến ký ức",
+ "Add joined room sections without covering existing doors or windows.": "Thêm các phần phòng nối liền mà không che cửa ra vào hoặc cửa sổ hiện có.",
+ "Local AI can learn from related-word memory comparisons without applying stale tags to edited memories.": "AI cục bộ có thể học từ việc so sánh các ký ức chứa từ liên quan mà không áp dụng thẻ lỗi thời cho ký ức đã chỉnh sửa.",
+ "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Việc thích nghi ánh sáng theo chuyển động chỉ học từ những cơ hội được quan sát, không phải từ lịch sử bị thiếu.",
+ "Not enough verified motion-light evidence": "Không đủ bằng chứng đã xác minh về đèn cảm biến chuyển động",
+ "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Quan sát được cơ hội giữ giờ yên tĩnh trong {a} ngày, không ghi nhận lượt đảo ngược tương ứng",
+ "Motion-light change reversed on {a} observed days": "Thay đổi đèn cảm biến chuyển động bị đảo ngược trong {a} ngày quan sát"
 }

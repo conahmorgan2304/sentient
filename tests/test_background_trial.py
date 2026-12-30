@@ -278,7 +278,10 @@ def test_readiness_never_promotes_even_clean_guarded_and_reviewed_samples(hass):
     stamp = dt_util.utcnow().timestamp()
     story = "the story of the day"
     initial = trial.report()["readiness"]
-    assert len(initial) == 7 and all(row["reason"] == "more_comparisons" for row in initial)
+    assert {row["job"] for row in initial} == {"worth saying?", "tomorrow", "overnight reflection",
+                                               "the story of the day", "tidy memory", "write up a fault",
+                                               "briefing", "related words for memories"}
+    assert all(row["reason"] == "more_comparisons" for row in initial)
     # Keep test timestamps in the past, pair each guard with a real sample.
     trial.rows[story] = deque([(stamp - i, True, None, 900) for i in range(20)])
     trial.checks[story] = deque([(stamp - i, True, True) for i in range(20)])

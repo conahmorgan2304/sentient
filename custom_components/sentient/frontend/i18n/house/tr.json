@@ -2513,5 +2513,12 @@
  "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "Ses ayarları, ilgili özellik etkinleştirilene kadar yalnızca yedekleme ve tanılama seçeneklerini gizler, kayıtlı değerleri korur.",
  "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "Yükseltilmiş bahçenin tam çapraz kenarları boyunca dekoratif çitler yerleştirin; önizleme ve tekrar oynatma çizilen açıyla eşleşir.",
  "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "Ev aletleriyle ilgili sorular yakın zamanda izlenen etkinliği, belirsiz ölçümleri ve doğrulanmış kayıtlı tamamlanmaları ayırt eder.",
- "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Kamera kanıtının oynatılması özgün arama kaynağıyla eşleşmelidir; aksi halde Sentient yeniden aramanızı ister."
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Kamera kanıtının oynatılması özgün arama kaynağıyla eşleşmelidir; aksi halde Sentient yeniden aramanızı ister.",
+ "Related words for memories": "Anılar için ilgili kelimeler",
+ "Add joined room sections without covering existing doors or windows.": "Mevcut kapı veya pencereleri kapatmadan bitişik oda bölümleri ekleyin.",
+ "Local AI can learn from related-word memory comparisons without applying stale tags to edited memories.": "Yerel yapay zekâ, düzenlenen anılara eski etiketler uygulamadan ilişkili sözcükler içeren anı karşılaştırmalarından öğrenebilir.",
+ "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Hareket tabanlı aydınlatma uyarlamaları eksik geçmişten değil, yalnızca gözlemlenen fırsatlardan öğrenir.",
+ "Not enough verified motion-light evidence": "Hareket ışığı için yeterli doğrulanmış kanıt yok",
+ "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "{a} günde sessiz saat fırsatları gözlendi, eşleşen geri almalar kaydedilmedi",
+ "Motion-light change reversed on {a} observed days": "Hareket ışığı değişikliği gözlenen {a} günde geri alındı"
 }

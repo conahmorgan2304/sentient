@@ -2513,5 +2513,12 @@
  "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "Pengaturan suara menyembunyikan pilihan khusus cadangan dan diagnostik hingga fitur terkait diaktifkan, dengan tetap menyimpan nilai yang telah disetel.",
  "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "Tempatkan pagar dekoratif di sepanjang tepi taman tinggi yang tepat diagonal, dengan pratinjau dan pemutaran ulang sesuai sudut yang digambar.",
  "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "Pertanyaan tentang peralatan rumah tangga membedakan aktivitas terpantau yang baru, pembacaan yang tidak pasti, dan penyelesaian tercatat yang terverifikasi.",
- "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Pemutaran bukti kamera harus cocok dengan sumber pencarian awal, atau Sentient meminta Anda mencari lagi."
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Pemutaran bukti kamera harus cocok dengan sumber pencarian awal, atau Sentient meminta Anda mencari lagi.",
+ "Related words for memories": "Kata terkait untuk ingatan",
+ "Add joined room sections without covering existing doors or windows.": "Tambahkan bagian ruangan yang terhubung tanpa menutupi pintu atau jendela yang sudah ada.",
+ "Local AI can learn from related-word memory comparisons without applying stale tags to edited memories.": "AI lokal dapat belajar dari perbandingan ingatan dengan kata terkait tanpa menerapkan tag usang pada ingatan yang diedit.",
+ "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Adaptasi pencahayaan berbasis gerakan hanya belajar dari kesempatan yang diamati, bukan riwayat yang hilang.",
+ "Not enough verified motion-light evidence": "Bukti terverifikasi untuk lampu gerak belum cukup",
+ "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Peluang waktu tenang diamati pada {a} hari, tanpa pembalikan terkait yang tercatat",
+ "Motion-light change reversed on {a} observed days": "Perubahan lampu gerak dibatalkan pada {a} hari yang diamati"
 }

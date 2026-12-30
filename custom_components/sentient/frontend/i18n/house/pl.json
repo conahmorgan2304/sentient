@@ -2513,5 +2513,12 @@
  "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "Ustawienia głosowe ukrywają opcje wyłącznie zapasowe i diagnostyczne do czasu włączenia powiązanej funkcji, zachowując zapisane wartości.",
  "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "Umieszczaj dekoracyjne ogrodzenia wzdłuż dokładnie ukośnych podwyższonych krawędzi ogrodu, z podglądem i odtwarzaniem zgodnym z narysowanym kątem.",
  "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "Pytania o urządzenia rozróżniają świeżą monitorowaną aktywność, niepewne odczyty i zweryfikowane zarejestrowane zakończenia pracy.",
- "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Odtwarzanie dowodów z kamery musi odpowiadać pierwotnemu źródłu wyszukiwania, w przeciwnym razie Sentient prosi o ponowne wyszukanie."
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Odtwarzanie dowodów z kamery musi odpowiadać pierwotnemu źródłu wyszukiwania, w przeciwnym razie Sentient prosi o ponowne wyszukanie.",
+ "Related words for memories": "Słowa powiązane ze wspomnieniami",
+ "Add joined room sections without covering existing doors or windows.": "Dodawaj połączone części pomieszczeń bez zasłaniania istniejących drzwi i okien.",
+ "Local AI can learn from related-word memory comparisons without applying stale tags to edited memories.": "Lokalna SI może uczyć się z porównań wspomnień zawierających powiązane słowa, bez przypisywania nieaktualnych etykiet zmodyfikowanym wspomnieniom.",
+ "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Dostosowywanie oświetlenia zależnego od ruchu uczy się wyłącznie z zaobserwowanych okazji, nie z brakujących danych historycznych.",
+ "Not enough verified motion-light evidence": "Za mało zweryfikowanych danych o oświetleniu reagującym na ruch",
+ "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Okazje do zachowania ciszy zaobserwowano przez {a} dni, bez zarejestrowanych powiązanych cofnięć",
+ "Motion-light change reversed on {a} observed days": "Zmianę oświetlenia reagującego na ruch cofnięto w {a} obserwowanych dniach"
 }

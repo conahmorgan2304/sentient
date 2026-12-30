@@ -2513,5 +2513,12 @@
  "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "ভয়েস সেটিংস সংশ্লিষ্ট ফিচার সক্রিয় না হওয়া পর্যন্ত শুধু ব্যাকআপ ও ডায়াগনস্টিক অপশন লুকিয়ে রাখে, সেভ করা মান বজায় রেখে।",
  "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "বাগানের নির্ভুল তির্যক উঁচু প্রান্ত বরাবর সাজানো বেড়া দিন, যার পূর্বরূপ ও রিপ্লে আঁকা কোণের সঙ্গে মেলে।",
  "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "গৃহস্থালি যন্ত্রের প্রশ্ন সাম্প্রতিক পর্যবেক্ষিত কার্যকলাপ, অনিশ্চিত রিডিং ও যাচাই করা নথিভুক্ত সমাপ্তিকে আলাদা করে।",
- "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "ক্যামেরার প্রমাণ প্লেব্যাকের উৎস মূল অনুসন্ধানের উৎসের সঙ্গে মিলতে হবে, নইলে Sentient আবার অনুসন্ধান করতে বলে।"
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "ক্যামেরার প্রমাণ প্লেব্যাকের উৎস মূল অনুসন্ধানের উৎসের সঙ্গে মিলতে হবে, নইলে Sentient আবার অনুসন্ধান করতে বলে।",
+ "Related words for memories": "স্মৃতির জন্য সম্পর্কিত শব্দ",
+ "Add joined room sections without covering existing doors or windows.": "আগের দরজা বা জানালা না ঢেকে ঘরের সংযুক্ত অংশ যোগ করুন।",
+ "Local AI can learn from related-word memory comparisons without applying stale tags to edited memories.": "স্থানীয় এআই সংশ্লিষ্ট শব্দের স্মৃতি তুলনা থেকে শিখতে পারে, সম্পাদিত স্মৃতিতে পুরোনো ট্যাগ না বসিয়েই।",
+ "Motion lighting adaptations learn only from observed opportunities, not missing history.": "গতিনির্ভর আলোর অভিযোজন শুধু পর্যবেক্ষিত সুযোগ থেকে শেখে, অনুপস্থিত ইতিহাস থেকে নয়।",
+ "Not enough verified motion-light evidence": "গতিনির্ভর আলোর পর্যাপ্ত যাচাইকৃত প্রমাণ নেই",
+ "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "{a} দিনে নীরব সময়ের সুযোগ দেখা গেছে, সংশ্লিষ্ট পরিবর্তন ফেরানোর কোনো রেকর্ড নেই",
+ "Motion-light change reversed on {a} observed days": "{a} দিনে গতিনির্ভর আলোর পরিবর্তন ফেরানো পর্যবেক্ষণ করা হয়েছে"
 }

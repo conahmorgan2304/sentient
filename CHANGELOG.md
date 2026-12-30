@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.32.0
+
+- **Joined room opening clearance:** when adding a room section, reject any candidate that consumes an existing same-floor door/window opening on a real wall, including neighbouring hosts. Choose the next clear location or hide the operation when none fits. Preserve original layout, linked entities, manual split/join and undo/save/reopen; do not move openings or rewrite existing plans.
+- **Related-word memory learning:** compare genuine ordinary nightly tagging in the existing optional local AI learn-only trial. Bound exact frozen memory identifiers and text, require one result per known identifier with no invented/duplicate rows and up to eight distinct single words. Format/ID checks are not semantic proof; candidate cannot edit memory or replace the production result. Apply primary tags only to still-current live and permitted source rows, never an edited, deleted, private or already-tagged memory; no paid retry or new setting.
+- **Motion-light adaptation evidence:** credit the existing quiet-time adaptation only from comparable observed same-rule/settings suppression opportunities across separate days, with recorded matching reversals assessed independently. Empty, missing, private, truncated or changed evidence is unverified, never a learned success. Preserve historical trust information and require newly verified evidence before re-earning automatic motion adaptation; owner controls, approvals and existing rules are preserved. Observed opportunities do not prove comfort, intent, causation or unobserved behavior. No new polling, AI request, alert or automatic forced action.
+
 ## 2.31.0
 
 - **Diagonal garden fences:** preview and place decorative fences along exact 45-degree raised edges as well as existing cardinal ledges. Use the existing rotation/footprint, projected gate and staircase clearance and bounded candidate lengths; reject unsupported arbitrary angles. Drawing, touch selection and visual replay obstacle checks match the actual drawn fence. No physical safety or route claim, new schema or automatic placement.

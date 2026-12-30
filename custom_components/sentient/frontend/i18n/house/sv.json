@@ -2513,5 +2513,12 @@
  "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "Röstinställningarna döljer val enbart för reservfunktion och diagnostik tills den tillhörande funktionen aktiveras, och behåller sparade värden.",
  "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "Placera dekorativa staket längs exakt diagonala upphöjda trädgårdskanter, med förhandsvisning och återuppspelning som matchar den ritade vinkeln.",
  "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "Frågor om apparater skiljer mellan nyligen övervakad aktivitet, osäkra mätvärden och verifierade registrerade avslut.",
- "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Uppspelning av kamerabevis måste matcha den ursprungliga sökkällan, annars ber Sentient dig att söka igen."
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Uppspelning av kamerabevis måste matcha den ursprungliga sökkällan, annars ber Sentient dig att söka igen.",
+ "Related words for memories": "Relaterade ord för minnen",
+ "Add joined room sections without covering existing doors or windows.": "Lägg till sammanhängande rumsdelar utan att täcka befintliga dörrar eller fönster.",
+ "Local AI can learn from related-word memory comparisons without applying stale tags to edited memories.": "Lokal AI kan lära sig av jämförelser mellan minnen med besläktade ord utan att ge redigerade minnen föråldrade taggar.",
+ "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Anpassningar av rörelsestyrd belysning lär sig endast av observerade möjligheter, inte av saknad historik.",
+ "Not enough verified motion-light evidence": "Inte tillräckligt med verifierade uppgifter om rörelsestyrd belysning",
+ "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Tillfällen för tysta timmar observerade under {a} dagar, utan motsvarande registrerade återställningar",
+ "Motion-light change reversed on {a} observed days": "Ändringen av rörelsestyrd belysning återställd under {a} observerade dagar"
 }

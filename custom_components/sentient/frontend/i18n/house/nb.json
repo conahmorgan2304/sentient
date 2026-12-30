@@ -2513,5 +2513,12 @@
  "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "Stemmeinnstillinger skjuler valg bare for reservefunksjoner og diagnostikk til tilhørende funksjon aktiveres, og beholder lagrede verdier.",
  "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "Plasser dekorative gjerder langs nøyaktige diagonale, hevede hagekanter, med forhåndsvisning og avspilling som samsvarer med den tegnede vinkelen.",
  "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "Spørsmål om apparater skiller mellom nylig overvåket aktivitet, usikre målinger og verifiserte registrerte avslutninger.",
- "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Avspilling av kamerabevis må samsvare med den opprinnelige søkekilden, ellers ber Sentient deg søke på nytt."
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Avspilling av kamerabevis må samsvare med den opprinnelige søkekilden, ellers ber Sentient deg søke på nytt.",
+ "Related words for memories": "Beslektede ord for minner",
+ "Add joined room sections without covering existing doors or windows.": "Legg til sammenhengende romdeler uten å dekke eksisterende dører eller vinduer.",
+ "Local AI can learn from related-word memory comparisons without applying stale tags to edited memories.": "Lokal KI kan lære av sammenligninger av minner med beslektede ord uten å bruke foreldede merkelapper på redigerte minner.",
+ "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Tilpasning av bevegelsesstyrt lys lærer bare av observerte muligheter, ikke manglende historikk.",
+ "Not enough verified motion-light evidence": "Ikke nok verifisert bevis for bevegelseslys",
+ "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Muligheter for stilleperioder observert på {a} dager, uten tilsvarende registrerte omgjøringer",
+ "Motion-light change reversed on {a} observed days": "Endringen av bevegelseslyset omgjort på {a} observerte dager"
 }

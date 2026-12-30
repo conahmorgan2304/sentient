@@ -2513,5 +2513,12 @@
  "Voice settings hide backup-only and diagnostic choices until their related feature is enabled, retaining saved values.": "Οι ρυθμίσεις φωνής αποκρύπτουν επιλογές αποκλειστικά για εφεδρεία και διαγνωστικά μέχρι να ενεργοποιηθεί η σχετική λειτουργία, διατηρώντας τις αποθηκευμένες τιμές.",
  "Place decorative fences along exact diagonal raised garden edges, with previews and replay matching their drawn angle.": "Τοποθετήστε διακοσμητικούς φράχτες κατά μήκος ακριβώς διαγώνιων υπερυψωμένων άκρων του κήπου, με προεπισκόπηση και επανάληψη που αντιστοιχούν στη σχεδιασμένη γωνία.",
  "Appliance questions distinguish fresh monitored activity, uncertain readings and verified recorded finishes.": "Οι ερωτήσεις για συσκευές διακρίνουν την πρόσφατη παρακολουθούμενη δραστηριότητα, τις αβέβαιες μετρήσεις και τις επαληθευμένες καταγεγραμμένες ολοκληρώσεις.",
- "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Η αναπαραγωγή αποδεικτικών στοιχείων κάμερας πρέπει να αντιστοιχεί στην αρχική πηγή αναζήτησης, διαφορετικά το Sentient σας ζητά να αναζητήσετε ξανά."
+ "Camera evidence playback must match the original search source, or Sentient asks you to search again.": "Η αναπαραγωγή αποδεικτικών στοιχείων κάμερας πρέπει να αντιστοιχεί στην αρχική πηγή αναζήτησης, διαφορετικά το Sentient σας ζητά να αναζητήσετε ξανά.",
+ "Related words for memories": "Σχετικές λέξεις για τις μνήμες",
+ "Add joined room sections without covering existing doors or windows.": "Προσθέστε ενωμένα τμήματα δωματίων χωρίς να καλύπτετε υπάρχουσες πόρτες ή παράθυρα.",
+ "Local AI can learn from related-word memory comparisons without applying stale tags to edited memories.": "Η τοπική ΤΝ μπορεί να μαθαίνει από συγκρίσεις αναμνήσεων με συναφείς λέξεις χωρίς να εφαρμόζει παλιές ετικέτες σε επεξεργασμένες αναμνήσεις.",
+ "Motion lighting adaptations learn only from observed opportunities, not missing history.": "Οι προσαρμογές φωτισμού βάσει κίνησης μαθαίνουν μόνο από παρατηρημένες ευκαιρίες, όχι από ελλιπές ιστορικό.",
+ "Not enough verified motion-light evidence": "Δεν υπάρχουν αρκετά επαληθευμένα στοιχεία για το φως κίνησης",
+ "Quiet-time opportunities observed on {a} days, with no matching recorded reversals": "Παρατηρήθηκαν ευκαιρίες τήρησης της ησυχίας σε {a} ημέρες, χωρίς καταγεγραμμένες αντίστοιχες αναστροφές",
+ "Motion-light change reversed on {a} observed days": "Η αλλαγή του φωτισμού κίνησης αναιρέθηκε σε {a} ημέρες παρατήρησης"
 }

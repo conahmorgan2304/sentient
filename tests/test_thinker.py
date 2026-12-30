@@ -4,12 +4,12 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.core import Context, HomeAssistant
+from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 from homeassistant.util.yaml import dump, load_yaml
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
 
 from custom_components.sentient import adapt, drift
 from custom_components.sentient.learning import Routine
@@ -297,7 +297,76 @@ async def test_what_was_done_is_judged_a_week_later(hass: HomeAssistant):
                      {**done, "id": "c", "time": dt_util.utcnow().isoformat()}]
     rows = sorted(sum((switched("light.porch", at(d, 5)) for d in (2, 3, 4)), []), key=lambda r: r["ts"])
     rt.thinker._judge(adapt.acts(rows))
-    assert [d["outcome"] for d in rt.ideas.done] == ["helped", "did not help", None]
+    assert [d["outcome"] for d in rt.ideas.done] == ["unverified", "unverified", None]
+    assert rt.freedom.level("adapt_motion") == "suggest"
+
+
+@pytest.mark.parametrize(("scenario", "outcome"), [
+    ("observed", "helped"), ("empty", "unverified"), ("same_day", "unverified"),
+    ("reconnected", "unverified"), ("restored", "unverified"), ("guest", "unverified"),
+    ("changed", "unverified"), ("daylight", "unverified"), ("manual_on", "did not help"),
+    ("one_manual_on", "unverified"), ("wrong_window", "unverified"),
+    ("private", "unverified"), ("stale", "unverified"), ("truncated", "unverified"),
+])
+async def test_motion_adaptation_uses_real_quiet_events_not_missing_history(hass, freezer, scenario, outcome):
+    rt = (await _setup(hass)).runtime_data
+    async_mock_service(hass, "light", "turn_on")
+    async_mock_service(hass, "light", "turn_off")
+    if scenario == "private":
+        room = ar.async_get(hass).async_create("A room")
+        for domain in ("light", "binary_sensor"):
+            ent = er.async_get(hass).async_get_or_create(domain, "test", "hall", suggested_object_id="hall")
+            er.async_get(hass).async_update_entity(ent.entity_id, area_id=room.id)
+    original = await _motion(hass, rt, respect_quiet=False, only_dark=scenario == "daylight", stay_off_by_hand=False)
+    if scenario == "daylight":
+        hass.states.async_set("sun.sun", "above_horizon")
+    await _record(rt, sum((switched("light.hall", at(d, 5)) for d in (2, 3, 4)), []))
+    await rt.thinker.async_think()
+    [idea] = rt.ideas.listing()
+    assert (await rt.ideas.async_answer(idea["id"], True))["changed"]
+    done = rt.ideas.done[-1]
+    assert done["undo"]["proof_scope"]
+    started = dt_util.utcnow()
+    user = await hass.auth.async_create_user("Tester")
+    if scenario == "guest":
+        rt.speech.guest_mode = True
+    if scenario == "private":
+        rt.lists["rooms"].upsert({"name": "Private", "areas": [room.id], "private": True})
+    for day in range(1, 4) if scenario != "empty" else ():
+        t = (dt_util.as_local(started) + timedelta(days=day if scenario != "same_day" else 1)).replace(
+            hour=5 if scenario != "wrong_window" else 9, minute=day * 5, second=0)
+        freezer.move_to(dt_util.as_utc(t))
+        if scenario != "stale":
+            hass.states.async_set("light.hall", "off")
+        old = "unavailable" if scenario == "reconnected" else "off"
+        hass.states.async_set("binary_sensor.hall", old)
+        await hass.async_block_till_done()
+        hass.states.async_set("binary_sensor.hall", "on", {"restored": True} if scenario == "restored" else {})
+        await hass.async_block_till_done()
+        if scenario == "manual_on" or (scenario == "one_manual_on" and day == 1):
+            freezer.tick(timedelta(seconds=10))
+            hass.states.async_set("light.hall", "on", context=Context(user_id=user.id))
+            await hass.async_block_till_done(wait_background_tasks=True)
+            await rt.brain.ledger.async_flush()
+    if scenario == "changed":
+        rt.motion_lights.upsert({"id": original.id, "brightness": 42})
+    rt.speech.guest_mode = False
+    from custom_components.sentient.thinker import ROWS
+
+    with patch("custom_components.sentient.thinker.ROWS", 1 if scenario == "truncated" else ROWS):
+        freezer.move_to(started + timedelta(days=8))
+        await hass.async_block_till_done(wait_background_tasks=True)
+        await rt.thinker.async_think()
+    assert done["outcome"] == outcome
+    rec = rt.freedom.jobs.get("adapt_motion", {})
+    assert rec.get("good", 0) == int(outcome == "helped")
+    assert rec.get("verified_good", 0) == int(outcome == "helped")
+    assert rec.get("bad", 0) == int(outcome == "did not help")
+    if scenario in ("observed", "manual_on", "one_manual_on", "changed"):
+        assert any(row.get("motion_proof", {}).get("scope") == done["undo"]["proof_scope"]
+                   for row in rt.timeline.items)
+    elif scenario in ("guest", "restored", "reconnected", "daylight", "private", "stale"):
+        assert not any(row.get("motion_proof") for row in rt.timeline.items)
 
 
 # ----- drifting ------------------------------------------------------------------------------

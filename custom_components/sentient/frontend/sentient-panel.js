@@ -56,6 +56,7 @@
   let LOCALE = "en-GB", I18N = null, HASS = null;
   const isEnglish = (h) => /^en(-|$)/i.test(String((h && ((h.locale && h.locale.language) || h.language)) || "en"));
   const T = (s) => (I18N && HASS ? I18N.t(HASS, s) : s);
+  const trialJobLabel = (job) => job === "related words for memories" ? T("Related words for memories") : job;
   // Interpolate the English template before the shadow-root translation pass.
   const sentence = (template, ...values) => template.replace(/\{([a-z])\}/g, (_, slot) => values[slot.charCodeAt(0) - 97] ?? "");
   const confirmT = (s) => window.confirm(T(s));
@@ -4629,7 +4630,7 @@
         const status = this._$("backgroundreviewstatus"), content = this._$("backgroundreviewcontent");
         if (!status || !content) return;
         const sample = result.pending;
-        const summary = (result.jobs || []).map(row => [row.job, T("ACCEPT DRAFT") + ": " + row.accept, T("REJECT") + ": " + row.reject, T("NOT SURE") + ": " + row.unsure].join(" · "));
+        const summary = (result.jobs || []).map(row => [trialJobLabel(row.job), T("ACCEPT DRAFT") + ": " + row.accept, T("REJECT") + ": " + row.reject, T("NOT SURE") + ": " + row.unsure].join(" · "));
         status.textContent = [sample?.state === "armed" || sample?.state === "running" || sample?.state === "busy" ? T("CHECK AGAIN") : "", ...summary].filter(Boolean).join("; ");
         if (!sample?.token) return;
         this._backgroundReviewScope = scope;
@@ -4667,10 +4668,10 @@
         const status = await this._hass.callWS({ type: "sentient/ai/routing/calibrate", action, provider });
         const detail = (label, value) => label + " " + value.samples + "/20 sampled" +
           (value.success_rate == null ? " · NOT ENOUGH DATA" : " · " + Math.round(value.success_rate * 100) + "% service success · p95 " + value.p95_ms + " ms");
-        const kinds = (status.by_kind_of_job || []).map((k) => `${k.job} on ${k.provider.replace("ai_task.", "")}: ${Math.round(k.completed * 100)}% of ${k.calls}`);
+        const kinds = (status.by_kind_of_job || []).map((k) => `${trialJobLabel(k.job)} on ${k.provider.replace("ai_task.", "")}: ${Math.round(k.completed * 100)}% of ${k.calls}`);
         const trial = status.background_trial;
         const trialRows = (trial?.jobs || []).map((row) => sentence(T("{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms"),
-          row.job, row.valid, row.samples, row.agreed, row.decisions, row.p95_ms));
+          trialJobLabel(row.job), row.valid, row.samples, row.agreed, row.decisions, row.p95_ms));
         const readinessReason = {
           format_failed: "Format, decision or local evidence check failed",
           decision_disagreement: "Format, decision or local evidence check failed",
@@ -4681,7 +4682,7 @@
           not_semantic_proof: "Checked and reviewed, not proven accurate",
         };
         const readiness = (trial?.readiness || []).map(row => sentence(T("{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}"),
-          row.job, row.samples, row.target, row.primary_passed, row.checks, row.candidate_passed, row.accepted, row.reviewed,
+          trialJobLabel(row.job), row.samples, row.target, row.primary_passed, row.checks, row.candidate_passed, row.accepted, row.reviewed,
           T(readinessReason[row.reason] || "Insufficient independent evidence")));
         const trialText = trial?.enabled ? " · " + T("Background AI is learning only; its answers are not used.") + ` ${trial.attempts_today}/${trial.daily_limit || "∞"}` +
           (trialRows.length ? " " + trialRows.join("; ") : "") +
