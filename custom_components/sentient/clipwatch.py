@@ -26,6 +26,7 @@ cooldown, short clips skipped, long ones cut to 30 seconds, and its own daily al
 from __future__ import annotations
 
 import asyncio
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 import json
 import logging
@@ -85,6 +86,8 @@ SECOND_LOOK_GAP = timedelta(minutes=2)  # per camera
 SECOND_LOOK_WITHIN = 45  # seconds: the note is written down without it after that
 COVER_AFTER = 150  # seconds after an alert ends: Frigate's summary, its retries included, has normally come by then
 COVER_LOOKUP_TIMEOUT = 3  # local metadata only, never delay the voice pipeline
+POST_ALERT_REVIEW_AGE = timedelta(minutes=10)
+POST_ALERT_REVIEW_KEEP = 64
 # What Frigate's own words settle. English only: a note in another language is left for the second look.
 DELIVERY = re.compile(
     r"\b(deliver(y|ies|ing|s|ed)?(?! (van|truck|lorry|vehicle|bike))|couriers?|post(man|woman|person)|postal worker|mail carrier)\b"
@@ -92,6 +95,10 @@ DELIVERY = re.compile(
 PASSING = re.compile(r"\b(walk|run|jog|cycl|rid|driv|pass|stroll|hurr)\w*\s+(past|by)\b|\bpassers?-?by\b", re.I)
 ANIMALS = {"cat", "dog", "bird", "fox", "horse", "cow", "sheep", "bear", "deer", "rabbit", "raccoon", "squirrel", "hedgehog"}
 VEHICLES = {"car", "motorcycle", "bus", "truck", "van", "bicycle", "boat"}
+POST_ALERT_UNCERTAIN = re.compile(
+    r"\b(?:suspicious|unclear|uncertain|possibly|maybe|loiter\w*|linger\w*|attempt\w*|"
+    r"forc\w*|break\w*|damage\w*|trying|looking into|tamper\w*|intrud\w*|"
+    r"identif\w*|recognis\w*|recogniz\w*|named|known as)\b", re.I)
 SCOPES, WHENS, NOTIFY, SOURCES = CLIP_SCOPES, CLIP_WHENS, CLIP_NOTIFY_MODES, CLIP_SOURCES
 
 
@@ -146,6 +153,18 @@ def pretty(camera: str) -> str:
     return camera.replace("_", " ").strip().capitalize()
 
 
+
+@dataclass(frozen=True, slots=True)
+class _PostAlertReview:
+    """Fresh accepted review provenance, never persisted or treated as video evidence."""
+    signature: tuple
+    stamp: tuple
+    event_stamp: tuple
+    share_stamp: tuple
+    accepted: datetime
+    item: dict[str, Any]
+
+
 class ClipWatch:
     def __init__(self, hass: HomeAssistant, entry_id: str, options: dict[str, Any], rt_getter: Callable[[], Any]) -> None:
         self.hass = hass
@@ -166,6 +185,9 @@ class ClipWatch:
         self._waiting: dict[str, Callable[[], None]] = {}  # alerts whose Frigate summary hasn't come: review -> cancel
         self._covered: dict[str, datetime] = {}  # the last look in place of a missing summary, per camera
         self.hevc: set[str] = set()  # cameras that record H.265
+        # Existing summaries are retained by ClipWatch; only the additional
+        # exact post-alert provenance is short-lived, memory-only.
+        self._post_alert_reviews: dict[str, _PostAlertReview] = {}
 
     # ----- settings -----------------------------------------------------------------------
     @property
@@ -234,6 +256,7 @@ class ClipWatch:
     def invalidate(self) -> None:
         """Late results and queued notifications cannot repopulate forgotten data."""
         self._generation += 1
+        self._post_alert_reviews.clear()
         while self._waiting:
             self._waiting.popitem()[1]()
         # after the caller has finished (a forget trims the list straight after this): the summaries sensor redraws
@@ -318,6 +341,8 @@ class ClipWatch:
             review = {**review, "_sentient_origin": origin(binding)}
         source = self._opt(CONF_CLIP_SOURCE, SOURCES)
         if source == "frigate":
+            if kind in {"genai", "end"}:
+                self._forget_conflicting_post_alert_review(review, self._post_alert_signature(review, binding))
             self._expect_summary(kind, review)
         if (kind == "end" and source == "sentient") or (kind == "genai" and source == "frigate"):
             if why := self.wanted(review):
@@ -484,6 +509,118 @@ class ClipWatch:
             return
         await self.async_watch(review)
 
+    def _post_alert_signature(self, review, binding):
+        """The narrow upstream review scope that can replace background enrichment."""
+        from .frigate_source import origin
+        from .security_events import safe_id
+
+        if not binding or len(self.hass.config_entries.async_entries("frigate")) != 1:
+            return None
+        data = review.get("data") or {}
+        meta = data.get("metadata") or {}
+        if not isinstance(meta, dict):
+            return None
+        start, end = finite_float(review.get("start_time")), finite_float(review.get("end_time"))
+        events, zones, objects = (data.get(key) for key in ("detections", "zones", "objects"))
+        summary = meta.get("shortSummary")
+        # An accepted shortSummary is Frigate's inference, not a new clip look.
+        # Do not use a title, a grouped review, identity-bearing context or a
+        # threatening/uncertain review as a substitute for further investigation.
+        if (review.get("_sentient_origin") != origin(binding) or not safe_id(review.get("id"))
+                or review.get("severity") != "alert"
+                or start is None or end is None or not 0 < start < end <= dt_util.utcnow().timestamp()
+                or not MIN_SECONDS <= end - start <= MAX_SECONDS
+                or not isinstance(events, list) or len(events) != 1 or not safe_id(events[0])
+                or not isinstance(zones, list) or len(zones) > 12 or not all(
+                    isinstance(z, str) and 0 < len(z) <= 100 for z in zones)
+                or len(set(zones)) != len(zones)
+                or objects != ["person"] or data.get("sub_labels")
+                or not isinstance(summary, str) or not 0 < len(summary.strip()) <= 800
+                or POST_ALERT_UNCERTAIN.search(summary)
+                or type(meta.get("potential_threat_level")) not in (int, float)
+                or finite_float(meta.get("potential_threat_level")) != 0
+                or sort_note(summary, 0, objects) not in {"delivery", "passer-by"}):
+            return None
+        return (events[0], review["id"], review["camera"], origin(binding), start, end,
+                tuple(sorted(zones)), summary.strip().rstrip(".") + ".")
+
+    def _prune_post_alert_reviews(self):
+        now = dt_util.utcnow()
+        self._post_alert_reviews = {
+            event: proof for event, proof in self._post_alert_reviews.items()
+            if timedelta(0) <= now - proof.accepted < POST_ALERT_REVIEW_AGE and proof.stamp == self._stamp()
+        }
+
+    def _forget_conflicting_post_alert_review(self, review, signature):
+        # A later conflicting report (even one held by the ordinary cooldown)
+        # must not leave an old benign review eligible for reuse.
+        events = (review.get("data") or {}).get("detections")
+        if isinstance(events, list):
+            for event in events:
+                if isinstance(event, str) and (proof := self._post_alert_reviews.get(event)) and proof.signature != signature:
+                    self._post_alert_reviews.pop(event, None)
+
+    def _remember_post_alert_review(self, signature, item, stamp):
+        from .security_events import CONF_EVENT_EVIDENCE
+        from .selftest import ACTIVE
+
+        rt = self._rt()
+        events = getattr(rt, "security_events", None)
+        shared = getattr(rt, "clip_analysis", None)
+        if (signature and not ACTIVE.get() and events is not None and events.on(CONF_EVENT_EVIDENCE)
+                and shared is not None and shared.enabled and not self.options.get(CONF_CLIP_WHOSE)
+                and self._opt(CONF_CLIP_SOURCE, SOURCES) == "frigate"
+                and not rt.speech.guest_mode and stamp == self._stamp()
+                and item.get("summary") == signature[-1] and not item.get("whose")):
+            self._prune_post_alert_reviews()
+            event = signature[0]
+            self._post_alert_reviews[event] = _PostAlertReview(signature, stamp, events.stamp(),
+                                                               shared.stamp(), dt_util.utcnow(), item)
+            while len(self._post_alert_reviews) > POST_ALERT_REVIEW_KEEP:
+                self._post_alert_reviews.pop(next(iter(self._post_alert_reviews)))
+
+    def post_alert_summary(self, camera, event_id, since):
+        """Reuse only accepted exact completed Frigate review inference, not clip evidence.
+
+        No new metadata or media request. Unknown scope always goes through the
+        existing clip review instead, and this path never authorises an alert or
+        suppresses its initial notification.
+        """
+        from .frigate_source import camera_source, origin
+        from .security_events import CONF_EVENT_EVIDENCE, safe_id
+        from .selftest import ACTIVE
+
+        rt = self._rt()
+        events = getattr(rt, "security_events", None)
+        shared = getattr(rt, "clip_analysis", None)
+        if (ACTIVE.get() or not safe_id(event_id) or not self.enabled or self._stopped
+                or self._opt(CONF_CLIP_SOURCE, SOURCES) != "frigate" or self.options.get(CONF_CLIP_WHOSE)
+                or events is None or not events.on(CONF_EVENT_EVIDENCE) or shared is None or not shared.enabled
+                or rt.speech.guest_mode or len(self.hass.config_entries.async_entries("frigate")) != 1):
+            return None
+        self._prune_post_alert_reviews()
+        proof = self._post_alert_reviews.get(event_id)
+        if proof is None or proof.event_stamp != events.stamp() or proof.share_stamp != shared.stamp():
+            return None
+        event, review_id, where, source, start, end, zones, summary = proof.signature
+        camera = camera.removeprefix("camera.")
+        binding = camera_source(self.hass, camera)
+        row = events.items.get(event_id)
+        if (event != event_id or where != camera or camera not in self.cameras()
+                or not binding or origin(binding) != source or start < since
+                or dt_util.utcnow().timestamp() - end > POST_ALERT_REVIEW_AGE.total_seconds()
+                or self.wanted({"camera": camera, "severity": "alert", "data": {"zones": list(zones)}})
+                or not any(item is proof.item for item in self.items)
+                or proof.item.get("review") != review_id or proof.item.get("summary") != summary
+                or not row or row.get("has_clip") is not True or row.get("camera") != camera
+                or row.get("origin") != source or row.get("start") != start or row.get("end") != end
+                or row.get("label") != "person" or tuple(sorted(row.get("zones") or [])) != zones
+                or not events.in_scope(row) or events.hidden_zones(camera).intersection(zones)
+                or row.get("feedback")):
+            return None
+        self._skip("post_alert_summary_reused")
+        return summary
+
     # ----- watching -----------------------------------------------------------------------
     async def async_watch(self, review: dict[str, Any], frigate_summary: bool = False, force: bool = False,
                           cover: bool = False) -> dict[str, Any]:
@@ -501,6 +638,9 @@ class ClipWatch:
             return {"skipped": "Frigate review source is ambiguous"}
         binding = camera_source(self.hass, camera)
         claimed = review.get("_sentient_origin")
+        post_alert_signature = self._post_alert_signature(review, binding) if frigate_summary else None
+        if frigate_summary:
+            self._forget_conflicting_post_alert_review(review, post_alert_signature)
 
         def current() -> bool:
             return ((claimed is None or claimed == origin(binding)) and not self._stopped and self.enabled and stamp == self._stamp()
@@ -620,7 +760,10 @@ class ClipWatch:
             self._last[camera] = now
         if not isinstance(answer, dict) or not isinstance(answer.get("summary"), str) or not answer["summary"].strip():
             return {"error": "no answer"}
-        return self._record(camera, start, event, review.get("id"), answer, event_bound=len(detections) == 1, cover=cover and not frigate_summary)
+        result = self._record(camera, start, event, review.get("id"), answer, event_bound=len(detections) == 1, cover=cover and not frigate_summary)
+        if post_alert_signature and not force:
+            self._remember_post_alert_review(post_alert_signature, result["recorded"], stamp)
+        return result
 
     async def _second_look(self, camera: str, start: float, end: float, event: str | None, note: str,
                            kind: str | None, current: Callable[[], bool], now: datetime, *, alone: bool) -> dict[str, Any]:

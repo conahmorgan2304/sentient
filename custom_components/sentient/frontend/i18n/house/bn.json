@@ -2421,5 +2421,16 @@
  "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.": "দরজা ও জানালা বাস্তব দেয়ালের অংশে নির্ভুলভাবে বসান, যাতে ওভারল্যাপ বা ঘরের খোলা সংযোগস্থল এড়ানো যায়।",
  "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.": "সেটআপ ডক্টর ব্যাখ্যা করে আপনার ভয়েস সেটআপের কোন অংশে ইন্টারনেট লাগতে পারে এবং কোন ডিভাইস আবার সংযোগ হারানোর ঝুঁকিতে রয়েছে।",
  "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "একই সম্পন্ন ছোট ক্লিপ সম্পর্কে নিরপেক্ষ প্রশ্নের জন্য সামঞ্জস্যপূর্ণ সম্পূর্ণ ক্যামেরা প্রমাণ পুনরায় ব্যবহার করুন।",
+ "Choose where to add steps": "সিঁড়ি বসানোর স্থান বেছে নিন",
+ "Choose a clear straight transition between two ground levels. The plan previews the stairs.": "ভূমির দুই স্তরের মধ্যে একটি খালি সোজা সংযোগ বেছে নিন। পরিকল্পনায় সিঁড়ির পূর্বরূপ দেখা যাবে।",
+ "Staircase position": "সিঁড়ির অবস্থান",
+ "Choose a transition": "সংযোগ বেছে নিন",
+ "Add stairs here": "এখানে সিঁড়ি যোগ করুন",
+ "No clear straight transition found. You can position steps manually.": "কোনো খালি সোজা সংযোগ পাওয়া যায়নি। হাতে সিঁড়ি বসাতে পারেন।",
+ "Trampoline": "ট্র্যাম্পোলিন",
+ "Garden swing": "বাগানের দোলনা",
+ "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.": "অটোমেশন পর্যালোচনায় রেকর্ড করা ট্রিগার এবং সংরক্ষিত, শেষ হওয়া ট্রেস আলাদা করে দেখানো হয়, আর প্রমাণ অসম্পূর্ণ বা পরিবর্তিত হলে তা চিহ্নিত করা হয়।",
+ "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.": "নির্দিষ্ট যন্ত্রের বিদ্যুৎক্ষমতা সম্পর্কে প্রশ্নের উত্তর স্থানীয়ভাবে দেওয়া হয় এবং উপযুক্ত পটভূমি পর্যালোচনায় যাচাই করা মিলে যাওয়া Frigate সারাংশ পুনরায় ব্যবহার করা হয়।",
+ "Preview and place garden steps at clear height transitions, and add a trampoline and garden swing.": "বাগানের উচ্চতার স্পষ্ট পরিবর্তনস্থলে ধাপগুলির পূর্বরূপ দেখে বসানো যায় এবং একটি ট্রাম্পোলিন ও বাগানের দোলনা যোগ করা যায়।",
  "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "হিট-কুল মোডে একটি মাত্র সেটিং জানানো থার্মোস্ট্যাট এখন স্থানীয়ভাবে সঠিক লক্ষ্য তাপমাত্রার রিডিং দেয়।"
 }

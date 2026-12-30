@@ -2421,5 +2421,16 @@
  "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.": "Placera dörrar och fönster exakt på faktiska väggavsnitt och undvik överlappningar och öppna rumsförbindelser.",
  "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.": "Installationsdoktorn förklarar vilka delar av röstkonfigurationen som kan behöva internet och vilka enheter som kan riskera ytterligare avbrott.",
  "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "Återanvänd kompatibla, fullständiga kamerabevis för neutrala frågor om samma avslutade korta klipp.",
+ "Choose where to add steps": "Välj var trappstegen ska läggas till",
+ "Choose a clear straight transition between two ground levels. The plan previews the stairs.": "Välj en fri, rak övergång mellan två marknivåer. Planen visar en förhandsvisning av trappan.",
+ "Staircase position": "Trappans placering",
+ "Choose a transition": "Välj en övergång",
+ "Add stairs here": "Lägg till trappa här",
+ "No clear straight transition found. You can position steps manually.": "Ingen fri, rak övergång hittades. Du kan placera trappan manuellt.",
+ "Trampoline": "Studsmatta",
+ "Garden swing": "Trädgårdsgunga",
+ "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.": "Automationsgranskningar skiljer mellan registrerade utlösningar och sparade spår från avslutade körningar och markerar ofullständiga eller ändrade belägg.",
+ "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.": "Besvara exakta frågor om apparaters effekt lokalt och återanvänd verifierade, matchande Frigate-sammanfattningar vid lämpliga bakgrundsgranskningar.",
+ "Preview and place garden steps at clear height transitions, and add a trampoline and garden swing.": "Förhandsgranska och placera trädgårdstrappsteg vid tydliga nivåskillnader och lägg till en studsmatta och en trädgårdsgunga.",
  "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Termostater som rapporterar ett enda börvärde i värme- och kylläget ger nu rätt lokal avläsning av måltemperaturen."
 }

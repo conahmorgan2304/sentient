@@ -2421,5 +2421,16 @@
  "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.": "Kapı ve pencereleri gerçek duvar bölümlerine hassas şekilde yerleştirin; üst üste binmelerden ve açık oda birleşimlerinden kaçının.",
  "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.": "Kurulum Doktoru ses kurulumunuzun hangi bölümlerinin internet gerektirebileceğini ve hangi cihazların yeniden kesinti riski taşıdığını açıklar.",
  "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "Tamamlanmış aynı kısa klip hakkında tarafsız sorular için uyumlu, eksiksiz kamera kanıtlarını yeniden kullanın.",
+ "Choose where to add steps": "Basamakların nereye ekleneceğini seç",
+ "Choose a clear straight transition between two ground levels. The plan previews the stairs.": "İki zemin seviyesi arasında boş ve düz bir geçiş seçin. Plan merdivenin önizlemesini gösterir.",
+ "Staircase position": "Merdiven konumu",
+ "Choose a transition": "Bir geçiş seç",
+ "Add stairs here": "Buraya merdiven ekle",
+ "No clear straight transition found. You can position steps manually.": "Boş ve düz bir geçiş bulunamadı. Basamakları elle yerleştirebilirsiniz.",
+ "Trampoline": "Trambolin",
+ "Garden swing": "Bahçe salıncağı",
+ "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.": "Otomasyon incelemeleri, kaydedilen tetiklemeleri saklanan sona ermiş çalışma izlerinden ayırır ve eksik ya da değişmiş kanıtları işaretler.",
+ "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.": "Cihazların tam elektrik gücüyle ilgili soruları yerel olarak yanıtlayın ve uygun arka plan incelemelerinde doğrulanmış, eşleşen Frigate özetlerini yeniden kullanın.",
+ "Preview and place garden steps at clear height transitions, and add a trampoline and garden swing.": "Belirgin yükseklik geçişlerinde bahçe basamaklarını önizleyip yerleştirin ve bir trambolin ile bahçe salıncağı ekleyin.",
  "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Isıtma ve soğutma modunda tek bir ayar bildiren termostatlar artık doğru hedef sıcaklık değerini yerel olarak sağlıyor."
 }

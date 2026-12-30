@@ -10,7 +10,7 @@ import { INDOORS, OUTDOORS } from "./sentient-dashboard-house-machines.js";
 import { COLOURS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual } from "./sentient-dashboard-house-furniture.js";
 import { candidates, canWork, choices, linksOf, metersOf, starters, sunAt } from "./sentient-dashboard-house-live.js";
 import { followed, inLens, lineUp, listen } from "./sentient-dashboard-house-people.js";
-import { MAX_CORNERS, validOutline, cornersOf, flightsOf, gardenSection, forgetGround, groundOf, holds, inShape, outlineOf, railsOf, sideAt, split, waysOf } from "./sentient-dashboard-house-ground.js";
+import { MAX_CORNERS, validOutline, cornersOf, flightsOf, gardenSection, forgetGround, groundOf, holds, inShape, outlineOf, railsOf, sideAt, split, stepChoices, waysOf } from "./sentient-dashboard-house-ground.js";
 import { EDITOR_CSS, useFont } from "./sentient-dashboard-house-style.js";
 const KINDS = [
   ["kitchen", "Kitchen"],
@@ -159,6 +159,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     swap = false,
     cornerRoom = null,
     chosenCorner = null,
+    stepPicking = null,
     follow = true,
     undo = [],
     redo = [],
@@ -325,6 +326,23 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     const select = levels.length>1 ? `<label>Select garden level<select data-level-host>${levels.map((q,i)=>`<option value="${esc(q.id)}" ${q===r?"selected":""} data-no-i18n>${q.of ? i+" · " : esc(q.name)+" · "}${signed(yardUp(q))}</option>`).join("")}</select></label>` : "";
     const add = P.rooms.length<60 ? `<details><summary>Place a level precisely</summary><p>Choose a connected section of this outline and set its height. You can still edit its corners afterwards.</p><div class="nums"><label>Side of the outline<select data-level-side><option value="N">Front</option><option value="S">Back</option><option value="W">Left</option><option value="E">Right</option></select></label><label>Share of its width or depth (%)<input type="number" min="5" max="95" step="1" data-level-percent value="50"></label><label>New ground height (m)<input type="number" min="-3" max="3" step="0.05" data-level-height value="${nextLevel(r)}"></label></div><div class="row"><button data-e="precise-level">Add level</button></div></details>` : "";
     return select+add;
+  }
+  function stepControls(r) {
+    if (P.items.length>=400 || (!here().some((q)=>q.out&&base(q)===base(r)&&yardUp(q)!==yardUp(r))&&!stepPicking)) return "";
+    if (stepPicking?.id!==r.id) return '<div class="row"><button data-e="choose-step">Choose where to add steps</button></div>';
+    stepPicking.choices=stepChoices(P,f,base(r).id,ground());
+    stepPicking.index=null;
+    return stepPicking.choices.length ? `<p>Choose a clear straight transition between two ground levels. The plan previews the stairs.</p><label>Staircase position<select data-step-choice><option value="">Choose a transition</option>${stepPicking.choices.map((q,i)=>`<option value="${i}" data-no-i18n>${i+1} · ${signed(q.low)} → ${signed(q.high)}</option>`).join("")}</select></label><div class="row"><button data-e="place-step" disabled>Add stairs here</button><button data-e="cancel-step">Cancel</button></div>` : '<p>No clear straight transition found. You can position steps manually.</p><div class="row"><button data-e="cancel-step">Cancel</button></div>';
+  }
+  function placeStep() {
+    const choice=stepPicking?.choices[stepPicking.index];
+    if(!choice||P.items.length>=400) return;
+    const r=byId(stepPicking.id), fresh=r&&stepChoices(P,f,base(r).id,ground()).find((q)=>q.low===choice.low&&q.high===choice.high&&q.r.every((v,i)=>v===choice.r[i]));
+    if(!fresh) {panel();draw();return;}
+    act(()=>{
+      const id="x"+uid();P.items.push({id,name:"Steps",kind:"steps",f,r:choice.r});
+      mode="things";sel={t:"item",id};stepPicking=null;
+    });
   }
   /* new steps go where higher and lower ground meet: against the middle of the longest such edge without any */
   function stepSpot(w, d) {
@@ -982,6 +1000,8 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if (cur && sel.t === "camera" && marks(cur)) for (const [i, row] of marks(cur).rows.entries()) g += `<g transform="translate(${X(row.p[0]).toFixed(1)} ${Y(row.p[1]).toFixed(1)})" class="stood"><circle r="11"/><text y="4.5" data-no-i18n>${i + 1}</text></g>`;
     if (Number.isFinite(P.north) && mode === "rooms" && wants("sun")) g += compass(W - 46, V - 58);
     q$("[data-e=fit]").hidden = fit;
+    const step=stepPicking?.choices[stepPicking.index];
+    if(step&&mode==="rooms"&&cur?.id===stepPicking.id) g+=box(step.r,"it sel",'data-step-preview="" style="stroke-dasharray:5 3;pointer-events:none"');
     svg.innerHTML = `${h}${g}<text x="${W / 2}" y="17" class="way">Front of the house</text><text x="${W / 2}" y="${V - 8}" class="way">Back of the house</text>`;
   }
 
@@ -1248,6 +1268,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     const o = find(sel);
     if (cornerRoom !== o?.id || mode !== "rooms") cornerRoom = null;
     if (chosenCorner?.id !== o?.id || mode !== "rooms") chosenCorner = null;
+    if(stepPicking?.id!==o?.id||mode!=="rooms") stepPicking=null;
     const [loose, unlit] = [
         [stock.cameras, P.cameras],
         [stock.lamps, P.lamps],
@@ -1281,7 +1302,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         o.of
           ? ""
           : `<div class="nums"><label>Home Assistant area<select data-s="area"><option value="">None</option>${areas.map(([id, n]) => `<option value="${esc(id)}" ${id === o.area ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label><label>Furnished as<select data-s="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === o.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>`
-      }${mains.length ? `<div class="nums"><label>Part of<select data-s="of"><option value="">A garden of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div>` : ""}${levelControls(o)}${o.of ? "" : lightsHere(base(o))}`;
+      }${mains.length ? `<div class="nums"><label>Part of<select data-s="of"><option value="">A garden of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div>` : ""}${levelControls(o)}${stepControls(o)}${o.of ? "" : lightsHere(base(o))}`;
     } else if (sel.t === "room") {
       const [a, b, c, d] = o.r,
         mains = P.rooms.filter((r) => !r.of && r !== o && r.f === o.f && !r.out);
@@ -1937,6 +1958,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       mark();
       setNum(k, k === "wide" || k === "wide2" || k === "north" ? v + d * 5 : ["tilt", "aim", "tilt2", "aim2"].includes(k) ? v + d * 2 : Math.round((v + d * (k === "far" ? 0.5 : 0.1)) * 20) / 20);
       commit();
+      if(stepPicking) {panel();return draw();}
       const i = q$(`[data-v=${k}]`);
       if (k === "north") {
         panel();
@@ -2108,6 +2130,9 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
           fit = true;
         });
       },
+      "choose-step": () => { const top=q$("#e-panel").scrollTop;stepPicking={id:o.id,choices:[],index:null};panel();q$("#e-panel").scrollTop=top;draw(); },
+      "cancel-step": () => {stepPicking=null;panel();draw();},
+      "place-step": placeStep,
       steps: () =>
         act(() => {
           const id = "x" + uid();
@@ -2346,6 +2371,12 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       mark();
       P.outside = { ...P.outside, [x.dataset.brush]: { ...P.outside[x.dataset.brush], colour: x.value } };
       return commit();
+    }
+    if (x.dataset.stepChoice !== undefined) {
+      if(!stepPicking) return;
+      stepPicking.index=x.value===""?null:+x.value;
+      q$("[data-e=place-step]").disabled=!stepPicking.choices[stepPicking.index];
+      return draw();
     }
     if (x.dataset.levelHost !== undefined) {
       const r=byId(x.value);

@@ -21,7 +21,7 @@ from typing import Any
 from homeassistant.helpers import area_registry, entity_registry
 from homeassistant.util import dt as dt_util
 
-from . import room_heating_history as heating
+from . import power_facts, room_heating_history as heating
 from .const import CONF_HEATING_ENTITIES, CONF_OUTDOOR_AREAS
 from .door_history import WRAPPERS, active_recorder, history_origin
 from .entity_names import text_aliases
@@ -236,6 +236,15 @@ _OTHER_SETTING = re.compile(r"\b(?:schedule|timer|program|automation|preset|mode
 _GENERIC_HEATING = frozenset({"heating", "central heating", "thermostat", "boiler"})
 _ROOM_HEATING = re.compile(r"(?:heating|thermostat) in (?:the )?(?P<room>[\w' ]{1,40})")
 
+# A present measured electrical power reading, not energy in kWh, cost, a
+# typical consumption estimate or a claim that a particular appliance is on.
+_POWER_READING = re.compile(
+    r"(?:how (?:much power|many watts) is (?:(?:the|my|our) )?(?P<draw>[\w' ]{1,48}?) (?:using|drawing|pulling)"
+    r"|what is (?:the )?(?:current )?power(?: (?:draw|reading|usage|consumption))? (?:of|for|on) "
+    r"(?:(?:the|my|our) )?(?P<of>[\w' ]{1,48}?)"
+    r"|what is (?:(?:the|my|our) )?(?P<own>[\w' ]{1,48}?)'s (?:current )?power(?: (?:draw|reading|usage|consumption))?)"
+    r"(?: right now| now| at the moment)?"
+)
 _CONDITION_TIME = re.compile(r"\b(?:tomorrow|next|later|earlier|before|after|usually|average|forecast)\b")
 _TEMP_AT = re.compile(rf"(?:what|how (?:warm|cold|hot)) was (?:the (?:temperature|temp) (?:in|of) )?(?:the )?(?P<name>[\w' ]{{1,40}}?)(?: temperature)? at (?P<at>{_CLOCK})")
 _TEMP_GOT = re.compile(r"how (?P<how>cold|cool|warm|hot) (?:did|has) (?:the )?(?P<name>[\w' ]{1,40}?) (?:get|got|gotten)(?: to)?")
@@ -357,6 +366,11 @@ def _core(core: str, when: str) -> Question | None:
         if when or (kind == "light") != (match["verb"] == "on"):
             return None
         return Question("list", kind, match["verb"], other="many" if match["many"] else "any" if match["any"] else "which")
+    if match := _POWER_READING.fullmatch(core):
+        name = match["draw"] or match["of"] or match["own"]
+        if when or _CONDITION_TIME.search(name) or name in power_facts._GENERIC:
+            return None
+        return Question("current_power", name, current=True)
     if match := _TARGET_TEMP.fullmatch(core):
         name = match["name"] or match["target"]
         if (when or _CONDITION_TIME.search(name) or _OTHER_SETTING.search(name)
@@ -406,7 +420,7 @@ _THAN = re.compile(r"(?:is|was) (?:that|it) (?P<how>more|less|fewer|longer|short
 def follow_up(text: str, prior: Question) -> Question | None:
     """A short question that only makes sense after *prior*."""
     asked = clean(text)
-    if not 0 < len(asked) <= 90 or prior.kind in ("room_conditions", "thermostat_target"):
+    if not 0 < len(asked) <= 90 or prior.kind in ("room_conditions", "thermostat_target", "current_power"):
         return None  # only explicit named current conditions, not a carried request for a different measure
     if match := _THAN.fullmatch(re.sub(r" than (?:it was )?yesterday$", "", asked)):
         if not asked.endswith("yesterday") or prior.kind not in ("count", "did", "long", "more", "longer") or prior.window != "today":
@@ -417,7 +431,7 @@ def follow_up(text: str, prior: Question) -> Question | None:
     if _LAST_TIME.fullmatch(asked):
         return Question("last", prior.subject, prior.change) if prior.kind in ("count", "did", "last", "more") else None
     whole = requested(asked)
-    if whole is not None and whole.kind in ("room_conditions", "thermostat_target"):
+    if whole is not None and whole.kind in ("room_conditions", "thermostat_target", "current_power"):
         return None  # an explicit new reading is not a continuation of an earlier history/count question
     if whole is not None and whole.subject in _PRONOUN:
         if (whole.kind in _TEMPERATURES) != (prior.kind in _TEMPERATURES):
@@ -1107,6 +1121,8 @@ async def async_answer(hass, rt, q: Question, context, device_id=None, satellite
     now = dt_util.utcnow()
     if q.kind == "list":
         said = _answer_list(hass, rt, q, readable)
+    elif q.kind == "current_power":
+        said = power_facts.answer(hass, rt, q.subject, readable, now)
     elif q.kind == "thermostat_target":
         said = _answer_thermostat_target(hass, rt, q, readable, now)
     elif q.kind == "room_conditions":

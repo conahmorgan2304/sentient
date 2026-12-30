@@ -2421,5 +2421,16 @@
  "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.": "Đặt cửa ra vào và cửa sổ chính xác trên những đoạn tường thực tế, tránh chồng lấn và các mối nối phòng đang mở.",
  "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.": "Trình chẩn đoán thiết lập giải thích những phần nào trong cấu hình giọng nói có thể cần internet và thiết bị nào có nguy cơ gặp sự cố lần nữa.",
  "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "Tái sử dụng bằng chứng camera đầy đủ, tương thích cho các câu hỏi trung lập về cùng một đoạn video ngắn đã kết thúc.",
+ "Choose where to add steps": "Chọn nơi thêm bậc thang",
+ "Choose a clear straight transition between two ground levels. The plan previews the stairs.": "Chọn một đoạn chuyển tiếp thẳng và trống giữa hai cao độ mặt đất. Sơ đồ hiển thị trước cầu thang.",
+ "Staircase position": "Vị trí cầu thang",
+ "Choose a transition": "Chọn đoạn chuyển tiếp",
+ "Add stairs here": "Thêm cầu thang tại đây",
+ "No clear straight transition found. You can position steps manually.": "Không tìm thấy đoạn chuyển tiếp thẳng và trống. Bạn có thể đặt bậc thang thủ công.",
+ "Trampoline": "Bạt nhún",
+ "Garden swing": "Xích đu sân vườn",
+ "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.": "Việc rà soát tự động hoá phân biệt các lần kích hoạt đã ghi nhận và dấu vết lưu lại của các lượt chạy đã kết thúc, đồng thời đánh dấu bằng chứng chưa đầy đủ hoặc đã thay đổi.",
+ "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.": "Trả lời cục bộ các câu hỏi về công suất điện chính xác của thiết bị và dùng lại các bản tóm tắt Frigate phù hợp đã được xác minh cho các lần rà soát nền đủ điều kiện.",
+ "Preview and place garden steps at clear height transitions, and add a trampoline and garden swing.": "Xem trước và đặt bậc thềm trong vườn ở những chỗ chuyển độ cao rõ ràng, đồng thời thêm bạt nhún và xích đu sân vườn.",
  "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Bộ điều nhiệt báo cáo một giá trị cài đặt duy nhất ở chế độ sưởi và làm mát nay cung cấp chính xác số đo nhiệt độ mục tiêu ngay trên hệ thống cục bộ."
 }

@@ -2421,5 +2421,16 @@
  "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.": "Platziere Türen und Fenster präzise auf tatsächlichen Wandabschnitten und vermeide Überlappungen und offene Raumverbindungen.",
  "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.": "Der Einrichtungsdoktor erklärt, welche Teile deiner Spracheinrichtung möglicherweise Internet benötigen und bei welchen Geräten ein weiterer Ausfall droht.",
  "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "Verwende kompatible, vollständige Kamerabelege für neutrale Fragen zum selben abgeschlossenen Kurzclip erneut.",
+ "Choose where to add steps": "Ort für die Stufen auswählen",
+ "Choose a clear straight transition between two ground levels. The plan previews the stairs.": "Wähle einen freien geraden Übergang zwischen zwei Geländehöhen. Der Plan zeigt eine Vorschau der Stufen.",
+ "Staircase position": "Treppenposition",
+ "Choose a transition": "Übergang auswählen",
+ "Add stairs here": "Hier Stufen hinzufügen",
+ "No clear straight transition found. You can position steps manually.": "Kein freier gerader Übergang gefunden. Du kannst Stufen manuell platzieren.",
+ "Trampoline": "Trampolin",
+ "Garden swing": "Gartenschaukel",
+ "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.": "Automatisierungsprüfungen unterscheiden aufgezeichnete Auslösungen von gespeicherten Ablaufspuren mit abgeschlossenem Lauf und kennzeichnen unvollständige oder veränderte Nachweise.",
+ "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.": "Genaue Fragen zur Leistungsaufnahme von Geräten werden lokal beantwortet, und überprüfte passende Frigate-Zusammenfassungen werden für geeignete Hintergrundprüfungen wiederverwendet.",
+ "Preview and place garden steps at clear height transitions, and add a trampoline and garden swing.": "Gartenstufen an klaren Höhenübergängen in der Vorschau prüfen und platzieren sowie ein Trampolin und eine Gartenschaukel hinzufügen.",
  "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Thermostate, die im Heiz- und Kühlmodus einen einzigen Sollwert melden, liefern nun lokal den korrekten Zieltemperaturwert."
 }

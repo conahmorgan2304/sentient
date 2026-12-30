@@ -2421,5 +2421,16 @@
  "Position doors and windows precisely on real wall sections, avoiding overlaps and open room joins.": "Posicione portas e janelas com precisão em troços reais de parede, evitando sobreposições e ligações abertas entre secções das divisões.",
  "Setup Doctor explains which parts of your voice setup may need internet, and which devices may be at risk of another outage.": "O Doutor da configuração explica que partes da sua configuração de voz poderão precisar de Internet e que dispositivos poderão estar em risco de uma nova interrupção.",
  "Reuse compatible complete camera evidence for neutral questions about the same finished short clip.": "Reutilize evidências completas e compatíveis das câmaras para perguntas neutras sobre o mesmo vídeo curto já terminado.",
+ "Choose where to add steps": "Escolher onde adicionar degraus",
+ "Choose a clear straight transition between two ground levels. The plan previews the stairs.": "Escolha uma transição direita e desimpedida entre dois níveis do terreno. A planta apresenta uma pré-visualização da escada.",
+ "Staircase position": "Posição da escada",
+ "Choose a transition": "Escolher uma transição",
+ "Add stairs here": "Adicionar escada aqui",
+ "No clear straight transition found. You can position steps manually.": "Não foi encontrada uma transição direita e desimpedida. Pode posicionar os degraus manualmente.",
+ "Trampoline": "Trampolim",
+ "Garden swing": "Baloiço de jardim",
+ "Automation reviews distinguish recorded triggers from retained terminal traces and flag incomplete or changed evidence.": "As revisões de automatizações distinguem os acionamentos registados dos rastos guardados de execuções terminadas e assinalam evidências incompletas ou alteradas.",
+ "Answer exact appliance power questions locally and reuse verified matching Frigate summaries for eligible background review.": "Responda localmente a perguntas sobre a potência elétrica exata dos aparelhos e reutilize os resumos correspondentes e verificados do Frigate nas revisões em segundo plano elegíveis.",
+ "Preview and place garden steps at clear height transitions, and add a trampoline and garden swing.": "Pré-visualize e coloque degraus no jardim em transições claras de altura e adicione um trampolim e um baloiço de jardim.",
  "Thermostats that report a single setting in heat-cool mode now give the correct local target reading.": "Os termóstatos que comunicam uma única definição no modo de aquecimento e arrefecimento fornecem agora a leitura local correta da temperatura pretendida."
 }

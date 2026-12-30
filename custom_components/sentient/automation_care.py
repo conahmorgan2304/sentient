@@ -1,8 +1,8 @@
 """Look after the automation changes people ask Sentient for.
 
 Before the yes: does this pull against one that's already there, or repeat it? After it: what was replaced is kept so it
-can be put back exactly ("put that change back"), and a week later the Timeline says how often it ran and whether anyone
-kept switching things back. Plain rules throughout. Locks, alarms, scripts and commands can't be reached: the check in
+can be put back exactly ("put that change back"), and a week later the Timeline compares retained trace metadata and observed triggers,
+without pretending to know whether any device command worked. Plain rules throughout. Locks, alarms, scripts and commands can't be reached: the check in
 `skills.async_check_automation` refuses those before any of this.
 
 Settings → Automations: "Look after automation changes" (on by default). Off: no clash check, no trial of an edit, no undo
@@ -202,23 +202,62 @@ class AutomationCare:
                           if tried["ok"] else {"not_rehearsed": tried["why"]})}
 
     # ----- after it ---------------------------------------------------------------------------
-    def changed(self, item_id: str, alias: str, before: dict[str, Any], after: dict[str, Any]) -> None:
+    async def async_before_edit(self, item_id: str, fingerprint: str) -> dict[str, Any] | None:
+        """Read a bounded pre-edit sample, after confirmation and without executing anything."""
+        from .automation_receipt import sample, unknown
+        from .automation_review import async_read
+        from .skills import automation_fingerprint
+
+        rt = self._rt()
+        if not self.enabled or rt is None or rt.speech.guest_mode:
+            return None
+        generation = (getattr(rt.speech, "_privacy_generation", 0), getattr(rt.speech, "_guest_generation", 0))
+        end = dt_util.utcnow()
+        start = end - LOOK_BACK
+        try:
+            config = await async_read(self.hass, item_id)
+            if config is None or automation_fingerprint(config) != fingerprint:
+                return unknown("the earlier editor fingerprint could not be confirmed", start, end)
+        except Exception:  # noqa: BLE001 - read-only evidence must not block an approved edit
+            return unknown("the earlier editor fingerprint could not be checked", start, end)
+        if (not self.enabled or self._rt() is not rt or rt.speech.guest_mode
+                or generation != (getattr(rt.speech, "_privacy_generation", 0), getattr(rt.speech, "_guest_generation", 0))):
+            return None
+        return {**sample(self.hass, item_id, start, end), "editor_fingerprint": fingerprint,
+                "per_trace_revision_verified": False}
+
+    def changed(self, item_id: str, alias: str, before: dict[str, Any], after: dict[str, Any],
+                baseline: dict[str, Any] | None = None) -> dict[str, Any] | None:
         from .skills import automation_fingerprint
 
         if self.enabled:
             for item in self._waiting():
                 if item["data"].get("automation") == item_id:
                     item["outcome"] = "it was changed again"  # the week starts over with this one
-            self.ideas.record("automation_edit", f"Changed the automation “{alias}”", {"automation": item_id, "ran": 0},
+            self.ideas.record("automation_edit", f"Changed the automation “{alias}”",
+                              {"automation": item_id, "ran": 0, "trace_review": {"before": baseline}},
                               {"automation": item_id, "config": deepcopy(before),
                                "fingerprint": automation_fingerprint({"id": item_id, **after})})
+            return self.ideas.done[-1]
+        return None
 
-    def made(self, item_id: str | None, alias: str, after: dict[str, Any]) -> None:
+    def activated(self, item: dict[str, Any] | None, activation: dict[str, Any]) -> None:
+        """Keep the reload receipt; acceptance alone is not proof of running successfully."""
+        if item is not None and any(current is item for current in self.ideas.done):
+            review = item["data"]["trace_review"]
+            review["loaded"] = activation.get("loaded") is True
+            review["review_from"] = dt_util.utcnow().isoformat()
+            self.ideas._save()
+
+    def made(self, item_id: str | None, alias: str, after: dict[str, Any],
+             activation: dict[str, Any] | None = None) -> None:
         from .skills import automation_fingerprint
 
         if self.enabled and item_id:
-            self.ideas.record("automation_new", f"Made the automation “{alias}”", {"automation": item_id, "ran": 0},
+            self.ideas.record("automation_new", f"Made the automation “{alias}”",
+                              {"automation": item_id, "ran": 0, "trace_review": {"before": None}},
                               {"automation": item_id, "fingerprint": automation_fingerprint({"id": item_id, **after})})
+            self.activated(self.ideas.done[-1], activation or {})
 
     async def _put_back(self, undo: dict[str, Any]) -> dict[str, Any]:
         from .self_repair import async_put_back_automation
@@ -241,50 +280,79 @@ class AutomationCare:
 
     @callback
     def _ran(self, event: Event) -> None:
+        rt = self._rt()
+        if not self.enabled or rt is None or rt.speech.guest_mode:
+            return
         waiting = self._waiting()
         if not waiting:
             return
         state = self.hass.states.get(event.data.get("entity_id") or "")
         item_id = state.attributes.get("id") if state else None
         for item in waiting:
-            if item_id is not None and item["data"].get("automation") == item_id:
-                item["data"]["ran"] = item["data"].get("ran", 0) + 1
+            data = item["data"]
+            if item_id is None or data.get("automation") != item_id:
+                continue
+            review = data.get("trace_review") or {}
+            start = dt_util.parse_datetime(review.get("review_from") or "")
+            if (review.get("loaded") is True and start is not None
+                    and start <= event.time_fired < start + LOOK_BACK):
+                data["ran"] = data.get("ran", 0) + 1
                 self.ideas._save()
 
     async def async_look_back(self, _now: datetime | None = None) -> None:
-        """Say once, a week on, how a change has gone."""
-        if not self.enabled:
+        """Report retained observations a week on, not assumed successful device actions."""
+        from .automation_receipt import describe, sample, unique_loaded, unknown
+        from .automation_review import async_read
+        from .skills import automation_fingerprint
+
+        rt = self._rt()
+        if not self.enabled or rt is None or rt.speech.guest_mode:
             return
+        generation = (getattr(rt.speech, "_privacy_generation", 0), getattr(rt.speech, "_guest_generation", 0))
         now = dt_util.utcnow()
         for item in self._waiting():
             made = dt_util.parse_datetime(item["time"])
-            if made is None or now - made < LOOK_BACK:
+            data = item["data"]
+            review = data.get("trace_review")
+            start = dt_util.parse_datetime((review or {}).get("review_from") or "") or made
+            if made is None or start is None or now - start < LOOK_BACK:
                 continue
-            state = next((s for s in self.hass.states.async_all("automation")
-                          if s.attributes.get("id") == item["data"].get("automation")), None)
-            if state is None:
-                outcome = "it isn't there any more"
+            end = start + LOOK_BACK
+            identity = data.get("automation")
+            fingerprint = (item.get("undo") or {}).get("fingerprint")
+            matched = False
+            if review is None or review.get("loaded") is not True:
+                after = unknown("the approved automation's reload was not verified", start, end)
+            elif not isinstance(identity, str) or not unique_loaded(self.hass, identity):
+                after = unknown("automation missing or ambiguous", start, end)
             else:
-                ran = item["data"].get("ran", 0)
-                times = "once" if ran == 1 else f"{ran} times"
-                outcome = f"it ran {times} in its first week" if ran else "it hasn't run in its first week"
-                if ran and (back := await self._reversed(state.name, made)) is not None:
-                    outcome += ("; nobody switched anything back" if not back else
-                                f"; someone switched it back {'once' if back == 1 else f'{back} times'}")
-                    if back and back * 2 >= ran:
-                        outcome += ", so it may need changing"
+                try:
+                    config = await async_read(self.hass, identity)
+                    matched = bool(config is not None and fingerprint and automation_fingerprint(config) == fingerprint)
+                except Exception:  # noqa: BLE001 - missing editor evidence is unknown, not success
+                    config = None
+                if not matched:
+                    after = unknown("the current editor fingerprint differs or could not be checked", start, end)
+                else:
+                    after = sample(self.hass, identity, start, end)
+            # The item could have been edited, undone, disabled or forgotten while
+            # the file was being read. Never restore a stale result.
+            if (not self.enabled or self._rt() is not rt or rt.speech.guest_mode
+                    or generation != (getattr(rt.speech, "_privacy_generation", 0), getattr(rt.speech, "_guest_generation", 0))
+                    or not any(current is item for current in self._waiting())):
+                continue
+            if review is None:
+                review = data["trace_review"] = {"before": None}
+            review.update(after=after, editor_fingerprint_verified=matched,
+                          approved_fingerprint=fingerprint,
+                          per_trace_revision_verified=False, checked=now.isoformat())
+            prior = review.get("before")
+            trigger_count = data.get("ran", 0) if review.get("loaded") is True and matched else None
+            outcome = (f"Trigger events observed by Sentient: {trigger_count}; " if trigger_count is not None
+                       else "trigger coverage not verified; ")
+            outcome += (f"before: {describe(prior)}; after: {describe(after)}. "
+                        "Only retained traces are counted. A finished trace does not establish that devices changed; "
+                        "individual trace configuration revisions and complete week coverage are unverified.")
             item["outcome"] = outcome
             self.ideas._note(f"A week on: {item['change'][0].lower()}{item['change'][1:]}", outcome)
             self.ideas._save()
-
-    async def _reversed(self, name: str, since: datetime) -> int | None:
-        from .adapt import acts
-
-        ledger = getattr(getattr(self._rt(), "brain", None), "ledger", None)
-        if ledger is None or not ledger.enabled:
-            return None
-        try:
-            rows = await ledger.async_changes(since=since.timestamp(), limit=200_000)
-        except Exception:  # noqa: BLE001 - can't tell
-            return None
-        return sum(a["put_back"] for a in acts(reversed(rows)) if a["cause"] == "automation" and a["who"] == name)

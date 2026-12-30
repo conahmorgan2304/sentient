@@ -153,8 +153,9 @@ async def test_a_week_later_it_says_how_often_it_ran_and_whether_anyone_undid_it
     freezer.tick(timedelta(days=1, minutes=5))
     await rt.automation_care.async_look_back()
     done = rt.ideas.done[-1]
-    assert "ran 3 times" in done["outcome"]
-    assert any("ran 3 times" in str(row) for row in rt.timeline.items)
+    assert "Trigger events observed by Sentient: 3" in done["outcome"]
+    assert "after: not verified" in done["outcome"]
+    assert any("Trigger events observed by Sentient: 3" in str(row) for row in rt.timeline.items)
     before = len(rt.timeline.items)
     await rt.automation_care.async_look_back()
     assert len(rt.timeline.items) == before  # said once
@@ -215,4 +216,99 @@ async def test_preview_reports_shared_dependencies_and_changed_references_withou
     [shared] = impact["related_automations"]
     assert shared["automation"] == "automation.porch_on"
     assert shared["shared_before"] == [PORCH] and shared["shared_after"] == []
+    assert await saved() == [ON, OFF]
+
+
+async def test_confirmed_edit_compares_real_retained_trace_metadata_without_dispatching_at_review(hass, house, freezer):
+    from homeassistant.components.trace.const import DATA_TRACE
+
+    rt, say, saved = house
+    entity = "automation.porch_off"
+    # A real Home Assistant trace from a test-only, mocked service.
+    await hass.services.async_call("automation", "trigger", {"entity_id": entity}, blocking=True)
+    await hass.async_block_till_done()
+    assert hass.data[DATA_TRACE].get("automation.porch_off")
+    freezer.tick(timedelta(seconds=1))
+    await say(EditAutomationTool(), **EDIT)
+    assert (await say(EditAutomationTool(), yes=True, **EDIT, confirm=True))["saved"]
+    record = rt.ideas.done[-1]
+    assert record["data"]["trace_review"]["before"]["finished"] == 1
+    freezer.tick(timedelta(seconds=1))
+    await hass.services.async_call("automation", "trigger", {"entity_id": entity}, blocking=True)
+    await hass.async_block_till_done()
+    # Drain unrelated scheduled automation ticks caused by advancing the clock
+    # before checking that the review itself never dispatches.
+    rt.automation_care.async_stop()
+    rt.thinker.async_stop()
+    freezer.tick(timedelta(days=7))
+    await hass.async_block_till_done()
+    assert record["outcome"] is None
+    before_file = await saved()
+    from unittest.mock import patch, AsyncMock
+
+    with patch.object(type(hass.services), "async_call", AsyncMock()) as dispatch:
+        await rt.automation_care.async_look_back()
+    dispatch.assert_not_awaited()
+    review = record["data"]["trace_review"]
+    assert review["editor_fingerprint_verified"]
+    assert review["approved_fingerprint"] == record["undo"]["fingerprint"]
+    assert review["after"]["finished"] == 1
+    assert not review["per_trace_revision_verified"]
+    assert "does not establish that devices changed" in record["outcome"]
+    assert await saved() == before_file
+
+
+async def test_manual_editor_change_makes_later_trace_review_unknown(hass, house, freezer):
+    rt, say, saved = house
+    await say(EditAutomationTool(), **EDIT)
+    assert (await say(EditAutomationTool(), yes=True, **EDIT, confirm=True))["saved"]
+    record = rt.ideas.done[-1]
+    rows = await saved()
+    rows[1]["alias"] = "changed separately"
+    await hass.async_add_executor_job(Path(hass.config.path("automations.yaml")).write_text, dump(rows))
+    freezer.tick(timedelta(days=7, seconds=1))
+    await rt.automation_care.async_look_back()
+    review = record["data"]["trace_review"]
+    assert not review["editor_fingerprint_verified"] and review["after"]["status"] == "unknown"
+    assert "fingerprint differs" in review["after"]["reason"]
+    assert "trigger coverage not verified" in record["outcome"]
+    assert await saved() == rows
+
+
+
+async def test_new_automation_receipt_has_no_before_sample_and_keeps_undo(hass, house, freezer):
+    rt, say, saved = house
+    new = {k: v for k, v in light("Hall on", "19:00:00", "on", HALL).items() if k != "id"}
+    await say(CreateAutomationTool(), **new)
+    made = await say(CreateAutomationTool(), yes=True, **new, confirm=True)
+    assert made["saved"]
+    record = rt.ideas.done[-1]
+    assert record["data"]["trace_review"]["before"] is None
+    assert record["data"]["trace_review"]["loaded"] is True
+    assert record["undo"]["fingerprint"]
+    rt.automation_care.async_stop()
+    freezer.tick(timedelta(days=7, seconds=1))
+    await rt.automation_care.async_look_back()
+    assert record["data"]["trace_review"]["after"]["status"] == "unknown"
+    assert "before: not verified" in record["outcome"]
+    assert (await rt.ideas.async_undo())["changed"]
+    assert await saved() == [ON, OFF]
+
+
+async def test_failed_reload_keeps_undo_but_does_not_claim_trace_verification(hass, house, freezer):
+    from unittest.mock import patch, AsyncMock
+
+    rt, say, saved = house
+    await say(EditAutomationTool(), **EDIT)
+    with patch("custom_components.sentient.skills.async_activate", AsyncMock(return_value={"loaded": False, "active": False})):
+        result = await say(EditAutomationTool(), yes=True, **EDIT, confirm=True)
+    assert result["saved"] and not result["loaded"]
+    record = rt.ideas.done[-1]
+    assert record["data"]["trace_review"]["loaded"] is False and record["undo"]["fingerprint"]
+    rt.automation_care.async_stop()
+    freezer.tick(timedelta(days=7, seconds=1))
+    await rt.automation_care.async_look_back()
+    assert record["data"]["trace_review"]["after"]["status"] == "unknown"
+    assert "reload was not verified" in record["outcome"]
+    assert (await rt.ideas.async_undo())["changed"]
     assert await saved() == [ON, OFF]

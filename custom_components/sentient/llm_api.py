@@ -1898,7 +1898,7 @@ class CreateAutomationTool(_Tool):
         if saved.get("saved"):
             rt.timeline.add("mode", f"New automation: {a['alias']}", describe_automation(config))
             if rt.automation_care is not None:
-                rt.automation_care.made(saved.get("id"), a["alias"], config)
+                rt.automation_care.made(saved.get("id"), a["alias"], config, saved)
         return saved
 
 
