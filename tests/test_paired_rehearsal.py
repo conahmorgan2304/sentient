@@ -14,6 +14,15 @@ from tests.test_history_stats import _record, row
 from tests.test_thinker import at
 
 
+@pytest.fixture(autouse=True)
+def midday(freezer):
+    """Pin the historical window before HA starts, as conftest does for timed tests.
+
+    In the evening, the proposed 18:05 trigger can have an extra observation
+    today while the original 23:00 trigger has not happened.
+    """
+
+
 def _expose_porch(hass):
     hass.states.async_remove(PORCH)
     entry = entity_registry.async_get(hass).async_get_or_create(
@@ -39,7 +48,8 @@ async def test_actual_edit_compares_one_read_and_leaves_file_and_services_alone(
     pair = asked["paired_rehearsal"]
     assert pair["original"]["runs"] and pair["proposed"]["runs"]
     assert pair["original"]["trigger_moments"] == pair["original"]["runs"]
-    assert pair["original"]["already"] != pair["proposed"]["already"]
+    assert pair["original"]["already"] == 5 and pair["proposed"]["already"] == 4
+    assert pair["original"]["wanted"] == 0 and pair["proposed"]["wanted"] == 1
     assert records.await_count == preceding.await_count == 1
     assert records.await_args.kwargs["entities"] == [PORCH]
     assert records.await_args.kwargs["since"] == preceding.await_args.args[1]
