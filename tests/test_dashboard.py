@@ -693,3 +693,18 @@ def test_staircase_selected_from_two_garden_transitions_keeps_its_handrails():
         ],
     }
     assert clean_plan(plan) == plan
+
+
+def test_precise_decoration_coordinates_round_trip_without_changing_linked_device():
+    plan = {
+        "floors": [{"id": "f0", "name": "Ground"}],
+        "rooms": [
+            {"id": "main", "name": "Living room", "f": 0, "r": [0, 0, 4, 4], "kind": "none"},
+            {"id": "part", "name": "Living room", "f": 0, "r": [4, 0, 7, 4], "kind": "none", "of": "main"},
+        ],
+        "openings": [], "stairs": [], "places": {}, "items": [
+            {"id": "rack", "kind": "shoerack", "f": 0, "r": [4.975, 2.04, 5.825, 2.36], "turn": 1},
+            {"id": "tv", "kind": "tv", "f": 0, "r": [.5, .4, 1.9, .8], "device": "media_player.salotto"},
+        ],
+    }
+    assert clean_plan(plan) == plan

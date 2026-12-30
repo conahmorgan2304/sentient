@@ -44,6 +44,54 @@ export function inShape(points, x, z) {
 }
 /* Is this point of the plan in the room? In a garden with a shape of its own, not just in its box. */
 export const holds = (room, x, z) => x > room.r[0] && x < room.r[2] && z > room.r[1] && z < room.r[3] && (!room.shape || inShape(cornersOf(room), x, z));
+/* Precisely place a decorative floor item. The saved box already includes
+   quarter-turn swaps; odd turns add the same 45-degree swing as the model.
+   This validates the footprint, not just its centre or unturned bounding box. */
+function footprint(r,turn=0) {
+  const middle=[(r[0]+r[2])/2,(r[1]+r[3])/2], rotate=([x,z])=>turn%2?[
+    middle[0]+(x-middle[0]-z+middle[1])*Math.SQRT1_2,middle[1]+(x-middle[0]+z-middle[1])*Math.SQRT1_2]:[x,z];
+  return [[r[0],r[1]],[r[2],r[1]],[r[2],r[3]],[r[0],r[3]]].map(rotate);
+}
+function inClosed(points,p) {
+  if(inShape(points,...p)) return true;
+  return points.some((a,i)=>{const b=points[(i+1)%points.length],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+    return len>0&&Math.abs(dx*(p[1]-a[1])-dz*(p[0]-a[0]))/len<1e-6&&p.every((v,k)=>v>=Math.min(a[k],b[k])-1e-6&&v<=Math.max(a[k],b[k])+1e-6);});
+}
+// Does an outline edge travel through the interior of the oriented rectangle?
+// A concave notch may enter it even if all four corners appear to be inside.
+function cutsPiece(a,b,r,turn) {
+  const [x,z]=[(r[0]+r[2])/2,(r[1]+r[3])/2],local=([u,v])=>turn%2?[x+(u-x+v-z)*Math.SQRT1_2,z+(v-z-u+x)*Math.SQRT1_2]:[u,v];
+  a=local(a);b=local(b);let lo=0,hi=1;
+  for(let i=0;i<2;i++) {
+    const start=r[i]+1e-6,end=r[i+2]-1e-6,delta=b[i]-a[i];
+    if(Math.abs(delta)<1e-9) {if(a[i]<=start||a[i]>=end)return false;continue;}
+    const p=(start-a[i])/delta,q=(end-a[i])/delta;lo=Math.max(lo,Math.min(p,q));hi=Math.min(hi,Math.max(p,q));
+  }
+  return hi-lo>1e-8;
+}
+function footprintsOverlap(a,b) {
+  // A separating axis from either rectangle is sufficient; touching and the
+  // existing editor's 3 cm tolerance are not an overlap.
+  const axes=[a,b].flatMap((p)=>p.slice(0,2).map((v,i)=>{const q=p[i+1],dx=q[0]-v[0],dz=q[1]-v[1],len=Math.hypot(dx,dz);return [-dz/len,dx/len];}));
+  return axes.every((axis)=>{const u=a.map(p=>p[0]*axis[0]+p[1]*axis[1]),v=b.map(p=>p[0]*axis[0]+p[1]*axis[1]);return Math.min(Math.max(...u),Math.max(...v))-Math.max(Math.min(...u),Math.min(...v))>.03;});
+}
+export function precisePieceSpot(home, room, piece, x, z, obstacles=[], G=room?.out?groundOf(home,room.f):null) {
+  if(!room||room.f!==piece.f||!Number.isFinite(x)||!Number.isFinite(z))return null;
+  const w=piece.r[2]-piece.r[0],d=piece.r[3]-piece.r[1],cx=room.r[0]+x,cz=room.r[1]+z,turn=piece.turn||0;
+  const r=[cx-w/2,cz-d/2,cx+w/2,cz+d/2].map(v=>+v.toFixed(3));
+  if(!r.every(v=>Number.isFinite(v)&&Math.abs(v)<=200)||w<=0||d<=0)return null;
+  const corners=footprint(r,turn),outline=cornersOf(room),centre=[(r[0]+r[2])/2,(r[1]+r[3])/2];
+  if(!corners.every(p=>inClosed(outline,p))||outline.some((a,i)=>cutsPiece(a,outline[(i+1)%outline.length],r,turn)))return null;
+  if(G) {
+    const samples=[centre,...corners.map(p=>p.map((v,i)=>centre[i]+(v-centre[i])*.99))];
+    // A higher/lower part can lie over the selected main garden. Do not place
+    // an object where that level is hidden, or across an actual height edge/step.
+    if(!samples.every(p=>G.owner(...p)?.id===room.id)||G.ledges().some(e=>cutsPiece(e.from,e.to,r,turn)))return null;
+  }
+  if(obstacles.some(o=>o.id!==piece.id&&o.f===piece.f&&o.kind!=="rug"&&footprintsOverlap(corners,footprint(o.r,o.turn||0))))return null;
+  return r;
+}
+
 /* Where the fence on one side of a garden runs, m metres along the plan: the furthest edge that way. */
 export function sideAt(host, side, m) {
   const flat = "NS".includes(side), far = "SE".includes(side), box = host.r[{N:1, S:3, W:0, E:2}[side]];

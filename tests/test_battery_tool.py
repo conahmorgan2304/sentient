@@ -56,6 +56,8 @@ async def test_battery_tool_respects_forecast_switch(hass: HomeAssistant) -> Non
     with_estimate = await api.async_call_tool(request)
     assert with_estimate["batteries"][0]["level"] == "75%"
     assert "lasts" in with_estimate["batteries"][0]
+    assert with_estimate["batteries"][0]["drain_estimate_source_unverified"]
+    assert "older readings lack a verified source" in with_estimate["batteries"][0]["lasts"]
     rt.options = {**rt.options, "battery_forecast": False}
     without_estimate = await api.async_call_tool(request)
     assert without_estimate["batteries"] == [{"name": "backdoor sensor", "level": "75%"}]
@@ -300,3 +302,22 @@ async def test_local_low_battery_list_uses_threshold_unknowns_and_permissions(ha
     result = await async_answer(hass, runtime, "Which devices have low batteries?", None)
     assert result == "No battery readings I can see are below 20%. 3 batteries have no usable reading."
     assert await async_answer(hass, runtime, "Any batteries running low?", None, public_only=True) is None
+
+
+async def test_battery_tool_and_low_warning_do_not_inherit_replaced_source(hass, freezer, entity_registry):
+    api = await _api(hass)
+    rt = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
+    entity = entity_registry.async_get_or_create("sensor", "test", "workshop_battery").entity_id
+    attrs = {"device_class": "battery", "unit_of_measurement": "%", "friendly_name": "Workshop battery"}
+    for value in (50, 45, 40, 35, 30):
+        freezer.tick(timedelta(days=1))
+        hass.states.async_set(entity, str(value), attrs)
+        rt.watchdog._daily(dt_util.utcnow())
+    request = llm.ToolInput(tool_name="sentient_batteries", tool_args={"name": "workshop"})
+    before = (await api.async_call_tool(request))["batteries"][0]
+    assert before["level"] == "30%" and "lasts" in before
+    entity_registry.async_update_entity(entity, new_unique_id="replacement_workshop")
+    hass.states.async_set(entity, "8", attrs)
+    after = (await api.async_call_tool(request))["batteries"][0]
+    assert after == {"name": "Workshop", "level": "8%"}
+    assert any(issue["kind"] == "battery" and issue.get("entity_id") == entity for issue in rt.health.async_check())

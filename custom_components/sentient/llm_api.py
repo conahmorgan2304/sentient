@@ -3746,6 +3746,7 @@ class BatteryTool(_Tool):
         return {"batteries": listed[:12], "total_matches": len(rows), "unavailable_levels": unavailable,
                 "note": "Report unavailable levels and missing replacement details as unknown. "
                         "If no drain estimate is present, report the reading without guessing time remaining. "
+                        "If the drain estimate has an unverified source, give it only as a rough estimate based on older readings. "
                         "For an unnamed query, the list contains the lowest available readings."}
 
 

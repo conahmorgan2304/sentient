@@ -2521,3 +2521,50 @@ test("a completely blocked wider door style leaves the original opening and sens
   await ed.locator("[data-mode=doors]").click();await page.mouse.click(board.x+now.ox,board.y+now.oy+.45*now.s);await ed.locator("[data-s=door]").selectOption("sliding");
   assert.deepEqual((await peek()).plan,original);assert.match(await ed.locator("#e-state").textContent(),/clear stretch of wall/);
 }));
+
+test("precise decoration placement checks the turned footprint, concave outline, levels and collisions", async()=>{
+  const {precisePieceSpot}=await module$("ground");
+  const room={id:"r",f:0,r:[0,0,4,4]},piece={id:"x",f:0,r:[0,0,2,1],turn:1},home={rooms:[room],items:[]};
+  assert.equal(precisePieceSpot(home,room,piece,.7,2),null,"45 degree footprint extends through the wall");
+  assert.deepEqual(precisePieceSpot(home,room,piece,2,2),[1,1.5,3,2.5]);
+  assert.equal(precisePieceSpot(home,room,piece,2,2,[{id:"other",f:0,r:[1.9,1.9,2.2,2.2]}]),null);
+  assert.deepEqual(precisePieceSpot(home,room,piece,2,2,[{id:"rug",kind:"rug",f:0,r:[1,1,3,3]}]),[1,1.5,3,2.5],"a floor rug may sit underneath");
+  const yard={id:"yard",f:0,out:1,r:[0,0,10,10],shape:[[0,0],[1,0],[1,1],[.55,1],[.55,.55],[.45,.55],[.45,1],[0,1]]};
+  const outdoor={id:"x",f:0,r:[0,0,2,4]},garden={rooms:[yard],items:[]};
+  assert.equal(precisePieceSpot(garden,yard,outdoor,5,6),null,"all corners fit but the U-shaped notch crosses the footprint");
+  assert.deepEqual(precisePieceSpot(garden,yard,outdoor,2,6),[1,4,3,8]);
+  const main={id:"main",f:0,out:1,r:[0,0,10,10]},lower={id:"lower",of:"main",f:0,out:1,r:[4,4,8,8],up:-.8},levels={rooms:[main,lower],items:[]};
+  assert.equal(precisePieceSpot(levels,main,piece,4,5),null,"the level edge must not pass under the item");
+  assert.deepEqual(precisePieceSpot(levels,lower,piece,2,2),[5,5.5,7,6.5]);
+  assert.equal(precisePieceSpot(home,room,piece,NaN,2),null);
+});
+
+test("on a tablet precisely position outdoor decoration within a selected level and save", async()=>withPage({width:1024,height:768},async({page,open})=>{
+  await open(true);
+  const plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"house",name:"Living room",f:0,r:[0,-3,10,0],kind:"none"},{id:"garden",name:"Garden",f:0,r:[0,0,10,10],kind:"garden",out:1,shape:[[0,0],[1,0],[1,1],[.55,1],[.55,.55],[.45,.55],[.45,1],[0,1]]},{id:"lower",name:"Garden",f:0,r:[0,0,3,2],kind:"garden",out:1,of:"garden",up:-.4}],openings:[],stairs:[],places:{},items:[{id:"bench",kind:"gardenbench",f:0,r:[7.85,.71,9.15,1.29]},{id:"planter",kind:"flowerplanter",f:0,r:[.2,.2,1.4,.75]}]};
+  await page.evaluate(plan=>{settings.house={plan};card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const at=async(x,z)=>{const b=await ed.locator("svg.board").boundingBox(),n=await peek();return [b.x+n.ox+x*n.s,b.y+n.oy+z*n.s];};
+  await ed.locator("[data-mode=furniture]").click();await page.mouse.click(...await at(8.5,1));
+  const det=ed.locator("details").filter({has:page.locator("[data-piece-room]")});await det.locator("summary").click();
+  const place=async(x,z)=>{await ed.locator("[data-piece-x]").fill(x);await ed.locator("[data-piece-z]").fill(z);await ed.locator("[data-e=placepiece]").click();};
+  const old=(await peek()).plan;await place("5","7");assert.deepEqual((await peek()).plan,old);assert.match(await ed.locator("#e-state").textContent(),/clear space/);
+  await ed.locator("[data-piece-room]").selectOption("lower");await place(".8",".5");assert.deepEqual((await peek()).plan,old,"cannot overlap the planter");
+  await place("2.1","1.2");const saved=(await peek()).plan;assert.deepEqual(saved.items.find(o=>o.id==="bench").r,[1.45,.91,2.75,1.49]);
+  assert.deepEqual(saved.items.find(o=>o.id==="planter"),old.items.find(o=>o.id==="planter"));assert.deepEqual(saved.rooms,old.rooms);
+  await ed.locator("[data-e=undo]").click();assert.deepEqual((await peek()).plan.items,old.items);await ed.locator("[data-e=redo]").click();
+  await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan.items,saved.items);
+}));
+
+test("precise furniture placement preserves 45 degree rotation and does not expose device-bound controls",async()=>withPage({width:1024,height:768},async({page,open})=>{
+  await open(true);
+  const plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"main",name:"Living room",f:0,r:[0,0,4,4],kind:"none"},{id:"part",name:"Living room",f:0,r:[4,0,7,4],kind:"none",of:"main"}],openings:[],stairs:[],places:{},items:[{id:"rack",kind:"shoerack",f:0,r:[1.5,1.8,2.35,2.12],turn:1},{id:"tv",kind:"tv",f:0,r:[.5,.4,1.9,.8],device:"media_player.salotto"}]};
+  await page.evaluate(plan=>{settings.house={plan};card.remove();edit();},plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+  const at=async(x,z)=>{const b=await ed.locator("svg.board").boundingBox(),n=await peek();return [b.x+n.ox+x*n.s,b.y+n.oy+z*n.s];};await ed.locator("[data-mode=furniture]").click();await page.mouse.click(...await at(1.925,1.96));
+  const det=ed.locator("details").filter({has:page.locator("[data-piece-room]")});await det.locator("summary").click();
+  const old=(await peek()).plan;await ed.locator("[data-piece-x]").fill(".2");await ed.locator("[data-e=placepiece]").click();assert.deepEqual((await peek()).plan,old);
+  await ed.locator("[data-piece-room]").selectOption("part");await ed.locator("[data-piece-x]").fill("1.4");await ed.locator("[data-piece-z]").fill("2.2");await ed.locator("[data-e=placepiece]").click();
+  const saved=(await peek()).plan;assert.equal(saved.items[0].turn,1);assert.deepEqual(saved.items[0].r,[4.975,2.04,5.825,2.36]);assert.deepEqual(saved.items[1],old.items[1]);
+  await page.mouse.click(...await at(1.2,.6));assert.equal(await ed.locator("[data-piece-room]").count(),0,"live device-bound furniture stays on its ordinary workflow");
+}));

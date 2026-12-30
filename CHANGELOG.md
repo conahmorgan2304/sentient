@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.24.0
+
+- **Battery depletion estimates:** bind retained percentages to current registry source and replacement cycle, preserving confirmed same-source renames and rebounds. Do not transfer an old slope to a proven different device or after an explicit valid replacement date. Older unbound history is labelled approximate until sufficient verified samples exist. Actual charge and current low-battery alerts remain.
+- **Precise decorative placement:** position a manually placed static decorative item by measured centre offsets inside a selected indoor room section or outdoor level. Validate the rotated footprint, concave outline, visible level and clear-space constraints. Invalid edits preserve the original item, existing device-linked objects and all previous controls.
+- **Compact conversation context:** use lossless compact JSON for existing session context, preserving every decoded field/value, Unicode text and control-character escaping, safety instructions, tool access and last-activity prompt refresh. This reduces representation characters on the same evidence, not a guarantee of billed token savings.
+
 ## 2.23.0
 
 - **Appliance forecast reliability:** only continuously observed usable starts and completions can train duration and wear estimates. Verified history is tied to the actual registry source and preserved across a proven same-source rename/restart; a replacement device cannot inherit the wrong ETA or error history. Older unbound samples remain visibly approximate while new evidence is gathered. Existing finish acknowledgement and last activity remain, with interrupted duration unverified.

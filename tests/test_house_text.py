@@ -348,3 +348,14 @@ def test_battery_forecast_translates_its_time_left(lang, days, weeks, tomorrow) 
     assert phrases.translate("Hall Sensor: about 5 days left (12%)", lang) == days
     assert phrases.translate("Hall Sensor: about 3 weeks left (12%)", lang) == weeks
     assert phrases.translate("Hall Sensor: about a day left (9%)", lang) == tomorrow
+
+
+@pytest.mark.parametrize(("lang", "has"), [
+    ("pl", "starsze odczyty nie mają zweryfikowanego źródła"),
+    ("it", "le letture precedenti non hanno una fonte verificata"),
+])
+def test_legacy_battery_depletion_source_caveat_translates(lang, has):
+    phrases.load(lang)
+    text = "Hall Sensor: about 5 days left (12%) · older readings lack a verified source"
+    result = phrases.translate(text, lang)
+    assert has in result and "about 5 days" not in result, result
