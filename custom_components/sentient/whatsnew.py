@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.29.0": [
+        "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.",
+        "Local AI learning can compare real single-language briefings without replacing the spoken answer.",
+        "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.",
+    ],
     "2.28.0": [
         "Place measured inset garden levels and patios, with independent heights and ground finishes.",
         "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.",

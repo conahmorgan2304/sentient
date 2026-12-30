@@ -15,6 +15,7 @@
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "في المنزل ثلاثي الأبعاد، لم يعد الشخص الذي يُرسم مساره يظهر أيضًا واقفًا في مجال رؤية الكاميرا.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "تعمل تجارب الذكاء الاصطناعي في الخلفية عندما تسمح الموارد، مع مهلة لمنع التعطل. يعني 0 عدم وجود حد يومي ثابت.",
  "Structured background AI is learning only; its answers are not used.": "الذكاء الاصطناعي المنظم في الخلفية يتعلم فقط؛ لا تُستخدم إجاباته.",
+ "Background AI is learning only; its answers are not used.": "الذكاء الاصطناعي في الخلفية يتعلم فقط؛ لا تُستخدم إجاباته.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: ‏{b}/{c} تنسيقات صالحة، ‏{d}/{e} قرارات متفقة، p95 ‏{f} مللي ثانية",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "يحتفظ الذكاء الاصطناعي في الخلفية بالمزود المعتاد أثناء نشاط جهاز الصوت، ولا يبدأ سوى مهمة بديلة واحدة في كل مرة.",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "يعيد Sentient استخدام ملخص مراجعة Frigate الموجود إذا فاتته رسالة MQTT، مما يتجنب طلباً غير ضروري للذكاء الاصطناعي.",
@@ -2487,5 +2488,15 @@
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "ضع مستويات وأفنية داخل الحديقة وفق قياسات دقيقة، مع ارتفاعات وتشطيبات أرضية مستقلة.",
  "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "تستخدم درجات حرارة الغرف الحالية مستشعراً واحداً مصرحاً به وذا قراءة حديثة، حتى إذا كانت القراءات المتعارضة الأخرى مخفية أو غير متاحة.",
  "House Health refreshes current processor and memory load without repeating the full house check.": "تُحدّث صحة المنزل الحمل الحالي للمعالج والذاكرة دون تكرار فحص المنزل الكامل.",
- "Same as the rest": "مثل بقية الحديقة"
+ "Same as the rest": "مثل بقية الحديقة",
+ "Place a fence beside a raised edge": "ضع سياجاً بجانب حافة مرتفعة",
+ "Fence type": "نوع السياج",
+ "Choose a clear straight span on the higher level. The plan previews the decorative fence, leaving stairs and gates clear.": "اختر امتداداً مستقيماً خالياً على المستوى الأعلى. يعرض المخطط معاينة للسياج الزخرفي مع إبقاء السلالم والبوابات خالية.",
+ "Fence position": "موضع السياج",
+ "Choose a span": "اختر امتداداً",
+ "Place fence here": "ضع السياج هنا",
+ "No clear straight span found for this fence.": "لم يُعثر على امتداد مستقيم خالٍ لهذا السياج.",
+ "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.": "عاين السياجات الزخرفية وضعها بجانب حواف الحديقة المرتفعة الخالية، مع إبقاء البوابات والسلالم دون عوائق في النموذج.",
+ "Local AI learning can compare real single-language briefings without replacing the spoken answer.": "يمكن لتعلّم الذكاء الاصطناعي المحلي مقارنة الموجزات الفعلية أحادية اللغة دون استبدال الإجابة المنطوقة.",
+ "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "لم تعد مراجعات الكاميرات المجمّعة تُرفق صورة مصغّرة أو مقطعاً لحدث غير مرتبط كدليل على الملخص بأكمله."
 }

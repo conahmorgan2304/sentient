@@ -486,3 +486,47 @@ async def test_trial_cancelled_after_dispatch_keeps_attempt_and_recovery(hass):
     assert gate.background_trial.recovery_until > 0
     assert not gate.background_trial.report()["jobs"] and not gate._routing_alternative_busy
     await gate.async_flush()
+
+
+@pytest.mark.parametrize("candidate,valid", [("A short candidate", 1), (" ", 0), ({"unexpected": "object"}, 0), ("x" * 6001, 0)])
+async def test_scalar_briefing_format_is_not_semantic_proof_and_review_is_explicit(hass, candidate, valid):
+    gate, rt = setup(hass)
+    data = {"task_name": "Sentient: briefing", "entity_id": "ai_task.main", "instructions": "Private briefing facts"}
+    primary = {"data": "The usual provider's private answer"}
+    review = gate.background_trial.review
+    assert review.arm("admin")
+    with patch("custom_components.sentient.llm_api._runtime", return_value=rt), \
+            patch.object(gate, "_async_service", AsyncMock(return_value={"data": candidate})) as call:
+        gate.background_trial.consider(data, primary)
+        await finish(gate)
+        call.assert_awaited_once()
+        assert "structure" not in call.await_args.args[0]
+        assert call.await_args.args[0]["instructions"] == data["instructions"]
+    row = gate.background_trial.report()["jobs"][0]
+    assert row["valid"] == valid and row["decisions"] == 0
+    pending = review.report("admin")["pending"]
+    if valid:
+        assert pending["reference"] == primary["data"] and pending["candidate"] == candidate
+        assert pending["decision_agreed"] is None
+        assert review.act("admin", "unsure", pending["token"])
+    else:
+        assert pending is None
+    ready = next(row for row in gate.background_trial.report()["readiness"] if row["job"] == "briefing")
+    assert ready["checks"] == 0 and not ready["eligible_to_serve"]
+    assert "Private briefing facts" not in json.dumps(gate.background_trial.saved())
+    assert primary["data"] not in json.dumps(gate.background_trial.saved())
+    await gate.async_flush()
+
+
+@pytest.mark.parametrize("kind,result", [("tomorrow", "text"), ("briefing", " "), ("briefing", {"not": "text"}), ("briefing", "x" * 6001)])
+async def test_other_scalar_families_and_invalid_plain_references_never_dispatch(hass, kind, result):
+    gate, rt = setup(hass)
+    data = {"task_name": f"Sentient: {kind}", "entity_id": "ai_task.main", "instructions": "Facts"}
+    with patch("custom_components.sentient.llm_api._runtime", return_value=rt), \
+            patch.object(gate, "_async_service", AsyncMock()) as call:
+        gate.background_trial.consider(data, {"data": result})
+        assert gate.background_trial.task is None
+        call.assert_not_awaited()
+    assert gate.background_trial.report()["skips"]["invalid_reference"] == 1
+    assert gate.service_attempts == 0
+    await gate.async_flush()

@@ -15,6 +15,7 @@
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "3D-talossa henkilöä, jonka reitti piirretään, ei enää näytetä samalla seisomassa kameran näkymässä.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Tausta-AI:n kokeilut ajetaan resurssien salliessa, jumittumissuojalla. 0 tarkoittaa, ettei kiinteää päivärajaa ole.",
  "Structured background AI is learning only; its answers are not used.": "Rakenteinen taustatekoäly vain oppii; sen vastauksia ei käytetä.",
+ "Background AI is learning only; its answers are not used.": "Taustatekoäly vain oppii; sen vastauksia ei käytetä.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} kelvollista muotoa, {d}/{e} samaa päätöstä, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "Taustalla toimiva tekoäly käyttää tavallista palveluntarjoajaa puhesatelliitin ollessa aktiivinen ja käynnistää vain yhden vaihtoehtoisen tehtävän kerrallaan.",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient käyttää olemassa olevaa Frigate-yhteenvetoa uudelleen, jos MQTT-viesti jäi saamatta, ja välttää turhan tekoälykutsun.",
@@ -2487,5 +2488,15 @@
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "Sijoita mitoitettuja puutarhan sisäisiä tasoja ja terasseja, joilla on omat korkeudet ja pintamateriaalit.",
  "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "Huoneiden nykyiset lämpötilat perustuvat yhteen hyväksyttyyn anturiin, jolla on tuore mittaus, vaikka muut ristiriitaiset lukemat olisivat piilossa tai poissa käytöstä.",
  "House Health refreshes current processor and memory load without repeating the full house check.": "Talon kuntonäkymä päivittää prosessorin ja muistin nykyisen kuormituksen toistamatta koko talon tarkastusta.",
- "Same as the rest": "Sama kuin muualla"
+ "Same as the rest": "Sama kuin muualla",
+ "Place a fence beside a raised edge": "Sijoita aita kohotetun reunan viereen",
+ "Fence type": "Aidan tyyppi",
+ "Choose a clear straight span on the higher level. The plan previews the decorative fence, leaving stairs and gates clear.": "Valitse ylemmältä tasolta vapaa suora osuus. Suunnitelma näyttää koristeaidan esikatselun ja jättää portaat ja portit vapaiksi.",
+ "Fence position": "Aidan sijainti",
+ "Choose a span": "Valitse osuus",
+ "Place fence here": "Sijoita aita tähän",
+ "No clear straight span found for this fence.": "Tälle aidalle ei löytynyt vapaata suoraa osuutta.",
+ "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.": "Esikatsele ja sijoita koristeaitoja puutarhan vapaiden korotettujen reunojen viereen siten, että portit ja portaat jäävät mallissa vapaiksi.",
+ "Local AI learning can compare real single-language briefings without replacing the spoken answer.": "Paikallisen tekoälyn oppiminen voi verrata todellisia yksikielisiä katsauksia korvaamatta puhuttua vastausta.",
+ "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "Ryhmitellyt kamerakatsaukset eivät enää liitä asiaankuulumattoman tapahtuman pikkukuvaa tai videoleikettä koko yhteenvedon todisteeksi."
 }

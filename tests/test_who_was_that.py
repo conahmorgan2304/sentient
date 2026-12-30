@@ -123,7 +123,7 @@ async def test_a_warning_is_cleared_only_by_a_recognised_face_on_its_own(
         _known_face(aioclient_mock, "Alex")
     else:
         _pictures(aioclient_mock)
-    _ai(hass, {"summary": "Someone cycled in", "kind": "household", "worth": False, "whose": "Alex", "known_by": "look"})
+    ai = _ai(hass, {"summary": "Someone cycled in", "kind": "household", "worth": False, "whose": "Alex", "known_by": "look"})
     note = json.loads(_review(kind="genai", metadata={"shortSummary": "Someone lingers by the cars",
                                                       "potential_threat_level": 1}).payload)
     if with_someone:
@@ -131,7 +131,9 @@ async def test_a_warning_is_cleared_only_by_a_recognised_face_on_its_own(
     entry.runtime_data.clipwatch._message(SimpleNamespace(payload=json.dumps(note)))
     await hass.async_block_till_done()
     item = entry.runtime_data.clipwatch.items[0]
-    assert item["kind"] == "suspicious" and item["worth"] is True and item["whose"] == "Alex"
+    assert item["kind"] == "suspicious" and item["worth"] is True
+    assert item["whose"] == (None if with_someone else "Alex")
+    assert ("whose" in ai[0].data["structure"]) is not with_someone
 
 
 async def test_a_second_look_never_clears_a_stranger_or_the_highest_warning(

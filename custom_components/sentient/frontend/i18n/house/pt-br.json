@@ -15,6 +15,7 @@
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "Na casa em 3D, quem tem o caminho desenhado não aparece mais também parado no campo de visão de uma câmera.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Os testes de IA em segundo plano funcionam quando há recursos, com proteção contra travamentos. 0 significa sem limite diário fixo.",
  "Structured background AI is learning only; its answers are not used.": "A IA estruturada em segundo plano apenas aprende; suas respostas não são usadas.",
+ "Background AI is learning only; its answers are not used.": "A IA em segundo plano apenas aprende; suas respostas não são usadas.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} formatos válidos, {d}/{e} decisões concordantes, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "A IA em segundo plano mantém o provedor habitual quando um satélite de voz está ativo e inicia apenas uma tarefa alternativa por vez.",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "O Sentient reutiliza um resumo de revisão do Frigate existente se a mensagem MQTT não tiver chegado, evitando uma chamada de IA desnecessária.",
@@ -2487,5 +2488,15 @@
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "Posicione níveis internos medidos do jardim e pátios, com alturas e acabamentos do solo independentes.",
  "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "As temperaturas atuais dos cômodos usam um sensor autorizado com uma leitura recente, mesmo quando outras leituras conflitantes estão ocultas ou indisponíveis.",
  "House Health refreshes current processor and memory load without repeating the full house check.": "A Saúde da Casa atualiza a carga atual do processador e da memória sem repetir a verificação completa da casa.",
- "Same as the rest": "Igual ao restante"
+ "Same as the rest": "Igual ao restante",
+ "Place a fence beside a raised edge": "Posicionar uma cerca junto a uma borda elevada",
+ "Fence type": "Tipo de cerca",
+ "Choose a clear straight span on the higher level. The plan previews the decorative fence, leaving stairs and gates clear.": "Escolha um trecho reto livre no nível mais alto. A planta mostra uma prévia da cerca decorativa, mantendo escadas e portões livres.",
+ "Fence position": "Posição da cerca",
+ "Choose a span": "Escolha um trecho",
+ "Place fence here": "Posicionar cerca aqui",
+ "No clear straight span found for this fence.": "Não foi encontrado um trecho reto livre para esta cerca.",
+ "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.": "Visualize e posicione cercas decorativas junto a bordas elevadas livres do jardim, mantendo portões e escadas desobstruídos no modelo.",
+ "Local AI learning can compare real single-language briefings without replacing the spoken answer.": "O aprendizado da IA local pode comparar relatórios reais em um único idioma sem substituir a resposta falada.",
+ "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "As revisões agrupadas de câmeras não anexam mais a miniatura ou o vídeo de um evento não relacionado como prova de todo o resumo."
 }

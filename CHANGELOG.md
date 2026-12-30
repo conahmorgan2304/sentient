@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.29.0
+
+- **Decorative raised-edge fences:** choose an existing wood, picket, metal rail or stone fence, preview a clear cardinal ledge span and place ordinary furniture on the selected upper garden level. Validate same-level support, footprint, mapped gates, stair gaps and obstacles. No automatic placement, new rendering/schema or physical guardrail safety claim.
+- **Plain-text briefing learning:** ordinary single-language scheduled briefings can enter the existing optional local AI learn-only comparison using the original primary prompt and no added structure. Check bounded non-empty format only; this is not factual evidence or a production answer. Existing bilingual structured comparisons, resource/privacy/foreground safeguards and no-result watchdog remain. No extra primary cloud dispatch.
+- **Grouped camera review evidence:** do not attach the arbitrary first constituent detection's exact identity, thumbnail, clip or live image to a grouped or unknown review. Keep its summary and initial alert; review deduplication remains separate. Do not relabel a single waiting door visit from grouped evidence. Suppress retained ambiguous incident links only when exact retained source, time, event and summary match without an explicitly bound competitor; do not rewrite history or claim physical proof. Genuine exact event links and independent evidence remain.
+
 ## 2.28.0
 
 - **Measured inset garden levels and patios:** preview and place an independently raised, lowered or same-height rectangular area with its own ground finish inside a chosen garden level. Validate the entire footprint and required inset margin against concave outlines, other levels, buildings and stairs. Use existing garden section schema, saved layout, corner editor, staircase options and rendering; no new automatic ground or device changes.

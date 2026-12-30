@@ -15,6 +15,7 @@
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "În casa 3D, persoana al cărei traseu este desenat nu mai apare și stând în câmpul vizual al unei camere.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Probele AI în fundal rulează când resursele permit, cu protecție împotriva blocării. 0 înseamnă fără limită zilnică fixă.",
  "Structured background AI is learning only; its answers are not used.": "AI structurată în fundal doar învață; răspunsurile sale nu sunt folosite.",
+ "Background AI is learning only; its answers are not used.": "AI în fundal doar învață; răspunsurile sale nu sunt folosite.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} formate valide, {d}/{e} decizii concordante, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "AI în fundal folosește furnizorul obișnuit cât timp un satelit vocal este activ și pornește o singură sarcină alternativă la un moment dat.",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient reutilizează un rezumat Frigate existent dacă mesajul MQTT nu a sosit, evitând un apel AI inutil.",
@@ -2487,5 +2488,15 @@
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "Amplasează niveluri interioare măsurate în grădină și terase, cu înălțimi și finisaje ale solului independente.",
  "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "Temperaturile actuale ale camerelor folosesc un senzor autorizat cu o valoare recentă, chiar dacă alte măsurători contradictorii sunt ascunse sau indisponibile.",
  "House Health refreshes current processor and memory load without repeating the full house check.": "Starea de sănătate a casei actualizează gradul curent de utilizare a procesorului și memoriei fără a repeta verificarea completă a casei.",
- "Same as the rest": "La fel ca restul"
+ "Same as the rest": "La fel ca restul",
+ "Place a fence beside a raised edge": "Amplasează un gard lângă o margine înălțată",
+ "Fence type": "Tipul gardului",
+ "Choose a clear straight span on the higher level. The plan previews the decorative fence, leaving stairs and gates clear.": "Alege o porțiune dreaptă liberă pe nivelul superior. Planul previzualizează gardul decorativ, lăsând scările și porțile libere.",
+ "Fence position": "Poziția gardului",
+ "Choose a span": "Alege o porțiune",
+ "Place fence here": "Amplasează gardul aici",
+ "No clear straight span found for this fence.": "Nu s-a găsit o porțiune dreaptă liberă pentru acest gard.",
+ "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.": "Previzualizează și amplasează garduri decorative lângă marginile înălțate libere ale grădinii, lăsând porțile și scările neobstrucționate în model.",
+ "Local AI learning can compare real single-language briefings without replacing the spoken answer.": "Învățarea AI locală poate compara informări reale într-o singură limbă fără să înlocuiască răspunsul rostit.",
+ "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "Evaluările grupate ale camerelor nu mai atașează miniatura sau clipul unui eveniment fără legătură ca dovadă pentru întregul rezumat."
 }

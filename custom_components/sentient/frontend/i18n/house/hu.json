@@ -15,6 +15,7 @@
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "A 3D-s házban az, akinek az útvonala látható, már nem jelenik meg egyúttal egy kamera látóterében állva is.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "A háttér-AI próbái a rendelkezésre álló erőforrások mellett futnak, elakadás elleni védelemmel. A 0 azt jelenti, hogy nincs rögzített napi korlát.",
  "Structured background AI is learning only; its answers are not used.": "A strukturált háttér-MI csak tanul; a válaszait nem használja fel.",
+ "Background AI is learning only; its answers are not used.": "A háttér-MI csak tanul; a válaszait nem használja fel.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} érvényes formátum, {d}/{e} egyező döntés, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "A háttérben futó MI a szokásos szolgáltatót használja, amikor egy hangszatellit aktív, és egyszerre csak egy alternatív feladatot indít.",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "A Sentient újra felhasználja a meglévő Frigate-összefoglalót, ha az MQTT-üzenet nem érkezett meg, így elkerüli a felesleges MI-hívást.",
@@ -2487,5 +2488,15 @@
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "Helyezzen el kimért belső kerti szinteket és teraszokat önálló magassággal és talajburkolattal.",
  "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "Az aktuális szobahőmérsékletek egy engedélyezett érzékelő friss mérését használják akkor is, ha más ellentmondó értékek rejtettek vagy nem érhetők el.",
  "House Health refreshes current processor and memory load without repeating the full house check.": "A ház állapota a teljes házellenőrzés megismétlése nélkül frissíti az aktuális processzor- és memóriaterhelést.",
- "Same as the rest": "Ugyanaz, mint a többi"
+ "Same as the rest": "Ugyanaz, mint a többi",
+ "Place a fence beside a raised edge": "Kerítés elhelyezése megemelt szél mellett",
+ "Fence type": "Kerítés típusa",
+ "Choose a clear straight span on the higher level. The plan previews the decorative fence, leaving stairs and gates clear.": "Válasszon szabad, egyenes szakaszt a magasabb szinten. A terv előnézetben mutatja a díszkerítést, szabadon hagyva a lépcsőket és kapukat.",
+ "Fence position": "Kerítés helye",
+ "Choose a span": "Válasszon szakaszt",
+ "Place fence here": "Kerítés elhelyezése itt",
+ "No clear straight span found for this fence.": "Nem található szabad, egyenes szakasz ehhez a kerítéshez.",
+ "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.": "Tekintse meg előnézetben és helyezze el a díszkerítéseket a kert szabad, megemelt szélei mellett, a modellben szabadon hagyva a kapukat és lépcsőket.",
+ "Local AI learning can compare real single-language briefings without replacing the spoken answer.": "A helyi AI-tanulás valódi egynyelvű tájékoztatókat hasonlíthat össze a szóbeli válasz lecserélése nélkül.",
+ "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "A csoportosított kameraáttekintések többé nem csatolják egy nem kapcsolódó esemény bélyegképét vagy klipjét a teljes összefoglaló bizonyítékaként."
 }

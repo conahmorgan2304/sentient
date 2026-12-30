@@ -15,6 +15,7 @@
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "Trong ngôi nhà 3D, người đang được vẽ đường đi không còn đồng thời hiện ra đứng trong khung nhìn của camera.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Thử nghiệm AI nền chạy khi tài nguyên cho phép, có cơ chế chống treo. 0 nghĩa là không có giới hạn cố định mỗi ngày.",
  "Structured background AI is learning only; its answers are not used.": "AI nền có cấu trúc chỉ học; câu trả lời của nó không được sử dụng.",
+ "Background AI is learning only; its answers are not used.": "AI nền chỉ học; câu trả lời của nó không được sử dụng.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} định dạng hợp lệ, {d}/{e} quyết định trùng khớp, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "AI nền dùng nhà cung cấp thông thường khi một thiết bị thoại đang hoạt động và chỉ bắt đầu một tác vụ thay thế mỗi lần.",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient dùng lại bản tóm tắt sự kiện Frigate có sẵn nếu bỏ lỡ thông báo MQTT, tránh một lần gọi AI không cần thiết.",
@@ -2487,5 +2488,15 @@
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "Đặt các tầng bên trong vườn và sân hiên theo kích thước đo được, với độ cao và lớp phủ mặt đất riêng biệt.",
  "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "Nhiệt độ phòng hiện tại sử dụng một cảm biến được phép có số đo gần đây, ngay cả khi các số đo mâu thuẫn khác bị ẩn hoặc không khả dụng.",
  "House Health refreshes current processor and memory load without repeating the full house check.": "Tình trạng nhà cập nhật tải bộ xử lý và bộ nhớ hiện tại mà không lặp lại kiểm tra toàn bộ ngôi nhà.",
- "Same as the rest": "Giống phần còn lại"
+ "Same as the rest": "Giống phần còn lại",
+ "Place a fence beside a raised edge": "Đặt hàng rào cạnh mép nâng cao",
+ "Fence type": "Loại hàng rào",
+ "Choose a clear straight span on the higher level. The plan previews the decorative fence, leaving stairs and gates clear.": "Chọn một đoạn thẳng trống trên tầng cao hơn. Bản đồ xem trước hàng rào trang trí, giữ cầu thang và cổng thông thoáng.",
+ "Fence position": "Vị trí hàng rào",
+ "Choose a span": "Chọn một đoạn",
+ "Place fence here": "Đặt hàng rào ở đây",
+ "No clear straight span found for this fence.": "Không tìm thấy đoạn thẳng trống cho hàng rào này.",
+ "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.": "Xem trước và đặt hàng rào trang trí cạnh các mép vườn nâng cao còn trống, để cổng và cầu thang không bị cản trở trong mô hình.",
+ "Local AI learning can compare real single-language briefings without replacing the spoken answer.": "Quá trình học của AI cục bộ có thể so sánh các bản tin thực tế bằng một ngôn ngữ mà không thay thế câu trả lời bằng giọng nói.",
+ "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "Các bản đánh giá camera gộp nhóm không còn đính kèm hình thu nhỏ hoặc clip của một sự kiện không liên quan làm bằng chứng cho toàn bộ bản tóm tắt."
 }

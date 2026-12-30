@@ -15,6 +15,7 @@
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "בבית התלת־ממדי, מי שהמסלול שלו מצויר כבר לא מוצג במקביל גם עומד בשדה הראייה של מצלמה.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "ניסויי AI ברקע פועלים כאשר המשאבים מאפשרים זאת, עם הגנה מפני תקיעות. 0 פירושו שאין מגבלה יומית קבועה.",
  "Structured background AI is learning only; its answers are not used.": "הבינה המלאכותית המובנית ברקע רק לומדת; תשובותיה אינן בשימוש.",
+ "Background AI is learning only; its answers are not used.": "הבינה המלאכותית ברקע רק לומדת; תשובותיה אינן בשימוש.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} תבניות תקינות, {d}/{e} החלטות תואמות, p95 {f} מילישניות",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "הבינה המלאכותית ברקע משתמשת בספק הרגיל כשיחידת קול פעילה, ומתחילה רק משימה חלופית אחת בכל פעם.",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient משתמש שוב בסיכום קיים של Frigate אם הודעת MQTT לא התקבלה, וכך נמנעת פנייה מיותרת לבינה מלאכותית.",
@@ -2487,5 +2488,15 @@
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "הציבו מפלסים פנימיים ורחבות מדודות בגינה עם גבהים וגימורי קרקע עצמאיים.",
  "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "טמפרטורות החדרים הנוכחיות משתמשות בחיישן מורשה אחד עם מדידה עדכנית, גם כאשר קריאות סותרות אחרות מוסתרות או לא זמינות.",
  "House Health refreshes current processor and memory load without repeating the full house check.": "בריאות הבית מעדכנת את עומס המעבד והזיכרון הנוכחי בלי לחזור על בדיקת הבית המלאה.",
- "Same as the rest": "כמו השאר"
+ "Same as the rest": "כמו השאר",
+ "Place a fence beside a raised edge": "הצבת גדר לצד קצה מוגבה",
+ "Fence type": "סוג הגדר",
+ "Choose a clear straight span on the higher level. The plan previews the decorative fence, leaving stairs and gates clear.": "בחרו קטע ישר ופנוי במפלס הגבוה. התוכנית מציגה תצוגה מקדימה של הגדר הדקורטיבית ומשאירה את המדרגות והשערים פנויים.",
+ "Fence position": "מיקום הגדר",
+ "Choose a span": "בחרו קטע",
+ "Place fence here": "הצב גדר כאן",
+ "No clear straight span found for this fence.": "לא נמצא קטע ישר ופנוי לגדר זו.",
+ "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.": "הציגו בתצוגה מקדימה והציבו גדרות דקורטיביות ליד קצוות מוגבהים פנויים בגינה, בלי לחסום שערים ומדרגות במודל.",
+ "Local AI learning can compare real single-language briefings without replacing the spoken answer.": "למידת בינה מלאכותית מקומית יכולה להשוות תדריכים אמיתיים בשפה אחת בלי להחליף את התשובה המדוברת.",
+ "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "סקירות מצלמות מקובצות כבר אינן מצרפות תמונה ממוזערת או סרטון של אירוע לא קשור כהוכחה לסיכום כולו."
 }

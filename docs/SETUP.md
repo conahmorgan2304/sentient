@@ -273,10 +273,12 @@ structured outputs and images unchanged. The explicit background options below
 can use the same documented local control. It is never included in a retry to
 the usual provider.
 
-## Learn-only structured background AI trial
+## Learn-only background AI trial
 
 Once the alternative is configured, **Learn-only background AI trial** in the
-same AI looks settings lets it compare selected structured background jobs.
+same AI looks settings lets it compare selected structured background jobs and
+short plain-text briefings. A briefing in one language stays a plain-text job;
+its candidate is checked for format only, not factual accuracy.
 Choose a genuinely local AI Task with a zero estimated price before enabling
 it. Sentient keeps the ordinary answer, and never applies, speaks or stores the
 candidate's suggestions. The alternative receives the same bounded job inputs
@@ -299,7 +301,7 @@ statistics.
 
 ### Check each background job's evidence
 
-The existing **Check counts** button also shows every structured job family,
+The existing **Check counts** button also shows every eligible job family,
 including jobs with no real comparison yet. It keeps format results, explicit
 decision agreements, independent local guards and administrator reviews separate.
 A story's two answers now pass through the same existing check against each

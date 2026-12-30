@@ -108,7 +108,7 @@ def configured_cameras(hass, options):
 
 
 def public_evidence(row):
-    return {k: v for k, v in row.items() if k not in ("camera_gaps", "read_source")}
+    return {k: v for k, v in row.items() if k not in ("camera_gaps", "read_source", "_review_id")}
 
 
 class Incidents:
@@ -124,6 +124,7 @@ class Incidents:
         from .route_learning import RouteLearning
         self.routes = RouteLearning(self)  # separate evidence reviews; never feed authority scores
         self.faces = None  # Faces, when set up: names Frigate put to a face
+        self.clipwatch = None  # retained review provenance for old, ambiguous media links
         self._unsub = None
 
     @property
@@ -211,16 +212,17 @@ class Incidents:
         front = set(chosen) | {cam for e in chosen if e.startswith("binary_sensor.") and (cam := camera_for(self.hass, e))}
         return "front" if source in front else "back"
 
-    def add(self, source, text, kind, *, evidence='observed', when=None, event_id=None, read_source=None):
+    def add(self, source, text, kind, *, evidence='observed', when=None, event_id=None, read_source=None, review_id=None):
         if not self.enabled:
             return None
         now = when or dt_util.utcnow()
         self._prune()
         if now < dt_util.utcnow() - timedelta(days=7):
             return None
-        if event_id:
+        if event_id or review_id:
             existing = next((item for item in self.items if any(
-                e.get('event_id') == event_id and e.get('kind') == kind and e.get('source') == source
+                ((event_id and e.get('event_id') == event_id) or (review_id and e.get('_review_id') == review_id))
+                and e.get('kind') == kind and e.get('source') == source
                 for e in item['evidence'])), None)
             if existing is not None:
                 return existing
@@ -250,6 +252,8 @@ class Incidents:
                'status': evidence, 'text': text[:600], 'event_id': event_id}
         if read_source:
             row['read_source'] = read_source
+        if review_id and not event_id:
+            row['_review_id'] = review_id  # internal dedup only, not a media/event link
         if self.options.get(CONF_COVERAGE) and when is None and kind in ('contact', 'detection'):
             # Only take snapshots as live evidence arrives. A clip fetched later says nothing about a past outage.
             gaps = {}
@@ -435,9 +439,17 @@ class Incidents:
         # Pick the eight first, then assess only those: this runs on every update of the Mind sensor.
         chosen = [i for i in self.items
                   if not query or query in (' '.join(i['sources']) + ' ' + ' '.join(e['text'] for e in i['evidence'])).lower()][:8]
+        unbound = self.clipwatch.legacy_unbound_incident_keys() if chosen and self.clipwatch is not None else set()
+
+        def shown(e):
+            row = public_evidence(e)
+            if e.get("kind") == "clip" and (e.get("source"), e.get("time"), e.get("event_id"), e.get("text")) in unbound:
+                row["event_id"] = None  # keep the text, not a misleading exact clip link
+            return row
+
         out = []
         for i in chosen:
-            row = dict(i, evidence=[public_evidence(e) for e in i['evidence']], assessment=assess_incident(i))
+            row = dict(i, evidence=[shown(e) for e in i['evidence']], assessment=assess_incident(i))
             row["reviewed"] = isinstance(row.pop("household_review", None), dict)  # the label stays private
             # The original stage remains authoritative; the new coordinator
             # only compares decisions and tracks disagreement for later review.

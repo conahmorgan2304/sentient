@@ -679,7 +679,8 @@ async def test_review_of_multiple_events_is_not_shared_or_bound_to_the_first(has
     review = {**raw, "id": "review", "severity": "alert", "data": {"detections": [raw["id"], "other.event"]}}
     with patch.object(rt.clipwatch, "_ask_ai", AsyncMock(return_value={"summary": "Two people passed", "worth": False, "kind": "visitor"})):
         result = await rt.clipwatch.async_watch(review)
-    assert result["recorded"]["event_bound"] is False
+    assert result["recorded"]["event_bound"] is False and result["recorded"]["event"] is None
+    assert "thumbnail" not in rt.clipwatch.summaries()["recent"][0]
     assert not rt.clip_analysis._cache
     assert not rt.security_events.items[raw["id"]].get("analysis")
 

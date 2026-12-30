@@ -4,7 +4,7 @@ This is a development plan, not a statement that every feature has shipped. Star
 
 ## Build on what is already working
 
-Sentient already has native instant answers and recorded household facts, case memory, ongoing watches, a cognitive incident coordinator, a story of the day, a 3D house with historical views, learned thermal scenarios, automation rehearsal, self-repair, a reliability log, self-tests and a learn-only structured background AI comparison. Do not introduce another competing database or assistant. Unify the existing paths and measure them.
+Sentient already has native instant answers and recorded household facts, case memory, ongoing watches, a cognitive incident coordinator, a story of the day, a 3D house with historical views, learned thermal scenarios, automation rehearsal, self-repair, a reliability log, self-tests and a learn-only background AI comparison. Do not introduce another competing database or assistant. Unify the existing paths and measure them.
 
 ## The intelligence loop
 
@@ -71,3 +71,5 @@ The 2.26.0 candidate compares original and proposed automation rules against one
 The 2.27.0 candidate binds delayed visitor evidence to its original retained record, refreshes Timeline corrections without duplicate alert effects, and preserves actual AI provider provenance in exact cached answers. Garden dimension changes preserve physical fitting positions. Repair observation requires same-source retained coverage and a fresh endpoint before learning a success; unverified evidence is neutral. These correct existing evidence and editing paths without new model calls, permissions, live setting changes or automatic device actions.
 
 The 2.28.0 candidate provides measured inset garden levels and separately finished patios, uses the same strict authorised recent ambient source for exact current temperature questions, and refreshes only transient household load from registered monitor reports. The observed high-load thresholds and full health-check/repair behaviour remain. Unavailable/stale readings are explicitly unknown; no extra AI request, new polling or device action.
+
+The 2.29.0 candidate adds validated decorative fence previews along cardinal raised garden ledges, ordinary scalar briefing comparisons in the existing optional local AI learning trial, and separates grouped camera review summaries from exact media evidence. Scalar format checks are not factual proof or production readiness. No new paid primary request, live device action, permission or automatic promotion.

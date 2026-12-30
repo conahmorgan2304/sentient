@@ -1047,7 +1047,7 @@
           "hybrid_ai_routing": "Off by default. Measure existing public speech preparation jobs without making extra AI calls.",
           "hybrid_ai_use_candidate": "Off by default. Use the selected alternative only after its speech results match the local reference and its time and estimated cost qualify.",
           "ai_routing_enabled": "Off by default. Only eligible background text jobs may use the configured alternative after both providers have 20+ measured calls and sufficient service-level reliability. No switching for pictures, structured output or explicit AI selections.",
-          "ai_routing_background_trial": "Off by default. Compare existing structured jobs on the selected zero-estimate alternative (confirm it is local). No extra primary calls or use of candidate answers; switching off clears statistics.",
+          "ai_routing_background_trial": "Off by default. Compare eligible existing jobs on the selected zero-estimate alternative (confirm it is local). No extra primary calls or use of candidate answers; switching off clears statistics.",
           "ai_routing_local_fault_drafts": "Off by default. Confirm the zero-estimate alternative AI is local. It drafts fault reports when the house is quiet, with the usual AI as a fallback. Suggestions are untested and never applied; switching this off keeps existing reports.",
           "ai_routing_background_trial_daily_limit": "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.",
           "ai_routing_alternative": "A second Home Assistant ai_task entity to consider for suitable background text tasks. It must exist locally and is never used without measured service history and cost estimates.",

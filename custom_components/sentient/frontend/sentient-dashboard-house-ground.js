@@ -362,6 +362,56 @@ export function stepChoices(home, f, main, G = groundOf(home,f)) {
   return result;
 }
 
+/* Furniture fence spans on the higher side of an actual straight internal
+   garden ledge. This is a drawing aid, not a recommendation about safe fencing.
+   Retain ordinary item geometry and leave the existing stairs and gates open. */
+export function edgeFenceChoices(home,room,depth,obstacles=[...home.items,...(home.stairs||[])],G=groundOf(home,room?.f)) {
+  if(!room?.out||!home.rooms.includes(room)||!Number.isFinite(depth)||depth<.1||depth>1||home.items.length>=400) return [];
+  const ledges=G.ledges(), result=[], seen=new Set(), fixed=obstacles.filter(q=>q.f===room.f&&q.kind!=="rug");
+  // Keep a clearance rectangle around each real mapped gate, even when a
+  // legacy plan put a gate on an internal level rather than the outer fence.
+  for(const o of home.openings||[]) {
+    const host=home.rooms.find(q=>q.id===o.room&&q.out&&q.f===room.f);
+    if(!host||!o.door||!["N","S","E","W"].includes(o.side)) continue;
+    const along="NS".includes(o.side)?0:1, at=host.r[along]+o.at*(host.r[along+2]-host.r[along]), side=sideAt(host,o.side,at), r=[];
+    r[along]=at-o.w/2-.3;r[along+2]=at+o.w/2+.3;r[1-along]=side-.45;r[3-along]=side+.45;
+    fixed.push({id:Symbol(),f:room.f,r});
+  }
+  const occupied=fixed.map(q=>{const p=footprint(q.r,q.turn||0);return [0,1,0,1].map((i,k)=>Math[k<2?"min":"max"](...p.map(v=>v[i])));});
+  const geometry={owner:G.owner,ledges:()=>ledges};
+  for(const e of ledges) {
+    const high=e.left?.room===room?e.left:e.right?.room===room?e.right:null, low=high===e.left?e.right:e.left;
+    if(!high||!low?.room||high.step||low.step||high.main!==low.main||high.up-low.up<=.05) continue;
+    const along=Math.abs(e.to[0]-e.from[0])>Math.abs(e.to[1]-e.from[1])?0:1, cross=1-along;
+    if(Math.abs(e.to[cross]-e.from[cross])>=.002) continue;
+    const min=Math.min(e.from[along],e.to[along])+.25,max=Math.max(e.from[along],e.to[along])-.25;
+    const pos=(e.from[cross]+e.to[cross])/2+(high===e.left?-1:1)*Math.sign(e.out[cross])*(depth/2+.06);
+    // Subtract occupied ranges conservatively before checking each complete
+    // footprint. Padding preserves the approaches to steps and gates.
+    let spans=max-min>=.6?[[min,max]]:[];
+    for(const b of occupied) {
+      if(b[cross]-.1>=pos+depth/2||b[cross+2]+.1<=pos-depth/2) continue;
+      const a=b[along]-.15,c=b[along+2]+.15;
+      spans=spans.flatMap(([lo,hi])=>c<=lo||a>=hi?[[lo,hi]]:[[lo,Math.min(hi,a)],[Math.max(lo,c),hi]].filter(([x,y])=>y-x>=.6));
+    }
+    for(const [lo,hi] of spans) {
+      const n=Math.ceil((hi-lo)/4);
+      for(let i=0;i<n;i++) {
+        const start=lo+(hi-lo)*i/n,end=lo+(hi-lo)*(i+1)/n,r=[];
+        r[along]=start;r[along+2]=end;r[cross]=pos-depth/2;r[cross+2]=pos+depth/2;
+        const box=r.map(v=>+v.toFixed(3)), turn=along===0?0:2, key=box.join();
+        if(seen.has(key)) continue;
+        const middle=[(box[0]+box[2])/2-room.r[0],(box[1]+box[3])/2-room.r[1]];
+        if(!precisePieceSpot(home,room,{id:Symbol(),f:room.f,r:box,turn},...middle,fixed,geometry)) continue;
+        result.push({r:box,turn,length:+(end-start).toFixed(2),from:e.from,to:e.to});
+        seen.add(key);
+        if(result.length>=24) return result;
+      }
+    }
+  }
+  return result;
+}
+
 /* A way over the ground with a point every `step` metres, so a line along it can go up and down with it. */
 export const finely = (way, step) => way.flatMap((p, i) => {
   if (!i) return [p];

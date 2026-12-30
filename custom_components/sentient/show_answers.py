@@ -422,8 +422,10 @@ class ShowAnswers:
         """What the clip watch wrote about this camera, oldest first, with the clip it was about."""
         rt = self._rt()
         name = rt.clips.camera_name(camera)
-        return [{**i, "at": at} for i in reversed(rt.clipwatch.items) if i.get("camera") == name and i.get("event")
-                and i.get("event_bound", True) and (at := dt_util.parse_datetime(i["time"]))]
+        from .clipwatch import exact_event_id
+
+        return [{**i, "at": at} for i in reversed(rt.clipwatch.items) if i.get("camera") == name and exact_event_id(i)
+                and (at := dt_util.parse_datetime(i["time"]))]
 
     def _clip(self, camera: str, at: datetime, used: set[str]) -> str | None:
         """The clip of a visit to the door: the nearest in time that hasn't been given to another visit."""

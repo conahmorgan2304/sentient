@@ -123,10 +123,13 @@ class Popups:
         threat = item.get("threat")
         kind = item.get("kind")  # someone from the house, or a delivery, isn't a warning whatever Frigate first thought
         warning = kind == "suspicious" or (isinstance(threat, int) and threat >= 1 and kind not in ("household", "delivery"))
-        if event := item.get("event"):
-            image = f"/api/frigate/notifications/{event}/thumbnail.jpg"  # what Frigate saw, not the scene now
-        else:
-            image = f"/api/camera_proxy/{camera}" if self.hass.states.get(camera) is not None else ""
+        from .clipwatch import exact_event_id
+
+        event = exact_event_id(item)
+        # A grouped review or unavailable event still deserves its text card;
+        # neither an arbitrary constituent thumbnail nor a live image can
+        # document its entire earlier description.
+        image = f"/api/frigate/notifications/{event}/thumbnail.jpg" if event else ""
         title = f"{self._name(camera)} · {dt_util.as_local(when).strftime('%H:%M')}"
         sent = self._send(title=title, message=str(item.get("summary") or ""), kind="warning" if warning else "info",
                           icon="mdi:cctv", image=image)
@@ -134,7 +137,7 @@ class Popups:
         screen = getattr(rt, "screen", None) if rt is not None else None
         if screen is not None and screen.enabled:
             screen.show(f"{title} — {item.get('summary') or ''}", f"clip:{item['camera']}", alert=warning,
-                        camera=camera if self.hass.states.get(camera) is not None else None)
+                        camera=camera if event and self.hass.states.get(camera) is not None else None)
         return sent
 
     async def async_reserve(self, services: list[str], seconds: int) -> None:

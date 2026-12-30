@@ -15,6 +15,7 @@
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "3D বাড়িতে, যার পথ আঁকা হচ্ছে তাকে আর একই সঙ্গে ক্যামেরার দৃশ্যে দাঁড়িয়ে থাকতে দেখানো হয় না।",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "সম্পদ ফাঁকা থাকলে ব্যাকগ্রাউন্ড AI পরীক্ষা চলে, আটকে যাওয়া রোধের জন্য সময়সীমাসহ। 0 মানে নির্দিষ্ট দৈনিক সীমা নেই।",
  "Structured background AI is learning only; its answers are not used.": "কাঠামোবদ্ধ ব্যাকগ্রাউন্ড AI শুধু শিখছে; এর উত্তর ব্যবহার করা হয় না।",
+ "Background AI is learning only; its answers are not used.": "ব্যাকগ্রাউন্ড AI শুধু শিখছে; এর উত্তর ব্যবহার করা হয় না।",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} সঠিক বিন্যাস, {d}/{e} সিদ্ধান্ত মিলেছে, p95 {f} মি.সে.",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "ভয়েস স্যাটেলাইট সক্রিয় থাকলে ব্যাকগ্রাউন্ড AI স্বাভাবিক প্রদানকারী ব্যবহার করে এবং একবারে মাত্র একটি বিকল্প কাজ শুরু করে।",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "MQTT বার্তা না পেলে Sentient বিদ্যমান Frigate পর্যালোচনার সারাংশ পুনরায় ব্যবহার করে, অপ্রয়োজনীয় AI কল এড়ায়।",
@@ -2487,5 +2488,15 @@
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "স্বতন্ত্র উচ্চতা ও মাটির আবরণসহ মাপা অভ্যন্তরীণ বাগানের স্তর ও প্যাটিও স্থাপন করুন।",
  "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "বর্তমান ঘরের তাপমাত্রা একটি সাম্প্রতিক অনুমোদিত সেন্সর থেকে আসে, এমনকি অন্য বিরোধী রিডিং লুকানো বা অনুপলব্ধ থাকলেও।",
  "House Health refreshes current processor and memory load without repeating the full house check.": "বাড়ির স্বাস্থ্য পূর্ণাঙ্গ বাড়ি পরীক্ষা পুনরায় না করেই বর্তমান প্রসেসর ও মেমরির চাপ হালনাগাদ করে।",
- "Same as the rest": "বাকির মতোই"
+ "Same as the rest": "বাকির মতোই",
+ "Place a fence beside a raised edge": "উঁচু প্রান্তের পাশে বেড়া দিন",
+ "Fence type": "বেড়ার ধরন",
+ "Choose a clear straight span on the higher level. The plan previews the decorative fence, leaving stairs and gates clear.": "উঁচু স্তরের একটি খালি সোজা অংশ বেছে নিন। নকশায় সিঁড়ি ও গেট খোলা রেখে সাজানো বেড়ার পূর্বরূপ দেখা যাবে।",
+ "Fence position": "বেড়ার অবস্থান",
+ "Choose a span": "একটি অংশ বেছে নিন",
+ "Place fence here": "এখানে বেড়া দিন",
+ "No clear straight span found for this fence.": "এই বেড়ার জন্য খালি সোজা অংশ পাওয়া যায়নি।",
+ "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.": "মডেলে গেট ও সিঁড়ি বাধামুক্ত রেখে বাগানের উঁচু ও খালি প্রান্তের পাশে সাজানো বেড়ার পূর্বরূপ দেখে তা স্থাপন করুন।",
+ "Local AI learning can compare real single-language briefings without replacing the spoken answer.": "স্থানীয় AI শেখার প্রক্রিয়া কথ্য উত্তর না বদলিয়েই প্রকৃত একভাষিক ব্রিফিং তুলনা করতে পারে।",
+ "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "ক্যামেরার দলবদ্ধ পর্যালোচনা আর সম্পূর্ণ সারাংশের প্রমাণ হিসেবে কোনো সম্পর্কহীন ঘটনার থাম্বনেইল বা ক্লিপ যুক্ত করে না।"
 }

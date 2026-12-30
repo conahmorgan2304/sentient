@@ -15,6 +15,7 @@
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "3D घर में, जिसका रास्ता बनाया जा रहा है, वह अब साथ ही कैमरे के दृश्य में खड़ा हुआ नहीं दिखता।",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "संसाधन उपलब्ध होने पर बैकग्राउंड AI परीक्षण चलते हैं, अटकने से बचाने के लिए निगरानी के साथ। 0 का अर्थ है कोई निश्चित दैनिक सीमा नहीं।",
  "Structured background AI is learning only; its answers are not used.": "संरचित बैकग्राउंड AI केवल सीख रहा है; इसके उत्तर उपयोग नहीं होते।",
+ "Background AI is learning only; its answers are not used.": "बैकग्राउंड AI केवल सीख रहा है; इसके उत्तर उपयोग नहीं होते।",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} सही प्रारूप, {d}/{e} निर्णय मिले, p95 {f} मिलीसेकंड",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "वॉइस सैटेलाइट सक्रिय होने पर बैकग्राउंड AI सामान्य प्रदाता का उपयोग करता है और एक बार में केवल एक वैकल्पिक कार्य शुरू करता है।",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "यदि MQTT संदेश छूट गया हो, तो Sentient मौजूदा Frigate समीक्षा सारांश का फिर से उपयोग करके अनावश्यक AI कॉल से बचता है।",
@@ -2487,5 +2488,15 @@
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "स्वतंत्र ऊँचाई और सतह की सज्जा वाले मापे हुए आंतरिक बगीचे स्तर और आँगन रखें।",
  "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "वर्तमान कमरे का तापमान एक हालिया अधिकृत सेंसर से लिया जाता है, भले ही अन्य परस्पर विरोधी रीडिंग छिपी हों या उपलब्ध न हों।",
  "House Health refreshes current processor and memory load without repeating the full house check.": "घर की स्थिति पूरी घर जाँच दोहराए बिना मौजूदा प्रोसेसर और मेमोरी लोड अपडेट करती है।",
- "Same as the rest": "बाकी हिस्से जैसा"
+ "Same as the rest": "बाकी हिस्से जैसा",
+ "Place a fence beside a raised edge": "ऊँचे किनारे के पास बाड़ लगाएँ",
+ "Fence type": "बाड़ का प्रकार",
+ "Choose a clear straight span on the higher level. The plan previews the decorative fence, leaving stairs and gates clear.": "ऊँचे स्तर पर खाली सीधा हिस्सा चुनें। नक्शा सीढ़ियाँ और गेट खुले रखते हुए सजावटी बाड़ का पूर्वावलोकन दिखाता है।",
+ "Fence position": "बाड़ की जगह",
+ "Choose a span": "एक हिस्सा चुनें",
+ "Place fence here": "यहाँ बाड़ लगाएँ",
+ "No clear straight span found for this fence.": "इस बाड़ के लिए खाली सीधा हिस्सा नहीं मिला।",
+ "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.": "मॉडल में गेट और सीढ़ियाँ खुली रखते हुए बगीचे के खाली ऊँचे किनारों के पास सजावटी बाड़ का पूर्वावलोकन करें और उसे रखें।",
+ "Local AI learning can compare real single-language briefings without replacing the spoken answer.": "स्थानीय AI सीखने की प्रक्रिया बोले गए उत्तर को बदले बिना वास्तविक एकभाषी ब्रीफ़िंग की तुलना कर सकती है।",
+ "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "समूहबद्ध कैमरा समीक्षाएँ अब पूरे सारांश के प्रमाण के रूप में किसी असंबंधित घटना का थंबनेल या क्लिप संलग्न नहीं करतीं।"
 }

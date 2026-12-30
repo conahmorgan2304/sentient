@@ -15,6 +15,7 @@
  "In the 3D house, somebody whose path is being drawn is no longer shown standing in a camera's view as well.": "3D evde, yolu çizilen kişi artık aynı anda bir kameranın görüş alanında duruyor olarak da gösterilmiyor.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.": "Arka plan AI denemeleri kaynaklar elverdiğinde, takılmaya karşı korumayla çalışır. 0 sabit günlük sınır olmadığı anlamına gelir.",
  "Structured background AI is learning only; its answers are not used.": "Yapılandırılmış arka plan AI yalnızca öğreniyor; yanıtları kullanılmıyor.",
+ "Background AI is learning only; its answers are not used.": "Arka plan AI yalnızca öğreniyor; yanıtları kullanılmıyor.",
  "{a}: {b}/{c} valid formats, {d}/{e} decisions agreed, p95 {f} ms": "{a}: {b}/{c} geçerli biçim, {d}/{e} eşleşen karar, p95 {f} ms",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.": "Arka plan AI’sı bir ses uydusu aktifken normal sağlayıcıyı kullanır ve aynı anda yalnızca bir alternatif görev başlatır.",
  "Sentient reuses an existing Frigate review summary if its MQTT message was missed, avoiding an unnecessary AI call.": "Sentient, MQTT mesajı kaçırıldığında mevcut Frigate inceleme özetini yeniden kullanarak gereksiz bir AI çağrısını önler.",
@@ -2487,5 +2488,15 @@
  "Place measured inset garden levels and patios, with independent heights and ground finishes.": "Ölçülü iç bahçe seviyeleri ve verandaları bağımsız yükseklikler ve zemin kaplamalarıyla yerleştirin.",
  "Current room temperatures use one recent authorised sensor, even when other conflicting readings are hidden or unavailable.": "Güncel oda sıcaklıkları, diğer çelişkili ölçümler gizli veya kullanılamaz olsa bile yakın zamanda ölçüm yapan tek bir yetkili sensörü kullanır.",
  "House Health refreshes current processor and memory load without repeating the full house check.": "Ev Sağlığı, tüm ev kontrolünü tekrarlamadan güncel işlemci ve bellek yükünü yeniler.",
- "Same as the rest": "Geri kalanıyla aynı"
+ "Same as the rest": "Geri kalanıyla aynı",
+ "Place a fence beside a raised edge": "Yükseltilmiş kenarın yanına çit yerleştir",
+ "Fence type": "Çit türü",
+ "Choose a clear straight span on the higher level. The plan previews the decorative fence, leaving stairs and gates clear.": "Yüksek seviyede boş ve düz bir bölüm seçin. Plan, merdivenleri ve kapıları açık bırakan dekoratif çitin önizlemesini gösterir.",
+ "Fence position": "Çit konumu",
+ "Choose a span": "Bir bölüm seçin",
+ "Place fence here": "Çiti buraya yerleştir",
+ "No clear straight span found for this fence.": "Bu çit için boş ve düz bir bölüm bulunamadı.",
+ "Preview and place decorative fences beside clear raised garden edges, leaving gates and stairs unobstructed in the model.": "Modelde kapı ve merdivenleri açık bırakarak boş yükseltilmiş bahçe kenarlarının yanına dekoratif çitleri önizleyin ve yerleştirin.",
+ "Local AI learning can compare real single-language briefings without replacing the spoken answer.": "Yerel AI öğrenimi, sesli yanıtı değiştirmeden gerçek tek dilli bilgilendirmeleri karşılaştırabilir.",
+ "Grouped camera reviews no longer attach one unrelated event’s thumbnail or clip as proof of the whole summary.": "Gruplandırılmış kamera incelemeleri artık ilgisiz bir olayın küçük resmini veya klibini tüm özetin kanıtı olarak eklemez."
 }
