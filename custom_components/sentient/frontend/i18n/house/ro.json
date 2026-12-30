@@ -2751,5 +2751,6 @@
  "Too many items": "Prea multe obiecte",
  "Exterior wall colours": "Culorile pereților exteriori",
  "Roof colours": "Culorile acoperișului",
- "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Vopsiți pereții exteriori, acoperișul și grădina și găsiți mai multe obiecte în catalogul cu căutare."
+ "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Vopsiți pereții exteriori, acoperișul și grădina și găsiți mai multe obiecte în catalogul cu căutare.",
+ "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Rezumatul simplu al programului și comenzile pentru lumini identificate, cu anulare, pot fi acum procesate local fără o solicitare AI."
 }

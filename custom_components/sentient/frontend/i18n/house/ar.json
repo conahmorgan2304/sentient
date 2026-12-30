@@ -2751,5 +2751,6 @@
  "Too many items": "عناصر كثيرة جدًا",
  "Exterior wall colours": "ألوان الجدران الخارجية",
  "Roof colours": "ألوان السقف",
- "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "لوّن الجدران الخارجية والسقف والحديقة، واعثر على المزيد من العناصر في كتالوج الأشياء القابل للبحث."
+ "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "لوّن الجدران الخارجية والسقف والحديقة، واعثر على المزيد من العناصر في كتالوج الأشياء القابل للبحث.",
+ "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "يمكن الآن معالجة الإحاطات البسيطة بالجدول الزمني وأوامر الإضاءة المحددة بالاسم مع إمكانية التراجع محليًا دون طلب ذكاء اصطناعي."
 }

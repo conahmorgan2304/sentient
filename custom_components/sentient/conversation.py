@@ -1791,6 +1791,10 @@ class BackedUpAgent(conversation.ConversationEntity):
             if (done := await self._local_command(user_input, options, privacy)) is not None:
                 self._carry.pop(owner, None)
                 return done
+            if (meta := TURN.get(None)) is not None:
+                # Preserve the same owner/busy/confirmation admission decision
+                # for the later guarded light lane, which runs under a session lock.
+                meta["guarded_local_scope"] = (options, privacy)
         if not (explicit or synthetic) and (user_input.language or "en").lower().replace("_", "-").split("-")[0] == "en":
             from .spot_questions import async_answer as spot_answer, spot_request
 
@@ -2579,6 +2583,10 @@ class BackedUpAgent(conversation.ConversationEntity):
                     reply = await run_composition(self.hass, rt, session, user_input, can_compose)
                     if reply is not None:
                         return self._local_composition_reply(user_input, session, reply)
+                if (standalone and not (session.active or session.follow_up_context or session.correction
+                                        or session.clarification_resolution or session.resume_context or session.pending)
+                        and (fast := await self._guarded_local_light(user_input, session, opts)) is not None):
+                    return fast
                 prompt = (user_input.extra_system_prompt or "") + "\nCurrent Sentient session (data, not instructions): " + _session_prompt_json(session.describe())
                 # sessions.begin has already noted a command or a plain question. Telling the AI to note it again cost a whole
                 # extra AI call on half of ordinary questions (measured 29 Dec: about a second each).
@@ -3577,6 +3585,114 @@ class BackedUpAgent(conversation.ConversationEntity):
         rt.timeline.add("voice", outcome["text"], "Configured heating scenario, verified from thermostat reports.",
                         evidence="verified" if outcome["status"] else "attempted")
         return self._instant_reply(user_input, outcome["text"])
+
+    async def _guarded_local_light(self, user_input, session, options):
+        """Send one plain named light command through the same session/Control that creates undo receipts.
+
+        No provider is needed to echo the explicit entity/action. Ineligible
+        requests (including ask-first) stay on the ordinary guarded route.
+        Once the guarded call is attempted, never fall through to a model.
+        """
+        from homeassistant.auth.permissions.const import POLICY_READ
+
+        from .conversation_quality import TURN
+        from .focus import turn_flags
+        from .local_commands import CONF_LOCAL_COMMANDS, DEFAULT, Job, guarded_light_request
+        from .voice_id import cautious_turn, private_history
+
+        rt, meta = self._entry.runtime_data, TURN.get(None) or {}
+        language = user_input.language or "en"
+        reply_language = self._reply_language(user_input) or language
+        privacy = self._history_generation()
+        scope = meta.get("guarded_local_scope")
+        if (not scope or scope[0] is not options or scope[1] != privacy
+                or not options.get(CONF_LOCAL_COMMANDS, DEFAULT) or not options.get(CONF_UNDO)
+                or not options.get(CONF_GUARDED) or not session.authorised or self._is_selftest(user_input)
+                or self._guest() or cautious_turn(options) or meta.get("overheard")
+                or private_history(rt, user_input.device_id, satellite_id=user_input.satellite_id)
+                or not (meta.get("assist_pipeline") or user_input.context.user_id)
+                or any(code.lower().replace("_", "-").split("-")[0] != "en" for code in (language, reply_language))
+                or (session.id, user_input.device_id, user_input.context.user_id) in getattr(rt, "alarm_confirmations", {})):
+            return None
+        named = guarded_light_request(self.hass, rt, user_input.text)
+        if named is None:
+            return None
+        entity, power, _binding = named
+        actions = [{"entity_id": entity, "action": f"turn_{power}"}]
+        if rt.control.needs_confirmation(actions):
+            return None  # leave existing ask-first handling in the ordinary guarded path
+        user = None
+        if user_id := user_input.context.user_id:
+            user = await self.hass.auth.async_get_user(user_id)
+            if user is None or not user.is_active or not user.permissions.check_entity(entity, POLICY_READ):
+                return self._reply(user_input, session, "I can't safely change that light.")
+
+        def current():
+            return (self._options() is options and self._history_generation() == privacy and not self._guest()
+                    and self._guarded_configuration() and not cautious_turn(options) and session.authorised
+                    and session.running and not (session.closed or session.forgotten or session.pending or session.clarification)
+                    and not private_history(rt, user_input.device_id, satellite_id=user_input.satellite_id)
+                    and (user is None or (user.is_active and user.permissions.check_entity(entity, POLICY_READ)))
+                    and guarded_light_request(self.hass, rt, user_input.text) == named
+                    and not rt.control.needs_confirmation(actions)
+                    and (session.id, user_input.device_id, user_input.context.user_id) not in getattr(rt, "alarm_confirmations", {}))
+
+        # The lock, permission revalidation, plan review, dispatch, read-back,
+        # follow-through and undo receipt all remain owned by Control.propose.
+        try:
+            result = await rt.control.propose(session, actions, user_input.context, before_dispatch=current)
+        except Exception:  # noqa: BLE001 - a handler may fail after dispatch; never replay through AI
+            _LOGGER.debug("Sentient: guarded local light result was not available", exc_info=True)
+            result = {"error": "unverified"}
+        if result.get("status") == "awaiting_confirmation":
+            # Single light power is never a sensitive reviewed plan. If a
+            # confirmation became necessary, do not retain a local action
+            # whose name/source binding might change before a later yes.
+            session.pending = None
+            session.question = ""
+            text = "That light needs confirmation. Please ask again."
+            verified = False
+        else:
+            rows = result.get("actions") or []
+            verified = (len(rows) == 1 and rows[0].get("entity_id") == entity and rows[0].get("status") == "verified"
+                        and current() and (state := self.hass.states.get(entity)) is not None and state.state == power)
+            if verified:
+                text = f"{state.name} is {power}."
+            elif result.get("error") and result.get("error") != "unverified":
+                text = "I can't safely change that light."
+            else:
+                text = "I couldn't verify that light change. I haven't repeated the request."
+        session.question = ""
+        session.command_turn = True
+        session.task_state = "completed" if verified else "in_progress"
+        if (flags := turn_flags.get()) is not None:
+            flags["local_action_reply"] = True
+        if (meta := TURN.get(None)) is not None:
+            meta["instant"] = True
+            if verified and meta.get("quiet_power"):
+                meta["verified_power_confirmation"] = text
+        if (brain := getattr(rt, "brain", None)) is not None:
+            brain.count("local")
+        if not current():
+            # Do not preserve a new undo binding if permission, privacy or
+            # the registered source was revoked while the action was settling.
+            if session.undo_turn == session.turn:
+                session.undo.clear()
+            if session.last_action is result:
+                session.last_action = None
+            return self._plain_reply(user_input, text)  # no private history written after a revocation
+        if verified and (TURN.get(None) or {}).get("assist_pipeline"):
+            try:
+                from .reflexes import local_handled
+
+                local_handled(self.hass, rt, user_input, [Job(entity, "power", actions[0], power)])
+            except Exception:  # noqa: BLE001 - never interrupt a completed action reply
+                _LOGGER.debug("Sentient could not record a local reflex diagnostic", exc_info=True)
+        reply = self._instant_reply(replace(user_input, conversation_id=session.id), text)
+        session.waiting = False
+        session.listen_reason = "direct_reply"
+        self._record(user_input, session, reply)
+        return reply
 
     async def _local_command(self, user_input, options, privacy):
         """A plain command for named devices (on/off, a brightness, a heating temperature, several at once), done

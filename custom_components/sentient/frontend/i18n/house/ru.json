@@ -2751,5 +2751,6 @@
  "Too many items": "Слишком много предметов",
  "Exterior wall colours": "Цвета наружных стен",
  "Roof colours": "Цвета крыши",
- "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Выбирайте цвета наружных стен, крыши и сада и находите ещё больше предметов в каталоге с поиском."
+ "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Выбирайте цвета наружных стен, крыши и сада и находите ещё больше предметов в каталоге с поиском.",
+ "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Простые сводки расписания и команды для конкретных светильников с отменой теперь могут обрабатываться локально без запроса к ИИ."
 }

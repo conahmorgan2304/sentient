@@ -2751,5 +2751,6 @@
  "Too many items": "Забагато предметів",
  "Exterior wall colours": "Кольори зовнішніх стін",
  "Roof colours": "Кольори даху",
- "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Обирайте кольори зовнішніх стін, даху й саду та знаходьте більше предметів у каталозі з пошуком."
+ "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Обирайте кольори зовнішніх стін, даху й саду та знаходьте більше предметів у каталозі з пошуком.",
+ "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Прості зведення розкладу та команди для конкретних світильників зі скасуванням тепер можуть оброблятися локально без запиту до ШІ."
 }

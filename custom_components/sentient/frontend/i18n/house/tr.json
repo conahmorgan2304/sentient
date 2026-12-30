@@ -2751,5 +2751,6 @@
  "Too many items": "Çok fazla eşya",
  "Exterior wall colours": "Dış duvar renkleri",
  "Roof colours": "Çatı renkleri",
- "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Dış duvarları, çatıyı ve bahçeyi boyayın; aranabilir eşya kataloğunda daha fazla nesne bulun."
+ "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Dış duvarları, çatıyı ve bahçeyi boyayın; aranabilir eşya kataloğunda daha fazla nesne bulun.",
+ "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Basit program özetleri ve geri alma destekli, adı belirtilen ışık komutları artık yapay zekâ isteği olmadan yerelde işlenebilir."
 }

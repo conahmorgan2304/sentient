@@ -2751,5 +2751,6 @@
  "Too many items": "Quá nhiều đồ vật",
  "Exterior wall colours": "Màu tường bên ngoài",
  "Roof colours": "Màu mái nhà",
- "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Tô màu tường ngoài, mái nhà và khu vườn, đồng thời tìm thêm vật dụng trong danh mục có thể tìm kiếm."
+ "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Tô màu tường ngoài, mái nhà và khu vườn, đồng thời tìm thêm vật dụng trong danh mục có thể tìm kiếm.",
+ "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Các bản tóm tắt lịch đơn giản và lệnh đèn theo tên có thể hoàn tác giờ được xử lý cục bộ mà không cần yêu cầu AI."
 }

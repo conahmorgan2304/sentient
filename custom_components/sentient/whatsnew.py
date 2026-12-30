@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.44.3": [
+        "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.",
+    ],
     "2.44.2": [
         "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.",
     ],

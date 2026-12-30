@@ -2751,5 +2751,6 @@
  "Too many items": "สิ่งของมากเกินไป",
  "Exterior wall colours": "สีผนังภายนอก",
  "Roof colours": "สีหลังคา",
- "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "เปลี่ยนสีผนังด้านนอก หลังคา และสวน พร้อมค้นหาสิ่งของเพิ่มเติมในแค็ตตาล็อกที่ค้นหาได้"
+ "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "เปลี่ยนสีผนังด้านนอก หลังคา และสวน พร้อมค้นหาสิ่งของเพิ่มเติมในแค็ตตาล็อกที่ค้นหาได้",
+ "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "สรุปกำหนดการแบบง่ายและคำสั่งควบคุมไฟที่ระบุชื่อพร้อมเลิกทำสามารถประมวลผลในเครื่องได้โดยไม่ต้องเรียก AI"
 }

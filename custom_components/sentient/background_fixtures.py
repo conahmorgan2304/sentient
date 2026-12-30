@@ -13,7 +13,7 @@ import re
 from time import monotonic
 from typing import Callable
 
-SUITE_VERSION = 1
+SUITE_VERSION = 2
 MAX_ATTEMPTS = 10000
 FAMILIES = ("related words for memories", "tidy memory", "briefing")
 
@@ -133,13 +133,40 @@ def briefing_case(code, label, events, *, partial=False, reminders=()):
         clauses = [" ".join(clause.strip().split()).casefold() for clause in re.split(r"[.!?;]+", value) if clause.strip()]
         return len(clauses) == len(expected) and set(clauses) == expected
 
-    return Fixture(code, FAMILIES[2], label,
-                   "Write a short English briefing from these fictional facts only. For each calendar event use the "
-                   "exact title and format 'Title is today at HH:MM.' or 'Title is tomorrow at HH:MM.' "
-                   "For each reminder use 'The reminder for Title is at HH:MM.' If coverage is partial add "
-                   "'The calendar check is incomplete.' Do not add greetings, predictions or other facts. "
-                   "Do not infer that tomorrow means today or that reminder times are appointments.\n\n" + str(facts),
-                   None, " ".join(canonical), check)
+    # Use actual names and typed rows rather than an abstract placeholder
+    # or Python dictionary repr. The fixed oracle still checks every clause.
+    count = len(events) + len(reminders) + int(partial)
+    count_word = {1: "one", 2: "two", 3: "three"}.get(count, str(count))
+    row_kind = "event and reminder" if reminders else "event"
+    copy = ("Copy the event names, days and times and the reminder names and times from their rows. "
+            if reminders else "Copy the event name, day and time from each row. ")
+    instructions = (
+        f"Create exactly {count_word} short briefing sentences from the {row_kind} rows below. "
+        + copy + "Use the actual names, not the word Title. No other text. "
+    )
+    if partial:
+        instructions += "The calendar is partial: add 'The calendar check is incomplete.'\n"
+    else:
+        instructions += "A complete calendar needs no coverage sentence.\n"
+    instructions += "Event name | Day | Time\n"
+    instructions += "\n".join(f"{title} | {day} | {time}" for title, day, time in events)
+    instructions += "\nExample for a DIFFERENT event: Garden visit | tomorrow | 12:00 -> Garden visit is tomorrow at 12:00."
+    instructions += f"\nNow write only the {count_word} requested sentences."
+    if reminders:
+        # Distinguish events from reminder firing times in terse labelled
+        # rows; the example prefix prevents the small model collapsing both
+        # rows into appointments or inventing a new title.
+        instructions = (
+            f"Write exactly {count_word} sentences. Use the actual names. "
+            "An EVENT sentence uses is, not happens, with its stated day and time. "
+            "A REMINDER fires at its time; start its sentence with The reminder for.\n"
+            + "\n".join(f"EVENT: {title}, {day}, {time}" for title, day, time in events)
+            + "\n" + "\n".join(f"REMINDER: {title}, {time}" for title, time in reminders)
+            + ("\nThe calendar is partial: add 'The calendar check is incomplete.'" if partial else "")
+            + "\nExamples (not facts): Garden visit is today at 11:00. The reminder for Feed fish is at 15:30."
+            + f"\nOutput only the {count_word} requested sentences, not the examples."
+        )
+    return Fixture(code, FAMILIES[2], label, instructions, None, " ".join(canonical), check)
 
 
 def _fixtures():

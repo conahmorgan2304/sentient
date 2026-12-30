@@ -2751,5 +2751,6 @@
  "Too many items": "Te veel voorwerpen",
  "Exterior wall colours": "Kleuren van buitenmuren",
  "Roof colours": "Dakkleuren",
- "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Geef buitenmuren, dak en tuin een kleur en vind meer voorwerpen in de doorzoekbare catalogus."
+ "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Geef buitenmuren, dak en tuin een kleur en vind meer voorwerpen in de doorzoekbare catalogus.",
+ "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Eenvoudige agendaoverzichten en opdrachten voor benoemde lampen met Ongedaan maken kunnen nu lokaal zonder AI-verzoek worden afgehandeld."
 }

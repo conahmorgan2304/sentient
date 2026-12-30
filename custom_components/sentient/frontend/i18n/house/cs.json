@@ -2751,5 +2751,6 @@
  "Too many items": "Příliš mnoho položek",
  "Exterior wall colours": "Barvy venkovních stěn",
  "Roof colours": "Barvy střechy",
- "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Nabarvěte vnější stěny, střechu a zahradu a najděte další předměty ve vyhledávatelném katalogu věcí."
+ "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Nabarvěte vnější stěny, střechu a zahradu a najděte další předměty ve vyhledávatelném katalogu věcí.",
+ "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "Jednoduché přehledy plánu a příkazy pro konkrétní světla s možností vrácení lze nyní zpracovat místně bez požadavku na AI."
 }

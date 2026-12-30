@@ -2751,5 +2751,6 @@
  "Too many items": "Troppi oggetti",
  "Exterior wall colours": "Colori delle pareti esterne",
  "Roof colours": "Colori del tetto",
- "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Dipingi le pareti esterne, il tetto e il giardino, e trova più oggetti nel catalogo ricercabile."
+ "Paint the outside walls, roof and garden, and find more objects in the searchable Things catalogue.": "Dipingi le pareti esterne, il tetto e il giardino, e trova più oggetti nel catalogo ricercabile.",
+ "Simple schedule briefings and named light commands with Undo can now be handled locally without an AI request.": "I riepiloghi semplici degli impegni e i comandi per luci specifiche con Annulla possono ora essere gestiti localmente senza richieste all’IA."
 }

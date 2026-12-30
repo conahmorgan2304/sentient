@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.44.3
+
+- **Granite briefing accuracy:** concise typed synthetic examples, grounded calendar/reminder clauses prepared locally and paired day/time evidence checks for events spanning midnight. Keep strict evidence and no synthetic production promotion.
+- **Local briefings:** render short, fully grounded English calendar/reminder-only briefings without a provider; preserve mixed content, custom preferences, uncertainty and normal model routing for other cases.
+- **Guarded local light control:** straightforward explicitly named single-light on/off commands use existing Control verification, source-bound Undo and permission safeguards without an unnecessary model request. Preserve ask-first, unclear, mixed, timed or broad requests on the ordinary route.
+
 ## 2.44.2
 
 - **3D exterior:** choose colours for exposed exterior wall sides, front and back roof slopes, irregular or raised garden sections and selected outdoor furniture. Preserve original geometry, lighting and sensitive material details; existing plans retain their original appearance. Reset to common materials and undo changes before saving.
