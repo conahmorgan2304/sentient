@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.22.0
+
+- **Local automation diagnosis:** an exact signed-in administrator request can check the automation's current enabled setting, latest recorded trigger and retained terminal trace evidence in a requested time window. Missing, duplicate, private, unavailable or changed evidence stays unverified. Current configuration is not proof of its historical revision, and a trace is not proof of a device action. No new AI call, action payload, automation write or permission from voice recognition.
+- **Current room air readings:** answer exact named-room CO2 and fine-particle concentration questions directly from recent, authorised, uniquely selected classified sensors. Preserve explicit configured selection and units; abstain for unknown, stale, ambiguous or estimated eCO2 evidence, and distinguish sensor-reported CO2 from verified direct measurement. No inferred air-quality rating or health advice, cloud request or action.
+- **3D decorative catalogue:** added shoe racks, coat stands, laundry baskets, kitchen bins, metal rail fences, hedges, greenhouses and picnic tables. Existing editor resize, rotation and placement controls, saved layout geometry and camera mappings are preserved. Static decoration only, not device control, structural walls or routing evidence.
+
 ## 2.21.0
 
 - **Automation review receipts:** after an already confirmed edit, compare retained short trace metadata for the exact automation ID before and after the change. Check the current editor fingerprint, distinguish observed trigger events from retained terminal trace outcomes, and make unavailable, changed or incomplete evidence explicit. A completed trace is not proof of a successful device action or of the exact configuration revision used by that run; existing approval and undo are preserved.

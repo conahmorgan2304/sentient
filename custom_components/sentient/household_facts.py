@@ -21,7 +21,7 @@ from typing import Any
 from homeassistant.helpers import area_registry, entity_registry
 from homeassistant.util import dt as dt_util
 
-from . import power_facts, room_heating_history as heating
+from . import power_facts, room_air_facts, room_heating_history as heating
 from .const import CONF_HEATING_ENTITIES, CONF_OUTDOOR_AREAS
 from .door_history import WRAPPERS, active_recorder, history_origin
 from .entity_names import text_aliases
@@ -245,6 +245,16 @@ _POWER_READING = re.compile(
     r"|what is (?:(?:the|my|our) )?(?P<own>[\w' ]{1,48}?)'s (?:current )?power(?: (?:draw|reading|usage|consumption))?)"
     r"(?: right now| now| at the moment)?"
 )
+# Specific current reports only: CO2 and PM2.5 are different measurements;
+# neither alone establishes whether the room's air is safe or healthy.
+_CO2 = r"(?:co2|co 2|carbon dioxide)"
+_PM25 = r"(?:pm25|pm2 5|pm 2 5|pm2 point 5|pm 2 point 5|pm2 point five|pm two point five|fine particles?|fine particulate matter)"
+_ROOM_AIR = re.compile(
+    rf"(?:what (?:is|are) (?:the )?(?:current )?(?P<measure>{_CO2}(?: and {_PM25})?|{_PM25}(?: and {_CO2})?)"
+    r"(?: (?:reading|readings|level|levels|concentration|concentrations))? (?:in|of) (?:the )?(?P<name>[\w' ]{1,40}?)"
+    rf"|how much (?P<amount>{_CO2}|{_PM25}) is (?:there )?in (?:the )?(?P<room>[\w' ]{{1,40}}?))"
+    r"(?: right now| now| at the moment)?"
+)
 _CONDITION_TIME = re.compile(r"\b(?:tomorrow|next|later|earlier|before|after|usually|average|forecast)\b")
 _TEMP_AT = re.compile(rf"(?:what|how (?:warm|cold|hot)) was (?:the (?:temperature|temp) (?:in|of) )?(?:the )?(?P<name>[\w' ]{{1,40}}?)(?: temperature)? at (?P<at>{_CLOCK})")
 _TEMP_GOT = re.compile(r"how (?P<how>cold|cool|warm|hot) (?:did|has) (?:the )?(?P<name>[\w' ]{1,40}?) (?:get|got|gotten)(?: to)?")
@@ -366,6 +376,12 @@ def _core(core: str, when: str) -> Question | None:
         if when or (kind == "light") != (match["verb"] == "on"):
             return None
         return Question("list", kind, match["verb"], other="many" if match["many"] else "any" if match["any"] else "which")
+    if match := _ROOM_AIR.fullmatch(core):
+        name = match["name"] or match["room"]
+        measure = match["measure"] or match["amount"]
+        if when or _CONDITION_TIME.search(name) or name in _PRONOUN | {"here", "this room", "that room", "room", "house", "outside"}:
+            return None
+        return Question("room_air", name, "both" if " and " in measure else "co2" if re.fullmatch(_CO2, measure) else "pm25", current=True)
     if match := _POWER_READING.fullmatch(core):
         name = match["draw"] or match["of"] or match["own"]
         if when or _CONDITION_TIME.search(name) or name in power_facts._GENERIC:
@@ -420,7 +436,7 @@ _THAN = re.compile(r"(?:is|was) (?:that|it) (?P<how>more|less|fewer|longer|short
 def follow_up(text: str, prior: Question) -> Question | None:
     """A short question that only makes sense after *prior*."""
     asked = clean(text)
-    if not 0 < len(asked) <= 90 or prior.kind in ("room_conditions", "thermostat_target", "current_power"):
+    if not 0 < len(asked) <= 90 or prior.kind in ("room_conditions", "thermostat_target", "current_power", "room_air"):
         return None  # only explicit named current conditions, not a carried request for a different measure
     if match := _THAN.fullmatch(re.sub(r" than (?:it was )?yesterday$", "", asked)):
         if not asked.endswith("yesterday") or prior.kind not in ("count", "did", "long", "more", "longer") or prior.window != "today":
@@ -431,7 +447,7 @@ def follow_up(text: str, prior: Question) -> Question | None:
     if _LAST_TIME.fullmatch(asked):
         return Question("last", prior.subject, prior.change) if prior.kind in ("count", "did", "last", "more") else None
     whole = requested(asked)
-    if whole is not None and whole.kind in ("room_conditions", "thermostat_target", "current_power"):
+    if whole is not None and whole.kind in ("room_conditions", "thermostat_target", "current_power", "room_air"):
         return None  # an explicit new reading is not a continuation of an earlier history/count question
     if whole is not None and whole.subject in _PRONOUN:
         if (whole.kind in _TEMPERATURES) != (prior.kind in _TEMPERATURES):
@@ -1121,6 +1137,8 @@ async def async_answer(hass, rt, q: Question, context, device_id=None, satellite
     now = dt_util.utcnow()
     if q.kind == "list":
         said = _answer_list(hass, rt, q, readable)
+    elif q.kind == "room_air":
+        said = room_air_facts.answer(hass, rt, q.subject, q.change, readable, now)
     elif q.kind == "current_power":
         said = power_facts.answer(hass, rt, q.subject, readable, now)
     elif q.kind == "thermostat_target":

@@ -1473,12 +1473,13 @@ class BackedUpAgent(conversation.ConversationEntity):
                 if said and not self._not_ours(said):
                     return self._plain_reply(user_input, said)
         if (options.get("evidence_investigation") and options.get("unified_evidence") and not (explicit or synthetic)
-                and (TURN.get(None) or {}).get("assist_pipeline")):
+                and ((TURN.get(None) or {}).get("assist_pipeline") or user_input.context.user_id)):
             from .investigation import PRIVATE, Finding, async_investigate, requested
 
             language = user_input.language or "en"
             english = all(code.lower().split("-")[0] == "en" for code in (language, self._reply_language(user_input) or language))
-            if english and (investigation := requested(user_input.text)):
+            if (english and (investigation := requested(user_input.text))
+                    and ((TURN.get(None) or {}).get("assist_pipeline") or investigation.kind == "automation_diagnosis")):
                 if changed_speaker or foreign_session:
                     return self._plain_reply(user_input, history_fresh)
                 if history_busy or pending_alarm in getattr(rt, "alarm_confirmations", {}):

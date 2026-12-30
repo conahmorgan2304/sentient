@@ -10,11 +10,12 @@ import math
 import re
 from statistics import median
 
+from homeassistant.auth.permissions.const import POLICY_READ
 from homeassistant.components.recorder import get_instance
 from homeassistant.helpers import entity_registry
 from homeassistant.util import dt as dt_util
 
-from . import energy, meter_stats, room_heating_history as heating, scoped_history
+from . import automation_receipt, energy, meter_stats, room_heating_history as heating, scoped_history
 from .const import CONF_EVIDENCE_INVESTIGATION
 from .door_history import SIGNED_OUT, WRAPPERS, active_recorder, contact_target, history_origin
 from .entity_names import text_aliases
@@ -36,6 +37,11 @@ _ELECTRICITY = re.compile(
     r"(?:unusually high|so high|higher than usual) today"
 )
 _UNAVAILABLE = re.compile(r"why (?:is|was) (?:the )?([\w .'-]{1,64}?) unavailable(?: in the last hour)?")
+_AUTOMATION = re.compile(
+    r"why (?:didn't|did not) (?:the )?([\w ']{1,96}?) (?:automation )?run "
+    r"(today|yesterday|in the last hour)"
+)
+_AUTOMATION_ACCESS = "Automation diagnosis requires a signed-in administrator, the review setting and an accessible automation."
 _DIAGNOSTIC_DOMAINS = {"binary_sensor", "climate", "fan", "light", "sensor", "switch"}
 _MAX_CONTACTS = 4
 _MAX_METERS = 12
@@ -53,6 +59,14 @@ class Plan:
 
 def requested(text):
     question = clean(text)
+    if (match := _AUTOMATION.fullmatch(question)):
+        subject, window = match.groups()
+        # An explicit automation qualifier (or entity ID) avoids capturing
+        # ordinary questions such as why a washing machine did not run.
+        if (subject.startswith("automation ") or f"{subject} automation run" in question) and not re.search(
+                r"\b(?:and|or|then)\b", subject):
+            return Plan("automation_diagnosis", subject, scoped_history.WINDOWS[window],
+                        ("Current Home Assistant state", "Retained automation traces"))
     if match := _CONTACT_COUNT.fullmatch(question):
         name, action, window = match.groups()
         if not re.search(r"\b(?:and|or|then)\b", name):
@@ -89,7 +103,7 @@ class Finding:
         return " ".join((self.report, *coverage, *self.comparisons, self.unknown))
 
 
-def _permission(hass, rt, incoming, *, feature=CONF_EVIDENCE_INVESTIGATION):
+def _permission(hass, rt, incoming, *, feature=CONF_EVIDENCE_INVESTIGATION, admin=False):
     """Recheck before delivering; none of these local summaries go to an LLM."""
     options, stamp = rt.options, privacy_stamp(rt)
     context = incoming.context
@@ -98,6 +112,7 @@ def _permission(hass, rt, incoming, *, feature=CONF_EVIDENCE_INVESTIGATION):
     def private():
         return (_runtime(hass) is not rt or rt.options is not options or privacy_stamp(rt) != stamp
                 or not options.get(feature) or not options.get("unified_evidence")
+                or admin and not options.get("automation_review")
                 or private_history(rt, incoming.device_id, satellite_id=incoming.satellite_id))
 
     async def check():
@@ -108,8 +123,14 @@ def _permission(hass, rt, incoming, *, feature=CONF_EVIDENCE_INVESTIGATION):
             return None, PRIVATE
         if context.user_id != user_id or user_id and not (user and user.is_active):
             return None, SIGNED_OUT
+        if admin and not (user and user.is_active and user.is_admin):
+            return None, _AUTOMATION_ACCESS
         if not user_id and not history_origin(options, context, incoming.device_id, incoming.satellite_id, hass=hass):
             return None, SIGNED_OUT  # a speaker the household hasn't allowed (history_from_speakers)
+        # Use the same freshly fetched administrator for both checks; a
+        # second await between these checks could lose an admin revocation.
+        if admin:
+            return lambda entity_id: bool(user.is_active and user.is_admin and user.permissions.check_entity(entity_id, POLICY_READ)), None
         readable = await _entity_read_permission(hass, context)
         return (None, PRIVATE) if private() or context.user_id != user_id else (readable, None)
 
@@ -117,10 +138,12 @@ def _permission(hass, rt, incoming, *, feature=CONF_EVIDENCE_INVESTIGATION):
 
 
 async def async_investigate(hass, rt, incoming, plan, *, energy_bounds=None):
-    permit = _permission(hass, rt, incoming)
+    permit = _permission(hass, rt, incoming, admin=plan.kind == "automation_diagnosis")
     readable, error = await permit()
     if error:
         return error
+    if plan.kind == "automation_diagnosis":
+        return await _automation_diagnosis(hass, rt, plan, permit, readable)
     if plan.kind == "contact_count":
         def visible_target():
             target = contact_target(hass, plan.subject)
@@ -143,6 +166,64 @@ async def async_investigate(hass, rt, incoming, plan, *, energy_bounds=None):
     if plan.kind == "availability":
         return await _availability(hass, rt, plan, permit, readable)
     return await _electricity(hass, plan, permit, readable, bounds=energy_bounds)
+
+
+def _automation_source(hass, rt, subject, readable):
+    # Resolve before filtering: an inaccessible duplicate is still ambiguous.
+    matches = [state for state in hass.states.async_all("automation")
+               if subject in (clean(state.name).removeprefix("the "),
+                              clean(state.entity_id),
+                              clean(state.name).removeprefix("the ").removesuffix(" automation"))]
+    if len(matches) != 1:
+        return None
+    state = matches[0]
+    entry = entity_registry.async_get(hass).async_get(state.entity_id)
+    if (entry is None or entry.disabled_by or entry.hidden_by or not readable(state.entity_id)
+            or not _exposed(hass, state.entity_id) or not visible_for_monitoring(state, True)
+            or heating._private_area(rt, area_of(hass, state.entity_id))):
+        return None
+    return state, entry.id
+
+
+async def _automation_diagnosis(hass, rt, plan, permit, readable):
+    found = _automation_source(hass, rt, plan.subject, readable)
+    if found is None:
+        return _AUTOMATION_ACCESS
+    state, _ = found
+    now = dt_util.utcnow()
+    start, end = scoped_history.window_bounds(plan.window, now)
+    item_id = state.attributes.get("id")
+    unique = automation_receipt.unique_loaded(hass, item_id)
+    # In-memory short metadata only. No config, conditions, action payloads,
+    # raw errors or templates are read or handed to a model.
+    trace = automation_receipt.sample(hass, item_id, start, end) if unique else None
+    fresh, error = await permit()
+    if error:
+        return error
+    if (_automation_source(hass, rt, plan.subject, fresh) != found
+            or unique != automation_receipt.unique_loaded(hass, item_id)):
+        return _AUTOMATION_ACCESS
+    status = {"on": "enabled", "off": "disabled"}.get(state.state) if not state.attributes.get("restored") else None
+    state_text = f"Home Assistant reports this automation is currently {status}." if status else (
+        "Home Assistant cannot verify whether this automation is currently enabled.")
+    # last_triggered is a latest observation, not the complete trigger history.
+    last = automation_receipt._time(state.attributes.get("last_triggered")) if unique and status else None
+    if last is None or last > now:
+        trigger = "The latest trigger time is not verified."
+    elif start <= last < end:
+        trigger = f"Home Assistant records its latest trigger at {dt_util.as_local(last):%H:%M %Z}, within that window."
+    else:
+        trigger = "The latest recorded trigger time is outside that window."
+    if trace and trace.get("status") == "observed":
+        count = trace["terminal"]
+        traces = f"The retained traces include {count} stopped runs: {trace['finished']} marked finished, {trace['errors']} with errors, and {trace['other']} other stopped outcomes."
+        if trace["unverified"]:
+            traces += f" Trace metadata or outcomes not verified: {trace['unverified']}."
+    else:
+        traces = "No reliable stopped run trace is available for that window."
+    window = f"From {dt_util.as_local(start):%d %B %H:%M %Z} to {dt_util.as_local(end):%d %B %H:%M %Z}."
+    return Finding(f"{state_text} {window}", (), (trigger, traces),
+                   "The current setting does not establish the historical setting. Retained traces can be incomplete; they do not establish missed triggers, why conditions failed or whether a device action succeeded.")
 
 
 def _count(plan, receipt):

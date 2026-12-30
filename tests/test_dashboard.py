@@ -349,7 +349,8 @@ def test_house_layout_keeps_furniture_and_the_room_it_belongs_to():
 
 
 def test_house_layout_preserves_new_furniture_room_part_and_a_concave_garden():
-    furniture = ["woodfence", "picket", "gardenbench", "hutch", "footstool", "cot", "stonewall", "flowerplanter", "wheeliebin", "trampoline", "gardenswing"]
+    furniture = ["woodfence", "picket", "gardenbench", "hutch", "footstool", "cot", "stonewall", "flowerplanter", "wheeliebin", "trampoline", "gardenswing", "shoerack", "coatstand", "laundrybasket", "kitchenbin",
+                 "metalrail", "hedge", "greenhouse", "picnictable"]
     items = [{"id": f"new{i}", "kind": kind, "f": 0, "r": [0, 4, 1, 5], "turn": 1}
              for i, kind in enumerate(furniture)]
     garden = {**HOUSE_PLAN["rooms"][2], "shape": [[0, 0], [1, 0], [.8, .5], [1, 1], [0, 1]]}

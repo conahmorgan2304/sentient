@@ -149,6 +149,26 @@ export const FURNITURE = {
     ...[0, w * .92].flatMap((x) => [box(x, .7, 0, x + w * .08, .76, d, 1.1, OAK),
       ...Array.from({length:8}, (_, i) => bit(x, .28, d * (i + .2) / 8, x + w * .08, .72, d * (i + .52) / 8, 1, OAK))]),
     ...[0, d * .94].map((z) => box(0, .1, z, w, .76, z + d * .06, .9, OAK))]],
+  shoerack:["Shoe rack", .85, .32, (w,d) => {
+    const n=Math.max(1,Math.min(5,Math.round(w/.17)));
+    return [box(0,0,0,w*.045,.7,d,.85,OAK),box(w*.955,0,0,w,.7,d,.85,OAK),
+      ...[.09,.3,.51,.69].map(y=>box(0,y,0,w,y+.035,d,1.05,OAK)),
+      ...[.125,.335,.545].flatMap((y,row)=>Array.from({length:n},(_,i)=>{
+        const x=w*(i+.5)/n, l=w/n*.36;
+        return [bit(x-l,y,d*.18,x-l*.12,y+.06,d*.84,.75+i%2*.15,SPINES[(i+row)%SPINES.length]),bit(x+l*.12,y,d*.18,x+l,y+.06,d*.84,.75+i%2*.15,SPINES[(i+row)%SPINES.length])];}).flat())];
+  }],
+  coatstand:["Coat stand", .45, .45, (w,d) => {const x=w/2,z=d/2,r=Math.min(w,d);return [
+    tin(x,z,r*.49,0,.035,1,STEEL),tin(x,z,r*.045,.035,1.7,1.1,OAK),
+    bit(w*.13,1.33,d*.47,w*.51,1.38,d*.53,1.2,OAK),bit(w*.49,1.39,d*.47,w*.87,1.44,d*.53,1.2,OAK),
+    bit(w*.46,1.48,d*.14,w*.54,1.53,d*.86,1.2,OAK),tin(x,z,r*.08,1.7,1.76,1.15,OAK)];}],
+  laundrybasket:["Laundry basket", .46, .4, (w,d) => {
+    return [box(w*.04,0,d*.05,w*.96,.51,d*.95,1,CLOTH),box(0,.51,0,w,.56,d,1.1,OAK),
+      ...[.1,.2,.3,.4].flatMap(y=>[bit(w*.04,y,d*.93,w*.96,y+.025,d*.965,.82,OAK),bit(w*.04,y,d*.035,w*.96,y+.025,d*.07,.9,OAK)]),
+      ...[.15,.75].map(u=>bit(w*u,.43,d*.945,w*(u+.1),.47,d*.99,.8,DARK)),bit(w*.08,.56,d*.09,w*.92,.565,d*.91,.92,LINEN)];
+  }],
+  kitchenbin:["Kitchen bin", .36, .36, (w,d)=>{const r=Math.min(w,d)*.46,x=w/2,z=d*.46;return [
+    tin(x,z,r*.94,0,.06,.9,GLASS),tin(x,z,r,.06,.61,1.2,STEEL,.94),tin(x,z,r,.61,.65,.86,GLASS),
+    bit(w*.3,.045,d*.88,w*.7,.075,d,1.2,STEEL)];}],
   /* things that switch on: small ones stand on whatever is under them (settle) */
   kettle:["Kettle", .2, .24, (w, d) => { const r = Math.min(w, d) * .42; return [tin(w / 2, d / 2, r * 1.05, 0, .025, .8, GLASS), tin(w / 2, d / 2, r, .025, .2, 1.3, STEEL, .78), tin(w / 2, d / 2, r * .74, .2, .215, 1, GLASS), tin(w / 2, d / 2, r * .16, .215, .235, 1, GLASS),
     bit(w / 2 - .012, .05, d / 2 - r * 1.5, w / 2 + .012, .2, d / 2 - r * 1.28, .9, GLASS), bit(w / 2 - .012, .19, d / 2 - r * 1.5, w / 2 + .012, .21, d / 2 - r * .6, .9, GLASS), bit(w / 2 - .018, .15, d / 2 + r * .7, w / 2 + .018, .185, d / 2 + r * 1.2, 1.3, STEEL)]; }],
