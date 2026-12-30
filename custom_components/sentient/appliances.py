@@ -5,13 +5,14 @@ sensor whose name says washing machine, dryer or dishwasher. An appliance is run
 * a power sensor reads more than a few watts (5 W by default) — finished once it has stayed below
   that for five minutes (so a pause mid-wash doesn't count; half a minute for short runs like a kettle);
 * anything else is in a working state (on, running, cleaning, washing, heating…) — finished when it
-  goes back to rest.
+  goes back to rest; explicit pauses or missing reports are not completions.
 
 Each finished run's length is kept (the last 20). With three or more it knows the usual length:
 * when a run finishes it says so, in plain words with no AI (the AI-driven noticer leaves these
   appliances alone, which saves calls);
 * if a run goes on well past the usual (half as long again, and at least 20 minutes more), it says once
-  that it seems stuck; a robot vacuum reporting an error says so straight away;
+  that it seems stuck, but only with a fresh working report and a verified start; a robot vacuum reporting
+  an error says so straight away;
 * voices know what's running and roughly when it'll be done, when at least three previous runs lasted
   longer than the current elapsed time; a time already passed is never offered as a prediction;
 * start-of-run estimates are measured against later continuously observed completions, never against
@@ -50,10 +51,13 @@ from .numeric import finite_float
 _LOGGER = logging.getLogger(__name__)
 
 RESTING = {"off", "idle", "standby", "docked", "stopped", "done", "complete", "completed", "finished", "ready",
-           "ready to start", "no program", "paused", "charging", "charged", "end", "none", "0",
+           "ready to start", "no program", "charging", "charged", "end", "none", "0",
            # how Home Connect, Miele and SmartThings say it isn't working: idle, over, or set to start later
            "inactive", "not running", "program ended", "programmed", "waiting to start", "delayedstart", "stop", "finish"}
 IGNORED = {"unavailable", "unknown", "not connected"}
+PAUSED = {"pause", "paused"}
+WORKING_REPORTS = {"running", "cleaning", "washing", "drying", "heating", "cooking", "rinsing",
+                   "spinning", "brewing", "working", "returning", "mopping"}
 ERROR = {"error", "fault", "stuck", "jammed"}
 MIN_RUN = timedelta(minutes=1)
 POWER_SETTLE = timedelta(minutes=5)  # a long run (a wash) may pause: wait this long before calling it done
@@ -71,6 +75,7 @@ KEEP_FORECAST_ERRORS = 20
 FORECAST_OUTCOMES = ("within", "outside", "overrun", "unverified")
 STUCK_FACTOR = 1.5
 STUCK_EXTRA = timedelta(minutes=20)
+RECENT_WORK_REPORT = timedelta(minutes=15)
 AUTO_NAMES = re.compile(r"wash|dryer|drier|dishwasher|tumble", re.I)
 MEASUREMENT = re.compile(r"\s+(power|energy|consumption|current|plug|outlet|socket|state|status)$", re.I)
 DISCOVERY_ATTRIBUTES = ("friendly_name", "device_class", "unit_of_measurement")
@@ -200,7 +205,8 @@ class Appliances:
         # anything that stopped while Home Assistant was off
         for entity_id in list(self.running):
             st = self.hass.states.get(entity_id)
-            if st is not None and _plain(st.state) not in IGNORED and not self._working(st):
+            if (self._status_readable(st) and _plain(st.state) not in PAUSED | ERROR
+                    and not self._working(st)):
                 self.running.pop(entity_id, None)
                 self._uncertain_run.discard(entity_id)
         self._ready = True
@@ -336,7 +342,7 @@ class Appliances:
             watts = self._watts(st)
             return watts is not None and watts > float(self.options.get(CONF_APPLIANCE_WATTS, DEFAULT_APPLIANCE_WATTS))
         state = _plain(st.state)
-        return state not in RESTING and state not in IGNORED and state not in ERROR
+        return state not in RESTING | IGNORED | ERROR | PAUSED
 
     def _friendly(self, entity_id: str, name: str) -> str:
         """'Washing machine power' -> 'Washing machine'; the device's own name wins, in any language."""
@@ -391,6 +397,8 @@ class Appliances:
 
     def _clear_learning(self, entity_id: str) -> None:
         self._invalidate_forecast(entity_id)
+        self._low.pop(entity_id, None)
+        self._paused.pop(entity_id, None)
         self.runs.pop(entity_id, None)
         self.forecast_errors.pop(entity_id, None)
         self.history_legacy.pop(entity_id, None)
@@ -445,10 +453,14 @@ class Appliances:
             # Registry removal is not proof of a replacement yet: keep old data hidden and
             # invalidate the current run, so a later re-registration can prove the identity.
             self._invalidate_forecast(entity_id)
+            self._low.pop(entity_id, None)
+            self._paused.pop(entity_id, None)
             return False
         if old is None:
             # No former registry identity: keep the old aggregate as explicitly unverified.
             self._invalidate_forecast(entity_id)
+            self._low.pop(entity_id, None)
+            self._paused.pop(entity_id, None)
             self.history_legacy[entity_id] = {"runs": len(self.runs.get(entity_id, [])),
                                              "errors": len(self.forecast_errors.get(entity_id, []))}
         else:
@@ -518,10 +530,32 @@ class Appliances:
             forecast.overrun = True
             self._save()
 
-    def _forecast_readable(self, state: State | None) -> bool:
-        return (state is not None and _plain(state.state) not in IGNORED | ERROR | {"pause", "paused"}
+    def _status_readable(self, state: State | None) -> bool:
+        """A genuine report, including explicit pause/error states, not a lost or restored source."""
+        return (state is not None and _plain(state.state) not in IGNORED
                 and not state.attributes.get("restored") and not state.attributes.get("assumed_state")
-                and (not self._is_power(state) or finite_float(state.state) is not None))
+                and (not self._is_power(state) or _plain(state.state) in PAUSED | ERROR
+                     or finite_float(state.state) is not None))
+
+    def _forecast_readable(self, state: State | None) -> bool:
+        return self._status_readable(state) and _plain(state.state) not in ERROR | PAUSED
+
+    def _reported_working(self, state: State | None) -> bool:
+        """An appliance-specific working report; a switch being on alone is not one."""
+        if not self._forecast_readable(state) or not self._working(state):
+            return False
+        if self._is_power(state):
+            return state.attributes.get("unit_of_measurement") in ("W", "kW")
+        return (_plain(state.state) in WORKING_REPORTS
+                or (state.domain == "binary_sensor" and state.attributes.get("device_class") == "running"
+                    and _plain(state.state) == "on"))
+
+    def _interrupt(self, entity_id: str) -> None:
+        """A settling countdown cannot run through missing data or a pause."""
+        if entity_id in self.running:
+            self._invalidate_forecast(entity_id)
+        self._low.pop(entity_id, None)
+        self._paused.pop(entity_id, None)
 
     def _forecast(self, entity_id: str, state: State | None, elapsed: float) -> dict[str, Any]:
         """Conditional estimate, not a promise: past shorter cycles no longer fit this run."""
@@ -544,20 +578,27 @@ class Appliances:
         self._update_discovery(old, new)
         if not self._ready:
             return
-        if (state := new or old) is not None and state.entity_id in self.running and not self._forecast_readable(new):
-            self._invalidate_forecast(state.entity_id)
-        if new is None or _plain(new.state) in IGNORED or new.entity_id not in self._watching():
+        state = new or old
+        if not self._status_readable(new):
+            if state is not None:
+                self._interrupt(state.entity_id)
+            return
+        if new.entity_id not in self._watching():
             return
         entity_id, now = new.entity_id, dt_util.utcnow()
+        status = _plain(new.state)
         working = self._working(new)
         source_ok = self._ensure_history_source(entity_id) if (
             working or entity_id in self.running or entity_id in self.history_sources
-            or entity_id in self.runs or new.state.lower() in ERROR) else True
-        if new.state.lower() in ERROR and (old is None or old.state.lower() not in ERROR):
-            self._error(entity_id)
-            self.hass.async_create_task(self._async_say(f"{self._friendly(new.entity_id, new.name)} seems to be stuck.", "stuck", entity_id),
-                                        eager_start=False)
-        if new.domain == "vacuum" and new.state.lower() != "idle":
+            or entity_id in self.runs or status in ERROR) else True
+        if status in PAUSED | ERROR:
+            self._interrupt(entity_id)
+            if status in ERROR and source_ok and (not self._status_readable(old) or _plain(old.state) not in ERROR):
+                self._error(entity_id)
+                self.hass.async_create_task(self._async_say(f"{self._friendly(new.entity_id, new.name)} seems to be stuck.", "stuck", entity_id),
+                                            eager_start=False)
+            return  # explicit pause/error isn't a finish, including for a vacuum
+        if new.domain == "vacuum" and status != "idle":
             self._paused.pop(entity_id, None)  # working again (same run) or back on its dock
         if working:
             self._low.pop(entity_id, None)
@@ -580,9 +621,7 @@ class Appliances:
         if self._is_power(new):
             self._low.setdefault(entity_id, now)  # finished once it stays low (checked each minute)
             return
-        if new.state.lower() in ERROR:
-            return  # not finished: waiting to be helped
-        if new.domain == "vacuum" and new.state.lower() == "idle":
+        if new.domain == "vacuum" and status == "idle":
             self._invalidate_forecast(entity_id)  # pause is not a verified completion
             self._paused.setdefault(entity_id, now)  # stopped off its dock: paused (remote control) or lost
             return
@@ -597,7 +636,18 @@ class Appliances:
     @callback
     def _tick(self, now: datetime) -> None:
         now = dt_util.as_utc(now)
+        if not (self._low or self._paused or self._start_forecasts or self.running):
+            return
+        watched = self._watching()
         for entity_id, since in list(self._low.items()):
+            state = self.hass.states.get(entity_id)
+            if (entity_id not in watched or not self._history_matches(entity_id)
+                    or not self._forecast_readable(state)):
+                self._interrupt(entity_id)
+                continue
+            if not self._is_power(state) or self._working(state):
+                self._low.pop(entity_id, None)
+                continue
             started = dt_util.parse_datetime(self.running.get(entity_id) or "")
             settle = POWER_SETTLE if started is None or since - started > LONG_RUN else SHORT_SETTLE
             if now - since >= settle:
@@ -605,27 +655,44 @@ class Appliances:
                 if entity_id in self.running:
                     self._finish(entity_id, since)
         for entity_id, since in list(self._paused.items()):
+            state = self.hass.states.get(entity_id)
+            if (entity_id not in watched or not self._history_matches(entity_id)
+                    or not self._forecast_readable(state)):
+                self._interrupt(entity_id)
+                continue
+            if state.domain != "vacuum" or _plain(state.state) != "idle":
+                self._paused.pop(entity_id, None)
+                continue
             if entity_id in self.running and now - since >= VACUUM_PAUSE:
                 self._finish(entity_id, since)  # it stopped then: that's when the run ended
             if now - since >= VACUUM_LOST:
                 self._paused.pop(entity_id, None)
                 self._error(entity_id)  # an hour off its dock: it didn't make it back
-        if self._start_forecasts:
-            watched = self._watching()
-            for entity_id in list(self._start_forecasts):
-                if entity_id not in watched:
-                    self._invalidate_forecast(entity_id)
-                else:
-                    self._observe_overrun(entity_id, self.hass.states.get(entity_id), now)
+        for entity_id in list(self._start_forecasts):
+            if entity_id not in watched:
+                self._invalidate_forecast(entity_id)
+            else:
+                self._observe_overrun(entity_id, self.hass.states.get(entity_id), now)
         for entity_id, started in list(self.running.items()):
-            usual = self.usual(entity_id)
-            if usual is None or entity_id in self._warned or entity_id in self._low:
+            state = self.hass.states.get(entity_id)
+            if (entity_id not in watched or not self._history_matches(entity_id)
+                    or not self._forecast_readable(state)):
+                self._interrupt(entity_id)
                 continue
-            ran = now - dt_util.parse_datetime(started)
-            if ran > max(timedelta(minutes=usual * STUCK_FACTOR), timedelta(minutes=usual) + STUCK_EXTRA):
+            if (entity_id in self._warned or entity_id in self._low
+                    or entity_id in self._paused or entity_id in self._uncertain_run):
+                continue
+            if not self._reported_working(state) or not timedelta(0) <= now - state.last_reported <= RECENT_WORK_REPORT:
+                continue
+            usual = self.usual(entity_id)
+            start = dt_util.parse_datetime(started)
+            if usual is None or start is None:
+                continue
+            threshold = max(timedelta(minutes=usual * STUCK_FACTOR), timedelta(minutes=usual) + STUCK_EXTRA)
+            ran = state.last_reported - start
+            if ran > threshold:
                 self._warned.add(entity_id)
-                st = self.hass.states.get(entity_id)
-                name = self._friendly(entity_id, st.name if st else entity_id)
+                name = self._friendly(entity_id, state.name)
                 self.hass.async_create_task(self._async_say(
                     f"{name} has been going {_mins(ran)}; it usually takes about {_mins(usual)}. It may be stuck.",
                     "stuck", entity_id), eager_start=False)
@@ -710,7 +777,7 @@ class Appliances:
                 result["last_finished_at"] = ended.isoformat()
         state = self.hass.states.get(entity_id)
         if (state is None or state.attributes.get("restored") or state.attributes.get("assumed_state")
-                or not timedelta(0) <= now - state.last_reported <= timedelta(minutes=15)):
+                or not timedelta(0) <= now - state.last_reported <= RECENT_WORK_REPORT):
             return result
         if self._is_power(state):
             unit = state.attributes.get("unit_of_measurement")
@@ -722,10 +789,9 @@ class Appliances:
             status = _plain(state.state)
             # Unknown custom states and switches being energised are not proof
             # that an appliance is operating. Explicit reported actions only.
-            if status in {"paused", "pause"} or entity_id in self._paused:
+            if status in PAUSED or entity_id in self._paused:
                 result["activity"] = "paused"
-            elif status in {"running", "cleaning", "washing", "drying", "heating", "cooking", "rinsing",
-                            "spinning", "brewing", "working", "returning", "mopping"} or (
+            elif status in WORKING_REPORTS or (
                     state.domain == "binary_sensor" and state.attributes.get("device_class") == "running" and status == "on"):
                 result["activity"] = "active"
             elif status in RESTING and state.domain not in ("switch", "input_boolean"):
@@ -776,15 +842,30 @@ class Appliances:
         return out
 
     def prompt_line(self) -> str | None:
-        busy = [a for a in self.listing() if a["running"]]
-        if not busy:
-            return None
-        return "Running now: " + "; ".join(
-            f"{a['name']} since {a['started']}"
-            + (f", estimated done about {a['done_about']} from {a['forecast_samples']} comparable runs"
-               if a.get("done_about") else ", no reliable completion estimate")
-            + (", older run or error records could not be verified" if a.get("legacy_learning") else "")
-            + (f" (start estimates missed by {a['start_forecast_mean_error_minutes']:g} min on average"
-               f" across {a['start_forecast_checks']} checked runs)" if a.get("start_forecast_checks") else "")
-            for a in busy
-        ) + "."
+        active, unverified = [], []
+        now = dt_util.utcnow()
+        for item in self.listing():
+            if not item["running"]:
+                continue
+            entity = item["entity_id"]
+            state = self.hass.states.get(entity)
+            # "running" in the lifecycle means a run hasn't had a verified end.
+            # A pause, a missing report, or an unobserved start proves no current
+            # operation or duration; don't offer the stale ETA to an agent.
+            if (item.get("forecast_status") == "unknown_progress" or not self._history_matches(entity)
+                    or not self._reported_working(state)
+                    or not timedelta(0) <= now - state.last_reported <= RECENT_WORK_REPORT):
+                unverified.append(f"{item['name']}, no reliable completion estimate")
+                continue
+            active.append(f"{item['name']} since {item['started']}"
+                          + (f", estimated done about {item['done_about']} from {item['forecast_samples']} comparable runs"
+                             if item.get("done_about") else ", no reliable completion estimate")
+                          + (", older run or error records could not be verified" if item.get("legacy_learning") else "")
+                          + (f" (start estimates missed by {item['start_forecast_mean_error_minutes']:g} min on average"
+                             f" across {item['start_forecast_checks']} checked runs)" if item.get("start_forecast_checks") else ""))
+        parts = []
+        if active:
+            parts.append("Running now: " + "; ".join(active))
+        if unverified:
+            parts.append("Appliance run progress unverified: " + "; ".join(unverified))
+        return ". ".join(parts) + "." if parts else None

@@ -2542,5 +2542,20 @@
  "Local AI learning can compare written daily digests without replacing the ordinary result.": "Paikallinen tekoäly voi oppiessaan vertailla kirjallisia päiväkoosteita korvaamatta tavallista tulosta.",
  "Timeline replay opens the exact selected record rather than another event at the same time.": "Aikajanan toisto avaa täsmälleen valitun merkinnän eikä toista samanaikaista tapahtumaa.",
  "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "Akkuvastauksissa hylätään oletetut lukemat ja kunnioitetaan yksityisiä tai piilotettuja laitteita; puuttuva historia ei todista, että automaatio pysyi poissa käytöstä.",
- "Since-yesterday questions use the correct local midnight when the clocks change.": "Eilisestä lähtien tapahtuneita asioita koskevissa kysymyksissä käytetään oikeaa paikallista keskiyötä kellojen siirtyessä."
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "Eilisestä lähtien tapahtuneita asioita koskevissa kysymyksissä käytetään oikeaa paikallista keskiyötä kellojen siirtyessä.",
+ "Ornamental garden tree": "Koristepuu puutarhaan",
+ "Patio parasol": "Terassin aurinkovarjo",
+ "Garden storage box": "Puutarhan säilytyslaatikko",
+ "Compost bin": "Kompostori",
+ "Wheelbarrow": "Kottikärryt",
+ "Garden trellis arch": "Puutarhan köynnöskaari",
+ "Cat litter tray": "Kissan hiekkalaatikko",
+ "Dressing table": "Kampauspöytä",
+ "Eight new decorative garden and household objects, including a tree, parasol, storage box, compost bin, wheelbarrow, trellis arch, litter tray and dressing table.": "Kahdeksan uutta koriste-esinettä puutarhaan ja kotiin: puu, aurinkovarjo, säilytyslaatikko, kompostori, kottikärryt, köynnöskaari, hiekkalaatikko ja kampauspöytä.",
+ "Recorded counts must match the day named in a reply, not just the right device.": "Tallennettujen lukumäärien on vastattava vastauksessa mainittua päivää, ei pelkästään oikeaa laitetta.",
+ "Paused or disconnected appliances no longer look like completed or currently working runs without evidence.": "Keskeytettyjä tai yhteydettömiä laitteita ei enää esitetä päättyneinä tai käynnissä olevina jaksoina ilman näyttöä.",
+ "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor tunnistaa varmennetun viimeaikaisen Frigaten käytön pelkän MQTT:n kautta tulkitsematta vanhaa säilytettyä viestiä käyttökatkoksi.",
+ "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "Samanlaiset viimeaikaiset kirjallisen yhteenvedon pyynnöt voivat käyttää säilytettyä tulosta uudelleen, kun näyttö ja palveluntarjoaja edelleen täsmäävät.",
+ "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "Tuore näyttö jatkuvasta veden virtauksesta ohittaa vanhat vuotokuviot, ja tasatilanteessa öiden osalta käytetään todellista mediaania.",
+ "Appliance run progress unverified: ": "Laitteen ohjelman etenemistä ei ole vahvistettu: "
 }

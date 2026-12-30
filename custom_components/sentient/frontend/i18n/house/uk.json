@@ -2542,5 +2542,20 @@
  "Local AI learning can compare written daily digests without replacing the ordinary result.": "Локальний ШІ під час навчання може порівнювати письмові щоденні звіти, не замінюючи звичайний результат.",
  "Timeline replay opens the exact selected record rather than another event at the same time.": "Відтворення часової шкали відкриває саме вибраний запис, а не іншу подію, що відбулася у той самий час.",
  "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "Відповіді щодо батарей відхиляють припущені показники й поважають приватні або приховані пристрої; відсутність історії не доводить, що автоматизація залишалася вимкненою.",
- "Since-yesterday questions use the correct local midnight when the clocks change.": "У запитаннях про події від учора під час переведення годинників використовується правильна місцева північ."
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "У запитаннях про події від учора під час переведення годинників використовується правильна місцева північ.",
+ "Ornamental garden tree": "Декоративне садове дерево",
+ "Patio parasol": "Парасоля для тераси",
+ "Garden storage box": "Садова скриня для зберігання",
+ "Compost bin": "Компостер",
+ "Wheelbarrow": "Садова тачка",
+ "Garden trellis arch": "Садова арка з решіткою",
+ "Cat litter tray": "Котячий лоток",
+ "Dressing table": "Туалетний столик",
+ "Eight new decorative garden and household objects, including a tree, parasol, storage box, compost bin, wheelbarrow, trellis arch, litter tray and dressing table.": "Вісім нових декоративних предметів для дому й саду, зокрема дерево, парасоля, скриня для зберігання, компостер, тачка, арка з решіткою, котячий лоток і туалетний столик.",
+ "Recorded counts must match the day named in a reply, not just the right device.": "Записані кількості мають відповідати дню, названому у відповіді, а не лише правильному пристрою.",
+ "Paused or disconnected appliances no longer look like completed or currently working runs without evidence.": "Призупинені або від’єднані прилади більше не відображаються як завершені чи поточні цикли без доказів.",
+ "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor розпізнає підтверджене нещодавнє використання Frigate лише через MQTT, не вважаючи старе збережене повідомлення ознакою збою.",
+ "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "Однакові нещодавні запити письмового підсумку можуть повторно використати збережений результат, якщо докази та постачальник досі збігаються.",
+ "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "Нещодавні докази тривалого потоку води мають перевагу над старими схемами витоку, а для рівнозначних ночей використовується справжня медіана.",
+ "Appliance run progress unverified: ": "Перебіг роботи приладу не підтверджено: "
 }

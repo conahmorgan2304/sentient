@@ -6,7 +6,7 @@
  * underside stays level. One with `side` 1 or 3 is a dial that looks sideways: a wheel.
  */
 export const INDOORS = ["dishwasher", "oven", "hood", "mixer", "winecooler", "fireplace", "stove", "boiler", "aircon", "dehumidifier", "hoover", "console", "cinema", "panel", "rack", "battery", "softener", "smoke", "leak"];
-export const OUTDOORS = ["gardenlight", "mower", "solar", "car", "motorbike", "bicycle", "pergola", "veg", "woodfence", "picket", "gardenbench", "hutch", "stonewall", "flowerplanter", "wheeliebin", "trampoline", "gardenswing", "metalrail", "hedge", "greenhouse", "picnictable", "barbecue", "rotaryline", "sunlounger", "waterbutt"];
+export const OUTDOORS = ["gardenlight", "mower", "solar", "car", "motorbike", "bicycle", "pergola", "veg", "woodfence", "picket", "gardenbench", "hutch", "stonewall", "flowerplanter", "wheeliebin", "trampoline", "gardenswing", "metalrail", "hedge", "greenhouse", "picnictable", "barbecue", "rotaryline", "sunlounger", "waterbutt", "gardentree", "parasol", "gardenstorage", "compostbin", "wheelbarrow", "trellisarch"];
 /* these look after themselves: on is how they should be, so they are never "left on" and nothing asks for them to be switched off */
 export const STEADY = ["smoke", "leak", "rack", "panel", "battery", "softener", "solar", "boiler", "mower", "car"];
 /* the ones that make a flame or real heat: a tap can put one out, never light it */
@@ -184,6 +184,60 @@ export function machines({box, bit, tin, dial, split, legs, STUFF:{OAK, DARK, CL
         ...[.23,.5,.76].map(y=>tin(cx,cz,r*1.01,y,y+.022,.8,LEAF)),
         bit(w*.43,.14,d*.76,w*.57,.195,d*.94,1.25,STEEL),bit(w*.46,.1,d*.87,w*.54,.165,d*.96,1.15,STEEL)];
     }],
+    gardentree:["Ornamental garden tree", 1.55, 1.55, (w,d)=>{
+      const r=Math.min(w,d),leaf=(x,z,rad,y0,y1,shade,top)=>tin(w*x,d*z,r*rad,y0,y1,shade,LEAF,top);
+      return [tin(w/2,d/2,r*.065,0,1.5,1.05,OAK),
+        bit(w*.28,.91,d*.45,w*.52,1.12,d*.55,.9,OAK),bit(w*.48,1.03,d*.45,w*.72,1.23,d*.55,.9,OAK),
+        leaf(.49,.5,.28,1.02,1.58,.85,1.2),leaf(.28,.48,.22,1.16,1.68,1.06,.7),leaf(.72,.48,.22,1.15,1.7,1.15,.7),
+        leaf(.51,.28,.21,1.24,1.73,1.1,.7),leaf(.5,.72,.21,1.2,1.7,.94,.75),
+        leaf(.5,.5,.31,1.48,1.99,1.2,.52)];
+    }],
+    parasol:["Patio parasol", 1.8, 1.8, (w,d)=>{
+      const r=Math.min(w,d),x=w/2,z=d/2;
+      return [tin(x,z,r*.13,0,.09,.85,STONE),tin(x,z,r*.035,.09,1.84,1.2,STEEL),
+        tin(x,z,r*.05,1.59,1.68,1.2,OAK),
+        tin(x,z,r*.48,1.72,1.86,1.15,CLOTH,.77),
+        tin(x,z,r*.37,1.86,1.98,1.24,CLOTH,.56),
+        tin(x,z,r*.21,1.98,2.075,1.3,LINEN,.15),
+        tin(x,z,r*.032,2.075,2.12,1.25,STEEL)];
+    }],
+    gardenstorage:["Garden storage box", 1.2, .55, (w,d)=>[
+      box(w*.05,.025,d*.05,w*.95,.56,d*.95,.9,DARK),
+      box(0,.56,0,w,.63,d,1.15,OAK),
+      ...[.06,.94].flatMap(x=>[bit(w*(x-.035),.025,d*.035,w*(x+.035),.53,d*.075,.95,OAK),
+        bit(w*(x-.035),.025,d*.925,w*(x+.035),.53,d*.965,.95,OAK)]),
+      ...[.15,.27,.39,.5].map(y=>bit(w*.07,y,d*.95,w*.93,y+.035,d*.98,1.05,OAK)),
+      bit(w*.39,.5,d*.98,w*.61,.55,d,1.25,STEEL)]],
+    compostbin:["Compost bin", .75, .75, (w,d)=>[
+      box(w*.05,0,d*.05,w*.95,.08,d*.95,.9,DARK),
+      box(w*.07,.08,d*.07,w*.93,.85,d*.93,.85,LEAF),
+      box(0,.85,0,w,.91,d,1.1,LEAF),
+      bit(w*.23,.91,d*.43,w*.77,.945,d*.57,1.05,DARK),
+      ...[.22,.35,.48,.61,.74].map(y=>bit(w*.17,y,d*.93,w*.83,y+.032,d*.955,.6,DARK)),
+      bit(w*.22,.085,d*.955,w*.78,.385,d*.98,.9,LEAF),
+      bit(w*.39,.31,d*.98,w*.61,.345,d,1.2,STEEL)]],
+    wheelbarrow:["Wheelbarrow", .62, 1.16, (w,d)=>{
+      const r=Math.min(w*.23,d*.16),x=w/2,z=d*.19;
+      return [...wheel(x,r,z,r,Math.min(w*.16,d*.1),.92,GLASS),
+        ...wheel(x,r,z,r*.42,Math.min(w*.18,d*.11),1.3,STEEL),
+        box(w*.18,.26,d*.16,w*.82,.3,d*.66,1,STEEL),
+        box(w*.1,.3,d*.15,w*.9,.365,d*.75,1.06,STEEL),
+        box(w*.1,.365,d*.15,w*.18,.55,d*.75,1,STEEL),
+        box(w*.82,.365,d*.15,w*.9,.55,d*.75,1.15,STEEL),
+        box(w*.18,.365,d*.15,w*.82,.55,d*.23,1.08,STEEL),
+        box(w*.18,.365,d*.67,w*.82,.55,d*.75,1.08,STEEL),
+        ...[.17,.75].flatMap(u=>[box(w*u,0,d*.62,w*(u+.08),.29,d*.7,.8,DARK),
+          box(w*u,.27,d*.53,w*(u+.08),.33,d*.97,1.05,OAK)])];
+    }],
+    trellisarch:["Garden trellis arch", 1.25, .55, (w,d)=>[
+      ...[.015,.88].flatMap(x=>[box(w*x,0,d*.04,w*(x+.105),1.52,d*.15,1.05,OAK),
+        box(w*x,0,d*.85,w*(x+.105),1.52,d*.96,1.05,OAK),
+        ...[.45,.85,1.25].map(y=>bit(w*(x+.015),y,d*.12,w*(x+.09),y+.06,d*.88,1.15,OAK))]),
+      box(w*.055,1.46,0,w*.25,1.64,d,1.1,OAK),
+      box(w*.75,1.46,0,w*.945,1.64,d,1.1,OAK),
+      box(w*.2,1.6,d*.02,w*.38,1.78,d*.98,1.15,OAK),
+      box(w*.62,1.6,d*.02,w*.8,1.78,d*.98,1.15,OAK),
+      box(w*.33,1.74,d*.04,w*.67,1.88,d*.96,1.2,OAK)]],
     veg:["Vegetable patch", 2, 1.1, (w, d) => [box(0, 0, 0, w, .26, .05, 1, OAK), box(0, 0, d - .05, w, .26, d, 1, OAK), box(0, 0, .05, .05, .26, d - .05, 1, OAK), box(w - .05, 0, .05, w, .26, d - .05, 1, OAK), bit(.05, .1, .05, w - .05, .22, d - .05, .8, DARK),
       ...split(.08, d - .08, .28, (z0, z1, row) => split(.1, w - .1, .3, (x0, x1) => { const x = (x0 + x1) / 2, z = (z0 + z1) / 2; return [[tin(x, z, .1, .22, .32, 1.2, LEAF, .7), tin(x, z, .06, .32, .36, 1.5, LEAF, .5)], [tin(x, z, .012, .22, .72, 1, OAK), tin(x, z, .075, .3, .66, 1, LEAF, .5), tin(x + .05, z + .05, .028, .42, .47, 1.3, RED), tin(x - .04, z + .06, .028, .54, .59, 1.3, RED)], [tin(x, z, .05, .22, .36, 1.35, LEAF, 1.8)]][row % 3]; }))]],
   };

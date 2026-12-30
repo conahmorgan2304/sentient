@@ -2542,5 +2542,20 @@
  "Local AI learning can compare written daily digests without replacing the ordinary result.": "A helyi AI tanulás közben összehasonlíthatja az írott napi összefoglalókat a szokásos eredmény lecserélése nélkül.",
  "Timeline replay opens the exact selected record rather than another event at the same time.": "Az idővonal visszajátszása pontosan a kiválasztott bejegyzést nyitja meg, nem pedig egy ugyanakkor történt másik eseményt.",
  "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "Az elemekről szóló válaszok elutasítják a feltételezett mérési értékeket, és tiszteletben tartják a privát vagy rejtett eszközöket; a hiányzó előzmények nem bizonyítják, hogy egy automatizálás kikapcsolva maradt.",
- "Since-yesterday questions use the correct local midnight when the clocks change.": "A tegnap óta eltelt időre vonatkozó kérdések óraátállításkor is a megfelelő helyi éjfélt használják."
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "A tegnap óta eltelt időre vonatkozó kérdések óraátállításkor is a megfelelő helyi éjfélt használják.",
+ "Ornamental garden tree": "Kerti díszfa",
+ "Patio parasol": "Terasznapernyő",
+ "Garden storage box": "Kerti tárolóláda",
+ "Compost bin": "Komposztáló",
+ "Wheelbarrow": "Talicska",
+ "Garden trellis arch": "Kerti futtatórácsos boltív",
+ "Cat litter tray": "Macskaalomtálca",
+ "Dressing table": "Fésülködőasztal",
+ "Eight new decorative garden and household objects, including a tree, parasol, storage box, compost bin, wheelbarrow, trellis arch, litter tray and dressing table.": "Nyolc új kerti és háztartási dísztárgy, köztük fa, napernyő, tárolóláda, komposztáló, talicska, rácsos boltív, alomtálca és fésülködőasztal.",
+ "Recorded counts must match the day named in a reply, not just the right device.": "A rögzített darabszámoknak a válaszban megnevezett naphoz kell tartozniuk, nem csupán a megfelelő eszközhöz.",
+ "Paused or disconnected appliances no longer look like completed or currently working runs without evidence.": "A szüneteltetett vagy leválasztott készülékek többé nem látszanak befejezett vagy éppen futó ciklusnak bizonyíték nélkül.",
+ "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "A Setup Doctor felismeri a Frigate igazolt, közelmúltbeli, kizárólag MQTT-alapú használatát anélkül, hogy egy régi megőrzött üzenetet kiesésnek tekintene.",
+ "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "Az azonos, közelmúltbeli írásos összefoglaló-kérések újra felhasználhatják a megőrzött eredményt, ha a bizonyítékok és a szolgáltató továbbra is egyeznek.",
+ "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "A közelmúltbeli tartós vízáramlás bizonyítékai elsőbbséget élveznek a régi szivárgási mintákkal szemben, az azonos értékű éjszakáknál pedig a valódi mediánt használja.",
+ "Appliance run progress unverified: ": "A készülék működésének előrehaladása nem ellenőrzött: "
 }

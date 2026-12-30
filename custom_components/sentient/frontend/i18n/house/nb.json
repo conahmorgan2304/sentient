@@ -2542,5 +2542,20 @@
  "Local AI learning can compare written daily digests without replacing the ordinary result.": "Lokal KI kan under læring sammenligne skriftlige dagsoppsummeringer uten å erstatte det vanlige resultatet.",
  "Timeline replay opens the exact selected record rather than another event at the same time.": "Avspilling av tidslinjen åpner nøyaktig den valgte registreringen i stedet for en annen hendelse på samme tidspunkt.",
  "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "Batterisvar avviser antatte målinger og respekterer private eller skjulte enheter; manglende historikk kan ikke bevise at en automatisering forble avslått.",
- "Since-yesterday questions use the correct local midnight when the clocks change.": "Spørsmål om tiden siden i går bruker korrekt lokal midnatt ved klokkeomstilling."
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "Spørsmål om tiden siden i går bruker korrekt lokal midnatt ved klokkeomstilling.",
+ "Ornamental garden tree": "Prydtre i hagen",
+ "Patio parasol": "Terrasseparasoll",
+ "Garden storage box": "Oppbevaringskasse til hagen",
+ "Compost bin": "Kompostbeholder",
+ "Wheelbarrow": "Trillebår",
+ "Garden trellis arch": "Hagebue med espalier",
+ "Cat litter tray": "Kattedo",
+ "Dressing table": "Sminkebord",
+ "Eight new decorative garden and household objects, including a tree, parasol, storage box, compost bin, wheelbarrow, trellis arch, litter tray and dressing table.": "Åtte nye dekorative hage- og husholdningsgjenstander, blant annet tre, parasoll, oppbevaringskasse, kompostbeholder, trillebår, hagebue med espalier, kattedo og sminkebord.",
+ "Recorded counts must match the day named in a reply, not just the right device.": "Registrerte antall må stemme med dagen som er nevnt i svaret, ikke bare med riktig enhet.",
+ "Paused or disconnected appliances no longer look like completed or currently working runs without evidence.": "Apparater som er satt på pause eller frakoblet, vises ikke lenger som avsluttede eller pågående kjøringer uten belegg.",
+ "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor kan gjenkjenne bekreftet, nylig Frigate-bruk kun via MQTT uten å tolke en gammel bevart melding som et driftsavbrudd.",
+ "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "Identiske nylige forespørsler om et skriftlig sammendrag kan gjenbruke det bevarte resultatet når belegg og leverandør fortsatt samsvarer.",
+ "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "Nylige bevis på vedvarende vannstrøm har prioritet over eldre lekkasjemønstre, og netter med lik verdi bruker den faktiske medianen.",
+ "Appliance run progress unverified: ": "Apparatets forløp ikke bekreftet: "
 }

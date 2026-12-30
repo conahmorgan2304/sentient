@@ -243,7 +243,7 @@ async def test_idle_wording_is_not_a_run_and_ends_one(hass, freezer, idle):
         app.async_stop()
 
 
-@pytest.mark.parametrize("gap", ["pause", "not_connected"])
+@pytest.mark.parametrize("gap", ["pause", "paused", "not_connected"])
 async def test_a_gap_partway_through_is_the_same_run(hass, freezer, gap):
     entity = "sensor.oven_status"
     app = Appliances(hass, "gap", {"appliances": [entity]}, lambda: None)

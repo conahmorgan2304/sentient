@@ -44,18 +44,24 @@ def inspect(hass, rt) -> tuple[Advice, ...]:
     health = getattr(rt, "frigate_health", None)
     # Both warnings are about Frigate. Without it, an old "offline" the broker kept would warn for ever (issue 542).
     frigate = hass.config_entries.async_entries("frigate", include_ignore=False, include_disabled=False)
-    if frigate and getattr(events, "tracking", False) is True:
-        # Distinguish a definite upstream report from missing information. A
-        # disconnected event listener alone does not prove all history is lost:
-        # a registered Frigate camera may support direct historical lookups.
-        availability = health.pipeline_availability() if health is not None else "unknown"
+    if getattr(events, "tracking", False) is True:
+        # Distinguish a definite upstream report from missing information. With
+        # no HA Frigate entry, require recent positive MQTT evidence from a
+        # configured camera, not a retained availability claim (issue 542).
+        if frigate:
+            availability = health.pipeline_availability() if health is not None else "unknown"
+        elif not hass.config_entries.async_entries("frigate"):
+            mqtt_only = getattr(health, "mqtt_only_availability", None)
+            availability = mqtt_only() if callable(mqtt_only) else None
+        else:
+            availability = None  # explicitly disabled/ignored Frigate is not MQTT-only
         if availability in ("offline", "stopped"):
             findings.append(Advice(
                 "camera_source_offline", "Camera history",
                 "Frigate reported that its camera pipeline is offline or stopped.",
                 "Check Frigate first. Once it is back, retry the same camera-history question.",
             ))
-        elif getattr(events, "_unsub", None) is None and getattr(events, "_subscribing", None) is None:
+        elif availability is not None and getattr(events, "_unsub", None) is None and getattr(events, "_subscribing", None) is None:
             findings.append(Advice(
                 "camera_event_feed_missing", "Camera history",
                 "Sentient is not listening for new camera events. Direct historical lookups may still work.",

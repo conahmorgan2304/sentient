@@ -1,5 +1,6 @@
 """Completion predictions use earlier runs and verify only later observed outcomes."""
 from datetime import timedelta
+from unittest.mock import AsyncMock
 
 import pytest
 from homeassistant.util import dt as dt_util
@@ -42,7 +43,7 @@ async def test_completion_estimate_adapts_and_scores_original_forecast(hass, fre
         app.async_stop()
 
 
-@pytest.mark.parametrize("gap", ["unavailable", "not_connected", "pause", "error"])
+@pytest.mark.parametrize("gap", ["unavailable", "not_connected", "pause", "paused", "error"])
 async def test_interrupted_run_never_scores_an_uncertain_outcome(hass, freezer, gap):
     entity = "sensor.washing_machine_status"
     hass.states.async_set(entity, "off")
@@ -347,5 +348,261 @@ async def test_registry_rename_between_reloads_keeps_bound_history(hass, freezer
         hass.states.async_set(new, "finished")
         assert app.duration_samples(new) == [30, 40, 50, 40.0]
         assert former not in app.runs
+    finally:
+        app.async_stop()
+
+
+@pytest.mark.parametrize("pause", ["pause", "paused"])
+@pytest.mark.parametrize(("entity", "working", "resting"), [
+    ("sensor.washer_status", "running", "finished"), ("vacuum.robot", "cleaning", "docked"),
+])
+async def test_explicit_pause_is_not_a_start_finish_or_stuck_warning(hass, freezer, pause, entity, working, resting):
+    hass.states.async_set(entity, resting)
+    app = Appliances(hass, "explicit_pause", {"appliances": [entity]}, lambda: None)
+    await app.async_start()
+    app._async_say = AsyncMock()
+    try:
+        app.runs[entity] = [20, 25, 30]
+        hass.states.async_set(entity, pause)
+        assert entity not in app.running  # a pause alone is not a new run
+        hass.states.async_set(entity, resting)
+        hass.states.async_set(entity, working)
+        start = app.running[entity]
+        freezer.tick(timedelta(minutes=10))
+        hass.states.async_set(entity, pause)
+        assert app.running[entity] == start
+        assert "Appliance run progress unverified:" in app.prompt_line()
+        assert "Running now:" not in app.prompt_line()
+        freezer.tick(timedelta(minutes=70))
+        app._tick(dt_util.utcnow())
+        await hass.async_block_till_done()
+        assert app.running[entity] == start and entity not in app.last
+        assert entity not in app._warned and entity not in app.errors
+        app._async_say.assert_not_awaited()
+        hass.states.async_set(entity, working)
+        assert app.running[entity] == start
+        app._tick(dt_util.utcnow())
+        freezer.tick(timedelta(minutes=5))
+        hass.states.async_set(entity, resting)
+        await hass.async_block_till_done()
+        assert entity not in app.running
+        assert app.last[entity]["minutes"] is None
+        assert app.runs[entity] == [20, 25, 30]
+        assert app.listing()[0]["start_forecast_outcomes"]["unverified"] == 1
+        assert [c.args[1] for c in app._async_say.await_args_list] == ["finished"]
+    finally:
+        app.async_stop()
+
+
+@pytest.mark.parametrize("gap", ["unavailable", "unknown", "not_connected", "missing", "restored", "assumed", "nan"])
+async def test_low_power_settle_does_not_run_through_disconnection(hass, freezer, gap):
+    entity = "sensor.washer_power"
+    attrs = {"device_class": "power", "unit_of_measurement": "W"}
+    hass.states.async_set(entity, "0", attrs)
+    app = Appliances(hass, "low_gap", {"appliances": [entity]}, lambda: None)
+    await app.async_start()
+    app._async_say = AsyncMock()
+    try:
+        app.runs[entity] = [20, 25, 30]
+        hass.states.async_set(entity, "150", attrs)
+        start = app.running[entity]
+        freezer.tick(timedelta(minutes=20))
+        hass.states.async_set(entity, "0", attrs)
+        freezer.tick(timedelta(minutes=1))
+        if gap == "missing":
+            hass.states.async_remove(entity)
+        elif gap in ("restored", "assumed"):
+            hass.states.async_set(entity, "0", {**attrs, "restored" if gap == "restored" else "assumed_state": True})
+        else:
+            hass.states.async_set(entity, gap, attrs)
+        freezer.tick(timedelta(minutes=65))
+        app._tick(dt_util.utcnow())
+        await hass.async_block_till_done()
+        assert app.running[entity] == start and entity not in app.last and entity not in app._low
+        app._async_say.assert_not_awaited()
+        hass.states.async_set(entity, "0", attrs)
+        assert app._low[entity] == dt_util.utcnow()
+        freezer.tick(timedelta(minutes=4))
+        app._tick(dt_util.utcnow())
+        assert app.running[entity] == start
+        freezer.tick(timedelta(minutes=1))
+        app._tick(dt_util.utcnow())
+        await hass.async_block_till_done()
+        assert entity not in app.running and app.last[entity]["minutes"] is None
+        assert app.runs[entity] == [20, 25, 30]
+        assert [c.args[1] for c in app._async_say.await_args_list] == ["finished"]
+    finally:
+        app.async_stop()
+
+
+@pytest.mark.parametrize("disconnected_after_finish", [False, True])
+async def test_vacuum_idle_countdown_needs_current_off_dock_state(hass, freezer, disconnected_after_finish):
+    entity = "vacuum.robot"
+    hass.states.async_set(entity, "docked")
+    app = Appliances(hass, "vacuum_gap", {"appliances": [entity]}, lambda: None)
+    await app.async_start()
+    app._async_say = AsyncMock()
+    try:
+        hass.states.async_set(entity, "cleaning")
+        freezer.tick(timedelta(minutes=20))
+        hass.states.async_set(entity, "idle")
+        if disconnected_after_finish:
+            freezer.tick(timedelta(minutes=10))
+            app._tick(dt_util.utcnow())
+            await hass.async_block_till_done()
+            assert entity not in app.running and entity in app._paused
+        hass.states.async_set(entity, "unavailable")
+        freezer.tick(timedelta(hours=2))
+        app._tick(dt_util.utcnow())
+        await hass.async_block_till_done()
+        assert entity not in app._paused and entity not in app.errors
+        assert (entity in app.running) is not disconnected_after_finish
+        if not disconnected_after_finish:
+            app._async_say.assert_not_awaited()
+            hass.states.async_set(entity, "idle")
+            freezer.tick(timedelta(minutes=10))
+            app._tick(dt_util.utcnow())
+            await hass.async_block_till_done()
+            assert entity not in app.running and app.last[entity]["minutes"] is None
+            freezer.tick(timedelta(minutes=50))
+            app._tick(dt_util.utcnow())
+            assert len(app.errors[entity]) == 1  # genuine uninterrupted idle/off-dock policy remains
+        assert [c.args[1] for c in app._async_say.await_args_list] == ["finished"]
+    finally:
+        app.async_stop()
+
+
+async def test_timed_stuck_requires_fresh_working_report_after_threshold(hass, freezer):
+    entity = "sensor.washer_status"
+    hass.states.async_set(entity, "off")
+    app = Appliances(hass, "warn_evidence", {"appliances": [entity]}, lambda: None)
+    await app.async_start()
+    app._async_say = AsyncMock()
+    try:
+        app.runs[entity] = [20, 25, 30]
+        hass.states.async_set(entity, "running")
+        freezer.tick(timedelta(minutes=60))
+        app._tick(dt_util.utcnow())
+        await hass.async_block_till_done()
+        app._async_say.assert_not_awaited()
+        assert "Running now:" not in app.prompt_line()
+        hass.states.async_set(entity, "running")  # genuine same-state report
+        app._tick(dt_util.utcnow())
+        await hass.async_block_till_done()
+        assert app._async_say.await_count == 1 and app._async_say.await_args.args[1] == "stuck"
+        assert entity in app._warned and "Running now:" in app.prompt_line()
+        app._tick(dt_util.utcnow())
+        await hass.async_block_till_done()
+        assert app._async_say.await_count == 1
+        hass.states.async_set(entity, "finished")
+        await hass.async_block_till_done()
+        assert [c.args[1] for c in app._async_say.await_args_list] == ["stuck", "finished"]
+    finally:
+        app.async_stop()
+
+
+@pytest.mark.parametrize("pause", ["pause", "paused"])
+async def test_restart_keeps_paused_run_without_learning_it(hass, freezer, hass_storage, pause):
+    entity = "sensor.washer_status"
+    start = (dt_util.utcnow() - timedelta(minutes=10)).isoformat()
+    hass_storage["sentient.paused_restart.appliances"] = {
+        "version": 1, "key": "sentient.paused_restart.appliances",
+        "data": {"running": {entity: start}, "runs": {entity: [20, 25, 30]}}}
+    hass.states.async_set(entity, pause)
+    app = Appliances(hass, "paused_restart", {"appliances": [entity]}, lambda: None)
+    await app.async_start()
+    try:
+        assert app.running[entity] == start
+        freezer.tick(timedelta(minutes=5))
+        hass.states.async_set(entity, "running")
+        freezer.tick(timedelta(minutes=5))
+        hass.states.async_set(entity, "finished")
+        assert entity not in app.running and app.last[entity]["minutes"] is None
+        assert app.runs[entity] == [20, 25, 30]
+    finally:
+        app.async_stop()
+
+
+async def test_actual_error_still_warns_once_but_restored_error_does_not(hass, freezer):
+    entity = "vacuum.robot"
+    hass.states.async_set(entity, "docked")
+    app = Appliances(hass, "actual_error", {"appliances": [entity]}, lambda: None)
+    await app.async_start()
+    app._async_say = AsyncMock()
+    try:
+        hass.states.async_set(entity, "cleaning")
+        freezer.tick(timedelta(minutes=5))
+        hass.states.async_set(entity, "error", {"restored": True})
+        await hass.async_block_till_done()
+        app._async_say.assert_not_awaited()
+        hass.states.async_set(entity, "error")
+        await hass.async_block_till_done()
+        assert app._async_say.await_count == 1 and app._async_say.await_args.args[1] == "stuck"
+        hass.states.async_set(entity, "error")
+        await hass.async_block_till_done()
+        assert app._async_say.await_count == 1 and entity in app.running
+    finally:
+        app.async_stop()
+
+
+async def test_low_power_countdown_cannot_transfer_to_replacement(hass, freezer, entity_registry):
+    entity = entity_registry.async_get_or_create("sensor", "test", "washer", suggested_object_id="washer").entity_id
+    attrs = {"device_class": "power", "unit_of_measurement": "W"}
+    hass.states.async_set(entity, "0", attrs)
+    app = Appliances(hass, "low_replaced", {"appliances": [entity]}, lambda: None)
+    await app.async_start()
+    app._async_say = AsyncMock()
+    try:
+        hass.states.async_set(entity, "150", attrs)
+        freezer.tick(timedelta(minutes=20))
+        hass.states.async_set(entity, "0", attrs)
+        assert entity in app._low
+        entity_registry.async_update_entity(entity, new_unique_id="replacement")
+        await hass.async_block_till_done()
+        freezer.tick(timedelta(minutes=6))
+        app._tick(dt_util.utcnow())
+        await hass.async_block_till_done()
+        assert entity in app.running and entity not in app.last
+        assert entity not in app._low
+        app._async_say.assert_not_awaited()
+    finally:
+        app.async_stop()
+
+
+@pytest.mark.parametrize("gap", ["unavailable", "unknown", "not_connected", "missing", "restored"])
+async def test_running_disconnect_never_turns_elapsed_clock_into_stuck_warning(hass, freezer, gap):
+    entity = "sensor.washer_status"
+    hass.states.async_set(entity, "off")
+    app = Appliances(hass, "run_gap_warning", {"appliances": [entity]}, lambda: None)
+    await app.async_start()
+    app._async_say = AsyncMock()
+    try:
+        app.runs[entity] = [20, 25, 30]
+        hass.states.async_set(entity, "running")
+        start = app.running[entity]
+        freezer.tick(timedelta(minutes=10))
+        if gap == "missing":
+            hass.states.async_remove(entity)
+        elif gap == "restored":
+            hass.states.async_set(entity, "running", {"restored": True})
+        else:
+            hass.states.async_set(entity, gap)
+        freezer.tick(timedelta(minutes=60))
+        app._tick(dt_util.utcnow())
+        await hass.async_block_till_done()
+        app._async_say.assert_not_awaited()
+        assert app.running[entity] == start and entity not in app._warned
+        if gap != "missing":
+            assert "Appliance run progress unverified:" in app.prompt_line()
+        hass.states.async_set(entity, "running")
+        app._tick(dt_util.utcnow())
+        await hass.async_block_till_done()
+        app._async_say.assert_not_awaited()  # a resumed report cannot establish the interrupted duration
+        freezer.tick(timedelta(minutes=5))
+        hass.states.async_set(entity, "finished")
+        await hass.async_block_till_done()
+        assert [c.args[1] for c in app._async_say.await_args_list] == ["finished"]
+        assert entity not in app.running and app.last[entity]["minutes"] is None
+        assert app.runs[entity] == [20, 25, 30]
     finally:
         app.async_stop()

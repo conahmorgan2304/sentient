@@ -12,10 +12,14 @@
 
 from __future__ import annotations
 
+import asyncio
 from contextlib import nullcontext
 from copy import deepcopy
 from datetime import datetime, timedelta
+import hashlib
+import json
 import logging
+from time import monotonic
 import re
 from typing import TYPE_CHECKING, Any
 
@@ -25,7 +29,7 @@ from homeassistant.helpers.event import async_track_time_change
 from homeassistant.util import dt as dt_util
 
 from .language import language_name, looks_english, spoken_language, write_in, written_language
-from .ai import AIUnavailable, async_generate
+from .ai import AIUnavailable, DIGEST_REUSE, TEXT_JOB_ATTEMPTS, async_generate, gate
 from .background_trial import CONF_BACKGROUND_TRIAL, evidence_check
 from .const import (
     personality_line,
@@ -157,6 +161,15 @@ def tag_source(memory):
     for key in ("hits", "used", "tags", "enforced"):
         row.pop(key, None)
     return row
+
+
+def digest_fingerprint(value):
+    """A stable marker for exact evidence or a request, never persisted prose."""
+    try:
+        encoded = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    except (ValueError, TypeError):
+        return None
+    return hashlib.sha256(encoded.encode()).hexdigest()
 
 
 def digest_evidence_check(lines):
@@ -486,6 +499,7 @@ def last_briefing(rt: Any) -> str | None:
 
 
 TAG_BATCH = 40  # memories given related words in one night's call
+DIGEST_REUSE_SECONDS = 60  # only a brief repeat of the exact retained evidence
 
 
 class Upkeep:
@@ -494,6 +508,8 @@ class Upkeep:
     def __init__(self, hass: HomeAssistant, rt_getter) -> None:
         self.hass = hass
         self._rt = rt_getter
+        self._digest_lock = asyncio.Lock()
+        self._digest_receipt = None  # fingerprints only, never a second copy of the household digest
         self._unsub = None
         self.last_tidy: dict[str, Any] | None = None
         self._tidying = False
@@ -686,16 +702,32 @@ class Upkeep:
         before = stamp()
         return lambda: not self._stopped and self._rt() is rt and rt.options is options and rt.options == values and stamp() == before
 
-    async def async_digest(self, hours: float = 24) -> dict[str, Any]:
+    async def async_digest(self, hours: float = 24, *, owner: str | None = None) -> dict[str, Any]:
         """A few sentences on what the house did and noticed — written to the timeline."""
+        # Double taps and overlapping refreshes must not start the same paid
+        # digest in parallel. Re-evaluate evidence after the first finishes.
+        async with self._digest_lock:
+            return await self._async_digest(hours, owner)
+
+    async def _async_digest(self, hours: float, owner: str | None) -> dict[str, Any]:
+        from .selftest import ACTIVE
+
         rt = self._rt()
         current = self._work_guard(rt)
         if not current():
             return {'skipped': 'digest is no longer active'}
+
         def collect():
             return list(reversed(rt.timeline.since(hours, ["said", "held", "visitor", "watch", "light", "health", "mode", "energy", "meter", "critical"], 150)))
 
         items = collect()
+        reusable = bool(items and not ACTIVE.get() and not rt.speech.guest_mode and gate(self.hass) is getattr(rt, "ai", None)
+                        and getattr(rt, "ai", None) is not None)
+        source_key = None
+        request_key = provider = None
+        reused = False
+        attempts = []
+        valid_result = False
         if not items:
             text = "A quiet day — nothing to report."
         else:
@@ -703,28 +735,68 @@ class Upkeep:
             for i in items:
                 when = dt_util.as_local(dt_util.parse_datetime(i["time"])).strftime("%H:%M")
                 lines.append(f"{when} [{i['kind']}] {i['text']}" + (f" ({i['detail']})" if i.get("detail") else ""))
-            guard = nullcontext()
-            if rt.options.get(CONF_BACKGROUND_TRIAL):
-                snapshot = deepcopy(items)
+            snapshot = deepcopy(items) if reusable or rt.options.get(CONF_BACKGROUND_TRIAL) else None
 
-                def evidence_current():
-                    return current() and collect() == snapshot
+            def evidence_current():
+                return current() and collect() == snapshot
 
-                guard = evidence_check("daily digest", digest_evidence_check(lines), current=evidence_current)
-            with guard:
-                result = await self._ai(
-                    "Sentient: daily digest",
-                    "Summarise this home's log in three or four short, friendly sentences for the family: "
-                    "visitors, anything that went wrong or needs doing, notable things said. Skip routine "
-                    f"chatter and repeated items. Plain sentences in {write_in(self.hass, rt.options, spoken=False)}, no lists, no entity IDs. "
-                    "Never say or imply the house is or was empty. " + personality_line(rt.options) + "\n\n" + "\n".join(lines),
-                    None,
-                )
+            if reusable:
+                source_key = digest_fingerprint([hours, owner, dt_util.now().date().isoformat(),
+                    self.hass.config.time_zone, rt.options, rt.ai._generation,
+                    getattr(rt.speech, "_privacy_generation", 0), getattr(rt.speech, "_guest_generation", 0), snapshot])
+
+            def lookup(request):
+                nonlocal request_key, provider, reused
+                request_key, provider = digest_fingerprint(request), request.get("entity_id")
+                receipt = self._digest_receipt
+                # Do not reuse a backup answer as the primary, or bypass an
+                # outage/failover decision. A missing provider is not proof.
+                state = self.hass.states.get(provider) if isinstance(provider, str) else None
+                if (not source_key or not request_key or state is None or state.state == "unavailable" or rt.ai.failing
+                        or not receipt or monotonic() > receipt["until"] or receipt["source"] != source_key
+                        or receipt["request"] != request_key or receipt["provider"] != provider or not evidence_current()):
+                    return None
+                matches = [row for row in rt.timeline.since(0.1, ["digest"], 20)
+                           if digest_fingerprint(row) == receipt["record"]]
+                if len(matches) != 1 or not isinstance(matches[0].get("text"), str):
+                    return None
+                reused = True
+                return {"data": matches[0]["text"]}
+
+            guard = (evidence_check("daily digest", digest_evidence_check(lines), current=evidence_current)
+                     if rt.options.get(CONF_BACKGROUND_TRIAL) else nullcontext())
+            reuse_token = DIGEST_REUSE.set(lookup) if reusable else None
+            attempt_token = TEXT_JOB_ATTEMPTS.set(attempts) if reusable else None
+            try:
+                with guard:
+                    result = await self._ai(
+                        "Sentient: daily digest",
+                        "Summarise this home's log in three or four short, friendly sentences for the family: "
+                        "visitors, anything that went wrong or needs doing, notable things said. Skip routine "
+                        f"chatter and repeated items. Plain sentences in {write_in(self.hass, rt.options, spoken=False)}, no lists, no entity IDs. "
+                        "Never say or imply the house is or was empty. " + personality_line(rt.options) + "\n\n" + "\n".join(lines),
+                        None,
+                    )
+            finally:
+                if reuse_token is not None:
+                    DIGEST_REUSE.reset(reuse_token)
+                if attempt_token is not None:
+                    TEXT_JOB_ATTEMPTS.reset(attempt_token)
             if not current():
                 return {'skipped': 'digest changed while waiting; nothing was published'}
-            text = result.strip() if isinstance(result, str) else ''
-            text = text or 'Nothing worth mentioning.'
-        rt.timeline.add("digest", text, f"last {int(hours)} hours")
+            text = result.strip() if isinstance(result, str) else ""
+            valid_result = bool(text)
+            text = text or "Nothing worth mentioning."
+            if reused:
+                return {"digest": text, "entries": len(items)}
+        record = rt.timeline.add("digest", text, f"last {int(hours)} hours")
+        # Only a completed single dispatch to the explicitly selected provider
+        # can establish a receipt. A retry, backup, unknown/default provider or
+        # fallback wording is not interchangeable with that result.
+        if (reusable and source_key and request_key and provider and attempts == [provider]
+                and valid_result and evidence_current() and (record_key := digest_fingerprint(record)) and record):
+            self._digest_receipt = {"source": source_key, "request": request_key, "provider": provider,
+                                    "record": record_key, "until": monotonic() + DIGEST_REUSE_SECONDS}
         return {"digest": text, "entries": len(items)}
 
     @callback
@@ -857,7 +929,9 @@ class Upkeep:
             data["structure"] = structure
         if structure and (ai_entity := rt.options.get(CONF_AI_TASK_ENTITY)):
             data["entity_id"] = ai_entity
-        if not rt.watches.spend(purpose):
+        deferred = (task == "Sentient: daily digest" and not structure and DIGEST_REUSE.get() is not None
+                    and gate(self.hass) is getattr(rt, "ai", None))
+        if not deferred and not rt.watches.spend(purpose):
             raise AIUnavailable("today's AI limit is used up")
         response = await async_generate(self.hass, data)
         return (response or {}).get("data")

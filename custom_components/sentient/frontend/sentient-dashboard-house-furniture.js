@@ -184,6 +184,22 @@ export const FURNITURE = {
       box(w*.17,.51,d*.06,w*.83,.99,d*.2,1,CLOTH),bit(w*.23,.58,d*.04,w*.77,.91,d*.06,1.2,STEEL),
       ...[.05,.86].flatMap(x=>[box(w*x,.53,d*.42,w*(x+.09),.67,d*.53,.9,STEEL),box(w*x,.67,d*.28,w*(x+.09),.72,d*.69,1.1,CLOTH)])];
   }],
+  littertray:["Cat litter tray", .5, .65, (w,d)=>[
+    box(w*.04,0,d*.04,w*.96,.055,d*.96,.9,CLOTH),
+    box(w*.04,.055,d*.04,w*.12,.25,d*.96,1.1,CLOTH),
+    box(w*.88,.055,d*.04,w*.96,.25,d*.96,1.1,CLOTH),
+    box(w*.12,.055,d*.04,w*.88,.25,d*.12,1.1,CLOTH),
+    box(w*.12,.055,d*.88,w*.88,.14,d*.96,1.1,CLOTH),
+    bit(w*.12,.055,d*.12,w*.88,.095,d*.88,1.05,LINEN),
+    bit(w*.7,.095,d*.59,w*.85,.12,d*.84,1.15,STEEL),
+    bit(w*.75,.12,d*.44,w*.8,.145,d*.62,1.1,STEEL)]],
+  dressingtable:["Dressing table", 1.1, .45, (w,d)=>[
+    box(0,.7,0,w,.75,d,1.15,OAK),box(w*.03,.12,d*.06,w*.31,.7,d*.94,.95,OAK),
+    box(w*.69,.12,d*.06,w*.97,.7,d*.94,.95,OAK),
+    ...[.08,.76].flatMap(x=>[box(w*x,0,d*.11,w*(x+.11),.12,d*.24,.85,DARK),box(w*x,0,d*.76,w*(x+.11),.12,d*.89,.85,DARK)]),
+    ...[.25,.49].flatMap(y=>[bit(w*.06,y,d*.94,w*.28,y+.19,d*.97,1.1,WHITE),bit(w*.12,y+.125,d*.97,w*.22,y+.15,d*.995,1.3,STEEL)]),
+    box(w*.22,.75,d*.04,w*.78,1.32,d*.13,1.1,OAK),bit(w*.25,.79,d*.13,w*.75,1.29,d*.15,1.4,STEEL),
+    bit(w*.8,.75,d*.22,w*.94,.81,d*.55,1.05,LINEN)]],
   /* things that switch on: small ones stand on whatever is under them (settle) */
   kettle:["Kettle", .2, .24, (w, d) => { const r = Math.min(w, d) * .42; return [tin(w / 2, d / 2, r * 1.05, 0, .025, .8, GLASS), tin(w / 2, d / 2, r, .025, .2, 1.3, STEEL, .78), tin(w / 2, d / 2, r * .74, .2, .215, 1, GLASS), tin(w / 2, d / 2, r * .16, .215, .235, 1, GLASS),
     bit(w / 2 - .012, .05, d / 2 - r * 1.5, w / 2 + .012, .2, d / 2 - r * 1.28, .9, GLASS), bit(w / 2 - .012, .19, d / 2 - r * 1.5, w / 2 + .012, .21, d / 2 - r * .6, .9, GLASS), bit(w / 2 - .018, .15, d / 2 + r * .7, w / 2 + .018, .185, d / 2 + r * 1.2, 1.3, STEEL)]; }],

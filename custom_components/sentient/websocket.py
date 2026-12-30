@@ -3581,7 +3581,7 @@ async def ws_digest(hass: HomeAssistant, connection, msg: dict[str, Any]) -> Non
         connection.send_error(msg["id"], "not_loaded", "Sentient is not set up")
         return
     try:
-        result = await entry.runtime_data.upkeep.async_digest(msg["hours"])
+        result = await entry.runtime_data.upkeep.async_digest(msg["hours"], owner=connection.user.id)
     except HomeAssistantError as err:
         connection.send_error(msg["id"], "failed", str(err))
         return

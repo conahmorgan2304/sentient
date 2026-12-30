@@ -2542,5 +2542,20 @@
  "Local AI learning can compare written daily digests without replacing the ordinary result.": "Pembelajaran AI lokal dapat membandingkan ringkasan harian tertulis tanpa menggantikan hasil biasa.",
  "Timeline replay opens the exact selected record rather than another event at the same time.": "Pemutaran ulang linimasa membuka tepat catatan yang dipilih, bukan peristiwa lain pada waktu yang sama.",
  "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "Jawaban baterai menolak hasil pengukuran asumsi dan menghormati perangkat privat atau tersembunyi; riwayat yang tidak tersedia tidak membuktikan bahwa otomatisasi tetap nonaktif.",
- "Since-yesterday questions use the correct local midnight when the clocks change.": "Pertanyaan tentang kejadian sejak kemarin menggunakan tengah malam lokal yang tepat saat jam berubah."
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "Pertanyaan tentang kejadian sejak kemarin menggunakan tengah malam lokal yang tepat saat jam berubah.",
+ "Ornamental garden tree": "Pohon hias taman",
+ "Patio parasol": "Payung teras",
+ "Garden storage box": "Kotak penyimpanan taman",
+ "Compost bin": "Wadah kompos",
+ "Wheelbarrow": "Gerobak dorong",
+ "Garden trellis arch": "Lengkungan teralis taman",
+ "Cat litter tray": "Baki pasir kucing",
+ "Dressing table": "Meja rias",
+ "Eight new decorative garden and household objects, including a tree, parasol, storage box, compost bin, wheelbarrow, trellis arch, litter tray and dressing table.": "Delapan objek dekoratif baru untuk taman dan rumah, termasuk pohon, payung, kotak penyimpanan, wadah kompos, gerobak dorong, lengkungan teralis, baki pasir kucing, dan meja rias.",
+ "Recorded counts must match the day named in a reply, not just the right device.": "Jumlah yang tercatat harus sesuai dengan hari yang disebutkan dalam jawaban, bukan hanya perangkat yang benar.",
+ "Paused or disconnected appliances no longer look like completed or currently working runs without evidence.": "Peralatan yang dijeda atau terputus tidak lagi tampak sebagai siklus yang selesai atau sedang berjalan tanpa bukti.",
+ "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor dapat mengenali penggunaan Frigate terbaru yang terverifikasi melalui MQTT saja tanpa menganggap pesan lama yang dipertahankan sebagai gangguan.",
+ "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "Permintaan ringkasan tertulis terbaru yang identik dapat menggunakan kembali hasil yang disimpan jika bukti dan penyedia masih cocok.",
+ "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "Bukti terbaru aliran air berkelanjutan diprioritaskan dibanding pola kebocoran lama, dan malam dengan nilai sama menggunakan median yang sebenarnya.",
+ "Appliance run progress unverified: ": "Kemajuan siklus perangkat belum terverifikasi: "
 }

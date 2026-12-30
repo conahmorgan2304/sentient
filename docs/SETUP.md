@@ -332,6 +332,13 @@ current 14-day comparison window and provider/reasoning profile. Changing the mo
 change its profile; turn the trial off and back on after such a change to
 start the comparison evidence afresh. A single-language briefing is compared as bounded free text,
 and a split spoken/written-language briefing uses its existing structured format.
+A repeated written digest can reuse its existing Timeline result for up to a
+minute, only for the same requester, unchanged source records/period, settings,
+language, privacy context and selected AI provider. The result must still be
+retained. The receipt is volatile and holds only fingerprints, not another
+copy of the digest. Reuse spends neither another logical AI job nor a service
+attempt and does not create a duplicate Timeline entry. An unknown provider,
+retry or backup result is not reused as the ordinary provider's result.
 
 The readiness view explains missing comparisons, failed formats or guards,
 disagreement, missing independent checks and missing consistent reviews. Twenty

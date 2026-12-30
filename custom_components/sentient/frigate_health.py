@@ -31,6 +31,9 @@ class FrigateHealth:
         self.stats = {}
         self._load_stats = {}
         self.events = {}
+        self._mqtt_use_source = None
+        self._mqtt_use = {}
+        self._mqtt_available = None
 
     @callback
     def async_stop(self):
@@ -45,6 +48,9 @@ class FrigateHealth:
         self.stats.clear()
         self._load_stats.clear()
         self.events.clear()
+        self._mqtt_use_source = None
+        self._mqtt_use.clear()
+        self._mqtt_available = None
 
     @callback
     def configure(self, options):
@@ -90,10 +96,62 @@ class FrigateHealth:
             if self._subscribing is asyncio.current_task():
                 self._subscribing = None
 
+    def _mqtt_only_source(self):
+        """An active MQTT subscription with no HA Frigate entry, not a retained broker claim."""
+        if (not self.options.get(CONF_FRIGATE_HEALTH) or not self._subscriptions
+                or self.hass.config_entries.async_entries("frigate")):
+            return None
+        entries = self.hass.config_entries.async_entries("mqtt", include_ignore=False, include_disabled=False)
+        if len(entries) != 1:
+            return None
+        entry = entries[0]
+        # Do not retain broker credentials or configuration values. An updated
+        # or replaced config invalidates prior testimony from that source.
+        return (entry.entry_id, entry.modified_at, id(entry.data), id(entry.options), frigate_prefix(self.hass))
+
+    def _mqtt_message_source(self, message, topic):
+        source = self._mqtt_only_source()
+        if source is None or getattr(message, "topic", None) != f"{source[-1]}/{topic}":
+            return None
+        if source != self._mqtt_use_source:
+            self._mqtt_use_source = source
+            self._mqtt_use.clear()
+            self._mqtt_available = None
+        return source
+
+    def _note_mqtt_use(self, camera, occurred):
+        # Only currently configured, real camera entities establish use of this
+        # feed. Unrelated or stale topics from a previous setup are not proof.
+        if self.hass.states.get(camera) is not None:
+            self._mqtt_use[camera] = max(self._mqtt_use.get(camera, occurred), occurred)
+            if self._mqtt_available is not None and occurred >= self._mqtt_available[0]:
+                self._mqtt_available = None  # newer positive telemetry contradicts an earlier outage report
+
+    def mqtt_only_availability(self, now=None):
+        """None without fresh positive same-source evidence; never infer a camera outage."""
+        source = self._mqtt_only_source()
+        if source is None or source != self._mqtt_use_source:
+            return None
+        now = now or dt_util.utcnow()
+        configured = configured_cameras(self.hass, self.options)
+        live = [stamp for camera, stamp in self._mqtt_use.items() if camera in configured
+                and self.hass.states.get(camera) is not None and timedelta(0) <= now - stamp <= STALE_AFTER]
+        if not live:
+            return None
+        if self._mqtt_available is not None:
+            reported, value = self._mqtt_available
+            if max(live) <= reported and timedelta(0) <= now - reported <= STALE_AFTER:
+                if value in ("offline", "stopped"):
+                    return value
+        return "unknown"  # proven feed use, not proof of current recording or availability
+
     @callback
     def _received(self, message, topic):
+        source = self._mqtt_message_source(message, topic)
         if topic == "available":
             if message.payload in ("online", "offline", "stopped"):
+                if source is not None:
+                    self._mqtt_available = None if getattr(message, "retain", True) else (dt_util.utcnow(), message.payload)
                 self.availability = message.payload
                 if self.availability != "online":
                     self.stats_at = None
@@ -112,6 +170,9 @@ class FrigateHealth:
             return
         cameras = configured_cameras(self.hass, self.options)
         now = dt_util.utcnow()
+        if source is not None:
+            self._mqtt_use = {camera: stamp for camera, stamp in self._mqtt_use.items()
+                              if camera in cameras and timedelta(0) <= now - stamp <= STALE_AFTER}
         if topic == "stats" and isinstance(data.get("cameras"), dict):
             self.stats = {}
             if len(message.payload) <= 524288:
@@ -121,10 +182,18 @@ class FrigateHealth:
                 if isinstance(values, dict):
                     self.stats[eid] = {key: rate for key in ("camera_fps", "process_fps", "detection_fps", "skipped_fps")
                                        if (rate := finite_float(values.get(key))) is not None and rate >= 0}
+                    if (source is not None and type(values.get("camera_fps")) in (int, float)
+                            and type(values.get("process_fps")) in (int, float)
+                            and self.stats[eid].get("camera_fps", 0) > 0 and self.stats[eid].get("process_fps", 0) > 0):
+                        self._note_mqtt_use(eid, now)
             self.stats_at = now
         elif topic == "events" and data.get("type") in ("new", "update", "end"):
             if (event := normal_event(data.get("after"))) and (eid := f"camera.{event['camera']}") in cameras:
                 self.events[eid] = now
+                occurred = dt_util.utc_from_timestamp(event["end"] or event["start"])
+                if (source is not None and data["after"].get("false_positive") is not True
+                        and timedelta(0) <= now - occurred <= STALE_AFTER):
+                    self._note_mqtt_use(eid, occurred)
 
     def load_reading(self):
         """The slowest camera and the highest load in Frigate's last figures."""

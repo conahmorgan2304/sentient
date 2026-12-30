@@ -2542,5 +2542,20 @@
  "Local AI learning can compare written daily digests without replacing the ordinary result.": "Die lokale KI kann beim Lernen schriftliche Tageszusammenfassungen vergleichen, ohne das reguläre Ergebnis zu ersetzen.",
  "Timeline replay opens the exact selected record rather than another event at the same time.": "Die Zeitachsen-Wiedergabe öffnet genau den ausgewählten Eintrag statt eines anderen Ereignisses zum gleichen Zeitpunkt.",
  "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "Antworten zum Batteriestand lehnen angenommene Messwerte ab und respektieren private oder ausgeblendete Geräte; fehlende Verlaufsdaten können nicht beweisen, dass eine Automation ausgeschaltet blieb.",
- "Since-yesterday questions use the correct local midnight when the clocks change.": "Fragen zum Zeitraum seit gestern verwenden bei der Zeitumstellung die korrekte örtliche Mitternacht."
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "Fragen zum Zeitraum seit gestern verwenden bei der Zeitumstellung die korrekte örtliche Mitternacht.",
+ "Ornamental garden tree": "Zierbaum für den Garten",
+ "Patio parasol": "Sonnenschirm für die Terrasse",
+ "Garden storage box": "Garten-Aufbewahrungsbox",
+ "Compost bin": "Komposter",
+ "Wheelbarrow": "Schubkarre",
+ "Garden trellis arch": "Rankbogen",
+ "Cat litter tray": "Katzentoilette",
+ "Dressing table": "Schminktisch",
+ "Eight new decorative garden and household objects, including a tree, parasol, storage box, compost bin, wheelbarrow, trellis arch, litter tray and dressing table.": "Acht neue dekorative Garten- und Haushaltsobjekte, darunter ein Baum, Sonnenschirm, eine Aufbewahrungsbox, ein Komposter, eine Schubkarre, ein Rankbogen, eine Katzentoilette und ein Schminktisch.",
+ "Recorded counts must match the day named in a reply, not just the right device.": "Aufgezeichnete Anzahlen müssen zum in der Antwort genannten Tag passen, nicht nur zum richtigen Gerät.",
+ "Paused or disconnected appliances no longer look like completed or currently working runs without evidence.": "Pausierte oder getrennte Geräte werden ohne Belege nicht mehr als abgeschlossene oder gerade laufende Vorgänge angezeigt.",
+ "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor kann die bestätigte kürzliche Nutzung von Frigate ausschließlich über MQTT erkennen, ohne eine alte gespeicherte Nachricht als Ausfall zu werten.",
+ "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "Identische kürzlich gestellte Anfragen nach einer schriftlichen Zusammenfassung können das gespeicherte Ergebnis wiederverwenden, wenn Belege und Anbieter weiterhin übereinstimmen.",
+ "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "Aktuelle Hinweise auf anhaltenden Wasserfluss haben Vorrang vor älteren Leckmustern; bei gleichrangigen Nächten wird der tatsächliche Median verwendet.",
+ "Appliance run progress unverified: ": "Gerätefortschritt nicht bestätigt: "
 }

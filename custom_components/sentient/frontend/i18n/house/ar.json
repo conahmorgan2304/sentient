@@ -2542,5 +2542,20 @@
  "Local AI learning can compare written daily digests without replacing the ordinary result.": "يمكن لتعلّم الذكاء الاصطناعي المحلي مقارنة الملخصات اليومية المكتوبة دون استبدال النتيجة المعتادة.",
  "Timeline replay opens the exact selected record rather than another event at the same time.": "تفتح إعادة تشغيل المخطط الزمني السجل المحدد بدقة بدلاً من حدث آخر وقع في الوقت نفسه.",
  "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "ترفض إجابات البطارية القراءات المفترضة وتحترم الأجهزة الخاصة أو المخفية؛ ولا يثبت غياب السجل أن إجراءً آلياً ظل متوقفاً.",
- "Since-yesterday questions use the correct local midnight when the clocks change.": "تستخدم الأسئلة عن الفترة منذ أمس منتصف الليل المحلي الصحيح عند تغيير الساعة."
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "تستخدم الأسئلة عن الفترة منذ أمس منتصف الليل المحلي الصحيح عند تغيير الساعة.",
+ "Ornamental garden tree": "شجرة زينة للحديقة",
+ "Patio parasol": "مظلة للفناء",
+ "Garden storage box": "صندوق تخزين للحديقة",
+ "Compost bin": "حاوية سماد عضوي",
+ "Wheelbarrow": "عربة يدوية",
+ "Garden trellis arch": "قوس تعريشة للحديقة",
+ "Cat litter tray": "صندوق فضلات القطط",
+ "Dressing table": "طاولة زينة",
+ "Eight new decorative garden and household objects, including a tree, parasol, storage box, compost bin, wheelbarrow, trellis arch, litter tray and dressing table.": "ثمانية عناصر زينة جديدة للحديقة والمنزل، تشمل شجرة ومظلة وصندوق تخزين وحاوية سماد وعربة يدوية وقوس تعريشة وصندوق فضلات وطاولة زينة.",
+ "Recorded counts must match the day named in a reply, not just the right device.": "يجب أن تتطابق الأعداد المسجلة مع اليوم المذكور في الرد، وليس الجهاز الصحيح فقط.",
+ "Paused or disconnected appliances no longer look like completed or currently working runs without evidence.": "لم تعد الأجهزة المتوقفة مؤقتاً أو المنقطعة تبدو وكأن دوراتها اكتملت أو لا تزال تعمل دون دليل.",
+ "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "يمكن لطبيب الإعداد التعرف على استخدام Frigate الحديث والمتحقق منه عبر MQTT فقط دون اعتبار رسالة قديمة محتفظ بها انقطاعاً للخدمة.",
+ "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "يمكن للطلبات الحديثة المتطابقة للملخص المكتوب إعادة استخدام النتيجة المحتفظ بها نفسها عندما تتطابق الأدلة والمزوّد.",
+ "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "تُعطى الأولوية للأدلة الحديثة على تدفق المياه المستمر مقارنة بأنماط التسرب القديمة، وتستخدم الليالي المتعادلة الوسيط الحقيقي.",
+ "Appliance run progress unverified: ": "تقدّم دورة الجهاز غير مؤكد: "
 }

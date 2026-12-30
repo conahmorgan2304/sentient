@@ -51,6 +51,7 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 TEXT_JOB_ATTEMPTS = ContextVar('sentient_text_job_attempts', default=None)
+DIGEST_REUSE = ContextVar('sentient_digest_reuse', default=None)
 
 TIMEOUT = 90  # seconds; picture questions can be slow
 FAILING_AFTER = 3  # failures in a row
@@ -506,8 +507,26 @@ class AIGate:
                 return low_thinking_job(options, data)
             return data
 
-        # A trial needs an actual attempt, and its answer is verified by its caller.
+        # A retained digest can only be reused after the usual routing decision
+        # has selected the same provider and effective request. Its caller
+        # checks the exact local evidence and retained Timeline record.
         cases = None if synthetic or isolated_provider else self.cases
+        if (not synthetic and not isolated_provider and data.get("task_name") == "Sentient: daily digest"
+                and not data.get("attachments") and not data.get("structure") and (reuse := DIGEST_REUSE.get()) is not None):
+            try:
+                remembered = reuse(request())
+            except Exception:  # noqa: BLE001 - optional reuse must not break the normal provider
+                remembered = None
+            if remembered is not None:
+                if cases is not None and callable(count := getattr(cases, "count", None)):
+                    count("ai_saved")
+                return remembered
+            # The digest caller defers its ordinary budget check until this
+            # point, so an exact cache hit is not charged as another job.
+            if not self.spend("upkeep"):
+                raise AIUnavailable("today's AI limit is used up")
+
+        # A trial needs an actual attempt, and its answer is verified by its caller.
         if cases is not None and (remembered := cases.case_get(request())) is not None:
             return remembered  # the same job, asked moments ago: case memory answers without another call
         if cases is not None and callable(count := getattr(cases, "count", None)):

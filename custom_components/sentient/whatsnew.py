@@ -15,6 +15,14 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.35.0": [
+        "Eight new decorative garden and household objects, including a tree, parasol, storage box, compost bin, wheelbarrow, trellis arch, litter tray and dressing table.",
+        "Recorded counts must match the day named in a reply, not just the right device.",
+        "Paused or disconnected appliances no longer look like completed or currently working runs without evidence.",
+        "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.",
+        "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.",
+        "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.",
+    ],
     "2.34.0": [
         "Preview precisely resizing a joined room section from one chosen edge without moving existing fittings.",
         "Local AI learning can compare written daily digests without replacing the ordinary result.",

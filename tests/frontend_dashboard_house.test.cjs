@@ -3192,3 +3192,64 @@ test("on a tablet preview and resize an existing joined section while preserving
   await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
   await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,after);
 }));
+
+const STAGE21_INDOOR=["littertray","dressingtable"],STAGE21_OUTDOOR=["gardentree","parasol","gardenstorage","compostbin","wheelbarrow","trellisarch"];
+test("eight missing decorative objects have finite bounded static models under every turn",async()=>{
+  const {FURNITURE,blocksOf,isFurniture}=await module$("furniture"),{INDOORS,OUTDOORS,BURNS}=await module$("machines"),{canWork}=await module$("live");
+  for(const kind of [...STAGE21_INDOOR,...STAGE21_OUTDOOR]){
+    const [name,w,d]=FURNITURE[kind];assert(name);assert(isFurniture({kind}));assert.equal(OUTDOORS.includes(kind),STAGE21_OUTDOOR.includes(kind));
+    assert(!INDOORS.includes(kind)&&!BURNS.includes(kind)&&!canWork({kind}),kind);
+    for(const [width,depth] of [[w,d],[.1,.1],[6,3],[.1,6],[6,.1]])for(const turn of [0,1,2,3,4,5,6,7]){
+      const blocks=blocksOf({kind,r:[0,0,width,depth],turn});
+      assert(blocks.length>=6&&blocks.length<=18,kind);
+      assert(blocks.every(b=>b.every(Number.isFinite)&&b[0]>=-1e-6&&b[1]>=-1e-6&&b[2]>=-1e-6&&b[3]<=width+1e-6&&b[5]<=depth+1e-6&&b[0]<b[3]&&b[1]<b[4]&&b[2]<b[5]),kind);
+      if(turn%2)assert(blocks.every(b=>b.about?.every(Number.isFinite)));
+    }
+  }
+});
+
+for(const [group,kinds,out] of [["indoor",STAGE21_INDOOR,false],["garden shade and storage",STAGE21_OUTDOOR.slice(0,3),true],["garden tools and arch",STAGE21_OUTDOOR.slice(3),true]]){
+  test(`on a tablet place rotate resize and reopen the new ${group} decorative objects`,async()=>withPage({width:1024,height:768},async({page,open})=>{
+    await open(true);
+    const plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"Living room",f:0,r:[0,0,12,6],kind:"none"},
+      {id:"yard",name:"Garden",f:0,r:[0,6,12,20],kind:"garden",out:1},
+      {id:"patio",name:"Garden",f:0,r:[0,9,12,17],kind:"garden",out:1,of:"yard",up:.75,shape:[[0,0],[1,0],[1,1],[.65,1],[.65,.6],[.35,.6],[.35,1],[0,1]]}],openings:[],items:[],stairs:[],places:{}};
+    await page.evaluate(plan=>{settings.house={plan};card.remove();edit();},plan);
+    const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+    const {groundOf,precisePieceSpot}=await module$("ground");
+    for(const [i,kind] of kinds.entries()){
+      await ed.locator("[data-mode=furniture]").click();await ed.locator("[data-add="+kind+"]").click();
+      const current=(await peek()).plan.items.at(-1);assert.equal(current.kind,kind);assert.equal(current.device,undefined);
+      assert.equal(await ed.locator("[data-s=device]").count(),0);assert.equal(await ed.locator("[data-s=start]").count(),0);
+      await ed.locator("[data-e=twist]").click();
+      const rotated=(await peek()).plan.items.at(-1);assert.notEqual(rotated.turn,current.turn);
+      const wider=+(rotated.r[2]-rotated.r[0]+.1).toFixed(3),width=ed.locator('[data-v="w"]');await width.fill(String(wider));await width.press("Tab");
+      const measured=ed.locator("details").filter({has:page.locator("[data-piece-room]")});await measured.locator("summary").click();
+      await ed.locator("[data-piece-room]").selectOption(out?"patio":"home");
+      const x=1.5+i*3,z=2;
+      await ed.locator("[data-piece-x]").fill(String(x));await ed.locator("[data-piece-z]").fill(String(z));await ed.locator("[data-e=placepiece]").click();
+      const now=(await peek()).plan,item=now.items.at(-1),host=now.rooms.find(r=>r.id===(out?"patio":"home"));
+      assert(Math.abs(item.r[2]-item.r[0]-wider)<.002);assert.equal(item.turn,rotated.turn);
+      assert(Math.abs((item.r[0]+item.r[2])/2-host.r[0]-x)<.002);assert(Math.abs((item.r[1]+item.r[3])/2-host.r[1]-z)<.002);
+      const G=out?groundOf(now,0):null;assert.deepEqual(precisePieceSpot(now,host,item,x,z,now.items,G),item.r);
+      if(out)assert.equal(G.at(host.r[0]+x,host.r[1]+z),.75);
+    }
+    const expected=(await peek()).plan;await ed.locator("[data-e=undo]").click();assert.notDeepEqual((await peek()).plan,expected);await ed.locator("[data-e=redo]").click();assert.deepEqual((await peek()).plan,expected);
+    await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);assert.deepEqual((await peek()).plan,expected);
+  }));
+}
+
+test("eight decorative additions bake lightweight finite geometry at different actual garden heights",async()=>{
+  const {FURNITURE}=await module$("furniture"),{buildFloor}=await module$("model"),{linksOf}=await module$("live"),{squeeze}=await module$("plan");
+  const home={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"Living room",f:0,r:[0,0,18,6],kind:"none"},
+    {id:"yard",name:"Garden",f:0,r:[0,6,18,20],kind:"garden",out:1},
+    {id:"patio",name:"Garden",f:0,r:[0,10,18,16],kind:"garden",out:1,of:"yard",up:.75}],openings:[],items:[],stairs:[],lamps:[],things:[],cameras:[],contacts:[],places:{}};
+  for(const [kinds,z] of [[STAGE21_INDOOR,1],[STAGE21_OUTDOOR.slice(0,3),7],[STAGE21_OUTDOOR.slice(3),11]])for(const [i,kind] of kinds.entries()){
+    const [,w,d]=FURNITURE[kind],x=.5+i*3.2;home.items.push({id:kind,kind,f:0,r:[x,z,x+w,z+d],turn:1});
+  }
+  const placed=squeeze(structuredClone(home));for(const item of placed.items)assert.equal(item.lift,STAGE21_OUTDOOR.slice(3).includes(item.kind)?.75:0);
+  const old=buildFloor({...placed,items:[]},0,{}),fresh=buildFloor(placed,0,{}),before=old.mesh.geometry.attributes.position.array,after=fresh.mesh.geometry.attributes.position.array;
+  const vertices=(after.length-before.length)/3;assert(vertices>0&&vertices<12000);assert(after.every(Number.isFinite));
+  assert.deepEqual(linksOf({states:{},entities:{}},{things:[],lamps:[],climate:[]},placed),[]);
+  console.log("Eight new objects baked vertices:",vertices);
+});

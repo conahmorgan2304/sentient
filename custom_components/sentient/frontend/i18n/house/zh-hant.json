@@ -2542,5 +2542,20 @@
  "Local AI learning can compare written daily digests without replacing the ordinary result.": "本機 AI 在學習時可以比較書面每日摘要，而不取代原本的結果。",
  "Timeline replay opens the exact selected record rather than another event at the same time.": "時間軸重播會開啟確切選取的記錄，而不是同一時間的另一項事件。",
  "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "電池相關回答會拒絕臆測的讀數，並尊重私人或隱藏裝置；缺少歷史記錄不能證明自動化一直處於停用狀態。",
- "Since-yesterday questions use the correct local midnight when the clocks change.": "時鐘調整時，關於昨天以來的問題會使用正確的當地午夜作為起點。"
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "時鐘調整時，關於昨天以來的問題會使用正確的當地午夜作為起點。",
+ "Ornamental garden tree": "庭園觀賞樹",
+ "Patio parasol": "露臺遮陽傘",
+ "Garden storage box": "庭園收納箱",
+ "Compost bin": "堆肥桶",
+ "Wheelbarrow": "獨輪手推車",
+ "Garden trellis arch": "庭園格柵拱門",
+ "Cat litter tray": "貓砂盆",
+ "Dressing table": "梳妝臺",
+ "Eight new decorative garden and household objects, including a tree, parasol, storage box, compost bin, wheelbarrow, trellis arch, litter tray and dressing table.": "新增八種庭園與居家裝飾物件，包括樹木、遮陽傘、收納箱、堆肥桶、獨輪手推車、格柵拱門、貓砂盆和梳妝臺。",
+ "Recorded counts must match the day named in a reply, not just the right device.": "記錄的次數必須與回覆所指的日期相符，而不只是裝置正確。",
+ "Paused or disconnected appliances no longer look like completed or currently working runs without evidence.": "暫停或中斷連線的家電不再在缺乏證據的情況下顯示為已完成或正在運作的週期。",
+ "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "Setup Doctor 可辨識近期已驗證的僅透過 MQTT 使用 Frigate 的情況，而不會把舊的保留訊息視為服務中斷。",
+ "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "近期相同的文字摘要請求，在證據和提供者仍相符時可重複使用已保留的結果。",
+ "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "近期持續水流的證據優先於舊的漏水模式，而數值相同的夜晚使用實際中位數。",
+ "Appliance run progress unverified: ": "裝置運作進度尚未驗證："
 }

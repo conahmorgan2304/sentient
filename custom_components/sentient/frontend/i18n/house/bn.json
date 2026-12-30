@@ -2542,5 +2542,20 @@
  "Local AI learning can compare written daily digests without replacing the ordinary result.": "স্থানীয় AI শেখার সময় স্বাভাবিক ফলাফল না বদলিয়ে লিখিত দৈনিক সারাংশ তুলনা করতে পারে।",
  "Timeline replay opens the exact selected record rather than another event at the same time.": "টাইমলাইন রিপ্লে একই সময়ের অন্য ঘটনা নয়, ঠিক নির্বাচিত রেকর্ডটি খোলে।",
  "Battery answers reject assumed readings and respect private or hidden devices; missing history cannot prove an automation stayed off.": "ব্যাটারি-সংক্রান্ত উত্তর অনুমানভিত্তিক রিডিং প্রত্যাখ্যান করে এবং ব্যক্তিগত বা লুকানো ডিভাইসের গোপনীয়তা রক্ষা করে; ইতিহাস না থাকলে কোনো অটোমেশন বন্ধ ছিল বলে প্রমাণ হয় না।",
- "Since-yesterday questions use the correct local midnight when the clocks change.": "ঘড়ির সময় বদলালে গতকাল থেকে সংক্রান্ত প্রশ্নে সঠিক স্থানীয় মধ্যরাত ব্যবহার করা হয়।"
+ "Since-yesterday questions use the correct local midnight when the clocks change.": "ঘড়ির সময় বদলালে গতকাল থেকে সংক্রান্ত প্রশ্নে সঠিক স্থানীয় মধ্যরাত ব্যবহার করা হয়।",
+ "Ornamental garden tree": "বাগানের শোভাময় গাছ",
+ "Patio parasol": "আঙিনার ছাতা",
+ "Garden storage box": "বাগানের জিনিস রাখার বাক্স",
+ "Compost bin": "কম্পোস্ট বিন",
+ "Wheelbarrow": "ঠেলাগাড়ি",
+ "Garden trellis arch": "বাগানের লতানো গাছের খিলান",
+ "Cat litter tray": "বিড়ালের লিটার ট্রে",
+ "Dressing table": "ড্রেসিং টেবিল",
+ "Eight new decorative garden and household objects, including a tree, parasol, storage box, compost bin, wheelbarrow, trellis arch, litter tray and dressing table.": "গাছ, ছাতা, রাখার বাক্স, কম্পোস্ট বিন, ঠেলাগাড়ি, লতানো গাছের খিলান, লিটার ট্রে ও ড্রেসিং টেবিলসহ বাগান ও ঘরের আটটি নতুন সাজসজ্জার বস্তু।",
+ "Recorded counts must match the day named in a reply, not just the right device.": "রেকর্ড করা সংখ্যা শুধু সঠিক যন্ত্র নয়, উত্তরে উল্লেখ করা দিনের সঙ্গেও মিলতে হবে।",
+ "Paused or disconnected appliances no longer look like completed or currently working runs without evidence.": "প্রমাণ ছাড়া বিরত বা বিচ্ছিন্ন যন্ত্রকে আর কাজ শেষ করেছে বা বর্তমানে চলছে বলে দেখানো হয় না।",
+ "Setup Doctor can recognise verified recent MQTT-only Frigate use without treating an old retained message as an outage.": "সেটআপ ডক্টর সম্প্রতি যাচাই করা শুধু MQTT-নির্ভর Frigate ব্যবহার চিনতে পারে, পুরোনো সংরক্ষিত বার্তাকে সংযোগবিচ্ছিন্নতা না ভেবে।",
+ "Identical recent written digest requests can reuse the same retained result when the evidence and provider still match.": "সাম্প্রতিক অভিন্ন লিখিত সারসংক্ষেপের অনুরোধে প্রমাণ ও প্রদানকারী একই থাকলে আগের সংরক্ষিত ফলাফল আবার ব্যবহার করা যায়।",
+ "Recent sustained water-flow evidence takes priority over older leak patterns, and tied nights use the true median.": "সাম্প্রতিক স্থায়ী জলপ্রবাহের প্রমাণ পুরোনো লিকের ধরণের চেয়ে অগ্রাধিকার পায়, আর সমমানের রাতের জন্য প্রকৃত মধ্যক ব্যবহৃত হয়।",
+ "Appliance run progress unverified: ": "যন্ত্রের চলমান কাজের অগ্রগতি যাচাই করা হয়নি: "
 }
