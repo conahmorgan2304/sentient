@@ -2715,5 +2715,17 @@
  "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Permintaan lelucon, ejaan, dan aritmetika yang berdiri sendiri dapat menggunakan lebih sedikit alat rumah.",
  "Private readings stay private, and missing observations no longer disprove a learned pattern.": "Pembacaan pribadi tetap bersifat pribadi, dan pengamatan yang hilang tidak lagi menyangkal pola yang dipelajari.",
  "Camera tracking and the timeline preserve distinct observations and corrections.": "Pelacakan kamera dan linimasa menyimpan pengamatan terpisah beserta koreksinya.",
- "Local floor and window questions use more reliable evidence.": "Pertanyaan lokal tentang lantai dan jendela menggunakan bukti yang lebih andal."
+ "Local floor and window questions use more reliable evidence.": "Pertanyaan lokal tentang lantai dan jendela menggunakan bukti yang lebih andal.",
+ "New checks: {a} already handled locally · {b} busy": "Pemeriksaan baru: {a} sudah ditangani secara lokal · {b} sibuk",
+ "Skipped wording: {a} questions, timed or long · {b} negated or combined · {c} not a clear off request": "Ucapan yang dilewati: {a} pertanyaan, terjadwal atau panjang · {b} negasi atau gabungan · {c} bukan permintaan mematikan yang jelas",
+ "Unsupported details: {a} provider retry or fallback · {b} extra or unknown tool · {c} service, target or dispatch mismatch · {d} extra device change": "Rincian upaya yang tidak didukung: {a} percobaan ulang atau penyedia cadangan · {b} alat tambahan atau tidak dikenal · {c} ketidakcocokan layanan, sasaran atau pengiriman · {d} perubahan perangkat tambahan",
+ "Observed dispatches: {a}/{b} turns measured · {c} without a non-native agent or AI task": "Pengiriman teramati: {a}/{b} giliran diukur · {c} tanpa agen nonbawaan atau tugas AI",
+ "Agent attempts: {a} main · {b} backup · {c} native Home Assistant included · {d} AI-task attempts (not API requests)": "Upaya agen: {a} utama · {b} cadangan · termasuk {c} Home Assistant bawaan · {d} upaya tugas AI (bukan permintaan API)",
+ "Typical completed turn: {a} ms without these AI dispatches · {b} ms with them": "Giliran selesai yang umum: {a} md tanpa pengiriman AI ini · {b} md dengannya",
+ "HA input: {a}/{b} non-native attempts measured · {c} complete turns": "Masukan HA: {a}/{b} upaya nonbawaan diukur · {c} giliran lengkap",
+ "Typical complete turn: {a} system text characters · {b} chat text characters · about {c} tool schema characters (not tokens or billing; excludes tool results and media)": "Giliran lengkap yang umum: {a} karakter teks sistem · {b} karakter teks obrolan · sekitar {c} karakter skema alat (bukan token atau tagihan; tanpa hasil alat dan media)",
+ "Sentient API only: {a} prompt characters · about {b} tool schema characters": "Hanya Sentient API: {a} karakter prompt · sekitar {b} karakter skema alat",
+ "Reflexes explains why requests do or do not teach a shortcut.": "Refleks menjelaskan mengapa permintaan mengajarkan pintasan atau tidak.",
+ "Mind compares verified self-tests and shows why shadow learning is waiting.": "Mind membandingkan pengujian mandiri yang terverifikasi dan menunjukkan mengapa pembelajaran mode bayangan sedang menunggu.",
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "Pemutaran ulang kamera menampilkan deteksi asli dan ulasan secara terpisah, dan hitungan sederhana dapat dijawab secara lokal."
 }

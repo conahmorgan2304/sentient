@@ -256,7 +256,25 @@ async function withPage(size, run, hasTouch = false) {
       await page.evaluate(([home, on, occupancy]) => connectHome(home, on, {}, occupancy), [makeHome(), on, occupancy]);
       await page.waitForFunction(() => card._profile);
     };
-    await run({page, open, asked});
+    const openLayout = async (plan) => {
+      await page.goto(`http://127.0.0.1:${server.address().port}/`);
+      await page.waitForFunction(() => customElements.get("sentient-dashboard-card"));
+      await page.evaluate(async ([home,plan]) => {
+        const add = (id, name) => [id,{entity_id:id,state:"idle",attributes:{friendly_name:name}}];
+        Object.assign(home.states,Object.fromEntries([add("camera.back","Back"),add("camera.shed","Shed")]));
+        window.saved = null; window.heard = null;
+        const hass={...home,devices:{},user:{is_admin:true},language:"en",locale:{language:"en"},
+          config:{unit_system:{temperature:"°C"},time_zone:"Europe/London"},
+          connection:{subscribeMessage:async (fn,msg)=>{ if(msg.type==="sentient/house/people") window.heard=fn; return ()=>{if(window.heard===fn)window.heard=null;}; }},
+          callWS:async msg=>{if(msg.type==="sentient/dashboard")return {enabled:true,settings:{persona:"Orbit",house:{plan},sentient_dashboard_cameras:["camera.back","camera.shed"]},house_revision:"r1"};
+            if(msg.type==="sentient/dashboard/save_house"){window.saved=msg;return {revision:"r2"};}
+            throw Error("Unexpected command "+msg.type);}
+        };
+        (await import("/sentient_frontend/sentient-dashboard-house-editor.js")).openHouseEditor(hass,document.body);
+      },[makeHome(),plan]);
+      await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+    };
+    await run({page, open, openLayout, asked});
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();
@@ -2172,16 +2190,18 @@ test("somebody outside stands where the camera saw them, on this floor of the ga
   await page.waitForFunction(() => !card._house.showing && !window.heard);
 }));
 
-test("a camera is lined up by standing where it sees you, and can have two lenses", async () => withPage({width:900, height:1000}, async ({page, open}) => {
-  await open(true);
+test("a camera is lined up by standing where it sees you, and can have two lenses", async () => withPage({width:900, height:1000}, async ({page, openLayout}) => {
   const askew = structuredClone(GARDEN);
   Object.assign(askew.places["camera.back"], {aim:190, tilt:49});
-  await watched(page, askew);
-  await page.waitForFunction(() => card._profile.cameras.includes("camera.shed") && card._settings.settings.house.plan);
-  await page.evaluate(() => {edit();});
+  // Open the real layout editor directly; the dashboard's unrelated WebGL animation
+  // need not keep competing with this interactive calibration test.
+  await openLayout(askew);
   const editor = page.locator(".house-editor #edit"), peek = () => page.evaluate(() => { const {P, s, ox, oy, sel, plan} = document.querySelector(".house-editor").editor.peek(); return {s, ox, oy, sel, plan, rooms:P.rooms.length}; });
   await editor.locator('[data-mode="things"]').click();
-  const board = await editor.locator("svg.board").boundingBox(), tap = async ([x, z]) => { const {s, ox, oy} = await peek(); await page.mouse.click(board.x + ox + x * s, board.y + oy + z * s); };
+  const tap = async ([x, z]) => {
+    const {s, ox, oy} = await peek(), board = await editor.locator("svg.board").boundingBox();
+    await page.mouse.click(board.x + ox + x * s, board.y + oy + z * s);
+  };
   await tap([.95 + 3 * .451, 2.55]);
   assert.deepEqual((await peek()).sel, {t:"camera", id:"camera.back"});
   await editor.locator('[data-e="stand"]').click();
@@ -2189,12 +2209,28 @@ test("a camera is lined up by standing where it sees you, and can have two lense
   await editor.getByText("The camera doesn’t see you yet").waitFor();
   const {seenAt} = await module$("plan"), real = GARDEN.places["camera.back"], from = [.95 + 3 * .451, 2.55];
   for (const [x, z] of [[1, 4.6], [3, 5], [-1, 4.8], [0, 5.1], [2, 4.2]]) {
-    await person(page, "me", "camera.back", seenAt(real, 9 / 16)(x - from[0], z - from[1]));
+    // A real Frigate track supplies repeated fresh observations while a person
+    // stands still. Keep them arriving during slower software-rendered browser runs.
+    await page.evaluate(at => {
+      clearInterval(window.calibrationFrames);
+      const frame = () => window.heard?.({people:[{id:"me",camera:"camera.back",at,ratio:9/16,ago:.2}]});
+      frame(); window.calibrationFrames=setInterval(frame,250);
+    }, seenAt(real, 9 / 16)(x - from[0], z - from[1]));
     await editor.getByText("The camera sees you. Stand still").waitFor();
     const n = await page.evaluate(() => document.querySelector(".house-editor").shadowRoot.querySelectorAll(".stood").length);
     await tap([x, z]);
     await page.waitForFunction((n) => document.querySelector(".house-editor").shadowRoot.querySelectorAll(".stood").length === n + 1, n);
+    if (!n) {
+      // Fresh observations of the same feet and place must not inflate calibration evidence.
+      await tap([x,z]);
+      await editor.getByText("Move to a different spot before marking again.").waitFor();
+      assert.equal(await editor.locator(".stood").count(),1);
+      assert.equal(await editor.locator("[data-e=save]").isDisabled(),true);
+    }
   }
+  await page.evaluate(() => clearInterval(window.calibrationFrames));
+  await editor.getByText("The check spot was not used to fit the angles.").waitFor();
+  assert.equal(await editor.locator("[data-e=save]").isDisabled(),true,"calibration is only advice until accepted");
   if (process.env.SHOTS) await page.screenshot({path:join(process.env.SHOTS, "line-up.png")});
   await editor.locator('[data-e="better"]').click();
   const {aim, tilt} = (await peek()).plan.places["camera.back"];

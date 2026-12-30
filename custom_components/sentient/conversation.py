@@ -260,11 +260,13 @@ class BackedUpAgent(conversation.ConversationEntity):
         prompt = (user_input.extra_system_prompt or "") + "\n" + language_prompt(self.hass, self._options())
         from .voice_timing import measure
 
-        from .conversation_quality import TURN
+        from .conversation_quality import TURN, note_dispatch
 
-        if (meta := TURN.get(None)) is not None:  # who answered this turn: the main agent, or the backup
-            meta.setdefault("agents", []).append("backup" if agent_id == self.backup_agent else "main")
-        with measure('backup_agent' if agent_id == self.backup_agent else 'main_agent'):
+        role = "main" if agent_id == self.main_agent else "backup"
+        if (meta := TURN.get(None)) is not None:  # who answered this turn: the main agent, or any backup
+            meta.setdefault("agents", []).append(role)
+        note_dispatch(role, native=agent_id == DEFAULT_BACKUP_AGENT)
+        with measure('main_agent' if role == "main" else 'backup_agent'):
             return await conversation.async_converse(
                 self.hass, user_input.text, user_input.conversation_id, user_input.context,
                 language=user_input.language, agent_id=agent_id, device_id=user_input.device_id,
@@ -385,10 +387,23 @@ class BackedUpAgent(conversation.ConversationEntity):
 
         outer = chat_log.current_chat_log.get()  # the conversation the reply will be recorded in
 
+        assembled_seen = False
+
         @callback
         def observe(_conversation_id, _event, data):
+            nonlocal assembled_seen
+            if acting_results.get() is not completed:
+                return
+            if (not assembled_seen and agent_id != DEFAULT_BACKUP_AGENT and _event == "updated"
+                    and (log := chat_log.current_chat_log.get()) is not None and log.conversation_id == _conversation_id):
+                try:
+                    from .conversation_quality import note_assembled
+
+                    assembled_seen = note_assembled(log)
+                except Exception:  # noqa: BLE001 - optional measurement never interrupts speech or streaming
+                    _LOGGER.debug("Couldn't measure assembled voice input", exc_info=True)
             content = data.get("content") or {}
-            if acting_results.get() is not completed or content.get("role") != "tool_result":
+            if content.get("role") != "tool_result":
                 return
             if outer is not None and getattr(outer, "conversation_id", _conversation_id) != _conversation_id and (
                     records := getattr(self._entry.runtime_data, "conversations", None)) is not None:
@@ -423,8 +438,6 @@ class BackedUpAgent(conversation.ConversationEntity):
                     payload = tool_payload(content)
                     checker.told(payload, looked=payload.get("response_type") != "action_done" and not (
                         name.startswith("Hass") and not name.startswith("HassGet")))
-            if reflex is not None:
-                reflex.tool_result(name)
             if name == "sentient_house_check" and (status_flags := turn_flags.get()) is not None:
                 payload = tool_payload(content)
                 if (not payload.get("error") and isinstance(payload.get("security"), dict)
@@ -443,6 +456,9 @@ class BackedUpAgent(conversation.ConversationEntity):
                     if log is not None and log.llm_api is not None else None)
             while isinstance(tool, getattr(llm, "NamespacedTool", ())):
                 tool = tool.tool
+            if reflex is not None:
+                reflex.tool_result(name, native_state_read=isinstance(tool, llm.IntentTool) and
+                                   getattr(tool, "intent_type", tool.name) == "HassGetState")
             if attempt is not None:
                 intent_name = getattr(tool, 'intent_type', tool.name) if isinstance(tool, llm.IntentTool) else None
                 if track is not None:
@@ -979,8 +995,11 @@ class BackedUpAgent(conversation.ConversationEntity):
             ),
         }
         if not synthetic and self._options().get("voice_timing_diagnostics") and not self._guest():
-            from .conversation_quality import of
+            from .conversation_quality import dispatch_meter, of
 
+            turn_meta["dispatch_meter"] = dispatch_meter()
+            turn_meta["meter_open"] = True
+            turn_meta["meter_stamp"] = (self._history_generation(), id(self._options()))
             endpoint = (user_input.device_id, user_input.satellite_id) if (
                 user_input.device_id or user_input.satellite_id) else (
                 ("account", user_input.context.user_id) if user_input.context.user_id else None)
@@ -1025,6 +1044,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                     for cid in {user_input.conversation_id, result.conversation_id}:
                         people.keep_apart(cid, whose)
             finally:
+                turn_meta["meter_open"] = False  # inherited contexts cannot add to this completed turn
                 TURN.reset(turn_token)
                 profiles.CURRENT.reset(member_token)
                 profiles.PERSONAL_TURN.reset(personal_token)
@@ -1135,6 +1155,8 @@ class BackedUpAgent(conversation.ConversationEntity):
             return
         if self._is_selftest(user_input):
             return  # the nightly self-test asks the same questions every night: not a person, and not a repeat
+        if meta.get("meter_stamp") != (self._history_generation(), id(self._options())):
+            return  # timing switched, privacy changed or guest mode entered during this request
         try:
             from .conversation_quality import of
             from .sessions import is_follow_up
@@ -1153,7 +1175,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                 tool_chars=meta.get("tool_chars"), tools=meta.get("tools"), misheard=bool(meta.get("misheard")),
                 prompt_same_chars=meta.get("prompt_same_chars"), link=meta.get("quality_link"),
                 identity=identity, conversation_id=meta.get("quality_conversation_id"),
-                result_id=result.conversation_id)
+                result_id=result.conversation_id, dispatch=meta.get("dispatch_meter"))
         except Exception:  # noqa: BLE001 - measuring must never get in the way of an answer
             pass
 
@@ -1519,6 +1541,34 @@ class BackedUpAgent(conversation.ConversationEntity):
 
         not_now = bool(explicit or synthetic or cautious or changed_speaker or foreign_session or history_busy
                        or pending_alarm in getattr(rt, "alarm_confirmations", {}))
+        # Exact small arithmetic is cheaper and more reliable than even a
+        # focused model call. Keep game moves, routine aliases, active/pending
+        # conversations, and due social questions on their original route.
+        if options.get("instant_answers") and not (not_now or busy or self._guest() or last):
+            from .focus import standalone_small_chat
+            from .local_arithmetic import answer as arithmetic_answer
+            from .threads import STALE_AFTER
+
+            said = arithmetic_answer(user_input.text)
+            language = user_input.language or "en"
+            if (said is not None and (self._reply_language(user_input) or language).lower().startswith("en")
+                    and standalone_small_chat(
+                        user_input.text, log=None, session=scoped_session if scoped_session and not scoped_session.closed else None,
+                        meta=TURN.get(None) or {}, rt=rt,
+                        available={"sentient_game_set"} if getattr(getattr(rt, "games", None), "active", None) else set(),
+                        language=language,
+                    )):
+                due = options.get("ask_later") and any(
+                    not item.get("asked") and (at := dt_util.parse_datetime(item.get("due") or ""))
+                    and at.tzinfo is not None and timedelta(0) <= now - at <= STALE_AFTER
+                    for item in getattr(getattr(rt, "threads", None), "items", ())
+                )
+                if not due:
+                    if (brain := getattr(rt, "brain", None)) is not None:
+                        brain.count("local")
+                    if (meta := TURN.get(None)) is not None:
+                        meta["instant"] = True
+                    return self._instant_reply(user_input, said)
         if (found := await self._shown_answer(user_input, options, privacy, blocked=not_now)) is not None:
             return found
         if (found := await self._household_fact(user_input, options, privacy, owner, speaker_id, blocked=not_now)) is not None:
@@ -1626,6 +1676,13 @@ class BackedUpAgent(conversation.ConversationEntity):
                 lookup = (camera_detection_count.reply if camera_detection_count.requested(user_input.text) else
                           rabbit_history_reply if rabbit_history(user_input.text) else yesterday_person_reply)
                 still_current = lambda: self._history_generation() == privacy  # noqa: E731
+                if lookup is camera_detection_count.reply and not synthetic:
+                    # This exact route never uses a provider, even when missing
+                    # evidence requires an honest uncertainty reply.
+                    if (brain := getattr(rt, "brain", None)) is not None:
+                        brain.count("local")
+                    if (meta := TURN.get(None)) is not None:
+                        meta["instant"] = True
                 if trial:
                     # No real conversation history, session or action authority is created.
                     return self._plain_reply(user_input, await lookup(self.hass, rt, history_input, still_current))
@@ -3568,6 +3625,13 @@ class BackedUpAgent(conversation.ConversationEntity):
                         follow.told(job.entity_id, user_input.context.id, want)
         if self._guest() or private_history(rt, user_input.device_id) or self._history_generation() != privacy:
             return self._plain_reply(user_input, text)  # nothing written after a privacy change
+        if (TURN.get(None) or {}).get("assist_pipeline"):
+            from .reflexes import local_handled
+
+            try:
+                local_handled(self.hass, rt, user_input, asked)
+            except Exception:  # noqa: BLE001 - optional learning must not change the completed reply
+                _LOGGER.debug("Sentient could not record a local reflex diagnostic", exc_info=True)
         rt.timeline.add("voice", text, "Done by Sentient without the AI; the device's own report was checked.",
                         evidence="verified" if outcome["status"] is True else "attempted")
         result = self._instant_reply(user_input, text)

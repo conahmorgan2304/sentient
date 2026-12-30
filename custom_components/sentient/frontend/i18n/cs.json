@@ -1984,5 +1984,17 @@
  "Speakers": "Reproduktory",
  "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "Porovnání vyžaduje pět dvojic dnů vzdálených 14 dní v nezpracované historii Recorderu.",
  "Choose a cumulative heating kWh sensor and a comparison date.": "Vyberte kumulativní snímač spotřeby vytápění v kWh a datum porovnání.",
- "No task receipts yet.": "Zatím žádné záznamy o úlohách."
+ "No task receipts yet.": "Zatím žádné záznamy o úlohách.",
+ "Compares the same questions across versions; not proof of learning or general accuracy.": "Porovnává stejné otázky mezi verzemi; nejde o důkaz učení ani celkové přesnosti.",
+ "Paired self-test evidence": "Důkazy z párového autotestu",
+ "{a} matched · {b} comparable · {c} unverified (need {d})": "{a} shodných · {b} srovnatelných · {c} neověřených (potřeba {d})",
+ "{a} passed before · {b} passed after · {c} improved · {d} regressed": "{a} dříve úspěšných · {b} nyní úspěšných · {c} zlepšení · {d} zhoršení",
+ "Remark checks in {a} days: {b} considered": "Kontroly poznámek za {a} dní: posouzeno {b}",
+ "{a} need more history · {b} unusual · {c} eligible · {d} invalid or failed AI results": "{a} potřebuje více historie · {b} neobvyklých · {c} způsobilých · {d} neplatných či neúspěšných výsledků AI",
+ "Move to a different spot before marking again.": "Před dalším označením přejděte na jiné místo.",
+ "Mark a spot on the drawn garden.": "Označte místo v nakreslené zahradě.",
+ "Separate check spot:": "Samostatný kontrolní bod:",
+ "The check spot was not used to fit the angles.": "Kontrolní bod nebyl použit k nastavení úhlů.",
+ "The proposed angle made the check spot worse.": "Navržený úhel zhoršil odchylku kontrolního bodu.",
+ "Five spots for a separate check.": "Pět bodů pro samostatnou kontrolu."
 }

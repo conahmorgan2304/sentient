@@ -627,7 +627,8 @@ async def test_history_and_root_cause_answer_the_heating_question(hass: HomeAssi
     out = await brain.async_history("heating", 24)
     assert out["changes"][0]["to"] == "off" and "nothing in Home Assistant" in out["changes"][0]["caused_by"]
     why = await brain.async_root_cause("heating")
-    assert why["conclusion"].startswith("Nothing in Home Assistant changed it")
+    assert why["conclusion"].startswith("No linked Home Assistant request was recorded")
+    assert why["attribution"] == "unknown"
     assert (await brain.async_history("the shed disco ball"))["error"]
 
 
@@ -1668,3 +1669,99 @@ async def test_memory_union_recovers_paraphrase_despite_literal_distractor(hass)
     assert texts[0] == wanted and distractor in texts and excluded not in texts
     assert len(texts) == len(set(texts))
     assert await brain.async_search(["broken delivery"], [], 6) == []
+
+
+async def test_root_cause_tool_clarifies_and_uses_nearest_permitted_events(hass):
+    from homeassistant.helpers import area_registry as ar, entity_registry as er, llm
+    from custom_components.sentient.llm_api import RootCauseTool
+
+    brain = (await _setup(hass)).runtime_data.brain
+    area = ar.async_get(hass).async_get_or_create("Hall")
+    reg = er.async_get(hass)
+    labels = {"climate.first_heater": "First heater", "climate.second_heater": "Second heater",
+              "light.noise": "Busy light", "light.nearest": "Nearest light",
+              "light.after": "Later light", "light.excluded": "Excluded light"}
+    for eid, label in labels.items():
+        domain, obj = eid.split(".")
+        ent = reg.async_get_or_create(domain, "test", obj, suggested_object_id=obj)
+        reg.async_update_entity(ent.entity_id, area_id=area.id)
+        hass.states.async_set(eid, "off", {"friendly_name":label})
+    observed = dt_util.utcnow().timestamp() - 60
+    rows = [(observed - 3400 + n, "light.noise", labels["light.noise"], "light", "Hall",
+             "off", "on", "device", None, None) for n in range(500)]
+    rows.extend([
+        (observed - 3, "light.nearest", labels["light.nearest"], "light", "Hall",
+         "on", "unavailable", "device", None, None),
+        (observed - 1, "light.excluded", labels["light.excluded"], "light", "Hall",
+         "off", "on", "person", None, None),
+        (observed, "climate.first_heater", labels["climate.first_heater"], "climate", "Hall",
+         "heat", "off", "automation", "Timer (reported by the device later; matched by time)", None),
+        (observed + 1, "light.after", labels["light.after"], "light", "Hall",
+         "on", "unavailable", "device", None, None),
+    ])
+    await brain.db.call(lambda c: brain.db.add_changes(c, rows))
+    ctx = llm.LLMContext(platform="test", context=Context(), language="en", assistant="conversation", device_id=None)
+    tool = RootCauseTool()
+    with patch("custom_components.sentient.llm_api._exposed", side_effect=lambda _, eid: eid != "light.excluded"):
+        ambiguous = await tool.async_call(hass, llm.ToolInput(tool_name=tool.name, tool_args={"what":"heater"}), ctx)
+        assert ambiguous["needs_clarification"] and "device" not in ambiguous
+        result = await tool.async_call(hass, llm.ToolInput(tool_name=tool.name, tool_args={"what":"climate.first_heater"}), ctx)
+    assert result["device"] == "First heater" and result["attribution"] == "time_correlated"
+    assert "matched by time only" in result["conclusion"] and "cause is unverified" in result["conclusion"]
+    assert any("Nearest light" in entry["line"] for entry in result["timeline_before"])
+    assert not any("Later light" in entry["line"] or "Excluded light" in entry["line"]
+                   for entry in result["timeline_before"])
+    assert all(entry["attribution"] in {"unknown", "recorded_link", "time_correlated", "context_only"}
+               for entry in result["timeline_before"])
+
+
+def test_root_cause_attribution_distinguishes_recorded_links_from_heuristics():
+    from custom_components.sentient.ledger import evidence_attribution, describe_evidence
+
+    row = {"entity":"light.fixture", "old":"off", "new":"on"}
+    assert evidence_attribution(row | {"cause":"automation", "who":"Evening"})["kind"] == "recorded_link"
+    assert evidence_attribution(row | {"cause":"person", "who":"user (matched by time)"})["kind"] == "time_correlated"
+    assert evidence_attribution(row | {"cause":"home_assistant"})["kind"] == "context_only"
+    assert evidence_attribution(row | {"cause":"device"})["kind"] == "unknown"
+    assert "Nothing in Home Assistant changed" not in describe_evidence(row | {"cause":"device"})
+
+
+
+async def test_pending_root_cause_cannot_disclose_after_guest_mode_starts(hass):
+    from homeassistant.helpers import llm
+    from custom_components.sentient.llm_api import RootCauseTool
+
+    entry = await _setup(hass)
+    brain = entry.runtime_data.brain
+    hass.states.async_set("light.fixture", "on")
+    await hass.async_block_till_done()
+    hass.states.async_set("light.fixture", "off")
+    await hass.async_block_till_done()
+    original = brain.ledger.async_cause_window
+
+    async def guest_during_query(**kwargs):
+        rows = await original(**kwargs)
+        entry.runtime_data.speech.guest_mode = True
+        return rows
+
+    ctx = llm.LLMContext(platform="test", context=Context(), language="en", assistant="conversation", device_id=None)
+    tool = RootCauseTool()
+    with patch("custom_components.sentient.llm_api._exposed", return_value=True), \
+            patch.object(brain.ledger, "async_cause_window", side_effect=guest_during_query) as query:
+        result = await tool.async_call(hass, llm.ToolInput(tool_name=tool.name, tool_args={"what":"light.fixture"}), ctx)
+    assert query.await_count == 1  # prove the mid-query privacy transition actually happened
+    assert "error" in result and "timeline_before" not in result and "last_change" not in result
+
+
+async def test_gating_watch_reason_counts_are_bounded_and_never_change_policy(hass, monkeypatch):
+    brain = (await _setup(hass, surprise_gating="watch")).runtime_data.brain
+    for result in (None, False, True):
+        monkeypatch.setattr(brain, "usual_now", lambda _changes: result)
+        record = {}
+        assert brain.gate_remark(record, [("switch.kettle", "on")]) is False
+        assert bool(record.get("would_skip")) == (result is True)
+    grade = brain.gating_evidence()
+    assert grade["reasons"] == {"considered": 3, "insufficient_history": 1, "not_usual": 1,
+                                "eligible": 1, "unverified_result": 0}
+    assert grade["quiet_percent"] is None
+    assert grade["reason_days"] == 7

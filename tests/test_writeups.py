@@ -306,3 +306,60 @@ async def test_repair_lab_is_private_in_guest_mode_and_stops_when_disabled(hass,
     rt.writeups.configure()
     rt.writeups.record_selftest([_checked_question(question)], dt_util.utcnow().isoformat())
     assert not rt.writeups.last_test and not rt.writeups.items
+
+
+
+async def test_versioned_selftest_evidence_survives_restart_and_reports_only_matched_grades(hass, hass_storage, freezer):
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+    from custom_components.sentient.const import DOMAIN
+    from custom_components.sentient.sensor import mind_learning
+
+    rt = await _house(hass, [], learn_skills=False, reflection=False)
+    rt.thinker.async_stop()
+    old = [_checked_question(f"Synthetic fixture question {n}?", right=n < 4,
+                             outcome="correct" if n < 4 else "incorrect_answer") for n in range(8)]
+    new = [_checked_question(f"Synthetic fixture question {n}?", right=n < 6,
+                             outcome="correct" if n < 6 else "incorrect_answer") for n in range(8)]
+    old.append(_checked_question("Shared unverified fixture?"))
+    new.append(_checked_question("Shared unverified fixture?", expected="unavailable"))
+    old.append(_checked_question("Only in old release?"))
+    new.append(_checked_question("Only in new release?"))
+    with patch.object(writeups.WriteUps, "_version", return_value="2.43.6"):
+        rt.writeups.record_selftest(old, (dt_util.utcnow() - timedelta(hours=1)).isoformat())
+    assert not mind_learning(rt)["learning_effectiveness"]["before_after_comparison"]["measured"]
+    with patch.object(writeups.WriteUps, "_version", return_value="2.43.7"):
+        rt.writeups.record_selftest(new, dt_util.utcnow().isoformat())
+    result = mind_learning(rt)["learning_effectiveness"]["before_after_comparison"]
+    assert result["measured"] and result["before"] == .5 and result["after"] == .75
+    assert result["difference"] == .25 and result["causal_improvement"] is None
+    assert result["matched_questions"] == 9 and result["comparable_pairs"] == 8 and result["unverified_pairs"] == 1
+    assert result["improved_pairs"] == 2 and result["regressed_pairs"] == 0
+    freezer.tick(timedelta(seconds=3))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    saved = hass_storage[f"{DOMAIN}.{entry.entry_id}.writeups"]["data"]
+    assert "Synthetic fixture" not in str(saved) and len(saved["test_history"]) == 2
+    restored = writeups.WriteUps(hass, entry.entry_id, rt.options, lambda: rt)
+    await restored.async_load()
+    rt.writeups = restored
+    assert mind_learning(rt)["learning_effectiveness"]["before_after_comparison"] == result
+    restored.clear()
+    assert not restored.test_history and not mind_learning(rt)["learning_effectiveness"]["before_after_comparison"]["measured"]
+
+
+def test_selftest_comparison_rejects_tiny_duplicate_stale_or_unverified_samples():
+    from datetime import datetime, timezone
+    from custom_components.sentient.learning_effectiveness import compare_selftests, retain_selftests
+    from custom_components.sentient.repair_lab import snapshot
+
+    now = datetime.now(timezone.utc)
+    old = snapshot([_checked_question("Repeat?")] * 32, (now - timedelta(days=1)).isoformat(), "2.43.6")
+    new = snapshot([_checked_question("Repeat?")] * 32, now.isoformat(), "2.43.7")
+    result = compare_selftests([old, new], now=now)
+    assert not result["measured"] and result["comparable_pairs"] == 1
+    stale = dict(old, time=(now - timedelta(days=31)).isoformat())
+    assert len(retain_selftests([stale, new], now=now)) == 1
+    assert not compare_selftests([old, dict(new, version=old["version"])], now=now)["measured"]
+    unordered = dict(new, time=old["time"])
+    assert not compare_selftests([old, unordered], now=now)["measured"]

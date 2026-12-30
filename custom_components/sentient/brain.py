@@ -602,8 +602,11 @@ class Brain:
         if mode == "off" or not self.on(CONF_EXPECTATIONS):
             return False
         usual = self.usual_now(changes)
+        self.count("gate_considered")
         if usual is not True:
+            self.count("gate_insufficient_history" if usual is None else "gate_not_usual")
             return False
+        self.count("gate_eligible")
         if mode == "watch":
             record["would_skip"] = "usual for this time"
             self.count("would_gate")
@@ -618,8 +621,12 @@ class Brain:
         self.count("gated")
         return True
 
-    def gate_outcome(self, record: dict[str, Any], spoke: bool) -> None:
+    def gate_outcome(self, record: dict[str, Any], spoke: bool | None) -> None:
         """What the AI made of a change gating would have skipped (watch) or a sample (on): the evidence for both."""
+        if spoke is None:
+            if record.get("would_skip") or record.get("gate_sample"):
+                self.count("gate_unverified_result")
+            return
         if record.get("would_skip"):
             self.count("would_gate_spoke" if spoke else "would_gate_quiet")
         if record.get("gate_sample"):
@@ -645,7 +652,12 @@ class Brain:
         quiet, spoke = self._sum(("would_gate_quiet",)), self._sum(("would_gate_spoke",))
         s_quiet = self._sum(("sample_quiet",), GATING_SAMPLE_DAYS)
         s_spoke = self._sum(("sample_spoke",), GATING_SAMPLE_DAYS)
-        return {"quiet": quiet, "spoke": spoke,
+        reasons = {key: self._sum((counter,), GATING_WATCH_DAYS)
+                   for key, counter in (("considered", "gate_considered"),
+                                        ("insufficient_history", "gate_insufficient_history"),
+                                        ("not_usual", "gate_not_usual"), ("eligible", "gate_eligible"),
+                                        ("unverified_result", "gate_unverified_result"))}
+        return {"quiet": quiet, "spoke": spoke, "reasons": reasons, "reason_days": GATING_WATCH_DAYS,
                 "quiet_percent": round(100 * quiet / (quiet + spoke)) if quiet + spoke else None,
                 "samples": s_quiet + s_spoke,
                 "sample_speak_percent": round(100 * s_spoke / (s_quiet + s_spoke)) if s_quiet + s_spoke else None}
@@ -846,46 +858,82 @@ class Brain:
         return out
 
     async def async_root_cause(self, what: str, allowed: Callable[[str], bool] | None = None) -> dict[str, Any]:
-        """What changed around the last time this device changed or went wrong, oldest first."""
+        """Investigate exactly one permitted device; correlation is not proof of cause."""
         if self.ledger is None or not self.ledger.enabled:
             return {"error": "The house ledger is switched off (Settings → Memory & learning)."}
+        from homeassistant.helpers import area_registry as ar, device_registry as dr
+        from .entity_names import text_aliases
+        from .evidence import sensitive_reading
+        from .ledger import describe_evidence, evidence_attribution
+        from .presence import area_of
+        from .room_heating_history import _private_area
+        from .voice_locale import clean
+
+        rt, ents, devices = self._rt(), er.async_get(self.hass), dr.async_get(self.hass)
+
+        def private_area_names():
+            return [area.name for area in ar.async_get(self.hass).async_list_areas() if _private_area(rt, area.id)]
+
+        def eligible(eid):
+            if getattr(getattr(rt, "speech", None), "guest_mode", False) or (allowed is not None and not allowed(eid)):
+                return False
+            entry, state = ents.async_get(eid), self.hass.states.get(eid)
+            if entry is None and state is None:
+                return False
+            device = devices.async_get(entry.device_id) if entry and entry.device_id else None
+            labels = (eid, getattr(state, "name", None), getattr(entry, "name", None),
+                      getattr(entry, "original_name", None), getattr(device, "name", None),
+                      getattr(device, "name_by_user", None), *text_aliases(self.hass, entry))
+            return (not (entry and (entry.hidden_by or entry.disabled_by))
+                    and not _private_area(rt, area_of(self.hass, eid))
+                    and not (device and _private_area(rt, device.area_id))
+                    and not any(sensitive_reading(clean(label)) for label in labels if isinstance(label, str)))
+
         entities = resolve_entities(self.hass, what)
-        if not entities:
-            return {"error": f"No device called '{what}'."}
+        if not entities or not any(eligible(eid) for eid in entities):
+            return {"error": "I couldn't identify a permitted device to investigate."}
+        if len(entities) != 1:
+            # Do not guess a target, or name inaccessible alternatives.
+            return {"error": "Which specific device would you like me to investigate?", "needs_clarification": True}
         target = entities[0]
         last = await self.ledger.async_changes(entities=[target], limit=1)
+        if not eligible(target):
+            return {"error": "That device is no longer available to investigate."}
         if not last:
             return {"error": "No recorded changes for that device yet."}
         row = last[0]
-        ents = er.async_get(self.hass)
+        private_areas = private_area_names()
+
+        def row_visible(item):
+            return (eligible(item["entity"]) and item.get("area") not in private_areas
+                    and not sensitive_reading(clean(str(item.get("name") or ""))))
+
+        if not row_visible(row):
+            return {"error": "The recorded change is not available for this investigation."}
         entry = ents.async_get(target)
         siblings = [e.entity_id for e in er.async_entries_for_device(ents, entry.device_id)] if entry and entry.device_id else []
-        window = await self.ledger.async_changes(since=row["ts"] - 3600, until=row["ts"] + 5, limit=400, newest_first=False)
-        related = []
-        for r in window:
-            same_device = r["entity"] in siblings
-            same_area = row.get("area") and r.get("area") == row.get("area")
-            dropped = r["new"] in ("unavailable", "unknown") or r["old"] in ("unavailable", "unknown")
-            if allowed is not None and not allowed(r["entity"]):
-                continue  # only what this person's voice assistant may see
-            if r["entity"] == target or same_device or (same_area and r["domain"] not in ("sensor",)) or (dropped and same_area):
-                related.append({"when": _clock(r["ts"]), "line": describe(r), "same_device": same_device,
-                                "went_offline": r["new"] in ("unavailable", "unknown")})
-        cause = row["cause"]
-        verdict = {
-            "device": "Nothing in Home Assistant changed it: it came from the device itself, its own app, or someone at it.",
-            "sentient": f"Sentient changed it ({row.get('who') or 'one of its features'}).",
-            "automation": f"An automation changed it: {row.get('who')}.",
-            "script": f"A script changed it: {row.get('who')}.",
-            "person": f"Someone in Home Assistant changed it ({row.get('who') or 'a user'}).",
-            "voice": f"A voice request changed it ({row.get('who') or 'a speaker'}).",
-        }.get(cause, "Home Assistant changed it (another integration's service call).")
-        offline = [x for x in related if x["went_offline"]]
-        if offline:
-            verdict += " Shortly before, something on the same device or in the same room went offline."
-        return {"device": row.get("name") or target, "last_change": describe(row), "when": _local(row["ts"]).strftime("%a %d %b %H:%M"),
-                "conclusion": verdict, "timeline_before": related[-15:],
-                "limits": "Built from recorded changes only; a cause outside Home Assistant can't be seen."}
+        permitted = [eid for eid in set(ents.entities) | {st.entity_id for st in self.hass.states.async_all()}
+                     if eligible(eid)]
+        window = await self.ledger.async_cause_window(related=list(dict.fromkeys([target, *siblings])),
+                                                       area=row.get("area"), before=row["ts"],
+                                                       allowed=permitted, private_areas=private_areas)
+        private_areas = private_area_names()
+        if not row_visible(row):
+            return {"error": "That device is no longer available to investigate."}
+        related = [{"when": _clock(r["ts"]), "line": describe_evidence(r),
+                    "same_device": r["entity"] == target or r["entity"] in siblings,
+                    "went_offline": r["new"] in ("unavailable", "unknown"),
+                    "attribution": evidence_attribution(r)["kind"]}
+                   for r in window if row_visible(r)][:15]
+        attribution = evidence_attribution(row)
+        verdict = attribution["summary"]
+        if any(x["went_offline"] for x in related):
+            verdict += " An earlier related report went offline; this is a possible lead, not proof of the cause."
+        return {"device": row.get("name") or target, "last_change": describe_evidence(row),
+                "when": _local(row["ts"]).strftime("%a %d %b %H:%M"),
+                "conclusion": verdict, "attribution": attribution["kind"], "timeline_before": list(reversed(related)),
+                "limits": "Nearest relevant retained, permitted changes in the hour before this report. "
+                          "Missing or sampled records and unlinked contexts cannot prove the cause or rule out other events."}
 
     async def async_search(self, words: list[str], kinds: list[str] | None = None, limit: int = 8) -> list[dict[str, Any]]:
         # An explicitly empty permitted scope is not an unrestricted search.

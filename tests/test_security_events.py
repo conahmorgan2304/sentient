@@ -248,6 +248,25 @@ async def test_html_snapshot_response_is_not_sent_as_image(hass, aioclient_mock,
     assert await obj.async_snapshot(obj.ingest(event())) is None
 
 
+async def test_forensic_event_does_not_reuse_record_after_source_replacement(hass):
+    from homeassistant.helpers import entity_registry as er
+
+    obj, _, _ = setup(hass)
+    hass.states.async_remove("camera.garden")
+    config = MockConfigEntry(domain="frigate", data={"url": "http://frigate:5000"})
+    config.add_to_hass(hass)
+    er.async_get(hass).async_get_or_create("camera", "frigate",
+        f"{config.entry_id}:camera:garden", config_entry=config, suggested_object_id="garden")
+    hass.states.async_set("camera.garden", "idle")
+    raw = event()
+    obj.ingest(raw, config)
+    record = obj.forensic_event(raw["id"], "camera.garden")
+    assert record["label"] == "person" and record["detector_status"] == "unknown"
+    assert obj.forensic_event(raw["id"], "camera.shed") is None
+    hass.config_entries.async_update_entry(config, data={"url": "http://replacement:5000"})
+    assert obj.forensic_event(raw["id"]) is None
+
+
 async def test_feedback_is_reversible_and_counts_only_reviewed_events(hass):
     obj, _, _ = setup(hass)
     for i in range(4):

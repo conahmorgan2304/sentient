@@ -2715,5 +2715,17 @@
  "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Zelfstandige verzoeken om grappen, spelling en rekenwerk kunnen minder huishoudelijke hulpmiddelen gebruiken.",
  "Private readings stay private, and missing observations no longer disprove a learned pattern.": "Privémetingen blijven privé en ontbrekende waarnemingen weerleggen een geleerd patroon niet langer.",
  "Camera tracking and the timeline preserve distinct observations and corrections.": "Cameratracking en de tijdlijn bewaren afzonderlijke waarnemingen en correcties.",
- "Local floor and window questions use more reliable evidence.": "Lokale vragen over verdiepingen en ramen gebruiken betrouwbaarder bewijs."
+ "Local floor and window questions use more reliable evidence.": "Lokale vragen over verdiepingen en ramen gebruiken betrouwbaarder bewijs.",
+ "New checks: {a} already handled locally · {b} busy": "Nieuwe controles: {a} al lokaal afgehandeld · {b} bezig",
+ "Skipped wording: {a} questions, timed or long · {b} negated or combined · {c} not a clear off request": "Overgeslagen bewoordingen: {a} vragen, geplande of lange verzoeken · {b} ontkende of gecombineerde · {c} geen duidelijk uitschakelverzoek",
+ "Unsupported details: {a} provider retry or fallback · {b} extra or unknown tool · {c} service, target or dispatch mismatch · {d} extra device change": "Details van niet-ondersteunde pogingen: {a} nieuwe poging of reserveaanbieder · {b} extra of onbekend hulpmiddel · {c} afwijking in dienst, doel of uitvoering · {d} extra apparaatwijziging",
+ "Observed dispatches: {a}/{b} turns measured · {c} without a non-native agent or AI task": "Waargenomen aanroepen: {a}/{b} gespreksbeurten gemeten · {c} zonder niet-native agent of AI-taak",
+ "Agent attempts: {a} main · {b} backup · {c} native Home Assistant included · {d} AI-task attempts (not API requests)": "Agentpogingen: {a} hoofdagent · {b} reserve · daarvan {c} ingebouwde Home Assistant · {d} AI-taakpogingen (geen API-verzoeken)",
+ "Typical completed turn: {a} ms without these AI dispatches · {b} ms with them": "Typische afgeronde beurt: {a} ms zonder deze AI-aanroepen · {b} ms ermee",
+ "HA input: {a}/{b} non-native attempts measured · {c} complete turns": "HA-invoer: {a}/{b} niet-native pogingen gemeten · {c} volledige beurten",
+ "Typical complete turn: {a} system text characters · {b} chat text characters · about {c} tool schema characters (not tokens or billing; excludes tool results and media)": "Typische volledige beurt: {a} tekens systeemtekst · {b} tekens chattekst · circa {c} tekens tool-schema (geen tokens of facturering; zonder toolresultaten en media)",
+ "Sentient API only: {a} prompt characters · about {b} tool schema characters": "Alleen Sentient API: {a} prompttekens · circa {b} tekens tool-schema",
+ "Reflexes explains why requests do or do not teach a shortcut.": "Reflexen leggen uit waarom een verzoek wel of geen snelkoppeling aanleert.",
+ "Mind compares verified self-tests and shows why shadow learning is waiting.": "Mind vergelijkt geverifieerde zelftests en laat zien waarom schaduwleren wacht.",
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "Camera-afspelen toont de oorspronkelijke detectie en beoordeling afzonderlijk; eenvoudige berekeningen kunnen lokaal worden beantwoord."
 }

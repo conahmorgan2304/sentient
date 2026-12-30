@@ -251,6 +251,28 @@ class Database:
         return (dict(row) for row in cursor)
 
     @staticmethod
+    def cause_window(conn: sqlite3.Connection, *, related: list[str], area: str | None,
+                     before: float, allowed: list[str], private_areas: list[str], limit: int = 50):
+        """Nearest relevant, permitted transitions strictly before an observed change."""
+        if not related or not allowed:
+            return []
+        marks = lambda items: ",".join("?" for _ in items)
+        where = f"entity IN ({marks(related)})"
+        params = list(related)
+        if area:
+            where += (" OR (area = ? AND (domain != 'sensor' OR old IN ('unknown','unavailable') "
+                      "OR new IN ('unknown','unavailable')))")
+            params.append(area)
+        sql = (f"SELECT * FROM ledger WHERE ts >= ? AND ts < ? AND ({where}) "
+               f"AND entity IN ({marks(allowed)})")
+        args = [before - 3600, before, *params, *allowed]
+        if private_areas:
+            sql += f" AND (area IS NULL OR area NOT IN ({marks(private_areas)}))"
+            args.extend(private_areas)
+        sql += " ORDER BY ts DESC, id DESC LIMIT ?"
+        return [dict(row) for row in conn.execute(sql, [*args, limit])]
+
+    @staticmethod
     def first_change(conn: sqlite3.Connection) -> float | None:
         """When the oldest change still kept in full was recorded."""
         return conn.execute("SELECT MIN(ts) FROM ledger").fetchone()[0]

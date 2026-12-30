@@ -318,3 +318,80 @@ async def test_direct_replay_selects_clicked_record_and_latest_held_occurrence(h
     with patch.object(hass.auth, "async_get_user", AsyncMock(return_value=None)):
         await ws.send_json({"id": 8, **req, "item_key": rt.timeline.replay_key(selected)})
         assert not (await ws.receive_json())["success"]
+
+
+async def test_camera_forensics_replay_shows_raw_detector_and_correction_only_for_selected_event(hass, hass_ws_client, hass_read_only_user):
+    from tests.test_phase3 import _setup
+    from tests.test_security_events import event
+
+    hass.states.async_set("camera.garden", "idle")
+    entry = await _setup(hass, security_incidents=True, security_event_evidence=True,
+                         security_event_feedback=True, clip_cameras=["camera.garden"])
+    rt = entry.runtime_data
+    raw = event(id="selected", start_time=dt_util.utcnow().timestamp() - 60)
+    other = event(id="unlinked", start_time=dt_util.utcnow().timestamp() - 1800,
+                  end_time=dt_util.utcnow().timestamp() - 1790)
+    rt.security_events.ingest(raw)
+    rt.security_events.ingest(other)
+    rt.security_events.items["selected"]["false_positive"] = True
+    rt.security_events.feedback("selected", "cat")
+    # Preserve the incident's original observed detector report and its later correction separately.
+    incident = next(i for i in rt.incidents.items if any(e.get("event_id") == "selected" for e in i["evidence"]))
+    ws = await hass_ws_client(hass)
+    request = {"type": "sentient/timeline/context", "event_id": "selected"}
+    await ws.send_json({"id": 1, **request})
+    answer = await ws.receive_json()
+    assert answer["success"], answer
+    row, = answer["result"]["camera_evidence"]
+    assert row["label"] == "person" and row["detector_status"] == "rejected"
+    assert row["review"] == "cat" and row["reviewed_at"] and row["link"] == "selected_record"
+    assert "origin" not in row and "snapshot" not in row and "clip" not in row
+    await ws.send_json({"id": 2, "type": request["type"], "incident_id": incident["id"]})
+    answer = await ws.receive_json()
+    assert answer["success"]
+    row, = answer["result"]["camera_evidence"]
+    assert row["event_id"] == "selected" and row["link"] == "incident_record"
+    assert any(e["text"] == "Frigate reported person" for e in answer["result"]["evidence"])
+    rt.security_events.options["security_event_feedback"] = False
+    await ws.send_json({"id": 3, **request})
+    row, = (await ws.receive_json())["result"]["camera_evidence"]
+    assert row["review"] is None and row["reviewed_at"] is None and row["label"] == "person"
+    rt.security_events.options["security_event_feedback"] = True
+    rt.security_events.items["selected"]["zones"] = ["private_zone"]
+    rt.security_events.options["security_event_hidden_zones"] = ["garden/private_zone"]
+    await ws.send_json({"id": 4, **request})
+    assert not (await ws.receive_json())["success"]
+    rt.security_events.options["security_event_hidden_zones"] = []
+    rt.speech.guest_mode = True
+    await ws.send_json({"id": 5, **request})
+    assert not (await ws.receive_json())["success"]
+    rt.speech.guest_mode = False
+    refresh = await hass.auth.async_create_refresh_token(hass_read_only_user, client_id="https://test.example")
+    other_ws = await hass_ws_client(hass, hass.auth.async_create_access_token(refresh))
+    await other_ws.send_json({"id": 1, **request})
+    assert not (await other_ws.receive_json())["success"]
+
+
+async def test_camera_forensics_timeline_candidate_stays_distinct_and_wrong_camera_not_read(hass, hass_ws_client):
+    from tests.test_phase3 import _setup
+    from tests.test_security_events import event
+
+    hass.states.async_set("camera.garden", "idle")
+    entry = await _setup(hass, security_event_evidence=True, clip_cameras=["camera.garden"])
+    rt = entry.runtime_data
+    raw = event()
+    rt.security_events.ingest(raw)
+    stamp = dt_util.utcnow().isoformat()
+    item = {"time": stamp, "kind": "security", "text": "Sensor reported movement",
+            "event_id": raw["id"], "event_link": "camera/time candidate", "camera": "camera.garden"}
+    rt.timeline.items.append(item)
+    ws = await hass_ws_client(hass)
+    request = {"type": "sentient/timeline/context", "item_time": stamp}
+    await ws.send_json({"id": 1, **request})
+    result = (await ws.receive_json())["result"]
+    row, = result["camera_evidence"]
+    assert row["link"] == "camera_time_candidate" and row["detector_status"] == "unknown"
+    item["camera"] = "camera.shed"
+    await ws.send_json({"id": 2, **request})
+    result = (await ws.receive_json())["result"]
+    assert result["camera_evidence"] == []

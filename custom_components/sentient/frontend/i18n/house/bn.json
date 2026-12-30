@@ -2715,5 +2715,17 @@
  "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "স্বতন্ত্র কৌতুক, বানান ও পাটিগণিতের অনুরোধে কম গৃহস্থালি টুল ব্যবহার করা যায়।",
  "Private readings stay private, and missing observations no longer disprove a learned pattern.": "ব্যক্তিগত রিডিং গোপন থাকে, আর অনুপস্থিত পর্যবেক্ষণ শেখা কোনও ধারা ভুল প্রমাণ করে না।",
  "Camera tracking and the timeline preserve distinct observations and corrections.": "ক্যামেরা ট্র্যাকিং ও টাইমলাইন পৃথক পর্যবেক্ষণ ও সংশোধন ধরে রাখে।",
- "Local floor and window questions use more reliable evidence.": "তলা ও জানালা সম্পর্কে স্থানীয় প্রশ্ন আরও নির্ভরযোগ্য প্রমাণ ব্যবহার করে।"
+ "Local floor and window questions use more reliable evidence.": "তলা ও জানালা সম্পর্কে স্থানীয় প্রশ্ন আরও নির্ভরযোগ্য প্রমাণ ব্যবহার করে।",
+ "New checks: {a} already handled locally · {b} busy": "নতুন যাচাই: {a} আগেই স্থানীয়ভাবে সম্পন্ন · {b} ব্যস্ত",
+ "Skipped wording: {a} questions, timed or long · {b} negated or combined · {c} not a clear off request": "বাদ দেওয়া বাক্য: {a} প্রশ্ন, সময় নির্ধারিত বা দীর্ঘ · {b} নেতিবাচক বা একাধিক অনুরোধ · {c} বন্ধ করার স্পষ্ট অনুরোধ নয়",
+ "Unsupported details: {a} provider retry or fallback · {b} extra or unknown tool · {c} service, target or dispatch mismatch · {d} extra device change": "অসমর্থিত প্রচেষ্টার বিবরণ: {a} প্রদানকারীর পুনরায় চেষ্টা বা বিকল্প ব্যবহার · {b} অতিরিক্ত বা অজানা টুল · {c} পরিষেবা, লক্ষ্য বা প্রেরণে অমিল · {d} অতিরিক্ত ডিভাইস পরিবর্তন",
+ "Observed dispatches: {a}/{b} turns measured · {c} without a non-native agent or AI task": "পর্যবেক্ষিত প্রেরণ: {a}/{b} পালা মাপা হয়েছে · {c} অ-নেটিভ এজেন্ট বা AI টাস্ক ছাড়া",
+ "Agent attempts: {a} main · {b} backup · {c} native Home Assistant included · {d} AI-task attempts (not API requests)": "এজেন্টের প্রচেষ্টা: {a} প্রধান · {b} বিকল্প · {c} নেটিভ Home Assistant অন্তর্ভুক্ত · {d} AI টাস্ক প্রচেষ্টা (API অনুরোধ নয়)",
+ "Typical completed turn: {a} ms without these AI dispatches · {b} ms with them": "সাধারণ সম্পন্ন পালা: এই AI প্রেরণ ছাড়া {a} মি.সে. · সঙ্গে {b} মি.সে.",
+ "HA input: {a}/{b} non-native attempts measured · {c} complete turns": "HA ইনপুট: {a}/{b} অ-নেটিভ প্রচেষ্টা মাপা · {c} সম্পূর্ণ পালা",
+ "Typical complete turn: {a} system text characters · {b} chat text characters · about {c} tool schema characters (not tokens or billing; excludes tool results and media)": "সাধারণ সম্পূর্ণ পালা: সিস্টেম টেক্সটে {a} অক্ষর · চ্যাট টেক্সটে {b} অক্ষর · টুল স্কিমায় প্রায় {c} অক্ষর (টোকেন বা বিল নয়; টুল ফলাফল ও মিডিয়া বাদ)",
+ "Sentient API only: {a} prompt characters · about {b} tool schema characters": "শুধু Sentient API: প্রম্পটে {a} অক্ষর · টুল স্কিমায় প্রায় {b} অক্ষর",
+ "Reflexes explains why requests do or do not teach a shortcut.": "রিফ্লেক্সেস ব্যাখ্যা করে কেন কোনও অনুরোধ শর্টকাট শেখায় বা শেখায় না।",
+ "Mind compares verified self-tests and shows why shadow learning is waiting.": "মাইন্ড যাচাইকৃত স্ব-পরীক্ষা তুলনা করে এবং শ্যাডো লার্নিং কেন অপেক্ষা করছে তা দেখায়।",
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "ক্যামেরা রিপ্লে মূল শনাক্তকরণ ও পর্যালোচনা আলাদাভাবে দেখায়, আর সাধারণ গণিতের উত্তর স্থানীয়ভাবে দেওয়া যায়।"
 }

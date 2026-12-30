@@ -2715,5 +2715,17 @@
  "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "คำขอเรื่องตลก การสะกดคำ และการคำนวณแบบแยกต่างหากสามารถใช้เครื่องมือของบ้านน้อยลง",
  "Private readings stay private, and missing observations no longer disprove a learned pattern.": "ค่าที่อ่านได้แบบส่วนตัวยังคงเป็นส่วนตัว และการขาดข้อมูลสังเกตไม่หักล้างรูปแบบที่เรียนรู้แล้วอีกต่อไป",
  "Camera tracking and the timeline preserve distinct observations and corrections.": "การติดตามจากกล้องและไทม์ไลน์เก็บข้อสังเกตที่แยกจากกันและการแก้ไขไว้",
- "Local floor and window questions use more reliable evidence.": "คำถามที่ประมวลผลในเครื่องเกี่ยวกับชั้นและหน้าต่างใช้หลักฐานที่เชื่อถือได้มากขึ้น"
+ "Local floor and window questions use more reliable evidence.": "คำถามที่ประมวลผลในเครื่องเกี่ยวกับชั้นและหน้าต่างใช้หลักฐานที่เชื่อถือได้มากขึ้น",
+ "New checks: {a} already handled locally · {b} busy": "การตรวจใหม่: {a} จัดการในเครื่องแล้ว · {b} กำลังทำงาน",
+ "Skipped wording: {a} questions, timed or long · {b} negated or combined · {c} not a clear off request": "ข้อความที่ข้าม: {a} คำถาม แบบตั้งเวลา หรือข้อความยาว · {b} ปฏิเสธหรือรวมหลายคำสั่ง · {c} ไม่ใช่คำขอให้ปิดที่ชัดเจน",
+ "Unsupported details: {a} provider retry or fallback · {b} extra or unknown tool · {c} service, target or dispatch mismatch · {d} extra device change": "รายละเอียดความพยายามที่ไม่รองรับ: {a} ลองใหม่หรือใช้ผู้ให้บริการสำรอง · {b} เครื่องมือเพิ่มเติมหรือไม่รู้จัก · {c} บริการ เป้าหมาย หรือการส่งคำสั่งไม่ตรงกัน · {d} เปลี่ยนอุปกรณ์เพิ่มเติม",
+ "Observed dispatches: {a}/{b} turns measured · {c} without a non-native agent or AI task": "การเรียกใช้ที่สังเกตได้: วัดแล้ว {a}/{b} รอบ · {c} รอบไม่มีเอเจนต์ภายนอกหรืองาน AI",
+ "Agent attempts: {a} main · {b} backup · {c} native Home Assistant included · {d} AI-task attempts (not API requests)": "ความพยายามของเอเจนต์: หลัก {a} · สำรอง {b} · รวม Home Assistant ในตัว {c} · ความพยายามงาน AI {d} (ไม่ใช่จำนวนคำขอ API)",
+ "Typical completed turn: {a} ms without these AI dispatches · {b} ms with them": "รอบที่เสร็จโดยทั่วไป: {a} มิลลิวินาทีเมื่อไม่มีการเรียก AI เหล่านี้ · {b} มิลลิวินาทีเมื่อมี",
+ "HA input: {a}/{b} non-native attempts measured · {c} complete turns": "อินพุต HA: วัดความพยายามที่ไม่ใช่ในตัว {a}/{b} · รอบสมบูรณ์ {c}",
+ "Typical complete turn: {a} system text characters · {b} chat text characters · about {c} tool schema characters (not tokens or billing; excludes tool results and media)": "รอบสมบูรณ์โดยทั่วไป: ข้อความระบบ {a} อักขระ · ข้อความแชต {b} อักขระ · สคีมาเครื่องมือประมาณ {c} อักขระ (ไม่ใช่โทเค็นหรือค่าใช้จ่าย; ไม่รวมผลลัพธ์เครื่องมือและสื่อ)",
+ "Sentient API only: {a} prompt characters · about {b} tool schema characters": "เฉพาะ Sentient API: พรอมต์ {a} อักขระ · สคีมาเครื่องมือประมาณ {b} อักขระ",
+ "Reflexes explains why requests do or do not teach a shortcut.": "ระบบรีเฟล็กซ์อธิบายว่าทำไมคำขอจึงสอนหรือไม่สอนทางลัด",
+ "Mind compares verified self-tests and shows why shadow learning is waiting.": "Mind เปรียบเทียบการทดสอบตัวเองที่ตรวจสอบแล้วและแสดงเหตุผลที่การเรียนรู้ในโหมดเงายังรออยู่",
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "การเล่นเหตุการณ์กล้องย้อนหลังแสดงการตรวจจับเดิมและการทบทวนแยกกัน และตอบคณิตศาสตร์ง่าย ๆ ในเครื่องได้"
 }

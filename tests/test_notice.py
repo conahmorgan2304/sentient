@@ -939,3 +939,47 @@ async def test_grouped_notice_trial_independently_checks_original_batch_without_
         assert rt.noticer.decisions[0]["result"] == "stayed quiet" and not said
     else:
         assert len(said) == 1 and said[0].data["message"] == "The washing cycle has finished."
+
+
+@pytest.mark.parametrize(("reply", "quiet", "invalid"), [
+    ({"speak": False}, 1, 0),
+    ({}, 0, 1),
+    ({"speak": "false"}, 0, 1),
+    ({"speak": True, "message": ""}, 0, 1),
+    ({"speak": False, "question": True}, 0, 1),
+])
+async def test_watch_gating_requires_explicit_valid_quiet_result(hass, freezer, monkeypatch, reply, quiet, invalid):
+    entry = await _setup(hass, surprise_gating="watch")
+    brain = entry.runtime_data.brain
+    monkeypatch.setattr(brain, "usual_now", lambda changes: True)
+    called = _ai(hass, reply)
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    hass.states.async_set("binary_sensor.back_door", "on", {"friendly_name": "Back door"})
+    await _settle(hass, freezer)
+    assert len(called) == 1 and not said
+    grade = brain.gating_evidence()
+    assert grade["quiet"] == quiet
+    assert grade["reasons"]["unverified_result"] == invalid
+    assert grade["reasons"]["considered"] == grade["reasons"]["eligible"] == 1
+
+
+async def test_watch_gating_provider_failure_is_not_quiet(hass, freezer, monkeypatch):
+    from homeassistant.exceptions import HomeAssistantError
+
+    entry = await _setup(hass, surprise_gating="watch")
+    brain = entry.runtime_data.brain
+    monkeypatch.setattr(brain, "usual_now", lambda changes: True)
+
+    async def fail(_changes, **_kwargs):
+        raise HomeAssistantError("provider unavailable")
+
+    # The AI wrapper retries transient errors; simulate its final failure
+    # rather than waiting for retry sleeps under the frozen clock.
+    monkeypatch.setattr(entry.runtime_data.noticer, "_async_ask_ai", fail)
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    hass.states.async_set("binary_sensor.back_door", "on", {"friendly_name": "Back door"})
+    await _settle(hass, freezer)
+    grade = brain.gating_evidence()
+    assert not said and grade["quiet"] == 0 and grade["spoke"] == 0
+    assert grade["reasons"]["unverified_result"] == 1
+    assert grade["reasons"]["eligible"] == 1

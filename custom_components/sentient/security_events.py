@@ -644,6 +644,32 @@ class SecurityEvents:
     def _source_current(self, row):
         return not row.get("origin") or row["origin"] == origin(camera_source(self.hass, row["camera"]))
 
+    def forensic_event(self, event_id, camera=None):
+        """Read one retained, permitted event without fetching media or changing its review."""
+        if not self.on(CONF_EVENT_EVIDENCE) or not safe_id(event_id):
+            return None
+        row = self.items.get(event_id)
+        if (not row or row["camera"] not in self.cameras() or not self.in_scope(row)
+                or row["start"] < (dt_util.utcnow() - timedelta(days=7)).timestamp()
+                or (camera is not None and camera != f"camera.{row['camera']}")):
+            return None
+        # A renamed or replaced source must not recover a previous event by its ID alone.
+        binding = camera_source(self.hass, row["camera"])
+        if self.hass.config_entries.async_entries("frigate") and (
+                not binding or not row.get("origin") or row["origin"] != origin(binding)):
+            return None
+        if not self._source_current(row):
+            return None
+        feedback = row.get("feedback") if self.on(CONF_EVENT_FEEDBACK) else None
+        reviewed = (feedback or {}).get("value")
+        detector = row.get("false_positive")
+        return {"event_id": event_id, "camera": f"camera.{row['camera']}", "label": row["label"],
+                "start": dt_util.utc_from_timestamp(row["start"]).isoformat(),
+                "end": dt_util.utc_from_timestamp(row["end"]).isoformat() if row["end"] is not None else None,
+                "detector_status": "rejected" if detector is True else "reported" if detector is False else "unknown",
+                "review": reviewed if reviewed in FEEDBACK and reviewed != "clear" else None,
+                "reviewed_at": feedback.get("at") if reviewed in FEEDBACK and reviewed != "clear" else None}
+
     def recent(self):
         if not self.tracking:
             return []

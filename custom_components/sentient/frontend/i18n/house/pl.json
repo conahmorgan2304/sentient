@@ -2715,5 +2715,17 @@
  "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Samodzielne prośby o dowcipy, pisownię i obliczenia mogą korzystać z mniejszej liczby narzędzi domowych.",
  "Private readings stay private, and missing observations no longer disprove a learned pattern.": "Prywatne odczyty pozostają prywatne, a brak obserwacji nie obala już wyuczonego wzorca.",
  "Camera tracking and the timeline preserve distinct observations and corrections.": "Śledzenie kamer i oś czasu zachowują odrębne obserwacje oraz korekty.",
- "Local floor and window questions use more reliable evidence.": "Lokalne pytania o piętra i okna korzystają z bardziej wiarygodnych dowodów."
+ "Local floor and window questions use more reliable evidence.": "Lokalne pytania o piętra i okna korzystają z bardziej wiarygodnych dowodów.",
+ "New checks: {a} already handled locally · {b} busy": "Nowe kontrole: {a} obsłużonych lokalnie · {b} w trakcie",
+ "Skipped wording: {a} questions, timed or long · {b} negated or combined · {c} not a clear off request": "Pominięte polecenia: {a} pytania, czasowe lub długie · {b} przeczące lub złożone · {c} brak wyraźnego polecenia wyłączenia",
+ "Unsupported details: {a} provider retry or fallback · {b} extra or unknown tool · {c} service, target or dispatch mismatch · {d} extra device change": "Szczegóły nieobsługiwanych prób: {a} ponowienia lub zmiany dostawcy · {b} dodatkowe lub nieznane narzędzie · {c} niezgodność usługi, celu lub wysłania · {d} dodatkowa zmiana urządzenia",
+ "Observed dispatches: {a}/{b} turns measured · {c} without a non-native agent or AI task": "Zaobserwowane wywołania: zmierzono {a}/{b} tur · {c} bez agenta innego niż wbudowany lub zadania AI",
+ "Agent attempts: {a} main · {b} backup · {c} native Home Assistant included · {d} AI-task attempts (not API requests)": "Próby agentów: {a} główny · {b} zapasowy · w tym {c} wbudowany Home Assistant · {d} próby zadań AI (nie żądania API)",
+ "Typical completed turn: {a} ms without these AI dispatches · {b} ms with them": "Typowa zakończona tura: {a} ms bez tych wywołań AI · {b} ms z nimi",
+ "HA input: {a}/{b} non-native attempts measured · {c} complete turns": "Wejście HA: zmierzono {a}/{b} prób agentów innych niż wbudowany · {c} pełnych tur",
+ "Typical complete turn: {a} system text characters · {b} chat text characters · about {c} tool schema characters (not tokens or billing; excludes tool results and media)": "Typowa pełna tura: {a} znaków tekstu systemowego · {b} znaków czatu · około {c} znaków schematu narzędzi (nie tokeny ani rozliczenie; bez wyników narzędzi i multimediów)",
+ "Sentient API only: {a} prompt characters · about {b} tool schema characters": "Tylko API Sentient: {a} znaków promptu · około {b} znaków schematu narzędzi",
+ "Reflexes explains why requests do or do not teach a shortcut.": "Refleksy wyjaśniają, dlaczego polecenia uczą lub nie uczą skrótu.",
+ "Mind compares verified self-tests and shows why shadow learning is waiting.": "Umysł porównuje zweryfikowane autotesty i pokazuje, dlaczego uczenie w trybie obserwacji czeka.",
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "Odtwarzanie nagrań pokazuje osobno pierwotne wykrycie i ocenę, a na proste obliczenia można odpowiadać lokalnie."
 }

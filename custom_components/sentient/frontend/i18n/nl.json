@@ -1984,5 +1984,17 @@
  "Speakers": "Luidsprekers",
  "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "De vergelijking vereist vijf dagparen met 14 dagen ertussen in de ruwe geschiedenis van Recorder.",
  "Choose a cumulative heating kWh sensor and a comparison date.": "Kies een cumulatieve kWh-sensor voor verwarming en een vergelijkingsdatum.",
- "No task receipts yet.": "Nog geen taakregistraties."
+ "No task receipts yet.": "Nog geen taakregistraties.",
+ "Compares the same questions across versions; not proof of learning or general accuracy.": "Vergelijkt dezelfde vragen tussen versies; geen bewijs van leren of algemene nauwkeurigheid.",
+ "Paired self-test evidence": "Gekoppelde zelftestresultaten",
+ "{a} matched · {b} comparable · {c} unverified (need {d})": "{a} overeenkomend · {b} vergelijkbaar · {c} niet geverifieerd ({d} nodig)",
+ "{a} passed before · {b} passed after · {c} improved · {d} regressed": "{a} eerder geslaagd · {b} later geslaagd · {c} verbeterd · {d} verslechterd",
+ "Remark checks in {a} days: {b} considered": "Controles van opmerkingen in {a} dagen: {b} overwogen",
+ "{a} need more history · {b} unusual · {c} eligible · {d} invalid or failed AI results": "{a} vereisen meer geschiedenis · {b} ongebruikelijk · {c} geschikt · {d} ongeldige of mislukte AI-resultaten",
+ "Move to a different spot before marking again.": "Ga naar een andere plek voordat je opnieuw markeert.",
+ "Mark a spot on the drawn garden.": "Markeer een plek in de getekende tuin.",
+ "Separate check spot:": "Afzonderlijk controlepunt:",
+ "The check spot was not used to fit the angles.": "Het controlepunt is niet gebruikt om de hoeken af te stellen.",
+ "The proposed angle made the check spot worse.": "De voorgestelde hoek vergrootte de afwijking bij het controlepunt.",
+ "Five spots for a separate check.": "Vijf punten voor een afzonderlijke controle."
 }

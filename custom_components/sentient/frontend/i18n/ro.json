@@ -1984,5 +1984,17 @@
  "Speakers": "Difuzoare",
  "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "Comparația necesită cinci perechi de zile la distanță de 14 zile în istoricul brut al Recorder.",
  "Choose a cumulative heating kWh sensor and a comparison date.": "Alegeți un senzor cumulativ de kWh pentru încălzire și o dată pentru comparație.",
- "No task receipts yet.": "Nu există încă înregistrări ale sarcinilor."
+ "No task receipts yet.": "Nu există încă înregistrări ale sarcinilor.",
+ "Compares the same questions across versions; not proof of learning or general accuracy.": "Compară aceleași întrebări între versiuni; nu dovedește învățarea sau precizia generală.",
+ "Paired self-test evidence": "Dovezi din autoteste pereche",
+ "{a} matched · {b} comparable · {c} unverified (need {d})": "{a} potrivite · {b} comparabile · {c} neverificate (necesare {d})",
+ "{a} passed before · {b} passed after · {c} improved · {d} regressed": "{a} trecute înainte · {b} trecute după · {c} îmbunătățite · {d} înrăutățite",
+ "Remark checks in {a} days: {b} considered": "Verificări ale observațiilor în {a} zile: {b} analizate",
+ "{a} need more history · {b} unusual · {c} eligible · {d} invalid or failed AI results": "{a} necesită mai mult istoric · {b} neobișnuite · {c} eligibile · {d} rezultate AI nevalide sau eșuate",
+ "Move to a different spot before marking again.": "Mutați-vă într-un alt loc înainte de a marca din nou.",
+ "Mark a spot on the drawn garden.": "Marcați un punct în grădina desenată.",
+ "Separate check spot:": "Punct de verificare separat:",
+ "The check spot was not used to fit the angles.": "Punctul de verificare nu a fost utilizat la ajustarea unghiurilor.",
+ "The proposed angle made the check spot worse.": "Unghiul propus a mărit eroarea în punctul de verificare.",
+ "Five spots for a separate check.": "Cinci puncte pentru o verificare separată."
 }

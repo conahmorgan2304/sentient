@@ -1984,5 +1984,17 @@
  "Speakers": "スピーカー",
  "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "比較には、Recorder の未加工の履歴に14日間隔の5組の日付が必要です。",
  "Choose a cumulative heating kWh sensor and a comparison date.": "暖房の累積 kWh センサーと比較日を選択してください。",
- "No task receipts yet.": "タスクの記録はまだありません。"
+ "No task receipts yet.": "タスクの記録はまだありません。",
+ "Compares the same questions across versions; not proof of learning or general accuracy.": "バージョン間で同じ質問を比較します。学習や全般的な正確さを証明するものではありません。",
+ "Paired self-test evidence": "同一質問による自己テストの証拠",
+ "{a} matched · {b} comparable · {c} unverified (need {d})": "一致 {a} 件 · 比較可能 {b} 件 · 未検証 {c} 件（必要 {d} 件）",
+ "{a} passed before · {b} passed after · {c} improved · {d} regressed": "以前の合格 {a} 件 · 以後の合格 {b} 件 · 改善 {c} 件 · 悪化 {d} 件",
+ "Remark checks in {a} days: {b} considered": "{a} 日間の発言候補の確認：{b} 件を検討",
+ "{a} need more history · {b} unusual · {c} eligible · {d} invalid or failed AI results": "履歴不足 {a} 件 · 通常と異なる {b} 件 · 対象 {c} 件 · 無効または失敗した AI 結果 {d} 件",
+ "Move to a different spot before marking again.": "再度マークする前に別の場所へ移動してください。",
+ "Mark a spot on the drawn garden.": "描画された庭の中の地点をマークしてください。",
+ "Separate check spot:": "別の確認地点：",
+ "The check spot was not used to fit the angles.": "確認地点は角度の調整には使用されませんでした。",
+ "The proposed angle made the check spot worse.": "提案された角度では確認地点の誤差が増えました。",
+ "Five spots for a separate check.": "別の確認には5地点が必要です。"
 }

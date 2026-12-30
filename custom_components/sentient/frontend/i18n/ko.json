@@ -1984,5 +1984,17 @@
  "Speakers": "스피커",
  "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "비교하려면 Recorder의 원시 기록에서 14일 간격으로 짝지어진 날짜 5쌍이 필요합니다.",
  "Choose a cumulative heating kWh sensor and a comparison date.": "난방 누적 kWh 센서와 비교 날짜를 선택하세요.",
- "No task receipts yet.": "아직 작업 기록이 없습니다."
+ "No task receipts yet.": "아직 작업 기록이 없습니다.",
+ "Compares the same questions across versions; not proof of learning or general accuracy.": "버전 간 동일한 질문을 비교하며 학습이나 일반적인 정확도를 입증하지는 않습니다.",
+ "Paired self-test evidence": "짝지은 자체 테스트 근거",
+ "{a} matched · {b} comparable · {c} unverified (need {d})": "일치 {a}개 · 비교 가능 {b}개 · 미검증 {c}개 ({d}개 필요)",
+ "{a} passed before · {b} passed after · {c} improved · {d} regressed": "이전 통과 {a}개 · 이후 통과 {b}개 · 개선 {c}개 · 악화 {d}개",
+ "Remark checks in {a} days: {b} considered": "{a}일 동안 발언 확인: {b}개 검토",
+ "{a} need more history · {b} unusual · {c} eligible · {d} invalid or failed AI results": "기록 부족 {a}개 · 이례적 {b}개 · 적격 {c}개 · 잘못되거나 실패한 AI 결과 {d}개",
+ "Move to a different spot before marking again.": "다시 표시하기 전에 다른 위치로 이동하세요.",
+ "Mark a spot on the drawn garden.": "그려진 정원 안의 지점을 표시하세요.",
+ "Separate check spot:": "별도 확인 지점:",
+ "The check spot was not used to fit the angles.": "확인 지점은 각도 조정에 사용되지 않았습니다.",
+ "The proposed angle made the check spot worse.": "제안된 각도에서 확인 지점의 오차가 커졌습니다.",
+ "Five spots for a separate check.": "별도 확인에는 다섯 지점이 필요합니다."
 }

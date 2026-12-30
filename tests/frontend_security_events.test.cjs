@@ -285,3 +285,28 @@ test('a stale incident request cannot reopen a closed or changed-scope context',
   assert.equal(panel._tlContext, null);
   assert.equal(draws, 1);
 });
+
+test('camera replay buttons select individual retained events and display raw detector and correction separately', async () => {
+  const panel = setup(async () => ({}));
+  assert.match(panel.html, /data-act="eventcontext" data-id="event-one".*data-act="eventcontext" data-id="event-two"/s);
+  const els = Object.fromEntries(['tlcontext', 'tlcount', 'tldig', 'tltools', 'tlf', 'tllist'].map(id =>
+    [id, {querySelectorAll: () => [], getRootNode: () => ({activeElement: null}), replaceChildren() {this.innerHTML = '';}}]));
+  panel._$ = id => els[id];
+  panel._view = "timeline";
+  panel.isConnected = true;
+  panel._innerScope = () => ({guest: false, key:"admin"});
+  let sent;
+  panel._hass.callWS = async msg => {
+    sent = msg;
+    return {evidence:[], items:[], total:0, from:"2026-12-29T10:00:00Z", to:"2026-12-29T10:30:00Z",
+      anchor_start:"2026-12-29T10:15:00Z", anchor_end:"2026-12-29T10:15:00Z",
+      camera_evidence:[{camera:"camera.garden", label:"person", detector_status:"rejected", review:"cat",
+        start:"2026-12-29T10:15:00Z", reviewed_at:"2026-12-29T10:16:00Z", link:"selected_record"}]};
+  };
+  await panel._openTimelineContext("event-two", false, false, null, true);
+  assert.equal(JSON.stringify(sent), JSON.stringify({type:"sentient/timeline/context", event_id:"event-two"}));
+  assert.match(els.tlcontext.innerHTML, /retained detector metadata.*person.*Rejected.*Correction.*cat.*Checked and reviewed, not proven accurate/s);
+  panel._hass.user.is_admin = false;
+  panel._render();
+  assert.doesNotMatch(panel.html, /data-act="eventcontext"/);
+});

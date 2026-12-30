@@ -2715,5 +2715,17 @@
  "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Az önálló vicc-, helyesírási és számítási kérések kevesebb háztartási eszközt használhatnak.",
  "Private readings stay private, and missing observations no longer disprove a learned pattern.": "A privát mérések bizalmasak maradnak, és a hiányzó megfigyelések már nem cáfolnak meg egy tanult mintát.",
  "Camera tracking and the timeline preserve distinct observations and corrections.": "A kamerakövetés és az idővonal megőrzi a különálló megfigyeléseket és javításokat.",
- "Local floor and window questions use more reliable evidence.": "Az emeletekkel és ablakokkal kapcsolatos helyi kérdések megbízhatóbb bizonyítékokat használnak."
+ "Local floor and window questions use more reliable evidence.": "Az emeletekkel és ablakokkal kapcsolatos helyi kérdések megbízhatóbb bizonyítékokat használnak.",
+ "New checks: {a} already handled locally · {b} busy": "Új ellenőrzések: {a} már helyben kezelve · {b} foglalt",
+ "Skipped wording: {a} questions, timed or long · {b} negated or combined · {c} not a clear off request": "Kihagyott megfogalmazások: {a} kérdések, időzítettek vagy hosszúak · {b} tagadó vagy összetett · {c} nem egyértelmű kikapcsolási kérés",
+ "Unsupported details: {a} provider retry or fallback · {b} extra or unknown tool · {c} service, target or dispatch mismatch · {d} extra device change": "Nem támogatott kísérletek részletei: {a} újrapróbálkozás vagy tartalék szolgáltató · {b} további vagy ismeretlen eszköz · {c} szolgáltatás, cél vagy küldés eltérése · {d} további eszközváltozás",
+ "Observed dispatches: {a}/{b} turns measured · {c} without a non-native agent or AI task": "Megfigyelt küldések: {a}/{b} beszélgetési forduló mérve · {c} nem natív ügynök vagy MI-feladat nélkül",
+ "Agent attempts: {a} main · {b} backup · {c} native Home Assistant included · {d} AI-task attempts (not API requests)": "Ügynökpróbálkozások: {a} fő · {b} tartalék · ebből {c} natív Home Assistant · {d} MI-feladatpróbálkozás (nem API-kérések)",
+ "Typical completed turn: {a} ms without these AI dispatches · {b} ms with them": "Jellemző befejezett forduló: {a} ms e MI-küldések nélkül · {b} ms velük",
+ "HA input: {a}/{b} non-native attempts measured · {c} complete turns": "HA-bemenet: {a}/{b} nem natív próbálkozás mérve · {c} teljes forduló",
+ "Typical complete turn: {a} system text characters · {b} chat text characters · about {c} tool schema characters (not tokens or billing; excludes tool results and media)": "Jellemző teljes forduló: {a} rendszertext-karakter · {b} chatkarakter · körülbelül {c} eszközséma-karakter (nem token vagy számlázás; eszközeredmények és média nélkül)",
+ "Sentient API only: {a} prompt characters · about {b} tool schema characters": "Csak Sentient API: {a} promptkarakter · körülbelül {b} eszközséma-karakter",
+ "Reflexes explains why requests do or do not teach a shortcut.": "A reflexek megmagyarázzák, miért tanít vagy nem tanít egy kérés gyorsparancsot.",
+ "Mind compares verified self-tests and shows why shadow learning is waiting.": "A Mind összehasonlítja az ellenőrzött önteszteket, és megmutatja, miért vár az árnyékmódú tanulás.",
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "A kameravisszajátszás külön mutatja az eredeti észlelést és a felülvizsgálatot, az egyszerű számításokra pedig helyben válaszolhat."
 }

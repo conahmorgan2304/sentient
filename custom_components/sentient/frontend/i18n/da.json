@@ -1984,5 +1984,17 @@
  "Speakers": "Højttalere",
  "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "Sammenligningen kræver fem par dage med 14 dages mellemrum i Recorders rå historik.",
  "Choose a cumulative heating kWh sensor and a comparison date.": "Vælg en kumulativ kWh-sensor for opvarmning og en sammenligningsdato.",
- "No task receipts yet.": "Ingen opgavekvitteringer endnu."
+ "No task receipts yet.": "Ingen opgavekvitteringer endnu.",
+ "Compares the same questions across versions; not proof of learning or general accuracy.": "Sammenligner de samme spørgsmål på tværs af versioner; ikke bevis på læring eller generel nøjagtighed.",
+ "Paired self-test evidence": "Parrede selvtestresultater",
+ "{a} matched · {b} comparable · {c} unverified (need {d})": "{a} matchede · {b} sammenlignelige · {c} ikke verificeret (kræver {d})",
+ "{a} passed before · {b} passed after · {c} improved · {d} regressed": "{a} bestået før · {b} bestået efter · {c} forbedret · {d} forværret",
+ "Remark checks in {a} days: {b} considered": "Bemærkningskontroller over {a} dage: {b} vurderet",
+ "{a} need more history · {b} unusual · {c} eligible · {d} invalid or failed AI results": "{a} kræver mere historik · {b} usædvanlige · {c} egnede · {d} ugyldige eller mislykkede AI-resultater",
+ "Move to a different spot before marking again.": "Gå til et andet sted, før du markerer igen.",
+ "Mark a spot on the drawn garden.": "Markér et sted i den tegnede have.",
+ "Separate check spot:": "Separat kontrolpunkt:",
+ "The check spot was not used to fit the angles.": "Kontrolpunktet blev ikke brugt til at tilpasse vinklerne.",
+ "The proposed angle made the check spot worse.": "Den foreslåede vinkel øgede fejlen ved kontrolpunktet.",
+ "Five spots for a separate check.": "Fem punkter til en separat kontrol."
 }

@@ -1984,5 +1984,17 @@
  "Speakers": "Ηχεία",
  "The comparison needs five day pairs 14 days apart in Recorder's raw history.": "Η σύγκριση χρειάζεται πέντε ζεύγη ημερών με διαφορά 14 ημερών στο μη επεξεργασμένο ιστορικό του Recorder.",
  "Choose a cumulative heating kWh sensor and a comparison date.": "Επιλέξτε έναν αθροιστικό αισθητήρα kWh θέρμανσης και μια ημερομηνία σύγκρισης.",
- "No task receipts yet.": "Δεν υπάρχουν ακόμα καταγραφές εργασιών."
+ "No task receipts yet.": "Δεν υπάρχουν ακόμα καταγραφές εργασιών.",
+ "Compares the same questions across versions; not proof of learning or general accuracy.": "Συγκρίνει τις ίδιες ερωτήσεις μεταξύ εκδόσεων· δεν αποδεικνύει μάθηση ή γενική ακρίβεια.",
+ "Paired self-test evidence": "Στοιχεία συζευγμένου αυτοελέγχου",
+ "{a} matched · {b} comparable · {c} unverified (need {d})": "{a} ταίριαξαν · {b} συγκρίσιμα · {c} μη επαληθευμένα (απαιτούνται {d})",
+ "{a} passed before · {b} passed after · {c} improved · {d} regressed": "{a} επιτυχίες πριν · {b} επιτυχίες μετά · {c} βελτιώσεις · {d} επιδεινώσεις",
+ "Remark checks in {a} days: {b} considered": "Έλεγχοι παρατηρήσεων σε {a} ημέρες: {b} εξετάστηκαν",
+ "{a} need more history · {b} unusual · {c} eligible · {d} invalid or failed AI results": "{a} χρειάζονται περισσότερο ιστορικό · {b} ασυνήθιστα · {c} επιλέξιμα · {d} μη έγκυρα ή αποτυχημένα αποτελέσματα AI",
+ "Move to a different spot before marking again.": "Μετακινηθείτε σε άλλο σημείο πριν το επισημάνετε ξανά.",
+ "Mark a spot on the drawn garden.": "Σημειώστε ένα σημείο στον σχεδιασμένο κήπο.",
+ "Separate check spot:": "Ξεχωριστό σημείο ελέγχου:",
+ "The check spot was not used to fit the angles.": "Το σημείο ελέγχου δεν χρησιμοποιήθηκε για την προσαρμογή των γωνιών.",
+ "The proposed angle made the check spot worse.": "Η προτεινόμενη γωνία αύξησε το σφάλμα στο σημείο ελέγχου.",
+ "Five spots for a separate check.": "Πέντε σημεία για ξεχωριστό έλεγχο."
 }

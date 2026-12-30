@@ -2715,5 +2715,17 @@
  "Standalone joke, spelling and arithmetic requests can use fewer household tools.": "Selvstendige forespørsler om vitser, staving og regnestykker kan bruke færre husverktøy.",
  "Private readings stay private, and missing observations no longer disprove a learned pattern.": "Private målinger forblir private, og manglende observasjoner motbeviser ikke lenger et innlært mønster.",
  "Camera tracking and the timeline preserve distinct observations and corrections.": "Kamerasporing og tidslinjen bevarer separate observasjoner og rettelser.",
- "Local floor and window questions use more reliable evidence.": "Lokale spørsmål om etasjer og vinduer bruker mer pålitelig dokumentasjon."
+ "Local floor and window questions use more reliable evidence.": "Lokale spørsmål om etasjer og vinduer bruker mer pålitelig dokumentasjon.",
+ "New checks: {a} already handled locally · {b} busy": "Nye kontroller: {a} allerede håndtert lokalt · {b} opptatt",
+ "Skipped wording: {a} questions, timed or long · {b} negated or combined · {c} not a clear off request": "Hoppet over formuleringer: {a} spørsmål, tidsbestemte eller lange · {b} nektende eller kombinerte · {c} ikke en tydelig avslåingskommando",
+ "Unsupported details: {a} provider retry or fallback · {b} extra or unknown tool · {c} service, target or dispatch mismatch · {d} extra device change": "Detaljer om forsøk som ikke støttes: {a} nytt forsøk eller reserveleverandør · {b} ekstra eller ukjent verktøy · {c} avvik i tjeneste, mål eller utførelse · {d} ekstra enhetsendring",
+ "Observed dispatches: {a}/{b} turns measured · {c} without a non-native agent or AI task": "Observerte kall: {a}/{b} samtaletrinn målt · {c} uten ikke-innebygd agent eller KI-oppgave",
+ "Agent attempts: {a} main · {b} backup · {c} native Home Assistant included · {d} AI-task attempts (not API requests)": "Agentforsøk: {a} hoved · {b} reserve · av disse {c} innebygd Home Assistant · {d} KI-oppgaveforsøk (ikke API-forespørsler)",
+ "Typical completed turn: {a} ms without these AI dispatches · {b} ms with them": "Typisk fullført samtaletrinn: {a} ms uten disse KI-kallene · {b} ms med dem",
+ "HA input: {a}/{b} non-native attempts measured · {c} complete turns": "HA-inndata: {a}/{b} ikke-innebygde forsøk målt · {c} komplette trinn",
+ "Typical complete turn: {a} system text characters · {b} chat text characters · about {c} tool schema characters (not tokens or billing; excludes tool results and media)": "Typisk komplett trinn: {a} tegn systemtekst · {b} tegn chattetekst · cirka {c} tegn verktøyskjema (ikke tokener eller fakturering; uten verktøyresultater og medier)",
+ "Sentient API only: {a} prompt characters · about {b} tool schema characters": "Kun Sentient API: {a} tegn i prompt · cirka {b} tegn i verktøyskjema",
+ "Reflexes explains why requests do or do not teach a shortcut.": "Reflekser forklarer hvorfor en forespørsel lærer en snarvei eller ikke.",
+ "Mind compares verified self-tests and shows why shadow learning is waiting.": "Sinnet sammenligner verifiserte selvtester og viser hvorfor skyggelæringen venter.",
+ "Camera replay shows the original detection and review separately, and simple maths can be answered locally.": "Kameraavspilling viser den opprinnelige deteksjonen og gjennomgangen hver for seg, og enkel matematikk kan besvares lokalt."
 }

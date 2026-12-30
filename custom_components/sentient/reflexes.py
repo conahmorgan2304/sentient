@@ -17,7 +17,7 @@ import time
 from homeassistant.auth.permissions.const import POLICY_READ
 from homeassistant.core import callback
 from homeassistant.helpers.event import async_call_later
-from homeassistant.helpers import device_registry as dr, intent
+from homeassistant.helpers import device_registry as dr, entity_registry as er, intent
 from homeassistant.helpers.storage import Store
 
 from . import local_commands
@@ -42,10 +42,25 @@ OUTCOMES = ("no_room", "not_candidate", "corrected", "preflight",
             "no_action", "unsupported", "unverified", "verified")
 # What the AI may look at while doing it; anything else in the turn makes it a different kind of request.
 READ_ONLY_TOOLS = frozenset({"GetLiveContext", "GetDateTime", "sentient_session", "sentient_devices"})
+# Aggregate only the first disqualifying observation, never tool names, targets or utterances.
+DETAILS = ("local_known_off", "busy", "question_or_length", "negated_or_combined", "not_off_request",
+           "provider_fallback", "provider_repeated", "unsupported_tool", "multiple_tools",
+           "unsupported_service", "invalid_target", "wrong_target", "multiple_dispatches",
+           "wrapper_mismatch", "additional_state_change")
 CONTROL_TOOLS = frozenset({"sentient_control", "HassTurnOff"})
 _QUESTION = re.compile(r"(?:what|when|which|how|why|who|where|is|are|was|were|did|do|does|has|have|(?:can|could) you tell)\b", re.I)
 # "Could you switch the lamp off?" is a request, even when the speech-to-text adds a question mark.
 _POLITE = re.compile(r"(?:please\s+)?(?:can|could|would|will)\s+you\b", re.I)
+# Learn only an off-shaped immediate request, not arbitrary model actions
+# following conversational words, negation or compound requests.
+_NEGATED_OR_COMBINED = re.compile(r"\b(?:not|never|don't|dont|do not|and|or|then|after|before|unless|until|if|while|both|all|it|this|that)\b", re.I)
+_OFF_SHAPE = re.compile(r"(?:kill|extinguish) [\w .'-]+|(?:turn|switch|shut|put) (?:off [\w .'-]+|[\w .'-]+ off)|lights? out(?: [\w .'-]+)?", re.I)
+_KILL = re.compile(r"kill (?P<target>[\w .'-]{1,80})", re.I)
+_GENERIC_TARGET = r"(?:(?:the|my|our) )?(?:light|lights|lamp|lamps|fan|fans)(?: (?:in|at|by|near) [\w .'-]+)?"
+_UNBOUND_OFF = re.compile(
+    rf"(?:kill|extinguish|turn off|switch off|shut off|put off) {_GENERIC_TARGET}|"
+    rf"(?:turn|switch|shut|put) {_GENERIC_TARGET} off|lights? out(?: (?:in|at|by|near) [\w .'-]+)?", re.I,
+)
 
 
 def _now() -> float:
@@ -53,7 +68,7 @@ def _now() -> float:
 
 
 def candidate(text) -> bool:
-    """A short spoken command worth watching: not a question, not for later."""
+    """First syntactic gate; candidate_detail also requires an immediate off-shaped request."""
     from .focus import future_device_request
 
     if not isinstance(text, str) or not text.strip() or len(text) > 120 or len(text.split()) > MAX_WORDS:
@@ -61,6 +76,25 @@ def candidate(text) -> bool:
     text = text.strip()
     return (("?" not in text or bool(_POLITE.match(text))) and not _QUESTION.match(text)
             and not future_device_request(text))
+
+
+def candidate_detail(text) -> str | None:
+    if not isinstance(text, str) or len(text) > 120 or len(text.split()) > MAX_WORDS:
+        return "question_or_length"
+    if _QUESTION.match(text.strip()) and not re.match(r"do not\b", text.strip(), re.I):
+        return "question_or_length"
+    plain = local_commands.plainly(text).casefold().replace("’", "'").strip(" .!?")
+    if _NEGATED_OR_COMBINED.search(plain) or any(mark in plain for mark in (";", "?", "!", ",")):
+        return "negated_or_combined"
+    from .focus import future_device_request
+
+    # The generic scheduler grammar only recognises conventional verbs;
+    # force its time check for slang such as "kill ... in five minutes".
+    if not candidate(text) or future_device_request("turn off " + plain):
+        return "question_or_length"
+    if not _OFF_SHAPE.fullmatch(plain):
+        return "not_off_request"
+    return None
 
 
 def room_of(hass, request) -> str | None:
@@ -76,6 +110,23 @@ def allowed_turn(rt, request) -> bool:
             and not private_history(rt, request.device_id, satellite_id=request.satellite_id))
 
 
+def safe_target(hass, rt, target) -> bool:
+    # A wrapper/group or a private target must not become a learned device,
+    # even if the original provider succeeded in controlling it.
+    from .presence import area_of
+    from .room_heating_history import _private_area
+    from .door_history import WRAPPERS
+
+    entry = er.async_get(hass).async_get(target)
+    device = dr.async_get(hass).async_get(entry.device_id) if entry and entry.device_id else None
+    state = hass.states.get(target)
+    if (state is None or (entry and (entry.disabled_by or entry.hidden_by or entry.platform in WRAPPERS))
+            or _private_area(rt, area_of(hass, target)) or (device and _private_area(rt, device.area_id))
+            or any(state.attributes.get(key) for key in ("entity_id", "group_members", "is_group", "restored", "assumed_state"))):
+        return False
+    return True
+
+
 async def allowed_action(hass, rt, request, target) -> bool:
     if target.partition(".")[0] not in DOMAINS or not allowed_turn(rt, request):
         return False
@@ -83,20 +134,26 @@ async def allowed_action(hass, rt, request, target) -> bool:
         user = await hass.auth.async_get_user(user_id)
         if user is None or not user.is_active or not user.permissions.check_entity(target, POLICY_READ):
             return False
+    if not safe_target(hass, rt, target):
+        return False
     action = [{"entity_id": target, "action": "turn_off"}]
     try:
         await rt.control.validate(action, request.context)
     except (ValueError, TypeError, KeyError):
         return False
-    return allowed_turn(rt, request) and not rt.control.needs_confirmation(action)
+    return allowed_turn(rt, request) and safe_target(hass, rt, target) and not rt.control.needs_confirmation(action)
 
 
 def request_target(hass, text: str) -> str | None:
-    # Handle one ordinary alternative while delegating exact name, aliases and
+    # Handle a small number of ordinary alternatives while delegating exact name, aliases and
     # ambiguity checks to the same resolver the local command path uses.
     if not isinstance(text, str) or len(text) > 120 or len(text.split()) > MAX_WORDS:
         return None
-    probe = re.sub(r"\bshut\b", "turn", text, count=1, flags=re.I)
+    probe = local_commands.plainly(text)
+    if (kill := _KILL.fullmatch(probe.strip(" .!?"))) is not None:
+        probe = f"turn off {kill['target']}"
+    else:
+        probe = re.sub(r"^shut\b", "turn", probe, count=1, flags=re.I)
     if (named := local_commands.request(hass, probe)) is not None and named[1] == "off":
         if named[0].partition(".")[0] in DOMAINS:
             return named[0]
@@ -113,23 +170,29 @@ class Observation:
     provider_rounds: int = 0
     tools_seen: int = 0
     unexpected: bool = False
+    detail: str | None = None
     dispatch_id: str | None = None
     wrapper_id: str | None = None
     wrapper_target: str | None = None
     confirmed: bool = False
     counted: bool = False
 
+    def reject(self, detail: str) -> None:
+        self.unexpected = True
+        if self.detail is None:
+            self.detail = detail
+
     def provider(self, *, main: bool) -> None:
         self.provider_rounds += 1
         if not main or self.provider_rounds != 1:
-            self.unexpected = True
+            self.reject("provider_fallback" if not main else "provider_repeated")
 
-    def tool_result(self, name: str) -> None:
-        if name in READ_ONLY_TOOLS:
+    def tool_result(self, name: str, *, native_state_read: bool = False) -> None:
+        if name in READ_ONLY_TOOLS or (name == "HassGetState" and native_state_read):
             return
         self.tools_seen += 1
         if self.tools_seen != 1 or name not in CONTROL_TOOLS:
-            self.unexpected = True
+            self.reject("multiple_tools" if self.tools_seen != 1 else "unsupported_tool")
 
     def dispatched(self, event) -> None:
         domain = event.data.get("domain")
@@ -137,25 +200,32 @@ class Observation:
         entity = data.get("entity_id") if isinstance(data, dict) else None
         if isinstance(entity, list) and len(entity) == 1:
             entity = entity[0]
-        if (self.dispatch_id is not None or event.data.get("service") != "turn_off"
-                or not isinstance(data, dict) or set(data) != {"entity_id"}
-                or not isinstance(entity, str) or entity.partition(".")[0] not in DOMAINS
-                or (self.target is not None and entity != self.target)):
-            self.unexpected = True
+        if self.dispatch_id is not None:
+            self.reject("multiple_dispatches")
+            return
+        if event.data.get("service") != "turn_off" or domain not in ("homeassistant", *DOMAINS):
+            self.reject("unsupported_service")
+            return
+        if (not isinstance(data, dict) or set(data) != {"entity_id"}
+                or not isinstance(entity, str) or entity.partition(".")[0] not in DOMAINS):
+            self.reject("invalid_target")
+            return
+        if self.target is not None and entity != self.target:
+            self.reject("wrong_target")
             return
         # HassTurnOff calls homeassistant.turn_off, which forwards to the
         # domain's service under the same context. Only the single exact
         # leaf call counts as a dispatch; the wrapper alone proves nothing.
         if domain == "homeassistant":
             if self.wrapper_id is not None:
-                self.unexpected = True
+                self.reject("multiple_dispatches")
                 return
             self.wrapper_id, self.wrapper_target = event.context.id, entity
             return
         if (domain != entity.partition(".")[0]
                 or (self.wrapper_id is not None and
                     (self.wrapper_id != event.context.id or self.wrapper_target != entity))):
-            self.unexpected = True
+            self.reject("wrapper_mismatch")
             return
         self.target = entity
         self.dispatch_id = event.context.id
@@ -164,7 +234,7 @@ class Observation:
         if not self.dispatch_id or event.context.id != self.dispatch_id:
             return
         if event.data.get("entity_id") != self.target:
-            self.unexpected = True  # another result from this same call (e.g. an exposed group)
+            self.reject("additional_state_change")  # another result from this same call (e.g. an exposed group)
             return
         old, new = event.data["old_state"], event.data["new_state"]
         if old is not None and new is not None and old.state == "on" and new.state == "off":
@@ -185,6 +255,7 @@ class Reflexes:
         self.recent: OrderedDict[str, tuple[tuple[str, str], float]] = OrderedDict()
         self.would_match = self.agreed = self.epoch = 0
         self.eligibility = dict.fromkeys(OUTCOMES, 0)
+        self.details = dict.fromkeys(DETAILS, 0)
         self._store = Store(hass, 1, f"{DOMAIN}.{entry_id}.reflexes") if hass is not None and entry_id else None
         self._hass = hass
         self._cancel_maturation = None
@@ -203,16 +274,16 @@ class Reflexes:
                 self.learned[key] = (target, at)
         self.would_match = int(data.get("would_match") or 0)
         self.agreed = int(data.get("agreed") or 0)
-        counts = data.get("eligibility")
-        if isinstance(counts, dict):
-            for reason in OUTCOMES:
-                value = counts.get(reason)
-                if type(value) is int and value >= 0:
-                    self.eligibility[reason] = min(value, COUNT_LIMIT)
+        for counts, result in ((data.get("eligibility"), self.eligibility), (data.get("details"), self.details)):
+            if isinstance(counts, dict):
+                for reason in result:
+                    value = counts.get(reason)
+                    if type(value) is int and value >= 0:
+                        result[reason] = min(value, COUNT_LIMIT)
 
     def _data(self) -> dict:
         return {"learned": [{"room": k[0], "key": k[1], "target": v[0], "at": v[1]} for k, v in self.learned.items()],
-                "would_match": self.would_match, "agreed": self.agreed, "eligibility": dict(self.eligibility)}
+                "would_match": self.would_match, "agreed": self.agreed, "eligibility": dict(self.eligibility), "details": dict(self.details)}
 
     def _save(self, delay: float = SAVE_DELAY) -> None:
         if self._store is not None:
@@ -248,6 +319,7 @@ class Reflexes:
         self.recent.clear()
         self.would_match = self.agreed = 0
         self.eligibility = dict.fromkeys(OUTCOMES, 0)
+        self.details = dict.fromkeys(DETAILS, 0)
         self.epoch += 1
         self._save(0)  # switched off, guest mode or a privacy clear: nothing learned is kept
 
@@ -292,9 +364,15 @@ class Reflexes:
         return Observation(key, target, learned is not None, self.epoch,
                            learned_target=learned[0] if learned is not None else None)
 
-    def count(self, reason: str) -> None:
+    def count(self, reason: str, *, detail: str | None = None) -> None:
+        changed = False
         if reason in self.eligibility and self.eligibility[reason] < COUNT_LIMIT:
             self.eligibility[reason] += 1
+            changed = True
+        if detail in self.details and self.details[detail] < COUNT_LIMIT:
+            self.details[detail] += 1
+            changed = True
+        if changed:
             self._save()
 
     def finish(self, turn: Observation, *, verified: bool, preflight_rejected=False) -> None:
@@ -305,7 +383,7 @@ class Reflexes:
         # statistics. A receipt is not a learned reflex during the correction window.
         reason = ("verified" if verified else "unsupported" if turn.unexpected else
                   "no_action" if turn.dispatch_id is None else "preflight" if preflight_rejected else "unverified")
-        self.count(reason)
+        self.count(reason, detail=turn.detail)
         same = verified and turn.target == turn.learned_target
         if turn.would_match:
             self.would_match += 1
@@ -323,7 +401,7 @@ class Reflexes:
     def summary(self) -> dict:
         self._advance(_now())
         return {"learned": len(self.learned), "would_match": self.would_match, "agreed": self.agreed,
-                "pending": len(self.pending), "eligibility": dict(self.eligibility)}
+                "pending": len(self.pending), "eligibility": dict(self.eligibility), "details": dict(self.details)}
 
 
 def of(rt) -> Reflexes:
@@ -344,14 +422,19 @@ async def async_start(hass, rt, request, *, fresh: bool) -> Observation | None:
         shadow.count("corrected")
         shadow.pause(room)
         return None
-    if not fresh or not candidate(request.text):
-        shadow.count("not_candidate")
+    detail = "busy" if not fresh else candidate_detail(request.text)
+    if detail is not None:
+        shadow.count("not_candidate", detail=detail)
         return None
     options, epoch = rt.options, shadow.epoch
-    # Words that name one light or fan say up front what to expect; any other wording is learned from what the
-    # AI switched off, checked the same way when the turn ends.
+    # Words that name one light or fan say up front what to expect. Other immediate off-shaped lighting/fan
+    # wording is shadow-observed from the single device the AI switched off, with the same receipt checks.
     rejected = False
-    if (target := request_target(hass, request.text)) is not None:
+    target = request_target(hass, request.text)
+    if target is None and not _UNBOUND_OFF.fullmatch(local_commands.plainly(request.text).strip(" .!?")):
+        shadow.count("not_candidate", detail="not_off_request")
+        return None
+    if target is not None:
         state = hass.states.get(target)
         rejected = state is None or state.state != "on" or not await allowed_action(hass, rt, request, target)
     if (rt.options is not options or shadow.epoch != epoch or not allowed_turn(rt, request)
@@ -361,6 +444,13 @@ async def async_start(hass, rt, request, *, fresh: bool) -> Observation | None:
         shadow.count("preflight")
         return None
     return shadow.start(room, request.text, target)
+
+
+def local_handled(hass, rt, request, jobs) -> None:
+    if (allowed_turn(rt, request) and room_of(hass, request) and len(jobs) == 1
+            and jobs[0].kind == "power" and jobs[0].value == "off"
+            and jobs[0].entity_id.partition(".")[0] in DOMAINS and safe_target(hass, rt, jobs[0].entity_id)):
+        of(rt).count("local", detail="local_known_off")
 
 
 def corrected(rt, request, observation: Observation, *, options, unchanged: bool) -> None:

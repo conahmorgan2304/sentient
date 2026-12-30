@@ -1684,7 +1684,8 @@ class RootCauseTool(_Tool):
         "Why did a device change or go wrong? Looks back through the house ledger at the device's last change: what "
         "caused it, and what changed on the same device and in the same room in the hour before (including anything "
         "that went offline). Use for 'why is the heating off?', 'why did the light come on?', 'what happened to the "
-        "kettle?'. Report the conclusion and its limits; never invent a cause."
+        "kettle?'. If the result needs clarification, ask which exact device. Report the conclusion and its limits; "
+        "a time-correlated request or missing origin is not proof of cause."
     )
     parameters = vol.Schema({vol.Required("what"): cv.string})
 
@@ -1694,13 +1695,9 @@ class RootCauseTool(_Tool):
             return {"error": "Sentient's memory database isn't running"}
         if _household_private(hass, llm_context):
             return {"error": "Household history isn't shared with guests or in a private room."}
-        from .ledger import resolve_entities
-
         readable = await _history_read_permission(hass, llm_context)
-        found = [e for e in resolve_entities(hass, tool_input.tool_args["what"]) if readable(e)]
-        if not found:
-            return {"error": f"No device called '{tool_input.tool_args['what']}' that voice assistants may use."}
-        return await brain.async_root_cause(found[0], readable)
+        return await brain.async_root_cause(
+            tool_input.tool_args["what"], lambda eid: not _household_private(hass, llm_context) and readable(eid))
 
 
 class WarningsTool(_Tool):
