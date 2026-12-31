@@ -1,4 +1,5 @@
 {
+ "Background AI can practise queued noticing decisions without delaying speech, and the AI usage meter shows which ordinary responses are covered by the background trial.": "백그라운드 AI가 음성 응답을 지연시키지 않고 대기열의 관찰 관련 판단을 연습할 수 있으며, AI 사용량 측정기는 일반 응답 중 어떤 것이 백그라운드 시험 대상인지 표시합니다.",
  "An optional recipient room tracker keeps automatic morning briefings to one nearby speaker, only after a fresh phone or tag room entry corroborated by room activity. Manual briefings remain available.": "선택적 수신자 방 추적 기능은 휴대전화 또는 태그가 최근 방에 들어왔다는 감지가 방의 활동으로 확인된 경우에만 자동 아침 브리핑을 가까운 스피커 한 대로 제한합니다. 수동 브리핑은 계속 사용할 수 있습니다.",
  "Find in layout": "평면도에서 찾기",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "기록 질문은 요청한 기간만 다루며 추가 재시도 없이 방 온도 이름을 인식합니다.",

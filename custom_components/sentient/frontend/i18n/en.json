@@ -1077,6 +1077,7 @@
  "Optional: for two minutes after a guarded voice-off request, motion will not turn this light back on. Off by default.",
  "Or say how…",
  "Or when these see no movement (the room's motion sensors)",
+ "Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile.",
  "Other room",
  "Other ways of asking (comma separated)",
  "Outdoors",

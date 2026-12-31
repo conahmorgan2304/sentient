@@ -1005,3 +1005,62 @@ async def test_mixed_appliance_state_events_cannot_borrow_another_devices_comple
     assert bool(said) is spoken
     if not spoken:
         assert "only just started" in entry.runtime_data.noticer.decisions[0]["result"]
+
+@pytest.mark.parametrize("interruption", [None, "guest", "settings", "stale"])
+async def test_real_grouped_notice_uses_one_pending_shadow_without_delaying_speech(hass, freezer, interruption):
+    import asyncio
+    import re
+    from datetime import timedelta
+    from tests.test_background_trial import finish, options
+    from homeassistant.util import dt as dt_util
+
+    rt = await _group_setup(hass)
+    rt.options.update(options())
+    hass.states.async_set("ai_task.main", "idle")
+    hass.states.async_set("ai_task.local", "idle")
+    started, release = asyncio.Event(), asyncio.Event()
+    calls = []
+    said = async_mock_service(hass, "assist_satellite", "announce")
+
+    async def generate(call):
+        task = call.data["task_name"]
+        calls.append((task, call.data["entity_id"], call.data["instructions"]))
+        if task == "Sentient: daily digest":
+            return {"data": "A fictional quiet day."}
+        if task == "Sentient: background trial daily digest":
+            started.set()
+            await release.wait()
+            return {"data": "A fictional quiet day."}
+        observations = call.data["instructions"].split("This just happened:\n", 1)[1].split("\n\nDecide", 1)[0]
+        topics = dict(re.findall(r"^Topic ([a-f0-9]+-\d+):\n((?:- [^\n]+\n?)+)", observations, flags=re.M))
+        return {"data": {"speak": True, "message": "The washing cycle has finished.",
+                         "question": False, **_washer_choice(topics)}}
+
+    hass.services.async_register("ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY)
+    await rt.ai.async_call({"task_name": "Sentient: daily digest", "entity_id": "ai_task.main",
+                            "instructions": "Synthetic reference"})
+    await asyncio.wait_for(started.wait(), 2)
+    await _group_changes(hass, freezer)
+    await hass.async_block_till_done()
+    try:
+        assert len(said) == 1 and len(calls) == 3
+        queued = rt.ai.background_trial.report()["opportunities"]["today"]["worth saying?"]
+        assert queued["considered"] == queued["deferred"] == 1 and queued["dispatched"] == 0
+        if interruption == "guest":
+            rt.speech.guest_mode = True
+        elif interruption == "settings":
+            rt.noticer.options = {**rt.noticer.options, "persona": "changed"}
+        elif interruption == "stale":
+            freezer.move_to(dt_util.utcnow() + timedelta(minutes=11))
+    finally:
+        release.set()
+        await finish(rt.ai)
+    if rt.ai.background_trial.task is not None:
+        await finish(rt.ai)
+    assert len(said) == 1
+    assert len(calls) == (4 if interruption is None else 3)
+    if interruption is None:
+        assert calls[-1][:2] == ("Sentient: background trial worth saying?", "ai_task.local")
+        assert calls[-1][2] == calls[-2][2]
+        assert rt.ai.background_trial.report()["opportunities"]["today"]["worth saying?"]["paired_passed"] == 1
+    assert rt.ai.describe()["routing_usage"]["today"]["replaced"] == 0

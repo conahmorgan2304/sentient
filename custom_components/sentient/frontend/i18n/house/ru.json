@@ -1,4 +1,5 @@
 {
+ "Background AI can practise queued noticing decisions without delaying speech, and the AI usage meter shows which ordinary responses are covered by the background trial.": "Фоновый ИИ может тренироваться принимать решения по наблюдениям из очереди, не задерживая речь, а счётчик использования ИИ показывает, какие обычные ответы охватывает фоновое испытание.",
  "An optional recipient room tracker keeps automatic morning briefings to one nearby speaker, only after a fresh phone or tag room entry corroborated by room activity. Manual briefings remain available.": "Необязательное отслеживание комнаты получателя ограничивает автоматические утренние сводки одной ближайшей колонкой, и только после недавнего входа телефона или метки в комнату, подтверждённого активностью в ней. Ручные сводки остаются доступны.",
  "Find in layout": "Найти на плане",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "Вопросы об истории ограничиваются запрошенным периодом и распознают названия температур комнат без повторной попытки.",
