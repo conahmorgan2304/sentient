@@ -669,6 +669,25 @@ class ShowAnswers:
                     text += ", which is the likeliest reason"
                     blamed = True
                 steps.append({"text": f"{text}.", "lane": len(lanes) - 1})
+        # Some thermostats never say when they're firing, so there's no record of on and off. What it was asked for is
+        # recorded though, and a setting no higher than the room got to means the heating wasn't called for.
+        elif heater is not None and heater.domain == "climate":
+            placed = area_of(self.hass, heater.entity_id)
+            fall = (begin[0], end[0]) if moved else (win.start, win.end)
+            if ((placed == area.id or heater.entity_id in (rt.options.get(CONF_HEATING_ENTITIES) or ()))
+                    and (found := await self._settings(heater, win, fall, unit)) is not None):
+                during, later = found
+                made_from.add(heater.entity_id)
+                where = "" if placed in (None, area.id) else f" thermostat in the {ar.async_get(self.hass).async_get_area(placed).name}"
+                low, high = facts._figure(min(during), unit), facts._figure(max(during), unit)
+                text = f"The heating{where} was set {f'to {low}' if low == high else f'between {low} and {high}'} "
+                text += "while that happened" if moved else win.said
+                if moved and not blamed and cold and max(during) <= end[1] + 0.5 * scale:
+                    text += ", which is the likeliest reason"
+                    blamed = True
+                steps.append({"text": f"{text}."})
+                if later:
+                    steps.append({"text": f"It went up to {facts._figure(later[1], unit)} {_when(later[0], now, win)}."})
         if outside := self._outside(readable):
             weather = await self._readings(outside, win, unit)
             if len(weather) > 1:
@@ -679,6 +698,41 @@ class ShowAnswers:
         if moved and not blamed:
             steps.append({"text": "I can't see a reason in the records." if cold and any(not _complete(r) for _, r in openings) else f"I can't see a reason in the records{': nothing I can read in there was open' if cold else ''}."})
         return Show(f"{area.name}, {win.said}", steps, made_from, _chart(win, unit, lines, lanes))
+
+    async def _settings(self, heater, win: facts.Window, fall, unit: str):
+        """(what the thermostat was set to during *fall*, when it was next turned up), or None if that isn't clear."""
+        now = self.hass.states.get(heater.entity_id)
+        if now is None or now.attributes.get("hvac_action"):
+            return None  # it does say when it's firing: the record of that is the thing to go by
+        rows = await facts._rows(self.hass, heater.entity_id, win.start, win.end)
+        if not rows:
+            return None
+        try:
+            async with asyncio.timeout(facts.TIMEOUT):
+                down = await facts.active_recorder(self.hass, heater.entity_id).async_add_executor_job(
+                    facts._downtime, self.hass, win.start, win.end)
+        except Exception:  # noqa: BLE001 - can't tell what was missed, so don't say
+            return None
+        if down > facts.HOLE:
+            return None  # the setting could have changed while nothing was recording
+        start, finish = fall
+        held, during, later = None, [], None
+        for row in rows:
+            attrs = row.attributes
+            value = finite_float(attrs.get("temperature"))
+            if row.state not in ("heat", "heat_cool", "auto") or attrs.get("restored") or value is None:
+                if start <= row.last_updated <= finish and row.state == "off":
+                    return None
+                continue
+            value = from_celsius(to_celsius(value, self.hass.config.units.temperature_unit), unit)
+            if row.last_updated <= start:
+                held = value
+            elif row.last_updated <= finish:
+                during.append(value)
+            elif later is None and value > max(during or [held if held is not None else value]):
+                later = (row.last_updated, value)
+        during = ([] if held is None else [held]) + during
+        return (during, later) if during else None
 
     async def _openings(self, area, win: facts.Window, readable):
         """The room's doors and windows that were open for a while, windows first and the longest first."""

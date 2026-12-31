@@ -227,6 +227,7 @@
  "Asking through Alexa is switched off in Sentient's settings.",
  "Asking when an appliance finished is answered straight from Sentient's record, a voice schedule is read back in plain words (“At 07:00 tomorrow, I'll set the heating to 19 degrees”), and reloading Sentient no longer reports its own voice agent as unavailable.",
  "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.",
+ "Asking why a room was cold now says what the heating was set to, for thermostats that don't report when they're firing.",
  "Asphalt",
  "Assist speakers can stay quiet after verified light on/off and switch-off commands.",
  "At the door",

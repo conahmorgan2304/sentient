@@ -1,4 +1,5 @@
 {
+ "Asking why a room was cold now says what the heating was set to, for thermostats that don't report when they're firing.": "Als u vraagt waarom het koud was in een kamer, wordt bij thermostaten die niet melden wanneer ze verwarmen nu verteld waarop de verwarming stond.",
  "Questions about which lights are on now include private rooms, and asking why it was cold in a room also reports the central heating.": "Vragen over welke lampen aan zijn, nemen nu ook privékamers mee, en als u vraagt waarom het koud was in een kamer, wordt ook de centrale verwarming vermeld.",
  "held: said something had finished, but the selected device changes did not establish it": "tegengehouden: het antwoord zei dat iets voltooid was, maar de geselecteerde statuswijzigingen van apparaten toonden dat niet aan",
  "Background AI can practise queued noticing decisions without delaying speech, and the AI usage meter shows which ordinary responses are covered by the background trial.": "De AI op de achtergrond kan beslissingen over waarnemingen in de wachtrij oefenen zonder spraak te vertragen, en de AI-gebruiksmeter toont welke gewone antwoorden onder de achtergrondproef vallen.",

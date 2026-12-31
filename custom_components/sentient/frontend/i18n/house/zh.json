@@ -1,4 +1,5 @@
 {
+ "Asking why a room was cold now says what the heating was set to, for thermostats that don't report when they're firing.": "询问房间为什么冷时，对于不报告何时正在加热的温控器，现在会说明供暖的设定温度。",
  "Questions about which lights are on now include private rooms, and asking why it was cold in a room also reports the central heating.": "询问哪些灯开着时，现在会包含私人房间；询问房间为什么冷时，也会报告中央供暖的情况。",
  "held: said something had finished, but the selected device changes did not establish it": "已拦截：回答称某项活动已经完成，但所选设备的状态变化无法证实这一点",
  "Background AI can practise queued noticing decisions without delaying speech, and the AI usage meter shows which ordinary responses are covered by the background trial.": "后台 AI 可以练习处理队列中与观察发现有关的决策，而不会延迟语音；AI 用量计可显示哪些常规响应属于后台试验的覆盖范围。",
