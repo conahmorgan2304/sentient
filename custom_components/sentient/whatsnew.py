@@ -15,6 +15,10 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.45.0": [
+        "Identical household memories are tidied locally, uncertain matches are reviewed, and camera descriptions respect the exact requested time window.",
+        "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.",
+    ],
     "2.44.9": [
         "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.",
     ],

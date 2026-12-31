@@ -2777,5 +2777,7 @@
  "Wall": "Wand",
  "Stair finish": "Treppenbelag",
  "The half landing uses the upper flight’s finish.": "Das Zwischenpodest erhält den Belag des oberen Treppenlaufs.",
- "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "Die lokale KI übt mehr Aufgaben, die Sprachausgabe vermeidet unnötige Wiederholungsversuche, private Erinnerungen und der Kameraverlauf bleiben geschützt, und Objekte im 3D-Haus sind leichter zu finden."
+ "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "Die lokale KI übt mehr Aufgaben, die Sprachausgabe vermeidet unnötige Wiederholungsversuche, private Erinnerungen und der Kameraverlauf bleiben geschützt, und Objekte im 3D-Haus sind leichter zu finden.",
+ "Identical household memories are tidied locally, uncertain matches are reviewed, and camera descriptions respect the exact requested time window.": "Identische Erinnerungen des Haushalts werden lokal bereinigt, unsichere Übereinstimmungen werden überprüft, und Kamerabeschreibungen halten sich an den genau angefragten Zeitraum.",
+ "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "Folgeabfragen bleiben lokal, Reflexes lehnt falsche Ziele ab, die lokale KI lässt geeignete Vergleiche sicher warten, und unregelmäßige Gärten werden schneller aufgebaut."
 }

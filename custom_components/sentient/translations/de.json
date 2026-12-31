@@ -1666,7 +1666,7 @@
     },
     "tidy_memories": {
       "name": "Erinnerungen aufräumen",
-      "description": "Duplikate zusammenführen und Unsinn jetzt aus dem Gedächtnis entfernen (läuft auch jeden Sonntagabend)."
+      "description": "Identische Kopien von Haushaltserinnerungen lokal entfernen und unsichere Übereinstimmungen zur Prüfung vorschlagen (läuft auch jeden Sonntagabend)."
     },
     "forget_routine": {
       "name": "Gelernte Routine löschen",

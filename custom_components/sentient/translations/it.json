@@ -1666,7 +1666,7 @@
     },
     "tidy_memories": {
       "name": "Riordina i ricordi",
-      "description": "Unisci i duplicati ed elimina ora le cose senza senso dalla memoria (si esegue anche ogni domenica notte)."
+      "description": "Rimuovi localmente le copie identiche dei ricordi domestici e proponi le corrispondenze incerte da esaminare (si esegue anche ogni domenica sera)."
     },
     "forget_routine": {
       "name": "Elimina routine appresa",

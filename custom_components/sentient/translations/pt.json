@@ -1666,7 +1666,7 @@
     },
     "tidy_memories": {
       "name": "Arrumar memórias",
-      "description": "Juntar duplicados e apagar disparates da memória agora (também corre todos os domingos à noite)."
+      "description": "Remover localmente cópias idênticas de memórias domésticas e sugerir correspondências incertas para revisão (também é executado todos os domingos à noite)."
     },
     "forget_routine": {
       "name": "Apagar rotina aprendida",

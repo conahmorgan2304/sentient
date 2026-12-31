@@ -2777,5 +2777,7 @@
  "Wall": "Stěna",
  "Stair finish": "Povrch schodů",
  "The half landing uses the upper flight’s finish.": "Mezipodesta používá povrch horního ramene.",
- "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "Místní AI procvičuje více úloh, hlas se vyhýbá zbytečným opakováním, soukromé vzpomínky a historie kamer zůstávají chráněné a předměty v 3D domě se snáze hledají."
+ "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "Místní AI procvičuje více úloh, hlas se vyhýbá zbytečným opakováním, soukromé vzpomínky a historie kamer zůstávají chráněné a předměty v 3D domě se snáze hledají.",
+ "Identical household memories are tidied locally, uncertain matches are reviewed, and camera descriptions respect the exact requested time window.": "Totožné domácí vzpomínky se uklízejí místně, nejisté shody se kontrolují a popisy kamer respektují přesně požadované časové období.",
+ "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "Následné odečty zůstávají místní, Reflexes odmítá nesprávné cíle, místní AI bezpečně ponechá způsobilé porovnání čekat a nepravidelné zahrady se sestavují rychleji."
 }

@@ -1666,7 +1666,7 @@
     },
     "tidy_memories": {
       "name": "Ryddige minder",
-      "description": "Flet dubletter og slip nonsens fra hukommelsen nu (kører også hver søndag aften)."
+      "description": "Fjern identiske kopier af husstandsminder lokalt, og foreslå usikre match til gennemgang (kører også hver søndag aften)."
     },
     "forget_routine": {
       "name": "Slet indlært rutine",

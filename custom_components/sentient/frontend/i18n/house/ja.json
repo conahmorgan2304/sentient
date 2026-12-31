@@ -2777,5 +2777,7 @@
  "Wall": "壁",
  "Stair finish": "階段の仕上げ",
  "The half landing uses the upper flight’s finish.": "中間の踊り場には上側の階段と同じ仕上げが使われます。",
- "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "ローカルAIがより多くのタスクを練習し、音声は無駄な再試行を避け、プライベートな記憶とカメラ履歴は保護され、3Dハウス内の物を見つけやすくなります。"
+ "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "ローカルAIがより多くのタスクを練習し、音声は無駄な再試行を避け、プライベートな記憶とカメラ履歴は保護され、3Dハウス内の物を見つけやすくなります。",
+ "Identical household memories are tidied locally, uncertain matches are reviewed, and camera descriptions respect the exact requested time window.": "同一の家庭の記憶はローカルで整理され、不確かな一致は確認され、カメラの説明は指定された時間範囲を正確に守ります。",
+ "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "続けて尋ねた読み取りはローカルで処理され、Reflexes は誤った対象を拒否し、ローカルAIは適格な比較を安全に待機させ、不規則な庭の構築が高速になります。"
 }

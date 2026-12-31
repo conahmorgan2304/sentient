@@ -63,6 +63,26 @@ _UNBOUND_OFF = re.compile(
 )
 
 
+def _unbound_scope(hass, text: str, room: str) -> tuple[str, str | None]:
+    """Keep explicitly named device kind and uniquely identified room as evidence constraints."""
+    from .room_heating_history import _named_area
+    from .voice_locale import clean
+
+    plain = local_commands.plainly(text).casefold().strip(" .!?")
+    # Called only for the bounded generic grammar above; use its leading
+    # device noun, not an incidental noun in the location description.
+    noun = re.search(r"\b(light|lights|lamp|lamps|fan|fans)\b", plain)
+    domain = "fan" if noun and noun.group(1).startswith("fan") else "light"
+    location = re.search(r"\b(?:in|at) (.+)$", plain)
+    if location:
+        place = clean(location.group(1).removesuffix(" off")).removeprefix("the ")
+        if place == "here":
+            return domain, room
+        if area := _named_area(hass, place):
+            return domain, area.id
+    return domain, None
+
+
 def _now() -> float:
     return time.time()  # wall clock: learned reflexes are kept over restarts
 
@@ -167,6 +187,8 @@ class Observation:
     would_match: bool
     epoch: int
     learned_target: str | None = None
+    expected_domain: str | None = None
+    expected_area: str | None = None
     provider_rounds: int = 0
     tools_seen: int = 0
     unexpected: bool = False
@@ -210,7 +232,8 @@ class Observation:
                 or not isinstance(entity, str) or entity.partition(".")[0] not in DOMAINS):
             self.reject("invalid_target")
             return
-        if self.target is not None and entity != self.target:
+        if ((self.target is not None and entity != self.target)
+                or (self.expected_domain is not None and entity.partition(".")[0] != self.expected_domain)):
             self.reject("wrong_target")
             return
         # HassTurnOff calls homeassistant.turn_off, which forwards to the
@@ -443,7 +466,10 @@ async def async_start(hass, rt, request, *, fresh: bool) -> Observation | None:
     if rejected:
         shadow.count("preflight")
         return None
-    return shadow.start(room, request.text, target)
+    observation = shadow.start(room, request.text, target)
+    if target is None:
+        observation.expected_domain, observation.expected_area = _unbound_scope(hass, request.text, room)
+    return observation
 
 
 def local_handled(hass, rt, request, jobs) -> None:
@@ -470,9 +496,18 @@ def corrected(rt, request, observation: Observation, *, options, unchanged: bool
 async def async_finish(hass, rt, request, result, observation: Observation, *, options, unchanged: bool) -> None:
     if not unchanged or rt.options is not options or not allowed_turn(rt, request):
         return
+    from .presence import area_of
+
+    if (observation.target is not None and observation.expected_area is not None
+            and area_of(hass, observation.target) != observation.expected_area):
+        observation.reject("wrong_target")
     state = hass.states.get(observation.target) if observation.target else None
     confirmed = bool(observation.verified and state is not None and state.state == "off"
                      and not result.continue_conversation and result.response.response_type != intent.IntentResponseType.ERROR)
     permitted = await allowed_action(hass, rt, request, observation.target) if confirmed else False
+    if (observation.target is not None and observation.expected_area is not None
+            and area_of(hass, observation.target) != observation.expected_area):
+        observation.reject("wrong_target")
+        confirmed = False
     if rt.options is options and room_of(hass, request) == observation.key[0] and allowed_turn(rt, request):
         of(rt).finish(observation, verified=confirmed and permitted, preflight_rejected=confirmed and not permitted)

@@ -1666,7 +1666,7 @@
     },
     "tidy_memories": {
       "name": "Ranger les souvenirs",
-      "description": "Fusionner les doublons et retirer maintenant les absurdités de la mémoire (se fait aussi chaque dimanche soir)."
+      "description": "Supprimer localement les copies identiques des souvenirs du foyer et proposer les correspondances incertaines à examiner (également exécuté chaque dimanche soir)."
     },
     "forget_routine": {
       "name": "Supprimer une routine apprise",

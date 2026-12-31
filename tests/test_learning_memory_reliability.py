@@ -308,13 +308,14 @@ async def test_late_curiosity_delivery_does_not_restore_forgotten_question(hass,
     rt.timeline.add.assert_not_called()
 
 
-async def test_tidy_cannot_delete_the_combined_fact_in_the_same_result(tidy):
+async def test_tidy_never_rewrites_unproved_pairs_even_when_model_asks_to_delete_the_keeper(tidy):
     obj, rt = tidy
     first, second = rt.memory.items[:2]
     with patch.object(obj, '_ai', new=AsyncMock(return_value={'merge': f'{first.id},{second.id} => Combined fact', 'remove': first.id})):
         await obj.async_tidy()
-    assert rt.memory.get(first.id).text == 'Combined fact'
-    assert rt.memory.get(second.id) is None
+    assert rt.memory.get(first.id) is first and first.text.startswith("Distinct fact")
+    assert rt.memory.get(second.id) is second and second.text.startswith("Distinct fact")
+    assert rt.memory._pair(first, second) in rt.memory.suggested
 
 
 async def test_tidy_keeps_correction_category_separate_from_general_facts(tidy):

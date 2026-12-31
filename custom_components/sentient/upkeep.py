@@ -5,9 +5,9 @@
   notices, the weather and what was said recently — without any AI. A voice
   agent turns it into words itself; the `sentient.briefing` service can also
   have the AI task write a few sentences and speak them where people are.
-* Once a week the AI task **tidies memory**: merges duplicates, drops nonsense
-  and things that are plainly out of date. It may change at most a third of
-  the memories in one go.
+* Once a week **memory tidy** removes demonstrably identical household records
+  without a model. Unproved similarities may be proposed for a person's
+  review; a model cannot rewrite or delete the house's memory.
 """
 
 from __future__ import annotations
@@ -64,6 +64,21 @@ TIDY_MIN_MEMORIES = 8
 TIDY_MAX_SHARE = 1 / 3
 _OPEN_STATES = {"on", "open", "opening", "unlocked"}
 _OPENABLE_CLASSES = {"window", "door", "garage_door", "opening", "lock"}
+
+
+def tidy_household_memory(rt):
+    """Only shared, live memories may be offered to background housekeeping.
+
+    Explicit ownership remains private to the owner even when People profiles
+    have been switched off. Respect legacy name-prefixed voice memories too.
+    """
+    from .voice_id import known_people, owner_of
+
+    names = known_people(rt.memory.hass)
+    for member in getattr(getattr(rt, "members", None), "people", {}).values():
+        names.update((member.key, member.name.casefold()))
+    return [m for m in rt.memory.household() if not m.person and not m.owner
+            and (m.settled or owner_of(m.text, names) is None) and rt.memory.live(m)]
 
 
 def tidy_evidence_check(items):
@@ -886,7 +901,7 @@ class Upkeep:
         if rt is None or rt.speech.guest_mode:
             return
         # plain rules, no AI: the same thing remembered twice becomes one (19 Nov: four of the same kind of note)
-        if dropped := rt.memory.merge_duplicates():
+        if dropped := rt.memory.merge_duplicates(candidates=tidy_household_memory(rt)):
             rt.timeline.add("mind", f"Merged {len(dropped)} duplicate memor{'y' if len(dropped) == 1 else 'ies'}",
                             "; ".join(dropped)[:400])
         if rt.options.get("memory_tags"):
@@ -906,7 +921,8 @@ class Upkeep:
         current = self._work_guard(rt)
         if self._stopped or rt.speech.guest_mode or not current():
             return {"tagged": 0}
-        todo = rt.memory.untagged(limit)
+        todo = [m for m in reversed(tidy_household_memory(rt))
+                if not m.tags and m.category != "correction"][:limit]
         if not todo:
             return {"tagged": 0}
         records = {m.id: (m, tag_source(m)) for m in todo}
@@ -915,7 +931,7 @@ class Upkeep:
         def source_unchanged(mid):
             original, source = records[mid]
             memory = rt.memory.get(mid)
-            return (memory is original and memory.level != "private" and rt.memory.live(memory)
+            return (memory is original and any(m is memory for m in tidy_household_memory(rt))
                     and tag_source(memory) == source)
 
         def evidence_current():
@@ -1143,18 +1159,23 @@ class Upkeep:
     # ----- memory tidy -------------------------------------------------------------
     async def async_tidy(self) -> dict[str, Any]:
         rt = self._rt()
-        if self._tidying or self._stopped or rt.speech.guest_mode:
+        if rt is None or self._tidying or self._stopped or rt.speech.guest_mode:
             return {"skipped": "memory tidy is running or unavailable"}
         self._tidying = True
-        options = rt.options
-        stamp = (getattr(rt.speech, '_privacy_generation', 0), getattr(rt.speech, '_guest_generation', 0))
+        work_current = self._work_guard(rt)
+        store = rt.memory
+
         def snapshot():
-            return [(m.id, m.text, m.category, m.source, m.created, m.pinned) for m in rt.memory.items]
+            # Full ownership, provenance, expiry, tags, use and review state,
+            # not just text. Nothing in this proof is sent to the provider.
+            return ([m.as_dict() for m in tidy_household_memory(rt)],
+                    list(store.reviewed), list(store.suggested))
+
         before = snapshot()
+
         def current():
-            return (not self._stopped and rt.options is options and not rt.speech.guest_mode
-                    and stamp == (getattr(rt.speech, '_privacy_generation', 0), getattr(rt.speech, '_guest_generation', 0))
-                    and snapshot() == before)
+            return work_current() and rt.memory is store and snapshot() == before
+
         try:
             return await self._async_tidy(rt, current)
         finally:
@@ -1164,91 +1185,83 @@ class Upkeep:
         def created_at(memory):
             when = dt_util.parse_datetime(memory.created)
             return dt_util.as_utc(when).timestamp() if when else 0
-        items = sorted(rt.memory.items, key=created_at)
+
+        items = sorted(tidy_household_memory(rt), key=created_at)
         if len(items) < TIDY_MIN_MEMORIES:
             self.last_tidy = {"time": dt_util.now().isoformat(), "result": "too few memories to tidy"}
             return self.last_tidy
-        listing = "\n".join(f"{m.id}: {m.text} ({m.category}){' *' if getattr(m, 'pinned', False) else ''}" for m in items)
-        pinned = {m.id for m in items if getattr(m, "pinned", False)}
-        # Only capture a proof snapshot when the existing learn-only trial is
-        # enabled; this extra metadata is never sent to either model or persisted.
-        guard = (evidence_check("tidy memory", tidy_evidence_check(items))
-                 if rt.options.get(CONF_BACKGROUND_TRIAL) else nullcontext())
-        with guard:
-            reply = await self._ai(
-                "Sentient: tidy memory",
-                "These are a household's long-term memories (id: text (category)). Tidy them carefully:\n"
-                "- remove: ids that are exact or near duplicates of another, nonsense, or clearly out of date;\n"
-                "- merge: groups that say the same thing in parts, written as 'id1,id2 => one combined sentence', "
-                "one group per line;\n"
-                "- contradictions (\"bins on Thursday\" and later \"bins moved to Friday\"): merge them the same way, the "
-                "newer one (later in the list) winning, into one sentence that's true now.\n"
-                "Keep everything else. When unsure, keep it. Never invent facts. Pinned ones (marked *) are never "
-                "removed.\n\n" + listing,
-                {
-                    "remove": {"description": "Comma-separated ids to remove, or empty", "required": False,
-                               "selector": {"text": {}}},
-                    "merge": {"description": "Lines of 'id1,id2 => combined sentence', or empty", "required": False,
-                              "selector": {"text": {"multiline": True}}},
-                },
-            )
         if not current():
             return {"skipped": "memory changed while tidying; nothing was changed"}
-        reply = reply if isinstance(reply, dict) else {}
-        valid = {m.id for m in items}
-        before = {m.id: m.text for m in items}
+
         budget = max(1, int(len(items) * TIDY_MAX_SHARE))
-        removed: list[str] = []
-        merged: list[str] = []
-        merged_keepers: set[str] = set()
-        suggested = 0
-        categories = {m.id: m.category for m in items}
-        merge_text = reply.get("merge") if isinstance(reply.get("merge"), str) else ""
-        for line in merge_text.splitlines():
-            if "=>" not in line:
+        survivors: dict[str, list] = {}
+        removed = []
+        # Exact duplicates already have a deterministic answer, including
+        # all provenance and retrieval metadata. No AI call is needed today.
+        for item in items:
+            if len(removed) >= budget:
+                break
+            row = item.as_dict()
+            row.pop("id")
+            key = digest_fingerprint(row)
+            if key is None:
                 continue
-            ids_part, text = line.split("=>", 1)
-            ids = list(dict.fromkeys(i for i in re.findall(r"[0-9a-f]{6,}", ids_part) if i in valid))
-            text = text.strip().strip('"')
-            if len(ids) >= 2 and (ids[0] in pinned or len({categories[i] for i in ids}) > 1
-                                  or not [i for i in ids[1:] if i not in pinned]):
-                # not merged by itself (a pinned one would be rewritten, or they're filed differently): a person
-                # decides in the Memories check-up instead of the duplicates staying for good
+            same = survivors.setdefault(key, [])
+            if any(rt.memory.drop_exact_household_duplicate(keep, item) for keep in same):
+                removed.append(item)
+            else:
+                same.append(item)
+
+        suggested = 0
+        if not removed:
+            listing = "\n".join(f"{m.id}: {m.text} ({m.category}){' *' if m.pinned else ''}" for m in items)
+            guard = (evidence_check("tidy memory", tidy_evidence_check(items), current=current)
+                     if rt.options.get(CONF_BACKGROUND_TRIAL) else nullcontext())
+            with guard:
+                reply = await self._ai(
+                    "Sentient: tidy memory",
+                    "These are shared household memories (id: text (category)). "
+                    "Suggest pairs or groups that might say the same thing or contradict one another "
+                    "for the household to review. One per line: 'id1,id2 => possible common wording'. "
+                    "Do not rewrite or remove any memory. Leave remove empty. "
+                    "When unsure, suggest nothing. Pinned ones (marked *) are never changed.\n\n" + listing,
+                    {
+                        "remove": {"description": "Leave empty", "required": False, "selector": {"text": {}}},
+                        "merge": {"description": "Review suggestions: lines of 'id1,id2 => possible common wording'",
+                                  "required": False, "selector": {"text": {"multiline": True}}},
+                    },
+                )
+            if not current():
+                return {"skipped": "memory changed while tidying; nothing was changed"}
+            # Model proposals cannot establish meaning or justify any unique
+            # record's deletion. Keep only well-formed, in-scope ID pairs for
+            # the existing human review. Never store the generated wording.
+            valid = {m.id for m in items}
+            merge_text = reply.get("merge") if isinstance(reply, dict) and isinstance(reply.get("merge"), str) else ""
+            for line in merge_text.splitlines():
+                ids_part, marker, text = line.partition("=>")
+                ids = [mid.strip() for mid in ids_part.split(",")]
+                if (not marker or not text.strip() or len(ids) < 2 or len(set(ids)) != len(ids)
+                        or any(mid not in valid or not re.fullmatch(r"[0-9a-f]{6,}", mid) for mid in ids)):
+                    continue
                 for other in ids[1:]:
+                    if suggested >= budget:
+                        break
                     if rt.memory.suggest(ids[0], other):
                         suggested += 1
-                continue
-            if (len(ids) < 2 or not text or len(removed) + len(ids) - 1 > budget):
-                continue
-            keep, drop = ids[0], [i for i in ids[1:] if i not in pinned]
-            if not drop:
-                continue
-            rt.memory.update(keep, text)
-            merged_keepers.add(keep)
-            for i in drop:
-                rt.memory.forget(i)
-                valid.discard(i)
-            removed.extend(drop)
-            merged.append(text)
-        remove_text = reply.get("remove") if isinstance(reply.get("remove"), str) else ""
-        for i in re.findall(r"[0-9a-f]{6,}", remove_text):
-            if i in valid and i not in pinned and i not in merged_keepers and len(removed) < budget:
-                gone = rt.memory.forget(i)
-                if gone is not None:
-                    removed.append(i)
-                    valid.discard(i)
+                if suggested >= budget:
+                    break
+
         self.last_tidy = {
             "time": dt_util.now().isoformat(),
-            "result": f"merged {len(merged)}, removed {len(removed)}"
+            "result": f"merged 0, removed {len(removed)}"
                       + (f", {suggested} pair{'s' if suggested != 1 else ''} to check" if suggested else ""),
-            "merged": merged,
+            "merged": [],
         }
         _LOGGER.info("Sentient memory tidy: %s", self.last_tidy["result"])
-        if merged or removed:  # what changed, so it can be checked (and put back by hand on the Memories page)
-            gone = "; ".join(before[i] for i in removed if i in before)[:400]
-            rt.timeline.add("learned", f"Tidied memories: merged {len(merged)}, removed {len(removed)}",
-                            ("now: " + " | ".join(merged)[:400] if merged else "") + (f" — was: {gone}" if gone else ""))
-        # always noted, so it's clear the tidy ran even when nothing changed (19 Nov: no sign it had for two weeks)
+        if removed:
+            rt.timeline.add("learned", f"Tidied memories: merged 0, removed {len(removed)}",
+                            "Removed only identical household copies; the original records remain.")
         rt.timeline.add("mind", f"Weekly memory tidy: {self.last_tidy['result']}",
                         "pairs to check are in Memories → check-up" if suggested else None)
         return self.last_tidy

@@ -1666,7 +1666,7 @@
     },
     "tidy_memories": {
       "name": "Amintiri ordonate",
-      "description": "Îmbinați duplicatele și elimină prostiile din memorie acum (se rulează și în fiecare duminică seara)."
+      "description": "Elimină local copiile identice ale amintirilor casei și sugerează potrivirile incerte pentru revizuire (rulează și în fiecare duminică seara)."
     },
     "forget_routine": {
       "name": "Șterge rutina învățată",

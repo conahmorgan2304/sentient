@@ -54,9 +54,9 @@ async def test_real_weekly_tidy_compares_original_snapshot_without_using_candida
     hass.states.async_set("ai_task.main", "idle")
     hass.states.async_set("ai_task.local", "idle")
     first = rt.memory.add("Private sample of an ordinary household fact", source="service")
-    # Model an exact duplicate already present in a restored store; the normal
-    # add method itself refuses duplicate entries.
-    duplicate = replace(first, id="01234567")
+    # Near-identical restored records with different metadata cannot be
+    # deduplicated locally; the optional trial observes the review-only path.
+    duplicate = replace(first, id="01234567", tags=["different-provenance"])
     rt.memory._items.append(duplicate)
     for fact in ("The back fence is painted green", "The boiler was installed in July",
                  "The bins are collected on Friday", "The kettle is on the worktop",
@@ -72,16 +72,16 @@ async def test_real_weekly_tidy_compares_original_snapshot_without_using_candida
     async def service(data):
         calls.append(data)
         if data["entity_id"] == "ai_task.main":
-            return {"data": {"remove": duplicate.id, "merge": ""}}
+            return {"data": {"remove": "", "merge": ""}}
         start.set()
         await release.wait()
-        return {"data": {"remove": first.id if candidate_ok else unique.id, "merge": ""}}
+        return {"data": {"remove": "" if candidate_ok else unique.id, "merge": ""}}
 
     with patch.object(rt.ai, "_async_service", new=AsyncMock(side_effect=service)):
         result = await rt.upkeep.async_tidy()
         await asyncio.wait_for(start.wait(), 2)
-        assert result["result"] == "merged 0, removed 1"
-        assert rt.memory.get(duplicate.id) is None
+        assert result["result"] == "merged 0, removed 0"
+        assert rt.memory.get(duplicate.id) is duplicate
         assert rt.memory.get(first.id) is first
         assert rt.memory.get(unique.id) is unique
         release.set()

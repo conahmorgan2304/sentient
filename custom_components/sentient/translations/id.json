@@ -1666,7 +1666,7 @@
     },
     "tidy_memories": {
       "name": "Kenangan yang rapi",
-      "description": "Gabungkan duplikat dan hilangkan omong kosong dari memori sekarang (juga dijalankan setiap Minggu malam)."
+      "description": "Hapus salinan memori rumah tangga yang identik secara lokal dan sarankan kecocokan meragukan untuk ditinjau (juga berjalan setiap Minggu malam)."
     },
     "forget_routine": {
       "name": "Hapus rutinitas yang dipelajari",

@@ -1666,7 +1666,7 @@
     },
     "tidy_memories": {
       "name": "Emlékek rendbetétele",
-      "description": "Duplikátumok összevonása és értelmetlen emlékek törlése most (vasárnap éjjelente is lefut)."
+      "description": "Az azonos háztartási emlékmásolatok helyi eltávolítása és a bizonytalan egyezések felülvizsgálatra javaslása (vasárnap esténként is fut)."
     },
     "forget_routine": {
       "name": "Tanult rutin törlése",

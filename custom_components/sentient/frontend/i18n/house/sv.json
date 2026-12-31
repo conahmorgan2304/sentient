@@ -2777,5 +2777,7 @@
  "Wall": "Vägg",
  "Stair finish": "Trappbeläggning",
  "The half landing uses the upper flight’s finish.": "Vilplanet har samma beläggning som det övre trapploppet.",
- "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "Lokal AI övar på fler uppgifter, rösten undviker onödiga omförsök, privata minnen och kamerahistorik förblir skyddade, och föremål är lättare att hitta i 3D-huset."
+ "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "Lokal AI övar på fler uppgifter, rösten undviker onödiga omförsök, privata minnen och kamerahistorik förblir skyddade, och föremål är lättare att hitta i 3D-huset.",
+ "Identical household memories are tidied locally, uncertain matches are reviewed, and camera descriptions respect the exact requested time window.": "Identiska hushållsminnen städas lokalt, osäkra träffar granskas och kamerabeskrivningar respekterar det exakt begärda tidsintervallet.",
+ "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "Uppföljande avläsningar förblir lokala, Reflexes avvisar fel mål, lokal AI låter lämpliga jämförelser vänta säkert och oregelbundna trädgårdar byggs snabbare."
 }

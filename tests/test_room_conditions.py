@@ -383,3 +383,33 @@ async def test_local_room_followup_needs_same_recent_conversation(hass, conditio
     reply, _, _ = await conditions.turn("And the bedroom?", "Please ask the complete question.",
                                          context=conditions.context, cid=cid)
     assert "87%" not in reply
+
+
+async def test_repeat_fresh_room_conditions_use_same_room_not_room_named_now(hass, conditions):
+    t = conditions
+    _, _, cid = await t.turn(BOTH, context=t.context)
+    report(hass, HUM, 47)
+    reply, _, cid = await t.turn("And now?", "The model was asked.", context=t.context, cid=cid)
+    assert reply == "In the kitchen, the last reported temperature was 21.2°C and relative humidity was 47%."
+    t.provider.assert_not_awaited()
+    report(hass, TEMP, "unknown", "temperature", "°C")
+    reply, _, _ = await t.turn("What about now?", "The model was asked.", context=t.context, cid=cid)
+    assert reply == "The last reported relative humidity in the kitchen was 47%. I don't have a usable temperature reading right now."
+    t.provider.assert_not_awaited()
+    assert not t.actions
+
+
+@pytest.mark.parametrize('prior', [
+    "How many times did the back door open today?",
+    "What was the lowest temperature in the kitchen yesterday?",
+    "When was motion last detected in the kitchen?",
+    "How long has the heating been on?",
+])
+def test_refresh_now_does_not_reinterpret_history_or_elapsed_duration(prior):
+    parsed = facts.requested(prior)
+    assert parsed and facts.follow_up("And now?", parsed) is None
+
+
+@pytest.mark.parametrize('asked', ["And now turn the heater on?", "And now or later?", "And what about yesterday?"])
+def test_current_refresh_followup_does_not_accept_action_or_date(asked):
+    assert facts.follow_up(asked, facts.requested(BOTH)) is None

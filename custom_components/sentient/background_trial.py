@@ -44,7 +44,7 @@ SKIP_REASONS = frozenset({
     "no_result_watchdog", "queued_context_or_resources", "cancelled_before_dispatch",
     "provider_failed",
 })
-OPPORTUNITY_COUNTERS = frozenset({"considered", "dispatched", "recorded_results",
+OPPORTUNITY_COUNTERS = frozenset({"considered", "deferred", "dispatched", "recorded_results",
                                    "valid", "paired_checks", "paired_passed"})
 # AI Task exposes a single blocking result, not a token/progress heartbeat. A generous
 # no-result watchdog is the only portable way to release a stuck trial; it is
@@ -235,6 +235,7 @@ class BackgroundTrial:
         self.day = ""
         self.attempts = 0
         self.task = None
+        self._pending = None  # one exact-source shadow, never persisted
         self.recovery_until = 0.0
         self.review = BackgroundReview(owner.hass)
         from .background_fixtures import BackgroundFixtureLab
@@ -242,6 +243,10 @@ class BackgroundTrial:
         self.fixture_lab = BackgroundFixtureLab(owner)
 
     def cancel(self):
+        # An interruption is not a reason to start another inference.
+        pending, self._pending = self._pending, None
+        if pending is not None:
+            self.skip("queued_context_or_resources", pending[0])
         if self.task is not None and not self.task.done():
             self.task.cancel()
 
@@ -637,7 +642,7 @@ class BackgroundTrial:
                 self.task = None
                 owner._routing_alternative_busy = False
 
-    def consider(self, data, response, original_structure=None, *, alternative_attempted=False):
+    def consider(self, data, response, original_structure=None, *, alternative_attempted=False, _deferred=False):
         """After the chosen provider answered, optionally start a bounded comparison.
 
         Never hold the caller for the alternative; its result cannot be served.
@@ -651,7 +656,8 @@ class BackgroundTrial:
         rt = _runtime(owner.hass)
         if rt is None or rt.ai is not owner or rt.speech.guest_mode:
             return
-        self._count(kind, "considered")
+        if not _deferred:
+            self._count(kind, "considered")
         if data.get("attachments"):
             self.skip("attachments", kind)
             return
@@ -703,15 +709,9 @@ class BackgroundTrial:
         if self.recovery_until and monotonic() < self.recovery_until:
             self.skip("provider_recovery", kind)
             return
-        if owner._background_busy() or getattr(owner, "_routing_calibrating", False):
-            self.skip("busy_or_voice_active", kind)
-            return
-        if not resources_ready(owner.hass, rt):
-            self.skip("camera_headroom_unknown_or_busy", kind)
-            return
         # The caller's optional guard holds the reference transiently while
-        # checking the pair. Only an explicit admin review can retain either
-        # answer after the comparison, and even that stays in expiring RAM.
+        # checking the pair. Only an explicit admin review may retain answers
+        # after comparison, and even that stays in expiring RAM.
         evidence = TRIAL_CHECK.get()
         verifier = evidence[1] if evidence and evidence[0] == kind and kind in GUARDED_FAMILIES else None
         source_current = evidence[2] if verifier else None
@@ -722,6 +722,61 @@ class BackgroundTrial:
             except Exception:  # noqa: BLE001 - stale/uncertain source cannot be compared
                 return False
 
+        def identity_current():
+            from .model_routing import provider_fingerprints
+
+            known = getattr(owner, "_provider_identities", None)
+            return known is None or provider_fingerprints(owner.hass, options) == known
+
+        if owner._background_busy() or getattr(owner, "_routing_calibrating", False):
+            # Scheduled jobs can finish their ordinary provider calls together.
+            # Only an active *shadow* may yield one pending slot, and only a
+            # source whose caller can prove it is still exactly current. Never
+            # queue for voice, a fault draft, calibration or ordinary local work.
+            if (not _deferred and self._pending is None and self.active_kind is not None
+                    and self.task is not None and not self.task.done() and not self.task.cancelling()
+                    and source_current is not None and not owner._voice_active()
+                    and not getattr(owner, "_routing_calibrating", False)
+                    and resources_ready(owner.hass, rt) and identity_current()):
+                if not evidence_ready():
+                    self.skip("stale_source", kind)
+                    return
+                stamp = (owner._generation, getattr(rt.speech, "_privacy_generation", 0),
+                         getattr(rt.speech, "_guest_generation", 0))
+                # Retain only what a comparison needs, not provider metadata,
+                # tool context, attachments, or ordinary request bookkeeping.
+                frozen_data = {"task_name": data["task_name"], "entity_id": data["entity_id"], "instructions": prompt}
+                if not plain_text:
+                    frozen_data["structure"] = deepcopy(data["structure"])
+                frozen_response = {"data": deepcopy(result)}
+                frozen_structure = deepcopy(original_structure)
+
+                def resume():
+                    if (owner.options is not options or self._profile() != key or _runtime(owner.hass) is not rt
+                            or rt.speech.guest_mode or stamp != (owner._generation,
+                                getattr(rt.speech, "_privacy_generation", 0), getattr(rt.speech, "_guest_generation", 0))
+                            or not identity_current()):
+                        return  # no diagnostics resurrected after forget/privacy/settings changes
+                    if not evidence_ready():
+                        self.skip("stale_source", kind)
+                        return
+                    # Restore only this caller's guard, not its foreground task
+                    # context or budget/receipt bookkeeping variables.
+                    token = TRIAL_CHECK.set(evidence)
+                    try:
+                        self.consider(frozen_data, frozen_response, frozen_structure, _deferred=True)
+                    finally:
+                        TRIAL_CHECK.reset(token)
+
+                self._pending = (kind, resume)
+                self._count(kind, "deferred")
+                owner._save()
+                return
+            self.skip("busy_or_voice_active", kind)
+            return
+        if not resources_ready(owner.hass, rt):
+            self.skip("camera_headroom_unknown_or_busy", kind)
+            return
         if not evidence_ready():
             self.skip("stale_source", kind)
             return
@@ -742,12 +797,6 @@ class BackgroundTrial:
                     and not rt.speech.guest_mode and stamp == (owner._generation,
                         getattr(rt.speech, "_privacy_generation", 0), getattr(rt.speech, "_guest_generation", 0))
                     and evidence_ready() and identity_current())
-
-        def identity_current():
-            from .model_routing import provider_fingerprints
-
-            known = getattr(owner, "_provider_identities", None)
-            return known is None or provider_fingerprints(owner.hass, options) == known
 
         async def compare():
             nonlocal dispatched
@@ -877,6 +926,19 @@ class BackgroundTrial:
                 owner._routing_alternative_busy = False
                 if completed.cancelled() and dispatched:
                     self.recovery_until = monotonic() + RECOVERY_SECONDS
+                pending, self._pending = self._pending, None
+                if (pending is not None and dispatched and not completed.cancelled()
+                        and completed.exception() is None and self.recovery_until <= monotonic() and current()):
+                    from contextvars import Context
+
+                    # The previous trial's task may inherit its ordinary caller's
+                    # receipt or review ContextVar. Do not attach the next job to it.
+                    try:
+                        Context().run(pending[1])
+                    except Exception:  # noqa: BLE001 - optional comparison must not disrupt HA
+                        self.skip("queued_context_or_resources", pending[0])
+                elif pending is not None and current():
+                    self.skip("queued_context_or_resources", pending[0])
             if not completed.cancelled():
                 completed.exception()
 

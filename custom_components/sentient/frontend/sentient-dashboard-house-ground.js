@@ -330,7 +330,14 @@ function survey(home, f) {
     .map((room) => ({id:room.id, room, up:room.up ?? main(room).up ?? 0, points:cornersOf(room), main:main(room).id}));
   const indoors = {id:"", house:1, up:0}, steps = home.items.filter((item) => item.kind === "steps" && item.f === f);
   const indoor = (x, z) => inside.some(({r:[a, b, c, d]}) => x > a && x < c && z > b && z < d);
-  const yardAt = (x, z) => yards.findLast((yard) => inShape(yard.points, x, z));
+  // Retain the exact polygon test and precedence at shared edges. The
+  // inclusive bounds only reject polygons which cannot contain this point.
+  const bounded = areas => areas.map(area=>({area,bounds:[
+    Math.min(...area.points.map(p=>p[0])),Math.min(...area.points.map(p=>p[1])),
+    Math.max(...area.points.map(p=>p[0])),Math.max(...area.points.map(p=>p[1]))]}));
+  const contains = ({area,bounds:[a,b,c,d]},x,z) => x>=a&&x<=c&&z>=b&&z<=d&&inShape(area.points,x,z);
+  const boundedYards = bounded(yards);
+  const yardAt = (x, z) => boundedYards.findLast(one=>contains(one,x,z))?.area;
   const plain = (x, z) => indoor(x, z) ? indoors : yardAt(x, z) || null;
   /* A flight of steps joins the ground on two of its sides: the two that differ most. It goes up from the lower one. */
   const level = (points, bent) => {
@@ -348,7 +355,8 @@ function survey(home, f) {
     return {id:item.id, step:item, r:item.r, ...way, points:outlineOf(way), up:Math.min(low, high), high:Math.max(low, high), room:yardAt(...middle)?.room};
   }).filter((flight) => flight.room);
   for (const flight of flights) flight.count = Math.max(1, Math.round((flight.high - flight.up) / .17));
-  const stepAt = (x, z) => flights.find((flight) => inShape(flight.points, x, z));
+  const boundedFlights=bounded(flights);
+  const stepAt = (x, z) => boundedFlights.find(one=>contains(one,x,z))?.area;
   const owner = (x, z) => { const one = plain(x, z); return one && !one.house && stepAt(x, z) || one; };
   const uneven = yards.some(({room}) => room.shape || room.of || room.up) || flights.length > 0;
   const tread = ({along, count, up, high}, x, z) => up + (high - up) * Math.min(count, Math.floor(Math.max(0, along(x, z)) * count) + 1) / count;
@@ -369,7 +377,8 @@ const sidesOf = (areas, inside) => [...areas.map((area) => area.points), ...insi
 /* The ground cut into small pieces, each wholly in one area: a grid with a line through every corner, and the cells a slanting edge
    crosses cut along it. */
 function cellsOf(areas, inside, owner, size) {
-  const sides = sidesOf(areas, inside), slant = sides.filter(([p, q]) => Math.abs(p[0] - q[0]) > .004 && Math.abs(p[1] - q[1]) > .004);
+  const sides = sidesOf(areas, inside), slant = sides.filter(([p, q]) => Math.abs(p[0] - q[0]) > .004 && Math.abs(p[1] - q[1]) > .004)
+    .map(([p,q])=>({p,q,minX:Math.min(p[0],q[0]),maxX:Math.max(p[0],q[0]),minZ:Math.min(p[1],q[1]),maxZ:Math.max(p[1],q[1])}));
   const grid = (i) => {
     const lo = Math.min(...areas.flatMap((area) => area.points.map((p) => p[i]))), hi = Math.max(...areas.flatMap((area) => area.points.map((p) => p[i])));
     const marks = [...new Set(sides.flat().map((p) => +p[i].toFixed(3)))].filter((v) => v >= lo - .002 && v <= hi + .002).sort((a, b) => a - b).filter((v, k, all) => !k || v - all[k - 1] > .004);
@@ -381,16 +390,22 @@ function cellsOf(areas, inside, owner, size) {
   };
   if (!areas.length) return [];
   const xs = grid(0), zs = grid(1), pieces = [];
-  for (let j = 1; j < zs.length; j++) for (let i = 1; i < xs.length; i++) {
-    const [a, b, c, d] = [xs[i - 1], zs[j - 1], xs[i], zs[j]];
-    let parts = [boxPoints([a, b, c, d])];
-    for (const [p, q] of slant) {
-      if (Math.max(p[0], q[0]) <= a || Math.min(p[0], q[0]) >= c || Math.max(p[1], q[1]) <= b || Math.min(p[1], q[1]) >= d) continue;
-      parts = parts.flatMap((part) => split(part, p, q));
-    }
-    for (const part of parts) {
-      const n = part.length, area = owner(part.reduce((sum, p) => sum + p[0], 0) / n, part.reduce((sum, p) => sum + p[1], 0) / n);
-      if (area && !area.house) pieces.push({area, points:part});
+  // Every slanted edge used to be checked for every tiny cell, including
+  // distant terraces. Filter one row at a time using the same strict overlap
+  // tests, then clip in the original edge order. Grid and subdivision stay exact.
+  for (let j = 1; j < zs.length; j++) {
+    const b=zs[j-1],d=zs[j],near=slant.filter(edge=>edge.maxZ>b&&edge.minZ<d);
+    for (let i = 1; i < xs.length; i++) {
+      const a=xs[i-1],c=xs[i];
+      let parts=[boxPoints([a,b,c,d])];
+      for (const {p,q,minX,maxX} of near) {
+        if(maxX<=a||minX>=c)continue;
+        parts=parts.flatMap(part=>split(part,p,q));
+      }
+      for (const part of parts) {
+        const n = part.length, area = owner(part.reduce((sum, p) => sum + p[0], 0) / n, part.reduce((sum, p) => sum + p[1], 0) / n);
+        if (area && !area.house) pieces.push({area, points:part});
+      }
     }
   }
   return pieces;

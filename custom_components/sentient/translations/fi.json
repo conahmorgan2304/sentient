@@ -1666,7 +1666,7 @@
     },
     "tidy_memories": {
       "name": "Siistit muistot",
-      "description": "Yhdistä kaksoiskappaleet ja pudota hölynpöly muistista nyt (suorittaa myös joka sunnuntai-ilta)."
+      "description": "Poista identtiset kotimuistojen kopiot paikallisesti ja ehdota epävarmoja osumia tarkistettavaksi (suoritetaan myös joka sunnuntai-ilta)."
     },
     "forget_routine": {
       "name": "Poista opittu rutiini",
