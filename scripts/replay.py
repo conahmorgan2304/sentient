@@ -9,6 +9,7 @@ compared.
   python scripts/replay.py bench DAY.json [DAY2.json ...] --old v1.5.11 [--new HEAD|WORKTREE] [--report out.md]
   python scripts/replay.py run DAY.json --out result.json [--ref v1.5.11]
   python scripts/replay.py compare OLD.json NEW.json [--live DAY.json]
+  Add --aggregate-only to bench or compare for shareable counts without private replay text.
 
 `bench` exits 1 when the new version is worse on a measure that can only be bad: repeats, claims that it did
 something, unhandled errors, or noticeably more AI requests. Changed announcements are listed for a person to
@@ -153,6 +154,31 @@ def compare(old: dict, new: dict, live: dict | None = None) -> tuple[str, list[s
     return "\n".join(lines), worse
 
 
+def aggregate_report(pairs: list[tuple[dict, dict]]) -> tuple[str, bool]:
+    """Only fixed numeric totals, no source text, reasons, refs, paths or timestamps.
+
+    Still check every individual replay for regressions: totals could otherwise
+    conceal a missing protected alert on one day.
+    """
+    old, new = Counter(), Counter()
+    failed = 0
+    for before, after in pairs:
+        for totals, result in ((old, before), (new, after)):
+            totals.update({key: value for key, value in measures(result).items()
+                           if key != "held, by reason" and type(value) is int})
+        failed += bool(compare(before, after)[1])
+    keys = ("spoken", "sent to phones", "held back", "only noted", "repeats within 3 h",
+            "claims it did something", "AI requests", "device actions")
+    lines = ["## Aggregate replay benchmark", "",
+             f"Replayed periods: {len(pairs)}", "", "| Measure | Before | After |",
+             "| --- | ---: | ---: |"]
+    lines += [f"| {key} | {old[key]} | {new[key]} |" for key in keys]
+    lines += ["", f"Periods with a regression: {failed}",
+              "Replay data only; these counts do not establish real-world accuracy or billed savings. "
+              "Review changed announcements privately before treating fewer alerts as an improvement."]
+    return "\n".join(lines), bool(failed)
+
+
 # ----- command line ----------------------------------------------------------------------------------------------
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -163,6 +189,7 @@ def main() -> int:
     b.add_argument("--new", default="WORKTREE")
     b.add_argument("--report", type=Path)
     b.add_argument("--keep", action="store_true", help="keep each version's full result (decisions, speech, phones)")
+    b.add_argument("--aggregate-only", action="store_true", help="shareable numeric totals; omit private replay details")
     r = sub.add_parser("run")
     r.add_argument("day", type=Path)
     r.add_argument("--out", type=Path, required=True)
@@ -171,26 +198,53 @@ def main() -> int:
     c.add_argument("old", type=Path)
     c.add_argument("new", type=Path)
     c.add_argument("--live", type=Path)
+    c.add_argument("--aggregate-only", action="store_true", help="omit private replay details")
     args = p.parse_args()
+    if args.cmd == "bench" and args.aggregate_only and args.keep:
+        p.error("--aggregate-only cannot be combined with --keep")
+    if args.cmd == "compare" and args.aggregate_only and args.live:
+        p.error("--aggregate-only compares before and after replay counts, not raw live details")
 
     if args.cmd == "run":
         run(args.day, args.out, args.ref)
         return 0
     if args.cmd == "compare":
+        if args.aggregate_only:
+            try:
+                before, after = json.loads(args.old.read_text()), json.loads(args.new.read_text())
+                text, failed = aggregate_report([(before, after)])
+            except (OSError, ValueError, TypeError, KeyError):
+                print("The recorded comparison could not be read. No aggregate report was generated.", file=sys.stderr)
+                return 1
+            print(text)
+            return 1 if failed else 0
+        before, after = json.loads(args.old.read_text()), json.loads(args.new.read_text())
         live = json.loads(args.live.read_text()) if args.live else None
-        text, worse = compare(json.loads(args.old.read_text()), json.loads(args.new.read_text()), live)
+        text, worse = compare(before, after, live)
         print(text)
         return 1 if worse else 0
     work = Path(tempfile.mkdtemp(prefix="sentient-bench-"))
     sections, failed = [f"## Replay benchmark: {args.old} → {args.new}", ""], False
-    for day in args.days:
-        old = run(day, work / f"{day.stem}.old.json", args.old)
-        new = run(day, work / f"{day.stem}.new.json", args.new)
-        live = json.loads(day.read_text())
-        text, worse = compare(old, new, live if live.get("decisions") else None)
-        sections += [text, ""]
-        failed |= bool(worse)
-    report = "\n".join(sections)
+    pairs = []
+    try:
+        for day in args.days:
+            old = run(day, work / f"{day.stem}.old.json", args.old)
+            new = run(day, work / f"{day.stem}.new.json", args.new)
+            if args.aggregate_only:
+                pairs.append((old, new))
+                continue
+            live = json.loads(day.read_text())
+            text, worse = compare(old, new, live if live.get("decisions") else None)
+            sections += [text, ""]
+            failed |= bool(worse)
+        report, failed = aggregate_report(pairs) if args.aggregate_only else ("\n".join(sections), failed)
+    except (SystemExit, OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError):
+        if not args.aggregate_only:
+            raise
+        # A traceback or failed replay log may contain private fixture data.
+        shutil.rmtree(work, ignore_errors=True)
+        print("A replay failed. No aggregate report was generated; inspect the private run locally.", file=sys.stderr)
+        return 1
     print(report)
     if args.keep:
         print(f"\nFull results: {work}")

@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.47.1": [
+        "Settings are simpler, evidence stays within its time window, unavailable devices are not offered, and document citations and self-tests are checked more carefully.",
+    ],
     "2.47.0": [
         "Local AI can practise with verified recorded stories and briefings without extra cloud calls, and daily trial allowances survive model changes.",
     ],

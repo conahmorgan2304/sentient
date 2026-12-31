@@ -1207,12 +1207,9 @@
     // ---------- settings ----------
     async _openSettings() {
       this._drawSide();
-      this._loadMemories();
-      this._loadSpots();
-      this._loadMotion();
-      this._loadMutes(true);
-      this._loadShortcuts();
-      ["alarms", "schedules", "offers", "announce", "checks", "autooff", "rules"].forEach((k) => this._loadItems(k));
+      // The Settings front page needs the settings schema, not a fresh copy
+      // of every private memory, camera spot and routine. Their own editors
+      // and managing tabs already load these records when actually opened.
       if (this._settings && !this._dirty) this._drawBody();
       // Always asked for again: a setting may have been changed by voice, on another screen or by an undo since,
       // and a failed load (Home Assistant restarting) is tried again rather than remembered.
@@ -1470,7 +1467,9 @@
       } else {
         let section = "";
         const simple = data.simple_settings && !this._showAll;
-        html = menus.filter((m) => !simple || m[0] === "essentials").map(([sec, mid, icon, title, ids]) => {
+        // An advanced page reached from search or a direct link remains
+        // navigable even while the rest of the optional menus are collapsed.
+        html = menus.filter((m) => !simple || m[0] === "essentials" || m === mine).map(([sec, mid, icon, title, ids]) => {
           const list = ids.filter((id) => pages[id]);
           if (!list.length) return "";
           const open = this._openMenus.has(mid);
@@ -1484,7 +1483,7 @@
             <div class="mi">${list.map((id) => item(id)).join("")}</div></div>`;
         }).join("");
       }
-      if (!q && data.simple_settings) {
+      if (!q && data.simple_settings && this._group !== "home") {
         html += this._showAll ? `<button class="btn ghost wizbtn" data-act="showless">SHOW LESS</button>`
           : `<button class="btn ghost wizbtn" data-act="showall"><ha-icon icon="mdi:plus-circle-outline"></ha-icon>SHOW EVERYTHING</button>`;
       }
@@ -1552,6 +1551,7 @@
       if (!body) return;
       const pages = this._pages(), menus = this._menus(pages), data = (this._settings && this._settings.data) || {};
       const doc = this._doc;
+      const simple = data.simple_settings && !this._showAll;
       const card = ([sec, mid, icon, title, ids]) => {
         const list = ids.filter((id) => pages[id]);
         if (!list.length) return "";
@@ -1569,7 +1569,10 @@
           <button class="hc act" data-act="group" data-id="doctor"><ha-icon icon="mdi:stethoscope"></ha-icon><span><b>Setup doctor</b><i>${doc ? (doc.status === "ok" ? "All good" : `${doc.rows.filter((r) => r.status === "warn" || r.status === "bad").length} to look at`) : "Check the setup and what to fix"}</i></span></button>
           <button class="hc act" data-act="group" data-id="backup"><ha-icon icon="mdi:backup-restore"></ha-icon><span><b>Backup</b><i>Download or restore everything</i></span></button></div>
         <div class="hsec">Essentials</div><div class="hgrid">${menus.filter((m) => m[0] === "essentials").map(card).join("")}</div>
-        <div class="hsec">Optional features</div><div class="hgrid">${menus.filter((m) => m[0] === "extras").map(card).join("")}</div>
+        <div class="hsec">Optional features</div>
+        ${simple ? "" : `<div class="hgrid">${menus.filter((m) => m[0] === "extras").map(card).join("")}</div>`}
+        ${data.simple_settings ? `<div class="hrow"><button class="hc act" data-act="${simple ? "showall" : "showless"}"><ha-icon icon="mdi:${simple ? "plus-circle-outline" : "minus-circle-outline"}"></ha-icon><span><b>${simple ? "SHOW EVERYTHING" : "SHOW LESS"}</b></span></button></div>` : ""}
+        ${pages.features || pages.usage ? `<div class="hrow">${["features", "usage"].filter(id => pages[id]).map(id => `<button class="hc act" data-act="goto" data-id="${esc(id)}"><ha-icon icon="${esc(pages[id][0])}"></ha-icon><span><b>${esc(pages[id][1])}</b><i>${esc(pages[id][2])}</i></span></button>`).join("")}</div>` : ""}
         <div class="hsec">Kept on their own tabs</div><div class="hgrid">${tabs.map(([tab, icon, name]) => `<button class="hc" data-act="hometab" data-id="${tab}"><ha-icon icon="${icon}"></ha-icon><span><b>${name} tab</b><i>${esc(ON_TABS[tab].filter((id) => pages[id]).map((id) => pages[id][1]).join(" · "))}</i></span><ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>`).join("")}</div>
         ${this._hass.user?.is_admin ? `<div class="hsec">Recent changes</div><div id="shist" class="card shist">${this._historyRows()}</div>` : ""}
         ${this._settingsErr ? `<div class="note">${esc(this._settingsErr)}</div>` : ""}`;
@@ -5608,7 +5611,18 @@
       }
       else if (act === "privrun") this._drawPrivacy(true);
       else if (act === "userun") this._drawUsage(true);
-      else if (act === "showall" || act === "showless") { this._showAll = act === "showall"; this._drawSide(); }
+      else if (act === "showall" || act === "showless") {
+        const fromHome = !!el.closest("#body");
+        this._showAll = act === "showall";
+        this._drawSide();
+        if (this._group === "home" && !this._host) {
+          this._drawHome();
+          // The former button was replaced. Keep keyboard focus on its new
+          // counterpart rather than dropping it to the document body.
+          const replacement = this.shadowRoot.getElementById("body")?.querySelector(`[data-act="${this._showAll ? "showless" : "showall"}"]`);
+          if (replacement && fromHome) replacement.focus({ preventScroll: true });
+        }
+      }
       else if (act === "privforget") {
         if (!confirmT("Forget everything Sentient kept from the last 48 hours — the timeline, conversations, visitors, clip descriptions, faces seen, new memories (not pinned ones) and this record? It can't recall what was already sent to an AI service.")) return;
         this._hass.callWS({ type: "sentient/privacy/forget", hours: 48 }).then((r) => {

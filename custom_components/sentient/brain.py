@@ -909,8 +909,9 @@ class Brain:
             out["note"] = "Nothing recorded for that in the ledger (it only knows changes since it was switched on)."
         return out
 
-    async def async_root_cause(self, what: str, allowed: Callable[[str], bool] | None = None) -> dict[str, Any]:
-        """Investigate exactly one permitted device; correlation is not proof of cause."""
+    async def async_root_cause(self, what: str, allowed: Callable[[str], bool] | None = None, *,
+                               bounds: tuple[float, float] | None = None) -> dict[str, Any]:
+        """Investigate one permitted device's latest change in the requested window."""
         if self.ledger is None or not self.ledger.enabled:
             return {"error": "The house ledger is switched off (Settings → Memory & learning)."}
         from homeassistant.helpers import area_registry as ar, device_registry as dr
@@ -948,11 +949,13 @@ class Brain:
             # Do not guess a target, or name inaccessible alternatives.
             return {"error": "Which specific device would you like me to investigate?", "needs_clarification": True}
         target = entities[0]
-        last = await self.ledger.async_changes(entities=[target], limit=1)
+        last = await self.ledger.async_changes(entities=[target], limit=1,
+                                               **({"since": bounds[0], "until": bounds[1]} if bounds else {}))
         if not eligible(target):
             return {"error": "That device is no longer available to investigate."}
         if not last:
-            return {"error": "No recorded changes for that device yet."}
+            return {"error": "No recorded changes for that device in the requested period." if bounds
+                    else "No recorded changes for that device yet."}
         row = last[0]
         private_areas = private_area_names()
 
@@ -983,6 +986,8 @@ class Brain:
             verdict += " An earlier related report went offline; this is a possible lead, not proof of the cause."
         return {"device": row.get("name") or target, "last_change": describe_evidence(row),
                 "when": _local(row["ts"]).strftime("%a %d %b %H:%M"),
+                **({"window_start": dt_util.utc_from_timestamp(bounds[0]).isoformat(),
+                    "window_end": dt_util.utc_from_timestamp(bounds[1]).isoformat()} if bounds else {}),
                 "conclusion": verdict, "attribution": attribution["kind"], "timeline_before": list(reversed(related)),
                 "limits": "Nearest relevant retained, permitted changes in the hour before this report. "
                           "Missing or sampled records and unlinked contexts cannot prove the cause or rule out other events."}

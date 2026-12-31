@@ -1,4 +1,6 @@
 {
+ "Settings are simpler, evidence stays within its time window, unavailable devices are not offered, and document citations and self-tests are checked more carefully.": "সেটিংস আরও সরল, প্রমাণ নির্ধারিত সময়সীমায় থাকে, অনুপলব্ধ ডিভাইসের প্রস্তাব দেওয়া হয় না, এবং নথির উদ্ধৃতি ও স্বপরীক্ষা আরও সতর্কভাবে যাচাই করা হয়।",
+ "I can't do that with the devices available.": "উপলব্ধ ডিভাইস দিয়ে আমি তা করতে পারব না।",
  "Local AI can practise with verified recorded stories and briefings without extra cloud calls, and daily trial allowances survive model changes.": "স্থানীয় এআই অতিরিক্ত ক্লাউড কল ছাড়াই যাচাই করা রেকর্ড করা গল্প ও ব্রিফিং দিয়ে অনুশীলন করতে পারে, এবং মডেল বদলালেও দৈনিক পরীক্ষার সীমা বজায় থাকে।",
  "Memory check-ups keep alternative weekdays for review, and the Story of the Day preserves recorded events and delivery evidence.": "স্মৃতি পর্যালোচনায় বিকল্প বারগুলি যাচাইয়ের জন্য রাখা হয়, আর দিনের গল্প রেকর্ড করা ঘটনা ও বার্তা পৌঁছানোর প্রমাণ সংরক্ষণ করে।",
  "Briefings respect permitted devices, daily digests keep held alerts accurate, and local AI can practise with checked facts.": "ব্রিফিং অনুমোদিত ডিভাইসকে সম্মান করে, দৈনিক সারাংশ স্থগিত সতর্কতা সঠিক রাখে এবং লোকাল এআই যাচাই করা তথ্য দিয়ে অনুশীলন করতে পারে।",

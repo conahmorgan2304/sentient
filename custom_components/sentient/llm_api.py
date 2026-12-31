@@ -1756,9 +1756,11 @@ class RootCauseTool(_Tool):
         "caused it, and what changed on the same device and in the same room in the hour before (including anything "
         "that went offline). Use for 'why is the heating off?', 'why did the light come on?', 'what happened to the "
         "kettle?'. If the result needs clarification, ask which exact device. Report the conclusion and its limits; "
-        "a time-correlated request or missing origin is not proof of cause."
+        "a time-correlated request or missing origin is not proof of cause. Give hours to restrict the last change "
+        "to the requested recent period."
     )
-    parameters = vol.Schema({vol.Required("what"): cv.string})
+    parameters = vol.Schema({vol.Required("what"): cv.string,
+                             vol.Optional("hours"): vol.All(vol.Coerce(float), vol.Range(min=0.25, max=72))})
 
     async def async_call(self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext) -> JsonObjectType:
         brain = _brain(hass)
@@ -1767,8 +1769,12 @@ class RootCauseTool(_Tool):
         if _household_private(hass, llm_context):
             return {"error": "Household history isn't shared with guests or in a private room."}
         readable = await _history_read_permission(hass, llm_context)
+        hours = tool_input.tool_args.get("hours")
+        now = dt_util.utcnow().timestamp()
+        bounds = (now - float(hours) * 3600, now) if hours is not None else None
         return await brain.async_root_cause(
-            tool_input.tool_args["what"], lambda eid: not _household_private(hass, llm_context) and readable(eid))
+            tool_input.tool_args["what"], lambda eid: not _household_private(hass, llm_context) and readable(eid),
+            **({"bounds": bounds} if bounds else {}))
 
 
 class WarningsTool(_Tool):
@@ -3669,10 +3675,25 @@ class TimelineTool(_Tool):
         if rt is None:
             return {"error": "Sentient is not loaded"}
         from .voice_id import private_history
+        from .conversation_quality import TURN
+        from homeassistant.auth.permissions.const import POLICY_READ
 
-        if private_history(rt, llm_context.device_id):
+        satellite = (TURN.get(None) or {}).get("history_satellite")
+        def private():
+            return _runtime(hass) is not rt or private_history(rt, llm_context.device_id, satellite_id=satellite)
+
+        if private():
             return {"error": "Household history is private for this request."}
-        hours = max(0.5, min(72.0, float(tool_input.tool_args.get("hours", 12))))
+        # The Timeline contains free-text announcements, not a complete
+        # entity-scope manifest. A restricted account must use the individually
+        # permission-checked ledger/Recorder/camera evidence instead.
+        user_id = getattr(llm_context.context, "user_id", None)
+        if user_id:
+            user = await hass.auth.async_get_user(user_id)
+            if (private() or user is None or not user.is_active
+                    or not user.permissions.access_all_entities(POLICY_READ)):
+                return {"error": "The household timeline is not available to this account; use permitted device history."}
+        hours = max(0.25, min(72.0, float(tool_input.tool_args.get("hours", 12))))
         kinds = tool_input.tool_args.get("kinds") or list(self._default_kinds)
         items = rt.timeline.since(hours, kinds, 40)
         from .watches import local_when
@@ -4296,11 +4317,12 @@ class UnifiedEvidenceTool(_Tool):
             return None
 
         # Reuse the existing tools rather than circumventing their policy.
-        await read("timeline", TimelineTool(), {"hours": hours})
+        # Held and unsaid observations matter to a causal investigation too.
+        await read("timeline", TimelineTool(), {"hours": hours, "kinds": [*TimelineTool._default_kinds, "held", "noticed"]})
         if getattr(rt, "brain", None) is not None and rt.brain.on("house_ledger"):
             await read("ledger", HistoryTool(), {"hours": hours, **({"what": what} if what else {})})
             if what and args.get("explain"):
-                await read("root_cause", RootCauseTool(), {"what": what})
+                await read("root_cause", RootCauseTool(), {"what": what, "hours": hours})
         else:
             sources["ledger"] = {"available": False, "reason": "house ledger disabled"}
         if error := await access_error():
@@ -4362,6 +4384,14 @@ class UnifiedEvidenceTool(_Tool):
             await read("camera_activity", CameraActivityTool(), {"camera": camera, "hours": hours})
         else:
             sources["camera_activity"] = {"available": False, "reason": "no camera selected"}
+        # An awaited camera lookup can outlive permission changes to a
+        # previously read Recorder entity. Recheck exact permitted scope.
+        recorder = sources.get("recorder", {})
+        if recorder.get("available") and "entities" in recorder:
+            current = set(readable_matches(await _entity_read_permission(hass, llm_context.context)))
+            records = recorder["entities"]
+            if not set(records) <= current:
+                sources["recorder"] = {"available": False, "reason": "entity read access changed"}
         # Do not deliver accumulated evidence after the account or privacy
         # policy has changed while a source was being read.
         if error := await access_error():

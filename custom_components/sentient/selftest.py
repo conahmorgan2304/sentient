@@ -337,6 +337,35 @@ def numbers(text: str) -> list[float]:
     return out
 
 
+def numeric_reading(answer: str, expected: float, tolerance: float, unit: str = "") -> bool | None:
+    """Do not pass a reading just because the expected number appears somewhere.
+
+    A reply mixing a correct value with a conflicting value is unverified,
+    not evidence that the current reading was answered correctly. Explicit
+    incompatible units are rejected rather than silently interpreting them.
+    """
+    expected_unit = str(unit).casefold()
+    if expected_unit in ("", "°c", "c", "°f", "f"):
+        wrong = (r"\b(?:celsius|centigrade)\b|°\s*c\b" if expected_unit in ("°f", "f")
+                 else r"\bfahrenheit\b|°\s*f\b")
+        if re.search(wrong, answer, re.I):
+            return False
+    else:
+        # Energy questions request the meter's own unit. A number in a
+        # different unit is not proof, even when the digits match.
+        used = {u.casefold() for u in re.findall(r"(?<![a-z])(?:kwh|mwh|gwh|wh|kj|mj|gj|j)(?![a-z])", answer, re.I)}
+        for prefix, letter in (("kilo", "k"), ("mega", "m"), ("giga", "g"), ("", "")):
+            if re.search(rf"\b{prefix}watt[ -]?hours?\b", answer, re.I):
+                used.add(letter + "wh")
+        if used and expected_unit in {"kwh", "mwh", "gwh", "wh", "kj", "mj", "gj", "j"} and used != {expected_unit}:
+            return False
+    values = numbers(answer)
+    matches = [abs(value - expected) <= tolerance for value in values]
+    if not any(matches):
+        return False
+    return True if all(matches) else None
+
+
 HOURS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
          "ten": 10, "eleven": 11, "twelve": 12, "midnight": 12, "midday": 12, "noon": 12}
 PAST_TO = re.compile(r"\b(quarter|half|[a-z]+(?:[ -][a-z]+)?|\d{1,2})(?: minutes?)? (past|to) ([a-z]+|\d{1,2})\b", re.I)
@@ -745,31 +774,34 @@ class SelfTest:
 
         # Additional bounded household checks: one real thermostat and one
         # real energy sensor where a current numeric reading is available.
+        from .evidence import current_report
+
         climates = [c for c in hass.states.async_all("climate")
-                    if c.state not in ("unknown", "unavailable")
-                    and self._exposed(c.entity_id)
-                    and isinstance(c.attributes.get("current_temperature"), (int, float))
+                    if current_report(c, now) and self._exposed(c.entity_id)
+                    and type(c.attributes.get("current_temperature")) in (int, float)
                     and math.isfinite(c.attributes["current_temperature"])]
         if climates:
             heating = climates[0]
+            temp_unit = str(hass.config.units.temperature_unit)
 
             def heating_check():
                 state = hass.states.get(heating.entity_id)
-                value = state.attributes.get("current_temperature") if state and self._exposed(heating.entity_id) else None
+                value = (state.attributes.get("current_temperature") if self._exposed(heating.entity_id)
+                         and current_report(state, dt_util.utcnow()) else None)
 
                 def check(answer):
-                    if not isinstance(value, (int, float)) or not math.isfinite(value):
-                        return bool(DOESNT_KNOW.search(answer)), "temperature unavailable"
-                    return any(abs(n - value) <= 0.5 for n in numbers(answer)), f"about {float(value)} degrees"
+                    if type(value) not in (int, float) or not math.isfinite(value):
+                        return None, "temperature reading unavailable"
+                    return numeric_reading(answer, value, 0.5, temp_unit), f"about {float(value)} {temp_unit}"
 
                 return check
 
-            out.append(Question("heating current", f"What is the current temperature at the {heating.name}?",
+            out.append(Question("heating current", f"What is the current temperature at the {heating.name} in {temp_unit}?",
                                 heating_check(), "heating", heating_check))
 
         energy_sensors = [e for e in hass.states.async_all("sensor")
                           if e.attributes.get("device_class") == "energy"
-                          and self._exposed(e.entity_id) and e.state not in ("unknown", "unavailable")]
+                          and self._exposed(e.entity_id) and current_report(e, now)]
         for sensor in energy_sensors:
             try:
                 amount = float(sensor.state)
@@ -778,18 +810,21 @@ class SelfTest:
             if not math.isfinite(amount):
                 continue
             units = str(sensor.attributes.get("unit_of_measurement") or "")
+            if not units:
+                continue
 
             def energy_check(entity_id=sensor.entity_id, unit=units):
                 state = hass.states.get(entity_id)
                 try:
-                    want = float(state.state) if state and self._exposed(entity_id) else math.nan
-                except ValueError:
+                    want = (float(state.state) if self._exposed(entity_id) and current_report(state, dt_util.utcnow())
+                            and state.attributes.get("unit_of_measurement") == unit else math.nan)
+                except (TypeError, ValueError):
                     want = math.nan
 
                 def check(answer):
                     if not math.isfinite(want):
-                        return bool(DOESNT_KNOW.search(answer)), "energy reading unavailable"
-                    return any(abs(n - want) <= max(0.1, abs(want) * 0.02) for n in numbers(answer)), f"about {want} {unit}"
+                        return None, "energy reading unavailable"
+                    return numeric_reading(answer, want, max(0.1, abs(want) * 0.02), unit), f"about {want} {unit}"
 
                 return check
 

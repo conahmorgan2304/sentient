@@ -73,8 +73,8 @@ def pick(files: list[str], question: str, name: str | None = None) -> str | None
         s = (same_title, shared, len(want & _words(directory)))
         if s > score:
             best, score = f, s
-        elif s == score and best and os.path.splitext(os.path.basename(best))[0].casefold() == title.casefold():
-            best = None  # same filename and the question did not distinguish their folders
+        elif s == score:
+            best = None  # equal evidence is not permission to pick the alphabetically first document
     return best
 
 
@@ -115,6 +115,40 @@ PAGES_PROMPT = (
 )
 
 
+# Validate explicit numeric references against the actual extracted pages,
+# including lists and ranges. Membership is not proof of semantic correctness.
+_NUMERIC_CITE = re.compile(r"\b(pages?|sections?|p{1,2}\.)\s*(\d+(?:\s*(?:[-–—]|to|,|and|or)\s*\d+)*)", re.I)
+_CITE_TOKEN = re.compile(r"\d+|[-–—]|to", re.I)
+
+
+def _citation_check(answer: str, found: list[str]) -> bool | None:
+    available = {(label.split()[0].casefold(), int(label.split()[1]))
+                 for label in found if re.fullmatch(r"(?:page|section) \d{1,6}", label, re.I)}
+    seen = False
+    for match in _NUMERIC_CITE.finditer(answer):
+        seen = True
+        unit = "section" if match[1].casefold().startswith("section") else "page"
+        tokens = _CITE_TOKEN.findall(match[2])
+        previous = None
+        ranged = False
+        for token in tokens:
+            if not token.isdigit():
+                ranged = True
+                continue
+            if len(token) > 6:
+                return False
+            number = int(token)
+            if ranged and previous is not None:
+                if number < previous or number - previous > len(available):
+                    return False
+                if any((unit, page) not in available for page in range(previous, number + 1)):
+                    return False
+            elif (unit, number) not in available:
+                return False
+            previous, ranged = number, False
+    return True if seen else None
+
+
 async def async_answer(hass: HomeAssistant, rt: Any, question: str, name: str | None = None) -> dict[str, Any]:
     options = rt.options
     if not options.get(CONF_MANUALS):
@@ -138,8 +172,12 @@ async def async_answer(hass: HomeAssistant, rt: Any, question: str, name: str | 
         except Exception:  # noqa: BLE001
             hits = []
         if chosen is None and not name and hits:
-            chosen = hits[0]["file"]  # no name matched: the document whose pages answer it best
-            hits = [h for h in hits if h["file"] == chosen]
+            leaders = {h["file"] for h in hits if h.get("rank") == hits[0].get("rank")}
+            if len(leaders) == 1:
+                chosen = hits[0]["file"]  # no name matched: the document whose pages best match it
+                hits = [h for h in hits if h["file"] == chosen]
+            else:
+                hits = []  # tied documents remain ambiguous
     local = bool(options.get(CONF_MANUALS_LOCAL, True))
     if chosen is None and not name and local:
         # An unmatched filename can still contain the requested text. This
@@ -165,7 +203,20 @@ async def async_answer(hass: HomeAssistant, rt: Any, question: str, name: str | 
                 doc=doc, question=question, unit=unit, pages=quoted)})
             answer = str((resp or {}).get("data") or "").strip()
             if answer and "NOT_HERE" not in answer:
-                return {"document": doc, "answer": answer, "pages": found}
+                citation = _citation_check(answer, found)
+                if citation is False:
+                    passage = best_in(hits[0]["body"], question) or hits[0]["body"][:500]
+                    return {"document": doc, "passage": passage, "where": found[0], "pages": found,
+                            "citation_checked": False, "verified_answer": False,
+                            "instruction": "The model cited a page or section not supplied to it, so its answer "
+                                           "could not be checked. Give only this quoted closest passage and its "
+                                           "recorded location, and say the answer is unverified. Never guess."}
+                # A valid reference identifies supplied material, not a proven
+                # answer; a missing or named citation is explicitly unchecked.
+                return {"document": doc, "answer": answer, "pages": found,
+                        "citation_checked": citation is True, "verified_answer": False,
+                        **({"instruction": "These locations were retrieved, but the answer's citation was not verified."}
+                           if citation is None else {})}
         except AIUnavailable as err:
             passage = best_in(hits[0]["body"], question) or hits[0]["body"][:500]
             return {"document": doc, "passage": passage, "where": found[0], "ai_unavailable": True,

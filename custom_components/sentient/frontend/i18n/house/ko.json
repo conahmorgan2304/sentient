@@ -1,4 +1,6 @@
 {
+ "Settings are simpler, evidence stays within its time window, unavailable devices are not offered, and document citations and self-tests are checked more carefully.": "설정이 간소화되고 증거는 지정된 시간 범위에 유지되며, 사용할 수 없는 기기는 제안되지 않고 문서 인용 및 자체 시험을 더 세심하게 확인합니다.",
+ "I can't do that with the devices available.": "사용 가능한 기기로는 그 작업을 할 수 없습니다.",
  "Local AI can practise with verified recorded stories and briefings without extra cloud calls, and daily trial allowances survive model changes.": "로컬 AI는 추가 클라우드 호출 없이 검증된 기록 이야기와 브리핑으로 연습할 수 있으며, 모델 변경 후에도 일일 시험 한도가 유지됩니다.",
  "Memory check-ups keep alternative weekdays for review, and the Story of the Day preserves recorded events and delivery evidence.": "메모리 점검은 검토할 대체 요일을 유지하고, 오늘의 이야기는 기록된 이벤트와 전달 증거를 보존합니다.",
  "Briefings respect permitted devices, daily digests keep held alerts accurate, and local AI can practise with checked facts.": "브리핑은 허용된 기기를 존중하고, 일일 요약은 보류된 알림을 정확히 기록하며, 로컬 AI는 확인된 사실로 연습할 수 있습니다.",
