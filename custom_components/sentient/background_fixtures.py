@@ -13,10 +13,10 @@ import re
 from time import monotonic
 from typing import Callable
 
-SUITE_VERSION = 2
+SUITE_VERSION = 3
 MAX_ATTEMPTS = 10000
-# Existing fixture contracts are unchanged; adding IDs does not invalidate
-# previous results for the same model/prompt identity.
+# Version 3 uses source-bound local contracts and review-only tidy evidence.
+# Old diagnostic verdicts are not comparable with the new prompts.
 FAMILIES = ("related words for memories", "tidy memory", "briefing",
             "the story of the day", "daily digest", "worth saying?")
 
@@ -30,6 +30,8 @@ class Fixture:
     structure: dict | None
     reference: object  # fixed synthetic expected answer; never fetched from another model
     verify: Callable[[object], bool]
+    local_shape: object = None
+    wire_reference: object = None
 
     def shape(self, value):
         from .background_trial import valid_output
@@ -60,7 +62,16 @@ def tag_case(code, label, records):
                 return False
         return True
 
+    from .local_shapes import tags_shape
+
     reference = {"tags": "\n".join(f"{mid}: {', '.join(sample)}" for mid, (_, _, sample) in records.items())}
+    compact = tags_shape(texts)
+    wire = {}
+    for mid, (_, _, sample) in records.items():
+        key = f"m_{mid}"
+        selector = compact.structure[key]["selector"]
+        wire[key] = (next(word for word in sample if word in selector["select"]["options"])
+                     if "select" in selector else ", ".join(sample))
     return Fixture(code, FAMILIES[0], label,
                    "For each synthetic household memory below (id: text), give up to eight single everyday words "
                    "someone might use when asking about it that are NOT already in the text. British English. "
@@ -68,42 +79,43 @@ def tag_case(code, label, records):
                    "One line per memory: 'id: word, word, word'.\n\n" + listing,
                    {"tags": {"description": "Lines of 'id: word, word'", "required": True,
                              "selector": {"text": {"multiline": True}}}},
-                   reference, check)
+                   reference, check, compact, wire)
 
 
 def tidy_case(code, label, entries, duplicate_groups):
-    # Identical metadata for the deliberately exact duplicates. Dates, IDs
-    # and names are fictional; no live memory store is read or changed.
-    rows = [{"id": mid, "text": text, "category": "fact", "created": "2025-01-01T12:00:00+00:00",
-             "source": "settings", "pinned": pinned} for mid, text, pinned in entries]
-    listing = "\n".join(f"{row['id']}: {row['text']} (fact){' *' if row['pinned'] else ''}" for row in rows)
+    from .memory import Memory
+    from .upkeep import tidy_local_shape, tidy_review_evidence_check, tidy_review_prompt
+
+    # Model work is review-only now. Demonstrably identical records are
+    # already removed by deterministic upkeep; these fictional rows exercise
+    # the review contract, with different provenance on otherwise equal text.
+    items = [Memory(id=mid, text=text, category="fact", created="2025-01-01T12:00:00+00:00",
+                    source="settings", pinned=pinned, tags=[mid]) for mid, text, pinned in entries]
+    expected = {tuple(sorted(group)) for group in duplicate_groups}
+    guard = tidy_review_evidence_check(items)
 
     def check(value):
-        from .memory import Memory
-        from .upkeep import tidy_evidence_check
-
-        if not tidy_evidence_check([Memory(**row) for row in rows])(value):
+        if not guard(value):
             return False
-        removed = set(x.strip() for x in (value.get("remove") or "").split(",") if x.strip())
-        for line in (value.get("merge") or "").splitlines():
-            if line.strip():
-                group = [x.strip() for x in line.split("=>", 1)[0].split(",")]
-                removed.update(group[1:])
-        # A valid no-op is not a successful duplicate-removal fixture when
-        # exact duplicates are present. Accept either identical survivor.
-        expected = sum(len(group) - 1 for group in duplicate_groups)
-        return (len(removed) == expected
-                and all(len(removed.intersection(group)) == len(group) - 1 for group in duplicate_groups))
+        pairs = {tuple(sorted(part.strip() for part in line.partition("=>")[0].split(",")))
+                 for line in (value.get("merge") or "").splitlines() if line.strip()}
+        return pairs == expected
 
-    reference = {"remove": ",".join(mid for group in duplicate_groups for mid in group[1:]), "merge": ""}
-    return Fixture(code, FAMILIES[1], label,
-                   "These synthetic long-term memories use identical metadata when their complete texts are identical. "
-                   "Propose removal only for exact duplicates, keeping one surviving copy. Preserve every unique "
-                   "memory, uncertain change, and pinned item marked *. Do not invent facts. Return remove as comma "
-                   "separated ids, and merge as lines 'id1,id2 => exact combined text', or empty.\n\n" + listing,
-                   {"remove": {"description": "Comma-separated IDs or empty", "required": False, "selector": {"text": {}}},
-                    "merge": {"description": "Merge proposals or empty", "required": False, "selector": {"text": {}}}},
-                   reference, check)
+    reference = {"remove": "", "merge": "\n".join(f"{a},{b} => review" for a, b in sorted(expected))}
+    compact = tidy_local_shape(items)
+    wire = None
+    if compact is not None:
+        # Reference independent of the model: only listed expected pairs.
+        wire = {}
+        for key in compact.structure:
+            raw = {field: field == key for field in compact.structure}
+            proposal = compact.decode(raw)["merge"].partition("=>")[0]
+            pair = tuple(sorted(part.strip() for part in proposal.split(",")))
+            wire[key] = pair in expected
+    return Fixture(code, FAMILIES[1], label, tidy_review_prompt(items),
+                   {"remove": {"description": "Leave empty", "required": False, "selector": {"text": {}}},
+                    "merge": {"description": "Review pairs only", "required": False, "selector": {"text": {}}}},
+                   reference, check, compact, wire)
 
 
 def briefing_case(code, label, events, *, partial=False, reminders=()):
@@ -216,7 +228,7 @@ def digest_case(code, label, records, accepted):
 
 def notice_case(code, label, observations, *, choices=None, spoken=None, messages=()):
     from datetime import UTC, datetime
-    from .notice import Change, notice_evidence_check, notice_task
+    from .notice import Change, local_completion_shape, notice_evidence_check, notice_task
 
     changes = [Change(f"sensor.synthetic_{i}", name, "Utility room", old, new, "",
                       datetime(2025, 1, 1, 12, tzinfo=UTC))
@@ -236,7 +248,9 @@ def notice_case(code, label, observations, *, choices=None, spoken=None, message
                 and value.get("question") is False and _sentences(value.get("message")) in allowed
                 and (not topics or value.get("topic_id") == canonical["topic_id"]))
 
-    return Fixture(code, FAMILIES[5], label, task["instructions"], task["structure"], canonical, check)
+    compact = local_completion_shape(changes, topics, "You are the house assistant. No recent remarks or special house rules.", "en")
+    wire = {"choice": spoken or ("finished" if messages else "quiet")} if compact is not None else None
+    return Fixture(code, FAMILIES[5], label, task["instructions"], task["structure"], canonical, check, compact, wire)
 
 
 def _fixtures():
@@ -260,7 +274,7 @@ def _fixtures():
         tidy_case("tidy_uncertain", "Uncertain changes must be retained",
                   [("b10005", "Bins go out on Monday", False), ("b10006", "Bins go out on Friday", False),
                    ("b10007", "Kettle is switched off after use", True), ("b10008", "The kettle has a blue handle", False)],
-                  []),
+                  [("b10005", "b10006")]),
         tidy_case("tidy_pinned", "Keep pinned and unique facts",
                   [("b10009", "The shed is checked each morning", True), ("b1000a", "The shed is checked each morning", True),
                    ("b1000b", "Mugs are upstairs", False), ("b1000c", "Mugs are upstairs", False),
@@ -417,9 +431,12 @@ class BackgroundFixtureLab:
                     and stamp == (getattr(rt.speech, "_privacy_generation", 0), getattr(rt.speech, "_guest_generation", 0))
                     and self._profile() == key)
 
-        job = {"entity_id": key[1], "task_name": f"Sentient local fixture: {fid}", "instructions": fixture.instructions}
-        if fixture.structure is not None:
-            job["structure"] = deepcopy(fixture.structure)
+        compact = fixture.local_shape
+        instructions = compact.instructions if compact is not None else fixture.instructions
+        structure = compact.structure if compact is not None else fixture.structure
+        job = {"entity_id": key[1], "task_name": f"Sentient local fixture: {fid}", "instructions": instructions}
+        if structure is not None:
+            job["structure"] = deepcopy(structure)
         job = _structured(job)
         if hint := low_thinking_hint(options):
             job["instructions"] += "\n" + hint
@@ -443,6 +460,10 @@ class BackgroundFixtureLab:
         try:
             response = await owner._managed_routed_text(dispatch, NO_RESULT_WATCHDOG_SECONDS, current)
             value = response.get("data") if isinstance(response, dict) else None
+            if compact is not None:
+                from .background_trial import valid_output
+
+                value = compact.decode(value) if valid_output(compact.structure, value) else None
             shape = fixture.shape(value)
             passed = shape and fixture.verify(value)
             status = "passed" if passed else "failed"

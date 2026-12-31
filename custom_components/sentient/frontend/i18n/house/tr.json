@@ -1,4 +1,5 @@
 {
+ "Local AI trials use smaller, checked choices for memory and appliance notices without changing live speech or actions.": "Yerel yapay zekâ denemeleri, canlı konuşmayı veya eylemleri değiştirmeden bellek ve cihaz bildirimleri için daha küçük, doğrulanmış seçenekler kullanır.",
  "Asking why a room was cold now says what the heating was set to, for thermostats that don't report when they're firing.": "Bir odanın neden soğuk olduğunu sorduğunuzda, ne zaman çalıştığını bildirmeyen termostatlar için artık ısıtmanın kaça ayarlı olduğu söyleniyor.",
  "Questions about which lights are on now include private rooms, and asking why it was cold in a room also reports the central heating.": "Hangi ışıkların açık olduğuna dair sorular artık özel odaları da kapsıyor; bir odanın neden soğuk olduğu sorulduğunda merkezi ısıtma da bildiriliyor.",
  "held: said something had finished, but the selected device changes did not establish it": "bekletildi: yanıt bir şeyin tamamlandığını söyledi ancak seçilen cihazların durum değişiklikleri bunu doğrulamadı",

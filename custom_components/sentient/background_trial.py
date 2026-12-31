@@ -72,9 +72,9 @@ SMART_FAMILIES = {"overnight reflection", "write up a fault"}
 
 
 @contextmanager
-def evidence_check(kind, check, *, current=None, tag_subset=None):
+def evidence_check(kind, check, *, current=None, tag_subset=None, local_shape=None):
     """Supply an existing caller's local guard, never a field sent to a model."""
-    token = TRIAL_CHECK.set((kind, check, current, tag_subset))
+    token = TRIAL_CHECK.set((kind, check, current, tag_subset, local_shape))
     try:
         yield
     finally:
@@ -701,14 +701,17 @@ class BackgroundTrial:
         hint = low_thinking_hint(options)
         evidence = TRIAL_CHECK.get()
         partial = _tag_subset and kind == "related words for memories"
-        if not isinstance(prompt, str) or len(prompt) + len(hint) + 1 > MAX_PROMPT:
+        # A real local tagging caller can choose a small exact-ID subset even
+        # when the full prompt fits. A partial comparison never earns readiness.
+        subset = (evidence[3] if not partial and kind == "related words for memories"
+                  and evidence and evidence[0] == kind and len(evidence) > 3
+                  and evidence[2] is not None else None)
+        selected = subset(data, result, hint) if callable(subset) else None
+        if (selected is not None or not isinstance(prompt, str)
+                or len(prompt) + len(hint) + 1 > MAX_PROMPT):
             # Only the explicit tag caller can supply a bounded complete
             # subset and exact matching primary lines, and only as diagnostic
             # work. The ordinary paid response remains entirely untouched.
-            subset = (evidence[3] if not partial and kind == "related words for memories"
-                      and evidence and evidence[0] == kind and len(evidence) > 3
-                      and evidence[2] is not None else None)
-            selected = subset(data, result, hint) if callable(subset) else None
             if isinstance(selected, str):
                 self.skip(selected if selected in {"invalid_reference", "alternative_unavailable"} else "long_prompt", kind)
                 return
@@ -720,7 +723,7 @@ class BackgroundTrial:
                     or not valid_format(result) or not callable(check)):
                 self.skip("long_prompt", kind)
                 return
-            evidence = (kind, check, evidence[2], None)
+            evidence = (kind, check, evidence[2], None, evidence[4] if len(evidence) > 4 else None)
             partial = True
         state = owner.hass.states.get(key[1])
         if state is None or state.state == "unavailable":
@@ -813,6 +816,28 @@ class BackgroundTrial:
                "instructions": f"{prompt}\n{hint}" if hint else prompt}
         if not plain_text:
             job["structure"] = deepcopy(data["structure"])
+        # A source-bound small-model contract is different from the primary
+        # wire format. Only a verified local candidate may use it, and the
+        # decoded answer still passes the original shape and evidence guard.
+        shape = None
+        adapter = evidence[4] if evidence and evidence[0] == kind and len(evidence) > 4 else None
+        if callable(adapter):
+            from .background_fixtures import configured_candidate
+            from .ai import JSON_ONLY, _structured
+            from .outside import QUOTED_RULE
+
+            if configured_candidate(owner) == key[1]:
+                try:
+                    shape = adapter(prompt, result)
+                except Exception:  # noqa: BLE001 - diagnostic must never disrupt ordinary work
+                    shape = None
+                if shape is not None:
+                    compact = shape.instructions + "\n\n" + QUOTED_RULE + "\n\n" + JSON_ONLY
+                    if len(compact) + len(hint) + 1 > MAX_PROMPT:
+                        shape = None
+                    else:
+                        job = _structured({**job, "instructions": compact + (f"\n{hint}" if hint else ""),
+                                           "structure": deepcopy(shape.structure)})
         owner._routing_alternative_busy = True
         dispatched = False
 
@@ -890,6 +915,8 @@ class BackgroundTrial:
                 async with asyncio.timeout(NO_RESULT_WATCHDOG_SECONDS):
                     answer = await owner._async_service(job)
                 value = answer.get("data") if isinstance(answer, dict) else None
+                if shape is not None:
+                    value = shape.decode(value) if valid_output(shape.structure, value) else None
                 valid = valid_format(value)
                 if valid and reference is not None and verifier is None:
                     agrees = decision(kind, schema, value) == reference

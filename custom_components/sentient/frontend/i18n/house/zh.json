@@ -1,4 +1,5 @@
 {
+ "Local AI trials use smaller, checked choices for memory and appliance notices without changing live speech or actions.": "本地 AI 测试针对记忆和家电通知采用更小、经过验证的选项，不改变实时语音或操作。",
  "Asking why a room was cold now says what the heating was set to, for thermostats that don't report when they're firing.": "询问房间为什么冷时，对于不报告何时正在加热的温控器，现在会说明供暖的设定温度。",
  "Questions about which lights are on now include private rooms, and asking why it was cold in a room also reports the central heating.": "询问哪些灯开着时，现在会包含私人房间；询问房间为什么冷时，也会报告中央供暖的情况。",
  "held: said something had finished, but the selected device changes did not establish it": "已拦截：回答称某项活动已经完成，但所选设备的状态变化无法证实这一点",

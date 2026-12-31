@@ -1,4 +1,5 @@
 {
+ "Local AI trials use smaller, checked choices for memory and appliance notices without changing live speech or actions.": "स्थानीय एआई परीक्षण स्मृति और उपकरणों की सूचनाओं के लिए छोटे, जाँचे हुए विकल्प इस्तेमाल करते हैं, बिना लाइव बातचीत या कार्रवाइयों को बदले।",
  "Asking why a room was cold now says what the heating was set to, for thermostats that don't report when they're firing.": "कमरे में ठंड क्यों थी पूछने पर, जो थर्मोस्टैट यह नहीं बताते कि वे कब चल रहे हैं, उनके लिए अब बताया जाता है कि हीटिंग किस पर सेट थी।",
  "Questions about which lights are on now include private rooms, and asking why it was cold in a room also reports the central heating.": "अब कौन-सी बत्तियाँ जल रही हैं वाले सवालों में निजी कमरे भी शामिल हैं, और किसी कमरे में ठंड क्यों थी पूछने पर सेंट्रल हीटिंग की जानकारी भी दी जाती है।",
  "held: said something had finished, but the selected device changes did not establish it": "रोका गया: कहा गया कि कुछ पूरा हो चुका है, लेकिन चुने गए उपकरणों की स्थिति में बदलाव से इसकी पुष्टि नहीं हुई",

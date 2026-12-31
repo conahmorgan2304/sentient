@@ -1,4 +1,5 @@
 {
+ "Local AI trials use smaller, checked choices for memory and appliance notices without changing live speech or actions.": "Випробування локального ШІ використовують менші, перевірені варіанти для пам’яті й сповіщень про прилади, не змінюючи мовлення чи дії в реальному часі.",
  "Asking why a room was cold now says what the heating was set to, for thermostats that don't report when they're firing.": "На запитання, чому в кімнаті було холодно, для термостатів, які не повідомляють про нагрівання, тепер називається задана температура опалення.",
  "Questions about which lights are on now include private rooms, and asking why it was cold in a room also reports the central heating.": "Запитання про ввімкнене світло тепер враховують і приватні кімнати, а на запитання, чому в кімнаті було холодно, повідомляється також про центральне опалення.",
  "held: said something had finished, but the selected device changes did not establish it": "утримано: у відповіді стверджувалося, що щось завершилося, але вибрані зміни станів пристроїв цього не підтверджували",

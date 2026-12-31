@@ -24,11 +24,17 @@ def test_each_frozen_fixture_has_deterministic_reference_and_rejects_invalid_res
     assert fixture.shape(fixture.reference)
     assert fixture.verify(fixture.reference), fixture.id
     assert not fixture.shape(None)
+    if fixture.local_shape is not None:
+        from custom_components.sentient.background_trial import valid_output
+
+        assert valid_output(fixture.local_shape.structure, fixture.wire_reference)
+        assert fixture.verify(fixture.local_shape.decode(fixture.wire_reference))
+        assert fixture.local_shape.decode({}) is None
 
 
 @pytest.mark.parametrize(("case", "bad"), [
     ("tags_kitchen", {"tags": "a10001: elephant\na10002: airplane"}),
-    ("tidy_duplicates", {"remove": "", "merge": ""}),  # safe no-op not useful duplicate proof
+    ("tidy_duplicates", {"remove": "", "merge": ""}),  # safe no-op not useful review proof
     ("tidy_uncertain", {"remove": "b10005", "merge": ""}),
     ("briefing_days", "Library return is tomorrow at 10:30. Collect parcel is tomorrow at 08:15."),
     ("briefing_partial", "Gym visit is today at 18:00."),
@@ -75,7 +81,7 @@ async def test_admin_fixture_endpoint_one_local_dispatch_no_primary_or_productio
     ai = rt.ai
     ws = await hass_ws_client(hass)
     fixture = FIXTURES[fixture_id]
-    with patch.object(ai, "_async_service", AsyncMock(return_value={"data": fixture.reference})) as service:
+    with patch.object(ai, "_async_service", AsyncMock(return_value={"data": fixture.wire_reference if fixture.local_shape else fixture.reference})) as service:
         await ws.send_json({"id": 1, "type": "sentient/ai/routing/calibrate", "action": "fixture_status"})
         status = await ws.receive_json()
         assert status["success"] and status["result"]["fixture_lab"]["enabled"]
@@ -237,3 +243,67 @@ async def test_registered_same_model_restart_preserves_calibration_trial_and_old
     assert restored.background_trial.fixture_lab.rows == ai.background_trial.fixture_lab.rows
     assert len(restored.background_trial.fixture_lab.report()["fixtures"]) == len(FIXTURES) == 16
     await restored.async_flush()
+
+
+@pytest.mark.parametrize('bad', [False, True])
+async def test_real_memory_tag_shadow_uses_keyed_choice_never_applies_candidate(hass, bad):
+    from tests.test_background_trial import finish
+
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    register_local(hass, rt)
+    mem = rt.memory.add('The kettle is beside the toaster')
+    calls = []
+
+    async def service(data):
+        calls.append(data)
+        if data['entity_id'] == 'ai_task.main':
+            return {'data': {'tags': f'{mem.id}: brew'}}
+        assert set(data['structure']) == {f'm_{mem.id}'}
+        return {'data': {f'm_{mem.id}': 'invented' if bad else 'tea'}}
+
+    with patch.object(rt.ai, '_async_service', AsyncMock(side_effect=service)):
+        assert (await rt.upkeep.async_tag_memories())['tagged'] == 1
+        await finish(rt.ai)
+    assert len(calls) == 2 and mem.tags == ['brew']
+    row = next(r for r in rt.ai.background_trial.readiness() if r['job'] == 'related words for memories')
+    assert row['samples'] == 1 and row['valid'] == int(not bad)
+    assert not row['eligible_to_serve']
+    assert rt.ai.routing_usage.report()['today']['replaced'] == 0
+
+
+@pytest.mark.parametrize('bad', [False, True])
+async def test_real_notice_shadow_only_selects_grounded_completion(hass, bad):
+    from datetime import UTC, datetime
+
+    from custom_components.sentient.notice import Change
+    from tests.test_background_trial import finish
+
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    register_local(hass, rt)
+    rt.noticer.options = rt.options
+    rt.ai.refresh_provider_identities()
+    now = datetime.now(UTC)
+    iron = Change('sensor.iron', 'Iron Status', 'Kitchen', 'standby', 'heating', '', now)
+    bread = Change('sensor.bread', 'Bread maker', 'Kitchen', 'running', 'done', '', now)
+    topics = {'first': [iron], 'second': [bread]}
+    primary = {'speak': True, 'message': 'The bread maker has finished.', 'question': False, 'topic_id': 'second'}
+    calls = []
+
+    async def service(data):
+        calls.append(data)
+        if data['entity_id'] == 'ai_task.main':
+            return {'data': primary}
+        assert data['structure']['choice']['selector']['select']['options'] == ['quiet', 'second']
+        return {'data': {'choice': 'first' if bad else 'second'}}
+
+    with patch.object(rt.ai, '_async_service', AsyncMock(side_effect=service)):
+        assert await rt.noticer._async_ask_ai([iron, bread], topics=topics) == primary
+        assert rt.ai.background_trial.task is not None, (rt.ai.background_trial.report()["skips"], rt.ai.background_trial.report()["opportunities"], calls)
+        await finish(rt.ai)
+    assert len(calls) == 2
+    row = next(r for r in rt.ai.background_trial.readiness() if r['job'] == 'worth saying?')
+    assert row['samples'] == 1 and row['valid'] == int(not bad)
+    assert not row['eligible_to_serve']
+    assert rt.ai.routing_usage.report()['today']['replaced'] == 0

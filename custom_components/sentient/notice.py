@@ -391,6 +391,61 @@ HELD_KEEP = 20  # changes kept while the AI is down, for the note afterwards
 
 
 
+def local_completion_shape(changes, topics, context, language):
+    """A closed choice for exact ordinary appliance completions in shadow only.
+
+    Other changes still use the ordinary free-text task, including mixed or
+    uncertain events, non-English speech, automation text and safety reports.
+    The local model chooses a known completion or quiet; it cannot word a
+    completion for a started, paused, unrelated or unselected device.
+    """
+    from .local_shapes import LocalShape
+
+    if (language or "en").lower().split("-")[0] != "en":
+        return None
+    multi = topics is not None and len(topics) > 1
+    groups = topics if multi else {"finished": changes}
+    if not groups or any(len(group) != 1 for group in groups.values()):
+        return None
+    choices, rows = {}, []
+    for key, group in groups.items():
+        change = group[0]
+        if isinstance(change, Told) or not change.entity_id.startswith("sensor.") or change.unit:
+            return None
+        evidence = completion_repeat_key(change)
+        if evidence is not None:
+            choices[key] = f"The {evidence[2]} has finished."
+            rows.append(f"{key}: {change.describe()} (confirmed completion)")
+        elif (_subject_name(change.name) in _LITERAL_APPLIANCES | {"iron"}
+              and str(change.new).casefold() in _STARTED_STATES):
+            rows.append(f"{key}: {change.describe()} (started, not a completion)")
+        else:
+            return None
+    if not choices or "quiet" in choices:
+        return None  # no useful closed choice, or a collision with our sentinel
+    instructions = (
+        context + "\n\nOrdinary appliance evidence:\n" + "\n".join(rows)
+        + "\nChoose one confirmed completion worth mentioning, or quiet if the house rules, recent remarks, "
+        "or context mean it should not be said. A started device is not a completion. "
+        "Choose only an allowed value; do not generate speech, questions, or actions."
+    )
+    structure = {"choice": {"description": "Select a confirmed completion or quiet", "required": True,
+                            "selector": {"select": {"options": ["quiet", *choices]}}}}
+
+    def decode(value):
+        if not isinstance(value, dict) or set(value) != {"choice"}:
+            return None
+        choice = value["choice"]
+        if not isinstance(choice, str) or choice not in {"quiet", *choices}:
+            return None
+        answer = {"speak": choice != "quiet", "message": choices.get(choice, ""), "question": False}
+        if multi:
+            answer["topic_id"] = choice if choice != "quiet" else ""
+        return answer
+
+    return LocalShape(instructions, structure, decode)
+
+
 def notice_task(changes, topics, context, switchables, language):
     """Shared task contract for the live background decision and local lab."""
     multi = topics is not None and len(topics) > 1
@@ -906,7 +961,8 @@ class Noticer:
 
     async def _async_ask_ai(self, changes: list[Change], *, topics: dict[str, list[Change]] | None = None) -> dict[str, Any]:
         multi = topics is not None and len(topics) > 1
-        data = notice_task(changes, topics, self._context(), self._switchable_lines(changes),
+        context = self._context()
+        data = notice_task(changes, topics, context, self._switchable_lines(changes),
                            write_in(self.hass, self.options, spoken=True))
         if ai_entity := self.options.get(CONF_AI_TASK_ENTITY):
             data["entity_id"] = ai_entity
@@ -933,7 +989,10 @@ class Noticer:
                         and timedelta(0) <= dt_util.utcnow() - started <=
                         timedelta(seconds=NO_RESULT_WATCHDOG_SECONDS))
 
-            with evidence_check("worth saying?", check, current=current):
+            compact = local_completion_shape(changes, topics if multi else None, context,
+                                             spoken_language(self.hass, self.options))
+            with evidence_check("worth saying?", check, current=current,
+                                local_shape=(lambda _prompt, _result: compact) if compact is not None else None):
                 response = await async_generate(self.hass, data)
         else:
             response = await async_generate(self.hass, data)

@@ -1,4 +1,5 @@
 {
+ "Local AI trials use smaller, checked choices for memory and appliance notices without changing live speech or actions.": "Zkoušky místní AI používají menší ověřené volby pro paměť a upozornění na spotřebiče, aniž mění živou řeč nebo akce.",
  "Asking why a room was cold now says what the heating was set to, for thermostats that don't report when they're firing.": "Na dotaz, proč byla v místnosti zima, se nyní u termostatů, které nehlásí, kdy topí, uvede, na kolik bylo topení nastaveno.",
  "Questions about which lights are on now include private rooms, and asking why it was cold in a room also reports the central heating.": "Otázky na to, která světla svítí, nyní zahrnují i soukromé místnosti, a dotaz, proč byla v místnosti zima, uvádí také ústřední topení.",
  "held: said something had finished, but the selected device changes did not establish it": "pozdrženo: odpověď tvrdila, že něco skončilo, ale vybrané změny stavu zařízení to nepotvrdily",

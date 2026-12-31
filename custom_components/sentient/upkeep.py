@@ -137,6 +137,101 @@ def tidy_evidence_check(items):
     return check
 
 
+def tidy_review_prompt(items):
+    """Weekly AI sees only shared memory rows; it can request human review."""
+    listing = "\n".join(f"{m.id}: {m.text} ({m.category}){' *' if m.pinned else ''}" for m in items)
+    return (
+        "These are shared household memories (id: text (category)). Review only. "
+        "The remove field MUST be empty. Never delete, merge, or rewrite a memory. "
+        "Select only pairs with corroborating facts on the same subject that may duplicate or contradict each other. "
+        "Complementary or unrelated facts are not duplicates. Use an exact pair of IDs per line, followed by ' => review'. "
+        "Example (not household data): 000001,000002 => review. If unsure, leave merge empty. "
+        "Pinned records marked * must remain unchanged.\n\n" + listing
+    )
+
+
+def tidy_review_evidence_check(items):
+    """Prove the review-only contract instead of the obsolete deletion contract.
+
+    A local corroborated pair can be offered to the owner; it is not a proof
+    of duplicate meaning. Freeze full records and require no deletion, real
+    IDs, distinct pairs, known related subjects and the same weekly budget.
+    """
+    from .memory import MemoryStore
+
+    records = {item.id: deepcopy(item) for item in items}
+    budget = max(1, int(len(records) * TIDY_MAX_SHARE))
+
+    def check(answer):
+        if (not isinstance(answer, dict) or not set(answer) <= {"remove", "merge"}
+                or answer.get("remove") not in (None, "")):
+            return False
+        merge = answer.get("merge")
+        if merge is None:
+            return True
+        if not isinstance(merge, str):
+            return False
+        pairs = set()
+        for line in merge.splitlines():
+            if not line.strip():
+                continue
+            left, marker, wording = line.partition("=>")
+            ids = [mid.strip() for mid in left.split(",")]
+            if (not marker or not wording.strip() or len(ids) != 2 or len(set(ids)) != 2
+                    or any(mid not in records or not re.fullmatch(r"[0-9a-f]{6,}", mid) for mid in ids)):
+                return False
+            pair = tuple(sorted(ids))
+            if pair in pairs or not MemoryStore._review_related(*(records[mid] for mid in pair)):
+                return False
+            pairs.add(pair)
+        return len(pairs) <= budget
+
+    return check
+
+
+def tidy_local_shape(items):
+    """Choose among a bounded set of locally corroborated review pairs.
+
+    A positive answer can offer a person a review, never delete or rewrite.
+    Large or ambiguous sets retain their ordinary diagnostic contract.
+    """
+    from .local_shapes import LocalShape
+    from .memory import MemoryStore
+
+    if len(items) > 40:
+        return None
+    pairs = {}
+    for i, first in enumerate(items):
+        for second in items[i + 1:]:
+            if first.pinned and second.pinned or not MemoryStore._review_related(first, second):
+                continue
+            if len(pairs) >= 8:
+                return None
+            pairs[f"review_{len(pairs) + 1}"] = (first, second)
+    if not pairs:
+        return None
+    structure = {key: {"description": f"Should the owner review these two memories? {a.text} | {b.text}. "
+                                      "True for duplicate wording or conflicting facts on the same subject.",
+                       "required": True, "selector": {"boolean": {}}} for key, (a, b) in pairs.items()}
+    instructions = (
+        "This is a human review checklist, not deletion. For each pair answer true when they repeat the same fact "
+        "(even if both are correct) or conflict about the same subject. False for complementary or unrelated facts. "
+        "Examples, not household data: 'Lamp is red' and 'Lamp is red' => true; "
+        "'Lamp is red' and 'Lamp is blue' => true; 'Lamp is red' and 'Lamp is tall' => false. "
+        "If uncertain, false. Nothing is removed or rewritten.\n" + "\n".join(
+            f"{key}: {a.text} | {b.text}" for key, (a, b) in pairs.items())
+    )
+    ids = {key: (a.id, b.id) for key, (a, b) in pairs.items()}
+
+    def decode(value):
+        if (not isinstance(value, dict) or set(value) != set(ids)
+                or any(type(v) is not bool for v in value.values())):
+            return None
+        return {"remove": "", "merge": "\n".join(f"{a},{b} => review" for key, (a, b) in ids.items() if value[key])}
+
+    return LocalShape(instructions, structure, decode)
+
+
 def tag_evidence_check(texts):
     """Check exact source IDs and bounded words, never whether synonyms are true."""
     from .memory import _WORD, _normalise, _words
@@ -642,11 +737,11 @@ def tag_diagnostic_subset(texts, owner, data, result, hint):
 
     if owner is None:
         return None
-    if not tag_evidence_check(texts)(result):
-        return "invalid_reference"
     candidate = configured_candidate(owner)
     if not candidate:
         return None
+    if not tag_evidence_check(texts)(result):
+        return "invalid_reference"
     st = owner.hass.states.get(candidate)
     if st is None or st.state in ("unknown", "unavailable") or st.attributes.get("restored"):
         return "alternative_unavailable"
@@ -656,6 +751,8 @@ def tag_diagnostic_subset(texts, owner, data, result, hint):
     used = len(_TAG_PROMPT) + len(suffix) + len(hint) + 1
     subset = {}
     for mid, text in texts.items():
+        if len(subset) >= 8:
+            break
         cost = len(f"{mid}: {text}") + bool(subset)
         if used + cost > MAX_PROMPT:
             continue  # an oversized record must not block a smaller complete row
@@ -1209,9 +1306,22 @@ class Upkeep:
         def evidence_current():
             return current() and all(source_unchanged(mid) for mid in records)
 
+        def local_shape(_prompt, result):
+            from .local_shapes import tags_shape
+
+            # The primary's exact validated rows define the same subset; no
+            # omitted or fabricated primary record becomes candidate evidence.
+            if not isinstance(result, dict) or not isinstance(result.get("tags"), str):
+                return None
+            selected = {line.partition(":")[0].strip() for line in result["tags"].splitlines() if line.strip()}
+            subset = {mid: text for mid, text in texts.items() if mid in selected}
+            if selected != set(subset) or not tag_evidence_check(subset)(result):
+                return None
+            return tags_shape(subset)
+
         guard = (evidence_check("related words for memories", tag_evidence_check(texts), current=evidence_current,
                                 tag_subset=lambda data, result, hint: tag_diagnostic_subset(
-                                    texts, getattr(rt, "ai", None), data, result, hint))
+                                    texts, getattr(rt, "ai", None), data, result, hint), local_shape=local_shape)
                  if rt.options.get(CONF_BACKGROUND_TRIAL) else nullcontext())
         with guard:
             reply = await self._ai(
@@ -1501,20 +1611,17 @@ class Upkeep:
 
         suggested = 0
         if not removed:
-            listing = "\n".join(f"{m.id}: {m.text} ({m.category}){' *' if m.pinned else ''}" for m in items)
-            guard = (evidence_check("tidy memory", tidy_evidence_check(items), current=current)
+            compact = tidy_local_shape(items) if rt.options.get(CONF_BACKGROUND_TRIAL) else None
+            guard = (evidence_check("tidy memory", tidy_review_evidence_check(items), current=current,
+                                    local_shape=(lambda _prompt, _result: compact) if compact else None)
                      if rt.options.get(CONF_BACKGROUND_TRIAL) else nullcontext())
             with guard:
                 reply = await self._ai(
                     "Sentient: tidy memory",
-                    "These are shared household memories (id: text (category)). "
-                    "Suggest pairs or groups that might say the same thing or contradict one another "
-                    "for the household to review. One per line: 'id1,id2 => possible common wording'. "
-                    "Do not rewrite or remove any memory. Leave remove empty. "
-                    "When unsure, suggest nothing. Pinned ones (marked *) are never changed.\n\n" + listing,
+                    tidy_review_prompt(items),
                     {
                         "remove": {"description": "Leave empty", "required": False, "selector": {"text": {}}},
-                        "merge": {"description": "Review suggestions: lines of 'id1,id2 => possible common wording'",
+                        "merge": {"description": "Review suggestions: lines of 'id1,id2 => review'",
                                   "required": False, "selector": {"text": {"multiline": True}}},
                     },
                 )

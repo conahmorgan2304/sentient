@@ -1,4 +1,5 @@
 {
+ "Local AI trials use smaller, checked choices for memory and appliance notices without changing live speech or actions.": "Lokale AI-forsøg bruger mindre, kontrollerede valg for hukommelse og apparatbeskeder uden at ændre direkte tale eller handlinger.",
  "Asking why a room was cold now says what the heating was set to, for thermostats that don't report when they're firing.": "Når du spørger, hvorfor der var koldt i et rum, oplyses det nu, hvad varmen var indstillet til, for termostater, der ikke melder, hvornår de fyrer.",
  "Questions about which lights are on now include private rooms, and asking why it was cold in a room also reports the central heating.": "Spørgsmål om, hvilke lys der er tændt, omfatter nu private rum, og når du spørger, hvorfor der var koldt i et rum, nævnes centralvarmen også.",
  "held: said something had finished, but the selected device changes did not establish it": "tilbageholdt: svaret sagde, at noget var færdigt, men de valgte enheders tilstandsændringer bekræftede det ikke",
