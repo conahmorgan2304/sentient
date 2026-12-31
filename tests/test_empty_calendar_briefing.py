@@ -81,6 +81,10 @@ async def test_real_calendar_briefing_exact_empty(hass, freezer, case):
     elif case in ("partial", "malformed"):
         assert result["facts"]["calendar_coverage"] == "partial"
         assert "incomplete" in result["message"] and not calls
+    elif case == "mixed":
+        assert result["facts"] == {"weather": "rainy, 9°C", "calendar_coverage": "complete"}
+        assert not calls and result["message"] == "It's rainy, 9°C out. " + EMPTY
+        assert not any(row["samples"] for row in rt.ai.background_trial.report()["readiness"])
     elif case == "event":
         assert "Library return" in result["message"] and not calls
     else:

@@ -24,7 +24,10 @@ def check(hass: HomeAssistant, ignore: set[str] | None = None, *,
                       or st.attributes.get("device_class") in perimeter_classes.get(st.domain, ()))]
     relevant = configured if visible is None else [st for st in configured if visible(st.entity_id)]
     limited = len(relevant) != len(configured)
-    current = [st for st in relevant if not st.attributes.get("restored")]
+    def unsettled(st):
+        return bool(st.attributes.get("restored") or st.attributes.get("assumed_state"))
+
+    current = [st for st in relevant if not unsettled(st)]
     open_items = [
         {"entity_id": st.entity_id, "name": st.name, "kind": st.attributes.get("device_class")}
         for st in current if (st.domain == "binary_sensor" and st.state == "on")
@@ -35,7 +38,7 @@ def check(hass: HomeAssistant, ignore: set[str] | None = None, *,
         for st in current if st.domain == "lock" and st.state in ("unlocked", "open", "opening", "jammed")
     ]
     alarms = [
-        {"entity_id": st.entity_id, "name": st.name, "state": "unknown" if st.attributes.get("restored") else st.state}
+        {"entity_id": st.entity_id, "name": st.name, "state": "unknown" if unsettled(st) else st.state}
         for st in relevant if st.domain == "alarm_control_panel"
     ]
     from .evidence import describe_state
@@ -48,7 +51,7 @@ def check(hass: HomeAssistant, ignore: set[str] | None = None, *,
                                 "armed_night", "armed_vacation", "armed_custom_bypass"},
     }
     for st, row in zip(relevant, evidence):
-        if st.attributes.get("restored"):
+        if unsettled(st):
             row.update(state="unknown", status="unknown", reason="Waiting for a current device report")
         elif st.state not in stable[st.domain]:
             row["status"] = "unknown"

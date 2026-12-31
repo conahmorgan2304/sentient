@@ -49,10 +49,17 @@ async def test_briefing_facts_and_tool(hass: HomeAssistant, freezer) -> None:
     assert facts["weather"] == "rainy, 9°C"
     assert facts["open_now"] == ["Bedroom window"]
     assert facts["reminders_today"][0].startswith("Put the bins out. at ")
+    # The voice tool must honour actual Assist exposure, unlike the admin service.
+    from homeassistant.setup import async_setup_component
+    from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+    assert await async_setup_component(hass, "homeassistant", {})
+    async_expose_entity(hass, "conversation", "binary_sensor.bedroom_window", True)
     ctx = llm.LLMContext(platform="test", context=None, language="en", assistant="conversation", device_id=None)
     api = await llm.async_get_api(hass, "sentient", ctx)
     out = await api.async_call_tool(llm.ToolInput(tool_name="sentient_briefing", tool_args={}))
     assert out["open_now"] == ["Bedroom window"]
+    async_expose_entity(hass, "conversation", "binary_sensor.bedroom_window", False)
+    assert "open_now" not in await api.async_call_tool(llm.ToolInput(tool_name="sentient_briefing", tool_args={}))
 
 
 async def test_spoken_briefing(hass: HomeAssistant) -> None:

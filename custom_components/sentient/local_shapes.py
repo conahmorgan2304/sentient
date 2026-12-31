@@ -14,7 +14,7 @@ from typing import Callable
 class LocalShape:
     instructions: str
     structure: dict
-    decode: Callable[[object], dict | None]
+    decode: Callable[[object], dict | str | None]
 
 
 # Common household search associations. These are search vocabulary, not
