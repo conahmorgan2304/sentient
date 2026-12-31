@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.46.6": [
+        "Asking why a room was cold now says what the heating was set to, for thermostats that don't report when they're firing.",
+    ],
     "2.46.5": [
         "Questions about which lights are on now include private rooms, and asking why it was cold in a room also reports the central heating.",
     ],

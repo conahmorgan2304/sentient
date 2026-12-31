@@ -1,4 +1,5 @@
 {
+ "Asking why a room was cold now says what the heating was set to, for thermostats that don't report when they're firing.": "Na dotaz, proč byla v místnosti zima, se nyní u termostatů, které nehlásí, kdy topí, uvede, na kolik bylo topení nastaveno.",
  "Questions about which lights are on now include private rooms, and asking why it was cold in a room also reports the central heating.": "Otázky na to, která světla svítí, nyní zahrnují i soukromé místnosti, a dotaz, proč byla v místnosti zima, uvádí také ústřední topení.",
  "held: said something had finished, but the selected device changes did not establish it": "pozdrženo: odpověď tvrdila, že něco skončilo, ale vybrané změny stavu zařízení to nepotvrdily",
  "Background AI can practise queued noticing decisions without delaying speech, and the AI usage meter shows which ordinary responses are covered by the background trial.": "AI na pozadí může procvičovat rozhodování o zaznamenaných jevech ve frontě bez zpoždění řeči a ukazatel využití AI zobrazuje, na které běžné odpovědi se vztahuje zkouška na pozadí.",

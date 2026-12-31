@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.46.6
+
+- **Why was it cold, with the screen answers on:** a thermostat that never reports when it is firing no longer drops the heating out of the answer. It now says what the thermostat was set to while the room cooled, names the room it is in, and gives that as the likeliest reason only when the setting was no higher than the room got to.
+
 ## 2.46.5
 
 - **Lights in private rooms:** "Are all the lights off upstairs?" and the other room and floor questions now count the current state of shared lights in private rooms, as they already do for windows. Guest mode, private speakers, sharing and permissions still apply.

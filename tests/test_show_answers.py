@@ -640,3 +640,31 @@ async def test_deferred_cached_lookup_only_plays_current_recorded_source(hass, h
         assert await house.shows._clips(DOOR, found, requested, current) is None
     else:
         assert result.steps[0]["event"] == "same-id"
+
+
+@pytest.mark.parametrize("setting", [15, 20])
+async def test_a_thermostat_that_never_says_it_is_firing_is_told_by_what_it_was_set_to(
+        hass, house, freezer, hass_admin_user, setting):
+    """The live fault: a thermostat with no heating action left the heating out of "why was it cold?" altogether."""
+    from tests.household_day import BED_TEMP, HEATING, put
+
+    def thermostat(target):
+        hass.states.async_set(HEATING, "heat_cool", {"friendly_name": "Heating", "temperature": target, "current_temperature": 16})
+
+    for day, clock, what in ((18, "19:58", lambda: thermostat(setting)), (19, "01:00", lambda: put(hass, BED_TEMP, 17)),
+                             (19, "04:00", lambda: put(hass, BED_TEMP, 15.2)), (19, "04:30", lambda: thermostat(setting + 3)),
+                             (19, "06:30", lambda: put(hass, BED_TEMP, 16))):
+        freezer.move_to(at(day, clock))
+        what()
+    freezer.move_to(at(19, "08:00"))
+    await async_wait_recording_done(hass)
+    house.rt.options["heating_entities"] = [HEATING]
+    Page(hass, hass_admin_user, names=["hallway"])
+    said, how = await house.ask("Why was it cold in the bedroom last night?")
+    assert how == "local"
+    if setting == 15:
+        assert "The heating was set to 15°C while that happened, which is the likeliest reason. It went up to 18°C at 04:30." in said
+        assert "can't see a reason" not in said
+    else:
+        assert "The heating was set to 20°C while that happened. It went up to 23°C at 04:30." in said
+        assert "likeliest" not in said and "can't see a reason" in said
