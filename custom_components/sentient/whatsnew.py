@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.47.9": [
+        "\"Is anything open?\" and \"Is the alarm on?\" are now answered straight away from the house, without waiting for the AI.",
+    ],
     "2.47.8": [
         "In the 3D house, Enter and the send button now work for saying something in a room, pinning a note and asking Sentient, also when the house sits inside a custom dashboard card.",
     ],

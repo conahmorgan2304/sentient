@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.47.9
+
+- **Quicker answers:** "Is anything open?" (and doors or windows) and "Is the alarm on?" are answered from the house with no AI, when instant answers are on. Guests, private rooms and houses with several alarm panels still go to the AI.
+- **Translations:** removed a repeated 2.47.4 line in six languages.
+
 ## 2.47.8
 
 - **3D house, Enter and the send button:** saying something in a room, pinning a note and the ask bar did nothing when the house was inside a `custom:button-card` (such as a House page on your own dashboard). That card cancels every press that reaches it, and a cancelled press never sends. Presses now stop at the house.

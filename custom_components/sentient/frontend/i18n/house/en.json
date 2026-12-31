@@ -45,6 +45,7 @@
  " — {a} still there",
  " — {a} times, last {b}",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.",
+ "\"Is anything open?\" and \"Is the alarm on?\" are now answered straight away from the house, without waiting for the AI.",
  "\"Is it on?\" with nothing to go on now gets a plain \"which one?\" instead of a tool error.",
  "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.",
  "'Say it differently' is turned off in Sentient's settings",
