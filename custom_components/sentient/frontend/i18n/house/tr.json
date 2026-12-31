@@ -1,6 +1,7 @@
 {
  "Find in layout": "Planda bul",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "Geçmiş soruları istenen zaman aralığıyla sınırlı kalır ve oda sıcaklığı adlarını yeniden denemeden tanır.",
+ "Items can cross joined parts of the same garden at the same height.": "Eşyalar aynı bahçenin aynı yükseklikteki birleşik bölümlerini aşabilir.",
  "No default data-generating AI task is selected.": "Veri üretmek için varsayılan bir yapay zekâ görevi seçilmemiş.",
  "Home Assistant's default AI task could not be verified.": "Home Assistant'ın varsayılan yapay zekâ görevi doğrulanamadı.",
  "Room part": "Oda bölümü",
@@ -2779,5 +2780,6 @@
  "The half landing uses the upper flight’s finish.": "Ara sahanlık üst merdiven kolunun kaplamasını kullanır.",
  "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "Yerel yapay zekâ daha fazla görevi alıştırır, ses gereksiz yeniden denemelerden kaçınır, özel anılar ve kamera geçmişi korunur ve 3B evde nesneler daha kolay bulunur.",
  "Identical household memories are tidied locally, uncertain matches are reviewed, and camera descriptions respect the exact requested time window.": "Özdeş ev anıları yerel olarak düzenlenir, belirsiz eşleşmeler incelenir ve kamera açıklamaları istenen kesin zaman aralığına uyar.",
- "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "Takip ölçümleri yerelde kalır, Reflexes yanlış hedefleri reddeder, yerel yapay zekâ uygun karşılaştırmaları güvenle bekletir ve düzensiz bahçeler daha hızlı oluşturulur."
+ "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "Takip ölçümleri yerelde kalır, Reflexes yanlış hedefleri reddeder, yerel yapay zekâ uygun karşılaştırmaları güvenle bekletir ve düzensiz bahçeler daha hızlı oluşturulur.",
+ "Small talk uses less context, memory ranking respects privacy, camera and announcement evidence is checked more precisely, and objects can span joined level garden sections.": "Gündelik sohbet daha az bağlam kullanır, anı sıralaması gizliliğe saygı gösterir, kamera ve duyuru kanıtları daha kesin denetlenir ve nesneler aynı seviyedeki birleşik bahçe bölümlerini kaplayabilir."
 }

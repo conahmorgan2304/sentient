@@ -1,6 +1,7 @@
 {
  "Find in layout": "Cari pada denah",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "Pertanyaan riwayat tetap dalam periode yang diminta dan mengenali nama suhu ruangan tanpa mencoba lagi.",
+ "Items can cross joined parts of the same garden at the same height.": "Benda dapat melintasi bagian taman yang sama jika terhubung dan berada pada ketinggian yang sama.",
  "No default data-generating AI task is selected.": "Belum ada tugas AI default untuk menghasilkan data yang dipilih.",
  "Home Assistant's default AI task could not be verified.": "Tugas AI default Home Assistant tidak dapat diverifikasi.",
  "Room part": "Bagian ruangan",
@@ -2779,5 +2780,6 @@
  "The half landing uses the upper flight’s finish.": "Bordes tengah menggunakan pelapis tangga bagian atas.",
  "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "AI lokal berlatih lebih banyak tugas, suara menghindari percobaan ulang yang sia-sia, memori pribadi dan riwayat kamera tetap terlindungi, dan benda lebih mudah ditemukan di rumah 3D.",
  "Identical household memories are tidied locally, uncertain matches are reviewed, and camera descriptions respect the exact requested time window.": "Memori rumah tangga yang identik dirapikan secara lokal, kecocokan yang meragukan ditinjau, dan deskripsi kamera mengikuti rentang waktu yang diminta secara tepat.",
- "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "Pembacaan lanjutan tetap lokal, Reflexes menolak sasaran yang salah, AI lokal menahan perbandingan yang layak secara aman, dan taman tidak beraturan dibangun lebih cepat."
+ "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "Pembacaan lanjutan tetap lokal, Reflexes menolak sasaran yang salah, AI lokal menahan perbandingan yang layak secara aman, dan taman tidak beraturan dibangun lebih cepat.",
+ "Small talk uses less context, memory ranking respects privacy, camera and announcement evidence is checked more precisely, and objects can span joined level garden sections.": "Obrolan ringan menggunakan lebih sedikit konteks, peringkat memori menghormati privasi, bukti kamera dan pengumuman diperiksa lebih tepat, dan benda dapat melintasi bagian taman terhubung pada ketinggian yang sama."
 }

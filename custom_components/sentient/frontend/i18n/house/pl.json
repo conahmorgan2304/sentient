@@ -1,6 +1,7 @@
 {
  "Find in layout": "Znajdź na planie",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "Pytania o historię obejmują tylko żądany okres i rozpoznają nazwy temperatur pomieszczeń bez ponawiania próby.",
+ "Items can cross joined parts of the same garden at the same height.": "Przedmioty mogą zajmować połączone części tego samego ogrodu na tej samej wysokości.",
  "No default data-generating AI task is selected.": "Nie wybrano domyślnego zadania AI do generowania danych.",
  "Home Assistant's default AI task could not be verified.": "Nie udało się zweryfikować domyślnego zadania AI w Home Assistant.",
  "Room part": "Część pokoju",
@@ -2779,5 +2780,6 @@
  "The half landing uses the upper flight’s finish.": "Spocznik pośredni ma wykończenie górnego biegu schodów.",
  "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "Lokalna AI ćwiczy więcej zadań, głos unika zbędnych ponownych prób, prywatne wspomnienia i historia kamer pozostają chronione, a przedmioty łatwiej znaleźć w domu 3D.",
  "Identical household memories are tidied locally, uncertain matches are reviewed, and camera descriptions respect the exact requested time window.": "Identyczne wspomnienia domowe są porządkowane lokalnie, niepewne dopasowania trafiają do przeglądu, a opisy kamer respektują dokładnie żądany przedział czasu.",
- "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "Odczyty w kolejnych pytaniach pozostają lokalne, Reflexes odrzuca błędne cele, lokalna AI bezpiecznie wstrzymuje kwalifikujące się porównania, a nieregularne ogrody budują się szybciej."
+ "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "Odczyty w kolejnych pytaniach pozostają lokalne, Reflexes odrzuca błędne cele, lokalna AI bezpiecznie wstrzymuje kwalifikujące się porównania, a nieregularne ogrody budują się szybciej.",
+ "Small talk uses less context, memory ranking respects privacy, camera and announcement evidence is checked more precisely, and objects can span joined level garden sections.": "Luźna rozmowa zużywa mniej kontekstu, ranking wspomnień respektuje prywatność, dowody z kamer i komunikatów są sprawdzane dokładniej, a przedmioty mogą obejmować połączone części ogrodu na tym samym poziomie."
 }

@@ -1,6 +1,7 @@
 {
  "Find in layout": "Finn i plantegningen",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "Historikkspørsmål holder seg til den ønskede perioden og kjenner igjen romtemperaturnavn uten et nytt forsøk.",
+ "Items can cross joined parts of the same garden at the same height.": "Gjenstander kan gå på tvers av sammenføyde deler av samme hage i samme høyde.",
  "No default data-generating AI task is selected.": "Det er ikke valgt en standard AI-oppgave for datagenerering.",
  "Home Assistant's default AI task could not be verified.": "Home Assistants standard AI-oppgave kunne ikke bekreftes.",
  "Room part": "Romdel",
@@ -2779,5 +2780,6 @@
  "The half landing uses the upper flight’s finish.": "Mellomreposet bruker belegget fra øvre trappeløp.",
  "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "Lokal AI øver på flere oppgaver, stemmen unngår unødvendige nye forsøk, private minner og kamerahistorikk forblir beskyttet, og gjenstander er enklere å finne i 3D-huset.",
  "Identical household memories are tidied locally, uncertain matches are reviewed, and camera descriptions respect the exact requested time window.": "Identiske husstandsminner ryddes lokalt, usikre treff gjennomgås, og kamerabeskrivelser respekterer den nøyaktig forespurte tidsperioden.",
- "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "Oppfølgingsmålinger forblir lokale, Reflexes avviser feil mål, lokal AI lar egnede sammenligninger vente trygt, og uregelmessige hager bygges raskere."
+ "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "Oppfølgingsmålinger forblir lokale, Reflexes avviser feil mål, lokal AI lar egnede sammenligninger vente trygt, og uregelmessige hager bygges raskere.",
+ "Small talk uses less context, memory ranking respects privacy, camera and announcement evidence is checked more precisely, and objects can span joined level garden sections.": "Småprat bruker mindre kontekst, rangeringen av minner respekterer personvernet, kamera- og kunngjøringsbevis kontrolleres mer nøyaktig, og gjenstander kan strekke seg over sammenføyde hagedeler på samme nivå."
 }

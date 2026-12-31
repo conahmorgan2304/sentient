@@ -183,3 +183,47 @@ def test_nested_synthetic_job_cannot_inflate_active_turn():
         ACTIVE.reset(active)
         TURN.reset(t)
     assert data == dispatch_meter()
+
+
+@pytest.mark.parametrize('assist', ['sentient'], indirect=True)
+async def test_compact_chat_does_not_send_unrelated_house_readings_or_routine(hass, assist, hass_admin_user):
+    """Measure actual provider payload on two fresh, explicit simple chat turns."""
+    from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+    from homeassistant.helpers import entity_registry
+    from tests.test_mind import _kitchen
+
+    turn, provider, actions, _, _, rt = assist
+    rt.options.update(voice_timing_diagnostics=True, current_house_context=True)
+    area, speaker = _kitchen(hass)
+    for i in range(8):
+        name = f'Kitchen thermometer {i}'
+        registry = entity_registry.async_get(hass)
+        dev = registry.async_get_or_create('sensor', 'test', f'thermometer{i}', suggested_object_id=f'kitchen_thermometer_{i}')
+        registry.async_update_entity(dev.entity_id, area_id=area.id)
+        hass.states.async_set(dev.entity_id, str(i + 15), {'friendly_name': name, 'device_class': 'temperature', 'unit_of_measurement': '°C'})
+        async_expose_entity(hass, 'conversation', dev.entity_id, True)
+    rt.shortcuts.upsert({'name': 'Water the plants'})
+    context = Context(user_id=hass_admin_user.id)
+    with patch.object(rt.house_context, 'snapshot', wraps=rt.house_context.snapshot) as snapshot:
+        with patch('custom_components.sentient.focus.compact_chat_context', return_value=False):
+            await turn('Tell me a joke', 'A joke.', context=context, device=speaker.id)
+        provider.assert_awaited_once()
+        snapshot.assert_awaited_once()
+        baseline = rt.conversation_quality.turns[-1]['dispatch']
+        snapshot.reset_mock()
+        _, _, cid = await turn('Tell me a joke', 'A joke.', context=context, device=speaker.id)
+        provider.assert_awaited_once()
+        snapshot.assert_not_awaited()
+        candidate = rt.conversation_quality.turns[-1]['dispatch']
+    # Actual provider boundary, not a static tool-preview count.
+    print(f'Actual provider system chars {baseline["system_chars"]}->{candidate["system_chars"]}; schema chars {baseline["schema_chars"]}->{candidate["schema_chars"]}')
+    assert candidate['system_chars'] < baseline['system_chars'] - 600
+    assert candidate['schema_chars'] < baseline['schema_chars']
+    assert not actions
+    assert candidate['samples'] == candidate['main'] == 1
+    # The next complex request retains its complete ordinary evidence route.
+    with patch.object(rt.house_context, 'snapshot', wraps=rt.house_context.snapshot) as snapshot:
+        await turn('Why is the heating not working?', 'I need to check.', context=context, device=speaker.id, cid=cid)
+        provider.assert_awaited_once()
+        snapshot.assert_awaited_once()
+    assert not actions

@@ -1,6 +1,7 @@
 {
  "Find in layout": "在平面图中查找",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "历史查询严格使用请求的时间范围，并能识别房间温度名称，无需重试。",
+ "Items can cross joined parts of the same garden at the same height.": "物品可以跨越同一花园中相连且高度相同的区域。",
  "No default data-generating AI task is selected.": "尚未选择默认的数据生成 AI 任务。",
  "Home Assistant's default AI task could not be verified.": "无法验证 Home Assistant 的默认 AI 任务。",
  "Room part": "房间区块",
@@ -2779,5 +2780,6 @@
  "The half landing uses the upper flight’s finish.": "中间平台使用上段楼梯的饰面。",
  "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "本地 AI 练习更多任务，语音避免无谓的重试，私人记忆和摄像头历史受到保护，也更容易在 3D 房屋中找到物品。",
  "Identical household memories are tidied locally, uncertain matches are reviewed, and camera descriptions respect the exact requested time window.": "完全相同的家庭记忆会在本地整理，不确定的匹配项会供审核，摄像头描述遵守所请求的确切时间范围。",
- "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "后续读数仍在本地处理，Reflexes 拒绝错误的目标，本地 AI 让符合条件的比较安全等待，不规则花园的构建也更快。"
+ "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "后续读数仍在本地处理，Reflexes 拒绝错误的目标，本地 AI 让符合条件的比较安全等待，不规则花园的构建也更快。",
+ "Small talk uses less context, memory ranking respects privacy, camera and announcement evidence is checked more precisely, and objects can span joined level garden sections.": "闲聊使用更少的上下文，记忆排序尊重隐私，更准确地检查摄像头和公告的证据，物体也能跨越同一高度的相连花园区段。"
 }

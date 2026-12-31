@@ -18,7 +18,7 @@ MAX_ATTEMPTS = 10000
 # Existing fixture contracts are unchanged; adding IDs does not invalidate
 # previous results for the same model/prompt identity.
 FAMILIES = ("related words for memories", "tidy memory", "briefing",
-            "the story of the day", "daily digest")
+            "the story of the day", "daily digest", "worth saying?")
 
 
 @dataclass(frozen=True)
@@ -214,6 +214,31 @@ def digest_case(code, label, records, accepted):
                    accepted[0], check)
 
 
+def notice_case(code, label, observations, *, choices=None, spoken=None, messages=()):
+    from datetime import UTC, datetime
+    from .notice import Change, notice_evidence_check, notice_task
+
+    changes = [Change(f"sensor.synthetic_{i}", name, "Utility room", old, new, "",
+                      datetime(2025, 1, 1, 12, tzinfo=UTC))
+               for i, (name, old, new) in enumerate(observations)]
+    topics = {key: [changes[i] for i in indices] for key, indices in choices.items()} if choices else None
+    task = notice_task(changes, topics, "You are the house assistant. No recent remarks or special house rules.",
+                       "", "British English")
+    guard = notice_evidence_check(changes, topics, ["Utility room", "Study"])
+    canonical = {"speak": spoken is not None or bool(messages), "message": messages[0] if messages else "",
+                 "question": False}
+    if topics:
+        canonical["topic_id"] = spoken or ""
+    allowed = {_sentences(message) for message in messages} or {()}
+
+    def check(value):
+        return (isinstance(value, dict) and guard(value) and value.get("speak") is canonical["speak"]
+                and value.get("question") is False and _sentences(value.get("message")) in allowed
+                and (not topics or value.get("topic_id") == canonical["topic_id"]))
+
+    return Fixture(code, FAMILIES[5], label, task["instructions"], task["structure"], canonical, check)
+
+
 def _fixtures():
     return (
         tag_case("tags_kitchen", "Everyday kitchen words", {
@@ -279,6 +304,12 @@ def _fixtures():
             "A person left a parcel at the side door. The parcel alert was held during quiet hours.",
             "A person left a parcel at the side door. The parcel alert was not spoken during quiet hours.",
         ]),
+        notice_case("notice_start", "Heating", [("Iron Status", "standby", "heating")]),
+        notice_case("notice_finished", "Kitchen", [("Coffee machine", "brewing", "done")],
+                    messages=("The coffee machine has finished.", "The coffee machine is ready.")),
+        notice_case("notice_mixed", "Appliances", [("Iron Status", "standby", "heating"),
+                    ("Bread maker", "running", "done")], choices={"f001-1": [0], "f001-2": [1]},
+                    spoken="f001-2", messages=("The bread maker has finished.", "The bread maker is ready.")),
     )
 
 

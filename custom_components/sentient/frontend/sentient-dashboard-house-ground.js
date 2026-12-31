@@ -212,20 +212,46 @@ function joinedRoomFits(home,room,corners,centre) {
   return true;
 }
 
+/* A garden's joined sections can make one continuous surface at the same
+   height. Test the real visible owner, not just the chosen section's box.
+   Partition the rotated footprint at every relevant actual polygon/step
+   edge, then prove each piece rests on the same garden and level. This also
+   catches thin gaps and recesses that none of the four corners touch. */
+function joinedGardenFits(home,room,r,turn,corners,centre,G) {
+  const selected=G.owner(...centre);
+  if(selected?.id!==room.id||selected.house||selected.step||!selected.main||!G.yards||!G.flights)return false;
+  const supported=point=>{
+    const owner=G.owner(...point);
+    return owner&&!owner.house&&!owner.step&&owner.main===selected.main&&owner.up===selected.up;
+  };
+  if(![centre,...corners.map(p=>p.map((v,i)=>centre[i]+(v-centre[i])*.99))].every(supported))return false;
+  const edges=sidesOf([...G.yards,...G.flights],home.rooms.filter(q=>!q.out&&q.f===room.f));
+  let parts=[corners];
+  for(const [a,b] of edges) {
+    if(!cutsPiece(a,b,r,turn))continue;
+    parts=parts.flatMap(part=>split(part,a,b));
+    // An unusually intricate overlap must not stall a tablet or guess.
+    if(!parts.length||parts.length>512)return false;
+  }
+  return parts.every(part=>supported([0,1].map(k=>part.reduce((sum,p)=>sum+p[k],0)/part.length)));
+}
+
 export function precisePieceSpot(home, room, piece, x, z, obstacles=[], G=room?.out?groundOf(home,room.f):null) {
   if(!room||room.f!==piece.f||!Number.isFinite(x)||!Number.isFinite(z))return null;
   const w=piece.r[2]-piece.r[0],d=piece.r[3]-piece.r[1],cx=room.r[0]+x,cz=room.r[1]+z,turn=piece.turn||0;
   const r=[cx-w/2,cz-d/2,cx+w/2,cz+d/2].map(v=>+v.toFixed(3));
   if(!r.every(v=>Number.isFinite(v)&&Math.abs(v)<=200)||w<=0||d<=0)return null;
   const corners=footprint(r,turn),outline=cornersOf(room),centre=[(r[0]+r[2])/2,(r[1]+r[3])/2];
-  if((!corners.every(p=>inClosed(outline,p))||outline.some((a,i)=>cutsPiece(a,outline[(i+1)%outline.length],r,turn)))
-      &&!joinedRoomFits(home,room,corners,centre))return null;
+  const withinOutline=corners.every(p=>inClosed(outline,p))&&!outline.some((a,i)=>cutsPiece(a,outline[(i+1)%outline.length],r,turn));
   if(G) {
     const samples=[centre,...corners.map(p=>p.map((v,i)=>centre[i]+(v-centre[i])*.99))];
-    // A higher/lower part can lie over the selected main garden. Do not place
-    // an object where that level is hidden, or across an actual height edge/step.
-    if(!samples.every(p=>G.owner(...p)?.id===room.id)||G.ledges().some(e=>cutsPiece(e.from,e.to,r,turn)))return null;
-  }
+    // Keep the established fast path for a wholly contained piece. Only
+    // broaden a rejected placement when its complete footprint is proven
+    // to lie on one continuous, same-height garden surface.
+    const contained=withinOutline&&samples.every(p=>G.owner(...p)?.id===room.id)
+      &&!G.ledges().some(e=>cutsPiece(e.from,e.to,r,turn));
+    if(!contained&&!joinedGardenFits(home,room,r,turn,corners,centre,G))return null;
+  }else if(!withinOutline&&!joinedRoomFits(home,room,corners,centre))return null;
   if(obstacles.some(o=>o.id!==piece.id&&o.f===piece.f&&o.kind!=="rug"&&footprintsOverlap(corners,footprint(o.r,o.turn||0))))return null;
   return r;
 }

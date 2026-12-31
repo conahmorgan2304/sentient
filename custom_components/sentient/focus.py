@@ -119,6 +119,15 @@ def standalone_small_chat(text, *, log, session, meta, rt, available, language):
         return False
     return True
 
+def compact_chat_context(standalone: bool, wanted: set[str]) -> bool:
+    """Only the already-admitted compact chat route needs no device snapshot.
+
+    The final wanted set includes any explicitly mentioned spot or active
+    lesson. A known routine alias was excluded by standalone_small_chat.
+    """
+    return standalone and wanted <= SMALL_CHAT_TOOLS
+
+
 PERSONAL_ZONE_REQUEST = (
     r"\b(?:remind|notify|alert|tell|let) me\b[^.!?]*\b(?:when|once|next time)\b[^.!?]*"
     r"\b(?:arriv(?:e|es|ing)|gets? (?:back )?(?:home|to|into|out of)|reach(?:es)?|enters?|"

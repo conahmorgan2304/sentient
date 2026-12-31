@@ -503,3 +503,38 @@ async def test_real_legacy_forget_cannot_delete_hidden_or_other_speakers_memory(
         assert rt.memory.get(mine.id) is None
     finally:
         voice_id.current_speaker.reset(token)
+
+
+@pytest.mark.parametrize("scope", ["private", "other_speaker", "shared"])
+async def test_memory_rarity_uses_only_the_speakers_authorised_corpus(hass, scope, monkeypatch):
+    """An unrelated person's private notes cannot suppress a useful household fact."""
+    from types import SimpleNamespace
+    from custom_components.sentient import voice_id
+
+    rt = (await _setup(hass, focused_tools=True, speaker_memories=True, voice_id=True)).runtime_data
+    monkeypatch.setattr(voice_id, "enabled", lambda *_: True)
+    shared = rt.memory.add("The parrot is called Pip.")
+    query = "How is the parrot?"
+    token = voice_id.current_speaker.set(SimpleNamespace(display_name="Alex", share_name=True))
+    try:
+        before = await _prompt(hass, query)
+        assert shared.text in before and shared.hits == 1
+        fields = ({"level": "private", "owner": "alex"} if scope == "private" else
+                  {"owner": "sam"} if scope == "other_speaker" else {})
+        noise = [rt.memory.add(text, **fields) for text in (
+            "The parrot has green feathers.",
+            "The parrot prefers millet for breakfast.",
+            "The parrot whistles a tune.",
+            "The parrot sleeps beneath a blanket.",
+        )]
+        assert len({m.id for m in [shared, *noise]}) == 5
+        after = await _prompt(hass, query)
+        if scope == "shared":
+            # A genuinely common topic still needs more detail.
+            assert shared.text not in after and shared.hits == 1
+        else:
+            assert shared.text in after and shared.hits == 2
+            assert all(m.text not in after for m in noise)
+        assert all(m.hits == 0 and m.used is None for m in noise)
+    finally:
+        voice_id.current_speaker.reset(token)

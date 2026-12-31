@@ -17,7 +17,7 @@ import logging
 import re
 from typing import Any, Callable
 
-from homeassistant.const import EVENT_STATE_CHANGED, STATE_OFF, STATE_ON
+from homeassistant.const import EVENT_STATE_CHANGED, STATE_OFF, STATE_ON, STATE_UNAVAILABLE
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_call_later
@@ -229,6 +229,7 @@ class Drive:
         self._pending = None
         self._last_look = None
         self._last_source = None
+        self._last_scope = None
         self._vehicle_record = None  # last clear, source-bound observation produced by this runtime
         self._same = 0  # looks in a row that found nothing new
         self.skipped = 0  # looks saved because the picture hadn't changed
@@ -330,7 +331,8 @@ class Drive:
             self._pending = None
             if self._moving():
                 return
-            if self._occupancy_changed and self._last_look and self._last_source == _source(self.spot()):
+            if (self._occupancy_changed and self._last_look and (spot := self.spot())
+                    and self._last_source == _source(spot) and self._last_scope == self._scope(spot["camera"])):
                 remaining = (self.cooldown() - (dt_util.as_utc(now) - self._last_look)).total_seconds()
                 if remaining > 0:
                     self._pending = async_call_later(self.hass, remaining, _go)
@@ -339,6 +341,17 @@ class Drive:
             self.hass.async_create_task(self.async_check(), eager_start=False)
 
         self._pending = async_call_later(self.hass, SETTLE_SECONDS, _go)
+
+    def _binding(self, camera: str) -> tuple[str | None, str | None]:
+        from .frigate_source import camera_source, origin
+
+        entry = er.async_get(self.hass).async_get(camera)
+        return entry.id if entry is not None else None, origin(camera_source(self.hass, camera))
+
+    def _scope(self, camera: str) -> tuple:
+        from .request_evidence import privacy_stamp
+
+        return self._binding(camera), privacy_stamp(self._rt())
 
     async def async_check(self, force: bool = False) -> dict[str, Any]:
         from .request_evidence import CROP_FAILED, CROP_FRESH, CROP_NO_ANSWER, log_drive, privacy_stamp
@@ -355,15 +368,31 @@ class Drive:
             record(CROP_FAILED)
             return {"error": "No drive spot: draw one called 'drive' on the camera that can see it"}
         source = _source(spot)
-        source_entry = er.async_get(self.hass).async_get(spot["camera"])
-        scope = (source_entry.id if source_entry is not None else None, stamp)
-        same_source = source == self.state.get("source")
+        camera = spot["camera"]
+        scope = self._scope(camera)
+        options = self.options
+        same_source = source == self.state.get("source") and list(scope[0]) == self.state.get("source_binding")
+
+        def current():
+            state = self.hass.states.get(camera)
+            return (self._rt() is rt and self.options is options and self._scope(camera) == scope
+                    and _source(self.spot()) == source and state is not None and state.state != STATE_UNAVAILABLE)
+
+        def invalidated(*, prepared=False):
+            record(CROP_NO_ANSWER if prepared else CROP_FAILED)
+            return {"error": "Driveway check changed while running", "checked_now": False, "cars": None}
+
         now = dt_util.utcnow()
-        if not force and source == self._last_source and self._last_look and now - self._last_look < self.cooldown():
+        if not current():
+            return invalidated()
+        if (not force and source == self._last_source and scope == self._last_scope
+                and self._last_look and now - self._last_look < self.cooldown()):
             return self.describe()
         from .spots import _key, changed_share
 
-        fingerprint = await rt.spots.async_fingerprint(spot["camera"], _key(spot["name"]))
+        fingerprint = await rt.spots.async_fingerprint(camera, _key(spot["name"]))
+        if not current():
+            return invalidated()
         if (not force and same_source and not self.state.get("unclear") and fingerprint and self.state.get("fingerprint")
                 and changed_share(fingerprint, self.state["fingerprint"]) < CHANGED):
             self.skipped += 1
@@ -376,8 +405,11 @@ class Drive:
             record(CROP_FAILED)
             # never the whole frame instead, and never "empty": the drive simply wasn't checked this time
             return {**self.describe(), "error": str(err), "checked_now": False}
+        if not current():
+            return invalidated(prepared=True)
         self._last_look = now
         self._last_source = source
+        self._last_scope = scope
 
         data: dict[str, Any] = {
             "task_name": "Sentient: the drive",
@@ -412,17 +444,12 @@ class Drive:
             _LOGGER.debug("Drive look failed: %s", err)
             record(CROP_NO_ANSWER)
             return {"error": str(err)}
-        result = (response or {}).get("data") or {}
-        if _source(self.spot()) != source or not isinstance(result, dict):
-            record(CROP_NO_ANSWER)
-            return self.describe()
-        unsure = result.get("unsure") in (True, "true", "yes")
-        try:
-            cars = None if unsure else max(0, int(float(result.get("cars"))))
-        except (TypeError, ValueError, OverflowError):
-            record(CROP_NO_ANSWER)
-            return self.describe()
-        description = " ".join(str(result.get("description") or "").split()).strip(" .")
+        result = response.get("data") if isinstance(response, dict) else None
+        if not current():
+            return invalidated(prepared=True)
+        observed = vehicle_observation(result)
+        unsure = observed is None
+        cars, description = observed if observed is not None else (None, "")
         recorded_change = False
         before = self.state.get("cars") if same_source else None
         if unsure:
@@ -433,8 +460,9 @@ class Drive:
             whose = set(_owners(cars, description, known))
             self._same = self._same + 1 if cars == before else 0
             self.state = {"cars": cars, "description": description, "checked": now.isoformat(), "source": source,
+                          "source_binding": list(scope[0]),
                           "changed": now.isoformat() if cars != before else self.state.get("changed")}
-            self._vehicle_record = (self.state, scope) if vehicle_observation(result) is not None else None
+            self._vehicle_record = (self.state, scope)
             if before is not None and cars != before:
                 if cars > before:
                     came = whose - had if cars == before + 1 and len(had) == before and had <= whose else set()
@@ -464,14 +492,12 @@ class Drive:
     def recent_vehicle_record(self):
         """Reuse only a recent clear observation for the current outline, between activity checks."""
         from .camera_reply import fresh_since
-        from .request_evidence import privacy_stamp
 
         row = self.state
         spot = self.spot()
         if self._vehicle_record is None or self._vehicle_record[0] is not row or spot is None:
             return None
-        entry = er.async_get(self.hass).async_get(spot["camera"])
-        scope = (entry.id if entry is not None else None, privacy_stamp(self._rt()))
+        scope = self._scope(spot["camera"])
         checked = dt_util.parse_datetime(row.get("checked") or "")
         if (checked is not None and checked == self._last_look and fresh_since(checked)
                 and scope == self._vehicle_record[1] and row.get("source") == _source(spot)
@@ -485,7 +511,10 @@ class Drive:
         if not self.state:
             return {"cars": None}
         checked = dt_util.parse_datetime(self.state.get("checked") or "")
-        unclear = bool(self.state.get("unclear")) or self.state.get("source") != _source(self.spot())
+        spot = self.spot()
+        binding = self.state.get("source_binding")
+        unclear = (bool(self.state.get("unclear")) or self.state.get("source") != _source(spot)
+                   or (binding is not None and (spot is None or list(self._binding(spot["camera"])) != binding)))
         return {
             "cars": self.state.get("cars"),
             "description": self.state.get("description") or "",

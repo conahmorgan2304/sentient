@@ -1,6 +1,7 @@
 {
  "Find in layout": "Tìm trong sơ đồ",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "Câu hỏi về lịch sử chỉ xét khoảng thời gian được yêu cầu và nhận ra tên nhiệt độ phòng mà không cần thử lại.",
+ "Items can cross joined parts of the same garden at the same height.": "Đồ vật có thể nằm qua các phần nối liền của cùng một khu vườn ở cùng độ cao.",
  "No default data-generating AI task is selected.": "Chưa chọn tác vụ AI mặc định để tạo dữ liệu.",
  "Home Assistant's default AI task could not be verified.": "Không thể xác minh tác vụ AI mặc định của Home Assistant.",
  "Room part": "Phần của phòng",
@@ -2779,5 +2780,6 @@
  "The half landing uses the upper flight’s finish.": "Chiếu nghỉ giữa dùng vật liệu của vế thang phía trên.",
  "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "AI cục bộ luyện tập nhiều tác vụ hơn, giọng nói tránh thử lại không cần thiết, ký ức riêng tư và lịch sử camera được bảo vệ, và các vật thể trong nhà 3D dễ tìm hơn.",
  "Identical household memories are tidied locally, uncertain matches are reviewed, and camera descriptions respect the exact requested time window.": "Các ký ức gia đình giống hệt nhau được dọn dẹp cục bộ, các kết quả khớp không chắc chắn được xem xét, và mô tả camera tuân theo chính xác khoảng thời gian yêu cầu.",
- "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "Các lần đọc tiếp theo vẫn cục bộ, Reflexes từ chối mục tiêu sai, AI cục bộ giữ các so sánh đủ điều kiện chờ an toàn, và vườn có hình dạng bất thường được dựng nhanh hơn."
+ "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "Các lần đọc tiếp theo vẫn cục bộ, Reflexes từ chối mục tiêu sai, AI cục bộ giữ các so sánh đủ điều kiện chờ an toàn, và vườn có hình dạng bất thường được dựng nhanh hơn.",
+ "Small talk uses less context, memory ranking respects privacy, camera and announcement evidence is checked more precisely, and objects can span joined level garden sections.": "Trò chuyện nhẹ nhàng dùng ít ngữ cảnh hơn, xếp hạng ký ức tôn trọng quyền riêng tư, bằng chứng từ camera và thông báo được kiểm tra chính xác hơn, và vật thể có thể nằm trên các phần vườn nối liền cùng mức."
 }

@@ -1162,10 +1162,12 @@ class WatchManager:
         is_drive = bool(look_spot and (_key(look_spot) in ("drive", "driveway") or configured_drive))
 
         from homeassistant.helpers import entity_registry
+        from .frigate_source import camera_source, origin
 
         registry = entity_registry.async_get(self.hass)
         registered = registry.async_get(entity_id)
         registry_id = registered.id if registered is not None else None
+        source = origin(camera_source(self.hass, entity_id))
 
         def current():
             entry = registry.async_get(entity_id)
@@ -1174,6 +1176,7 @@ class WatchManager:
                     and (readable is None or readable(entity_id))
                     and (state := self.hass.states.get(entity_id)) is not None and state.state != STATE_UNAVAILABLE
                     and (entry.id if entry is not None else None) == registry_id
+                    and origin(camera_source(self.hass, entity_id)) == source
                     and (not look_spot or outline_of(self.spots.get(entity_id, look_spot)
                                                      if self.spots is not None else None) == drawn))
 
@@ -1218,8 +1221,9 @@ class WatchManager:
 
             # Keep interpretations in different speech languages out of each other's cache.
             question = f"{question} Reply in {language_name(language)}."
-        # the outline is part of the question: a redrawn spot never reuses an answer about the old one
-        key = (entity_id, spot or "", " ".join(question.lower().split()).strip(" ?.!"), drawn)
+        # Bind an earlier observation to the exact source and privacy generation, not just a reusable entity name.
+        # A redrawn spot never reuses an answer about the old outline.
+        key = (entity_id, registry_id, source, stamp, spot or "", " ".join(question.lower().split()).strip(" ?.!"), drawn)
         minutes = float(self.options.get(CONF_LOOK_CACHE, DEFAULT_LOOK_CACHE) or 0)
         if (driver is None and not (fresh or asks_for_fresh_image(question)) and minutes > 0
                 and (hit := self._looks.get(key)) and timedelta(0) <= dt_util.utcnow() - hit[0] < timedelta(minutes=minutes)

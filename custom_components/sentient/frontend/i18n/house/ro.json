@@ -1,6 +1,7 @@
 {
  "Find in layout": "Caută în plan",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "Întrebările despre istoric respectă perioada cerută și recunosc denumirile temperaturilor din camere fără o nouă încercare.",
+ "Items can cross joined parts of the same garden at the same height.": "Obiectele se pot întinde peste părți unite ale aceleiași grădini aflate la aceeași înălțime.",
  "No default data-generating AI task is selected.": "Nu este selectată nicio sarcină AI implicită pentru generarea datelor.",
  "Home Assistant's default AI task could not be verified.": "Sarcina AI implicită a Home Assistant nu a putut fi verificată.",
  "Room part": "Parte a camerei",
@@ -2779,5 +2780,6 @@
  "The half landing uses the upper flight’s finish.": "Podestul intermediar folosește finisajul rampei superioare.",
  "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "IA locală exersează mai multe sarcini, vocea evită reîncercările inutile, amintirile private și istoricul camerelor rămân protejate, iar obiectele sunt mai ușor de găsit în casa 3D.",
  "Identical household memories are tidied locally, uncertain matches are reviewed, and camera descriptions respect the exact requested time window.": "Amintirile identice ale casei sunt ordonate local, potrivirile incerte sunt revizuite, iar descrierile camerelor respectă exact intervalul solicitat.",
- "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "Citirile ulterioare rămân locale, Reflexes respinge țintele greșite, IA locală păstrează comparațiile eligibile în așteptare sigură, iar grădinile neregulate se construiesc mai repede."
+ "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "Citirile ulterioare rămân locale, Reflexes respinge țintele greșite, IA locală păstrează comparațiile eligibile în așteptare sigură, iar grădinile neregulate se construiesc mai repede.",
+ "Small talk uses less context, memory ranking respects privacy, camera and announcement evidence is checked more precisely, and objects can span joined level garden sections.": "Conversațiile informale folosesc mai puțin context, ordonarea amintirilor respectă confidențialitatea, dovezile camerelor și anunțurilor sunt verificate mai precis, iar obiectele pot traversa secțiuni de grădină unite la același nivel."
 }
