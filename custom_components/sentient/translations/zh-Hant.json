@@ -294,6 +294,7 @@
           "appliances": "遵循的電器",
           "appliance_announce": "說他們什麼時候完成",
           "appliance_watts": "上面運行",
+          "appliance_thresholds": "個別電器功率門檻",
           "voice_agent": "主要AI語音代理",
           "backup_agent": "備用助理",
           "offline_answers": "無需人工智慧即可回答常見問題",
@@ -809,6 +810,7 @@
           "appliances": "洗衣機、烘乾機、洗碗機、吸塵器——它們的功率感測器或狀態。留空以追蹤每個機器人吸塵器和任何名為洗衣機、烘乾機或洗碗機的功率感測器。",
           "appliance_announce": "當人們在的地方，以及人們花費的時間比平常長得多時，就會說「洗衣機已經完成了」。簡單的文字，沒有人工智慧。",
           "appliance_watts": "對於功率感測器：在高於此值時運行，在低於此值五分鐘後完成。",
+          "appliance_thresholds": "為選定的每個功率感測器設定門檻；其他電器仍使用通用門檻。",
           "voice_agent": "通常應答的人工智慧代理（例如 Google AI）。空使用頁面的聊天代理。",
           "backup_agent": "當主代理出現故障時進行回應－Home Assistant自己的代理負責照明、加熱和定時器，無需任何AI.",
           "offline_answers": "當AI代理失敗時，“房子鎖起來了嗎？”，“我的下一個警報是什麼時候？”以及“有人過來嗎？”在嘗試備用代理之前，直接從家裡用簡單的語言回答。只有問題，只有人們可能看到的內容；在訪客模式下只有安全問題。關：所有內容都轉到備份代理。",
@@ -1133,6 +1135,7 @@
       }
     },
     "error": {
+      "invalid_appliance_thresholds": "每個功率感測器只能設定一個有效門檻。",
       "invalid_heating_scenarios": "每個選定暖氣區域新增一列，以 °C 設定溫度。多個區域重複完全相同的口語詞句。只變更已選定且可用的暖氣恆溫器。確認規則仍然適用。"
     }
   },
@@ -1435,6 +1438,12 @@
         "off": "離開",
         "ask": "先問我",
         "auto": "以前有效就直接修復"
+      }
+    },
+    "appliance_threshold_row": {
+      "options": {
+        "entity_id": "功率感測器",
+        "watts": "上面運行 (W)"
       }
     },
     "heating_scenario_row": {

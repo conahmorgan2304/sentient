@@ -2012,5 +2012,14 @@
  "Familiarity: {a} of today's changes": "Gjenkjennelighet: {a} av dagens endringer",
  "Forecasts of reported openings (learning only)": "Prognoser for rapporterte åpninger (kun læring)",
  "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "Bare sensorrapporter: {a} verifiserte tidsvinduer · {b} venter · {c} min hver",
- "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} treff · {b} falske alarmer · {c} oversette åpninger · {d} korrekt stille · {e} ikke verifisert"
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} treff · {b} falske alarmer · {c} oversette åpninger · {d} korrekt stille · {e} ikke verifisert",
+ "GRID EXPORT": "NETTEKSPORT",
+ "Charged": "Ladet",
+ "Discharged": "Utladet",
+ "Unknown": "Ukjent",
+ "Ground slope": "Terrenghelling",
+ "Slope direction": "Hellingsretning",
+ "Flat ground": "Flatt terreng",
+ "Height at far edge (m)": "Høyde ved motsatt kant (m)",
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "Den eksisterende terrenghøyden gjelder venstre eller fremre kant. Angi høyden ved den motsatte kanten."
 }

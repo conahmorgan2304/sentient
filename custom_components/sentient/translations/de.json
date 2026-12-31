@@ -295,6 +295,7 @@
           "appliances": "Zu verfolgende Geräte",
           "appliance_announce": "Sagen, wenn sie fertig sind",
           "appliance_watts": "Läuft über",
+          "appliance_thresholds": "Leistungsschwellen je Gerät",
           "voice_agent": "Haupt-KI-Sprachagent",
           "backup_agent": "Ersatzagent",
           "offline_answers": "Häufige Fragen ohne KI beantworten",
@@ -810,6 +811,7 @@
           "appliances": "Waschmaschine, Trockner, Spülmaschine, Staubsauger — ihr Leistungssensor oder Status. Leer lassen, um jedem Saugroboter und jedem Leistungssensor namens Waschmaschine, Trockner oder Spülmaschine zu folgen.",
           "appliance_announce": "Sagt „die Waschmaschine ist fertig“ dort, wo Leute sind, und wenn eine viel länger als üblich braucht. Einfache Worte, keine KI.",
           "appliance_watts": "Für Leistungssensoren: läuft, solange darüber, fertig, sobald es fünf Minuten lang darunter geblieben ist.",
+          "appliance_thresholds": "Lege für ausgewählte Leistungssensoren eine eigene Schwelle fest; andere Geräte behalten die allgemeine Schwelle.",
           "voice_agent": "Der KI-Agent, der normalerweise antwortet (z. B. Google AI). Leer nutzt den Chat-Agenten der Seite.",
           "backup_agent": "Antwortet, wenn der Hauptagent ausfällt — der eigene Agent von Home Assistant erledigt Lichter, Heizung und Timer ganz ohne KI.",
           "offline_answers": "Wenn der KI-Agent ausfällt, werden „Ist das Haus abgeschlossen?“, „Wann ist mein nächster Wecker?“ und „War jemand da?“ direkt aus dem Haus in einfachen Worten beantwortet, bevor der Ersatzagent versucht wird. Nur Fragen, nur was die Person sehen darf; im Gästemodus nur die Sicherheitsfrage. Aus: Alles geht an den Ersatzagenten.",
@@ -1133,6 +1135,7 @@
       }
     },
     "error": {
+      "invalid_appliance_thresholds": "Verwende pro Leistungssensor genau eine gültige Schwelle.",
       "invalid_heating_scenarios": "Eine Zeile pro ausgewählter Heizzone mit Temperatur in °C hinzufügen. Dieselbe exakte gesprochene Formulierung für mehrere Zonen wiederholen. Nur ausgewählte, verfügbare Heizthermostate werden geändert. Bestätigungsregeln gelten weiterhin."
     }
   },
@@ -1435,6 +1438,12 @@
         "off": "Aus",
         "ask": "Erst fragen",
         "auto": "Beheben, wenn es schon einmal geklappt hat"
+      }
+    },
+    "appliance_threshold_row": {
+      "options": {
+        "entity_id": "Leistungssensor",
+        "watts": "Läuft über (W)"
       }
     },
     "heating_scenario_row": {

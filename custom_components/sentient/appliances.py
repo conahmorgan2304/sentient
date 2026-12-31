@@ -42,11 +42,34 @@ from .const import (
     CONF_APPLIANCE_ANNOUNCE,
     CONF_APPLIANCE_NAMES,
     CONF_APPLIANCE_WATTS,
+    CONF_APPLIANCE_THRESHOLDS,
     CONF_APPLIANCES,
     DEFAULT_APPLIANCE_WATTS,
     DOMAIN,
 )
 from .numeric import finite_float
+
+_POWER_FACTORS = {"W": 1, "kW": 1000, "MW": 1000000, "mW": .001}
+
+
+def configured_thresholds(raw):
+    """Validated overrides; duplicates, malformed rows and non-finite watts are rejected."""
+    if raw is None or raw == []:
+        return {}
+    if not isinstance(raw, list) or len(raw) > 100:
+        return None
+    result = {}
+    for row in raw:
+        if not isinstance(row, dict):
+            return None
+        entity = row.get("entity_id")
+        watts = row.get("watts")
+        if (not isinstance(entity, str) or not re.fullmatch(r"sensor\.[a-z0-9_]+", entity)
+                or entity in result or isinstance(watts, bool) or not isinstance(watts, (float,int))
+                or not 0 <= watts <= 1000000):
+            return None
+        result[entity] = float(watts)
+    return result
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -327,20 +350,22 @@ class Appliances:
     @staticmethod
     def _is_power(st: State) -> bool:
         return st.domain == "sensor" and (
-            st.attributes.get("device_class") == "power" or st.attributes.get("unit_of_measurement") in ("W", "kW")
+            st.attributes.get("device_class") == "power" or st.attributes.get("unit_of_measurement") in _POWER_FACTORS
         )
 
     def _watts(self, st: State) -> float | None:
-        try:
-            value = float(st.state)
-        except ValueError:
-            return None
-        return value * 1000 if st.attributes.get("unit_of_measurement") == "kW" else value
+        factor = _POWER_FACTORS.get(st.attributes.get("unit_of_measurement"))
+        value = finite_float(st.state)
+        return value * factor if factor is not None and value is not None and value >= 0 else None
+
+    def _threshold(self, entity_id: str) -> float:
+        overrides = configured_thresholds(self.options.get(CONF_APPLIANCE_THRESHOLDS)) or {}
+        return overrides.get(entity_id, float(self.options.get(CONF_APPLIANCE_WATTS, DEFAULT_APPLIANCE_WATTS)))
 
     def _working(self, st: State) -> bool:
         if self._is_power(st):
             watts = self._watts(st)
-            return watts is not None and watts > float(self.options.get(CONF_APPLIANCE_WATTS, DEFAULT_APPLIANCE_WATTS))
+            return watts is not None and watts > self._threshold(st.entity_id)
         state = _plain(st.state)
         return state not in RESTING | IGNORED | ERROR | PAUSED
 
@@ -389,6 +414,9 @@ class Appliances:
         if entry is None:
             return None
         identity = (entry.id, entry.unique_id, entry.platform, entry.config_entry_id, entry.device_id)
+        overrides = configured_thresholds(self.options.get(CONF_APPLIANCE_THRESHOLDS)) or {}
+        if entity_id in overrides:
+            identity += ("power_threshold_w", overrides[entity_id])
         return hashlib.sha256(repr(identity).encode()).hexdigest()
 
     def _history_matches(self, entity_id: str) -> bool:
@@ -449,6 +477,8 @@ class Appliances:
         old = self.history_sources[entity_id]
         if old == current:
             return True
+        if entity_id in self.running:
+            self._uncertain_run.add(entity_id)
         if current is None:
             # Registry removal is not proof of a replacement yet: keep old data hidden and
             # invalidate the current run, so a later re-registration can prove the identity.
@@ -535,7 +565,7 @@ class Appliances:
         return (state is not None and _plain(state.state) not in IGNORED
                 and not state.attributes.get("restored") and not state.attributes.get("assumed_state")
                 and (not self._is_power(state) or _plain(state.state) in PAUSED | ERROR
-                     or finite_float(state.state) is not None))
+                     or self._watts(state) is not None))
 
     def _forecast_readable(self, state: State | None) -> bool:
         return self._status_readable(state) and _plain(state.state) not in ERROR | PAUSED
@@ -545,7 +575,7 @@ class Appliances:
         if not self._forecast_readable(state) or not self._working(state):
             return False
         if self._is_power(state):
-            return state.attributes.get("unit_of_measurement") in ("W", "kW")
+            return state.attributes.get("unit_of_measurement") in _POWER_FACTORS
         return (_plain(state.state) in WORKING_REPORTS
                 or (state.domain == "binary_sensor" and state.attributes.get("device_class") == "running"
                     and _plain(state.state) == "on"))

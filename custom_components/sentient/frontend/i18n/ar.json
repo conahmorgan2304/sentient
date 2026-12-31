@@ -2012,5 +2012,14 @@
  "Familiarity: {a} of today's changes": "مدى الألفة: {a} من تغييرات اليوم",
  "Forecasts of reported openings (learning only)": "توقعات فتح الأبواب والنوافذ المبلّغ عنه (للتعلم فقط)",
  "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "تقارير المستشعرات فقط: {a} فترات متحقق منها · {b} قيد الانتظار · {c} دقيقة لكل فترة",
- "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} توقعات صحيحة للفتح · {b} إنذارات خاطئة · {c} حالات فتح فائتة · {d} فترات هادئة متوقعة بشكل صحيح · {e} غير متحقق منها"
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} توقعات صحيحة للفتح · {b} إنذارات خاطئة · {c} حالات فتح فائتة · {d} فترات هادئة متوقعة بشكل صحيح · {e} غير متحقق منها",
+ "GRID EXPORT": "تصدير إلى الشبكة",
+ "Charged": "شحن",
+ "Discharged": "تفريغ",
+ "Unknown": "غير معروف",
+ "Ground slope": "انحدار الأرض",
+ "Slope direction": "اتجاه الانحدار",
+ "Flat ground": "أرض مستوية",
+ "Height at far edge (m)": "ارتفاع الحافة البعيدة (م)",
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "يمثل ارتفاع الأرض الحالي الحافة اليسرى أو الأمامية. اضبط الارتفاع عند الحافة المقابلة."
 }

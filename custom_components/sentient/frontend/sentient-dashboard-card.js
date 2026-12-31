@@ -214,6 +214,7 @@
         const here = entities.filter((id) => area(id).toLocaleLowerCase() === room);
         custom[tile.id] = {
           controls:here.filter((id) => ROOM_DOMAINS.includes(id.split(".", 1)[0])),
+          statusControls:here.filter((id) => ROOM_DOMAINS.includes(id.split(".", 1)[0]) && !list(settings.house?.plan?.room_status_excluded).includes(id)),
           readings:here.filter((id) => id.startsWith("sensor.") && ["temperature", "humidity"].includes(species(id))),
         };
       } else if (tile.type === "entities") {
@@ -221,13 +222,14 @@
       }
     }
     return {
-      ...groups, system, custom, sensors, outdoor:list(settings.house?.outdoor), automaticGroups, drawerGroups, cameraLimit, persona:typeof settings.persona === "string" ? settings.persona : "Sentient",
+      ...groups, system, custom, sensors, outdoor:list(settings.house?.outdoor), roomStatusExcluded:list(settings.house?.plan?.room_status_excluded), automaticGroups, drawerGroups, cameraLimit, persona:typeof settings.persona === "string" ? settings.persona : "Sentient",
       watched:unique([...Object.values(groups).flat(), ...Object.values(system).filter(Boolean), ...Object.values(custom).flatMap((group) => [...group.controls, ...group.readings]), ...Object.values(sensors)]),
     };
   }
 
   const css = `
     :host{display:block;position:relative;height:max(320px,calc(100dvh - var(--header-height,56px)));overflow:hidden;background:#04070c;color:#dffaff;font:13px Roboto,system-ui,sans-serif;--cyan:#00fff7;--muted:#8cabb8;--amber:#ffbe55}
+    :host([data-house-card]:not([panel])){height:var(--sentient-house-card-height, max(480px,calc(100dvh - var(--header-height,56px))))}
     :host([panel]){height:100dvh;--sat:var(--safe-area-inset-top, env(safe-area-inset-top, 0px));--sal:var(--safe-area-inset-left, env(safe-area-inset-left, 0px));--sar:var(--safe-area-inset-right, env(safe-area-inset-right, 0px));--sab:var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))}
     .safe{position:absolute;inset:0;visibility:hidden;pointer-events:none}
     :host([panel]) .safe{inset:var(--sat) var(--sar) var(--sab) var(--sal)}
@@ -456,13 +458,20 @@
     _retries = 0;
 
     setConfig(config) {
+      const previous = this._config;
       this._config = config || {};
+      this.toggleAttribute("data-house-card", this._houseOnly);
+      const height = this._houseOnly && typeof this._config.house_height === "number" && Number.isFinite(this._config.house_height)
+        ? Math.min(1600, Math.max(480, this._config.house_height)) : null;
+      if (height) this.style.setProperty("--sentient-house-card-height", height + "px");
+      else this.style.removeProperty("--sentient-house-card-height");
+      if (this._house && (previous?.house_view !== this._config.house_view || previous?.house_floor !== this._config.house_floor || previous?.view !== this._config.view)) this._dropHouse();
       if (this.isConnected && this._hass) this._loadSettings();
     }
     set panel(panel) {
       if (panel) this.setAttribute("panel", "");
     }
-    getCardSize() { return 12; }
+    getCardSize() { return this._houseOnly && Number.isFinite(this._config.house_height) ? Math.ceil(Math.min(1600, Math.max(480, this._config.house_height)) / 50) : 12; }
     // which entities this house's dashboard shows, for the layout editor in Settings
     static profileFor(hass, settings) { return bindings(hass, settings, {}, resolveTiles({}, settings)); }
     // The house's language: sentient-i18n.js swaps this card's words, as it does on the sidebar page and the hub card.
@@ -848,6 +857,8 @@
             hass:() => this._hass, profile:() => this._profile, plan:() => this._settings?.settings?.house?.plan, cameraViews:() => this._settings?.settings?.house?.cameras !== false,
             wants:(what) => this._settings?.settings?.house?.[what] !== false, tariff:() => this._settings?.settings?.house?.tariff,
             speechTargets:() => this._settings?.settings?.house?.speech_targets || [],
+            houseView:() => this._houseOnly ? this._config.house_view : undefined,
+            houseFloor:() => this._houseOnly ? this._config.house_floor : undefined,
             occupancy:() => this._settings?.settings?.house?.occupancy === true
               && this._sensor("guest_mode")?.state !== "on" && !this._sensor("mind")?.attributes?.guest_mode,
             occupancyText:(text) => this._i18n?.t(this._hass, text) ?? text,
@@ -1241,6 +1252,7 @@
       const heading = this._summary.querySelector("b");
       if (heading.dataset.label !== label) { heading.dataset.label = label; heading.textContent = label; }
       const kitchen = this._first(p.kitchen);
+      const kitchenStatus = p.kitchen.filter((id) => !p.roomStatusExcluded?.includes(id));
       const kitchenHeating = p.kitchen.filter((id) => {
         const state = this._state(id);
         return ["heating","boiling"].includes(state?.state)
@@ -1254,7 +1266,7 @@
         security:[alert ? "Alert" : (this._displayState(alarm) || alarm?.state?.replaceAll("_"," ")) || (p.contacts.length ? "Perimeter" : dash), p.contacts.length ? (activeContacts ? `${activeContacts} open` : "All closed") : "No contacts", activeContacts > 0 || alert, p.contacts, true],
         cameras:[detected ? "Person" : (p.cameras.length ? `${cameraCount}/${p.cameras.length} live` : dash), detected ? `${detected} active detector${detected === 1 ? "" : "s"}` : "Camera feeds", detected > 0, p.cameras],
         climate:[climate ? fmt(climate.attributes?.current_temperature) + "°" : (p.climate.length > 1 ? spread : dash), climate ? `Set ${fmt(climate.attributes?.temperature)}° · ${heatLabel || climate.state}` : (heatLabel || (p.climate.length > 1 ? `${p.climate.length} thermostats` : p.climate.length ? "Thermostats" : "No thermostat")), thermal.length > 0, p.climate],
-        kitchen:[boiling ? "Heating" : kitchen ? (on(p.kitchen) || 0) + " on" : dash, kitchen ? this._name(kitchen.entity_id) : "No devices", boiling, p.kitchen],
+        kitchen:[boiling ? "Heating" : kitchen ? (on(kitchenStatus) || 0) + " on" : dash, kitchen ? this._name(kitchen.entity_id) : "No devices", boiling, kitchenStatus],
         weather:[weather ? fmt(weather.attributes?.temperature) + "°" : dash, this._displayState(weather) || weather?.state?.replaceAll("_"," ") || "No weather source", false, []],
         devices:[p.devices.length ? `${activeDevices}/${p.devices.length}` : dash, "Devices on", false, p.devices],
         lights:[p.lights.length ? `${on(p.lights)}/${p.lights.length}` : dash, "Lights on", false, p.lights],
@@ -1263,13 +1275,14 @@
       for (const tile of this._tileMeta.values()) {
         const group = p.custom?.[tile.id];
         if (!group) continue;
-        const active = group.controls.filter((id) => isPowered(this._state(id), id)).length;
+        const statusControls = group.statusControls || group.controls;
+        const active = statusControls.filter((id) => isPowered(this._state(id), id)).length;
         const reading = group.readings.map((id) => this._state(id)).find(available);
         const count = group.controls.length;
         info[tile.id] = [
           count ? `${active} on` : dash,
           reading ? `${fmt(reading.state)}${reading.attributes?.unit_of_measurement || ""}` : count ? `${count} device${count === 1 ? "" : "s"}` : "No devices",
-          false, group.controls, false,
+          false, statusControls, false,
         ];
       }
       const previousCategories = this._heldCategories || [];
@@ -1669,7 +1682,15 @@
   }
 
   customElements.define("sentient-dashboard-card", SentientDashboard);
+  // Dedicated picker entry, using exactly the same house renderer and permissions.
+  class SentientHouseCard extends SentientDashboard {
+    static getStubConfig() { return {house_view:"exterior", house_height:640}; }
+    setConfig(config) { super.setConfig({house_height:640, ...config, view:"house"}); }
+  }
+  customElements.define("sentient-house-card", SentientHouseCard);
   window.customCards = window.customCards || [];
+  window.customCards.push({type:"sentient-house-card", name:"Sentient 3D House",
+    description:"Exterior or interior 3D house view, with optional floor selection.", preview:false});
   window.customCards.push({type:"sentient-dashboard-card", name:"Sentient Dashboard",
     description:"A full-screen Command Centre populated from Sentient settings.", preview:false});
 })();

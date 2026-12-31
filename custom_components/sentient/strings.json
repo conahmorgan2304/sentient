@@ -329,6 +329,7 @@
           "appliance_announce": "Say when they finish",
           "appliance_names": "Extra appliance names",
           "appliance_watts": "Running above",
+          "appliance_thresholds": "Per-appliance power thresholds",
           "voice_agent": "Main AI voice agent",
           "backup_agent": "Backup agent",
           "offline_answers": "Answer common questions without the AI",
@@ -844,6 +845,7 @@
           "appliance_announce": "Says “the washing machine's finished” where people are, and when one is taking far longer than usual. Plain words, no AI.",
           "appliance_names": "Extra words that mark a device as an appliance, separated by commas — for devices whose names are in another language. Used only when no appliances are chosen above.",
           "appliance_watts": "For power sensors: running while above this, finished once it's stayed below for five minutes.",
+          "appliance_thresholds": "Use a threshold for an individual power sensor selected above; other appliances keep the global threshold.",
           "voice_agent": "The AI agent that normally answers (e.g. Google AI). Empty uses the page's chat agent.",
           "backup_agent": "Answers when the main agent fails — Home Assistant's own agent does lights, heating and timers without any AI.",
           "offline_answers": "When the AI agent fails, “is the house locked up?”, “when's my next alarm?” and “did anyone come round?” are answered straight from the house, in plain words, before the backup agent is tried. Only questions, only what the person may see; in guest mode only the security question. Off: everything goes to the backup agent.",
@@ -1133,6 +1135,7 @@
       }
     },
     "error": {
+      "invalid_appliance_thresholds": "Use one valid threshold per power sensor.",
       "invalid_heating_scenarios": "Add one row per chosen heating zone, using temperatures in °C. Repeat the same exact spoken phrase for several zones. Only selected, available heating thermostats are changed. Confirmation rules still apply."
     }
   },
@@ -1435,6 +1438,12 @@
         "off": "Off",
         "ask": "Ask me first",
         "auto": "Fix it if that has worked before"
+      }
+    },
+    "appliance_threshold_row": {
+      "options": {
+        "entity_id": "Power sensor",
+        "watts": "Running above (W)"
       }
     },
     "heating_scenario_row": {

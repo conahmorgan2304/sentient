@@ -354,13 +354,19 @@ async def test_cards_become_dashboard_resources(hass: HomeAssistant) -> None:
     from homeassistant.components.lovelace.const import LOVELACE_DATA
 
     assert await async_setup_component(hass, "lovelace", {})
+    resources = hass.data[LOVELACE_DATA].resources
+    if not resources.loaded:
+        await resources.async_load()
+        resources.loaded = True
+    manual = await resources.async_create_item({"res_type": "module", "url": "/sentient_frontend/sentient-dashboard-card.js"})
     added = await async_register_card_resources(hass, "1.0.0")
     assert added == ["/sentient_frontend/sentient-shows-card.js?v=1.0.0", "/sentient_frontend/sentient-hub-card.js?v=1.0.0",
-                     "/sentient_frontend/sentient-screen-card.js?v=1.0.0"]
+                     "/sentient_frontend/sentient-screen-card.js?v=1.0.0", "/sentient_frontend/sentient-dashboard-card.js?v=1.0.0"]
+    assert next(r for r in resources.async_items() if "sentient-dashboard-card.js" in r["url"])["id"] == manual["id"]
     assert await async_register_card_resources(hass, "1.0.0") == []  # already there
     await async_register_card_resources(hass, "1.0.1")
     urls = [r["url"] for r in hass.data[LOVELACE_DATA].resources.async_items()]
-    assert sorted(urls) == ["/sentient_frontend/sentient-hub-card.js?v=1.0.1", "/sentient_frontend/sentient-screen-card.js?v=1.0.1",
+    assert sorted(urls) == ["/sentient_frontend/sentient-dashboard-card.js?v=1.0.1", "/sentient_frontend/sentient-hub-card.js?v=1.0.1", "/sentient_frontend/sentient-screen-card.js?v=1.0.1",
                             "/sentient_frontend/sentient-shows-card.js?v=1.0.1"]
 
 
@@ -770,8 +776,34 @@ async def test_card_resources_move_back_from_local(hass: HomeAssistant) -> None:
     await async_register_card_resources(hass, "1.0.0", None, LOCAL_CARDS_URL)  # as 0.80.1–0.83.0 left them
     await async_register_card_resources(hass, "1.0.1")
     urls = sorted(r["url"] for r in hass.data[LOVELACE_DATA].resources.async_items())
-    assert urls == ["/sentient_frontend/sentient-hub-card.js?v=1.0.1", "/sentient_frontend/sentient-screen-card.js?v=1.0.1",
+    assert urls == ["/sentient_frontend/sentient-dashboard-card.js?v=1.0.1", "/sentient_frontend/sentient-hub-card.js?v=1.0.1", "/sentient_frontend/sentient-screen-card.js?v=1.0.1",
                     "/sentient_frontend/sentient-shows-card.js?v=1.0.1"]  # moved back, not added twice
+
+
+async def test_house_card_resource_preserves_owner_local_copy(hass: HomeAssistant, tmp_path) -> None:
+    from homeassistant.setup import async_setup_component
+    from homeassistant.components.lovelace.const import LOVELACE_DATA
+    from custom_components.sentient import LOCAL_CARDS_URL, _remove_old_card_copies, async_register_card_resources
+
+    folder = tmp_path / "www" / "sentient"
+    folder.mkdir(parents=True)
+    kept = folder / "sentient-dashboard-card.js"
+    kept.write_text('customElements.define("sentient-dashboard-card", X);')
+    assert _remove_old_card_copies(tmp_path / "www") == []
+    assert kept.exists()
+
+    assert await async_setup_component(hass, "lovelace", {})
+    resources = hass.data[LOVELACE_DATA].resources
+    if not resources.loaded:
+        await resources.async_load()
+        resources.loaded = True
+    owner_url = f"{LOCAL_CARDS_URL}/sentient-dashboard-card.js?v=owner"
+    resource = await resources.async_create_item({"res_type": "module", "url": owner_url})
+    await async_register_card_resources(hass, "2.46.0")
+    await async_register_card_resources(hass, "2.46.1")
+    rows = [r for r in resources.async_items() if "sentient-dashboard-card.js" in r["url"]]
+    assert len(rows) == 1
+    assert rows[0]["url"] == owner_url and rows[0]["id"] == resource["id"]
 
 
 def test_a_habit_the_houses_own_alarm_does_is_not_offered() -> None:

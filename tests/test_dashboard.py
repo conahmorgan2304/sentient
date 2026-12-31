@@ -1121,3 +1121,64 @@ def test_indoor_body_colours_round_trip_and_old_layouts_are_unchanged():
     linked["items"].append({"id": "linked", "kind": "washer", "f": 0, "r": [0.2, 0.2, 0.8, 0.9],
                             "device": "switch.washer", "colour": "#000000"})
     assert clean_plan(linked) == linked
+
+def test_plant_height_and_solar_tilt_round_trip():
+    plan = {
+        "floors": [{"id": "f0", "name": "Ground"}],
+        "rooms": [{"id": "home", "name": "House", "f": 0, "r": [0, 0, 12, 4], "kind": "none"},
+                  {"id": "yard", "name": "Garden", "f": 0, "r": [0, 4, 12, 14], "kind": "garden", "out": 1}],
+        "openings": [], "stairs": [], "places": {},
+        "items": [{"id": "hedge", "kind": "hedge", "f": 0, "r": [1, 5, 2, 6], "height": 2.1},
+                  {"id": "tree", "kind": "gardentree", "f": 0, "r": [3, 5, 4, 6], "height": 5},
+                  {"id": "solar", "kind": "solar", "f": 0, "r": [5, 5, 7, 6], "tilt": 40}],
+        "outside": {"solar": {"side": "both", "tilt": 20}},
+    }
+    assert clean_plan(plan) == plan
+    plan["items"][2]["tilt"] = 61
+    with pytest.raises(ValueError):
+        clean_plan(plan)
+    plan["items"][2]["tilt"] = 0
+    assert clean_plan(plan) == plan
+    plan["outside"]["solar"]["tilt"] = 31
+    with pytest.raises(ValueError):
+        clean_plan(plan)
+
+
+def test_house_power_sensor_is_validated_and_permission_filtered():
+    item = {**HOUSE_PLAN["items"][0], "power_sensor":"sensor.power", "active_watts":12.5}
+    plan = clean_plan({**HOUSE_PLAN, "items":[item]})
+    assert clean_plan(plan) == plan
+    assert plan["items"][0]["power_sensor"] == "sensor.power"
+    assert plan["items"][0]["active_watts"] == 12.5
+    restricted = _shown_plan(plan, lambda entity: entity != "sensor.power")["items"][0]
+    assert "power_sensor" not in restricted
+    assert restricted["active_watts"] == 12.5
+    with pytest.raises(ValueError):
+        clean_plan({**HOUSE_PLAN, "items":[{**item,"power_sensor":"switch.power"}]})
+    with pytest.raises(ValueError):
+        clean_plan({**HOUSE_PLAN, "items":[{**item,"active_watts":float("nan")}]})
+
+
+def test_house_layout_keeps_a_continuous_slope_without_changing_legacy_levels():
+    yard = {**HOUSE_PLAN["rooms"][2], "up": -0.5, "slope": {"axis": "z", "end": 1.25}}
+    plan = {**HOUSE_PLAN, "rooms": [*HOUSE_PLAN["rooms"][:2], yard]}
+    assert clean_plan(plan) == plan
+    assert clean_plan(plan, validate_outline=False) == plan
+    assert clean_plan(HOUSE_PLAN) == HOUSE_PLAN
+    for slope in (None, {"axis": "n", "end": 0}, {"axis": "x", "end": 4}, {"axis": "x", "end": True}, {"axis": "x"}, {"axis": "x", "end": 1, "other": 1}):
+        with pytest.raises(ValueError):
+            clean_plan({**plan, "rooms": [*plan["rooms"][:2], {**yard, "slope": slope}]})
+    with pytest.raises(ValueError):
+        clean_plan({**plan, "rooms": [{**plan["rooms"][0], "slope": yard["slope"]}, *plan["rooms"][1:]]})
+
+
+def test_room_status_exclusions_are_light_only_and_permission_filtered():
+    plan = {**HOUSE_PLAN, "room_status_excluded": ["light.island", "light.private", "light.island"]}
+    clean = clean_plan(plan)
+    assert clean["room_status_excluded"] == ["light.island", "light.private"]
+    assert clean_plan(clean) == clean
+    assert _shown_plan(clean, lambda eid: eid != "light.private")["room_status_excluded"] == ["light.island"]
+    assert clean_plan({**HOUSE_PLAN, "room_status_excluded": []}) == HOUSE_PLAN
+    for invalid in ("light.island", ["switch.kettle"], ["light.X"], [None], ["light.a"] * 401):
+        with pytest.raises(ValueError):
+            clean_plan({**HOUSE_PLAN, "room_status_excluded": invalid})

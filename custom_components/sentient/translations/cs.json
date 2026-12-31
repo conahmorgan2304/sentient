@@ -294,6 +294,7 @@
           "appliances": "Spotřebiče následovat",
           "appliance_announce": "Řekni, až skončí",
           "appliance_watts": "Běží výše",
+          "appliance_thresholds": "Prahy výkonu jednotlivých spotřebičů",
           "voice_agent": "Hlavní hlasový agent AI",
           "backup_agent": "Záložní asistent",
           "offline_answers": "Odpověz na běžné otázky bez AI",
@@ -809,6 +810,7 @@
           "appliances": "Pračka, sušička, myčka, vysavač — jejich čidlo výkonu nebo stav. Nech prázdné, abyste sledovali každý robotický vysavač a jakýkoli senzor výkonu, jmenovitě pračka, sušička nebo myčka.",
           "appliance_announce": "Říká “pračka je hotová” tam, kde jsou lidé, a když to jednomu trvá mnohem déle než obvykle. Obyčejná slova, žádná AI.",
           "appliance_watts": "Pro výkonové senzory: běží nad tímto, skončí, jakmile zůstane pod ním pět minut.",
+          "appliance_thresholds": "Pro každý vybraný snímač výkonu nastavte práh; ostatní používají společný práh.",
           "voice_agent": "Agent AI, který normálně odpovídá (e.g. Google AI). Prázdný používá chat agenta stránky.",
           "backup_agent": "Odpovídá, když hlavní agent selže — vlastní agent Home Assistant dělá světla, topení a časovače bez jakékoli AI.",
           "offline_answers": "Když agent AI selže, “je dům zamčený?”, “kdy mám další alarm?” a “přišel někdo?” jsou zodpovězeny přímo z domu, prostými slovy, než je záložní agent vyzkoušen. Jen otázky, jen to, co ten člověk může vidět; v režimu hosta pouze bezpečnostní otázka. Vypnuto: vše přejde na záložního agenta.",
@@ -1133,6 +1135,7 @@
       }
     },
     "error": {
+      "invalid_appliance_thresholds": "Použijte jeden platný práh pro každý snímač výkonu.",
       "invalid_heating_scenarios": "Přidejte řádek pro každou zvolenou topnou zónu, v °C. Pro více zón zopakujte stejnou přesnou vyslovenou frázi. Mění se pouze vybrané dostupné topné termostaty. Pravidla potvrzení nadále platí."
     }
   },
@@ -1435,6 +1438,12 @@
         "off": "Vypnuto",
         "ask": "Nejdřív se zeptat",
         "auto": "Opravit, pokud to už dříve pomohlo"
+      }
+    },
+    "appliance_threshold_row": {
+      "options": {
+        "entity_id": "Snímač výkonu",
+        "watts": "Běží výše (W)"
       }
     },
     "heating_scenario_row": {

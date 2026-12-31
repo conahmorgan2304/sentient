@@ -222,7 +222,7 @@ function joinedGardenFits(home,room,r,turn,corners,centre,G) {
   if(selected?.id!==room.id||selected.house||selected.step||!selected.main||!G.yards||!G.flights)return false;
   const supported=point=>{
     const owner=G.owner(...point);
-    return owner&&!owner.house&&!owner.step&&owner.main===selected.main&&owner.up===selected.up;
+    return owner&&!owner.house&&!owner.step&&owner.main===selected.main&&owner.up===selected.up&&!owner.slope&&!selected.slope;
   };
   if(![centre,...corners.map(p=>p.map((v,i)=>centre[i]+(v-centre[i])*.99))].every(supported))return false;
   const edges=sidesOf([...G.yards,...G.flights],home.rooms.filter(q=>!q.out&&q.f===room.f));
@@ -350,10 +350,48 @@ export function railsOf(flight) {
   return sides.map((side) => Array.from({length:n + 1}, (_, i) => { const u = i / n, [x, z] = flight.spot(u, side ? .97 : .03); return [x, flight.up + (flight.high - flight.up) * u, z]; }));
 }
 
+/* A garden slope is a plane between two measured opposite edges. The
+   existing height is the left/front edge; end is the right/back edge. */
+export function gardenSlope(room) {
+  const slope=room?.slope;
+  return room?.out&&Number.isFinite(room.up)&&slope&&["x","z"].includes(slope.axis)&&
+    Number.isFinite(slope.end)&&slope.end>=-3&&slope.end<=3?slope:null;
+}
+export function surfaceHeight(area,x,z) {
+  const slope=area?.slope;
+  if(!slope)return area?.up??0;
+  const i=slope.axis==="x"?0:1,r=area.room.r,u=Math.max(0,Math.min(1,((i===0?x:z)-r[i])/(r[i+2]-r[i])));
+  return area.up+(slope.end-area.up)*u;
+}
+export function surfaceNormal(area) {
+  if(!area.slope)return [0,1,0];
+  const i=area.slope.axis==="x"?0:1,r=area.room.r,k=(area.slope.end-area.up)/(r[i+2]-r[i]),n=Math.hypot(1,k);
+  return i===0?[-k/n,1/n,0]:[0,1/n,-k/n];
+}
+
+/* Pick the nearest actual garden surface along a local 3D ray. Flat,
+   sloped and stair surfaces compete only where they really own the point. */
+export function surfaceRayHit(ground, origin, direction) {
+  let nearest=null;
+  const intersect=(area,anchor,normal)=>{
+    const den=direction.reduce((sum,n,i)=>sum+n*normal[i],0);
+    if(Math.abs(den)<1e-9)return;
+    const distance=anchor.reduce((sum,n,i)=>sum+(n-origin[i])*normal[i],0)/den;
+    if(distance<0||nearest&&distance>=nearest.distance)return;
+    const p=origin.map((n,i)=>n+direction[i]*distance),owner=ground.owner(p[0],p[2]);
+    if(owner!==area||Math.abs(ground.at(p[0],p[2])-p[1])>.002)return;
+    nearest={room:area.room,point:p,distance};
+  };
+  for(const area of ground.yards)intersect(area,[area.room.r[0],area.up,area.room.r[1]],surfaceNormal(area));
+  for(const area of ground.flights)for(let i=1;i<=area.count;i++)
+    intersect(area,[0,area.up+(area.high-area.up)*i/area.count,0],[0,1,0]);
+  return nearest;
+}
+
 function survey(home, f) {
   const inside = home.rooms.filter((room) => !room.out && room.f === f), main = (room) => home.rooms.find((one) => one.id === room.of) || room;
   const yards = home.rooms.filter((room) => room.out && room.f === f).sort((a, b) => (a.of ? 1 : 0) - (b.of ? 1 : 0))
-    .map((room) => ({id:room.id, room, up:room.up ?? main(room).up ?? 0, points:cornersOf(room), main:main(room).id}));
+    .map((room) => ({id:room.id, room, up:room.up ?? main(room).up ?? 0, points:cornersOf(room), main:main(room).id, ...(gardenSlope(room)&&{slope:gardenSlope(room)})}));
   const indoors = {id:"", house:1, up:0}, steps = home.items.filter((item) => item.kind === "steps" && item.f === f);
   const indoor = (x, z) => inside.some(({r:[a, b, c, d]}) => x > a && x < c && z > b && z < d);
   // Retain the exact polygon test and precedence at shared edges. The
@@ -367,11 +405,11 @@ function survey(home, f) {
   const plain = (x, z) => indoor(x, z) ? indoors : yardAt(x, z) || null;
   /* A flight of steps joins the ground on two of its sides: the two that differ most. It goes up from the lower one. */
   const level = (points, bent) => {
-    const met = points.map(([x, z]) => plain(x, z)).filter(Boolean).map((one) => one.up);
+    const met = points.flatMap(([x,z])=>{const one=plain(x,z);return one?[surfaceHeight(one,x,z)]:[];});
     return !met.length ? null : bent ? Math[bent](...met) : +(met.reduce((sum, up) => sum + up, 0) / met.length).toFixed(4);   // an end that isn't square to an edge can stand on both sides of it
   };
   const flights = steps.map((item) => {
-    const middle = [(item.r[0] + item.r[2]) / 2, (item.r[1] + item.r[3]) / 2], here = yardAt(...middle)?.up ?? 0;
+    const middle = [(item.r[0] + item.r[2]) / 2, (item.r[1] + item.r[3]) / 2], here = surfaceHeight(yardAt(...middle),...middle);
     const ways = waysOf(item).map((way) => {
       const [low, high] = [["min", -.12], ["max", .12]].map(([end, off]) => level([.2, .5, .8].map((side) => way.spot(off < 0 ? 0 : 1, side, off)), way.shape !== "straight" && end) ?? here);
       return {way, low, high};
@@ -384,12 +422,24 @@ function survey(home, f) {
   const boundedFlights=bounded(flights);
   const stepAt = (x, z) => boundedFlights.find(one=>contains(one,x,z))?.area;
   const owner = (x, z) => { const one = plain(x, z); return one && !one.house && stepAt(x, z) || one; };
-  const uneven = yards.some(({room}) => room.shape || room.of || room.up) || flights.length > 0;
+  const uneven = yards.some(({room}) => room.shape || room.of || room.up || gardenSlope(room)) || flights.length > 0;
   const tread = ({along, count, up, high}, x, z) => up + (high - up) * Math.min(count, Math.floor(Math.max(0, along(x, z)) * count) + 1) / count;
   /* how high the ground is here: 0 in the house and where nothing is drawn */
-  const at = (x, z) => { if (!uneven) return 0; const one = owner(x, z); return one ? one.step ? tread(one, x, z) : one.up : 0; };
+  const sloped = yards.filter(one=>one.slope);
+  const slopeEdge=(one,x,z)=>one.points.some(([a,b],i)=>{
+    const [c,d]=one.points[(i+1)%one.points.length],dx=c-a,dz=d-b,span=Math.hypot(dx,dz);
+    return span>0&&Math.abs((x-a)*dz-(z-b)*dx)/span<1e-6&&
+      (x-a)*dx+(z-b)*dz>=-1e-6&&(x-c)*dx+(z-d)*dz<=1e-6;
+  });
+  const at = (x, z) => {
+    if(!uneven)return 0;
+    // A wall-mounted camera or fitting may be exactly on the fence edge.
+    // Only use the explicit sloped boundary there, never nearby empty land.
+    const one=owner(x,z)||sloped.findLast(one=>slopeEdge(one,x,z));
+    return one?one.step?tread(one,x,z):surfaceHeight(one,x,z):0;
+  };
   /* how far down the edge of the ground goes: each garden as far as its own lowest part */
-  for (const yard of yards) yard.foot = Math.min(0, ...yards.filter((one) => one.main === yard.main).map((one) => one.up)) - DROP;
+  for (const yard of yards) yard.foot = Math.min(0, ...yards.filter((one) => one.main === yard.main).flatMap(one=>[one.up,one.slope?.end??one.up])) - DROP;
   for (const flight of flights) flight.foot = yards.find((yard) => yard.room === flight.room).foot;
   indoors.foot = -DROP;
   const areas = [...yards, ...flights];
@@ -515,7 +565,7 @@ export function stepChoices(home, f, main, G = groundOf(home,f)) {
     return hi-lo>1e-6;
   };
   const options=ledges.filter(({left,right,from,to})=>left?.room&&right?.room&&!left.step&&!right.step&&
-    left.main===main&&right.main===main&&Math.abs(left.up-right.up)>.05&&
+    !left.slope&&!right.slope&&left.main===main&&right.main===main&&Math.abs(left.up-right.up)>.05&&
     Math.min(Math.abs(to[0]-from[0]),Math.abs(to[1]-from[1]))<.002)
     .map((edge)=>({...edge,long:Math.hypot(edge.to[0]-edge.from[0],edge.to[1]-edge.from[1])})).filter((edge)=>edge.long>=.7)
     .sort((a,b)=>b.long-a.long);
@@ -558,7 +608,7 @@ export function stepTransitions(home,f,main,G=groundOf(home,f)) {
   return G.ledges().flatMap(edge=>{
     const {from,to,left,right}=edge;
     if(!left?.room||!right?.room||left.step||right.step||left.house||right.house
-        ||left.main!==main||right.main!==main||Math.abs(left.up-right.up)<=.05
+        ||left.slope||right.slope||left.main!==main||right.main!==main||Math.abs(left.up-right.up)<=.05
         ||Math.min(Math.abs(to[0]-from[0]),Math.abs(to[1]-from[1]))>.002)return [];
     const low=left.up<right.up?left:right,high=low===left?right:left,
       across=Math.abs(edge.out[1])>Math.abs(edge.out[0])?0:1,along=1-across,
@@ -650,7 +700,7 @@ export function edgeFenceChoices(home,room,depth,obstacles=[...home.items,...(ho
   const geometry={owner:G.owner,ledges:()=>ledges}, dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
   for(const e of ledges) {
     const high=e.left?.room===room?e.left:e.right?.room===room?e.right:null, low=high===e.left?e.right:e.left;
-    if(!high||!low?.room||high.step||low.step||high.main!==low.main||high.up-low.up<=.05) continue;
+    if(!high||!low?.room||high.step||low.step||high.slope||low.slope||high.main!==low.main||high.up-low.up<=.05) continue;
     const dx=e.to[0]-e.from[0], dz=e.to[1]-e.from[1], along=Math.abs(dx)>Math.abs(dz)?0:1;
     const cardinal=Math.min(Math.abs(dx),Math.abs(dz))<.002, diagonal=!cardinal&&Math.abs(Math.abs(dx)-Math.abs(dz))<.002;
     if(!cardinal&&!diagonal) continue;   // an arbitrary angle cannot be saved as an eighth-turn

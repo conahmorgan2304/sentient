@@ -3816,7 +3816,7 @@ class EnergyTool(_Tool):
     description = (
         "Electricity used today by tracked devices and electricity imported from the grid (not total household "
         "consumption), compared with the past week at the same time of day: biggest users and anything using far "
-        "more than usual. For 'what's using all the electricity?', 'has the heater been on a lot today?'."
+        "more than usual. Separate measured grid export and battery charge/discharge if configured; null means no usable measurement, not zero. For 'what's using all the electricity?', 'has the heater been on a lot today?'."
     )
     parameters = vol.Schema({})
 
@@ -3825,7 +3825,13 @@ class EnergyTool(_Tool):
     ) -> JsonObjectType:
         from .energy import async_report, describe
 
-        report = await async_report(hass)
+        user_id = getattr(llm_context.context, "user_id", None)
+        if user_id:
+            user = await hass.auth.async_get_user(user_id)
+            readable = None if user and user.is_active and user.is_admin else await _entity_read_permission(hass, llm_context.context)
+        else:
+            readable = None
+        report = await async_report(hass, readable)
         if not report.get("enabled", True):
             return {"error": report["note"]}
         return {
@@ -3835,9 +3841,10 @@ class EnergyTool(_Tool):
             "total_kwh_today": report.get("total_kwh"),
             "total_scope": report.get("total_scope"),
             "cost_is_estimate": report.get("cost_today") is not None,
-            "tracked_device_kwh": report.get("device_total_kwh"),
+            "tracked_device_kwh": report.get("device_total_kwh") if report.get("device_data_available") else None,
             "usual_by_now": report.get("usual_kwh"),
             "grid_import": report.get("house"),
+            **({"grid_export": report.get("grid_export"), "batteries": report.get("batteries", [])} if not getattr(getattr(_runtime(hass), "speech", None), "guest_mode", False) else {}),
             "top": report.get("devices", [])[:6],
             "unusual": describe(report),
             "note": report.get("note"),
@@ -4145,7 +4152,7 @@ class HouseCheckTool(_Tool):
 
             report = await async_report(hass)
             if report.get("devices"):
-                out["energy_today"] = {"biggest": [f"{d['name']} {d['kwh']} kWh" for d in report["devices"][:3]],
+                out["energy_today"] = {"biggest": [f"{d['name']} {d['kwh']} kWh" for d in report["devices"] if d.get("kwh") is not None][:3],
                                        "unusual": describe(report)}
         except Exception:  # noqa: BLE001
             pass

@@ -2012,5 +2012,14 @@
  "Familiarity: {a} of today's changes": "Aşinalık: bugünkü değişikliklerin {a} kadarı",
  "Forecasts of reported openings (learning only)": "Bildirilen açılma tahminleri (yalnızca öğrenme)",
  "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "Yalnızca sensör bildirimleri: {a} doğrulanmış aralık · {b} bekliyor · her biri {c} dk",
- "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} isabet · {b} yanlış alarm · {c} kaçırılan açılma · {d} doğru tahmin edilen sakin aralık · {e} doğrulanmamış"
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} isabet · {b} yanlış alarm · {c} kaçırılan açılma · {d} doğru tahmin edilen sakin aralık · {e} doğrulanmamış",
+ "GRID EXPORT": "ŞEBEKEYE VERİŞ",
+ "Charged": "Şarj",
+ "Discharged": "Deşarj",
+ "Unknown": "Bilinmiyor",
+ "Ground slope": "Zemin eğimi",
+ "Slope direction": "Eğim yönü",
+ "Flat ground": "Düz zemin",
+ "Height at far edge (m)": "Karşı kenardaki yükseklik (m)",
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "Mevcut zemin yüksekliği sol veya ön kenar için geçerlidir. Karşı kenardaki yüksekliği ayarlayın."
 }

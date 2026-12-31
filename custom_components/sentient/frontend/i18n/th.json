@@ -2012,5 +2012,14 @@
  "Familiarity: {a} of today's changes": "ความคุ้นเคย: {a} ของการเปลี่ยนแปลงวันนี้",
  "Forecasts of reported openings (learning only)": "การพยากรณ์การเปิดที่เซ็นเซอร์รายงาน (เพื่อเรียนรู้เท่านั้น)",
  "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "รายงานจากเซ็นเซอร์เท่านั้น: ตรวจสอบแล้ว {a} ช่วง · รอตรวจสอบ {b} ช่วง · ช่วงละ {c} นาที",
- "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "ทำนายถูก {a} ครั้ง · แจ้งเตือนผิด {b} ครั้ง · พลาดการเปิด {c} ครั้ง · ทำนายช่วงเงียบถูก {d} ช่วง · ยังไม่ยืนยัน {e} ช่วง"
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "ทำนายถูก {a} ครั้ง · แจ้งเตือนผิด {b} ครั้ง · พลาดการเปิด {c} ครั้ง · ทำนายช่วงเงียบถูก {d} ช่วง · ยังไม่ยืนยัน {e} ช่วง",
+ "GRID EXPORT": "ส่งไฟเข้าระบบ",
+ "Charged": "ชาร์จ",
+ "Discharged": "คายประจุ",
+ "Unknown": "ไม่ทราบ",
+ "Ground slope": "ความลาดเอียงของพื้นดิน",
+ "Slope direction": "ทิศทางความลาดเอียง",
+ "Flat ground": "พื้นดินราบ",
+ "Height at far edge (m)": "ความสูงที่ขอบด้านตรงข้าม (ม.)",
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "ความสูงของพื้นดินปัจจุบันใช้กับขอบด้านซ้ายหรือด้านหน้า กำหนดความสูงที่ขอบด้านตรงข้าม"
 }

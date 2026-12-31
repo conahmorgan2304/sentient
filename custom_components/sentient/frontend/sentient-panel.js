@@ -2844,18 +2844,24 @@
 
     _drawEnergy() {
       const el = this._$("energy"), en = this._en;
-      if (!el || !en || en.enabled === false || (!(en.devices || []).length && !en.house)) { if (el) el.hidden = true; return; }
+      if (!el || !en || en.enabled === false || (!(en.devices || []).length && !en.house && !en.grid_export && !(en.batteries || []).length)) { if (el) el.hidden = true; return; }
       el.hidden = false;
-      const top = en.devices.slice(0, 5), max = Math.max(0.01, ...top.map((d) => Math.max(d.kwh, d.usual)));
-      const pct = en.usual_kwh > 0 ? Math.round((en.total_kwh / en.usual_kwh) * 100) : null;
-      const house = en.house, hmax = house ? Math.max(0.01, house.kwh, house.usual) : 0;
-      paint(el, this._h(house ? "GRID IMPORT TODAY" : "TRACKED DEVICES TODAY", `${en.total_kwh} KWH${en.cost_today != null ? ` · ${en.currency_symbol || "£"}${en.cost_today.toFixed(2)}` : ""}${pct != null ? ` · ${pct}% OF USUAL` : ""}`)
+      const known = (v) => Number.isFinite(v) && v >= 0;
+      const amount = (v) => known(v) ? esc(v) + " kWh" : "<span>Unknown</span>";
+      const top = (en.devices || []).slice(0, 5), max = Math.max(0.01, ...top.map((d) => Math.max(d.kwh || 0, d.usual || 0)));
+      const pct = known(en.total_kwh) && en.usual_kwh > 0 ? Math.round((en.total_kwh / en.usual_kwh) * 100) : null;
+      const house = en.house, hmax = house ? Math.max(0.01, house.kwh || 0, house.usual || 0) : 0;
+      const title = house ? "GRID IMPORT TODAY" : top.length ? "TRACKED DEVICES TODAY" : "Energy";
+      const summary = known(en.total_kwh) ? `${en.total_kwh} KWH${en.cost_today != null ? ` · ${en.currency_symbol || "£"}${en.cost_today.toFixed(2)}` : ""}${pct != null ? ` · ${pct}% OF USUAL` : ""}` : "";
+      const bar = (d, scale) => known(d.kwh) ? `<div class="bar2"><i style="width:${Math.round((d.kwh / scale) * 100)}%"></i>${known(d.usual) ? `<b style="left:${Math.min(100, Math.round((d.usual / scale) * 100))}%" title="Usual by now"></b>` : ""}</div>` : "";
+      paint(el, this._h(title, summary)
+        + (!summary && (house || top.length) ? '<div class="hint">Unknown</div>' : "")
         + (house ? `<div class="en${house.unusual ? " hot" : ""}"><span>GRID IMPORT</span>
-            <div class="bar2"><i style="width:${Math.round((house.kwh / hmax) * 100)}%"></i><b style="left:${Math.min(100, Math.round((house.usual / hmax) * 100))}%" title="Usual by now"></b></div>
-            <u>${house.kwh}${house.unusual ? " ↑" : ""}</u></div>` : "")
+            ${bar(house, hmax)}<u>${amount(house.kwh)}${house.unusual ? " ↑" : ""}</u></div>` : "")
+        + (en.grid_export ? `<div class="en"><span>GRID EXPORT</span><u>${amount(en.grid_export.kwh)}</u></div>` : "")
+        + (en.batteries || []).map(b => `<div class="en"><span>${esc(b.name)}${Number.isFinite(b.power_w) ? ` · ${esc(b.power_w)} W` : ""}</span><u><span>Charged</span> ${amount(b.charge_kwh)} · <span>Discharged</span> ${amount(b.discharge_kwh)}</u></div>`).join("")
         + top.map((d) => `<div class="en${d.unusual ? " hot" : ""}"><span>${esc(d.name)}</span>
-            <div class="bar2"><i style="width:${Math.round((d.kwh / max) * 100)}%"></i><b style="left:${Math.min(100, Math.round((d.usual / max) * 100))}%" title="Usual by now"></b></div>
-            <u>${d.kwh}${d.unusual ? " ↑" : ""}</u></div>`).join("")
+            ${bar(d, max)}<u>${amount(d.kwh)}${d.unusual ? " ↑" : ""}</u></div>`).join("")
         + `<div class="hint" title="Energy: grid imports are not total household consumption. Without a grid meter, the total is tracked devices only. Estimated cost uses the displayed total and the configured rate.">UP TO ${esc(en.up_to)} · MARKER = USUAL BY NOW · ${pct != null ? "% AGAINST A NORMAL DAY SO FAR" : ""}</div>`);
     }
 

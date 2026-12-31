@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.46.0": [
+        "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.",
+    ],
     "2.45.5": [
         "Verified bin and empty-calendar answers stay local, AI and camera evidence is checked more carefully, and garden stairs redraw faster.",
     ],

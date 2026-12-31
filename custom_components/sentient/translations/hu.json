@@ -294,6 +294,7 @@
           "appliances": "Követett készülékek",
           "appliance_announce": "Szóljon, ha végeztek",
           "appliance_watts": "Működik e fölött",
+          "appliance_thresholds": "Készülékenkénti teljesítményküszöb",
           "voice_agent": "Fő AI hangügynök",
           "backup_agent": "Tartalék ügynök",
           "offline_answers": "Gyakori kérdések megválaszolása MI nélkül",
@@ -809,6 +810,7 @@
           "appliances": "Mosógép, szárító, mosogatógép, porszívó – a fogyasztásmérőjük vagy állapotuk. Üresen minden robotporszívót és minden mosógép, szárító vagy mosogatógép nevű fogyasztásmérőt követ.",
           "appliance_announce": "Ott mondja, hogy „végzett a mosógép”, ahol emberek vannak, és akkor is szól, ha valamelyik a szokásosnál jóval tovább tart. Egyszerű szöveg, AI nélkül.",
           "appliance_watts": "Fogyasztásmérőknél: működik, amíg e fölött van, és végzett, ha öt percig alatta maradt.",
+          "appliance_thresholds": "Adjon küszöböt a kiválasztott teljesítményérzékelőhöz; a többi készülék az általános küszöböt használja.",
           "voice_agent": "Az AI-ügynök, amely normál esetben válaszol (pl. Google AI). Üresen az oldal csevegő ügynökét használja.",
           "backup_agent": "Akkor válaszol, ha a fő ügynök hibázik – a Home Assistant saját ügynöke AI nélkül is kezeli a lámpákat, a fűtést és az időzítőket.",
           "offline_answers": "Ha az MI-ügynök nem válaszol, a „be van zárva a ház?”, „mikor szól a következő ébresztő?” és „járt itt valaki?” kérdésekre a ház maga válaszol, a tartalék ügynök előtt. Kikapcsolva: minden a tartalék ügynökhöz megy.",
@@ -1133,6 +1135,7 @@
       }
     },
     "error": {
+      "invalid_appliance_thresholds": "Érzékelőnként egy érvényes küszöböt adjon meg.",
       "invalid_heating_scenarios": "Minden kiválasztott fűtési zónához adjon egy sort, °C-ban. Több zónához ismételje meg pontosan ugyanazt a kimondott mondatot. Csak a kiválasztott, elérhető fűtési termosztátok változnak. A megerősítési szabályok érvényben maradnak."
     }
   },
@@ -1435,6 +1438,12 @@
         "off": "Ki",
         "ask": "Előbb kérdezzen meg",
         "auto": "Javítsa, ha korábban már bevált"
+      }
+    },
+    "appliance_threshold_row": {
+      "options": {
+        "entity_id": "Teljesítményérzékelő",
+        "watts": "Működik e fölött (W)"
       }
     },
     "heating_scenario_row": {

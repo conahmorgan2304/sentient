@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.46.0
+
+- **3D catalogue:** new household equipment, linked package indicators, decorative plant heights and adjustable garden/roof solar panel tilt.
+- **3D garden and dashboard:** continuous sloping terrain, technical equipment view, brighter exterior, safe details and floor-specific dashboard cards.
+- **Room status and energy:** opt individual lights out of room-status indicators; show measured wind and power without guessing, per-appliance power thresholds, grid export and individual battery charge/discharge.
+
 ## 2.45.5
 
 - **Local voice and briefings:** answer verified bin questions and completely empty scoped calendar briefings deterministically, preserving incomplete-evidence fallbacks.

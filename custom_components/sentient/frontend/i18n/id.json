@@ -2012,5 +2012,14 @@
  "Familiarity: {a} of today's changes": "Keakraban: {a} dari perubahan hari ini",
  "Forecasts of reported openings (learning only)": "Prakiraan pembukaan yang dilaporkan (hanya belajar)",
  "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "Hanya laporan sensor: {a} periode terverifikasi · {b} tertunda · masing-masing {c} menit",
- "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} prakiraan tepat · {b} alarm palsu · {c} pembukaan terlewat · {d} benar-benar tenang sesuai prakiraan · {e} tidak terverifikasi"
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} prakiraan tepat · {b} alarm palsu · {c} pembukaan terlewat · {d} benar-benar tenang sesuai prakiraan · {e} tidak terverifikasi",
+ "GRID EXPORT": "EKSPOR KE JARINGAN",
+ "Charged": "Diisi",
+ "Discharged": "Dikosongkan",
+ "Unknown": "Tidak diketahui",
+ "Ground slope": "Kemiringan tanah",
+ "Slope direction": "Arah kemiringan",
+ "Flat ground": "Tanah datar",
+ "Height at far edge (m)": "Ketinggian di tepi seberang (m)",
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "Ketinggian tanah saat ini berlaku untuk tepi kiri atau depan. Atur ketinggian di tepi yang berlawanan."
 }

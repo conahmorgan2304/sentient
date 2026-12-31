@@ -2012,5 +2012,14 @@
  "Familiarity: {a} of today's changes": "Známé změny: {a} dnešních změn",
  "Forecasts of reported openings (learning only)": "Předpovědi hlášených otevření (pouze učení)",
  "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "Pouze hlášení senzorů: {a} ověřených intervalů · {b} čeká · každý {c} min",
- "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} správných předpovědí · {b} falešných poplachů · {c} zmeškaných otevření · {d} správně klidných · {e} neověřených"
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} správných předpovědí · {b} falešných poplachů · {c} zmeškaných otevření · {d} správně klidných · {e} neověřených",
+ "GRID EXPORT": "DODÁVKA DO SÍTĚ",
+ "Charged": "Nabito",
+ "Discharged": "Vybito",
+ "Unknown": "Neznámé",
+ "Ground slope": "Sklon terénu",
+ "Slope direction": "Směr sklonu",
+ "Flat ground": "Rovný terén",
+ "Height at far edge (m)": "Výška na vzdáleném okraji (m)",
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "Stávající výška terénu platí pro levý nebo přední okraj. Nastavte výšku na protějším okraji."
 }

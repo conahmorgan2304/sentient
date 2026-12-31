@@ -294,6 +294,7 @@
           "appliances": "Te volgen apparaten",
           "appliance_announce": "Zeggen als ze klaar zijn",
           "appliance_watts": "Draait boven",
+          "appliance_thresholds": "Vermogensdrempels per apparaat",
           "voice_agent": "Hoofd-AI-spraakagent",
           "backup_agent": "Reserveagent",
           "offline_answers": "Veelgestelde vragen beantwoorden zonder AI",
@@ -809,6 +810,7 @@
           "appliances": "Wasmachine, droger, vaatwasser, stofzuiger — hun vermogenssensor of status. Leeg laten om elke robotstofzuiger te volgen en elke vermogenssensor met de naam wasmachine, droger of vaatwasser.",
           "appliance_announce": "Zegt \"de wasmachine is klaar\" waar mensen zijn, en als er een veel langer bezig is dan normaal. Gewone woorden, geen AI.",
           "appliance_watts": "Voor vermogenssensoren: bezig zolang erboven, klaar zodra het vijf minuten eronder is gebleven.",
+          "appliance_thresholds": "Stel een drempel in voor elke gekozen vermogenssensor; andere apparaten houden de algemene drempel.",
           "voice_agent": "De AI-agent die normaal antwoordt (bijv. Google AI). Leeg gebruikt de chatagent van de pagina.",
           "backup_agent": "Antwoordt als de hoofdagent faalt — de eigen agent van Home Assistant doet lichten, verwarming en timers zonder enige AI.",
           "offline_answers": "Als de AI-agent faalt, worden \"is het huis afgesloten?\", \"wanneer gaat mijn volgende wekker?\" en \"is er iemand langs geweest?\" rechtstreeks vanuit het huis beantwoord, in gewone woorden, voordat de reserveagent wordt geprobeerd. Alleen vragen, alleen wat de persoon mag zien; in gastenmodus alleen de beveiligingsvraag. Uit: alles gaat naar de reserveagent.",
@@ -1133,6 +1135,7 @@
       }
     },
     "error": {
+      "invalid_appliance_thresholds": "Gebruik één geldige drempel per vermogenssensor.",
       "invalid_heating_scenarios": "Voeg een rij per gekozen verwarmingszone toe, in °C. Herhaal exact dezelfde gesproken zin voor meerdere zones. Alleen geselecteerde, beschikbare verwarmingsthermostaten worden aangepast. Bevestigingsregels blijven gelden."
     }
   },
@@ -1435,6 +1438,12 @@
         "off": "Uit",
         "ask": "Eerst vragen",
         "auto": "Herstellen als dat eerder werkte"
+      }
+    },
+    "appliance_threshold_row": {
+      "options": {
+        "entity_id": "Vermogenssensor",
+        "watts": "Draait boven (W)"
       }
     },
     "heating_scenario_row": {

@@ -2012,5 +2012,14 @@
  "Familiarity: {a} of today's changes": "מוכרות: {a} מהשינויים היום",
  "Forecasts of reported openings (learning only)": "תחזיות פתיחות מדווחות (למידה בלבד)",
  "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "דיווחי חיישנים בלבד: {a} פרקי זמן מאומתים · {b} ממתינים · {c} דקות כל אחד",
- "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} תחזיות נכונות · {b} אזעקות שווא · {c} פתיחות שלא נחזו · {d} פרקי שקט שנחזו נכון · {e} לא מאומתים"
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} תחזיות נכונות · {b} אזעקות שווא · {c} פתיחות שלא נחזו · {d} פרקי שקט שנחזו נכון · {e} לא מאומתים",
+ "GRID EXPORT": "ייצוא לרשת",
+ "Charged": "נטען",
+ "Discharged": "נפרק",
+ "Unknown": "לא ידוע",
+ "Ground slope": "שיפוע הקרקע",
+ "Slope direction": "כיוון השיפוע",
+ "Flat ground": "קרקע מישורית",
+ "Height at far edge (m)": "גובה בקצה המרוחק (מ׳)",
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "גובה הקרקע הקיים מתייחס לקצה השמאלי או הקדמי. הגדירו את הגובה בקצה הנגדי."
 }

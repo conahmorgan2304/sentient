@@ -372,15 +372,15 @@ async def gather_briefing(hass: HomeAssistant, rt: SentientRuntime, *, readable=
 
         try:
             report = await async_report(hass)
-            if report.get("devices") or report.get("house"):
+            if report.get("devices") or report.get("house") or report.get("grid_export") or report.get("batteries"):
                 house = report.get("house") or {}
                 out["energy_today"] = {
                     **({"cost_so_far": f"{report.get('currency_symbol', '£')}{report['cost_today']:.2f}"} if report.get("cost_today") is not None else {}),
                     "kwh_so_far": report["total_kwh"],
                     "total_scope": report.get("total_scope", "tracked_devices"),
                     "usual_by_now": report["usual_kwh"],
-                    **({"grid_import": f"{house['kwh']} kWh so far (usually {house['usual']} kWh by now); not total household consumption"} if house else {}),
-                    "biggest": [f"{d['name']} {d['kwh']} kWh" for d in report["devices"][:3]],
+                    **({"grid_import": (f"{house['kwh']} kWh so far" + (f" (usually {house['usual']} kWh by now)" if house.get("usual") is not None else "") + "; not total household consumption")} if house and house.get("kwh") is not None else {}),
+                    "biggest": [f"{d['name']} {d['kwh']} kWh" for d in report["devices"] if d.get("kwh") is not None][:3],
                     "unusual": describe(report),
                 }
         except Exception as err:  # noqa: BLE001

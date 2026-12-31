@@ -28,6 +28,7 @@ p,ul{margin:0;padding:0;list-style:none}b{font-weight:500}[hidden]{display:none!
 #clock b{font-weight:200;font-stretch:125%;font-size:84px;line-height:.86;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}
 #clock span,#sky span{color:var(--dim);font-size:17px}
 #sky{position:absolute;right:36px;top:26px;text-align:right;display:grid;gap:6px}
+#sky :is(#wind,#power-now,#energy-today),#sky :is(#wind,#power-now,#energy-today) span{font-size:13px;max-width:190px;line-height:1.15}
 #sky b{font-weight:200;font-stretch:125%;font-size:44px;line-height:.95}
 #voice{position:absolute;left:50%;top:26px;width:min(860px,48cqw);transform:translateX(-50%);text-align:center;font-weight:300;font-size:31px;line-height:1.24;text-wrap:balance}
 #voice.long{font-size:21px;max-height:220px;overflow:auto;text-align:left;user-select:text;text-wrap:pretty;padding:0 8px;background:#000a;border-radius:12px}

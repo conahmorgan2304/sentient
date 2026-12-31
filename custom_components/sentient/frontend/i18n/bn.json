@@ -2012,5 +2012,14 @@
  "Familiarity: {a} of today's changes": "পরিচিতি: আজকের পরিবর্তনের {a}",
  "Forecasts of reported openings (learning only)": "রিপোর্ট করা খোলার পূর্বাভাস (শুধু শেখার জন্য)",
  "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "কেবল সেন্সরের রিপোর্ট: {a} যাচাই করা সময়সীমা · {b} অপেক্ষমাণ · প্রতিটি {c} মিনিট",
- "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} সঠিক পূর্বাভাস · {b} ভুল সতর্কতা · {c} বাদ পড়া ঘটনা · {d} সঠিকভাবে শান্ত · {e} অযাচাইকৃত"
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} সঠিক পূর্বাভাস · {b} ভুল সতর্কতা · {c} বাদ পড়া ঘটনা · {d} সঠিকভাবে শান্ত · {e} অযাচাইকৃত",
+ "GRID EXPORT": "গ্রিডে রপ্তানি",
+ "Charged": "চার্জ হয়েছে",
+ "Discharged": "ডিসচার্জ হয়েছে",
+ "Unknown": "অজানা",
+ "Ground slope": "ভূমির ঢাল",
+ "Slope direction": "ঢালের দিক",
+ "Flat ground": "সমতল ভূমি",
+ "Height at far edge (m)": "দূরের প্রান্তের উচ্চতা (মি)",
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "বর্তমান ভূমির উচ্চতা বাম বা সামনের প্রান্তের জন্য প্রযোজ্য। বিপরীত প্রান্তের উচ্চতা নির্ধারণ করুন।"
 }

@@ -2012,5 +2012,14 @@
  "Familiarity: {a} of today's changes": "Mức độ quen thuộc: {a} các thay đổi hôm nay",
  "Forecasts of reported openings (learning only)": "Dự báo các lần mở được báo cáo (chỉ học)",
  "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "Chỉ dựa vào báo cáo cảm biến: {a} khoảng đã xác minh · {b} đang chờ · mỗi khoảng {c} phút",
- "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} dự báo đúng · {b} cảnh báo sai · {c} lần mở bị bỏ lỡ · {d} khoảng yên tĩnh dự báo đúng · {e} chưa xác minh"
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} dự báo đúng · {b} cảnh báo sai · {c} lần mở bị bỏ lỡ · {d} khoảng yên tĩnh dự báo đúng · {e} chưa xác minh",
+ "GRID EXPORT": "XUẤT LÊN LƯỚI",
+ "Charged": "Đã sạc",
+ "Discharged": "Đã xả",
+ "Unknown": "Không rõ",
+ "Ground slope": "Độ dốc của mặt đất",
+ "Slope direction": "Hướng dốc",
+ "Flat ground": "Mặt đất bằng phẳng",
+ "Height at far edge (m)": "Độ cao ở mép đối diện (m)",
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "Độ cao hiện tại của mặt đất áp dụng cho mép trái hoặc mép trước. Đặt độ cao ở mép đối diện."
 }

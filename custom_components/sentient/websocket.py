@@ -308,6 +308,7 @@ from .const import (
     CONF_APPLIANCES,
     CONF_APPLIANCE_ANNOUNCE,
     CONF_APPLIANCE_WATTS,
+    CONF_APPLIANCE_THRESHOLDS,
     CONF_DEFAULT_SPEAKER,
     CONF_DOOR_CAMERA,
     CONF_DOOR_TRIGGERS,
@@ -459,7 +460,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
         CONF_ANIMAL_SENSORS, CONF_ANIMAL_LOW, CONF_ANIMAL_HIGH, CONF_TEMPERATURE_UNIT, CONF_HUTCH_CHECK, CONF_HUTCH_SPOT, CONF_CAT_WATCH, CONF_CAT_SENSORS, CONF_CAT_LOUD,
     ]),
     ("appliances", "Appliances", "mdi:washing-machine", "How long things normally run: says when one's finished, or seems stuck — in plain words, no AI.", [
-        CONF_APPLIANCES, CONF_APPLIANCE_ANNOUNCE, CONF_APPLIANCE_WATTS,
+        CONF_APPLIANCES, CONF_APPLIANCE_ANNOUNCE, CONF_APPLIANCE_WATTS, CONF_APPLIANCE_THRESHOLDS,
     ]),
     ("drive", "The drive", "mdi:car", "Which cars are on the drive, from a camera spot — one AI look when activity settles.", [
         CONF_DRIVE_SPOT, CONF_DRIVE_CAMERA, CONF_DRIVE_TRIGGERS, CONF_KNOWN_CARS,
@@ -2371,6 +2372,11 @@ async def ws_get_settings(hass: HomeAssistant, connection, msg: dict[str, Any]) 
                 if field["name"] == CONF_HEATING_SCENARIO_TARGETS:
                     for name, spec in field["selector"]["object"]["fields"].items():
                         spec["label"] = selector_texts.get(f"heating_scenario_row.options.{name}", spec["label"])
+        if group["id"] == "appliances":
+            for field in group["schema"]:
+                if field["name"] == CONF_APPLIANCE_THRESHOLDS:
+                    for name, spec in field["selector"]["object"]["fields"].items():
+                        spec["label"] = selector_texts.get(f"appliance_threshold_row.options.{name}", spec["label"])
         if group["id"] == "voiceid":
             group["voice_id"] = voice_id_status(hass, options)
             if not group["voice_id"]["installed"]:
@@ -3195,6 +3201,12 @@ async def ws_save_settings(hass: HomeAssistant, connection, msg: dict[str, Any])
     except vol.Invalid as err:
         connection.send_error(msg["id"], "invalid", str(err))
         return
+    if CONF_APPLIANCE_THRESHOLDS in msg["data"]:
+        from .appliances import configured_thresholds
+
+        if configured_thresholds(clean.get(CONF_APPLIANCE_THRESHOLDS)) is None:
+            connection.send_error(msg["id"], "invalid", "Use one valid threshold per power sensor.")
+            return
     if {CONF_HEATING_SCENARIOS, CONF_HEATING_SCENARIO_TARGETS} & msg["data"].keys():
         from .heating_scenarios import configuration_valid
 
@@ -3970,7 +3982,7 @@ async def ws_energy(hass: HomeAssistant, connection, msg: dict[str, Any]) -> Non
     from .energy import async_report
 
     try:
-        connection.send_result(msg["id"], await async_report(hass))
+        connection.send_result(msg["id"], await async_report(hass, None if connection.user.is_admin else _readable(connection)))
     except Exception as err:  # noqa: BLE001
         connection.send_error(msg["id"], "failed", str(err))
 

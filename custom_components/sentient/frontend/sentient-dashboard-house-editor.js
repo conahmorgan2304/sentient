@@ -7,10 +7,10 @@
 import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lensesOf, lookDown, pairContacts, pairCovers, picture, pictureOf, seenAt, sightOf, wallsOf, exteriorSide, roomWallSide, roomSplit, applyRoomSplit, roomJoin, applyRoomJoin, openingRuns, openingSlots, openingObstacles, styleOpeningFit, roomPartClear, measuredRoomPart, measuredRoomEdge, applyMeasuredRoomEdge, measuredGardenGate } from "./sentient-dashboard-house-plan.js";
 import { BLINDS, DOORS, isGarage, swatch } from "./sentient-dashboard-house-blinds.js";
 import { OUTDOORS } from "./sentient-dashboard-house-machines.js";
-import { COLOURS, WALL_ACCENTS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual, FENCE_HEIGHTS, fenceHeight, validFenceHeight, paintableItem, validPaint, itemPaint, itemDefaultPaint, itemBlockPaint, gardenPaint } from "./sentient-dashboard-house-furniture.js";
-import { candidates, canWork, choices, linksOf, metersOf, starters, sunAt } from "./sentient-dashboard-house-live.js";
+import { COLOURS, WALL_ACCENTS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual, MODEL_HEIGHTS, fenceHeight, validFenceHeight, paintableItem, validPaint, itemPaint, itemDefaultPaint, itemBlockPaint, gardenPaint } from "./sentient-dashboard-house-furniture.js";
+import { WORKS, candidates, canWork, choices, linksOf, metersOf, starters, sunAt } from "./sentient-dashboard-house-live.js";
 import { followed, inLens, calibrationFit, calibrationMark, listen } from "./sentient-dashboard-house-people.js";
-import { MAX_CORNERS, validOutline, cornersOf, flightsOf, gardenSection, gardenInset, forgetGround, groundOf, holds, inShape, outlineOf, railsOf, sideAt, split, stepChoices, stepTransitions, measuredStep, stepEditSite, edgeFenceChoices, measuredFenceWithin, waysOf, precisePieceSpot, preciseSizedPieceSpot, measuredGardenCorner, applyMeasuredGardenCorner, stairFinish, STAIR_FINISH_COLOURS } from "./sentient-dashboard-house-ground.js";
+import { MAX_CORNERS, validOutline, cornersOf, flightsOf, gardenSection, gardenInset, forgetGround, groundOf, holds, inShape, outlineOf, railsOf, sideAt, split, stepChoices, stepTransitions, measuredStep, stepEditSite, edgeFenceChoices, measuredFenceWithin, waysOf, precisePieceSpot, preciseSizedPieceSpot, measuredGardenCorner, applyMeasuredGardenCorner, gardenSlope, stairFinish, STAIR_FINISH_COLOURS } from "./sentient-dashboard-house-ground.js";
 import { EDITOR_CSS, useFont } from "./sentient-dashboard-house-style.js";
 import { CATEGORIES, itemsFor } from "./sentient-dashboard-house-catalogue.js";
 import { NEW_DECOR } from "./sentient-dashboard-house-decor.js";
@@ -118,10 +118,10 @@ const copy = (v) => JSON.parse(JSON.stringify(v)),
 /* what is kept: the plan's own fields, and where a lamp or a thing was put by hand */
 const KEEP = {
   floors: ["id", "name"],
-  rooms: ["id", "name", "f", "r", "kind", "area", "of", "turn", "hub", "out", "own", "floor", "walls", "shape", "up", "exterior", "ground_colour", "wall_sides"],
+  rooms: ["id", "name", "f", "r", "kind", "area", "of", "turn", "hub", "out", "own", "floor", "walls", "shape", "up", "slope", "exterior", "ground_colour", "wall_sides"],
   openings: ["id", "name", "room", "side", "at", "w", "door", "gate", "inner", "sensor", "unwired", "style", "blind", "shade", "cover", "uncover"],
   stairs: ["id", "f", "r", "up", "leg", "finish"],
-  items: ["id", "name", "kind", "f", "r", "turn", "device", "undevice", "start", "bend", "turned", "rail", "height", "colour"],
+  items: ["id", "name", "kind", "f", "r", "turn", "device", "undevice", "start", "bend", "turned", "rail", "height", "colour", "tilt", "power_sensor", "active_watts"],
 };
 const layer = (o) => (o.kind === "rug" ? 0 : SMALL.includes(o.kind) || ["hood", "aircon", "panel", "smoke"].includes(o.kind) ? 2 : 1); // a rug lies under the rest, a kettle stands on them
 const isCamera = (o) => o?.wide !== undefined;
@@ -129,7 +129,7 @@ const planOf = (P) => ({
   ...Object.fromEntries(
     Object.entries(KEEP).map(([part, keys]) => [
       part,
-      P[part].map((row) => Object.fromEntries(keys.filter((k) => row[k] !== undefined && row[k] !== "" && !(k === "sensor" && row.auto) && !(k === "cover" && row.coverAuto) && !(k==="height"&&(!validFenceHeight(row.kind,row.height)||row.height===FENCE_HEIGHTS[row.kind]))).map((k) => [k, row[k]]))), // a sensor found by itself isn't saved: it is found again
+      P[part].map((row) => Object.fromEntries(keys.filter((k) => row[k] !== undefined && row[k] !== "" && !(k === "sensor" && row.auto) && !(k === "cover" && row.coverAuto) && !(k==="height"&&(!validFenceHeight(row.kind,row.height)||row.height===MODEL_HEIGHTS[row.kind]))).map((k) => [k, row[k]]))), // a sensor found by itself isn't saved: it is found again
     ]),
   ),
   ...(P.hidden.length && { hidden: P.hidden }),
@@ -137,6 +137,7 @@ const planOf = (P) => ({
   ...(P.outside && Object.keys(P.outside).length && { outside: P.outside }),
   ...(P.steady?.length && { steady: P.steady }),
   ...(P.guests && { guests: P.guests }),
+  ...(P.room_status_excluded?.length && { room_status_excluded: P.room_status_excluded }),
   places: {
     ...P.stash, // where hidden things stood, for when they are shown again
     ...Object.fromEntries(
@@ -151,8 +152,8 @@ const planOf = (P) => ({
    save(plan or null) keeps it; done(changed) is called once the editor has closed. */
 export function editor({ el, root, hass, stock, saved, wants = () => true, save, done }) {
   const load = (plan) => {
-      const { floors, rooms, openings, stairs, items, lamps, things, cameras, hidden, north, places, steady, guests, outside } = houseOf(hass, stock, plan);
-      return { floors, rooms, openings, stairs, items, lamps, things, cameras, hidden, north, steady, guests, outside, stash: Object.fromEntries(Object.entries(places).filter(([id]) => hidden.includes(id))) };
+      const { floors, rooms, openings, stairs, items, lamps, things, cameras, hidden, north, places, steady, guests, outside, room_status_excluded } = houseOf(hass, stock, plan);
+      return { floors, rooms, openings, stairs, items, lamps, things, cameras, hidden, north, steady, guests, outside, room_status_excluded, stash: Object.fromEntries(Object.entries(places).filter(([id]) => hidden.includes(id))) };
     },
     first = JSON.stringify(planOf(load(null)));
   const sensed = (id) => !!P.openings.find((o) => o.id === id)?.sensor,
@@ -383,6 +384,10 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if(preview){gardenCornerPreview={...o,r:edit.r,shape:edit.shape};fit=true;state=dirty()?"Not saved yet":"";tell();return draw();}
     act(()=>{applyMeasuredGardenCorner(P,o,index,x,z);chosenCorner=null;fit=true;});
   }
+  function slopeControls(room) {
+    const slope=gardenSlope(room);
+    return `<details ${slope?"open":""}><summary>Ground slope</summary><div class="nums"><label>Slope direction<select data-slope-axis><option value="">Flat ground</option><option value="x" ${slope?.axis==="x"?"selected":""}>Across</option><option value="z" ${slope?.axis==="z"?"selected":""}>Front to back</option></select></label>${slope?`<label>Height at far edge (m)<input type="number" min="-3" max="3" step="0.05" data-slope-end value="${slope.end}"></label>`:""}</div><p>The existing ground height is the left or front edge. Set the height at the opposite edge.</p></details>`;
+  }
   function levelControls(r) {
     const levels = here().filter((q)=>q.out && base(q)===base(r));
     const select = levels.length>1 ? `<label>Select garden level<select data-level-host>${levels.map((q,i)=>`<option value="${esc(q.id)}" ${q===r?"selected":""} data-no-i18n>${q.of ? i+" · " : esc(q.name)+" · "}${signed(yardUp(q))}</option>`).join("")}</select></label>` : "";
@@ -450,19 +455,24 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       mode="things";sel={t:"item",id};stepPicking=null;
     });
   }
-  const FENCE_KINDS=Object.keys(FENCE_HEIGHTS);
+  const FENCE_KINDS=["woodfence","picket","metalrail","stonewall"];
   function fenceHeightControls(o) {
-    if(!Object.hasOwn(FENCE_HEIGHTS,o.kind))return "";
-    return `<p>Decorative model height only; this does not assess real fence safety.</p><div class="nums"><label>Fence height (m)<input data-fence-height inputmode="decimal" value="${fenceHeight(o)}"></label></div><div class="row"><button data-e="set-fence-height">Apply height</button><button data-e="reset-fence-height">Reset height</button></div>`;
+    if(!Object.hasOwn(MODEL_HEIGHTS,o.kind))return "";
+    const plant = !FENCE_KINDS.includes(o.kind);
+    return `<p>${plant?"Decorative plant height only.":"Decorative model height only; this does not assess real fence safety."}</p><div class="nums"><label>${plant?"Plant height (m)":"Fence height (m)"}<input data-fence-height inputmode="decimal" value="${fenceHeight(o)}"></label></div><div class="row"><button data-e="set-fence-height">Apply height</button><button data-e="reset-fence-height">Reset height</button></div>`;
   }
   function setFenceHeight(o,reset=false) {
-    if(!Object.hasOwn(FENCE_HEIGHTS,o.kind))return;
-    const text=q$("[data-fence-height]")?.value.trim().replace(",","."),height=reset?FENCE_HEIGHTS[o.kind]:text?+text:NaN;
-    if(!validFenceHeight(o.kind,height)){state="Choose a fence height between 0.2 and 3 metres.";return tell();}
+    if(!Object.hasOwn(MODEL_HEIGHTS,o.kind))return;
+    const text=q$("[data-fence-height]")?.value.trim().replace(",","."),height=reset?MODEL_HEIGHTS[o.kind]:text?+text:NaN;
+    if(!validFenceHeight(o.kind,height)){state=FENCE_KINDS.includes(o.kind)?"Choose a fence height between 0.2 and 3 metres.":"Choose a valid plant height.";return tell();}
     act(()=>{
       const piece=claim(o),value=+height.toFixed(3);
-      if(value===FENCE_HEIGHTS[o.kind])delete piece.height;else piece.height=value;
+      if(value===MODEL_HEIGHTS[o.kind])delete piece.height;else piece.height=value;
     });
+  }
+  function panelTiltControls(o) {
+    if(o.kind!=="solar")return "";
+    return `<div class="nums"><label>Solar panel tilt (°)<input data-item-tilt type="number" min="0" max="60" step="1" value="${Number.isFinite(o.tilt)?o.tilt:""}" placeholder="31"></label></div><p>Leave blank for original panel angle.</p>`;
   }
   const fenceChoices=(r,kind)=>edgeFenceChoices(P,r,FURNITURE[kind][2],[...standing(),...P.items.filter(q=>!isFurniture(q)),...P.stairs],ground());
   function fenceControls(r) {
@@ -1338,9 +1348,13 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       found = !o.device && !o.undevice && linksOf(hass, stock, P, runs).find((q) => q.piece === o.id),
       known = [...likely, ...rest];
     if (o.device && !known.some((q) => q.id === o.device)) known.unshift({ id: o.device, name: o.device });
-    const turn = o.kind === "tv" || o.kind === "desk" || o.start ? starters(hass, o) : null;
-    if (o.start && !turn.some((q) => q.id === o.start)) turn.unshift({ id: o.start, name: o.start });
-    return `<div class="nums"><label>Works with<select data-s="device"><option value="" ${!o.device && !o.undevice ? "selected" : ""}>Find it by itself</option><option value="none" ${o.undevice ? "selected" : ""}>None</option>${known.map((row) => option(row, o.device)).join("")}</select></label>${turn ? `<label>Turn it on with<select data-s="start"><option value="">None</option>${turn.map((row) => option(row, o.start)).join("")}</select></label>` : ""}</div>${found ? `<p><span>Found by itself:</span> ${own(found.name)}</p>` : ""}<p>${turn ? "The house shows when it’s on, and a tap turns it on or off. If Home Assistant can’t turn it on, choose what does, such as a plug or a script." : "The house shows when it’s on. A tap turns it on or off, if Home Assistant can."}</p>`;
+    const readOnly = WORKS[o.kind]?.displayOnly;
+    const turn = !readOnly && (o.kind === "tv" || o.kind === "desk" || o.start) ? starters(hass, o) : null;
+    if (o.start && turn && !turn.some((q) => q.id === o.start)) turn.unshift({ id: o.start, name: o.start });
+    const meters = Object.entries(hass.states || {}).filter(([id, state]) => id.startsWith("sensor.") && ["W","kW","MW","mW"].includes(state.attributes?.unit_of_measurement)).map(([id,state])=>({id,name:state.attributes?.friendly_name||id}));
+    if (o.power_sensor && !meters.some(row=>row.id===o.power_sensor)) meters.unshift({id:o.power_sensor,name:o.power_sensor});
+    const monitoring = (!readOnly || ["fridge","printer","router"].includes(o.kind)) ? `<div class="nums"><label>Power monitoring sensor<select data-s="power_sensor"><option value="">None</option>${meters.map(row=>option(row,o.power_sensor)).join("")}</select></label>${o.power_sensor ? `<label>Active above (W)<input type="number" min="0" max="1000000" step="any" data-s="active_watts" value="${esc(o.active_watts ?? 5)}"></label>` : ""}</div>` : "";
+    return `<div class="nums"><label>Works with<select data-s="device"><option value="" ${!o.device && !o.undevice ? "selected" : ""}>Find it by itself</option><option value="none" ${o.undevice ? "selected" : ""}>None</option>${known.map((row) => option(row, o.device)).join("")}</select></label>${turn ? `<label>Turn it on with<select data-s="start"><option value="">None</option>${turn.map((row) => option(row, o.start)).join("")}</select></label>` : ""}</div>${monitoring}${found ? `<p><span>Found by itself:</span> ${own(found.name)}</p>` : ""}<p>${readOnly ? "A tap opens device details." : turn ? "The house shows when it’s on, and a tap turns it on or off. If Home Assistant can’t turn it on, choose what does, such as a plug or a script." : "The house shows when it’s on. A tap turns it on or off, if Home Assistant can."}</p>`;
   }
 
   /* ---------- The part under the plan ---------- */
@@ -1403,7 +1417,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     const now = P.outside || {},
       tick = (part, name) =>
         `<label class="tick"><input type="checkbox" data-coat="${part}" ${now[part] ? "checked" : ""}><span>${name}</span></label>${now[part] ? `<label>Colour<input type="color" data-brush="${part}" value="${now[part].colour}"></label>` : ""}`;
-    return `<details class="paint" ${paintOpen ? "open" : ""}><summary>Outside of the house</summary><p>What the house looks like while it is shut.</p><div class="nums"><label>Walls<select data-coat="walls"><option value="">As it was</option>${LOOKS.outside.map(([k, n]) => `<option value="${k}" ${now.walls?.is === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>${now.walls ? `<label>Colour<input type="color" data-brush="walls" value="${now.walls.colour}"></label>` : ""}</div>${tick("roof", "Colour the roof")}<p>Roof colours</p><div class="nums">${["N","S"].map(side=>`<div><label>${SIDES[side]}<input type="color" data-roof-tint="${side}" value="${now.roof_sides?.[side]||now.roof?.colour||COLOURS.outside.roof}"></label>${now.roof_sides?.[side]?`<button data-reset-roof="${side}">As it was</button>`:""}</div>`).join("")}</div>${tick("doors", "Colour the outside doors")}<div class="nums"><label>Solar panels on the roof<select data-solar>${LOOKS.solar.map(([k, n]) => `<option value="${k}" ${(now.solar?.side || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label></div></details>`;
+    return `<details class="paint" ${paintOpen ? "open" : ""}><summary>Outside of the house</summary><p>What the house looks like while it is shut.</p><div class="nums"><label>Walls<select data-coat="walls"><option value="">As it was</option>${LOOKS.outside.map(([k, n]) => `<option value="${k}" ${now.walls?.is === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>${now.walls ? `<label>Colour<input type="color" data-brush="walls" value="${now.walls.colour}"></label>` : ""}</div>${tick("roof", "Colour the roof")}<p>Roof colours</p><div class="nums">${["N","S"].map(side=>`<div><label>${SIDES[side]}<input type="color" data-roof-tint="${side}" value="${now.roof_sides?.[side]||now.roof?.colour||COLOURS.outside.roof}"></label>${now.roof_sides?.[side]?`<button data-reset-roof="${side}">As it was</button>`:""}</div>`).join("")}</div>${tick("doors", "Colour the outside doors")}<div class="nums"><label>Solar panels on the roof<select data-solar>${LOOKS.solar.map(([k, n]) => `<option value="${k}" ${(now.solar?.side || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>${now.solar?.side?`<label>Roof panel tilt above roof (°)<input type="number" min="0" max="30" step="1" data-roof-panel-tilt value="${now.solar.tilt??0}"></label>`:""}</div></details>`;
   }
   /* a photo is made square and small here first, then kept in Home Assistant's own picture store */
   async function photo(r, part) {
@@ -1445,6 +1459,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     return [
       leaving && wants("checks") && ["steady", "Fine to leave on when everybody goes out", (P.steady || []).includes(id)],
       wants("guests") && ["guests", "Guests can use it while Guest mode is on", guests.includes(id)],
+      id.startsWith("light.") && ["room_status_excluded", "Exclude from room status", (P.room_status_excluded || []).includes(id)],
     ]
       .filter(Boolean)
       .map(([k, n, now]) => `<label class="tick"><input type="checkbox" data-rule="${k}" data-of="${esc(id)}" ${now ? "checked" : ""}><span>${n}</span></label>`)
@@ -1698,7 +1713,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         o.of
           ? ""
           : `<div class="nums"><label>Home Assistant area<select data-s="area"><option value="">None</option>${areas.map(([id, n]) => `<option value="${esc(id)}" ${id === o.area ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label><label>Furnished as<select data-s="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === o.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>`
-      }${mains.length ? `<div class="nums"><label>Part of<select data-s="of"><option value="">A garden of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div>` : ""}${measuredCornerControls(o)}${levelControls(o)}${stepControls(o)}${fenceControls(o)}${o.of ? "" : lightsHere(base(o))}`;
+      }${mains.length ? `<div class="nums"><label>Part of<select data-s="of"><option value="">A garden of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div>` : ""}${measuredCornerControls(o)}${slopeControls(o)}${levelControls(o)}${stepControls(o)}${fenceControls(o)}${o.of ? "" : lightsHere(base(o))}`;
     } else if (sel.t === "room") {
       const [a, b, c, d] = o.r,
         mains = P.rooms.filter((r) => !r.of && r !== o && r.f === o.f && !r.out);
@@ -1709,7 +1724,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         .join("")}</select></label><label>Contact sensor<select data-s="sensor">${o.inner ? '<option value="">None</option>' : `<option value="" ${(!o.sensor && !o.unwired) || o.auto ? "selected" : ""}>Find it by itself</option><option value="none" ${o.unwired ? "selected" : ""}>None</option>`}${stock.contacts.map((c) => `<option value="${esc(c.id)}" ${c.id === o.sensor && !o.auto ? "selected" : ""} data-no-i18n>${esc(c.name)}</option>`).join("")}</select></label></div>${o.auto ? `<p><span>Found by itself:</span> ${own(stock.contacts.find((c) => c.id === o.sensor)?.name)}</p>` : ""}<p>With a contact sensor, the house shows when it’s open.</p>${hangs(o)}${isLow(host(o.room)) ? gardenGateControls(o) : `<details><summary>Position along wall</summary><p>Measure from the left or top end of this room’s wall to the centre of the opening.</p><div class="nums"><label>Distance to centre (m)<input data-wall-position inputmode="decimal" value="${m2(o.at*wallLength(o))}"></label></div><div class="row"><button data-e="placeopening">Place opening</button></div></details>`}<div class="row">${bin("Remove")}</div>`;
     else if (sel.t === "item" && isFurniture(o)) {
       const flat = (o.turn >> 1) % 2;
-      h = `<p class="big">${FURNITURE[o.kind][0]}</p><div class="nums">${num(flat ? "d" : "w", "Wide", flat ? o.r[3] - o.r[1] : o.r[2] - o.r[0])}${num(flat ? "w" : "d", "Deep", flat ? o.r[2] - o.r[0] : o.r[3] - o.r[1])}</div>${worksWith(o)}${rules(deviceOf(o))}${pieceControls(o)}${fenceHeightControls(o)}${itemColours(o)}<div class="row"><button data-e="twist">Turn it</button><button data-e="twin">Add another</button>${bin("Remove")}</div>`;
+      h = `<p class="big">${FURNITURE[o.kind][0]}</p><div class="nums">${num(flat ? "d" : "w", "Wide", flat ? o.r[3] - o.r[1] : o.r[2] - o.r[0])}${num(flat ? "w" : "d", "Deep", flat ? o.r[2] - o.r[0] : o.r[3] - o.r[1])}</div>${worksWith(o)}${rules(deviceOf(o))}${pieceControls(o)}${fenceHeightControls(o)}${panelTiltControls(o)}${itemColours(o)}<div class="row"><button data-e="twist">Turn it</button><button data-e="twin">Add another</button>${bin("Remove")}</div>`;
     } else if (sel.t === "item" && o.kind === "steps")
       h = `<p class="big">Steps</p><p>Put them where higher and lower ground meet. They go up to the higher side by themselves.</p><div class="nums"><label>Shape<select data-s="bend">${LOOKS.steps.map(([k, n]) => `<option value="${k}" ${(o.bend || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Handrail<select data-s="rail">${LOOKS.rail.map(([k, n]) => `<option value="${k}" ${(o.rail || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label></div><div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${num("d", "Front to back", o.r[3] - o.r[1])}</div><div class="row">${o.bend ? `<button data-e="turnround">Turn them the other way</button>` : ""}${bin("Remove")}</div>${stepEditControls(o)}`;
     else if (sel.t === "item")
@@ -2675,7 +2690,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       twist: () => act(() => turned(claim(o))),
       "preview-piece": () => placePiece(o,true),
       placepiece: () => placePiece(o),
-      twin: () => act(() => another(o.kind, o.r[2] - o.r[0], o.r[3] - o.r[1], o.turn,o.height,itemPaint(o))),
+      twin: () => act(() => another(o.kind, o.r[2] - o.r[0], o.r[3] - o.r[1], o.turn,o.height,itemPaint(o),o.tilt)),
       usual: () =>
         act(() => {
           const gone = furnitureIn(o);
@@ -2762,7 +2777,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     })[x.e]?.();
   }
   /* another piece of furniture, in the first clear spot near the middle of the view. The room it lands in keeps what it has. */
-  const another = (kind, w, d, turn, height, colour) => {
+  const another = (kind, w, d, turn, height, colour, tilt) => {
     const hung = turn === undefined && onWall(kind, w, d);
     if (hung) turn = hung.turn;
     const strict=NEW_DECOR.includes(kind), outdoor=OUTDOORS.includes(kind);
@@ -2775,7 +2790,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if (first) claim(first);
     else if (room) room.own = 1;
     const id = "x" + uid();
-    P.items.push({ id, kind, f, r, ...(turn && { turn }), ...(validFenceHeight(kind,height)&&height!==FENCE_HEIGHTS[kind]&&{height}), ...(paintableItem(kind)&&validPaint(colour)&&{colour}) });
+    P.items.push({ id, kind, f, r, ...(turn && { turn }), ...(validFenceHeight(kind,height)&&height!==MODEL_HEIGHTS[kind]&&{height}), ...(paintableItem(kind)&&validPaint(colour)&&{colour}), ...(kind==="solar"&&Number.isFinite(tilt)&&tilt>=0&&tilt<=60&&{tilt}) });
     sel = { t: "item", id };
     return true;
   };
@@ -2785,7 +2800,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     p.floors.every((q, i) => q.name && p.rooms.some((r) => r.f === i && !r.out)) &&
     [...p.rooms, ...p.stairs, ...p.items].every((q) => q.r?.length === 4 && q.r.every(Number.isFinite) && p.floors[q.f]) &&
     p.rooms.every((r) => !r.shape || validOutline(r.shape)) &&
-    p.items.every((o) => (ADD.some(([k]) => k === o.kind) || isFurniture(o))&&(!Object.hasOwn(FENCE_HEIGHTS,o.kind)||o.height===undefined||validFenceHeight(o.kind,o.height))) &&
+    p.items.every((o) => (ADD.some(([k]) => k === o.kind) || isFurniture(o))&&(!Object.hasOwn(MODEL_HEIGHTS,o.kind)||o.height===undefined||validFenceHeight(o.kind,o.height))) &&
     p.openings.every((o) => hostOf(p, o.room) && "NESW".includes(o.side) && Number.isFinite(o.at + o.w));
   const added = (row) =>
     act(() => {
@@ -2943,6 +2958,14 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       return act(()=>{o.exterior={...o.exterior,[x.dataset.exteriorWall]:x.value};});
     if (x.dataset.roofTint && ["N","S"].includes(x.dataset.roofTint) && validPaint(x.value))
       return act(()=>{P.outside={...P.outside,roof_sides:{...P.outside?.roof_sides,[x.dataset.roofTint]:x.value}};});
+    if(sel?.t==="room"&&o.out&&x.dataset.slopeAxis!==undefined){
+      if(!["","x","z"].includes(x.value))return;
+      return act(()=>{if(!x.value)delete o.slope;else{o.up=yardUp(o);o.slope={axis:x.value,end:o.slope?.end??+clamp(o.up+(o.up>2.6?-.4:.4),-3,3).toFixed(2)};}});
+    }
+    if(sel?.t==="room"&&o.out&&x.dataset.slopeEnd!==undefined&&gardenSlope(o)){
+      const number=Number(x.value);if(!x.value.trim()||!Number.isFinite(number)||number<-3||number>3)return panel();
+      return act(()=>{o.slope={...o.slope,end:+number.toFixed(2)};});
+    }
     if (x.dataset.groundTint!==undefined && sel?.t==="room" && o.out && validPaint(x.value))
       return act(()=>{o.ground_colour=x.value;});
     if (x.dataset.itemTint!==undefined && sel?.t==="item" && paintableItem(o.kind) && validPaint(x.value))
@@ -2958,9 +2981,19 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         if (x.value) o[x.dataset.cover] = { is: x.value, ...(x.value === o[x.dataset.cover]?.is && o[x.dataset.cover]) };
         else delete o[x.dataset.cover];
       });
+    if (x.dataset.itemTilt !== undefined && o?.kind==="solar") {
+      const raw=x.value.trim(), tilt=Number(raw);
+      if(raw&&(!Number.isFinite(tilt)||tilt<0||tilt>60)){state="Choose a solar panel tilt between 0 and 60 degrees.";return tell();}
+      return act(()=>{const piece=claim(o);if(raw)piece.tilt=tilt;else delete piece.tilt;});
+    }
+    if (x.dataset.roofPanelTilt !== undefined && P.outside?.solar?.side) {
+      const tilt=Number(x.value);
+      if(!Number.isFinite(tilt)||tilt<0||tilt>30){state="Choose a roof panel tilt between 0 and 30 degrees.";return tell();}
+      return act(()=>{if(tilt)P.outside.solar.tilt=tilt;else delete P.outside.solar.tilt;});
+    }
     if (x.dataset.solar !== undefined)
       return act(() => {
-        P.outside = { ...P.outside, solar: { side: x.value } };
+        P.outside = { ...P.outside, solar: { ...P.outside?.solar, side: x.value } };
         if (!x.value) delete P.outside.solar;
         if (!Object.keys(P.outside).length) delete P.outside;
       });
@@ -3025,6 +3058,14 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       });
     if (!o || !x.dataset.s) return;
     act(() => {
+      if (x.dataset.s === "power_sensor" || x.dataset.s === "active_watts") {
+        const q = claim(o);
+        if (x.dataset.s === "power_sensor") {
+          if (x.value) { q.power_sensor = x.value; q.active_watts ??= 5; }
+          else { delete q.power_sensor; delete q.active_watts; }
+        } else if (x.value.trim() && Number.isFinite(+x.value) && +x.value >= 0 && +x.value <= 1000000) q.active_watts = +x.value;
+        return;
+      }
       if (x.dataset.s === "device" || x.dataset.s === "start") {
         const q = claim(o);
         if (x.dataset.s === "start") {
@@ -3127,7 +3168,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if (!!o.out !== (k === "garden")) {
       // indoors there is no shape or height, and a floor isn't ground
       for (const r of [o, ...P.rooms.filter((q) => q.of === o.id)]) {
-        for (const key of ["shape", "up", "floor", "walls", "exterior", "ground_colour", "wall_sides"]) delete r[key];
+        for (const key of ["shape", "up", "slope", "floor", "walls", "exterior", "ground_colour", "wall_sides"]) delete r[key];
         if (k === "garden") r.out = 1;
         else delete r.out;
       }
