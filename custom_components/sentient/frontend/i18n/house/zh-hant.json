@@ -1,4 +1,5 @@
 {
+ "held: said something had finished, but the selected device changes did not establish it": "已攔截：回應稱某項活動已經完成，但所選裝置的狀態變化無法證實這一點",
  "Background AI can practise queued noticing decisions without delaying speech, and the AI usage meter shows which ordinary responses are covered by the background trial.": "背景 AI 可以練習處理佇列中與觀察發現有關的決策，而不會延遲語音；AI 用量計可顯示哪些一般回應屬於背景試驗的涵蓋範圍。",
  "An optional recipient room tracker keeps automatic morning briefings to one nearby speaker, only after a fresh phone or tag room entry corroborated by room activity. Manual briefings remain available.": "選用的接收者房間追蹤功能會將自動晨間簡報限制在附近的一部喇叭播放，且僅在偵測到手機或標籤最近進入房間，並由房間內的活動確認後才播放。仍可手動播放簡報。",
  "Find in layout": "在平面圖中尋找",
@@ -2814,5 +2815,6 @@
  "Technical equipment": "技術設備",
  "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "3D 住宅新增物件、斜坡花園、設備詳細資料與樓層卡片，能源頁面則顯示電網與電池讀數，以及電器功率狀態。",
  "Split an empty, unmapped room into two triangular rooms with a real diagonal wall and arrange unlinked furniture inside them. Other wall and fitting edits stay locked until the partition is removed.": "使用真正的對角牆將未對應的空房間分割為兩個三角形房間，並在其中擺放未連結的家具。移除隔牆前，其他牆壁和固定設備的編輯將保持鎖定。",
- "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "修正封閉的 3D 房屋牆壁偶爾透出青色內部輪廓的問題，尤其是在較小的螢幕上，且不變更攝影機涵蓋範圍、外部輪廓或材質。"
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "修正封閉的 3D 房屋牆壁偶爾透出青色內部輪廓的問題，尤其是在較小的螢幕上，且不變更攝影機涵蓋範圍、外部輪廓或材質。",
+ "Memory cleanup preserves protected and meaningfully different records, and noticing rejects unsupported appliance completion claims without adding speech.": "記憶清理會保留受保護及存在實質差異的紀錄，觀察功能會拒絕沒有證據支持的家電運作完成聲明，而不會增加語音播報。"
 }

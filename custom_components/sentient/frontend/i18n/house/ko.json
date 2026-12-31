@@ -1,4 +1,5 @@
 {
+ "held: said something had finished, but the selected device changes did not establish it": "보류됨: 무언가 완료됐다고 답했지만 선택된 기기의 상태 변화로는 이를 입증할 수 없었습니다",
  "Background AI can practise queued noticing decisions without delaying speech, and the AI usage meter shows which ordinary responses are covered by the background trial.": "백그라운드 AI가 음성 응답을 지연시키지 않고 대기열의 관찰 관련 판단을 연습할 수 있으며, AI 사용량 측정기는 일반 응답 중 어떤 것이 백그라운드 시험 대상인지 표시합니다.",
  "An optional recipient room tracker keeps automatic morning briefings to one nearby speaker, only after a fresh phone or tag room entry corroborated by room activity. Manual briefings remain available.": "선택적 수신자 방 추적 기능은 휴대전화 또는 태그가 최근 방에 들어왔다는 감지가 방의 활동으로 확인된 경우에만 자동 아침 브리핑을 가까운 스피커 한 대로 제한합니다. 수동 브리핑은 계속 사용할 수 있습니다.",
  "Find in layout": "평면도에서 찾기",
@@ -2814,5 +2815,6 @@
  "Technical equipment": "기술 장비",
  "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "3D 집에 새로운 물체, 경사진 정원, 장비 상세 정보와 층별 카드가 추가되며, 에너지 화면에는 전력망과 배터리 측정값 및 가전제품 전력 상태가 표시됩니다.",
  "Split an empty, unmapped room into two triangular rooms with a real diagonal wall and arrange unlinked furniture inside them. Other wall and fitting edits stay locked until the partition is removed.": "비어 있고 매핑되지 않은 방을 실제 대각선 벽으로 두 개의 삼각형 방으로 분할하고 안에 연결되지 않은 가구를 배치합니다. 칸막이를 제거할 때까지 다른 벽과 고정 설비 편집은 잠긴 상태로 유지됩니다.",
- "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "닫힌 3D 집의 벽을 통해 간헐적으로 청록색 내부 윤곽선이 보이던 문제를 수정했습니다. 특히 작은 화면에서 개선했으며 카메라 범위, 외부 윤곽선 또는 재질은 변경하지 않았습니다."
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "닫힌 3D 집의 벽을 통해 간헐적으로 청록색 내부 윤곽선이 보이던 문제를 수정했습니다. 특히 작은 화면에서 개선했으며 카메라 범위, 외부 윤곽선 또는 재질은 변경하지 않았습니다.",
+ "Memory cleanup preserves protected and meaningfully different records, and noticing rejects unsupported appliance completion claims without adding speech.": "메모리 정리 시 보호된 기록과 의미가 다른 기록을 보존하고, 관찰 기능은 음성 안내를 추가하지 않으면서 근거 없는 가전제품 작동 완료 주장을 거부합니다."
 }

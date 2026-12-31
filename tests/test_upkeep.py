@@ -79,10 +79,11 @@ async def test_tidy_places_unproved_merges_in_review_without_rewriting_or_removi
         "merge": f"{ids[2]},{ids[3]} => There are two cats, Milo and Luna.\n{ids[0]},{ids[1]} => The bins go out on Thursday nights.",
     })
     res = await hass.services.async_call(DOMAIN, "tidy_memories", {}, blocking=True, return_response=True)
-    assert res["result"] == "merged 0, removed 0, 2 pairs to check"
+    assert res["result"] == "merged 0, removed 0, 1 pair to check"
     assert {m.text for m in mem.items} == set(texts)
-    assert set(mem.suggested) == {"|".join(sorted((ids[0],ids[1]))),
-                                  "|".join(sorted((ids[2],ids[3])))}
+    # Same bin subject and day are corroborating evidence to review; the
+    # count and names of cats are complementary facts, not duplicates.
+    assert set(mem.suggested) == {"|".join(sorted((ids[0],ids[1])))}
 
 
 async def test_tidy_never_removes_any_unique_record_from_model_proposals(hass: HomeAssistant) -> None:
@@ -367,10 +368,15 @@ async def test_the_same_memory_twice_becomes_one_overnight(hass: HomeAssistant) 
     pinned_b = mem.add("Always pronounce Conah's name as Connor.")
     mem.pin(pinned_a.id), mem.pin(pinned_b.id)
     assert mem.get(again.id) is again  # different categories: the store keeps both when they're added
+    from dataclasses import replace
+    duplicate = replace(told, id="12345678", text="Vacuum is called Viomi", hits=4,
+                        used="2026-01-01T12:00:00+00:00")
+    mem._items.append(duplicate)
     dropped = mem.merge_duplicates()
-    assert dropped == ["The vacuum is called Viomi"]
-    assert mem.get(told.id) is told and told.hits == 3  # the told one kept, with the other's uses
-    assert mem.get(pinned_a.id) and mem.get(pinned_b.id)  # two pinned, different words: left for a person
+    assert dropped == ["Vacuum is called Viomi"]
+    assert mem.get(told.id) is told and told.hits == 4 and told.used == duplicate.used
+    assert mem.get(again.id) is again and again.hits == 3  # differing category/provenance needs review
+    assert mem.get(pinned_a.id) and mem.get(pinned_b.id)
     assert mem.merge_duplicates() == []
 
 
@@ -387,7 +393,7 @@ async def test_the_tidy_puts_pinned_duplicates_in_the_check_up(hass: HomeAssista
     await hass.services.async_call(DOMAIN, "tidy_memories", {}, blocking=True, return_response=True)
     assert mem.get(a.id).text == "Conah is pronounced Connor." and mem.get(b.id) is not None  # nothing rewritten
     pairs = mem.review()
-    assert pairs[0]["pair"] == "|".join(sorted((a.id, b.id))) and "weekly tidy" in pairs[0]["why"]
+    assert pairs[0]["pair"] == "|".join(sorted((a.id, b.id))) and pairs[0]["kind"] == "possible"
     assert any(i["text"].startswith("Weekly memory tidy: merged 0, removed 0, 1 pair to check")
                for i in rt.timeline.since(1, ["mind"], 10))
     assert mem.resolve(pairs[0]["pair"], a.id) and mem.get(b.id) is None
@@ -461,8 +467,8 @@ async def test_real_tidy_service_never_sends_person_owned_memories_or_destroys_u
         assert row.text not in ai[0].data["instructions"]
         assert row.id not in ai[0].data["instructions"]
     assert [m.as_dict() for m in mem.all_items] == before
-    assert mem._pair(rows[1], rows[2]) in mem.suggested
-    assert "pair to check" in result["result"]
+    assert mem._pair(rows[1], rows[2]) not in mem.suggested
+    assert "pair to check" not in result["result"]
 
 
 async def test_real_tidy_service_exact_duplicates_need_no_ai_and_preserve_metadata(hass):
@@ -734,3 +740,47 @@ async def test_personal_morning_entry_after_restart_requires_new_room_transition
     hass.states.async_set("sensor.person_a_room", "Kitchen", {"area_id": kitchen.id})
     await hass.async_block_till_done(wait_background_tasks=True)
     assert len(said) == 1 and rt.upkeep._morning_day == dt_util.now().date().isoformat()
+
+
+async def test_real_nightly_memory_preserves_pinned_reviewed_and_conflicting_metadata(hass):
+    from dataclasses import replace
+    from homeassistant.util import dt as dt_util
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    store = rt.memory
+    base = store.add("The bins are collected on Friday", source="service")
+    pinned = replace(base, id="11111111", pinned=True)
+    pinned_copy = replace(pinned, id="22222222")
+    reviewed = replace(base, id="33333333")
+    second_reviewed = replace(base, id="44444444")
+    other = store.add("The toaster is in the kitchen", source="service")
+    distinct = [
+        replace(base, id="55555555", category="person"),
+        replace(base, id="66666666", source="reflection"),
+        replace(base, id="77777777", tags=["rubbish"]),
+        replace(base, id="88888888", expires="2099-01-02"),
+        replace(base, id="99999999", links=["sensor.bins"]),
+        replace(base, id="abcdef01", owner="one-person"),
+        replace(base, id="abcdef02", origin="edit"),
+    ]
+    store._items.extend([pinned, pinned_copy, reviewed, second_reviewed, *distinct])
+    store.reviewed.extend([store._pair(base, other), store._pair(reviewed, other),
+                           store._pair(second_reviewed, other)])
+    before = {m.id: m.as_dict() for m in store.all_items}
+    rt.upkeep._nightly_memory(dt_util.utcnow())
+    assert {m.id: m.as_dict() for m in store.all_items} == before
+
+
+async def test_restored_unproved_suggestion_is_not_shown_as_duplicate(hass):
+    entry = await _setup(hass)
+    store = entry.runtime_data.memory
+    a = store.add("The bins are collected on Friday")
+    b = store.add("The rabbit hutch is painted green")
+    c = store.add("The bins are collected on Tuesday")
+    store.suggested.append(store._pair(a, b))
+    assert not store.suggest(a.id, b.id)
+    assert store.suggest(a.id, c.id)
+    pairs = store.review()
+    assert not any(p["pair"] == store._pair(a, b) for p in pairs)
+    assert any(p["pair"] == store._pair(a, c) and p["kind"] == "possible" for p in pairs)
+    assert store.get(a.id) is a and store.get(b.id) is b and store.get(c.id) is c

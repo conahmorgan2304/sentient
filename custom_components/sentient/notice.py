@@ -31,7 +31,7 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 
 from .reasons import because
-from .language import write_in
+from .language import spoken_language, write_in
 from .ai import async_generate
 from .const import (
     personality_line,
@@ -89,8 +89,10 @@ class Change:
 
 
 _FINISHED_WORDS = re.compile(r"\b(finished|done|ready|complete|completed|boiled|has stopped)\b", re.I)
-_FINISHED_STATES = {"off", "idle", "standby", "done", "complete", "completed", "finished", "ready", "docked",
-                    "returning", "paused", "stopped", "end", "clean", "dry", "keep_warm", "keep warm"}
+_COMPLETED_STATES = {"done", "complete", "completed", "finished", "ready", "end", "boiled"}
+_STOPPED_STATES = {"off", "idle", "standby", "stopped"}
+# A pause, return to dock or standby alone doesn't establish a finished cycle.
+_TERMINAL_STATES = _COMPLETED_STATES | _STOPPED_STATES | {"docked", "returning", "paused", "clean", "dry", "keep_warm", "keep warm"}
 _STARTED_STATES = {"on", "heating", "running", "boiling", "cleaning", "washing", "drying", "spinning", "active",
                    "brewing", "playing", "starting", "rinsing", "mopping"}
 
@@ -111,34 +113,75 @@ def _subject_name(name: str) -> str:
     return " ".join(words)
 
 
-def contradicts(message: str, changes: list[Change], all_changes: list[Change] | None = None) -> bool:
-    """A started appliance cannot borrow another appliance's completion."""
+def _completion_names(change: Change) -> set[str]:
+    """Explicit source name, plus a small established appliance synonym set."""
+    name = _subject_name(change.name)
+    aliases = {
+        "washing machine": {"washer", "washing"}, "washer": {"washing machine", "washing"},
+        "tumble dryer": {"dryer"}, "dryer": {"tumble dryer"},
+    }
+    return ({name, *aliases.get(name, ())}
+            if len(name) >= 4 and name not in {"status", "state", "cycle", "mode", "device", "room", "sensor"}
+            else set())
+
+
+def completion_gap(message: str, changes: list[Change], all_changes: list[Change] | None = None) -> str | None:
+    """Completion claims must identify a selected subject with compatible evidence.
+
+    Keep explicit automation text and unrelated non-appliance wording on the
+    existing path. This is a bounded English guard, not general language
+    understanding or proof that a physical action has completed.
+    """
     if not _FINISHED_WORDS.search(message or ""):
-        return False
-    news = [str(c.new).lower() for c in changes]
-    if not any(n in _FINISHED_STATES for n in news):
-        return any(n in _STARTED_STATES for n in news) or not news
-    # Mixed batches can legitimately report one completed appliance and a
-    # second starting. Require a uniquely named subject in a completion
-    # clause before rejecting it; do not infer an ambiguous pronoun.
-    selected = {c.entity_id for c in changes}
-    records = [(c, _subject_name(c.name)) for c in (all_changes if all_changes is not None else changes)
-               if not isinstance(c, Told) and str(c.new).lower() in _STARTED_STATES | _FINISHED_STATES]
+        return None
+    # One source can report start and finish in the same batch. Its most
+    # recent recorded transition is the current evidence, not the older
+    # start; keep separate reporters separate.
+    latest = {}
+    for c in (all_changes if all_changes is not None else changes):
+        if not isinstance(c, Told) and (c.entity_id not in latest or c.when >= latest[c.entity_id].when):
+            latest[c.entity_id] = c
+    records = [(c, _completion_names(c)) for c in latest.values()
+               if str(c.new).casefold() in _STARTED_STATES | _TERMINAL_STATES]
+    if not records:
+        return None
+    selected = {c.entity_id for c in changes if not isinstance(c, Told)}
     for clause in re.split(r"[.!?;,]+|\b(?:and|but|while)\b", message, flags=re.I):
-        if not _FINISHED_WORDS.search(clause):
+        if not (claim := _FINISHED_WORDS.search(clause)):
             continue
-        text = " " + " ".join(re.findall(r"[^\W_]+", clause.casefold())) + " "
-        matches = [(c, name) for c, name in records
-                   if len(name) >= 4 and name not in {"status", "state", "cycle", "mode", "device", "room", "sensor"}
-                   and f" {name} " in text]
-        if not matches or len({name for _, name in matches}) != 1:
-            continue
-        if not any(c.entity_id in selected for c, _ in matches):
-            return True
-        states = {str(c.new).lower() for c, _ in matches}
-        if states & _STARTED_STATES and not states & _FINISHED_STATES:
-            return True
-    return False
+        # Do not let a known appliance mentioned *after* an unsupported
+        # completion claim act as evidence for the earlier subject.
+        text = " " + " ".join(re.findall(r"[^\W_]+", clause[:claim.start()].casefold())) + " "
+        matches = [c for c, names in records if any(f" {name} " in text for name in names)]
+        if not matches:
+            return "unknown_subject"
+        grounded = [c for c in matches if c.entity_id in selected]
+        if not grounded:
+            return "started" if all(str(c.new).casefold() in _STARTED_STATES for c in matches) else "unselected_subject"
+        if any(str(c.new).casefold() in _STARTED_STATES for c in matches):
+            return "started"
+        # A second reporter may share an established alias. It cannot
+        # supply missing evidence for the selected topic, but compatible
+        # evidence does not invalidate the selected reporter's own finish.
+        # A plain stopped report is different from a successful completion.
+        stopped = bool(re.search(r"\bhas stopped\b", clause, re.I)) and not re.search(
+            r"\b(?:finished|done|ready|complete|completed|boiled)\b", clause, re.I)
+        for c in grounded:
+            name, old, new = _subject_name(c.name), str(c.old).casefold(), str(c.new).casefold()
+            if stopped and new in _STOPPED_STATES:
+                continue
+            if not stopped and new in _COMPLETED_STATES:
+                continue
+            # Preserve the established kettle integration transition, not a
+            # general assumption that any appliance going idle has completed.
+            if not stopped and name == "kettle" and old in {"heating", "boiling"} and new == "standby":
+                continue
+            return "not_completed"
+    return None
+
+
+def contradicts(message: str, changes: list[Change], all_changes: list[Change] | None = None) -> bool:
+    return completion_gap(message, changes, all_changes) is not None
 
 
 _LITERAL_APPLIANCES = frozenset({
@@ -201,7 +244,17 @@ def wrong_room(message: str, changes: list[Change], areas: list[str]) -> str | N
     return None
 
 
-def notice_evidence_check(changes, choices, areas):
+def explicit_quiet(value) -> bool:
+    """A silent structured decision must not smuggle a message or topic."""
+    if not isinstance(value, dict) or value.get("speak") is not False:
+        return False
+    message, question = value.get("message"), value.get("question")
+    return ((message is None or isinstance(message, str) and not message.strip())
+            and (question is None or question is False)
+            and value.get("topic_id") in (None, ""))
+
+
+def notice_evidence_check(changes, choices, areas, *, language=None):
     """The frozen shared guard; not a semantic proof or an authorisation to speak."""
     frozen = [replace(change) for change in changes]
     choices = {key: [replace(change) for change in group] for key, group in choices.items()} if choices else {}
@@ -211,7 +264,7 @@ def notice_evidence_check(changes, choices, areas):
         if not isinstance(value, dict):
             return False
         if value.get("speak") is False:
-            return value.get("question") is not True and (not choices or value.get("topic_id") in (None, ""))
+            return explicit_quiet(value)
         message = value.get("message")
         if value.get("speak") is not True or not isinstance(message, str) or not message.strip():
             return False
@@ -222,8 +275,11 @@ def notice_evidence_check(changes, choices, areas):
             selected = choices[choice]
         else:
             selected = frozen
-        return not (contradicts(message, selected, frozen) or claims_it_acted(message)
-                    or wrong_room(message, selected, areas))
+        if contradicts(message, selected, frozen) or claims_it_acted(message) or wrong_room(message, selected, areas):
+            return False
+        # The lexical guards are English; do not claim a passed semantic
+        # evidence check for prose in another language. Quiet is schema-only.
+        return None if language and language.lower().split("-")[0] != "en" else True
 
     return check
 
@@ -351,6 +407,7 @@ def notice_task(changes, topics, context, switchables, language):
         + "\n\nDecide whether the changes are useful, timely or interesting to speak about. Most are not. "
         "A finished task, open window or change needing action may be worth saying. 'heating', 'running', 'on', "
         "'cleaning' and 'boiling' mean STARTED, not finished; a completion needs the same device's completed state. "
+        "Name the exact changed device for completion claims. Paused, stopped, idle or returning are not a completed cycle. "
         "Example (not facts): a dryer finished while a dishwasher started; report the dryer, not a finished dishwasher. "
         "Someone usually knows about something they just started. Do not repeat remarks or introduce unrelated chores, "
         "bins, shopping or appointments. Use whole degrees. Only offer a listed switchable light, plug, fan, purifier, heating "
@@ -685,25 +742,37 @@ class Noticer:
         if self.brain is not None:
             # A malformed answer, missing message, or contradictory quiet
             # choice is not evidence that the AI chose to stay quiet.
-            explicit_quiet = (decision.get("speak") is False and decision.get("question") is not True
-                              and (topics is None or decision.get("topic_id") in (None, "")))
-            self.brain.gate_outcome(record, True if speak else False if explicit_quiet else None)
-        if speak and contradicts(message, selected, changes):
-            record["result"] = "held: said something had finished, but it had only just started"
+            # Only an explicit empty quiet result qualifies as quiet.
+            # A contradictory hidden message cannot teach a gating rule.
+            if not speak:
+                self.brain.gate_outcome(record, False if explicit_quiet(decision) else None)
+        if speak and (gap := completion_gap(message, selected, changes)):
+            record["result"] = ("held: said something had finished, but it had only just started" if gap == "started"
+                                else "held: said something had finished, but the selected device changes did not establish it")
             record["message"] = decision.get("message")
+            if self.brain is not None:
+                self.brain.gate_outcome(record, None)
             return record
         if speak and claims_it_acted(message):
+            if self.brain is not None:
+                self.brain.gate_outcome(record, None)
             record["result"] = "held: said it had done something itself, but a remark can't switch anything"
             record["message"] = message
             return record
         if speak and (other := wrong_room(message, selected, [a.name for a in ar.async_get(self.hass).async_list_areas()])):
+            if self.brain is not None:
+                self.brain.gate_outcome(record, None)
             record["result"] = f"held: talked about the {other}, but nothing changed there"
             record["message"] = message
             return record
         if speak and (name := offers_what_is_already_on(self.hass, message, selected)):
+            if self.brain is not None:
+                self.brain.gate_outcome(record, None)
             record["result"] = f"held: offered to switch on the {name}, which is already on"
             record["message"] = message
             return record
+        if speak and self.brain is not None:
+            self.brain.gate_outcome(record, True)
         record["result"] = ("pending delivery" if grouped else "spoke") if speak else "stayed quiet"
         record["message"] = message
         if speak:
@@ -849,7 +918,8 @@ class Noticer:
             # the already available batch and the room names. The normal
             # result still goes through all its existing live speech guards.
             check = notice_evidence_check(changes, topics if multi else None,
-                                          [a.name for a in ar.async_get(self.hass).async_list_areas()])
+                                          [a.name for a in ar.async_get(self.hass).async_list_areas()],
+                                          language=spoken_language(self.hass, self.options))
             # The evidence is the exact frozen batch and the already-built
             # request, never a refreshed guess about a different sensor state.
             # Permit the existing single pending *shadow* slot to finish that

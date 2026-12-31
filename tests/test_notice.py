@@ -947,6 +947,9 @@ async def test_grouped_notice_trial_independently_checks_original_batch_without_
     ({"speak": "false"}, 0, 1),
     ({"speak": True, "message": ""}, 0, 1),
     ({"speak": False, "question": True}, 0, 1),
+    ({"speak": False, "message": "The oven is ready."}, 0, 1),
+    ({"speak": False, "message": "   "}, 1, 0),
+    ({"speak": False, "question": "false"}, 0, 1),
 ])
 async def test_watch_gating_requires_explicit_valid_quiet_result(hass, freezer, monkeypatch, reply, quiet, invalid):
     entry = await _setup(hass, surprise_gating="watch")
@@ -1064,3 +1067,85 @@ async def test_real_grouped_notice_uses_one_pending_shadow_without_delaying_spee
         assert calls[-1][2] == calls[-2][2]
         assert rt.ai.background_trial.report()["opportunities"]["today"]["worth saying?"]["paired_passed"] == 1
     assert rt.ai.describe()["routing_usage"]["today"]["replaced"] == 0
+
+@pytest.mark.parametrize(("state", "message", "spoken", "guard_ok"), [
+    ("finished", "The oven is ready.", False, False),
+    ("paused", "The washing machine has finished.", False, False),
+    ("stopped", "The washing machine has finished.", False, False),
+    ("finished", "The washing's done.", True, True),
+    ("stopped", "The washing machine has stopped.", True, True),
+])
+async def test_real_notice_and_shadow_require_grounded_completion(hass, freezer, state, message, spoken, guard_ok):
+    import re
+    from tests.test_background_trial import options
+
+    rt = await _group_setup(hass)
+    rt.options.update(options())
+    hass.states.async_set("ai_task.main", "idle")
+    hass.states.async_set("ai_task.local", "idle")
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    calls = []
+
+    async def generate(call):
+        calls.append(call.data["task_name"])
+        observations = call.data["instructions"].split("This just happened:\n", 1)[1].split("\n\nDecide", 1)[0]
+        topics = dict(re.findall(r"^Topic ([a-f0-9]+-\d+):\n((?:- [^\n]+\n?)+)", observations, flags=re.M))
+        return {"data": {"speak": True, "message": message, "question": False, **_washer_choice(topics)}}
+
+    hass.services.async_register("ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY)
+    hass.states.async_set("sensor.washer", state, {"friendly_name": "Washing machine"})
+    hass.states.async_set("sensor.washer_cycle", state, {"friendly_name": "Washer cycle"})
+    hass.states.async_set("binary_sensor.back_door", "on", {"friendly_name": "Back door"})
+    await _settle(hass, freezer)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert calls == ["Sentient: worth saying?", "Sentient: background trial worth saying?"]
+    assert bool(said) is spoken
+    assert rt.ai.background_trial.checks["worth saying?"][-1][1:] == (guard_ok, guard_ok)
+    assert rt.ai.background_trial.report()["jobs"][0]["agreed"] == int(guard_ok)
+    if not spoken:
+        assert rt.noticer.decisions[0]["result"].startswith("held: said something had finished")
+        assert rt.noticer.decisions[0]["attributed_entities"] == []
+
+
+async def test_contradictory_quiet_never_receives_shadow_or_watch_credit(hass, freezer, monkeypatch):
+    from tests.test_background_trial import options
+
+    entry = await _setup(hass, surprise_gating="watch")
+    rt = entry.runtime_data
+    rt.options.update(options())
+    hass.states.async_set("ai_task.main", "idle")
+    hass.states.async_set("ai_task.local", "idle")
+    monkeypatch.setattr(rt.brain, "usual_now", lambda changes: True)
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    calls = _ai(hass, {"speak": False, "message": "The oven is ready.", "question": False})
+    hass.states.async_set("binary_sensor.back_door", "on", {"friendly_name": "Back door"})
+    await _settle(hass, freezer)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert len(calls) == 2 and not said
+    assert rt.brain.gating_evidence()["quiet"] == 0
+    assert rt.brain.gating_evidence()["reasons"]["unverified_result"] == 1
+    assert rt.ai.background_trial.checks["worth saying?"][-1][1:] == (False, False)
+    assert rt.ai.background_trial.report()["jobs"][0]["agreed"] == 0
+
+
+def test_non_english_notice_prose_is_not_credited_by_english_lexical_guard():
+    from datetime import UTC, datetime
+    from custom_components.sentient.notice import Change, notice_evidence_check
+
+    change = Change("sensor.washer", "Pralka", "Kitchen", "running", "finished", "",
+                    datetime.now(UTC))
+    check = notice_evidence_check([change], None, ["Kitchen"], language="pl")
+    assert check({"speak": True, "message": "Pralka skończyła pranie.", "question": False}) is None
+    assert check({"speak": False, "message": "", "question": False}) is True
+    assert check({"speak": False, "message": "Pralka skończyła pranie.", "question": False}) is False
+
+def test_unrelated_subject_cannot_borrow_completion_even_in_the_same_clause():
+    from datetime import UTC, datetime
+    from custom_components.sentient.notice import Change, contradicts
+
+    now = datetime.now(UTC)
+    bread = Change("sensor.bread_maker", "Bread maker", "Kitchen", "running", "done", "", now)
+    iron = Change("sensor.iron", "Iron Status", "Kitchen", "standby", "heating", "", now)
+    assert contradicts("The oven is ready.", [bread], [bread, iron])
+    assert contradicts("The oven is ready beside the bread maker.", [bread], [bread, iron])
+    assert not contradicts("The bread maker is ready.", [bread], [bread, iron])
