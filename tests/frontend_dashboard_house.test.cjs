@@ -5229,6 +5229,30 @@ for(const [name,size,touch] of [["desktop",{width:1280,height:900},false],["touc
     await drag([3,6],[2,11]);
     saved=(await peek()).plan;
     assert.equal(saved.places["camera.back"].room,"low","the visible lower level");
+    // The two committed drags leave two genuine undo entries. A single
+    // toolbar tap must remove exactly one even if a native click follows.
+    assert.equal((await peek()).undo,2);
+    const undoButton=editor.locator("[data-e=undo]"),redoButton=editor.locator("[data-e=redo]");
+    if(touch){
+      const box=await undoButton.boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2,cdp=await page.context().newCDPSession(page);
+      await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+      await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:x-18,y}]});
+      await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+      await page.waitForTimeout(200);assert.equal((await peek()).undo,2,"a moved touch cannot undo");
+      await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+      await cdp.send("Input.dispatchTouchEvent",{type:"touchCancel",touchPoints:[]});
+      await cdp.detach();
+      await page.waitForTimeout(200);assert.equal((await peek()).undo,2,"a cancelled touch cannot undo");
+    }
+    if(touch)await undoButton.tap();else await undoButton.press("Enter");
+    await page.waitForFunction(()=>document.querySelector(".house-editor").editor.peek().undo===1);
+    await page.waitForTimeout(400);
+    assert.equal((await peek()).undo,1,"one gesture, one undo");
+    assert.equal((await peek()).plan.places["camera.back"].room,"patio");
+    if(touch)await redoButton.tap();else await redoButton.click();
+    await page.waitForFunction(()=>document.querySelector(".house-editor").editor.peek().undo===2);
+    await page.waitForTimeout(400);
+    assert.deepEqual((await peek()).plan,saved,"one redo, preserving saved geometry");
     await click(editor.locator("[data-e=save]"));await page.waitForFunction(()=>window.saved);
     const kept=await page.evaluate(()=>window.saved.plan);
     assert.deepEqual(kept,saved);
