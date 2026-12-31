@@ -57,6 +57,19 @@ def test_fixture_compares_usefulness_and_precise_facts_not_just_format(case, bad
     assert not fixture.verify(bad)
 
 
+
+@pytest.mark.parametrize(("case", "wrong"), [
+    ("story_held", {"moment_1": "spoken", "moment_2": "quiet"}),
+    ("story_held", {"phone_1": True}),
+    ("story_held", {"phone_2": "false"}),
+    ("story_unknown", {"moment_1": "held", "moment_2": "recorded"}),
+    ("story_unknown", {"moment_3": "recorded"}),
+])
+def test_story_local_contract_rejects_changed_delivery_and_event_binding(case, wrong):
+    fixture = FIXTURES[case]
+    assert fixture.local_shape.decode({**fixture.wire_reference, **wrong}) is None
+
+
 def register_local(hass, rt, *, url="http://127.0.0.1:11434", model="granite4.2", cost=0):
     rt.options.update({"ai_routing_enabled": True, "ai_routing_background_trial": True,
                        "ai_task_entity": "ai_task.main", "ai_routing_alternative": "ai_task.local",
@@ -73,7 +86,7 @@ def register_local(hass, rt, *, url="http://127.0.0.1:11434", model="granite4.2"
     return cfg, sub
 
 
-@pytest.mark.parametrize("fixture_id", ["tags_kitchen", "story_held", "digest_health", "notice_mixed"])
+@pytest.mark.parametrize("fixture_id", ["tags_kitchen", "story_held", "story_unknown", "digest_health", "notice_mixed"])
 async def test_admin_fixture_endpoint_one_local_dispatch_no_primary_or_production_credit(hass, hass_ws_client, fixture_id):
     entry = await _setup(hass)
     rt = entry.runtime_data

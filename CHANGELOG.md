@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.46.9
+
+- **Memory check-up:** explicit alternative weekdays for the same recurring household event stay available for review rather than being merged or rewritten; complete bounded weekday-only reviews can run without AI. Local trial choices preserve the original evidence and do not grant serving authority.
+- **Story of the Day:** preserve distinct recorded events, retry times, actual speaker and phone delivery evidence, missing coverage and access restrictions. Discard stale playback when evidence is withdrawn. Simple complete English stories can use exact recorded wording instead of paying for a paraphrase; richer and other-language narration retain the existing model path.
+- **Local AI diagnostics:** compare separate, verified speaker and phone outcomes using the same bounded story contract as the synthetic rehearsal. The revised suite does not grant live serving credit.
+
 ## 2.46.8
 
 - **Briefings:** honour entity read permissions and exposure across configured readings, watches, tasks and energy; keep unresolved lock readings out, distinguish unlocked from open, and omit opaque household history for restricted accounts, recheck access after asynchronous providers and do not confirm assumed security readings. Complete short, ordinary English schedule-and-weather briefings can use recorded facts without AI; custom rules and richer content retain the model path.

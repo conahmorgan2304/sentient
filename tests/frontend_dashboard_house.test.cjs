@@ -1536,6 +1536,28 @@ test("the story waits for its voice, starts with the recorded words, and says on
   assert(!whySays({title:"<img>", row:{saw:"<b>x</b>"}}, String).includes("<img>"));
 });
 
+test("a successful story refresh cannot replay a moment removed between requests", async () => {
+  const {createStory} = await module$("story");
+  const shown = [];
+  let refresh;
+  const old = {at:"2026-12-20T10:00:00Z", kind:"visitor", saw:"A private visitor", say:"A private visitor"};
+  const story = createStory({ask:async(msg) => {
+    if (msg.words) return new Promise((resolve) => { refresh = resolve; });
+    return {period:"today", periods:[{id:"today", name:"Former outing"}], counts:{visitors:1}, moments:[old], quiet:true};
+  }, address:String, show:m=>shown.push(m?.say || null), changed() {}});
+  const started=story.open();
+  await new Promise(r=>setTimeout(r,5));
+  assert.equal(story.now.moments.length,1);
+  refresh({period:"today",periods:[{id:"today"}],counts:{visitors:0},moments:[],worded:false});
+  await started;
+  assert.equal(story.now.moments.length,0);
+  assert.equal(story.now.counts.visitors,0);
+  assert.equal(story.now.i,-1);
+  assert.equal(shown.at(-1),null);
+  assert.doesNotMatch(JSON.stringify(story.now),/private visitor|Former outing/);
+  story.close();
+});
+
 /* a home whose records say somebody came while Sam was out */
 const lived = async (page, more = {}) => {
   await page.route("**/api/frigate/notifications/**", (route) => /snapshot|thumbnail/.test(route.request().url()) ? route.fulfill({contentType:"image/svg+xml", body:'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="9"/>'}) : route.fulfill({status:404, body:""}));
@@ -5860,3 +5882,28 @@ test("closed exterior does not expose cutaway outlines at phone and desktop angl
   assert(result.every(x=>x.bleed===0),JSON.stringify(result));
   assert(result.every(x=>x.exteriorEdges>10&&x.gardenEdges>10&&x.openEdges>0),"actual exterior/garden and opened interior retain neon strokes "+JSON.stringify(result));
 },true));
+
+test("the story panel discards recorded moments when wording loses access", async () => withPage(
+  {width:390, height:844}, async ({page, open}) => {
+    await open(true);
+    await busy(page);
+    await page.evaluate(() => {
+      const ordinary = card._hass.callWS;
+      card._hass.callWS = async (msg) => {
+        if (msg.type !== "sentient/house/story") return ordinary(msg);
+        if (msg.words) return new Promise((_, reject) => { window.rejectWording = reject; });
+        return {periods:[{id:"today", kind:"today", name:"Recorded outing"}], period:"today", quiet:true,
+          counts:{visitors:1}, moments:[{at:"2026-12-20T11:00:00Z", kind:"visitor", say:"Recorded visitor"}]};
+      };
+    });
+    await page.evaluate(() => inHouse("[data-lens-to=more]").click());
+    await page.waitForFunction(() => inHouse("[data-tool=story]"));
+    await page.evaluate(() => inHouse("[data-tool=story]").click());
+    await page.waitForFunction(() => window.rejectWording && card._house.inspect().story?.n === 1);
+    await page.evaluate(() => rejectWording({code:"stale_story", message:"The story changed. Please open it again."}));
+    await page.waitForFunction(() => inHouse("#tale").textContent.includes("The story changed"));
+    const story = await page.evaluate(() => card._house.inspect().story);
+    assert.equal(story.n, 0);
+    assert.doesNotMatch(await page.evaluate(() => inHouse("#tale").textContent), /Recorded (outing|visitor)|Visitors/);
+  }, true,
+));

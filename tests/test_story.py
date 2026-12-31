@@ -93,9 +93,11 @@ async def test_the_story_of_an_outing_joins_up_what_belongs_together(home) -> No
     assert told["period"] == "out0" and told["periods"][0]["start"].startswith("2026-12-18") and not told["worded"]
     courier, gate, rain = told["moments"]
     assert (courier["kind"], courier["camera"], courier["event"].endswith("-abc123")) == ("visitor", "camera.porch", True)
-    assert courier["at"] == at(18, "11:02").isoformat() and courier["saw"] == "A courier in a red coat leaves a parcel by the door."
+    assert courier["at"] == (at(18, "11:02") + timedelta(milliseconds=250)).isoformat()
+    assert courier["saw"] == "A courier in a red coat leaves a parcel by the door."
     assert courier["did"] == [{"kind": "said", "text": "Someone is at the front door.", "where": "Hall"}, {"kind": "phoned"}]
-    assert courier["say"] == "A courier in a red coat leaves a parcel by the door. I said: “Someone is at the front door.”"
+    assert courier["say"] == ("A courier in a red coat leaves a parcel by the door. I said: “Someone is at the front door.” "
+                              "I sent a phone notification.")
     assert courier["why"] == "Doorbell press or Porch person set off the 'Doorbell' announcement, and Front door hadn't just opened, which would have meant somebody from the house"
     assert gate["opened"] == ["Back door", "Back gate"] and "kept quiet: back door had just opened" in gate["say"]
     assert gate["camera"] == "camera.yard", "the camera placed to look at the gate"
@@ -116,9 +118,9 @@ async def test_the_ai_words_it_once_and_only_from_the_record(home, monkeypatch) 
     again = (await home.ask("story", words=True))["result"]
     assert len(asked) == 1 and first["moments"] == again["moments"] and first["worded"]
     says = [row["say"] for row in first["moments"]]
-    assert says[0] == "A courier left you a parcel, and I let everyone know."
+    assert "A courier in a red coat" in says[0] and "I sent a phone notification." in says[0]
     assert "9:15" not in says[1] and "kept quiet" in says[1], "a figure that isn't in the record is never said"
-    assert says[2].startswith("I kept this to myself, quiet hours: “Rain")
+    assert says[2].startswith("I held the speaker alert, quiet hours: “Rain")
     assert "11:02 | A courier in a red coat" in asked[0]["instructions"]
 
     async def broken(*_args, **_more):
@@ -358,7 +360,7 @@ async def test_an_alert_that_went_to_the_phones_doesnt_stop_the_story(home) -> N
 async def test_without_a_voice_the_words_are_enough(home) -> None:
     assert (await home.ask("voice", text="Hello"))["result"] == {"url": None}
 
-async def test_real_story_trial_measures_existing_guard_against_record(home):
+async def test_real_story_trial_does_not_credit_unverified_complex_prose(home):
     import asyncio
     import json
     from unittest.mock import AsyncMock, patch
@@ -385,13 +387,193 @@ async def test_real_story_trial_measures_existing_guard_against_record(home):
     with patch.object(rt.ai, "_async_service", AsyncMock(side_effect=service)):
         shown = (await home.ask("story", words=True))["result"]
         await asyncio.wait_for(start.wait(), 2)
-        assert shown["moments"][1]["say"] == original["moment_2"]
+        assert "I kept quiet: back door had just opened" in shown["moments"][1]["say"]
         release.set()
         await finish(rt.ai)
     assert len(calls) == 2 and all("evidence_check" not in row for row in calls)
     report = rt.ai.background_trial.report()
     row = next(row for row in report["readiness"] if row["job"] == "the story of the day")
-    assert row["valid"] == 1 and row["checks"] == row["primary_passed"] == 1
-    assert row["candidate_passed"] == 0 and row["reason"] == "guard_failed" and not row["eligible_to_serve"]
+    assert row["valid"] == 1 and row["checks"] == row["primary_passed"] == row["candidate_passed"] == 0
+    assert not row["eligible_to_serve"]
     assert "9:15" not in json.dumps(rt.ai.background_trial.saved())
     assert not report["serving"]
+
+
+@pytest.mark.parametrize("changed", ["forget", "permission", "guest", "page"])
+async def test_story_withholds_in_flight_wording_after_scope_changes(
+    home, hass_ws_client, hass_admin_user, monkeypatch, changed,
+):
+    import asyncio
+
+    from homeassistant.auth.models import Group
+    from homeassistant.auth.const import GROUP_ID_READ_ONLY
+
+    from custom_components.sentient.const import CONF_PAGE_ADMIN_ONLY
+
+    entered, release = asyncio.Event(), asyncio.Event()
+    ask = home.ask
+    if changed in ("permission", "page"):
+        reader = await home.hass.auth.async_create_user("Synthetic reader", group_ids=[GROUP_ID_READ_ONLY])
+        token = await home.hass.auth.async_create_refresh_token(reader, "https://read.test/")
+        client = await hass_ws_client(home.hass, home.hass.auth.async_create_access_token(token))
+        next_id = 0
+
+        async def ask(kind, **more):
+            nonlocal next_id
+            next_id += 1
+            await client.send_json({"id": next_id, "type": f"sentient/house/{kind}", **more})
+            return await client.receive_json()
+
+    async def answer(_hass, data):
+        entered.set()
+        await release.wait()
+        return {"data": dict.fromkeys(data["structure"], "A courier was at the front door.")}
+
+    monkeypatch.setattr(stories, "async_generate", answer)
+    result = asyncio.create_task(ask("story", words=True))
+    try:
+        await asyncio.wait_for(entered.wait(), 2)
+        if changed == "forget":
+            token = await home.hass.auth.async_create_refresh_token(hass_admin_user, "https://forget.test/")
+            other = await hass_ws_client(home.hass, home.hass.auth.async_create_access_token(token))
+            await other.send_json({"id": 1, "type": "sentient/privacy/forget", "hours": 48})
+            forgotten = await asyncio.wait_for(other.receive_json(), 3)
+            assert forgotten["success"] and "database_error" not in forgotten["result"]["forgot"], forgotten
+        elif changed == "permission":
+            reader.groups = [Group("Only front door", {"entities": {"entity_ids": {FRONT: {"read": True}}}})]
+        elif changed == "page":
+            home.hass.config_entries.async_update_entry(home.entry, options={**home.entry.options, CONF_PAGE_ADMIN_ONLY: True})
+        else:
+            home.rt.speech.guest_mode = True
+    finally:
+        release.set()
+    response = await asyncio.wait_for(result, 2)
+    assert response["error"]["code"] == "stale_story"
+    assert "result" not in response and not home.rt.story._told
+    if changed == "permission":
+        fresh = (await ask("story"))["result"]
+        assert not any(m.get("camera") or "courier" in m["say"] for m in fresh["moments"])
+
+
+async def test_story_keeps_camera_events_distinct_and_reports_the_phone_channel(home):
+    home.freezer.move_to(at(18, "13:19"))
+    home.rt.timeline.add("security", "Motion near the fence.", camera="camera.yard")
+    home.freezer.move_to(at(18, "13:20"))
+    for event, text in (("one", "Cat at the fence"), ("two", "Parcel by the fence")):
+        event_id = f"{dt_util.utcnow().timestamp()}-{event}"
+        home.rt.timeline.add("clip", f"Yard 13:20 — {text}.", "clip watched", camera="yard", event=event_id)
+        home.freezer.tick(timedelta(seconds=20))
+    home.rt.timeline.add("held", "Check the fence.", "held back: quiet hours", source="night_watch", camera="camera.yard", phoned="Gate alert")
+    response = await home.ask("story", period="today")
+    moments = response["result"]["moments"]
+    observed = [m for m in moments if (m.get("event") or "").endswith(("-one", "-two"))]
+    assert [m["event"].split("-")[-1] for m in observed] == ["one", "two"]
+    assert [m["at"] for m in observed] == [at(18, "13:20").isoformat(), (at(18, "13:20") + timedelta(seconds=20)).isoformat()]
+    held = next(m for m in moments if any(d["kind"] == "held" and d["text"] == "Check the fence." for d in m["did"]))
+    assert "held" in held["say"].lower() and "phone" in held["say"].lower()
+
+
+@pytest.mark.parametrize("case", ["story_held", "story_unknown"])
+async def test_story_and_synthetic_fixture_share_the_local_contract(home, case):
+    from unittest.mock import AsyncMock, patch
+
+    from custom_components.sentient.background_fixtures import FIXTURES
+    from tests.test_background_fixtures import register_local
+    from tests.test_background_trial import finish
+
+    register_local(home.hass, home.rt)
+    fixture = FIXTURES[case]
+    add = home.rt.timeline.add
+    if case == "story_held":
+        home.freezer.move_to(at(17, "10:10"))
+        add("noticed", "The porch door opened at 10:10.", "quiet hours", entity=FRONT)
+        home.freezer.move_to(at(17, "11:25"))
+        add("security", "A person was seen at the side gate.", camera="camera.yard")
+        add("said", "A person is at the side gate.", "Hall", source="camera security", camera="camera.yard")
+        clocks = ("10:10", "11:25")
+    else:
+        home.freezer.move_to(at(17, "08:05"))
+        add("health", "The driveway camera was unavailable.", camera="camera.porch")
+        home.freezer.move_to(at(17, "09:20"))
+        add("animal", "A cat was seen beside the garage.", camera="camera.yard")
+        add("held", "A cat was seen beside the garage.", source="animals", camera="camera.yard")
+        clocks = ("08:05", "09:20")
+    home.freezer.move_to(at(18, "13:00"))
+    # The usual provider still gets its text request, even when it misstates
+    # the evidence. Only the identified local shadow receives the compact wire.
+    calls = []
+
+    def service(data):
+        calls.append(data)
+        value = fixture.wire_reference if data["entity_id"] == "ai_task.local" else dict.fromkeys(
+            fixture.structure, "The house was empty. I announced the event.")
+        return {"data": value}
+
+    with patch.object(home.rt.ai, "_async_service", AsyncMock(side_effect=service)):
+        home.rt.options["ai_routing_background_trial"] = False
+        plain = (await home.ask("story", period="yesterday", words=True))["result"]
+        assert not calls and not plain["worded"]
+        assert fixture.verify({f"moment_{i}": m["say"] for i, m in enumerate(plain["moments"], 1)})
+        home.rt.options["ai_routing_background_trial"] = True
+        response = await home.ask("story", period="yesterday", words=True)
+        if home.rt.ai.background_trial.task is not None:
+            await finish(home.rt.ai)
+    assert response["success"], response
+    moments = response["result"]["moments"]
+    assert [m["at"] for m in moments] == [at(17, clock).isoformat() for clock in clocks]
+    assert fixture.verify({f"moment_{i}": m["say"] for i, m in enumerate(moments, 1)})
+    assert [call["entity_id"] for call in calls] == ["ai_task.main", "ai_task.local"]
+    assert calls[0]["structure"] == fixture.structure
+    for key, field in fixture.local_shape.structure.items():
+        assert calls[1]["structure"][key] == field
+    report = home.rt.ai.background_trial.report()
+    result = next(row for row in report["readiness"] if row["job"] == fixture.family)
+    assert result["checks"] == result["candidate_passed"] == 1 and result["primary_passed"] == 0
+    assert not report["serving"]
+
+
+async def test_phone_question_is_not_a_speaker_delivery(home):
+    from custom_components.sentient.const import EVENT_SPOKE
+
+    home.freezer.move_to(at(18, "13:04"))
+    home.hass.bus.async_fire(EVENT_SPOKE, {"source": "watch", "message": "Check the fence?", "question": True, "phone": True})
+    await home.hass.async_block_till_done()
+    moments = (await home.ask("story", period="today"))["result"]["moments"]
+    question = next(m for m in moments if any(action.get("text") == "Check the fence?" for action in m["did"]))
+    assert question["did"] == [{"kind": "phoned", "text": "Check the fence?"}]
+    assert question["say"] == "I asked on the phones: “Check the fence?”"
+
+
+async def test_held_story_keeps_retry_times_and_needs_proof_of_phone_delivery(home):
+    from custom_components.sentient.const import EVENT_HELD
+
+    first, last = at(18, "13:15"), at(18, "13:35")
+    for when in (first, last):
+        home.freezer.move_to(when)
+        home.hass.bus.async_fire(EVENT_HELD, {"source": "watch", "message": "Check the fence.", "reason": "holiday"})
+        await home.hass.async_block_till_done()
+    moments = (await home.ask("story", period="today"))["result"]["moments"]
+    held = next(m for m in moments if any(action.get("text") == "Check the fence." for action in m["did"]))
+    assert held["at"] == first.isoformat()
+    assert held["did"][0]["times"] == 2 and held["did"][0]["last"] == last.isoformat()
+    assert "holiday mode" in held["say"] and "phone" not in held["say"]
+
+
+def test_full_story_clock_is_not_assembled_from_two_recorded_times():
+    source="11:15 | The gate opened. Earlier recorded time 08:30."
+    assert not stories.Story._passes_line("The gate opened at 11:30.",source)
+    assert stories.Story._passes_line("The gate opened at 11:15.",source)
+    assert stories.Story._passes_line("The gate opened at 9am.","09:00 | The gate opened.")
+
+
+async def test_non_english_story_keeps_the_language_of_ordinary_wording(home, monkeypatch):
+    # English exact rendering must not silently replace all translated
+    # speaker/event lines with English for other users.
+    monkeypatch.setattr(stories,"spoken_language",lambda *_:"it")
+    monkeypatch.setattr(stories,"write_in",lambda *_,**__:"Italian")
+    async def answer(_hass,data,*_args,**_kwargs):
+        assert "Italian" in data["instructions"]
+        return {"data":{key:"La casa ha registrato un evento." for key in data["structure"]}}
+    monkeypatch.setattr(stories,"async_generate",answer)
+    result=(await home.ask("story",words=True))["result"]
+    assert result["worded"] and all(m["say"]=="La casa ha registrato un evento." for m in result["moments"])

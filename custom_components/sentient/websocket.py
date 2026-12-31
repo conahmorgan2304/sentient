@@ -2172,8 +2172,27 @@ async def ws_house_why(hass: HomeAssistant, connection, msg: dict[str, Any]) -> 
 @websocket_api.async_response
 async def ws_house_story(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
     """What happened, for the 3D house to play back. words: told by the AI, where it can be."""
-    if (story := _house_story(hass, connection, msg, "story")) is not None:
-        connection.send_result(msg["id"], {**await story.story(_readable(connection), msg.get("period"), msg["words"]), "quiet": story.quiet()})
+    from homeassistant.auth.permissions.const import POLICY_READ
+
+    from .house_extras import wanted
+
+    if (story := _house_story(hass, connection, msg, "story")) is None:
+        return
+
+    def access() -> bool:
+        entry = _entry(hass)
+        if entry is None or entry.runtime_data.story is not story or not connection.user.is_active:
+            return False
+        options = _current(entry)
+        return (bool(options.get(CONF_DASHBOARD_HOUSE)) and wanted(options, "story")
+                and (connection.user.is_admin or not options.get(CONF_PAGE_ADMIN_ONLY)))
+
+    result = await story.story(_readable(connection), msg.get("period"), msg["words"], access=access,
+                               allow_opaque=lambda: connection.user.permissions.access_all_entities(POLICY_READ))
+    if result is None:
+        connection.send_error(msg["id"], "stale_story", "The story changed. Please open it again.")
+        return
+    connection.send_result(msg["id"], {**result, "quiet": story.quiet()})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "sentient/house/voice", vol.Required("text"): vol.All(str, str.strip, vol.Length(min=1, max=600))})

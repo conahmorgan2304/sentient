@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.46.9": [
+        "Memory check-ups keep alternative weekdays for review, and the Story of the Day preserves recorded events and delivery evidence.",
+    ],
     "2.46.8": [
         "Briefings respect permitted devices, daily digests keep held alerts accurate, and local AI can practise with checked facts.",
     ],

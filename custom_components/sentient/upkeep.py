@@ -137,20 +137,48 @@ def tidy_evidence_check(items):
     return check
 
 
-def tidy_review_prompt(items):
+def tidy_review_prompt(items, excluded=()):
     """Weekly AI sees only shared memory rows; it can request human review."""
     listing = "\n".join(f"{m.id}: {m.text} ({m.category}){' *' if m.pinned else ''}" for m in items)
+    ids = {m.id for m in items}
+    reviewed = [f"{a},{b}" for a, b in sorted(excluded) if a in ids and b in ids]
+    note = ("\nAlready reviewed or awaiting review: " + "; ".join(reviewed) + ". Do not propose these again.") if reviewed else ""
     return (
         "These are shared household memories (id: text (category)). Review only. "
         "The remove field MUST be empty. Never delete, merge, or rewrite a memory. "
         "Select only pairs with corroborating facts on the same subject that may duplicate or contradict each other. "
-        "Complementary or unrelated facts are not duplicates. Use an exact pair of IDs per line, followed by ' => review'. "
+        "An otherwise matching recurring statement with a different weekday is a possible schedule review, not a decision "
+        "about which day is correct. Complementary or unrelated facts are not duplicates. Use an exact pair of IDs per line, followed by ' => review'. "
         "Example (not household data): 000001,000002 => review. If unsure, leave merge empty. "
-        "Pinned records marked * must remain unchanged.\n\n" + listing
+        "Pinned records marked * must remain unchanged." + note + "\n\n" + listing
     )
 
 
-def tidy_review_evidence_check(items):
+def tidy_weekday_pairs(items):
+    """Known alternative weekdays are review-worthy, not proof of a mistake.
+
+    Group exact schedule shapes before comparing so hundreds of unrelated
+    memories do not trigger a quadratic scan of the entire household.
+    """
+    from .memory import MemoryStore, weekday_review_signature
+
+    groups = {}
+    pairs = set()
+    for item in items:
+        signature = weekday_review_signature(item.text)
+        if signature is None:
+            continue
+        key, day = signature
+        group = groups.setdefault(key, [])
+        for other, other_day in group:
+            if (day != other_day and not (item.pinned and other.pinned)
+                    and MemoryStore._review_related(item, other)):
+                pairs.add(tuple(sorted((item.id, other.id))))
+        group.append((item, day))
+    return pairs
+
+
+def tidy_review_evidence_check(items, excluded=()):
     """Prove the review-only contract instead of the obsolete deletion contract.
 
     A local corroborated pair can be offered to the owner; it is not a proof
@@ -161,6 +189,7 @@ def tidy_review_evidence_check(items):
 
     records = {item.id: deepcopy(item) for item in items}
     budget = max(1, int(len(records) * TIDY_MAX_SHARE))
+    definite_review = tidy_weekday_pairs(records.values()) - set(excluded)
 
     def check(answer):
         if (not isinstance(answer, dict) or not set(answer) <= {"remove", "merge"}
@@ -168,7 +197,7 @@ def tidy_review_evidence_check(items):
             return False
         merge = answer.get("merge")
         if merge is None:
-            return True
+            return None if definite_review else True
         if not isinstance(merge, str):
             return False
         pairs = set()
@@ -184,42 +213,56 @@ def tidy_review_evidence_check(items):
             if pair in pairs or not MemoryStore._review_related(*(records[mid] for mid in pair)):
                 return False
             pairs.add(pair)
-        return len(pairs) <= budget
+        if len(pairs) > budget:
+            return False
+        # A safe empty proposal does not prove useful review if a clear
+        # weekday alternative exists. Never treat it as positive evidence.
+        if len(pairs & definite_review) < min(len(definite_review), budget):
+            return None
+        return True
 
     return check
 
 
-def tidy_local_shape(items):
+def tidy_local_shape(items, excluded=()):
     """Choose among a bounded set of locally corroborated review pairs.
 
     A positive answer can offer a person a review, never delete or rewrite.
     Large or ambiguous sets retain their ordinary diagnostic contract.
     """
     from .local_shapes import LocalShape
-    from .memory import MemoryStore
+    from .memory import MemoryStore, weekday_alternative
 
     if len(items) > 40:
         return None
     pairs = {}
     for i, first in enumerate(items):
         for second in items[i + 1:]:
-            if first.pinned and second.pinned or not MemoryStore._review_related(first, second):
+            pair = tuple(sorted((first.id, second.id)))
+            if pair in excluded or first.pinned and second.pinned or not MemoryStore._review_related(first, second):
                 continue
             if len(pairs) >= 8:
                 return None
             pairs[f"review_{len(pairs) + 1}"] = (first, second)
     if not pairs:
         return None
-    structure = {key: {"description": f"Should the owner review these two memories? {a.text} | {b.text}. "
-                                      "True for duplicate wording or conflicting facts on the same subject.",
+    def guidance(a, b):
+        if weekday_alternative(a.text, b.text):
+            return ("SAME recurring household statement, DIFFERENT weekday. Answer true to offer the owner a possible "
+                    "schedule review. Both days may be valid. Do not choose which or delete either.")
+        return "True for duplicate wording or conflicting facts on the same subject; false for complementary facts."
+
+    structure = {key: {"description": f"Should the owner review these two memories? {a.text} | {b.text}. {guidance(a, b)}",
                        "required": True, "selector": {"boolean": {}}} for key, (a, b) in pairs.items()}
     instructions = (
         "This is a human review checklist, not deletion. For each pair answer true when they repeat the same fact "
         "(even if both are correct) or conflict about the same subject. False for complementary or unrelated facts. "
         "Examples, not household data: 'Lamp is red' and 'Lamp is red' => true; "
         "'Lamp is red' and 'Lamp is blue' => true; 'Lamp is red' and 'Lamp is tall' => false. "
-        "If uncertain, false. Nothing is removed or rewritten.\n" + "\n".join(
-            f"{key}: {a.text} | {b.text}" for key, (a, b) in pairs.items())
+        "'The filter is cleaned every Tuesday' and 'The filter is cleaned every Saturday' => true for a possible review, "
+        "not proof that either day is wrong. A matching recurring statement with a different weekday must be reviewed. "
+        "For other uncertain or unrelated facts, false. Nothing is removed or rewritten.\n" + "\n".join(
+            f"{key}: {a.text} | {b.text}. {guidance(a, b)}" for key, (a, b) in pairs.items())
     )
     ids = {key: (a.id, b.id) for key, (a, b) in pairs.items()}
 
@@ -1785,16 +1828,31 @@ class Upkeep:
                     list(store.reviewed), list(store.suggested))
 
         before = snapshot()
+        comparison_expected = before
 
         def current():
             return work_current() and rt.memory is store and snapshot() == before
 
+        def comparison_current():
+            return work_current() and rt.memory is store and snapshot() == comparison_expected
+
+        def accept_review_additions():
+            # The ordinary job applies review-only proposals synchronously after
+            # the provider returned. Those own append-only suggestions must not
+            # cancel the queued read-only comparison. A changed memory, owner,
+            # expiry, reviewed decision or privacy generation still cancels it.
+            nonlocal comparison_expected
+            updated = snapshot()
+            if (work_current() and rt.memory is store and updated[:2] == before[:2]
+                    and updated[2][:len(before[2])] == before[2]):
+                comparison_expected = updated
+
         try:
-            return await self._async_tidy(rt, current)
+            return await self._async_tidy(rt, current, comparison_current, accept_review_additions)
         finally:
             self._tidying = False
 
-    async def _async_tidy(self, rt, current) -> dict[str, Any]:
+    async def _async_tidy(self, rt, current, comparison_current, accept_review_additions) -> dict[str, Any]:
         def created_at(memory):
             when = dt_util.parse_datetime(memory.created)
             return dt_util.as_utc(when).timestamp() if when else 0
@@ -1827,40 +1885,71 @@ class Upkeep:
 
         suggested = 0
         if not removed:
-            compact = tidy_local_shape(items) if rt.options.get(CONF_BACKGROUND_TRIAL) else None
-            guard = (evidence_check("tidy memory", tidy_review_evidence_check(items), current=current,
-                                    local_shape=(lambda _prompt, _result: compact) if compact else None)
-                     if rt.options.get(CONF_BACKGROUND_TRIAL) else nullcontext())
-            with guard:
-                reply = await self._ai(
-                    "Sentient: tidy memory",
-                    tidy_review_prompt(items),
-                    {
-                        "remove": {"description": "Leave empty", "required": False, "selector": {"text": {}}},
-                        "merge": {"description": "Review suggestions: lines of 'id1,id2 => review'",
-                                  "required": False, "selector": {"text": {"multiline": True}}},
-                    },
-                )
-            if not current():
-                return {"skipped": "memory changed while tidying; nothing was changed"}
-            # Model proposals cannot establish meaning or justify any unique
-            # record's deletion. Keep only well-formed, in-scope ID pairs for
-            # the existing human review. Never store the generated wording.
-            valid = {m.id for m in items}
-            merge_text = reply.get("merge") if isinstance(reply, dict) and isinstance(reply.get("merge"), str) else ""
-            for line in merge_text.splitlines():
-                ids_part, marker, text = line.partition("=>")
-                ids = [mid.strip() for mid in ids_part.split(",")]
-                if (not marker or not text.strip() or len(ids) < 2 or len(set(ids)) != len(ids)
-                        or any(mid not in valid or not re.fullmatch(r"[0-9a-f]{6,}", mid) for mid in ids)):
-                    continue
-                for other in ids[1:]:
+            from .memory import MemoryStore
+
+            known_pairs = tidy_weekday_pairs(items)
+            shared_ids = {m.id for m in items}
+            excluded = {tuple(sorted(pair.split("|"))) for pair in [*rt.memory.reviewed, *rt.memory.suggested]
+                        if len(pair.split("|")) == 2 and set(pair.split("|")) <= shared_ids}
+            pending_known = known_pairs - excluded
+            accounted = False
+            if known_pairs and len(items) <= 40:
+                # Only take the no-AI path when every pair the ordinary
+                # review can accept is one of these explicit alternatives.
+                # No hidden semantic decisions are being skipped.
+                eligible = {tuple(sorted((a.id, b.id))) for i, a in enumerate(items) for b in items[i + 1:]
+                            if MemoryStore._review_related(a, b)}
+                accounted = bool(known_pairs and eligible - excluded <= known_pairs)
+            if accounted:
+                for a, b in sorted(pending_known):
                     if suggested >= budget:
                         break
-                    if rt.memory.suggest(ids[0], other):
+                    if rt.memory.suggest(a, b):
                         suggested += 1
-                if suggested >= budget:
-                    break
+            else:
+                compact = tidy_local_shape(items, excluded) if rt.options.get(CONF_BACKGROUND_TRIAL) else None
+                guard = (evidence_check("tidy memory", tidy_review_evidence_check(items, excluded), current=comparison_current,
+                                        local_shape=(lambda _prompt, _result: compact) if compact else None)
+                         if rt.options.get(CONF_BACKGROUND_TRIAL) else nullcontext())
+                with guard:
+                    reply = await self._ai(
+                        "Sentient: tidy memory",
+                        tidy_review_prompt(items, excluded),
+                        {
+                            "remove": {"description": "Leave empty", "required": False, "selector": {"text": {}}},
+                            "merge": {"description": "Review suggestions: lines of 'id1,id2 => review'",
+                                      "required": False, "selector": {"text": {"multiline": True}}},
+                        },
+                    )
+                if not current():
+                    return {"skipped": "memory changed while tidying; nothing was changed"}
+                # Explicit alternate-day facts also get a human review when
+                # the provider omits them. The same budget and source proof
+                # apply; no item is rewritten and neither date is chosen.
+                for a, b in sorted(pending_known):
+                    if suggested >= budget:
+                        break
+                    if rt.memory.suggest(a, b):
+                        suggested += 1
+                # Model proposals cannot establish meaning or justify any unique
+                # record's deletion. Keep only well-formed, in-scope ID pairs for
+                # the existing human review. Never store the generated wording.
+                valid = {m.id for m in items}
+                merge_text = reply.get("merge") if isinstance(reply, dict) and isinstance(reply.get("merge"), str) else ""
+                for line in merge_text.splitlines():
+                    ids_part, marker, text = line.partition("=>")
+                    ids = [mid.strip() for mid in ids_part.split(",")]
+                    if (not marker or not text.strip() or len(ids) < 2 or len(set(ids)) != len(ids)
+                            or any(mid not in valid or not re.fullmatch(r"[0-9a-f]{6,}", mid) for mid in ids)):
+                        continue
+                    for other in ids[1:]:
+                        if suggested >= budget:
+                            break
+                        if rt.memory.suggest(ids[0], other):
+                            suggested += 1
+                    if suggested >= budget:
+                        break
+                accept_review_additions()
 
         self.last_tidy = {
             "time": dt_util.now().isoformat(),

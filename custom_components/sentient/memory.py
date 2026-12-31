@@ -222,6 +222,34 @@ def _habit_conflict(a: str, b: str) -> bool:
     return False
 
 
+# The user should review two otherwise identical weekly household facts
+# that name different days. This is not proof that either day is wrong;
+# something may happen twice a week. In particular, don't treat two dated
+# appointments or two different bins as the same recurring fact.
+_WEEKDAY_TOKEN = re.compile(r"^(?:" + "|".join(_DAYNAMES) + r")s?$")
+_WEEKDAY_ONE_OFF = re.compile(r"\b(?:this|next|last|today|tomorrow|yesterday|tonight|once|appointment|booked|will|" + "|".join(_MONTHS) + r")\b|\b\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?(?:" + "|".join(_MONTHS) + r")\b", re.I)
+_BIN_WEEKLY = re.compile(r"\b(?:bins?|recycling|refuse|rubbish|waste)(?: collection)?\s+(?:go(?:es)? out|(?:is|are|gets?) collected|(?:is|are) due)\b", re.I)
+
+
+def weekday_review_signature(text: str) -> tuple[tuple[str, ...], str] | None:
+    """The exact recurring statement, with its single weekday kept separate."""
+    if _WEEKDAY_ONE_OFF.search(text):
+        return None
+    words = _identity(text)
+    days = [word for word in words if _WEEKDAY_TOKEN.fullmatch(word)]
+    if len(words) < 4 or len(days) != 1:
+        return None
+    if not (_HABIT.search(_normalise(text)) or _RECURRING.search(_normalise(text)) or _BIN_WEEKLY.search(text)):
+        return None
+    return tuple("<weekday>" if _WEEKDAY_TOKEN.fullmatch(word) else word for word in words), days[0].removesuffix("s")
+
+
+def weekday_alternative(a: str, b: str) -> bool:
+    """A narrow possible schedule change; only a human may resolve it."""
+    left, right = weekday_review_signature(a), weekday_review_signature(b)
+    return bool(left and right and left[0] == right[0] and left[1] != right[1])
+
+
 def _stem(word: str) -> str:
     word = word.removesuffix("'s")
     for end in ("ing", "ed", "s"):
@@ -531,7 +559,8 @@ class MemoryStore:
         if (a.id == b.id or _whose(a) != _whose(b) or a.level != b.level
                 or a.level == "private"):
             return False
-        if (_identity(a.text) and _identity(a.text) == _identity(b.text)) or _habit_conflict(a.text, b.text):
+        if ((_identity(a.text) and _identity(a.text) == _identity(b.text)) or _habit_conflict(a.text, b.text)
+                or weekday_alternative(a.text, b.text)):
             return True
         # Generic headings can make unrelated facts look similar ("Household
         # fact 1: ..."). Require corroborating content, not a shared heading.
@@ -576,6 +605,7 @@ class MemoryStore:
                 newer, older = (a, b) if a.created >= b.created else (b, a)
                 twice[pair] = {"kind": "duplicate", "pair": pair, "newer": newer.as_dict(), "older": older.as_dict(),
                                "why": WHY_TWICE}
+        weekdays = {item.id: weekday_review_signature(item.text) for item in items}
         for i, a in enumerate(items):
             wa, sa = _words(a.text), _subject(a.text)
             for b in items[i + 1:]:
@@ -593,7 +623,10 @@ class MemoryStore:
                         return out
                     continue
                 wb = _words(b.text)
-                if len(sa) >= 3 and sa == _subject(b.text) and _identity(a.text) != _identity(b.text):
+                day_a, day_b = weekdays[a.id], weekdays[b.id]
+                if day_a and day_b and day_a[0] == day_b[0] and day_a[1] != day_b[1] and a.level == b.level and a.level != "private":
+                    kind = "possible"  # the two days may both be correct; ask instead of choosing
+                elif len(sa) >= 3 and sa == _subject(b.text) and _identity(a.text) != _identity(b.text):
                     kind = "conflict"
                 elif _identity(a.text) == _identity(b.text) or (wa and wb and len(wa & wb) / len(wa | wb) >= 0.75):
                     kind = "duplicate"

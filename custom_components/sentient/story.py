@@ -5,8 +5,8 @@ were watched, and Home Assistant's own history of the doors. This puts the piece
 what Sentient did about it, and the reason. Nothing is recorded for it, and nothing is made up: a moment with no reason
 on record says so.
 
-The story uses one AI call for its wording, at most, and only when somebody asks for it. Each line is checked: one with a
-figure that isn't in the record is dropped for the recorded words.
+The story requests primary AI wording only when somebody asks. It keeps recorded delivery and camera evidence verbatim,
+and drops other wording when it contradicts a basic check. The optional local comparison cannot serve a story.
 """
 from __future__ import annotations
 
@@ -25,8 +25,10 @@ from homeassistant.util import dt as dt_util
 from .ai import async_generate
 from .camsecurity import camera_for
 from .const import CONF_AI_TASK_ENTITY, CONF_CAMSEC, CONF_CAMSEC_ENTRIES, CONF_CAMSEC_SENSORS
-from .language import write_in
+from .language import spoken_language, write_in
+from .local_shapes import LocalShape
 from .presence import area_of
+from .request_evidence import privacy_stamp
 from .sightlines import sightlines
 
 _LOGGER = logging.getLogger(__name__)
@@ -100,6 +102,12 @@ class Moment:
     opened: list[str] = field(default_factory=list)
     words: str = ""  # an alert as it was worded, which "Heads up: ..." repeats
     rows: list[str] = field(default_factory=list)  # the times of its timeline entries
+    coverage_gap: bool = False
+    event_at: datetime | None = None
+
+    @property
+    def clock(self) -> datetime:
+        return self.event_at or self.at
 
     def take(self, other: Moment) -> None:
         self.at, self.until = min(self.at, other.at), max(self.until, other.until)
@@ -110,19 +118,85 @@ class Moment:
             self.saw = other.saw
         self.did += [row for row in other.did if row not in self.did]
         self.why = self.why or other.why
+        self.coverage_gap |= other.coverage_gap
         if other.event or not self.camera:
             self.camera = other.camera or self.camera
         self.event = other.event or self.event
+        self.event_at = other.event_at or self.event_at
         for name in ("entities", "stops", "opened", "rows"):
             mine = getattr(self, name)
             mine += [one for one in getattr(other, name) if one not in mine]
 
     def shown(self) -> dict[str, Any]:
-        out = {"at": self.at.isoformat(), "kind": self.kind, "saw": self.saw[1], "did": self.did, "why": self.why}
+        out = {"at": self.clock.isoformat(), "kind": self.kind, "saw": self.saw[1], "did": self.did, "why": self.why}
         for name in ("camera", "event", "entities", "walk", "opened"):
             if value := getattr(self, name):
                 out[name] = value
         return out
+
+
+_CHANNELS = ("recorded", "quiet", "held", "spoken")
+
+
+def _hold_note(row: dict[str, Any]) -> str:
+    return (row.get("note") or "").removeprefix("held back: ").split(" · ", 1)[0]
+
+
+def _simple_story(m: Moment) -> tuple[str, str] | None:
+    """One recorded observation and at most one speaker outcome, optionally also phoned."""
+    if not m.saw[1] or m.stops or m.opened or len(m.rows) > 2:
+        return None
+    speech = [row for row in m.did if row["kind"] != "phoned"]
+    if (len(speech) > 1 or (m.coverage_gap and m.did) or any(row.get("times", 1) > 1 for row in speech)
+            or any(row.get("kind") not in {"said", "held", "quiet", "phoned"} for row in m.did)):
+        return None
+    channel = {"said": "spoken", "held": "held", "quiet": "quiet"}[speech[0]["kind"]] if speech else "recorded"
+    if any(row["kind"] == "phoned" for row in m.did):
+        channel += "_phone"
+    line = Story.plain(m)
+    return (channel, line) if len(line) <= LINE else None
+
+
+def story_local_shape(moments: list[Moment]) -> LocalShape | None:
+    """The local shadow classifies recorded delivery; it cannot rewrite the observations."""
+    if not 1 <= len(moments) <= MOST:
+        return None
+    entries = {}
+    for i, m in enumerate(moments, 1):
+        if (entry := _simple_story(m)) is None:
+            return None
+        entries[f"moment_{i}"] = entry
+    structure = {}
+    facts = []
+    for i, (key, m) in enumerate(zip(entries, moments, strict=True), 1):
+        channel, _ = entries[key]
+        speaker = channel.removesuffix("_phone")
+        phone = channel.endswith("_phone")
+        structure[key] = {"description": f"Speaker outcome for moment {i}; ignore phone delivery",
+                          "required": True, "selector": {"select": {"options": list(_CHANNELS)}}}
+        structure[f"phone_{i}"] = {"description": f"Was a phone notification recorded for moment {i}?",
+                                  "required": True, "selector": {"boolean": {}}}
+        status = dict(recorded="no speaker outcome recorded", quiet="kept quiet",
+                      held="speaker alert held back", spoken="spoken on a speaker")[speaker]
+        facts.append(f"{key} at {dt_util.as_local(m.clock):%H:%M}\n"
+                     f"Speaker outcome: {status}.\nPhone notification recorded: {'YES' if phone else 'NO'}.\n"
+                     f"Observation: {m.saw[1]}")
+
+    def decode(value):
+        if not isinstance(value, dict) or value.keys() != structure.keys():
+            return None
+        for i, (key, (channel, _)) in enumerate(entries.items(), 1):
+            if (value[key] != channel.removesuffix("_phone")
+                    or value[f"phone_{i}"] is not channel.endswith("_phone")):
+                return None
+        return {key: line for key, (_, line) in entries.items()}
+
+    return LocalShape(
+        "Classify the recorded speaker outcome for each moment: recorded if none, quiet if kept quiet, "
+        "held if held back, spoken if spoken on a speaker. Phone delivery is independent: "
+        "phone_N must be false for NO and true only for YES. Never infer delivery from the observation. "
+        "A missing camera reading is not an empty home. Return only the requested fields.\n\n"
+        + "\n".join(facts), structure, decode)
 
 
 def _opened(spans: Iterable[Span]) -> list[datetime]:
@@ -158,10 +232,12 @@ class Story:
         self._rt = runtime
         self._told: dict[tuple, list[str]] = {}
         self._lock = asyncio.Lock()
+        self._generation = 0
 
     @callback
     def forget(self) -> None:
         """The wording made for moments that have been deleted since goes with them."""
+        self._generation += 1
         self._told.clear()
 
     # ----- what each record is about -----------------------------------------------------------------------------------
@@ -232,6 +308,8 @@ class Story:
             m.links.add(m.camera)
         m.why = _why_alerted(str(row.get("why") or ""))
         if kind in ("said", "held"):
+            # Phone-only questions share the Timeline's legacy "said" kind.
+            phone_only = kind == "said" and detail == "asked on the phones"
             source = str(row.get("source") or "")
             part, _, name = source.partition(":")
             m.score = _SAID.get(part, 0) - (10 if kind == "held" else 0)
@@ -243,16 +321,21 @@ class Story:
                 entities += self._named(text, self.ways())
             elif part == "visitors":
                 entities += self._visitor_links()
-            did = {"kind": kind, "text": text}
-            if detail:
+            did = {"kind": "phoned" if phone_only else kind, "text": text}
+            if detail and not phone_only:
                 did["where" if kind == "said" else "note"] = detail
+            if kind == "said" and not phone_only and row.get("evidence_detail"):
+                did["receipt"] = row["evidence_detail"]
+            if kind == "held" and row.get("times"):
+                did.update(times=row["times"], last=row.get("last"))
             m.did.append(did)
-            if row.get("phoned"):
+            if row.get("phoned") and not phone_only:
                 m.did.append({"kind": "phoned"})
             m.saw = (5, "")
         elif kind == "clip":
             self._read_clip(row, m, text)
         elif kind in _ROWS:
+            m.event = str(row["event"]) if row.get("event") else None
             if kind == "visitor":
                 entities += self._visitor_links()
                 m.camera = m.camera or getattr(getattr(self._rt(), "visitors", None), "camera", None)
@@ -295,6 +378,7 @@ class Story:
             if detail and detail != "unexplained change":
                 m.did.append({"kind": "quiet", "note": detail})
         elif kind == "health" and not row.get("recovered"):
+            m.coverage_gap = True
             m.kind, m.score, m.saw = "house", 34, (25, _sentence(text))
         else:
             return None
@@ -319,6 +403,7 @@ class Story:
             began = dt_util.parse_datetime(str((kept or {}).get("time") or ""))
         if began is not None and timedelta() <= m.at - began < timedelta(minutes=30):
             m.at = m.until = began
+            m.event_at = began
         what = (kept or {}).get("kind") or "visitor"
         m.kind = "alert" if what == "suspicious" else "coming" if what == "household" else "visitor"
         m.score = _CLIP.get(what, 60)
@@ -331,24 +416,37 @@ class Story:
         return bool(area and _private_area(self._rt(), area))
 
     @callback
-    def moments(self, start: datetime, end: datetime, can_read: Callable[[str], bool]) -> list[Moment]:
+    def moments(self, start: datetime, end: datetime, can_read: Callable[[str], bool], *,
+                allow_opaque: bool = True) -> list[Moment]:
         """Everything on record between the two, joined up, oldest first."""
         now = dt_util.utcnow()
         rows = self._rt().timeline.since((now - start).total_seconds() / 3600 + 0.6, None, 2000)
         read = [m for row in reversed(rows) if (m := self._read(row)) is not None and start <= m.at <= end]
-        read = [m for m in read if all(can_read(entity) for entity in {*m.entities, *filter(None, [m.camera])})
-                and not (m.entities and all(self._private(entity) for entity in m.entities))]
         alerts = [m for m in read if m.words]
-        for m in read:  # "Heads up: ..." has nothing but its words to say which alert it belongs to
-            if m.score >= 85 and m.did and not m.entities:
-                words = next((row["text"] for row in m.did if row.get("text")), "").casefold()  # one that only went to the phones has none
-                for alert in alerts:
-                    if alert is not m and abs(m.at - alert.at) <= NEAR and alert.words in words:
-                        m.links |= alert.links or {alert.rows[0]}
-                        alert.links |= m.links
+        for m in read:
+            if m.score < 85 or not m.did or m.entities or m.camera or m.words:
+                continue
+            words = next((row["text"] for row in m.did if row.get("text")), "").casefold()
+            words = words.removeprefix("heads up: ").strip().rstrip(".!?")
+            matches = [alert for alert in alerts if abs(m.at - alert.at) <= NEAR
+                       and alert.words.rstrip(".!?") == words]
+            if len(matches) == 1:
+                alert = matches[0]
+                m.entities = list(alert.entities)
+                m.camera = alert.camera
+                m.links |= alert.links or {alert.rows[0]}
+                alert.links |= m.links
+        # Filter both the source and an associated message. A denied camera
+        # must not leave behind the same alert as an apparently unscoped quote.
+        readable = []
+        for m in read:
+            scope = {*m.entities, *(camera for _, camera in m.stops), *filter(None, [m.camera])}
+            if ((scope or allow_opaque) and all(can_read(entity) and not self._private(entity) for entity in scope)):
+                readable.append(m)
         joined: list[Moment] = []
-        for m in sorted(read, key=lambda one: one.at):
-            home = next((one for one in reversed(joined) if m.at - one.until <= NEAR and m.at - one.at <= LONGEST and one.links & m.links), None)
+        for m in sorted(readable, key=lambda one: one.at):
+            home = next((one for one in reversed(joined) if m.at - one.until <= NEAR and m.at - one.at <= LONGEST
+                         and not (m.event and one.event and m.event != one.event) and one.links & m.links), None)
             if home is not None:
                 home.take(m)
             else:
@@ -425,7 +523,7 @@ class Story:
         elif entity:
             mine = {entity} | self._cameras_of([entity])
             about = [m for m in near if m.links & mine]
-            found = min(about, key=lambda m: (entity not in m.links, abs(m.at - at)), default=None)
+            found = min(about, key=lambda m: (entity not in m.links, abs(m.clock - at)), default=None)
         if found is not None and found.stops:
             self._route(found, await self._openings(found.at - NEAR, min(now, found.until + LONGEST), can_read))
         out: dict[str, Any] = found.shown() if found is not None else {}
@@ -499,12 +597,35 @@ class Story:
                 out[state.entity_id] = spans
         return out
 
-    async def story(self, can_read: Callable[[str], bool], period: str | None = None, words: bool = False) -> dict[str, Any]:
-        periods = await self.periods(can_read)
+    async def story(self, can_read: Callable[[str], bool], period: str | None = None, words: bool = False, *,
+                    access: Callable[[], bool] = lambda: True,
+                    allow_opaque: Callable[[], bool] = lambda: True) -> dict[str, Any] | None:
+        rt = self._rt()
+        generation, stamp, options, opaque = self._generation, privacy_stamp(rt), rt.options, allow_opaque()
+        scope: dict[str, bool] = {}
+
+        def permitted(entity: str) -> bool:
+            return can_read(entity) and not self._private(entity)
+
+        def readable(entity: str) -> bool:
+            if entity not in scope:
+                scope[entity] = permitted(entity)
+            return scope[entity]
+
+        def current() -> bool:
+            return (self._rt() is rt and rt.options is options and generation == self._generation
+                    and stamp == privacy_stamp(rt) and not rt.speech.guest_mode and access()
+                    and opaque == allow_opaque() and all(permitted(e) == allowed for e, allowed in scope.items()))
+
+        periods = await self.periods(readable)
+        if not current():
+            return None
         chosen = next((row for row in periods if row["id"] == period), periods[0])
         start, end = chosen["start"], chosen["end"]
-        found = self.moments(start, end, can_read)
-        openings = await self._openings(start, end, can_read)
+        found = self.moments(start, end, readable, allow_opaque=opaque)
+        openings = await self._openings(start, end, readable)
+        if not current():
+            return None
         counts = {"visitors": sum(1 for m in found if m.kind == "visitor" and m.score >= 70),
                   "spoken": sum(1 for m in found for row in m.did if row["kind"] == "said"),
                   "quiet": sum(1 for m in found for row in m.did if row["kind"] in ("held", "quiet")),
@@ -513,7 +634,9 @@ class Story:
             if m.stops:
                 self._route(m, openings)
         for entity, spans in openings.items():
-            name, alone = self.hass.states.get(entity).name, []
+            if (state := self.hass.states.get(entity)) is None:
+                continue
+            name, alone = state.name, []
             for when in _opened(spans):
                 home = next((m for m in found if entity in m.links and m.at - NEAR <= when <= m.until + NEAR), None)
                 if home is None:
@@ -526,8 +649,10 @@ class Story:
                 said = f"{name} opened {often(len(alone))}" + (f", the last time at {dt_util.as_local(alone[-1]):%H:%M}" if len(alone) > 1 else "")
                 found.append(Moment(alone[-1], alone[-1], {entity}, "open", 22, (30, _sentence(said)), entities=[entity]))
         ranked = sorted((m for m in found if m.score >= 20), key=lambda m: (-m.score, m.at))
-        shown = sorted(self._spread(ranked)[:MOST], key=lambda m: m.at)
-        lines = await self._words(chosen, shown) if words and shown else None
+        shown = sorted(self._spread(ranked)[:MOST], key=lambda m: m.clock)
+        lines = await self._words(chosen, shown, current) if words and shown else None
+        if not current():
+            return None
         return {
             "periods": [{**row, "start": row["start"].isoformat(), "end": row["end"].isoformat()} for row in periods],
             "period": chosen["id"], "counts": counts, "more": max(0, len(ranked) - len(shown)), "worded": lines is not None,
@@ -549,45 +674,78 @@ class Story:
     def plain(m: Moment) -> str:
         """The moment in the words that were recorded."""
         parts = [m.saw[1]] if m.saw[1] else []
-        said = next((row for row in m.did if row["kind"] == "said"), None)
-        held = next((row for row in m.did if row["kind"] == "held"), None)
-        if not parts and m.opened and not (said or held):
+        if not parts and m.opened and not any(row["kind"] in ("said", "held") for row in m.did):
             parts.append(_sentence(" and ".join(m.opened) + " opened"))
-        if said:
-            parts.append(f"I said: “{said['text']}”")
-        elif held:
-            why = (held.get("note") or "").removeprefix("held back: ").split(" · ")[0]
-            parts.append(f"I kept this to myself{', ' + why if why else ''}: “{held['text']}”")
-        elif (quiet := next((row for row in m.did if row["kind"] == "quiet"), None)) and quiet.get("note"):
-            parts.append(_sentence(f"I kept quiet: {quiet['note'][0].lower()}{quiet['note'][1:]}"))
+        # Keep channels explicit even when multiple outcomes share a moment.
+        for row in m.did:
+            kind, text = row["kind"], row.get("text")
+            if kind == "said":
+                parts.append(f"I said: “{text}”")
+                if receipt := row.get("receipt"):
+                    parts.append(receipt)
+            elif kind == "held":
+                # The holiday gate describes the intended route. Only an
+                # actual phone marker records that the notification was sent.
+                why = _hold_note(row).removesuffix(" (sent to phones instead)")
+                parts.append(f"I held the speaker alert{', ' + why if why else ''}: “{text}”")
+            elif kind == "quiet":
+                note = row.get("note") or ""
+                parts.append(_sentence(f"I kept quiet: {note[0].lower()}{note[1:]}") if note else "I kept quiet.")
+            elif kind == "phoned":
+                parts.append(f"I asked on the phones: “{text}”" if text else "I sent a phone notification.")
         if not parts and m.why:
             parts.append(_sentence(m.why))
-        return " ".join(parts)[:600]
+        line = " ".join(parts)
+        if len(line) <= 600:
+            return line
+        # Keep brief delivery evidence audible even when a quoted alert is long.
+        status = {"said": "I made a speaker announcement.", "held": "I held a speaker alert.",
+                  "quiet": "I kept quiet.", "phoned": "I sent a phone notification."}
+        summary = " ".join(dict.fromkeys(status[row["kind"]] for row in m.did if row.get("kind") in status))
+        if not summary:
+            return line[:599].rstrip() + "…"
+        room = 598 - len(summary)
+        return f"{line[:room].rstrip()}… {summary}"
 
     def _record(self, m: Moment) -> str:
         """The moment as the AI is given it. A door that opened says so in a sentence of its own, so it can't be read as something
         the house did, and only once: "I kept quiet: front door had just opened" has said it already."""
         told = self.plain(m)
-        parts = [f"{dt_util.as_local(m.at):%H:%M}", told]
+        parts = [f"{dt_util.as_local(m.clock):%H:%M}", told]
         if doors := [name for name in m.opened if not re.search(rf"\b{re.escape(name)}\b[^.!?“]*\bopened\b", told, re.I)]:
             parts.append(f"{' and '.join(doors)} opened around then; it isn't recorded who opened {'it' if len(doors) == 1 else 'them'}, and it wasn't you")
-        if any(row["kind"] == "phoned" for row in m.did):
-            parts.append("You also sent a notification to the phones")
         return " | ".join(parts)
 
-    async def _words(self, period: dict[str, Any], shown: list[Moment]) -> list[str] | None:
+    async def _words(self, period: dict[str, Any], shown: list[Moment], current: Callable[[], bool]) -> list[str] | None:
         """The same moments told as a story, one line each. None when the AI can't: the recorded words are used."""
-        plain = [self._record(m) for m in shown]
-        key = (period["id"], *plain)
+        language = write_in(self.hass, self.options, spoken=True)
+        english = spoken_language(self.hass, self.options) is None
+        simple = [_simple_story(m) if english else None for m in shown]
         rt = self._rt()
+        if all(simple):
+            from .background_fixtures import configured_candidate
+
+            # Complete lines already use the recorded words. Only an existing
+            # local paired trial needs a primary reference for this batch.
+            from .background_trial import resources_ready
+
+            candidate = configured_candidate(rt.ai)
+            if (candidate is None or self.hass.states.get(candidate) is None
+                    or self.hass.states.get(candidate).state == "unavailable" or rt.ai.capped
+                    or rt.ai._voice_active() or not resources_ready(self.hass, rt)):
+                return None
+        plain = [self._record(m) for m in shown]
+        key = (period["id"], language, *((m.clock, m.event, source) for m, source in zip(shown, plain, strict=True)))
         async with self._lock:
+            if not current():
+                return None
             if key in self._told:
                 return self._told[key]
             if not rt.watches.spend("story"):
                 return None
             data: dict[str, Any] = {
                 "task_name": "Sentient: the story of the day",
-                "instructions": story_wording_prompt(plain, write_in(self.hass, self.options, spoken=True)),
+                "instructions": story_wording_prompt(plain, language),
                 "structure": {f"moment_{i}": {"description": f"Moment {i}, told in one or two sentences", "required": True, "selector": {"text": {}}}
                               for i in range(1, len(plain) + 1)},
             }
@@ -596,18 +754,35 @@ class Story:
             from .background_trial import evidence_check
 
             def verifies(value):
-                return all(self._passes_line(value.get(f"moment_{i}"), source)
-                           for i, source in enumerate(plain, 1))
+                # Only exact source-bound lines earn positive paired evidence.
+                certain = True
+                for i, (source, entry) in enumerate(zip(plain, simple, strict=True), 1):
+                    line = value.get(f"moment_{i}")
+                    if not self._passes_line(line, source):
+                        return False
+                    certain &= entry is not None and " ".join(line.split()) == entry[1]
+                return True if certain else None
 
             try:
-                with evidence_check("the story of the day", verifies):
+                with evidence_check("the story of the day", verifies, current=current,
+                                    local_shape=(lambda *_: story_local_shape(shown)) if all(simple) else None):
                     answer = (await async_generate(self.hass, data) or {}).get("data")
             except Exception as err:  # noqa: BLE001 - the recorded words will do
                 _LOGGER.debug("The story's wording failed: %s", err)
                 return None
-            if not isinstance(answer, dict):
+            if not current() or not isinstance(answer, dict):
                 return None
-            lines = [self._checked(answer.get(f"moment_{i}"), source, m) for i, (source, m) in enumerate(zip(plain, shown, strict=True), 1)]
+            lines = []
+            for i, (source, m, entry) in enumerate(zip(plain, shown, simple, strict=True), 1):
+                if entry is not None:
+                    # Protect the exact observation and delivery even if free
+                    # prose confused the two. The local trial never serves it.
+                    line = entry[1]
+                elif english and (m.did or m.event or m.coverage_gap):
+                    line = self.plain(m)
+                else:
+                    line = self._checked(answer.get(f"moment_{i}"), source, m)
+                lines.append(line)
             self._told[key] = lines
             while len(self._told) > 6:
                 self._told.pop(next(iter(self._told)))
@@ -616,8 +791,11 @@ class Story:
     @staticmethod
     def _passes_line(line: Any, source: str) -> bool:
         line = " ".join(line.split()) if isinstance(line, str) else ""
-        return bool(line and len(line) <= LINE and not _CLAIMED.search(line) and not _EMPTY_HOME.search(line)
-                    and set(_FIGURE.findall(line)) <= set(_FIGURE.findall(source)))
+        # Use the same whole-clock guard as daily digests, rather than
+        # accepting a time assembled from unrelated individual digits.
+        from .upkeep import digest_evidence_check
+
+        return bool(line and len(line) <= LINE and digest_evidence_check([source])(line))
 
     def _checked(self, line: Any, source: str, m: Moment) -> str:
         if not self._passes_line(line, source):
