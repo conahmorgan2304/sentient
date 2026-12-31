@@ -18,6 +18,9 @@ NOTES: dict[str, list[str]] = {
     "2.47.5": [
         "When a lookup fails during the self-test, Sentient now records what kind of error it was.",
     ],
+    "2.47.4": [
+        "In the 3D house, you can now type in a room's say-something box on a tablet or phone without the keyboard closing or hiding it.",
+    ],
     "2.47.3": [
         "Reflexes have been removed, local AI comparisons now wait for a quiet moment, the AI meter shows practice runs separately, and the self-test understands times such as nineteen ten.",
     ],

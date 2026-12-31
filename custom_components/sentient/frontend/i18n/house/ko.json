@@ -1,4 +1,5 @@
 {
+ "In the 3D house, you can now type in a room's say-something box on a tablet or phone without the keyboard closing or hiding it.": "3D 집에서 태블릿이나 휴대전화로 방에 말하기 입력란에 글을 쓸 때 키보드가 닫히거나 입력란이 가려지지 않습니다.",
  "Of those attempts, {a} were practice runs and {b} went to the alternative AI": "이 시도 중 {a}건은 연습 실행이었고 {b}건은 대체 AI로 보냈습니다",
  "Reflexes have been removed, local AI comparisons now wait for a quiet moment, the AI meter shows practice runs separately, and the self-test understands times such as nineteen ten.": "반사 동작 기능이 제거되었고, 로컬 AI 비교는 이제 조용한 순간을 기다리며, AI 미터는 연습 실행을 따로 표시하고, 자체 점검은 '열아홉 시 십 분' 같은 시각을 알아듣습니다.",
  "Settings are simpler, evidence stays within its time window, unavailable devices are not offered, and document citations and self-tests are checked more carefully.": "설정이 간소화되고 증거는 지정된 시간 범위에 유지되며, 사용할 수 없는 기기는 제안되지 않고 문서 인용 및 자체 시험을 더 세심하게 확인합니다.",

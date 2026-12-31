@@ -1105,6 +1105,8 @@ export function createHouse(app) {
   function size() {
     W = stage.clientWidth; V = stage.clientHeight;
     if (!W || !V) return;
+    if (writingAt && V < writingAt) writingAt = V;
+    else if (writingAt && V > writingAt + 120) { writingAt = 0; roomBox()?.blur(); }   // the keyboard was put away
     narrow = W < 761; squat = !narrow && V < 520;
     gl.setPixelRatio(density());
     gl.setSize(W, V, false);
@@ -1888,10 +1890,11 @@ export function createHouse(app) {
       + `<div class="chips"><button type="button" class="pill" data-card-info>More details</button>${canAsk() ? `<button type="button" class="pill" data-why="${esc(card)}" data-name="${esc(lamp.name)}">Why?</button>` : ""}<button type="button" class="pill" data-card="">Close</button></div>`;
   }
   const openCard = (id) => { card = id; const lamp = lampOf(id) || blindOf(id); $("card").setAttribute("aria-label", lamp?.name || ""); paint(); };
-  let roomFormPointer = null, roomFormRelease = 0;
+  let roomFormPointer = null, roomFormRelease = 0, writingAt = 0;
+  const roomBox = () => root.activeElement?.matches?.("#open form input") ? root.activeElement : null;
   const typing = () => sendingRoomSpeech || roomFormPointer !== null
     || performance.now() < roomFormRelease
-    || Boolean(root.activeElement?.closest?.("#open form")?.querySelector("input")?.value);
+    || Boolean(roomBox());   // an empty box counts: redrawing it would shut the keyboard before a letter is typed
   let panelOf = null, whyFilm = null;
   const drawn = {}, put = (id, html) => { if (drawn[id] === html) return false; $(id).innerHTML = drawn[id] = html; return true; };
   let holding = false;   // a slider under a finger isn't redrawn: it would be let go
@@ -2204,7 +2207,23 @@ export function createHouse(app) {
   }
   // A live state update between pointerdown and the native submit click
   // must not replace the room form (especially when focus moves to Send).
+  /* A phone or tablet keyboard takes the bottom half of the screen, where the room's boxes are. While one is being
+     written in it moves to the top, with only the room's name above it. */
+  root.addEventListener("focusin", () => {
+    if (!roomBox() || !matchMedia("(pointer:coarse)").matches) return;
+    writingAt = V;
+    stage.classList.add("writing");
+    $("open").scrollTop = 0;
+  });
+  root.addEventListener("focusout", () => setTimeout(() => {
+    if (gone || roomBox()) return;
+    stage.classList.remove("writing");
+    paint();   // whatever changed while it was being written in
+  }, 350));    // not at once: the press that took the focus away has to land first
   root.addEventListener("pointerdown", (event) => {
+    const box = roomBox();
+    if (box && event.target.closest?.("#open form button")) event.preventDefault();   // Send keeps the box, so nothing moves under the finger
+    else if (box && !event.target.closest?.("#open form")) box.blur();
     roomFormPointer = event.target.closest?.("#open form") ? event.pointerId : null;
     roomFormRelease = 0;
   }, true);

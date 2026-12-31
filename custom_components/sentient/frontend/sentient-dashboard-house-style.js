@@ -96,6 +96,7 @@ footer{position:absolute;left:36px;right:36px;bottom:74px;display:grid;grid-temp
 
 /* a room opened */
 #open{position:absolute;display:grid;gap:20px;align-content:start}
+#app.writing #open{left:12px!important;right:12px!important;top:12px!important;bottom:auto!important;width:auto!important;max-width:600px;max-height:none!important;margin:0 auto;overflow:visible!important;z-index:9;padding:16px;border-radius:28px;background:#010b0ef7;box-shadow:inset 0 0 0 1px var(--edge)}#app.writing #open>:not(#room-content),#app.writing #room-content>:not(div:first-child,form:focus-within),#app.writing #room-content>div:first-child>:not(h2){display:none}#app.writing #open h2{margin:0;font-size:22px}
 #room-content{display:contents}#room-nav button,#out-of{touch-action:manipulation}
 #open h2{margin:0;font-weight:200;font-stretch:118%;font-size:46px;line-height:1}
 #open .temp{font-size:19px;color:var(--dim)}#open .temp b{color:#fff}
