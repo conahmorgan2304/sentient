@@ -2029,5 +2029,6 @@
  "Split an empty, unmapped room into two triangular rooms.": "Boş ve eşleştirilmemiş bir odayı iki üçgen odaya bölün.",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Eğik duvarlı odalar eşleştirilmemiş kalır. Duvarları veya sabit donanımları düzenlemeden önce bölmeyi kaldırın.",
  "Place unlinked furniture precisely inside the selected triangle.": "Bağlantısız mobilyaları seçilen üçgenin içine hassas biçimde yerleştirin.",
- "Furnish this room": "Bu odayı döşe"
+ "Furnish this room": "Bu odayı döşe",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Özellikle küçük ekranlarda kapalı 3B evin duvarlarından zaman zaman görünen camgöbeği iç hatlar düzeltildi. Kamera kapsama alanı, dış hatlar ve malzemeler değiştirilmedi."
 }

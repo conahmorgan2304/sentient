@@ -2029,5 +2029,6 @@
  "Split an empty, unmapped room into two triangular rooms.": "Splits een lege, niet-gekoppelde kamer in twee driehoekige kamers.",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Kamers met schuine muren blijven niet gekoppeld. Verwijder de scheidingswand voordat je muren of vaste voorzieningen bewerkt.",
  "Place unlinked furniture precisely inside the selected triangle.": "Plaats niet-gekoppelde meubels nauwkeurig binnen de geselecteerde driehoek.",
- "Furnish this room": "Deze kamer inrichten"
+ "Furnish this room": "Deze kamer inrichten",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Opgelost dat cyaankleurige binnencontouren soms door de muren van het gesloten 3D-huis zichtbaar waren, vooral op kleinere schermen, zonder de cameradekking, buitencontouren of materialen te wijzigen."
 }

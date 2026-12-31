@@ -2029,5 +2029,6 @@
  "Split an empty, unmapped room into two triangular rooms.": "空で割り当てのない部屋を2つの三角形の部屋に分割します。",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "斜めの壁がある部屋は割り当てなしのままです。壁や固定設備を編集する前に仕切りを削除してください。",
  "Place unlinked furniture precisely inside the selected triangle.": "選択した三角形の内側にリンクされていない家具を正確に配置します。",
- "Furnish this room": "この部屋に家具を配置"
+ "Furnish this room": "この部屋に家具を配置",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "閉じた3Dハウスの壁を通してシアン色の室内輪郭線が断続的に見える問題を修正しました。特に小さい画面で改善し、カメラのカバー範囲、外側の輪郭線、マテリアルは変更していません。"
 }

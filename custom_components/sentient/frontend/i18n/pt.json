@@ -2029,5 +2029,6 @@
  "Split an empty, unmapped room into two triangular rooms.": "Divida uma divisão vazia e sem associação em duas divisões triangulares.",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "As divisões com paredes oblíquas permanecem sem associação. Remova a divisória antes de editar paredes ou elementos fixos.",
  "Place unlinked furniture precisely inside the selected triangle.": "Coloque móveis não ligados com precisão dentro do triângulo selecionado.",
- "Furnish this room": "Mobilar esta divisão"
+ "Furnish this room": "Mobilar esta divisão",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Corrigida a aparição intermitente de contornos interiores ciano através das paredes da casa 3D fechada, especialmente em ecrãs mais pequenos, sem alterar a cobertura das câmaras, os contornos exteriores ou os materiais."
 }

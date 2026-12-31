@@ -2811,5 +2811,6 @@
  "Select equipment to see its details.": "选择设备以查看详情。",
  "Technical equipment": "技术设备",
  "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "3D 住宅新增物品、斜坡花园、设备详情与楼层卡片，能源页面则显示电网和电池读数，以及电器功率状态。",
- "Split an empty, unmapped room into two triangular rooms with a real diagonal wall and arrange unlinked furniture inside them. Other wall and fitting edits stay locked until the partition is removed.": "用真正的对角墙将未映射的空房间拆分为两个三角形房间，并在其中摆放未绑定的家具。移除隔墙前，其他墙壁和固定设施的编辑将保持锁定。"
+ "Split an empty, unmapped room into two triangular rooms with a real diagonal wall and arrange unlinked furniture inside them. Other wall and fitting edits stay locked until the partition is removed.": "用真正的对角墙将未映射的空房间拆分为两个三角形房间，并在其中摆放未绑定的家具。移除隔墙前，其他墙壁和固定设施的编辑将保持锁定。",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "修复了封闭的 3D 房屋墙壁偶尔透出青色内部轮廓的问题，尤其是在较小的屏幕上，且不改变摄像头覆盖范围、外部轮廓或材质。"
 }

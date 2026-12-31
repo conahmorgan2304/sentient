@@ -2029,5 +2029,6 @@
  "Split an empty, unmapped room into two triangular rooms.": "Dela ett tomt rum utan koppling i två triangulära rum.",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Rum med sneda väggar förblir utan koppling. Ta bort skiljeväggen innan du redigerar väggar eller fasta installationer.",
  "Place unlinked furniture precisely inside the selected triangle.": "Placera okopplade möbler exakt inuti den valda triangeln.",
- "Furnish this room": "Möblera det här rummet"
+ "Furnish this room": "Möblera det här rummet",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Åtgärdade att cyanfärgade inre konturer ibland syntes genom väggarna på det stängda 3D-huset, särskilt på mindre skärmar, utan att ändra kameratäckningen, de yttre konturerna eller materialen."
 }

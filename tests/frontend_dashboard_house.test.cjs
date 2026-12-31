@@ -5808,3 +5808,55 @@ for(const [name,size,touch] of [["desktop",{width:1280,height:900},false],["touc
     assert.deepEqual((await peek()).plan.items,split.items,"removal retains original and newly arranged pieces");
     assert.deepEqual((await peek()).plan.rooms,before.rooms);
   },touch));
+
+test("closed exterior does not expose cutaway outlines at phone and desktop angles",async()=>withPage({width:900,height:1000},async({page,openLayout})=>{
+  const plan={floors:[{id:"f0",name:"Ground"}],rooms:[
+    {id:"left",name:"Left",f:0,r:[0,0,3,4],kind:"none"},
+    {id:"right",name:"Right",f:0,r:[3,0,6,4],kind:"none"},
+    {id:"yard",name:"Yard",f:0,r:[0,4,6,15],kind:"garden",out:1}],
+    openings:[{id:"window",room:"left",side:"N",at:.5,w:1.2}],
+    stairs:[],items:[],places:{},outside:{walls:{is:"plain",colour:"#aaaaaa"}}};
+  await openLayout(plan);
+  const result=await page.evaluate(async plan=>{
+    const {T}=await import("/sentient_frontend/vendor/three-r170.js");
+    const {buildFloor,shellOf,NO_PICTURE}=await import("/sentient_frontend/sentient-dashboard-house-model.js");
+    const {squeeze}=await import("/sentient_frontend/sentient-dashboard-house-plan.js");
+    const home=squeeze({...plan,lamps:[],things:[],cameras:[],contacts:[]});
+    const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});
+    const gl=renderer.getContext(),scene=new T.Scene(),cam=new T.PerspectiveCamera(20,1,1,100),uni={uRes:{value:new T.Vector2()},uPx:{value:1},uT:{value:0},uRain:{value:0},uM:{value:1},uOut:{value:1},uLow:{value:new T.Vector2(-1,.1)},uPic:{value:NO_PICTURE}};
+    const F=buildFloor(home,0,uni),S=shellOf(home,0,uni,F);
+    S.u.uCut.value=10;S.u.uLine.value=1;F.u.uShell.value=1;
+    scene.add(F.group,S.mesh,S.lines);
+    const still=F.group.children.find(o=>o.geometry?.attributes?.iW&&o!==F.live.mesh);
+    const [a,b,c,d]=home.rooms[0].r,ys=1.05,tests=[];
+    for(const [W,H,dpr,distance,yaw] of [[900,700,1,48,.35],[390,700,2,75,.35],[390,700,3,90,.65],[900,700,1,90,-.55]]){
+      renderer.setPixelRatio(dpr);renderer.setSize(W,H,false);
+      const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight;
+      uni.uPx.value=dpr;uni.uRes.value.set(w,h);cam.aspect=W/H;cam.near=distance*.3;cam.far=distance*2.4;cam.updateProjectionMatrix();
+      const target=new T.Vector3((a+c)/2,2,(b+d)/2);
+      cam.position.copy(target).add(new T.Vector3(Math.sin(yaw)*distance*.9,distance*.44,-Math.cos(yaw)*distance*.9));cam.lookAt(target);cam.updateMatrixWorld();
+      const pix=()=>{renderer.render(scene,cam);const px=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,px);return px;};
+      // Compare away from the intentional window, corners, roof and base.
+      const region=[new T.Vector3(a+.12,ys-.12,b-.12),new T.Vector3(a+.85,ys+.12,b-.12)].map(v=>v.project(cam));
+      const x0=Math.max(0,Math.floor((Math.min(...region.map(p=>p.x))+1)*w/2)),x1=Math.min(w,Math.ceil((Math.max(...region.map(p=>p.x))+1)*w/2)),y0=Math.max(0,Math.floor((Math.min(...region.map(p=>p.y))+1)*h/2)),y1=Math.min(h,Math.ceil((Math.max(...region.map(p=>p.y))+1)*h/2));
+      still.visible=true;const all=pix();still.visible=false;const clean=pix();still.visible=true;
+      let bleed=0,max=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=(y*w+x)*4,d=all[i+1]-clean[i+1];if(d>8)bleed++;max=Math.max(max,d);}
+      // Garden static edges and the shell's own neon edges still make
+      // actual pixels; only the covered cutaway strokes should vanish.
+      S.lines.visible=false;const noShellLines=pix();S.lines.visible=true;
+      const difference=(one,two)=>{let n=0;for(let i=0;i<one.length;i+=4)if(Math.abs(one[i+1]-two[i+1])>8)n++;return n;};
+      const exteriorEdges=difference(all,noShellLines),gardenEdges=difference(all,clean);
+      // The same floor viewed open still has its interior edge at CUT:
+      // compare with/without its line layer, not merely geometry metadata.
+      S.mesh.visible=S.lines.visible=false;F.u.uShell.value=0;
+      const opened=pix();still.visible=false;const noOpenLines=pix();still.visible=true;
+      let openEdges=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=(y*w+x)*4;if(opened[i+1]-noOpenLines[i+1]>8)openEdges++;}
+      S.mesh.visible=S.lines.visible=true;F.u.uShell.value=1;
+      tests.push({W,H,dpr,distance,yaw,bleed,max,exteriorEdges,gardenEdges,openEdges,region:[x0,x1,y0,y1]});
+    }
+    renderer.dispose();return tests;
+  },plan);
+  console.log("CLOSED OUTLINE TEST",result);
+  assert(result.every(x=>x.bleed===0),JSON.stringify(result));
+  assert(result.every(x=>x.exteriorEdges>10&&x.gardenEdges>10&&x.openEdges>0),"actual exterior/garden and opened interior retain neon strokes "+JSON.stringify(result));
+},true));

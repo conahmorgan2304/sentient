@@ -2029,5 +2029,6 @@
  "Split an empty, unmapped room into two triangular rooms.": "Χωρίστε ένα άδειο δωμάτιο χωρίς αντιστοίχιση σε δύο τριγωνικά δωμάτια.",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Τα δωμάτια με λοξούς τοίχους παραμένουν χωρίς αντιστοίχιση. Αφαιρέστε το διαχωριστικό πριν επεξεργαστείτε τοίχους ή σταθερό εξοπλισμό.",
  "Place unlinked furniture precisely inside the selected triangle.": "Τοποθετήστε μη συνδεδεμένα έπιπλα με ακρίβεια μέσα στο επιλεγμένο τρίγωνο.",
- "Furnish this room": "Επιπλώστε αυτό το δωμάτιο"
+ "Furnish this room": "Επιπλώστε αυτό το δωμάτιο",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Διορθώθηκε η περιστασιακή εμφάνιση κυανών εσωτερικών περιγραμμάτων μέσα από τους τοίχους του κλειστού τρισδιάστατου σπιτιού, ιδίως σε μικρότερες οθόνες, χωρίς αλλαγές στην κάλυψη των καμερών, τα εξωτερικά περιγράμματα ή τα υλικά."
 }

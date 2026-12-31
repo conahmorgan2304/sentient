@@ -1365,8 +1365,9 @@ export function createHouse(app) {
       F.u.uDim.value = F.c.d; F.group.visible = F.c.d > .01; F.group.renderOrder = F.f;
       const S = F.shell, slice = cut - F.f * STOREY;
       S.u.uCut.value = slice; S.mesh.visible = S.lines.visible = slice > .02;
-      // Upper floor plate outlines are for the opened model; in the closed
-      // shell they can shine through the wall because of the line depth bias.
+      // Interior cutaway and upper floor plate outlines are only for the
+      // opened model; their widened, depth-biased strokes can show through
+      // the closed shell, especially at a small scale or an oblique angle.
       F.u.uShell.value = S.mesh.visible ? 1 : 0;
       S.u.uLine.value = clamp(slice / (F.f === FL.length - 1 ? WALL_HEIGHT + RIDGE : WALL_HEIGHT), 0, 1) ** 2;
       F.u.uAmb.value = mix(F.u.uAmb.value, lens === "light" ? 1 : .7, k);

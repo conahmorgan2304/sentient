@@ -2029,5 +2029,6 @@
  "Split an empty, unmapped room into two triangular rooms.": "將未對應的空房間分割為兩個三角形房間。",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "有斜牆的房間保持未對應狀態。編輯牆壁或固定設備前請移除隔牆。",
  "Place unlinked furniture precisely inside the selected triangle.": "將未連結的家具精確放置在所選三角形內。",
- "Furnish this room": "布置此房間"
+ "Furnish this room": "布置此房間",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "修正封閉的 3D 房屋牆壁偶爾透出青色內部輪廓的問題，尤其是在較小的螢幕上，且不變更攝影機涵蓋範圍、外部輪廓或材質。"
 }

@@ -2029,5 +2029,6 @@
  "Split an empty, unmapped room into two triangular rooms.": "Chia một phòng trống chưa liên kết thành hai phòng hình tam giác.",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Các phòng có tường chéo vẫn chưa được liên kết. Hãy xóa vách ngăn trước khi chỉnh sửa tường hoặc thiết bị cố định.",
  "Place unlinked furniture precisely inside the selected triangle.": "Đặt đồ nội thất không liên kết chính xác trong tam giác đã chọn.",
- "Furnish this room": "Bố trí nội thất phòng này"
+ "Furnish this room": "Bố trí nội thất phòng này",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Đã sửa lỗi các đường viền nội thất màu lơ đôi lúc nhìn xuyên qua tường của ngôi nhà 3D khi đóng, nhất là trên màn hình nhỏ, mà không thay đổi phạm vi quan sát của camera, đường viền ngoại thất hay vật liệu."
 }

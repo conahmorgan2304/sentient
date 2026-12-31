@@ -482,9 +482,13 @@ export function buildFloor(home, f, uni, {polygonPreview=false}={}) {
       for (const x of [a, c]) face([x, y, b], [0, 0, 1], [0, 1, 0], d - b, HOLLOW + 0.02, n > 0 === (x === a) ? 0.16 : 9, [n, 0, 0], 1, n > 0 === (x === a) ? 4 : 6, q);
     }
   }
-  let part = 0;
+  // Interior cutaway outlines sit behind the closed shell. Their screen-space
+  // stroke expansion and depth bias otherwise let scraps show through at
+  // oblique views, especially when the entire plot is squeezed onto a phone.
+  // Keep outside objects, fencing, window frames and live camera lines intact.
+  let part = 0, behindShell = 1;
   const line = [],
-    L = (a, b, c, al, w = 2, slab = 0) => line.push([a, b, c, al, w, part, slab]);
+    L = (a, b, c, al, w = 2, covered = behindShell) => line.push([a, b, c, al, w, part, covered]);
   if(polyPanels)for(const {wall,panels,holes} of polyPanels.runs){
     const axis=[(wall.to[0]-wall.from[0])/wall.length,0,(wall.to[1]-wall.from[1])/wall.length],
       normal=[axis[2],0,-axis[0]],point=(u,y,offset)=>[wall.from[0]+axis[0]*u+normal[0]*offset,y,wall.from[1]+axis[2]*u+normal[2]*offset];
@@ -555,7 +559,7 @@ export function buildFloor(home, f, uni, {polygonPreview=false}={}) {
     }
   }
   /* the front edge of every step that isn't straight, and the rails beside any of them */
-  part = OUT;
+  part = OUT; behindShell = 0;
   for (const s of ground.flights) {
     const rise = (s.high - s.up) / s.count;
     if (!s.way) for (let i = 0; i < s.count; i++) {
@@ -580,7 +584,7 @@ export function buildFloor(home, f, uni, {polygonPreview=false}={}) {
         const [X, Z] = spot(x, z);
         return [X, y + (s.y || 0), Z];
       };
-    part = at(s.r).out ? OUT : 0;
+    part = at(s.r).out ? OUT : 0; behindShell = part === OUT ? 0 : 1;
     sketch(s, { w, d }, (a, b, al, wide) => L(p(a), p(b), CY, al, wide));
   }
   for (const b of boxes) {
@@ -593,7 +597,7 @@ export function buildFloor(home, f, uni, {polygonPreview=false}={}) {
         [x0, z1],
       ].map((p) => (b.about ? swing(p, b.about) : p));
     if (Math.max(x1 - x0, z1 - z0) < 0.2) continue;
-    part = b.q.out ? OUT : 0;
+    part = b.q.out ? OUT : 0; behindShell = part === OUT ? 0 : 1;
     c.forEach(([x, z], i) => {
       const [X, Z] = c[(i + 1) % 4];
       L([x, y1, z], [X, y1, Z], CY, b.bright ? 0.7 : 0.3, 1.5);
@@ -634,9 +638,9 @@ export function buildFloor(home, f, uni, {polygonPreview=false}={}) {
     ])
       L([x, -0.2, z], [x, -0.015, z], CY, 0.5, 2, f > 0 ? 1 : 0);
   }
-  part = 0;
+  part = 0; behindShell = 1;
   for (const { r: [a, b, c, d] } of hollows) L([a, 0, b], [c, 0, b], CY, 0.5), L([a, 0, d], [c, 0, d], CY, 0.5), L([a, 0, b], [a, 0, d], CY, 0.5), L([c, 0, b], [c, 0, d], CY, 0.5);
-  part = OUT;
+  part = OUT; behindShell = 0;
   /* a garden with a shape of its own, or with higher and lower parts: its ground, the walls that hold it up, and the fence round it */
   if (ground.uneven) {
     const corners = new Map(), floor = new Map();
@@ -816,6 +820,7 @@ export function buildFloor(home, f, uni, {polygonPreview=false}={}) {
     }
   }
 
+  behindShell = 1;
   for (const s of arrivals.filter((q) => !q.well)) // nothing says where the floor is open, so the flight below is only outlined
     for (let i = 0; i < STEPS; i++) {
       const [a, b, c, d] = step(s, i),
@@ -1110,7 +1115,7 @@ export function buildFloor(home, f, uni, {polygonPreview=false}={}) {
   mesh.frustumCulled = false;
   group.add(mesh);
   const still = new Lines(line.length + 4, uni, u.uDim, u.uShell);
-  for (const [a, b, c, al, w, which, slab] of line) still.seg(a, b, c, al, w, 0, which, slab);
+  for (const [a, b, c, al, w, which, covered] of line) still.seg(a, b, c, al, w, 0, which, covered);
   still.end();
   group.add(still.mesh);
   const live = new Lines(1400, uni, u.uDim);
@@ -1422,14 +1427,14 @@ export class Lines {
   start() {
     this.n = 0;
   }
-  seg(a, b, c = CY, al = 1, w = 2, flow = 0, part = 0, slab = 0) {
+  seg(a, b, c = CY, al = 1, w = 2, flow = 0, part = 0, covered = 0) {
     const i = this.n;
     if (i >= this.max) return;
     this.n++;
     this.iA.array.set(a, i * 3);
     this.iB.array.set(b, i * 3);
     this.iC.array.set([c[0], c[1], c[2], al], i * 4);
-    this.iW.array.set([w, flow, part, slab], i * 4);
+    this.iW.array.set([w, flow, part, covered], i * 4);
   }
   path(p, c, al, w, flow, part) {
     for (let i = 1; i < p.length; i++) this.seg(p[i - 1], p[i], c, al, w, flow, part);

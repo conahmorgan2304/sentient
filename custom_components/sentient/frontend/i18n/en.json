@@ -517,6 +517,7 @@
  "First check for doors and windows left open",
  "First check for lights left on",
  "Five spots for a separate check.",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.",
  "Flat ground",
  "For dim rooms: with a light sensor, “dark” means it reads below the level here, not just after sunset.",
  "For somebody without a profile",

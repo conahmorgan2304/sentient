@@ -2029,5 +2029,6 @@
  "Split an empty, unmapped room into two triangular rooms.": "Разделите пустую комнату без привязки на две треугольные комнаты.",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Комнаты с наклонными стенами остаются без привязки. Удалите перегородку перед редактированием стен или стационарного оборудования.",
  "Place unlinked furniture precisely inside the selected triangle.": "Точно разместите непривязанную мебель внутри выбранного треугольника.",
- "Furnish this room": "Обставить эту комнату"
+ "Furnish this room": "Обставить эту комнату",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Исправлено периодическое просвечивание голубых внутренних контуров сквозь стены закрытого 3D-дома, особенно на небольших экранах, без изменения зон обзора камер, внешних контуров или материалов."
 }

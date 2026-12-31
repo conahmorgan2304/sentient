@@ -2811,5 +2811,6 @@
  "Select equipment to see its details.": "機器を選択して詳細を表示します。",
  "Technical equipment": "設備機器",
  "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "3Dの家に新しいオブジェクト、傾斜のある庭、機器の詳細、階ごとのカードが加わり、エネルギー画面では電力網やバッテリーの測定値と家電の電力状態が表示されます。",
- "Split an empty, unmapped room into two triangular rooms with a real diagonal wall and arrange unlinked furniture inside them. Other wall and fitting edits stay locked until the partition is removed.": "空で割り当てのない部屋を実際の斜めの壁で2つの三角形の部屋に分割し、リンクされていない家具を配置できます。仕切りを削除するまで、その他の壁や固定設備の編集はロックされます。"
+ "Split an empty, unmapped room into two triangular rooms with a real diagonal wall and arrange unlinked furniture inside them. Other wall and fitting edits stay locked until the partition is removed.": "空で割り当てのない部屋を実際の斜めの壁で2つの三角形の部屋に分割し、リンクされていない家具を配置できます。仕切りを削除するまで、その他の壁や固定設備の編集はロックされます。",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "閉じた3Dハウスの壁を通してシアン色の室内輪郭線が断続的に見える問題を修正しました。特に小さい画面で改善し、カメラのカバー範囲、外側の輪郭線、マテリアルは変更していません。"
 }

@@ -2029,5 +2029,6 @@
  "Split an empty, unmapped room into two triangular rooms.": "Einen leeren, nicht zugeordneten Raum in zwei dreieckige Räume teilen.",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Räume mit schrägen Wänden bleiben ohne Zuordnung. Entferne die Trennwand, bevor du Wände oder Einbauten bearbeitest.",
  "Place unlinked furniture precisely inside the selected triangle.": "Platziere nicht verknüpfte Möbel genau im ausgewählten Dreieck.",
- "Furnish this room": "Diesen Raum einrichten"
+ "Furnish this room": "Diesen Raum einrichten",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Ein zeitweises Durchscheinen cyanfarbener Innenkonturen durch die Wände des geschlossenen 3D-Hauses wurde behoben, insbesondere auf kleineren Bildschirmen. Kameraabdeckung, Außenkonturen und Materialien bleiben unverändert."
 }

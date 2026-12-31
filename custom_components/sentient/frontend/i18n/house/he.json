@@ -2811,5 +2811,6 @@
  "Select equipment to see its details.": "בחרו ציוד להצגת הפרטים שלו.",
  "Technical equipment": "ציוד טכני",
  "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "לבית התלת־ממדי נוספו עצמים חדשים, גינות משופעות, פרטי ציוד וכרטיסי קומות, ובתצוגת האנרגיה מופיעים נתוני הרשת והסוללות ומצב ההספק של המכשירים.",
- "Split an empty, unmapped room into two triangular rooms with a real diagonal wall and arrange unlinked furniture inside them. Other wall and fitting edits stay locked until the partition is removed.": "פצלו חדר ריק וללא שיוך לשני חדרים משולשים עם קיר אלכסוני אמיתי וסדרו בהם רהיטים לא מקושרים. עריכות אחרות של קירות ומתקנים קבועים יישארו נעולות עד להסרת המחיצה."
+ "Split an empty, unmapped room into two triangular rooms with a real diagonal wall and arrange unlinked furniture inside them. Other wall and fitting edits stay locked until the partition is removed.": "פצלו חדר ריק וללא שיוך לשני חדרים משולשים עם קיר אלכסוני אמיתי וסדרו בהם רהיטים לא מקושרים. עריכות אחרות של קירות ומתקנים קבועים יישארו נעולות עד להסרת המחיצה.",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "תוקנה הופעה לסירוגין של קווי מתאר פנימיים בצבע ציאן דרך קירות הבית התלת־ממדי הסגור, במיוחד במסכים קטנים יותר, ללא שינוי בכיסוי המצלמות, בקווי המתאר החיצוניים או בחומרים."
 }

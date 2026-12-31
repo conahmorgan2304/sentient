@@ -534,6 +534,7 @@
  "Fine to leave on when everybody goes out",
  "Finished",
  "Fireplace",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.",
  "Fixes: grid import from both Energy dashboard formats, opening the to-do list you name, \"in five minutes\" and \"at midnight\" scheduling, and one-off heating times kept while the heating schedule is off.",
  "Fixes: the voice backup on older Home Assistant versions, safety sensors already going off at start-up are announced, and privacy deletions are saved before they're confirmed.",
  "Flood alert",

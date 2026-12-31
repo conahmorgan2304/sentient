@@ -2,6 +2,8 @@
 
 ## 2.46.1
 
+- **3D exterior rendering:** prevent interior cutaway outlines from showing through closed walls at small scales and oblique angles; keep existing exterior outlines, garden details, cameras and material finishes.
+
 - **3D angled partitions:** split an empty, unmapped rectangular room into two triangular rooms along either diagonal, with measured wall geometry, correct separate finishes, undo/redo and saved layouts. Unlinked decorative furniture can be added, measured, resized, rotated and repainted inside the triangle; the entire footprint must clear its walls. Other geometry and fitting edits remain locked until removal; stairs, mapped devices and openings in angled rooms are not supported yet. Existing rectangular layouts are unchanged.
 
 ## 2.46.0
