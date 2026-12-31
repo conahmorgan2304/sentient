@@ -5,7 +5,20 @@ import pytest
 from homeassistant.helpers import llm
 
 from custom_components.sentient.security_voice import CameraActivityTool, HISTORY_UNVERIFIED, checked_history_reply
-from tests.test_guarded_command_reply import assist  # noqa: F401
+from homeassistant.core import Context
+from tests.test_guarded_command_reply import assist as base_assist  # noqa: F401
+
+
+@pytest.fixture
+async def assist(base_assist, hass_admin_user):
+    turn, *rest = base_assist
+
+    async def signed_turn(*args, **kwargs):
+        kwargs.setdefault("context", Context(user_id=hass_admin_user.id))
+        return await turn(*args, **kwargs)
+
+    return signed_turn, *rest
+
 
 QUESTION = "Was anyone seen on the garden camera this morning?"
 CAMERA = "camera.garden"

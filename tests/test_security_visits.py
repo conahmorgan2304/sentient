@@ -173,7 +173,7 @@ async def test_reviewing_an_incident_on_the_page_reports_the_events_it_marked(ha
     assert rt.security_events.items["ev.ws"]["feedback"]["value"] == "false_positive"
 
 
-async def test_the_voice_can_say_who_has_been_to_a_spot_today(hass):
+async def test_the_voice_can_say_who_has_been_to_a_spot_today(hass, hass_admin_user):
     """14 Nov: fed the rabbits at 12:50 (seven person events in the Garden zone); asked at 13:08, the voice took a
     live picture and said nobody had been. It needs the camera's record, by camera, room or named spot."""
     from homeassistant.helpers import llm
@@ -191,15 +191,15 @@ async def test_the_voice_can_say_who_has_been_to_a_spot_today(hass):
     tool = CameraActivityTool()
     with patch("custom_components.sentient.security_voice._runtime", return_value=rt), \
             patch("custom_components.sentient.security_voice.allowed", return_value=True):
-        out = await tool.async_call(hass, llm.ToolInput(tool_name=tool.name, tool_args={"camera": "the rabbit pen", "hours": 3}), context())
+        out = await tool.async_call(hass, llm.ToolInput(tool_name=tool.name, tool_args={"camera": "the rabbit pen", "hours": 3}), context(hass_admin_user.id))
         assert out["camera"] == "Garden" and out["spot"] == "rabbit pen"
         assert len(out["visits"]) == 1 and out["visits"][0]["seen"] == ["person"] and out["visits"][0]["events"] == 4
         assert out["visits"][0]["zones"] == ["Garden"]
-        out = await tool.async_call(hass, llm.ToolInput(tool_name=tool.name, tool_args={"camera": "garden", "hours": 12}), context())
+        out = await tool.async_call(hass, llm.ToolInput(tool_name=tool.name, tool_args={"camera": "garden", "hours": 12}), context(hass_admin_user.id))
         assert [v["seen"] for v in out["visits"]] == [["person"], ["cat"]]  # newest first, every detection, zone or not
-        out = await tool.async_call(hass, llm.ToolInput(tool_name=tool.name, tool_args={"camera": "garden", "hours": 12, "label": "cat"}), context())
+        out = await tool.async_call(hass, llm.ToolInput(tool_name=tool.name, tool_args={"camera": "garden", "hours": 12, "label": "cat"}), context(hass_admin_user.id))
         assert [v["seen"] for v in out["visits"]] == [["cat"]]
-        assert "error" in await tool.async_call(hass, llm.ToolInput(tool_name=tool.name, tool_args={"camera": "moon"}), context())
+        assert "error" in await tool.async_call(hass, llm.ToolInput(tool_name=tool.name, tool_args={"camera": "moon"}), context(hass_admin_user.id))
 
 
 def test_questions_about_rabbits_and_the_garden_offer_the_camera_record() -> None:
@@ -208,7 +208,7 @@ def test_questions_about_rabbits_and_the_garden_offer_the_camera_record() -> Non
     assert "sentient_camera_activity" in Focus().tools_for("Has anyone fed the rabbits this afternoon?")
 
 
-async def test_camera_history_uses_only_the_configured_source_of_a_shared_name(hass):
+async def test_camera_history_uses_only_the_configured_source_of_a_shared_name(hass, hass_admin_user):
     from homeassistant.helpers import llm
 
     from custom_components.sentient.security_voice import CameraActivityTool
@@ -220,16 +220,16 @@ async def test_camera_history_uses_only_the_configured_source_of_a_shared_name(h
     tool = CameraActivityTool()
     with patch("custom_components.sentient.security_voice._runtime", return_value=rt), \
             patch("custom_components.sentient.security_voice.allowed", return_value=True):
-        out = await tool.async_call(hass, llm.ToolInput(tool_name=tool.name, tool_args={"camera": "garden", "hours": 2}), context())
+        out = await tool.async_call(hass, llm.ToolInput(tool_name=tool.name, tool_args={"camera": "garden", "hours": 2}), context(hass_admin_user.id))
         assert out["camera_id"] == "camera.garden"
         assert out["visits"][0]["event_id"] == "garden.latest"
         denied = await tool.async_call(hass, llm.ToolInput(
             tool_name=tool.name, tool_args={"camera": "camera.garden_secondary", "hours": 2},
-        ), context())
+        ), context(hass_admin_user.id))
         assert denied["reason"] == "camera_not_configured"
 
 
-async def test_camera_history_uses_a_rooms_only_configured_recording(hass):
+async def test_camera_history_uses_a_rooms_only_configured_recording(hass, hass_admin_user):
     from homeassistant.helpers import area_registry as ar, llm
 
     from custom_components.sentient.security_voice import CameraActivityTool
@@ -246,7 +246,7 @@ async def test_camera_history_uses_a_rooms_only_configured_recording(hass):
             patch("custom_components.sentient.security_voice.allowed", return_value=True):
         out = await tool.async_call(hass, llm.ToolInput(
             tool_name=tool.name, tool_args={"camera": "Back Garden", "hours": 2},
-        ), context())
+        ), context(hass_admin_user.id))
     assert out["camera_id"] == "camera.garden"
     assert out["visits"][0]["event_id"] == "garden.latest"
 

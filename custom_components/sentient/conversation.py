@@ -311,8 +311,8 @@ class BackedUpAgent(conversation.ConversationEntity):
         from .conversation_quality import TURN
         from .focus import turn_flags
         from .reliability import action_succeeded, tool_payload
-        from .security_voice import (camera_history_request, checked_calendar_period, named_history_cameras,
-                                     named_history_spots, stated_history_hours)
+        from .security_voice import (HISTORY_UNVERIFIED, camera_history_allowed, camera_history_request,
+                                     checked_calendar_period, named_history_cameras, named_history_spots, stated_history_hours)
         from .voice_actions import POWER_INTENTS, TRACK_INTENTS, acting_results
         from .voice_id import private_history
 
@@ -335,6 +335,23 @@ class BackedUpAgent(conversation.ConversationEntity):
                     "expected_hours": stated_history_hours(question),
                     "requires_calendar_window": checked_calendar_period(question),
                 }
+        async def history_allowed():
+            rt = self._entry.runtime_data
+            if not camera_history_allowed(self.hass, rt, user_input.context, user_input.device_id, user_input.satellite_id):
+                return False
+            if user_id := user_input.context.user_id:
+                user = await self.hass.auth.async_get_user(user_id)
+                if user is None or not user.is_active:
+                    return False
+            return camera_history_allowed(self.hass, self._entry.runtime_data, user_input.context,
+                                          user_input.device_id, user_input.satellite_id)
+
+        # Deny a camera-history request before an external conversation agent can read or see a recorded tool result.
+        if history_required and not await history_allowed():
+            if flags is not None:
+                flags["camera_history_denied"] = True
+            return self._plain_reply(user_input, HISTORY_UNVERIFIED), []
+
         from .conversation_quality import TURN
 
         reflex = (TURN.get(None) or {}).get("reflex")
@@ -555,6 +572,10 @@ class BackedUpAgent(conversation.ConversationEntity):
                 attempt["action_started"] = True  # the provider can fail after Home Assistant has acted
         if (reply := await self._camera_agent_reply(user_input, result)) is not None:
             result = reply
+        if (history_required or (history_results and not (flags or {}).get("camera_reply_text"))) and not await history_allowed():
+            if flags is not None:
+                flags["camera_history_denied"] = True
+            return self._plain_reply(replace(user_input, conversation_id=result.conversation_id), HISTORY_UNVERIFIED), completed
         return result, completed
 
     async def _camera_agent_reply(self, user_input, result=None):
@@ -1684,7 +1705,7 @@ class BackedUpAgent(conversation.ConversationEntity):
         from .selftest import camera_trial
 
         trial = camera_trial(user_input) if synthetic and not explicit else None
-        if (options.get("instant_answers") and not explicit
+        if ((trial or options.get("instant_answers")) and not explicit
                 and (trial or (not synthetic and ((TURN.get(None) or {}).get("assist_pipeline")
                                                   or user_input.context.user_id)))):
             from .security_voice import (HISTORY_UNVERIFIED, rabbit_history_reply, rolling_person_request,
@@ -1881,6 +1902,50 @@ class BackedUpAgent(conversation.ConversationEntity):
             from .selftest import ENGLISH_ASK, pair_trial
 
             asked = user_input.text.removesuffix(" " + ENGLISH_ASK) if synthetic else user_input.text
+            # A guarded read-back is the authoritative spoken question, not
+            # the provider's draft (which may have said "Done" before any
+            # action). Repeat it under the same session, with its existing
+            # expiry and permissions, so the microphone remains open. No
+            # action or new confirmation is prepared by a repeat.
+            if (not (synthetic or cautious or changed_speaker or foreign_session or self._guest())
+                    and options.get(CONF_GUARDED) and scoped_session is not None and not scoped_session.running
+                    and not scoped_session.clarification and not scoped_session.resume_context
+                    and pending_alarm not in getattr(rt, "alarm_confirmations", {})
+                    and all((code or "en").lower().replace("_", "-").split("-")[0] == "en"
+                            for code in (user_input.language, self._reply_language(user_input)))
+                    and SAID.fullmatch(asked) and (pending := scoped_session.pending)
+                    and pending.get("actions") and pending.get("question")
+                    and not voice_id.private_history(rt, user_input.device_id, satellite_id=user_input.satellite_id)):
+                from .behaviour import repeat_question
+                from .sessions import ends_in_question
+
+                async with scoped_session.lock:
+                    if scoped_session.pending is not pending or scoped_session.running:
+                        return self._plain_reply(user_input, "That question is no longer open.")
+                    if retired_session or scoped_session.closed or scoped_session.forgotten:
+                        scoped_session.pending = None
+                        scoped_session.question = ""
+                        return self._plain_reply(user_input, "That question is no longer open.")
+                    question = await repeat_question(
+                        self.hass, scoped_session, user_input.context,
+                        lambda: self._options() is options and self._history_generation() == privacy
+                        and sessions.items.get(scoped_key) is scoped_session and not self._guest()
+                        and not voice_id.private_history(rt, user_input.device_id, satellite_id=user_input.satellite_id),
+                    )
+                    readback = pending["question"]
+                    if not question or not ends_in_question(readback):
+                        if scoped_session.pending is pending:
+                            scoped_session.pending = None
+                            scoped_session.question = ""
+                        return self._reply(user_input, scoped_session, "That question is no longer open.")
+                    scoped_session.question = readback
+                    scoped_session.turn += 1
+                    scoped_session.touched = dt_util.utcnow()
+                    if (brain := getattr(rt, "brain", None)) is not None:
+                        brain.count("local")
+                    if (meta := TURN.get(None)) is not None:
+                        meta["instant"] = True
+                    return self._reply(user_input, scoped_session, readback, True)
             weather_followup = False
             temperature_followup = False
             # Keep the multi-question and room follow-up path behind the same
@@ -2729,6 +2794,26 @@ class BackedUpAgent(conversation.ConversationEntity):
                 if session.pending:
                     session.request_evidence = None
                     session.question = session.pending.get("question") or f"Shall I {session.pending['summary']}?"
+                    if (guarded and session.pending.get("actions") and (draft := spoken_text(result.response))
+                            and draft != session.question):
+                        # Keep the actual read-back, not an unspoken claim of
+                        # completion, even after this short-lived receipt is
+                        # pruned. Only replace this turn's final draft.
+                        from homeassistant.components.conversation.chat_log import DATA_CHAT_LOGS, current_chat_log
+
+                        log = current_chat_log.get()
+                        if log is None or log.conversation_id != session.id:
+                            log = self.hass.data.get(DATA_CHAT_LOGS, {}).get(session.id)
+                        if log is not None:
+                            for index in range(len(log.content) - 1, -1, -1):
+                                item = log.content[index]
+                                if item.role in ('tool_result', 'user'):
+                                    break
+                                if item.role == 'assistant' and item.content == draft:
+                                    log.content[index] = replace(item, content=session.question)
+                                    break
+                        if records := getattr(rt, "conversations", None):
+                            records.amend_said(session.id, [draft], replacement=session.question)
                     return self._reply(user_input, session, session.question, True)
                 if not local_reply and (guarded or opts.get('action_recovery')) and session.last_action is not prior_action_result and session.last_action and session.last_action.get('actions'):
                     from .action_recovery import outcome_text
@@ -3153,8 +3238,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                     return result
         plain = spoken_text(response)
         from .focus import turn_flags
-        from .security_voice import (checked_history_reply, checked_calendar_period, named_history_cameras,
-                                     named_history_spots, stated_history_hours)
+        from .security_voice import (HISTORY_UNVERIFIED, camera_history_allowed, checked_history_reply,
+                                     checked_calendar_period, named_history_cameras, named_history_spots, stated_history_hours)
 
         flags = turn_flags.get() or {}
         # An incidental history lookup cannot supersede a live receipt. Keep
@@ -3174,6 +3259,10 @@ class BackedUpAgent(conversation.ConversationEntity):
                                               required=bool(flags.get("camera_history_required") or
                                                             (history_results and history_scope.get("expected_spots"))),
                                               asked=user_input.text, **history_scope)
+        if (flags.get("camera_history_denied") or ((history_results or flags.get("camera_history_required"))
+                and not camera_history_allowed(self.hass, self._entry.runtime_data, user_input.context,
+                                               user_input.device_id, user_input.satellite_id))):
+            history_reply = HISTORY_UNVERIFIED
         from .voice_receipts import health_claim, recorded_display, screen_claim, system_status, wants_question
         from .sessions import ends_in_question
 

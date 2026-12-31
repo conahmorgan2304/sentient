@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.45.4": [
+        "Camera history follows the existing speaker permissions, repeated confirmations use what was actually said, AI task checks verify provider capabilities, and moving a garden level carries its furniture.",
+    ],
     "2.45.3": [
         "Local door and lock replies, guest-mode questions, device learning and recorded camera history use stricter evidence, and garden camera placement follows the actual level.",
     ],

@@ -141,6 +141,35 @@ def contradicts(message: str, changes: list[Change], all_changes: list[Change] |
     return False
 
 
+_LITERAL_APPLIANCES = frozenset({
+    "washing machine", "washer", "dishwasher", "dryer", "tumble dryer", "kettle",
+    "coffee machine", "bread maker", "robot vacuum", "vacuum cleaner",
+})
+_LITERAL_COMPLETIONS = frozenset({"finished", "completed", "complete", "done", "ready"})
+
+
+def completion_repeat_key(change):
+    """An exact ordinary appliance transition, not an inferred subject or alarm."""
+    if isinstance(change, Told) or not change.entity_id.startswith("sensor."):
+        return None
+    name = _subject_name(change.name)
+    old, new = str(change.old).casefold(), str(change.new).casefold()
+    if name not in _LITERAL_APPLIANCES or old not in _STARTED_STATES or new not in _LITERAL_COMPLETIONS:
+        return None
+    return change.entity_id, change.area, name, old, new
+
+
+def literal_completion(change, message):
+    key = completion_repeat_key(change)
+    if key is None or not isinstance(message, str):
+        return False
+    _, _, name, _, state = key
+    # Only a whole, affirmative, literal completion sentence. A question,
+    # negated phrase, vague message or mixed claim is not proof of this fact.
+    phrase = " ".join(message.casefold().split())
+    return re.fullmatch(rf"(?:the )?{re.escape(name)} (?:has|is) (?:now )?{state}[.!]?", phrase) is not None
+
+
 _DID = re.compile(r"\bi(?:['’]ve| have)\s+(?:just\s+|now\s+|already\s+|also\s+)*(?:switched|turned|put|set|started|opened|"
                   r"closed|shut|popped|got|adjusted|boosted|dimmed|locked|lowered|raised|paused|activated|"
                   r"(?:kept|left)(?!\s+(?:an\s+eye|track|watch|a\s+(?:note|message|reminder))\b))\b|"
@@ -379,6 +408,9 @@ class Noticer:
         # each time ("the kettle's done", "the kettle has finished boiling"), so the said-recently rule keys on what
         # happened, not on the words, and the AI isn't asked again at all.
         self._said_about: dict[tuple[str, str], datetime] = {}
+        # A stricter, short-lived receipt for rechecking a repeat that was
+        # collected *before* the previous successful announcement finished.
+        self._literal_completed: dict[tuple, tuple[datetime, tuple]] = {}
         self._remarks: deque[datetime] = deque(maxlen=50)
         self.decisions: deque[dict[str, Any]] = deque(maxlen=20)
         self._flush_unsub = None
@@ -408,6 +440,7 @@ class Noticer:
     @callback
     def async_stop(self) -> None:
         self._generation += 1
+        self._literal_completed.clear()
         self._held_down.clear()
         self._held_total = 0
         if self._unsub:
@@ -493,6 +526,25 @@ class Noticer:
             self.hass.async_create_task(self.async_consider(changes))
 
     # ----- deciding -------------------------------------------------------------
+    def _completion_stamp(self):
+        return (self._generation, getattr(self.speech, "_privacy_generation", 0),
+                getattr(self.speech, "_guest_generation", 0),
+                getattr(getattr(self.watches, "gate", None), "_generation", None))
+
+    def _already_completed_while_queued(self, changes):
+        if len(changes) != 1:
+            return False  # never hide another topic or explicit automation notice
+        change = changes[0]
+        key = completion_repeat_key(change)
+        receipt = self._literal_completed.get(key) if key is not None else None
+        hours = float(self.options.get(CONF_REMARK_REPEAT_HOURS, DEFAULT_REMARK_REPEAT_HOURS) or 0)
+        if not receipt or not hours:
+            return False
+        when, stamp = receipt
+        age = dt_util.utcnow() - when
+        return (stamp == self._completion_stamp() and change.when <= when
+                and timedelta(0) <= age < timedelta(hours=hours))
+
     def _free_rules(self) -> str | None:
         """Reasons not to even ask the AI."""
         if self.speech.guest_mode:
@@ -570,6 +622,9 @@ class Noticer:
             return record
         if reason := self._free_rules():
             record["result"] = f"skipped: {reason}"
+            return record
+        if self._already_completed_while_queued(changes):
+            record["result"] = "skipped: another remark has already said this"
             return record
         if grouped and not 0 < len(changes) <= MAX_TOPIC_CHANGES:
             record["result"] = "skipped: grouped batch outside change limit"
@@ -685,6 +740,12 @@ class Noticer:
                 self._said_about = {k: t for k, t in self._said_about.items() if now - t < timedelta(hours=24)}
                 for c in selected:
                     self._said_about[(c.entity_id, str(c.new).lower())] = now
+                self._literal_completed = {k: v for k, v in self._literal_completed.items()
+                                           if timedelta(0) <= now - v[0] < timedelta(hours=24)}
+                if (len(selected) == 1 and decision.get("question") is not True and result.reason == "spoken"
+                        and getattr(result, "deliveries", None) and all(r.get("status") == "accepted" for r in result.deliveries)
+                        and literal_completion(selected[0], result.message)):
+                    self._literal_completed[completion_repeat_key(selected[0])] = (now, self._completion_stamp())
                 subjects = {s for c in selected if (s := subject_of(self.hass, c)) and s.startswith("air:")}
                 self.speech.note_subjects(*subjects)
         return record

@@ -11,7 +11,7 @@ from custom_components.sentient.voice_api import IncidentsTool
 from tests.test_security_events import context, event, setup
 
 
-async def test_coverage_distinguishes_historical_and_current_camera_gaps(hass, freezer):
+async def test_coverage_distinguishes_historical_and_current_camera_gaps(hass, freezer, hass_admin_user):
     events, _, rt = setup(hass, security_incidents=True, security_coverage=True,
                           clip_cameras=["camera.garden", "camera.shed", "camera.front", "camera.hidden"])
     incidents = rt.incidents = Incidents(hass, "test", rt.options)
@@ -32,10 +32,10 @@ async def test_coverage_distinguishes_historical_and_current_camera_gaps(hass, f
             patch("custom_components.sentient.security_voice._runtime", return_value=rt), \
             patch("custom_components.sentient.security_voice.async_should_expose",
                   side_effect=lambda h, a, eid: eid not in {"camera.hidden", "binary_sensor.secret"}):
-        result = await IncidentsTool().async_call(hass, llm.ToolInput(tool_name="sentient_incidents", tool_args={}), context())
+        result = await IncidentsTool().async_call(hass, llm.ToolInput(tool_name="sentient_incidents", tool_args={}), context(hass_admin_user.id))
         exact = await SecurityEventTool().async_call(
             hass, llm.ToolInput(tool_name="sentient_security_event",
-                                tool_args={"action": "detail", "event_id": "123.event"}), context()
+                                tool_args={"action": "detail", "event_id": "123.event"}), context(hass_admin_user.id)
         )
         assert "Secret motion" not in str(result) and "camera.hidden" not in str(result)
         report, = result["incidents"]
@@ -58,7 +58,7 @@ async def test_coverage_distinguishes_historical_and_current_camera_gaps(hass, f
         assert all("camera_gaps" not in row for row in incidents.items[0]["evidence"])
 
 
-async def test_incident_voice_tool_omits_grouped_and_replaced_exact_links(hass, tmp_path, aioclient_mock):
+async def test_incident_voice_tool_omits_grouped_and_replaced_exact_links(hass, tmp_path, aioclient_mock, hass_admin_user):
     from custom_components.sentient.frigate_source import camera_source, origin
     from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
     from homeassistant.setup import async_setup_component
@@ -82,7 +82,7 @@ async def test_incident_voice_tool_omits_grouped_and_replaced_exact_links(hass, 
     rt.incidents.add("camera.gate", "Frigate reported person", "event", when=old, event_id="reused")
     tool = IncidentsTool()
     request = llm.ToolInput(tool_name=tool.name, tool_args={})
-    result = await tool.async_call(hass, request, context())
+    result = await tool.async_call(hass, request, context(hass_admin_user.id))
     reported, = result["incidents"]
     clip, exact = reported["evidence"]
     assert clip["event_id"] is None and clip["text"] == "A grouped review."
@@ -95,7 +95,7 @@ async def test_incident_voice_tool_omits_grouped_and_replaced_exact_links(hass, 
         return {}
 
     with patch("custom_components.sentient.security_coverage.describe_coverage", side_effect=hide_during_coverage):
-        result = await tool.async_call(hass, request, context())
+        result = await tool.async_call(hass, request, context(hass_admin_user.id))
     assert all(row["event_id"] is None for row in result["incidents"][0]["evidence"])
     rt.security_events.items["reused"]["zones"] = []
     rt.security_events.options["security_event_hidden_zones"] = []
@@ -103,7 +103,7 @@ async def test_incident_voice_tool_omits_grouped_and_replaced_exact_links(hass, 
     replacement = old + timedelta(seconds=30)
     rt.security_events.ingest(event(id="reused", camera="gate", start_time=replacement.timestamp(),
                                    end_time=replacement.timestamp() + 10))
-    result = await tool.async_call(hass, request, context())
+    result = await tool.async_call(hass, request, context(hass_admin_user.id))
     reported, = result["incidents"]
     assert all(row["event_id"] is None for row in reported["evidence"])
     assert all(row["event_id"] == "reused" for row in incident["evidence"])  # read only

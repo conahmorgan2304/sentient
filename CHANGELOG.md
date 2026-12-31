@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.45.4
+
+- **Local background decisions:** recheck an exact previously delivered single appliance completion at batch dispatch, so a queued repeat within the configured repeat window does not make another paid or local AI request. Preserve held, mixed, ambiguous and explicit automation notices.
+- **Camera history privacy:** enforce the existing signed-in or opted-in speaker rule across provider-assisted camera history, recorded snapshots, incidents and clips; recheck permissions after asynchronous reads. Keep current live camera questions available and discard stale external history receipts.
+- **Voice read-back:** repeat the actual guarded question without another provider round or extending consent, preserve the authoritative spoken answer rather than an unspoken completion draft, and keep expired or revoked confirmations closed.
+- **Setup Doctor:** verify the explicitly selected AI Task is loaded, readable and supports Generate Data, rather than reporting health from a stale state alone.
+- **3D garden:** translate furniture belonging to the actual visible level, and move joined levels with their parent without capturing unrelated objects in an empty recess.
+
 ## 2.45.3
 
 - **Local AI:** compare a bounded subset of complete memory-tagging records against the exact matching ordinary result without shortening primary batches or adding paid requests; keep partial diagnostic evidence separate from serving readiness.

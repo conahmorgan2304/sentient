@@ -123,17 +123,25 @@ def _camera_matches(hass, value, events=None, *, exact_only=False):
     return matches
 
 
+def camera_history_allowed(hass, rt, context, device_id=None, satellite_id=None):
+    """Same history-origin and household privacy policy for native and provider camera reads."""
+    from .door_history import history_origin
+    from .voice_id import private_history
+
+    return (history_origin(rt.options, context, device_id, satellite_id, hass=hass)
+            and not private_history(rt, device_id, satellite_id=satellite_id))
+
+
 def _event_private(rt, context):
-    """Use the same device and satellite restrictions as recorded camera activity."""
+    """Use the same speaker opt-in, device and satellite restrictions as native history."""
     from .conversation_quality import TURN
     from .sessions import current_session
-    from .voice_id import private_history
 
     session = current_session.get()
     satellite = session.owner[1] if (session and session.owner[0] == context.device_id
                                      and session.owner[2] == getattr(context.context, "user_id", None)) else None
     satellite = satellite or (TURN.get(None) or {}).get("history_satellite")
-    return private_history(rt, context.device_id, satellite_id=satellite)
+    return not camera_history_allowed(rt.security_events.hass, rt, context.context, context.device_id, satellite)
 
 
 def _retained_scope(events, row, *, allow_unbound=False):
@@ -1245,8 +1253,6 @@ class CameraActivityTool(_Tool):
         if rt is None:
             return {"error": "Sentient is not loaded"}
         from .sessions import current_session
-        from .voice_id import private_history
-
         from .conversation_quality import TURN
 
         context = llm_context.context
@@ -1257,7 +1263,7 @@ class CameraActivityTool(_Tool):
         satellite = satellite or (TURN.get(None) or {}).get("history_satellite")
 
         def private():
-            return _runtime(hass) is not rt or private_history(rt, device, satellite_id=satellite)
+            return _runtime(hass) is not rt or not camera_history_allowed(hass, rt, context, device, satellite)
 
         if private():
             return {"error": "Camera history is private for this request", "reason": "camera_access"}
@@ -1307,6 +1313,8 @@ class CameraActivityTool(_Tool):
         if camera is None:
             readable = [f"camera.{c}" for c in sorted(configured)
                         if await allowed(hass, llm_context, f"camera.{c}")]
+            if private():
+                return {"error": "Camera history is private for this request", "reason": "camera_access"}
             if not readable:
                 return {"error": "None of the cameras with event records can be read through Assist",
                         "reason": "camera_access", "note": couldnt}

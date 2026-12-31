@@ -2783,5 +2783,7 @@
  "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "続けて尋ねた読み取りはローカルで処理され、Reflexes は誤った対象を拒否し、ローカルAIは適格な比較を安全に待機させ、不規則な庭の構築が高速になります。",
  "Small talk uses less context, memory ranking respects privacy, camera and announcement evidence is checked more precisely, and objects can span joined level garden sections.": "雑談には少ないコンテキストを使い、記憶の順位付けはプライバシーに配慮し、カメラとアナウンスの根拠をより正確に確認し、同じ高さでつながる庭の区画にまたがって物を配置できます。",
  "Follow-up replies, fault sources and camera links are checked more carefully, health summaries can stay local, and the 3D house shows activity without guessing positions.": "追加の応答、障害の発生元、カメラへのリンクをより慎重に検証し、状態の要約はローカルに維持でき、3Dハウスは位置を推測せずに活動を表示します。",
- "Local door and lock replies, guest-mode questions, device learning and recorded camera history use stricter evidence, and garden camera placement follows the actual level.": "ドアと鍵のローカル応答、ゲストモードの質問、デバイス学習、録画されたカメラ履歴はより厳密な証拠を使用し、庭のカメラは実際の高さに配置されます。"
+ "Local door and lock replies, guest-mode questions, device learning and recorded camera history use stricter evidence, and garden camera placement follows the actual level.": "ドアと鍵のローカル応答、ゲストモードの質問、デバイス学習、録画されたカメラ履歴はより厳密な証拠を使用し、庭のカメラは実際の高さに配置されます。",
+ "The selected AI task could not be verified.": "選択したAIタスクを確認できませんでした。",
+ "Camera history follows the existing speaker permissions, repeated confirmations use what was actually said, AI task checks verify provider capabilities, and moving a garden level carries its furniture.": "カメラ履歴は既存のスピーカー権限に従い、確認の繰り返しは実際に話した内容を使用し、AIタスクの診断はプロバイダーの機能を検証し、庭のレベルを移動すると家具も一緒に移動します。"
 }

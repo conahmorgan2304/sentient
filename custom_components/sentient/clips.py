@@ -141,7 +141,8 @@ class Clips:
         return f"media-source://media_source/local/sentient/{name}"
 
     async def async_what_happened(self, camera: str, question: str | None = None, since: float | None = None,
-                                  force: bool = False, event_id: str | None = None) -> dict[str, Any]:
+                                  force: bool = False, event_id: str | None = None, *,
+                                  permitted: Callable[[], bool] | None = None) -> dict[str, Any]:
         """Watch the latest event, unless a valid cached clip summary answers already."""
         stamp = self._stamp()
         rt = self._rt()
@@ -149,10 +150,12 @@ class Clips:
 
         def current() -> bool:
             return (not self._stopped and stamp == self._stamp() and (force or self.enabled)
-                    and camera_source(self.hass, camera) == binding)
+                    and camera_source(self.hass, camera) == binding and (permitted is None or permitted()))
 
         if self._stopped:
             return {"skipped": "event clip review stopped"}
+        if permitted is not None and not permitted():
+            return {"skipped": "event clip access changed"}
         entries = self.hass.config_entries.async_entries("frigate")
         if entries and binding is None:
             return {"error": "the camera's Frigate source could not be verified"}

@@ -179,37 +179,42 @@ def _ai_task_row(hass: HomeAssistant, task: str | None, readable) -> dict[str, s
     """
     fix = "Settings → Brain → choose a working AI task entity."
     default = not task
+    unverified = ("Home Assistant's default AI task could not be verified." if default
+                  else "The selected AI task could not be verified.")
+    preferences = None
+    try:
+        from homeassistant.components.ai_task.const import AITaskEntityFeature, DATA_COMPONENT, DATA_PREFERENCES
+    except ImportError:  # older or incomplete Home Assistant, no verified route
+        if not default or hass.states.async_entity_ids("ai_task"):
+            return _row("AI", "AI task entity", "warn", unverified, fix)
+    else:
+        preferences = hass.data.get(DATA_PREFERENCES)
     if default:
-        try:
-            from homeassistant.components.ai_task.const import AITaskEntityFeature, DATA_COMPONENT, DATA_PREFERENCES
-        except ImportError:  # older or incomplete Home Assistant, no verified preferred route
-            preferences = None
-        else:
-            preferences = hass.data.get(DATA_PREFERENCES)
         if preferences is None or not hasattr(preferences, "gen_data_entity_id"):
             if not hass.states.async_entity_ids("ai_task"):
                 return _row("AI", "AI task entity", "warn", "No AI task entity — cameras, briefings and summaries can't use the AI.",
                             "Add one with your AI integration (Google, OpenAI…), then pick it in Settings → Brain.")
-            return _row("AI", "AI task entity", "warn", "Home Assistant's default AI task could not be verified.", fix)
+            return _row("AI", "AI task entity", "warn", unverified, fix)
         task = preferences.gen_data_entity_id
         if not task:
             if not hass.states.async_entity_ids("ai_task"):
                 return _row("AI", "AI task entity", "warn", "No AI task entity — cameras, briefings and summaries can't use the AI.",
                             "Add one with your AI integration (Google, OpenAI…), then pick it in Settings → Brain.")
             return _row("AI", "AI task entity", "warn", "No default data-generating AI task is selected.", fix)
-        if not isinstance(task, str) or not task.startswith("ai_task.") or not readable(task):
-            return _row("AI", "AI task entity", "warn", "Home Assistant's default AI task could not be verified.", fix)
-        # HA Generate Data resolves the exact preferred entity from the loaded
-        # component and requires the data-generation feature (not images alone).
-        component = hass.data.get(DATA_COMPONENT)
-        getter = getattr(component, "get_entity", None)
-        if not callable(getter):
-            return _row("AI", "AI task entity", "warn", "Home Assistant's default AI task could not be verified.", fix)
-        entity = getter(task)
-        if entity is None:
-            return _row("AI", "AI task entity", "bad", f"{task} isn't available — camera looks, briefings and summaries need it.", fix)
-        if not ((getattr(entity, "supported_features", 0) or 0) & AITaskEntityFeature.GENERATE_DATA):
-            return _row("AI", "AI task entity", "bad", f"{_name(hass, task)} cannot generate data.", fix)
+    if not isinstance(task, str) or not task.startswith("ai_task.") or not readable(task):
+        return _row("AI", "AI task entity", "warn", unverified, fix)
+    # HA Generate Data resolves the exact explicit OR preferred entity from the
+    # loaded component. An image-only task can have a recent activity date,
+    # and an orphaned state can remain after its entity is no longer loaded.
+    component = hass.data.get(DATA_COMPONENT)
+    getter = getattr(component, "get_entity", None)
+    if not callable(getter):
+        return _row("AI", "AI task entity", "warn", unverified, fix)
+    entity = getter(task)
+    if entity is None:
+        return _row("AI", "AI task entity", "bad", f"{task} isn't available — camera looks, briefings and summaries need it.", fix)
+    if not ((getattr(entity, "supported_features", 0) or 0) & AITaskEntityFeature.GENERATE_DATA):
+        return _row("AI", "AI task entity", "bad", f"{_name(hass, task)} cannot generate data.", fix)
     state = hass.states.get(task)
     if state is None or state.state == "unavailable":
         return _row("AI", "AI task entity", "bad", f"{task} isn't available — camera looks, briefings and summaries need it.", fix)

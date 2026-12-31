@@ -17,24 +17,24 @@ from tests.test_reliability import _setup
 from tests.test_security_events import context, setup
 
 
-async def test_a_camera_hidden_from_assist_says_so_and_not_to_guess(hass: HomeAssistant) -> None:
+async def test_a_camera_hidden_from_assist_says_so_and_not_to_guess(hass: HomeAssistant, hass_admin_user) -> None:
     from custom_components.sentient.security_voice import CameraActivityTool
 
     _events, _cache, rt = setup(hass)
     tool = CameraActivityTool()
     with patch("custom_components.sentient.security_voice._runtime", return_value=rt), \
             patch("custom_components.sentient.security_voice.allowed", return_value=False):
-        out = await tool.async_call(hass, llm.ToolInput(tool_name=tool.name, tool_args={"camera": "garden"}), context())
+        out = await tool.async_call(hass, llm.ToolInput(tool_name=tool.name, tool_args={"camera": "garden"}), context(hass_admin_user.id))
         # The response covers both an exposure failure and a denied read without disclosing the camera's name.
         assert out["reason"] == "camera_access" and "not exposed to Assist" in out["error"]
         assert "Garden" not in out["error"]
         assert "don't say nobody" in out["note"]
         # a name it can't place, with no camera it may read: says that, not "which camera?" with nothing to pick
-        out = await tool.async_call(hass, llm.ToolInput(tool_name=tool.name, tool_args={"camera": "moon"}), context())
+        out = await tool.async_call(hass, llm.ToolInput(tool_name=tool.name, tool_args={"camera": "moon"}), context(hass_admin_user.id))
         assert "None of the cameras" in out["error"] and "note" in out
     with patch("custom_components.sentient.security_voice._runtime", return_value=rt), \
             patch("custom_components.sentient.security_voice.allowed", return_value=True):
-        out = await tool.async_call(hass, llm.ToolInput(tool_name=tool.name, tool_args={"camera": "moon"}), context())
+        out = await tool.async_call(hass, llm.ToolInput(tool_name=tool.name, tool_args={"camera": "moon"}), context(hass_admin_user.id))
         assert out["cameras"] == ["camera.garden"] and "note" in out
 
 

@@ -250,7 +250,7 @@ async def test_no_known_cars_no_names(hass: HomeAssistant, spot_camera) -> None:
     assert "whose" not in calls[-1].data["structure"] and "Known household" not in calls[-1].data["instructions"]
 
 
-async def test_event_clip_watched(hass: HomeAssistant, aioclient_mock, tmp_path) -> None:
+async def test_event_clip_watched(hass: HomeAssistant, aioclient_mock, tmp_path, hass_admin_user) -> None:
     from homeassistant.core import ServiceCall, SupportsResponse
 
     hass.config.media_dirs = {"local": str(tmp_path)}
@@ -273,7 +273,10 @@ async def test_event_clip_watched(hass: HomeAssistant, aioclient_mock, tmp_path)
         return {"conversation_id": "x", "data": "A courier left a parcel by the door and went."}
 
     hass.services.async_register("ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY)
-    api = await _api(hass)
+    from homeassistant.core import Context
+
+    api = await llm.async_get_api(hass, DOMAIN, llm.LLMContext(platform="test", context=Context(user_id=hass_admin_user.id),
+                                                              language="en", assistant=None, device_id=None))
     with patch("custom_components.sentient.security_voice.async_should_expose", return_value=True):
         out = await api.async_call_tool(llm.ToolInput(tool_name="sentient_what_happened", tool_args={"camera": "front door"}))
     assert out["what_happened"] == "A courier left a parcel by the door and went."
