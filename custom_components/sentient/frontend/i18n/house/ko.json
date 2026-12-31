@@ -10,6 +10,7 @@
  "Asking why a room was cold now says what the heating was set to, for thermostats that don't report when they're firing.": "방이 왜 추웠는지 물으면, 작동 시점을 알려 주지 않는 온도 조절기의 경우 이제 난방 설정 온도를 알려 줍니다.",
  "Questions about which lights are on now include private rooms, and asking why it was cold in a room also reports the central heating.": "어떤 조명이 켜져 있는지 묻는 질문에 이제 비공개 방도 포함되며, 방이 왜 추웠는지 물으면 중앙난방 상태도 알려 줍니다.",
  "The daily digest could not be verified. The timeline still contains recorded entries.": "일일 요약을 검증할 수 없었습니다. 타임라인에는 기록된 항목이 남아 있습니다.",
+ "When a lookup fails during the self-test, Sentient now records what kind of error it was.": "자체 점검 중 조회가 실패하면 이제 Sentient가 어떤 종류의 오류였는지 기록합니다.",
  "held: said something had finished, but the selected device changes did not establish it": "보류됨: 무언가 완료됐다고 답했지만 선택된 기기의 상태 변화로는 이를 입증할 수 없었습니다",
  "Background AI can practise queued noticing decisions without delaying speech, and the AI usage meter shows which ordinary responses are covered by the background trial.": "백그라운드 AI가 음성 응답을 지연시키지 않고 대기열의 관찰 관련 판단을 연습할 수 있으며, AI 사용량 측정기는 일반 응답 중 어떤 것이 백그라운드 시험 대상인지 표시합니다.",
  "An optional recipient room tracker keeps automatic morning briefings to one nearby speaker, only after a fresh phone or tag room entry corroborated by room activity. Manual briefings remain available.": "선택적 수신자 방 추적 기능은 휴대전화 또는 태그가 최근 방에 들어왔다는 감지가 방의 활동으로 확인된 경우에만 자동 아침 브리핑을 가까운 스피커 한 대로 제한합니다. 수동 브리핑은 계속 사용할 수 있습니다.",

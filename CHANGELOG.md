@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.47.5
+
+- **Self-test:** a failed lookup now records the name of the error Home Assistant reported (never its message), shown beside the tool on the Mind page.
+
 ## 2.47.3
 
 - **Reflexes removed:** they only learnt switch-off requests that local commands already handle, and had learnt nothing. The setting, Mind card and saved counts are deleted on upgrade.
