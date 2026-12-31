@@ -1132,7 +1132,7 @@
           "morning_briefing": "Sekali sehari sebelum tengah hari, di dalam ruangan tempat seseorang berada, segera setelah orang yang ada di rumah melihat mereka bangun (atau, tanpa itu, saat pertama kali seseorang bergerak setelah jam tenang berakhir).",
           "morning_briefing_areas": "Opsional: berikan hanya saat pertama kali seseorang masuk ke salah satu ruangan ini di pagi hari, melalui speaker ruangan itu — bangun, mandi dan berpakaian, lalu dengarkan di dapur atau ruang tamu. Kosong: dimanapun mereka berada.",
           "morning_briefing_quiet": "Mati: seseorang yang bangun sebelum jam tenang berakhir mendapatkan pengarahan setelah mereka selesai, pertama kali mereka terlihat bergerak (di ruang pengarahan pagi, jika dipilih), dan apa pun yang disimpan semalaman dimasukkan ke dalamnya. Aktif: diberikan segera setelah mereka terlihat, bahkan di jam tenang, hanya melalui speaker ruangan tersebut.",
-          "morning_briefing_tracker": "Opsional: pilih pelacak ruangan yang dikonfigurasi untuk penerima yang dimaksud. Ringkasan pagi otomatis menunggu laporan pelacak terbaru dan aktivitas di ruangan yang sama (serta ruangan ringkasan pagi yang dipilih, jika ditetapkan). Ini menunjukkan ponsel atau tag, bukan bukti siapa yang hadir. Kosong: ringkasan rumah tangga seperti biasa."
+          "morning_briefing_tracker": "Opsional: pilih pelacak ruangan yang telah dikonfigurasi untuk penerima yang dituju. Ringkasan pagi otomatis menunggu perpindahan nyata dari ruangan lain yang diketahui ke ruangan yang memenuhi syarat dengan aktivitas terbaru di sana. Pelacak menunjukkan ponsel atau tag, bukan bukti siapa yang hadir. Kosong: ringkasan rumah tangga seperti biasa."
         }
       }
     },

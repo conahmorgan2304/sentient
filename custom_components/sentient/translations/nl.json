@@ -1132,7 +1132,7 @@
           "morning_briefing": "Eén keer per dag vóór de middag, in de kamer waar iemand is, zodra het huis ziet dat die op is (of, zonder dat, de eerste keer dat iemand beweegt nadat de stille uren voorbij zijn).",
           "morning_briefing_areas": "Optioneel: alleen geven de eerste keer dat iemand 's ochtends een van deze kamers binnenkomt, op de speaker van die kamer — opstaan, wassen en aankleden, en het dan in de keuken of woonkamer horen. Leeg: waar ze ook zijn.",
           "morning_briefing_quiet": "Uit: iemand die op is voordat de stille uren voorbij zijn, krijgt de samenvatting zodra ze voorbij zijn, de eerste keer dat die in beweging wordt gezien (in de kamers voor de ochtendsamenvatting, indien gekozen), en alles wat 's nachts is bewaard, wordt erin verwerkt. Aan: die wordt gegeven zodra iemand op wordt gezien, zelfs tijdens stille uren, alleen op de speaker van die kamer.",
-          "morning_briefing_tracker": "Optioneel: kies de ingestelde kamertracker van de beoogde ontvanger. De automatische ochtendbriefing wacht op een recent trackerrapport en activiteit in dezelfde kamer (die ook een gekozen ochtendbriefingkamer moet zijn, als die zijn ingesteld). Dit geeft de telefoon of tag aan, geen bewijs van wie aanwezig is. Leeg: de gebruikelijke briefing voor het huishouden."
+          "morning_briefing_tracker": "Optioneel: kies de ingestelde kamertracker van de beoogde ontvanger. De automatische ochtendbriefing wacht op een daadwerkelijke overgang vanuit een andere bekende kamer naar een geschikte kamer met recente activiteit daar. De tracker geeft de telefoon of tag aan, niet het bewijs wie aanwezig is. Leeg: de gebruikelijke briefing voor het huishouden."
         }
       }
     },

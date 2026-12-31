@@ -1132,7 +1132,7 @@
           "morning_briefing": "O dată pe zi înainte de prânz, în cameră e cineva înăuntru, de îndată ce casa îi vede sus și în jur (sau, fără asta, prima dată când cineva se mișcă după terminarea orelor de liniște).",
           "morning_briefing_areas": "Opțional: dă-l doar prima dată când cineva intră în una dintre aceste camere dimineața, pe difuzorul camerei respective — ridică-te, spală-te și îmbracă-te, apoi auzi-l în bucătărie sau în sufragerie. Gol: oriunde s-ar afla.",
           "morning_briefing_quiet": "Dezactivat: cineva treaz înainte de sfârşitul orelor de linişte primeşte informaţia odată ce s-a terminat, prima dată când este văzut în mişcare (în sălile de informare de dimineaţă, dacă este ales), şi orice lucru păstrat peste noapte este pliat în el. Pornit: este dat de îndată ce sunt văzuți sus, chiar și în orele de liniște, doar pe difuzorul acelei camere.",
-          "morning_briefing_tracker": "Opțional: alegeți dispozitivul de urmărire a camerei configurat pentru destinatarul vizat. Informarea automată de dimineață așteaptă un raport recent al dispozitivului și activitate în aceeași cameră (care trebuie să fie și o cameră aleasă pentru informarea de dimineață, dacă este setată). Aceasta indică telefonul sau eticheta, nu dovedește cine este prezent. Gol: informarea obișnuită a gospodăriei."
+          "morning_briefing_tracker": "Opțional: alegeți dispozitivul de urmărire pe camere configurat pentru destinatarul vizat. Informarea automată de dimineață așteaptă o trecere reală dintr-o altă cameră cunoscută într-o cameră eligibilă cu activitate recentă. Dispozitivul indică telefonul sau eticheta de localizare, nu dovedește cine este prezent. Necompletat: informarea obișnuită a locuinței."
         }
       }
     },

@@ -2,7 +2,7 @@
 
 ## 2.46.2
 
-- **Morning briefings:** choose an optional recipient room tracker instead of any household motion; require a recent phone or tag report and matching room activity. Recheck the single intended speaker and eligibility before speaking, without rerouting to another room. Manual and separately scheduled briefings retain their existing behaviour.
+- **Morning briefings:** choose an optional recipient room tracker instead of any household motion; require an actual fresh room-to-room phone or tag transition and matching activity in the entered room. Recheck the single intended speaker and eligibility before speaking, without rerouting to another room. Manual and separately scheduled briefings retain their existing behaviour.
 
 ## 2.46.1
 

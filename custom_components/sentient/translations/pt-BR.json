@@ -1132,7 +1132,7 @@
           "morning_briefing": "Uma vez por dia, antes do meio-dia, no quarto em que alguém está, assim que a casa o vê acordado (ou, sem isso, na primeira vez que alguém se muda após o término do horário de silêncio).",
           "morning_briefing_areas": "Opcional: dê-o apenas na primeira vez que alguém entrar em uma dessas salas pela manhã, no alto-falante daquela sala — levante-se, lave-se e vista-se, depois ouça na cozinha ou na sala. Vazio: onde quer que estejam.",
           "morning_briefing_quiet": "Desligado: alguém que está acordado antes do final do horário de silêncio recebe o briefing assim que termina, na primeira vez que é visto em movimento (nas salas de briefing matinais, se escolhido), e qualquer coisa mantida durante a noite é dobrada nele. Ativado: é dado assim que eles são vistos, mesmo em horários silenciosos, apenas no alto-falante daquela sala.",
-          "morning_briefing_tracker": "Opcional: escolha o rastreador de cômodo configurado para o destinatário pretendido. O briefing matinal automático aguarda um relatório recente do rastreador e atividade no mesmo cômodo (que também deve ser um cômodo escolhido para o briefing, se definido). Isso indica o celular ou a etiqueta, não prova quem está presente. Vazio: o briefing habitual da casa."
+          "morning_briefing_tracker": "Opcional: escolha o rastreador de cômodo configurado para o destinatário pretendido. O resumo matinal automático aguarda uma mudança real de outro cômodo conhecido para um cômodo elegível com atividade recente. O rastreador indica o celular ou a etiqueta, não comprova quem está presente. Vazio: o resumo habitual da casa."
         }
       }
     },

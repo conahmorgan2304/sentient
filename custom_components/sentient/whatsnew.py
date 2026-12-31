@@ -16,7 +16,7 @@ from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
     "2.46.2": [
-        "An optional recipient room tracker keeps automatic morning briefings to one nearby speaker, with fresh phone or tag evidence and room activity. Manual briefings remain available.",
+        "An optional recipient room tracker keeps automatic morning briefings to one nearby speaker, only after a fresh phone or tag room entry corroborated by room activity. Manual briefings remain available.",
     ],
     "2.46.1": [
         "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.",

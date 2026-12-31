@@ -1132,7 +1132,7 @@
           "morning_briefing": "Günde bir kez, öğleden önce, ev onları görür görmez birisinin bulunduğu odada (ya da bu olmadan, sessiz saatlerin bitiminden sonra ilk kez birisi hareket ettiğinde).",
           "morning_briefing_areas": "İsteğe bağlı: Bu sesi yalnızca sabahları birisi bu odalardan birine ilk kez geldiğinde odanın hoparlöründen verin — kalkın, yıkanın ve giyinin, ardından mutfakta veya oturma odasında dinleyin. Boş: nerede olurlarsa olsunlar.",
           "morning_briefing_quiet": "Kapalı: Sessiz saatlerin bitiminden önce ayağa kalkan biri brifingi, brifing bittiğinde, ilk kez hareket ederken görüldüğünde alır (eğer seçilmişse, sabah brifing odalarında) ve gece boyunca saklanan her şey bunun içine katlanır. Açık: Sessiz saatlerde bile, görüldükleri anda yalnızca o odanın hoparlöründen verilir.",
-          "morning_briefing_tracker": "İsteğe bağlı: hedeflenen alıcının yapılandırılmış oda takipçisini seçin. Otomatik sabah brifingi, yakın tarihli takipçi raporunu ve aynı odada etkinliği bekler (sabah brifingi için oda seçildiyse bu odanın da seçilenlerden biri olması gerekir). Bu, telefonu veya etiketi gösterir; kimin orada olduğunun kanıtı değildir. Boş: olağan ev brifingi."
+          "morning_briefing_tracker": "İsteğe bağlı: hedef alıcının yapılandırılmış oda takip cihazını seçin. Otomatik sabah özeti, başka bir bilinen odadan orada yakın zamanda etkinlik olan uygun bir odaya gerçek bir geçişi bekler. Takip cihazı telefonu veya etiketi belirtir, kimin orada olduğunu kanıtlamaz. Boş: evin normal özeti."
         }
       }
     },

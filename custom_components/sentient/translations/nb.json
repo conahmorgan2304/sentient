@@ -1132,7 +1132,7 @@
           "morning_briefing": "En gang om dagen før middag, i rommet noen er i, så snart huset ser dem opp og går (eller uten det, første gang noen flytter etter stille timer slutt).",
           "morning_briefing_areas": "Valgfritt: gi det bare første gang noen kommer inn i et av disse rommene om morgenen, på det rommets høyttaler — stå opp, vask og kle deg, og hør det på kjøkkenet eller stuen. Tomme: uansett hvor de er.",
           "morning_briefing_quiet": "Av: noen som er på farten før stille timer slutter, får orienteringen når de er over, første gang de blir sett i bevegelse (i morgenbriefingrommene, hvis valgt), og alt som holdes over natten brettes inn i det. På: den gis så snart de blir sett opp, selv i stille timer, på akkurat det rommets høyttaler.",
-          "morning_briefing_tracker": "Valgfritt: velg den tiltenkte mottakerens konfigurerte romsporer. Den automatiske morgenbriefingen venter på en nylig sporingsrapport og aktivitet i samme rom (som også må være et valgt rom for morgenbriefing, hvis angitt). Dette angir telefonen eller brikken, ikke bevis på hvem som er til stede. Tomt: den vanlige briefingen for husstanden."
+          "morning_briefing_tracker": "Valgfritt: velg den tiltenkte mottakerens konfigurerte romsporer. Den automatiske morgenbriefingen venter på en reell overgang fra et annet kjent rom til et egnet rom med nylig aktivitet. Sporeren viser telefonen eller brikken, ikke bevis på hvem som er til stede. Tomt: husstandens vanlige briefing."
         }
       }
     },

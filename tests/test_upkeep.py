@@ -611,6 +611,16 @@ async def test_personal_morning_briefing_requires_selected_tracker_and_same_room
     assert not said and not calls
     hass.states.async_set("sensor.person_a_room", "Kitchen", {"area_id": kitchen.id})
     await hass.async_block_till_done(wait_background_tasks=True)
+    assert not said and not calls  # reconnect is not entry
+    # Partner motion while our tag is stationary must not trigger it.
+    for _ in range(2):
+        hass.states.async_set("binary_sensor.kitchen_motion", "off", {"device_class": "motion"})
+        hass.states.async_set("binary_sensor.kitchen_motion", "on", {"device_class": "motion"})
+        await hass.async_block_till_done(wait_background_tasks=True)
+    assert not said and not calls
+    hass.states.async_set("sensor.person_a_room", "Living room", {"area_id": lounge.id})
+    hass.states.async_set("sensor.person_a_room", "Kitchen", {"area_id": kitchen.id})
+    await hass.async_block_till_done(wait_background_tasks=True)
     assert len(said) == 1 and said[0].data["entity_id"] == ["assist_satellite.kitchen"]
     hass.states.async_set("binary_sensor.kitchen_motion", "off", {"device_class": "motion"})
     hass.states.async_set("binary_sensor.kitchen_motion", "on", {"device_class": "motion"})
@@ -665,7 +675,7 @@ async def test_personal_morning_briefing_disabled_while_generation_waits(hass, f
     hass.states.async_set("binary_sensor.kitchen_motion", "on", {"device_class": "motion"})
     await hass.async_block_till_done(wait_background_tasks=True)
     assert not said
-    assert not rt.upkeep._told
+    assert not rt.upkeep._told and rt.upkeep._morning_day is None
 
 
 async def test_personal_morning_briefing_no_fallback_when_intended_speaker_unavailable(hass, freezer):
@@ -680,4 +690,47 @@ async def test_personal_morning_briefing_no_fallback_when_intended_speaker_unava
     hass.states.async_set("sensor.person_a_room", "Kitchen", {"area_id": kitchen.id})
     hass.states.async_set("binary_sensor.kitchen_motion", "on", {"device_class": "motion"})
     await hass.async_block_till_done(wait_background_tasks=True)
-    assert not said and not rt.upkeep._told
+    assert not said and not rt.upkeep._told and rt.upkeep._morning_day is None
+
+async def test_personal_morning_entry_expires_even_if_tracker_keeps_reporting(hass, freezer):
+    rt, kitchen, lounge = await _personal_briefing_setup(hass, freezer)
+    calls = _ai(hass, "Morning. It's raining.")
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    hass.states.async_set("sensor.person_a_room", "Kitchen", {"area_id": kitchen.id})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    freezer.tick(timedelta(minutes=2))
+    # A continuous report is not a change of rooms.
+    hass.states.async_set("sensor.person_a_room", "Kitchen", {"area_id": kitchen.id, "rssi": -45})
+    hass.states.async_set("binary_sensor.kitchen_motion", "on", {"device_class": "motion"})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert not said and not calls
+    hass.states.async_set("binary_sensor.kitchen_motion", "off", {"device_class": "motion"})
+    freezer.tick(timedelta(minutes=2))
+    hass.states.async_set("sensor.person_a_room", "Living room", {"area_id": lounge.id})
+    hass.states.async_set("sensor.person_a_room", "Kitchen", {"area_id": kitchen.id})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert not said  # no new corroboration yet
+    hass.states.async_set("binary_sensor.kitchen_motion", "on", {"device_class": "motion"})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert len(said) == 1
+
+async def test_personal_morning_entry_after_restart_requires_new_room_transition(hass, freezer):
+    from homeassistant.util import dt as dt_util
+
+    rt, kitchen, lounge = await _personal_briefing_setup(hass, freezer)
+    hass.states.async_set("sensor.person_a_room", "Kitchen", {"area_id": kitchen.id})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    # Recreate the runtime's own start state; no candidate may survive a restart.
+    rt.upkeep.async_stop()
+    rt.upkeep.async_start()
+    await hass.async_block_till_done(wait_background_tasks=True)
+    calls = _ai(hass, "Morning. It's raining.")
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    hass.states.async_set("binary_sensor.kitchen_motion", "on", {"device_class": "motion"})
+    rt.upkeep._maybe_briefing(rt, dt_util.utcnow())
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert not said and not calls
+    hass.states.async_set("sensor.person_a_room", "Living room", {"area_id": lounge.id})
+    hass.states.async_set("sensor.person_a_room", "Kitchen", {"area_id": kitchen.id})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert len(said) == 1 and rt.upkeep._morning_day == dt_util.now().date().isoformat()
