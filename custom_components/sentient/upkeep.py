@@ -614,6 +614,57 @@ def last_briefing(rt: Any) -> str | None:
 
 
 TAG_BATCH = 40  # memories given related words in one night's call
+_TAG_PROMPT = (
+    "For each household memory below (id: text), give up to eight single everyday words someone might use "
+    "when asking about it that are NOT already in the text: synonyms, casual words, the kind of thing it "
+    "is (\"kettle\" → brew, tea, cuppa, drink; \"bins\" → rubbish, refuse, collection, wheelie). British "
+    "English. No names of people unless the text names them. One line per memory: 'id: word, word, word'.\n\n"
+)
+
+
+def tag_prompt(texts):
+    return _TAG_PROMPT + "\n".join(f"{mid}: {text}" for mid, text in texts.items())
+
+
+def tag_diagnostic_subset(texts, owner, data, result, hint):
+    """Reuse exact primary rows for a bounded local diagnostic, not readiness.
+
+    The primary must have answered all original records in the existing
+    strict format. The same source records and wrappers, with complete
+    lines removed, form the smaller local task. Never manufacture missing
+    primary lines, truncate a memory, or alter the ordinary tag result.
+    """
+    from .ai import JSON_ONLY
+    from .background_fixtures import configured_candidate
+    from .background_trial import MAX_PROMPT
+    from .outside import QUOTED_RULE
+
+    if owner is None:
+        return None
+    if not tag_evidence_check(texts)(result):
+        return "invalid_reference"
+    candidate = configured_candidate(owner)
+    if not candidate:
+        return None
+    st = owner.hass.states.get(candidate)
+    if st is None or st.state in ("unknown", "unavailable") or st.attributes.get("restored"):
+        return "alternative_unavailable"
+    suffix = "\n\n" + QUOTED_RULE + "\n\n" + JSON_ONLY
+    if data.get("instructions") != tag_prompt(texts) + suffix:
+        return None  # do not discard any other caller's instructions
+    used = len(_TAG_PROMPT) + len(suffix) + len(hint) + 1
+    subset = {}
+    for mid, text in texts.items():
+        cost = len(f"{mid}: {text}") + bool(subset)
+        if used + cost > MAX_PROMPT:
+            continue  # an oversized record must not block a smaller complete row
+        subset[mid] = text
+        used += cost
+    if not subset or len(subset) == len(texts):
+        return None
+    rows = {line.partition(":")[0].strip(): line for line in result["tags"].splitlines() if line.strip()}
+    reference = {"tags": "\n".join(rows[mid] for mid in subset)}
+    return tag_prompt(subset) + suffix, reference, tag_evidence_check(subset)
 DIGEST_REUSE_SECONDS = 60  # only a brief repeat of the exact retained evidence
 
 
@@ -1024,17 +1075,14 @@ class Upkeep:
         def evidence_current():
             return current() and all(source_unchanged(mid) for mid in records)
 
-        listing = "\n".join(f"{mid}: {text}" for mid, text in texts.items())
-        guard = (evidence_check("related words for memories", tag_evidence_check(texts), current=evidence_current)
+        guard = (evidence_check("related words for memories", tag_evidence_check(texts), current=evidence_current,
+                                tag_subset=lambda data, result, hint: tag_diagnostic_subset(
+                                    texts, getattr(rt, "ai", None), data, result, hint))
                  if rt.options.get(CONF_BACKGROUND_TRIAL) else nullcontext())
         with guard:
             reply = await self._ai(
                 "Sentient: related words for memories",
-                "For each household memory below (id: text), give up to eight single everyday words someone might use "
-                "when asking about it that are NOT already in the text: synonyms, casual words, the kind of thing it "
-                "is (\"kettle\" → brew, tea, cuppa, drink; \"bins\" → rubbish, refuse, collection, wheelie). British "
-                "English. No names of people unless the text names them. One line per memory: 'id: word, word, word'.\n\n"
-                + listing,
+                tag_prompt(texts),
                 {"tags": {"description": "Lines of 'id: word, word'", "required": True,
                           "selector": {"text": {"multiline": True}}}},
                 "upkeep",

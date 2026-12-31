@@ -902,6 +902,7 @@
  "Local answers, room-aware clarification and self-tests use more reliable evidence.",
  "Local candidate",
  "Local commands can skip the Voice Recognition conversation adapter.",
+ "Local door and lock replies, guest-mode questions, device learning and recorded camera history use stricter evidence, and garden camera placement follows the actual level.",
  "Local floor and window questions use more reliable evidence.",
  "Local humidity comparisons use verified room readings.",
  "Local path configured (not tested)",

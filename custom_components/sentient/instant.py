@@ -43,6 +43,24 @@ OUTSIDE = re.compile(r"^\s*(?:what(?:'s| is) the (?:temperature|temp)|how (?:col
                      r"(?: (?:now|today|right now))?\s*\??\s*$", re.I)
 STATE = re.compile(r"^\s*(?:is|are) (?:the )?(?P<name>[\w' -]{2,40}?) (?:still |currently )?(?P<want>on|off|open|closed|shut|"
                    r"locked|unlocked)(?: (?:now|right now|at the moment))?\s*[?.!]?\s*$", re.I)
+# This is a request for one recorded state, not a choice of device or action.
+# Only the two complementary aperture or bolt states form a valid pair.
+CONTACT_CHOICE = re.compile(
+    r"^(?:is|are) (?:the )?(?P<name>[\w' -]{2,40}?) (?:currently )?"
+    r"(?P<want>open|closed|shut|locked|unlocked) or (?P<other>open|closed|shut|locked|unlocked)"
+    r"(?: (?:now|right now|at the moment))?[?.!]?$", re.I,
+)
+
+
+def contact_choice(text: str):
+    match = CONTACT_CHOICE.fullmatch(text)
+    if match and {match["want"].casefold(), match["other"].casefold()} in (
+        {"open", "closed"}, {"open", "shut"}, {"locked", "unlocked"},
+    ):
+        return match
+    return None
+
+
 ROOM_TEMP = re.compile(r"^\s*(?:what(?:'s| is) the (?:temperature|temp) in (?:the )?(?P<a>[\w' -]{2,30}?)|how (?:warm|cold|hot) "
                        r"is (?:it in )?(?:the )?(?P<b>[\w' -]{2,30}?))(?: (?:now|right now))?\s*\??\s*$", re.I)
 CALENDAR = re.compile(r"^\s*(?:(?P<past>what was on)|what(?:['’]s| is) on|(?:have|has) (?:i|we) got anything(?: on)?|do (?:i|we) have anything(?: on)?|"
@@ -757,7 +775,8 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
             return None
         if english and not guest and (m := SAID.match(text)):
             return _said(hass, rt, device_id, last_reply, bool(m["did"]))
-        if m := _POWER_AFTER_ROOM.fullmatch(text) or STATE.fullmatch(text):
+        choice = contact_choice(text) if english else None
+        if m := choice or _POWER_AFTER_ROOM.fullmatch(text) or STATE.fullmatch(text):
             want = m.group("want").casefold()
             if language and language.lower().split("-")[0] != "en":
                 from .phrases import async_load
@@ -775,7 +794,7 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
                 allow_private_contact = (not guest and not private_history(rt, device_id, satellite_id=satellite_id)
                                          and history_origin(options, context, device_id, satellite_id, hass=hass))
                 return opening_answer(hass, rt, m.group("name"), want, readable, language,
-                                      allow_private_contact=allow_private_contact)
+                                      allow_private_contact=allow_private_contact, either=choice is not None)
             st = _one_entity(hass, rt, m.group("name"), m.groupdict().get("room"))
             if st is None or not readable(st.entity_id):
                 return None

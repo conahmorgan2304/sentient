@@ -609,7 +609,7 @@ async def test_legacy_learning_store_preserves_data_and_adds_only_aggregate_deta
     with patch.object(reflexes, '_now', lambda: clock.now):
         shadow = reflexes.Reflexes(hass, 'entry')
         await shadow.async_load()
-        assert shadow.learned[('study', 'existing-hash')] == (LAMP, clock.now - 30)
+        assert shadow.learned[('study', 'existing-hash')] == reflexes.Receipt(LAMP, clock.now - 30)
         assert shadow.summary()['eligibility']['verified'] == 4
         assert shadow.summary()['eligibility']['unsupported'] == 2
         assert shadow.summary()['details'] == dict.fromkeys(reflexes.DETAILS, 0)
@@ -692,3 +692,109 @@ async def test_unbound_reflex_checks_explicit_device_kind_and_room(hass, assist,
     assert shadow.eligibility["verified"] == int(should_learn)
     assert shadow.eligibility["unsupported"] == int(not should_learn)
     assert shadow.details["wrong_target"] == int(not should_learn)
+
+
+@pytest.mark.parametrize("change", ["unchanged", "pending_replaced", "learned_replaced", "learned_moved"])
+async def test_real_reflex_agreement_requires_the_same_registered_device(hass, assist, change):
+    """A successful new command is not evidence that a learned physical target stayed the same."""
+    from homeassistant.helpers import entity_registry
+
+    turn, _, calls, _, expose, rt = assist
+    device, satellite = _room(hass, "Study")
+    lounge, _ = _room(hass, "Lounge")
+    room_id = device_registry.async_get(hass).async_get(device).area_id
+    other_id = device_registry.async_get(hass).async_get(lounge).area_id
+    entities = entity_registry.async_get(hass)
+    hass.states.async_remove(LAMP)
+    original = entities.async_get_or_create("light", "test", "original-lamp", suggested_object_id="desk_lamp")
+    assert original.entity_id == LAMP
+    entities.async_update_entity(LAMP, area_id=room_id)
+    expose(LAMP, NAME)
+    hass.states.async_set(LAMP, "on", {"friendly_name": NAME})
+    words = "Kill the Desk Lamp please"
+    shadow = reflexes.of(rt)
+    clock = SimpleNamespace(now=1_000_000.0)
+    with patch.object(reflexes, "_now", lambda: clock.now):
+        await turn(words, [power(LAMP, "turn_off")], "The desk lamp is off.", device=device, satellite=satellite)
+        assert shadow.summary()["pending"] == 1
+        if change != "pending_replaced":
+            clock.now += reflexes.CORRECTION_WINDOW + 1
+            assert shadow.summary()["learned"] == 1
+        if change.endswith("replaced"):
+            entities.async_remove(LAMP)
+            hass.states.async_remove(LAMP)
+            replaced = entities.async_get_or_create("light", "test", "new-lamp", suggested_object_id="desk_lamp")
+            if replaced.entity_id != LAMP:
+                replaced = entities.async_update_entity(replaced.entity_id, new_entity_id=LAMP)
+            assert replaced.entity_id == LAMP and replaced.id != original.id
+            entities.async_update_entity(LAMP, area_id=room_id)
+            expose(LAMP, NAME)
+        elif change == "learned_moved":
+            entities.async_update_entity(LAMP, area_id=other_id)
+        if change == "pending_replaced":
+            clock.now += reflexes.CORRECTION_WINDOW + 1
+        hass.states.async_set(LAMP, "on", {"friendly_name": NAME})
+        await turn(words, [power(LAMP, "turn_off")], "The desk lamp is off.", device=device, satellite=satellite)
+        assert len(calls) == 2 and hass.states.get(LAMP).state == "off"
+        if change == "unchanged":
+            assert totals(shadow.summary()) == {"learned": 1, "would_match": 1, "agreed": 1}
+        else:
+            assert totals(shadow.summary()) == {"learned": 0, "would_match": 0, "agreed": 0}
+            assert shadow.summary()["pending"] == 1  # new evidence, not inherited permission
+
+
+async def test_real_reflex_does_not_learn_when_registry_identity_changes_during_dispatch(hass, assist):
+    from homeassistant.helpers import entity_registry
+
+    turn, _, calls, _, expose, rt = assist
+    device, satellite = _room(hass, "Study")
+    entities = entity_registry.async_get(hass)
+    hass.states.async_remove(LAMP)
+    entry = entities.async_get_or_create("light", "test", "original-lamp", suggested_object_id="desk_lamp")
+    assert entry.entity_id == LAMP
+    expose(LAMP, NAME)
+    hass.states.async_set(LAMP, "on", {"friendly_name": NAME})
+
+    async def change(call):
+        calls.append(call)
+        hass.states.async_set(LAMP, "off", {"friendly_name": NAME}, context=call.context)
+        # Integration rebinds the registry ID while this service is in flight.
+        entities.async_update_entity(LAMP, new_unique_id="replacement-lamp")
+
+    hass.services.async_register("light", "turn_off", change)
+    await turn("Kill the Desk Lamp please", [power(LAMP, "turn_off")], "The desk lamp is off.",
+               device=device, satellite=satellite)
+    assert len(calls) == 1 and hass.states.get(LAMP).state == "off"
+    shadow = reflexes.of(rt)
+    assert shadow.summary()["pending"] == shadow.summary()["learned"] == 0
+    assert shadow.eligibility["verified"] == 0 and shadow.details["wrong_target"] == 1
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+async def test_registered_reflex_source_is_durable_and_legacy_evidence_is_not_promoted(hass, hass_storage, freezer, legacy):
+    from homeassistant.helpers import entity_registry
+
+    entities = entity_registry.async_get(hass)
+    entity = entities.async_get_or_create("light", "test", "private-device-identifier", suggested_object_id="desk_lamp")
+    assert entity.entity_id == LAMP
+    shadow = reflexes.Reflexes(hass, "entry")
+    with patch.object(reflexes, "_now", lambda: freezer.time_to_freeze.timestamp()):
+        await shadow.async_load()
+        _verified(shadow, "Kill the desk lamp", LAMP)
+        freezer.tick(timedelta(seconds=reflexes.CORRECTION_WINDOW + 1))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+        await _flush(hass, freezer)
+        stored = hass_storage["sentient.entry.reflexes"]["data"]
+        assert len(stored["learned"][0]["source"]) == 64
+        assert "private-device-identifier" not in repr(stored)
+        if legacy:
+            del stored["learned"][0]["source"]
+        again = reflexes.Reflexes(hass, "entry")
+        await again.async_load()
+        assert again.summary()["learned"] == int(not legacy)
+        assert again.summary()["eligibility"]["verified"] == 1  # operational history is retained
+        entities.async_update_entity(LAMP, new_unique_id="different-device")
+        assert again.summary()["learned"] == 0
+        shadow.async_stop()
+        again.async_stop()

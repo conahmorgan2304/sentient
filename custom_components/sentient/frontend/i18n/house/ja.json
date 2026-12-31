@@ -2782,5 +2782,6 @@
  "Identical household memories are tidied locally, uncertain matches are reviewed, and camera descriptions respect the exact requested time window.": "同一の家庭の記憶はローカルで整理され、不確かな一致は確認され、カメラの説明は指定された時間範囲を正確に守ります。",
  "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "続けて尋ねた読み取りはローカルで処理され、Reflexes は誤った対象を拒否し、ローカルAIは適格な比較を安全に待機させ、不規則な庭の構築が高速になります。",
  "Small talk uses less context, memory ranking respects privacy, camera and announcement evidence is checked more precisely, and objects can span joined level garden sections.": "雑談には少ないコンテキストを使い、記憶の順位付けはプライバシーに配慮し、カメラとアナウンスの根拠をより正確に確認し、同じ高さでつながる庭の区画にまたがって物を配置できます。",
- "Follow-up replies, fault sources and camera links are checked more carefully, health summaries can stay local, and the 3D house shows activity without guessing positions.": "追加の応答、障害の発生元、カメラへのリンクをより慎重に検証し、状態の要約はローカルに維持でき、3Dハウスは位置を推測せずに活動を表示します。"
+ "Follow-up replies, fault sources and camera links are checked more carefully, health summaries can stay local, and the 3D house shows activity without guessing positions.": "追加の応答、障害の発生元、カメラへのリンクをより慎重に検証し、状態の要約はローカルに維持でき、3Dハウスは位置を推測せずに活動を表示します。",
+ "Local door and lock replies, guest-mode questions, device learning and recorded camera history use stricter evidence, and garden camera placement follows the actual level.": "ドアと鍵のローカル応答、ゲストモードの質問、デバイス学習、録画されたカメラ履歴はより厳密な証拠を使用し、庭のカメラは実際の高さに配置されます。"
 }

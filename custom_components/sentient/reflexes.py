@@ -9,10 +9,12 @@ was ever learned (live: 0 learned after two days). What's learned is now kept ov
 from __future__ import annotations
 
 from collections import OrderedDict
+from collections.abc import Callable
 from dataclasses import dataclass
 import hashlib
 import re
 import time
+from typing import NamedTuple
 
 from homeassistant.auth.permissions.const import POLICY_READ
 from homeassistant.core import callback
@@ -180,6 +182,12 @@ def request_target(hass, text: str) -> str | None:
     return None
 
 
+class Receipt(NamedTuple):
+    target: str
+    at: float
+    source: str | None = None
+
+
 @dataclass
 class Observation:
     key: tuple[str, str]
@@ -187,6 +195,10 @@ class Observation:
     would_match: bool
     epoch: int
     learned_target: str | None = None
+    learned_source: str | None = None
+    initial_source: str | None = None
+    source: str | None = None
+    source_for: Callable[[str | None], str | None] | None = None
     expected_domain: str | None = None
     expected_area: str | None = None
     provider_rounds: int = 0
@@ -250,7 +262,12 @@ class Observation:
                     (self.wrapper_id != event.context.id or self.wrapper_target != entity))):
             self.reject("wrapper_mismatch")
             return
+        source = self.source_for(entity) if self.source_for is not None else None
+        if self.target is not None and self.initial_source != source:
+            self.reject("wrong_target")
+            return
         self.target = entity
+        self.source = source
         self.dispatch_id = event.context.id
 
     def changed(self, event) -> None:
@@ -270,11 +287,12 @@ class Observation:
 
 class Reflexes:
     """Bounded learning. Learned reflexes (room, a hash of the words, the device and when) are kept in Home
-    Assistant's storage so a restart doesn't undo them; nothing leaves the host and no words are kept."""
+    Assistant's storage so a restart doesn't undo them; nothing leaves the host and no words are kept.
+    A registry-backed receipt also carries a fingerprint of the observed device identity and area."""
 
     def __init__(self, hass=None, entry_id: str | None = None) -> None:
-        self.pending: OrderedDict[tuple[str, str], tuple[str, float]] = OrderedDict()
-        self.learned: OrderedDict[tuple[str, str], tuple[str, float]] = OrderedDict()
+        self.pending: OrderedDict[tuple[str, str], Receipt] = OrderedDict()
+        self.learned: OrderedDict[tuple[str, str], Receipt] = OrderedDict()
         self.recent: OrderedDict[str, tuple[tuple[str, str], float]] = OrderedDict()
         self.would_match = self.agreed = self.epoch = 0
         self.eligibility = dict.fromkeys(OUTCOMES, 0)
@@ -282,6 +300,19 @@ class Reflexes:
         self._store = Store(hass, 1, f"{DOMAIN}.{entry_id}.reflexes") if hass is not None and entry_id else None
         self._hass = hass
         self._cancel_maturation = None
+
+    def _source(self, target: str | None) -> str | None:
+        """Entity IDs can be reused. Bind learning to the actual registry identity and room."""
+        if target is None or self._hass is None:
+            return None
+        entry = er.async_get(self._hass).async_get(target)
+        if entry is None:
+            return None  # existing unregistered entities remain learn-only
+        device = dr.async_get(self._hass).async_get(entry.device_id) if entry.device_id else None
+        identity = (entry.id, entry.unique_id, entry.platform, entry.config_entry_id, entry.device_id,
+                    entry.area_id, str(entry.disabled_by or ""), str(entry.hidden_by or ""),
+                    device.area_id if device else None, str(device.disabled_by or "") if device else "")
+        return hashlib.sha256(repr(identity).encode()).hexdigest()
 
     async def async_load(self) -> None:
         if self._store is None:
@@ -294,7 +325,10 @@ class Reflexes:
             except (KeyError, TypeError, ValueError):
                 continue
             if target.partition(".")[0] in DOMAINS and 0 <= now - at < EXPIRY:
-                self.learned[key] = (target, at)
+                source = row.get("source")
+                if source is not None and not isinstance(source, str):
+                    continue
+                self.learned[key] = Receipt(target, at, source)
         self.would_match = int(data.get("would_match") or 0)
         self.agreed = int(data.get("agreed") or 0)
         for counts, result in ((data.get("eligibility"), self.eligibility), (data.get("details"), self.details)):
@@ -305,7 +339,9 @@ class Reflexes:
                         result[reason] = min(value, COUNT_LIMIT)
 
     def _data(self) -> dict:
-        return {"learned": [{"room": k[0], "key": k[1], "target": v[0], "at": v[1]} for k, v in self.learned.items()],
+        return {"learned": [{"room": k[0], "key": k[1], "target": v.target, "at": v.at,
+                              **({"source": v.source} if v.source is not None else {})}
+                             for k, v in self.learned.items()],
                 "would_match": self.would_match, "agreed": self.agreed, "eligibility": dict(self.eligibility), "details": dict(self.details)}
 
     def _save(self, delay: float = SAVE_DELAY) -> None:
@@ -321,7 +357,7 @@ class Reflexes:
         self._cancel_timer()
         if self._store is None or not self.pending:
             return
-        due = min(at for _, at in self.pending.values()) + CORRECTION_WINDOW
+        due = min(row.at for row in self.pending.values()) + CORRECTION_WINDOW
         self._cancel_maturation = async_call_later(self._hass, max(0, due - _now()), self._mature)
 
     @callback
@@ -355,14 +391,20 @@ class Reflexes:
 
     def _advance(self, now: float) -> None:
         changed = False
-        for key, (target, at) in list(self.pending.items()):
-            if now - at >= CORRECTION_WINDOW:
+        for key, row in list(self.pending.items()):
+            if self._source(row.target) != row.source:
                 self.pending.pop(key, None)
-                if now - at < EXPIRY:
-                    self._keep(self.learned, key, (target, at))
+                continue
+            if now - row.at >= CORRECTION_WINDOW:
+                self.pending.pop(key, None)
+                if now - row.at < EXPIRY:
+                    self._keep(self.learned, key, row)
                     changed = True
-        for key, (_, at) in list(self.learned.items()):
-            if now - at >= EXPIRY:
+        for key, row in list(self.learned.items()):
+            # A legacy row without a fingerprint must be relearned if its
+            # target now has a registered identity. Do not award agreement
+            # on the strength of an unproved migration.
+            if now - row.at >= EXPIRY or self._source(row.target) != row.source:
                 self.learned.pop(key, None)
                 changed = True
         for room, (_, at) in list(self.recent.items()):
@@ -385,7 +427,9 @@ class Reflexes:
         key = (room, hashlib.sha256(words.encode()).hexdigest())
         learned = self.learned.get(key)
         return Observation(key, target, learned is not None, self.epoch,
-                           learned_target=learned[0] if learned is not None else None)
+                           learned_target=learned.target if learned is not None else None,
+                           learned_source=learned.source if learned is not None else None,
+                           initial_source=self._source(target), source_for=self._source)
 
     def count(self, reason: str, *, detail: str | None = None) -> None:
         changed = False
@@ -402,12 +446,15 @@ class Reflexes:
         if turn.epoch != self.epoch or turn.provider_rounds == 0 or turn.counted:
             return
         turn.counted = True
+        if verified and turn.source != self._source(turn.target):
+            turn.reject("wrong_target")
+            verified = False
         # One terminal outcome per observed turn, independent of the match
         # statistics. A receipt is not a learned reflex during the correction window.
         reason = ("verified" if verified else "unsupported" if turn.unexpected else
                   "no_action" if turn.dispatch_id is None else "preflight" if preflight_rejected else "unverified")
         self.count(reason, detail=turn.detail)
-        same = verified and turn.target == turn.learned_target
+        same = verified and turn.target == turn.learned_target and turn.source == turn.learned_source
         if turn.would_match:
             self.would_match += 1
             self.agreed += int(same)
@@ -416,7 +463,7 @@ class Reflexes:
             self._keep(self.recent, turn.key[0], (turn.key, now))
             if turn.would_match and not same:
                 self.learned.pop(turn.key, None)  # the reflex would have switched off the wrong thing
-            self._keep(self.learned if same else self.pending, turn.key, (turn.target, now))
+            self._keep(self.learned if same else self.pending, turn.key, Receipt(turn.target, now, turn.source))
             self._arm_maturation()
         if turn.would_match or verified:
             self._save()

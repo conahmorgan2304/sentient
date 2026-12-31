@@ -2782,5 +2782,6 @@
  "Identical household memories are tidied locally, uncertain matches are reviewed, and camera descriptions respect the exact requested time window.": "完全相同的家庭記憶會在本機整理，不確定的相符項目會供檢查，攝影機描述會遵守所要求的確切時間範圍。",
  "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "後續讀數仍在本機處理，Reflexes 拒絕錯誤的目標，本機 AI 讓符合條件的比較安全等待，不規則花園的建構也更快。",
  "Small talk uses less context, memory ranking respects privacy, camera and announcement evidence is checked more precisely, and objects can span joined level garden sections.": "閒聊使用較少的上下文，記憶排序尊重隱私，更準確地檢查攝影機和公告的證據，物件也能跨越同一高度的相連花園區段。",
- "Follow-up replies, fault sources and camera links are checked more carefully, health summaries can stay local, and the 3D house shows activity without guessing positions.": "更仔細地檢查後續回覆、故障來源及攝影機連結，健康狀態摘要可保留在本機，3D 房屋會顯示活動而不猜測位置。"
+ "Follow-up replies, fault sources and camera links are checked more carefully, health summaries can stay local, and the 3D house shows activity without guessing positions.": "更仔細地檢查後續回覆、故障來源及攝影機連結，健康狀態摘要可保留在本機，3D 房屋會顯示活動而不猜測位置。",
+ "Local door and lock replies, guest-mode questions, device learning and recorded camera history use stricter evidence, and garden camera placement follows the actual level.": "本機的門鎖回覆、訪客模式問題、裝置學習及攝影機歷史紀錄使用更嚴格的證據，花園攝影機會對應實際的高度層級。"
 }

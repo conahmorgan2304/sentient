@@ -1151,8 +1151,9 @@ def checked_history_reply(answer, results, *, required=False, expected_cameras=(
         kind = f"{label.replace('_', ' ')} " if label else ""
         return (f"{subject} returned no {kind}detections {period} in the camera-wide records. "
                 "I couldn't verify the drawn spot.")
-    missing = {"person": "no people", None: "nothing"}.get(label) or f"no {_plural(label)}"
-    return f"{subject} saw {missing} {period}."
+    # A metadata query returning nothing does not prove that nothing happened in the scene.
+    kind = f"{label.replace('_', ' ')} " if label else "matching "
+    return f"{subject} returned no {kind}detections {period}."
 
 
 def who_request(text: str | None) -> bool:
@@ -1162,11 +1163,6 @@ def who_request(text: str | None) -> bool:
 def _a(thing: str) -> str:
     thing = thing.replace("_", " ")
     return ("an " if thing[:1].lower() in "aeiou" else "a ") + thing
-
-
-def _plural(thing: str) -> str:
-    thing = thing.replace("_", " ")
-    return {"person": "people", "bus": "buses", "fox": "foxes", "package": "parcels"}.get(thing, thing + "s")
 
 
 def _and_words(items: list[str]) -> str:
@@ -1335,10 +1331,11 @@ class CameraActivityTool(_Tool):
         # look-ups over different periods can't be checked against each other, and ended in "I couldn't verify".
         stated = stated_history_hours(question) if question and "camera_history_scope" in flags else None
         hours = stated if stated and stated <= 168 else args["hours"]
-        since = dt_util.utcnow().timestamp() - hours * 3600
+        before = dt_util.utcnow().timestamp()
+        since = before - hours * 3600
         label = (args.get("label") or "").strip().casefold() or None
         stamp = events.stamp()
-        visits, source = await events.async_activity(camera, since, label)
+        visits, source = await events.async_activity(camera, since, label, before=before)
         if (not await allowed(hass, llm_context, camera) or private() or stamp != events.stamp()
                 or not events.tracking or not recorded()):
             return {"error": "Camera access or event configuration changed", "reason": "camera_access", "note": couldnt}
@@ -1355,11 +1352,13 @@ class CameraActivityTool(_Tool):
             "spot": spot["name"] if spot else None,
             "since": dt_util.as_local(dt_util.utc_from_timestamp(since)).isoformat(timespec="minutes"),
             "visits": [{"event_id": v["snapshot_event_id"] or v["id"], "snapshot_available": bool(v["snapshot"]),
-                        "from": local(v["start"]), "to": local(v["end"]) or "still going", "seen": v["labels"],
+                        "from": local(v["start"]), "to": local(v["end"]) if v["end"] is not None and v["end"] <= before else None,
+                        "seen": v["labels"],
                         "zones": v["zones"], "what_was_seen": (v.get("analysis") or {}).get("summary"),
                         "description_event_id": v["description_event_id"],
                         "events": len(v["ids"])} for v in visits],
             "note": (instead + "Report what this source recorded for this camera and period. An empty result means no matching "
-                     "records were returned; it does not establish continuous detection coverage. A person detected isn't who it was"
+                     "records were returned; it does not establish continuous detection coverage. An unset end does not prove "
+                     "an event is still ongoing. A person detected isn't who it was"
                      + (f"; the {spot['name']} is part of this camera's picture, and visits aren't split by spot." if spot else ".")),
         }

@@ -11,6 +11,7 @@ from dataclasses import replace
 from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
+import pytest
 
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
@@ -198,3 +199,88 @@ async def test_new_noncallback_question_invalidates_inflight_language_classifica
     assert reply == "That question is no longer open."
     handler.assert_not_awaited()
     assert speech.open_question("assist_satellite.kitchen") == QUESTION
+
+
+async def test_guest_roundtrip_retires_previous_noncallback_question(hass: HomeAssistant):
+    from custom_components.sentient.switch import set_guest_mode
+
+    entry = await _setup(hass)
+    speech = entry.runtime_data.speech
+    async_mock_service(hass, "assist_satellite", "start_conversation")
+    with patch.object(speech, "_wait_idle", AsyncMock()):
+        await speech.async_ask(QUESTION, targets=["assist_satellite.kitchen"], source="curious")
+    set_guest_mode(hass, entry, True)
+    set_guest_mode(hass, entry, False)
+    obj, rt = agent(hass, {"conversation_sessions": True, "voice_agent": "conversation.primary"})
+    rt.speech = speech
+    yes = replace(request("Yes.", cid="later"), satellite_id="assist_satellite.kitchen")
+    with patch.object(obj, "_converse", AsyncMock(return_value=response("Thanks for letting me know."))) as provider:
+        result = await obj.async_process(yes)
+    provider.assert_not_awaited()
+    assert speech.open_question("assist_satellite.kitchen") is None
+    assert "no prepared action" in result.response.speech["plain"]["speech"]
+    assert not result.continue_conversation
+
+
+@pytest.mark.parametrize('guest_stays_on', [True, False])
+async def test_guest_transition_invalidates_inflight_language_answer(hass: HomeAssistant, guest_stays_on):
+    from custom_components.sentient.switch import set_guest_mode
+
+    entry = await _setup(hass, automatic_language=True)
+    speech = entry.runtime_data.speech
+    async_mock_service(hass, "assist_satellite", "start_conversation")
+    handler = AsyncMock(return_value="Okay.")
+    with patch.object(speech, "_wait_idle", AsyncMock()):
+        await speech.async_ask("Fancy a brew?", targets=["assist_satellite.kitchen"], on_answer=handler)
+
+    async def switched(*_):
+        set_guest_mode(hass, entry, True)
+        if not guest_stays_on:
+            set_guest_mode(hass, entry, False)
+        return True
+
+    with patch("custom_components.sentient.answers.classify", return_value=None), \
+            patch("custom_components.sentient.sessions.is_conversation_end", return_value=False), \
+            patch("custom_components.sentient.language.async_language_rejection", side_effect=switched):
+        reply = await speech.async_take_answer("assist_satellite.kitchen", "some words")
+    assert reply == "That question is no longer open."
+    handler.assert_not_awaited()
+    assert speech.open_question("assist_satellite.kitchen") is None
+
+
+async def test_active_guest_mode_refuses_pending_callback(hass: HomeAssistant):
+    from custom_components.sentient.switch import set_guest_mode
+
+    entry = await _setup(hass)
+    speech = entry.runtime_data.speech
+    async_mock_service(hass, "assist_satellite", "start_conversation")
+    set_guest_mode(hass, entry, True)
+    handler = AsyncMock(return_value="Kettle switched on.")
+    with patch.object(speech, "_wait_idle", AsyncMock()):
+        await speech.async_ask("Fancy a brew?", targets=["assist_satellite.kitchen"], on_answer=handler)
+    assert await speech.async_take_answer("assist_satellite.kitchen", "yes") == "That question is no longer open."
+    assert speech.open_question("assist_satellite.kitchen") is None
+    handler.assert_not_awaited()
+
+
+async def test_guest_transition_during_question_preparation_cannot_recreate_old_receipt(hass: HomeAssistant):
+    from custom_components.sentient.switch import set_guest_mode
+
+    entry = await _setup(hass)
+    speech = entry.runtime_data.speech
+    started = async_mock_service(hass, "assist_satellite", "start_conversation")
+    handler = AsyncMock(return_value="Kettle switched on.")
+
+    async def switching(_hass, _options, text, **_):
+        set_guest_mode(hass, entry, True)
+        set_guest_mode(hass, entry, False)
+        return text
+
+    with patch("custom_components.sentient.speech.async_announcement_language", side_effect=switching), \
+            patch.object(speech, "_wait_idle", AsyncMock()):
+        result = await speech.async_ask("Fancy a brew?", targets=["assist_satellite.kitchen"], on_answer=handler)
+    assert not result.spoken and result.reason == "cancelled"
+    assert not started
+    assert speech.open_question("assist_satellite.kitchen") is None
+    assert await speech.async_take_answer("assist_satellite.kitchen", "yes") is None
+    handler.assert_not_awaited()

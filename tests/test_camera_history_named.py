@@ -61,7 +61,7 @@ async def test_front_door_camera_history_reads_that_cameras_frigate_record(hass,
     assert expected == {overview}
     said = checked_history_reply("Nobody.", [{"tool_name": "sentient_camera_activity", "tool_result": out}],
                                  required=True, expected_cameras=expected, asked=QUESTION)
-    assert said == "The Front door camera saw no people in the last 2 hours."
+    assert said == "The Front door camera returned no person detections in the last 2 hours."
     rt.security_events.async_stop()
 
 
@@ -91,7 +91,7 @@ async def test_camera_history_by_the_cameras_own_id_as_the_voice_asked_live(hass
     said = checked_history_reply("No one's been seen on the front door camera over the last two hours.",
                                  [{"tool_name": "sentient_camera_activity", "tool_result": out}, frigate],
                                  required=True, expected_cameras=named_history_cameras(hass, QUESTION), asked=QUESTION)
-    assert said == "The Front door camera saw nothing in the last 2 hours."
+    assert said == "The Front door camera returned no matching detections in the last 2 hours."
     rt.security_events.async_stop()
 
 
@@ -151,7 +151,7 @@ def test_a_camera_name_the_tool_couldnt_pin_down_doesnt_overrule_a_checked_looku
     assert checked_history_reply("Nobody.", [unresolved, frigate], **scope) == HISTORY_UNVERIFIED
     # a checked lookup of the asked camera after the unresolved name answers
     assert checked_history_reply("Nobody.", [unresolved, frigate, checked], **scope) == (
-        "The Front door camera saw nothing in the last 2 hours.")
+        "The Front door camera returned no matching detections in the last 2 hours.")
     # a refusal about access still overrules everything
     private = {"tool_name": "sentient_camera_activity", "tool_result": {
         "error": "Camera history is private for this request", "reason": "camera_access"}}
@@ -186,7 +186,7 @@ async def test_an_ai_that_picks_the_alias_camera_still_reads_the_camera_the_answ
     said = checked_history_reply("Someone was seen on the doorbell.",
                                  [{"tool_name": "sentient_camera_activity", "tool_result": out}],
                                  required=True, expected_cameras=expected, asked=QUESTION)
-    assert said == "The Front door camera saw no people in the last 2 hours."
+    assert said == "The Front door camera returned no person detections in the last 2 hours."
     rt.security_events.async_stop()
 
 
@@ -252,7 +252,7 @@ async def test_the_period_the_person_stated_is_the_one_looked_up(hass, aioclient
         current_request.reset(request)
     assert [r["tool_result"]["hours"] for r in results] == [2, 2]
     assert checked_history_reply("Nobody.", results, required=True, asked=QUESTION, **scope) == (
-        "The Front door camera saw no people in the last 2 hours.")
+        "The Front door camera returned no person detections in the last 2 hours.")
     rt.security_events.async_stop()
 
 
@@ -281,3 +281,39 @@ async def test_changed_history_source_never_certifies_a_spoken_positive_or_empty
     assert answer == HISTORY_UNVERIFIED
     client.get.assert_called_once()
     rt.security_events.async_stop()
+
+
+@pytest.mark.parametrize("end_kind", ["missing", "future", "known"])
+async def test_rolling_camera_tool_does_not_infer_detector_completion(hass, aioclient_mock, freezer, end_kind):
+    rt, overview, _ = _house(hass)
+    now = dt_util.utcnow().timestamp()
+    end = {"missing": None, "future": now + 3600, "known": now - 10}[end_kind]
+    aioclient_mock.get("http://frigate:5000/api/events", json=[{
+        "id": "tracked", "camera": "frontdoor", "label": "person", "start_time": now - 60,
+        "end_time": end}])
+    try:
+        out = await _ask(hass, rt, "Front door camera")
+        assert out["camera_id"] == overview
+        visit, = out["visits"]
+        assert visit["to"] == (dt_util.as_local(dt_util.utc_from_timestamp(end)).strftime("%H:%M")
+                               if end_kind == "known" else None)
+        assert "before" in aioclient_mock.mock_calls[-1][1].query
+    finally:
+        rt.security_events.async_stop()
+
+
+async def test_future_end_cannot_merge_separate_recorded_detections(hass, aioclient_mock, freezer):
+    rt, overview, _ = _house(hass)
+    now = dt_util.utcnow().timestamp()
+    aioclient_mock.get("http://frigate:5000/api/events", json=[
+        {"id": "old", "camera": "frontdoor", "label": "person", "start_time": now - 180,
+         "end_time": now + 3600},
+        {"id": "latest", "camera": "frontdoor", "label": "person", "start_time": now - 10,
+         "end_time": now - 1}])
+    try:
+        out = await _ask(hass, rt, "Front door camera")
+        assert out["camera_id"] == overview
+        assert [visit["event_id"] for visit in out["visits"]] == ["latest", "old"]
+        assert out["visits"][1]["to"] is None
+    finally:
+        rt.security_events.async_stop()

@@ -2296,7 +2296,12 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
           settleDoor(o);
         }
       } else {
-        const r = here()
+        // A dot dropped on a garden level belongs to that visible polygon,
+        // not the first overlapping bounding box. The ground is unchanged
+        // during a dot drag; survey it once, and retain nearest-wall
+        // behaviour for points outside mapped ground.
+        d.ground ??= ground();
+        const surface = d.ground.owner(...w), r = surface?.room || here()
           .map((q) => [Math.hypot(Math.max(q.r[0] - w[0], 0, w[0] - q.r[2]), Math.max(q.r[1] - w[1], 0, w[1] - q.r[3])), q])
           .sort((a, c) => a[0] - c[0] || (a[1].out || 0) - (c[1].out || 0))[0][1];
         const dot = inHand(o);
