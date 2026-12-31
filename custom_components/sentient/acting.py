@@ -16,6 +16,7 @@ Nothing is retried or replayed.
 """
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -37,9 +38,8 @@ BARE_ACTIONS = {"turn_on", "turn_off", "toggle"}
 
 def build(hass: HomeAssistant, steps: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], str | None]:
     """Spoken steps -> Home Assistant actions, or the reason they can't be used (for the voice to say)."""
-    from .never import blocked
+    from .never import blocked, touches
     from .rules import safe_actions
-    from .watches import resolve_entity
 
     if not steps:
         return [], "say what to do"
@@ -47,17 +47,21 @@ def build(hass: HomeAssistant, steps: list[dict[str, Any]]) -> tuple[list[dict[s
         return [], f"that's more than {MAX_STEPS} steps; split it up"
     actions: list[dict[str, Any]] = []
     for step in steps:
+        if not isinstance(step, dict):
+            return [], "each step needs a named device and action"
         service = str(step.get("action") or "").strip()
         if "." not in service:
             # the voice often says just "turn_off": the device named says which kind of thing it is
-            named = resolve_entity(hass, str(step.get("target") or "")) if service in BARE_ACTIONS else None
+            named = _unique_target(hass, str(step.get("target") or "")) if service in BARE_ACTIONS else None
             if named is None:
                 return [], f"'{service}' isn't an action like light.turn_off"
             service = f"{named.split('.', 1)[0]}.{service}"
         domain = service.split(".", 1)[0]
-        target = resolve_entity(hass, str(step.get("target") or ""), domain) or resolve_entity(hass, str(step.get("target") or ""))
+        target = _unique_target(hass, str(step.get("target") or ""), domain)
         if target is None:
             return [], f"I can't find '{step.get('target')}' — ask which device they mean"
+        if hass.states.get(target).state in ("unknown", "unavailable"):
+            return [], f"{hass.states.get(target).name} is unavailable"
         if not exposed(hass, target):
             name = getattr(hass.states.get(target), "name", target)
             return [], f"{name} isn't one the voice is allowed to control"
@@ -68,7 +72,60 @@ def build(hass: HomeAssistant, steps: list[dict[str, Any]]) -> tuple[list[dict[s
         actions.append({"action": service, "target": {"entity_id": target}, **({"data": data} if data else {})})
     if why := safe_actions(actions):
         return [], why
+    if touches(hass, actions):
+        return [], "one of those devices is on the never-touch list"
+    if _repeated_targets(actions):
+        return [], "a device appears more than once; give one final action per device"
     return actions, None
+
+
+def _unique_target(hass: HomeAssistant, text: str, domain: str | None = None) -> str | None:
+    """Never turn a room, ambiguous name or wrong-domain ID into an arbitrary action."""
+    from .entity_names import text_aliases
+    from homeassistant.helpers import area_registry, entity_registry as er, floor_registry
+
+    text = text.strip().casefold()
+    if not text:
+        return None
+    if state := hass.states.get(text):
+        return state.entity_id if domain is None or state.domain == domain else None
+    # An explicit but nonexistent entity ID cannot become a fuzzy match.
+    if re.fullmatch(r"[a-z_]+\.[a-z0-9_]+", text):
+        return None
+    needle = text.removeprefix("the ").strip()
+    if not needle or needle in ("all", "every", "everything", "all devices", "light", "lights", "switch", "switches", "fan", "fans"):
+        return None
+    for item in (*area_registry.async_get(hass).async_list_areas(),
+                 *floor_registry.async_get(hass).async_list_floors()):
+        if needle in {str(name).casefold().removeprefix("the ").strip() for name in (item.name, *item.aliases)}:
+            return None
+    registry = er.async_get(hass)
+    exact, partial = [], []
+    for state in hass.states.async_all(domain):
+        names = [state.name, *text_aliases(hass, registry.async_get(state.entity_id))]
+        names = [str(name).casefold().removeprefix("the ").strip() for name in names if name]
+        if needle in names:
+            exact.append(state.entity_id)
+        elif all(any(re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", name) for name in names)
+                 for word in needle.split()):
+            partial.append(state.entity_id)
+    candidates = exact or partial
+    return candidates[0] if len(candidates) == 1 else None
+
+
+def _repeated_targets(actions: list[dict[str, Any]]) -> bool:
+    """Immediate plans are final-state requests, not scripted sequences for one device."""
+    from .plans import _targets
+
+    seen = set()
+    for action in actions:
+        if not isinstance(action, dict):
+            continue
+        targets = set(_targets(action))
+        if seen & targets:
+            return True
+        seen.update(targets)
+    return False
 
 
 _OPENING = {"door", "window", "garage_door", "opening", "gate"}
@@ -151,6 +208,7 @@ def _clause(hass: HomeAssistant, step: dict[str, Any]) -> str:
         "failed": f"I tried to {step['phrase']}, but it didn't work.",
         "not_attempted": f"I didn't try to {step['phrase']}, because an earlier step didn't work.",
         "unchecked": f"I sent the request to {step['phrase']}, but can't check it.",
+        "lost_report": f"I couldn't recheck {name}; no request was sent.",
     }[status]
 
 
@@ -170,6 +228,9 @@ async def async_carry_out(hass: HomeAssistant, actions: list[dict[str, Any]], na
 
     if why := safe_actions(actions):
         return {"said": f"I didn't do it: {why}.", "not_done": actions, "done": [], "error": why}
+    if _repeated_targets(actions):
+        return {"said": "I didn't do it: give one final action per device.", "not_done": actions,
+                "done": [], "error": "repeated target"}
     if touches(hass, actions):
         return {"said": "I didn't do it: one of those devices is on the never-touch list.", "not_done": actions,
                 "done": [], "error": "never-touch"}
@@ -193,12 +254,12 @@ async def async_carry_out(hass: HomeAssistant, actions: list[dict[str, Any]], na
         planned = plan(hass, group)
         mine = []
         phrase, phrase_past = words(hass, group), words(hass, group, past=True)
-        data = (group[0].get("data") or {}) if len(group) == 1 else {}
+        data = {k: v for k, v in (group[0].get("data") or {}).items() if k != "entity_id"} if len(group) == 1 else {}
         for p in planned.get("steps") or []:
             at_target = _reached(p.get("before"), p["expect"]) and not planned.get("conditional")
             # at its target already: nothing to send, unless a level or temperature was asked for, which the
             # on/off state can't show, so that is sent and reported as not checked
-            status = ("unchecked_pending" if data else "already") if at_target else "pending"
+            status = "unchecked_pending" if data or planned.get("conditional") else "already" if at_target else "pending"
             mine.append({"entity_id": p["entity_id"], "expect": p["expect"], "phrase": phrase,
                          "phrase_past": phrase_past, "status": status})
         if not planned.get("steps") or planned.get("unchecked") or planned.get("conditional"):
@@ -207,8 +268,7 @@ async def async_carry_out(hass: HomeAssistant, actions: list[dict[str, Any]], na
                     mine.append({"entity_id": eid, "expect": None, "phrase": phrase, "phrase_past": phrase_past,
                                  "status": "unchecked_pending"})
         steps += mine
-        if any(m["status"] != "already" for m in mine) or not mine:
-            sends.append((group, mine))
+        sends.append((group, mine))
         # nothing to send for a device already where it was asked to be: no command at all
 
     seen: dict[str, list[tuple[str, Any]]] = {}
@@ -229,6 +289,16 @@ async def async_carry_out(hass: HomeAssistant, actions: list[dict[str, Any]], na
                 for m in mine:
                     if m["status"] != "already":
                         m["status"] = "not_attempted"
+                continue
+            # An earlier step (or automation) may have changed a later target.
+            # Re-evaluate at the point of dispatch, not only against the initial snapshot.
+            for m in mine:
+                if m["status"] in ("pending", "already"):
+                    state = hass.states.get(m["entity_id"])
+                    m["status"] = ("already" if state is not None
+                                   and not state.attributes.get("restored") and not state.attributes.get("assumed_state")
+                                   and _reached(state.state, m["expect"]) else "pending")
+            if mine and all(m["status"] == "already" for m in mine):
                 continue
             try:
                 await async_run_actions(hass, group, name, context=context, before_run=lambda: (
@@ -262,10 +332,21 @@ async def async_carry_out(hass: HomeAssistant, actions: list[dict[str, Any]], na
         if status == "unchecked_pending":
             s["status"] = "failed" if s.get("failed") else "unchecked"
             continue
+        if status == "already":
+            state = hass.states.get(s["entity_id"])
+            if state is None or state.attributes.get("restored") or state.attributes.get("assumed_state"):
+                s["status"] = "lost_report"
+            elif not _reached(state.state, s["expect"]):
+                s["status"], s["now"] = "still", state.state
+            continue
         if status != "pending":
             continue
-        now = getattr(hass.states.get(s["entity_id"]), "state", None)
+        state = hass.states.get(s["entity_id"])
+        now = getattr(state, "state", None)
         s["now"] = now
+        if state is not None and (state.attributes.get("restored") or state.attributes.get("assumed_state")):
+            s["status"] = "unconfirmed"
+            continue
         history = seen.get(s["entity_id"], [])
         reached_by = [ctx for state, ctx in history if _reached(state, s["expect"])]
         if _reached(now, s["expect"]):

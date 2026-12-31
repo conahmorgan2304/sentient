@@ -2587,6 +2587,7 @@
  "Appliance run progress unverified: ": "A készülék működésének előrehaladása nem ellenőrzött: ",
  "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "Az értesítések kihagyásának bizonyítékai csak az engedélyezett szabályokhoz maradnak meg, és törlődnek, ha a forrás bizonytalanná válik.",
  "Failed historical lookups remain visible in reliability history after a restart.": "A sikertelen előzménykeresések újraindítás után is láthatók a megbízhatósági előzményekben.",
+ "Multi-step plans avoid ambiguous devices, check their results more carefully and protect devices in groups and rooms.": "A többlépéses tervek elkerülik a nem egyértelmű eszközöket, alaposabban ellenőrzik az eredményeket, és védik a csoportokban és helyiségekben lévő eszközöket.",
  "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "A többzónás bejárati ellenőrzések megvárják, amíg minden beállított zóna szabaddá válik, mielőtt fizetős csomagkeresés történik.",
  "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "A hanggal végzett tartós beállításmódosításokhoz bejelentkezett rendszergazda és az eredeti kéréshez kötött külön megerősítés szükséges.",
  "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "Tekintse meg egyetlen kerti sarok pontos méreteinek előnézetét a meglévő berendezések vagy más szintek elmozdítása nélkül.",

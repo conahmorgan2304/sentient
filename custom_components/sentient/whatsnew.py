@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.47.2": [
+        "Multi-step plans avoid ambiguous devices, check their results more carefully and protect devices in groups and rooms.",
+    ],
     "2.47.1": [
         "Settings are simpler, evidence stays within its time window, unavailable devices are not offered, and document citations and self-tests are checked more carefully.",
     ],

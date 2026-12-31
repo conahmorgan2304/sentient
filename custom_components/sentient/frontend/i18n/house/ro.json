@@ -2587,6 +2587,7 @@
  "Appliance run progress unverified: ": "Progresul ciclului aparatului nu a fost verificat: ",
  "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "Dovezile privind anunțurile omise sunt păstrate doar pentru regulile activate și șterse când o sursă devine incertă.",
  "Failed historical lookups remain visible in reliability history after a restart.": "Căutările istorice eșuate rămân vizibile în istoricul de fiabilitate după o repornire.",
+ "Multi-step plans avoid ambiguous devices, check their results more carefully and protect devices in groups and rooms.": "Planurile cu mai mulți pași evită dispozitivele ambigue, verifică mai atent rezultatele și protejează dispozitivele din grupuri și camere.",
  "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "Verificările mai multor zone din fața ușii așteaptă eliberarea tuturor zonelor configurate înainte de a cheltui pentru căutarea unui colet.",
  "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "Modificările permanente ale setărilor prin voce necesită un administrator autentificat și o confirmare separată legată de solicitarea inițială.",
  "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "Previzualizați măsurătorile precise pentru un singur colț al grădinii, fără a muta amenajările existente sau alte niveluri.",

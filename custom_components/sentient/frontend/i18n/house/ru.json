@@ -2587,6 +2587,7 @@
  "Appliance run progress unverified: ": "Ход работы прибора не подтверждён: ",
  "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "Сведения о пропущенных объявлениях сохраняются только для включённых правил и удаляются, когда источник становится неопределённым.",
  "Failed historical lookups remain visible in reliability history after a restart.": "Неудачные запросы к истории остаются видимыми в журнале надёжности после перезапуска.",
+ "Multi-step plans avoid ambiguous devices, check their results more carefully and protect devices in groups and rooms.": "Многоэтапные планы избегают неоднозначного выбора устройств, тщательнее проверяют результаты и защищают устройства в группах и комнатах.",
  "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "Проверки нескольких зон у двери ждут, пока все настроенные зоны освободятся, прежде чем тратить средства на поиск посылки.",
  "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "Для постоянного изменения настроек голосом требуется вошедший в систему администратор и отдельное подтверждение, связанное с исходным запросом.",
  "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "Просматривайте точные размеры отдельного угла сада, не перемещая существующие предметы и другие уровни.",

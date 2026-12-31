@@ -2587,6 +2587,7 @@
  "Appliance run progress unverified: ": "가전제품 작동 진행 상황 미확인: ",
  "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "안내 생략 근거는 활성화된 규칙에 대해서만 보관되며 출처가 불확실해지면 삭제됩니다.",
  "Failed historical lookups remain visible in reliability history after a restart.": "실패한 과거 기록 조회는 재시작 후에도 신뢰성 기록에 표시됩니다.",
+ "Multi-step plans avoid ambiguous devices, check their results more carefully and protect devices in groups and rooms.": "여러 단계의 계획은 모호한 기기를 피하고 결과를 더 신중하게 확인하며 그룹과 방의 기기를 보호합니다.",
  "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "여러 현관 구역을 확인할 때는 설정된 모든 구역이 비워질 때까지 유료 택배 확인을 기다립니다.",
  "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "음성으로 영구 설정을 변경하려면 로그인한 관리자와 원래 요청에 연결된 별도의 확인이 필요합니다.",
  "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "기존 시설이나 다른 높이 구역을 옮기지 않고 정원의 개별 모서리의 정확한 치수를 미리 확인합니다.",

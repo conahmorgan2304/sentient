@@ -2587,6 +2587,7 @@
  "Appliance run progress unverified: ": "家電の運転進捗は未確認: ",
  "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "アナウンスを省略した根拠は有効なルールについてのみ保持され、情報源が不確かになった場合は消去されます。",
  "Failed historical lookups remain visible in reliability history after a restart.": "過去の情報の検索に失敗した記録は、再起動後も信頼性履歴に表示されます。",
+ "Multi-step plans avoid ambiguous devices, check their results more carefully and protect devices in groups and rooms.": "複数ステップのプランは曖昧な機器の指定を避け、結果をより慎重に確認し、グループや部屋内の機器を保護します。",
  "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "複数ゾーンの玄関確認では、設定済みのすべてのゾーンが無人になるまで、荷物の有料確認を行いません。",
  "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "音声による永続的な設定変更には、ログイン済みの管理者と元の要求にひも付いた個別の確認が必要です。",
  "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "既存の設備やほかの高さの区画を移動せず、庭の個別の角の正確な寸法をプレビューできます。",

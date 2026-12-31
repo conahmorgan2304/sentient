@@ -77,3 +77,49 @@ async def test_voice_told_when_the_ai_is_limited(hass: HomeAssistant) -> None:
         gate.failed(RuntimeError("503 high demand"))
     assert gate.failing
     assert "not answering right now" in (await _api(hass)).api_prompt
+
+
+async def test_protected_device_is_not_hidden_by_group_area_or_all_target(hass):
+    from homeassistant.helpers import area_registry, entity_registry
+    from custom_components.sentient.shortcuts import async_run_actions
+
+    from homeassistant.setup import async_setup_component
+    assert await async_setup_component(hass, "homeassistant", {})
+    await _setup(hass, never_entities=["light.projector"])
+    area = area_registry.async_get(hass).async_create("Cinema")
+    registry = entity_registry.async_get(hass)
+    ent = registry.async_get_or_create("light", "test", "projector", suggested_object_id="projector")
+    registry.async_update_entity(ent.entity_id, area_id=area.id)
+    hass.states.async_set("light.projector", "off")
+    hass.states.async_set("light.screen_group", "off", {"entity_id": ["light.projector"]})
+    calls = async_mock_service(hass, "light", "turn_on")
+    for target in ({"entity_id": "light.screen_group"}, {"area_id": area.id},
+                   {"entity_id": "all"}):
+        actions = [{"action": "light.turn_on", "target": target}]
+        assert touches(hass, actions) == ["light.projector"]
+        await async_run_actions(hass, actions, "protected fixture")
+    assert not calls
+    assert not touches(hass, [{"action": "switch.turn_on", "target": {"area_id": area.id}}])
+
+
+async def test_routine_rechecks_protected_list_after_async_validation(hass, monkeypatch):
+    from homeassistant.setup import async_setup_component
+    from custom_components.sentient import shortcuts
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    entry = await _setup(hass)
+    hass.states.async_set("light.projector", "off")
+    calls = async_mock_service(hass, "light", "turn_on")
+    original = shortcuts.async_validate_actions_config
+
+    async def changed(h, config):
+        sequence = await original(h, config)
+        entry.runtime_data.options["never_entities"] = ["light.projector"]
+        return sequence
+
+    monkeypatch.setattr(shortcuts, "async_validate_actions_config", changed)
+    routines = shortcuts.Shortcuts(hass, "fixture")
+    await routines.async_load()
+    routines.upsert({"name": "test", "actions": [{"action": "light.turn_on", "target": {"entity_id": "light.projector"}}]})
+    result = await routines.async_run("test")
+    assert "never-touch" in result["error"] and not calls

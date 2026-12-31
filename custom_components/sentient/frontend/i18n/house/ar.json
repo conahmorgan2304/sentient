@@ -2587,6 +2587,7 @@
  "Appliance run progress unverified: ": "تقدّم دورة الجهاز غير مؤكد: ",
  "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "لا تُحتفظ بأدلة تخطّي الإعلانات إلا للقواعد المفعّلة، وتُمسح عندما يصبح المصدر غير مؤكد.",
  "Failed historical lookups remain visible in reliability history after a restart.": "تظل عمليات البحث السابقة الفاشلة ظاهرة في سجل الموثوقية بعد إعادة التشغيل.",
+ "Multi-step plans avoid ambiguous devices, check their results more carefully and protect devices in groups and rooms.": "تتجنب الخطط متعددة الخطوات الأجهزة الملتبسة، وتتحقق من نتائجها بعناية أكبر وتحمي الأجهزة في المجموعات والغرف.",
  "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "تنتظر فحوص عتبة الباب متعددة المناطق حتى تصبح جميع المناطق المهيّأة خالية قبل إنفاق تكلفة البحث عن طرد.",
  "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "تتطلب تغييرات الإعدادات الدائمة بالصوت مسؤولاً مسجّل الدخول وتأكيداً منفصلاً مرتبطاً بالطلب الأصلي.",
  "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "معاينة القياسات الدقيقة لزاوية منفردة في الحديقة دون تحريك التجهيزات الموجودة أو المستويات الأخرى.",

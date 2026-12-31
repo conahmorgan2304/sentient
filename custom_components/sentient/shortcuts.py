@@ -217,6 +217,9 @@ class Shortcuts:
         if item.actions:
             try:
                 sequence = await async_validate_actions_config(self.hass, cv.SCRIPT_SCHEMA(item.actions))
+                # Registry/group membership and the protected list may change during validation.
+                if hit := touches(self.hass, item.actions):
+                    return {"routine": item.name, "error": f"Not run: it would change {names(self.hass, hit)}, which is on the never-touch list"}
                 script = Script(self.hass, sequence, f"Sentient: {item.name}", DOMAIN, running_description="routine")
                 ran = await script.async_run(run_variables=variables, context=context or own_context(self.hass, f"routine: {item.name}"))
                 results = dict(getattr(ran, "variables", None) or {})
@@ -279,9 +282,11 @@ async def async_run_actions(hass: HomeAssistant, actions: list[dict[str, Any]], 
 
     if hit := touches(hass, actions):
         _LOGGER.warning("Sentient: %s not run — it would change %s, which is on the never-touch list", name, names(hass, hit))
+        if before_run is not None:
+            raise HomeAssistantError("A target is now on the never-touch list")
         return
     sequence = await async_validate_actions_config(hass, cv.SCRIPT_SCHEMA(actions))
-    if before_run is not None and not before_run():
+    if touches(hass, actions) or (before_run is not None and not before_run()):
         raise HomeAssistantError('Settings or permissions changed before the actions started')
     script = Script(hass, sequence, f"Sentient: {name}", DOMAIN, running_description="actions")
     await script.async_run(run_variables=variables, context=context or own_context(hass, name))

@@ -508,3 +508,65 @@ async def test_already_fired_repeat_requires_observed_contrary_state(hass):
     async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=30))
     await hass.async_block_till_done()
     assert watch.fired == 2
+
+
+async def test_plan_dry_run_refuses_ambiguous_wrong_domain_and_duplicate_targets(hass):
+    from custom_components.sentient.acting import build
+    async def handler(call):
+        raise AssertionError("preflight must not call a service")
+
+    calls = await _lights(hass, handler)
+    from homeassistant.helpers import area_registry
+    area_registry.async_get(hass).async_create("Porch")
+    hass.states.async_set("light.other_hall", "on", {"friendly_name": "Hall light"})
+    async_expose_entity(hass, "conversation", "light.other_hall", True)
+    hass.states.async_set("switch.fixture", "on", {"friendly_name": "Fixture"})
+    async_expose_entity(hass, "conversation", "switch.fixture", True)
+    for targets in (
+        [{"action": "light.turn_off", "target": "Hall light"}],
+        [{"action": "light.turn_off", "target": "Porch"}],
+        [{"action": "light.turn_off", "target": "switch.fixture"}],
+        [{"action": "light.turn_off", "target": "light.missing"}],
+        [{"action": "light.turn_off", "target": "light.hall"},
+         {"action": "light.turn_on", "target": "light.hall"}],
+    ):
+        actions, reason = build(hass, targets)
+        assert not actions and reason
+    valid, reason = build(hass, [{"action": "light.turn_off", "target": "light.hall"},
+                                 {"action": "light.turn_off", "target": "Porch light"}])
+    assert not reason and [a["target"]["entity_id"] for a in valid] == ["light.hall", "light.porch"]
+    assert not calls
+
+
+async def test_saved_action_plan_rejects_repeated_target_before_any_service(hass):
+    async def handler(call):
+        raise AssertionError("the conflicting plan must not execute")
+    calls = await _lights(hass, handler)
+    out = await _carry(hass, OFF + [{"action": "light.turn_on", "target": {"entity_id": "light.hall"}}])
+    assert out["error"] == "repeated target"
+    assert not calls and not out["done"]
+
+
+async def test_plan_rechecks_previously_satisfied_device_after_earlier_step(hass):
+    async def handler(call):
+        for eid in call.data["entity_id"]:
+            hass.states.async_set(eid, "off", context=call.context)
+            if eid == "light.hall":
+                hass.states.async_set("light.porch", "on")
+    calls = await _lights(hass, handler)
+    hass.states.async_set("light.porch", "off", {"friendly_name": "Porch light"})
+    out = await _carry(hass, OFF + [{"action": "light.turn_off", "target": {"entity_id": "light.porch"}}])
+    assert len(calls) == 2
+    assert hass.states.get("light.porch").state == "off"
+    assert set(out["done"]) == {"light.hall", "light.porch"}
+
+
+async def test_plan_does_not_claim_unverified_brightness(hass):
+    async def handler(call):
+        hass.states.async_set("light.hall", "on", {"brightness": 255}, context=call.context)
+    await _lights(hass, handler)
+    hass.states.async_set("light.hall", "off")
+    out = await _carry(hass, [{"action": "light.turn_on", "target": {"entity_id": "light.hall"},
+                             "data": {"brightness_pct": 30}}])
+    assert out["steps"][0]["status"] == "unchecked"
+    assert "can't check" in out["said"] and not out["done"]
