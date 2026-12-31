@@ -1,6 +1,7 @@
 {
  "Find in layout": "Buscar en el plano",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "Las consultas del historial respetan el periodo solicitado y reconocen los nombres de temperatura de las habitaciones sin otro intento.",
+ "Items can cross joined parts of the same garden at the same height.": "Los objetos pueden abarcar partes unidas del mismo jardín a la misma altura.",
  "No default data-generating AI task is selected.": "No se ha seleccionado una tarea de IA predeterminada para generar datos.",
  "Home Assistant's default AI task could not be verified.": "No se ha podido verificar la tarea de IA predeterminada de Home Assistant.",
  "Room part": "Parte de la habitación",
@@ -2779,5 +2780,6 @@
  "The half landing uses the upper flight’s finish.": "El descansillo intermedio usa el acabado del tramo superior.",
  "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "La IA local practica más tareas, la voz evita reintentos innecesarios, los recuerdos privados y el historial de cámaras siguen protegidos y es más fácil encontrar objetos en la casa 3D.",
  "Identical household memories are tidied locally, uncertain matches are reviewed, and camera descriptions respect the exact requested time window.": "Los recuerdos idénticos del hogar se ordenan localmente, las coincidencias dudosas se revisan y las descripciones de cámaras respetan el intervalo solicitado exacto.",
- "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "Las lecturas de seguimiento siguen siendo locales, Reflexes rechaza objetivos incorrectos, la IA local conserva las comparaciones elegibles en espera segura y los jardines irregulares se construyen más rápido."
+ "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "Las lecturas de seguimiento siguen siendo locales, Reflexes rechaza objetivos incorrectos, la IA local conserva las comparaciones elegibles en espera segura y los jardines irregulares se construyen más rápido.",
+ "Small talk uses less context, memory ranking respects privacy, camera and announcement evidence is checked more precisely, and objects can span joined level garden sections.": "Las charlas informales usan menos contexto, la clasificación de recuerdos respeta la privacidad, las pruebas de cámaras y avisos se comprueban con más precisión y los objetos pueden abarcar secciones unidas del jardín al mismo nivel."
 }

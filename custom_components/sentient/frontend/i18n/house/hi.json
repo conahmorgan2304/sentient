@@ -1,6 +1,7 @@
 {
  "Find in layout": "लेआउट में खोजें",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "इतिहास के प्रश्न माँगी गई अवधि तक सीमित रहते हैं और दोबारा प्रयास किए बिना कमरे के तापमान के नाम पहचानते हैं।",
+ "Items can cross joined parts of the same garden at the same height.": "समान ऊँचाई पर जुड़े एक ही बगीचे के हिस्सों में सामान फैलाकर रखा जा सकता है।",
  "No default data-generating AI task is selected.": "डेटा बनाने के लिए कोई डिफ़ॉल्ट AI कार्य चुना नहीं गया है।",
  "Home Assistant's default AI task could not be verified.": "Home Assistant के डिफ़ॉल्ट AI कार्य की पुष्टि नहीं हो सकी।",
  "Room part": "कमरे का भाग",
@@ -2779,5 +2780,6 @@
  "The half landing uses the upper flight’s finish.": "बीच का लैंडिंग ऊपरी सीढ़ियों की ही सतह का उपयोग करता है।",
  "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "स्थानीय एआई अधिक कार्यों का अभ्यास करता है, वॉइस अनावश्यक पुनः प्रयास से बचती है, निजी यादें और कैमरा इतिहास सुरक्षित रहते हैं, और 3डी घर में वस्तुएँ ढूँढना आसान हो जाता है।",
  "Identical household memories are tidied locally, uncertain matches are reviewed, and camera descriptions respect the exact requested time window.": "समान घरेलू यादें स्थानीय रूप से व्यवस्थित होती हैं, अनिश्चित मेल की समीक्षा की जाती है, और कैमरा विवरण सटीक अनुरोधित समयावधि का पालन करते हैं।",
- "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "अनुवर्ती रीडिंग स्थानीय रहती हैं, Reflexes गलत लक्ष्यों को अस्वीकार करता है, स्थानीय एआई योग्य तुलनाओं को सुरक्षित प्रतीक्षा में रखता है और अनियमित बगीचे तेजी से बनते हैं।"
+ "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "अनुवर्ती रीडिंग स्थानीय रहती हैं, Reflexes गलत लक्ष्यों को अस्वीकार करता है, स्थानीय एआई योग्य तुलनाओं को सुरक्षित प्रतीक्षा में रखता है और अनियमित बगीचे तेजी से बनते हैं।",
+ "Small talk uses less context, memory ranking respects privacy, camera and announcement evidence is checked more precisely, and objects can span joined level garden sections.": "हल्की बातचीत कम संदर्भ उपयोग करती है, स्मृतियों की रैंकिंग गोपनीयता का सम्मान करती है, कैमरा और घोषणा के प्रमाण अधिक सटीकता से जाँचे जाते हैं और वस्तुएँ समान स्तर के जुड़े बगीचे के हिस्सों पर फैल सकती हैं।"
 }

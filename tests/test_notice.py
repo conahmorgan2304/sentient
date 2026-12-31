@@ -983,3 +983,25 @@ async def test_watch_gating_provider_failure_is_not_quiet(hass, freezer, monkeyp
     assert not said and grade["quiet"] == 0 and grade["spoke"] == 0
     assert grade["reasons"]["unverified_result"] == 1
     assert grade["reasons"]["eligible"] == 1
+
+
+@pytest.mark.parametrize("message,spoken", [
+    ("The kettle has finished boiling.", False),
+    ("The washing machine has finished.", True),
+    ("The kettle has started heating and the washing machine has finished.", True),
+    ("The washing machine has finished and the kettle is ready.", False),
+])
+async def test_mixed_appliance_state_events_cannot_borrow_another_devices_completion(hass, freezer, message, spoken):
+    entry = await _setup(hass, grouped_noticing=False, chattiness="very_chatty",
+                         notice_entities=["sensor.washer", "sensor.kettle_status"])
+    hass.states.async_set("sensor.kettle_status", "standby", {"friendly_name": "Kettle Status"})
+    await hass.async_block_till_done()
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    ai = _ai(hass, {"speak": True, "message": message})
+    hass.states.async_set("sensor.washer", "finished", {"friendly_name": "Washing machine"})
+    hass.states.async_set("sensor.kettle_status", "heating", {"friendly_name": "Kettle Status"})
+    await _settle(hass, freezer)
+    assert len([c for c in ai if c.data["task_name"] == "Sentient: worth saying?"]) == 1
+    assert bool(said) is spoken
+    if not spoken:
+        assert "only just started" in entry.runtime_data.noticer.decisions[0]["result"]

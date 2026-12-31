@@ -1,6 +1,7 @@
 {
  "Find in layout": "Im Grundriss finden",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "Verlaufsfragen bleiben im gewünschten Zeitraum und erkennen Raumtemperatur-Bezeichnungen ohne einen weiteren Versuch.",
+ "Items can cross joined parts of the same garden at the same height.": "Gegenstände können sich über verbundene Teile desselben Gartens auf gleicher Höhe erstrecken.",
  "No default data-generating AI task is selected.": "Es ist keine Standard-KI-Aufgabe zur Datengenerierung ausgewählt.",
  "Home Assistant's default AI task could not be verified.": "Die Standard-KI-Aufgabe von Home Assistant konnte nicht überprüft werden.",
  "Room part": "Raumteil",
@@ -2779,5 +2780,6 @@
  "The half landing uses the upper flight’s finish.": "Das Zwischenpodest erhält den Belag des oberen Treppenlaufs.",
  "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "Die lokale KI übt mehr Aufgaben, die Sprachausgabe vermeidet unnötige Wiederholungsversuche, private Erinnerungen und der Kameraverlauf bleiben geschützt, und Objekte im 3D-Haus sind leichter zu finden.",
  "Identical household memories are tidied locally, uncertain matches are reviewed, and camera descriptions respect the exact requested time window.": "Identische Erinnerungen des Haushalts werden lokal bereinigt, unsichere Übereinstimmungen werden überprüft, und Kamerabeschreibungen halten sich an den genau angefragten Zeitraum.",
- "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "Folgeabfragen bleiben lokal, Reflexes lehnt falsche Ziele ab, die lokale KI lässt geeignete Vergleiche sicher warten, und unregelmäßige Gärten werden schneller aufgebaut."
+ "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "Folgeabfragen bleiben lokal, Reflexes lehnt falsche Ziele ab, die lokale KI lässt geeignete Vergleiche sicher warten, und unregelmäßige Gärten werden schneller aufgebaut.",
+ "Small talk uses less context, memory ranking respects privacy, camera and announcement evidence is checked more precisely, and objects can span joined level garden sections.": "Smalltalk benötigt weniger Kontext, die Rangfolge von Erinnerungen wahrt die Privatsphäre, Kamera- und Ankündigungsbelege werden genauer geprüft, und Objekte können verbundene Gartenabschnitte auf gleicher Höhe überspannen."
 }

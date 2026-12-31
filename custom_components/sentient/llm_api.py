@@ -4447,8 +4447,9 @@ class SentientAPI(llm.API):
                 tools.append(TelegramTool())
             if rt.options.get("automation_review") and await _signed_in_admin(self.hass, llm_context):
                 tools.extend((ReviewAutomationTool(), EditAutomationTool()))
+        compact_context = False
         if rt is not None and rt.options.get("focused_tools") and getattr(rt, "focus", None) is not None:
-            from .focus import current_request, standalone_small_chat
+            from .focus import compact_chat_context, current_request, standalone_small_chat
             from .conversation_quality import TURN
             from .sessions import current_session
 
@@ -4466,10 +4467,6 @@ class SentientAPI(llm.API):
             wanted = rt.focus.tools_for(current_request.get(), conversation_id, available=available,
                                         standalone_chat=simple_chat)
             if wanted is not None:
-                if rt.shortcuts.items:
-                    # 22 Dec, live: a skill had been learned and agreed to, but asking for it matched another topic, so
-                    # the voice was neither told of it nor able to run it. Routines have any name: always offer them.
-                    wanted = wanted | {"sentient_run_routine"}
                 if (teacher := getattr(rt, "teacher", None)) is not None and (
                         teacher.lesson is not None or not (llm_context.language or "en").lower().startswith("en")):
                     # a lesson is on, and its name can be any words; the words that start one are only known in English
@@ -4479,6 +4476,12 @@ class SentientAPI(llm.API):
                 if mentioned_spots(current_request.get(), rt.spots):
                     # Spots have any name too, so the words alone may match no camera topic (#515)
                     wanted = wanted | {"sentient_look", "sentient_camera_activity"}
+                compact_context = compact_chat_context(simple_chat, wanted)
+                if rt.shortcuts.items and not compact_context:
+                    # A learned routine can have any name. Preserve it on
+                    # every normal route, but the compact admission already
+                    # ruled out matching routine names and aliases.
+                    wanted = wanted | {"sentient_run_routine"}
                 tools = [t for t in tools if t.name in wanted]
         from .house_context import prompt as context_prompt
         from .focus import current_request, future_device_request
@@ -4486,7 +4489,10 @@ class SentientAPI(llm.API):
 
         context_line = ''
         private = rt is not None and private_history(rt, llm_context.device_id)
-        if rt is not None and not private and (house_context := getattr(rt, 'house_context', None)) is not None:
+        # A self-contained joke or spelling question needs no live device
+        # snapshot. Retain the other standing, personal, moment/health and
+        # due-follow-up context; every normal request still gets its readings.
+        if rt is not None and not private and not compact_context and (house_context := getattr(rt, 'house_context', None)) is not None:
             context_line = context_prompt(await house_context.snapshot(
                 llm_context.context, llm_context.device_id, current_request.get() or self._asked(), current_session.get()))
         from .focus import history_request
@@ -4918,9 +4924,15 @@ class SentientAPI(llm.API):
 
         # a correction worked out overnight is a guess, like any other: marked, as the memories below are
         # one about a day is no evidence of when an event is: the calendar is read for that
+        memory_scope = None
+        if not private:
+            candidates = rt.memory.items
+            eligible = (voice_id.speaker_scope(self.hass, opts, candidates) if known is None
+                        else known.scope(candidates, member))
+            if eligible is not candidates:
+                memory_scope = eligible
         lessons, lesson_lines = ([], []) if private else lessons_for(
-            rt.memory, [m for m in (voice_id.speaker_scope(self.hass, opts, rt.memory.items) if known is None
-                                    else known.scope(rt.memory.items, member))
+            rt.memory, [m for m in (rt.memory.items if memory_scope is None else memory_scope)
                         if not schedule or not expiry_for(m.text)], asked)
         if lessons:
             lines.append("You've been corrected on these before — get them right first time:")
@@ -4937,7 +4949,7 @@ class SentientAPI(llm.API):
         memories = [] if private else self._memories(rt, int(opts.get(CONF_PROMPT_MEMORIES, DEFAULT_PROMPT_MEMORIES)),
                                                      bool(opts.get(CONF_RELEVANT_MEMORIES, True)), count=False,
                                                      pinned_only=bool(camera or schedule),
-                                                     pool=None if known is None else known.scope(rt.memory.items, member))
+                                                     pool=memory_scope)
         memories = [m for m in (voice_id.speaker_scope(self.hass, opts, memories) if known is None else memories)
                     if m not in lessons]
         if known is not None and any(known.owner_of(m) and m.level != profiles.EVERYDAY for m in [*memories, *lessons]):
@@ -5108,7 +5120,8 @@ class SentientAPI(llm.API):
             # Selection is not use. Count only the relevant final records and
             # corrections after speaker scope and the character budget. An
             # unrelated pinned memory given every time is not a successful hit.
-            matched = rt.memory.matching(asked, memories, self._speaker_owner(rt)) if memories else []
+            corpus = rt.memory.items if memory_scope is None else memory_scope
+            matched = rt.memory.matching(asked, memories, self._speaker_owner(rt), population=corpus) if memories else []
             _credit_offered_memories(rt.memory, [*lessons, *matched])
         return prompt
 
@@ -5178,7 +5191,8 @@ class SentientAPI(llm.API):
             if asked and relevant:
                 found = rt.memory.for_prompt(asked, limit, owner=self._speaker_owner(rt), strict=True, count=count, pool=pool)
                 if rt.speech.guest_mode:
-                    found = [m for m in found if m in rt.memory.matching(asked, found)]
+                    found = [m for m in found if m in rt.memory.matching(
+                        asked, found, population=rt.memory.items if pool is None else pool)]
                 return found
         everything = [m for m in (rt.memory.items if pool is None else pool) if m.category != "correction"]
         newest = list(reversed(everything))

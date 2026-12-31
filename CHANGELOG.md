@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.45.1
+
+- **Voice cost:** omit irrelevant device snapshots and routine tooling only for already approved self-contained compact chat; preserve complex tool capability and standing rules.
+- **Memory:** use the authorised recall corpus for rarity and usage credit, preventing inaccessible records from suppressing a relevant shared fact.
+- **Announcements:** require a uniquely named appliance’s completion evidence, not another appliance’s finished state; compact the existing instructions and rehearse three local announcement cases.
+- **Camera evidence:** bind cached live answers to current registry, Frigate source and privacy; validate exact driveway geometry, source, privacy and typed observation before spending or recording.
+- **3D garden placement:** allow measured items across physically continuous same-height sections of one garden, without crossing actual steps, drops, notches or obstacles.
+
 ## 2.45.0
 
 - **Memory upkeep:** remove independently proven identical household records locally, keep uncertain model suggestions in the established review flow without rewriting or deleting unique records, and limit background tagging and deduplication to shared live records. Revalidate full metadata and scope before applying proposals.

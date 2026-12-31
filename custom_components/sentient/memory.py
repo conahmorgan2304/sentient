@@ -876,13 +876,15 @@ class MemoryStore:
                 if m.pinned and m.category != "correction" and m.source not in EVENT_SOURCES
                 and (not m.expires or today < m.expires)]
 
-    def matching(self, asked: str, memories: list[Memory] | None = None, owner: str | None = None) -> list[Memory]:
+    def matching(self, asked: str, memories: list[Memory] | None = None, owner: str | None = None, *,
+                 population: list[Memory] | None = None) -> list[Memory]:
         """The memories about what was asked, best first. Plain rules, no AI.
 
         One telling word is enough ("are the rabbits all right?"); a word lots of memories share needs a second one, and
         a room or the sort of device isn't enough however many there are ("the front door"). The related words worked
         out overnight ("kids" for "Alex is the oldest son") count for less than the memory's own, so by themselves they
-        have to be most of what was asked.
+        have to be most of what was asked. *population* is the full authorised
+        recall corpus, not just the candidates left after a prompt budget.
 
         22 Dec, live: two shared words were needed, and only from the memory's own wording. Half the pinned memories
         had never been given to the voice, nor anything with a date or worked out overnight."""
@@ -896,7 +898,10 @@ class MemoryStore:
             return []
         places = {_stem(w) for name, link in self._names() if link.startswith("area:") for w in _WORD.findall(name)}
         dull = _DULL_WORDS | places
-        known = [m for m in self._items if m.category != "correction" and self.live(m)]
+        # Private, withheld and announcement-only records cannot decide
+        # whether a concept is rare enough for this person's everyday recall.
+        known = [m for m in (self.items if population is None else population)
+                 if m.category != "correction" and m.source not in EVENT_SOURCES and self.live(m)]
         texts = {m.id: {_stem(w) for w in _words(m.text)} for m in [*known, *pool]}
         tags = {m.id: {_stem(t) for t in m.tags if isinstance(t, str)} if self.use_tags else set() for m in [*known, *pool]}
         rare = max(3, len(known) * 0.15)
@@ -929,11 +934,11 @@ class MemoryStore:
         if strict:
             # something personal comes up only when it's about what was asked, pinned or not
             always = [m for m in self.always(everything) if pool is None or not m.person or m.level == "everyday"]
-            matched = [m for m in self.matching(asked, everything, owner) if m not in always]
+            matched = [m for m in self.matching(asked, everything, owner, population=everything) if m not in always]
             always = always[-max(1, limit - min(len(matched), limit // 2)):]  # a very small limit still leaves room for both
             matched = matched[: limit - len(always)]
             if count:
-                about = {m.id for m in self.matching(asked, always, owner)} if always else set()
+                about = {m.id for m in self.matching(asked, always, owner, population=everything)} if always else set()
                 self.note_used([*(m for m in always if m.id in about), *matched])
             return always + matched
         pinned = [m for m in everything if m.pinned][:limit]

@@ -371,3 +371,80 @@ async def test_blank_structured_spot_retries_the_same_attachment_once(hass, park
     first, second = [call.args[0].data for call in worker.await_args_list]
     assert first["attachments"] == second["attachments"]
     assert first["structure"] == second["structure"]
+
+
+@pytest.mark.parametrize("change", ["outline", "privacy", "source"])
+async def test_background_drive_does_not_spend_on_invalidated_crop(hass, parking, change):
+    _, _, rt = parking
+    from homeassistant.helpers import entity_registry as er
+
+    config = hass.config_entries.async_entries("frigate")[0]
+    registry = er.async_get(hass)
+    registry.async_update_entity(CAMERA, new_unique_id=f"{config.entry_id}:camera:garden")
+    hass.config_entries.async_update_entry(config, data={"url": "http://old-frigate.invalid"})
+    worker = vision(hass, {"cars": 1, "description": "silver estate"})
+    calls = 0
+
+    async def image(*_args, **_kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 2:  # after the fingerprint, while the actual cropped snapshot is acquired
+            if change == "outline":
+                rt.spots.set(CAMERA, "Amber Bay", [0.1, 0.1, 0.8, 0.8])
+            elif change == "privacy":
+                rt.speech._guest_generation = getattr(rt.speech, "_guest_generation", 0) + 1
+            else:
+                hass.config_entries.async_update_entry(config, data={"url": "http://new-frigate.invalid"})
+        return CameraImage("image/jpeg", _jpeg())
+
+    with patch("homeassistant.components.camera.async_get_image", side_effect=image):
+        out = await rt.drive.async_check(force=True)
+    assert calls == 2
+    worker.assert_not_awaited()
+    assert out.get("checked_now") is False
+    assert rt.drive.state.get("cars") is None
+    assert rt.drive.recent_vehicle_record() is None
+
+
+@pytest.mark.parametrize("reply", [{"cars": -1}, {"cars": 1.5}, {"cars": False}, {"cars": 0, "description": "silver estate"}])
+async def test_background_drive_does_not_record_malformed_count(hass, parking, reply):
+    _, _, rt = parking
+    worker = vision(hass, reply)
+    with snapshot():
+        out = await rt.drive.async_check(force=True)
+    worker.assert_awaited_once()
+    assert out.get("cars") is None
+    assert rt.drive.recent_vehicle_record() is None
+    assert rt.timeline.since(1, ["drive_check"], 1)[0]["evidence_detail"] == CROP_NO_ANSWER
+
+
+async def test_background_drive_discards_result_when_source_changes_and_never_attributes_arrival(hass, parking):
+    turn, _, rt = parking
+    from homeassistant.helpers import entity_registry as er
+
+    config = hass.config_entries.async_entries("frigate")[0]
+    er.async_get(hass).async_update_entity(CAMERA, new_unique_id=f"{config.entry_id}:camera:garden")
+    hass.config_entries.async_update_entry(config, data={"url": "http://old-frigate.invalid"})
+    worker = vision(hass, {"cars": 1, "description": "silver estate"})
+    with snapshot():
+        await rt.drive.async_check(force=True)
+        assert rt.drive.recent_vehicle_record() is not None
+
+        async def generate(_call):
+            hass.config_entries.async_update_entry(config, data={"url": "http://new-frigate.invalid"})
+            return {"data": {"cars": 0}}
+
+        worker.side_effect = generate
+        out = await rt.drive.async_check(force=True)
+        assert out.get("checked_now") is False
+        assert rt.drive.state["cars"] == 1  # the previous observation isn't overwritten
+        assert rt.drive.describe()["unclear"]
+        assert rt.drive.recent_vehicle_record() is None
+        assert not rt.timeline.since(1, ["drive"], 5)
+        worker.side_effect = None
+        worker.return_value = {"data": {"cars": 0}}
+        # A new source cannot infer a departure by comparing to the old source's count.
+        await rt.drive.async_check(force=True)
+        assert rt.drive.state["cars"] == 0 and not rt.timeline.since(1, ["drive"], 5)
+        assert (await turn(ASKED))[0] == CACHE_PREFIX + NO_VEHICLES
+    assert worker.await_count == 3

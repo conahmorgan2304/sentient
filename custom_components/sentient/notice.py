@@ -104,14 +104,41 @@ class Told(Change):
         return f"{dt_util.as_local(self.when):%H:%M} {self.name}{where}"
 
 
-def contradicts(message: str, changes: list[Change]) -> bool:
-    """A remark saying something finished when every change was something starting up."""
+def _subject_name(name: str) -> str:
+    words = re.findall(r"[^\W_]+", name.casefold())
+    while len(words) > 1 and words[-1] in {"status", "state", "cycle", "mode"}:
+        words.pop()
+    return " ".join(words)
+
+
+def contradicts(message: str, changes: list[Change], all_changes: list[Change] | None = None) -> bool:
+    """A started appliance cannot borrow another appliance's completion."""
     if not _FINISHED_WORDS.search(message or ""):
         return False
     news = [str(c.new).lower() for c in changes]
-    if any(n in _FINISHED_STATES for n in news):
-        return False
-    return any(n in _STARTED_STATES for n in news) or not news
+    if not any(n in _FINISHED_STATES for n in news):
+        return any(n in _STARTED_STATES for n in news) or not news
+    # Mixed batches can legitimately report one completed appliance and a
+    # second starting. Require a uniquely named subject in a completion
+    # clause before rejecting it; do not infer an ambiguous pronoun.
+    selected = {c.entity_id for c in changes}
+    records = [(c, _subject_name(c.name)) for c in (all_changes if all_changes is not None else changes)
+               if not isinstance(c, Told) and str(c.new).lower() in _STARTED_STATES | _FINISHED_STATES]
+    for clause in re.split(r"[.!?;,]+|\b(?:and|but|while)\b", message, flags=re.I):
+        if not _FINISHED_WORDS.search(clause):
+            continue
+        text = " " + " ".join(re.findall(r"[^\W_]+", clause.casefold())) + " "
+        matches = [(c, name) for c, name in records
+                   if len(name) >= 4 and name not in {"status", "state", "cycle", "mode", "device", "room", "sensor"}
+                   and f" {name} " in text]
+        if not matches or len({name for _, name in matches}) != 1:
+            continue
+        if not any(c.entity_id in selected for c, _ in matches):
+            return True
+        states = {str(c.new).lower() for c, _ in matches}
+        if states & _STARTED_STATES and not states & _FINISHED_STATES:
+            return True
+    return False
 
 
 _DID = re.compile(r"\bi(?:['’]ve| have)\s+(?:just\s+|now\s+|already\s+|also\s+)*(?:switched|turned|put|set|started|opened|"
@@ -143,6 +170,33 @@ def wrong_room(message: str, changes: list[Change], areas: list[str]) -> str | N
             if not any(name in r or r in name for r in rooms):
                 return area
     return None
+
+
+def notice_evidence_check(changes, choices, areas):
+    """The frozen shared guard; not a semantic proof or an authorisation to speak."""
+    frozen = [replace(change) for change in changes]
+    choices = {key: [replace(change) for change in group] for key, group in choices.items()} if choices else {}
+    areas = list(areas)
+
+    def check(value):
+        if not isinstance(value, dict):
+            return False
+        if value.get("speak") is False:
+            return value.get("question") is not True and (not choices or value.get("topic_id") in (None, ""))
+        message = value.get("message")
+        if value.get("speak") is not True or not isinstance(message, str) or not message.strip():
+            return False
+        if choices:
+            choice = value.get("topic_id")
+            if not isinstance(choice, str) or choice not in choices:
+                return False
+            selected = choices[choice]
+        else:
+            selected = frozen
+        return not (contradicts(message, selected, frozen) or claims_it_acted(message)
+                    or wrong_room(message, selected, areas))
+
+    return check
 
 
 # An offer or a suggestion to switch something on: "shall I turn on the fan?", "it might be worth switching the fan on",
@@ -249,6 +303,57 @@ def _number(value: str | None) -> float | None:
 
 
 HELD_KEEP = 20  # changes kept while the AI is down, for the note afterwards
+
+
+
+def notice_task(changes, topics, context, switchables, language):
+    """Shared task contract for the live background decision and local lab."""
+    multi = topics is not None and len(topics) > 1
+    observations = (
+        "\n".join(f"Topic {topic_id}:\n" + "\n".join(f"- {c.describe()}" for c in group)
+                   for topic_id, group in topics.items())
+        if multi else "\n".join(f"- {c.describe()}" for c in changes)
+    )
+    instructions = (
+        context
+        + switchables
+        + "\n\nThis just happened:\n"
+        + observations
+        + "\n\nDecide whether the changes are useful, timely or interesting to speak about. Most are not. "
+        "A finished task, open window or change needing action may be worth saying. 'heating', 'running', 'on', "
+        "'cleaning' and 'boiling' mean STARTED, not finished; a completion needs the same device's completed state. "
+        "Example (not facts): a dryer finished while a dishwasher started; report the dryer, not a finished dishwasher. "
+        "Someone usually knows about something they just started. Do not repeat remarks or introduce unrelated chores, "
+        "bins, shopping or appointments. Use whole degrees. Only offer a listed switchable light, plug, fan, purifier, heating "
+        "or media device; never offer to switch on something that is already on or unavailable. Never offer tasks needing hands "
+        "(doors, windows, drinks, food). You cannot act here; never claim you switched anything. "
+        f"If speaking, write one short natural sentence in {language}, no IDs or forms of address. "
+        "Set question true only for a real yes/no offer. Otherwise question false; if staying quiet, message empty."
+    )
+    if multi:
+        instructions += (
+            "\nChoose at most ONE topic above. Related changes within that topic may be combined; "
+            "never combine different topics, even in the same room. If speaking, return its exact topic_id "
+            "and make the sentence only about that topic. If no clear choice, stay quiet and return an empty topic_id."
+        )
+    data: dict[str, Any] = {
+        "task_name": "Sentient: worth saying?",
+        "instructions": instructions,
+        "structure": {
+            "speak": {"description": "True only if worth saying out loud", "required": True,
+                      "selector": {"boolean": {}}},
+            "message": {"description": "One short spoken sentence, or empty", "required": False,
+                        "selector": {"text": {}}},
+            "question": {"description": "True if the message asks for a yes/no reply", "required": False,
+                         "selector": {"boolean": {}}},
+        },
+    }
+    if multi:
+        data["structure"]["topic_id"] = {
+            "description": "Exact topic ID from this batch if speaking; empty when quiet",
+            "required": False, "selector": {"text": {}},
+        }
+    return data
 
 
 class Noticer:
@@ -528,7 +633,7 @@ class Noticer:
             explicit_quiet = (decision.get("speak") is False and decision.get("question") is not True
                               and (topics is None or decision.get("topic_id") in (None, "")))
             self.brain.gate_outcome(record, True if speak else False if explicit_quiet else None)
-        if speak and contradicts(message, selected):
+        if speak and contradicts(message, selected, changes):
             record["result"] = "held: said something had finished, but it had only just started"
             record["message"] = decision.get("message")
             return record
@@ -671,59 +776,8 @@ class Noticer:
 
     async def _async_ask_ai(self, changes: list[Change], *, topics: dict[str, list[Change]] | None = None) -> dict[str, Any]:
         multi = topics is not None and len(topics) > 1
-        observations = (
-            "\n".join(f"Topic {topic_id}:\n" + "\n".join(f"- {c.describe()}" for c in group)
-                       for topic_id, group in topics.items())
-            if multi else "\n".join(f"- {c.describe()}" for c in changes)
-        )
-        instructions = (
-            self._context()
-            + self._switchable_lines(changes)
-            + "\n\nThis just happened:\n"
-            + observations
-            + "\n\nDecide whether it's worth saying something out loud. Most changes are not: "
-            "speak only when it is useful, timely or genuinely interesting to the people at home "
-            "(something finished, something left open, a change that needs action, a helpful heads-up). "
-            "Be exact about what the new state means: 'heating', 'running', 'on', 'cleaning' or 'boiling' "
-            "mean it has just STARTED — never say something has finished, is done or is ready unless its new "
-            "state says so (e.g. it went from heating/running to standby/off/idle/done). Something merely "
-            "starting (a kettle heating, a washer starting) is rarely worth saying — someone has just switched "
-            "it on themselves; its finishing is. Say temperatures as whole degrees. Don't copy earlier "
-            "remarks. Talk only about what just changed: never bring up other topics or chores (bins, "
-            "shopping, cleaning, appointments) — briefings cover those. "
-            "Only offer to do something the house can actually do by switching a device: lights, plugs, fans, "
-            "the air purifier, heating, media. Never offer to open or close doors or windows, make or prepare "
-            "drinks or food, or anything else that needs hands — just say what happened. Don't offer to do "
-            "something with a device that's offline, and never offer to switch on something that is already on, or suggest it. "
-            "You can't switch anything from here: never say you have done something (\"I've switched on the "
-            "purifier\") — if a device changed by itself or someone changed it, just say what happened. "
-            f"If you speak, write one short, natural sentence in {write_in(self.hass, self.options, spoken=True)}, no IDs or entity names "
-            "in code form, no forms of address. Set question to true only if you're offering to do "
-            "something and need a yes or no (e.g. 'It's got chilly, shall I put the heating on?')."
-        )
-        if multi:
-            instructions += (
-                "\nChoose at most ONE topic above. Related changes within that topic may be combined; "
-                "never combine different topics, even in the same room. If speaking, return its exact topic_id "
-                "and make the sentence only about that topic. If no clear choice, stay quiet and return an empty topic_id."
-            )
-        data: dict[str, Any] = {
-            "task_name": "Sentient: worth saying?",
-            "instructions": instructions,
-            "structure": {
-                "speak": {"description": "True only if worth saying out loud", "required": True,
-                          "selector": {"boolean": {}}},
-                "message": {"description": "One short spoken sentence, or empty", "required": False,
-                            "selector": {"text": {}}},
-                "question": {"description": "True if the message asks for a yes/no reply", "required": False,
-                             "selector": {"boolean": {}}},
-            },
-        }
-        if multi:
-            data["structure"]["topic_id"] = {
-                "description": "Exact topic ID from this batch if speaking; empty when quiet",
-                "required": False, "selector": {"text": {}},
-            }
+        data = notice_task(changes, topics, self._context(), self._switchable_lines(changes),
+                           write_in(self.hass, self.options, spoken=True))
         if ai_entity := self.options.get(CONF_AI_TASK_ENTITY):
             data["entity_id"] = ai_entity
         from .background_trial import evidence_check, profile
@@ -733,28 +787,8 @@ class Noticer:
             # sensors happen to report after a slow local answer. Capture only
             # the already available batch and the room names. The normal
             # result still goes through all its existing live speech guards.
-            frozen = [replace(change) for change in changes]
-            choices = {key: [replace(change) for change in group] for key, group in topics.items()} if multi else {}
-            areas = [area.name for area in ar.async_get(self.hass).async_list_areas()]
-
-            def check(value):
-                if value.get("speak") is False:
-                    return value.get("question") is not True and (not choices or value.get("topic_id") in (None, ""))
-                message = value.get("message")
-                if not isinstance(message, str) or not message.strip():
-                    return False
-                if choices:
-                    choice = value.get("topic_id")
-                    if not isinstance(choice, str) or choice not in choices:
-                        return False
-                    selected = choices[choice]
-                else:
-                    selected = frozen
-                # Existing deterministic English checks, not a judgement of
-                # whether an announcement is useful or factually complete.
-                return not (contradicts(message, selected) or claims_it_acted(message)
-                            or wrong_room(message, selected, areas))
-
+            check = notice_evidence_check(changes, topics if multi else None,
+                                          [a.name for a in ar.async_get(self.hass).async_list_areas()])
             with evidence_check("worth saying?", check):
                 response = await async_generate(self.hass, data)
         else:

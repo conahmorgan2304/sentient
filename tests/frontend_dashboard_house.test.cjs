@@ -5038,3 +5038,113 @@ for(const [name,size,touch] of [["desktop",{width:1280,height:900},false],["touc
     assert.deepEqual(result.attrs,[]);assert.equal(result.indices,true);assert.equal(result.pixels,true);
     console.log("original and optimized garden pixels identical",name,result.vertices);
   },touch));
+
+const joinedGardenPlan=()=>({
+  floors:[{id:"f",name:"Ground"}],
+  rooms:[{id:"house",name:"House",f:0,r:[0,0,4,4],kind:"none"},
+    {id:"yard",name:"Garden",out:1,f:0,r:[0,5,4,9],up:.6,kind:"garden",ground_colour:"#557744"},
+    {id:"part",name:"Garden",out:1,of:"yard",f:0,r:[4,5.75,7,7.6],up:.6,kind:"garden",floor:{is:"decking",colour:"#886644"},
+      shape:[[0,0],[1,0],[.9,1],[0,1]]},
+    {id:"low",name:"Garden",out:1,of:"yard",f:0,r:[4,7.6,7,9],up:-.3,kind:"garden",ground_colour:"#336633"}],
+  openings:[],stairs:[],places:{},
+  items:[{id:"bench",kind:"gardenbench",f:0,r:[.5,6.5,2.5,7.5],colour:"#884422"},
+    {id:"fence",kind:"woodfence",f:0,r:[.5,8.7,2.5,8.84],colour:"#664422"}]
+});
+
+test("a precise garden item can span a joined equal-height surface but not drops or empty notches",async()=>{
+  const {precisePieceSpot,groundOf,validOutline}=await module$("ground");
+  const home=joinedGardenPlan(),main=home.rooms[1],part=home.rooms[2],bench=home.items[0];
+  const fit=(plan,room=plan.rooms[1],x=3.9,z=2,piece=bench,obstacles=plan.items)=>precisePieceSpot(plan,room,piece,x,z,obstacles,groundOf(plan,0));
+  assert.deepEqual(fit(home),[2.9,6.5,4.9,7.5]);
+  assert.deepEqual(fit(home,part,.1,.95),[3.1,6.2,5.1,7.2]);
+  const rotated={...bench,turn:1};
+  assert.deepEqual(fit(home,main,3.9,1.5,rotated),[2.9,6,4.9,7],"rotated footprint crosses only the same-height seam");
+  const inherited=structuredClone(home);delete inherited.rooms[2].up;
+  assert.deepEqual(fit(inherited),[2.9,6.5,4.9,7.5]);
+  assert.equal(fit(home,main,3.9,3.2),null,"real lower level is not a join");
+  const unlike=structuredClone(home);unlike.rooms[2].up=.61;
+  assert.equal(fit(unlike),null,"even a small recorded height difference is not one surface");
+  const separate=structuredClone(home);delete separate.rooms[2].of;
+  assert.equal(fit(separate),null,"a different garden can have its own fence");
+  const narrow=structuredClone(home);narrow.rooms[2].r[0]=4.005;
+  assert.equal(fit(narrow),null,"a five-millimetre gap between supported corners is not a join");
+  const notch=structuredClone(home);notch.rooms[2].shape=[[0,0],[1,0],[1,1],[0,1],[0,.8],[.4,.8],[.4,.5],[0,.5]];
+  assert(validOutline(notch.rooms[2].shape));
+  assert.equal(fit(notch),null,"a concave empty notch under the middle is not support");
+  const blocked=structuredClone(home);blocked.rooms.push({id:"outbuilding",f:0,r:[4.3,6.85,4.5,7.1],kind:"none"});
+  assert.equal(fit(blocked),null,"indoor geometry does not support a garden item");
+  const step=structuredClone(home);step.items.push({id:"steps",kind:"steps",f:0,r:[4.25,6.9,4.55,7.2]});
+  assert.equal(fit(step,step.rooms[1],3.9,2,bench,[]),null,"a step surface is not a continuous floor");
+  assert.equal(fit(home,main,3.9,2,bench,[{id:"other",f:0,r:[4.3,6.8,4.6,7.2]}]),null,"other items still obstruct the footprint");
+});
+
+for(const [name,size,touch] of [["desktop",{width:1280,height:900},false],["touch phone",{width:390,height:844},true]])
+  test(`precise garden seam placement preserves finish, undo and save on ${name}`,async()=>withPage(size,async({page,openLayout})=>{
+    const plan=joinedGardenPlan();
+    await openLayout(plan);
+    const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek()),
+      click=loc=>touch?loc.tap():loc.click();
+    const initial=(await peek()).plan;
+    await click(ed.locator("[data-e=find-layout]"));await ed.locator("[data-find-query]").fill("garden bench");
+    await click(ed.locator("[data-find-row]").first());
+    assert.equal((await peek()).sel.id,"bench");
+    const details=ed.locator("details").filter({has:page.locator("[data-piece-room]")});
+    await click(details.locator("summary"));
+    assert(await details.innerText().then(t=>t.includes("same garden at the same height")));
+    await ed.locator("[data-piece-room]").selectOption("yard");
+    const place=async(x,z,action)=>{
+      await ed.locator("[data-piece-x]").fill(x);await ed.locator("[data-piece-z]").fill(z);
+      await click(ed.locator(`[data-e=${action}]`));
+    };
+    await place("3.9","3.2","preview-piece");
+    assert.equal(await ed.locator("[data-piece-preview]").count(),0);
+    assert.deepEqual((await peek()).plan,initial);
+    assert.match(await ed.locator("#e-state").innerText(),/clear space/);
+    await place("3.9","2","preview-piece");
+    assert.equal(await ed.locator("[data-piece-preview]").count(),1);
+    assert.deepEqual((await peek()).plan,initial);
+    await click(ed.locator("[data-e=placepiece]"));
+    const expected=structuredClone(initial);expected.items[0].r=[2.9,6.5,4.9,7.5];
+    assert.deepEqual((await peek()).plan,expected);
+    await click(ed.locator("[data-e=undo]"));assert.deepEqual((await peek()).plan,initial);
+    await click(ed.locator("[data-e=redo]"));assert.deepEqual((await peek()).plan,expected);
+    assert.equal(await page.evaluate(()=>window.saved),null);
+    await click(ed.locator("[data-e=save]"));
+    await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+    const saved=await page.evaluate(()=>window.saved.plan);assert.deepEqual(saved,expected);
+    await openLayout(saved);assert.deepEqual((await peek()).plan,expected);
+
+    // The actual WebGL model must put the painted furniture on the common
+    // raised level and show it rather than silently dropping the saved item.
+    const rendered=await page.evaluate(async plan=>{
+      const {T}=await import("/sentient_frontend/vendor/three-r170.js"),
+        {buildFloor,NO_PICTURE}=await import("/sentient_frontend/sentient-dashboard-house-model.js"),
+        {squeeze}=await import("/sentient_frontend/sentient-dashboard-house-plan.js"),{groundOf}=await import("/sentient_frontend/sentient-dashboard-house-ground.js");
+      const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(320,240,false);
+      const gl=renderer.getContext(),cam=new T.OrthographicCamera(-6,6,4.5,-4.5,.1,100);cam.position.set(5,9,10);cam.lookAt(1,.5,4);
+      const render=show=>{
+        const data=structuredClone(plan);if(!show)data.items=data.items.filter(i=>i.id!=="bench");
+        const home=squeeze({...data,lamps:[],things:[],cameras:[],contacts:[]}),bench=home.items.find(i=>i.id==="bench"),G=groundOf(home),
+          uni={uRes:{value:new T.Vector2(320,240)},uPx:{value:1},uT:{value:0},uRain:{value:0},uM:{value:80},uOut:{value:1},uLow:{value:new T.Vector2(-1,.1)},uPic:{value:NO_PICTURE}},
+          F=buildFloor(home,0,uni),scene=new T.Scene();
+        F.shine([0,1,0],Infinity);F.u.uSun.value.set(.7,.7,.7);scene.add(F.mesh);renderer.render(scene,cam);
+        const pixels=new Uint8Array(320*240*4);gl.readPixels(0,0,320,240,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+        const a=F.mesh.geometry.attributes,P=a.position.array,A=a.aA.array,C=a.aC.array;
+        let before=0,after=0;
+        if(bench){
+          const seam=home.rooms.find(r=>r.id==="yard").r[2];
+          for(let i=0;i<P.length/3;i++)if(P[i*3+1]>.65&&P[i*3+1]<1.65&&P[i*3]>=bench.r[0]-.01&&P[i*3]<=bench.r[2]+.01&&P[i*3+2]>=bench.r[1]-.01&&P[i*3+2]<=bench.r[3]+.01&&A[i*4+1]<.5&&C[i*4+3]>.5){
+            if(P[i*3]<seam-.01)before++;if(P[i*3]>seam+.01)after++;
+          }
+        }
+        const support=bench?[bench.lift,G.at(bench.r[0]+.05,(bench.r[1]+bench.r[3])/2),G.at(bench.r[2]-.05,(bench.r[1]+bench.r[3])/2)]:[];
+        F.mesh.geometry.dispose();F.mesh.material.dispose();return {pixels,before,after,support};
+      };
+      const old=render(false),next=render(true);let changed=0;
+      for(let i=0;i<old.pixels.length;i+=4)if(Math.abs(old.pixels[i]-next.pixels[i])+Math.abs(old.pixels[i+1]-next.pixels[i+1])+Math.abs(old.pixels[i+2]-next.pixels[i+2])>10)changed++;
+      renderer.dispose();return {before:next.before,after:next.after,support:next.support,changed};
+    },saved);
+    assert(rendered.before>0&&rendered.after>0&&rendered.changed>20,JSON.stringify(rendered));
+    assert.deepEqual(rendered.support,[.6,.6,.6]);
+    console.log("painted garden bench visibly spans same level",name,rendered);
+  },touch));

@@ -1,6 +1,7 @@
 {
  "Find in layout": "البحث في المخطط",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "تلتزم أسئلة السجل بالفترة المطلوبة وتتعرف على أسماء درجات حرارة الغرف دون إعادة المحاولة.",
+ "Items can cross joined parts of the same garden at the same height.": "يمكن وضع العناصر عبر أجزاء متصلة من الحديقة نفسها على الارتفاع نفسه.",
  "No default data-generating AI task is selected.": "لم يتم اختيار مهمة ذكاء اصطناعي افتراضية لتوليد البيانات.",
  "Home Assistant's default AI task could not be verified.": "تعذر التحقق من مهمة الذكاء الاصطناعي الافتراضية في Home Assistant.",
  "Room part": "جزء من الغرفة",
@@ -2779,5 +2780,6 @@
  "The half landing uses the upper flight’s finish.": "تستخدم البسطة الوسطى تشطيب الشاحط العلوي.",
  "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "يتدرّب الذكاء الاصطناعي المحلي على مزيد من المهام، ويتجنب الصوت المحاولات المهدرة، وتظل الذكريات الخاصة وسجل الكاميرا محميين، ويسهل العثور على الأشياء في المنزل ثلاثي الأبعاد.",
  "Identical household memories are tidied locally, uncertain matches are reviewed, and camera descriptions respect the exact requested time window.": "تُنظّف الذكريات المنزلية المتطابقة محليًا، وتُراجع التطابقات غير المؤكدة، وتحترم أوصاف الكاميرا الفترة الزمنية المطلوبة بدقة.",
- "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "تظل القراءات اللاحقة محلية، وترفض Reflexes الأهداف الخاطئة، ويحافظ الذكاء الاصطناعي المحلي على المقارنات المؤهلة في انتظار آمن، وتُبنى الحدائق غير المنتظمة بشكل أسرع."
+ "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "تظل القراءات اللاحقة محلية، وترفض Reflexes الأهداف الخاطئة، ويحافظ الذكاء الاصطناعي المحلي على المقارنات المؤهلة في انتظار آمن، وتُبنى الحدائق غير المنتظمة بشكل أسرع.",
+ "Small talk uses less context, memory ranking respects privacy, camera and announcement evidence is checked more precisely, and objects can span joined level garden sections.": "تستخدم الدردشة الخفيفة سياقًا أقل، ويحترم ترتيب الذكريات الخصوصية، وتُفحص أدلة الكاميرا والإعلانات بدقة أكبر، ويمكن للأشياء أن تمتد عبر أقسام الحديقة المتصلة على المستوى نفسه."
 }

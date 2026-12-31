@@ -600,3 +600,66 @@ async def test_configured_doorbell_is_not_a_history_request(hass, camera_home, q
     worker.assert_awaited_once()
     assert worker.call_args.args[0].data["attachments"][0]["media_content_id"] == "media-source://camera/camera.doorbell"
     provider.assert_not_awaited()
+
+
+@pytest.mark.parametrize("change", ["registry", "frigate_url", "privacy"])
+async def test_cached_camera_observation_does_not_cross_source_or_privacy_change(hass, camera_home, freezer, change):
+    turn, _, rt = camera_home
+    rt.options["look_cache_minutes"] = 3
+    registry = er.async_get(hass)
+    config = hass.config_entries.async_entries("frigate")[0]
+    hass.config_entries.async_update_entry(config, data={"url": "http://old-frigate.invalid"})
+    old = registry.async_get(CAMERA)
+    registry.async_update_entity(CAMERA, new_unique_id=f"{config.entry_id}:camera:garden")
+    worker = vision(hass, "A parcel is visible.")
+    assert (await turn(VISUAL, [look()], FICTION))[0] == "A parcel is visible."
+    freezer.tick(timedelta(seconds=10))
+    # Same source reuses the previous observation rather than paying again.
+    assert (await turn(VISUAL, [look()], FICTION))[0].startswith(CACHE_PREFIX)
+    worker.assert_awaited_once()
+    if change == "registry":
+        registry.async_remove(CAMERA)
+        hass.states.async_remove(CAMERA)
+        replacement = registry.async_get_or_create("camera", "frigate", f"{config.entry_id}:camera:replacement",
+                                                   config_entry=config, suggested_object_id="garden")
+        assert replacement.entity_id == CAMERA and replacement.id != old.id
+        hass.states.async_set(CAMERA, "idle", {"friendly_name": "Garden camera"})
+        async_expose_entity(hass, "conversation", CAMERA, True)
+    elif change == "frigate_url":
+        hass.config_entries.async_update_entry(config, data={"url": "http://new-frigate.invalid"})
+    else:
+        rt.speech._guest_generation = getattr(rt.speech, "_guest_generation", 0) + 1
+    worker.return_value = {"data": "A bicycle is visible."}
+    assert (await turn(VISUAL, [look()], FICTION))[0] == "A bicycle is visible."
+    assert worker.await_count == 2
+
+
+@pytest.mark.parametrize("when", ["vision", "provider"])
+async def test_frigate_source_change_withdraws_observation_during_assist(hass, camera_home, when):
+    from tests.test_guarded_command_reply import completion as normal_completion
+
+    turn, _, _ = camera_home
+    config = hass.config_entries.async_entries("frigate")[0]
+    registry = er.async_get(hass)
+    registry.async_update_entity(CAMERA, new_unique_id=f"{config.entry_id}:camera:garden")
+    hass.config_entries.async_update_entry(config, data={"url": "http://old-frigate.invalid"})
+    worker = vision(hass, "A parcel is visible.")
+
+    def replace_source():
+        hass.config_entries.async_update_entry(config, data={"url": "http://new-frigate.invalid"})
+
+    async def generate(_call):
+        if when == "vision":
+            replace_source()
+        return {"data": "A parcel is visible."}
+
+    async def reply(round_reply):
+        if when == "provider" and round_reply == FICTION:
+            replace_source()
+        async for chunk in normal_completion(round_reply):
+            yield chunk
+
+    worker.side_effect = generate
+    with patch("tests.test_guarded_command_reply.completion", side_effect=reply):
+        assert (await turn(VISUAL, [look()], FICTION))[0] == CAMERA_CHANGED
+    worker.assert_awaited_once()
