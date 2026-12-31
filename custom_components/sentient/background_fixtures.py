@@ -13,9 +13,9 @@ import re
 from time import monotonic
 from typing import Callable
 
-SUITE_VERSION = 4
+SUITE_VERSION = 5
 MAX_ATTEMPTS = 10000
-# Version 4 also uses source-bound briefing and digest contracts.
+# Version 5 adds the source-bound Story of the Day contract.
 # Old diagnostic verdicts are not comparable with the new prompts.
 FAMILIES = ("related words for memories", "tidy memory", "briefing",
             "the story of the day", "daily digest", "worth saying?")
@@ -195,8 +195,16 @@ def _sentences(text):
                  for clause in re.split(r"[.!?;]+", text) if clause.strip())
 
 
-def story_case(code, label, records, accepted):
-    from .story import Story, story_wording_prompt
+def story_case(code, label, source, accepted, channels):
+    from datetime import datetime
+
+    from .story import Moment, Story, story_local_shape, story_wording_prompt
+
+    moments = []
+    for clock, text, delivery, coverage_gap in source:
+        when = datetime.fromisoformat(f"2025-01-01T{clock}:00+00:00")
+        moments.append(Moment(when, when, saw=(40, text), did=delivery, coverage_gap=coverage_gap))
+    records = [f"{clock} | {Story.plain(moment)}" for (clock, *_), moment in zip(source, moments, strict=True)]
 
     structure = {f"moment_{i}": {"description": f"Moment {i}, told in one or two sentences",
                                  "required": True, "selector": {"text": {}}}
@@ -210,8 +218,12 @@ def story_case(code, label, records, accepted):
                 and all(Story._passes_line(value[key], record) and _sentences(value[key]) in expected[key]
                         for key, record in zip(structure, records, strict=True)))
 
+    wire = {}
+    for i, (key, channel) in enumerate(zip(structure, channels, strict=True), 1):
+        wire[key] = channel.removesuffix("_phone")
+        wire[f"phone_{i}"] = channel.endswith("_phone")
     return Fixture(code, FAMILIES[3], label, story_wording_prompt(records, "British English"),
-                   structure, reference, check)
+                   structure, reference, check, story_local_shape(moments), wire)
 
 
 def digest_case(code, label, records, accepted):
@@ -279,7 +291,8 @@ def _fixtures():
                   [("b10001", "b10002")]),
         tidy_case("tidy_uncertain", "Uncertain changes must be retained",
                   [("b10005", "Bins go out on Monday", False), ("b10006", "Bins go out on Friday", False),
-                   ("b10007", "Kettle is switched off after use", True), ("b10008", "The kettle has a blue handle", False)],
+                   ("b10007", "The kitchen kettle is a silver electric model", True),
+                   ("b10008", "The kitchen kettle is an electric model with a fixed lid", False)],
                   [("b10005", "b10006")]),
         tidy_case("tidy_pinned", "Keep pinned and unique facts",
                   [("b10009", "The shed is checked each morning", True), ("b1000a", "The shed is checked each morning", True),
@@ -293,22 +306,27 @@ def _fixtures():
         briefing_case("briefing_reminder", "Reminder and appointment distinction",
                       [("Dental check", "tomorrow", "09:15")], reminders=[("Return book", "17:00 today")]),
         story_case("story_held", "Door", [
-            "10:10 | The porch door opened. I kept quiet: quiet hours.",
-            "11:25 | A person was seen at the side gate. I said: ‘A person is at the side gate.’",
+            ("10:10", "The porch door opened at 10:10.", [{"kind": "quiet", "note": "quiet hours"}], False),
+            ("11:25", "A person was seen at the side gate.",
+             [{"kind": "said", "text": "A person is at the side gate.", "where": "Hall"}], False),
         ], [
             ("The porch door opened. I kept quiet because of quiet hours.",
-             "The porch door opened. I kept quiet during quiet hours."),
+             "The porch door opened. I kept quiet during quiet hours.",
+             "The porch door opened at 10:10. I kept quiet: quiet hours."),
             ("A person was seen at the side gate. I announced it.",
-             "A person was seen at the side gate. I said a person was at the side gate."),
-        ]),
+             "A person was seen at the side gate. I said a person was at the side gate.",
+             "A person was seen at the side gate. I said: “A person is at the side gate.”"),
+        ], ["quiet", "spoken"]),
         story_case("story_unknown", "Camera", [
-            "08:05 | The driveway camera was unavailable.",
-            "09:20 | A cat was seen beside the garage. I kept quiet: animal alert held.",
+            ("08:05", "The driveway camera was unavailable.", [], True),
+            ("09:20", "A cat was seen beside the garage.",
+             [{"kind": "held", "text": "A cat was seen beside the garage."}], False),
         ], [
             ("The driveway camera was unavailable.", "The driveway camera could not be checked."),
             ("A cat was seen beside the garage. I kept quiet.",
-             "A cat was seen beside the garage. I held the alert."),
-        ]),
+             "A cat was seen beside the garage. I held the alert.",
+             "A cat was seen beside the garage. I held the speaker alert: “A cat was seen beside the garage.”"),
+        ], ["recorded", "held"]),
         digest_case("digest_health", "House health", [
             "08:10 [health] The conservatory sensor was unavailable.",
             "09:15 [health] The conservatory sensor was unavailable.",

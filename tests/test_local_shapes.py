@@ -34,7 +34,9 @@ def test_review_candidate_can_only_select_locally_corroborated_pairs():
     check = tidy_review_evidence_check(items)
     good = shape.decode({"review_1": True})
     assert good == {"remove": "", "merge": "000001,000002 => review"}
-    assert check(good) and check(shape.decode({"review_1": False}))
+    assert check(good) is True
+    assert shape.decode({"review_1": False}) == {"remove": "", "merge": ""}
+    assert check(shape.decode({"review_1": False})) is None  # safe but missing a known possible review is not proof
     assert not check({"remove": b.id, "merge": ""})
     assert not check({"remove": "", "merge": "000001,000003 => review"})
     assert not check({"remove": "", "merge": "000002,000004 => review"})

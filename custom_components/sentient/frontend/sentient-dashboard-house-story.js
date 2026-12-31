@@ -136,8 +136,37 @@ export function createStory({ask, address, show, changed}) {
       try {   // the same moments, better told. Until that comes, or if it never does, the recorded words are used
         const row = await ask({...request, period:told.period, words:true});
         if (mine !== turn) return;
-        if (row.worded) for (const [i, m] of told.moments.entries()) if (i > told.i) m.say = list(row.moments).find((one) => one.at === m.at && one.kind === m.kind)?.say || m.say;
-      } catch { /* the recorded words it is */ }
+        const refreshed = list(row.moments);
+        const same = (one, m) => one.at === m.at && one.kind === m.kind && one.event === m.event
+          && one.camera === m.camera && one.saw === m.saw && one.why === m.why
+          && ["did", "entities", "opened", "walk"].every((key) => JSON.stringify(one[key]) === JSON.stringify(m[key]));
+        // Forget Recent or a permission change can complete BETWEEN the two
+        // calls. A successful fresh reply may still omit a formerly visible
+        // record. Never leave that old card, prefetched voice or counts in
+        // playback merely because no AI wording was returned.
+        if ((row.period && row.period !== told.period) || told.moments.some((m) => !refreshed.some((one) => same(one, m)))) {
+          hush(); lines.clear(); show(null);
+          Object.assign(told, {i:-1, u:0, least:INTRO, periods:list(row.periods), period:row.period || told.period,
+            counts:row.counts || {}, moments:refreshed, more:row.more || 0, ready:true});
+          if (told.sound && refreshed[0]) voice(refreshed[0].say);
+          changed();
+          return;
+        }
+        if (row.periods) told.periods = list(row.periods);
+        if (row.counts) told.counts = row.counts;
+        if (row.more !== undefined) told.more = row.more;
+        if (row.worded) for (const [i, m] of told.moments.entries()) {
+          if (i <= told.i) continue;
+          const exact = refreshed.find((one) => same(one, m));
+          if (exact) m.say = exact.say || m.say;
+        }
+      } catch (error) {
+        if (mine === turn && ["stale_story", "guests", "unauthorized", "not_enabled"].includes(error?.code)) {
+          hush(); lines.clear(); show(null);
+          Object.assign(told, {i:-1, periods:[], moments:[], counts:{}, more:0, failed:error.message, ready:true});
+          changed();
+        }
+      }
       if (mine === turn) told.ready = true;
     },
     tick(dt) {
