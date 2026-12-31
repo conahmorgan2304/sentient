@@ -26,7 +26,7 @@ for _code, _yes, _no in (
     ('bn', 'হ্যাঁ', 'না'), ('ja', 'はい', 'いいえ'), ('ko', '네', '아니요'),
     ('zh', '是', '不'), ('th', 'ใช่', 'ไม่'),
     ('id', 'ya', 'tidak'), ('vi', 'vâng', 'không'), ('he', 'כן', 'לא'),
-    ('el', 'ναι', 'όχι'), ('cs', 'ano', 'ne'), ('ro', 'da', 'nu'), ('hu', 'igen', 'nem'),
+    ('el', 'ναι', 'όχι'), ('cs', 'ano', 'ne'), ('sk', 'áno', 'nie'), ('ro', 'da', 'nu'), ('hu', 'igen', 'nem'),
 ):
     ANSWERS[_code] = {'yes': {clean(_yes)}, 'no': {clean(_no)}, 'end': set()}
 
@@ -56,6 +56,8 @@ for _code, _said in {
     'he': ('כן בבקשה,כן תודה', 'לא תודה,בטל,ביטול', 'זה הכול,זה הכל,לא תודה,תפסיק להקשיב,בטל,ביטול'),
     'el': ('ναι παρακαλώ,ναι ευχαριστώ', 'όχι ευχαριστώ,ακύρωση', 'αυτό είναι όλο,όχι ευχαριστώ,σταμάτα να ακούς,ακύρωση'),
     'cs': ('ano prosím,jo', 'ne děkuji,zruš to,zrušit', 'to je vše,ne děkuji,přestaň poslouchat,zruš to,zrušit'),
+    'sk': ('ano,áno prosím,ano prosim,áno ďakujem,ano dakujem,potvrdzujem', 'nie ďakujem,nie dakujem,zruš,zrus,zruš to,zrus to,nepotvrdzujem',
+           'nie ďakujem,nie dakujem,to je všetko,to je vsetko,prestaň počúvať,prestan pocuvat,zruš,zrus,zruš to,zrus to'),
     'ro': ('da te rog,da mulțumesc', 'nu mulțumesc,anulează', 'asta e tot,nu mulțumesc,nu mai asculta,anulează'),
     'hu': ('igen kérem,igen köszönöm', 'nem köszönöm,mégse', 'ennyi volt,nem köszönöm,ne figyelj tovább,mégse'),
 }.items():
@@ -145,10 +147,80 @@ def safety_sentence(text, language, *, include_location=True):
         return f"{catalog['Alarm']}: {match[1]}!" if include_location else catalog['Alarm'] + '!'
     return None
 
-FOLLOWUPS = {'fi': 'Voinko auttaa vielä jossakin?', 'fr': 'Puis-je vous aider avec autre chose ?'}
+FOLLOWUPS = {'fi': 'Voinko auttaa vielä jossakin?', 'sk': 'Môžem pomôcť ešte s niečím?', 'fr': 'Puis-je vous aider avec autre chose ?'}
 
 
 def generic_question(text, language):
     code = (language or '').split('-')[0].lower()
     value = clean(text)
-    return (code == 'fi' and ('vielä jossakin' in value or 'jotain muuta' in value)) or (code == 'fr' and 'autre chose' in value)
+    return (code == 'fi' and ('vielä jossakin' in value or 'jotain muuta' in value)) or (code == 'fr' and 'autre chose' in value) or (
+        code == 'sk' and ('ešte s niečím' in value or 'niečo iné' in value))
+
+
+# Slovak guarded confirmations: fixed wording built from the checked actions, never translated by the AI, so the
+# device, direction and values asked about are exactly those that will run. Names follow a colon or keep their own
+# form, so no grammar is guessed. (#632)
+def slovak(language):
+    return (language or '').replace('_', '-').split('-')[0].lower() == 'sk'
+
+
+_SK_VERBS = {
+    'turn_on': 'zapnúť', 'turn_off': 'vypnúť', 'lock': 'zamknúť', 'unlock': 'odomknúť',
+    'open_cover': 'otvoriť', 'close_cover': 'zatvoriť', 'stop_cover': 'zastaviť', 'set_temperature': 'nastaviť',
+    'start': 'spustiť', 'stop': 'zastaviť', 'return_to_base': 'poslať do nabíjačky', 'trigger': 'spustiť',
+    'media_next_track': 'preskočiť na ďalšiu skladbu na', 'media_previous_track': 'vrátiť predchádzajúcu skladbu na',
+    'media_pause': 'pozastaviť', 'media_play': 'prehrať', 'media_stop': 'zastaviť',
+}
+
+
+def slovak_question(actions, name):
+    """"Mám zapnúť Lampa?" for guarded actions; *name* gives an entity's own name."""
+    parts = []
+    for action in actions:
+        text = f"{_SK_VERBS[action['action']]} {name(action['entity_id'])}"
+        if 'temperature' in action:
+            text += f" na {action['temperature']} stupňov"
+        if 'brightness_pct' in action:
+            text += f", jas {action['brightness_pct']} %"
+        if 'color_temp_kelvin' in action:
+            text += f", teplota farby {action['color_temp_kelvin']} K"
+        if 'rgb_color' in action:
+            text += f", farba RGB {', '.join(str(v) for v in action['rgb_color'])}"
+        if 'effect' in action:
+            text += f", efekt {action['effect']}"
+        parts.append(text)
+    return f"Mám {'; '.join(parts)}?"
+
+
+def slovak_outcome(rows, name):
+    """What each device reported. "Sent" is never called done."""
+    said = []
+    for row in rows:
+        status = row['status']
+        if status == 'verified':
+            label = 'zariadenie hlási požadovaný stav'
+        elif status == 'attempted':
+            label = ('čas vypršal, prijatie požiadavky nie je potvrdené' if row.get('accepted') is False
+                     else 'požiadavka odoslaná, výsledok zatiaľ nie je potvrdený')
+        elif status in ('skipped', 'not_started') or status == 'failed' and row.get('dispatched') is False:
+            label = 'požiadavka nebola odoslaná'
+        else:
+            label = 'požiadavka zlyhala, doručenie je neisté'
+        said.append(f"{name(row['entity_id'])}: {label}.")
+    return ' '.join(said) or 'Žiadne zariadenie sa nezmenilo.'
+
+
+_SK_FIXED = {
+    'Cancelled. No action was taken.': 'Zrušené. Nič sa nevykonalo.',
+    'That confirmation has expired; please ask again': 'Potvrdenie vypršalo, požiadajte znova.',
+    'That confirmation expired while waiting; please ask again': 'Potvrdenie vypršalo, požiadajte znova.',
+    'That confirmation expired while checking permissions; please ask again': 'Potvrdenie vypršalo, požiadajte znova.',
+    'A device changed while waiting; please ask again': 'Zariadenie sa medzitým zmenilo, požiadajte znova.',
+    'There is no prepared action to confirm. Please tell me exactly what you want me to do.':
+        'Nie je čo potvrdiť. Povedzte mi presne, čo mám urobiť.',
+    'No devices were changed.': 'Žiadne zariadenie sa nezmenilo.',
+}
+
+
+def fixed_reply(text, language):
+    return _SK_FIXED.get(text, text) if slovak(language) else text

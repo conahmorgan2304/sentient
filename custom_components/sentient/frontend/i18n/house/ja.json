@@ -2827,5 +2827,6 @@
  "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "閉じた3Dハウスの壁を通してシアン色の室内輪郭線が断続的に見える問題を修正しました。特に小さい画面で改善し、カメラのカバー範囲、外側の輪郭線、マテリアルは変更していません。",
  "Memory cleanup preserves protected and meaningfully different records, and noticing rejects unsupported appliance completion claims without adding speech.": "メモリの整理では保護された記録と意味の異なる記録が保持され、気づき機能では発話を追加することなく、根拠のない家電の動作完了の主張を拒否します。",
  "In the 3D house, Enter and the send button now work for saying something in a room, pinning a note and asking Sentient, also when the house sits inside a custom dashboard card.": "3D ハウスで、部屋への音声案内、メモのピン留め、Sentient への質問が、Enter キーと送信ボタンで送れるようになりました。ハウスがカスタムダッシュボードカード内にある場合も同様です。",
- "Briefings and daily digests now stay with your usual AI when cheaper AI routing is on.": "安価なAIへの振り分けがオンでも、ブリーフィングと日次まとめは今後いつものAIが担当します。"
+ "Briefings and daily digests now stay with your usual AI when cheaper AI routing is on.": "安価なAIへの振り分けがオンでも、ブリーフィングと日次まとめは今後いつものAIが担当します。",
+ "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "スロバキア語の音声では、保護されたデバイス操作の確認と結果がスロバキア語になり、\"áno\" か \"nie\" で答えられるようになりました。"
 }

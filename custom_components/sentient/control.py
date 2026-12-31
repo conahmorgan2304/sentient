@@ -18,6 +18,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import CONF_VOICE_SCRIPTS, CONF_VOICE_UNLOCK
 from .sessions import CONF_UNDO
+from .voice_locale import slovak, slovak_question
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -244,6 +245,10 @@ class Control:
             parts.append(text)
         return '; '.join(parts)
 
+    def _spoken_name(self, entity_id):
+        state = self.hass.states.get(entity_id)
+        return state.name if state else entity_id
+
     def correction_notice(self, session):
         prior = (session.correction or {}).get('previous_action') or {}
         if not prior.get('actions'):
@@ -292,7 +297,9 @@ class Control:
                                'expires': dt_util.utcnow() + timedelta(seconds=60),
                                'before': {a['entity_id']: snapshot(self.hass.states.get(a['entity_id'])) for a in actions},
                                'summary': self.summary(actions)}
-            session.question = self.correction_notice(session) + f"Shall I {session.pending['summary']}?"
+            asking = (slovak_question(actions, self._spoken_name) if slovak(session.language)
+                      else f"Shall I {session.pending['summary']}?")
+            session.question = self.correction_notice(session) + asking
             session.pending['question'] = session.question
             return {'status': 'awaiting_confirmation', 'question': session.question,
                     'instruction': 'Read this question exactly. Do not claim the action happened.'}

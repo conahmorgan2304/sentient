@@ -26,7 +26,7 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .voice_actions import speech_attempt, BACKUP_TIMEOUT
-from .voice_locale import answer, cancel
+from .voice_locale import answer, cancel, fixed_reply, slovak, slovak_outcome
 from .speaker_identity import VOICE_RECOGNITION_DOMAIN, identity_question, speaker_identity_reply
 
 from .const import CONF_ROOM_HEATING_HISTORY, CONF_LOCAL_COMPOSITION, CONF_QUIET_POWER, CONF_RECOVERY, CONF_REWIND_VOICE
@@ -823,7 +823,13 @@ class BackedUpAgent(conversation.ConversationEntity):
         reply += "What would you like to check next?"
         return self._reply(user_input, session, reply, True)
 
-    def _action_text(self, result):
+    def _action_text(self, result, language=None):
+        if slovak(language) and not result.get("error"):
+            def name(entity_id):
+                state = self.hass.states.get(entity_id)
+                return state.name if state else entity_id
+
+            return slovak_outcome(result.get("recovery_outcomes") or result.get("actions", result.get("undo", [])), name)
         if self._options().get("action_recovery") and result.get("actions") and not result.get("error"):
             from .action_recovery import outcome_text
 
@@ -2102,6 +2108,11 @@ class BackedUpAgent(conversation.ConversationEntity):
 
         # Sentient's own fixed replies ("Cancelled. No action was taken.") in the conversation's language: no AI
         lang = (self._reply_language(user_input) or user_input.language) if user_input is not None else None
+        # Slovak has no sentence catalogue yet: only the fixed confirmation replies are put into it.
+        if slovak(lang) and (said := fixed_reply(spoken_text(result.response), lang)) != spoken_text(result.response):
+            result.response.async_set_speech(said)
+            self._ask_again(result, user_input, said)
+            return result
         if (lang and self._options().get("house_language_text", True) and lang.lower().split("-")[0] != "en"
                 and (text := spoken_text(result.response))):
             await phrases.async_load(self.hass, lang)
@@ -2578,7 +2589,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                     session.pending = None
                     result = await rt.control.undo(session, user_input.context)
                     text = ("There's nothing I changed recently that I can put back." if result.get("error")
-                            else self._action_text(result))
+                            else self._action_text(result, session.language))
                     return self._reply(user_input, session, text, session.active)
                 if session.pending:
                     if self._is_affirmative(user_input):
@@ -2611,7 +2622,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                         else:
                             result = await rt.control.confirm(session, user_input.context)
                         session.question = ""
-                        return self._reply(user_input, session, self._action_text(result), session.active)
+                        return self._reply(user_input, session, self._action_text(result, session.language), session.active)
                     session.pending = None  # a rejection, correction or topic change invalidates the old plan
                     if (NO.fullmatch(user_input.text.strip()) or answer(user_input.text, self._reply_language(user_input)) == "no"):
                         return self._reply(user_input, session, "Cancelled. No action was taken.", session.active)

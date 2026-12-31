@@ -2827,5 +2827,6 @@
  "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "修正封閉的 3D 房屋牆壁偶爾透出青色內部輪廓的問題，尤其是在較小的螢幕上，且不變更攝影機涵蓋範圍、外部輪廓或材質。",
  "Memory cleanup preserves protected and meaningfully different records, and noticing rejects unsupported appliance completion claims without adding speech.": "記憶清理會保留受保護及存在實質差異的紀錄，觀察功能會拒絕沒有證據支持的家電運作完成聲明，而不會增加語音播報。",
  "In the 3D house, Enter and the send button now work for saying something in a room, pinning a note and asking Sentient, also when the house sits inside a custom dashboard card.": "在 3D 房屋中，現在可以用 Enter 鍵和傳送按鈕在房間播報、釘選便條及詢問 Sentient，即使房屋放在自訂儀表板卡片內也可以。",
- "Briefings and daily digests now stay with your usual AI when cheaper AI routing is on.": "開啟分流至較便宜的 AI 時，簡報和每日摘要現在仍由你常用的 AI 處理。"
+ "Briefings and daily digests now stay with your usual AI when cheaper AI routing is on.": "開啟分流至較便宜的 AI 時，簡報和每日摘要現在仍由你常用的 AI 處理。",
+ "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "使用斯洛伐克語語音時，受保護的裝置操作現在以斯洛伐克語詢問和回報，用 \"áno\" 或 \"nie\" 回答。"
 }
