@@ -109,3 +109,24 @@ async def test_a_conditional_routine_cannot_claim_skipped_steps_executed(hass: H
     assert "light.landing" not in result["done"]
     assert result["unverified"] == ["light.landing"]
     assert result["unchecked"] >= 1
+
+
+async def test_routine_final_state_does_not_mark_intermediate_step_as_failure(hass):
+    hass.states.async_set("light.fixture", "off")
+    p = plan(hass, [{"action": "light.turn_on", "target": {"entity_id": "light.fixture"}},
+                    {"delay": 1},
+                    {"action": "light.turn_off", "target": {"entity_id": "light.fixture"}}])
+    assert [(s["entity_id"], s["expect"]) for s in p["steps"]] == [("light.fixture", "off")]
+    assert p["unchecked"] == 2
+    out = await async_verify(hass, p, seconds=0)
+    assert not out["not_done"] and not out["done"]
+    assert out["already_satisfied"] == ["light.fixture"]
+
+
+async def test_routine_does_not_credit_restored_state_as_confirmation(hass):
+    hass.states.async_set("light.fixture", "on")
+    p = plan(hass, [{"action": "light.turn_off", "target": {"entity_id": "light.fixture"}}])
+    hass.states.async_set("light.fixture", "off", {"restored": True})
+    out = await async_verify(hass, p, seconds=0)
+    assert not out["done"]
+    assert out["not_done"][0]["now"] is None

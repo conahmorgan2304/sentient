@@ -2587,6 +2587,7 @@
  "Appliance run progress unverified: ": "Cihaz çalışma ilerlemesi doğrulanmadı: ",
  "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "Atlanan duyuruların kanıtları yalnızca etkin kurallar için saklanır ve kaynak belirsizleştiğinde temizlenir.",
  "Failed historical lookups remain visible in reliability history after a restart.": "Başarısız geçmiş sorguları yeniden başlatıldıktan sonra da güvenilirlik geçmişinde görünür.",
+ "Multi-step plans avoid ambiguous devices, check their results more carefully and protect devices in groups and rooms.": "Çok adımlı planlar belirsiz cihazlardan kaçınır, sonuçları daha dikkatli kontrol eder ve grup ve odalardaki cihazları korur.",
  "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "Kapı önündeki çok bölgeli kontroller, paket araması için harcama yapmadan önce yapılandırılan tüm bölgelerin boşalmasını bekler.",
  "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "Sesle kalıcı ayar değişiklikleri için oturum açmış bir yönetici ve ilk isteğe bağlı ayrı bir onay gerekir.",
  "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "Mevcut donanımı veya diğer seviyeleri taşımadan bahçedeki tek bir köşenin hassas ölçülerini önizleyin.",

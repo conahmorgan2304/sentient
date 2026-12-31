@@ -2587,6 +2587,7 @@
  "Appliance run progress unverified: ": "Laitteen ohjelman etenemistä ei ole vahvistettu: ",
  "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "Kuulutusten ohittamisen todisteet säilytetään vain käytössä oleville säännöille ja poistetaan, kun lähteen luotettavuus on epävarma.",
  "Failed historical lookups remain visible in reliability history after a restart.": "Epäonnistuneet historiatietojen haut näkyvät luotettavuushistoriassa myös uudelleenkäynnistyksen jälkeen.",
+ "Multi-step plans avoid ambiguous devices, check their results more carefully and protect devices in groups and rooms.": "Monivaiheiset suunnitelmat välttävät epäselviä laitteita, tarkistavat tulokset huolellisemmin ja suojaavat ryhmien ja huoneiden laitteita.",
  "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "Usean ovialueen tarkistus odottaa, että kaikki määritetyt alueet ovat vapaita, ennen maksullista paketin etsintää.",
  "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "Pysyvät asetusten muutokset puheella edellyttävät sisäänkirjautunutta järjestelmänvalvojaa ja alkuperäiseen pyyntöön sidottua erillistä vahvistusta.",
  "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "Esikatsele yksittäisen puutarhan kulman tarkkoja mittoja siirtämättä nykyisiä kalusteita tai muita tasoja.",

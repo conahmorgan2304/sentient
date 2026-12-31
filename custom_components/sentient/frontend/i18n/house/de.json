@@ -2587,6 +2587,7 @@
  "Appliance run progress unverified: ": "Gerätefortschritt nicht bestätigt: ",
  "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "Nachweise für übersprungene Ansagen werden nur für aktivierte Regeln aufbewahrt und bei unsicherer Quelle gelöscht.",
  "Failed historical lookups remain visible in reliability history after a restart.": "Fehlgeschlagene Verlaufsabfragen bleiben nach einem Neustart im Zuverlässigkeitsverlauf sichtbar.",
+ "Multi-step plans avoid ambiguous devices, check their results more carefully and protect devices in groups and rooms.": "Mehrstufige Pläne vermeiden mehrdeutige Geräte, prüfen Ergebnisse sorgfältiger und schützen Geräte in Gruppen und Räumen.",
  "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "Türbereichsprüfungen mit mehreren Zonen warten, bis alle konfigurierten Zonen frei sind, bevor Kosten für eine Paketsuche anfallen.",
  "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "Dauerhafte Einstellungsänderungen per Sprache erfordern einen angemeldeten Administrator und eine separate, an die ursprüngliche Anfrage gebundene Bestätigung.",
  "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "Zeige eine Vorschau der genauen Maße einer einzelnen Gartenecke an, ohne vorhandene Ausstattung oder andere Ebenen zu verschieben.",

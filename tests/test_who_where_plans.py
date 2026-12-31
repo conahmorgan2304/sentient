@@ -100,8 +100,9 @@ async def test_a_plan_is_read_back_then_done_and_checked(hass: HomeAssistant) ->
             "goal": "film night", "steps": STEPS, "confirmed": True}))
     assert [c.service for c in calls] == ["turn_on", "turn_off"]
     assert calls[0].data["brightness_pct"] == 30
-    # the kitchen light never reported back: not "still on", which would be a claim about a fresh report
-    assert out["said"] == ("I've turned on the living room lamp at 30%. "
+    # The lamp reported on, but no brightness attribute: the requested 30% is not verified.
+    # The kitchen light never reported back either, so do not claim a fresh state for it.
+    assert out["said"] == ("I sent the request to turn on the living room lamp at 30%, but can't check it. "
                            "I sent the request, but couldn't confirm the kitchen light turned off.")
     assert out["not_done"] == ["light.kitchen"]
 

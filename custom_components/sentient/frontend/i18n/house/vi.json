@@ -2587,6 +2587,7 @@
  "Appliance run progress unverified: ": "Chưa xác minh tiến độ chu trình thiết bị: ",
  "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "Bằng chứng bỏ qua thông báo chỉ được giữ cho các quy tắc đã bật và bị xoá khi nguồn trở nên không chắc chắn.",
  "Failed historical lookups remain visible in reliability history after a restart.": "Các truy vấn lịch sử thất bại vẫn hiển thị trong lịch sử độ tin cậy sau khi khởi động lại.",
+ "Multi-step plans avoid ambiguous devices, check their results more carefully and protect devices in groups and rooms.": "Kế hoạch nhiều bước tránh các thiết bị không rõ ràng, kiểm tra kết quả kỹ hơn và bảo vệ thiết bị trong nhóm và phòng.",
  "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "Kiểm tra nhiều vùng trước cửa chờ đến khi mọi vùng đã cấu hình đều trống trước khi tốn chi phí tìm kiện hàng.",
  "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "Việc thay đổi cài đặt lâu dài bằng giọng nói yêu cầu quản trị viên đã đăng nhập và một xác nhận riêng gắn với yêu cầu ban đầu.",
  "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "Xem trước kích thước chính xác của một góc vườn riêng lẻ mà không di chuyển các vật dụng hiện có hoặc các cao độ khác.",

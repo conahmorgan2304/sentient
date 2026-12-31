@@ -2587,6 +2587,7 @@
  "Appliance run progress unverified: ": "התקדמות מחזור המכשיר לא אומתה: ",
  "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "ראיות לדילוג על הודעות נשמרות רק עבור כללים פעילים ונמחקות כשהמקור נעשה לא ודאי.",
  "Failed historical lookups remain visible in reliability history after a restart.": "חיפושים כושלים בנתוני עבר נשארים גלויים בהיסטוריית האמינות לאחר הפעלה מחדש.",
+ "Multi-step plans avoid ambiguous devices, check their results more carefully and protect devices in groups and rooms.": "תוכניות מרובות שלבים נמנעות ממכשירים שאינם מזוהים בבירור, בודקות את תוצאותיהן בקפידה רבה יותר ומגינות על מכשירים בקבוצות ובחדרים.",
  "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "בדיקות מרובות אזורים ליד הדלת ממתינות עד שכל האזורים שהוגדרו פנויים לפני הוצאת כסף על חיפוש חבילה.",
  "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "שינויים קבועים בהגדרות באמצעות הקול דורשים מנהל מערכת מחובר ואישור נפרד המקושר לבקשה המקורית.",
  "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "הציגו תצוגה מקדימה של מידות מדויקות לפינה בודדת בגינה בלי להזיז פריטים קיימים או מפלסים אחרים.",

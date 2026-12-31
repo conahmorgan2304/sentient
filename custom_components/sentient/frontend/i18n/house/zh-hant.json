@@ -2587,6 +2587,7 @@
  "Appliance run progress unverified: ": "裝置運作進度尚未驗證：",
  "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "僅保留已啟用規則的播報略過依據，並在來源變得不確定時清除。",
  "Failed historical lookups remain visible in reliability history after a restart.": "歷史查詢失敗的記錄在重新啟動後仍會顯示於可靠性歷史中。",
+ "Multi-step plans avoid ambiguous devices, check their results more carefully and protect devices in groups and rooms.": "多步驟計畫會避免選擇不明確的裝置、更仔細地檢查結果，並保護群組和房間中的裝置。",
  "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "多區域門前檢查會等待所有已設定區域清空後，再付費查看是否有包裹。",
  "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "透過語音進行永久設定變更需要已登入的管理員，以及與原始請求綁定的獨立確認。",
  "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "預覽花園單一角點的精確尺寸，無須移動現有設施或其他高度層。",

@@ -2587,6 +2587,7 @@
  "Appliance run progress unverified: ": "যন্ত্রের চলমান কাজের অগ্রগতি যাচাই করা হয়নি: ",
  "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "ঘোষণা বাদ দেওয়ার প্রমাণ কেবল সক্রিয় নিয়মের জন্য রাখা হয় এবং উৎস অনিশ্চিত হলে মুছে ফেলা হয়।",
  "Failed historical lookups remain visible in reliability history after a restart.": "পুনরায় চালুর পরেও ব্যর্থ অতীত-তথ্য অনুসন্ধান নির্ভরযোগ্যতার ইতিহাসে দেখা যায়।",
+ "Multi-step plans avoid ambiguous devices, check their results more carefully and protect devices in groups and rooms.": "একাধিক ধাপের পরিকল্পনা অস্পষ্ট ডিভাইস এড়ায়, ফলাফল আরও যত্নসহকারে যাচাই করে এবং গ্রুপ ও কক্ষের ডিভাইস সুরক্ষিত রাখে।",
  "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "দরজার সামনে একাধিক অঞ্চলের পরীক্ষা পার্সেল খোঁজার খরচ করার আগে সব নির্ধারিত অঞ্চল খালি হওয়া পর্যন্ত অপেক্ষা করে।",
  "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "কণ্ঠে স্থায়ী সেটিংস পরিবর্তনের জন্য সাইন ইন করা প্রশাসক এবং মূল অনুরোধের সঙ্গে যুক্ত পৃথক নিশ্চিতকরণ প্রয়োজন।",
  "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "বিদ্যমান উপকরণ বা অন্য স্তর না সরিয়ে বাগানের একটি নির্দিষ্ট কোণের সঠিক পরিমাপের পূর্বরূপ দেখুন।",

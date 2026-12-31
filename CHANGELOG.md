@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.47.2
+
+- **Guarded plans:** require unique, domain-correct device targets; reject duplicate immediate actions before any service call. Recheck previously satisfied steps at dispatch, and do not claim brightness or other attributes from a power-state change alone.
+- **Routine verification:** check only the final expected state of repeatedly addressed devices, label intermediate steps unchecked, and never credit restored or assumed state as confirmation.
+- **Never-touch protection:** resolve static area, device, floor, label, all and group targets, including nested group membership. Recheck protection after asynchronous validation. Regression fixtures use synthetic devices only.
+
 ## 2.47.1
 
 - **Settings and onboarding:** honour the existing simple Settings mode on the front page as well as the sidebar; advanced pages remain reachable via search and Show Everything. Load individual records only when their existing editor or management page opens, rather than fetching unrelated private lists on Settings entry. Link existing feature-health and usage views directly.

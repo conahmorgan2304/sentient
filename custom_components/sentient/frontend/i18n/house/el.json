@@ -2587,6 +2587,7 @@
  "Appliance run progress unverified: ": "Μη επαληθευμένη πρόοδος λειτουργίας συσκευής: ",
  "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "Τα στοιχεία παράλειψης ανακοινώσεων διατηρούνται μόνο για ενεργούς κανόνες και διαγράφονται όταν μια πηγή γίνεται αβέβαιη.",
  "Failed historical lookups remain visible in reliability history after a restart.": "Οι αποτυχημένες αναζητήσεις ιστορικού παραμένουν ορατές στο ιστορικό αξιοπιστίας μετά από επανεκκίνηση.",
+ "Multi-step plans avoid ambiguous devices, check their results more carefully and protect devices in groups and rooms.": "Τα σχέδια πολλαπλών βημάτων αποφεύγουν ασαφείς συσκευές, ελέγχουν προσεκτικότερα τα αποτελέσματά τους και προστατεύουν συσκευές σε ομάδες και δωμάτια.",
  "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "Οι έλεγχοι πολλών ζωνών στην είσοδο περιμένουν να αδειάσουν όλες οι διαμορφωμένες ζώνες πριν επιβαρυνθούν με κόστος αναζήτησης δέματος.",
  "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "Οι μόνιμες αλλαγές ρυθμίσεων μέσω φωνής απαιτούν συνδεδεμένο διαχειριστή και χωριστή επιβεβαίωση που συνδέεται με το αρχικό αίτημα.",
  "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "Δείτε προεπισκόπηση ακριβών διαστάσεων για μια μεμονωμένη γωνία του κήπου χωρίς να μετακινήσετε υπάρχοντα αντικείμενα ή άλλα επίπεδα.",

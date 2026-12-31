@@ -2587,6 +2587,7 @@
  "Appliance run progress unverified: ": "Apparatets forløp ikke bekreftet: ",
  "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "Dokumentasjon på utelatte kunngjøringer beholdes bare for aktiverte regler og slettes når en kilde blir usikker.",
  "Failed historical lookups remain visible in reliability history after a restart.": "Mislykkede oppslag i historiske data forblir synlige i pålitelighetshistorikken etter en omstart.",
+ "Multi-step plans avoid ambiguous devices, check their results more carefully and protect devices in groups and rooms.": "Planer med flere trinn unngår tvetydige enheter, kontrollerer resultatene grundigere og beskytter enheter i grupper og rom.",
  "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "Kontroll av flere soner ved døren venter til alle konfigurerte soner er tomme før det brukes penger på å lete etter en pakke.",
  "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "Varige innstillingsendringer via tale krever en innlogget administrator og en separat bekreftelse knyttet til den opprinnelige forespørselen.",
  "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "Forhåndsvis nøyaktige mål for et enkelt hagehjørne uten å flytte eksisterende inventar eller andre nivåer.",

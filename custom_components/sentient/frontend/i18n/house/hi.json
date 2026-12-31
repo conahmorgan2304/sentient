@@ -2587,6 +2587,7 @@
  "Appliance run progress unverified: ": "उपकरण के चक्र की प्रगति की पुष्टि नहीं हुई: ",
  "Announcement skip evidence is retained only for enabled rules and cleared when a source becomes uncertain.": "घोषणा छोड़ने के प्रमाण केवल सक्रिय नियमों के लिए रखे जाते हैं और स्रोत अनिश्चित होने पर मिटा दिए जाते हैं।",
  "Failed historical lookups remain visible in reliability history after a restart.": "पुनः प्रारंभ करने के बाद भी असफल ऐतिहासिक खोजें विश्वसनीयता के इतिहास में दिखाई देती हैं।",
+ "Multi-step plans avoid ambiguous devices, check their results more carefully and protect devices in groups and rooms.": "कई चरणों वाली योजनाएँ अस्पष्ट उपकरणों से बचती हैं, अपने परिणाम अधिक सावधानी से जाँचती हैं और समूहों व कमरों के उपकरणों की सुरक्षा करती हैं।",
  "Multi-zone doorstep checks wait until every configured zone is clear before spending on a parcel look.": "दरवाज़े के पास कई क्षेत्रों की जाँच पार्सल ढूँढने पर खर्च करने से पहले सभी निर्धारित क्षेत्रों के खाली होने की प्रतीक्षा करती है।",
  "Persistent settings changes by voice require a signed-in administrator and a separate confirmation tied to the original request.": "आवाज़ से स्थायी सेटिंग बदलने के लिए साइन इन किया हुआ व्यवस्थापक और मूल अनुरोध से जुड़ी अलग पुष्टि आवश्यक है।",
  "Preview precise measurements for an individual garden corner without moving existing fittings or other levels.": "मौजूदा सामान या अन्य स्तरों को हटाए बिना बगीचे के किसी एक कोने के सटीक माप का पूर्वावलोकन करें।",

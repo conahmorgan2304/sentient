@@ -49,10 +49,10 @@ def _targets(step: dict[str, Any]) -> list[str]:
 
 def plan(hass: HomeAssistant, actions: list[dict[str, Any]]) -> dict[str, Any]:
     """What the routine should leave each device as, and what can't be checked."""
-    steps, unchecked, missing = [], 0, []
+    by_entity, unchecked, missing = {}, 0, []
     # A Home Assistant script may stop before later steps when a top-level
     # condition fails. Final-state matching alone cannot establish execution.
-    conditional = any(isinstance(step, dict) and any(k in step for k in ("condition", "choose", "if", "repeat"))
+    conditional = any(isinstance(step, dict) and any(k in step for k in ("condition", "choose", "if", "repeat", "parallel", "sequence", "stop", "wait_template", "wait_for_trigger"))
                       for step in (actions or []))
     for step in actions or []:
         if not isinstance(step, dict):
@@ -75,14 +75,19 @@ def plan(hass: HomeAssistant, actions: list[dict[str, Any]]) -> dict[str, Any]:
                 expected = None
             if expected is None:
                 unchecked += 1
+                # A later action with unknown effect invalidates an earlier final-state expectation.
+                by_entity.pop(entity_id, None)
                 continue
             if hass.states.get(entity_id) is None or hass.states.get(entity_id).state in DEAD:
                 missing.append(entity_id)
-            steps.append({"entity_id": entity_id, "expect": expected, "service": service,
-                          "before": getattr(hass.states.get(entity_id), "state", None)})
+            if entity_id in by_entity:
+                unchecked += 1  # the intermediate step cannot be verified from the final state
+            state = hass.states.get(entity_id)
+            before = state.state if state is not None and not (state.attributes.get("restored") or state.attributes.get("assumed_state")) else None
+            by_entity[entity_id] = {"entity_id": entity_id, "expect": expected, "service": service, "before": before}
         if not targets:
             unchecked += 1
-    return {"steps": steps, "unchecked": unchecked, "unavailable": missing,
+    return {"steps": list(by_entity.values()), "unchecked": unchecked, "unavailable": list(dict.fromkeys(missing)),
             "conditional": conditional}
 
 
@@ -95,8 +100,14 @@ async def async_verify(hass: HomeAssistant, planned: dict[str, Any], seconds: fl
     seconds = VERIFY_SECONDS if seconds is None else seconds
     steps = planned.get("steps") or []
     deadline = asyncio.get_running_loop().time() + seconds
+    def current(step):
+        state = hass.states.get(step["entity_id"])
+        if state is None or state.attributes.get("restored") or state.attributes.get("assumed_state"):
+            return None
+        return state.state
+
     while True:
-        pending = [s for s in steps if not _reached(getattr(hass.states.get(s["entity_id"]), "state", None), s["expect"])]
+        pending = [s for s in steps if not _reached(current(s), s["expect"])]
         if not pending or asyncio.get_running_loop().time() >= deadline:
             break
         await asyncio.sleep(0.5)
@@ -111,7 +122,7 @@ async def async_verify(hass: HomeAssistant, planned: dict[str, Any], seconds: fl
             "unverified": unverified,
             "already_satisfied": [s["entity_id"] for s in already],
             "not_done": [{"entity_id": s["entity_id"], "expect": s["expect"],
-                          "now": getattr(hass.states.get(s["entity_id"]), "state", None)} for s in pending],
+                          "now": current(s)} for s in pending],
             "unchecked": planned.get("unchecked", 0) + len(unverified)}
 
 
