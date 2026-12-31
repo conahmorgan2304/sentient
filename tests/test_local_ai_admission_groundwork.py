@@ -171,3 +171,11 @@ async def test_daily_trial_allowance_survives_a_model_change_and_restart(hass):
     assert report["budget_dispatches_today"] == 1 and report["skips"] == {"trial_limit": 1}
     assert report["jobs"] == [] and not report["serving"]
     await fresh.async_flush()
+
+
+@pytest.fixture(autouse=True)
+def routable_long_jobs(monkeypatch):
+    """These tests exercise the routing machinery with the briefing and digest, which stay on the usual AI."""
+    from custom_components.sentient import model_routing
+
+    monkeypatch.setattr(model_routing, "USUAL_ONLY", frozenset())

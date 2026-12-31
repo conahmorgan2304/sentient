@@ -34,6 +34,11 @@ def family(data: dict[str, Any]) -> str:
 FAMILY_MINIMUM = 10  # measured calls of one kind of job before its own record can stop the switch
 
 
+# A small local model left open doors and appointments out of briefings and ran digests together, so these two stay
+# with the usual AI. The learn-only comparisons still try them.
+USUAL_ONLY = frozenset({"briefing", "daily digest"})
+
+
 def choose(options: dict[str, Any], data: dict[str, Any], observations: dict[str, list],
            *, default_entity: str | None, by_family: dict[tuple[str, str], list] | None = None) -> dict[str, Any]:
     result = {"entity_id": default_entity, "switched": False,
@@ -44,6 +49,8 @@ def choose(options: dict[str, Any], data: dict[str, Any], observations: dict[str
         return {**result, "reason": "explicit_or_multimodal_or_structured"}
     if not str(data.get("task_name") or "").startswith("Sentient"):
         return {**result, "reason": "unknown_task"}
+    if family(data) in USUAL_ONLY:
+        return {**result, "reason": "kept_on_usual_ai"}
     # Keep the larger provider for a long digest or briefing. A small local
     # model's context is not established by a short availability probe.
     hint = low_thinking_hint(options)

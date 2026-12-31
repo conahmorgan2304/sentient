@@ -136,3 +136,11 @@ async def test_real_routed_mixed_digest_rejects_unsupported_absence(hass):
     assert calls == ["ai_task.local", "ai_task.cloud"]
     assert rt.ai.describe()["routing_usage"]["today"]["replaced"] == 0
     assert not rt.ai.background_trial.rows
+
+
+@pytest.fixture(autouse=True)
+def routable_long_jobs(monkeypatch):
+    """These tests exercise the routing machinery with the briefing and digest, which stay on the usual AI."""
+    from custom_components.sentient import model_routing
+
+    monkeypatch.setattr(model_routing, "USUAL_ONLY", frozenset())

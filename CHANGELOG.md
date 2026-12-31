@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.47.10
+
+- **Briefings and daily digests stay with your usual AI:** automatic AI routing no longer hands them to the cheaper alternative. In house tests a small local model left out open doors and appointments. Welcome-home lines can still move, and the learn-only comparisons carry on.
+- **Home Assistant 2027.10:** house health no longer reads a device property that release removes.
+
 ## 2.47.9
 
 - **Quicker answers:** "Is anything open?" (and doors or windows) and "Is the alarm on?" are answered from the house with no AI, when instant answers are on. Guests, private rooms and houses with several alarm panels still go to the AI.
