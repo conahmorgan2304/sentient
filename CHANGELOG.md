@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.47.8
+
+- **3D house, Enter and the send button:** saying something in a room, pinning a note and the ask bar did nothing when the house was inside a `custom:button-card` (such as a House page on your own dashboard). That card cancels every press that reaches it, and a cancelled press never sends. Presses now stop at the house.
+
 ## 2.47.6
 
 - **Self-test:** a right answer reached after a failed lookup, with a later lookup working, now counts as right ("correct after retry"). The failed lookup is still shown beside it.
