@@ -11,6 +11,7 @@
  "Asking why a room was cold now says what the heating was set to, for thermostats that don't report when they're firing.": "部屋が寒かった理由を尋ねると、稼働状況を報告しないサーモスタットについては、暖房の設定温度を伝えるようになりました。",
  "Questions about which lights are on now include private rooms, and asking why it was cold in a room also reports the central heating.": "点灯中の照明についての質問にプライベートな部屋も含まれるようになり、部屋が寒かった理由を尋ねるとセントラルヒーティングの状況も報告されます。",
  "The daily digest could not be verified. The timeline still contains recorded entries.": "日次ダイジェストを確認できませんでした。タイムラインには引き続き記録された項目があります。",
+ "When a lookup fails during the self-test, Sentient now records what kind of error it was.": "セルフテスト中に参照が失敗した場合、Sentient はエラーの種類を記録するようになりました。",
  "held: said something had finished, but the selected device changes did not establish it": "保留: 何かが完了したと述べましたが、選択されたデバイスの状態変化ではそれを確認できませんでした",
  "Background AI can practise queued noticing decisions without delaying speech, and the AI usage meter shows which ordinary responses are covered by the background trial.": "バックグラウンドAIは発話を遅らせずにキューに入った気づきに関する判断を練習でき、AI使用量メーターにはバックグラウンド試行の対象となる通常の応答が表示されます。",
  "An optional recipient room tracker keeps automatic morning briefings to one nearby speaker, only after a fresh phone or tag room entry corroborated by room activity. Manual briefings remain available.": "受信者の部屋を追跡するオプション機能により、自動朝のブリーフィングは近くのスピーカー1台だけで再生されます。スマートフォンまたはタグが最近その部屋に入ったことを検知し、部屋の活動によって確認できた場合に限られます。手動ブリーフィングは引き続き利用できます。",

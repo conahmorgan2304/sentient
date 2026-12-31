@@ -174,6 +174,22 @@ def _tool_name(content: dict[str, Any]) -> str:
     return str(content.get("tool_name") or "").split("__")[-1]
 
 
+ERROR_TYPE = re.compile(r"[A-Z][A-Za-z]{0,50}(?:Error|Invalid|Exception|NotFound)|Invalid")
+
+
+def tool_error_types(results_seen: list[dict[str, Any]], errors: dict[str, str]) -> dict[str, str]:
+    """For each tool that ended in error, the exception name Home Assistant reported. Never its message."""
+    from .reliability import _tool_outcome, tool_payload
+
+    types: dict[str, str] = {}
+    for row in results_seen:
+        name = _tool_outcome(row)[0]
+        error = tool_payload(row).get("error")
+        if name in errors and isinstance(error, str) and ERROR_TYPE.fullmatch(error):
+            types[name] = error
+    return types
+
+
 def failed_tool_reasons(results: list[dict[str, Any]]) -> dict[str, str]:
     """Latest outcome per tool, with errors reduced to fixed diagnostic codes."""
     from .reliability import _tool_outcome, tool_error_reason, tool_payload
@@ -1075,6 +1091,7 @@ class SelfTest:
             results.append({"key": q.key, "kind": q.kind, "question": q.ask, "answer": answer[:200],
                             "right": right, "expected": expected, "outcome": outcome, "tools": tools,
                             "tool_errors": errors, "ms": round((time.monotonic() - began) * 1000),
+                            "error_types": tool_error_types(results_seen, errors),
                             **({"raw": results_seen} if only is not None else {})})
         if only is not None:
             return {"results": results}  # not part of the test: nothing kept, no score

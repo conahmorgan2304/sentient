@@ -2017,6 +2017,7 @@
  "When Sentient can't make out a follow-up twice, it says so and stops listening.",
  "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.",
  "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.",
+ "When a lookup fails during the self-test, Sentient now records what kind of error it was.",
  "When a reminder or alarm can't be set, the voice now says so instead of claiming it was done.",
  "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.",
  "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.",

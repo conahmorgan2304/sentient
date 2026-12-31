@@ -813,6 +813,7 @@ def ws_health_disable_copy(hass: HomeAssistant, connection, msg: dict[str, Any])
     vol.Optional("action", default="status"): vol.In(["status", "run", "reset_jobs", "fixture_status", "fixture_run"]),
     vol.Optional("provider", default="alternative"): vol.In(["primary", "alternative"]),
     vol.Optional("fixture_id"): vol.All(str, vol.Length(min=1, max=40)),
+    vol.Optional("brief", default=False): bool,
 })
 @websocket_api.require_admin
 @websocket_api.async_response
@@ -915,10 +916,16 @@ async def ws_ai_routing_calibrate(hass: HomeAssistant, connection, msg: dict[str
             ai._routing_calibrating = False
 
     observed = getattr(ai, "_observed_by_entity", {})
-    connection.send_result(msg["id"], {
+    summary = {
         "primary": stats(list(observed.get(primary) or [])),
         "alternative": stats(list(observed.get(secondary) or [])),
         "provider_tested": msg["provider"] if msg["action"] == "run" else None,
+    }
+    if msg["brief"]:  # for running the 20 checks one after another without the whole report each time
+        connection.send_result(msg["id"], summary)
+        return
+    connection.send_result(msg["id"], {
+        **summary,
         "by_kind_of_job": ai._family_report() if hasattr(ai, "_family_report") else [],
         "background_trial": ai.background_trial.report(),
         "routing_usage": ai.routing_usage.report(),
