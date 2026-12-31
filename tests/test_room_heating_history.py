@@ -71,6 +71,7 @@ def morning(freezer):
 @pytest.mark.parametrize("text", [
     QUESTION, "Why was the bedroom chilly yesterday morning?",
     "Why was Living Room too cold this morning?",
+    "Why was it cold in the living room this morning?", "Why was it so chilly in the bedroom yesterday morning?",
 ])
 def test_exact_named_morning_grammar(text):
     assert heating.requested(text)
@@ -586,3 +587,76 @@ async def test_unscoped_heating_questions_do_not_invent_schedule(hass, assist, t
 def older_routes_alone(monkeypatch):
     """These cover the older exact lookups with "Counts and times from the records" switched off."""
     monkeypatch.setattr("custom_components.sentient.household_facts.DEFAULT", False)
+
+
+HEATER = "climate.living_heater"
+CENTRAL = "climate.central"
+
+
+def central(hass, rt):
+    """One thermostat in the hallway heats the house; the living room also has its own heater."""
+    living, bedroom = configure(hass, rt)
+    hall = area_registry.async_get(hass).async_get_or_create("Hallway")
+    entity_registry.async_get(hass).async_remove(LIVING)
+    hass.states.async_remove(LIVING)
+    register(hass, hall, CENTRAL, "climate")
+    register(hass, living, HEATER, "climate")
+    rt.options["heating_entities"] = [CENTRAL]
+    return living, hall
+
+
+async def test_central_heating_and_the_rooms_own_heater_are_both_reported(
+    recorder_mock, hass, assist, hass_admin_user, freezer,
+):
+    turn, provider, _, _, _, rt = assist
+    central(hass, rt)
+    start = morning(freezer)
+    thermostat(hass, CENTRAL, 16, 20, "heating")
+    thermostat(hass, HEATER, 15, 19, "off", mode="off")
+    temperature(hass, TEMP, 15)
+    await async_wait_recording_done(hass)
+    freezer.move_to(start + timedelta(minutes=10))
+    said, listen, _ = await turn("Why was it cold in the living room this morning?",
+                                 context=Context(user_id=hass_admin_user.id))
+    assert "Central heating (thermostat in the Hallway): The thermostat reported heating action" in said
+    assert "The room's own heater: The thermostat reported idle or off action" in said
+    assert "15.0°C" in said and said.count("historical thermostat temperature unit") == 1
+    assert not listen
+    provider.assert_not_awaited()
+
+
+@pytest.mark.parametrize("problem", ["unexposed", "private_thermostat_room", "private_room", "two_zones",
+                                     "outdoor_room"])
+async def test_central_heating_is_not_a_way_round_the_rules(hass, assist, hass_admin_user, problem):
+    turn, provider, _, _, _, rt = assist
+    living, hall = central(hass, rt)
+    thermostat(hass, CENTRAL, 16, 20, "heating")
+    if problem == "unexposed":
+        async_expose_entity(hass, "conversation", CENTRAL, False)
+    elif problem == "private_thermostat_room":
+        rt.profiles.for_area = lambda area: {"private": True} if area == hall.id else None
+    elif problem == "private_room":
+        rt.profiles.for_area = lambda area: {"private": True} if area == living.id else None
+    elif problem == "two_zones":
+        rt.options["heating_entities"] = [CENTRAL, BEDROOM]
+    else:
+        rt.options["outdoor_areas"] = [living.id]
+    with patch.object(heating, "_read", new_callable=AsyncMock) as read:
+        said, _, _ = await turn(QUESTION, context=Context(user_id=hass_admin_user.id))
+        read.assert_not_awaited()
+    assert said == heating.ACCESS
+    provider.assert_not_awaited()
+
+
+async def test_an_unexposed_room_heater_is_left_out_of_the_answer(
+    recorder_mock, hass, assist, hass_admin_user, freezer,
+):
+    turn, _, _, _, _, rt = assist
+    central(hass, rt)
+    async_expose_entity(hass, "conversation", HEATER, False)
+    start = morning(freezer)
+    thermostat(hass, CENTRAL, 16, 20, "heating")
+    await async_wait_recording_done(hass)
+    freezer.move_to(start + timedelta(minutes=10))
+    said, _, _ = await turn(QUESTION, context=Context(user_id=hass_admin_user.id))
+    assert "Central heating" in said and "own heater" not in said

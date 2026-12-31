@@ -16,7 +16,6 @@ from .door_history import WRAPPERS
 from .entity_names import text_aliases
 from .evidence import current_report, sensitive_reading, visible_for_monitoring
 from .presence import area_of
-from .room_heating_history import _private_area
 from .voice_locale import clean
 
 _QUESTION = re.compile(
@@ -155,7 +154,7 @@ def _contact_kind(classes, labels):
     return "door" if doors else "window" if windows else "uncertain"
 
 
-def _converted_light_source(hass, rt, registry, devices, entry):
+def _converted_light_source(hass, registry, devices, entry):
     """A Switch as X light is the shared light, not another raw-switch reading.
 
     HA records the specific source in integration-owned entity options. Do
@@ -172,11 +171,10 @@ def _converted_light_source(hass, rt, registry, devices, entry):
             or original.entity_category or original.platform in WRAPPERS):
         return None
     device = devices.async_get(original.device_id) if original.device_id else None
-    if (_private_area(rt, area_of(hass, source)) or device and _private_area(rt, device.area_id)
-            or any(sensitive_reading(clean(label)) for label in
-                   (source, original.name, original.original_name, getattr(device, "name", None),
-                    getattr(device, "name_by_user", None), *text_aliases(hass, original))
-                   if isinstance(label, str))):
+    if any(sensitive_reading(clean(label)) for label in
+           (source, original.name, original.original_name, getattr(device, "name", None),
+            getattr(device, "name_by_user", None), *text_aliases(hass, original))
+           if isinstance(label, str)):
         return None
     return source
 
@@ -189,8 +187,6 @@ def answer(hass, rt, q, readable, now) -> str:
     # speaker, and current entity read permission. Current exposed opening
     # contacts may be read in a target private room (not its history).
     contact_query = q.subject in ("door", "window")
-    if not contact_query and place.room and any(_private_area(rt, a) for a in place.areas):
-        return "I can't share readings for that room."
     incomplete = False  # only an actual in-scope source can leave a coverage gap
     unshared_lights = False
     registry, devices = entity_registry.async_get(hass), device_registry.async_get(hass)
@@ -229,8 +225,6 @@ def answer(hass, rt, q, readable, now) -> str:
             if contact != q.subject:
                 continue
         if (entry.disabled_by or entry.hidden_by or not readable(entity) or not exposed
-                or not contact_query and (_private_area(rt, area_of(hass, entity))
-                                          or device and _private_area(rt, device.area_id))
                 or any(sensitive_reading(clean(label)) for label in labels if isinstance(label, str))):
             incomplete = True
             continue  # no names or individual readings from inaccessible devices
@@ -244,7 +238,7 @@ def answer(hass, rt, q, readable, now) -> str:
             continue
         name = re.sub(r"\s+(sensor|contact)$", "", state.name, flags=re.I)
         if is_conversion:
-            source = _converted_light_source(hass, rt, registry, devices, entry)
+            source = _converted_light_source(hass, registry, devices, entry)
             if source is None:
                 incomplete = True
                 continue

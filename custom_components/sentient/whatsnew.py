@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.46.5": [
+        "Questions about which lights are on now include private rooms, and asking why it was cold in a room also reports the central heating.",
+    ],
     "2.46.4": [
         "Memory cleanup preserves protected and meaningfully different records, and noticing rejects unsupported appliance completion claims without adding speech.",
     ],

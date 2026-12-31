@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.46.5
+
+- **Lights in private rooms:** "Are all the lights off upstairs?" and the other room and floor questions now count the current state of shared lights in private rooms, as they already do for windows. Guest mode, private speakers, sharing and permissions still apply.
+- **Why was it cold:** where one central thermostat heats rooms that have no zone of their own, the answer now reports it, named by the room it is in, alongside the room's own heater. "Why was it cold in the living room this morning?" is understood too.
+
 ## 2.46.4
 
 - **Memory check-up:** preserve pinned and explicitly retained records, including distinct provenance, timing, tags and entity links. Merge only equivalent compatible copies; keep their usage evidence and treat locally corroborated model suggestions as possibilities for human review rather than confirmed duplicates.

@@ -10,7 +10,7 @@ import re
 from homeassistant.helpers import area_registry, entity_registry, floor_registry
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_HEATING_ENTITIES, CONF_ROOM_HEATING_HISTORY
+from .const import CONF_HEATING_ENTITIES, CONF_OUTDOOR_AREAS, CONF_ROOM_HEATING_HISTORY
 from .door_history import SIGNED_OUT, WRAPPERS, active_recorder, history_origin
 from .evidence import visible_for_monitoring
 from .heating import WARMING_STALE
@@ -23,6 +23,8 @@ from .voice_id import private_history
 from .voice_locale import clean
 
 _QUERY = re.compile(r"why was (?:the )?([\w ']{1,64}?) (?:cold|too cold|chilly) (this morning|yesterday morning)")
+_QUERY_ROOM_LAST = re.compile(r"why was it (?:so |too |very |really )?(?:cold|chilly) in (?:the )?([\w ']{1,64}?) "
+                             r"(this morning|yesterday morning)")
 _COMPARE_WINDOW = "this morning versus yesterday morning"
 _COMPARE = re.compile(
     r"(?:why did (?:the )?([\w ']{1,64}?) heating come on (?:earlier|later) than yesterday"
@@ -34,6 +36,7 @@ MAX_ROWS = 2048  # per source, one bounded morning; never silently truncate obse
 TIMEOUT = 1.5
 PRIVATE = "Room heating history stays private in guest mode and private rooms."
 ACCESS = "Choose one named room with a single configured thermostat you have permission to read."
+_UNIT_NOTE = "The historical thermostat temperature unit is not verified, so I haven't stated absolute setpoints."
 # These are observations of reports, not interpolated intervals or physical measurements of heat delivery.
 LIMITATION = ("These are retained reports, not complete coverage or proof of why the room was cold. "
               "Heat mode and setpoints do not measure runtime. Contacts and past schedules were not checked.")
@@ -45,7 +48,8 @@ def requested(text):
         name = (match[1] or match[2]).strip()
         if name != "the" and name not in _UNNAMED and not _MULTIPLE.search(name):
             return name, _COMPARE_WINDOW
-    if (match := _QUERY.fullmatch(cleaned)) and match[1] not in _UNNAMED and not _MULTIPLE.search(match[1]):
+    match = _QUERY.fullmatch(cleaned) or _QUERY_ROOM_LAST.fullmatch(cleaned)
+    if match and match[1] not in _UNNAMED and not _MULTIPLE.search(match[1]):
         return match[1], match[2]
     return None
 
@@ -144,6 +148,30 @@ class Room:
     area: str
     thermostat: Source
     temperature: Source | None
+    # Set only when the room has no zone of its own: where the one central thermostat is, and the room's own heater.
+    central: str | None = None
+    heater: Source | None = None
+
+
+def _central_room(hass, rt, name, readable):
+    """A room without its own zone, in a house with one configured thermostat for all of it."""
+    area = _named_area(hass, name)
+    configured = rt.options.get(CONF_HEATING_ENTITIES)
+    if (area is None or _private_area(rt, area.id) or area.id in (rt.options.get(CONF_OUTDOOR_AREAS) or ())
+            or not isinstance(configured, (list, tuple)) or not all(isinstance(eid, str) for eid in configured)
+            or len(set(configured)) != 1 or any(area_of(hass, eid) == area.id for eid in configured)):
+        return None
+    where = area_registry.async_get(hass).async_get_area(area_of(hass, configured[0]) or "")
+    if where is None or _private_area(rt, where.id):
+        return None
+    thermostat = _source(hass, configured[0], "climate", readable)
+    if thermostat is None:
+        return None
+    # Count before filtering permissions, so a hidden second heater doesn't make the other look like the only one.
+    own = [entry.entity_id for entry in entity_registry.async_get(hass).entities.values()
+           if entry.domain == "climate" and area_of(hass, entry.entity_id) == area.id]
+    heater = _source(hass, own[0], "climate", readable) if len(own) == 1 else None
+    return Room(area.id, thermostat, _room_temperature(hass, area, readable), where.name, heater)
 
 
 def _room(hass, rt, name, readable):
@@ -377,7 +405,7 @@ def _thermostat(read, start, end):
     elif target_seen:
         result.append(f"A setpoint was recorded at {_clock(target_seen)}, but no comparable temperature reading.")
     if target_seen:
-        result.append("The historical thermostat temperature unit is not verified, so I haven't stated absolute setpoints.")
+        result.append(_UNIT_NOTE)
     if conflict:
         result.append("I left out a contradictory heat-action and mode report.")
     result.append(_coverage(read, usable, start, end))
@@ -404,7 +432,11 @@ async def lookup(hass, rt, incoming, query):
     if not origin_allowed():
         return SIGNED_OUT
     readable = await _entity_read_permission(hass, context)
-    room = _room(hass, rt, name, readable)
+
+    def find():
+        return _room(hass, rt, name, readable) or _central_room(hass, rt, name, readable)
+
+    room = find()
     if private():
         return PRIVATE
     if not origin_allowed():
@@ -416,11 +448,10 @@ async def lookup(hass, rt, incoming, query):
     windows = _paired_windows(now) if paired else (window_bounds(window, now),)
     if any(start >= end for start, end in windows):
         return "There is no elapsed time in that morning window yet."
-    # At most four bounded local reads of the two assigned entities, under
+    # At most six bounded local reads (two mornings of up to three entities), under
     # one privacy check and final revalidation. No polling or device calls.
     sources = [room.thermostat]
-    if room.temperature:
-        sources.append(room.temperature)
+    sources.extend(source for source in (room.temperature, room.heater) if source)
     jobs = [(source, start, end) for start, end in windows for source in sources]
     reads = await asyncio.gather(*(_read(hass, source, start, end) for source, start, end in jobs))
     readable = await _entity_read_permission(hass, context)
@@ -428,7 +459,7 @@ async def lookup(hass, rt, incoming, query):
         return PRIVATE
     if not origin_allowed():
         return SIGNED_OUT
-    if _room(hass, rt, name, readable) != room:
+    if find() != room:
         return ACCESS
     reads = [_recheck(hass, source.entity, read) for (source, _, _), read in zip(jobs, reads)]
     summary = []
@@ -437,14 +468,20 @@ async def lookup(hass, rt, incoming, query):
         offset = i * len(sources)
         thermostat = reads[offset]
         label = ("This morning: " if i == 0 else "Yesterday morning: ") if paired else ""
-        summary.append(f"{label}For the room's currently assigned sources, from {_clock(start)} to {_clock(end)} "
+        whose = "the central heating and the room's" if room.central else "the room's"
+        summary.append(f"{label}For {whose} currently assigned sources, from {_clock(start)} to {_clock(end)} "
                        f"on {dt_util.as_local(start):%d %B}.")
         if room.temperature:
             summary.append("Room temperature: " + _temperatures(
                 reads[offset + 1], start, end, display_unit(hass, options)))
         else:
             summary.append("No single configured, authorised room temperature sensor for this lookup.")
-        summary.append("Thermostat: " + _thermostat(thermostat, start, end))
+        heading = f"Central heating (thermostat in the {room.central}): " if room.central else "Thermostat: "
+        summary.append(heading + _thermostat(thermostat, start, end))
+        if room.heater:
+            heater = _thermostat(reads[offset + len(sources) - 1], start, end)
+            summary.append("The room's own heater: " + heater.replace(_UNIT_NOTE, "" if _UNIT_NOTE in summary[-1]
+                                                                  else _UNIT_NOTE))
         if paired:
             first.append(_first_reported_heating(thermostat))
     if paired:
