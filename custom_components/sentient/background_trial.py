@@ -899,8 +899,16 @@ class BackgroundTrial:
                     if reference is not None:
                         # Two identical decisions that fail the caller's
                         # independent evidence guard are not usable agreement.
-                        agrees = (decision(kind, schema, value) == reference
-                                  and primary_check is True and candidate_check is True)
+                        if (decision(kind, schema, value) != reference
+                                or primary_check is False or candidate_check is False):
+                            agrees = False
+                        elif primary_check is True and candidate_check is True:
+                            agrees = True
+                        else:
+                            # A guard returning unknown (e.g. non-English prose
+                            # outside a lexical checker) is not disagreement or
+                            # agreement. Keep it visibly unverified.
+                            agrees = None
             except TimeoutError:
                 self.skip("no_result_watchdog", kind)
                 self.recovery_until = monotonic() + RECOVERY_SECONDS

@@ -1,4 +1,5 @@
 {
+ "held: said something had finished, but the selected device changes did not establish it": "保留: 何かが完了したと述べましたが、選択されたデバイスの状態変化ではそれを確認できませんでした",
  "Background AI can practise queued noticing decisions without delaying speech, and the AI usage meter shows which ordinary responses are covered by the background trial.": "バックグラウンドAIは発話を遅らせずにキューに入った気づきに関する判断を練習でき、AI使用量メーターにはバックグラウンド試行の対象となる通常の応答が表示されます。",
  "An optional recipient room tracker keeps automatic morning briefings to one nearby speaker, only after a fresh phone or tag room entry corroborated by room activity. Manual briefings remain available.": "受信者の部屋を追跡するオプション機能により、自動朝のブリーフィングは近くのスピーカー1台だけで再生されます。スマートフォンまたはタグが最近その部屋に入ったことを検知し、部屋の活動によって確認できた場合に限られます。手動ブリーフィングは引き続き利用できます。",
  "Find in layout": "間取り内を検索",
@@ -2814,5 +2815,6 @@
  "Technical equipment": "設備機器",
  "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "3Dの家に新しいオブジェクト、傾斜のある庭、機器の詳細、階ごとのカードが加わり、エネルギー画面では電力網やバッテリーの測定値と家電の電力状態が表示されます。",
  "Split an empty, unmapped room into two triangular rooms with a real diagonal wall and arrange unlinked furniture inside them. Other wall and fitting edits stay locked until the partition is removed.": "空で割り当てのない部屋を実際の斜めの壁で2つの三角形の部屋に分割し、リンクされていない家具を配置できます。仕切りを削除するまで、その他の壁や固定設備の編集はロックされます。",
- "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "閉じた3Dハウスの壁を通してシアン色の室内輪郭線が断続的に見える問題を修正しました。特に小さい画面で改善し、カメラのカバー範囲、外側の輪郭線、マテリアルは変更していません。"
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "閉じた3Dハウスの壁を通してシアン色の室内輪郭線が断続的に見える問題を修正しました。特に小さい画面で改善し、カメラのカバー範囲、外側の輪郭線、マテリアルは変更していません。",
+ "Memory cleanup preserves protected and meaningfully different records, and noticing rejects unsupported appliance completion claims without adding speech.": "メモリの整理では保護された記録と意味の異なる記録が保持され、気づき機能では発話を追加することなく、根拠のない家電の動作完了の主張を拒否します。"
 }

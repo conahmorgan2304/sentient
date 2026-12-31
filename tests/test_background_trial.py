@@ -663,3 +663,18 @@ def test_administrator_rejection_holds_only_its_family_without_automatic_new_aut
     assert not next(r for r in trial.readiness() if r["job"] == "briefing")["eligible_to_serve"]
     trial.clear()
     assert not trial.quality_holds
+
+async def test_unknown_notice_guard_does_not_claim_agreement_or_disagreement(hass):
+    from custom_components.sentient.background_trial import evidence_check
+
+    gate, rt = setup(hass)
+    with patch("custom_components.sentient.llm_api._runtime", return_value=rt), \
+            patch.object(gate, "_async_service", new=AsyncMock(return_value=PRIMARY)):
+        with evidence_check("worth saying?", lambda value: None):
+            assert await gate.async_call(JOB) == PRIMARY
+        await finish(gate)
+    report = gate.background_trial.report()
+    [job] = report["jobs"]
+    assert job["valid"] == 1 and job["decisions"] == job["agreed"] == 0
+    assert not gate.background_trial.checks and not report["serving"]
+    await gate.async_flush()

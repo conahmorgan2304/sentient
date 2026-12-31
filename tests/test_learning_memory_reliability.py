@@ -315,7 +315,8 @@ async def test_tidy_never_rewrites_unproved_pairs_even_when_model_asks_to_delete
         await obj.async_tidy()
     assert rt.memory.get(first.id) is first and first.text.startswith("Distinct fact")
     assert rt.memory.get(second.id) is second and second.text.startswith("Distinct fact")
-    assert rt.memory._pair(first, second) in rt.memory.suggested
+    # Uncorroborated distinct facts must not become a review suggestion either.
+    assert rt.memory._pair(first, second) not in rt.memory.suggested
 
 
 async def test_tidy_keeps_correction_category_separate_from_general_facts(tidy):

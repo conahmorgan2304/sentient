@@ -525,6 +525,26 @@ class MemoryStore:
     def _pair(a: Memory, b: Memory) -> str:
         return "|".join(sorted((a.id, b.id)))
 
+    @staticmethod
+    def _review_related(a: Memory, b: Memory) -> bool:
+        """A bounded local reason to ask a person, not proof of equal meaning."""
+        if (a.id == b.id or _whose(a) != _whose(b) or a.level != b.level
+                or a.level == "private"):
+            return False
+        if (_identity(a.text) and _identity(a.text) == _identity(b.text)) or _habit_conflict(a.text, b.text):
+            return True
+        # Generic headings can make unrelated facts look similar ("Household
+        # fact 1: ..."). Require corroborating content, not a shared heading.
+        generic = {"unique", "household", "fact", "number", "record", "memory", "note"}
+        wa, wb = (_words(text) - generic for text in (a.text, b.text))
+        shared = wa & wb
+        return bool(shared and (
+            (len(shared) >= 3 and len(shared) / min(len(wa), len(wb)) >= 0.6)
+            or (len(shared) >= 2 and len(shared) / min(len(wa), len(wb)) >= 2 / 3
+                and len(shared) / len(wa | wb) >= 0.5)
+            or _near_same(a.text, b.text)
+        ))
+
     def review(self, limit: int = 8) -> list[dict[str, Any]]:
         """Memories that say opposite things, or the same thing twice (often filed under two categories by the voice).
         Plain rules, no AI; pairs someone said are both fine aren't shown again."""
@@ -532,14 +552,16 @@ class MemoryStore:
         twice: dict[str, dict[str, Any]] = {}  # corrections someone has had to give more than once
         items = [m for m in self.items if self.live(m)]
         by_id = {m.id: m for m in items}
-        self.suggested = [p for p in self.suggested if all(i in by_id for i in p.split("|")) and p not in self.reviewed]
+        self.suggested = [p for p in self.suggested
+                          if len(ids := p.split("|")) == 2 and all(i in by_id for i in ids)
+                          and p not in self.reviewed and self._review_related(by_id[ids[0]], by_id[ids[1]])]
         for pair in self.suggested:
             a, b = (by_id[i] for i in pair.split("|"))
             if _whose(a) != _whose(b):
                 continue
             newer, older = (a, b) if a.created >= b.created else (b, a)
-            out.append({"kind": "duplicate", "pair": pair, "newer": newer.as_dict(), "older": older.as_dict(),
-                        "why": "the weekly tidy thinks these say the same thing"})
+            out.append({"kind": "possible", "pair": pair, "newer": newer.as_dict(), "older": older.as_dict(),
+                        "why": "to look at"})
             if len(out) >= limit:
                 return out
         from .lessons import Finder, WHY_TWICE
@@ -596,7 +618,8 @@ class MemoryStore:
         """The weekly tidy thinks *a* and *b* say the same thing but may not merge them itself (one is pinned, or
         they're filed differently): put the pair in the check-up for a person."""
         first, second = self.get(a), self.get(b)
-        if a == b or first is None or second is None or _whose(first) != _whose(second):
+        if (first is None or second is None or not self.live(first) or not self.live(second)
+                or not self._review_related(first, second) or len(self.suggested) >= 40):
             return False
         pair = "|".join(sorted((a, b)))
         if pair in self.suggested or pair in self.reviewed:
@@ -632,11 +655,9 @@ class MemoryStore:
     def merge_duplicates(self, *, candidates: list[Memory] | None = None) -> list[str]:
         """Nightly, plain rules: only wording-equivalent memories become one.
 
-        Differing words, including names and places, may change the meaning even when nearly every word
-        overlaps. Those, corrections filed as ordinary facts and different privacy levels are
-        left to the check-up. Keep a pinned item if possible, then the best known
-        (confirmed, told, said, then guess), then the older; take the other's uses and links within
-        the same owner's memories. Returns what was dropped."""
+        Differing words or provenance may change meaning even when nearly every word overlaps.
+        Keep separately confirmed or reviewed records and leave differing metadata to the check-up.
+        For equivalent metadata preserve both usage counters and latest recall. Returns what was dropped."""
         dropped: list[str] = []
         # A background caller can limit the operation to its household pool;
         # the original equivalence and survivor selection still applies.
@@ -645,13 +666,25 @@ class MemoryStore:
             pair = None
             items = [m for m in self.items if self.live(m) and (eligible is None or m.id in eligible)]
             identities = {m.id: _identity(m.text) for m in items}
+            protected = {m.id for m in items if m.pinned}
+            protected.update(mid for review in self.reviewed for mid in review.split("|"))
+            # A surviving record cannot silently lose the other's category,
+            # expiry, provenance, tags, attribution or entity links. Relative
+            # dates also depend on when the record was made.
+            def compatible(a, b):
+                for row in (a, b):
+                    if _ONE_DAY.search(row.text) or row.expires:
+                        if a.created != b.created:
+                            return False
+                ignored = {"id", "text", "created", "hits", "used"}
+                first, second = (row.as_dict() for row in (a, b))
+                return all(first[key] == second[key] for key in first.keys() - ignored)
+
             for i, a in enumerate(items):
                 for b in items[i + 1:]:
-                    if (_whose(a) != _whose(b) or a.level != b.level
-                            or self._pair(a, b) in self.reviewed
-                            or (a.category != b.category and "correction" in (a.category, b.category))):
-                        continue
-                    if not identities[a.id] or identities[a.id] != identities[b.id]:
+                    if (not identities[a.id] or identities[a.id] != identities[b.id]
+                            or (a.id in protected and b.id in protected)
+                            or not compatible(a, b)):
                         continue
                     pair = (a, b)
                     break
@@ -660,11 +693,12 @@ class MemoryStore:
             if pair is None:
                 break
             a, b = pair
-            keep, drop = sorted(pair, key=lambda m: (not m.pinned, -_STRENGTH.get(m.basis, 0), m.created))
+            keep, drop = sorted(pair, key=lambda m: (m.id not in protected, m.created))
             keep.hits += drop.hits
-            keep.links = list(dict.fromkeys([*keep.links, *drop.links]))
-            keep.pinned = keep.pinned or drop.pinned
+            if drop.used and (not keep.used or drop.used > keep.used):
+                keep.used = drop.used
             self._items.remove(drop)
+            self.suggested = [review for review in self.suggested if drop.id not in review.split("|")]
             self._note("merged", drop.text, keep.text)
             dropped.append(drop.text)
         if dropped:

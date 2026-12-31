@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.46.4
+
+- **Memory check-up:** preserve pinned and explicitly retained records, including distinct provenance, timing, tags and entity links. Merge only equivalent compatible copies; keep their usage evidence and treat locally corroborated model suggestions as possibilities for human review rather than confirmed duplicates.
+- **Noticing evidence:** reject unsupported appliance completion wording, ambiguous grouped subjects and invalid or misleading quiet decisions before speech or learning credit; retain existing delivery and permission guards.
+
 ## 2.46.3
 
 - **Local AI learning:** retain a bounded, source-checked noticing comparison during another local shadow trial, without delaying speech or adding a paid reference request. Cancel on privacy, settings, resource or context changes.
