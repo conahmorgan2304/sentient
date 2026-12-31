@@ -1779,11 +1779,15 @@ test("steps can be curved or diagonal, turned round, and have a handrail", async
 
 test("the new pieces know their own devices, and nothing that burns is lit by a tap", async () => {
   const {working, tapOf, linksOf} = await module$("live"), {INDOORS, OUTDOORS} = await module$("machines"), {FURNITURE} = await module$("furniture");
-  assert.deepEqual([INDOORS.length, [...INDOORS, ...OUTDOORS].filter((kind) => !FURNITURE[kind])], [19, []]);
+  const indoorKinds = ["dishwasher", "oven", "hood", "mixer", "winecooler", "fireplace", "stove", "boiler", "aircon", "dehumidifier", "hoover", "console", "cinema", "panel", "rack", "battery", "softener", "smoke", "leak", "electricmeter", "watermeter", "printer", "router"];
+  assert.deepEqual([...INDOORS].sort(), indoorKinds.sort());
+  assert.deepEqual([...INDOORS, ...OUTDOORS].filter((kind) => !FURNITURE[kind]), []);
+  for (const kind of ["weatherstation", "mailbox", "shrub"]) assert(OUTDOORS.includes(kind), kind);
   const link = (kind, id) => ({kind, id});
   assert.deepEqual([working(link("oven", "switch.oven"), "on"), working(link("aircon", "climate.a"), "cool", {hvac_action:"cooling"}), working(link("aircon", "climate.a"), "cool", {hvac_action:"idle"}), working(link("boiler", "water_heater.b"), "eco", {}),
     working(link("mower", "lawn_mower.m"), "mowing"), working(link("mower", "lawn_mower.m"), "docked"), working(link("solar", "sensor.pv"), "1.2", {unit_of_measurement:"kW"}), working(link("leak", "binary_sensor.l"), "off")], [true, true, false, true, true, false, true, false]);
   for (const kind of ["cooker", "oven", "fireplace", "stove"]) assert.deepEqual([tapOf(link(kind, "switch.x"), "off", {}, false), tapOf(link(kind, "switch.x"), "on", {}, true)], ["info", "off"], kind);
+  for (const kind of ["fridge", "electricmeter", "watermeter", "printer", "router", "weatherstation", "mailbox"]) assert.deepEqual([tapOf(link(kind, "switch.x"), "off", {}, false), tapOf(link(kind, "switch.x"), "on", {}, true)], ["info", "info"], kind);
   assert.deepEqual([tapOf(link("rack", "switch.nas"), "on", {}, true), tapOf(link("mower", "lawn_mower.m"), "docked", {}, false), tapOf(link("mower", "lawn_mower.m"), "mowing", {}, true)], ["info", "mow", "park"]);
   const named = (id, friendly_name) => [id, {entity_id:id, state:"off", attributes:{friendly_name}}];
   const hass = {states:Object.fromEntries([named("switch.dish", "Dishwasher"), ["binary_sensor.wash", {entity_id:"binary_sensor.wash", state:"off", attributes:{friendly_name:"Washing machine", device_class:"running"}}], named("lawn_mower.robbie", "Robbie")]), entities:Object.fromEntries(["switch.dish", "binary_sensor.wash", "lawn_mower.robbie"].map((id) => [id, {entity_id:id, area_id:id === "lawn_mower.robbie" ? "yard" : "kit"}]))};
