@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.46.7
+
+- **Local background trials:** keep exact memory IDs in separate local schema fields and use bounded known search vocabulary where available. Review candidates can choose corroborated pairs without proposing deletion or rewriting; supported ordinary appliance completion candidates choose one grounded topic or silence instead of inventing speech. Decode into the original response contract and check the original evidence; partial tagging comparisons and synthetic rehearsals cannot grant authority. Preserve the ordinary provider, privacy, resource and speech guards.
+- **Memory review evidence:** check the current review-only task rather than the old duplicate-deletion contract, and update the local fixture suite without crediting old prompts.
+
 ## 2.46.6
 
 - **Why was it cold, with the screen answers on:** a thermostat that never reports when it is firing no longer drops the heating out of the answer. It now says what the thermostat was set to while the room cooled, names the room it is in, and gives that as the likeliest reason only when the setting was no higher than the room got to.

@@ -1,4 +1,5 @@
 {
+ "Local AI trials use smaller, checked choices for memory and appliance notices without changing live speech or actions.": "本機 AI 測試針對記憶與家電通知採用更小、經過驗證的選項，不改變即時語音或操作。",
  "Asking why a room was cold now says what the heating was set to, for thermostats that don't report when they're firing.": "詢問房間為什麼冷時，對於不回報何時正在加熱的溫控器，現在會說明暖氣的設定溫度。",
  "Questions about which lights are on now include private rooms, and asking why it was cold in a room also reports the central heating.": "詢問哪些燈開著時，現在會包含私人房間；詢問房間為什麼冷時，也會回報中央暖氣的狀況。",
  "held: said something had finished, but the selected device changes did not establish it": "已攔截：回應稱某項活動已經完成，但所選裝置的狀態變化無法證實這一點",

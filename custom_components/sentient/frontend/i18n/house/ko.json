@@ -1,4 +1,5 @@
 {
+ "Local AI trials use smaller, checked choices for memory and appliance notices without changing live speech or actions.": "로컬 AI 시험은 실제 음성이나 동작을 변경하지 않고 기억과 가전제품 알림에 더 작고 검증된 선택지를 사용합니다.",
  "Asking why a room was cold now says what the heating was set to, for thermostats that don't report when they're firing.": "방이 왜 추웠는지 물으면, 작동 시점을 알려 주지 않는 온도 조절기의 경우 이제 난방 설정 온도를 알려 줍니다.",
  "Questions about which lights are on now include private rooms, and asking why it was cold in a room also reports the central heating.": "어떤 조명이 켜져 있는지 묻는 질문에 이제 비공개 방도 포함되며, 방이 왜 추웠는지 물으면 중앙난방 상태도 알려 줍니다.",
  "held: said something had finished, but the selected device changes did not establish it": "보류됨: 무언가 완료됐다고 답했지만 선택된 기기의 상태 변화로는 이를 입증할 수 없었습니다",

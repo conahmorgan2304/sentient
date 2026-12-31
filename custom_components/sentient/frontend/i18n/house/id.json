@@ -1,4 +1,5 @@
 {
+ "Local AI trials use smaller, checked choices for memory and appliance notices without changing live speech or actions.": "Uji coba AI lokal menggunakan pilihan yang lebih kecil dan terverifikasi untuk memori dan pemberitahuan peralatan, tanpa mengubah ucapan atau tindakan langsung.",
  "Asking why a room was cold now says what the heating was set to, for thermostats that don't report when they're firing.": "Saat menanyakan mengapa suatu ruangan dingin, kini disebutkan pengaturan pemanas untuk termostat yang tidak melaporkan kapan sedang menyala.",
  "Questions about which lights are on now include private rooms, and asking why it was cold in a room also reports the central heating.": "Pertanyaan tentang lampu mana yang menyala kini mencakup ruangan pribadi, dan saat menanyakan mengapa suatu ruangan dingin, pemanas sentral juga dilaporkan.",
  "held: said something had finished, but the selected device changes did not establish it": "ditahan: respons menyatakan sesuatu telah selesai, tetapi perubahan status perangkat yang dipilih tidak membuktikannya",

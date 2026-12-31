@@ -43,11 +43,14 @@ async def test_full_ordinary_tag_batch_then_exact_bounded_local_diagnostic(hass)
     async def service(call):
         data = dict(call.data)
         calls.append(data)
-        ids = re.findall(r"^([0-9a-f]+): ", data["instructions"], re.M)
+        local = data["entity_id"] == "ai_task.local"
+        ids = ([key.removeprefix("m_") for key in data["structure"]] if local
+               else re.findall(r"^([0-9a-f]+): ", data["instructions"], re.M))
         ids_seen.append(ids)
         answers = {m.id: ("brew" if "kettle" in m.text else "cups" if "Mugs" in m.text
                            else "boxes" if "Cardboard" in m.text else "sweep") for m in memories}
-        return {"data": {"tags": "\n".join(f"{mid}: {answers[mid]}" for mid in ids)}}
+        return {"data": ({f"m_{mid}": answers[mid] for mid in ids} if local else
+                         {"tags": "\n".join(f"{mid}: {answers[mid]}" for mid in ids)})}
 
     hass.services.async_register("ai_task", "generate_data", service, supports_response=SupportsResponse.ONLY)
     result = await rt.upkeep.async_tag_memories()
@@ -57,8 +60,9 @@ async def test_full_ordinary_tag_batch_then_exact_bounded_local_diagnostic(hass)
     assert rt.ai.background_trial.task is not None, rt.ai.background_trial.report()["skips"]
     await finish(rt.ai)
     assert [call["entity_id"] for call in calls] == ["ai_task.main", "ai_task.local"]
-    assert len(ids_seen[0]) == 24 and len(ids_seen[1]) == 10
-    assert ids_seen[1] == ids_seen[0][:10]
+    assert len(ids_seen[0]) == 24 and len(ids_seen[1]) == 8
+    assert ids_seen[1] == ids_seen[0][:8]
+    assert set(calls[1]["structure"]) == {f"m_{mid}" for mid in ids_seen[1]}
     assert len(calls[1]["instructions"]) <= MAX_PROMPT
     for memory in memories:
         assert memory.text in calls[0]["instructions"]
@@ -147,6 +151,10 @@ async def test_deferred_partial_never_becomes_readiness_or_restarts_after_interr
             started.set()
             await release.wait()
         if "related words" in name:
+            if data["entity_id"] == "ai_task.local":
+                answers = {m.id: ("brew" if "kettle" in m.text else "cups" if "Mugs" in m.text
+                                   else "boxes" if "Cardboard" in m.text else "sweep") for m in memories}
+                return {"data": {key: answers[key.removeprefix("m_")] for key in data["structure"]}}
             ids = re.findall(r"^([0-9a-f]+): ", data["instructions"], re.M)
             return {"data": {"tags": "\n".join(f"{mid}: storage" for mid in ids)}}
         return {"data": "The room was at 21 degrees."}
@@ -191,22 +199,24 @@ async def test_partial_candidate_with_outside_source_id_fails_guard_without_cred
     async def service(call):
         data = dict(call.data)
         calls.append(data["entity_id"])
-        ids = re.findall(r"^([0-9a-f]+): ", data["instructions"], re.M)
         if data["entity_id"] == "ai_task.main":
+            ids = re.findall(r"^([0-9a-f]+): ", data["instructions"], re.M)
             primary_ids.extend(ids)
-        else:
-            # A plausible ID from the paid response, but absent from the
-            # actual local task, must fail its exact-source guard.
-            ids[-1] = primary_ids[-1]
-        return {"data": {"tags": "\n".join(f"{mid}: storage" for mid in ids)}}
+            return {"data": {"tags": "\n".join(f"{mid}: storage" for mid in ids)}}
+        keys = list(data["structure"])
+        # A plausible ID from the ordinary response, absent from the
+        # local task, is now rejected by the exact keyed shape itself.
+        assert f"m_{primary_ids[-1]}" not in keys
+        keys[-1] = f"m_{primary_ids[-1]}"
+        return {"data": {key: "storage" for key in keys}}
 
     hass.services.async_register("ai_task", "generate_data", service, supports_response=SupportsResponse.ONLY)
     assert (await rt.upkeep.async_tag_memories())["tagged"] == 24
     await finish(rt.ai)
     assert calls == ["ai_task.main", "ai_task.local"]
     opportunity = rt.ai.background_trial.report()["opportunities"]["today"]["related words for memories"]
-    assert opportunity["subset_valid"] == opportunity["subset_paired_checks"] == 1
-    assert opportunity["subset_paired_passed"] == 0
+    assert opportunity["subset_valid"] == opportunity["subset_paired_checks"] == 0
+    assert opportunity["subset_paired_passed"] == 0 and opportunity["subset_recorded_results"] == 1
     assert row(rt)["samples"] == row(rt)["checks"] == 0
     assert all(m.tags == ["storage"] for m in memories)  # only the ordinary result applied
     assert not row(rt)["eligible_to_serve"]
@@ -223,6 +233,9 @@ async def test_large_record_does_not_block_smaller_exact_local_diagnostic(hass):
     async def service(call):
         data = dict(call.data)
         calls.append(data)
+        if data["entity_id"] == "ai_task.local":
+            assert set(data["structure"]) == {f"m_{short.id}"}
+            return {"data": {f"m_{short.id}": "cups"}}
         ids = re.findall(r"^([0-9a-f]+): ", data["instructions"], re.M)
         return {"data": {"tags": "\n".join(f"{mid}: {'brew' if mid == huge.id else 'cups'}" for mid in ids)}}
 

@@ -1,4 +1,5 @@
 {
+ "Local AI trials use smaller, checked choices for memory and appliance notices without changing live speech or actions.": "Testele AI locale folosesc opțiuni mai restrânse și verificate pentru memorie și notificările aparatelor, fără să schimbe vorbirea sau acțiunile în timp real.",
  "Asking why a room was cold now says what the heating was set to, for thermostats that don't report when they're firing.": "Când întrebați de ce a fost frig într-o cameră, se spune acum la cât era setată încălzirea, pentru termostatele care nu raportează când încălzesc.",
  "Questions about which lights are on now include private rooms, and asking why it was cold in a room also reports the central heating.": "Întrebările despre luminile aprinse includ acum și camerele private, iar când întrebați de ce a fost frig într-o cameră este raportată și încălzirea centrală.",
  "held: said something had finished, but the selected device changes did not establish it": "reținut: răspunsul afirma că ceva s-a terminat, dar schimbările de stare ale dispozitivelor selectate nu demonstrau acest lucru",

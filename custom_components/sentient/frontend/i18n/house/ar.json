@@ -1,4 +1,5 @@
 {
+ "Local AI trials use smaller, checked choices for memory and appliance notices without changing live speech or actions.": "تستخدم اختبارات الذكاء الاصطناعي المحلي خيارات أصغر خاضعة للتحقق للذاكرة وإشعارات الأجهزة دون تغيير الكلام أو الإجراءات الفعلية.",
  "Asking why a room was cold now says what the heating was set to, for thermostats that don't report when they're firing.": "عند السؤال عن سبب برودة غرفة ما، يُذكر الآن ما كانت التدفئة مضبوطة عليه، لمنظمات الحرارة التي لا تُبلغ عن وقت تشغيلها.",
  "Questions about which lights are on now include private rooms, and asking why it was cold in a room also reports the central heating.": "أصبحت الأسئلة عن الأضواء المضاءة تشمل الغرف الخاصة، وعند السؤال عن سبب برودة غرفة ما يُذكر أيضًا وضع التدفئة المركزية.",
  "held: said something had finished, but the selected device changes did not establish it": "موقوف: أفاد بأن شيئًا قد انتهى، لكن تغيّرات حالة الأجهزة المحددة لم تثبت ذلك",
