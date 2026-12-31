@@ -1,4 +1,6 @@
 {
+ "Settings are simpler, evidence stays within its time window, unavailable devices are not offered, and document citations and self-tests are checked more carefully.": "Ustawienia są prostsze, dowody pozostają w określonym przedziale czasu, niedostępne urządzenia nie są proponowane, a cytaty z dokumentów i autotesty są sprawdzane dokładniej.",
+ "I can't do that with the devices available.": "Nie mogę tego zrobić za pomocą dostępnych urządzeń.",
  "Local AI can practise with verified recorded stories and briefings without extra cloud calls, and daily trial allowances survive model changes.": "Lokalna AI może ćwiczyć na zweryfikowanych zapisanych historiach i odprawach bez dodatkowych wywołań chmury, a dzienny limit prób pozostaje przy zmianie modelu.",
  "Memory check-ups keep alternative weekdays for review, and the Story of the Day preserves recorded events and delivery evidence.": "Kontrole pamięci zachowują alternatywne dni tygodnia do przeglądu, a historia dnia zachowuje zapisane zdarzenia i dowody dostarczenia.",
  "Briefings respect permitted devices, daily digests keep held alerts accurate, and local AI can practise with checked facts.": "Odprawy uwzględniają uprawnienia do urządzeń, dzienne podsumowania prawidłowo opisują wstrzymane alerty, a lokalna AI może ćwiczyć na zweryfikowanych faktach.",

@@ -1,4 +1,6 @@
 {
+ "Settings are simpler, evidence stays within its time window, unavailable devices are not offered, and document citations and self-tests are checked more carefully.": "设置更简单，证据限定在指定时间范围内，不会主动提出操作不可用的设备，并更仔细地检查文档引用和自我测试。",
+ "I can't do that with the devices available.": "我无法使用当前可用的设备完成该操作。",
  "Local AI can practise with verified recorded stories and briefings without extra cloud calls, and daily trial allowances survive model changes.": "本地 AI 可以使用经验证的记录故事和简报进行练习，无需额外的云端调用；每日试验额度在更换模型时仍会保留。",
  "Memory check-ups keep alternative weekdays for review, and the Story of the Day preserves recorded events and delivery evidence.": "记忆检查保留不同的星期日期供审查，而每日故事保留已记录的事件与通知送达证据。",
  "Briefings respect permitted devices, daily digests keep held alerts accurate, and local AI can practise with checked facts.": "简报尊重设备访问权限，每日摘要准确记录暂缓的警报，本地 AI 可以使用经核实的事实练习。",

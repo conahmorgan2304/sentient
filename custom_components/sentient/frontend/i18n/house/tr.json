@@ -1,4 +1,6 @@
 {
+ "Settings are simpler, evidence stays within its time window, unavailable devices are not offered, and document citations and self-tests are checked more carefully.": "Ayarlar daha sade, kanıtlar zaman aralığında kalıyor, kullanılamayan cihazlar önerilmiyor ve belge atıfları ile öz testler daha dikkatli denetleniyor.",
+ "I can't do that with the devices available.": "Mevcut cihazlarla bunu yapamam.",
  "Local AI can practise with verified recorded stories and briefings without extra cloud calls, and daily trial allowances survive model changes.": "Yerel yapay zekâ, ek bulut çağrıları olmadan doğrulanmış kayıtlı hikâyeler ve brifinglerle alıştırma yapabilir; günlük deneme sınırı model değişikliklerinde korunur.",
  "Memory check-ups keep alternative weekdays for review, and the Story of the Day preserves recorded events and delivery evidence.": "Bellek kontrolleri alternatif hafta günlerini inceleme için saklar, günün hikâyesi ise kayıtlı olayları ve iletim kanıtlarını korur.",
  "Briefings respect permitted devices, daily digests keep held alerts accurate, and local AI can practise with checked facts.": "Bilgilendirmeler izin verilen cihazlara uyar, günlük özetler bekletilen uyarıları doğru yansıtır ve yerel yapay zekâ doğrulanmış bilgilerle alıştırma yapabilir.",

@@ -15,6 +15,7 @@ from __future__ import annotations
 import re
 
 CONF_NO_SECURITY_OFFERS = "no_security_offers"
+CAPABILITY_FALLBACK = "I can't do that with the devices available."
 
 # an offer ("shall I…", "would you like me to…", "I can…") to arm, disarm, unlock or set the alarm
 SECURITY_OFFER = re.compile(
@@ -57,9 +58,12 @@ def remove(text: str, *, security: bool = True, extra: re.Pattern[str] | None = 
     """The reply without any sentence offering to arm, disarm or unlock (and, with ``extra``, to do something no
     device here can, such as closing a window), and the sentences taken out.
 
-    A reply that is only the offer is left alone (silence would be worse) — that's returned with nothing removed."""
+    A reply that is only an impossible offer is replaced with a refusal, not silence.
+    The existing security-only confirmation treatment is unchanged."""
     parts = sentences(text)
     kept = [s for s in parts if not _offer(s, security, extra)]
+    if not kept and parts and extra is not None and any(extra.search(s) for s in parts):
+        return CAPABILITY_FALLBACK, parts
     if not kept or len(kept) == len(parts):
         return text, []
     return " ".join(kept), [s for s in parts if _offer(s, security, extra)]
@@ -93,7 +97,10 @@ class StreamFilter:
         text, self._held = self._held, ""
         out = self._decide(text, "") if text.strip() else text
         if self.blocked is None and self.defer is None and not self.passed and self.dropped:  # the reply was only the offer: say it rather than nothing
-            out, self.dropped = " ".join(self.dropped), []
+            if self.extra is not None and any(self.extra.search(s) for s in self.dropped):
+                out = CAPABILITY_FALLBACK
+            else:
+                out, self.dropped = " ".join(self.dropped), []
         return out
 
     def _decide(self, sentence: str, gap: str) -> str:

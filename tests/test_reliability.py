@@ -608,3 +608,95 @@ def test_present_greeting_is_not_a_historical_claim():
     assert not needs_evidence("How are we today?")
     assert needs_evidence("How are we today? Who was at the gate?")
     assert needs_evidence("How many people came to the gate today?")
+
+
+async def test_unified_evidence_uses_the_requested_window_and_includes_unsaid_observations(hass, hass_admin_user):
+    from unittest.mock import AsyncMock, patch
+    from homeassistant.core import Context
+    from homeassistant.helpers import llm
+    from custom_components.sentient.llm_api import UnifiedEvidenceTool, TimelineTool, RootCauseTool
+
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    rt.options["unified_evidence"] = True
+    rt.timeline.add("held", "An alert was held.", "quiet hours")
+    rt.timeline.add("noticed", "An observation was not announced.")
+    ctx = llm.LLMContext(platform="test", context=Context(user_id=hass_admin_user.id),
+                         language="en", assistant="conversation", device_id=None)
+    with patch.object(rt.brain, "on", return_value=True), \
+            patch.object(rt.brain, "async_root_cause", new_callable=AsyncMock, return_value={"device":"fixture"}) as cause, \
+            patch("custom_components.sentient.llm_api.HistoryTool.async_call", new_callable=AsyncMock, return_value={}):
+        got = await UnifiedEvidenceTool().async_call(
+            hass, llm.ToolInput("sentient_evidence", {"what":"fixture", "hours":0.25, "explain":True}), ctx)
+    data = got["sources"]
+    assert data["timeline"]["data"]["hours"] == 0.25
+    assert {row["kind"] for row in data["timeline"]["data"]["events"]} >= {"held","noticed"}
+    start, end = cause.call_args.kwargs["bounds"]
+    assert end - start == 900
+    assert data["root_cause"]["available"]
+
+
+async def test_unified_evidence_does_not_return_opaque_timeline_to_restricted_account(hass, hass_admin_user):
+    from unittest.mock import AsyncMock, patch
+    from homeassistant.core import Context
+    from homeassistant.helpers import llm
+    from custom_components.sentient.llm_api import UnifiedEvidenceTool, TimelineTool
+
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    rt.options["unified_evidence"] = True
+    rt.timeline.add("said", "Synthetic private household details.")
+    ctx = llm.LLMContext(platform="test", context=Context(user_id=hass_admin_user.id),
+                         language="en", assistant="conversation", device_id=None)
+    with patch.object(type(hass_admin_user.permissions), "access_all_entities", return_value=False), \
+            patch.object(rt.brain, "on", return_value=True), \
+            patch("custom_components.sentient.llm_api.HistoryTool.async_call",
+                  new_callable=AsyncMock, return_value={"changes":[]}) as ledger:
+        timeline = await TimelineTool().async_call(hass, llm.ToolInput("sentient_timeline", {}), ctx)
+        combined = await UnifiedEvidenceTool().async_call(hass, llm.ToolInput("sentient_evidence", {}), ctx)
+    assert "error" in timeline and "events" not in timeline
+    assert not combined["sources"]["timeline"]["available"]
+    assert combined["sources"]["ledger"]["available"]
+    ledger.assert_awaited_once()
+    assert "Synthetic private household details" not in str(combined)
+
+
+async def test_unified_evidence_rechecks_recorder_visibility_after_camera_read(hass, hass_admin_user):
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock, patch
+    from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+    from homeassistant.core import Context
+    from homeassistant.helpers import llm
+    from homeassistant.setup import async_setup_component
+    from custom_components.sentient.llm_api import UnifiedEvidenceTool
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    rt.options["unified_evidence"] = True
+    entity = "sensor.pump_signal_strength"
+    hass.states.async_set(entity, "-64", {"friendly_name": "Pump signal strength"})
+    async_expose_entity(hass, "conversation", entity, False)
+
+    async def run(job):
+        return job()
+
+    async def camera_read(*args, **kwargs):
+        hass.states.async_set(entity, "fixture-secret", {"friendly_name": "Pump access token"})
+        return {"events": []}
+
+    ctx = llm.LLMContext(platform="test", context=Context(user_id=hass_admin_user.id),
+                         language="en", assistant="conversation", device_id=None)
+    with patch("custom_components.sentient.llm_api.TimelineTool.async_call", new_callable=AsyncMock, return_value={}), \
+            patch.object(rt.brain, "on", return_value=False), \
+            patch("homeassistant.components.recorder.get_instance",
+                  return_value=SimpleNamespace(async_add_executor_job=run)), \
+            patch("homeassistant.components.recorder.history.get_significant_states",
+                  return_value={entity: [hass.states.get(entity)]}), \
+            patch("custom_components.sentient.security_voice.CameraActivityTool.async_call", side_effect=camera_read):
+        got = await UnifiedEvidenceTool().async_call(
+            hass, llm.ToolInput("sentient_evidence", {"what": entity, "camera": "fixture", "hours": 1}), ctx)
+    assert got["sources"]["camera_activity"]["available"]
+    assert not got["sources"]["recorder"]["available"]
+    assert "-64" not in str(got)
+    assert "fixture-secret" not in str(got)

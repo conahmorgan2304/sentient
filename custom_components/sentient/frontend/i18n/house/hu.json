@@ -1,4 +1,6 @@
 {
+ "Settings are simpler, evidence stays within its time window, unavailable devices are not offered, and document citations and self-tests are checked more carefully.": "A beállítások egyszerűbbek, a bizonyítékok a megadott időablakban maradnak, nem kínál fel elérhetetlen eszközöket, a dokumentumhivatkozások és az önellenőrzések pontosabbak.",
+ "I can't do that with the devices available.": "A rendelkezésre álló eszközökkel ezt nem tudom megtenni.",
  "Local AI can practise with verified recorded stories and briefings without extra cloud calls, and daily trial allowances survive model changes.": "A helyi MI ellenőrzött, rögzített történeteken és tájékoztatókon gyakorolhat további felhőhívások nélkül, a napi próbakeret pedig modellváltáskor is megmarad.",
  "Memory check-ups keep alternative weekdays for review, and the Story of the Day preserves recorded events and delivery evidence.": "A memória-ellenőrzés megőrzi az alternatív hétköznapokat felülvizsgálatra, a nap története pedig a rögzített eseményeket és a kézbesítési bizonyítékokat.",
  "Briefings respect permitted devices, daily digests keep held alerts accurate, and local AI can practise with checked facts.": "A tájékoztatók tiszteletben tartják az engedélyezett eszközöket, a napi összefoglalók pontosan jelzik a visszatartott riasztásokat, a helyi AI pedig ellenőrzött tényekkel gyakorolhat.",

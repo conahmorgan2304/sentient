@@ -1321,7 +1321,7 @@ class BackedUpAgent(conversation.ConversationEntity):
         """Take any sentence offering to arm, disarm or unlock out of the reply, and out of what the conversation
         remembers it said (so a "yes" later can't answer an offer nobody heard). Never stops a reply."""
         try:
-            from .security_offers import remove
+            from .security_offers import CAPABILITY_FALLBACK, remove
 
             speech = result.response.speech or {}
             if "plain" not in speech:
@@ -1330,6 +1330,10 @@ class BackedUpAgent(conversation.ConversationEntity):
             kept, gone = remove(plain, security=security, extra=extra)
             if not gone:
                 return
+            fallback = kept == CAPABILITY_FALLBACK
+            if fallback:
+                from .phrases import translate
+                kept = translate(kept, getattr(result.response, "language", None))
             result.response.async_set_speech(kept)
             _LOGGER.debug("Took an offer Sentient can't or mustn't make out of the reply: %s", gone)
             from .sessions import ends_in_question
@@ -1358,10 +1362,11 @@ class BackedUpAgent(conversation.ConversationEntity):
                     for sentence in gone:
                         text = text.replace(sentence, "", 1)
                     if text != content.content:
-                        log.content[i] = replace(content, content=" ".join(text.split()))
+                        log.content[i] = replace(content, content=" ".join(text.split()) or kept)
                     break
             if rt is not None and result.conversation_id and getattr(rt, "conversations", None) is not None:
-                rt.conversations.amend_said(result.conversation_id, gone)
+                rt.conversations.amend_said(result.conversation_id, gone,
+                                             **({"replacement": kept} if fallback else {}))
         except Exception:  # noqa: BLE001 - the reply goes out regardless
             _LOGGER.debug("Couldn't check the reply for security offers", exc_info=True)
 

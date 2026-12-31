@@ -1,4 +1,6 @@
 {
+ "Settings are simpler, evidence stays within its time window, unavailable devices are not offered, and document citations and self-tests are checked more carefully.": "設定が簡素化され、証拠は指定の期間内に限定され、使用できないデバイスは提案されず、文書の引用と自己テストはより慎重に確認されます。",
+ "I can't do that with the devices available.": "利用可能なデバイスではそれを実行できません。",
  "Local AI can practise with verified recorded stories and briefings without extra cloud calls, and daily trial allowances survive model changes.": "ローカルAIは検証済みの記録されたストーリーとブリーフィングで追加のクラウド呼び出しなしに練習でき、モデルを変更しても1日の試行上限が維持されます。",
  "Memory check-ups keep alternative weekdays for review, and the Story of the Day preserves recorded events and delivery evidence.": "記憶の確認では別の曜日を見直し用に残し、今日のストーリーでは記録された出来事と通知の配信証拠を保持します。",
  "Briefings respect permitted devices, daily digests keep held alerts accurate, and local AI can practise with checked facts.": "ブリーフィングは許可されたデバイスを尊重し、日次ダイジェストは保留された通知を正確に扱い、ローカルAIは確認済みの事実で練習できます。",

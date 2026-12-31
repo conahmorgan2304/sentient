@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.47.1
+
+- **Settings and onboarding:** honour the existing simple Settings mode on the front page as well as the sidebar; advanced pages remain reachable via search and Show Everything. Load individual records only when their existing editor or management page opens, rather than fetching unrelated private lists on Settings entry. Link existing feature-health and usage views directly.
+- **Evidence and capability:** keep root-cause queries within their requested window; include held/unsaid timeline events and refuse opaque timelines to accounts lacking full read permission. Recheck Recorder access after other sources finish. Capability awareness responds immediately to exposed devices going offline or returning, recognises cover classes, and declines impossible-only offers rather than repeating them.
+- **Self-test and manuals:** contradictory numeric readings no longer earn a positive check, and explicit incompatible units are rejected. Validate indexed numeric document citations against the supplied pages or sections, keep unsupported citations as quoted evidence only without another paid call, and ask when document selection is tied.
+- **Replay:** the existing benchmark tool can report aggregate counts without private replay text, timestamps, causes or filenames. The roadmap distinguishes implemented features from real-world evidence still needed.
+
 ## 2.47.0
 
 - **Local AI learning:** complete, source-bound English Story of the Day and already-delivered, verified morning briefing output can be compared on a confirmed local runner without a cloud reference call. The comparison cannot change the delivered answer or earn serving authority; existing voice, privacy and resource guards remain in place.

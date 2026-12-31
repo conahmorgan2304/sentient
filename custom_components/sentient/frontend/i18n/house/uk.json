@@ -1,4 +1,6 @@
 {
+ "Settings are simpler, evidence stays within its time window, unavailable devices are not offered, and document citations and self-tests are checked more carefully.": "Налаштування простіші, докази залишаються в заданому часовому вікні, недоступні пристрої не пропонуються, а цитати документів і самоперевірки перевіряються ретельніше.",
+ "I can't do that with the devices available.": "Не можу зробити це доступними пристроями.",
  "Local AI can practise with verified recorded stories and briefings without extra cloud calls, and daily trial allowances survive model changes.": "Локальний ШІ може тренуватися на перевірених записаних історіях і зведеннях без додаткових хмарних запитів, а денний ліміт випробувань зберігається при зміні моделі.",
  "Memory check-ups keep alternative weekdays for review, and the Story of the Day preserves recorded events and delivery evidence.": "Перевірки пам’яті зберігають альтернативні дні тижня для перегляду, а історія дня зберігає зафіксовані події та докази доставки сповіщень.",
  "Briefings respect permitted devices, daily digests keep held alerts accurate, and local AI can practise with checked facts.": "Зведення враховують дозволені пристрої, щоденні підсумки точно описують відкладені сповіщення, а локальний ШІ може практикуватися на перевірених фактах.",

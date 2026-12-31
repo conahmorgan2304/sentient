@@ -1,4 +1,6 @@
 {
+ "Settings are simpler, evidence stays within its time window, unavailable devices are not offered, and document citations and self-tests are checked more carefully.": "Cài đặt đơn giản hơn, bằng chứng nằm trong khoảng thời gian yêu cầu, thiết bị không khả dụng không được đề xuất, và trích dẫn tài liệu cùng tự kiểm tra được kiểm chứng kỹ hơn.",
+ "I can't do that with the devices available.": "Tôi không thể làm việc đó với các thiết bị hiện có.",
  "Local AI can practise with verified recorded stories and briefings without extra cloud calls, and daily trial allowances survive model changes.": "AI cục bộ có thể luyện tập với các câu chuyện và bản tin đã ghi được xác minh mà không gọi đám mây thêm, và hạn mức thử nghiệm hằng ngày được giữ khi đổi mô hình.",
  "Memory check-ups keep alternative weekdays for review, and the Story of the Day preserves recorded events and delivery evidence.": "Kiểm tra bộ nhớ giữ lại các ngày thay thế trong tuần để xem xét, và câu chuyện trong ngày bảo toàn các sự kiện đã ghi cùng bằng chứng gửi thông báo.",
  "Briefings respect permitted devices, daily digests keep held alerts accurate, and local AI can practise with checked facts.": "Các bản tin tôn trọng thiết bị được phép, bản tóm tắt hằng ngày ghi chính xác các cảnh báo được giữ lại và AI cục bộ có thể luyện tập với dữ kiện đã kiểm tra.",

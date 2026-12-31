@@ -543,3 +543,47 @@ test("voice heating scenarios expose exact target rows only when enabled and ret
   assert.deepEqual(await page.evaluate(() => window.__panel._draft.heating_scenario_targets), row);
   assert.deepEqual(errors, []);
 }));
+
+test("simple Settings actually hides optional menus on desktop and phone without changing stored options", options, () => inPage(async browser => {
+  for (const size of [{width:1280,height:900},{width:390,height:844}]) {
+    const {page, errors} = await openSettings(browser, {fixture:recorded("all_on"),size});
+    await page.evaluate(async () => {
+      window.__store.simple_settings = true;
+      await window.__panel._openSettings();
+    });
+    const body = page.locator("#body");
+    assert.equal(await body.locator('[data-act="homemenu"][data-id="heat"]').count(), 0);
+    assert.equal(await body.locator('[data-act="homemenu"][data-id="voice"]').count(), 1);
+    assert.equal(await body.locator('[data-act="goto"][data-id="usage"]').count(), 1);
+    await body.locator('[data-act="showall"]').click();
+    assert.equal(await body.locator('[data-act="homemenu"][data-id="heat"]').count(), 1);
+    assert.equal(await page.evaluate(() => window.__panel.shadowRoot.activeElement?.dataset.act), "showless");
+    await body.locator('[data-act="showless"]').click();
+    assert.equal(await body.locator('[data-act="homemenu"][data-id="heat"]').count(), 0);
+    // A direct entry from another tab or Settings search still has its menu.
+    await act(page, "goto", "heating");
+    await page.waitForFunction(() => window.__panel._group === "heating");
+    assert.equal(await page.locator('#snav [data-act="menu"][data-id="heat"]').count(), 1);
+    assert.equal(await page.locator('#snav [data-act="menu"][data-id="cameras"]').count(), 0);
+    assert.deepEqual(await page.evaluate(() => window.__saves), []);
+    assert.equal(await page.evaluate(() => window.__store.simple_settings), true);
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+}));
+
+test("opening Settings refreshes its schema, not unrelated private records or lists", options, () => inPage(async browser => {
+  const {page, errors} = await openSettings(browser);
+  const calls = await page.evaluate(async () => {
+    const original = window.__hass.callWS.bind(window.__hass), calls = [];
+    window.__hass.callWS = async msg => { calls.push(msg.type); return original(msg); };
+    await window.__panel._openSettings();
+    return calls;
+  });
+  assert.ok(calls.includes("sentient/settings"));
+  assert.ok(!calls.some(type => /sentient\/(memories|spots|motion_lights|mutes|shortcuts|items)(\/|$)/.test(type)), calls.join(", "));
+  // Opening an existing routine/list page still fetches its data.
+  await act(page, "goto", "rules");
+  await page.waitForFunction(() => !!window.__panel._it?.rules);
+  assert.deepEqual(errors, []);
+}));

@@ -82,9 +82,12 @@ The aim isn't more features. It's showing, with numbers from a real house, that 
 Sentient doesn't need another engine beside it; it needs to use its own tools and evidence better, and show that it does.
 - [x] Where the voice went wrong (1.11.0, `reliability.py`, Mind page, on by default): every voice turn checked with plain rules — failed tools (and whether a retry fixed it), devices that didn't do it, "done" with nothing done, offers no device can do, couldn't answer, answering about the past without looking. Counts and the share of turns without a problem over 7 days; 14 days kept, clearable; switching it off clears it.
 - [x] A household question set (1.11.0, `selftest.py`, "Household questions in the self-test", on with the self-test): built from the house's own devices — last closed, a light's state, a camera's last two hours, the door today, something it can't know, something no device can do, a vague question. An invented answer fails, however convincing; switching anything while only asked fails; time per question kept. Score and recent runs on the Mind page.
-- [ ] More of the set: multi-step requests (checked by what would have changed, run without acting), heating and energy questions, and questions taken from what the reliability log catches.
-- [ ] One read-only evidence tool (recorder history, ledger, timeline, camera events, logs in one call), so an investigation doesn't depend on choosing among 60 tools. Judged on the question set.
-- [ ] Capability awareness: the voice knows what the house can and can't do before offering, judged by the "offered something no device can do" count. *Built in 1.16.0 (`capabilities.py`, "Know what the house can do", off by default); ticked once the count stays at zero for a week.*
+- [x] More of the read-only household question set: current heating and energy readings, room temperature, room tracker and two-device questions, using independently checked evidence. Failures from the reliability log feed diagnostic cases.
+- [ ] Expand the dry-run set for multi-step **actions** and more historical heating/energy questions, then measure them independently on real households; a two-device question is not a multi-action test.
+- [x] Unified read-only evidence lookup (`sentient_evidence`): permitted recorder readings, ledger, timeline, camera activity and device root-cause evidence in one bounded tool. The native scoped path checks exact recorded contact/camera periods. Source gaps remain explicit; logs and unrelated/private records are not automatically exposed.
+- [ ] Prove the unified tool on diverse real-house questions, with scoped source coverage, correct dates, and measured time/cost.
+- [x] Capability awareness and impossible-offer checks are always on; availability and exposure are checked at the current turn. This does not grant control permissions.
+- [ ] Validate capability awareness over actual conversations, including how it behaves during device outages. A week without recorded offers is meaningful only with relevant question opportunities.
 - [x] Awareness of the moment (1.16.0, `moment.py`, off by default): who's home and since when, rooms with movement, the last 45 minutes and what's unusual today, in every voice reply. No AI.
 - [x] Short-term memory per room (1.16.0, `room_memory.py`, off by default): earlier conversations, voice-switched devices and announcements in this room over the last hour; a conversation follows someone into the next room.
 - [x] A memory that keeps itself (1.16.0, `reflection.py`, "memory_upkeep", off by default): out-of-date memories put right in the overnight reflection (kept as guesses), and one guess a day asked about.
@@ -98,16 +101,18 @@ Sentient doesn't need another engine beside it; it needs to use its own tools an
 
 GitHub checks show the software works under tested conditions; they can't show it works with every real camera, speaker or sensor. Each phase is also checked on a real Home Assistant before the next one starts.
 
+### Sharing evidence without sharing the household
+The existing replay download and detailed benchmark report are private diagnostic material: they may contain entity names, states, household conversations, times and configuration. Do not post those files publicly. Use `python scripts/replay.py bench DAY.json --old VERSION --new VERSION --aggregate-only --report aggregate.md` (or `compare OLD.json NEW.json --aggregate-only`) to produce numeric before/after totals without names, dates, original messages, reasons, paths or model refs. Review the report before sharing it. Replay counts are not verified live accuracy, false-alert rates, or measured billing; use independent labelled real-house observations to establish those outcomes.
+
+
 ## Next integration work (separate from the completed release checklist)
 - [ ] Cognitive Core 2.0: pilot a shared, read-only evidence-to-decision envelope across security, incident and action outcomes; compare with existing behaviour before modifying alerts or device control.
 - [ ] Voice Recognition: verify multiple consenting household voices, noise and ambiguous speaker matches on real ESPHome satellites; no identity-based permission elevation.
 - [ ] Camera streaming: test Nest/Home Assistant stream lifecycle and failover using actual Nest diagnostics; keep manual picture/video selection.
 - [ ] Document retrieval: validate the existing v1.5.4 PDF page index and page citations against text and scanned PDFs before adding another retrieval engine.
 - [ ] 3D talking head: separate prototype, explicitly excluded from this integration work.
-- [ ] Customisable pages (Overview, House, Mind, Security): an optional "Edit layout" mode, off by default. With it off, pages look as they do now.
-  - Step 1: move cards up/down and between lanes (drag, plus arrows for wall tablets), hide and restore cards, reset a page. The layout is saved in Sentient, so every device shows the same one. Cards added by a later release appear in their default place.
-  - Rules for both steps: the switch is in Settings. Switching it off brings back the default pages and keeps the saved layout for when it's switched on again; "Reset" deletes it. Only admins can edit, so a wall tablet can't be rearranged by accident. A hidden card stops fetching its data. A saved card whose entity has gone shows a small "not found" note rather than breaking the page.
-  - Step 2: add cards. Any of Sentient's own cards can go on any page, and any Home Assistant dashboard card (HACS cards included) can be embedded in Sentient's style.
+- [x] Customisable pages (Overview, House, Mind, Security): existing optional Edit layout mode, including moving, hiding, showing and resetting cards. Admin-only editing; standard pages remain the default when switched off. Continue verifying tablet/phone layouts and newly added cards against the browser regression suite.
+- [ ] Assess whether embedding further external Home Assistant cards is genuinely useful before adding more dashboard configuration.
 
 ## Stage 5 — Its own page
 - [x] Built-in sidebar panel, not an editable dashboard (0.13.0)

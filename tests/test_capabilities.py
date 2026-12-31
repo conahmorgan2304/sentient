@@ -75,3 +75,56 @@ async def test_close_it_after_a_window_is_an_impossible_offer(hass: HomeAssistan
     assert remove("The bedroom window is open. Shall I close it?", security=False, extra=pattern)[0] == \
         "The bedroom window is open."
     assert remove("The app is open. Shall I close the app?", security=False, extra=pattern)[1] == []
+
+
+async def test_capabilities_follow_immediate_availability_and_exposure_changes(hass: HomeAssistant) -> None:
+    from custom_components.sentient.capabilities import line, impossible_offer
+    from custom_components.sentient.security_offers import remove
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    prefs = {"capability_awareness": True}
+    for eid, state in (("light.table", "off"), ("lock.front", "locked")):
+        hass.states.async_set(eid, state)
+        async_expose_entity(hass, "conversation", eid, True)
+    assert "1 lock" in line(hass, prefs)
+    assert remove("Shall I lock the front door?", security=False, extra=impossible_offer(hass, prefs))[1] == []
+    hass.states.async_set("lock.front", "unavailable")
+    assert "1 lock" not in line(hass, prefs)
+    assert remove("Shall I lock the front door?", security=False, extra=impossible_offer(hass, prefs))[0] == "I can't do that with the devices available."
+    hass.states.async_set("lock.front", "locked")
+    assert "1 lock" in line(hass, prefs)
+    assert remove("Shall I lock the front door?", security=False, extra=impossible_offer(hass, prefs))[1] == []
+    async_expose_entity(hass, "conversation", "lock.front", False)
+    assert "1 lock" not in line(hass, prefs)
+    assert remove("Shall I lock the front door?", security=False, extra=impossible_offer(hass, prefs))[0] == "I can't do that with the devices available."
+
+
+async def test_garage_capability_uses_device_class_not_only_the_friendly_name(hass: HomeAssistant) -> None:
+    from custom_components.sentient.capabilities import impossible_offer
+    from custom_components.sentient.security_offers import remove
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    hass.states.async_set("cover.car_port", "closed", {"friendly_name":"Car port", "device_class":"garage"})
+    async_expose_entity(hass, "conversation", "cover.car_port", True)
+    prefs = {"capability_awareness": True}
+    assert not remove("Shall I close the garage door?", security=False, extra=impossible_offer(hass, prefs))[1]
+    assert remove("Shall I close the bedroom window?", security=False, extra=impossible_offer(hass, prefs))[0] == "I can't do that with the devices available."
+
+
+async def test_impossible_only_reply_is_replaced_and_does_not_offer_again(hass: HomeAssistant) -> None:
+    from unittest.mock import AsyncMock, Mock, patch
+    from tests.test_voice_sessions_control import agent, request, response
+    from custom_components.sentient.security_offers import StreamFilter, CAPABILITY_FALLBACK
+    from custom_components.sentient.capabilities import impossible_offer
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    obj, rt = agent(hass, {"capability_awareness": True})
+    rt.conversations = Mock()
+    with patch.object(obj, "_async_process_impl", AsyncMock(return_value=response("Shall I close the bedroom window?"))):
+        result = await obj._process_streaming_aware(request("Anything happening in the house?"))
+    assert result.response.speech["plain"]["speech"] == CAPABILITY_FALLBACK
+    assert not result.continue_conversation
+    pattern = impossible_offer(hass, {"capability_awareness":True})
+    filt = StreamFilter(security=False, extra=pattern)
+    assert filt.feed("Shall I close the bedroom window?") + filt.flush() == CAPABILITY_FALLBACK
+    assert filt.dropped == ["Shall I close the bedroom window?"]

@@ -3,6 +3,8 @@ import os
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
+import pytest
+
 from homeassistant.core import HomeAssistant
 
 from custom_components.sentient import pages
@@ -105,7 +107,7 @@ async def test_nested_manuals_are_found_by_contents_and_attached_by_relative_pat
     garage.mkdir()
     make_pdf(garage / "Quick start.pdf", ["The recommended pressure for each tyre is thirty-two PSI."])
     hass.config.media_dirs = {"local": str(tmp_path)}
-    rt = _rt(hass, tmp_path)
+    rt = _rt(hass, tmp_path, reply="Two years from purchase, on page 4.")
 
     found = await async_answer(hass, rt, "how long is the guarantee?")
     assert found["document"] == "Appliances/Kitchen/Quick start" and found["pages"] == ["page 4"]
@@ -243,3 +245,35 @@ async def test_a_damaged_pdf_is_noted_once_not_retried_or_logged_every_time(hass
     os.utime(folder / "Air purifier.pdf", (2, 2))
     await hass.async_add_executor_job(pages.sync, db, str(folder), files)
     assert (await hass.async_add_executor_job(pages.search, db, "HEPA filter AP-200"))[0]["page"] == 3
+
+
+@pytest.mark.parametrize("reply", [
+    "The AP-200 is on page 99.",
+    "The AP-200 is on pages 3 and 99.",
+    "The AP-200 is on pages 3–8.",
+    "The AP-200 is on section 3.",
+])
+async def test_indexed_manual_rejects_unsupported_page_citations_without_another_paid_call(hass, tmp_path, reply):
+    _folder(hass, tmp_path)
+    rt = _rt(hass, tmp_path, reply=reply)
+    result = await async_answer(hass, rt, "which filter does the air purifier need?")
+    assert "answer" not in result
+    assert result["citation_checked"] is False and result["verified_answer"] is False
+    assert result["where"] == "page 3" and "AP-200" in result["passage"]
+    rt.ai.async_call.assert_awaited_once()
+
+
+async def test_indexed_manual_distinguishes_page_membership_from_answer_accuracy(hass, tmp_path):
+    _folder(hass, tmp_path)
+    rt = _rt(hass, tmp_path)
+    checked = await async_answer(hass, rt, "which filter does the air purifier need?")
+    assert checked["citation_checked"] is True and checked["verified_answer"] is False
+    rt.ai.async_call.return_value = {"data":"The filter is AP-200."}
+    unchecked = await async_answer(hass, rt, "which filter does the air purifier need?")
+    assert unchecked["citation_checked"] is False and unchecked["verified_answer"] is False
+
+
+def test_manual_filename_tie_asks_instead_of_guessing():
+    from custom_components.sentient.manuals import pick
+    assert pick(["Kitchen filter.pdf", "Garden filter.pdf"], "which filter is it?") is None
+    assert pick(["Kitchen filter.pdf", "Garden filter.pdf"], "which filter is it?", "Garden filter") == "Garden filter.pdf"

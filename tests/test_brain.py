@@ -1765,3 +1765,31 @@ async def test_gating_watch_reason_counts_are_bounded_and_never_change_policy(ha
                                 "eligible": 1, "unverified_result": 0}
     assert grade["quiet_percent"] is None
     assert grade["reason_days"] == 7
+
+
+async def test_root_cause_honours_explicit_recent_window(hass):
+    from homeassistant.core import Context
+    from homeassistant.helpers import llm
+    from custom_components.sentient.llm_api import RootCauseTool
+    from homeassistant.helpers import entity_registry as er
+
+    brain = (await _setup(hass)).runtime_data.brain
+    eid = "light.window_fixture"
+    er.async_get(hass).async_get_or_create("light", "test", "window_fixture", suggested_object_id="window_fixture")
+    hass.states.async_set(eid, "on", {"friendly_name":"Window fixture"})
+    now = dt_util.utcnow().timestamp()
+    await brain.db.call(lambda c: brain.db.add_changes(c, [
+        (now-7200,eid,"Window fixture","light","Hall","off","on","person",None,None)]))
+    ctx = llm.LLMContext(platform="test", context=Context(), language="en", assistant="conversation", device_id=None)
+    tool = RootCauseTool()
+    with patch("custom_components.sentient.llm_api._exposed", return_value=True):
+        unbounded = await tool.async_call(hass, llm.ToolInput(tool.name, {"what":eid}), ctx)
+        bounded = await tool.async_call(hass, llm.ToolInput(tool.name, {"what":eid,"hours":1}), ctx)
+    assert "device" in unbounded
+    assert "requested period" in bounded["error"]
+    assert "last_change" not in bounded
+    await brain.db.call(lambda c: brain.db.add_changes(c, [
+        (now-10,eid,"Window fixture","light","Hall","on","off","person",None,None)]))
+    with patch("custom_components.sentient.llm_api._exposed", return_value=True):
+        found = await tool.async_call(hass, llm.ToolInput(tool.name, {"what":eid,"hours":1}), ctx)
+    assert "device" in found and "window_start" in found and "window_end" in found
