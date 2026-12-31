@@ -1237,6 +1237,7 @@
  "Put them where higher and lower ground meet. They go up to the higher side by themselves.",
  "Questions about people detected yesterday use the full local day.",
  "Questions about whether a named camera saw someone in the last few hours can now be answered directly from its records, without AI.",
+ "Questions about which lights are on now include private rooms, and asking why it was cold in a room also reports the central heating.",
  "Questions the house asks when someone walks in — 'fancy a brew?', 'shall I put the heating on?'. Saying yes does the actions; saying no a few times makes it ask less.",
  "Questions through Alexa go to ",
  "Questions through Alexa go to {a}.",

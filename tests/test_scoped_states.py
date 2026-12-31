@@ -156,8 +156,8 @@ async def test_hidden_unexposed_missing_and_private_are_never_disclosed(hass, ho
     answer = await ask(h, "Are all windows shut upstairs?")
     assert not answer.startswith("Yes") and "can't verify all" in answer
     assert all(label not in answer for label in ("Hidden secret", "Unexposed", "Missing"))
-    # Privacy shielding remains for other device categories.
-    assert await ask(h, "Which lights are on in the bedroom?") == "I can't share readings for that room."
+    # A light's on/off state in a private room is current state too, as a window's is.
+    assert await ask(h, "Which lights are on in the bedroom?") == "One light in the Bedroom reports on: Bed light."
 
 
 async def test_scoped_state_respects_actual_entity_read_permission(hass, home):
@@ -207,8 +207,7 @@ async def test_floor_coverage_includes_real_device_area_and_never_assumes_missin
     devices.async_update_device(physical.id, area_id=h.bed.id)
     reg.async_update_entity("light.device_area_only", area_id=h.kitchen.id)
     h.rt.profiles.for_area = lambda area: {"private": True} if area == h.bed.id else None
-    answer = await ask(h, "How many lights are on in kitchen?")
-    assert answer.startswith("At least one light") and "can't verify all" in answer and "Another light" not in answer
+    assert await ask(h, "How many lights are on in kitchen?") == "Two lights in the Kitchen report on."
     floor_registry.async_get(hass).async_create("Unlevelled")
     assert (await ask(h, "Are any lights on upstairs?")).startswith("I can't identify that room or floor")
 
@@ -445,7 +444,7 @@ async def test_switch_as_light_duplicate_aliases_count_once_even_with_uuid(hass,
     assert reply.startswith("At least two lights") and "can't verify all" in reply and "Other lounge alias" not in reply
 
 
-@pytest.mark.parametrize("problem", ["missing", "unavailable", "hidden", "private", "bad_link", "group"])
+@pytest.mark.parametrize("problem", ["missing", "unavailable", "hidden", "bad_link", "group"])
 async def test_switch_as_light_unverified_conversions_do_not_claim_exact_count(hass, converted_home, problem):
     h, raw, converted = converted_home
     reg = entity_registry.async_get(hass)
@@ -455,9 +454,6 @@ async def test_switch_as_light_unverified_conversions_do_not_claim_exact_count(h
         hass.states.async_set(converted, "unavailable", {"friendly_name": "Converted lounge lamp"})
     elif problem == "hidden":
         reg.async_update_entity(converted, hidden_by=entity_registry.RegistryEntryHider.USER)
-    elif problem == "private":
-        reg.async_update_entity(raw, area_id=h.bed.id)
-        h.rt.profiles.for_area = lambda area: {"private": True} if area == h.bed.id else None
     elif problem == "bad_link":
         reg.async_update_entity_options(converted, "switch_as_x", {"entity_id": "switch.missing"})
     elif problem == "group":
@@ -465,6 +461,27 @@ async def test_switch_as_light_unverified_conversions_do_not_claim_exact_count(h
         reg.async_update_entity_options(converted, "switch_as_x", {"entity_id": source})
     assert await ask(h, "Which lights are on downstairs?") == (
         "At least one light downstairs reports on: Kitchen ceiling. I can't verify all devices in that scope.")
+
+
+async def test_lights_in_a_private_room_are_never_left_out_of_all_off(hass, home, registered_speaker):
+    """The live fault: a child's light was on and "are the lights off upstairs?" never counted it."""
+    h = home
+    h.rt.profiles.for_area = lambda area: {"private": True} if area == h.bed.id else None
+    assert await ask(h, "Are all the lights off upstairs?") == (
+        "No. One light upstairs reports on: Bed light.")
+    assert await ask(h, "Are any lights on upstairs?") == "Yes. One light upstairs reports on: Bed light."
+    device_id, satellite, _ = registered_speaker
+    assert await ask(h, "Which lights are on upstairs?", context=Context(), device=device_id,
+                     satellite=satellite) == "One light upstairs reports on: Bed light."
+    h.rt.speech.guest_mode = True
+    assert await ask(h, "Which lights are on upstairs?") == "I can't share those device readings here."
+
+
+async def test_switch_as_light_from_a_private_room_counts(hass, converted_home):
+    h, raw, converted = converted_home
+    entity_registry.async_get(hass).async_update_entity(raw, area_id=h.bed.id)
+    h.rt.profiles.for_area = lambda area: {"private": True} if area == h.bed.id else None
+    assert await ask(h, "How many lights are on downstairs?") == "Two lights downstairs report on."
 
 
 async def test_repeat_current_scoped_windows_rechecks_without_provider(hass, home):
