@@ -1,4 +1,5 @@
 """Actual replacement dispatch accounting, not hypothetical or billed savings."""
+import pytest
 from datetime import timedelta
 from unittest.mock import AsyncMock, patch
 
@@ -186,3 +187,11 @@ async def test_coverage_diagnostic_failure_cannot_discard_completed_primary_answ
     assert gate.routing_usage.report()["today"]["trial_calls"] == 1
     assert not gate.failing
     await gate.async_flush()
+
+
+@pytest.fixture(autouse=True)
+def routable_long_jobs(monkeypatch):
+    """These tests exercise the routing machinery with the briefing and digest, which stay on the usual AI."""
+    from custom_components.sentient import model_routing
+
+    monkeypatch.setattr(model_routing, "USUAL_ONLY", frozenset())

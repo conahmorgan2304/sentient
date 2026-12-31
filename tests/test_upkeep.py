@@ -1,4 +1,5 @@
 """Briefings and the weekly memory tidy."""
+import pytest
 from datetime import timedelta
 
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
@@ -831,3 +832,11 @@ async def test_personal_morning_exact_schedule_compares_only_after_delivery(hass
     hass.states.async_set("sensor.person_a_room", "Kitchen", {"area_id": kitchen.id})
     await hass.async_block_till_done(wait_background_tasks=True)
     assert len(ai_calls) == len(calendar_calls) == len(said) == 1
+
+
+@pytest.fixture(autouse=True)
+def routable_long_jobs(monkeypatch):
+    """These tests exercise the routing machinery with the briefing and digest, which stay on the usual AI."""
+    from custom_components.sentient import model_routing
+
+    monkeypatch.setattr(model_routing, "USUAL_ONLY", frozenset())

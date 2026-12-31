@@ -199,3 +199,11 @@ async def test_changing_only_backup_model_keeps_pair_evidence(hass):
     assert gate.background_trial.report()["opportunities"]["today"]["briefing"]["considered"] == 1
     assert set(gate.hybrid.samples) == {("ai_task.main", "fr"), ("ai_task.fast", "fr")}
     await gate.async_flush()
+
+
+@pytest.fixture(autouse=True)
+def routable_long_jobs(monkeypatch):
+    """These tests exercise the routing machinery with the briefing and digest, which stay on the usual AI."""
+    from custom_components.sentient import model_routing
+
+    monkeypatch.setattr(model_routing, "USUAL_ONLY", frozenset())

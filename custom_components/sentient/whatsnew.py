@@ -18,6 +18,9 @@ NOTES: dict[str, list[str]] = {
     "2.47.11": [
         "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.",
     ],
+    "2.47.10": [
+        "Briefings and daily digests now stay with your usual AI when cheaper AI routing is on.",
+    ],
     "2.47.9": [
         "\"Is anything open?\" and \"Is the alarm on?\" are now answered straight away from the house, without waiting for the AI.",
     ],
