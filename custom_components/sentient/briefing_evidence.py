@@ -125,6 +125,13 @@ def deterministic_schedule_briefing(facts: dict[str, Any]) -> str | None:
         clauses.append(f"The reminder for {title} is at {when}.")
     if coverage == "partial":
         clauses.append("The calendar check is incomplete.")
+    elif coverage == "complete" and not clauses:
+        # gather_briefing sets complete only after all configured calendars
+        # returned usable results for this exact 24-hour window. The absence
+        # of events in that window is itself a fact, not a whole-house or
+        # all-day all-clear. An unconfigured or incomplete calendar cannot
+        # reach this path. No model is needed to restate the scoped result.
+        clauses.append("No events were found in the checked calendars for the next 24 hours.")
     # Retain all gathered schedule content or do not use the short path at all.
     if not 1 <= len(clauses) <= 4:
         return None

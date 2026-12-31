@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.45.5
+
+- **Local voice and briefings:** answer verified bin questions and completely empty scoped calendar briefings deterministically, preserving incomplete-evidence fallbacks.
+- **AI routing:** invalidate prepared-speech trial evidence only for the affected provider when its configured identity changes, so stale evidence cannot select a replacement.
+- **Camera review:** select the newest exact recorded review and reject mismatched or unavailable history, preserving existing permissions.
+- **3D garden editor:** survey the terrain once per draw for every outdoor staircase rather than rebuilding the same survey for each flight; retain the original tread and rail geometry.
+
 ## 2.45.4
 
 - **Local background decisions:** recheck an exact previously delivered single appliance completion at batch dispatch, so a queued repeat within the configured repeat window does not make another paid or local AI request. Preserve held, mixed, ambiguous and explicit automation notices.

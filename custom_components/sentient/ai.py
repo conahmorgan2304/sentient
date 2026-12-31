@@ -374,7 +374,7 @@ class AIGate:
 
     def refresh_provider_identities(self):
         """Drop evidence only for a changed configured model; no network probing."""
-        from .model_routing import provider_fingerprints, provider_pair
+        from .model_routing import hybrid_pair, provider_fingerprints, provider_pair
 
         current = provider_fingerprints(self.hass, self.options)
         previous, self._provider_identities = self._provider_identities, current
@@ -395,8 +395,8 @@ class AIGate:
         pair = set(provider_pair(self.options) or ())
         if changed & (pair | {self.options.get(CONF_SMART_AI)}):
             self.background_trial.clear()
-        if changed & pair:
-            self.hybrid.clear()
+        if affected := changed & (pair | set(hybrid_pair(self.options) or ())):
+            self.hybrid.invalidate_providers(affected)
         self._last_route = {"switched": False, "reason": "provider_identity_changed"}
         self._save()
 

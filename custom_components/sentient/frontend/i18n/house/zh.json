@@ -2785,5 +2785,6 @@
  "Follow-up replies, fault sources and camera links are checked more carefully, health summaries can stay local, and the 3D house shows activity without guessing positions.": "更仔细地检查后续回复、故障来源和摄像头链接，健康状态摘要可以在本地处理，3D 房屋显示活动而不猜测位置。",
  "Local door and lock replies, guest-mode questions, device learning and recorded camera history use stricter evidence, and garden camera placement follows the actual level.": "本地的门锁回复、访客模式问题、设备学习和摄像头历史记录使用更严格的证据，花园摄像头会对应实际的高度层级。",
  "The selected AI task could not be verified.": "无法验证所选的 AI 任务。",
- "Camera history follows the existing speaker permissions, repeated confirmations use what was actually said, AI task checks verify provider capabilities, and moving a garden level carries its furniture.": "摄像头历史记录遵循现有扬声器权限，重复确认会使用实际说过的内容，AI 任务检查会验证提供者的能力，移动花园层级时会一并移动该层的家具。"
+ "Camera history follows the existing speaker permissions, repeated confirmations use what was actually said, AI task checks verify provider capabilities, and moving a garden level carries its furniture.": "摄像头历史记录遵循现有扬声器权限，重复确认会使用实际说过的内容，AI 任务检查会验证提供者的能力，移动花园层级时会一并移动该层的家具。",
+ "Verified bin and empty-calendar answers stay local, AI and camera evidence is checked more carefully, and garden stairs redraw faster.": "经过核实的垃圾桶和空日历问题在本地回答，更仔细地检查 AI 和摄像头证据，并加快花园台阶的重绘速度。"
 }

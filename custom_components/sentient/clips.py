@@ -162,10 +162,10 @@ class Clips:
         if len(entries) <= 1 and rt is not None and since is None and event_id is None and not question and (cw := getattr(rt, "clipwatch", None)) is not None and cw.enabled \
                 and self.camera_name(camera) in cw.cameras() and (seen := [row for row in cw.recent(self.camera_name(camera), 12)
                                     if not entries or row.get("origin") == origin(binding)]):
-            from .clipwatch import exact_event_id
-
-            return {"already_watched": [{"when": i["local"], "what": i["summary"], "event_id": exact_event_id(i), **({"probably": i["whose"]} if exact_event_id(i) and i.get("whose") else {})}
-                                        for i in seen[:8]],
+            saved = [row for item in seen if (row := cw.spoken_review(item)) is not None]
+            if not saved:
+                return {"error": "No saved reviews can be verified against the current camera scope"}
+            return {"already_watched": saved[:8],
                     "note": "Clips from this camera in the last 12 hours, newest first. Say only what's asked."}
         if not current():
             return {"skipped": "event clips are off in Sentient's settings"}

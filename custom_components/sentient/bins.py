@@ -102,6 +102,38 @@ class Bins:
                 return " and ".join(dict.fromkeys(names))
         return None
 
+    async def async_voice_collection_tomorrow(self, calendars: list[str], context) -> tuple[str | None, bool]:
+        """Read all authorised calendars once; report incomplete evidence separately.
+
+        The scheduled bins reminder has its own configured source contract.
+        Voice must not assume a successful empty result from a failed query.
+        """
+        from .calendar_window import local_midnight, response_events
+        from .voice_timing import measure
+
+        if not calendars:
+            return None, False
+        now = dt_util.now()
+        start, end = local_midnight(now, 1), local_midnight(now, 2)
+        try:
+            with measure("calendar_read"):
+                response = await self.hass.services.async_call(
+                    "calendar", "get_events", {"entity_id": calendars, "start_date_time": start.isoformat(),
+                                               "end_date_time": end.isoformat()},
+                    blocking=True, return_response=True, context=context)
+        except Exception:  # noqa: BLE001 - no claim of no collection after a failed query
+            response = None
+        events, coverage = response_events(response, calendars, start, end)
+        names = []
+        for cal, event in events:
+            summary = event.get("summary")
+            if not isinstance(summary, str) or not summary.strip():
+                coverage = "partial"
+                continue
+            if BIN_WORDS.search(cal) or BIN_WORDS.search(summary):
+                names.append(summary.strip())
+        return " and ".join(dict.fromkeys(names)) or None, coverage == "complete"
+
     async def async_check(self, force: bool = False) -> dict[str, Any]:
         if not force and not self.options.get(CONF_BINS_CHECK):
             return {"skipped": "the bins check is off"}

@@ -101,7 +101,9 @@ SCHEDULE_SPEECH = ("Night shift is today at 23:30 until tomorrow 07:30. Collect 
     {**SCHEDULE, "calendar_next_24h": ["Bad row"]},
     {**SCHEDULE, "calendar_next_24h": SCHEDULE["calendar_next_24h"] * 3},
     {**SCHEDULE, "reminders_today": ["Take parcel at 2:00pm tomorrow"]},
-    {"calendar_coverage": "complete"},
+    {},
+    {"calendar_coverage": "unavailable"},
+    {"calendar_coverage": "complete", "calendar_note": "Unknown"},
 ])
 def test_mixed_unknown_or_long_schedule_never_silently_discards_content(facts):
     from custom_components.sentient.briefing_evidence import deterministic_schedule_briefing

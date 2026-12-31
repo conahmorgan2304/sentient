@@ -398,7 +398,10 @@ def _families(hass, rt, *, bins=None, items=None, appliances=(), watches=()):
     from homeassistant.core import ServiceCall, SupportsResponse
 
     rt.bins = SimpleNamespace(calendars=lambda: ["calendar.bins"] if bins is not ... else [],
-                              async_collection_tomorrow=AsyncMock(return_value=bins if bins is not ... else None))
+                              async_voice_collection_tomorrow=AsyncMock(return_value=(bins if bins is not ... else None, True)))
+    if bins is not ...:
+        hass.states.async_set("calendar.bins", "off")
+        async_expose_entity(hass, "conversation", "calendar.bins", True)
     # Synthetic formatting fixtures stand in for verified, registered sources.
     # The event-driven voice evidence is exercised in test_appliance_voice.py.
     for item in appliances:
@@ -735,3 +738,86 @@ async def test_room_followup_cannot_cross_voice_match(hass):
         result = await obj.async_process(request("And in the kitchen?", cid="second"))
         assert result.response.speech["plain"]["speech"] == "model reply"
         ai.assert_awaited_once()
+
+
+@pytest.mark.parametrize('scenario', [
+    'two', 'missing', 'empty', 'hidden', 'denied', 'revoked', 'malformed', 'all_missing', 'first_empty', 'natural',
+    'hidden_only', 'denied_only', 'guest_roundtrip', 'service_error',
+])
+async def test_bin_question_at_assist_uses_only_complete_authorised_calendar_evidence(hass, assist, freezer, scenario):
+    from homeassistant.core import Context, SupportsResponse
+    from homeassistant.auth.models import User
+    from unittest.mock import Mock
+    from custom_components.sentient.calendar_window import INCOMPLETE_CALENDARS
+
+    turn, rounds, actions, _, expose, rt = assist
+    rt.options['instant_answers'] = True
+    freezer.move_to('2026-12-30T12:00:00+00:00')
+    first, second = 'calendar.recycling', 'calendar.refuse'
+    for cal in (first, second):
+        expose(cal, cal.split('.')[1])
+    rt.options['bins_calendar'] = [first, second]
+    requests = []
+    calls = []
+    context = Context()
+    user = None
+    if scenario in ('hidden', 'hidden_only'):
+        async_expose_entity(hass, 'conversation', second, False)
+    if scenario in ('denied', 'denied_only'):
+        user = Mock(spec=User, is_active=True)
+        user.permissions.check_entity.side_effect = lambda eid, policy: eid != second
+        context = Context(user_id='restricted')
+
+    async def get_events(call):
+        ids = call.data['entity_id']
+        ids = [ids] if isinstance(ids, str) else list(ids)
+        requests.extend(ids)
+        calls.append(ids)
+        payload = {
+            first: {'events': [] if scenario in ('empty', 'first_empty', 'hidden_only', 'denied_only') else [
+                {'summary': 'Recycling', 'start': '2026-12-31', 'end': '2027-01-01'}]},
+            second: {'events': [] if scenario == 'empty' else [
+                {'summary': 'Refuse', 'start': '2026-12-31', 'end': '2027-01-01'}]},
+        }
+        if scenario == 'service_error':
+            from homeassistant.exceptions import HomeAssistantError
+
+            raise HomeAssistantError('private provider error')
+        if scenario == 'guest_roundtrip':
+            from custom_components.sentient.switch import set_guest_mode
+
+            entry = next(e for e in hass.config_entries.async_entries('sentient') if e.runtime_data is rt)
+            set_guest_mode(hass, entry, True)
+            set_guest_mode(hass, entry, False)
+        if scenario == 'all_missing':
+            payload.clear()
+        elif scenario == 'missing':
+            payload.pop(second)
+        elif scenario == 'malformed':
+            payload[second] = {'events': [{'summary': 'Refuse', 'start': 'not a date'}]}
+        elif scenario == 'revoked':
+            async_expose_entity(hass, 'conversation', second, False)
+        return {cal: payload[cal] for cal in ids if cal in payload}
+
+    hass.services.async_register('calendar', 'get_events', get_events, supports_response=SupportsResponse.ONLY)
+    with patch.object(hass.auth, 'async_get_user', AsyncMock(return_value=user)) if user else patch.object(
+        hass.auth, 'async_get_user', wraps=hass.auth.async_get_user
+    ):
+        asked = 'Which bins are being emptied tomorrow?' if scenario == 'natural' else 'Which bins are collected tomorrow?'
+        spoken, _, _ = await turn(asked, 'model reply', context=context)
+    rounds.assert_not_awaited()
+    assert not actions
+    assert len(calls) == 1
+    if scenario in ('two', 'natural'):
+        assert 'Recycling' in spoken and 'Refuse' in spoken
+    elif scenario == 'first_empty':
+        assert spoken == "Tomorrow's collection is Refuse."
+    elif scenario == 'empty':
+        assert spoken == "There's no bin collection on the calendar for tomorrow."
+    else:
+        assert INCOMPLETE_CALENDARS in spoken
+        assert 'Refuse' not in spoken
+    if scenario in ('hidden', 'denied', 'hidden_only', 'denied_only'):
+        assert second not in requests
+    if scenario in ('all_missing', 'service_error', 'hidden_only', 'denied_only', 'revoked', 'guest_roundtrip'):
+        assert spoken == INCOMPLETE_CALENDARS

@@ -159,3 +159,80 @@ async def test_candidate_health_is_isolated_and_fallback_is_plain(hass, primary_
     assert latest["verified"] is not candidate_fails
     if candidate_fails:
         assert gate.speech_language_cache.pack is None
+
+
+@pytest.mark.parametrize("normal_routing", [False, True])
+@pytest.mark.parametrize("change", ["model", "keep_alive"])
+async def test_actual_prepared_speech_does_not_route_on_stale_candidate_profile(hass, normal_routing, change):
+    """Changing an Ollama task's real config must revoke its old measured comparison before the next job."""
+    from collections import deque
+    from tests.test_local_ai_explicit_admission import register_model
+
+    register_model(hass, "synthetic_cloud", "primary", "http://primary.example.invalid:11434")
+    local, sub = register_model(hass, "synthetic_local", "granite4.1", "http://local.example.invalid:11434")
+    hass.config_entries.async_update_subentry(local, sub, data={"model": "granite4.1", "keep_alive": -1})
+    await _setup(hass, automatic_language=True, voice_language="fi", ai_task_entity=PRIMARY,
+                 ai_routing_enabled=normal_routing, ai_routing_alternative=LOCAL,
+                 ai_routing_primary_cost=1, ai_routing_alternative_cost=0,
+                 hybrid_ai_routing=True, hybrid_ai_use_candidate=True)
+    rt = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
+    gate = rt.ai
+    # Previously measured, verified comparison samples. The next actual
+    # prepared-speech job should still use the qualified unchanged candidate.
+    for provider in (PRIMARY, LOCAL):
+        gate.hybrid.samples[provider, "fi"] = deque([(True, 10)] * 3, maxlen=hybrid_model.KEEP)
+    pack = {"followup": voice_locale.FOLLOWUPS["fi"], "okay": "Selvä.", "no": ["ei"],
+            "end": ["siinä kaikki"], "alerts": {name: voice_locale._alert_words("fi")[name] for name in voice_locale.LABELS}}
+    calls = []
+
+    async def provider(call):
+        calls.append(call.data["entity_id"])
+        return {"data": pack}
+
+    hass.services.async_register("ai_task", "generate_data", provider, supports_response=SupportsResponse.ONLY)
+    assert await language.async_prepare_language(hass, rt.options) == pack
+    assert calls == [LOCAL]
+    assert gate.hybrid.latest["verified"] and gate.hybrid.latest["candidate_used"]
+    # Synthetic service latency varies with the test executor. Keep the
+    # already verified comparison equivalent so profile identity is the
+    # only reason not to select it on the next request.
+    for rows in gate.hybrid.samples.values():
+        for i, (ok, _) in enumerate(rows):
+            rows[i] = (ok, 10)
+    old_primary = list(gate.hybrid.samples[PRIMARY, "fi"])
+    old_replacements = gate.describe()["routing_usage"]["today"]["replaced"]
+
+    settings = {"model": "granite4.2", "keep_alive": -1} if change == "model" else {"model": "granite4.1", "keep_alive": 0}
+    hass.config_entries.async_update_subentry(local, sub, data=settings)
+    language.clear_translations(gate)
+    # Do not inspect the report first: exercise the actual choice itself.
+    assert await language.async_prepare_language(hass, rt.options) == pack
+    assert calls == [LOCAL, PRIMARY]
+    assert (LOCAL, "fi") not in gate.hybrid.samples
+    assert list(gate.hybrid.samples[PRIMARY, "fi"])[:len(old_primary)] == old_primary
+    assert gate.hybrid.latest["candidate_used"] is False
+    assert gate.describe()["routing_usage"]["today"]["replaced"] == old_replacements
+
+
+async def test_hybrid_only_profile_change_removes_stale_report_without_a_model_call(hass, hass_ws_client):
+    from collections import deque
+    from tests.test_local_ai_explicit_admission import register_model
+
+    register_model(hass, "synthetic_cloud", "primary", "http://primary.example.invalid:11434")
+    local, sub = register_model(hass, "synthetic_local", "granite4.1", "http://local.example.invalid:11434")
+    await _setup(hass, automatic_language=True, voice_language="fi", ai_task_entity=PRIMARY,
+                 ai_routing_enabled=False, ai_routing_alternative=LOCAL,
+                 ai_routing_primary_cost=1, ai_routing_alternative_cost=0,
+                 hybrid_ai_routing=True, hybrid_ai_use_candidate=True)
+    rt = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
+    for provider in (PRIMARY, LOCAL):
+        rt.ai.hybrid.samples[provider, "fi"] = deque([(True, 10)] * 3, maxlen=hybrid_model.KEEP)
+    before = rt.ai.service_attempts
+    hass.config_entries.async_update_subentry(local, sub, data={"model": "granite4.2"})
+    ws = await hass_ws_client(hass)
+    await ws.send_json({"id": 1, "type": "sentient/mind/details"})
+    response = await ws.receive_json()
+    assert response["success"]
+    report = response["result"]["hybrid_ai"]
+    assert [row["provider"] for row in report["providers"]] == [PRIMARY]
+    assert rt.ai.service_attempts == before

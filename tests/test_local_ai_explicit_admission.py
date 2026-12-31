@@ -148,8 +148,10 @@ async def test_distinct_ollama_models_share_known_runner_not_names(hass):
     await gate.async_flush()
 
 
-async def test_hybrid_language_evidence_only_restores_for_unchanged_known_provider(hass):
-    opts = _options(ai_task_entity="ai_task.main", **{CONF_HYBRID_AI_ROUTING: True})
+@pytest.mark.parametrize("normal_routing", [False, True])
+async def test_hybrid_language_evidence_only_restores_for_unchanged_known_provider(hass, normal_routing):
+    opts = _options(ai_task_entity="ai_task.main", ai_routing_enabled=normal_routing,
+                    **{CONF_HYBRID_AI_ROUTING: True})
     register_model(hass, "main", "remote", "http://primary.local:11434")
     local, sub = register_model(hass, "fast", "granite4.1", "http://local-runner.local:11434")
     gate = AIGate(hass, "hybrid-identity", opts)

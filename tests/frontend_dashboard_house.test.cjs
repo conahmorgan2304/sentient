@@ -5314,3 +5314,45 @@ for(const [name,size,touch] of [["desktop",{width:1280,height:900},false],["touc
     for(const o of every.items.filter(o=>o.id!=="other"))o.r=translate(o.r);
     assert.deepEqual(all,every,"only attached geometry and supported furniture travel; the separate recess island never moves");
   },touch));
+
+for(const [name,size,touch] of [["desktop",{width:1280,height:900},false],["touch phone",{width:390,height:844},true]])
+  test(`one terrain survey per garden stair redraw preserves the exact paths on ${name}`,async()=>withPage(size,async({page,openLayout})=>{
+    const plan=exactGardenFixture();
+    plan.items=plan.items.filter(i=>i.kind!=="steps");
+    for(let i=0;i<8;i++)plan.items.push({id:"step"+i,name:"Garden steps "+i,kind:"steps",f:0,r:[i*.7,7.45,i*.7+.5,8.7],rail:i%2?"both":"left",...(i%3&&{bend:i%3===1?"diagonal":"curved"})});
+    // Count actual internal survey calls and completed editor draw entries in
+    // this fixture only; source execution and rendered geometry are unchanged.
+    for(const [file,needle,increment] of [
+      ["sentient-dashboard-house-ground.js","function survey(home, f) {","globalThis.testSurveys=(globalThis.testSurveys||0)+1;"],
+      ["sentient-dashboard-house-editor.js","function draw() {\n    if (!on) return;","globalThis.testDraws=(globalThis.testDraws||0)+1;"]
+    ]){
+      const source=await fs.readFile(join(root,file),"utf8");assert(source.includes(needle));
+      await page.route("**/"+file,route=>route.fulfill({contentType:"text/javascript",body:source.replace(needle,needle+"\n"+increment)}));
+    }
+    await openLayout(plan);
+    const editor=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());
+    const before=(await peek()).plan;
+    await page.evaluate(()=>{window.testSurveys=0;window.testDraws=0;});
+    const button=editor.locator("[data-mode=things]");if(touch)await button.tap();else await button.click();
+    await page.waitForFunction(()=>window.testDraws>0&&document.querySelector(".house-editor").shadowRoot.querySelector("[data-mode=things]").getAttribute("aria-pressed")==="true");
+    const result=await page.evaluate(async()=>{
+      const {groundOf,waysOf,outlineOf,railsOf}=await import("/sentient_frontend/sentient-dashboard-house-ground.js");
+      const counts={surveys:window.testSurveys,draws:window.testDraws};
+      const outer=document.querySelector(".house-editor"),{P,f,s,ox,oy}=outer.editor.peek(),board=outer.shadowRoot.querySelector("svg.board");
+      const G=groundOf(P,f),at=([x,z])=>`${ox+x*s} ${oy+z*s}`,line=points=>"M"+points.map(at).join("L"),treads=[],rails=[];
+      for(const o of P.items.filter(o=>o.f===f&&o.kind==="steps")){
+        const flight=G.flights.find(q=>q.id===o.id)||waysOf(o)[0];
+        let path=o.bend?line(outlineOf(flight))+"Z":"";
+        for(let i=1;i<4;i++)path+=line([flight.spot(i/4,0),flight.spot(i/4,1)]);
+        treads.push(path);
+        if(o.rail&&flight.step)rails.push(railsOf(flight).map(way=>line(way.map(([x,,z])=>[x,z]))).join(""));
+      }
+      return {...counts,treads,rails,actualTreads:[...board.querySelectorAll("path.tread")].map(x=>x.getAttribute("d")),
+        actualRails:[...board.querySelectorAll("path.rail")].map(x=>x.getAttribute("d"))};
+    });
+    console.log("garden terrain redraw",name,{surveys:result.surveys,draws:result.draws,treads:result.treads.length,rails:result.rails.length});
+    assert.equal(result.treads.length,8);assert(result.rails.length>=4);
+    assert.deepEqual(result.actualTreads,result.treads);assert.deepEqual(result.actualRails,result.rails);
+    assert.deepEqual((await peek()).plan,before);
+    assert.equal(result.surveys,result.draws,"only one full terrain survey for all garden steps in each draw");
+  },touch));
