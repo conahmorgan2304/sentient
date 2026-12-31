@@ -135,3 +135,39 @@ async def test_configured_host_pressure_and_stale_telemetry_defer_without_guessi
     hass.states.async_set(cpu, "30")
     hass.states.async_set(mem, "60")
     assert resources_ready(hass, rt)
+
+
+async def test_daily_trial_allowance_survives_a_model_change_and_restart(hass):
+    from custom_components.sentient.background_trial import CONF_TRIAL_DAILY_LIMIT
+    from tests.test_background_fixtures import register_local
+
+    gate, rt = setup(hass, **{CONF_TRIAL_DAILY_LIMIT: 1})
+    rt.options = gate.options
+    hass.states.async_remove("ai_task.local")
+    local, subentry = register_local(hass, rt, model="granite4.1")
+    with patch("custom_components.sentient.llm_api._runtime", return_value=rt), \
+            patch.object(gate, "_async_service", AsyncMock(side_effect=[PRIMARY, MATCH])):
+        assert await gate.async_call(TRIAL_JOB) == PRIMARY
+        await finish(gate)
+    assert gate.background_trial.report()["attempts_today"] == 1
+    await gate.async_flush()
+    same_profile = AIGate(hass, "trial", gate.options)
+    await same_profile.async_start()
+    assert same_profile.background_trial.report()["attempts_today"] == 1
+    assert same_profile.background_trial.report()["jobs"][0]["samples"] == 1
+
+    hass.config_entries.async_update_subentry(local, subentry, data={"model": "granite4.2"})
+    fresh = rt.ai = AIGate(hass, "trial", gate.options)
+    await fresh.async_start()
+    assert fresh.background_trial.report()["attempts_today"] == 0
+    assert fresh.routing_usage.report()["today"]["trial_calls"] == 1
+    with patch("custom_components.sentient.llm_api._runtime", return_value=rt), \
+            patch.object(fresh, "_async_service", AsyncMock(return_value=PRIMARY)) as call:
+        assert await fresh.async_call(TRIAL_JOB) == PRIMARY
+        if fresh.background_trial.task is not None:
+            await finish(fresh)
+    assert [args.args[0]["entity_id"] for args in call.await_args_list] == ["ai_task.main"]
+    report = fresh.background_trial.report()
+    assert report["budget_dispatches_today"] == 1 and report["skips"] == {"trial_limit": 1}
+    assert report["jobs"] == [] and not report["serving"]
+    await fresh.async_flush()

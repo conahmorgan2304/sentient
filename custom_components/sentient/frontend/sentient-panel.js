@@ -4910,8 +4910,12 @@
           " · " + sentence(T("Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile."),
             coverage.ordinary_trial_family || 0, coverage.ordinary_media || 0, coverage.ordinary_other || 0,
             coverage.ordinary_without_trial_profile || 0) : "";
-        const trialText = trial?.enabled ? " · " + T("Background AI is learning only; its answers are not used.") + ` ${trial.attempts_today}/${trial.daily_limit || "∞"}` +
+        const recordedRows = Object.entries(trial?.opportunities?.today || {}).flatMap(([job, row]) =>
+          row.deterministic_dispatched ? [sentence(T("{a}: {b}/{c} recorded-output comparisons matched today ({d} dispatched; learning only)."),
+            trialJobLabel(job), row.deterministic_matched || 0, row.deterministic_results || 0, row.deterministic_dispatched)] : []);
+        const trialText = trial?.enabled ? " · " + T("Background AI is learning only; its answers are not used.") + ` ${trial.budget_dispatches_today ?? trial.attempts_today}/${trial.daily_limit || "∞"}` +
           (trialRows.length ? " " + trialRows.join("; ") : "") +
+          (recordedRows.length ? " · " + recordedRows.join(" · ") : "") +
           (readiness.length ? " · " + readiness.join(" · ") : "") : "";
         target.textContent = (status.job_penalties_reset ? "ALTERNATIVE JOB PENALTIES RESET · " : "") +
           detail("PRIMARY", status.primary) + " | " + detail("ALTERNATIVE", status.alternative) +

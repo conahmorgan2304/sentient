@@ -1,4 +1,5 @@
 {
+ "{a}: {b}/{c} recorded-output comparisons matched today ({d} dispatched; learning only).": "{a}: 今日、記録済みの結果との比較で {b}/{c} 件が一致しました（{d} 件実行、学習のみ）。",
  "Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile.": "7日間の通常のAI応答: 試行対象タスク分類のテキスト {a} 件、メディア {b} 件、その他 {c} 件、有効な試行プロファイルがない試行対象タスク分類の応答 {d} 件。",
  "'When this happens, do that' — e.g. when the back door opens after dark, put the kitchen light on dim. Made here or by voice ('when the back door opens after dark, turn the kitchen light on'), read back first and only made after a yes.": "'これが起こったら、そうしてください」 — 例:暗くなって裏口が開いたら、キッチンの照明を暗くしてください。ここで作成するか、音声で作成します (「暗くなって裏口が開いたら、キッチンの電気をつけてください」)。最初に読み返し、「はい」の後にのみ作成します。",
  "+ ADD A MOTION LIGHT": "+ モーションライトを追加する",

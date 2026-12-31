@@ -2017,6 +2017,7 @@
  "{a}% → {b}% over {c} days",
  "{a}: trusted {b}%",
  "{a}: {b}/{c} real comparisons; local checks {d}/{e} original, {f}/{e} alternative; reviews {g}/{h} accepted. {i}",
+ "{a}: {b}/{c} recorded-output comparisons matched today ({d} dispatched; learning only).",
  "{a}s for {b} words",
  "{name} running",
  "{name} · {0} EVENTS REVIEWED",

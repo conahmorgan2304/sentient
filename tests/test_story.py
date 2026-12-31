@@ -473,8 +473,11 @@ async def test_story_keeps_camera_events_distinct_and_reports_the_phone_channel(
     assert "held" in held["say"].lower() and "phone" in held["say"].lower()
 
 
-@pytest.mark.parametrize("case", ["story_held", "story_unknown"])
-async def test_story_and_synthetic_fixture_share_the_local_contract(home, case):
+@pytest.mark.parametrize(("case", "mode"), [("story_held", "match"), ("story_unknown", "match"),
+                                              ("story_held", "wrong_phone"), ("story_held", "voice"),
+                                              ("story_held", "headroom")])
+async def test_story_and_synthetic_fixture_share_the_local_contract(home, case, mode):
+    from contextlib import nullcontext
     from unittest.mock import AsyncMock, patch
 
     from custom_components.sentient.background_fixtures import FIXTURES
@@ -499,14 +502,14 @@ async def test_story_and_synthetic_fixture_share_the_local_contract(home, case):
         add("held", "A cat was seen beside the garage.", source="animals", camera="camera.yard")
         clocks = ("08:05", "09:20")
     home.freezer.move_to(at(18, "13:00"))
-    # The usual provider still gets its text request, even when it misstates
-    # the evidence. Only the identified local shadow receives the compact wire.
     calls = []
 
     def service(data):
         calls.append(data)
-        value = fixture.wire_reference if data["entity_id"] == "ai_task.local" else dict.fromkeys(
+        value = dict(fixture.wire_reference) if data["entity_id"] == "ai_task.local" else dict.fromkeys(
             fixture.structure, "The house was empty. I announced the event.")
+        if mode == "wrong_phone" and data["entity_id"] == "ai_task.local":
+            value["phone_1"] = not value["phone_1"]
         return {"data": value}
 
     with patch.object(home.rt.ai, "_async_service", AsyncMock(side_effect=service)):
@@ -515,21 +518,34 @@ async def test_story_and_synthetic_fixture_share_the_local_contract(home, case):
         assert not calls and not plain["worded"]
         assert fixture.verify({f"moment_{i}": m["say"] for i, m in enumerate(plain["moments"], 1)})
         home.rt.options["ai_routing_background_trial"] = True
-        response = await home.ask("story", period="yesterday", words=True)
-        if home.rt.ai.background_trial.task is not None:
-            await finish(home.rt.ai)
+        if mode == "headroom":
+            MockConfigEntry(domain="frigate").add_to_hass(home.hass)
+        gate = home.rt.ai
+        with gate.foreground_turn() if mode == "voice" else nullcontext():
+            response = await home.ask("story", period="yesterday", words=True)
+        if gate.background_trial.task is not None:
+            await finish(gate)
+        if mode in ("match", "wrong_phone"):
+            repeated = await home.ask("story", period="yesterday", words=True)
+            assert repeated["result"] == response["result"]
     assert response["success"], response
     moments = response["result"]["moments"]
     assert [m["at"] for m in moments] == [at(17, clock).isoformat() for clock in clocks]
     assert fixture.verify({f"moment_{i}": m["say"] for i, m in enumerate(moments, 1)})
-    assert [call["entity_id"] for call in calls] == ["ai_task.main", "ai_task.local"]
-    assert calls[0]["structure"] == fixture.structure
-    for key, field in fixture.local_shape.structure.items():
-        assert calls[1]["structure"][key] == field
-    report = home.rt.ai.background_trial.report()
-    result = next(row for row in report["readiness"] if row["job"] == fixture.family)
-    assert result["checks"] == result["candidate_passed"] == 1 and result["primary_passed"] == 0
-    assert not report["serving"]
+    report = gate.background_trial.report()
+    ready = next(row for row in report["readiness"] if row["job"] == fixture.family)
+    stats = report["opportunities"]["today"][fixture.family]
+    assert ready["samples"] == ready["checks"] == 0 and not report["serving"]
+    assert gate.used == gate.failed_today == 0
+    if mode in ("match", "wrong_phone"):
+        assert [call["entity_id"] for call in calls] == ["ai_task.local"]
+        assert calls[0]["structure"] == fixture.local_shape.structure
+        assert gate.service_attempts == stats["deterministic_dispatched"] == stats["deterministic_results"] == 1
+        assert stats["deterministic_matched"] == int(mode == "match")
+    else:
+        assert not calls and gate.service_attempts == stats["deterministic_dispatched"] == 0
+        reason = "busy_or_voice_active" if mode == "voice" else "camera_headroom_unknown_or_busy"
+        assert stats["skipped_by_reason"] == {reason: 1}
 
 
 async def test_phone_question_is_not_a_speaker_delivery(home):

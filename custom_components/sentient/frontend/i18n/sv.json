@@ -1,4 +1,5 @@
 {
+ "{a}: {b}/{c} recorded-output comparisons matched today ({d} dispatched; learning only).": "{a}: {b}/{c} jämförelser av registrerade resultat matchade i dag ({d} startade; endast lärande).",
  "Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile.": "Vanliga AI-svar på 7 dagar: {a} textsvar i försöksuppgiftskategorier, {b} mediesvar, {c} övriga; {d} svar i försöksuppgiftskategorier utan aktiv försöksprofil.",
  "'When this happens, do that' — e.g. when the back door opens after dark, put the kitchen light on dim. Made here or by voice ('when the back door opens after dark, turn the kitchen light on'), read back first and only made after a yes.": "'När detta händer, gör det' — e.g. när bakdörren öppnas efter mörkrets inbrott, sätt på kökslampan dim. Gjord här eller med röst ('när bakdörren öppnas efter mörkrets inbrott, tänd kökslampan'), läs tillbaka först och görs först efter ett ja.",
  "+ ADD A MOTION LIGHT": "+ LÄGG TILL ETT RÖRELSELJUS",

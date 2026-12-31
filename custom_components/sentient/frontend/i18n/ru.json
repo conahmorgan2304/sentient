@@ -1,4 +1,5 @@
 {
+ "{a}: {b}/{c} recorded-output comparisons matched today ({d} dispatched; learning only).": "{a}: сегодня совпали {b}/{c} сравнений с записанными результатами ({d} запущено; только обучение).",
  "Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile.": "Обычные ответы ИИ за 7 дней: {a} текстовых из категорий пробных задач, {b} медиа, {c} прочих; {d} ответов из категорий пробных задач без активного профиля испытаний.",
  "'When this happens, do that' — e.g. when the back door opens after dark, put the kitchen light on dim. Made here or by voice ('when the back door opens after dark, turn the kitchen light on'), read back first and only made after a yes.": "'Когда это произойдет, сделай то» — например. Когда задняя дверь откроется после наступления темноты, приглушите свет на кухне. Сделано здесь или голосом («когда задняя дверь откроется после наступления темноты, включи свет на кухне»), сначала прочтите и сделайте только после ответа «да.",
  "+ ADD A MOTION LIGHT": "+ ДОБАВИТЬ ДВИЖУЩИЙСЯ СВЕТ",

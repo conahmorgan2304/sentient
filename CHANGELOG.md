@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.47.0
+
+- **Local AI learning:** complete, source-bound English Story of the Day and already-delivered, verified morning briefing output can be compared on a confirmed local runner without a cloud reference call. The comparison cannot change the delivered answer or earn serving authority; existing voice, privacy and resource guards remain in place.
+- **Trial reliability:** retain the daily dispatch allowance across provider profile changes and restarts without carrying model-specific evidence over to another model; show recorded-output diagnostic matches separately from actual paired readiness evidence.
+
 ## 2.46.9
 
 - **Memory check-up:** explicit alternative weekdays for the same recurring household event stay available for review rather than being merged or rewritten; complete bounded weekday-only reviews can run without AI. Local trial choices preserve the original evidence and do not grant serving authority.

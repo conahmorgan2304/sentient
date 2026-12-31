@@ -791,3 +791,43 @@ async def test_restored_unproved_suggestion_is_not_shown_as_duplicate(hass):
     assert not any(p["pair"] == store._pair(a, b) for p in pairs)
     assert any(p["pair"] == store._pair(a, c) and p["kind"] == "possible" for p in pairs)
     assert store.get(a.id) is a and store.get(b.id) is b and store.get(c.id) is c
+
+
+async def test_personal_morning_exact_schedule_compares_only_after_delivery(hass, freezer):
+    from homeassistant.core import SupportsResponse
+    from homeassistant.util import dt as dt_util
+
+    from tests.test_background_fixtures import register_local
+
+    rt, kitchen, lounge = await _personal_briefing_setup(hass, freezer)
+    register_local(hass, rt)
+    rt.options.update({"briefing_sections": ["calendar"], "briefing_calendars": ["calendar.synthetic"]})
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    calendar_calls, ai_calls = [], []
+    now = dt_util.now()
+
+    async def calendar(call):
+        calendar_calls.append(dict(call.data))
+        return {"calendar.synthetic": {"events": [{"summary": "Library visit",
+            "start": now.replace(hour=14, minute=0).isoformat(), "end": now.replace(hour=15, minute=0).isoformat()}]}}
+
+    async def ai(call):
+        ai_calls.append(dict(call.data))
+        assert len(said) == 1 and said[0].data["entity_id"] == ["assist_satellite.kitchen"]
+        return {"data": {key: True for key in call.data["structure"]}}
+
+    hass.services.async_register("calendar", "get_events", calendar, supports_response=SupportsResponse.ONLY)
+    hass.services.async_register("ai_task", "generate_data", ai, supports_response=SupportsResponse.ONLY)
+    hass.states.async_set("binary_sensor.kitchen_motion", "on", {"device_class": "motion"})
+    hass.states.async_set("sensor.person_a_room", "Kitchen", {"area_id": kitchen.id})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert len(calendar_calls) == len(said) == 1 and "Library visit" in said[0].data["message"]
+    assert [call["entity_id"] for call in ai_calls] == ["ai_task.local"]
+    report = rt.ai.background_trial.report()
+    stats = report["opportunities"]["today"]["briefing"]
+    assert stats["deterministic_dispatched"] == stats["deterministic_matched"] == 1
+    assert not report["serving"] and not report["jobs"] and rt.ai.used == 0
+    hass.states.async_set("sensor.person_a_room", "Living room", {"area_id": lounge.id})
+    hass.states.async_set("sensor.person_a_room", "Kitchen", {"area_id": kitchen.id})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert len(ai_calls) == len(calendar_calls) == len(said) == 1

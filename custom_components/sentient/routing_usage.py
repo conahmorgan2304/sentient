@@ -52,6 +52,10 @@ class RoutingUsage:
         if isinstance(job, str) and job in JOBS:
             increment(row.setdefault("by_job", {}).setdefault(job, {}))
 
+    def trial_dispatches_today(self) -> int:
+        """Actual shadow dispatches across the day's provider profiles."""
+        return self.days.get(dt_util.now().date().isoformat(), {}).get("trial_calls", 0)
+
     def saved(self):
         self._trim()
         return deepcopy(self.days)
