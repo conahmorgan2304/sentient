@@ -130,3 +130,35 @@ def test_family_receipts_are_private_bounded_and_do_not_infer_old_attribution():
     assert fresh.report()["by_job"] == {}  # do not invent a family for old totals
     fresh.clear()
     assert fresh.report()["by_job"] == {}
+
+async def test_ordinary_coverage_survives_profile_reset_without_retaining_content(hass):
+    from tests.test_background_trial import setup, JOB as STRUCTURED, PRIMARY, MATCH, finish
+
+    gate, rt = setup(hass)
+    async def service(data):
+        return MATCH if data["entity_id"] == "ai_task.local" else PRIMARY
+
+    with patch("custom_components.sentient.llm_api._runtime", return_value=rt), \
+            patch.object(gate, "_async_service", AsyncMock(side_effect=service)) as call:
+        await gate.async_call(STRUCTURED)
+        await finish(gate)
+        await gate.async_call({**STRUCTURED, "attachments": [{"media_content_type": "image/jpeg"}]})
+        await gate.async_call({**STRUCTURED, "task_name": "Sentient: private example"})
+        # A profile change correctly resets model-specific comparison evidence,
+        # but not the anonymous history of ordinary completed tasks.
+        gate.background_trial.clear()
+        gate.options["ai_routing_background_trial"] = False
+        await gate.async_call(STRUCTURED)
+        await gate.async_call(STRUCTURED, isolated_provider=True)
+    assert call.await_count == 6
+    usage = gate.routing_usage.report()["today"]
+    assert usage["ordinary_trial_family"] == 2
+    assert usage["ordinary_media"] == usage["ordinary_other"] == usage["ordinary_without_trial_profile"] == 1
+    assert usage["trial_calls"] == 1 and usage["replaced"] == 0
+    assert "private example" not in str(gate.routing_usage.saved())
+    restored = RoutingUsage()
+    restored.restore(gate.routing_usage.saved())
+    assert restored.report()["today"] == usage
+    gate.forget_sent()
+    assert gate.routing_usage.report()["today"]["ordinary_trial_family"] == 0
+    await gate.async_flush()

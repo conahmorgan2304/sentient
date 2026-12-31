@@ -14,7 +14,8 @@ from .numeric import finite_float
 KEEP = 7
 REPLACEMENTS = ("text_response", "verified_speech_pack", "fault_draft")
 COUNTERS = {*REPLACEMENTS, "zero_estimate_replacements", "trial_calls", "fault_draft_calls", "routed_fallbacks",
-            "camera_headroom_deferrals", "fault_draft_accepted", "quality_deferrals"}
+            "camera_headroom_deferrals", "fault_draft_accepted", "quality_deferrals",
+            "ordinary_trial_family", "ordinary_media", "ordinary_other", "ordinary_without_trial_profile"}
 
 
 class RoutingUsage:
@@ -87,6 +88,9 @@ class RoutingUsage:
     @staticmethod
     def _clean(row):
         clean = {k: v for k, v in row.items() if k in COUNTERS and type(v) is int and 0 <= v <= 1000000}
+        if "ordinary_without_trial_profile" in clean:
+            clean["ordinary_without_trial_profile"] = min(clean["ordinary_without_trial_profile"],
+                                                           clean.get("ordinary_trial_family", 0))
         clean["zero_estimate_replacements"] = min(clean.get("zero_estimate_replacements", 0),
                                                    sum(clean.get(k, 0) for k in REPLACEMENTS))
         return clean

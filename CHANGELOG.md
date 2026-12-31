@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.46.3
+
+- **Local AI learning:** retain a bounded, source-checked noticing comparison during another local shadow trial, without delaying speech or adding a paid reference request. Cancel on privacy, settings, resource or context changes.
+- **AI usage:** show ordinary completed trial-family text, media and other responses, including trial-family responses without an enabled trial profile; retain anonymous coverage across provider profile changes without granting readiness.
+
 ## 2.46.2
 
 - **Morning briefings:** choose an optional recipient room tracker instead of any household motion; require an actual fresh room-to-room phone or tag transition and matching activity in the entered room. Recheck the single intended speaker and eligibility before speaking, without rerouting to another room. Manual and separately scheduled briefings retain their existing behaviour.

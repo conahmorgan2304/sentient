@@ -1105,6 +1105,10 @@
           top > 3 && recent && (ai.routing?.enabled || recent.replaced || recent.trial_calls) ?
             sentence("Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown.",
               usage.today.replaced, recent.replaced, recent.zero_estimate_replacements, recent.trial_calls) : "",
+          top > 3 && recent && (recent.ordinary_trial_family || recent.ordinary_media || recent.ordinary_other) ?
+            sentence(T("Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile."),
+              recent.ordinary_trial_family || 0, recent.ordinary_media || 0, recent.ordinary_other || 0,
+              recent.ordinary_without_trial_profile || 0) : "",
         ];
         return `<div class="hint meter">${esc(parts.filter(Boolean).join(" · "))}</div>`;
       };
@@ -4901,13 +4905,18 @@
           return [trialJobLabel(job) + ": " + sentence(T("Usual AI requests replaced: {a} today, {b} in 7 days ({c} zero-estimate); {d} extra trial calls in 7 days. Billing unknown."),
             today.replaced, recent.replaced, recent.zero_estimate_replacements, recent.trial_calls)];
         });
+        const coverage = status.routing_usage?.last_7_days;
+        const coverageText = coverage && (coverage.ordinary_trial_family || coverage.ordinary_media || coverage.ordinary_other) ?
+          " · " + sentence(T("Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile."),
+            coverage.ordinary_trial_family || 0, coverage.ordinary_media || 0, coverage.ordinary_other || 0,
+            coverage.ordinary_without_trial_profile || 0) : "";
         const trialText = trial?.enabled ? " · " + T("Background AI is learning only; its answers are not used.") + ` ${trial.attempts_today}/${trial.daily_limit || "∞"}` +
           (trialRows.length ? " " + trialRows.join("; ") : "") +
           (readiness.length ? " · " + readiness.join(" · ") : "") : "";
         target.textContent = (status.job_penalties_reset ? "ALTERNATIVE JOB PENALTIES RESET · " : "") +
           detail("PRIMARY", status.primary) + " | " + detail("ALTERNATIVE", status.alternative) +
           (kinds.length ? " · BY KIND OF JOB: " + kinds.join("; ") : "") +
-          " · Pricing and answer quality require separate verification." + trialText +
+          " · Pricing and answer quality require separate verification." + trialText + coverageText +
           (usageRows.length ? " · " + usageRows.join(" · ") : "");
       } catch (error) {
         target.textContent = "CALIBRATION FAILED · " + String(error.message || error);

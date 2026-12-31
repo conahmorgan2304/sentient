@@ -1,4 +1,5 @@
 {
+ "Background AI can practise queued noticing decisions without delaying speech, and the AI usage meter shows which ordinary responses are covered by the background trial.": "A háttérben futó AI a beszéd késleltetése nélkül gyakorolhatja a sorban álló megfigyelésekhez kapcsolódó döntéseket, az AI-használat mérője pedig megmutatja, mely szokásos válaszokra terjed ki a háttérpróba.",
  "An optional recipient room tracker keeps automatic morning briefings to one nearby speaker, only after a fresh phone or tag room entry corroborated by room activity. Manual briefings remain available.": "A címzett helyiségének opcionális követése egyetlen közeli hangszóróra korlátozza az automatikus reggeli tájékoztatót, kizárólag akkor, ha a telefon vagy a jeladó nemrég észlelt belépését a helyiségben észlelt aktivitás is megerősíti. A kézi tájékoztatók továbbra is elérhetők.",
  "Find in layout": "Keresés az alaprajzon",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "Az előzményekkel kapcsolatos kérdések a kért időszakra korlátozódnak, és újabb próbálkozás nélkül felismerik a szobahőmérséklet megnevezéseit.",

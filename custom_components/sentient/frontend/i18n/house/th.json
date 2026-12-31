@@ -1,4 +1,5 @@
 {
+ "Background AI can practise queued noticing decisions without delaying speech, and the AI usage meter shows which ordinary responses are covered by the background trial.": "AI เบื้องหลังสามารถฝึกการตัดสินใจเกี่ยวกับสิ่งที่สังเกตเห็นในคิวโดยไม่ทำให้การพูดล่าช้า และตัววัดการใช้งาน AI แสดงว่าคำตอบปกติใดอยู่ในขอบเขตการทดลองเบื้องหลัง",
  "An optional recipient room tracker keeps automatic morning briefings to one nearby speaker, only after a fresh phone or tag room entry corroborated by room activity. Manual briefings remain available.": "ตัวติดตามห้องของผู้รับแบบเลือกใช้จะจำกัดการสรุปข่าวสารตอนเช้าอัตโนมัติให้เล่นผ่านลำโพงใกล้เคียงเพียงตัวเดียว เฉพาะเมื่อพบว่าโทรศัพท์หรือแท็กเพิ่งเข้าห้องและมีข้อมูลกิจกรรมในห้องยืนยันเท่านั้น การสรุปข่าวสารด้วยตนเองยังคงใช้งานได้",
  "Find in layout": "ค้นหาในผังบ้าน",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "คำถามเกี่ยวกับประวัติจะใช้เฉพาะช่วงเวลาที่ขอ และรู้จักชื่ออุณหภูมิห้องโดยไม่ต้องลองใหม่",

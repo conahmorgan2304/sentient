@@ -17,6 +17,7 @@ import re
 
 from collections import deque
 from collections.abc import Callable
+from copy import deepcopy
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 import logging
@@ -841,7 +842,7 @@ class Noticer:
                            write_in(self.hass, self.options, spoken=True))
         if ai_entity := self.options.get(CONF_AI_TASK_ENTITY):
             data["entity_id"] = ai_entity
-        from .background_trial import evidence_check, profile
+        from .background_trial import NO_RESULT_WATCHDOG_SECONDS, evidence_check, profile
 
         if profile(self.options):
             # A comparison is about the same original changes, not what the
@@ -850,7 +851,21 @@ class Noticer:
             # result still goes through all its existing live speech guards.
             check = notice_evidence_check(changes, topics if multi else None,
                                           [a.name for a in ar.async_get(self.hass).async_list_areas()])
-            with evidence_check("worth saying?", check):
+            # The evidence is the exact frozen batch and the already-built
+            # request, never a refreshed guess about a different sensor state.
+            # Permit the existing single pending *shadow* slot to finish that
+            # comparison during overlapping local work. No delayed speech.
+            options, values = self.options, deepcopy(self.options)
+            stamp = self._completion_stamp()
+            started = dt_util.utcnow()
+
+            def current():
+                return (self.options is options and self.options == values
+                        and stamp == self._completion_stamp() and not self.speech.guest_mode
+                        and timedelta(0) <= dt_util.utcnow() - started <=
+                        timedelta(seconds=NO_RESULT_WATCHDOG_SECONDS))
+
+            with evidence_check("worth saying?", check, current=current):
                 response = await async_generate(self.hass, data)
         else:
             response = await async_generate(self.hass, data)

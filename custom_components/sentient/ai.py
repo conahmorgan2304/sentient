@@ -843,6 +843,24 @@ class AIGate:
             self._record_outcome(data, True, round((monotonic() - started_at) * 1000))
             if cases is not None:
                 cases.case_put(data, response)
+            # Coverage is deliberately separate from model-profile evidence.
+            # Only an ordinary provider response can count here, not cached,
+            # backup, synthetic, calibration, or successful routed local work.
+            # A family label indicates scope, not eligibility or accuracy.
+            if options.get("ai_routing_enabled") is True and not explicit_local and isinstance(response, dict) and response.get("data") is not None:
+                from .background_trial import profile
+                from .llm_api import _runtime
+
+                rt = _runtime(self.hass)
+                if getattr(rt, "ai", None) is self and getattr(getattr(rt, "speech", None), "guest_mode", True) is False:
+                    if data.get("attachments"):
+                        self.note_routing_usage("ordinary_media")
+                    elif background_job:
+                        self.note_routing_usage("ordinary_trial_family", job=background_job)
+                        if not profile(options):
+                            self.note_routing_usage("ordinary_without_trial_profile", job=background_job)
+                    else:
+                        self.note_routing_usage("ordinary_other")
             # Optional structured trials only observe the completed ordinary job.
             # They cannot hold up or replace its answer, or affect provider health.
             try:

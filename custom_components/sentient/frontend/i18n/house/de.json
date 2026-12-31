@@ -1,4 +1,5 @@
 {
+ "Background AI can practise queued noticing decisions without delaying speech, and the AI usage meter shows which ordinary responses are covered by the background trial.": "Die Hintergrund-KI kann Entscheidungen zu Beobachtungen in der Warteschlange üben, ohne die Sprachausgabe zu verzögern. Die KI-Nutzungsanzeige zeigt, welche regulären Antworten der Hintergrundtest abdeckt.",
  "An optional recipient room tracker keeps automatic morning briefings to one nearby speaker, only after a fresh phone or tag room entry corroborated by room activity. Manual briefings remain available.": "Eine optionale Raumerkennung für den Empfänger beschränkt automatische Morgenbriefings auf einen einzigen Lautsprecher in der Nähe, und zwar erst nach einem kürzlich erkannten Raumzutritt eines Telefons oder Tags, der durch Raumaktivität bestätigt wurde. Manuelle Briefings bleiben verfügbar.",
  "Find in layout": "Im Grundriss finden",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "Verlaufsfragen bleiben im gewünschten Zeitraum und erkennen Raumtemperatur-Bezeichnungen ohne einen weiteren Versuch.",
