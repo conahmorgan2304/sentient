@@ -1144,14 +1144,42 @@ class ClipWatch:
         self.hass.async_create_task(send(), eager_start=False)
 
     def recent(self, camera: str | None = None, hours: float = 24) -> list[dict[str, Any]]:
-        cutoff = (dt_util.utcnow() - timedelta(hours=hours)).isoformat()
+        now = dt_util.utcnow()
+        cutoff = now - timedelta(hours=hours)
         out = []
         for i in self.items:
-            if i["time"] < cutoff:
+            try:
+                when = dt_util.parse_datetime(i.get("time", ""))
+            except (TypeError, ValueError, OverflowError):
+                continue
+            if when is None or when.tzinfo is None or not cutoff <= when <= now:
                 continue
             if camera is None or i["camera"] == camera:
-                out.append({**i, "local": dt_util.as_local(dt_util.parse_datetime(i["time"])).strftime("%a %H:%M")})
-        return out
+                out.append((when, {**i, "local": dt_util.as_local(when).strftime("%a %H:%M")}))
+        # Frigate can deliver an older review's description after a newer one.
+        # Arrival order is not the order of the events themselves.
+        return [row for _, row in sorted(out, key=lambda pair: pair[0], reverse=True)]
+
+    def spoken_review(self, item):
+        """Do not attach a retained summary to a different event or hidden scope."""
+        camera = item["camera"]
+        event = exact_event_id(item)
+        events = getattr(self._rt(), "security_events", None)
+        known = events.items.get(event) if events is not None and event else None
+        if known is not None:
+            moment = dt_util.parse_datetime(item["time"]).timestamp()
+            start, end = finite_float(known.get("start")), finite_float(known.get("end"))
+            same = (known.get("camera") == camera and known.get("origin") == item.get("origin")
+                    and start is not None and 0 < start <= moment + 2
+                    and end is not None and max(start, moment - 2) <= end <= dt_util.utcnow().timestamp())
+            if not same:
+                event, known = None, None
+        if events is not None and (known is not None and not events.in_scope(known)
+                                   or known is None and events.hidden_zones(camera)):
+            # A review with unknown zone coverage is not proof it avoided a hidden zone.
+            return None
+        return {"when": item["local"], "what": item["summary"], "event_id": event,
+                **({"probably": item["whose"]} if event and item.get("whose") else {})}
 
     def legacy_unbound_incident_keys(self):
         """Identify old public incident links known to be from a grouped review.

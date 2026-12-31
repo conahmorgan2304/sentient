@@ -48,6 +48,13 @@ class HybridModel:
         self.samples.clear()
         self.latest = None
 
+    def invalidate_providers(self, providers):
+        """Discard comparisons for changed models, retaining an unchanged reference."""
+        for key in list(self.samples):
+            if key[0] in providers:
+                self.samples.pop(key, None)
+        self.latest = None
+
     def restore(self, data):
         if not isinstance(data, list):
             return
@@ -66,6 +73,10 @@ class HybridModel:
         return [[provider, code, list(rows)] for (provider, code), rows in list(self.samples.items())[-12:]]
 
     def candidate(self, code):
+        # The AI Task gate refreshes identity at dispatch, which is too late
+        # for this earlier choice. Revoke old model evidence before reading
+        # the measured comparisons.
+        self.owner.refresh_provider_identities()
         options = self.owner.options
         main = options.get(CONF_AI_TASK_ENTITY)
         candidate = options.get("ai_routing_alternative")
@@ -162,6 +173,9 @@ class HybridModel:
         return pack
 
     def report(self):
+        # A read-only diagnostic must not keep displaying proof for a model
+        # changed since the last job, nor dispatch a model to check it.
+        self.owner.refresh_provider_identities()
         return {"latest": self.latest, "minimum_samples": MINIMUM,
                 "providers": [{"provider": provider, "language": code, "calls": len(rows),
                                "verified": sum(ok for ok, _ in rows),

@@ -345,7 +345,7 @@ def _no_lock_reply(hass: HomeAssistant, what: str, guest: bool, readable: Callab
 
 # ----- household families (Friday plan, step 6 stage A): read-only, each answers only when it knows ---------------
 BINS = re.compile(r"^\s*(?:(?:which|what) bins? (?:is |are |goes |go |gets |get )?(?:out|going out|put out|collected|"
-                  r"being collected|due)? ?tomorrow|is (?:it|tomorrow) (?:a )?bin day(?: tomorrow)?|"
+                  r"being collected|emptied|being emptied|due)? ?tomorrow|is (?:it|tomorrow) (?:a )?bin day(?: tomorrow)?|"
                   r"(?:what|which) bins? (?:is it|are they) tomorrow)\s*[?.!]*\s*$", re.I)
 LIST = re.compile(r"^\s*what(?:['’]s| is) on (?:the |my |our )?(?:(?P<name>[\w' -]{1,30}?) )?list\s*[?.!]*\s*$", re.I)
 APPLIANCE = re.compile(r"^\s*(?:has|is) (?:the )?(?P<name>[\w' -]{2,30}?) (?:finished|done|still (?:on|going|running)|"
@@ -372,12 +372,39 @@ def _and(parts: list[str]) -> str:
     return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
 
 
-async def _bins(rt: Any) -> str | None:
+async def _bins(hass: HomeAssistant, rt: Any, context: Context | None, readable: Callable[[str], bool]) -> str | None:
+    from .calendar_window import INCOMPLETE_CALENDARS
+    from .llm_api import _entity_read_permission, _voice_calendars
+    from .request_evidence import privacy_stamp
+
     bins = getattr(rt, "bins", None)
-    if bins is None or not bins.calendars():
+    configured = list(dict.fromkeys(bins.calendars())) if bins is not None else []
+    if not configured:
         return None  # no bin calendar: nothing definite to say
-    what = await bins.async_collection_tomorrow()
-    return f"Tomorrow's collection is {what}." if what else "There's no bin collection on the calendar for tomorrow."
+    options, stamp = rt.options, privacy_stamp(rt)
+
+    def shared(cal, permission, exposed):
+        return (cal in exposed and permission(cal) and (state := hass.states.get(cal)) is not None
+                and state.state not in ("unknown", "unavailable"))
+
+    exposed = set(_voice_calendars(hass))
+    allowed = [cal for cal in configured if shared(cal, readable, exposed)]
+    if not allowed or getattr(getattr(rt, "speech", None), "guest_mode", False):
+        return INCOMPLETE_CALENDARS
+    what, complete = await bins.async_voice_collection_tomorrow(allowed, context)
+    # Recheck privacy and current permissions/exposure after awaiting HA. Do
+    # not repeat evidence that may have become private during this lookup.
+    current_readable = await _entity_read_permission(hass, context)
+    current_exposed = set(_voice_calendars(hass))
+    if (rt.options is not options or privacy_stamp(rt) != stamp
+            or getattr(getattr(rt, "speech", None), "guest_mode", False)
+            or list(dict.fromkeys(bins.calendars())) != configured
+            or any(not shared(cal, current_readable, current_exposed) for cal in allowed)):
+        return INCOMPLETE_CALENDARS
+    complete = complete and len(allowed) == len(configured)
+    if what:
+        return f"Tomorrow's collection is {what}." + (f" {INCOMPLETE_CALENDARS}" if not complete else "")
+    return "There's no bin collection on the calendar for tomorrow." if complete else INCOMPLETE_CALENDARS
 
 
 async def _list(hass: HomeAssistant, name: str | None, context: Context | None,
@@ -539,7 +566,7 @@ async def household_answer(hass: HomeAssistant, rt: Any, text: str, context: Con
                            evidence: dict[str, bool] | None = None) -> str | None:
     """Bins, lists, appliances and watches from Sentient's own records, or None. Never for guests (callers check)."""
     if BINS.match(text):
-        return await _bins(rt)
+        return await _bins(hass, rt, context, readable)
     if m := LIST.match(text):
         return await _list(hass, m.group("name"), context, readable)
     if WATCHING.match(text):

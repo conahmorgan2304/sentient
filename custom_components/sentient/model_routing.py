@@ -95,20 +95,27 @@ PERSISTED_FAMILIES = frozenset({"daily digest", "briefing", "welcome home"})
 ROUTING_KEEP_SECONDS = 14 * 24 * 60 * 60
 
 
-def provider_pair(options):
-    if options.get("ai_routing_enabled") is not True:
-        return None
+def _configured_pair(options):
     pair = (options.get("ai_task_entity"), options.get("ai_routing_alternative"))
     if all(isinstance(p, str) and p.startswith("ai_task.") for p in pair) and pair[0] != pair[1]:
         return pair
     return None
 
 
+def provider_pair(options):
+    return _configured_pair(options) if options.get("ai_routing_enabled") is True else None
+
+
+def hybrid_pair(options):
+    # Prepared-speech comparisons have their own independent, opt-in switch.
+    return _configured_pair(options) if options.get("hybrid_ai_routing") is True else None
+
+
 # Configured models and their inference settings, never arbitrary provider
 # config or credentials. Persist only an opaque hash of the selected metadata.
 _MODEL_KEYS = frozenset({"model", "model_id", "model_name", "chat_model", "ai_task_model",
                         "url", "host", "port", "base_url", "endpoint", "think",
-                        "reasoning_effort", "num_ctx", "context_length", "temperature",
+                        "reasoning_effort", "num_ctx", "context_length", "keep_alive", "temperature",
                         "top_p", "max_tokens", "max_output_tokens"})
 
 
@@ -117,13 +124,15 @@ def provider_fingerprints(hass, options):
     from homeassistant.helpers import entity_registry
 
     result = {}
-    pair = provider_pair(options)
+    routing = provider_pair(options)
+    pair = routing or hybrid_pair(options)
     if not pair:
         return result
     registry = entity_registry.async_get(hass)
     selected_providers = set(pair)
-    selected_providers.update(p for key in ("smart_ai_task", "backup_ai_task")
-                              if isinstance(p := options.get(key), str) and p.startswith("ai_task."))
+    if routing:
+        selected_providers.update(p for key in ("smart_ai_task", "backup_ai_task")
+                                  if isinstance(p := options.get(key), str) and p.startswith("ai_task."))
     for provider in sorted(selected_providers):
         entry = registry.async_get(provider)
         cfg = hass.config_entries.async_get_entry(entry.config_entry_id) if entry and entry.config_entry_id else None

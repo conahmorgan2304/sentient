@@ -1100,6 +1100,10 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       h += `<g class="fu${dress ? " live" : ""}${cur?.id === o.id ? " sel" : ""}">${d}</g>`;
       if(painted)h+=`<g fill="${itemPaint(o)}" opacity=".35" pointer-events="none" data-item-preview="${esc(o.id)}">${painted}</g>`;
     }
+    // One fresh terrain survey per draw is enough for every garden flight.
+    // Keep it local to this draw so a drag or height edit never reuses
+    // geometry from the preceding frame.
+    let gardenFlights;
     for (const o of P.items)
       if (o.f === f && !isFurniture(o)) {
         const [a, b, c, d] = o.r,
@@ -1110,7 +1114,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
             : box(o.r, k);
         if(itemPaint(o))h+=box(o.r,"",`fill="${itemPaint(o)}" opacity=".35" pointer-events="none" data-item-preview="${esc(o.id)}"`);
         if (o.kind === "steps") {
-          const flight = ground().flights.find((q) => q.id === o.id) || waysOf(o)[0],
+          const flight = (gardenFlights ??= ground().flights).find(q=>q.id===o.id) || waysOf(o)[0],
             at = ([x, z]) => `${X(x)} ${Y(z)}`,
             line = (points) => `M${points.map(at).join("L")}`;
           let p = o.bend ? `${line(outlineOf(flight))}Z` : "";

@@ -2785,5 +2785,6 @@
  "Follow-up replies, fault sources and camera links are checked more carefully, health summaries can stay local, and the 3D house shows activity without guessing positions.": "追加の応答、障害の発生元、カメラへのリンクをより慎重に検証し、状態の要約はローカルに維持でき、3Dハウスは位置を推測せずに活動を表示します。",
  "Local door and lock replies, guest-mode questions, device learning and recorded camera history use stricter evidence, and garden camera placement follows the actual level.": "ドアと鍵のローカル応答、ゲストモードの質問、デバイス学習、録画されたカメラ履歴はより厳密な証拠を使用し、庭のカメラは実際の高さに配置されます。",
  "The selected AI task could not be verified.": "選択したAIタスクを確認できませんでした。",
- "Camera history follows the existing speaker permissions, repeated confirmations use what was actually said, AI task checks verify provider capabilities, and moving a garden level carries its furniture.": "カメラ履歴は既存のスピーカー権限に従い、確認の繰り返しは実際に話した内容を使用し、AIタスクの診断はプロバイダーの機能を検証し、庭のレベルを移動すると家具も一緒に移動します。"
+ "Camera history follows the existing speaker permissions, repeated confirmations use what was actually said, AI task checks verify provider capabilities, and moving a garden level carries its furniture.": "カメラ履歴は既存のスピーカー権限に従い、確認の繰り返しは実際に話した内容を使用し、AIタスクの診断はプロバイダーの機能を検証し、庭のレベルを移動すると家具も一緒に移動します。",
+ "Verified bin and empty-calendar answers stay local, AI and camera evidence is checked more carefully, and garden stairs redraw faster.": "ごみ収集と空のカレンダーに関する確認済みの回答はローカルで処理され、AIとカメラの根拠がより慎重に確認され、庭の階段の再描画が速くなります。"
 }
