@@ -178,3 +178,54 @@ async def test_quality_hold_is_cleared_when_trial_disabled_or_provider_changes(h
         assert saved is None
     else:
         assert saved["profile"][1] == "ai_task.new" and not saved["quality_holds"]
+
+
+@pytest.mark.parametrize("trial", [True, False])
+@pytest.mark.parametrize("local", ["The house was empty.", "The room was at 99 degrees.", "I opened the door.",
+                                    "The room was at 21 degrees."])
+async def test_routed_digest_checks_answer_before_claiming_paid_replacement(hass, trial, local):
+    """Calibrated transport alone doesn't make a real local summary factual."""
+    rt = await ready(hass, trial=trial)
+    rt.timeline.add("health", "The room was at 21 degrees.")
+    for provider in ("ai_task.cloud", "ai_task.local"):
+        for _ in range(24):
+            rt.ai._record_outcome({"entity_id": provider, "task_name": "Sentient routing calibration"}, True, 100)
+    calls = []
+
+    async def service(call):
+        target = call.data["entity_id"]
+        calls.append(target)
+        return {"data": local if target == "ai_task.local" else "The room was at 21 degrees."}
+
+    hass.services.async_register("ai_task", "generate_data", service, supports_response=SupportsResponse.ONLY)
+    result = await rt.upkeep.async_digest()
+    assert result["digest"] == "The room was at 21 degrees."
+    accepted = local == result["digest"]
+    assert calls == (["ai_task.local"] if accepted else ["ai_task.local", "ai_task.cloud"])
+    assert rt.ai.describe()["routing_usage"]["today"]["replaced"] == int(accepted)
+    if trial:
+        assert row(rt)["samples"] == 0
+    assert [item["text"] for item in rt.timeline.since(1, ["digest"], 5)] == ["The room was at 21 degrees."]
+
+
+async def test_routed_digest_does_not_retry_or_credit_stale_local_input(hass):
+    from custom_components.sentient.ai import AIUnavailable
+
+    rt = await ready(hass, trial=True)
+    source = rt.timeline.add("health", "The room was at 21 degrees.")
+    for provider in ("ai_task.cloud", "ai_task.local"):
+        for _ in range(24):
+            rt.ai._record_outcome({"entity_id": provider, "task_name": "Sentient routing calibration"}, True, 100)
+    calls = []
+
+    async def service(call):
+        calls.append(call.data["entity_id"])
+        source["text"] = "The room was at 20 degrees."
+        return {"data": "The room was at 21 degrees."}
+
+    hass.services.async_register("ai_task", "generate_data", service, supports_response=SupportsResponse.ONLY)
+    with pytest.raises(AIUnavailable):
+        await rt.upkeep.async_digest()
+    assert calls == ["ai_task.local"]
+    assert rt.ai.describe()["routing_usage"]["today"]["replaced"] == 0
+    assert not rt.timeline.since(1, ["digest"], 5)

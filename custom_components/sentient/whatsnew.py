@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.44.9": [
+        "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.",
+    ],
     "2.44.8": [
         "History questions keep to the requested period and recognise room temperature names without an extra retry.",
     ],

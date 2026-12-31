@@ -1,7 +1,9 @@
 {
+ "Find in layout": "Hitta i planritningen",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "Historikfrågor håller sig till den begärda perioden och känner igen namn på rumstemperaturer utan ett extra försök.",
  "No default data-generating AI task is selected.": "Ingen standarduppgift för AI-datagenerering har valts.",
  "Home Assistant's default AI task could not be verified.": "Home Assistants standarduppgift för AI kunde inte verifieras.",
+ "Room part": "Rumsdel",
  "{a} cannot generate data.": "{a} kan inte generera data.",
  "Home Assistant's default: {a}": "Home Assistants standard: {a}",
  "Self-grading: {a} right, {b} wrong, {c} not verified": "Självbedömning: {a} rätt, {b} fel, {c} inte verifierade",
@@ -2774,5 +2776,6 @@
  "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "Anpassa enskilda innerväggar, lägg till dekorativa bårder och välj färger för inomhusmöbler, trappor och granitgolv.",
  "Wall": "Vägg",
  "Stair finish": "Trappbeläggning",
- "The half landing uses the upper flight’s finish.": "Vilplanet har samma beläggning som det övre trapploppet."
+ "The half landing uses the upper flight’s finish.": "Vilplanet har samma beläggning som det övre trapploppet.",
+ "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "Lokal AI övar på fler uppgifter, rösten undviker onödiga omförsök, privata minnen och kamerahistorik förblir skyddade, och föremål är lättare att hitta i 3D-huset."
 }

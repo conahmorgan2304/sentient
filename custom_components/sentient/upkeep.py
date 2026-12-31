@@ -174,15 +174,27 @@ def digest_fingerprint(value):
 
 def digest_evidence_check(lines):
     """Only check unsupported figures and claimed door actions, not meaning."""
-    from .story import _CLAIMED, _FIGURE
+    from .story import _CLAIMED, _EMPTY_HOME, _FIGURE
 
     figures = set(_FIGURE.findall("\n".join(lines)))
 
     def check(answer):
         return (isinstance(answer, str) and bool(answer.strip()) and len(answer) <= 6000
-                and set(_FIGURE.findall(answer)) <= figures and not _CLAIMED.search(answer))
+                and set(_FIGURE.findall(answer)) <= figures and not _CLAIMED.search(answer) and not _EMPTY_HOME.search(answer))
 
     return check
+
+
+def digest_prompt(lines, language, personality=""):
+    """A short worked boundary example, shared by live and synthetic jobs."""
+    return (
+        "Summarise this home's log in up to four short, friendly sentences for the family. "
+        "Prioritise visitors, faults, tasks needing attention and notable things said. "
+        "Omit routine chatter and repeats. Use only recorded facts; do not invent people, numbers, "
+        "actions or presence. A held alert was not spoken. Never say the house is or was empty. "
+        "Example (not a fact): 'The camera was unavailable' means it could not be checked, not that nobody came. "
+        f"Plain sentences in {language}, no lists, no entity IDs. "
+        + personality + "\n\n" + "\n".join(lines))
 
 
 def overtaken(hass: HomeAssistant, text: str, kept: str | None) -> bool:
@@ -772,7 +784,7 @@ class Upkeep:
             for i in items:
                 when = dt_util.as_local(dt_util.parse_datetime(i["time"])).strftime("%H:%M")
                 lines.append(f"{when} [{i['kind']}] {i['text']}" + (f" ({i['detail']})" if i.get("detail") else ""))
-            snapshot = deepcopy(items) if reusable or rt.options.get(CONF_BACKGROUND_TRIAL) else None
+            snapshot = deepcopy(items) if reusable or rt.options.get(CONF_BACKGROUND_TRIAL) or rt.options.get("ai_routing_enabled") else None
 
             def evidence_current():
                 return current() and collect() == snapshot
@@ -801,17 +813,14 @@ class Upkeep:
                 return {"data": matches[0]["text"]}
 
             guard = (evidence_check("daily digest", digest_evidence_check(lines), current=evidence_current)
-                     if rt.options.get(CONF_BACKGROUND_TRIAL) else nullcontext())
+                     if rt.options.get(CONF_BACKGROUND_TRIAL) or rt.options.get("ai_routing_enabled") else nullcontext())
             reuse_token = DIGEST_REUSE.set(lookup) if reusable else None
             attempt_token = TEXT_JOB_ATTEMPTS.set(attempts) if reusable else None
             try:
                 with guard:
                     result = await self._ai(
                         "Sentient: daily digest",
-                        "Summarise this home's log in three or four short, friendly sentences for the family: "
-                        "visitors, anything that went wrong or needs doing, notable things said. Skip routine "
-                        f"chatter and repeated items. Plain sentences in {write_in(self.hass, rt.options, spoken=False)}, no lists, no entity IDs. "
-                        "Never say or imply the house is or was empty. " + personality_line(rt.options) + "\n\n" + "\n".join(lines),
+                        digest_prompt(lines, write_in(self.hass, rt.options, spoken=False), personality_line(rt.options)),
                         None,
                     )
             finally:

@@ -1,7 +1,9 @@
 {
+ "Find in layout": "Tìm trong sơ đồ",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "Câu hỏi về lịch sử chỉ xét khoảng thời gian được yêu cầu và nhận ra tên nhiệt độ phòng mà không cần thử lại.",
  "No default data-generating AI task is selected.": "Chưa chọn tác vụ AI mặc định để tạo dữ liệu.",
  "Home Assistant's default AI task could not be verified.": "Không thể xác minh tác vụ AI mặc định của Home Assistant.",
+ "Room part": "Phần của phòng",
  "{a} cannot generate data.": "{a} không thể tạo dữ liệu.",
  "Home Assistant's default: {a}": "Mặc định của Home Assistant: {a}",
  "Self-grading: {a} right, {b} wrong, {c} not verified": "Tự đánh giá: {a} đúng, {b} sai, {c} chưa được xác minh",
@@ -2774,5 +2776,6 @@
  "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "Tuỳ chỉnh từng tường nội thất, thêm viền trang trí và chọn màu cho đồ nội thất, cầu thang và sàn đá granite.",
  "Wall": "Tường",
  "Stair finish": "Vật liệu hoàn thiện cầu thang",
- "The half landing uses the upper flight’s finish.": "Chiếu nghỉ giữa dùng vật liệu của vế thang phía trên."
+ "The half landing uses the upper flight’s finish.": "Chiếu nghỉ giữa dùng vật liệu của vế thang phía trên.",
+ "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "AI cục bộ luyện tập nhiều tác vụ hơn, giọng nói tránh thử lại không cần thiết, ký ức riêng tư và lịch sử camera được bảo vệ, và các vật thể trong nhà 3D dễ tìm hơn."
 }

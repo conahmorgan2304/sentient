@@ -1,7 +1,9 @@
 {
+ "Find in layout": "Najít v půdorysu",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "Dotazy na historii dodržují požadované období a rozpoznávají názvy teplot místností bez dalšího pokusu.",
  "No default data-generating AI task is selected.": "Není vybrána výchozí úloha AI pro generování dat.",
  "Home Assistant's default AI task could not be verified.": "Výchozí úlohu AI v Home Assistant se nepodařilo ověřit.",
+ "Room part": "Část místnosti",
  "{a} cannot generate data.": "{a} neumí generovat data.",
  "Home Assistant's default: {a}": "Výchozí v Home Assistant: {a}",
  "Self-grading: {a} right, {b} wrong, {c} not verified": "Sebehodnocení: {a} správně, {b} chybně, {c} neověřeno",
@@ -2774,5 +2776,6 @@
  "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "Upravte jednotlivé vnitřní stěny, přidejte ozdobné lemy a vybírejte barvy nábytku, schodů a žulových podlah.",
  "Wall": "Stěna",
  "Stair finish": "Povrch schodů",
- "The half landing uses the upper flight’s finish.": "Mezipodesta používá povrch horního ramene."
+ "The half landing uses the upper flight’s finish.": "Mezipodesta používá povrch horního ramene.",
+ "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "Místní AI procvičuje více úloh, hlas se vyhýbá zbytečným opakováním, soukromé vzpomínky a historie kamer zůstávají chráněné a předměty v 3D domě se snáze hledají."
 }

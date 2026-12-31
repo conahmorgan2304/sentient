@@ -163,6 +163,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     f = 0,
     mode = "rooms",
     catalogueReturnMode = null,
+    finderOpen = false, finderQuery = "", finderLimit = 60, finderRows = [], finderInventory = [],
     sel = null,
     swap = false,
     cornerRoom = null,
@@ -1567,6 +1568,82 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     input.value="";refreshCatalogue();
   }
 
+  /* Find what is already on the plan, even when it overlaps a larger object
+     or sits beyond the default viewport. No search state is part of the plan. */
+  const findNorm = value => String(value || "").normalize("NFKD").toLocaleLowerCase().replace(/\p{M}/gu,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+  function placedRows() {
+    const rows=[], modeName=key=>MODES.find(([k])=>k===key)?.[1]||key;
+    const add=(obj,type,tab,floor,name,room,kind,k=0)=>{
+      if(!P.floors[floor]||!name)return;
+      rows.push({id:obj.id,type,tab,floor,name,room,kind,k,category:modeName(tab)});
+    };
+    const roomForPiece=o=>P.rooms.filter(r=>r.f===o.f&&holds(r,...middle(o.r))).sort((a,b)=>(a.out||0)-(b.out||0)||size(a.r)-size(b.r))[0];
+    for(const r of P.rooms)add(r,"room","rooms",r.f,label(r),null,r.of?"Room part":r.out?"Outside":"Room");
+    for(const o of P.openings){
+      const r=host(o.room);if(r)add(o,"door","doors",r.f,o.name,r.name,o.door?"Door":"Window");
+    }
+    const flights=flightsOf(P.stairs);
+    for(const o of P.stairs){
+      const r=roomForPiece(o),leg=flights.find(q=>q.whole===o)?.leg;
+      add(o,"stairs","things",o.f,leg===1?"Up to the half landing":leg===2?"From the half landing up":"Stairs",r&&label(r),"Stairs");
+    }
+    const savedItems=new Set(P.items.map(o=>o.id));
+    for(const o of [...P.items,...P.rooms.flatMap(usual).filter(o=>!savedItems.has(o.id))]){
+      const r=roomForPiece(o),kind=FURNITURE[o.kind]?.[0]||ADD.find(([key])=>key===o.kind)?.[1]||o.kind;
+      add(o,"item",isFurniture(o)?"furniture":"things",o.f,o.name||kind,r&&label(r),kind);
+    }
+    for(const lamp of P.lamps)for(const [k,d] of dotsOf(lamp).entries()){
+      const r=byId(d.room);if(r)add(lamp,"lamp","things",r.f,lamp.name,label(r),"Light",k);
+    }
+    for(const [type,list,kind] of [["thing",P.things,"Device"],["camera",P.cameras,"Camera"]])for(const d of list){
+      const r=byId(d.room);if(r)add(d,type,"things",r.f,d.name,label(r),kind);
+    }
+    // Stable disambiguation for several chairs (or identically named rooms) in
+    // the same place. A selected result always uses its exact internal id.
+    const counts=new Map();
+    for(const row of rows){
+      const key=JSON.stringify([row.floor,row.room,row.name,row.kind]);
+      row.number=(counts.get(key)||0)+1;counts.set(key,row.number);row.group=key;
+    }
+    for(const row of rows)row.number=counts.get(row.group)>1?row.number:0;
+    return rows.sort((a,b)=>a.floor-b.floor||String(a.room||a.name).localeCompare(String(b.room||b.name))||a.name.localeCompare(b.name)||a.number-b.number);
+  }
+  function refreshFinder(rebuild=false) {
+    const box=q$("#e-find-results");
+    if(!box)return;
+    const words=findNorm(finderQuery).split(" ").filter(Boolean);
+    if(rebuild)finderInventory=placedRows().map(row=>({...row,hay:findNorm([row.name,t(hass,row.name),row.room,P.floors[row.floor].name,row.kind,t(hass,row.kind),row.category,t(hass,row.category),row.number||""].join(" "))}));
+    finderRows=finderInventory.filter(row=>words.every(w=>row.hay.includes(w)));
+    q$("[data-e=find-clear]").disabled=!finderQuery;
+    box.innerHTML=finderRows.length?`<p role="status"><span>Items found</span>: <b data-no-i18n>${finderRows.length}</b></p>`+
+      finderRows.slice(0,finderLimit).map((row,i)=>`<button type="button" data-find-row="${i}"><span>${row.type==="stairs"||row.type==="item"&&row.name===row.kind?esc(row.name):own(row.name)}${row.number?` <b data-no-i18n>${row.number}</b>`:""}</span><small>${own(P.floors[row.floor].name)}${row.room?" · "+own(row.room):""} · <span>${esc(row.kind)}</span></small></button>`).join("")+
+      (finderRows.length>finderLimit?'<button type="button" data-e="find-more">More</button>':""):'<p role="status">No matching items</p>';
+  }
+  function toggleFinder(open) {
+    finderOpen=open;
+    if(open){finderQuery="";finderLimit=60;}
+    panel();draw();
+    (open?q$("[data-find-query]"):q$("[data-e=find-layout]"))?.focus({preventScroll:true});
+  }
+  function findTarget(index) {
+    const row=finderRows[index];
+    if(!finderOpen||!row)return;
+    finderOpen=false;catalogueReturnMode=null;swap=false;
+    f=row.floor;mode=row.tab;sel={t:row.type,id:row.id,...(row.k&&{k:row.k})};
+    const o=find(sel);
+    if(!o){sel=null;fit=true;panel();return draw();}
+    // Focus the exact geometry or placement point, including a camera or light
+    // dot outside the initial house framing. This is view-only, not an edit.
+    const point=o.r?middle(o.r):row.type==="door"?wallOf(host(o.room),o.side,o.at).p:spot(inHand(o));
+    const span=o.r?[o.r[2]-o.r[0],o.r[3]-o.r[1]]:[1,1];
+    const svg=q$("svg.board");W=svg.clientWidth;V=svg.clientHeight;
+    if(W>0&&V>0){
+      s=Math.max(.5,Math.min(110,(W-44)/Math.max(1,span[0]+.6),(V-64)/Math.max(1,span[1]+.6)));
+      ox=W/2-point[0]*s;oy=V/2-point[1]*s;fit=false;
+    }else fit=true;
+    panel();draw();q$("#e-panel").focus({preventScroll:true});
+  }
+
   function panel() {
     if (!on) return;
     // The native details toggle event is queued, not synchronous. Read the
@@ -1579,6 +1656,11 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     litOpen = q$("details.lit")?.open ?? litOpen;
     insetPreview=null;roomPartPreview=null;gardenCornerPreview=null;gardenGatePreview=null;piecePreview=null;
     if (marking && sel?.id !== marking.id) stopMarking();
+    q$("[data-e=find-layout]").setAttribute("aria-expanded",String(finderOpen));
+    if(finderOpen){
+      q$("#e-panel").innerHTML=`<div class="catalogue"><div class="catalogue-tools finder-tools"><label>Find in layout<input type="search" data-find-query maxlength="80" autocomplete="off" aria-controls="e-find-results" value="${esc(finderQuery)}"></label><button type="button" data-e="find-clear" class="ghost">Clear</button></div><div id="e-find-results" class="finder-results"></div><div class="row"><button type="button" data-e="find-cancel">Cancel</button></div></div>`;
+      q$("#e-panel").scrollTop=0;refreshFinder(true);tell();return;
+    }
     const o = find(sel);
     if (cornerRoom !== o?.id || mode !== "rooms") cornerRoom = null;
     if (chosenCorner?.id !== o?.id || mode !== "rooms") chosenCorner = null;
@@ -2310,6 +2392,13 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if (!b || b.disabled) return;
     const x = b.dataset,
       o = find(sel);
+    if(x.e==="find-layout")return toggleFinder(!finderOpen);
+    if(x.e==="find-cancel")return toggleFinder(false);
+    if(x.e==="find-clear"){
+      finderQuery="";finderLimit=60;q$("[data-find-query]").value="";refreshFinder();q$("[data-find-query]").focus();return;
+    }
+    if(x.e==="find-more"){const firstNew=finderLimit;finderLimit+=60;refreshFinder();q$(`[data-find-row="${firstNew}"]`)?.focus();return;}
+    if(x.findRow!==undefined)return findTarget(+x.findRow);
     if (x.resetWall && sel?.t==="room" && !o.out && outsideSides(o).includes(x.resetWall))
       return act(()=>{ delete o.exterior?.[x.resetWall]; if(o.exterior&&!Object.keys(o.exterior).length)delete o.exterior; });
     if (x.resetRoof && ["N","S"].includes(x.resetRoof))
@@ -2320,7 +2409,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       return act(()=>{delete o.colour;});
     if (x.joinSection) return joinIndoor(o,byId(x.joinSection));
     if (x.mode) {
-      catalogueReturnMode=null;
+      finderOpen=false;catalogueReturnMode=null;
       mode = x.mode;
       sel = null;
       swap = false;
@@ -2328,7 +2417,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       return draw();
     }
     if (x.f) {
-      catalogueReturnMode=null;
+      finderOpen=false;catalogueReturnMode=null;
       f = +x.f;
       sel = null;
       swap = false;
@@ -2693,6 +2782,9 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   function typed(e) {
     const x = e.target,
       o = find(sel);
+    if(x.dataset.findQuery!==undefined&&finderOpen){
+      finderQuery=x.value;finderLimit=60;refreshFinder();return;
+    }
     if(x.dataset.catalogueQuery!==undefined&&catalogueState[mode]){
       const state=catalogueState[mode];
       if(!state.query&&x.value){state.previous=state.category;state.category="all";}
@@ -3023,9 +3115,9 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   on = true;
   P = load(saved);
   kept = saved ? JSON.stringify(planOf(P)) : first;
-  el.innerHTML = `<header><div class="top"><h2>Edit house layout</h2><span id="e-state" role="status"></span><button type="button" data-e="leave" class="ghost">Close</button><button type="button" data-e="save" class="go" disabled>Save</button></div><div class="bar"><div class="seg" id="e-floors"></div><button data-e="fit" class="ic" aria-label="Show the whole floor" hidden>${picture("fit")}</button><button data-e="undo" class="ic" aria-label="Undo">${picture("undo")}</button><button data-e="redo" class="ic" aria-label="Redo">${picture("redo")}</button></div></header><div class="seg modes">${MODES.map(([k, n]) => `<button data-mode="${k}">${n}</button>`).join("")}</div><svg class="board" role="img" aria-label="Edit house layout"></svg><div id="e-panel"></div>`;
+  el.innerHTML = `<header><div class="top"><h2>Edit house layout</h2><span id="e-state" role="status"></span><button type="button" data-e="leave" class="ghost">Close</button><button type="button" data-e="save" class="go" disabled>Save</button></div><div class="bar"><div class="seg" id="e-floors"></div><button data-e="fit" class="ic" aria-label="Show the whole floor" hidden>${picture("fit")}</button><button type="button" data-e="find-layout" class="ic" aria-label="Find in layout" aria-controls="e-panel" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5"/></svg></button><button data-e="undo" class="ic" aria-label="Undo">${picture("undo")}</button><button data-e="redo" class="ic" aria-label="Redo">${picture("redo")}</button></div></header><div class="seg modes">${MODES.map(([k, n]) => `<button data-mode="${k}">${n}</button>`).join("")}</div><svg class="board" role="img" aria-label="Edit house layout"></svg><div id="e-panel" tabindex="-1"></div>`;
   const v = q$("svg.board");
-  v.onpointerdown = start;
+  v.onpointerdown = e=>{if(finderOpen){toggleFinder(false);return;}start(e);};
   v.onpointermove = move;
   v.onpointerup = v.onpointercancel = end;
   v.onwheel = (e) => {
@@ -3058,6 +3150,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   el.onkeydown = (e) => {
     e.stopPropagation();
     if (e.key === "Enter" && e.target.tagName === "INPUT") e.target.blur();
+    if(e.key==="Escape"&&finderOpen){e.preventDefault();toggleFinder(false);return;}
     if (e.key === "Escape" && e.target.matches?.("[data-catalogue-query]")) {e.preventDefault();clearCatalogue();return;}
     if (e.key === "Escape") leave();
   };

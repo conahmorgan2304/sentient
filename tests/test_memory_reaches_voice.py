@@ -340,3 +340,166 @@ async def test_legacy_hidden_pinned_memory_cannot_consume_only_prompt_slot(hass,
         voice_id.current_speaker.reset(token)
     assert shared.text in said
     assert hidden.text not in said and hidden.hits == 0
+
+
+@pytest.mark.parametrize("change", ["guest", "guest_cycle", "forgotten", "deleted", "edited", "reclassified", "new_options", "private_satellite"])
+async def test_real_recall_never_returns_or_credits_memory_after_scope_changes(hass, change, monkeypatch):
+    from unittest.mock import AsyncMock
+    from custom_components.sentient.conversation_quality import TURN
+
+    entry = await _setup(hass, focused_tools=False)
+    rt = entry.runtime_data
+    remembered = rt.memory.add("The parrot is called Pip.")
+    ctx = llm.LLMContext(platform="test", context=Context(), language="en", assistant="conversation", device_id=None)
+    api = await llm.async_get_api(hass, "sentient", ctx)
+    original_hits = remembered.hits
+    satellite_private = False
+
+    async def search(*args):
+        nonlocal satellite_private
+        if change == "guest":
+            rt.speech.guest_mode = True
+        elif change == "guest_cycle":
+            from custom_components.sentient.switch import set_guest_mode
+            set_guest_mode(hass, entry, True)
+            set_guest_mode(hass, entry, False)
+        elif change == "forgotten":
+            rt.speech._privacy_generation += 1
+        elif change == "deleted":
+            assert rt.memory.forget(remembered.id) is remembered
+        elif change == "edited":
+            rt.memory.update(remembered.id, "The parrot is called Poppy.")
+        elif change == "reclassified":
+            remembered.level = "private"
+        elif change == "new_options":
+            rt.options = dict(rt.options)
+        elif change == "private_satellite":
+            satellite_private = True
+        return [{"text": "A historical entry"}]
+
+    monkeypatch.setattr(rt.profiles, "for_speaker", lambda _: {"private": True} if satellite_private else None)
+    lookup = AsyncMock(side_effect=search)
+    monkeypatch.setattr(rt.brain, "async_search", lookup)
+    token = TURN.set({"history_satellite": "assist_satellite.study"})
+    try:
+        result = await api.async_call_tool(llm.ToolInput("sentient_recall", {"query": "parrot"}))
+    finally:
+        TURN.reset(token)
+    lookup.assert_awaited_once()
+    rows = getattr(result, "data", result)
+    assert rows["memories"] == []
+    assert not rows.get("earlier")
+    assert remembered.hits == original_hits
+
+
+async def test_real_recall_and_correction_cannot_bypass_guest_history_privacy(hass):
+    rt = (await _setup(hass, focused_tools=False)).runtime_data
+    remembered = rt.memory.add("The parrot is called Pip.")
+    ctx = llm.LLMContext(platform="test", context=Context(), language="en", assistant="conversation", device_id=None)
+    api = await llm.async_get_api(hass, "sentient", ctx)
+    rt.speech.guest_mode = True  # a tool already advertised before the mode changed
+    result = await api.async_call_tool(llm.ToolInput("sentient_recall", {"query": "parrot"}))
+    assert getattr(result, "data", result)["memories"] == []
+    assert remembered.hits == 0
+    token = current_request.set("No, I meant the lamp")
+    try:
+        result = await api.async_call_tool(llm.ToolInput("sentient_correction", {"lesson": "The light means the lamp."}))
+    finally:
+        current_request.reset(token)
+    assert "learned" not in getattr(result, "data", result)
+    assert rt.memory.items == [remembered]
+
+
+@pytest.mark.parametrize("blocked", ["guest", "private_satellite", "unknown"])
+async def test_real_correction_cannot_write_shared_learning_when_private(hass, blocked, monkeypatch):
+    from types import SimpleNamespace
+    from custom_components.sentient import voice_id
+    from custom_components.sentient.conversation_quality import TURN
+
+    rt = (await _setup(hass, focused_tools=False, voice_id_unknown=True)).runtime_data
+    ctx = llm.LLMContext(platform="test", context=Context(), language="en", assistant="conversation", device_id=None)
+    api = await llm.async_get_api(hass, "sentient", ctx)
+    if blocked == "guest":
+        rt.speech.guest_mode = True
+    elif blocked == "private_satellite":
+        monkeypatch.setattr(rt.profiles, "for_speaker", lambda _: {"private": True})
+    turn = TURN.set({"history_satellite": "assist_satellite.study"})
+    speaker = voice_id.current_speaker.set(SimpleNamespace(display_name=None) if blocked == "unknown" else None)
+    request = current_request.set("No, I meant the lamp")
+    try:
+        result = await api.async_call_tool(llm.ToolInput("sentient_correction", {"lesson": "The light means the lamp."}))
+        assert "learned" not in getattr(result, "data", result)
+        assert not TURN.get().get("corrected")
+    finally:
+        current_request.reset(request)
+        voice_id.current_speaker.reset(speaker)
+        TURN.reset(turn)
+    assert not rt.memory.items
+
+
+async def test_real_shared_correction_requires_house_memory_permission(hass, hass_admin_user, hass_read_only_user):
+    rt = (await _setup(hass, focused_tools=False)).runtime_data
+    async def call(user):
+        ctx = llm.LLMContext(platform="test", context=Context(user_id=user.id), language="en",
+                             assistant="conversation", device_id=None)
+        api = await llm.async_get_api(hass, "sentient", ctx)
+        request = current_request.set("No, I meant the lamp")
+        try:
+            result = await api.async_call_tool(llm.ToolInput("sentient_correction", {"lesson": "The light means the lamp."}))
+            return getattr(result, "data", result)
+        finally:
+            current_request.reset(request)
+
+    assert "learned" not in await call(hass_read_only_user)
+    assert not rt.memory.items
+    assert (await call(hass_admin_user))["learned"] == "The light means the lamp."
+    assert len(rt.memory.items) == 1
+
+
+@pytest.mark.parametrize("mode", ["guest", "private_satellite"])
+@pytest.mark.parametrize("action", ["remember", "forget"])
+async def test_real_memory_write_and_forget_obey_private_scope(hass, mode, action, monkeypatch):
+    from custom_components.sentient.conversation_quality import TURN
+
+    rt = (await _setup(hass, focused_tools=False)).runtime_data
+    remembered = rt.memory.add("The parrot is called Pip.")
+    ctx = llm.LLMContext(platform="test", context=Context(), language="en", assistant="conversation", device_id=None)
+    api = await llm.async_get_api(hass, "sentient", ctx)
+    if mode == "guest":
+        rt.speech.guest_mode = True
+    else:
+        monkeypatch.setattr(rt.profiles, "for_speaker", lambda _: {"private": True})
+    token = TURN.set({"history_satellite": "assist_satellite.study"})
+    try:
+        if action == "remember":
+            await api.async_call_tool(llm.ToolInput("sentient_remember", {"text": "Another household fact."}))
+        else:
+            await api.async_call_tool(llm.ToolInput("sentient_forget", {"what": remembered.id}))
+        assert rt.memory.items == [remembered]
+    finally:
+        TURN.reset(token)
+
+
+@pytest.mark.parametrize("target", ["other", "hidden"])
+async def test_real_legacy_forget_cannot_delete_hidden_or_other_speakers_memory(hass, target, monkeypatch):
+    from types import SimpleNamespace
+    from custom_components.sentient import voice_id
+
+    rt = (await _setup(hass, focused_tools=False, speaker_memories=True, voice_id=True)).runtime_data
+    monkeypatch.setattr(voice_id, "enabled", lambda *_: True)
+    mine = rt.memory.add("Alex prefers jasmine tea.", owner="alex")
+    other = rt.memory.add("Sam prefers peppermint tea.", owner="sam")
+    hidden = rt.memory.add("Alex's private note.", owner="alex", level="private")
+    ctx = llm.LLMContext(platform="test", context=Context(), language="en", assistant="conversation", device_id=None)
+    token = voice_id.current_speaker.set(SimpleNamespace(display_name="Alex", share_name=True))
+    try:
+        api = await llm.async_get_api(hass, "sentient", ctx)
+        item = other if target == "other" else hidden
+        result = await api.async_call_tool(llm.ToolInput("sentient_forget", {"what": item.id}))
+        assert not getattr(result, "data", result)["forgotten"]
+        assert rt.memory.get(item.id) is item
+        result = await api.async_call_tool(llm.ToolInput("sentient_forget", {"what": mine.id}))
+        assert getattr(result, "data", result)["forgotten"] == mine.text
+        assert rt.memory.get(mine.id) is None
+    finally:
+        voice_id.current_speaker.reset(token)

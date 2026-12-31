@@ -1,7 +1,9 @@
 {
+ "Find in layout": "Planda bul",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "Geçmiş soruları istenen zaman aralığıyla sınırlı kalır ve oda sıcaklığı adlarını yeniden denemeden tanır.",
  "No default data-generating AI task is selected.": "Veri üretmek için varsayılan bir yapay zekâ görevi seçilmemiş.",
  "Home Assistant's default AI task could not be verified.": "Home Assistant'ın varsayılan yapay zekâ görevi doğrulanamadı.",
+ "Room part": "Oda bölümü",
  "{a} cannot generate data.": "{a} veri üretemiyor.",
  "Home Assistant's default: {a}": "Home Assistant varsayılanı: {a}",
  "Self-grading: {a} right, {b} wrong, {c} not verified": "Öz değerlendirme: {a} doğru, {b} yanlış, {c} doğrulanmamış",
@@ -2774,5 +2776,6 @@
  "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "İç duvarları ayrı ayrı özelleştirin, dekoratif bordürler ekleyin ve iç mekân mobilyaları, merdivenler ve granit zeminler için renk seçin.",
  "Wall": "Duvar",
  "Stair finish": "Merdiven kaplaması",
- "The half landing uses the upper flight’s finish.": "Ara sahanlık üst merdiven kolunun kaplamasını kullanır."
+ "The half landing uses the upper flight’s finish.": "Ara sahanlık üst merdiven kolunun kaplamasını kullanır.",
+ "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "Yerel yapay zekâ daha fazla görevi alıştırır, ses gereksiz yeniden denemelerden kaçınır, özel anılar ve kamera geçmişi korunur ve 3B evde nesneler daha kolay bulunur."
 }

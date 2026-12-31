@@ -1,7 +1,9 @@
 {
+ "Find in layout": "Znajdź na planie",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "Pytania o historię obejmują tylko żądany okres i rozpoznają nazwy temperatur pomieszczeń bez ponawiania próby.",
  "No default data-generating AI task is selected.": "Nie wybrano domyślnego zadania AI do generowania danych.",
  "Home Assistant's default AI task could not be verified.": "Nie udało się zweryfikować domyślnego zadania AI w Home Assistant.",
+ "Room part": "Część pokoju",
  "{a} cannot generate data.": "{a} nie może generować danych.",
  "Home Assistant's default: {a}": "Domyślne zadanie Home Assistant: {a}",
  "Self-grading: {a} right, {b} wrong, {c} not verified": "Samoocena: {a} poprawnych, {b} błędnych, {c} niezweryfikowanych",
@@ -2774,5 +2776,6 @@
  "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "Dostosuj poszczególne ściany wewnętrzne, dodaj ozdobne bordiury i wybieraj kolory mebli, schodów oraz granitowych podłóg.",
  "Wall": "Ściana",
  "Stair finish": "Wykończenie schodów",
- "The half landing uses the upper flight’s finish.": "Spocznik pośredni ma wykończenie górnego biegu schodów."
+ "The half landing uses the upper flight’s finish.": "Spocznik pośredni ma wykończenie górnego biegu schodów.",
+ "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "Lokalna AI ćwiczy więcej zadań, głos unika zbędnych ponownych prób, prywatne wspomnienia i historia kamer pozostają chronione, a przedmioty łatwiej znaleźć w domu 3D."
 }

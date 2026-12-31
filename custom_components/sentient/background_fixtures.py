@@ -15,7 +15,10 @@ from typing import Callable
 
 SUITE_VERSION = 2
 MAX_ATTEMPTS = 10000
-FAMILIES = ("related words for memories", "tidy memory", "briefing")
+# Existing fixture contracts are unchanged; adding IDs does not invalidate
+# previous results for the same model/prompt identity.
+FAMILIES = ("related words for memories", "tidy memory", "briefing",
+            "the story of the day", "daily digest")
 
 
 @dataclass(frozen=True)
@@ -169,6 +172,48 @@ def briefing_case(code, label, events, *, partial=False, reminders=()):
     return Fixture(code, FAMILIES[2], label, instructions, None, " ".join(canonical), check)
 
 
+def _sentences(text):
+    if not isinstance(text, str):
+        return ()
+    return tuple(" ".join(clause.strip().split()).casefold()
+                 for clause in re.split(r"[.!?;]+", text) if clause.strip())
+
+
+def story_case(code, label, records, accepted):
+    from .story import Story, story_wording_prompt
+
+    structure = {f"moment_{i}": {"description": f"Moment {i}, told in one or two sentences",
+                                 "required": True, "selector": {"text": {}}}
+                 for i in range(1, len(records) + 1)}
+    expected = {key: {_sentences(value) for value in alternatives}
+                for key, alternatives in zip(structure, accepted, strict=True)}
+    reference = {key: alternatives[0] for key, alternatives in zip(structure, accepted, strict=True)}
+
+    def check(value):
+        return (isinstance(value, dict) and set(value) == set(structure)
+                and all(Story._passes_line(value[key], record) and _sentences(value[key]) in expected[key]
+                        for key, record in zip(structure, records, strict=True)))
+
+    return Fixture(code, FAMILIES[3], label, story_wording_prompt(records, "British English"),
+                   structure, reference, check)
+
+
+def digest_case(code, label, records, accepted):
+    from .upkeep import digest_evidence_check, digest_prompt
+
+    expected = {frozenset(_sentences(text)) for text in accepted}
+
+    def check(value):
+        clauses = _sentences(value)
+        # Exact factual alternatives, neither verbosity nor a format-only
+        # pass can turn an invented event into positive diagnostic evidence.
+        return (digest_evidence_check(records)(value) and len(clauses) == len(set(clauses))
+                and frozenset(clauses) in expected)
+
+    return Fixture(code, FAMILIES[4], label, digest_prompt(records, "British English"), None,
+                   accepted[0], check)
+
+
 def _fixtures():
     return (
         tag_case("tags_kitchen", "Everyday kitchen words", {
@@ -202,6 +247,38 @@ def _fixtures():
                       [("Gym visit", "today", "18:00")], partial=True),
         briefing_case("briefing_reminder", "Reminder and appointment distinction",
                       [("Dental check", "tomorrow", "09:15")], reminders=[("Return book", "17:00")]),
+        story_case("story_held", "Door", [
+            "10:10 | The porch door opened. I kept quiet: quiet hours.",
+            "11:25 | A person was seen at the side gate. I said: ‘A person is at the side gate.’",
+        ], [
+            ("The porch door opened. I kept quiet because of quiet hours.",
+             "The porch door opened. I kept quiet during quiet hours."),
+            ("A person was seen at the side gate. I announced it.",
+             "A person was seen at the side gate. I said a person was at the side gate."),
+        ]),
+        story_case("story_unknown", "Camera", [
+            "08:05 | The driveway camera was unavailable.",
+            "09:20 | A cat was seen beside the garage. I kept quiet: animal alert held.",
+        ], [
+            ("The driveway camera was unavailable.", "The driveway camera could not be checked."),
+            ("A cat was seen beside the garage. I kept quiet.",
+             "A cat was seen beside the garage. I held the alert."),
+        ]),
+        digest_case("digest_health", "House health", [
+            "08:10 [health] The conservatory sensor was unavailable.",
+            "09:15 [health] The conservatory sensor was unavailable.",
+            "12:05 [health] The kitchen was at 19 degrees.",
+        ], [
+            "The conservatory sensor was unavailable. The kitchen was at 19 degrees.",
+            "The conservatory sensor could not be read. The kitchen was at 19 degrees.",
+        ]),
+        digest_case("digest_visitor", "Visitors", [
+            "13:20 [visitor] A person left a parcel at the side door.",
+            "13:21 [held] The parcel alert was held during quiet hours.",
+        ], [
+            "A person left a parcel at the side door. The parcel alert was held during quiet hours.",
+            "A person left a parcel at the side door. The parcel alert was not spoken during quiet hours.",
+        ]),
     )
 
 

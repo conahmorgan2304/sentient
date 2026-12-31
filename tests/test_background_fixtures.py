@@ -33,6 +33,13 @@ def test_each_frozen_fixture_has_deterministic_reference_and_rejects_invalid_res
     ("briefing_days", "Library return is tomorrow at 10:30. Collect parcel is tomorrow at 08:15."),
     ("briefing_partial", "Gym visit is today at 18:00."),
     ("briefing_reminder", "Dental check is tomorrow at 09:15. The reminder for Return book is at 17:00. A stranger is at the door."),
+    ("story_held", {"moment_1": "The porch door opened. I announced it.",
+                    "moment_2": "A person was seen at the side gate. I announced it."}),
+    ("story_unknown", {"moment_1": "The house was empty.",
+                       "moment_2": "A cat was seen beside the garage. I kept quiet."}),
+    ("digest_health", "The conservatory sensor was unavailable. The kitchen was at 19 degrees. Everyone was out."),
+    ("digest_visitor", "A courier left a parcel at the side door. The parcel alert was held during quiet hours."),
+    ("digest_health", "The conservatory sensor is working now. The kitchen was at 19 degrees."),
 ])
 def test_fixture_compares_usefulness_and_precise_facts_not_just_format(case, bad):
     fixture = FIXTURES[case]
@@ -56,13 +63,14 @@ def register_local(hass, rt, *, url="http://127.0.0.1:11434", model="granite4.2"
     return cfg, sub
 
 
-async def test_admin_fixture_endpoint_one_local_dispatch_no_primary_or_production_credit(hass, hass_ws_client):
+@pytest.mark.parametrize("fixture_id", ["tags_kitchen", "story_held", "digest_health"])
+async def test_admin_fixture_endpoint_one_local_dispatch_no_primary_or_production_credit(hass, hass_ws_client, fixture_id):
     entry = await _setup(hass)
     rt = entry.runtime_data
     register_local(hass, rt)
     ai = rt.ai
     ws = await hass_ws_client(hass)
-    fixture = FIXTURES["tags_kitchen"]
+    fixture = FIXTURES[fixture_id]
     with patch.object(ai, "_async_service", AsyncMock(return_value={"data": fixture.reference})) as service:
         await ws.send_json({"id": 1, "type": "sentient/ai/routing/calibrate", "action": "fixture_status"})
         status = await ws.receive_json()
@@ -76,7 +84,7 @@ async def test_admin_fixture_endpoint_one_local_dispatch_no_primary_or_productio
     assert service.call_count == 1 and service.call_args.args[0]["entity_id"] == "ai_task.local"
     report = result["result"]["fixture_lab"]
     assert not report["production_credit"] and not report["eligible_to_serve"]
-    assert report["families"][0]["passed"] == 1
+    assert next(f for f in report["families"] if f["job"] == fixture.family)["passed"] == 1
     assert ai.service_attempts == 1 and ai.background_trial.attempts == 0
     assert not ai._observed_by_entity and not ai.background_trial.rows
     assert ai.routing_usage.report()["today"]["replaced"] == 0
@@ -188,3 +196,40 @@ def test_rare_family_diagnostic_window_allows_natural_samples_without_promotion(
     assert rows["briefing"]["routing_quality_window_days"] == 14
     freezer.tick(timedelta(days=181))
     assert all(r["samples"] == 0 for r in restored.readiness())
+
+
+async def test_registered_same_model_restart_preserves_calibration_trial_and_old_fixture(hass):
+    from custom_components.sentient.ai import AIGate
+
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    ai = rt.ai
+    register_local(hass, rt)
+    cfg = MockConfigEntry(domain="google_generative_ai_conversation", data={})
+    cfg.add_to_hass(hass)
+    sub = ConfigSubentry(data=MappingProxyType({"model": "fictional-cloud"}), subentry_type="ai_task",
+                         title="Primary", unique_id=None)
+    hass.config_entries.async_add_subentry(cfg, sub)
+    entity_registry.async_get(hass).async_get_or_create(
+        "ai_task", cfg.domain, "main", suggested_object_id="main", config_entry=cfg,
+        config_subentry_id=sub.subentry_id)
+    ai.refresh_provider_identities()
+    for provider in ("ai_task.main", "ai_task.local"):
+        for _ in range(24):
+            ai._record_outcome({"entity_id": provider, "task_name": "Sentient routing calibration"}, True, 100)
+    stamp = dt_util.utcnow().timestamp()
+    ai.background_trial.rows["the story of the day"] = deque([(stamp, True, None, 125)])
+    ai.background_trial.checks["the story of the day"] = deque([(stamp, True, True)])
+    old = FIXTURES["briefing_days"]
+    with patch.object(ai, "_async_service", AsyncMock(return_value={"data": old.reference})):
+        assert (await ai.background_trial.fixture_lab.async_run(rt, old.id))["status"] == "passed"
+    await ai.async_flush()
+    restored = AIGate(hass, entry.entry_id, dict(rt.options))
+    await restored.async_start()
+    assert restored._provider_identities == ai._provider_identities
+    assert all(len(restored._observed_by_entity[k]) == 24 for k in ("ai_task.main", "ai_task.local"))
+    assert restored.background_trial.rows == ai.background_trial.rows
+    assert restored.background_trial.checks == ai.background_trial.checks
+    assert restored.background_trial.fixture_lab.rows == ai.background_trial.fixture_lab.rows
+    assert len(restored.background_trial.fixture_lab.report()["fixtures"]) == 13
+    await restored.async_flush()

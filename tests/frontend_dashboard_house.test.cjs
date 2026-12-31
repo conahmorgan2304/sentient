@@ -4811,3 +4811,119 @@ test("actual indoor WebGL renders black cabinet/appliance bodies and silver upho
   assert(result.corner.lighter>100,"silver upholstery visibly lighter");
   assert(Object.values(result).every(r=>r.unchanged>1000),"scene and untouched details remain");
 }));
+
+for(const [device,size,touch] of [["desktop",{width:1366,height:900},false],["phone",{width:390,height:844},true]]){
+  test(`find an existing layout feature across floors on ${device} without changing the plan`,async()=>withPage(size,async({page,openLayout})=>{
+    const plan={floors:[{id:"f0",name:"Ground"},{id:"f1",name:"Upstairs"},{id:"f2",name:"Second floor"},{id:"f3",name:"Third floor"}],
+      rooms:[{id:"hall",name:"Hall",f:0,r:[0,0,5,5],kind:"none",walls:{is:"plain",colour:"#778899"}},
+        {id:"garden",name:"Garden",f:0,r:[0,5,5,50],kind:"garden",out:1,ground_colour:"#226633"},
+        {id:"study",name:"Étude <study>",f:1,r:[0,0,5,5],kind:"none",own:1,area:"letto"},
+        {id:"bed",name:"Guest room",f:1,r:[5,0,9,5],kind:"bedroom"},
+        {id:"second",name:"Second floor room",f:2,r:[0,0,5,5],kind:"none"},
+        {id:"third",name:"Third floor room",f:3,r:[0,0,5,5],kind:"none"}],
+      stairs:[{id:"stair",f:0,r:[1,1,2,4],up:"N",finish:{is:"carpet",colour:"#b0b2b6"}}],
+      openings:[{id:"window",name:"Study window",room:"study",side:"N",at:.5,w:1}],
+      items:[{id:"chair1",kind:"chair",f:1,r:[1,1,1.5,1.5],colour:"#aa6633"},
+        {id:"chair2",kind:"chair",f:1,r:[1,1,1.5,1.5],colour:"#4466aa"},
+        {id:"fence",kind:"woodfence",f:0,r:[1,47,3,47.14],colour:"#664422"}],
+      places:{"camera.back":{room:"garden",p:[.5,.9],aim:180,far:4,wide:80,h:2.4}},hidden:["light.letto"]};
+    await openLayout(plan);
+    const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek()),
+      click=loc=>touch?loc.tap():loc.click(),
+      open=()=>click(ed.locator("[data-e=find-layout]")),
+      search=text=>ed.locator("[data-find-query]").fill(text),
+      result=ed.locator("[data-find-row]");
+    const initial=await peek();
+    const header=await ed.locator(".bar").evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,icons:[...el.querySelectorAll("button.ic:not([hidden])")].map(b=>b.getBoundingClientRect().width)}));
+    assert(header.scroll<=header.width+1,"four floors and finder stay within the viewport");
+    assert(header.icons.every(w=>w>=43),"toolbar retains touch-sized actions");
+    await open();
+    assert.equal(await ed.locator("[data-e=find-layout]").getAttribute("aria-expanded"),"true");
+    await search("etude");
+    const room=result.filter({hasText:"Étude <study>"}).filter({has:page.locator("small", {hasText:"Room"})});
+    assert.equal(await room.count(),1);
+    assert.equal(await ed.locator("[data-find-row] study").count(),0,"user-owned name remains text");
+    await click(room);
+    assert.equal((await peek()).f,1);
+    assert.equal((await peek()).sel.id,"study");
+    assert.equal(await ed.locator("[data-mode=rooms]").getAttribute("aria-pressed"),"true");
+    assert.deepEqual((await peek()).plan,initial.plan);
+    await open();await search("chair etude");
+    assert.equal(await result.count(),2);
+    assert.deepEqual(await result.locator("b").allTextContents(),["1","2"]);
+    await click(result.nth(1));
+    assert.equal((await peek()).sel.id,"chair2","exact overlapping item selected by id");
+    assert.equal(await ed.locator("[data-mode=furniture]").getAttribute("aria-pressed"),"true");
+    await open();await search("guest room bed");
+    assert(await result.count()>0);
+    await click(result.filter({hasText:"Bed"}).first());
+    assert.equal((await peek()).sel.t,"item");
+    assert.equal((await peek()).plan.rooms.find(r=>r.id==="bed").own,undefined,"selecting an automatic piece never claims it");
+    await open();await search("study window");
+    assert.equal(await result.count(),1);
+    await click(result.first());
+    assert.equal((await peek()).sel.id,"window");
+    assert.equal(await ed.locator("[data-mode=doors]").getAttribute("aria-pressed"),"true");
+    await open();await search("back garden camera");
+    assert.equal(await result.count(),1);
+    await click(result.first());
+    assert.equal((await peek()).sel.id,"camera.back");
+    assert.equal(await ed.locator("[data-mode=things]").getAttribute("aria-pressed"),"true");
+    await open();await search("stairs hall");
+    assert.equal(await result.count(),1);
+    await click(result.first());
+    assert.equal((await peek()).sel.id,"stair");
+    assert.equal(await ed.locator("[data-stair-finish]").inputValue(),"carpet");
+    await open();await search("letto");
+    assert.equal(await result.count(),0,"hidden devices are not restored or returned by finder");
+    assert(await ed.locator("#e-find-results").innerText().then(t=>t.includes("No matching items")));
+    await click(ed.locator("[data-e=find-clear]"));
+    assert.equal(await ed.locator("[data-find-query]").inputValue(),"");
+    if(touch)await click(ed.locator("[data-e=find-cancel]"));else await ed.locator("[data-find-query]").press("Escape");
+    assert.equal(await ed.locator("[data-e=find-layout]").getAttribute("aria-expanded"),"false");
+    assert.equal((await peek()).sel.id,"stair","cancel restores the selected editor controls");
+    await open();await search("wood fence garden");
+    assert.equal(await result.count(),1);
+    await click(result.first());
+    const found=await peek(),board=await ed.locator("svg.board").boundingBox();
+    assert.equal(found.sel.id,"fence");assert.equal(found.f,0);
+    assert(found.ox+2*found.s>=0&&found.ox+2*found.s<board.width);
+    assert(found.oy+47.07*found.s>=0&&found.oy+47.07*found.s<board.height,"feature beyond the default garden view is centred");
+    assert.equal(found.undo,initial.undo);
+    assert.deepEqual(found.plan,initial.plan);
+    assert(await ed.locator("[data-e=save]").isDisabled());
+    await ed.locator("[data-item-tint]").evaluate(input=>{input.value="#998877";input.dispatchEvent(new Event("change",{bubbles:true}));});
+    const expected=structuredClone(initial.plan);
+    expected.items.find(i=>i.id==="fence").colour="#998877";
+    assert.deepEqual((await peek()).plan,expected);
+    assert.equal(await page.evaluate(()=>window.saved),null);
+    await click(ed.locator("[data-e=save]"));
+    await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+    const saved=await page.evaluate(()=>window.saved.plan);
+    assert.deepEqual(saved,expected);
+    await openLayout(saved);
+    assert.deepEqual((await peek()).plan,expected);
+    await open();await search("wood fence garden");await click(result.first());
+    assert.equal(await ed.locator("[data-item-tint]").inputValue(),"#998877");
+  },touch));
+}
+
+test("finder pages long inventories with exact selection and keyboard focus",async()=>withPage({width:1280,height:800},async({page,openLayout})=>{
+  const plan={floors:[{id:"f",name:"Ground"}],
+    rooms:[{id:"room",name:"Workshop",f:0,r:[0,0,12,12],kind:"none",own:1}],
+    stairs:[],openings:[],places:{},
+    items:Array.from({length:72},(_,i)=>({id:"chair"+i,kind:"chair",f:0,r:[i%9+.25,Math.floor(i/9)+.25,i%9+.75,Math.floor(i/9)+.75]}))};
+  await openLayout(plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek()),initial=await peek();
+  await ed.locator("[data-e=find-layout]").click();await ed.locator("[data-find-query]").fill("chair");
+  const result=ed.locator("[data-find-row]");
+  assert.equal(await result.count(),60);
+  assert.match(await ed.locator("#e-find-results [role=status]").innerText(),/72/);
+  await ed.locator("[data-e=find-more]").click();
+  assert.equal(await result.count(),72);
+  assert.equal(await ed.locator("[data-find-row='60']").evaluate(el=>el.getRootNode().activeElement===el),true);
+  await ed.locator("[data-find-row='60']").press("Enter");
+  assert.equal((await peek()).sel.id,"chair60");
+  assert.deepEqual((await peek()).plan,initial.plan);
+  assert(await ed.locator("[data-e=save]").isDisabled());
+}));

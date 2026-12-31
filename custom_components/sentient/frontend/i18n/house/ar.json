@@ -1,7 +1,9 @@
 {
+ "Find in layout": "البحث في المخطط",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "تلتزم أسئلة السجل بالفترة المطلوبة وتتعرف على أسماء درجات حرارة الغرف دون إعادة المحاولة.",
  "No default data-generating AI task is selected.": "لم يتم اختيار مهمة ذكاء اصطناعي افتراضية لتوليد البيانات.",
  "Home Assistant's default AI task could not be verified.": "تعذر التحقق من مهمة الذكاء الاصطناعي الافتراضية في Home Assistant.",
+ "Room part": "جزء من الغرفة",
  "{a} cannot generate data.": "لا يستطيع {a} توليد البيانات.",
  "Home Assistant's default: {a}": "الافتراضي في Home Assistant: {a}",
  "Self-grading: {a} right, {b} wrong, {c} not verified": "التقييم الذاتي: {a} صحيح، {b} خطأ، {c} لم يتم التحقق منه",
@@ -2774,5 +2776,6 @@
  "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "خصّص الجدران الداخلية منفردة، وأضف حواشي تزيينية واختر ألوان الأثاث الداخلي والسلالم وأرضيات الجرانيت.",
  "Wall": "جدار",
  "Stair finish": "تشطيب الدرج",
- "The half landing uses the upper flight’s finish.": "تستخدم البسطة الوسطى تشطيب الشاحط العلوي."
+ "The half landing uses the upper flight’s finish.": "تستخدم البسطة الوسطى تشطيب الشاحط العلوي.",
+ "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "يتدرّب الذكاء الاصطناعي المحلي على مزيد من المهام، ويتجنب الصوت المحاولات المهدرة، وتظل الذكريات الخاصة وسجل الكاميرا محميين، ويسهل العثور على الأشياء في المنزل ثلاثي الأبعاد."
 }

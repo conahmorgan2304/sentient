@@ -1,7 +1,9 @@
 {
+ "Find in layout": "間取り内を検索",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "履歴に関する質問は指定期間に限定し、再試行せずに部屋の温度を表す名前を認識します。",
  "No default data-generating AI task is selected.": "データ生成用の既定のAIタスクが選択されていません。",
  "Home Assistant's default AI task could not be verified.": "Home Assistantの既定のAIタスクを確認できませんでした。",
+ "Room part": "部屋の一部",
  "{a} cannot generate data.": "{a} はデータを生成できません。",
  "Home Assistant's default: {a}": "Home Assistantの既定値: {a}",
  "Self-grading: {a} right, {b} wrong, {c} not verified": "自己評価：正解 {a}、誤り {b}、未検証 {c}",
@@ -2774,5 +2776,6 @@
  "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "内壁を一面ずつカスタマイズし、装飾ボーダーを追加し、室内家具、階段、御影石の床の色を選べます。",
  "Wall": "壁",
  "Stair finish": "階段の仕上げ",
- "The half landing uses the upper flight’s finish.": "中間の踊り場には上側の階段と同じ仕上げが使われます。"
+ "The half landing uses the upper flight’s finish.": "中間の踊り場には上側の階段と同じ仕上げが使われます。",
+ "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "ローカルAIがより多くのタスクを練習し、音声は無駄な再試行を避け、プライベートな記憶とカメラ履歴は保護され、3Dハウス内の物を見つけやすくなります。"
 }
