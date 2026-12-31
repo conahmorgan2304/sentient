@@ -2021,5 +2021,14 @@
  "Slope direction": "Lutningens riktning",
  "Flat ground": "Plan mark",
  "Height at far edge (m)": "Höjd vid motsatt kant (m)",
- "The existing ground height is the left or front edge. Set the height at the opposite edge.": "Den befintliga markhöjden gäller den vänstra eller främre kanten. Ställ in höjden vid den motsatta kanten."
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "Den befintliga markhöjden gäller den vänstra eller främre kanten. Ställ in höjden vid den motsatta kanten.",
+ "Split diagonally (top right to bottom left)": "Dela diagonalt (från övre höger till nedre vänster)",
+ "Split diagonally (top left to bottom right)": "Dela diagonalt (från övre vänster till nedre höger)",
+ "Removing it keeps the original room.": "När den tas bort behålls det ursprungliga rummet.",
+ "Remove angled partition": "Ta bort sned skiljevägg",
+ "Split an empty, unmapped room into two triangular rooms.": "Dela ett tomt rum utan koppling i två triangulära rum.",
+ "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Rum med sneda väggar förblir utan koppling. Ta bort skiljeväggen innan du redigerar väggar eller fasta installationer.",
+ "Place unlinked furniture precisely inside the selected triangle.": "Placera okopplade möbler exakt inuti den valda triangeln.",
+ "Furnish this room": "Möblera det här rummet",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Åtgärdade att cyanfärgade inre konturer ibland syntes genom väggarna på det stängda 3D-huset, särskilt på mindre skärmar, utan att ändra kameratäckningen, de yttre konturerna eller materialen."
 }

@@ -14,6 +14,7 @@ import { MAX_CORNERS, validOutline, cornersOf, flightsOf, gardenSection, gardenI
 import { EDITOR_CSS, useFont } from "./sentient-dashboard-house-style.js";
 import { CATEGORIES, itemsFor } from "./sentient-dashboard-house-catalogue.js";
 import { NEW_DECOR } from "./sentient-dashboard-house-decor.js";
+import { diagonalShapes, diagonalPairs, polygonWallPanels, ANGLE_FURNITURE, ANGLE_KINDS, angleItemTouches, angledFurnitureFits, angledFurnitureRoom } from "./sentient-dashboard-house-polygons.js";
 import { t } from "./sentient-i18n.js";
 const KINDS = [
   ["kitchen", "Kitchen"],
@@ -118,7 +119,7 @@ const copy = (v) => JSON.parse(JSON.stringify(v)),
 /* what is kept: the plan's own fields, and where a lamp or a thing was put by hand */
 const KEEP = {
   floors: ["id", "name"],
-  rooms: ["id", "name", "f", "r", "kind", "area", "of", "turn", "hub", "out", "own", "floor", "walls", "shape", "up", "slope", "exterior", "ground_colour", "wall_sides"],
+  rooms: ["id", "name", "f", "r", "kind", "area", "of", "turn", "hub", "out", "own", "floor", "walls", "shape", "angle_pair", "up", "slope", "exterior", "ground_colour", "wall_sides"],
   openings: ["id", "name", "room", "side", "at", "w", "door", "gate", "inner", "sensor", "unwired", "style", "blind", "shade", "cover", "uncover"],
   stairs: ["id", "f", "r", "up", "leg", "finish"],
   items: ["id", "name", "kind", "f", "r", "turn", "device", "undevice", "start", "bend", "turned", "rail", "height", "colour", "tilt", "power_sensor", "active_watts"],
@@ -163,6 +164,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   let P,
     f = 0,
     mode = "rooms",
+    angleTarget=null,
     catalogueReturnMode = null,
     finderOpen = false, finderQuery = "", finderLimit = 60, finderRows = [], finderInventory = [],
     sel = null,
@@ -634,11 +636,97 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       h = here();
     h.forEach((a, i) =>
       h.slice(i + 1).forEach((b) => {
-        if (!a.out && !b.out && over(a, b, 0) > 0.04 && over(a, b, 1) > 0.04) out.push([a, b]);
+        if (!a.out && !b.out && !(a.angle_pair && a.angle_pair===b.angle_pair) && over(a, b, 0) > 0.04 && over(a, b, 1) > 0.04) out.push([a, b]);
       }),
     );
     return out;
   };
+
+  const ANGLE_NOTE="Angled rooms stay unmapped. Remove the partition before editing walls or fittings.";
+  const angledFloor=()=>P.rooms.some(r=>r.f===f&&r.angle_pair);
+  const angleValid=(plan,floor)=>{
+    if(!plan.rooms.some(r=>r.f===floor&&r.angle_pair))return true;
+    const checked=diagonalPairs(plan,floor);
+    return checked.ok&&(!checked.geometry||polygonWallPanels(checked.geometry,plan.openings.filter(o=>plan.rooms.some(r=>r.f===floor&&!r.out&&r.id===o.room))).ok);
+  };
+  const anglePlan=(room,which,id)=>{
+    if(!room||!ANGLE_KINDS.has(room.kind)||usual(room).length||P.items.some(o=>angleItemTouches(room,o))||room.out||room.of||room.area||room.hub||room.turn||room.shape||room.angle_pair||
+      angledFloor()||P.rooms.length>=60||P.rooms.some(r=>r.of===room.id)||
+      P.lamps.flatMap(dotsOf).concat(P.things,P.cameras).some(d=>d.room===room.id))return null;
+    const shapes=diagonalShapes(which);
+    if(!shapes||room.r[2]-room.r[0]<1.2||room.r[3]-room.r[1]<1.2)return null;
+    const plan=planOf(P),a=plan.rooms.find(r=>r.id===room.id);
+    Object.assign(a,{own:1,angle_pair:a.id,shape:shapes[0]});
+    const b={...copy(a),id,name:(a.name+" 2").slice(0,60),shape:shapes[1]};
+    plan.rooms.push(b);
+    return angleValid(plan,room.f)?[a,b]:null;
+  };
+  function splitAngle(room,which){
+    let id="a"+uid();while(P.rooms.some(r=>r.id===id))id+="x";
+    const pair=anglePlan(room,which,id);
+    if(!pair)return;
+    act(()=>{Object.assign(room,pair[0]);P.rooms.push(pair[1]);sel={t:"room",id:room.id};});
+  }
+  function removeAngle(room){
+    if(!room?.angle_pair)return;
+    const primary=P.rooms.find(r=>r.angle_pair===room.angle_pair&&r.id===room.angle_pair);
+    if(!primary)return;
+    act(()=>{P.rooms=P.rooms.filter(r=>r.angle_pair!==room.angle_pair||r===primary);delete primary.angle_pair;delete primary.shape;sel={t:"room",id:primary.id};});
+  }
+  const angleRoom=()=>P.rooms.find(r=>r.id===angleTarget&&r.f===f&&r.angle_pair);
+  const anglePieces=()=>P.items.filter(o=>angledFurnitureRoom(P,o)?.f===f);
+  function angleFurnish(room){
+    if(!room?.angle_pair||room.f!==f)return;
+    angleTarget=room.id;mode="furniture";sel=null;panel();draw();
+  }
+  const angleObstacles=()=>[...standing(),...P.items.filter(q=>!isFurniture(q)),...P.stairs];
+  function checkAnglePiece(room,piece){
+    if(!angledFurnitureFits(room,piece))return false;
+    const [x,z]=middle(piece.r),r=precisePieceSpot(P,room,piece,x-room.r[0],z-room.r[1],angleObstacles(),null);
+    return r&&r.every((v,i)=>Math.abs(v-piece.r[i])<.000051);
+  }
+  const angleFailure=()=>{state="The item needs a clear space within the selected room or level.";tell();draw();};
+  function addAngled(kind){
+    const room=angleRoom();if(!room||!ANGLE_FURNITURE.has(kind)||P.items.length>=400)return;
+    const [a,b,c,d]=room.r,[,w,h]=FURNITURE[kind],points=cornersOf(room),mid=points.reduce((p,q)=>[p[0]+q[0]/3,p[1]+q[1]/3],[0,0]),
+      grid=Math.max(.2,(c-a)/50,(d-b)/50),candidate={id:"x"+uid(),kind,f,undevice:1},obstacles=angleObstacles();
+    let best=null,nearest=Infinity;
+    for(let x=a+.05+w/2;x<=c-.05-w/2;x+=grid)for(let z=b+.05+h/2;z<=d-.05-h/2;z+=grid){
+      const dist=Math.hypot(x-mid[0],z-mid[1]);if(dist>=nearest)continue;
+      candidate.r=[x-w/2,z-h/2,x+w/2,z+h/2].map(v=>+v.toFixed(3));
+      if(!angledFurnitureFits(room,candidate))continue;
+      const r=precisePieceSpot(P,room,candidate,x-a,z-b,obstacles,null);
+      if(r&&angledFurnitureFits(room,{...candidate,r})){best=r;nearest=dist;}
+    }
+    if(!best)return angleFailure();
+    act(()=>{P.items.push({...candidate,r:best});sel={t:"item",id:candidate.id};});
+  }
+  function editAngled(piece,turn=false){
+    const room=angledFurnitureRoom(P,piece);if(!room||room.f!==f)return;
+    const next=copy(piece);
+    if(turn)turned(next);
+    else{
+      const num=key=>{const s=q$(`[data-angle-item="${key}"]`)?.value.trim().replace(",",".");return s?+s:NaN;},
+        x=num("x"),z=num("z"),w=num("w"),d=num("d");
+      if(![x,z,w,d].every(Number.isFinite)||w<.1||d<.1)return angleFailure();
+      const cx=room.r[0]+x,cz=room.r[1]+z;
+      next.r=[cx-w/2,cz-d/2,cx+w/2,cz+d/2].map(v=>+v.toFixed(3));
+    }
+    if(!checkAnglePiece(room,next))return angleFailure();
+    act(()=>{Object.assign(piece,next);});
+  }
+  function angleFurniturePanel(piece){
+    const owner=angledFurnitureRoom(P,piece),room=owner||angleRoom();
+    if(room)angleTarget=room.id;
+    const rooms=here().filter(r=>r.angle_pair),choose='<div class="row">'+rooms.map(r=>`<button data-angle-room="${esc(r.id)}" aria-pressed="${r===room}">${own(r.name)}</button>`).join("")+'</div>';
+    let h='<p>Place unlinked furniture precisely inside the selected triangle.</p>'+choose;
+    if(!room)return h;
+    if(!piece||!owner)return h+catalogue();
+    const [x,z]=middle(piece.r),fmt=v=>+v.toFixed(3),input=(key,label,v)=>`<label>${label}<input data-angle-item="${key}" inputmode="decimal" value="${fmt(v)}"></label>`;
+    h+=`<p class="big">${FURNITURE[piece.kind][0]}</p><div class="nums">${input("x","From left edge (m)",x-room.r[0])}${input("z","From top edge (m)",z-room.r[1])}${input("w","Across",piece.r[2]-piece.r[0])}${input("d","Front to back",piece.r[3]-piece.r[1])}</div>${itemColours(piece)}<div class="row"><button data-e="angle-place">Place item</button><button data-e="angle-turn">Turn it</button><button data-e="angle-remove-piece">Remove</button></div>`;
+    return h;
+  }
+  const angleControls=room=>[0,1].map(which=>anglePlan(room,which,"angled-preview-"+uid())?'<button data-e="angle-'+which+'">'+(which===0?"Split diagonally (top right to bottom left)":"Split diagonally (top left to bottom right)")+'</button>':"").join("");
 
   /* ---------- Keeping it ---------- */
   const mark = () => {
@@ -674,6 +762,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if (busy) return;
     document.activeElement?.blur?.();
     root.activeElement?.blur();
+    if(P.floors.some((_,i)=>!angleValid(planOf(P),i))){state=ANGLE_NOTE;tell();return;}
     busy = true;
     state = "Saving";
     tell();
@@ -1071,7 +1160,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     const bad = new Set(clashes().flat()),
       rs = here(),
       cur = find(sel);
-    const plot = (r, c) => (r.out ? `<path d="M${cornersOf(r).map(([x, z]) => `${X(x).toFixed(1)} ${Y(z).toFixed(1)}`).join("L")}Z" class="${c}"/>` : box(r.r, c));
+    const plot = (r, c) => (r.out || r.shape ? `<path d="M${cornersOf(r).map(([x, z]) => `${X(x).toFixed(1)} ${Y(z).toFixed(1)}`).join("L")}Z" class="${c}"/>` : box(r.r, c));
     for (const r of [...rs].sort((a, b) => (b.out || 0) - (a.out || 0) || (a.out ? (a.of ? 1 : 0) - (b.of ? 1 : 0) : 0) || (a === cur) - (b === cur))) {
       h += plot(
         r,
@@ -1156,7 +1245,9 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         if (things1) h += `<path d="M0 ${L}V${-L}M-6 ${-L + 7}L0 ${-L}L6 ${-L + 7}" class="arrow" transform="translate(${x} ${y}) rotate(${A})"/>`;
       }
     let w = "";
-    for (const q of wallsOf(P, f)) w += q.o === "x" ? `M${X(q.a)} ${Y(q.c)}H${X(q.b)}` : `M${X(q.c)} ${Y(q.a)}V${Y(q.b)}`;
+    const angle=angledFloor()?diagonalPairs(planOf(P),f):null;
+    if(angle?.ok&&angle.geometry)for(const q of angle.geometry.walls)w+=`M${X(q.from[0])} ${Y(q.from[1])}L${X(q.to[0])} ${Y(q.to[1])}`;
+    else for (const q of wallsOf(P, f)) w += q.o === "x" ? `M${X(q.a)} ${Y(q.c)}H${X(q.b)}` : `M${X(q.c)} ${Y(q.a)}V${Y(q.b)}`;
     h += `<path d="${w}" class="wall"/>`;
     for(const q of wallsOf(P,f)){const side=exteriorSide(q),colour=q.rooms[0]?.exterior?.[side];if(side&&validPaint(colour))
       h+=`<path d="${q.o==="x"?`M${X(q.a)} ${Y(q.c)}H${X(q.b)}`:`M${X(q.c)} ${Y(q.a)}V${Y(q.b)}`}" stroke="${colour}" stroke-width="3" fill="none" pointer-events="none" data-exterior-preview="${esc(q.rooms[0].id)}-${side}"/>`;}
@@ -1189,7 +1280,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         const e = 8 * ("NW".includes(o.side) ? 1 : -1) * (o.blind === "shutters" ? -1 : 1);
         h += `<path d="M${pt(a, e)}L${pt(b, e)}" class="blind${c}"/>`;
       }
-      if (mode === "doors") {
+      if (mode === "doors" && !angledFloor()) {
         const p = pt(m).split(" ");
         g += `<circle cx="${p[0]}" cy="${p[1]}" r="${cur === o ? 13 : 8}" class="grip${cur === o ? "" : " soft"}"/>`;
       }
@@ -1198,10 +1289,11 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       for (const r of rs) {
         if (r.of && size(r.r) * s * s < 2600) continue;
         const [a, b, c, d] = inSight(r),
-          dims = mode === "rooms" && (d - b) * s > 58 && (c - a) * s > 62,
+          centre=r.angle_pair?cornersOf(r).reduce((p,q)=>[p[0]+q[0]/3,p[1]+q[1]/3],[0,0]):[(a+c)/2,(b+d)/2],
+          dims = !r.angle_pair && mode === "rooms" && (d - b) * s > 58 && (c - a) * s > 62,
           [t, n] = words(r.out && r.of ? (yardUp(r) ? signed(yardUp(r)) : label(r)) : label(r), (c - a) * s, 15),
-          x = X((a + c) / 2),
-          y0 = Y((b + d) / 2) - ((t.length - 1) * (n + 1) + (dims ? 15 : 0)) / 2 + n * 0.35;
+          x = X(centre[0]),
+          y0 = Y(centre[1]) - ((t.length - 1) * (n + 1) + (dims ? 15 : 0)) / 2 + n * 0.35;
         t.forEach((q, i) => {
           g += `<text x="${x}" y="${y0 + i * (n + 1)}" font-size="${n}" class="nm${r.of ? " part" : ""}" data-no-i18n>${esc(q)}</text>`;
         });
@@ -1230,7 +1322,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         for (const { x, z, edge } of lensesOf(d).map((lens) => sightOf(P, lens)))
           h += `<path d="M${[[x, z], ...edge].map((q) => `${X(q[0]).toFixed(1)} ${Y(q[1]).toFixed(1)}`).join("L")}Z" class="sight${cur !== d ? "" : pictured ? " sel bare" : " sel"}"/>`;
       }
-    if (cur && (sel.t === "camera" || sel.t === "room" || sel.t === "item" || sel.t === "stairs"))
+    if (!angledFloor() && cur && (sel.t === "camera" || sel.t === "room" || sel.t === "item" || sel.t === "stairs"))
       for (const [x, y, soft] of [...(editingCorners(cur) ? middles(cur) : grips(cur)), ...(sel.t === "room" && cur.out ? cornersOf(cur).map(([x, z]) => [X(x), Y(z)]) : [])]) g += `<circle cx="${x}" cy="${y}" r="${soft ? 7 : 10}" class="grip${soft ? " soft" : ""}"/>`;
     if (cur?.out && chosenCorner?.id === cur.id && mode === "rooms") {
       const p = cornersOf(cur)[chosenCorner.index];
@@ -1561,7 +1653,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   const catalogueResults = () => {
     const state = catalogueState[mode];
     const rows = itemsFor(ADD, {mode, hasGarden:here().some(r=>r.out),
-      category:state.category, query:state.query, translate:name=>t(hass,name)});
+      category:state.category, query:state.query, translate:name=>t(hass,name)}).filter(row=>!angledFloor()||ANGLE_FURNITURE.has(row.kind));
     return rows.length ? `<p class="catalogue-count" role="status"><span>Items found</span>: <b data-no-i18n>${rows.length}</b></p>` + rows.map(({kind,name,w,d})=>`<button type="button" data-add="${esc(kind)}">${picture("plus")}<span>${esc(name)}<small data-no-i18n>${m2(w)} × ${m2(d)} m</small></span></button>`).join("")
       : '<p role="status">No matching items</p>';
   };
@@ -1692,7 +1784,12 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       ].map(([all, put]) => all.filter((c) => !P.hidden.includes(c.id) && !put.some((q) => q.id === c.id))),
       bad = clashes();
     let h = "";
-    if (swap && o) h = `<p>Tap the room to swap it with.</p><div class="row"><button data-e="noswap">Cancel</button></div>`;
+    if(angledFloor()){
+      h=`<p>${ANGLE_NOTE}</p>`;
+      if(mode==="rooms"&&sel?.t==="room"&&o?.angle_pair)h+=named(o.name,"Name")+covers(o)+'<p>Removing it keeps the original room.</p><div class="row"><button data-e="angle-furnish">Furnish this room</button><button data-e="angle-remove">Remove angled partition</button></div>';
+      if(mode==="furniture")h+=angleFurniturePanel(sel?.t==="item"?o:null);
+    }
+    else if (swap && o) h = `<p>Tap the room to swap it with.</p><div class="row"><button data-e="noswap">Cancel</button></div>`;
     else if (!o)
       h = {
         rooms:
@@ -1717,7 +1814,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     } else if (sel.t === "room") {
       const [a, b, c, d] = o.r,
         mains = P.rooms.filter((r) => !r.of && r !== o && r.f === o.f && !r.out);
-      h = `${o.of ? `<p class="big">${own(label(o))}</p>` : named(o.name, "Name")}<div class="nums">${num("w", "Across", c - a)}${num("d", "Front to back", d - b)}${o.of ? "" : `<label>Home Assistant area<select data-s="area"><option value="">None</option>${areas.map(([id, n]) => `<option value="${esc(id)}" ${id === o.area ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label>`}<label>Furnished as<select data-s="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === o.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Part of<select data-s="of"><option value="">A room of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div><div class="row"><button data-e="swap">Swap with another room</button>${P.rooms.length < 60 && roomPartSpot(o) ? '<button data-e="roompart">Add a room part</button>' : ""}${canSplitIndoor(o,0) ? '<button data-e="splitx">Split left and right</button>' : ""}${canSplitIndoor(o,1) ? '<button data-e="splitz">Split front and back</button>' : ""}${o.own ? '<button data-e="usual">Put the usual furniture back</button>' : o.kind === "none" || o.out ? "" : '<button data-e="turn">Turn the furniture</button>'}${bin("Remove")}</div><p>Split a room into joined sections, then move their edges to shape alcoves and recesses. The join stays open; cuts avoid doors and windows.</p>${measuredPartControls(o)}${measuredEdgeControls(o)}${joinControls(o)}<label class="tick"><input type="checkbox" data-s="follow" ${follow ? "checked" : ""}><span>The room on the other side of a wall moves with it</span></label>${covers(o)}${interiorFinishes(o)}${wallColours(o)}${lightsHere(base(o))}`;
+      h = `${o.of ? `<p class="big">${own(label(o))}</p>` : named(o.name, "Name")}<div class="nums">${num("w", "Across", c - a)}${num("d", "Front to back", d - b)}${o.of ? "" : `<label>Home Assistant area<select data-s="area"><option value="">None</option>${areas.map(([id, n]) => `<option value="${esc(id)}" ${id === o.area ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label>`}<label>Furnished as<select data-s="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === o.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Part of<select data-s="of"><option value="">A room of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div><div class="row"><button data-e="swap">Swap with another room</button>${P.rooms.length < 60 && roomPartSpot(o) ? '<button data-e="roompart">Add a room part</button>' : ""}${canSplitIndoor(o,0) ? '<button data-e="splitx">Split left and right</button>' : ""}${canSplitIndoor(o,1) ? '<button data-e="splitz">Split front and back</button>' : ""}${o.own ? '<button data-e="usual">Put the usual furniture back</button>' : o.kind === "none" || o.out ? "" : '<button data-e="turn">Turn the furniture</button>'}${bin("Remove")}</div><p>Split a room into joined sections, then move their edges to shape alcoves and recesses. The join stays open; cuts avoid doors and windows.</p>${measuredPartControls(o)}${measuredEdgeControls(o)}${joinControls(o)}<label class="tick"><input type="checkbox" data-s="follow" ${follow ? "checked" : ""}><span>The room on the other side of a wall moves with it</span></label>${covers(o)}${interiorFinishes(o)}${wallColours(o)}${lightsHere(base(o))}${angleControls(o)?'<p>Split an empty, unmapped room into two triangular rooms.</p><p>Angled rooms stay unmapped. Remove the partition before editing walls or fittings.</p><div class="row">'+angleControls(o)+'</div>':""}`;
     } else if (sel.t === "door")
       h = `${named(o.name, "Name")}<div class="nums">${num("o", "Width", o.w)}<label>Type<select data-s="door">${doorTypes(o)
         .map(([k, n, now]) => `<option value="${k}" ${now ? "selected" : ""}>${n}</option>`)
@@ -2120,6 +2217,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       return;
     }
     if (down.size > 2) return;
+    if(angledFloor()){const hit=mode==="rooms"||mode==="furniture"?pick(p):null;drag={kind:"pan",p,ox,oy,hit:mode==="furniture"&&!anglePieces().some(o=>o.id===hit?.id)?null:hit};return;}
     const o = find(sel);
     let kind = "pan",
       i = -1;
@@ -2432,6 +2530,13 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if (!b || b.disabled) return;
     const x = b.dataset,
       o = find(sel);
+    if(x.angleRoom)return angleFurnish(byId(x.angleRoom));
+    if(x.e==="angle-furnish")return angleFurnish(o);
+    if(x.e==="angle-place"||x.e==="angle-turn")return editAngled(o,x.e==="angle-turn");
+    if(x.e==="angle-remove-piece"&&anglePieces().includes(o))return act(()=>{P.items=P.items.filter(q=>q!==o);sel=null;});
+    if(x.add&&angledFloor())return addAngled(x.add);
+    if(x.e==="angle-0"||x.e==="angle-1")return splitAngle(o,Number(x.e.slice(-1)));
+    if(x.e==="angle-remove")return removeAngle(o);
     if(x.e==="find-layout")return toggleFinder(!finderOpen);
     if(x.e==="find-cancel")return toggleFinder(false);
     if(x.e==="find-clear"){
@@ -2459,7 +2564,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if (x.f) {
       finderOpen=false;catalogueReturnMode=null;
       f = +x.f;
-      sel = null;
+      angleTarget=null;sel = null;
       swap = false;
       fit = true;
       panel();

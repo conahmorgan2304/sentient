@@ -2021,5 +2021,14 @@
  "Slope direction": "Arah kemiringan",
  "Flat ground": "Tanah datar",
  "Height at far edge (m)": "Ketinggian di tepi seberang (m)",
- "The existing ground height is the left or front edge. Set the height at the opposite edge.": "Ketinggian tanah saat ini berlaku untuk tepi kiri atau depan. Atur ketinggian di tepi yang berlawanan."
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "Ketinggian tanah saat ini berlaku untuk tepi kiri atau depan. Atur ketinggian di tepi yang berlawanan.",
+ "Split diagonally (top right to bottom left)": "Bagi secara diagonal (kanan atas ke kiri bawah)",
+ "Split diagonally (top left to bottom right)": "Bagi secara diagonal (kiri atas ke kanan bawah)",
+ "Removing it keeps the original room.": "Menghapusnya akan mempertahankan ruangan asli.",
+ "Remove angled partition": "Hapus sekat miring",
+ "Split an empty, unmapped room into two triangular rooms.": "Bagi ruangan kosong tanpa pemetaan menjadi dua ruangan berbentuk segitiga.",
+ "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Ruangan berdinding miring tetap tanpa pemetaan. Hapus sekat sebelum mengedit dinding atau perlengkapan tetap.",
+ "Place unlinked furniture precisely inside the selected triangle.": "Tempatkan furnitur yang tidak terhubung secara tepat di dalam segitiga yang dipilih.",
+ "Furnish this room": "Lengkapi ruangan ini",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Memperbaiki garis luar interior berwarna sian yang sesekali terlihat menembus dinding rumah 3D tertutup, terutama pada layar kecil, tanpa mengubah cakupan kamera, garis luar eksterior, atau material."
 }

@@ -1,6 +1,7 @@
 /* The house view's model. Turns a plan into a lit scale model. Light is worked out once, when the plan loads: how much of each lamp reaches each
    point, with soft shadows, through doorways and windows. After that a lamp changing is one number, so it costs a tablet nothing. */
 import { T } from "./vendor/three-r170.js";
+import { interiorFloorGeometry, polygonWallPanels, polygonWallOcclusion, polygonArea, diagonalPairs, polygonCardinalOuter, polygonRoomAt } from "./sentient-dashboard-house-polygons.js";
 import { FLAT, hostOf, inFront, isGate, isLow, lensesOf, lookDown, sightOf, spotsOf, wallsOf, exteriorSide, roomWallSide } from "./sentient-dashboard-house-plan.js";
 import { flightsOf, groundOf, outlineOf, railsOf, sideAt, stairFinish, surfaceHeight, surfaceNormal } from "./sentient-dashboard-house-ground.js";
 import { isGlass, letsThrough } from "./sentient-dashboard-house-blinds.js";
@@ -131,7 +132,7 @@ const COVERS = `
 export const NO_PICTURE = new T.DataTexture(new Uint8Array([120, 120, 120, 255]), 1, 1);
 NO_PICTURE.needsUpdate = true;
 
-export function buildFloor(home, f, uni) {
+export function buildFloor(home, f, uni, {polygonPreview=false}={}) {
   const rooms = home.rooms.filter((q) => q.f === f),
     inside = rooms.filter((q) => !q.out),
     lamps = sourcesOf(home, rooms);
@@ -140,7 +141,28 @@ export function buildFloor(home, f, uni) {
   [...rooms]
     .sort((p, q) => (p.of ? 1 : 0) - (q.of ? 1 : 0))
     .forEach((q) => slot.set(q.id, slot.get(q.of) ?? Math.min(ROOMS - 1, new Set(slot.values()).size)));
-  const walls = wallsOf(home, f),
+  // The actual cutaway renderer has a deliberately internal preview path.
+  // Only a complete rectangular envelope with no existing openings, stair
+  // or furniture ambiguity is supported at this stage. Never activate it
+  // from saved layouts until shell, editor and opening migration are ready.
+  let polygon=null,polyPanels=null;
+  if(polygonPreview&&inside.some(room=>room.shape)){
+    polygon=interiorFloorGeometry(home,f);
+    const bounds=[0,1,0,1].map((i,k)=>Math[k<2?"min":"max"](...inside.map(r=>r.r[i+(k>=2?2:0)]))),
+      area=(bounds[2]-bounds[0])*(bounds[3]-bounds[1]);
+    if(!polygon.ok||Math.abs(polygon.shapes.reduce((sum,q)=>sum+Math.abs(polygonArea(q.points)),0)-area)>1e-6||
+      home.openings.some(o=>hostOf(home,o.room)?.f===f)||home.stairs.some(o=>o.f===f)||home.items.some(o=>o.f===f)||
+      inside.some(q=>!q.own||q.kind==="well"))throw Error("Unsupported angled-floor preview");
+    polyPanels=polygonWallPanels(polygon,[],H,SILL,2);
+  }
+  if(!polygon&&inside.some(room=>room.angle_pair)){
+    const checked=diagonalPairs(home,f);
+    if(!checked.ok||!checked.geometry)throw Error("Unsupported angled-floor layout");
+    polygon=checked.geometry;
+    polyPanels=polygonWallPanels(polygon,home.openings.filter(o=>inside.some(r=>r.id===o.room)),H,SILL,2);
+    if(!polyPanels.ok)throw Error("Unsupported angled-floor opening");
+  }
+  const walls = polygon?[]:wallsOf(home, f),
     ground = groundOf(home, f);
   const openings = home.openings
     .filter((o) => hostOf(home, o.room)?.f === f)
@@ -167,7 +189,7 @@ export function buildFloor(home, f, uni) {
     wells = inside.filter((q) => q.kind === "well"),
     items = home.items.filter((s) => s.f === f),
     at = ([a, b, c, d]) =>
-      [...inside, ...rooms].find((q) => (a + c) / 2 > q.r[0] && (a + c) / 2 < q.r[2] && (b + d) / 2 > q.r[1] && (b + d) / 2 < q.r[3]) || rooms[0],
+      (polygon&&polygonRoomAt(polygon,(a+c)/2,(b+d)/2))||[...inside, ...rooms].find((q) => (a + c) / 2 > q.r[0] && (a + c) / 2 < q.r[2] && (b + d) / 2 > q.r[1] && (b + d) / 2 < q.r[3]) || rooms[0],
     STEPS = 9;
   // step i of a flight, counted from the bottom
   const step = ({ r: [a, b, c, d], up }, i) => {
@@ -408,8 +430,27 @@ export function buildFloor(home, f, uni) {
     }
   };
   const wood = { living: 1, bedroom: 1, kids: 1, study: 1, dining: 1, plain: 1 };
+  if(polygon)for(const {room,triangles} of polygon.shapes){
+    const look=looks.floor(room);if(look)tint=look.tint;
+    for(const [a,b,c] of triangles){
+      const n=Math.max(1,Math.min(100,Math.ceil(Math.max(Math.hypot(b[0]-a[0],b[1]-a[1]),Math.hypot(c[0]-a[0],c[1]-a[1]))/.13))),grid=[];
+      for(let i=0;i<=n;i++){
+        const row=[];
+        for(let j=0;j<=n-i;j++){
+          const x=a[0]+(b[0]-a[0])*i/n+(c[0]-a[0])*j/n,z=a[1]+(b[1]-a[1])*i/n+(c[1]-a[1])*j/n;
+          row.push(v([x,0,z],[0,1,0],1,look?look.code:wood[room.kind]?1:2,room));
+        }
+        grid.push(row);
+      }
+      for(let i=0;i<n;i++)for(let j=0;j<n-i;j++){
+        I.push(grid[i][j],grid[i][j+1],grid[i+1][j]);
+        if(j<n-i-1)I.push(grid[i][j+1],grid[i+1][j+1],grid[i+1][j]);
+      }
+    }
+    tint=[0,0,0,0];
+  }
   for (const q of rooms) {
-    if (q.kind === "well" || (q.out && ground.uneven)) continue;
+    if (q.kind === "well" || (q.out && ground.uneven) || (polygon&&!q.out)) continue;
     const [a, b, c, d] = q.r;
     const look = q.out ? looks.ground(q) : looks.floor(q);
     if (look) tint = look.tint;
@@ -441,9 +482,35 @@ export function buildFloor(home, f, uni) {
       for (const x of [a, c]) face([x, y, b], [0, 0, 1], [0, 1, 0], d - b, HOLLOW + 0.02, n > 0 === (x === a) ? 0.16 : 9, [n, 0, 0], 1, n > 0 === (x === a) ? 4 : 6, q);
     }
   }
-  let part = 0;
+  // Interior cutaway outlines sit behind the closed shell. Their screen-space
+  // stroke expansion and depth bias otherwise let scraps show through at
+  // oblique views, especially when the entire plot is squeezed onto a phone.
+  // Keep outside objects, fencing, window frames and live camera lines intact.
+  let part = 0, behindShell = 1;
   const line = [],
-    L = (a, b, c, al, w = 2, slab = 0) => line.push([a, b, c, al, w, part, slab]);
+    L = (a, b, c, al, w = 2, covered = behindShell) => line.push([a, b, c, al, w, part, covered]);
+  if(polyPanels)for(const {wall,panels,holes} of polyPanels.runs){
+    const axis=[(wall.to[0]-wall.from[0])/wall.length,0,(wall.to[1]-wall.from[1])/wall.length],
+      normal=[axis[2],0,-axis[0]],point=(u,y,offset)=>[wall.from[0]+axis[0]*u+normal[0]*offset,y,wall.from[1]+axis[2]*u+normal[2]*offset];
+    for(const panel of panels){
+      const y1=Math.min(CUT,panel.y1),y0=panel.y0;if(y1<=y0)continue;
+      for(const side of [-1,1]){
+        const source=wall.sources.find(s=>(s.out[0]*normal[0]+s.out[1]*normal[2])*side<0),room=source?.room||wall.rooms[0],
+          cardinal=source&&(Math.abs(source.out[0])<.001?(source.out[1]<0?"N":"S"):Math.abs(source.out[1])<.001?(source.out[0]<0?"W":"E"):null),
+          look=source?coverOf(room.wall_sides?.[cardinal]||mainOf(room).walls,WALLS,COLOURS.walls):null;
+        if(look)tint=look.tint;
+        face(point(panel.a,y0,side*WALL/2),axis,[0,1,0],panel.b-panel.a,y1-y0,.15,normal.map(n=>n*side),1,look?look.code:4,room);
+        tint=[0,0,0,0];
+        L(point(panel.a,y1,side*WALL/2),point(panel.b,y1,side*WALL/2),CY,wall.outer?1:.72,2.6);
+      }
+      face(point(panel.a,y1,-WALL/2),axis,normal,panel.b-panel.a,WALL,9,[0,1,0],1,5,wall.rooms[0]);
+      // A cardinal opening's exposed side is a genuine reveal, not an
+      // empty seam between the parallel wall surfaces.
+      for(const [edge,dir] of [[panel.a,-1],[panel.b,1]])
+        if(holes.some(h=>Math.abs(edge-(dir<0?h.b:h.a))<.00001&&y0>=h.y0&&y1<=h.y1))
+          face(point(edge,y0,-WALL/2),normal,[0,1,0],WALL,y1-y0,.15,axis.map(n=>n*dir),1,4,wall.rooms[0]);
+    }
+  }
   for (const s of walls) {
     const cuts = [[s.a, s.b, 0, CUT]];
     for (const h of s.holes) {
@@ -492,7 +559,7 @@ export function buildFloor(home, f, uni) {
     }
   }
   /* the front edge of every step that isn't straight, and the rails beside any of them */
-  part = OUT;
+  part = OUT; behindShell = 0;
   for (const s of ground.flights) {
     const rise = (s.high - s.up) / s.count;
     if (!s.way) for (let i = 0; i < s.count; i++) {
@@ -517,7 +584,7 @@ export function buildFloor(home, f, uni) {
         const [X, Z] = spot(x, z);
         return [X, y + (s.y || 0), Z];
       };
-    part = at(s.r).out ? OUT : 0;
+    part = at(s.r).out ? OUT : 0; behindShell = part === OUT ? 0 : 1;
     sketch(s, { w, d }, (a, b, al, wide) => L(p(a), p(b), CY, al, wide));
   }
   for (const b of boxes) {
@@ -530,7 +597,7 @@ export function buildFloor(home, f, uni) {
         [x0, z1],
       ].map((p) => (b.about ? swing(p, b.about) : p));
     if (Math.max(x1 - x0, z1 - z0) < 0.2) continue;
-    part = b.q.out ? OUT : 0;
+    part = b.q.out ? OUT : 0; behindShell = part === OUT ? 0 : 1;
     c.forEach(([x, z], i) => {
       const [X, Z] = c[(i + 1) % 4];
       L([x, y1, z], [X, y1, Z], CY, b.bright ? 0.7 : 0.3, 1.5);
@@ -571,9 +638,9 @@ export function buildFloor(home, f, uni) {
     ])
       L([x, -0.2, z], [x, -0.015, z], CY, 0.5, 2, f > 0 ? 1 : 0);
   }
-  part = 0;
+  part = 0; behindShell = 1;
   for (const { r: [a, b, c, d] } of hollows) L([a, 0, b], [c, 0, b], CY, 0.5), L([a, 0, d], [c, 0, d], CY, 0.5), L([a, 0, b], [a, 0, d], CY, 0.5), L([c, 0, b], [c, 0, d], CY, 0.5);
-  part = OUT;
+  part = OUT; behindShell = 0;
   /* a garden with a shape of its own, or with higher and lower parts: its ground, the walls that hold it up, and the fence round it */
   if (ground.uneven) {
     const corners = new Map(), floor = new Map();
@@ -753,6 +820,7 @@ export function buildFloor(home, f, uni) {
     }
   }
 
+  behindShell = 1;
   for (const s of arrivals.filter((q) => !q.well)) // nothing says where the floor is open, so the flight below is only outlined
     for (let i = 0; i < STEPS; i++) {
       const [a, b, c, d] = step(s, i),
@@ -779,6 +847,7 @@ export function buildFloor(home, f, uni) {
     const dx = bx - ax,
       dy = by - ay,
       dz = bz - az;
+    if(polyPanels&&polygonWallOcclusion(polyPanels,[ax,ay,az],[bx,by,bz],closed))return 1;
     for (const s of walls) {
       const x = s.o === "x",
         den = x ? dz : dx;
@@ -866,7 +935,7 @@ export function buildFloor(home, f, uni) {
     for (const s of sph) {
       let [x, y, z] = s;
       if (ny < 0.5) {
-        const t = nx ? [nx * y, x, z] : [x, z, nz * y];
+        const t = polygon&&nx&&nz ? [nx*y-nz*z,x,nz*y+nx*z] : nx ? [nx * y, x, z] : [x, z, nz * y];
         [x, y, z] = t;
       }
       const w = x * nx + y * ny + z * nz;
@@ -969,7 +1038,7 @@ export function buildFloor(home, f, uni) {
           [-0.03, 0.035],
           [0.035, 0.02],
         ]) {
-          const at = ny > 0.5 ? [x + e, y, z + g] : [x + (nx ? 0 : e), y + g, z + (nx ? e : 0)];
+          const at = ny > 0.5 ? [x + e, y, z + g] : polygon&&nx&&nz?[x-nz*e,y+g,z+nx*e]:[x + (nx ? 0 : e), y + g, z + (nx ? e : 0)];
           n += out ? (shaded(...at, way) ? 0 : 1) : reach(...at, way);
         }
         if (!n) continue;
@@ -1046,7 +1115,7 @@ export function buildFloor(home, f, uni) {
   mesh.frustumCulled = false;
   group.add(mesh);
   const still = new Lines(line.length + 4, uni, u.uDim, u.uShell);
-  for (const [a, b, c, al, w, which, slab] of line) still.seg(a, b, c, al, w, 0, which, slab);
+  for (const [a, b, c, al, w, which, covered] of line) still.seg(a, b, c, al, w, 0, which, covered);
   still.end();
   group.add(still.mesh);
   const live = new Lines(1400, uni, u.uDim);
@@ -1058,6 +1127,7 @@ export function buildFloor(home, f, uni) {
     u,
     rooms,
     inside,
+    ...(polygon&&{polygon}),
     slot,
     lamps,
     lampAt,
@@ -1102,9 +1172,12 @@ export function shellOf(home, f, uni, F) {
     I.push(i, i + 1, i + 2);
     if (p.length > 3) I.push(i, i + 2, i + 3);
   };
-  const outer = wallsOf(home, f).filter((s) => s.outer),
-    below = f > 0 ? wallsOf(home, f - 1).filter((s) => s.outer) : [],
-    above = !top ? wallsOf(home, f + 1).filter((s) => s.outer) : [],
+  const envelope=floor=>{
+      const checked=home.rooms.some(r=>r.f===floor&&r.angle_pair)?diagonalPairs(home,floor):null;
+      return checked?.ok&&checked.geometry?polygonCardinalOuter(checked.geometry)||[]:wallsOf(home,floor).filter(s=>s.outer);
+    },
+    outer=F.polygon?polygonCardinalOuter(F.polygon)||[]:envelope(f),
+    below=f>0?envelope(f-1):[],above=!top?envelope(f+1):[],
     // Only the visible ledges need an outline. Subtract coincident wall runs
     // from neighbouring storeys, including partial overlap on irregular plans.
     exposed = (s, neighbours) => neighbours.reduce((runs, q) => {
@@ -1174,9 +1247,10 @@ export function shellOf(home, f, uni, F) {
   }
   for (const { q, x, z, foot } of ends.values())
     if (x && z) L([q[0] + z * t * 1.1, foot, q[1] + x * t * 1.1], [q[0] + z * t * 1.1, H, q[1] + x * t * 1.1], 0.95, 2.4);
+  const ceiling=F.polygon?inside.filter((room,i)=>!room.angle_pair||inside.findIndex(q=>q.angle_pair===room.angle_pair)===i):inside;
   for (const {
     r: [a, b, c, d],
-  } of inside)
+  } of ceiling)
     quad(
       [
         [a - t, H, b - t],
@@ -1353,14 +1427,14 @@ export class Lines {
   start() {
     this.n = 0;
   }
-  seg(a, b, c = CY, al = 1, w = 2, flow = 0, part = 0, slab = 0) {
+  seg(a, b, c = CY, al = 1, w = 2, flow = 0, part = 0, covered = 0) {
     const i = this.n;
     if (i >= this.max) return;
     this.n++;
     this.iA.array.set(a, i * 3);
     this.iB.array.set(b, i * 3);
     this.iC.array.set([c[0], c[1], c[2], al], i * 4);
-    this.iW.array.set([w, flow, part, slab], i * 4);
+    this.iW.array.set([w, flow, part, covered], i * 4);
   }
   path(p, c, al, w, flow, part) {
     for (let i = 1; i < p.length; i++) this.seg(p[i - 1], p[i], c, al, w, flow, part);

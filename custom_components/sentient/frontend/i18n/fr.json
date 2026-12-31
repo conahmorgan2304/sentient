@@ -2021,5 +2021,14 @@
  "Slope direction": "Direction de la pente",
  "Flat ground": "Terrain plat",
  "Height at far edge (m)": "Hauteur au bord opposé (m)",
- "The existing ground height is the left or front edge. Set the height at the opposite edge.": "La hauteur actuelle du terrain correspond au bord gauche ou avant. Définissez la hauteur du bord opposé."
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "La hauteur actuelle du terrain correspond au bord gauche ou avant. Définissez la hauteur du bord opposé.",
+ "Split diagonally (top right to bottom left)": "Diviser en diagonale (du coin supérieur droit au coin inférieur gauche)",
+ "Split diagonally (top left to bottom right)": "Diviser en diagonale (du coin supérieur gauche au coin inférieur droit)",
+ "Removing it keeps the original room.": "Sa suppression conserve la pièce d’origine.",
+ "Remove angled partition": "Retirer la cloison oblique",
+ "Split an empty, unmapped room into two triangular rooms.": "Divisez une pièce vide et non associée en deux pièces triangulaires.",
+ "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Les pièces aux murs obliques restent non associées. Retirez la cloison avant de modifier les murs ou les éléments fixes.",
+ "Place unlinked furniture precisely inside the selected triangle.": "Placez les meubles non liés avec précision dans le triangle sélectionné.",
+ "Furnish this room": "Meubler cette pièce",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Correction des contours intérieurs cyan qui apparaissaient parfois à travers les murs de la maison 3D fermée, surtout sur les petits écrans, sans modifier la couverture des caméras, les contours extérieurs ni les matériaux."
 }

@@ -2021,5 +2021,14 @@
  "Slope direction": "Direzione della pendenza",
  "Flat ground": "Terreno pianeggiante",
  "Height at far edge (m)": "Altezza al bordo opposto (m)",
- "The existing ground height is the left or front edge. Set the height at the opposite edge.": "L'altezza attuale del terreno si riferisce al bordo sinistro o anteriore. Imposta l'altezza al bordo opposto."
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "L'altezza attuale del terreno si riferisce al bordo sinistro o anteriore. Imposta l'altezza al bordo opposto.",
+ "Split diagonally (top right to bottom left)": "Dividi in diagonale (da in alto a destra a in basso a sinistra)",
+ "Split diagonally (top left to bottom right)": "Dividi in diagonale (da in alto a sinistra a in basso a destra)",
+ "Removing it keeps the original room.": "Rimuovendolo si conserva la stanza originale.",
+ "Remove angled partition": "Rimuovi il divisorio obliquo",
+ "Split an empty, unmapped room into two triangular rooms.": "Dividi una stanza vuota e non associata in due stanze triangolari.",
+ "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Le stanze con pareti oblique restano senza associazione. Rimuovi il divisorio prima di modificare pareti o elementi fissi.",
+ "Place unlinked furniture precisely inside the selected triangle.": "Posiziona con precisione i mobili non collegati all’interno del triangolo selezionato.",
+ "Furnish this room": "Arreda questa stanza",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Corretta la comparsa intermittente dei contorni interni ciano attraverso le pareti della casa 3D chiusa, soprattutto sugli schermi più piccoli, senza modificare la copertura delle telecamere, i contorni esterni o i materiali."
 }

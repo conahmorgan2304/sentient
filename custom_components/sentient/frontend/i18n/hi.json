@@ -2021,5 +2021,14 @@
  "Slope direction": "ढलान की दिशा",
  "Flat ground": "समतल भूमि",
  "Height at far edge (m)": "दूर वाले किनारे की ऊँचाई (मी)",
- "The existing ground height is the left or front edge. Set the height at the opposite edge.": "भूमि की मौजूदा ऊँचाई बाएँ या सामने वाले किनारे के लिए है। विपरीत किनारे की ऊँचाई निर्धारित करें।"
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "भूमि की मौजूदा ऊँचाई बाएँ या सामने वाले किनारे के लिए है। विपरीत किनारे की ऊँचाई निर्धारित करें।",
+ "Split diagonally (top right to bottom left)": "तिरछा बाँटें (ऊपर दाएँ से नीचे बाएँ)",
+ "Split diagonally (top left to bottom right)": "तिरछा बाँटें (ऊपर बाएँ से नीचे दाएँ)",
+ "Removing it keeps the original room.": "इसे हटाने पर मूल कमरा बना रहता है।",
+ "Remove angled partition": "तिरछा विभाजन हटाएँ",
+ "Split an empty, unmapped room into two triangular rooms.": "एक खाली और बिना मैपिंग वाले कमरे को दो त्रिकोणाकार कमरों में बाँटें।",
+ "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "तिरछी दीवारों वाले कमरे बिना मैपिंग के रहते हैं। दीवारों या स्थायी उपकरणों को संपादित करने से पहले विभाजन हटाएँ।",
+ "Place unlinked furniture precisely inside the selected triangle.": "चुने हुए त्रिकोण के अंदर बिना लिंक वाले फ़र्नीचर को सटीक रूप से रखें।",
+ "Furnish this room": "इस कमरे को सजाएँ",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "बंद 3D घर की दीवारों के आर-पार कभी-कभी दिखाई देने वाली सियान आंतरिक रूपरेखाएँ ठीक की गईं, खासकर छोटी स्क्रीन पर। कैमरा कवरेज, बाहरी रूपरेखाएँ और सामग्री अपरिवर्तित हैं।"
 }

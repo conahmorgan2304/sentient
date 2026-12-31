@@ -80,14 +80,15 @@ export function troublesOf(hass, home, issues) {
 /* From each room to the nearest outside door, by the doors and stairs that are drawn. A way through a wall with no door drawn in it
    counts as further, so it is only used where nothing better is known, and says so (unsure). */
 export function waysOut(home) {
-  const points = [], inside = home.rooms.filter((room) => !room.out);
+  const angled=new Set(home.rooms.filter(r=>r.angle_pair).map(r=>r.f));
+  const points = [], inside = home.rooms.filter((room) => !room.out&&!angled.has(room.f));
   const at = (room, side, part) => { const [a, b, c, d] = room.r; return "NS".includes(side) ? [a + (c - a) * part, side === "N" ? b : d] : [side === "W" ? a : c, b + (d - b) * part]; };
   const within = (f, [x, z], slack = .02) => inside.find(({f:g, r:[a, b, c, d]}) => g === f && x > a - slack && x < c + slack && z > b - slack && z < d + slack);
   const joined = new Set(), pair = (a, b) => [a.id, b.id].sort().join();
   const walls = home.floors.map((_, f) => wallsOf(home, f));
   for (const opening of home.openings) {
     const room = hostOf(home, opening.room);
-    if (!opening.door || !room?.r || room.out || room.kind === "shed" || opening.gate && !opening.inner) continue;
+    if (!opening.door || !room?.r || angled.has(room.f) || room.out || room.kind === "shed" || opening.gate && !opening.inner) continue;
     const p = at(room, opening.side, opening.at), flat = "NS".includes(opening.side);
     const wall = walls[room.f].find((one) => one.o === (flat ? "x" : "z") && Math.abs(one.c - p[flat ? 1 : 0]) < .06 && one.a <= p[flat ? 0 : 1] + .02 && one.b >= p[flat ? 0 : 1] - .02);
     const other = wall?.rooms.find((one) => one.id !== room.id);

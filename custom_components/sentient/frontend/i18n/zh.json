@@ -2021,5 +2021,14 @@
  "Slope direction": "坡度方向",
  "Flat ground": "平坦地面",
  "Height at far edge (m)": "对侧边缘高度（m）",
- "The existing ground height is the left or front edge. Set the height at the opposite edge.": "现有地面高度适用于左侧或前侧边缘。请设置对侧边缘高度。"
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "现有地面高度适用于左侧或前侧边缘。请设置对侧边缘高度。",
+ "Split diagonally (top right to bottom left)": "沿对角线拆分（从右上到左下）",
+ "Split diagonally (top left to bottom right)": "沿对角线拆分（从左上到右下）",
+ "Removing it keeps the original room.": "移除隔墙后将保留原房间。",
+ "Remove angled partition": "移除斜隔墙",
+ "Split an empty, unmapped room into two triangular rooms.": "将未映射的空房间拆分为两个三角形房间。",
+ "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "带斜墙的房间保持未映射状态。编辑墙壁或固定设施前请移除隔墙。",
+ "Place unlinked furniture precisely inside the selected triangle.": "将未绑定的家具精确放置在所选三角形内。",
+ "Furnish this room": "布置此房间",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "修复了封闭的 3D 房屋墙壁偶尔透出青色内部轮廓的问题，尤其是在较小的屏幕上，且不改变摄像头覆盖范围、外部轮廓或材质。"
 }

@@ -1186,9 +1186,10 @@ export function createHouse(app) {
         const on = roomStatusLamps(room).filter(lit), top = on.length ? Math.max(...on.map((lamp) => lampNow(lamp).v)) : 0;
         info = top && top < .995 ? `<i data-no-i18n>${Math.round(top * 100)}%</i>` : "";
       } else if (lens === "watch" && age != null && age < 60) info = age < 1.5 ? "<i>Moving</i>" : `<i>${span(age)} ago</i>`;
+      const centre=room.angle_pair?cornersOf(room).reduce((p,q)=>[p[0]+q[0]/3,p[1]+q[1]/3],[0,0]):[(a+c)/2,(b+d)/2];
       const wide = (c - a) * px, deep = (d - b) * px * .78, flat = info && deep < 52 ? " flat" : "";
       if (flat && wide < 150) info = "";   // a shallow, narrow room has room for its name only
-      const node = tag("r-" + room.id, `${narrow && info ? "" : `<b data-no-i18n>${esc(room.name)}</b>`}${info}`, "room" + flat, room.f, [(a + c) / 2, 0, (b + d) / 2],
+      const node = tag("r-" + room.id, `${narrow && info ? "" : `<b data-no-i18n>${esc(room.name)}</b>`}${info}`, "room" + flat, room.f, [centre[0], 0, centre[1]],
         room.name, {look:room.id});
       node._room = [-wide / 2, -deep / 2, wide / 2, deep / 2];
       const most = Math.max(54, wide * .98) + "px";
@@ -1364,8 +1365,9 @@ export function createHouse(app) {
       F.u.uDim.value = F.c.d; F.group.visible = F.c.d > .01; F.group.renderOrder = F.f;
       const S = F.shell, slice = cut - F.f * STOREY;
       S.u.uCut.value = slice; S.mesh.visible = S.lines.visible = slice > .02;
-      // Upper floor plate outlines are for the opened model; in the closed
-      // shell they can shine through the wall because of the line depth bias.
+      // Interior cutaway and upper floor plate outlines are only for the
+      // opened model; their widened, depth-biased strokes can show through
+      // the closed shell, especially at a small scale or an oblique angle.
       F.u.uShell.value = S.mesh.visible ? 1 : 0;
       S.u.uLine.value = clamp(slice / (F.f === FL.length - 1 ? WALL_HEIGHT + RIDGE : WALL_HEIGHT), 0, 1) ** 2;
       F.u.uAmb.value = mix(F.u.uAmb.value, lens === "light" ? 1 : .7, k);
@@ -1562,7 +1564,7 @@ export function createHouse(app) {
     if (pointing) for (const main of pointing.rooms) for (const room of parts(main)) {   // the room Sentient means: a line of light going up it
       if (room.f !== F.f || room.out && !gardens()) continue;
       const [a, b, c, d] = room.r, high = standing ? WALL_HEIGHT : 1.1, u = calm.matches ? .5 : (clock * .55) % 1, e = standing ? .14 : 0;
-      const round = room.out ? cornersOf(room) : [[a - e, b - e], [c + e, b - e], [c + e, d + e], [a - e, d + e]], yard = F.ground.yards.find((yard) => yard.room === room);
+      const round = room.out||room.shape ? cornersOf(room) : [[a - e, b - e], [c + e, b - e], [c + e, d + e], [a - e, d + e]], yard = F.ground.yards.find((yard) => yard.room === room);
       for (const [y, k] of [[.02, .8], [high, .8], [high * u, 1.3 * Math.sin(u * Math.PI)]]) L.path([...round, round[0]].map(([px, pz]) => [px, y + surfaceHeight(yard,px,pz), pz]), CY, k * (.75 + .25 * pulse), 3.2);
     }
     if (lens === "mind" && !focus) for (const node of tags.values()) {

@@ -223,6 +223,133 @@ def _valid_outline(points: list[list[float]]) -> bool:
     return abs(area) > epsilon
 
 
+# The first interior geometry capability is an explicit complementary
+# corner-to-corner pair. No arbitrary polygon is admitted until its opening,
+# furnishing and editing semantics have been migrated.
+_DIAGONAL_SHAPES = (
+    ([[0, 0], [1, 0], [0, 1]], [[1, 0], [1, 1], [0, 1]]),
+    ([[0, 0], [1, 0], [1, 1]], [[0, 0], [1, 1], [0, 1]]),
+)
+
+
+_ANGLE_FURNITURE = {"sofa", "corner", "armchair", "footstool", "officechair", "low", "bookcase", "cabinet", "table", "chair", "bed", "bunk", "bedside", "wardrobe", "drawers", "desk", "cot", "plant", "shoerack", "coatstand", "laundrybasket", "cattree", "littertray", "dressingtable", "sidetable", "standingmirror", "uprightpiano", "workbench", "toolchest"}
+_ANGLE_KINDS = {"none", "plain", "living", "dining", "bedroom", "kids", "study", "bath", "kitchen"}
+
+
+def _angled_furniture_points(item):
+    a,b,c,d = item["r"]
+    x,z = (a+c)/2,(b+d)/2
+    pts = [(a,b),(c,b),(c,d),(a,d)]
+    if item.get("turn",0) % 2:
+        pts = [(x+(p-x-q+z)/2**.5,z+(p-x+q-z)/2**.5) for p,q in pts]
+    return pts
+
+
+def _angled_furniture_fits(room, item, points):
+    if (item["kind"] not in _ANGLE_FURNITURE or any(item.get(k) for k in ("device","start","power_sensor"))
+            or item["kind"] in {"bed","desk"} and not item.get("undevice")):
+        return False
+    a,b,c,d=room["r"]
+    shape=[(a+(c-a)*x,b+(d-b)*z) for x,z in room["shape"]]
+    # All canonical triangles have positive winding.
+    for i,(x,z) in enumerate(shape):
+        u,v=shape[(i+1)%len(shape)]
+        dx,dz=u-x,v-z
+        if any(dx*(q-z)-dz*(p-x)<.05*(dx*dx+dz*dz)**.5-1e-7 for p,q in points):
+            return False
+    return True
+
+
+def _valid_angled_layout(rooms, openings, stairs, items, places):
+    shaped = [room for room in rooms if room.get("angle_pair")]
+    if not shaped:
+        return True
+    ids = {room["id"] for room in shaped}
+    floors = {room["f"] for room in shaped}
+    if any(room["kind"] not in _ANGLE_KINDS or not room.get("own") or room.get("out") or room.get("of")
+           or room.get("area") or room.get("hub") or room.get("turn") for room in shaped):
+        return False
+    if any(stair["f"] in floors or stair["f"]+1 in floors for stair in stairs) or any(
+            room["f"] in floors and room["kind"] == "well" for room in rooms):
+        return False
+    if any(opening["room"] in ids for opening in openings):
+        return False
+    if any(place["room"] in ids or any(spot["room"] in ids for spot in place.get("also", []))
+           for place in places.values()):
+        return False
+
+    def overlap(a, b):
+        return all(min(a[i + 2], b[i + 2]) - max(a[i], b[i]) > 1e-7 for i in (0, 1))
+
+    for group in {room["angle_pair"] for room in shaped}:
+        pair = [room for room in shaped if room["angle_pair"] == group]
+        if len(pair) != 2 or not any(r["id"] == group for r in pair) or pair[0]["r"] != pair[1]["r"] or pair[0]["f"] != pair[1]["f"]:
+            return False
+        if not any(all(any(room.get("shape") == shape for room in pair) for shape in option)
+                   for option in _DIAGONAL_SHAPES):
+            return False
+        rectangle, floor = pair[0]["r"], pair[0]["f"]
+        for item in items:
+            if item["f"] != floor:
+                continue
+            points = _angled_furniture_points(item)
+            bounds = [min(p[0] for p in points), min(p[1] for p in points),
+                      max(p[0] for p in points), max(p[1] for p in points)]
+            if overlap(rectangle, bounds) and not any(_angled_furniture_fits(r,item,points) for r in pair):
+                return False
+
+    # Other existing rectangular rooms on the affected floor must not overlap
+    # a diagonal pair or each other. A pair counts as a single envelope.
+    for floor in floors:
+        envelope = [r for r in rooms if r["f"] == floor and not r.get("out")]
+        distinct = []
+        for room in envelope:
+            if room.get("angle_pair") and any(r.get("angle_pair") == room["angle_pair"] for r in distinct):
+                continue
+            distinct.append(room)
+        if any(overlap(a["r"], b["r"]) for i, a in enumerate(distinct) for b in distinct[i+1:]):
+            return False
+        # Preserve actual cardinal opening offsets. On an affected floor an
+        # opening may not span a junction between two canonical wall runs.
+        edges = []
+        for room in envelope:
+            a,b,c,d = room["r"]
+            points = [[a+(c-a)*x,b+(d-b)*z] for x,z in room.get("shape", [[0,0],[1,0],[1,1],[0,1]])]
+            for i,p in enumerate(points):
+                q=points[(i+1)%len(points)]
+                if abs(p[0]-q[0])<1e-7:
+                    edges.append((1,p[0],min(p[1],q[1]),max(p[1],q[1]),room))
+                elif abs(p[1]-q[1])<1e-7:
+                    edges.append((0,p[1],min(p[0],q[0]),max(p[0],q[0]),room))
+        by_id={r["id"]:r for r in envelope}
+        holes=[]
+        for opening in openings:
+            host=by_id.get(opening["room"])
+            if host is None:
+                continue
+            side=opening["side"]
+            axis=0 if side in ("N","S") else 1
+            r=host["r"]
+            at=r[axis]+(r[axis+2]-r[axis])*opening["at"]
+            k=r[{"N":1,"E":2,"S":3,"W":0}[side]]
+            cuts=sorted({v for ax,off,a,b,_ in edges if ax==axis and abs(off-k)<1e-7 for v in (a,b)})
+            lo,hi=at-opening["w"]/2,at+opening["w"]/2
+            runs=[]
+            for a,b in zip(cuts,cuts[1:]):
+                if a+.05>lo+1e-7 or hi>b-.05+1e-7:
+                    continue
+                owners=[r0 for ax,off,start,end,r0 in edges if ax==axis and abs(off-k)<1e-7 and start<=a+1e-7 and end>=b-1e-7]
+                if host not in owners or len(owners)>2:
+                    continue
+                if len(owners)==2 and (owners[0].get("of") or owners[0]["id"])==(owners[1].get("of") or owners[1]["id"]):
+                    continue  # a joined room boundary is not a physical wall
+                runs.append((a,b))
+            if not runs or any(ax==axis and abs(off-k)<1e-7 and min(hi,b)-max(lo,a)>1e-7 for ax,off,a,b in holes):
+                return False
+            holes.append((axis,k,lo,hi))
+    return True
+
+
 def clean_plan(plan: dict[str, Any], *, validate_outline: bool = True) -> dict[str, Any]:
     """A layout as it is kept: only its own fields, each checked, so a bad one can't stop the view from drawing."""
     wrong = ValueError("That isn’t a house layout.")
@@ -283,6 +410,15 @@ def clean_plan(plan: dict[str, Any], *, validate_outline: bool = True) -> dict[s
                 room[flag] = 1
         if row.get("of"):
             room["of"] = row["of"]
+        if row.get("angle_pair") is not None:
+            pair = row["angle_pair"]
+            shape = row.get("shape")
+            if room.get("out") or not isinstance(pair, str) or not _PLAN_ID.fullmatch(pair) or not isinstance(shape, list):
+                raise wrong
+            if not any(shape == triangle for option in _DIAGONAL_SHAPES for triangle in option):
+                raise wrong
+            room["angle_pair"] = pair
+            room["shape"] = [[number(v, 0, 1) for v in p] for p in shape]
         if room.get("out"):  # a garden's own shape, its corners as fractions of its box, and how high its ground is
             if row.get("shape"):
                 shape = row["shape"]
@@ -495,6 +631,8 @@ def clean_plan(plan: dict[str, Any], *, validate_outline: bool = True) -> dict[s
                 places[entity_id]["lenses"] = one_of(place["lenses"], ("above", "beside"))
                 for key, (low, high) in _SECOND.items():
                     places[entity_id][key] = number(place.get(key), low, high)
+    if not _valid_angled_layout(rooms, openings, stairs, items, places):
+        raise wrong
     kept = {"floors": floors, "rooms": rooms, "openings": openings, "stairs": stairs, "items": items, "places": places}
     hidden = plan.get("hidden") or []  # lights, devices and cameras left out of the house
     if not isinstance(hidden, list) or len(hidden) > 400 or not all(isinstance(i, str) and _HIDE.match(i) for i in hidden):

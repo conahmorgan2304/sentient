@@ -2021,5 +2021,14 @@
  "Slope direction": "Hướng dốc",
  "Flat ground": "Mặt đất bằng phẳng",
  "Height at far edge (m)": "Độ cao ở mép đối diện (m)",
- "The existing ground height is the left or front edge. Set the height at the opposite edge.": "Độ cao hiện tại của mặt đất áp dụng cho mép trái hoặc mép trước. Đặt độ cao ở mép đối diện."
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "Độ cao hiện tại của mặt đất áp dụng cho mép trái hoặc mép trước. Đặt độ cao ở mép đối diện.",
+ "Split diagonally (top right to bottom left)": "Chia theo đường chéo (từ trên phải xuống dưới trái)",
+ "Split diagonally (top left to bottom right)": "Chia theo đường chéo (từ trên trái xuống dưới phải)",
+ "Removing it keeps the original room.": "Khi xóa vách ngăn, phòng ban đầu được giữ lại.",
+ "Remove angled partition": "Xóa vách ngăn chéo",
+ "Split an empty, unmapped room into two triangular rooms.": "Chia một phòng trống chưa liên kết thành hai phòng hình tam giác.",
+ "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Các phòng có tường chéo vẫn chưa được liên kết. Hãy xóa vách ngăn trước khi chỉnh sửa tường hoặc thiết bị cố định.",
+ "Place unlinked furniture precisely inside the selected triangle.": "Đặt đồ nội thất không liên kết chính xác trong tam giác đã chọn.",
+ "Furnish this room": "Bố trí nội thất phòng này",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Đã sửa lỗi các đường viền nội thất màu lơ đôi lúc nhìn xuyên qua tường của ngôi nhà 3D khi đóng, nhất là trên màn hình nhỏ, mà không thay đổi phạm vi quan sát của camera, đường viền ngoại thất hay vật liệu."
 }

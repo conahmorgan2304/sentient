@@ -2810,5 +2810,7 @@
  "Tracked devices today": "Sledovaná zařízení dnes",
  "Select equipment to see its details.": "Vyberte zařízení a zobrazte jeho podrobnosti.",
  "Technical equipment": "Technické vybavení",
- "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "3D dům získává nové objekty, svažité zahrady, údaje o zařízeních a karty podlaží. Přehled energie nově ukazuje hodnoty sítě, baterií a stav příkonu spotřebičů."
+ "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "3D dům získává nové objekty, svažité zahrady, údaje o zařízeních a karty podlaží. Přehled energie nově ukazuje hodnoty sítě, baterií a stav příkonu spotřebičů.",
+ "Split an empty, unmapped room into two triangular rooms with a real diagonal wall and arrange unlinked furniture inside them. Other wall and fitting edits stay locked until the partition is removed.": "Rozdělte prázdnou nepřiřazenou místnost na dvě trojúhelníkové místnosti se skutečnou diagonální stěnou a uspořádejte v nich nepřipojený nábytek. Ostatní úpravy stěn a vybavení zůstanou zamčené, dokud neodstraníte příčku.",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Opraveno občasné prosvítání tyrkysových vnitřních obrysů skrz zavřené stěny 3D domu, zejména na menších obrazovkách, beze změn pokrytí kamer, vnějších obrysů nebo materiálů."
 }

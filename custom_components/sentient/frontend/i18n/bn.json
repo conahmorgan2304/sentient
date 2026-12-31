@@ -2021,5 +2021,14 @@
  "Slope direction": "ঢালের দিক",
  "Flat ground": "সমতল ভূমি",
  "Height at far edge (m)": "দূরের প্রান্তের উচ্চতা (মি)",
- "The existing ground height is the left or front edge. Set the height at the opposite edge.": "বর্তমান ভূমির উচ্চতা বাম বা সামনের প্রান্তের জন্য প্রযোজ্য। বিপরীত প্রান্তের উচ্চতা নির্ধারণ করুন।"
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "বর্তমান ভূমির উচ্চতা বাম বা সামনের প্রান্তের জন্য প্রযোজ্য। বিপরীত প্রান্তের উচ্চতা নির্ধারণ করুন।",
+ "Split diagonally (top right to bottom left)": "তির্যকভাবে ভাগ করুন (উপরের ডান থেকে নিচের বাম)",
+ "Split diagonally (top left to bottom right)": "তির্যকভাবে ভাগ করুন (উপরের বাম থেকে নিচের ডান)",
+ "Removing it keeps the original room.": "এটি সরালে মূল ঘরটি বজায় থাকবে।",
+ "Remove angled partition": "তির্যক বিভাজক সরান",
+ "Split an empty, unmapped room into two triangular rooms.": "একটি খালি, সংযোগহীন ঘরকে দুটি ত্রিভুজাকার ঘরে ভাগ করুন।",
+ "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "তির্যক দেয়ালের ঘরগুলো সংযোগহীন থাকবে। দেয়াল বা স্থায়ী সরঞ্জাম সম্পাদনার আগে বিভাজকটি সরান।",
+ "Place unlinked furniture precisely inside the selected triangle.": "নির্বাচিত ত্রিভুজের ভিতরে সংযোগহীন আসবাবপত্র সঠিকভাবে রাখুন।",
+ "Furnish this room": "এই ঘরটি সাজান",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "বন্ধ 3D বাড়ির দেয়ালের মধ্য দিয়ে মাঝে মাঝে সায়ান অভ্যন্তরীণ রেখা দেখা যাওয়ার সমস্যা ঠিক করা হয়েছে, বিশেষ করে ছোট পর্দায়; ক্যামেরার কভারেজ, বাইরের রেখা বা উপকরণ অপরিবর্তিত রয়েছে।"
 }

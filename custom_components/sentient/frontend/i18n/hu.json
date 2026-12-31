@@ -2021,5 +2021,14 @@
  "Slope direction": "Lejtés iránya",
  "Flat ground": "Sík terep",
  "Height at far edge (m)": "Magasság a szemközti peremen (m)",
- "The existing ground height is the left or front edge. Set the height at the opposite edge.": "A meglévő terepmagasság a bal vagy az elülső peremre vonatkozik. Állítsa be a szemközti perem magasságát."
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "A meglévő terepmagasság a bal vagy az elülső peremre vonatkozik. Állítsa be a szemközti perem magasságát.",
+ "Split diagonally (top right to bottom left)": "Átlós felosztás (jobb felsőtől bal alsóig)",
+ "Split diagonally (top left to bottom right)": "Átlós felosztás (bal felsőtől jobb alsóig)",
+ "Removing it keeps the original room.": "Eltávolításakor megmarad az eredeti helyiség.",
+ "Remove angled partition": "Ferde válaszfal eltávolítása",
+ "Split an empty, unmapped room into two triangular rooms.": "Ossz két háromszög alakú helyiségre egy üres, hozzá nem rendelt helyiséget.",
+ "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "A ferde falú helyiségek hozzárendelés nélkül maradnak. A falak vagy rögzített szerelvények szerkesztése előtt távolítsd el a válaszfalat.",
+ "Place unlinked furniture precisely inside the selected triangle.": "Helyezz el nem kapcsolt bútorokat pontosan a kiválasztott háromszögön belül.",
+ "Furnish this room": "Helyiség berendezése",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Javítva a zárt 3D-s ház falain időnként átütő ciánkék belső körvonalak hibája, különösen kisebb képernyőkön, a kameralefedettség, a külső körvonalak és az anyagok módosítása nélkül."
 }

@@ -1182,3 +1182,54 @@ def test_room_status_exclusions_are_light_only_and_permission_filtered():
     for invalid in ("light.island", ["switch.kettle"], ["light.X"], [None], ["light.a"] * 401):
         with pytest.raises(ValueError):
             clean_plan({**HOUSE_PLAN, "room_status_excluded": invalid})
+
+
+
+def test_constrained_diagonal_room_pair_persists_and_rejects_unsupported_geometry():
+    a = {"id": "a", "name": "A", "f": 0, "r": [0, 0, 4, 4], "kind": "none", "own": 1,
+         "angle_pair": "a", "shape": [[0, 0], [1, 0], [0, 1]]}
+    b = {**a, "id": "b", "name": "B", "shape": [[1, 0], [1, 1], [0, 1]]}
+    other = {"id": "hall", "name": "Hall", "f": 0, "r": [4, 0, 6, 4], "kind": "none"}
+    plan = {"floors": [{"id": "g", "name": "Ground"}], "rooms": [a, b, other], "openings": [],
+            "stairs": [], "items": [], "places": {}}
+    assert clean_plan(plan) == plan
+    assert clean_plan(plan, validate_outline=False) == plan
+    assert clean_plan(HOUSE_PLAN) == HOUSE_PLAN
+    for invalid in (
+        {**plan, "rooms": [a, other]},
+        {**plan, "rooms": [a, {**b, "area": "bedroom"}, other]},
+        {**plan, "rooms": [a, {**b, "shape": a["shape"]}, other]},
+        {**plan, "rooms": [a, b, {**other, "r": [3, 0, 6, 4]}]},
+        {**plan, "openings": [{"id": "door", "name": "Door", "room": "a", "side": "N", "at": .5, "w": 1, "door": 1}]},
+        {**plan, "items": [{"id": "chair", "kind": "chair", "f": 0, "r": [1, 1, 2, 2]}]},
+        {**plan, "stairs": [{"id": "stairs", "f": 0, "r": [4, 1, 5, 3], "up": "N"}]},
+        {**plan, "places": {"light.kitchen": {"room": "a", "p": [.5, .5]}}},
+    ):
+        with pytest.raises(ValueError):
+            clean_plan(invalid)
+    ordinary = {**plan, "openings": [{"id": "door", "name": "Door", "room": "hall", "side": "E", "at": .5, "w": 1, "door": 1}],
+                "items": [{"id": "chair", "kind": "chair", "f": 0, "r": [4.5, 1, 5, 2]}]}
+    assert clean_plan(ordinary) == ordinary
+    with pytest.raises(ValueError):
+        clean_plan({**ordinary, "openings": ordinary["openings"] + [{**ordinary["openings"][0], "id": "duplicate"}]})
+
+
+def test_angled_ordinary_rooms_accept_only_contained_unlinked_furniture():
+    a={"id":"a","name":"Study","f":0,"r":[0,0,4,4],"kind":"study","own":1,
+       "angle_pair":"a","shape":[[0,0],[1,0],[0,1]]}
+    b={**a,"id":"b","name":"Study 2","shape":[[1,0],[1,1],[0,1]]}
+    chair={"id":"chair","kind":"chair","f":0,"r":[.6,.6,1.2,1.2],"turn":1,"undevice":1}
+    plan={"floors":[{"id":"f","name":"Ground"}],"rooms":[a,b],"items":[chair],
+          "openings":[],"stairs":[],"places":{}}
+    assert clean_plan(plan)==plan
+    for row in (
+        {**chair,"r":[1.6,1.6,2.4,2.4]}, # crosses diagonal
+        {**chair,"r":[.01,.5,.6,1.1],"turn":0}, # touches physical wall
+        {**chair,"device":"switch.chair"},
+        {**chair,"power_sensor":"sensor.energy"},
+        {**chair,"kind":"bed","undevice":0},
+        {**chair,"kind":"tv"},
+    ):
+        with pytest.raises(ValueError):
+            clean_plan({**plan,"items":[row]})
+    assert clean_plan({**plan,"items":[{**chair,"r":[2.7,2.7,3.3,3.3]}]})["items"][0]["id"]=="chair"

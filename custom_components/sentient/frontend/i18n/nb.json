@@ -2021,5 +2021,14 @@
  "Slope direction": "Hellingsretning",
  "Flat ground": "Flatt terreng",
  "Height at far edge (m)": "Høyde ved motsatt kant (m)",
- "The existing ground height is the left or front edge. Set the height at the opposite edge.": "Den eksisterende terrenghøyden gjelder venstre eller fremre kant. Angi høyden ved den motsatte kanten."
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "Den eksisterende terrenghøyden gjelder venstre eller fremre kant. Angi høyden ved den motsatte kanten.",
+ "Split diagonally (top right to bottom left)": "Del diagonalt (øverst til høyre til nederst til venstre)",
+ "Split diagonally (top left to bottom right)": "Del diagonalt (øverst til venstre til nederst til høyre)",
+ "Removing it keeps the original room.": "Hvis den fjernes, beholdes det opprinnelige rommet.",
+ "Remove angled partition": "Fjern skrå skillevegg",
+ "Split an empty, unmapped room into two triangular rooms.": "Del et tomt rom uten tilknytning i to trekantede rom.",
+ "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Rom med skrå vegger forblir uten tilknytning. Fjern skilleveggen før du redigerer vegger eller fast inventar.",
+ "Place unlinked furniture precisely inside the selected triangle.": "Plasser ikke-tilknyttede møbler presist inne i den valgte trekanten.",
+ "Furnish this room": "Innred dette rommet",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Rettet periodiske cyanblå innvendige konturer som syntes gjennom veggene i det lukkede 3D-huset, særlig på mindre skjermer, uten å endre kameradekning, utvendige konturer eller materialer."
 }

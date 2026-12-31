@@ -2021,5 +2021,14 @@
  "Slope direction": "כיוון השיפוע",
  "Flat ground": "קרקע מישורית",
  "Height at far edge (m)": "גובה בקצה המרוחק (מ׳)",
- "The existing ground height is the left or front edge. Set the height at the opposite edge.": "גובה הקרקע הקיים מתייחס לקצה השמאלי או הקדמי. הגדירו את הגובה בקצה הנגדי."
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "גובה הקרקע הקיים מתייחס לקצה השמאלי או הקדמי. הגדירו את הגובה בקצה הנגדי.",
+ "Split diagonally (top right to bottom left)": "פיצול באלכסון (מימין למעלה לשמאל למטה)",
+ "Split diagonally (top left to bottom right)": "פיצול באלכסון (משמאל למעלה לימין למטה)",
+ "Removing it keeps the original room.": "הסרתה משאירה את החדר המקורי.",
+ "Remove angled partition": "הסרת מחיצה אלכסונית",
+ "Split an empty, unmapped room into two triangular rooms.": "פצלו חדר ריק וללא שיוך לשני חדרים משולשים.",
+ "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "חדרים עם קירות אלכסוניים נשארים ללא שיוך. הסירו את המחיצה לפני עריכת קירות או מתקנים קבועים.",
+ "Place unlinked furniture precisely inside the selected triangle.": "מקמו רהיטים לא מקושרים בדיוק בתוך המשולש שנבחר.",
+ "Furnish this room": "ריהוט חדר זה",
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "תוקנה הופעה לסירוגין של קווי מתאר פנימיים בצבע ציאן דרך קירות הבית התלת־ממדי הסגור, במיוחד במסכים קטנים יותר, ללא שינוי בכיסוי המצלמות, בקווי המתאר החיצוניים או בחומרים."
 }
