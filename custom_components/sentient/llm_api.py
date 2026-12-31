@@ -4934,9 +4934,10 @@ class SentientAPI(llm.API):
             from .room_trackers import prompt_line
             from .whereabouts import prompt_line as who_where_line
 
-            if fused := who_where_line(self.hass, rt):  # "Know who's where" replaces the plain tracker line
+            if fused := who_where_line(self.hass, rt):
                 lines.append(fused)
-            elif tracked := prompt_line(self.hass, opts):
+            # Kept beside "who's where": that names people, and "where's my phone?" needs the phone's own room
+            if tracked := prompt_line(self.hass, opts):
                 lines.append(tracked)
         from .room_memory import lines as room_memory_lines
 

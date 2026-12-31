@@ -251,4 +251,8 @@ def test_a_policy_refusal_is_not_a_fault_when_the_answer_is_right():
     tools = ["sentient_evidence", "sentient_history"]
     assert test._grade(q, right, "At 2:54.", tools, [refused, history], False)[2] == "correct"
     assert test._grade(q, wrong, "At 4:10.", tools, [refused, history], False)[2] == "tool_error"
-    assert test._grade(q, right, "At 2:54.", tools, [broken, history], False)[2] == "tool_error"
+    # 31 Dec, Conah: a right answer found on a second try is right; the failed lookup still shows
+    right_after, _, outcome, errors = test._grade(q, right, "At 2:54.", tools, [broken, history], False)
+    assert right_after and outcome == "correct_after_retry" and errors == {"sentient_evidence": "tool_failed"}
+    assert test._grade(q, right, "At 2:54.", tools, [broken], False)[2] == "tool_error"
+    assert test._grade(q, right, "At 2:54.", tools, [history, broken], False)[2] == "tool_error"

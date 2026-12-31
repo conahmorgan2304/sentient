@@ -170,6 +170,19 @@ async def test_the_voice_and_the_self_test_know_where_the_phone_is(hass: HomeAss
     assert "Room trackers" not in await prompt()
 
 
+async def test_whos_where_does_not_hide_where_the_phone_is(hass: HomeAssistant, freezer) -> None:
+    """31 Dec, live: "Know who's where" replaced the phone's line, so the voice searched the exposed devices for
+    "Conah's phone Area", failed, and fetched the whole house to answer."""
+    from homeassistant.helpers import llm
+
+    entry, ids, _ = await _house(hass, freezer, who_where=True)
+    hass.states.async_set(PHONE, "Kitchen", {"area_id": ids["Kitchen"], "friendly_name": "My phone Area"})
+    hass.states.async_set("person.alex", "home", {"friendly_name": "Alex"})
+    prompt = (await llm.async_get_api(hass, DOMAIN, llm.LLMContext(platform="t", context=None, language="en",
+                                                                   assistant=None, device_id=None))).api_prompt
+    assert "Who's where" in prompt and "My phone: Kitchen" in prompt
+
+
 async def test_the_self_test_accepts_a_room_the_tracker_gave_while_it_was_asked(hass: HomeAssistant, freezer) -> None:
     """10 Dec 03:25: the phone read Bedroom, hallway, Bedroom within five seconds. The question was built on
     Bedroom, the voice read the hallway in between and was marked wrong, although it had said what the tracker said."""

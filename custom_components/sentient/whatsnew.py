@@ -15,6 +15,10 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.47.6": [
+        "The self-test now counts a right answer found on a second try as right, and still shows which lookup failed.",
+        "With Know who's where on, asking where a phone is answers faster, and the self-test no longer misreads times such as nine twenty-seven.",
+    ],
     "2.47.5": [
         "When a lookup fails during the self-test, Sentient now records what kind of error it was.",
     ],

@@ -12,6 +12,9 @@ from custom_components.sentient.selftest import spoken_times
     ("It closed at thirteen forty-five.", 13, 45),
     ("It closed at seven ten this evening.", 19, 10),
     ("It's eight thirteen.", 20, 13),
+    ("It's nine twenty-seven.", 21, 27),
+    ("It's eight twenty three.", 20, 23),
+    ("It's twelve twenty.", 0, 20),
 ])
 def test_spoken_times_after_noon(said, hour, minute):
     assert spoken_times(said) == [hour % 12 * 60 + minute]
