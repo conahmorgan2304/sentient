@@ -1118,7 +1118,8 @@
           "digest_time": "Günlük özet",
           "morning_briefing": "Birisi ilk geldiğinde brifing vermek",
           "morning_briefing_areas": "Sabah brifing odaları",
-          "morning_briefing_quiet": "Sakin saatlerde sabah brifingi"
+          "morning_briefing_quiet": "Sakin saatlerde sabah brifingi",
+          "morning_briefing_tracker": "Sabah brifingi alıcısının takipçisi"
         },
         "data_description": {
           "briefings": "Kapalı düğmeyi, ses aracını ve hizmeti kapatır.",
@@ -1130,7 +1131,8 @@
           "digest_time": "İsteğe bağlı: Yapay zeka günde bir kez zaman çizelgesini birkaç cümleyle özetliyor. Zaman çizelgesine (ve seçilirse telefonlara) gider. Konuşulmadı.",
           "morning_briefing": "Günde bir kez, öğleden önce, ev onları görür görmez birisinin bulunduğu odada (ya da bu olmadan, sessiz saatlerin bitiminden sonra ilk kez birisi hareket ettiğinde).",
           "morning_briefing_areas": "İsteğe bağlı: Bu sesi yalnızca sabahları birisi bu odalardan birine ilk kez geldiğinde odanın hoparlöründen verin — kalkın, yıkanın ve giyinin, ardından mutfakta veya oturma odasında dinleyin. Boş: nerede olurlarsa olsunlar.",
-          "morning_briefing_quiet": "Kapalı: Sessiz saatlerin bitiminden önce ayağa kalkan biri brifingi, brifing bittiğinde, ilk kez hareket ederken görüldüğünde alır (eğer seçilmişse, sabah brifing odalarında) ve gece boyunca saklanan her şey bunun içine katlanır. Açık: Sessiz saatlerde bile, görüldükleri anda yalnızca o odanın hoparlöründen verilir."
+          "morning_briefing_quiet": "Kapalı: Sessiz saatlerin bitiminden önce ayağa kalkan biri brifingi, brifing bittiğinde, ilk kez hareket ederken görüldüğünde alır (eğer seçilmişse, sabah brifing odalarında) ve gece boyunca saklanan her şey bunun içine katlanır. Açık: Sessiz saatlerde bile, görüldükleri anda yalnızca o odanın hoparlöründen verilir.",
+          "morning_briefing_tracker": "İsteğe bağlı: hedef alıcının yapılandırılmış oda takip cihazını seçin. Otomatik sabah özeti, başka bir bilinen odadan orada yakın zamanda etkinlik olan uygun bir odaya gerçek bir geçişi bekler. Takip cihazı telefonu veya etiketi belirtir, kimin orada olduğunu kanıtlamaz. Boş: evin normal özeti."
         }
       }
     },

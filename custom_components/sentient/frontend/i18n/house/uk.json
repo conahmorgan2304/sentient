@@ -1,4 +1,5 @@
 {
+ "An optional recipient room tracker keeps automatic morning briefings to one nearby speaker, only after a fresh phone or tag room entry corroborated by room activity. Manual briefings remain available.": "Необов’язкове відстеження кімнати одержувача обмежує автоматичні ранкові зведення одним найближчим динаміком лише після нещодавнього входу телефона або мітки до кімнати, підтвердженого активністю в ній. Ручні зведення залишаються доступними.",
  "Find in layout": "Знайти на плані",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "Запитання про історію охоплюють лише запитаний період і розпізнають назви температур кімнат без повторної спроби.",
  "Items can cross joined parts of the same garden at the same height.": "Предмети можуть розташовуватися на з’єднаних частинах одного саду однакової висоти.",

@@ -562,3 +562,175 @@ async def test_real_exact_tidy_preserves_dismissed_and_pinned_pairs_with_origina
     assert store.get(first.id) is first and store.get(copies[0].id) is copies[0]
     assert store.get(pinned.id) is pinned and store.get(pinned_copy.id) is pinned_copy
     assert len(store.items)==6
+
+async def _personal_briefing_setup(hass, freezer):
+    from homeassistant.helpers import area_registry as ar, entity_registry as er
+    from homeassistant.util import dt as dt_util
+
+    freezer.move_to(dt_util.as_utc(dt_util.now().replace(hour=8, minute=10)))
+    rooms = ar.async_get(hass)
+    kitchen = rooms.async_create("Kitchen")
+    lounge = rooms.async_create("Living room")
+    reg = er.async_get(hass)
+    for eid, area in (("assist_satellite.kitchen", kitchen), ("assist_satellite.lounge", lounge),
+                      ("binary_sensor.kitchen_motion", kitchen), ("binary_sensor.lounge_motion", lounge)):
+        domain, object_id = eid.split(".")
+        row = reg.async_get_or_create(domain, "test", object_id, suggested_object_id=object_id)
+        reg.async_update_entity(row.entity_id, area_id=area.id)
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN, data={
+        **OPTIONS, "speakers": ["assist_satellite.kitchen", "assist_satellite.lounge"],
+        "morning_briefing": True, "morning_briefing_areas": [kitchen.id],
+        "room_tracking": True, "room_trackers": ["sensor.person_a_room", "sensor.person_b_room"],
+        "morning_briefing_tracker": "sensor.person_a_room", "all_occupied": True})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    hass.states.async_set("assist_satellite.kitchen", "idle")
+    hass.states.async_set("assist_satellite.lounge", "idle")
+    for eid in ("binary_sensor.kitchen_motion", "binary_sensor.lounge_motion"):
+        hass.states.async_set(eid, "off", {"device_class": "motion"})
+    hass.states.async_set("sensor.person_a_room", "Living room", {"area_id": lounge.id})
+    hass.states.async_set("sensor.person_b_room", "Kitchen", {"area_id": kitchen.id})
+    await hass.async_block_till_done()
+    return entry.runtime_data, kitchen, lounge
+
+
+async def test_personal_morning_briefing_requires_selected_tracker_and_same_room(hass, freezer):
+    """An unrelated household member cannot trigger a personal briefing."""
+    from custom_components.sentient.sleep import EVENT_SLEEP
+
+    rt, kitchen, lounge = await _personal_briefing_setup(hass, freezer)
+    calls = _ai(hass, "Morning. It's raining.")
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    hass.states.async_set("binary_sensor.kitchen_motion", "on", {"device_class": "motion"})
+    hass.bus.async_fire(EVENT_SLEEP, {"asleep": False})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert not said and not calls
+    hass.states.async_set("sensor.person_a_room", "unavailable", {"area_id": kitchen.id})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert not said and not calls
+    hass.states.async_set("sensor.person_a_room", "Kitchen", {"area_id": kitchen.id})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert not said and not calls  # reconnect is not entry
+    # Partner motion while our tag is stationary must not trigger it.
+    for _ in range(2):
+        hass.states.async_set("binary_sensor.kitchen_motion", "off", {"device_class": "motion"})
+        hass.states.async_set("binary_sensor.kitchen_motion", "on", {"device_class": "motion"})
+        await hass.async_block_till_done(wait_background_tasks=True)
+    assert not said and not calls
+    hass.states.async_set("sensor.person_a_room", "Living room", {"area_id": lounge.id})
+    hass.states.async_set("sensor.person_a_room", "Kitchen", {"area_id": kitchen.id})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert len(said) == 1 and said[0].data["entity_id"] == ["assist_satellite.kitchen"]
+    hass.states.async_set("binary_sensor.kitchen_motion", "off", {"device_class": "motion"})
+    hass.states.async_set("binary_sensor.kitchen_motion", "on", {"device_class": "motion"})
+    hass.states.async_set("binary_sensor.lounge_motion", "on", {"device_class": "motion"})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert len(said) == 1
+
+
+async def test_personal_morning_briefing_stale_recipient_and_manual_service(hass, freezer):
+    from homeassistant.util import dt as dt_util
+
+    rt, kitchen, _lounge = await _personal_briefing_setup(hass, freezer)
+    calls = _ai(hass, "Morning. It's raining.")
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    hass.states.async_set("sensor.person_a_room", "Kitchen", {"area_id": kitchen.id})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    freezer.tick(timedelta(minutes=6))
+    hass.states.async_set("binary_sensor.kitchen_motion", "on", {"device_class": "motion"})
+    rt.upkeep._maybe_briefing(rt, dt_util.utcnow())
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert not said and not calls
+    rt.options["morning_briefing"] = False
+    await hass.services.async_call(DOMAIN, "briefing", {}, blocking=True, return_response=True)
+    assert said and calls  # manually requested briefings retain normal behaviour
+
+
+async def test_personal_morning_briefing_does_not_follow_recipient_during_generation(hass, freezer):
+    rt, kitchen, lounge = await _personal_briefing_setup(hass, freezer)
+    said = async_mock_service(hass, "assist_satellite", "announce")
+
+    async def generate(call):
+        hass.states.async_set("sensor.person_a_room", "Living room", {"area_id": lounge.id})
+        hass.states.async_set("binary_sensor.lounge_motion", "on", {"device_class": "motion"})
+        return {"data": "Morning. It's raining."}
+
+    hass.services.async_register("ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY)
+    hass.states.async_set("sensor.person_a_room", "Kitchen", {"area_id": kitchen.id})
+    hass.states.async_set("binary_sensor.kitchen_motion", "on", {"device_class": "motion"})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert not said
+
+async def test_personal_morning_briefing_disabled_while_generation_waits(hass, freezer):
+    rt, kitchen, _lounge = await _personal_briefing_setup(hass, freezer)
+    said = async_mock_service(hass, "assist_satellite", "announce")
+
+    async def generate(call):
+        rt.options["morning_briefing"] = False
+        return {"data": "Morning. It's raining."}
+
+    hass.services.async_register("ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY)
+    hass.states.async_set("sensor.person_a_room", "Kitchen", {"area_id": kitchen.id})
+    hass.states.async_set("binary_sensor.kitchen_motion", "on", {"device_class": "motion"})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert not said
+    assert not rt.upkeep._told and rt.upkeep._morning_day is None
+
+
+async def test_personal_morning_briefing_no_fallback_when_intended_speaker_unavailable(hass, freezer):
+    rt, kitchen, _lounge = await _personal_briefing_setup(hass, freezer)
+    said = async_mock_service(hass, "assist_satellite", "announce")
+
+    async def generate(call):
+        hass.states.async_set("assist_satellite.kitchen", "unavailable")
+        return {"data": "Morning. It's raining."}
+
+    hass.services.async_register("ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY)
+    hass.states.async_set("sensor.person_a_room", "Kitchen", {"area_id": kitchen.id})
+    hass.states.async_set("binary_sensor.kitchen_motion", "on", {"device_class": "motion"})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert not said and not rt.upkeep._told and rt.upkeep._morning_day is None
+
+async def test_personal_morning_entry_expires_even_if_tracker_keeps_reporting(hass, freezer):
+    rt, kitchen, lounge = await _personal_briefing_setup(hass, freezer)
+    calls = _ai(hass, "Morning. It's raining.")
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    hass.states.async_set("sensor.person_a_room", "Kitchen", {"area_id": kitchen.id})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    freezer.tick(timedelta(minutes=2))
+    # A continuous report is not a change of rooms.
+    hass.states.async_set("sensor.person_a_room", "Kitchen", {"area_id": kitchen.id, "rssi": -45})
+    hass.states.async_set("binary_sensor.kitchen_motion", "on", {"device_class": "motion"})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert not said and not calls
+    hass.states.async_set("binary_sensor.kitchen_motion", "off", {"device_class": "motion"})
+    freezer.tick(timedelta(minutes=2))
+    hass.states.async_set("sensor.person_a_room", "Living room", {"area_id": lounge.id})
+    hass.states.async_set("sensor.person_a_room", "Kitchen", {"area_id": kitchen.id})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert not said  # no new corroboration yet
+    hass.states.async_set("binary_sensor.kitchen_motion", "on", {"device_class": "motion"})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert len(said) == 1
+
+async def test_personal_morning_entry_after_restart_requires_new_room_transition(hass, freezer):
+    from homeassistant.util import dt as dt_util
+
+    rt, kitchen, lounge = await _personal_briefing_setup(hass, freezer)
+    hass.states.async_set("sensor.person_a_room", "Kitchen", {"area_id": kitchen.id})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    # Recreate the runtime's own start state; no candidate may survive a restart.
+    rt.upkeep.async_stop()
+    rt.upkeep.async_start()
+    await hass.async_block_till_done(wait_background_tasks=True)
+    calls = _ai(hass, "Morning. It's raining.")
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    hass.states.async_set("binary_sensor.kitchen_motion", "on", {"device_class": "motion"})
+    rt.upkeep._maybe_briefing(rt, dt_util.utcnow())
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert not said and not calls
+    hass.states.async_set("sensor.person_a_room", "Living room", {"area_id": lounge.id})
+    hass.states.async_set("sensor.person_a_room", "Kitchen", {"area_id": kitchen.id})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert len(said) == 1 and rt.upkeep._morning_day == dt_util.now().date().isoformat()

@@ -1118,7 +1118,8 @@
           "digest_time": "Resumen diario a las",
           "morning_briefing": "Resumen cuando se levante el primero",
           "morning_briefing_areas": "Habitaciones del resumen matutino",
-          "morning_briefing_quiet": "Resumen matutino en horas de silencio"
+          "morning_briefing_quiet": "Resumen matutino en horas de silencio",
+          "morning_briefing_tracker": "Rastreador del destinatario del informe matutino"
         },
         "data_description": {
           "briefings": "Desactivado: se desactivan el botón, la herramienta de voz y el servicio.",
@@ -1130,7 +1131,8 @@
           "digest_time": "Opcional: una vez al día, la IA resume la cronología en unas pocas frases. Se anota en la cronología (y se envía a los móviles si lo has elegido). No se dice en voz alta.",
           "morning_briefing": "Una vez al día antes del mediodía, en la habitación donde esté alguien, en cuanto la casa vea que se ha levantado (o, si no puede, la primera vez que alguien se mueva al terminar las horas de silencio).",
           "morning_briefing_areas": "Opcional: darlo solo la primera vez que alguien entre por la mañana en una de estas habitaciones, por el altavoz de esa habitación — te levantas, te duchas y te vistes, y luego lo oyes en la cocina o el salón. Vacío: dondequiera que esté.",
-          "morning_briefing_quiet": "Desactivado: quien se levante antes de que terminen las horas de silencio recibe el resumen cuando terminen, la primera vez que se le vea moverse (en las habitaciones del resumen matutino, si las has elegido), e incluye todo lo que se guardó durante la noche. Activado: se da en cuanto se le ve levantado, incluso en horas de silencio, solo por el altavoz de esa habitación."
+          "morning_briefing_quiet": "Desactivado: quien se levante antes de que terminen las horas de silencio recibe el resumen cuando terminen, la primera vez que se le vea moverse (en las habitaciones del resumen matutino, si las has elegido), e incluye todo lo que se guardó durante la noche. Activado: se da en cuanto se le ve levantado, incluso en horas de silencio, solo por el altavoz de esa habitación.",
+          "morning_briefing_tracker": "Opcional: elige el rastreador de habitación configurado para el destinatario previsto. El resumen matutino automático espera un cambio real desde otra habitación conocida a una habitación válida con actividad reciente. El rastreador indica el teléfono o la etiqueta, no demuestra quién está presente. Vacío: el resumen habitual del hogar."
         }
       }
     },

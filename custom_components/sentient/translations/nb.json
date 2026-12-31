@@ -1118,7 +1118,8 @@
           "digest_time": "Daglig fordøyelse kl",
           "morning_briefing": "Briefing når noen er først ute",
           "morning_briefing_areas": "Briefingrom om morgenen",
-          "morning_briefing_quiet": "Morgenbriefing i stille timer"
+          "morning_briefing_quiet": "Morgenbriefing i stille timer",
+          "morning_briefing_tracker": "Sporingsenhet for mottaker av morgenbriefing"
         },
         "data_description": {
           "briefings": "Av slår av knappen, taleverktøyet og tjenesten.",
@@ -1130,7 +1131,8 @@
           "digest_time": "Valgfritt: en gang om dagen oppsummerer AI tidslinjen i noen få setninger. Den går på tidslinjen (og til telefoner hvis valgt). Ikke talt.",
           "morning_briefing": "En gang om dagen før middag, i rommet noen er i, så snart huset ser dem opp og går (eller uten det, første gang noen flytter etter stille timer slutt).",
           "morning_briefing_areas": "Valgfritt: gi det bare første gang noen kommer inn i et av disse rommene om morgenen, på det rommets høyttaler — stå opp, vask og kle deg, og hør det på kjøkkenet eller stuen. Tomme: uansett hvor de er.",
-          "morning_briefing_quiet": "Av: noen som er på farten før stille timer slutter, får orienteringen når de er over, første gang de blir sett i bevegelse (i morgenbriefingrommene, hvis valgt), og alt som holdes over natten brettes inn i det. På: den gis så snart de blir sett opp, selv i stille timer, på akkurat det rommets høyttaler."
+          "morning_briefing_quiet": "Av: noen som er på farten før stille timer slutter, får orienteringen når de er over, første gang de blir sett i bevegelse (i morgenbriefingrommene, hvis valgt), og alt som holdes over natten brettes inn i det. På: den gis så snart de blir sett opp, selv i stille timer, på akkurat det rommets høyttaler.",
+          "morning_briefing_tracker": "Valgfritt: velg den tiltenkte mottakerens konfigurerte romsporer. Den automatiske morgenbriefingen venter på en reell overgang fra et annet kjent rom til et egnet rom med nylig aktivitet. Sporeren viser telefonen eller brikken, ikke bevis på hvem som er til stede. Tomt: husstandens vanlige briefing."
         }
       }
     },

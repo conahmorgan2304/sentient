@@ -1118,7 +1118,8 @@
           "digest_time": "Thông báo hàng ngày lúc",
           "morning_briefing": "Tóm tắt khi ai đó lần đầu tiên đến",
           "morning_briefing_areas": "Phòng họp buổi sáng",
-          "morning_briefing_quiet": "Cuộc họp buổi sáng trong giờ yên tĩnh"
+          "morning_briefing_quiet": "Cuộc họp buổi sáng trong giờ yên tĩnh",
+          "morning_briefing_tracker": "Thiết bị theo dõi người nhận bản tin buổi sáng"
         },
         "data_description": {
           "briefings": "Tắt tắt nút, công cụ thoại và dịch vụ.",
@@ -1130,7 +1131,8 @@
           "digest_time": "Tùy chọn: mỗi ngày một lần AI tóm tắt dòng thời gian trong một vài câu. Nó đi theo dòng thời gian (và đến điện thoại nếu được chọn). không nói.",
           "morning_briefing": "Mỗi ngày một lần, trước buổi trưa, trong phòng có người vào, ngay khi ngôi nhà nhìn thấy họ đi lại (hoặc nếu không có điều đó thì đó là lần đầu tiên có người di chuyển sau khi kết thúc giờ yên tĩnh).",
           "morning_briefing_areas": "Tùy chọn: chỉ đưa ra thông báo này khi có người lần đầu tiên bước vào một trong những phòng này vào buổi sáng, trên loa của phòng đó — thức dậy, tắm rửa và mặc quần áo, sau đó nghe thấy nó trong nhà bếp hoặc phòng khách. Trống rỗng: dù họ ở đâu.",
-          "morning_briefing_quiet": "Tắt: ai đó thức dậy trước khi kết thúc giờ yên tĩnh sẽ nhận được bản tóm tắt sau khi họ kết thúc, lần đầu tiên họ được nhìn thấy đang di chuyển (trong phòng họp buổi sáng, nếu được chọn) và mọi thứ được giữ qua đêm sẽ được gấp vào đó. Bật: nó được phát ngay khi họ xuất hiện, ngay cả trong những giờ yên tĩnh, chỉ trên loa của căn phòng đó."
+          "morning_briefing_quiet": "Tắt: ai đó thức dậy trước khi kết thúc giờ yên tĩnh sẽ nhận được bản tóm tắt sau khi họ kết thúc, lần đầu tiên họ được nhìn thấy đang di chuyển (trong phòng họp buổi sáng, nếu được chọn) và mọi thứ được giữ qua đêm sẽ được gấp vào đó. Bật: nó được phát ngay khi họ xuất hiện, ngay cả trong những giờ yên tĩnh, chỉ trên loa của căn phòng đó.",
+          "morning_briefing_tracker": "Không bắt buộc: chọn thiết bị theo dõi theo phòng đã cấu hình cho người nhận dự kiến. Bản tin sáng tự động chờ một lần chuyển thực sự từ một phòng đã biết khác sang phòng đủ điều kiện có hoạt động gần đây. Thiết bị theo dõi cho biết điện thoại hoặc thẻ, không chứng minh ai đang hiện diện. Để trống: bản tin thường lệ của gia đình."
         }
       }
     },

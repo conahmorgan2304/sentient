@@ -1118,7 +1118,8 @@
           "digest_time": "Synthèse quotidienne à",
           "morning_briefing": "Résumé quand quelqu'un se lève en premier",
           "morning_briefing_areas": "Pièces du résumé du matin",
-          "morning_briefing_quiet": "Briefing du matin pendant les heures calmes"
+          "morning_briefing_quiet": "Briefing du matin pendant les heures calmes",
+          "morning_briefing_tracker": "Suivi du destinataire du briefing du matin"
         },
         "data_description": {
           "briefings": "Désactivé coupe le bouton, l'outil vocal et le service.",
@@ -1130,7 +1131,8 @@
           "digest_time": "Facultatif : une fois par jour, l'IA résume la chronologie en quelques phrases. Cela va dans la chronologie (et sur les téléphones si choisis). Non dit à voix haute.",
           "morning_briefing": "Une fois par jour avant midi, dans la pièce où se trouve quelqu'un, dès que la maison le voit levé (ou, à défaut, la première fois que quelqu'un bouge après la fin des heures de silence).",
           "morning_briefing_areas": "Facultatif : ne le donner que la première fois que quelqu'un entre le matin dans l'une de ces pièces, sur le haut-parleur de cette pièce — se lever, se laver et s'habiller, puis l'écouter dans la cuisine ou le salon. Vide : là où la personne se trouve.",
-          "morning_briefing_quiet": "Désactivé : quelqu’un de levé avant la fin des heures calmes reçoit le briefing une fois celles-ci passées, dès qu’on le voit bouger (dans les pièces choisies pour le briefing du matin, s’il y en a), et ce qui a été gardé pendant la nuit y est intégré. Activé : il est donné dès qu’on le voit levé, même pendant les heures calmes, sur le seul haut-parleur de cette pièce."
+          "morning_briefing_quiet": "Désactivé : quelqu’un de levé avant la fin des heures calmes reçoit le briefing une fois celles-ci passées, dès qu’on le voit bouger (dans les pièces choisies pour le briefing du matin, s’il y en a), et ce qui a été gardé pendant la nuit y est intégré. Activé : il est donné dès qu’on le voit levé, même pendant les heures calmes, sur le seul haut-parleur de cette pièce.",
+          "morning_briefing_tracker": "Facultatif : choisissez le dispositif de suivi par pièce configuré pour le destinataire prévu. Le briefing matinal automatique attend un véritable passage d’une autre pièce connue à une pièce admissible où une activité récente a été détectée. Le suivi indique le téléphone ou le badge, sans prouver qui est présent. Vide : le briefing habituel du foyer."
         }
       }
     },

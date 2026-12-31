@@ -1118,7 +1118,8 @@
           "digest_time": "Daglig sammanfattning kl",
           "morning_briefing": "Briefing när någon är först ut",
           "morning_briefing_areas": "Informationsrum på morgonen",
-          "morning_briefing_quiet": "Morgongenomgång under lugna timmar"
+          "morning_briefing_quiet": "Morgongenomgång under lugna timmar",
+          "morning_briefing_tracker": "Spårningsenhet för mottagare av morgongenomgång"
         },
         "data_description": {
           "briefings": "Av stänger av knappen, röstverktyget och tjänsten.",
@@ -1130,7 +1131,8 @@
           "digest_time": "Valfritt: en gång om dagen sammanfattar AI tidslinjen i några få meningar. Det går på tidslinjen (och till telefoner om så väljs). Inte talat.",
           "morning_briefing": "En gång om dagen före middagstid, i rummet någon är i, så fort huset ser dem upp och går (eller, utan det, första gången någon flyttar efter tysta timmars slut).",
           "morning_briefing_areas": "Valfritt: ge det bara första gången någon kommer in i ett av dessa rum på morgonen, på rummets högtalare — gå upp, tvätta och klä på dig och hör det sedan i köket eller vardagsrummet. Tomma: var de än är.",
-          "morning_briefing_quiet": "Av: någon som är igång innan de tysta timmarna slutar får genomgången när de är över, första gången de ses röra sig (i morgongenomgångsrummen, om så väljs), och allt som hålls över natten viks in i det. På: den ges så snart de ses upp, även under tysta timmar, på just det rummets högtalare."
+          "morning_briefing_quiet": "Av: någon som är igång innan de tysta timmarna slutar får genomgången när de är över, första gången de ses röra sig (i morgongenomgångsrummen, om så väljs), och allt som hålls över natten viks in i det. På: den ges så snart de ses upp, även under tysta timmar, på just det rummets högtalare.",
+          "morning_briefing_tracker": "Valfritt: välj den avsedda mottagarens konfigurerade rumsspårare. Den automatiska morgonbriefingen väntar på en verklig övergång från ett annat känt rum till ett lämpligt rum med nylig aktivitet där. Spåraren visar telefonen eller taggen, inte bevis för vem som är närvarande. Tomt: hushållets vanliga briefing."
         }
       }
     },

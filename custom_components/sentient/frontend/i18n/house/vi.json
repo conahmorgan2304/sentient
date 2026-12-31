@@ -1,4 +1,5 @@
 {
+ "An optional recipient room tracker keeps automatic morning briefings to one nearby speaker, only after a fresh phone or tag room entry corroborated by room activity. Manual briefings remain available.": "Tính năng theo dõi phòng của người nhận không bắt buộc sẽ giới hạn bản tin buổi sáng tự động ở một loa gần đó, chỉ sau khi điện thoại hoặc thẻ vừa vào phòng và được xác nhận bằng hoạt động trong phòng. Bản tin thủ công vẫn khả dụng.",
  "Find in layout": "Tìm trong sơ đồ",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "Câu hỏi về lịch sử chỉ xét khoảng thời gian được yêu cầu và nhận ra tên nhiệt độ phòng mà không cần thử lại.",
  "Items can cross joined parts of the same garden at the same height.": "Đồ vật có thể nằm qua các phần nối liền của cùng một khu vườn ở cùng độ cao.",
