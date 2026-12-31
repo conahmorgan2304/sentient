@@ -173,6 +173,7 @@
  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.",
  "An identical recent historical video question can reuse a verified result when the recording bytes and provider still match.",
  "An interrupted 'forget' couldn't be finished yet; it will finish at the next restart, and nothing from that period can be saved meanwhile.",
+ "An optional recipient room tracker keeps automatic morning briefings to one nearby speaker, only after a fresh phone or tag room entry corroborated by room activity. Manual briefings remain available.",
  "An optional setting lets proactive remarks combine related changes from the same device without mixing unrelated news.",
  "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.",
  "And a thought from overnight: ",

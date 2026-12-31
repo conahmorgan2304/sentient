@@ -1,4 +1,5 @@
 {
+ "An optional recipient room tracker keeps automatic morning briefings to one nearby speaker, only after a fresh phone or tag room entry corroborated by room activity. Manual briefings remain available.": "प्राप्तकर्ता के कमरे का वैकल्पिक ट्रैकर स्वचालित सुबह की ब्रीफिंग को पास के एक स्पीकर तक सीमित रखता है, और वह भी तभी जब फ़ोन या टैग के हालिया कमरे में प्रवेश की पुष्टि कमरे की गतिविधि से हो। मैन्युअल ब्रीफिंग उपलब्ध रहती हैं।",
  "Find in layout": "लेआउट में खोजें",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "इतिहास के प्रश्न माँगी गई अवधि तक सीमित रहते हैं और दोबारा प्रयास किए बिना कमरे के तापमान के नाम पहचानते हैं।",
  "Items can cross joined parts of the same garden at the same height.": "समान ऊँचाई पर जुड़े एक ही बगीचे के हिस्सों में सामान फैलाकर रखा जा सकता है।",

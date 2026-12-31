@@ -1,4 +1,5 @@
 {
+ "An optional recipient room tracker keeps automatic morning briefings to one nearby speaker, only after a fresh phone or tag room entry corroborated by room activity. Manual briefings remain available.": "可选的接收者房间跟踪功能将自动晨间简报限制为在附近的一台扬声器播放，并且仅在检测到手机或标签最近进入房间且有房间内活动佐证时才播放。仍可手动播放简报。",
  "Find in layout": "在平面图中查找",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "历史查询严格使用请求的时间范围，并能识别房间温度名称，无需重试。",
  "Items can cross joined parts of the same garden at the same height.": "物品可以跨越同一花园中相连且高度相同的区域。",

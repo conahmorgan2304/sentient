@@ -1,4 +1,5 @@
 {
+ "An optional recipient room tracker keeps automatic morning briefings to one nearby speaker, only after a fresh phone or tag room entry corroborated by room activity. Manual briefings remain available.": "Opcjonalne śledzenie pomieszczenia odbiorcy ogranicza automatyczne poranne odprawy do jednego pobliskiego głośnika, ale tylko po wykryciu niedawnego wejścia telefonu lub znacznika do pomieszczenia i potwierdzeniu tego aktywnością w nim. Ręczne odprawy pozostają dostępne.",
  "Find in layout": "Znajdź na planie",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "Pytania o historię obejmują tylko żądany okres i rozpoznają nazwy temperatur pomieszczeń bez ponawiania próby.",
  "Items can cross joined parts of the same garden at the same height.": "Przedmioty mogą zajmować połączone części tego samego ogrodu na tej samej wysokości.",

@@ -1,4 +1,5 @@
 {
+ "An optional recipient room tracker keeps automatic morning briefings to one nearby speaker, only after a fresh phone or tag room entry corroborated by room activity. Manual briefings remain available.": "İsteğe bağlı alıcı odası takibi, otomatik sabah bilgilendirmelerini yalnızca telefon veya etiketin yakın zamanda odaya girdiği oda etkinliğiyle doğrulandıktan sonra yakındaki tek bir hoparlörle sınırlar. Manuel bilgilendirmeler kullanılabilir durumda kalır.",
  "Find in layout": "Planda bul",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "Geçmiş soruları istenen zaman aralığıyla sınırlı kalır ve oda sıcaklığı adlarını yeniden denemeden tanır.",
  "Items can cross joined parts of the same garden at the same height.": "Eşyalar aynı bahçenin aynı yükseklikteki birleşik bölümlerini aşabilir.",

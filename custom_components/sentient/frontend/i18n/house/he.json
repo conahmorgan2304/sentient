@@ -1,4 +1,5 @@
 {
+ "An optional recipient room tracker keeps automatic morning briefings to one nearby speaker, only after a fresh phone or tag room entry corroborated by room activity. Manual briefings remain available.": "מעקב אופציונלי אחר החדר של מקבל התדריך מגביל את תדריכי הבוקר האוטומטיים לרמקול אחד סמוך בלבד, ורק לאחר שכניסה חדשה של טלפון או תג לחדר אומתה באמצעות פעילות בחדר. תדריכים ידניים נשארים זמינים.",
  "Find in layout": "חיפוש בתוכנית",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "שאלות על ההיסטוריה מוגבלות לתקופה המבוקשת ומזהות שמות של טמפרטורת חדר ללא ניסיון נוסף.",
  "Items can cross joined parts of the same garden at the same height.": "פריטים יכולים להשתרע על פני חלקים מחוברים של אותה גינה באותו גובה.",

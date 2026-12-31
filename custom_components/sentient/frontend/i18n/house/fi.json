@@ -1,4 +1,5 @@
 {
+ "An optional recipient room tracker keeps automatic morning briefings to one nearby speaker, only after a fresh phone or tag room entry corroborated by room activity. Manual briefings remain available.": "Valinnainen vastaanottajan huoneen seuranta rajaa automaattiset aamukatsaukset yhteen lähellä olevaan kaiuttimeen vain silloin, kun puhelimen tai tunnisteen äskettäinen saapuminen huoneeseen on vahvistettu huoneen aktiivisuudella. Manuaaliset katsaukset ovat edelleen käytettävissä.",
  "Find in layout": "Etsi pohjapiirroksesta",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "Historiakysymykset pysyvät pyydetyllä aikavälillä ja tunnistavat huonelämpötilojen nimet ilman uutta yritystä.",
  "Items can cross joined parts of the same garden at the same height.": "Esineet voivat ulottua saman puutarhan yhteen liitettyjen, samankorkuisten osien yli.",

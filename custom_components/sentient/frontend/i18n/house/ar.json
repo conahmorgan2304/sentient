@@ -1,4 +1,5 @@
 {
+ "An optional recipient room tracker keeps automatic morning briefings to one nearby speaker, only after a fresh phone or tag room entry corroborated by room activity. Manual briefings remain available.": "يتيح متتبّع اختياري لغرفة المستلم حصر الإحاطات الصباحية التلقائية في مكبّر صوت قريب واحد، فقط بعد رصد دخول حديث للهاتف أو الوسم إلى الغرفة وتأكيده بنشاط داخلها. تظل الإحاطات اليدوية متاحة.",
  "Find in layout": "البحث في المخطط",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "تلتزم أسئلة السجل بالفترة المطلوبة وتتعرف على أسماء درجات حرارة الغرف دون إعادة المحاولة.",
  "Items can cross joined parts of the same garden at the same height.": "يمكن وضع العناصر عبر أجزاء متصلة من الحديقة نفسها على الارتفاع نفسه.",

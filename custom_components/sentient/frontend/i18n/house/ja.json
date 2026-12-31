@@ -1,4 +1,5 @@
 {
+ "An optional recipient room tracker keeps automatic morning briefings to one nearby speaker, only after a fresh phone or tag room entry corroborated by room activity. Manual briefings remain available.": "受信者の部屋を追跡するオプション機能により、自動朝のブリーフィングは近くのスピーカー1台だけで再生されます。スマートフォンまたはタグが最近その部屋に入ったことを検知し、部屋の活動によって確認できた場合に限られます。手動ブリーフィングは引き続き利用できます。",
  "Find in layout": "間取り内を検索",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "履歴に関する質問は指定期間に限定し、再試行せずに部屋の温度を表す名前を認識します。",
  "Items can cross joined parts of the same garden at the same height.": "同じ高さでつながっている同じ庭の区画をまたいで物を配置できます。",

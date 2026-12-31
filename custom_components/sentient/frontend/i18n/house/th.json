@@ -1,4 +1,5 @@
 {
+ "An optional recipient room tracker keeps automatic morning briefings to one nearby speaker, only after a fresh phone or tag room entry corroborated by room activity. Manual briefings remain available.": "ตัวติดตามห้องของผู้รับแบบเลือกใช้จะจำกัดการสรุปข่าวสารตอนเช้าอัตโนมัติให้เล่นผ่านลำโพงใกล้เคียงเพียงตัวเดียว เฉพาะเมื่อพบว่าโทรศัพท์หรือแท็กเพิ่งเข้าห้องและมีข้อมูลกิจกรรมในห้องยืนยันเท่านั้น การสรุปข่าวสารด้วยตนเองยังคงใช้งานได้",
  "Find in layout": "ค้นหาในผังบ้าน",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "คำถามเกี่ยวกับประวัติจะใช้เฉพาะช่วงเวลาที่ขอ และรู้จักชื่ออุณหภูมิห้องโดยไม่ต้องลองใหม่",
  "Items can cross joined parts of the same garden at the same height.": "สามารถวางสิ่งของคร่อมส่วนที่เชื่อมกันของสวนเดียวกันที่มีระดับความสูงเท่ากันได้",
