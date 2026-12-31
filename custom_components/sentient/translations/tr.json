@@ -294,6 +294,7 @@
           "appliances": "Takip edilecek cihazlar",
           "appliance_announce": "Ne zaman biteceklerini söyle",
           "appliance_watts": "Yukarıda koşuyorum",
+          "appliance_thresholds": "Cihaz başına güç eşikleri",
           "voice_agent": "Ana AI ses aracısı",
           "backup_agent": "Yedek asistan",
           "offline_answers": "Sık sorulan soruları AI olmadan yanıtla",
@@ -809,6 +810,7 @@
           "appliances": "Çamaşır makinesi, kurutucu, bulaşık makinesi, elektrikli süpürge — bunların güç sensörü veya durumu. Her robot süpürgesini ve çamaşır makinesi, kurutucu veya bulaşık makinesi adı verilen güç sensörlerini takip etmek için boş bırak.",
           "appliance_announce": "İnsanların olduğu yerde ve normalden çok daha uzun zaman aldığında “çamaşır makinesinin işi bitti” diyor. Sade kelimeler, yapay zeka yok.",
           "appliance_watts": "Güç sensörleri için: bunun üzerindeyken çalıştırma, beş dakika boyunca aşağıda kaldığında bitirilir.",
+          "appliance_thresholds": "Seçilen her güç sensörü için eşik belirleyin; diğer cihazlar genel eşiği kullanır.",
           "voice_agent": "Normalde yanıt veren AI aracısı (e.g. Google AI). Empty sayfanın sohbet aracısını kullanır.",
           "backup_agent": "Ana temsilci başarısız olduğunda yanıt verir — Home Assistant'nin kendi temsilcisi herhangi bir yapay zeka olmadan aydınlatma, ısıtma ve zamanlayıcıları gerçekleştirir.",
           "offline_answers": "Yapay zeka ajanı başarısız olduğunda “ev kilitli mi?”, “bir sonraki alarmım ne zaman?” ve “kimse geldi mi?” Yedek ajan yargılanmadan önce, doğrudan evden, açık bir ifadeyle yanıtlanıyor. Yalnızca sorular, yalnızca kişinin görebildiği şeyler; misafir modunda yalnızca güvenlik sorusu. Kapalı: her şey yedekleme aracısına gider.",
@@ -1133,6 +1135,7 @@
       }
     },
     "error": {
+      "invalid_appliance_thresholds": "Güç sensörü başına bir geçerli eşik kullanın.",
       "invalid_heating_scenarios": "Seçilen her ısıtma bölgesi için °C cinsinden bir satır ekleyin. Birden fazla bölge için aynı konuşma ifadesini aynen tekrarlayın. Yalnızca seçilmiş, kullanılabilir ısıtma termostatları değiştirilir. Onay kuralları geçerliliğini korur."
     }
   },
@@ -1435,6 +1438,12 @@
         "off": "Kapalı",
         "ask": "Önce bana sor",
         "auto": "Daha önce işe yaradıysa onar"
+      }
+    },
+    "appliance_threshold_row": {
+      "options": {
+        "entity_id": "Güç sensörü",
+        "watts": "Yukarıda koşuyorum (W)"
       }
     },
     "heating_scenario_row": {

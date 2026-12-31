@@ -2012,5 +2012,14 @@
  "Familiarity: {a} of today's changes": "慣れの度合い：今日の変化の{a}",
  "Forecasts of reported openings (learning only)": "報告された開閉センサーの開放予測（学習のみ）",
  "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "センサー報告のみ：検証済み{a}区間 · 確認待ち{b}区間 · 各{c}分",
- "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "的中{a}件 · 誤報{b}件 · 開放の見逃し{c}件 · 開放なしの予測的中{d}件 · 未検証{e}件"
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "的中{a}件 · 誤報{b}件 · 開放の見逃し{c}件 · 開放なしの予測的中{d}件 · 未検証{e}件",
+ "GRID EXPORT": "系統への売電",
+ "Charged": "充電量",
+ "Discharged": "放電量",
+ "Unknown": "不明",
+ "Ground slope": "地面の傾斜",
+ "Slope direction": "傾斜の方向",
+ "Flat ground": "平坦な地面",
+ "Height at far edge (m)": "反対側の端の高さ（m）",
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "現在の地面の高さは左端または手前の端に適用されます。反対側の端の高さを設定してください。"
 }

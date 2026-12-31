@@ -294,6 +294,7 @@
           "appliances": "Aparate de urmat",
           "appliance_announce": "Spune când termină",
           "appliance_watts": "Alergând deasupra",
+          "appliance_thresholds": "Praguri de putere pentru aparate",
           "voice_agent": "Agent vocal principal AI",
           "backup_agent": "Asistent de rezervă",
           "offline_answers": "Răspunde la întrebări frecvente fără AI",
@@ -809,6 +810,7 @@
           "appliances": "Mașină de spălat, uscător, mașină de spălat vase, hoover — senzorul de putere sau starea acestora. Lasă gol pentru a urmări fiecare robot aspirator și orice senzor de putere numit mașină de spălat, uscător sau mașină de spălat vase.",
           "appliance_announce": "Spune “mașina de spălat s-a terminat” acolo unde sunt oamenii și când durează mult mai mult decât de obicei. Cuvinte simple, fără IA.",
           "appliance_watts": "Pentru senzorii de putere: rulează în timp ce este deasupra acesteia, terminat odată ce a rămas dedesubt timp de cinci minute.",
+          "appliance_thresholds": "Stabiliți un prag pentru fiecare senzor de putere ales; celelalte aparate păstrează pragul general.",
           "voice_agent": "Agentul AI care răspunde în mod normal (e.g. Google AI). Empty folosește agentul de chat al paginii.",
           "backup_agent": "Răspunde atunci când agentul principal eșuează — agentul propriu al lui Home Assistant face lumini, încălzire și temporizatoare fără AI.",
           "offline_answers": "Când agentul AI eșuează, “casa este închisă?”, “când este următoarea mea alarmă?” și “a venit cineva?” primesc răspuns direct din casă, în cuvinte simple, înainte ca agentul de rezervă să fie judecat. Doar întrebări, doar ceea ce poate vedea persoana; în modul invitat doar întrebarea de securitate. Oprit: totul merge la agentul de rezervă.",
@@ -1133,6 +1135,7 @@
       }
     },
     "error": {
+      "invalid_appliance_thresholds": "Folosiți un singur prag valid pentru fiecare senzor.",
       "invalid_heating_scenarios": "Adăugați un rând pentru fiecare zonă de încălzire aleasă, în °C. Repetați exact aceeași frază rostită pentru mai multe zone. Se modifică doar termostatele de încălzire selectate și disponibile. Regulile de confirmare rămân valabile."
     }
   },
@@ -1435,6 +1438,12 @@
         "off": "Oprit",
         "ask": "Întreabă-mă întâi",
         "auto": "Repară dacă a mai funcționat"
+      }
+    },
+    "appliance_threshold_row": {
+      "options": {
+        "entity_id": "Senzor de putere",
+        "watts": "Alergând deasupra (W)"
       }
     },
     "heating_scenario_row": {

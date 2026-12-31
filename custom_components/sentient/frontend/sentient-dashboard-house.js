@@ -11,7 +11,7 @@
  */
 import {T} from "./vendor/three-r170.js";
 import {areaIdOf, hostOf, houseOf, inFront, inventory, partOf, picture, pictureOf, spotsOf, squeeze, wallsOf} from "./sentient-dashboard-house-plan.js";
-import {cornersOf, finely, footpaths, holds, walkPast} from "./sentient-dashboard-house-ground.js";
+import {cornersOf, finely, footpaths, holds, walkPast, surfaceHeight, surfaceRayHit} from "./sentient-dashboard-house-ground.js";
 import {buildFloor, CELLS, CY, figures, sights, glows, H as WALL_HEIGHT, HEED, ICE, Lines, NO_PICTURE, outdoors, perform, pictures, RIDGE, screens, shellOf, STOREY} from "./sentient-dashboard-house-model.js";
 import {costOf, LAMPS as LAMP_KINDS, linksOf, load, metersOf, moonAt, outsideDoors, personSensor, piecesOf, powerOf, reel, roomAt, sunAt, sunColour, sunshine, sunWay, speakerTap, tapOf, visitsOf, working} from "./sentient-dashboard-house-live.js";
 import {STEADY} from "./sentient-dashboard-house-machines.js";
@@ -62,7 +62,7 @@ export function createHouse(app) {
     <button id="talk" type="button" aria-label="Tap to talk"></button>
     <button id="clock" type="button" aria-label="Open"><b id="time" data-no-i18n></b><span id="date" data-no-i18n></span></button>
     <p id="voice" aria-live="polite"></p>
-    <div id="sky"><b id="out" data-no-i18n></b><span id="next"></span></div>
+    <div id="sky"><b id="out" data-no-i18n></b><span id="next"></span><span id="wind" hidden></span><span id="power-now" hidden></span><span id="energy-today" hidden></span></div>
     <p id="state"></p><section id="shelf"></section><section id="open" hidden><div class="chips" id="room-nav"><button type="button" class="pill back" data-back>Back to the house</button><button type="button" class="pill back" data-step hidden>Step inside</button></div><div id="room-content"></div></section>
     <footer><nav id="lens" aria-label="House">${LENSES.map(([key, name]) => `<button type="button" data-lens-to="${key}" aria-label="${name}">${picture(key)}<span>${name}</span></button>`).join("")}</nav>
       <form id="ask" autocomplete="off"><input id="q" type="text" enterkeyhint="send" maxlength="500" aria-label="Ask or tell Sentient something" placeholder="Ask or tell Sentient something"><button id="send" aria-label="Send">${picture("send")}</button></form>
@@ -83,7 +83,7 @@ export function createHouse(app) {
   const roomOf = (id) => home.rooms.find((room) => room.id === id), whole = (id) => partOf(home, roomOf(id));
   const parts = (room) => home.rooms.filter((q) => q === room || q.of === room.id);
   const lampsIn = (room) => home.lamps.flatMap(spotsOf).filter((lamp) => whole(lamp.room) === room), thingsIn = (room) => home.things.filter((thing) => whole(thing.room) === room);
-  let t = NOW, lens = "light", focus = null, shut = true, star = null, said = null, asking = false, conversation = null;
+  let t = NOW, lens = "light", focus = null, shut = app.houseView?.() !== "interior", star = null, said = null, asking = false, conversation = null;
   let replay = null;   // a visit being played back: its own moment stands in for the strip's
   const live = () => t === NOW && !replay, stamp = (m) => replay ? replay.at : Date.now() - (NOW - m) * MINUTE;
   const wants = (what) => app.wants?.(what) !== false;   // each of these can be switched off in Settings
@@ -93,6 +93,7 @@ export function createHouse(app) {
   /* ---------- The last day, from Home Assistant's history ---------- */
   let past = null, pastAt = 0, pastLoading = false;
   let minded = new Set();   // every entity this view shows: anything else changing draws nothing
+  const roomStatusLamps = (room) => lampsIn(room).filter((lamp) => !list(home.room_status_excluded).includes(lamp.id));
   const watched = () => [...stock.lamps, ...stock.things, ...stock.contacts, ...stock.motion].map((row) => row.id).concat(home.openings.map((opening) => opening.cover).filter(Boolean))
     .concat(mains.flatMap((room) => room.temps).filter((id) => id.startsWith("sensor.")), list(profile().weather).slice(0, 1), works.map((work) => work.id), wants("replay") ? home.cameras.map((camera) => personSensor(camera.id)) : []);
   async function loadPast() {
@@ -282,7 +283,7 @@ export function createHouse(app) {
   let works = [], pieces = new Map();   // the device each piece of furniture is, and the pieces by their ids
   const runs = () => list(app.sensor("mind")?.attributes?.appliances);
   const runOf = (work) => live() ? runs().find((row) => row.entity_id === work.id) : null;
-  const isOn = (work) => pretend?.states.has(work.id) && live() ? !["off", "idle", "paused", "docked", "standby"].includes(pretend.states.get(work.id).state) : waiting.has(work.id) && live() ? waiting.get(work.id).state === "on" : working(work, stateOf(work.id), live() ? states()[work.id]?.attributes : null, runOf(work)) === true;
+  const isOn = (work) => work.active_watts !== undefined ? working(work, null, null, null, live() ? states()[work.power_sensor] : null) === true : pretend?.states.has(work.id) && live() ? !["off", "idle", "paused", "docked", "standby"].includes(pretend.states.get(work.id).state) : waiting.has(work.id) && live() ? waiting.get(work.id).state === "on" : working(work, stateOf(work.id), live() ? states()[work.id]?.attributes : null, runOf(work)) === true;
   const worksIn = (room) => works.filter((work) => work.room === room.id && !work.twice);
   function settleWorks() {
     pieces = new Map(piecesOf(home).map((piece) => [piece.id, piece]));
@@ -323,6 +324,22 @@ export function createHouse(app) {
     if (live()) { const state = states()[id]; return DOWN.includes(state?.state) ? null : [state.state, state.attributes?.unit_of_measurement]; }
     const at = stamp(t), row = list(hourly?.[id]).findLast((one) => (typeof one.start === "number" ? one.start : Date.parse(one.start)) <= at);
     return row?.mean == null ? null : [row.mean, "W"];
+  };
+  // The Energy page report is recorded energy, not the instantaneous device watts below.
+  // Read only while this admin view is visible, at the same cadence as the Energy page.
+  let daily = null, dailyAt = 0, dailyDay = "", dailyBusy = false;
+  const energyForView = () => {
+    if (!showing || !live() || !wants("power") || guests() || hass().user?.is_admin !== true) return;
+    const day = new Date().toLocaleDateString("en-CA", {timeZone:hass().config?.time_zone || "UTC"});
+    if (day !== dailyDay) { dailyDay = day; daily = null; dailyAt = 0; }
+    if (dailyBusy || Date.now() - dailyAt < 10 * MINUTE) return;
+    dailyAt = Date.now(); dailyBusy = true;
+    Promise.resolve(hass().callWS({type:"sentient/energy"})).then((result) => {
+      if (day === dailyDay) daily = result;
+    }, () => { daily = null; }).finally(() => {
+      dailyBusy = false;
+      if (showing && !gone) paint();
+    });
   };
   const amount = (w) => w < 999.5 ? `${Math.round(w)} W` : `${number(w / 1000, w < 9950 ? 1 : 0)} kW`;
   const cost = (w) => costOf(w, app.tariff?.(), number);
@@ -580,7 +597,8 @@ export function createHouse(app) {
   }
 
   /* ---------- Under More: what each of its views lists ---------- */
-  const TOOLS = [["story", "story", "The story of your day", "story"], ["leave", "leave", "Leaving", "checks"], ["bed", "moon", "Bedtime", "checks"], ["trouble", "battery", "Trouble spots", "troubles"], ["jobs", "tools", "Jobs due", "troubles"],
+  const TECHNICAL = new Set(["boiler", "heater", "radiator", "smoke", "leak", "panel", "rack", "battery", "aircon", "softener", "solar", "router", "weatherstation", "electricmeter", "watermeter", "electricitymeter", "modem"]);
+  const TOOLS = [["technical", "tools", "Technical equipment", "working"], ["story", "story", "The story of your day", "story"], ["leave", "leave", "Leaving", "checks"], ["bed", "moon", "Bedtime", "checks"], ["trouble", "battery", "Trouble spots", "troubles"], ["jobs", "tools", "Jobs due", "troubles"],
     ["exit", "exit", "Way out", "safety"], ["day", "clock", "The day in a minute", "closer"], ["try", "scene", "Try a routine", "routines"], ["views", "star", "My views", "closer"]];
   const tools = () => forGuests() ? [] : TOOLS.filter(([key, , , part]) => wants(part) && (key !== "day" || past) && (key !== "exit" || routes.length));
   let extras = {}, extrasAt = 0, rows = [], sure = null, routes = [], views = [], danger = [], dayAt = null;
@@ -603,6 +621,7 @@ export function createHouse(app) {
     if (tool === "leave" || tool === "bed") return leftBehind(tool === "bed").map((row) => ({key:row.id, ...row}));
     if (tool === "trouble") return troubles();
     if (tool === "jobs") return jobRows();
+    if (tool === "technical") return works.filter((work) => !work.twice && roomOf(work.room) && states()[work.id]).map((work) => ({...work, key:work.piece, equipment:true})).sort((a, b) => Number(TECHNICAL.has(b.kind)) - Number(TECHNICAL.has(a.kind)));
     if (tool === "exit") return danger.map((row) => ({key:row.id, ...row}));
     return [];
   }
@@ -629,6 +648,7 @@ export function createHouse(app) {
   }
   const asked = (key) => sure?.key === key && Date.now() < sure.until;
   function sortRow(row) {
+    if (row.equipment) return live() && !forGuests() && app.info(row.id);
     if (row.kind === "job") return void surely(row.key, () => call("sentient", "maintenance_done", {job:row.name}).then(() => loadExtras(true), failed));
     if (row.kind === "open") return look(whole(row.room) || null);
     if (row.kind === "music" && !row.piece) { hope(row.id, "paused"); call("media_player", "media_pause", {entity_id:row.id}).catch(failed); return paint(); }
@@ -641,7 +661,7 @@ export function createHouse(app) {
     stopPretend(); dayAt = null; t = NOW; sure = null; focus = null; near = false;
     tool = key; choosing = false;
     if (key === "day") { dayAt = 0; t = 0; shut = false; }
-    if (["trouble", "jobs", "leave", "bed", "exit", "try"].includes(key)) shut = false;
+    if (["trouble", "jobs", "leave", "bed", "exit", "try", "technical"].includes(key)) shut = false;
     if (key === "jobs" || key === "try") loadExtras();
     if (key === "views") loadViews();
     fire(FIRES.more); layout(); paint();
@@ -649,6 +669,7 @@ export function createHouse(app) {
   const KINDS = {light:"bulb", thing:"plug", open:"house", hot:"heat", music:"music", battery:"battery", offline:"plug", stuck:"plug", job:"tools", smoke:"smoke", water:"drop"};
   const rowPicture = (row) => { const work = works.find((one) => one.piece === row.piece); return work ? kindPicture(work) : row.kind === "thing" ? pictured([...home.things, ...home.looseThings].find((one) => one.id === row.id) || {id:row.id, name:row.name}) : picture(KINDS[row.kind] || "plug"); };
   function rowSays(row) {
+    if (row.equipment) { const state = states()[row.id]; return state && !DOWN.includes(state.state) ? own(state.state) : line("Not answering"); }
     if (asked(row.key)) return line("Tap again to confirm");
     if (row.kind === "open") return `<span>open</span> ${own(span(row.minutes))}`;
     if (row.kind === "battery") return row.level == null ? line("Battery low") : own(row.level + "%");
@@ -689,6 +710,7 @@ export function createHouse(app) {
     if (tool === "day") return line("The day in a minute");
     if (tool === "try") return line("Pick one to see what it would do.");
     if (tool === "views") return line("My views");
+    if (tool === "technical") return line("Select equipment to see its details.");
     return line("What would you like to see?");
   }
   /* trying a routine: the house shows what it would do, and nothing is sent */
@@ -921,7 +943,7 @@ export function createHouse(app) {
       F.pts = [...box([[house[0], house[1] + Math.min(0, ...names.map((n) => n[1])), house[2], house[3] + Math.max(0, ...names.map((n) => n[0]))]], -.2, 0, .22), ...box(inside, 0, 1.1, .1)];
       const ridge = [0, 2].map((k) => [k ? Math.max(...inside.map((q) => q[2])) : Math.min(...inside.map((q) => q[0])), WALL_HEIGHT + RIDGE,
         (Math.min(...inside.map((q) => q[1])) + Math.max(...inside.map((q) => q[3]))) / 2]);
-      outline.push(...[...(F.f ? [] : box(all, F.ground.base, .55 + Math.max(0, ...F.ground.yards.map((yard) => yard.up)), .22)), ...box(inside, 0, WALL_HEIGHT, .2), ...(F.f === top ? ridge : [])].map(([x, y, z]) => [x, y + up, z]));
+      outline.push(...[...(F.f ? [] : box(all, F.ground.base, .55 + Math.max(0, ...F.ground.yards.flatMap((yard) => [yard.up,yard.slope?.end??yard.up])), .22)), ...box(inside, 0, WALL_HEIGHT, .2), ...(F.f === top ? ridge : [])].map(([x, y, z]) => [x, y + up, z]));
     }
     TOP = top * STOREY + WALL_HEIGHT + RIDGE + .3;
     const lowest = FL[0].rooms.map((room) => room.r);
@@ -1009,6 +1031,10 @@ export function createHouse(app) {
     } else {
       /* the floors go in columns either side of the orb, or one above the other on a phone; the higher floor is always on top */
       const gap = 14;
+      // A dedicated house-only Lovelace card can show one named floor.
+      const pick = app.houseFloor?.();
+      const floor = typeof pick === "number" ? FL.find((F) => F.f === pick) : typeof pick === "string" ? FL.find((F) => home.floors[F.f]?.name === pick) : null;
+      const floors = floor ? [floor] : FL;
       const tall = (F) => { const zs = F.pts.map((p) => p[2]); return (Math.max(...zs) - Math.min(...zs)) * .8 + 1.1; };
       const stack = (floors, [x0, y0, x1, y1]) => {
         const all = floors.reduce((n, F) => n + tall(F), 0), room = y1 - y0 - gap * (floors.length - 1);
@@ -1019,14 +1045,15 @@ export function createHouse(app) {
       if (narrow) {
         const r = Math.min(V * .066, 62);
         orb = {x:W / 2, y:152 + r, r};
-        columns = [[FL, [13, orb.y + r + 22, W - 13, V - foot]]];
+        columns = [[floors, [13, orb.y + r + 22, W - 13, V - foot]]];
         tilt = .92; side = () => 0;
       } else {
-        const h = V - foot - top, r = Math.min(h * .46, W * .135), ring = r * 1.13, half = Math.floor(FL.length / 2), left = FL.slice(0, half), right = FL.slice(half);
+        const h = V - foot - top, r = Math.min(h * .46, W * .135), ring = r * 1.13, half = Math.floor(floors.length / 2), left = floors.slice(0, half), right = floors.slice(half);
         orb = left.length ? {x:W / 2, y:top + h * .5, r} : {x:Math.max(W * .2, ring + 18), y:top + h * .5, r};
-        columns = left.length ? [[left, [16, top, W / 2 - ring - 18, V - foot]], [right, [W / 2 + ring + 18, top, W - 16, V - foot]]] : [[FL, [orb.x + ring + 30, top, W - 26, V - foot]]];
+        columns = left.length ? [[left, [16, top, W / 2 - ring - 18, V - foot]], [right, [W / 2 + ring + 18, top, W - 16, V - foot]]] : [[floors, [orb.x + ring + 30, top, W - 26, V - foot]]];
         tilt = .9; side = (F) => left.length ? left.includes(F) ? .075 : -.075 : 0;
       }
+      for (const F of FL) if (!floors.includes(F)) F.g.d = 0;
       const boxes = columns.flatMap(([floors, area]) => stack(floors, area)), s = Math.min(...boxes.map(([F, box]) => fit(F.pts, tilt, side(F), box).s));
       for (const [F, box] of boxes) Object.assign(F.g, fit(F.pts, tilt, side(F), box, s), {a:tilt, b:side(F), d:1});
       uni.uM.value = s;
@@ -1110,7 +1137,7 @@ export function createHouse(app) {
       tags.set(id, node);
     }
     const what = JSON.stringify(data);
-    if (node._d !== what) { node._d = what; Object.assign(node.dataset, data); }
+    if (node._d !== what) { node._d = what; for (const key of Object.keys(node.dataset)) delete node.dataset[key]; Object.assign(node.dataset, data); }
     if (node._h !== html) { node.innerHTML = node._h = html; node._w = undefined; }
     if (node._c !== cls) { node.className = "tag " + (node._c = cls); node._w = undefined; }
     if (node._l !== label) { node.setAttribute("aria-label", node._l = label); node.title = label; }
@@ -1156,7 +1183,7 @@ export function createHouse(app) {
       else if (lens === "power") info = (usage?.rooms.get(room.id) ?? 0) >= .5 ? `<i data-no-i18n>${amount(usage.rooms.get(room.id))}</i>` : "";
       else if (narrow) info = "";
       else if (lens === "light" && live()) {
-        const on = lampsIn(room).filter(lit), top = on.length ? Math.max(...on.map((lamp) => lampNow(lamp).v)) : 0;
+        const on = roomStatusLamps(room).filter(lit), top = on.length ? Math.max(...on.map((lamp) => lampNow(lamp).v)) : 0;
         info = top && top < .995 ? `<i data-no-i18n>${Math.round(top * 100)}%</i>` : "";
       } else if (lens === "watch" && age != null && age < 60) info = age < 1.5 ? "<i>Moving</i>" : `<i>${span(age)} ago</i>`;
       const wide = (c - a) * px, deep = (d - b) * px * .78, flat = info && deep < 52 ? " flat" : "";
@@ -1168,18 +1195,19 @@ export function createHouse(app) {
       if (node.style.maxWidth !== most) node.style.maxWidth = most;
     }
     for (const row of things) {
-      const on = stateOf(row.id) === "on", node = tag("d-" + row.id + (row.again ? "@" + row.room : ""), pictured(row), "thing" + (on ? " on" : "") + (waiting.has(row.id) ? " wait" : ""), roomOf(row.room).f, spot(row), row.name, {flip:row.id});
+      const on = stateOf(row.id) === "on", node = tag("d-" + row.id + (row.again ? "@" + row.room : ""), pictured(row), "thing" + (on ? " on" : "") + (waiting.has(row.id) ? " wait" : ""), roomOf(row.room).f, spot(row), row.name, !forGuests() && (row.id.startsWith("fan.") || list(home.steady).includes(row.id)) ? {equipment:row.id} : {flip:row.id});
       node.setAttribute("aria-pressed", knownState(row) ? on : "mixed");
       const [a, b, c, d] = roomOf(row.room).r, [x, , z] = node._p;
       node._room = [Math.min(0, (a + .35 - x) * px), Math.min(0, (b + .5 - z) * px * .78), Math.max(0, (c - .35 - x) * px), Math.max(0, (d - .2 - z) * px * .78)];
     }
     const many = new Map(), shown = new Map();
     if (!focus) for (const work of works) many.set(work.room, (many.get(work.room) || 0) + 1);
-    if (!shut && (!focus && (lens === "light" || pretend) || near)) for (const work of works) {
-      const room = roomOf(work.room), on = isOn(work);
-      if (work.twice || !room || near && room !== focus || !near && (room.out || (narrow || squat || many.get(work.room) > 5) && !on || (shown.get(work.room) || 0) > 5)) continue;
+    if (!shut && (!focus && (lens === "light" || pretend || tool === "technical") || near)) for (const work of works) {
+      const room = roomOf(work.room), on = isOn(work), technical = tool === "technical";
+      if (technical && !TECHNICAL.has(work.kind)) continue;
+      if (work.twice || !room || near && room !== focus || !near && (room.out || !technical && (narrow || squat || many.get(work.room) > 5) && !on || (shown.get(work.room) || 0) > 5)) continue;
       if (!near) shown.set(work.room, (shown.get(work.room) || 0) + 1);
-      const node = tag("w-" + work.piece, kindPicture(work), "thing" + (on ? " on" : "") + (waiting.has(work.id) ? " wait" : ""), work.f, overPiece(work), work.name, {press:work.piece});
+      const node = tag("w-" + work.piece, kindPicture(work), "thing" + (on ? " on" : "") + (waiting.has(work.id) ? " wait" : ""), work.f, overPiece(work), work.name, technical || !forGuests() && !near && (TECHNICAL.has(work.kind) || work.id.startsWith("switch.") || work.id.startsWith("fan.")) ? {equipment:work.id} : {press:work.piece});
       node.setAttribute("aria-pressed", on);
       node._room = [-40, -24, 40, 24];
     }
@@ -1250,6 +1278,7 @@ export function createHouse(app) {
     for (const F of FL) F.group.updateMatrixWorld();
     for (const node of [...tags.values()].sort((a, b) => rankOf(a) - rankOf(b))) {
       const F = FL[node._f], rank = rankOf(node);
+      if (F.c.d < .01) { node.style.opacity = node._o = 0; node.style.pointerEvents = "none"; continue; }
       v3.set(...node._p).applyMatrix4(F.group.matrixWorld).project(cam);
       let x = (v3.x + 1) / 2 * W, y = (1 - v3.y) / 2 * V, fits = true;
       if (node._w === undefined) { node._w = node.offsetWidth; node._t = node.offsetHeight; node._step = 0; }
@@ -1533,8 +1562,8 @@ export function createHouse(app) {
     if (pointing) for (const main of pointing.rooms) for (const room of parts(main)) {   // the room Sentient means: a line of light going up it
       if (room.f !== F.f || room.out && !gardens()) continue;
       const [a, b, c, d] = room.r, high = standing ? WALL_HEIGHT : 1.1, u = calm.matches ? .5 : (clock * .55) % 1, e = standing ? .14 : 0;
-      const round = room.out ? cornersOf(room) : [[a - e, b - e], [c + e, b - e], [c + e, d + e], [a - e, d + e]], up = F.ground.yards.find((yard) => yard.room === room)?.up || 0;
-      for (const [y, k] of [[.02, .8], [high, .8], [high * u, 1.3 * Math.sin(u * Math.PI)]]) L.path([...round, round[0]].map(([px, pz]) => [px, y + up, pz]), CY, k * (.75 + .25 * pulse), 3.2);
+      const round = room.out ? cornersOf(room) : [[a - e, b - e], [c + e, b - e], [c + e, d + e], [a - e, d + e]], yard = F.ground.yards.find((yard) => yard.room === room);
+      for (const [y, k] of [[.02, .8], [high, .8], [high * u, 1.3 * Math.sin(u * Math.PI)]]) L.path([...round, round[0]].map(([px, pz]) => [px, y + surfaceHeight(yard,px,pz), pz]), CY, k * (.75 + .25 * pulse), 3.2);
     }
     if (lens === "mind" && !focus) for (const node of tags.values()) {
       if (node._c === "star" && node._f === F.f) L.seg([node._p[0], 0, node._p[2]], node._p, CY, node.getAttribute("aria-pressed") === "true" ? .9 : .35, 1.6);
@@ -1873,7 +1902,7 @@ export function createHouse(app) {
     stage.classList.toggle("near", !!focus && !near);
     stage.classList.toggle("alert", !!alert || danger.length > 0);
     stage.classList.toggle("playing", !!replay);
-    usage = meters.length && (lens === "power" || focus) ? powerOf(meters, meterNow) : null;
+    usage = meters.length && (live() || lens === "power" || focus) ? powerOf(meters, meterNow) : null;
     if (usage && !live() && lens === "power") loadHourly();
     const label = shut ? "Open" : "Close", fold = $("foldw").lastElementChild;
     if (fold._s !== label) { fold._s = label; fold.textContent = label; $("clock").setAttribute("aria-label", label); }
@@ -1904,6 +1933,18 @@ export function createHouse(app) {
     put("state", live() ? app.mode() === "listen" ? "Listening" : app.mode() === "think" || asking ? "Thinking" : app.mode() === "speak" ? "Speaking" : "Tap to talk" : "");
     const sky = weather(), out = live() && Number.isFinite(sky?.attributes?.temperature) ? `${number(sky.attributes.temperature)}°` : "";
     if ($("out").textContent !== out) $("out").textContent = out;
+    const wind = sky?.attributes?.wind_speed, windUnit = sky?.attributes?.wind_speed_unit;
+    const validWind = live() && wants("weather") && !DOWN.includes(sky?.state) && Number.isFinite(wind) && wind >= 0 && typeof windUnit === "string" && ["m/s", "km/h", "mph", "kn", "ft/s"].includes(windUnit);
+    put("wind", validWind ? line("Wind") + " " + own(number(wind, 1) + " " + windUnit) : "");
+    $("wind").hidden = !validWind;
+    const measured = live() && !forGuests() && usage?.rows.length;
+    put("power-now", measured ? line("Measured power") + " " + own(amount(usage.total)) : "");
+    $("power-now").hidden = !measured;
+    energyForView();
+    const dailyKnown = live() && wants("power") && !guests() && hass().user?.is_admin === true && daily?.enabled && daily.device_data_available === true
+      && Number.isFinite(daily.device_total_kwh) && daily.device_total_kwh >= 0 && /^\d{2}:\d{2}$/.test(daily.up_to || "");
+    put("energy-today", dailyKnown ? line("Tracked devices today") + " " + own(number(daily.device_total_kwh, 2) + " kWh") + " · " + own(daily.up_to) : "");
+    $("energy-today").hidden = !dailyKnown;
     const next = ahead().find((row) => row.alarm);
     put("next", live() && next ? `Alarm <span data-no-i18n>${clockAt(next.at)}</span>` : out ? "Outside" : "");
     for (const button of $("lens").children) { button.setAttribute("aria-pressed", button.dataset.lensTo === lens); const to = button.dataset.lensTo; button.hidden = to === "power" ? !meters.length || forGuests() : to === "more" ? !tools().length : ["watch", "mind"].includes(to) && forGuests(); }
@@ -2010,7 +2051,7 @@ export function createHouse(app) {
   const stepIn = (room) => { near = true; nearSpin = room.f === focus?.f ? 0 : .16; focus = room; star = null; hot = null; shut = false; fire(FIRES[lens]); layout(); paint(); };
   const tapRoom = (room) => {
     if (!live()) return backNow();
-    const lamps = lampsIn(room).filter((lamp) => !DOWN.includes(states()[lamp.id]?.state));
+    const lamps = roomStatusLamps(room).filter((lamp) => !DOWN.includes(states()[lamp.id]?.state));
     if (!lamps.length) return look(room);
     const on = lamps.some(lit);
     settleTap();
@@ -2080,7 +2121,7 @@ export function createHouse(app) {
   let from = null, slid = false;
   root.addEventListener("pointerdown", (event) => { from = [event.clientX, event.clientY]; slid = false; }, true);
   root.addEventListener("pointermove", (event) => { if (from && !slid && Math.hypot(event.clientX - from[0], event.clientY - from[1]) > 14) { slid = true; clearTimeout(held); } }, true);
-  root.addEventListener("click", (event) => { if (slid && event.target.closest?.(".tag") && event.detail) { event.stopPropagation(); event.preventDefault(); } slid = false; from = null; }, true);
+  root.addEventListener("click", (event) => { if (slid && event.target.closest?.(".tag, #shelf [data-row]") && event.detail) { event.stopPropagation(); event.preventDefault(); } slid = false; from = null; }, true);
   root.addEventListener("click", (event) => { if (closing) { closing = false; event.stopPropagation(); event.preventDefault(); } }, true);
   root.addEventListener("click", (event) => {
     const button = event.target.closest("button");
@@ -2101,6 +2142,7 @@ export function createHouse(app) {
     else if (x.quick) app.quick(x.quick);
     else if (x.flip) flip(x.flip);
     else if (x.press) press(x.press);
+    else if (x.equipment && states()[x.equipment] && !forGuests() && live()) app.info(x.equipment);
     else if ("tool" in x) { if (!x.tool && forGuests()) setLens("light"); else openTool(x.tool); }
     else if (x.row) { if (rows[+x.row]) sortRow(rows[+x.row]); }
     else if ("sortAll" in x) surely("all", () => { for (const row of rows.filter((one) => one.can && one.kind !== "open")) sortRow(row); });
@@ -2150,7 +2192,7 @@ export function createHouse(app) {
   });
   function setMood(room, key) {
     const mood = MOODS.find((row) => row[0] === key);
-    for (const id of new Set(lampsIn(room).map((lamp) => lamp.id))) {
+    for (const id of new Set(roomStatusLamps(room).map((lamp) => lamp.id))) {
       const state = states()[id];
       if (DOWN.includes(state?.state)) continue;
       const {on, ...more} = id.startsWith("light.") ? moodFor(state, mood) : {on:mood[2] > .3};
@@ -2310,10 +2352,15 @@ export function createHouse(app) {
       if (F.c.d < .5) continue;
       F.group.updateMatrixWorld();
       line3.copy(ray.ray).applyMatrix4(inverse.copy(F.group.matrixWorld).invert());
-      for (const height of [.15, .6, 1, ...(gardens() ? F.ground.yards.filter((yard) => yard.up).map((yard) => yard.up) : [])]) {
+      const inclined=gardens()&&F.ground.yards.some(yard=>yard.slope);
+      for (const height of [.15, .6, 1, ...(gardens()&&!inclined ? F.ground.yards.filter((yard) => yard.up).map((yard) => yard.up) : [])]) {
         plane.constant = -height;
-        const p = line3.intersectPlane(plane, new T.Vector3()), room = p && [...F.inside, ...(gardens() ? F.rooms : [])].find((q) => holds(q, p.x, p.z));
+        const p = line3.intersectPlane(plane, new T.Vector3()), room = p && [...F.inside, ...(gardens()&&!inclined ? F.rooms : [])].find((q) => holds(q, p.x, p.z));
         if (room) return partOf(home, room);
+      }
+      if(inclined){
+        const hit=surfaceRayHit(F.ground,line3.origin.toArray(),line3.direction.toArray());
+        if(hit)return partOf(home,hit.room);
       }
     }
     return null;
@@ -2382,8 +2429,8 @@ export function createHouse(app) {
     }
     /* a finger passing over isn't a tap, whichever way it goes: only one that rested on the room first, then slid sideways, dims its lights */
     if (!grab.moved && Math.hypot(dx, p[1] - grab.y) > 10) { grab.moved = true; grab.passing = grab.touch && event.timeStamp - grab.since < REST || Math.abs(dx) < Math.abs(p[1] - grab.y); if (grab.passing) { hot = null; wake(); } }
-    if (!grab.moved || grab.passing || !grab.room || !live()) return;
-    grab.lamps ??= lampsIn(grab.room).filter((lamp) => !lamp.onoff && !DOWN.includes(states()[lamp.id]?.state)).map((lamp) => [lamp, lampNow(lamp).v]);
+    if (!grab.moved || grab.passing || !grab.room || !live() || tool === "technical") return;
+    grab.lamps ??= roomStatusLamps(grab.room).filter((lamp) => !lamp.onoff && !DOWN.includes(states()[lamp.id]?.state)).map((lamp) => [lamp, lampNow(lamp).v]);
     for (const row of grab.lamps) { row[2] = clamp(row[1] + dx / 260, 0, 1); hope(row[0].id, row[2] > .02 ? "on" : "off", row[2]); }
     paint();
   });
@@ -2565,7 +2612,7 @@ export function createHouse(app) {
       // Resolve it from the current profile, since a profile update can change it without rebuilding the house.
       const weatherId = list(profile().weather)[0];
       const weatherChanged = live() && wants("weather") && weatherId && before[weatherId] !== after[weatherId];
-      if (!weatherChanged && ![...minded, ...alarms].some((id) => before[id] !== after[id]) && !((lens === "power" || focus) && meters.some(({id}) => before[id] !== after[id]))) return;
+      if (!weatherChanged && ![...minded, ...alarms].some((id) => before[id] !== after[id]) && !((live() || lens === "power" || focus) && meters.some(({id}) => before[id] !== after[id]))) return;
       for (const id of waiting.keys()) if (before[id] !== after[id]) waiting.delete(id);
       if (past) for (const id of Object.keys(past)) if (before[id]?.state !== after[id]?.state && after[id]) past[id].push([Date.now(), after[id].state]);
       stale = 1;
@@ -2589,7 +2636,7 @@ export function createHouse(app) {
         const q = points.map((p) => new T.Vector3(...p).applyMatrix4(F.group.matrixWorld).project(cam)).map((v) => [(v.x + 1) / 2 * W, (1 - v.y) / 2 * V]);
         return [Math.min(...q.map((p) => p[0])), Math.min(...q.map((p) => p[1])), Math.max(...q.map((p) => p[0])), Math.max(...q.map((p) => p[1]))];
       };
-      return {tool, rows:rows.map((row) => ({id:row.id, name:row.name, kind:row.kind, room:row.room})), near, nearSpin, spin, idling, alert:alert && {name:alert.name, camera:alert.camera}, pointing:pointing?.rooms.map((room) => room.name) || null, pretend:pretend?.row.name || null, card,
+      return {tool, visibleFloors:FL.filter((F) => F.group.visible && F.c.d > .5).map((F) => F.f), rows:rows.map((row) => ({id:row.id, name:row.name, kind:row.kind, room:row.room})), near, nearSpin, spin, idling, alert:alert && {name:alert.name, camera:alert.camera}, pointing:pointing?.rooms.map((room) => room.name) || null, pretend:pretend?.row.name || null, card,
         players:players.map((player) => [player.id, player.room]), playing:[...playing].map(([room, row]) => [room, row.id]), sky, season, leaks:leaks.map((row) => row.id), danger:danger.map((row) => row.id), routes:routes.length, views:views.map((view) => view.name), guests:asGuests,
         photos:[...photos.values()].filter((one) => one.ready).length, shut, lens, focus:focus?.name || null, gardens:uni.uOut.value > .5, live:live(), cut, baked, broken, day:!$("day").hidden, asking, rooms:mains.map((room) => room.name),
         works:works.map((work) => ({piece:work.piece, kind:work.kind, id:work.id, on:isOn(work), k:work.k})), power:usage && {total:usage.total, rooms:Object.fromEntries(usage.rooms)}, meters:meters.length,

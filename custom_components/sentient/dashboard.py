@@ -141,7 +141,7 @@ FURNITURE = (  # as drawn by sentient-dashboard-house-furniture.js
     "metalrail", "hedge", "greenhouse", "picnictable", "barbecue", "rotaryline", "sunlounger", "waterbutt", "cattree", "officechair",
     "gardentree", "parasol", "gardenstorage", "compostbin", "wheelbarrow", "trellisarch", "littertray", "dressingtable",
     "birdbath", "birdtable", "hosereel", "gardenslide", "clothesairer", "uprightpiano",
-    "sidetable", "aquarium", "standingmirror", "workbench", "toolchest", "raisedplanter", "rabbitrun", "dogkennel", "sandpit", "gardenfountain")
+    "sidetable", "aquarium", "standingmirror", "workbench", "toolchest", "raisedplanter", "rabbitrun", "dogkennel", "sandpit", "gardenfountain", "electricmeter", "watermeter", "printer", "router", "weatherstation", "mailbox", "shrub")
 # Model-only colours of decorative outdoor pieces; not switches or light sources.
 _PAINTABLE_OUTDOOR = {
     "woodfence", "picket", "metalrail", "stonewall", "gardenbench", "hutch", "flowerplanter",
@@ -160,7 +160,7 @@ _PAINTABLE_INDOOR = {
     "fireplace", "stove", "boiler", "aircon", "dehumidifier", "hoover", "console", "sidetable", "aquarium",
     "standingmirror", "workbench", "toolchest",
 }
-_DECORATIVE_FENCE_HEIGHTS = {"woodfence": 1.5, "picket": .84, "metalrail": 1.24, "stonewall": .89}
+_DECORATIVE_FENCE_HEIGHTS = {"woodfence": 1.5, "picket": .84, "metalrail": 1.24, "stonewall": .89, "hedge": 1.16, "gardentree": 1.99, "shrub": .8}
 FLOORS = ("boards", "herringbone", "tiles", "checks", "hexagons", "carpet", "stripes", "marble", "granite", "plain", "photo")  # what a room's floor can be
 WALLS = ("plain", "stripes", "bricks", "panels", "tiles", "dots", "photo", "twotone", "checkerborder", "woodborder", "metalstripes", "gaming")
 _WALL_ACCENTS = {"twotone", "checkerborder", "woodborder", "metalstripes", "gaming"}
@@ -293,6 +293,13 @@ def clean_plan(plan: dict[str, Any], *, validate_outline: bool = True) -> dict[s
                     raise wrong
             if row.get("up") is not None:
                 room["up"] = number(row["up"], -3, 3)
+            if "slope" in row:
+                slope = row["slope"]
+                if not isinstance(slope, dict) or set(slope) != {"axis", "end"} or "up" not in room:
+                    raise wrong
+                room["slope"] = {"axis": one_of(slope["axis"], ("x", "z")), "end": number(slope["end"], -3, 3)}
+        elif "slope" in row:
+            raise wrong
         if room.get("out") and "ground_colour" in row:
             colour = row["ground_colour"]
             if not isinstance(colour, str) or not _COLOUR.fullmatch(colour):
@@ -428,9 +435,11 @@ def clean_plan(plan: dict[str, Any], *, validate_outline: bool = True) -> dict[s
         # An optional visual height belongs only to the four decorative fence
         # types. Original saved plans keep the same model and omit this field.
         if item["kind"] in _DECORATIVE_FENCE_HEIGHTS and "height" in row:
-            height = number(row["height"], .2, 3)
+            height = number(row["height"], .2, 8 if item["kind"] == "gardentree" else 3)
             if height != _DECORATIVE_FENCE_HEIGHTS[item["kind"]]:
                 item["height"] = height
+        if item["kind"] == "solar" and "tilt" in row:
+            item["tilt"] = number(row["tilt"], 0, 60)
         if item["kind"] in (_PAINTABLE_OUTDOOR | _PAINTABLE_INDOOR) and "colour" in row:
             if not isinstance(row["colour"], str) or not _COLOUR.fullmatch(row["colour"]):
                 raise wrong
@@ -442,6 +451,11 @@ def clean_plan(plan: dict[str, Any], *, validate_outline: bool = True) -> dict[s
                 if not isinstance(row[key], str) or not allowed.match(row[key]):
                     raise wrong
                 item[key] = row[key]
+        if row.get("power_sensor"):
+            if not isinstance(row["power_sensor"], str) or not re.fullmatch(r"sensor\.[a-z0-9_]+", row["power_sensor"]):
+                raise wrong
+            item["power_sensor"] = row["power_sensor"]
+            item["active_watts"] = number(row.get("active_watts", 5), 0, 1000000)
         items.append(item)
 
     places: dict[str, Any] = {}
@@ -494,6 +508,14 @@ def clean_plan(plan: dict[str, Any], *, validate_outline: bool = True) -> dict[s
         if not isinstance(chosen, list) or len(chosen) > 400 or not all(isinstance(i, str) and _HIDE.match(i) for i in chosen):
             raise wrong
         kept[key] = list(dict.fromkeys(chosen))
+    excluded = plan.get("room_status_excluded")
+    if excluded is not None:
+        if not isinstance(excluded, list) or len(excluded) > 400 or not all(
+            isinstance(i, str) and re.fullmatch(r"light\.[a-z0-9_]+", i) for i in excluded
+        ):
+            raise wrong
+        if excluded:
+            kept["room_status_excluded"] = list(dict.fromkeys(excluded))
     if outside := plan.get("outside"):  # what the outside of the house is painted with
         if not isinstance(outside, dict):
             raise wrong
@@ -517,6 +539,8 @@ def clean_plan(plan: dict[str, Any], *, validate_outline: bool = True) -> dict[s
             if not isinstance(solar, dict):
                 raise wrong
             painted["solar"] = {"side": one_of(solar.get("side"), ("front", "back", "both"))}
+            if "tilt" in solar:
+                painted["solar"]["tilt"] = number(solar["tilt"], 0, 30)
         if painted:
             kept["outside"] = painted
     if plan.get("north") is not None:  # which way the front of the house looks, in degrees clockwise from north
@@ -541,13 +565,13 @@ def _shown_plan(plan: Any, can_read: Callable[[str], bool]) -> dict[str, Any] | 
             del opening["cover"]
             opening["uncover"] = 1
     for item in plan["items"]:
-        for key in ("device", "start"):
+        for key in ("device", "start", "power_sensor"):
             if key in item and not can_read(item[key]):
                 del item[key]
                 if key == "device":
                     item["undevice"] = 1
     plan["places"] = {entity: place for entity, place in plan["places"].items() if can_read(entity)}
-    for key in ("hidden", "steady", "guests"):
+    for key in ("hidden", "steady", "guests", "room_status_excluded"):
         if key in plan:
             plan[key] = [entity for entity in plan[key] if can_read(entity)]
     return plan

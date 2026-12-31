@@ -31,6 +31,7 @@ window.connectHome = (home, on, config = {}, occupancy = false) => {
     callWS:async (msg) => {
       if (msg.type === "sentient/dashboard") return {enabled:true, settings, group_revisions:{}, house_revision:"r1"};
       if (msg.type === "sentient/memories") return {items:[]};
+      if (msg.type === "sentient/energy") return window.energyReport || {enabled:false};
       if (msg.type === "sentient/house/occupancy" && occupancy) {
         evidenceRequests.push(msg.area);
         if (msg.area === "cucina") return {rooms:[{confidence:"corroborated", fresh_sources:2, permitted_sources:2,
@@ -256,12 +257,12 @@ async function withPage(size, run, hasTouch = false) {
       await page.evaluate(([home, on, occupancy]) => connectHome(home, on, {}, occupancy), [makeHome(), on, occupancy]);
       await page.waitForFunction(() => card._profile);
     };
-    const openLayout = async (plan) => {
+    const openLayout = async (plan, extraStates={}) => {
       await page.goto(`http://127.0.0.1:${server.address().port}/`);
       await page.waitForFunction(() => customElements.get("sentient-dashboard-card"));
-      await page.evaluate(async ([home,plan]) => {
+      await page.evaluate(async ([home,plan,extraStates]) => {
         const add = (id, name) => [id,{entity_id:id,state:"idle",attributes:{friendly_name:name}}];
-        Object.assign(home.states,Object.fromEntries([add("camera.back","Back"),add("camera.shed","Shed")]));
+        Object.assign(home.states,Object.fromEntries([add("camera.back","Back"),add("camera.shed","Shed")]),extraStates);
         window.saved = null; window.heard = null;
         const hass={...home,devices:{},user:{is_admin:true},language:"en",locale:{language:"en"},
           config:{unit_system:{temperature:"°C"},time_zone:"Europe/London"},
@@ -271,7 +272,7 @@ async function withPage(size, run, hasTouch = false) {
             throw Error("Unexpected command "+msg.type);}
         };
         (await import("/sentient_frontend/sentient-dashboard-house-editor.js")).openHouseEditor(hass,document.body);
-      },[makeHome(),plan]);
+      },[makeHome(),plan,extraStates]);
       await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
     };
     await run({page, open, openLayout, asked});
@@ -1275,7 +1276,7 @@ const busy = async (page, off = [], waitBaked = true) => {
   await page.locator("[data-house]").click();
   await page.waitForFunction((bake) => card._house?.showing && (!bake || card._house.inspect().baked),waitBaked);
 };
-const PARTS = ["checks", "troubles", "points", "weather", "seasons", "music", "moods", "closer", "idle", "notes", "safety", "routines", "talk", "guests", "why", "story"];
+const PARTS = ["working", "checks", "troubles", "points", "weather", "seasons", "music", "moods", "closer", "idle", "notes", "safety", "routines", "talk", "guests", "why", "story"];
 const middle = (page, selector) => page.evaluate((selector) => { const b = inHouse(selector).getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }, selector);
 
 test("music is slid to another room, a held lamp has colours, and two taps step inside without switching anything", async () => withPage({width:1280, height:800}, async ({page, open}) => {
@@ -2118,9 +2119,11 @@ test("a blind, a kind of door, curved steps and roof panels are chosen in the ed
   await ed.locator("[data-mode=rooms]").click();
   await ed.locator("details.paint summary").click();
   await ed.locator("[data-solar]").selectOption("both");
+  await ed.locator("[data-roof-panel-tilt]").fill("15");
+  await ed.locator("[data-roof-panel-tilt]").dispatchEvent("change");
   await ed.locator("[data-e=save]").click();
   await page.waitForFunction(() => window.saved && !document.querySelector(".house-editor"));
-  assert.deepEqual(await page.evaluate(() => window.saved.plan.outside), {solar:{side:"both"}});
+  assert.deepEqual(await page.evaluate(() => window.saved.plan.outside), {solar:{side:"both",tilt:15}});
   await page.waitForFunction(() => card._house.inspect().baked);
   assert.equal(await page.evaluate(() => card._house.inspect().broken), false);
 }));
@@ -5356,3 +5359,240 @@ for(const [name,size,touch] of [["desktop",{width:1280,height:900},false],["touc
     assert.deepEqual((await peek()).plan,before);
     assert.equal(result.surveys,result.draws,"only one full terrain survey for all garden steps in each draw");
   },touch));
+
+test("new catalogue objects have finite meshes and only explicit package evidence lights a mailbox",async()=>{
+  const {FURNITURE,blocksOf,MODEL_HEIGHTS}=await module$("furniture"),{working,tapOf,choices}=await module$("live");
+  for(const kind of ["electricmeter","watermeter","printer","router","weatherstation","mailbox","shrub"]){
+    const [,w,d]=FURNITURE[kind],blocks=blocksOf({kind,r:[0,0,w,d]});
+    assert(blocks.length>=3);assert(blocks.every(b=>b.every(Number.isFinite)),kind);
+  }
+  for(const kind of ["hedge","gardentree","shrub"]){
+    const [,w,d]=FURNITURE[kind],p={kind,r:[0,0,w,d],y:.7};
+    const before=blocksOf(p),after=blocksOf({...p,height:2.4});
+    assert.equal(before.length,after.length);
+    assert(Math.abs(Math.max(...after.map(b=>b[4]))-3.1)<.01,kind);
+    assert(MODEL_HEIGHTS[kind]>0);
+  }
+  const link={kind:"mailbox",id:"binary_sensor.parcel"};
+  assert.equal(working(link,"on",{device_class:"package"}),true);
+  assert.equal(working(link,"off",{device_class:"package"}),false);
+  assert.equal(working(link,"unavailable",{device_class:"package"}),null);
+  assert.equal(working(link,"on",{device_class:"door"}),null);
+  assert.equal(tapOf(link,"on",{},true),"info");
+  assert.equal(tapOf({kind:"router",id:"switch.router"},"on",{},true),"info");
+  assert.deepEqual(choices({states:{"binary_sensor.parcel":{attributes:{device_class:"package"}},"binary_sensor.door":{attributes:{device_class:"door"}}}}, {kind:"mailbox"}).map(x=>x.id),["binary_sensor.parcel"]);
+  const solar={kind:"solar",r:[0,0,2,1.1]};
+  const flat=blocksOf({...solar,tilt:0}),tilted=blocksOf({...solar,tilt:45});
+  assert(Math.max(...tilted.map(b=>b[4]))>Math.max(...flat.map(b=>b[4]))+.9);
+});
+
+test("on mobile edit plant height and panel tilt, preserve and reopen exact layout",async()=>withPage({width:390,height:844},async({page,openLayout})=>{
+  const plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"house",name:"House",f:0,r:[0,0,10,4],kind:"none"},{id:"garden",name:"Garden",f:0,r:[0,4,10,12],out:1,kind:"garden"}],openings:[],stairs:[],places:{},items:[{id:"hedge",kind:"hedge",f:0,r:[1,5,3,5.7]},{id:"solar",kind:"solar",f:0,r:[4,6,6,7.1]}]};
+  await openLayout(plan);
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());
+  const initial=(await peek()).plan;
+  const find=async words=>{await ed.locator("[data-e=find-layout]").tap();await ed.locator("[data-find-query]").fill(words);await ed.locator("[data-find-row]").first().tap();};
+  await find("hedge");assert.equal((await peek()).sel.id,"hedge");
+  await ed.locator("[data-fence-height]").fill("2.3");
+  await ed.locator("[data-e=set-fence-height]").tap();
+  assert.equal((await peek()).plan.items[0].height,2.3);
+  await find("solar panels");assert.equal((await peek()).sel.id,"solar");
+  await ed.locator("[data-item-tilt]").fill("35");await ed.locator("[data-item-tilt]").dispatchEvent("change");
+  assert.equal((await peek()).plan.items[1].tilt,35);
+  const saved=(await peek()).plan;
+  assert.deepEqual(saved.rooms,initial.rooms);assert.deepEqual(saved.items.map(x=>x.r),initial.items.map(x=>x.r));
+  await ed.locator("[data-e=save]").tap();await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+  const stored=await page.evaluate(()=>window.saved.plan);assert.deepEqual(stored,saved);
+  await openLayout(stored);assert.deepEqual((await peek()).plan,saved);
+},true));
+
+
+test("explicit appliance meter is evidence, while tap follows actual switch state", async () => {
+  const live = await module$("live");
+  const link = {id:"switch.washer",kind:"washer",active_watts:10,power_sensor:"sensor.washer_power"};
+  assert.equal(live.working(link,"on",{},null,{state:"0.005",attributes:{unit_of_measurement:"kW"}}),false);
+  assert.equal(live.working(link,"on",{},null,{state:"0.02",attributes:{unit_of_measurement:"kW"}}),true);
+  assert.equal(live.working(link,"on",{},null,{state:"unavailable",attributes:{unit_of_measurement:"W"}}),null);
+  assert.equal(live.working(link,"on",{},null,{state:"20",attributes:{unit_of_measurement:"kWh"}}),null);
+  assert.equal(live.tapOf(link,"on",{},false),"off");
+  assert.equal(live.tapOf({...link,id:"sensor.washer_power"},"20",{},true),"info");
+});
+
+test("the real editor saves an appliance reading and threshold without changing its control", async () => withPage({width:1280, height:800}, async ({page, openLayout}) => {
+  const plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"house",name:"Kitchen",f:0,r:[0,0,8,6],kind:"kitchen",area:"cucina"}],openings:[],stairs:[],places:{},items:[{id:"appliance",name:"My washer",kind:"washer",f:0,r:[1,1,1.8,2],device:"switch.kettle"}]};
+  await openLayout(plan,{"sensor.kettle_power":{entity_id:"sensor.kettle_power",state:"20",attributes:{friendly_name:"Kettle power",device_class:"power",unit_of_measurement:"W"}}});
+  const editor=page.locator(".house-editor");
+  await editor.locator("[data-e=find-layout]").click();
+  await editor.locator("[data-find-query]").fill("My washer");
+  await editor.locator("[data-find-row]").click();
+  assert.equal(await editor.locator("[data-s=device]").inputValue(),"switch.kettle");
+  await editor.locator("[data-s=power_sensor]").selectOption("sensor.kettle_power");
+  await editor.locator("[data-s=active_watts]").fill("25");
+  await editor.locator("[data-s=active_watts]").press("Tab");
+  await editor.locator("[data-e=save]").click();
+  await page.waitForFunction(()=>window.saved);
+  const item=await page.evaluate(()=>saved.plan.items.find(row=>row.id==="appliance"));
+  assert.deepEqual([item.device,item.power_sensor,item.active_watts],["switch.kettle","sensor.kettle_power",25]);
+  await openLayout(await page.evaluate(()=>saved.plan),{"sensor.kettle_power":{entity_id:"sensor.kettle_power",state:"20",attributes:{friendly_name:"Kettle power",device_class:"power",unit_of_measurement:"W"}}});
+  assert.deepEqual(await page.evaluate(()=>document.querySelector(".house-editor").editor.peek().plan.items[0].power_sensor),"sensor.kettle_power");
+}));
+
+for(const [name,size,touch] of [["desktop",{width:1280,height:900},false],["touch phone",{width:390,height:844},true]])
+  test(`measured garden slope saves and renders continuous heights on ${name}`,async()=>withPage(size,async({page,openLayout})=>{
+    const plan={floors:[{id:"f",name:"Ground"}],rooms:[{id:"house",name:"House",f:0,r:[0,0,6,4],kind:"none"},
+      {id:"yard",name:"Garden",f:0,r:[0,4,6,10],kind:"garden",out:1,ground_colour:"#446633",shape:[[0,0],[1,0],[1,1],[.25,1],[0,.7]]}],
+      openings:[],stairs:[],items:[],places:{}};
+    await openLayout(plan);
+    const editor=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek()),click=loc=>touch?loc.tap():loc.click();
+    const before=(await peek()).plan;
+    await click(editor.locator("[data-e=find-layout]"));await editor.locator("[data-find-query]").fill("garden outside");
+    await click(editor.locator("[data-find-row]"));await page.waitForFunction(()=>document.querySelector(".house-editor").editor.peek().sel?.id==="yard");
+    await click(editor.locator("details:has([data-slope-axis]) summary"));
+    await editor.locator("[data-slope-axis]").selectOption("z");
+    const end=editor.locator("[data-slope-end]");await end.fill("1.2");await end.press("Tab");
+    await page.waitForFunction(()=>document.querySelector(".house-editor").editor.peek().plan.rooms.find(r=>r.id==="yard").slope?.end===1.2);
+    const wanted=structuredClone(before),yard=wanted.rooms.find(r=>r.id==="yard");yard.up=0;yard.slope={axis:"z",end:1.2};
+    assert.deepEqual((await peek()).plan,wanted);
+    await click(editor.locator("[data-e=undo]"));await page.waitForFunction(()=>document.querySelector(".house-editor").editor.peek().undo===1);
+    assert.equal((await peek()).plan.rooms.find(r=>r.id==="yard").slope.end,.4);
+    await click(editor.locator("[data-e=redo]"));await page.waitForFunction(()=>document.querySelector(".house-editor").editor.peek().undo===2);
+    assert.deepEqual((await peek()).plan,wanted);
+    await click(editor.locator("[data-e=save]"));await page.waitForFunction(()=>window.saved);
+    const kept=await page.evaluate(()=>window.saved.plan);assert.deepEqual(kept,wanted);
+    await openLayout(kept);assert.deepEqual((await peek()).plan,wanted);
+    const result=await page.evaluate(async plan=>{
+      const {T}=await import("/sentient_frontend/vendor/three-r170.js"),
+        {groundOf}=await import("/sentient_frontend/sentient-dashboard-house-ground.js"),
+        {buildFloor,NO_PICTURE}=await import("/sentient_frontend/sentient-dashboard-house-model.js");
+      const home={...plan,lamps:[],cameras:[],things:[],contacts:[]},G=groundOf(home,0);
+      const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(320,240,false);
+      const gl=renderer.getContext(),cam=new T.OrthographicCamera(-10,10,7.5,-7.5,.1,100);cam.position.set(10,15,14);cam.lookAt(3,0,6);
+      const uni={uRes:{value:new T.Vector2(320,240)},uPx:{value:1},uT:{value:0},uRain:{value:0},uM:{value:80},uOut:{value:1},
+        uLow:{value:new T.Vector2(-1,.1)},uPic:{value:NO_PICTURE}};
+      const F=buildFloor(home,0,uni),scene=new T.Scene();F.shine([0,1,0],Infinity);F.u.uSun.value.set(.7,.7,.7);scene.add(F.mesh);
+      renderer.render(scene,cam);const pix=new Uint8Array(320*240*4);gl.readPixels(0,0,320,240,gl.RGBA,gl.UNSIGNED_BYTE,pix);
+      const pos=F.mesh.geometry.attributes.position,normal=F.mesh.geometry.attributes.normal;let slopes=0,wrong=0;
+      for(let i=0;i<pos.count;i++)if(normal.getY(i)>.9&&normal.getZ(i)<-.1){slopes++;if(Math.abs(pos.getY(i)-(pos.getZ(i)-4)*.2+.007)>.001)wrong++;}
+      renderer.dispose();
+      return {heights:[G.at(3,4.5),G.at(3,7),G.at(3,9.5)],slopes,wrong,pixels:pix.some((v,i)=>i%4!==3&&v>25)};
+    },kept);
+    assert(result.heights.every((v,i)=>Math.abs(v-[.1,.6,1.1][i])<1e-8));assert(result.slopes>100&&result.wrong===0&&result.pixels,JSON.stringify(result));
+  },touch));
+
+test("continuous garden heights descend across an irregular outline without changing adjoining flat levels",async()=>{
+  const {groundOf,surfaceNormal,surfaceRayHit}=await module$("ground");
+  const home={rooms:[{id:"house",f:0,r:[0,0,8,3]},
+    {id:"garden",f:0,r:[0,3,8,11],out:1,up:1,shape:[[0,0],[1,0],[1,1],[.3,1],[0,.7]],slope:{axis:"x",end:-1}},
+    {id:"patio",f:0,r:[2,6,4,8],of:"garden",out:1,up:.5}],items:[]};
+  const G=groundOf(home),height=(x,z,v)=>assert(Math.abs(G.at(x,z)-v)<1e-8,[x,z,G.at(x,z),v]);
+  height(1,5,.75);height(7,5,-.75);height(3,7,.5);height(8,5,-1);height(8.001,5,0);
+  assert.deepEqual(surfaceNormal(G.owner(3,7)),[0,1,0]);
+  const n=surfaceNormal(G.owner(1,5));assert(n[0]>0&&n[1]>.9&&n[2]===0);
+  const ray=surfaceRayHit(G,[7,4,5],[0,-1,0]);assert.equal(ray.room.id,"garden");assert(Math.abs(ray.point[1]+.75)<1e-8);
+  const patio=surfaceRayHit(G,[3,4,7],[0,-1,0]);assert.equal(patio.room.id,"patio");assert.equal(patio.point[1],.5);
+  assert.equal(surfaceRayHit(G,[.5,4,10.9],[0,-1,0]),null,"do not select the empty concave recess");
+  assert.equal(groundOf({rooms:[{id:"legacy",f:0,r:[0,0,3,3],out:1,up:.5}],items:[]}).at(1,1),.5);
+});
+
+
+for (const [device, size, touch] of [["desktop", {width:1280,height:900}, false], ["tablet", {width:900,height:1000}, true]]) test(`room status excludes a light but still keeps individual control on ${device}`, async () => withPage(size, async ({page,open,openLayout}) => {
+  const plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"kitchen",name:"Kitchen",f:0,r:[0,0,8,6],kind:"kitchen",area:"cucina"}],openings:[],stairs:[],items:[],places:{},room_status_excluded:["light.cucina"]};
+  await open(true);
+  await page.evaluate(plan=>{settings.house={plan};for(const notify of subscribers)notify();},plan);
+  await page.waitForFunction(() => card._settings.settings.house.plan?.room_status_excluded?.includes("light.cucina"));
+  await page.evaluate(()=>card._nav.querySelector("[data-house]").click());
+  await page.waitForFunction(() => card._house?.showing && card._house.inspect().calls > 0);
+  const button=selector=>page.evaluate(selector=>inHouse(selector).click(),selector);
+  await button("[data-fold]");
+  await page.waitForFunction(() => !card._house.inspect().shut);
+  await page.waitForFunction(()=>!!inHouse('#tags .room[data-look="kitchen"]'));
+  assert.equal(await page.evaluate(()=>inHouse('#tags .room[data-look="kitchen"] i')?.textContent || ""),"","excluded lit nightlight does not show a room brightness level");
+  await button('#tags .room[data-look="kitchen"]');
+  await page.waitForFunction(() => card._house.inspect().focus === "Kitchen");
+  assert(await page.evaluate(() => !!inHouse('[data-dim="light.cucina"]')),"individual light control remains visible");
+  assert.equal(await page.evaluate(() => calls.filter(c=>c[2]==="light.cucina").length),0);
+  await openLayout(plan);
+  const ed=page.locator(".house-editor");
+  await ed.locator("[data-e=find-layout]").click();
+  await ed.locator("[data-find-query]").fill("Cucina");
+  await ed.locator("[data-find-row]").filter({hasText:"Cucina"}).first().click();
+  const check=ed.locator('[data-rule=room_status_excluded]');
+  assert.equal(await check.isChecked(),true);
+  await (touch?check.tap():check.click());
+  const kept=await page.evaluate(()=>document.querySelector(".house-editor").editor.peek().plan);
+  assert.equal(kept.room_status_excluded,undefined,"toggle can restore participation");
+  await (touch?ed.locator("[data-e=save]").tap():ed.locator("[data-e=save]").click());
+  await page.waitForFunction(()=>window.saved);
+  const saved=await page.evaluate(()=>window.saved.plan);
+  assert.equal(saved.room_status_excluded,undefined);
+}, touch));
+
+test("main 3D shows measured wind and power without switching lenses or guessing missing values", async () => withPage({width:1280,height:900}, async ({page,open}) => {
+  await open(true); await alive(page);
+  await page.waitForFunction(() => card._settings.settings.house.tariff);
+  await page.evaluate(()=>{window.energyReport={enabled:true,device_data_available:true,device_total_kwh:1.25,up_to:"09:00"};});
+  await page.evaluate(()=>card._nav.querySelector("[data-house]").click());
+  await page.waitForFunction(() => card._house?.showing && !inHouse("#power-now").hidden);
+  await page.waitForFunction(()=>!inHouse("#energy-today").hidden);
+  assert.match(await page.evaluate(()=>inHouse("#energy-today").textContent), /1\.25 kWh.*09:00/);
+  assert.match(await page.evaluate(()=>inHouse("#power-now").textContent), /2(?:\.0)? kW/);
+  await page.evaluate(() => {
+    const id="weather.home"; card._profile.weather=[id];
+    card.hass={...card._hass,states:{...card._hass.states,[id]:{entity_id:id,state:"sunny",attributes:{wind_speed:7.2,wind_speed_unit:"mph"}}}};
+  });
+  await page.waitForFunction(()=>!inHouse("#wind").hidden && inHouse("#wind").textContent.includes("7.2 mph"));
+  await page.evaluate(() => {
+    const id="weather.home", p="sensor.kettle";
+    card.hass={...card._hass,states:{...card._hass.states,[id]:{...card._hass.states[id],state:"unavailable"},[p]:{...card._hass.states[p],state:"unavailable"}}};
+  });
+  await page.waitForFunction(()=>inHouse("#wind").hidden && inHouse("#power-now").hidden);
+}));
+
+test("house-only floor card opens the selected real floor, with a bounded embedded height", async () => withPage({width:1280,height:800}, async ({page,open}) => {
+  await open(true);
+  await page.evaluate((home) => {
+    card.remove(); subscribers.length = 0;
+    connectHome(home,true,{});
+    const hass=card._hass; card.remove();
+    window.card=document.createElement("sentient-house-card");
+    card.setConfig({house_view:"interior",house_floor:"Upstairs",house_height:640});
+    document.body.append(card); card.hass=hass;
+  },makeHome());
+  await page.waitForFunction(() => card._house?.showing && card._house.inspect().calls > 0 && card._house.inspect().visibleFloors.join() === "1");
+  const view = await page.evaluate(() => ({...card._house.inspect(),height:card.getBoundingClientRect().height}));
+  assert.equal(view.shut,false);
+  assert.deepEqual(view.visibleFloors,[1]);
+  assert.equal(view.height,640);
+  await page.evaluate(() => inHouse("[data-fold]").click());
+  await page.waitForFunction(() => card._house.inspect().visibleFloors.join() === "0,1");
+  assert.deepEqual(await page.evaluate(() => card._house.inspect().visibleFloors),[0,1]);
+}));
+
+for (const touch of [false,true]) test("technical equipment opens actual details without switching: " + (touch ? "phone" : "desktop"), async () => withPage(touch ? {width:390,height:844} : {width:1280,height:800}, async ({page,open}) => {
+  await open(false);
+  await page.evaluate(() => {
+    card.remove(); subscribers.length=0;
+    const last=new Date().toISOString(), rack={entity_id:"switch.rack",state:"on",attributes:{friendly_name:"Network rack"},last_changed:last,last_updated:last};
+    const home={states:{[rack.entity_id]:rack},entities:{[rack.entity_id]:{entity_id:rack.entity_id,area_id:"study"}},
+      areas:{study:{area_id:"study",name:"Study",floor_id:"down"}},floors:{down:{floor_id:"down",name:"Downstairs",level:0}}};
+    connectHome(home,true,{view:"house",house_view:"interior"});
+    settings.house.plan={floors:[{id:"down",name:"Downstairs"}],rooms:[{id:"study",area:"study",name:"Study",kind:"none",f:0,r:[0,0,4,4]}],openings:[],stairs:[],places:{},
+      items:[{id:"tech-rack",kind:"rack",f:0,r:[.6,.5,1.2,1.1],device:rack.entity_id}]};
+    window.info=[]; card.addEventListener("hass-more-info",e=>info.push(e.detail.entityId));
+  });
+  await page.waitForFunction(() => card._house?.showing && card._house.inspect().calls > 0 && card._house.inspect().works.some(r=>r.id==="switch.rack"));
+  await page.evaluate(() => {inHouse("[data-lens-to=more]").click();inHouse("[data-tool=technical]").click();});
+  await page.waitForFunction(() => card._house.inspect().rows.some(r=>r.id==="switch.rack"));
+  const selector=await page.evaluate(()=> '[data-row="'+card._house.inspect().rows.findIndex(r=>r.id==="switch.rack")+'"]');
+  const point = await page.evaluate((selector)=> {
+    const node=inHouse(selector); node.scrollIntoView({block:"nearest",inline:"nearest"});
+    const rect=node.getBoundingClientRect(); return {x:rect.left+rect.width/2,y:rect.top+rect.height/2,w:rect.width,h:rect.height};
+  },selector);
+  assert(point.w>0 && point.h>0 && point.x>0 && point.y>0,"technical row is visible and actionable");
+  await (touch ? page.touchscreen.tap(point.x,point.y) : page.mouse.click(point.x,point.y));
+  assert.deepEqual(await page.evaluate(()=>info),["switch.rack"]);
+  assert.deepEqual(await page.evaluate(()=>calls),[]);
+  await page.evaluate((selector)=> {const b=inHouse(selector); b.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,clientX:0,clientY:0}));b.dispatchEvent(new PointerEvent("pointermove",{bubbles:true,clientX:30,clientY:0}));b.dispatchEvent(new MouseEvent("click",{bubbles:true,detail:1}));},selector);
+  assert.deepEqual(await page.evaluate(()=>calls),[]);
+  assert.deepEqual(await page.evaluate(()=>info),["switch.rack"], "scrolling past equipment must not open it again");
+},touch));

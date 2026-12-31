@@ -2012,5 +2012,14 @@
  "Familiarity: {a} of today's changes": "Znajomość: {a} dzisiejszych zmian",
  "Forecasts of reported openings (learning only)": "Prognozy zgłoszonych otwarć (tylko nauka)",
  "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "Tylko raporty czujników: {a} zweryfikowanych przedziałów · {b} oczekujących · po {c} min",
- "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} trafień · {b} fałszywych alarmów · {c} pominięć · {d} prawidłowo przewidzianych spokojnych przedziałów · {e} niezweryfikowanych"
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} trafień · {b} fałszywych alarmów · {c} pominięć · {d} prawidłowo przewidzianych spokojnych przedziałów · {e} niezweryfikowanych",
+ "GRID EXPORT": "ODDAWANIE DO SIECI",
+ "Charged": "Naładowano",
+ "Discharged": "Rozładowano",
+ "Unknown": "Nieznane",
+ "Ground slope": "Nachylenie terenu",
+ "Slope direction": "Kierunek nachylenia",
+ "Flat ground": "Płaski teren",
+ "Height at far edge (m)": "Wysokość przy przeciwległej krawędzi (m)",
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "Dotychczasowa wysokość terenu dotyczy lewej lub przedniej krawędzi. Ustaw wysokość przy przeciwległej krawędzi."
 }

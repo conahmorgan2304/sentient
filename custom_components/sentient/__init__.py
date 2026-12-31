@@ -466,7 +466,9 @@ def scheduled_by_alarm(alarms: list[dict[str, Any]], entity_id: str, state: str,
     return False
 
 
-CARDS = ("sentient-shows-card", "sentient-hub-card", "sentient-screen-card")
+LEGACY_CARDS = ("sentient-shows-card", "sentient-hub-card", "sentient-screen-card")
+HOUSE_CARD_RESOURCE = "sentient-dashboard-card"  # only the element definitions load; the 3D renderer is lazy
+CARDS = (*LEGACY_CARDS, HOUSE_CARD_RESOURCE)
 FRESH = "sentient-fresh"
 SHOW = "sentient-show"  # what's being said, on the nearest screen (show_answers.py)
 LOCAL_CARDS_URL = "/local/sentient"  # where 0.80.1–0.83.0 put copies of the cards; resources there move back
@@ -478,7 +480,7 @@ def _remove_old_card_copies(www: Path) -> list[str]:
     removed: list[str] = []
     if not folder.is_dir():
         return removed
-    for card in CARDS:
+    for card in LEGACY_CARDS:
         target = folder / f"{card}.js"
         try:
             if target.is_file() and f'customElements.define("{card}"' in target.read_text(errors="ignore"):
@@ -524,10 +526,19 @@ async def async_register_card_resources(hass: HomeAssistant, version: str, tags:
         resources.loaded = True
     done = []
     for card in CARDS:
+        # The dashboard was never copied into www by Sentient. Keep an owner’s
+        # existing manual local resource untouched, and don't register twice.
+        if card == HOUSE_CARD_RESOURCE and base == LOCAL_CARDS_URL:
+            continue
         url = f"{base}/{card}.js?v={(tags or {}).get(card, version)}"
         # either address: one from before the cards moved to /local is updated in place
-        mine = [r for r in resources.async_items()
-                if str(r.get("url", "")).split("?")[0] in (f"{FRONTEND_URL}/{card}.js", f"{LOCAL_CARDS_URL}/{card}.js")]
+        paths = {f"{FRONTEND_URL}/{card}.js", f"{LOCAL_CARDS_URL}/{card}.js"}
+        if card == HOUSE_CARD_RESOURCE:
+            local = f"{LOCAL_CARDS_URL}/{card}.js"
+            paths.discard(local)
+            if any(str(r.get("url", "")).split("?")[0] == local for r in resources.async_items()):
+                continue
+        mine = [r for r in resources.async_items() if str(r.get("url", "")).split("?")[0] in paths]
         if not mine:
             await resources.async_create_item({"res_type": "module", "url": url})
             done.append(url)

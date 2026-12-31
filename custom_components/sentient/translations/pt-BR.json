@@ -294,6 +294,7 @@
           "appliances": "Eletrodomésticos a seguir",
           "appliance_announce": "Diga quando eles terminarem",
           "appliance_watts": "Correndo acima",
+          "appliance_thresholds": "Limites de potência por aparelho",
           "voice_agent": "Principal agente de voz de IA",
           "backup_agent": "Assistente reserva",
           "offline_answers": "Responda perguntas comuns sem a IA",
@@ -809,6 +810,7 @@
           "appliances": "Máquina de lavar, secadora, lava-louças, aspirador — seu sensor de potência ou status. Deixe em branco para seguir cada aspirador de robô e qualquer sensor de potência denominado máquina de lavar, secadora ou lava-louças.",
           "appliance_announce": "Diz “a máquina de lavar acabou” onde as pessoas estão e quando alguém está demorando muito mais do que o normal. Palavras simples, sem IA.",
           "appliance_watts": "Para sensores de potência: executando enquanto estiver acima disso, termine quando permanecer abaixo por cinco minutos.",
+          "appliance_thresholds": "Defina um limite para cada sensor de potência selecionado; outros aparelhos mantêm o limite geral.",
           "voice_agent": "O agente de IA que normalmente atende (por exemplo, Google AI). Vazio usa o agente de chat da página.",
           "backup_agent": "Responde quando o agente principal falha — o próprio agente do Home Assistant faz luzes, aquecimento e temporizadores sem qualquer IA.",
           "offline_answers": "Quando o agente de IA falha, “a casa está trancada?”, “quando é meu próximo alarme?” e “alguém apareceu?” são respondidas diretamente de casa, em palavras simples, antes que o agente de backup seja tentado. Só perguntas, só o que a pessoa pode ver; no modo visitante apenas a pergunta de segurança. Desligado: tudo vai para o agente de backup.",
@@ -1133,6 +1135,7 @@
       }
     },
     "error": {
+      "invalid_appliance_thresholds": "Use um limite válido por sensor de potência.",
       "invalid_heating_scenarios": "Adicione uma linha por zona de aquecimento escolhida, em °C. Repita exatamente a mesma frase falada para várias zonas. Só são alterados os termostatos de aquecimento selecionados e disponíveis. As regras de confirmação continuam válidas."
     }
   },
@@ -1435,6 +1438,12 @@
         "off": "Desligado",
         "ask": "Perguntar antes",
         "auto": "Consertar se já funcionou antes"
+      }
+    },
+    "appliance_threshold_row": {
+      "options": {
+        "entity_id": "Sensor de potência",
+        "watts": "Correndo acima (W)"
       }
     },
     "heating_scenario_row": {

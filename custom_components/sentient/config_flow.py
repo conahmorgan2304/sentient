@@ -309,6 +309,7 @@ from .const import (
     CONF_APPLIANCE_ANNOUNCE,
     CONF_APPLIANCE_NAMES,
     CONF_APPLIANCE_WATTS,
+    CONF_APPLIANCE_THRESHOLDS,
     DEFAULT_APPLIANCE_WATTS,
     CONF_FALLBACK_SPEAKERS,
     DEFAULT_DAILY_AI_LIMIT,
@@ -753,6 +754,12 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Required(CONF_APPLIANCE_WATTS, **d(CONF_APPLIANCE_WATTS, DEFAULT_APPLIANCE_WATTS)): selector.NumberSelector(
                 selector.NumberSelectorConfig(min=1, max=200, step=1, unit_of_measurement="W", mode=selector.NumberSelectorMode.BOX)
             ),
+            vol.Optional(CONF_APPLIANCE_THRESHOLDS, **d(CONF_APPLIANCE_THRESHOLDS, [])): selector.ObjectSelector(
+                selector.ObjectSelectorConfig(multiple=True, label_field="entity_id", translation_key="appliance_threshold_row", fields={
+                    "entity_id": {"required": True, "label": "Power sensor", "selector": {"entity": {"domain": ["sensor"], "device_class": ["power"]}}},
+                    "watts": {"required": True, "label": "Running above (W)", "selector": {"number": {
+                        "min": 0, "max": 1000000, "step": .1, "mode": "box", "unit_of_measurement": "W"}}},
+                })),
             vol.Optional(CONF_DRIVE_CAMERA, **d(CONF_DRIVE_CAMERA)): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="camera")
             ),
@@ -1498,6 +1505,12 @@ class SentientOptionsFlow(OptionsFlow):
         if user_input is not None:
             from .heating_scenarios import configuration_valid
 
+            from .appliances import configured_thresholds
+
+            if configured_thresholds(user_input.get(CONF_APPLIANCE_THRESHOLDS)) is None:
+                return self.async_show_form(step_id="settings", data_schema=self.add_suggested_values_to_schema(schema, user_input),
+                                            errors={"base": "invalid_appliance_thresholds"},
+                                            description_placeholders={"night_temperature_range": night_temperature_range(unit)})
             converted = settings_to_celsius(user_input, unit, current)
             if converted.get(CONF_HEATING_SCENARIOS) and not configuration_valid({**current, **converted}):
                 return self.async_show_form(step_id="settings", data_schema=self.add_suggested_values_to_schema(schema, user_input),

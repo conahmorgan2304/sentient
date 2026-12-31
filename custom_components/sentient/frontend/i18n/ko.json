@@ -2012,5 +2012,14 @@
  "Familiarity: {a} of today's changes": "익숙함: 오늘 변화의 {a}",
  "Forecasts of reported openings (learning only)": "보고된 열림 예측 (학습 전용)",
  "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "센서 보고만 사용: 검증된 구간 {a}개 · 대기 {b}개 · 각 {c}분",
- "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "적중 {a}회 · 오경보 {b}회 · 놓친 열림 {c}회 · 조용함 예측 적중 {d}회 · 미검증 {e}회"
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "적중 {a}회 · 오경보 {b}회 · 놓친 열림 {c}회 · 조용함 예측 적중 {d}회 · 미검증 {e}회",
+ "GRID EXPORT": "전력망 송전",
+ "Charged": "충전량",
+ "Discharged": "방전량",
+ "Unknown": "알 수 없음",
+ "Ground slope": "지면 경사",
+ "Slope direction": "경사 방향",
+ "Flat ground": "평평한 지면",
+ "Height at far edge (m)": "반대쪽 가장자리 높이(m)",
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "현재 지면 높이는 왼쪽 또는 앞쪽 가장자리에 적용됩니다. 반대쪽 가장자리의 높이를 설정하세요."
 }

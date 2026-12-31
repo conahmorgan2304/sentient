@@ -295,6 +295,7 @@
           "appliances": "Kodinkoneet seurata",
           "appliance_announce": "Sano kun ne loppuvat",
           "appliance_watts": "Juokse ylhäällä",
+          "appliance_thresholds": "Laitekohtaiset tehorajat",
           "voice_agent": "AI-ääniagentti",
           "backup_agent": "Vara-avustaja",
           "offline_answers": "Vastaa yleisiin kysymyksiin ilman tekoälyä",
@@ -810,6 +811,7 @@
           "appliances": "Pesukone, kuivausrumpu, astianpesukone, tuuletin — niiden tehotunnistin tai tila. Jätä tyhjäksi seurataksesi jokaista robottiimuria ja mitä tahansa tehoanturia nimeltä pesukone, kuivausrumpu tai astianpesukone.",
           "appliance_announce": "Sanoo, että “pesukone on valmis”, missä ihmiset ovat, ja milloin kestää tavallista kauemmin. Selkeitä sanoja, ei tekoälyä.",
           "appliance_watts": "Tehoanturit: käynnissä tämän yläpuolella, lopetettu, kun se on pysynyt alapuolella viisi minuuttia.",
+          "appliance_thresholds": "Aseta valitulle tehoanturille oma raja; muut laitteet käyttävät yleistä rajaa.",
           "voice_agent": "Tekoälyagentti, joka vastaa normaalisti (e.g. Google AI). Tyhjä käyttää sivun chat-agenttia.",
           "backup_agent": "Vastaa, kun pääagentti epäonnistuu — Home Assistant:n oma agentti tekee valot, lämmityksen ja ajastimet ilman tekoälyä.",
           "offline_answers": "Kun tekoälyagentti epäonnistuu, “onko talo lukossa?”, “Milloin on seuraava hälytys?” ja “tuliko joku ympärille?” Vastataan suoraan kotoa, selkein sanoin, ennen kuin vara-agenttia kokeillaan. Vain kysymyksiä, vain mitä henkilö voi nähdä; vierastilassa vain turvakysymys. Pois päältä: kaikki menee vara-agentille.",
@@ -1133,6 +1135,7 @@
       }
     },
     "error": {
+      "invalid_appliance_thresholds": "Käytä yhtä kelvollista rajaa anturia kohti.",
       "invalid_heating_scenarios": "Lisää rivi kullekin valitulle lämmitysalueelle, lämpötila °C. Toista täsmälleen sama puhuttu lause usealle alueelle. Vain valittuja käytettävissä olevia lämmitystermostaatteja muutetaan. Vahvistussäännöt pysyvät voimassa."
     }
   },
@@ -1435,6 +1438,12 @@
         "off": "Pois",
         "ask": "Kysy ensin",
         "auto": "Korjaa, jos se on toiminut ennenkin"
+      }
+    },
+    "appliance_threshold_row": {
+      "options": {
+        "entity_id": "Tehoanturi",
+        "watts": "Juokse ylhäällä (W)"
       }
     },
     "heating_scenario_row": {

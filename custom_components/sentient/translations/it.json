@@ -294,6 +294,7 @@
           "appliances": "Elettrodomestici da seguire",
           "appliance_announce": "Di' quando finiscono",
           "appliance_watts": "In funzione sopra",
+          "appliance_thresholds": "Soglie di potenza per apparecchio",
           "voice_agent": "Agente vocale IA principale",
           "backup_agent": "Agente di riserva",
           "offline_answers": "Rispondi alle domande comuni senza IA",
@@ -809,6 +810,7 @@
           "appliances": "Lavatrice, asciugatrice, lavastoviglie, aspirapolvere — il loro sensore di potenza o stato. Lascia vuoto per seguire ogni robot aspirapolvere e qualsiasi sensore di potenza chiamato lavatrice, asciugatrice o lavastoviglie.",
           "appliance_announce": "Dice \"la lavatrice ha finito\" dove ci sono le persone, e quando una ci mette molto più del solito. Parole semplici, niente IA.",
           "appliance_watts": "Per i sensori di potenza: in funzione finché è sopra questo valore, finito quando resta sotto per cinque minuti.",
+          "appliance_thresholds": "Imposta una soglia per ciascun sensore di potenza selezionato; gli altri apparecchi mantengono la soglia generale.",
           "voice_agent": "L'agente IA che risponde normalmente (es. Google AI). Vuoto usa l'agente di chat della pagina.",
           "backup_agent": "Risponde quando l'agente principale non risponde — l'agente di Home Assistant gestisce luci, riscaldamento e timer senza IA.",
           "offline_answers": "Quando l'agente IA non risponde, \"la casa è chiusa?\", \"quando suona la prossima sveglia?\" e \"è passato qualcuno?\" ricevono risposta direttamente dalla casa, in parole semplici, prima di provare l'agente di riserva. Solo domande, solo ciò che la persona può vedere; in modalità ospiti solo la domanda sulla sicurezza. Spento: tutto va all'agente di riserva.",
@@ -1133,6 +1135,7 @@
       }
     },
     "error": {
+      "invalid_appliance_thresholds": "Usa una sola soglia valida per sensore.",
       "invalid_heating_scenarios": "Aggiungi una riga per zona di riscaldamento selezionata, in °C. Ripeti la stessa frase pronunciata esatta per più zone. Vengono modificati solo i termostati di riscaldamento selezionati e disponibili. Le regole di conferma restano valide."
     }
   },
@@ -1435,6 +1438,12 @@
         "off": "Disattivato",
         "ask": "Chiedimi prima",
         "auto": "Ripara se ha già funzionato"
+      }
+    },
+    "appliance_threshold_row": {
+      "options": {
+        "entity_id": "Sensore di potenza",
+        "watts": "In funzione sopra (W)"
       }
     },
     "heating_scenario_row": {

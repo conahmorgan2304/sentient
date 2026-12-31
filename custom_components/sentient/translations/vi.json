@@ -294,6 +294,7 @@
           "appliances": "Các thiết bị đi theo",
           "appliance_announce": "Nói khi họ kết thúc",
           "appliance_watts": "Chạy phía trên",
+          "appliance_thresholds": "Ngưỡng công suất từng thiết bị",
           "voice_agent": "Tác nhân giọng nói AI chính",
           "backup_agent": "Trợ lý dự phòng",
           "offline_answers": "Trả lời các câu hỏi phổ biến mà không cần AI",
@@ -809,6 +810,7 @@
           "appliances": "Máy giặt, máy sấy, máy rửa bát, máy hút bụi — cảm biến nguồn điện hoặc trạng thái của chúng. Để trống để theo dõi mọi robot hút bụi và bất kỳ cảm biến nguồn nào có tên máy giặt, máy sấy hoặc máy rửa chén.",
           "appliance_announce": "Thông báo “máy giặt đã xong” ở nơi có người và khi một người mất nhiều thời gian hơn bình thường. Từ ngữ đơn giản, không có AI.",
           "appliance_watts": "Đối với cảm biến nguồn: chạy khi ở trên mức này, kết thúc khi nó ở dưới mức này trong năm phút.",
+          "appliance_thresholds": "Đặt ngưỡng cho từng cảm biến công suất đã chọn; các thiết bị khác vẫn dùng ngưỡng chung.",
           "voice_agent": "Tác nhân AI thường trả lời (ví dụ: Google AI). Trống sử dụng tác nhân trò chuyện của trang.",
           "backup_agent": "Trả lời khi tác nhân chính bị lỗi — Tác nhân riêng của Home Assistant thực hiện chiếu sáng, sưởi ấm và hẹn giờ mà không cần bất kỳ AI nào.",
           "offline_answers": "Khi tác nhân AI thất bại, “ngôi nhà có bị khóa không?”, “khi nào là lần báo thức tiếp theo của tôi?” và “có ai đến đây không?” được trả lời trực tiếp từ nhà, nói một cách đơn giản, trước khi tác nhân dự phòng được thử. Chỉ những câu hỏi, chỉ những gì người ta có thể nhìn thấy; ở chế độ khách chỉ có câu hỏi bảo mật. Tắt: mọi thứ sẽ được chuyển đến tác nhân dự phòng.",
@@ -1133,6 +1135,7 @@
       }
     },
     "error": {
+      "invalid_appliance_thresholds": "Mỗi cảm biến chỉ dùng một ngưỡng hợp lệ.",
       "invalid_heating_scenarios": "Thêm một hàng cho mỗi vùng sưởi được chọn, theo °C. Lặp lại đúng cùng một cụm từ nói cho nhiều vùng. Chỉ thay đổi bộ điều nhiệt sưởi được chọn và đang khả dụng. Quy tắc xác nhận vẫn áp dụng."
     }
   },
@@ -1435,6 +1438,12 @@
         "off": "Tắt",
         "ask": "Hỏi tôi trước",
         "auto": "Sửa nếu trước đây đã hiệu quả"
+      }
+    },
+    "appliance_threshold_row": {
+      "options": {
+        "entity_id": "Cảm biến công suất",
+        "watts": "Chạy phía trên (W)"
       }
     },
     "heating_scenario_row": {

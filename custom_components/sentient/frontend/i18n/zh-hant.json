@@ -2012,5 +2012,14 @@
  "Familiarity: {a} of today's changes": "熟悉程度：今日變化的 {a}",
  "Forecasts of reported openings (learning only)": "已回報的開啟預測（僅供學習）",
  "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "僅限感測器回報：{a} 個已驗證時段 · {b} 個待驗證 · 每段 {c} 分鐘",
- "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} 次命中 · {b} 次誤報 · {c} 次漏報開啟 · {d} 個正確預測為無開啟的時段 · {e} 個未驗證"
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} 次命中 · {b} 次誤報 · {c} 次漏報開啟 · {d} 個正確預測為無開啟的時段 · {e} 個未驗證",
+ "GRID EXPORT": "電網輸出",
+ "Charged": "充電",
+ "Discharged": "放電",
+ "Unknown": "未知",
+ "Ground slope": "地面坡度",
+ "Slope direction": "坡度方向",
+ "Flat ground": "平坦地面",
+ "Height at far edge (m)": "對側邊緣高度（m）",
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "現有地面高度適用於左側或前側邊緣。請設定對側邊緣高度。"
 }

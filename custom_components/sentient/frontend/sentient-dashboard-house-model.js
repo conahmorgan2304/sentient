@@ -2,7 +2,7 @@
    point, with soft shadows, through doorways and windows. After that a lamp changing is one number, so it costs a tablet nothing. */
 import { T } from "./vendor/three-r170.js";
 import { FLAT, hostOf, inFront, isGate, isLow, lensesOf, lookDown, sightOf, spotsOf, wallsOf, exteriorSide, roomWallSide } from "./sentient-dashboard-house-plan.js";
-import { flightsOf, groundOf, outlineOf, railsOf, sideAt, stairFinish } from "./sentient-dashboard-house-ground.js";
+import { flightsOf, groundOf, outlineOf, railsOf, sideAt, stairFinish, surfaceHeight, surfaceNormal } from "./sentient-dashboard-house-ground.js";
 import { isGlass, letsThrough } from "./sentient-dashboard-house-blinds.js";
 import { OUTDOORS, sketch, work } from "./sentient-dashboard-house-machines.js";
 import { COLOURS, WALL_ACCENTS, EIGHTH, STUFF, blocksOf, isFurniture, standing, swing, usual, validPaint, itemPaint, itemBlockPaint, gardenPaint } from "./sentient-dashboard-house-furniture.js";
@@ -586,12 +586,12 @@ export function buildFloor(home, f, uni) {
     }
     for (const one of [...ground.yards, ...ground.flights]) {
       const look = looks.ground(one.room),
-        put = new Map();
+        put = new Map(), normal=surfaceNormal(one);
       if (look) tint = look.tint;
       for (const { points } of floor.get(one)||[]) {
         const at = points.map(([x, z]) => {
           const key = `${x.toFixed(3)},${z.toFixed(3)}`;
-          if (!put.has(key)) put.set(key, v([x, one.up - 0.007, z], [0, 1, 0], 1, look ? look.code : 3, one.room));
+          if (!put.has(key)) put.set(key, v([x, surfaceHeight(one,x,z) - 0.007, z], normal, 1, look ? look.code : 3, one.room));
           return put.get(key);
         });
         const turn = points.reduce((sum, [x, z], i) => sum + x * points[(i + 1) % points.length][1] - points[(i + 1) % points.length][0] * z, 0) > 0;
@@ -599,7 +599,50 @@ export function buildFloor(home, f, uni) {
       }
       tint = [0, 0, 0, 0];
     }
+    // A sloped edge has a different height at each end. Draw its actual
+    // retaining face (split where two planes cross), not a flat step.
+    const slopedEdge=({from,to,out,left,right})=>{
+      const long=Math.hypot(to[0]-from[0],to[1]-from[1]),way=[(to[0]-from[0])/long,(to[1]-from[1])/long],
+        edge=!left||!right,yard=[left,right].find(one=>one&&!one.house),
+        xy=u=>[from[0]+way[0]*u,from[1]+way[1]*u],
+        height=(area,other,u)=>area?surfaceHeight(area,...xy(u)):other.foot,
+        hl=u=>height(left,right,u),hr=u=>height(right,left,u),
+        top=u=>Math.max(hl(u),hr(u)),low=u=>Math.min(hl(u),hr(u)),
+        point=(u,y)=>{const [x,z]=xy(u);return [x,y,z];},
+        d0=hl(0)-hr(0),d1=hl(long)-hr(long),cuts=d0*d1<0?[0,long*d0/(d0-d1),long]:[0,long];
+      for(let j=1;j<cuts.length;j++){
+        const a=cuts[j-1],b=cuts[j],n=hl((a+b)/2)>hr((a+b)/2)?1:-1,
+          normal=[out[0]*n,0,out[1]*n],q={id:(yard?.room||rooms[0]).id,out:1};
+        if(Math.max(top(a)-low(a),top(b)-low(b))>.015){
+          if(!edge)tint=STONEWORK;
+          // Small strips keep the existing light bake responsive while the
+          // top and bottom follow the measured plane exactly.
+          const count=Math.max(1,Math.ceil((b-a)/.16));
+          for(let i=0;i<count;i++){
+            const u=a+(b-a)*i/count,w=a+(b-a)*(i+1)/count,
+              p=[point(u,low(u)),point(w,low(w)),point(w,top(w)),point(u,top(u))],
+              ids=p.map(p=>v(p,normal,edge?.5:1,edge?6:21,q));
+            n<0?I.push(ids[0],ids[1],ids[2],ids[0],ids[2],ids[3]):I.push(ids[0],ids[2],ids[1],ids[0],ids[3],ids[2]);
+          }
+          tint=[0,0,0,0];
+        }
+        L(point(a,top(a)),point(b,top(b)),CY,edge?.85:.7,edge?2.4:1.8);
+        if(edge||Math.max(top(a)-low(a),top(b)-low(b))>.1)L(point(a,low(a)),point(b,low(b)),CY,.35,1.8);
+      }
+      const two=left&&right&&!left.house&&!right.house&&!left.step&&!right.step&&left.main!==right.main;
+      if(!(two||edge&&yard&&!yard.step))return;
+      const own=[left,right].map(one=>one?.id),gaps=openings.filter(o=>o.low&&own.includes(o.room))
+        .map(o=>[o.ns?o.m:o.k,o.ns?o.k:o.m,o.w/2])
+        .map(([x,z,half])=>[(x-from[0])*way[0]+(z-from[1])*way[1],Math.abs((x-from[0])*way[1]-(z-from[1])*way[0]),half])
+        .filter(([,off])=>off<.15).map(([u,,half])=>[u-half,u+half]).sort((a,b)=>a[0]-b[0]),
+        p=(u,y)=>point(u,(two?top(u):surfaceHeight(yard,...xy(u)))+y),count=Math.max(1,Math.round(long/.31));
+      for(let i=0;i<=count;i++){
+        const u=long*i/count;if(!gaps.some(([a,b])=>u>a&&u<b))L(p(u,0),p(u,.55),CY,.3,1.5);
+      }
+      let u=0;for(const [a,b] of [...gaps,[long,long]]){if(a>u)L(p(u,.55),p(Math.min(a,long),.55),CY,.5,1.8);u=Math.max(u,b);}
+    };
     for (const { from, to, out, left, right } of ground.ledges()) {
+      if(left?.slope||right?.slope){slopedEdge({from,to,out,left,right});continue;}
       const [hl, hr] = [left ? left.up : right.foot, right ? right.up : left.foot],
         top = Math.max(hl, hr),
         low = Math.min(hl, hr),
@@ -1198,7 +1241,7 @@ export function shellOf(home, f, uni, F) {
       );
     for (const x of [a, c]) (L([x, y, b], [x, h, m], 0.95, 2.6), L([x, y, d], [x, h, m], 0.95, 2.6));
     /* solar panels on the roof, in as many columns and rows as fit on that side of it */
-    const panels = home.outside?.solar?.side,
+    const panels = home.outside?.solar?.side, roofTilt = Number.isFinite(home.outside?.solar?.tilt)?Math.max(0,Math.min(30,home.outside.solar.tilt))*Math.PI/180:0,
       cols = Math.floor((c - a - 0.7) / 1.05),
       rows = Math.min(2, Math.floor((l - 0.35) / 1.2));
     for (const [side, eave, way] of panels && cols > 0 && rows > 0 ? [["front", b, -1], ["back", d, 1]] : []) {
@@ -1211,11 +1254,11 @@ export function shellOf(home, f, uni, F) {
       for (let i = 0; i < cols; i++)
         for (let j = 0; j < rows; j++) {
           const [p, q, s, t] = [left + i * 1.05 + 0.03, left + (i + 1) * 1.05 - 0.03, from + j * tall + 0.03, from + (j + 1) * tall - 0.03],
-            edge = [on(p, s), on(q, s), on(q, t), on(p, t)];
-          quad(edge, [0, n[0], n[1] * way], 5, 0);
+            panelPoint=(x,u)=>on(x,u,.05+(u-s)*Math.tan(roofTilt)), edge = [panelPoint(p, s), panelPoint(q, s), panelPoint(q, t), panelPoint(p, t)];
+          quad(edge, [0, n[0]*Math.cos(roofTilt)-n[1]*Math.sin(roofTilt), (n[1]*Math.cos(roofTilt)+n[0]*Math.sin(roofTilt))*way], 5, 0);
           edge.forEach((w, k) => L(w, edge[(k + 1) % 4], 0.6, 1.5));
-          for (const u of [1 / 3, 2 / 3]) L(on(p + (q - p) * u, s), on(p + (q - p) * u, t), 0.18, 1.1);
-          for (const u of [0.25, 0.5, 0.75]) L(on(p, s + (t - s) * u), on(q, s + (t - s) * u), 0.18, 1.1);
+          for (const u of [1 / 3, 2 / 3]) L(panelPoint(p + (q - p) * u, s), panelPoint(p + (q - p) * u, t), 0.18, 1.1);
+          for (const u of [0.25, 0.5, 0.75]) L(panelPoint(p, s + (t - s) * u), panelPoint(q, s + (t - s) * u), 0.18, 1.1);
         }
     }
     L([a, h, m], [c, h, m], 1, 2.8);
@@ -1261,6 +1304,8 @@ export function shellOf(home, f, uni, F) {
       else if(vK>1.5&&vK<2.5&&(vPaint.w>.5||uRoof.w>.5)) c=(vPaint.w>.5?vPaint.rgb:uRoof.rgb)*(vN.z>0.?.7:.5)*(.72+.5*smoothstep(.5,.4,abs(fract(vP.y/.17)-.5)));
       else if(vK>2.5&&vK<3.5&&uDoors.w>.5) c=uDoors.rgb*.8;
       if(vK<.5||vK>1.5) c+=vec3(.05,.075,.08)*uSun*max(0.,dot(vN,uWay))*(vK>4.5?1.5:vK>1.5&&vK<2.5?.55+.45*smoothstep(.5,.4,abs(fract(vP.y/.17)-.5)):1.);
+      // A soft exterior fill reveals material colours without altering the interior or sky.
+      c*=1.45; c+=vec3(.009,.012,.013)*lit;
       float d=uCut-vP.y; c+=vec3(.35,1.,1.)*(smoothstep(.05,.0,d)+.35*exp(-d*9.)); c=pow(1.-exp(-c*1.5),vec3(.82)); gl_FragColor=vec4(c,1.); }`,
     }),
   );

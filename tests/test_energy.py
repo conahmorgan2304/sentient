@@ -162,3 +162,21 @@ def test_grid_supports_legacy_import_flows_and_unified_sources() -> None:
         {"type": "solar", "stat_energy_from": "sensor.solar"},
     ]}
     assert energy._grid(prefs) == {"sensor.legacy", "sensor.shared"}
+
+
+def test_directional_energy_sources_and_unknown_readings(hass):
+    prefs = {"energy_sources":[
+        {"type":"grid","stat_energy_from":"sensor.import","stat_energy_to":"sensor.export"},
+        {"type":"grid","flow_to":[{"stat_energy_to":"sensor.export"}]},
+        {"type":"battery","stat_energy_from":"sensor.out","stat_energy_to":"sensor.in","stat_rate":"sensor.rate"},
+        {"type":"battery","stat_energy_from":"sensor.out","stat_energy_to":"sensor.in"},
+    ]}
+    assert energy._grid_export(prefs) == {"sensor.export"}
+    assert len(energy._batteries(prefs,hass)) == 1
+    hass.states.async_set("sensor.rate", "-0.45", {"unit_of_measurement":"kW"})
+    assert energy._battery_rate(hass,"sensor.rate") == -450
+    hass.states.async_set("sensor.rate", "0.45", {"unit_of_measurement":"kWh"})
+    assert energy._battery_rate(hass,"sensor.rate") is None
+    midnight = dt_util.now().replace(hour=0, minute=0, second=0, microsecond=0)
+    assert energy._observed_usage({}, {"sensor.export"}, midnight, 1) is None
+    assert energy._observed_usage({"sensor.export":[{"start":midnight,"change":0}]}, {"sensor.export"}, midnight, 1)["kwh"] == 0

@@ -294,6 +294,7 @@
           "appliances": "Peralatan yang harus diikuti",
           "appliance_announce": "Katakan kapan mereka selesai",
           "appliance_watts": "Berjalan di atas",
+          "appliance_thresholds": "Ambang daya per peralatan",
           "voice_agent": "Agen suara AI utama",
           "backup_agent": "Asisten cadangan",
           "offline_answers": "Jawab pertanyaan umum tanpa AI",
@@ -809,6 +810,7 @@
           "appliances": "Mesin cuci, pengering, mesin pencuci piring, alat pengisap debu — sensor daya atau statusnya. Biarkan kosong untuk mengikuti setiap penyedot debu robot dan sensor daya apa pun yang bernama mesin cuci, pengering, atau mesin pencuci piring.",
           "appliance_announce": "Mengatakan “mesin cuci sudah selesai” di tempat orang-orang berada, dan ketika seseorang membutuhkan waktu jauh lebih lama dari biasanya. Kata-kata sederhana, tanpa AI.",
           "appliance_watts": "Untuk sensor daya: dijalankan selagi di atas ini, selesai setelah didiamkan di bawah selama lima menit.",
+          "appliance_thresholds": "Tetapkan ambang untuk setiap sensor daya yang dipilih; peralatan lain tetap memakai ambang umum.",
           "voice_agent": "Agen AI yang biasanya menjawab (misalnya Google AI). Kosong menggunakan agen obrolan halaman.",
           "backup_agent": "Menjawab ketika agen utama gagal — Agen Home Assistant sendiri yang menyalakan lampu, pemanas, dan pengatur waktu tanpa AI apa pun.",
           "offline_answers": "Ketika agen AI gagal, “apakah rumah terkunci?”, “kapan alarm saya berikutnya?” dan “apakah ada yang datang?” dijawab langsung dari rumah, dengan kata sederhana, sebelum agen cadangan diadili. Hanya pertanyaan, hanya apa yang dilihat orang tersebut; dalam mode tamu hanya pertanyaan keamanan. Mati: semuanya masuk ke agen cadangan.",
@@ -1133,6 +1135,7 @@
       }
     },
     "error": {
+      "invalid_appliance_thresholds": "Gunakan satu ambang valid per sensor daya.",
       "invalid_heating_scenarios": "Tambahkan satu baris per zona pemanasan yang dipilih, dalam °C. Ulangi frasa lisan yang sama persis untuk beberapa zona. Hanya termostat pemanasan terpilih dan tersedia yang diubah. Aturan konfirmasi tetap berlaku."
     }
   },
@@ -1435,6 +1438,12 @@
         "off": "Mati",
         "ask": "Tanya saya dulu",
         "auto": "Perbaiki jika pernah berhasil"
+      }
+    },
+    "appliance_threshold_row": {
+      "options": {
+        "entity_id": "Sensor daya",
+        "watts": "Berjalan di atas (W)"
       }
     },
     "heating_scenario_row": {

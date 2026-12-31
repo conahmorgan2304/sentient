@@ -2012,5 +2012,14 @@
  "Familiarity: {a} of today's changes": "Familiarité : {a} des changements du jour",
  "Forecasts of reported openings (learning only)": "Prévisions des ouvertures signalées (apprentissage uniquement)",
  "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "Rapports des capteurs uniquement : {a} périodes vérifiées · {b} en attente · {c} min chacune",
- "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} prévisions justes · {b} fausses alertes · {c} ouvertures non prévues · {d} périodes calmes bien prévues · {e} non vérifiées"
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} prévisions justes · {b} fausses alertes · {c} ouvertures non prévues · {d} périodes calmes bien prévues · {e} non vérifiées",
+ "GRID EXPORT": "INJECTION RÉSEAU",
+ "Charged": "Chargé",
+ "Discharged": "Déchargé",
+ "Unknown": "Inconnu",
+ "Ground slope": "Pente du terrain",
+ "Slope direction": "Direction de la pente",
+ "Flat ground": "Terrain plat",
+ "Height at far edge (m)": "Hauteur au bord opposé (m)",
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "La hauteur actuelle du terrain correspond au bord gauche ou avant. Définissez la hauteur du bord opposé."
 }

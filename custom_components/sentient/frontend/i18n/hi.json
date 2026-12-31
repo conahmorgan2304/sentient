@@ -2012,5 +2012,14 @@
  "Familiarity: {a} of today's changes": "परिचितता: आज के बदलावों का {a}",
  "Forecasts of reported openings (learning only)": "रिपोर्ट किए गए खुलने का पूर्वानुमान (केवल सीखना)",
  "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "केवल सेंसर रिपोर्ट: {a} सत्यापित समयावधियाँ · {b} लंबित · प्रत्येक {c} मिनट",
- "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} सही पूर्वानुमान · {b} गलत चेतावनियाँ · {c} छूटे हुए खुलने के मामले · {d} सही शांत अवधियाँ · {e} असत्यापित"
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} सही पूर्वानुमान · {b} गलत चेतावनियाँ · {c} छूटे हुए खुलने के मामले · {d} सही शांत अवधियाँ · {e} असत्यापित",
+ "GRID EXPORT": "ग्रिड को निर्यात",
+ "Charged": "चार्ज",
+ "Discharged": "डिस्चार्ज",
+ "Unknown": "अज्ञात",
+ "Ground slope": "भूमि की ढलान",
+ "Slope direction": "ढलान की दिशा",
+ "Flat ground": "समतल भूमि",
+ "Height at far edge (m)": "दूर वाले किनारे की ऊँचाई (मी)",
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "भूमि की मौजूदा ऊँचाई बाएँ या सामने वाले किनारे के लिए है। विपरीत किनारे की ऊँचाई निर्धारित करें।"
 }

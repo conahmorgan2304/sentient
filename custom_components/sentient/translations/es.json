@@ -294,6 +294,7 @@
           "appliances": "Electrodomésticos que seguir",
           "appliance_announce": "Decir cuándo terminan",
           "appliance_watts": "En marcha por encima de",
+          "appliance_thresholds": "Umbrales de potencia por aparato",
           "voice_agent": "Agente de voz de IA principal",
           "backup_agent": "Agente de reserva",
           "offline_answers": "Responder preguntas habituales sin la IA",
@@ -809,6 +810,7 @@
           "appliances": "Lavadora, secadora, lavavajillas, aspiradora — su sensor de potencia o su estado. Déjalo vacío para seguir todos los robots aspiradores y cualquier sensor de potencia con washing machine, dryer o dishwasher en el nombre.",
           "appliance_announce": "Dice “la lavadora ha terminado” donde haya gente, y también cuando una tarda mucho más de lo normal. Frases sencillas, sin IA.",
           "appliance_watts": "Para sensores de potencia: en marcha mientras esté por encima de este valor; terminado cuando lleve cinco minutos por debajo.",
+          "appliance_thresholds": "Define un umbral para cada sensor de potencia seleccionado; los demás aparatos conservan el umbral general.",
           "voice_agent": "El agente de IA que responde normalmente (p. ej., Google AI). Vacío: se usa el agente de chat de la página.",
           "backup_agent": "Responde cuando falla el agente principal: el agente propio de Home Assistant gestiona luces, calefacción y temporizadores sin IA.",
           "offline_answers": "Cuando falla el agente de IA, “¿está la casa cerrada?”, “¿cuándo es mi próxima alarma?” y “¿ha venido alguien?” se responden directamente desde la casa, con palabras sencillas, antes de probar con el agente de reserva. Solo preguntas, y solo lo que esa persona puede ver; en modo invitados, solo la pregunta de seguridad. Desactivado: todo va al agente de reserva.",
@@ -1133,6 +1135,7 @@
       }
     },
     "error": {
+      "invalid_appliance_thresholds": "Usa un umbral válido por sensor de potencia.",
       "invalid_heating_scenarios": "Añade una fila por zona de calefacción elegida, en °C. Repite exactamente la misma frase hablada para varias zonas. Sólo se cambian los termostatos de calefacción seleccionados y disponibles. Se mantienen las reglas de confirmación."
     }
   },
@@ -1435,6 +1438,12 @@
         "off": "Desactivado",
         "ask": "Preguntarme antes",
         "auto": "Arreglarlo si ya funcionó antes"
+      }
+    },
+    "appliance_threshold_row": {
+      "options": {
+        "entity_id": "Sensor de potencia",
+        "watts": "En marcha por encima de (W)"
       }
     },
     "heating_scenario_row": {

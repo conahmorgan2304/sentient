@@ -2012,5 +2012,14 @@
  "Familiarity: {a} of today's changes": "Igenkänning: {a} av dagens förändringar",
  "Forecasts of reported openings (learning only)": "Prognoser för rapporterade öppningar (endast inlärning)",
  "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "Endast sensorrapporter: {a} verifierade tidsfönster · {b} väntande · {c} min vardera",
- "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} träffar · {b} falsklarm · {c} missade öppningar · {d} korrekt tysta · {e} ej verifierade"
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} träffar · {b} falsklarm · {c} missade öppningar · {d} korrekt tysta · {e} ej verifierade",
+ "GRID EXPORT": "NÄTEXPORT",
+ "Charged": "Laddat",
+ "Discharged": "Urladdat",
+ "Unknown": "Okänt",
+ "Ground slope": "Marklutning",
+ "Slope direction": "Lutningens riktning",
+ "Flat ground": "Plan mark",
+ "Height at far edge (m)": "Höjd vid motsatt kant (m)",
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "Den befintliga markhöjden gäller den vänstra eller främre kanten. Ställ in höjden vid den motsatta kanten."
 }

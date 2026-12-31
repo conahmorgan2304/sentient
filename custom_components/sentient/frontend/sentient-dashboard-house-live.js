@@ -20,6 +20,13 @@ const shown = (hass, id) => { const row = hass.entities?.[id]; return !row?.hidd
 const TV = /\btvs?\b|television|telly|fernseher|télé|televis|telewizor|テレビ|电视|телевизор/i;
 const WASH = /wash|dryer|drier|tumble|laundry|wasch|trockner|lave|sèche|lavadora|secadora|lavatrice|asciugatrice|lavastoviglie|wasmachine|droger|vaatwas|pralka|suszarka|zmywarka|tvätt|vaske|çamaşır/i;
 export const WORKS = {
+  fridge:{words:/fridge|refrigerator|freezer|kühlschrank|réfrigérateur|nevera|frigorifero/i, domains:["sensor"], sensorClasses:["power"], idle:5, displayOnly:true},
+  mailbox:{words:/parcel|mailbox|package|delivery|postbox/i, domains:["binary_sensor"], classes:["package"], explicitOnly:true, idle:0, displayOnly:true},
+  electricmeter:{words:/electricity|energy|power meter/i, domains:["sensor"], sensorClasses:["energy","power"], explicitOnly:true, idle:0, displayOnly:true, reading:true},
+  watermeter:{words:/water meter|water flow/i, domains:["sensor"], sensorClasses:["water","volume","volume_flow_rate"], explicitOnly:true, idle:0, displayOnly:true, reading:true},
+  weatherstation:{words:/weather|wind|rain/i, domains:["sensor"], sensorClasses:["wind_speed","precipitation","temperature","humidity","pressure"], explicitOnly:true, idle:0, displayOnly:true, reading:true},
+  printer:{words:/printer|imprimante|drucker/i, domains:["sensor","binary_sensor"], sensorClasses:["power","enum"], classes:["running","connectivity"], explicitOnly:true, idle:5, displayOnly:true},
+  router:{words:/router|modem|wifi/i, domains:["sensor","binary_sensor"], sensorClasses:["power","enum"], classes:["connectivity"], explicitOnly:true, idle:1, displayOnly:true},
   tv:{words:TV, domains:["media_player", "sensor", "switch"], idle:15},
   washer:{words:WASH, domains:["sensor", "binary_sensor"], idle:5},
   cooker:{words:/\boven|cooker|\bhob\b|\bstove|\bherd\b|backofen|\bfour\b|cuisinière|horno|forno|piekarnik|\bugn\b/i, domains:["sensor", "binary_sensor", "climate", "switch"], idle:15},
@@ -96,13 +103,14 @@ export function candidates(hass, stock, home, piece, runs = []) {
   const work = WORKS[piece.kind], room = roomAt(home, piece), states = hass.states || {}, gone = new Set(home.hidden);
   const picked = new Set([...stock.things, ...stock.lamps, ...stock.climate].map((row) => row.id)), timed = new Set(runs.map((row) => row.entity_id));
   const alone = piecesOf(home).filter((other) => other.kind === piece.kind).length === 1, place = tight(room?.name);
+  if(work.explicitOnly)return [];
   const kinds = new Set(piecesOf(home).map((other) => other.kind)), rivals = (RIVALS[piece.kind] || []).filter((kind) => kinds.has(kind));
   const rows = [];
   for (const id of Object.keys(states)) {
     const domain = domainOf(id), state = states[id];
     if (!work.domains.includes(domain) && !timed.has(id) || !shown(hass, id) || gone.has(id)) continue;
     const name = nameOf(hass, id), kind = state.attributes?.device_class, area = areaIdOf(hass, id);
-    if (domain === "sensor" && kind !== "power" && !timed.has(id)) continue;
+    if (domain === "sensor" && !(work.sensorClasses || ["power"]).includes(kind) && !timed.has(id)) continue;
     if (domain === "binary_sensor" && !(work.classes || SAYS).includes(kind) && !timed.has(id)) continue;
     const said = work.classes && domain === "binary_sensor" && kind !== "plug" && ["smoke", "leak"].includes(piece.kind) || work.words.test(name) || work.words.test(id.replaceAll("_", " ")) || domain === "media_player" && piece.kind === "tv" && kind === "tv";
     const own = piece.kind === "radiator" && domain === "climate";   // a room's thermostat is its radiators, whatever it is called
@@ -126,7 +134,7 @@ const named = (hass, ids) => {
 export function choices(hass, piece) {
   return named(hass, Object.keys(hass.states || {}).filter((id) => {
     const domain = domainOf(id), kind = hass.states[id].attributes?.device_class;
-    return shown(hass, id) && WORKS[piece.kind].domains.includes(domain) && !(piece.kind === "speaker" && kind === "tv") && (domain !== "sensor" || ["power", "enum"].includes(kind)) && (domain !== "binary_sensor" || (WORKS[piece.kind].classes || SAYS).includes(kind));
+    return shown(hass, id) && WORKS[piece.kind].domains.includes(domain) && !(piece.kind === "speaker" && kind === "tv") && (domain !== "sensor" || (WORKS[piece.kind].sensorClasses || ["power", "enum"]).includes(kind)) && (domain !== "binary_sensor" || (WORKS[piece.kind].classes || SAYS).includes(kind));
   }));
 }
 export function starters(hass, piece) {
@@ -138,20 +146,31 @@ export function starters(hass, piece) {
 /* Which device each piece is: the one it was given in Settings, else the likeliest nobody else has taken. */
 export function linksOf(hass, stock, home, runs = []) {
   const pieces = piecesOf(home), taken = new Set(pieces.map((piece) => piece.device).filter(Boolean)), rows = [];
-  const add = (piece, id) => rows.push({piece:piece.id, kind:piece.kind, id, name:nameOf(hass, id), ...(piece.start && {start:piece.start})});
+  const gonePower = (piece) => list(home.hidden).includes(piece.power_sensor);
+  const add = (piece, id) => rows.push({piece:piece.id, kind:piece.kind, id, name:nameOf(hass, id), ...(piece.start && {start:piece.start}), ...(piece.active_watts !== undefined && {active_watts:piece.active_watts,power_sensor:list(home.hidden).includes(piece.power_sensor) ? undefined : piece.power_sensor})});
   for (const piece of pieces) if (piece.device && hass.states?.[piece.device] && !list(home.hidden).includes(piece.device)) add(piece, piece.device);
   for (const piece of pieces) {
-    if (piece.device || piece.undevice) continue;
+    if (piece.device || piece.undevice) { if (piece.undevice && piece.power_sensor && !gonePower(piece)) add(piece,piece.power_sensor); continue; }
     const one = candidates(hass, stock, home, piece, runs).find((row) => !taken.has(row.id) || piece.kind === "radiator");
     if (one) { taken.add(one.id); add(piece, one.id); }
+    else if (piece.power_sensor && !gonePower(piece)) add(piece, piece.power_sensor);
   }
   return rows;
 }
 
 const AIRS = ["aircon", "fan", "dehumidifier", "winecooler"];
 /* Is it running? state: what it says, attributes: only known for now, run: Sentient's own timing of it. null: nothing can tell. */
-export function working(link, state, attributes, run) {
+export function measuredWorking(link, sample) {
+  if (!sample || sample.state == null || !String(sample.state).trim()) return null;
+  const factor = {W:1,kW:1000,MW:1e6,mW:.001}[sample.attributes?.unit_of_measurement];
+  const value = Number(sample.state);
+  return factor && Number.isFinite(value) && value >= 0 ? value * factor > link.active_watts : null;
+}
+export function working(link, state, attributes, run, power) {
   const domain = domainOf(link.id);
+  if (WORKS[link.kind]?.reading) return null;
+  if (link.kind==="mailbox") return domain==="binary_sensor"&&attributes?.device_class==="package"&&!DOWN.includes(state)?state==="on":null;
+  if (link.active_watts !== undefined) return measuredWorking(link, power);
   if (run) return Boolean(run.running);
   if (link.kind === "speaker") return state === "playing" || state === "buffering";
   if (domain === "vacuum") return DOWN.includes(state) ? null : ["cleaning", "returning"].includes(state);
@@ -178,6 +197,8 @@ export function speakerTap(state, attributes) {
 /* What a tap on it does: "off", "on", "start" (something else turns it on), or "info" when nothing here can switch it. */
 export function tapOf(link, state, attributes, on) {
   const domain = domainOf(link.id), can = attributes?.supported_features || 0;
+  if (WORKS[link.kind]?.displayOnly) return "info";
+  if (link.active_watts !== undefined) { if (domain === "sensor") return "info"; on = working({...link,active_watts:undefined}, state, attributes, null) === true; }
   if (BURNS.includes(link.kind) && !on) return "info";   // nobody should set a cooker or a fire going with a stray tap
   if (["rack", "softener", "battery", "car"].includes(link.kind)) return "info";   // nor stop the server
   if (domain === "lawn_mower") return DOWN.includes(state) ? "info" : on ? "park" : "mow";

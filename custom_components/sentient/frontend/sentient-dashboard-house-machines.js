@@ -6,10 +6,10 @@
  * underside stays level. One with `side` 1 or 3 is a dial that looks sideways: a wheel.
  */
 import {NEW_OUTDOORS} from "./sentient-dashboard-house-decor.js";
-export const INDOORS = ["dishwasher", "oven", "hood", "mixer", "winecooler", "fireplace", "stove", "boiler", "aircon", "dehumidifier", "hoover", "console", "cinema", "panel", "rack", "battery", "softener", "smoke", "leak"];
-export const OUTDOORS = ["gardenlight", "mower", "solar", "car", "motorbike", "bicycle", "pergola", "veg", "woodfence", "picket", "gardenbench", "hutch", "stonewall", "flowerplanter", "wheeliebin", "trampoline", "gardenswing", "metalrail", "hedge", "greenhouse", "picnictable", "barbecue", "rotaryline", "sunlounger", "waterbutt", "gardentree", "parasol", "gardenstorage", "compostbin", "wheelbarrow", "trellisarch", "birdbath", "birdtable", "hosereel", "gardenslide", ...NEW_OUTDOORS];
+export const INDOORS = ["dishwasher", "oven", "hood", "mixer", "winecooler", "fireplace", "stove", "boiler", "aircon", "dehumidifier", "hoover", "console", "cinema", "panel", "rack", "battery", "softener", "smoke", "leak", "electricmeter", "watermeter", "printer", "router"];
+export const OUTDOORS = ["gardenlight", "mower", "solar", "car", "motorbike", "bicycle", "pergola", "veg", "woodfence", "picket", "gardenbench", "hutch", "stonewall", "flowerplanter", "wheeliebin", "trampoline", "gardenswing", "metalrail", "hedge", "greenhouse", "picnictable", "barbecue", "rotaryline", "sunlounger", "waterbutt", "gardentree", "parasol", "gardenstorage", "compostbin", "wheelbarrow", "trellisarch", "birdbath", "birdtable", "hosereel", "gardenslide", "weatherstation", "mailbox", "shrub", ...NEW_OUTDOORS];
 /* these look after themselves: on is how they should be, so they are never "left on" and nothing asks for them to be switched off */
-export const STEADY = ["smoke", "leak", "rack", "panel", "battery", "softener", "solar", "boiler", "mower", "car"];
+export const STEADY = ["smoke", "leak", "rack", "panel", "battery", "softener", "solar", "boiler", "mower", "car", "fridge", "electricmeter", "watermeter", "printer", "router", "weatherstation", "mailbox"];
 /* the ones that make a flame or real heat: a tap can put one out, never light it */
 export const BURNS = ["cooker", "oven", "fireplace", "stove"];
 
@@ -60,10 +60,34 @@ export function machines({box, bit, tin, dial, split, legs, body, STUFF:{OAK, DA
     smoke:["Smoke or CO alarm", .15, .06, (w, d) => [dial(w / 2, .95, Math.min(w, .2) / 2, 0, d * .7, 1.2, WHITE), dial(w / 2, .95, Math.min(w, .2) * .34, d * .7, d, 1.3, WHITE), dial(w / 2, .95, .012, d, d + .004, 1.2, RED)]],
     leak:["Leak sensor", .12, .12, (w, d) => { const r = Math.min(w, d) / 2; return [tin(w / 2, d / 2, r * .94, 0, .012, .8, STEEL), tin(w / 2, d / 2, r, .012, .034, 1.25, WHITE, .9), tin(w / 2, d / 2, r * .3, .034, .037, 1.5, WATER)]; }],
 
+    electricmeter:["Electricity meter", .25, .14, (w,d)=>[
+      body(box(0,.75,0,w,1.12,d*.85,1.15,WHITE)),bit(w*.12,.99,d*.85,w*.88,1.08,d,1,GLASS),
+      ...[.2,.5,.8].map(x=>bit(w*x-.018,.78,d*.25,w*x+.018,.86,d,1.2,STEEL)),
+      bit(w*.22,1.015,d,w*.78,1.052,d+.005,1.3,WATER)]],
+    watermeter:["Water meter", .35, .18, (w,d)=>[
+      box(0,.44,d*.38,w,.50,d*.62,1.1,CLAY),tin(w/2,d/2,Math.min(w,d)*.47,.41,.57,1.2,STEEL),
+      tin(w/2,d/2,Math.min(w,d)*.37,.57,.59,1.25,WHITE),bit(w*.36,.59,d*.34,w*.64,.60,d*.65,.8,GLASS)]],
+    printer:["Printer", .46, .39, (w,d)=>[
+      body(box(0,0,0,w,.24,d,1.1,WHITE)),bit(w*.06,.18,d*.05,w*.94,.26,d*.66,.9,GLASS),
+      bit(w*.15,.06,d*.94,w*.85,.105,d,1,GLASS),bit(w*.18,.047,d*.8,w*.82,.057,d*1.12,1.2,WHITE),
+      bit(w*.7,.255,d*.72,w*.92,.265,d*.9,1.2,STEEL)]],
+    router:["Internet router or modem", .27, .19, (w,d)=>[
+      body(box(0,0,0,w,.065,d,1.2,WHITE)),...([.13,.87].map(x=>tin(w*x,d*.1,.012,.06,.28,1.1,GLASS))),
+      bit(w*.1,.025,d,w*.9,.042,d+.004,.8,GLASS),...[.2,.4,.6,.8].map(x=>glow(w*x,.03,d+.004,STEEL,.012))]],
+    weatherstation:["Weather station", .55, .55, (w,d)=>[
+      tin(w/2,d/2,.035,0,1.65,1.1,STEEL),bit(w*.1,1.42,d*.46,w*.9,1.47,d*.54,1.2,WHITE),
+      ...[.15,.85].map(x=>tin(w*x,d/2,.05,1.45,1.63,1.1,WHITE)),
+      tin(w/2,d/2,.04,1.65,1.79,1.2,STEEL),...[0,1,2].map(i=>{const a=i*Math.PI*2/3;return tin(w/2+w*.32*Math.cos(a),d/2+d*.32*Math.sin(a),.055,1.73,1.8,1.1,GLASS)})]],
+    mailbox:["Mailbox", .4, .35, (w,d)=>[
+      tin(w/2,d/2,.035,0,.81,1.1,STEEL),body(box(0,.8,0,w,1.12,d,1.05,STEEL)),
+      bit(w*.08,1.12,0,w*.92,1.16,d,1.2,STEEL),bit(w*.16,1.035,d,w*.84,1.065,d+.004,.8,GLASS),
+      bit(w*.4,.96,d,w*.6,.99,d+.005,1.05,WHITE)]],
+    shrub:["Shrub", .65, .65, (w,d)=>[
+      tin(w/2,d/2,.025,0,.4,.9,OAK),...[[.3,.4,.24,.18,.62],[.7,.5,.24,.17,.65],[.48,.74,.25,.2,.68],[.5,.42,.34,.25,.8]].map(([x,z,r,y0,y1])=>tin(w*x,d*z,Math.min(w,d)*r,y0,y1,1.05,LEAF,.8))]],
     gardenlight:["Garden light", .16, .16, (w, d) => { const r = Math.min(w, d) / 2; return [tin(w / 2, d / 2, r, 0, .03, .9, STONE), tin(w / 2, d / 2, r * .5, .03, .5, 1.1, GLASS), tin(w / 2, d / 2, r * .62, .5, .64, 1.4, LINEN), tin(w / 2, d / 2, r * 1.05, .64, .68, 1.1, GLASS, .5)]; }],
     mower:["Robot mower", .56, .8, (w, d) => { const z = d * .56; return [bit(.02, 0, 0, w - .02, .02, d * .5, .8, GLASS), bit(w * .2, .02, 0, w * .8, .3, .07, 1, GLASS), glow(w / 2, .24, .07, BRIGHT, w * .3), box(w * .1, .06, d * .16, w * .9, .2, d - .04, 1, STONE), slab(w * .16, d * .2, w * .84, d * .92, .3, .2, .1, 1.15, WHITE), bit(w * .3, .27, z * .7, w * .7, .286, z, 1.1, RED),
       ...wheel(w * .09, .11, d * .3, .11, .06), ...wheel(w * .91, .11, d * .3, .11, .06), ...wheel(w * .16, .05, d * .88, .05, .04), ...wheel(w * .84, .05, d * .88, .05, .04)]; }],
-    solar:["Solar panels", 2, 1.1, (w, d) => { const back = .95, low = .28, at = (z) => back - (back - low) * z / d; return [slab(0, 0, w, d, back, low, .035, 1.3, STEEL),
+    solar:["Solar panels", 2, 1.1, (w, d, tilt) => { const low = .28, back = Number.isFinite(tilt) ? low + d * Math.tan(tilt*Math.PI/180) : .95, at = (z) => back - (back - low) * z / d; return [slab(0, 0, w, d, back, low, .035, 1.3, STEEL),
       ...split(.02, w - .02, 1, (a, b) => split(0, 1, .25, (p, q) => split(a, b, .32, (x0, x1) => { const z0 = .03 + p * (d - .06), z1 = .03 + q * (d - .06); return slab(x0, z0, x1, z1, at(z0) + .008, at(z1) + .008, .006, 1.15, QUILT); }))),
       ...[.1, w / 2 - .02, w - .14].flatMap((x) => [bit(x, 0, .06, x + .04, at(.06) - .035, .1, 1.1, STEEL), bit(x, 0, d - .14, x + .04, at(d - .14) - .035, d - .1, 1.1, STEEL), bit(x, .02, .1, x + .04, .05, d - .14, .9, STEEL)])]; }],
     car:["Car", 1.8, 4.2, (w, d) => {
@@ -294,6 +318,11 @@ export function work(piece, {L, p, loop, wisps, screen, w, d, seed}, {CY, ICE, H
   };
   const flicker = .8 + .2 * Math.sin(clock * 7 + seed * 9) * Math.sin(clock * 3.1);
   switch (piece.kind) {
+    case "mailbox":
+      frame(w*.12,.99,w*.88,1.08,d+.008,GOLDEN,.9,4);
+      return [p(cx,1.04,d+.04), [.9*k,.6*k,.12*k], 1.5];
+    case "fridge":
+      return [p(cx,1.39,d+.02), [.1*k,.35*k,.55*k], .7];
     case "dishwasher": {
       frame(.03, .1, w - .03, .7, d + .01, CY, .7);
       for (let i = 0; i < 3; i++) { const u = (clock * .5 + i / 3) % 1; loop(cx, .4, d + .012, size * (.08 + u * .3), 1, blue, (1 - u) * .8 * k, 2.2, 18); }
@@ -383,7 +412,7 @@ export function work(piece, {L, p, loop, wisps, screen, w, d, seed}, {CY, ICE, H
       L.seg(p(cx - w * .15, .25, .08), p(cx + w * .15, .25, .08), green, (.6 + .4 * Math.sin(clock * 3)) * k, 3);
       return [p(cx, .15, d * .6), [.06 * k, .42 * k, .14 * k], 1.7];
     case "solar": {
-      const u = clock * .3 % 1, y = (z) => .97 - .67 * z / d;
+      const u = clock * .3 % 1, rise=Number.isFinite(piece.tilt)?d*Math.tan(piece.tilt*Math.PI/180):.67, y = (z) => .30 + rise * (1-z/d);
       for (let i = 0; i < 2; i++) { const z = d * ((u + i / 2) % 1); L.seg(p(.02, y(z), z), p(w - .02, y(z), z), GOLDEN, Math.sin((u + i / 2) % 1 * Math.PI) * .9 * k, 3); }
       L.path([p(0, y(0), 0), p(w, y(0), 0), p(w, y(d), d), p(0, y(d), d), p(0, y(0), 0)], GOLDEN, .6 * k, 2);
       return [p(cx, .7, d * .7), [.42 * k, .3 * k, .08 * k], 2.6];

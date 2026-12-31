@@ -2012,5 +2012,14 @@
  "Familiarity: {a} of today's changes": "Привычность: {a} сегодняшних изменений",
  "Forecasts of reported openings (learning only)": "Прогнозы зарегистрированных открываний (только обучение)",
  "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "Только отчёты датчиков: {a} проверенных интервалов · {b} ожидают проверки · по {c} мин",
- "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} верных прогнозов · {b} ложных тревог · {c} пропущенных открываний · {d} верно предсказанных тихих интервалов · {e} непроверенных"
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} верных прогнозов · {b} ложных тревог · {c} пропущенных открываний · {d} верно предсказанных тихих интервалов · {e} непроверенных",
+ "GRID EXPORT": "ЭКСПОРТ В СЕТЬ",
+ "Charged": "Заряжено",
+ "Discharged": "Разряжено",
+ "Unknown": "Неизвестно",
+ "Ground slope": "Уклон поверхности",
+ "Slope direction": "Направление уклона",
+ "Flat ground": "Ровная поверхность",
+ "Height at far edge (m)": "Высота на противоположном краю (м)",
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "Текущая высота поверхности относится к левому или переднему краю. Задайте высоту на противоположном краю."
 }

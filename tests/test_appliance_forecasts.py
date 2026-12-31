@@ -606,3 +606,37 @@ async def test_running_disconnect_never_turns_elapsed_clock_into_stuck_warning(h
         assert app.runs[entity] == [20, 25, 30]
     finally:
         app.async_stop()
+
+
+async def test_selected_power_sensor_uses_its_own_threshold(hass, freezer):
+    from custom_components.sentient.appliances import configured_thresholds
+    from custom_components.sentient.websocket import group_schema
+    first, second = "sensor.washer_power", "sensor.dryer_power"
+    attrs = {"device_class": "power", "unit_of_measurement": "W"}
+    rows = [{"entity_id": first, "watts": 20.0}]
+    settings = group_schema("appliances")({"appliances":[first,second],"appliance_thresholds":rows,"appliance_watts":5})
+    assert settings["appliance_thresholds"] == rows
+    assert configured_thresholds(rows+rows) is None
+    assert configured_thresholds([{"entity_id":first,"watts":float("nan")}]) is None
+    for entity in (first,second):
+        hass.states.async_set(entity,"0",attrs)
+    app = Appliances(hass, "threshold_test", settings, lambda: None)
+    await app.async_start()
+    try:
+        for entity in (first,second):
+            hass.states.async_set(entity,"10",attrs)
+        assert first not in app.running and second in app.running
+        hass.states.async_set(first,"0.025", {**attrs, "unit_of_measurement":"kW"})
+        assert first in app.running
+        freezer.tick(timedelta(minutes=20))
+        # An unavailable, negative or non-power unit is not evidence of a finish.
+        hass.states.async_set(first,"0", {**attrs,"unit_of_measurement":"kWh"})
+        assert first not in app._low
+        hass.states.async_set(first,"-1",attrs)
+        assert first not in app._low
+        hass.states.async_set(first,"10",attrs)
+        assert first in app._low
+        assert second in app.running
+        assert app._threshold(first) == 20 and app._threshold(second) == 5
+    finally:
+        app.async_stop()

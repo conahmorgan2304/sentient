@@ -294,6 +294,7 @@
           "appliances": "Hvitevarer å følge",
           "appliance_announce": "Si fra når de er ferdige",
           "appliance_watts": "Løper over",
+          "appliance_thresholds": "Effektgrenser per apparat",
           "voice_agent": "Hoved AI-taleagent",
           "backup_agent": "Reserveassistent",
           "offline_answers": "Svar på vanlige spørsmål uten AI",
@@ -809,6 +810,7 @@
           "appliances": "Vaskemaskin, tørketrommel, oppvaskmaskin, støvsuger — deres strømsensor eller status. La stå tomt for å følge hver robotstøvsuger og enhver strømsensor kalt vaskemaskin, tørketrommel eller oppvaskmaskin.",
           "appliance_announce": "Sier “vaskemaskinen er ferdig” der folk er, og når man bruker mye lenger tid enn vanlig. Vanlige ord, ingen AI.",
           "appliance_watts": "For strømsensorer: kjører mens den er over dette, ferdig når den har holdt seg under i fem minutter.",
+          "appliance_thresholds": "Angi en grense for valgt effektsensor; andre apparater beholder den felles grensen.",
           "voice_agent": "AI-agenten som vanligvis svarer (e.g. Google AI). Empty bruker sidens chat-agent.",
           "backup_agent": "Svarer når hovedagenten svikter — Home Assistants egen agent gjør lys, oppvarming og tidtakere uten AI.",
           "offline_answers": "Når AI-agenten mislykkes, “er huset låst?”, “når er neste alarm?” og “kom noen rundt?” blir besvart rett fra huset, i rene ord, før backup-agenten prøves. Bare spørsmål, bare hva personen kan se; i gjestemodus kun sikkerhetsspørsmålet. Av: alt går til backup-agenten.",
@@ -1133,6 +1135,7 @@
       }
     },
     "error": {
+      "invalid_appliance_thresholds": "Bruk én gyldig grense per effektsensor.",
       "invalid_heating_scenarios": "Legg til én rad per valgt varmesone, i °C. Gjenta nøyaktig samme talte frase for flere soner. Bare valgte, tilgjengelige varmetermostater endres. Bekreftelsesreglene gjelder fortsatt."
     }
   },
@@ -1435,6 +1438,12 @@
         "off": "Av",
         "ask": "Spør meg først",
         "auto": "Rett det hvis det har virket før"
+      }
+    },
+    "appliance_threshold_row": {
+      "options": {
+        "entity_id": "Effektsensor",
+        "watts": "Løper over (W)"
       }
     },
     "heating_scenario_row": {

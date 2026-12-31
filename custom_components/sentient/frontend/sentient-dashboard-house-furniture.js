@@ -239,7 +239,7 @@ Object.assign(FURNITURE, machines({box, bit, tin, dial, split, legs, body, STUFF
 Object.assign(FURNITURE, decor({box, bit, tin, STUFF:{OAK, DARK, CLOTH, LINEN, WHITE, STEEL, GLASS, LEAF, CLAY, WATER, STONE, RED, GOLD}}));
 /* What a small thing can stand on, and how high that is. Settling gives each one the height of whatever is under its middle. */
 const TOP = {sidetable:.56, workbench:.94, worktop:.9, sink:.9, table:.75, low:.39, drawers:.83, cabinet:.84, desk:.735, bedside:.505, tv:.43, bookcase:1.3, washer:.875, fridge:1.41, wardrobe:1.42, dishwasher:.875, winecooler:.875, fireplace:.99};
-export const SMALL = ["kettle", "coffee", "microwave", "toaster", "purifier", "diffuser", "tablelamp", "speaker", "mixer", "console"];
+export const SMALL = ["kettle", "coffee", "microwave", "toaster", "purifier", "diffuser", "tablelamp", "speaker", "mixer", "console", "printer", "router"];
 export function settle(home) {
   const under = [...home.rooms.flatMap((room) => usual(room)), ...home.items].filter((piece) => TOP[piece.kind]);
   for (const piece of home.items) if (SMALL.includes(piece.kind)) {
@@ -257,13 +257,14 @@ const quarter = ([x0, z0, x1, z1], k, w, h) => k === 1 ? [h - z1, x0, h - z0, x1
 // Only decorative fence pieces have a user-set model height. Keep the
 // defaults exactly as drawn; this changes neither their footprint nor lift.
 export const FENCE_HEIGHTS={woodfence:1.5,picket:.84,metalrail:1.24,stonewall:.89};
-export const validFenceHeight=(kind,height)=>Object.hasOwn(FENCE_HEIGHTS,kind)&&Number.isFinite(height)&&height>=.2&&height<=3;
-export const fenceHeight=({kind,height})=>validFenceHeight(kind,height)?height:FENCE_HEIGHTS[kind];
+export const MODEL_HEIGHTS={...FENCE_HEIGHTS,hedge:1.16,gardentree:1.99,shrub:.8};
+export const validFenceHeight=(kind,height)=>Object.hasOwn(MODEL_HEIGHTS,kind)&&Number.isFinite(height)&&height>=.2&&height<=(kind==="gardentree"?8:3);
+export const fenceHeight=({kind,height})=>validFenceHeight(kind,height)?height:MODEL_HEIGHTS[kind];
 const FACES = [[0, 1], [-1, 0], [0, -1], [1, 0]];
-export function blocksOf({kind, r:[a, b, c, d], turn = 0, y = 0, height}) {
+export function blocksOf({kind, r:[a, b, c, d], turn = 0, y = 0, height, tilt}) {
   const k = (turn >> 1) % 4, w = k % 2 ? d - b : c - a, h = k % 2 ? c - a : d - b,
-    scale=validFenceHeight(kind,height)?height/FENCE_HEIGHTS[kind]:1;
-  return FURNITURE[kind][3](w, h).map((from) => {
+    scale=validFenceHeight(kind,height)?height/MODEL_HEIGHTS[kind]:1;
+  return FURNITURE[kind][3](w, h, kind==="solar"&&Number.isFinite(tilt)&&tilt>=0&&tilt<=60?tilt:undefined).map((from) => {
     const [x0, y0, z0, x1, y1, z1, shade, stuff] = from, q = quarter([x0, z0, x1, z1], k, w, h), block = [a + q[0], y0 * scale + y, b + q[1], a + q[2], y1 * scale + y, b + q[3], shade, stuff];
     if (from.bit) block.bit = 1;
     if (from.paintBody) block.paintBody = 1;

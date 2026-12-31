@@ -294,6 +294,7 @@
           "appliances": "遵循的电器",
           "appliance_announce": "说他们什么时候完成",
           "appliance_watts": "上面运行",
+          "appliance_thresholds": "各电器功率阈值",
           "voice_agent": "主要AI语音代理",
           "backup_agent": "备用助手",
           "offline_answers": "无需人工智能即可回答常见问题",
@@ -809,6 +810,7 @@
           "appliances": "洗衣机、烘干机、洗碗机、吸尘器——它们的功率传感器或状态。留空以跟踪每个机器人真空吸尘器和任何名为洗衣机、烘干机或洗碗机的功率传感器。",
           "appliance_announce": "当人们在的地方，以及人们花费的时间比平时长得多时，就会说“洗衣机已经完成了”。简单的文字，没有人工智能。",
           "appliance_watts": "对于功率传感器：在高于此值时运行，在低于此值五分钟后完成。",
+          "appliance_thresholds": "为每个选定的功率传感器设置阈值；其他电器仍使用通用阈值。",
           "voice_agent": "通常应答的人工智能代理（例如 Google AI）。空使用页面的聊天代理。",
           "backup_agent": "当主代理出现故障时进行响应——Home Assistant自己的代理负责照明、加热和定时器，无需任何AI.",
           "offline_answers": "当AI代理失败时，“房子锁起来了吗？”，“我的下一个警报是什么时候？”以及“有人过来吗？”在尝试备用代理之前，直接从家里用简单的语言回答。只有问题，只有人们可能看到的内容；在访客模式下只有安全问题。关：所有内容都转到备份代理。",
@@ -1133,6 +1135,7 @@
       }
     },
     "error": {
+      "invalid_appliance_thresholds": "每个功率传感器只能设置一个有效阈值。",
       "invalid_heating_scenarios": "每个选定供暖区域添加一行，使用 °C。多个区域重复完全相同的语音短语。仅更改已选定且可用的供暖温控器。确认规则仍然适用。"
     }
   },
@@ -1435,6 +1438,12 @@
         "off": "离开",
         "ask": "先问我",
         "auto": "以前有效就直接修复"
+      }
+    },
+    "appliance_threshold_row": {
+      "options": {
+        "entity_id": "功率传感器",
+        "watts": "上面运行 (W)"
       }
     },
     "heating_scenario_row": {

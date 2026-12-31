@@ -294,6 +294,7 @@
           "appliances": "Vitvaror att följa",
           "appliance_announce": "Säg när de är klara",
           "appliance_watts": "Springer ovanför",
+          "appliance_thresholds": "Effektgränser per apparat",
           "voice_agent": "Huvudsaklig AI-röstagent",
           "backup_agent": "Reservassistent",
           "offline_answers": "Svara på vanliga frågor utan AI",
@@ -809,6 +810,7 @@
           "appliances": "Tvättmaskin, torktumlare, diskmaskin, dammsugare — deras effektsensor eller status. Lämna tomt för att följa varje robotdammsugare och eventuell effektsensor som heter tvättmaskin, torktumlare eller diskmaskin.",
           "appliance_announce": "Säger “tvättmaskinen är klar” där folk är och när det tar mycket längre tid än vanligt. Enkla ord, ingen AI.",
           "appliance_watts": "För effektsensorer: körs över detta, avslutat när det har hållit sig under fem minuter.",
+          "appliance_thresholds": "Ange en gräns för varje vald effektsensor; andra apparater behåller den gemensamma gränsen.",
           "voice_agent": "AI-agenten som normalt svarar (e.g. Google AI). Empty använder sidans chattagent.",
           "backup_agent": "Svarar när huvudagenten misslyckas — Home Assistants egen agent gör lampor, värme och timers utan någon AI.",
           "offline_answers": "När AI-agenten misslyckas, “är huset låst?”, “när är mitt nästa larm?” och “har någon kommit runt?” besvaras direkt från huset, i klartext, innan backupagenten prövas. Bara frågor, bara vad personen får se; i gästläge bara säkerhetsfrågan. Av: allt går till backupagenten.",
@@ -1133,6 +1135,7 @@
       }
     },
     "error": {
+      "invalid_appliance_thresholds": "Använd en giltig gräns per effektsensor.",
       "invalid_heating_scenarios": "Lägg till en rad per vald värmezon, i °C. Upprepa exakt samma talade fras för flera zoner. Endast valda, tillgängliga värmetermostater ändras. Bekräftelsereglerna gäller fortfarande."
     }
   },
@@ -1435,6 +1438,12 @@
         "off": "Av",
         "ask": "Fråga mig först",
         "auto": "Laga om det har fungerat förut"
+      }
+    },
+    "appliance_threshold_row": {
+      "options": {
+        "entity_id": "Effektsensor",
+        "watts": "Springer ovanför (W)"
       }
     },
     "heating_scenario_row": {

@@ -2012,5 +2012,14 @@
  "Familiarity: {a} of today's changes": "Οικειότητα: {a} των σημερινών αλλαγών",
  "Forecasts of reported openings (learning only)": "Προβλέψεις αναφερόμενων ανοιγμάτων (μόνο μάθηση)",
  "Sensor reports only: {a} verified windows · {b} pending · {c} min each": "Μόνο αναφορές αισθητήρων: {a} επαληθευμένα διαστήματα · {b} εκκρεμούν · {c} λεπτά το καθένα",
- "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} επιτυχίες · {b} ψευδείς συναγερμοί · {c} ανοιγμάτων που διέφυγαν · {d} σωστά ήσυχα · {e} ανεπιβεβαίωτα"
+ "{a} hits · {b} false alarms · {c} misses · {d} correctly quiet · {e} unverified": "{a} επιτυχίες · {b} ψευδείς συναγερμοί · {c} ανοιγμάτων που διέφυγαν · {d} σωστά ήσυχα · {e} ανεπιβεβαίωτα",
+ "GRID EXPORT": "ΕΞΑΓΩΓΗ ΣΤΟ ΔΙΚΤΥΟ",
+ "Charged": "Φόρτιση",
+ "Discharged": "Εκφόρτιση",
+ "Unknown": "Άγνωστο",
+ "Ground slope": "Κλίση εδάφους",
+ "Slope direction": "Κατεύθυνση κλίσης",
+ "Flat ground": "Επίπεδο έδαφος",
+ "Height at far edge (m)": "Ύψος στο απέναντι άκρο (m)",
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "Το υπάρχον ύψος του εδάφους αφορά το αριστερό ή το μπροστινό άκρο. Ορίστε το ύψος στο απέναντι άκρο."
 }

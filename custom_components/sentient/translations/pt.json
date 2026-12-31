@@ -294,6 +294,7 @@
           "appliances": "Eletrodomésticos a acompanhar",
           "appliance_announce": "Dizer quando terminam",
           "appliance_watts": "A funcionar acima de",
+          "appliance_thresholds": "Limiares de potência por aparelho",
           "voice_agent": "Agente de voz de IA principal",
           "backup_agent": "Agente de reserva",
           "offline_answers": "Responder a perguntas comuns sem IA",
@@ -809,6 +810,7 @@
           "appliances": "Máquina de lavar roupa, máquina de secar, máquina de lavar loiça, aspirador — o seu sensor de potência ou estado. Deixa vazio para seguir todos os aspiradores robô e qualquer sensor de potência chamado máquina de lavar roupa, máquina de secar ou máquina de lavar loiça.",
           "appliance_announce": "Diz \"a máquina de lavar roupa terminou\" onde estão as pessoas, e quando uma está a demorar muito mais do que o habitual. Palavras simples, sem IA.",
           "appliance_watts": "Para sensores de potência: a funcionar enquanto acima disto, terminado quando fica abaixo durante cinco minutos.",
+          "appliance_thresholds": "Defina um limiar para cada sensor de potência selecionado; os outros aparelhos mantêm o limiar geral.",
           "voice_agent": "O agente de IA que normalmente responde (p. ex. Google AI). Vazio usa o agente de chat da página.",
           "backup_agent": "Responde quando o agente principal falha — o próprio agente do Home Assistant trata de luzes, aquecimento e temporizadores sem IA.",
           "offline_answers": "Quando o agente de IA falha, \"a casa está fechada?\", \"quando é o meu próximo despertador?\" e \"veio alguém?\" são respondidos diretamente a partir da casa, em palavras simples, antes de se tentar o agente de reserva. Só perguntas, só o que a pessoa pode ver; no modo convidados só a pergunta de segurança. Desligado: tudo vai para o agente de reserva.",
@@ -1133,6 +1135,7 @@
       }
     },
     "error": {
+      "invalid_appliance_thresholds": "Use um limiar válido por sensor de potência.",
       "invalid_heating_scenarios": "Adicione uma linha por zona de aquecimento escolhida, em °C. Repita exatamente a mesma frase falada para várias zonas. Só são alterados termóstatos de aquecimento selecionados e disponíveis. As regras de confirmação continuam válidas."
     }
   },
@@ -1435,6 +1438,12 @@
         "off": "Desligado",
         "ask": "Perguntar primeiro",
         "auto": "Reparar se já resultou antes"
+      }
+    },
+    "appliance_threshold_row": {
+      "options": {
+        "entity_id": "Sensor de potência",
+        "watts": "A funcionar acima de (W)"
       }
     },
     "heating_scenario_row": {
