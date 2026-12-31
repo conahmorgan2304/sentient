@@ -67,7 +67,7 @@ def test_compact_prompt_preserves_all_facts_and_user_rules():
     ("briefing_reminder", "Dental check is tomorrow at 09:15. Return book is today at 17:00."),
 ])
 def test_revised_fixture_does_not_weaken_oracle(fixture, bad):
-    assert SUITE_VERSION == 3
+    assert SUITE_VERSION == 4
     case = FIXTURES[fixture]
     assert ("Example for a DIFFERENT event" in case.instructions or "Examples (not facts)" in case.instructions)
     assert case.shape(bad) and not case.verify(bad)

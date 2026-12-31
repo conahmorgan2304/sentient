@@ -13,9 +13,9 @@ import re
 from time import monotonic
 from typing import Callable
 
-SUITE_VERSION = 3
+SUITE_VERSION = 4
 MAX_ATTEMPTS = 10000
-# Version 3 uses source-bound local contracts and review-only tidy evidence.
+# Version 4 also uses source-bound briefing and digest contracts.
 # Old diagnostic verdicts are not comparable with the new prompts.
 FAMILIES = ("related words for memories", "tidy memory", "briefing",
             "the story of the day", "daily digest", "worth saying?")
@@ -119,7 +119,7 @@ def tidy_case(code, label, entries, duplicate_groups):
 
 
 def briefing_case(code, label, events, *, partial=False, reminders=()):
-    facts = {"calendar_next_24h": [f"{title} ({day} {time})" for title, day, time in events],
+    facts = {"calendar_next_24h": [f"{title} ({day} at {time})" for title, day, time in events],
              "calendar_coverage": "partial" if partial else "complete"}
     if partial:
         facts["calendar_note"] = "Calendar check incomplete"
@@ -181,7 +181,11 @@ def briefing_case(code, label, events, *, partial=False, reminders=()):
             + "\nExamples (not facts): Garden visit is today at 11:00. The reminder for Feed fish is at 15:30."
             + f"\nOutput only the {count_word} requested sentences, not the examples."
         )
-    return Fixture(code, FAMILIES[2], label, instructions, None, " ".join(canonical), check)
+    from .briefing_evidence import local_basic_briefing_shape
+
+    compact = local_basic_briefing_shape(facts)
+    wire = {key: True for key in compact.structure} if compact is not None else None
+    return Fixture(code, FAMILIES[2], label, instructions, None, " ".join(canonical), check, compact, wire)
 
 
 def _sentences(text):
@@ -211,7 +215,7 @@ def story_case(code, label, records, accepted):
 
 
 def digest_case(code, label, records, accepted):
-    from .upkeep import digest_evidence_check, digest_prompt
+    from .upkeep import digest_evidence_check, digest_prompt, digest_local_shape
 
     expected = {frozenset(_sentences(text)) for text in accepted}
 
@@ -222,8 +226,10 @@ def digest_case(code, label, records, accepted):
         return (digest_evidence_check(records)(value) and len(clauses) == len(set(clauses))
                 and frozenset(clauses) in expected)
 
+    compact = digest_local_shape(records)
+    wire = {key: True for key in compact.structure} if compact is not None else None
     return Fixture(code, FAMILIES[4], label, digest_prompt(records, "British English"), None,
-                   accepted[0], check)
+                   accepted[0], check, compact, wire)
 
 
 def notice_case(code, label, observations, *, choices=None, spoken=None, messages=()):
@@ -285,7 +291,7 @@ def _fixtures():
         briefing_case("briefing_partial", "Incomplete calendar coverage",
                       [("Gym visit", "today", "18:00")], partial=True),
         briefing_case("briefing_reminder", "Reminder and appointment distinction",
-                      [("Dental check", "tomorrow", "09:15")], reminders=[("Return book", "17:00")]),
+                      [("Dental check", "tomorrow", "09:15")], reminders=[("Return book", "17:00 today")]),
         story_case("story_held", "Door", [
             "10:10 | The porch door opened. I kept quiet: quiet hours.",
             "11:25 | A person was seen at the side gate. I said: ‘A person is at the side gate.’",

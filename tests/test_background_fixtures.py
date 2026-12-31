@@ -231,7 +231,7 @@ async def test_registered_same_model_restart_preserves_calibration_trial_and_old
     ai.background_trial.rows["the story of the day"] = deque([(stamp, True, None, 125)])
     ai.background_trial.checks["the story of the day"] = deque([(stamp, True, True)])
     old = FIXTURES["briefing_days"]
-    with patch.object(ai, "_async_service", AsyncMock(return_value={"data": old.reference})):
+    with patch.object(ai, "_async_service", AsyncMock(return_value={"data": old.wire_reference if old.local_shape else old.reference})):
         assert (await ai.background_trial.fixture_lab.async_run(rt, old.id))["status"] == "passed"
     await ai.async_flush()
     restored = AIGate(hass, entry.entry_id, dict(rt.options))

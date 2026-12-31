@@ -1521,8 +1521,23 @@ def _register_services(hass: HomeAssistant) -> None:
 
     async def briefing(call: ServiceCall) -> ServiceResponse:
         rt = _runtime(hass)
+        # The service can run internally (scheduled automation) or be called
+        # by a signed-in HA user. Never give a limited account opaque household
+        # history or let it trigger an unrestricted household announcement.
+        user_id = call.context.user_id
+        user = await hass.auth.async_get_user(user_id) if user_id else None
+        if user_id and (user is None or not user.is_active):
+            raise ServiceValidationError("The briefing requester is no longer available.")
+        restricted = user is not None and not user.is_admin
         if call.data.get("speak", True):
+            if restricted:
+                raise ServiceValidationError("A household-wide spoken briefing requires an administrator. Ask your voice assistant instead.")
             return await rt.upkeep.async_speak_briefing(call.data.get("priority", "normal"))
+        if restricted:
+            from homeassistant.auth.permissions.const import POLICY_READ
+
+            return await gather_briefing(hass, rt, readable=lambda eid: user.permissions.check_entity(eid, POLICY_READ),
+                                         include_history=False)
         return await gather_briefing(hass, rt)
 
     async def tidy(call: ServiceCall) -> ServiceResponse:

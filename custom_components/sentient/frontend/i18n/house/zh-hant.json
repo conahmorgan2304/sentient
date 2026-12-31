@@ -1,7 +1,9 @@
 {
+ "Briefings respect permitted devices, daily digests keep held alerts accurate, and local AI can practise with checked facts.": "簡報尊重裝置存取權限，每日摘要準確記錄暫緩的警報，本機 AI 可以使用經查證的事實練習。",
  "Local AI trials use smaller, checked choices for memory and appliance notices without changing live speech or actions.": "本機 AI 測試針對記憶與家電通知採用更小、經過驗證的選項，不改變即時語音或操作。",
  "Asking why a room was cold now says what the heating was set to, for thermostats that don't report when they're firing.": "詢問房間為什麼冷時，對於不回報何時正在加熱的溫控器，現在會說明暖氣的設定溫度。",
  "Questions about which lights are on now include private rooms, and asking why it was cold in a room also reports the central heating.": "詢問哪些燈開著時，現在會包含私人房間；詢問房間為什麼冷時，也會回報中央暖氣的狀況。",
+ "The daily digest could not be verified. The timeline still contains recorded entries.": "無法驗證每日摘要。時間軸仍包含已記錄的項目。",
  "held: said something had finished, but the selected device changes did not establish it": "已攔截：回應稱某項活動已經完成，但所選裝置的狀態變化無法證實這一點",
  "Background AI can practise queued noticing decisions without delaying speech, and the AI usage meter shows which ordinary responses are covered by the background trial.": "背景 AI 可以練習處理佇列中與觀察發現有關的決策，而不會延遲語音；AI 用量計可顯示哪些一般回應屬於背景試驗的涵蓋範圍。",
  "An optional recipient room tracker keeps automatic morning briefings to one nearby speaker, only after a fresh phone or tag room entry corroborated by room activity. Manual briefings remain available.": "選用的接收者房間追蹤功能會將自動晨間簡報限制在附近的一部喇叭播放，且僅在偵測到手機或標籤最近進入房間，並由房間內的活動確認後才播放。仍可手動播放簡報。",

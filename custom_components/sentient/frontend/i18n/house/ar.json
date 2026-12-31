@@ -1,4 +1,6 @@
 {
+ "Briefings respect permitted devices, daily digests keep held alerts accurate, and local AI can practise with checked facts.": "تحترم الإحاطات الأجهزة المسموح بها، وتحافظ الملخصات اليومية على دقة التنبيهات المؤجلة، ويمكن للذكاء الاصطناعي المحلي التدرب على الحقائق المتحققة.",
+ "The daily digest could not be verified. The timeline still contains recorded entries.": "تعذر التحقق من الملخص اليومي. لا يزال المخطط الزمني يحتوي على أحداث مسجلة.",
  "Local AI trials use smaller, checked choices for memory and appliance notices without changing live speech or actions.": "تستخدم اختبارات الذكاء الاصطناعي المحلي خيارات أصغر خاضعة للتحقق للذاكرة وإشعارات الأجهزة دون تغيير الكلام أو الإجراءات الفعلية.",
  "Asking why a room was cold now says what the heating was set to, for thermostats that don't report when they're firing.": "عند السؤال عن سبب برودة غرفة ما، يُذكر الآن ما كانت التدفئة مضبوطة عليه، لمنظمات الحرارة التي لا تُبلغ عن وقت تشغيلها.",
  "Questions about which lights are on now include private rooms, and asking why it was cold in a room also reports the central heating.": "أصبحت الأسئلة عن الأضواء المضاءة تشمل الغرف الخاصة، وعند السؤال عن سبب برودة غرفة ما يُذكر أيضًا وضع التدفئة المركزية.",

@@ -138,6 +138,121 @@ def deterministic_schedule_briefing(facts: dict[str, Any]) -> str | None:
     return " ".join(clauses)
 
 
+def basic_briefing_clauses(facts: dict[str, Any]):
+    """Exact, bounded English facts suitable for a local draft or short briefing.
+
+    Calendar coverage and reminder type are preserved. Other household
+    content is never silently discarded; unknown fields use the usual path.
+    """
+    allowed = {"calendar_next_24h", "calendar_coverage", "calendar_note", "reminders_today",
+               "weather", "local_time", "open_now", "unlocked_now"}
+    if set(facts) - allowed:
+        return None
+    coverage = facts.get("calendar_coverage")
+    if coverage not in (None, "complete", "partial") or (facts.get("calendar_note") and coverage != "partial"):
+        return None
+    events, reminders = facts.get("calendar_next_24h", []), facts.get("reminders_today", [])
+    if not isinstance(events, list) or not isinstance(reminders, list) or events and coverage is None:
+        return None
+    clauses: list[str] = []
+    mandatory = set()
+    if "local_time" in facts:
+        stamp = facts["local_time"]
+        if (not isinstance(stamp, str) or not re.fullmatch(
+                r"(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) (?:0?[1-9]|[12]\d|3[01]) "
+                r"(?:January|February|March|April|May|June|July|August|September|October|November|December), "
+                r"(?:[1-9]|1[0-2]):[0-5]\d(?:am|pm)", stamp)):
+            return None
+        clauses.append(f"It's {stamp}.")
+    if "weather" in facts:
+        weather = facts["weather"]
+        if not isinstance(weather, str) or not re.fullmatch(
+                r"(?:clear night|cloudy|fog|hail|lightning|lightning rainy|partly cloudy|pouring|rainy|snowy|snowy rainy|sunny|windy|windy variant), "
+                r"-?\d{1,3}(?:\.\d{1,3})?°[CF]", weather):
+            return None
+        clauses.append(f"It's {weather} out.")
+    for value in events:
+        match = _EVENT.fullmatch(value) if isinstance(value, str) else None
+        if not match:
+            return None
+        when = match['when']
+        if (_event_clock_pairs(when) is None
+                and not re.fullmatch(r"(?:today|tomorrow|yesterday)(?: to (?:today|tomorrow|yesterday))?, all day", when, re.I)):
+            return None
+        mandatory.add(len(clauses))
+        clauses.append(f"{match['title']} is {when}.")
+    for value in reminders:
+        title, sep, when = value.rpartition(" at ") if isinstance(value, str) else ("", "", "")
+        if not sep or not title or len(_clock(when)) != 1 or _days(when) != {"today"}:
+            return None
+        if not re.fullmatch(r"(?:(?:[01]?\d|2[0-3]):[0-5]\d(?:am|pm)?|(?:1[0-2]|[1-9])(?:am|pm))(?: today)?", when, re.I):
+            return None
+        mandatory.add(len(clauses))
+        clauses.append(f"The reminder for {title} is at {when}.")
+    if coverage == "partial":
+        mandatory.add(len(clauses))
+        clauses.append("The calendar check is incomplete.")
+    elif coverage == "complete" and not events:
+        mandatory.add(len(clauses))
+        clauses.append("No events were found in the checked calendars for the next 24 hours.")
+    for field, state in (("open_now", "open"), ("unlocked_now", "unlocked")):
+        if field not in facts:
+            continue
+        names = facts[field]
+        if not isinstance(names, list) or not 1 <= len(names) <= 4 or any(
+                not isinstance(name, str) or not name.strip() or len(name) > 100 or "\n" in name for name in names):
+            return None
+        mandatory.add(len(clauses))
+        prefix = "The " + names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+        clauses.append(f"{prefix} {'is' if len(names) == 1 else 'are'} {state}.")
+    if not 1 <= len(clauses) <= 8 or len(mandatory) > 4:
+        return None
+    return clauses, mandatory
+
+
+def deterministic_basic_briefing(facts):
+    """Only a complete small basic briefing; preserve every selected fact."""
+    # Keep the established schedule-only grammar/guard, including its strict
+    # reminder-day requirement. The new path needs another actual basic fact.
+    if (not set(facts) & {"weather", "local_time", "open_now", "unlocked_now"}
+            or not set(facts) & {"calendar_coverage", "reminders_today"}):
+        return None
+    prepared = basic_briefing_clauses(facts)
+    if prepared is None:
+        return None
+    clauses, _ = prepared
+    if len(clauses) > 4:
+        return None
+    return " ".join(clauses)
+
+
+def local_basic_briefing_shape(facts, context=""):
+    """Choose ready clauses for an English diagnostic; no new facts or date maths."""
+    from .local_shapes import LocalShape
+
+    prepared = basic_briefing_clauses(facts)
+    if prepared is None:
+        return None
+    clauses, mandatory = prepared
+    fields = {f"include_{index + 1}": clause for index, clause in enumerate(clauses)}
+    required = {f"include_{index + 1}" for index in mandatory}
+    structure = {key: {"description": f"Include this exact {'required ' if key in required else ''}fact: {clause}",
+                       "required": True, "selector": {"boolean": {}}} for key, clause in fields.items()}
+    text = ("Choose up to four ready facts for a short household briefing. Include every required calendar, reminder, "
+            "coverage warning or open/unlocked fact. Do not write new wording or dates. Include all if four or fewer unless "
+            "the household context explicitly requires otherwise. Each field is true to include, false to omit.\n" + context
+            + "\n" + "\n".join(f"{key}: {clause}" for key, clause in fields.items()))
+
+    def decode(value):
+        if (not isinstance(value, dict) or set(value) != set(fields)
+                or any(type(v) is not bool for v in value.values()) or any(not value[key] for key in required)):
+            return None
+        selected = [clause for key, clause in fields.items() if value[key]]
+        return " ".join(selected) if min(len(fields), 4) <= len(selected) <= 4 else None
+
+    return LocalShape(text, structure, decode)
+
+
 def _contains(text: str, title: str) -> bool:
     title = title.strip()
     return len(title) >= 3 and re.search(r"(?<!\w)" + re.escape(title) + r"(?!\w)", text, re.I) is not None

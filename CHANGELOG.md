@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.46.8
+
+- **Briefings:** honour entity read permissions and exposure across configured readings, watches, tasks and energy; keep unresolved lock readings out, distinguish unlocked from open, and omit opaque household history for restricted accounts. Complete short, ordinary English schedule-and-weather briefings can use recorded facts without AI; custom rules and richer content retain the model path.
+- **Daily digest:** use the latest recorded held-alert occurrence without attributing an out-of-window retry count to the period, reject unsupported full clock and explicit delivery claims, and give a localised verification fallback rather than reporting a quiet period when the request returned evidence.
+- **Local AI diagnostics:** select checked briefing and digest clauses with source-bound fields, without credit for live serving or unsupported custom-rule compliance. The revised synthetic suite uses the same bounded contracts.
+
 ## 2.46.7
 
 - **Local background trials:** keep exact memory IDs in separate local schema fields and use bounded known search vocabulary where available. Review candidates can choose corroborated pairs without proposing deletion or rewriting; supported ordinary appliance completion candidates choose one grounded topic or silence instead of inventing speech. Decode into the original response contract and check the original evidence; partial tagging comparisons and synthetic rehearsals cannot grant authority. Preserve the ordinary provider, privacy, resource and speech guards.

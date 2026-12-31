@@ -3531,7 +3531,9 @@ class BriefingTool(_Tool):
             return {"error": "Household history is private for this request."}
         from .upkeep import gather_briefing
 
-        return await gather_briefing(hass, rt, readable=await _history_read_permission(hass, llm_context))
+        signed_in = bool(getattr(llm_context.context, "user_id", None))
+        return await gather_briefing(hass, rt, readable=await _history_read_permission(hass, llm_context),
+                                     include_history=not signed_in or await _signed_in_admin(hass, llm_context))
 
 
 class VisitorsTool(_Tool):
