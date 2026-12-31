@@ -1554,6 +1554,13 @@ class WhatHappenedTool(_Tool):
         rt = _runtime(hass)
         if rt is None:
             return {"error": "Sentient is not loaded"}
+        from .security_voice import _event_private
+
+        def permitted():
+            return _runtime(hass) is rt and not _event_private(rt, llm_context)
+
+        if not permitted():
+            return {"error": "Camera history is private or unavailable to this request"}
         args = tool_input.tool_args
         events = getattr(rt, "security_events", None)
         event_stamp = events.stamp() if events is not None else None
@@ -1575,12 +1582,12 @@ class WhatHappenedTool(_Tool):
             return {"error": "Choose a camera or a specific security event"}
         from .security_voice import allowed, owner
 
-        if not await allowed(hass, llm_context, camera):
+        if not await allowed(hass, llm_context, camera) or not permitted():
             return {"error": "That camera is not exposed or you do not have permission to read it"}
         if events is not None and event_stamp != events.stamp():
             return {"skipped": "Security event context changed; ask again"}
-        out = await rt.clips.async_what_happened(camera, args.get("question"), force=True, **({"event_id": event_id} if event_id else {}))
-        if out.get("source") == "saved matching clip analysis" and not await allowed(hass, llm_context, camera):
+        out = await rt.clips.async_what_happened(camera, args.get("question"), force=True, permitted=permitted, **({"event_id": event_id} if event_id else {}))
+        if not await allowed(hass, llm_context, camera) or not permitted():
             return {"error": "That camera is no longer exposed or you do not have permission to read it"}
         if events is not None and event_stamp != events.stamp():
             return {"skipped": "Security event context changed; ask again"}

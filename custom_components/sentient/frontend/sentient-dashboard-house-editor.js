@@ -2145,9 +2145,24 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if (kind === "move") {
       if (c.r) {
         drag.r = [...c.r];
+        // A garden level lives inside its parent's outline. That doesn't
+        // make the furniture on it belong to the parent. Use the same visible
+        // polygon owner as the 3D renderer and take joined child levels when
+        // translating the whole garden. Keep indoor moves unchanged.
+        const yard = sel.t === "room" && c.out ? ground() : null;
+        const travels = q => {
+          if (q.f !== f) return false;
+          if (q.of === c.id) return true;
+          const owner = yard.owner(...middle(q.r))?.room;
+          // A flight spanning levels is a connection, not furniture belonging
+          // to one terrace. Move it with the whole garden, not a single level.
+          if (c.of && q.kind === "steps") return false;
+          return owner?.id === c.id || owner?.of === c.id;
+        };
         drag.with =
+          yard ? [...P.items, ...P.stairs, ...P.rooms.filter(q=>q.of===c.id)].filter(travels).map(q=>[q,[...q.r]]) :
           sel.t === "room"
-            ? [...P.items, ...P.stairs, ...(c.out ? P.rooms.filter((q) => q.of === c.id) : [])]
+            ? [...P.items, ...P.stairs]
                 .filter(
                   (q) =>
                     q.f === f &&

@@ -1,5 +1,7 @@
 """The setup doctor says what's set up right and what to fix."""
 
+import pytest
+
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -79,9 +81,25 @@ async def test_doctor_distinguishes_untried_ai_task_from_unavailable(
     hass: HomeAssistant, hass_ws_client, tmp_path
 ) -> None:
     """AI Task state is the last activity timestamp, not a connectivity check."""
+    from homeassistant.components.ai_task import AITaskEntity, AITaskEntityFeature
+    from homeassistant.components.ai_task.const import DATA_COMPONENT
+    from homeassistant.setup import async_setup_component
+
     hass.config.media_dirs = {"local": str(tmp_path)}
-    task = "ai_task.ollama_task"
-    hass.states.async_set(task, "unknown")
+    assert await async_setup_component(hass, "homeassistant", {})
+    assert await async_setup_component(hass, "ai_task", {})
+
+    class SyntheticTask(AITaskEntity):
+        _attr_name = "Ollama task"
+        _attr_unique_id = "ollama-task"
+        _attr_supported_features = AITaskEntityFeature.GENERATE_DATA
+
+        async def _async_generate_data(self, task, chat_log):
+            raise AssertionError("Setup Doctor must not generate anything")
+
+    provider = SyntheticTask()
+    await hass.data[DATA_COMPONENT].async_add_entities([provider])
+    task = provider.entity_id
     entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN,
                             options={"ai_task_entity": task})
     entry.add_to_hass(hass)
@@ -237,8 +255,15 @@ async def test_doctor_checks_the_actual_preferred_data_task_not_any_ai_entity(ha
         hass.data[DATA_PREFERENCES] = prefs
     preferences.async_set_preferences(gen_data_entity_id=data.entity_id)
     from custom_components.sentient.doctor import _ai_task_row
-    hidden = _ai_task_row(hass, None, lambda entity_id: False)
-    assert hidden["status"] == "warn" and data.name not in hidden["detail"] and data.entity_id not in hidden["detail"]
+    for chosen in (None, data.entity_id):
+        hidden = _ai_task_row(hass, chosen, lambda entity_id: False)
+        assert hidden["status"] == "warn" and data.name not in hidden["detail"] and data.entity_id not in hidden["detail"]
+    component = hass.data.pop(DATA_COMPONENT)
+    try:
+        row = _ai_task_row(hass, data.entity_id, lambda entity_id: True)
+        assert row["status"] == "warn" and row["detail"] == "The selected AI task could not be verified."
+    finally:
+        hass.data[DATA_COMPONENT] = component
 
 
 async def test_default_ai_task_doctor_messages_have_local_translations(hass):
@@ -248,3 +273,60 @@ async def test_default_ai_task_doctor_messages_have_local_translations(hass):
     assert translate("No default data-generating AI task is selected.", "pl") == (
         "Nie wybrano domyślnego zadania AI do generowania danych.")
     assert translate("Home Assistant's default: Granite", "pl") == "Domyślne zadanie Home Assistant: Granite"
+
+
+@pytest.mark.parametrize("kind", ["image_only", "orphaned"])
+async def test_doctor_checks_explicit_task_against_real_generate_data_route(hass, hass_ws_client, kind):
+    from homeassistant.components.ai_task import AITaskEntity, AITaskEntityFeature
+    from homeassistant.components.ai_task.const import DATA_COMPONENT, DATA_PREFERENCES
+    from homeassistant.exceptions import HomeAssistantError
+    from homeassistant.setup import async_setup_component
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    assert await async_setup_component(hass, "ai_task", {})
+    component = hass.data[DATA_COMPONENT]
+
+    class SyntheticTask(AITaskEntity):
+        def __init__(self, name, features):
+            self._attr_name = name
+            self._attr_unique_id = name
+            self._attr_supported_features = features
+
+        async def _async_generate_data(self, task, chat_log):
+            raise AssertionError("No generation is needed to diagnose this configuration")
+
+    data = SyntheticTask("Preferred data", AITaskEntityFeature.GENERATE_DATA)
+    image = SyntheticTask("Image only", AITaskEntityFeature.GENERATE_IMAGE)
+    await component.async_add_entities([data, image])
+    preferences = hass.data[DATA_PREFERENCES]
+    preferences.async_set_preferences(gen_data_entity_id=data.entity_id)
+    task = image.entity_id if kind == "image_only" else "ai_task.orphaned"
+    # An image-generation timestamp or orphaned state does not prove a usable
+    # Generate Data route even when a different valid default is available.
+    hass.states.async_set(task, "2026-12-18T12:00:00+00:00")
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN,
+                            options={"ai_task_entity": task})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    with pytest.raises(HomeAssistantError) as error:
+        await hass.services.async_call("ai_task", "generate_data", {
+            "entity_id": task, "task_name": "probe", "instructions": "not sent"},
+            blocking=True, return_response=True)
+    if kind == "image_only":
+        assert ("does not support generating data" in str(error.value)
+                or getattr(error.value, "translation_key", None) == "generate_data_not_supported")
+    else:
+        assert ("not found" in str(error.value) or getattr(error.value, "translation_key", None) == "entity_not_found")
+
+    ws = await hass_ws_client(hass)
+    await ws.send_json({"id": 1, "type": "sentient/doctor"})
+    row = next(r for r in (await ws.receive_json())["result"]["rows"] if r["name"] == "AI task entity")
+    assert row["status"] == "bad", row
+    if kind == "image_only":
+        assert "cannot generate data" in row["detail"]
+    else:
+        assert task in row["detail"]
+    assert preferences.gen_data_entity_id == data.entity_id
+    assert entry.runtime_data.options["ai_task_entity"] == task

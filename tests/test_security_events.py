@@ -38,7 +38,7 @@ def context(user=None, device="speaker"):
 
 
 @pytest.mark.parametrize("change", [None, "no_request", "no_snapshot", "disabled", "permission_lost"])
-async def test_description_uses_only_the_requested_retained_snapshot(hass, tmp_path, change):
+async def test_description_uses_only_the_requested_retained_snapshot(hass, tmp_path, change, hass_admin_user):
     from custom_components.sentient.focus import current_request
     from custom_components.sentient.security_voice import SecurityEventTool
 
@@ -67,10 +67,10 @@ async def test_description_uses_only_the_requested_retained_snapshot(hass, tmp_p
                 patch("custom_components.sentient.security_voice.allowed", permission), \
                 patch("custom_components.sentient.security_voice.async_generate", ai), \
                 patch.object(events, "async_snapshot", fetch):
-            result = await tool.async_call(hass, request, context(device=None))
+            result = await tool.async_call(hass, request, context(hass_admin_user.id, device=None))
             if change is None:
                 assert result["source"] == "recorded event snapshot" and "red jacket" in result["description"]
-                assert await tool.async_call(hass, request, context(device=None)) == {
+                assert await tool.async_call(hass, request, context(hass_admin_user.id, device=None)) == {
                     **result, "source": "saved event analysis",
                 }
                 args = ai.await_args.args[1]
@@ -83,7 +83,7 @@ async def test_description_uses_only_the_requested_retained_snapshot(hass, tmp_p
                 assert "red jacket" in events.items["123.event"]["snapshot_analysis"]["summary"]
                 # A later generic clip update cannot overwrite compatible image analysis.
                 events.analysis("123.event", "garden", {"summary": "New generic clip summary"})
-                assert (await tool.async_call(hass, request, context(device=None)))["source"] == "saved event analysis"
+                assert (await tool.async_call(hass, request, context(hass_admin_user.id, device=None)))["source"] == "saved event analysis"
                 ai.assert_awaited_once()
             else:
                 assert "error" in result
@@ -386,20 +386,20 @@ async def test_cache_expiry_and_off_switch(hass, freezer):
 
 
 @pytest.mark.parametrize("change", ["device", "conversation", "user", "expired", "closed", "privacy", "guest", "disabled", "unexposed"])
-async def test_security_focus_cannot_leak_to_another_owner_or_context(hass, freezer, change):
+async def test_security_focus_cannot_leak_to_another_owner_or_context(hass, freezer, change, hass_admin_user):
     from custom_components.sentient.security_voice import SecurityEventTool
     obj, _, rt = setup(hass)
     obj.ingest(event())
-    session = VoiceSession("conversation", ("speaker", None, None), dt_util.utcnow())
+    session = VoiceSession("conversation", ("speaker", None, hass_admin_user.id), dt_util.utcnow())
     token = current_session.set(session)
     exposure = True
     try:
         with patch("custom_components.sentient.security_voice._runtime", return_value=rt), \
                 patch("custom_components.sentient.security_voice.async_should_expose", return_value=True):
-            result = await SecurityEventTool().async_call(hass, llm.ToolInput(tool_name="sentient_security_event", tool_args={"event_id": "123.event"}), context())
+            result = await SecurityEventTool().async_call(hass, llm.ToolInput(tool_name="sentient_security_event", tool_args={"event_id": "123.event"}), context(hass_admin_user.id))
             assert result["event"]["id"] == "123.event"
-        ctx = context()
-        if change == "device": ctx = context(device="other_speaker")
+        ctx = context(hass_admin_user.id)
+        if change == "device": ctx = context(hass_admin_user.id, device="other_speaker")
         elif change == "conversation": session.id = "other_conversation"
         elif change == "user": session.owner = ("speaker", None, "other")
         elif change == "expired": freezer.tick(timedelta(minutes=6))
@@ -416,14 +416,14 @@ async def test_security_focus_cannot_leak_to_another_owner_or_context(hass, free
         current_session.reset(token)
 
 
-async def test_current_question_reads_current_reports_and_does_not_infer_identity(hass):
+async def test_current_question_reads_current_reports_and_does_not_infer_identity(hass, hass_admin_user):
     from custom_components.sentient.security_voice import SecurityEventTool
     obj, _, rt = setup(hass, camera_security_sensors=["binary_sensor.garden_person"])
     obj.ingest(event())
     hass.states.async_set("binary_sensor.garden_person", "off", {"friendly_name": "Garden Person"})
     with patch("custom_components.sentient.security_voice._runtime", return_value=rt), \
             patch("custom_components.sentient.security_voice.async_should_expose", return_value=True):
-        result = await SecurityEventTool().async_call(hass, llm.ToolInput(tool_name="sentient_security_event", tool_args={"event_id": "123.event", "action": "current"}), context())
+        result = await SecurityEventTool().async_call(hass, llm.ToolInput(tool_name="sentient_security_event", tool_args={"event_id": "123.event", "action": "current"}), context(hass_admin_user.id))
     assert result["current_reports"][0]["state"] == "off"
     assert "cannot prove" in result["limits"] and "same person" in result["limits"]
 
@@ -540,7 +540,7 @@ async def test_feedback_voice_requires_admin_and_records_only_the_selected_event
     assert result["feedback"]["value"] == "cat" and result["changed_detector_settings"] is False
 
 
-async def test_user_permissions_and_failed_exposure_lookup_deny_event_read(hass, hass_read_only_user):
+async def test_user_permissions_and_failed_exposure_lookup_deny_event_read(hass, hass_read_only_user, hass_admin_user):
     from custom_components.sentient.security_voice import SecurityEventTool
     obj, _, rt = setup(hass)
     obj.ingest(event())
@@ -553,7 +553,7 @@ async def test_user_permissions_and_failed_exposure_lookup_deny_event_read(hass,
     assert "123.event" not in str(result)
     with patch("custom_components.sentient.security_voice._runtime", return_value=rt), \
             patch("custom_components.sentient.security_voice.async_should_expose", side_effect=KeyError("not loaded")):
-        result = await SecurityEventTool().async_call(hass, llm.ToolInput(tool_name="sentient_security_event", tool_args={"event_id": "123.event"}), context())
+        result = await SecurityEventTool().async_call(hass, llm.ToolInput(tool_name="sentient_security_event", tool_args={"event_id": "123.event"}), context(hass_admin_user.id))
     assert "123.event" not in str(result)
 
 
@@ -576,7 +576,7 @@ async def test_retention_still_expires_records_when_features_are_off(hass, freez
     obj.async_stop()
 
 
-async def test_settings_offer_clip_sharing_and_keep_the_evidence_features_on(hass, hass_ws_client):
+async def test_settings_offer_clip_sharing_and_keep_the_evidence_features_on(hass, hass_ws_client, hass_admin_user):
     from tests.test_phase3 import _setup
     await _setup(hass)
     ws = await hass_ws_client(hass)
@@ -586,7 +586,7 @@ async def test_settings_offer_clip_sharing_and_keep_the_evidence_features_on(has
     always = {"security_event_evidence", "security_conversation_context", "security_event_feedback"}
     assert result["data"]["share_clip_analysis"] is False and "share_clip_analysis" in offered
     assert all(result["data"][key] is True for key in always) and not always & offered  # 1.63.0: always on
-    api = await llm.async_get_api(hass, "sentient", context())
+    api = await llm.async_get_api(hass, "sentient", context(hass_admin_user.id))
     assert {"sentient_security_event", "sentient_security_feedback"} <= {tool.name for tool in api.tools}
 
 
@@ -599,7 +599,7 @@ async def test_ambiguous_camera_names_are_not_silently_resolved(hass):
     assert camera_named(hass, "front door") == "camera.front_door"
 
 
-async def test_event_read_rechecks_privacy_after_permission_lookup(hass):
+async def test_event_read_rechecks_privacy_after_permission_lookup(hass, hass_admin_user):
     from custom_components.sentient.security_voice import SecurityEventTool
     obj, _, rt = setup(hass)
     obj.ingest(event())
@@ -611,7 +611,7 @@ async def test_event_read_rechecks_privacy_after_permission_lookup(hass):
 
     with patch("custom_components.sentient.security_voice._runtime", return_value=rt), \
             patch("custom_components.sentient.security_voice.allowed", permitted):
-        result = await SecurityEventTool().async_call(hass, llm.ToolInput(tool_name="sentient_security_event", tool_args={"event_id": "123.event"}), context())
+        result = await SecurityEventTool().async_call(hass, llm.ToolInput(tool_name="sentient_security_event", tool_args={"event_id": "123.event"}), context(hass_admin_user.id))
     assert "event" not in result and "123.event" not in str(result)
 
 
@@ -721,7 +721,7 @@ async def test_permissions_are_rechecked_when_camera_exposure_changes_during_aut
 
 
 @pytest.mark.parametrize("ambiguous", [False, True])
-async def test_latest_alert_question_selects_unique_recent_alert_or_asks_which(hass, ambiguous):
+async def test_latest_alert_question_selects_unique_recent_alert_or_asks_which(hass, ambiguous, hass_admin_user):
     from custom_components.sentient.security_voice import SecurityEventTool
     obj, _, rt = setup(hass)
     obj.ingest(event())
@@ -731,17 +731,17 @@ async def test_latest_alert_question_selects_unique_recent_alert_or_asks_which(h
         obj.alert("other.event", "binary_sensor.person", "night", "Another detection", None)
     with patch("custom_components.sentient.security_voice._runtime", return_value=rt), \
             patch("custom_components.sentient.security_voice.async_should_expose", return_value=True):
-        result = await SecurityEventTool().async_call(hass, llm.ToolInput(tool_name="sentient_security_event", tool_args={"action": "latest_alert"}), context())
+        result = await SecurityEventTool().async_call(hass, llm.ToolInput(tool_name="sentient_security_event", tool_args={"action": "latest_alert"}), context(hass_admin_user.id))
     if ambiguous:
         assert len(result["choose_event"]) == 2 and "event" not in result
     else:
         assert result["event"]["id"] == "123.event"
 
 
-async def test_empty_event_list_does_not_request_impossible_clarification(hass):
+async def test_empty_event_list_does_not_request_impossible_clarification(hass, hass_admin_user):
     from custom_components.sentient.security_voice import select
     _, _, rt = setup(hass)
-    row, result = await select(hass, rt, context())
+    row, result = await select(hass, rt, context(hass_admin_user.id))
     assert row is None and result["events"] == [] and "choose_event" not in result
 
 
@@ -1027,7 +1027,7 @@ async def test_detector_rejection_and_household_correction_are_not_positive_hist
 
 @pytest.mark.parametrize("why", ["hidden", "replacement"])
 @pytest.mark.parametrize("action", ["list", "detail", "current", "latest_alert"])
-async def test_voice_event_scope_never_exposes_hidden_or_replaced_source(hass, why, action):
+async def test_voice_event_scope_never_exposes_hidden_or_replaced_source(hass, why, action, hass_admin_user):
     from homeassistant.helpers import entity_registry as er
     from custom_components.sentient.security_voice import SecurityEventTool
 
@@ -1054,7 +1054,7 @@ async def test_voice_event_scope_never_exposes_hidden_or_replaced_source(hass, w
             patch("custom_components.sentient.security_voice.async_should_expose", return_value=True), \
             patch("custom_components.sentient.security_voice.async_generate", AsyncMock()) as generate, \
             patch.object(events, "async_snapshot", AsyncMock()) as fetch:
-        result = await SecurityEventTool().async_call(hass, llm.ToolInput(tool_name="sentient_security_event", tool_args=args), context())
+        result = await SecurityEventTool().async_call(hass, llm.ToolInput(tool_name="sentient_security_event", tool_args=args), context(hass_admin_user.id))
     assert raw["id"] not in str(result) and "Synthetic restricted" not in str(result)
     assert "event" not in result and "choose_event" not in result
     fetch.assert_not_awaited()
@@ -1062,12 +1062,12 @@ async def test_voice_event_scope_never_exposes_hidden_or_replaced_source(hass, w
 
 
 @pytest.mark.parametrize("private", ["guest", "satellite"])
-async def test_explicit_event_detail_obeys_history_privacy(hass, private):
+async def test_explicit_event_detail_obeys_history_privacy(hass, private, hass_admin_user):
     from custom_components.sentient.security_voice import SecurityEventTool
 
     events, _, rt = setup(hass)
     events.ingest(event())
-    session = VoiceSession("private-conversation", ("speaker", "assist_satellite.private", None), dt_util.utcnow())
+    session = VoiceSession("private-conversation", ("speaker", "assist_satellite.private", hass_admin_user.id), dt_util.utcnow())
     token = current_session.set(session)
     if private == "guest":
         rt.speech.guest_mode = True
@@ -1077,13 +1077,13 @@ async def test_explicit_event_detail_obeys_history_privacy(hass, private):
         with patch("custom_components.sentient.security_voice._runtime", return_value=rt), \
                 patch("custom_components.sentient.security_voice.async_should_expose", return_value=True):
             result = await SecurityEventTool().async_call(hass, llm.ToolInput(tool_name="sentient_security_event",
-                tool_args={"action": "detail", "event_id": "123.event"}), context())
+                tool_args={"action": "detail", "event_id": "123.event"}), context(hass_admin_user.id))
         assert "123.event" not in str(result) and "event" not in result
     finally:
         current_session.reset(token)
 
 
-async def test_voice_event_detail_rechecks_source_after_alert_permission(hass):
+async def test_voice_event_detail_rechecks_source_after_alert_permission(hass, hass_admin_user):
     from homeassistant.helpers import entity_registry as er
     from custom_components.sentient.security_voice import SecurityEventTool
 
@@ -1107,11 +1107,11 @@ async def test_voice_event_detail_rechecks_source_after_alert_permission(hass):
     with patch("custom_components.sentient.security_voice._runtime", return_value=rt), \
             patch("custom_components.sentient.security_voice.allowed", side_effect=permitted):
         result = await SecurityEventTool().async_call(hass, llm.ToolInput(tool_name="sentient_security_event",
-            tool_args={"action": "detail", "event_id": row["id"]}), context())
+            tool_args={"action": "detail", "event_id": row["id"]}), context(hass_admin_user.id))
     assert row["id"] not in str(result) and "event" not in result
 
 
-async def test_snapshot_description_cannot_survive_zone_change_during_analysis(hass, tmp_path):
+async def test_snapshot_description_cannot_survive_zone_change_during_analysis(hass, tmp_path, hass_admin_user):
     from custom_components.sentient.focus import current_request
     from custom_components.sentient.security_voice import SecurityEventTool
 
@@ -1133,7 +1133,7 @@ async def test_snapshot_description_cannot_survive_zone_change_during_analysis(h
                 patch("custom_components.sentient.security_voice.async_generate", side_effect=analyse), \
                 patch.object(events, "async_snapshot", AsyncMock(return_value=("media-source://synthetic.jpg", photo))):
             result = await SecurityEventTool().async_call(hass, llm.ToolInput(tool_name="sentient_security_event",
-                tool_args={"action": "describe", "event_id": raw["id"], "camera": "camera.garden"}), context(device=None))
+                tool_args={"action": "describe", "event_id": raw["id"], "camera": "camera.garden"}), context(hass_admin_user.id, device=None))
         assert "error" in result and "description" not in result
         assert "snapshot_analysis" not in events.items[raw["id"]]
         assert not photo.exists()
@@ -1141,7 +1141,7 @@ async def test_snapshot_description_cannot_survive_zone_change_during_analysis(h
         current_request.reset(token)
 
 
-async def test_voice_event_detail_keeps_visible_mixed_zone_event_without_hidden_zone_name(hass):
+async def test_voice_event_detail_keeps_visible_mixed_zone_event_without_hidden_zone_name(hass, hass_admin_user):
     from custom_components.sentient.security_voice import SecurityEventTool
 
     events, _, rt = setup(hass, security_event_hidden_zones=["garden/private"])
@@ -1149,11 +1149,11 @@ async def test_voice_event_detail_keeps_visible_mixed_zone_event_without_hidden_
     with patch("custom_components.sentient.security_voice._runtime", return_value=rt), \
             patch("custom_components.sentient.security_voice.async_should_expose", return_value=True):
         result = await SecurityEventTool().async_call(hass, llm.ToolInput(tool_name="sentient_security_event",
-            tool_args={"action": "detail", "event_id": "123.event"}), context())
+            tool_args={"action": "detail", "event_id": "123.event"}), context(hass_admin_user.id))
     assert result["event"]["id"] == "123.event" and result["event"]["zones"] == ["yard"]
 
 
-async def test_exact_legacy_description_binds_metadata_once_and_reuses_saved_description(hass, tmp_path, aioclient_mock):
+async def test_exact_legacy_description_binds_metadata_once_and_reuses_saved_description(hass, tmp_path, aioclient_mock, hass_admin_user):
     from homeassistant.helpers import entity_registry as er
     from custom_components.sentient.focus import current_request
     from custom_components.sentient.security_voice import SecurityEventTool
@@ -1182,12 +1182,12 @@ async def test_exact_legacy_description_binds_metadata_once_and_reuses_saved_des
                 patch("custom_components.sentient.security_voice.async_generate", ai), \
                 patch.object(events, "async_snapshot", fetch):
             tool = SecurityEventTool()
-            details = await tool.async_call(hass, llm.ToolInput(tool_name=tool.name, tool_args={"action": "detail", "event_id": raw["id"]}), context())
+            details = await tool.async_call(hass, llm.ToolInput(tool_name=tool.name, tool_args={"action": "detail", "event_id": raw["id"]}), context(hass_admin_user.id))
             assert raw["id"] not in str(details)  # unbound metadata is not verified yet
             request = llm.ToolInput(tool_name=tool.name, tool_args={"action": "describe", "event_id": raw["id"], "camera": "camera.garden"})
-            first = await tool.async_call(hass, request, context(device=None))
+            first = await tool.async_call(hass, request, context(hass_admin_user.id, device=None))
             assert first["source"] == "recorded event snapshot" and events.items[raw["id"]]["origin"]
-            second = await tool.async_call(hass, request, context(device=None))
+            second = await tool.async_call(hass, request, context(hass_admin_user.id, device=None))
             assert second == {**first, "source": "saved event analysis"}
             fetch.assert_awaited_once()
             ai.assert_awaited_once()

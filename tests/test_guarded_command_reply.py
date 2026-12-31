@@ -1494,3 +1494,49 @@ async def test_guarded_undo_does_not_capture_an_independent_manual_write(hass, a
     assert not session.undo
     await turn('Undo that', cid=cid)
     assert len(calls) == 1 and hass.states.get(LAMP).state == 'on'
+
+
+async def test_asking_to_repeat_pending_guarded_question_keeps_listening_without_provider(hass, assist):
+    turn, rounds, calls, _, _, rt = assist
+    rt.options.update(instant_answers=True)
+    question, listen, cid = await turn('Turn on the Test Switch', [power(SWITCH)], 'Done.')
+    assert question.startswith('Shall I turn on Test Switch') and listen and not calls
+    session = next(s for s in rt.sessions.items.values() if s.id == cid)
+    assert hass.data[DATA_CHAT_LOGS][cid].content[-1].content == question
+    pending = session.pending
+    expires = pending['expires']
+    repeated, listen, same_cid = await turn('What did you say?', 'The model was asked.', cid=cid)
+    assert repeated == question and listen and same_cid == cid
+    rounds.assert_not_awaited()
+    assert session.pending is pending and pending['expires'] == expires
+    assert not calls and hass.states.get(SWITCH).state == 'off'
+    said, listen, _ = await turn('Yes', cid=cid)
+    assert not listen and len(calls) == 1 and 'reported' in said
+    rounds.assert_not_awaited()
+
+
+@pytest.mark.parametrize('blocked', ['expired_session', 'expired_pending', 'unexposed'])
+async def test_repeat_pending_guarded_question_does_not_revive_stale_consent(hass, assist, freezer, blocked):
+    from datetime import timedelta
+
+    turn, provider, calls, _, _, rt = assist
+    rt.options.update(instant_answers=True, session_seconds=180 if blocked == 'expired_pending' else 60)
+    question, listen, cid = await turn('Turn on the Test Switch', [power(SWITCH)], 'Done.')
+    assert question.startswith('Shall I turn on Test Switch') and listen and not calls
+    if blocked.startswith('expired'):
+        freezer.tick(timedelta(seconds=61))
+    else:
+        async_expose_entity(hass, 'conversation', SWITCH, False)
+    repeated, listen, _ = await turn('What did you say?', 'The model was asked.', cid=cid)
+    assert not listen
+    if blocked == 'expired_session':
+        # The session may already have been pruned. Historical quotation is
+        # safe, but it must never repeat the model's unspoken completion draft.
+        assert repeated in ('That question is no longer open.', 'I said: ' + question)
+    else:
+        assert repeated == 'That question is no longer open.'
+    provider.assert_not_awaited()
+    said, listen, _ = await turn('Yes', cid=cid)
+    assert 'no prepared action' in said and not listen
+    assert not calls and hass.states.get(SWITCH).state == 'off'
+    provider.assert_not_awaited()

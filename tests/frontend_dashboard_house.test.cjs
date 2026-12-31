@@ -5258,3 +5258,59 @@ for(const [name,size,touch] of [["desktop",{width:1280,height:900},false],["touc
     assert.deepEqual(kept,saved);
     await openLayout(kept);assert.deepEqual((await peek()).plan,kept);
   },touch));
+
+for(const [name,size,touch] of [["desktop",{width:1280,height:900},false],["touch phone",{width:390,height:844},true]])
+  test(`moving a garden level carries its furniture without disturbing the other levels on ${name}`,async()=>withPage(size,async({page,openLayout})=>{
+    const plan={floors:[{id:"f",name:"Ground"}],rooms:[
+      {id:"house",name:"House",f:0,r:[0,0,10,4],kind:"none"},
+      {id:"yard",name:"Garden",f:0,r:[0,4,12,16],kind:"garden",out:1,ground_colour:"#335522",shape:[[0,0],[1,0],[1,.6],[.6,.6],[.6,1],[0,1]]},
+      {id:"patio",name:"Garden",f:0,r:[1,5,7,10],kind:"garden",out:1,of:"yard",up:.6,ground_colour:"#999988"},
+      {id:"island",name:"Separate island",f:0,r:[8,12,11,15],kind:"garden",out:1,ground_colour:"#446655"}],
+      items:[{id:"bench",kind:"gardenbench",f:0,r:[2,6,3.5,6.6],colour:"#664422"},
+        {id:"planter",kind:"raisedplanter",f:0,r:[9,8.5,10.2,9.5],colour:"#995522"},
+        {id:"other",kind:"raisedplanter",f:0,r:[9,13,10.2,14],colour:"#aa5522"}],
+      openings:[],stairs:[],places:{"camera.back":{room:"patio",p:[.2,.7],aim:180,h:2.4,wide:85,far:5}}};
+    await openLayout(plan);
+    const editor=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek()),click=loc=>touch?loc.tap():loc.click();
+    const before=(await peek()).plan;
+    await click(editor.locator("[data-e=find-layout]"));await editor.locator("[data-find-query]").fill("garden room part");
+    const result=editor.locator("[data-find-row]");assert.equal(await result.count(),1);await click(result);
+    await page.waitForFunction(()=>document.querySelector(".house-editor").editor.peek().sel?.id==="patio");
+    const drag=async(from,to)=>{
+      const {ox,oy,s}=await peek(),board=await editor.locator("svg.board").boundingBox(),at=([x,z])=>[board.x+ox+x*s,board.y+oy+z*s],a=at(from),b=at(to);
+      if(touch){
+        const cdp=await page.context().newCDPSession(page);
+        await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:a[0],y:a[1]}]});
+        for(let i=1;i<=5;i++)await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:a[0]+(b[0]-a[0])*i/5,y:a[1]+(b[1]-a[1])*i/5}]});
+        await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await cdp.detach();
+      }else{await page.mouse.move(...a);await page.mouse.down();await page.mouse.move(...b,{steps:5});await page.mouse.up();}
+      await page.waitForFunction(()=>document.querySelector(".house-editor").editor.peek().undo===1);
+    };
+    await drag([4,7.5],[5,7.5]);
+    const after=(await peek()).plan, old=before.rooms.find(r=>r.id==="patio"),moved=after.rooms.find(r=>r.id==="patio"),
+      delta=[moved.r[0]-old.r[0],moved.r[1]-old.r[1]], shift=r=>r.map((v,i)=>+(v+delta[i%2]).toFixed(3));
+    assert(delta[0]>.5,"actual level translation");
+    const expected=structuredClone(before);expected.rooms.find(r=>r.id==="patio").r=shift(old.r);
+    expected.items.find(r=>r.id==="bench").r=shift(before.items.find(r=>r.id==="bench").r);
+    assert.deepEqual(after.items.find(r=>r.id==="bench").r,expected.items.find(r=>r.id==="bench").r,"bench must travel with the visible patio");
+    assert.deepEqual(after,expected,"other ground, furniture, camera, and palettes remain untouched");
+    await click(editor.locator("[data-e=undo]"));await page.waitForFunction(()=>document.querySelector(".house-editor").editor.peek().undo===0);
+    assert.deepEqual((await peek()).plan,before);
+    await click(editor.locator("[data-e=redo]"));await page.waitForFunction(()=>document.querySelector(".house-editor").editor.peek().undo===1);
+    assert.deepEqual((await peek()).plan,expected);
+    await click(editor.locator("[data-e=save]"));await page.waitForFunction(()=>window.saved);
+    const saved=await page.evaluate(()=>window.saved.plan);assert.deepEqual(saved,expected);
+    await openLayout(saved);assert.deepEqual((await peek()).plan,expected);
+    // Translating the entire irregular garden carries its patio and pieces,
+    // but not the independent island in its empty bounding-box recess.
+    await click(editor.locator("[data-e=find-layout]"));await editor.locator("[data-find-query]").fill("garden outside");
+    assert.equal(await result.count(),1);await click(result);
+    await page.waitForFunction(()=>document.querySelector(".house-editor").editor.peek().sel?.id==="yard");
+    await drag([5,11],[4,11]);
+    const all=(await peek()).plan, yard=all.rooms.find(r=>r.id==="yard"),start=expected.rooms.find(r=>r.id==="yard"),by=[yard.r[0]-start.r[0],yard.r[1]-start.r[1]];
+    assert(by[0]<-.5,"whole garden moved");
+    const every=structuredClone(expected),translate=r=>r.map((v,i)=>+(v+by[i%2]).toFixed(3));
+    for(const r of every.rooms.filter(r=>r.id==="yard"||r.of==="yard"))r.r=translate(r.r);
+    for(const o of every.items.filter(o=>o.id!=="other"))o.r=translate(o.r);
+    assert.deepEqual(all,every,"only attached geometry and supported furniture travel; the separate recess island never moves");
+  },touch));

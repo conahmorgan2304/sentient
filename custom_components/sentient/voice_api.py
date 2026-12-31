@@ -214,12 +214,13 @@ class IncidentsTool(_Tool):
 
         from .incidents import linked_incident_evidence
         from .security_coverage import describe_coverage, readable_evidence
+        from .security_voice import _event_private
 
         rt = _runtime(hass)
         if not rt:
             return {'error': 'Not loaded'}
         incidents = rt.incidents
-        if not incidents.enabled or getattr(rt.speech, 'guest_mode', False):
+        if not incidents.enabled or _event_private(rt, llm_context):
             return {'incidents': []}
         options = rt.options
         stamp = rt.security_events.stamp()
@@ -248,7 +249,7 @@ class IncidentsTool(_Tool):
             readable_rows.append(evidence)
             if len(reports) == 8:
                 break
-        if stamp != rt.security_events.stamp() or not incidents.enabled:
+        if stamp != rt.security_events.stamp() or not incidents.enabled or _event_private(rt, llm_context):
             return {'error': 'Security context changed; ask again'}
         # Resolve links only after the final awaited permission/coverage reads, not an earlier snapshot
         # of the detector index. An expired or unrelated clip ID is not evidence the model may look up.

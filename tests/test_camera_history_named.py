@@ -37,12 +37,13 @@ def _house(hass, **options):
     rt = SimpleNamespace(spots=None)
     rt.security_events = SecurityEvents(hass, "test", {"security_event_evidence": True, "door_camera": doorbell,
                                                         **options}, lambda: rt)
+    rt.options = rt.security_events.options
     return rt, overview, doorbell
 
 
-async def _ask(hass, rt, target, hours=2):
+async def _ask(hass, rt, target, hours=2, *, user):
     tool = CameraActivityTool()
-    context = llm.LLMContext(platform="test", context=Context(), language="en", assistant=None, device_id=None)
+    context = llm.LLMContext(platform="test", context=Context(user_id=user), language="en", assistant=None, device_id=None)
     with patch("custom_components.sentient.security_voice._runtime", return_value=rt), \
             patch("custom_components.sentient.security_voice.allowed", return_value=True):
         result = await tool.async_call(hass, llm.ToolInput(tool.name, {"camera": target, "hours": hours, "label": "person"}),
@@ -50,10 +51,10 @@ async def _ask(hass, rt, target, hours=2):
     return getattr(result, "data", result)
 
 
-async def test_front_door_camera_history_reads_that_cameras_frigate_record(hass, aioclient_mock):
+async def test_front_door_camera_history_reads_that_cameras_frigate_record(hass, aioclient_mock, hass_admin_user):
     rt, overview, _doorbell = _house(hass)
     aioclient_mock.get("http://frigate:5000/api/events", json=[])
-    out = await _ask(hass, rt, "front door camera")
+    out = await _ask(hass, rt, "front door camera", user=hass_admin_user.id)
     assert out["camera_id"] == overview and out["visits"] == [] and out["source"] == "Frigate event history"
     assert aioclient_mock.mock_calls[-1][1].query["cameras"] == "frontdoor"
     # the spoken answer names the camera that was checked, and the question bound that same camera
@@ -65,22 +66,22 @@ async def test_front_door_camera_history_reads_that_cameras_frigate_record(hass,
     rt.security_events.async_stop()
 
 
-async def test_named_camera_history_still_refuses_an_ignored_camera(hass, aioclient_mock):
+async def test_named_camera_history_still_refuses_an_ignored_camera(hass, aioclient_mock, hass_admin_user):
     rt, overview, _doorbell = _house(hass, ignore_cameras=["camera.frontdoor"])
     # an ignored camera stays out, however plainly it is named
-    assert (await _ask(hass, rt, "front door camera"))["reason"] == "camera_not_configured"
-    assert (await _ask(hass, rt, overview))["reason"] == "camera_not_configured"
+    assert (await _ask(hass, rt, "front door camera", user=hass_admin_user.id))["reason"] == "camera_not_configured"
+    assert (await _ask(hass, rt, overview, user=hass_admin_user.id))["reason"] == "camera_not_configured"
     assert not aioclient_mock.mock_calls
     rt.security_events.async_stop()
 
 
-async def test_camera_history_by_the_cameras_own_id_as_the_voice_asked_live(hass, aioclient_mock):
+async def test_camera_history_by_the_cameras_own_id_as_the_voice_asked_live(hass, aioclient_mock, hass_admin_user):
     """Live 21 Dec on 1.80.2 the AI asked for camera "frontdoor" (no label), and Frigate's own tool answered
     only in prose: the refusal still turned a right answer into "I couldn't verify"."""
     rt, overview, _doorbell = _house(hass)
     aioclient_mock.get("http://frigate:5000/api/events", json=[])
     tool = CameraActivityTool()
-    context = llm.LLMContext(platform="test", context=Context(), language="en", assistant=None, device_id=None)
+    context = llm.LLMContext(platform="test", context=Context(user_id=hass_admin_user.id), language="en", assistant=None, device_id=None)
     with patch("custom_components.sentient.security_voice._runtime", return_value=rt), \
             patch("custom_components.sentient.security_voice.allowed", return_value=True):
         result = await tool.async_call(hass, llm.ToolInput(tool.name, {"camera": "frontdoor", "hours": 2}), context)
@@ -95,28 +96,28 @@ async def test_camera_history_by_the_cameras_own_id_as_the_voice_asked_live(hass
     rt.security_events.async_stop()
 
 
-async def test_named_camera_history_needs_the_camera_named_outright(hass, aioclient_mock):
+async def test_named_camera_history_needs_the_camera_named_outright(hass, aioclient_mock, hass_admin_user):
     rt, _overview, doorbell = _house(hass)
     # a word that only partly matches a camera ("front porch camera") doesn't name it, so it isn't read
-    assert (await _ask(hass, rt, "porch"))["reason"] == "camera_not_configured"
+    assert (await _ask(hass, rt, "porch", user=hass_admin_user.id))["reason"] == "camera_not_configured"
     assert not aioclient_mock.mock_calls
     # the configured doorbell answers by its own name as before
     aioclient_mock.get("http://frigate:5000/api/events", json=[])
-    out = await _ask(hass, rt, "Front Door Doorbell")
+    out = await _ask(hass, rt, "Front Door Doorbell", user=hass_admin_user.id)
     assert out["camera_id"] == doorbell and out["visits"] == []
     rt.security_events.async_stop()
 
 
-async def test_named_camera_history_stops_when_evidence_is_switched_off(hass, aioclient_mock):
+async def test_named_camera_history_stops_when_evidence_is_switched_off(hass, aioclient_mock, hass_admin_user):
     rt, _overview, _doorbell = _house(hass)
     rt.security_events.options["security_event_evidence"] = False
-    out = await _ask(hass, rt, "front door camera")
+    out = await _ask(hass, rt, "front door camera", user=hass_admin_user.id)
     assert out["reason"] in ("evidence_disabled", "camera_not_configured")
     assert not aioclient_mock.mock_calls
     rt.security_events.async_stop()
 
 
-async def test_the_persons_own_words_settle_a_shortened_camera_name(hass, aioclient_mock):
+async def test_the_persons_own_words_settle_a_shortened_camera_name(hass, aioclient_mock, hass_admin_user):
     """Live 21 Dec on 1.80.3 the AI sometimes asked for camera "front door", which fits both cameras. The person
     had said "the front door camera", so that camera is read; a question that names neither stays ambiguous."""
     from custom_components.sentient.focus import current_request
@@ -125,13 +126,13 @@ async def test_the_persons_own_words_settle_a_shortened_camera_name(hass, aiocli
     aioclient_mock.get("http://frigate:5000/api/events", json=[])
     token = current_request.set(QUESTION)
     try:
-        out = await _ask(hass, rt, "front door")
+        out = await _ask(hass, rt, "front door", user=hass_admin_user.id)
     finally:
         current_request.reset(token)
     assert out["camera_id"] == overview and out["visits"] == []
     token = current_request.set("Has anyone been at the front door in the last two hours?")
     try:
-        unsure = await _ask(hass, rt, "front door")
+        unsure = await _ask(hass, rt, "front door", user=hass_admin_user.id)
     finally:
         current_request.reset(token)
     assert unsure["reason"] == "camera_unresolved" and doorbell in unsure["cameras"]
@@ -162,7 +163,7 @@ def test_a_camera_name_the_tool_couldnt_pin_down_doesnt_overrule_a_checked_looku
     assert checked_history_reply("Nobody.", [unresolved, other], **scope) == HISTORY_UNVERIFIED
 
 
-async def test_an_ai_that_picks_the_alias_camera_still_reads_the_camera_the_answer_is_checked_against(hass, aioclient_mock):
+async def test_an_ai_that_picks_the_alias_camera_still_reads_the_camera_the_answer_is_checked_against(hass, aioclient_mock, hass_admin_user):
     """Live 21 Dec on 1.80.4, about 1 run in 4: the AI read the doorbell (its alias is "front door camera"), and the
     answer, checked against the camera whose own name is "Front door camera", became "I couldn't verify"."""
     from custom_components.sentient.focus import current_request, turn_flags
@@ -175,8 +176,8 @@ async def test_an_ai_that_picks_the_alias_camera_still_reads_the_camera_the_answ
                                       "requires_calendar_window": False}}
     request, flagged = current_request.set(QUESTION), turn_flags.set(flags)
     try:
-        out = await _ask(hass, rt, "front_door_doorbell")
-        by_id = await _ask(hass, rt, doorbell)
+        out = await _ask(hass, rt, "front_door_doorbell", user=hass_admin_user.id)
+        by_id = await _ask(hass, rt, doorbell, user=hass_admin_user.id)
     finally:
         turn_flags.reset(flagged)
         current_request.reset(request)
@@ -190,7 +191,7 @@ async def test_an_ai_that_picks_the_alias_camera_still_reads_the_camera_the_answ
     rt.security_events.async_stop()
 
 
-async def test_only_a_camera_the_persons_words_also_fit_is_swapped(hass, aioclient_mock):
+async def test_only_a_camera_the_persons_words_also_fit_is_swapped(hass, aioclient_mock, hass_admin_user):
     from custom_components.sentient.focus import current_request, turn_flags
 
     rt, overview, doorbell = _house(hass, clip_cameras=["camera.gate"])
@@ -205,7 +206,7 @@ async def test_only_a_camera_the_persons_words_also_fit_is_swapped(hass, aioclie
         flags = {"camera_history_scope": {"expected_cameras": named_history_cameras(hass, question)}} if scoped else {}
         request, flagged = current_request.set(question), turn_flags.set(flags)
         try:
-            return await _ask(hass, rt, camera)
+            return await _ask(hass, rt, camera, user=hass_admin_user.id)
         finally:
             turn_flags.reset(flagged)
             current_request.reset(request)
@@ -234,7 +235,7 @@ def test_the_period_somebody_states_in_words_is_understood(text, hours):
     assert stated_history_hours(text) == hours
 
 
-async def test_the_period_the_person_stated_is_the_one_looked_up(hass, aioclient_mock):
+async def test_the_period_the_person_stated_is_the_one_looked_up(hass, aioclient_mock, hass_admin_user):
     """27 Dec self-test: "in the last two hours" ended in "I couldn't verify". Looked up over two different periods, two
     right answers don't agree on the question, so neither was used."""
     from custom_components.sentient.focus import current_request, turn_flags
@@ -245,7 +246,7 @@ async def test_the_period_the_person_stated_is_the_one_looked_up(hass, aioclient
              "requires_calendar_window": False}
     request, flagged = current_request.set(QUESTION), turn_flags.set({"camera_history_scope": scope})
     try:
-        results = [{"tool_name": "sentient_camera_activity", "tool_result": await _ask(hass, rt, "front door camera", hours=hours)}
+        results = [{"tool_name": "sentient_camera_activity", "tool_result": await _ask(hass, rt, "front door camera", hours=hours, user=hass_admin_user.id)}
                    for hours in (12, 2)]
     finally:
         turn_flags.reset(flagged)
@@ -257,7 +258,7 @@ async def test_the_period_the_person_stated_is_the_one_looked_up(hass, aioclient
 
 
 @pytest.mark.parametrize("empty", [True, False])
-async def test_changed_history_source_never_certifies_a_spoken_positive_or_empty_result(hass, empty):
+async def test_changed_history_source_never_certifies_a_spoken_positive_or_empty_result(hass, empty, hass_admin_user):
     rt, overview, _ = _house(hass)
     config = hass.config_entries.async_entries("frigate")[0]
     now = dt_util.utcnow().timestamp()
@@ -272,7 +273,7 @@ async def test_changed_history_source_never_certifies_a_spoken_positive_or_empty
     transport.__aenter__.return_value = response
     client = SimpleNamespace(get=Mock(return_value=transport))
     with patch("custom_components.sentient.security_events.async_get_clientsession", return_value=client):
-        result = await _ask(hass, rt, "front door camera")
+        result = await _ask(hass, rt, "front door camera", user=hass_admin_user.id)
     assert result["reason"] == "evidence_unavailable" and result["camera_id"] == overview
     assert "visits" not in result and "source" not in result
     answer = checked_history_reply("Nobody." if empty else "A person was seen.",
@@ -284,7 +285,7 @@ async def test_changed_history_source_never_certifies_a_spoken_positive_or_empty
 
 
 @pytest.mark.parametrize("end_kind", ["missing", "future", "known"])
-async def test_rolling_camera_tool_does_not_infer_detector_completion(hass, aioclient_mock, freezer, end_kind):
+async def test_rolling_camera_tool_does_not_infer_detector_completion(hass, hass_admin_user, aioclient_mock, freezer, end_kind):
     rt, overview, _ = _house(hass)
     now = dt_util.utcnow().timestamp()
     end = {"missing": None, "future": now + 3600, "known": now - 10}[end_kind]
@@ -292,7 +293,7 @@ async def test_rolling_camera_tool_does_not_infer_detector_completion(hass, aioc
         "id": "tracked", "camera": "frontdoor", "label": "person", "start_time": now - 60,
         "end_time": end}])
     try:
-        out = await _ask(hass, rt, "Front door camera")
+        out = await _ask(hass, rt, "Front door camera", user=hass_admin_user.id)
         assert out["camera_id"] == overview
         visit, = out["visits"]
         assert visit["to"] == (dt_util.as_local(dt_util.utc_from_timestamp(end)).strftime("%H:%M")
@@ -302,7 +303,7 @@ async def test_rolling_camera_tool_does_not_infer_detector_completion(hass, aioc
         rt.security_events.async_stop()
 
 
-async def test_future_end_cannot_merge_separate_recorded_detections(hass, aioclient_mock, freezer):
+async def test_future_end_cannot_merge_separate_recorded_detections(hass, hass_admin_user, aioclient_mock, freezer):
     rt, overview, _ = _house(hass)
     now = dt_util.utcnow().timestamp()
     aioclient_mock.get("http://frigate:5000/api/events", json=[
@@ -311,7 +312,7 @@ async def test_future_end_cannot_merge_separate_recorded_detections(hass, aiocli
         {"id": "latest", "camera": "frontdoor", "label": "person", "start_time": now - 10,
          "end_time": now - 1}])
     try:
-        out = await _ask(hass, rt, "Front door camera")
+        out = await _ask(hass, rt, "Front door camera", user=hass_admin_user.id)
         assert out["camera_id"] == overview
         assert [visit["event_id"] for visit in out["visits"]] == ["latest", "old"]
         assert out["visits"][1]["to"] is None

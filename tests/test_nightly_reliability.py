@@ -57,7 +57,7 @@ async def test_live_zone_metadata_links_only_unique_frigate_camera(hass, aioclie
     events.async_stop()
 
 
-async def test_camera_history_checks_permissions_aliases_and_renamed_frigate_camera(hass, aioclient_mock):
+async def test_camera_history_checks_permissions_aliases_and_renamed_frigate_camera(hass, aioclient_mock, hass_admin_user):
     entry = _frigate(hass)
     camera = _camera(hass, entry, "porch", "Porch Entrance Camera", object_id="renamed",
                      aliases={"doorbell"})
@@ -68,11 +68,11 @@ async def test_camera_history_checks_permissions_aliases_and_renamed_frigate_cam
     assert camera_named(hass, "Porch Entrance Camera camera") == camera
     assert camera_named(hass, other) == other
     options = {"security_event_evidence": True, "door_camera": camera}
-    rt = SimpleNamespace(spots=None)
+    rt = SimpleNamespace(spots=None, options=options)
     rt.security_events = SecurityEvents(hass, "test", options, lambda: rt)
     now = dt_util.utcnow()
     tool = CameraActivityTool()
-    context = llm.LLMContext(platform="test", context=Context(), language="en", assistant=None, device_id=None)
+    context = llm.LLMContext(platform="test", context=Context(user_id=hass_admin_user.id), language="en", assistant=None, device_id=None)
 
     async def query(target, allowed):
         with patch("custom_components.sentient.security_voice._runtime", return_value=rt), \

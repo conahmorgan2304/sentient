@@ -15,7 +15,7 @@ from tests.test_security_events import context, event
 @pytest.mark.parametrize("change", ["none", "case", "custom", "identity", "long", "ongoing", "preview",
                                     "invalid_schema", "backup", "language_during", "provider", "language", "guest", "privacy", "expiry",
                                     "other_event", "source", "coverage", "disabled", "denied", "denied_after"])
-async def test_explicit_generic_clip_question_reuses_only_complete_compatible_evidence(hass, freezer, change):
+async def test_explicit_generic_clip_question_reuses_only_complete_compatible_evidence(hass, freezer, change, hass_admin_user):
     entry = await _setup(hass, ai_task_entity="ai_task.main", share_clip_analysis=True, clip_watch=True,
                          clip_cameras=["camera.garden"], event_clips=True, security_event_evidence=True,
                          security_conversation_context=True, clip_whose=change == "identity")
@@ -101,7 +101,7 @@ async def test_explicit_generic_clip_question_reuses_only_complete_compatible_ev
             tool = WhatHappenedTool()
             request = llm.ToolInput(tool_name=tool.name, tool_args={
                 "camera": "garden", "event_id": raw["id"], "question": question})
-            result = await tool.async_call(hass, request, context(device=None))
+            result = await tool.async_call(hass, request, context(hass_admin_user.id, device=None))
         if change in {"none", "case"}:
             assert result["what_happened"] == "A person left a parcel"
             assert result["source"] == "saved matching clip analysis"

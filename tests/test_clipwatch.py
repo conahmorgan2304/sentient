@@ -57,7 +57,7 @@ def _review(kind="end", severity="alert", zones=("Zone1",), camera="gate", metad
 WATCH = {"clip_watch": True, "clip_cameras": ["camera.gate"], "notify_targets": ["notify.my_phone"]}
 
 
-async def test_gate_clip_watched_written_down_and_deleted(hass: HomeAssistant, aioclient_mock, tmp_path) -> None:
+async def test_gate_clip_watched_written_down_and_deleted(hass: HomeAssistant, aioclient_mock, tmp_path, hass_admin_user) -> None:
     hass.states.async_set("camera.gate", "idle", {"friendly_name": "Gate"})
     entry = await _setup(hass, tmp_path, **WATCH, clip_notify="worth")
     aioclient_mock.get(CLIP,
@@ -78,7 +78,9 @@ async def test_gate_clip_watched_written_down_and_deleted(hass: HomeAssistant, a
     assert not (tmp_path / "sentient" / "clipwatch_gate.mp4").exists()  # deleted once watched
     assert not phone and not said  # not worth a look: nothing sent, and never spoken
     # the voice answers from what's already been watched — no new AI call
-    api = await llm.async_get_api(hass, DOMAIN, llm.LLMContext(platform="t", context=None, language="en",
+    from homeassistant.core import Context
+
+    api = await llm.async_get_api(hass, DOMAIN, llm.LLMContext(platform="t", context=Context(user_id=hass_admin_user.id), language="en",
                                                                 assistant=None, device_id=None))
     with patch("custom_components.sentient.security_voice.async_should_expose", return_value=True):
         out = await api.async_call_tool(llm.ToolInput(tool_name="sentient_what_happened", tool_args={"camera": "gate"}))
