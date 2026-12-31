@@ -180,3 +180,82 @@ def test_directional_energy_sources_and_unknown_readings(hass):
     midnight = dt_util.now().replace(hour=0, minute=0, second=0, microsecond=0)
     assert energy._observed_usage({}, {"sensor.export"}, midnight, 1) is None
     assert energy._observed_usage({"sensor.export":[{"start":midnight,"change":0}]}, {"sensor.export"}, midnight, 1)["kwh"] == 0
+
+
+async def test_directional_sources_never_create_consumption_or_cost(hass: HomeAssistant, freezer):
+    from homeassistant.helpers import llm
+    from custom_components.sentient.llm_api import EnergyTool
+
+    tz = dt_util.get_default_time_zone()
+    now = datetime(2026, 10, 22, 18, 30, tzinfo=tz)
+    freezer.move_to(now)
+    midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    row = lambda value: [{"start": midnight, "change": value}]
+    prefs = {"energy_sources": [
+        {"type": "grid", "stat_energy_to": "sensor.export"},
+        {"type": "battery", "stat_energy_to": "sensor.charge", "stat_energy_from": "sensor.discharge", "stat_rate": "sensor.rate"},
+        {"type": "battery", "stat_energy_to": "sensor.charge2", "stat_energy_from": "sensor.discharge2"},
+    ]}
+    hass.states.async_set("sensor.rate", "-1", {"unit_of_measurement": "kW"})
+
+    class Inst:
+        async def async_add_executor_job(self, fn, *args):
+            return {"sensor.export": row(0), "sensor.charge": row(2), "sensor.discharge2": row(0)}
+
+    with patch.object(energy, "_prefs", return_value=prefs), patch.object(energy, "_price", return_value=24.5), \
+         patch("homeassistant.components.recorder.get_instance", return_value=Inst()):
+        report = await energy.async_report(hass)
+        assert report["total_kwh"] is None and report["cost_today"] is None and report["total_scope"] is None
+        assert report["grid_export"] == {"kwh": 0.0}
+        assert report["batteries"][0] == {"name": "sensor.charge", "power_w": -1000.0, "charge_kwh": 2.0, "discharge_kwh": None}
+        assert report["batteries"][1]["charge_kwh"] is None and report["batteries"][1]["discharge_kwh"] == 0.0
+        tool = EnergyTool()
+        data = await tool.async_call(hass, llm.ToolInput(tool_name="sentient_energy", tool_args={}), llm.LLMContext(platform="t", context=None, language="en", assistant=None, device_id=None))
+        assert data["total_kwh_today"] is None and data["tracked_device_kwh"] is None
+        assert data["grid_export"]["kwh"] == 0.0 and data["batteries"][1]["discharge_kwh"] == 0.0
+        restricted = await energy.async_report(hass, lambda entity: entity == "sensor.export")
+        assert restricted["grid_export"] == {"kwh": 0.0} and restricted["batteries"] == []
+
+
+async def test_missing_grid_and_partial_device_data_are_unknown_not_zero(hass: HomeAssistant, freezer):
+    now = datetime(2026, 10, 22, 18, 30, tzinfo=dt_util.get_default_time_zone())
+    freezer.move_to(now)
+    midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    prefs = {"energy_sources": [{"type": "grid", "stat_energy_from": "sensor.grid"}],
+             "device_consumption": [{"stat_consumption": "sensor.a"}, {"stat_consumption": "sensor.b"}]}
+    class Inst:
+        async def async_add_executor_job(self, fn, *args):
+            return {"sensor.a": [{"start": midnight, "change": 0}]}
+    with patch.object(energy, "_prefs", return_value=prefs), patch.object(energy, "_price", return_value=24.5), \
+         patch("homeassistant.components.recorder.get_instance", return_value=Inst()):
+        report = await energy.async_report(hass)
+    assert report["house"]["kwh"] is None and report["total_kwh"] is None and report["cost_today"] is None
+    assert report["devices"][0]["kwh"] == 0.0 and report["devices"][1]["kwh"] is None
+    assert not report["device_data_available"] and report["device_total_kwh"] is None
+
+
+def test_recorder_conversion_requires_known_energy_units(hass):
+    metadata = {"sensor.wh": (1, {"unit_of_measurement": "Wh"}),
+                "sensor.power": (2, {"unit_of_measurement": "W"}),
+                "sensor.unknown": (3, {"unit_of_measurement": None})}
+    now = dt_util.utcnow()
+    with patch("homeassistant.components.recorder.statistics.get_metadata", return_value=metadata), \
+         patch("homeassistant.components.recorder.statistics.statistics_during_period", return_value={"sensor.wh": []}) as rows:
+        assert energy._energy_rows(hass, now, now, set(metadata)) == {"sensor.wh": []}
+        rows.assert_called_once_with(hass, now, now, {"sensor.wh"}, "hour", {"energy": "kWh"}, {"change"})
+
+
+async def test_measured_grid_zero_is_valid_but_missing_week_is_not_a_usual_zero(hass, freezer):
+    now = datetime(2026, 10, 22, 18, 30, tzinfo=dt_util.get_default_time_zone())
+    freezer.move_to(now)
+    midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    prefs = {"energy_sources": [{"type": "grid", "stat_energy_from": "sensor.grid"}]}
+    class Inst:
+        async def async_add_executor_job(self, fn, *args):
+            return {"sensor.grid": [{"start": midnight, "change": 0}]}
+    with patch.object(energy, "_prefs", return_value=prefs), patch.object(energy, "_price", return_value=24.5), \
+         patch("homeassistant.components.recorder.get_instance", return_value=Inst()):
+        report = await energy.async_report(hass)
+    assert report["total_kwh"] == 0.0 and report["cost_today"] == 0.0
+    assert report["usual_kwh"] is None and report["house"]["usual"] is None
+    assert not report["house"].get("unusual")

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 import logging
+import re
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -106,10 +107,35 @@ def _battery_rate(hass: HomeAssistant, stat: str | None) -> float | None:
 
 def _observed_usage(rows: dict[str, Any], stats: set[str], midnight, hours_in: float) -> dict[str, Any] | None:
     """Do not turn absent current-day measurements into a zero reading."""
-    if not stats or not all(any(midnight <= hour < midnight + timedelta(hours=hours_in)
-                                 for hour in meter_stats.hourly(rows.get(stat, []))) for stat in stats):
+    hourly = {stat: meter_stats.hourly(rows.get(stat, [])) for stat in stats}
+    def observed(day):
+        return bool(hourly and all(any(day <= hour < day + timedelta(hours=hours_in)
+                                       for hour in hours) for hours in hourly.values()))
+    if not observed(midnight):
         return None
-    return _usage(rows, stats, midnight, hours_in)
+    result = _usage(rows, stats, midnight, hours_in)
+    # A meter with no comparable history must not earn a zero baseline or a
+    # spurious unusual-energy warning simply because it was installed today.
+    if not all(observed(midnight - timedelta(days=d)) for d in range(1, DAYS + 1)):
+        result["usual"] = None
+        result.pop("unusual", None)
+        result.pop("times_usual", None)
+    return result
+
+
+def _energy_rows(hass, start, end, meters):
+    """Ask only for recorded energy units supported by HA's converter."""
+    from homeassistant.components.recorder.statistics import get_metadata, statistics_during_period
+    from homeassistant.util.unit_conversion import EnergyConverter
+
+    metadata = get_metadata(hass, statistic_ids=meters)
+    known = {stat for stat in meters if stat in metadata
+             and metadata[stat][1].get("unit_of_measurement") in EnergyConverter.VALID_UNITS}
+    return statistics_during_period(hass, start, end, known, "hour", {"energy": "kWh"}, {"change"}) if known else {}
+
+
+def _reported_usage(rows, stats, midnight, hours_in):
+    return _observed_usage(rows, stats, midnight, hours_in) or {"kwh": None, "usual": None}
 
 
 def enabled(hass: HomeAssistant) -> bool:
@@ -165,15 +191,19 @@ async def async_report(hass: HomeAssistant, can_read=None) -> dict[str, Any]:
     exports = _grid_export(prefs)
     batteries = _batteries(prefs, hass)
     if can_read is not None:
-        devices = {stat: name for stat,name in devices.items() if can_read(stat)}
-        grid = {stat for stat in grid if can_read(stat)}
-        exports = {stat for stat in exports if can_read(stat)}
-        batteries = [b for b in batteries if all(not b[k] or can_read(b[k]) for k in ("charge", "discharge", "rate"))]
+        # External statistic IDs have no HA entity read permission. They are
+        # shown only to unrestricted/reporting callers, never to restricted users.
+        def allowed(stat):
+            return bool(isinstance(stat, str) and re.fullmatch(r"[a-z0-9_]+\.[a-z0-9_]+", stat) and can_read(stat))
+
+        devices = {stat: name for stat,name in devices.items() if allowed(stat)}
+        grid = {stat for stat in grid if allowed(stat)}
+        exports = {stat for stat in exports if allowed(stat)}
+        batteries = [b for b in batteries if all(not b[k] or allowed(b[k]) for k in ("charge", "discharge", "rate"))]
     if not devices and not grid and not exports and not batteries:
         return {"enabled": True, "devices": [], "unusual": [],
                 "note": "No devices and no grid meter on the Energy dashboard"}
     from homeassistant.components.recorder import get_instance
-    from homeassistant.components.recorder.statistics import statistics_during_period
 
     now = dt_util.now()
     upto = now.replace(minute=0, second=0, microsecond=0)  # last full hour
@@ -181,16 +211,19 @@ async def async_report(hass: HomeAssistant, can_read=None) -> dict[str, Any]:
     start = dt_util.as_utc(midnight - timedelta(days=DAYS))
     meters = set(devices) | grid | exports | {stat for b in batteries for stat in (b["charge"], b["discharge"]) if stat}
     rows = await get_instance(hass).async_add_executor_job(
-        statistics_during_period, hass, start, dt_util.as_utc(upto), meters, "hour", {"energy": "kWh"}, {"change"}
+        _energy_rows, hass, start, dt_util.as_utc(upto), meters
     )
     hours_in = (upto - midnight).total_seconds() / 3600
-    out = [{"name": name, **_usage(rows, {stat}, midnight, hours_in)} for stat, name in devices.items()]
-    out.sort(key=lambda i: i["kwh"], reverse=True)
-    house = {"name": "Grid import", **_usage(rows, grid, midnight, hours_in)} if grid else None
-    device_total = round(sum(i["kwh"] for i in out), 2)
-    device_usual = round(sum(i["usual"] for i in out), 2)
-    total = house["kwh"] if house else device_total
-    total_usual = house["usual"] if house else device_usual
+    out = [{"name": name, **_reported_usage(rows, {stat}, midnight, hours_in)} for stat, name in devices.items()]
+    out.sort(key=lambda i: (i["kwh"] is not None, i["kwh"] or 0), reverse=True)
+    house = {"name": "Grid import", **_reported_usage(rows, grid, midnight, hours_in)} if grid else None
+    device_usage = _observed_usage(rows, set(devices), midnight, hours_in)
+    # An empty configured device list has no measurements. Keep its old subtotal
+    # contract (zero entries) but never call that a measured usage total.
+    device_total = device_usage["kwh"] if device_usage else None if devices else 0.0
+    device_usual = device_usage["usual"] if device_usage else None if devices else 0.0
+    total = house["kwh"] if house else device_total if device_usage else None
+    total_usual = house["usual"] if house else device_usual if device_usage else None
     price = _price(hass)
     export = _observed_usage(rows, exports, midnight, hours_in)
     storage = []
@@ -202,14 +235,14 @@ async def async_report(hass: HomeAssistant, can_read=None) -> dict[str, Any]:
                         "discharge_kwh": discharge["kwh"] if discharge else None})
     return {
         "enabled": True,
-        "cost_today": round(total * price / 100, 2) if price else None,
+        "cost_today": round(total * price / 100, 2) if price and total is not None else None,
         "currency": currency(hass)[0],
         "currency_symbol": currency(hass)[1],
         "up_to": upto.strftime("%H:%M"),
         "total_kwh": total,
-        "total_scope": "grid_import" if house else "tracked_devices",
+        "total_scope": "grid_import" if house else "tracked_devices" if devices else None,
         "device_total_kwh": device_total,
-        "device_data_available": _observed_usage(rows, set(devices), midnight, hours_in) is not None,
+        "device_data_available": device_usage is not None,
         "device_usual_kwh": device_usual,
         "usual_kwh": total_usual,
         "devices": out,
