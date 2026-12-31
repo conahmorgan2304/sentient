@@ -1615,9 +1615,10 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if(rebuild)finderInventory=placedRows().map(row=>({...row,hay:findNorm([row.name,t(hass,row.name),row.room,P.floors[row.floor].name,row.kind,t(hass,row.kind),row.category,t(hass,row.category),row.number||""].join(" "))}));
     finderRows=finderInventory.filter(row=>words.every(w=>row.hay.includes(w)));
     q$("[data-e=find-clear]").disabled=!finderQuery;
+    const moreRows = finderRows.length > finderLimit;
     box.innerHTML=finderRows.length?`<p role="status"><span>Items found</span>: <b data-no-i18n>${finderRows.length}</b></p>`+
       finderRows.slice(0,finderLimit).map((row,i)=>`<button type="button" data-find-row="${i}"><span>${row.type==="stairs"||row.type==="item"&&row.name===row.kind?esc(row.name):own(row.name)}${row.number?` <b data-no-i18n>${row.number}</b>`:""}</span><small>${own(P.floors[row.floor].name)}${row.room?" · "+own(row.room):""} · <span>${esc(row.kind)}</span></small></button>`).join("")+
-      (finderRows.length>finderLimit?'<button type="button" data-e="find-more">More</button>':""):'<p role="status">No matching items</p>';
+      (moreRows?'<button type="button" data-e="find-more">More</button>':""):'<p role="status">No matching items</p>';
   }
   function toggleFinder(open) {
     finderOpen=open;
