@@ -1,4 +1,5 @@
 {
+ "In the 3D house, you can now type in a room's say-something box on a tablet or phone without the keyboard closing or hiding it.": "У 3D-будинку тепер можна писати в полі повідомлення для кімнати з планшета чи телефона, і клавіатура не закривається та не затуляє його.",
  "Of those attempts, {a} were practice runs and {b} went to the alternative AI": "З цих спроб пробних було {a}, а до альтернативного ШІ пішло {b}",
  "Reflexes have been removed, local AI comparisons now wait for a quiet moment, the AI meter shows practice runs separately, and the self-test understands times such as nineteen ten.": "Рефлекси вилучено, порівняння з локальним ШІ тепер чекають на спокійний момент, лічильник ШІ показує пробні запуски окремо, а самоперевірка розуміє час на кшталт «дев’ятнадцята десять».",
  "Settings are simpler, evidence stays within its time window, unavailable devices are not offered, and document citations and self-tests are checked more carefully.": "Налаштування простіші, докази залишаються в заданому часовому вікні, недоступні пристрої не пропонуються, а цитати документів і самоперевірки перевіряються ретельніше.",

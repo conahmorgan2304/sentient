@@ -1,4 +1,5 @@
 {
+ "In the 3D house, you can now type in a room's say-something box on a tablet or phone without the keyboard closing or hiding it.": "W domu 3D można teraz pisać na tablecie lub telefonie w polu komunikatu dla pokoju, a klawiatura się nie zamyka ani go nie zasłania.",
  "Of those attempts, {a} were practice runs and {b} went to the alternative AI": "Z tych prób {a} to przebiegi ćwiczebne, a {b} trafiło do alternatywnej AI",
  "Reflexes have been removed, local AI comparisons now wait for a quiet moment, the AI meter shows practice runs separately, and the self-test understands times such as nineteen ten.": "Usunięto odruchy, porównania z lokalną AI czekają teraz na spokojną chwilę, licznik AI pokazuje przebiegi ćwiczebne osobno, a autotest rozumie godziny takie jak dziewiętnasta dziesięć.",
  "Settings are simpler, evidence stays within its time window, unavailable devices are not offered, and document citations and self-tests are checked more carefully.": "Ustawienia są prostsze, dowody pozostają w określonym przedziale czasu, niedostępne urządzenia nie są proponowane, a cytaty z dokumentów i autotesty są sprawdzane dokładniej.",

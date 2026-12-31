@@ -4336,6 +4336,33 @@ for (const [device,size] of [["tablet",{width:1024,height:768}],["phone",{width:
   await page.waitForFunction(() => inHouse("#voice").textContent.includes("Speaker delivery wasn't confirmed."));
   assert.deepEqual(await page.evaluate(()=>sent.splice(0)), [{type:"sentient/house/say",area:"salotto",text:"Second message"}]);
 },true));
+for (const [device,size,keyboard] of [["tablet",{width:1280,height:800},{width:1280,height:420}],["phone",{width:390,height:844},{width:390,height:500}],["tablet whose keyboard only covers it",{width:1280,height:800},null]])
+test(`an empty room box keeps the keyboard and stays in sight on a ${device}`, async () => withPage(size, async ({page,open}) => {
+  page.setDefaultTimeout(90_000);
+  await open(true);
+  await busy(page,[],false);
+  await page.evaluate(() => inHouse("[data-fold]").click());
+  await page.evaluate(() => inHouse('[data-look][aria-label="Living room"]').click());
+  const input = page.locator("[name=say]");
+  await input.waitFor();
+  await input.tap();
+  await page.evaluate(() => { window.box = inHouse("[name=say]"); });
+  if (keyboard) await page.setViewportSize(keyboard);
+  await page.evaluate(() => put("light.salotto", card._hass.states["light.salotto"].state === "on" ? "off" : "on"));
+  await page.waitForTimeout(500);
+  // still the same box, still being written in, at the top of the screen with nothing over it
+  assert.deepEqual(await page.evaluate(() => {
+    const root = card._house.el.shadowRoot, box = inHouse("[name=say]"), r = box.getBoundingClientRect();
+    return [box === window.box, root.activeElement === box, r.bottom < innerHeight * .4, root.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === box,
+      inHouse("#open h2").getBoundingClientRect().height > 0];
+  }), [true, true, true, true, true]);
+  await page.keyboard.type("Tea is ready");
+  await page.locator("[data-say] button").tap();
+  await page.waitForFunction(() => sent.some((msg) => msg.type === "sentient/house/say"));
+  assert.deepEqual(await page.evaluate(() => sent.splice(0)), [{type:"sentient/house/say", area:"salotto", text:"Tea is ready"}]);
+  await page.waitForFunction(() => !card._house.el.shadowRoot.querySelector("#app.writing"));
+}, true));
+
 for(const [name,size,touch] of [["desktop",{width:1400,height:900},false],["touch",{width:900,height:1000},true]])
 test("closed exterior joins the storeys without a gap on "+name,async()=>withPage(size,async({page,openLayout})=>{
   const plan={floors:[{id:"f0",name:"Ground"},{id:"f1",name:"Upper"}],
