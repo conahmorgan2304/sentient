@@ -1,3 +1,4 @@
+import {diagonalPairs} from "./sentient-dashboard-house-polygons.js";
 /* The house view's plan: which rooms there are, where they stand, and what Home Assistant has in each of them.
  *
  * Nothing about any one home is written here. A house nobody has drawn yet gets a plan made from Home Assistant's own
@@ -755,12 +756,20 @@ export const lensesOf = (camera) => camera.lenses ? [{...camera, whole:camera, p
 
 /* What a camera can see, on the floor: its own place, then along the far edge of its view. Walls stop it, unless it looks over them. */
 export function sightOf(home, camera, walls = wallsOf(home, home.rooms.find((room) => room.id === camera.room).f)) {
-  const [a, b, c, d] = home.rooms.find((room) => room.id === camera.room).r, x = a + (c - a) * camera.p[0], z = b + (d - b) * camera.p[1];
+  const host=home.rooms.find(room=>room.id===camera.room),checked=home.rooms.some(r=>r.f===host.f&&r.angle_pair)?diagonalPairs(home,host.f):null,
+    [a,b,c,d]=host.r, x = a + (c - a) * camera.p[0], z = b + (d - b) * camera.p[1];
   const n = Math.max(8, Math.ceil(camera.wide / 4)), edge = [];
   for (let i = 0; i <= n; i++) {
     const turn = (camera.aim + camera.wide * (i / n - .5)) * Math.PI / 180, dx = Math.sin(turn), dz = -Math.cos(turn);
     let far = camera.far;
-    if (camera.h <= WALL) for (const wall of walls) {
+    if(camera.h<=WALL&&checked?.ok&&checked.geometry){
+      for(const wall of checked.geometry.walls){
+        const [ex,ez]=[wall.to[0]-wall.from[0],wall.to[1]-wall.from[1]],off=[wall.from[0]-x,wall.from[1]-z],den=dx*ez-dz*ex;
+        if(Math.abs(den)<1e-8)continue;
+        const t=(off[0]*ez-off[1]*ex)/den,u=(off[0]*dz-off[1]*dx)/den;
+        if(t>.12&&t<far&&u>0&&u<1)far=t;
+      }
+    }else if (camera.h <= WALL) for (const wall of walls) {
       const along = wall.o === "x", t = along ? (wall.c - z) / dz : (wall.c - x) / dx, m = along ? x + dx * t : z + dz * t;
       if (t > .12 && t < far && m > wall.a && m < wall.b) far = t;
     }
@@ -798,6 +807,7 @@ export function houseOf(hass, stock, saved) {
   const areas = Object.entries(hass.areas || {}).map(([key, area]) => ({id:area.area_id || key, name:plain(area.name)}));
   const mains = home.rooms.filter((room) => !room.of);
   for (const room of mains) {   // a room drawn by hand follows the area it was given, else the one with its name
+    if(room.angle_pair){room.area="";continue;}
     if (!room.area || !areas.some((area) => area.id === room.area)) room.area = areas.find((area) => area.name === plain(room.name))?.id || "";
   }
   const whole = (room) => partOf(home, room).id;

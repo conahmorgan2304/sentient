@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.46.1": [
+        "Split an empty, unmapped room into two triangular rooms with a real diagonal wall and arrange unlinked furniture inside them. Other wall and fitting edits stay locked until the partition is removed.",
+    ],
     "2.46.0": [
         "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.",
     ],

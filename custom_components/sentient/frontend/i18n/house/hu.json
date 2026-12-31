@@ -2810,5 +2810,6 @@
  "Tracked devices today": "Ma követett eszközök",
  "Select equipment to see its details.": "Válasszon berendezést a részletek megtekintéséhez.",
  "Technical equipment": "Műszaki berendezések",
- "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "A 3D ház új tárgyakat, lejtős kerteket, eszközrészleteket és emeletkártyákat kap; az energianézet a hálózat és az akkumulátorok adatait, valamint a készülékek teljesítményállapotát mutatja."
+ "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "A 3D ház új tárgyakat, lejtős kerteket, eszközrészleteket és emeletkártyákat kap; az energianézet a hálózat és az akkumulátorok adatait, valamint a készülékek teljesítményállapotát mutatja.",
+ "Split an empty, unmapped room into two triangular rooms with a real diagonal wall and arrange unlinked furniture inside them. Other wall and fitting edits stay locked until the partition is removed.": "Ossz egy üres, hozzá nem rendelt helyiséget két háromszög alakú helyiségre egy valódi átlós fallal, és helyezz el bennük nem kapcsolt bútorokat. A falak és rögzített szerelvények egyéb módosításai zárolva maradnak a válaszfal eltávolításáig."
 }

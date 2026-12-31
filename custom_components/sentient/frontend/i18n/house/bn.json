@@ -2810,5 +2810,6 @@
  "Tracked devices today": "আজ ট্র্যাক করা ডিভাইস",
  "Select equipment to see its details.": "বিস্তারিত দেখতে সরঞ্জাম নির্বাচন করুন।",
  "Technical equipment": "প্রযুক্তিগত সরঞ্জাম",
- "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "থ্রিডি বাড়িতে নতুন বস্তু, ঢালু বাগান, সরঞ্জামের বিবরণ ও তলার কার্ড যোগ হয়েছে; শক্তি বিভাগে গ্রিড ও ব্যাটারির রিডিং এবং যন্ত্রের বিদ্যুৎ ব্যবহারের অবস্থা দেখায়।"
+ "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "থ্রিডি বাড়িতে নতুন বস্তু, ঢালু বাগান, সরঞ্জামের বিবরণ ও তলার কার্ড যোগ হয়েছে; শক্তি বিভাগে গ্রিড ও ব্যাটারির রিডিং এবং যন্ত্রের বিদ্যুৎ ব্যবহারের অবস্থা দেখায়।",
+ "Split an empty, unmapped room into two triangular rooms with a real diagonal wall and arrange unlinked furniture inside them. Other wall and fitting edits stay locked until the partition is removed.": "একটি খালি, সংযোগহীন ঘরকে বাস্তব তির্যক দেয়াল দিয়ে দুটি ত্রিভুজাকার ঘরে ভাগ করুন এবং ভিতরে সংযোগহীন আসবাবপত্র সাজান। বিভাজকটি অপসারণ না করা পর্যন্ত দেয়াল ও স্থায়ী সরঞ্জামের অন্যান্য সম্পাদনা বন্ধ থাকবে।"
 }

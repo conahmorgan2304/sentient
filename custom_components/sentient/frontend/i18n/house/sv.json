@@ -2810,5 +2810,6 @@
  "Tracked devices today": "Övervakade enheter idag",
  "Select equipment to see its details.": "Välj utrustning för att visa detaljer.",
  "Technical equipment": "Teknisk utrustning",
- "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "3D-huset får nya objekt, sluttande trädgårdar, utrustningsdetaljer och våningskort, medan energivyn visar nät- och batterimätningar samt apparaters effektstatus."
+ "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "3D-huset får nya objekt, sluttande trädgårdar, utrustningsdetaljer och våningskort, medan energivyn visar nät- och batterimätningar samt apparaters effektstatus.",
+ "Split an empty, unmapped room into two triangular rooms with a real diagonal wall and arrange unlinked furniture inside them. Other wall and fitting edits stay locked until the partition is removed.": "Dela ett tomt rum utan koppling i två triangulära rum med en riktig diagonal vägg och placera okopplade möbler i dem. Andra ändringar av väggar och fasta installationer förblir låsta tills skiljeväggen tas bort."
 }

@@ -2021,5 +2021,13 @@
  "Slope direction": "Direção da inclinação",
  "Flat ground": "Terreno plano",
  "Height at far edge (m)": "Altura na borda oposta (m)",
- "The existing ground height is the left or front edge. Set the height at the opposite edge.": "A altura atual do terreno corresponde à borda esquerda ou frontal. Defina a altura na borda oposta."
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "A altura atual do terreno corresponde à borda esquerda ou frontal. Defina a altura na borda oposta.",
+ "Split diagonally (top right to bottom left)": "Dividir na diagonal (do canto superior direito ao inferior esquerdo)",
+ "Split diagonally (top left to bottom right)": "Dividir na diagonal (do canto superior esquerdo ao inferior direito)",
+ "Removing it keeps the original room.": "Ao removê-la, o cômodo original é mantido.",
+ "Remove angled partition": "Remover divisória inclinada",
+ "Split an empty, unmapped room into two triangular rooms.": "Divida um cômodo vazio e sem associação em dois cômodos triangulares.",
+ "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Os cômodos com paredes inclinadas continuam sem associação. Remova a divisória antes de editar paredes ou instalações fixas.",
+ "Place unlinked furniture precisely inside the selected triangle.": "Posicione móveis não vinculados com precisão dentro do triângulo selecionado.",
+ "Furnish this room": "Mobiliar este cômodo"
 }

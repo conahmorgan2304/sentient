@@ -2021,5 +2021,13 @@
  "Slope direction": "Напрямок нахилу",
  "Flat ground": "Рівна поверхня",
  "Height at far edge (m)": "Висота на протилежному краю (м)",
- "The existing ground height is the left or front edge. Set the height at the opposite edge.": "Поточна висота поверхні стосується лівого або переднього краю. Установіть висоту на протилежному краю."
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "Поточна висота поверхні стосується лівого або переднього краю. Установіть висоту на протилежному краю.",
+ "Split diagonally (top right to bottom left)": "Розділити по діагоналі (справа вгорі донизу ліворуч)",
+ "Split diagonally (top left to bottom right)": "Розділити по діагоналі (зліва вгорі донизу праворуч)",
+ "Removing it keeps the original room.": "Після видалення зберігається початкова кімната.",
+ "Remove angled partition": "Видалити похилу перегородку",
+ "Split an empty, unmapped room into two triangular rooms.": "Розділіть порожню кімнату без прив'язки на дві трикутні кімнати.",
+ "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Кімнати з похилими стінами залишаються без прив'язки. Видаліть перегородку перед редагуванням стін або стаціонарного обладнання.",
+ "Place unlinked furniture precisely inside the selected triangle.": "Точно розмістіть неприв'язані меблі всередині вибраного трикутника.",
+ "Furnish this room": "Облаштувати цю кімнату"
 }

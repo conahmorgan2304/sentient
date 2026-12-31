@@ -2021,5 +2021,13 @@
  "Slope direction": "Kierunek nachylenia",
  "Flat ground": "Płaski teren",
  "Height at far edge (m)": "Wysokość przy przeciwległej krawędzi (m)",
- "The existing ground height is the left or front edge. Set the height at the opposite edge.": "Dotychczasowa wysokość terenu dotyczy lewej lub przedniej krawędzi. Ustaw wysokość przy przeciwległej krawędzi."
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "Dotychczasowa wysokość terenu dotyczy lewej lub przedniej krawędzi. Ustaw wysokość przy przeciwległej krawędzi.",
+ "Split diagonally (top right to bottom left)": "Podziel po przekątnej (z prawego górnego do lewego dolnego rogu)",
+ "Split diagonally (top left to bottom right)": "Podziel po przekątnej (z lewego górnego do prawego dolnego rogu)",
+ "Removing it keeps the original room.": "Usunięcie ścianki zachowuje pierwotne pomieszczenie.",
+ "Remove angled partition": "Usuń skośną ściankę działową",
+ "Split an empty, unmapped room into two triangular rooms.": "Podziel puste, nieprzypisane pomieszczenie na dwa trójkątne pomieszczenia.",
+ "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Pomieszczenia ze skośnymi ścianami pozostają nieprzypisane. Usuń ściankę działową przed edycją ścian lub stałego wyposażenia.",
+ "Place unlinked furniture precisely inside the selected triangle.": "Rozmieść niepowiązane meble precyzyjnie wewnątrz wybranego trójkąta.",
+ "Furnish this room": "Umebluj to pomieszczenie"
 }

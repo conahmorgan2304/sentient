@@ -2810,5 +2810,6 @@
  "Tracked devices today": "Dispositivos monitorizados hoje",
  "Select equipment to see its details.": "Selecione um equipamento para ver os detalhes.",
  "Technical equipment": "Equipamento técnico",
- "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "A casa 3D recebe novos objetos, jardins inclinados, detalhes dos equipamentos e cartões por piso, enquanto a energia mostra leituras da rede e das baterias e o estado de potência dos aparelhos."
+ "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "A casa 3D recebe novos objetos, jardins inclinados, detalhes dos equipamentos e cartões por piso, enquanto a energia mostra leituras da rede e das baterias e o estado de potência dos aparelhos.",
+ "Split an empty, unmapped room into two triangular rooms with a real diagonal wall and arrange unlinked furniture inside them. Other wall and fitting edits stay locked until the partition is removed.": "Divida uma divisão vazia e sem associação em duas divisões triangulares com uma verdadeira parede diagonal e disponha móveis não ligados no interior. As restantes alterações a paredes e elementos fixos permanecem bloqueadas até à remoção da divisória."
 }

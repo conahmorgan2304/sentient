@@ -2810,5 +2810,6 @@
  "Tracked devices today": "Bugün izlenen cihazlar",
  "Select equipment to see its details.": "Ayrıntılarını görmek için ekipman seçin.",
  "Technical equipment": "Teknik ekipman",
- "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "3B eve yeni nesneler, eğimli bahçeler, ekipman ayrıntıları ve kat kartları eklenirken enerji görünümü şebeke ve batarya ölçümlerini ve cihazların güç durumunu gösterir."
+ "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "3B eve yeni nesneler, eğimli bahçeler, ekipman ayrıntıları ve kat kartları eklenirken enerji görünümü şebeke ve batarya ölçümlerini ve cihazların güç durumunu gösterir.",
+ "Split an empty, unmapped room into two triangular rooms with a real diagonal wall and arrange unlinked furniture inside them. Other wall and fitting edits stay locked until the partition is removed.": "Boş ve eşleştirilmemiş bir odayı gerçek bir çapraz duvarla iki üçgen odaya bölün ve içlerine bağlantısız mobilyalar yerleştirin. Bölme kaldırılana kadar diğer duvar ve sabit donanım düzenlemeleri kilitli kalır."
 }

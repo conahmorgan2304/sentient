@@ -2021,5 +2021,13 @@
  "Slope direction": "Kaltevuuden suunta",
  "Flat ground": "Tasainen maasto",
  "Height at far edge (m)": "Vastakkaisen reunan korkeus (m)",
- "The existing ground height is the left or front edge. Set the height at the opposite edge.": "Maaston nykyinen korkeus koskee vasenta tai etureunaa. Aseta vastakkaisen reunan korkeus."
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "Maaston nykyinen korkeus koskee vasenta tai etureunaa. Aseta vastakkaisen reunan korkeus.",
+ "Split diagonally (top right to bottom left)": "Jaa vinottain (oikeasta yläkulmasta vasempaan alakulmaan)",
+ "Split diagonally (top left to bottom right)": "Jaa vinottain (vasemmasta yläkulmasta oikeaan alakulmaan)",
+ "Removing it keeps the original room.": "Poistaminen säilyttää alkuperäisen huoneen.",
+ "Remove angled partition": "Poista vino väliseinä",
+ "Split an empty, unmapped room into two triangular rooms.": "Jaa tyhjä, kohdistamaton huone kahdeksi kolmionmuotoiseksi huoneeksi.",
+ "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Vinoseinäiset huoneet pysyvät kohdistamattomina. Poista väliseinä ennen seinien tai kiinteiden kalusteiden muokkausta.",
+ "Place unlinked furniture precisely inside the selected triangle.": "Sijoita linkittämättömät huonekalut tarkasti valittuun kolmioon.",
+ "Furnish this room": "Kalusta tämä huone"
 }

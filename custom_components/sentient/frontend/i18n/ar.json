@@ -2021,5 +2021,13 @@
  "Slope direction": "اتجاه الانحدار",
  "Flat ground": "أرض مستوية",
  "Height at far edge (m)": "ارتفاع الحافة البعيدة (م)",
- "The existing ground height is the left or front edge. Set the height at the opposite edge.": "يمثل ارتفاع الأرض الحالي الحافة اليسرى أو الأمامية. اضبط الارتفاع عند الحافة المقابلة."
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "يمثل ارتفاع الأرض الحالي الحافة اليسرى أو الأمامية. اضبط الارتفاع عند الحافة المقابلة.",
+ "Split diagonally (top right to bottom left)": "تقسيم قطريًا (من أعلى اليمين إلى أسفل اليسار)",
+ "Split diagonally (top left to bottom right)": "تقسيم قطريًا (من أعلى اليسار إلى أسفل اليمين)",
+ "Removing it keeps the original room.": "تؤدي إزالته إلى الإبقاء على الغرفة الأصلية.",
+ "Remove angled partition": "إزالة الحاجز المائل",
+ "Split an empty, unmapped room into two triangular rooms.": "قسّم غرفة فارغة وغير مرتبطة إلى غرفتين مثلثتي الشكل.",
+ "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "تظل الغرف ذات الجدران المائلة غير مرتبطة. أزل الحاجز قبل تعديل الجدران أو التجهيزات.",
+ "Place unlinked furniture precisely inside the selected triangle.": "ضع الأثاث غير المرتبط بدقة داخل المثلث المحدد.",
+ "Furnish this room": "تأثيث هذه الغرفة"
 }

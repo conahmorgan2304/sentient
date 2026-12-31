@@ -2810,5 +2810,6 @@
  "Tracked devices today": "Perangkat terpantau hari ini",
  "Select equipment to see its details.": "Pilih peralatan untuk melihat detailnya.",
  "Technical equipment": "Peralatan teknis",
- "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "Rumah 3D mendapat objek baru, taman miring, detail peralatan, dan kartu lantai, sementara energi menampilkan pembacaan jaringan listrik dan baterai serta status daya peralatan."
+ "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "Rumah 3D mendapat objek baru, taman miring, detail peralatan, dan kartu lantai, sementara energi menampilkan pembacaan jaringan listrik dan baterai serta status daya peralatan.",
+ "Split an empty, unmapped room into two triangular rooms with a real diagonal wall and arrange unlinked furniture inside them. Other wall and fitting edits stay locked until the partition is removed.": "Bagi ruangan kosong tanpa pemetaan menjadi dua ruangan berbentuk segitiga dengan dinding diagonal sungguhan dan atur furnitur yang tidak terhubung di dalamnya. Pengeditan dinding dan perlengkapan tetap lainnya tetap terkunci sampai sekat dihapus."
 }

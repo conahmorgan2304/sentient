@@ -5600,3 +5600,211 @@ for (const touch of [false,true]) test("technical equipment opens actual details
   assert.deepEqual(await page.evaluate(()=>calls),[]);
   assert.deepEqual(await page.evaluate(()=>info),["switch.rack"], "scrolling past equipment must not open it again");
 },touch));
+
+
+for(const [name,size,touch] of [["desktop",{width:1280,height:900},false],["touch phone",{width:390,height:844},true]])
+  test(`canonical angled wall mesh draws a real aperture in Chromium on ${name}`,async()=>withPage(size,async({page,openLayout})=>{
+    // Load the real frontend modules from the normal editor test server.
+    // The polygon renderer foundation is not yet exposed by layout editing.
+    await openLayout(exactGardenFixture());
+    const result=await page.evaluate(async()=>{
+      const {T}=await import("/sentient_frontend/vendor/three-r170.js"),
+        {interiorFloorGeometry,polygonWallPanels,polygonMeshData}=await import("/sentient_frontend/sentient-dashboard-house-polygons.js");
+      const rooms=[{id:"a",f:0,r:[0,0,4,4],shape:[[0,0],[1,0],[0,1]]},{id:"b",f:0,r:[0,0,4,4],shape:[[1,0],[1,1],[0,1]]}];
+      const G=interiorFloorGeometry({rooms},0),door={id:"door",room:"a",edge:1,at:.5,w:1,door:1};
+      const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(320,240,false);
+      const gl=renderer.getContext(),camera=new T.PerspectiveCamera(60,320/240,.03,20);camera.position.set(1,1,1);camera.lookAt(3,1,3);
+      const draw=open=>{
+        const data=polygonMeshData(G,polygonWallPanels(G,open?[door]:[])),geometry=new T.BufferGeometry();
+        geometry.setAttribute("position",new T.Float32BufferAttribute(data.vertices,3));geometry.setAttribute("normal",new T.Float32BufferAttribute(data.normals,3));geometry.setIndex(data.indices);
+        const mats=[0x111122,0x77bbee,0xaa4411,0x447733].map(colour=>new T.MeshBasicMaterial({color:colour,side:T.DoubleSide}));
+        for(const face of data.faces)geometry.addGroup(face.start,face.count,face.kind==="floor"||face.kind==="ceiling"?0:face.room==="a"?1:face.room==="b"?2:3);
+        const mesh=new T.Mesh(geometry,mats),scene=new T.Scene();scene.add(mesh);renderer.render(scene,camera);
+        const pixels=new Uint8Array(320*240*4);gl.readPixels(0,0,320,240,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+        const ray=new T.Raycaster(camera.position.clone(),new T.Vector3(1,0,1).normalize(),0,2.5);
+        const hit=ray.intersectObject(mesh).length;
+        geometry.dispose();mats.forEach(m=>m.dispose());return {pixels,hit};
+      };
+      const closed=draw(false),open=draw(true);renderer.dispose();
+      return {closed:closed.hit,open:open.hit,changed:open.pixels.reduce((n,v,i)=>n+(i%4!==3&&v!==closed.pixels[i]),0),visible:open.pixels.some((v,i)=>i%4!==3&&v>25)};
+    });
+    assert(result.closed>0&&result.open===0&&result.changed>500&&result.visible,JSON.stringify(result));
+    console.log("actual angled wall mesh and door aperture",name,result);
+  },touch));
+
+for(const [name,size,touch] of [["desktop",{width:1280,height:900},false],["touch phone",{width:390,height:844},true]])
+  test(`primary cutaway renderer previews a diagonal partition on ${name}`,async()=>withPage(size,async({page,openLayout})=>{
+    await openLayout(exactGardenFixture());
+    const result=await page.evaluate(async()=>{
+      const {T}=await import("/sentient_frontend/vendor/three-r170.js"),
+        {buildFloor,NO_PICTURE}=await import("/sentient_frontend/sentient-dashboard-house-model.js");
+      const base={floors:[{id:"f",name:"Ground"}],rooms:[{id:"a",name:"A",f:0,r:[0,0,4,4],shape:[[0,0],[1,0],[0,1]],kind:"none",own:1,
+        floor:{is:"plain",colour:"#444466"}},{id:"b",name:"B",f:0,r:[0,0,4,4],shape:[[1,0],[1,1],[0,1]],kind:"none",own:1,
+        floor:{is:"plain",colour:"#665544"}}],openings:[],stairs:[],items:[],lamps:[],cameras:[],things:[],contacts:[]};
+      const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(320,240,false);
+      const gl=renderer.getContext(),cam=new T.OrthographicCamera(-5,5,3.75,-3.75,.1,100);cam.position.set(5,7,8);cam.lookAt(2,0,2);
+      const uni={uRes:{value:new T.Vector2(320,240)},uPx:{value:1},uT:{value:0},uRain:{value:0},uM:{value:80},uOut:{value:1},
+        uLow:{value:new T.Vector2(-1,.1)},uPic:{value:NO_PICTURE}};
+      const F=buildFloor(base,0,uni,{polygonPreview:true}),scene=new T.Scene();F.shine([0,1,0],Infinity);F.u.uSun.value.set(.7,.7,.7);scene.add(F.mesh);
+      renderer.render(scene,cam);const pixels=new Uint8Array(320*240*4);gl.readPixels(0,0,320,240,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+      const pos=F.mesh.geometry.attributes.position,norm=F.mesh.geometry.attributes.normal;let wall=0,wrong=0;
+      for(let i=0;i<pos.count;i++)if(Math.abs(norm.getX(i))>.6&&Math.abs(norm.getZ(i))>.6&&Math.abs(norm.getY(i))<.01){
+        wall++;if(Math.abs(Math.abs(pos.getX(i)+pos.getZ(i)-4)-.09/Math.sqrt(2))>.002)wrong++;
+      }
+      let rejected=false;try{buildFloor({...base,openings:[{id:"bad",room:"a",edge:1,at:.5,w:1}]},0,uni,{polygonPreview:true});}catch(e){rejected=String(e).includes("Unsupported angled-floor preview");}
+      renderer.dispose();return {wall,wrong,rejected,pixels:pixels.some((v,i)=>i%4!==3&&v>25)};
+    });
+    assert(result.wall>100&&result.wrong===0&&result.rejected&&result.pixels,JSON.stringify(result));
+    console.log("normal cutaway renderer angled preview",name,result);
+  },touch));
+
+for(const [name,size,touch] of [["desktop",{width:1280,height:900},false],["touch phone",{width:390,height:844},true]])
+  test(`editor saves and renders a real constrained angled partition on ${name}`,async()=>withPage(size,async({page,openLayout})=>{
+    const plan={floors:[{id:"f",name:"Ground"}],rooms:[{id:"a",name:"Blank hall",f:0,r:[0,0,4,4],kind:"none",own:1,floor:{is:"plain",colour:"#444466"}},
+      {id:"hall",name:"Other hall",f:0,r:[4,0,6,4],kind:"none",own:1},
+      {id:"yard",name:"Garden",f:0,r:[0,4,6,10],kind:"garden",out:1,up:0,slope:{axis:"z",end:1.2},ground_colour:"#446633",shape:[[0,0],[1,0],[1,1],[.25,1],[0,.7]]}],openings:[{id:"door",name:"Door",room:"hall",side:"E",at:.5,w:1,door:1}],
+      stairs:[],items:[{id:"chair",kind:"chair",f:0,r:[4.5,1,5,2]}],places:{}};
+    await openLayout(plan);
+    const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek()),click=loc=>touch?loc.tap():loc.click();
+    const original=(await peek()).plan;
+    await click(ed.locator("[data-e=find-layout]"));await ed.locator("[data-find-query]").fill("Blank hall");
+    await click(ed.locator("[data-find-row]").first());
+    await click(ed.locator(touch?"[data-e=angle-1]":"[data-e=angle-0]"));
+    await page.waitForFunction(()=>document.querySelector(".house-editor").editor.peek().plan.rooms.length===4);
+    const split=(await peek()).plan,a=split.rooms.find(r=>r.id==="a"),b=split.rooms.find(r=>r.angle_pair==="a"&&r.id!=="a");
+    assert.deepEqual(a.shape,touch?[[0,0],[1,0],[1,1]]:[[0,0],[1,0],[0,1]]);assert.deepEqual(b.shape,touch?[[0,0],[1,1],[0,1]]:[[1,0],[1,1],[0,1]]);
+    assert.deepEqual(split.items,original.items);assert.deepEqual(split.openings,original.openings);assert.deepEqual(split.rooms.find(r=>r.id==="yard"),original.rooms.find(r=>r.id==="yard"));
+    assert.equal(await ed.locator("[data-e=angle-remove]").count(),1);
+    await click(ed.locator("[data-e=undo]"));await page.waitForFunction(()=>document.querySelector(".house-editor").editor.peek().undo===0);
+    assert.deepEqual((await peek()).plan,original);
+    await click(ed.locator("[data-e=redo]"));await page.waitForFunction(()=>document.querySelector(".house-editor").editor.peek().undo===1);
+    assert.deepEqual((await peek()).plan,split);
+    await click(ed.locator("[data-e=save]"));await page.waitForFunction(()=>window.saved);
+    const kept=await page.evaluate(()=>window.saved.plan);assert.deepEqual(kept,split);
+    await openLayout(kept);assert.deepEqual((await peek()).plan,split);
+    const result=await page.evaluate(async({plan,touch})=>{
+      const {T}=await import("/sentient_frontend/vendor/three-r170.js"),
+        {buildFloor,shellOf,NO_PICTURE}=await import("/sentient_frontend/sentient-dashboard-house-model.js");
+      const home={...plan,lamps:[],cameras:[],things:[],contacts:[],hidden:[]};
+      const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(320,240,false);
+      const gl=renderer.getContext(),cam=new T.OrthographicCamera(-5,5,3.75,-3.75,.1,100);cam.position.set(5,7,8);cam.lookAt(2,0,2);
+      const uni={uRes:{value:new T.Vector2(320,240)},uPx:{value:1},uT:{value:0},uRain:{value:0},uM:{value:80},uOut:{value:1},uLow:{value:new T.Vector2(-1,.1)},uPic:{value:NO_PICTURE}};
+      const F=buildFloor(home,0,uni),scene=new T.Scene();F.shine([0,1,0],Infinity);F.u.uSun.value.set(.7,.7,.7);scene.add(F.mesh);
+      renderer.render(scene,cam);const pixels=new Uint8Array(320*240*4);gl.readPixels(0,0,320,240,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+      const pos=F.mesh.geometry.attributes.position,norm=F.mesh.geometry.attributes.normal;let wall=0,wrong=0;
+      // Only assess the partition inside its original room. The separate irregular garden edge also has diagonal vertical faces.
+      for(let i=0;i<pos.count;i++)if(Math.abs(norm.getX(i))>.6&&Math.abs(norm.getZ(i))>.6&&Math.abs(norm.getY(i))<.01&&pos.getY(i)>.1&&pos.getX(i)>.1&&pos.getX(i)<3.9&&pos.getZ(i)>.1&&pos.getZ(i)<3.9){
+        if(Math.abs(Math.abs(touch?pos.getX(i)-pos.getZ(i):pos.getX(i)+pos.getZ(i)-4)-.09/Math.sqrt(2))<.002)wall++;else wrong++;
+      }
+      const shell=shellOf(home,0,uni,F);
+      renderer.dispose();return {wall,wrong,door:F.openings.some(o=>o.id==="door"),shell:!!shell,heights:[F.ground.at(3,4.5),F.ground.at(3,7),F.ground.at(3,9.5)],pixels:pixels.some((v,i)=>i%4!==3&&v>25)};
+    },{plan:kept,touch});
+    assert(result.wall>100&&result.wrong===0&&result.door&&result.shell&&result.pixels,JSON.stringify(result));
+    assert(result.heights.every((v,i)=>Math.abs(v-[.1,.6,1.1][i])<1e-8),"angled floor preserves continuous garden heights");
+    await click(ed.locator("[data-e=find-layout]"));await ed.locator("[data-find-query]").fill("Blank hall");
+    await click(ed.locator("[data-find-row]").first());
+    await click(ed.locator("[data-e=angle-remove]"));
+    await page.waitForFunction(()=>document.querySelector(".house-editor").editor.peek().plan.rooms.length===3);
+    assert.deepEqual((await peek()).plan,original);
+    await click(ed.locator("[data-e=undo]"));await page.waitForFunction(()=>document.querySelector(".house-editor").editor.peek().undo===0);
+    assert.deepEqual((await peek()).plan,split);
+    await click(ed.locator("[data-mode=doors]"));assert.equal(await ed.locator("[data-e=door]").count(),0);
+        console.log("persisted angle cutaway",name,result);
+  },touch));
+
+test("saved angled floor opens in the actual dashboard and selects each distinct room", async () => withPage({width:1280,height:900}, async ({page,open}) => {
+  const plan={floors:[{id:"f",name:"Ground"}],rooms:[
+    {id:"a",name:"First triangle",f:0,r:[0,0,4,4],kind:"none",own:1,angle_pair:"a",shape:[[0,0],[1,0],[0,1]]},
+    {id:"b",name:"Second triangle",f:0,r:[0,0,4,4],kind:"none",own:1,angle_pair:"a",shape:[[1,0],[1,1],[0,1]]},
+    {id:"hall",name:"Other hall",f:0,r:[4,0,6,4],kind:"none",own:1},
+    {id:"yard",name:"Garden",f:0,r:[0,4,6,10],kind:"garden",out:1,up:0,slope:{axis:"z",end:1.2}}],
+    openings:[{id:"door",room:"hall",side:"E",at:.5,w:1,door:1,name:"Door"}],stairs:[],items:[],places:{}};
+  await open(true);
+  await page.evaluate(plan=>{settings.house={plan};for(const notify of subscribers)notify();},plan);
+  await page.waitForFunction(()=>card._settings.settings.house.plan?.rooms.some(r=>r.angle_pair==="a"));
+  await page.evaluate(()=>card._nav.querySelector("[data-house]").click());
+  await page.waitForFunction(()=>card._house?.showing&&card._house.inspect().calls>0);
+  await page.evaluate(()=>inHouse("[data-fold]").click());
+  await page.waitForFunction(()=>!card._house.inspect().shut&&inHouse('#tags .room[data-look="a"]')&&inHouse('#tags .room[data-look="b"]'));
+  const points=await page.evaluate(()=>["a","b"].map(id=>inHouse('#tags .room[data-look="'+id+'"]')._p));
+  assert.notDeepEqual(points[0],points[1],"actual room labels are not piled on the original rectangle centre");
+  await page.evaluate(()=>inHouse('#tags .room[data-look="a"]').click());
+  await page.waitForFunction(()=>card._house.inspect().focus==="First triangle");
+  assert.equal(await page.evaluate(()=>calls.length),0,"opening a room does not switch a device");
+}));
+
+for(const [name,size,touch] of [["desktop",{width:1280,height:900},false],["touch phone",{width:390,height:844},true]])
+  test(`ordinary angled rooms furnish and preserve only contained pieces on ${name}`,async()=>withPage(size,async({page,openLayout})=>{
+    const plan={floors:[{id:"f",name:"Ground"}],rooms:[{id:"a",name:"Blank study",f:0,r:[0,0,4,4],kind:"study",own:1,floor:{is:"plain",colour:"#444466"}},
+      {id:"hall",name:"Other hall",f:0,r:[4,0,6,4],kind:"none",own:1}],
+      openings:[{id:"door",name:"Door",room:"hall",side:"E",at:.5,w:1,door:1}],stairs:[],
+      items:[{id:"original",kind:"chair",f:0,r:[4.5,1,5,2],colour:"#665544"}],places:{}};
+    await openLayout(plan);
+    const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek()),click=loc=>touch?loc.tap():loc.click();
+    const before=(await peek()).plan;
+    await click(ed.locator("[data-e=find-layout]"));await ed.locator("[data-find-query]").fill("Blank study");
+    await click(ed.locator("[data-find-row]").first());
+    await click(ed.locator("[data-e=angle-0]"));
+    await page.waitForFunction(()=>document.querySelector(".house-editor").editor.peek().plan.rooms.length===3);
+    assert.equal((await peek()).plan.rooms.find(r=>r.id==="a").kind,"study");
+    await click(ed.locator("[data-e=angle-furnish]"));
+    await ed.locator("[data-catalogue-query]").fill("chair");
+    await click(ed.locator("[data-add=chair]"));
+    await page.waitForFunction(()=>document.querySelector(".house-editor").editor.peek().plan.items.length===2);
+    let item=(await peek()).plan.items.find(i=>i.id!=="original");
+    assert.equal(item.undevice,1);
+    const originalAdded=structuredClone(item);
+    for(const [key,val] of [["x","2"],["z","2"],["w",".6"],["d",".6"]])await ed.locator(`[data-angle-item=${key}]`).fill(val);
+    await click(ed.locator("[data-e=angle-place]"));
+    assert.deepEqual((await peek()).plan.items.find(i=>i.id===item.id),originalAdded,"crossing the partition never changes the piece");
+    for(const [key,val] of [["x","1"],["z","1"],["w",".6"],["d",".6"]])await ed.locator(`[data-angle-item=${key}]`).fill(val);
+    await click(ed.locator("[data-e=angle-place]"));
+    await page.waitForFunction(id=>document.querySelector(".house-editor").editor.peek().plan.items.find(i=>i.id===id).r[0]===.7,item.id);
+    await click(ed.locator("[data-e=angle-turn]"));
+    await page.waitForFunction(id=>document.querySelector(".house-editor").editor.peek().plan.items.find(i=>i.id===id).turn===1,item.id);
+    await ed.locator("[data-item-tint]").fill("#336677");
+    await page.waitForFunction(id=>document.querySelector(".house-editor").editor.peek().plan.items.find(i=>i.id===id).colour==="#336677",item.id);
+    item=(await peek()).plan.items.find(i=>i.id===item.id);
+    assert.deepEqual(item.r,[.7,.7,1.3,1.3]);
+    const painted=structuredClone(item);
+    await click(ed.locator("[data-e=undo]"));
+    await page.waitForFunction(id=>!document.querySelector(".house-editor").editor.peek().plan.items.find(i=>i.id===id).colour,item.id);
+    await click(ed.locator("[data-e=redo]"));
+    await page.waitForFunction(id=>document.querySelector(".house-editor").editor.peek().plan.items.find(i=>i.id===id).colour==="#336677",item.id);
+    assert.deepEqual((await peek()).plan.items.find(i=>i.id===item.id),painted);
+    const other=(await peek()).plan.rooms.find(r=>r.angle_pair==="a"&&r.id!=="a");
+    await click(ed.locator(`[data-angle-room="${other.id}"]`));await ed.locator("[data-catalogue-query]").fill("chair");await click(ed.locator("[data-add=chair]"));
+    await page.waitForFunction(()=>document.querySelector(".house-editor").editor.peek().plan.items.length===3);
+    const second=(await peek()).plan.items.find(i=>i.id!=="original"&&i.id!==item.id);
+    assert(second.r[0]+second.r[1]>4,"other triangle gets its own furniture");
+    assert.deepEqual((await peek()).plan.items.find(i=>i.id==="original"),before.items[0]);
+    const split=(await peek()).plan;
+    await click(ed.locator("[data-e=save]"));await page.waitForFunction(()=>window.saved);
+    const kept=await page.evaluate(()=>window.saved.plan);assert.deepEqual(kept,split);
+    await openLayout(kept);assert.deepEqual((await peek()).plan,split);
+    const result=await page.evaluate(async ({plan,id,otherId,secondId})=>{
+      const {angledFurnitureRoom,diagonalPairs}=await import("/sentient_frontend/sentient-dashboard-house-polygons.js"),
+        {T}=await import("/sentient_frontend/vendor/three-r170.js"),{buildFloor,NO_PICTURE}=await import("/sentient_frontend/sentient-dashboard-house-model.js");
+      const home={...plan,lamps:[],cameras:[],things:[],contacts:[]},
+        uni={uRes:{value:new T.Vector2(320,240)},uPx:{value:1},uT:{value:0},uRain:{value:0},uM:{value:80},uOut:{value:1},uLow:{value:new T.Vector2(-1,.1)},uPic:{value:NO_PICTURE}},
+        renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});
+      renderer.setSize(320,240,false);
+      const gl=renderer.getContext(),cam=new T.OrthographicCamera(-5,5,3.75,-3.75,.1,100);cam.position.set(5,7,8);cam.lookAt(2,0,2);
+      const draw=source=>{
+        const F=buildFloor(source,0,uni),scene=new T.Scene();F.shine([0,1,0],Infinity);F.u.uSun.value.set(.7,.7,.7);scene.add(F.mesh);
+        renderer.render(scene,cam);const pixels=new Uint8Array(320*240*4);gl.readPixels(0,0,320,240,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+        return {pixels,mesh:F.mesh.geometry.attributes.position.count};
+      };
+      const full=draw(home),bare=draw({...home,items:home.items.filter(i=>i.id==="original")});renderer.dispose();
+      return {valid:diagonalPairs(home,0).ok,room:angledFurnitureRoom(home,plan.items.find(i=>i.id===id))?.id,
+        second:angledFurnitureRoom(home,plan.items.find(i=>i.id===secondId))?.id===otherId,
+        extra:full.mesh-bare.mesh,changed:full.pixels.reduce((n,v,i)=>n+(i%4!==3&&v!==bare.pixels[i]),0)};
+    },{plan:kept,id:item.id,otherId:other.id,secondId:second.id});
+    assert(result.valid&&result.room==="a"&&result.second&&result.extra>100&&result.changed>100,JSON.stringify(result));
+    console.log("angled furniture actual mesh and changed pixels",name,result);
+    await click(ed.locator("[data-e=find-layout]"));await ed.locator("[data-find-query]").fill("Blank study");
+    await click(ed.locator("[data-find-row]").first());await click(ed.locator("[data-e=angle-remove]"));
+    await page.waitForFunction(()=>document.querySelector(".house-editor").editor.peek().plan.rooms.length===2);
+    assert.deepEqual((await peek()).plan.items,split.items,"removal retains original and newly arranged pieces");
+    assert.deepEqual((await peek()).plan.rooms,before.rooms);
+  },touch));

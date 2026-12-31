@@ -2810,5 +2810,6 @@
  "Tracked devices today": "Dispozitive monitorizate azi",
  "Select equipment to see its details.": "Selectați un echipament pentru a vedea detaliile acestuia.",
  "Technical equipment": "Echipamente tehnice",
- "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "Casa 3D primește obiecte noi, grădini în pantă, detalii despre echipamente și carduri pentru etaje, iar energia afișează citirile rețelei și bateriilor și starea puterii aparatelor."
+ "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "Casa 3D primește obiecte noi, grădini în pantă, detalii despre echipamente și carduri pentru etaje, iar energia afișează citirile rețelei și bateriilor și starea puterii aparatelor.",
+ "Split an empty, unmapped room into two triangular rooms with a real diagonal wall and arrange unlinked furniture inside them. Other wall and fitting edits stay locked until the partition is removed.": "Împărțiți o cameră goală și neasociată în două camere triunghiulare cu un perete diagonal real și așezați în ele mobilier neconectat. Celelalte modificări ale pereților și elementelor fixe rămân blocate până la îndepărtarea peretelui despărțitor."
 }

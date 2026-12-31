@@ -2810,5 +2810,6 @@
  "Tracked devices today": "الأجهزة المتتبعة اليوم",
  "Select equipment to see its details.": "اختر جهازًا لعرض تفاصيله.",
  "Technical equipment": "المعدات التقنية",
- "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "يتضمن المنزل ثلاثي الأبعاد عناصر جديدة وحدائق منحدرة وتفاصيل المعدات وبطاقات الطوابق، بينما تعرض الطاقة قراءات الشبكة والبطاريات وحالة طاقة الأجهزة."
+ "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "يتضمن المنزل ثلاثي الأبعاد عناصر جديدة وحدائق منحدرة وتفاصيل المعدات وبطاقات الطوابق، بينما تعرض الطاقة قراءات الشبكة والبطاريات وحالة طاقة الأجهزة.",
+ "Split an empty, unmapped room into two triangular rooms with a real diagonal wall and arrange unlinked furniture inside them. Other wall and fitting edits stay locked until the partition is removed.": "قسّم غرفة فارغة وغير مرتبطة إلى غرفتين مثلثتي الشكل باستخدام جدار قطري حقيقي، ورتّب الأثاث غير المرتبط فيهما. تظل تعديلات الجدران والتجهيزات الأخرى مقفلة حتى إزالة الحاجز."
 }

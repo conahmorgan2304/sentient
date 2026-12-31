@@ -2810,5 +2810,6 @@
  "Tracked devices today": "Gevolgde apparaten vandaag",
  "Select equipment to see its details.": "Selecteer apparatuur om de details te bekijken.",
  "Technical equipment": "Technische apparatuur",
- "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "Het 3D-huis krijgt nieuwe objecten, hellende tuinen, apparaatdetails en verdiepingskaarten; het energieoverzicht toont net- en batterijmetingen en de vermogensstatus van apparaten."
+ "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "Het 3D-huis krijgt nieuwe objecten, hellende tuinen, apparaatdetails en verdiepingskaarten; het energieoverzicht toont net- en batterijmetingen en de vermogensstatus van apparaten.",
+ "Split an empty, unmapped room into two triangular rooms with a real diagonal wall and arrange unlinked furniture inside them. Other wall and fitting edits stay locked until the partition is removed.": "Splits een lege, niet-gekoppelde kamer met een echte diagonale muur in twee driehoekige kamers en plaats daarin niet-gekoppelde meubels. Andere aanpassingen van muren en vaste voorzieningen blijven vergrendeld totdat de scheidingswand is verwijderd."
 }

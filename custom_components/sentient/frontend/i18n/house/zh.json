@@ -2810,5 +2810,6 @@
  "Tracked devices today": "今日追踪设备",
  "Select equipment to see its details.": "选择设备以查看详情。",
  "Technical equipment": "技术设备",
- "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "3D 住宅新增物品、斜坡花园、设备详情与楼层卡片，能源页面则显示电网和电池读数，以及电器功率状态。"
+ "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "3D 住宅新增物品、斜坡花园、设备详情与楼层卡片，能源页面则显示电网和电池读数，以及电器功率状态。",
+ "Split an empty, unmapped room into two triangular rooms with a real diagonal wall and arrange unlinked furniture inside them. Other wall and fitting edits stay locked until the partition is removed.": "用真正的对角墙将未映射的空房间拆分为两个三角形房间，并在其中摆放未绑定的家具。移除隔墙前，其他墙壁和固定设施的编辑将保持锁定。"
 }

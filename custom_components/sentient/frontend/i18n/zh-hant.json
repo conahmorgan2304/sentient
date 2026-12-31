@@ -2021,5 +2021,13 @@
  "Slope direction": "坡度方向",
  "Flat ground": "平坦地面",
  "Height at far edge (m)": "對側邊緣高度（m）",
- "The existing ground height is the left or front edge. Set the height at the opposite edge.": "現有地面高度適用於左側或前側邊緣。請設定對側邊緣高度。"
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "現有地面高度適用於左側或前側邊緣。請設定對側邊緣高度。",
+ "Split diagonally (top right to bottom left)": "沿對角線分割（從右上到左下）",
+ "Split diagonally (top left to bottom right)": "沿對角線分割（從左上到右下）",
+ "Removing it keeps the original room.": "移除隔牆後將保留原房間。",
+ "Remove angled partition": "移除斜隔牆",
+ "Split an empty, unmapped room into two triangular rooms.": "將未對應的空房間分割為兩個三角形房間。",
+ "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "有斜牆的房間保持未對應狀態。編輯牆壁或固定設備前請移除隔牆。",
+ "Place unlinked furniture precisely inside the selected triangle.": "將未連結的家具精確放置在所選三角形內。",
+ "Furnish this room": "布置此房間"
 }

@@ -2810,5 +2810,6 @@
  "Tracked devices today": "오늘 추적한 기기",
  "Select equipment to see its details.": "장비를 선택하여 세부 정보를 확인하세요.",
  "Technical equipment": "기술 장비",
- "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "3D 집에 새로운 물체, 경사진 정원, 장비 상세 정보와 층별 카드가 추가되며, 에너지 화면에는 전력망과 배터리 측정값 및 가전제품 전력 상태가 표시됩니다."
+ "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "3D 집에 새로운 물체, 경사진 정원, 장비 상세 정보와 층별 카드가 추가되며, 에너지 화면에는 전력망과 배터리 측정값 및 가전제품 전력 상태가 표시됩니다.",
+ "Split an empty, unmapped room into two triangular rooms with a real diagonal wall and arrange unlinked furniture inside them. Other wall and fitting edits stay locked until the partition is removed.": "비어 있고 매핑되지 않은 방을 실제 대각선 벽으로 두 개의 삼각형 방으로 분할하고 안에 연결되지 않은 가구를 배치합니다. 칸막이를 제거할 때까지 다른 벽과 고정 설비 편집은 잠긴 상태로 유지됩니다."
 }

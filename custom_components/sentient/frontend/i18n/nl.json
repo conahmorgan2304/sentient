@@ -2021,5 +2021,13 @@
  "Slope direction": "Richting van de helling",
  "Flat ground": "Vlak terrein",
  "Height at far edge (m)": "Hoogte aan de tegenoverliggende rand (m)",
- "The existing ground height is the left or front edge. Set the height at the opposite edge.": "De bestaande terreinhoogte geldt voor de linker- of voorrand. Stel de hoogte aan de tegenoverliggende rand in."
+ "The existing ground height is the left or front edge. Set the height at the opposite edge.": "De bestaande terreinhoogte geldt voor de linker- of voorrand. Stel de hoogte aan de tegenoverliggende rand in.",
+ "Split diagonally (top right to bottom left)": "Diagonaal splitsen (van rechtsboven naar linksonder)",
+ "Split diagonally (top left to bottom right)": "Diagonaal splitsen (van linksboven naar rechtsonder)",
+ "Removing it keeps the original room.": "Bij het verwijderen blijft de oorspronkelijke kamer behouden.",
+ "Remove angled partition": "Schuine scheidingswand verwijderen",
+ "Split an empty, unmapped room into two triangular rooms.": "Splits een lege, niet-gekoppelde kamer in twee driehoekige kamers.",
+ "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Kamers met schuine muren blijven niet gekoppeld. Verwijder de scheidingswand voordat je muren of vaste voorzieningen bewerkt.",
+ "Place unlinked furniture precisely inside the selected triangle.": "Plaats niet-gekoppelde meubels nauwkeurig binnen de geselecteerde driehoek.",
+ "Furnish this room": "Deze kamer inrichten"
 }

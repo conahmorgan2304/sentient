@@ -2810,5 +2810,6 @@
  "Tracked devices today": "อุปกรณ์ที่ติดตามวันนี้",
  "Select equipment to see its details.": "เลือกอุปกรณ์เพื่อดูรายละเอียด",
  "Technical equipment": "อุปกรณ์ทางเทคนิค",
- "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "บ้าน 3 มิติมีวัตถุใหม่ สวนลาดเอียง รายละเอียดอุปกรณ์ และการ์ดแต่ละชั้น ส่วนพลังงานแสดงข้อมูลโครงข่ายไฟฟ้า แบตเตอรี่ และสถานะกำลังไฟของเครื่องใช้ไฟฟ้า"
+ "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "บ้าน 3 มิติมีวัตถุใหม่ สวนลาดเอียง รายละเอียดอุปกรณ์ และการ์ดแต่ละชั้น ส่วนพลังงานแสดงข้อมูลโครงข่ายไฟฟ้า แบตเตอรี่ และสถานะกำลังไฟของเครื่องใช้ไฟฟ้า",
+ "Split an empty, unmapped room into two triangular rooms with a real diagonal wall and arrange unlinked furniture inside them. Other wall and fitting edits stay locked until the partition is removed.": "แบ่งห้องว่างที่ไม่มีการเชื่อมโยงออกเป็นสองห้องรูปสามเหลี่ยมด้วยผนังทแยงจริงและจัดเฟอร์นิเจอร์ที่ไม่ได้เชื่อมโยงไว้ภายใน การแก้ไขผนังและอุปกรณ์ติดตั้งถาวรอื่นๆ จะยังคงล็อกไว้จนกว่าจะนำผนังกั้นออก"
 }

@@ -2810,5 +2810,6 @@
  "Tracked devices today": "Відстежені пристрої сьогодні",
  "Select equipment to see its details.": "Виберіть обладнання, щоб переглянути відомості.",
  "Technical equipment": "Технічне обладнання",
- "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "У 3D-будинку з'явилися нові об’єкти, похилі сади, відомості про обладнання й картки поверхів, а в розділі енергії — показники мережі та акумуляторів і стан потужності приладів."
+ "The 3D house gains new objects, sloping gardens, equipment details and floor cards, while energy shows grid and battery readings and appliance power status.": "У 3D-будинку з'явилися нові об’єкти, похилі сади, відомості про обладнання й картки поверхів, а в розділі енергії — показники мережі та акумуляторів і стан потужності приладів.",
+ "Split an empty, unmapped room into two triangular rooms with a real diagonal wall and arrange unlinked furniture inside them. Other wall and fitting edits stay locked until the partition is removed.": "Розділіть порожню кімнату без прив'язки на дві трикутні кімнати справжньою діагональною стіною та розставте в них неприв'язані меблі. Інші зміни стін і стаціонарного обладнання залишаються заблокованими до видалення перегородки."
 }
