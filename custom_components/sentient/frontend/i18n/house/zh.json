@@ -1,4 +1,5 @@
 {
+ "History questions keep to the requested period and recognise room temperature names without an extra retry.": "历史查询严格使用请求的时间范围，并能识别房间温度名称，无需重试。",
  "No default data-generating AI task is selected.": "尚未选择默认的数据生成 AI 任务。",
  "Home Assistant's default AI task could not be verified.": "无法验证 Home Assistant 的默认 AI 任务。",
  "{a} cannot generate data.": "{a} 无法生成数据。",

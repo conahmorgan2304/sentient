@@ -1,4 +1,5 @@
 {
+ "History questions keep to the requested period and recognise room temperature names without an extra retry.": "Historikspørgsmål holder sig til den ønskede periode og genkender navne på rumtemperaturer uden et ekstra forsøg.",
  "No default data-generating AI task is selected.": "Der er ikke valgt en standard-AI-opgave til datagenerering.",
  "Home Assistant's default AI task could not be verified.": "Home Assistants standard-AI-opgave kunne ikke bekræftes.",
  "{a} cannot generate data.": "{a} kan ikke generere data.",

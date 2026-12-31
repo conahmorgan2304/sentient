@@ -1,4 +1,5 @@
 {
+ "History questions keep to the requested period and recognise room temperature names without an extra retry.": "Οι ερωτήσεις ιστορικού περιορίζονται στην περίοδο που ζητήθηκε και αναγνωρίζουν ονομασίες θερμοκρασίας δωματίων χωρίς νέα προσπάθεια.",
  "No default data-generating AI task is selected.": "Δεν έχει επιλεγεί προεπιλεγμένη εργασία AI για δημιουργία δεδομένων.",
  "Home Assistant's default AI task could not be verified.": "Δεν ήταν δυνατή η επαλήθευση της προεπιλεγμένης εργασίας AI του Home Assistant.",
  "{a} cannot generate data.": "Το {a} δεν μπορεί να δημιουργήσει δεδομένα.",

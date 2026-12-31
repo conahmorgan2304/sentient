@@ -224,7 +224,40 @@ async def test_the_ai_tool_gives_the_same_figures(hass, house):
     assert found["times_it_came_on"] == 2 and found["total_time_on"] == "3 hours and 30 minutes"
     found = await tool(what="bedroom", period="last night", summary="temperature")
     assert found["lowest"] == "15.5°C at 03:00"
+    # The agent can include the measurement in its subject, not just the room.
+    assert await tool(what="Bedroom temperature", period="last night", summary="temperature") == found
+    assert await tool(what="the bedroom temperature", period="last night", summary="temperature") == found
     assert "error" in await tool(what="back door", period="a while back")
+
+
+@pytest.mark.parametrize("collision", ["exact_no_sensor", "private_exact", "duplicate_exact", "floor_exact",
+                                       "floor_base", "private_base", "hidden_sensor"])
+async def test_temperature_tool_subject_never_silently_changes_room(hass, house, collision):
+    from homeassistant.helpers import floor_registry
+    from tests.household_day import BED_TEMP
+
+    areas = area_registry.async_get(hass)
+    bedroom = areas.async_get_area_by_name("Bedroom")
+    if collision in ("exact_no_sensor", "private_exact", "duplicate_exact"):
+        exact = areas.async_get_or_create("Bedroom temperature")
+        if collision == "private_exact":
+            house.rt.profiles.for_area = lambda found: {"private": True} if found == exact.id else None
+        elif collision == "duplicate_exact":
+            areas.async_update(areas.async_get_or_create("Study").id, aliases={"Bedroom temperature"})
+    elif collision in ("floor_exact", "floor_base"):
+        floor_registry.async_get(hass).async_create("Bedroom temperature" if collision == "floor_exact" else "Bedroom")
+    elif collision == "private_base":
+        house.rt.profiles.for_area = lambda found: {"private": True} if found == bedroom.id else None
+    else:
+        async_expose_entity(hass, "conversation", BED_TEMP, False)
+
+    context = llm.LLMContext(platform="test", context=Context(), language="en", assistant="conversation", device_id=None)
+    found = await HistoryTool().async_call(hass, llm.ToolInput("sentient_history", {
+        "hours": 24, "what": "Bedroom temperature", "period": "last night", "summary": "temperature",
+    }), context)
+    assert "error" in found and "lowest" not in found and "highest" not in found
+    if collision == "exact_no_sensor":
+        assert "No temperature readings for Bedroom temperature" in found["error"]
 
 
 async def test_unavailable_light_is_not_counted_as_off(hass, house):

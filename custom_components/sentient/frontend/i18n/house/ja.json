@@ -1,4 +1,5 @@
 {
+ "History questions keep to the requested period and recognise room temperature names without an extra retry.": "履歴に関する質問は指定期間に限定し、再試行せずに部屋の温度を表す名前を認識します。",
  "No default data-generating AI task is selected.": "データ生成用の既定のAIタスクが選択されていません。",
  "Home Assistant's default AI task could not be verified.": "Home Assistantの既定のAIタスクを確認できませんでした。",
  "{a} cannot generate data.": "{a} はデータを生成できません。",

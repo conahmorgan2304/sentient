@@ -1498,7 +1498,7 @@ async def async_measure(hass, rt, what: str, period: str, summary: str | None, r
     unit = display_unit(hass, rt.options)
     covers = {"from": _say(win.start, now), "to": "now" if win.end == now else _say(win.end, now)}
     if summary == "temperature":
-        area = heating._named_area(hass, _label(what))
+        area = heating._named_area(hass, _label(what), temperature_subject=True)
         if area is None or heating._private_area(rt, area.id):
             return None
         source = heating._room_temperature(hass, area, readable)

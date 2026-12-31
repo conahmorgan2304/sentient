@@ -860,20 +860,36 @@ class Brain:
     # ----- recall -----------------------------------------------------------------------------
     async def async_history(self, what: str | None = None, hours: float = 24, cause: str | None = None,
                             changed_to: str | None = None, limit: int = 20,
-                            allowed: Callable[[str], bool] | None = None, summary: str | None = None) -> dict[str, Any]:
+                            allowed: Callable[[str], bool] | None = None, summary: str | None = None,
+                            *, bounds: tuple[float, float] | None = None) -> dict[str, Any]:
         if self.ledger is None or not self.ledger.enabled:
             return {"error": "The house ledger is switched off (Settings → Memory & learning)."}
         entities = resolve_entities(self.hass, what) if what else None
         if what and not entities:
             return {"error": f"No device or room called '{what}'."}
+        now = dt_util.utcnow().timestamp()
+        until = None
+        if bounds is not None:
+            from math import nextafter
+
+            since, end = max(bounds[0], now - LEDGER_DAYS * 86400), min(bounds[1], now)
+            if end <= since:
+                return {"error": "The requested time is outside the retained house ledger."}
+            # Database changes() uses an inclusive upper bound; named periods
+            # are half-open, so midnight belongs only to the following day.
+            until = nextafter(end, float("-inf"))
+            hours = (end - since) / 3600
+            bounds = (since, end)
+        else:
+            since = now - max(0.1, hours) * 3600
         if summary:
             from .history_stats import async_usage
 
-            return await async_usage(self.hass, self.ledger, summary, entities, hours, allowed or (lambda _e: True), what)
-        since = dt_util.utcnow().timestamp() - max(0.1, hours) * 3600
+            return await async_usage(self.hass, self.ledger, summary, entities, hours, allowed or (lambda _e: True), what,
+                                     bounds=bounds)
         # who may see it is decided before the newest are picked: the 20 newest of a whole house are often all things
         # the voice may not read, and the answer used to come back as if nothing had happened
-        rows = await self.ledger.async_changes(entities=entities, since=since, causes=[cause] if cause else None,
+        rows = await self.ledger.async_changes(entities=entities, since=since, until=until, causes=[cause] if cause else None,
                                                changed_to=changed_to, limit=5000 if allowed is not None else limit)
         if allowed is not None:
             rows = [r for r in rows if allowed(r["entity"])]
@@ -885,6 +901,10 @@ class Brain:
             "usual": information(r.get("surprise")),
         } for r in rows]
         out: dict[str, Any] = {"changes": changes, "hours": hours}
+        if bounds is not None:
+            from .history_stats import _period
+
+            out["period"] = _period(*bounds)
         if not changes:
             out["note"] = "Nothing recorded for that in the ledger (it only knows changes since it was switched on)."
         return out

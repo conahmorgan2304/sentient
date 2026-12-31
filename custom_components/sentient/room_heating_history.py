@@ -98,13 +98,18 @@ def _first_reported_heating(read):
                  and row.attrs.get("hvac_action") == "heating"), None)
 
 
-def _named_area(hass, name, *, label_key=None):
+def _named_area(hass, name, *, label_key=None, temperature_subject=False):
     def matches(item):
         return any((label_key(label) if label_key else clean(label).removeprefix("the ")) == name
                    for label in (item.name, *item.aliases))
     if any(matches(floor) for floor in floor_registry.async_get(hass).async_list_floors()):
         return None
     rooms = [area for area in area_registry.async_get(hass).async_list_areas() if matches(area)]
+    # History tools sometimes put the measurement in the subject. Only remove
+    # the explicit suffix if the full label matches no area or floor at all;
+    # a private, ambiguous or unavailable exact room is not a fallback.
+    if not rooms and temperature_subject and name.endswith(" temperature"):
+        return _named_area(hass, name.removesuffix(" temperature"), label_key=label_key)
     return rooms[0] if len(rooms) == 1 else None
 
 

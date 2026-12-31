@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.44.8
+
+- **History reliability:** keep exact named time windows in the ledger fallback, exclude boundary and later events, and never extrapolate historical usage from a current device state. Resolve explicit room temperature subjects without an unnecessary agent retry; preserve exact room and floor matches, privacy and exposure checks.
+
 ## 2.44.7
 
 - **3D interior:** customise walls independently, with two-tone and decorative borders, textured stripe and gaming patterns; colour indoor furniture and appliance bodies, stair finishes and granite floors. Keep existing plans, geometry, device links and exterior styling intact unless specifically edited.
