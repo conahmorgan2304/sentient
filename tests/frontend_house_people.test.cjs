@@ -147,7 +147,11 @@ test("feet out of the picture light the area, and two cameras on one person make
   say("1", "camera.a", [0, 99]);
   let now = crowd.look();
   assert.deepEqual([now.spots.length, now.areas.map((view) => view.camera.id), crowd.knows("camera.a"), crowd.knows("camera.b")], [0, ["camera.a"], true, false]);
-  say("1", "camera.a", [0, 0]); say("2", "camera.b", [.8, 0]);
+  say("1", "camera.a", [0, 0, 3.2]); // the recording's timestamp is not a coordinate
+  assert.deepEqual([crowd.look().spots.length,crowd.look().areas.length],[0,1],"malformed three-value frame cannot establish a position");
+  say("1", "camera.a", [0, 0]);
+  assert.deepEqual([crowd.look().spots[0].p,crowd.look().spots[0].walking,crowd.look().areas],[[0,0],false,[]],"valid fresh frame restores localisation after below-picture feet");
+  say("2", "camera.b", [.8, 0]);
   now = crowd.look();
   assert.deepEqual([now.spots.map((spot) => spot.cameras), now.areas], [[["camera.a", "camera.b"]], []]);
   say("3", "camera.a", [.4, 0]);

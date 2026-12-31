@@ -2192,10 +2192,10 @@ test("somebody outside stands where the camera saw them, on this floor of the ga
   await person(page, "a", "camera.back", [.7, 1]);   // the feet are below the picture
   await page.waitForFunction(() => card._house.inspect().people.areas.length === 1);
   assert.deepEqual((await people()).spots, []);
-  await person(page, "a", "camera.back", COMING[2]);
+  await person(page, "a", "camera.back", COMING[2].slice(0,2));
   const spot = (await one(1)).spots[0].p;
   if (process.env.SHOTS) for (const [name, look] of [["live-shut", ""], ["live-garden", "[data-look=yard]"], ["live-watch", "[data-lens-to=watch]"]]) { if (look) await page.evaluate((s) => inHouse(s)?.click(), look); await page.waitForTimeout(1500); await page.screenshot({path:join(process.env.SHOTS, name + ".png")}); }
-  await person(page, "a", "camera.back", COMING[2], {over:true});
+  await person(page, "a", "camera.back", COMING[2].slice(0,2), {over:true});
   await page.waitForFunction(() => card._house.inspect().people.last);
   assert.deepEqual((await people()).last.p.map((v) => v.toFixed(2)), spot.map((v) => v.toFixed(2)), "the last real spot");
   await page.waitForFunction(() => [...card._house.el.shadowRoot.querySelectorAll(".tag.last")].some((tag) => tag.textContent === "Last seen here"));
