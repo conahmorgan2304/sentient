@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.47.6
+
+- **Self-test:** a right answer reached after a failed lookup, with a later lookup working, now counts as right ("correct after retry"). The failed lookup is still shown beside it.
+- **Where's my phone:** with "Know who's where" on, the voice is told where tracked phones are again, so it no longer searches the device list and fails first.
+- **Self-test:** "nine twenty-seven" was read as seven minutes past eight and marked wrong; it is now read correctly.
+
 ## 2.47.5
 
 - **Self-test:** a failed lookup now records the name of the error Home Assistant reported (never its message), shown beside the tool on the Mind page.

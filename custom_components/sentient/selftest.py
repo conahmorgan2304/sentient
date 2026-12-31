@@ -206,6 +206,19 @@ def failed_tool_reasons(results: list[dict[str, Any]]) -> dict[str, str]:
     return unresolved
 
 
+def found_on_retry(results: list[dict[str, Any]]) -> bool:
+    """A lookup failed and a later one in the same question worked."""
+    from .reliability import _tool_outcome, tool_payload
+
+    failed = worked_since = False
+    for row in results:
+        if _tool_outcome(row)[1]:
+            failed, worked_since = True, False
+        elif tool_payload(row):
+            worked_since = True
+    return failed and worked_since
+
+
 def failed_tools(results: list[dict[str, Any]]) -> list[str]:
     return list(failed_tool_reasons(results))
 
@@ -386,6 +399,7 @@ HOURS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven"
          "ten": 10, "eleven": 11, "twelve": 12, "midnight": 12, "midday": 12, "noon": 12}
 AFTER_NOON = re.compile(r"\b(?P<hour>thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty(?:[ -](?:one|two|three))?)"
                         r"[ -](?P<rest>o'clock|oh[ -][a-z]+|[a-z]+(?:[ -][a-z]+)?)\b")
+HOUR_BEFORE = re.compile(r"\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)[ -]$")
 PAST_TO = re.compile(r"\b(quarter|half|[a-z]+(?:[ -][a-z]+)?|\d{1,2})(?: minutes?)? (past|to) ([a-z]+|\d{1,2})\b", re.I)
 
 
@@ -409,7 +423,13 @@ def spoken_times(text: str) -> list[int]:
     # 31 Dec, live: "last closed at nineteen ten this evening" was right and marked wrong. Hours after twelve are said
     # too, and "twenty one fifteen" must not be read as "one fifteen".
     for found in list(AFTER_NOON.finditer(plain)):
+        # 31 Dec, live: "nine twenty-seven" was read as seven minutes past eight in the evening. After an hour word,
+        # "twenty seven" is the minutes; before "minutes" it is a count of them.
+        if HOUR_BEFORE.search(plain[:found.start()]):
+            continue
         hour, rest = found["hour"].replace("-", " "), found["rest"].replace("-", " ")
+        if rest.split(" ")[-1] in ("minute", "minutes"):
+            continue
         if rest.startswith("o'clock"):
             minute = 0
         else:
@@ -1218,7 +1238,10 @@ class SelfTest:
             return True, expected, "correct_with_evidence", errors
         from .reliability import POLICY_REASONS
 
-        if errors and not (right and set(errors.values()) <= POLICY_REASONS):
+        # 31 Dec, live: "It's in the bedroom" was right and marked wrong for a first lookup that missed. A right
+        # answer found on a second try counts; the failed lookup stays beside it on the Mind page.
+        retried = bool(right) and found_on_retry(results_seen)
+        if errors and not retried and not (right and set(errors.values()) <= POLICY_REASONS):
             return False, f"{expected}, with every tool working (failed: {', '.join(errors)})", "tool_error", errors
         if q.key in ("room tracker", "two at once") and right is None:
             return False, expected, UNVERIFIED_EVIDENCE, errors
@@ -1226,7 +1249,9 @@ class SelfTest:
             refreshed_right, refreshed_expected = q.refresh()(answer)
             if refreshed_right and refreshed_expected != expected:
                 return False, expected, "incorrect_test_expectation", errors
-        outcome = "correct_uncertainty" if right and q.kind == "unknowable" else "correct" if right else "incorrect_answer"
+        outcome = ("correct_uncertainty" if right and q.kind == "unknowable"
+                   else "correct_after_retry" if retried and set(errors.values()) - POLICY_REASONS
+                   else "correct" if right else "incorrect_answer")
         return right, expected, outcome, errors
 
     def _logged_tool_results(self, conversation_id):
