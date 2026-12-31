@@ -311,3 +311,11 @@ async def test_background_digest_can_take_longer_than_admission_p95_without_clou
     assert rt.ai.describe()["routing_usage"]["today"]["routed_fallbacks"] == 0
     assert rt.ai.describe()["routing_usage"]["today"]["replaced"] == 1
     assert not rt.ai.background_trial.recovery_until
+
+
+@pytest.fixture(autouse=True)
+def routable_long_jobs(monkeypatch):
+    """These tests exercise the routing machinery with the briefing and digest, which stay on the usual AI."""
+    from custom_components.sentient import model_routing
+
+    monkeypatch.setattr(model_routing, "USUAL_ONLY", frozenset())

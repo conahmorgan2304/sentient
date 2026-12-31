@@ -21,6 +21,7 @@ from homeassistant.helpers.event import async_call_later, async_track_state_chan
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .offline_cases import entry_ids
 from .const import (
     CONF_BATTERY_THRESHOLD,
     CONF_HEALTH_IGNORE,
@@ -135,10 +136,7 @@ class HouseHealth:
     def _fault_source(self, device, states) -> str | None:
         """An integration is identifiable only when all decisive readings agree on its source."""
         registry = er.async_get(self.hass)
-        listed = getattr(device, "config_entries", None)
-        bound = set(listed or ())
-        if primary := getattr(device, "config_entry_id", None):
-            bound.add(primary)
+        bound = {entry_id for entry_id in entry_ids(device) if entry_id}
         sources = set()
         for state in states:
             entry = registry.async_get(state.entity_id)
@@ -150,7 +148,7 @@ class HouseHealth:
                 # Legacy registries may not link every entity explicitly; an
                 # unambiguous single integration is the only safe fallback.
                 source = next(iter(bound))
-            if (source is None or (listed is not None and source not in bound)
+            if (source is None or source not in bound
                     or self.hass.config_entries.async_get_entry(source) is None):
                 return None
             sources.add(source)

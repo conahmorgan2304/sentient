@@ -1,4 +1,5 @@
 """Automatic provider choice only when explicit and backed by measured samples."""
+import pytest
 from custom_components.sentient.model_routing import choose, stats
 
 
@@ -292,3 +293,27 @@ async def test_background_alternative_does_not_start_during_voice_or_another_loc
         await gate.async_call(job)
         assert called[-1] == "ai_task.fast"
     await gate.async_flush()
+
+
+@pytest.fixture(autouse=True)
+def routable_long_jobs(monkeypatch):
+    """These tests exercise the routing machinery with the briefing and digest, which stay on the usual AI."""
+    from custom_components.sentient import model_routing
+
+    monkeypatch.setattr(model_routing, "USUAL_ONLY", frozenset())
+
+
+def test_briefings_and_digests_stay_on_the_usual_ai(monkeypatch):
+    from custom_components.sentient import model_routing
+
+    monkeypatch.setattr(model_routing, "USUAL_ONLY", frozenset({"briefing", "daily digest"}))
+    options = {"ai_routing_enabled": True, "ai_routing_alternative": "ai_task.local",
+               "ai_routing_primary_cost": 1, "ai_routing_alternative_cost": 0}
+    seen = {entity: [(True, 100)] * 20 for entity in ("ai_task.usual", "ai_task.local")}
+
+    def pick(task, **extra):
+        data = {"task_name": f"Sentient: {task}", "instructions": "Write it.", **extra}
+        return model_routing.choose(options, data, seen, default_entity="ai_task.usual")["entity_id"]
+
+    assert pick("briefing") == pick("daily digest") == "ai_task.usual"
+    assert pick("welcome home") == "ai_task.local"

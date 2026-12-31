@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.47.10": [
+        "Briefings and daily digests now stay with your usual AI when cheaper AI routing is on.",
+    ],
     "2.47.9": [
         "\"Is anything open?\" and \"Is the alarm on?\" are now answered straight away from the house, without waiting for the AI.",
     ],

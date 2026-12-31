@@ -328,3 +328,11 @@ async def test_pending_shadow_slot_bounded_and_requires_exact_source(hass):
     assert opportunity["considered"] == 5 and opportunity["deferred"] == 1
     assert opportunity["dispatched"] == 2 and opportunity["skipped_by_reason"]["busy_or_voice_active"] == 3
     assert not gate._routing_alternative_busy
+
+
+@pytest.fixture(autouse=True)
+def routable_long_jobs(monkeypatch):
+    """These tests exercise the routing machinery with the briefing and digest, which stay on the usual AI."""
+    from custom_components.sentient import model_routing
+
+    monkeypatch.setattr(model_routing, "USUAL_ONLY", frozenset())
