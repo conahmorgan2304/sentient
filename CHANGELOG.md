@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.47.11
+
+- **Slovak confirmations (#632):** with "Enforced voice confirmation" and "Say built-in sentences in the house's language" on, a Slovak device action is read back and its result reported in Slovak with fixed wording. Only exact replies such as "áno", "nie" or "zruš" count. Other Sentient sentences and the settings pages are not translated into Slovak yet.
+
 ## 2.47.9
 
 - **Quicker answers:** "Is anything open?" (and doors or windows) and "Is the alarm on?" are answered from the house with no AI, when instant answers are on. Guests, private rooms and houses with several alarm panels still go to the AI.
