@@ -141,6 +141,8 @@ def test_anything_left_out_still_isnt(answer) -> None:
 
 @pytest.mark.parametrize(("answer", "right"), [
     ("The porch camera saw nothing in the last 2 hours.", True),
+    ("The porch camera returned no person detections in the last 2 hours.", True),
+    ("The porch camera returned no matching detections in the last 2 hours.", True),
     ("The camera detected nothing.", True),
     ("The porch camera saw nothing at first, but someone was seen at 14:00.", False),
     ("The porch camera is working.", False),

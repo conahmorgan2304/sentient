@@ -2296,7 +2296,12 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
           settleDoor(o);
         }
       } else {
-        const r = here()
+        // A dot dropped on a garden level belongs to that visible polygon,
+        // not the first overlapping bounding box. The ground is unchanged
+        // during a dot drag; survey it once, and retain nearest-wall
+        // behaviour for points outside mapped ground.
+        d.ground ??= ground();
+        const surface = d.ground.owner(...w), r = surface?.room || here()
           .map((q) => [Math.hypot(Math.max(q.r[0] - w[0], 0, w[0] - q.r[2]), Math.max(q.r[1] - w[1], 0, w[1] - q.r[3])), q])
           .sort((a, c) => a[0] - c[0] || (a[1].out || 0) - (c[1].out || 0))[0][1];
         const dot = inHand(o);
@@ -3133,7 +3138,38 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     fit = false;
     draw();
   };
-  el.onclick = press;
+  // Chromium can suppress the compatibility click for a genuine, fast
+  // toolbar tap just after a board drag. Undo/redo are safe, local edits;
+  // recognise a complete unmoved touch tap on the same enabled button.
+  // Keyboard and mouse still use the normal click handler.
+  const historyButton = e=>e.target.closest('button[data-e="undo"],button[data-e="redo"]');
+  let historyTouch=null, historyClick=null;
+  el.addEventListener("pointerdown",e=>{
+    if(e.pointerType!=="touch"){historyClick=null;return;}
+    if(!e.isPrimary){if(historyTouch)historyTouch.moved=true;return;}
+    const b=historyButton(e);
+    historyTouch=b&&!b.disabled?{b,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}:null;
+  });
+  const movedHistory=e=>historyTouch?.id===e.pointerId&&Math.hypot(e.clientX-historyTouch.x,e.clientY-historyTouch.y)>10;
+  el.addEventListener("pointermove",e=>{if(movedHistory(e))historyTouch.moved=true;});
+  el.addEventListener("pointercancel",e=>{if(historyTouch?.id===e.pointerId)historyTouch=null;});
+  el.addEventListener("pointerup",e=>{
+    if(historyTouch?.id!==e.pointerId)return;
+    const tap=historyTouch, moved=tap.moved||movedHistory(e);
+    historyTouch=null;
+    const box=tap.b.getBoundingClientRect(),inside=e.clientX>=box.left&&e.clientX<=box.right&&e.clientY>=box.top&&e.clientY<=box.bottom;
+    // Keep the compatibility click, if one arrives, from performing the
+    // same action twice. Also reject any click following a moved tap.
+    historyClick={b:tap.b,until:performance.now()+800};
+    if(!moved&&inside&&historyButton(e)===tap.b&&!tap.b.disabled)press(e);
+  });
+  el.onclick = e=>{
+    if(historyClick&&performance.now()<=historyClick.until&&historyButton(e)===historyClick.b&&
+      (e.pointerType==="touch"||e.sourceCapabilities?.firesTouchEvents||(!e.pointerType&&e.detail>0))){
+      historyClick=null;return;
+    }
+    press(e);
+  };
   el.oninput = typed;
   el.onchange = chosen;
   el.addEventListener(

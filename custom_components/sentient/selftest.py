@@ -279,7 +279,7 @@ def _matching_camera_claim(answer):
 
     said = yes_no(answer)
     if not (re.fullmatch(r"\s*(?:yes|no)[.!]?\s*", answer, re.I)
-            or re.search(r"\b(?:seen|detected|spotted|person|people|someone|somebody|no one|nobody|anyone)\b"
+            or re.search(r"\b(?:seen|detected|detections?|spotted|person|people|someone|somebody|no one|nobody|anyone)\b"
                          # 22 Dec, live: "the camera saw nothing in the last 2 hours" was right and marked wrong
                          r"|\b(?:saw|spotted|detected|picked up|recorded) nothing\b", answer, re.I)):
         return False

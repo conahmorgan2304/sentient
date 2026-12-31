@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.45.3
+
+- **Local AI:** compare a bounded subset of complete memory-tagging records against the exact matching ordinary result without shortening primary batches or adding paid requests; keep partial diagnostic evidence separate from serving readiness.
+- **Local voice:** answer complementary open/shut and locked/unlocked questions directly from exact authorised readings.
+- **Guest mode:** discard stale offers and invalidate questions interrupted by a guest-mode change, including delayed answer classification.
+- **Reflexes:** bind registered learned requests to the actual device and room, and require fresh proof for replacement or moved devices.
+- **Camera history:** bound provider-assisted records to the requested interval; report no returned detections rather than asserting absence or guessing when a track finished.
+- **3D editor:** associate a dragged garden camera with the visible raised or lower section, preserving other geometry, furniture and colours.
+
 ## 2.45.2
 
 - **Voice follow-ups:** bind replies to the current question, withdraw superseded, declined and cancelled offers, and preserve genuine confirmations on the same satellite.

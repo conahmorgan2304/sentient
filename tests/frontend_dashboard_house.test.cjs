@@ -5191,3 +5191,70 @@ for(const [name,size,touch] of [["desktop",{width:1280,height:900},false],["touc
     assert.equal(result.liveFallback,false);assert.equal(result.replayFallback,true);assert.equal(result.replayTracked,false);
     console.log("3D evidence actual WebGL",name,JSON.stringify(result));
   },touch));
+
+for(const [name,size,touch] of [["desktop",{width:1280,height:900},false],["touch phone",{width:390,height:844},true]])
+  test(`moving a camera onto a garden level preserves the visible host on ${name}`,async()=>withPage(size,async({page,openLayout})=>{
+    const plan=exactGardenFixture();
+    plan.places={"camera.back":{room:"house",p:[.5,.6],aim:180,h:2.4,wide:85,far:5,tilt:44}};
+    await openLayout(plan);
+    const editor=page.locator(".house-editor"), peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());
+    const click=loc=>touch?loc.tap():loc.click();
+    await click(editor.locator("[data-mode=things]"));
+    const before=(await peek()).plan;
+    const drag=async(from,to)=>{
+      const {ox,oy,s}=await peek(),board=await editor.locator("svg.board").boundingBox(),at=([x,z])=>[board.x+ox+x*s,board.y+oy+z*s],a=at(from),b=at(to);
+      if(touch){
+        const cdp=await page.context().newCDPSession(page);
+        await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:a[0],y:a[1]}]});
+        for(let i=1;i<=5;i++)await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:a[0]+(b[0]-a[0])*i/5,y:a[1]+(b[1]-a[1])*i/5}]});
+        await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+        await cdp.detach();
+      }else{
+        await page.mouse.move(...a);await page.mouse.down();await page.mouse.move(...b,{steps:5});await page.mouse.up();
+      }
+    };
+    const initial=[3,2.4];
+    await drag(initial,[3,6]);
+    let saved=(await peek()).plan;
+    assert.equal(saved.places["camera.back"].room,"patio","the visible raised patio, not its parent garden rectangle");
+    assert.deepEqual(saved.rooms,before.rooms);assert.deepEqual(saved.items,before.items);
+    assert.equal((await peek()).undo,1,"one committed drag");
+    await click(editor.locator("[data-e=undo]"));
+    // Touch input can complete before Chromium dispatches its click event.
+    // Wait for one actual undo; never repeat the tap or bypass its handler.
+    await page.waitForFunction(()=>document.querySelector(".house-editor").editor.peek().undo===0);
+    assert.deepEqual((await peek()).plan,before);
+    await drag(initial,[3,6]);
+    // Move onto the lower level. Both areas share the same parent.
+    await drag([3,6],[2,11]);
+    saved=(await peek()).plan;
+    assert.equal(saved.places["camera.back"].room,"low","the visible lower level");
+    // The two committed drags leave two genuine undo entries. A single
+    // toolbar tap must remove exactly one even if a native click follows.
+    assert.equal((await peek()).undo,2);
+    const undoButton=editor.locator("[data-e=undo]"),redoButton=editor.locator("[data-e=redo]");
+    if(touch){
+      const box=await undoButton.boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2,cdp=await page.context().newCDPSession(page);
+      await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+      await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:x-18,y}]});
+      await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+      await page.waitForTimeout(200);assert.equal((await peek()).undo,2,"a moved touch cannot undo");
+      await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+      await cdp.send("Input.dispatchTouchEvent",{type:"touchCancel",touchPoints:[]});
+      await cdp.detach();
+      await page.waitForTimeout(200);assert.equal((await peek()).undo,2,"a cancelled touch cannot undo");
+    }
+    if(touch)await undoButton.tap();else await undoButton.press("Enter");
+    await page.waitForFunction(()=>document.querySelector(".house-editor").editor.peek().undo===1);
+    await page.waitForTimeout(400);
+    assert.equal((await peek()).undo,1,"one gesture, one undo");
+    assert.equal((await peek()).plan.places["camera.back"].room,"patio");
+    if(touch)await redoButton.tap();else await redoButton.click();
+    await page.waitForFunction(()=>document.querySelector(".house-editor").editor.peek().undo===2);
+    await page.waitForTimeout(400);
+    assert.deepEqual((await peek()).plan,saved,"one redo, preserving saved geometry");
+    await click(editor.locator("[data-e=save]"));await page.waitForFunction(()=>window.saved);
+    const kept=await page.evaluate(()=>window.saved.plan);
+    assert.deepEqual(kept,saved);
+    await openLayout(kept);assert.deepEqual((await peek()).plan,kept);
+  },touch));

@@ -45,7 +45,9 @@ SKIP_REASONS = frozenset({
     "provider_failed",
 })
 OPPORTUNITY_COUNTERS = frozenset({"considered", "deferred", "dispatched", "recorded_results",
-                                   "valid", "paired_checks", "paired_passed"})
+                                   "valid", "paired_checks", "paired_passed",
+                                   "subset_deferred", "subset_dispatched", "subset_recorded_results", "subset_valid",
+                                   "subset_paired_checks", "subset_paired_passed"})
 # AI Task exposes a single blocking result, not a token/progress heartbeat. A generous
 # no-result watchdog is the only portable way to release a stuck trial; it is
 # not the foreground provider's latency target or a per-job completion deadline.
@@ -70,9 +72,9 @@ SMART_FAMILIES = {"overnight reflection", "write up a fault"}
 
 
 @contextmanager
-def evidence_check(kind, check, *, current=None):
+def evidence_check(kind, check, *, current=None, tag_subset=None):
     """Supply an existing caller's local guard, never a field sent to a model."""
-    token = TRIAL_CHECK.set((kind, check, current))
+    token = TRIAL_CHECK.set((kind, check, current, tag_subset))
     try:
         yield
     finally:
@@ -306,6 +308,7 @@ class BackgroundTrial:
                     for kind, row in sorted(by_job.items())}
 
         return {"window_days": OPPORTUNITY_DAYS, "scope": "completed_provider_responses",
+                "subset_scope": "diagnostic_only_not_readiness",
                 "today": aggregate([self.opportunities.get(self._dates()[0], {})]),
                 "retained": aggregate(self.opportunities.values())}
 
@@ -518,7 +521,8 @@ class BackgroundTrial:
                          "decisions": len(decisions), "agreed": sum(decisions),
                          "p95_ms": stats([(row[1], row[3]) for row in rows], minimum=1)["p95_ms"],
                          "watchdog_ms": NO_RESULT_WATCHDOG_SECONDS * 1000})
-        return {"enabled": True, "attempts_today": self.attempts, "daily_limit": daily_limit(self.owner.options), "jobs": jobs,
+        return {"enabled": True, "attempts_today": self.attempts, "attempts_today_scope": "actual_local_dispatches_including_subsets",
+                "daily_limit": daily_limit(self.owner.options), "jobs": jobs,
                 "skips": dict(self.skips), "serving": False, "readiness": self.readiness(),
                 "opportunities": self._opportunity_report(),
                 "fixture_lab": self.fixture_lab.report()}
@@ -642,7 +646,8 @@ class BackgroundTrial:
                 self.task = None
                 owner._routing_alternative_busy = False
 
-    def consider(self, data, response, original_structure=None, *, alternative_attempted=False, _deferred=False):
+    def consider(self, data, response, original_structure=None, *, alternative_attempted=False,
+                 _deferred=False, _tag_subset=False):
         """After the chosen provider answered, optionally start a bounded comparison.
 
         Never hold the caller for the alternative; its result cannot be served.
@@ -694,9 +699,29 @@ class BackgroundTrial:
             return
         prompt = data.get("instructions")
         hint = low_thinking_hint(options)
+        evidence = TRIAL_CHECK.get()
+        partial = _tag_subset and kind == "related words for memories"
         if not isinstance(prompt, str) or len(prompt) + len(hint) + 1 > MAX_PROMPT:
-            self.skip("long_prompt", kind)
-            return
+            # Only the explicit tag caller can supply a bounded complete
+            # subset and exact matching primary lines, and only as diagnostic
+            # work. The ordinary paid response remains entirely untouched.
+            subset = (evidence[3] if not partial and kind == "related words for memories"
+                      and evidence and evidence[0] == kind and len(evidence) > 3
+                      and evidence[2] is not None else None)
+            selected = subset(data, result, hint) if callable(subset) else None
+            if isinstance(selected, str):
+                self.skip(selected if selected in {"invalid_reference", "alternative_unavailable"} else "long_prompt", kind)
+                return
+            if not isinstance(selected, tuple) or len(selected) != 3:
+                self.skip("long_prompt", kind)
+                return
+            prompt, result, check = selected
+            if (not isinstance(prompt, str) or len(prompt) + len(hint) + 1 > MAX_PROMPT
+                    or not valid_format(result) or not callable(check)):
+                self.skip("long_prompt", kind)
+                return
+            evidence = (kind, check, evidence[2], None)
+            partial = True
         state = owner.hass.states.get(key[1])
         if state is None or state.state == "unavailable":
             self.skip("alternative_unavailable", kind)
@@ -712,7 +737,6 @@ class BackgroundTrial:
         # The caller's optional guard holds the reference transiently while
         # checking the pair. Only an explicit admin review may retain answers
         # after comparison, and even that stays in expiring RAM.
-        evidence = TRIAL_CHECK.get()
         verifier = evidence[1] if evidence and evidence[0] == kind and kind in GUARDED_FAMILIES else None
         source_current = evidence[2] if verifier else None
 
@@ -764,12 +788,12 @@ class BackgroundTrial:
                     # context or budget/receipt bookkeeping variables.
                     token = TRIAL_CHECK.set(evidence)
                     try:
-                        self.consider(frozen_data, frozen_response, frozen_structure, _deferred=True)
+                        self.consider(frozen_data, frozen_response, frozen_structure, _deferred=True, _tag_subset=partial)
                     finally:
                         TRIAL_CHECK.reset(token)
 
                 self._pending = (kind, resume)
-                self._count(kind, "deferred")
+                self._count(kind, "subset_deferred" if partial else "deferred")
                 owner._save()
                 return
             self.skip("busy_or_voice_active", kind)
@@ -780,7 +804,7 @@ class BackgroundTrial:
         if not evidence_ready():
             self.skip("stale_source", kind)
             return
-        review_token = self.review.claim()
+        review_token = None if partial else self.review.claim()
         review_reference = deepcopy(result) if review_token or verifier else None
         reference = decision(kind, schema, result)
         stamp = (owner._generation, getattr(rt.speech, "_privacy_generation", 0),
@@ -855,7 +879,9 @@ class BackgroundTrial:
             try:
                 owner._roll()
                 self.attempts += 1
-                self._count(kind, "dispatched")
+                # The global attempt count protects the actual runner budget;
+                # the full-family counters never include a partial diagnostic.
+                self._count(kind, "subset_dispatched" if partial else "dispatched")
                 dispatched = True
                 owner.service_attempts += 1
                 owner.note_routing_usage("trial_calls", job=kind)
@@ -890,17 +916,23 @@ class BackgroundTrial:
                 if review_token:
                     self.review.finish(review_token, kind, prompt, review_reference, value, valid, agrees)
                 stamp_completed = dt_util.utcnow().timestamp()
-                self._count(kind, "recorded_results")
+                self._count(kind, "subset_recorded_results" if partial else "recorded_results")
                 if valid:
-                    self._count(kind, "valid")
-                self.rows.setdefault(kind, deque(maxlen=KEEP)).append(
-                    (stamp_completed, valid, agrees, min(MAX_TRIAL_MS, round((monotonic() - started) * 1000))))
-                if type(primary_check) is bool and type(candidate_check) is bool:
-                    self._count(kind, "paired_checks")
-                    if primary_check and candidate_check:
-                        self._count(kind, "paired_passed")
-                    self.checks.setdefault(kind, deque(maxlen=KEEP)).append(
-                        (stamp_completed, primary_check, candidate_check))
+                    self._count(kind, "subset_valid" if partial else "valid")
+                if partial:
+                    if type(primary_check) is bool and type(candidate_check) is bool:
+                        self._count(kind, "subset_paired_checks")
+                        if primary_check and candidate_check:
+                            self._count(kind, "subset_paired_passed")
+                else:
+                    self.rows.setdefault(kind, deque(maxlen=KEEP)).append(
+                        (stamp_completed, valid, agrees, min(MAX_TRIAL_MS, round((monotonic() - started) * 1000))))
+                    if type(primary_check) is bool and type(candidate_check) is bool:
+                        self._count(kind, "paired_checks")
+                        if primary_check and candidate_check:
+                            self._count(kind, "paired_passed")
+                        self.checks.setdefault(kind, deque(maxlen=KEEP)).append(
+                            (stamp_completed, primary_check, candidate_check))
                 owner._save()
 
         try:

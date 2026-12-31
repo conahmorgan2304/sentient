@@ -18,7 +18,7 @@ FAILURE = {**SCOPE, "error": "The source was unavailable", "reason": "evidence_u
     (None, "Nobody was seen.", HISTORY_UNVERIFIED),
     (FAILURE, "Nobody was seen.", HISTORY_UNVERIFIED),
     (EMPTY, "Someone in a red coat was seen.",
-     "The Garden camera saw no people in the last 2 hours."),
+     "The Garden camera returned no person detections in the last 2 hours."),
     ({**EMPTY, "visits": [{"seen": ["person"]}]}, "Nobody was seen.",
      "The Garden camera saw a person in the last 2 hours."),
     ({**EMPTY, "visits": [{"seen": "person"}]}, "Nobody was seen.", HISTORY_UNVERIFIED),
@@ -521,7 +521,7 @@ async def test_drawn_spot_rolling_history_is_not_proof_of_inside(
                                  "Someone was on the driveway." if seen else "Nobody was on the driveway.",
                                  context=Context(user_id=hass_admin_user.id))
     if lookup == "whole_camera":
-        assert said.startswith("The Driveway camera saw")
+        assert said.startswith("The Driveway camera saw" if seen else "The Driveway camera returned no person detections")
         assert "drawn spot" not in said
     else:
         assert "camera-wide records" in said and "couldn't verify the drawn spot" in said
@@ -867,3 +867,61 @@ async def test_rolling_description_withdrawn_when_scope_changes_after_paid_looku
     fetch.assert_awaited_once()
     ai.assert_awaited_once()
     assert not photo.exists()
+
+
+@pytest.mark.parametrize("retained", [False, True])
+@pytest.mark.parametrize("kind", ["future", "before_window"])
+async def test_rolling_provider_history_cannot_speak_out_of_window_detection(
+        hass, hass_admin_user, assist, aioclient_mock, freezer, retained, kind):
+    from homeassistant.core import Context
+    from homeassistant.helpers import entity_registry as er
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    turn, _, actions, _, expose, rt = assist
+    rt.options.update(instant_answers=False, security_event_evidence=True)
+    config = MockConfigEntry(domain="frigate", data={"url": "http://frigate:5000"})
+    config.add_to_hass(hass)
+    er.async_get(hass).async_get_or_create("camera", "frigate", f"{config.entry_id}:camera:garden",
+                                         config_entry=config, suggested_object_id="garden")
+    expose(CAMERA, "Garden camera")
+    now = dt_util.utcnow().timestamp()
+    # A tolerated clock-skew event, or a track which began before the requested detector-start
+    # window and ended inside it, must not be presented as a new detection in this period.
+    start, end = (now + 20, now + 25) if kind == "future" else (now - 7230, now - 7190)
+    raw = {"id": "outside", "label": "person", "camera": "garden", "start_time": start, "end_time": end}
+    aioclient_mock.get("http://frigate:5000/api/events", json=[raw])
+    with patch.object(rt.security_events, "cameras", return_value={"garden"}):
+        if retained:
+            rt.security_events.ingest(raw, config)
+            assert "outside" in rt.security_events.items
+        tools = [llm.ToolInput("sentient_camera_activity", {"camera": CAMERA, "hours": 2, "label": "person"})]
+        spoken, _, _ = await turn("Was anyone seen on the garden camera in the last two hours?", tools,
+                                   "Someone was detected.", context=Context(user_id=hass_admin_user.id))
+    assert spoken == HISTORY_UNVERIFIED
+    assert not actions
+    reads = [call for call in aioclient_mock.mock_calls if call[1].path == "/api/events"]
+    assert len(reads) == 1 and "before" in reads[0][1].query
+
+
+async def test_empty_rolling_camera_history_does_not_claim_scene_was_empty(
+        hass, hass_admin_user, assist, aioclient_mock):
+    from homeassistant.core import Context
+    from homeassistant.helpers import entity_registry as er
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    turn, _, actions, _, expose, rt = assist
+    rt.options.update(instant_answers=False, security_event_evidence=True)
+    config = MockConfigEntry(domain="frigate", data={"url": "http://frigate:5000"})
+    config.add_to_hass(hass)
+    er.async_get(hass).async_get_or_create("camera", "frigate", f"{config.entry_id}:camera:garden",
+                                         config_entry=config, suggested_object_id="garden")
+    expose(CAMERA, "Garden camera")
+    hass.states.async_set(CAMERA, "unavailable", {"friendly_name": "Garden camera"})
+    aioclient_mock.get("http://frigate:5000/api/events", json=[])
+    with patch.object(rt.security_events, "cameras", return_value={"garden"}):
+        tool = llm.ToolInput("sentient_camera_activity", {"camera": CAMERA, "hours": 2, "label": "person"})
+        spoken, _, _ = await turn("Was anyone seen on the garden camera in the last two hours?", [tool],
+                                   "There was nobody at the garden.", context=Context(user_id=hass_admin_user.id))
+    assert spoken == "The Garden camera returned no person detections in the last 2 hours."
+    assert "saw no people" not in spoken and not actions

@@ -229,3 +229,67 @@ async def test_private_target_permission_read_rechecks_guest_change(hass, openin
 
     with patch("custom_components.sentient.llm_api._entity_read_permission", side_effect=permission):
         assert await async_answer(hass, h.rt, SHUT, h.context, language="en") == UNVERIFIED
+
+
+@pytest.mark.parametrize(("asked", "expected"), [
+    ("Is the back door open or closed?", "The Back door is closed."),
+    ("Is the back door closed or open?", "The Back door is closed."),
+    ("Is the back door open or shut right now?", "The Back door is closed."),
+    ("Is the back door shut or open?", "The Back door is closed."),
+    ("Is the back door locked or unlocked?", "The Back door is locked."),
+    ("Is the back door unlocked or locked?", "The Back door is locked."),
+])
+async def test_exact_complementary_contact_question_is_local(hass, opening, asked, expected):
+    entity(hass, LOCK, "locked", None)
+    said, listen, _ = await opening.turn(asked, "The model was asked.", context=opening.context)
+    assert said == expected and not listen and not opening.actions
+    opening.provider.assert_not_awaited()
+
+
+async def test_complementary_contact_question_rechecks_and_does_not_infer_bolt(hass, opening):
+    h = opening
+    asked = "Is the back door open or shut?"
+    said, _, _ = await h.turn(asked, context=h.context)
+    assert said == "The Back door is closed."
+    entity(hass, CONTACT, state="on")
+    said, _, _ = await h.turn(asked, context=h.context)
+    assert said == "The Back door is open."
+    said, _, _ = await h.turn("Is the back door locked or unlocked?", context=h.context)
+    assert said == "I can't tell whether it's locked. The Back door last reported open."
+    entity(hass, CONTACT, state="unavailable")
+    said, _, _ = await h.turn(asked, context=h.context)
+    assert said == UNVERIFIED
+    entity(hass, CONTACT, state="on")
+    async_expose_entity(hass, "conversation", CONTACT, False)
+    said, _, _ = await h.turn(asked, context=h.context)
+    assert said == UNVERIFIED
+    h.provider.assert_not_awaited()
+    assert not h.actions
+
+
+@pytest.mark.parametrize('asked', [
+    "Is the back door open or locked?", "Is the back door closed or shut?",
+    "Is the back door open or not?", "Is the back door open or closed tomorrow?",
+    "Is the back door open or closed and lock it?", "Don't tell me whether the back door is open or closed",
+    "Unlock the back door or close it", "Is the back door open or the front door closed?",
+])
+def test_contact_choice_rejects_mixed_meaning_or_actions(asked):
+    from custom_components.sentient.instant import contact_choice
+    assert contact_choice(asked) is None
+
+
+async def test_complementary_contact_query_does_not_disclose_unreadable_or_ambiguous_source(hass, opening):
+    from homeassistant.auth.permissions.const import POLICY_READ
+
+    h = opening
+    user = await hass.auth.async_get_user(h.context.user_id)
+    asked = "Is the back door open or closed?"
+    with patch.object(type(user.permissions), "check_entity", autospec=True,
+                      side_effect=lambda _self, eid, policy: eid != CONTACT if policy == POLICY_READ else True):
+        said, _, _ = await h.turn(asked, context=h.context)
+    assert said == UNVERIFIED
+    entity(hass, "binary_sensor.duplicate", state="on", expose=False, hidden=True, name="Back door")
+    said, _, _ = await h.turn(asked, context=h.context)
+    assert said == UNVERIFIED
+    h.provider.assert_not_awaited()
+    assert not h.actions

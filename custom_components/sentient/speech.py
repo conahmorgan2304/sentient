@@ -1190,6 +1190,15 @@ class SpeechRouter:
         start a conversation get the question as a plain announcement instead.
         """
         generation = self._privacy_generation
+        guest_generation = getattr(self, "_guest_generation", 0)
+
+        def current():
+            # Entering guest mode retires questions even if it is turned off
+            # before translation/idle waiting finishes. Do not recreate one
+            # of those receipts after that boundary.
+            return (generation == self._privacy_generation
+                    and guest_generation == getattr(self, "_guest_generation", 0))
+
         text = clean_message(question, self.banned)
         if (held := self._gate(text, priority, source)) is not None:
             return held
@@ -1208,7 +1217,7 @@ class SpeechRouter:
             self.hass, self.options, text, urgent=source == "critical" or priority == PRIORITY_URGENT,
             critical=source == "critical",
         )
-        if generation != self._privacy_generation:
+        if not current():
             return SpeechResult(False, "cancelled", "", [])
         if spoken is None:
             return self._held("language_unavailable", text, source)
@@ -1217,7 +1226,7 @@ class SpeechRouter:
             # the chosen Telegram contact gets the question too (or instead of the speaker): one answer only
             shared = _once(on_answer) if on_answer is not None and telegram.speaks_too else on_answer
             if await telegram.async_ask(spoken, shared, extra_prompt, source):
-                if generation != self._privacy_generation:
+                if not current():
                     return SpeechResult(True, "asked_telegram", spoken, [])
                 self.hass.bus.async_fire(EVENT_SPOKE, {"message": spoken, "speakers": [], "priority": priority, "source": source,
                                                        "question": True, "telegram": True, "why": reason_for(source)})
@@ -1227,15 +1236,15 @@ class SpeechRouter:
         if on_answer is not None and not targets and self.nobody_about and self.phone is not None and self.phone.can_ask():
             # nobody near a speaker: ask on the phones, with Yes / No buttons
             if await self.phone.async_ask(spoken, on_answer):
-                if generation != self._privacy_generation:
+                if not current():
                     return SpeechResult(True, "asked_phone", spoken, [])
                 self.hass.bus.async_fire(EVENT_SPOKE, {"message": spoken, "speakers": [], "priority": priority, "source": source,
                                                        "question": True, "phone": True, "why": reason_for(source)})
                 return SpeechResult(True, "asked_phone", spoken, [])
-        if generation != self._privacy_generation:
+        if not current():
             return SpeechResult(False, "cancelled", "", [])
         if not listening:
-            if generation != self._privacy_generation:
+            if not current():
                 return SpeechResult(False, "cancelled", "", [])
             return await self.async_say(text, priority, candidates, source, _spoken=spoken)
         pronunciation = await self._announcement_pronunciation(spoken)
@@ -1259,7 +1268,7 @@ class SpeechRouter:
             prompt += " " + extra_prompt
         async with self._lock, self._speaker_resources(speaker, duck=False):
             await self._wait_idle([speaker])
-            if generation != self._privacy_generation:
+            if not current():
                 return SpeechResult(False, "cancelled", "", [])
             if (held := self._gate(text, priority, source)) is not None:
                 return held
@@ -1302,7 +1311,7 @@ class SpeechRouter:
                 if self._asked.get(speaker) is asked:
                     self._asked.pop(speaker, None)
                 raise
-            if generation != self._privacy_generation:
+            if not current():
                 return SpeechResult(True, "asked", spoken, [speaker])
             self._remember_said(text, spoken)
         self.hass.bus.async_fire(
@@ -1328,6 +1337,7 @@ class SpeechRouter:
         from .answers import classify
 
         generation = self._privacy_generation
+        guest_generation = getattr(self, "_guest_generation", 0)
         speaker = satellite or ""
         question = self._questions.pop(speaker, None)
         if question is None:
@@ -1337,6 +1347,8 @@ class SpeechRouter:
         # leave an answered question authorising a subsequent bare yes.
         if self._asked.get(speaker) is question:
             self._asked.pop(speaker, None)
+        if self.guest_mode:
+            return "That question is no longer open."
         if dt_util.utcnow() > question["until"]:
             return None
         from .sessions import is_conversation_end
@@ -1349,7 +1361,8 @@ class SpeechRouter:
 
             if await async_language_rejection(self.hass, self.options, text):
                 kind = 'no'
-        if (generation != self._privacy_generation or dt_util.utcnow() > question["until"]
+        if (generation != self._privacy_generation or guest_generation != getattr(self, "_guest_generation", 0)
+                or self.guest_mode or dt_util.utcnow() > question["until"]
                 or self._questions.get(speaker) is not None or self._asked.get(speaker) is not None):
             return "That question is no longer open."
         if kind is None:

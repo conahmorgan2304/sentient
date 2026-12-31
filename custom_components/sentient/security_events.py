@@ -717,9 +717,13 @@ class SecurityEvents:
                 and (since <= r["start"] < before if before is not None else (r["end"] or r["start"]) >= since)
                 and (label is None or r["label"].casefold() == label)
                 and (not r.get("zones") or set(r["zones"]) - self.hidden_zones(camera)))
-        return self._activity_visits(rows, limit)
+        return self._activity_visits(rows, limit, before=before)
 
-    def _activity_visits(self, rows, limit=MOST_VISITS_READ):
+    def _activity_visits(self, rows, limit=MOST_VISITS_READ, *, before=None):
+        # An event end beyond the requested window cannot establish completion or join
+        # later detections to this track. Preserve the original stored record unchanged.
+        if before is not None:
+            rows = ({**row, "end": None} if row["end"] is not None and row["end"] > before else row for row in rows)
         groups = self._visit_groups(sorted(rows, key=lambda r: r["start"]))
         return [self._visit(g) for g in reversed(groups[-limit:])] if limit else []
 
@@ -749,7 +753,7 @@ class SecurityEvents:
         # A filtered-only result doesn't prove the period had no detections.
         if total and not rows:
             return None, None
-        return self._activity_visits(rows), "Frigate event history"
+        return self._activity_visits(rows, before=before), "Frigate event history"
 
     async def async_activity_count(self, camera, since, label, *, before):
         """Count exact Frigate event IDs; retained visit summaries cannot establish totals."""

@@ -97,7 +97,7 @@ def _report(hass, rt, item, readable, *, allow_private_contact=False):
     return (state, value, age) if value is not None else None
 
 
-def answer(hass, rt, name, want, readable, language=None, *, allow_private_contact=False):
+def answer(hass, rt, name, want, readable, language=None, *, allow_private_contact=False, either=False):
     """A known but unverified source returns a local refusal, not AI fallback."""
     found = _matches(hass, _label(name))
     if not found:
@@ -117,6 +117,8 @@ def answer(hass, rt, name, want, readable, language=None, *, allow_private_conta
         yes = ("closed" if want == "shut" else want) == value
         if language and language.lower().split("-")[0] != "en":
             return f"{label('Yes' if yes else 'No', language)}. {state.name}: {label(value, language)}."
+        if either:
+            return f"The {state.name} is {value}."
         return f"{'Yes' if yes else 'No'}, the {state.name} is {value}."
     # A contact cannot establish whether a bolt is locked; a bolt cannot
     # establish whether the aperture is shut. If a unique other source may
