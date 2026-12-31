@@ -1729,12 +1729,13 @@ class Upkeep:
                  if rt.options.get(CONF_BACKGROUND_TRIAL) and not split else nullcontext())
         # A short, purely factual English schedule does not need model
         # inference. Never bypass a custom rule, split language, prior briefing,
-        # custom speech preference, or omit any other selected household content. No routing/trial credit.
+        # custom speech preference, or omit any other selected household content.
         from .briefing_evidence import deterministic_basic_briefing, deterministic_schedule_briefing
 
         text = ((deterministic_schedule_briefing(facts) or deterministic_basic_briefing(facts))
                 if not split and _base_language(spoken_lang) == "en" and not rules and not previous
                 and personality_line(rt.options) == personality_line({}) else None)
+        recorded = text
         if text is None:
             try:
                 with guard:
@@ -1810,6 +1811,11 @@ class Upkeep:
         if result.spoken and thought_ids:
             rt.followyou.queue = [q for q in rt.followyou.queue if q['id'] not in thought_ids]
             rt.followyou._save()
+        if (morning and result.spoken and recorded and recorded == message == result.message and compact is not None
+                and compact.decode(dict.fromkeys(compact.structure, True)) == recorded):
+            # The complete deterministic briefing has already been delivered.
+            # Compare that exact snapshot on the existing local runner.
+            rt.ai.background_trial.consider_recorded("briefing", compact, recorded, current)
         return {**result.as_dict(), "facts": facts}
 
     # ----- memory tidy -------------------------------------------------------------

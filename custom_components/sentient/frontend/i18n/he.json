@@ -1,4 +1,5 @@
 {
+ "{a}: {b}/{c} recorded-output comparisons matched today ({d} dispatched; learning only).": "{a}: היום {b}/{c} השוואות של תוצאות מתועדות תאמו ({d} נשלחו; לצורכי למידה בלבד).",
  "Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile.": "תשובות AI רגילות ב־7 ימים: {a} תשובות טקסט בקטגוריות משימות הניסוי, {b} מדיה, {c} אחרות; {d} תשובות בקטגוריות משימות הניסוי ללא פרופיל ניסוי פעיל.",
  "'When this happens, do that' — e.g. when the back door opens after dark, put the kitchen light on dim. Made here or by voice ('when the back door opens after dark, turn the kitchen light on'), read back first and only made after a yes.": "'כשזה קורה, עשה זאת' — למשל. כשהדלת האחורית נפתחת לאחר רדת החשיכה, הדליקו את האור במטבח. נעשה כאן או בקול ('כשהדלת האחורית נפתחת אחרי רדת החשיכה, הדליקו את אור המטבח'), תקראו קודם ורק אחרי כן.",
  "+ ADD A MOTION LIGHT": "+ להוסיף אור תנועה",

@@ -1,4 +1,5 @@
 {
+ "{a}: {b}/{c} recorded-output comparisons matched today ({d} dispatched; learning only).": "{a}: تطابقت اليوم {b}/{c} من مقارنات النتائج المسجلة ({d} أُرسلت؛ للتعلم فقط).",
  "Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile.": "استجابات الذكاء الاصطناعي العادية خلال 7 أيام: {a} نص ضمن فئات مهام التجربة، {b} وسائط، {c} أخرى؛ {d} استجابات ضمن فئات مهام التجربة دون ملف تجربة نشط.",
  "'When this happens, do that' — e.g. when the back door opens after dark, put the kitchen light on dim. Made here or by voice ('when the back door opens after dark, turn the kitchen light on'), read back first and only made after a yes.": "'عندما يحدث هذا، افعل ذلك' — على سبيل المثال. عندما يفتح الباب الخلفي بعد حلول الظلام، أطفئ ضوء المطبخ. يتم إجراء ذلك هنا أو عن طريق الصوت (\"عندما يفتح الباب الخلفي بعد حلول الظلام، قم بتشغيل ضوء المطبخ\")، قم بقراءة الرد أولاً ولا يتم ذلك إلا بعد الموافقة على ذلك.",
  "+ ADD A MOTION LIGHT": "+ إضافة ضوء الحركة",

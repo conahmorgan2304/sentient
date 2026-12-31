@@ -230,7 +230,7 @@ class Story:
         self.hass = hass
         self.options = options
         self._rt = runtime
-        self._told: dict[tuple, list[str]] = {}
+        self._told: dict[tuple, list[str] | None] = {}
         self._lock = asyncio.Lock()
         self._generation = 0
 
@@ -718,24 +718,22 @@ class Story:
 
     async def _words(self, period: dict[str, Any], shown: list[Moment], current: Callable[[], bool]) -> list[str] | None:
         """The same moments told as a story, one line each. None when the AI can't: the recorded words are used."""
+        from .background_trial import CONF_BACKGROUND_TRIAL, evidence_check
+
         language = write_in(self.hass, self.options, spoken=True)
         english = spoken_language(self.hass, self.options) is None
         simple = [_simple_story(m) if english else None for m in shown]
         rt = self._rt()
-        if all(simple):
-            from .background_fixtures import configured_candidate
-
-            # Complete lines already use the recorded words. Only an existing
-            # local paired trial needs a primary reference for this batch.
-            from .background_trial import resources_ready
-
-            candidate = configured_candidate(rt.ai)
-            if (candidate is None or self.hass.states.get(candidate) is None
-                    or self.hass.states.get(candidate).state == "unavailable" or rt.ai.capped
-                    or rt.ai._voice_active() or not resources_ready(self.hass, rt)):
-                return None
         plain = [self._record(m) for m in shown]
         key = (period["id"], language, *((m.clock, m.event, source) for m, source in zip(shown, plain, strict=True)))
+        if all(simple):
+            if current() and key not in self._told and rt.options.get(CONF_BACKGROUND_TRIAL):
+                shape = story_local_shape(shown)
+                if shape is not None:
+                    recorded = {f"moment_{i}": self.plain(m) for i, m in enumerate(shown, 1)}
+                    if rt.ai.background_trial.consider_recorded("the story of the day", shape, recorded, current):
+                        self._remember(key, None)
+            return None  # The recorded wording is already complete, irrespective of trial admission.
         async with self._lock:
             if not current():
                 return None
@@ -751,21 +749,16 @@ class Story:
             }
             if ai := self.options.get(CONF_AI_TASK_ENTITY):
                 data["entity_id"] = ai
-            from .background_trial import evidence_check
-
             def verifies(value):
-                # Only exact source-bound lines earn positive paired evidence.
-                certain = True
-                for i, (source, entry) in enumerate(zip(plain, simple, strict=True), 1):
-                    line = value.get(f"moment_{i}")
-                    if not self._passes_line(line, source):
-                        return False
-                    certain &= entry is not None and " ".join(line.split()) == entry[1]
-                return True if certain else None
+                # Mixed batches can expose contradictions, but do not earn a
+                # positive prose verdict from these limited checks alone.
+                if any(not self._passes_line(value.get(f"moment_{i}"), source)
+                       for i, source in enumerate(plain, 1)):
+                    return False
+                return None
 
             try:
-                with evidence_check("the story of the day", verifies, current=current,
-                                    local_shape=(lambda *_: story_local_shape(shown)) if all(simple) else None):
+                with evidence_check("the story of the day", verifies, current=current):
                     answer = (await async_generate(self.hass, data) or {}).get("data")
             except Exception as err:  # noqa: BLE001 - the recorded words will do
                 _LOGGER.debug("The story's wording failed: %s", err)
@@ -783,10 +776,13 @@ class Story:
                 else:
                     line = self._checked(answer.get(f"moment_{i}"), source, m)
                 lines.append(line)
-            self._told[key] = lines
-            while len(self._told) > 6:
-                self._told.pop(next(iter(self._told)))
+            self._remember(key, lines)
             return lines
+
+    def _remember(self, key: tuple, lines: list[str] | None) -> None:
+        self._told[key] = lines
+        while len(self._told) > 6:
+            self._told.pop(next(iter(self._told)))
 
     @staticmethod
     def _passes_line(line: Any, source: str) -> bool:

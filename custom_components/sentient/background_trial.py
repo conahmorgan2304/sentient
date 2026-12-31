@@ -1,16 +1,19 @@
 """Compare zero-estimate background AI candidates without using their answers.
 
-Use only existing, completed structured jobs and keep aggregate evidence. No
-extra primary calls, speech, changes to memory, or actions on candidate output.
+Use completed provider jobs or complete recorded output, and keep aggregate
+comparison evidence. The candidate cannot contribute to the delivered result.
 """
 from __future__ import annotations
 
 import asyncio
+from collections import deque
+from collections.abc import Callable
 from contextlib import contextmanager, suppress
 from contextvars import ContextVar
 from inspect import isawaitable
-from collections import deque
+import logging
 from copy import deepcopy
+from dataclasses import dataclass
 from datetime import timedelta
 from time import monotonic
 
@@ -19,8 +22,11 @@ from homeassistant.core import callback
 from homeassistant.util import dt as dt_util
 
 from .background_review import BackgroundReview, evidence_window
+from .local_shapes import LocalShape
 from .model_routing import low_thinking_hint, provider_pair, reasoning_profile, stats
 from .numeric import finite_float
+
+_LOGGER = logging.getLogger(__name__)
 
 CONF_BACKGROUND_TRIAL = "ai_routing_background_trial"
 CONF_LOCAL_FAULT_DRAFTS = "ai_routing_local_fault_drafts"
@@ -47,7 +53,9 @@ SKIP_REASONS = frozenset({
 OPPORTUNITY_COUNTERS = frozenset({"considered", "deferred", "dispatched", "recorded_results",
                                    "valid", "paired_checks", "paired_passed",
                                    "subset_deferred", "subset_dispatched", "subset_recorded_results", "subset_valid",
-                                   "subset_paired_checks", "subset_paired_passed"})
+                                   "subset_paired_checks", "subset_paired_passed",
+                                   "deterministic_considered", "deterministic_dispatched",
+                                   "deterministic_results", "deterministic_matched"})
 # AI Task exposes a single blocking result, not a token/progress heartbeat. A generous
 # no-result watchdog is the only portable way to release a stuck trial; it is
 # not the foreground provider's latency target or a per-job completion deadline.
@@ -69,6 +77,15 @@ GUARDED_FAMILIES = {"briefing", "worth saying?", "the story of the day", "write 
 DECISION_FAMILIES = {"worth saying?", "tomorrow"}
 # These callers explicitly select smart_ai_task ahead of the ordinary provider.
 SMART_FAMILIES = {"overnight reflection", "write up a fault"}
+DETERMINISTIC_FAMILIES = frozenset({"briefing", "the story of the day"})
+
+
+@dataclass(frozen=True, slots=True)
+class _RecordedReference:
+    kind: str
+    shape: LocalShape
+    value: dict | str
+    current: Callable[[], bool]
 
 
 @contextmanager
@@ -309,6 +326,7 @@ class BackgroundTrial:
 
         return {"window_days": OPPORTUNITY_DAYS, "scope": "completed_provider_responses",
                 "subset_scope": "diagnostic_only_not_readiness",
+                "deterministic_scope": "completed_recorded_output_diagnostic_only",
                 "today": aggregate([self.opportunities.get(self._dates()[0], {})]),
                 "retained": aggregate(self.opportunities.values())}
 
@@ -343,6 +361,12 @@ class BackgroundTrial:
             if not self.checks[kind]:
                 self.checks.pop(kind)
         return now
+
+    def _budget_dispatches(self) -> int:
+        # Model/profile changes invalidate evidence, while usage still records
+        # the calls that consumed today's allowance. The older profile count
+        # can be larger on installations without the equivalent usage record.
+        return max(self.attempts, self.owner.routing_usage.trial_dispatches_today())
 
     def _sync_quality_holds(self):
         """Negative evidence can veto a previously authorised route, never authorise one.
@@ -522,7 +546,7 @@ class BackgroundTrial:
                          "p95_ms": stats([(row[1], row[3]) for row in rows], minimum=1)["p95_ms"],
                          "watchdog_ms": NO_RESULT_WATCHDOG_SECONDS * 1000})
         return {"enabled": True, "attempts_today": self.attempts, "attempts_today_scope": "actual_local_dispatches_including_subsets",
-                "daily_limit": daily_limit(self.owner.options), "jobs": jobs,
+                "budget_dispatches_today": self._budget_dispatches(), "daily_limit": daily_limit(self.owner.options), "jobs": jobs,
                 "skips": dict(self.skips), "serving": False, "readiness": self.readiness(),
                 "opportunities": self._opportunity_report(),
                 "fixture_lab": self.fixture_lab.report()}
@@ -646,15 +670,31 @@ class BackgroundTrial:
                 self.task = None
                 owner._routing_alternative_busy = False
 
-    def consider(self, data, response, original_structure=None, *, alternative_attempted=False,
-                 _deferred=False, _tag_subset=False):
-        """After the chosen provider answered, optionally start a bounded comparison.
+    def consider_recorded(self, kind: str, shape: LocalShape, value: dict | str, current: Callable[[], bool]) -> bool:
+        """Compare a complete recorded result on the verified local runner, without a paid reference."""
+        from .background_fixtures import configured_candidate
+        from .selftest import ACTIVE
 
-        Never hold the caller for the alternative; its result cannot be served.
+        if kind not in DETERMINISTIC_FAMILIES or ACTIVE.get() or not profile(self.owner.options):
+            return False
+        try:
+            if configured_candidate(self.owner) is None:
+                return False
+            self.owner.refresh_provider_identities()
+            return bool(self.consider(None, None, _recorded=_RecordedReference(kind, shape, value, current)))
+        except Exception:  # noqa: BLE001 - diagnostic failures must not affect a completed answer
+            _LOGGER.debug("Could not start a recorded-output AI comparison", exc_info=True)
+            return False
+
+    def consider(self, data, response, original_structure=None, *, alternative_attempted=False,
+                 _deferred=False, _tag_subset=False, _recorded: _RecordedReference | None = None):
+        """Start a bounded comparison after a provider response or complete recorded output.
+
+        The caller returns independently of this diagnostic.
         """
         owner = self.owner
         options = owner.options
-        key, kind = self._profile(), family(data)
+        key, kind = self._profile(), _recorded.kind if _recorded else family(data)
         if not key or not kind:
             return
         from .llm_api import _runtime
@@ -662,34 +702,35 @@ class BackgroundTrial:
         if rt is None or rt.ai is not owner or rt.speech.guest_mode:
             return
         if not _deferred:
-            self._count(kind, "considered")
-        if data.get("attachments"):
-            self.skip("attachments", kind)
-            return
-        if data.get("entity_id") not in (key[0], key[1], key[3]):
-            self.skip("other_provider", kind)
-            return
-        if alternative_attempted:
-            # The normal route already tried this exact alternative before
-            # recovering through the primary. Its failure was measured there.
-            # Retrying it as a fresh comparison wastes local time and obscures
-            # the original failure (including a timed-out runner).
-            self.skip("alternative_already_attempted", kind)
-            return
-        if data["entity_id"] == key[1]:
-            # A routed or explicitly selected local answer is already the
-            # alternative's work. A second request is not an independent trial.
-            self.skip("same_provider", kind)
-            return
-        schema = original_structure if isinstance(original_structure, dict) else data.get("structure")
-        result = response.get("data") if isinstance(response, dict) else None
+            self._count(kind, "deterministic_considered" if _recorded else "considered")
+        if _recorded is None:
+            if data.get("attachments"):
+                self.skip("attachments", kind)
+                return
+            if data.get("entity_id") not in (key[0], key[1], key[3]):
+                self.skip("other_provider", kind)
+                return
+            if alternative_attempted:
+                # The ordinary route already tried this exact alternative.
+                # An extra local call would obscure the original failure.
+                self.skip("alternative_already_attempted", kind)
+                return
+            if data["entity_id"] == key[1]:
+                # A routed or explicitly selected local answer is not an independent reference.
+                self.skip("same_provider", kind)
+                return
+        schema = original_structure if isinstance(original_structure, dict) else (data or {}).get("structure")
+        result = _recorded.value if _recorded else (response.get("data") if isinstance(response, dict) else None)
         # A one-language briefing and a written digest ask for plain text;
         # a split spoken/written briefing asks for a structured pair. Neither
         # a string nor a matching structure is evidence of factual accuracy.
         plain_text = (kind in {"briefing", "daily digest"} and original_structure is None
-                      and data.get("structure") is None)
+                      and (data or {}).get("structure") is None)
 
         def valid_format(value):
+            if _recorded:
+                # The exact, typed contract already decoded the wire answer.
+                return isinstance(value, type(result)) and bool(value)
             if plain_text:
                 return isinstance(value, str) and bool(value.strip()) and len(value) <= 6000
             return valid_output(schema, value)
@@ -697,9 +738,10 @@ class BackgroundTrial:
         if not valid_format(result):
             self.skip("invalid_reference", kind)
             return
-        prompt = data.get("instructions")
         hint = low_thinking_hint(options)
-        evidence = TRIAL_CHECK.get()
+        shape = _recorded.shape if _recorded else None
+        prompt = self._compact_prompt(shape) if shape else data.get("instructions")
+        evidence = None if _recorded else TRIAL_CHECK.get()
         partial = _tag_subset and kind == "related words for memories"
         # A real local tagging caller can choose a small exact-ID subset even
         # when the full prompt fits. A partial comparison never earns readiness.
@@ -725,13 +767,17 @@ class BackgroundTrial:
                 return
             evidence = (kind, check, evidence[2], None, evidence[4] if len(evidence) > 4 else None)
             partial = True
-        state = owner.hass.states.get(key[1])
-        if state is None or state.state == "unavailable":
+        def candidate_available():
+            state = owner.hass.states.get(key[1])
+            return (state is not None and state.state != "unavailable"
+                    and (not _recorded or state.state != "unknown" and not state.attributes.get("restored")))
+
+        if not candidate_available():
             self.skip("alternative_unavailable", kind)
             return
         self._roll()
         limit = daily_limit(options)
-        if owner.capped or (limit and self.attempts >= limit):
+        if owner.capped or (limit and self._budget_dispatches() >= limit):
             self.skip("trial_limit", kind)
             return
         if self.recovery_until and monotonic() < self.recovery_until:
@@ -741,7 +787,7 @@ class BackgroundTrial:
         # checking the pair. Only an explicit admin review may retain answers
         # after comparison, and even that stays in expiring RAM.
         verifier = evidence[1] if evidence and evidence[0] == kind and kind in GUARDED_FAMILIES else None
-        source_current = evidence[2] if verifier else None
+        source_current = _recorded.current if _recorded else (evidence[2] if verifier else None)
 
         def evidence_ready():
             try:
@@ -760,7 +806,7 @@ class BackgroundTrial:
             # Only an active *shadow* may yield one pending slot, and only a
             # source whose caller can prove it is still exactly current. Never
             # queue for voice, a fault draft, calibration or ordinary local work.
-            if (not _deferred and self._pending is None and self.active_kind is not None
+            if (not _recorded and not _deferred and self._pending is None and self.active_kind is not None
                     and self.task is not None and not self.task.done() and not self.task.cancelling()
                     and source_current is not None and not owner._voice_active()
                     and not getattr(owner, "_routing_calibrating", False)
@@ -807,24 +853,24 @@ class BackgroundTrial:
         if not evidence_ready():
             self.skip("stale_source", kind)
             return
-        review_token = None if partial else self.review.claim()
+        review_token = None if partial or _recorded else self.review.claim()
         review_reference = deepcopy(result) if review_token or verifier else None
-        reference = decision(kind, schema, result)
+        reference = None if _recorded else decision(kind, schema, result)
         stamp = (owner._generation, getattr(rt.speech, "_privacy_generation", 0),
                  getattr(rt.speech, "_guest_generation", 0))
         job = {"entity_id": key[1], "task_name": f"Sentient: background trial {kind}",
                "instructions": f"{prompt}\n{hint}" if hint else prompt}
-        if not plain_text:
+        if shape:
+            job["structure"] = deepcopy(shape.structure)
+        elif not plain_text:
             job["structure"] = deepcopy(data["structure"])
         # A source-bound small-model contract is different from the primary
         # wire format. Only a verified local candidate may use it, and the
         # decoded answer still passes the original shape and evidence guard.
-        shape = None
         adapter = evidence[4] if evidence and evidence[0] == kind and len(evidence) > 4 else None
         if callable(adapter):
             from .background_fixtures import configured_candidate
-            from .ai import JSON_ONLY, _structured
-            from .outside import QUOTED_RULE
+            from .ai import _structured
 
             if configured_candidate(owner) == key[1]:
                 try:
@@ -832,7 +878,7 @@ class BackgroundTrial:
                 except Exception:  # noqa: BLE001 - diagnostic must never disrupt ordinary work
                     shape = None
                 if shape is not None:
-                    compact = shape.instructions + "\n\n" + QUOTED_RULE + "\n\n" + JSON_ONLY
+                    compact = self._compact_prompt(shape)
                     if len(compact) + len(hint) + 1 > MAX_PROMPT:
                         shape = None
                     else:
@@ -861,18 +907,17 @@ class BackgroundTrial:
             # or another ordinary job using the last budget slot.
             self._roll()
             limit = daily_limit(options)
-            if owner.capped or (limit and self.attempts >= limit):
+            if owner.capped or (limit and self._budget_dispatches() >= limit):
                 self.skip("trial_limit", kind)
                 return
             if self.recovery_until and monotonic() < self.recovery_until:
                 self.skip("provider_recovery", kind)
                 return
-            state = owner.hass.states.get(key[1])
-            if state is None or state.state == "unavailable":
+            if not candidate_available():
                 self.skip("alternative_unavailable", kind)
                 return
             started = monotonic()
-            valid = False
+            valid = received = False
             value = None
             primary_check = candidate_check = None
             agrees = False if reference is not None else None
@@ -906,7 +951,7 @@ class BackgroundTrial:
                 self.attempts += 1
                 # The global attempt count protects the actual runner budget;
                 # the full-family counters never include a partial diagnostic.
-                self._count(kind, "subset_dispatched" if partial else "dispatched")
+                self._count(kind, "deterministic_dispatched" if _recorded else ("subset_dispatched" if partial else "dispatched"))
                 dispatched = True
                 owner.service_attempts += 1
                 owner.note_routing_usage("trial_calls", job=kind)
@@ -914,6 +959,7 @@ class BackgroundTrial:
                 owner._save()
                 async with asyncio.timeout(NO_RESULT_WATCHDOG_SECONDS):
                     answer = await owner._async_service(job)
+                received = True
                 value = answer.get("data") if isinstance(answer, dict) else None
                 if shape is not None:
                     value = shape.decode(value) if valid_output(shape.structure, value) else None
@@ -948,6 +994,13 @@ class BackgroundTrial:
                 with suppress(asyncio.CancelledError):
                     await watcher
             if current():
+                if _recorded:
+                    if received and resources_ready(owner.hass, rt) and not owner._voice_active():
+                        self._count(kind, "deterministic_results")
+                        if valid and value == result:
+                            self._count(kind, "deterministic_matched")
+                        owner._save()
+                    return
                 if review_token:
                     self.review.finish(review_token, kind, prompt, review_reference, value, valid, agrees)
                 stamp_completed = dt_util.utcnow().timestamp()
@@ -1010,3 +1063,11 @@ class BackgroundTrial:
                 completed.exception()
 
         task.add_done_callback(done)
+        return True
+
+    @staticmethod
+    def _compact_prompt(shape: LocalShape) -> str:
+        from .ai import JSON_ONLY
+        from .outside import QUOTED_RULE
+
+        return f"{shape.instructions}\n\n{QUOTED_RULE}\n\n{JSON_ONLY}"

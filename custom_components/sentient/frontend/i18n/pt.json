@@ -1,4 +1,5 @@
 {
+ "{a}: {b}/{c} recorded-output comparisons matched today ({d} dispatched; learning only).": "{a}: hoje {b}/{c} comparações de resultados registados coincidiram ({d} enviadas; apenas aprendizagem).",
  "Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile.": "Respostas normais de IA em 7 dias: {a} de texto nas categorias de tarefas de ensaio, {b} multimédia, {c} outras; {d} respostas nas categorias de tarefas de ensaio sem um perfil de ensaio ativo.",
  "'When this happens, do that' — e.g. when the back door opens after dark, put the kitchen light on dim. Made here or by voice ('when the back door opens after dark, turn the kitchen light on'), read back first and only made after a yes.": "'Quando isto acontecer, faz aquilo' — p. ex. quando a porta das traseiras abre depois de escurecer, acende a luz da cozinha baixa. Criada aqui ou por voz ('quando a porta das traseiras abrir depois de escurecer, acende a luz da cozinha'), lida primeiro e só criada depois de um sim.",
  "+ ADD A MOTION LIGHT": "+ ADICIONAR LUZ DE MOVIMENTO",

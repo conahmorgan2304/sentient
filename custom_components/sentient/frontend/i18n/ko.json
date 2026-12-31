@@ -1,4 +1,5 @@
 {
+ "{a}: {b}/{c} recorded-output comparisons matched today ({d} dispatched; learning only).": "{a}: 오늘 기록된 결과 비교 {b}/{c}건이 일치했습니다({d}건 실행, 학습 전용).",
  "Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile.": "7일간 일반 AI 응답: 시험 대상 작업 유형의 텍스트 {a}건, 미디어 {b}건, 기타 {c}건; 활성 시험 프로필이 없는 시험 대상 작업 유형의 응답 {d}건.",
  "'When this happens, do that' — e.g. when the back door opens after dark, put the kitchen light on dim. Made here or by voice ('when the back door opens after dark, turn the kitchen light on'), read back first and only made after a yes.": "'이런 일이 발생하면 그렇게 하세요' — 예를 들어 어두워진 후 뒷문이 열리면 부엌 조명을 어둡게 켜세요. 여기서 하거나 음성으로('어두워진 후 뒷문이 열리면 부엌 불을 켜주세요') 먼저 읽어주고 예를 누른 후에만 합니다.",
  "+ ADD A MOTION LIGHT": "+ 모션 라이트 추가",
