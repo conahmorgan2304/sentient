@@ -3,6 +3,7 @@
 ## 2.47.5
 
 - **Self-test:** a failed lookup now records the name of the error Home Assistant reported (never its message), shown beside the tool on the Mind page.
+- **AI calibration:** the calibration command accepts `brief` to return only the sample counts.
 
 ## 2.47.3
 

@@ -124,3 +124,15 @@ async def test_configured_low_thinking_reaches_ai_task_from_calibration(hass, ha
     assert calls[0]["entity_id"] == "ai_task.alternative"
     assert calls[0]["instructions"].endswith("\n{reasoning effort: low}")
     assert "household" not in calls[0]["instructions"]
+
+
+async def test_brief_status_returns_only_the_sample_counts(hass, hass_ws_client):
+    entry = await _setup(hass)
+    entry.runtime_data.options.update({"ai_routing_enabled": True, "ai_task_entity": "ai_task.main",
+                                       "ai_routing_alternative": "ai_task.local"})
+    ws = await hass_ws_client(hass)
+    await ws.send_json({"id": 1, "type": "sentient/ai/routing/calibrate", "action": "status", "brief": True})
+    reply = await ws.receive_json()
+
+    assert reply["success"], reply
+    assert set(reply["result"]) == {"primary", "alternative", "provider_tested"}
