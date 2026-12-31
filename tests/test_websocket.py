@@ -321,3 +321,31 @@ async def test_shared_ai_routing_dependencies_do_not_depend_on_saved_switches(ha
         assert {k: result["data"][k] for k in shared} == shared
         assert {k: entry.options[k] for k in shared} == shared
         assert not result["data"]["hybrid_ai_use_candidate"]  # presentation never grants serving authority
+
+async def test_morning_briefing_recipient_settings_roundtrip(hass, hass_ws_client):
+    entry = await _setup(hass)
+    ws = await hass_ws_client(hass)
+    key = "morning_briefing_tracker"
+    await ws.send_json({"id": 1, "type": "sentient/settings"})
+    response = (await ws.receive_json())["result"]
+    group = next(g for g in response["groups"] if g["id"] == "briefing")
+    field = next(f for f in group["schema"] if f["name"] == key)
+    assert field["selector"]["entity"]["domain"] == ["sensor"]
+    assert response["depends"][key] == "morning_briefing"
+    assert response["labels"][key] == "Morning briefing recipient tracker"
+    await ws.send_json({"id": 2, "type": "sentient/settings/save", "group": "briefing",
+                        "data": {key: "sensor.my_phone_area", "morning_briefing": True}})
+    assert (await ws.receive_json())["success"]
+    await hass.async_block_till_done()
+    assert entry.runtime_data.options[key] == "sensor.my_phone_area"
+    assert entry.runtime_data.options["morning_briefing"] is True
+    await ws.send_json({"id": 3, "type": "sentient/settings/save", "group": "briefing",
+                        "data": {"morning_briefing": False}})
+    assert (await ws.receive_json())["success"]
+    await hass.async_block_till_done()
+    assert entry.runtime_data.options["morning_briefing"] is False
+    await ws.send_json({"id": 4, "type": "sentient/settings/save", "group": "briefing",
+                        "data": {key: ""}})
+    assert (await ws.receive_json())["success"]
+    await hass.async_block_till_done()
+    assert not entry.runtime_data.options.get(key)

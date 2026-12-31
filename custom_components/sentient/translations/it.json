@@ -1118,7 +1118,8 @@
           "digest_time": "Sintesi giornaliera alle",
           "morning_briefing": "Riepilogo quando qualcuno si alza per primo",
           "morning_briefing_areas": "Stanze del riepilogo mattutino",
-          "morning_briefing_quiet": "Riepilogo mattutino nelle ore di silenzio"
+          "morning_briefing_quiet": "Riepilogo mattutino nelle ore di silenzio",
+          "morning_briefing_tracker": "Tracker del destinatario del briefing del mattino"
         },
         "data_description": {
           "briefings": "Disattivato spegne il pulsante, lo strumento vocale e il servizio.",
@@ -1130,7 +1131,8 @@
           "digest_time": "Facoltativo: una volta al giorno l'IA riassume la cronologia in poche frasi. Va nella cronologia (e sui telefoni se scelti). Non pronunciato.",
           "morning_briefing": "Una volta al giorno prima di mezzogiorno, nella stanza in cui si trova qualcuno, appena la casa lo vede in piedi (o, in mancanza, la prima volta che qualcuno si muove dopo la fine delle ore di silenzio).",
           "morning_briefing_areas": "Facoltativo: darlo solo la prima volta che qualcuno entra al mattino in una di queste stanze, sull'altoparlante di quella stanza — alzati, lavati e vestiti, poi ascoltalo in cucina o in soggiorno. Vuoto: ovunque si trovi.",
-          "morning_briefing_quiet": "Disattivato: chi è in piedi prima della fine delle ore di silenzio riceve il riepilogo quando sono finite, la prima volta che viene visto muoversi (nelle stanze del riepilogo mattutino, se scelte), e tutto ciò che è stato trattenuto durante la notte viene incluso. Attivato: viene dato appena lo si vede in piedi, anche nelle ore di silenzio, solo sull'altoparlante di quella stanza."
+          "morning_briefing_quiet": "Disattivato: chi è in piedi prima della fine delle ore di silenzio riceve il riepilogo quando sono finite, la prima volta che viene visto muoversi (nelle stanze del riepilogo mattutino, se scelte), e tutto ciò che è stato trattenuto durante la notte viene incluso. Attivato: viene dato appena lo si vede in piedi, anche nelle ore di silenzio, solo sull'altoparlante di quella stanza.",
+          "morning_briefing_tracker": "Facoltativo: scegli il tracker di stanza configurato per il destinatario previsto. Il briefing automatico del mattino attende una segnalazione recente del tracker e attività nella stessa stanza (che deve anche essere una stanza scelta per il briefing, se impostata). Ciò indica il telefono o il tag, non dimostra chi è presente. Vuoto: il consueto briefing domestico."
         }
       }
     },

@@ -41,6 +41,7 @@ from .const import (
     CONF_DIGEST_TIME,
     CONF_MORNING_BRIEFING,
     CONF_MORNING_BRIEFING_AREAS,
+    CONF_MORNING_BRIEFING_TRACKER,
     CONF_MORNING_BRIEFING_QUIET,
     CONF_QUIET_END,
     DEFAULT_QUIET_END,
@@ -728,7 +729,10 @@ class Upkeep:
 
         @callback
         def _presence(data) -> bool:
-            return str(data["entity_id"]).startswith("binary_sensor.")
+            entity = str(data["entity_id"])
+            rt = self._rt()
+            return entity.startswith("binary_sensor.") or bool(
+                rt and entity == rt.options.get(CONF_MORNING_BRIEFING_TRACKER))
 
         self._unsubs.append(self.hass.bus.async_listen(EVENT_STATE_CHANGED, self._room_entered, event_filter=_presence))
 
@@ -740,12 +744,64 @@ class Upkeep:
                     # someone up early in quiet hours waits for the end of them, unless that's been allowed
                     and (rt.options.get(CONF_MORNING_BRIEFING_QUIET, False) or not rt.speech.quiet_hours_now()))
 
+    def _recipient_area(self, rt) -> str | None:
+        """An expressly selected phone/tag with a fresh report in a known room.
+
+        This is proximity evidence, not identification of a person. Room
+        activity corroborates it and never substitutes for the selected tag.
+        """
+        from .evidence import current_report
+        from .room_trackers import NOT_A_ROOM, _area_for
+        from .presence import area_of, is_presence
+
+        entity = rt.options.get(CONF_MORNING_BRIEFING_TRACKER)
+        if (not entity or not rt.options.get("room_tracking")
+                or entity not in (rt.options.get("room_trackers") or [])):
+            return None
+        state = self.hass.states.get(entity)
+        now = dt_util.utcnow()
+        if (not current_report(state, now, max_age=timedelta(minutes=5))
+                or str(state.state).strip().casefold() in NOT_A_ROOM):
+            return None
+        area = _area_for(self.hass, state)
+        chosen = rt.options.get(CONF_MORNING_BRIEFING_AREAS) or []
+        if not area or (chosen and area not in chosen):
+            return None
+        for sensor in self.hass.states.async_all("binary_sensor"):
+            if (sensor.state == "on" and is_presence(self.hass, sensor)
+                    and area_of(self.hass, sensor.entity_id) == area
+                    and current_report(sensor, now, max_age=timedelta(minutes=2))):
+                return area
+        return None
+
+    def _room_speaker(self, rt, area: str) -> list[str]:
+        from .presence import area_of
+
+        return [speaker for speaker in rt.speech.usable(rt.options.get("speakers"), False)
+                if area_of(self.hass, speaker) == area
+                and (state := self.hass.states.get(speaker)) is not None
+                and state.state not in ("unknown", "unavailable")][:1]
+
+    def _start_morning(self, rt, targets: list[str]) -> None:
+        if not targets or not self._morning_due(rt):
+            return
+        self._morning_day = dt_util.now().date().isoformat()
+        self.hass.async_create_background_task(
+            self._async_scheduled(source="briefing:up", targets=targets[:1], morning=True),
+            "sentient_morning_briefing")
+
+    def _personal_morning(self, rt) -> None:
+        if self._morning_due(rt) and (area := self._recipient_area(rt)):
+            self._start_morning(rt, self._room_speaker(rt, area))
+
     def morning_coming(self, rt) -> bool:
         """The morning briefing hasn't been given yet and quiet hours ended under half an hour ago: anything
         held overnight waits for it, so the first thing someone hears is one briefing, not two announcements."""
         if not (rt.options.get(CONF_BRIEFINGS, True) and rt.options.get(CONF_MORNING_BRIEFING)):
             return False
         local = dt_util.now()
+        if rt.options.get(CONF_MORNING_BRIEFING_TRACKER) and self._recipient_area(rt) is None:
+            return False
         if getattr(self, "_morning_day", None) == local.date().isoformat() or rt.speech.quiet_hours_now():
             return False
         from .followyou import next_quiet_end
@@ -758,23 +814,30 @@ class Upkeep:
         """With morning rooms chosen: the briefing the first time someone comes into one of them in the morning,
         on that room's speaker (get up, wash and dress, then hear it downstairs)."""
         rt = self._rt()
-        areas = set((rt.options.get(CONF_MORNING_BRIEFING_AREAS) or []) if rt else [])
+        if rt is None:
+            return
+        if entity := rt.options.get(CONF_MORNING_BRIEFING_TRACKER):
+            new, old = event.data.get("new_state"), event.data.get("old_state")
+            from .presence import is_presence, area_of
+            if new is not None and (new.entity_id == entity or (
+                    is_presence(self.hass, new) and new.state == "on" and old is not None
+                    and old.state == "off" and area_of(self.hass, new.entity_id) == self._recipient_area(rt))):
+                self._personal_morning(rt)
+            return
+        areas = set(rt.options.get(CONF_MORNING_BRIEFING_AREAS) or [])
         new, old = event.data.get("new_state"), event.data.get("old_state")
         # a sensor coming back after a restart (from nothing or unavailable) isn't someone walking in
         if (not areas or new is None or new.state != "on" or old is None or old.state in ("on", "unavailable", "unknown")
                 or new.attributes.get("device_class") not in ("motion", "occupancy", "presence") or not self._morning_due(rt)):
             return
-        from .presence import area_of
+        from .presence import area_of, is_presence
 
+        if not is_presence(self.hass, new):
+            return
         area = area_of(self.hass, new.entity_id)
         if area not in areas:
             return
-        room = [s for s in rt.speech.usable(rt.options.get("speakers"), False) if area_of(self.hass, s) == area]
-        if not room:
-            return
-        self._morning_day = dt_util.now().date().isoformat()
-        self.hass.async_create_background_task(self._async_scheduled(source="briefing:up", targets=room[:1]),
-                                               "sentient_morning_briefing")
+        self._start_morning(rt, self._room_speaker(rt, area))
 
     @callback
     def _woke(self, event) -> None:
@@ -784,13 +847,14 @@ class Upkeep:
         rt = self._rt()
         if not event.data.get("morning", not event.data.get("asleep")) or rt is None:
             return
+        if rt.options.get(CONF_MORNING_BRIEFING_TRACKER):
+            return  # personal proximity only, not anonymous wake-up
         if not self._morning_due(rt) or rt.options.get(CONF_MORNING_BRIEFING_AREAS):
             return  # with rooms chosen, it waits for someone to come into one of them
         room = rt.speech.pick_speaker(False)[:1]  # busiest first: just the room they're in
         if not room or rt.speech.nobody_about:
             return  # can't tell where they are: the usual check after quiet hours will catch them
-        self._morning_day = dt_util.now().date().isoformat()
-        self.hass.async_create_background_task(self._async_scheduled(source="briefing:up", targets=room), "sentient_morning_briefing")
+        self._start_morning(rt, room)
 
     @callback
     def async_stop(self) -> None:
@@ -1004,20 +1068,19 @@ class Upkeep:
         if not rt.options.get(CONF_BRIEFINGS, True):
             return
         local = dt_util.as_local(now)
-        if (
-            rt.options.get(CONF_MORNING_BRIEFING)
-            and getattr(self, "_morning_day", None) != local.date().isoformat()
-            and 5 <= local.hour < 12
-            and dt_util.utcnow() - getattr(self, "_started", dt_util.utcnow()) > timedelta(minutes=10)
-            and not rt.speech.quiet_now()
-            and rt.tracker is not None
-            and rt.tracker.best_area() is not None
-            and (not (areas := rt.options.get(CONF_MORNING_BRIEFING_AREAS)) or rt.tracker.best_area() in areas)
-        ):
-            # the first sign of someone up and about after quiet hours
-            self._morning_day = local.date().isoformat()
-            self.hass.async_create_background_task(self._async_scheduled(), "sentient_morning_briefing")
-            return
+        if (self._morning_due(rt)
+                and dt_util.utcnow() - getattr(self, "_started", dt_util.utcnow()) > timedelta(minutes=10)):
+            if rt.options.get(CONF_MORNING_BRIEFING_TRACKER):
+                self._personal_morning(rt)
+                if self._morning_day == local.date().isoformat():
+                    return
+            elif rt.tracker is not None and (area := rt.tracker.best_area()):
+                areas = rt.options.get(CONF_MORNING_BRIEFING_AREAS) or []
+                if not areas or area in areas:
+                    room = self._room_speaker(rt, area)
+                    if room:
+                        self._start_morning(rt, room)
+                        return
         at = rt.options.get(CONF_BRIEFING_TIME)
         if not at:
             return
@@ -1027,9 +1090,10 @@ class Upkeep:
             return
         self.hass.async_create_background_task(self._async_scheduled(), "sentient_briefing")
 
-    async def _async_scheduled(self, source: str = "briefing", targets: list[str] | None = None) -> None:
+    async def _async_scheduled(self, source: str = "briefing", targets: list[str] | None = None,
+                               *, morning: bool = False) -> None:
         try:
-            await self.async_speak_briefing(source=source, targets=targets)
+            await self.async_speak_briefing(source=source, targets=targets, morning=morning)
         except HomeAssistantError as err:
             _LOGGER.debug("Scheduled briefing skipped: %s", err)
 
@@ -1135,13 +1199,29 @@ class Upkeep:
 
     # ----- briefing -------------------------------------------------------------
     async def async_speak_briefing(self, priority: str = "normal", source: str = "briefing",
-                                   targets: list[str] | None = None) -> dict[str, Any]:
+                                   targets: list[str] | None = None, *, morning: bool = False) -> dict[str, Any]:
         rt = self._rt()
         if not rt.options.get(CONF_BRIEFINGS, True):
             raise HomeAssistantError("Briefings are turned off in Sentient's settings")
         current = self._work_guard(rt)
         changed = {'spoken': False, 'reason': 'briefing_changed', 'message': '', 'speakers': []}
-        if not current():
+        def delivery_allowed(speaker: str) -> bool:
+            from .presence import area_of
+
+            if (not current() or not rt.options.get(CONF_MORNING_BRIEFING)
+                    or not 5 <= dt_util.now().hour < 12 or rt.speech.hushed() or rt.speech.guest_mode
+                    or (rt.speech.quiet_hours_now() and not rt.options.get(CONF_MORNING_BRIEFING_QUIET))
+                    or speaker not in (targets or []) or speaker not in rt.speech.usable(rt.options.get("speakers"), False)):
+                return False
+            state = self.hass.states.get(speaker)
+            if state is None or state.state in ("unknown", "unavailable"):
+                return False
+            if rt.options.get(CONF_MORNING_BRIEFING_TRACKER):
+                area = self._recipient_area(rt)
+                return area is not None and area_of(self.hass, speaker) == area
+            return True
+
+        if not current() or (morning and (not targets or not delivery_allowed(targets[0]))):
             return changed
         facts = await gather_briefing(self.hass, rt)
         if not current() or not rt.options.get(CONF_BRIEFINGS, True):
@@ -1227,7 +1307,7 @@ class Upkeep:
             except AIUnavailable as err:
                 _LOGGER.info("Briefing in plain words: %s", err)
                 text = None
-        if not current():
+        if not current() or (morning and not delivery_allowed(targets[0])):
             return changed
         if isinstance(text, dict):
             spoken_text, written_text = (str(text.get(key) or "").strip() for key in ("spoken", "written"))
@@ -1276,7 +1356,8 @@ class Upkeep:
             holding |= thought_ids
         try:
             result = await rt.speech.async_say(message, priority, targets, source=source,
-                                               **({"written": written} if written else {}))
+                                               **({"written": written} if written else {}),
+                                               **({"strict_targets": True, "speaker_allowed": delivery_allowed} if morning else {}))
         finally:
             if holding is not None:
                 holding -= thought_ids

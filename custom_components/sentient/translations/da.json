@@ -1118,7 +1118,8 @@
           "digest_time": "Daglig fordøjelse kl",
           "morning_briefing": "Briefing, når nogen er først ude",
           "morning_briefing_areas": "Briefinglokaler om morgenen",
-          "morning_briefing_quiet": "Morgenbriefing i stille timer"
+          "morning_briefing_quiet": "Morgenbriefing i stille timer",
+          "morning_briefing_tracker": "Sporingsenhed for modtager af morgenbriefing"
         },
         "data_description": {
           "briefings": "Fra slår knappen, stemmeværktøjet og tjenesten fra.",
@@ -1130,7 +1131,8 @@
           "digest_time": "Valgfrit: en gang om dagen opsummerer AI tidslinjen i et par sætninger. Det går på tidslinjen (og til telefoner, hvis valgt). Ikke talt.",
           "morning_briefing": "En gang om dagen før middag, er der nogen i lokalet, så snart huset ser dem oppe at køre (eller, uden det, første gang nogen flytter efter stille timers slutning).",
           "morning_briefing_areas": "Valgfrit: Giv det kun første gang, nogen kommer ind i et af disse rum om morgenen, på det rums højttaler — stå op, vask og klæd dig på, og hør det derefter i køkkenet eller stuen. Tomme: hvor end de er.",
-          "morning_briefing_quiet": "Slukket: nogen, der er på farten, inden de stille timer slutter, får briefingen, når de er overstået, første gang de ses i bevægelse (i morgenbriefinglokalerne, hvis det vælges), og alt, der opbevares natten over, bliver foldet ind i det. On: den gives, så snart de bliver set op, selv i stille timer, på netop det rums højttaler."
+          "morning_briefing_quiet": "Slukket: nogen, der er på farten, inden de stille timer slutter, får briefingen, når de er overstået, første gang de ses i bevægelse (i morgenbriefinglokalerne, hvis det vælges), og alt, der opbevares natten over, bliver foldet ind i det. On: den gives, så snart de bliver set op, selv i stille timer, på netop det rums højttaler.",
+          "morning_briefing_tracker": "Valgfrit: vælg den tiltænkte modtagers konfigurerede rumtracker. Den automatiske morgenbriefing venter på en nylig trackerrapport og aktivitet i samme rum (og et valgt morgenbriefingrum, hvis angivet). Dette angiver telefonen eller mærket, ikke bevis på hvem der er til stede. Tomt: den sædvanlige briefing for husstanden."
         }
       }
     },

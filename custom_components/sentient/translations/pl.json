@@ -1118,7 +1118,8 @@
           "digest_time": "Codzienne streszczenie o",
           "morning_briefing": "Podsumowanie, gdy ktoś pierwszy wstanie",
           "morning_briefing_areas": "Pokoje porannego podsumowania",
-          "morning_briefing_quiet": "Poranne podsumowanie w godzinach ciszy"
+          "morning_briefing_quiet": "Poranne podsumowanie w godzinach ciszy",
+          "morning_briefing_tracker": "Lokalizator odbiorcy porannego podsumowania"
         },
         "data_description": {
           "briefings": "Wył. wyłącza przycisk, narzędzie głosowe i usługę.",
@@ -1130,7 +1131,8 @@
           "digest_time": "Opcjonalnie: raz dziennie AI streszcza oś czasu w kilku zdaniach. Trafia na oś czasu (i na telefony, jeśli wybrano). Nie mówione.",
           "morning_briefing": "Raz dziennie przed południem, w pokoju, w którym ktoś jest, gdy tylko dom zauważy, że wstał (albo, bez tego, gdy ktoś pierwszy raz ruszy się po końcu godzin ciszy).",
           "morning_briefing_areas": "Opcjonalnie: podawaj je tylko wtedy, gdy ktoś rano pierwszy raz wejdzie do jednego z tych pokoi, na głośniku tego pokoju — wstań, umyj się i ubierz, a potem posłuchaj w kuchni lub salonie. Puste: tam, gdzie są.",
-          "morning_briefing_quiet": "Wył.: ktoś, kto wstał przed końcem godzin ciszy, dostaje podsumowanie po ich zakończeniu, przy pierwszym zauważonym ruchu (w pokojach porannego podsumowania, jeśli wybrano), a wszystko zachowane w nocy jest do niego dołączane. Wł.: jest podawane, gdy tylko ktoś zostanie zauważony na nogach, nawet w godzinach ciszy, tylko na głośniku tego pokoju."
+          "morning_briefing_quiet": "Wył.: ktoś, kto wstał przed końcem godzin ciszy, dostaje podsumowanie po ich zakończeniu, przy pierwszym zauważonym ruchu (w pokojach porannego podsumowania, jeśli wybrano), a wszystko zachowane w nocy jest do niego dołączane. Wł.: jest podawane, gdy tylko ktoś zostanie zauważony na nogach, nawet w godzinach ciszy, tylko na głośniku tego pokoju.",
+          "morning_briefing_tracker": "Opcjonalnie: wybierz skonfigurowany lokalizator pomieszczenia dla zamierzonego odbiorcy. Automatyczne poranne podsumowanie czeka na aktualny raport lokalizatora i aktywność w tym samym pomieszczeniu (które musi być również wybranym pomieszczeniem porannego podsumowania, jeśli je ustawiono). Wskazuje to telefon lub znacznik, nie dowodzi obecności konkretnej osoby. Puste: zwykłe podsumowanie dla domowników."
         }
       }
     },

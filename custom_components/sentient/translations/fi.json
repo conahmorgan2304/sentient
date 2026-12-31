@@ -1118,7 +1118,8 @@
           "digest_time": "Päivittäinen tiivistelmä klo",
           "morning_briefing": "Tiedotustilaisuus, kun joku on ensimmäisenä paikalla",
           "morning_briefing_areas": "Aamun tiedotushuoneet",
-          "morning_briefing_quiet": "Aamutiedotus hiljaisina tunteina"
+          "morning_briefing_quiet": "Aamutiedotus hiljaisina tunteina",
+          "morning_briefing_tracker": "Aamukatsauksen vastaanottajan seurantalaite"
         },
         "data_description": {
           "briefings": "Off sammuttaa painikkeen, äänityökalun ja palvelun.",
@@ -1130,7 +1131,8 @@
           "digest_time": "Valinnainen: kerran päivässä tekoäly tiivistää aikajanan muutamaan lauseeseen. Se menee aikajanalle (ja puhelimiin, jos valitaan). Ei puhuttu.",
           "morning_briefing": "Kerran päivässä ennen puoltapäivää, huoneessa joku, heti kun talo näkee hänet ylös ja ympäri (tai ilman sitä, ensimmäinen kerta kun joku muuttaa hiljaisten tuntien päätyttyä).",
           "morning_briefing_areas": "Valinnainen: anna se vain ensimmäisen kerran, kun joku tulee johonkin näistä huoneista aamulla, huoneen kaiuttimesta — nouse ylös, peseydy ja pukeudu ja kuule se sitten keittiössä tai olohuoneessa. Tyhjä: missä ne ovatkaan.",
-          "morning_briefing_quiet": "Pois päältä: joku ylhäällä ennen hiljaisten tuntien päättymistä saa tiedotuksen, kun se on ohi, kun hänet nähdään ensimmäistä kertaa liikkeessä (aamun tiedotushuoneissa, jos se on valittu), ja kaikki yön yli pidetyt taitetaan siihen. Päällä: se annetaan heti, kun ne näkyvät, jopa hiljaisina aikoina, vain huoneen kaiuttimesta."
+          "morning_briefing_quiet": "Pois päältä: joku ylhäällä ennen hiljaisten tuntien päättymistä saa tiedotuksen, kun se on ohi, kun hänet nähdään ensimmäistä kertaa liikkeessä (aamun tiedotushuoneissa, jos se on valittu), ja kaikki yön yli pidetyt taitetaan siihen. Päällä: se annetaan heti, kun ne näkyvät, jopa hiljaisina aikoina, vain huoneen kaiuttimesta.",
+          "morning_briefing_tracker": "Valinnainen: valitse tarkoitetun vastaanottajan määritetty huoneseurantalaite. Automaattinen aamukatsaus odottaa tuoretta seurantaraporttia ja toimintaa samassa huoneessa (jonka tulee myös olla valittu aamukatsaushuone, jos sellaisia on määritetty). Tämä ilmaisee puhelimen tai tunnisteen sijainnin, ei todista kuka on paikalla. Tyhjä: tavallinen kotitalouden katsaus."
         }
       }
     },

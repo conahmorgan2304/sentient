@@ -1118,7 +1118,8 @@
           "digest_time": "Síntese diária às",
           "morning_briefing": "Resumo quando alguém se levanta primeiro",
           "morning_briefing_areas": "Divisões do resumo da manhã",
-          "morning_briefing_quiet": "Resumo da manhã nas horas de silêncio"
+          "morning_briefing_quiet": "Resumo da manhã nas horas de silêncio",
+          "morning_briefing_tracker": "Localizador do destinatário do briefing matinal"
         },
         "data_description": {
           "briefings": "Desligado desliga o botão, a ferramenta de voz e o serviço.",
@@ -1130,7 +1131,8 @@
           "digest_time": "Opcional: uma vez por dia a IA resume a cronologia em poucas frases. Vai para a cronologia (e para os telemóveis, se escolhidos). Não é dito.",
           "morning_briefing": "Uma vez por dia antes do meio-dia, na divisão onde alguém está, assim que a casa o vê a pé (ou, sem isso, a primeira vez que alguém se mexe depois de acabarem as horas de silêncio).",
           "morning_briefing_areas": "Opcional: só o dar a primeira vez que alguém entra de manhã numa destas divisões, na coluna dessa divisão — levanta-te, lava-te e veste-te, e depois ouve-o na cozinha ou na sala. Vazio: onde quer que esteja.",
-          "morning_briefing_quiet": "Desligado: quem está a pé antes de acabarem as horas de silêncio recebe o resumo quando acabam, a primeira vez que é visto a mexer-se (nas divisões do resumo da manhã, se escolhidas), e tudo o que ficou retido durante a noite é incluído. Ligado: é dado assim que é visto a pé, mesmo nas horas de silêncio, só na coluna dessa divisão."
+          "morning_briefing_quiet": "Desligado: quem está a pé antes de acabarem as horas de silêncio recebe o resumo quando acabam, a primeira vez que é visto a mexer-se (nas divisões do resumo da manhã, se escolhidas), e tudo o que ficou retido durante a noite é incluído. Ligado: é dado assim que é visto a pé, mesmo nas horas de silêncio, só na coluna dessa divisão.",
+          "morning_briefing_tracker": "Opcional: escolha o localizador de divisão configurado para o destinatário pretendido. O briefing matinal automático aguarda um relatório recente do localizador e atividade na mesma divisão (que também deve ser uma das divisões escolhidas para o briefing, se definidas). Isto indica o telemóvel ou a etiqueta, não prova quem está presente. Vazio: o briefing habitual da casa."
         }
       }
     },

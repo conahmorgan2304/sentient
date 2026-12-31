@@ -1118,7 +1118,8 @@
           "digest_time": "Dagelijks overzicht om",
           "morning_briefing": "Samenvatting als iemand als eerste op is",
           "morning_briefing_areas": "Kamers voor de ochtendsamenvatting",
-          "morning_briefing_quiet": "Ochtendsamenvatting tijdens stille uren"
+          "morning_briefing_quiet": "Ochtendsamenvatting tijdens stille uren",
+          "morning_briefing_tracker": "Tracker voor ontvanger van de ochtendbriefing"
         },
         "data_description": {
           "briefings": "Uit zet de knop, de spraaktool en de dienst uit.",
@@ -1130,7 +1131,8 @@
           "digest_time": "Optioneel: één keer per dag vat de AI de tijdlijn in een paar zinnen samen. Dat gaat naar de tijdlijn (en naar telefoons, indien gekozen). Niet uitgesproken.",
           "morning_briefing": "Eén keer per dag vóór de middag, in de kamer waar iemand is, zodra het huis ziet dat die op is (of, zonder dat, de eerste keer dat iemand beweegt nadat de stille uren voorbij zijn).",
           "morning_briefing_areas": "Optioneel: alleen geven de eerste keer dat iemand 's ochtends een van deze kamers binnenkomt, op de speaker van die kamer — opstaan, wassen en aankleden, en het dan in de keuken of woonkamer horen. Leeg: waar ze ook zijn.",
-          "morning_briefing_quiet": "Uit: iemand die op is voordat de stille uren voorbij zijn, krijgt de samenvatting zodra ze voorbij zijn, de eerste keer dat die in beweging wordt gezien (in de kamers voor de ochtendsamenvatting, indien gekozen), en alles wat 's nachts is bewaard, wordt erin verwerkt. Aan: die wordt gegeven zodra iemand op wordt gezien, zelfs tijdens stille uren, alleen op de speaker van die kamer."
+          "morning_briefing_quiet": "Uit: iemand die op is voordat de stille uren voorbij zijn, krijgt de samenvatting zodra ze voorbij zijn, de eerste keer dat die in beweging wordt gezien (in de kamers voor de ochtendsamenvatting, indien gekozen), en alles wat 's nachts is bewaard, wordt erin verwerkt. Aan: die wordt gegeven zodra iemand op wordt gezien, zelfs tijdens stille uren, alleen op de speaker van die kamer.",
+          "morning_briefing_tracker": "Optioneel: kies de ingestelde kamertracker van de beoogde ontvanger. De automatische ochtendbriefing wacht op een recent trackerrapport en activiteit in dezelfde kamer (die ook een gekozen ochtendbriefingkamer moet zijn, als die zijn ingesteld). Dit geeft de telefoon of tag aan, geen bewijs van wie aanwezig is. Leeg: de gebruikelijke briefing voor het huishouden."
         }
       }
     },

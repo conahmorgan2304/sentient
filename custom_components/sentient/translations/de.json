@@ -1118,7 +1118,8 @@
           "digest_time": "Täglicher Überblick um",
           "morning_briefing": "Zusammenfassung, wenn jemand als Erstes wach ist",
           "morning_briefing_areas": "Räume für das Morgenzusammenfassung",
-          "morning_briefing_quiet": "Morgenzusammenfassung in Ruhezeiten"
+          "morning_briefing_quiet": "Morgenzusammenfassung in Ruhezeiten",
+          "morning_briefing_tracker": "Tracker für den Empfänger der Morgenübersicht"
         },
         "data_description": {
           "briefings": "Aus schaltet die Schaltfläche, das Sprachwerkzeug und den Dienst aus.",
@@ -1130,7 +1131,8 @@
           "digest_time": "Optional: Einmal am Tag fasst die KI die Zeitleiste in ein paar Sätzen zusammen. Das kommt auf die Zeitleiste (und an die Handys, falls gewählt). Nicht gesprochen.",
           "morning_briefing": "Einmal am Tag vor Mittag, in dem Raum, in dem jemand ist, sobald das Haus sieht, dass er auf den Beinen ist (oder, ohne das, beim ersten Mal, wenn sich nach dem Ende der Ruhezeiten jemand bewegt).",
           "morning_briefing_areas": "Optional: nur geben, wenn morgens zum ersten Mal jemand einen dieser Räume betritt, auf dem Lautsprecher dieses Raums — aufstehen, waschen und anziehen, dann in der Küche oder im Wohnzimmer hören. Leer: wo immer sie sind.",
-          "morning_briefing_quiet": "Aus: Wer vor dem Ende der Ruhezeiten auf ist, bekommt die Zusammenfassung, sobald sie vorbei sind, beim ersten Mal, wenn er in Bewegung gesehen wird (in den Räumen für das Morgenzusammenfassung, falls gewählt), und alles über Nacht Zurückgehaltene wird eingefügt. An: Sie wird gegeben, sobald er wach gesehen wird, sogar in Ruhezeiten, nur auf dem Lautsprecher dieses Raums."
+          "morning_briefing_quiet": "Aus: Wer vor dem Ende der Ruhezeiten auf ist, bekommt die Zusammenfassung, sobald sie vorbei sind, beim ersten Mal, wenn er in Bewegung gesehen wird (in den Räumen für das Morgenzusammenfassung, falls gewählt), und alles über Nacht Zurückgehaltene wird eingefügt. An: Sie wird gegeben, sobald er wach gesehen wird, sogar in Ruhezeiten, nur auf dem Lautsprecher dieses Raums.",
+          "morning_briefing_tracker": "Optional: Wähle den konfigurierten Raumtracker für den vorgesehenen Empfänger. Die automatische Morgenübersicht wartet auf eine aktuelle Trackermeldung und Aktivität im selben Raum (der auch ein gewählter Raum für die Morgenübersicht sein muss, falls solche Räume festgelegt sind). Dies weist auf das Telefon oder den Tag hin, ist aber kein Nachweis, wer anwesend ist. Leer: die übliche Übersicht für den Haushalt."
         }
       }
     },

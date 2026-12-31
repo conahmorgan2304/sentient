@@ -1118,7 +1118,8 @@
           "digest_time": "Denní přehled v",
           "morning_briefing": "Briefing, když je někdo první",
           "morning_briefing_areas": "Ranní instruktážní místnosti",
-          "morning_briefing_quiet": "Ranní briefing v klidných hodinách"
+          "morning_briefing_quiet": "Ranní briefing v klidných hodinách",
+          "morning_briefing_tracker": "Sledovací entita příjemce ranního přehledu"
         },
         "data_description": {
           "briefings": "Vypnuto vypne tlačítko, hlasový nástroj a službu.",
@@ -1130,7 +1131,8 @@
           "digest_time": "Volitelné: jednou denně AI shrne časovou osu do několika vět. Přejde na časovou osu (a na telefony, pokud je vybrán). Nemluveno.",
           "morning_briefing": "Jednou denně před polednem je někdo v místnosti, jakmile ho dům uvidí vzhůru a kolem (nebo bez toho, když se někdo poprvé stěhuje po skončení klidných hodin).",
           "morning_briefing_areas": "Volitelné: dejte to pouze tehdy, když někdo přijde ráno do jedné z těchto místností, na reproduktor v této místnosti — vstaňte, umyjte se a oblékněte, pak si to poslechněte v kuchyni nebo v obývacím pokoji. Prázdné: ať jsou kdekoli.",
-          "morning_briefing_quiet": "Vypnuto: někdo, kdo je vzhůru, než skončí klidná hodina, dostane instruktáž, jakmile skončí, když je poprvé spatřen v pohybu (v ranních zasedacích místnostech, je-li vybráno), a vše, co bylo přes noc uloženo, se do něj složí. Zapnuto: je dáno, jakmile jsou vidět, dokonce i v tichých hodinách, pouze z reproduktoru v dané místnosti."
+          "morning_briefing_quiet": "Vypnuto: někdo, kdo je vzhůru, než skončí klidná hodina, dostane instruktáž, jakmile skončí, když je poprvé spatřen v pohybu (v ranních zasedacích místnostech, je-li vybráno), a vše, co bylo přes noc uloženo, se do něj složí. Zapnuto: je dáno, jakmile jsou vidět, dokonce i v tichých hodinách, pouze z reproduktoru v dané místnosti.",
+          "morning_briefing_tracker": "Volitelné: vyberte nakonfigurovanou sledovací entitu polohy zamýšleného příjemce v místnosti. Automatický ranní přehled počká na aktuální hlášení sledovací entity a aktivitu ve stejné místnosti (a pokud jsou zvoleny místnosti pro ranní přehled, musí být tato místnost mezi nimi). Ukazuje to polohu telefonu nebo štítku, nikoli důkaz přítomnosti konkrétní osoby. Prázdné: obvyklý přehled pro domácnost."
         }
       }
     },
