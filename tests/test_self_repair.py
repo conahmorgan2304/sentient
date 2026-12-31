@@ -408,3 +408,89 @@ async def test_device_proof_requires_further_readings_from_all_recovered_devices
         await _qualify(hass, freezer)
     assert repair.summary()["qualified_recoveries"] == int(late == "all_fresh")
     assert repair.summary()["qualification_pending"] == 0
+
+
+@pytest.mark.parametrize("evidence", ["primary", "link", "mixed", "single"])
+async def test_real_health_group_and_repair_use_the_decisive_integration(hass, freezer, evidence):
+    """Shared device records must not turn another integration's reading into a restart suggestion."""
+    rt = (await _setup(hass)).runtime_data
+    entries = [MockConfigEntry(domain=f"source_{i}", title=f"Source {i}", state=ConfigEntryState.LOADED)
+               for i in range(2)]
+    for entry in entries:
+        entry.add_to_hass(hass)
+        entry.supports_unload = True
+    devices, entities = dr.async_get(hass), er.async_get(hass)
+    device_ids, main_ids, signal_ids = [], [], []
+    expected_entry = None
+    for i in range(3):
+        identifier = {("shared", str(i))}
+        device = devices.async_get_or_create(config_entry_id=entries[0].entry_id, identifiers=identifier,
+                                             name=f"Shared device {i}")
+        if evidence == "single":
+            correct, wrong = entries
+        else:
+            shared = devices.async_get_or_create(config_entry_id=entries[1].entry_id, identifiers=identifier)
+            assert shared.id == device.id
+            device = shared
+            if getattr(device, "config_entries", None) is not None:
+                assert device.config_entries == {entry.entry_id for entry in entries}
+            # Make the baseline's arbitrary device association the healthy integration
+            # regardless of registry set order on this Home Assistant version.
+            arbitrary = getattr(device, "config_entry_id", None) or next(iter(device.config_entries))
+            wrong = next(entry for entry in entries if entry.entry_id == arbitrary)
+            correct = next(entry for entry in entries if entry.entry_id != arbitrary)
+        assert expected_entry in (None, correct)
+        expected_entry = correct
+        device_ids.append(device.id)
+        if evidence == "link":
+            main = entities.async_get_or_create("switch", wrong.domain, f"main{i}", config_entry=wrong,
+                                                 device_id=device.id)
+            hass.states.async_set(main.entity_id, "on")
+            link = entities.async_get_or_create("binary_sensor", correct.domain, f"link{i}", config_entry=correct,
+                                                 device_id=device.id, entity_category=er.EntityCategory.DIAGNOSTIC)
+            hass.states.async_set(link.entity_id, "off", {"device_class": "connectivity"})
+            signal_ids.append(link.entity_id)
+        else:
+            main = entities.async_get_or_create("switch", correct.domain, f"main{i}", config_entry=correct,
+                                                 device_id=device.id)
+            hass.states.async_set(main.entity_id, "unavailable")
+            main_ids.append(main.entity_id)
+            signal_ids.append(main.entity_id)
+            if evidence == "mixed":
+                other = entities.async_get_or_create("light", wrong.domain, f"other{i}", config_entry=wrong,
+                                                      device_id=device.id)
+                hass.states.async_set(other.entity_id, "unavailable")
+                main_ids.append(other.entity_id)
+            elif evidence != "single":
+                sensor = entities.async_get_or_create("sensor", wrong.domain, f"other{i}", config_entry=wrong,
+                                                       device_id=device.id, entity_category=er.EntityCategory.DIAGNOSTIC)
+                hass.states.async_set(sensor.entity_id, "20")
+
+    freezer.tick(timedelta(hours=1))
+    for eid in main_ids:
+        rt.health._checked[eid] = dt_util.utcnow()  # already checked real previous history
+        rt.health._never.pop(eid, None)
+    offline = [i for i in rt.health.async_check() if i["kind"] == "offline"]
+    assert {i["device_id"] for i in offline} == set(device_ids)
+    rt.self_repair.look_at_integrations()
+    freezer.tick(timedelta(minutes=40))
+    rt.self_repair.look_at_integrations()
+    ideas = [i for i in rt.ideas.open if i["kind"] == "repair_reload"]
+    if evidence == "mixed":
+        assert not ideas
+        assert not any(i.get("why") for i in offline)
+        assert rt.self_repair.faults() == {}
+    else:
+        assert len(ideas) == 1
+        assert ideas[0]["data"]["entry_id"] == expected_entry.entry_id
+        assert all(expected_entry.title in i.get("why", "") for i in offline)
+        assert set(ideas[0]["data"]["devices"]) == set(device_ids)
+        # The devices recover after the health report, but before approval.
+        # Stale health metadata must not cause even an approved restart.
+        for eid in signal_ids:
+            hass.states.async_set(eid, "on", dict(hass.states.get(eid).attributes))
+        assert any(i["kind"] == "offline" for i in rt.health.all_issues)
+        assert not rt.self_repair.faults()
+        with patch.object(hass.config_entries, "async_reload", AsyncMock()) as reload:
+            await rt.ideas.async_answer(ideas[0]["id"], True)
+            reload.assert_not_awaited()

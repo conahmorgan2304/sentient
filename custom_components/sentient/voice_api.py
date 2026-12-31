@@ -212,7 +212,7 @@ class IncidentsTool(_Tool):
     async def async_call(self, hass, tool_input, llm_context):
         from homeassistant.util import dt as dt_util
 
-        from .incidents import public_evidence
+        from .incidents import linked_incident_evidence
         from .security_coverage import describe_coverage, readable_evidence
 
         rt = _runtime(hass)
@@ -225,20 +225,16 @@ class IncidentsTool(_Tool):
         stamp = rt.security_events.stamp()
         incidents._prune()
         query = tool_input.tool_args.get('query', '').lower().strip()
-        reports = []
+        reports, readable_rows = [], []
         for item in list(incidents.items):
             evidence = await readable_evidence(hass, llm_context, item['evidence'])
             if not evidence or (query and not any(query in f"{row['source']} {row['text']}".lower() for row in evidence)):
                 continue
-            start = dt_util.parse_datetime(evidence[0]['time'])
-            sequence = [dict(public_evidence(row),
-                             seconds_from_first_observation=round((dt_util.parse_datetime(row['time']) - start).total_seconds(), 1))
-                        for row in evidence]
             from .incident_reasoning import assess_incident
 
             report = {'id': item['id'], 'start': evidence[0]['time'], 'end': evidence[-1]['time'],
                       'sources': list(dict.fromkeys(row['source'] for row in evidence)),
-                      'evidence': sequence, 'link': item['link'],
+                      'link': item['link'],
                       # Assess only the evidence authorised for this voice request.
                       'assessment': assess_incident({'evidence': evidence})}
             # the stage the house is told: the cognitive core's when it has earned it, else the usual rules'
@@ -249,10 +245,20 @@ class IncidentsTool(_Tool):
             if coverage:
                 report['coverage'] = coverage
             reports.append(report)
+            readable_rows.append(evidence)
             if len(reports) == 8:
                 break
         if stamp != rt.security_events.stamp() or not incidents.enabled:
             return {'error': 'Security context changed; ask again'}
+        # Resolve links only after the final awaited permission/coverage reads, not an earlier snapshot
+        # of the detector index. An expired or unrelated clip ID is not evidence the model may look up.
+        clipwatch = incidents.clipwatch
+        unbound = clipwatch.legacy_unbound_incident_keys() if clipwatch is not None else set()
+        for report, rows in zip(reports, readable_rows):
+            start = dt_util.parse_datetime(rows[0]['time'])
+            report['evidence'] = [dict(row, seconds_from_first_observation=round(
+                (dt_util.parse_datetime(row['time']) - start).total_seconds(), 1))
+                for row, _ in linked_incident_evidence(rt.security_events, rows, unbound)]
         return {'incidents': reports}
 
 

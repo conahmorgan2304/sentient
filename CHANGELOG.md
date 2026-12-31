@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.45.2
+
+- **Voice follow-ups:** bind replies to the current question, withdraw superseded, declined and cancelled offers, and preserve genuine confirmations on the same satellite.
+- **Local health summary:** render exact recorded health-only changes deterministically when complete evidence supports them, without an extra AI task.
+- **Fault attribution:** use the actual offline entity source; decline mixed or ambiguous integration restarts and recheck recovery before repair.
+- **Security and Timeline:** only attach camera detection links when exact source and time evidence agree, including read-only voice incidents; withdraw links when coverage is revoked.
+- **3D house:** stale camera frames downgrade to area evidence, and room motion highlights the room rather than inventing a person’s position.
+
 ## 2.45.1
 
 - **Voice cost:** omit irrelevant device snapshots and routine tooling only for already approved self-contained compact chat; preserve complex tool capability and standing rules.

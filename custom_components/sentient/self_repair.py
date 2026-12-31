@@ -189,14 +189,15 @@ class SelfRepair:
         """Config entry -> its devices that House health has offline (cleared ones too: they're still offline)."""
         rt = self._rt()
         health = getattr(rt, "health", None) if rt is not None else None
-        devs = dr.async_get(self.hass)
         out: dict[str, list[str]] = {}
         for issue in (health.all_issues if health is not None else []):
-            if issue.get("kind") != "offline" or (device := devs.async_get(issue.get("device_id") or "")) is None:
+            if issue.get("kind") != "offline" or not (device_id := issue.get("device_id")):
                 continue
-            entry_id = getattr(device, "config_entry_id", None) or next(iter(device.config_entries), None)
-            if entry_id:
-                out.setdefault(entry_id, []).append(device.id)
+            # Health has already identified the precise source of the outage;
+            # reject a stale or ambiguous receipt rather than guessing a
+            # different integration from a shared device's registry entry.
+            if entry_id := health.offline_source(device_id):
+                out.setdefault(entry_id, []).append(device_id)
         return out
 
     def faults(self) -> dict[str, dict[str, Any]]:

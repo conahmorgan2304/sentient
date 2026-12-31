@@ -2781,5 +2781,6 @@
  "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "로컬 AI가 더 많은 작업을 연습하고, 음성은 불필요한 재시도를 피하며, 개인 기억과 카메라 기록은 보호되고, 3D 집에서 물건을 더 쉽게 찾을 수 있습니다.",
  "Identical household memories are tidied locally, uncertain matches are reviewed, and camera descriptions respect the exact requested time window.": "동일한 가정 기억은 로컬에서 정리되고, 불확실한 일치는 검토되며, 카메라 설명은 정확히 요청된 시간 범위를 따릅니다.",
  "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "후속 측정은 로컬에서 처리되고, Reflexes는 잘못된 대상을 거부하며, 로컬 AI는 적격 비교를 안전하게 대기시키고, 불규칙한 정원은 더 빠르게 구성됩니다.",
- "Small talk uses less context, memory ranking respects privacy, camera and announcement evidence is checked more precisely, and objects can span joined level garden sections.": "일상 대화에는 더 적은 컨텍스트가 사용되고, 기억 순위는 개인정보를 보호하며, 카메라와 안내 근거를 더 정확히 확인하고, 같은 높이로 연결된 정원 구역에 걸쳐 물건을 놓을 수 있습니다."
+ "Small talk uses less context, memory ranking respects privacy, camera and announcement evidence is checked more precisely, and objects can span joined level garden sections.": "일상 대화에는 더 적은 컨텍스트가 사용되고, 기억 순위는 개인정보를 보호하며, 카메라와 안내 근거를 더 정확히 확인하고, 같은 높이로 연결된 정원 구역에 걸쳐 물건을 놓을 수 있습니다.",
+ "Follow-up replies, fault sources and camera links are checked more carefully, health summaries can stay local, and the 3D house shows activity without guessing positions.": "후속 응답, 오류의 출처, 카메라 링크를 더 신중하게 확인하고, 상태 요약은 로컬에서 처리할 수 있으며, 3D 집은 위치를 추측하지 않고 활동을 표시합니다."
 }

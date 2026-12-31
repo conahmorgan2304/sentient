@@ -2,6 +2,8 @@
 
 from datetime import timedelta
 
+import pytest
+
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import llm
 from homeassistant.setup import async_setup_component
@@ -395,3 +397,85 @@ async def test_camera_forensics_timeline_candidate_stays_distinct_and_wrong_came
     await ws.send_json({"id": 2, **request})
     result = (await ws.receive_json())["result"]
     assert result["camera_evidence"] == []
+
+
+@pytest.mark.parametrize("genuine", [False, True])
+async def test_incident_replay_does_not_revive_grouped_legacy_clip_link(hass, hass_ws_client, tmp_path, aioclient_mock, genuine):
+    from custom_components.sentient.frigate_source import camera_source, origin
+    from tests.test_clipwatch import _setup, WATCH, URL
+    from tests.test_security_events import event
+
+    aioclient_mock.get(f"{URL}/api/config", json={"cameras": {"gate": {"zones": {}}}})
+    hass.states.async_set("camera.gate", "idle")
+    entry = await _setup(hass, tmp_path, **WATCH, security_event_evidence=True)
+    rt = entry.runtime_data
+    when = dt_util.utcnow() - timedelta(seconds=20)
+    raw = event(id="ev1", camera="gate", start_time=when.timestamp(), end_time=when.timestamp() + 10)
+    rt.security_events.ingest(raw)  # incident evidence is not yet enabled
+    rt.incidents.options["security_incidents"] = True
+    rt.clipwatch.items = [{"camera": "gate", "time": when.isoformat(), "event": "ev1",
+                          "summary": "A grouped review.", "event_bound": False,
+                          "origin": origin(camera_source(hass, "camera.gate"))}]
+    incident = rt.incidents.add("camera.gate", "A grouped review.", "clip", evidence="inferred",
+                                when=when, event_id="ev1")
+    if genuine:
+        rt.incidents.add("camera.gate", "Frigate reported person", "event", when=when, event_id="ev1")
+    before = [dict(e) for e in incident["evidence"]]
+    shown = rt.incidents.recent()[0]["evidence"]
+    assert next(row for row in shown if row["kind"] == "clip")["event_id"] is None
+    ws = await hass_ws_client(hass)
+    await ws.send_json({"id": 1, "type": "sentient/timeline/context", "incident_id": incident["id"]})
+    response = await ws.receive_json()
+    assert response["success"], response
+    result = response["result"]
+    assert [row["text"] for row in result["evidence"]] == [row["text"] for row in before]
+    assert len(result["camera_evidence"]) == int(genuine)
+    assert incident["evidence"] == before
+
+
+@pytest.mark.parametrize("anchor", ["incident", "incident_nearby", "timeline", "clip_only"])
+async def test_replay_does_not_link_reused_event_id_at_different_time(hass, hass_ws_client, anchor):
+    from tests.test_phase3 import _setup
+    from tests.test_security_events import event
+
+    hass.states.async_set("camera.garden", "idle")
+    entry = await _setup(hass, security_incidents=True, security_event_evidence=True,
+                         clip_cameras=["camera.garden"])
+    rt = entry.runtime_data
+    now = dt_util.utcnow()
+    old = now - timedelta(hours=2)
+    first = event(id="reused", start_time=old.timestamp(), end_time=old.timestamp() + 10)
+    if anchor == "clip_only":
+        rt.incidents.options["security_incidents"] = False
+    rt.security_events.ingest(first)
+    if anchor == "clip_only":
+        rt.incidents.options["security_incidents"] = True
+        rt.incidents.add("camera.garden", "An inferred clip note", "clip", evidence="inferred",
+                         when=old, event_id="reused")
+    incident = next(i for i in rt.incidents.items if any(e.get("event_id") == "reused" for e in i["evidence"]))
+    if anchor == "incident_nearby":
+        rt.incidents.add("camera.garden", "An inferred clip note", "clip", evidence="inferred",
+                         when=old, event_id="reused")  # the weaker link cannot override the exact observed start
+    item = {"time": (old + timedelta(seconds=5)).isoformat(), "kind": "security", "text": "Old sensor report",
+            "event_id": "reused", "event_link": "camera/time candidate", "camera": "camera.garden"}
+    rt.timeline.items.append(item)
+    ws = await hass_ws_client(hass)
+    request = {"type": "sentient/timeline/context", **({"incident_id": incident["id"]} if anchor != "timeline"
+               else {"item_time": item["time"]})}
+    await ws.send_json({"id": 1, **request})
+    before = (await ws.receive_json())["result"]
+    assert len(before["camera_evidence"]) == 1
+    # The bounded detector index can evict a row while the longer incident/Timeline store still retains its receipt.
+    # A new tracked object on the same camera which reuses the ID must not be attached to the old record.
+    del rt.security_events.items["reused"]
+    replacement = old + timedelta(seconds=30) if anchor in ("incident_nearby", "clip_only") else now - timedelta(seconds=20)
+    if anchor == "clip_only":
+        rt.incidents.options["security_incidents"] = False  # only replace the retained detector index
+    rt.security_events.ingest(event(id="reused", start_time=replacement.timestamp(), end_time=replacement.timestamp() + 10))
+    if anchor == "clip_only":
+        rt.incidents.options["security_incidents"] = True
+    await ws.send_json({"id": 2, **request})
+    after = (await ws.receive_json())["result"]
+    assert after["camera_evidence"] == []
+    assert after["evidence"] == before["evidence"]
+    assert after["anchor_start"] == before["anchor_start"]

@@ -1526,6 +1526,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                                and "local_composition" in (scoped_session.pending or {}))
         if explicit:
             getattr(speech, "_questions", {}).pop(user_input.satellite_id or "", None)
+            getattr(speech, "_asked", {}).pop(user_input.satellite_id or "", None)
         elif (not (synthetic or cautious or changed_speaker or pending_composition)
               and not (scoped_session and (scoped_session.pending or {}).get("announcement_routing"))
               and take is not None and (said := await take(user_input.satellite_id, user_input.text or ""))):
@@ -2118,6 +2119,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                 rt.alarm_confirmations.pop(key, None)
         if speech := getattr(rt, "speech", None):
             speech._questions.pop(user_input.satellite_id or "", None)
+            getattr(speech, "_asked", {}).pop(user_input.satellite_id or "", None)
         self._carry.pop((user_input.device_id, user_input.satellite_id, user_input.context.user_id), None)
 
     async def _recoverable_turn(self, user_input):

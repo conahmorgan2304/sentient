@@ -2192,10 +2192,10 @@ test("somebody outside stands where the camera saw them, on this floor of the ga
   await person(page, "a", "camera.back", [.7, 1]);   // the feet are below the picture
   await page.waitForFunction(() => card._house.inspect().people.areas.length === 1);
   assert.deepEqual((await people()).spots, []);
-  await person(page, "a", "camera.back", COMING[2]);
+  await person(page, "a", "camera.back", COMING[2].slice(0,2));
   const spot = (await one(1)).spots[0].p;
   if (process.env.SHOTS) for (const [name, look] of [["live-shut", ""], ["live-garden", "[data-look=yard]"], ["live-watch", "[data-lens-to=watch]"]]) { if (look) await page.evaluate((s) => inHouse(s)?.click(), look); await page.waitForTimeout(1500); await page.screenshot({path:join(process.env.SHOTS, name + ".png")}); }
-  await person(page, "a", "camera.back", COMING[2], {over:true});
+  await person(page, "a", "camera.back", COMING[2].slice(0,2), {over:true});
   await page.waitForFunction(() => card._house.inspect().people.last);
   assert.deepEqual((await people()).last.p.map((v) => v.toFixed(2)), spot.map((v) => v.toFixed(2)), "the last real spot");
   await page.waitForFunction(() => [...card._house.el.shadowRoot.querySelectorAll(".tag.last")].some((tag) => tag.textContent === "Last seen here"));
@@ -5147,4 +5147,47 @@ for(const [name,size,touch] of [["desktop",{width:1280,height:900},false],["touc
     assert(rendered.before>0&&rendered.after>0&&rendered.changed>20,JSON.stringify(rendered));
     assert.deepEqual(rendered.support,[.6,.6,.6]);
     console.log("painted garden bench visibly spans same level",name,rendered);
+  },touch));
+
+for(const [name,size,touch] of [["desktop",{width:1280,height:900},false],["touch phone",{width:390,height:844},true]])
+  test(`activity evidence draws only known positions in real WebGL on ${name}`,async()=>withPage(size,async({page,openLayout})=>{
+    await openLayout(exactGardenFixture());
+    const result=await page.evaluate(async()=>{
+      const {T}=await import("/sentient_frontend/vendor/three-r170.js"),
+        {figures,Lines}=await import("/sentient_frontend/sentient-dashboard-house-model.js"),
+        {followed,drawTrackedActivity,drawRoomActivity,illustrativeCameraFigure}=await import("/sentient_frontend/sentient-dashboard-house-people.js");
+      const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});
+      renderer.setSize(320,240,false);
+      const gl=renderer.getContext(),cam=new T.OrthographicCamera(-5,5,3.75,-3.75,.1,100);
+      cam.position.set(0,5,9);cam.lookAt(0,0,3);
+      const uni={uRes:{value:new T.Vector2(320,240)},uPx:{value:1},uT:{value:0},uOut:{value:1},uLow:{value:new T.Vector2(-1,.1)}};
+      const view={camera:{id:"camera.a"},x:0,z:1,edge:[[-2,4],[0,6],[2,4]]};
+      const dim={value:1},F={f:0,fig:figures(20,uni,dim),live:new Lines(200,uni,dim),ground:{at:()=>0},sight:{views:[view]},
+        inside:[{id:"room",r:[-2,0,2,3]},{id:"part",of:"room",r:[2,1,3,2]}]};
+      const scene=new T.Scene();scene.add(F.fig.mesh,F.live.mesh);
+      let time=1000,seen=true;
+      const track=followed({now:()=>time,seen:()=>seen,find:()=>({view,f:0,p:[0,3]})});
+      const capture=draw=>{
+        F.fig.start();F.live.start();draw();F.fig.end();F.live.end();renderer.render(scene,cam);
+        const pixels=new Uint8Array(320*240*4);gl.readPixels(0,0,320,240,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+        return {figures:F.fig.mesh.geometry.instanceCount,lines:F.live.g.instanceCount,pixels:pixels.reduce((n,v,i)=>n+(i%4!==3&&v>25),0)};
+      };
+      const live=()=>capture(()=>drawTrackedActivity(F,track.look(),{showsAt:()=>true,middleOf:()=>[0,3],clock:time,calm:true,pulse:.5,colour:[1,.5,.2]}));
+      const send=ago=>track.take({people:[{id:"one",camera:"camera.a",at:[.5,.5],ratio:.56,ago}]});
+      send(300);const old=live();
+      send(0);const fresh=live();
+      time+=21;const aged=live();
+      seen=false;const off=live();
+      const activeRoom=capture(()=>drawRoomActivity(F,F.inside[0],.5,"light",time,true,[.35,1,1]));
+      const expiredRoom=capture(()=>drawRoomActivity(F,F.inside[0],4,"light",time,true,[.35,1,1]));
+      const watchRoom=capture(()=>drawRoomActivity(F,F.inside[0],5,"watch",time,true,[.35,1,1]));
+      renderer.dispose();
+      return {old,fresh,aged,off,activeRoom,expiredRoom,watchRoom,liveFallback:illustrativeCameraFigure(true,true,false,false),
+        replayFallback:illustrativeCameraFigure(false,true,false,false),replayTracked:illustrativeCameraFigure(false,true,true,false)};
+    });
+    for(const phase of ["old","aged","activeRoom","watchRoom"]){assert.equal(result[phase].figures,0,phase);assert(result[phase].lines>0&&result[phase].pixels>0,JSON.stringify(result));}
+    assert.equal(result.fresh.figures,1);assert(result.fresh.pixels>0);
+    assert.equal(result.activeRoom.lines,8);assert.deepEqual(result.off,{figures:0,lines:0,pixels:0});assert.deepEqual(result.expiredRoom,result.off);
+    assert.equal(result.liveFallback,false);assert.equal(result.replayFallback,true);assert.equal(result.replayTracked,false);
+    console.log("3D evidence actual WebGL",name,JSON.stringify(result));
   },touch));

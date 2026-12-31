@@ -17,7 +17,7 @@ import {costOf, LAMPS as LAMP_KINDS, linksOf, load, metersOf, moonAt, outsideDoo
 import {STEADY} from "./sentient-dashboard-house-machines.js";
 import {canColour, canDim, canTint, cloudPlaces, escaping, facing, handover, hazardsOf, HUES, inSky, leftOn, moodFor, MOODS, moonShape, musicOf, playersOf, roomFor, roomsSaid, scenesOf, seasonOf, sideOf, skyBand, skyOf, TINTS, troublesOf, waysOut} from "./sentient-dashboard-house-more.js";
 import {createStory, film, partWay, periodName, storySays, whySays, within} from "./sentient-dashboard-house-story.js";
-import {followed, listen, placed} from "./sentient-dashboard-house-people.js";
+import {followed, listen, placed, drawTrackedActivity, drawRoomActivity, illustrativeCameraFigure} from "./sentient-dashboard-house-people.js";
 import {CSS, useFont} from "./sentient-dashboard-house-style.js";
 import {BLINDS, canMove, drawBlind, isGarage, isGlass, isMoving, openness, slats, standsOpen} from "./sentient-dashboard-house-blinds.js";
 import {createHouseDensity} from "./sentient-dashboard-house-density.js";
@@ -248,7 +248,9 @@ export function createHouse(app) {
   const indoors = (F, x, z, by) => F.inside.some(({r}) => holdsSpot(r, x, z, by));
   const middleOf = ({x, z, edge}) => { const [a, b] = edge[edge.length >> 1]; return [x + (a - x) * .8, z + (b - z) * .8]; };
   const looksOut = (F, view) => !indoors(F, ...middleOf(view));   // one fixed to the house belongs to a room, and still looks at the garden
-  const strollers = followed({seen, now:() => performance.now() / 1000, find(camera, at, ratio) {
+  const strollers = followed({seen, now:() => performance.now() / 1000,
+    coverage:camera=>FL.flatMap(F=>F.sight?.views.filter(view=>view.camera.id===camera)||[]),
+    find(camera, at, ratio) {
     for (const F of FL) {
       const views = F.sight.views.filter((view) => view.camera.id === camera), own = views.length && whole(views[0].camera.room);
       const here = placed(views, at, ratio, F.ground.at, (x, z) => looksOut(F, views[0]) ? !indoors(F, x, z, .1) : parts(own).some(({r}) => holdsSpot(r, x, z)));
@@ -270,9 +272,10 @@ export function createHouse(app) {
   }
   const showsAt = (F, [x, z]) => indoors(F, x, z) ? cut - F.f * STOREY <= 1.6 && (!focus || parts(focus).some(({r}) => holdsSpot(r, x, z))) : gardens();
 
-  /* somebody is in this camera's picture, and where in it isn't known: a figure stands in the middle of what it sees. Not in a story that
-     draws the way they went past it: whoever walks that way is the same person, and would be there twice */
-  const stands = (camera) => seen(camera) && !strollers.knows(camera) && !(replay?.tale && walk?.stops.includes(camera));
+  /* A historical story may use the existing illustrative figure. Live
+     camera activity without a fresh positional frame only lights its view;
+     never place a person at an invented point in the middle of the picture. */
+  const stands = (camera) => illustrativeCameraFigure(live(), seen(camera), strollers.knows(camera), replay?.tale && walk?.stops.includes(camera));
   const lookedAt = (camera) => seen(camera) || shown?.camera === camera;   // the one a moment of the story is about, too
 
   /* ---------- Furniture that works ---------- */
@@ -1504,12 +1507,7 @@ export function createHouse(app) {
     }
     if (lens === "light" || lens === "watch") for (const room of F.inside) {
       if (room.of) continue;
-      const age = moved(room), hold = lens === "watch" ? 12 : 4;
-      if (age == null || age >= hold) continue;
-      const [a, b, c, d] = room.r, j = room.id.length * 1.9 + a, x = (a + c) / 2 + Math.sin(j) * (c - a) * .16, z = (b + d) / 2 + (d - b) * .12;
-      const strong = (1 - age / hold) * (lens === "watch" ? 1.2 : .6), u = calm.matches ? .4 : (((clock * .5 + j) % 1) + 1) % 1;
-      F.fig.put(x, 0, z, age < 1.5 ? [.35, 1, 1] : CY, strong);
-      L.ring(x, .02, z, .22 + u * .5, CY, (1 - u) * strong, 2);
+      drawRoomActivity(F, room, moved(room), lens, clock, calm.matches, CY);
     }
     if (lens === "power" && !focus && usage) for (const room of F.inside) {   // the busier the room, the faster its rings run
       const using = room.of ? 0 : usage.rooms.get(room.id) || 0, k = load(using);
@@ -1553,18 +1551,7 @@ export function createHouse(app) {
         L.ring(a, up + .03, b, .3 + .3 * ((clock * .6) % 1), HEED, 1 - (clock * .6) % 1, 2.4);
       }
     }
-    for (const {p:[x, z], f, walking} of crowd.spots.slice(0, 8)) if (f === F.f && showsAt(F, [x, z])) {   // where a camera saw their feet
-      const up = F.ground.at(x, z), u = calm.matches ? .4 : (clock * (walking ? 1.1 : .5)) % 1;
-      F.fig.put(x, up, z, [1, .5, .2], 1.5);
-      L.ring(x, up + .04, z, .26 + .3 * u, HEED, 1.2 * (1 - u), 2.8);
-    }
-    for (const {camera, x, z, edge} of crowd.areas) if (F.sight.views.some((view) => view.camera === camera) && showsAt(F, middleOf({x, z, edge}))) {   // somebody is in this part, but their feet can't be seen
-      L.path([[x, z], ...edge, [x, z]].map(([a, b]) => [a, .07 + F.ground.at(a, b), b]), HEED, .5 + .5 * pulse, 3.4);
-    }
-    if (crowd.last?.f === F.f && showsAt(F, crowd.last.p)) {   // nobody is seen any more
-      const [x, z] = crowd.last.p, up = F.ground.at(x, z) + .04, k = .25 + .75 * crowd.last.left;
-      L.ring(x, up, z, .34, HEED, 1.1 * k, 3); L.ring(x, up, z, .2, HEED, .6 * k, 2);
-    }
+    drawTrackedActivity(F, crowd, {showsAt, middleOf, clock, calm:calm.matches, pulse, colour:HEED});
     if (walk?.f === F.f && (gardens() || replay?.tale)) {   // from one camera to the next: the way that was open to them, and somebody walking it
       const u = calm.matches ? 1 : ((clock - walk.at) % 6) / 5, [x, z] = partWay(walk.way, u), up = F.ground.at(x, z);
       const way = (F.ground.uneven ? finely(walk.way, .2) : walk.way).map(([px, pz]) => [px, .07 + F.ground.at(px, pz), pz]);

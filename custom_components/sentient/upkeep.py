@@ -187,15 +187,66 @@ def digest_fingerprint(value):
     return hashlib.sha256(encoded.encode()).hexdigest()
 
 
+# These exact two forms are emitted by Timeline._health for a single
+# named offline issue and its recovery. Other health messages may contain
+# diagnoses, advice, grouped outages, or negation; don't reinterpret them.
+_DIGEST_TRANSITION = re.compile(r"(?P<name>[^\W_](?:[^\W_]|[ -]){0,79}) is (?P<state>offline|back to normal)")
+_DIGEST_ABSENCE = re.compile(
+    r"\bno (?:other|further|additional) (?:visitors?|faults?|tasks?|incidents?|events?|(?:notable )?remarks?)\b"
+    r"[^.!?]{0,100}\b(?:recorded|logged|reported|noted)\b", re.I)
+
+
+def deterministic_health_digest(items):
+    """Only historical, unambiguous, exact health-transition log rows.
+
+    No inference about the current device state or coverage outside the
+    retained period. Keep both transitions, and deduplicate only exact
+    copies of the same record, not distinct events with the same wording.
+    """
+    if not items or len(items) >= 150:
+        return None  # bounded source may be incomplete
+    seen = set()
+    sentences = []
+    now = dt_util.utcnow()
+    for item in items:
+        if not isinstance(item, dict) or item.get("kind") != "health":
+            return None
+        if set(item) not in ({"time", "kind", "text"}, {"time", "kind", "text", "recovered"}):
+            return None
+        text, stamp = item.get("text"), item.get("time")
+        match = _DIGEST_TRANSITION.fullmatch(text) if isinstance(text, str) else None
+        try:
+            when = dt_util.parse_datetime(stamp) if isinstance(stamp, str) else None
+        except (TypeError, ValueError):
+            return None
+        if not match or when is None or when.tzinfo is None or when > now:
+            return None
+        state = match["state"]
+        if (state == "back to normal") != (item.get("recovered") is True):
+            return None
+        if "recovered" in item and item["recovered"] is not True:
+            return None
+        key = (stamp, text, item.get("recovered"))
+        if key in seen:
+            continue
+        seen.add(key)
+        if len(seen) > 4:
+            return None  # never omit another recorded event to fit a summary
+        when = dt_util.as_local(when)
+        sentences.append(f"On {when.day} {when:%B} at {when:%H:%M}, {match['name']} was reported {state}.")
+    return " ".join(sentences)
+
+
 def digest_evidence_check(lines):
-    """Only check unsupported figures and claimed door actions, not meaning."""
+    """Narrow English checks, never a judgement of semantic truth."""
     from .story import _CLAIMED, _EMPTY_HOME, _FIGURE
 
     figures = set(_FIGURE.findall("\n".join(lines)))
 
     def check(answer):
         return (isinstance(answer, str) and bool(answer.strip()) and len(answer) <= 6000
-                and set(_FIGURE.findall(answer)) <= figures and not _CLAIMED.search(answer) and not _EMPTY_HOME.search(answer))
+                and set(_FIGURE.findall(answer)) <= figures and not _CLAIMED.search(answer)
+                and not _EMPTY_HOME.search(answer) and not _DIGEST_ABSENCE.search(answer))
 
     return check
 
@@ -809,6 +860,41 @@ class Upkeep:
                     self.hass.config.time_zone, rt.options, rt.ai._generation,
                     getattr(rt.speech, "_privacy_generation", 0), getattr(rt.speech, "_guest_generation", 0), snapshot])
 
+            # The complete short English health-only log already says what
+            # happened. Do not ask a model to paraphrase exact transitions;
+            # the default tone is plain and custom styles/rules stay on the
+            # ordinary path. No AI response or routing credit is fabricated.
+            # A full retained ring whose oldest entry is inside the requested
+            # window may have lost relevant records. Never select a complete
+            # short-log fast path in that situation.
+            retained = rt.timeline.items
+            complete_window = not retained.maxlen or len(retained) < retained.maxlen
+            if not complete_window:
+                try:
+                    oldest = dt_util.parse_datetime(str(retained[-1].get("time") or ""))
+                    complete_window = bool(oldest and oldest.tzinfo is not None
+                                           and oldest <= dt_util.utcnow() - timedelta(hours=hours))
+                except (TypeError, ValueError):
+                    complete_window = False
+            local = (deterministic_health_digest(items)
+                     if reusable and source_key and complete_window
+                     and _base_language(written_language(self.hass, rt.options)) == "en"
+                     and not (rt.options.get(CONF_HOUSE_RULES) or "").strip()
+                     and personality_line(rt.options) == personality_line({}) else None)
+            if local is not None and evidence_current():
+                receipt = self._digest_receipt
+                if (receipt and receipt.get("deterministic") is True and receipt["source"] == source_key
+                        and monotonic() <= receipt["until"]):
+                    matches = [row for row in rt.timeline.since(0.1, ["digest"], 20)
+                               if digest_fingerprint(row) == receipt["record"]]
+                    if len(matches) == 1 and matches[0].get("text") == local:
+                        return {"digest": local, "entries": len(items)}
+                record = rt.timeline.add("digest", local, f"last {int(hours)} hours")
+                if record and (record_key := digest_fingerprint(record)):
+                    self._digest_receipt = {"source": source_key, "deterministic": True, "record": record_key,
+                                            "until": monotonic() + DIGEST_REUSE_SECONDS}
+                return {"digest": local, "entries": len(items)}
+
             def lookup(request):
                 nonlocal request_key, provider, reused
                 request_key, provider = digest_fingerprint(request), request.get("entity_id")
@@ -817,7 +903,8 @@ class Upkeep:
                 # outage/failover decision. A missing provider is not proof.
                 state = self.hass.states.get(provider) if isinstance(provider, str) else None
                 if (not source_key or not request_key or state is None or state.state == "unavailable" or rt.ai.failing
-                        or not receipt or monotonic() > receipt["until"] or receipt["source"] != source_key
+                        or not receipt or receipt.get("deterministic") is True
+                        or monotonic() > receipt["until"] or receipt["source"] != source_key
                         or receipt["request"] != request_key or receipt["provider"] != provider or not evidence_current()):
                     return None
                 matches = [row for row in rt.timeline.since(0.1, ["digest"], 20)

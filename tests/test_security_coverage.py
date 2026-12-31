@@ -56,3 +56,54 @@ async def test_coverage_distinguishes_historical_and_current_camera_gaps(hass, f
             assert "camera.hidden" not in cameras
         incidents.configure({**rt.options, "security_coverage": False})
         assert all("camera_gaps" not in row for row in incidents.items[0]["evidence"])
+
+
+async def test_incident_voice_tool_omits_grouped_and_replaced_exact_links(hass, tmp_path, aioclient_mock):
+    from custom_components.sentient.frigate_source import camera_source, origin
+    from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+    from homeassistant.setup import async_setup_component
+    from tests.test_clipwatch import _setup, WATCH, URL
+
+    aioclient_mock.get(f"{URL}/api/config", json={"cameras": {"gate": {"zones": {}}}})
+    assert await async_setup_component(hass, "homeassistant", {})
+    hass.states.async_set("camera.gate", "idle")
+    async_expose_entity(hass, "conversation", "camera.gate", True)
+    entry = await _setup(hass, tmp_path, **WATCH, security_event_evidence=True)
+    rt = entry.runtime_data
+    old = dt_util.utcnow() - timedelta(minutes=2)
+    raw = event(id="reused", camera="gate", start_time=old.timestamp(), end_time=old.timestamp() + 10)
+    rt.security_events.ingest(raw)
+    rt.incidents.options["security_incidents"] = True
+    rt.clipwatch.items = [{"camera": "gate", "time": old.isoformat(), "event": "reused",
+                          "summary": "A grouped review.", "event_bound": False,
+                          "origin": origin(camera_source(hass, "camera.gate"))}]
+    incident = rt.incidents.add("camera.gate", "A grouped review.", "clip", evidence="inferred",
+                                when=old, event_id="reused")
+    rt.incidents.add("camera.gate", "Frigate reported person", "event", when=old, event_id="reused")
+    tool = IncidentsTool()
+    request = llm.ToolInput(tool_name=tool.name, tool_args={})
+    result = await tool.async_call(hass, request, context())
+    reported, = result["incidents"]
+    clip, exact = reported["evidence"]
+    assert clip["event_id"] is None and clip["text"] == "A grouped review."
+    assert exact["event_id"] == "reused"
+    assert exact["text"] == "Frigate reported person"
+
+    async def hide_during_coverage(*_args):
+        rt.security_events.items["reused"]["zones"] = ["private_zone"]
+        rt.security_events.options["security_event_hidden_zones"] = ["gate/private_zone"]
+        return {}
+
+    with patch("custom_components.sentient.security_coverage.describe_coverage", side_effect=hide_during_coverage):
+        result = await tool.async_call(hass, request, context())
+    assert all(row["event_id"] is None for row in result["incidents"][0]["evidence"])
+    rt.security_events.items["reused"]["zones"] = []
+    rt.security_events.options["security_event_hidden_zones"] = []
+    del rt.security_events.items["reused"]
+    replacement = old + timedelta(seconds=30)
+    rt.security_events.ingest(event(id="reused", camera="gate", start_time=replacement.timestamp(),
+                                   end_time=replacement.timestamp() + 10))
+    result = await tool.async_call(hass, request, context())
+    reported, = result["incidents"]
+    assert all(row["event_id"] is None for row in reported["evidence"])
+    assert all(row["event_id"] == "reused" for row in incident["evidence"])  # read only

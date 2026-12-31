@@ -98,11 +98,48 @@ test("when nobody is seen the last real spot is marked for a minute, then forgot
   // the end of an event that never arrived: the camera's own sensor says nobody is there
   on.delete("camera.b"); clock.t += 21; now = crowd.look();
   assert.deepEqual([now.spots.length, now.last.p], [0, [8, 8]]);
-  // standing still, with the sensor still on: they are still there
+  // A camera sensor still saying "person" does not establish their feet
+  // are on the same coordinates five minutes after the last frame.
   say("4", "camera.a", [5, 5]); clock.t += 300;
-  assert.equal(crowd.look().spots.length, 1);
+  assert.deepEqual([crowd.look().spots.length,crowd.look().areas.map(v=>v.camera.id)],[0,["camera.a"]]);
   say("4", "camera.a", [5, 5], {over:true, hidden:true});
   assert.deepEqual([crowd.look().spots.length, crowd.look().last], [0, null], "gone somewhere the household chose not to watch: no mark either");
+});
+
+test("old frames can only show camera coverage, never current feet or a newly timed last mark", async()=>{
+  const {crowd,clock,on,say}=await crew();
+  on.delete("camera.a");
+  say("old","camera.a",[1,1],{ago:300});
+  assert.deepEqual(crowd.look(),{spots:[],areas:[],last:null});
+  on.add("camera.a");
+  say("old","camera.a",[1,1],{ago:300});
+  assert.deepEqual([crowd.look().spots.length,crowd.look().areas.map(v=>v.camera.id)],[0,["camera.a"]]);
+  assert.equal(crowd.feet("camera.a").n,0,"old snapshots cannot calibrate a camera");
+  crowd.again();assert.equal(crowd.look().spots.length,0,"rebuilding the layout cannot revive stale coordinates");
+  say("old","camera.a",[6,5],{ago:0});
+  assert.deepEqual([crowd.look().spots[0].p,crowd.look().spots[0].walking],[[6,5],false],"fresh observation does not animate from an old guess");
+  say("old","camera.a",[1,1],{ago:300});
+  assert.deepEqual(crowd.look().spots[0].p,[6,5],"late older frame cannot move the current marker");
+  clock.t+=21;
+  assert.deepEqual([crowd.look().spots.length,crowd.look().areas.map(v=>v.camera.id)],[0,["camera.a"]]);
+  on.delete("camera.a");assert.deepEqual(crowd.look(),{spots:[],areas:[],last:null});
+  on.add("camera.a");say("missing","camera.a",[3,4],{ago:undefined});
+  assert.equal(crowd.size,0,"missing time never supplies coordinates");
+  say("negative","camera.a",[3,4],{ago:-1});assert.equal(crowd.size,0);
+  say("old","camera.a",[3,4],{ago:599});clock.t+=2;
+  assert.equal(crowd.size,1);assert.deepEqual(crowd.look(),{spots:[],areas:[],last:null},"client also respects server retention");
+  say("recent","camera.a",[2,3],{ago:12});
+  clock.t+=1;say("recent","camera.a",[2,3],{over:true});
+  assert(crowd.look().last.left<.82,"ring age is the actual earlier frame, not its receipt");
+  say("recent","camera.a",[2,3],{over:true,hidden:true});
+  assert.equal(crowd.look().last,null,"late hidden event clears the last spot");
+});
+test("stale multi-lens tracks light camera-wide coverage, not the old lens", async()=>{
+  const views=[{camera:{id:"camera.a",lens:1}},{camera:{id:"camera.a",lens:2}}];
+  const {crowd,say,clock}=await crew({find:()=>({view:views[0],p:[1,1],f:0}),coverage:()=>views});
+  say("one","camera.a",[1,1]);assert.equal(crowd.look().spots.length,1);
+  clock.t+=21;assert.deepEqual(crowd.look().areas,views);
+  say("one","camera.a",[1,1]);assert.equal(crowd.look().spots.length,1);assert.equal(crowd.look().areas.length,0);
 });
 
 test("feet out of the picture light the area, and two cameras on one person make one figure", async () => {
@@ -110,7 +147,11 @@ test("feet out of the picture light the area, and two cameras on one person make
   say("1", "camera.a", [0, 99]);
   let now = crowd.look();
   assert.deepEqual([now.spots.length, now.areas.map((view) => view.camera.id), crowd.knows("camera.a"), crowd.knows("camera.b")], [0, ["camera.a"], true, false]);
-  say("1", "camera.a", [0, 0]); say("2", "camera.b", [.8, 0]);
+  say("1", "camera.a", [0, 0, 3.2]); // the recording's timestamp is not a coordinate
+  assert.deepEqual([crowd.look().spots.length,crowd.look().areas.length],[0,1],"malformed three-value frame cannot establish a position");
+  say("1", "camera.a", [0, 0]);
+  assert.deepEqual([crowd.look().spots[0].p,crowd.look().spots[0].walking,crowd.look().areas],[[0,0],false,[]],"valid fresh frame restores localisation after below-picture feet");
+  say("2", "camera.b", [.8, 0]);
   now = crowd.look();
   assert.deepEqual([now.spots.map((spot) => spot.cameras), now.areas], [[["camera.a", "camera.b"]], []]);
   say("3", "camera.a", [.4, 0]);

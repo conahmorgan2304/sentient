@@ -1263,11 +1263,16 @@ class SpeechRouter:
                 return SpeechResult(False, "cancelled", "", [])
             if (held := self._gate(text, priority, source)) is not None:
                 return held
-            pending = None
-            if on_answer is not None:
-                pending = {"until": dt_util.utcnow() + QUESTION_OPEN, "on_answer": on_answer, "asked": spoken}
-                self._questions[speaker] = pending
+            # One question receipt per speaker. A new spoken question replaces
+            # the earlier one even when it has no local callback; a yes must
+            # never reach an offer that the house has since superseded.
             asked = {"until": dt_util.utcnow() + QUESTION_OPEN, "asked": spoken}
+            pending = None
+            self._questions.pop(speaker, None)
+            if on_answer is not None:
+                pending = asked
+                pending["on_answer"] = on_answer
+                self._questions[speaker] = pending
             self._asked[speaker] = asked
             try:
                 # a satellite that never answers must not hold this speaker and every later question for ever
@@ -1323,15 +1328,18 @@ class SpeechRouter:
         from .answers import classify
 
         generation = self._privacy_generation
-        question = self._questions.get(satellite or "")
+        speaker = satellite or ""
+        question = self._questions.pop(speaker, None)
         if question is None:
             return None
+        # Retire the matching question as well as its callback on *any*
+        # reply, including a refusal, expiry or a different subject. Never
+        # leave an answered question authorising a subsequent bare yes.
+        if self._asked.get(speaker) is question:
+            self._asked.pop(speaker, None)
         if dt_util.utcnow() > question["until"]:
-            self._questions.pop(satellite, None)
             return None
         from .sessions import is_conversation_end
-
-        self._questions.pop(satellite, None)  # a correction or topic change also cancels the old request
         from .language import selected_language
 
         lang = selected_language(self.hass, self.options) if self.options.get("speak_house_language") else None
@@ -1342,7 +1350,7 @@ class SpeechRouter:
             if await async_language_rejection(self.hass, self.options, text):
                 kind = 'no'
         if (generation != self._privacy_generation or dt_util.utcnow() > question["until"]
-                or self._questions.get(satellite or "") is not None):
+                or self._questions.get(speaker) is not None or self._asked.get(speaker) is not None):
             return "That question is no longer open."
         if kind is None:
             return None

@@ -107,8 +107,67 @@ def configured_cameras(hass, options):
     return {f"camera.{camera.removeprefix('camera.')}" for camera in cameras if isinstance(camera, str)}
 
 
-def public_evidence(row):
-    return {k: v for k, v in row.items() if k not in ("camera_gaps", "read_source", "_review_id")}
+def public_evidence(row, *, unbound=()):
+    visible = {k: v for k, v in row.items() if k not in ("camera_gaps", "read_source", "_review_id")}
+    if row.get("kind") == "clip" and (row.get("source"), row.get("time"), row.get("event_id"), row.get("text")) in unbound:
+        visible["event_id"] = None  # keep the grouped note, not a misleading exact event link
+    return visible
+
+
+def retained_event_record(events, event_id, camera=None, *, at=None, exact_start=False):
+    """A retained, current-scope detector record, never a lookup of live media."""
+    record = events.forensic_event(event_id, camera)
+    if not record:
+        return None
+    began = dt_util.parse_datetime(record["start"])
+    ended = dt_util.parse_datetime(record["end"]) if record["end"] else began
+    if (began is None or ended is None or began.tzinfo is None or ended.tzinfo is None
+            or not began <= ended <= dt_util.utcnow()):
+        return None
+    if at is not None:
+        observed = dt_util.parse_datetime(at) if isinstance(at, str) else None
+        if observed is None or observed.tzinfo is None:
+            return None
+        # Detector observations are logged at the original event start. Clip summaries and
+        # sensor/alert candidates may be logged later; never attach a recording outside
+        # the same bounded replay window, or turn a nearby candidate into proof.
+        if exact_start:
+            if began != observed:
+                return None
+        elif not began - timedelta(minutes=15) <= observed <= ended + timedelta(minutes=15):
+            return None
+    return record
+
+
+def linked_incident_evidence(events, rows, unbound=()):
+    """Yield public rows and still-valid detector links; callers supply readable rows only."""
+    reported_starts = {}
+    for row in rows:
+        camera, event_id = row.get("source"), row.get("event_id")
+        if row.get("kind") == "event" and isinstance(camera, str) and isinstance(event_id, str):
+            stamp = row.get("time")
+            starts = reported_starts.setdefault((camera, event_id), set())
+            starts.add(stamp if isinstance(stamp, str) else "")
+    checked = {}
+    for row in rows:
+        public = public_evidence(row, unbound=unbound)
+        event_id, camera = public.get("event_id"), row.get("source")
+        record = None
+        if isinstance(camera, str) and camera.startswith("camera.") and isinstance(event_id, str):
+            # A less precise clip note must not bypass a mismatching original detector timestamp.
+            starts = reported_starts.get((camera, event_id), set())
+            if len(starts) <= 1:
+                at = next(iter(starts)) if starts else row.get("time") or ""
+                # Without a detector receipt, a clip-only note can establish a link only if its
+                # own timestamp is the exact event start; a review start may instead be different.
+                exact = bool(starts) or row.get("kind") == "clip"
+                key = (camera, event_id, at if isinstance(at, str) else "", exact)
+                if key not in checked:
+                    checked[key] = retained_event_record(events, event_id, camera, at=key[2], exact_start=exact)
+                record = checked[key]
+        if "event_id" in public and record is None:
+            public["event_id"] = None
+        yield public, record
 
 
 class Incidents:
@@ -442,10 +501,7 @@ class Incidents:
         unbound = self.clipwatch.legacy_unbound_incident_keys() if chosen and self.clipwatch is not None else set()
 
         def shown(e):
-            row = public_evidence(e)
-            if e.get("kind") == "clip" and (e.get("source"), e.get("time"), e.get("event_id"), e.get("text")) in unbound:
-                row["event_id"] = None  # keep the text, not a misleading exact clip link
-            return row
+            return public_evidence(e, unbound=unbound)
 
         out = []
         for i in chosen:

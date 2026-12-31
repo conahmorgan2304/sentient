@@ -91,3 +91,110 @@ async def test_settings_changes_forget_open_questions(hass: HomeAssistant) -> No
     hass.config_entries.async_update_entry(entry, options={**entry.options, "verbose": False})
     await hass.async_block_till_done()
     assert entry.runtime_data.speech.open_question("assist_satellite.kitchen") is None
+
+
+async def test_new_open_question_replaces_earlier_callback_offer(hass: HomeAssistant):
+    entry = await _setup(hass)
+    speech = entry.runtime_data.speech
+    async_mock_service(hass, "assist_satellite", "start_conversation")
+    previous = AsyncMock(return_value="Kettle switched on.")
+    with patch.object(speech, "_wait_idle", AsyncMock()):
+        await speech.async_ask("Fancy a brew? Shall I put the kettle on?", targets=["assist_satellite.kitchen"], on_answer=previous)
+        await speech.async_ask(QUESTION, targets=["assist_satellite.kitchen"], source="curious")
+    obj, rt = agent(hass, {"conversation_sessions": True, "voice_agent": "conversation.primary"})
+    rt.speech = speech
+    yes = replace(request("Yes.", cid="fresh"), satellite_id="assist_satellite.kitchen")
+    with patch.object(obj, "_converse", AsyncMock(return_value=response("Thanks for letting me know."))) as provider:
+        result = await obj.async_process(yes)
+    previous.assert_not_awaited()
+    provider.assert_awaited_once()
+    assert result.response.speech["plain"]["speech"] == "Thanks for letting me know."
+
+
+async def test_denied_callback_question_cannot_authorise_a_later_yes(hass: HomeAssistant):
+    entry = await _setup(hass)
+    speech = entry.runtime_data.speech
+    async_mock_service(hass, "assist_satellite", "start_conversation")
+    handler = AsyncMock(return_value="Okay.")
+    with patch.object(speech, "_wait_idle", AsyncMock()):
+        await speech.async_ask(QUESTION, targets=["assist_satellite.kitchen"], on_answer=handler)
+    obj, rt = agent(hass, {"conversation_sessions": True, "voice_agent": "conversation.primary"})
+    rt.speech = speech
+    no = replace(request("No, thanks.", cid="fresh"), satellite_id="assist_satellite.kitchen")
+    with patch.object(obj, "_converse", AsyncMock(return_value=response("Unrelated follow-up?"))) as provider:
+        declined = await obj.async_process(no)
+        yes = replace(request("Yes.", cid="later"), satellite_id="assist_satellite.kitchen")
+        result = await obj.async_process(yes)
+    handler.assert_awaited_once_with("no")
+    provider.assert_not_awaited()
+    assert not declined.continue_conversation and not result.continue_conversation
+    assert "no prepared action" in result.response.speech["plain"]["speech"]
+
+
+async def test_callback_answer_retires_only_its_own_question(hass: HomeAssistant):
+    entry = await _setup(hass)
+    speech = entry.runtime_data.speech
+    async_mock_service(hass, "assist_satellite", "start_conversation")
+    handler = AsyncMock(return_value="Thanks.")
+    with patch.object(speech, "_wait_idle", AsyncMock()):
+        await speech.async_ask(QUESTION, targets=["assist_satellite.kitchen"], on_answer=handler)
+    # Other origin must not consume or change the kitchen question.
+    assert await speech.async_take_answer("assist_satellite.bedroom", "yes") is None
+    assert speech.open_question("assist_satellite.kitchen") == QUESTION
+    assert await speech.async_take_answer("assist_satellite.kitchen", "yes") == "Thanks."
+    assert speech.open_question("assist_satellite.kitchen") is None
+    assert await speech.async_take_answer("assist_satellite.kitchen", "yes") is None
+    handler.assert_awaited_once_with("yes")
+
+
+async def test_callback_question_retired_by_unrelated_speech(hass: HomeAssistant):
+    entry = await _setup(hass)
+    speech = entry.runtime_data.speech
+    async_mock_service(hass, "assist_satellite", "start_conversation")
+    handler = AsyncMock(return_value="Thanks.")
+    with patch.object(speech, "_wait_idle", AsyncMock()):
+        await speech.async_ask(QUESTION, targets=["assist_satellite.kitchen"], on_answer=handler)
+    assert await speech.async_take_answer("assist_satellite.kitchen", "The film starts at eight") is None
+    assert speech.open_question("assist_satellite.kitchen") is None
+    assert await speech.async_take_answer("assist_satellite.kitchen", "yes") is None
+    handler.assert_not_awaited()
+
+
+async def test_cancel_retires_noncallback_house_question(hass: HomeAssistant):
+    entry = await _setup(hass)
+    speech = entry.runtime_data.speech
+    async_mock_service(hass, "assist_satellite", "start_conversation")
+    with patch.object(speech, "_wait_idle", AsyncMock()):
+        await speech.async_ask(QUESTION, targets=["assist_satellite.kitchen"], source="curious")
+    obj, rt = agent(hass, {"conversation_sessions": True, "conversation_recovery": True, "voice_agent": "conversation.primary"})
+    rt.speech = speech
+    cancel = replace(request("cancel that", cid="fresh"), satellite_id="assist_satellite.kitchen")
+    with patch.object(obj, "_converse", AsyncMock(return_value=response("Not a current question?"))) as provider:
+        stopped = await obj.async_process(cancel)
+        yes = replace(request("Yes.", cid="later"), satellite_id="assist_satellite.kitchen")
+        result = await obj.async_process(yes)
+    assert not stopped.continue_conversation and not result.continue_conversation
+    assert speech.open_question("assist_satellite.kitchen") is None
+    assert "no prepared action" in result.response.speech["plain"]["speech"]
+    provider.assert_not_awaited()
+
+
+async def test_new_noncallback_question_invalidates_inflight_language_classification(hass: HomeAssistant):
+    entry = await _setup(hass, automatic_language=True)
+    speech = entry.runtime_data.speech
+    async_mock_service(hass, "assist_satellite", "start_conversation")
+    handler = AsyncMock(return_value="Okay.")
+    with patch.object(speech, "_wait_idle", AsyncMock()):
+        await speech.async_ask("Fancy a brew?", targets=["assist_satellite.kitchen"], on_answer=handler)
+
+        async def replacement(*_):
+            await speech.async_ask(QUESTION, targets=["assist_satellite.kitchen"], source="curious")
+            return True
+
+        with patch("custom_components.sentient.answers.classify", return_value=None), \
+                patch("custom_components.sentient.sessions.is_conversation_end", return_value=False), \
+                patch("custom_components.sentient.language.async_language_rejection", side_effect=replacement):
+            reply = await speech.async_take_answer("assist_satellite.kitchen", "some words")
+    assert reply == "That question is no longer open."
+    handler.assert_not_awaited()
+    assert speech.open_question("assist_satellite.kitchen") == QUESTION

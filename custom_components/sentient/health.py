@@ -115,6 +115,9 @@ class HouseHealth:
         self._checked: dict[str, datetime] = {}  # entity -> when its history was last looked at
         self._went_off: dict[str, datetime] = {}  # entity -> when it last lost a real reading (from history)
         self._checking = False
+        # Only current decisive registry readings identify an integration
+        # fault; the shared device's arbitrary primary integration does not.
+        self._offline_sources: dict[str, tuple[str, tuple[tuple[str, str, str], ...]]] = {}
         self._started = dt_util.utcnow()
         self._seen: set[str] = set()  # problems seen since starting
         # names already reported offline before a restart (from the timeline); those are reported straight away
@@ -128,6 +131,49 @@ class HouseHealth:
     def all_issues(self) -> list[dict[str, Any]]:
         """Every problem, including ones cleared by hand: a cleared offline device is still offline."""
         return self._raw or self.issues
+
+    def _fault_source(self, device, states) -> str | None:
+        """An integration is identifiable only when all decisive readings agree on its source."""
+        registry = er.async_get(self.hass)
+        listed = getattr(device, "config_entries", None)
+        bound = set(listed or ())
+        if primary := getattr(device, "config_entry_id", None):
+            bound.add(primary)
+        sources = set()
+        for state in states:
+            entry = registry.async_get(state.entity_id)
+            if (entry is None or entry.device_id != device.id or entry.disabled_by
+                    or state.attributes.get("restored") or state.attributes.get("assumed_state")):
+                return None
+            source = entry.config_entry_id
+            if source is None and len(bound) == 1:
+                # Legacy registries may not link every entity explicitly; an
+                # unambiguous single integration is the only safe fallback.
+                source = next(iter(bound))
+            if (source is None or (listed is not None and source not in bound)
+                    or self.hass.config_entries.async_get_entry(source) is None):
+                return None
+            sources.add(source)
+        return next(iter(sources)) if len(sources) == 1 else None
+
+    def offline_source(self, device_id: str) -> str | None:
+        """Revalidate the evidence from the latest health scan before a repair can use it."""
+        if (receipt := self._offline_sources.get(device_id)) is None:
+            return None
+        expected, signals = receipt
+        device = dr.async_get(self.hass).async_get(device_id)
+        if device is None or device.disabled_by:
+            return None
+        registry = er.async_get(self.hass)
+        current = []
+        for entity_id, registry_id, observed_state in signals:
+            entry = registry.async_get(entity_id)
+            state = self.hass.states.get(entity_id)
+            if (entry is None or entry.id != registry_id or state is None or state.state != observed_state
+                    or (observed_state == "off" and state.attributes.get("device_class") != "connectivity")):
+                return None
+            current.append(state)
+        return expected if self._fault_source(device, current) == expected else None
 
     def _only_a_player(self, registry: er.EntityRegistry, entity_ids: list[str]) -> bool:
         """A TV or network player that is just switched off. One Sentient speaks through still counts."""
@@ -283,6 +329,7 @@ class HouseHealth:
             if entry.domain == "binary_sensor":
                 links.setdefault(entry.device_id, []).append(entry.entity_id)
         offline = []
+        self._offline_sources = {}
         unverified: list[str] = []
         # Reuse this very check for recurrence evidence; do not add another poll or recorder read.
         from .dropout_forecasts import Observation
@@ -383,6 +430,10 @@ class HouseHealth:
             offline.append({"kind": "offline", "name": name, "since": since.isoformat(), "device_id": device_id,
                             "via": device.via_device_id})
             observe(device_id, source_ids, connections, [*judged, *connections], "offline", link or judged)
+            decisive = link or judged
+            if source := self._fault_source(device, decisive):
+                self._offline_sources[device_id] = (source, tuple(
+                    (s.entity_id, ent_reg.async_get(s.entity_id).id, s.state) for s in decisive))
 
         if dog is not None:
             dog.observe_dropouts(now, observations, excluded, paused=guest)
@@ -396,9 +447,7 @@ class HouseHealth:
         # why, when it's clear: the integration isn't running, or many of its devices dropped together
         by_entry: dict[str, list[dict[str, Any]]] = {}
         for item in offline:
-            device = dev_reg.async_get(item["device_id"])
-            entry_id = (getattr(device, "config_entry_id", None) or next(iter(device.config_entries), None)) if device else None
-            if entry_id:
+            if entry_id := self.offline_source(item["device_id"]):
                 by_entry.setdefault(entry_id, []).append(item)
         groups: dict[str, str] = {}  # problem -> the integration it dropped with, when several went together
         for entry_id, items in by_entry.items():

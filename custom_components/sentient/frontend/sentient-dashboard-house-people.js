@@ -8,8 +8,8 @@
 import {FLAT, lensesOf, lookDown} from "./sentient-dashboard-house-plan.js";
 import {partWay} from "./sentient-dashboard-house-story.js";
 
-export const RING = 60, QUIET = 20;   // seconds: how long the last spot stays marked, and how long without a word before the camera's own sensor is asked
-const EDGE = .985, OVER = .75, SAME = 1.5, STEP = .1;
+export const RING = 60, QUIET = 20;   // seconds: the last known spot, and the maximum age of a positional frame
+const EDGE = .985, OVER = .75, SAME = 1.5, STEP = .1, TRACK_LIFETIME = 600; // same retention bound as the server
 
 /* The way a point of the picture lies from the camera: how far across the plan it goes for every metre down. The other way round
    from seenAt. null: level or above, where there is no ground to see. */
@@ -75,16 +75,21 @@ export function placed(views, at, ratio, ground, stands = () => true) {
 
 /* Everybody the cameras are following. find(camera, at, ratio): where that is (placed, with its floor). seen(camera): whether that camera's own sensor still
    says somebody is there. now(): seconds. */
-export function followed({find, seen, now}) {
+export function followed({find, seen, now, coverage = (_camera, view) => [view]}) {
   const people = new Map();
-  let last = null;   // the last real spot of the last person to go
+  let last = null, lastId = null;   // the last real spot of the last person to go
+  const forgetLast = () => {last=null;lastId=null;};
   const where = (one, t) => one.to && (one.way ? partWay(one.way, (t - one.set) / one.takes) : one.to);
+  const fresh = (one,t) => (t-one.seenAt)<=QUIET;
+  const losePoint = one => {if(!one.stale||one.to||one.way)Object.assign(one,{to:null,way:null,stale:true});};
   const go = (one, t) => {
     people.delete(one.id);
-    if (one.to) last = {camera:one.camera, f:one.f, p:one.to, at:Math.max(one.heard, t - QUIET)};
+    // A last-seen ring refers to the actual frame, not when it was received
+    // or when a disconnected track finally timed out.
+    if (one.to && t-one.seenAt<RING) {last = {camera:one.camera, f:one.f, p:one.to, at:one.seenAt};lastId=one.id;}
   };
   return {
-    clear() { people.clear(); last = null; },
+    clear() { people.clear(); forgetLast(); },
     /* what Sentient sent. Returns whether anything changed */
     take({people:rows = [], clear, stopped}) {
       const t = now();
@@ -92,42 +97,62 @@ export function followed({find, seen, now}) {
       for (const row of rows) {
         const was = people.get(row.id);
         if (row.over) {
+          if(row.hidden&&lastId===row.id)forgetLast();
           if (was) { if (row.hidden) people.delete(row.id); else go(was, t); }
           continue;
         }
+        // The server supplies the frame's age, including on subscription
+        // snapshots. Missing/invalid ages cannot establish a current spot.
+        const age=typeof row.ago==="number"&&Number.isFinite(row.ago)&&row.ago>=0?row.ago:Infinity,
+          seenAt=t-age;
+        if(age>=TRACK_LIFETIME)continue;
+        if(was&&seenAt<was.seenAt-.05)continue;  // a late frame must not replace a more recent one
+        if(!Array.isArray(row.at)||row.at.length!==2||!row.at.every(Number.isFinite))continue;
         const found = find(row.camera, row.at, row.ratio);
         if (!found) { people.delete(row.id); continue; }
-        const one = {id:row.id, camera:row.camera, since:was?.since ?? t, heard:t, seenAt:t - (row.ago || 0), view:found.view, f:found.f, feet:row.at, ratio:row.ratio, to:found.p};
-        if (found.p && was?.to && was.f === found.f) {   // from where the figure is now to where they really were, in about the time that took
+        const one = {id:row.id, camera:row.camera, since:was?.since ?? t, heard:t, seenAt, view:found.view, f:found.f, feet:row.at, ratio:row.ratio, to:found.p};
+        if(!fresh(one,t)){
+          if(!seen(row.camera)){if(was&&!fresh(was,t))go(was,t);continue;}
+          losePoint(one);
+        }else if (found.p && was?.to && fresh(was,t) && was.f === found.f) {
           const from = where(was, t);
           if (Math.hypot(found.p[0] - from[0], found.p[1] - from[1]) > .02) Object.assign(one, {way:[from, found.p], set:t, takes:Math.max(.35, Math.min(1.2, t - was.heard))});
         }
         people.set(row.id, one);
-        if (found.p) last = null;
+        forgetLast(); // a current area report also supersedes a previous last spot
       }
       return true;
     },
     /* who to draw: spots, each {p, f, walking}; areas, the views somebody is in without a spot; and the last spot once nobody is seen */
     look() {
       const t = now();
-      for (const one of [...people.values()]) if (t - one.heard > QUIET && !seen(one.camera)) go(one, t);
-      if (last && t - last.at > RING) last = null;
+      for (const one of [...people.values()]) if(!fresh(one,t)){
+        // A binary person sensor establishes activity in the camera's view,
+        // not that the same person's feet are still at the last coordinate.
+        if(t-one.seenAt>=TRACK_LIFETIME)people.delete(one.id);
+        else if(seen(one.camera))losePoint(one);else go(one,t);
+      }
+      if (last && t - last.at > RING) forgetLast();
       const all = [...people.values()].sort((a, b) => a.since - b.since), spots = [], areas = [];
       for (const one of all) if (one.to) {
         const p = where(one, t), twin = spots.find((spot) => spot.f === one.f && !spot.cameras.includes(one.camera) && Math.hypot(spot.p[0] - p[0], spot.p[1] - p[1]) < SAME);
         if (twin) twin.cameras.push(one.camera);   // two cameras looking at the same spot: one figure, and never fewer than one camera sees
         else spots.push({id:one.id, p, f:one.f, cameras:[one.camera], walking:Boolean(one.way) && t - one.set < one.takes});
       }
-      for (const one of all) if (!one.to && !areas.includes(one.view)) areas.push(one.view);
+      for (const one of all) if (!one.to)
+        for(const view of one.stale?coverage(one.camera,one.view):[one.view])if(view&&!areas.includes(view))areas.push(view);
       return {spots, areas, last:last && !all.length ? {...last, left:1 - (t - last.at) / RING} : null};
     },
     /* the house was put together again: the same feet, on the new ground */
     again() {
+      const t=now();
       for (const one of people.values()) {
         const found = find(one.camera, one.feet, one.ratio);
-        if (found) Object.assign(one, {view:found.view, f:found.f, to:found.p, way:null}); else people.delete(one.id);
+        if (!found || t-one.seenAt>=TRACK_LIFETIME || !fresh(one,t)&&!seen(one.camera)) {people.delete(one.id);continue;}
+        Object.assign(one, {view:found.view, f:found.f, to:found.p, way:null});
+        if(!fresh(one,t))losePoint(one);
       }
-      last = null;
+      forgetLast();
     },
     knows:(camera) => [...people.values()].some((one) => one.camera === camera),
     /* the latest feet one camera saw, for lining it up */
@@ -241,3 +266,39 @@ export function calibrationFit(camera, rows, from, ground, keys = ["aim","tilt",
   }
   return out;
 }
+
+/* A motion sensor establishes room activity, not a person's location. Keep
+   the existing fading effect around all joined parts of the room. */
+export function drawRoomActivity(F, room, age, lens, clock, calm, colour) {
+  const hold=lens==="watch"?12:4;
+  if(!Number.isFinite(age)||age<0||age>=hold)return;
+  const strong=(1-age/hold)*(lens==="watch"?1.2:.6), u=calm?.4:(.5+.5*Math.sin(clock*2));
+  for(const part of F.inside)if(part.id===room.id||part.of===room.id){
+    const [a,b,c,d]=part.r;
+    F.live.path([[a,.025,b],[c,.025,b],[c,.025,d],[a,.025,d],[a,.025,b]],colour,strong*(.7+.3*u),2.4);
+  }
+}
+
+/* Historical replay retains its illustrative marker; live binary presence
+   alone must never place a figure at an invented coordinate. */
+export function illustrativeCameraFigure(live, reported, tracked, replayedWalk) {
+  return !live&&reported&&!tracked&&!replayedWalk;
+}
+
+/* Draw position only from the fresh projected frame; coverage instead for
+   a camera that sees activity without knowing the position. */
+export function drawTrackedActivity(F, crowd, {showsAt, middleOf, clock, calm, pulse, colour}) {
+  const L=F.live;
+    for (const {p:[x, z], f, walking} of crowd.spots.slice(0, 8)) if (f === F.f && showsAt(F, [x, z])) {   // where a camera saw their feet
+      const up = F.ground.at(x, z), u = calm ? .4 : (clock * (walking ? 1.1 : .5)) % 1;
+      F.fig.put(x, up, z, [1, .5, .2], 1.5);
+      L.ring(x, up + .04, z, .26 + .3 * u, colour, 1.2 * (1 - u), 2.8);
+    }
+    for (const {camera, x, z, edge} of crowd.areas) if (F.sight.views.some((view) => view.camera === camera) && showsAt(F, middleOf({x, z, edge}))) {   // somebody is in this part, but their feet can't be seen
+      L.path([[x, z], ...edge, [x, z]].map(([a, b]) => [a, .07 + F.ground.at(a, b), b]), colour, .5 + .5 * pulse, 3.4);
+    }
+    if (crowd.last?.f === F.f && showsAt(F, crowd.last.p)) {   // nobody is seen any more
+      const [x, z] = crowd.last.p, up = F.ground.at(x, z) + .04, k = .25 + .75 * crowd.last.left;
+      L.ring(x, up, z, .34, colour, 1.1 * k, 3); L.ring(x, up, z, .2, colour, .6 * k, 2);
+    }
+ }
