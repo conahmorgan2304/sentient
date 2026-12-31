@@ -4336,6 +4336,35 @@ for (const [device,size] of [["tablet",{width:1024,height:768}],["phone",{width:
   await page.waitForFunction(() => inHouse("#voice").textContent.includes("Speaker delivery wasn't confirmed."));
   assert.deepEqual(await page.evaluate(()=>sent.splice(0)), [{type:"sentient/house/say",area:"salotto",text:"Second message"}]);
 },true));
+// Some dashboards put the card inside a button-card, whose own handler cancels every click and finger lift that
+// reaches it. A cancelled click never submits a form, so neither Enter nor the button did anything.
+test("the room box sends with Enter and with a tap inside a card that cancels presses", async () => withPage({width:1024,height:768}, async ({page,open}) => {
+  page.setDefaultTimeout(90_000);
+  await open(true);
+  await busy(page,[],false);
+  await page.evaluate(() => {
+    const host = document.createElement("div");
+    for (const type of ["click", "touchend"]) host.addEventListener(type, (event) => event.cancelable && event.preventDefault());
+    card.before(host);
+    host.append(card);
+  });
+  await page.waitForFunction(() => card._profile);
+  await page.evaluate(() => inHouse("[data-fold]").click());
+  await page.evaluate(() => inHouse('[data-look][aria-label="Living room"]').click());
+  const input = page.locator("[name=say]");
+  await input.waitFor();
+  await input.tap();
+  await page.keyboard.type("Sent with Enter");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => sent.some((msg) => msg.type === "sentient/house/say"), null, {timeout:10_000});
+  await page.waitForFunction(() => !inHouse("[data-say] button").disabled && !card._house.el.shadowRoot.querySelector("#app.writing"));
+  await input.tap();
+  await page.keyboard.type("Sent with the button");
+  await page.locator("[data-say] button").tap();
+  await page.waitForFunction(() => sent.length === 2, null, {timeout:10_000});
+  assert.deepEqual(await page.evaluate(() => sent.splice(0).map((msg) => msg.text)), ["Sent with Enter", "Sent with the button"]);
+}, true));
+
 for (const [device,size,keyboard] of [["tablet",{width:1280,height:800},{width:1280,height:420}],["phone",{width:390,height:844},{width:390,height:500}],["tablet whose keyboard only covers it",{width:1280,height:800},null]])
 test(`an empty room box keeps the keyboard and stays in sight on a ${device}`, async () => withPage(size, async ({page,open}) => {
   page.setDefaultTimeout(90_000);
