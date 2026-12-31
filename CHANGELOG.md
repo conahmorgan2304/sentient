@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.47.4
+
+- **3D house, saying something in a room:** the box now stays open while you type on a tablet or phone. A change anywhere in the room used to redraw the panel and shut the keyboard before anything was typed, and the keyboard squeezed the box out of sight. While you write, the box moves to the top of the screen under the room's name. Pinning a note works the same way.
+
 ## 2.47.3
 
 - **Reflexes removed:** they only learnt switch-off requests that local commands already handle, and had learnt nothing. The setting, Mind card and saved counts are deleted on upgrade.

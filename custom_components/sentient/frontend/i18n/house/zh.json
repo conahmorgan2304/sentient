@@ -1,4 +1,5 @@
 {
+ "In the 3D house, you can now type in a room's say-something box on a tablet or phone without the keyboard closing or hiding it.": "在 3D 房屋中，现在用平板或手机在房间的喊话框里打字时，键盘不会关闭，也不会遮住输入框。",
  "Of those attempts, {a} were practice runs and {b} went to the alternative AI": "在这些尝试中，{a} 次是练习，{b} 次发送给备用 AI",
  "Reflexes have been removed, local AI comparisons now wait for a quiet moment, the AI meter shows practice runs separately, and the self-test understands times such as nineteen ten.": "已移除反射功能；本地 AI 的比对现在会等到空闲时进行；AI 计量器会单独显示练习运行；自检也能听懂“十九点十分”这类时间。",
  "Settings are simpler, evidence stays within its time window, unavailable devices are not offered, and document citations and self-tests are checked more carefully.": "设置更简单，证据限定在指定时间范围内，不会主动提出操作不可用的设备，并更仔细地检查文档引用和自我测试。",
