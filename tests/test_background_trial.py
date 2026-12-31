@@ -678,3 +678,85 @@ async def test_unknown_notice_guard_does_not_claim_agreement_or_disagreement(has
     assert job["valid"] == 1 and job["decisions"] == job["agreed"] == 0
     assert not gate.background_trial.checks and not report["serving"]
     await gate.async_flush()
+
+
+async def _quiet_minute(hass, freezer):
+    from datetime import timedelta
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+    freezer.tick(timedelta(seconds=61))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+
+
+@pytest.mark.parametrize("busy", ["voice", "recovery"])
+async def test_guarded_comparison_waits_for_a_quiet_moment_instead_of_being_dropped(hass, freezer, busy):
+    from custom_components.sentient.background_trial import evidence_check
+
+    gate, rt = setup(hass)
+    trial = gate.background_trial
+    if busy == "voice":
+        hass.states.async_set("assist_satellite.room", "listening")
+    else:
+        trial.recovery_until = __import__("time").monotonic() + 30
+    with patch("custom_components.sentient.llm_api._runtime", return_value=rt), \
+            patch.object(gate, "_async_service", AsyncMock(return_value=MATCH)) as call:
+        with evidence_check("worth saying?", lambda v: True, current=lambda: True):
+            trial.consider(JOB, PRIMARY)
+        assert trial.task is None and trial.report()["waiting"] == 1
+        assert "Private sample" not in json.dumps(trial.saved())
+        call.assert_not_awaited()
+        hass.states.async_set("assist_satellite.room", "idle")
+        trial.recovery_until = 0
+        await _quiet_minute(hass, freezer)
+        await finish(gate)
+        call.assert_awaited_once()
+    assert trial.report()["waiting"] == 0 and trial.report()["jobs"][0]["samples"] == 1
+    today = trial.report()["opportunities"]["today"]["worth saying?"]
+    assert today["considered"] == today["deferred"] == today["dispatched"] == 1
+    await gate.async_flush()
+
+
+@pytest.mark.parametrize("then", ["quiet", "forget", "guest", "stale", "expired", "unguarded"])
+async def test_comparison_interrupted_by_voice_is_retried_once_from_the_same_reference(hass, freezer, then):
+    from custom_components.sentient.background_trial import WAIT_SECONDS, evidence_check
+
+    gate, rt = setup(hass)
+    trial = gate.background_trial
+    started, fresh = asyncio.Event(), [True]
+    calls = []
+
+    async def service(data):
+        calls.append(data["entity_id"])
+        if len(calls) == 1:
+            started.set()
+            await asyncio.Future()
+        return MATCH
+
+    with patch("custom_components.sentient.llm_api._runtime", return_value=rt), \
+            patch.object(gate, "_async_service", AsyncMock(side_effect=service)):
+        if then == "unguarded":
+            trial.consider(JOB, PRIMARY)
+        else:
+            with evidence_check("worth saying?", lambda v: True, current=lambda: fresh[0]):
+                trial.consider(JOB, PRIMARY)
+        await started.wait()
+        with gate.foreground_turn():
+            await finish(gate)
+        assert trial.report()["waiting"] == (0 if then == "unguarded" else 1)
+        trial.recovery_until = 0
+        if then == "forget":
+            gate.forget_sent()
+        elif then == "guest":
+            rt.speech.guest_mode = True
+        elif then == "stale":
+            fresh[0] = False
+        elif then == "expired":
+            freezer.tick(WAIT_SECONDS)
+        await _quiet_minute(hass, freezer)
+        if trial.task is not None:
+            await finish(gate)
+    # Only local calls: the paid reference is never asked for again.
+    assert calls == ["ai_task.local"] * (2 if then == "quiet" else 1)
+    assert trial.report().get("waiting", 0) == 0
+    await gate.async_flush()

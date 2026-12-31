@@ -313,8 +313,6 @@ def set_guest_mode(hass: HomeAssistant, entry, on: bool) -> None:
         if (trial := getattr(getattr(rt, "ai", None), "background_trial", None)) is not None:
             trial.review.clear_pending()
             trial.cancel()
-        if (shadow := getattr(rt, "reflexes", None)) is not None:
-            shadow.clear()
         if (inbox := getattr(rt, "task_inbox", None)) is not None:
             inbox.cancel_pending()
         if (rules := getattr(rt, "rules", None)) is not None:

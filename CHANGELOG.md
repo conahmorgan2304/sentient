@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.47.3
+
+- **Reflexes removed:** they only learnt switch-off requests that local commands already handle, and had learnt nothing. The setting, Mind card and saved counts are deleted on upgrade.
+- **Local AI comparisons:** a comparison that meets a voice request, a busy runner or a recovery pause now waits (in memory only, up to 30 minutes, four at most) instead of being dropped. One interrupted part way is retried once without paying for the usual AI again. Privacy clears, guest mode and switching the trial off still discard everything.
+- **AI meter:** shows how many of today's attempts were practice runs and how many went to the alternative AI.
+- **Self-test:** times said on the 24-hour clock ("nineteen ten", "twenty one fifteen") are read correctly, so right answers are no longer marked wrong.
+
 ## 2.47.2
 
 - **Guarded plans:** require unique, domain-correct device targets; reject duplicate immediate actions before any service call. Recheck previously satisfied steps at dispatch, and do not claim brightness or other attributes from a power-state change alone.

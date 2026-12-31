@@ -18,7 +18,8 @@ from datetime import timedelta
 from time import monotonic
 
 from homeassistant.const import EVENT_STATE_CHANGED
-from homeassistant.core import callback
+from homeassistant.core import HassJob, callback
+from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 
 from .background_review import BackgroundReview, evidence_window
@@ -48,7 +49,7 @@ SKIP_REASONS = frozenset({
     "provider_recovery", "busy_or_voice_active", "camera_headroom_unknown_or_busy",
     "stale_source", "interrupted_by_voice", "interrupted_by_resources_or_context",
     "no_result_watchdog", "queued_context_or_resources", "cancelled_before_dispatch",
-    "provider_failed",
+    "provider_failed", "expired_waiting",
 })
 OPPORTUNITY_COUNTERS = frozenset({"considered", "deferred", "dispatched", "recorded_results",
                                    "valid", "paired_checks", "paired_passed",
@@ -64,6 +65,12 @@ NO_RESULT_WATCHDOG_SECONDS = 600
 # recovery time only after an interruption or failure, not after a completed job.
 RECOVERY_SECONDS = 60
 RESOURCE_POLL_SECONDS = 5  # inspect existing state, never query Frigate or the AI
+# A comparison whose caller can prove its source is still current waits for a
+# quiet moment, so a paid reference isn't thrown away because the house was busy.
+# Held in memory only, one per kind of job.
+MAX_WAITING = 4
+WAIT_SECONDS = 1800
+WAIT_CHECK_SECONDS = 60  # looks at existing state only, and only while something waits
 MAX_TRIAL_MS = 600000
 LOCAL_FAULT_TASK = "Sentient: local fault draft"
 LOCAL_FAULT_MAX_PROMPT = 12000  # bounded generic source and redacted counts, never household scripts
@@ -254,7 +261,9 @@ class BackgroundTrial:
         self.day = ""
         self.attempts = 0
         self.task = None
-        self._pending = None  # one exact-source shadow, never persisted
+        self._waiting = {}  # kind -> (resume, expires); never persisted
+        self._wake = None
+        self._interrupted = False
         self.recovery_until = 0.0
         self.review = BackgroundReview(owner.hass)
         from .background_fixtures import BackgroundFixtureLab
@@ -262,12 +271,59 @@ class BackgroundTrial:
         self.fixture_lab = BackgroundFixtureLab(owner)
 
     def cancel(self):
-        # An interruption is not a reason to start another inference.
-        pending, self._pending = self._pending, None
-        if pending is not None:
-            self.skip("queued_context_or_resources", pending[0])
+        """Drop everything: settings, privacy, guest mode, switch-off or unload."""
+        waiting, self._waiting = self._waiting, {}
+        for kind in waiting:
+            self.skip("queued_context_or_resources", kind)
+        self._disarm()
+        self._interrupted = False
+        self._stop_task()
+
+    def interrupt(self):
+        """Yield to voice or the cameras now. What is waiting stays waiting."""
+        self._interrupted = True
+        self._stop_task()
+
+    def _stop_task(self):
         if self.task is not None and not self.task.done():
             self.task.cancel()
+
+    def _disarm(self):
+        if self._wake is not None:
+            self._wake()
+            self._wake = None
+
+    def _arm(self):
+        if self._wake is None and self._waiting:
+            self._wake = async_call_later(
+                self.owner.hass, WAIT_CHECK_SECONDS, HassJob(self._woken, cancel_on_shutdown=True))
+
+    @callback
+    def _woken(self, _now=None):
+        self._wake = None
+        self._drain()
+
+    def _drain(self):
+        """Start the oldest waiting comparison, if this is a quiet moment."""
+        if not self._waiting:
+            return
+        now = monotonic()
+        for kind, (_, expires) in list(self._waiting.items()):
+            if now >= expires:
+                del self._waiting[kind]
+                self.skip("expired_waiting", kind)
+        if (self.task is None and self._waiting and self.recovery_until <= now
+                and not self.owner._background_busy()):
+            kind = next(iter(self._waiting))
+            resume, expires = self._waiting.pop(kind)
+            from contextvars import Context
+
+            # Do not inherit another caller's receipt or review ContextVars.
+            try:
+                Context().run(resume, expires)
+            except Exception:  # noqa: BLE001 - optional comparison must not disrupt HA
+                self.skip("queued_context_or_resources", kind)
+        self._arm()
 
     def clear(self):
         self.cancel()
@@ -547,7 +603,7 @@ class BackgroundTrial:
                          "watchdog_ms": NO_RESULT_WATCHDOG_SECONDS * 1000})
         return {"enabled": True, "attempts_today": self.attempts, "attempts_today_scope": "actual_local_dispatches_including_subsets",
                 "budget_dispatches_today": self._budget_dispatches(), "daily_limit": daily_limit(self.owner.options), "jobs": jobs,
-                "skips": dict(self.skips), "serving": False, "readiness": self.readiness(),
+                "skips": dict(self.skips), "waiting": len(self._waiting), "serving": False, "readiness": self.readiness(),
                 "opportunities": self._opportunity_report(),
                 "fixture_lab": self.fixture_lab.report()}
 
@@ -616,7 +672,7 @@ class BackgroundTrial:
                 state = event.data.get("new_state")
                 if (state is not None and state.entity_id.startswith("assist_satellite.")
                         and state.state in {"listening", "processing", "responding"}):
-                    self.cancel()
+                    self.interrupt()
 
             unsubscribe = owner.hass.bus.async_listen(EVENT_STATE_CHANGED, interrupt)
 
@@ -624,7 +680,7 @@ class BackgroundTrial:
                 while True:
                     await asyncio.sleep(RESOURCE_POLL_SECONDS)
                     if not ready():
-                        self.cancel()
+                        self.interrupt()
                         return
 
             watcher = asyncio.create_task(watch_resources())
@@ -687,7 +743,8 @@ class BackgroundTrial:
             return False
 
     def consider(self, data, response, original_structure=None, *, alternative_attempted=False,
-                 _deferred=False, _tag_subset=False, _recorded: _RecordedReference | None = None):
+                 _deferred=False, _tag_subset=False, _recorded: _RecordedReference | None = None,
+                 _expires=None, _retried=False):
         """Start a bounded comparison after a provider response or complete recorded output.
 
         The caller returns independently of this diagnostic.
@@ -780,9 +837,6 @@ class BackgroundTrial:
         if owner.capped or (limit and self._budget_dispatches() >= limit):
             self.skip("trial_limit", kind)
             return
-        if self.recovery_until and monotonic() < self.recovery_until:
-            self.skip("provider_recovery", kind)
-            return
         # The caller's optional guard holds the reference transiently while
         # checking the pair. Only an explicit admin review may retain answers
         # after comparison, and even that stays in expiring RAM.
@@ -801,54 +855,69 @@ class BackgroundTrial:
             known = getattr(owner, "_provider_identities", None)
             return known is None or provider_fingerprints(owner.hass, options) == known
 
-        if owner._background_busy() or getattr(owner, "_routing_calibrating", False):
-            # Scheduled jobs can finish their ordinary provider calls together.
-            # Only an active *shadow* may yield one pending slot, and only a
-            # source whose caller can prove it is still exactly current. Never
-            # queue for voice, a fault draft, calibration or ordinary local work.
-            if (not _recorded and not _deferred and self._pending is None and self.active_kind is not None
-                    and self.task is not None and not self.task.done() and not self.task.cancelling()
-                    and source_current is not None and not owner._voice_active()
-                    and not getattr(owner, "_routing_calibrating", False)
-                    and resources_ready(owner.hass, rt) and identity_current()):
-                if not evidence_ready():
-                    self.skip("stale_source", kind)
-                    return
-                stamp = (owner._generation, getattr(rt.speech, "_privacy_generation", 0),
-                         getattr(rt.speech, "_guest_generation", 0))
-                # Retain only what a comparison needs, not provider metadata,
-                # tool context, attachments, or ordinary request bookkeeping.
+        stamp = (owner._generation, getattr(rt.speech, "_privacy_generation", 0),
+                 getattr(rt.speech, "_guest_generation", 0))
+
+        def unchanged():
+            return (owner.options is options and self._profile() == key and _runtime(owner.hass) is rt
+                    and not rt.speech.guest_mode and stamp == (owner._generation,
+                        getattr(rt.speech, "_privacy_generation", 0), getattr(rt.speech, "_guest_generation", 0))
+                    and identity_current())
+
+        def resumer(retried):
+            # Retain only what a comparison needs, not provider metadata, tool
+            # context, attachments, or ordinary request bookkeeping.
+            if _recorded:
+                frozen_data = frozen_response = frozen_structure = None
+            else:
                 frozen_data = {"task_name": data["task_name"], "entity_id": data["entity_id"], "instructions": prompt}
                 if not plain_text:
                     frozen_data["structure"] = deepcopy(data["structure"])
                 frozen_response = {"data": deepcopy(result)}
                 frozen_structure = deepcopy(original_structure)
 
-                def resume():
-                    if (owner.options is not options or self._profile() != key or _runtime(owner.hass) is not rt
-                            or rt.speech.guest_mode or stamp != (owner._generation,
-                                getattr(rt.speech, "_privacy_generation", 0), getattr(rt.speech, "_guest_generation", 0))
-                            or not identity_current()):
-                        return  # no diagnostics resurrected after forget/privacy/settings changes
-                    if not evidence_ready():
-                        self.skip("stale_source", kind)
-                        return
-                    # Restore only this caller's guard, not its foreground task
-                    # context or budget/receipt bookkeeping variables.
-                    token = TRIAL_CHECK.set(evidence)
-                    try:
-                        self.consider(frozen_data, frozen_response, frozen_structure, _deferred=True, _tag_subset=partial)
-                    finally:
-                        TRIAL_CHECK.reset(token)
+            def resume(expires):
+                if not unchanged():
+                    return  # no diagnostics resurrected after forget/privacy/settings changes
+                if not evidence_ready():
+                    self.skip("stale_source", kind)
+                    return
+                # Restore only this caller's guard, not its foreground task
+                # context or budget/receipt bookkeeping variables.
+                token = TRIAL_CHECK.set(evidence)
+                try:
+                    self.consider(frozen_data, frozen_response, frozen_structure, _deferred=True,
+                                  _tag_subset=partial, _recorded=_recorded, _expires=expires, _retried=retried)
+                finally:
+                    TRIAL_CHECK.reset(token)
 
-                self._pending = (kind, resume)
-                self._count(kind, "subset_deferred" if partial else "deferred")
-                owner._save()
+            return resume
+
+        def wait(retried):
+            """Hold this comparison for a quiet moment. Only a source that can
+            be proven current later may be retained."""
+            if (source_current is None or kind in self._waiting or len(self._waiting) >= MAX_WAITING
+                    or not unchanged()):
+                return False
+            if not evidence_ready():
+                return False
+            self._waiting[kind] = (resumer(retried), _expires or monotonic() + WAIT_SECONDS)
+            self._arm()
+            return True
+
+        blocked = ("busy_or_voice_active" if owner._background_busy()
+                   else "provider_recovery" if self.recovery_until and monotonic() < self.recovery_until
+                   else "camera_headroom_unknown_or_busy" if not resources_ready(owner.hass, rt)
+                   else None)
+        if blocked:
+            if wait(_retried):
+                if not _deferred:
+                    self._count(kind, "subset_deferred" if partial else "deferred")
+                    if self.active_kind is None:  # queueing behind a comparison is normal
+                        self.skip(blocked, kind)
+                    owner._save()
                 return
-            self.skip("busy_or_voice_active", kind)
-            return
-        if not resources_ready(owner.hass, rt):
-            self.skip("camera_headroom_unknown_or_busy", kind)
+            self.skip(blocked if evidence_ready() else "stale_source", kind)
             return
         if not evidence_ready():
             self.skip("stale_source", kind)
@@ -856,8 +925,6 @@ class BackgroundTrial:
         review_token = None if partial or _recorded else self.review.claim()
         review_reference = deepcopy(result) if review_token or verifier else None
         reference = None if _recorded else decision(kind, schema, result)
-        stamp = (owner._generation, getattr(rt.speech, "_privacy_generation", 0),
-                 getattr(rt.speech, "_guest_generation", 0))
         job = {"entity_id": key[1], "task_name": f"Sentient: background trial {kind}",
                "instructions": f"{prompt}\n{hint}" if hint else prompt}
         if shape:
@@ -885,21 +952,21 @@ class BackgroundTrial:
                         job = _structured({**job, "instructions": compact + (f"\n{hint}" if hint else ""),
                                            "structure": deepcopy(shape.structure)})
         owner._routing_alternative_busy = True
+        self._interrupted = False
         dispatched = False
+        yielded = False
 
         def current():
-            return (owner.options is options and self._profile() == key and _runtime(owner.hass) is rt
-                    and not rt.speech.guest_mode and stamp == (owner._generation,
-                        getattr(rt.speech, "_privacy_generation", 0), getattr(rt.speech, "_guest_generation", 0))
-                    and evidence_ready() and identity_current())
+            return unchanged() and evidence_ready()
 
         async def compare():
-            nonlocal dispatched
+            nonlocal dispatched, yielded
             # The event loop might have started a voice turn before this task ran.
             if not current():
                 return  # forget/guest/settings changed: do not recreate cleared counters
             if (owner._voice_active() or getattr(owner, "_routing_calibrating", False)
                     or not resources_ready(owner.hass, rt)):
+                yielded = True
                 self.skip("queued_context_or_resources", kind)
                 return
             # A queued comparison consumes neither an attempt nor a daily
@@ -928,7 +995,7 @@ class BackgroundTrial:
                 if (state is not None and state.entity_id.startswith("assist_satellite.")
                         and state.state in {"listening", "processing", "responding"}):
                     self.skip("interrupted_by_voice", kind)
-                    self.cancel()
+                    self.interrupt()
 
             unsubscribe = owner.hass.bus.async_listen(EVENT_STATE_CHANGED, interrupt)
 
@@ -938,11 +1005,11 @@ class BackgroundTrial:
                 while True:
                     await asyncio.sleep(RESOURCE_POLL_SECONDS)
                     if not current():
-                        self.cancel()
+                        self._stop_task()  # stale: drop this one only, never retried
                         return
                     if owner._voice_active() or not resources_ready(owner.hass, rt):
                         self.skip("interrupted_by_resources_or_context", kind)
-                        self.cancel()
+                        self.interrupt()
                         return
 
             watcher = asyncio.create_task(watch_resources())
@@ -1033,6 +1100,9 @@ class BackgroundTrial:
         self.task = task
         self.active_kind = kind
 
+        def current_house():
+            return owner.options is options and _runtime(owner.hass) is rt and not rt.speech.guest_mode
+
         def done(completed):
             if review_token and (completed.cancelled() or not current()):
                 self.review.abandon(review_token)
@@ -1046,19 +1116,13 @@ class BackgroundTrial:
                 owner._routing_alternative_busy = False
                 if completed.cancelled() and dispatched:
                     self.recovery_until = monotonic() + RECOVERY_SECONDS
-                pending, self._pending = self._pending, None
-                if (pending is not None and dispatched and not completed.cancelled()
-                        and completed.exception() is None and self.recovery_until <= monotonic() and current()):
-                    from contextvars import Context
-
-                    # The previous trial's task may inherit its ordinary caller's
-                    # receipt or review ContextVar. Do not attach the next job to it.
-                    try:
-                        Context().run(pending[1])
-                    except Exception:  # noqa: BLE001 - optional comparison must not disrupt HA
-                        self.skip("queued_context_or_resources", pending[0])
-                elif pending is not None and current():
-                    self.skip("queued_context_or_resources", pending[0])
+                # Interrupted by voice or the cameras: the paid reference is
+                # still good, so compare once more when the house is quiet.
+                if not _retried and (yielded or completed.cancelled() and self._interrupted):
+                    wait(True)
+                self._interrupted = False
+                if current_house():
+                    self._drain()
             if not completed.cancelled():
                 completed.exception()
 

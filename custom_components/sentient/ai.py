@@ -62,6 +62,9 @@ SENT_DAYS = 14
 SENT_KEEP = 2000
 
 
+# Task names of calls that try an AI out instead of doing work for the house.
+PRACTICE_TASKS = ("Sentient local fixture:", "Sentient: background trial ", "Sentient routing calibration")
+
 class AIUnavailable(HomeAssistantError):
     """The AI can't be used right now (today's limit, an error or a timeout)."""
 
@@ -97,6 +100,8 @@ class AIGate:
         self.retry_attempts = 0
         self.estimated_attempts = 0
         self.estimated_cost = 0.0
+        # Of today's attempts: rehearsals, comparisons and checks, and those sent to the alternative AI.
+        self.practice_attempts = self.alternative_attempts = 0
         self._generation = 0
         from .routing_usage import RoutingUsage
 
@@ -176,6 +181,8 @@ class AIGate:
             self.counts = dict(data.get("counts") or {})
             self.service_attempts = int(data.get('service_attempts') or 0)
             self.retry_attempts = int(data.get('retry_attempts') or 0)
+            self.practice_attempts = int(data.get('practice_attempts') or 0)
+            self.alternative_attempts = int(data.get('alternative_attempts') or 0)
             estimates = data.get("estimated_attempts")
             cost = finite_float(data.get("estimated_cost"))
             if type(estimates) is int and 0 < estimates <= self.service_attempts and cost is not None and cost >= 0:
@@ -207,6 +214,7 @@ class AIGate:
                if self.options.get(CONF_HYBRID_AI_ROUTING) else {}),
             "voice_timings": self.voice_timings.describe() if self.options.get("voice_timing_diagnostics") else [],
             "service_attempts": self.service_attempts, "retry_attempts": self.retry_attempts,
+            "practice_attempts": self.practice_attempts, "alternative_attempts": self.alternative_attempts,
             "estimated_attempts": self.estimated_attempts, "estimated_cost": self.estimated_cost,
             "day": self.day, "counts": self.counts, "history": self.history, "purpose_days": self.purpose_days,
             "failed_today": self.failed_today,
@@ -238,6 +246,7 @@ class AIGate:
         self.day, self.counts, self.failed_today, self.capped_at = today, {}, 0, None
         self.service_attempts = self.retry_attempts = self.estimated_attempts = self.backup_today = 0
         self.estimated_cost = 0.0
+        self.practice_attempts = self.alternative_attempts = 0
         self._save()
 
     # ----- the meter and the cap ----------------------------------------------------------
@@ -326,6 +335,14 @@ class AIGate:
 
     def _record_call(self, data: dict[str, Any]) -> None:
         kinds = [str(a.get("media_content_type") or "") for a in data.get("attachments") or [] if isinstance(a, dict)]
+        task = str(data.get("task_name") or "")
+        if task.startswith(PRACTICE_TASKS):
+            self.practice_attempts += 1
+        from .model_routing import shares_alternative_runner
+
+        if self.options.get("ai_routing_alternative") and shares_alternative_runner(
+                self.hass, self.options, data.get("entity_id")):
+            self.alternative_attempts += 1
         feature = str(data.get("task_name") or "background job").removeprefix("Sentient: ").removeprefix("Sentient ")
         self.record_sent(
             feature, str(data.get("entity_id") or "the AI task entity"),
@@ -469,7 +486,7 @@ class AIGate:
                 task = trial.task
                 if task is not None and not task.done() and not task.cancelling():
                     trial.skip("interrupted_by_voice")
-                    trial.cancel()
+                    trial.interrupt()
                 self._cancel_routed_text()
             yield
         finally:
@@ -1070,6 +1087,8 @@ class AIGate:
             "today": self.used,
             "service_attempts_today": self.service_attempts,
             "retry_attempts_today": self.retry_attempts,
+            "practice_attempts_today": self.practice_attempts,
+            "alternative_attempts_today": self.alternative_attempts,
             "cost_today": {
                 "estimated_attempts": self.estimated_attempts,
                 "unknown_attempts": self.service_attempts - self.estimated_attempts,

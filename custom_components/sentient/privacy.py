@@ -33,7 +33,7 @@ async def async_flush_forgotten(rt: Any) -> None:
               getattr(rt, "followyou", None), getattr(rt, "incidents", None),
               getattr(rt, "security_events", None), getattr(rt, "threads", None),
               getattr(rt, "lists", {}).get("checks"), getattr(rt, "task_inbox", None),
-              getattr(rt, "reflexes", None), getattr(rt, "skill_maker", None),
+              getattr(rt, "skill_maker", None),
               getattr(rt, "tastes", None), getattr(rt, "writeups", None), getattr(rt, "members", None))
     await async_flush_pending([
         *(getattr(owner, "_store", None) for owner in owners),
@@ -114,8 +114,6 @@ def forget_recent(rt: Any, hours: float = 48, *, _registered: bool = False,
         intents.clear()
     if (skills := getattr(rt, "skill_maker", None)) is not None:
         skills.forget()  # requests it had a go at; learned skills are settings, and stay
-    if (shadow := getattr(rt, "reflexes", None)) is not None:
-        shadow.clear()
     if followthrough := getattr(rt, 'followthrough', None):
         gone_checks = len(followthrough._pending)
         followthrough.clear()

@@ -19,6 +19,7 @@ from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, Supp
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import llm
 from homeassistant.helpers.service import async_register_admin_service
+from homeassistant.helpers.storage import Store
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.util import dt as dt_util
 
@@ -267,7 +268,6 @@ class SentientRuntime:
     soft_replies: Any = None  # quieter answers at night (manner.py)
     voice_runs: Any = None  # every speaker run timed end to end (voice_runs.py)
     settings_history: Any = None  # every Settings change, with undo (settings_history.py)
-    reflexes: Any = None  # learn-only voice reflexes, kept over restarts (reflexes.py)
     tonight: Any = None  # "make sure everything's ready for tonight" (tonight.py)
     warnings: Any = None  # official weather and flood warnings
     inbox: Any = None  # read-only email from Home Assistant's IMAP integration
@@ -957,12 +957,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     history = SettingsHistory(hass, entry.entry_id)  # every Settings change, with undo (settings_history.py)
     await history.async_load()
     entry.runtime_data.settings_history = history
-    from .reflexes import Reflexes
-
-    shadow = Reflexes(hass, entry.entry_id)  # learn-only voice reflexes, kept over restarts (reflexes.py)
-    await shadow.async_load()
-    entry.runtime_data.reflexes = shadow
-    entry.async_on_unload(shadow.async_stop)
+    # Reflexes were removed in 2.47.3: what they had kept is deleted.
+    await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.reflexes").async_remove()
     from .voice_runs import VoiceRuns
 
     # every speaker run timed end to end from Home Assistant's own debug runs (Mind page, Voice Nodes, House health)
@@ -1295,10 +1291,6 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
         quality.clear()  # "Show voice timings" off: the saved conversation counts go too
     if not options.get("voice_run_health", True) and (runs := getattr(entry.runtime_data, "voice_runs", None)):
         runs.clear()  # "Time every speaker run" off: what was kept goes
-    from .reflexes import CONF_REFLEXES, DEFAULT as REFLEXES_DEFAULT
-
-    if not options.get(CONF_REFLEXES, REFLEXES_DEFAULT) and (shadow := getattr(entry.runtime_data, "reflexes", None)):
-        shadow.clear()
     entry.runtime_data.voice_checks.stop()
     entry.runtime_data.followthrough.clear()
     entry.runtime_data.camsec.clear()

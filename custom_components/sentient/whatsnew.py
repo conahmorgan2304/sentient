@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.47.3": [
+        "Reflexes have been removed, local AI comparisons now wait for a quiet moment, the AI meter shows practice runs separately, and the self-test understands times such as nineteen ten.",
+    ],
     "2.47.2": [
         "Multi-step plans avoid ambiguous devices, check their results more carefully and protect devices in groups and rooms.",
     ],

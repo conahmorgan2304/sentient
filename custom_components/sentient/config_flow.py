@@ -673,7 +673,6 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Required("fact_check", **d("fact_check", True)): selector.BooleanSelector(),
             vol.Required("household_facts", **d("household_facts", True)): selector.BooleanSelector(),
             vol.Required("local_commands", **d("local_commands", True)): selector.BooleanSelector(),
-            vol.Required("shadow_reflexes", **d("shadow_reflexes", True)): selector.BooleanSelector(),
             vol.Optional("instant_command_kinds", **d("instant_command_kinds", ["brightness", "heating", "several", "volume"])): selector.SelectSelector(
                 selector.SelectSelectorConfig(options=["brightness", "heating", "several", "volume"], multiple=True,
                                               mode=selector.SelectSelectorMode.LIST, translation_key="instant_command_kinds")
