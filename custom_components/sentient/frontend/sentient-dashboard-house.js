@@ -2354,6 +2354,9 @@ export function createHouse(app) {
     if (event.key === "Escape") { if (card) { card = null; paint(); } else if (near) { near = false; layout(); paint(); } else if (focus) look(null); }
     event.stopPropagation();   // Home Assistant's own one-letter shortcuts aren't for words being typed here
   });
+  // A press in the house stops here. A dashboard card around it (custom:button-card) cancels every click and finger lift
+  // that reaches it, and a cancelled click never sends a form: neither Enter nor the button did anything.
+  for (const type of ["click", "mousedown", "touchstart", "touchend"]) root.addEventListener(type, (event) => event.stopPropagation(), {passive:true});
   $("ask").addEventListener("submit", (event) => {
     event.preventDefault();
     const text = $("q").value.trim();
