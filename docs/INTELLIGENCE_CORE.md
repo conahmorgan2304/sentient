@@ -64,6 +64,8 @@ The 2.23.0 candidate fixes source attribution for appliance duration learning, s
 
 The 2.24.0 candidate tightens source and battery replacement-cycle attribution, provides precise validated decorative placement and compacts session context without dropping fields or instructions. No new polling, model calls, device actions or settings. Measured representation size is not billing.
 
+Reflexes were removed in 2.47.3: they only learnt switch-off requests that local commands already handle, and never learnt one in the house.
+
 The 2.25.0 candidate provides anonymous Reflexes eligibility evidence, exact recorded motion sensor queries and corrected hidden-fittings preservation during garden outline edits. Reflexes remains learn-only; a recorded sensor transition is not an occupancy or identity inference. These additions make existing learning and spatial evidence more trustworthy without new model requests or actions.
 
 The 2.26.0 candidate compares original and proposed automation rules against one bounded read-only history sample, answers actual thermostat activity locally, counts only dispatched optional background trials and supports validated joining of aligned rectangular room sections. Existing confirmation, privacy, foreground and resource gates remain. No rehearsal or trial executes a device action or promotes a candidate answer; reported HVAC action is not proof of physical heat.

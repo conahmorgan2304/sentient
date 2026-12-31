@@ -498,3 +498,16 @@ async def test_cost_coverage_counts_each_real_attempt_without_inventing_a_bill(h
     assert restored.describe()["cost_today"] == {
         "estimated_attempts": 0, "unknown_attempts": 0, "estimated_cost": None,
     }
+
+
+async def test_meter_separates_practice_and_alternative_attempts(hass):
+    gate = AIGate(hass, "entry", {"ai_task_entity": "ai_task.main", "ai_routing_alternative": "ai_task.local",
+                                    "ai_routing_enabled": True})
+    gate._roll()
+    for target, name in (("ai_task.main", "Sentient: briefing"), ("ai_task.local", "Sentient local fixture: tags_waste"),
+                         ("ai_task.local", "Sentient: background trial briefing"),
+                         ("ai_task.main", "Sentient routing calibration"), ("ai_task.local", "Sentient: daily digest")):
+        gate._record_call({"entity_id": target, "task_name": name, "instructions": "x"})
+    described = gate.describe()
+    assert described["practice_attempts_today"] == 3
+    assert described["alternative_attempts_today"] == 3

@@ -363,7 +363,7 @@
         <div class="page" id="mp" hidden><div id="aiwarn2" class="warnbar" role="status" hidden></div><div id="mbrain" class="card brain"><div id="mbtop"></div><div id="mmap" class="mmap" hidden><div id="mmapc" class="mmapc"></div><div id="mmapl"></div><div id="mmapt" class="mmapt" role="status" hidden></div></div><div id="mbinfo"></div></div>
           <div class="lanes ov3">
             <section class="lane" aria-label="Thinking"><div class="lt">THINKING</div><div id="minner" class="card" hidden></div><div id="mthink" class="card"></div><div id="mmg" class="card mg" hidden></div><div id="mlater" class="card" hidden></div></section>
-            <section class="lane" aria-label="Learning"><div class="lt">LEARNING</div><div id="mlearn" class="card" hidden></div><div id="mpairedtest" class="card" hidden></div><div id="mhouse" class="card" hidden></div><div id="mreflex" class="card" hidden></div><div id="mknow" class="card" hidden></div><div id="mcheck" class="card" hidden></div><div id="mgoals" class="card" hidden></div></section>
+            <section class="lane" aria-label="Learning"><div class="lt">LEARNING</div><div id="mlearn" class="card" hidden></div><div id="mpairedtest" class="card" hidden></div><div id="mhouse" class="card" hidden></div><div id="mknow" class="card" hidden></div><div id="mcheck" class="card" hidden></div><div id="mgoals" class="card" hidden></div></section>
             <section class="lane" aria-label="How it's doing"><div class="lt">HOW IT'S DOING</div><div id="mself" class="card" hidden></div><div id="mvoice" class="card"></div><div id="mquiz" class="card" hidden></div><div id="mrel" class="card" hidden></div><div id="mupd" class="card" hidden></div><div id="mdeliv" class="card"></div><div id="mai" class="card"></div></section>
           </div></div>
         <div class="page" id="hp" hidden><div id="rooms" class="card rooms" hidden></div>
@@ -1100,6 +1100,8 @@
           ai.service_attempts_today == null ? "" : sentence(
             ai.retry_attempts_today === 1 ? "{a} SERVICE ATTEMPTS ({b} RETRY)" : "{a} SERVICE ATTEMPTS ({b} RETRIES)",
             ai.service_attempts_today, ai.retry_attempts_today || 0),
+          ai.practice_attempts_today || ai.alternative_attempts_today ? sentence("Of those attempts, {a} were practice runs and {b} went to the alternative AI",
+            ai.practice_attempts_today || 0, ai.alternative_attempts_today || 0) : "",
           cost?.estimated_attempts ? sentence("Estimated AI cost {a} for {b} attempts", cost.estimated_cost, cost.estimated_attempts) : "",
           cost?.unknown_attempts ? sentence("AI attempts with unknown cost {a}", cost.unknown_attempts) : "",
           top > 3 && recent && (ai.routing?.enabled || recent.replaced || recent.trial_calls) ?
@@ -1151,17 +1153,6 @@
       const paired = privateDetails ? mind.learning_effectiveness?.before_after_comparison : null;
       R("mpairedtest").hidden = paired?.metric !== "paired_selftest_pass_fraction";
       paint(R("mpairedtest"), paired?.metric === "paired_selftest_pass_fraction" ? this._pairedSelfTest(paired) : "");
-      const reflexes = privateDetails && mind.shadow_reflexes;
-      R("mreflex").hidden = !reflexes;
-      const eligibility = reflexes?.eligibility, details = reflexes?.details;
-      const detailCount = (...keys) => keys.reduce((total, key) => total + (Number.isSafeInteger(details?.[key]) && details[key] >= 0 ? details[key] : 0), 0);
-      const detailRows = details ?
-        `<small>${esc(sentence("New checks: {a} already handled locally · {b} busy", detailCount("local_known_off"), detailCount("busy")))}</small>` +
-        `<small>${esc(sentence("Skipped wording: {a} questions, timed or long · {b} negated or combined · {c} not a clear off request", detailCount("question_or_length"), detailCount("negated_or_combined"), detailCount("not_off_request")))}</small>` +
-        `<small>${esc(sentence("Unsupported details: {a} provider retry or fallback · {b} extra or unknown tool · {c} service, target or dispatch mismatch · {d} extra device change", detailCount("provider_fallback", "provider_repeated"), detailCount("multiple_tools", "unsupported_tool"), detailCount("unsupported_service", "invalid_target", "wrong_target", "multiple_dispatches", "wrapper_mismatch"), detailCount("additional_state_change")))}</small>` : "";
-      paint(R("mreflex"), reflexes ? this._h("REFLEXES", "LEARNING ONLY") +
-        `<div class="r"><ha-icon icon="mdi:flash-outline"></ha-icon><b class="wrap">${esc(sentence("{a} learned · {b} would have matched · {c} agreed", reflexes.learned, reflexes.would_match, reflexes.agreed))}</b></div>` +
-        (eligibility ? `<div class="r"><ha-icon icon="mdi:clipboard-check-outline"></ha-icon><b class="wrap">${esc(sentence("AI-path checks since reset: {a} verified receipts · {b} waiting for correction window", eligibility.verified, reflexes.pending))}<small>${esc(sentence("{a} no room · {b} not eligible · {c} corrected · {d} safety or state check", eligibility.no_room, eligibility.not_candidate, eligibility.corrected, eligibility.preflight))}</small><small>${esc(sentence("{a} no action · {b} unsupported or multiple actions/tools · {c} unverified result", eligibility.no_action, eligibility.unsupported, eligibility.unverified))}</small>${detailRows}</b></div>` : "") : "");
       if (this._view === "mind") this._loadInner();
       this._drawBrainStrip(mind, ai);
       this._drawAppliances(mind.appliances || []);

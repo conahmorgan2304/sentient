@@ -368,6 +368,8 @@ def numeric_reading(answer: str, expected: float, tolerance: float, unit: str = 
 
 HOURS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
          "ten": 10, "eleven": 11, "twelve": 12, "midnight": 12, "midday": 12, "noon": 12}
+AFTER_NOON = re.compile(r"\b(?P<hour>thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty(?:[ -](?:one|two|three))?)"
+                        r"[ -](?P<rest>o'clock|oh[ -][a-z]+|[a-z]+(?:[ -][a-z]+)?)\b")
 PAST_TO = re.compile(r"\b(quarter|half|[a-z]+(?:[ -][a-z]+)?|\d{1,2})(?: minutes?)? (past|to) ([a-z]+|\d{1,2})\b", re.I)
 
 
@@ -387,7 +389,26 @@ def spoken_times(text: str) -> list[int]:
         if hr is None or n is None or not 1 <= hr <= 12 or not 0 <= n < 60:
             continue
         out.append((hr % 12 * 60 + (n if way == "past" else -n)) % 720)
-    for hour, rest in re.findall(r"\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)[ -](o'clock|[a-z]+(?:[ -][a-z]+)?)\b", text.lower()):
+    plain = text.lower()
+    # 31 Dec, live: "last closed at nineteen ten this evening" was right and marked wrong. Hours after twelve are said
+    # too, and "twenty one fifteen" must not be read as "one fifteen".
+    for found in list(AFTER_NOON.finditer(plain)):
+        hour, rest = found["hour"].replace("-", " "), found["rest"].replace("-", " ")
+        if rest.startswith("o'clock"):
+            minute = 0
+        else:
+            words = rest.split(" ")
+            if words[0] == "oh" and len(words) > 1:
+                words = words[1:2]
+            elif words[0] not in WORDS or "past" in words or "to" in words:
+                continue  # "twenty degrees", "twenty five past three"
+            got = numbers(" ".join(words))
+            if not got or not got[0] < 60:
+                continue
+            minute = int(got[0])
+        out.append(sum(int(n) for n in numbers(hour)) % 12 * 60 + minute)
+        plain = plain[:found.start()] + " " * len(found[0]) + plain[found.end():]
+    for hour, rest in re.findall(r"\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)[ -](o'clock|[a-z]+(?:[ -][a-z]+)?)\b", plain):
         if rest.startswith("oh ") and (got := numbers(rest[3:])) and got[0] < 10:
             out.append(HOURS[hour] % 12 * 60 + int(got[0]))
         elif rest == "o'clock":
