@@ -821,3 +821,35 @@ async def test_bin_question_at_assist_uses_only_complete_authorised_calendar_evi
         assert second not in requests
     if scenario in ('all_missing', 'service_error', 'hidden_only', 'denied_only', 'revoked', 'guest_roundtrip'):
         assert spoken == INCOMPLETE_CALENDARS
+
+
+async def test_anything_open_and_the_alarm_need_no_ai(hass: HomeAssistant) -> None:
+    """31 Dec, live: both went to the AI. "Is anything open?" was read as a device called "anything"."""
+    rt = await _house(hass)
+    hass.states.async_set("alarm_control_panel.house", "disarmed", {"friendly_name": "Alarm"})
+    async_expose_entity(hass, "conversation", "alarm_control_panel.house", True)
+    ask = lambda t: async_answer(hass, rt, t, None)  # noqa: E731
+    assert await ask("Is anything open?") == "The monitored openings report closed. The alarm is off."
+    assert await ask("Is the alarm on?") == "No, the alarm is off."
+    assert await ask("Is the house alarm off?") == "Yes, the alarm is off."
+    hass.states.async_set("binary_sensor.back_door", "on", {"friendly_name": "Back door", "device_class": "door"})
+    assert await ask("Are any doors or windows open?") == "Back door is open. The alarm is off."
+    assert await ask("Is anything left open?") == "Back door is open. The alarm is off."
+    hass.states.async_set("alarm_control_panel.house", "armed_away", {"friendly_name": "Alarm"})
+    assert await ask("Is the alarm armed?") == "Yes, the alarm is set (away)."
+    assert await ask("Is the alarm off?") == "No, the alarm is set (away)."
+    hass.states.async_set("alarm_control_panel.house", "triggered", {"friendly_name": "Alarm"})
+    assert await ask("Is the alarm on?") == "The alarm is triggered."
+    hass.states.async_set("alarm_control_panel.house", "unavailable", {"friendly_name": "Alarm"})
+    assert await ask("Is the alarm on?") == "I can't tell: the alarm isn't reporting right now."
+    assert await ask("Is my alarm on?") is None  # that may be the wake-up alarm
+    rt.speech.guest_mode = True
+    assert await ask("Is anything open?") is None and await ask("Is the alarm on?") is None
+
+
+async def test_two_alarm_panels_are_left_to_the_ai(hass: HomeAssistant) -> None:
+    rt = await _house(hass)
+    for name in ("house", "garage"):
+        hass.states.async_set(f"alarm_control_panel.{name}", "disarmed", {"friendly_name": f"{name} alarm"})
+        async_expose_entity(hass, "conversation", f"alarm_control_panel.{name}", True)
+    assert await async_answer(hass, rt, "Is the alarm on?", None) is None

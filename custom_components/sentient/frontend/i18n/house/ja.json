@@ -1,4 +1,5 @@
 {
+ "\"Is anything open?\" and \"Is the alarm on?\" are now answered straight away from the house, without waiting for the AI.": "「何か開いている？」と「アラームはオン？」には、AIを待たずに家の情報からすぐ答えるようになりました。",
  "In the 3D house, you can now type in a room's say-something box on a tablet or phone without the keyboard closing or hiding it.": "3Dの家で、部屋に話しかける入力欄にタブレットやスマートフォンから入力しても、キーボードが閉じたり欄が隠れたりしなくなりました。",
  "Of those attempts, {a} were practice runs and {b} went to the alternative AI": "そのうち{a}回は練習実行で、{b}回は代替AIに送られました",
  "Reflexes have been removed, local AI comparisons now wait for a quiet moment, the AI meter shows practice runs separately, and the self-test understands times such as nineteen ten.": "リフレックスを削除しました。ローカルAIの比較は静かな時間まで待つようになり、AIメーターは練習実行を別に表示し、セルフテストは「19時10分」のような言い方も理解します。",

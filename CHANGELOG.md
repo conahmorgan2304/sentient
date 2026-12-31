@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.47.7
+
+- **Quicker answers:** "Is anything open?" (and doors or windows) and "Is the alarm on?" are answered from the house with no AI, when instant answers are on. Guests, private rooms and houses with several alarm panels still go to the AI.
+- **Translations:** removed a repeated 2.47.4 line in six languages.
+
 ## 2.47.6
 
 - **Self-test:** a right answer reached after a failed lookup, with a later lookup working, now counts as right ("correct after retry"). The failed lookup is still shown beside it.

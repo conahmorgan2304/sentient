@@ -43,6 +43,28 @@ OUTSIDE = re.compile(r"^\s*(?:what(?:'s| is) the (?:temperature|temp)|how (?:col
                      r"(?: (?:now|today|right now))?\s*\??\s*$", re.I)
 STATE = re.compile(r"^\s*(?:is|are) (?:the )?(?P<name>[\w' -]{2,40}?) (?:still |currently )?(?P<want>on|off|open|closed|shut|"
                    r"locked|unlocked)(?: (?:now|right now|at the moment))?\s*[?.!]?\s*$", re.I)
+# Both read as a state question about a "device" called "anything" or "alarm", so they are matched first (31 Dec, live).
+ANYTHING_OPEN = re.compile(r"^(?:is|are) (?:there )?(?:anything|any (?:doors? or windows?|windows? or doors?|doors?|windows?))"
+                           r"(?: left)? open(?: (?:now|right now|at the moment))?[?.!]?$", re.I)
+# "my alarm" may be the wake-up alarm, and so may "set": neither is matched
+HOUSE_ALARM = re.compile(r"^is (?:the )?(?:(?:house|burglar|security) )?alarm (?P<want>on|off|armed|disarmed)"
+                         r"(?: (?:now|right now|at the moment))?[?.!]?$", re.I)
+
+
+def _house_alarm(hass: HomeAssistant, want: str, readable: Callable[[str], bool]) -> str | None:
+    panels = [st for st in hass.states.async_all("alarm_control_panel") if readable(st.entity_id)]
+    if len(panels) != 1:
+        return None  # none, or several that might each be meant
+    state = panels[0].state
+    if state in ("triggered", "pending", "arming", "disarming"):
+        return f"The alarm is {state}."
+    armed = state.startswith("armed_")
+    if not armed and state != "disarmed":
+        return "I can't tell: the alarm isn't reporting right now."
+    now = f"set ({state.removeprefix('armed_').replace('_', ' ')})" if armed else "off"
+    return f"{'Yes' if armed == (want in ('on', 'armed')) else 'No'}, the alarm is {now}."
+
+
 # This is a request for one recorded state, not a choice of device or action.
 # Only the two complementary aperture or bolt states form a valid pair.
 CONTACT_CHOICE = re.compile(
@@ -802,6 +824,14 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
             return None
         if english and not guest and (m := SAID.match(text)):
             return _said(hass, rt, device_id, last_reply, bool(m["did"]))
+        if english and (ANYTHING_OPEN.fullmatch(text) or HOUSE_ALARM.fullmatch(text)):
+            if guest:
+                return None
+            if alarm := HOUSE_ALARM.fullmatch(text):
+                return _house_alarm(hass, alarm["want"].casefold(), readable)
+            from .security import check_for_voice
+
+            return (await check_for_voice(hass, context)).get("summary")
         choice = contact_choice(text) if english else None
         if m := choice or _POWER_AFTER_ROOM.fullmatch(text) or STATE.fullmatch(text):
             want = m.group("want").casefold()

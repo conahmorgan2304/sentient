@@ -1,4 +1,5 @@
 {
+ "\"Is anything open?\" and \"Is the alarm on?\" are now answered straight away from the house, without waiting for the AI.": "«C’è qualcosa di aperto?» e «L’allarme è inserito?» ora ricevono subito risposta dai dati di casa, senza aspettare l’IA.",
  "In the 3D house, you can now type in a room's say-something box on a tablet or phone without the keyboard closing or hiding it.": "Nella casa 3D ora puoi scrivere nella casella per dire qualcosa in una stanza da tablet o telefono senza che la tastiera si chiuda o la copra.",
  "Of those attempts, {a} were practice runs and {b} went to the alternative AI": "Di questi tentativi, {a} erano prove e {b} sono andati all’IA alternativa",
  "Reflexes have been removed, local AI comparisons now wait for a quiet moment, the AI meter shows practice runs separately, and the self-test understands times such as nineteen ten.": "I riflessi sono stati rimossi, i confronti con l’IA locale ora aspettano un momento tranquillo, il contatore IA mostra le prove a parte e l’autotest capisce orari come diciannove e dieci.",

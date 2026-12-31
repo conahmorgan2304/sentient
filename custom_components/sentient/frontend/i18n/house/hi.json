@@ -1,4 +1,5 @@
 {
+ "\"Is anything open?\" and \"Is the alarm on?\" are now answered straight away from the house, without waiting for the AI.": "\"क्या कुछ खुला है?\" और \"क्या अलार्म चालू है?\" का जवाब अब AI का इंतज़ार किए बिना सीधे घर से तुरंत मिलता है।",
  "In the 3D house, you can now type in a room's say-something box on a tablet or phone without the keyboard closing or hiding it.": "3D घर में अब टैबलेट या फ़ोन पर कमरे के 'कुछ कहें' बॉक्स में लिखते समय कीबोर्ड न बंद होता है, न बॉक्स को ढकता है।",
  "Of those attempts, {a} were practice runs and {b} went to the alternative AI": "उन प्रयासों में से {a} अभ्यास थे और {b} वैकल्पिक AI को गए",
  "Reflexes have been removed, local AI comparisons now wait for a quiet moment, the AI meter shows practice runs separately, and the self-test understands times such as nineteen ten.": "रिफ्लेक्स हटा दिए गए हैं, लोकल AI की तुलनाएँ अब शांत पल का इंतज़ार करती हैं, AI मीटर अभ्यास रन अलग दिखाता है, और सेल्फ़-टेस्ट उन्नीस दस जैसे समय समझता है।",
