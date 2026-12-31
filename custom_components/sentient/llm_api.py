@@ -287,8 +287,16 @@ class RememberTool(_Tool):
         rt = _runtime(hass)
         if rt is None:
             return {"error": "Sentient is not loaded"}
+        from .request_evidence import privacy_stamp
+
+        if _memory_private(rt, llm_context):
+            return {"done": False, "say": "Nothing was saved: this voice request is private."}
+        stamp, options = privacy_stamp(rt), getattr(rt, "options", None)
         if not await _can_manage_house(hass, llm_context):
             return {"error": "Home Assistant administrator access is required."}
+        if (_runtime(hass) is not rt or getattr(rt, "options", None) is not options
+                or privacy_stamp(rt) != stamp or _memory_private(rt, llm_context)):
+            return {"done": False, "say": "Nothing was saved: the voice request is no longer current."}
         from .focus import current_request
         from .memory import _normalise
 
@@ -569,6 +577,15 @@ def plain_put_back(text: str) -> bool:
     return bool(PUT_BACK.fullmatch(" ".join((text or "").split())))
 
 
+def _memory_private(rt, llm_context) -> bool:
+    """Use the same device and actual Assist satellite privacy as history."""
+    from .conversation_quality import TURN
+    from .voice_id import private_history
+
+    return private_history(rt, llm_context.device_id,
+                           satellite_id=(TURN.get(None) or {}).get("history_satellite"))
+
+
 class CorrectionTool(_Tool):
     acts = True
     name = "sentient_correction"
@@ -590,7 +607,16 @@ class CorrectionTool(_Tool):
         if rt is None:
             return {"error": "Sentient is not loaded"}
         from .focus import current_request
+        from .request_evidence import privacy_stamp
 
+        if _memory_private(rt, llm_context):
+            return {"saved": False, "say": "Nothing was learned: this voice request is private."}
+        stamp, options = privacy_stamp(rt), getattr(rt, "options", None)
+        if not await _can_manage_house(hass, llm_context):
+            return {"error": "Home Assistant administrator access is required."}
+        if (_runtime(hass) is not rt or getattr(rt, "options", None) is not options
+                or privacy_stamp(rt) != stamp or _memory_private(rt, llm_context)):
+            return {"saved": False, "say": "Nothing was learned: the voice request is no longer current."}
         if plain_put_back(current_request.get() or SentientAPI._asked()):
             return {"saved": False, "say": "Nothing was learned: they only asked to put it back. Don't mention a lesson."}
         memory = rt.memory.add(tool_input.tool_args["lesson"], "correction", source=llm_context.platform)
@@ -635,10 +661,11 @@ class RecallTool(_Tool):
         rt = _runtime(hass)
         if rt is None:
             return {"error": "Sentient is not loaded"}
-        from .voice_id import cautious_turn
+        from .request_evidence import privacy_stamp
 
-        if cautious_turn(getattr(rt, "options", {})):
+        if _memory_private(rt, llm_context):
             return {"memories": []}
+        stamp, options_at_start = privacy_stamp(rt), getattr(rt, "options", None)
         from .focus import current_request, schedule_request
 
         if schedule_request(current_request.get() or tool_input.tool_args["query"]):
@@ -654,8 +681,6 @@ class RecallTool(_Tool):
             eligible = people.scope(rt.memory.items, who)
         else:
             eligible = speaker_scope(hass, options, rt.memory.items)
-        if getattr(rt, "profiles", None) is not None and (rt.profiles.for_device(llm_context.device_id) or {}).get("private"):
-            eligible = [m for m in eligible if m.category == "correction"]
         found = []
         credited = set()
         for query in (tool_input.tool_args["query"], *tool_input.tool_args.get("also", [])[:4]):
@@ -670,11 +695,14 @@ class RecallTool(_Tool):
         elif people.held_back(rt.memory.matching(tool_input.tool_args["query"]), who):
             people.mark_personal(who)
             return _ask_who(people, who, "looked up")
-        elif any(people.owner_of(m) and m.level != profiles.EVERYDAY for m in found):
-            people.mark_personal(who)
+        # The optional ledger lookup yields to other work. Keep a bounded
+        # receipt of only the selected memories; revoked, edited, expired or
+        # forgotten records must neither leave the tool nor earn a usage hit.
+        selected = {m.id: (m.text, m.category, m.owner, m.person, m.level) for m in found}
+        store = rt.memory
         earlier: list[dict[str, Any]] = []
         brain = getattr(rt, "brain", None)
-        if brain is not None and not _household_private(hass, llm_context):
+        if brain is not None:
             from .voice_id import CONF_SPEAKER_MEMORIES
 
             # with speaker-aware memories on, past conversations can't be tied safely to one person: leave them out
@@ -688,6 +716,23 @@ class RecallTool(_Tool):
                                                    kinds, 6)
             except Exception:  # noqa: BLE001 - older memories are a bonus
                 earlier = []
+        if (_runtime(hass) is not rt or rt.memory is not store or getattr(rt, "options", None) is not options_at_start
+                or privacy_stamp(rt) != stamp or _memory_private(rt, llm_context)
+                or profiles.active(hass) is not people):
+            return {"memories": []}
+        if people is not None:
+            current_who = people.for_context(llm_context)
+            if current_who != who:
+                return {"memories": []}
+            eligible_now = people.scope(store.items, current_who)
+        else:
+            eligible_now = speaker_scope(hass, options, store.items)
+        eligible_ids = {m.id: m for m in eligible_now}
+        if any(eligible_ids.get(m.id) is not m or not store.live(m)
+               or selected[m.id] != (m.text, m.category, m.owner, m.person, m.level) for m in found):
+            return {"memories": []}
+        if people is not None and any(people.owner_of(m) and m.level != profiles.EVERYDAY for m in found):
+            people.mark_personal(who)
         if brain is not None and not found and not earlier:
             brain.count("recall_miss")  # how often search finds nothing: the case for meaning search
         from .selftest import ACTIVE
@@ -750,12 +795,17 @@ class ForgetTool(_Tool):
         rt = _runtime(hass)
         if rt is None:
             return {"error": "Sentient is not loaded"}
+        from .request_evidence import privacy_stamp
+        from .voice_id import speaker_scope
+
+        if _memory_private(rt, llm_context):
+            return {"forgotten": None, "error": "Saved memories are private for this voice request."}
+        stamp, options = privacy_stamp(rt), getattr(rt, "options", None)
         if not await _can_manage_house(hass, llm_context):
             return {"error": "Home Assistant administrator access is required."}
-        from .voice_id import cautious_turn
-
-        if cautious_turn(getattr(rt, "options", {})):
-            return {"error": "Saved memories are private for this voice request."}
+        if (_runtime(hass) is not rt or getattr(rt, "options", None) is not options
+                or privacy_stamp(rt) != stamp or _memory_private(rt, llm_context)):
+            return {"forgotten": None, "error": "The voice request is no longer current."}
         from . import members as profiles
 
         pool = who = None
@@ -778,6 +828,15 @@ class ForgetTool(_Tool):
             # the words fit somebody else's better: a household memory that only shares a few of them isn't what was meant
             best = rt.memory.forget_candidates(tool_input.tool_args["what"])
             if best and best[0] not in pool:
+                return {"forgotten": None}
+        else:
+            # The legacy speaker-aware mode must be scoped as strictly as
+            # recall. Exclude private records even if their exact ID is
+            # supplied, and do not substitute a weaker match for another
+            # person's more exact record.
+            pool = speaker_scope(hass, getattr(rt, "options", {}), rt.memory.items)
+            best = rt.memory.forget_candidates(tool_input.tool_args["what"])
+            if any(memory not in pool for memory in best):
                 return {"forgotten": None}
         candidates = rt.memory.forget_candidates(tool_input.tool_args["what"], pool)
         if people is not None and any(people.owner_of(m) is not None for m in candidates):

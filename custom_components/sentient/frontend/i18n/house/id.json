@@ -1,7 +1,9 @@
 {
+ "Find in layout": "Cari pada denah",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "Pertanyaan riwayat tetap dalam periode yang diminta dan mengenali nama suhu ruangan tanpa mencoba lagi.",
  "No default data-generating AI task is selected.": "Belum ada tugas AI default untuk menghasilkan data yang dipilih.",
  "Home Assistant's default AI task could not be verified.": "Tugas AI default Home Assistant tidak dapat diverifikasi.",
+ "Room part": "Bagian ruangan",
  "{a} cannot generate data.": "{a} tidak dapat menghasilkan data.",
  "Home Assistant's default: {a}": "Default Home Assistant: {a}",
  "Self-grading: {a} right, {b} wrong, {c} not verified": "Penilaian mandiri: {a} benar, {b} salah, {c} belum terverifikasi",
@@ -2774,5 +2776,6 @@
  "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "Sesuaikan setiap dinding interior, tambahkan bingkai dekoratif, dan pilih warna furnitur dalam ruangan, tangga, serta lantai granit.",
  "Wall": "Dinding",
  "Stair finish": "Pelapis tangga",
- "The half landing uses the upper flight’s finish.": "Bordes tengah menggunakan pelapis tangga bagian atas."
+ "The half landing uses the upper flight’s finish.": "Bordes tengah menggunakan pelapis tangga bagian atas.",
+ "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "AI lokal berlatih lebih banyak tugas, suara menghindari percobaan ulang yang sia-sia, memori pribadi dan riwayat kamera tetap terlindungi, dan benda lebih mudah ditemukan di rumah 3D."
 }

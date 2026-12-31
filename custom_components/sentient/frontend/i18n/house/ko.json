@@ -1,7 +1,9 @@
 {
+ "Find in layout": "평면도에서 찾기",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "기록 질문은 요청한 기간만 다루며 추가 재시도 없이 방 온도 이름을 인식합니다.",
  "No default data-generating AI task is selected.": "데이터 생성용 기본 AI 작업이 선택되지 않았습니다.",
  "Home Assistant's default AI task could not be verified.": "Home Assistant의 기본 AI 작업을 확인할 수 없습니다.",
+ "Room part": "방의 일부",
  "{a} cannot generate data.": "{a}은(는) 데이터를 생성할 수 없습니다.",
  "Home Assistant's default: {a}": "Home Assistant 기본값: {a}",
  "Self-grading: {a} right, {b} wrong, {c} not verified": "자체 평가: 정답 {a}, 오답 {b}, 미확인 {c}",
@@ -2774,5 +2776,6 @@
  "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "실내 벽을 개별적으로 꾸미고 장식 테두리를 추가하며 실내 가구, 계단 및 화강암 바닥 색상을 선택할 수 있습니다.",
  "Wall": "벽",
  "Stair finish": "계단 마감",
- "The half landing uses the upper flight’s finish.": "중간 계단참은 위쪽 계단의 마감을 사용합니다."
+ "The half landing uses the upper flight’s finish.": "중간 계단참은 위쪽 계단의 마감을 사용합니다.",
+ "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "로컬 AI가 더 많은 작업을 연습하고, 음성은 불필요한 재시도를 피하며, 개인 기억과 카메라 기록은 보호되고, 3D 집에서 물건을 더 쉽게 찾을 수 있습니다."
 }

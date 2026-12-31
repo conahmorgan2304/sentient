@@ -625,3 +625,38 @@ async def test_unbound_slang_with_incidental_device_word_is_not_learned(hass, as
     assert reflexes.of(rt).summary()['details']['not_off_request'] == 1
     req.text = 'Kill the light at my desk'
     assert await reflexes.async_start(hass, rt, req, fresh=True) is not None
+
+
+async def test_late_correction_cannot_erase_new_epoch_reflex_through_assist(hass, assist):
+    """An outstanding old turn must not consume a newer correction window."""
+    from homeassistant.components import conversation
+    from homeassistant.helpers import intent
+    from custom_components.sentient.conversation import BackedUpAgent
+    from custom_components.sentient.conversation_quality import TURN
+
+    turn, _, calls, _, _, rt = assist
+    device, satellite = _room(hass, "Study")
+    hass.states.async_set(LAMP, "on", {"friendly_name": NAME})
+    shadow = reflexes.of(rt)
+
+    async def after_scope_change(request):
+        observation = TURN.get()["reflex"]
+        observation.provider(main=True)
+        # A privacy/setting clear while the older turn awaited its provider.
+        shadow.clear()
+        newer = shadow.start(observation.key[0], "Kill my new desk lamp", LAMP)
+        newer.provider(main=True)
+        shadow.finish(newer, verified=True)
+        assert shadow.pending
+        TURN.get()["corrected"] = True
+        reply = intent.IntentResponse(language="en")
+        reply.async_set_speech("The request is no longer current.")
+        return conversation.ConversationResult(response=reply, conversation_id=request.conversation_id)
+
+    with patch.object(BackedUpAgent, "_recoverable_turn", side_effect=after_scope_change):
+        await turn("Kill the Desk Lamp", device=device, satellite=satellite)
+
+    assert not calls
+    assert shadow.summary()["pending"] == 1
+    assert shadow.summary()["eligibility"]["verified"] == 1
+    assert shadow.summary()["eligibility"]["corrected"] == 0

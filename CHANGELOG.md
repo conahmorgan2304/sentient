@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.44.9
+
+- **Local AI:** rehearse existing story and digest work with source-grounded examples; reject unsupported candidate digests before counting a replacement, preserve existing calibration and fixture evidence.
+- **Voice:** do not repeat a failed provider request when it reports quota exhaustion or a longer cooldown; retain the normal recovery path for transient errors.
+- **Memory and camera evidence:** revalidate private scope, source and permission after awaits, prevent stale memory credit or cross-owner deletion, keep newer verified Reflexes evidence, and enforce exact retained camera origin and visible zones.
+- **3D editor:** find existing rooms, furniture, stairs, openings and devices across floors, select and centre the result without changing the saved layout.
+
 ## 2.44.8
 
 - **History reliability:** keep exact named time windows in the ledger fallback, exclude boundary and later events, and never extrapolate historical usage from a current device state. Resolve explicit room temperature subjects without an unnecessary agent retry; preserve exact room and floor matches, privacy and exposure checks.

@@ -42,6 +42,26 @@ DAY = timedelta(hours=24)
 LINE = 260
 _CLOCK = re.compile(r"\s*\((?:[01]\d|2[0-3]):[0-5]\d\)\.?$")
 _FIGURE = re.compile(r"\d+")
+# Absence of observations or phone readings does not establish an empty home.
+# A conservative English pattern is deliberately not a semantic certificate.
+_EMPTY_HOME = re.compile(
+    r"\b(?:nobody|no one|no-one)\s+(?:(?:was|is)\s+)?(?:home|at home|in the house)\b"
+    r"|\b(?:the )?(?:house|home)\s+(?:was|is|stood|remained)\s+empty\b"
+    r"|\b(?:everyone|everybody)\s+(?:was|is|had gone)\s+out\b", re.I)
+
+
+def story_wording_prompt(records, language):
+    """Use the same instructions for real story moments and the local lab."""
+    return (
+        "Tell the household what happened, one numbered record at a time. For each record write "
+        "one or two short spoken sentences, at most 30 words, warm and plain, in the past tense. "
+        "Use first person only for recorded actions by the assistant. Never claim that you opened, closed or locked a door. "
+        "Do not identify a person or infer presence or absence from missing evidence. Keep a held or quiet alert distinct "
+        "from a spoken one. No invented details, times or numbers; do not repeat the time or greet or sum up. "
+        "Example (not a fact): 'A side door opened. I kept quiet' must not become 'I opened the door and told everyone.' "
+        f"Write in {language}.\n\n"
+        + "\n".join(f"{i}. {line}" for i, line in enumerate(records, 1)))
+
 # "I told the phones and opened the front door": the house taking the credit for a door somebody opened by hand
 _CLAIMED = re.compile(
     r"\bI\b(?:(?!\b(?:some(?:one|body)|who|they|he|she|person|people|individuals?)\b)[^.!?])*?"
@@ -567,16 +587,7 @@ class Story:
                 return None
             data: dict[str, Any] = {
                 "task_name": "Sentient: the story of the day",
-                "instructions": (
-                    "You are the house, telling somebody who lives here what happened, one moment at a time, while the screen shows it. "
-                    "Below is the record: the time, what was seen, and what you said or why you kept quiet. For each numbered moment write "
-                    "one or two short spoken sentences, at most 30 words, warm and plain, in the past tense and the first person for what "
-                    "you did. Use only what the record says. You never opened or closed a door or a gate. The record doesn't say "
-                    "who did, so say that the door opened, and only where it matters. "
-                    "Don't guess who anybody was, don't add a time or a number that isn't there, "
-                    "don't repeat the time, and don't greet or sum up. "
-                    f"Write in {write_in(self.hass, self.options, spoken=True)}.\n\n"
-                    + "\n".join(f"{i}. {line}" for i, line in enumerate(plain, 1))),
+                "instructions": story_wording_prompt(plain, write_in(self.hass, self.options, spoken=True)),
                 "structure": {f"moment_{i}": {"description": f"Moment {i}, told in one or two sentences", "required": True, "selector": {"text": {}}}
                               for i in range(1, len(plain) + 1)},
             }
@@ -605,7 +616,7 @@ class Story:
     @staticmethod
     def _passes_line(line: Any, source: str) -> bool:
         line = " ".join(line.split()) if isinstance(line, str) else ""
-        return bool(line and len(line) <= LINE and not _CLAIMED.search(line)
+        return bool(line and len(line) <= LINE and not _CLAIMED.search(line) and not _EMPTY_HOME.search(line)
                     and set(_FIGURE.findall(line)) <= set(_FIGURE.findall(source)))
 
     def _checked(self, line: Any, source: str, m: Moment) -> str:

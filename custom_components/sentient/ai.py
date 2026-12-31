@@ -745,6 +745,28 @@ class AIGate:
                 response = await self._managed_routed_text(attempt, local_limit, current)
                 if not isinstance(response, dict) or not isinstance(response.get("data"), str) or not response["data"].strip():
                     raise HomeAssistantError("The alternative returned no text")
+                # Transport calibration proves only that the provider returned text.
+                # Real digest calls have a frozen, independent evidence check; do
+                # not count a disallowed claim as a successful paid replacement.
+                from .background_trial import TRIAL_CHECK, checked
+
+                evidence = TRIAL_CHECK.get()
+                if background_job == "daily digest" and evidence and evidence[0] == background_job:
+                    source_current = evidence[2]
+
+                    def source_ready():
+                        try:
+                            return current() and (source_current is None or source_current())
+                        except Exception:  # noqa: BLE001 - stale source is not a provider failure
+                            return False
+
+                    if not source_ready():
+                        raise _AlternativeDeferred("Digest evidence changed while waiting")
+                    verdict = await checked(evidence[1], response["data"])
+                    if not source_ready() or verdict is None:
+                        raise _AlternativeDeferred("Digest evidence is no longer verifiable")
+                    if verdict is False:
+                        raise HomeAssistantError("The alternative digest failed its evidence check")
             except _AlternativeDeferred:
                 raise  # contention/privacy is not evidence of a failed provider
             except asyncio.CancelledError:

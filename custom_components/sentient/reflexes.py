@@ -455,11 +455,16 @@ def local_handled(hass, rt, request, jobs) -> None:
 
 def corrected(rt, request, observation: Observation, *, options, unchanged: bool) -> None:
     shadow = of(rt)
-    if (unchanged and rt.options is options and observation.epoch == shadow.epoch
-            and not observation.counted and observation.provider_rounds and allowed_turn(rt, request)):
+    # A late response cannot consume the correction window of a newer
+    # observation after privacy, configuration or another correction changed
+    # the learning epoch.
+    if (not unchanged or rt.options is not options or observation.epoch != shadow.epoch
+            or not allowed_turn(rt, request)):
+        return
+    if not observation.counted and observation.provider_rounds:
         observation.counted = True
         shadow.count("corrected")
-    shadow.pause(observation.key[0])  # existing correction behaviour
+    shadow.pause(observation.key[0])
 
 
 async def async_finish(hass, rt, request, result, observation: Observation, *, options, unchanged: bool) -> None:

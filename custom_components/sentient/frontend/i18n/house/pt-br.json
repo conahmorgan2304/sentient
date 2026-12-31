@@ -1,7 +1,9 @@
 {
+ "Find in layout": "Buscar na planta",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "As perguntas sobre o histórico respeitam o período solicitado e reconhecem nomes de temperatura dos cômodos sem uma nova tentativa.",
  "No default data-generating AI task is selected.": "Nenhuma tarefa de IA padrão para gerar dados foi selecionada.",
  "Home Assistant's default AI task could not be verified.": "Não foi possível verificar a tarefa de IA padrão do Home Assistant.",
+ "Room part": "Parte do cômodo",
  "{a} cannot generate data.": "{a} não pode gerar dados.",
  "Home Assistant's default: {a}": "Padrão do Home Assistant: {a}",
  "Self-grading: {a} right, {b} wrong, {c} not verified": "Autoavaliação: {a} corretas, {b} incorretas, {c} não verificadas",
@@ -2774,5 +2776,6 @@
  "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "Personalize cada parede interna, adicione faixas decorativas e escolha as cores dos móveis, escadas e pisos de granito.",
  "Wall": "Parede",
  "Stair finish": "Acabamento da escada",
- "The half landing uses the upper flight’s finish.": "O patamar intermediário usa o acabamento do lance superior."
+ "The half landing uses the upper flight’s finish.": "O patamar intermediário usa o acabamento do lance superior.",
+ "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "A IA local pratica mais tarefas, a voz evita novas tentativas desnecessárias, as memórias privadas e o histórico das câmeras ficam protegidos e os objetos são mais fáceis de encontrar na casa 3D."
 }

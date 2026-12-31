@@ -1,7 +1,9 @@
 {
+ "Find in layout": "ค้นหาในผังบ้าน",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "คำถามเกี่ยวกับประวัติจะใช้เฉพาะช่วงเวลาที่ขอ และรู้จักชื่ออุณหภูมิห้องโดยไม่ต้องลองใหม่",
  "No default data-generating AI task is selected.": "ยังไม่ได้เลือกงาน AI เริ่มต้นสำหรับสร้างข้อมูล",
  "Home Assistant's default AI task could not be verified.": "ไม่สามารถตรวจสอบงาน AI เริ่มต้นของ Home Assistant ได้",
+ "Room part": "ส่วนของห้อง",
  "{a} cannot generate data.": "{a} ไม่สามารถสร้างข้อมูลได้",
  "Home Assistant's default: {a}": "ค่าเริ่มต้นของ Home Assistant: {a}",
  "Self-grading: {a} right, {b} wrong, {c} not verified": "การประเมินตนเอง: ถูก {a} ผิด {b} ยังไม่ได้ตรวจสอบ {c}",
@@ -2774,5 +2776,6 @@
  "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "ปรับแต่งผนังภายในแต่ละด้าน เพิ่มขอบตกแต่ง และเลือกสีเฟอร์นิเจอร์ภายใน บันได และพื้นหินแกรนิต",
  "Wall": "ผนัง",
  "Stair finish": "วัสดุปิดผิวบันได",
- "The half landing uses the upper flight’s finish.": "ชานพักกลางใช้วัสดุปิดผิวเดียวกับบันไดช่วงบน"
+ "The half landing uses the upper flight’s finish.": "ชานพักกลางใช้วัสดุปิดผิวเดียวกับบันไดช่วงบน",
+ "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "AI ภายในเครื่องฝึกฝนงานได้มากขึ้น เสียงหลีกเลี่ยงการลองใหม่ที่ไม่จำเป็น ความทรงจำส่วนตัวและประวัติกล้องยังได้รับการปกป้อง และค้นหาสิ่งของในบ้านสามมิติได้ง่ายขึ้น"
 }

@@ -1,7 +1,9 @@
 {
+ "Find in layout": "लेआउट में खोजें",
  "History questions keep to the requested period and recognise room temperature names without an extra retry.": "इतिहास के प्रश्न माँगी गई अवधि तक सीमित रहते हैं और दोबारा प्रयास किए बिना कमरे के तापमान के नाम पहचानते हैं।",
  "No default data-generating AI task is selected.": "डेटा बनाने के लिए कोई डिफ़ॉल्ट AI कार्य चुना नहीं गया है।",
  "Home Assistant's default AI task could not be verified.": "Home Assistant के डिफ़ॉल्ट AI कार्य की पुष्टि नहीं हो सकी।",
+ "Room part": "कमरे का भाग",
  "{a} cannot generate data.": "{a} डेटा नहीं बना सकता।",
  "Home Assistant's default: {a}": "Home Assistant का डिफ़ॉल्ट: {a}",
  "Self-grading: {a} right, {b} wrong, {c} not verified": "स्व-मूल्यांकन: {a} सही, {b} गलत, {c} सत्यापित नहीं",
@@ -2774,5 +2776,6 @@
  "Customise individual interior walls, add decorative borders and choose colours for indoor furniture, stairs and granite floors.": "प्रत्येक अंदरूनी दीवार को सजाएँ, सजावटी बॉर्डर जोड़ें और अंदर के फर्नीचर, सीढ़ियों और ग्रेनाइट फर्श के रंग चुनें।",
  "Wall": "दीवार",
  "Stair finish": "सीढ़ियों की सतह",
- "The half landing uses the upper flight’s finish.": "बीच का लैंडिंग ऊपरी सीढ़ियों की ही सतह का उपयोग करता है।"
+ "The half landing uses the upper flight’s finish.": "बीच का लैंडिंग ऊपरी सीढ़ियों की ही सतह का उपयोग करता है।",
+ "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "स्थानीय एआई अधिक कार्यों का अभ्यास करता है, वॉइस अनावश्यक पुनः प्रयास से बचती है, निजी यादें और कैमरा इतिहास सुरक्षित रहते हैं, और 3डी घर में वस्तुएँ ढूँढना आसान हो जाता है।"
 }

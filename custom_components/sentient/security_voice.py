@@ -122,14 +122,55 @@ def _camera_matches(hass, value, events=None, *, exact_only=False):
     return matches
 
 
-async def select(hass, rt, context, event_id=None, camera=None, use_focus=True, latest_alert=False):
+def _event_private(rt, context):
+    """Use the same device and satellite restrictions as recorded camera activity."""
+    from .conversation_quality import TURN
+    from .sessions import current_session
+    from .voice_id import private_history
+
+    session = current_session.get()
+    satellite = session.owner[1] if (session and session.owner[0] == context.device_id
+                                     and session.owner[2] == getattr(context.context, "user_id", None)) else None
+    satellite = satellite or (TURN.get(None) or {}).get("history_satellite")
+    return private_history(rt, context.device_id, satellite_id=satellite)
+
+
+def _retained_scope(events, row, *, allow_unbound=False):
+    """A current source and visible event, not a historical ID on a replacement source."""
+    if row is None or row["camera"] not in events.cameras():
+        return False
+    zones = set(row.get("zones") or ())
+    if zones and not zones - events.hidden_zones(row["camera"]):
+        return False
+    binding = camera_source(events.hass, row["camera"])
+    if row.get("origin"):
+        return binding is not None and row["origin"] == origin(binding)
+    if events.hass.config_entries.async_entries("frigate"):
+        # Old unbound metadata may be used only to request the exact event
+        # again for description. It must never be returned as verified evidence.
+        return bool(allow_unbound and binding)
+    return True
+
+
+def _event_scope(row):
+    return (*[row.get(k) for k in ("camera", "start", "end", "label", "has_snapshot", "origin")],
+            tuple(sorted(row.get("zones") or ())))
+
+
+async def select(hass, rt, context, event_id=None, camera=None, use_focus=True, latest_alert=False,
+                 *, allow_legacy_description=False):
     events = rt.security_events
     stamp = events.stamp()
     if not events.tracking:
         return None, {"error": "Security event evidence, conversation context and feedback are disabled"}
+    if _event_private(rt, context):
+        return None, {"error": "Camera history is private for this request"}
     events._prune()
     if event_id is None and camera is None and use_focus and not latest_alert:
         event_id = events.focus(owner(context))
+    # Only an exact ID (including the existing conversation focus) may
+    # request binding of a legacy event before a description.
+    allow_unbound = bool(allow_legacy_description and event_id)
     camera_id = None
     if camera:
         matched = _camera_matches(hass, camera, events)
@@ -138,15 +179,18 @@ async def select(hass, rt, context, event_id=None, camera=None, use_focus=True, 
             return None, {"error": "Choose an exposed camera you may read"}
     candidates = []
     for row in list(events.items.values()):
-        if row["camera"] not in events.cameras() or (event_id and row["id"] != event_id):
+        if (event_id and row["id"] != event_id) or (camera_id and row["camera"] != camera_id.removeprefix("camera.")):
             continue
-        if camera_id and row["camera"] != camera_id.removeprefix("camera."):
+        if not _retained_scope(events, row, allow_unbound=allow_unbound):
             continue
         if await allowed(hass, context, f"camera.{row['camera']}"):
-            if (current := events.items.get(row["id"])) is not None:
+            current = events.items.get(row["id"])
+            if _retained_scope(events, current, allow_unbound=allow_unbound):
                 candidates.append(current)
-    if stamp != events.stamp() or not events.tracking:
+    if stamp != events.stamp() or not events.tracking or _event_private(rt, context):
         return None, {"error": "Security event context changed; ask again"}
+    candidates = [current for candidate in candidates
+                  if _retained_scope(events, current := events.items.get(candidate["id"]), allow_unbound=allow_unbound)]
     if latest_alert:
         now = dt_util.utcnow()
         recent = []
@@ -194,28 +238,27 @@ async def describe_recorded(hass, rt, context, row, stamp):
     # an image, never upgrade a conflicting previously bound origin.
     if binding and not row.get("origin"):
         if not (events.on(CONF_EVENT_EVIDENCE) and events.on(CONF_CAMSEC_DESCRIBE)
-                and not _household_private(hass, context) and row["camera"] in events.cameras()
-                and await allowed(hass, context, camera) and stamp == events.stamp()):
+                and not _household_private(hass, context) and not _event_private(rt, context)
+                and _retained_scope(events, row, allow_unbound=True)
+                and await allowed(hass, context, camera) and stamp == events.stamp()
+                and not _event_private(rt, context)):
             return {"error": "Recorded snapshot descriptions are disabled or unavailable to this conversation"}
         verified = await events.async_event(camera, row["id"])
         if (not verified or verified.get("start") != row["start"] or verified.get("camera") != row["camera"]
                 or verified.get("origin") != origin(binding) or camera_source(hass, camera) != binding):
             return {"error": "The recorded event source could not be verified"}
         row = verified
-    scope = tuple(row.get(k) for k in ("camera", "start", "end", "label", "has_snapshot", "origin"))
+    scope = _event_scope(row)
 
     async def valid():
         if not (events.on(CONF_EVENT_EVIDENCE) and events.on(CONF_CAMSEC_DESCRIBE)
-                and not _household_private(hass, context) and row["camera"] in events.cameras()
+                and not _household_private(hass, context) and not _event_private(rt, context)
+                and _retained_scope(events, row)
                 and await allowed(hass, context, camera) and stamp == events.stamp()):
             return False
         current = events.items.get(row["id"])
-        if (current is None or tuple(current.get(k) for k in ("camera", "start", "end", "label", "has_snapshot", "origin")) != scope
-                or camera_source(hass, camera) != binding
-                or (hass.config_entries.async_entries("frigate") and (not binding or current.get("origin") != origin(binding)))):
-            return False
-        zones = set(current.get("zones") or ())
-        return not zones or bool(zones - events.hidden_zones(row["camera"]))
+        return bool(not _event_private(rt, context) and _retained_scope(events, current)
+                    and _event_scope(current) == scope and camera_source(hass, camera) == binding)
 
     if not await valid():
         return {"error": "Recorded snapshot descriptions are disabled or unavailable to this conversation"}
@@ -305,6 +348,8 @@ class SecurityEventTool(_Tool):
         args = tool_input.tool_args
         events = rt.security_events
         stamp = events.stamp()
+        if _event_private(rt, llm_context):
+            return {"error": "Camera history is private for this request"}
         describe = args["action"] == "describe"
         if describe:
             from .focus import current_request
@@ -316,6 +361,7 @@ class SecurityEventTool(_Tool):
         if args["action"] == "feedback_summary":
             summary = [r for r in events.feedback_summary() if await allowed(hass, llm_context, f"camera.{r['camera']}")]
             return ({"reviewed_events": summary} if stamp == events.stamp() and events.on(CONF_EVENT_FEEDBACK)
+                    and not _event_private(rt, llm_context)
                     else {"error": "Security feedback context changed or is disabled"})
         if args["action"] == "list":
             row, result = await select(hass, rt, llm_context, camera=args.get("camera"), use_focus=False)
@@ -326,20 +372,35 @@ class SecurityEventTool(_Tool):
                 return {"events": [{"event_id": row["id"], "camera": f"camera.{row['camera']}",
                                      "started": dt_util.utc_from_timestamp(row["start"]).isoformat()}]}
             return result
-        row, result = await select(hass, rt, llm_context, args.get("event_id"), args.get("camera"), latest_alert=args["action"] == "latest_alert")
-        if row is None and describe and args.get("camera", "").startswith("camera.") and args.get("event_id"):
+        row, result = await select(hass, rt, llm_context, args.get("event_id"), args.get("camera"),
+                                   latest_alert=args["action"] == "latest_alert", allow_legacy_description=describe)
+        if (row is None and describe and args.get("camera", "").startswith("camera.") and args.get("event_id")
+                and args["event_id"] not in events.items and stamp == events.stamp()):
             camera = args["camera"]
-            if camera.removeprefix("camera.") in events.cameras() and await allowed(hass, llm_context, camera):
+            if (camera.removeprefix("camera.") in events.cameras() and await allowed(hass, llm_context, camera)
+                    and not _event_private(rt, llm_context) and stamp == events.stamp()):
                 await events.async_event(camera, args["event_id"])
-                row, result = await select(hass, rt, llm_context, args["event_id"], camera)
+                row, result = await select(hass, rt, llm_context, args["event_id"], camera, allow_legacy_description=True)
         if row is None:
             return result
         events.focus(owner(llm_context), row["id"])
         if describe:
             return await describe_recorded(hass, rt, llm_context, row, stamp)
+        scope = _event_scope(row)
+        camera = f"camera.{row['camera']}"
+
+        async def current():
+            def same_event():
+                candidate = events.items.get(row["id"])
+                return (stamp == events.stamp() and events.tracking and not _event_private(rt, llm_context)
+                        and _retained_scope(events, candidate) and _event_scope(candidate) == scope)
+
+            return same_event() and await allowed(hass, llm_context, camera) and same_event()
+
         described = events.describe(row)
+        described["zones"] = [zone for zone in described.get("zones", []) if zone not in events.hidden_zones(row["camera"])]
         described["alerts"] = [a for a in described.get("alerts", []) if await allowed(hass, llm_context, a["sensor"])]
-        if stamp != events.stamp() or not events.tracking:
+        if not await current():
             return {"error": "Security event context changed; ask again"}
         if args["action"] in ("detail", "latest_alert"):
             from .incidents import CONF_COVERAGE
@@ -356,7 +417,7 @@ class SecurityEventTool(_Tool):
                             evidence.extend(await readable_evidence(hass, llm_context, item["evidence"]))
                             break
                 result["coverage"] = await describe_coverage(hass, rt.options, llm_context, evidence)
-                if stamp != events.stamp() or not events.tracking:
+                if not await current():
                     return {"error": "Security event context changed; ask again"}
             return result
         from .camsecurity import camera_for
@@ -369,7 +430,7 @@ class SecurityEventTool(_Tool):
             readings.append({"sensor": sensor, "state": state.state if state else "unknown",
                              "reported_at": getattr(state, "last_reported", state.last_updated).isoformat() if state else None,
                              "source": "current Home Assistant sensor report; not independent physical verification"})
-        if stamp != events.stamp() or not events.tracking:
+        if not await current():
             return {"error": "Security event context changed; ask again"}
         return {"event_id": row["id"], "as_of": dt_util.utcnow().isoformat(), "current_reports": readings,
                 "status": "unknown" if not readings or any(r["state"] in ("unknown", "unavailable") for r in readings) else "reported",

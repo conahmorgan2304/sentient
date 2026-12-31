@@ -225,6 +225,12 @@ button,input,select,textarea{font:inherit;color:inherit}button{background:none;b
 #edit .catalogue-results button{display:flex;align-items:center;gap:8px;text-align:left;min-height:52px;padding:8px 10px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--edge);font-size:14px;color:#d5f4f7;overflow-wrap:anywhere}
 #edit .catalogue-results button span{min-width:0}#edit .catalogue-results button svg{flex:0 0 20px}#edit .catalogue-results button small{display:block;color:var(--dim);font-size:12px;margin-top:3px}
 #edit .catalogue-results p{grid-column:1/-1}#edit .catalogue-count{font-size:12px}
+#edit .bar .ic{flex:0 0 44px}#edit #e-floors{overflow-x:auto;scrollbar-width:thin}#edit #e-floors button{flex:1 0 auto;white-space:nowrap}
+#edit .finder-tools{grid-template-columns:minmax(0,1fr) auto}
+#edit .finder-results{display:grid;gap:6px}
+#edit .finder-results button{display:grid;gap:3px;text-align:left;min-height:48px;padding:8px 12px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--edge);overflow-wrap:anywhere}
+#edit .finder-results small{color:var(--dim);font-size:12px}
+#edit [data-e=find-layout][aria-expanded=true]{background:#043a42;color:#fff}
 #edit .catalogue :is(button,input,select):focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 @media(max-width:400px){#edit .catalogue-tools{gap:4px}#edit .catalogue-tools .ghost{min-width:44px;padding:0 6px}}
 #edit .nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#edit .nums label{display:grid;gap:4px;font-size:14px;color:var(--dim)}

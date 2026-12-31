@@ -1023,3 +1023,175 @@ async def test_detector_rejection_and_household_correction_are_not_positive_hist
     visits, source = await obj.async_activity("camera.garden", since, "person")
     assert source == "Sentient's retained Frigate events"
     assert [v["ids"] for v in visits] == [["corrected"]]
+
+
+@pytest.mark.parametrize("why", ["hidden", "replacement"])
+@pytest.mark.parametrize("action", ["list", "detail", "current", "latest_alert"])
+async def test_voice_event_scope_never_exposes_hidden_or_replaced_source(hass, why, action):
+    from homeassistant.helpers import entity_registry as er
+    from custom_components.sentient.security_voice import SecurityEventTool
+
+    opts = {"security_event_hidden_zones": ["garden/private"]} if why == "hidden" else {}
+    events, _, rt = setup(hass, **opts)
+    config = MockConfigEntry(domain="frigate", data={"url": "http://old-camera.invalid:5000"})
+    config.add_to_hass(hass)
+    hass.states.async_remove("camera.garden")
+    registered = er.async_get(hass).async_get_or_create("camera", "frigate", f"{config.entry_id}:camera:garden",
+                                         config_entry=config, suggested_object_id="garden")
+    assert registered.entity_id == "camera.garden"
+    hass.states.async_set("camera.garden", "idle")
+    raw = event(entered_zones=["private" if why == "hidden" else "yard"])
+    row = events.ingest(raw, config)
+    assert row["origin"] and raw["id"] in events.items
+    events.analysis(raw["id"], "garden", {"summary": "Synthetic restricted camera description"})
+    events.alert(raw["id"], "binary_sensor.person", "night", "Person reported", None)
+    if why == "replacement":
+        hass.config_entries.async_update_entry(config, data={"url": "http://new-camera.invalid:5000"})
+    args = {"action": action, "camera": "camera.garden"}
+    if action in ("detail", "current"):
+        args["event_id"] = raw["id"]
+    with patch("custom_components.sentient.security_voice._runtime", return_value=rt), \
+            patch("custom_components.sentient.security_voice.async_should_expose", return_value=True), \
+            patch("custom_components.sentient.security_voice.async_generate", AsyncMock()) as generate, \
+            patch.object(events, "async_snapshot", AsyncMock()) as fetch:
+        result = await SecurityEventTool().async_call(hass, llm.ToolInput(tool_name="sentient_security_event", tool_args=args), context())
+    assert raw["id"] not in str(result) and "Synthetic restricted" not in str(result)
+    assert "event" not in result and "choose_event" not in result
+    fetch.assert_not_awaited()
+    generate.assert_not_awaited()
+
+
+@pytest.mark.parametrize("private", ["guest", "satellite"])
+async def test_explicit_event_detail_obeys_history_privacy(hass, private):
+    from custom_components.sentient.security_voice import SecurityEventTool
+
+    events, _, rt = setup(hass)
+    events.ingest(event())
+    session = VoiceSession("private-conversation", ("speaker", "assist_satellite.private", None), dt_util.utcnow())
+    token = current_session.set(session)
+    if private == "guest":
+        rt.speech.guest_mode = True
+    else:
+        rt.profiles = SimpleNamespace(for_device=lambda _: {}, for_speaker=lambda _: {"private": True})
+    try:
+        with patch("custom_components.sentient.security_voice._runtime", return_value=rt), \
+                patch("custom_components.sentient.security_voice.async_should_expose", return_value=True):
+            result = await SecurityEventTool().async_call(hass, llm.ToolInput(tool_name="sentient_security_event",
+                tool_args={"action": "detail", "event_id": "123.event"}), context())
+        assert "123.event" not in str(result) and "event" not in result
+    finally:
+        current_session.reset(token)
+
+
+async def test_voice_event_detail_rechecks_source_after_alert_permission(hass):
+    from homeassistant.helpers import entity_registry as er
+    from custom_components.sentient.security_voice import SecurityEventTool
+
+    events, _, rt = setup(hass)
+    config = MockConfigEntry(domain="frigate", data={"url": "http://old-camera.invalid:5000"})
+    config.add_to_hass(hass)
+    hass.states.async_remove("camera.garden")
+    registered = er.async_get(hass).async_get_or_create("camera", "frigate", f"{config.entry_id}:camera:garden",
+                                         config_entry=config, suggested_object_id="garden")
+    assert registered.entity_id == "camera.garden"
+    hass.states.async_set("camera.garden", "idle")
+    row = events.ingest(event(), config)
+    assert row["id"] in events.items
+    events.alert(row["id"], "binary_sensor.person", "night", "Person reported", None)
+
+    async def permitted(_hass, _context, entity):
+        if entity == "binary_sensor.person":
+            hass.config_entries.async_update_entry(config, data={"url": "http://new-camera.invalid:5000"})
+        return True
+
+    with patch("custom_components.sentient.security_voice._runtime", return_value=rt), \
+            patch("custom_components.sentient.security_voice.allowed", side_effect=permitted):
+        result = await SecurityEventTool().async_call(hass, llm.ToolInput(tool_name="sentient_security_event",
+            tool_args={"action": "detail", "event_id": row["id"]}), context())
+    assert row["id"] not in str(result) and "event" not in result
+
+
+async def test_snapshot_description_cannot_survive_zone_change_during_analysis(hass, tmp_path):
+    from custom_components.sentient.focus import current_request
+    from custom_components.sentient.security_voice import SecurityEventTool
+
+    events, _, rt = setup(hass, camera_security_describe=True)
+    raw = event(entered_zones=["yard"])
+    events.ingest(raw)
+    photo = tmp_path / "recorded.jpg"
+    photo.write_bytes(b"synthetic camera fixture")
+
+    async def analyse(*_args, **_kwargs):
+        events.ingest({**raw, "entered_zones": ["path"]})
+        return {"data": "A synthetic person stood in the old yard view."}
+
+    token = current_request.set("What did the person look like?")
+    try:
+        with patch("custom_components.sentient.security_voice._runtime", return_value=rt), \
+                patch("custom_components.sentient.llm_api._runtime", return_value=rt), \
+                patch("custom_components.sentient.security_voice.allowed", AsyncMock(return_value=True)), \
+                patch("custom_components.sentient.security_voice.async_generate", side_effect=analyse), \
+                patch.object(events, "async_snapshot", AsyncMock(return_value=("media-source://synthetic.jpg", photo))):
+            result = await SecurityEventTool().async_call(hass, llm.ToolInput(tool_name="sentient_security_event",
+                tool_args={"action": "describe", "event_id": raw["id"], "camera": "camera.garden"}), context(device=None))
+        assert "error" in result and "description" not in result
+        assert "snapshot_analysis" not in events.items[raw["id"]]
+        assert not photo.exists()
+    finally:
+        current_request.reset(token)
+
+
+async def test_voice_event_detail_keeps_visible_mixed_zone_event_without_hidden_zone_name(hass):
+    from custom_components.sentient.security_voice import SecurityEventTool
+
+    events, _, rt = setup(hass, security_event_hidden_zones=["garden/private"])
+    events.ingest(event(entered_zones=["yard", "private"]))
+    with patch("custom_components.sentient.security_voice._runtime", return_value=rt), \
+            patch("custom_components.sentient.security_voice.async_should_expose", return_value=True):
+        result = await SecurityEventTool().async_call(hass, llm.ToolInput(tool_name="sentient_security_event",
+            tool_args={"action": "detail", "event_id": "123.event"}), context())
+    assert result["event"]["id"] == "123.event" and result["event"]["zones"] == ["yard"]
+
+
+async def test_exact_legacy_description_binds_metadata_once_and_reuses_saved_description(hass, tmp_path, aioclient_mock):
+    from homeassistant.helpers import entity_registry as er
+    from custom_components.sentient.focus import current_request
+    from custom_components.sentient.security_voice import SecurityEventTool
+
+    events, _, rt = setup(hass, camera_security_describe=True)
+    raw = event()
+    legacy = events.ingest(raw)
+    assert not legacy.get("origin")
+    config = MockConfigEntry(domain="frigate", data={"url": "http://camera.invalid:5000"})
+    config.add_to_hass(hass)
+    hass.states.async_remove("camera.garden")
+    registered = er.async_get(hass).async_get_or_create("camera", "frigate", f"{config.entry_id}:camera:garden",
+                                                        config_entry=config, suggested_object_id="garden")
+    assert registered.entity_id == "camera.garden"
+    hass.states.async_set("camera.garden", "idle")
+    aioclient_mock.get(f"http://camera.invalid:5000/api/events/{raw['id']}", json=raw)
+    photo = tmp_path / "recorded.jpg"
+    photo.write_bytes(b"synthetic fixture")
+    fetch = AsyncMock(return_value=("media-source://synthetic.jpg", photo))
+    ai = AsyncMock(return_value={"data": "A synthetic person stood in the yard."})
+    token = current_request.set("What did the person look like?")
+    try:
+        with patch("custom_components.sentient.security_voice._runtime", return_value=rt), \
+                patch("custom_components.sentient.llm_api._runtime", return_value=rt), \
+                patch("custom_components.sentient.security_voice.async_should_expose", return_value=True), \
+                patch("custom_components.sentient.security_voice.async_generate", ai), \
+                patch.object(events, "async_snapshot", fetch):
+            tool = SecurityEventTool()
+            details = await tool.async_call(hass, llm.ToolInput(tool_name=tool.name, tool_args={"action": "detail", "event_id": raw["id"]}), context())
+            assert raw["id"] not in str(details)  # unbound metadata is not verified yet
+            request = llm.ToolInput(tool_name=tool.name, tool_args={"action": "describe", "event_id": raw["id"], "camera": "camera.garden"})
+            first = await tool.async_call(hass, request, context(device=None))
+            assert first["source"] == "recorded event snapshot" and events.items[raw["id"]]["origin"]
+            second = await tool.async_call(hass, request, context(device=None))
+            assert second == {**first, "source": "saved event analysis"}
+            fetch.assert_awaited_once()
+            ai.assert_awaited_once()
+            assert len(aioclient_mock.mock_calls) == 1
+            assert not photo.exists()
+    finally:
+        current_request.reset(token)

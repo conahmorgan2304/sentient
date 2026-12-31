@@ -233,3 +233,37 @@ async def test_a_command_is_also_asked_again_after_mending_an_empty_reply(hass):
     assert [c.args[0] for c in calls.call_args_list] == ['conversation.primary', 'conversation.primary']
     assert result.response.speech['plain']['speech'] == 'The lamp is on.'
     assert log.content[2].content == " "
+
+
+@pytest.mark.parametrize('why', [
+    '429 RESOURCE_EXHAUSTED: You exceeded your current quota, please check your plan and billing details.',
+    '429: Daily quota exhausted. Try again later.',
+    '429 RESOURCE_EXHAUSTED. Please retry in 32.408s.',
+    '429 RESOURCE_EXHAUSTED: {"retryDelay": "30s"}',
+    '503 Service Unavailable. Retry-After: 15',
+])
+async def test_provider_quota_or_long_cooldown_uses_backup_without_repeat(hass, why):
+    obj = _agent(hass)
+
+    async def converse(agent_id, user_input):
+        return _error(why) if agent_id == 'conversation.primary' else response('Backup here.')
+
+    with patch.object(obj, '_converse', side_effect=converse) as calls, \
+            patch.object(obj, 'async_write_ha_state'), \
+            patch('custom_components.sentient.conversation.RETRY_PAUSE', 0):
+        result = await obj.async_process(request('Tell me a joke'))
+    assert [c.args[0] for c in calls.call_args_list] == ['conversation.primary', obj.backup_agent]
+    assert result.response.speech['plain']['speech'] == 'Backup here.'
+
+
+@pytest.mark.parametrize('why', [
+    '429 RESOURCE_EXHAUSTED: Please retry in 0.5s.',
+    '503 Service unavailable. Retry-After: 0',
+    '429 RESOURCE_EXHAUSTED: {"retryDelay": "500ms"}',
+])
+async def test_short_cooldown_can_still_recover_on_normal_retry(hass, why):
+    obj = _agent(hass)
+    with patch.object(obj, '_converse', side_effect=[_error(why), response('All good.')]) as calls:
+        result = await obj.async_process(request('Tell me a joke'))
+    assert [c.args[0] for c in calls.call_args_list] == ['conversation.primary', 'conversation.primary']
+    assert result.response.speech['plain']['speech'] == 'All good.'
