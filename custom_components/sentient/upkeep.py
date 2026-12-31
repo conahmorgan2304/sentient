@@ -333,10 +333,11 @@ def deterministic_health_digest(items):
     return " ".join(sentences)
 
 
-_DIGEST_CLOCK = re.compile(r"(?<![\d:])([01]?\d|2[0-3]):([0-5]\d)(?:\s*(am|pm)\b)?(?![\d:])", re.I)
+_DIGEST_CLOCK = re.compile(r"(?<![\w:])(?:(?P<h>[01]?\d|2[0-3]):(?P<m>[0-5]\d)(?:\s*(?P<a>am|pm)\b)?|(?P<h12>1[0-2]|[1-9])\s*(?P<a12>am|pm))(?![\w:])", re.I)
 _DIGEST_DELIVERED = re.compile(r"\b(?:(?:I|Sentient|the (?:assistant|house))\s+(?:announced|said|spoke|told|read out|delivered)|(?:the |an? )?(?:alert|announcement|notification)\s+(?:was|were)\s+(?:announced|spoken|said|delivered|read out))\b", re.I)
 _DIGEST_NEGATED_ACTION = re.compile(r"\bI\s+(?:did(?:n't|n’t| not)|never|could(?:n't|n’t| not)|can(?:'t|’t|not)|would(?:n't|n’t| not))\s+(?:open|close|shut|lock|unlock)\b", re.I)
-_DIGEST_QUOTE = re.compile(r'"([^"\n]+)"|“([^”\n]+)”')
+_DIGEST_QUOTE = re.compile(r'"([^"\n]+)"|“([^”\n]+)”|‘((?:[^’\n]|(?<=\w)’(?=\w))+?)’(?!\w)')
+_DIGEST_TIME_WORDS = re.compile(r"\b(?:(?:this|yesterday|today|last)\s+(?:morning|afternoon|evening|night)|today|yesterday|earlier|later|now)\b", re.I)
 
 
 def digest_evidence_check(lines):
@@ -352,7 +353,7 @@ def digest_evidence_check(lines):
     def clocks(text):
         found = set()
         for match in _DIGEST_CLOCK.finditer(text):
-            hour, minute, part = int(match[1]), int(match[2]), (match[3] or "").lower()
+            hour, minute, part = int(match["h"] or match["h12"]), int(match["m"] or 0), (match["a"] or match["a12"] or "").lower()
             if part and not 1 <= hour <= 12:
                 found.add((-1, minute))
             else:
@@ -366,10 +367,11 @@ def digest_evidence_check(lines):
     common = {"a", "an", "the", "was", "were", "is", "are", "at", "in", "on", "to", "by", "of", "for", "and",
               "i", "it", "that", "this", "there", "assistant", "sentient", "house", "alert", "alerts", "announcement",
               "notification", "held", "quiet", "hours", "not", "spoken", "announced", "said", "told", "read", "out",
-              "delivered", "spoke", "person", "someone", "people", "during", "back"}
+              "delivered", "spoke", "person", "someone", "people", "during"}
 
     def subject_words(text):
-        return set(re.findall(r"[a-z][a-z0-9_-]*", text.casefold())) - common
+        text = _DIGEST_TIME_WORDS.sub("", _DIGEST_CLOCK.sub("", text))
+        return set(re.findall(r"[a-z][a-z0-9_]*", text.casefold())) - common
 
     held_words = [subject_words(row) for row in held_rows]
     said_words = [subject_words(row) for row in said_rows]
@@ -378,12 +380,12 @@ def digest_evidence_check(lines):
             return False
         if not clocks(answer) <= recorded_clocks or not set(_FIGURE.findall(_DIGEST_CLOCK.sub("", answer))) <= figures:
             return False
-        claims = _DIGEST_QUOTE.sub(lambda match: "" if (match[1] or match[2]) in source else match[0], answer)
+        claims = _DIGEST_QUOTE.sub(lambda match: "" if next(x for x in match.groups() if x is not None) in source else match[0], answer)
         claims = _DIGEST_NEGATED_ACTION.sub("", claims)
         if _CLAIMED.search(claims) or _EMPTY_HOME.search(claims) or _DIGEST_ABSENCE.search(claims):
             return False
         if held_rows:
-            for sentence in re.split(r"[.!?;\n]+", claims):
+            for sentence in re.split(r"[.!?;,\n]+|\b(?:but|and then|while)\b", claims, flags=re.I):
                 if not _DIGEST_DELIVERED.search(sentence):
                     continue
                 if not said_rows:
@@ -526,8 +528,15 @@ async def gather_briefing(hass: HomeAssistant, rt: SentientRuntime, *, readable=
     tomorrow = dt_util.as_utc(local_midnight(now, 1))
     out: dict[str, Any] = {}
 
+    allowed_seen = set()
+
     def visible(entity_id):
-        return readable is None or readable(entity_id)
+        if readable is None:
+            return True
+        allowed = bool(readable(entity_id))
+        if allowed:
+            allowed_seen.add(entity_id)
+        return allowed
 
     if "time" in want:
         out["local_time"] = now.strftime("%A %d %B, %-I:%M%p").replace("AM", "am").replace("PM", "pm")
@@ -616,7 +625,7 @@ async def gather_briefing(hass: HomeAssistant, rt: SentientRuntime, *, readable=
     if "security" in want:
         from .security import check
 
-        out["security"] = check(hass, visible=readable)["summary"]
+        out["security"] = check(hass, visible=visible if readable is not None else None)["summary"]
     if include_history and (animals := getattr(rt, "animals", None)) is not None and (outside := animals.out_of_range()):
         out["animals_outside"] = outside
     if include_history and (overnight := rt.night_watch.overnight(12)):
@@ -626,7 +635,7 @@ async def gather_briefing(hass: HomeAssistant, rt: SentientRuntime, *, readable=
         from .energy import async_report, describe
 
         try:
-            report = await async_report(hass, can_read=readable)
+            report = await async_report(hass, can_read=visible if readable is not None else None)
             if report.get("devices") or report.get("house") or report.get("grid_export") or report.get("batteries"):
                 house = report.get("house") or {}
                 out["energy_today"] = {
@@ -697,7 +706,7 @@ async def gather_briefing(hass: HomeAssistant, rt: SentientRuntime, *, readable=
         if parcels.trackers and parcels.expecting_today:
             out["parcel_expected_today"] = True
 
-    calendars = [cal for cal in opts.get(CONF_BRIEFING_CALENDARS) or [] if readable is None or readable(cal)]
+    calendars = [cal for cal in opts.get(CONF_BRIEFING_CALENDARS) or [] if visible(cal)]
     if "calendar" in want and calendars:
         from .skills import describe_when
 
@@ -712,7 +721,12 @@ async def gather_briefing(hass: HomeAssistant, rt: SentientRuntime, *, readable=
             )
         except Exception:  # noqa: BLE001
             resp = None
-        found, coverage = response_events(resp, calendars, now, end)
+        # Access may have changed while a calendar provider was running.
+        # Recheck before reading titles or computing shared clashes.
+        permitted = [cal for cal in calendars if visible(cal)]
+        found, coverage = response_events(resp, permitted, now, end)
+        if len(permitted) != len(calendars):
+            coverage = "partial"
         for _, ev in found:
             try:
                 when = describe_when(ev, now.date())
@@ -737,6 +751,10 @@ async def gather_briefing(hass: HomeAssistant, rt: SentientRuntime, *, readable=
                     for c in clashes[:3]]
     if (warnings := getattr(rt, "warnings", None)) is not None and warnings.enabled and warnings.current:
         out["official_warnings"] = [w["title"] for w in warnings.current[:3]]
+    # An earlier authorised input could have been revoked during a later
+    # awaited provider. Never return a mixture of old and current access.
+    if readable is not None and any(not readable(entity) for entity in allowed_seen):
+        return {"briefing": "Access changed while preparing the briefing. Please ask again."}
     return out
 
 
@@ -1395,12 +1413,16 @@ class Upkeep:
                 from .phrases import async_load, translate
 
                 await async_load(self.hass, lang)
+                if not current():
+                    return {'skipped': 'digest changed while waiting; nothing was published'}
                 text = translate("The daily digest could not be verified. The timeline still contains recorded entries.", lang)
                 valid_result = False
                 reused = False
             text = text or "Nothing worth mentioning."
             if reused:
                 return {"digest": text, "entries": len(items)}
+        if not current():
+            return {'skipped': 'digest changed while waiting; nothing was published'}
         record = rt.timeline.add("digest", text, f"last {int(hours)} hours")
         # Only a completed single dispatch to the explicitly selected provider
         # can establish a receipt. A retry, backup, unknown/default provider or

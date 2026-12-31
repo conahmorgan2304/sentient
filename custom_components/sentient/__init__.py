@@ -1536,7 +1536,7 @@ def _register_services(hass: HomeAssistant) -> None:
         if restricted:
             from homeassistant.auth.permissions.const import POLICY_READ
 
-            return await gather_briefing(hass, rt, readable=lambda eid: user.permissions.check_entity(eid, POLICY_READ),
+            return await gather_briefing(hass, rt, readable=lambda eid: user.is_active and user.permissions.check_entity(eid, POLICY_READ),
                                          include_history=False)
         return await gather_briefing(hass, rt)
 

@@ -209,3 +209,66 @@ async def test_empty_italian_digest_has_localised_verification_fallback(hass):
     hass.services.async_register("ai_task","generate_data",service,supports_response=SupportsResponse.ONLY)
     response=await rt.upkeep.async_digest()
     assert response["entries"]==1 and response["digest"].startswith("Non è stato possibile verificare")
+
+
+async def test_calendar_permission_revoked_while_service_waits(hass, hass_read_only_user, monkeypatch, freezer):
+    from homeassistant.core import Context
+    from custom_components.sentient.const import DOMAIN
+    freezer.move_to("2026-12-31T09:00:00+00:00")
+    rt=(await _setup(hass, briefing_sections=["calendar"], briefing_calendars=["calendar.private", "calendar.public"], calendar_clashes=True)).runtime_data
+    allowed = True
+    policy=type(hass_read_only_user.permissions)
+    original=policy.check_entity
+    monkeypatch.setattr(policy,"check_entity",lambda self,eid,perm: False if eid=="calendar.private" and not allowed else original(self,eid,perm))
+    async def service(call):
+        nonlocal allowed
+        assert "calendar.private" in call.data["entity_id"]
+        allowed=False
+        return {"calendar.private":{"events":[{"summary":"Secret meeting", "start":"2026-12-31T12:00:00+00:00", "end":"2026-12-31T13:00:00+00:00"}]},
+                "calendar.public":{"events":[{"summary":"Public meeting", "start":"2026-12-31T12:30:00+00:00", "end":"2026-12-31T13:30:00+00:00"}]}}
+    hass.services.async_register("calendar", "get_events", service, supports_response=SupportsResponse.ONLY)
+    facts=await hass.services.async_call(DOMAIN,"briefing",{"speak":False},blocking=True,return_response=True,context=Context(user_id=hass_read_only_user.id))
+    assert facts == {"briefing":"Access changed while preparing the briefing. Please ask again."}
+    assert "Secret" not in str(facts)
+
+
+async def test_forget_recent_during_digest_fallback_does_not_recreate_deleted_record(hass):
+    from unittest.mock import patch
+    from custom_components.sentient.privacy import forget_recent
+    rt=await ready(hass,trial=False)
+    hass.config.language="it"
+    rt.timeline.add("visitor","A private visit was recorded.")
+    async def service(call): return {"data":""}
+    hass.services.async_register("ai_task","generate_data",service,supports_response=SupportsResponse.ONLY)
+    async def load(hass, lang):
+        forget_recent(rt)
+    with patch("custom_components.sentient.phrases.async_load",side_effect=load):
+        response=await rt.upkeep.async_digest()
+    assert response == {"skipped":"digest changed while waiting; nothing was published"}
+    assert not rt.timeline.since(1,["digest","visitor"])
+    assert rt.upkeep._digest_receipt is None
+
+
+async def test_assumed_lock_is_unsettled_in_both_briefing_and_security(hass):
+    from custom_components.sentient.security import check
+    rt=(await _setup(hass, briefing_sections=["open","security"], notice_entities=["lock.back"])).runtime_data
+    hass.states.async_set("lock.back","unlocked",{"assumed_state":True,"friendly_name":"Back lock"})
+    hass.states.async_set("binary_sensor.frontdoor","off",{"device_class":"door"})
+    facts=await gather_briefing(hass,rt)
+    assert "unlocked_now" not in facts
+    assert "Back lock is unlocked" not in facts["security"] and "No settled reading from Back lock" in facts["security"]
+    report=check(hass)
+    assert not report["unlocked"] and report["secure"] is None
+    assert report["unknown"][0]["entity_id"] == "lock.back"
+
+
+def test_digest_distinguishes_back_and_side_with_time_qualifier_and_supported_quotes():
+    from custom_components.sentient.upkeep import digest_evidence_check
+    records=["09:00 [health] The sensor was unavailable.", "11:15 [held] The back-gate alert was held.", "11:20 [said] The side gate opened.", "11:25 [said] The kettle is ready.", '08:35 [said] A visitor said "I opened the door".']
+    check=digest_evidence_check(records)
+    assert check("The sensor was unavailable at 9am.")
+    assert check("A visitor said ‘I opened the door’.")
+    assert not check("The back gate alert was announced.")
+    assert not check("The assistant announced the back-gate alert this morning.")
+    assert check("The side gate alert was announced.")
+    assert check("The kettle alert was announced this morning.")

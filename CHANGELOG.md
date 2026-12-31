@@ -2,8 +2,8 @@
 
 ## 2.46.8
 
-- **Briefings:** honour entity read permissions and exposure across configured readings, watches, tasks and energy; keep unresolved lock readings out, distinguish unlocked from open, and omit opaque household history for restricted accounts. Complete short, ordinary English schedule-and-weather briefings can use recorded facts without AI; custom rules and richer content retain the model path.
-- **Daily digest:** use the latest recorded held-alert occurrence without attributing an out-of-window retry count to the period, reject unsupported full clock and explicit delivery claims, and give a localised verification fallback rather than reporting a quiet period when the request returned evidence.
+- **Briefings:** honour entity read permissions and exposure across configured readings, watches, tasks and energy; keep unresolved lock readings out, distinguish unlocked from open, and omit opaque household history for restricted accounts, recheck access after asynchronous providers and do not confirm assumed security readings. Complete short, ordinary English schedule-and-weather briefings can use recorded facts without AI; custom rules and richer content retain the model path.
+- **Daily digest:** use the latest recorded held-alert occurrence without attributing an out-of-window retry count to the period, reject unsupported full clock and explicit delivery claims, and give a localised verification fallback rather than reporting a quiet period when the request returned evidence. Discard pending fallback output if Forget Recent changes the privacy generation.
 - **Local AI diagnostics:** select checked briefing and digest clauses with source-bound fields, without credit for live serving or unsupported custom-rule compliance. The revised synthetic suite uses the same bounded contracts.
 
 ## 2.46.7
