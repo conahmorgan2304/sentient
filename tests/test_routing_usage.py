@@ -162,3 +162,27 @@ async def test_ordinary_coverage_survives_profile_reset_without_retaining_conten
     gate.forget_sent()
     assert gate.routing_usage.report()["today"]["ordinary_trial_family"] == 0
     await gate.async_flush()
+
+async def test_coverage_diagnostic_failure_cannot_discard_completed_primary_answer(hass):
+    from tests.test_background_trial import setup, JOB as STRUCTURED, PRIMARY, MATCH, finish
+
+    gate, rt = setup(hass)
+    original_count = gate.routing_usage.count
+
+    def broken_counter(key, *args, **kwargs):
+        if key.startswith("ordinary_"):
+            raise RuntimeError("optional coverage failure")
+        return original_count(key, *args, **kwargs)
+
+    async def service(data):
+        return MATCH if data["entity_id"] == "ai_task.local" else PRIMARY
+
+    with patch("custom_components.sentient.llm_api._runtime", return_value=rt), \
+            patch.object(gate.routing_usage, "count", side_effect=broken_counter), \
+            patch.object(gate, "_async_service", AsyncMock(side_effect=service)) as call:
+        assert await gate.async_call(STRUCTURED) == PRIMARY
+        await finish(gate)
+        assert call.await_count == 2
+    assert gate.routing_usage.report()["today"]["trial_calls"] == 1
+    assert not gate.failing
+    await gate.async_flush()

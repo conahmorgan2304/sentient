@@ -847,20 +847,25 @@ class AIGate:
             # Only an ordinary provider response can count here, not cached,
             # backup, synthetic, calibration, or successful routed local work.
             # A family label indicates scope, not eligibility or accuracy.
-            if options.get("ai_routing_enabled") is True and not explicit_local and isinstance(response, dict) and response.get("data") is not None:
-                from .background_trial import profile
-                from .llm_api import _runtime
+            try:
+                if (options.get("ai_routing_enabled") is True and not explicit_local
+                        and isinstance(response, dict) and response.get("data") is not None):
+                    from .background_trial import profile
+                    from .llm_api import _runtime
 
-                rt = _runtime(self.hass)
-                if getattr(rt, "ai", None) is self and getattr(getattr(rt, "speech", None), "guest_mode", True) is False:
-                    if data.get("attachments"):
-                        self.note_routing_usage("ordinary_media")
-                    elif background_job:
-                        self.note_routing_usage("ordinary_trial_family", job=background_job)
-                        if not profile(options):
-                            self.note_routing_usage("ordinary_without_trial_profile", job=background_job)
-                    else:
-                        self.note_routing_usage("ordinary_other")
+                    rt = _runtime(self.hass)
+                    if getattr(rt, "ai", None) is self and getattr(getattr(rt, "speech", None), "guest_mode", True) is False:
+                        if data.get("attachments"):
+                            self.routing_usage.count("ordinary_media")
+                        elif background_job:
+                            self.routing_usage.count("ordinary_trial_family", job=background_job)
+                            if not profile(options):
+                                self.routing_usage.count("ordinary_without_trial_profile", job=background_job)
+                        else:
+                            self.routing_usage.count("ordinary_other")
+                        self._save()
+            except Exception:  # noqa: BLE001 - optional diagnostics cannot discard a completed provider reply
+                _LOGGER.debug("Could not record ordinary AI coverage", exc_info=True)
             # Optional structured trials only observe the completed ordinary job.
             # They cannot hold up or replace its answer, or affect provider health.
             try:

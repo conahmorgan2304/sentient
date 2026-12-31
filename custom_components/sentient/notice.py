@@ -17,7 +17,6 @@ import re
 
 from collections import deque
 from collections.abc import Callable
-from copy import deepcopy
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 import logging
@@ -855,13 +854,12 @@ class Noticer:
             # request, never a refreshed guess about a different sensor state.
             # Permit the existing single pending *shadow* slot to finish that
             # comparison during overlapping local work. No delayed speech.
-            options, values = self.options, deepcopy(self.options)
+            options = self.options
             stamp = self._completion_stamp()
             started = dt_util.utcnow()
 
             def current():
-                return (self.options is options and self.options == values
-                        and stamp == self._completion_stamp() and not self.speech.guest_mode
+                return (self.options is options and stamp == self._completion_stamp() and not self.speech.guest_mode
                         and timedelta(0) <= dt_util.utcnow() - started <=
                         timedelta(seconds=NO_RESULT_WATCHDOG_SECONDS))
 
