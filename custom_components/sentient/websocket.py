@@ -3636,8 +3636,10 @@ async def ws_timeline_context(hass: HomeAssistant, connection, msg: dict[str, An
     evidence, camera_evidence = [], []
     anchor = anchor_time = None
 
-    def event_record(event_id, camera=None):
-        record = rt.security_events.forensic_event(event_id, camera)
+    from .incidents import linked_incident_evidence, retained_event_record
+
+    def event_record(event_id, camera=None, *, at=None):
+        record = retained_event_record(rt.security_events, event_id, camera, at=at)
         if record and user.permissions.check_entity(record["camera"], POLICY_READ):
             return record
         return None
@@ -3661,14 +3663,16 @@ async def ws_timeline_context(hass: HomeAssistant, connection, msg: dict[str, An
             for row in incident.get("evidence", [])[-50:]
         ]
         evidence.sort(key=lambda row: row.get("time", ""))
+        clipwatch = rt.incidents.clipwatch
+        unbound = clipwatch.legacy_unbound_incident_keys() if clipwatch is not None else set()
         seen_events = set()
-        for row in incident.get("evidence", [])[-50:]:
-            event_id, camera = row.get("event_id"), row.get("source")
-            if (not isinstance(camera, str) or not camera.startswith("camera.")
-                    or not isinstance(event_id, str) or (camera, event_id) in seen_events):
+        rows = incident.get("evidence", [])[-50:]
+        for _, record in linked_incident_evidence(rt.security_events, rows, unbound):
+            if not record or not user.permissions.check_entity(record["camera"], POLICY_READ):
                 continue
-            seen_events.add((camera, event_id))
-            if record := event_record(event_id, camera):
+            key = (record["camera"], record["event_id"])
+            if key not in seen_events:
+                seen_events.add(key)
                 camera_evidence.append({**record, "link": "incident_record"})
     elif "event_id" in msg:
         record = event_record(msg["event_id"])
@@ -3699,7 +3703,7 @@ async def ws_timeline_context(hass: HomeAssistant, connection, msg: dict[str, An
         # A recorded link is a camera/time candidate, not proof the alert and event depict the same person.
         if (anchor.get("event_link") == "camera/time candidate" and isinstance(anchor.get("camera"), str)
                 and isinstance(anchor.get("event_id"), str)
-                and (record := event_record(anchor["event_id"], anchor["camera"]))):
+                and (record := event_record(anchor["event_id"], anchor["camera"], at=anchor_time))):
             camera_evidence.append({**record, "link": "camera_time_candidate"})
     else:
         connection.send_error(msg["id"], "invalid", "Choose an incident or a timeline record")
