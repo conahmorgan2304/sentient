@@ -2777,5 +2777,7 @@
  "Wall": "墙壁",
  "Stair finish": "楼梯饰面",
  "The half landing uses the upper flight’s finish.": "中间平台使用上段楼梯的饰面。",
- "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "本地 AI 练习更多任务，语音避免无谓的重试，私人记忆和摄像头历史受到保护，也更容易在 3D 房屋中找到物品。"
+ "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "本地 AI 练习更多任务，语音避免无谓的重试，私人记忆和摄像头历史受到保护，也更容易在 3D 房屋中找到物品。",
+ "Identical household memories are tidied locally, uncertain matches are reviewed, and camera descriptions respect the exact requested time window.": "完全相同的家庭记忆会在本地整理，不确定的匹配项会供审核，摄像头描述遵守所请求的确切时间范围。",
+ "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "后续读数仍在本地处理，Reflexes 拒绝错误的目标，本地 AI 让符合条件的比较安全等待，不规则花园的构建也更快。"
 }

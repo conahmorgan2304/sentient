@@ -1676,7 +1676,7 @@
     },
     "tidy_memories": {
       "name": "Tidy memories",
-      "description": "Merge duplicates and drop nonsense from memory now (also runs every Sunday night)."
+      "description": "Remove identical household memory copies locally and suggest uncertain matches for review (also runs every Sunday night)."
     },
     "forget_routine": {
       "name": "Delete learned routine",

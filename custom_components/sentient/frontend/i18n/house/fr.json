@@ -2777,5 +2777,7 @@
  "Wall": "Mur",
  "Stair finish": "Revêtement de l’escalier",
  "The half landing uses the upper flight’s finish.": "Le palier intermédiaire reprend le revêtement de la volée supérieure.",
- "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "L’IA locale s’entraîne à davantage de tâches, la voix évite les tentatives inutiles, les souvenirs privés et l’historique des caméras restent protégés, et les objets sont plus faciles à retrouver dans la maison 3D."
+ "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "L’IA locale s’entraîne à davantage de tâches, la voix évite les tentatives inutiles, les souvenirs privés et l’historique des caméras restent protégés, et les objets sont plus faciles à retrouver dans la maison 3D.",
+ "Identical household memories are tidied locally, uncertain matches are reviewed, and camera descriptions respect the exact requested time window.": "Les souvenirs identiques du foyer sont rangés localement, les correspondances incertaines sont examinées et les descriptions des caméras respectent exactement la période demandée.",
+ "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "Les mesures de suivi restent locales, Reflexes refuse les cibles incorrectes, l’IA locale met les comparaisons éligibles en attente en toute sécurité et les jardins irréguliers se construisent plus rapidement."
 }

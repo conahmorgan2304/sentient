@@ -1666,7 +1666,7 @@
     },
     "tidy_memories": {
       "name": "Düzenli anılar",
-      "description": "Kopyaları birleştirin ve artık saçmalıkları bellekten sil (ayrıca her Pazar gecesi çalışır)."
+      "description": "Özdeş ev anısı kopyalarını yerel olarak kaldırın ve belirsiz eşleşmeleri inceleme için önerin (her pazar gecesi de çalışır)."
     },
     "forget_routine": {
       "name": "Öğrenilen rutini sil",

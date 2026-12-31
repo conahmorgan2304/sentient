@@ -698,3 +698,172 @@ async def test_live_conversation_does_not_reassert_household_camera_correction(h
             blocking=True, return_response=True, context=Context(user_id=hass_admin_user.id))
     assert result["response"]["speech"]["plain"]["speech"] == HISTORY_UNVERIFIED
     provider.assert_not_awaited()
+
+
+@pytest.mark.parametrize("case", ["inside", "edge", "ongoing", "other_camera", "spot", "calendar"])
+async def test_rolling_snapshot_description_spoken_only_from_exact_ended_event(hass, freezer, tmp_path, assist, case):
+    """The real Assist/tool path must not pay for a description it cannot prove or speak."""
+    from unittest.mock import AsyncMock
+    from homeassistant.util import dt as dt_util
+
+    turn, provider, actions, _, expose, rt = assist
+    rt.options["instant_answers"] = False
+    rt.security_events.options.update(security_event_evidence=True, camera_security_describe=True,
+                                     clip_cameras=[CAMERA, "camera.side"])
+    expose(CAMERA, "Garden camera")
+    expose("camera.side", "Side camera")
+    now = dt_util.utcnow().timestamp()
+    camera = "camera.side" if case == "other_camera" else CAMERA
+    data = {"id": "exact.rolling", "camera": camera.removeprefix("camera."), "label": "person",
+            "start_time": now - (7201 if case == "edge" else 600),
+            "end_time": None if case == "ongoing" else now - 550, "has_snapshot": True}
+    assert rt.security_events.ingest(data)
+    assert data["id"] in rt.security_events.items
+    question = "Who did the garden camera see in the last 2 hours?"
+    if case == "spot":
+        rt.spots.set(CAMERA, "The driveway", [0.2, 0.2, 0.4, 0.4])
+        question = "Who did the garden camera see on the driveway in the last 2 hours?"
+    elif case == "calendar":
+        question = "Who did the garden camera see yesterday?"
+    photo = tmp_path / "synthetic-recorded.jpg"
+    photo.write_bytes(b"synthetic fixture, not a real camera image")
+    fetch = AsyncMock(return_value=("media-source://synthetic.jpg", photo))
+    ai = AsyncMock(return_value={"data": "A person with a red jacket stood by the garden path."})
+    with patch.object(rt.security_events, "async_snapshot", fetch), \
+            patch("custom_components.sentient.security_voice.async_generate", ai):
+        tool = llm.ToolInput("sentient_security_event", {"action": "describe", "event_id": data["id"], "camera": camera})
+        said, _, _ = await turn(question, [tool], "It was someone in a red jacket.")
+        if case == "inside":
+            freezer.tick(60)
+            # A second request needs its own verified window but not another
+            # analysis of the very same finished snapshot.
+            repeated, _, _ = await turn(question, [tool], "Another unsupported draft.")
+            assert repeated == said
+    if case == "inside":
+        assert "The recorded snapshot description says: A person with a red jacket stood by the garden path." in said
+        ai.assert_awaited_once()
+        fetch.assert_awaited_once()
+        assert not photo.exists()
+    else:
+        assert "red jacket" not in said
+        ai.assert_not_awaited()
+        fetch.assert_not_awaited()
+    assert provider.await_count == 2 and not actions
+
+
+
+def _rolling_description_receipt():
+    return {"tool_name": "sentient_security_event", "tool_result": {
+        "camera_id": CAMERA, "event_id": "exact.rolling", "label": "person",
+        "source": "recorded event snapshot", "description": "Person in a red jacket.",
+        "recorded_window": {"hours": 2, "since": 1000.0, "through": 8200.0, "event_start": 1100.0, "event_end": 1200.0},
+    }}
+
+
+@pytest.mark.parametrize("case", ["valid", "missing", "start_before", "end_after", "ongoing", "inverted", "wrong_duration",
+                                  "wrong_hours", "boolean", "future", "wrong_camera", "spot", "calendar"])
+def test_recorded_window_receipt_is_exact_and_typed(case):
+    description = _rolling_description_receipt()
+    proof = description["tool_result"]
+    window = proof["recorded_window"]
+    scope = {"required": True, "expected_cameras": {CAMERA}, "expected_hours": 2}
+    if case == "missing":
+        proof.pop("recorded_window")
+    elif case == "start_before":
+        window["event_start"] = 999.9
+    elif case == "end_after":
+        window["event_end"] = 8200.1
+    elif case == "ongoing":
+        window["event_end"] = None
+    elif case == "inverted":
+        window["event_end"] = 1099
+    elif case == "wrong_duration":
+        window["through"] = 8201
+    elif case == "wrong_hours":
+        window["hours"] = 3
+    elif case == "boolean":
+        window["event_start"] = True
+    elif case == "future":
+        window["event_end"] = float("inf")
+    elif case == "wrong_camera":
+        proof["camera_id"] = "camera.side"
+    elif case == "spot":
+        scope["expected_spots"] = {(CAMERA, "The driveway")}
+    elif case == "calendar":
+        scope["requires_calendar_window"] = True
+    answer = checked_history_reply("Unsupported provider draft.", [description], **scope)
+    assert ("Person in a red jacket." in answer) is (case == "valid")
+
+
+@pytest.mark.parametrize("case", ["valid", "other_event", "empty", "different_window", "failed", "wrong_camera", "malformed", "rejected"])
+def test_timed_snapshot_never_overrides_a_conflicting_history_lookup(case):
+    lookup = {**EMPTY, "visits": [{"event_id": "exact.rolling", "seen": ["person"]}]}
+    if case == "other_event":
+        lookup["visits"][0]["event_id"] = "different.event"
+    elif case == "empty":
+        lookup["visits"] = []
+    elif case == "different_window":
+        lookup["hours"] = 3
+    elif case == "failed":
+        lookup = FAILURE
+    elif case == "wrong_camera":
+        lookup["camera_id"] = "camera.side"
+    elif case == "malformed":
+        lookup["visits"].append({"seen": "person"})
+    elif case == "rejected":
+        lookup["visits"][0]["feedback"] = {"value": "cat"}
+    answer = checked_history_reply("An unverified draft.", [
+        {"tool_name": "sentient_camera_activity", "tool_result": lookup}, _rolling_description_receipt(),
+    ], required=True, expected_cameras={CAMERA}, expected_hours=2)
+    assert ("Person in a red jacket." in answer) is (case == "valid")
+
+
+
+@pytest.mark.parametrize("change", ["exposure", "source"])
+async def test_rolling_description_withdrawn_when_scope_changes_after_paid_lookup(hass, freezer, tmp_path, assist, change):
+    from unittest.mock import AsyncMock
+    from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+    from homeassistant.util import dt as dt_util
+    from tests import test_guarded_command_reply as harness
+
+    turn, _, _, _, expose, rt = assist
+    rt.options["instant_answers"] = False
+    rt.security_events.options.update(security_event_evidence=True, camera_security_describe=True, clip_cameras=[CAMERA])
+    config = None
+    if change == "source":
+        from homeassistant.helpers import entity_registry as er
+        from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+        config = MockConfigEntry(domain="frigate", data={"url": "http://old-camera.invalid:5000"})
+        config.add_to_hass(hass)
+        registered = er.async_get(hass).async_get_or_create("camera", "frigate", f"{config.entry_id}:camera:garden",
+                                                            config_entry=config, suggested_object_id="garden")
+        assert registered.entity_id == CAMERA
+    expose(CAMERA, "Garden camera")
+    now = dt_util.utcnow().timestamp()
+    row = rt.security_events.ingest({"id": "exact.rolling", "camera": "garden", "label": "person", "start_time": now - 100,
+                                    "end_time": now - 50, "has_snapshot": True}, config)
+    assert bool(row.get("origin")) == (change == "source")
+    photo = tmp_path / "synthetic-recorded.jpg"
+    photo.write_bytes(b"synthetic fixture")
+    fetch = AsyncMock(return_value=("media-source://synthetic.jpg", photo))
+    ai = AsyncMock(return_value={"data": "A person in a red jacket was visible."})
+    original = harness.completion
+
+    async def completion(reply):
+        if isinstance(reply, str):  # model drafting, after the exact image lookup returned
+            if config is not None:
+                hass.config_entries.async_update_entry(config, data={"url": "http://replacement-camera.invalid:5000"})
+            else:
+                async_expose_entity(hass, "conversation", CAMERA, False)
+        async for value in original(reply):
+            yield value
+
+    with patch.object(harness, "completion", completion), patch.object(rt.security_events, "async_snapshot", fetch), \
+            patch("custom_components.sentient.security_voice.async_generate", ai):
+        said, _, _ = await turn("Who did the garden camera see in the last 2 hours?", [llm.ToolInput("sentient_security_event", {
+            "action": "describe", "event_id": "exact.rolling", "camera": CAMERA})], "A person in a red jacket was visible.")
+    assert "red jacket" not in said and HISTORY_UNVERIFIED in said
+    fetch.assert_awaited_once()
+    ai.assert_awaited_once()
+    assert not photo.exists()

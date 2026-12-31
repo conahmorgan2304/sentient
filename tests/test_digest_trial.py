@@ -229,3 +229,102 @@ async def test_routed_digest_does_not_retry_or_credit_stale_local_input(hass):
     assert calls == ["ai_task.local"]
     assert rt.ai.describe()["routing_usage"]["today"]["replaced"] == 0
     assert not rt.timeline.since(1, ["digest"], 5)
+
+
+@pytest.mark.parametrize("interrupt", [None, "source", "voice", "load", "forget", "error"])
+async def test_simultaneous_real_digest_and_tag_jobs_use_only_one_exact_current_pending_trial(hass, interrupt):
+    rt = await ready(hass, trial=True)
+    rt.options["memory_tags"] = True
+    rt.timeline.add("health", "The room was at 21 degrees.")
+    memory = rt.memory.add("The garden tools live in the box.")
+    started, release = asyncio.Event(), asyncio.Event()
+    calls = []
+
+    async def service(call):
+        name, entity = call.data["task_name"], call.data["entity_id"]
+        calls.append((name, entity))
+        if name == "Sentient: background trial daily digest":
+            started.set()
+            await release.wait()
+            if interrupt == "error":
+                raise RuntimeError("Synthetic local failure")
+        return {"data": {"tags": f"{memory.id}: storage"} if "related words" in name
+                else "The room was at 21 degrees."}
+
+    hass.services.async_register("ai_task", "generate_data", service, supports_response=SupportsResponse.ONLY)
+    assert (await rt.upkeep.async_digest())["digest"] == "The room was at 21 degrees."
+    await asyncio.wait_for(started.wait(), 2)
+    assert (await rt.upkeep.async_tag_memories())["tagged"] == 1
+    assert memory.tags == ["storage"]
+    assert len(calls) == 3  # no competing local request, no extra primary call
+    queued = rt.ai.background_trial.report()["opportunities"]["today"]["related words for memories"]
+    assert queued["considered"] == queued["deferred"] == 1
+    assert queued["dispatched"] == 0
+    assert memory.id not in json.dumps(rt.ai.background_trial.saved())
+    first = rt.ai.background_trial.task
+    if interrupt == "source":
+        rt.memory.update(memory.id, "The bicycle is beside the shed.")
+    elif interrupt == "voice":
+        hass.states.async_set("assist_satellite.test", "listening")
+    elif interrupt == "load":
+        from pytest_homeassistant_custom_component.common import MockConfigEntry
+        MockConfigEntry(domain="frigate", data={}).add_to_hass(hass)  # no verified headroom
+    elif interrupt == "forget":
+        rt.ai.forget_sent()
+    release.set()
+    await asyncio.gather(first, return_exceptions=True)
+    await asyncio.sleep(0)
+    if rt.ai.background_trial.task is not None:
+        await finish(rt.ai)
+    assert len(calls) == (4 if interrupt is None else 3)
+    assert calls[-1] == (("Sentient: background trial related words for memories", "ai_task.local") if interrupt is None
+                         else ("Sentient: related words for memories", "ai_task.cloud"))
+    report = rt.ai.background_trial.report()
+    row = next(r for r in report["readiness"] if r["job"] == "related words for memories")
+    assert row["samples"] == (1 if interrupt is None else 0)
+    assert not row["eligible_to_serve"]
+    assert not rt.ai._routing_alternative_busy
+    assert rt.ai.describe()["routing_usage"]["today"]["replaced"] == 0
+    assert memory.id not in json.dumps(rt.ai.background_trial.saved())
+
+
+async def test_pending_shadow_slot_bounded_and_requires_exact_source(hass):
+    from custom_components.sentient.background_trial import evidence_check
+    from tests.test_background_trial import JOB, MATCH, PRIMARY, setup
+    from unittest.mock import AsyncMock, patch
+
+    gate, rt = setup(hass)
+    started, release = asyncio.Event(), asyncio.Event()
+    calls = []
+
+    async def service(data):
+        calls.append((data["entity_id"], data["instructions"]))
+        if data["entity_id"] == "ai_task.local" and "first" in data["instructions"]:
+            started.set()
+            await release.wait()
+        return MATCH if data["entity_id"] == "ai_task.local" else PRIMARY
+
+    with patch("custom_components.sentient.llm_api._runtime", return_value=rt), patch.object(
+            gate, "_async_service", AsyncMock(side_effect=service)):
+        assert await gate.async_call({**JOB, "instructions": "first"}) == PRIMARY
+        await asyncio.wait_for(started.wait(), 2)
+        # No source guard means no extra memory retention while local is busy.
+        assert await gate.async_call({**JOB, "instructions": "unguarded"}) == PRIMARY
+        # Guard without freshness proof also cannot queue.
+        with evidence_check("worth saying?", lambda v: True):
+            assert await gate.async_call({**JOB, "instructions": "without freshness"}) == PRIMARY
+        with evidence_check("worth saying?", lambda v: True, current=lambda: True):
+            assert await gate.async_call({**JOB, "instructions": "queued"}) == PRIMARY
+            assert await gate.async_call({**JOB, "instructions": "too many"}) == PRIMARY
+        assert len([c for c in calls if c[0] == "ai_task.local"]) == 1
+        assert "queued" not in json.dumps(gate.background_trial.saved())
+        release.set()
+        await finish(gate)
+        if gate.background_trial.task is not None:
+            await finish(gate)
+    local = [prompt for provider, prompt in calls if provider == "ai_task.local"]
+    assert len(local) == 2 and local[1].startswith("queued")
+    opportunity = gate.background_trial.report()["opportunities"]["today"]["worth saying?"]
+    assert opportunity["considered"] == 5 and opportunity["deferred"] == 1
+    assert opportunity["dispatched"] == 2 and opportunity["skipped_by_reason"]["busy_or_voice_active"] == 3
+    assert not gate._routing_alternative_busy

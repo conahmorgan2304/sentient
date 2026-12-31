@@ -1666,7 +1666,7 @@
     },
     "tidy_memories": {
       "name": "Snygga minnen",
-      "description": "Slå ihop dubbletter och släpp nonsens från minnet nu (körs också varje söndag kväll)."
+      "description": "Ta bort identiska kopior av hushållsminnen lokalt och föreslå osäkra träffar för granskning (körs även varje söndagskväll)."
     },
     "forget_routine": {
       "name": "Ta bort inlärd rutin",

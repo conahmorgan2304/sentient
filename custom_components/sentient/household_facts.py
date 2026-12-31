@@ -566,6 +566,16 @@ _FOLLOW_COMMAND = re.compile(
 def follow_up(text: str, prior: Question) -> Question | None:
     """A short question that only makes sense after *prior*."""
     asked = clean(text)
+    if re.fullmatch(r"(?:and what about|and how about|what about|how about|and) (?:right )?now", asked):
+        # Re-read the exact current question rather than treating "now" as a
+        # device/room label. The caller already checks the recent owner and
+        # privacy stamp; async_answer resolves the same scope against fresh
+        # permissions and evidence. Never reinterpret a historical question.
+        return prior if not prior.window and prior.kind in (
+            "list", "room_conditions", "humidity_compare", "room", "room_range", "warmer",
+            "thermostat_target", "thermostat_activity", "current_power", "room_air",
+            "light_brightness", "media_report", "named_humidity", "named_current",
+        ) else None
     if prior.kind == "list" and prior.scope:
         from .scoped_states import follow_scope
 

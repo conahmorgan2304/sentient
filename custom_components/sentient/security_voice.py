@@ -4,6 +4,7 @@ from __future__ import annotations
 from datetime import datetime, time, timedelta
 from hashlib import sha256
 import json
+from math import isfinite
 import re
 import voluptuous as vol
 
@@ -229,7 +230,87 @@ async def reference_prompt(hass, rt, context):
               "An old recording cannot establish current presence or the identity of someone on another camera.")
 
 
-async def describe_recorded(hass, rt, context, row, stamp):
+def _recorded_description_scope(hass, rt, question):
+    """The original voice question, not the model's chosen event or tool arguments."""
+    from .focus import turn_flags
+
+    flags = turn_flags.get() or {}
+    asked = flags.get("camera_history_question") or question
+    scope = flags.get("camera_history_scope") or {}
+    cameras = scope["expected_cameras"] if "expected_cameras" in scope else named_history_cameras(hass, asked)
+    spots = scope["expected_spots"] if "expected_spots" in scope else named_history_spots(hass, getattr(rt, "spots", None), asked)
+    hours = scope["expected_hours"] if "expected_hours" in scope else stated_history_hours(asked)
+    calendar = (scope.get("requires_calendar_window") or checked_calendar_period(asked)
+                or re.search(r"\b(?:today|tonight|this morning|this afternoon|this evening)\b", asked, re.I))
+    return cameras, spots, hours, bool(calendar)
+
+
+def _recorded_window(row, bound):
+    """A snapshot can be later within its event, so the entire ended event must fit."""
+    hours, through = bound
+    since = through - hours * 3600
+    start, end = row.get("start"), row.get("end")
+    if (type(start) not in (int, float) or type(end) not in (int, float)
+            or not isfinite(start) or not isfinite(end) or not since <= start <= end <= through):
+        return None
+    return {"hours": hours, "since": since, "through": through, "event_start": start, "event_end": end}
+
+
+def _verified_recorded_window(payload, hours):
+    """The exact ended event receipt from our recorded-image tool, not provider prose."""
+    window = payload.get("recorded_window")
+    if (not isinstance(window, dict) or type(window.get("hours")) not in (int, float) or window["hours"] != hours
+            or type(hours) not in (int, float) or not 0.25 <= hours <= 168):
+        return False
+    values = [window.get(k) for k in ("since", "through", "event_start", "event_end")]
+    if any(type(value) not in (int, float) or not isfinite(value) for value in values):
+        return False
+    since, through, start, end = values
+    return abs(through - since - hours * 3600) < 0.001 and since <= start <= end <= through
+
+
+def _rolling_description_current(payload):
+    """After the model finishes drafting, revalidate the tool's same-turn local receipt."""
+    from .focus import turn_flags
+
+    flags = turn_flags.get()
+    if flags is None:
+        return True  # pure receipt checking, outside a live Assist turn
+    key = payload["camera_id"], payload["event_id"], payload["recorded_window"]["through"]
+    proof = (flags.get("rolling_description_proofs") or {}).get(key)
+    return bool(proof is not None and proof())
+
+
+def _compatible_recorded_lookups(latest, payload, hours):
+    """Do not combine a proven snapshot with a contradictory or different event lookup."""
+    from .reliability import tool_payload
+
+    for (tool, (camera, looked_hours, label)), (content, error) in latest.items():
+        if error or camera != payload["camera_id"] or looked_hours != hours or (label and label != payload.get("label")):
+            return False
+        lookup = tool_payload(content)
+        if tool == "frigate_query":
+            if type(lookup.get("count")) is not int or lookup["count"] <= 0:
+                return False
+        else:
+            if (lookup.get("source") not in ("Sentient's retained Frigate events", "Frigate event history")
+                    or not isinstance(visits := lookup.get("visits"), list)):
+                return False
+            matched = False
+            for visit in visits:
+                if (not isinstance(visit, dict) or not isinstance(seen := visit.get("seen"), list)
+                        or not seen or not all(isinstance(item, str) and item for item in seen)
+                        or not isinstance(feedback := visit.get("feedback") or {}, dict)
+                        or visit.get("false_positive") is True or (label and label not in seen)
+                        or ("person" in seen and feedback.get("value") in ("false_positive", "cat"))):
+                    return False
+                matched |= visit.get("event_id") == payload["event_id"] and payload.get("label") in seen
+            if not matched:
+                return False
+    return True
+
+
+async def describe_recorded(hass, rt, context, row, stamp, *, window=None):
     """Describe only the authorised event snapshot, with no live-image fallback."""
     events = rt.security_events
     camera = f"camera.{row['camera']}"
@@ -248,6 +329,9 @@ async def describe_recorded(hass, rt, context, row, stamp):
                 or verified.get("origin") != origin(binding) or camera_source(hass, camera) != binding):
             return {"error": "The recorded event source could not be verified"}
         row = verified
+    receipt = _recorded_window(row, window) if window is not None else None
+    if window is not None and receipt is None:
+        return {"error": "This saved event does not lie wholly in the requested period; its snapshot time cannot be verified"}
     scope = _event_scope(row)
 
     async def valid():
@@ -265,10 +349,28 @@ async def describe_recorded(hass, rt, context, row, stamp):
     async with events.snapshot_lock(row["id"]):
         if not await valid():
             return {"error": "Camera access or event configuration changed"}
-        return await _describe_snapshot(hass, rt, events.items[row["id"]], camera, valid)
+        result = await _describe_snapshot(hass, rt, events.items[row["id"]], camera, valid, receipt=receipt)
+        if receipt is not None and result.get("source") in ("saved event analysis", "recorded event snapshot"):
+            from .focus import turn_flags
+
+            if (flags := turn_flags.get()) is not None:
+                event_id = row["id"]
+
+                def still_current():
+                    try:
+                        candidate = events.items.get(event_id)
+                        return bool(events.stamp() == stamp and events.on(CONF_EVENT_EVIDENCE)
+                                    and events.on(CONF_CAMSEC_DESCRIBE) and not _event_private(rt, context)
+                                    and _retained_scope(events, candidate) and _event_scope(candidate) == scope
+                                    and camera_source(hass, camera) == binding and async_should_expose(hass, "conversation", camera))
+                    except Exception:  # noqa: BLE001 - a failed exposure/registry lookup cannot prove access
+                        return False
+
+                flags.setdefault("rolling_description_proofs", {})[(camera, event_id, receipt["through"])] = still_current
+        return result
 
 
-async def _describe_snapshot(hass, rt, row, camera, valid):
+async def _describe_snapshot(hass, rt, row, camera, valid, *, receipt=None):
     events = rt.security_events
     evidence = {
         "event_id": row["id"], "camera_id": camera, "label": row["label"],
@@ -276,6 +378,8 @@ async def _describe_snapshot(hass, rt, row, camera, valid):
         "note": "This is the start of the recorded event. The snapshot can be from later in that event. "
                 "A snapshot cannot establish identity or current presence.",
     }
+    if receipt is not None:
+        evidence["recorded_window"] = receipt
     from .language import write_in_line
 
     instructions = (
@@ -351,13 +455,25 @@ class SecurityEventTool(_Tool):
         if _event_private(rt, llm_context):
             return {"error": "Camera history is private for this request"}
         describe = args["action"] == "describe"
+        requested_cameras, window = frozenset(), None
         if describe:
             from .focus import current_request
 
-            if not camera_description_request(current_request.get() or SentientAPI._asked()):
+            question = current_request.get() or SentientAPI._asked()
+            if not camera_description_request(question):
                 return {"error": "An explicit request to describe an earlier camera event is required"}
             if not events.on(CONF_EVENT_EVIDENCE) or not events.on(CONF_CAMSEC_DESCRIBE) or _household_private(hass, llm_context):
                 return {"error": "Recorded snapshot descriptions are disabled or unavailable to this conversation"}
+            requested_cameras, spots, hours, calendar = _recorded_description_scope(hass, rt, question)
+            if spots or calendar:
+                return {"error": "A whole-camera snapshot cannot verify this drawn spot or calendar period"}
+            if len(requested_cameras) > 1 or (requested_cameras and args.get("camera")
+                    and args["camera"].startswith("camera.") and args["camera"] not in requested_cameras):
+                return {"error": "The recorded event must belong to the camera named in the question"}
+            if hours is not None:
+                if type(hours) not in (int, float) or not 0.25 <= hours <= 168:
+                    return {"error": "This recorded snapshot period cannot be verified"}
+                window = hours, dt_util.utcnow().timestamp()
         if args["action"] == "feedback_summary":
             summary = [r for r in events.feedback_summary() if await allowed(hass, llm_context, f"camera.{r['camera']}")]
             return ({"reviewed_events": summary} if stamp == events.stamp() and events.on(CONF_EVENT_FEEDBACK)
@@ -383,9 +499,11 @@ class SecurityEventTool(_Tool):
                 row, result = await select(hass, rt, llm_context, args["event_id"], camera, allow_legacy_description=True)
         if row is None:
             return result
+        if describe and requested_cameras and requested_cameras != {f"camera.{row['camera']}"}:
+            return {"error": "The recorded event does not belong to the camera named in the question"}
         events.focus(owner(llm_context), row["id"])
         if describe:
-            return await describe_recorded(hass, rt, llm_context, row, stamp)
+            return await describe_recorded(hass, rt, llm_context, row, stamp, window=window)
         scope = _event_scope(row)
         camera = f"camera.{row['camera']}"
 
@@ -941,16 +1059,19 @@ def checked_history_reply(answer, results, *, required=False, expected_cameras=(
             latest[name, scope] = (content, error)
         elif (name == "sentient_security_event" and not error
               and payload.get("source") in ("saved event analysis", "recorded event snapshot")
-              and isinstance(payload.get("camera_id"), str) and isinstance(payload.get("event_id"), str)
-              and (not expected_cameras or expected_cameras == {payload["camera_id"]})
-              and expected_hours is None  # the description alone has no verified time-window receipt
+              and isinstance(payload.get("camera_id"), str) and payload["camera_id"].startswith("camera.")
+              and isinstance(payload.get("event_id"), str) and (not expected_cameras or expected_cameras == {payload["camera_id"]})
+              and (expected_hours is None or (_verified_recorded_window(payload, expected_hours)
+                                             and _rolling_description_current(payload)))
               and isinstance(payload.get("description"), str) and payload["description"].strip()):
             descriptions.append(payload)
     if not latest and not required:
         return answer
     if len(descriptions) == 1 and not expected_spots and not any(
             tool_payload(content).get("spot") for content, _ in latest.values()) and not any(error for _, error in latest.values()):
-        return "The recorded snapshot description says: " + descriptions[0]["description"].strip()[:600]
+        description = descriptions[0]
+        if expected_hours is None or _compatible_recorded_lookups(latest, description, expected_hours):
+            return "The recorded snapshot description says: " + description["description"].strip()[:600]
     if not latest and (camera_clarification(answer) or re.fullmatch(
             r"(?:please (?:choose|select|name)|which) (?:a |the )?(?:recording|event|snapshot)[.?]?", answer.strip(), re.I)):
         return answer

@@ -2777,5 +2777,7 @@
  "Wall": "ผนัง",
  "Stair finish": "วัสดุปิดผิวบันได",
  "The half landing uses the upper flight’s finish.": "ชานพักกลางใช้วัสดุปิดผิวเดียวกับบันไดช่วงบน",
- "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "AI ภายในเครื่องฝึกฝนงานได้มากขึ้น เสียงหลีกเลี่ยงการลองใหม่ที่ไม่จำเป็น ความทรงจำส่วนตัวและประวัติกล้องยังได้รับการปกป้อง และค้นหาสิ่งของในบ้านสามมิติได้ง่ายขึ้น"
+ "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "AI ภายในเครื่องฝึกฝนงานได้มากขึ้น เสียงหลีกเลี่ยงการลองใหม่ที่ไม่จำเป็น ความทรงจำส่วนตัวและประวัติกล้องยังได้รับการปกป้อง และค้นหาสิ่งของในบ้านสามมิติได้ง่ายขึ้น",
+ "Identical household memories are tidied locally, uncertain matches are reviewed, and camera descriptions respect the exact requested time window.": "ความทรงจำในบ้านที่เหมือนกันทุกประการจะถูกจัดระเบียบภายในเครื่อง รายการที่ไม่แน่ชัดจะได้รับการตรวจสอบ และคำอธิบายกล้องจะตรงตามช่วงเวลาที่ร้องขออย่างแม่นยำ",
+ "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "การอ่านค่าต่อเนื่องยังทำงานภายในเครื่อง Reflexes ปฏิเสธเป้าหมายที่ผิด AI ภายในเครื่องให้การเปรียบเทียบที่เข้าเกณฑ์รออย่างปลอดภัย และสร้างสวนรูปทรงไม่สม่ำเสมอได้เร็วขึ้น"
 }

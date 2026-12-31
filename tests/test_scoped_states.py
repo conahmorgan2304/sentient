@@ -465,3 +465,18 @@ async def test_switch_as_light_unverified_conversions_do_not_claim_exact_count(h
         reg.async_update_entity_options(converted, "switch_as_x", {"entity_id": source})
     assert await ask(h, "Which lights are on downstairs?") == (
         "At least one light downstairs reports on: Kitchen ceiling. I can't verify all devices in that scope.")
+
+
+async def test_repeat_current_scoped_windows_rechecks_without_provider(hass, home):
+    _, _, cid = await home.turn("Which windows are open downstairs?", context=home.context)
+    hass.states.async_set("binary_sensor.kitchen_window", "off",
+                          {"friendly_name": "Kitchen window", "device_class": "window"})
+    said, _, cid = await home.turn("And now?", "The model was asked.", context=home.context, cid=cid)
+    assert said == "None of the windows I can verify downstairs report open."
+    home.provider.assert_not_awaited()
+    hass.states.async_set("binary_sensor.kitchen_window", "unavailable",
+                          {"friendly_name": "Kitchen window", "device_class": "window"})
+    said, _, _ = await home.turn("What about now?", "The model was asked.", context=home.context, cid=cid)
+    assert "can't verify all" in said and "Kitchen window" not in said
+    home.provider.assert_not_awaited()
+    assert not home.actions

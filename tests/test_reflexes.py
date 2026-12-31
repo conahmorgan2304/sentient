@@ -660,3 +660,35 @@ async def test_late_correction_cannot_erase_new_epoch_reflex_through_assist(hass
     assert shadow.summary()["pending"] == 1
     assert shadow.summary()["eligibility"]["verified"] == 1
     assert shadow.summary()["eligibility"]["corrected"] == 0
+
+
+@pytest.mark.parametrize(("words", "location", "should_learn"), [
+    ("Kill the fan at my desk", "Study", False),
+    ("Kill the light in the Study", "Lounge", False),
+    ("Kill the light in the Study", "Study", True),
+    ("Switch the light in the Study off", "Study", True),
+])
+async def test_unbound_reflex_checks_explicit_device_kind_and_room(hass, assist, words, location, should_learn):
+    """A real service receipt proves a change, not that it was the requested one."""
+    from homeassistant.helpers import entity_registry
+
+    turn, rounds, calls, _, _, rt = assist
+    device, satellite = _room(hass, "Study")
+    lounge, _ = _room(hass, "Lounge")
+    registry = device_registry.async_get(hass)
+    entity_device = device if location == "Study" else lounge
+    area_id = registry.async_get(entity_device).area_id
+    hass.states.async_remove(LAMP)
+    entities = entity_registry.async_get(hass)
+    item = entities.async_get_or_create("light", "test", "reflex-scope-lamp", suggested_object_id="desk_lamp")
+    assert item.entity_id == LAMP
+    entities.async_update_entity(LAMP, area_id=area_id)
+    hass.states.async_set(LAMP, "on", {"friendly_name": NAME})
+    assert reflexes.request_target(hass, words) is None
+    await turn(words, [power(LAMP, "turn_off")], "The desk lamp is off.", device=device, satellite=satellite)
+    assert len(calls) == 1 and hass.states.get(LAMP).state == "off"
+    shadow = reflexes.of(rt)
+    assert shadow.summary()["pending"] == int(should_learn)
+    assert shadow.eligibility["verified"] == int(should_learn)
+    assert shadow.eligibility["unsupported"] == int(not should_learn)
+    assert shadow.details["wrong_target"] == int(not should_learn)

@@ -4927,3 +4927,114 @@ test("finder pages long inventories with exact selection and keyboard focus",asy
   assert.deepEqual((await peek()).plan,initial.plan);
   assert(await ed.locator("[data-e=save]").isDisabled());
 }));
+
+// Keep a small independent reference of the original grid/owner algorithm.
+// Exact equality, not a timing threshold, protects every outlined edge, cell
+// owner and material when we accelerate the preparation of complex gardens.
+function referenceGarden(G,inside,split,inShape){
+  const areas=[...G.yards,...G.flights],house={id:"",house:1,up:0};
+  const owner=(x,z)=>{
+    if(inside.some(({r:[a,b,c,d]})=>x>a&&x<c&&z>b&&z<d))return house;
+    const yard=G.yards.findLast(q=>inShape(q.points,x,z));
+    return yard&&(G.flights.find(q=>inShape(q.points,x,z))||yard)||null;
+  };
+  const box=([a,b,c,d])=>[[a,b],[c,b],[c,d],[a,d]];
+  const cells=size=>{
+    const sides=[...areas.map(q=>q.points),...inside.map(q=>box(q.r))]
+      .flatMap(points=>points.map((p,i)=>[p,points[(i+1)%points.length]])).filter(([p,q])=>Math.hypot(q[0]-p[0],q[1]-p[1])>.004);
+    const slant=sides.filter(([p,q])=>Math.abs(p[0]-q[0])>.004&&Math.abs(p[1]-q[1])>.004);
+    const grid=i=>{
+      const lo=Math.min(...areas.flatMap(area=>area.points.map(p=>p[i]))),hi=Math.max(...areas.flatMap(area=>area.points.map(p=>p[i])));
+      const marks=[...new Set(sides.flat().map(p=>+p[i].toFixed(3)))].filter(v=>v>=lo-.002&&v<=hi+.002).sort((a,b)=>a-b).filter((v,k,all)=>!k||v-all[k-1]>.004);
+      return marks.flatMap((v,k)=>{
+        if(!k)return [v];
+        const from=marks[k-1],n=Math.max(1,Math.round((v-from)/size));
+        return Array.from({length:n},(_,j)=>from+(v-from)*(j+1)/n);
+      });
+    };
+    if(!areas.length)return [];
+    const xs=grid(0),zs=grid(1),pieces=[];
+    for(let j=1;j<zs.length;j++)for(let i=1;i<xs.length;i++){
+      const [a,b,c,d]=[xs[i-1],zs[j-1],xs[i],zs[j]];
+      let parts=[box([a,b,c,d])];
+      for(const [p,q] of slant){
+        if(Math.max(p[0],q[0])<=a||Math.min(p[0],q[0])>=c||Math.max(p[1],q[1])<=b||Math.min(p[1],q[1])>=d)continue;
+        parts=parts.flatMap(part=>split(part,p,q));
+      }
+      for(const part of parts){
+        const n=part.length,area=owner(part.reduce((sum,p)=>sum+p[0],0)/n,part.reduce((sum,p)=>sum+p[1],0)/n);
+        if(area&&!area.house)pieces.push({area,points:part});
+      }
+    }
+    return pieces;
+  };
+  return {owner,cells};
+}
+
+const exactGardenFixture=()=>({
+  floors:[{id:"f",name:"Ground"}],
+  rooms:[{id:"house",name:"House",f:0,r:[0,0,6,4],kind:"none"},
+    {id:"yard",name:"Garden",f:0,r:[-2,4,12,15],kind:"garden",out:1,ground_colour:"#335522",
+      shape:[[0,0],[1,0],[1,.7],[.82,.9],[.65,.7],[.5,1],[.2,1],[0,.8]]},
+    {id:"patio",name:"Patio",f:0,r:[0,4.5,6,8],kind:"garden",out:1,of:"yard",up:.8,
+      floor:{is:"paving",colour:"#999988"},shape:[[0,0],[1,0],[.8,1],[0,1]]},
+    {id:"low",name:"Lower level",f:0,r:[-1.5,8,5.5,13],kind:"garden",out:1,of:"yard",up:-.4,
+      floor:{is:"decking",colour:"#674433"},shape:[[0,0],[.7,0],[1,.3],[.9,.6],[1,1],[0,1]]},
+    {id:"raised",name:"Raised garden",f:0,r:[6.5,5,11,10.5],kind:"garden",out:1,of:"yard",up:1.2,
+      ground_colour:"#668833",shape:[[0,0],[.8,0],[1,.5],[.8,1],[0,.8],[.15,.5]]}],
+  openings:[],stairs:[],places:{},
+  items:[{id:"steps",name:"Steps",kind:"steps",f:0,r:[1,7.5,2.2,8.8],bend:"diagonal",rail:"both"},
+    {id:"fence",kind:"woodfence",f:0,r:[2,10,4,10.14],colour:"#754833"}],
+  lamps:[],things:[],cameras:[],contacts:[]
+});
+
+test("optimized complex ground matches the original exact cells and owners at boundaries",async()=>{
+  const {groundOf,split,inShape}=await module$("ground");
+  for(const step of [null,"diagonal","curved"]){
+    const home=exactGardenFixture();
+    if(step)home.items[0].bend=step;else home.items=home.items.filter(o=>o.kind!=="steps");
+    const G=groundOf(home),reference=referenceGarden(G,home.rooms.filter(r=>!r.out),split,inShape);
+    const view=rows=>rows.map(({area,points})=>[area.id,points]);
+    for(const size of [.16,.37,.5])assert.deepEqual(view(G.cells(size)),view(reference.cells(size)),`exact grid ${step} ${size}`);
+    for(const {points} of [...G.yards,...G.flights])for(const [x,z] of points)
+      for(const dx of [-.001,0,.001])for(const dz of [-.001,0,.001])
+        assert.equal(G.owner(x+dx,z+dz)?.id,reference.owner(x+dx,z+dz)?.id,`owner on polygon edge ${x},${z}`);
+  }
+});
+
+for(const [name,size,touch] of [["desktop",{width:1280,height:900},false],["touch phone",{width:390,height:844},true]])
+  test(`optimized multi-height garden renders the exact original mesh and pixels on ${name}`,async()=>withPage(size,async({page,openLayout})=>{
+    const plan=exactGardenFixture();
+    await openLayout(plan);
+    const result=await page.evaluate(async ({plan,source})=>{
+      const {T}=await import("/sentient_frontend/vendor/three-r170.js"),
+        {buildFloor,NO_PICTURE}=await import("/sentient_frontend/sentient-dashboard-house-model.js"),
+        {squeeze}=await import("/sentient_frontend/sentient-dashboard-house-plan.js"),
+        {groundOf,split,inShape}=await import("/sentient_frontend/sentient-dashboard-house-ground.js");
+      // Trusted test-only source above; this fixture runs on a local test server.
+      const reference=Function("return ("+source+")")();
+      const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});
+      renderer.setSize(320,240,false);
+      const gl=renderer.getContext(),cam=new T.OrthographicCamera(-10,10,7.5,-7.5,.1,100);
+      cam.position.set(10,19,17);cam.lookAt(2,0,7);
+      const render=old=>{
+        const home=squeeze(structuredClone(plan)),G=groundOf(home,0);
+        if(old)G.cells=reference(G,home.rooms.filter(r=>!r.out),split,inShape).cells;
+        const uni={uRes:{value:new T.Vector2(320,240)},uPx:{value:1},uT:{value:0},uRain:{value:0},uM:{value:80},uOut:{value:1},
+          uLow:{value:new T.Vector2(-1,.1)},uPic:{value:NO_PICTURE}};
+        const F=buildFloor(home,0,uni),scene=new T.Scene();F.shine([0,1,0],Infinity);F.u.uSun.value.set(.7,.7,.7);scene.add(F.mesh);
+        renderer.render(scene,cam);
+        const pixels=new Uint8Array(320*240*4);gl.readPixels(0,0,320,240,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+        const g=F.mesh.geometry,attrs=Object.fromEntries(Object.entries(g.attributes).map(([key,a])=>[key,a.array.slice()])),indices=g.index.array.slice();
+        F.mesh.geometry.dispose();F.mesh.material.dispose();return {pixels,attrs,indices};
+      };
+      const old=render(true),next=render(false),equal=(a,b)=>a.length===b.length&&a.every((n,i)=>n===b[i]);
+      const attrs=Object.keys(old.attrs).filter(key=>!equal(old.attrs[key],next.attrs[key]));
+      renderer.dispose();
+      return {attrs,indices:equal(old.indices,next.indices),pixels:equal(old.pixels,next.pixels),
+        visible:next.pixels.some((n,i)=>i%4!==3&&n>25),vertices:next.attrs.position.length/3};
+    },{plan,source:referenceGarden.toString()});
+    assert(result.visible&&result.vertices>1000,JSON.stringify(result));
+    assert.deepEqual(result.attrs,[]);assert.equal(result.indices,true);assert.equal(result.pixels,true);
+    console.log("original and optimized garden pixels identical",name,result.vertices);
+  },touch));

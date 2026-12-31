@@ -1666,7 +1666,7 @@
     },
     "tidy_memories": {
       "name": "Herinneringen opruimen",
-      "description": "Dubbele samenvoegen en onzin nu uit het geheugen verwijderen (gebeurt ook elke zondagnacht)."
+      "description": "Verwijder lokaal identieke kopieën van huishoudelijke herinneringen en stel onzekere overeenkomsten ter beoordeling voor (wordt ook elke zondagavond uitgevoerd)."
     },
     "forget_routine": {
       "name": "Geleerde routine verwijderen",

@@ -2777,5 +2777,7 @@
  "Wall": "দেয়াল",
  "Stair finish": "সিঁড়ির আবরণ",
  "The half landing uses the upper flight’s finish.": "মাঝের ল্যান্ডিংয়ে উপরের ধাপের আবরণ ব্যবহৃত হয়।",
- "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "স্থানীয় এআই আরও কাজ অনুশীলন করে, ভয়েস অপ্রয়োজনীয় পুনরায় চেষ্টা এড়ায়, ব্যক্তিগত স্মৃতি ও ক্যামেরার ইতিহাস সুরক্ষিত থাকে এবং ৩ডি বাড়িতে বস্তু খুঁজে পাওয়া সহজ হয়।"
+ "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "স্থানীয় এআই আরও কাজ অনুশীলন করে, ভয়েস অপ্রয়োজনীয় পুনরায় চেষ্টা এড়ায়, ব্যক্তিগত স্মৃতি ও ক্যামেরার ইতিহাস সুরক্ষিত থাকে এবং ৩ডি বাড়িতে বস্তু খুঁজে পাওয়া সহজ হয়।",
+ "Identical household memories are tidied locally, uncertain matches are reviewed, and camera descriptions respect the exact requested time window.": "অভিন্ন পারিবারিক স্মৃতি স্থানীয়ভাবে গুছানো হয়, অনিশ্চিত মিল পর্যালোচনা করা হয় এবং ক্যামেরার বর্ণনা নির্দিষ্ট সময়সীমা মেনে চলে।",
+ "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "পরবর্তী পাঠ স্থানীয় থাকে, Reflexes ভুল লক্ষ্য প্রত্যাখ্যান করে, স্থানীয় এআই যোগ্য তুলনাগুলোকে নিরাপদে অপেক্ষায় রাখে এবং অনিয়মিত বাগান দ্রুত তৈরি হয়।"
 }

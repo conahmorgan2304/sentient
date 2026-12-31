@@ -1666,7 +1666,7 @@
     },
     "tidy_memories": {
       "name": "Ordenar recuerdos",
-      "description": "Fusiona duplicados y elimina sinsentidos de la memoria ahora (también se hace cada domingo por la noche)."
+      "description": "Eliminar localmente copias idénticas de recuerdos del hogar y sugerir coincidencias dudosas para revisarlas (también se ejecuta cada domingo por la noche)."
     },
     "forget_routine": {
       "name": "Borrar rutina aprendida",

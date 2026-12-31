@@ -2777,5 +2777,7 @@
  "Wall": "Parede",
  "Stair finish": "Acabamento da escada",
  "The half landing uses the upper flight’s finish.": "O patamar intermédio usa o acabamento do lanço superior.",
- "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "A IA local pratica mais tarefas, a voz evita tentativas desnecessárias, as memórias privadas e o histórico das câmaras mantêm-se protegidos e os objetos são mais fáceis de encontrar na casa 3D."
+ "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "A IA local pratica mais tarefas, a voz evita tentativas desnecessárias, as memórias privadas e o histórico das câmaras mantêm-se protegidos e os objetos são mais fáceis de encontrar na casa 3D.",
+ "Identical household memories are tidied locally, uncertain matches are reviewed, and camera descriptions respect the exact requested time window.": "As memórias domésticas idênticas são organizadas localmente, as correspondências incertas são revistas e as descrições das câmaras respeitam exatamente o intervalo pedido.",
+ "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "As leituras de seguimento mantêm-se locais, Reflexes rejeita alvos incorretos, a IA local mantém as comparações elegíveis em espera segura e os jardins irregulares são construídos mais rapidamente."
 }

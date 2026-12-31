@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.45.0
+
+- **Memory upkeep:** remove independently proven identical household records locally, keep uncertain model suggestions in the established review flow without rewriting or deleting unique records, and limit background tagging and deduplication to shared live records. Revalidate full metadata and scope before applying proposals.
+- **Recorded camera questions:** reuse a verified ended event only when the requested rolling window contains the entire event, withdraw evidence when its source or visibility changes, and reject conflicting time, camera or drawn-spot scope before model work.
+
+- **Conversation:** refresh the exact previous current reading locally for natural follow-ups, without using expired or another speaker’s context. Reflexes rejects verified actions on the wrong device kind or explicitly named area.
+- **Local AI:** retain at most one eligible exact-source comparison while another shadow job runs; revalidate privacy, source, voice and load before dispatch, with no additional cloud request.
+- **3D garden:** reduce irregular multi-height garden preparation work without changing cell, geometry, material or lighting outputs.
+
 ## 2.44.9
 
 - **Local AI:** rehearse existing story and digest work with source-grounded examples; reject unsupported candidate digests before counting a replacement, preserve existing calibration and fixture evidence.

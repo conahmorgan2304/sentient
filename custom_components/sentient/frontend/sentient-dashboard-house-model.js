@@ -576,14 +576,19 @@ export function buildFloor(home, f, uni) {
   part = OUT;
   /* a garden with a shape of its own, or with higher and lower parts: its ground, the walls that hold it up, and the fence round it */
   if (ground.uneven) {
-    const corners = new Map(),
-      floor = ground.cells(0.16);
+    const corners = new Map(), floor = new Map();
+    // Keep each area's cells in the same order without re-scanning the whole
+    // garden for every terrace or flight. The mesh, materials and light bake
+    // are unchanged.
+    for(const cell of ground.cells(0.16)){
+      if(!floor.has(cell.area))floor.set(cell.area,[]);
+      floor.get(cell.area).push(cell);
+    }
     for (const one of [...ground.yards, ...ground.flights]) {
       const look = looks.ground(one.room),
         put = new Map();
       if (look) tint = look.tint;
-      for (const { area, points } of floor) {
-        if (area !== one) continue;
+      for (const { points } of floor.get(one)||[]) {
         const at = points.map(([x, z]) => {
           const key = `${x.toFixed(3)},${z.toFixed(3)}`;
           if (!put.has(key)) put.set(key, v([x, one.up - 0.007, z], [0, 1, 0], 1, look ? look.code : 3, one.room));

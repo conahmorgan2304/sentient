@@ -605,7 +605,31 @@ class MemoryStore:
         self._save()
         return True
 
-    def merge_duplicates(self) -> list[str]:
+    def drop_exact_household_duplicate(self, keep: Memory, drop: Memory) -> bool:
+        """Remove a redundant record only when every non-ID field is identical.
+
+        The weekly tidy supplies its already privacy-scoped household records.
+        Do not aggregate identical usage counters or rewrite the survivor; do
+        not delete a record someone has explicitly kept in a review.
+        """
+        if (keep is drop or self.get(keep.id) is not keep or self.get(drop.id) is not drop
+                or keep.pinned or drop.pinned or _whose(keep) or _whose(drop)
+                or keep.level == "private" or drop.level == "private"
+                or not self.live(keep) or not self.live(drop)
+                or any(drop.id in pair.split("|") for pair in self.reviewed)):
+            return False
+        a, b = keep.as_dict(), drop.as_dict()
+        a.pop("id")
+        b.pop("id")
+        if a != b:
+            return False
+        self._items.remove(drop)
+        self.suggested = [pair for pair in self.suggested if drop.id not in pair.split("|")]
+        self._note("merged", drop.text, keep.text)
+        self._save()
+        return True
+
+    def merge_duplicates(self, *, candidates: list[Memory] | None = None) -> list[str]:
         """Nightly, plain rules: only wording-equivalent memories become one.
 
         Differing words, including names and places, may change the meaning even when nearly every word
@@ -614,9 +638,12 @@ class MemoryStore:
         (confirmed, told, said, then guess), then the older; take the other's uses and links within
         the same owner's memories. Returns what was dropped."""
         dropped: list[str] = []
+        # A background caller can limit the operation to its household pool;
+        # the original equivalence and survivor selection still applies.
+        eligible = None if candidates is None else {m.id for m in candidates}
         for _ in range(20):
             pair = None
-            items = [m for m in self.items if self.live(m)]
+            items = [m for m in self.items if self.live(m) and (eligible is None or m.id in eligible)]
             identities = {m.id: _identity(m.text) for m in items}
             for i, a in enumerate(items):
                 for b in items[i + 1:]:

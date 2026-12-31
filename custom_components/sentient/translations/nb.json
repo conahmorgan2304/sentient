@@ -1666,7 +1666,7 @@
     },
     "tidy_memories": {
       "name": "Ryddige minner",
-      "description": "Slå sammen duplikater og slipp tull fra minnet nå (kjører også hver søndag kveld)."
+      "description": "Fjern identiske kopier av husstandsminner lokalt og foreslå usikre treff til gjennomgang (kjører også hver søndag kveld)."
     },
     "forget_routine": {
       "name": "Slett innlært rutine",

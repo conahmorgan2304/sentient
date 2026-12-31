@@ -1666,7 +1666,7 @@
     },
     "tidy_memories": {
       "name": "Kỷ niệm gọn gàng",
-      "description": "Hợp nhất các bản sao và loại bỏ những thứ vô nghĩa khỏi bộ nhớ ngay bây giờ (cũng chạy vào mỗi tối Chủ nhật)."
+      "description": "Xóa cục bộ các bản sao ký ức gia đình giống hệt nhau và đề xuất các kết quả khớp không chắc chắn để xem xét (cũng chạy vào mỗi tối Chủ nhật)."
     },
     "forget_routine": {
       "name": "Xóa thói quen đã học",

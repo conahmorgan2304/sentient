@@ -153,3 +153,44 @@ async def test_unknown_and_disabled_fact_use_existing_route(setup_current):
     said,_,_=await t.turn(QUESTION,"Existing provider response.",context=t.context)
     assert said=="Existing provider response."
     t.provider.assert_awaited_once()
+
+
+async def test_current_reading_refresh_followup_reads_again_not_provider(hass, setup_current):
+    t = setup_current
+    said, _, cid = await t.turn(QUESTION, context=t.context)
+    assert said == ANSWER
+    report(hass, 1.25)
+    said, _, cid = await t.turn("And now?", "The model was asked.", context=t.context, cid=cid)
+    assert said == "The named sensor last reported electrical current of 1.25 amperes."
+    t.provider.assert_not_awaited()
+    report(hass, "unavailable")
+    said, _, _ = await t.turn("What about now?", "The model was asked.", context=t.context, cid=cid)
+    assert said == UNAVAILABLE
+    t.provider.assert_not_awaited()
+    assert not t.actions
+
+
+@pytest.mark.parametrize("interruption", ["other_speaker", "expired", "new_question", "disclosed_no_longer"])
+async def test_current_refresh_followup_keeps_existing_owner_recency_and_privacy(hass, setup_current, freezer, interruption):
+    t = setup_current
+    _, _, cid = await t.turn(QUESTION, context=t.context)
+    report(hass, 9.87)
+    device = "test_speaker"
+    if interruption == "other_speaker":
+        device = "other_speaker"
+    elif interruption == "expired":
+        freezer.tick(timedelta(minutes=3))
+        report(hass, 9.87)
+    elif interruption == "new_question":
+        _, _, cid = await t.turn("Tell me a joke", "A joke.", context=t.context, cid=cid)
+    elif interruption == "disclosed_no_longer":
+        async_expose_entity(hass, "conversation", SENSOR, False)
+    said, _, _ = await t.turn("And now?", "Please ask the complete question.", context=t.context, cid=cid, device=device)
+    assert "9.87" not in said and not t.actions
+    if interruption == "disclosed_no_longer":
+        assert said == ACCESS
+        t.provider.assert_not_awaited()
+    else:
+        # The ordinary route can ask for clarification locally or via the
+        # provider; only the stale/foreign sensor evidence must not carry.
+        assert said and "amperes" not in said

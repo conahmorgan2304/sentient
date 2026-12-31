@@ -1666,7 +1666,7 @@
     },
     "tidy_memories": {
       "name": "Uporządkuj wspomnienia",
-      "description": "Połącz duplikaty i usuń bzdury z pamięci teraz (działa też w każdą niedzielę w nocy)."
+      "description": "Usuń lokalnie identyczne kopie wspomnień domowych i zaproponuj niepewne dopasowania do przeglądu (uruchamia się także w każdą niedzielę wieczorem)."
     },
     "forget_routine": {
       "name": "Usuń wyuczoną rutynę",

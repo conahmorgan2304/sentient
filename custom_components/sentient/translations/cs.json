@@ -1666,7 +1666,7 @@
     },
     "tidy_memories": {
       "name": "Uklizené vzpomínky",
-      "description": "Sloučit duplikáty a vypustit nesmysly z paměti nyní (probíhá také každou neděli večer)."
+      "description": "Místně odstranit totožné kopie domácích vzpomínek a navrhnout nejisté shody ke kontrole (spouští se také každou neděli večer)."
     },
     "forget_routine": {
       "name": "Smazat naučený postup",

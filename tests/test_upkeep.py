@@ -64,7 +64,7 @@ async def test_spoken_briefing(hass: HomeAssistant) -> None:
     assert "Bedroom window" in ai[0].data["instructions"]
 
 
-async def test_tidy_merges_and_removes_within_limits(hass: HomeAssistant) -> None:
+async def test_tidy_places_unproved_merges_in_review_without_rewriting_or_removing(hass: HomeAssistant) -> None:
     entry = await _setup(hass)
     mem = entry.runtime_data.memory
     texts = [
@@ -79,22 +79,21 @@ async def test_tidy_merges_and_removes_within_limits(hass: HomeAssistant) -> Non
         "merge": f"{ids[2]},{ids[3]} => There are two cats, Milo and Luna.\n{ids[0]},{ids[1]} => The bins go out on Thursday nights.",
     })
     res = await hass.services.async_call(DOMAIN, "tidy_memories", {}, blocking=True, return_response=True)
-    assert res["result"] == "merged 2, removed 3"
-    remaining = {m.text for m in mem.items}
-    assert "There are two cats, Milo and Luna." in remaining
-    assert "object in the shed has all its portions" not in remaining
-    assert len(remaining) == 6
+    assert res["result"] == "merged 0, removed 0, 2 pairs to check"
+    assert {m.text for m in mem.items} == set(texts)
+    assert set(mem.suggested) == {"|".join(sorted((ids[0],ids[1]))),
+                                  "|".join(sorted((ids[2],ids[3])))}
 
 
-async def test_tidy_never_removes_too_much(hass: HomeAssistant) -> None:
+async def test_tidy_never_removes_any_unique_record_from_model_proposals(hass: HomeAssistant) -> None:
     entry = await _setup(hass)
     mem = entry.runtime_data.memory
     ids = [mem.add(f"Fact number {n} about {w}").id for n, w in enumerate(
         ["apples", "boats", "clocks", "doors", "eggs", "fields", "gates", "hills", "inks"])]
     _ai(hass, {"remove": ",".join(ids)})
     res = await hass.services.async_call(DOMAIN, "tidy_memories", {}, blocking=True, return_response=True)
-    assert res["result"] == "merged 0, removed 3"  # a third of nine at most
-    assert len(mem.items) == 6
+    assert res["result"] == "merged 0, removed 0"
+    assert len(mem.items) == 9
 
 
 async def test_briefing_sections_todo_system_and_off(hass: HomeAssistant) -> None:
@@ -287,7 +286,7 @@ async def test_a_restart_mid_morning_doesnt_give_the_briefing_again(hass: HomeAs
     assert len(said) == 1  # given once today, restart or not
 
 
-async def test_tidy_never_drops_pinned_and_says_what_changed(hass: HomeAssistant) -> None:
+async def test_tidy_never_drops_pinned_or_unproved_unique_memory(hass: HomeAssistant) -> None:
     entry = await _setup(hass)
     mem = entry.runtime_data.memory
     ids = [mem.add(f"Fact number {n} about {w}").id for n, w in enumerate(
@@ -295,9 +294,10 @@ async def test_tidy_never_drops_pinned_and_says_what_changed(hass: HomeAssistant
     mem.pin(ids[0])
     _ai(hass, {"remove": f"{ids[0]},{ids[1]}", "merge": ""})
     await hass.services.async_call(DOMAIN, "tidy_memories", {}, blocking=True, return_response=True)
-    assert mem.get(ids[0]) is not None and mem.get(ids[1]) is None
-    note = entry.runtime_data.timeline.since(1, ["learned"], 10)[0]
-    assert note["text"].startswith("Tidied memories") and "boats" in note["detail"]
+    assert mem.get(ids[0]) is not None and mem.get(ids[1]) is not None
+    assert not entry.runtime_data.timeline.since(1, ["learned"], 10)
+    note = entry.runtime_data.timeline.since(1, ["mind"], 10)[0]
+    assert note["text"].startswith("Weekly memory tidy: merged 0, removed 0")
 
 
 async def test_a_briefing_that_mentions_the_animals_takes_what_was_kept_about_them(hass: HomeAssistant) -> None:
@@ -440,3 +440,125 @@ async def test_short_digest_uses_calibrated_alternative(hass):
     assert calls[-1].data["entity_id"] == "ai_task.fast"
     await upkeep._ai("Sentient: tidy memory", "test", {"remove": {"selector": {"text": {}}}})
     assert calls[-1].data["entity_id"] == "ai_task.main"
+
+
+async def test_real_tidy_service_never_sends_person_owned_memories_or_destroys_unproved_facts(hass):
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    mem = rt.memory
+    rows = [mem.add(f"Unique household fact {n} about {w}") for n, w in enumerate(
+        ["apples", "boats", "clocks", "doors", "eggs", "fields", "gates", "hills"])]
+    owned = mem.add("My own secret preference", owner="alex")
+    personal = mem.add("A person's everyday note", person="profile-id", level="everyday")
+    private = mem.add("A private diary entry", person="profile-id", level="private")
+    hass.states.async_set("person.alex", "home", {"friendly_name": "Alex"})
+    legacy = mem.add("Alex: a legacy voice-owned fact")
+    ai = _ai(hass, {"remove": f"{rows[0].id},{owned.id},{private.id}", "merge": f"{rows[1].id},{rows[2].id} => A fabricated sentence"})
+    before = [m.as_dict() for m in mem.all_items]
+    result = await hass.services.async_call(DOMAIN, "tidy_memories", {}, blocking=True, return_response=True)
+    assert len(ai) == 1
+    for row in (owned, personal, private, legacy):
+        assert row.text not in ai[0].data["instructions"]
+        assert row.id not in ai[0].data["instructions"]
+    assert [m.as_dict() for m in mem.all_items] == before
+    assert mem._pair(rows[1], rows[2]) in mem.suggested
+    assert "pair to check" in result["result"]
+
+
+async def test_real_tidy_service_exact_duplicates_need_no_ai_and_preserve_metadata(hass):
+    from dataclasses import replace
+    from custom_components.sentient.memory import Memory
+
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    store = rt.memory
+    survivor = store.add("The bins are collected on Friday", source="service")
+    survivor.hits = 3
+    survivor.tags = ["refuse"]
+    survivor.links = ["sensor.bins"]
+    # Even an explicitly enabled learn-only background trial should not
+    # spend either provider on a deterministic operation.
+    rt.options["ai_routing_background_trial"] = True
+    duplicate = replace(survivor, id="12345678")
+    store._items.append(duplicate)
+    distinct = replace(survivor, id="87654321", text="The bins are collected on Thursday")
+    different_metadata = replace(survivor, id="23456789", tags=["rubbish"])
+    store._items.extend([distinct, different_metadata])
+    for i in range(6):
+        store._items.append(Memory(f"Household record {i}", source="service"))
+    ai = _ai(hass, {"remove": duplicate.id})
+    before = survivor.as_dict()
+    result = await hass.services.async_call(DOMAIN, "tidy_memories", {}, blocking=True, return_response=True)
+    assert not ai
+    assert store.get(duplicate.id) is None
+    assert survivor.as_dict() == before
+    assert store.get(distinct.id) is distinct and store.get(different_metadata.id) is different_metadata
+    assert "removed 1" in result["result"]
+
+
+async def test_real_tidy_service_rejects_ownership_change_during_provider(hass):
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    store = rt.memory
+    rows = [store.add(f"Unique household fact {i} about {w}") for i,w in enumerate(
+        ["apples", "boats", "clocks", "doors", "eggs", "fields", "gates", "hills"])]
+    calls = []
+    async def generate(call):
+        calls.append(call)
+        store.assign(rows[0].id, "profile", "alex", "personal")
+        return {"data": {"remove": rows[0].id, "merge": f"{rows[1].id},{rows[2].id} => Unproved rewrite"}}
+    hass.services.async_register("ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY)
+    result = await hass.services.async_call(DOMAIN, "tidy_memories", {}, blocking=True, return_response=True)
+    assert calls and "skipped" in result
+    assert store.get(rows[0].id) is rows[0]
+    assert len(store.items) == len(rows)
+    assert not store.suggested
+
+
+async def test_real_nightly_memory_keeps_owned_duplicates_out_of_household_logs(hass):
+    from dataclasses import replace
+    from homeassistant.util import dt as dt_util
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    store = rt.memory
+    shared = store.add("The kettle is called Kettle")
+    personal = store.add("A person's confidential reminder", owner="alex")
+    own_copy = replace(personal, id="23456789")
+    shared_copy = replace(shared, id="12345678")
+    store._items.extend([own_copy, shared_copy])
+    rt.upkeep._nightly_memory(dt_util.utcnow())
+    assert store.get(own_copy.id) is own_copy and store.get(personal.id) is personal
+    assert store.get(shared.id) is shared and store.get(shared_copy.id) is None
+    assert personal.text not in str(rt.timeline.since(1, ["mind"], 10))
+
+
+async def test_real_nightly_tagging_ranks_only_household_records(hass):
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    store = rt.memory
+    shared = store.add("The rabbit hutch needs cleaning")
+    personal = store.add("A person's confidential reminder", owner="alex")
+    ai = _ai(hass, {"tags": f"{shared.id}: rabbits"})
+    result = await rt.upkeep.async_tag_memories(limit=1)
+    assert len(ai) == 1
+    assert shared.text in ai[0].data["instructions"] and personal.text not in ai[0].data["instructions"]
+    assert result["tagged"] == 1 and shared.tags and not personal.tags
+
+
+async def test_real_exact_tidy_preserves_dismissed_and_pinned_pairs_with_original_budget(hass):
+    from dataclasses import replace
+    from custom_components.sentient.memory import Memory
+    entry = await _setup(hass)
+    store = entry.runtime_data.memory
+    first = Memory("An exactly duplicated household record", id="10000001", source="service")
+    copies = [replace(first, id=f"1000000{i}") for i in range(2,8)]
+    pinned = Memory("A pinned record", id="20000001", pinned=True)
+    pinned_copy = replace(pinned,id="20000002")
+    store._items.extend([first,*copies,pinned,pinned_copy])
+    store.reviewed.append(store._pair(first,copies[0]))
+    ai = _ai(hass, {"remove": copies[0].id})
+    result = await hass.services.async_call(DOMAIN, "tidy_memories", {}, blocking=True, return_response=True)
+    assert not ai and "removed 3" in result["result"]  # 9 records, at most one third
+    assert store.get(first.id) is first and store.get(copies[0].id) is copies[0]
+    assert store.get(pinned.id) is pinned and store.get(pinned_copy.id) is pinned_copy
+    assert len(store.items)==6

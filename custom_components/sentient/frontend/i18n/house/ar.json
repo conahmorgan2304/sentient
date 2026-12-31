@@ -2777,5 +2777,7 @@
  "Wall": "جدار",
  "Stair finish": "تشطيب الدرج",
  "The half landing uses the upper flight’s finish.": "تستخدم البسطة الوسطى تشطيب الشاحط العلوي.",
- "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "يتدرّب الذكاء الاصطناعي المحلي على مزيد من المهام، ويتجنب الصوت المحاولات المهدرة، وتظل الذكريات الخاصة وسجل الكاميرا محميين، ويسهل العثور على الأشياء في المنزل ثلاثي الأبعاد."
+ "Local AI practises more tasks, voice avoids wasted retries, private memories and camera history stay protected, and objects are easier to find in the 3D house.": "يتدرّب الذكاء الاصطناعي المحلي على مزيد من المهام، ويتجنب الصوت المحاولات المهدرة، وتظل الذكريات الخاصة وسجل الكاميرا محميين، ويسهل العثور على الأشياء في المنزل ثلاثي الأبعاد.",
+ "Identical household memories are tidied locally, uncertain matches are reviewed, and camera descriptions respect the exact requested time window.": "تُنظّف الذكريات المنزلية المتطابقة محليًا، وتُراجع التطابقات غير المؤكدة، وتحترم أوصاف الكاميرا الفترة الزمنية المطلوبة بدقة.",
+ "Follow-up readings stay local, Reflexes rejects wrong targets, local AI keeps eligible comparisons waiting safely, and irregular gardens build faster.": "تظل القراءات اللاحقة محلية، وترفض Reflexes الأهداف الخاطئة، ويحافظ الذكاء الاصطناعي المحلي على المقارنات المؤهلة في انتظار آمن، وتُبنى الحدائق غير المنتظمة بشكل أسرع."
 }
