@@ -1,4 +1,5 @@
 {
+ "Room forecasts now learn daily warming and cooling patterns when they improve accuracy, and recheck existing rooms after updating.": "Prakiraan ruangan kini mempelajari pola pemanasan dan pendinginan harian jika meningkatkan akurasi, serta memeriksa kembali ruangan yang ada setelah pembaruan.",
  "Corrections about retired devices no longer undo their working replacements, and conditional instructions stay advisory.": "Koreksi tentang perangkat yang tidak lagi digunakan kini tidak membatalkan tindakan perangkat penggantinya yang berfungsi, dan instruksi bersyarat tetap berupa saran.",
  "Driveway checks compare and analyse the same image, avoiding extra camera requests.": "Pemeriksaan jalan masuk membandingkan dan menganalisis gambar yang sama, sehingga tidak perlu meminta gambar tambahan dari kamera.",
  "Noticing rechecks doors and windows before speaking, and memory check-ups skip AI when there is nothing new to review.": "Pengamatan memeriksa ulang pintu dan jendela sebelum berbicara, dan pemeriksaan memori melewati AI jika tidak ada hal baru untuk ditinjau.",

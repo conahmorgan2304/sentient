@@ -40,6 +40,7 @@ _LOGGER = logging.getLogger(__name__)
 CONF_HOUSE_MODEL = "house_model"
 CONF_HEATING_KW = "heating_burn_kw"  # what the main heating uses while it's on, when there is no meter for it
 DAYS = 28
+FIT_VERSION = 2  # refit existing room models once when the validated form changes
 STALE = timedelta(hours=26)
 HOUR = 3600
 DEAD = ("unknown", "unavailable")
@@ -121,6 +122,7 @@ class HouseModel:
         self.usuals: dict[str, dict[str, Any]] = {}  # sensor -> its usual value, the normal band and yesterday
         self.heating_kw: float | None = None  # measured by the heating's own meter
         self.learned_at: str | None = None
+        self._fit_version = 0
         self.problem: str | None = None
         self._unsubs: list[Callable[[], None]] = []
         self._stopped = False
@@ -138,6 +140,7 @@ class HouseModel:
         for name in ("rooms", "zones", "devices", "usuals"):
             setattr(self, name, dict(data.get(name) or {}))
         self.heating_kw, self.learned_at = data.get("heating_kw"), data.get("learned_at")
+        self._fit_version = data.get("fit_version", 0)
         from .house_scenario import valid_saved_prediction
 
         saved = data.get("predictions")
@@ -147,7 +150,7 @@ class HouseModel:
             self.save_predictions()
         self._unsubs.append(async_track_time_change(self.hass, self._nightly, hour=4, minute=20, second=0))
         last = dt_util.parse_datetime(self.learned_at) if self.learned_at else None
-        if last is None or dt_util.utcnow() - last > STALE:
+        if self._fit_version != FIT_VERSION or last is None or dt_util.utcnow() - last > STALE:
             from homeassistant.helpers.start import async_at_started
 
             self._unsubs.append(async_at_started(self.hass, self._nightly))
@@ -269,6 +272,7 @@ class HouseModel:
             self.rooms, self.zones, self.usuals = learned["rooms"], learned["zones"], learned["usuals"]
             self.devices, self.heating_kw = learned["devices"], learned["heating_kw"]
             self.learned_at, self.problem = dt_util.utcnow().isoformat(), None
+            self._fit_version = FIT_VERSION
             await self._store.async_save(self._saved())
             if self.has_learned_evidence() and not self._stopped and self.enabled and self.options is options:
                 if usage := getattr(self._rt(), "usage", None):
@@ -283,6 +287,7 @@ class HouseModel:
     def _saved(self):
         return {"rooms": self.rooms, "zones": self.zones, "devices": self.devices,
                 "usuals": self.usuals, "heating_kw": self.heating_kw, "learned_at": self.learned_at,
+                "fit_version": self._fit_version,
                 **({"predictions": self.predictions} if self.options.get("house_scenarios") else {})}
 
     def save_predictions(self):
@@ -367,12 +372,13 @@ class HouseModel:
         # with several main thermostats, the heating is on when any of them asks
         heat = {h: max(s[h] for s in main) for h in set.intersection(*(set(s) for s in main))} if main else {}
 
-        def fit(temps: thermal.Series, on: thermal.Series, own: thermal.Series | None = None) -> dict[str, Any]:
+        def fit(temps: thermal.Series, on: thermal.Series, own: thermal.Series | None = None, *,
+                daily_patterns: bool = False) -> dict[str, Any]:
             if not outside:
                 return {"model": None, "why": "there is no temperature for outside"}
             if not on:
                 return {"model": None, "why": "no main heating is chosen, or it has no history yet"}
-            model, why = thermal.learn(temps, outside, on, own)
+            model, why = thermal.learn(temps, outside, on, own, daily_patterns=daily_patterns)
             return {"model": model.dump() if model else None, "why": why}
 
         rooms = {}
@@ -380,7 +386,7 @@ class HouseModel:
             each = [s for e in sensors if (s := series(found["hours"].get(e), "mean"))]
             temps = {h: mean(s[h] for s in each) for h in set.intersection(*(set(s) for s in each))} if each else {}
             own = next((e for e in found["heaters"] if found["heater_areas"].get(e) == area and e not in found["main"]), None)
-            rooms[area] = {**fit(temps, heat, asks.get(own) if own else None), "own": own}
+            rooms[area] = {**fit(temps, heat, asks.get(own) if own else None, daily_patterns=True), "own": own}
         zones = {e: fit(hourly(states.get(e, []), lambda s: None if s.state in DEAD else finite_float(s.attributes.get("current_temperature")), now),
                         asks[e]) for e in found["heaters"]}
 

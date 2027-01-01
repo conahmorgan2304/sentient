@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.47.20": [
+        "Room forecasts now learn daily warming and cooling patterns when they improve accuracy, and recheck existing rooms after updating.",
+    ],
     "2.47.19": [
         "Corrections about retired devices no longer undo their working replacements, and conditional instructions stay advisory.",
     ],

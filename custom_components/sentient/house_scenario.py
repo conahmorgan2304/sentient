@@ -94,9 +94,9 @@ def _zone_forecasts(hass, rt, model, now, hours, mode, delay, outside):
     return original, changed
 
 
-def _advance(fit, current, outdoor, on):
-    for share in on:
-        current += thermal.STEP * fit.change(current, outdoor, share)
+def _advance(fit, current, outdoor, on, start_hour):
+    for index, share in enumerate(on):
+        current += thermal.STEP * fit.change(current, outdoor, share, hour=start_hour + index * thermal.STEP)
     return current
 
 
@@ -190,11 +190,12 @@ def simulate(hass, rt, request):
     as_set = [max(shares) for shares in zip(*(track["on"] for track in baseline))]
     changed = [max(shares) for shares in zip(*(track["on"] for track in scenario))]
     results = []
+    start_hour = now.timestamp() / 3600
     for area, (name, current, fit) in rooms.items():
         assumption = replace(fit, loss=min(1, fit.loss * (1 + factor))) if mode == "open_window" and chosen == area else fit
         results.append({
-            "area": area, "room": name, "current": round(current, 1), "baseline": round(_advance(fit, current, outdoor, as_set), 1),
-            "scenario": round(_advance(assumption, current, outdoor, changed), 1),
+            "area": area, "room": name, "current": round(current, 1), "baseline": round(_advance(fit, current, outdoor, as_set, start_hour), 1),
+            "scenario": round(_advance(assumption, current, outdoor, changed, start_hour), 1),
             "historical_3h_mean_error": round(fit.error, 1), "validation_checks": fit.checks,
         })
     return {"rooms": results, "missing_rooms": missing, "unit": str(hass.config.units.temperature_unit),

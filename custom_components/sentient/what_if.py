@@ -128,7 +128,9 @@ async def async_heating(hass: HomeAssistant, rt: Any, *, temperature: float | No
 
     temps = room_temperatures(hass, model)
     rooms = {a: model.room(a) for a in temps}
-    now, then = (thermal.look_ahead(zone, rooms, temps, here, outside, plan, hours) for plan in (usual, changed))
+    start_hour = dt_util.utcnow().timestamp() / 3600
+    now, then = (thermal.look_ahead(zone, rooms, temps, here, outside, plan, hours, start_hour=start_hour)
+                 for plan in (usual, changed))
     names = {a.id: a.name for a in ar.async_get(hass).async_list_areas()}
     out: dict[str, Any] = {
         "if": "the heating is off" if temperature is None else f"the heating is set to {temperature:g}",
