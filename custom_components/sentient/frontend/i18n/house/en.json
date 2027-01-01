@@ -928,6 +928,7 @@
  "Local answers use the requested time window, and Guest mode cancels private or stale replies.",
  "Local answers, room-aware clarification and self-tests use more reliable evidence.",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.",
+ "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.",
  "Local candidate",
  "Local commands can skip the Voice Recognition conversation adapter.",
  "Local door and lock replies, guest-mode questions, device learning and recorded camera history use stricter evidence, and garden camera placement follows the actual level.",

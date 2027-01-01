@@ -1,4 +1,5 @@
 {
+ "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "การทดสอบเบื้องหลังในเครื่องสามารถใช้การพยากรณ์แบบย่อและกิจกรรมที่บันทึกไว้ โดยไม่เปลี่ยนสิ่งที่ Sentient พูดหรือเรียนรู้",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "AI ในเครื่องที่ทำงานเบื้องหลังสามารถทดสอบคำขอขนาดเล็กที่อิงหลักฐานได้ แม้ว่าคำสั่ง AI ต้นฉบับจะยาว",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "การทดสอบ AI เบื้องหลังสามารถรอจนกว่าผู้ช่วยเสียงจะว่าง และตอนนี้ตรวจสอบการพยากรณ์รายวันและการทบทวนความจำด้วย",
  "Room forecasts now learn daily warming and cooling patterns when they improve accuracy, and recheck existing rooms after updating.": "การพยากรณ์อุณหภูมิห้องจะเรียนรู้รูปแบบการอุ่นขึ้นและเย็นลงในแต่ละวันเมื่อช่วยเพิ่มความแม่นยำ และตรวจสอบห้องเดิมอีกครั้งหลังอัปเดต",

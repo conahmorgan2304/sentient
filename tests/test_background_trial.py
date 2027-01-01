@@ -953,3 +953,212 @@ async def test_long_primary_remains_skipped_for_unverified_or_oversized_contract
         assert not gate.background_trial.task and call.await_count == 1
         assert gate.background_trial.report()["skips"]["long_prompt"] == 1
     await gate.async_flush()
+
+
+async def test_new_real_tomorrow_snapshot_replaces_stale_waiting_comparison(hass, freezer):
+    from tests.test_mind import _setup
+    from homeassistant.setup import async_setup_component
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    entry = await _setup(hass, **options())
+    rt = entry.runtime_data
+    gate = rt.ai
+    hass.states.async_set("ai_task.main", "idle")
+    hass.states.async_set("ai_task.local", "idle")
+    hass.states.async_set("assist_satellite.kitchen", "listening")
+    calls = []
+    primary = {"data": {"speak": False, "message": ""}}
+
+    async def service(data):
+        calls.append((data["entity_id"], data["instructions"]))
+        return primary
+
+    with patch.object(rt.foresight, "gather", AsyncMock(return_value={
+            "tomorrow": "Saturday", "weather": {"templow": 7}})), \
+            patch.object(gate, "_async_service", AsyncMock(side_effect=service)):
+        await rt.foresight.async_look_ahead(speak=False)
+        assert gate.background_trial.report()["waiting"] == 1
+        with patch.object(rt.foresight, "gather", AsyncMock(return_value={
+                "tomorrow": "Saturday", "weather": {"templow": 9}})):
+            await rt.foresight.async_look_ahead(speak=False)
+        assert gate.background_trial.report()["waiting"] == 1
+        hass.states.async_set("assist_satellite.kitchen", "idle")
+        await _quiet_minute(hass, freezer)
+        await finish(gate)
+    assert [name for name, _ in calls] == ["ai_task.main", "ai_task.main", "ai_task.local"]
+    assert "'templow': 9" in calls[-1][1] and "'templow': 7" not in calls[-1][1]
+    report = gate.background_trial.report()
+    assert report["jobs"][0]["agreed"] == 1 and report["waiting"] == 0
+    assert not report["serving"]
+    await gate.async_flush()
+
+
+async def test_still_current_waiting_comparison_keeps_its_slot(hass, freezer):
+    from custom_components.sentient.background_trial import evidence_check
+
+    gate, rt = setup(hass)
+    trial = gate.background_trial
+    hass.states.async_set("assist_satellite.room", "listening")
+    with patch("custom_components.sentient.llm_api._runtime", return_value=rt), \
+            patch.object(gate, "_async_service", AsyncMock(return_value=MATCH)) as call:
+        with evidence_check("worth saying?", lambda v: True, current=lambda: True):
+            trial.consider({**JOB, "instructions": "first valid reference"}, PRIMARY)
+            trial.consider({**JOB, "instructions": "second valid reference"}, PRIMARY)
+        assert trial.report()["waiting"] == 1
+        hass.states.async_set("assist_satellite.room", "idle")
+        await _quiet_minute(hass, freezer)
+        await finish(gate)
+        call.assert_awaited_once()
+        assert call.call_args.args[0]["instructions"] == "first valid reference"
+    await gate.async_flush()
+
+
+def test_foresight_compact_keeps_full_evidence_and_units():
+    from custom_components.sentient.foresight import local_foresight_shape, plain_heads_up
+
+    facts = {"tomorrow": "Sunday", "weather": {"templow": 26.6, "temperature_unit": "°F"},
+             "calendar": ["08:15 early appointment"], "alarms_tomorrow": ["07:00 morning alarm"]}
+    shape = local_foresight_shape(facts, ["Morning appointment was already announced."],
+                                 "Quiet if repeated", "English", "Brief and calm.")
+    assert '"forecast_min_celsius":-3.0' in shape.instructions
+    assert '"minimum_at_or_below_freezing":true' in shape.instructions
+    for text in ("08:15 early appointment", "07:00 morning alarm", "Morning appointment was already announced.",
+                 "Quiet if repeated"):
+        assert text in shape.instructions
+    assert shape.decode({"speak": False, "message": ""}) == {"speak": False, "message": ""}
+    assert shape.decode({"speak": True, "message": ""}) is None
+    assert shape.decode({"speak": False, "message": "Should not be delivered."}) is None
+    assert "Frost" in plain_heads_up(facts)
+    missing = local_foresight_shape({"weather": {"templow": -3}}, [], "", "English", "")
+    assert "forecast_min_celsius" not in missing.instructions
+
+
+async def test_real_forecast_uses_compact_contract_only_for_local_candidate(hass):
+    from tests.test_mind import _setup
+    from homeassistant.setup import async_setup_component
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    entry = await _setup(hass, **options())
+    rt = entry.runtime_data
+    gate = rt.ai
+    hass.states.async_set("ai_task.main", "idle")
+    hass.states.async_set("ai_task.local", "idle")
+    calls = []
+
+    async def service(data):
+        calls.append(data)
+        return {"data": {"speak": False, "message": ""}}
+
+    with patch.object(rt.foresight, "gather", AsyncMock(return_value={
+            "tomorrow": "Sunday", "weather": {"templow": -3, "temperature_unit": "°C"}})), \
+            patch("custom_components.sentient.background_fixtures.configured_candidate", return_value="ai_task.local"), \
+            patch.object(gate, "_async_service", AsyncMock(side_effect=service)):
+        answer = await rt.foresight.async_look_ahead(speak=False)
+        await finish(gate)
+    assert answer["said"] is None
+    assert [c["entity_id"] for c in calls] == ["ai_task.main", "ai_task.local"]
+    assert 'verified_weather_fields' not in calls[0]["instructions"]
+    assert '"forecast_min_celsius":-3.0' in calls[1]["instructions"]
+    assert gate.background_trial.report()["jobs"][0]["agreed"] == 1
+    assert not gate.background_trial.report()["serving"]
+    await gate.async_flush()
+
+
+@pytest.mark.parametrize("candidate_correct", [True, False])
+async def test_long_real_reflection_completes_bounded_recorded_source_probe(hass, candidate_correct):
+    from tests.test_mind import _setup
+    from homeassistant.setup import async_setup_component
+    from custom_components.sentient.reflection import reflection_source_probe
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    entry = await _setup(hass, **options(reflection=True))
+    rt = entry.runtime_data
+    gate = rt.ai
+    hass.states.async_set("ai_task.main", "idle")
+    hass.states.async_set("ai_task.local", "idle")
+    logs = [f"Sat 08:{i%60:02d} [light] Routine lamp changed. " + ("routine " * 20) for i in range(80)]
+    logs += ["Sat 09:05 [health] A camera became unavailable.", "Sat 09:10 [health] A camera recovered.",
+             "Sat 09:20 [visitor] A parcel was left.", "Sat 09:30 [health] Password was exposed."]
+    _, expected = reflection_source_probe(logs)
+    candidate = dict(expected)
+    if not candidate_correct:
+        candidate[next(iter(candidate))] = not candidate[next(iter(candidate))]
+    calls = []
+
+    async def service(data):
+        calls.append(data)
+        if data["entity_id"] == "ai_task.main":
+            return {"data": {"thoughts": []}}
+        return {"data": candidate}
+
+    with patch.object(rt.reflection, "_material", return_value=(logs, ["PRIVATE CONVERSATION"])), \
+            patch("custom_components.sentient.background_fixtures.configured_candidate", return_value="ai_task.local"), \
+            patch.object(gate, "_async_service", AsyncMock(side_effect=service)):
+        await rt.reflection.async_reflect()
+        await finish(gate)
+    assert [c["entity_id"] for c in calls] == ["ai_task.main", "ai_task.local"]
+    assert "PRIVATE CONVERSATION" not in calls[1]["instructions"]
+    assert "Password was exposed" not in calls[1]["instructions"]
+    report = gate.background_trial.report()
+    assert report["jobs"] == [] and not report["serving"]
+    row = report["opportunities"]["today"]["overnight reflection"]
+    assert row["deterministic_dispatched"] == row["deterministic_results"] == 1
+    assert row["deterministic_matched"] == int(candidate_correct)
+    assert row["dispatched"] == 0
+    assert report["skips"]["long_prompt"] == 1
+    await gate.async_flush()
+
+
+@pytest.mark.parametrize("low,recent,choice,expected", [
+    (-3, [], True, True),
+    (7, [], False, False),
+    (-3, ["Frost is forecast tomorrow."], False, False),
+    (7, [], True, None),
+    (-3, ["Frost is forecast tomorrow."], True, None),
+])
+def test_weather_only_compact_contract_cannot_invent_or_repeat_an_alert(low, recent, choice, expected):
+    from custom_components.sentient.foresight import local_foresight_shape
+
+    shape = local_foresight_shape({"tomorrow": "Saturday", "weather": {
+        "templow": low, "condition": "cloudy", "temperature_unit": "°C"}}, recent, "", "English", "")
+    assert set(shape.structure) == {"report_frost"}
+    answer = shape.decode({"report_frost": choice})
+    if expected is None:
+        assert answer is None
+    else:
+        assert answer["speak"] is expected
+        assert bool(answer["message"]) is expected
+
+
+def test_weather_only_adapter_declines_other_weather_and_uncertain_earlier_speech():
+    from custom_components.sentient.foresight import local_foresight_shape
+
+    facts = {"tomorrow": "Saturday", "weather": {"templow": -3, "condition": "cloudy", "temperature_unit": "°C"}}
+    assert set(local_foresight_shape(facts, ["An ambiguous previous remark."], "", "English", "").structure) == {"speak", "message"}
+    facts["weather"]["wind_speed"] = 40
+    assert set(local_foresight_shape(facts, [], "", "English", "").structure) == {"speak", "message"}
+
+
+def test_reflection_source_probe_omits_private_and_duplicate_records():
+    from custom_components.sentient.reflection import reflection_source_probe
+
+    logs = ["Sat 09:05 [health] Camera unavailable.",
+            "Sat 09:05 [health] Camera unavailable.",
+            "Sat 09:10 [health] Private child name mentioned.",
+            "Sat 09:20 [health] Password was exposed.",
+            "[learning] a supposed prediction",
+            "Sat 08:50 [light] Routine lamp switched on."]
+    shape, expected = reflection_source_probe(logs, private_check=lambda line: "Private child" in line)
+    assert len(expected) == 2
+    assert "Password" not in shape.instructions and "Private child" not in shape.instructions
+    assert "prediction" not in shape.instructions and shape.instructions.count("Camera unavailable") == 1
+    assert shape.decode(expected) == expected
+    assert shape.decode({}) is None
+
+
+def test_weather_compact_does_not_infer_warning_from_a_question_or_negation():
+    from custom_components.sentient.foresight import local_foresight_shape
+
+    facts = {"tomorrow": "Saturday", "weather": {"templow": -3, "condition": "cloudy", "temperature_unit": "°C"}}
+    for message in ("Is frost forecast tomorrow?", "No frost is forecast tomorrow.", "I won't talk about frost tomorrow."):
+        assert set(local_foresight_shape(facts, [message], "", "British English", "").structure) == {"speak", "message"}

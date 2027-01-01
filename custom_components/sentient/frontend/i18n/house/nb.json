@@ -1,4 +1,5 @@
 {
+ "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "Lokale bakgrunnstester kan bruke kompakte prognoser og registrert aktivitet uten å endre hva Sentient sier eller lærer.",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "Lokal AI i bakgrunnen kan teste mindre, evidensbaserte forespørsler selv når den opprinnelige AI-instruksjonen er lang.",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "AI-tester i bakgrunnen kan vente til taleassistenten er ledig, og sjekker nå daglige prognoser og gjennomgang av minnet.",
  "Room forecasts now learn daily warming and cooling patterns when they improve accuracy, and recheck existing rooms after updating.": "Romprognoser lærer nå daglige oppvarmings- og avkjølingsmønstre når de forbedrer nøyaktigheten, og kontrollerer eksisterende rom på nytt etter oppdatering.",

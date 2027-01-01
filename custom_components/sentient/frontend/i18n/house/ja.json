@@ -1,4 +1,5 @@
 {
+ "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "ローカルのバックグラウンドテストでは、Sentient が話す内容や学習内容を変えずに、簡潔な予測と記録された活動を使用できます。",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "ローカルのバックグラウンドAIは、元のAIプロンプトが長くても、根拠に基づく小さなリクエストをテストできます。",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "バックグラウンドのAIテストは音声アシスタントが待機状態になるまで待つことができ、日々の予測とメモリの振り返りも検証します。",
  "Room forecasts now learn daily warming and cooling patterns when they improve accuracy, and recheck existing rooms after updating.": "部屋の予測は、精度が向上する場合に日々の温度上昇と低下のパターンを学習し、更新後に既存の部屋を再確認します。",

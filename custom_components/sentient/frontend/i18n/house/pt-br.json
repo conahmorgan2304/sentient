@@ -1,4 +1,5 @@
 {
+ "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "Os testes locais em segundo plano podem usar previsões compactas e atividades registradas sem alterar o que o Sentient diz ou aprende.",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "A IA local em segundo plano pode testar solicitações menores baseadas em evidências, mesmo quando a instrução original é longa.",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "Os testes de IA em segundo plano podem esperar até que o assistente de voz esteja livre e agora verificam previsões diárias e a revisão da memória.",
  "Room forecasts now learn daily warming and cooling patterns when they improve accuracy, and recheck existing rooms after updating.": "As previsões dos cômodos agora aprendem padrões diários de aquecimento e resfriamento quando melhoram a precisão e reavaliam os cômodos existentes após a atualização.",
