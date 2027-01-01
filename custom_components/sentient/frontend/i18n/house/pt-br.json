@@ -1,4 +1,5 @@
 {
+ "Noticing rechecks doors and windows before speaking, and memory check-ups skip AI when there is nothing new to review.": "As observações conferem novamente portas e janelas antes de falar, e a revisão de memórias dispensa a IA quando não há nada novo para revisar.",
  "Named phone room lookups answer locally, and current house readings respect private rooms and entity access.": "Consultas sobre o cômodo em que está um celular identificado são respondidas localmente, e as leituras atuais da casa respeitam os cômodos privados e o acesso às entidades.",
  "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.": "O Sentient evita novas tentativas desnecessárias de IA quando o limite de gastos é atingido ou o provedor pede uma espera maior.",
  "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "A casa 3D atualiza o histórico e os dados pessoais quando os dispositivos, as contas ou o modo visitante mudam.",

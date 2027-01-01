@@ -63,6 +63,7 @@ _LOGGER = logging.getLogger(__name__)
 
 TIDY_MIN_MEMORIES = 8
 TIDY_MAX_SHARE = 1 / 3
+TIDY_LOCAL_SCAN_MAX = 80  # bound the preflight comparison work
 _OPEN_STATES = {"on", "open", "opening"}
 _OPENABLE_CLASSES = {"window", "door", "garage_door", "opening"}
 
@@ -178,6 +179,17 @@ def tidy_weekday_pairs(items):
     return pairs
 
 
+def tidy_needs_model(items, excluded, known_pairs):
+    """Pure preflight over a frozen set: could a new accepted pair still exist?"""
+    from .memory import MemoryStore
+
+    return any(
+        (pair := tuple(sorted((a.id, b.id)))) not in excluded and pair not in known_pairs
+        and MemoryStore._review_related(a, b)
+        for i, a in enumerate(items) for b in items[i + 1:]
+    )
+
+
 def tidy_review_evidence_check(items, excluded=()):
     """Prove the review-only contract instead of the obsolete deletion contract.
 
@@ -189,7 +201,8 @@ def tidy_review_evidence_check(items, excluded=()):
 
     records = {item.id: deepcopy(item) for item in items}
     budget = max(1, int(len(records) * TIDY_MAX_SHARE))
-    definite_review = tidy_weekday_pairs(records.values()) - set(excluded)
+    excluded = set(excluded)
+    definite_review = tidy_weekday_pairs(records.values()) - excluded
 
     def check(answer):
         if (not isinstance(answer, dict) or not set(answer) <= {"remove", "merge"}
@@ -210,7 +223,7 @@ def tidy_review_evidence_check(items, excluded=()):
                     or any(mid not in records or not re.fullmatch(r"[0-9a-f]{6,}", mid) for mid in ids)):
                 return False
             pair = tuple(sorted(ids))
-            if pair in pairs or not MemoryStore._review_related(*(records[mid] for mid in pair)):
+            if pair in pairs or pair in excluded or not MemoryStore._review_related(*(records[mid] for mid in pair)):
                 return False
             pairs.add(pair)
         if len(pairs) > budget:
@@ -1891,21 +1904,29 @@ class Upkeep:
 
         suggested = 0
         if not removed:
-            from .memory import MemoryStore
+            from .memory import REVIEW_QUEUE_LIMIT
 
             known_pairs = tidy_weekday_pairs(items)
             shared_ids = {m.id for m in items}
             excluded = {tuple(sorted(pair.split("|"))) for pair in [*rt.memory.reviewed, *rt.memory.suggested]
                         if len(pair.split("|")) == 2 and set(pair.split("|")) <= shared_ids}
             pending_known = known_pairs - excluded
-            accounted = False
-            if known_pairs and len(items) <= 40:
-                # Only take the no-AI path when every pair the ordinary
-                # review can accept is one of these explicit alternatives.
-                # No hidden semantic decisions are being skipped.
-                eligible = {tuple(sorted((a.id, b.id))) for i, a in enumerate(items) for b in items[i + 1:]
-                            if MemoryStore._review_related(a, b)}
-                accounted = bool(known_pairs and eligible - excluded <= known_pairs)
+            # No provider can add a review while all suggestion slots are
+            # occupied. Otherwise scan a bounded household using the exact
+            # same acceptance rule as MemoryStore.suggest. When every possible
+            # new pair is already handled locally (including none), no model
+            # could add an additional valid suggestion.
+            if len(rt.memory.suggested) >= REVIEW_QUEUE_LIMIT:
+                accounted = True
+            elif len(items) <= TIDY_LOCAL_SCAN_MAX:
+                # Pair matching is pure Python, but a whole (small) household
+                # can still take a while. Do not stall the HA/voice event loop.
+                accounted = not await self.hass.async_add_executor_job(
+                    tidy_needs_model, deepcopy(items), excluded, known_pairs)
+                if not current():
+                    return {"skipped": "memory changed while tidying; nothing was changed"}
+            else:
+                accounted = False  # large data: retain the existing review path
             if accounted:
                 for a, b in sorted(pending_known):
                     if suggested >= budget:

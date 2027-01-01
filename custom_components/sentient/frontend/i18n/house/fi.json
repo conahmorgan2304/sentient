@@ -1,4 +1,5 @@
 {
+ "Noticing rechecks doors and windows before speaking, and memory check-ups skip AI when there is nothing new to review.": "Havainnointi tarkistaa ovet ja ikkunat uudelleen ennen puhetta, ja muistin tarkistus ohittaa tekoälyn, jos mitään uutta tarkistettavaa ei ole.",
  "Named phone room lookups answer locally, and current house readings respect private rooms and entity access.": "Nimetyn puhelimen huonetta koskeviin kysymyksiin vastataan paikallisesti, ja kodin nykyiset lukemat kunnioittavat yksityisiä huoneita ja entiteettien käyttöoikeuksia.",
  "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.": "Sentient välttää turhat tekoälyn uudelleenyritykset, kun kulutusraja on saavutettu tai palveluntarjoaja pyytää odottamaan pidempään.",
  "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "3D-talon historia ja henkilökohtaiset tiedot päivittyvät, kun laitteet, tilit tai vierastila muuttuvat.",

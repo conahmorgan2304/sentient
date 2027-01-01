@@ -58,6 +58,7 @@ def test_missing_weekday_evidence_is_not_a_pass_and_pinned_private_subjects_are_
     excluded={(a.id,b.id)}
     assert tidy_local_shape([a,b],excluded) is None
     assert tidy_review_evidence_check([a,b],excluded)({"remove":"","merge":""}) is True
+    assert tidy_review_evidence_check([a,b],excluded)({"remove":"","merge":f"{a.id},{b.id} => review"}) is False
     assert check({"remove":"", "merge":f"{a.id},{private.id} => review"}) is False
     guarded=tidy_local_shape([a,b,private,different_owner])
     assert guarded is not None and "DIFFERENT weekday" in guarded.instructions

@@ -209,7 +209,11 @@ async def test_reflection_rejects_nontext_items_and_private_lessons(reflection):
 
 @pytest.fixture
 def tidy(hass, memory):
-    for n in range(9): memory.add(f'Distinct fact number {n} about topic{n}')
+    # Keep the first seven unrelated; the last two form a new eligible pair
+    # so the provider-await and stale-snapshot tests exercise the real AI path.
+    for n in range(7): memory.add(f'Distinct fact number {n} about topic{n}')
+    memory.add('The kitchen kettle is a silver electric model')
+    memory.add('The kitchen kettle is an electric model with a fixed lid')
     rt = SimpleNamespace(memory=memory, options={}, speech=SimpleNamespace(guest_mode=False, _privacy_generation=0, _guest_generation=0), timeline=Mock())
     return Upkeep(hass, lambda: rt), rt
 
@@ -715,3 +719,22 @@ async def test_reflection_trial_never_compares_an_explicit_provider_to_itself(ha
         assert calls[1:] == [("Sentient: background trial overnight reflection", "ai_task.local")]
         assert rt.ai.service_attempts == 2 and status["attempts_today"] == 1 and row["samples"] == 1
     assert not row["eligible_to_serve"] and not status["serving"]
+
+
+async def test_tidy_rechecks_scope_after_local_preflight(tidy):
+    from custom_components.sentient.upkeep import tidy_needs_model
+
+    obj, rt = tidy
+    original = obj.hass.async_add_executor_job
+    async def work(function, *args):
+        result = await original(function, *args)
+        if function is tidy_needs_model:
+            rt.speech._privacy_generation += 1
+        return result
+
+    with patch.object(obj.hass, "async_add_executor_job", side_effect=work), patch.object(obj, "_ai", new=AsyncMock()) as ai:
+        result = await obj.async_tidy()
+    assert "skipped" in result
+    ai.assert_not_awaited()
+    assert not rt.memory.suggested
+    rt.timeline.add.assert_not_called()

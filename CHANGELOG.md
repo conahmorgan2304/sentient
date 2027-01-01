@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.47.17
+
+- **Noticing:** ordinary opening-class binary sensor remarks recheck the current contact report before spending on AI and again before using the decision. If a door or window has changed again or become unavailable, stale current-state remarks and learning are held; unrelated current observations remain eligible. Historical ledger records and explicit automation notices are not changed. For a single exact contact-state decision, the existing local AI shadow comparison can choose between reporting that fact and staying quiet, rather than generating unconstrained wording. No shadow answer gains speech authority.
+- **Memory check-up:** a bounded local preflight uses the existing review acceptance rule off the Home Assistant event loop. No AI is called when all possible new pairs are already handled locally, reviewed, awaiting review, or the existing suggestion queue is full. Privacy and memory changes during that scan cancel the result. Trial evidence rejects already-reviewed pairs rather than counting them as useful review output.
+
 ## 2.47.16
 
 - **Local voice:** exact configured named phone, tag and watch room lookups now answer directly from a current room report without an AI call, leaving personal phone ownership and historical requests to their existing paths. Missing, duplicate, stale or private readings cannot establish a current room.

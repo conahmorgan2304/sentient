@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.47.17": [
+        "Noticing rechecks doors and windows before speaking, and memory check-ups skip AI when there is nothing new to review.",
+    ],
     "2.47.16": [
         "Named phone room lookups answer locally, and current house readings respect private rooms and entity access.",
     ],

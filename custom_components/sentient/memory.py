@@ -357,6 +357,9 @@ class Memory:
         return {**asdict(self), "basis": self.basis}
 
 
+REVIEW_QUEUE_LIMIT = 40
+
+
 class MemoryStore:
     """Persisted, de-duplicated memory list."""
 
@@ -380,7 +383,7 @@ class MemoryStore:
         self._items = [Memory(**{k: v for k, v in item.items() if k in known}) for item in data.get("items", [])]
         self.changed = list(data.get("changed") or [])[-30:]
         self.reviewed = list(data.get("reviewed") or [])[-300:]
-        self.suggested = list(data.get("suggested") or [])[-40:]
+        self.suggested = list(data.get("suggested") or [])[-REVIEW_QUEUE_LIMIT:]
         self.apply_guess_expiry()
         for memory in self._items:  # pinned before the day was written in
             if memory.pinned and (dated := dated_text(memory.text, memory.expires)) != memory.text:
@@ -423,7 +426,7 @@ class MemoryStore:
     def _write(self) -> None:
         self._store.async_delay_save(
             lambda: {"items": [m.as_dict() for m in self._items], "changed": self.changed[-30:], "reviewed": self.reviewed[-300:],
-                     "suggested": self.suggested[-40:]}, 5
+                     "suggested": self.suggested[-REVIEW_QUEUE_LIMIT:]}, 5
         )
 
     @property
@@ -654,7 +657,7 @@ class MemoryStore:
         they're filed differently): put the pair in the check-up for a person."""
         first, second = self.get(a), self.get(b)
         if (first is None or second is None or not self.live(first) or not self.live(second)
-                or not self._review_related(first, second) or len(self.suggested) >= 40):
+                or not self._review_related(first, second) or len(self.suggested) >= REVIEW_QUEUE_LIMIT):
             return False
         pair = "|".join(sorted((a, b)))
         if pair in self.suggested or pair in self.reviewed:

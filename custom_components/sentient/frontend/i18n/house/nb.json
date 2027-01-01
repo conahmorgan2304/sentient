@@ -1,4 +1,5 @@
 {
+ "Noticing rechecks doors and windows before speaking, and memory check-ups skip AI when there is nothing new to review.": "Observasjoner sjekker dører og vinduer på nytt før det blir sagt noe, og minnesjekker hopper over KI når det ikke er noe nytt å gjennomgå.",
  "Named phone room lookups answer locally, and current house readings respect private rooms and entity access.": "Spørsmål om hvilket rom en navngitt telefon er i, besvares lokalt, og gjeldende husdata respekterer private rom og tilgang til entiteter.",
  "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.": "Sentient unngår unødvendige AI-forsøk på nytt når forbruksgrensen er nådd eller leverandøren ber om lengre ventetid.",
  "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "3D-huset oppdaterer historikk og personlige opplysninger når enheter, kontoer eller gjestemodus endres.",

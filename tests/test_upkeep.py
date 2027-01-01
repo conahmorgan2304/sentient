@@ -462,6 +462,10 @@ async def test_real_tidy_service_never_sends_person_owned_memories_or_destroys_u
     mem = rt.memory
     rows = [mem.add(f"Unique household fact {n} about {w}") for n, w in enumerate(
         ["apples", "boats", "clocks", "doors", "eggs", "fields", "gates", "hills"])]
+    # An eligible shared pair keeps the AI path reachable; the unrelated
+    # proposed deletion and private/owned records remain outside authority.
+    mem.add("The kitchen kettle is a silver electric model")
+    mem.add("The kitchen kettle is an electric model with a fixed lid")
     owned = mem.add("My own secret preference", owner="alex")
     personal = mem.add("A person's everyday note", person="profile-id", level="everyday")
     private = mem.add("A private diary entry", person="profile-id", level="private")
@@ -516,6 +520,9 @@ async def test_real_tidy_service_rejects_ownership_change_during_provider(hass):
     store = rt.memory
     rows = [store.add(f"Unique household fact {i} about {w}") for i,w in enumerate(
         ["apples", "boats", "clocks", "doors", "eggs", "fields", "gates", "hills"])]
+    # The provider must actually be entered before ownership is changed.
+    rows.extend([store.add("The kitchen kettle is a silver electric model"),
+                 store.add("The kitchen kettle is an electric model with a fixed lid")])
     calls = []
     async def generate(call):
         calls.append(call)
@@ -840,3 +847,57 @@ def routable_long_jobs(monkeypatch):
     from custom_components.sentient import model_routing
 
     monkeypatch.setattr(model_routing, "USUAL_ONLY", frozenset())
+
+
+async def test_tidy_does_not_call_models_when_no_new_reviewable_pair(hass):
+    from custom_components.sentient.memory import Memory, MemoryStore
+
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    rows = [Memory(f"Household fact {n} about {word}", source="service") for n,word in enumerate(
+        ["apples", "boats", "clocks", "doors", "eggs", "fields", "gates", "hills", "inks"])]
+    rt.memory._items.extend(rows)
+    assert not any(MemoryStore._review_related(a, b) for i,a in enumerate(rows) for b in rows[i+1:])
+    ai = _ai(hass, {"remove": "", "merge": ""})
+    result = await hass.services.async_call(DOMAIN, "tidy_memories", {}, blocking=True, return_response=True)
+    assert result["result"] == "merged 0, removed 0"
+    assert not ai
+
+
+async def test_tidy_preflight_handles_reviewed_pairs_in_a_larger_household(hass):
+    from custom_components.sentient.memory import Memory, MemoryStore
+
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    rows = [Memory(f"Unique note {n} {word}", source="service") for n,word in enumerate(
+        ["apples", "boats", "clocks", "doors", "eggs", "fields", "gates", "hills", "inks"])]
+    rows += [Memory(f"Topic{n} unusual{n}", source="service") for n in range(48)]
+    a = Memory("The kitchen kettle is a silver electric model", source="service")
+    b = Memory("The kitchen kettle is an electric model with a fixed lid", source="service")
+    rows += [a, b]
+    rt.memory._items.extend(rows)
+    eligible = {rt.memory._pair(x, y) for i,x in enumerate(rows) for y in rows[i+1:] if MemoryStore._review_related(x, y)}
+    assert eligible == {rt.memory._pair(a, b)}
+    rt.memory.reviewed.append(rt.memory._pair(a,b))
+    ai = _ai(hass, {"remove": "", "merge": ""})
+    before = [m.as_dict() for m in rows]
+    result = await hass.services.async_call(DOMAIN, "tidy_memories", {}, blocking=True, return_response=True)
+    assert result["result"] == "merged 0, removed 0"
+    assert not ai and not rt.memory.suggested
+    assert before == [m.as_dict() for m in rows]
+
+
+async def test_tidy_with_full_review_queue_keeps_existing_pairs_and_avoids_ai(hass):
+    from custom_components.sentient.memory import Memory
+
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    a = Memory("The kitchen kettle is a silver electric model", source="service")
+    b = Memory("The kitchen kettle is an electric model with a fixed lid", source="service")
+    rt.memory._items.extend([a,b] + [Memory(f"House fact about topic{n}") for n in range(6)])
+    rt.memory.suggested = [f"{100000+n:06x}|{200000+n:06x}" for n in range(40)]
+    before = list(rt.memory.suggested)
+    ai = _ai(hass, {"remove": "", "merge": f"{a.id},{b.id} => review"})
+    result = await hass.services.async_call(DOMAIN, "tidy_memories", {}, blocking=True, return_response=True)
+    assert result["result"] == "merged 0, removed 0"
+    assert not ai and rt.memory.suggested == before
