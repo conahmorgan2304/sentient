@@ -79,8 +79,9 @@ def test_what_a_correction_rules_out(said, entity, held):
 
 
 def test_a_condition_or_a_guess_is_only_shown():
-    assert _finder(["If the window is open, don't turn the lounge heater on."]).avoided(
-        _finder(["If the window is open, don't turn the lounge heater on."]).rules[0])[HEATER].startswith("if the window is open")
+    conditional = _finder(["If the window is open, don't turn the lounge heater on."])
+    assert conditional.avoided(conditional.rules[0]) == {}
+    assert conditional.pick("turn the lounge heater on") == conditional.rules  # still available as context
     assert _finder(["Don't turn the lounge heater on if the window is open."]).breaks(["turn the window heater on"], HEATER) is None
     assert _finder(["Don't turn the lounge heater off."]).avoided(SimpleNamespace(basis="said", text="Don't turn the lounge heater off.")) == {}
     guess = _finder([HEATING])
@@ -156,3 +157,60 @@ async def test_what_is_used_is_counted(hass: HomeAssistant):
     fact = rt.memory.add("The spare front door key is with the neighbour.", "fact", source="service")
     assert rt.memory.for_prompt("where is the spare door key", 5, strict=True) == [fact]
     assert fact.hits == 1 and fact.used
+
+
+@pytest.mark.parametrize("note", [
+    "The lounge heater is no longer in use; use the heating instead.",
+    "Use the heating, the lounge heater is no longer in use.",
+    "The lounge heater should be ignored. Use the heating instead.",
+])
+def test_retired_device_does_not_rule_out_its_working_replacement(note):
+    finder = _finder([note])
+    assert finder.avoided(finder.rules[0]) == {HEATER: None}
+    assert finder.breaks(["Warm the house up"], MAIN) is None
+    assert finder.breaks(["Warm the house up"], HEATER) is finder.rules[0]
+
+
+@pytest.mark.parametrize("note", [
+    "If the window is open, don't turn the lounge heater on.",
+    "Don't turn the lounge heater on, unless the window is closed.",
+    "Unless someone is home, don't use the lounge heater.",
+])
+def test_explicit_condition_is_not_enforced_from_matching_words(note):
+    finder = _finder([note])
+    assert finder.avoided(finder.rules[0]) == {}
+    assert finder.breaks(["Is the window open?", "Turn the heating on"], HEATER) is None
+
+
+async def test_retired_heater_does_not_undo_the_preferred_heating(hass):
+    rt, agent_id, original = await _corrected(hass)
+    rt.memory.forget(original.id)
+    lesson = rt.memory.add("The lounge heater is no longer in use; use the heating instead.",
+                           "correction", source="voice")
+    said, sent, _ = await _say(hass, agent_id, "Warm the house up to 20", [
+        ([_heat(hass, MAIN, on=False)], "The heating is set to 20.")])
+    assert hass.states.get(MAIN).attributes["temperature"] == 20
+    assert len(sent) == 1 and lesson.enforced == 0
+    assert said == "The heating is set to 20."
+
+
+@pytest.mark.parametrize("note", [
+    "Never say the lounge heater is no longer in use.",
+    "The lounge heater is not no longer in use.",
+    "The heating and the lounge heater are no longer in use.",
+])
+def test_an_ambiguous_retirement_is_context_only(note):
+    finder = _finder([note])
+    assert finder.avoided(finder.rules[0]) == {}
+
+
+async def test_turn_mentioning_condition_does_not_undo_a_device_action(hass):
+    rt, agent_id, original = await _corrected(hass)
+    rt.memory.forget(original.id)
+    lesson = rt.memory.add("If the window is open, don't turn the lounge heater on.",
+                           "correction", source="voice")
+    said, sent, _ = await _say(hass, agent_id, "The window isn't open, warm this room up to 20", [
+        ([_heat(hass, HEATER)], "It's warming up now.")])
+    assert hass.states.get(HEATER).state == "heat"
+    assert lesson.enforced == 0 and len(sent) == 1
+    assert said == "It's warming up now."

@@ -408,6 +408,7 @@
  "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.",
  "Cooker hood",
  "Corrected: {a}",
+ "Corrections about retired devices no longer undo their working replacements, and conditional instructions stay advisory.",
  "Corrections now hold: Sentient finds the right one for what you asked, and if the AI still uses a device you've ruled out, it's put straight back and the right one is used.",
  "Cosy",
  "Cot",

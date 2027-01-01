@@ -1,4 +1,5 @@
 {
+ "Corrections about retired devices no longer undo their working replacements, and conditional instructions stay advisory.": "關於停用裝置的更正不再撤銷其正常運作替代裝置的操作，而有條件的指示僅作為參考。",
  "Driveway checks compare and analyse the same image, avoiding extra camera requests.": "車道檢查會比對並分析同一張影像，避免向攝影機發送額外請求。",
  "Noticing rechecks doors and windows before speaking, and memory check-ups skip AI when there is nothing new to review.": "觀察功能在發言前重新檢查門窗，若沒有新的記憶需要審查，就不會呼叫 AI。",
  "Named phone room lookups answer locally, and current house readings respect private rooms and entity access.": "指定名稱的手機所在房間會由本機回答，而目前的家庭讀數會尊重私人房間和實體存取權限。",

@@ -1,4 +1,5 @@
 {
+ "Corrections about retired devices no longer undo their working replacements, and conditional instructions stay advisory.": "תיקונים לגבי מכשירים שהוצאו משימוש כבר אינם מבטלים פעולות של המכשירים החלופיים המתפקדים, והוראות מותנות נשארות בגדר המלצה.",
  "Driveway checks compare and analyse the same image, avoiding extra camera requests.": "בדיקות שביל הגישה משוות ומנתחות את אותה תמונה, וכך נמנעות בקשות נוספות מהמצלמה.",
  "Noticing rechecks doors and windows before speaking, and memory check-ups skip AI when there is nothing new to review.": "מערכת ההבחנה בודקת שוב דלתות וחלונות לפני דיבור, ובדיקות הזיכרון מדלגות על הבינה המלאכותית כשאין דבר חדש לסקור.",
  "Named phone room lookups answer locally, and current house readings respect private rooms and entity access.": "שאלות על החדר שבו נמצא טלפון מזוהה נענות באופן מקומי, ונתוני הבית העדכניים מכבדים חדרים פרטיים והרשאות גישה לישויות.",
