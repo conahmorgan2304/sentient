@@ -1,4 +1,5 @@
 {
+ "Driveway checks compare and analyse the same image, avoiding extra camera requests.": "При проверке подъездной дорожки сравнивается и анализируется один и тот же снимок, без дополнительных запросов к камере.",
  "Noticing rechecks doors and windows before speaking, and memory check-ups skip AI when there is nothing new to review.": "Перед сообщением система наблюдения повторно проверяет двери и окна, а проверка памяти обходится без ИИ, если нет ничего нового для рассмотрения.",
  "Named phone room lookups answer locally, and current house readings respect private rooms and entity access.": "На вопросы о комнате, в которой находится указанный телефон, ответ даётся локально, а текущие данные дома учитывают приватные комнаты и права доступа к сущностям.",
  "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.": "Sentient избегает ненужных повторных запросов к ИИ, когда исчерпан лимит расходов или провайдер просит подождать дольше.",

@@ -388,25 +388,24 @@ class Drive:
         if (not force and source == self._last_source and scope == self._last_scope
                 and self._last_look and now - self._last_look < self.cooldown()):
             return self.describe()
-        from .spots import _key, changed_share
+        from .spots import SpotUnavailable, _key
 
-        fingerprint = await rt.spots.async_fingerprint(camera, _key(spot["name"]))
-        if not current():
-            return invalidated()
-        if (not force and same_source and not self.state.get("unclear") and fingerprint and self.state.get("fingerprint")
-                and changed_share(fingerprint, self.state["fingerprint"]) < CHANGED):
-            self.skipped += 1
-            return self.describe()  # the drive looks just as it did last time: no need to ask the AI
-        from .spots import SpotUnavailable
-
+        # Older saved fingerprints could describe a different capture from the AI result.
+        previous = (self.state.get("fingerprint") if not force and same_source
+                    and self.state.get("fingerprint_same_frame") is True
+                    and not self.state.get("unclear") else None)
         try:
-            attachment = await rt.spots.async_attachment(spot["camera"], _key(spot["name"]))
+            attachment, fingerprint = await rt.spots.async_cropped_observation(
+                camera, _key(spot["name"]), previous=previous, threshold=CHANGED)
         except SpotUnavailable as err:
             record(CROP_FAILED)
             # never the whole frame instead, and never "empty": the drive simply wasn't checked this time
             return {**self.describe(), "error": str(err), "checked_now": False}
         if not current():
-            return invalidated(prepared=True)
+            return invalidated(prepared=attachment is not None)
+        if attachment is None:
+            self.skipped += 1
+            return self.describe()  # the exact observed frame is unchanged: no AI call or image file
         self._last_look = now
         self._last_source = source
         self._last_scope = scope
@@ -481,6 +480,7 @@ class Drive:
             record(CROP_NO_ANSWER if unsure else CROP_FRESH)
         if fingerprint and not unsure:
             self.state["fingerprint"] = fingerprint
+            self.state["fingerprint_same_frame"] = True
         self._store.async_delay_save(lambda: {"state": self.state}, 2)
         self.hass.bus.async_fire(EVENT_DRIVE, self.describe())
         return self.describe()

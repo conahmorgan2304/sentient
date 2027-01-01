@@ -388,7 +388,7 @@ async def test_background_drive_does_not_spend_on_invalidated_crop(hass, parking
     async def image(*_args, **_kwargs):
         nonlocal calls
         calls += 1
-        if calls == 2:  # after the fingerprint, while the actual cropped snapshot is acquired
+        if calls == 1:  # while the shared observation frame is acquired
             if change == "outline":
                 rt.spots.set(CAMERA, "Amber Bay", [0.1, 0.1, 0.8, 0.8])
             elif change == "privacy":
@@ -399,7 +399,7 @@ async def test_background_drive_does_not_spend_on_invalidated_crop(hass, parking
 
     with patch("homeassistant.components.camera.async_get_image", side_effect=image):
         out = await rt.drive.async_check(force=True)
-    assert calls == 2
+    assert calls == 1
     worker.assert_not_awaited()
     assert out.get("checked_now") is False
     assert rt.drive.state.get("cars") is None
@@ -448,3 +448,50 @@ async def test_background_drive_discards_result_when_source_changes_and_never_at
         assert rt.drive.state["cars"] == 0 and not rt.timeline.since(1, ["drive"], 5)
         assert (await turn(ASKED))[0] == CACHE_PREFIX + NO_VEHICLES
     assert worker.await_count == 3
+
+
+async def test_drive_prefilter_and_analysis_use_one_identical_frame(hass, parking, freezer, tmp_path):
+    """A change while preparing must not make the next real arrival invisible."""
+    _, _, rt = parking
+    first = Image.new("RGB", (400, 200), (50, 50, 50))
+    second = first.copy()
+    ImageDraw.Draw(first).rectangle((215, 105, 285, 190), fill=(200, 200, 200))
+    ImageDraw.Draw(second).rectangle((310, 105, 390, 190), fill=(200, 200, 200))
+    def jpeg(image):
+        stream = BytesIO()
+        image.save(stream, "JPEG")
+        return CameraImage("image/jpeg", stream.getvalue())
+
+    frames = [jpeg(first), jpeg(second)]
+    worker = vision(hass, {"cars": 0})
+    with patch("homeassistant.components.camera.async_get_image", side_effect=frames) as fetch:
+        await rt.drive.async_check(force=True)
+        assert fetch.await_count == 1
+    assert worker.await_count == 1
+    freezer.tick(3601)
+    worker.return_value = {"data": {"cars": 1, "description": "silver estate"}}
+    with snapshot(frames[1].content) as fetch:
+        await rt.drive.async_check()
+        fetch.assert_awaited_once()
+    assert rt.drive.state["cars"] == 1
+    assert worker.await_count == 2
+    freezer.tick(3601)
+    before = set(tmp_path.rglob("*.jpg"))
+    with snapshot(frames[1].content) as fetch:
+        await rt.drive.async_check()
+        fetch.assert_awaited_once()
+    assert set(tmp_path.rglob("*.jpg")) == before
+    assert worker.await_count == 2
+
+
+
+async def test_drive_rechecks_legacy_fingerprint_even_when_pixels_match(hass, parking, freezer):
+    _, _, rt = parking
+    worker = vision(hass, {"cars": 0})
+    with snapshot():
+        await rt.drive.async_check(force=True)
+        rt.drive.state.pop("fingerprint_same_frame")
+        freezer.tick(3601)
+        await rt.drive.async_check()
+    assert worker.await_count == 2
+    assert rt.drive.state["fingerprint_same_frame"] is True

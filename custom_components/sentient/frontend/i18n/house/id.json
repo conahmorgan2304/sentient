@@ -1,4 +1,5 @@
 {
+ "Driveway checks compare and analyse the same image, avoiding extra camera requests.": "Pemeriksaan jalan masuk membandingkan dan menganalisis gambar yang sama, sehingga tidak perlu meminta gambar tambahan dari kamera.",
  "Noticing rechecks doors and windows before speaking, and memory check-ups skip AI when there is nothing new to review.": "Pengamatan memeriksa ulang pintu dan jendela sebelum berbicara, dan pemeriksaan memori melewati AI jika tidak ada hal baru untuk ditinjau.",
  "Named phone room lookups answer locally, and current house readings respect private rooms and entity access.": "Pertanyaan tentang ruangan tempat ponsel bernama berada dijawab secara lokal, dan pembacaan rumah saat ini menghormati ruangan pribadi serta hak akses entitas.",
  "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.": "Sentient menghindari percobaan ulang AI yang tidak perlu saat batas pengeluaran tercapai atau penyedia meminta waktu tunggu lebih lama.",

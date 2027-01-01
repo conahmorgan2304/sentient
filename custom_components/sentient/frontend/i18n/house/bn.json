@@ -1,4 +1,5 @@
 {
+ "Driveway checks compare and analyse the same image, avoiding extra camera requests.": "ড্রাইভওয়ে পরীক্ষা একই ছবি তুলনা ও বিশ্লেষণ করে, ফলে ক্যামেরায় অতিরিক্ত অনুরোধের প্রয়োজন হয় না।",
  "Noticing rechecks doors and windows before speaking, and memory check-ups skip AI when there is nothing new to review.": "কিছু বলার আগে নজরদারি দরজা ও জানালা আবার পরীক্ষা করে, আর পর্যালোচনার নতুন কিছু না থাকলে স্মৃতি পরীক্ষা এআই ব্যবহার করে না।",
  "Named phone room lookups answer locally, and current house readings respect private rooms and entity access.": "নাম উল্লেখ করা ফোনের ঘর জানতে স্থানীয়ভাবে উত্তর দেওয়া হয়, আর বাড়ির বর্তমান রিডিং ব্যক্তিগত ঘর ও এন্টিটির প্রবেশাধিকার মেনে চলে।",
  "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.": "ব্যয়ের সীমা শেষ হয়ে গেলে বা প্রদানকারী আরও অপেক্ষা করতে বললে Sentient অপ্রয়োজনীয় AI পুনরায় চেষ্টা এড়ায়।",

@@ -1,4 +1,5 @@
 {
+ "Driveway checks compare and analyse the same image, avoiding extra camera requests.": "تقارن فحوصات ممر السيارات الصورة نفسها وتحللها، مما يتجنب طلب صور إضافية من الكاميرا.",
  "Noticing rechecks doors and windows before speaking, and memory check-ups skip AI when there is nothing new to review.": "يعيد نظام الملاحظة التحقق من الأبواب والنوافذ قبل التحدث، ويتجاوز فحص الذاكرة الذكاء الاصطناعي عندما لا يوجد شيء جديد للمراجعة.",
  "Named phone room lookups answer locally, and current house readings respect private rooms and entity access.": "تُجاب استفسارات الغرفة الخاصة بهاتف محدد محليًا، وتحترم قراءات المنزل الحالية الغرف الخاصة وصلاحيات الوصول إلى الكيانات.",
  "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.": "يتجنب Sentient إعادة محاولات الذكاء الاصطناعي غير الضرورية عند بلوغ سقف الإنفاق أو عندما يطلب المزوّد الانتظار مدة أطول.",

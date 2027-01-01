@@ -1,4 +1,5 @@
 {
+ "Driveway checks compare and analyse the same image, avoiding extra camera requests.": "Việc kiểm tra lối xe vào so sánh và phân tích cùng một hình ảnh, tránh gửi thêm yêu cầu tới camera.",
  "Noticing rechecks doors and windows before speaking, and memory check-ups skip AI when there is nothing new to review.": "Tính năng quan sát kiểm tra lại cửa ra vào và cửa sổ trước khi nói, còn kiểm tra bộ nhớ bỏ qua AI khi không có gì mới cần xem xét.",
  "Named phone room lookups answer locally, and current house readings respect private rooms and entity access.": "Câu hỏi về phòng có điện thoại được nêu tên được trả lời cục bộ, và dữ liệu hiện tại của nhà tôn trọng các phòng riêng tư và quyền truy cập thực thể.",
  "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.": "Sentient tránh các lần thử lại AI không cần thiết khi đã hết hạn mức chi tiêu hoặc nhà cung cấp yêu cầu chờ lâu hơn.",
