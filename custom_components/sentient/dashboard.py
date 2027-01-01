@@ -167,6 +167,7 @@ FLOORS = ("boards", "herringbone", "tiles", "checks", "hexagons", "carpet", "str
 WALLS = ("plain", "stripes", "bricks", "panels", "tiles", "dots", "photo", "twotone", "checkerborder", "woodborder", "metalstripes", "gaming")
 _WALL_ACCENTS = {"twotone", "checkerborder", "woodborder", "metalstripes", "gaming"}
 GROUND = ("grass", "paving", "blocks", "decking", "gravel", "asphalt", "soil", "photo")  # what a garden's ground can be
+ROOFS = ("gable", "flat")  # the shapes one of a layout's own roofs can take
 OUTSIDE = ("plain", "bricks", "stone", "boards")  # what the outside walls can be made of
 BLINDS = ("roller", "venetian", "vertical", "roman", "curtains", "shutters")  # what can hang at a window or a glass door
 DOORS = ("french", "sliding", "garage")  # an outside door that isn't a plain one
@@ -183,7 +184,7 @@ _SIGHT = {"aim": (0, 360), "h": (0, 20), "wide": (10, 360), "far": (0.5, 60)}
 _SECOND = {"aim2": (0, 360), "wide2": (10, 360), "tilt2": (0, 90)}  # the other lens, of a camera that puts two in one picture
 _SENSOR = re.compile(r"^binary_sensor\.[a-z0-9_]+$")
 _COVER = re.compile(r"^cover\.[a-z0-9_]+$")
-_PLAN_LIMITS = {"floors": 4, "rooms": 60, "openings": 120, "stairs": 8, "items": 400}
+_PLAN_LIMITS = {"floors": 4, "rooms": 60, "openings": 120, "stairs": 8, "items": 400, "roofs": 24}
 _PLAN_METRES = 200  # nothing in a home is drawn further out than this
 _THINNEST_PIECE = 0.02  # what hangs flat on a wall (a wall tablet is 45 mm deep) is thinner than any room or flight of stairs
 
@@ -688,6 +689,21 @@ def clean_plan(plan: dict[str, Any], *, validate_outline: bool = True) -> dict[s
             kept["outside"] = painted
     if plan.get("north") is not None:  # which way the front of the house looks, in degrees clockwise from north
         kept["north"] = number(plan["north"], 0, 360) % 360
+    # the layout's own roofs, drawn in place of the one pitched roof over the top floor: each a rectangle on one floor
+    roofs = []
+    for row in rows("roofs"):
+        kind = one_of(row.get("kind"), ROOFS)
+        roof = {"id": row["id"], "kind": kind, "f": floor(row.get("f")), "r": box(row.get("r"), 0.3)}
+        if row.get("eave") is not None:  # how high its eaves (or a flat roof's top) are above its floor
+            roof["eave"] = number(row["eave"], -1, 12)
+        if kind == "gable":
+            if row.get("rise") is not None:  # how far its ridge stands above its eaves
+                roof["rise"] = number(row["rise"], 0.1, 12)
+            if row.get("ridge") is not None:  # which way its ridge runs on the plan
+                roof["ridge"] = one_of(row["ridge"], ("x", "z"))
+        roofs.append(roof)
+    if roofs:
+        kept["roofs"] = roofs
     return kept
 
 

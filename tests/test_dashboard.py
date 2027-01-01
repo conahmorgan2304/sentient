@@ -401,6 +401,30 @@ def test_house_outline_validates_new_shapes_without_discarding_an_older_saved_la
     assert _shown_plan(legacy, lambda _id: True) == legacy
 
 
+def test_house_layout_keeps_its_own_roofs():
+    two = {**HOUSE_PLAN, "floors": [*HOUSE_PLAN["floors"], {"id": "f1", "name": "Upstairs"}],
+           "rooms": [*HOUSE_PLAN["rooms"], {"id": "r3", "name": "Bedroom", "f": 1, "r": [0, 0, 6, 3], "kind": "bedroom"}]}
+    roofs = [{"id": "main", "kind": "gable", "f": 1, "r": [-0.2, -0.2, 6.2, 3.2], "eave": 0.1, "rise": 4.2, "ridge": "x"},
+             {"id": "wing", "kind": "gable", "f": 0, "r": [4, 0, 6, 2]},
+             {"id": "box", "kind": "flat", "f": 1, "r": [1, 1, 3, 2], "eave": 2.6}]
+    assert clean_plan({**two, "roofs": roofs})["roofs"] == roofs
+    assert _shown_plan({**two, "roofs": roofs}, lambda _id: True)["roofs"] == roofs
+    # none, or an empty list, and the one pitched roof over the top floor is drawn as before
+    assert "roofs" not in clean_plan(two) and "roofs" not in clean_plan({**two, "roofs": []})
+    # a flat roof has no ridge, and nothing else is kept
+    assert clean_plan({**two, "roofs": [{**roofs[2], "rise": 2, "ridge": "z", "colour": "#000000"}]})["roofs"] == [roofs[2]]
+    for wrong in ({"kind": "dome"}, {"f": 2}, {"f": None}, {"r": [0, 0, 0.1, 4]}, {"r": [0, 0, 4]}, {"eave": 40}, {"eave": "high"},
+                  {"rise": 0}, {"rise": True}, {"ridge": "y"}, {"id": "no good"}):
+        with pytest.raises(ValueError):
+            clean_plan({**two, "roofs": [{**roofs[0], **wrong}]})
+    with pytest.raises(ValueError):
+        clean_plan({**two, "roofs": [roofs[0], roofs[0]]})
+    with pytest.raises(ValueError):
+        clean_plan({**two, "roofs": [{**roofs[2], "id": f"r{i}"} for i in range(25)]})
+    with pytest.raises(ValueError):
+        clean_plan({**two, "roofs": "pitched"})
+
+
 def test_house_layout_keeps_a_gardens_shape_heights_steps_and_the_colours_outside():
     yard = {**HOUSE_PLAN["rooms"][2], "shape": [[0, 0], [1, 0], [0.7, 1], [0, 1]], "floor": {"is": "paving", "colour": "#8b8f94"}}
     low = {"id": "r2b", "name": "Garden", "f": 0, "r": [0, 6, 6, 9], "kind": "garden", "of": "r2", "out": 1, "up": -0.6}

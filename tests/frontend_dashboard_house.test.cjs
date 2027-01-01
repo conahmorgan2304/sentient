@@ -6324,3 +6324,28 @@ test("a garden's automatic fence is switched off and on in the editor, for all i
   await fence.check();
   assert.deepEqual((await peek()).plan.rooms.map(r=>r.unfenced),[undefined,undefined,undefined]);
 },true));
+test("a layout's own roofs take the place of the one pitched roof, and the editor keeps them", async () => withPage({width:1280, height:800}, async ({page, open}) => {
+  await open(true);
+  const roofs = await page.evaluate(async () => {
+    const m = await import("/sentient_frontend/sentient-dashboard-house-plan.js"), plan = m.firstPlan(card._hass, m.inventory(card._hass, {lights:card._profile.lights}));
+    const upper = plan.rooms.filter((room) => !room.out && room.f === 1), box = [0, 1, 2, 3].map((k) => (k < 2 ? Math.min : Math.max)(...upper.map((room) => room.r[k])) + (k < 2 ? -.3 : .3));
+    // a steep roof whose eaves start at the upper floor, so its rooms stand under the slopes, and a flat dormer rising out of it
+    plan.roofs = [{id:"main", kind:"gable", f:1, r:box, eave:.1, rise:4.2, ridge:"x"}, {id:"dormer", kind:"flat", f:1, r:[box[0] + 1, box[1] + .4, box[0] + 3, box[1] + 2], eave:2.6}];
+    settings.house = {plan};
+    for (const notify of subscribers) notify();
+    return plan.roofs;
+  });
+  await page.waitForFunction(() => card._settings.settings.house.plan);
+  await page.locator("[data-house]").click();
+  await page.waitForFunction(() => card._house?.showing && card._house.inspect().baked && card._house.inspect().settled);
+  const {STOREY} = await module$("model"), shut = await page.evaluate(() => card._house.inspect());
+  assert.equal(shut.shut, true);
+  assert(Math.abs(shut.cut - (STOREY + .1 + 4.2 + .3)) < 1e-6, `the whole roof is inside what is drawn: ${shut.cut}`);
+  // opened into its floors and shut again, it is still in one piece
+  const [x0, y0, x1, y1] = shut.parts.house;
+  await page.mouse.click((x0 + x1) / 2, (y0 + y1) / 2);
+  await page.waitForFunction(() => {const now = card._house.inspect(); return !now.shut && now.cut === 0 && now.settled;});
+  await page.evaluate(() => {edit();});
+  await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
+  assert.deepEqual(await page.evaluate(() => document.querySelector(".house-editor").editor.peek().plan.roofs), roofs, "the editor has no controls for them, and saves them as they were");
+}));

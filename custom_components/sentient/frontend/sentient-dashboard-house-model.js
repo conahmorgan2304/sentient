@@ -2,6 +2,7 @@
    point, with soft shadows, through doorways and windows. After that a lamp changing is one number, so it costs a tablet nothing. */
 import { T } from "./vendor/three-r170.js";
 import { interiorFloorGeometry, polygonWallPanels, polygonWallOcclusion, polygonArea, diagonalPairs, polygonCardinalOuter, polygonRoomAt } from "./sentient-dashboard-house-polygons.js";
+import { onGable, plateShape, rooflight, roofFaces, roofRuns, roofsOf } from "./sentient-dashboard-house-roofs.js";
 import { FLAT, hostOf, inFront, isGate, isLow, lensesOf, lookDown, sightOf, spotsOf, wallsOf, exteriorSide, roomWallSide } from "./sentient-dashboard-house-plan.js";
 import { flightsOf, groundOf, outlineOf, railsOf, sideAt, stairFinish, surfaceHeight, surfaceNormal } from "./sentient-dashboard-house-ground.js";
 import { isGlass, letsThrough } from "./sentient-dashboard-house-blinds.js";
@@ -619,11 +620,17 @@ export function buildFloor(home, f, uni, {polygonPreview=false, cut=CUT, keep=nu
     if (which === OUT && ground.uneven) continue; // the ground has its own shape and its own edges
     part = which;
     const fake = { id: rooms[0].id, part: which };
-    for (const [e, g, h, i] of around([a, b, c, d], hollows.map((q) => q.r))) block([e, -0.2, g, h, -0.015, i, 0.5], 0.8, 6, fake);
+    // under roofs of its own an upper floor only reaches as far as its rooms, so no plate hangs out over a recess in the plan
+    const shape = f > 0 && home.roofs?.length ? plateShape([a, b, c, d], (which === ALONE ? inside : rooms).map((q) => q.r), edge) : null;
+    for (const [e, g, h, i] of around([a, b, c, d], [...hollows.map((q) => q.r), ...(shape?.empty || [])])) block([e, -0.2, g, h, -0.015, i, 0.5], 0.8, 6, fake);
     for (const [y, al, w] of [
       [-0.015, 0.85, 2.4],
       [-0.2, 0.35, 1.8],
     ]) {
+      if (shape) {
+        for (const [p, q] of shape.edges) L([p[0], y, p[1]], [q[0], y, q[1]], CY, al, w, 1);
+        continue;
+      }
       const p = [
         [a, y, b],
         [c, y, b],
@@ -632,7 +639,7 @@ export function buildFloor(home, f, uni, {polygonPreview=false, cut=CUT, keep=nu
       ];
       p.forEach((q, i) => L(q, p[(i + 1) % 4], CY, al, w, f > 0 ? 1 : 0));
     }
-    for (const [x, z] of [
+    for (const [x, z] of shape?.corners || [
       [a, b],
       [c, b],
       [c, d],
@@ -1164,7 +1171,7 @@ export const STOREY = H + 0.2,
   RIDGE = 1.7;
 export function shellOf(home, f, uni, F) {
   const inside = F.inside,
-    top = f === home.floors.length - 1,
+    last = f === home.floors.length - 1,
     ground = groundOf(home, f),
     P = [],
     N = [],
@@ -1174,7 +1181,15 @@ export function shellOf(home, f, uni, F) {
     line = [],
     t = 0.12,
     L = (a, b, al = 0.9, w = 2.2, c = CY) => line.push([a, b, c, al, w]),
-    rm = (id) => home.rooms.find((q) => q.id === id);
+    rm = (id) => home.rooms.find((q) => q.id === id),
+    // the layout's own roofs, if it has any: walls and ceilings stop under them, and they take the place of the one pitched roof
+    R = home.roofs?.length ? roofsOf(home, STOREY, H, RIDGE) : null,
+    up = f * STOREY,
+    under = (x, z) => (R ? R.top(x, z) - up : -Infinity),
+    lid = (...spots) => {
+      const highs = spots.map(([x, z]) => under(x, z)).filter(Number.isFinite);
+      return highs.length ? Math.min(...highs) - 0.03 : Infinity;
+    };
   const quad = (p, n, k, r, paint = [0,0,0,0]) => {
     const i = P.length / 3;
     for (const q of p) {
@@ -1191,7 +1206,7 @@ export function shellOf(home, f, uni, F) {
       return checked?.ok&&checked.geometry?polygonCardinalOuter(checked.geometry)||[]:wallsOf(home,floor).filter(s=>s.outer);
     },
     outer=F.polygon?polygonCardinalOuter(F.polygon)||[]:envelope(f),
-    below=f>0?envelope(f-1):[],above=!top?envelope(f+1):[],
+    below=f>0?envelope(f-1):[],above=!last?envelope(f+1):[],
     // Only the visible ledges need an outline. Subtract coincident wall runs
     // from neighbouring storeys, including partial overlap on irregular plans.
     exposed = (s, neighbours) => neighbours.reduce((runs, q) => {
@@ -1229,8 +1244,35 @@ export function shellOf(home, f, uni, F) {
     const A = s.a - t,
       B = s.b + t,
       mine = holes.filter((h) => h.ns === x && Math.abs(h.k - s.c) < 0.03 && h.m > s.a && h.m < s.b).sort((a, b) => a.m - b.m);
+    // a window in a wall that the slope cuts through is a roof window: it lies in the slope, and the wall behind it is whole
+    if (R) for (const h of mine.filter((one) => !one.o.door)) {
+      const pane = rooflight(R, x, s.c, h.m, h.o.w, up, 2.05);
+      if (!pane) continue;
+      mine.splice(mine.indexOf(h), 1);
+      quad(pane.p, pane.n, 1, slot); // its frame is drawn with the other windows', as it may be open
+    }
     let u = A;
-    const wall = (a, b, y0, y1) => b - a > 0.001 && quad([p(a, y0), p(b, y0), p(b, y1), p(a, y1)], n, 0, slot, paint);
+    const top = (u) => lid(x ? [u, s.c] : [s.c, u], x ? [u, k] : [k, u]),
+      wall = (a, b, y0, y1, what = 0, e = 0, look = paint) => {
+        if (b - a <= 0.001) return;
+        if (!R) return quad([p(a, y0, e), p(b, y0, e), p(b, y1, e), p(a, y1, e)], n, what, slot, look);
+        for (const [u, v] of roofRuns(R, a, b, x)) {
+          const t0 = Math.max(y0, Math.min(y1, top(u + 1e-4))), t1 = Math.max(y0, Math.min(y1, top(v - 1e-4)));
+          if (t0 - y0 > 0.01 || t1 - y0 > 0.01) quad([p(u, y0, e), p(v, y0, e), p(v, t1, e), p(u, t0, e)], n, what, slot, look);
+        }
+      },
+      // the line along the top of a wall, only where the wall gets that high
+      rim = (a, b, y, al, w) => {
+        if (!R) return L(p(a, y, 0.01), p(b, y, 0.01), al, w);
+        // a gable end is one plain wall: no line where a storey or a room behind it stops
+        let from = null;
+        for (const [u, v] of roofRuns(R, a, b, x)) {
+          const full = top((u + v) / 2) >= y - 0.01 && !onGable(R, x, s.c, (u + v) / 2, f);
+          if (full && from === null) from = u;
+          if (!full && from !== null) (L(p(from, y, 0.01), p(u, y, 0.01), al, w), (from = null));
+        }
+        if (from !== null) L(p(from, y, 0.01), p(b, y, 0.01), al, w);
+      };
     for (const h of mine) {
       const a = Math.max(u, h.m - h.o.w / 2),
         b = Math.min(B, h.m + h.o.w / 2),
@@ -1240,43 +1282,59 @@ export function shellOf(home, f, uni, F) {
       if (y0 > foot) wall(a, b, foot, y0);
       wall(a, b, y1, H);
       const glass = !h.o.door || h.o.style === "french" || h.o.style === "sliding";
-      quad([p(a, y0, -0.05), p(b, y0, -0.05), p(b, y1, -0.05), p(a, y1, -0.05)], n, glass ? 1 : 3, slot);
+      wall(a, b, y0, y1, glass ? 1 : 3, -0.05, [0,0,0,0]);
       if (!h.o.door) {
-        const q = (a + b) / 2;
-        L(p(q, y0, 0.01), p(q, y1, 0.01), 0.5, 1.6);
+        const q = (a + b) / 2, to = Math.min(y1, top(q));
+        if (to > y0) L(p(q, y0, 0.01), p(q, to, 0.01), 0.5, 1.6);
       }
       u = b;
     }
     wall(u, B, foot, H);
-    for (const [a,b] of exposed(s,above)) L(p(a, H, 0.01), p(b, H, 0.01), top ? 0.5 : 0.95, 2.4);
-    for (const [a,b] of exposed(s,below)) L(p(a, foot + 0.01, 0.01), p(b, foot + 0.01, 0.01), 0.55, 2);
+    for (const [a,b] of exposed(s,above)) rim(a, b, H, last ? 0.5 : 0.95, 2.4);
+    for (const [a,b] of exposed(s,below)) f > 0 ? rim(a, b, foot + 0.01, 0.55, 2) : L(p(a, foot + 0.01, 0.01), p(b, foot + 0.01, 0.01), 0.55, 2);
     for (const e of [s.a, s.b]) {
       const q = x ? [e, s.c] : [s.c, e],
         id = q.map((v) => Math.round(v * 20)).join(),
-        c = ends.get(id) || { q, foot: 0 };
+        c = ends.get(id) || { q, foot: 0, top: H };
+      c.top = Math.min(c.top, top(e));
       c[s.o] = sg;
       c.foot = Math.min(c.foot, foot);
       ends.set(id, c);
     }
   }
-  for (const { q, x, z, foot } of ends.values())
-    if (x && z) L([q[0] + z * t * 1.1, foot, q[1] + x * t * 1.1], [q[0] + z * t * 1.1, H, q[1] + x * t * 1.1], 0.95, 2.4);
+  for (const { q, x, z, foot, top } of ends.values())
+    if (x && z && R) {
+      // a corner of a room behind a gable end isn't a corner of the house, and one under a slope stops clear of it
+      if (onGable(R, true, q[1], q[0], f, true) || onGable(R, false, q[0], q[1], f, true)) continue;
+      const roof = lid([q[0] + z * t * 1.1, q[1] + x * t * 1.1]), high = Math.min(top, roof - (roof < H + 0.1 ? 0.3 : 0.05));
+      if (high - foot > 0.05) L([q[0] + z * t * 1.1, foot, q[1] + x * t * 1.1], [q[0] + z * t * 1.1, high, q[1] + x * t * 1.1], 0.95, 2.4);
+    } else if (x && z && top > foot) L([q[0] + z * t * 1.1, foot, q[1] + x * t * 1.1], [q[0] + z * t * 1.1, top, q[1] + x * t * 1.1], 0.95, 2.4);
   const ceiling=F.polygon?inside.filter((room,i)=>!room.angle_pair||inside.findIndex(q=>q.angle_pair===room.angle_pair)===i):inside;
+  const flat = (a, b, c, d) => quad([[a, H, b], [c, H, b], [c, H, d], [a, H, d]], [0, 1, 0], 4, 0);
   for (const {
     r: [a, b, c, d],
-  } of ceiling)
-    quad(
-      [
-        [a - t, H, b - t],
-        [c + t, H, b - t],
-        [c + t, H, d + t],
-        [a - t, H, d + t],
-      ],
-      [0, 1, 0],
-      4,
-      0,
-    );
-  if (top) {
+  } of ceiling) {
+    if (!R) {
+      flat(a - t, b - t, c + t, d + t);
+      continue;
+    }
+    // under a sloping roof a ceiling only reaches as far as the roof is higher than it
+    const cut = (from, to, n = Math.max(1, Math.ceil((to - from) / 0.4))) => Array.from({ length: n + 1 }, (_, i) => from + ((to - from) * i) / n);
+    const xs = cut(a - t, c + t), zs = cut(b - t, d + t);
+    for (let i = 0; i < xs.length - 1; i++)
+      for (let j = 0; j < zs.length - 1; j++)
+        if (lid([xs[i], zs[j]], [xs[i + 1], zs[j]], [xs[i + 1], zs[j + 1]], [xs[i], zs[j + 1]]) >= H - 0.04) flat(xs[i], zs[j], xs[i + 1], zs[j + 1]);
+  }
+  if (R) {
+    const sides = { N: null, S: null }, wallOn = (alongX, where, u) => outer.some((s) => (s.o === "x") === alongX && Math.abs(s.c - where) < 0.3 && u > s.a - t - 0.01 && u < s.b + t + 0.01);
+    for (const side of ["N", "S"]) sides[side] = validPaint(home.outside?.roof_sides?.[side]) ? [...paintOf(home.outside.roof_sides[side]), 1] : [0,0,0,0];
+    for (const part of R.parts.filter((one) => one.f === f)) {
+      const made = roofFaces(R, part, up, H, STOREY, wallOn);
+      for (const face of made.faces) quad(face.p, face.n, face.k, 0, face.side ? sides[face.side] : [0,0,0,0]);
+      for (const [a, b, al, w] of made.edges) L(a, b, al, w);
+    }
+  }
+  if (last && !R) {
     const v = (i, fn) => fn(...inside.map((q) => q.r[i])),
       e = 0.28,
       a = v(0, Math.min) - e,
@@ -1998,7 +2056,7 @@ export const FAIRY = [
 
 /* The weather and the time of year, over and round the house: `box` is the house [x0, z0, x1, z1], `yard` the whole plot, `high` the
    eaves. Each is drawn with a few dozen lines at most. open: the walls are off, so nothing falls inside them. */
-export function outdoors(L, { box, yard, high, top, sky, season, open, k = 1 }, clock) {
+export function outdoors(L, { box, yard, high, top, edges, sky, season, open, k = 1 }, clock) {
   const [a, b, c, d] = box,
     [ya, yb, yc, yd] = yard,
     w = yc - ya,
@@ -2044,14 +2102,14 @@ export function outdoors(L, { box, yard, high, top, sky, season, open, k = 1 }, 
   }
   const is = season.is;
   if (is === "christmas" && !open) {
-    const m = (b + d) / 2, e = 0.28, runs = [
+    const m = (b + d) / 2, e = 0.28, runs = edges?.map(([p, q]) => [[p[0], p[1] - 0.04, p[2]], [q[0], q[1] - 0.04, q[2]]]) || [
       [[a - e, high - 0.1, b - e], [c + e, high - 0.1, b - e]],
       [[a - e, high - 0.1, d + e], [c + e, high - 0.1, d + e]],
       ...[a - e, c + e].flatMap((x) => [[[x, high - 0.1, b - e], [x, top - 0.04, m]], [[x, high - 0.1, d + e], [x, top - 0.04, m]]]),
     ];
     let i = 0;
     for (const [p, q] of runs) {
-      const n = Math.min(26, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) / 0.42));
+      const n = Math.max(1, Math.min(26, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) / 0.42)));
       for (let j = 0; j <= n; j++, i++) {
         const u = j / n,
           at = [0, 1, 2].map((v) => p[v] + (q[v] - p[v]) * u);
