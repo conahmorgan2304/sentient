@@ -2867,12 +2867,21 @@ export function createHouse(app) {
   }
   let alarms = [], asGuests = false;
 
+  /* "Where is the vacuum?" asked of a speaker: this is the nearest screen, so the house goes there (where_is.py) */
+  const pointedOut = ({detail}) => {
+    const row = findable().find((one) => one.id === detail?.entity) || findable().find((one) => !one.id && plainly(one.name) === plainly(detail?.room || ""));
+    if (!row) return;
+    flyTo(row);
+    if (row.where) say(`${row.name}: ${row.where}`);
+  };
+
   const api = {
     el,
     get showing() { return showing; },
     show() {
       if (showing || gone) return;
       showing = true;
+      window.addEventListener("sentient-find", pointedOut);
       sampleDensity.reset();
       resize.observe(stage);
       size();
@@ -2888,6 +2897,7 @@ export function createHouse(app) {
     hide() {
       if (!showing) return;
       showing = false;
+      window.removeEventListener("sentient-find", pointedOut);
       pastRequest = null; pastLoading = false;
       if (viewsRequest) { viewsRequest = null; viewsAt = 0; }
       if (knownRequest) { knownRequest = null; knownAt = 0; }

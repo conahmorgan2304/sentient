@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.51.0": [
+        "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.",
+    ],
     "2.50.0": [
         "In Edit house layout, one tap on Furnish this garden fills a garden with planters, shrubs and seating.",
     ],

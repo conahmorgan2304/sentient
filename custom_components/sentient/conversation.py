@@ -938,6 +938,30 @@ class BackedUpAgent(conversation.ConversationEntity):
             self._facts_asked.pop(next(iter(self._facts_asked)))
         return reply
 
+    async def _where_is(self, user_input, options, privacy, *, blocked: bool):
+        """"Where is the vacuum?": the room, with the nearest screen's 3D house going there (where_is.py), or None."""
+        from .conversation_quality import TURN
+        from .where_is import async_answer, requested
+
+        languages = (user_input.language or "en", self._reply_language(user_input) or user_input.language or "en")
+        if blocked or any(code.lower().replace("_", "-").split("-")[0] != "en" for code in languages):
+            return None
+        text, origin = self._to_show(user_input)
+        if (name := requested(text)) is None:
+            return None
+        try:
+            said = await async_answer(self.hass, self._entry.runtime_data, name, origin)
+        except Exception:  # noqa: BLE001 - the AI can still answer
+            _LOGGER.debug("Sentient: couldn't find that", exc_info=True)
+            return None
+        if said is None or self._history_generation() != privacy or self._options() is not options:
+            return None
+        if (brain := getattr(self._entry.runtime_data, "brain", None)) is not None:
+            brain.count("local")
+        if (meta := TURN.get(None)) is not None:
+            meta["instant"] = True
+        return self._instant_reply(user_input, said)
+
     def _note_instant_subject(self, user_input, conversation_id) -> None:
         """Give a short follow-up ("And the kitchen?") the question an instant answer replied to.
 
@@ -1597,6 +1621,8 @@ class BackedUpAgent(conversation.ConversationEntity):
         if (found := await self._shown_answer(user_input, options, privacy, blocked=not_now)) is not None:
             return found
         if (found := await self._household_fact(user_input, options, privacy, owner, speaker_id, blocked=not_now)) is not None:
+            return found
+        if (found := await self._where_is(user_input, options, privacy, blocked=not_now)) is not None:
             return found
         if (options.get("native_household_questions") and options.get("unified_evidence")
                 and not (explicit or synthetic) and (TURN.get(None) or {}).get("assist_pipeline")):

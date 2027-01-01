@@ -240,3 +240,14 @@ test("a server close during tablet wake never builds a forgotten show", async ()
   assert.equal(await page.evaluate(() => woken.at(-1)), false);
   assert.deepEqual(fetched, []);
 });
+
+test("somewhere to go is passed to the page as it is, and nothing covers the screen", async () => {
+  await load();
+  await page.evaluate(() => {
+    window.found = [];
+    window.addEventListener("sentient-find", (event) => found.push(event.detail));
+    push({find:{entity:"vacuum.robbie", room:"Hallway"}});
+  });
+  assert.deepEqual(await page.evaluate(() => found), [{entity:"vacuum.robbie", room:"Hallway"}]);
+  assert.equal(await page.locator("sentient-show").count(), 0);
+});
