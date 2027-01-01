@@ -888,8 +888,20 @@ test("the new look's menus: style pictures, wall height, furniture, and Find goe
   // "Where is ...?" in the box along the bottom is answered by the house: nothing is sent to Assist (the fake house would throw)
   await page.evaluate(() => { inHouse("#q").value = "Where is the kettle?"; inHouse("#ask").requestSubmit(); });
   await page.waitForFunction(() => inHouse("#open h2")?.textContent === "Kitchen");
+  assert.equal(await page.evaluate(() => inHouse("#voice").textContent), "Kettle: Kitchen");   // words, not markup
   assert.deepEqual(await page.evaluate(() => window.calls), []);   // and nothing was switched
 }));
+
+test("a phone gets Find, Look and Safety beside its own Dashboard and Close", async () => withPage({width:390, height:844}, async ({page, open}) => {
+  await open(true);
+  await page.evaluate(() => { settings.house.solid = true; for (const notify of subscribers) notify(); });
+  await page.locator("[data-house]").click();
+  await page.waitForFunction(() => card._house?.showing && card._house.inspect().baked && !inHouse("#tools").hidden);
+  assert.deepEqual(await page.evaluate(() => [...inHouse("#tools").querySelectorAll("button")].filter((b) => b.offsetWidth).map((b) => b.id)), ["finds", "looks", "safety"]);
+  await page.evaluate(() => inHouse("#looks").click());
+  const box = await page.evaluate(() => { const r = inHouse("#look-menu").getBoundingClientRect(); return [r.left, r.right, innerWidth]; });
+  assert.ok(box[0] >= 0 && box[1] <= box[2], `the menu is on the screen: ${box}`);
+}, true));
 
 test("a house card given house_room stays in that one room", async () => withPage({width:800, height:600}, async ({page, open}) => {
   await open(true);

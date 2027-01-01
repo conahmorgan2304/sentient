@@ -707,7 +707,7 @@ export function createHouse(app) {
     const rows = matching(asked[1]), exact = rows.filter((row) => plainly(row.name) === plainly(asked[1])), row = (exact.length ? exact : rows).length === 1 ? (exact.length ? exact : rows)[0] : null;
     if (!row) return false;
     flyTo(row);
-    say(row.where ? `${own(row.name)}: ${own(row.where)}` : own(row.name));
+    say(row.where ? `${row.name}: ${row.where}` : row.name);   // plain words: the headline marks them as the house's own
     return true;
   }
   root.addEventListener("input", (event) => { if (event.target.id === "find-box") listFound(); });
@@ -1243,7 +1243,9 @@ export function createHouse(app) {
     const dock = solid() && !narrow, corner = () => { const r = clamp(Math.min(W, V) * .085, 40, 72); return {x:W - r * 1.13 - 22, y:V - (day ? 138 : 88) - r * 1.13, r}; };
     stage.classList.toggle("tale", Boolean(replay?.tale));
     const rail = dock && !focus && !replay && !idling, beside = rail ? 190 : 0;
-    stage.classList.toggle("with-tools", rail); $("tools").hidden = !rail;
+    /* a phone has Dashboard and Close of its own: only Find, Look and Safety join them, in a slim column */
+    const slim = solid() && narrow && !focus && !replay && !idling;
+    stage.classList.toggle("with-tools", rail); stage.classList.toggle("slim-tools", slim); $("tools").hidden = !rail && !slim;
     $("safety").hidden = !safetyTool();
     const foldWords = `<span>${shut ? "Open" : "Close"}</span>`;
     if ($("foldt")._w !== foldWords) { $("foldt")._w = foldWords; $("foldt").innerHTML = tool_icon("home") + foldWords; }

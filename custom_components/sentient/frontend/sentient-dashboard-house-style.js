@@ -176,6 +176,9 @@ footer,#shelf,#day,#state,#voice,#tags{transition:opacity .5s}
 #app.no-names .tag.room b{display:none}#app.no-buttons .tag.thing{display:none}
 @container(max-height:639px) and (min-width:761px){#tools{top:92px;gap:5px}#tools button{min-height:44px}#look-menu,#find-menu{top:92px;max-height:calc(100% - 180px)}#floors{top:54%}#floors button{min-height:44px}#floors button img{display:none}}
 @container(max-width:900px){#tools{width:52px}#tools button{padding:0;justify-content:center}#tools span{display:none}#look-menu,#find-menu{right:82px;width:min(430px,calc(100% - 100px))}}
+#app.slim-tools #tools{right:6px;top:236px;width:44px}#app.slim-tools #tools button{min-height:44px;padding:0;justify-content:center;border-radius:14px}#app.slim-tools #tools span,#app.slim-tools #tools [data-leave],#app.slim-tools #foldt{display:none}
+#app.slim-tools #look-menu,#app.slim-tools #find-menu{left:12px;right:12px;width:auto;top:124px}
+@container(max-width:480px){#look-menu .opt{flex-wrap:wrap}#look-menu .seg button{padding:0 10px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* one tap back to the dashboard */
 #flipn{left:12px}#fold{right:12px}#fold,#flipn{position:absolute;z-index:2;min-height:44px;padding:0 14px 0 10px;display:flex;align-items:center;gap:6px;border-radius:99px;font-size:15px;color:#c4ebf0;box-shadow:inset 0 0 0 1px var(--edge)}
