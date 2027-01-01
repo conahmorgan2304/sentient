@@ -2859,5 +2859,7 @@
  "Fence round this garden": "이 정원을 두른 울타리",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3D 하우스: 집 배치 편집에서 정원의 자동 울타리를 끌 수 있습니다.",
  "Ask what was on a shared calendar yesterday or earlier.": "공유 캘린더에 어제나 그 전에 무엇이 있었는지 물어보세요.",
- "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistant 활동에 Sentient가 무엇을 왜 바꿨는지 표시할 수 있습니다. 설정에서 켜세요."
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistant 활동에 Sentient가 무엇을 왜 바꿨는지 표시할 수 있습니다. 설정에서 켜세요.",
+ "Reading a recipe from a photo or file works again.": "사진이나 파일에서 레시피를 읽는 기능이 다시 작동합니다.",
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "“Sentient가 AI에 연결할 수 없음” 복구 항목이 이제 무엇이 실패했는지 알려 줍니다. 가져오지 못한 카메라 사진은 더 이상 세지 않습니다."
 }

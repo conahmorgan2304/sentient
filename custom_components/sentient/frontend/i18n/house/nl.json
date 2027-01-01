@@ -2859,5 +2859,7 @@
  "Fence round this garden": "Hek rond deze tuin",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3D-huis: het automatische hek van een tuin kun je uitzetten bij Plattegrond bewerken.",
  "Ask what was on a shared calendar yesterday or earlier.": "Vraag wat er gisteren of eerder in een gedeelde agenda stond.",
- "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Activiteit in Home Assistant kan noemen wat Sentient heeft geschakeld en waarom. Zet het aan bij Instellingen."
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Activiteit in Home Assistant kan noemen wat Sentient heeft geschakeld en waarom. Zet het aan bij Instellingen.",
+ "Reading a recipe from a photo or file works again.": "Een recept uit een foto of bestand lezen werkt weer.",
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "De reparatie ‘Sentient kan zijn AI niet bereiken’ zegt nu wat er misging. Een camerabeeld dat niet kon worden opgehaald, telt niet meer mee."
 }

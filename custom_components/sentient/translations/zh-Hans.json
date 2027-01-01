@@ -2015,7 +2015,7 @@
     },
     "ai_unreachable": {
       "title": "Sentient 无法连接到其 AI",
-      "description": "Sentient 使用的 AI 最近几次请求都失败了。Sentient 仍会根据家里的数据回答能回答的问题，在 AI 恢复响应之前，“留意”功能保持安静。请检查 Sentient 设置中选择的 AI 任务实体和对话代理，以及服务提供方自身的集成。下一次请求成功后，此通知会自动消失。"
+      "description": "Sentient 使用的 AI 最近几次请求都失败了。Sentient 仍会根据家里的数据回答能回答的问题，在 AI 恢复响应之前，“留意”功能保持安静。请检查 Sentient 设置中选择的 AI 任务实体和对话代理，以及服务提供方自身的集成。下一次请求成功后，此通知会自动消失。\n\n最近一次失败：{job}，请求对象 {task}：`{error}`"
     }
   }
 }

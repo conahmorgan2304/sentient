@@ -2015,7 +2015,7 @@
     },
     "ai_unreachable": {
       "title": "Sentient nu își poate contacta AI-ul",
-      "description": "Ultimele cereri către AI-ul folosit de Sentient au eșuat. Sentient răspunde în continuare la ce poate din datele casei, iar observarea rămâne tăcută până când AI-ul răspunde din nou. Verifică entitatea de sarcini AI și agentul de conversație alese în setările Sentient, precum și integrarea furnizorului. Notificarea dispare singură la următoarea cerere reușită."
+      "description": "Ultimele cereri către AI-ul folosit de Sentient au eșuat. Sentient răspunde în continuare la ce poate din datele casei, iar observarea rămâne tăcută până când AI-ul răspunde din nou. Verifică entitatea de sarcini AI și agentul de conversație alese în setările Sentient, precum și integrarea furnizorului. Notificarea dispare singură la următoarea cerere reușită.\n\nUltima eroare: {job}, cerere către {task}: `{error}`"
     }
   }
 }

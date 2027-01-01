@@ -2859,5 +2859,7 @@
  "Fence round this garden": "Zaun um diesen Garten",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3D-Haus: Der automatische Zaun eines Gartens lässt sich in der Grundrissbearbeitung abschalten.",
  "Ask what was on a shared calendar yesterday or earlier.": "Frage, was gestern oder früher in einem geteilten Kalender stand.",
- "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Die Aktivität von Home Assistant kann nennen, was Sentient geschaltet hat und warum. In den Einstellungen einschalten."
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Die Aktivität von Home Assistant kann nennen, was Sentient geschaltet hat und warum. In den Einstellungen einschalten.",
+ "Reading a recipe from a photo or file works again.": "Rezepte aus einem Foto oder einer Datei lesen funktioniert wieder.",
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "Die Reparatur „Sentient erreicht seine KI nicht“ nennt jetzt, was fehlgeschlagen ist. Ein Kamerabild, das nicht abgerufen werden konnte, zählt nicht mehr."
 }

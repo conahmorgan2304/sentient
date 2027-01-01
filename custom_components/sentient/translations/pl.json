@@ -2015,7 +2015,7 @@
     },
     "ai_unreachable": {
       "title": "Sentient nie może połączyć się ze swoją AI",
-      "description": "Ostatnie żądania do AI używanej przez Sentient nie powiodły się. Sentient nadal odpowiada na to, co może z danych domu, a zauważanie milczy, dopóki AI znowu nie odpowie. Sprawdź encję zadań AI i agenta rozmów wybranych w ustawieniach Sentient oraz integrację dostawcy. To powiadomienie zniknie samo przy następnym udanym żądaniu."
+      "description": "Ostatnie żądania do AI używanej przez Sentient nie powiodły się. Sentient nadal odpowiada na to, co może z danych domu, a zauważanie milczy, dopóki AI znowu nie odpowie. Sprawdź encję zadań AI i agenta rozmów wybranych w ustawieniach Sentient oraz integrację dostawcy. To powiadomienie zniknie samo przy następnym udanym żądaniu.\n\nOstatni błąd: {job}, zapytanie do {task}: `{error}`"
     }
   }
 }

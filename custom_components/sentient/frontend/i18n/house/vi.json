@@ -2859,5 +2859,7 @@
  "Fence round this garden": "Hàng rào quanh khu vườn này",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "Nhà 3D: có thể tắt hàng rào tự động của vườn trong Sửa sơ đồ nhà.",
  "Ask what was on a shared calendar yesterday or earlier.": "Hỏi xem lịch được chia sẻ có gì vào hôm qua hoặc trước đó.",
- "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Hoạt động của Home Assistant có thể cho biết Sentient đã đổi gì và vì sao. Bật trong Cài đặt."
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Hoạt động của Home Assistant có thể cho biết Sentient đã đổi gì và vì sao. Bật trong Cài đặt.",
+ "Reading a recipe from a photo or file works again.": "Đọc công thức nấu ăn từ ảnh hoặc tệp đã hoạt động trở lại.",
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "Mục sửa lỗi “Sentient không kết nối được với AI” nay cho biết điều gì đã thất bại. Ảnh camera không lấy được không còn bị tính."
 }

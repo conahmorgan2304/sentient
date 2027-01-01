@@ -2015,7 +2015,7 @@
     },
     "ai_unreachable": {
       "title": "A Sentient nem éri el a mesterséges intelligenciáját",
-      "description": "A Sentient által használt MI felé küldött utolsó kérések nem sikerültek. A Sentient továbbra is megválaszolja, amit a házból tud, a figyelés pedig csendben marad, amíg az MI újra nem válaszol. Ellenőrizd a Sentient beállításaiban kiválasztott MI-feladat entitást és beszélgetési ügynököt, valamint a szolgáltató integrációját. Ez az értesítés a következő sikeres kérésnél magától eltűnik."
+      "description": "A Sentient által használt MI felé küldött utolsó kérések nem sikerültek. A Sentient továbbra is megválaszolja, amit a házból tud, a figyelés pedig csendben marad, amíg az MI újra nem válaszol. Ellenőrizd a Sentient beállításaiban kiválasztott MI-feladat entitást és beszélgetési ügynököt, valamint a szolgáltató integrációját. Ez az értesítés a következő sikeres kérésnél magától eltűnik.\n\nUtolsó hiba: {job}, megkérdezve: {task}: `{error}`"
     }
   }
 }

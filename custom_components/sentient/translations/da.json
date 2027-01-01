@@ -2015,7 +2015,7 @@
     },
     "ai_unreachable": {
       "title": "Sentient kan ikke nå sin AI",
-      "description": "De seneste anmodninger til den AI, Sentient bruger, er mislykkedes. Sentient svarer stadig på det, den kan, ud fra huset, og opmærksomheden er stille, indtil AI'en svarer igen. Tjek AI-opgaveenheden og samtaleagenten valgt i Sentients indstillinger samt udbyderens egen integration. Meddelelsen forsvinder af sig selv ved næste vellykkede anmodning."
+      "description": "De seneste anmodninger til den AI, Sentient bruger, er mislykkedes. Sentient svarer stadig på det, den kan, ud fra huset, og opmærksomheden er stille, indtil AI'en svarer igen. Tjek AI-opgaveenheden og samtaleagenten valgt i Sentients indstillinger samt udbyderens egen integration. Meddelelsen forsvinder af sig selv ved næste vellykkede anmodning.\n\nSeneste fejl: {job}, spurgte {task}: `{error}`"
     }
   }
 }

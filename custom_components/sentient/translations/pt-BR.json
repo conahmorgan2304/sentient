@@ -2015,7 +2015,7 @@
     },
     "ai_unreachable": {
       "title": "O Sentient não consegue acessar a IA",
-      "description": "As últimas solicitações à IA que o Sentient usa falharam. O Sentient continua respondendo o que puder a partir da casa, e as observações ficam em silêncio até a IA responder de novo. Verifique a entidade de tarefas de IA e o agente de conversa escolhidos nas configurações do Sentient e a integração do provedor. Este aviso some sozinho na próxima solicitação bem-sucedida."
+      "description": "As últimas solicitações à IA que o Sentient usa falharam. O Sentient continua respondendo o que puder a partir da casa, e as observações ficam em silêncio até a IA responder de novo. Verifique a entidade de tarefas de IA e o agente de conversa escolhidos nas configurações do Sentient e a integração do provedor. Este aviso some sozinho na próxima solicitação bem-sucedida.\n\nÚltima falha: {job}, perguntando a {task}: `{error}`"
     }
   }
 }

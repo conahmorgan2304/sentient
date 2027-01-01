@@ -2015,7 +2015,7 @@
     },
     "ai_unreachable": {
       "title": "Sentient can't reach its AI",
-      "description": "The last few requests to the AI that Sentient uses have failed. Sentient still answers what it can from the house, and noticing stays quiet until the AI answers again. Check the AI task entity and conversation agent chosen in Sentient's settings, and the provider's own integration. This notice clears itself on the next successful request."
+      "description": "The last few requests to the AI that Sentient uses have failed. Sentient still answers what it can from the house, and noticing stays quiet until the AI answers again. Check the AI task entity and conversation agent chosen in Sentient's settings, and the provider's own integration. This notice clears itself on the next successful request.\n\nLast failure: {job}, asking {task}: `{error}`"
     }
   }
 }

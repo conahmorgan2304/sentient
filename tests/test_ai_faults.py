@@ -54,8 +54,9 @@ def _issue(hass: HomeAssistant):
 
 
 async def test_a_recipe_file_is_read_through_the_real_ai_task(hass: HomeAssistant, tmp_path) -> None:
-    (tmp_path / "Flapjack.txt").write_text("Flapjacks. 100g oats, 50g butter. Melt, mix, bake 20 minutes.")
-    rt, model = await _house(hass, tmp_path)
+    (tmp_path / "recipes").mkdir()
+    (tmp_path / "recipes" / "Flapjack.txt").write_text("Flapjacks. 100g oats, 50g butter. Melt, mix, bake 20 minutes.")
+    rt, model = await _house(hass, tmp_path, recipes=True)
     model.answer = {"name": "Flapjacks", "servings": 0, "ingredients": ["100g oats"], "steps": ["Melt", "Bake"]}
     recipe = await rt.recipes.async_load_recipe({"name": "Flapjack", "ref": "Flapjack.txt", "source": "media"})
     assert recipe == {"name": "Flapjacks", "servings": None, "ingredients": ["100g oats"], "steps": ["Melt", "Bake"]}
@@ -92,7 +93,7 @@ async def test_the_repair_and_the_log_say_what_failed(hass: HomeAssistant, caplo
     details = _issue(hass).translation_placeholders
     assert details["job"] == "Sentient: briefing" and details["task"] == ENTITY
     assert "Incorrect API key provided" in details["error"]
-    warnings = [r.getMessage() for r in caplog.records if r.levelno == logging.WARNING]
+    warnings = [r.getMessage() for r in caplog.records if r.levelno == logging.WARNING and r.name == "custom_components.sentient.ai"]
     assert len(warnings) == 1 and "Incorrect API key provided" in warnings[0] and ENTITY in warnings[0]
     for text in (details["error"], warnings[0], rt.ai.last_error):
         assert "sk-proj" not in text and "topsecret" not in text and "`" not in text

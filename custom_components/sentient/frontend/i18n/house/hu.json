@@ -2859,5 +2859,7 @@
  "Fence round this garden": "Kerítés a kert körül",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3D ház: a kert automatikus kerítése kikapcsolható az alaprajz szerkesztésében.",
  "Ask what was on a shared calendar yesterday or earlier.": "Kérdezze meg, mi szerepelt tegnap vagy korábban egy megosztott naptárban.",
- "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "A Home Assistant Tevékenység naplója megnevezheti, mit kapcsolt a Sentient és miért. A Beállításokban kapcsolható be."
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "A Home Assistant Tevékenység naplója megnevezheti, mit kapcsolt a Sentient és miért. A Beállításokban kapcsolható be.",
+ "Reading a recipe from a photo or file works again.": "Újra működik a recept beolvasása fényképről vagy fájlból.",
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "A „Sentient nem éri el a saját MI-jét” javítás most megmondja, mi nem sikerült. A le nem kérhető kameraképet már nem számolja."
 }

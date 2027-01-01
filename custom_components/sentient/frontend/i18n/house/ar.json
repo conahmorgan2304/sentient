@@ -2859,5 +2859,7 @@
  "Fence round this garden": "سياج حول هذه الحديقة",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "المنزل ثلاثي الأبعاد: يمكن إيقاف السياج التلقائي للحديقة من تعديل مخطط المنزل.",
  "Ask what was on a shared calendar yesterday or earlier.": "اسأل عمّا كان في تقويم مشترك بالأمس أو قبله.",
- "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "يمكن لسجل النشاط في Home Assistant أن يذكر ما شغّله Sentient أو أوقفه ولماذا. فعّله من الإعدادات."
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "يمكن لسجل النشاط في Home Assistant أن يذكر ما شغّله Sentient أو أوقفه ولماذا. فعّله من الإعدادات.",
+ "Reading a recipe from a photo or file works again.": "عادت قراءة وصفة من صورة أو ملف تعمل من جديد.",
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "إشعار «تعذّر على Sentient الوصول إلى الذكاء الاصطناعي» يذكر الآن ما الذي فشل. ولم تعد صورة الكاميرا التي يتعذّر جلبها تُحتسب."
 }

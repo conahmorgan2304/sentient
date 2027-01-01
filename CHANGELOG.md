@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.54.1
+
+- **Recipes from a photo or file:** Home Assistant refused Sentient's request before it reached the AI, so these could not be read at all. They can now.
+- **"Sentient can't reach its AI":** the repair and the Home Assistant log (one warning per outage) now give the job, the AI Task and the error, with keys and passwords removed. A camera picture or file that Home Assistant couldn't fetch, and a request it refused before asking any AI, no longer count towards it.
+
 ## 2.53.0
 
 - **Sentient named in Activity** (#656, off until you switch it on, Settings, Memory & learning, Advanced): when Sentient changes a device by itself or from its own routines, Home Assistant's Activity gets a line such as "Sentient changed Porch: motion lights". It is written only once the device has changed. What a person or their own automation did is never named as Sentient, and no account or permission changes. The reason is in English.

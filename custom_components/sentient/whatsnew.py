@@ -15,6 +15,10 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.54.1": [
+        "Reading a recipe from a photo or file works again.",
+        "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.",
+    ],
     "2.53.0": [
         "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.",
     ],
