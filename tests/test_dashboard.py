@@ -337,6 +337,22 @@ def test_a_light_can_be_in_more_than_one_room():
             kept({**place, "also": bad})
 
 
+def test_house_layout_takes_every_piece_at_the_size_it_is_added_at():
+    # 1 Jan 2027: a wall tablet is 45 mm deep, and saving one said "That isn’t a house layout."
+    drawn = (Path(__file__).parents[1] / "custom_components/sentient/frontend")
+    sizes = {}
+    for name in ("furniture", "machines", "decor"):
+        source = (drawn / f"sentient-dashboard-house-{name}.js").read_text(encoding="utf-8")
+        sizes.update({kind: (float(w), float(d)) for kind, w, d in re.findall(r'^\s*(\w+):\s*\["[^"]+",\s*([\d.]+),\s*([\d.]+),', source, re.M)})
+    assert sizes["walltablet"] == (.4, .045) and len(sizes) > 100
+    room = HOUSE_PLAN["rooms"][0]
+    x, z = room["r"][:2]
+    for turned in (False, True):
+        items = [{"id": f"p{i}", "kind": kind, "f": room["f"], "r": [x + 1, z + 1, x + 1 + (d if turned else w), z + 1 + (w if turned else d)]}
+                 for i, (kind, (w, d)) in enumerate(sizes.items()) if kind in FURNITURE]
+        assert len(clean_plan({**HOUSE_PLAN, "items": items})["items"]) == len(items)
+
+
 def test_house_layout_keeps_furniture_and_the_room_it_belongs_to():
     sofa = {"id": "s", "kind": "sofa", "f": 0, "r": [0, 0, 2, 1], "turn": 3}
     lamp = {"light.island": {"room": "r1", "p": [0.5, 0.25], "area": "kitchen"}}

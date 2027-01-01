@@ -185,6 +185,7 @@ _SENSOR = re.compile(r"^binary_sensor\.[a-z0-9_]+$")
 _COVER = re.compile(r"^cover\.[a-z0-9_]+$")
 _PLAN_LIMITS = {"floors": 4, "rooms": 60, "openings": 120, "stairs": 8, "items": 400}
 _PLAN_METRES = 200  # nothing in a home is drawn further out than this
+_THINNEST_PIECE = 0.02  # what hangs flat on a wall (a wall tablet is 45 mm deep) is thinner than any room or flight of stairs
 
 
 MAX_CORNERS = 24
@@ -372,11 +373,11 @@ def clean_plan(plan: dict[str, Any], *, validate_outline: bool = True) -> dict[s
             raise wrong
         return round(float(value), 4)
 
-    def box(value: Any) -> list[float]:
+    def box(value: Any, thinnest: float = 0.05) -> list[float]:
         if not isinstance(value, list) or len(value) != 4:
             raise wrong
         x0, z0, x1, z1 = (number(v, -_PLAN_METRES, _PLAN_METRES) for v in value)
-        if x1 - x0 < 0.05 or z1 - z0 < 0.05:
+        if x1 - x0 < thinnest or z1 - z0 < thinnest:
             raise wrong
         return [x0, z0, x1, z1]
 
@@ -558,7 +559,7 @@ def clean_plan(plan: dict[str, Any], *, validate_outline: bool = True) -> dict[s
         stairs.append(stair)
     items = []
     for row in rows("items"):
-        item = {"id": row["id"], "kind": one_of(row.get("kind"), ITEM_KINDS + FURNITURE), "f": floor(row.get("f")), "r": box(row.get("r"))}
+        item = {"id": row["id"], "kind": one_of(row.get("kind"), ITEM_KINDS + FURNITURE), "f": floor(row.get("f")), "r": box(row.get("r"), _THINNEST_PIECE)}
         if item["kind"] in ITEM_KINDS:
             item["name"] = text(row.get("name"))
             if item["kind"] == "steps":

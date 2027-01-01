@@ -2,6 +2,7 @@
 
 ## 2.50.0
 
+- **Edit house layout:** a wall tablet can be saved. Saving one used to say "That isn’t a house layout", and with it nothing else changed at the same time was saved.
 - **3D house:** the side buttons no longer cover the weather and power lines, and "Dampest room" means a room, not the garden.
 - **Edit house layout, Furnish this garden:** choose a garden and one tap puts planters, shrubs, a tree, seating, a barbecue and a bin round it, clear of the house. Move or remove any of them afterwards. It has its own switch in Settings.
 
