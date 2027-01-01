@@ -131,9 +131,31 @@ async def test_voice_reads_a_named_calendar_for_all_or_only_earlier_today(hass: 
     assert len(asked) == 2
 
 
+async def test_voice_can_look_back_at_earlier_days(hass: HomeAssistant, freezer) -> None:
+    api, asked = await _setup(hass, freezer, timeline=True)
+    out = await api.async_call_tool(llm.ToolInput(tool_name="sentient_calendar", tool_args={
+        "calendar": "calendar.llm_vision_timeline", "window": "past", "days": 2,
+    }))
+    assert asked[-1] == {
+        "entity_id": ["calendar.llm_vision_timeline"],
+        "start_date_time": "2026-11-14T00:00:00+00:00", "end_date_time": "2026-11-16T08:00:00+00:00",
+    }
+    assert out["window"] == "past" and out["limited_to_days"] == 2
+    # nothing still to come is in a look back
+    assert [e["what"] for e in out["events"]] == ["Yesterday", "At midnight", "Visitor"]
+    assert out["events"][0]["when"] == "yesterday at 23:59"
+
+
+def test_a_day_just_gone_is_called_yesterday() -> None:
+    from datetime import date
+
+    assert describe_when({"start": "2026-11-15", "end": "2026-11-16"}, date(2026, 11, 16)) == "yesterday, all day"
+
+
 def test_calendar_tool_window_schema_is_optional_and_bounded() -> None:
     assert CalendarTool.parameters({}) == {"days": 7, "window": "upcoming"}
     assert CalendarTool.parameters({"window": "today"})["window"] == "today"
+    assert CalendarTool.parameters({"window": "past", "days": 90})["days"] == 31
     with pytest.raises(Exception, match="value must be one of"):
         CalendarTool.parameters({"window": "yesterday"})
 

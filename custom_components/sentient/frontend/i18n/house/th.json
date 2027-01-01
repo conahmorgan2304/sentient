@@ -2855,5 +2855,8 @@
  "Edit house layout now has a live 3D view, a lock, restore points and tracing over a picture.": "การแก้ไขผังบ้านมีมุมมอง 3D สด การล็อก จุดคืนค่า และการลอกจากรูปแล้ว",
  "Security: choose doors and windows to leave out of the overview, such as a pantry door. It's in Settings, Safety & security.": "ความปลอดภัย: เลือกประตูและหน้าต่างที่ไม่ต้องนับในภาพรวม เช่น ประตูตู้เก็บอาหาร อยู่ในการตั้งค่า หมวดความปลอดภัย",
  "In Edit house layout, one tap on Furnish this garden fills a garden with planters, shrubs and seating.": "ในหน้าแก้ไขผังบ้าน แตะ «จัดสวนนี้» ครั้งเดียว สวนจะมีกระบะต้นไม้ พุ่มไม้ และที่นั่ง",
- "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "ถามลำโพงว่า “where is the vacuum?” เพื่อฟังว่าอยู่ห้องไหน แท็บเล็ตติดผนังที่แสดงบ้าน 3 มิติก็จะไปที่นั่นด้วย"
+ "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "ถามลำโพงว่า “where is the vacuum?” เพื่อฟังว่าอยู่ห้องไหน แท็บเล็ตติดผนังที่แสดงบ้าน 3 มิติก็จะไปที่นั่นด้วย",
+ "Fence round this garden": "รั้วรอบสวนนี้",
+ "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "บ้าน 3 มิติ: ปิดรั้วอัตโนมัติของสวนได้ในการแก้ไขผังบ้าน",
+ "Ask what was on a shared calendar yesterday or earlier.": "ถามได้ว่าปฏิทินที่แชร์ไว้มีอะไรเมื่อวานหรือก่อนหน้านั้น"
 }

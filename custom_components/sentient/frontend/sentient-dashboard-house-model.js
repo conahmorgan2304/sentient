@@ -643,6 +643,8 @@ export function buildFloor(home, f, uni, {polygonPreview=false, cut=CUT, keep=nu
   part = 0; behindShell = 1;
   for (const { r: [a, b, c, d] } of hollows) L([a, 0, b], [c, 0, b], CY, 0.5), L([a, 0, d], [c, 0, d], CY, 0.5), L([a, 0, b], [a, 0, d], CY, 0.5), L([c, 0, b], [c, 0, d], CY, 0.5);
   part = OUT; behindShell = 0;
+  // a garden can be kept without its automatic fence: the choice is its main area's, and covers every level of it
+  const unfenced = (id) => Boolean(id && rm(id)?.unfenced);
   /* a garden with a shape of its own, or with higher and lower parts: its ground, the walls that hold it up, and the fence round it */
   if (ground.uneven) {
     const corners = new Map(), floor = new Map();
@@ -700,6 +702,7 @@ export function buildFloor(home, f, uni, {polygonPreview=false, cut=CUT, keep=nu
       }
       const two=left&&right&&!left.house&&!right.house&&!left.step&&!right.step&&left.main!==right.main;
       if(!(two||edge&&yard&&!yard.step))return;
+      if(two?unfenced(left.main)&&unfenced(right.main):unfenced(yard.main))return;
       const own=[left,right].map(one=>one?.id),gaps=openings.filter(o=>o.low&&own.includes(o.room))
         .map(o=>[o.ns?o.m:o.k,o.ns?o.k:o.m,o.w/2])
         .map(([x,z,half])=>[(x-from[0])*way[0]+(z-from[1])*way[1],Math.abs((x-from[0])*way[1]-(z-from[1])*way[0]),half])
@@ -744,6 +747,7 @@ export function buildFloor(home, f, uni, {polygonPreview=false, cut=CUT, keep=nu
       // a fence round the outside and between one garden and the next, with a gap wherever there is a gate
       const two = left && right && !left.house && !right.house && !left.step && !right.step && left.main !== right.main;
       if (!(two || (edge && yard && !yard.step))) continue;
+      if (two ? unfenced(left.main) && unfenced(right.main) : unfenced(yard.main)) continue;
       const own = [left, right].map((one) => one?.id),
         gaps = openings
           .filter((o) => o.low && own.includes(o.room))
@@ -765,7 +769,7 @@ export function buildFloor(home, f, uni, {polygonPreview=false, cut=CUT, keep=nu
         u = Math.max(u, b);
       }
     }
-  } else for (const yard of rooms.filter((q) => q.out)) {
+  } else for (const yard of rooms.filter((q) => q.out && !unfenced(q.id))) {
     const [a, b, c, d] = yard.r,
       n = Math.max(1, Math.round((c - a) / 0.3)),
       k = Math.max(1, Math.round((d - b) / 0.32));

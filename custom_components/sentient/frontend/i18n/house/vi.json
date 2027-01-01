@@ -2855,5 +2855,8 @@
  "Edit house layout now has a live 3D view, a lock, restore points and tracing over a picture.": "Sửa bản vẽ nhà nay có xem 3D trực tiếp, khóa, điểm khôi phục và đồ theo ảnh.",
  "Security: choose doors and windows to leave out of the overview, such as a pantry door. It's in Settings, Safety & security.": "An ninh: chọn cửa ra vào và cửa sổ không tính trong phần tổng quan, ví dụ cửa kho thực phẩm. Mục này ở Cài đặt, An toàn và an ninh.",
  "In Edit house layout, one tap on Furnish this garden fills a garden with planters, shrubs and seating.": "Trong trình sửa mặt bằng, chạm Bày trí khu vườn này để vườn đầy chậu cây, bụi cây và chỗ ngồi.",
- "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "Hỏi loa “where is the vacuum?” để nghe nó ở phòng nào; máy tính bảng treo tường đang hiển thị nhà 3D cũng chuyển đến đó."
+ "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "Hỏi loa “where is the vacuum?” để nghe nó ở phòng nào; máy tính bảng treo tường đang hiển thị nhà 3D cũng chuyển đến đó.",
+ "Fence round this garden": "Hàng rào quanh khu vườn này",
+ "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "Nhà 3D: có thể tắt hàng rào tự động của vườn trong Sửa sơ đồ nhà.",
+ "Ask what was on a shared calendar yesterday or earlier.": "Hỏi xem lịch được chia sẻ có gì vào hôm qua hoặc trước đó."
 }

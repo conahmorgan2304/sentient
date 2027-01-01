@@ -2855,5 +2855,8 @@
  "Edit house layout now has a live 3D view, a lock, restore points and tracing over a picture.": "Úprava plánu domu má nyní živé 3D zobrazení, zámek, body obnovení a obkreslování obrázku.",
  "Security: choose doors and windows to leave out of the overview, such as a pantry door. It's in Settings, Safety & security.": "Zabezpečení: vyberte dveře a okna, které se z přehledu vynechají, například dveře spíže. Najdete to v Nastavení, Bezpečí a zabezpečení.",
  "In Edit house layout, one tap on Furnish this garden fills a garden with planters, shrubs and seating.": "V úpravě plánu domu stačí klepnout na Zařídit tuto zahradu a zahrada se zaplní truhlíky, keři a sezením.",
- "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "Zeptejte se reproduktoru „where is the vacuum?“ a uslyšíte, ve které místnosti je; nástěnný tablet se 3D domem tam také přejde."
+ "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "Zeptejte se reproduktoru „where is the vacuum?“ a uslyšíte, ve které místnosti je; nástěnný tablet se 3D domem tam také přejde.",
+ "Fence round this garden": "Plot kolem této zahrady",
+ "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3D dům: automatický plot zahrady lze vypnout v úpravě půdorysu domu.",
+ "Ask what was on a shared calendar yesterday or earlier.": "Zeptejte se, co bylo ve sdíleném kalendáři včera nebo dříve."
 }

@@ -444,6 +444,8 @@ def clean_plan(plan: dict[str, Any], *, validate_outline: bool = True) -> dict[s
             if not isinstance(colour, str) or not _COLOUR.fullmatch(colour):
                 raise wrong
             room["ground_colour"] = colour
+        if room.get("out") and not room.get("of") and row.get("unfenced"):  # no automatic fence round this garden
+            room["unfenced"] = 1
         if not room.get("out") and "exterior" in row:
             exterior = row["exterior"]
             if (not isinstance(exterior, dict) or any(side not in ("N", "S", "E", "W")

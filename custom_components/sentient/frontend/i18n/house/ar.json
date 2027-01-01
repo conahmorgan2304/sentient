@@ -2855,5 +2855,8 @@
  "Edit house layout now has a live 3D view, a lock, restore points and tracing over a picture.": "صار تعديل مخطط المنزل يتضمن عرضًا حيًا ثلاثي الأبعاد وقفلًا ونقاط استعادة وتتبّع صورة.",
  "Security: choose doors and windows to leave out of the overview, such as a pantry door. It's in Settings, Safety & security.": "الأمان: اختر الأبواب والنوافذ التي تُستثنى من النظرة العامة، مثل باب المخزن. تجده في الإعدادات، السلامة والأمان.",
  "In Edit house layout, one tap on Furnish this garden fills a garden with planters, shrubs and seating.": "في تحرير مخطط المنزل، لمسة واحدة على «أثّث هذه الحديقة» تملأ الحديقة بأحواض النباتات والشجيرات والمقاعد.",
- "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "اسأل مكبر الصوت «where is the vacuum?» لتسمع في أي غرفة هو؛ وينتقل إليها أيضًا الجهاز اللوحي الذي يعرض البيت ثلاثي الأبعاد."
+ "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "اسأل مكبر الصوت «where is the vacuum?» لتسمع في أي غرفة هو؛ وينتقل إليها أيضًا الجهاز اللوحي الذي يعرض البيت ثلاثي الأبعاد.",
+ "Fence round this garden": "سياج حول هذه الحديقة",
+ "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "المنزل ثلاثي الأبعاد: يمكن إيقاف السياج التلقائي للحديقة من تعديل مخطط المنزل.",
+ "Ask what was on a shared calendar yesterday or earlier.": "اسأل عمّا كان في تقويم مشترك بالأمس أو قبله."
 }
