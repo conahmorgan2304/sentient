@@ -890,6 +890,12 @@ test("the new look's menus: style pictures, wall height, furniture, and Find goe
   await page.waitForFunction(() => inHouse("#open h2")?.textContent === "Kitchen");
   assert.equal(await page.evaluate(() => inHouse("#voice").textContent), "Kettle: Kitchen");   // words, not markup
   assert.deepEqual(await page.evaluate(() => window.calls), []);   // and nothing was switched
+
+  // "Where is the vacuum?" asked of a speaker: the house on the nearest screen is sent to the room (where_is.py)
+  await button("[data-back]");
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("sentient-find", {detail:{entity:"switch.kettle", room:"Nowhere"}})));
+  await page.waitForFunction(() => inHouse("#open h2")?.textContent === "Kitchen");
+  assert.deepEqual(await page.evaluate(() => window.calls), []);
 }));
 
 test("the side buttons start under the weather and power lines, however many there are", async () => withPage({width:1280, height:800}, async ({page, open}) => {

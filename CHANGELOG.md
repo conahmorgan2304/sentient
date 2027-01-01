@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.51.0
+
+- **"Where is the vacuum?" by voice:** ask a speaker or Assist and Sentient says which room it's in, without the AI. A wall tablet showing the 3D house goes there too. It finds things exposed to voice, by name, using the room they're drawn in on your house layout, else their Home Assistant area. Not people or phones, and English only for now. Switch it off under Settings with **Find things by asking**.
+
 ## 2.50.0
 
 - **Edit house layout on a phone:** the 3D view shows (the plan only shrank), and the editor opens with the phone on its side.

@@ -2854,5 +2854,6 @@
  "New in the 3D house: a Humidity view, and a card that shows just one room.": "Uutta 3D-talossa: kosteusnäkymä ja kortti, joka näyttää vain yhden huoneen.",
  "Edit house layout now has a live 3D view, a lock, restore points and tracing over a picture.": "Pohjapiirroksen muokkauksessa on nyt reaaliaikainen 3D-näkymä, lukko, palautuspisteet ja kuvan jäljentäminen.",
  "Security: choose doors and windows to leave out of the overview, such as a pantry door. It's in Settings, Safety & security.": "Turvallisuus: valitse ovet ja ikkunat, jotka jätetään katsauksesta pois, esimerkiksi ruokakomeron ovi. Löytyy asetuksista kohdasta Turvallisuus.",
- "In Edit house layout, one tap on Furnish this garden fills a garden with planters, shrubs and seating.": "Pohjapiirroksen muokkauksessa yksi napautus Kalusta tämä puutarha -painikkeeseen täyttää puutarhan istutuslaatikoilla, pensailla ja istuimilla."
+ "In Edit house layout, one tap on Furnish this garden fills a garden with planters, shrubs and seating.": "Pohjapiirroksen muokkauksessa yksi napautus Kalusta tämä puutarha -painikkeeseen täyttää puutarhan istutuslaatikoilla, pensailla ja istuimilla.",
+ "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "Kysy kaiuttimelta ”where is the vacuum?” ja kuule, missä huoneessa se on; myös 3D-taloa näyttävä seinätabletti siirtyy sinne."
 }

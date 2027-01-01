@@ -306,7 +306,7 @@
       const mine = ++linking;
       for (let tries = 0; mine === linking; tries++) {
         try {
-          await conn.subscribeMessage((message) => { if (message.show) open(message.show); else if (message.close) close(); },
+          await conn.subscribeMessage((message) => { if (message.show) open(message.show); else if (message.close) close(); else if (message.find) window.dispatchEvent(new CustomEvent("sentient-find", {detail:message.find})); },
             {type:"sentient/show/subscribe", ...screen, visible:!document.hidden}, {resubscribe:false});
           return;
         } catch { await pause((tries < 30 ? 10 : 60) * SECOND); }
