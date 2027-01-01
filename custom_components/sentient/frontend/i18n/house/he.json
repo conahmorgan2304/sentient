@@ -2858,5 +2858,6 @@
  "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "שאלו רמקול „where is the vacuum?” ושמעו באיזה חדר הוא; גם טאבלט קיר שמציג את הבית בתלת־ממד עובר לשם.",
  "Fence round this garden": "גדר סביב הגינה הזו",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "בית תלת-ממדי: אפשר לכבות את הגדר האוטומטית של גינה בעריכת תוכנית הבית.",
- "Ask what was on a shared calendar yesterday or earlier.": "אפשר לשאול מה היה ביומן משותף אתמול או קודם."
+ "Ask what was on a shared calendar yesterday or earlier.": "אפשר לשאול מה היה ביומן משותף אתמול או קודם.",
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "יומן הפעילות של Home Assistant יכול לציין מה Sentient שינה ולמה. מפעילים בהגדרות."
 }

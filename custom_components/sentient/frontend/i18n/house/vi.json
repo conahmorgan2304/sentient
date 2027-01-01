@@ -2858,5 +2858,6 @@
  "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "Hỏi loa “where is the vacuum?” để nghe nó ở phòng nào; máy tính bảng treo tường đang hiển thị nhà 3D cũng chuyển đến đó.",
  "Fence round this garden": "Hàng rào quanh khu vườn này",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "Nhà 3D: có thể tắt hàng rào tự động của vườn trong Sửa sơ đồ nhà.",
- "Ask what was on a shared calendar yesterday or earlier.": "Hỏi xem lịch được chia sẻ có gì vào hôm qua hoặc trước đó."
+ "Ask what was on a shared calendar yesterday or earlier.": "Hỏi xem lịch được chia sẻ có gì vào hôm qua hoặc trước đó.",
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Hoạt động của Home Assistant có thể cho biết Sentient đã đổi gì và vì sao. Bật trong Cài đặt."
 }

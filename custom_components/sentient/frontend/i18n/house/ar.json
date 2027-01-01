@@ -2858,5 +2858,6 @@
  "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "اسأل مكبر الصوت «where is the vacuum?» لتسمع في أي غرفة هو؛ وينتقل إليها أيضًا الجهاز اللوحي الذي يعرض البيت ثلاثي الأبعاد.",
  "Fence round this garden": "سياج حول هذه الحديقة",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "المنزل ثلاثي الأبعاد: يمكن إيقاف السياج التلقائي للحديقة من تعديل مخطط المنزل.",
- "Ask what was on a shared calendar yesterday or earlier.": "اسأل عمّا كان في تقويم مشترك بالأمس أو قبله."
+ "Ask what was on a shared calendar yesterday or earlier.": "اسأل عمّا كان في تقويم مشترك بالأمس أو قبله.",
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "يمكن لسجل النشاط في Home Assistant أن يذكر ما شغّله Sentient أو أوقفه ولماذا. فعّله من الإعدادات."
 }

@@ -2858,5 +2858,6 @@
  "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "स्पीकर से “where is the vacuum?” पूछें और सुनें कि वह किस कमरे में है; 3D घर वाला दीवार टैबलेट भी वहाँ जाता है।",
  "Fence round this garden": "इस बगीचे के चारों ओर बाड़",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3D घर: घर का नक्शा संपादित करते समय बगीचे की अपने-आप बनी बाड़ बंद की जा सकती है।",
- "Ask what was on a shared calendar yesterday or earlier.": "पूछें कि साझा कैलेंडर में कल या उससे पहले क्या था।"
+ "Ask what was on a shared calendar yesterday or earlier.": "पूछें कि साझा कैलेंडर में कल या उससे पहले क्या था।",
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistant की गतिविधि अब बता सकती है कि Sentient ने क्या बदला और क्यों। इसे सेटिंग्स में चालू करें।"
 }

@@ -20,6 +20,12 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 
+EVENT_ACTION = "sentient_action"  # one change Sentient made itself, for Home Assistant's Activity (logbook.py)
+SAID_SECONDS = 60  # a light show flashing one lamp is said once a minute, not once a flash
+# what counts as a change besides the state itself: readings that drift on their own don't
+CHANGES = ("temperature", "target_temp_high", "target_temp_low", "preset_mode", "brightness", "percentage",
+           "current_position", "volume_level")
+
 STORAGE_VERSION = 1
 KEEP_DAYS = 21
 CONTEXT_SECONDS = 3600  # a one-off action's context is recognised for an hour (long enough for slow devices)
@@ -28,6 +34,8 @@ CONTEXT_SECONDS = 3600  # a one-off action's context is recognised for an hour (
 class OwnActions:
     def __init__(self, hass: HomeAssistant, entry_id: str) -> None:
         self.hass = hass
+        self._entry_id = entry_id
+        self._said: dict[tuple[str, str, str], float] = {}  # (entity, why, new state) -> when Activity was told
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry_id}.own")
         self._contexts: dict[str, float] = {}  # id -> until (0 = for as long as Sentient runs)
         self._why: dict[str, str] = {}  # id -> what did it ("alarm: Heated blanket off")
@@ -86,6 +94,7 @@ class OwnActions:
     @callback
     def _changed(self, event: Event) -> None:
         new = event.data["new_state"]
+        self._name_in_activity(event.data.get("old_state"), new)
         self.changes.setdefault(new.entity_id, []).append(new.last_changed.timestamp())
         if why := self.why(new.context):
             self._last[new.entity_id] = why
@@ -102,6 +111,28 @@ class OwnActions:
     def times(self) -> dict[str, set[int]]:
         """Entity -> epoch seconds Sentient changed it (what learning should ignore)."""
         return {k: {int(t) for t in v} for k, v in self.changes.items()}
+
+    # ----- Home Assistant's Activity (#656) ------------------------------------------------
+    @callback
+    def _name_in_activity(self, old, new) -> None:
+        """Say in Activity that Sentient made this change, and why. Only once the device has actually changed, so
+        an entry never claims something that didn't happen. No permissions or contexts are altered."""
+        entry = self.hass.config_entries.async_get_entry(self._entry_id)
+        options = getattr(getattr(entry, "runtime_data", None), "options", None) or {}
+        if not options.get("activity_entries") or old is None or old.state in ("unavailable", "unknown"):
+            return
+        if new.state in ("unavailable", "unknown") or (old.state == new.state and all(
+                old.attributes.get(k) == new.attributes.get(k) for k in CHANGES)):
+            return
+        why = self.why(new.context) or ""
+        now = dt_util.utcnow().timestamp()
+        key = (new.entity_id, why, new.state)
+        if now - self._said.get(key, 0) < SAID_SECONDS:
+            return
+        self._said = {k: v for k, v in self._said.items() if now - v < SAID_SECONDS}
+        self._said[key] = now
+        self.hass.bus.async_fire(EVENT_ACTION, {"entity_id": new.entity_id, "name": new.name, "reason": why,
+                                                "context_id": new.context.id})
 
     def last_reason(self, entity_id: str) -> str | None:
         return self._last.get(entity_id)

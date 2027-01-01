@@ -2858,5 +2858,6 @@
  "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "Frage einen Lautsprecher „where is the vacuum?“ und höre, in welchem Raum er ist; ein Wandtablet mit dem 3D-Haus springt auch dorthin.",
  "Fence round this garden": "Zaun um diesen Garten",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3D-Haus: Der automatische Zaun eines Gartens lässt sich in der Grundrissbearbeitung abschalten.",
- "Ask what was on a shared calendar yesterday or earlier.": "Frage, was gestern oder früher in einem geteilten Kalender stand."
+ "Ask what was on a shared calendar yesterday or earlier.": "Frage, was gestern oder früher in einem geteilten Kalender stand.",
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Die Aktivität von Home Assistant kann nennen, was Sentient geschaltet hat und warum. In den Einstellungen einschalten."
 }

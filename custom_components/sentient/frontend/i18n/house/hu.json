@@ -2858,5 +2858,6 @@
  "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "Kérdezd meg egy hangszórótól: „where is the vacuum?”, és megtudod, melyik helyiségben van; a 3D házat mutató fali tablet is odaugrik.",
  "Fence round this garden": "Kerítés a kert körül",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3D ház: a kert automatikus kerítése kikapcsolható az alaprajz szerkesztésében.",
- "Ask what was on a shared calendar yesterday or earlier.": "Kérdezze meg, mi szerepelt tegnap vagy korábban egy megosztott naptárban."
+ "Ask what was on a shared calendar yesterday or earlier.": "Kérdezze meg, mi szerepelt tegnap vagy korábban egy megosztott naptárban.",
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "A Home Assistant Tevékenység naplója megnevezheti, mit kapcsolt a Sentient és miért. A Beállításokban kapcsolható be."
 }

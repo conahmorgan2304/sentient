@@ -2858,5 +2858,6 @@
  "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "Întreabă o boxă „where is the vacuum?” și auzi în ce cameră se află; o tabletă de perete cu casa 3D merge și ea acolo.",
  "Fence round this garden": "Gard în jurul acestei grădini",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "Casa 3D: gardul automat al unei grădini poate fi oprit din Editarea planului casei.",
- "Ask what was on a shared calendar yesterday or earlier.": "Întreabă ce era ieri sau mai demult într-un calendar partajat."
+ "Ask what was on a shared calendar yesterday or earlier.": "Întreabă ce era ieri sau mai demult într-un calendar partajat.",
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Activitatea din Home Assistant poate arăta ce a schimbat Sentient și de ce. Se pornește din Setări."
 }

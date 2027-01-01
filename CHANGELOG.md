@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.53.0
+
+- **Sentient named in Activity** (#656, off until you switch it on, Settings, Memory & learning, Advanced): when Sentient changes a device by itself or from its own routines, Home Assistant's Activity gets a line such as "Sentient changed Porch: motion lights". It is written only once the device has changed. What a person or their own automation did is never named as Sentient, and no account or permission changes. The reason is in English.
+
 ## 2.52.0
 
 - **3D house, gardens without the automatic fence** (#654): each garden has a **Fence round this garden** tick in Edit house layout, on by default. Untick it for an open boundary or your own walls and fences. Only the drawn posts and rails go: the garden, its outline, retaining walls, fences you placed, gates and their sensors stay. A fence between two gardens goes when both are unticked.

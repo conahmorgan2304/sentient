@@ -2858,5 +2858,6 @@
  "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "ถามลำโพงว่า “where is the vacuum?” เพื่อฟังว่าอยู่ห้องไหน แท็บเล็ตติดผนังที่แสดงบ้าน 3 มิติก็จะไปที่นั่นด้วย",
  "Fence round this garden": "รั้วรอบสวนนี้",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "บ้าน 3 มิติ: ปิดรั้วอัตโนมัติของสวนได้ในการแก้ไขผังบ้าน",
- "Ask what was on a shared calendar yesterday or earlier.": "ถามได้ว่าปฏิทินที่แชร์ไว้มีอะไรเมื่อวานหรือก่อนหน้านั้น"
+ "Ask what was on a shared calendar yesterday or earlier.": "ถามได้ว่าปฏิทินที่แชร์ไว้มีอะไรเมื่อวานหรือก่อนหน้านั้น",
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "กิจกรรมของ Home Assistant บอกได้ว่า Sentient เปลี่ยนอะไรและเพราะอะไร เปิดใช้ในการตั้งค่า"
 }
