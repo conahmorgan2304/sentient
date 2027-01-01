@@ -2015,7 +2015,7 @@
     },
     "ai_unreachable": {
       "title": "Sentient se nemůže spojit se svou AI",
-      "description": "Posledních několik požadavků na AI, kterou Sentient používá, selhalo. Sentient dál odpovídá, co může z domu, a všímání zůstává potichu, dokud AI znovu neodpoví. Zkontrolujte entitu AI úloh a konverzačního agenta zvolené v nastavení Sentientu a integraci poskytovatele. Toto upozornění samo zmizí po příštím úspěšném požadavku.\n\nPoslední chyba: {job}, dotaz na {task}: `{error}`"
+      "description": "Posledních několik požadavků na AI, kterou Sentient používá, selhalo. Sentient dál odpovídá, co může z domu, a všímání zůstává potichu, dokud AI znovu neodpoví. Zkontrolujte entitu AI úloh a konverzačního agenta zvolené v nastavení Sentientu a integraci poskytovatele. Toto upozornění samo zmizí po příštím úspěšném požadavku.\n\nPoslední chyba: {job}, dotaz na {task}. Chyba je v protokolu Home Assistantu."
     }
   }
 }

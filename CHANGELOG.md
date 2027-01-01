@@ -3,7 +3,7 @@
 ## 2.54.1
 
 - **Recipes from a photo or file:** Home Assistant refused Sentient's request before it reached the AI, so these could not be read at all. They can now.
-- **"Sentient can't reach its AI":** the repair and the Home Assistant log (one warning per outage) now give the job, the AI Task and the error, with keys and passwords removed. A camera picture or file that Home Assistant couldn't fetch, and a request it refused before asking any AI, no longer count towards it.
+- **"Sentient can't reach its AI":** the repair now names the job and the AI Task, and the Home Assistant log gets the error as a warning, once per outage, with keys and passwords removed. Before, it was only logged at debug level. A camera picture or file that Home Assistant couldn't fetch, and a request it refused before asking any AI, no longer count towards it.
 
 ## 2.53.0
 

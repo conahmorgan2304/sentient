@@ -2015,7 +2015,7 @@
     },
     "ai_unreachable": {
       "title": "Sentient ei tavoita tekoälyään",
-      "description": "Viimeisimmät pyynnöt Sentientin käyttämälle tekoälylle ovat epäonnistuneet. Sentient vastaa yhä siihen, mihin pystyy kodin tiedoista, ja huomiointi pysyy hiljaa, kunnes tekoäly vastaa taas. Tarkista Sentientin asetuksissa valittu tekoälytehtäväentiteetti ja keskusteluagentti sekä palveluntarjoajan integraatio. Ilmoitus poistuu itsestään seuraavan onnistuneen pyynnön jälkeen.\n\nViimeisin virhe: {job}, kysyttiin kohteelta {task}: `{error}`"
+      "description": "Viimeisimmät pyynnöt Sentientin käyttämälle tekoälylle ovat epäonnistuneet. Sentient vastaa yhä siihen, mihin pystyy kodin tiedoista, ja huomiointi pysyy hiljaa, kunnes tekoäly vastaa taas. Tarkista Sentientin asetuksissa valittu tekoälytehtäväentiteetti ja keskusteluagentti sekä palveluntarjoajan integraatio. Ilmoitus poistuu itsestään seuraavan onnistuneen pyynnön jälkeen.\n\nViimeisin virhe: {job}, kysyttiin kohteelta {task}. Virhe on Home Assistantin lokissa."
     }
   }
 }

@@ -2015,7 +2015,7 @@
     },
     "ai_unreachable": {
       "title": "O Sentient não consegue chegar à IA",
-      "description": "Os últimos pedidos à IA que o Sentient usa falharam. O Sentient continua a responder ao que pode a partir da casa, e as observações ficam em silêncio até a IA voltar a responder. Verifique a entidade de tarefas de IA e o agente de conversação escolhidos nas definições do Sentient e a integração do fornecedor. Este aviso desaparece sozinho no próximo pedido bem-sucedido.\n\nÚltima falha: {job}, a perguntar a {task}: `{error}`"
+      "description": "Os últimos pedidos à IA que o Sentient usa falharam. O Sentient continua a responder ao que pode a partir da casa, e as observações ficam em silêncio até a IA voltar a responder. Verifique a entidade de tarefas de IA e o agente de conversação escolhidos nas definições do Sentient e a integração do fornecedor. Este aviso desaparece sozinho no próximo pedido bem-sucedido.\n\nÚltima falha: {job}, a perguntar a {task}. O erro está no registo do Home Assistant."
     }
   }
 }

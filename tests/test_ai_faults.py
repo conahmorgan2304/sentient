@@ -92,10 +92,10 @@ async def test_the_repair_and_the_log_say_what_failed(hass: HomeAssistant, caplo
             await rt.ai.async_call({"task_name": "Sentient: briefing", "instructions": f"Write {number}"})
     details = _issue(hass).translation_placeholders
     assert details["job"] == "Sentient: briefing" and details["task"] == ENTITY
-    assert "Incorrect API key provided" in details["error"]
+    assert set(details) == {"job", "task"}  # the provider's words stay out of the repair
     warnings = [r.getMessage() for r in caplog.records if r.levelno == logging.WARNING and r.name == "custom_components.sentient.ai"]
     assert len(warnings) == 1 and "Incorrect API key provided" in warnings[0] and ENTITY in warnings[0]
-    for text in (details["error"], warnings[0], rt.ai.last_error):
+    for text in (warnings[0], rt.ai.last_error):
         assert "sk-proj" not in text and "topsecret" not in text and "`" not in text
 
 
@@ -112,5 +112,4 @@ async def test_the_details_come_back_after_a_restart(hass: HomeAssistant) -> Non
     with patch.object(rt.ai._store, "async_load", AsyncMock(return_value=saved)):
         rt.ai.fails_in_row, rt.ai.last_error, rt.ai.last_job, rt.ai.last_entity = 0, None, None, None
         await rt.ai.async_start()
-    assert _issue(hass).translation_placeholders == {
-        "job": "Sentient: briefing", "task": ENTITY, "error": "Insufficient funds for OpenAI"}
+    assert _issue(hass).translation_placeholders == {"job": "Sentient: briefing", "task": ENTITY}

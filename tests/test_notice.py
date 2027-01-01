@@ -270,7 +270,8 @@ async def test_ai_outage_shows_a_repair_and_clears_it_on_the_first_success(hass:
         assert issues.async_get_issue(DOMAIN, ISSUE_UNREACHABLE) is None, n
         gate.failed(RuntimeError("provider said: secret detail 123"))
     issue = issues.async_get_issue(DOMAIN, ISSUE_UNREACHABLE)
-    assert issue is not None and issue.translation_key == ISSUE_UNREACHABLE and not issue.translation_placeholders
+    assert issue is not None and issue.translation_key == ISSUE_UNREACHABLE
+    assert "secret detail" not in str(issue.translation_placeholders)  # no provider text in the repair
     gate.ok()
     assert issues.async_get_issue(DOMAIN, ISSUE_UNREACHABLE) is None
     for _ in range(FAILING_AFTER):

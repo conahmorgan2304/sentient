@@ -2015,7 +2015,7 @@
     },
     "ai_unreachable": {
       "title": "Sentient yapay zekâsına ulaşamıyor",
-      "description": "Sentient'ın kullandığı yapay zekâya yapılan son istekler başarısız oldu. Sentient evden yanıtlayabildiklerini yanıtlamaya devam ediyor; fark etme ise yapay zekâ yeniden yanıt verene kadar sessiz kalıyor. Sentient ayarlarında seçilen yapay zekâ görev varlığını ve konuşma aracısını, ayrıca sağlayıcının kendi entegrasyonunu kontrol edin. Bu bildirim bir sonraki başarılı istekte kendiliğinden kalkar.\n\nSon hata: {job}, sorulan {task}: `{error}`"
+      "description": "Sentient'ın kullandığı yapay zekâya yapılan son istekler başarısız oldu. Sentient evden yanıtlayabildiklerini yanıtlamaya devam ediyor; fark etme ise yapay zekâ yeniden yanıt verene kadar sessiz kalıyor. Sentient ayarlarında seçilen yapay zekâ görev varlığını ve konuşma aracısını, ayrıca sağlayıcının kendi entegrasyonunu kontrol edin. Bu bildirim bir sonraki başarılı istekte kendiliğinden kalkar.\n\nSon hata: {job}, sorulan {task}. Hata, Home Assistant günlüğünde."
     }
   }
 }

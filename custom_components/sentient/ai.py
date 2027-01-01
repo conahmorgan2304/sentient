@@ -128,6 +128,7 @@ class AIGate:
         self.recovery_listeners: list = []  # called with when the outage began, on the first success after failures
         self.last_error: str | None = None
         self.last_job: str | None = None  # which job failed last, and the AI it asked
+        self._warned = False  # whether this run of failures has been logged as a warning
         self.last_entity: str | None = None
         self.last_error_at: str | None = None
         self.last_ok_at: str | None = None
@@ -472,7 +473,7 @@ class AIGate:
                 self._save()
 
     def reset_provider_health(self):
-        self.fails_in_row = 0
+        self.fails_in_row, self._warned = 0, False
         self.outage_started = None
         self.last_error = self.last_error_at = self.last_ok_at = self.last_job = self.last_entity = None
         self._save()
@@ -1017,22 +1018,23 @@ class AIGate:
         self.last_error = _safe_error(str(err) or type(err).__name__)
         self.last_error_at = dt_util.utcnow().isoformat()
         self.last_job, self.last_entity = job, entity
-        # Once per outage where people look; the rest only when debugging.
-        _LOGGER.log(logging.WARNING if self.fails_in_row == FAILING_AFTER else logging.DEBUG,
+        # Once per outage (and again after a restart) where people look; the rest only when debugging.
+        warn = self.failing and not self._warned
+        self._warned = self._warned or warn
+        _LOGGER.log(logging.WARNING if warn else logging.DEBUG,
                     "Sentient AI call failed (%s in a row), job %s, asking %s: %s", self.fails_in_row,
                     job or "unnamed", entity or "Home Assistant's preferred AI Task", self.last_error)
         self._save()
         self._repair()
 
     def _repair(self) -> None:
-        """Show the outage where Home Assistant users look: Settings → Repairs, with what failed (keys removed)."""
+        """Show the outage where Home Assistant users look: Settings → Repairs, naming the job and the AI. No provider detail in the text."""
         try:
             if self.failing:
                 ir.async_create_issue(self.hass, DOMAIN, ISSUE_UNREACHABLE, is_fixable=False, is_persistent=False,
                                       severity=ir.IssueSeverity.WARNING, translation_key=ISSUE_UNREACHABLE,
                                       translation_placeholders={"job": self.last_job or "-",
-                                                                "task": self.last_entity or "-",
-                                                                "error": self.last_error or "-"})
+                                                                "task": self.last_entity or "-"})
             else:
                 ir.async_delete_issue(self.hass, DOMAIN, ISSUE_UNREACHABLE)
         except Exception as err:  # noqa: BLE001 - the notice is a courtesy; the AI meter still shows it
@@ -1051,7 +1053,7 @@ class AIGate:
         if ACTIVE.get():
             return
         was_down, started = self.fails_in_row > 0, self.outage_started
-        self.fails_in_row = 0
+        self.fails_in_row, self._warned = 0, False
         self.outage_started = None
         self.last_ok_at = dt_util.utcnow().isoformat()
         self._save()

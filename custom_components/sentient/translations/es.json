@@ -2015,7 +2015,7 @@
     },
     "ai_unreachable": {
       "title": "Sentient no puede conectar con su IA",
-      "description": "Las últimas solicitudes a la IA que usa Sentient han fallado. Sentient sigue respondiendo lo que puede desde la casa, y la observación se queda en silencio hasta que la IA vuelva a responder. Revisa la entidad de tareas de IA y el agente de conversación elegidos en los ajustes de Sentient, y la integración del proveedor. Este aviso desaparece solo con la siguiente solicitud correcta.\n\nÚltimo fallo: {job}, preguntando a {task}: `{error}`"
+      "description": "Las últimas solicitudes a la IA que usa Sentient han fallado. Sentient sigue respondiendo lo que puede desde la casa, y la observación se queda en silencio hasta que la IA vuelva a responder. Revisa la entidad de tareas de IA y el agente de conversación elegidos en los ajustes de Sentient, y la integración del proveedor. Este aviso desaparece solo con la siguiente solicitud correcta.\n\nÚltimo fallo: {job}, preguntando a {task}. El error está en el registro de Home Assistant."
     }
   }
 }
