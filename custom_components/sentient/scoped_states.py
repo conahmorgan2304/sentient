@@ -16,6 +16,7 @@ from .door_history import WRAPPERS
 from .entity_names import text_aliases
 from .evidence import current_report, sensitive_reading, visible_for_monitoring
 from .presence import area_of
+from .reliability import PARTLY_SEEN
 from .voice_locale import clean
 
 _QUESTION = re.compile(
@@ -260,7 +261,7 @@ def answer(hass, rt, q, readable, now) -> str:
         return f"I don't have usable {kind} readings {place.label} right now."
     matched, opposite = (on, off) if want in ("on", "open") else (off, on)
     other = {"on": "off", "off": "on", "open": "closed", "closed": "open"}[want]
-    caveat = " I can't verify all devices in that scope." if incomplete else ""
+    caveat = f" {PARTLY_SEEN}" if incomplete else ""
     if q.other == "all":
         if opposite:
             return (f"No. {_subject(len(opposite), kind).capitalize()} {place.label} "

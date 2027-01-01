@@ -2829,5 +2829,7 @@
  "In the 3D house, Enter and the send button now work for saying something in a room, pinning a note and asking Sentient, also when the house sits inside a custom dashboard card.": "3D 집에서 이제 방에 말하기, 메모 고정, Sentient에게 묻기를 Enter 키와 보내기 버튼으로 보낼 수 있습니다. 집이 사용자 지정 대시보드 카드 안에 있어도 작동합니다.",
  "Briefings and daily digests now stay with your usual AI when cheaper AI routing is on.": "더 저렴한 AI 라우팅이 켜져 있어도 브리핑과 일일 요약은 이제 평소 사용하는 AI가 맡습니다.",
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "슬로바키아어 음성에서는 보호된 기기 동작을 이제 슬로바키아어로 묻고 알려 주며, \"áno\" 또는 \"nie\"로 대답할 수 있습니다.",
- "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "음성 진단이 이제 느린 답변에 필요했던 도구를 보관하고, 아무것도 듣지 못한 실행을 나열합니다."
+ "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "음성 진단이 이제 느린 답변에 필요했던 도구를 보관하고, 아무것도 듣지 못한 실행을 나열합니다.",
+ "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "답만 하는 학습된 기술은 이제 정해진 말을 반복하지 않고 집의 상태에서 답을 알아내야 합니다.",
+ "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "기억을 일상적인 다른 표현으로도 찾을 수 있고, 확인하지 못한 부분을 알려 주는 집의 답변은 더 이상 미응답으로 세지 않습니다."
 }

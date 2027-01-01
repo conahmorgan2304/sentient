@@ -349,3 +349,15 @@ async def test_a_different_or_negated_fade_is_not_the_learned_request(hass: Home
     assert rt.skill_maker.already("please fade living room lamp")
     assert rt.skill_maker.already("fade the living room lamp until off over 10 minutes")
     assert rt.skill_maker.already("fade the living room lamp over 10 minutes until off")
+
+
+async def test_a_skill_that_only_answers_must_work_its_answer_out(hass: HomeAssistant):
+    """31 Dec: a skill was proposed that would answer "Is the bedroom window shut?" with fixed words."""
+    rt, _ = await _house(hass)
+    hass.states.async_set("binary_sensor.bedroom_window", "off", {"friendly_name": "Bedroom window"})
+    why = rt.skill_maker.problems(_skill(answer="Yes, the bedroom window is shut."))
+    assert why and "same whatever" in why
+    with pytest.raises(Problem, match="same whatever"):
+        await rt.skill_maker.async_try(_skill(answer="Yes, the bedroom window is shut."))
+    looked_up = "{{ 'Yes' if is_state('binary_sensor.bedroom_window', 'off') else 'No' }}."
+    assert rt.skill_maker.problems(_skill(answer=looked_up)) is None

@@ -2829,5 +2829,7 @@
  "In the 3D house, Enter and the send button now work for saying something in a room, pinning a note and asking Sentient, also when the house sits inside a custom dashboard card.": "在 3D 房屋中，現在可以用 Enter 鍵和傳送按鈕在房間播報、釘選便條及詢問 Sentient，即使房屋放在自訂儀表板卡片內也可以。",
  "Briefings and daily digests now stay with your usual AI when cheaper AI routing is on.": "開啟分流至較便宜的 AI 時，簡報和每日摘要現在仍由你常用的 AI 處理。",
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "使用斯洛伐克語語音時，受保護的裝置操作現在以斯洛伐克語詢問和回報，用 \"áno\" 或 \"nie\" 回答。",
- "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "語音診斷現在會記錄較慢的回答用到了哪些工具，並列出什麼都沒聽到的次數。"
+ "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "語音診斷現在會記錄較慢的回答用到了哪些工具，並列出什麼都沒聽到的次數。",
+ "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "只負責回答的已學技能現在必須根據家裡的實際狀態得出答案，而不是重複固定的話。",
+ "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "現在用其他日常說法也能找到記憶，家裡給出的說明哪些看不到的回答也不再算作未回答。"
 }

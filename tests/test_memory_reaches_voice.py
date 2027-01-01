@@ -538,3 +538,18 @@ async def test_memory_rarity_uses_only_the_speakers_authorised_corpus(hass, scop
         assert all(m.hits == 0 and m.used is None for m in noise)
     finally:
         voice_id.current_speaker.reset(token)
+
+
+@pytest.mark.parametrize("known,asked", [
+    ("The sofa is being collected on Friday.", "When are they taking the settee?"),
+    ("The washing machine leaks on a fast spin.", "Is there anything wrong with the washer?"),
+    ("The broadband renewal is due in March.", "When does the internet contract end?"),
+    ("The downstairs toilet flush sticks.", "What's up with the loo?"),
+    ("The holiday to Spain is booked for June.", "When is our vacation?"),
+])
+async def test_a_memory_is_found_when_asked_for_in_another_everyday_word(hass, known, asked):
+    store = MemoryStore(hass, "words")
+    for text in (known, "The bins go out on Tuesday night.", "The shed key hangs by the back door."):
+        store.add(text)
+    assert [m.text for m in store.matching(asked)] == [known]
+    assert store.search(asked, 3, count_hits=False)[0].text == known

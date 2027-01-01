@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.47.13
+
+- **Learned skills can't answer from memory:** a skill that only answers must now work its answer out from the house. One with fixed words (such as "Yes, the window is shut") is refused when it's worked out, when you approve it and when it runs, so it can't go on saying something that is no longer true.
+- **Other everyday words:** memories are now found when you say settee for sofa, washer for washing machine, internet for broadband, loo for toilet or vacation for holiday.
+- **Honest partial answers:** an answer Sentient looked up itself that adds "I can't verify all devices in that scope" is no longer logged as "Couldn't answer", so it isn't picked up overnight as something to learn.
+
 ## 2.47.12
 
 - **Finding slow and missed voice requests:** each timed speaker run now keeps the names of the tools the answer needed and how many times the AI was asked (never what was said, passed to a tool or returned). The detailed voice figures list the last day's slow answers and the runs that heard no words, with how long the microphone was open. Nothing changes in how Sentient listens or answers.
