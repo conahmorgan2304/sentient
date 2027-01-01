@@ -1,4 +1,5 @@
 {
+ "Noticing rechecks doors and windows before speaking, and memory check-ups skip AI when there is nothing new to review.": "बोलने से पहले निगरानी दरवाज़ों और खिड़कियों को फिर जाँचती है, और समीक्षा के लिए कुछ नया न होने पर स्मृति जाँच एआई का उपयोग नहीं करती।",
  "Named phone room lookups answer locally, and current house readings respect private rooms and entity access.": "नाम से पूछे गए फ़ोन के कमरे की जानकारी स्थानीय रूप से दी जाती है, और घर की मौजूदा रीडिंग निजी कमरों तथा इकाई की पहुँच का सम्मान करती हैं।",
  "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.": "खर्च की सीमा पूरी होने पर या प्रदाता के अधिक प्रतीक्षा करने को कहने पर Sentient अनावश्यक AI पुनः प्रयासों से बचता है।",
  "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "डिवाइस, खाते या अतिथि मोड बदलने पर 3D घर इतिहास और व्यक्तिगत जानकारी ताज़ा करता है।",

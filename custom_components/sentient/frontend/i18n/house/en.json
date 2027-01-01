@@ -1089,6 +1089,7 @@
  "Nothing in Home Assistant moves it yet, so the house only draws it.",
  "Nothing needs doing right now.",
  "Nothing worth mentioning.",
+ "Noticing rechecks doors and windows before speaking, and memory check-ups skip AI when there is nothing new to review.",
  "Now using {a}",
  "Numbers are said as words in other languages. Before the voice reads a reply or announcement, \"4,4°\", \"14:30\", \"40%\" and \"5-10\" are written out in that language (\"cztery przecinek cztery stopnia\"), with the right form after them in Polish, Czech, Russian and Ukrainian, so voices such as Piper no longer read out commas, colons and dashes. The AI is also asked to write numbers as words. New switch in Settings, Voice: \"Say numbers as words\", on by default. English, Chinese, Japanese and Korean are left as they are.",
  "Observed dispatches: {a}/{b} turns measured · {c} without a non-native agent or AI task",

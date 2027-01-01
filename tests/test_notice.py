@@ -1224,3 +1224,97 @@ async def test_guest_mode_discards_pre_guest_queue_and_does_not_collect_guest_ch
     assert not rt.noticer._pending
     result = await rt.noticer.async_notice("The washing machine finished its cycle", entity_id="sensor.washer")
     assert result["result"] == "spoken" and len(ai) == len(said) == 1
+
+
+@pytest.mark.parametrize("grouped", [False, True])
+async def test_contact_that_closes_during_batch_does_not_spend_or_speak(hass, freezer, grouped):
+    entry = await _setup(hass, grouped_noticing=grouped)
+    rt = entry.runtime_data
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    ai = _ai(hass, {"speak": True, "message": "The back door is open."})
+    attrs = {"friendly_name": "Back door", "device_class": "door"}
+    hass.states.async_set("binary_sensor.back_door", "off", attrs)
+    hass.states.async_set("binary_sensor.back_door", "on", attrs)
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(seconds=5))
+    hass.states.async_set("binary_sensor.back_door", "off", attrs)
+    await _settle(hass, freezer)
+    assert not ai and not said
+    assert not rt.noticer._said_about
+
+
+@pytest.mark.parametrize("outcome", ["off", "unavailable", "removed"])
+async def test_contact_changing_while_model_decides_cannot_speak_or_teach(hass, freezer, outcome):
+    entry = await _setup(hass, grouped_noticing=True)
+    rt = entry.runtime_data
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    attrs = {"friendly_name": "Back door", "device_class": "door"}
+    hass.states.async_set("binary_sensor.back_door", "off", attrs)
+    calls = []
+
+    async def generate(call):
+        calls.append(call)
+        if outcome == "removed":
+            hass.states.async_remove("binary_sensor.back_door")
+        else:
+            hass.states.async_set("binary_sensor.back_door", outcome, attrs)
+        return {"data": {"speak": True, "message": "The back door is open."}}
+
+    hass.services.async_register("ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY)
+    hass.states.async_set("binary_sensor.back_door", "on", attrs)
+    await _settle(hass, freezer)
+    assert len(calls) == 1 and not said
+    assert not rt.noticer._said_about and not rt.brain._remarks
+
+
+async def test_stale_contact_does_not_discard_unrelated_completion(hass, freezer):
+    entry = await _setup(hass, grouped_noticing=True)
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    calls = _ai(hass, {"speak": True, "message": "The washing machine has finished."})
+    attrs = {"friendly_name": "Back door", "device_class": "door"}
+    hass.states.async_set("binary_sensor.back_door", "off", attrs)
+    hass.states.async_set("binary_sensor.back_door", "on", attrs)
+    hass.states.async_set("sensor.washer", "finished", {"friendly_name": "Washing machine"})
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(seconds=5))
+    hass.states.async_set("binary_sensor.back_door", "off", attrs)
+    await _settle(hass, freezer)
+    assert len(calls) == len(said) == 1
+    assert "Back door changed" not in calls[0].data["instructions"]
+    record = entry.runtime_data.noticer.decisions[0]
+    assert record["attributed_entities"] == ["sensor.washer"]
+
+
+@pytest.mark.parametrize("primary_speaks,candidate_choice", [(True,"report"), (True,"quiet"), (False,"quiet")])
+async def test_current_contact_uses_closed_local_shadow_without_speaking_twice(hass, freezer, primary_speaks, candidate_choice):
+    from unittest.mock import AsyncMock, patch
+    from tests.test_background_fixtures import register_local
+
+    entry = await _setup(hass, grouped_noticing=True)
+    rt = entry.runtime_data
+    register_local(hass,rt,model="granite4.1:3b")
+    rt.ai.refresh_provider_identities()
+    calls = []
+    said = async_mock_service(hass, "assist_satellite", "announce")
+
+    async def service(data):
+        calls.append(data)
+        if data["entity_id"] == "ai_task.main":
+            return {"data":{"speak":primary_speaks,"message":"The back door is open." if primary_speaks else "", "question":False}}
+        assert data["entity_id"] == "ai_task.local"
+        assert data["structure"]["choice"]["selector"]["select"]["options"] == ["quiet","report"]
+        return {"data":{"choice":candidate_choice}}
+
+    attrs = {"friendly_name":"Back door","device_class":"door"}
+    hass.states.async_set("binary_sensor.back_door","off",attrs)
+    with patch.object(rt.ai,"_async_service",AsyncMock(side_effect=service)):
+        hass.states.async_set("binary_sensor.back_door","on",attrs)
+        await _settle(hass,freezer)
+        await hass.async_block_till_done(wait_background_tasks=True)
+    assert len(calls) == 2
+    assert len(said) == int(primary_speaks)
+    assert rt.ai.counts["noticing"] == 1
+    trial = rt.ai.background_trial.report()
+    row = next(r for r in trial["jobs"] if r["job"] == "worth saying?")
+    assert row["samples"] == 1 and row["agreed"] == int(primary_speaks == (candidate_choice == "report"))
+    assert not trial["serving"]

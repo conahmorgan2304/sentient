@@ -1,4 +1,5 @@
 {
+ "Noticing rechecks doors and windows before speaking, and memory check-ups skip AI when there is nothing new to review.": "מערכת ההבחנה בודקת שוב דלתות וחלונות לפני דיבור, ובדיקות הזיכרון מדלגות על הבינה המלאכותית כשאין דבר חדש לסקור.",
  "Named phone room lookups answer locally, and current house readings respect private rooms and entity access.": "שאלות על החדר שבו נמצא טלפון מזוהה נענות באופן מקומי, ונתוני הבית העדכניים מכבדים חדרים פרטיים והרשאות גישה לישויות.",
  "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.": "Sentient נמנע מניסיונות AI חוזרים מיותרים כאשר תקרת ההוצאות מוצתה או כשהספק מבקש להמתין יותר.",
  "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "בית התלת־ממד מרענן את ההיסטוריה והפרטים האישיים כאשר המכשירים, החשבונות או מצב האורח משתנים.",

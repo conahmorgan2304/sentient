@@ -63,3 +63,21 @@ def test_completion_choice_cannot_select_start_or_invent_speech():
     assert local_completion_shape([start], None, "", "en") is None
     assert local_completion_shape([start, done], topics, "", "fr") is None
     assert local_completion_shape([done, Change("binary_sensor.door", "Door", "Kitchen", "off", "on", "", now)], None, "", "en") is None
+
+
+def test_contact_choice_only_compares_a_literal_current_reference():
+    from custom_components.sentient.notice import local_contact_shape, notice_task
+    now = datetime.now(UTC)
+    door = Change("binary_sensor.door", "Back door", "Kitchen", "off", "on", "", now, contact=True)
+    shape = local_contact_shape([door], "No recent remarks.", "en", {"speak": True, "message": "The back door's open."})
+    assert len(shape.instructions) < len(notice_task([door], None, "No recent remarks.", "", "en")["instructions"])
+    assert shape.structure["choice"]["selector"]["select"]["options"] == ["quiet", "report"]
+    assert shape.decode({"choice": "report"}) == {"speak": True, "message": "Back door is open.", "question": False}
+    assert shape.decode({"choice": "quiet"}) == {"speak": False, "message": "", "question": False}
+    assert shape.decode({"choice": "closed"}) is None
+    assert shape.decode({"choice": "report", "message": "I opened the door"}) is None
+    assert local_contact_shape([door], "", "en", {"speak": False}) is not None
+    assert local_contact_shape([door], "", "en", {"speak": True, "message": "The back door is closed."}) is None
+    assert local_contact_shape([door], "", "en", {"speak": True, "message": "The back door is open. Shall I close it?", "question": True}) is None
+    assert local_contact_shape([door], "", "en", {"speak": False, "message": "It's open"}) is None
+    assert local_contact_shape([door], "", "fr", {"speak": False}) is None

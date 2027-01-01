@@ -80,6 +80,7 @@ class Change:
     unit: str
     when: datetime
     note: str = ""  # something the reading alone doesn't say, for whoever words it
+    contact: bool = False  # collected from a known opening-class binary sensor
 
     def describe(self) -> str:
         where = f" ({self.area})" if self.area else ""
@@ -446,6 +447,54 @@ def local_completion_shape(changes, topics, context, language):
     return LocalShape(instructions, structure, decode)
 
 
+def local_contact_shape(changes, context, language, reference):
+    """A small read-only comparison for a single, current contact decision.
+
+    Only the same two decisions as a verified literal primary result are
+    comparable. Custom questions, mixed topics, other languages and
+    unsupported free-form replies keep the existing comparison path.
+    """
+    from .local_shapes import LocalShape
+    from .voice_locale import clean
+
+    if (language or "en").lower().split("-")[0] != "en" or len(changes) != 1:
+        return None
+    change = changes[0]
+    if (isinstance(change, Told) or not change.contact or change.old not in {"on", "off"}
+            or change.new not in {"on", "off"} or change.old == change.new):
+        return None
+    status = "open" if change.new == "on" else "closed"
+    name = change.name.strip()
+    if not name or len(name) > 100 or not isinstance(reference, dict):
+        return None
+    wording = clean(name)
+    names = {wording, wording.removeprefix("the "), f"the {wording.removeprefix('the ')}"}
+    literal = {f"{n}{verb} {qualifier}{status}" for n in names for verb in (" is", "'s")
+               for qualifier in ("", "now ")}
+    if not explicit_quiet(reference):
+        if (reference.get("speak") is not True or reference.get("question") not in (None, False)
+                or reference.get("topic_id") not in (None, "")
+                or not isinstance(reference.get("message"), str) or reference["message"].rstrip().endswith("?")
+                or clean(reference["message"]) not in literal):
+            return None
+
+    text = f"{name} is {status}."
+    instructions = (context + f"\n\nCurrent reported contact transition: {change.describe()}."
+                    + f"\nThe current report is {status}. Choose report if this exact change is worth mentioning "
+                    "under the house rules and recent remarks, or quiet otherwise. "
+                    "Do not infer other changes, ask questions or take action.")
+    structure = {"choice": {"description": "Report this exact contact state or stay quiet", "required": True,
+                            "selector": {"select": {"options": ["quiet", "report"]}}}}
+
+    def decode(value):
+        if not isinstance(value, dict) or set(value) != {"choice"} or value["choice"] not in ("quiet", "report"):
+            return None
+        speak = value["choice"] == "report"
+        return {"speak": speak, "message": text if speak else "", "question": False}
+
+    return LocalShape(instructions, structure, decode)
+
+
 def notice_task(changes, topics, context, switchables, language):
     """Shared task contract for the live background decision and local lab."""
     multi = topics is not None and len(topics) > 1
@@ -610,6 +659,8 @@ class Noticer:
         self._last_seen[new.entity_id] = now
         area_id = area_of(self.hass, new.entity_id)
         area = ar.async_get(self.hass).async_get_area(area_id) if area_id else None
+        from .security import OPEN_CLASSES
+
         self._pending.append(
             Change(
                 entity_id=new.entity_id,
@@ -621,6 +672,7 @@ class Noticer:
                 when=now,
                 note=(" (not a measurement: the device works this out from its fumes sensor, so speak of fumes in the "
                       "air, never of carbon dioxide)" if worked_out(self.hass, new.entity_id) else ""),
+                contact=new.domain == "binary_sensor" and new.attributes.get("device_class") in OPEN_CLASSES,
             )
         )
         if self._flush_unsub is None:
@@ -727,6 +779,22 @@ class Noticer:
         batch_id = uuid4().hex
         return {f"{batch_id}-{i}": group for i, group in enumerate(groups.values(), 1)}
 
+    def _contact_current(self, change: Change) -> bool:
+        """A proactive current-state remark needs the latest usable contact report.
+
+        It is not a history query. The actual transitions remain in the ledger;
+        explicit automation text and other kinds of events keep their old path.
+        """
+        if not change.contact or isinstance(change, Told):
+            return True
+        from .evidence import current_report
+        from .security import OPEN_CLASSES
+
+        state = self.hass.states.get(change.entity_id)
+        return (state is not None and state.state == change.new
+                and state.attributes.get("device_class") in OPEN_CLASSES
+                and current_report(state, dt_util.utcnow()))
+
     async def _async_decide(self, changes: list[Change]) -> dict[str, Any]:
         if self.speech.guest_mode:
             record = {"time": dt_util.now().isoformat(), "changes": [], "result": "skipped: guest_mode"}
@@ -757,6 +825,17 @@ class Noticer:
         if reason := self._free_rules():
             record["result"] = f"skipped: {reason}"
             return record
+        # An opening may have closed during the batching window, even when
+        # debouncing correctly skipped its second change. Don't buy an AI
+        # decision for news that is no longer current; keep unrelated changes.
+        current_changes = [c for c in changes if self._contact_current(c)]
+        if changes and not current_changes:
+            record["result"] = "skipped: contact no longer reports that state"
+            return record
+        if len(current_changes) != len(changes):
+            changes = current_changes
+            record["changes"] = [c.describe() for c in changes]
+            record["entities"] = sorted({c.entity_id for c in changes})
         if self._already_completed_while_queued(changes):
             record["result"] = "skipped: another remark has already said this"
             return record
@@ -816,6 +895,14 @@ class Noticer:
             selected_ids = {c.entity_id for c in selected}
             record["selected_entities"] = sorted(selected_ids)
             record["selected_change_indices"] = [i for i, c in enumerate(changes) if c.entity_id in selected_ids]
+        if not all(self._contact_current(c) for c in selected):
+            record["result"] = "cancelled: contact changed while deciding"
+            if grouped:
+                record["selected_entities"] = []
+                record.pop("selected_change_indices", None)
+            if self.brain is not None:
+                self.brain.gate_outcome(record, None)
+            return record
         if self.brain is not None:
             # A malformed answer, missing message, or contradictory quiet
             # choice is not evidence that the AI chose to stay quiet.
@@ -1008,13 +1095,19 @@ class Noticer:
 
             def current():
                 return (self.options is options and stamp == self._completion_stamp() and not self.speech.guest_mode
+                        and all(self._contact_current(c) for c in changes)
                         and timedelta(0) <= dt_util.utcnow() - started <=
                         timedelta(seconds=NO_RESULT_WATCHDOG_SECONDS))
 
             compact = local_completion_shape(changes, topics if multi else None, context,
                                              spoken_language(self.hass, self.options))
-            with evidence_check("worth saying?", check, current=current,
-                                local_shape=(lambda _prompt, _result: compact) if compact is not None else None):
+            def local_shape(_prompt, result):
+                # Single-contact comparisons use a closed current-state
+                # choice only when the actual primary reference is comparable.
+                return compact or local_contact_shape(changes, context,
+                    spoken_language(self.hass, self.options), result)
+
+            with evidence_check("worth saying?", check, current=current, local_shape=local_shape):
                 response = await async_generate(self.hass, data)
         else:
             response = await async_generate(self.hass, data)

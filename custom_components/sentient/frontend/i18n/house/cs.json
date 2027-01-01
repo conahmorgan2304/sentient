@@ -1,4 +1,5 @@
 {
+ "Noticing rechecks doors and windows before speaking, and memory check-ups skip AI when there is nothing new to review.": "Všímání si před promluvením znovu kontroluje dveře a okna a kontrola paměti vynechá AI, když není co nového posoudit.",
  "Named phone room lookups answer locally, and current house readings respect private rooms and entity access.": "Dotazy na místnost konkrétního telefonu se zodpovídají místně a aktuální údaje o domácnosti respektují soukromé místnosti a přístup k entitám.",
  "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.": "Sentient zbytečně neopakuje požadavky na AI, když je vyčerpán limit útraty nebo poskytovatel žádá delší čekání.",
  "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "3D dům obnovuje historii a osobní údaje při změně zařízení, účtů nebo režimu hosta.",
