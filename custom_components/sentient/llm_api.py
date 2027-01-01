@@ -3560,6 +3560,12 @@ class VisitorsTool(_Tool):
         rt = _runtime(hass)
         if rt is None:
             return {"error": "Sentient is not loaded"}
+        from .voice_id import private_history
+        from .conversation_quality import TURN
+
+        satellite = (TURN.get(None) or {}).get("history_satellite")
+        if private_history(rt, llm_context.device_id, satellite_id=satellite):
+            return {"error": "Household visitor history is private for this request."}
         found = {"logged_today": len(rt.visitors.today()), "visitors": rt.visitors.summary(10)}
         _beside(rt, "visitors", {}, found, llm_context)
         return found
@@ -4473,6 +4479,13 @@ class SentientAPI(llm.API):
             if rt0.security_events.on("security_event_feedback"):
                 tools.append(SecurityFeedbackTool())
         rt = _runtime(self.hass)
+        from .conversation_quality import TURN
+
+        satellite = (TURN.get(None) or {}).get("history_satellite")
+        if rt is not None and private_history(rt, llm_context.device_id, satellite_id=satellite):
+            # The visitor log cannot be read on this turn, so do not spend
+            # prompt tokens advertising it. The tool checks again at dispatch.
+            tools = [tool for tool in tools if tool.name != "sentient_visitors"]
         if rt is not None and llm_context.context and llm_context.context.user_id:
             from .personal_tools import (
                 EditAutomationTool, FindPhoneTool, PersonalMemoryTool, ReviewAutomationTool, SharedMemoryTool,
@@ -4496,7 +4509,6 @@ class SentientAPI(llm.API):
         compact_context = False
         if rt is not None and rt.options.get("focused_tools") and getattr(rt, "focus", None) is not None:
             from .focus import compact_chat_context, current_request, standalone_small_chat
-            from .conversation_quality import TURN
             from .sessions import current_session
 
             available = {t.name for t in tools}
@@ -4534,7 +4546,7 @@ class SentientAPI(llm.API):
         from .sessions import current_session
 
         context_line = ''
-        private = rt is not None and private_history(rt, llm_context.device_id)
+        private = rt is not None and private_history(rt, llm_context.device_id, satellite_id=satellite)
         # A self-contained joke or spelling question needs no live device
         # snapshot. Retain the other standing, personal, moment/health and
         # due-follow-up context; every normal request still gets its readings.
@@ -4564,8 +4576,6 @@ class SentientAPI(llm.API):
         readable = await _entity_read_permission(self.hass, llm_context.context)
         prompt = self._prompt(llm_context, conversation_id, readable=readable,
                               offered={t.name for t in tools}) + context_line
-        from .conversation_quality import TURN
-
         measure_opening = (rt is not None and rt.options.get(CONF_PROMPT_CACHE_ORDER, True)
                            and rt.options.get(CONF_VOICE_TIMING_DIAGNOSTICS)
                            and not rt.speech.guest_mode)
@@ -4600,6 +4610,7 @@ class SentientAPI(llm.API):
 
         from .focus import current_request
         from .voice_id import private_history
+        from .conversation_quality import TURN
 
         persona = opts.get(CONF_PERSONA) or DEFAULT_PERSONA
         lines = [
@@ -4818,7 +4829,8 @@ class SentientAPI(llm.API):
                          + names(self.hass, never) + ". You may still report on them.")
         tail = len(lines)  # from here on everything follows the request, the room or the moment, unless fixed()
         room = self._room_of_device(llm_context.device_id)
-        private = private_history(rt, llm_context.device_id)
+        satellite = (TURN.get(None) or {}).get("history_satellite")
+        private = private_history(rt, llm_context.device_id, satellite_id=satellite)
         asked = current_request.get() or self._asked()
         if re.search(r"\b(?:game of|a (?:quick |little )?game|quiz me|a quiz|riddles?|twenty questions|20 questions)\b", asked or "", re.I):
             lines.append("If someone asks to play a game (twenty questions, a quiz, a riddle), start it straight away and end "
@@ -4987,8 +4999,6 @@ class SentientAPI(llm.API):
         if not (private or camera or schedule) and getattr(rt, "tastes", None) is not None and (
                 usual_levels := rt.tastes.prompt_line(asked, room)):
             lines.append(usual_levels)
-        from .conversation_quality import TURN
-
         if (TURN.get(None) or {}).get("overheard"):
             from .mishear import OVERHEARD_LINE
 
@@ -5129,7 +5139,7 @@ class SentientAPI(llm.API):
                 fixed(len(lines) - 1)
         if problems := rt.health.describe():
             lines.append("House health problems right now: " + "; ".join(problems[:6]) + ".")
-        if not private and (visits := rt.visitors.today()):
+        if not private and has("sentient_visitors") and (visits := rt.visitors.today()):
             lines.append(f"Visitors to the door today: {len(visits)}. Use sentient_visitors for details.")
         watches = [w for w in rt.watches.watches if w.kind != "sequence"]
         if watches and not private:

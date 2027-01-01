@@ -91,28 +91,59 @@ export function createHouse(app) {
   let pretend = null;   // a routine being tried: {row, states}. The house shows it; nothing real changes
 
   /* ---------- The last day, from Home Assistant's history ---------- */
-  let past = null, pastAt = 0, pastLoading = false;
+  let past = null, pastAt = 0, pastLoading = false, pastKey, pastRequest = null;
   let minded = new Set();   // every entity this view shows: anything else changing draws nothing
   const roomStatusLamps = (room) => lampsIn(room).filter((lamp) => !list(home.room_status_excluded).includes(lamp.id));
   const watched = () => [...stock.lamps, ...stock.things, ...stock.contacts, ...stock.motion].map((row) => row.id).concat(home.openings.map((opening) => opening.cover).filter(Boolean))
     .concat(mains.flatMap((room) => room.temps).filter((id) => id.startsWith("sensor.")), list(profile().weather).slice(0, 1), works.map((work) => work.id), wants("replay") ? home.cameras.map((camera) => personSensor(camera.id)) : []);
+  // A cache belongs to the current entity set and signed-in user, never to a
+  // previous layout or a request that was made before Guest mode.
+  const historyScope = () => {
+    if (forGuests()) return {ids:[], key:null};
+    const ids = [...new Set(watched())].sort();
+    return {ids, key:JSON.stringify([hass().user?.id ?? null, hass().user?.is_admin === true, ids])};
+  };
+  function syncPast() {
+    const scope = historyScope();
+    if (scope.key === pastKey) return scope;
+    const previouslySet = pastKey !== undefined;
+    pastKey = scope.key;
+    past = null; pastAt = 0; pastLoading = false; pastRequest = null;
+    visits = []; visitsAt = 0;
+    if (scope.key === null) { t = NOW; dayAt = null; choosing = false; }
+    if (previouslySet) trace();
+    return scope;
+  }
   async function loadPast() {
-    if (pastLoading || !showing || Date.now() - pastAt < 30 * MINUTE) return;
+    if (!showing || gone || !home) return;
+    const {ids:entity_ids, key} = syncPast();
+    if (key === null || pastLoading || Date.now() - pastAt < 30 * MINUTE) return;
+    const request = pastRequest = {};
     pastLoading = true;
     try {
-      const entity_ids = [...new Set(watched())];
       const rows = entity_ids.length ? await hass().callWS({type:"history/history_during_period", start_time:new Date(Date.now() - NOW * MINUTE).toISOString(), entity_ids, minimal_response:true, no_attributes:true, significant_changes_only:false}) : {};
-      past = Object.fromEntries(Object.entries(rows || {}).map(([id, changes]) => [id, list(changes).map((row) => [(row.lu ?? row.lc ?? 0) * 1000, row.s])]));
+      if (pastRequest !== request || !showing || gone || historyScope().key !== key) return;
+      past = Object.fromEntries(entity_ids.filter((id) => Object.hasOwn(rows || {}, id)).map((id) => [id, list(rows[id]).map((row) => [(row.lu ?? row.lc ?? 0) * 1000, row.s])]));
       for (const [id, changes] of Object.entries(past)) {   // what the recorder hasn't written down yet
         const state = states()[id];
         const at = Date.parse(state?.last_changed);
         if (state && changes.length && at > changes.at(-1)[0] && changes.at(-1)[1] !== state.state) changes.push([at, state.state]);
       }
-    } catch { past ??= null; }   // no recorder, or not allowed: the view stays live only
-    pastAt = Date.now();
-    pastLoading = false;
-    if (gone) return;
-    trace(); layout(); paint();
+    } catch { /* no recorder, or not allowed: the view stays live only */ }
+    finally {
+      if (pastRequest === request) {
+        pastRequest = null; pastLoading = false;
+        if (showing && !gone && historyScope().key === key) {
+          pastAt = Date.now(); visitsAt = 0;
+          trace(); layout(); paint();
+        }
+      }
+    }
+  }
+  function refreshPast() {
+    const before = pastKey;
+    const {key} = syncPast();
+    if (before !== undefined && before !== key && key !== null) void loadPast();
   }
   // the change that was in force at minute m: [when, state]
   const changeAt = (id, m) => {
@@ -327,18 +358,21 @@ export function createHouse(app) {
   };
   // The Energy page report is recorded energy, not the instantaneous device watts below.
   // Read only while this admin view is visible, at the same cadence as the Energy page.
-  let daily = null, dailyAt = 0, dailyDay = "", dailyBusy = false;
+  let daily = null, dailyAt = 0, dailyKey, dailyRequest = null;
+  const energyScope = () => guests() || hass().user?.is_admin !== true ? null
+    : JSON.stringify([viewScope(), new Date().toLocaleDateString("en-CA", {timeZone:hass().config?.time_zone || "UTC"})]);
   const energyForView = () => {
+    const key = energyScope();
+    if (key !== dailyKey) { dailyKey = key; daily = null; dailyAt = 0; dailyRequest = null; }
     if (!showing || !live() || !wants("power") || guests() || hass().user?.is_admin !== true) return;
-    const day = new Date().toLocaleDateString("en-CA", {timeZone:hass().config?.time_zone || "UTC"});
-    if (day !== dailyDay) { dailyDay = day; daily = null; dailyAt = 0; }
-    if (dailyBusy || Date.now() - dailyAt < 10 * MINUTE) return;
-    dailyAt = Date.now(); dailyBusy = true;
+    if (dailyRequest || Date.now() - dailyAt < 10 * MINUTE) return;
+    dailyAt = Date.now();
+    const request = dailyRequest = {};
+    const current = () => showing && !gone && dailyRequest === request && energyScope() === key;
     Promise.resolve(hass().callWS({type:"sentient/energy"})).then((result) => {
-      if (day === dailyDay) daily = result;
-    }, () => { daily = null; }).finally(() => {
-      dailyBusy = false;
-      if (showing && !gone) paint();
+      if (current()) daily = result;
+    }, () => { if (current()) daily = null; }).finally(() => {
+      if (current()) { dailyRequest = null; paint(); }
     });
   };
   const amount = (w) => w < 999.5 ? `${Math.round(w)} W` : `${number(w / 1000, w < 9950 ? 1 : 0)} kW`;
@@ -538,16 +572,29 @@ export function createHouse(app) {
   const sunlit = () => sunNow.strong > .2 && sunDir?.done ? mains.filter((room) => !room.out && FL[room.f].sunny(room.id)) : [];
 
   /* ---------- What Sentient remembers, in the room it is about ---------- */
-  let known = [], knownAt = 0;
+  let known = [], knownAt = 0, knownKey, knownRequest = null, knownEpoch = {};
+  function syncKnown() {
+    const key = viewScope();
+    if (knownKey === key) return false;
+    knownKey = key;
+    known = []; memories = []; star = null; knownAt = 0; knownRequest = null; knownEpoch = {};
+    return true;
+  }
   async function loadKnown() {
-    if (Date.now() - knownAt < 2 * MINUTE) return;
+    syncKnown();
+    if (!showing || gone || guests() || knownRequest || Date.now() - knownAt < 2 * MINUTE) return;
     knownAt = Date.now();
+    const key = knownKey, request = knownRequest = {};
+    const current = () => showing && !gone && knownRequest === request && viewScope() === key;
     try {
       const {items} = await hass().callWS({type:"sentient/memories"});
-      if (gone) return;
+      if (!current()) return;
       known = list(items).filter((item) => item.text && !item.owner);   // a note about one person isn't put on a wall
-      settleKnown(); paint();
-    } catch { /* not allowed for this person, or not set up: the view says there is nothing to show */ }
+    } catch {
+      if (current()) known = [];  // not allowed or not set up
+    } finally {
+      if (current()) { knownRequest = null; settleKnown(); paint(); }
+    }
   }
   let memories = [];
   function settleKnown() {
@@ -564,7 +611,7 @@ export function createHouse(app) {
     }
     if (star != null && !memories[star]) star = null;
   }
-  const remembered = () => guests() ? [] : memories.filter((item) => !item.pinned || wants("notes"));
+  const remembered = () => guests() || knownKey !== viewScope() ? [] : memories.filter((item) => !item.pinned || wants("notes"));
   const notesIn = (room) => wants("notes") ? remembered().filter((item) => item.pinned && item.room === room) : [];
 
   /* ---------- Guests ---------- */
@@ -694,8 +741,8 @@ export function createHouse(app) {
       }
       return back() + (list(extras.routines).length ? list(extras.routines).map((row, i) => `<button type="button" class="visit" data-pretend="${i}">${picture("play")}<span><b data-no-i18n>${esc(row.name)}</b>${line({routine:"Routine", scene:"Scene", script:"Script"}[row.kind])}</span></button>`).join("") : `<p class="quiet">There is nothing to try yet. Routines, scenes and scripts that switch something show here.</p>`);
     }
-    if (tool === "views") return back() + views.map((view, i) => `<span class="kept"><button type="button" class="visit" data-view="${i}">${picture(view.lens)}<span><b data-no-i18n>${esc(view.name)}</b></span></button><button type="button" class="off" data-forget="${i}" aria-label="Remove">×</button></span>`).join("")
-      + (views.length < 8 ? `<button type="button" class="pill" data-keep>Keep the view I just had</button>` : "");
+    if (tool === "views") return back() + (mayEditViews() ? views : []).map((view, i) => `<span class="kept"><button type="button" class="visit" data-view="${i}">${picture(view.lens)}<span><b data-no-i18n>${esc(view.name)}</b></span></button><button type="button" class="off" data-forget="${i}" aria-label="Remove">×</button></span>`).join("")
+      + (mayEditViews() && views.length < 8 ? `<button type="button" class="pill" data-keep>Keep the view I just had</button>` : "");
     const can = rows.filter((row) => row.can && row.kind !== "open").length;
     return back() + rows.map((row, i) => `<button type="button" class="on-item row ${row.kind}${waiting.has(row.id) ? " wait" : ""}" data-row="${i}" style="--c:${["open", "hot", "battery", "offline", "smoke", "water"].includes(row.kind) ? "var(--heed)" : "var(--cy)"}"><u>${rowPicture(row)}</u>${own(row.name)}<small>${rowSays(row)}</small></button>`).join("")
       + (["leave", "bed"].includes(tool) && can > 1 ? `<button type="button" class="pill" data-sort-all>${asked("all") ? "Tap again to confirm" : "Turn them all off"}</button>` : "");
@@ -724,14 +771,39 @@ export function createHouse(app) {
     fire("devices"); paint();
   }
   /* views of your own are kept with your Home Assistant user, so every screen you are signed in on has them */
-  let lastView = null, viewsAt = 0;
+  let lastView = null, viewsAt = 0, viewsKey, viewsRequest = null, viewsReady = false;
   const KEEP_AS = "sentient_house_views";
-  async function loadViews() {
-    if (Date.now() - viewsAt < MINUTE) return;
-    viewsAt = Date.now();
-    try { views = list((await hass().callWS({type:"frontend/get_user_data", key:KEEP_AS}))?.value).filter((view) => view && LENSES.some(([key]) => key === view.lens)).slice(0, 8); if (!gone) paint(); } catch { views = []; }
+  const viewScope = () => JSON.stringify([hass().user?.id ?? null, hass().user?.is_admin === true, guests()]);
+  function syncViews() {
+    const key = viewScope();
+    if (key === viewsKey) return false;
+    viewsKey = key;
+    views = []; lastView = null; viewsAt = 0; viewsReady = false; viewsRequest = null;
+    return true;
   }
-  const keepViews = () => { hass().callWS({type:"frontend/set_user_data", key:KEEP_AS, value:views}).catch(failed); paint(); };
+  const mayEditViews = () => viewsReady && !viewsRequest && viewsKey === viewScope() && !guests();
+  async function loadViews() {
+    syncViews();
+    if (!showing || gone || guests() || viewsRequest || Date.now() - viewsAt < MINUTE) return;
+    viewsAt = Date.now();
+    const key = viewsKey, request = viewsRequest = {};
+    const current = () => showing && !gone && viewsRequest === request && viewScope() === key;
+    try {
+      const result = await hass().callWS({type:"frontend/get_user_data", key:KEEP_AS});
+      if (!current()) return;
+      views = list(result?.value).filter((view) => view && LENSES.some(([key]) => key === view.lens)).slice(0, 8);
+      viewsReady = true;
+    } catch {
+      if (current()) { views = []; viewsReady = false; }
+    } finally {
+      if (current()) { viewsRequest = null; paint(); }
+    }
+  }
+  const keepViews = () => {
+    if (!mayEditViews()) return;
+    hass().callWS({type:"frontend/set_user_data", key:KEEP_AS, value:views}).catch(failed);
+    paint();
+  };
   const viewNow = () => ({lens, shut, spin:+spin.toFixed(2), room:focus?.id || "", near, nearSpin:+nearSpin.toFixed(2)});
   function showView(view) {
     tool = ""; lens = view.lens === "power" && !meters.length ? "light" : view.lens; shut = Boolean(view.shut); spin = Number(view.spin) || spin;
@@ -1900,6 +1972,8 @@ export function createHouse(app) {
   let holding = false;   // a slider under a finger isn't redrawn: it would be let go
   function paint() {
     if (!home || !showing) return;
+    if (syncViews() && wants("closer")) void loadViews();
+    if (syncKnown() && (lens === "mind" || wants("notes"))) void loadKnown();
     followSky(); followHeat();
     playing = players.length && live() && !pretend ? musicOf(hass(), players) : new Map();
     rows = toolRows();
@@ -2153,9 +2227,9 @@ export function createHouse(app) {
     else if ("sortAll" in x) surely("all", () => { for (const row of rows.filter((one) => one.can && one.kind !== "open")) sortRow(row); });
     else if ("pretend" in x) { const row = list(extras.routines)[+x.pretend]; if (x.pretend && row) tryOut(row); else { stopPretend(); paint(); } }
     else if ("carry" in x) { if (pretend) surely("carry", carryOut); }
-    else if (x.view) { if (views[+x.view]) showView(views[+x.view]); }
-    else if (x.forget) { views.splice(+x.forget, 1); keepViews(); }
-    else if ("keep" in x) { const view = lastView || {...viewNow(), lens:"light"}; views.push({...view, name:nameView(view)}); keepViews(); }
+    else if (x.view) { if (mayEditViews() && views[+x.view]) showView(views[+x.view]); }
+    else if (x.forget) { if (mayEditViews()) { views.splice(+x.forget, 1); keepViews(); } }
+    else if ("keep" in x) { if (mayEditViews() && views.length < 8) { const view = lastView || {...viewNow(), lens:"light"}; views.push({...view, name:nameView(view)}); keepViews(); } }
     else if (x.mood) setMood(focus, x.mood);
     else if (x.scene) { call("scene", "turn_on", {entity_id:x.scene}).catch(failed); fire("lights"); }
     else if (x.soundTo) { if (playing.has(focus?.id)) moveMusic(playing.get(focus.id), roomOf(x.soundTo)); }
@@ -2163,7 +2237,16 @@ export function createHouse(app) {
     else if (x.sound) { const state = states()[x.sound], what = speakerTap(state?.state,state?.attributes);
       if (what === "info") return app.info(x.sound);
       call("media_player", "media_" + what, {entity_id:x.sound}).catch(failed); fire("media"); }
-    else if (x.unpin) surely("n-" + x.unpin, () => hass().callWS({type:"sentient/house/note/remove", note:x.unpin}).then(() => { known = known.filter((item) => item.id !== x.unpin); settleKnown(); paint(); }, failed));
+    else if (x.unpin && !guests() && knownKey === viewScope()) {
+      const key = knownKey, epoch = knownEpoch;
+      surely("n-" + x.unpin, () => {
+        if (viewScope() !== key || knownEpoch !== epoch) return;
+        hass().callWS({type:"sentient/house/note/remove", note:x.unpin}).then(() => {
+          if (gone || viewScope() !== key || knownEpoch !== epoch) return;
+          known = known.filter((item) => item.id !== x.unpin); settleKnown(); paint();
+        }, failed);
+      });
+    }
     else if ("step" in x) { if (focus) stepIn(focus); }
     else if ("stepBack" in x) { near = false; layout(); paint(); }
     else if (x.move) moveBlind(x.cover, x.move);
@@ -2267,7 +2350,12 @@ export function createHouse(app) {
       return;
     }
     input.value = ""; input.blur();
-    hass().callWS({type:"sentient/house/note", text, room:room.id, ...(room.area && {area:room.area})}).then(({note:item}) => { known.unshift(item); settleKnown(); paint(); }, failed);
+    const key = viewScope(), epoch = knownEpoch;
+    if (guests() || knownKey !== key) return;
+    hass().callWS({type:"sentient/house/note", text, room:room.id, ...(room.area && {area:room.area})}).then(({note:item}) => {
+      if (gone || viewScope() !== key || knownKey !== key || knownEpoch !== epoch) return;
+      known.unshift(item); settleKnown(); paint();
+    }, failed);
   });
   /* music is slid from the room it is in to another one */
   let carried = null;
@@ -2571,6 +2659,10 @@ export function createHouse(app) {
     hide() {
       if (!showing) return;
       showing = false;
+      pastRequest = null; pastLoading = false;
+      if (viewsRequest) { viewsRequest = null; viewsAt = 0; }
+      if (knownRequest) { knownRequest = null; knownAt = 0; }
+      if (dailyRequest) { dailyRequest = null; dailyAt = 0; }
       hearPeople();
       occupancyRead = occupancyResult = null;
       cancelAnimationFrame(raf);
@@ -2599,7 +2691,7 @@ export function createHouse(app) {
       standLinks(made);
       const key = JSON.stringify([made, asGuests]);
       bells = wants("points") && !asGuests ? findBells() : [];
-      if (key === homeKey) { hearPeople(); meters = measured; settleWorks(); settlePlayers(); mindDanger(); if (lens === "power" && !meters.length) lens = "light"; note(); return paint(); }
+      if (key === homeKey) { hearPeople(); meters = measured; settleWorks(); settlePlayers(); mindDanger(); if (lens === "power" && !meters.length) lens = "light"; note(); refreshPast(); return paint(); }
       const was = focus?.id, first = !homeKey;
       homeKey = key;
       if (replay?.tale) stopReplay();
@@ -2617,7 +2709,7 @@ export function createHouse(app) {
       routes = wants("safety") ? waysOut(home) : [];
       if (lens === "power" && !meters.length || lens === "more" && !tools().length || asGuests && !["light", "warmth"].includes(lens)) lens = "light";
       note(); hangPhotos();
-      build(); settleKnown(); layout();
+      build(); settleKnown(); refreshPast(); layout();
       strollers.again(); hearPeople();
       if (first) orbNow = {...orb};
       for (const F of FL) Object.assign(F.c, F.g, first && {d:0});

@@ -776,8 +776,17 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
     if not options.get(CONF_INSTANT) or not text:
         return None
     from .llm_api import _entity_read_permission
-    from .local_answers import COMING, SECURITY, VISITOR_LOG, VISITORS, _coming_up, _visitors, is_question
+    from .local_answers import COMING, VISITOR_LOG, VISITORS, _coming_up, _visitors, current_house_security, is_question
+    from .request_evidence import privacy_stamp
+    from .voice_id import private_history
 
+    stamp = privacy_stamp(rt)
+
+    def restricted_now():
+        try:
+            return privacy_stamp(rt) != stamp or private_history(rt, device_id, satellite_id=satellite_id)
+        except Exception:  # noqa: BLE001 - cannot establish origin/privacy
+            return True
     text = " ".join(text.split())
     polish = (language or "").lower().split("-")[0] == "pl"
     lock = LOCK.match(text)
@@ -788,19 +797,13 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
         polish and any(pattern.fullmatch(text) for pattern in (POLISH_WEATHER, POLISH_TIME, POLISH_DATE))
     ):
         return None
-    guest = bool(getattr(getattr(rt, "speech", None), "guest_mode", False))
-    if not guest and (device_id or satellite_id):
-        from .voice_id import private_history
-
-        try:
-            guest = bool(private_history(rt, device_id, satellite_id=satellite_id))  # a private room: household records stay out, as for guests
-        except Exception:  # noqa: BLE001 - can't tell: be careful
-            guest = True
+    guest = restricted_now()
     if lock:
         if public_only:
             return None
         try:
-            return _no_lock_reply(hass, lock.group("what"), guest, await _entity_read_permission(hass, context))
+            readable = await _entity_read_permission(hass, context)
+            return _no_lock_reply(hass, lock.group("what"), guest or restricted_now(), readable)
         except Exception:  # noqa: BLE001
             return None
     try:
@@ -816,6 +819,7 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
             today = dt_util.now()
             return f"Today is {today:%A} {today.day} {today:%B %Y}."
         readable = await _entity_read_permission(hass, context)
+        guest = guest or restricted_now()  # permissions may have awaited a privacy transition
         if OUTSIDE.match(text) or WEATHER.match(text) or (polish and POLISH_WEATHER.fullmatch(text)):
             return _outside(hass, options, readable)
         if ahead:
@@ -831,7 +835,8 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
                 return _house_alarm(hass, alarm["want"].casefold(), readable)
             from .security import check_for_voice
 
-            return (await check_for_voice(hass, context)).get("summary")
+            report = await check_for_voice(hass, context)
+            return None if restricted_now() else report.get("summary")
         choice = contact_choice(text) if english else None
         if m := choice or _POWER_AFTER_ROOM.fullmatch(text) or STATE.fullmatch(text):
             want = m.group("want").casefold()
@@ -843,12 +848,11 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
                 from .contact_state import answer as opening_answer
 
                 from .door_history import history_origin
-                from .voice_id import private_history
 
                 # Permissions and translation may have awaited: recheck the
                 # origin privacy immediately before allowing the target's
                 # current contact report. A guest/private turn never gains it.
-                allow_private_contact = (not guest and not private_history(rt, device_id, satellite_id=satellite_id)
+                allow_private_contact = (not guest and not restricted_now()
                                          and history_origin(options, context, device_id, satellite_id, hass=hass))
                 return opening_answer(hass, rt, m.group("name"), want, readable, language,
                                       allow_private_contact=allow_private_contact, either=choice is not None)
@@ -859,7 +863,7 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
         if m := ROOM_TEMP.match(text):
             room = m.group("a") or m.group("b") or ""
             return None if room.casefold() in ("outside", "it outside") else _room_temperature(hass, rt, room, readable)
-        if guest:
+        if guest or restricted_now():
             return None
         if (language or "en").lower().partition("-")[0] == "en":
             from .batteries import LEVEL_QUESTION, LOW_QUESTION, TYPE_QUESTION, answer_level, answer_low, answer_type
@@ -870,11 +874,11 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
                 return answer_level(hass, rt, readable, battery)
             if LOW_QUESTION.fullmatch(text):
                 return answer_low(hass, rt, readable, options)
-        if SECURITY.search(text) and re.search(r"\b(locked up|all locked|secure|anything (left )?open)\b", text, re.I):
+        if current_house_security(text):
             from .security import check_for_voice
 
             report = await check_for_voice(hass, context)
-            return report.get("summary")
+            return None if restricted_now() else report.get("summary")
         if (m := CALENDAR.match(text)) and (m.group("when") or re.search(r"calendar|diary", text, re.I)):
             when = (m.group("when") or "this week").casefold()
             if "rest of today" in when:
@@ -884,15 +888,27 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
                     when = "earlier today"
                 elif when not in {"earlier today", "so far today"}:
                     return None
-            return await _calendar(hass, when, readable)
-        if (m := SCHEDULED_EVENT.fullmatch(text)) and (scheduled := await _scheduled_event(hass, m, readable)):
-            return scheduled
+            calendar = await _calendar(hass, when, readable)
+            return None if restricted_now() else calendar
+        if m := SCHEDULED_EVENT.fullmatch(text):
+            scheduled = await _scheduled_event(hass, m, readable)
+            if restricted_now():
+                return None
+            if scheduled:
+                return scheduled
         if COMING.search(text):
             return _coming_up(rt, text)
-        if VISITORS.search(text):
-            return _visitors(rt, empty_ok=bool(VISITOR_LOG.search(text)), question=text)
+        if VISITORS.fullmatch(text):
+            return None if restricted_now() else _visitors(rt, empty_ok=bool(VISITOR_LOG.search(text)), question=text)
         if (language or "en").lower().partition("-")[0] == "en" and (
                 household := await household_answer(hass, rt, text, context, readable)):
+            if restricted_now():
+                # The bin lookup already discarded its private evidence and
+                # returned this fixed limitation. Keep it local instead of
+                # causing a needless provider retry after a guest change.
+                from .calendar_window import INCOMPLETE_CALENDARS
+
+                return household if BINS.match(text) and household == INCOMPLETE_CALENDARS else None
             return household
     except Exception:  # noqa: BLE001 - an instant answer is a bonus; the AI is always there behind it
         return None

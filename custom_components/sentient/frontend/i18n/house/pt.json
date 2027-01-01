@@ -1,4 +1,7 @@
 {
+ "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "A casa 3D atualiza o histórico e os dados pessoais quando os dispositivos, as contas ou o modo de convidados mudam.",
+ "Mind and voice diagnostics refresh more efficiently, ignore stale replies and keep runs in time order.": "Os diagnósticos do Mind e de voz são atualizados de forma mais eficiente, ignoram respostas desatualizadas e mantêm as execuções por ordem cronológica.",
+ "Local answers use the requested time window, and Guest mode cancels private or stale replies.": "As respostas locais respeitam o período pedido e o modo de convidados cancela respostas privadas ou desatualizadas.",
  "\"Is anything open?\" and \"Is the alarm on?\" are now answered straight away from the house, without waiting for the AI.": "«Há alguma coisa aberta?» e «O alarme está ligado?» têm agora resposta imediata a partir da casa, sem esperar pela IA.",
  "In the 3D house, you can now type in a room's say-something box on a tablet or phone without the keyboard closing or hiding it.": "Na casa em 3D, já pode escrever na caixa para dizer algo numa divisão, num tablet ou telemóvel, sem o teclado fechar ou a tapar.",
  "Of those attempts, {a} were practice runs and {b} went to the alternative AI": "Dessas tentativas, {a} foram de treino e {b} foram para a IA alternativa",

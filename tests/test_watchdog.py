@@ -573,3 +573,22 @@ async def test_heating_offer_reads_the_room_it_is_asked_in(hass: HomeAssistant) 
     offer = offers.items.update(offer["id"], last=None) or offers.items.items[offer["id"]]
     assert (await offers.async_ask(offer, lounge.id, force=False)) == {'error': 'That offer is no longer ready'}
     assert len(asked) == 1
+
+
+async def test_recent_drop_counts_and_trust_cannot_include_old_or_future_events(hass, freezer):
+    freezer.move_to("2027-01-01T12:00:00+00:00")
+    entry = await _setup(hass)
+    _register_device(hass, "Hall plug")
+    rt = entry.runtime_data
+    dog = rt.watchdog
+    now = dt_util.utcnow()
+    times = [(now - timedelta(days=d)).isoformat() for d in (12, 10, 7, 1, 2)]
+    dog.drops["Hall plug"] = times
+    assert not [row for row in rt.brain.trust() if row["name"] == "Hall plug"]
+    assert not [row for row in dog.issues() if row.get("device") == "Hall plug"]
+    times.extend([(now + timedelta(days=1)).isoformat(), "invalid", "2026-12-31T12:00:00", (now - timedelta(days=3)).isoformat()])
+    trust = [row for row in rt.brain.trust() if row["name"] == "Hall plug"]
+    assert trust == [{"name": "Hall plug", "trust": 0.91, "why": "dropped offline 3 times this week"}]
+    assert not [row for row in dog.issues() if row.get("device") == "Hall plug"]
+    times.append((now - timedelta(hours=2)).isoformat())
+    assert any(row["text"] == "Hall plug has dropped offline 4 times this week" for row in dog.issues())

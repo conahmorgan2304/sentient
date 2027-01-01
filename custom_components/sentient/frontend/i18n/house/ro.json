@@ -1,4 +1,7 @@
 {
+ "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "Casa 3D actualizează istoricul și detaliile personale atunci când se schimbă dispozitivele, conturile sau modul invitat.",
+ "Mind and voice diagnostics refresh more efficiently, ignore stale replies and keep runs in time order.": "Diagnosticarea Mind și vocală se actualizează mai eficient, ignoră răspunsurile vechi și păstrează rulările în ordine cronologică.",
+ "Local answers use the requested time window, and Guest mode cancels private or stale replies.": "Răspunsurile locale respectă intervalul de timp solicitat, iar modul invitat anulează răspunsurile private sau vechi.",
  "\"Is anything open?\" and \"Is the alarm on?\" are now answered straight away from the house, without waiting for the AI.": "La „E ceva deschis?” și „E pornită alarma?” se răspunde acum imediat din datele casei, fără a aștepta AI-ul.",
  "In the 3D house, you can now type in a room's say-something box on a tablet or phone without the keyboard closing or hiding it.": "În casa 3D, acum puteți scrie în caseta pentru a spune ceva într-o cameră, pe tabletă sau telefon, fără ca tastatura să se închidă sau să o acopere.",
  "Of those attempts, {a} were practice runs and {b} went to the alternative AI": "Dintre aceste încercări, {a} au fost de probă, iar {b} au mers la AI-ul alternativ",

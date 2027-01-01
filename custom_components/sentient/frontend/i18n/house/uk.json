@@ -1,4 +1,7 @@
 {
+ "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "3D-будинок оновлює історію та особисті дані, коли змінюються пристрої, облікові записи або гостьовий режим.",
+ "Mind and voice diagnostics refresh more efficiently, ignore stale replies and keep runs in time order.": "Діагностика Mind та голосу оновлюється ефективніше, ігнорує застарілі відповіді та зберігає хронологічний порядок запусків.",
+ "Local answers use the requested time window, and Guest mode cancels private or stale replies.": "Локальні відповіді обмежені запитаним проміжком часу, а гостьовий режим скасовує приватні або застарілі відповіді.",
  "\"Is anything open?\" and \"Is the alarm on?\" are now answered straight away from the house, without waiting for the AI.": "На запитання «Щось відчинено?» та «Сигналізація ввімкнена?» тепер відповідають одразу за даними дому, не чекаючи на ШІ.",
  "In the 3D house, you can now type in a room's say-something box on a tablet or phone without the keyboard closing or hiding it.": "У 3D-будинку тепер можна писати в полі повідомлення для кімнати з планшета чи телефона, і клавіатура не закривається та не затуляє його.",
  "Of those attempts, {a} were practice runs and {b} went to the alternative AI": "З цих спроб пробних було {a}, а до альтернативного ШІ пішло {b}",

@@ -1,4 +1,7 @@
 {
+ "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "डिवाइस, खाते या अतिथि मोड बदलने पर 3D घर इतिहास और व्यक्तिगत जानकारी ताज़ा करता है।",
+ "Mind and voice diagnostics refresh more efficiently, ignore stale replies and keep runs in time order.": "Mind और वॉइस डायग्नोस्टिक्स अधिक कुशलता से ताज़ा होते हैं, पुराने जवाबों को अनदेखा करते हैं और रन को समय के क्रम में रखते हैं।",
+ "Local answers use the requested time window, and Guest mode cancels private or stale replies.": "स्थानीय जवाब मांगी गई समयावधि का पालन करते हैं और अतिथि मोड निजी या पुराने जवाब रद्द करता है।",
  "\"Is anything open?\" and \"Is the alarm on?\" are now answered straight away from the house, without waiting for the AI.": "\"क्या कुछ खुला है?\" और \"क्या अलार्म चालू है?\" का जवाब अब AI का इंतज़ार किए बिना सीधे घर से तुरंत मिलता है।",
  "In the 3D house, you can now type in a room's say-something box on a tablet or phone without the keyboard closing or hiding it.": "3D घर में अब टैबलेट या फ़ोन पर कमरे के 'कुछ कहें' बॉक्स में लिखते समय कीबोर्ड न बंद होता है, न बॉक्स को ढकता है।",
  "Of those attempts, {a} were practice runs and {b} went to the alternative AI": "उन प्रयासों में से {a} अभ्यास थे और {b} वैकल्पिक AI को गए",

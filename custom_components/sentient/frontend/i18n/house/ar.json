@@ -1,4 +1,7 @@
 {
+ "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "يحدّث المنزل ثلاثي الأبعاد السجل والتفاصيل الشخصية عند تغيير الأجهزة أو الحسابات أو وضع الضيف.",
+ "Mind and voice diagnostics refresh more efficiently, ignore stale replies and keep runs in time order.": "تُحدَّث تشخيصات العقل والصوت بكفاءة أكبر، وتتجاهل الردود القديمة وتحافظ على ترتيب المحاولات زمنيًا.",
+ "Local answers use the requested time window, and Guest mode cancels private or stale replies.": "تلتزم الإجابات المحلية بالفترة الزمنية المطلوبة، ويلغي وضع الضيف الردود الخاصة أو القديمة.",
  "\"Is anything open?\" and \"Is the alarm on?\" are now answered straight away from the house, without waiting for the AI.": "تُجاب الآن أسئلة «هل هناك شيء مفتوح؟» و«هل الإنذار مفعّل؟» فورًا من المنزل، دون انتظار الذكاء الاصطناعي.",
  "In the 3D house, you can now type in a room's say-something box on a tablet or phone without the keyboard closing or hiding it.": "في المنزل ثلاثي الأبعاد، يمكنك الآن الكتابة في مربع قول شيء في الغرفة على الجهاز اللوحي أو الهاتف دون أن تُغلق لوحة المفاتيح أو تخفيه.",
  "Of those attempts, {a} were practice runs and {b} went to the alternative AI": "من تلك المحاولات، كانت {a} تجارب تدريبية وذهبت {b} إلى الذكاء الاصطناعي البديل",

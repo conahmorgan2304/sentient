@@ -500,6 +500,9 @@
         else if (previous?.states[id] !== hass.states[id]) this._setCameraPicture(id, stream);
       }
       if (!this._profile) return;
+      if (previous && (previous.user?.id !== hass.user?.id || previous.user?.is_admin !== hass.user?.is_admin)) {
+        this._house?.refresh();  // user-scoped data must not wait for an entity change
+      }
       if (previous && previous.states !== hass.states) {
         this._captureActivations(previous.states, hass.states);
         this._house?.changed(previous.states, hass.states);

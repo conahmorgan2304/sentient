@@ -17,7 +17,8 @@ def _failing_agent(hass, **options):
     soon = (dt_util.utcnow() + timedelta(hours=9)).isoformat()
     rt.alarms = SimpleNamespace(listing=lambda: [{"name": "Work", "on": True, "next": soon}])
     rt.watches = SimpleNamespace(watches=lambda: [])
-    rt.visitors = SimpleNamespace(today=lambda: [{"description": "a courier"}], summary=lambda limit=8: ["9am: a courier with a parcel"])
+    rt.visitors = SimpleNamespace(today=lambda: [{"time": dt_util.utcnow().isoformat(), "description": "a courier with a parcel"}],
+                                  summary=lambda limit=8: ["9am: a courier with a parcel"])
     return obj, rt
 
 
@@ -87,4 +88,5 @@ def test_everyday_questions_that_are_not_about_the_house_are_left_alone():
     assert not COMING.search("what's next in the recipe?")
     assert not VISITORS.search("has anyone been in the kitchen?")
     assert VISITORS.search("did anyone come round today?") and VISITORS.search("has a parcel arrived?")
-    assert SECURITY.search("is everything secure?") and SECURITY.search("is the back door locked?")
+    assert SECURITY.fullmatch("is everything secure?")
+    assert not SECURITY.fullmatch("is the back door locked?")  # a named-device question is not a whole-house check

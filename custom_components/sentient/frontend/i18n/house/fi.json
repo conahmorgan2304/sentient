@@ -1,4 +1,7 @@
 {
+ "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "3D-talon historia ja henkilökohtaiset tiedot päivittyvät, kun laitteet, tilit tai vierastila muuttuvat.",
+ "Mind and voice diagnostics refresh more efficiently, ignore stale replies and keep runs in time order.": "Mind- ja puhediagnostiikka päivittyvät tehokkaammin, ohittavat vanhentuneet vastaukset ja säilyttävät suoritukset aikajärjestyksessä.",
+ "Local answers use the requested time window, and Guest mode cancels private or stale replies.": "Paikalliset vastaukset pysyvät pyydetyllä aikavälillä, ja vierastila peruuttaa yksityiset tai vanhentuneet vastaukset.",
  "\"Is anything open?\" and \"Is the alarm on?\" are now answered straight away from the house, without waiting for the AI.": "Kysymyksiin ”Onko jokin auki?” ja ”Onko hälytys päällä?” vastataan nyt heti talon tiedoista odottamatta tekoälyä.",
  "In the 3D house, you can now type in a room's say-something box on a tablet or phone without the keyboard closing or hiding it.": "3D-talossa huoneen puhekenttään voi nyt kirjoittaa tabletilla tai puhelimella ilman, että näppäimistö sulkeutuu tai peittää kentän.",
  "Of those attempts, {a} were practice runs and {b} went to the alternative AI": "Näistä yrityksistä {a} oli harjoitusajoja ja {b} meni vaihtoehtoiselle tekoälylle",

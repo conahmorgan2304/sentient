@@ -10,6 +10,8 @@ Switched off with "Answer common questions without the AI" (Settings → Voice b
 """
 from __future__ import annotations
 
+from collections.abc import Callable
+from datetime import timedelta
 import re
 from typing import Any
 
@@ -20,9 +22,6 @@ CONF_OFFLINE_ANSWERS = "offline_answers"
 
 _QUESTION = re.compile(r"^\s*(is|are|was|were|did|do|does|have|has|any|anything|anyone|anybody|what|what's|whats|when|"
                        r"when's|who|which|how|can you tell)\b|\?\s*$", re.I)
-SECURITY = re.compile(r"\b(locked up|lock(ed)? up|all locked|(door|doors|window|windows|gate|garage)\b.*\b(open|locked|shut|closed)|"
-                      r"(left|leave) (a|any|the)? ?(door|window|gate)s?\b.*open|anything (left )?open|house (secure|safe)|"
-                      r"(everything|all|we) (is |are )?(secure|safe))\b", re.I)
 _SCHEDULE_ITEMS = r"(?:(?:personal )?reminders?(?: and (?:scheduled )?alarms?)?|(?:scheduled )?alarms?(?: and (?:personal )?reminders?)?)"
 COMING = re.compile(
     rf"^(?:can you tell me |tell me )?(?:"
@@ -30,14 +29,11 @@ COMING = re.compile(
     rf"|(?:what|which|when)(?: is| are|'s) (?:my |the |our )?(?:next |scheduled |personal )?{_SCHEDULE_ITEMS}"
     rf"|(?:do i have|have i got|are there|any)(?: any)? {_SCHEDULE_ITEMS}"
     r"|what(?:'s| is) coming up|what do i have coming up)[?.!]*$", re.I)
-VISITORS = re.compile(r"\b(anyone|anybody|someone)\b.*\b(come round|came round|been round|call(ed)? round|at the door|"
-                      r"to the door|knock(ed)?|rang|ring the (bell|doorbell))\b|\bvisitors?\b|\bwho (came|called|rang)\b|"
-                      r"\b(parcels?|delivery|deliveries)\b.*\b(come|came|left|arrived|been)\b", re.I)
 # the question is about the log itself ("according to the visitor log…", "has anyone been logged?"): an empty log is
 # then the answer, not a reason to look at the cameras (self-test 15 Dec, after 1.61.0 sent it all to the AI)
 VISITOR_LOG = re.compile(r"\b(visitor log|the log|logged|recorded)\b", re.I)
-# A receipt is narrower than the answer matcher: the offline log covers today,
-# not yesterday, an arbitrary time window, or every camera detection.
+# The existing today receipt is narrower than the answer matcher. Yesterday
+# has its own positive-record receipt below; neither proves every detection.
 _VISIT_RECEIPT = re.compile(
     r"^(?:(?:did|has|have) (?:anyone|anybody|someone) (?:come round|been round|called round|"
     r"come to the door|been to the door|knocked(?: at the door)?|rang(?: the (?:bell|doorbell))?|"
@@ -50,7 +46,39 @@ _VISITOR_POLAR_LOG = re.compile(
     r"(?:according to the visitor log(?: only)?(?: \(not camera motion or person detections\))?,? )?"
     r"has (?:any visitor|anyone|anybody) been (?:recorded|logged) at the (?:front )?door"
     r"(?: since local midnight)? today[?.!]*$", re.I)
+# Exact day questions only. Today has the existing log-specific answer
+# path; yesterday can confirm retained positive records, never absence or
+# completeness. Other times must use the normal historical evidence lookup.
+_TODAY_SUFFIX = r"(?: (?:today|so far today|since (?:local )?midnight))?[?.!]*"
+_YESTERDAY_SUFFIX = r" yesterday[?.!]*"
+_PARCEL_CORE = r"(?:has|have|did) (?:a|any|the) (?:parcel|parcels|delivery|deliveries) (?:come|came|arrive|arrived|been delivered)"
+_PARCEL_TODAY = re.compile(_PARCEL_CORE + _TODAY_SUFFIX, re.I)
+_PARCEL_YESTERDAY = re.compile(_PARCEL_CORE + _YESTERDAY_SUFFIX, re.I)
+_VISITOR_CORE = (
+    r"(?:(?:did|has|have) (?:anyone|anybody|someone) (?:come|came|been|called) (?:round|to the (?:front )?door)"
+    r"|(?:did|has|have) (?:anyone|anybody|someone) (?:knock(?:ed)?(?: at the (?:front )?door)?"
+    r"|ring|rang|rung)(?: the (?:bell|doorbell))?"
+    r"|who (?:came|called|has come|has called|has been) (?:round|to the (?:front )?door)"
+    r"|who (?:rang|has rung) the (?:bell|doorbell)"
+    r"|(?:were there any|have we had any|any) visitors)"
+)
+_VISITOR_TODAY = _VISITOR_CORE + _TODAY_SUFFIX
+_VISITOR_YESTERDAY = re.compile(_VISITOR_CORE + _YESTERDAY_SUFFIX, re.I)
+VISITORS = re.compile(
+    rf"^(?:{_VISIT_RECEIPT.pattern}|{_LOG_RECEIPT.pattern}|{_VISITOR_POLAR_LOG.pattern}|{_VISITOR_TODAY}|"
+    rf"{_PARCEL_TODAY.pattern}|{_VISITOR_YESTERDAY.pattern}|{_PARCEL_YESTERDAY.pattern})$", re.I)
+SECURITY = re.compile(
+    r"^(?:(?:is|are) (?:the |our |my )?(?:house|home|everything|all|we) (?:all |still |currently )?"
+    r"(?:locked up|locked|secure|safe)|(?:have|has) (?:i|we) (?:left|leave) (?:a|any|the)? ?"
+    r"(?:doors?|windows?|gate) open)(?: (?:now|right now|at the moment))?[?.!]*$", re.I)
 LEAD = "My AI isn't answering right now, so this is straight from the house: "
+
+
+def current_house_security(text: str) -> bool:
+    """Only a complete present-tense house check, never a history or named-device question."""
+    from .instant import ANYTHING_OPEN
+
+    return bool(SECURITY.fullmatch(text) or ANYTHING_OPEN.fullmatch(text))
 
 
 def is_question(text: str) -> bool:
@@ -124,11 +152,41 @@ def _visitors(rt: Any, *, empty_ok: bool = True, question: str = "",
     visitors = getattr(rt, "visitors", None)
     if visitors is None:
         return None
+    from .visitors import describe_visit
+
+    question = " ".join(question.split())
+    parcel_yesterday = bool(_PARCEL_YESTERDAY.fullmatch(question))
+    if parcel_yesterday or _VISITOR_YESTERDAY.fullmatch(question):
+        # A bounded local answer can confirm a recorded visitor or parcel, not
+        # that every visitor was seen or that an empty 30-entry log proves none.
+        day = dt_util.now().date() - timedelta(days=1)
+        read_day = getattr(visitors, "records_for_day", None)
+        if not callable(read_day):
+            return None
+        rows = [row for row in read_day(day)
+                if (row.get("parcel_left") is True if parcel_yesterday else
+                    row.get("kind") in ("delivery", "visitor", "neighbour", "child"))
+                and isinstance(row.get("description"), str) and row["description"].strip()]
+        if not rows:
+            return None
+        lines = [describe_visit(row) for row in rows[:3]]
+        if evidence is not None and len(rows) <= 3 and all(row in getattr(visitors, "log", ()) for row in rows):
+            evidence["from_records"] = True
+        more = " More matching records are in the log." if len(rows) > 3 else ""
+        return "The visitor log records: " + "; ".join(lines) + "." + more
     today = visitors.today()
-    if _VISITOR_POLAR_LOG.fullmatch(" ".join(question.split())):
+    if _PARCEL_TODAY.fullmatch(question):
+        # A delivery driver, or someone carrying a box, does not prove one
+        # was left. A logged parcel is historical, not proof it is still there.
+        parcels = [row for row in today if row.get("parcel_left") is True]
+        if not parcels:
+            return None
+        lines = [describe_visit(row) for row in parcels[:3]]
+        return "The visitor log records: " + "; ".join(lines) + "."
+    if _VISITOR_POLAR_LOG.fullmatch(question):
         count = sum(not v.get("household") and v.get("kind") not in ("nobody", "household") for v in today)
         if evidence is not None:
-            lines = visitors.summary(limit=min(3, len(today))) if today else []
+            lines = [describe_visit(row) for row in today[:3]]
             if _visitor_receipt(visitors, today, lines, question):
                 evidence["from_records"] = True
         if count:
@@ -140,7 +198,7 @@ def _visitors(rt: Any, *, empty_ok: bool = True, question: str = "",
         if empty_ok and evidence is not None and _visitor_receipt(visitors, today, [], question):
             evidence["from_records"] = True
         return "nobody has been logged at the door today." if empty_ok else None
-    lines = visitors.summary(limit=min(3, len(today)))
+    lines = [describe_visit(row) for row in today[:3]]
     if evidence is not None and _visitor_receipt(visitors, today, lines, question):
         evidence["from_records"] = True
     more = f" ({len(today)} visits today in all)" if len(today) > 3 else ""
@@ -148,7 +206,8 @@ def _visitors(rt: Any, *, empty_ok: bool = True, question: str = "",
 
 
 async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context | None, *,
-                       evidence: dict[str, bool] | None = None, private: bool = False) -> str | None:
+                       evidence: dict[str, bool] | None = None, private: bool = False,
+                       current: Callable[[], bool] | None = None) -> str | None:
     """A plain answer, or None; optionally return a proven local historical lookup receipt."""
     if evidence is not None:
         evidence.pop("from_records", None)
@@ -156,10 +215,14 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
         return None
     guest = private or bool(getattr(getattr(rt, "speech", None), "guest_mode", False))
     try:
-        if SECURITY.search(text):
+        if current is not None and not current():
+            return None
+        if current_house_security(" ".join(text.split())):
             from .security import check_for_voice
 
             report = await check_for_voice(hass, context)
+            if current is not None and not current():
+                return None
             verdict = (report.get("assessment") or {}).get("verdict")
             body = report["summary"] if verdict == "problem" else report.get("offline_explanation") or report["summary"]
             if (brain := getattr(rt, "brain", None)) is not None:
@@ -169,7 +232,7 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
             return None  # guest/private rooms: alarms, reminders and visitors are household details
         if COMING.search(text):
             body = _coming_up(rt, text)
-        elif VISITORS.search(text):
+        elif VISITORS.fullmatch(" ".join(text.split())):
             body = _visitors(rt, question=text, evidence=evidence)
         else:
             # the same household matchers as instant answers, so the two never drift apart
@@ -181,6 +244,10 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
             if not body:
                 return None
     except Exception:  # noqa: BLE001 - a local answer is a bonus; never stop the backup agent from trying
+        return None
+    if current is not None and not current():
+        if evidence is not None:
+            evidence.pop("from_records", None)
         return None
     if not body:
         return None

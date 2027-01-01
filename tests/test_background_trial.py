@@ -151,12 +151,12 @@ def test_frigate_headroom_protects_cameras(hass):
     MockConfigEntry(domain="frigate", data={}).add_to_hass(hass)
     assert not resources_ready(hass, rt)  # no fresh passive camera evidence
     rt.frigate_health = SimpleNamespace(stats_fresh=lambda: True, stats={"camera.gate": {
-        "camera_fps": 5.0, "process_fps": 5.0, "skipped_fps": 0.0}}, load_reading=lambda: {"load": 30})
+        "camera_fps": 5.0, "process_fps": 5.0, "skipped_fps": 0.0}}, load_reading=lambda: {"load": 30, "all_camera_rates_ready": True})
     assert resources_ready(hass, rt)
     rt.frigate_health.stats["camera.gate"]["skipped_fps"] = 0.6
     assert not resources_ready(hass, rt)
     rt.frigate_health.stats["camera.gate"]["skipped_fps"] = 0
-    rt.frigate_health.load_reading = lambda: {"load": 75}
+    rt.frigate_health.load_reading = lambda: {"load": 75, "all_camera_rates_ready": True}
     assert not resources_ready(hass, rt)
 
 
@@ -760,3 +760,41 @@ async def test_comparison_interrupted_by_voice_is_retried_once_from_the_same_ref
     assert calls == ["ai_task.local"] * (2 if then == "quiet" else 1)
     assert trial.report().get("waiting", 0) == 0
     await gate.async_flush()
+
+
+def test_frigate_headroom_includes_unmapped_cameras_and_rejects_invalid_load(hass):
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from custom_components.sentient.background_trial import resources_ready
+    from custom_components.sentient.frigate_health import FrigateHealth
+
+    gate, rt = setup(hass)
+    MockConfigEntry(domain="frigate", data={}).add_to_hass(hass)
+    monitor = rt.frigate_health = FrigateHealth(hass, {"frigate_pipeline_health": True,
+                                                        "clip_cameras": ["camera.gate"]})
+    healthy = {"camera_fps": 5.0, "process_fps": 5.0, "skipped_fps": 0.0}
+    body = {"cameras": {"gate": dict(healthy), "unmapped": dict(healthy)},
+            "cpu_usages": {"frigate.full_system": {"cpu": "20"}},
+            "gpu_usages": {"intel": {"gpu": "15%"}}}
+
+    def receive():
+        monitor._received(SimpleNamespace(payload=json.dumps(body), retain=False), "stats")
+
+    receive()
+    assert set(monitor.stats) == {"camera.gate"}  # dashboard scope is not expanded
+    assert resources_ready(hass, rt)
+    body["cameras"]["unmapped"]["skipped_fps"] = 2.0
+    receive()
+    assert not resources_ready(hass, rt)
+    body["cameras"]["unmapped"] = {**healthy, "process_fps": 1.0}
+    receive()
+    assert not resources_ready(hass, rt)
+    body["cameras"]["unmapped"] = {"camera_fps": 5.0, "process_fps": 5.0}
+    receive()
+    assert not resources_ready(hass, rt)
+    body["cameras"]["unmapped"] = dict(healthy)
+    body["gpu_usages"]["intel"]["gpu"] = "NaN%"
+    receive()
+    assert not resources_ready(hass, rt)
+    body["gpu_usages"]["intel"]["gpu"] = "15%"
+    receive()
+    assert resources_ready(hass, rt)

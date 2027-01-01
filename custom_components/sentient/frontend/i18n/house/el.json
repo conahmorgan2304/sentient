@@ -1,4 +1,7 @@
 {
+ "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "Το τρισδιάστατο σπίτι ανανεώνει το ιστορικό και τα προσωπικά στοιχεία όταν αλλάζουν συσκευές, λογαριασμοί ή η λειτουργία επισκέπτη.",
+ "Mind and voice diagnostics refresh more efficiently, ignore stale replies and keep runs in time order.": "Τα διαγνωστικά του Mind και της φωνής ανανεώνονται πιο αποτελεσματικά, αγνοούν παλιές απαντήσεις και διατηρούν τις εκτελέσεις σε χρονική σειρά.",
+ "Local answers use the requested time window, and Guest mode cancels private or stale replies.": "Οι τοπικές απαντήσεις περιορίζονται στο ζητούμενο χρονικό διάστημα και η λειτουργία επισκέπτη ακυρώνει ιδιωτικές ή παλιές απαντήσεις.",
  "\"Is anything open?\" and \"Is the alarm on?\" are now answered straight away from the house, without waiting for the AI.": "Οι ερωτήσεις «Είναι κάτι ανοιχτό;» και «Είναι ενεργός ο συναγερμός;» απαντιούνται πλέον αμέσως από το σπίτι, χωρίς αναμονή για την AI.",
  "In the 3D house, you can now type in a room's say-something box on a tablet or phone without the keyboard closing or hiding it.": "Στο τρισδιάστατο σπίτι μπορείτε πλέον να γράφετε στο πλαίσιο ανακοίνωσης ενός δωματίου σε tablet ή τηλέφωνο χωρίς να κλείνει ή να το κρύβει το πληκτρολόγιο.",
  "Of those attempts, {a} were practice runs and {b} went to the alternative AI": "Από αυτές τις προσπάθειες, {a} ήταν δοκιμαστικές και {b} πήγαν στην εναλλακτική AI",

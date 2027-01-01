@@ -84,7 +84,11 @@ async def test_real_assist_offline_only_marks_matching_complete_log_evidence(
     with patch.object(BackedUpAgent, "_worth_retrying", return_value=False), patch.object(
             rt.reliability, "from_records", wraps=rt.reliability.from_records) as receipt:
         said, _, _ = await turn(question, "", context=Context(user_id=hass_admin_user.id))
-    assert "straight from the house" in said and not calls
+    if sample == "today":
+        assert "straight from the house" not in said and "courier" not in said
+    else:
+        assert "straight from the house" in said
+    assert not calls
     assert receipt.call_count == int(marked)
     summary = rt.reliability.summary()
     assert summary["turns"] == 1
@@ -192,3 +196,84 @@ async def test_private_offline_permitted_security_status_still_works(hass, assis
     assert "Back door is open" in said and not calls
     receipt.assert_not_called()
     assert rt.reliability.summary()["turns"] == 0
+
+
+async def test_exact_yesterday_visitor_answer_uses_no_provider_round(hass, assist, hass_admin_user, freezer):
+    turn, rounds, calls, _, _, rt = assist
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to("2027-01-01T12:00:00+00:00")
+    rt.options["instant_answers"] = True
+    rt.visitors.log.appendleft({"time":dt_util.utcnow().isoformat(),"kind":"visitor","description":"Today's visitor"})
+    rt.visitors.log.appendleft({"time":(dt_util.utcnow()-timedelta(days=1)).isoformat(),
+                               "kind":"delivery","description":"Yesterday's courier","parcel_left":True})
+    said, _, _ = await turn("Did anyone come round yesterday?", "model reply", context=Context(user_id=hass_admin_user.id))
+    assert "Yesterday's courier" in said and "Today's visitor" not in said
+    rounds.assert_not_awaited()
+    assert not calls
+    assert rt.reliability.summary()["clean_turns"] == 1
+
+
+async def test_offline_yesterday_visitor_reply_keeps_a_matching_receipt(hass, assist, hass_admin_user, freezer):
+    turn, rounds, calls, _, _, rt = assist
+    _offline(rt)
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to("2027-01-01T12:00:00+00:00")
+    rt.visitors.log.appendleft({"time":dt_util.utcnow().isoformat(),"kind":"visitor","description":"Today's visitor"})
+    rt.visitors.log.appendleft({"time":(dt_util.utcnow()-timedelta(days=1)).isoformat(),
+                               "kind":"delivery","description":"Yesterday's courier","parcel_left":True})
+    with patch.object(BackedUpAgent, "_worth_retrying", return_value=False), patch.object(
+            rt.reliability,"from_records",wraps=rt.reliability.from_records) as receipt:
+        said, _, _ = await turn("Did anyone come round yesterday?", "", context=Context(user_id=hass_admin_user.id))
+    assert "straight from the house" in said and "Yesterday's courier" in said and "Today's visitor" not in said
+    receipt.assert_called_once()
+    assert rounds.await_count == 1 and not calls
+
+
+@pytest.mark.parametrize("round_trip", [False, True])
+async def test_guest_transition_during_offline_household_read(hass, assist, hass_admin_user, round_trip):
+    from custom_components.sentient.request_evidence import NOT_AVAILABLE
+    from custom_components.sentient.switch import set_guest_mode
+
+    turn, rounds, calls, _, _, rt = assist
+    _offline(rt)
+
+    async def read(*args, **kwargs):
+        entry = hass.config_entries.async_entries("sentient")[0]
+        set_guest_mode(hass, entry, True)
+        if round_trip:
+            set_guest_mode(hass, entry, False)
+        return "Synthetic private household evidence"
+
+    with patch.object(BackedUpAgent, "_worth_retrying", return_value=False), patch(
+            "custom_components.sentient.instant.household_answer", side_effect=read) as lookup:
+        said, _, _ = await turn("When did the washing machine last finish?", "",
+                                context=Context(user_id=hass_admin_user.id))
+    assert lookup.await_count == 1
+    assert said == NOT_AVAILABLE
+    assert rounds.await_count == 1 and not calls
+    assert not any(day.get("local") for day in rt.brain.counters.values())
+
+
+async def test_guest_round_trip_while_primary_waited_prevents_old_local_fallback(hass, assist, hass_admin_user):
+    from custom_components.sentient.request_evidence import NOT_AVAILABLE
+    from custom_components.sentient.switch import set_guest_mode
+
+    turn, rounds, calls, _, _, rt = assist
+    _offline(rt)
+    original = BackedUpAgent._call_agent
+
+    async def call(obj, *args, **kwargs):
+        result = await original(obj, *args, **kwargs)
+        entry = hass.config_entries.async_entries("sentient")[0]
+        set_guest_mode(hass, entry, True)
+        set_guest_mode(hass, entry, False)
+        return result
+
+    with patch.object(BackedUpAgent, "_worth_retrying", return_value=False), patch.object(
+            BackedUpAgent, "_call_agent", call), patch(
+            "custom_components.sentient.instant.household_answer", return_value="Synthetic private household answer") as lookup:
+        said, _, _ = await turn("When did the washing machine last finish?", "",
+                                context=Context(user_id=hass_admin_user.id))
+    assert said == NOT_AVAILABLE
+    lookup.assert_not_awaited()
+    assert rounds.await_count == 1 and not calls

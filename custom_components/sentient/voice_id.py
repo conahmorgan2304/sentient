@@ -98,7 +98,9 @@ def cautious_turn(options: dict[str, Any]) -> bool:
 def private_history(rt: Any, device_id: str | None, *, satellite_id: str | None = None) -> bool:
     """Keep household history out of guest and private-room responses."""
     profiles = getattr(rt, "profiles", None)
-    profile = profiles.for_device(device_id) if profiles is not None else None
+    # A typed request without a device has no device-room profile. Still
+    # check its satellite, cautious speaker status and Guest mode below.
+    profile = profiles.for_device(device_id) if device_id and profiles is not None else None
     # A satellite's own area can differ from its device area. Use both only
     # to restrict disclosure; neither establishes the caller's identity.
     satellite = profiles.for_speaker(satellite_id) if satellite_id and profiles is not None else None
