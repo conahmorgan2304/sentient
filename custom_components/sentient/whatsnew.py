@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.49.1": [
+        "Security: choose doors and windows to leave out of the overview, such as a pantry door. It's in Settings, Safety & security.",
+    ],
     "2.49.0": [
         "The 3D house has a full Look menu, a side menu with Find and Safety, and pictures of each floor.",
         "New in the 3D house: a Humidity view, and a card that shows just one room.",

@@ -249,6 +249,7 @@ from .const import (
     CONF_UTILITY_FLOWS,
     CONF_LEFT_OPEN_MINUTES,
     CONF_LEFT_OPEN_IGNORE,
+    CONF_PERIMETER_IGNORE,
     CONF_LEAVING_CHECK,
     CONF_ENERGY_PRICE,
     CONF_ENERGY_CURRENCY,
@@ -439,7 +440,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
         CONF_TELEGRAM_QUESTIONS, CONF_TELEGRAM_QUESTIONS_TO, CONF_TELEGRAM_QUESTION_KINDS, CONF_TELEGRAM_QUESTIONS_WHEN, CONF_TELEGRAM_QUESTIONS_PERSON, CONF_TELEGRAM_QUESTIONS_SPEAK,
     ]),
     ("safety", "Safety & security", "mdi:shield-home", "Smoke, CO, gas and leaks; doors left open; a check when everyone goes out, and \"make sure everything's ready for tonight\".", [
-        CONF_INCIDENTS, "incident_front", "cognitive_shadow", "cognitive_route_learning", "cognitive_route_second_contact", "cognitive_decides", "cognitive_quiet_heads_up", "autooff_respect_recent_voice", CONF_CRITICAL, CONF_CRITICAL_EXTRA, CONF_CRITICAL_IGNORE, CONF_LEFT_OPEN_MINUTES, CONF_LEFT_OPEN_IGNORE, CONF_LEAVING_CHECK,
+        CONF_INCIDENTS, "incident_front", "cognitive_shadow", "cognitive_route_learning", "cognitive_route_second_contact", "cognitive_decides", "cognitive_quiet_heads_up", "autooff_respect_recent_voice", CONF_CRITICAL, CONF_CRITICAL_EXTRA, CONF_CRITICAL_IGNORE, CONF_LEFT_OPEN_MINUTES, CONF_LEFT_OPEN_IGNORE, CONF_LEAVING_CHECK, CONF_PERIMETER_IGNORE,
         "ready_tonight", "ready_tonight_lights", "ready_tonight_follow",
     ]),
     ("party", "Light shows", "mdi:party-popper", "Disco, Halloween, Christmas and more: lights put on a show, can follow the music, then go back exactly as they were.", [
@@ -4067,10 +4068,10 @@ async def ws_meters(hass: HomeAssistant, connection, msg: dict[str, Any]) -> Non
 def ws_security(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
     from homeassistant.auth.permissions.const import POLICY_READ
 
-    from .security import check
+    from .security import check, overview_ignore
 
     connection.send_result(msg["id"], check(
-        hass, visible=lambda eid: connection.user.permissions.check_entity(eid, POLICY_READ)
+        hass, overview_ignore(hass), visible=lambda eid: connection.user.permissions.check_entity(eid, POLICY_READ)
     ))
 
 

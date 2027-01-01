@@ -193,7 +193,7 @@ A briefing can cover the weather, reminders, calendar, to-do lists, visitors, op
 - **Safety alerts.** Smoke, carbon monoxide, gas, leak and tamper sensors are found automatically and announced on every speaker, through quiet hours and guest mode.
 - **Night watch** learns when each door and gate normally opens, and alerts you if one opens at an odd time with nobody up.
 - **Following people between cameras.** Sightings are linked into one incident, and you can be told when someone is in the garden though no gate opened.
-- **Left open.** It mentions doors and windows left open, and checks for them when everyone goes out.
+- **Left open.** It mentions doors and windows left open, and checks for them when everyone goes out. Contacts such as a pantry door can be left out of the Security overview.
 - **Ready for tonight.** Ask it to check doors, windows and locks and switch off the lights you've chosen.
 - **It learns from you.** Mark an event a good catch, a visitor or nothing.
 

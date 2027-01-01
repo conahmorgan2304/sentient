@@ -679,9 +679,9 @@ async def gather_briefing(hass: HomeAssistant, rt: SentientRuntime, *, readable=
         out["said_recently"] = said
 
     if "security" in want:
-        from .security import check
+        from .security import check, overview_ignore
 
-        out["security"] = check(hass, visible=visible if readable is not None else None)["summary"]
+        out["security"] = check(hass, overview_ignore(hass), visible=visible if readable is not None else None)["summary"]
     if include_history and (animals := getattr(rt, "animals", None)) is not None and (outside := animals.out_of_range()):
         out["animals_outside"] = outside
     if include_history and (overnight := rt.night_watch.overnight(12)):
